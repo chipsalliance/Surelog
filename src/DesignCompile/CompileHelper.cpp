@@ -6439,11 +6439,16 @@ void CompileHelper::compileLetDeclaration(DesignComponent* component,
   exprs->push_back(exp);
   decl->Expressions(exprs);
   VectorOfseq_formal_decl* args = s.MakeSeq_formal_declVec();
-  for (auto io : *ios) {
-    seq_formal_decl* formal = s.MakeSeq_formal_decl();
-    formal->VpiName(io->VpiName());
-    formal->VpiParent(exp);
-    args->push_back(formal);
+  // A `let` with no port list (`let LOCK = 1;`) has no formals:
+  // compileTfPortList returns null for it, and the dereference segfaulted
+  // (hdlconvertor std2017 p612).
+  if (ios) {
+    for (auto io : *ios) {
+      seq_formal_decl* formal = s.MakeSeq_formal_decl();
+      formal->VpiName(io->VpiName());
+      formal->VpiParent(exp);
+      args->push_back(formal);
+    }
   }
   LetStmt* stmt = new LetStmt(decl, args, exp);
   component->insertLetStmt(name, stmt);
