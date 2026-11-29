@@ -442,7 +442,13 @@ void SV3_1aPpTreeShapeListener::exitInclude_directive(
 
 void SV3_1aPpTreeShapeListener::enterSimple_no_args_macro_definition(
     SV3_1aPpParser::Simple_no_args_macro_definitionContext *ctx) {
-  if (m_inActiveBranch) {
+  // A macro DEFINED inside a filtered `translate_off` region does not exist
+  // for the synthesis view (-synth / -filterprotected): the region's text is
+  // dropped, and so is every directive in it.  fx68k defines SIMULBUGX32
+  // next to a simulation-only wire and selects with `ifdef SIMULBUGX32` a use
+  // of that wire, which then read as an undeclared identifier.  Same guard on
+  // every macro-definition rule below.
+  if (m_inActiveBranch && !(m_filterProtectedRegions && m_inProtectedRegion)) {
     std::string macroName;
     if (ctx->Simple_identifier())
       macroName = ctx->Simple_identifier()->getText();
@@ -903,7 +909,7 @@ void SV3_1aPpTreeShapeListener::enterDefine_directive(
 
 void SV3_1aPpTreeShapeListener::exitDefine_directive(
     SV3_1aPpParser::Define_directiveContext *ctx) {
-  if (m_inActiveBranch) {
+  if (m_inActiveBranch && !(m_filterProtectedRegions && m_inProtectedRegion)) {
     std::string macroName;
     if (ctx->Simple_identifier())
       macroName = ctx->Simple_identifier()->getText();
@@ -1490,7 +1496,7 @@ void SV3_1aPpTreeShapeListener::enterUndefineall_directive(
 
 void SV3_1aPpTreeShapeListener::enterMultiline_no_args_macro_definition(
     SV3_1aPpParser::Multiline_no_args_macro_definitionContext *ctx) {
-  if (m_inActiveBranch) {
+  if (m_inActiveBranch && !(m_filterProtectedRegions && m_inProtectedRegion)) {
     std::string macroName;
     if (ctx->Simple_identifier())
       macroName = ctx->Simple_identifier()->getText();
@@ -1543,7 +1549,7 @@ void SV3_1aPpTreeShapeListener::exitMultiline_no_args_macro_definition(
 
 void SV3_1aPpTreeShapeListener::enterMultiline_args_macro_definition(
     SV3_1aPpParser::Multiline_args_macro_definitionContext *ctx) {
-  if (m_inActiveBranch) {
+  if (m_inActiveBranch && !(m_filterProtectedRegions && m_inProtectedRegion)) {
     std::string macroName;
     if (ctx->Simple_identifier())
       macroName = ctx->Simple_identifier()->getText();
@@ -1595,7 +1601,7 @@ void SV3_1aPpTreeShapeListener::exitMultiline_args_macro_definition(
 
 void SV3_1aPpTreeShapeListener::enterSimple_args_macro_definition(
     SV3_1aPpParser::Simple_args_macro_definitionContext *ctx) {
-  if (m_inActiveBranch) {
+  if (m_inActiveBranch && !(m_filterProtectedRegions && m_inProtectedRegion)) {
     std::string macroName;
     if (ctx->Simple_identifier())
       macroName = ctx->Simple_identifier()->getText();
