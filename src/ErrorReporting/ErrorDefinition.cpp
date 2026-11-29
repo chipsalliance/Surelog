@@ -622,6 +622,10 @@ bool ErrorDefinition::init() {
       "scope");
   rec(UHDM_STREAM_TOO_WIDE, ERROR, UHDM,
       "Streaming operator source is wider than its target: %s");
+  rec(UHDM_FORK_IN_FUNCTION, ERROR, UHDM,
+      "Function \"%s\" contains a fork that is not join_none");
+  rec(UHDM_RETURN_IN_FORK, ERROR, UHDM,
+      "Return statement inside a fork-join block%s");
   return true;
 }
 
