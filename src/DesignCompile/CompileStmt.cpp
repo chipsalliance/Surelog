@@ -514,6 +514,11 @@ VectorOfany* CompileHelper::compileStmt(DesignComponent* component,
     }
     case VObjectType::paFOREVER: {
       UHDM::forever_stmt* forever = s.MakeForever_stmt();
+      // Parent set BEFORE the body compiles: a `disable <block>` in the body
+      // finds its target by walking VpiParent (searchObjectName), and the
+      // walk stopped here -- `disable body` from inside a loop of a
+      // constant function was left without a target (ivtest constfunc9).
+      forever->VpiParent(pstmt);
       NodeId item = fC->Sibling(the_stmt);
       if (VectorOfany* forev =
               compileStmt(component, fC, item, compileDesign, Reduce::No,
@@ -665,6 +670,7 @@ VectorOfany* CompileHelper::compileStmt(DesignComponent* component,
       NodeId cond = fC->Sibling(the_stmt);
       NodeId rstmt = fC->Sibling(cond);
       UHDM::repeat* repeat = s.MakeRepeat();
+      repeat->VpiParent(pstmt);  // see paFOREVER
       if (UHDM::any* cond_exp = compileExpression(
               component, fC, cond, compileDesign, Reduce::No, repeat)) {
         repeat->VpiCondition((UHDM::expr*)cond_exp);
@@ -683,6 +689,7 @@ VectorOfany* CompileHelper::compileStmt(DesignComponent* component,
       NodeId cond = fC->Sibling(the_stmt);
       NodeId rstmt = fC->Sibling(cond);
       UHDM::while_stmt* while_st = s.MakeWhile_stmt();
+      while_st->VpiParent(pstmt);  // see paFOREVER
       if (UHDM::any* cond_exp = compileExpression(
               component, fC, cond, compileDesign, Reduce::No, while_st)) {
         while_st->VpiCondition((UHDM::expr*)cond_exp);
@@ -701,6 +708,7 @@ VectorOfany* CompileHelper::compileStmt(DesignComponent* component,
       NodeId Statement_or_null = fC->Sibling(the_stmt);
       NodeId Condition = fC->Sibling(Statement_or_null);
       UHDM::do_while* do_while = s.MakeDo_while();
+      do_while->VpiParent(pstmt);  // see paFOREVER
       if (NodeId Statement = fC->Child(Statement_or_null)) {
         VectorOfany* while_stmts =
             compileStmt(component, fC, Statement, compileDesign, Reduce::No,
@@ -1440,6 +1448,7 @@ UHDM::atomic_stmt* CompileHelper::compileConditionalStmt(
   UHDM::atomic_stmt* result_stmt = nullptr;
   if (Else_branch_stmt) {
     UHDM::if_else* cond_stmt = s.MakeIf_else();
+    cond_stmt->VpiParent(pstmt);  // see paFOREVER in compileStmt
     cond_stmt->VpiQualifier(qualifier);
     cond_stmt->VpiCondition((UHDM::expr*)cond_exp);
     if (cond_exp && (cond_exp->VpiParent() == nullptr))
@@ -1457,6 +1466,7 @@ UHDM::atomic_stmt* CompileHelper::compileConditionalStmt(
     result_stmt = cond_stmt;
   } else {
     UHDM::if_stmt* cond_stmt = s.MakeIf_stmt();
+    cond_stmt->VpiParent(pstmt);  // see paFOREVER in compileStmt
     cond_stmt->VpiQualifier(qualifier);
     cond_stmt->VpiCondition((UHDM::expr*)cond_exp);
     if (cond_exp && (cond_exp->VpiParent() == nullptr))
