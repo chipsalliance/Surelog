@@ -1528,6 +1528,31 @@ bool ElaborationStep::bindPortType_(Signal* signal, const FileContent* fC,
             break;
           }
         }
+        // Likewise a PACKAGE variable imported by name (`import p::word;`)
+        // names its type in the package: the type itself (`word_t`) need not
+        // be imported, and the module's lookup reported "Undefined type"
+        // (ivtest sv_package4).  The signal is the package's when its
+        // declaration sits inside that package's declaration.
+        if (type == nullptr) {
+          const FileContent* sfC = signal->getFileContent();
+          NodeId pkgDecl =
+              sfC ? sfC->sl_parent(signal->getNodeId(),
+                                   VObjectType::paPackage_declaration)
+                  : InvalidNodeId;
+          if (pkgDecl) {
+            for (Package* pkg : parentComponent->getAccessPackages()) {
+              const auto& fCs = pkg->getFileContents();
+              const auto& ids = pkg->getNodeIds();
+              for (size_t k = 0; k < fCs.size() && k < ids.size(); ++k) {
+                if (fCs[k] == sfC && ids[k] == pkgDecl) {
+                  type = pkg->getDataType(interfName);
+                  break;
+                }
+              }
+              if (type != nullptr) break;
+            }
+          }
+        }
         if (type == nullptr) type = parentComponent->getDataType(interfName);
         if (type == nullptr) {
           if (!m_compileDesign->getCompiler()
