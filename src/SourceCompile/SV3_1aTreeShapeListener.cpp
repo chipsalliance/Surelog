@@ -991,6 +991,24 @@ void SV3_1aTreeShapeListener::exitIdentifier(
   if (ident.size() > SV_MAX_IDENTIFIER_SIZE) {
     logError(ErrorDefinition::PA_MAX_LENGTH_IDENTIFIER, ctx, ident);
   }
+
+  // Reserved keywords the grammar still lets through as an identifier
+  // (LRM 5.6.2, Annex B): `small` / `medium` / `large` are lexed as keywords
+  // only in their parenthesized charge-strength form and `incdir` only as
+  // `-incdir`, so a bare one is a Simple_identifier; `this` is an identifier
+  // alternative so that `this.x` parses.  None of them may NAME a variable
+  // or net (sv-tests keyword_small / _medium / _large / _incdir / _this).
+  if (antlr4::ParserRuleContext *parent =
+          dynamic_cast<antlr4::ParserRuleContext *>(ctx->parent)) {
+    const bool declares =
+        dynamic_cast<SV3_1aParser::Variable_decl_assignmentContext *>(parent) ||
+        dynamic_cast<SV3_1aParser::Net_decl_assignmentContext *>(parent);
+    if (declares &&
+        (ident == "small" || ident == "medium" || ident == "large" ||
+         ident == "incdir" || ident == "this")) {
+      logError(ErrorDefinition::PA_RESERVED_KEYWORD, ctx, ident);
+    }
+  }
 }
 
 void SV3_1aTreeShapeListener::exitUnique_priority(
