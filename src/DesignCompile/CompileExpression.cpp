@@ -6080,6 +6080,31 @@ UHDM::any *CompileHelper::compileBits(
   UHDM::Serializer &s = compileDesign->getSerializer();
   UHDM::any *result = nullptr;
   NodeId Expression = List_of_arguments;
+  // `$bits(struct packed { int x; shortint y; })`: an ANONYMOUS struct /
+  // union type argument.  Its children were walked as expressions, one
+  // "Unsupported expression" per keyword and member (ivtest bits3).  Compile
+  // the type and size it: it is fully specified, so the call folds.
+  if (!sizeMode && fC->Type(Expression) == VObjectType::paData_type &&
+      fC->Type(fC->Child(Expression)) == VObjectType::paStruct_union) {
+    if (UHDM::typespec *sts =
+            compileTypespec(component, fC, Expression, compileDesign,
+                            Reduce::Yes, pexpr, instance, false)) {
+      bool inv = false;
+      uint64_t sbits =
+          Bits(sts, inv, component, compileDesign, Reduce::Yes, instance,
+               fC->getFileId(Expression), fC->Line(Expression), false);
+      if (!inv) {
+        UHDM::constant *c = s.MakeConstant();
+        c->VpiValue("UINT:" + std::to_string(sbits));
+        c->VpiDecompile(std::to_string(sbits));
+        c->VpiConstType(vpiUIntConst);
+        c->VpiSize(64);
+        fC->populateCoreMembers(Expression, Expression, c);
+        c->VpiParent(pexpr);
+        return c;
+      }
+    }
+  }
   if (fC->Type(Expression) == VObjectType::paList_of_arguments) {
     Expression = fC->Child(Expression);
   } else if (fC->Type(Expression) == VObjectType::paData_type) {
