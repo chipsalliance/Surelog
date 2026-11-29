@@ -2840,9 +2840,14 @@ simple_path_declaration
   | full_path_description ASSIGN_OP path_delay_value
   ;
 
+// `(in +=> out)` / `(in -=> out)`: the lexer's longest match makes `+=` / `-=`
+// one token (ADD_ASSIGN / SUB_ASSIGN) followed by `>`, so the polarity form
+// never matched `(PLUS | MINUS)? TRANSITION_OP` (ivtest pr2972866, pr1587669).
 parallel_path_description
-  : OPEN_PARENS specify_input_terminal_descriptor (PLUS | MINUS)? TRANSITION_OP
-      specify_output_terminal_descriptor CLOSE_PARENS
+  : OPEN_PARENS specify_input_terminal_descriptor (
+    (PLUS | MINUS)? TRANSITION_OP
+    | (ADD_ASSIGN | SUB_ASSIGN) GREATER
+  ) specify_output_terminal_descriptor CLOSE_PARENS
   ;
 
 full_path_description
@@ -3087,10 +3092,13 @@ edge_control_specifier
   : EDGE OPEN_BRACKET edge_descriptor (COMMA edge_descriptor)* CLOSE_BRACKET
   ;
 
+// `x1` / `z0` lex as ONE identifier, so `edge[01, 0x, x1, 1x]` failed on
+// its third descriptor (ivtest pr1867332).
 edge_descriptor
   : Integral_number
   | Simple_identifier Integral_number
   | Integral_number Simple_identifier
+  | Simple_identifier
   ;
 // | Rising | Falling | Simple_identifier Zero_or_one | Zero_or_one Simple_identifier;
 
