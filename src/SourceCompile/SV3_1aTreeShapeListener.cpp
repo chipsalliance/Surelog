@@ -1011,6 +1011,31 @@ void SV3_1aTreeShapeListener::exitIdentifier(
   }
 }
 
+// A NET cannot have a dynamic dimension (LRM 6.7.1 / 7.5: dynamic arrays
+// are variables): `wire x[];` was accepted (ivtest net_darray_fail).  Only a
+// declaration spelled with a net-type keyword is checked: the grammar also
+// parses `type_t name[] = ...;` -- a VARIABLE of a typedef'd type -- as the
+// user-defined-nettype alternative of net_declaration (riscv-dv's
+// `riscv_reg_t all_gpr[] = {...}`).
+void SV3_1aTreeShapeListener::exitNet_decl_assignment(
+    SV3_1aParser::Net_decl_assignmentContext *ctx) {
+  SV3_1aParser::Net_declarationContext *decl = nullptr;
+  if (ctx->parent)
+    decl = dynamic_cast<SV3_1aParser::Net_declarationContext *>(
+        ctx->parent->parent);
+  const bool keywordNet = decl && decl->net_type();
+  for (SV3_1aParser::Unpacked_dimensionContext *dim :
+       ctx->unpacked_dimension()) {
+    if (!keywordNet) break;
+    if (dim->unsized_dimension()) {
+      std::string name = ctx->identifier() ? ctx->identifier()->getText() : "";
+      logError(ErrorDefinition::PA_NET_DYNAMIC_DIMENSION, dim, name);
+      break;
+    }
+  }
+  addVObject(ctx, VObjectType::paNet_decl_assignment);
+}
+
 void SV3_1aTreeShapeListener::exitUnique_priority(
     SV3_1aParser::Unique_priorityContext *ctx) {
   if (ctx->PRIORITY()) {
