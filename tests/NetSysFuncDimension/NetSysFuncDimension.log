@@ -193,39 +193,43 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-array_net                                              4
-array_typespec                                         1
+array_net                                              2
+array_typespec                                         3
+array_var                                              2
 bit_select                                             5
 constant                                              41
 cont_assign                                            3
 design                                                 1
 int_typespec                                           4
-logic_net                                              8
+logic_net                                              6
 logic_typespec                                         9
+logic_var                                              2
 module_inst                                            5
 operation                                              3
 param_assign                                           2
 parameter                                              2
 range                                                 12
-ref_typespec                                          16
+ref_typespec                                          18
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-array_net                                              4
-array_typespec                                         1
+array_net                                              2
+array_typespec                                         3
+array_var                                              2
 bit_select                                             8
 constant                                              41
 cont_assign                                            5
 design                                                 1
 int_typespec                                           4
-logic_net                                              8
+logic_net                                              6
 logic_typespec                                         9
+logic_var                                              2
 module_inst                                            5
 operation                                              3
 param_assign                                           2
 parameter                                              2
 range                                                 12
-ref_typespec                                          16
+ref_typespec                                          18
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/NetSysFuncDimension/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/NetSysFuncDimension/slpp_all/checker/surelog.chk.html ...
@@ -397,6 +401,84 @@ design: (work@top)
   |vpiParent:
   \_design: (work@top)
   |vpiName:work@top
+  |vpiVariables:
+  \_array_var: (work@top.q), line:9:8, endln:9:9
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetSysFuncDimension/dut.sv, line:5:1, endln:13:10
+    |vpiSize:1
+    |vpiTypespec:
+    \_ref_typespec: (work@top.q)
+      |vpiParent:
+      \_array_var: (work@top.q), line:9:8, endln:9:9
+      |vpiFullName:work@top.q
+      |vpiActual:
+      \_array_typespec: 
+    |vpiName:q
+    |vpiFullName:work@top.q
+    |vpiRandType:1
+    |vpiVisibility:1
+    |vpiArrayType:4
+    |vpiReg:
+    \_logic_var: (work@top.q), line:9:8, endln:9:9
+      |vpiParent:
+      \_array_var: (work@top.q), line:9:8, endln:9:9
+      |vpiTypespec:
+      \_ref_typespec: (work@top.q)
+        |vpiParent:
+        \_logic_var: (work@top.q), line:9:8, endln:9:9
+        |vpiFullName:work@top.q
+        |vpiActual:
+        \_logic_typespec: , line:9:3, endln:9:7
+      |vpiFullName:work@top.q
+  |vpiVariables:
+  \_array_var: (work@top.qb), line:10:8, endln:10:10
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetSysFuncDimension/dut.sv, line:5:1, endln:13:10
+    |vpiSize:1
+    |vpiTypespec:
+    \_ref_typespec: (work@top.qb)
+      |vpiParent:
+      \_array_var: (work@top.qb), line:10:8, endln:10:10
+      |vpiFullName:work@top.qb
+      |vpiActual:
+      \_array_typespec: 
+    |vpiName:qb
+    |vpiFullName:work@top.qb
+    |vpiRandType:1
+    |vpiVisibility:1
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:10:11, endln:10:16
+      |vpiParent:
+      \_array_var: (work@top.qb), line:10:8, endln:10:10
+      |vpiLeftRange:
+      \_constant: , line:10:12, endln:10:13
+        |vpiParent:
+        \_range: , line:10:11, endln:10:16
+        |vpiDecompile:$
+        |vpiSize:1
+        |STRING:$
+        |vpiConstType:10
+      |vpiRightRange:
+      \_constant: , line:10:14, endln:10:15
+        |vpiParent:
+        \_range: , line:10:11, endln:10:16
+        |vpiDecompile:3
+        |vpiSize:64
+        |UINT:3
+        |vpiConstType:9
+    |vpiReg:
+    \_logic_var: (work@top.qb), line:10:8, endln:10:10
+      |vpiParent:
+      \_array_var: (work@top.qb), line:10:8, endln:10:10
+      |vpiTypespec:
+      \_ref_typespec: (work@top.qb)
+        |vpiParent:
+        \_logic_var: (work@top.qb), line:10:8, endln:10:10
+        |vpiFullName:work@top.qb
+        |vpiActual:
+        \_logic_typespec: , line:10:3, endln:10:7
+      |vpiFullName:work@top.qb
   |vpiParameter:
   \_parameter: (work@top.N), line:6:18, endln:6:19
     |vpiParent:
@@ -536,86 +618,6 @@ design: (work@top)
         \_logic_typespec: , line:8:3, endln:8:13
       |vpiFullName:work@top.v
       |vpiNetType:1
-  |vpiArrayNet:
-  \_array_net: (work@top.q), line:9:8, endln:9:9
-    |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetSysFuncDimension/dut.sv, line:5:1, endln:13:10
-    |vpiSize:1
-    |vpiName:q
-    |vpiFullName:work@top.q
-    |vpiRange:
-    \_range: , line:9:11, endln:9:12
-      |vpiParent:
-      \_array_net: (work@top.q), line:9:8, endln:9:9
-      |vpiLeftRange:
-      \_constant: 
-        |vpiParent:
-        \_range: , line:9:11, endln:9:12
-        |vpiDecompile:0
-        |vpiSize:64
-        |UINT:0
-        |vpiConstType:9
-      |vpiRightRange:
-      \_constant: , line:9:11, endln:9:12
-        |vpiParent:
-        \_range: , line:9:11, endln:9:12
-        |vpiDecompile:$
-        |vpiSize:1
-        |STRING:$
-        |vpiConstType:10
-    |vpiNet:
-    \_logic_net: (work@top.q), line:9:8, endln:9:9
-      |vpiParent:
-      \_array_net: (work@top.q), line:9:8, endln:9:9
-      |vpiTypespec:
-      \_ref_typespec: (work@top.q)
-        |vpiParent:
-        \_logic_net: (work@top.q), line:9:8, endln:9:9
-        |vpiFullName:work@top.q
-        |vpiActual:
-        \_logic_typespec: , line:9:3, endln:9:7
-      |vpiFullName:work@top.q
-      |vpiNetType:1
-  |vpiArrayNet:
-  \_array_net: (work@top.qb), line:10:8, endln:10:10
-    |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetSysFuncDimension/dut.sv, line:5:1, endln:13:10
-    |vpiSize:1
-    |vpiName:qb
-    |vpiFullName:work@top.qb
-    |vpiRange:
-    \_range: , line:10:11, endln:10:16
-      |vpiParent:
-      \_array_net: (work@top.qb), line:10:8, endln:10:10
-      |vpiLeftRange:
-      \_constant: , line:10:12, endln:10:13
-        |vpiParent:
-        \_range: , line:10:11, endln:10:16
-        |vpiDecompile:$
-        |vpiSize:1
-        |STRING:$
-        |vpiConstType:10
-      |vpiRightRange:
-      \_constant: , line:10:14, endln:10:15
-        |vpiParent:
-        \_range: , line:10:11, endln:10:16
-        |vpiDecompile:3
-        |vpiSize:64
-        |UINT:3
-        |vpiConstType:9
-    |vpiNet:
-    \_logic_net: (work@top.qb), line:10:8, endln:10:10
-      |vpiParent:
-      \_array_net: (work@top.qb), line:10:8, endln:10:10
-      |vpiTypespec:
-      \_ref_typespec: (work@top.qb)
-        |vpiParent:
-        \_logic_net: (work@top.qb), line:10:8, endln:10:10
-        |vpiFullName:work@top.qb
-        |vpiActual:
-        \_logic_typespec: , line:10:3, endln:10:7
-      |vpiFullName:work@top.qb
-      |vpiNetType:1
   |vpiTopModule:1
   |vpiContAssign:
   \_cont_assign: , line:11:10, endln:11:21
@@ -716,10 +718,12 @@ design: (work@top)
       |vpiConstType:9
 \_logic_typespec: , line:9:3, endln:9:7
   |vpiParent:
-  \_logic_net: (work@top.q), line:9:8, endln:9:9
+  \_logic_var: (work@top.q), line:9:8, endln:9:9
+\_array_typespec: 
 \_logic_typespec: , line:10:3, endln:10:7
   |vpiParent:
-  \_logic_net: (work@top.qb), line:10:8, endln:10:10
+  \_logic_var: (work@top.qb), line:10:8, endln:10:10
+\_array_typespec: 
 \_logic_typespec: , line:7:3, endln:7:27
   |vpiRange:
   \_range: , line:7:8, endln:7:13
