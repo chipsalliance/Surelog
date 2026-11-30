@@ -1353,6 +1353,94 @@ bool isNetKeyword(VObjectType t) {
   }
 }
 
+// The class items of a class declaration: (item kind node) for each
+// Class_item's first non-attribute child.
+std::vector<NodeId> classItemNodes(const FileContent* fC, NodeId cls) {
+  std::vector<NodeId> out;
+  for (NodeId item = fC->Child(cls); item; item = fC->Sibling(item)) {
+    if (fC->Type(item) != VObjectType::paClass_item) continue;
+    NodeId k = fC->Child(item);
+    while (k && fC->Type(k) == VObjectType::paAttribute_instance)
+      k = fC->Sibling(k);
+    if (k) out.push_back(k);
+  }
+  return out;
+}
+
+// The name of the class a declaration extends, or "".
+std::string_view baseClassName(const FileContent* fC, NodeId cls) {
+  for (NodeId c = fC->Child(cls); c; c = fC->Sibling(c)) {
+    if (fC->Type(c) != VObjectType::paClass_type) continue;
+    std::string_view name;
+    for (NodeId n = fC->Child(c); n; n = fC->Sibling(n))
+      if (fC->Type(n) == VObjectType::slStringConst) name = fC->SymName(n);
+    return name;  // the last identifier: `pkg::base` -> `base`
+  }
+  return "";
+}
+
+// A constraint item: its name, and whether it is a `pure` prototype.
+bool constraintName(const FileContent* fC, NodeId k, std::string_view& name,
+                    bool& pure) {
+  if (fC->Type(k) != VObjectType::paClass_constraint) return false;
+  NodeId c = fC->Child(k);
+  if (!c) return false;
+  pure = false;
+  for (NodeId n = fC->Child(c); n; n = fC->Sibling(n)) {
+    if (fC->Type(n) == VObjectType::paPure_keyword) pure = true;
+    if (fC->Type(n) == VObjectType::slStringConst) {
+      name = fC->SymName(n);
+      return true;
+    }
+  }
+  return false;
+}
+
+// A class that is not `virtual`:
+//  * may not declare a pure virtual method (LRM 8.21; sv-tests
+//    class_member_test_5);
+//  * must implement every pure constraint it inherits (LRM 18.5.2; sv-tests
+//    pure_constraint_2) -- a constraint of the same name in the class or in
+//    an ancestor below the one declaring it pure implements it.
+template <typename Decls, typename Report>
+void checkNonVirtualClass(const FileContent* fC, NodeId cls,
+                          const Decls& classDecls, Report& report) {
+  for (NodeId k : classItemNodes(fC, cls)) {
+    if (fC->Type(k) != VObjectType::paClass_method) continue;
+    NodeId q = fC->Child(k);
+    if (!q || fC->Type(q) != VObjectType::paPure_virtual_qualifier) continue;
+    std::string_view name;
+    for (NodeId n : fC->sl_collect_all(k, VObjectType::slStringConst, true)) {
+      name = fC->SymName(n);
+      break;
+    }
+    report(ErrorDefinition::COMP_PURE_VIRTUAL_IN_NON_VIRTUAL_CLASS, fC, k,
+           name);
+  }
+  std::set<std::string, std::less<>> implemented;
+  const FileContent* cf = fC;
+  NodeId cn = cls;
+  for (int depth = 0; cf && cn && depth < 64; depth++) {
+    for (NodeId k : classItemNodes(cf, cn)) {
+      std::string_view name;
+      bool pure = false;
+      if (!constraintName(cf, k, name, pure)) continue;
+      if (!pure) {
+        implemented.emplace(name);
+      } else if (depth > 0 && !implemented.count(name)) {
+        report(ErrorDefinition::COMP_PURE_CONSTRAINT_NOT_IMPLEMENTED, fC, cls,
+               name);
+        implemented.emplace(name);  // once
+      }
+    }
+    const std::string_view base = baseClassName(cf, cn);
+    auto it = base.empty() ? classDecls.end() : classDecls.find(base);
+    if (it == classDecls.end()) break;
+    cf = it->second.first;
+    cn = it->second.second;
+  }
+}
+
 // `[$]` / `[$:N]`: the dimension's expression -- or a range's FIRST bound --
 // is a lone `$`.  Not any `$` in the subtree: `[$clog2(N)]` names a system
 // function and is an ordinary fixed-size dimension (`wire w [$clog2(N)];`
@@ -1428,6 +1516,9 @@ void CompileDesign::checkDeclarationRules_() {
   };
   using Names = std::set<std::string, std::less<>>;
   Names classes;
+  // Class declarations by name, for the inheritance checks below.
+  std::map<std::string, std::pair<const FileContent*, NodeId>, std::less<>>
+      classDecls;
   for (const auto& [fileId, fC] : design->getAllFileContents()) {
     if (fC == nullptr || fC->getSize() == 0) continue;
     std::vector<NodeId> stack{fC->getRootNode()};
@@ -1438,6 +1529,7 @@ void CompileDesign::checkDeclarationRules_() {
         for (NodeId c = fC->Child(id); c; c = fC->Sibling(c))
           if (fC->Type(c) == VObjectType::slStringConst) {
             classes.emplace(fC->SymName(c));
+            classDecls.emplace(fC->SymName(c), std::make_pair(fC, id));
             break;
           }
       }
@@ -1536,6 +1628,9 @@ void CompileDesign::checkDeclarationRules_() {
                    fC->SymName(name));
         }
       }
+      if (t == VObjectType::paClass_declaration &&
+          fC->Type(fC->Child(id)) != VObjectType::paVIRTUAL)
+        checkNonVirtualClass(fC, id, classDecls, report);
       if (t == VObjectType::paClass_method) {
         NodeId decl = fC->Child(id);
         while (decl && fC->Type(decl) != VObjectType::paTask_declaration &&

@@ -391,6 +391,10 @@ bool ErrorDefinition::init() {
   rec(COMP_UDP_INVALID_TABLE_ENTRY, ERROR, COMP, "Invalid UDP table entry: %s");
   rec(COMP_NESTED_GENERATE_REGION, ERROR, COMP,
       "Generate region nested inside another generate region%s");
+  rec(COMP_PURE_VIRTUAL_IN_NON_VIRTUAL_CLASS, ERROR, COMP,
+      "Pure virtual method \"%s\" in a class that is not virtual");
+  rec(COMP_PURE_CONSTRAINT_NOT_IMPLEMENTED, ERROR, COMP,
+      "Pure constraint \"%s\" is not implemented by a non-virtual class");
   rec(COMP_NO_METHOD_FOR_TYPE, ERROR, COMP,
       "Function \"%exobj\" is not defined for variable %s",
       "%exloc type definition");
