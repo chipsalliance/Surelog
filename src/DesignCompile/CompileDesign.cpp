@@ -1441,15 +1441,25 @@ void checkNonVirtualClass(const FileContent* fC, NodeId cls,
   }
 }
 
-bool subtreeHas(const FileContent* fC, NodeId id, VObjectType type) {
-  std::vector<NodeId> stack{id};
-  while (!stack.empty()) {
-    NodeId n = stack.back();
-    stack.pop_back();
-    if (fC->Type(n) == type) return true;
-    for (NodeId c = fC->Child(n); c; c = fC->Sibling(c)) stack.push_back(c);
+// `[$]` / `[$:N]`: the dimension's expression -- or a range's FIRST bound --
+// is a lone `$`.  Not any `$` in the subtree: `[$clog2(N)]` names a system
+// function and is an ordinary fixed-size dimension (`wire w [$clog2(N)];`
+// drew a false COMP_INVALID_NET_TYPE).
+bool isQueueDimension(const FileContent* fC, NodeId dim) {
+  NodeId e = fC->Child(dim);
+  if (!e) return false;
+  if (fC->Type(e) == VObjectType::paConstant_range)
+    e = fC->Child(e);
+  else if (fC->Sibling(e))
+    return false;
+  if (!e || fC->Type(e) != VObjectType::paConstant_expression) return false;
+  NodeId leaf = e;
+  while (fC->Child(leaf)) {
+    leaf = fC->Child(leaf);
+    if (fC->Sibling(leaf)) return false;
   }
-  return false;
+  const VObjectType lt = fC->Type(leaf);
+  return lt == VObjectType::paDollar_keyword || lt == VObjectType::paDOLLAR;
 }
 
 // The first identifier of the subtree that is in `names`.
@@ -1662,7 +1672,7 @@ void CompileDesign::checkDeclarationRules_() {
               for (NodeId d = fC->Child(a); d; d = fC->Sibling(d)) {
                 const VObjectType dt = fC->Type(d);
                 if ((dt == VObjectType::paUnpacked_dimension &&
-                     subtreeHas(fC, d, VObjectType::paDollar_keyword)) ||
+                     isQueueDimension(fC, d)) ||
                     dt == VObjectType::paUnsized_dimension ||
                     dt == VObjectType::paAssociative_dimension ||
                     dt == VObjectType::paQueue_dimension) {
