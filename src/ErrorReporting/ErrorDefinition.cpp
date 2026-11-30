@@ -641,6 +641,8 @@ bool ErrorDefinition::init() {
       "Return statement inside a fork-join block%s");
   rec(UHDM_ILLEGAL_MEMBER_ACCESS, ERROR, UHDM,
       "Class member \"%s\" is local or protected and not visible here");
+  rec(UHDM_GATE_ARRAY_TERMINAL_WIDTH, ERROR, UHDM,
+      "Gate array terminal must be 1 bit or one bit per instance: %s");
   return true;
 }
 
