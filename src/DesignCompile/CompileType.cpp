@@ -1320,8 +1320,7 @@ UHDM::typespec* CompileHelper::compileTypespec(
   if (the_type == VObjectType::paEnum_base_type ||
       the_type == VObjectType::paEnum_name_declaration) {
     Packed_dimension = fC->Sibling(type);
-    while (fC->Type(Packed_dimension) ==
-           VObjectType::paEnum_name_declaration)
+    while (fC->Type(Packed_dimension) == VObjectType::paEnum_name_declaration)
       Packed_dimension = fC->Sibling(Packed_dimension);
     if (fC->Type(Packed_dimension) != VObjectType::paPacked_dimension)
       Packed_dimension = InvalidNodeId;
