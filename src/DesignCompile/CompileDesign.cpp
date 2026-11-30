@@ -1441,6 +1441,77 @@ void checkNonVirtualClass(const FileContent* fC, NodeId cls,
   }
 }
 
+// LRM 18.5: a randc variable may not take a distribution (18.5.4), a soft
+// constraint (18.5.14.1) or a solve-before order (18.5.10) -- sv-tests
+// distribution_2, soft_constraints_2, variable_ordering_1 -- and an
+// `extern constraint` prototype needs an out-of-class body (18.5.1;
+// explicit_external_constraint_1).
+template <typename Report>
+void checkClassConstraints(const FileContent* fC, NodeId cls,
+                           const std::set<std::string, std::less<>>& externDefs,
+                           Report& report) {
+  std::string_view clsName;
+  for (NodeId c = fC->Child(cls); c; c = fC->Sibling(c))
+    if (fC->Type(c) == VObjectType::slStringConst) {
+      clsName = fC->SymName(c);
+      break;
+    }
+  std::set<std::string_view> randc;
+  for (NodeId k : classItemNodes(fC, cls)) {
+    if (fC->Type(k) != VObjectType::paClass_property) continue;
+    bool isRandc = false;
+    for (NodeId q = fC->Child(k); q; q = fC->Sibling(q))
+      if (fC->Type(q) == VObjectType::paPropQualifier_Randc) isRandc = true;
+    if (!isRandc) continue;
+    for (NodeId v :
+         fC->sl_collect_all(k, VObjectType::paVariable_decl_assignment))
+      if (NodeId n = fC->Child(v);
+          n && fC->Type(n) == VObjectType::slStringConst)
+        randc.emplace(fC->SymName(n));
+  }
+  auto checkNames = [&](NodeId sub) {
+    for (NodeId n : fC->sl_collect_all(sub, VObjectType::slStringConst))
+      if (randc.count(fC->SymName(n))) {
+        report(ErrorDefinition::COMP_RANDC_IN_CONSTRAINT, fC, n,
+               fC->SymName(n));
+        return;
+      }
+  };
+  for (NodeId k : classItemNodes(fC, cls)) {
+    if (fC->Type(k) != VObjectType::paClass_constraint) continue;
+    NodeId c = fC->Child(k);
+    if (!c) continue;
+    if (fC->Type(c) == VObjectType::paConstraint_prototype) {
+      NodeId q = fC->Child(c);
+      if (!q || fC->Type(q) != VObjectType::paExtern_qualifier) continue;
+      for (NodeId n = fC->Sibling(q); n; n = fC->Sibling(n))
+        if (fC->Type(n) == VObjectType::slStringConst) {
+          const std::string key =
+              std::string(clsName) + "::" + std::string(fC->SymName(n));
+          if (!externDefs.count(key))
+            report(ErrorDefinition::COMP_EXTERN_CONSTRAINT_NOT_DEFINED, fC, c,
+                   fC->SymName(n));
+          break;
+        }
+      continue;
+    }
+    if (randc.empty()) continue;
+    for (NodeId e : fC->sl_collect_all(c, VObjectType::paExpression_or_dist)) {
+      NodeId lhs = fC->Child(e);
+      NodeId dist = lhs ? fC->Sibling(lhs) : InvalidNodeId;
+      if (dist && fC->Type(dist) == VObjectType::paDist_list) checkNames(lhs);
+      // `soft` has no node of its own: it is the only thing that can come
+      // before the expression in a constraint_expression.
+      NodeId ce = fC->Parent(e);
+      if (ce && fC->Type(ce) == VObjectType::paConstraint_expression &&
+          (fC->Line(ce) != fC->Line(e) || fC->Column(ce) != fC->Column(e)))
+        checkNames(e);
+    }
+    for (NodeId l : fC->sl_collect_all(c, VObjectType::paSolve_before_list))
+      checkNames(l);
+  }
+}
+
 // `[$]` / `[$:N]`: the dimension's expression -- or a range's FIRST bound --
 // is a lone `$`.  Not any `$` in the subtree: `[$clog2(N)]` names a system
 // function and is an ordinary fixed-size dimension (`wire w [$clog2(N)];`
@@ -1519,6 +1590,7 @@ void CompileDesign::checkDeclarationRules_() {
   // Class declarations by name, for the inheritance checks below.
   std::map<std::string, std::pair<const FileContent*, NodeId>, std::less<>>
       classDecls;
+  Names externConstraintDefs;
   for (const auto& [fileId, fC] : design->getAllFileContents()) {
     if (fC == nullptr || fC->getSize() == 0) continue;
     std::vector<NodeId> stack{fC->getRootNode()};
@@ -1532,6 +1604,21 @@ void CompileDesign::checkDeclarationRules_() {
             classDecls.emplace(fC->SymName(c), std::make_pair(fC, id));
             break;
           }
+      } else if (fC->Type(id) == VObjectType::paExtern_constraint_declaration) {
+        // `constraint cls::name { ... }`: record "cls::name".
+        std::string_view cls, name;
+        for (NodeId c = fC->Child(id); c; c = fC->Sibling(c)) {
+          if (fC->Type(c) == VObjectType::paClass_scope) {
+            for (NodeId n : fC->sl_collect_all(c, VObjectType::slStringConst))
+              cls = fC->SymName(n);
+          } else if (fC->Type(c) == VObjectType::slStringConst) {
+            name = fC->SymName(c);
+            break;
+          }
+        }
+        if (!cls.empty() && !name.empty())
+          externConstraintDefs.emplace(std::string(cls) +
+                                       "::" + std::string(name));
       }
       for (NodeId c = fC->Child(id); c; c = fC->Sibling(c)) stack.push_back(c);
     }
@@ -1631,6 +1718,35 @@ void CompileDesign::checkDeclarationRules_() {
       if (t == VObjectType::paClass_declaration &&
           fC->Type(fC->Child(id)) != VObjectType::paVIRTUAL)
         checkNonVirtualClass(fC, id, classDecls, report);
+      if (t == VObjectType::paClass_declaration)
+        checkClassConstraints(fC, id, externConstraintDefs, report);
+      if (t == VObjectType::paRandsequence_statement) {
+        // LRM 18.17: every production a rule names, and the start
+        // production, is defined in the randsequence (sv-tests
+        // aborting_productions_break_and_return_2_fail: `secondi`).
+        std::set<std::string_view> defined;
+        NodeId start;
+        for (NodeId c = fC->Child(id); c; c = fC->Sibling(c)) {
+          if (fC->Type(c) == VObjectType::slStringConst) start = c;
+          if (fC->Type(c) != VObjectType::paProduction) continue;
+          for (NodeId n = fC->Child(c); n; n = fC->Sibling(n))
+            if (fC->Type(n) == VObjectType::slStringConst) {
+              defined.emplace(fC->SymName(n));
+              break;
+            }
+        }
+        std::vector<NodeId> refs;
+        if (start) refs.push_back(start);
+        for (NodeId item :
+             fC->sl_collect_all(id, VObjectType::paProduction_item))
+          if (NodeId n = fC->Child(item);
+              n && fC->Type(n) == VObjectType::slStringConst)
+            refs.push_back(n);
+        for (NodeId n : refs)
+          if (!defined.count(fC->SymName(n)))
+            report(ErrorDefinition::COMP_UNDEFINED_PRODUCTION, fC, n,
+                   fC->SymName(n));
+      }
       if (t == VObjectType::paClass_method) {
         NodeId decl = fC->Child(id);
         while (decl && fC->Type(decl) != VObjectType::paTask_declaration &&

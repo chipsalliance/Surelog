@@ -1,0 +1,1 @@
+-parse -elabuhdm -d ast dut.sv -nobuiltin
