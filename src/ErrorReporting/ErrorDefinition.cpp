@@ -388,8 +388,7 @@ bool ErrorDefinition::init() {
       "Parameter \"%s\" outside a parameter port list has no default value");
   rec(COMP_LOOP_VAR_NOT_GENVAR, ERROR, COMP,
       "Generate loop variable \"%s\" is not a genvar");
-  rec(COMP_UDP_INVALID_TABLE_ENTRY, ERROR, COMP,
-      "Invalid UDP table entry: %s");
+  rec(COMP_UDP_INVALID_TABLE_ENTRY, ERROR, COMP, "Invalid UDP table entry: %s");
   rec(COMP_NO_METHOD_FOR_TYPE, ERROR, COMP,
       "Function \"%exobj\" is not defined for variable %s",
       "%exloc type definition");
