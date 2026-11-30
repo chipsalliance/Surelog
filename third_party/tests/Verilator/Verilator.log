@@ -4365,9 +4365,11 @@ Processing: -cd . +incdir+. -parse -noelab -nocache -nobuiltin -nonote -noinfo -
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd . +incdir+. -parse -noelab -nocache -nobuiltin -nonote -noinfo -sverilog -elabuhdm  -timescale=1ns/1ns t_struct_anon.v -l t_struct_anon.v.log
+[ERR:UH0718] ${SURELOG_DIR}/third_party/tests/Verilator/t_struct_anon.v:22:16: Illegal lhs of type wire "s1".
+[ERR:UH0718] ${SURELOG_DIR}/third_party/tests/Verilator/t_struct_anon.v:24:16: Illegal lhs of type wire "s2".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd . +incdir+. -parse -noelab -nocache -nobuiltin -nonote -noinfo -sverilog -timescale=1ns/1ns t_concat_large.v -l t_concat_large.v.log
@@ -5792,6 +5794,6 @@ Processing: -cd t_sv_bus_mux_demux +incdir+. -parse -noelab -nocache -nobuiltin 
 Processed 837 tests.
 [  FATAL] : 0
 [ SYNTAX] : 178
-[  ERROR] : 173
+[  ERROR] : 175
 [WARNING] : 43
 [   NOTE] : 0
