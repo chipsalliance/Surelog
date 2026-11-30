@@ -395,6 +395,12 @@ bool ErrorDefinition::init() {
       "Pure virtual method \"%s\" in a class that is not virtual");
   rec(COMP_PURE_CONSTRAINT_NOT_IMPLEMENTED, ERROR, COMP,
       "Pure constraint \"%s\" is not implemented by a non-virtual class");
+  rec(COMP_RANDC_IN_CONSTRAINT, ERROR, COMP,
+      "randc variable \"%s\" cannot be used here (dist, soft or solve-before)");
+  rec(COMP_EXTERN_CONSTRAINT_NOT_DEFINED, ERROR, COMP,
+      "Extern constraint \"%s\" has no definition");
+  rec(COMP_UNDEFINED_PRODUCTION, ERROR, COMP,
+      "Undefined randsequence production \"%s\"");
   rec(COMP_NO_METHOD_FOR_TYPE, ERROR, COMP,
       "Function \"%exobj\" is not defined for variable %s",
       "%exloc type definition");
