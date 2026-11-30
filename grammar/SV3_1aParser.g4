@@ -880,7 +880,7 @@ data_type
       CLOSE_CURLY packed_dimension*
   | ENUM enum_base_type? OPEN_CURLY enum_name_declaration (
     COMMA enum_name_declaration
-  )* CLOSE_CURLY
+  )* CLOSE_CURLY packed_dimension*
   | string_type
   | chandle_type
   | VIRTUAL INTERFACE? interface_identifier parameter_value_assignment? (

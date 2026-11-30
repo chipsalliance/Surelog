@@ -1315,6 +1315,16 @@ UHDM::typespec* CompileHelper::compileTypespec(
       fC->Type(Packed_dimension) == VObjectType::paSigning_Unsigned) {
     Packed_dimension = fC->Sibling(Packed_dimension);
   }
+  // An anonymous enum's packed dimensions follow ALL of its members:
+  // `enum logic [7:0] {A, B} [1:0] e;` (LRM A.2.2.1; ivtest array_packed).
+  if (the_type == VObjectType::paEnum_base_type ||
+      the_type == VObjectType::paEnum_name_declaration) {
+    Packed_dimension = fC->Sibling(type);
+    while (fC->Type(Packed_dimension) == VObjectType::paEnum_name_declaration)
+      Packed_dimension = fC->Sibling(Packed_dimension);
+    if (fC->Type(Packed_dimension) != VObjectType::paPacked_dimension)
+      Packed_dimension = InvalidNodeId;
+  }
   if (fC->Type(Packed_dimension) == VObjectType::paPacked_dimension) {
     isPacked = true;
   }
@@ -1370,7 +1380,9 @@ UHDM::typespec* CompileHelper::compileTypespec(
       en->Enum_consts(econsts);
       NodeId enum_name_declaration = type;
       int32_t val = 0;
-      while (enum_name_declaration) {
+      while (enum_name_declaration &&
+             fC->Type(enum_name_declaration) ==
+                 VObjectType::paEnum_name_declaration) {
         NodeId enumNameId = fC->Child(enum_name_declaration);
         const std::string_view enumName = fC->SymName(enumNameId);
         NodeId enumValueId = fC->Sibling(enumNameId);
@@ -1509,6 +1521,18 @@ UHDM::typespec* CompileHelper::compileTypespec(
         enum_name_declaration = fC->Sibling(enum_name_declaration);
       }
       result = en;
+      if (ranges) {
+        ref_typespec* enRef = s.MakeRef_typespec();
+        enRef->Actual_typespec(en);
+        packed_array_typespec* pats = s.MakePacked_array_typespec();
+        pats->Elem_typespec(enRef);
+        pats->Ranges(ranges);
+        for (auto r : *ranges) r->VpiParent(pats);
+        enRef->VpiParent(pats);
+        pats->VpiParent(pstmt);
+        fC->populateCoreMembers(type, type, pats);
+        result = pats;
+      }
       break;
     }
     case VObjectType::paInterface_identifier: {
