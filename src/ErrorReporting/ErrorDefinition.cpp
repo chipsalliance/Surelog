@@ -628,6 +628,8 @@ bool ErrorDefinition::init() {
       "Function \"%s\" contains a fork that is not join_none");
   rec(UHDM_RETURN_IN_FORK, ERROR, UHDM,
       "Return statement inside a fork-join block%s");
+  rec(UHDM_ILLEGAL_MEMBER_ACCESS, ERROR, UHDM,
+      "Class member \"%s\" is local or protected and not visible here");
   return true;
 }
 

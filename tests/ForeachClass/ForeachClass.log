@@ -179,6 +179,7 @@ ref_typespec                                          15
 ref_var                                                3
 unsupported_typespec                                   2
 === UHDM Object Stats End ===
+[ERR:UH0767] Class member "m_mems_by_offset" is local or protected and not visible here.
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/ForeachClass/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/ForeachClass/slpp_all/checker/surelog.chk.html ...
 [INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/ForeachClass/slpp_all/surelog.uhdm ...
@@ -1004,10 +1005,11 @@ design: (unnamed)
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 1
 [   NOTE] : 4
 
 ============================== Begin Linting Results ==============================
+[LINT]: :0:0: , m_mems_by_offset
 [LINT]: ${SURELOG_DIR}/tests/ForeachClass/dut.sv:3:3: Non synthesizable construct, uvm_reg_map
 ============================== End Linting Results ==============================
