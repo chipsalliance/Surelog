@@ -16,8 +16,16 @@
 
 lexer grammar SV3_1aPpLexer;
 
+// An escaped identifier ends at ANY white space (LRM 5.6.1), a newline
+// included: `\6Y_E` at the end of a line did not lex (ivtest escape2a).  The
+// terminator is part of the token; the listener re-emits a newline one.
+// A backslash DIRECTLY before the newline is a line continuation
+// (ESCAPED_CR), so a newline-terminated identifier needs at least one
+// character.
 ESCAPED_IDENTIFIER: '\\' ~[WS\r\t\n]*? WS |
-                    '\\' ( OPEN_BRACKET? [A-Za-z0-9_$+-.]+ CLOSE_BRACKET?)* WS;
+                    '\\' ~[WS\r\t\n]+? [\r\n] |
+                    '\\' ( OPEN_BRACKET? [A-Za-z0-9_$+-.]+ CLOSE_BRACKET?)* WS |
+                    '\\' ( OPEN_BRACKET? [A-Za-z0-9_$+-.]+ CLOSE_BRACKET?)+ [\r\n];
 
 ESCAPED_LINE_COMMENT: '//' ~[\\\r\n]* ESCAPED_CR;
 

@@ -1021,6 +1021,10 @@ void SV3_1aPpTreeShapeListener::enterEscaped_identifier(
       std::string trunc;
       for (uint32_t i = 1; i < text.size() - 1; i++) trunc += text[i];
       m_pp->append(EscapeSequence + trunc + EscapeSequence);
+      // The terminating white space is part of the token: a newline must
+      // survive, or every following line number would shift by one.
+      if (!text.empty() && (text.back() == '\n' || text.back() == '\r'))
+        m_pp->append(std::string(1, text.back()));
     }
   }
 }
