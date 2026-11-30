@@ -2845,15 +2845,18 @@ simple_path_declaration
 // `(in +=> out)` / `(in -=> out)`: the lexer's longest match makes `+=` / `-=`
 // one token (ADD_ASSIGN / SUB_ASSIGN) followed by `>`, so the polarity form
 // never matched `(PLUS | MINUS)? TRANSITION_OP` (ivtest pr2972866, pr1587669).
+// An edge identifier on a SIMPLE path (`(posedge clk => q) = 1;`, no data
+// source) is outside A.7.2 but accepted by Icarus and commercial tools
+// (ivtest br_gh1497a); it reads as the edge-sensitive form's prefix.
 parallel_path_description
-  : OPEN_PARENS specify_input_terminal_descriptor (
+  : OPEN_PARENS edge_identifier? specify_input_terminal_descriptor (
     (PLUS | MINUS)? TRANSITION_OP
     | (ADD_ASSIGN | SUB_ASSIGN) GREATER
   ) specify_output_terminal_descriptor CLOSE_PARENS
   ;
 
 full_path_description
-  : OPEN_PARENS list_of_path_inputs (PLUS | MINUS)? FULL_CONN_OP list_of_path_outputs CLOSE_PARENS
+  : OPEN_PARENS edge_identifier? list_of_path_inputs (PLUS | MINUS)? FULL_CONN_OP list_of_path_outputs CLOSE_PARENS
   ;
 
 list_of_path_inputs
