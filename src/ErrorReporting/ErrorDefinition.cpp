@@ -388,6 +388,7 @@ bool ErrorDefinition::init() {
       "Parameter \"%s\" outside a parameter port list has no default value");
   rec(COMP_LOOP_VAR_NOT_GENVAR, ERROR, COMP,
       "Generate loop variable \"%s\" is not a genvar");
+  rec(COMP_UDP_INVALID_TABLE_ENTRY, ERROR, COMP, "Invalid UDP table entry: %s");
   rec(COMP_NESTED_GENERATE_REGION, ERROR, COMP,
       "Generate region nested inside another generate region%s");
   rec(COMP_NO_METHOD_FOR_TYPE, ERROR, COMP,
@@ -628,6 +629,8 @@ bool ErrorDefinition::init() {
       "Function \"%s\" contains a fork that is not join_none");
   rec(UHDM_RETURN_IN_FORK, ERROR, UHDM,
       "Return statement inside a fork-join block%s");
+  rec(UHDM_ILLEGAL_MEMBER_ACCESS, ERROR, UHDM,
+      "Class member \"%s\" is local or protected and not visible here");
   return true;
 }
 
