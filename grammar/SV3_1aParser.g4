@@ -2804,9 +2804,11 @@ rs_case
   : CASE OPEN_PARENS expression CLOSE_PARENS rs_case_item rs_case_item* ENDCASE
   ;
 
+// LRM A.6.12: each item ends with a semicolon (sv-tests
+// case_production_statements_0 failed on `0 : zero;`).
 rs_case_item
-  : expression (COMMA expression)* COLON production_item
-  | DEFAULT COLON? production_item
+  : expression (COMMA expression)* COLON production_item SEMICOLON
+  | DEFAULT COLON? production_item SEMICOLON
   ;
 
 specify_block: SPECIFY specify_item* ENDSPECIFY;
