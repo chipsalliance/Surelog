@@ -1048,13 +1048,26 @@ typespec* CompileHelper::compileDatastructureTypespec(
           if (!suffixname.empty()) {
             const DataType* defType = def->getDataType(suffixname);
             bool foundDataType = false;
-            while (defType) {
-              foundDataType = true;
-              if (typespec* t = defType->getTypespec()) {
-                result = t;
-                return result;
+            // An ALIAS in the interface (`typedef hdr_fields hdr_t;`) is not
+            // bound yet: its chain carries no typespec.  Resolve the aliased
+            // name (the TypeDef's definition node) in the interface again
+            // (TNoC `typedef types.tnoc_common_header ...`).
+            for (int hops = 0; defType != nullptr && hops < 8; ++hops) {
+              std::string_view aliased;
+              while (defType) {
+                foundDataType = true;
+                if (typespec* t = defType->getTypespec()) {
+                  result = t;
+                  return result;
+                }
+                if (const TypeDef* td = datatype_cast<const TypeDef*>(defType))
+                  if (td->getFileContent() && td->getDefinitionNode())
+                    aliased =
+                        td->getFileContent()->SymName(td->getDefinitionNode());
+                defType = defType->getDefinition();
               }
-              defType = defType->getDefinition();
+              if (aliased.empty() || aliased == suffixname) break;
+              defType = def->getDataType(aliased);
             }
             if (foundDataType) {
               // The binding to the actual typespec is still incomplete
