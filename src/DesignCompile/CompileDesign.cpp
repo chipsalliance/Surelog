@@ -1549,8 +1549,27 @@ void checkClassScopeSpecialized(const FileContent* fC, NodeId scope,
     default:
       break;
   }
-  // Inside the class itself the unadorned name is its own specialization.
+  // Inside the class itself the unadorned name is its own specialization,
+  // and so it is in an out-of-class method or constraint of that class: the
+  // LRM's own example writes `function C::T C::f(); return p + C::p;`.
   for (NodeId p = parent; p; p = fC->Parent(p)) {
+    switch (fC->Type(p)) {
+      case VObjectType::paFunction_body_declaration:
+      case VObjectType::paTask_body_declaration:
+      case VObjectType::paClass_constructor_declaration:
+      case VObjectType::paExtern_constraint_declaration:
+        for (NodeId c = fC->Child(p); c; c = fC->Sibling(c)) {
+          if (fC->Type(c) != VObjectType::paClass_scope) continue;
+          NodeId t = fC->Child(c);
+          NodeId n = t ? fC->Child(t) : NodeId();
+          if (n && fC->Type(n) == VObjectType::slStringConst &&
+              fC->SymName(n) == cls)
+            return;
+        }
+        break;
+      default:
+        break;
+    }
     if (fC->Type(p) != VObjectType::paClass_declaration) continue;
     for (NodeId c = fC->Child(p); c; c = fC->Sibling(c))
       if (fC->Type(c) == VObjectType::slStringConst) {
