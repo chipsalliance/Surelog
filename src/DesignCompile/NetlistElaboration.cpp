@@ -2295,6 +2295,51 @@ bool NetlistElaboration::elabSignal(Signal* sig, ModuleInstance* instance,
       return isNet;
     }
   }
+  // A queue, dynamic or associative unpacked dimension exists only on a
+  // VARIABLE (LRM 7.5, 7.8, 7.10).  A typedef'd element of logic type took
+  // the net path above, so `T2 q[$]` (T2 a packed-array typedef) became an
+  // array_net and `q.pop_back` no longer resolved (ivtest sv_queue_parray).
+  // Only for a RESOLVED element type: an undefined one
+  // (`uvm_object_wrapper q[$];` without UVM) is reported as CP0317 on the net
+  // path, while the variable path silently drops the signal.
+  if (isNet && tps != nullptr && tps->UhdmType() != uhdmunsupported_typespec) {
+    for (NodeId d = unpackedDimension; d; d = fC->Sibling(d)) {
+      NodeId k = d;
+      if (fC->Type(k) == VObjectType::paVariable_dimension ||
+          fC->Type(k) == VObjectType::paUnpacked_dimension)
+        k = fC->Child(k);
+      // `[]` has no child; `[$]` / `[$:N]` arrive as an Unpacked_dimension
+      // whose constant expression bottoms out at the `$` keyword.
+      bool dynamic = !k;
+      if (k) {
+        const VObjectType kt = fC->Type(k);
+        dynamic = kt == VObjectType::paQueue_dimension ||
+                  kt == VObjectType::paUnsized_dimension ||
+                  kt == VObjectType::paAssociative_dimension;
+        // `[$]` is a lone `$` expression; a bounded `[$:N]` a range whose
+        // FIRST bound is one.  The `$` must be the whole expression (every
+        // node down to it an only child), so `[$clog2(N)]` never matches.
+        NodeId e = k;
+        if (!dynamic && kt == VObjectType::paConstant_range) e = fC->Child(k);
+        if (!dynamic && fC->Type(e) == VObjectType::paConstant_expression &&
+            (e != k || !fC->Sibling(k))) {
+          NodeId leaf = e;
+          bool single = true;
+          while (fC->Child(leaf)) {
+            leaf = fC->Child(leaf);
+            if (fC->Sibling(leaf)) single = false;
+          }
+          const VObjectType lt = fC->Type(leaf);
+          dynamic = single && (lt == VObjectType::paDollar_keyword ||
+                               lt == VObjectType::paDOLLAR);
+        }
+      }
+      if (dynamic) {
+        isNet = false;
+        break;
+      }
+    }
+  }
 
   if (!isNet) {
     if (vars == nullptr) {

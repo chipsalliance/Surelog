@@ -108,41 +108,41 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-array_net                                              2
-array_typespec                                         2
-array_var                                              2
+array_net                                              1
+array_typespec                                         3
+array_var                                              3
 constant                                               8
 design                                                 1
 enum_const                                             2
 enum_typespec                                          1
 enum_var                                               1
-logic_net                                              6
+logic_net                                              5
 logic_typespec                                         6
-logic_var                                              1
+logic_var                                              2
 module_inst                                            3
 operation                                              1
 range                                                  4
 ref_obj                                                2
-ref_typespec                                          10
+ref_typespec                                          11
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-array_net                                              2
-array_typespec                                         2
-array_var                                              2
+array_net                                              1
+array_typespec                                         3
+array_var                                              3
 constant                                               8
 design                                                 1
 enum_const                                             2
 enum_typespec                                          1
 enum_var                                               1
-logic_net                                              6
+logic_net                                              5
 logic_typespec                                         6
-logic_var                                              1
+logic_var                                              2
 module_inst                                            3
 operation                                              1
 range                                                  4
 ref_obj                                                2
-ref_typespec                                          10
+ref_typespec                                          11
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/NetDynamicDimension/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/NetDynamicDimension/slpp_all/checker/surelog.chk.html ...
@@ -242,6 +242,35 @@ design: (work@top)
   \_design: (work@top)
   |vpiName:work@top
   |vpiVariables:
+  \_array_var: (work@top.x), line:9:8, endln:9:9
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDynamicDimension/dut.sv, line:7:1, endln:13:10
+    |vpiSize:1
+    |vpiTypespec:
+    \_ref_typespec: (work@top.x)
+      |vpiParent:
+      \_array_var: (work@top.x), line:9:8, endln:9:9
+      |vpiFullName:work@top.x
+      |vpiActual:
+      \_array_typespec: 
+    |vpiName:x
+    |vpiFullName:work@top.x
+    |vpiRandType:1
+    |vpiVisibility:1
+    |vpiArrayType:2
+    |vpiReg:
+    \_logic_var: (work@top.x), line:9:8, endln:9:9
+      |vpiParent:
+      \_array_var: (work@top.x), line:9:8, endln:9:9
+      |vpiTypespec:
+      \_ref_typespec: (work@top.x)
+        |vpiParent:
+        \_logic_var: (work@top.x), line:9:8, endln:9:9
+        |vpiFullName:work@top.x
+        |vpiActual:
+        \_logic_typespec: , line:9:3, endln:9:7
+      |vpiFullName:work@top.x
+  |vpiVariables:
   \_array_var: (work@top.d), line:11:9, endln:11:10
     |vpiParent:
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDynamicDimension/dut.sv, line:7:1, endln:13:10
@@ -327,45 +356,6 @@ design: (work@top)
   |vpiDefName:work@top
   |vpiTop:1
   |vpiArrayNet:
-  \_array_net: (work@top.x), line:9:8, endln:9:9
-    |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDynamicDimension/dut.sv, line:7:1, endln:13:10
-    |vpiSize:1
-    |vpiName:x
-    |vpiFullName:work@top.x
-    |vpiRange:
-    \_range: , line:9:9, endln:9:11
-      |vpiParent:
-      \_array_net: (work@top.x), line:9:8, endln:9:9
-      |vpiLeftRange:
-      \_constant: , line:9:9, endln:9:10
-        |vpiParent:
-        \_range: , line:9:9, endln:9:11
-        |vpiDecompile:0
-        |vpiSize:64
-        |UINT:0
-        |vpiConstType:9
-      |vpiRightRange:
-      \_constant: , line:9:9, endln:9:10
-        |vpiParent:
-        \_range: , line:9:9, endln:9:11
-        |vpiDecompile:unsized
-        |STRING:unsized
-        |vpiConstType:6
-    |vpiNet:
-    \_logic_net: (work@top.x), line:9:8, endln:9:9
-      |vpiParent:
-      \_array_net: (work@top.x), line:9:8, endln:9:9
-      |vpiTypespec:
-      \_ref_typespec: (work@top.x)
-        |vpiParent:
-        \_logic_net: (work@top.x), line:9:8, endln:9:9
-        |vpiFullName:work@top.x
-        |vpiActual:
-        \_logic_typespec: , line:9:3, endln:9:7
-      |vpiFullName:work@top.x
-      |vpiNetType:1
-  |vpiArrayNet:
   \_array_net: (work@top.w), line:10:8, endln:10:9
     |vpiParent:
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDynamicDimension/dut.sv, line:7:1, endln:13:10
@@ -409,7 +399,8 @@ design: (work@top)
 \_weaklyReferenced:
 \_logic_typespec: , line:9:3, endln:9:7
   |vpiParent:
-  \_logic_net: (work@top.x), line:9:8, endln:9:9
+  \_logic_var: (work@top.x), line:9:8, endln:9:9
+\_array_typespec: 
 \_logic_typespec: , line:10:3, endln:10:7
   |vpiParent:
   \_logic_net: (work@top.w), line:10:8, endln:10:9

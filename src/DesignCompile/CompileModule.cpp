@@ -131,6 +131,23 @@ bool CompileModule::compile() {
 
   m_module->setDesignElement(fC->getDesignElement(m_module->getName()));
 
+  // LRM 27.3: generate regions cannot nest (ivtest br_gh1117).
+  if (moduleType == VObjectType::paModule_declaration ||
+      moduleType == VObjectType::paInterface_declaration ||
+      moduleType == VObjectType::paProgram_declaration) {
+    for (NodeId region :
+         fC->sl_collect_all(nodeId, VObjectType::paGenerate_region)) {
+      for (NodeId p = fC->Parent(region); p && p != nodeId; p = fC->Parent(p)) {
+        if (fC->Type(p) != VObjectType::paGenerate_region) continue;
+        Location rloc(fC->getFileId(region), fC->Line(region),
+                      fC->Column(region), m_symbols->registerSymbol(""));
+        Error err(ErrorDefinition::COMP_NESTED_GENERATE_REGION, rloc);
+        m_errors->addError(err);
+        break;
+      }
+    }
+  }
+
   CommandLineParser* clp =
       m_compileDesign->getCompiler()->getCommandLineParser();
   auto& blackboxModules = clp->getBlackBoxModules();

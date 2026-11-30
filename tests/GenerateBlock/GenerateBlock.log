@@ -166,6 +166,8 @@ AST_DEBUG_END
 [WRN:PA0205] ${SURELOG_DIR}/tests/GenerateBlock/dut.sv:1:1: No timescale set for "gen_test9".
 [INF:CP0300] Compilation...
 [INF:CP0303] ${SURELOG_DIR}/tests/GenerateBlock/dut.sv:1:1: Compile module "work@gen_test9".
+[ERR:CP0371] ${SURELOG_DIR}/tests/GenerateBlock/dut.sv:6:25: Generate region nested inside another generate region.
+[ERR:CP0371] ${SURELOG_DIR}/tests/GenerateBlock/dut.sv:11:25: Generate region nested inside another generate region.
 [INF:EL0526] Design Elaboration...
 [INF:CP0335] ${SURELOG_DIR}/tests/GenerateBlock/dut.sv:4:17: Compile generate block "work@gen_test9.A".
 [INF:CP0335] ${SURELOG_DIR}/tests/GenerateBlock/dut.sv:7:25: Compile generate block "work@gen_test9.A.B".
@@ -883,7 +885,7 @@ design: (work@gen_test9)
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 2
 [WARNING] : 1
 [   NOTE] : 5
 
