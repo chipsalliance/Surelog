@@ -1357,7 +1357,7 @@ bool isNetKeyword(VObjectType t) {
 // is a lone `$`.  Not any `$` in the subtree: `[$clog2(N)]` names a system
 // function and is an ordinary fixed-size dimension (`wire w [$clog2(N)];`
 // drew a false COMP_INVALID_NET_TYPE).
-static bool isQueueDimension(const FileContent* fC, NodeId dim) {
+bool isQueueDimension(const FileContent* fC, NodeId dim) {
   NodeId e = fC->Child(dim);
   if (!e) return false;
   if (fC->Type(e) == VObjectType::paConstant_range)
@@ -1372,17 +1372,6 @@ static bool isQueueDimension(const FileContent* fC, NodeId dim) {
   }
   const VObjectType lt = fC->Type(leaf);
   return lt == VObjectType::paDollar_keyword || lt == VObjectType::paDOLLAR;
-}
-
-bool subtreeHas(const FileContent* fC, NodeId id, VObjectType type) {
-  std::vector<NodeId> stack{id};
-  while (!stack.empty()) {
-    NodeId n = stack.back();
-    stack.pop_back();
-    if (fC->Type(n) == type) return true;
-    for (NodeId c = fC->Child(n); c; c = fC->Sibling(c)) stack.push_back(c);
-  }
-  return false;
 }
 
 // The first identifier of the subtree that is in `names`.
