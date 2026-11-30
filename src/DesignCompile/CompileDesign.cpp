@@ -1516,6 +1516,51 @@ void checkClassConstraints(const FileContent* fC, NodeId cls,
 // is a lone `$`.  Not any `$` in the subtree: `[$clog2(N)]` names a system
 // function and is an ordinary fixed-size dimension (`wire w [$clog2(N)];`
 // drew a false COMP_INVALID_NET_TYPE).
+// LRM 8.25.1: outside its own declaration, the class scope operator on a
+// PARAMETERIZED class names one specialization, written `C#(...)::` --
+// `C::b` is illegal (sv-tests parametrized_class_invalid_scope_resolution).
+// An out-of-class method or constraint body (`function int C::f()`) is
+// written without one.
+template <typename Decls, typename Report>
+void checkClassScopeSpecialized(const FileContent* fC, NodeId scope,
+                                const Decls& classDecls, Report& report) {
+  NodeId ct = fC->Child(scope);
+  if (!ct || fC->Type(ct) != VObjectType::paClass_type) return;
+  NodeId name = fC->Child(ct);
+  if (!name || fC->Type(name) != VObjectType::slStringConst) return;
+  for (NodeId c = fC->Sibling(name); c; c = fC->Sibling(c))
+    if (fC->Type(c) == VObjectType::paParameter_value_assignment) return;
+  const std::string_view cls = fC->SymName(name);
+  auto it = classDecls.find(cls);
+  if (it == classDecls.end()) return;
+  bool parameterized = false;
+  const FileContent* dfC = it->second.first;
+  for (NodeId c = dfC->Child(it->second.second); c; c = dfC->Sibling(c))
+    if (dfC->Type(c) == VObjectType::paParameter_port_list)
+      parameterized = true;
+  if (!parameterized) return;
+  const NodeId parent = fC->Parent(scope);
+  switch (fC->Type(parent)) {
+    case VObjectType::paFunction_body_declaration:
+    case VObjectType::paTask_body_declaration:
+    case VObjectType::paClass_constructor_declaration:
+    case VObjectType::paExtern_constraint_declaration:
+      return;
+    default:
+      break;
+  }
+  // Inside the class itself the unadorned name is its own specialization.
+  for (NodeId p = parent; p; p = fC->Parent(p)) {
+    if (fC->Type(p) != VObjectType::paClass_declaration) continue;
+    for (NodeId c = fC->Child(p); c; c = fC->Sibling(c))
+      if (fC->Type(c) == VObjectType::slStringConst) {
+        if (fC->SymName(c) == cls) return;
+        break;
+      }
+  }
+  report(ErrorDefinition::COMP_UNSPECIALIZED_CLASS_SCOPE, fC, name, cls);
+}
+
 bool isQueueDimension(const FileContent* fC, NodeId dim) {
   NodeId e = fC->Child(dim);
   if (!e) return false;
@@ -1720,6 +1765,8 @@ void CompileDesign::checkDeclarationRules_() {
         checkNonVirtualClass(fC, id, classDecls, report);
       if (t == VObjectType::paClass_declaration)
         checkClassConstraints(fC, id, externConstraintDefs, report);
+      if (t == VObjectType::paClass_scope)
+        checkClassScopeSpecialized(fC, id, classDecls, report);
       if (t == VObjectType::paRandsequence_statement) {
         // LRM 18.17: every production a rule names, and the start
         // production, is defined in the randsequence (sv-tests
