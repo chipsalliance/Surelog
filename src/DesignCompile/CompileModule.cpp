@@ -754,7 +754,53 @@ void CompileModule::checkPortNetConsistency_() {
   }
 }
 
+// LRM 29.3.6: every UDP table entry gives one symbol per input, and the
+// output (combinational) or current / next state (sequential) is ONE
+// symbol.  `0 1 : 0` for a one-input UDP and `0 : 0 0` were accepted
+// (ivtest br_gh1175a..e).  A UDP has exactly one output, its first port.
+static void reportUdpEntry(CompileDesign* compileDesign, const FileContent* fC,
+                           NodeId where, const std::string& what) {
+  ErrorContainer* errors = compileDesign->getCompiler()->getErrorContainer();
+  SymbolTable* symbols = compileDesign->getCompiler()->getSymbolTable();
+  Location loc(fC->getFileId(where), fC->Line(where), fC->Column(where),
+               symbols->registerSymbol(what));
+  Error err(ErrorDefinition::COMP_UDP_INVALID_TABLE_ENTRY, loc);
+  errors->addError(err);
+}
+
 bool CompileModule::collectUdpObjects_() {
+  uint32_t udpInputs = 0;
+  auto checkUdpEntryInputs = [this, &udpInputs](UHDM::udp_defn* defn,
+                                                const FileContent* fC,
+                                                NodeId list, uint32_t nb) {
+    (void)defn;
+    // Counted from the input declarations: an ANSI header
+    // (`primitive p(output o, input a)`) creates no io_decl to count.
+    if (udpInputs == 0) return;
+    const uint32_t inputs = udpInputs;
+    if (nb != inputs)
+      reportUdpEntry(m_compileDesign, fC, list,
+                     std::to_string(nb) + " input symbols for " +
+                         std::to_string(inputs) +
+                         (inputs == 1 ? " input" : " inputs"));
+  };
+  auto checkUdpEntrySymbol = [this](UHDM::udp_defn* defn, const FileContent* fC,
+                                    NodeId field, const char* what) {
+    NodeId sym = fC->Child(field);
+    // next_state ::= output_symbol | `-`
+    if (sym && fC->Type(sym) == VObjectType::paOutput_symbol)
+      sym = fC->Child(sym);
+    if (!sym) return;
+    const VObjectType t = fC->Type(sym);
+    if (t != VObjectType::slIntConst && t != VObjectType::slStringConst &&
+        t != VObjectType::paIntegral_number &&
+        t != VObjectType::paSimple_identifier)
+      return;  // `?`, `-`, `*`: one symbol
+    if (fC->SymName(sym).size() != 1)
+      reportUdpEntry(m_compileDesign, fC, field,
+                     std::string(what) + " must be one symbol, got \"" +
+                         std::string(fC->SymName(sym)) + "\"");
+  };
   UHDM::Serializer& s = m_compileDesign->getSerializer();
   const FileContent* const fC = m_module->m_fileContents[0];
   NodeId id = m_module->m_nodeIds[0];
@@ -840,6 +886,7 @@ bool CompileModule::collectUdpObjects_() {
         }
         NodeId Identifier = fC->Child(Indentifier_list);
         while (Identifier) {
+          udpInputs++;
           const std::string_view inputname = fC->SymName(Identifier);
           if (std::vector<UHDM::io_decl*>* ios = defn->Io_decls()) {
             UHDM::logic_net* net = s.MakeLogic_net();
@@ -866,6 +913,7 @@ bool CompileModule::collectUdpObjects_() {
         NodeId Level_input_list = fC->Child(id);
         NodeId Output_symbol = fC->Sibling(Level_input_list);
         NodeId Level_symbol = fC->Child(Level_input_list);
+        checkUdpEntrySymbol(defn, fC, Output_symbol, "output");
         std::string ventry = "STRING:";
         uint32_t nb = 0;
         while (Level_symbol) {
@@ -890,6 +938,7 @@ bool CompileModule::collectUdpObjects_() {
           Level_symbol = fC->Sibling(Level_symbol);
           nb = nb + nbSymb;
         }
+        checkUdpEntryInputs(defn, fC, Level_input_list, nb);
         ventry += ": ";
         NodeId Symbol = fC->Child(Output_symbol);
         ventry += fC->SymName(Symbol);
@@ -911,6 +960,8 @@ bool CompileModule::collectUdpObjects_() {
         NodeId Level_input_list = fC->Child(Seq_input_list);
         NodeId Current_state = fC->Sibling(Seq_input_list);
         NodeId Next_state = fC->Sibling(Current_state);
+        checkUdpEntrySymbol(defn, fC, Current_state, "current state");
+        checkUdpEntrySymbol(defn, fC, Next_state, "next state");
         std::string ventry = "STRING:";
         uint32_t nb = 0;
         NodeId Level_symbol = fC->Child(Level_input_list);
@@ -955,6 +1006,7 @@ bool CompileModule::collectUdpObjects_() {
           }
           Level_symbol = fC->Sibling(Level_symbol);
         }
+        checkUdpEntryInputs(defn, fC, Seq_input_list, nb);
         ventry += ": ";
         NodeId Symbol = fC->Child(Current_state);
 
