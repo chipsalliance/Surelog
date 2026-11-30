@@ -401,6 +401,9 @@ bool ErrorDefinition::init() {
       "Extern constraint \"%s\" has no definition");
   rec(COMP_UNDEFINED_PRODUCTION, ERROR, COMP,
       "Undefined randsequence production \"%s\"");
+  rec(COMP_UNSPECIALIZED_CLASS_SCOPE, ERROR, COMP,
+      "Parameterized class \"%s\" used with :: must be specialized, as "
+      "C#(...)::");
   rec(COMP_NO_METHOD_FOR_TYPE, ERROR, COMP,
       "Function \"%exobj\" is not defined for variable %s",
       "%exloc type definition");
