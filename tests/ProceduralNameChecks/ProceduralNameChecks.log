@@ -3,7 +3,7 @@ AST_DEBUG_BEGIN
 LIB:  work
 FILE: ${SURELOG_DIR}/tests/ProceduralNameChecks/dut.sv
 n<> u<0> t<_INVALID_> f<0> l<0:0>
-n<> u<1> t<Null_rule> p<612> s<611> l<8:1> el<7:63>
+n<> u<1> t<Null_rule> p<612> s<611> l<8:1> el<7:79>
 n<> u<2> t<IntegerAtomType_Int> p<3> l<8:10> el<8:13>
 n<> u<3> t<Data_type> p<4> c<2> l<8:10> el<8:13>
 n<> u<4> t<Function_data_type> p<5> c<3> l<8:10> el<8:13>
@@ -626,7 +626,7 @@ AST_DEBUG_END
 [INF:CP0302] ${SURELOG_DIR}/tests/ProceduralNameChecks/dut.sv:13:1: Compile class "work@base_t".
 [INF:CP0302] ${SURELOG_DIR}/tests/ProceduralNameChecks/dut.sv:17:1: Compile class "work@foo_t".
 [ERR:UH0737] ${SURELOG_DIR}/tests/ProceduralNameChecks/dut.sv:54:21: Use of undeclared identifier "undeclared_sel".
-[ERR:CP0387] ${SURELOG_DIR}/tests/ProceduralNameChecks/dut.sv:44:12: Automatic variable "loc" cannot be used in a nonblocking assignment.
+[ERR:CP0366] ${SURELOG_DIR}/tests/ProceduralNameChecks/dut.sv:44:12: Automatic variable "loc" cannot be used in a procedural continuous or nonblocking assignment.
 [ERR:CP0384] ${SURELOG_DIR}/tests/ProceduralNameChecks/dut.sv:37:24: $bits of a real value is illegal, a real is not a bit-stream type: 1.0.
 [WRN:CP0385] ${SURELOG_DIR}/tests/ProceduralNameChecks/dut.sv:29:5: Parallel module path "in => out" connects terminals of different widths.
 [NTE:CP0309] ${SURELOG_DIR}/tests/ProceduralNameChecks/dut.sv:26:25: Implicit port type (wire) for "out".
