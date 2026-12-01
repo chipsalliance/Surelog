@@ -4,7 +4,7 @@
 // more statements in a constructor with no ports; `$bits` of a real is
 // illegal (CP0384); a parallel module path joins terminals of one width
 // (CP0385); a UDP instance takes at most two delays (CP0386); an automatic
-// variable is not used in a nonblocking assignment (CP0387).
+// variable is not used in a nonblocking assignment's event control (CP0366).
 function int unit_f();
   int x;
   if (no_such_switch) x = 1;  // UH0737
@@ -41,7 +41,7 @@ module top;
   reg g;
   task automatic auto_t;
     reg loc;
-    g <= @(loc) 0;  // CP0387
+    g <= @(loc) 0;  // CP0366
   endtask
   wire [7:0] o;
   reg i;

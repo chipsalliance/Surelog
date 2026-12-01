@@ -426,9 +426,6 @@ bool ErrorDefinition::init() {
       "Parallel module path \"%s\" connects terminals of different widths");
   rec(COMP_UDP_TOO_MANY_DELAYS, ERROR, COMP,
       "A UDP instance takes at most two delays: %s");
-  rec(COMP_AUTOMATIC_IN_NONBLOCKING, ERROR, COMP,
-      "Automatic variable \"%s\" cannot be used in a nonblocking "
-      "assignment");
   rec(COMP_NO_METHOD_FOR_TYPE, ERROR, COMP,
       "Function \"%exobj\" is not defined for variable %s",
       "%exloc type definition");

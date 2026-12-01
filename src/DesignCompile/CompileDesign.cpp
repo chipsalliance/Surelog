@@ -2235,48 +2235,6 @@ void CompileDesign::checkDeclarationRules_() {
                    StrCat(fC->SymName(inName), " => ", fC->SymName(outName)));
         }
       }
-      if (t == VObjectType::paNonblocking_assignment) {
-        // IEEE 1800-2017 6.21: an automatic variable is not the target of a
-        // nonblocking assignment nor in its intra-assignment event control
-        // (ivtest automatic_error3: `global <= @(local) 0;`).
-        NodeId body = fC->Parent(id);
-        while (body && fC->Type(body) != VObjectType::paTask_body_declaration &&
-               fC->Type(body) != VObjectType::paFunction_body_declaration &&
-               fC->Type(body) != VObjectType::paModule_declaration &&
-               fC->Type(body) != VObjectType::paClass_declaration)
-          body = fC->Parent(body);
-        NodeId decl = body ? fC->Parent(body) : NodeId();
-        if (decl &&
-            (fC->Type(decl) == VObjectType::paTask_declaration ||
-             fC->Type(decl) == VObjectType::paFunction_declaration) &&
-            fC->Type(fC->Child(decl)) == VObjectType::paLifetime_Automatic) {
-          std::set<std::string_view> locals;
-          for (NodeId n :
-               fC->sl_collect_all(body, VObjectType::slStringConst)) {
-            const VObjectType pt = fC->Type(fC->Parent(n));
-            if (pt == VObjectType::paVariable_decl_assignment ||
-                pt == VObjectType::paTf_port_item ||
-                pt == VObjectType::paList_of_tf_variable_identifiers)
-              locals.emplace(fC->SymName(n));
-          }
-          for (NodeId c = fC->Child(id); c; c = fC->Sibling(c)) {
-            const VObjectType ct = fC->Type(c);
-            if (ct != VObjectType::paVariable_lvalue &&
-                ct != VObjectType::paDelay_or_event_control)
-              continue;
-            for (NodeId n : fC->sl_collect_all(c, VObjectType::slStringConst)) {
-              const VObjectType pt = fC->Type(fC->Parent(n));
-              if ((pt == VObjectType::paPrimary_literal ||
-                   pt == VObjectType::paPs_or_hierarchical_identifier) &&
-                  locals.count(fC->SymName(n))) {
-                report(ErrorDefinition::COMP_AUTOMATIC_IN_NONBLOCKING, fC, n,
-                       fC->SymName(n));
-                break;
-              }
-            }
-          }
-        }
-      }
       if (t == VObjectType::paSubroutine_call) {
         // LRM 6.24.3 / 20.6.2: a real is not a bit-stream type, so
         // `$bits(1.0)` is illegal (ivtest br_gh1112c).
@@ -2433,9 +2391,21 @@ void CompileDesign::checkDeclarationRules_() {
             NodeId ps = lv ? fC->Child(lv) : InvalidNodeId;
             NodeId nm = ps ? fC->Child(ps) : InvalidNodeId;
             if (nm && fC->Type(nm) == VObjectType::slStringConst &&
-                !fC->Sibling(nm) && locals.count(fC->SymName(nm)))
+                !fC->Sibling(nm) && locals.count(fC->SymName(nm))) {
               report(ErrorDefinition::COMP_AUTOMATIC_VAR_MISUSE, fC, nm,
                      fC->SymName(nm));
+              continue;
+            }
+            // Nor in its intra-assignment event control (ivtest
+            // automatic_error3: `global <= @(local) 0;`).
+            for (NodeId c = lv ? fC->Sibling(lv) : InvalidNodeId; c;
+                 c = fC->Sibling(c)) {
+              if (fC->Type(c) != VObjectType::paDelay_or_event_control)
+                continue;
+              if (NodeId hit = findName(fC, c, locals))
+                report(ErrorDefinition::COMP_AUTOMATIC_VAR_MISUSE, fC, hit,
+                       fC->SymName(hit));
+            }
             continue;
           }
           // A nested task / function has its own locals.
