@@ -167,6 +167,7 @@ std::vector<std::string_view> computeVarChain(const FileContent* fC,
 bool TestbenchElaboration::bindClasses_() {
   checkForMultipleDefinition_();
   bindBaseClasses_();
+  bindImplements_();
   bindDataTypes_();
   bindFunctions_();
   bindTasks_();
@@ -328,6 +329,46 @@ bool TestbenchElaboration::bindBaseClasses_() {
   return true;
 }
 
+// LRM 8.26: record the interface classes a class implements (or an
+// interface class extends) on its class_defn, so a handle of the class is
+// known to be assignable to a handle of each.
+void TestbenchElaboration::bindImplements_() {
+  Compiler* compiler = m_compileDesign->getCompiler();
+  Design* design = compiler->getDesign();
+  UHDM::Serializer& s = m_compileDesign->getSerializer();
+  for (const auto& [className, classDefinition] :
+       design->getClassDefinitions()) {
+    const FileContent* fCDef = classDefinition->getFileContent();
+    UHDM::class_defn* derived = classDefinition->getUhdmDefinition();
+    for (auto& [name, placeHolder] : classDefinition->getMutableImplements()) {
+      const DataType* the_def = bindDataType_(
+          name, placeHolder->getFileContent(), placeHolder->getNodeId(),
+          classDefinition, ErrorDefinition::COMP_UNDEFINED_BASE_CLASS);
+      const ClassDefinition* bdef =
+          datatype_cast<const ClassDefinition*>(the_def);
+      UHDM::extends* ext = s.MakeExtends();
+      ext->VpiParent(derived);
+      fCDef->populateCoreMembers(placeHolder->getNodeId(),
+                                 placeHolder->getNodeId(), ext);
+      if (bdef != nullptr) {
+        UHDM::class_typespec* tps = s.MakeClass_typespec();
+        fCDef->populateCoreMembers(placeHolder->getNodeId(),
+                                   placeHolder->getNodeId(), tps);
+        UHDM::ref_typespec* rt = s.MakeRef_typespec();
+        rt->VpiParent(ext);
+        rt->Actual_typespec(tps);
+        ext->Class_typespec(rt);
+        tps->Class_defn(bdef->getUhdmDefinition());
+        tps->VpiName(name);
+        placeHolder = bdef;
+      }
+      if (derived->Implements() == nullptr)
+        derived->Implements(s.MakeExtendsVec());
+      derived->Implements()->push_back(ext);
+    }
+  }
+}
+
 bool TestbenchElaboration::bindDataTypes_() {
   Compiler* compiler = m_compileDesign->getCompiler();
   Design* design = compiler->getDesign();
@@ -446,6 +487,32 @@ bool TestbenchElaboration::bindSubRoutineCall_(ClassDefinition* classDefinition,
   bool validFunction = true;
   const DataType* dtype = nullptr;
   Variable* the_obj = nullptr;
+  // `obj.c.constraint_mode(0)` (LRM 18.9): `c` names a constraint block of
+  // obj's class, not a member variable.
+  if (function == "constraint_mode" && !var_chain.empty() && !st->isStatic()) {
+    const ClassDefinition* owner = classDefinition;
+    if (var_chain.size() > 1) {
+      std::vector<std::string_view> prefix(var_chain.begin(),
+                                           var_chain.end() - 1);
+      owner = nullptr;
+      if (Variable* v = locateVariable_(
+              prefix, st->getFileContent(), st->getNodeId(), stmt->getScope(),
+              classDefinition, ErrorDefinition::NO_ERROR_MESSAGE)) {
+        const DataType* dt = v->getDataType();
+        while (dt && dt->getDefinition() && dt->getDefinition() != dt)
+          dt = dt->getDefinition();
+        owner = datatype_cast<const ClassDefinition*>(dt);
+      }
+    }
+    for (int depth = 0; owner && depth < 64; ++depth) {
+      if (const_cast<ClassDefinition*>(owner)->getConstraint(var_chain.back()))
+        return true;
+      const ClassDefinition* base = nullptr;
+      for (const auto& b : owner->getBaseClassMap())
+        if ((base = datatype_cast<const ClassDefinition*>(b.second))) break;
+      owner = base;
+    }
+  }
   if (st->isStatic())
     the_obj = locateStaticVariable_(
         var_chain, st->getFileContent(), st->getNodeId(), stmt->getScope(),

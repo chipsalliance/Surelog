@@ -2542,6 +2542,21 @@ std::vector<std::string_view> DesignElaboration::collectParams_(
           index++;
           continue;
         }
+        // A UDP takes no parameters: `udp #(d1, d2) u (...)` is a delay, not
+        // a list of values to evaluate (ivtest real_delay).
+        if (module->getType() == VObjectType::paUdp_declaration) {
+          // ... of at most two values (IEEE 1800-2017 29.9; ivtest
+          // udp_delay_fail).
+          if (index == 2) {
+            Location loc(parentFile->getFileId(expr), parentFile->Line(expr),
+                         parentFile->Column(expr),
+                         st->registerSymbol(module->getName()));
+            Error err(ErrorDefinition::COMP_UDP_TOO_MANY_DELAYS, loc);
+            errors->addError(err);
+          }
+          index++;
+          continue;
+        }
         m_helper.checkForLoops(true);
         UHDM::expr* complexV = (UHDM::expr*)m_helper.compileExpression(
             parentDefinition, parentFile, expr, m_compileDesign, Reduce::Yes,

@@ -2422,10 +2422,11 @@ Processing: -cd frontends/read_verilog_string testbench.v -writepp -parse -nocac
 [WARNING] : 7
 [   NOTE] : 0
 Processing: -cd frontends/verilog_lexer_specify_specparam top.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l top.v.log
+[WRN:CP0385] ${SURELOG_DIR}/third_party/tests/YosysTests/frontends/verilog_lexer_specify_specparam/top.v:93:3: Parallel module path "S => M2" connects terminals of different widths.
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd frontends/verilog_lexer_specify_specparam testbench.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l testbench.v.log
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/frontends/verilog_lexer_specify_specparam/testbench.v:22:5: Cannot find a module definition for "work@testbench::top".
@@ -5160,9 +5161,9 @@ Processing: -cd architecture/synth_xilinx_srl sr_fixed_length_other_users_port.v
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/YosysTests/architecture/synth_xilinx_srl/sr_fixed_length_other_users_port.v:12:39: Syntax error: extraneous input '.' expecting {''b0', ''b1', ''B0', ''B1', ''0', ''1', '1'b0', '1'b1', '1'bx', '1'bX', '1'B0', '1'B1', '1'Bx', '1'BX', Integral_number, Real_number, String, '(', 'type', 'const', 'local', 'super', '{', 'string', 'byte', 'shortint', 'int', 'longint', 'integer', 'time', 'bit', 'logic', 'reg', 'shortreal', 'real', 'realtime', 'signed', 'unsigned', '$', '++', '+', '--', '-', DOLLAR_UNIT, '!', 'tagged', ''', 'null', 'this', DOLLAR_ROOT, 'randomize', 'sample', '&', '|', '~|', '~&', '^~', Escaped_identifier, '~', '^', '~^', Simple_identifier},
             #~@$_DFFE_PP_#~@r(.C(clk), .D(int[w][d]), .E(1'b1), .Q(int[w][d+1]));
                                        ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/YosysTests/architecture/synth_xilinx_srl/sr_fixed_length_other_users_port.v:12:41: Syntax error: mismatched input '(' expecting {',', ')'},
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/YosysTests/architecture/synth_xilinx_srl/sr_fixed_length_other_users_port.v:12:45: Syntax error: no viable alternative at input 'int[',
             #~@$_DFFE_PP_#~@r(.C(clk), .D(int[w][d]), .E(1'b1), .Q(int[w][d+1]));
-                                         ^--.
+                                             ^--.
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/YosysTests/architecture/synth_xilinx_srl/sr_fixed_length_other_users_port.v:12:57: Syntax error: no viable alternative at input '(1'b1',
             #~@$_DFFE_PP_#~@r(.C(clk), .D(int[w][d]), .E(1'b1), .Q(int[w][d+1]));
                                                          ^--.
@@ -5208,9 +5209,9 @@ Processing: -cd architecture/synth_xilinx_srl pos_clk_no_enable_no_init_not_infe
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/YosysTests/architecture/synth_xilinx_srl/pos_clk_no_enable_no_init_not_inferred_with_reset_var_len.v:11:39: Syntax error: extraneous input '.' expecting {''b0', ''b1', ''B0', ''B1', ''0', ''1', '1'b0', '1'b1', '1'bx', '1'bX', '1'B0', '1'B1', '1'Bx', '1'BX', Integral_number, Real_number, String, '(', 'type', 'const', 'local', 'super', '{', 'string', 'byte', 'shortint', 'int', 'longint', 'integer', 'time', 'bit', 'logic', 'reg', 'shortreal', 'real', 'realtime', 'signed', 'unsigned', '$', '++', '+', '--', '-', DOLLAR_UNIT, '!', 'tagged', ''', 'null', 'this', DOLLAR_ROOT, 'randomize', 'sample', '&', '|', '~|', '~&', '^~', Escaped_identifier, '~', '^', '~^', Simple_identifier},
             #~@$_DFF_PP0_#~@r(.C(clk), .D(int[w][d]), .R(r), .Q(int[w][d+1]));
                                        ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/YosysTests/architecture/synth_xilinx_srl/pos_clk_no_enable_no_init_not_inferred_with_reset_var_len.v:11:41: Syntax error: mismatched input '(' expecting {',', ')'},
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/YosysTests/architecture/synth_xilinx_srl/pos_clk_no_enable_no_init_not_inferred_with_reset_var_len.v:11:45: Syntax error: no viable alternative at input 'int[',
             #~@$_DFF_PP0_#~@r(.C(clk), .D(int[w][d]), .R(r), .Q(int[w][d+1]));
-                                         ^--.
+                                             ^--.
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/YosysTests/architecture/synth_xilinx_srl/pos_clk_no_enable_no_init_not_inferred_with_reset_var_len.v:11:58: Syntax error: extraneous input ')' expecting ',',
             #~@$_DFF_PP0_#~@r(.C(clk), .D(int[w][d]), .R(r), .Q(int[w][d+1]));
                                                           ^--.
@@ -5304,9 +5305,9 @@ Processing: -cd architecture/synth_xilinx_srl pos_clk_no_enable_no_init_not_infe
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/YosysTests/architecture/synth_xilinx_srl/pos_clk_no_enable_no_init_not_inferred_with_reset.v:11:39: Syntax error: extraneous input '.' expecting {''b0', ''b1', ''B0', ''B1', ''0', ''1', '1'b0', '1'b1', '1'bx', '1'bX', '1'B0', '1'B1', '1'Bx', '1'BX', Integral_number, Real_number, String, '(', 'type', 'const', 'local', 'super', '{', 'string', 'byte', 'shortint', 'int', 'longint', 'integer', 'time', 'bit', 'logic', 'reg', 'shortreal', 'real', 'realtime', 'signed', 'unsigned', '$', '++', '+', '--', '-', DOLLAR_UNIT, '!', 'tagged', ''', 'null', 'this', DOLLAR_ROOT, 'randomize', 'sample', '&', '|', '~|', '~&', '^~', Escaped_identifier, '~', '^', '~^', Simple_identifier},
             #~@$_DFF_PP0_#~@r(.C(clk), .D(int[w][d]), .R(r), .Q(int[w][d+1]));
                                        ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/YosysTests/architecture/synth_xilinx_srl/pos_clk_no_enable_no_init_not_inferred_with_reset.v:11:41: Syntax error: mismatched input '(' expecting {',', ')'},
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/YosysTests/architecture/synth_xilinx_srl/pos_clk_no_enable_no_init_not_inferred_with_reset.v:11:45: Syntax error: no viable alternative at input 'int[',
             #~@$_DFF_PP0_#~@r(.C(clk), .D(int[w][d]), .R(r), .Q(int[w][d+1]));
-                                         ^--.
+                                             ^--.
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/YosysTests/architecture/synth_xilinx_srl/pos_clk_no_enable_no_init_not_inferred_with_reset.v:11:58: Syntax error: extraneous input ')' expecting ',',
             #~@$_DFF_PP0_#~@r(.C(clk), .D(int[w][d]), .R(r), .Q(int[w][d+1]));
                                                           ^--.
@@ -5415,9 +5416,9 @@ Processing: -cd architecture/synth_xilinx_srl pos_clk_no_enable_no_init_not_infe
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/YosysTests/architecture/synth_xilinx_srl/pos_clk_no_enable_no_init_not_inferred_N_width.v:11:39: Syntax error: extraneous input '.' expecting {''b0', ''b1', ''B0', ''B1', ''0', ''1', '1'b0', '1'b1', '1'bx', '1'bX', '1'B0', '1'B1', '1'Bx', '1'BX', Integral_number, Real_number, String, '(', 'type', 'const', 'local', 'super', '{', 'string', 'byte', 'shortint', 'int', 'longint', 'integer', 'time', 'bit', 'logic', 'reg', 'shortreal', 'real', 'realtime', 'signed', 'unsigned', '$', '++', '+', '--', '-', DOLLAR_UNIT, '!', 'tagged', ''', 'null', 'this', DOLLAR_ROOT, 'randomize', 'sample', '&', '|', '~|', '~&', '^~', Escaped_identifier, '~', '^', '~^', Simple_identifier},
             #~@$_DFFE_PP_#~@r(.C(clk), .D(int[w][d]), .E(1'b0), .Q(int[w][d+1]));
                                        ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/YosysTests/architecture/synth_xilinx_srl/pos_clk_no_enable_no_init_not_inferred_N_width.v:11:41: Syntax error: mismatched input '(' expecting {',', ')'},
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/YosysTests/architecture/synth_xilinx_srl/pos_clk_no_enable_no_init_not_inferred_N_width.v:11:45: Syntax error: no viable alternative at input 'int[',
             #~@$_DFFE_PP_#~@r(.C(clk), .D(int[w][d]), .E(1'b0), .Q(int[w][d+1]));
-                                         ^--.
+                                             ^--.
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/YosysTests/architecture/synth_xilinx_srl/pos_clk_no_enable_no_init_not_inferred_N_width.v:11:57: Syntax error: no viable alternative at input '(1'b0',
             #~@$_DFFE_PP_#~@r(.C(clk), .D(int[w][d]), .E(1'b0), .Q(int[w][d+1]));
                                                          ^--.
@@ -5585,9 +5586,9 @@ Processing: -cd architecture/synth_xilinx_srl sr_fixed_length_other_users_xor.v 
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/YosysTests/architecture/synth_xilinx_srl/sr_fixed_length_other_users_xor.v:12:39: Syntax error: extraneous input '.' expecting {''b0', ''b1', ''B0', ''B1', ''0', ''1', '1'b0', '1'b1', '1'bx', '1'bX', '1'B0', '1'B1', '1'Bx', '1'BX', Integral_number, Real_number, String, '(', 'type', 'const', 'local', 'super', '{', 'string', 'byte', 'shortint', 'int', 'longint', 'integer', 'time', 'bit', 'logic', 'reg', 'shortreal', 'real', 'realtime', 'signed', 'unsigned', '$', '++', '+', '--', '-', DOLLAR_UNIT, '!', 'tagged', ''', 'null', 'this', DOLLAR_ROOT, 'randomize', 'sample', '&', '|', '~|', '~&', '^~', Escaped_identifier, '~', '^', '~^', Simple_identifier},
             #~@$_DFFE_PP_#~@r(.C(clk), .D(int[w][d]), .E(1'b1), .Q(int[w][d+1]));
                                        ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/YosysTests/architecture/synth_xilinx_srl/sr_fixed_length_other_users_xor.v:12:41: Syntax error: mismatched input '(' expecting {',', ')'},
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/YosysTests/architecture/synth_xilinx_srl/sr_fixed_length_other_users_xor.v:12:45: Syntax error: no viable alternative at input 'int[',
             #~@$_DFFE_PP_#~@r(.C(clk), .D(int[w][d]), .E(1'b1), .Q(int[w][d+1]));
-                                         ^--.
+                                             ^--.
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/YosysTests/architecture/synth_xilinx_srl/sr_fixed_length_other_users_xor.v:12:57: Syntax error: no viable alternative at input '(1'b1',
             #~@$_DFFE_PP_#~@r(.C(clk), .D(int[w][d]), .E(1'b1), .Q(int[w][d+1]));
                                                          ^--.
@@ -5633,9 +5634,9 @@ Processing: -cd architecture/synth_xilinx_srl test21a.v -writepp -parse -nocache
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/YosysTests/architecture/synth_xilinx_srl/test21a.v:8:39: Syntax error: extraneous input '.' expecting {''b0', ''b1', ''B0', ''B1', ''0', ''1', '1'b0', '1'b1', '1'bx', '1'bX', '1'B0', '1'B1', '1'Bx', '1'BX', Integral_number, Real_number, String, '(', 'type', 'const', 'local', 'super', '{', 'string', 'byte', 'shortint', 'int', 'longint', 'integer', 'time', 'bit', 'logic', 'reg', 'shortreal', 'real', 'realtime', 'signed', 'unsigned', '$', '++', '+', '--', '-', DOLLAR_UNIT, '!', 'tagged', ''', 'null', 'this', DOLLAR_ROOT, 'randomize', 'sample', '&', '|', '~|', '~&', '^~', Escaped_identifier, '~', '^', '~^', Simple_identifier},
             #~@$_DFFE_PP_#~@r(.C(clk), .D(int[d]), .E(1'b1), .Q(int[d+1]));
                                        ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/YosysTests/architecture/synth_xilinx_srl/test21a.v:8:41: Syntax error: mismatched input '(' expecting {',', ')'},
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/YosysTests/architecture/synth_xilinx_srl/test21a.v:8:45: Syntax error: no viable alternative at input 'int[',
             #~@$_DFFE_PP_#~@r(.C(clk), .D(int[d]), .E(1'b1), .Q(int[d+1]));
-                                         ^--.
+                                             ^--.
 [  FATAL] : 0
 [ SYNTAX] : 10
 [  ERROR] : 0
@@ -11007,5 +11008,5 @@ Processed 1309 tests.
 [  FATAL] : 0
 [ SYNTAX] : 240
 [  ERROR] : 44
-[WARNING] : 2371
+[WARNING] : 2372
 [   NOTE] : 0

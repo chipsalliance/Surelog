@@ -233,8 +233,22 @@ bool CompileClass::compile() {
         compile_class_method_(fC, id);
         skipGuts = true;
         break;
+      case VObjectType::paInterface_class_method:
+        // LRM 8.26.2: every interface class method is pure virtual.
+        compile_class_method_(fC, id);
+        skipGuts = true;
+        break;
       case VObjectType::paClass_type:
         compile_class_type_(fC, id);
+        break;
+      case VObjectType::paInterface_class_item:
+        // An interface class typedef is not wrapped in a Data_declaration.
+        if (fC->Type(fC->Child(id)) == VObjectType::paType_declaration)
+          m_helper.compileTypeDef(m_class, fC, id, m_compileDesign, Reduce::No,
+                                  nullptr);
+        break;
+      case VObjectType::paInterface_class_type:
+        compile_interface_class_type_(fC, id);
         break;
       case VObjectType::paLet_declaration: {
         m_helper.compileLetDeclaration(m_class, fC, id, m_compileDesign);
@@ -420,6 +434,10 @@ bool CompileClass::compile_class_method_(const FileContent* fC, NodeId id) {
   bool is_protected = false;
   bool is_pure = false;
   DataType* returnType = new DataType();
+  if (fC->Type(id) == VObjectType::paInterface_class_method) {
+    is_virtual = true;
+    is_pure = true;
+  }
   while ((func_type == VObjectType::paMethodQualifier_Virtual) ||
          (func_type == VObjectType::paMethodQualifier_ClassItem) ||
          (func_type == VObjectType::paPure_virtual_qualifier) ||
@@ -862,6 +880,38 @@ bool CompileClass::compile_class_type_(const FileContent* fC, NodeId id) {
   return true;
 }
 
+// `class C implements I, J` and `interface class I extends J, K`: each name
+// is an Interface_class_type over a Ps_identifier ([pkg] name).
+bool CompileClass::compile_interface_class_type_(const FileContent* fC,
+                                                 NodeId id) {
+  UHDM::Serializer& s = m_compileDesign->getSerializer();
+  // Only this class's own header, not a nested interface class's.
+  if (fC->Parent(id) != m_class->getNodeId()) return true;
+  NodeId ps = fC->Child(id);
+  if (!ps) return true;
+  std::string name;
+  NodeId nameId;
+  for (NodeId c = fC->Child(ps); c; c = fC->Sibling(c)) {
+    if (fC->Type(c) != VObjectType::slStringConst) continue;
+    if (!name.empty()) name.append("::");
+    name.append(fC->SymName(c));
+    nameId = c;
+  }
+  if (name.empty()) return true;
+  ClassDefinition* placeholder =
+      new ClassDefinition(name, m_class->getLibrary(), m_class->getContainer(),
+                          fC, nameId, nullptr, s.MakeClass_defn());
+  m_class->insertImplements(placeholder);
+  // An interface class inherits the typedefs and parameters of the ones it
+  // extends (8.26.3), so they are also its base classes for name lookup.
+  if (fC->Type(m_class->getNodeId()) ==
+      VObjectType::paInterface_class_declaration)
+    m_class->insertBaseClass(new ClassDefinition(
+        name, m_class->getLibrary(), m_class->getContainer(), fC, nameId,
+        nullptr, s.MakeClass_defn()));
+  return true;
+}
+
 bool CompileClass::compile_class_parameters_(const FileContent* fC, NodeId id) {
   /*
   n<all_c> u<1> t<StringConst> p<16> s<14> l<3>
@@ -895,6 +945,9 @@ bool CompileClass::compile_class_parameters_(const FileContent* fC, NodeId id) {
   if (fC->sl_collect(id, VObjectType::paVIRTUAL)) {
     defn->VpiVirtual(true);
   }
+  // An interface class is abstract: it cannot be constructed (8.26).
+  if (fC->Type(id) == VObjectType::paInterface_class_declaration)
+    defn->VpiVirtual(true);
 
   NodeId paramList = fC->sl_collect(id, VObjectType::paParameter_port_list);
   if (paramList) {

@@ -193,13 +193,14 @@ Processing: -cd verilog/src/unisims -writepp -parse -nocache -nobuiltin -nonote 
 [WARNING] : 5
 [   NOTE] : 0
 Processing: -cd verilog/src/unisims -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns ../glbl.v ICAPE2.v -l ICAPE2.v.log
+[WRN:CP0385] ${SURELOG_DIR}/third_party/tests/XilinxUnisimLibrary/verilog/src/unisims/ICAPE2.v:319:5: Parallel module path "CLK => O" connects terminals of different widths.
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/XilinxUnisimLibrary/verilog/src/unisims/ICAPE2.v:116:3: Cannot find a module definition for "work@ICAPE2::SIM_CONFIGE2".
 [WRN:EL0512] Nb undefined modules: 1.
 [WRN:EL0513] Nb undefined instances: 1.
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 3
+[WARNING] : 4
 [   NOTE] : 0
 Processing: -cd verilog/src/unisims -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns ../glbl.v IDDR_2CLK.v -l IDDR_2CLK.v.log
 [  FATAL] : 0
@@ -440,10 +441,14 @@ Processing: -cd verilog/src/unisims -writepp -parse -nocache -nobuiltin -nonote 
 [WARNING] : 3
 [   NOTE] : 0
 Processing: -cd verilog/src/unisims -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns ../glbl.v XADC.v -l XADC.v.log
+[WRN:CP0385] ${SURELOG_DIR}/third_party/tests/XilinxUnisimLibrary/verilog/src/unisims/XADC.v:3102:5: Parallel module path "DCLK => MUXADDR" connects terminals of different widths.
+[WRN:CP0385] ${SURELOG_DIR}/third_party/tests/XilinxUnisimLibrary/verilog/src/unisims/XADC.v:3095:5: Parallel module path "DCLK => DO" connects terminals of different widths.
+[WRN:CP0385] ${SURELOG_DIR}/third_party/tests/XilinxUnisimLibrary/verilog/src/unisims/XADC.v:3094:5: Parallel module path "DCLK => CHANNEL" connects terminals of different widths.
+[WRN:CP0385] ${SURELOG_DIR}/third_party/tests/XilinxUnisimLibrary/verilog/src/unisims/XADC.v:3092:5: Parallel module path "DCLK => ALM" connects terminals of different widths.
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 4
 [   NOTE] : 0
 Processing: -cd verilog/src/unisims -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns ../glbl.v ICAPE3.v -l ICAPE3.v.log
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/XilinxUnisimLibrary/verilog/src/unisims/ICAPE3.v:123:3: Cannot find a module definition for "work@ICAPE3::SIM_CONFIGE3".
@@ -1681,7 +1686,7 @@ Processed 250 tests.
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 179
+[WARNING] : 184
 [   NOTE] : 0
 
 ============================== Begin Linting Results ==============================

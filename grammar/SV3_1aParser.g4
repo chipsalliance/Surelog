@@ -3658,6 +3658,11 @@ primary
   | null_keyword
   | empty_queue
   | randomize_call
+  // IEEE 1800-2017 6.23: `type(T) == type(logic [11:0])`, `case (type(T))`.
+  | type_reference
+  // A bare `$root` names the root scope, e.g. as a $coverage_control
+  // argument (IEEE 1800-2017 40.3.2).
+  | dollar_root
   // mintypmax_expression moved here:
   | OPEN_PARENS expression COLON expression COLON expression CLOSE_PARENS
   ;
@@ -3669,6 +3674,8 @@ super_keyword: SUPER;
 dollar_keyword: DOLLAR;
 
 dollar_root_keyword: DOLLAR_ROOT DOT;
+
+dollar_root: DOLLAR_ROOT;
 
 this_dot_super: THIS DOT SUPER;
 

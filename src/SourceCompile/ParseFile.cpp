@@ -28,6 +28,7 @@
 #include <parser/SV3_1aParser.h>
 
 #include <algorithm>
+#include <cctype>
 #include <cstdint>
 #include <iostream>
 #include <map>
@@ -61,6 +62,144 @@
 #include "Surelog/Utils/Timer.h"
 
 namespace SURELOG {
+namespace {
+// IEEE 1364-2005 keywords (Annex B), all of which stay keywords in a 1364
+// `begin_keywords` region; every other keyword the lexer knows is
+// SystemVerilog-only.
+const std::set<std::string_view>& verilog2005Keywords() {
+  static const std::set<std::string_view> kw = {"always",
+                                                "and",
+                                                "assign",
+                                                "automatic",
+                                                "begin",
+                                                "buf",
+                                                "bufif0",
+                                                "bufif1",
+                                                "case",
+                                                "casex",
+                                                "casez",
+                                                "cell",
+                                                "cmos",
+                                                "config",
+                                                "deassign",
+                                                "default",
+                                                "defparam",
+                                                "design",
+                                                "disable",
+                                                "edge",
+                                                "else",
+                                                "end",
+                                                "endcase",
+                                                "endconfig",
+                                                "endfunction",
+                                                "endgenerate",
+                                                "endmodule",
+                                                "endprimitive",
+                                                "endspecify",
+                                                "endtable",
+                                                "endtask",
+                                                "event",
+                                                "for",
+                                                "force",
+                                                "forever",
+                                                "fork",
+                                                "function",
+                                                "generate",
+                                                "genvar",
+                                                "highz0",
+                                                "highz1",
+                                                "if",
+                                                "ifnone",
+                                                "incdir",
+                                                "include",
+                                                "initial",
+                                                "inout",
+                                                "input",
+                                                "instance",
+                                                "integer",
+                                                "join",
+                                                "large",
+                                                "liblist",
+                                                "library",
+                                                "localparam",
+                                                "macromodule",
+                                                "medium",
+                                                "module",
+                                                "nand",
+                                                "negedge",
+                                                "nmos",
+                                                "nor",
+                                                "noshowcancelled",
+                                                "not",
+                                                "notif0",
+                                                "notif1",
+                                                "or",
+                                                "output",
+                                                "parameter",
+                                                "pmos",
+                                                "posedge",
+                                                "primitive",
+                                                "pull0",
+                                                "pull1",
+                                                "pulldown",
+                                                "pullup",
+                                                "pulsestyle_onevent",
+                                                "pulsestyle_ondetect",
+                                                "rcmos",
+                                                "real",
+                                                "realtime",
+                                                "reg",
+                                                "release",
+                                                "repeat",
+                                                "rnmos",
+                                                "rpmos",
+                                                "rtran",
+                                                "rtranif0",
+                                                "rtranif1",
+                                                "scalared",
+                                                "showcancelled",
+                                                "signed",
+                                                "small",
+                                                "specify",
+                                                "specparam",
+                                                "strong0",
+                                                "strong1",
+                                                "supply0",
+                                                "supply1",
+                                                "table",
+                                                "task",
+                                                "time",
+                                                "tran",
+                                                "tranif0",
+                                                "tranif1",
+                                                "tri",
+                                                "tri0",
+                                                "tri1",
+                                                "triand",
+                                                "trior",
+                                                "trireg",
+                                                "unsigned",
+                                                "use",
+                                                "uwire",
+                                                "vectored",
+                                                "wait",
+                                                "wand",
+                                                "weak0",
+                                                "weak1",
+                                                "while",
+                                                "wire",
+                                                "wor",
+                                                "xnor",
+                                                "xor"};
+  return kw;
+}
+const std::set<std::string_view>& configKeywords() {
+  static const std::set<std::string_view> kw = {
+      "cell",    "config",   "design",  "endconfig", "incdir",
+      "include", "instance", "liblist", "library",   "use"};
+  return kw;
+}
+}  // namespace
 
 namespace {
 // `if (..) X else Y` -- in if_generate_construct and conditional_statement --
@@ -812,18 +951,33 @@ bool ParseFile::parseOneFile_(PathId fileId, uint32_t lineOffset) {
       new SV3_1aLexer(m_antlrParserHandler->m_inputStream);
   VerilogVersion version = VerilogVersion::SystemVerilog;
   if (pp) version = pp->getVerilogVersion();
+  // `begin_keywords "1364-..."` (IEEE 1800-2017 22.14): the SystemVerilog-
+  // only keywords, and with "-noconfig" / 1995 the library-map ones, are
+  // identifiers.  Retyped after lexing, not by lexer predicates, which
+  // would slow every file down.
+  bool v1364 = false;
+  bool noconfig = false;
   if (version != VerilogVersion::NoVersion) {
     switch (version) {
       case VerilogVersion::NoVersion:
         break;
       case VerilogVersion::Verilog1995:
         m_antlrParserHandler->m_lexer->sverilog = false;
+        v1364 = true;
+        noconfig = true;
+        break;
+      case VerilogVersion::Verilog2001NoConfig:
+        m_antlrParserHandler->m_lexer->sverilog = false;
+        v1364 = true;
+        noconfig = true;
         break;
       case VerilogVersion::Verilog2001:
         m_antlrParserHandler->m_lexer->sverilog = false;
+        v1364 = true;
         break;
       case VerilogVersion::Verilog2005:
         m_antlrParserHandler->m_lexer->sverilog = false;
+        v1364 = true;
         break;
       case VerilogVersion::SVerilog2005:
         m_antlrParserHandler->m_lexer->sverilog = true;
@@ -848,6 +1002,7 @@ bool ParseFile::parseOneFile_(PathId fileId, uint32_t lineOffset) {
   m_antlrParserHandler->m_tokens =
       new antlr4::CommonTokenStream(m_antlrParserHandler->m_lexer);
   m_antlrParserHandler->m_tokens->fill();
+  if (v1364 || noconfig) retypeKeywordsAsIdentifiers(v1364, noconfig);
 
   if (getCompileSourceFile()->getCommandLineParser()->profile()) {
     // m_profileInfo += "Tokenizer: " + std::to_string (tmr.elapsed_rounded
@@ -1100,4 +1255,30 @@ bool ParseFile::parse() {
   }
   return true;
 }
+void ParseFile::retypeKeywordsAsIdentifiers(bool v1364, bool noconfig) {
+  const antlr4::dfa::Vocabulary& vocab =
+      m_antlrParserHandler->m_lexer->getVocabulary();
+  for (antlr4::Token* t : m_antlrParserHandler->m_tokens->getTokens()) {
+    const size_t type = t->getType();
+    if (type == antlr4::Token::EOF) continue;
+    std::string_view lit = vocab.getLiteralName(type);
+    // Keyword tokens have a quoted lowercase literal: 'int'.
+    if (lit.size() < 3 || lit.front() != '\'' || lit.back() != '\'') continue;
+    lit = lit.substr(1, lit.size() - 2);
+    if (lit.empty() || !std::islower(static_cast<unsigned char>(lit[0])))
+      continue;
+    bool word = true;
+    for (char c : lit)
+      if (!std::islower(static_cast<unsigned char>(c)) &&
+          !std::isdigit(static_cast<unsigned char>(c)) && c != '_')
+        word = false;
+    if (!word) continue;
+    const bool svOnly = verilog2005Keywords().count(lit) == 0;
+    const bool config = configKeywords().count(lit) != 0;
+    if ((v1364 && svOnly) || (noconfig && config))
+      if (auto* ct = dynamic_cast<antlr4::WritableToken*>(t))
+        ct->setType(SV3_1aLexer::Simple_identifier);
+  }
+}
+
 }  // namespace SURELOG

@@ -860,9 +860,61 @@ std::pair<bool, std::string> PreprocessFile::evaluateMacro_(
   StringUtils::replaceInTokenVector(body_tokens, "`\"", "\"");
   StringUtils::replaceInTokenVector(body_tokens, "`\\`\"", "\\\"");
 
+  // A formal pasted with `` takes its actual as TEXT, unexpanded: the paste
+  // happens first and the result is rescanned (IEEE 1800-2017 22.5.1;
+  // ivtest sv_macro3b `name2(`PREFIX, `SUFFIX)` with body p``_``s).
+  std::string joinedBody;
+  for (const std::string& tok : orig_body_tokens) joinedBody += tok;
+  // Where formal `index` is pasted: bit 0 = a `` follows it, bit 1 = one
+  // precedes it.
+  auto pastedFormal = [&](uint32_t index) {
+    int sides = 0;
+    if (index >= formal_args.size()) return sides;
+    std::vector<std::string> fd;
+    StringUtils::tokenize(formal_args[index], "=", fd);
+    if (fd.empty()) return sides;
+    const std::string f(StringUtils::trim(fd[0]));
+    if (f.empty()) return sides;
+    auto isId = [](char c) {
+      return std::isalnum(static_cast<unsigned char>(c)) || c == '_' ||
+             c == '$';
+    };
+    for (size_t pos = joinedBody.find(f); pos != std::string::npos;
+         pos = joinedBody.find(f, pos + 1)) {
+      const size_t end = pos + f.size();
+      const bool before = pos >= 2 && joinedBody.compare(pos - 2, 2, "``") == 0;
+      const bool after = joinedBody.compare(end, 2, "``") == 0;
+      if ((pos > 0 && isId(joinedBody[pos - 1]) && !before) ||
+          (end < joinedBody.size() && isId(joinedBody[end])))
+        continue;  // part of a longer identifier
+      if (after) sides |= 1;
+      if (before) sides |= 2;
+    }
+    return sides;
+  };
   // argument substitution
+  uint32_t argIndex = 0;
   for (std::string& actual_arg : actual_args) {
-    if (actual_arg.find('`') != std::string::npos) {
+    // Only an argument that is a reference to an UNDEFINED macro: a defined
+    // one expands before the paste, as in the body (ivtest sv_macro3a).
+    // Kept as text: a reference to an UNDEFINED macro (the paste completes
+    // its name, ivtest sv_macro3b), or one only pasted on its LEFT (its
+    // backtick still starts a token).  A defined macro pasted on its right
+    // expands first, as in the body (ivtest sv_macro3a).
+    const int sides = pastedFormal(argIndex++);
+    bool keepText = false;
+    if (sides != 0) {
+      const std::string_view a = StringUtils::trim(actual_arg);
+      const bool macroRef =
+          a.size() > 1 && a[0] == '`' &&
+          a.find_first_not_of(
+              "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+              "0123456789_$",
+              1) == std::string_view::npos;
+      keepText =
+          macroRef && (getMacro(a.substr(1)) == nullptr || (sides & 1) == 0);
+    }
+    if (!keepText && actual_arg.find('`') != std::string::npos) {
       actual_arg = evaluateMacroInstance(
           actual_arg, callingFile, callingLine, SpecialInstructions::CheckLoop,
           SpecialInstructions::AsIsUndefinedMacroInstr::ComplainUndefinedMacro);
@@ -1030,6 +1082,40 @@ std::pair<bool, std::string> PreprocessFile::evaluateMacro_(
 
   if (body_short.find('\n') != std::string::npos) {
     body_short.push_back('\n');
+  }
+
+  // `ID`` where ID is NOT a defined macro: the paste builds the macro name,
+  // so `PREFIX``_ names `PREFIX_ (IEEE 1800-2017 22.5.1; ivtest
+  // sv_macro3b).  When `PREFIX itself is defined it expands first and the
+  // `` pastes its value (ivtest sv_macro3a) -- left to the rescan.
+  if (body_short.find("``") != std::string::npos) {
+    auto isId = [](char c) {
+      return std::isalnum(static_cast<unsigned char>(c)) || c == '_' ||
+             c == '$';
+    };
+    std::string pasted;
+    pasted.reserve(body_short.size());
+    bool inLiteral = false;
+    for (size_t i = 0; i < body_short.size(); ++i) {
+      const char c = body_short[i];
+      if (c == '"' &&
+          (i == 0 || (body_short[i - 1] != '`' && body_short[i - 1] != '\\')))
+        inLiteral = !inLiteral;
+      if (!inLiteral && c == '`' && i + 1 < body_short.size() &&
+          body_short[i + 1] == '`') {
+        // The macro reference just before, if any: `ID``
+        size_t b = pasted.size();
+        while (b > 0 && isId(pasted[b - 1])) --b;
+        if (b > 0 && b < pasted.size() && pasted[b - 1] == '`' &&
+            (b < 2 || pasted[b - 2] != '`') &&
+            getMacro(pasted.substr(b)) == nullptr) {
+          ++i;  // drop the ``: the name continues with what follows
+          continue;
+        }
+      }
+      pasted.push_back(c);
+    }
+    body_short = pasted;
   }
 
   if (body_short.find('`') != std::string::npos) {

@@ -132,6 +132,8 @@ VectorOfany* CompileHelper::compileStmt(DesignComponent* component,
         compileAttributes(component, fC, the_stmt, compileDesign, nullptr);
     while (fC->Type(the_stmt) == VObjectType::paAttribute_instance)
       the_stmt = fC->Sibling(the_stmt);
+    // `(* attr *) ;` -- an attributed null statement (ivtest pr3534333).
+    if (!the_stmt) return nullptr;
   }
   type = fC->Type(the_stmt);
   UHDM::any* stmt = nullptr;
@@ -201,8 +203,12 @@ VectorOfany* CompileHelper::compileStmt(DesignComponent* component,
     }
     case VObjectType::paStatement_or_null: {
       NodeId child = fC->Child(the_stmt);
-      if (!child) {
-        // That is the null statement (no statement)
+      NodeId body = child;
+      while (body && fC->Type(body) == VObjectType::paAttribute_instance)
+        body = fC->Sibling(body);
+      if (!body) {
+        // That is the null statement (no statement), maybe attributed:
+        // `(* attr *) ;` (ivtest pr3534333).
         return nullptr;
       }
       results = compileStmt(component, fC, child, compileDesign, reduce, pstmt,
@@ -397,7 +403,7 @@ VectorOfany* CompileHelper::compileStmt(DesignComponent* component,
         }
       }
       // Get join label if any
-      NodeId tempItem = fC->Sibling(item);
+      NodeId tempItem = item;
       while (tempItem) {
         VObjectType type = fC->Type(tempItem);
         if ((type == VObjectType::paJoin_keyword) ||
@@ -430,10 +436,19 @@ VectorOfany* CompileHelper::compileStmt(DesignComponent* component,
         scope = fork;
       }
       scope->VpiParent(pstmt);
+      auto isJoin = [&](NodeId n) {
+        const VObjectType t = fC->Type(n);
+        return t == VObjectType::paJoin_keyword ||
+               t == VObjectType::paJoin_any_keyword ||
+               t == VObjectType::paJoin_none_keyword;
+      };
       while (item) {
-        if (VectorOfany* cstmts =
-                compileStmt(component, fC, item, compileDesign, Reduce::No,
-                            stmt, instance, muteErrors)) {
+        // An empty `fork ... join : label` starts at its join keyword.
+        VectorOfany* cstmts =
+            isJoin(item) ? nullptr
+                         : compileStmt(component, fC, item, compileDesign,
+                                       Reduce::No, stmt, instance, muteErrors);
+        if (cstmts) {
           for (any* cstmt : *cstmts) {
             bool isDecl = false;
             if (cstmt->UhdmType() == uhdmassignment) {
@@ -457,7 +472,7 @@ VectorOfany* CompileHelper::compileStmt(DesignComponent* component,
             }
           }
         }
-        item = fC->Sibling(item);
+        if (!isJoin(item)) item = fC->Sibling(item);
         if (item) {
           VObjectType jointype = fC->Type(item);
           int32_t vpijointype = 0;
@@ -2621,11 +2636,15 @@ bool CompileHelper::compileClassConstructorDeclaration(
       compileTfPortList(component, func, fC, Tf_port_list, compileDesign));
 
   NodeId Stmt;
-  if (fC->Type(Tf_port_list) == VObjectType::paFunction_statement_or_null) {
+  // Without ports the body starts where the port list would be: a
+  // statement or `super.new` (ivtest sv_class21).
+  if (fC->Type(Tf_port_list) == VObjectType::paFunction_statement_or_null ||
+      fC->Type(Tf_port_list) == VObjectType::paSuper_dot_new) {
     Stmt = Tf_port_list;
   } else {
     Stmt = fC->Sibling(Tf_port_list);
   }
+  const NodeId firstStmt = Stmt;
   int32_t nbStmts = 0;
   NodeId StmtTmp = Stmt;
   while (StmtTmp) {
@@ -2675,7 +2694,7 @@ bool CompileHelper::compileClassConstructorDeclaration(
     begin->VpiParent(func);
     VectorOfany* stmts = s.MakeAnyVec();
     begin->Stmts(stmts);
-    Stmt = fC->Sibling(Tf_port_list);
+    Stmt = firstStmt;
     while (Stmt) {
       if (fC->Type(Stmt) == VObjectType::paSuper_dot_new) {
         UHDM::method_func_call* mcall = s.MakeMethod_func_call();

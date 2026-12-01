@@ -241,13 +241,15 @@ pragma_directive
   )*
   ;
 
-celldefine_directive: TICK_CELLDEFINE Spaces* CR;
+// IEEE 1800-2017 22.1: a comment may follow a directive on its line
+// (ivtest br_gh782d).
+celldefine_directive: TICK_CELLDEFINE (Spaces | Block_comment)* (CR | One_line_comment);
 
-endcelldefine_directive: TICK_ENDCELLDEFINE Spaces* CR;
+endcelldefine_directive: TICK_ENDCELLDEFINE (Spaces | Block_comment)* (CR | One_line_comment);
 
-protect_directive: TICK_PROTECT Spaces* CR;
+protect_directive: TICK_PROTECT (Spaces | Block_comment)* (CR | One_line_comment);
 
-endprotect_directive: TICK_ENDPROTECT Spaces* CR;
+endprotect_directive: TICK_ENDPROTECT (Spaces | Block_comment)* (CR | One_line_comment);
 
 protected_directive: TICK_PROTECTED;
 
