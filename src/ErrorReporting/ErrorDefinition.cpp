@@ -404,6 +404,31 @@ bool ErrorDefinition::init() {
   rec(COMP_UNSPECIALIZED_CLASS_SCOPE, ERROR, COMP,
       "Parameterized class \"%s\" used with :: must be specialized, as "
       "C#(...)::");
+  rec(COMP_IFACE_METHOD_CONFLICT, ERROR, COMP,
+      "Method \"%s\" is inherited from interface classes with conflicting "
+      "prototypes");
+  rec(COMP_IFACE_NAME_CONFLICT, ERROR, COMP,
+      "Parameter or type \"%s\" is inherited from more than one interface "
+      "class and must be redeclared");
+  rec(COMP_IMPLEMENTS_TYPE_PARAMETER, ERROR, COMP,
+      "A class cannot implement the type parameter \"%s\"");
+  rec(COMP_IMPLEMENTS_TYPEDEF_NOT_INHERITED, ERROR, COMP,
+      "Type \"%s\" of an implemented interface class is not inherited, "
+      "name it through the class scope");
+  rec(COMP_IFACE_CLASS_USED_BEFORE_DEFINITION, ERROR, COMP,
+      "Interface class \"%s\" is implemented or extended before its "
+      "definition");
+  rec(COMP_BITS_OF_REAL, ERROR, COMP,
+      "$bits of a real value is illegal, a real is not a bit-stream type: %s");
+  // A warning: vendor cell libraries (Xilinx unisims) use such paths and
+  // every simulator accepts them.
+  rec(COMP_PARALLEL_PATH_WIDTH, WARNING, COMP,
+      "Parallel module path \"%s\" connects terminals of different widths");
+  rec(COMP_UDP_TOO_MANY_DELAYS, ERROR, COMP,
+      "A UDP instance takes at most two delays: %s");
+  rec(COMP_AUTOMATIC_IN_NONBLOCKING, ERROR, COMP,
+      "Automatic variable \"%s\" cannot be used in a nonblocking "
+      "assignment");
   rec(COMP_NO_METHOD_FOR_TYPE, ERROR, COMP,
       "Function \"%exobj\" is not defined for variable %s",
       "%exloc type definition");

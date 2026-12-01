@@ -78,15 +78,19 @@ void ResolveSymbols::createFastLookup() {
   // std::string fileName =  "FILE: " + m_fileData->getFileName() + " " +
   // m_fileData->getChunkFileName () + "\n"; std::cout << fileName;
 
-  VObjectTypeUnorderedSet types = {
-      VObjectType::paModule_declaration,    VObjectType::paPackage_declaration,
-      VObjectType::paConfig_declaration,    VObjectType::paUdp_declaration,
-      VObjectType::paInterface_declaration, VObjectType::paProgram_declaration,
-      VObjectType::paClass_declaration};
+  VObjectTypeUnorderedSet types = {VObjectType::paModule_declaration,
+                                   VObjectType::paPackage_declaration,
+                                   VObjectType::paConfig_declaration,
+                                   VObjectType::paUdp_declaration,
+                                   VObjectType::paInterface_declaration,
+                                   VObjectType::paProgram_declaration,
+                                   VObjectType::paClass_declaration,
+                                   VObjectType::paInterface_class_declaration};
 
   VObjectTypeUnorderedSet stopPoints = {
       VObjectType::paModule_declaration, VObjectType::paPackage_declaration,
-      VObjectType::paProgram_declaration, VObjectType::paClass_declaration};
+      VObjectType::paProgram_declaration, VObjectType::paClass_declaration,
+      VObjectType::paInterface_class_declaration};
 
   std::vector<NodeId> objects =
       m_fileData->sl_collect_all(m_fileData->getRootNode(), types, stopPoints);
@@ -111,7 +115,9 @@ void ResolveSymbols::createFastLookup() {
           m_fileData->populateCoreMembers(object, object, pack);
           m_fileData->addPackageDefinition(pkgname, pdef);
 
-          VObjectTypeUnorderedSet subtypes = {VObjectType::paClass_declaration};
+          VObjectTypeUnorderedSet subtypes = {
+              VObjectType::paClass_declaration,
+              VObjectType::paInterface_class_declaration};
           std::vector<NodeId> subobjects =
               m_fileData->sl_collect_all(object, subtypes, subtypes);
           for (auto subobject : subobjects) {
@@ -137,7 +143,9 @@ void ResolveSymbols::createFastLookup() {
           Program* mdef = new Program(fullName, lib, m_fileData, object);
           m_fileData->addProgramDefinition(fullName, mdef);
 
-          VObjectTypeUnorderedSet subtypes = {VObjectType::paClass_declaration};
+          VObjectTypeUnorderedSet subtypes = {
+              VObjectType::paClass_declaration,
+              VObjectType::paInterface_class_declaration};
           std::vector<NodeId> subobjects =
               m_fileData->sl_collect_all(object, subtypes, subtypes);
           for (auto subobject : subobjects) {
@@ -158,7 +166,8 @@ void ResolveSymbols::createFastLookup() {
           }
           break;
         }
-        case VObjectType::paClass_declaration: {
+        case VObjectType::paClass_declaration:
+        case VObjectType::paInterface_class_declaration: {
           ClassDefinition* def =
               new ClassDefinition(fullName, lib, nullptr, m_fileData, object,
                                   nullptr, s.MakeClass_defn());
@@ -172,6 +181,7 @@ void ResolveSymbols::createFastLookup() {
 
           VObjectTypeUnorderedSet subtypes = {
               VObjectType::paClass_declaration,
+              VObjectType::paInterface_class_declaration,
               VObjectType::paModule_declaration};
           std::vector<NodeId> subobjects =
               m_fileData->sl_collect_all(object, subtypes, subtypes);
@@ -186,7 +196,9 @@ void ResolveSymbols::createFastLookup() {
                                              m_errorContainer);
 
               if (m_fileData->Type(subobject) ==
-                  VObjectType::paClass_declaration) {
+                      VObjectType::paClass_declaration ||
+                  m_fileData->Type(subobject) ==
+                      VObjectType::paInterface_class_declaration) {
                 ClassDefinition* def =
                     new ClassDefinition(name, lib, mdef, m_fileData, subobject,
                                         nullptr, s.MakeClass_defn());

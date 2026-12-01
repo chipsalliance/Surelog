@@ -2496,7 +2496,7 @@ Processing: -cd chapter-22 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-22 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 22.10--celldefine-invalid.sv -l 22.10--celldefine-invalid.sv.log
-[SNT:PP0106] ${SURELOG_DIR}/third_party/tests/Google/chapter-22/22.10--celldefine-invalid.sv:8:12: Syntax error: extraneous input 'foo' expecting {Spaces, CR},
+[SNT:PP0106] ${SURELOG_DIR}/third_party/tests/Google/chapter-22/22.10--celldefine-invalid.sv:8:12: Syntax error: extraneous input 'foo' expecting {One_line_comment, Block_comment, Spaces, CR},
 `celldefine foo
             ^-- ${SURELOG_DIR}/third_party/tests/Google/chapter-22/22.10--celldefine-invalid.sv:8:12:.
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-22/22.10--celldefine-invalid.sv:9: Syntax error: no viable alternative at input 'foo\n',
@@ -4572,32 +4572,8 @@ Processing: -cd chapter-6 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -n
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-6 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 6.23--type_op_compare.sv -l 6.23--type_op_compare.sv.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-6/6.23--type_op_compare.sv:18:19: Syntax error: no viable alternative at input 'module top #( parameter type T = type(logic[11:0]) )\n   ();\n   initial begin\n      case (type(T))',
-      case (type(T))
-                   ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-6/6.23--type_op_compare.sv:15:14: Syntax error: extraneous input 'parameter' expecting {'virtual', 'type', 'enum', 'struct', 'union', 'string', 'chandle', 'event', 'byte', 'shortint', 'int', 'longint', 'integer', 'time', 'bit', 'logic', 'reg', 'shortreal', 'real', 'realtime', DOLLAR_UNIT, 'this', 'randomize', 'sample', Escaped_identifier, Simple_identifier},
-module top #( parameter type T = type(logic[11:0]) )
-              ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-6/6.23--type_op_compare.sv:15:29: Syntax error: missing '(' at 'T',
-module top #( parameter type T = type(logic[11:0]) )
-                             ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-6/6.23--type_op_compare.sv:15:51: Syntax error: no viable alternative at input 'type(logic[11:0]) )',
-module top #( parameter type T = type(logic[11:0]) )
-                                                   ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-6/6.23--type_op_compare.sv:15:51: Syntax error: mismatched input ')' expecting {'this', 'randomize', 'sample', Escaped_identifier, Simple_identifier},
-module top #( parameter type T = type(logic[11:0]) )
-                                                   ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-6/6.23--type_op_compare.sv:16:4: Syntax error: mismatched input ')' expecting {'virtual', 'type', 'enum', 'struct', 'union', 'string', 'chandle', 'event', 'byte', 'shortint', 'int', 'longint', 'integer', 'time', 'bit', 'logic', 'reg', 'shortreal', 'real', 'realtime', DOLLAR_UNIT, 'this', 'randomize', 'sample', Escaped_identifier, Simple_identifier},
-   ();
-    ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-6/6.23--type_op_compare.sv:16:5: Syntax error: missing {'this', 'randomize', 'sample', Escaped_identifier, Simple_identifier} at ';',
-   ();
-     ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-6/6.23--type_op_compare.sv:17:3: Syntax error: mismatched input 'initial' expecting <EOF>,
-   initial begin
-   ^--.
 [  FATAL] : 0
-[ SYNTAX] : 8
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -5189,9 +5165,12 @@ Processing: -cd generic/iface -I../../../../UVM/1800.2-2017-1.0/src/  -parse -no
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd generic/iface -I../../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns iface_class_test_4.sv -l iface_class_test_4.sv.log
+[ERR:CP0328] ${SURELOG_DIR}/third_party/tests/Google/generic/iface/iface_class_test_4.sv:6:33: Undefined base class "base1" extended by "work@base_ic".
+[ERR:CP0328] ${SURELOG_DIR}/third_party/tests/Google/generic/iface/iface_class_test_4.sv:6:40: Undefined base class "base2" extended by "work@base_ic".
+[ERR:CP0328] ${SURELOG_DIR}/third_party/tests/Google/generic/iface/iface_class_test_4.sv:6:47: Undefined base class "base3" extended by "work@base_ic".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 3
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd generic/iface -I../../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns iface_class_test_10.sv -l iface_class_test_10.sv.log
@@ -5213,15 +5192,18 @@ Processing: -cd generic/iface -I../../../../UVM/1800.2-2017-1.0/src/  -parse -no
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd generic/iface -I../../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns iface_class_test_3.sv -l iface_class_test_3.sv.log
+[ERR:CP0328] ${SURELOG_DIR}/third_party/tests/Google/generic/iface/iface_class_test_3.sv:6:33: Undefined base class "basebase" extended by "work@base_ic".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd generic/iface -I../../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns iface_class_test_5.sv -l iface_class_test_5.sv.log
+[ERR:CP0328] ${SURELOG_DIR}/third_party/tests/Google/generic/iface/iface_class_test_5.sv:6:59: Undefined base class "base2" extended by "work@base_ic".
+[ERR:CP0328] ${SURELOG_DIR}/third_party/tests/Google/generic/iface/iface_class_test_5.sv:6:46: Undefined base class "pkg1::base1" extended by "work@base_ic".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd generic/iface -I../../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns iface_class_test_8.sv -l iface_class_test_8.sv.log
@@ -5231,15 +5213,17 @@ Processing: -cd generic/iface -I../../../../UVM/1800.2-2017-1.0/src/  -parse -no
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd generic/iface -I../../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns iface_class_test_11.sv -l iface_class_test_11.sv.log
+[ERR:CP0317] ${SURELOG_DIR}/third_party/tests/Google/generic/iface/iface_class_test_11.sv:8:9: Undefined type "some_class".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd generic/iface -I../../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns iface_class_test_7.sv -l iface_class_test_7.sv.log
+[ERR:CP0317] ${SURELOG_DIR}/third_party/tests/Google/generic/iface/iface_class_test_7.sv:10:9: Undefined type "some_class".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd generic/iface -I../../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns iface_class_test_1.sv -l iface_class_test_1.sv.log
@@ -5836,14 +5820,13 @@ Processing: -cd generic/class -I../../../../UVM/1800.2-2017-1.0/src/  -parse -no
 [ERR:PP0102] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_41.sv:8:2: Unknown macro "uvm_object_registry".
 [ERR:PP0102] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_41.sv:9:2: Unknown macro "uvm_sweets".
 [ERR:PP0102] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_41.sv:10:2: Unknown macro "non_uvm_macro".
-[ERR:PP0102] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_41.sv:10:24: Unknown macro "banana".
 [ERR:PA0203] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_41.sv:7: Unknown macro "uvm_object_utils".
 [ERR:PA0203] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_41.sv:8: Unknown macro "uvm_object_registry".
 [ERR:PA0203] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_41.sv:9: Unknown macro "uvm_sweets".
 [ERR:PA0203] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_41.sv:10: Unknown macro "non_uvm_macro".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 9
+[  ERROR] : 8
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd generic/class -I../../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_test_55.sv -l class_test_55.sv.log
@@ -5859,9 +5842,12 @@ Processing: -cd generic/class -I../../../../UVM/1800.2-2017-1.0/src/  -parse -no
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd generic/class -I../../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_test_24.sv -l class_test_24.sv.log
+[ERR:CP0328] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_24.sv:6:22: Undefined base class "Bar" extended by "work@Foo".
+[ERR:CP0328] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_24.sv:6:27: Undefined base class "Blah" extended by "work@Foo".
+[ERR:CP0328] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_24.sv:6:33: Undefined base class "Baz" extended by "work@Foo".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 3
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd generic/class -I../../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_test_31.sv -l class_test_31.sv.log
@@ -5938,9 +5924,10 @@ Processing: -cd generic/class -I../../../../UVM/1800.2-2017-1.0/src/  -parse -no
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd generic/class -I../../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_test_23.sv -l class_test_23.sv.log
+[ERR:CP0328] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_23.sv:6:22: Undefined base class "Bar" extended by "work@Foo".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd generic/class -I../../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_test_36.sv -l class_test_36.sv.log
@@ -6932,10 +6919,9 @@ Processing: -cd chapter-18 -I../../../UVM/1800.2-2017-1.0/src/ ../../../UVM/1800
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2017-1.0/src/macros/uvm_callback_defines.svh:302:9: Unused macro argument "CB".
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2017-1.0/src/macros/uvm_callback_defines.svh:302:9: Unused macro argument "OBJ".
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2017-1.0/src/macros/uvm_callback_defines.svh:302:9: Unused macro argument "OPER".
-[ERR:EL0514] ${SURELOG_DIR}/third_party/tests/Google/chapter-18/18.5.11--static-constraint-blocks_1.sv:34:5: Undefined variable: c1.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 13
 [   NOTE] : 0
 Processing: -cd chapter-18 -I../../../UVM/1800.2-2017-1.0/src/ ../../../UVM/1800.2-2017-1.0/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.17.5--interleaving-productions-rand-join_1.sv -l 18.17.5--interleaving-productions-rand-join_1.sv.log
@@ -7353,9 +7339,10 @@ Processing: -cd chapter-18 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-18 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.17.2--if-else-production-statements_0.sv -l 18.17.2--if-else-production-statements_0.sv.log
+[ERR:UH0737] ${SURELOG_DIR}/third_party/tests/Google/chapter-18/18.17.2--if-else-production-statements_0.sv:20:20: Use of undeclared identifier "switch".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-18 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.6.2--post-randomize_method_0.sv -l 18.6.2--post-randomize_method_0.sv.log
@@ -7384,9 +7371,10 @@ Processing: -cd chapter-18 -I../../../UVM/1800.2-2017-1.0/src/ ../../../UVM/1800
 [WARNING] : 13
 [   NOTE] : 0
 Processing: -cd chapter-18 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.17.2--if-else-production-statements_2.sv -l 18.17.2--if-else-production-statements_2.sv.log
+[ERR:UH0737] ${SURELOG_DIR}/third_party/tests/Google/chapter-18/18.17.2--if-else-production-statements_2.sv:20:18: Use of undeclared identifier "switch".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-18 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.16--random-weighted-case-randcase_0.sv -l 18.16--random-weighted-case-randcase_0.sv.log
@@ -8604,9 +8592,10 @@ Processing: -cd chapter-18 -I../../../UVM/1800.2-2017-1.0/src/ ../../../UVM/1800
 [   NOTE] : 0
 Processing: -cd chapter-18 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.17.3--case-production-statements_0.sv -l 18.17.3--case-production-statements_0.sv.log
 [ERR:CP0376] ${SURELOG_DIR}/third_party/tests/Google/chapter-18/18.17.3--case-production-statements_0.sv:20:15: Undefined randsequence production "zero".
+[ERR:UH0737] ${SURELOG_DIR}/third_party/tests/Google/chapter-18/18.17.3--case-production-statements_0.sv:19:20: Use of undeclared identifier "switch".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-18 -I../../../UVM/1800.2-2017-1.0/src/ ../../../UVM/1800.2-2017-1.0/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.6.3--behavior-of-randomization-methods_1.sv -l 18.6.3--behavior-of-randomization-methods_1.sv.log
@@ -8655,9 +8644,11 @@ Processing: -cd chapter-8 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -n
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-8 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.26.6.3--diamond_relationship_parametrized.sv -l 8.26.6.3--diamond_relationship_parametrized.sv.log
+[ERR:CP0379] ${SURELOG_DIR}/third_party/tests/Google/chapter-8/8.26.6.3--diamond_relationship_parametrized.sv:30:18: Method "fn" is inherited from interface classes with conflicting prototypes.
+[ERR:CP0380] ${SURELOG_DIR}/third_party/tests/Google/chapter-8/8.26.6.3--diamond_relationship_parametrized.sv:30:18: Parameter or type "T" is inherited from more than one interface class and must be redeclared.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-8 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.26.6.3--diamond_relationship.sv -l 8.26.6.3--diamond_relationship.sv.log
@@ -8673,11 +8664,9 @@ Processing: -cd chapter-8 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -n
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-8 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.26.5--cast_between_interface_classes.sv -l 8.26.5--cast_between_interface_classes.sv.log
-[ERR:CP0317] ${SURELOG_DIR}/third_party/tests/Google/chapter-8/8.26.5--cast_between_interface_classes.sv:34:9: Undefined type "ihello".
-[ERR:CP0317] ${SURELOG_DIR}/third_party/tests/Google/chapter-8/8.26.5--cast_between_interface_classes.sv:35:8: Undefined type "itest".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-8 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.7--constructor_param.sv -l 8.7--constructor_param.sv.log
@@ -8706,10 +8695,9 @@ Processing: -cd chapter-8 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -n
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-8 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.26.5--invalid_interface_instantiation.sv -l 8.26.5--invalid_interface_instantiation.sv.log
-[ERR:CP0317] ${SURELOG_DIR}/third_party/tests/Google/chapter-8/8.26.5--invalid_interface_instantiation.sv:22:9: Undefined type "ihello".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-8 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.11--this.sv -l 8.11--this.sv.log
@@ -8797,7 +8785,7 @@ Processing: -cd chapter-8 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -n
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-8 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.26.4--illegal_forward_def_implements.sv -l 8.26.4--illegal_forward_def_implements.sv.log
-[ERR:CP0317] ${SURELOG_DIR}/third_party/tests/Google/chapter-8/8.26.4--illegal_forward_def_implements.sv:18:2: Undefined type "ihello".
+[ERR:CP0383] ${SURELOG_DIR}/third_party/tests/Google/chapter-8/8.26.4--illegal_forward_def_implements.sv:20:25: Interface class "ihello" is implemented or extended before its definition.
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 1
@@ -8810,9 +8798,10 @@ Processing: -cd chapter-8 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -n
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-8 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.26.3--type_access_implements_invalid.sv -l 8.26.3--type_access_implements_invalid.sv.log
+[ERR:CP0382] ${SURELOG_DIR}/third_party/tests/Google/chapter-8/8.26.3--type_access_implements_invalid.sv:24:31: Type "int_t" of an implemented interface class is not inherited, name it through the class scope.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-8 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.27--forward_declaration.sv -l 8.27--forward_declaration.sv.log
@@ -8852,9 +8841,10 @@ Processing: -cd chapter-8 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -n
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-8 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.26.6.1--name_conflict_unresolved.sv -l 8.26.6.1--name_conflict_unresolved.sv.log
+[ERR:CP0379] ${SURELOG_DIR}/third_party/tests/Google/chapter-8/8.26.6.1--name_conflict_unresolved.sv:26:8: Method "hello" is inherited from interface classes with conflicting prototypes.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-8 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.22--dynamic_method_lookup.sv -l 8.22--dynamic_method_lookup.sv.log
@@ -8912,9 +8902,10 @@ Processing: -cd chapter-8 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -n
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-8 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.26.4--illegal_implements_parameter.sv -l 8.26.4--illegal_implements_parameter.sv.log
+[ERR:CP0381] ${SURELOG_DIR}/third_party/tests/Google/chapter-8/8.26.4--illegal_implements_parameter.sv:23:44: A class cannot implement the type parameter "T".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-8 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.21--abstract_class.sv -l 8.21--abstract_class.sv.log
@@ -8924,10 +8915,9 @@ Processing: -cd chapter-8 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -n
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-8 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.26.5--implemented_class_handle.sv -l 8.26.5--implemented_class_handle.sv.log
-[ERR:CP0317] ${SURELOG_DIR}/third_party/tests/Google/chapter-8/8.26.5--implemented_class_handle.sv:27:9: Undefined type "ihello".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-8 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.8--typed_constructor.sv -l 8.8--typed_constructor.sv.log
@@ -8949,9 +8939,10 @@ Processing: -cd chapter-8 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -n
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-8 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.26.6.2--parameter_type_conflict_unresolved.sv -l 8.26.6.2--parameter_type_conflict_unresolved.sv.log
+[ERR:CP0380] ${SURELOG_DIR}/third_party/tests/Google/chapter-8/8.26.6.2--parameter_type_conflict_unresolved.sv:26:18: Parameter or type "T" is inherited from more than one interface class and must be redeclared.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-8 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.26.6.1--name_conflict_resolved.sv -l 8.26.6.1--name_conflict_resolved.sv.log
@@ -9010,7 +9001,7 @@ Processing: -cd chapter-25 -I../../../UVM/1800.2-2017-1.0/src/  -parse -nonote -
 [   NOTE] : 0
 Processed 1134 tests.
 [  FATAL] : 0
-[ SYNTAX] : 86
-[  ERROR] : 171
+[ SYNTAX] : 78
+[  ERROR] : 186
 [WARNING] : 1762
 [   NOTE] : 0

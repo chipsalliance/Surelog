@@ -598,6 +598,10 @@ class CompileHelper final {
   // `type(a) == type(b)` between two type references (IEEE 1800-2023
   // 6.23), folded to a 1-bit constant; nullptr when `lhs` does not start
   // such an equality.
+  UHDM::any* compileTypeOperator(DesignComponent* component,
+                                 const FileContent* fC, NodeId typeRef,
+                                 CompileDesign* compileDesign, UHDM::any* pexpr,
+                                 ValuedComponentI* instance);
   UHDM::any* foldTypeEquality(DesignComponent* component, const FileContent* fC,
                               NodeId lhs, CompileDesign* compileDesign,
                               UHDM::any* pexpr, ValuedComponentI* instance);

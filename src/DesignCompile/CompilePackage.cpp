@@ -228,10 +228,12 @@ bool CompilePackage::collectObjects_(CollectType collectType, Reduce reduce) {
           m_package->addObject(type, fnid);
           break;
         }
-        case VObjectType::paClass_declaration: {
+        case VObjectType::paClass_declaration:
+        case VObjectType::paInterface_class_declaration: {
           if (collectType != CollectType::OTHER) break;
           NodeId nameId = fC->Child(id);
-          if (fC->Type(nameId) == VObjectType::paVIRTUAL) {
+          if (fC->Type(nameId) == VObjectType::paVIRTUAL ||
+              fC->Type(nameId) == VObjectType::paINTERFACE) {
             nameId = fC->Sibling(nameId);
           }
           const std::string_view name = fC->SymName(nameId);

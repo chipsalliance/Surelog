@@ -2361,6 +2361,19 @@ UHDM::any *CompileHelper::compileExpression(
           result = c;
           break;
         }
+        case VObjectType::paType_reference:
+          // `type(T)` as an operand (IEEE 1800-2017 6.23).
+          result = compileTypeOperator(component, fC, child, compileDesign,
+                                       pexpr, instance);
+          break;
+        case VObjectType::paDollar_root: {
+          // A bare `$root`: the root of the hierarchy, as a scope argument.
+          UHDM::ref_obj *ref = s.MakeRef_obj();
+          ref->VpiName("$root");
+          fC->populateCoreMembers(child, child, ref);
+          result = ref;
+          break;
+        }
         case VObjectType::paThis_keyword:
         case VObjectType::paSuper_keyword:
         case VObjectType::paThis_dot_super: {
@@ -4529,6 +4542,19 @@ UHDM::any *CompileHelper::compileExpression(
           c->VpiDecompile("$");
           c->VpiSize(1);
           result = c;
+          break;
+        }
+        case VObjectType::paType_reference:
+          // `type(T)` as an operand (IEEE 1800-2017 6.23).
+          result = compileTypeOperator(component, fC, parent, compileDesign,
+                                       pexpr, instance);
+          break;
+        case VObjectType::paDollar_root: {
+          // A bare `$root`: the root of the hierarchy, as a scope argument.
+          UHDM::ref_obj *ref = s.MakeRef_obj();
+          ref->VpiName("$root");
+          fC->populateCoreMembers(parent, parent, ref);
+          result = ref;
           break;
         }
         case VObjectType::paThis_keyword: {
@@ -7893,6 +7919,31 @@ static bool typespecSigned(const UHDM::typespec *ts) {
     default:
       return false;
   }
+}
+
+UHDM::any *CompileHelper::compileTypeOperator(DesignComponent *component,
+                                              const FileContent *fC,
+                                              NodeId typeRef,
+                                              CompileDesign *compileDesign,
+                                              UHDM::any *pexpr,
+                                              ValuedComponentI *instance) {
+  UHDM::Serializer &s = compileDesign->getSerializer();
+  UHDM::operation *op = s.MakeOperation();
+  op->VpiOpType(vpiTypeOp);
+  op->VpiParent(pexpr);
+  fC->populateCoreMembers(typeRef, typeRef, op);
+  UHDM::VectorOfany *operands = s.MakeAnyVec();
+  op->Operands(operands);
+  if (UHDM::typespec *ts =
+          compileTypespec(component, fC, typeRef, compileDesign, Reduce::No, op,
+                          instance, false)) {
+    UHDM::ref_typespec *rt = s.MakeRef_typespec();
+    rt->VpiParent(op);
+    rt->Actual_typespec(ts);
+    fC->populateCoreMembers(typeRef, typeRef, rt);
+    operands->push_back(rt);
+  }
+  return op;
 }
 
 UHDM::any *CompileHelper::foldTypeEquality(DesignComponent *component,

@@ -172,7 +172,9 @@ ENDCONFIG: 'endconfig';
 
 Macro_identifier: '`' [a-zA-Z_] [a-zA-Z0-9_$]*;
 
-Macro_Escaped_identifier: '`\\' ~[WS\r\t\n]*? WS;
+// Not `\`" (an escaped quote inside a `" string, IEEE 1800-2017 22.5.1;
+// ivtest attrib_expr), which the longest match would otherwise take here.
+Macro_Escaped_identifier: '`\\' ~[`WS\r\t\n] ~[WS\r\t\n]*? WS;
 
 STRING
   : '"' // a opening quote

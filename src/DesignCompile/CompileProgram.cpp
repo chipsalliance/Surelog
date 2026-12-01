@@ -96,6 +96,7 @@ bool CompileProgram::collectObjects_(CollectType collectType) {
   NodeId nodeId = m_program->m_nodeIds[0];
   std::vector<VObjectType> stopPoints = {
       VObjectType::paClass_declaration,
+      VObjectType::paInterface_class_declaration,
   };
 
   NodeId programId = m_program->m_nodeIds[0];
@@ -272,10 +273,12 @@ bool CompileProgram::collectObjects_(CollectType collectType) {
         }
         break;
       }
-      case VObjectType::paClass_declaration: {
+      case VObjectType::paClass_declaration:
+      case VObjectType::paInterface_class_declaration: {
         if (collectType != CollectType::OTHER) break;
         NodeId nameId = fC->Child(id);
-        if (fC->Type(nameId) == VObjectType::paVIRTUAL) {
+        if (fC->Type(nameId) == VObjectType::paVIRTUAL ||
+            fC->Type(nameId) == VObjectType::paINTERFACE) {
           nameId = fC->Sibling(nameId);
         }
         const std::string_view name = fC->SymName(nameId);

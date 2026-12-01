@@ -1102,6 +1102,7 @@ bool CompileModule::collectModuleObjects_(CollectType collectType) {
       VObjectType::paSeq_block,
       VObjectType::paModule_declaration,
       VObjectType::paClass_declaration,
+      VObjectType::paInterface_class_declaration,
       VObjectType::paFunction_body_declaration,
       VObjectType::paTask_body_declaration};
   if (collectType == CollectType::GENERATE_REGIONS) {
@@ -1417,10 +1418,12 @@ bool CompileModule::collectModuleObjects_(CollectType collectType) {
           m_helper.compileAssertionItem(m_module, fC, id, m_compileDesign);
           break;
         }
-        case VObjectType::paClass_declaration: {
+        case VObjectType::paClass_declaration:
+        case VObjectType::paInterface_class_declaration: {
           if (collectType != CollectType::OTHER) break;
           NodeId nameId = fC->Child(id);
-          if (fC->Type(nameId) == VObjectType::paVIRTUAL) {
+          if (fC->Type(nameId) == VObjectType::paVIRTUAL ||
+              fC->Type(nameId) == VObjectType::paINTERFACE) {
             nameId = fC->Sibling(nameId);
           }
           const std::string_view name = fC->SymName(nameId);
@@ -1656,6 +1659,7 @@ bool CompileModule::collectInterfaceObjects_(CollectType collectType) {
       VObjectType::paModule_declaration,
       VObjectType::paInterface_declaration,
       VObjectType::paClass_declaration,
+      VObjectType::paInterface_class_declaration,
       VObjectType::paFunction_body_declaration,
       VObjectType::paTask_body_declaration};
   if (collectType == CollectType::GENERATE_REGIONS) {

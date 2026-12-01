@@ -553,9 +553,33 @@ void SV3_1aPpTreeShapeListener::enterMacroInstanceWithArgs(
     if (m_pp->m_debugMacro)
       std::cout << "FIND MACRO: " << macroName << " ARGS: " << macroArgs
                 << " BODY: |" << macroBody << "|" << std::endl;
+    bool inMacroArgs = false;
+    for (antlr4::tree::ParseTree *p = ctx->parent; p; p = p->parent)
+      if (dynamic_cast<SV3_1aPpParser::Macro_actual_argsContext *>(p)) {
+        inMacroArgs = true;
+        break;
+      }
     if (macroBody == PreprocessFile::MacroNotDefined) {
       macroBody += ":" + macroName + "!!! ";
       logError(ErrorDefinition::PP_UNKOWN_MACRO, ctx, macroName, true);
+    } else if (!inMacroArgs) {
+      // A macro left undefined in the ARGUMENTS of this (outermost) call:
+      // the nested instance did not report it, see enterMacroInstanceNoArgs.
+      const std::string marker = StrCat(PreprocessFile::MacroNotDefined, ":");
+      std::set<std::string> reported;
+      for (size_t pos = macroBody.find(marker); pos != std::string::npos;
+           pos = macroBody.find(marker, pos + 1)) {
+        const size_t start = pos + marker.size();
+        const size_t end = macroBody.find("!!!", start);
+        if (end == std::string::npos) break;
+        const std::string undefinedName = macroBody.substr(start, end - start);
+        // Only one written in THIS call's arguments; the body's own are
+        // reported where the body is expanded.
+        if (macroArgs.find(StrCat("`", undefinedName)) == std::string::npos)
+          continue;
+        if (reported.insert(undefinedName).second)
+          logError(ErrorDefinition::PP_UNKOWN_MACRO, ctx, undefinedName, true);
+      }
     }
     std::string pre;
     std::string post;
@@ -713,7 +737,18 @@ void SV3_1aPpTreeShapeListener::enterMacroInstanceNoArgs(
     }
     if (macroBody == PreprocessFile::MacroNotDefined) {
       macroBody += ":" + macroName + "!!! ";
-      logError(ErrorDefinition::PP_UNKOWN_MACRO, ctx, macroName, true);
+      // Inside another macro call's arguments the enclosing expansion
+      // decides (a pasted argument such as `PREFIX in
+      // `name2(`PREFIX, `SUFFIX) with body p``_``s is only a fragment) and
+      // reports what stays undefined (ivtest sv_macro3b).
+      bool inMacroArgs = false;
+      for (antlr4::tree::ParseTree *p = ctx->parent; p; p = p->parent)
+        if (dynamic_cast<SV3_1aPpParser::Macro_actual_argsContext *>(p)) {
+          inMacroArgs = true;
+          break;
+        }
+      if (!inMacroArgs)
+        logError(ErrorDefinition::PP_UNKOWN_MACRO, ctx, macroName, true);
     }
 
     std::string pre;
@@ -1301,6 +1336,8 @@ void SV3_1aPpTreeShapeListener::enterBegin_keywords_directive(
   std::string version = ctx->STRING()->getText();
   if (version == "\"1364-1995\"") {
     m_pp->setVerilogVersion(Verilog1995);
+  } else if (version == "\"1364-2001-noconfig\"") {
+    m_pp->setVerilogVersion(Verilog2001NoConfig);
   } else if (version == "\"1364-2001\"") {
     m_pp->setVerilogVersion(Verilog2001);
   } else if (version == "\"1364-2005\"") {

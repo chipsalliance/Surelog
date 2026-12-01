@@ -114,6 +114,15 @@ class ClassDefinition final : public DesignComponent, public DataType {
 
   const DataType* getBaseDataType(std::string_view type) const;
 
+  // LRM 8.26: the interface classes a class implements, or an interface
+  // class extends -- placeholders until bindBaseClasses_ resolves them.
+  using ImplementsList = std::vector<std::pair<std::string, const DataType*>>;
+  const ImplementsList& getImplements() const { return m_implements; }
+  ImplementsList& getMutableImplements() { return m_implements; }
+  void insertImplements(DataType* p) {
+    m_implements.emplace_back(p->getName(), p);
+  }
+
   bool hasCompleteBaseSpecification() const;
 
   UHDM::VectorOfattribute* Attributes() const { return attributes_; }
@@ -138,6 +147,7 @@ class ClassDefinition final : public DesignComponent, public DataType {
   ClassMap m_classes;
   CoverGroupMap m_covergroups;
   BaseClassMap m_baseclasses;
+  ImplementsList m_implements;
   UHDM::class_defn* m_uhdm_definition;
 
   UHDM::VectorOfattribute* attributes_ = nullptr;

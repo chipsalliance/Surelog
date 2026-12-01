@@ -50,6 +50,7 @@ class TestbenchElaboration : public ElaborationStep {
   bool checkForMultipleDefinition_();
   bool bindClasses_();
   bool bindBaseClasses_();
+  void bindImplements_();
   bool bindProperties_();
   virtual bool bindDataTypes_();
   bool bindFunctions_();

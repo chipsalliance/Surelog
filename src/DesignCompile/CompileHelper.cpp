@@ -159,6 +159,18 @@ bool CompileHelper::importPackage(DesignComponent* scope, Design* design,
       scope->addNamedObject(name, fnid, comp);
       scope->insertDataType(name, (ClassDefinition*)comp);
     }
+    // Interface classes (LRM 8.26) are not in that object set.
+    for (const auto& [name, cdef] : def->getClassDefinitions()) {
+      if (cdef == nullptr) continue;
+      const FileContent* cfC = cdef->getFileContent();
+      if (cfC == nullptr || cfC->Type(cdef->getNodeId()) !=
+                                VObjectType::paInterface_class_declaration)
+        continue;
+      if (!object_name.empty() && name != object_name) continue;
+      scope->addNamedObject(
+          name, FileCNodeId(cdef->getFileContent(), cdef->getNodeId()), cdef);
+      scope->insertDataType(name, cdef);
+    }
     // Typespecs
     auto& typeSet = def->getDataTypeMap();
     for (auto& type : typeSet) {

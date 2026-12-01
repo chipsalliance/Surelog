@@ -1580,6 +1580,404 @@ void checkClassScopeSpecialized(const FileContent* fC, NodeId scope,
   report(ErrorDefinition::COMP_UNSPECIALIZED_CLASS_SCOPE, fC, name, cls);
 }
 
+// A parent under which an identifier REFERS to a declaration rather than
+// declaring one.  Anything else counts as declaring the name, which errs
+// towards silence.
+bool isReferencePosition(VObjectType t) {
+  switch (t) {
+    case VObjectType::paPrimary_literal:
+    case VObjectType::paPs_or_hierarchical_identifier:
+    case VObjectType::paHierarchical_identifier:
+    case VObjectType::paPs_identifier:
+    case VObjectType::paPs_type_identifier:
+    case VObjectType::paProduction_item:
+    case VObjectType::paComplex_func_call:
+    case VObjectType::paClass_scope:
+    case VObjectType::paClass_type:
+    case VObjectType::paPackage_scope:
+    case VObjectType::paInterface_class_type:
+      return true;
+    default:
+      return false;
+  }
+}
+
+// The width a literal range `[a:b]` gives, or -1.
+int64_t literalRangeWidth(const FileContent* fC, NodeId dim) {
+  NodeId range = fC->Child(dim);
+  if (!range || fC->Type(range) != VObjectType::paConstant_range) return -1;
+  int64_t bounds[2];
+  int i = 0;
+  for (NodeId b = fC->Child(range); b && i < 2; b = fC->Sibling(b), ++i) {
+    NodeId leaf = b;
+    while (fC->Child(leaf) && !fC->Sibling(fC->Child(leaf)))
+      leaf = fC->Child(leaf);
+    if (fC->Type(leaf) != VObjectType::slIntConst) return -1;
+    const std::string_view v = fC->SymName(leaf);
+    if (v.empty() ||
+        v.find_first_not_of("0123456789") != std::string_view::npos)
+      return -1;
+    bounds[i] = std::stoll(std::string(v));
+  }
+  if (i != 2) return -1;
+  return (bounds[0] > bounds[1] ? bounds[0] - bounds[1]
+                                : bounds[1] - bounds[0]) +
+         1;
+}
+
+// The width module `mod` declares `name` with, when every declaration of it
+// is a plain net / reg / port with at most one literal packed range; else -1.
+int64_t declaredScalarOrRangeWidth(const FileContent* fC, NodeId mod,
+                                   std::string_view name) {
+  int64_t width = -1;
+  bool any = false;
+  std::vector<NodeId> stack{fC->Child(mod)};
+  for (NodeId c = fC->Sibling(fC->Child(mod)); c; c = fC->Sibling(c))
+    stack.push_back(c);
+  while (!stack.empty()) {
+    NodeId id = stack.back();
+    stack.pop_back();
+    if (!id) continue;
+    const VObjectType t = fC->Type(id);
+    if (t == VObjectType::paModule_declaration) continue;
+    for (NodeId c = fC->Child(id); c; c = fC->Sibling(c)) stack.push_back(c);
+    if (t != VObjectType::slStringConst || fC->SymName(id) != name) continue;
+    const VObjectType pt = fC->Type(fC->Parent(id));
+    if (pt != VObjectType::paList_of_port_identifiers &&
+        pt != VObjectType::paList_of_variable_identifiers &&
+        pt != VObjectType::paList_of_variable_port_identifiers &&
+        pt != VObjectType::paNet_decl_assignment &&
+        pt != VObjectType::paVariable_decl_assignment &&
+        pt != VObjectType::paAnsi_port_declaration)
+      continue;
+    NodeId decl = fC->Parent(id);
+    while (decl && fC->Type(decl) != VObjectType::paAnsi_port_declaration &&
+           fC->Type(decl) != VObjectType::paInput_declaration &&
+           fC->Type(decl) != VObjectType::paOutput_declaration &&
+           fC->Type(decl) != VObjectType::paInout_declaration &&
+           fC->Type(decl) != VObjectType::paNet_declaration &&
+           fC->Type(decl) != VObjectType::paVariable_declaration)
+      decl = fC->Parent(decl);
+    if (!decl) return -1;
+    int64_t w = 1;
+    int dims = 0;
+    for (NodeId n : fC->sl_collect_all(decl, VObjectType::paPacked_dimension)) {
+      if (++dims > 1) return -1;
+      w = literalRangeWidth(fC, n);
+      if (w < 0) return -1;
+    }
+    for (VObjectType typed :
+         {VObjectType::paIntegerAtomType_Integer,
+          VObjectType::paIntegerAtomType_Int,
+          VObjectType::paIntegerAtomType_Byte,
+          VObjectType::paIntegerAtomType_Shortint,
+          VObjectType::paIntegerAtomType_LongInt,
+          VObjectType::paIntegerAtomType_Time, VObjectType::paSigning_Signed,
+          VObjectType::paUnpacked_dimension})
+      if (fC->sl_collect(decl, typed)) return -1;
+    if (fC->sl_collect(decl, VObjectType::paData_type) &&
+        !fC->sl_collect(decl, VObjectType::paIntVec_TypeReg) &&
+        !fC->sl_collect(decl, VObjectType::paIntVec_TypeLogic) &&
+        !fC->sl_collect(decl, VObjectType::paIntVec_TypeBit))
+      return -1;
+    if (any && dims == 0) continue;  // `output [7:0] o; wire o;`
+    if (any && width != w && width != 1) return -1;
+    width = w;
+    any = true;
+  }
+  return any ? width : -1;
+}
+
+// LRM 8.26: interface class inheritance.  `IfaceDecls` maps a name to every
+// interface class declared with it; a name declared more than once is
+// never followed (no verdict on what cannot be told apart).
+using NodeRef = std::pair<const FileContent*, NodeId>;
+using IfaceDecls = std::map<std::string, std::vector<NodeRef>, std::less<>>;
+using NameSubst = std::map<std::string, std::string, std::less<>>;
+
+// A canonical spelling of a subtree: identifiers (with `subst` applied) and
+// literals by text, every other node by its type.
+std::string nodeText(const FileContent* fC, NodeId n, const NameSubst& subst) {
+  std::string out;
+  std::vector<NodeId> stack{n};
+  while (!stack.empty()) {
+    NodeId id = stack.back();
+    stack.pop_back();
+    const VObjectType t = fC->Type(id);
+    if (t == VObjectType::slStringConst) {
+      const std::string_view name = fC->SymName(id);
+      auto it = subst.find(name);
+      out.append(it == subst.end() ? std::string(name) : it->second);
+    } else if (t == VObjectType::slIntConst || t == VObjectType::slRealConst) {
+      out.append(fC->SymName(id));
+    } else {
+      out.append(std::to_string(static_cast<int>(t)));
+    }
+    out.push_back(' ');
+    std::vector<NodeId> kids;
+    for (NodeId c = fC->Child(id); c; c = fC->Sibling(c)) kids.push_back(c);
+    for (auto k = kids.rbegin(); k != kids.rend(); ++k) stack.push_back(*k);
+  }
+  return out;
+}
+
+std::string_view declName(const FileContent* fC, NodeId decl) {
+  for (NodeId c = fC->Child(decl); c; c = fC->Sibling(c))
+    if (fC->Type(c) == VObjectType::slStringConst) return fC->SymName(c);
+  return {};
+}
+
+// The `#(...)` parameters of a class header: names in order, defaults.
+void headerParams(const FileContent* fC, NodeId cls,
+                  std::vector<std::string>& names, NameSubst& defaults) {
+  for (NodeId c = fC->Child(cls); c; c = fC->Sibling(c)) {
+    if (fC->Type(c) != VObjectType::paParameter_port_list) continue;
+    for (NodeId n : fC->sl_collect_all(c, VObjectType::slStringConst)) {
+      const VObjectType pt = fC->Type(fC->Parent(n));
+      if (pt != VObjectType::paList_of_type_assignments &&
+          pt != VObjectType::paParam_assignment)
+        continue;
+      std::string name(fC->SymName(n));
+      names.push_back(name);
+      NodeId v = fC->Sibling(n);
+      defaults[name] = v ? nodeText(fC, v, {}) : std::string();
+    }
+  }
+}
+
+// The type names an interface class body declares: typedefs and parameters.
+void ifaceTypeNames(const FileContent* fC, NodeId cls,
+                    std::set<std::string, std::less<>>& out) {
+  std::vector<std::string> params;
+  NameSubst defaults;
+  headerParams(fC, cls, params, defaults);
+  out.insert(params.begin(), params.end());
+  for (NodeId item = fC->Child(cls); item; item = fC->Sibling(item)) {
+    if (fC->Type(item) != VObjectType::paInterface_class_item) continue;
+    NodeId k = fC->Child(item);
+    if (!k) continue;
+    if (fC->Type(k) == VObjectType::paType_declaration) {
+      if (std::string_view n = declName(fC, k); !n.empty()) out.emplace(n);
+    } else if (fC->Type(k) == VObjectType::paParameter_declaration ||
+               fC->Type(k) == VObjectType::paLocal_parameter_declaration) {
+      for (NodeId n : fC->sl_collect_all(k, VObjectType::slStringConst))
+        if (fC->Type(fC->Parent(n)) == VObjectType::paParam_assignment ||
+            fC->Type(fC->Parent(n)) == VObjectType::paList_of_type_assignments)
+          out.emplace(fC->SymName(n));
+    }
+  }
+}
+
+struct ReachedIface {
+  std::string identity;  // name#(values)
+  NodeRef decl;
+  NameSubst params;  // parameter -> the value this path binds it to
+};
+
+// Every interface class `cls` implements or extends, transitively, with the
+// parameter values each path binds.
+void reachIfaces(const FileContent* fC, NodeId cls, const NameSubst& subst,
+                 const IfaceDecls& ifaces, std::vector<ReachedIface>& out,
+                 std::set<std::string>& seen, int depth = 0) {
+  if (depth > 32) return;
+  for (NodeId c = fC->Child(cls); c; c = fC->Sibling(c)) {
+    if (fC->Type(c) != VObjectType::paInterface_class_type) continue;
+    NodeId ps = fC->Child(c);
+    std::string_view name;
+    for (NodeId n = ps ? fC->Child(ps) : NodeId(); n; n = fC->Sibling(n))
+      if (fC->Type(n) == VObjectType::slStringConst) name = fC->SymName(n);
+    auto it = ifaces.find(name);
+    if (it == ifaces.end() || it->second.size() != 1) continue;
+    const auto [bf, bn] = it->second.front();
+    std::vector<std::string> names;
+    NameSubst values;
+    headerParams(bf, bn, names, values);
+    size_t pos = 0;
+    if (NodeId pva = ps ? fC->Sibling(ps) : NodeId()) {
+      for (NodeId a :
+           fC->sl_collect_all(pva, VObjectType::paOrdered_parameter_assignment))
+        if (pos < names.size())
+          values[names[pos++]] = nodeText(fC, fC->Child(a), subst);
+      for (NodeId a :
+           fC->sl_collect_all(pva, VObjectType::paNamed_parameter_assignment)) {
+        NodeId pn = fC->Child(a);
+        if (!pn) continue;
+        NodeId pv = fC->Sibling(pn);
+        values[std::string(fC->SymName(pn))] =
+            pv ? nodeText(fC, pv, subst) : std::string();
+      }
+    }
+    std::string identity(name);
+    identity.append("#(");
+    for (const auto& n : names) identity.append(values[n]).append(",");
+    identity.append(")");
+    if (!seen.insert(identity).second) continue;
+    out.push_back({identity, {bf, bn}, values});
+    reachIfaces(bf, bn, values, ifaces, out, seen, depth + 1);
+  }
+}
+
+// The prototype of an interface class method, without the method and port
+// names, the port defaults, or an explicit `input`.
+std::string methodPrototype(const FileContent* fC, NodeId proto,
+                            const NameSubst& subst, std::string_view& name) {
+  std::string sig = std::to_string(static_cast<int>(fC->Type(proto)));
+  for (NodeId c = fC->Child(proto); c; c = fC->Sibling(c)) {
+    switch (fC->Type(c)) {
+      case VObjectType::slStringConst:
+        name = fC->SymName(c);
+        break;
+      case VObjectType::paTf_port_list:
+        sig.append("(");
+        for (NodeId item = fC->Child(c); item; item = fC->Sibling(item)) {
+          for (NodeId k = fC->Child(item); k; k = fC->Sibling(k)) {
+            const VObjectType kt = fC->Type(k);
+            if (kt == VObjectType::slStringConst) break;  // port name
+            if (kt == VObjectType::paTfPortDir_Inp) continue;
+            sig.append(nodeText(fC, k, subst));
+          }
+          sig.append(",");
+        }
+        sig.append(")");
+        break;
+      default:
+        sig.append(nodeText(fC, c, subst));
+        break;
+    }
+  }
+  return sig;
+}
+
+// LRM 8.26.3 / 8.26.4 / 8.26.6: sv-tests name_conflict_unresolved,
+// diamond_relationship_parametrized, parameter_type_conflict_unresolved,
+// illegal_implements_parameter, type_access_implements_invalid.
+template <typename Report>
+void checkInterfaceInheritance(
+    const FileContent* fC, NodeId cls, const IfaceDecls& ifaces,
+    const std::set<std::string, std::less<>>& typeNamesOutsideIfaces,
+    Report& report) {
+  bool inherits = false;
+  for (NodeId c = fC->Child(cls); c; c = fC->Sibling(c))
+    if (fC->Type(c) == VObjectType::paInterface_class_type) inherits = true;
+  if (!inherits) return;
+  NodeId nameNode;
+  for (NodeId c = fC->Child(cls); c; c = fC->Sibling(c))
+    if (fC->Type(c) == VObjectType::slStringConst) {
+      nameNode = c;
+      break;
+    }
+  if (!nameNode) return;
+  const bool isIface =
+      fC->Type(cls) == VObjectType::paInterface_class_declaration;
+  std::vector<std::string> ownParams;
+  NameSubst ownDefaults;
+  headerParams(fC, cls, ownParams, ownDefaults);
+
+  // 8.26.4 / 6.18: a forward typedef does not let a class implement or
+  // extend an interface class before its definition in the same file.
+  for (NodeId c = fC->Child(cls); c; c = fC->Sibling(c)) {
+    if (fC->Type(c) != VObjectType::paInterface_class_type) continue;
+    NodeId ps = fC->Child(c);
+    NodeId n = ps ? fC->Child(ps) : NodeId();
+    if (!n || fC->Type(n) != VObjectType::slStringConst || fC->Sibling(n))
+      continue;
+    auto it = ifaces.find(fC->SymName(n));
+    if (it == ifaces.end() || it->second.size() != 1) continue;
+    const auto [df, dn] = it->second.front();
+    if (df == fC &&
+        (fC->Line(dn) > fC->Line(cls) ||
+         (fC->Line(dn) == fC->Line(cls) && fC->Column(dn) > fC->Column(cls))))
+      report(ErrorDefinition::COMP_IFACE_CLASS_USED_BEFORE_DEFINITION, fC, n,
+             fC->SymName(n));
+  }
+
+  // 8.26.4: `implements T` with T a type parameter of the class.
+  if (!isIface) {
+    for (NodeId c = fC->Child(cls); c; c = fC->Sibling(c)) {
+      if (fC->Type(c) != VObjectType::paInterface_class_type) continue;
+      NodeId ps = fC->Child(c);
+      NodeId n = ps ? fC->Child(ps) : NodeId();
+      if (n && fC->Type(n) == VObjectType::slStringConst && !fC->Sibling(n) &&
+          std::find(ownParams.begin(), ownParams.end(), fC->SymName(n)) !=
+              ownParams.end())
+        report(ErrorDefinition::COMP_IMPLEMENTS_TYPE_PARAMETER, fC, n,
+               fC->SymName(n));
+    }
+  }
+
+  std::vector<ReachedIface> reached;
+  std::set<std::string> seen;
+  reachIfaces(fC, cls, {}, ifaces, reached, seen);
+
+  // 8.26.6.1 / 8.26.6.3: one method name, prototypes no single method can
+  // satisfy (a different specialization of the same interface class counts).
+  std::map<std::string, std::set<std::string>, std::less<>> protos;
+  for (const auto& r : reached) {
+    const auto [rf, rn] = r.decl;
+    for (NodeId m : rf->sl_collect_all(rn, VObjectType::paMethod_prototype)) {
+      NodeId proto = rf->Child(m);
+      if (!proto) continue;
+      std::string_view name;
+      std::string sig = methodPrototype(rf, proto, r.params, name);
+      if (!name.empty()) protos[std::string(name)].insert(sig);
+    }
+  }
+  for (const auto& [name, sigs] : protos)
+    if (sigs.size() > 1)
+      report(ErrorDefinition::COMP_IFACE_METHOD_CONFLICT, fC, nameNode, name);
+
+  std::set<std::string, std::less<>> inheritedTypes;
+  if (isIface) {
+    // 8.26.6.2: a parameter or typedef inherited from two interface classes
+    // (or two specializations of one) is redeclared by the subclass.
+    std::set<std::string, std::less<>> own;
+    ifaceTypeNames(fC, cls, own);
+    std::map<std::string, std::set<std::string>, std::less<>> origins;
+    for (const auto& r : reached) {
+      std::set<std::string, std::less<>> names;
+      ifaceTypeNames(r.decl.first, r.decl.second, names);
+      for (const auto& n : names) origins[n].insert(r.identity);
+    }
+    for (const auto& [name, from] : origins)
+      if (from.size() > 1 && !own.count(name) &&
+          !protos.count(name))  // reported above
+        report(ErrorDefinition::COMP_IFACE_NAME_CONFLICT, fC, nameNode, name);
+    return;
+  }
+
+  // 8.26.3: `implements` does not inherit typedefs or parameters; an
+  // unqualified use of one, in a design that declares that name nowhere
+  // else, names nothing.
+  for (const auto& r : reached)
+    ifaceTypeNames(r.decl.first, r.decl.second, inheritedTypes);
+  if (inheritedTypes.empty()) return;
+  std::vector<NodeId> stack;
+  for (NodeId c = fC->Child(cls); c; c = fC->Sibling(c)) stack.push_back(c);
+  while (!stack.empty()) {
+    NodeId id = stack.back();
+    stack.pop_back();
+    const VObjectType t = fC->Type(id);
+    if (t == VObjectType::paClass_declaration ||
+        t == VObjectType::paInterface_class_declaration)
+      continue;
+    if (t == VObjectType::paData_type ||
+        t == VObjectType::paFunction_data_type) {
+      NodeId n = fC->Child(id);
+      if (n && fC->Type(n) == VObjectType::slStringConst && !fC->Sibling(n)) {
+        const std::string_view name = fC->SymName(n);
+        if (inheritedTypes.count(name) && !typeNamesOutsideIfaces.count(name) &&
+            std::find(ownParams.begin(), ownParams.end(), name) ==
+                ownParams.end()) {
+          report(ErrorDefinition::COMP_IMPLEMENTS_TYPEDEF_NOT_INHERITED, fC, n,
+                 name);
+          continue;
+        }
+      }
+    }
+    for (NodeId c = fC->Child(id); c; c = fC->Sibling(c)) stack.push_back(c);
+  }
+}
+
 bool isQueueDimension(const FileContent* fC, NodeId dim) {
   NodeId e = fC->Child(dim);
   if (!e) return false;
@@ -1655,12 +2053,33 @@ void CompileDesign::checkDeclarationRules_() {
   std::map<std::string, std::pair<const FileContent*, NodeId>, std::less<>>
       classDecls;
   Names externConstraintDefs;
+  IfaceDecls ifaceDecls;
+  Names typeNamesOutsideIfaces;
+  Names namesOutsideReferences;
   for (const auto& [fileId, fC] : design->getAllFileContents()) {
     if (fC == nullptr || fC->getSize() == 0) continue;
     std::vector<NodeId> stack{fC->getRootNode()};
     while (!stack.empty()) {
       NodeId id = stack.back();
       stack.pop_back();
+      if (fC->Type(id) == VObjectType::slStringConst &&
+          !isReferencePosition(fC->Type(fC->Parent(id))))
+        namesOutsideReferences.emplace(fC->SymName(id));
+      if (fC->Type(id) == VObjectType::paInterface_class_declaration) {
+        if (std::string_view n = declName(fC, id); !n.empty())
+          ifaceDecls[std::string(n)].emplace_back(fC, id);
+        continue;  // its typedefs are not names visible elsewhere
+      }
+      if (fC->Type(id) == VObjectType::paType_declaration ||
+          fC->Type(id) == VObjectType::paNet_type_declaration) {
+        if (std::string_view n = declName(fC, id); !n.empty())
+          typeNamesOutsideIfaces.emplace(n);
+      } else if (fC->Type(id) == VObjectType::paParam_assignment ||
+                 fC->Type(id) == VObjectType::paList_of_type_assignments) {
+        for (NodeId c = fC->Child(id); c; c = fC->Sibling(c))
+          if (fC->Type(c) == VObjectType::slStringConst)
+            typeNamesOutsideIfaces.emplace(fC->SymName(c));
+      }
       if (fC->Type(id) == VObjectType::paClass_declaration) {
         for (NodeId c = fC->Child(id); c; c = fC->Sibling(c))
           if (fC->Type(c) == VObjectType::slStringConst) {
@@ -1786,6 +2205,99 @@ void CompileDesign::checkDeclarationRules_() {
         checkClassConstraints(fC, id, externConstraintDefs, report);
       if (t == VObjectType::paClass_scope)
         checkClassScopeSpecialized(fC, id, classDecls, report);
+      if (t == VObjectType::paClass_declaration ||
+          t == VObjectType::paInterface_class_declaration)
+        checkInterfaceInheritance(fC, id, ifaceDecls, typeNamesOutsideIfaces,
+                                  report);
+      if (t == VObjectType::paParallel_path_description) {
+        // LRM 30.4.5: a parallel connection (`=>`) joins terminals of the
+        // same width (ivtest par_mismatch: `(in => out)`, 1 and 8 bits).
+        NodeId in = fC->Child(id);
+        NodeId out = in ? fC->Sibling(in) : NodeId();
+        while (out && fC->Type(out) !=
+                          VObjectType::paSpecify_output_terminal_descriptor)
+          out = fC->Sibling(out);
+        NodeId inName = in ? fC->Child(in) : NodeId();
+        NodeId outName = out ? fC->Child(out) : NodeId();
+        NodeId mod = fC->Parent(id);
+        while (mod && fC->Type(mod) != VObjectType::paModule_declaration)
+          mod = fC->Parent(mod);
+        if (mod && inName && outName &&
+            fC->Type(inName) == VObjectType::slStringConst &&
+            fC->Type(outName) == VObjectType::slStringConst &&
+            !fC->Sibling(inName) && !fC->Sibling(outName)) {
+          const int64_t wi =
+              declaredScalarOrRangeWidth(fC, mod, fC->SymName(inName));
+          const int64_t wo =
+              declaredScalarOrRangeWidth(fC, mod, fC->SymName(outName));
+          if (wi > 0 && wo > 0 && wi != wo)
+            report(ErrorDefinition::COMP_PARALLEL_PATH_WIDTH, fC, id,
+                   StrCat(fC->SymName(inName), " => ", fC->SymName(outName)));
+        }
+      }
+      if (t == VObjectType::paNonblocking_assignment) {
+        // IEEE 1800-2017 6.21: an automatic variable is not the target of a
+        // nonblocking assignment nor in its intra-assignment event control
+        // (ivtest automatic_error3: `global <= @(local) 0;`).
+        NodeId body = fC->Parent(id);
+        while (body && fC->Type(body) != VObjectType::paTask_body_declaration &&
+               fC->Type(body) != VObjectType::paFunction_body_declaration &&
+               fC->Type(body) != VObjectType::paModule_declaration &&
+               fC->Type(body) != VObjectType::paClass_declaration)
+          body = fC->Parent(body);
+        NodeId decl = body ? fC->Parent(body) : NodeId();
+        if (decl &&
+            (fC->Type(decl) == VObjectType::paTask_declaration ||
+             fC->Type(decl) == VObjectType::paFunction_declaration) &&
+            fC->Type(fC->Child(decl)) == VObjectType::paLifetime_Automatic) {
+          std::set<std::string_view> locals;
+          for (NodeId n :
+               fC->sl_collect_all(body, VObjectType::slStringConst)) {
+            const VObjectType pt = fC->Type(fC->Parent(n));
+            if (pt == VObjectType::paVariable_decl_assignment ||
+                pt == VObjectType::paTf_port_item ||
+                pt == VObjectType::paList_of_tf_variable_identifiers)
+              locals.emplace(fC->SymName(n));
+          }
+          for (NodeId c = fC->Child(id); c; c = fC->Sibling(c)) {
+            const VObjectType ct = fC->Type(c);
+            if (ct != VObjectType::paVariable_lvalue &&
+                ct != VObjectType::paDelay_or_event_control)
+              continue;
+            for (NodeId n : fC->sl_collect_all(c, VObjectType::slStringConst)) {
+              const VObjectType pt = fC->Type(fC->Parent(n));
+              if ((pt == VObjectType::paPrimary_literal ||
+                   pt == VObjectType::paPs_or_hierarchical_identifier) &&
+                  locals.count(fC->SymName(n))) {
+                report(ErrorDefinition::COMP_AUTOMATIC_IN_NONBLOCKING, fC, n,
+                       fC->SymName(n));
+                break;
+              }
+            }
+          }
+        }
+      }
+      if (t == VObjectType::paSubroutine_call) {
+        // LRM 6.24.3 / 20.6.2: a real is not a bit-stream type, so
+        // `$bits(1.0)` is illegal (ivtest br_gh1112c).
+        NodeId k = fC->Child(id);
+        NodeId name = k ? fC->Sibling(k) : NodeId();
+        NodeId args = name ? fC->Sibling(name) : NodeId();
+        if (k && fC->Type(k) == VObjectType::paDollar_keyword && name &&
+            fC->Type(name) == VObjectType::slStringConst &&
+            fC->SymName(name) == "bits" && args &&
+            fC->Type(args) == VObjectType::paList_of_arguments) {
+          NodeId e = fC->Child(args);
+          if (e && !fC->Sibling(e)) {
+            NodeId leaf = e;
+            while (fC->Child(leaf) && !fC->Sibling(fC->Child(leaf)))
+              leaf = fC->Child(leaf);
+            if (fC->Type(leaf) == VObjectType::slRealConst)
+              report(ErrorDefinition::COMP_BITS_OF_REAL, fC, leaf,
+                     fC->SymName(leaf));
+          }
+        }
+      }
       if (t == VObjectType::paRandsequence_statement) {
         // LRM 18.17: every production a rule names, and the start
         // production, is defined in the randsequence (sv-tests
@@ -1812,6 +2324,20 @@ void CompileDesign::checkDeclarationRules_() {
           if (!defined.count(fC->SymName(n)))
             report(ErrorDefinition::COMP_UNDEFINED_PRODUCTION, fC, n,
                    fC->SymName(n));
+        // Surelog does not model the productions' code in UHDM, so a name
+        // they use is checked here: undeclared when the design declares it
+        // nowhere (sv-tests if_else_production_statements_0/2_fail).
+        for (NodeId n : fC->sl_collect_all(id, VObjectType::slStringConst)) {
+          const VObjectType pt = fC->Type(fC->Parent(n));
+          if (pt != VObjectType::paPrimary_literal &&
+              pt != VObjectType::paPs_or_hierarchical_identifier)
+            continue;
+          if (fC->Sibling(n) || fC->Child(fC->Parent(n)) != n) continue;
+          const std::string_view name = fC->SymName(n);
+          if (defined.count(name) || namesOutsideReferences.count(name))
+            continue;
+          report(ErrorDefinition::UHDM_UNDECLARED_IDENTIFIER, fC, n, name);
+        }
       }
       if (t == VObjectType::paClass_method) {
         NodeId decl = fC->Child(id);

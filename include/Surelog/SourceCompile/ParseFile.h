@@ -130,6 +130,7 @@ class ParseFile final {
   bool debug_AstModel;
 
   bool parseOneFile_(PathId fileId, uint32_t lineOffset);
+  void retypeKeywordsAsIdentifiers(bool v1364, bool noconfig);
   void buildLineInfoCache_();
   // For file chunk:
   std::vector<ParseFile*> m_children;

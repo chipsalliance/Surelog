@@ -68,7 +68,8 @@ enum VerilogVersion {
   Verilog2005,
   SVerilog2005,
   Verilog2009,
-  SystemVerilog
+  SystemVerilog,
+  Verilog2001NoConfig  // `begin_keywords "1364-2001-noconfig"
 };
 
 /* Can be either an include file or a macro definition being evaluated */
