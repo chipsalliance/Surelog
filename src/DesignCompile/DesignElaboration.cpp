@@ -1567,9 +1567,34 @@ void DesignElaboration::elaborateInstance_(
 
               // refresh instName
               NodeId blockNameId = fC->Child(tmp);
-              if (fC->Type(blockNameId) == VObjectType::slStringConst ||
-                  fC->Type(blockNameId) ==
-                      VObjectType::paGenerate_begin_end_block) {  // if-else
+              // `else for (genvar i ...) begin : arr ... end` -- a LOOP
+              // generate construct that is the whole else arm, without
+              // begin/end.  It is still an unnamed generate block (LRM
+              // 27.5), so it takes the unnamed-block path below and the
+              // loop is unrolled inside it (`genblkN.arr[i]`).  The
+              // if-else-if path used to collect the loop's OWN body block
+              // and elaborate it once as a plain scope `arr`, with the
+              // genvar unbound (black-parrot bp_tlb `if (els_1g_p == 0)
+              // ... else for (...) begin : mem_array_1g`).
+              bool elseLoopArm = false;
+              if (fC->Type(blockNameId) ==
+                  VObjectType::paModule_or_generate_item) {
+                NodeId commonItem = fC->Child(blockNameId);
+                if (commonItem &&
+                    fC->Type(commonItem) == VObjectType::paModule_common_item) {
+                  NodeId construct = fC->Child(commonItem);
+                  elseLoopArm =
+                      construct && fC->Type(construct) ==
+                                       VObjectType::paLoop_generate_construct;
+                }
+              }
+              if (elseLoopArm) {
+                subInstanceId = tmp;
+                childId = subInstanceId;
+              } else if (fC->Type(blockNameId) == VObjectType::slStringConst ||
+                         fC->Type(blockNameId) ==
+                             VObjectType::
+                                 paGenerate_begin_end_block) {  // if-else
                 if (fC->Type(blockNameId) ==
                     VObjectType::paGenerate_begin_end_block) {
                   NodeId Identifier = fC->Child(blockNameId);
