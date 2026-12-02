@@ -234,7 +234,13 @@ void Builtin::addBuiltinTypes() {
       {"builtin", "any_sverilog_class", "void", "randomize"},
       {"builtin", "any_sverilog_class", "void", "srandom"},
       {"builtin", "any_sverilog_class", "void", "constraint_mode"},
-      {"builtin", "any_sverilog_class", "void", "rand_mode"}};
+      {"builtin", "any_sverilog_class", "void", "rand_mode"},
+      // LRM 18.6.2 / 18.13: every class has these, so `super.pre_randomize()`
+      // in an override is legal (hdlconvertor std2017 p506).
+      {"builtin", "any_sverilog_class", "void", "pre_randomize"},
+      {"builtin", "any_sverilog_class", "void", "post_randomize"},
+      {"builtin", "any_sverilog_class", "string", "get_randstate"},
+      {"builtin", "any_sverilog_class", "void", "set_randstate"}};
 
   UHDM::Serializer& s = m_compiler->getSerializer();
   for (const auto& f : functionDef) {
