@@ -1,4 +1,4 @@
-[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/OneNetModPort/slpp_unit/surelog.log".
+[INF:CM0023] Creating log file "/home/alain/uhdm2rtlil/build/third_party/Surelog/regression/OneNetModPort/slpp_unit/surelog.log".
 [INF:CM0020] Separate compilation-unit mode is on.
 [WRN:PA0205] ${SURELOG_DIR}/tests/OneNetModPort/dut.v:2:1: No timescale set for "dut".
 [WRN:PA0205] ${SURELOG_DIR}/tests/OneNetModPort/dut.v:9:1: No timescale set for "ConnectTB".
@@ -32,7 +32,7 @@ hier_path                                             18
 immediate_assert                                       2
 initial                                                1
 interface_inst                                         7
-interface_typespec                                     8
+interface_typespec                                    10
 io_decl                                               24
 logic_net                                             13
 logic_typespec                                        22
@@ -44,12 +44,12 @@ port                                                  16
 program                                                2
 ref_module                                             5
 ref_obj                                               56
-ref_typespec                                          25
+ref_typespec                                          26
 sys_func_call                                          9
 === UHDM Object Stats End ===
-[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/OneNetModPort/slpp_unit/surelog.uhdm ...
-[INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/OneNetModPort/slpp_unit/checker/surelog.chk.html ...
-[INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/OneNetModPort/slpp_unit/surelog.uhdm ...
+[INF:UH0708] Writing UHDM DB: /home/alain/uhdm2rtlil/build/third_party/Surelog/regression/OneNetModPort/slpp_unit/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: /home/alain/uhdm2rtlil/build/third_party/Surelog/regression/OneNetModPort/slpp_unit/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: /home/alain/uhdm2rtlil/build/third_party/Surelog/regression/OneNetModPort/slpp_unit/surelog.uhdm ...
 [INF:UH0711] Decompiling UHDM...
 ====== UHDM =======
 design: (work@TOP)
@@ -446,6 +446,13 @@ design: (work@TOP)
       \_port: (intf), line:1:34, endln:1:38
       |vpiName:intf
       |vpiFullName:work@TESTBENCH.intf.intf
+    |vpiTypedef:
+    \_ref_typespec: (work@TESTBENCH.intf)
+      |vpiParent:
+      \_port: (intf), line:1:34, endln:1:38
+      |vpiFullName:work@TESTBENCH.intf
+      |vpiActual:
+      \_interface_typespec: (tb), line:1:31, endln:1:33
 |uhdmallModules:
 \_module_inst: work@SUB (work@SUB), file:${SURELOG_DIR}/tests/OneNetModPort/dut.v, line:26:1, endln:28:10
   |vpiParent:
@@ -1492,6 +1499,13 @@ design: (work@TOP)
   |vpiIsModPort:1
 \_interface_typespec: (ConnectTB), line:1:21, endln:1:30
   |vpiName:ConnectTB
+\_interface_typespec: (tb), line:1:31, endln:1:33
+  |vpiParent:
+  \_interface_typespec: (ConnectTB), line:1:21, endln:1:30
+  |vpiName:tb
+  |vpiIsModPort:1
+\_interface_typespec: (ConnectTB), line:1:21, endln:1:30
+  |vpiName:ConnectTB
 \_logic_typespec: , line:10:3, endln:10:14
 \_logic_typespec: , line:11:3, endln:11:16
 \_logic_typespec: , line:26:19, endln:26:23
@@ -1523,6 +1537,6 @@ design: (work@TOP)
 ============================== End Linting Results ==============================
 
 ============================== Begin RoundTrip Results ==============================
-[roundtrip]: ${SURELOG_DIR}/tests/OneNetModPort/dut.v | ${SURELOG_DIR}/build/regression/OneNetModPort/roundtrip/dut_000.v | 12 | 28 |
-[roundtrip]: ${SURELOG_DIR}/tests/OneNetModPort/tb.v  | ${SURELOG_DIR}/build/regression/OneNetModPort/roundtrip/tb_000.v  | 9 | 19 |
+[roundtrip]: ${SURELOG_DIR}/tests/OneNetModPort/dut.v | /home/alain/uhdm2rtlil/build/third_party/Surelog/regression/OneNetModPort/roundtrip/dut_000.v | 12 | 28 |
+[roundtrip]: ${SURELOG_DIR}/tests/OneNetModPort/tb.v  | /home/alain/uhdm2rtlil/build/third_party/Surelog/regression/OneNetModPort/roundtrip/tb_000.v  | 9 | 19 |
 ============================== End RoundTrip Results ==============================
