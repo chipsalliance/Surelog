@@ -1020,6 +1020,23 @@ const DataType* ElaborationStep::bindDataType_(
           result = dtype;
           found = true;
         }
+      } else {
+        // The scope may be a TYPEDEF of a class: `typedef Base#(32) MyBaseT;
+        // nettype MyBaseT::T narrowTsum ...` (LRM 6.6.7 example,
+        // hdlconvertor std2017 p94 / std2012 p58).
+        const DataType* alias = parent->getDataType(classOrPackageName);
+        if (alias == nullptr) alias = parent->getTypeDef(classOrPackageName);
+        for (int depth = 0; alias && alias->getDefinition() &&
+                            alias->getDefinition() != alias && depth < 64;
+             ++depth)
+          alias = alias->getDefinition();
+        if (const ClassDefinition* cls =
+                datatype_cast<const ClassDefinition*>(alias)) {
+          if (const DataType* dtype = cls->getDataType(the_type_name)) {
+            result = dtype;
+            found = true;
+          }
+        }
       }
       if (found == false) {
         Package* pack = design->getPackage(classOrPackageName);
