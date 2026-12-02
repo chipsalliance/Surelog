@@ -2156,14 +2156,36 @@ bool CompileHelper::compileAnsiPortDeclaration(DesignComponent* component,
   if (!has_dir &&
       fC->Type(net_port_header) != VObjectType::paInterface_port_header) {
     NodeId dtoi = fC->Child(net_port_type);
-    if (fC->Type(dtoi) == VObjectType::paData_type_or_implicit) {
+    const VObjectType dtoiType = fC->Type(dtoi);
+    if (dtoiType == VObjectType::paData_type_or_implicit) {
       NodeId dt = fC->Child(dtoi);
-      if (fC->Type(dt) == VObjectType::paData_type) {
+      const VObjectType dtType = fC->Type(dt);
+      if (dtType == VObjectType::paData_type) {
         VObjectType t = fC->Type(fC->Child(dt));
         typed_no_dir = (t == VObjectType::paIntVec_TypeReg ||
                         t == VObjectType::paIntVec_TypeLogic ||
-                        t == VObjectType::paIntVec_TypeBit);
+                        t == VObjectType::paIntVec_TypeBit ||
+                        // `integer y` / `int y` (LRM 23.2.2.3 example mh19)
+                        t == VObjectType::paIntegerAtomType_Integer ||
+                        t == VObjectType::paIntegerAtomType_Int ||
+                        t == VObjectType::paIntegerAtomType_Shortint ||
+                        t == VObjectType::paIntegerAtomType_LongInt ||
+                        t == VObjectType::paIntegerAtomType_Byte ||
+                        t == VObjectType::paIntegerAtomType_Time);
+      } else if (dtType == VObjectType::paPacked_dimension ||
+                 dtType == VObjectType::paSigning_Signed ||
+                 dtType == VObjectType::paSigning_Unsigned) {
+        // Implicit type with a range: `module mh16([5:0] x, ...)` (LRM
+        // 23.2.2.3 example) -- an inout logic port, not an interface.
+        typed_no_dir = true;
       }
+    } else if (dtoiType == VObjectType::paNetType_Wire ||
+               dtoiType == VObjectType::paNetType_Tri ||
+               dtoiType == VObjectType::paNetType_Wand ||
+               dtoiType == VObjectType::paNetType_Wor ||
+               dtoiType == VObjectType::paNetType_Uwire) {
+      // `wire y` after a direction-less port (example mh16).
+      typed_no_dir = true;
     }
   }
   if (has_dir || typed_no_dir) {
