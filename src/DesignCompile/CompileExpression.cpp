@@ -46,7 +46,6 @@
 #include "Surelog/Design/FileContent.h"
 #include "Surelog/Design/ModuleDefinition.h"
 #include "Surelog/Design/ModuleInstance.h"
-#include "Surelog/DesignCompile/NetlistElaboration.h"
 #include "Surelog/Design/Netlist.h"
 #include "Surelog/Design/ParamAssign.h"
 #include "Surelog/Design/Parameter.h"
@@ -57,6 +56,7 @@
 #include "Surelog/Design/ValuedComponentI.h"
 #include "Surelog/DesignCompile/CompileDesign.h"
 #include "Surelog/DesignCompile/CompileHelper.h"
+#include "Surelog/DesignCompile/NetlistElaboration.h"
 #include "Surelog/DesignCompile/UhdmWriter.h"
 #include "Surelog/ErrorReporting/Error.h"
 #include "Surelog/ErrorReporting/ErrorDefinition.h"
@@ -1553,10 +1553,12 @@ UHDM::any *CompileHelper::resolveInterfacePortMember(
       // `instance` can be a generate scope inside the module: walk up to the
       // instance of the definition that owns the port.
       ModuleInstance *ifaceInst = nullptr;
-      for (ModuleInstance *mi = valuedcomponenti_cast<ModuleInstance *>(instance);
+      for (ModuleInstance *mi =
+               valuedcomponenti_cast<ModuleInstance *>(instance);
            mi; mi = mi->getParent()) {
         if (mi->getDefinition() != dc) continue;
-        ifaceInst = NetlistElaboration::getInterfaceInstance(mi, baseName, true);
+        ifaceInst =
+            NetlistElaboration::getInterfaceInstance(mi, baseName, true);
         break;
       }
       if (ifaceInst != nullptr) {
