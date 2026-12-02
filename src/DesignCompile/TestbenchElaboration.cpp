@@ -81,6 +81,16 @@ bool checkValidFunction(const DataType* dtype, std::string_view function,
         stmt->setFunction(func);
       else
         validFunction = false;
+      // The built-in class methods (randomize, pre_randomize, ...) exist on
+      // every class -- also when the object IS the class (`super`).
+      if (!func) {
+        ClassDefinition* genClass =
+            design->getClassDefinition("builtin::any_sverilog_class");
+        if (genClass && genClass->getFunction(function)) {
+          validFunction = true;
+          stmt->setFunction(genClass->getFunction(function));
+        }
+      }
     } else {
       the_class = datatype_cast<const ClassDefinition*>(def);
       if (the_class) {
