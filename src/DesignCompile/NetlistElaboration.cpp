@@ -871,8 +871,39 @@ static void propagateIfaceParams_(Serializer& s, ModuleInstance* refInst,
   }
 }
 
+// A GENERIC interface port -- `interface i` or `interface.mp i` (LRM 25.7) --
+// names no interface type; the interface it refers to is the one each
+// INSTANCE connects.  Returns that interface's definition (and the declared
+// modport, if any) for `sig` in `instance`, or nullptr when `sig` is not a
+// generic interface port or nothing is connected.  Without this the port was
+// elaborated as a plain logic net, and every `i.member` was an unresolved
+// hierarchical reference (UH0725; hdlconvertor std2017 p774).
+static ModuleDefinition* genericInterfacePortDef(const FileContent* fC,
+                                                 Signal* sig,
+                                                 ModuleInstance* connected,
+                                                 ModPort** modport) {
+  *modport = nullptr;
+  if (sig->getModPort() || sig->getInterfaceDef() || connected == nullptr)
+    return nullptr;
+  NodeId decl = fC->Parent(sig->getNodeId());
+  if (fC->Type(decl) != VObjectType::paAnsi_port_declaration) return nullptr;
+  NodeId header = fC->Child(decl);
+  if (fC->Type(header) != VObjectType::paInterface_port_header) return nullptr;
+  NodeId first = fC->Child(header);
+  // `my_if.mp p` carries an Interface_identifier: a typed port, bound already.
+  if (first && fC->Type(first) != VObjectType::slStringConst) return nullptr;
+  ModuleDefinition* def =
+      valuedcomponenti_cast<ModuleDefinition*>(connected->getDefinition());
+  if (def == nullptr) return nullptr;
+  if (first) {
+    *modport = def->getModPort(fC->SymName(first));
+    if (*modport == nullptr) return nullptr;
+  }
+  return def;
+}
+
 ModuleInstance* NetlistElaboration::getInterfaceInstance_(
-    ModuleInstance* instance, std::string_view portName) {
+    ModuleInstance* instance, std::string_view portName, bool positional) {
   ModuleInstance* parent = instance->getParent();
   const FileContent* fC = instance->getFileContent();
   NodeId Udp_instantiation = instance->getNodeId();
@@ -957,6 +988,16 @@ ModuleInstance* NetlistElaboration::getInterfaceInstance_(
           sigId = fC->Child(Primary_literal);
           sigName = fC->SymName(sigId);
         }
+        // `sub s1(e, P)` parses as a UDP-style instance whose actuals are
+        // Net_lvalues: match the actual in the port's POSITION to an
+        // interface instance of the parent.
+        if (DesignComponent* def =
+                positional ? instance->getDefinition() : nullptr) {
+          const auto& defPorts = def->getPorts();
+          if (index < defPorts.size() && defPorts[index]->getName() == portName)
+            for (auto inst : parent->getAllSubInstances())
+              if (inst->getInstanceName() == sigName) return inst;
+        }
         Net_lvalue = fC->Sibling(Net_lvalue);
         index++;
       }
@@ -1030,7 +1071,16 @@ ModuleInstance* NetlistElaboration::getInterfaceInstance_(
             sigName += std::string(".") + selectName;
           }
         }
-        if (formalName == portName) {
+        // An ORDERED connection has no formal name: match by position.
+        bool byPosition = false;
+        if (positional && orderedConnection) {
+          if (DesignComponent* def = instance->getDefinition()) {
+            const auto& defPorts = def->getPorts();
+            byPosition = index < defPorts.size() &&
+                         defPorts[index]->getName() == portName;
+          }
+        }
+        if (formalName == portName || byPosition) {
           for (auto inst : parent->getAllSubInstances()) {
             // A modport actual `inst.mp` names the interface INSTANCE `inst`
             // (baseName); `sigName` (`inst.mp`) matches no sub-instance, so
@@ -3057,7 +3107,16 @@ bool NetlistElaboration::elab_ports_nets_(
           }
         }
 
-        if (ModPort* orig_modport = sig->getModPort()) {
+        ModPort* genModport = nullptr;
+        ModuleDefinition* genInterf =
+            (sig->getModPort() || sig->getInterfaceDef())
+                ? nullptr
+                : genericInterfacePortDef(
+                      fC, sig,
+                      getInterfaceInstance_(instance, sig->getName(), true),
+                      &genModport);
+        if (ModPort* orig_modport =
+                sig->getModPort() ? sig->getModPort() : genModport) {
           portInterf.emplace(sig->getName());
           ref_obj* ref = s.MakeRef_obj();
           ref->VpiFullName(
@@ -3094,8 +3153,8 @@ bool NetlistElaboration::elab_ports_nets_(
               for (int32_t index = 0; index < unpackedSize; index++) {
                 std::string sigName(sig->getName());
 
-                ModuleInstance* interfaceRefInstance =
-                    getInterfaceInstance_(instance, sigName);
+                ModuleInstance* interfaceRefInstance = getInterfaceInstance_(
+                    instance, sigName, genInterf != nullptr);
                 StrAppend(&sigName, "[", index, "]");
                 ModuleInstance* interfaceInstance = new ModuleInstance(
                     orig_interf, sig->getFileContent(), sig->getNodeId(),
@@ -3120,8 +3179,8 @@ bool NetlistElaboration::elab_ports_nets_(
               }
             } else {
               const std::string_view sigName = sig->getName();
-              ModuleInstance* interfaceRefInstance =
-                  getInterfaceInstance_(instance, sigName);
+              ModuleInstance* interfaceRefInstance = getInterfaceInstance_(
+                  instance, sigName, genInterf != nullptr);
 
               ModuleInstance* interfaceInstance = new ModuleInstance(
                   orig_interf, sig->getFileContent(), sig->getNodeId(),
@@ -3149,7 +3208,9 @@ bool NetlistElaboration::elab_ports_nets_(
           } else {
             ref->Actual_group((*itr).second.second);
           }
-        } else if (ModuleDefinition* orig_interf = sig->getInterfaceDef()) {
+        } else if (ModuleDefinition* orig_interf = sig->getInterfaceDef()
+                                                       ? sig->getInterfaceDef()
+                                                       : genInterf) {
           portInterf.emplace(sig->getName());
           ref_obj* ref = s.MakeRef_obj();
           ref->VpiFullName(
@@ -3210,7 +3271,14 @@ bool NetlistElaboration::elab_ports_nets_(
         if (do_ports) continue;
         if (fC->Type(sig->getNodeId()) == VObjectType::slStringConst) {
           const std::string_view signame = sig->getName();
-          if (portInterf.find(signame) == portInterf.end()) {
+          ModPort* genMp = nullptr;
+          // A generic interface port bound to its interface (ports pass, a
+          // separate elab_ports_nets_ call) is not a net either.
+          const bool genericIface =
+              genericInterfacePortDef(
+                  fC, sig, getInterfaceInstance_(instance, signame, true),
+                  &genMp) != nullptr;
+          if (!genericIface && portInterf.find(signame) == portInterf.end()) {
             bool sigIsPort = false;
             if (ports) {
               for (auto s : *ports) {
@@ -3252,8 +3320,13 @@ bool NetlistElaboration::elab_ports_nets_(
 
         port* dest_port = (*netlist->ports())[portIndex];
 
-        if (sig->getModPort() || sig->getInterfaceDef()) {
-          // No rebind
+        ModPort* genMp = nullptr;
+        if (sig->getModPort() || sig->getInterfaceDef() ||
+            genericInterfacePortDef(
+                fC, sig, getInterfaceInstance_(instance, sig->getName(), true),
+                &genMp)) {
+          // No rebind (a generic interface port was bound to its
+          // interface in the ports pass)
         } else {
           if (any* n = bind_net_(netlist->getParent(), signame)) {
             NodeId typeSpecId = sig->getTypeSpecId();
