@@ -96,7 +96,8 @@ class NetlistElaboration final : public TestbenchElaboration {
                        std::string_view name);
   UHDM::any* bind_net_(ModuleInstance* instance, std::string_view name);
   ModuleInstance* getInterfaceInstance_(ModuleInstance* instance,
-                                        std::string_view sigName);
+                                        std::string_view sigName,
+                                        bool positional = false);
 };
 
 };  // namespace SURELOG
