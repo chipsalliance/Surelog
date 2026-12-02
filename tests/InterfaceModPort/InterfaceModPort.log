@@ -1,4 +1,4 @@
-[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/InterfaceModPort/slpp_all/surelog.log".
+[INF:CM0023] Creating log file "/home/alain/uhdm2rtlil/build/third_party/Surelog/regression/InterfaceModPort/slpp_all/surelog.log".
 [NTE:CM0009] Command line argument "+vcs+flush+all" ignored.
 [NTE:CM0009] Command line argument "+warn=all" ignored.
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/tests/InterfaceModPort/top.v".
@@ -1178,7 +1178,7 @@ initial                                                1
 int_typespec                                          11
 int_var                                                4
 interface_inst                                         7
-interface_typespec                                    14
+interface_typespec                                    16
 io_decl                                              116
 logic_net                                             27
 logic_typespec                                        71
@@ -1194,13 +1194,13 @@ program                                                2
 range                                                 51
 ref_module                                             4
 ref_obj                                               44
-ref_typespec                                          96
+ref_typespec                                          97
 sys_func_call                                          1
 task                                                   9
 === UHDM Object Stats End ===
-[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/InterfaceModPort/slpp_all/surelog.uhdm ...
-[INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/InterfaceModPort/slpp_all/checker/surelog.chk.html ...
-[INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/InterfaceModPort/slpp_all/surelog.uhdm ...
+[INF:UH0708] Writing UHDM DB: /home/alain/uhdm2rtlil/build/third_party/Surelog/regression/InterfaceModPort/slpp_all/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: /home/alain/uhdm2rtlil/build/third_party/Surelog/regression/InterfaceModPort/slpp_all/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: /home/alain/uhdm2rtlil/build/third_party/Surelog/regression/InterfaceModPort/slpp_all/surelog.uhdm ...
 [INF:UH0711] Decompiling UHDM...
 ====== UHDM =======
 design: (work@interface_modports)
@@ -2049,7 +2049,7 @@ design: (work@interface_modports)
   \_parameter: (work@mem_interface.setup_time), line:3:14, endln:3:24
     |vpiParent:
     \_interface_inst: work@mem_interface (work@mem_interface), file:${SURELOG_DIR}/tests/InterfaceModPort/top.v, line:1:1, endln:21:28
-    |UINT:5000000
+    |UINT:5
     |vpiTypespec:
     \_ref_typespec: (work@mem_interface.setup_time)
       |vpiParent:
@@ -2063,7 +2063,7 @@ design: (work@interface_modports)
   \_parameter: (work@mem_interface.hold_time), line:4:14, endln:4:23
     |vpiParent:
     \_interface_inst: work@mem_interface (work@mem_interface), file:${SURELOG_DIR}/tests/InterfaceModPort/top.v, line:1:1, endln:21:28
-    |UINT:3000000
+    |UINT:3
     |vpiTypespec:
     \_ref_typespec: (work@mem_interface.hold_time)
       |vpiParent:
@@ -2082,7 +2082,7 @@ design: (work@interface_modports)
       |vpiParent:
       \_param_assign: , line:3:14, endln:3:30
       |vpiSize:64
-      |UINT:5000000
+      |UINT:5
       |vpiTypespec:
       \_ref_typespec: (work@mem_interface)
         |vpiParent:
@@ -2102,7 +2102,7 @@ design: (work@interface_modports)
       |vpiParent:
       \_param_assign: , line:4:14, endln:4:29
       |vpiSize:64
-      |UINT:3000000
+      |UINT:3
       |vpiTypespec:
       \_ref_typespec: (work@mem_interface)
         |vpiParent:
@@ -2318,6 +2318,13 @@ design: (work@interface_modports)
       \_port: (tif), line:99:24, endln:99:27
       |vpiName:tif
       |vpiFullName:work@test.tif.tif
+    |vpiTypedef:
+    \_ref_typespec: (work@test.tif)
+      |vpiParent:
+      \_port: (tif), line:99:24, endln:99:27
+      |vpiFullName:work@test.tif
+      |vpiActual:
+      \_interface_typespec: (tb), line:99:21, endln:99:23
 |uhdmallModules:
 \_module_inst: work@interface_modports (work@interface_modports), file:${SURELOG_DIR}/tests/InterfaceModPort/top.v, line:112:1, endln:124:10
   |vpiParent:
@@ -4722,6 +4729,13 @@ design: (work@interface_modports)
       |UINT:0
       |vpiConstType:9
 \_array_typespec: 
+\_interface_typespec: (tb), line:99:21, endln:99:23
+  |vpiParent:
+  \_interface_typespec: (mem_if), line:99:14, endln:99:20
+  |vpiName:tb
+  |vpiIsModPort:1
+\_interface_typespec: (mem_if), line:99:14, endln:99:20
+  |vpiName:mem_if
 \_interface_typespec: (tb), line:99:21, endln:99:23
   |vpiParent:
   \_interface_typespec: (mem_if), line:99:14, endln:99:20

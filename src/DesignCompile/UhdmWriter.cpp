@@ -637,7 +637,14 @@ void UhdmWriter::writePorts(std::vector<Signal*>& orig_ports, BaseClass* parent,
                             Serializer& s, ModPortMap& modPortMap,
                             SignalBaseClassMap& signalBaseMap,
                             SignalMap& signalMap, ModuleInstance* instance,
-                            ModuleDefinition* mod) {
+                            ModuleDefinition* mod,
+                            DesignComponent* typeComponent) {
+  // The component whose scope types the port declarations.  A program is not
+  // a ModuleDefinition, so writeProgram passes itself here; without it every
+  // program port was written with no typespec at all (`input logic [7:0] a`
+  // read as a 1-bit port).
+  DesignComponent* tcomp =
+      mod ? static_cast<DesignComponent*>(mod) : typeComponent;
   int32_t lastPortDirection = vpiInout;
   for (Signal* orig_port : orig_ports) {
     port* dest_port = s.MakePort();
@@ -706,12 +713,12 @@ void UhdmWriter::writePorts(std::vector<Signal*>& orig_ports, BaseClass* parent,
                                      Reduce::No, dest_port, instance, false);
       dest_port->High_conn(exp);
     }
-    if (orig_port->getTypeSpecId() && mod) {
+    if (orig_port->getTypeSpecId() && tcomp) {
       if (NodeId unpackedDimensions = orig_port->getUnpackedDimension()) {
         int32_t unpackedSize = 0;
         const FileContent* fC = orig_port->getFileContent();
         if (std::vector<UHDM::range*>* ranges = m_helper.compileRanges(
-                mod, fC, unpackedDimensions, m_compileDesign, Reduce::No,
+                tcomp, fC, unpackedDimensions, m_compileDesign, Reduce::No,
                 nullptr, instance, unpackedSize, false)) {
           array_typespec* array_ts = s.MakeArray_typespec();
           array_ts->Ranges(ranges);
@@ -751,7 +758,7 @@ void UhdmWriter::writePorts(std::vector<Signal*>& orig_ports, BaseClass* parent,
           dest_port->Typespec()->Actual_typespec(array_ts);
 
           if (typespec* ts = m_helper.compileTypespec(
-                  mod, fC, orig_port->getTypeSpecId(), m_compileDesign,
+                  tcomp, fC, orig_port->getTypeSpecId(), m_compileDesign,
                   Reduce::No, array_ts, nullptr, true)) {
             if (array_ts->Elem_typespec() == nullptr) {
               ref_typespec* array_ts_rt = s.MakeRef_typespec();
@@ -762,7 +769,7 @@ void UhdmWriter::writePorts(std::vector<Signal*>& orig_ports, BaseClass* parent,
           }
         }
       } else if (typespec* ts = m_helper.compileTypespec(
-                     mod, fC, orig_port->getTypeSpecId(), m_compileDesign,
+                     tcomp, fC, orig_port->getTypeSpecId(), m_compileDesign,
                      Reduce::No, dest_port, nullptr, true)) {
         if (dest_port->Typespec() == nullptr) {
           ref_typespec* dest_port_rt = s.MakeRef_typespec();
@@ -1815,7 +1822,7 @@ void UhdmWriter::writeProgram(Program* mod, program* m, Serializer& s,
   VectorOfport* dest_ports = s.MakePortVec();
   VectorOfnet* dest_nets = s.MakeNetVec();
   writePorts(orig_ports, m, dest_ports, dest_nets, s, modPortMap, signalBaseMap,
-             portMap, instance);
+             portMap, instance, nullptr, mod);
   m->Ports(dest_ports);
   // Nets
   std::vector<Signal*>& orig_nets = mod->getSignals();

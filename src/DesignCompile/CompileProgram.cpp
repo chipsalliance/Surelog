@@ -233,8 +233,19 @@ bool CompileProgram::collectObjects_(CollectType collectType) {
       }
       case VObjectType::paContinuous_assign: {
         if (collectType != CollectType::OTHER) break;
-        m_helper.compileContinuousAssignment(m_program, fC, fC->Child(id),
-                                             m_compileDesign, nullptr);
+        // Keep the compiled assigns: a program's continuous assignments were
+        // compiled and then dropped, so its UHDM had none (LRM 24.3 allows
+        // continuous assignments in a program).
+        std::vector<UHDM::cont_assign*> assigns =
+            m_helper.compileContinuousAssignment(m_program, fC, fC->Child(id),
+                                                 m_compileDesign, nullptr);
+        if (m_program->getContAssigns() == nullptr) {
+          m_program->setContAssigns(
+              m_compileDesign->getSerializer().MakeCont_assignVec());
+        }
+        for (auto assign : assigns) {
+          m_program->getContAssigns()->push_back(assign);
+        }
         break;
       }
       case VObjectType::paParameter_declaration: {

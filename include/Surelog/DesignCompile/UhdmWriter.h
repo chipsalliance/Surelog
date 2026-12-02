@@ -88,7 +88,8 @@ class UhdmWriter final {
                   UHDM::Serializer& s, ModPortMap& modPortMap,
                   SignalBaseClassMap& signalBaseMap, SignalMap& signalMap,
                   ModuleInstance* instance = nullptr,
-                  ModuleDefinition* mod = nullptr);
+                  ModuleDefinition* mod = nullptr,
+                  DesignComponent* typeComponent = nullptr);
   void writeNets(DesignComponent* mod, std::vector<Signal*>& orig_nets,
                  UHDM::BaseClass* parent, UHDM::VectorOfnet* dest_nets,
                  UHDM::Serializer& s, SignalBaseClassMap& signalBaseMap,

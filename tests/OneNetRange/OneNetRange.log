@@ -1,4 +1,4 @@
-[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/OneNetRange/slpp_unit/surelog.log".
+[INF:CM0023] Creating log file "/home/alain/uhdm2rtlil/build/third_party/Surelog/regression/OneNetRange/slpp_unit/surelog.log".
 [INF:CM0020] Separate compilation-unit mode is on.
 [WRN:PA0205] ${SURELOG_DIR}/tests/OneNetRange/dut.v:2:1: No timescale set for "dut".
 [WRN:PA0205] ${SURELOG_DIR}/tests/OneNetRange/dut.v:8:1: No timescale set for "ConnectTB".
@@ -24,7 +24,7 @@
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 assignment                                             2
 begin                                                  1
-constant                                             203
+constant                                             207
 cont_assign                                            1
 delay_control                                          4
 design                                                 1
@@ -35,24 +35,24 @@ int_typespec                                          12
 interface_inst                                         6
 interface_typespec                                     3
 logic_net                                             26
-logic_typespec                                        32
+logic_typespec                                        34
 module_inst                                           17
-operation                                             48
+operation                                             50
 param_assign                                          14
 parameter                                             13
 port                                                  33
 program                                                2
-range                                                 46
+range                                                 48
 ref_module                                             6
-ref_obj                                               72
-ref_typespec                                          60
+ref_obj                                               74
+ref_typespec                                          62
 sys_func_call                                          9
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 assignment                                             2
 begin                                                  1
-constant                                             203
+constant                                             207
 cont_assign                                            2
 delay_control                                          4
 design                                                 1
@@ -63,22 +63,22 @@ int_typespec                                          12
 interface_inst                                         6
 interface_typespec                                     3
 logic_net                                             26
-logic_typespec                                        32
+logic_typespec                                        34
 module_inst                                           17
-operation                                             48
+operation                                             50
 param_assign                                          14
 parameter                                             13
 port                                                  38
 program                                                2
-range                                                 46
+range                                                 48
 ref_module                                             6
-ref_obj                                               88
-ref_typespec                                          65
+ref_obj                                               90
+ref_typespec                                          67
 sys_func_call                                          9
 === UHDM Object Stats End ===
-[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/OneNetRange/slpp_unit/surelog.uhdm ...
-[INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/OneNetRange/slpp_unit/checker/surelog.chk.html ...
-[INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/OneNetRange/slpp_unit/surelog.uhdm ...
+[INF:UH0708] Writing UHDM DB: /home/alain/uhdm2rtlil/build/third_party/Surelog/regression/OneNetRange/slpp_unit/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: /home/alain/uhdm2rtlil/build/third_party/Surelog/regression/OneNetRange/slpp_unit/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: /home/alain/uhdm2rtlil/build/third_party/Surelog/regression/OneNetRange/slpp_unit/surelog.uhdm ...
 [INF:UH0711] Decompiling UHDM...
 ====== UHDM =======
 design: (work@TOP)
@@ -480,6 +480,13 @@ design: (work@TOP)
       |vpiFullName:work@TESTBENCH.observe.observe
       |vpiActual:
       \_logic_net: (work@TESTBENCH.observe), line:1:66, endln:1:73
+    |vpiTypedef:
+    \_ref_typespec: (work@TESTBENCH.observe)
+      |vpiParent:
+      \_port: (observe), line:1:66, endln:1:73
+      |vpiFullName:work@TESTBENCH.observe
+      |vpiActual:
+      \_logic_typespec: , line:1:49, endln:1:65
   |vpiPort:
   \_port: (drive), line:1:98, endln:1:103
     |vpiParent:
@@ -494,6 +501,13 @@ design: (work@TOP)
       |vpiFullName:work@TESTBENCH.drive.drive
       |vpiActual:
       \_logic_net: (work@TESTBENCH.drive), line:1:98, endln:1:103
+    |vpiTypedef:
+    \_ref_typespec: (work@TESTBENCH.drive)
+      |vpiParent:
+      \_port: (drive), line:1:98, endln:1:103
+      |vpiFullName:work@TESTBENCH.drive
+      |vpiActual:
+      \_logic_typespec: , line:1:82, endln:1:97
 |uhdmallModules:
 \_module_inst: work@SUB (work@SUB), file:${SURELOG_DIR}/tests/OneNetRange/dut.v, line:15:1, endln:17:10
   |vpiParent:
@@ -2633,6 +2647,68 @@ design: (work@TOP)
       |vpiSize:64
       |INT:15
       |vpiConstType:7
+    |vpiRightRange:
+    \_constant: , line:1:95, endln:1:96
+      |vpiParent:
+      \_range: , line:1:86, endln:1:97
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:1:49, endln:1:65
+  |vpiRange:
+  \_range: , line:1:54, endln:1:65
+    |vpiParent:
+    \_logic_typespec: , line:1:49, endln:1:65
+    |vpiLeftRange:
+    \_operation: , line:1:55, endln:1:62
+      |vpiParent:
+      \_range: , line:1:54, endln:1:65
+      |vpiOpType:11
+      |vpiOperand:
+      \_ref_obj: (width), line:1:55, endln:1:60
+        |vpiParent:
+        \_operation: , line:1:55, endln:1:62
+        |vpiName:width
+      |vpiOperand:
+      \_constant: , line:1:61, endln:1:62
+        |vpiParent:
+        \_operation: , line:1:55, endln:1:62
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:1:63, endln:1:64
+      |vpiParent:
+      \_range: , line:1:54, endln:1:65
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:1:82, endln:1:97
+  |vpiRange:
+  \_range: , line:1:86, endln:1:97
+    |vpiParent:
+    \_logic_typespec: , line:1:82, endln:1:97
+    |vpiLeftRange:
+    \_operation: , line:1:87, endln:1:94
+      |vpiParent:
+      \_range: , line:1:86, endln:1:97
+      |vpiOpType:11
+      |vpiOperand:
+      \_ref_obj: (width), line:1:87, endln:1:92
+        |vpiParent:
+        \_operation: , line:1:87, endln:1:94
+        |vpiName:width
+      |vpiOperand:
+      \_constant: , line:1:93, endln:1:94
+        |vpiParent:
+        \_operation: , line:1:87, endln:1:94
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
     |vpiRightRange:
     \_constant: , line:1:95, endln:1:96
       |vpiParent:
