@@ -667,14 +667,19 @@ class CompileHelper final {
   UHDM::any* getParamTypespec(std::string_view name, DesignComponent* component,
                               CompileDesign* compileDesign = nullptr);
 
-  // Resolve a value read of an interface-port localparam `<port>.<member>`
-  // (e.g. a generate-for bound `i < sub.CFG_BUS_BYT`) via the port's interface
-  // TYPE definition, since the interface instance isn't bound yet at
-  // generate-elaboration time.  Returns a UHDM constant, or nullptr.
+  // Resolve a value read of an interface-port parameter `<port>.<member>`
+  // (e.g. a generate-for bound `i < sub.CFG_BUS_BYT`, a generate condition
+  // `if (sub.DLY == 0)`).  The value is the one of the interface INSTANCE
+  // connected to the port of `instance`: two instances of one module on
+  // interfaces of different parameters elaborate differently.  When that
+  // instance cannot be found (no `instance`, or the interface is declared
+  // after the module instance), the port's interface TYPE definition is
+  // used, with its default values.  Returns a UHDM constant, or nullptr.
   UHDM::any* resolveInterfacePortMember(DesignComponent* component,
                                         UHDM::hier_path* path,
                                         CompileDesign* compileDesign,
-                                        const FileContent* fC, NodeId locId);
+                                        const FileContent* fC, NodeId locId,
+                                        ValuedComponentI* instance = nullptr);
 
   void reorderAssignmentPattern(DesignComponent* mod, const UHDM::any* lhs,
                                 UHDM::any* rhs, CompileDesign* compileDesign,

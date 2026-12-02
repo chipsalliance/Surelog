@@ -902,9 +902,10 @@ static ModuleDefinition* genericInterfacePortDef(const FileContent* fC,
   return def;
 }
 
-ModuleInstance* NetlistElaboration::getInterfaceInstance_(
+ModuleInstance* NetlistElaboration::getInterfaceInstance(
     ModuleInstance* instance, std::string_view portName, bool positional) {
   ModuleInstance* parent = instance->getParent();
+  if (parent == nullptr) return nullptr;
   const FileContent* fC = instance->getFileContent();
   NodeId Udp_instantiation = instance->getNodeId();
   VObjectType inst_type = fC->Type(Udp_instantiation);

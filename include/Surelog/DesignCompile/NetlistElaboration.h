@@ -97,7 +97,18 @@ class NetlistElaboration final : public TestbenchElaboration {
   UHDM::any* bind_net_(ModuleInstance* instance, std::string_view name);
   ModuleInstance* getInterfaceInstance_(ModuleInstance* instance,
                                         std::string_view sigName,
-                                        bool positional = false);
+                                        bool positional = false) {
+    return getInterfaceInstance(instance, sigName, positional);
+  }
+
+ public:
+  // The interface instance of the parent that is connected to port `sigName`
+  // of `instance`, from the port connections of its instantiation; nullptr
+  // when there is none.  Uses no elaboration state: also called while the
+  // design is being elaborated (CompileHelper::resolveInterfacePortMember).
+  static ModuleInstance* getInterfaceInstance(ModuleInstance* instance,
+                                              std::string_view sigName,
+                                              bool positional = false);
 };
 
 };  // namespace SURELOG
