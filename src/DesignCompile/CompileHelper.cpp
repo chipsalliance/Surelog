@@ -2330,11 +2330,26 @@ bool CompileHelper::compileAnsiPortDeclaration(DesignComponent* component,
         specParamId = last->getTypeSpecId();
         unpacked = last->getUnpackedDimension();
       }
+      // `output reg [31:0] x = 1, y = 2`: the continuation port `y` carries
+      // its own `= 2` after the identifier (and any unpacked dimension).  It
+      // was never recorded, so the definition's `y` lost its initializer
+      // while `x` kept it (Icarus ivtest module_output_port_list_def).
+      NodeId contDefault;
+      for (NodeId t = fC->Sibling(identifier); t; t = fC->Sibling(t)) {
+        if (fC->Type(t) == VObjectType::paConstant_expression) {
+          contDefault = t;
+          break;
+        }
+        if (fC->Type(t) != VObjectType::paUnpacked_dimension &&
+            fC->Type(t) != VObjectType::paVariable_dimension)
+          break;
+      }
       if (specParamId) {
         Signal* signal =
             new Signal(fC, identifier, dataType, packed, port_direction,
                        specParamId, unpacked, is_signed);
         signal->setStatic();
+        signal->setDefaultValue(contDefault);
         component->getPorts().push_back(signal);
         signal = new Signal(fC, identifier, dataType, packed, port_direction,
                             specParamId, unpacked, is_signed);
@@ -2350,6 +2365,7 @@ bool CompileHelper::compileAnsiPortDeclaration(DesignComponent* component,
           signal->setTypespecId(identifier);
         }
         signal->setStatic();
+        signal->setDefaultValue(contDefault);
         component->getPorts().push_back(signal);
         signal = new Signal(fC, identifier, dataType, port_direction, packed,
                             is_signed);

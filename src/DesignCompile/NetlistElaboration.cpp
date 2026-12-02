@@ -1867,7 +1867,14 @@ bool NetlistElaboration::high_conn_(ModuleInstance* instance) {
               }
 
               if (p) {
-                if (NodeId defaultId = pair.second->getDefaultValue()) {
+                // `output reg x = 1` is a variable INITIALIZER (elabSignal
+                // emits `initial x = 1`), not a port default: only an input
+                // port has a default value (LRM 23.2.2.4).
+                NodeId defaultId =
+                    (pair.second->getDirection() == VObjectType::paPortDir_Out)
+                        ? InvalidNodeId
+                        : pair.second->getDefaultValue();
+                if (defaultId) {
                   m_helper.checkForLoops(true);
                   if (expr* exp = (expr*)m_helper.compileExpression(
                           comp, fC, defaultId, m_compileDesign, Reduce::Yes, p,
@@ -1897,6 +1904,9 @@ bool NetlistElaboration::high_conn_(ModuleInstance* instance) {
       if (p->High_conn() != nullptr) continue;
       auto found = allSignals.find(p->VpiName());
       if (found == allSignals.end()) continue;
+      // An output port's `= expr` initializes the variable (see above).
+      if ((*found).second->getDirection() == VObjectType::paPortDir_Out)
+        continue;
       if (NodeId defaultId = (*found).second->getDefaultValue()) {
         m_helper.checkForLoops(true);
         if (expr* exp = (expr*)m_helper.compileExpression(
