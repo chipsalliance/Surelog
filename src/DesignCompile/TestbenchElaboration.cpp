@@ -66,6 +66,30 @@
 
 namespace SURELOG {
 
+// The methods every class has (LRM 18.6, 18.8, 18.13).  Under -nobuiltin
+// the builtin::any_sverilog_class that declares them is not compiled; like
+// checkValidBuiltinClass_, there is then nothing to check a call against, so
+// a call to one of them is accepted rather than reported undefined
+// (`super.pre_randomize()` read through uhdm2rtlil's read_sv, which passes
+// -nobuiltin: hdlconvertor std2017 p506).
+static bool isBuiltinClassMethod(std::string_view f) {
+  return f == "randomize" || f == "srandom" || f == "pre_randomize" ||
+         f == "post_randomize" || f == "get_randstate" ||
+         f == "set_randstate" || f == "constraint_mode" || f == "rand_mode";
+}
+
+static bool acceptBuiltinClassMethod(Design* design, std::string_view function,
+                                     Statement* stmt) {
+  ClassDefinition* genClass =
+      design->getClassDefinition("builtin::any_sverilog_class");
+  if (genClass == nullptr) return isBuiltinClassMethod(function);
+  if (Function* f = genClass->getFunction(function)) {
+    stmt->setFunction(f);
+    return true;
+  }
+  return false;
+}
+
 bool checkValidFunction(const DataType* dtype, std::string_view function,
                         Statement* stmt, Design* design,
                         std::string& datatypeName) {
@@ -83,14 +107,8 @@ bool checkValidFunction(const DataType* dtype, std::string_view function,
         validFunction = false;
       // The built-in class methods (randomize, pre_randomize, ...) exist on
       // every class -- also when the object IS the class (`super`).
-      if (!func) {
-        ClassDefinition* genClass =
-            design->getClassDefinition("builtin::any_sverilog_class");
-        if (genClass && genClass->getFunction(function)) {
-          validFunction = true;
-          stmt->setFunction(genClass->getFunction(function));
-        }
-      }
+      if (!func && acceptBuiltinClassMethod(design, function, stmt))
+        validFunction = true;
     } else {
       the_class = datatype_cast<const ClassDefinition*>(def);
       if (the_class) {
@@ -99,12 +117,8 @@ bool checkValidFunction(const DataType* dtype, std::string_view function,
           stmt->setFunction(func);
         else
           validFunction = false;
-        ClassDefinition* genClass =
-            design->getClassDefinition("builtin::any_sverilog_class");
-        if (genClass && genClass->getFunction(function)) {
+        if (!func && acceptBuiltinClassMethod(design, function, stmt))
           validFunction = true;
-          stmt->setFunction(genClass->getFunction(function));
-        }
       }
     }
   } else if (DataType::isString_type(type)) {
@@ -623,12 +637,8 @@ bool TestbenchElaboration::bindSubRoutineCall_(ClassDefinition* classDefinition,
         dtype = classDefinition;
       }
 
-      ClassDefinition* genClass =
-          design->getClassDefinition("builtin::any_sverilog_class");
-      if (genClass && genClass->getFunction(function)) {
+      if (!func && acceptBuiltinClassMethod(design, function, stmt))
         validFunction = true;
-        stmt->setFunction(genClass->getFunction(function));
-      }
     }
   }
 
