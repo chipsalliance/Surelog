@@ -56,6 +56,7 @@
 #include "Surelog/Design/ValuedComponentI.h"
 #include "Surelog/DesignCompile/CompileDesign.h"
 #include "Surelog/DesignCompile/CompileHelper.h"
+#include "Surelog/DesignCompile/NetlistElaboration.h"
 #include "Surelog/DesignCompile/UhdmWriter.h"
 #include "Surelog/ErrorReporting/Error.h"
 #include "Surelog/ErrorReporting/ErrorDefinition.h"
@@ -1512,7 +1513,8 @@ any *CompileHelper::getValue(std::string_view name, DesignComponent *component,
 
 UHDM::any *CompileHelper::resolveInterfacePortMember(
     DesignComponent *component, UHDM::hier_path *path,
-    CompileDesign *compileDesign, const FileContent *fC, NodeId locId) {
+    CompileDesign *compileDesign, const FileContent *fC, NodeId locId,
+    ValuedComponentI *instance) {
   if (path == nullptr || path->Path_elems() == nullptr ||
       path->Path_elems()->size() < 2)
     return nullptr;
@@ -1541,14 +1543,39 @@ UHDM::any *CompileHelper::resolveInterfacePortMember(
             ifaceDef = des->getComponentDefinition(StrCat("work@", tn));
         }
       }
+      // The interface INSTANCE connected to this port of the instance being
+      // elaborated.  A module with an interface port is elaborated from what
+      // is connected to it: `if (sub.DLY == 0) ... else ...` on a DLY=1 bus
+      // and on a DLY=0 bus are two different branches.  Evaluating the
+      // member in the interface DEFINITION gave every instance the branch of
+      // the default value (rp32 SoC: tcb_lite_lib_demultiplexer on the DLY=0
+      // peripheral bus got the registered response select of DLY=1).
+      // `instance` can be a generate scope inside the module: walk up to the
+      // instance of the definition that owns the port.
+      ModuleInstance *ifaceInst = nullptr;
+      for (ModuleInstance *mi =
+               valuedcomponenti_cast<ModuleInstance *>(instance);
+           mi; mi = mi->getParent()) {
+        if (mi->getDefinition() != dc) continue;
+        ifaceInst =
+            NetlistElaboration::getInterfaceInstance(mi, baseName, true);
+        break;
+      }
+      if (ifaceInst != nullptr) {
+        if (DesignComponent *connectedDef = ifaceInst->getDefinition())
+          ifaceDef = connectedDef;
+        else
+          ifaceInst = nullptr;
+      }
       if (ifaceDef == nullptr) return nullptr;
       UHDM::VectorOfany &elems = *path->Path_elems();
       if (elems.size() == 2) {
         // `sub.BYT`: a single param/localparam read — evaluate the member in
-        // the interface definition's own context (default/overridden params).
+        // the connected interface instance (its overridden params), or in
+        // the interface definition's own context when it is not known.
         if (any *v =
                 getValue(std::string(elems.at(1)->VpiName()), ifaceDef,
-                         compileDesign, Reduce::Yes, nullptr, fC->getFileId(),
+                         compileDesign, Reduce::Yes, ifaceInst, fC->getFileId(),
                          fC->Line(locId), nullptr, true)) {
           if (v->UhdmType() == uhdmconstant) return v;
         }
@@ -1574,7 +1601,7 @@ UHDM::any *CompileHelper::resolveInterfacePortMember(
       sub->VpiFullName(sub_name);
       bool invalid = false;
       if (any *v = decodeHierPath(sub, invalid, ifaceDef, compileDesign,
-                                  Reduce::Yes, nullptr, fC->getFileId(),
+                                  Reduce::Yes, ifaceInst, fC->getFileId(),
                                   fC->Line(locId), nullptr, true, false)) {
         if (!invalid && v->UhdmType() == uhdmconstant) return v;
       }
@@ -1890,7 +1917,7 @@ UHDM::any *CompileHelper::compileSelectExpression(
           hname.find('[') == std::string::npos &&
           hname.find('.') != std::string::npos) {
         if (any *v = resolveInterfacePortMember(component, path, compileDesign,
-                                                fC, Bit_select)) {
+                                                fC, Bit_select, instance)) {
           result = v;
         }
       }

@@ -2384,7 +2384,7 @@ std::vector<std::string_view> DesignElaboration::collectParams_(
             if (exprtype == UHDM::uhdmhier_path) {
               if (UHDM::any* iv = m_helper.resolveInterfacePortMember(
                       parentDefinition, (UHDM::hier_path*)complexV,
-                      m_compileDesign, parentFile, expr)) {
+                      m_compileDesign, parentFile, expr, parentInstance)) {
                 if (iv->UhdmType() == UHDM::uhdmconstant) {
                   UHDM::constant* c = (UHDM::constant*)iv;
                   value =

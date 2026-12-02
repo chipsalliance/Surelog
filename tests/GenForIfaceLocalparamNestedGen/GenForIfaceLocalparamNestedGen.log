@@ -1,4 +1,4 @@
-[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/GenForIfaceLocalparamNestedGen/slpp_all/surelog.log".
+[INF:CM0023] Creating log file "/home/alain/uhdm2rtlil/build/third_party/Surelog/regression/GenForIfaceLocalparamNestedGen/slpp_all/surelog.log".
 [NTE:PP0128] ${SURELOG_DIR}/tests/GenForIfaceLocalparamNestedGen/dut.sv:5:52: Non ASCII character detected, replaced by space.
 [WRN:PA0205] ${SURELOG_DIR}/tests/GenForIfaceLocalparamNestedGen/dut.sv:9:1: No timescale set for "p".
 [WRN:PA0205] ${SURELOG_DIR}/tests/GenForIfaceLocalparamNestedGen/dut.sv:14:1: No timescale set for "bus_if".
@@ -25,13 +25,49 @@
 begin                                                  1
 bit_select                                             8
 bit_typespec                                           2
-constant                                             167
+constant                                             112
 cont_assign                                            5
 design                                                 1
 gen_if                                                 1
 gen_region                                             1
 gen_scope                                             10
 gen_scope_array                                       10
+hier_path                                             15
+import_typespec                                        1
+int_typespec                                          21
+interface_inst                                         4
+interface_typespec                                     3
+logic_net                                              9
+logic_typespec                                        12
+logic_var                                              2
+module_inst                                           11
+named_begin                                            1
+operation                                             85
+package                                                2
+param_assign                                          14
+parameter                                             20
+port                                                  10
+range                                                 17
+ref_module                                             2
+ref_obj                                               54
+ref_typespec                                         162
+string_typespec                                       64
+struct_typespec                                       26
+tagged_pattern                                        64
+typespec_member                                       26
+=== UHDM Object Stats End ===
+[INF:UH0707] Elaborating UHDM...
+=== UHDM Object Stats Begin (Elaborated Model) ===
+begin                                                  1
+bit_select                                            16
+bit_typespec                                           2
+constant                                             112
+cont_assign                                           10
+design                                                 1
+gen_if                                                 1
+gen_region                                             1
+gen_scope                                             15
+gen_scope_array                                       15
 hier_path                                             20
 import_typespec                                        1
 int_typespec                                          21
@@ -42,59 +78,23 @@ logic_typespec                                        12
 logic_var                                              2
 module_inst                                           11
 named_begin                                            1
-operation                                            165
-package                                                2
-param_assign                                          14
-parameter                                             20
-port                                                  10
-range                                                 17
-ref_module                                             2
-ref_obj                                               69
-ref_typespec                                         272
-string_typespec                                      139
-struct_typespec                                       26
-tagged_pattern                                       139
-typespec_member                                       26
-=== UHDM Object Stats End ===
-[INF:UH0707] Elaborating UHDM...
-=== UHDM Object Stats Begin (Elaborated Model) ===
-begin                                                  1
-bit_select                                            16
-bit_typespec                                           2
-constant                                             167
-cont_assign                                           10
-design                                                 1
-gen_if                                                 1
-gen_region                                             1
-gen_scope                                             15
-gen_scope_array                                       15
-hier_path                                             25
-import_typespec                                        1
-int_typespec                                          21
-interface_inst                                         4
-interface_typespec                                     3
-logic_net                                              9
-logic_typespec                                        12
-logic_var                                              2
-module_inst                                           11
-named_begin                                            1
-operation                                            165
+operation                                             85
 package                                                2
 param_assign                                          14
 parameter                                             20
 port                                                  14
 range                                                 17
 ref_module                                             2
-ref_obj                                               90
-ref_typespec                                         280
-string_typespec                                      139
+ref_obj                                               75
+ref_typespec                                         170
+string_typespec                                       64
 struct_typespec                                       26
-tagged_pattern                                       139
+tagged_pattern                                        64
 typespec_member                                       26
 === UHDM Object Stats End ===
-[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/GenForIfaceLocalparamNestedGen/slpp_all/surelog.uhdm ...
-[INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/GenForIfaceLocalparamNestedGen/slpp_all/checker/surelog.chk.html ...
-[INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/GenForIfaceLocalparamNestedGen/slpp_all/surelog.uhdm ...
+[INF:UH0708] Writing UHDM DB: /home/alain/uhdm2rtlil/build/third_party/Surelog/regression/GenForIfaceLocalparamNestedGen/slpp_all/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: /home/alain/uhdm2rtlil/build/third_party/Surelog/regression/GenForIfaceLocalparamNestedGen/slpp_all/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: /home/alain/uhdm2rtlil/build/third_party/Surelog/regression/GenForIfaceLocalparamNestedGen/slpp_all/surelog.uhdm ...
 [INF:UH0711] Decompiling UHDM...
 ====== UHDM =======
 design: (work@top)
@@ -1045,17 +1045,16 @@ design: (work@top)
       |vpiParent:
       \_interface_inst: work@bus_if (work@top.sub), file:${SURELOG_DIR}/tests/GenForIfaceLocalparamNestedGen/dut.sv, line:29:3, endln:29:28
       |vpiRhs:
-      \_constant: , line:15:33, endln:15:46
+      \_constant: , line:21:30, endln:21:37
         |vpiParent:
-        \_param_assign: , line:15:27, endln:15:46
+        \_operation: , line:21:26, endln:21:37
         |vpiDecompile:4
         |vpiSize:32
         |INT:4
         |vpiTypespec:
-        \_ref_typespec: (work@top.sub)
+        \_ref_typespec: 
           |vpiParent:
-          \_constant: , line:15:33, endln:15:46
-          |vpiFullName:work@top.sub
+          \_constant: , line:21:30, endln:21:37
           |vpiActual:
           \_int_typespec: , line:15:14, endln:15:26
         |vpiConstType:7
@@ -2072,6 +2071,27 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_operation: , line:12:37, endln:12:47
+  |vpiParent:
+  \_operation: , line:14:45, endln:14:48
+  |vpiSize:32
+  |vpiTypespec:
+  \_ref_typespec: 
+    |vpiActual:
+    \_struct_typespec: (p::bus_t), line:10:11, endln:10:46
+  |vpiOpType:75
+  |vpiOperand:
+  \_constant: , line:12:44, endln:12:46
+\_operation: , line:14:45, endln:14:48
+  |vpiParent:
+  \_param_assign: , line:14:39, endln:14:55
+  |vpiTypespec:
+  \_ref_typespec: 
+    |vpiActual:
+    \_struct_typespec: (p::cfg_t), line:11:11, endln:11:39
+  |vpiOpType:75
+  |vpiOperand:
+  \_operation: , line:12:37, endln:12:47
 \_struct_typespec: (p::cfg_t), line:11:11, endln:11:39
   |vpiParent:
   \_ref_typespec: (work@top.c.sub.CFG)
@@ -2193,27 +2213,18 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
-\_operation: , line:12:37, endln:12:47
-  |vpiParent:
-  \_operation: , line:14:45, endln:14:48
-  |vpiSize:32
-  |vpiTypespec:
-  \_ref_typespec: 
-    |vpiActual:
-    \_struct_typespec: (p::bus_t), line:10:11, endln:10:46
-  |vpiOpType:75
+\_operation: , line:21:26, endln:21:37
+  |vpiOpType:20
   |vpiOperand:
-  \_constant: , line:12:44, endln:12:46
-\_operation: , line:14:45, endln:14:48
-  |vpiParent:
-  \_param_assign: , line:14:39, endln:14:55
-  |vpiTypespec:
-  \_ref_typespec: 
-    |vpiActual:
-    \_struct_typespec: (p::cfg_t), line:11:11, endln:11:39
-  |vpiOpType:75
+  \_constant: , line:21:26, endln:21:27
+    |vpiParent:
+    \_operation: , line:21:26, endln:21:37
+    |vpiDecompile:4
+    |vpiSize:64
+    |UINT:4
+    |vpiConstType:9
   |vpiOperand:
-  \_operation: , line:12:37, endln:12:47
+  \_constant: , line:21:30, endln:21:37
 \_logic_typespec: , line:16:3, endln:16:18
   |vpiRange:
   \_range: , line:16:9, endln:16:18
@@ -2434,5 +2445,5 @@ design: (work@top)
 [   NOTE] : 6
 
 ============================== Begin RoundTrip Results ==============================
-[roundtrip]: ${SURELOG_DIR}/tests/GenForIfaceLocalparamNestedGen/dut.sv | ${SURELOG_DIR}/build/regression/GenForIfaceLocalparamNestedGen/roundtrip/dut_000.sv | 17 | 32 |
+[roundtrip]: ${SURELOG_DIR}/tests/GenForIfaceLocalparamNestedGen/dut.sv | /home/alain/uhdm2rtlil/build/third_party/Surelog/regression/GenForIfaceLocalparamNestedGen/roundtrip/dut_000.sv | 17 | 32 |
 ============================== End RoundTrip Results ==============================
