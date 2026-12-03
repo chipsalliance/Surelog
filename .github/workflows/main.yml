@@ -676,6 +676,18 @@ jobs:
         make test/unittest
         if %errorlevel% neq 0 exit /b %errorlevel%
 
+    - name: Ship the vcpkg runtime DLLs with the install
+      # vcpkg's zlib is a DLL (named libz.dll since zlib 1.4).  The build tree
+      # gets an app-local copy, so the build and unit tests pass, but `make
+      # install` does not copy it -- and the regression jobs run the INSTALLED
+      # surelog.exe on a fresh runner, where it exits with 0xC0000135
+      # (STATUS_DLL_NOT_FOUND) before writing a line: every test then reads as
+      # a DIFF against an empty log.
+      run: |
+        copy /Y "%VCPKG_INSTALLATION_ROOT%\installed\x64-windows\bin\*.dll" "%GITHUB_WORKSPACE%\install\bin\"
+        if %errorlevel% neq 0 exit /b %errorlevel%
+        dir "%GITHUB_WORKSPACE%\install\bin"
+
     - name: Prepare build artifacts
       shell: bash
       run: |

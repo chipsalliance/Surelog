@@ -227,10 +227,16 @@ if(MSVC)
   set(CMAKE_CXX_FLAGS_RELEASE
       "${CMAKE_CXX_FLAGS_RELEASE} ${TCMALLOC_COMPILE_OPTIONS} /Zc:__cplusplus /W4 /bigobj ${MY_CXX_WARNING_FLAGS}"
   )
-  set(CMAKE_EXE_LINKER_FLAGS /STACK:8388608)  # 8MB stack size
+  # Deep recursion (UHDM serialization of large designs, e.g. Rggen) needs
+  # more than the 8MB that is enough with gcc frames: with MSVC frames
+  # surelog.exe died with 0xC00000FD (STATUS_STACK_OVERFLOW) writing the UHDM
+  # DB.  Only address space is reserved; pages are committed on use.
+  set(CMAKE_EXE_LINKER_FLAGS /STACK:67108864)  # 64MB stack size
 elseif(WIN32 AND (CMAKE_CXX_COMPILER_ID MATCHES "Clang"))
-  # The stack size unnecessarily high here. Investigate and bring it back to something more reasonable.
-  set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -Xclang --stack-size=33554432")  # 32MB stack size
+  # The executable's stack reserve is a LINKER setting.  `-Xclang
+  # --stack-size=` only reached the compiler, and the binaries kept the 1MB
+  # default (SizeOfStackReserve 0x100000): the same overflow as above.
+  set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -Wl,/STACK:67108864")  # 64MB stack size
 else()
   if(DEFINED ENV{MSYSTEM})
     # Under MSYS some files are too large to build without additional flags
