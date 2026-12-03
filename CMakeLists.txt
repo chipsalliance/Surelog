@@ -88,8 +88,15 @@ message("Building Surelog version v${SURELOG_VERSION_MAJOR}.${SURELOG_VERSION_MI
 configure_file(${PROJECT_SOURCE_DIR}/include/Surelog/surelog-version.h.in ${GENDIR}/include/Surelog/surelog-version.h)
 
 
+# -stdlib=libc++ is a clang option: g++ rejects it ("unrecognized
+# command-line option '-stdlib=libc++'", chipsalliance/Surelog#4064), so a
+# WITH_LIBCXX left on in a cache or passed with g++ is ignored with a warning.
 if(WITH_LIBCXX)
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -stdlib=libc++")
+  if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -stdlib=libc++")
+  else()
+    message(WARNING "WITH_LIBCXX ignored: -stdlib=libc++ needs clang, the C++ compiler is ${CMAKE_CXX_COMPILER_ID}")
+  endif()
 endif()
 
 set(WITH_STATIC_CRT OFF CACHE BOOL "Use Static CRT")
@@ -177,6 +184,14 @@ else()
 endif()
 
 # Python
+# On macOS FindPython3 searches the Python FRAMEWORKS before PATH by default,
+# so a pyenv / Homebrew python3 on PATH lost to /Library/Frameworks/Python
+# (chipsalliance/Surelog#4036).  Prefer PATH; -DPython3_EXECUTABLE=... still
+# overrides everything.
+if(NOT DEFINED Python3_FIND_FRAMEWORK)
+  set(Python3_FIND_FRAMEWORK LAST)
+endif()
+set(Python3_FIND_VIRTUALENV FIRST)
 if (SURELOG_WITH_PYTHON)
   find_package(Python3 REQUIRED COMPONENTS Interpreter Development)
   find_package(SWIG REQUIRED)
