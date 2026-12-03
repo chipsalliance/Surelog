@@ -1,5 +1,4 @@
-[INF:CM0023] Creating log file /c/Surelog/build/regression/LoopParamOver/slpp_all/surelog.log.
-
+[INF:CM0023] Creating log file "/c/Surelog/build/regression/LoopParamOver/slpp_all/surelog.log".
 AST_DEBUG_BEGIN
 LIB:  work
 FILE: /c/Surelog/tests/LoopParamOver/dut.sv
@@ -136,39 +135,22 @@ n<> u<129> t<Source_text> p<130> c<49> l<1:1> el<13:10>
 n<> u<130> t<Top_level_rule> c<1> l<1:1> el<15:1>
 AST_DEBUG_END
 [WRN:PA0205] /c/Surelog/tests/LoopParamOver/dut.sv:1:1: No timescale set for "Foo".
-
 [WRN:PA0205] /c/Surelog/tests/LoopParamOver/dut.sv:8:1: No timescale set for "top".
-
 [INF:CP0300] Compilation...
-
 [INF:CP0303] /c/Surelog/tests/LoopParamOver/dut.sv:1:1: Compile module "work@Foo".
-
 [INF:CP0303] /c/Surelog/tests/LoopParamOver/dut.sv:8:1: Compile module "work@top".
-
 [INF:EL0526] Design Elaboration...
-
 [NTE:EL0503] /c/Surelog/tests/LoopParamOver/dut.sv:8:1: Top level module "work@top".
-
 [ERR:EL0542] /c/Surelog/tests/LoopParamOver/dut.sv:9: Expression loop in instance "work@top".
-
 [ERR:EL0542] /c/Surelog/tests/LoopParamOver/dut.sv:10: Expression loop in instance "work@top".
-
 [ERR:EL0542] /c/Surelog/tests/LoopParamOver/dut.sv:11: Expression loop in instance "work@top".
-
 [ERR:EL0542] /c/Surelog/tests/LoopParamOver/dut.sv:10: Expression loop in instance "work@top.sub".
-
 [ERR:EL0542] /c/Surelog/tests/LoopParamOver/dut.sv:3: Expression loop in instance "work@top.sub".
-
 [NTE:EL0508] Nb Top level modules: 1.
-
 [NTE:EL0509] Max instance depth: 2.
-
 [NTE:EL0510] Nb instances: 2.
-
 [NTE:EL0511] Nb leaf instances: 1.
-
 [INF:UH0706] Creating UHDM Model...
-
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 constant                                               1
 design                                                 1
@@ -182,7 +164,6 @@ ref_obj                                              478
 ref_typespec                                          31
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
-
 === UHDM Object Stats Begin (Elaborated Model) ===
 constant                                               1
 design                                                 1
@@ -196,13 +177,9 @@ ref_obj                                              478
 ref_typespec                                          31
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: /c/Surelog/build/regression/LoopParamOver/slpp_all/surelog.uhdm ...
-
 [INF:UH0709] Writing UHDM Html Coverage: /c/Surelog/build/regression/LoopParamOver/slpp_all/checker/surelog.chk.html ...
-
 [INF:UH0710] Loading UHDM DB: /c/Surelog/build/regression/LoopParamOver/slpp_all/surelog.uhdm ...
-
 [INF:UH0711] Decompiling UHDM...
-
 ====== UHDM =======
 design: (work@top)
 |vpiElaborated:1
@@ -347,6 +324,8 @@ design: (work@top)
     \_module_inst: work@Foo (work@Foo), file:/c/Surelog/tests/LoopParamOver/dut.sv, line:1:1, endln:5:10
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:/c/Surelog/tests/LoopParamOver/dut.sv, line:8:1, endln:13:10
+  |vpiParent:
+  \_design: (work@top)
   |vpiName:work@top
   |vpiParameter:
   \_parameter: (work@top.P3), line:9:13, endln:9:15
@@ -514,3 +493,7 @@ design: (work@top)
 [  ERROR] : 5
 [WARNING] : 2
 [   NOTE] : 5
+
+============================== Begin RoundTrip Results ==============================
+[roundtrip]: /c/Surelog/tests/LoopParamOver/dut.sv | /c/Surelog/build/regression/LoopParamOver/roundtrip/dut_000.sv | 2 | 13 |
+============================== End RoundTrip Results ==============================
