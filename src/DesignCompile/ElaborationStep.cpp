@@ -1144,8 +1144,19 @@ Variable* ElaborationStep::bindVariable_(std::string_view var_name,
     if (result) {
       const DataType* dtype = result->getDataType();
       if (dtype && !dtype->getDefinition()) {
+        // ... unless the name is a type: a variable declared in a nested
+        // begin/end block (`begin B r; ... foreach (r.dbg.access[s]) ...`,
+        // UVM 2020 uvm_resource_pool) has its class type left unbound here.
         if (dtype->getType() == VObjectType::slStringConst) {
-          result = nullptr;
+          const DataType* bound =
+              bindDataType_(dtype->getName(), fC, id, parent,
+                            ErrorDefinition::NO_ERROR_MESSAGE);
+          for (int depth = 0; bound && bound->getDefinition() &&
+                              bound->getDefinition() != bound && depth < 64;
+               ++depth)
+            bound = bound->getDefinition();
+          if (datatype_cast<const ClassDefinition*>(bound) == nullptr)
+            result = nullptr;
         }
       }
     }
@@ -1189,6 +1200,15 @@ Variable* ElaborationStep::locateVariable_(
       }
       const ClassDefinition* tmpClass =
           datatype_cast<const ClassDefinition*>(dtype);
+      // A variable declared in a nested begin/end block (`begin B r; ...
+      // foreach (r.dbg.access[s]) ... end`, UVM 2020
+      // uvm_resource_pool::find_unused_resources) may not have its class
+      // type bound yet: resolve it by name, or the next member of the chain
+      // was looked up in the enclosing class (EL0514).
+      if (tmpClass == nullptr && dtype != nullptr && !dtype->getName().empty())
+        tmpClass = datatype_cast<const ClassDefinition*>(
+            bindDataType_(dtype->getName(), fC, id, parentComponent,
+                          ErrorDefinition::NO_ERROR_MESSAGE));
       if (tmpClass) {
         currentComponent = tmpClass;
       }

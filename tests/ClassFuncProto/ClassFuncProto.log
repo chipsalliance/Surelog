@@ -491,7 +491,7 @@ bit_typespec                                           1
 class_defn                                            13
 class_typespec                                         7
 class_var                                              3
-constant                                              14
+constant                                              15
 design                                                 1
 enum_const                                             9
 enum_typespec                                          2
@@ -506,6 +506,7 @@ logic_var                                              1
 module_inst                                            3
 package                                                2
 range                                                  3
+ref_obj                                                2
 ref_typespec                                          28
 ref_var                                                2
 task                                                  10
@@ -518,7 +519,7 @@ bit_typespec                                           1
 class_defn                                            16
 class_typespec                                         7
 class_var                                              3
-constant                                              14
+constant                                              15
 design                                                 1
 enum_const                                            38
 enum_typespec                                          9
@@ -533,6 +534,7 @@ logic_var                                              1
 module_inst                                            3
 package                                                2
 range                                                 17
+ref_obj                                               16
 ref_typespec                                         115
 ref_var                                               16
 task                                                  26
@@ -1190,6 +1192,12 @@ design: (work@toto)
         \_function: (work@toto::c1::get_verbosity_level), line:38:4, endln:39:15
         |vpiDirection:1
         |vpiName:severity
+        |vpiExpr:
+        \_ref_obj: (work@toto::c1::get_verbosity_level::severity::UVM_ERROR), line:38:59, endln:38:68
+          |vpiParent:
+          \_io_decl: (severity), line:38:50, endln:38:58
+          |vpiName:UVM_ERROR
+          |vpiFullName:work@toto::c1::get_verbosity_level::severity::UVM_ERROR
         |vpiTypedef:
         \_ref_typespec: (work@toto::c1::get_verbosity_level::severity)
           |vpiParent:
@@ -1256,6 +1264,12 @@ design: (work@toto)
         \_function: (work@toto::c1::set_verbosity_level), line:41:2, endln:42:15
         |vpiDirection:1
         |vpiName:severity
+        |vpiExpr:
+        \_ref_obj: (work@toto::c1::set_verbosity_level::severity::UVM_WARNING), line:41:57, endln:41:68
+          |vpiParent:
+          \_io_decl: (severity), line:41:48, endln:41:56
+          |vpiName:UVM_WARNING
+          |vpiFullName:work@toto::c1::set_verbosity_level::severity::UVM_WARNING
         |vpiTypedef:
         \_ref_typespec: (work@toto::c1::set_verbosity_level::severity)
           |vpiParent:
@@ -1309,6 +1323,12 @@ design: (work@toto)
         \_task: (work@toto::c1::wait_for_total_count), line:44:2, endln:46:10
         |vpiDirection:1
         |vpiName:obj
+        |vpiExpr:
+        \_constant: , line:44:35, endln:44:39
+          |vpiDecompile:0
+          |vpiSize:64
+          |UINT:0
+          |vpiConstType:11
         |vpiTypedef:
         \_ref_typespec: (work@toto::c1::wait_for_total_count::obj)
           |vpiParent:
@@ -1515,6 +1535,12 @@ design: (work@toto)
         \_function: (work@toto::c1::get_verbosity_level), line:38:4, endln:39:15
         |vpiDirection:1
         |vpiName:severity
+        |vpiExpr:
+        \_ref_obj: (work@toto::c1::get_verbosity_level::severity::UVM_ERROR), line:38:59, endln:38:68
+          |vpiParent:
+          \_io_decl: (severity), line:38:50, endln:38:58
+          |vpiName:UVM_ERROR
+          |vpiFullName:work@toto::c1::get_verbosity_level::severity::UVM_ERROR
         |vpiTypedef:
         \_ref_typespec: (work@toto::c1::get_verbosity_level::severity)
           |vpiParent:
@@ -1559,6 +1585,12 @@ design: (work@toto)
         \_function: (work@toto::c1::set_verbosity_level), line:41:2, endln:42:15
         |vpiDirection:1
         |vpiName:severity
+        |vpiExpr:
+        \_ref_obj: (work@toto::c1::set_verbosity_level::severity::UVM_WARNING), line:41:57, endln:41:68
+          |vpiParent:
+          \_io_decl: (severity), line:41:48, endln:41:56
+          |vpiName:UVM_WARNING
+          |vpiFullName:work@toto::c1::set_verbosity_level::severity::UVM_WARNING
         |vpiTypedef:
         \_ref_typespec: (work@toto::c1::set_verbosity_level::severity)
           |vpiParent:
@@ -1601,6 +1633,8 @@ design: (work@toto)
         \_task: (work@toto::c1::wait_for_total_count), line:44:2, endln:46:10
         |vpiDirection:1
         |vpiName:obj
+        |vpiExpr:
+        \_constant: , line:44:35, endln:44:39
         |vpiTypedef:
         \_ref_typespec: (work@toto::c1::wait_for_total_count::obj)
           |vpiParent:
@@ -1991,6 +2025,12 @@ design: (work@toto)
     \_function: (work@toto::c1::get_verbosity_level), line:38:4, endln:39:15
     |vpiDirection:1
     |vpiName:severity
+    |vpiExpr:
+    \_ref_obj: (work@toto::c1::get_verbosity_level::severity::UVM_ERROR), line:38:59, endln:38:68
+      |vpiParent:
+      \_io_decl: (severity), line:38:50, endln:38:58
+      |vpiName:UVM_ERROR
+      |vpiFullName:work@toto::c1::get_verbosity_level::severity::UVM_ERROR
     |vpiTypedef:
     \_ref_typespec: (work@toto::c1::get_verbosity_level::severity)
       |vpiParent:
@@ -2038,6 +2078,12 @@ design: (work@toto)
     \_function: (work@toto::c1::set_verbosity_level), line:41:2, endln:42:15
     |vpiDirection:1
     |vpiName:severity
+    |vpiExpr:
+    \_ref_obj: (work@toto::c1::set_verbosity_level::severity::UVM_WARNING), line:41:57, endln:41:68
+      |vpiParent:
+      \_io_decl: (severity), line:41:48, endln:41:56
+      |vpiName:UVM_WARNING
+      |vpiFullName:work@toto::c1::set_verbosity_level::severity::UVM_WARNING
     |vpiTypedef:
     \_ref_typespec: (work@toto::c1::set_verbosity_level::severity)
       |vpiParent:

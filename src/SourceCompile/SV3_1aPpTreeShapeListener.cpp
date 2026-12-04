@@ -1092,12 +1092,16 @@ void SV3_1aPpTreeShapeListener::exitSv_line_directive(
 void SV3_1aPpTreeShapeListener::enterTimescale_directive(
     SV3_1aPpParser::Timescale_directiveContext *ctx) {
   if (m_pp->getCompilationUnit()->isInDesignElement()) {
+    // Inside a module (an included timescale.v, as in the UVM examples):
+    // warn, keep the time info, and do not hand the directive to the parser,
+    // whose grammar accepts it only between design elements.
     std::string directive = "`timescale";
     getSymbolTable()->registerSymbol(directive);
-    logError(ErrorDefinition::PP_ILLEGAL_DIRECTIVE_IN_DESIGN_ELEMENT, ctx,
-             directive);
+    logError(ErrorDefinition::PP_TIMESCALE_IN_DESIGN_ELEMENT, ctx, directive);
+    addLineFiller(ctx);
+  } else {
+    forwardToParser(ctx);
   }
-  forwardToParser(ctx);
 
   TimeInfo compUnitTimeInfo;
   compUnitTimeInfo.m_type = TimeInfo::Type::Timescale;

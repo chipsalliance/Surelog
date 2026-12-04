@@ -250,6 +250,11 @@ bool ErrorDefinition::init() {
   rec(PP_INVALID_INCLUDE_FILENAME, ERROR, PP, "Invalid include filename");
   rec(PP_ILLEGAL_DIRECTIVE_IN_DESIGN_ELEMENT, ERROR, PP,
       "Illegal directive in design element \"%s\"", "%exloc macro instance");
+  // IEEE 1800-2023 22.7 places `timescale outside design elements, but
+  // simulators accept one inside (typically an included timescale.v), so
+  // this is a warning; `resetall stays an error (22.3).
+  rec(PP_TIMESCALE_IN_DESIGN_ELEMENT, WARNING, PP,
+      "`timescale inside design element", "%exloc macro instance");
   rec(PP_CANNOT_CREATE_DIRECTORY, FATAL, PP, "Cannot create directory \"%s\"");
   rec(PP_PROCESSING_SOURCE_FILE, INFO, PP, "Preprocessing source file \"%s\"");
   rec(PP_PROCESSING_INCLUDE_FILE, INFO, PP,

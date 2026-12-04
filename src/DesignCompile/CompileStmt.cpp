@@ -934,8 +934,29 @@ VectorOfany* CompileHelper::compileStmt(DesignComponent* component,
       break;
     }
     case VObjectType::paData_declaration: {
-      results = compileDataDeclaration(component, fC, fC->Child(the_stmt),
-                                       compileDesign, reduce, pstmt, instance);
+      // `import pkg::name;` / `import pkg::*;` as a block item (IEEE
+      // 1800-2023 A.2.8, block_item_declaration -> data_declaration), e.g.
+      // `initial begin import uvm_pkg::uvm_config_db; ... end` in the UVM
+      // examples.  It declares nothing executable: make the package's names
+      // visible in the enclosing component, as an import there would, and
+      // emit no statement.  It used to be reported as an unsupported
+      // statement (UH0701).
+      NodeId sub = fC->Child(the_stmt);
+      if (fC->Type(sub) == VObjectType::paPackage_import_declaration) {
+        if (component != nullptr) {
+          Design* design = compileDesign->getCompiler()->getDesign();
+          for (NodeId item = fC->Child(sub); item; item = fC->Sibling(item)) {
+            if (fC->Type(item) != VObjectType::paPackage_import_item) continue;
+            importPackage(component, design, fC, item, compileDesign);
+          }
+          compileImportDeclaration(component, fC, fC->Child(sub),
+                                   compileDesign);
+        }
+        results = s.MakeAnyVec();
+        break;
+      }
+      results = compileDataDeclaration(component, fC, sub, compileDesign,
+                                       reduce, pstmt, instance);
       break;
     }
     case VObjectType::paNet_declaration: {
@@ -2221,10 +2242,15 @@ std::vector<io_decl*>* CompileHelper::compileTfPortList(
     const std::string_view name = fC->SymName(tf_param_name);
     decl->VpiName(name);
 
+    // The default value (LRM 13.5.3).  A formal of a user type
+    // (`uvm_object accessor = null`) has one too: skipping it made every
+    // call that omits the argument an arity error (UH0741 on
+    // uvm_reg::include_coverage in the sv-tests UVM examples).
     NodeId expression = fC->Sibling(tf_param_name);
-    if (expression &&
-        (fC->Type(expression) != VObjectType::paVariable_dimension) &&
-        (fC->Type(type) != VObjectType::slStringConst)) {
+    while (expression &&
+           fC->Type(expression) == VObjectType::paVariable_dimension)
+      expression = fC->Sibling(expression);
+    if (expression) {
       if (any* defvalue =
               compileExpression(component, fC, expression, compileDesign,
                                 Reduce::No, decl, nullptr)) {
