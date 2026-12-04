@@ -3987,6 +3987,10 @@ void UhdmWriter::lateBinding(Serializer& s, DesignComponent* mod, scope* m) {
       if (ref->Actual_group()) continue;
     }
     const FileContent* fC = mod->getFileContents()[0];
+    // A type imported at FILE level (`import P::*;` ahead of the module, the
+    // $unit scope) is in the file's data-type map, not among the module's own
+    // import typespecs: `$bits(T)` names a type, not an implicit net.
+    if (fC->getDataType(name) != nullptr) continue;
     for (const auto& td : fC->getTypeDefMap()) {
       const DataType* dt = td.second;
       while (dt) {
