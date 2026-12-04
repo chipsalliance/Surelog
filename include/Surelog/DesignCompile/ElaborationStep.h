@@ -79,6 +79,9 @@ class ElaborationStep {
                           ErrorDefinition::ErrorType errtype,
                           bool returnClassParam);
 
+  const ClassDefinition* classOfScopedType_(const DataType* dtype,
+                                            const FileContent* fC, NodeId id,
+                                            DesignComponent* parentComponent);
   Variable* locateVariable_(const std::vector<std::string_view>& var_chain,
                             const FileContent* fC, NodeId id, Scope* scope,
                             DesignComponent* parentComponent,

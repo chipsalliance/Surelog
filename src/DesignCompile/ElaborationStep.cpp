@@ -1165,6 +1165,28 @@ Variable* ElaborationStep::bindVariable_(std::string_view var_name,
   return result;
 }
 
+const ClassDefinition* ElaborationStep::classOfScopedType_(
+    const DataType* dtype, const FileContent* fC, NodeId id,
+    DesignComponent* parentComponent) {
+  for (int d = 0; dtype && dtype->getDefinition() &&
+                  dtype->getDefinition() != dtype && d < 64;
+       ++d)
+    dtype = dtype->getDefinition();
+  if (dtype == nullptr) return nullptr;
+  if (const ClassDefinition* cls = datatype_cast<const ClassDefinition*>(dtype))
+    return cls;
+  // The placeholder of a typedef declared in ANOTHER class
+  // (`types::shared_q_t`, itself `shared#(T)`) keeps the typedef's name but
+  // points at its definition: bind the class name that node spells.
+  const FileContent* dfC = dtype->getFileContent();
+  const NodeId node = dtype->getNodeId();
+  if (dfC == nullptr || !node || dfC->Type(node) != VObjectType::slStringConst)
+    return nullptr;
+  return datatype_cast<const ClassDefinition*>(
+      bindDataType_(dfC->SymName(node), fC, id, parentComponent,
+                    ErrorDefinition::NO_ERROR_MESSAGE));
+}
+
 Variable* ElaborationStep::locateVariable_(
     const std::vector<std::string_view>& var_chain, const FileContent* fC,
     NodeId id, Scope* scope, DesignComponent* parentComponent,
@@ -1209,6 +1231,12 @@ Variable* ElaborationStep::locateVariable_(
         tmpClass = datatype_cast<const ClassDefinition*>(
             bindDataType_(dtype->getName(), fC, id, parentComponent,
                           ErrorDefinition::NO_ERROR_MESSAGE));
+      // A typedef through a CLASS scope (`typedef types::shared_q_t t;
+      // t rq; rq.value...`, UVM 2020 uvm_resource_pool::table_q_t) ends at
+      // the placeholder of the other class's typedef: follow it to the class
+      // it names, or `value` was looked up in the enclosing class (EL0514).
+      if (tmpClass == nullptr && dtype != nullptr)
+        tmpClass = classOfScopedType_(dtype, fC, id, parentComponent);
       if (tmpClass) {
         currentComponent = tmpClass;
       }
