@@ -566,6 +566,23 @@ bool TestbenchElaboration::bindSubRoutineCall_(ClassDefinition* classDefinition,
   if (the_obj) {
     dtype = the_obj->getDataType();
     if (dtype == nullptr) return true;
+    // A variable declared in a nested begin/end block (`begin C c; ...
+    // c.f(); end`, UVM 2020 uvm_report_handler::dump_state) still has its
+    // class type as an unbound name here: resolve it, or the call is checked
+    // against a plain name and reported as undefined (CP0332).
+    if (dtype->getDefinition() == nullptr &&
+        dtype->getType() == VObjectType::slStringConst &&
+        !dtype->getName().empty()) {
+      const DataType* bound =
+          bindDataType_(dtype->getName(), st->getFileContent(), st->getNodeId(),
+                        classDefinition, ErrorDefinition::NO_ERROR_MESSAGE);
+      for (int depth = 0; bound && bound->getDefinition() &&
+                          bound->getDefinition() != bound && depth < 64;
+           ++depth)
+        bound = bound->getDefinition();
+      if (datatype_cast<const ClassDefinition*>(bound) != nullptr)
+        dtype = bound;
+    }
     VObjectType type = dtype->getType();
     const DataType* def = dtype->getDefinition();
 
