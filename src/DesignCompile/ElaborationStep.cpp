@@ -1292,6 +1292,30 @@ Variable* ElaborationStep::locateStaticVariable_(
     if (!var_chain.empty()) {
       const DataType* dtype =
           bindDataType_(var_chain[0], fC, id, parentComponent, errtype);
+      // `cls::type_id::f()` with `cls` reached through an import or its
+      // library name (`work@cls`): the second name is a member of that
+      // class, not to be dropped -- UVM's `b_seq::type_id::
+      // set_type_override(...)` was otherwise checked against `b_seq`.
+      if (dtype && var_chain.size() == 2) {
+        const DataType* actual = dtype;
+        for (int d = 0; actual->getDefinition() &&
+                        actual->getDefinition() != actual && d < 64;
+             ++d)
+          actual = actual->getDefinition();
+        if (const ClassDefinition* cls =
+                datatype_cast<const ClassDefinition*>(actual)) {
+          if (const DataType* member =
+                  bindDataType_(var_chain[1], fC, id, cls,
+                                ErrorDefinition::NO_ERROR_MESSAGE)) {
+            dtype = member;
+          } else {
+            std::vector<std::string_view> tmp{var_chain[1]};
+            result = locateVariable_(
+                tmp, fC, id, scope, const_cast<ClassDefinition*>(cls), errtype);
+            if (result) dtype = nullptr;
+          }
+        }
+      }
       if (dtype) {
         result =
             new Variable(dtype, dtype->getFileContent(), dtype->getNodeId(),
