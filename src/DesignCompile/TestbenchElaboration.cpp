@@ -537,6 +537,23 @@ bool TestbenchElaboration::bindSubRoutineCall_(ClassDefinition* classDefinition,
       owner = base;
     }
   }
+  // `cg.sample()` / `cg.get_coverage()` on a covergroup embedded in the
+  // class (LRM 19.4: the declaration also declares a variable of that name).
+  // Accepted when no real variable of the name exists.
+  if (!st->isStatic() && var_chain.size() == 1 &&
+      !locateVariable_(var_chain, st->getFileContent(), st->getNodeId(),
+                       stmt->getScope(), classDefinition,
+                       ErrorDefinition::NO_ERROR_MESSAGE)) {
+    const ClassDefinition* owner = classDefinition;
+    for (int depth = 0; owner && depth < 64; ++depth) {
+      if (const_cast<ClassDefinition*>(owner)->getCoverGroup(var_chain[0]))
+        return true;
+      const ClassDefinition* base = nullptr;
+      for (const auto& b : owner->getBaseClassMap())
+        if ((base = datatype_cast<const ClassDefinition*>(b.second))) break;
+      owner = base;
+    }
+  }
   if (st->isStatic())
     the_obj = locateStaticVariable_(
         var_chain, st->getFileContent(), st->getNodeId(), stmt->getScope(),
