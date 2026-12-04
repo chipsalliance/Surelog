@@ -82,8 +82,14 @@ static struct PyModuleDef SLAPI_module = {PyModuleDef_HEAD_INIT,
 static PyObject* PyInit_slapi() { return PyModule_Create(&SLAPI_module); }
 #endif
 
+// Every entry point is a no-op until PythonAPI::init has created the main
+// interpreter: a Python-enabled LIBRARY used without init (the unit tests,
+// an embedding tool) otherwise called PyEval_AcquireThread with a NULL thread
+// state and aborted -- "Fatal Python error: PyEval_AcquireThread: the
+// function must be called with the GIL held" (chipsalliance/Surelog#3971).
 void PythonAPI::shutdown() {
 #ifdef SURELOG_WITH_PYTHON
+  if (m_mainThreadState == nullptr) return;  // never initialised
   PyEval_RestoreThread(m_mainThreadState);
   Py_Finalize();
 #endif
@@ -91,6 +97,12 @@ void PythonAPI::shutdown() {
 
 bool PythonAPI::loadScript(const std::filesystem::path& name, bool check) {
 #ifdef SURELOG_WITH_PYTHON
+  if (m_mainThreadState == nullptr) {
+    if (check)
+      std::cerr << "PYTHON API ERROR: Python is not initialized, cannot load \""
+                << name << "\".\n";
+    return false;
+  }
   PyEval_AcquireThread(m_mainThreadState);
   bool status = loadScript_(name, check);
   PyEval_ReleaseThread(m_mainThreadState);
@@ -123,6 +135,7 @@ bool PythonAPI::loadScript_(const std::filesystem::path& name, bool check) {
 
 PyThreadState* PythonAPI::initNewInterp() {
 #ifdef SURELOG_WITH_PYTHON
+  if (m_mainThreadState == nullptr) return nullptr;
   PyEval_AcquireThread(m_mainThreadState);
   PyThreadState* interpState = Py_NewInterpreter();
 
@@ -141,6 +154,7 @@ PyThreadState* PythonAPI::initNewInterp() {
 
 void PythonAPI::shutdown(PyThreadState* interp) {
 #ifdef SURELOG_WITH_PYTHON
+  if (m_mainThreadState == nullptr || interp == nullptr) return;
   if (interp != m_mainThreadState) {
     PyGILState_STATE gstate = PyGILState_Ensure();
     PyThreadState* old_state = PyThreadState_Swap(interp);
@@ -221,6 +235,7 @@ void PythonAPI::loadScriptsInInterp_() {
 
 void PythonAPI::loadScripts() {
 #ifdef SURELOG_WITH_PYTHON
+  if (m_mainThreadState == nullptr) return;
   PyEval_AcquireThread(m_mainThreadState);
 
   loadScriptsInInterp_();
@@ -284,6 +299,7 @@ void PythonAPI::evalScript(const std::string& function,
                            SV3_1aPythonListener* listener,
                            parser_rule_context* ctx1) {
 #ifdef SURELOG_WITH_PYTHON
+  if (listener == nullptr || listener->getPyThreadState() == nullptr) return;
   antlr4::ParserRuleContext* ctx = (antlr4::ParserRuleContext*)ctx1;
   PyEval_AcquireThread(listener->getPyThreadState());
   PyObject *pModuleName, *pModule, *pFunc;
@@ -320,6 +336,7 @@ std::string PythonAPI::evalScript(const std::string& module,
                                   const std::vector<std::string>& args,
                                   PyThreadState* interp) {
 #ifdef SURELOG_WITH_PYTHON
+  if (interp == nullptr) return "";
   PyEval_AcquireThread(interp);
 
   std::string result;
@@ -393,6 +410,7 @@ bool PythonAPI::evalScriptPerFile(const std::filesystem::path& script,
                                   ErrorContainer* errors, FileContent* fC,
                                   PyThreadState* interp) {
 #ifdef SURELOG_WITH_PYTHON
+  if (interp == nullptr) return false;
   PyEval_AcquireThread(interp);
   loadScript_(script);
   std::string function = "slUserCallbackPerFile";
@@ -432,6 +450,7 @@ bool PythonAPI::evalScriptPerFile(const std::filesystem::path& script,
 bool PythonAPI::evalScript(const std::filesystem::path& script,
                            Design* design) {
 #ifdef SURELOG_WITH_PYTHON
+  if (m_mainThreadState == nullptr) return false;
   PyEval_AcquireThread(m_mainThreadState);
   loadScript_(script);
   std::string function = "slUserCallbackPerDesign";

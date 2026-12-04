@@ -25,6 +25,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <filesystem>
 #include <iostream>
 #include <ostream>
@@ -42,6 +43,11 @@
 #elif defined(__APPLE__)
 #include <mach-o/dyld.h>
 #include <sys/param.h>
+#include <unistd.h>
+#elif defined(__FreeBSD__) || defined(__DragonFly__)
+#include <limits.h>
+#include <sys/sysctl.h>
+#include <sys/types.h>
 #include <unistd.h>
 #else
 #include <limits.h>
@@ -69,9 +75,23 @@ std::filesystem::path FileSystem::getProgramPath() {
   if (_NSGetExecutablePath(result, &count) != 0) {
     count = readlink("/proc/self/exe", result, MAXPATHLEN);
   }
+#elif defined(__FreeBSD__) || defined(__DragonFly__)
+  // /proc is not mounted by default on FreeBSD, so /proc/self/exe gave an
+  // EMPTY program path: the precompiled packages (-createcache) and the
+  // program-relative working directories were resolved against nothing
+  // (chipsalliance/Surelog#3965, #3971).  Ask the kernel instead.
+  char result[PATH_MAX + 1] = {'\0'};
+  int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_PATHNAME, -1};
+  size_t len = PATH_MAX;
+  ssize_t count = (sysctl(mib, 4, result, &len, nullptr, 0) == 0)
+                      ? static_cast<ssize_t>(strnlen(result, PATH_MAX))
+                      : -1;
 #else
   char result[PATH_MAX + 1] = {'\0'};
   ssize_t count = readlink("/proc/self/exe", result, PATH_MAX);
+#if defined(__NetBSD__)
+  if (count <= 0) count = readlink("/proc/curproc/exe", result, PATH_MAX);
+#endif
 #endif
   return (count > 0) ? std::filesystem::path(result) : std::filesystem::path();
 }

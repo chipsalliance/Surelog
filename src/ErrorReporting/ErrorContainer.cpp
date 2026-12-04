@@ -261,7 +261,11 @@ std::tuple<std::string, bool, bool> ErrorContainer::createErrorMessage(
         padding = "00";
       else if (msg.m_errorId < 1000)
         padding = "0";
-      if ((reentrantPython == false) || (!m_clp->pythonAllowed())) {
+      // No interpreter (a Python-enabled library used without
+      // PythonAPI::init, e.g. the unit tests): format natively instead of
+      // handing a NULL thread state to Python (#3971).
+      if ((reentrantPython == false) || (!m_clp->pythonAllowed()) ||
+          (m_interpState == nullptr)) {
         tmp = "[" + severity + ":" + category + padding +
               std::to_string(msg.m_errorId) + "] " + location + text + "\n";
       } else {
