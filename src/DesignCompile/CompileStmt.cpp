@@ -934,8 +934,29 @@ VectorOfany* CompileHelper::compileStmt(DesignComponent* component,
       break;
     }
     case VObjectType::paData_declaration: {
-      results = compileDataDeclaration(component, fC, fC->Child(the_stmt),
-                                       compileDesign, reduce, pstmt, instance);
+      // `import pkg::name;` / `import pkg::*;` as a block item (IEEE
+      // 1800-2023 A.2.8, block_item_declaration -> data_declaration), e.g.
+      // `initial begin import uvm_pkg::uvm_config_db; ... end` in the UVM
+      // examples.  It declares nothing executable: make the package's names
+      // visible in the enclosing component, as an import there would, and
+      // emit no statement.  It used to be reported as an unsupported
+      // statement (UH0701).
+      NodeId sub = fC->Child(the_stmt);
+      if (fC->Type(sub) == VObjectType::paPackage_import_declaration) {
+        if (component != nullptr) {
+          Design* design = compileDesign->getCompiler()->getDesign();
+          for (NodeId item = fC->Child(sub); item; item = fC->Sibling(item)) {
+            if (fC->Type(item) != VObjectType::paPackage_import_item) continue;
+            importPackage(component, design, fC, item, compileDesign);
+          }
+          compileImportDeclaration(component, fC, fC->Child(sub),
+                                   compileDesign);
+        }
+        results = s.MakeAnyVec();
+        break;
+      }
+      results = compileDataDeclaration(component, fC, sub, compileDesign,
+                                       reduce, pstmt, instance);
       break;
     }
     case VObjectType::paNet_declaration: {
