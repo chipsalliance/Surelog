@@ -2221,10 +2221,15 @@ std::vector<io_decl*>* CompileHelper::compileTfPortList(
     const std::string_view name = fC->SymName(tf_param_name);
     decl->VpiName(name);
 
+    // The default value (LRM 13.5.3).  A formal of a user type
+    // (`uvm_object accessor = null`) has one too: skipping it made every
+    // call that omits the argument an arity error (UH0741 on
+    // uvm_reg::include_coverage in the sv-tests UVM examples).
     NodeId expression = fC->Sibling(tf_param_name);
-    if (expression &&
-        (fC->Type(expression) != VObjectType::paVariable_dimension) &&
-        (fC->Type(type) != VObjectType::slStringConst)) {
+    while (expression &&
+           fC->Type(expression) == VObjectType::paVariable_dimension)
+      expression = fC->Sibling(expression);
+    if (expression) {
       if (any* defvalue =
               compileExpression(component, fC, expression, compileDesign,
                                 Reduce::No, decl, nullptr)) {
