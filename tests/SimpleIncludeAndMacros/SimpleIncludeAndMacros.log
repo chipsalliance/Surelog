@@ -18,7 +18,7 @@ ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/mode.vh:42:9: No default value for a
 [NTE:PP0105] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/top.v:10:1: Multiply defined macro "single",
              ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/fake.sv:213:9: previous definition.
 [WRN:PP0103] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/top.v:15: Undefining an unknown macro "multipl".
-[ERR:PP0120] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/mode.vh:15:6: Illegal directive in design element "`timescale",
+[WRN:PP0129] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/mode.vh:15:6: `timescale inside design element,
              ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/top.v:22: macro instance.
 [ERR:PP0120] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/top.v:39: Illegal directive in design element "`resetall".
 [ERR:PP0115] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/top.v:44:9: Recursive macro definition for "BOTTOM",
@@ -34,7 +34,7 @@ ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/mode.vh:42:9: No default value for a
 [NTE:PP0105] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/top_1.v:11:1: Multiply defined macro "multiple",
              ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/top.v:11:9: previous definition.
 [WRN:PP0103] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/top_1.v:15: Undefining an unknown macro "multipl".
-[ERR:PP0120] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/mode.vh:15:6: Illegal directive in design element "`timescale",
+[WRN:PP0129] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/mode.vh:15:6: `timescale inside design element,
              ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/top_1.v:22: macro instance.
 [WRN:PP0113] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/top_1.v:41:9: Unused macro argument "f".
 [WRN:PP0114] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/top_1.v:41:9: Undefined macro argument "g".
@@ -48,7 +48,7 @@ ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/mode.vh:42:9: No default value for a
 [NTE:PP0105] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/top_2.v:11:1: Multiply defined macro "multiple",
              ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/top_1.v:11:9: previous definition.
 [WRN:PP0103] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/top_2.v:15: Undefining an unknown macro "multipl".
-[ERR:PP0120] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/mode.vh:15:6: Illegal directive in design element "`timescale",
+[WRN:PP0129] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/mode.vh:15:6: `timescale inside design element,
              ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/top_2.v:22: macro instance.
 [ERR:PP0116] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/top_2.v:43:20: Illegal unterminated string: >>"start of string
 <<.
@@ -65,7 +65,7 @@ ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/mode.vh:42:9: No default value for a
              ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/top_2.v:11:9: previous definition.
 [ERR:PP0102] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/top_3.v:16:1: Unknown macro "defaut_nettype".
 [WRN:PP0103] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/top_3.v:18: Undefining an unknown macro "multipl".
-[ERR:PP0120] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/mode.vh:15:6: Illegal directive in design element "`timescale",
+[WRN:PP0129] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/mode.vh:15:6: `timescale inside design element,
              ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/top_3.v:25: macro instance.
 [ERR:PP0107] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/top_3.v:35: Too many arguments (4) for macro "MACRO1",
 ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/mode.vh:42:9: macro definition takes 3.
@@ -88,7 +88,7 @@ ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/mode.vh:21:9: macro definition takes
 [WRN:PP0103] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/top_4.v:15: Undefining an unknown macro "multipl".
 [NTE:PP0105] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/top_4.v:25:1: Multiply defined macro "append",
              ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/top_1.v:41:9: previous definition.
-[ERR:PP0120] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/mode.vh:15:6: Illegal directive in design element "`timescale",
+[WRN:PP0129] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/mode.vh:15:6: `timescale inside design element,
              ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/top_4.v:34: macro instance.
 [SNT:PA0207] ${SURELOG_DIR}/tests/SimpleIncludeAndMacros/mode.vh:26: Syntax error: mismatched input 'initial' expecting <EOF>,
 initial $display("start", "msg1" , "msg2", "end");
@@ -98,6 +98,6 @@ initial $display("start", "msg1" , "msg2", "end");
 ^--.
 [  FATAL] : 0
 [ SYNTAX] : 3
-[  ERROR] : 23
-[WARNING] : 12
+[  ERROR] : 18
+[WARNING] : 17
 [   NOTE] : 16
