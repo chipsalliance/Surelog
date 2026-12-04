@@ -1420,7 +1420,7 @@ array_var                                              1
 assignment                                            14
 begin                                                  4
 bit_select                                             7
-constant                                             194
+constant                                             158
 cont_assign                                            6
 design                                                 1
 event_control                                          1
@@ -1433,7 +1433,7 @@ int_typespec                                           4
 int_var                                                2
 io_decl                                                1
 logic_net                                             38
-logic_typespec                                       112
+logic_typespec                                        85
 method_func_call                                       2
 module_inst                                           24
 operation                                             19
@@ -1442,18 +1442,18 @@ packed_array_var                                       1
 param_assign                                           6
 parameter                                              8
 port                                                  46
-range                                                 76
+range                                                 58
 ref_module                                             6
 ref_obj                                              121
-ref_typespec                                         196
+ref_typespec                                         162
 string_typespec                                        8
-struct_net                                            10
-struct_typespec                                       39
-struct_var                                             2
+struct_net                                             6
+struct_typespec                                       23
+struct_var                                             6
 sys_func_call                                          1
 tagged_pattern                                         8
 type_parameter                                        12
-typespec_member                                       76
+typespec_member                                       44
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
@@ -1463,7 +1463,7 @@ array_var                                              1
 assignment                                            28
 begin                                                  8
 bit_select                                            14
-constant                                             197
+constant                                             161
 cont_assign                                            9
 design                                                 1
 event_control                                          2
@@ -1476,7 +1476,7 @@ int_typespec                                           4
 int_var                                                4
 io_decl                                                2
 logic_net                                             38
-logic_typespec                                       112
+logic_typespec                                        85
 method_func_call                                       4
 module_inst                                           24
 operation                                             27
@@ -1485,18 +1485,18 @@ packed_array_var                                       1
 param_assign                                           6
 parameter                                              8
 port                                                  64
-range                                                 76
+range                                                 58
 ref_module                                             6
 ref_obj                                              204
-ref_typespec                                         217
+ref_typespec                                         183
 string_typespec                                        8
-struct_net                                            10
-struct_typespec                                       39
-struct_var                                             2
+struct_net                                             6
+struct_typespec                                       23
+struct_var                                             6
 sys_func_call                                          2
 tagged_pattern                                         8
 type_parameter                                        12
-typespec_member                                       76
+typespec_member                                       44
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/TypeParamMemberAccess/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/TypeParamMemberAccess/slpp_all/checker/surelog.chk.html ...
@@ -2742,7 +2742,7 @@ design: (work@top)
       |vpiParent:
       \_cont_assign: , line:48:10, endln:48:24
       |vpiDecompile:'0
-      |vpiSize:52
+      |vpiSize:4
       |BIN:0
       |vpiConstType:3
     |vpiLhs:
@@ -3886,6 +3886,20 @@ design: (work@top)
     |vpiName:u_tr
     |vpiFullName:work@top.u_tr
     |vpiVariables:
+    \_struct_var: (work@top.u_tr.e), line:7:77, endln:7:78
+      |vpiParent:
+      \_module_inst: work@tr (work@top.u_tr), file:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv, line:66:3, endln:66:48
+      |vpiTypespec:
+      \_ref_typespec: (work@top.u_tr.e)
+        |vpiParent:
+        \_struct_var: (work@top.u_tr.e), line:7:77, endln:7:78
+        |vpiFullName:work@top.u_tr.e
+        |vpiActual:
+        \_struct_typespec: (sbe_s), line:5:9, endln:5:50
+      |vpiName:e
+      |vpiFullName:work@top.u_tr.e
+      |vpiVisibility:1
+    |vpiVariables:
     \_array_var: (work@top.u_tr.q), line:8:11, endln:8:12
       |vpiParent:
       \_module_inst: work@tr (work@top.u_tr), file:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv, line:66:3, endln:66:48
@@ -3914,6 +3928,20 @@ design: (work@top)
           |vpiActual:
           \_struct_typespec: (sbe_s), line:5:9, endln:5:50
         |vpiFullName:work@top.u_tr.q
+    |vpiVariables:
+    \_struct_var: (work@top.u_tr.item), line:9:11, endln:9:15
+      |vpiParent:
+      \_module_inst: work@tr (work@top.u_tr), file:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv, line:66:3, endln:66:48
+      |vpiTypespec:
+      \_ref_typespec: (work@top.u_tr.item)
+        |vpiParent:
+        \_struct_var: (work@top.u_tr.item), line:9:11, endln:9:15
+        |vpiFullName:work@top.u_tr.item
+        |vpiActual:
+        \_struct_typespec: (sbe_s), line:5:9, endln:5:50
+      |vpiName:item
+      |vpiFullName:work@top.u_tr.item
+      |vpiVisibility:1
     |vpiParameter:
     \_type_parameter: (work@top.u_tr.entry_t)
       |vpiParent:
@@ -4013,32 +4041,6 @@ design: (work@top)
       |vpiName:clk
       |vpiFullName:work@top.u_tr.clk
       |vpiNetType:36
-    |vpiNet:
-    \_struct_net: (work@top.u_tr.e), line:7:77, endln:7:78
-      |vpiParent:
-      \_module_inst: work@tr (work@top.u_tr), file:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv, line:66:3, endln:66:48
-      |vpiTypespec:
-      \_ref_typespec: (work@top.u_tr.e)
-        |vpiParent:
-        \_struct_net: (work@top.u_tr.e), line:7:77, endln:7:78
-        |vpiFullName:work@top.u_tr.e
-        |vpiActual:
-        \_struct_typespec: (sbe_s), line:5:9, endln:5:50
-      |vpiName:e
-      |vpiFullName:work@top.u_tr.e
-    |vpiNet:
-    \_struct_net: (work@top.u_tr.item), line:9:11, endln:9:15
-      |vpiParent:
-      \_module_inst: work@tr (work@top.u_tr), file:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv, line:66:3, endln:66:48
-      |vpiTypespec:
-      \_ref_typespec: (work@top.u_tr.item)
-        |vpiParent:
-        \_struct_net: (work@top.u_tr.item), line:9:11, endln:9:15
-        |vpiFullName:work@top.u_tr.item
-        |vpiActual:
-        \_struct_typespec: (sbe_s), line:5:9, endln:5:50
-      |vpiName:item
-      |vpiFullName:work@top.u_tr.item
     |vpiInstance:
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv, line:62:1, endln:71:10
     |vpiPort:
@@ -4093,14 +4095,14 @@ design: (work@top)
         |vpiName:e
         |vpiFullName:work@top.u_tr.e
         |vpiActual:
-        \_struct_net: (work@top.u_tr.e), line:7:77, endln:7:78
+        \_struct_var: (work@top.u_tr.e), line:7:77, endln:7:78
       |vpiTypedef:
       \_ref_typespec: (work@top.u_tr.e)
         |vpiParent:
         \_port: (e), line:7:77, endln:7:78
         |vpiFullName:work@top.u_tr.e
         |vpiActual:
-        \_struct_typespec: (sbe_s), line:5:9, endln:5:50
+        \_logic_typespec: , line:10:22, endln:8:16
       |vpiInstance:
       \_module_inst: work@tr (work@top.u_tr), file:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv, line:66:3, endln:66:48
     |vpiProcess:
@@ -4140,7 +4142,7 @@ design: (work@top)
               |vpiName:e
               |vpiFullName:work@top.u_tr.e
               |vpiActual:
-              \_struct_net: (work@top.u_tr.e), line:7:77, endln:7:78
+              \_struct_var: (work@top.u_tr.e), line:7:77, endln:7:78
             |vpiName:push_back
             |vpiPrefix:
             \_ref_obj: (work@top.u_tr.q), line:14:5, endln:14:6
@@ -4180,7 +4182,7 @@ design: (work@top)
               |vpiName:item
               |vpiFullName:work@top.u_tr.item
               |vpiActual:
-              \_struct_net: (work@top.u_tr.item), line:9:11, endln:9:15
+              \_struct_var: (work@top.u_tr.item), line:9:11, endln:9:15
           |vpiStmt:
           \_func_call: (show), line:16:5, endln:16:15
             |vpiParent:
@@ -4192,7 +4194,7 @@ design: (work@top)
               |vpiName:item
               |vpiFullName:work@top.u_tr.item
               |vpiActual:
-              \_struct_net: (work@top.u_tr.item), line:9:11, endln:9:15
+              \_struct_var: (work@top.u_tr.item), line:9:11, endln:9:15
             |vpiName:show
             |vpiFunction:
             \_function: (work@top.u_tr.show), line:10:3, endln:12:14
@@ -4691,6 +4693,20 @@ design: (work@top)
       \_module_inst: work@is (work@top.u_is), file:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv, line:68:3, endln:68:37
       |vpiName:u
       |vpiFullName:work@top.u_is.u
+      |vpiVariables:
+      \_struct_var: (work@top.u_is.u.f), line:32:57, endln:32:58
+        |vpiParent:
+        \_module_inst: work@iro (work@top.u_is.u), file:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv, line:40:3, endln:40:42
+        |vpiTypespec:
+        \_ref_typespec: (work@top.u_is.u.f)
+          |vpiParent:
+          \_struct_var: (work@top.u_is.u.f), line:32:57, endln:32:58
+          |vpiFullName:work@top.u_is.u.f
+          |vpiActual:
+          \_struct_typespec: (fwd_t), line:37:11, endln:37:63
+        |vpiName:f
+        |vpiFullName:work@top.u_is.u.f
+        |vpiVisibility:1
       |vpiParameter:
       \_type_parameter: (work@top.u_is.u.fwd_t)
         |vpiParent:
@@ -4707,19 +4723,6 @@ design: (work@top)
       |vpiDefName:work@iro
       |vpiDefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
       |vpiDefLineNo:32
-      |vpiNet:
-      \_struct_net: (work@top.u_is.u.f), line:32:57, endln:32:58
-        |vpiParent:
-        \_module_inst: work@iro (work@top.u_is.u), file:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv, line:40:3, endln:40:42
-        |vpiTypespec:
-        \_ref_typespec: (work@top.u_is.u.f)
-          |vpiParent:
-          \_struct_net: (work@top.u_is.u.f), line:32:57, endln:32:58
-          |vpiFullName:work@top.u_is.u.f
-          |vpiActual:
-          \_struct_typespec: (fwd_t), line:37:11, endln:37:63
-        |vpiName:f
-        |vpiFullName:work@top.u_is.u.f
       |vpiNet:
       \_logic_net: (work@top.u_is.u.o), line:32:79, endln:32:80
         |vpiParent:
@@ -4757,14 +4760,14 @@ design: (work@top)
           |vpiName:f
           |vpiFullName:work@top.u_is.u.f
           |vpiActual:
-          \_struct_net: (work@top.u_is.u.f), line:32:57, endln:32:58
+          \_struct_var: (work@top.u_is.u.f), line:32:57, endln:32:58
         |vpiTypedef:
         \_ref_typespec: (work@top.u_is.u.f)
           |vpiParent:
           \_port: (f), line:32:57, endln:32:58
           |vpiFullName:work@top.u_is.u.f
           |vpiActual:
-          \_struct_typespec: (fwd_t), line:37:11, endln:37:63
+          \_logic_typespec: , line:32:37, endln:32:42
         |vpiInstance:
         \_module_inst: work@iro (work@top.u_is.u), file:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv, line:40:3, endln:40:42
       |vpiPort:
@@ -4870,7 +4873,7 @@ design: (work@top)
                 \_hier_path: (f.sbe[i].ex.v), line:33:59, endln:33:72
                 |vpiName:f
                 |vpiActual:
-                \_struct_net: (work@top.u_is.u.f), line:32:57, endln:32:58
+                \_struct_var: (work@top.u_is.u.f), line:32:57, endln:32:58
               |vpiActual:
               \_bit_select: (f.sbe[i]), line:33:61, endln:33:64
                 |vpiParent:
@@ -4940,6 +4943,20 @@ design: (work@top)
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv, line:62:1, endln:71:10
     |vpiName:u_tlb
     |vpiFullName:work@top.u_tlb
+    |vpiVariables:
+    \_struct_var: (work@top.u_tlb.c), line:44:35, endln:44:36
+      |vpiParent:
+      \_module_inst: work@tlb (work@top.u_tlb), file:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv, line:69:3, endln:69:48
+      |vpiTypespec:
+      \_ref_typespec: (work@top.u_tlb.c)
+        |vpiParent:
+        \_struct_var: (work@top.u_tlb.c), line:44:35, endln:44:36
+        |vpiFullName:work@top.u_tlb.c
+        |vpiActual:
+        \_struct_typespec: (sbe_s), line:5:9, endln:5:50
+      |vpiName:c
+      |vpiFullName:work@top.u_tlb.c
+      |vpiVisibility:1
     |vpiParameter:
     \_parameter: (work@top.u_tlb.N), line:43:37, endln:43:38
       |vpiParent:
@@ -5005,19 +5022,6 @@ design: (work@top)
       |vpiName:hit
       |vpiFullName:work@top.u_tlb.hit
       |vpiNetType:36
-    |vpiNet:
-    \_struct_net: (work@top.u_tlb.c), line:44:35, endln:44:36
-      |vpiParent:
-      \_module_inst: work@tlb (work@top.u_tlb), file:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv, line:69:3, endln:69:48
-      |vpiTypespec:
-      \_ref_typespec: (work@top.u_tlb.c)
-        |vpiParent:
-        \_struct_net: (work@top.u_tlb.c), line:44:35, endln:44:36
-        |vpiFullName:work@top.u_tlb.c
-        |vpiActual:
-        \_struct_typespec: (sbe_s), line:5:9, endln:5:50
-      |vpiName:c
-      |vpiFullName:work@top.u_tlb.c
     |vpiNet:
     \_struct_net: (work@top.u_tlb.tags_q), line:45:60, endln:45:66
       |vpiParent:
@@ -5098,14 +5102,14 @@ design: (work@top)
         |vpiName:c
         |vpiFullName:work@top.u_tlb.c
         |vpiActual:
-        \_struct_net: (work@top.u_tlb.c), line:44:35, endln:44:36
+        \_struct_var: (work@top.u_tlb.c), line:44:35, endln:44:36
       |vpiTypedef:
       \_ref_typespec: (work@top.u_tlb.c)
         |vpiParent:
         \_port: (c), line:44:35, endln:44:36
         |vpiFullName:work@top.u_tlb.c
         |vpiActual:
-        \_struct_typespec: (sbe_s), line:5:9, endln:5:50
+        \_logic_typespec: , line:43:67, endln:43:72
       |vpiInstance:
       \_module_inst: work@tlb (work@top.u_tlb), file:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv, line:69:3, endln:69:48
     |vpiProcess:
@@ -5154,7 +5158,7 @@ design: (work@top)
             |vpiName:c
             |vpiFullName:work@top.u_tlb.c
             |vpiActual:
-            \_struct_net: (work@top.u_tlb.c), line:44:35, endln:44:36
+            \_struct_var: (work@top.u_tlb.c), line:44:35, endln:44:36
         |vpiStmt:
         \_for_stmt: (work@top.u_tlb), line:51:5, endln:51:8
           |vpiParent:
@@ -5350,7 +5354,7 @@ design: (work@top)
                   |vpiName:c
                   |vpiFullName:work@top.u_tlb.c
                   |vpiActual:
-                  \_struct_net: (work@top.u_tlb.c), line:44:35, endln:44:36
+                  \_struct_var: (work@top.u_tlb.c), line:44:35, endln:44:36
       |vpiAlwaysType:2
     |vpiContAssign:
     \_cont_assign: , line:47:10, endln:47:21
@@ -6011,389 +6015,10 @@ design: (work@top)
       |UINT:0
       |vpiConstType:9
 \_logic_typespec: , line:7:52, endln:7:57
-\_struct_typespec: (sbe_s), line:5:9, endln:5:50
-  |vpiName:sbe_s
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (ex), line:5:30, endln:5:32
-    |vpiParent:
-    \_struct_typespec: (sbe_s), line:5:9, endln:5:50
-    |vpiName:ex
-    |vpiTypespec:
-    \_ref_typespec: (sbe_s.ex)
-      |vpiParent:
-      \_typespec_member: (ex), line:5:30, endln:5:32
-      |vpiFullName:sbe_s.ex
-      |vpiActual:
-      \_struct_typespec: (ex_s), line:4:9, endln:4:50
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:5
-    |vpiRefColumnNo:25
-    |vpiRefEndLineNo:5
-    |vpiRefEndColumnNo:29
-  |vpiTypespecMember:
-  \_typespec_member: (r), line:5:46, endln:5:47
-    |vpiParent:
-    \_struct_typespec: (sbe_s), line:5:9, endln:5:50
-    |vpiName:r
-    |vpiTypespec:
-    \_ref_typespec: (sbe_s.r)
-      |vpiParent:
-      \_typespec_member: (r), line:5:46, endln:5:47
-      |vpiFullName:sbe_s.r
-      |vpiActual:
-      \_logic_typespec: , line:5:34, endln:5:45
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:5
-    |vpiRefColumnNo:34
-    |vpiRefEndLineNo:5
-    |vpiRefEndColumnNo:45
-\_struct_typespec: (ex_s), line:4:9, endln:4:50
-  |vpiParent:
-  \_ref_typespec: (sbe_s.ex)
-  |vpiName:ex_s
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (v), line:4:31, endln:4:32
-    |vpiParent:
-    \_struct_typespec: (ex_s), line:4:9, endln:4:50
-    |vpiName:v
-    |vpiTypespec:
-    \_ref_typespec: (sbe_s.ex.ex_s.v)
-      |vpiParent:
-      \_typespec_member: (v), line:4:31, endln:4:32
-      |vpiFullName:sbe_s.ex.ex_s.v
-      |vpiActual:
-      \_logic_typespec: , line:4:25, endln:4:30
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:4
-    |vpiRefColumnNo:25
-    |vpiRefEndLineNo:4
-    |vpiRefEndColumnNo:30
-  |vpiTypespecMember:
-  \_typespec_member: (c), line:4:46, endln:4:47
-    |vpiParent:
-    \_struct_typespec: (ex_s), line:4:9, endln:4:50
-    |vpiName:c
-    |vpiTypespec:
-    \_ref_typespec: (sbe_s.ex.ex_s.c)
-      |vpiParent:
-      \_typespec_member: (c), line:4:46, endln:4:47
-      |vpiFullName:sbe_s.ex.ex_s.c
-      |vpiActual:
-      \_logic_typespec: , line:4:34, endln:4:45
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:4
-    |vpiRefColumnNo:34
-    |vpiRefEndLineNo:4
-    |vpiRefEndColumnNo:45
-\_logic_typespec: , line:4:25, endln:4:30
-  |vpiParent:
-  \_ref_typespec: (sbe_s.ex.ex_s.v)
-\_logic_typespec: , line:4:34, endln:4:45
-  |vpiParent:
-  \_ref_typespec: (sbe_s.ex.ex_s.c)
-  |vpiRange:
-  \_range: , line:4:40, endln:4:45
-    |vpiParent:
-    \_logic_typespec: , line:4:34, endln:4:45
-    |vpiLeftRange:
-    \_constant: , line:4:41, endln:4:42
-      |vpiParent:
-      \_range: , line:4:40, endln:4:45
-      |vpiDecompile:3
-      |vpiSize:64
-      |UINT:3
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:4:43, endln:4:44
-      |vpiParent:
-      \_range: , line:4:40, endln:4:45
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_logic_typespec: , line:5:34, endln:5:45
-  |vpiParent:
-  \_ref_typespec: (sbe_s.r)
-  |vpiRange:
-  \_range: , line:5:40, endln:5:45
-    |vpiParent:
-    \_logic_typespec: , line:5:34, endln:5:45
-    |vpiLeftRange:
-    \_constant: , line:5:41, endln:5:42
-      |vpiParent:
-      \_range: , line:5:40, endln:5:45
-      |vpiDecompile:7
-      |vpiSize:64
-      |UINT:7
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:5:43, endln:5:44
-      |vpiParent:
-      \_range: , line:5:40, endln:5:45
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
 \_logic_typespec: , line:7:52, endln:7:57
   |vpiParent:
   \_logic_net: (work@top.u_tr.clk), line:7:58, endln:7:61
-\_struct_typespec: (sbe_s), line:5:9, endln:5:50
-  |vpiParent:
-  \_struct_net: (work@top.u_tr.e), line:7:77, endln:7:78
-  |vpiName:sbe_s
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (ex), line:5:30, endln:5:32
-    |vpiParent:
-    \_struct_typespec: (sbe_s), line:5:9, endln:5:50
-    |vpiName:ex
-    |vpiTypespec:
-    \_ref_typespec: (work@top.u_tr.e.sbe_s.ex)
-      |vpiParent:
-      \_typespec_member: (ex), line:5:30, endln:5:32
-      |vpiFullName:work@top.u_tr.e.sbe_s.ex
-      |vpiActual:
-      \_struct_typespec: (ex_s), line:4:9, endln:4:50
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:5
-    |vpiRefColumnNo:25
-    |vpiRefEndLineNo:5
-    |vpiRefEndColumnNo:29
-  |vpiTypespecMember:
-  \_typespec_member: (r), line:5:46, endln:5:47
-    |vpiParent:
-    \_struct_typespec: (sbe_s), line:5:9, endln:5:50
-    |vpiName:r
-    |vpiTypespec:
-    \_ref_typespec: (work@top.u_tr.e.sbe_s.r)
-      |vpiParent:
-      \_typespec_member: (r), line:5:46, endln:5:47
-      |vpiFullName:work@top.u_tr.e.sbe_s.r
-      |vpiActual:
-      \_logic_typespec: , line:5:34, endln:5:45
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:5
-    |vpiRefColumnNo:34
-    |vpiRefEndLineNo:5
-    |vpiRefEndColumnNo:45
-\_struct_typespec: (ex_s), line:4:9, endln:4:50
-  |vpiParent:
-  \_ref_typespec: (work@top.u_tr.e.sbe_s.ex)
-  |vpiName:ex_s
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (v), line:4:31, endln:4:32
-    |vpiParent:
-    \_struct_typespec: (ex_s), line:4:9, endln:4:50
-    |vpiName:v
-    |vpiTypespec:
-    \_ref_typespec: (work@top.u_tr.e.sbe_s.ex.ex_s.v)
-      |vpiParent:
-      \_typespec_member: (v), line:4:31, endln:4:32
-      |vpiFullName:work@top.u_tr.e.sbe_s.ex.ex_s.v
-      |vpiActual:
-      \_logic_typespec: , line:4:25, endln:4:30
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:4
-    |vpiRefColumnNo:25
-    |vpiRefEndLineNo:4
-    |vpiRefEndColumnNo:30
-  |vpiTypespecMember:
-  \_typespec_member: (c), line:4:46, endln:4:47
-    |vpiParent:
-    \_struct_typespec: (ex_s), line:4:9, endln:4:50
-    |vpiName:c
-    |vpiTypespec:
-    \_ref_typespec: (work@top.u_tr.e.sbe_s.ex.ex_s.c)
-      |vpiParent:
-      \_typespec_member: (c), line:4:46, endln:4:47
-      |vpiFullName:work@top.u_tr.e.sbe_s.ex.ex_s.c
-      |vpiActual:
-      \_logic_typespec: , line:4:34, endln:4:45
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:4
-    |vpiRefColumnNo:34
-    |vpiRefEndLineNo:4
-    |vpiRefEndColumnNo:45
-\_logic_typespec: , line:4:25, endln:4:30
-  |vpiParent:
-  \_ref_typespec: (work@top.u_tr.e.sbe_s.ex.ex_s.v)
-\_logic_typespec: , line:4:34, endln:4:45
-  |vpiParent:
-  \_ref_typespec: (work@top.u_tr.e.sbe_s.ex.ex_s.c)
-  |vpiRange:
-  \_range: , line:4:40, endln:4:45
-    |vpiParent:
-    \_logic_typespec: , line:4:34, endln:4:45
-    |vpiLeftRange:
-    \_constant: , line:4:41, endln:4:42
-      |vpiParent:
-      \_range: , line:4:40, endln:4:45
-      |vpiDecompile:3
-      |vpiSize:64
-      |UINT:3
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:4:43, endln:4:44
-      |vpiParent:
-      \_range: , line:4:40, endln:4:45
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_logic_typespec: , line:5:34, endln:5:45
-  |vpiParent:
-  \_ref_typespec: (work@top.u_tr.e.sbe_s.r)
-  |vpiRange:
-  \_range: , line:5:40, endln:5:45
-    |vpiParent:
-    \_logic_typespec: , line:5:34, endln:5:45
-    |vpiLeftRange:
-    \_constant: , line:5:41, endln:5:42
-      |vpiParent:
-      \_range: , line:5:40, endln:5:45
-      |vpiDecompile:7
-      |vpiSize:64
-      |UINT:7
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:5:43, endln:5:44
-      |vpiParent:
-      \_range: , line:5:40, endln:5:45
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
 \_array_typespec: 
-\_struct_typespec: (sbe_s), line:5:9, endln:5:50
-  |vpiParent:
-  \_struct_net: (work@top.u_tr.item), line:9:11, endln:9:15
-  |vpiName:sbe_s
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (ex), line:5:30, endln:5:32
-    |vpiParent:
-    \_struct_typespec: (sbe_s), line:5:9, endln:5:50
-    |vpiName:ex
-    |vpiTypespec:
-    \_ref_typespec: (work@top.u_tr.item.sbe_s.ex)
-      |vpiParent:
-      \_typespec_member: (ex), line:5:30, endln:5:32
-      |vpiFullName:work@top.u_tr.item.sbe_s.ex
-      |vpiActual:
-      \_struct_typespec: (ex_s), line:4:9, endln:4:50
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:5
-    |vpiRefColumnNo:25
-    |vpiRefEndLineNo:5
-    |vpiRefEndColumnNo:29
-  |vpiTypespecMember:
-  \_typespec_member: (r), line:5:46, endln:5:47
-    |vpiParent:
-    \_struct_typespec: (sbe_s), line:5:9, endln:5:50
-    |vpiName:r
-    |vpiTypespec:
-    \_ref_typespec: (work@top.u_tr.item.sbe_s.r)
-      |vpiParent:
-      \_typespec_member: (r), line:5:46, endln:5:47
-      |vpiFullName:work@top.u_tr.item.sbe_s.r
-      |vpiActual:
-      \_logic_typespec: , line:5:34, endln:5:45
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:5
-    |vpiRefColumnNo:34
-    |vpiRefEndLineNo:5
-    |vpiRefEndColumnNo:45
-\_struct_typespec: (ex_s), line:4:9, endln:4:50
-  |vpiParent:
-  \_ref_typespec: (work@top.u_tr.item.sbe_s.ex)
-  |vpiName:ex_s
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (v), line:4:31, endln:4:32
-    |vpiParent:
-    \_struct_typespec: (ex_s), line:4:9, endln:4:50
-    |vpiName:v
-    |vpiTypespec:
-    \_ref_typespec: (work@top.u_tr.item.sbe_s.ex.ex_s.v)
-      |vpiParent:
-      \_typespec_member: (v), line:4:31, endln:4:32
-      |vpiFullName:work@top.u_tr.item.sbe_s.ex.ex_s.v
-      |vpiActual:
-      \_logic_typespec: , line:4:25, endln:4:30
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:4
-    |vpiRefColumnNo:25
-    |vpiRefEndLineNo:4
-    |vpiRefEndColumnNo:30
-  |vpiTypespecMember:
-  \_typespec_member: (c), line:4:46, endln:4:47
-    |vpiParent:
-    \_struct_typespec: (ex_s), line:4:9, endln:4:50
-    |vpiName:c
-    |vpiTypespec:
-    \_ref_typespec: (work@top.u_tr.item.sbe_s.ex.ex_s.c)
-      |vpiParent:
-      \_typespec_member: (c), line:4:46, endln:4:47
-      |vpiFullName:work@top.u_tr.item.sbe_s.ex.ex_s.c
-      |vpiActual:
-      \_logic_typespec: , line:4:34, endln:4:45
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:4
-    |vpiRefColumnNo:34
-    |vpiRefEndLineNo:4
-    |vpiRefEndColumnNo:45
-\_logic_typespec: , line:4:25, endln:4:30
-  |vpiParent:
-  \_ref_typespec: (work@top.u_tr.item.sbe_s.ex.ex_s.v)
-\_logic_typespec: , line:4:34, endln:4:45
-  |vpiParent:
-  \_ref_typespec: (work@top.u_tr.item.sbe_s.ex.ex_s.c)
-  |vpiRange:
-  \_range: , line:4:40, endln:4:45
-    |vpiParent:
-    \_logic_typespec: , line:4:34, endln:4:45
-    |vpiLeftRange:
-    \_constant: , line:4:41, endln:4:42
-      |vpiParent:
-      \_range: , line:4:40, endln:4:45
-      |vpiDecompile:3
-      |vpiSize:64
-      |UINT:3
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:4:43, endln:4:44
-      |vpiParent:
-      \_range: , line:4:40, endln:4:45
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_logic_typespec: , line:5:34, endln:5:45
-  |vpiParent:
-  \_ref_typespec: (work@top.u_tr.item.sbe_s.r)
-  |vpiRange:
-  \_range: , line:5:40, endln:5:45
-    |vpiParent:
-    \_logic_typespec: , line:5:34, endln:5:45
-    |vpiLeftRange:
-    \_constant: , line:5:41, endln:5:42
-      |vpiParent:
-      \_range: , line:5:40, endln:5:45
-      |vpiDecompile:7
-      |vpiSize:64
-      |UINT:7
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:5:43, endln:5:44
-      |vpiParent:
-      \_range: , line:5:40, endln:5:45
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
 \_struct_typespec: (sbe_s), line:5:9, endln:5:50
   |vpiParent:
   \_type_parameter: (work@top.u_sb.entry_t)
@@ -6835,99 +6460,6 @@ design: (work@top)
 \_logic_typespec: , line:36:38, endln:36:43
   |vpiParent:
   \_ref_typespec: (work@top.u_is.u.fwd_t.fwd_t.sbe)
-\_struct_typespec: (fwd_t), line:37:11, endln:37:63
-  |vpiName:fwd_t
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (st), line:37:39, endln:37:41
-    |vpiParent:
-    \_struct_typespec: (fwd_t), line:37:11, endln:37:63
-    |vpiName:st
-    |vpiTypespec:
-    \_ref_typespec: (fwd_t.st)
-      |vpiParent:
-      \_typespec_member: (st), line:37:39, endln:37:41
-      |vpiFullName:fwd_t.st
-      |vpiActual:
-      \_logic_typespec: , line:37:27, endln:37:38
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:37
-    |vpiRefColumnNo:27
-    |vpiRefEndLineNo:37
-    |vpiRefEndColumnNo:38
-  |vpiTypespecMember:
-  \_typespec_member: (sbe), line:37:57, endln:37:60
-    |vpiParent:
-    \_struct_typespec: (fwd_t), line:37:11, endln:37:63
-    |vpiName:sbe
-    |vpiTypespec:
-    \_ref_typespec: (fwd_t.sbe)
-      |vpiParent:
-      \_typespec_member: (sbe), line:37:57, endln:37:60
-      |vpiFullName:fwd_t.sbe
-      |vpiActual:
-      \_logic_typespec: , line:37:43, endln:37:56
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:37
-    |vpiRefColumnNo:43
-    |vpiRefEndLineNo:37
-    |vpiRefEndColumnNo:56
-\_logic_typespec: , line:37:27, endln:37:38
-  |vpiParent:
-  \_ref_typespec: (fwd_t.st)
-  |vpiRange:
-  \_range: , line:37:33, endln:37:38
-    |vpiParent:
-    \_logic_typespec: , line:37:27, endln:37:38
-    |vpiLeftRange:
-    \_constant: , line:37:34, endln:37:35
-      |vpiParent:
-      \_range: , line:37:33, endln:37:38
-      |vpiDecompile:3
-      |vpiSize:64
-      |UINT:3
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:37:36, endln:37:37
-      |vpiParent:
-      \_range: , line:37:33, endln:37:38
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_logic_typespec: , line:37:43, endln:37:56
-  |vpiParent:
-  \_ref_typespec: (fwd_t.sbe)
-  |vpiElemTypespec:
-  \_ref_typespec: (fwd_t.sbe)
-    |vpiParent:
-    \_logic_typespec: , line:37:43, endln:37:56
-    |vpiFullName:fwd_t.sbe
-    |vpiActual:
-    \_logic_typespec: , line:36:38, endln:36:43
-  |vpiRange:
-  \_range: , line:37:51, endln:37:56
-    |vpiParent:
-    \_logic_typespec: , line:37:43, endln:37:56
-    |vpiLeftRange:
-    \_constant: , line:37:52, endln:37:53
-      |vpiParent:
-      \_range: , line:37:51, endln:37:56
-      |vpiDecompile:3
-      |vpiSize:64
-      |UINT:3
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:37:54, endln:37:55
-      |vpiParent:
-      \_range: , line:37:51, endln:37:56
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_logic_typespec: , line:36:38, endln:36:43
-  |vpiParent:
-  \_ref_typespec: (fwd_t.sbe)
 \_logic_typespec: , line:32:67, endln:32:78
   |vpiRange:
   \_range: , line:32:73, endln:32:78
@@ -6949,101 +6481,6 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
-\_struct_typespec: (fwd_t), line:37:11, endln:37:63
-  |vpiParent:
-  \_struct_net: (work@top.u_is.u.f), line:32:57, endln:32:58
-  |vpiName:fwd_t
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (st), line:37:39, endln:37:41
-    |vpiParent:
-    \_struct_typespec: (fwd_t), line:37:11, endln:37:63
-    |vpiName:st
-    |vpiTypespec:
-    \_ref_typespec: (work@top.u_is.u.f.fwd_t.st)
-      |vpiParent:
-      \_typespec_member: (st), line:37:39, endln:37:41
-      |vpiFullName:work@top.u_is.u.f.fwd_t.st
-      |vpiActual:
-      \_logic_typespec: , line:37:27, endln:37:38
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:37
-    |vpiRefColumnNo:27
-    |vpiRefEndLineNo:37
-    |vpiRefEndColumnNo:38
-  |vpiTypespecMember:
-  \_typespec_member: (sbe), line:37:57, endln:37:60
-    |vpiParent:
-    \_struct_typespec: (fwd_t), line:37:11, endln:37:63
-    |vpiName:sbe
-    |vpiTypespec:
-    \_ref_typespec: (work@top.u_is.u.f.fwd_t.sbe)
-      |vpiParent:
-      \_typespec_member: (sbe), line:37:57, endln:37:60
-      |vpiFullName:work@top.u_is.u.f.fwd_t.sbe
-      |vpiActual:
-      \_logic_typespec: , line:37:43, endln:37:56
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:37
-    |vpiRefColumnNo:43
-    |vpiRefEndLineNo:37
-    |vpiRefEndColumnNo:56
-\_logic_typespec: , line:37:27, endln:37:38
-  |vpiParent:
-  \_ref_typespec: (work@top.u_is.u.f.fwd_t.st)
-  |vpiRange:
-  \_range: , line:37:33, endln:37:38
-    |vpiParent:
-    \_logic_typespec: , line:37:27, endln:37:38
-    |vpiLeftRange:
-    \_constant: , line:37:34, endln:37:35
-      |vpiParent:
-      \_range: , line:37:33, endln:37:38
-      |vpiDecompile:3
-      |vpiSize:64
-      |UINT:3
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:37:36, endln:37:37
-      |vpiParent:
-      \_range: , line:37:33, endln:37:38
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_logic_typespec: , line:37:43, endln:37:56
-  |vpiParent:
-  \_ref_typespec: (work@top.u_is.u.f.fwd_t.sbe)
-  |vpiElemTypespec:
-  \_ref_typespec: (work@top.u_is.u.f.fwd_t.sbe)
-    |vpiParent:
-    \_logic_typespec: , line:37:43, endln:37:56
-    |vpiFullName:work@top.u_is.u.f.fwd_t.sbe
-    |vpiActual:
-    \_logic_typespec: , line:36:38, endln:36:43
-  |vpiRange:
-  \_range: , line:37:51, endln:37:56
-    |vpiParent:
-    \_logic_typespec: , line:37:43, endln:37:56
-    |vpiLeftRange:
-    \_constant: , line:37:52, endln:37:53
-      |vpiParent:
-      \_range: , line:37:51, endln:37:56
-      |vpiDecompile:3
-      |vpiSize:64
-      |UINT:3
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:37:54, endln:37:55
-      |vpiParent:
-      \_range: , line:37:51, endln:37:56
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_logic_typespec: , line:36:38, endln:36:43
-  |vpiParent:
-  \_ref_typespec: (work@top.u_is.u.f.fwd_t.sbe)
 \_logic_typespec: , line:32:67, endln:32:78
   |vpiParent:
   \_logic_net: (work@top.u_is.u.o), line:32:79, endln:32:80
@@ -7195,261 +6632,9 @@ design: (work@top)
       |UINT:0
       |vpiConstType:9
 \_logic_typespec: , line:44:11, endln:44:16
-\_struct_typespec: (sbe_s), line:5:9, endln:5:50
-  |vpiName:sbe_s
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (ex), line:5:30, endln:5:32
-    |vpiParent:
-    \_struct_typespec: (sbe_s), line:5:9, endln:5:50
-    |vpiName:ex
-    |vpiTypespec:
-    \_ref_typespec: (sbe_s.ex)
-      |vpiParent:
-      \_typespec_member: (ex), line:5:30, endln:5:32
-      |vpiFullName:sbe_s.ex
-      |vpiActual:
-      \_struct_typespec: (ex_s), line:4:9, endln:4:50
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:5
-    |vpiRefColumnNo:25
-    |vpiRefEndLineNo:5
-    |vpiRefEndColumnNo:29
-  |vpiTypespecMember:
-  \_typespec_member: (r), line:5:46, endln:5:47
-    |vpiParent:
-    \_struct_typespec: (sbe_s), line:5:9, endln:5:50
-    |vpiName:r
-    |vpiTypespec:
-    \_ref_typespec: (sbe_s.r)
-      |vpiParent:
-      \_typespec_member: (r), line:5:46, endln:5:47
-      |vpiFullName:sbe_s.r
-      |vpiActual:
-      \_logic_typespec: , line:5:34, endln:5:45
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:5
-    |vpiRefColumnNo:34
-    |vpiRefEndLineNo:5
-    |vpiRefEndColumnNo:45
-\_struct_typespec: (ex_s), line:4:9, endln:4:50
-  |vpiParent:
-  \_ref_typespec: (sbe_s.ex)
-  |vpiName:ex_s
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (v), line:4:31, endln:4:32
-    |vpiParent:
-    \_struct_typespec: (ex_s), line:4:9, endln:4:50
-    |vpiName:v
-    |vpiTypespec:
-    \_ref_typespec: (sbe_s.ex.ex_s.v)
-      |vpiParent:
-      \_typespec_member: (v), line:4:31, endln:4:32
-      |vpiFullName:sbe_s.ex.ex_s.v
-      |vpiActual:
-      \_logic_typespec: , line:4:25, endln:4:30
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:4
-    |vpiRefColumnNo:25
-    |vpiRefEndLineNo:4
-    |vpiRefEndColumnNo:30
-  |vpiTypespecMember:
-  \_typespec_member: (c), line:4:46, endln:4:47
-    |vpiParent:
-    \_struct_typespec: (ex_s), line:4:9, endln:4:50
-    |vpiName:c
-    |vpiTypespec:
-    \_ref_typespec: (sbe_s.ex.ex_s.c)
-      |vpiParent:
-      \_typespec_member: (c), line:4:46, endln:4:47
-      |vpiFullName:sbe_s.ex.ex_s.c
-      |vpiActual:
-      \_logic_typespec: , line:4:34, endln:4:45
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:4
-    |vpiRefColumnNo:34
-    |vpiRefEndLineNo:4
-    |vpiRefEndColumnNo:45
-\_logic_typespec: , line:4:25, endln:4:30
-  |vpiParent:
-  \_ref_typespec: (sbe_s.ex.ex_s.v)
-\_logic_typespec: , line:4:34, endln:4:45
-  |vpiParent:
-  \_ref_typespec: (sbe_s.ex.ex_s.c)
-  |vpiRange:
-  \_range: , line:4:40, endln:4:45
-    |vpiParent:
-    \_logic_typespec: , line:4:34, endln:4:45
-    |vpiLeftRange:
-    \_constant: , line:4:41, endln:4:42
-      |vpiParent:
-      \_range: , line:4:40, endln:4:45
-      |vpiDecompile:3
-      |vpiSize:64
-      |UINT:3
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:4:43, endln:4:44
-      |vpiParent:
-      \_range: , line:4:40, endln:4:45
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_logic_typespec: , line:5:34, endln:5:45
-  |vpiParent:
-  \_ref_typespec: (sbe_s.r)
-  |vpiRange:
-  \_range: , line:5:40, endln:5:45
-    |vpiParent:
-    \_logic_typespec: , line:5:34, endln:5:45
-    |vpiLeftRange:
-    \_constant: , line:5:41, endln:5:42
-      |vpiParent:
-      \_range: , line:5:40, endln:5:45
-      |vpiDecompile:7
-      |vpiSize:64
-      |UINT:7
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:5:43, endln:5:44
-      |vpiParent:
-      \_range: , line:5:40, endln:5:45
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
 \_logic_typespec: , line:44:11, endln:44:16
   |vpiParent:
   \_logic_net: (work@top.u_tlb.hit), line:44:17, endln:44:20
-\_struct_typespec: (sbe_s), line:5:9, endln:5:50
-  |vpiParent:
-  \_struct_net: (work@top.u_tlb.c), line:44:35, endln:44:36
-  |vpiName:sbe_s
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (ex), line:5:30, endln:5:32
-    |vpiParent:
-    \_struct_typespec: (sbe_s), line:5:9, endln:5:50
-    |vpiName:ex
-    |vpiTypespec:
-    \_ref_typespec: (work@top.u_tlb.c.sbe_s.ex)
-      |vpiParent:
-      \_typespec_member: (ex), line:5:30, endln:5:32
-      |vpiFullName:work@top.u_tlb.c.sbe_s.ex
-      |vpiActual:
-      \_struct_typespec: (ex_s), line:4:9, endln:4:50
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:5
-    |vpiRefColumnNo:25
-    |vpiRefEndLineNo:5
-    |vpiRefEndColumnNo:29
-  |vpiTypespecMember:
-  \_typespec_member: (r), line:5:46, endln:5:47
-    |vpiParent:
-    \_struct_typespec: (sbe_s), line:5:9, endln:5:50
-    |vpiName:r
-    |vpiTypespec:
-    \_ref_typespec: (work@top.u_tlb.c.sbe_s.r)
-      |vpiParent:
-      \_typespec_member: (r), line:5:46, endln:5:47
-      |vpiFullName:work@top.u_tlb.c.sbe_s.r
-      |vpiActual:
-      \_logic_typespec: , line:5:34, endln:5:45
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:5
-    |vpiRefColumnNo:34
-    |vpiRefEndLineNo:5
-    |vpiRefEndColumnNo:45
-\_struct_typespec: (ex_s), line:4:9, endln:4:50
-  |vpiParent:
-  \_ref_typespec: (work@top.u_tlb.c.sbe_s.ex)
-  |vpiName:ex_s
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (v), line:4:31, endln:4:32
-    |vpiParent:
-    \_struct_typespec: (ex_s), line:4:9, endln:4:50
-    |vpiName:v
-    |vpiTypespec:
-    \_ref_typespec: (work@top.u_tlb.c.sbe_s.ex.ex_s.v)
-      |vpiParent:
-      \_typespec_member: (v), line:4:31, endln:4:32
-      |vpiFullName:work@top.u_tlb.c.sbe_s.ex.ex_s.v
-      |vpiActual:
-      \_logic_typespec: , line:4:25, endln:4:30
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:4
-    |vpiRefColumnNo:25
-    |vpiRefEndLineNo:4
-    |vpiRefEndColumnNo:30
-  |vpiTypespecMember:
-  \_typespec_member: (c), line:4:46, endln:4:47
-    |vpiParent:
-    \_struct_typespec: (ex_s), line:4:9, endln:4:50
-    |vpiName:c
-    |vpiTypespec:
-    \_ref_typespec: (work@top.u_tlb.c.sbe_s.ex.ex_s.c)
-      |vpiParent:
-      \_typespec_member: (c), line:4:46, endln:4:47
-      |vpiFullName:work@top.u_tlb.c.sbe_s.ex.ex_s.c
-      |vpiActual:
-      \_logic_typespec: , line:4:34, endln:4:45
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:4
-    |vpiRefColumnNo:34
-    |vpiRefEndLineNo:4
-    |vpiRefEndColumnNo:45
-\_logic_typespec: , line:4:25, endln:4:30
-  |vpiParent:
-  \_ref_typespec: (work@top.u_tlb.c.sbe_s.ex.ex_s.v)
-\_logic_typespec: , line:4:34, endln:4:45
-  |vpiParent:
-  \_ref_typespec: (work@top.u_tlb.c.sbe_s.ex.ex_s.c)
-  |vpiRange:
-  \_range: , line:4:40, endln:4:45
-    |vpiParent:
-    \_logic_typespec: , line:4:34, endln:4:45
-    |vpiLeftRange:
-    \_constant: , line:4:41, endln:4:42
-      |vpiParent:
-      \_range: , line:4:40, endln:4:45
-      |vpiDecompile:3
-      |vpiSize:64
-      |UINT:3
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:4:43, endln:4:44
-      |vpiParent:
-      \_range: , line:4:40, endln:4:45
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_logic_typespec: , line:5:34, endln:5:45
-  |vpiParent:
-  \_ref_typespec: (work@top.u_tlb.c.sbe_s.r)
-  |vpiRange:
-  \_range: , line:5:40, endln:5:45
-    |vpiParent:
-    \_logic_typespec: , line:5:34, endln:5:45
-    |vpiLeftRange:
-    \_constant: , line:5:41, endln:5:42
-      |vpiParent:
-      \_range: , line:5:40, endln:5:45
-      |vpiDecompile:7
-      |vpiSize:64
-      |UINT:7
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:5:43, endln:5:44
-      |vpiParent:
-      \_range: , line:5:40, endln:5:45
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
 \_packed_array_typespec: , line:45:3, endln:45:16
   |vpiRange:
   \_range: , line:45:52, endln:45:59
@@ -7579,139 +6764,12 @@ design: (work@top)
       \_typespec_member: (pte), line:46:25, endln:46:28
       |vpiFullName:pte
       |vpiActual:
-      \_struct_typespec: (sbe_s), line:5:9, endln:5:50
+      \_logic_typespec: , line:43:67, endln:43:72
     |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
     |vpiRefLineNo:46
     |vpiRefColumnNo:19
     |vpiRefEndLineNo:46
     |vpiRefEndColumnNo:24
-\_struct_typespec: (sbe_s), line:5:9, endln:5:50
-  |vpiParent:
-  \_typespec_member: (pte), line:46:25, endln:46:28
-  |vpiName:sbe_s
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (ex), line:5:30, endln:5:32
-    |vpiParent:
-    \_struct_typespec: (sbe_s), line:5:9, endln:5:50
-    |vpiName:ex
-    |vpiTypespec:
-    \_ref_typespec: (pte.sbe_s.ex)
-      |vpiParent:
-      \_typespec_member: (ex), line:5:30, endln:5:32
-      |vpiFullName:pte.sbe_s.ex
-      |vpiActual:
-      \_struct_typespec: (ex_s), line:4:9, endln:4:50
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:5
-    |vpiRefColumnNo:25
-    |vpiRefEndLineNo:5
-    |vpiRefEndColumnNo:29
-  |vpiTypespecMember:
-  \_typespec_member: (r), line:5:46, endln:5:47
-    |vpiParent:
-    \_struct_typespec: (sbe_s), line:5:9, endln:5:50
-    |vpiName:r
-    |vpiTypespec:
-    \_ref_typespec: (pte.sbe_s.r)
-      |vpiParent:
-      \_typespec_member: (r), line:5:46, endln:5:47
-      |vpiFullName:pte.sbe_s.r
-      |vpiActual:
-      \_logic_typespec: , line:5:34, endln:5:45
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:5
-    |vpiRefColumnNo:34
-    |vpiRefEndLineNo:5
-    |vpiRefEndColumnNo:45
-\_struct_typespec: (ex_s), line:4:9, endln:4:50
-  |vpiParent:
-  \_ref_typespec: (pte.sbe_s.ex)
-  |vpiName:ex_s
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (v), line:4:31, endln:4:32
-    |vpiParent:
-    \_struct_typespec: (ex_s), line:4:9, endln:4:50
-    |vpiName:v
-    |vpiTypespec:
-    \_ref_typespec: (pte.sbe_s.ex.ex_s.v)
-      |vpiParent:
-      \_typespec_member: (v), line:4:31, endln:4:32
-      |vpiFullName:pte.sbe_s.ex.ex_s.v
-      |vpiActual:
-      \_logic_typespec: , line:4:25, endln:4:30
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:4
-    |vpiRefColumnNo:25
-    |vpiRefEndLineNo:4
-    |vpiRefEndColumnNo:30
-  |vpiTypespecMember:
-  \_typespec_member: (c), line:4:46, endln:4:47
-    |vpiParent:
-    \_struct_typespec: (ex_s), line:4:9, endln:4:50
-    |vpiName:c
-    |vpiTypespec:
-    \_ref_typespec: (pte.sbe_s.ex.ex_s.c)
-      |vpiParent:
-      \_typespec_member: (c), line:4:46, endln:4:47
-      |vpiFullName:pte.sbe_s.ex.ex_s.c
-      |vpiActual:
-      \_logic_typespec: , line:4:34, endln:4:45
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv
-    |vpiRefLineNo:4
-    |vpiRefColumnNo:34
-    |vpiRefEndLineNo:4
-    |vpiRefEndColumnNo:45
-\_logic_typespec: , line:4:25, endln:4:30
-  |vpiParent:
-  \_ref_typespec: (pte.sbe_s.ex.ex_s.v)
-\_logic_typespec: , line:4:34, endln:4:45
-  |vpiParent:
-  \_ref_typespec: (pte.sbe_s.ex.ex_s.c)
-  |vpiRange:
-  \_range: , line:4:40, endln:4:45
-    |vpiParent:
-    \_logic_typespec: , line:4:34, endln:4:45
-    |vpiLeftRange:
-    \_constant: , line:4:41, endln:4:42
-      |vpiParent:
-      \_range: , line:4:40, endln:4:45
-      |vpiDecompile:3
-      |vpiSize:64
-      |UINT:3
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:4:43, endln:4:44
-      |vpiParent:
-      \_range: , line:4:40, endln:4:45
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_logic_typespec: , line:5:34, endln:5:45
-  |vpiParent:
-  \_ref_typespec: (pte.sbe_s.r)
-  |vpiRange:
-  \_range: , line:5:40, endln:5:45
-    |vpiParent:
-    \_logic_typespec: , line:5:34, endln:5:45
-    |vpiLeftRange:
-    \_constant: , line:5:41, endln:5:42
-      |vpiParent:
-      \_range: , line:5:40, endln:5:45
-      |vpiDecompile:7
-      |vpiSize:64
-      |UINT:7
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:5:43, endln:5:44
-      |vpiParent:
-      \_range: , line:5:40, endln:5:45
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
 \_struct_typespec: (ex_s), line:4:9, endln:4:50
   |vpiParent:
   \_type_parameter: (work@top.u_dec.it)

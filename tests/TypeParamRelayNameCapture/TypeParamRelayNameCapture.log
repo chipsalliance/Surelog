@@ -605,57 +605,59 @@ AST_DEBUG_END
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 always                                                 1
 assignment                                             1
-constant                                             118
+constant                                              82
 cont_assign                                            4
 design                                                 1
 event_control                                          1
 int_typespec                                           2
 logic_net                                             27
-logic_typespec                                        58
+logic_typespec                                        40
 module_inst                                           14
-operation                                             25
+operation                                             16
 packed_array_typespec                                  1
 param_assign                                           2
 parameter                                              2
 port                                                  38
-range                                                 51
+range                                                 33
 ref_module                                             3
-ref_obj                                               82
-ref_typespec                                          90
+ref_obj                                               73
+ref_typespec                                          72
 string_typespec                                        6
-struct_net                                             7
-struct_typespec                                       12
+struct_net                                             2
+struct_typespec                                        3
+struct_var                                             5
 tagged_pattern                                         6
 type_parameter                                         6
-typespec_member                                       24
+typespec_member                                        6
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 always                                                 2
 assignment                                             2
-constant                                             118
+constant                                              82
 cont_assign                                            7
 design                                                 1
 event_control                                          2
 int_typespec                                           2
 logic_net                                             27
-logic_typespec                                        58
+logic_typespec                                        40
 module_inst                                           14
-operation                                             27
+operation                                             18
 packed_array_typespec                                  1
 param_assign                                           2
 parameter                                              2
 port                                                  52
-range                                                 51
+range                                                 33
 ref_module                                             3
-ref_obj                                              116
-ref_typespec                                         104
+ref_obj                                              107
+ref_typespec                                          86
 string_typespec                                        6
-struct_net                                             7
-struct_typespec                                       12
+struct_net                                             2
+struct_typespec                                        3
+struct_var                                             5
 tagged_pattern                                         6
 type_parameter                                         6
-typespec_member                                       24
+typespec_member                                        6
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/TypeParamRelayNameCapture/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/TypeParamRelayNameCapture/slpp_all/checker/surelog.chk.html ...
@@ -1981,6 +1983,34 @@ design: (work@dut)
       \_module_inst: work@slave (work@dut.u), file:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv, line:28:3, endln:28:71
       |vpiName:u
       |vpiFullName:work@dut.u.u
+      |vpiVariables:
+      \_struct_var: (work@dut.u.u.d_i), line:15:76, endln:15:79
+        |vpiParent:
+        \_module_inst: work@mid (work@dut.u.u), file:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv, line:23:3, endln:23:62
+        |vpiTypespec:
+        \_ref_typespec: (work@dut.u.u.d_i)
+          |vpiParent:
+          \_struct_var: (work@dut.u.u.d_i), line:15:76, endln:15:79
+          |vpiFullName:work@dut.u.u.d_i
+          |vpiActual:
+          \_struct_typespec: (r_t), line:20:11, endln:20:59
+        |vpiName:d_i
+        |vpiFullName:work@dut.u.u.d_i
+        |vpiVisibility:1
+      |vpiVariables:
+      \_struct_var: (work@dut.u.u.d_o), line:15:95, endln:15:98
+        |vpiParent:
+        \_module_inst: work@mid (work@dut.u.u), file:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv, line:23:3, endln:23:62
+        |vpiTypespec:
+        \_ref_typespec: (work@dut.u.u.d_o)
+          |vpiParent:
+          \_struct_var: (work@dut.u.u.d_o), line:15:95, endln:15:98
+          |vpiFullName:work@dut.u.u.d_o
+          |vpiActual:
+          \_struct_typespec: (r_t), line:20:11, endln:20:59
+        |vpiName:d_o
+        |vpiFullName:work@dut.u.u.d_o
+        |vpiVisibility:1
       |vpiParameter:
       \_type_parameter: (work@dut.u.u.data_t)
         |vpiParent:
@@ -2011,32 +2041,6 @@ design: (work@dut)
         |vpiName:clk
         |vpiFullName:work@dut.u.u.clk
         |vpiNetType:36
-      |vpiNet:
-      \_struct_net: (work@dut.u.u.d_i), line:15:76, endln:15:79
-        |vpiParent:
-        \_module_inst: work@mid (work@dut.u.u), file:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv, line:23:3, endln:23:62
-        |vpiTypespec:
-        \_ref_typespec: (work@dut.u.u.d_i)
-          |vpiParent:
-          \_struct_net: (work@dut.u.u.d_i), line:15:76, endln:15:79
-          |vpiFullName:work@dut.u.u.d_i
-          |vpiActual:
-          \_struct_typespec: (r_t), line:20:11, endln:20:59
-        |vpiName:d_i
-        |vpiFullName:work@dut.u.u.d_i
-      |vpiNet:
-      \_struct_net: (work@dut.u.u.d_o), line:15:95, endln:15:98
-        |vpiParent:
-        \_module_inst: work@mid (work@dut.u.u), file:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv, line:23:3, endln:23:62
-        |vpiTypespec:
-        \_ref_typespec: (work@dut.u.u.d_o)
-          |vpiParent:
-          \_struct_net: (work@dut.u.u.d_o), line:15:95, endln:15:98
-          |vpiFullName:work@dut.u.u.d_o
-          |vpiActual:
-          \_struct_typespec: (r_t), line:20:11, endln:20:59
-        |vpiName:d_o
-        |vpiFullName:work@dut.u.u.d_o
       |vpiInstance:
       \_module_inst: work@slave (work@dut.u), file:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv, line:28:3, endln:28:71
       |vpiPort:
@@ -2091,14 +2095,14 @@ design: (work@dut)
           |vpiName:d_i
           |vpiFullName:work@dut.u.u.d_i
           |vpiActual:
-          \_struct_net: (work@dut.u.u.d_i), line:15:76, endln:15:79
+          \_struct_var: (work@dut.u.u.d_i), line:15:76, endln:15:79
         |vpiTypedef:
         \_ref_typespec: (work@dut.u.u.d_i)
           |vpiParent:
           \_port: (d_i), line:15:76, endln:15:79
           |vpiFullName:work@dut.u.u.d_i
           |vpiActual:
-          \_struct_typespec: (r_t), line:20:11, endln:20:59
+          \_logic_typespec: , line:15:38, endln:15:43
         |vpiInstance:
         \_module_inst: work@mid (work@dut.u.u), file:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv, line:23:3, endln:23:62
       |vpiPort:
@@ -2122,14 +2126,14 @@ design: (work@dut)
           |vpiName:d_o
           |vpiFullName:work@dut.u.u.d_o
           |vpiActual:
-          \_struct_net: (work@dut.u.u.d_o), line:15:95, endln:15:98
+          \_struct_var: (work@dut.u.u.d_o), line:15:95, endln:15:98
         |vpiTypedef:
         \_ref_typespec: (work@dut.u.u.d_o)
           |vpiParent:
           \_port: (d_o), line:15:95, endln:15:98
           |vpiFullName:work@dut.u.u.d_o
           |vpiActual:
-          \_struct_typespec: (r_t), line:20:11, endln:20:59
+          \_logic_typespec: , line:15:38, endln:15:43
         |vpiInstance:
         \_module_inst: work@mid (work@dut.u.u), file:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv, line:23:3, endln:23:62
       |vpiModule:
@@ -2138,6 +2142,48 @@ design: (work@dut)
         \_module_inst: work@mid (work@dut.u.u), file:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv, line:23:3, endln:23:62
         |vpiName:u
         |vpiFullName:work@dut.u.u.u
+        |vpiVariables:
+        \_struct_var: (work@dut.u.u.u.d_i), line:10:77, endln:10:80
+          |vpiParent:
+          \_module_inst: work@leaf (work@dut.u.u.u), file:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv, line:16:3, endln:16:63
+          |vpiTypespec:
+          \_ref_typespec: (work@dut.u.u.u.d_i)
+            |vpiParent:
+            \_struct_var: (work@dut.u.u.u.d_i), line:10:77, endln:10:80
+            |vpiFullName:work@dut.u.u.u.d_i
+            |vpiActual:
+            \_struct_typespec: (r_t), line:20:11, endln:20:59
+          |vpiName:d_i
+          |vpiFullName:work@dut.u.u.u.d_i
+          |vpiVisibility:1
+        |vpiVariables:
+        \_struct_var: (work@dut.u.u.u.d_o), line:10:96, endln:10:99
+          |vpiParent:
+          \_module_inst: work@leaf (work@dut.u.u.u), file:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv, line:16:3, endln:16:63
+          |vpiTypespec:
+          \_ref_typespec: (work@dut.u.u.u.d_o)
+            |vpiParent:
+            \_struct_var: (work@dut.u.u.u.d_o), line:10:96, endln:10:99
+            |vpiFullName:work@dut.u.u.u.d_o
+            |vpiActual:
+            \_struct_typespec: (r_t), line:20:11, endln:20:59
+          |vpiName:d_o
+          |vpiFullName:work@dut.u.u.u.d_o
+          |vpiVisibility:1
+        |vpiVariables:
+        \_struct_var: (work@dut.u.u.u.q), line:11:10, endln:11:11
+          |vpiParent:
+          \_module_inst: work@leaf (work@dut.u.u.u), file:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv, line:16:3, endln:16:63
+          |vpiTypespec:
+          \_ref_typespec: (work@dut.u.u.u.q)
+            |vpiParent:
+            \_struct_var: (work@dut.u.u.u.q), line:11:10, endln:11:11
+            |vpiFullName:work@dut.u.u.u.q
+            |vpiActual:
+            \_struct_typespec: (r_t), line:20:11, endln:20:59
+          |vpiName:q
+          |vpiFullName:work@dut.u.u.u.q
+          |vpiVisibility:1
         |vpiParameter:
         \_type_parameter: (work@dut.u.u.u.data_t)
           |vpiParent:
@@ -2168,45 +2214,6 @@ design: (work@dut)
           |vpiName:clk
           |vpiFullName:work@dut.u.u.u.clk
           |vpiNetType:36
-        |vpiNet:
-        \_struct_net: (work@dut.u.u.u.d_i), line:10:77, endln:10:80
-          |vpiParent:
-          \_module_inst: work@leaf (work@dut.u.u.u), file:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv, line:16:3, endln:16:63
-          |vpiTypespec:
-          \_ref_typespec: (work@dut.u.u.u.d_i)
-            |vpiParent:
-            \_struct_net: (work@dut.u.u.u.d_i), line:10:77, endln:10:80
-            |vpiFullName:work@dut.u.u.u.d_i
-            |vpiActual:
-            \_struct_typespec: (r_t), line:20:11, endln:20:59
-          |vpiName:d_i
-          |vpiFullName:work@dut.u.u.u.d_i
-        |vpiNet:
-        \_struct_net: (work@dut.u.u.u.d_o), line:10:96, endln:10:99
-          |vpiParent:
-          \_module_inst: work@leaf (work@dut.u.u.u), file:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv, line:16:3, endln:16:63
-          |vpiTypespec:
-          \_ref_typespec: (work@dut.u.u.u.d_o)
-            |vpiParent:
-            \_struct_net: (work@dut.u.u.u.d_o), line:10:96, endln:10:99
-            |vpiFullName:work@dut.u.u.u.d_o
-            |vpiActual:
-            \_struct_typespec: (r_t), line:20:11, endln:20:59
-          |vpiName:d_o
-          |vpiFullName:work@dut.u.u.u.d_o
-        |vpiNet:
-        \_struct_net: (work@dut.u.u.u.q), line:11:10, endln:11:11
-          |vpiParent:
-          \_module_inst: work@leaf (work@dut.u.u.u), file:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv, line:16:3, endln:16:63
-          |vpiTypespec:
-          \_ref_typespec: (work@dut.u.u.u.q)
-            |vpiParent:
-            \_struct_net: (work@dut.u.u.u.q), line:11:10, endln:11:11
-            |vpiFullName:work@dut.u.u.u.q
-            |vpiActual:
-            \_struct_typespec: (r_t), line:20:11, endln:20:59
-          |vpiName:q
-          |vpiFullName:work@dut.u.u.u.q
         |vpiInstance:
         \_module_inst: work@mid (work@dut.u.u), file:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv, line:23:3, endln:23:62
         |vpiPort:
@@ -2253,7 +2260,7 @@ design: (work@dut)
             |vpiName:d_i
             |vpiFullName:work@dut.u.u.d_i
             |vpiActual:
-            \_struct_net: (work@dut.u.u.d_i), line:15:76, endln:15:79
+            \_struct_var: (work@dut.u.u.d_i), line:15:76, endln:15:79
           |vpiLowConn:
           \_ref_obj: (work@dut.u.u.u.d_i), line:16:42, endln:16:45
             |vpiParent:
@@ -2261,14 +2268,14 @@ design: (work@dut)
             |vpiName:d_i
             |vpiFullName:work@dut.u.u.u.d_i
             |vpiActual:
-            \_struct_net: (work@dut.u.u.u.d_i), line:10:77, endln:10:80
+            \_struct_var: (work@dut.u.u.u.d_i), line:10:77, endln:10:80
           |vpiTypedef:
           \_ref_typespec: (work@dut.u.u.u.d_i)
             |vpiParent:
             \_port: (d_i), line:10:77, endln:10:80
             |vpiFullName:work@dut.u.u.u.d_i
             |vpiActual:
-            \_struct_typespec: (r_t), line:20:11, endln:20:59
+            \_logic_typespec: , line:10:39, endln:10:44
           |vpiInstance:
           \_module_inst: work@leaf (work@dut.u.u.u), file:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv, line:16:3, endln:16:63
         |vpiPort:
@@ -2284,7 +2291,7 @@ design: (work@dut)
             |vpiName:d_o
             |vpiFullName:work@dut.u.u.d_o
             |vpiActual:
-            \_struct_net: (work@dut.u.u.d_o), line:15:95, endln:15:98
+            \_struct_var: (work@dut.u.u.d_o), line:15:95, endln:15:98
           |vpiLowConn:
           \_ref_obj: (work@dut.u.u.u.d_o), line:16:53, endln:16:56
             |vpiParent:
@@ -2292,14 +2299,14 @@ design: (work@dut)
             |vpiName:d_o
             |vpiFullName:work@dut.u.u.u.d_o
             |vpiActual:
-            \_struct_net: (work@dut.u.u.u.d_o), line:10:96, endln:10:99
+            \_struct_var: (work@dut.u.u.u.d_o), line:10:96, endln:10:99
           |vpiTypedef:
           \_ref_typespec: (work@dut.u.u.u.d_o)
             |vpiParent:
             \_port: (d_o), line:10:96, endln:10:99
             |vpiFullName:work@dut.u.u.u.d_o
             |vpiActual:
-            \_struct_typespec: (r_t), line:20:11, endln:20:59
+            \_logic_typespec: , line:10:39, endln:10:44
           |vpiInstance:
           \_module_inst: work@leaf (work@dut.u.u.u), file:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv, line:16:3, endln:16:63
         |vpiProcess:
@@ -2335,7 +2342,7 @@ design: (work@dut)
                 |vpiName:d_i
                 |vpiFullName:work@dut.u.u.u.d_i
                 |vpiActual:
-                \_struct_net: (work@dut.u.u.u.d_i), line:10:77, endln:10:80
+                \_struct_var: (work@dut.u.u.u.d_i), line:10:77, endln:10:80
               |vpiLhs:
               \_ref_obj: (work@dut.u.u.u.q), line:12:28, endln:12:29
                 |vpiParent:
@@ -2343,7 +2350,7 @@ design: (work@dut)
                 |vpiName:q
                 |vpiFullName:work@dut.u.u.u.q
                 |vpiActual:
-                \_struct_net: (work@dut.u.u.u.q), line:11:10, endln:11:11
+                \_struct_var: (work@dut.u.u.u.q), line:11:10, endln:11:11
           |vpiAlwaysType:3
         |vpiContAssign:
         \_cont_assign: , line:13:10, endln:13:17
@@ -2356,7 +2363,7 @@ design: (work@dut)
             |vpiName:q
             |vpiFullName:work@dut.u.u.u.q
             |vpiActual:
-            \_struct_net: (work@dut.u.u.u.q), line:11:10, endln:11:11
+            \_struct_var: (work@dut.u.u.u.q), line:11:10, endln:11:11
           |vpiLhs:
           \_ref_obj: (work@dut.u.u.u.d_o), line:13:10, endln:13:13
             |vpiParent:
@@ -2364,7 +2371,7 @@ design: (work@dut)
             |vpiName:d_o
             |vpiFullName:work@dut.u.u.u.d_o
             |vpiActual:
-            \_struct_net: (work@dut.u.u.u.d_o), line:10:96, endln:10:99
+            \_struct_var: (work@dut.u.u.u.d_o), line:10:96, endln:10:99
     |vpiContAssign:
     \_cont_assign: , line:22:10, endln:22:36
       |vpiParent:
@@ -2889,204 +2896,10 @@ design: (work@dut)
       |UINT:0
       |vpiConstType:9
 \_logic_typespec: , line:15:52, endln:15:57
-\_struct_typespec: (r_t), line:20:11, endln:20:59
-  |vpiName:r_t
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (data), line:20:34, endln:20:38
-    |vpiParent:
-    \_struct_typespec: (r_t), line:20:11, endln:20:59
-    |vpiName:data
-    |vpiTypespec:
-    \_ref_typespec: (r_t.data)
-      |vpiParent:
-      \_typespec_member: (data), line:20:34, endln:20:38
-      |vpiFullName:r_t.data
-      |vpiActual:
-      \_logic_typespec: , line:18:71, endln:18:84
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv
-    |vpiRefLineNo:20
-    |vpiRefColumnNo:27
-    |vpiRefEndLineNo:20
-    |vpiRefEndColumnNo:33
-  |vpiTypespecMember:
-  \_typespec_member: (resp), line:20:52, endln:20:56
-    |vpiParent:
-    \_struct_typespec: (r_t), line:20:11, endln:20:59
-    |vpiName:resp
-    |vpiTypespec:
-    \_ref_typespec: (r_t.resp)
-      |vpiParent:
-      \_typespec_member: (resp), line:20:52, endln:20:56
-      |vpiFullName:r_t.resp
-      |vpiActual:
-      \_logic_typespec: , line:20:40, endln:20:51
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv
-    |vpiRefLineNo:20
-    |vpiRefColumnNo:40
-    |vpiRefEndLineNo:20
-    |vpiRefEndColumnNo:51
-\_logic_typespec: , line:18:71, endln:18:84
-  |vpiParent:
-  \_ref_typespec: (r_t.data)
-  |vpiRange:
-  \_range: , line:18:77, endln:18:84
-    |vpiParent:
-    \_logic_typespec: , line:18:71, endln:18:84
-    |vpiLeftRange:
-    \_operation: , line:18:78, endln:18:81
-      |vpiParent:
-      \_range: , line:18:77, endln:18:84
-      |vpiOpType:11
-      |vpiOperand:
-      \_ref_obj: (r_t.data.W), line:18:78, endln:18:79
-        |vpiParent:
-        \_operation: , line:18:78, endln:18:81
-        |vpiName:W
-        |vpiFullName:r_t.data.W
-        |vpiActual:
-        \_parameter: (work@dut.u.W), line:18:39, endln:18:40
-      |vpiOperand:
-      \_constant: , line:18:80, endln:18:81
-        |vpiParent:
-        \_operation: , line:18:78, endln:18:81
-        |vpiDecompile:1
-        |vpiSize:64
-        |UINT:1
-        |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:18:82, endln:18:83
-      |vpiParent:
-      \_range: , line:18:77, endln:18:84
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_logic_typespec: , line:20:40, endln:20:51
-  |vpiParent:
-  \_ref_typespec: (r_t.resp)
-  |vpiRange:
-  \_range: , line:20:46, endln:20:51
-    |vpiParent:
-    \_logic_typespec: , line:20:40, endln:20:51
-    |vpiLeftRange:
-    \_constant: , line:20:47, endln:20:48
-      |vpiParent:
-      \_range: , line:20:46, endln:20:51
-      |vpiDecompile:1
-      |vpiSize:64
-      |UINT:1
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:20:49, endln:20:50
-      |vpiParent:
-      \_range: , line:20:46, endln:20:51
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_struct_typespec: (r_t), line:20:11, endln:20:59
-  |vpiName:r_t
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (data), line:20:34, endln:20:38
-    |vpiParent:
-    \_struct_typespec: (r_t), line:20:11, endln:20:59
-    |vpiName:data
-    |vpiTypespec:
-    \_ref_typespec: (r_t.data)
-      |vpiParent:
-      \_typespec_member: (data), line:20:34, endln:20:38
-      |vpiFullName:r_t.data
-      |vpiActual:
-      \_logic_typespec: , line:18:71, endln:18:84
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv
-    |vpiRefLineNo:20
-    |vpiRefColumnNo:27
-    |vpiRefEndLineNo:20
-    |vpiRefEndColumnNo:33
-  |vpiTypespecMember:
-  \_typespec_member: (resp), line:20:52, endln:20:56
-    |vpiParent:
-    \_struct_typespec: (r_t), line:20:11, endln:20:59
-    |vpiName:resp
-    |vpiTypespec:
-    \_ref_typespec: (r_t.resp)
-      |vpiParent:
-      \_typespec_member: (resp), line:20:52, endln:20:56
-      |vpiFullName:r_t.resp
-      |vpiActual:
-      \_logic_typespec: , line:20:40, endln:20:51
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv
-    |vpiRefLineNo:20
-    |vpiRefColumnNo:40
-    |vpiRefEndLineNo:20
-    |vpiRefEndColumnNo:51
-\_logic_typespec: , line:18:71, endln:18:84
-  |vpiParent:
-  \_ref_typespec: (r_t.data)
-  |vpiRange:
-  \_range: , line:18:77, endln:18:84
-    |vpiParent:
-    \_logic_typespec: , line:18:71, endln:18:84
-    |vpiLeftRange:
-    \_operation: , line:18:78, endln:18:81
-      |vpiParent:
-      \_range: , line:18:77, endln:18:84
-      |vpiOpType:11
-      |vpiOperand:
-      \_ref_obj: (r_t.data.W), line:18:78, endln:18:79
-        |vpiParent:
-        \_operation: , line:18:78, endln:18:81
-        |vpiName:W
-        |vpiFullName:r_t.data.W
-        |vpiActual:
-        \_parameter: (work@dut.u.W), line:18:39, endln:18:40
-      |vpiOperand:
-      \_constant: , line:18:80, endln:18:81
-        |vpiParent:
-        \_operation: , line:18:78, endln:18:81
-        |vpiDecompile:1
-        |vpiSize:64
-        |UINT:1
-        |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:18:82, endln:18:83
-      |vpiParent:
-      \_range: , line:18:77, endln:18:84
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_logic_typespec: , line:20:40, endln:20:51
-  |vpiParent:
-  \_ref_typespec: (r_t.resp)
-  |vpiRange:
-  \_range: , line:20:46, endln:20:51
-    |vpiParent:
-    \_logic_typespec: , line:20:40, endln:20:51
-    |vpiLeftRange:
-    \_constant: , line:20:47, endln:20:48
-      |vpiParent:
-      \_range: , line:20:46, endln:20:51
-      |vpiDecompile:1
-      |vpiSize:64
-      |UINT:1
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:20:49, endln:20:50
-      |vpiParent:
-      \_range: , line:20:46, endln:20:51
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
 \_logic_typespec: , line:15:52, endln:15:57
   |vpiParent:
   \_logic_net: (work@dut.u.u.clk), line:15:58, endln:15:61
 \_struct_typespec: (r_t), line:20:11, endln:20:59
-  |vpiParent:
-  \_struct_net: (work@dut.u.u.d_i), line:15:76, endln:15:79
   |vpiName:r_t
   |vpiPacked:1
   |vpiTypespecMember:
@@ -3095,10 +2908,10 @@ design: (work@dut)
     \_struct_typespec: (r_t), line:20:11, endln:20:59
     |vpiName:data
     |vpiTypespec:
-    \_ref_typespec: (work@dut.u.u.d_i.r_t.data)
+    \_ref_typespec: (r_t.data)
       |vpiParent:
       \_typespec_member: (data), line:20:34, endln:20:38
-      |vpiFullName:work@dut.u.u.d_i.r_t.data
+      |vpiFullName:r_t.data
       |vpiActual:
       \_logic_typespec: , line:18:71, endln:18:84
     |vpiRefFile:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv
@@ -3112,10 +2925,10 @@ design: (work@dut)
     \_struct_typespec: (r_t), line:20:11, endln:20:59
     |vpiName:resp
     |vpiTypespec:
-    \_ref_typespec: (work@dut.u.u.d_i.r_t.resp)
+    \_ref_typespec: (r_t.resp)
       |vpiParent:
       \_typespec_member: (resp), line:20:52, endln:20:56
-      |vpiFullName:work@dut.u.u.d_i.r_t.resp
+      |vpiFullName:r_t.resp
       |vpiActual:
       \_logic_typespec: , line:20:40, endln:20:51
     |vpiRefFile:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv
@@ -3125,7 +2938,7 @@ design: (work@dut)
     |vpiRefEndColumnNo:51
 \_logic_typespec: , line:18:71, endln:18:84
   |vpiParent:
-  \_ref_typespec: (work@dut.u.u.d_i.r_t.data)
+  \_ref_typespec: (r_t.data)
   |vpiRange:
   \_range: , line:18:77, endln:18:84
     |vpiParent:
@@ -3136,11 +2949,11 @@ design: (work@dut)
       \_range: , line:18:77, endln:18:84
       |vpiOpType:11
       |vpiOperand:
-      \_ref_obj: (work@dut.u.u.d_i.r_t.data.W), line:18:78, endln:18:79
+      \_ref_obj: (r_t.data.W), line:18:78, endln:18:79
         |vpiParent:
         \_operation: , line:18:78, endln:18:81
         |vpiName:W
-        |vpiFullName:work@dut.u.u.d_i.r_t.data.W
+        |vpiFullName:r_t.data.W
         |vpiActual:
         \_parameter: (work@dut.u.W), line:18:39, endln:18:40
       |vpiOperand:
@@ -3161,203 +2974,7 @@ design: (work@dut)
       |vpiConstType:9
 \_logic_typespec: , line:20:40, endln:20:51
   |vpiParent:
-  \_ref_typespec: (work@dut.u.u.d_i.r_t.resp)
-  |vpiRange:
-  \_range: , line:20:46, endln:20:51
-    |vpiParent:
-    \_logic_typespec: , line:20:40, endln:20:51
-    |vpiLeftRange:
-    \_constant: , line:20:47, endln:20:48
-      |vpiParent:
-      \_range: , line:20:46, endln:20:51
-      |vpiDecompile:1
-      |vpiSize:64
-      |UINT:1
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:20:49, endln:20:50
-      |vpiParent:
-      \_range: , line:20:46, endln:20:51
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_struct_typespec: (r_t), line:20:11, endln:20:59
-  |vpiParent:
-  \_struct_net: (work@dut.u.u.d_o), line:15:95, endln:15:98
-  |vpiName:r_t
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (data), line:20:34, endln:20:38
-    |vpiParent:
-    \_struct_typespec: (r_t), line:20:11, endln:20:59
-    |vpiName:data
-    |vpiTypespec:
-    \_ref_typespec: (work@dut.u.u.d_o.r_t.data)
-      |vpiParent:
-      \_typespec_member: (data), line:20:34, endln:20:38
-      |vpiFullName:work@dut.u.u.d_o.r_t.data
-      |vpiActual:
-      \_logic_typespec: , line:18:71, endln:18:84
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv
-    |vpiRefLineNo:20
-    |vpiRefColumnNo:27
-    |vpiRefEndLineNo:20
-    |vpiRefEndColumnNo:33
-  |vpiTypespecMember:
-  \_typespec_member: (resp), line:20:52, endln:20:56
-    |vpiParent:
-    \_struct_typespec: (r_t), line:20:11, endln:20:59
-    |vpiName:resp
-    |vpiTypespec:
-    \_ref_typespec: (work@dut.u.u.d_o.r_t.resp)
-      |vpiParent:
-      \_typespec_member: (resp), line:20:52, endln:20:56
-      |vpiFullName:work@dut.u.u.d_o.r_t.resp
-      |vpiActual:
-      \_logic_typespec: , line:20:40, endln:20:51
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv
-    |vpiRefLineNo:20
-    |vpiRefColumnNo:40
-    |vpiRefEndLineNo:20
-    |vpiRefEndColumnNo:51
-\_logic_typespec: , line:18:71, endln:18:84
-  |vpiParent:
-  \_ref_typespec: (work@dut.u.u.d_o.r_t.data)
-  |vpiRange:
-  \_range: , line:18:77, endln:18:84
-    |vpiParent:
-    \_logic_typespec: , line:18:71, endln:18:84
-    |vpiLeftRange:
-    \_operation: , line:18:78, endln:18:81
-      |vpiParent:
-      \_range: , line:18:77, endln:18:84
-      |vpiOpType:11
-      |vpiOperand:
-      \_ref_obj: (work@dut.u.u.d_o.r_t.data.W), line:18:78, endln:18:79
-        |vpiParent:
-        \_operation: , line:18:78, endln:18:81
-        |vpiName:W
-        |vpiFullName:work@dut.u.u.d_o.r_t.data.W
-        |vpiActual:
-        \_parameter: (work@dut.u.W), line:18:39, endln:18:40
-      |vpiOperand:
-      \_constant: , line:18:80, endln:18:81
-        |vpiParent:
-        \_operation: , line:18:78, endln:18:81
-        |vpiDecompile:1
-        |vpiSize:64
-        |UINT:1
-        |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:18:82, endln:18:83
-      |vpiParent:
-      \_range: , line:18:77, endln:18:84
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_logic_typespec: , line:20:40, endln:20:51
-  |vpiParent:
-  \_ref_typespec: (work@dut.u.u.d_o.r_t.resp)
-  |vpiRange:
-  \_range: , line:20:46, endln:20:51
-    |vpiParent:
-    \_logic_typespec: , line:20:40, endln:20:51
-    |vpiLeftRange:
-    \_constant: , line:20:47, endln:20:48
-      |vpiParent:
-      \_range: , line:20:46, endln:20:51
-      |vpiDecompile:1
-      |vpiSize:64
-      |UINT:1
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:20:49, endln:20:50
-      |vpiParent:
-      \_range: , line:20:46, endln:20:51
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_struct_typespec: (r_t), line:20:11, endln:20:59
-  |vpiParent:
-  \_type_parameter: (work@dut.u.u.u.data_t)
-  |vpiName:r_t
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (data), line:20:34, endln:20:38
-    |vpiParent:
-    \_struct_typespec: (r_t), line:20:11, endln:20:59
-    |vpiName:data
-    |vpiTypespec:
-    \_ref_typespec: (work@dut.u.u.u.data_t.r_t.data)
-      |vpiParent:
-      \_typespec_member: (data), line:20:34, endln:20:38
-      |vpiFullName:work@dut.u.u.u.data_t.r_t.data
-      |vpiActual:
-      \_logic_typespec: , line:18:71, endln:18:84
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv
-    |vpiRefLineNo:20
-    |vpiRefColumnNo:27
-    |vpiRefEndLineNo:20
-    |vpiRefEndColumnNo:33
-  |vpiTypespecMember:
-  \_typespec_member: (resp), line:20:52, endln:20:56
-    |vpiParent:
-    \_struct_typespec: (r_t), line:20:11, endln:20:59
-    |vpiName:resp
-    |vpiTypespec:
-    \_ref_typespec: (work@dut.u.u.u.data_t.r_t.resp)
-      |vpiParent:
-      \_typespec_member: (resp), line:20:52, endln:20:56
-      |vpiFullName:work@dut.u.u.u.data_t.r_t.resp
-      |vpiActual:
-      \_logic_typespec: , line:20:40, endln:20:51
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv
-    |vpiRefLineNo:20
-    |vpiRefColumnNo:40
-    |vpiRefEndLineNo:20
-    |vpiRefEndColumnNo:51
-\_logic_typespec: , line:18:71, endln:18:84
-  |vpiParent:
-  \_ref_typespec: (work@dut.u.u.u.data_t.r_t.data)
-  |vpiRange:
-  \_range: , line:18:77, endln:18:84
-    |vpiParent:
-    \_logic_typespec: , line:18:71, endln:18:84
-    |vpiLeftRange:
-    \_operation: , line:18:78, endln:18:81
-      |vpiParent:
-      \_range: , line:18:77, endln:18:84
-      |vpiOpType:11
-      |vpiOperand:
-      \_ref_obj: (work@dut.u.u.u.data_t.r_t.data.W), line:18:78, endln:18:79
-        |vpiParent:
-        \_operation: , line:18:78, endln:18:81
-        |vpiName:W
-        |vpiFullName:work@dut.u.u.u.data_t.r_t.data.W
-        |vpiActual:
-        \_parameter: (work@dut.u.W), line:18:39, endln:18:40
-      |vpiOperand:
-      \_constant: , line:18:80, endln:18:81
-        |vpiParent:
-        \_operation: , line:18:78, endln:18:81
-        |vpiDecompile:1
-        |vpiSize:64
-        |UINT:1
-        |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:18:82, endln:18:83
-      |vpiParent:
-      \_range: , line:18:77, endln:18:84
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_logic_typespec: , line:20:40, endln:20:51
-  |vpiParent:
-  \_ref_typespec: (work@dut.u.u.u.data_t.r_t.resp)
+  \_ref_typespec: (r_t.resp)
   |vpiRange:
   \_range: , line:20:46, endln:20:51
     |vpiParent:
@@ -3379,493 +2996,9 @@ design: (work@dut)
       |UINT:0
       |vpiConstType:9
 \_logic_typespec: , line:10:53, endln:10:58
-\_struct_typespec: (r_t), line:20:11, endln:20:59
-  |vpiName:r_t
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (data), line:20:34, endln:20:38
-    |vpiParent:
-    \_struct_typespec: (r_t), line:20:11, endln:20:59
-    |vpiName:data
-    |vpiTypespec:
-    \_ref_typespec: (r_t.data)
-      |vpiParent:
-      \_typespec_member: (data), line:20:34, endln:20:38
-      |vpiFullName:r_t.data
-      |vpiActual:
-      \_logic_typespec: , line:18:71, endln:18:84
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv
-    |vpiRefLineNo:20
-    |vpiRefColumnNo:27
-    |vpiRefEndLineNo:20
-    |vpiRefEndColumnNo:33
-  |vpiTypespecMember:
-  \_typespec_member: (resp), line:20:52, endln:20:56
-    |vpiParent:
-    \_struct_typespec: (r_t), line:20:11, endln:20:59
-    |vpiName:resp
-    |vpiTypespec:
-    \_ref_typespec: (r_t.resp)
-      |vpiParent:
-      \_typespec_member: (resp), line:20:52, endln:20:56
-      |vpiFullName:r_t.resp
-      |vpiActual:
-      \_logic_typespec: , line:20:40, endln:20:51
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv
-    |vpiRefLineNo:20
-    |vpiRefColumnNo:40
-    |vpiRefEndLineNo:20
-    |vpiRefEndColumnNo:51
-\_logic_typespec: , line:18:71, endln:18:84
-  |vpiParent:
-  \_ref_typespec: (r_t.data)
-  |vpiRange:
-  \_range: , line:18:77, endln:18:84
-    |vpiParent:
-    \_logic_typespec: , line:18:71, endln:18:84
-    |vpiLeftRange:
-    \_operation: , line:18:78, endln:18:81
-      |vpiParent:
-      \_range: , line:18:77, endln:18:84
-      |vpiOpType:11
-      |vpiOperand:
-      \_ref_obj: (r_t.data.W), line:18:78, endln:18:79
-        |vpiParent:
-        \_operation: , line:18:78, endln:18:81
-        |vpiName:W
-        |vpiFullName:r_t.data.W
-        |vpiActual:
-        \_parameter: (work@dut.u.W), line:18:39, endln:18:40
-      |vpiOperand:
-      \_constant: , line:18:80, endln:18:81
-        |vpiParent:
-        \_operation: , line:18:78, endln:18:81
-        |vpiDecompile:1
-        |vpiSize:64
-        |UINT:1
-        |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:18:82, endln:18:83
-      |vpiParent:
-      \_range: , line:18:77, endln:18:84
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_logic_typespec: , line:20:40, endln:20:51
-  |vpiParent:
-  \_ref_typespec: (r_t.resp)
-  |vpiRange:
-  \_range: , line:20:46, endln:20:51
-    |vpiParent:
-    \_logic_typespec: , line:20:40, endln:20:51
-    |vpiLeftRange:
-    \_constant: , line:20:47, endln:20:48
-      |vpiParent:
-      \_range: , line:20:46, endln:20:51
-      |vpiDecompile:1
-      |vpiSize:64
-      |UINT:1
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:20:49, endln:20:50
-      |vpiParent:
-      \_range: , line:20:46, endln:20:51
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_struct_typespec: (r_t), line:20:11, endln:20:59
-  |vpiName:r_t
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (data), line:20:34, endln:20:38
-    |vpiParent:
-    \_struct_typespec: (r_t), line:20:11, endln:20:59
-    |vpiName:data
-    |vpiTypespec:
-    \_ref_typespec: (r_t.data)
-      |vpiParent:
-      \_typespec_member: (data), line:20:34, endln:20:38
-      |vpiFullName:r_t.data
-      |vpiActual:
-      \_logic_typespec: , line:18:71, endln:18:84
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv
-    |vpiRefLineNo:20
-    |vpiRefColumnNo:27
-    |vpiRefEndLineNo:20
-    |vpiRefEndColumnNo:33
-  |vpiTypespecMember:
-  \_typespec_member: (resp), line:20:52, endln:20:56
-    |vpiParent:
-    \_struct_typespec: (r_t), line:20:11, endln:20:59
-    |vpiName:resp
-    |vpiTypespec:
-    \_ref_typespec: (r_t.resp)
-      |vpiParent:
-      \_typespec_member: (resp), line:20:52, endln:20:56
-      |vpiFullName:r_t.resp
-      |vpiActual:
-      \_logic_typespec: , line:20:40, endln:20:51
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv
-    |vpiRefLineNo:20
-    |vpiRefColumnNo:40
-    |vpiRefEndLineNo:20
-    |vpiRefEndColumnNo:51
-\_logic_typespec: , line:18:71, endln:18:84
-  |vpiParent:
-  \_ref_typespec: (r_t.data)
-  |vpiRange:
-  \_range: , line:18:77, endln:18:84
-    |vpiParent:
-    \_logic_typespec: , line:18:71, endln:18:84
-    |vpiLeftRange:
-    \_operation: , line:18:78, endln:18:81
-      |vpiParent:
-      \_range: , line:18:77, endln:18:84
-      |vpiOpType:11
-      |vpiOperand:
-      \_ref_obj: (r_t.data.W), line:18:78, endln:18:79
-        |vpiParent:
-        \_operation: , line:18:78, endln:18:81
-        |vpiName:W
-        |vpiFullName:r_t.data.W
-        |vpiActual:
-        \_parameter: (work@dut.u.W), line:18:39, endln:18:40
-      |vpiOperand:
-      \_constant: , line:18:80, endln:18:81
-        |vpiParent:
-        \_operation: , line:18:78, endln:18:81
-        |vpiDecompile:1
-        |vpiSize:64
-        |UINT:1
-        |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:18:82, endln:18:83
-      |vpiParent:
-      \_range: , line:18:77, endln:18:84
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_logic_typespec: , line:20:40, endln:20:51
-  |vpiParent:
-  \_ref_typespec: (r_t.resp)
-  |vpiRange:
-  \_range: , line:20:46, endln:20:51
-    |vpiParent:
-    \_logic_typespec: , line:20:40, endln:20:51
-    |vpiLeftRange:
-    \_constant: , line:20:47, endln:20:48
-      |vpiParent:
-      \_range: , line:20:46, endln:20:51
-      |vpiDecompile:1
-      |vpiSize:64
-      |UINT:1
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:20:49, endln:20:50
-      |vpiParent:
-      \_range: , line:20:46, endln:20:51
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
 \_logic_typespec: , line:10:53, endln:10:58
   |vpiParent:
   \_logic_net: (work@dut.u.u.u.clk), line:10:59, endln:10:62
-\_struct_typespec: (r_t), line:20:11, endln:20:59
-  |vpiParent:
-  \_struct_net: (work@dut.u.u.u.d_i), line:10:77, endln:10:80
-  |vpiName:r_t
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (data), line:20:34, endln:20:38
-    |vpiParent:
-    \_struct_typespec: (r_t), line:20:11, endln:20:59
-    |vpiName:data
-    |vpiTypespec:
-    \_ref_typespec: (work@dut.u.u.u.d_i.r_t.data)
-      |vpiParent:
-      \_typespec_member: (data), line:20:34, endln:20:38
-      |vpiFullName:work@dut.u.u.u.d_i.r_t.data
-      |vpiActual:
-      \_logic_typespec: , line:18:71, endln:18:84
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv
-    |vpiRefLineNo:20
-    |vpiRefColumnNo:27
-    |vpiRefEndLineNo:20
-    |vpiRefEndColumnNo:33
-  |vpiTypespecMember:
-  \_typespec_member: (resp), line:20:52, endln:20:56
-    |vpiParent:
-    \_struct_typespec: (r_t), line:20:11, endln:20:59
-    |vpiName:resp
-    |vpiTypespec:
-    \_ref_typespec: (work@dut.u.u.u.d_i.r_t.resp)
-      |vpiParent:
-      \_typespec_member: (resp), line:20:52, endln:20:56
-      |vpiFullName:work@dut.u.u.u.d_i.r_t.resp
-      |vpiActual:
-      \_logic_typespec: , line:20:40, endln:20:51
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv
-    |vpiRefLineNo:20
-    |vpiRefColumnNo:40
-    |vpiRefEndLineNo:20
-    |vpiRefEndColumnNo:51
-\_logic_typespec: , line:18:71, endln:18:84
-  |vpiParent:
-  \_ref_typespec: (work@dut.u.u.u.d_i.r_t.data)
-  |vpiRange:
-  \_range: , line:18:77, endln:18:84
-    |vpiParent:
-    \_logic_typespec: , line:18:71, endln:18:84
-    |vpiLeftRange:
-    \_operation: , line:18:78, endln:18:81
-      |vpiParent:
-      \_range: , line:18:77, endln:18:84
-      |vpiOpType:11
-      |vpiOperand:
-      \_ref_obj: (work@dut.u.u.u.d_i.r_t.data.W), line:18:78, endln:18:79
-        |vpiParent:
-        \_operation: , line:18:78, endln:18:81
-        |vpiName:W
-        |vpiFullName:work@dut.u.u.u.d_i.r_t.data.W
-        |vpiActual:
-        \_parameter: (work@dut.u.W), line:18:39, endln:18:40
-      |vpiOperand:
-      \_constant: , line:18:80, endln:18:81
-        |vpiParent:
-        \_operation: , line:18:78, endln:18:81
-        |vpiDecompile:1
-        |vpiSize:64
-        |UINT:1
-        |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:18:82, endln:18:83
-      |vpiParent:
-      \_range: , line:18:77, endln:18:84
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_logic_typespec: , line:20:40, endln:20:51
-  |vpiParent:
-  \_ref_typespec: (work@dut.u.u.u.d_i.r_t.resp)
-  |vpiRange:
-  \_range: , line:20:46, endln:20:51
-    |vpiParent:
-    \_logic_typespec: , line:20:40, endln:20:51
-    |vpiLeftRange:
-    \_constant: , line:20:47, endln:20:48
-      |vpiParent:
-      \_range: , line:20:46, endln:20:51
-      |vpiDecompile:1
-      |vpiSize:64
-      |UINT:1
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:20:49, endln:20:50
-      |vpiParent:
-      \_range: , line:20:46, endln:20:51
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_struct_typespec: (r_t), line:20:11, endln:20:59
-  |vpiName:r_t
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (data), line:20:34, endln:20:38
-    |vpiParent:
-    \_struct_typespec: (r_t), line:20:11, endln:20:59
-    |vpiName:data
-    |vpiTypespec:
-    \_ref_typespec: (r_t.data)
-      |vpiParent:
-      \_typespec_member: (data), line:20:34, endln:20:38
-      |vpiFullName:r_t.data
-      |vpiActual:
-      \_logic_typespec: , line:18:71, endln:18:84
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv
-    |vpiRefLineNo:20
-    |vpiRefColumnNo:27
-    |vpiRefEndLineNo:20
-    |vpiRefEndColumnNo:33
-  |vpiTypespecMember:
-  \_typespec_member: (resp), line:20:52, endln:20:56
-    |vpiParent:
-    \_struct_typespec: (r_t), line:20:11, endln:20:59
-    |vpiName:resp
-    |vpiTypespec:
-    \_ref_typespec: (r_t.resp)
-      |vpiParent:
-      \_typespec_member: (resp), line:20:52, endln:20:56
-      |vpiFullName:r_t.resp
-      |vpiActual:
-      \_logic_typespec: , line:20:40, endln:20:51
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv
-    |vpiRefLineNo:20
-    |vpiRefColumnNo:40
-    |vpiRefEndLineNo:20
-    |vpiRefEndColumnNo:51
-\_logic_typespec: , line:18:71, endln:18:84
-  |vpiParent:
-  \_ref_typespec: (r_t.data)
-  |vpiRange:
-  \_range: , line:18:77, endln:18:84
-    |vpiParent:
-    \_logic_typespec: , line:18:71, endln:18:84
-    |vpiLeftRange:
-    \_operation: , line:18:78, endln:18:81
-      |vpiParent:
-      \_range: , line:18:77, endln:18:84
-      |vpiOpType:11
-      |vpiOperand:
-      \_ref_obj: (r_t.data.W), line:18:78, endln:18:79
-        |vpiParent:
-        \_operation: , line:18:78, endln:18:81
-        |vpiName:W
-        |vpiFullName:r_t.data.W
-        |vpiActual:
-        \_parameter: (work@dut.u.W), line:18:39, endln:18:40
-      |vpiOperand:
-      \_constant: , line:18:80, endln:18:81
-        |vpiParent:
-        \_operation: , line:18:78, endln:18:81
-        |vpiDecompile:1
-        |vpiSize:64
-        |UINT:1
-        |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:18:82, endln:18:83
-      |vpiParent:
-      \_range: , line:18:77, endln:18:84
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_logic_typespec: , line:20:40, endln:20:51
-  |vpiParent:
-  \_ref_typespec: (r_t.resp)
-  |vpiRange:
-  \_range: , line:20:46, endln:20:51
-    |vpiParent:
-    \_logic_typespec: , line:20:40, endln:20:51
-    |vpiLeftRange:
-    \_constant: , line:20:47, endln:20:48
-      |vpiParent:
-      \_range: , line:20:46, endln:20:51
-      |vpiDecompile:1
-      |vpiSize:64
-      |UINT:1
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:20:49, endln:20:50
-      |vpiParent:
-      \_range: , line:20:46, endln:20:51
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_struct_typespec: (r_t), line:20:11, endln:20:59
-  |vpiParent:
-  \_struct_net: (work@dut.u.u.u.q), line:11:10, endln:11:11
-  |vpiName:r_t
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (data), line:20:34, endln:20:38
-    |vpiParent:
-    \_struct_typespec: (r_t), line:20:11, endln:20:59
-    |vpiName:data
-    |vpiTypespec:
-    \_ref_typespec: (work@dut.u.u.u.q.r_t.data)
-      |vpiParent:
-      \_typespec_member: (data), line:20:34, endln:20:38
-      |vpiFullName:work@dut.u.u.u.q.r_t.data
-      |vpiActual:
-      \_logic_typespec: , line:18:71, endln:18:84
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv
-    |vpiRefLineNo:20
-    |vpiRefColumnNo:27
-    |vpiRefEndLineNo:20
-    |vpiRefEndColumnNo:33
-  |vpiTypespecMember:
-  \_typespec_member: (resp), line:20:52, endln:20:56
-    |vpiParent:
-    \_struct_typespec: (r_t), line:20:11, endln:20:59
-    |vpiName:resp
-    |vpiTypespec:
-    \_ref_typespec: (work@dut.u.u.u.q.r_t.resp)
-      |vpiParent:
-      \_typespec_member: (resp), line:20:52, endln:20:56
-      |vpiFullName:work@dut.u.u.u.q.r_t.resp
-      |vpiActual:
-      \_logic_typespec: , line:20:40, endln:20:51
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv
-    |vpiRefLineNo:20
-    |vpiRefColumnNo:40
-    |vpiRefEndLineNo:20
-    |vpiRefEndColumnNo:51
-\_logic_typespec: , line:18:71, endln:18:84
-  |vpiParent:
-  \_ref_typespec: (work@dut.u.u.u.q.r_t.data)
-  |vpiRange:
-  \_range: , line:18:77, endln:18:84
-    |vpiParent:
-    \_logic_typespec: , line:18:71, endln:18:84
-    |vpiLeftRange:
-    \_operation: , line:18:78, endln:18:81
-      |vpiParent:
-      \_range: , line:18:77, endln:18:84
-      |vpiOpType:11
-      |vpiOperand:
-      \_ref_obj: (work@dut.u.u.u.q.r_t.data.W), line:18:78, endln:18:79
-        |vpiParent:
-        \_operation: , line:18:78, endln:18:81
-        |vpiName:W
-        |vpiFullName:work@dut.u.u.u.q.r_t.data.W
-        |vpiActual:
-        \_parameter: (work@dut.u.W), line:18:39, endln:18:40
-      |vpiOperand:
-      \_constant: , line:18:80, endln:18:81
-        |vpiParent:
-        \_operation: , line:18:78, endln:18:81
-        |vpiDecompile:1
-        |vpiSize:64
-        |UINT:1
-        |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:18:82, endln:18:83
-      |vpiParent:
-      \_range: , line:18:77, endln:18:84
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_logic_typespec: , line:20:40, endln:20:51
-  |vpiParent:
-  \_ref_typespec: (work@dut.u.u.u.q.r_t.resp)
-  |vpiRange:
-  \_range: , line:20:46, endln:20:51
-    |vpiParent:
-    \_logic_typespec: , line:20:40, endln:20:51
-    |vpiLeftRange:
-    \_constant: , line:20:47, endln:20:48
-      |vpiParent:
-      \_range: , line:20:46, endln:20:51
-      |vpiDecompile:1
-      |vpiSize:64
-      |UINT:1
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:20:49, endln:20:50
-      |vpiParent:
-      \_range: , line:20:46, endln:20:51
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
 \_logic_typespec: , line:26:19, endln:26:24
 \_logic_typespec: , line:26:36, endln:26:48
   |vpiRange:

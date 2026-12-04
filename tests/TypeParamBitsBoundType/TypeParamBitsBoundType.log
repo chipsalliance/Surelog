@@ -26,7 +26,7 @@ array_var                                              2
 assignment                                             4
 begin                                                  1
 bit_select                                            38
-constant                                             411
+constant                                             403
 cont_assign                                            9
 design                                                 1
 event_control                                          1
@@ -38,29 +38,27 @@ if_stmt                                                1
 int_typespec                                          24
 int_var                                                2
 logic_net                                             54
-logic_typespec                                       127
+logic_typespec                                       111
 logic_var                                              4
 module_inst                                           18
 named_begin                                            2
 operation                                             89
-packed_array_net                                       2
 packed_array_typespec                                  4
-packed_array_var                                       4
+packed_array_var                                       6
 param_assign                                          14
 parameter                                             18
 port                                                  77
-range                                                116
+range                                                112
 ref_module                                             5
 ref_obj                                              141
-ref_typespec                                         198
+ref_typespec                                         188
 string_typespec                                       15
-struct_net                                             2
-struct_typespec                                        8
-struct_var                                             2
+struct_typespec                                        4
+struct_var                                             4
 sys_func_call                                          1
 tagged_pattern                                        15
 type_parameter                                         4
-typespec_member                                       40
+typespec_member                                       20
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
@@ -70,7 +68,7 @@ array_var                                              4
 assignment                                            16
 begin                                                  7
 bit_select                                            78
-constant                                             411
+constant                                             403
 cont_assign                                           15
 design                                                 1
 event_control                                          7
@@ -82,29 +80,27 @@ if_stmt                                                7
 int_typespec                                          24
 int_var                                                2
 logic_net                                             54
-logic_typespec                                       127
+logic_typespec                                       111
 logic_var                                              6
 module_inst                                           20
 named_begin                                            2
 operation                                             99
-packed_array_net                                       2
 packed_array_typespec                                  4
-packed_array_var                                       4
+packed_array_var                                       6
 param_assign                                          18
 parameter                                             18
 port                                                 127
-range                                                118
+range                                                114
 ref_module                                             5
 ref_obj                                              266
-ref_typespec                                         264
+ref_typespec                                         254
 string_typespec                                       15
-struct_net                                             2
-struct_typespec                                        8
-struct_var                                             2
+struct_typespec                                        4
+struct_var                                             4
 sys_func_call                                          1
 tagged_pattern                                        15
 type_parameter                                         4
-typespec_member                                       40
+typespec_member                                       20
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/TypeParamBitsBoundType/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/TypeParamBitsBoundType/slpp_all/checker/surelog.chk.html ...
@@ -2465,7 +2461,7 @@ design: (work@top)
         \_port: (wtag), line:28:28, endln:28:32
         |vpiFullName:work@top.u.wtag
         |vpiActual:
-        \_logic_typespec: (my_tag_t), line:41:11, endln:41:23
+        \_logic_typespec: , line:28:11, endln:28:27
       |vpiInstance:
       \_module_inst: work@cache (work@top.u), file:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv, line:42:3, endln:42:46
     |vpiPort:
@@ -2527,7 +2523,7 @@ design: (work@top)
         \_port: (rtag), line:29:29, endln:29:33
         |vpiFullName:work@top.u.rtag
         |vpiActual:
-        \_logic_typespec: (my_tag_t), line:41:11, endln:41:23
+        \_logic_typespec: , line:29:12, endln:29:28
       |vpiInstance:
       \_module_inst: work@cache (work@top.u), file:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv, line:42:3, endln:42:46
     |vpiPort:
@@ -2567,6 +2563,98 @@ design: (work@top)
       \_module_inst: work@cache (work@top.u), file:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv, line:42:3, endln:42:46
       |vpiName:u_mem
       |vpiFullName:work@top.u.u_mem
+      |vpiVariables:
+      \_packed_array_var: (work@top.u.u_mem.wentry), line:17:34, endln:17:40
+        |vpiParent:
+        \_module_inst: work@memctrl (work@top.u.u_mem), file:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv, line:36:3, endln:36:106
+        |vpiTypespec:
+        \_ref_typespec: (work@top.u.u_mem.wentry)
+          |vpiParent:
+          \_packed_array_var: (work@top.u.u_mem.wentry), line:17:34, endln:17:40
+          |vpiFullName:work@top.u.u_mem.wentry
+          |vpiActual:
+          \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
+        |vpiName:wentry
+        |vpiFullName:work@top.u.u_mem.wentry
+        |vpiVisibility:1
+        |vpiRange:
+        \_range: , line:17:23, endln:17:33
+          |vpiParent:
+          \_packed_array_var: (work@top.u.u_mem.wentry), line:17:34, endln:17:40
+          |vpiLeftRange:
+          \_constant: , line:17:24, endln:17:28
+            |vpiParent:
+            \_range: , line:17:23, endln:17:33
+            |vpiDecompile:1
+            |vpiSize:64
+            |INT:1
+            |vpiConstType:7
+          |vpiRightRange:
+          \_constant: , line:17:31, endln:17:32
+            |vpiParent:
+            \_range: , line:17:23, endln:17:33
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+        |vpiElement:
+        \_struct_var: (work@top.u.u_mem.wentry)
+          |vpiParent:
+          \_packed_array_var: (work@top.u.u_mem.wentry), line:17:34, endln:17:40
+          |vpiTypespec:
+          \_ref_typespec: (work@top.u.u_mem.wentry)
+            |vpiParent:
+            \_struct_var: (work@top.u.u_mem.wentry)
+            |vpiFullName:work@top.u.u_mem.wentry
+            |vpiActual:
+            \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
+          |vpiFullName:work@top.u.u_mem.wentry
+      |vpiVariables:
+      \_packed_array_var: (work@top.u.u_mem.rentry), line:17:72, endln:17:78
+        |vpiParent:
+        \_module_inst: work@memctrl (work@top.u.u_mem), file:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv, line:36:3, endln:36:106
+        |vpiTypespec:
+        \_ref_typespec: (work@top.u.u_mem.rentry)
+          |vpiParent:
+          \_packed_array_var: (work@top.u.u_mem.rentry), line:17:72, endln:17:78
+          |vpiFullName:work@top.u.u_mem.rentry
+          |vpiActual:
+          \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
+        |vpiName:rentry
+        |vpiFullName:work@top.u.u_mem.rentry
+        |vpiVisibility:1
+        |vpiRange:
+        \_range: , line:17:61, endln:17:71
+          |vpiParent:
+          \_packed_array_var: (work@top.u.u_mem.rentry), line:17:72, endln:17:78
+          |vpiLeftRange:
+          \_constant: , line:17:62, endln:17:66
+            |vpiParent:
+            \_range: , line:17:61, endln:17:71
+            |vpiDecompile:1
+            |vpiSize:64
+            |INT:1
+            |vpiConstType:7
+          |vpiRightRange:
+          \_constant: , line:17:69, endln:17:70
+            |vpiParent:
+            \_range: , line:17:61, endln:17:71
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+        |vpiElement:
+        \_struct_var: (work@top.u.u_mem.rentry)
+          |vpiParent:
+          \_packed_array_var: (work@top.u.u_mem.rentry), line:17:72, endln:17:78
+          |vpiTypespec:
+          \_ref_typespec: (work@top.u.u_mem.rentry)
+            |vpiParent:
+            \_struct_var: (work@top.u.u_mem.rentry)
+            |vpiFullName:work@top.u.u_mem.rentry
+            |vpiActual:
+            \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
+          |vpiFullName:work@top.u.u_mem.rentry
       |vpiParameter:
       \_parameter: (work@top.u.u_mem.WAYS), line:15:41, endln:15:45
         |vpiParent:
@@ -2732,84 +2820,6 @@ design: (work@top)
         |vpiFullName:work@top.u.u_mem.addr
         |vpiNetType:36
       |vpiNet:
-      \_packed_array_net: (work@top.u.u_mem.wentry), line:17:34, endln:17:40
-        |vpiParent:
-        \_module_inst: work@memctrl (work@top.u.u_mem), file:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv, line:36:3, endln:36:106
-        |vpiName:wentry
-        |vpiFullName:work@top.u.u_mem.wentry
-        |vpiRange:
-        \_range: , line:17:23, endln:17:33
-          |vpiParent:
-          \_packed_array_net: (work@top.u.u_mem.wentry), line:17:34, endln:17:40
-          |vpiLeftRange:
-          \_constant: , line:17:24, endln:17:28
-            |vpiParent:
-            \_range: , line:17:23, endln:17:33
-            |vpiDecompile:1
-            |vpiSize:64
-            |INT:1
-            |vpiConstType:7
-          |vpiRightRange:
-          \_constant: , line:17:31, endln:17:32
-            |vpiParent:
-            \_range: , line:17:23, endln:17:33
-            |vpiDecompile:0
-            |vpiSize:64
-            |UINT:0
-            |vpiConstType:9
-        |vpiElement:
-        \_struct_net: (work@top.u.u_mem.wentry.wentry)
-          |vpiParent:
-          \_packed_array_net: (work@top.u.u_mem.wentry), line:17:34, endln:17:40
-          |vpiTypespec:
-          \_ref_typespec: (work@top.u.u_mem.wentry.wentry)
-            |vpiParent:
-            \_struct_net: (work@top.u.u_mem.wentry.wentry)
-            |vpiFullName:work@top.u.u_mem.wentry.wentry
-            |vpiActual:
-            \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
-          |vpiName:wentry
-          |vpiFullName:work@top.u.u_mem.wentry.wentry
-      |vpiNet:
-      \_packed_array_net: (work@top.u.u_mem.rentry), line:17:72, endln:17:78
-        |vpiParent:
-        \_module_inst: work@memctrl (work@top.u.u_mem), file:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv, line:36:3, endln:36:106
-        |vpiName:rentry
-        |vpiFullName:work@top.u.u_mem.rentry
-        |vpiRange:
-        \_range: , line:17:61, endln:17:71
-          |vpiParent:
-          \_packed_array_net: (work@top.u.u_mem.rentry), line:17:72, endln:17:78
-          |vpiLeftRange:
-          \_constant: , line:17:62, endln:17:66
-            |vpiParent:
-            \_range: , line:17:61, endln:17:71
-            |vpiDecompile:1
-            |vpiSize:64
-            |INT:1
-            |vpiConstType:7
-          |vpiRightRange:
-          \_constant: , line:17:69, endln:17:70
-            |vpiParent:
-            \_range: , line:17:61, endln:17:71
-            |vpiDecompile:0
-            |vpiSize:64
-            |UINT:0
-            |vpiConstType:9
-        |vpiElement:
-        \_struct_net: (work@top.u.u_mem.rentry.rentry)
-          |vpiParent:
-          \_packed_array_net: (work@top.u.u_mem.rentry), line:17:72, endln:17:78
-          |vpiTypespec:
-          \_ref_typespec: (work@top.u.u_mem.rentry.rentry)
-            |vpiParent:
-            \_struct_net: (work@top.u.u_mem.rentry.rentry)
-            |vpiFullName:work@top.u.u_mem.rentry.rentry
-            |vpiActual:
-            \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
-          |vpiName:rentry
-          |vpiFullName:work@top.u.u_mem.rentry.rentry
-      |vpiNet:
       \_logic_net: (work@top.u.u_mem.valid_o), line:17:104, endln:17:111
         |vpiParent:
         \_module_inst: work@memctrl (work@top.u.u_mem), file:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv, line:36:3, endln:36:106
@@ -2939,14 +2949,14 @@ design: (work@top)
           |vpiName:wentry
           |vpiFullName:work@top.u.u_mem.wentry
           |vpiActual:
-          \_packed_array_net: (work@top.u.u_mem.wentry), line:17:34, endln:17:40
+          \_packed_array_var: (work@top.u.u_mem.wentry), line:17:34, endln:17:40
         |vpiTypedef:
         \_ref_typespec: (work@top.u.u_mem.wentry)
           |vpiParent:
           \_port: (wentry), line:17:34, endln:17:40
           |vpiFullName:work@top.u.u_mem.wentry
           |vpiActual:
-          \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
+          \_logic_typespec: , line:17:11, endln:17:33
         |vpiInstance:
         \_module_inst: work@memctrl (work@top.u.u_mem), file:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv, line:36:3, endln:36:106
       |vpiPort:
@@ -2970,14 +2980,14 @@ design: (work@top)
           |vpiName:rentry
           |vpiFullName:work@top.u.u_mem.rentry
           |vpiActual:
-          \_packed_array_net: (work@top.u.u_mem.rentry), line:17:72, endln:17:78
+          \_packed_array_var: (work@top.u.u_mem.rentry), line:17:72, endln:17:78
         |vpiTypedef:
         \_ref_typespec: (work@top.u.u_mem.rentry)
           |vpiParent:
           \_port: (rentry), line:17:72, endln:17:78
           |vpiFullName:work@top.u.u_mem.rentry
           |vpiActual:
-          \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
+          \_logic_typespec: , line:17:49, endln:17:71
         |vpiInstance:
         \_module_inst: work@memctrl (work@top.u.u_mem), file:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv, line:36:3, endln:36:106
       |vpiPort:
@@ -3046,17 +3056,17 @@ design: (work@top)
               |vpiParent:
               \_cont_assign: , line:23:12, endln:23:40
               |vpiActual:
-              \_bit_select: (work@top.u.u_mem.rentry), line:23:25, endln:23:31
+              \_bit_select: (rentry[w]), line:23:25, endln:23:31
                 |vpiParent:
                 \_hier_path: (rentry[w].valid), line:23:25, endln:23:40
                 |vpiName:rentry
-                |vpiFullName:work@top.u.u_mem.rentry
+                |vpiFullName:rentry[w]
                 |vpiActual:
-                \_packed_array_net: (work@top.u.u_mem.rentry), line:17:72, endln:17:78
+                \_packed_array_var: (work@top.u.u_mem.rentry), line:17:72, endln:17:78
                 |vpiIndex:
                 \_ref_obj: (work@top.u.u_mem.gen_sram[0].rentry[w].valid.w), line:23:32, endln:23:33
                   |vpiParent:
-                  \_bit_select: (work@top.u.u_mem.rentry), line:23:25, endln:23:31
+                  \_bit_select: (rentry[w]), line:23:25, endln:23:31
                   |vpiName:w
                   |vpiFullName:work@top.u.u_mem.gen_sram[0].rentry[w].valid.w
                   |vpiActual:
@@ -3096,7 +3106,7 @@ design: (work@top)
             \_array_var: (work@top.u.u_mem.gen_sram[0].dir_sram.mem), line:12:25, endln:12:28
               |vpiParent:
               \_module_inst: work@sram (work@top.u.u_mem.gen_sram[0].dir_sram), file:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv, line:22:5, endln:22:134
-              |vpiSize:16
+              |vpiSize:1
               |vpiTypespec:
               \_ref_typespec: (work@top.u.u_mem.gen_sram[0].dir_sram.mem)
                 |vpiParent:
@@ -3408,13 +3418,13 @@ design: (work@top)
               |vpiName:wdata
               |vpiDirection:1
               |vpiHighConn:
-              \_bit_select: (work@top.u.u_mem.wentry), line:22:110, endln:22:111
+              \_bit_select: (work@top.u.u_mem.gen_sram[0].dir_sram.wentry), line:22:110, endln:22:111
                 |vpiParent:
                 \_port: (wdata), line:11:33, endln:11:38
                 |vpiName:wentry
-                |vpiFullName:work@top.u.u_mem.wentry
+                |vpiFullName:work@top.u.u_mem.gen_sram[0].dir_sram.wentry
                 |vpiActual:
-                \_packed_array_net: (work@top.u.u_mem.wentry), line:17:34, endln:17:40
+                \_packed_array_var: (work@top.u.u_mem.wentry), line:17:34, endln:17:40
                 |vpiIndex:
                 \_constant: , line:22:110, endln:22:111
                   |vpiParent:
@@ -3447,13 +3457,13 @@ design: (work@top)
               |vpiName:rdata
               |vpiDirection:2
               |vpiHighConn:
-              \_bit_select: (work@top.u.u_mem.rentry), line:22:129, endln:22:130
+              \_bit_select: (work@top.u.u_mem.gen_sram[0].dir_sram.rentry), line:22:129, endln:22:130
                 |vpiParent:
                 \_port: (rdata), line:11:69, endln:11:74
                 |vpiName:rentry
-                |vpiFullName:work@top.u.u_mem.rentry
+                |vpiFullName:work@top.u.u_mem.gen_sram[0].dir_sram.rentry
                 |vpiActual:
-                \_packed_array_net: (work@top.u.u_mem.rentry), line:17:72, endln:17:78
+                \_packed_array_var: (work@top.u.u_mem.rentry), line:17:72, endln:17:78
                 |vpiIndex:
                 \_constant: , line:22:129, endln:22:130
                   |vpiParent:
@@ -3611,17 +3621,17 @@ design: (work@top)
               |vpiParent:
               \_cont_assign: , line:23:12, endln:23:40
               |vpiActual:
-              \_bit_select: (work@top.u.u_mem.rentry), line:23:25, endln:23:31
+              \_bit_select: (rentry[w]), line:23:25, endln:23:31
                 |vpiParent:
                 \_hier_path: (rentry[w].valid), line:23:25, endln:23:40
                 |vpiName:rentry
-                |vpiFullName:work@top.u.u_mem.rentry
+                |vpiFullName:rentry[w]
                 |vpiActual:
-                \_packed_array_net: (work@top.u.u_mem.rentry), line:17:72, endln:17:78
+                \_packed_array_var: (work@top.u.u_mem.rentry), line:17:72, endln:17:78
                 |vpiIndex:
                 \_ref_obj: (work@top.u.u_mem.gen_sram[1].rentry[w].valid.w), line:23:32, endln:23:33
                   |vpiParent:
-                  \_bit_select: (work@top.u.u_mem.rentry), line:23:25, endln:23:31
+                  \_bit_select: (rentry[w]), line:23:25, endln:23:31
                   |vpiName:w
                   |vpiFullName:work@top.u.u_mem.gen_sram[1].rentry[w].valid.w
                   |vpiActual:
@@ -3661,7 +3671,7 @@ design: (work@top)
             \_array_var: (work@top.u.u_mem.gen_sram[1].dir_sram.mem), line:12:25, endln:12:28
               |vpiParent:
               \_module_inst: work@sram (work@top.u.u_mem.gen_sram[1].dir_sram), file:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv, line:22:5, endln:22:134
-              |vpiSize:16
+              |vpiSize:1
               |vpiTypespec:
               \_ref_typespec: (work@top.u.u_mem.gen_sram[1].dir_sram.mem)
                 |vpiParent:
@@ -3973,13 +3983,13 @@ design: (work@top)
               |vpiName:wdata
               |vpiDirection:1
               |vpiHighConn:
-              \_bit_select: (work@top.u.u_mem.wentry), line:22:110, endln:22:111
+              \_bit_select: (work@top.u.u_mem.gen_sram[1].dir_sram.wentry), line:22:110, endln:22:111
                 |vpiParent:
                 \_port: (wdata), line:11:33, endln:11:38
                 |vpiName:wentry
-                |vpiFullName:work@top.u.u_mem.wentry
+                |vpiFullName:work@top.u.u_mem.gen_sram[1].dir_sram.wentry
                 |vpiActual:
-                \_packed_array_net: (work@top.u.u_mem.wentry), line:17:34, endln:17:40
+                \_packed_array_var: (work@top.u.u_mem.wentry), line:17:34, endln:17:40
                 |vpiIndex:
                 \_constant: , line:22:110, endln:22:111
                   |vpiParent:
@@ -4012,13 +4022,13 @@ design: (work@top)
               |vpiName:rdata
               |vpiDirection:2
               |vpiHighConn:
-              \_bit_select: (work@top.u.u_mem.rentry), line:22:129, endln:22:130
+              \_bit_select: (work@top.u.u_mem.gen_sram[1].dir_sram.rentry), line:22:129, endln:22:130
                 |vpiParent:
                 \_port: (rdata), line:11:69, endln:11:74
                 |vpiName:rentry
-                |vpiFullName:work@top.u.u_mem.rentry
+                |vpiFullName:work@top.u.u_mem.gen_sram[1].dir_sram.rentry
                 |vpiActual:
-                \_packed_array_net: (work@top.u.u_mem.rentry), line:17:72, endln:17:78
+                \_packed_array_var: (work@top.u.u_mem.rentry), line:17:72, endln:17:78
                 |vpiIndex:
                 \_constant: , line:22:129, endln:22:130
                   |vpiParent:
@@ -5029,24 +5039,29 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
-\_logic_typespec: (my_tag_t), line:41:11, endln:41:23
-  |vpiName:my_tag_t
-  |vpiRange:
-  \_range: , line:41:17, endln:41:23
+\_logic_typespec: , line:28:11, endln:28:27
+  |vpiElemTypespec:
+  \_ref_typespec: 
     |vpiParent:
-    \_logic_typespec: (my_tag_t), line:41:11, endln:41:23
+    \_logic_typespec: , line:28:11, endln:28:27
+    |vpiActual:
+    \_logic_typespec: , line:26:72, endln:26:77
+  |vpiRange:
+  \_range: , line:28:17, endln:28:27
+    |vpiParent:
+    \_logic_typespec: , line:28:11, endln:28:27
     |vpiLeftRange:
-    \_constant: , line:41:18, endln:41:20
+    \_constant: , line:28:18, endln:28:22
       |vpiParent:
-      \_range: , line:41:17, endln:41:23
-      |vpiDecompile:43
+      \_range: , line:28:17, endln:28:27
+      |vpiDecompile:1
       |vpiSize:64
-      |UINT:43
-      |vpiConstType:9
+      |INT:1
+      |vpiConstType:7
     |vpiRightRange:
-    \_constant: , line:41:21, endln:41:22
+    \_constant: , line:28:25, endln:28:26
       |vpiParent:
-      \_range: , line:41:17, endln:41:23
+      \_range: , line:28:17, endln:28:27
       |vpiDecompile:0
       |vpiSize:64
       |UINT:0
@@ -5072,24 +5087,29 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
-\_logic_typespec: (my_tag_t), line:41:11, endln:41:23
-  |vpiName:my_tag_t
-  |vpiRange:
-  \_range: , line:41:17, endln:41:23
+\_logic_typespec: , line:29:12, endln:29:28
+  |vpiElemTypespec:
+  \_ref_typespec: 
     |vpiParent:
-    \_logic_typespec: (my_tag_t), line:41:11, endln:41:23
+    \_logic_typespec: , line:29:12, endln:29:28
+    |vpiActual:
+    \_logic_typespec: , line:26:72, endln:26:77
+  |vpiRange:
+  \_range: , line:29:18, endln:29:28
+    |vpiParent:
+    \_logic_typespec: , line:29:12, endln:29:28
     |vpiLeftRange:
-    \_constant: , line:41:18, endln:41:20
+    \_constant: , line:29:19, endln:29:23
       |vpiParent:
-      \_range: , line:41:17, endln:41:23
-      |vpiDecompile:43
+      \_range: , line:29:18, endln:29:28
+      |vpiDecompile:1
       |vpiSize:64
-      |UINT:43
-      |vpiConstType:9
+      |INT:1
+      |vpiConstType:7
     |vpiRightRange:
-    \_constant: , line:41:21, endln:41:22
+    \_constant: , line:29:26, endln:29:27
       |vpiParent:
-      \_range: , line:41:17, endln:41:23
+      \_range: , line:29:18, endln:29:28
       |vpiDecompile:0
       |vpiSize:64
       |UINT:0
@@ -5460,212 +5480,60 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
-\_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
-  |vpiName:dir_entry_t
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (tag), line:30:33, endln:30:36
+\_logic_typespec: , line:17:11, endln:17:33
+  |vpiElemTypespec:
+  \_ref_typespec: 
     |vpiParent:
-    \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
-    |vpiName:tag
-    |vpiTypespec:
-    \_ref_typespec: (dir_entry_t.tag)
-      |vpiParent:
-      \_typespec_member: (tag), line:30:33, endln:30:36
-      |vpiFullName:dir_entry_t.tag
-      |vpiActual:
-      \_logic_typespec: , line:26:72, endln:26:77
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv
-    |vpiRefLineNo:30
-    |vpiRefColumnNo:27
-    |vpiRefEndLineNo:30
-    |vpiRefEndColumnNo:32
-  |vpiTypespecMember:
-  \_typespec_member: (valid), line:30:44, endln:30:49
+    \_logic_typespec: , line:17:11, endln:17:33
+    |vpiActual:
+    \_logic_typespec: , line:15:80, endln:15:85
+  |vpiRange:
+  \_range: , line:17:23, endln:17:33
     |vpiParent:
-    \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
-    |vpiName:valid
-    |vpiTypespec:
-    \_ref_typespec: (dir_entry_t.valid)
+    \_logic_typespec: , line:17:11, endln:17:33
+    |vpiLeftRange:
+    \_constant: , line:17:24, endln:17:28
       |vpiParent:
-      \_typespec_member: (valid), line:30:44, endln:30:49
-      |vpiFullName:dir_entry_t.valid
-      |vpiActual:
-      \_logic_typespec: , line:30:38, endln:30:43
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv
-    |vpiRefLineNo:30
-    |vpiRefColumnNo:38
-    |vpiRefEndLineNo:30
-    |vpiRefEndColumnNo:43
-  |vpiTypespecMember:
-  \_typespec_member: (wback), line:30:57, endln:30:62
+      \_range: , line:17:23, endln:17:33
+      |vpiDecompile:1
+      |vpiSize:64
+      |INT:1
+      |vpiConstType:7
+    |vpiRightRange:
+    \_constant: , line:17:31, endln:17:32
+      |vpiParent:
+      \_range: , line:17:23, endln:17:33
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:17:49, endln:17:71
+  |vpiElemTypespec:
+  \_ref_typespec: 
     |vpiParent:
-    \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
-    |vpiName:wback
-    |vpiTypespec:
-    \_ref_typespec: (dir_entry_t.wback)
-      |vpiParent:
-      \_typespec_member: (wback), line:30:57, endln:30:62
-      |vpiFullName:dir_entry_t.wback
-      |vpiActual:
-      \_logic_typespec: , line:30:51, endln:30:56
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv
-    |vpiRefLineNo:30
-    |vpiRefColumnNo:51
-    |vpiRefEndLineNo:30
-    |vpiRefEndColumnNo:56
-  |vpiTypespecMember:
-  \_typespec_member: (dirty), line:30:70, endln:30:75
+    \_logic_typespec: , line:17:49, endln:17:71
+    |vpiActual:
+    \_logic_typespec: , line:15:80, endln:15:85
+  |vpiRange:
+  \_range: , line:17:61, endln:17:71
     |vpiParent:
-    \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
-    |vpiName:dirty
-    |vpiTypespec:
-    \_ref_typespec: (dir_entry_t.dirty)
+    \_logic_typespec: , line:17:49, endln:17:71
+    |vpiLeftRange:
+    \_constant: , line:17:62, endln:17:66
       |vpiParent:
-      \_typespec_member: (dirty), line:30:70, endln:30:75
-      |vpiFullName:dir_entry_t.dirty
-      |vpiActual:
-      \_logic_typespec: , line:30:64, endln:30:69
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv
-    |vpiRefLineNo:30
-    |vpiRefColumnNo:64
-    |vpiRefEndLineNo:30
-    |vpiRefEndColumnNo:69
-  |vpiTypespecMember:
-  \_typespec_member: (fetch), line:30:83, endln:30:88
-    |vpiParent:
-    \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
-    |vpiName:fetch
-    |vpiTypespec:
-    \_ref_typespec: (dir_entry_t.fetch)
+      \_range: , line:17:61, endln:17:71
+      |vpiDecompile:1
+      |vpiSize:64
+      |INT:1
+      |vpiConstType:7
+    |vpiRightRange:
+    \_constant: , line:17:69, endln:17:70
       |vpiParent:
-      \_typespec_member: (fetch), line:30:83, endln:30:88
-      |vpiFullName:dir_entry_t.fetch
-      |vpiActual:
-      \_logic_typespec: , line:30:77, endln:30:82
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv
-    |vpiRefLineNo:30
-    |vpiRefColumnNo:77
-    |vpiRefEndLineNo:30
-    |vpiRefEndColumnNo:82
-\_logic_typespec: , line:26:72, endln:26:77
-  |vpiParent:
-  \_ref_typespec: (dir_entry_t.tag)
-\_logic_typespec: , line:30:38, endln:30:43
-  |vpiParent:
-  \_ref_typespec: (dir_entry_t.valid)
-\_logic_typespec: , line:30:51, endln:30:56
-  |vpiParent:
-  \_ref_typespec: (dir_entry_t.wback)
-\_logic_typespec: , line:30:64, endln:30:69
-  |vpiParent:
-  \_ref_typespec: (dir_entry_t.dirty)
-\_logic_typespec: , line:30:77, endln:30:82
-  |vpiParent:
-  \_ref_typespec: (dir_entry_t.fetch)
-\_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
-  |vpiName:dir_entry_t
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (tag), line:30:33, endln:30:36
-    |vpiParent:
-    \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
-    |vpiName:tag
-    |vpiTypespec:
-    \_ref_typespec: (dir_entry_t.tag)
-      |vpiParent:
-      \_typespec_member: (tag), line:30:33, endln:30:36
-      |vpiFullName:dir_entry_t.tag
-      |vpiActual:
-      \_logic_typespec: , line:26:72, endln:26:77
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv
-    |vpiRefLineNo:30
-    |vpiRefColumnNo:27
-    |vpiRefEndLineNo:30
-    |vpiRefEndColumnNo:32
-  |vpiTypespecMember:
-  \_typespec_member: (valid), line:30:44, endln:30:49
-    |vpiParent:
-    \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
-    |vpiName:valid
-    |vpiTypespec:
-    \_ref_typespec: (dir_entry_t.valid)
-      |vpiParent:
-      \_typespec_member: (valid), line:30:44, endln:30:49
-      |vpiFullName:dir_entry_t.valid
-      |vpiActual:
-      \_logic_typespec: , line:30:38, endln:30:43
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv
-    |vpiRefLineNo:30
-    |vpiRefColumnNo:38
-    |vpiRefEndLineNo:30
-    |vpiRefEndColumnNo:43
-  |vpiTypespecMember:
-  \_typespec_member: (wback), line:30:57, endln:30:62
-    |vpiParent:
-    \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
-    |vpiName:wback
-    |vpiTypespec:
-    \_ref_typespec: (dir_entry_t.wback)
-      |vpiParent:
-      \_typespec_member: (wback), line:30:57, endln:30:62
-      |vpiFullName:dir_entry_t.wback
-      |vpiActual:
-      \_logic_typespec: , line:30:51, endln:30:56
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv
-    |vpiRefLineNo:30
-    |vpiRefColumnNo:51
-    |vpiRefEndLineNo:30
-    |vpiRefEndColumnNo:56
-  |vpiTypespecMember:
-  \_typespec_member: (dirty), line:30:70, endln:30:75
-    |vpiParent:
-    \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
-    |vpiName:dirty
-    |vpiTypespec:
-    \_ref_typespec: (dir_entry_t.dirty)
-      |vpiParent:
-      \_typespec_member: (dirty), line:30:70, endln:30:75
-      |vpiFullName:dir_entry_t.dirty
-      |vpiActual:
-      \_logic_typespec: , line:30:64, endln:30:69
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv
-    |vpiRefLineNo:30
-    |vpiRefColumnNo:64
-    |vpiRefEndLineNo:30
-    |vpiRefEndColumnNo:69
-  |vpiTypespecMember:
-  \_typespec_member: (fetch), line:30:83, endln:30:88
-    |vpiParent:
-    \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
-    |vpiName:fetch
-    |vpiTypespec:
-    \_ref_typespec: (dir_entry_t.fetch)
-      |vpiParent:
-      \_typespec_member: (fetch), line:30:83, endln:30:88
-      |vpiFullName:dir_entry_t.fetch
-      |vpiActual:
-      \_logic_typespec: , line:30:77, endln:30:82
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv
-    |vpiRefLineNo:30
-    |vpiRefColumnNo:77
-    |vpiRefEndLineNo:30
-    |vpiRefEndColumnNo:82
-\_logic_typespec: , line:26:72, endln:26:77
-  |vpiParent:
-  \_ref_typespec: (dir_entry_t.tag)
-\_logic_typespec: , line:30:38, endln:30:43
-  |vpiParent:
-  \_ref_typespec: (dir_entry_t.valid)
-\_logic_typespec: , line:30:51, endln:30:56
-  |vpiParent:
-  \_ref_typespec: (dir_entry_t.wback)
-\_logic_typespec: , line:30:64, endln:30:69
-  |vpiParent:
-  \_ref_typespec: (dir_entry_t.dirty)
-\_logic_typespec: , line:30:77, endln:30:82
-  |vpiParent:
-  \_ref_typespec: (dir_entry_t.fetch)
+      \_range: , line:17:61, endln:17:71
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
 \_logic_typespec: , line:17:87, endln:17:103
   |vpiRange:
   \_range: , line:17:93, endln:17:103
@@ -5736,216 +5604,6 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
-\_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
-  |vpiParent:
-  \_struct_net: (work@top.u.u_mem.wentry.wentry)
-  |vpiName:dir_entry_t
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (tag), line:30:33, endln:30:36
-    |vpiParent:
-    \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
-    |vpiName:tag
-    |vpiTypespec:
-    \_ref_typespec: (work@top.u.u_mem.wentry.wentry.dir_entry_t.tag)
-      |vpiParent:
-      \_typespec_member: (tag), line:30:33, endln:30:36
-      |vpiFullName:work@top.u.u_mem.wentry.wentry.dir_entry_t.tag
-      |vpiActual:
-      \_logic_typespec: , line:26:72, endln:26:77
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv
-    |vpiRefLineNo:30
-    |vpiRefColumnNo:27
-    |vpiRefEndLineNo:30
-    |vpiRefEndColumnNo:32
-  |vpiTypespecMember:
-  \_typespec_member: (valid), line:30:44, endln:30:49
-    |vpiParent:
-    \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
-    |vpiName:valid
-    |vpiTypespec:
-    \_ref_typespec: (work@top.u.u_mem.wentry.wentry.dir_entry_t.valid)
-      |vpiParent:
-      \_typespec_member: (valid), line:30:44, endln:30:49
-      |vpiFullName:work@top.u.u_mem.wentry.wentry.dir_entry_t.valid
-      |vpiActual:
-      \_logic_typespec: , line:30:38, endln:30:43
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv
-    |vpiRefLineNo:30
-    |vpiRefColumnNo:38
-    |vpiRefEndLineNo:30
-    |vpiRefEndColumnNo:43
-  |vpiTypespecMember:
-  \_typespec_member: (wback), line:30:57, endln:30:62
-    |vpiParent:
-    \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
-    |vpiName:wback
-    |vpiTypespec:
-    \_ref_typespec: (work@top.u.u_mem.wentry.wentry.dir_entry_t.wback)
-      |vpiParent:
-      \_typespec_member: (wback), line:30:57, endln:30:62
-      |vpiFullName:work@top.u.u_mem.wentry.wentry.dir_entry_t.wback
-      |vpiActual:
-      \_logic_typespec: , line:30:51, endln:30:56
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv
-    |vpiRefLineNo:30
-    |vpiRefColumnNo:51
-    |vpiRefEndLineNo:30
-    |vpiRefEndColumnNo:56
-  |vpiTypespecMember:
-  \_typespec_member: (dirty), line:30:70, endln:30:75
-    |vpiParent:
-    \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
-    |vpiName:dirty
-    |vpiTypespec:
-    \_ref_typespec: (work@top.u.u_mem.wentry.wentry.dir_entry_t.dirty)
-      |vpiParent:
-      \_typespec_member: (dirty), line:30:70, endln:30:75
-      |vpiFullName:work@top.u.u_mem.wentry.wentry.dir_entry_t.dirty
-      |vpiActual:
-      \_logic_typespec: , line:30:64, endln:30:69
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv
-    |vpiRefLineNo:30
-    |vpiRefColumnNo:64
-    |vpiRefEndLineNo:30
-    |vpiRefEndColumnNo:69
-  |vpiTypespecMember:
-  \_typespec_member: (fetch), line:30:83, endln:30:88
-    |vpiParent:
-    \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
-    |vpiName:fetch
-    |vpiTypespec:
-    \_ref_typespec: (work@top.u.u_mem.wentry.wentry.dir_entry_t.fetch)
-      |vpiParent:
-      \_typespec_member: (fetch), line:30:83, endln:30:88
-      |vpiFullName:work@top.u.u_mem.wentry.wentry.dir_entry_t.fetch
-      |vpiActual:
-      \_logic_typespec: , line:30:77, endln:30:82
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv
-    |vpiRefLineNo:30
-    |vpiRefColumnNo:77
-    |vpiRefEndLineNo:30
-    |vpiRefEndColumnNo:82
-\_logic_typespec: , line:26:72, endln:26:77
-  |vpiParent:
-  \_ref_typespec: (work@top.u.u_mem.wentry.wentry.dir_entry_t.tag)
-\_logic_typespec: , line:30:38, endln:30:43
-  |vpiParent:
-  \_ref_typespec: (work@top.u.u_mem.wentry.wentry.dir_entry_t.valid)
-\_logic_typespec: , line:30:51, endln:30:56
-  |vpiParent:
-  \_ref_typespec: (work@top.u.u_mem.wentry.wentry.dir_entry_t.wback)
-\_logic_typespec: , line:30:64, endln:30:69
-  |vpiParent:
-  \_ref_typespec: (work@top.u.u_mem.wentry.wentry.dir_entry_t.dirty)
-\_logic_typespec: , line:30:77, endln:30:82
-  |vpiParent:
-  \_ref_typespec: (work@top.u.u_mem.wentry.wentry.dir_entry_t.fetch)
-\_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
-  |vpiParent:
-  \_struct_net: (work@top.u.u_mem.rentry.rentry)
-  |vpiName:dir_entry_t
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (tag), line:30:33, endln:30:36
-    |vpiParent:
-    \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
-    |vpiName:tag
-    |vpiTypespec:
-    \_ref_typespec: (work@top.u.u_mem.rentry.rentry.dir_entry_t.tag)
-      |vpiParent:
-      \_typespec_member: (tag), line:30:33, endln:30:36
-      |vpiFullName:work@top.u.u_mem.rentry.rentry.dir_entry_t.tag
-      |vpiActual:
-      \_logic_typespec: , line:26:72, endln:26:77
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv
-    |vpiRefLineNo:30
-    |vpiRefColumnNo:27
-    |vpiRefEndLineNo:30
-    |vpiRefEndColumnNo:32
-  |vpiTypespecMember:
-  \_typespec_member: (valid), line:30:44, endln:30:49
-    |vpiParent:
-    \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
-    |vpiName:valid
-    |vpiTypespec:
-    \_ref_typespec: (work@top.u.u_mem.rentry.rentry.dir_entry_t.valid)
-      |vpiParent:
-      \_typespec_member: (valid), line:30:44, endln:30:49
-      |vpiFullName:work@top.u.u_mem.rentry.rentry.dir_entry_t.valid
-      |vpiActual:
-      \_logic_typespec: , line:30:38, endln:30:43
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv
-    |vpiRefLineNo:30
-    |vpiRefColumnNo:38
-    |vpiRefEndLineNo:30
-    |vpiRefEndColumnNo:43
-  |vpiTypespecMember:
-  \_typespec_member: (wback), line:30:57, endln:30:62
-    |vpiParent:
-    \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
-    |vpiName:wback
-    |vpiTypespec:
-    \_ref_typespec: (work@top.u.u_mem.rentry.rentry.dir_entry_t.wback)
-      |vpiParent:
-      \_typespec_member: (wback), line:30:57, endln:30:62
-      |vpiFullName:work@top.u.u_mem.rentry.rentry.dir_entry_t.wback
-      |vpiActual:
-      \_logic_typespec: , line:30:51, endln:30:56
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv
-    |vpiRefLineNo:30
-    |vpiRefColumnNo:51
-    |vpiRefEndLineNo:30
-    |vpiRefEndColumnNo:56
-  |vpiTypespecMember:
-  \_typespec_member: (dirty), line:30:70, endln:30:75
-    |vpiParent:
-    \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
-    |vpiName:dirty
-    |vpiTypespec:
-    \_ref_typespec: (work@top.u.u_mem.rentry.rentry.dir_entry_t.dirty)
-      |vpiParent:
-      \_typespec_member: (dirty), line:30:70, endln:30:75
-      |vpiFullName:work@top.u.u_mem.rentry.rentry.dir_entry_t.dirty
-      |vpiActual:
-      \_logic_typespec: , line:30:64, endln:30:69
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv
-    |vpiRefLineNo:30
-    |vpiRefColumnNo:64
-    |vpiRefEndLineNo:30
-    |vpiRefEndColumnNo:69
-  |vpiTypespecMember:
-  \_typespec_member: (fetch), line:30:83, endln:30:88
-    |vpiParent:
-    \_struct_typespec: (dir_entry_t), line:30:11, endln:30:91
-    |vpiName:fetch
-    |vpiTypespec:
-    \_ref_typespec: (work@top.u.u_mem.rentry.rentry.dir_entry_t.fetch)
-      |vpiParent:
-      \_typespec_member: (fetch), line:30:83, endln:30:88
-      |vpiFullName:work@top.u.u_mem.rentry.rentry.dir_entry_t.fetch
-      |vpiActual:
-      \_logic_typespec: , line:30:77, endln:30:82
-    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv
-    |vpiRefLineNo:30
-    |vpiRefColumnNo:77
-    |vpiRefEndLineNo:30
-    |vpiRefEndColumnNo:82
-\_logic_typespec: , line:26:72, endln:26:77
-  |vpiParent:
-  \_ref_typespec: (work@top.u.u_mem.rentry.rentry.dir_entry_t.tag)
-\_logic_typespec: , line:30:38, endln:30:43
-  |vpiParent:
-  \_ref_typespec: (work@top.u.u_mem.rentry.rentry.dir_entry_t.valid)
-\_logic_typespec: , line:30:51, endln:30:56
-  |vpiParent:
-  \_ref_typespec: (work@top.u.u_mem.rentry.rentry.dir_entry_t.wback)
-\_logic_typespec: , line:30:64, endln:30:69
-  |vpiParent:
-  \_ref_typespec: (work@top.u.u_mem.rentry.rentry.dir_entry_t.dirty)
-\_logic_typespec: , line:30:77, endln:30:82
-  |vpiParent:
-  \_ref_typespec: (work@top.u.u_mem.rentry.rentry.dir_entry_t.fetch)
 \_logic_typespec: , line:17:87, endln:17:103
   |vpiParent:
   \_logic_net: (work@top.u.u_mem.valid_o), line:17:104, endln:17:111
@@ -6176,7 +5834,7 @@ design: (work@top)
 \_array_var: (work@top.u.u_mem.gen_sram[0].dir_sram.mem), line:12:25, endln:12:28
   |vpiParent:
   \_module_inst: work@sram (work@top.u.u_mem.gen_sram[0].dir_sram), file:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv, line:22:5, endln:22:134
-  |vpiSize:16
+  |vpiSize:1
   |vpiTypespec:
   \_ref_typespec: (work@top.u.u_mem.gen_sram[0].dir_sram.mem)
     |vpiParent:
@@ -6488,7 +6146,7 @@ design: (work@top)
 \_array_var: (work@top.u.u_mem.gen_sram[1].dir_sram.mem), line:12:25, endln:12:28
   |vpiParent:
   \_module_inst: work@sram (work@top.u.u_mem.gen_sram[1].dir_sram), file:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv, line:22:5, endln:22:134
-  |vpiSize:16
+  |vpiSize:1
   |vpiTypespec:
   \_ref_typespec: (work@top.u.u_mem.gen_sram[1].dir_sram.mem)
     |vpiParent:

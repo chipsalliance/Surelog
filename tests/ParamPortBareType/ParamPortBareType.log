@@ -314,43 +314,43 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                              49
+constant                                              41
 cont_assign                                            3
 design                                                 1
 int_typespec                                           2
 logic_net                                             12
-logic_typespec                                        19
+logic_typespec                                        15
 logic_var                                              4
 module_inst                                           11
-operation                                              8
+operation                                              4
 param_assign                                           2
 parameter                                              2
 part_select                                            1
 port                                                  21
-range                                                 22
+range                                                 18
 ref_module                                             2
-ref_obj                                               38
+ref_obj                                               34
 ref_typespec                                          31
 type_parameter                                         3
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                              49
+constant                                              41
 cont_assign                                            5
 design                                                 1
 int_typespec                                           2
 logic_net                                             12
-logic_typespec                                        19
+logic_typespec                                        15
 logic_var                                              4
 module_inst                                           11
-operation                                              9
+operation                                              5
 param_assign                                           2
 parameter                                              2
 part_select                                            2
 port                                                  29
-range                                                 22
+range                                                 18
 ref_module                                             2
-ref_obj                                               54
+ref_obj                                               50
 ref_typespec                                          39
 type_parameter                                         3
 === UHDM Object Stats End ===
@@ -1182,7 +1182,7 @@ design: (work@dut)
           \_port: (a), line:1:60, endln:1:61
           |vpiFullName:work@dut.u.u.a
           |vpiActual:
-          \_logic_typespec: , line:6:17, endln:6:30
+          \_logic_typespec: , line:1:39, endln:1:44
         |vpiInstance:
         \_module_inst: work@leaf (work@dut.u.u), file:${SURELOG_DIR}/tests/ParamPortBareType/dut.sv, line:8:3, endln:8:48
       |vpiPort:
@@ -1213,7 +1213,7 @@ design: (work@dut)
           \_port: (b), line:1:77, endln:1:78
           |vpiFullName:work@dut.u.u.b
           |vpiActual:
-          \_logic_typespec: , line:6:17, endln:6:30
+          \_logic_typespec: , line:1:39, endln:1:44
         |vpiInstance:
         \_module_inst: work@leaf (work@dut.u.u), file:${SURELOG_DIR}/tests/ParamPortBareType/dut.sv, line:8:3, endln:8:48
       |vpiContAssign:
@@ -1480,72 +1480,6 @@ design: (work@dut)
     \_constant: , line:7:57, endln:7:58
       |vpiParent:
       \_range: , line:7:54, endln:7:59
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_logic_typespec: , line:6:17, endln:6:30
-  |vpiRange:
-  \_range: , line:6:23, endln:6:30
-    |vpiParent:
-    \_logic_typespec: , line:6:17, endln:6:30
-    |vpiLeftRange:
-    \_operation: , line:6:24, endln:6:27
-      |vpiParent:
-      \_range: , line:6:23, endln:6:30
-      |vpiOpType:11
-      |vpiOperand:
-      \_ref_obj: (W), line:6:24, endln:6:25
-        |vpiParent:
-        \_operation: , line:6:24, endln:6:27
-        |vpiName:W
-        |vpiActual:
-        \_parameter: (work@dut.u.W), line:5:26, endln:5:27
-      |vpiOperand:
-      \_constant: , line:6:26, endln:6:27
-        |vpiParent:
-        \_operation: , line:6:24, endln:6:27
-        |vpiDecompile:1
-        |vpiSize:64
-        |UINT:1
-        |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:6:28, endln:6:29
-      |vpiParent:
-      \_range: , line:6:23, endln:6:30
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_logic_typespec: , line:6:17, endln:6:30
-  |vpiRange:
-  \_range: , line:6:23, endln:6:30
-    |vpiParent:
-    \_logic_typespec: , line:6:17, endln:6:30
-    |vpiLeftRange:
-    \_operation: , line:6:24, endln:6:27
-      |vpiParent:
-      \_range: , line:6:23, endln:6:30
-      |vpiOpType:11
-      |vpiOperand:
-      \_ref_obj: (W), line:6:24, endln:6:25
-        |vpiParent:
-        \_operation: , line:6:24, endln:6:27
-        |vpiName:W
-        |vpiActual:
-        \_parameter: (work@dut.u.W), line:5:26, endln:5:27
-      |vpiOperand:
-      \_constant: , line:6:26, endln:6:27
-        |vpiParent:
-        \_operation: , line:6:24, endln:6:27
-        |vpiDecompile:1
-        |vpiSize:64
-        |UINT:1
-        |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:6:28, endln:6:29
-      |vpiParent:
-      \_range: , line:6:23, endln:6:30
       |vpiDecompile:0
       |vpiSize:64
       |UINT:0
