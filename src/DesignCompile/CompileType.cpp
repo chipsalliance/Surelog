@@ -723,6 +723,38 @@ const UHDM::typespec* bindTypespec(std::string_view name,
   return result;
 }
 
+// `parameter type T = a; T x;` in an instance that overrides T: the
+// component only knows the definition's default `a`, so the override must be
+// taken from the instance itself.  Only the instance's OWN type parameters --
+// an enclosing instance's same-named one is a different parameter.
+static const UHDM::typespec* bindInstanceTypeParam(
+    std::string_view name, SURELOG::ValuedComponentI* instance, Serializer& s) {
+  ModuleInstance* modInst = valuedcomponenti_cast<ModuleInstance*>(instance);
+  if (modInst == nullptr) return nullptr;
+  for (Parameter* param : modInst->getTypeParams()) {
+    if (param->getName() != name) continue;
+    // Only a type that does not depend on its declaring module: a typedef
+    // local to a module (`typedef struct packed { logic [AW-1:0] addr; }`)
+    // relayed down is sized by THAT module's parameters, which a clone here
+    // would lose.  Package and $unit types are self-contained.
+    const type_parameter* tparam =
+        param->getUhdmParam()
+            ? any_cast<const type_parameter*>(param->getUhdmParam())
+            : nullptr;
+    const ref_typespec* rt = tparam ? tparam->Typespec() : nullptr;
+    const typespec* ts = rt ? rt->Actual_typespec() : nullptr;
+    if (ts == nullptr) return nullptr;
+    const any* owner = ts->Instance();
+    const bool selfContained =
+        (owner != nullptr && owner->UhdmType() == uhdmpackage) ||
+        (owner == nullptr &&
+         ts->VpiName().find("::") != std::string_view::npos);
+    if (!selfContained) return nullptr;
+    return bindTypespec(name, instance, s);
+  }
+  return nullptr;
+}
+
 // Is `name` a TYPE parameter in scope: of the component (a module or package),
 // or -- when the component is a generate block, which has no parameters of
 // its own -- of an enclosing module instance.
@@ -2102,6 +2134,13 @@ UHDM::typespec* CompileHelper::compileTypespec(
         byte_typespec* var = s.MakeByte_typespec();
         fC->populateCoreMembers(type, type, var);
         result = var;
+      } else if (const typespec* bound =
+                     (ranges == nullptr)
+                         ? bindInstanceTypeParam(typeName, instance, s)
+                         : nullptr) {
+        // Without packed dimensions the bound type is the whole answer; with
+        // them it is wrapped below like any other element type.
+        result = const_cast<typespec*>(bound);
       } else if (reduce == Reduce::Yes) {
         if (any* cast_to =
                 getValue(typeName, component, compileDesign,
@@ -2241,7 +2280,11 @@ UHDM::typespec* CompileHelper::compileTypespec(
         // instead of 3860, so scoreboard and issue_read_operands could not be
         // compared port-for-port at all.  Gated on `ranges` so a bare type
         // parameter name keeps resolving exactly as before.
-        if (ranges != nullptr && component) {
+        if (const typespec* bound =
+                bindInstanceTypeParam(typeName, instance, s)) {
+          result = const_cast<typespec*>(bound);
+        }
+        if (result == nullptr && ranges != nullptr && component) {
           if (UHDM::VectorOfany* params = component->getParameters()) {
             for (any* param : *params) {
               if (param->UhdmType() == uhdmtype_parameter &&
