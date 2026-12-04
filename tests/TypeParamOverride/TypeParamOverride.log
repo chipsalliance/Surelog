@@ -141,17 +141,17 @@ constant                                               1
 design                                                 1
 hier_path                                              1
 logic_net                                              1
-logic_typespec                                         5
+logic_typespec                                         7
 module_inst                                            5
 named_begin                                            1
 package                                                2
 ref_module                                             1
 ref_obj                                                3
-ref_typespec                                           8
-struct_typespec                                        2
-struct_var                                             1
+ref_typespec                                          10
+struct_net                                             1
+struct_typespec                                        3
 type_parameter                                         2
-typespec_member                                        4
+typespec_member                                        6
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
@@ -161,17 +161,17 @@ constant                                               1
 design                                                 1
 hier_path                                              2
 logic_net                                              1
-logic_typespec                                         5
+logic_typespec                                         7
 module_inst                                            5
 named_begin                                            2
 package                                                2
 ref_module                                             1
 ref_obj                                                5
-ref_typespec                                           8
-struct_typespec                                        2
-struct_var                                             1
+ref_typespec                                          10
+struct_net                                             1
+struct_typespec                                        3
 type_parameter                                         2
-typespec_member                                        4
+typespec_member                                        6
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/TypeParamOverride/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/TypeParamOverride/slpp_all/checker/surelog.chk.html ...
@@ -378,20 +378,6 @@ design: (work@ariane_testharness)
     \_module_inst: work@ariane_testharness (work@ariane_testharness), file:${SURELOG_DIR}/tests/TypeParamOverride/dut.sv, line:23:1, endln:31:10
     |vpiName:i_gpio_err_slv
     |vpiFullName:work@ariane_testharness.i_gpio_err_slv
-    |vpiVariables:
-    \_struct_var: (work@ariane_testharness.i_gpio_err_slv.err_resp), line:14:11, endln:14:19
-      |vpiParent:
-      \_module_inst: work@axi_err_slv (work@ariane_testharness.i_gpio_err_slv), file:${SURELOG_DIR}/tests/TypeParamOverride/dut.sv, line:25:1, endln:28:3
-      |vpiTypespec:
-      \_ref_typespec: (work@ariane_testharness.i_gpio_err_slv.err_resp)
-        |vpiParent:
-        \_struct_var: (work@ariane_testharness.i_gpio_err_slv.err_resp), line:14:11, endln:14:19
-        |vpiFullName:work@ariane_testharness.i_gpio_err_slv.err_resp
-        |vpiActual:
-        \_struct_typespec: (ariane_axi_soc::resp_slv_t), line:3:9, endln:6:2
-      |vpiName:err_resp
-      |vpiFullName:work@ariane_testharness.i_gpio_err_slv.err_resp
-      |vpiVisibility:1
     |vpiParameter:
     \_type_parameter: (work@ariane_testharness.i_gpio_err_slv.resp_t)
       |vpiParent:
@@ -408,6 +394,19 @@ design: (work@ariane_testharness)
     |vpiDefName:work@axi_err_slv
     |vpiDefFile:${SURELOG_DIR}/tests/TypeParamOverride/dut.sv
     |vpiDefLineNo:10
+    |vpiNet:
+    \_struct_net: (work@ariane_testharness.i_gpio_err_slv.err_resp), line:14:11, endln:14:19
+      |vpiParent:
+      \_module_inst: work@axi_err_slv (work@ariane_testharness.i_gpio_err_slv), file:${SURELOG_DIR}/tests/TypeParamOverride/dut.sv, line:25:1, endln:28:3
+      |vpiTypespec:
+      \_ref_typespec: (work@ariane_testharness.i_gpio_err_slv.err_resp)
+        |vpiParent:
+        \_struct_net: (work@ariane_testharness.i_gpio_err_slv.err_resp), line:14:11, endln:14:19
+        |vpiFullName:work@ariane_testharness.i_gpio_err_slv.err_resp
+        |vpiActual:
+        \_struct_typespec: (ariane_axi_soc::resp_slv_t), line:3:9, endln:6:2
+      |vpiName:err_resp
+      |vpiFullName:work@ariane_testharness.i_gpio_err_slv.err_resp
     |vpiInstance:
     \_module_inst: work@ariane_testharness (work@ariane_testharness), file:${SURELOG_DIR}/tests/TypeParamOverride/dut.sv, line:23:1, endln:31:10
     |vpiProcess:
@@ -438,7 +437,7 @@ design: (work@ariane_testharness)
               \_hier_path: (err_resp.w_ready), line:17:5, endln:17:21
               |vpiName:err_resp
               |vpiActual:
-              \_struct_var: (work@ariane_testharness.i_gpio_err_slv.err_resp), line:14:11, endln:14:19
+              \_struct_net: (work@ariane_testharness.i_gpio_err_slv.err_resp), line:14:11, endln:14:19
             |vpiActual:
             \_ref_obj: (w_ready), line:17:14, endln:17:21
               |vpiParent:
@@ -472,6 +471,57 @@ design: (work@ariane_testharness)
 \_logic_typespec: , line:11:33, endln:11:38
   |vpiParent:
   \_type_parameter: (work@axi_err_slv.resp_t), line:11:19, endln:11:25
+\_struct_typespec: (ariane_axi_soc::resp_slv_t), line:3:9, endln:6:2
+  |vpiParent:
+  \_struct_net: (work@ariane_testharness.i_gpio_err_slv.err_resp), line:14:11, endln:14:19
+  |vpiName:ariane_axi_soc::resp_slv_t
+  |vpiInstance:
+  \_package: ariane_axi_soc (ariane_axi_soc::), file:${SURELOG_DIR}/tests/TypeParamOverride/dut.sv, line:1:1, endln:8:11
+  |vpiPacked:1
+  |vpiTypespecMember:
+  \_typespec_member: (w_ready), line:4:19, endln:4:26
+    |vpiParent:
+    \_struct_typespec: (ariane_axi_soc::resp_slv_t), line:3:9, endln:6:2
+    |vpiName:w_ready
+    |vpiTypespec:
+    \_ref_typespec: (work@ariane_testharness.i_gpio_err_slv.err_resp.ariane_axi_soc::resp_slv_t.w_ready)
+      |vpiParent:
+      \_typespec_member: (w_ready), line:4:19, endln:4:26
+      |vpiFullName:work@ariane_testharness.i_gpio_err_slv.err_resp.ariane_axi_soc::resp_slv_t.w_ready
+      |vpiActual:
+      \_logic_typespec: , line:4:5, endln:4:10
+    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamOverride/dut.sv
+    |vpiRefLineNo:4
+    |vpiRefColumnNo:5
+    |vpiRefEndLineNo:4
+    |vpiRefEndColumnNo:10
+  |vpiTypespecMember:
+  \_typespec_member: (b_valid), line:5:19, endln:5:26
+    |vpiParent:
+    \_struct_typespec: (ariane_axi_soc::resp_slv_t), line:3:9, endln:6:2
+    |vpiName:b_valid
+    |vpiTypespec:
+    \_ref_typespec: (work@ariane_testharness.i_gpio_err_slv.err_resp.ariane_axi_soc::resp_slv_t.b_valid)
+      |vpiParent:
+      \_typespec_member: (b_valid), line:5:19, endln:5:26
+      |vpiFullName:work@ariane_testharness.i_gpio_err_slv.err_resp.ariane_axi_soc::resp_slv_t.b_valid
+      |vpiActual:
+      \_logic_typespec: , line:5:5, endln:5:10
+    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamOverride/dut.sv
+    |vpiRefLineNo:5
+    |vpiRefColumnNo:5
+    |vpiRefEndLineNo:5
+    |vpiRefEndColumnNo:10
+\_logic_typespec: , line:4:5, endln:4:10
+  |vpiParent:
+  \_ref_typespec: (work@ariane_testharness.i_gpio_err_slv.err_resp.ariane_axi_soc::resp_slv_t.w_ready)
+  |vpiInstance:
+  \_package: ariane_axi_soc (ariane_axi_soc::), file:${SURELOG_DIR}/tests/TypeParamOverride/dut.sv, line:1:1, endln:8:11
+\_logic_typespec: , line:5:5, endln:5:10
+  |vpiParent:
+  \_ref_typespec: (work@ariane_testharness.i_gpio_err_slv.err_resp.ariane_axi_soc::resp_slv_t.b_valid)
+  |vpiInstance:
+  \_package: ariane_axi_soc (ariane_axi_soc::), file:${SURELOG_DIR}/tests/TypeParamOverride/dut.sv, line:1:1, endln:8:11
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0

@@ -723,6 +723,20 @@ const UHDM::typespec* bindTypespec(std::string_view name,
   return result;
 }
 
+// `parameter type T = a; T x;` in an instance that overrides T: the
+// component only knows the definition's default `a`, so the override must be
+// taken from the instance itself.  Only the instance's OWN type parameters --
+// an enclosing instance's same-named one is a different parameter.
+static const UHDM::typespec* bindInstanceTypeParam(
+    std::string_view name, SURELOG::ValuedComponentI* instance, Serializer& s) {
+  ModuleInstance* modInst = valuedcomponenti_cast<ModuleInstance*>(instance);
+  if (modInst == nullptr) return nullptr;
+  for (Parameter* param : modInst->getTypeParams()) {
+    if (param->getName() == name) return bindTypespec(name, instance, s);
+  }
+  return nullptr;
+}
+
 // Is `name` a TYPE parameter in scope: of the component (a module or package),
 // or -- when the component is a generate block, which has no parameters of
 // its own -- of an enclosing module instance.
@@ -2102,6 +2116,9 @@ UHDM::typespec* CompileHelper::compileTypespec(
         byte_typespec* var = s.MakeByte_typespec();
         fC->populateCoreMembers(type, type, var);
         result = var;
+      } else if (const typespec* bound =
+                     bindInstanceTypeParam(typeName, instance, s)) {
+        result = const_cast<typespec*>(bound);
       } else if (reduce == Reduce::Yes) {
         if (any* cast_to =
                 getValue(typeName, component, compileDesign,

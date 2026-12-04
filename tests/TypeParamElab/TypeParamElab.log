@@ -296,49 +296,49 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                              33
+constant                                              41
 design                                                 1
 int_typespec                                           6
 integer_typespec                                       4
 logic_net                                              1
-logic_typespec                                         8
+logic_typespec                                        12
 module_inst                                           10
-operation                                              8
+operation                                             12
 param_assign                                          14
 parameter                                             14
 port                                                   2
-range                                                  6
+range                                                 10
 ref_module                                             2
-ref_obj                                               10
-ref_typespec                                          43
+ref_obj                                               14
+ref_typespec                                          47
 string_typespec                                        4
-struct_typespec                                        3
-struct_var                                             1
+struct_net                                             1
+struct_typespec                                        5
 type_parameter                                         4
-typespec_member                                        6
+typespec_member                                       10
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                              33
+constant                                              41
 design                                                 1
 int_typespec                                           6
 integer_typespec                                       4
 logic_net                                              1
-logic_typespec                                         8
+logic_typespec                                        12
 module_inst                                           10
-operation                                              8
+operation                                             12
 param_assign                                          14
 parameter                                             14
 port                                                   3
-range                                                  6
+range                                                 10
 ref_module                                             2
-ref_obj                                               11
-ref_typespec                                          44
+ref_obj                                               15
+ref_typespec                                          48
 string_typespec                                        4
-struct_typespec                                        3
-struct_var                                             1
+struct_net                                             1
+struct_typespec                                        5
 type_parameter                                         4
-typespec_member                                        6
+typespec_member                                       10
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/TypeParamElab/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/TypeParamElab/slpp_all/checker/surelog.chk.html ...
@@ -930,20 +930,6 @@ design: (work@axi_node_arbiter)
       \_module_inst: work@stream_arbiter (work@axi_node_arbiter.i_arb_inp), file:${SURELOG_DIR}/tests/TypeParamElab/dut.sv, line:32:2, endln:35:19
       |vpiName:i_arb
       |vpiFullName:work@axi_node_arbiter.i_arb_inp.i_arb
-      |vpiVariables:
-      \_struct_var: (work@axi_node_arbiter.i_arb_inp.i_arb.oup_data_o), line:5:30, endln:5:40
-        |vpiParent:
-        \_module_inst: work@stream_arbiter_flushable (work@axi_node_arbiter.i_arb_inp.i_arb), file:${SURELOG_DIR}/tests/TypeParamElab/dut.sv, line:14:3, endln:18:14
-        |vpiTypespec:
-        \_ref_typespec: (work@axi_node_arbiter.i_arb_inp.i_arb.oup_data_o)
-          |vpiParent:
-          \_struct_var: (work@axi_node_arbiter.i_arb_inp.i_arb.oup_data_o), line:5:30, endln:5:40
-          |vpiFullName:work@axi_node_arbiter.i_arb_inp.i_arb.oup_data_o
-          |vpiActual:
-          \_struct_typespec: (axi_meta_t), line:27:11, endln:30:4
-        |vpiName:oup_data_o
-        |vpiFullName:work@axi_node_arbiter.i_arb_inp.i_arb.oup_data_o
-        |vpiVisibility:1
       |vpiParameter:
       \_type_parameter: (work@axi_node_arbiter.i_arb_inp.i_arb.DATA_T)
         |vpiParent:
@@ -1032,6 +1018,19 @@ design: (work@axi_node_arbiter)
       |vpiDefName:work@stream_arbiter_flushable
       |vpiDefFile:${SURELOG_DIR}/tests/TypeParamElab/dut.sv
       |vpiDefLineNo:1
+      |vpiNet:
+      \_struct_net: (work@axi_node_arbiter.i_arb_inp.i_arb.oup_data_o), line:5:30, endln:5:40
+        |vpiParent:
+        \_module_inst: work@stream_arbiter_flushable (work@axi_node_arbiter.i_arb_inp.i_arb), file:${SURELOG_DIR}/tests/TypeParamElab/dut.sv, line:14:3, endln:18:14
+        |vpiTypespec:
+        \_ref_typespec: (work@axi_node_arbiter.i_arb_inp.i_arb.oup_data_o)
+          |vpiParent:
+          \_struct_net: (work@axi_node_arbiter.i_arb_inp.i_arb.oup_data_o), line:5:30, endln:5:40
+          |vpiFullName:work@axi_node_arbiter.i_arb_inp.i_arb.oup_data_o
+          |vpiActual:
+          \_struct_typespec: (axi_meta_t), line:27:11, endln:30:4
+        |vpiName:oup_data_o
+        |vpiFullName:work@axi_node_arbiter.i_arb_inp.i_arb.oup_data_o
       |vpiInstance:
       \_module_inst: work@stream_arbiter (work@axi_node_arbiter.i_arb_inp), file:${SURELOG_DIR}/tests/TypeParamElab/dut.sv, line:32:2, endln:35:19
       |vpiPort:
@@ -1047,14 +1046,14 @@ design: (work@axi_node_arbiter)
           |vpiName:oup_data_o
           |vpiFullName:work@axi_node_arbiter.i_arb_inp.i_arb.oup_data_o
           |vpiActual:
-          \_struct_var: (work@axi_node_arbiter.i_arb_inp.i_arb.oup_data_o), line:5:30, endln:5:40
+          \_struct_net: (work@axi_node_arbiter.i_arb_inp.i_arb.oup_data_o), line:5:30, endln:5:40
         |vpiTypedef:
         \_ref_typespec: (work@axi_node_arbiter.i_arb_inp.i_arb.oup_data_o)
           |vpiParent:
           \_port: (oup_data_o), line:5:30, endln:5:40
           |vpiFullName:work@axi_node_arbiter.i_arb_inp.i_arb.oup_data_o
           |vpiActual:
-          \_logic_typespec: , line:2:34, endln:2:39
+          \_struct_typespec: (axi_meta_t), line:27:11, endln:30:4
         |vpiInstance:
         \_module_inst: work@stream_arbiter_flushable (work@axi_node_arbiter.i_arb_inp.i_arb), file:${SURELOG_DIR}/tests/TypeParamElab/dut.sv, line:14:3, endln:18:14
 \_weaklyReferenced:
@@ -1359,6 +1358,226 @@ design: (work@axi_node_arbiter)
         \_operation: , line:29:12, endln:29:22
         |vpiName:ID_WIDTH
         |vpiFullName:work@axi_node_arbiter.i_arb_inp.i_arb.DATA_T.axi_meta_t.id.ID_WIDTH
+        |vpiActual:
+        \_parameter: (work@axi_node_arbiter.ID_WIDTH), line:24:26, endln:24:34
+      |vpiOperand:
+      \_constant: , line:29:21, endln:29:22
+        |vpiParent:
+        \_operation: , line:29:12, endln:29:22
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:29:23, endln:29:24
+      |vpiParent:
+      \_range: , line:29:11, endln:29:25
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_struct_typespec: (axi_meta_t), line:27:11, endln:30:4
+  |vpiName:axi_meta_t
+  |vpiPacked:1
+  |vpiTypespecMember:
+  \_typespec_member: (aux), line:28:27, endln:28:30
+    |vpiParent:
+    \_struct_typespec: (axi_meta_t), line:27:11, endln:30:4
+    |vpiName:aux
+    |vpiTypespec:
+    \_ref_typespec: (axi_meta_t.aux)
+      |vpiParent:
+      \_typespec_member: (aux), line:28:27, endln:28:30
+      |vpiFullName:axi_meta_t.aux
+      |vpiActual:
+      \_logic_typespec: , line:28:5, endln:28:26
+    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamElab/dut.sv
+    |vpiRefLineNo:28
+    |vpiRefColumnNo:5
+    |vpiRefEndLineNo:28
+    |vpiRefEndColumnNo:26
+  |vpiTypespecMember:
+  \_typespec_member: (id), line:29:27, endln:29:29
+    |vpiParent:
+    \_struct_typespec: (axi_meta_t), line:27:11, endln:30:4
+    |vpiName:id
+    |vpiTypespec:
+    \_ref_typespec: (axi_meta_t.id)
+      |vpiParent:
+      \_typespec_member: (id), line:29:27, endln:29:29
+      |vpiFullName:axi_meta_t.id
+      |vpiActual:
+      \_logic_typespec: , line:29:5, endln:29:25
+    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamElab/dut.sv
+    |vpiRefLineNo:29
+    |vpiRefColumnNo:5
+    |vpiRefEndLineNo:29
+    |vpiRefEndColumnNo:25
+\_logic_typespec: , line:28:5, endln:28:26
+  |vpiParent:
+  \_ref_typespec: (axi_meta_t.aux)
+  |vpiRange:
+  \_range: , line:28:11, endln:28:26
+    |vpiParent:
+    \_logic_typespec: , line:28:5, endln:28:26
+    |vpiLeftRange:
+    \_operation: , line:28:12, endln:28:23
+      |vpiParent:
+      \_range: , line:28:11, endln:28:26
+      |vpiOpType:11
+      |vpiOperand:
+      \_ref_obj: (axi_meta_t.aux.AUX_WIDTH), line:28:12, endln:28:21
+        |vpiParent:
+        \_operation: , line:28:12, endln:28:23
+        |vpiName:AUX_WIDTH
+        |vpiFullName:axi_meta_t.aux.AUX_WIDTH
+        |vpiActual:
+        \_parameter: (work@axi_node_arbiter.AUX_WIDTH), line:23:26, endln:23:35
+      |vpiOperand:
+      \_constant: , line:28:22, endln:28:23
+        |vpiParent:
+        \_operation: , line:28:12, endln:28:23
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:28:24, endln:28:25
+      |vpiParent:
+      \_range: , line:28:11, endln:28:26
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:29:5, endln:29:25
+  |vpiParent:
+  \_ref_typespec: (axi_meta_t.id)
+  |vpiRange:
+  \_range: , line:29:11, endln:29:25
+    |vpiParent:
+    \_logic_typespec: , line:29:5, endln:29:25
+    |vpiLeftRange:
+    \_operation: , line:29:12, endln:29:22
+      |vpiParent:
+      \_range: , line:29:11, endln:29:25
+      |vpiOpType:11
+      |vpiOperand:
+      \_ref_obj: (axi_meta_t.id.ID_WIDTH), line:29:12, endln:29:20
+        |vpiParent:
+        \_operation: , line:29:12, endln:29:22
+        |vpiName:ID_WIDTH
+        |vpiFullName:axi_meta_t.id.ID_WIDTH
+        |vpiActual:
+        \_parameter: (work@axi_node_arbiter.ID_WIDTH), line:24:26, endln:24:34
+      |vpiOperand:
+      \_constant: , line:29:21, endln:29:22
+        |vpiParent:
+        \_operation: , line:29:12, endln:29:22
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:29:23, endln:29:24
+      |vpiParent:
+      \_range: , line:29:11, endln:29:25
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_struct_typespec: (axi_meta_t), line:27:11, endln:30:4
+  |vpiParent:
+  \_struct_net: (work@axi_node_arbiter.i_arb_inp.i_arb.oup_data_o), line:5:30, endln:5:40
+  |vpiName:axi_meta_t
+  |vpiPacked:1
+  |vpiTypespecMember:
+  \_typespec_member: (aux), line:28:27, endln:28:30
+    |vpiParent:
+    \_struct_typespec: (axi_meta_t), line:27:11, endln:30:4
+    |vpiName:aux
+    |vpiTypespec:
+    \_ref_typespec: (work@axi_node_arbiter.i_arb_inp.i_arb.oup_data_o.axi_meta_t.aux)
+      |vpiParent:
+      \_typespec_member: (aux), line:28:27, endln:28:30
+      |vpiFullName:work@axi_node_arbiter.i_arb_inp.i_arb.oup_data_o.axi_meta_t.aux
+      |vpiActual:
+      \_logic_typespec: , line:28:5, endln:28:26
+    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamElab/dut.sv
+    |vpiRefLineNo:28
+    |vpiRefColumnNo:5
+    |vpiRefEndLineNo:28
+    |vpiRefEndColumnNo:26
+  |vpiTypespecMember:
+  \_typespec_member: (id), line:29:27, endln:29:29
+    |vpiParent:
+    \_struct_typespec: (axi_meta_t), line:27:11, endln:30:4
+    |vpiName:id
+    |vpiTypespec:
+    \_ref_typespec: (work@axi_node_arbiter.i_arb_inp.i_arb.oup_data_o.axi_meta_t.id)
+      |vpiParent:
+      \_typespec_member: (id), line:29:27, endln:29:29
+      |vpiFullName:work@axi_node_arbiter.i_arb_inp.i_arb.oup_data_o.axi_meta_t.id
+      |vpiActual:
+      \_logic_typespec: , line:29:5, endln:29:25
+    |vpiRefFile:${SURELOG_DIR}/tests/TypeParamElab/dut.sv
+    |vpiRefLineNo:29
+    |vpiRefColumnNo:5
+    |vpiRefEndLineNo:29
+    |vpiRefEndColumnNo:25
+\_logic_typespec: , line:28:5, endln:28:26
+  |vpiParent:
+  \_ref_typespec: (work@axi_node_arbiter.i_arb_inp.i_arb.oup_data_o.axi_meta_t.aux)
+  |vpiRange:
+  \_range: , line:28:11, endln:28:26
+    |vpiParent:
+    \_logic_typespec: , line:28:5, endln:28:26
+    |vpiLeftRange:
+    \_operation: , line:28:12, endln:28:23
+      |vpiParent:
+      \_range: , line:28:11, endln:28:26
+      |vpiOpType:11
+      |vpiOperand:
+      \_ref_obj: (work@axi_node_arbiter.i_arb_inp.i_arb.oup_data_o.axi_meta_t.aux.AUX_WIDTH), line:28:12, endln:28:21
+        |vpiParent:
+        \_operation: , line:28:12, endln:28:23
+        |vpiName:AUX_WIDTH
+        |vpiFullName:work@axi_node_arbiter.i_arb_inp.i_arb.oup_data_o.axi_meta_t.aux.AUX_WIDTH
+        |vpiActual:
+        \_parameter: (work@axi_node_arbiter.AUX_WIDTH), line:23:26, endln:23:35
+      |vpiOperand:
+      \_constant: , line:28:22, endln:28:23
+        |vpiParent:
+        \_operation: , line:28:12, endln:28:23
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:28:24, endln:28:25
+      |vpiParent:
+      \_range: , line:28:11, endln:28:26
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:29:5, endln:29:25
+  |vpiParent:
+  \_ref_typespec: (work@axi_node_arbiter.i_arb_inp.i_arb.oup_data_o.axi_meta_t.id)
+  |vpiRange:
+  \_range: , line:29:11, endln:29:25
+    |vpiParent:
+    \_logic_typespec: , line:29:5, endln:29:25
+    |vpiLeftRange:
+    \_operation: , line:29:12, endln:29:22
+      |vpiParent:
+      \_range: , line:29:11, endln:29:25
+      |vpiOpType:11
+      |vpiOperand:
+      \_ref_obj: (work@axi_node_arbiter.i_arb_inp.i_arb.oup_data_o.axi_meta_t.id.ID_WIDTH), line:29:12, endln:29:20
+        |vpiParent:
+        \_operation: , line:29:12, endln:29:22
+        |vpiName:ID_WIDTH
+        |vpiFullName:work@axi_node_arbiter.i_arb_inp.i_arb.oup_data_o.axi_meta_t.id.ID_WIDTH
         |vpiActual:
         \_parameter: (work@axi_node_arbiter.ID_WIDTH), line:24:26, endln:24:34
       |vpiOperand:

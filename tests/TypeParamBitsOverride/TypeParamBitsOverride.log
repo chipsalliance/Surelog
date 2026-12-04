@@ -731,7 +731,7 @@ array_typespec                                         2
 array_var                                              2
 assignment                                            19
 bit_select                                            36
-constant                                             183
+constant                                             187
 cont_assign                                            9
 design                                                 1
 event_control                                          9
@@ -742,7 +742,7 @@ if_else                                                9
 int_typespec                                          20
 int_var                                                1
 logic_net                                             37
-logic_typespec                                        48
+logic_typespec                                        50
 logic_var                                              4
 module_inst                                           16
 named_begin                                            1
@@ -750,7 +750,7 @@ operation                                             93
 param_assign                                          11
 parameter                                             19
 port                                                  48
-range                                                 40
+range                                                 42
 ref_module                                             4
 ref_obj                                              157
 ref_typespec                                         100
@@ -763,7 +763,7 @@ array_typespec                                         2
 array_var                                              2
 assignment                                            35
 bit_select                                            68
-constant                                             191
+constant                                             195
 cont_assign                                           17
 design                                                 1
 event_control                                         17
@@ -774,7 +774,7 @@ if_else                                               17
 int_typespec                                          20
 int_var                                                1
 logic_net                                             37
-logic_typespec                                        48
+logic_typespec                                        50
 logic_var                                              4
 module_inst                                           16
 named_begin                                            1
@@ -782,7 +782,7 @@ operation                                            141
 param_assign                                          11
 parameter                                             19
 port                                                  69
-range                                                 40
+range                                                 42
 ref_module                                             4
 ref_obj                                              274
 ref_typespec                                         129
@@ -2216,7 +2216,7 @@ design: (work@dut)
         \_port: (id_i), line:31:22, endln:31:26
         |vpiFullName:work@dut.u_mid.id_i
         |vpiActual:
-        \_logic_typespec: , line:29:36, endln:29:41
+        \_logic_typespec: , line:59:20, endln:59:31
       |vpiInstance:
       \_module_inst: work@mid (work@dut.u_mid), file:${SURELOG_DIR}/tests/TypeParamBitsOverride/dut.sv, line:59:3, endln:59:86
     |vpiPort:
@@ -5050,6 +5050,27 @@ design: (work@dut)
       |UINT:0
       |vpiConstType:9
 \_logic_typespec: , line:30:10, endln:30:15
+\_logic_typespec: , line:59:20, endln:59:31
+  |vpiRange:
+  \_range: , line:59:26, endln:59:31
+    |vpiParent:
+    \_logic_typespec: , line:59:20, endln:59:31
+    |vpiLeftRange:
+    \_constant: , line:59:27, endln:59:28
+      |vpiParent:
+      \_range: , line:59:26, endln:59:31
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:59:29, endln:59:30
+      |vpiParent:
+      \_range: , line:59:26, endln:59:31
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
 \_logic_typespec: , line:32:10, endln:32:21
   |vpiRange:
   \_range: , line:32:16, endln:32:21

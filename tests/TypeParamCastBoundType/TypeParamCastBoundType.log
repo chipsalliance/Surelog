@@ -14,12 +14,12 @@
 [NTE:EL0511] Nb leaf instances: 3.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                             149
+constant                                             171
 cont_assign                                            8
 design                                                 1
 int_typespec                                           2
 logic_net                                             28
-logic_typespec                                        52
+logic_typespec                                        63
 logic_var                                              4
 module_inst                                           15
 operation                                             22
@@ -27,7 +27,7 @@ packed_array_typespec                                  1
 param_assign                                           2
 parameter                                              2
 port                                                  44
-range                                                 63
+range                                                 74
 ref_module                                             4
 ref_obj                                               68
 ref_typespec                                          70
@@ -35,12 +35,12 @@ type_parameter                                         6
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                             149
+constant                                             171
 cont_assign                                           13
 design                                                 1
 int_typespec                                           2
 logic_net                                             28
-logic_typespec                                        52
+logic_typespec                                        63
 logic_var                                              4
 module_inst                                           15
 operation                                             30
@@ -48,7 +48,7 @@ packed_array_typespec                                  1
 param_assign                                           2
 parameter                                              2
 port                                                  62
-range                                                 63
+range                                                 74
 ref_module                                             4
 ref_obj                                              105
 ref_typespec                                          90
@@ -1377,7 +1377,7 @@ design: (work@top)
         \_port: (sid_pf_o), line:12:71, endln:12:79
         |vpiFullName:work@top.u.sid_pf_o
         |vpiActual:
-        \_logic_typespec: , line:10:65, endln:10:70
+        \_logic_typespec: (my_sid_t), line:22:11, endln:22:22
       |vpiInstance:
       \_module_inst: work@mid (work@top.u), file:${SURELOG_DIR}/tests/TypeParamCastBoundType/dut.sv, line:23:3, endln:23:95
     |vpiPort:
@@ -1521,7 +1521,7 @@ design: (work@top)
           \_port: (sid_i), line:7:58, endln:7:63
           |vpiFullName:work@top.u.u_store.sid_i
           |vpiActual:
-          \_logic_typespec: , line:7:38, endln:7:43
+          \_logic_typespec: (my_sid_t), line:22:11, endln:22:22
         |vpiInstance:
         \_module_inst: work@leaf (work@top.u.u_store), file:${SURELOG_DIR}/tests/TypeParamCastBoundType/dut.sv, line:14:3, endln:14:77
       |vpiPort:
@@ -1667,7 +1667,7 @@ design: (work@top)
           \_port: (sid_i), line:7:58, endln:7:63
           |vpiFullName:work@top.u.u_pf.sid_i
           |vpiActual:
-          \_logic_typespec: , line:7:38, endln:7:43
+          \_logic_typespec: (my_sid_t), line:22:11, endln:22:22
         |vpiInstance:
         \_module_inst: work@leaf (work@top.u.u_pf), file:${SURELOG_DIR}/tests/TypeParamCastBoundType/dut.sv, line:15:3, endln:15:74
       |vpiPort:
@@ -1803,7 +1803,7 @@ design: (work@top)
             |vpiName:sid_t
             |vpiFullName:work@top.u.u_dyn.sid_i.sid_t
             |vpiActual:
-            \_logic_typespec: , line:10:65, endln:10:70
+            \_logic_typespec: (my_sid_t), line:22:11, endln:22:22
           |vpiOpType:67
           |vpiOperand:
           \_operation: , line:16:48, endln:16:58
@@ -1840,7 +1840,7 @@ design: (work@top)
           \_port: (sid_i), line:7:58, endln:7:63
           |vpiFullName:work@top.u.u_dyn.sid_i
           |vpiActual:
-          \_logic_typespec: , line:7:38, endln:7:43
+          \_logic_typespec: (my_sid_t), line:22:11, endln:22:22
         |vpiInstance:
         \_module_inst: work@leaf (work@top.u.u_dyn), file:${SURELOG_DIR}/tests/TypeParamCastBoundType/dut.sv, line:16:3, endln:16:75
       |vpiPort:
@@ -2344,6 +2344,28 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_logic_typespec: (my_sid_t), line:22:11, endln:22:22
+  |vpiName:my_sid_t
+  |vpiRange:
+  \_range: , line:22:17, endln:22:22
+    |vpiParent:
+    \_logic_typespec: (my_sid_t), line:22:11, endln:22:22
+    |vpiLeftRange:
+    \_constant: , line:22:18, endln:22:19
+      |vpiParent:
+      \_range: , line:22:17, endln:22:22
+      |vpiDecompile:2
+      |vpiSize:64
+      |UINT:2
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:22:20, endln:22:21
+      |vpiParent:
+      \_range: , line:22:17, endln:22:22
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
 \_logic_typespec: , line:13:12, endln:13:23
   |vpiRange:
   \_range: , line:13:18, endln:13:23
@@ -2544,7 +2566,29 @@ design: (work@top)
     \_port: (sid_i), line:7:58, endln:7:63
     |vpiFullName:work@top.u.u_store.sid_i
     |vpiActual:
-    \_logic_typespec: , line:7:38, endln:7:43
+    \_logic_typespec: (my_sid_t), line:22:11, endln:22:22
+\_logic_typespec: (my_sid_t), line:22:11, endln:22:22
+  |vpiName:my_sid_t
+  |vpiRange:
+  \_range: , line:22:17, endln:22:22
+    |vpiParent:
+    \_logic_typespec: (my_sid_t), line:22:11, endln:22:22
+    |vpiLeftRange:
+    \_constant: , line:22:18, endln:22:19
+      |vpiParent:
+      \_range: , line:22:17, endln:22:22
+      |vpiDecompile:2
+      |vpiSize:64
+      |UINT:2
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:22:20, endln:22:21
+      |vpiParent:
+      \_range: , line:22:17, endln:22:22
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
 \_logic_typespec: , line:7:72, endln:7:83
   |vpiRange:
   \_range: , line:7:78, endln:7:83
@@ -2632,7 +2676,29 @@ design: (work@top)
     \_port: (sid_i), line:7:58, endln:7:63
     |vpiFullName:work@top.u.u_pf.sid_i
     |vpiActual:
-    \_logic_typespec: , line:7:38, endln:7:43
+    \_logic_typespec: (my_sid_t), line:22:11, endln:22:22
+\_logic_typespec: (my_sid_t), line:22:11, endln:22:22
+  |vpiName:my_sid_t
+  |vpiRange:
+  \_range: , line:22:17, endln:22:22
+    |vpiParent:
+    \_logic_typespec: (my_sid_t), line:22:11, endln:22:22
+    |vpiLeftRange:
+    \_constant: , line:22:18, endln:22:19
+      |vpiParent:
+      \_range: , line:22:17, endln:22:22
+      |vpiDecompile:2
+      |vpiSize:64
+      |UINT:2
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:22:20, endln:22:21
+      |vpiParent:
+      \_range: , line:22:17, endln:22:22
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
 \_logic_typespec: , line:7:72, endln:7:83
   |vpiRange:
   \_range: , line:7:78, endln:7:83
@@ -2678,6 +2744,28 @@ design: (work@top)
 \_logic_typespec: (my_sid_t), line:22:11, endln:22:22
   |vpiParent:
   \_type_parameter: (work@top.u.u_dyn.sid_t)
+  |vpiName:my_sid_t
+  |vpiRange:
+  \_range: , line:22:17, endln:22:22
+    |vpiParent:
+    \_logic_typespec: (my_sid_t), line:22:11, endln:22:22
+    |vpiLeftRange:
+    \_constant: , line:22:18, endln:22:19
+      |vpiParent:
+      \_range: , line:22:17, endln:22:22
+      |vpiDecompile:2
+      |vpiSize:64
+      |UINT:2
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:22:20, endln:22:21
+      |vpiParent:
+      \_range: , line:22:17, endln:22:22
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: (my_sid_t), line:22:11, endln:22:22
   |vpiName:my_sid_t
   |vpiRange:
   \_range: , line:22:17, endln:22:22
@@ -2765,7 +2853,7 @@ design: (work@top)
     |vpiName:sid_t
     |vpiFullName:work@top.u.u_dyn.sid_i.sid_t
     |vpiActual:
-    \_logic_typespec: , line:10:65, endln:10:70
+    \_logic_typespec: (my_sid_t), line:22:11, endln:22:22
   |vpiOpType:67
   |vpiOperand:
   \_operation: , line:16:48, endln:16:58
@@ -2790,7 +2878,29 @@ design: (work@top)
     \_port: (sid_i), line:7:58, endln:7:63
     |vpiFullName:work@top.u.u_dyn.sid_i
     |vpiActual:
-    \_logic_typespec: , line:7:38, endln:7:43
+    \_logic_typespec: (my_sid_t), line:22:11, endln:22:22
+\_logic_typespec: (my_sid_t), line:22:11, endln:22:22
+  |vpiName:my_sid_t
+  |vpiRange:
+  \_range: , line:22:17, endln:22:22
+    |vpiParent:
+    \_logic_typespec: (my_sid_t), line:22:11, endln:22:22
+    |vpiLeftRange:
+    \_constant: , line:22:18, endln:22:19
+      |vpiParent:
+      \_range: , line:22:17, endln:22:22
+      |vpiDecompile:2
+      |vpiSize:64
+      |UINT:2
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:22:20, endln:22:21
+      |vpiParent:
+      \_range: , line:22:17, endln:22:22
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
 \_logic_typespec: , line:7:72, endln:7:83
   |vpiRange:
   \_range: , line:7:78, endln:7:83
