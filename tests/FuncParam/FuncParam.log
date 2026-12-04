@@ -28,7 +28,7 @@ design                                                 1
 enum_const                                             5
 enum_typespec                                          1
 enum_var                                               1
-function                                              10
+function                                              11
 int_typespec                                          12
 int_var                                                4
 io_decl                                               11
@@ -44,7 +44,7 @@ ref_module                                             2
 ref_obj                                                5
 ref_typespec                                          21
 return_stmt                                            1
-task                                                   9
+task                                                   8
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
@@ -58,7 +58,7 @@ design                                                 1
 enum_const                                            10
 enum_typespec                                          2
 enum_var                                               1
-function                                              21
+function                                              23
 int_typespec                                          12
 int_var                                                4
 io_decl                                               22
@@ -74,7 +74,7 @@ ref_module                                             2
 ref_obj                                                7
 ref_typespec                                          30
 return_stmt                                            3
-task                                                  18
+task                                                  16
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/FuncParam/slpp_unit/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/FuncParam/slpp_unit/checker/surelog.chk.html ...
@@ -474,7 +474,7 @@ design: (work@aes_prng)
         |vpiActual:
         \_int_typespec: , line:57:18, endln:57:21
   |vpiMethod:
-  \_task: (work@semaphore::put), line:60:5, endln:61:12
+  \_function: (work@semaphore::put), line:60:5, endln:61:16
     |vpiParent:
     \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/FuncParam/builtin.sv, line:55:3, endln:69:11
     |vpiName:put
@@ -482,13 +482,13 @@ design: (work@aes_prng)
     |vpiMethod:1
     |vpiVisibility:1
     |vpiIODecl:
-    \_io_decl: (keyCount), line:60:18, endln:60:26
+    \_io_decl: (keyCount), line:60:27, endln:60:35
       |vpiParent:
-      \_task: (work@semaphore::put), line:60:5, endln:61:12
+      \_function: (work@semaphore::put), line:60:5, endln:61:16
       |vpiDirection:1
       |vpiName:keyCount
       |vpiExpr:
-      \_constant: , line:60:29, endln:60:30
+      \_constant: , line:60:38, endln:60:39
         |vpiDecompile:1
         |vpiSize:64
         |UINT:1
@@ -496,10 +496,10 @@ design: (work@aes_prng)
       |vpiTypedef:
       \_ref_typespec: (work@semaphore::put::keyCount)
         |vpiParent:
-        \_io_decl: (keyCount), line:60:18, endln:60:26
+        \_io_decl: (keyCount), line:60:27, endln:60:35
         |vpiFullName:work@semaphore::put::keyCount
         |vpiActual:
-        \_int_typespec: , line:60:14, endln:60:17
+        \_int_typespec: , line:60:23, endln:60:26
   |vpiMethod:
   \_task: (work@semaphore::get), line:63:5, endln:64:12
     |vpiParent:
@@ -1152,7 +1152,7 @@ design: (work@aes_prng)
   \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/FuncParam/builtin.sv, line:55:3, endln:69:11
 \_int_typespec: , line:57:18, endln:57:21
   |vpiSigned:1
-\_int_typespec: , line:60:14, endln:60:17
+\_int_typespec: , line:60:23, endln:60:26
   |vpiSigned:1
 \_int_typespec: , line:63:14, endln:63:17
   |vpiSigned:1

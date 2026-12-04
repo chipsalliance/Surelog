@@ -25,7 +25,7 @@ design                                                 1
 enum_const                                             5
 enum_typespec                                          1
 enum_var                                               1
-function                                               9
+function                                              10
 int_typespec                                           9
 int_var                                                4
 io_decl                                               11
@@ -37,7 +37,7 @@ package                                                2
 port                                                   2
 ref_obj                                                4
 ref_typespec                                          16
-task                                                   9
+task                                                   8
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/LowMemBuiltinMacro/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/LowMemBuiltinMacro/slpp_all/checker/surelog.chk.html ...
@@ -436,7 +436,7 @@ design: (work@top)
         |vpiActual:
         \_int_typespec: , line:57:18, endln:57:21
   |vpiMethod:
-  \_task: (work@semaphore::put), line:60:5, endln:61:12
+  \_function: (work@semaphore::put), line:60:5, endln:61:16
     |vpiParent:
     \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/LowMemBuiltinMacro/builtin.sv, line:55:3, endln:69:11
     |vpiName:put
@@ -444,13 +444,13 @@ design: (work@top)
     |vpiMethod:1
     |vpiVisibility:1
     |vpiIODecl:
-    \_io_decl: (keyCount), line:60:18, endln:60:26
+    \_io_decl: (keyCount), line:60:27, endln:60:35
       |vpiParent:
-      \_task: (work@semaphore::put), line:60:5, endln:61:12
+      \_function: (work@semaphore::put), line:60:5, endln:61:16
       |vpiDirection:1
       |vpiName:keyCount
       |vpiExpr:
-      \_constant: , line:60:29, endln:60:30
+      \_constant: , line:60:38, endln:60:39
         |vpiDecompile:1
         |vpiSize:64
         |UINT:1
@@ -458,10 +458,10 @@ design: (work@top)
       |vpiTypedef:
       \_ref_typespec: (work@semaphore::put::keyCount)
         |vpiParent:
-        \_io_decl: (keyCount), line:60:18, endln:60:26
+        \_io_decl: (keyCount), line:60:27, endln:60:35
         |vpiFullName:work@semaphore::put::keyCount
         |vpiActual:
-        \_int_typespec: , line:60:14, endln:60:17
+        \_int_typespec: , line:60:23, endln:60:26
   |vpiMethod:
   \_task: (work@semaphore::get), line:63:5, endln:64:12
     |vpiParent:
@@ -666,7 +666,7 @@ design: (work@top)
   \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/LowMemBuiltinMacro/builtin.sv, line:55:3, endln:69:11
 \_int_typespec: , line:57:18, endln:57:21
   |vpiSigned:1
-\_int_typespec: , line:60:14, endln:60:17
+\_int_typespec: , line:60:23, endln:60:26
   |vpiSigned:1
 \_int_typespec: , line:63:14, endln:63:17
   |vpiSigned:1
