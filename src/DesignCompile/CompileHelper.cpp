@@ -5122,7 +5122,13 @@ VectorOfany* CompileHelper::compileTfCallArguments(
   }
   if (!args.empty()) {
     if (io_decls) {
+      // Positional arguments come first (LRM 13.5.4) and already fill the
+      // leading formals: `f(a, .y(b))` binds `a` to the first formal, so the
+      // named ones are matched against the formals AFTER them only.
+      const size_t npositional = arguments->size();
+      size_t index = 0;
       for (io_decl* decl : *io_decls) {
+        if (index++ < npositional) continue;
         const std::string_view name = decl->VpiName();
         std::map<std::string, any*>::iterator itr = args.find(name);
         if (itr != args.end()) {

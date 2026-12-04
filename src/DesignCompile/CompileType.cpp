@@ -25,6 +25,7 @@
 #include "Surelog/Common/FileSystem.h"
 #include "Surelog/Common/NodeId.h"
 #include "Surelog/Design/DataType.h"
+#include "Surelog/Design/Design.h"
 #include "Surelog/Design/DummyType.h"
 #include "Surelog/Design/Enum.h"
 #include "Surelog/Design/FileContent.h"
@@ -1821,6 +1822,70 @@ UHDM::typespec* CompileHelper::compileTypespec(
               }
               result = pats;
             }
+          }
+        }
+      }
+      // Only an UNSPECIALIZED class scope: `C#(T,3)::t` would need the
+      // specialization's parameters, and the generic typedef would measure
+      // the defaults (an unsupported typespec is reported instead).
+      const bool specializedScope = the_type == VObjectType::paClass_scope &&
+                                    class_name && fC->Sibling(class_name);
+      if (result == nullptr && pack == nullptr && !ranges &&
+          !specializedScope) {
+        // `CLS::T` scoped by a CLASS, used inside another class:
+        // `typedef uvm_resource_types::rsrc_shared_q_t table_q_t;` in UVM
+        // 2020's uvm_resource_pool, with rsrc_shared_q_t a typedef of the
+        // class uvm_shared#(...).  Only a package scope was looked up here,
+        // so the typedef was reported undefined (CP0317).
+        Design* design = compileDesign->getCompiler()->getDesign();
+        ClassDefinition* cls = design->getClassDefinition(packageName);
+        if (cls == nullptr)
+          cls = design->getClassDefinition(StrCat("work@", packageName));
+        for (const DesignComponent* sc = component; cls == nullptr && sc;
+             sc = (const DesignComponent*)sc->getParentScope())
+          cls = design->getClassDefinition(
+              StrCat(sc->getName(), "::", packageName));
+        const DataType* dt = cls ? cls->getDataType(name) : nullptr;
+        // Follow the definition chain (REF -> TYPEDEF -> ...): a typespec
+        // bound on the way, the class it ends at, or -- the scoping class's
+        // typedefs may not be bound yet -- the typedef's own definition
+        // compiled in that class.
+        for (int depth = 0; result == nullptr && dt && depth < 64; ++depth) {
+          if (const ClassDefinition* c =
+                  datatype_cast<const ClassDefinition*>(dt)) {
+            class_typespec* ref = s.MakeClass_typespec();
+            ref->Class_defn(c->getUhdmDefinition());
+            ref->VpiName(typeName);
+            fC->populateCoreMembers(type, type, ref);
+            result = ref;
+            break;
+          }
+          if (typespec* ts = dt->getTypespec();
+              ts && ts->UhdmType() != uhdmunsupported_typespec) {
+            result = ts;
+            break;
+          }
+          if (const TypeDef* td = datatype_cast<const TypeDef*>(dt)) {
+            if (td->getDefinitionNode()) {
+              result = compileTypespec(cls, td->getFileContent(),
+                                       td->getDefinitionNode(), compileDesign,
+                                       reduce, pstmt, instance, isVariable);
+              if (result && result->UhdmType() == uhdmunsupported_typespec)
+                result = nullptr;
+              break;
+            }
+          }
+          const DataType* next = dt->getDefinition();
+          if (next == dt) break;
+          dt = next;
+        }
+        if (result == nullptr && cls != nullptr) {
+          if (ClassDefinition* inner = cls->getClass(name)) {
+            class_typespec* ref = s.MakeClass_typespec();
+            ref->Class_defn(inner->getUhdmDefinition());
+            ref->VpiName(typeName);
+            fC->populateCoreMembers(type, type, ref);
+            result = ref;
           }
         }
       }

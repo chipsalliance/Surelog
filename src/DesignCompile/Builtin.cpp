@@ -365,8 +365,8 @@ void Builtin::addBuiltinClasses() {
     function new(int keyCount = 0 );
     endfunction
 
-    task put(int keyCount = 1);
-    endtask
+    function void put(int keyCount = 1);
+    endfunction
 
     task get(int keyCount = 1);
     endtask
