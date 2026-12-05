@@ -1,4 +1,4 @@
-[INF:CM0023] Creating log file "/home/alain/uhdm2rtlil/build/third_party/Surelog/regression/IfaceArrayPortParamSize/slpp_all/surelog.log".
+[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/IfaceArrayPortParamSize/slpp_all/surelog.log".
 AST_DEBUG_BEGIN
 LIB:  work
 FILE: ${SURELOG_DIR}/tests/IfaceArrayPortParamSize/dut.sv
@@ -799,7 +799,7 @@ array_typespec                                         1
 assignment                                             5
 begin                                                  2
 bit_select                                            25
-constant                                             196
+constant                                             199
 cont_assign                                           11
 design                                                 1
 event_control                                          1
@@ -812,9 +812,9 @@ if_stmt                                                1
 indexed_part_select                                    8
 int_typespec                                           8
 int_var                                                2
-interface_array                                        2
+interface_array                                        3
 interface_inst                                         9
-interface_typespec                                    17
+interface_typespec                                    18
 io_decl                                               42
 logic_net                                             39
 logic_typespec                                        69
@@ -824,14 +824,14 @@ module_array                                           1
 module_inst                                           15
 module_typespec                                        1
 named_begin                                            2
-operation                                             37
+operation                                             38
 param_assign                                           2
 parameter                                              6
 port                                                  48
-range                                                 59
+range                                                 60
 ref_module                                             4
 ref_obj                                              104
-ref_typespec                                          87
+ref_typespec                                          88
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
@@ -840,7 +840,7 @@ array_typespec                                         1
 assignment                                            23
 begin                                                 14
 bit_select                                            47
-constant                                             196
+constant                                             199
 cont_assign                                           29
 design                                                 1
 event_control                                          7
@@ -853,9 +853,9 @@ if_stmt                                                7
 indexed_part_select                                   16
 int_typespec                                           8
 int_var                                                2
-interface_array                                        2
+interface_array                                        3
 interface_inst                                        11
-interface_typespec                                    17
+interface_typespec                                    18
 io_decl                                               48
 logic_net                                             39
 logic_typespec                                        69
@@ -865,18 +865,18 @@ module_array                                           1
 module_inst                                           17
 module_typespec                                        1
 named_begin                                            2
-operation                                             45
+operation                                             46
 param_assign                                           2
 parameter                                              6
 port                                                  82
-range                                                 59
+range                                                 60
 ref_module                                             4
 ref_obj                                              250
-ref_typespec                                         137
+ref_typespec                                         138
 === UHDM Object Stats End ===
-[INF:UH0708] Writing UHDM DB: /home/alain/uhdm2rtlil/build/third_party/Surelog/regression/IfaceArrayPortParamSize/slpp_all/surelog.uhdm ...
-[INF:UH0709] Writing UHDM Html Coverage: /home/alain/uhdm2rtlil/build/third_party/Surelog/regression/IfaceArrayPortParamSize/slpp_all/checker/surelog.chk.html ...
-[INF:UH0710] Loading UHDM DB: /home/alain/uhdm2rtlil/build/third_party/Surelog/regression/IfaceArrayPortParamSize/slpp_all/surelog.uhdm ...
+[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/IfaceArrayPortParamSize/slpp_all/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/IfaceArrayPortParamSize/slpp_all/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/IfaceArrayPortParamSize/slpp_all/surelog.uhdm ...
 [INF:UH0711] Decompiling UHDM...
 ====== UHDM =======
 design: (work@top)
@@ -2574,6 +2574,200 @@ design: (work@top)
         |vpiName:ready
       |vpiInterface:
       \_interface_inst: work@bus_if (work@top.ifs[1]), file:${SURELOG_DIR}/tests/IfaceArrayPortParamSize/dut.sv, line:54:5, endln:54:21
+  |vpiInterfaceArray:
+  \_interface_array: (work@top.ifs), line:54:12, endln:54:15
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/IfaceArrayPortParamSize/dut.sv, line:46:1, endln:63:10
+    |vpiName:ifs
+    |vpiFullName:work@top.ifs
+    |vpiSize:2
+    |vpiRange:
+    \_range: , line:54:16, endln:54:17
+      |vpiParent:
+      \_interface_array: (work@top.ifs), line:54:12, endln:54:15
+      |vpiLeftRange:
+      \_constant: 
+        |vpiParent:
+        \_range: , line:54:16, endln:54:17
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_operation: , line:54:16, endln:54:17
+        |vpiParent:
+        \_range: , line:54:16, endln:54:17
+        |vpiOpType:11
+        |vpiOperand:
+        \_constant: , line:54:16, endln:54:17
+          |vpiParent:
+          \_operation: , line:54:16, endln:54:17
+          |vpiDecompile:2
+          |vpiSize:64
+          |UINT:2
+          |vpiConstType:9
+        |vpiOperand:
+        \_constant: 
+          |vpiSize:64
+          |INT:1
+          |vpiConstType:7
+    |vpiInstance:
+    \_interface_inst: work@bus_if (work@top.ifs[0]), file:${SURELOG_DIR}/tests/IfaceArrayPortParamSize/dut.sv, line:54:0
+      |vpiParent:
+      \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/IfaceArrayPortParamSize/dut.sv, line:46:1, endln:63:10
+      |vpiName:ifs[0]
+      |vpiFullName:work@top.ifs[0]
+      |vpiVariables:
+      \_logic_var: (work@top.ifs[0].valid), line:7:18, endln:7:23
+      |vpiVariables:
+      \_logic_var: (work@top.ifs[0].data), line:8:18, endln:8:22
+      |vpiVariables:
+      \_logic_var: (work@top.ifs[0].ready), line:9:18, endln:9:23
+      |vpiDefName:work@bus_if
+      |vpiModport:
+      \_modport: (master), line:10:13, endln:10:19
+        |vpiParent:
+        \_interface_inst: work@bus_if (work@top.ifs[0]), file:${SURELOG_DIR}/tests/IfaceArrayPortParamSize/dut.sv, line:54:0
+        |vpiName:master
+        |vpiIODecl:
+        \_io_decl: (valid), line:10:28, endln:10:33
+          |vpiParent:
+          \_modport: (master), line:10:13, endln:10:19
+          |vpiDirection:2
+          |vpiName:valid
+          |vpiExpr:
+          \_logic_var: (work@top.ifs[0].valid), line:7:18, endln:7:23
+        |vpiIODecl:
+        \_io_decl: (data), line:10:42, endln:10:46
+          |vpiParent:
+          \_modport: (master), line:10:13, endln:10:19
+          |vpiDirection:2
+          |vpiName:data
+          |vpiExpr:
+          \_logic_var: (work@top.ifs[0].data), line:8:18, endln:8:22
+        |vpiIODecl:
+        \_io_decl: (ready), line:10:55, endln:10:60
+          |vpiParent:
+          \_modport: (master), line:10:13, endln:10:19
+          |vpiDirection:1
+          |vpiName:ready
+          |vpiExpr:
+          \_logic_var: (work@top.ifs[0].ready), line:9:18, endln:9:23
+        |vpiInterface:
+        \_interface_inst: work@bus_if (work@top.ifs[0]), file:${SURELOG_DIR}/tests/IfaceArrayPortParamSize/dut.sv, line:54:0
+      |vpiModport:
+      \_modport: (slave), line:11:13, endln:11:18
+        |vpiParent:
+        \_interface_inst: work@bus_if (work@top.ifs[0]), file:${SURELOG_DIR}/tests/IfaceArrayPortParamSize/dut.sv, line:54:0
+        |vpiName:slave
+        |vpiIODecl:
+        \_io_decl: (valid), line:11:28, endln:11:33
+          |vpiParent:
+          \_modport: (slave), line:11:13, endln:11:18
+          |vpiDirection:1
+          |vpiName:valid
+          |vpiExpr:
+          \_logic_var: (work@top.ifs[0].valid), line:7:18, endln:7:23
+        |vpiIODecl:
+        \_io_decl: (data), line:11:42, endln:11:46
+          |vpiParent:
+          \_modport: (slave), line:11:13, endln:11:18
+          |vpiDirection:1
+          |vpiName:data
+          |vpiExpr:
+          \_logic_var: (work@top.ifs[0].data), line:8:18, endln:8:22
+        |vpiIODecl:
+        \_io_decl: (ready), line:11:55, endln:11:60
+          |vpiParent:
+          \_modport: (slave), line:11:13, endln:11:18
+          |vpiDirection:2
+          |vpiName:ready
+          |vpiExpr:
+          \_logic_var: (work@top.ifs[0].ready), line:9:18, endln:9:23
+        |vpiInterface:
+        \_interface_inst: work@bus_if (work@top.ifs[0]), file:${SURELOG_DIR}/tests/IfaceArrayPortParamSize/dut.sv, line:54:0
+    |vpiInstance:
+    \_interface_inst: work@bus_if (work@top.ifs[1]), file:${SURELOG_DIR}/tests/IfaceArrayPortParamSize/dut.sv, line:54:0
+      |vpiParent:
+      \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/IfaceArrayPortParamSize/dut.sv, line:46:1, endln:63:10
+      |vpiName:ifs[1]
+      |vpiFullName:work@top.ifs[1]
+      |vpiVariables:
+      \_logic_var: (work@top.ifs[1].valid), line:7:18, endln:7:23
+      |vpiVariables:
+      \_logic_var: (work@top.ifs[1].data), line:8:18, endln:8:22
+      |vpiVariables:
+      \_logic_var: (work@top.ifs[1].ready), line:9:18, endln:9:23
+      |vpiDefName:work@bus_if
+      |vpiModport:
+      \_modport: (master), line:10:13, endln:10:19
+        |vpiParent:
+        \_interface_inst: work@bus_if (work@top.ifs[1]), file:${SURELOG_DIR}/tests/IfaceArrayPortParamSize/dut.sv, line:54:0
+        |vpiName:master
+        |vpiIODecl:
+        \_io_decl: (valid), line:10:28, endln:10:33
+          |vpiParent:
+          \_modport: (master), line:10:13, endln:10:19
+          |vpiDirection:2
+          |vpiName:valid
+          |vpiExpr:
+          \_logic_var: (work@top.ifs[1].valid), line:7:18, endln:7:23
+        |vpiIODecl:
+        \_io_decl: (data), line:10:42, endln:10:46
+          |vpiParent:
+          \_modport: (master), line:10:13, endln:10:19
+          |vpiDirection:2
+          |vpiName:data
+          |vpiExpr:
+          \_logic_var: (work@top.ifs[1].data), line:8:18, endln:8:22
+        |vpiIODecl:
+        \_io_decl: (ready), line:10:55, endln:10:60
+          |vpiParent:
+          \_modport: (master), line:10:13, endln:10:19
+          |vpiDirection:1
+          |vpiName:ready
+          |vpiExpr:
+          \_logic_var: (work@top.ifs[1].ready), line:9:18, endln:9:23
+        |vpiInterface:
+        \_interface_inst: work@bus_if (work@top.ifs[1]), file:${SURELOG_DIR}/tests/IfaceArrayPortParamSize/dut.sv, line:54:0
+      |vpiModport:
+      \_modport: (slave), line:11:13, endln:11:18
+        |vpiParent:
+        \_interface_inst: work@bus_if (work@top.ifs[1]), file:${SURELOG_DIR}/tests/IfaceArrayPortParamSize/dut.sv, line:54:0
+        |vpiName:slave
+        |vpiIODecl:
+        \_io_decl: (valid), line:11:28, endln:11:33
+          |vpiParent:
+          \_modport: (slave), line:11:13, endln:11:18
+          |vpiDirection:1
+          |vpiName:valid
+          |vpiExpr:
+          \_logic_var: (work@top.ifs[1].valid), line:7:18, endln:7:23
+        |vpiIODecl:
+        \_io_decl: (data), line:11:42, endln:11:46
+          |vpiParent:
+          \_modport: (slave), line:11:13, endln:11:18
+          |vpiDirection:1
+          |vpiName:data
+          |vpiExpr:
+          \_logic_var: (work@top.ifs[1].data), line:8:18, endln:8:22
+        |vpiIODecl:
+        \_io_decl: (ready), line:11:55, endln:11:60
+          |vpiParent:
+          \_modport: (slave), line:11:13, endln:11:18
+          |vpiDirection:2
+          |vpiName:ready
+          |vpiExpr:
+          \_logic_var: (work@top.ifs[1].ready), line:9:18, endln:9:23
+        |vpiInterface:
+        \_interface_inst: work@bus_if (work@top.ifs[1]), file:${SURELOG_DIR}/tests/IfaceArrayPortParamSize/dut.sv, line:54:0
+    |vpiElemTypespec:
+    \_ref_typespec: (work@top.ifs)
+      |vpiParent:
+      \_interface_array: (work@top.ifs), line:54:12, endln:54:15
+      |vpiFullName:work@top.ifs
+      |vpiActual:
+      \_interface_typespec: (bus_if), line:54:5, endln:54:11
   |vpiModule:
   \_module_inst: work@producer (work@top.u_prod), file:${SURELOG_DIR}/tests/IfaceArrayPortParamSize/dut.sv, line:60:5, endln:62:7
     |vpiParent:
@@ -4705,80 +4899,6 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
-\_interface_inst: work@bus_if (work@top.ifs[0]), file:${SURELOG_DIR}/tests/IfaceArrayPortParamSize/dut.sv, line:54:0
-  |vpiParent:
-  \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/IfaceArrayPortParamSize/dut.sv, line:46:1, endln:63:10
-  |vpiName:ifs[0]
-  |vpiFullName:work@top.ifs[0]
-  |vpiVariables:
-  \_logic_var: (work@top.ifs[0].valid), line:7:18, endln:7:23
-  |vpiVariables:
-  \_logic_var: (work@top.ifs[0].data), line:8:18, endln:8:22
-  |vpiVariables:
-  \_logic_var: (work@top.ifs[0].ready), line:9:18, endln:9:23
-  |vpiDefName:work@bus_if
-  |vpiModport:
-  \_modport: (master), line:10:13, endln:10:19
-    |vpiParent:
-    \_interface_inst: work@bus_if (work@top.ifs[0]), file:${SURELOG_DIR}/tests/IfaceArrayPortParamSize/dut.sv, line:54:0
-    |vpiName:master
-    |vpiIODecl:
-    \_io_decl: (valid), line:10:28, endln:10:33
-      |vpiParent:
-      \_modport: (master), line:10:13, endln:10:19
-      |vpiDirection:2
-      |vpiName:valid
-      |vpiExpr:
-      \_logic_var: (work@top.ifs[0].valid), line:7:18, endln:7:23
-    |vpiIODecl:
-    \_io_decl: (data), line:10:42, endln:10:46
-      |vpiParent:
-      \_modport: (master), line:10:13, endln:10:19
-      |vpiDirection:2
-      |vpiName:data
-      |vpiExpr:
-      \_logic_var: (work@top.ifs[0].data), line:8:18, endln:8:22
-    |vpiIODecl:
-    \_io_decl: (ready), line:10:55, endln:10:60
-      |vpiParent:
-      \_modport: (master), line:10:13, endln:10:19
-      |vpiDirection:1
-      |vpiName:ready
-      |vpiExpr:
-      \_logic_var: (work@top.ifs[0].ready), line:9:18, endln:9:23
-    |vpiInterface:
-    \_interface_inst: work@bus_if (work@top.ifs[0]), file:${SURELOG_DIR}/tests/IfaceArrayPortParamSize/dut.sv, line:54:0
-  |vpiModport:
-  \_modport: (slave), line:11:13, endln:11:18
-    |vpiParent:
-    \_interface_inst: work@bus_if (work@top.ifs[0]), file:${SURELOG_DIR}/tests/IfaceArrayPortParamSize/dut.sv, line:54:0
-    |vpiName:slave
-    |vpiIODecl:
-    \_io_decl: (valid), line:11:28, endln:11:33
-      |vpiParent:
-      \_modport: (slave), line:11:13, endln:11:18
-      |vpiDirection:1
-      |vpiName:valid
-      |vpiExpr:
-      \_logic_var: (work@top.ifs[0].valid), line:7:18, endln:7:23
-    |vpiIODecl:
-    \_io_decl: (data), line:11:42, endln:11:46
-      |vpiParent:
-      \_modport: (slave), line:11:13, endln:11:18
-      |vpiDirection:1
-      |vpiName:data
-      |vpiExpr:
-      \_logic_var: (work@top.ifs[0].data), line:8:18, endln:8:22
-    |vpiIODecl:
-    \_io_decl: (ready), line:11:55, endln:11:60
-      |vpiParent:
-      \_modport: (slave), line:11:13, endln:11:18
-      |vpiDirection:2
-      |vpiName:ready
-      |vpiExpr:
-      \_logic_var: (work@top.ifs[0].ready), line:9:18, endln:9:23
-    |vpiInterface:
-    \_interface_inst: work@bus_if (work@top.ifs[0]), file:${SURELOG_DIR}/tests/IfaceArrayPortParamSize/dut.sv, line:54:0
 \_logic_typespec: , line:7:5, endln:7:10
   |vpiParent:
   \_logic_var: (work@top.ifs[0].valid), line:7:18, endln:7:23
@@ -4837,6 +4957,8 @@ design: (work@top)
 \_logic_typespec: , line:9:5, endln:9:10
   |vpiParent:
   \_logic_var: (work@top.ifs[1].ready), line:9:18, endln:9:23
+\_interface_typespec: (bus_if), line:54:5, endln:54:11
+  |vpiName:bus_if
 \_logic_typespec: , line:31:12, endln:31:16
 \_logic_typespec: , line:32:12, endln:32:24
   |vpiRange:

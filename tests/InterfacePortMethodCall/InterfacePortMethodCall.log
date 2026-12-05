@@ -466,7 +466,7 @@ always                                                 4
 array_typespec                                         1
 assignment                                             5
 bit_select                                            11
-constant                                             144
+constant                                             147
 cont_assign                                            7
 design                                                 1
 function                                               1
@@ -476,9 +476,9 @@ gen_scope_array                                        4
 hier_path                                             11
 int_typespec                                          15
 int_var                                                1
-interface_array                                        2
+interface_array                                        3
 interface_inst                                        10
-interface_typespec                                    13
+interface_typespec                                    14
 io_decl                                               34
 logic_net                                             14
 logic_typespec                                        21
@@ -489,14 +489,14 @@ module_array                                           1
 module_inst                                           14
 module_typespec                                        1
 named_begin                                            1
-operation                                             38
+operation                                             39
 param_assign                                           7
 parameter                                              7
 port                                                  16
-range                                                 36
+range                                                 37
 ref_module                                             3
 ref_obj                                               50
-ref_typespec                                          55
+ref_typespec                                          56
 return_stmt                                            1
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
@@ -505,7 +505,7 @@ always                                                 7
 array_typespec                                         1
 assignment                                             8
 bit_select                                            17
-constant                                             147
+constant                                             150
 cont_assign                                           10
 design                                                 1
 function                                               1
@@ -515,9 +515,9 @@ gen_scope_array                                        6
 hier_path                                             17
 int_typespec                                          15
 int_var                                                1
-interface_array                                        2
+interface_array                                        3
 interface_inst                                        10
-interface_typespec                                    13
+interface_typespec                                    14
 io_decl                                               34
 logic_net                                             14
 logic_typespec                                        21
@@ -528,14 +528,14 @@ module_array                                           1
 module_inst                                           14
 module_typespec                                        1
 named_begin                                            1
-operation                                             41
+operation                                             42
 param_assign                                           7
 parameter                                              7
 port                                                  22
-range                                                 36
+range                                                 37
 ref_module                                             3
 ref_obj                                               72
-ref_typespec                                          63
+ref_typespec                                          64
 return_stmt                                            1
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/InterfacePortMethodCall/slpp_all/surelog.uhdm ...
@@ -1706,6 +1706,168 @@ design: (work@top)
         |vpiName:ready
       |vpiInterface:
       \_interface_inst: work@fif (work@top.b[1]), file:${SURELOG_DIR}/tests/InterfacePortMethodCall/dut.sv, line:26:3, endln:26:19
+  |vpiInterfaceArray:
+  \_interface_array: (work@top.b), line:26:12, endln:26:13
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/InterfacePortMethodCall/dut.sv, line:24:1, endln:29:10
+    |vpiName:b
+    |vpiFullName:work@top.b
+    |vpiSize:2
+    |vpiRange:
+    \_range: , line:26:14, endln:26:15
+      |vpiParent:
+      \_interface_array: (work@top.b), line:26:12, endln:26:13
+      |vpiLeftRange:
+      \_constant: 
+        |vpiParent:
+        \_range: , line:26:14, endln:26:15
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_operation: , line:26:14, endln:26:15
+        |vpiParent:
+        \_range: , line:26:14, endln:26:15
+        |vpiOpType:11
+        |vpiOperand:
+        \_constant: , line:26:14, endln:26:15
+          |vpiParent:
+          \_operation: , line:26:14, endln:26:15
+          |vpiDecompile:2
+          |vpiSize:64
+          |UINT:2
+          |vpiConstType:9
+        |vpiOperand:
+        \_constant: 
+          |vpiSize:64
+          |INT:1
+          |vpiConstType:7
+    |vpiInstance:
+    \_interface_inst: work@fif (work@top.b[0]), file:${SURELOG_DIR}/tests/InterfacePortMethodCall/dut.sv, line:26:0
+      |vpiParent:
+      \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/InterfacePortMethodCall/dut.sv, line:24:1, endln:29:10
+      |vpiName:b[0]
+      |vpiFullName:work@top.b[0]
+      |vpiVariables:
+      \_logic_var: (work@top.b[0].valid), line:4:17, endln:4:22
+      |vpiVariables:
+      \_logic_var: (work@top.b[0].ready), line:4:24, endln:4:29
+      |vpiParamAssign:
+      \_param_assign: , line:3:31, endln:3:36
+      |vpiDefName:work@fif
+      |vpiModport:
+      \_modport: (receiver), line:9:11, endln:9:19
+        |vpiParent:
+        \_interface_inst: work@fif (work@top.b[0]), file:${SURELOG_DIR}/tests/InterfacePortMethodCall/dut.sv, line:26:0
+        |vpiName:receiver
+        |vpiIODecl:
+        \_io_decl: (valid), line:9:27, endln:9:32
+          |vpiParent:
+          \_modport: (receiver), line:9:11, endln:9:19
+          |vpiDirection:1
+          |vpiName:valid
+          |vpiExpr:
+          \_logic_var: (work@top.b[0].valid), line:4:17, endln:4:22
+        |vpiIODecl:
+        \_io_decl: (ready), line:9:41, endln:9:46
+          |vpiParent:
+          \_modport: (receiver), line:9:11, endln:9:19
+          |vpiDirection:2
+          |vpiName:ready
+          |vpiExpr:
+          \_logic_var: (work@top.b[0].ready), line:4:24, endln:4:29
+        |vpiInterface:
+        \_interface_inst: work@fif (work@top.b[0]), file:${SURELOG_DIR}/tests/InterfacePortMethodCall/dut.sv, line:26:0
+      |vpiModport:
+      \_modport: (sender), line:8:11, endln:8:17
+        |vpiParent:
+        \_interface_inst: work@fif (work@top.b[0]), file:${SURELOG_DIR}/tests/InterfacePortMethodCall/dut.sv, line:26:0
+        |vpiName:sender
+        |vpiIODecl:
+        \_io_decl: (valid), line:8:26, endln:8:31
+          |vpiParent:
+          \_modport: (sender), line:8:11, endln:8:17
+          |vpiDirection:2
+          |vpiName:valid
+          |vpiExpr:
+          \_logic_var: (work@top.b[0].valid), line:4:17, endln:4:22
+        |vpiIODecl:
+        \_io_decl: (ready), line:8:39, endln:8:44
+          |vpiParent:
+          \_modport: (sender), line:8:11, endln:8:17
+          |vpiDirection:1
+          |vpiName:ready
+          |vpiExpr:
+          \_logic_var: (work@top.b[0].ready), line:4:24, endln:4:29
+        |vpiInterface:
+        \_interface_inst: work@fif (work@top.b[0]), file:${SURELOG_DIR}/tests/InterfacePortMethodCall/dut.sv, line:26:0
+    |vpiInstance:
+    \_interface_inst: work@fif (work@top.b[1]), file:${SURELOG_DIR}/tests/InterfacePortMethodCall/dut.sv, line:26:0
+      |vpiParent:
+      \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/InterfacePortMethodCall/dut.sv, line:24:1, endln:29:10
+      |vpiName:b[1]
+      |vpiFullName:work@top.b[1]
+      |vpiVariables:
+      \_logic_var: (work@top.b[1].valid), line:4:17, endln:4:22
+      |vpiVariables:
+      \_logic_var: (work@top.b[1].ready), line:4:24, endln:4:29
+      |vpiParamAssign:
+      \_param_assign: , line:3:31, endln:3:36
+      |vpiDefName:work@fif
+      |vpiModport:
+      \_modport: (receiver), line:9:11, endln:9:19
+        |vpiParent:
+        \_interface_inst: work@fif (work@top.b[1]), file:${SURELOG_DIR}/tests/InterfacePortMethodCall/dut.sv, line:26:0
+        |vpiName:receiver
+        |vpiIODecl:
+        \_io_decl: (valid), line:9:27, endln:9:32
+          |vpiParent:
+          \_modport: (receiver), line:9:11, endln:9:19
+          |vpiDirection:1
+          |vpiName:valid
+          |vpiExpr:
+          \_logic_var: (work@top.b[1].valid), line:4:17, endln:4:22
+        |vpiIODecl:
+        \_io_decl: (ready), line:9:41, endln:9:46
+          |vpiParent:
+          \_modport: (receiver), line:9:11, endln:9:19
+          |vpiDirection:2
+          |vpiName:ready
+          |vpiExpr:
+          \_logic_var: (work@top.b[1].ready), line:4:24, endln:4:29
+        |vpiInterface:
+        \_interface_inst: work@fif (work@top.b[1]), file:${SURELOG_DIR}/tests/InterfacePortMethodCall/dut.sv, line:26:0
+      |vpiModport:
+      \_modport: (sender), line:8:11, endln:8:17
+        |vpiParent:
+        \_interface_inst: work@fif (work@top.b[1]), file:${SURELOG_DIR}/tests/InterfacePortMethodCall/dut.sv, line:26:0
+        |vpiName:sender
+        |vpiIODecl:
+        \_io_decl: (valid), line:8:26, endln:8:31
+          |vpiParent:
+          \_modport: (sender), line:8:11, endln:8:17
+          |vpiDirection:2
+          |vpiName:valid
+          |vpiExpr:
+          \_logic_var: (work@top.b[1].valid), line:4:17, endln:4:22
+        |vpiIODecl:
+        \_io_decl: (ready), line:8:39, endln:8:44
+          |vpiParent:
+          \_modport: (sender), line:8:11, endln:8:17
+          |vpiDirection:1
+          |vpiName:ready
+          |vpiExpr:
+          \_logic_var: (work@top.b[1].ready), line:4:24, endln:4:29
+        |vpiInterface:
+        \_interface_inst: work@fif (work@top.b[1]), file:${SURELOG_DIR}/tests/InterfacePortMethodCall/dut.sv, line:26:0
+    |vpiElemTypespec:
+    \_ref_typespec: (work@top.b)
+      |vpiParent:
+      \_interface_array: (work@top.b), line:26:12, endln:26:13
+      |vpiFullName:work@top.b
+      |vpiActual:
+      \_interface_typespec: (fif), line:26:3, endln:26:6
   |vpiModule:
   \_module_inst: work@fifo (work@top.u), file:${SURELOG_DIR}/tests/InterfacePortMethodCall/dut.sv, line:27:3, endln:27:32
     |vpiParent:
@@ -2604,64 +2766,6 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
-\_interface_inst: work@fif (work@top.b[0]), file:${SURELOG_DIR}/tests/InterfacePortMethodCall/dut.sv, line:26:0
-  |vpiParent:
-  \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/InterfacePortMethodCall/dut.sv, line:24:1, endln:29:10
-  |vpiName:b[0]
-  |vpiFullName:work@top.b[0]
-  |vpiVariables:
-  \_logic_var: (work@top.b[0].valid), line:4:17, endln:4:22
-  |vpiVariables:
-  \_logic_var: (work@top.b[0].ready), line:4:24, endln:4:29
-  |vpiParamAssign:
-  \_param_assign: , line:3:31, endln:3:36
-  |vpiDefName:work@fif
-  |vpiModport:
-  \_modport: (receiver), line:9:11, endln:9:19
-    |vpiParent:
-    \_interface_inst: work@fif (work@top.b[0]), file:${SURELOG_DIR}/tests/InterfacePortMethodCall/dut.sv, line:26:0
-    |vpiName:receiver
-    |vpiIODecl:
-    \_io_decl: (valid), line:9:27, endln:9:32
-      |vpiParent:
-      \_modport: (receiver), line:9:11, endln:9:19
-      |vpiDirection:1
-      |vpiName:valid
-      |vpiExpr:
-      \_logic_var: (work@top.b[0].valid), line:4:17, endln:4:22
-    |vpiIODecl:
-    \_io_decl: (ready), line:9:41, endln:9:46
-      |vpiParent:
-      \_modport: (receiver), line:9:11, endln:9:19
-      |vpiDirection:2
-      |vpiName:ready
-      |vpiExpr:
-      \_logic_var: (work@top.b[0].ready), line:4:24, endln:4:29
-    |vpiInterface:
-    \_interface_inst: work@fif (work@top.b[0]), file:${SURELOG_DIR}/tests/InterfacePortMethodCall/dut.sv, line:26:0
-  |vpiModport:
-  \_modport: (sender), line:8:11, endln:8:17
-    |vpiParent:
-    \_interface_inst: work@fif (work@top.b[0]), file:${SURELOG_DIR}/tests/InterfacePortMethodCall/dut.sv, line:26:0
-    |vpiName:sender
-    |vpiIODecl:
-    \_io_decl: (valid), line:8:26, endln:8:31
-      |vpiParent:
-      \_modport: (sender), line:8:11, endln:8:17
-      |vpiDirection:2
-      |vpiName:valid
-      |vpiExpr:
-      \_logic_var: (work@top.b[0].valid), line:4:17, endln:4:22
-    |vpiIODecl:
-    \_io_decl: (ready), line:8:39, endln:8:44
-      |vpiParent:
-      \_modport: (sender), line:8:11, endln:8:17
-      |vpiDirection:1
-      |vpiName:ready
-      |vpiExpr:
-      \_logic_var: (work@top.b[0].ready), line:4:24, endln:4:29
-    |vpiInterface:
-    \_interface_inst: work@fif (work@top.b[0]), file:${SURELOG_DIR}/tests/InterfacePortMethodCall/dut.sv, line:26:0
 \_logic_typespec: , line:4:3, endln:4:16
   |vpiParent:
   \_logic_var: (work@top.b[0].ready), line:4:24, endln:4:29
@@ -2708,6 +2812,8 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_interface_typespec: (fif), line:26:3, endln:26:6
+  |vpiName:fif
 \_interface_typespec: (sender), line:12:18, endln:12:24
   |vpiParent:
   \_interface_typespec: (fif), line:12:14, endln:12:17

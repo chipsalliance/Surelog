@@ -4923,6 +4923,54 @@ void UhdmWriter::writeInstance(ModuleDefinition* mod, ModuleInstance* instance,
     }
   }
 
+  // `intf a[N]();` (chipsalliance/Surelog#3198): the interface_array next to
+  // its element interface_insts, which stay children of `m` (Interfaces())
+  // and are only LISTED by the array -- the module_array shape.
+  if (netlist) {
+    const auto& interfaceArrayMap = instance->getInterfaceArrayInstancesMap();
+    VectorOfinterface_array* arrays = nullptr;
+    const UHDM_OBJECT_TYPE mtype = m->UhdmType();
+    if (mtype == uhdmmodule_inst) {
+      arrays = ((module_inst*)m)->Interface_arrays();
+    } else if (mtype == uhdmgen_scope) {
+      arrays = ((gen_scope*)m)->Interface_arrays();
+    } else if (mtype == uhdminterface_inst) {
+      arrays = ((interface_inst*)m)->Interface_arrays();
+    }
+    std::vector<interface_array*> sorted;
+    for (const auto& entry : interfaceArrayMap) sorted.push_back(entry.first);
+    std::sort(sorted.begin(), sorted.end(),
+              [](const interface_array* lhs, const interface_array* rhs) {
+                return lhs->UhdmId() < rhs->UhdmId();
+              });
+    for (interface_array* intfArray : sorted) {
+      if (mtype != uhdmmodule_inst && mtype != uhdmgen_scope &&
+          mtype != uhdminterface_inst)
+        break;
+      VectorOfinstance* elems = s.MakeInstanceVec();
+      for (ModuleInstance* elem : interfaceArrayMap.find(intfArray)->second) {
+        auto it = netlist->getInstanceMap().find(elem->getInstanceName());
+        if (it == netlist->getInstanceMap().end()) continue;
+        if (interface_inst* ii = any_cast<interface_inst*>(it->second.second))
+          elems->push_back(ii);
+      }
+      if (elems->empty()) continue;
+      intfArray->Instances(elems);
+      intfArray->VpiParent(m);
+      if (arrays == nullptr) {
+        arrays = s.MakeInterface_arrayVec();
+        if (mtype == uhdmmodule_inst) {
+          ((module_inst*)m)->Interface_arrays(arrays);
+        } else if (mtype == uhdmgen_scope) {
+          ((gen_scope*)m)->Interface_arrays(arrays);
+        } else {
+          ((interface_inst*)m)->Interface_arrays(arrays);
+        }
+      }
+      arrays->push_back(intfArray);
+    }
+  }
+
   if (mod && netlist) {
     if (scope* sc = any_cast<scope*>(m)) {
       lateTypedefBinding(s, mod, sc);
