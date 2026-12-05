@@ -108,11 +108,11 @@ proc create_file_list {} {
 	set content [read $fid1]
 	close $fid1
 	set dir_name [file dirname $file]
-	set uvm_dir "../../../UVM/1800.2-2017-1.0/src/"
+	set uvm_dir "../../../UVM/1800.2-2020.3.1/src/"
 	if {$dir_name == "."} {
-	    set uvm_dir "../../UVM/1800.2-2017-1.0/src/"
+	    set uvm_dir "../../UVM/1800.2-2020.3.1/src/"
 	} elseif [regexp {/} $dir_name] {
-	    set uvm_dir "../../../../UVM/1800.2-2017-1.0/src/"
+	    set uvm_dir "../../../../UVM/1800.2-2020.3.1/src/"
 	}
 	set import_uvm ""
 	if [regexp {import[ ]+uvm_pkg} $content] {

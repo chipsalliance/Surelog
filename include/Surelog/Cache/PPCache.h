@@ -52,6 +52,7 @@ class PPCache : Cache {
   bool checkCacheIsValid(PathId cacheFileId,
                          const ::PPCache::Reader& root) const;
   bool checkCacheIsValid(PathId cacheFileId) const;
+  bool precompiledIncludesMatch(const ::PPCache::Reader& root) const;
 
   // Store symbols in cache.
   void cacheSymbols(::PPCache::Builder builder, SymbolTable& sourceSymbols);

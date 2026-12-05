@@ -51,10 +51,12 @@ std::string StrCat(Ts&&... args) {
 // string.
 template <typename... Ts>
 void StrAppend(std::string* dest, Ts&&... args) {
+  // Only the new pieces go through the stream: re-streaming *dest made every
+  // append copy the whole string, quadratic when a dump is built in a loop
+  // (-d ast over a 100k-line UVM package ran for hours).
   std::ostringstream out;
-  out << *dest;
   (out << ... << std::forward<Ts>(args));
-  *dest = out.str();
+  dest->append(out.str());
 }
 
 namespace StringUtils {

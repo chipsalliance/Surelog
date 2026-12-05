@@ -48,6 +48,7 @@ struct IncludeFileInfo {
   action              @8  :UInt32;  # 1 or 2, push or pop
   indexOpening        @9  :Int32;
   indexClosing        @10 :Int32;
+  contentHash         @11 :UInt64;  # precompiled caches only, 0 = unknown
 }
 
 struct LineTranslationInfo {

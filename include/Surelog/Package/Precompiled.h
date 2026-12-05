@@ -27,6 +27,7 @@
 
 #include <functional>
 #include <map>
+#include <mutex>
 #include <set>
 #include <string>
 #include <string_view>
@@ -49,11 +50,19 @@ class Precompiled final {
 
   bool isPackagePrecompiled(std::string_view packageName) const;
 
+  // A source file named like a precompiled package (uvm_pkg.sv) whose
+  // includes differ from the ones the precompiled cache was built from (e.g.
+  // UVM 1.2 sources vs the bundled IEEE 1800.2 release): from now on it is
+  // compiled from its own source like any other file.
+  void rejectFile(std::string_view fileName);
+
  private:
   Precompiled();  // Only accessed via singleton.
 
   std::map<std::string, std::string, std::less<>> m_packageMap;
   std::set<std::string, std::less<>> m_packageFileSet;
+  std::set<std::string, std::less<>> m_rejectedFileSet;
+  mutable std::mutex m_rejectedMutex;
 };
 
 }  // namespace SURELOG
