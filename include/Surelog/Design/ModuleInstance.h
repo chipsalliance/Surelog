@@ -33,6 +33,7 @@
 #include <Surelog/SourceCompile/VObjectTypes.h>
 #include <uhdm/Serializer.h>
 #include <uhdm/expr.h>
+#include <uhdm/interface_array.h>
 #include <uhdm/module_array.h>
 
 #include <cstdint>
@@ -62,6 +63,8 @@ class ModuleInstance final : public ValuedComponentI {
 
   using ModuleArrayModuleInstancesMap =
       std::map<UHDM::module_array*, std::vector<ModuleInstance*>>;
+  using InterfaceArrayInstancesMap =
+      std::map<UHDM::interface_array*, std::vector<ModuleInstance*>>;
 
   void addSubInstance(ModuleInstance* subInstance);
   std::vector<ModuleInstance*>& getAllSubInstances() {
@@ -69,6 +72,10 @@ class ModuleInstance final : public ValuedComponentI {
   }
   ModuleArrayModuleInstancesMap& getModuleArrayModuleInstancesMap() {
     return m_moduleArrayModuleInstancesMap;
+  }
+  // `intf a[N]();`: the interface_array and its element instances.
+  InterfaceArrayInstancesMap& getInterfaceArrayInstancesMap() {
+    return m_interfaceArrayInstancesMap;
   }
   void setInstanceBinding(ModuleInstance* boundToInstance) {
     m_boundInstance = boundToInstance;
@@ -138,6 +145,7 @@ class ModuleInstance final : public ValuedComponentI {
   bool m_elaborated = false;
   std::set<std::string, StringViewCompare> m_overridenParams;
   ModuleArrayModuleInstancesMap m_moduleArrayModuleInstancesMap;
+  InterfaceArrayInstancesMap m_interfaceArrayInstancesMap;
 };
 
 class ModuleInstanceFactory {

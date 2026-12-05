@@ -2097,6 +2097,36 @@ void DesignElaboration::elaborateInstance_(
                 parent->getModuleArrayModuleInstancesMap().emplace(
                     mod_array, localSubInstances);
               }
+            } else if (type == VObjectType::paInterface_instantiation) {
+              // `intf a[N]();`: the elaborated tree had only the per-element
+              // interface_insts; keep the array itself too -- its name,
+              // ranges and location (chipsalliance/Surelog#3198).
+              int32_t unpackedSize = 0;
+              unpackedDimId = fC->Sibling(identifierId);
+              if (std::vector<UHDM::range*>* unpackedDimensions =
+                      m_helper.compileRanges(
+                          def, fC, unpackedDimId, m_compileDesign, Reduce::Yes,
+                          nullptr, parent, unpackedSize, false)) {
+                UHDM::Serializer& s = m_compileDesign->getSerializer();
+                UHDM::interface_array* intf_array = s.MakeInterface_array();
+                intf_array->Ranges(unpackedDimensions);
+                for (UHDM::range* r : *unpackedDimensions)
+                  r->VpiParent(intf_array);
+                intf_array->VpiName(instName);
+                intf_array->VpiSize(unpackedSize);
+                fC->populateCoreMembers(identifierId, identifierId, intf_array);
+
+                UHDM::interface_typespec* tps = s.MakeInterface_typespec();
+                NodeId typespecId = fC->Child(subInstanceId);
+                tps->VpiName(fC->SymName(typespecId));
+                fC->populateCoreMembers(typespecId, typespecId, tps);
+                UHDM::ref_typespec* tpsRef = s.MakeRef_typespec();
+                tpsRef->VpiParent(intf_array);
+                tpsRef->Actual_typespec(tps);
+                intf_array->Elem_typespec(tpsRef);
+                parent->getInterfaceArrayInstancesMap().emplace(
+                    intf_array, localSubInstances);
+              }
             }
           } else {
             // Simple instance
