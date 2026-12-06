@@ -281,9 +281,19 @@ bool ElaborationStep::bindTypedefs_() {
       if (typd->getTypespec() == nullptr) {
         const FileContent* typeF = typd->getFileContent();
         NodeId typeId = typd->getDefinitionNode();
+        // Same rule as the packed-dimension branch above: a MODULE-scope
+        // typedef's dimensions stay symbolic.  A typedef over a TYPE
+        // PARAMETER (`typedef wbuf_data_t [NW-1:0] wbuf_data_buf_t;`) has no
+        // typespec yet and lands here; reduced, `NW = Cfg.wbufWords` folded
+        // with the default `Cfg = '0` to [-1:0], and every instance shared
+        // that range (hpdcache_wbuf, chipsalliance/uhdm2rtlil#1861).
+        // Modules only: a class keeps reducing here.
+        Reduce tdReduce = valuedcomponenti_cast<ModuleDefinition*>(comp)
+                              ? Reduce::No
+                              : Reduce::Yes;
         UHDM::typespec* ts = m_helper.compileTypespec(
-            defTuple.second, typeF, typeId, m_compileDesign, Reduce::Yes,
-            nullptr, nullptr, false);
+            defTuple.second, typeF, typeId, m_compileDesign, tdReduce, nullptr,
+            nullptr, false);
         if (ts) {
           ts->VpiName(typd->getName());
           std::string name;
