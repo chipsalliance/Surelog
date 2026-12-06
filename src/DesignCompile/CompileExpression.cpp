@@ -5606,8 +5606,21 @@ uint64_t CompileHelper::Bits(const UHDM::any *typespec, bool &invalidValue,
                (a->VpiEndLineNo() == b->VpiEndLineNo()) &&
                (a->VpiEndColumnNo() == b->VpiEndColumnNo());
       };
-      std::vector<std::pair<const UHDM::typespec *, const UHDM::typespec *>>
-          subst;
+      // Each substitute is sized in the scope that DECLARES it, not here: its
+      // range names that scope's parameters.  A relay (`.tag_t(tag_t)` where
+      // tag_t is the relaying module's own type parameter) is followed up to
+      // the module that declares the typedef.  Sized from memctrl instead,
+      // `typedef logic [TW-1:0] tag_t` in the top read a same-named `TW` of an
+      // intermediate module (its default), and CVA6's
+      // `logic [HPDcacheCfg.tagWidth-1:0]` did not fold at all, so the
+      // substitution was abandoned and `$bits(hpdcache_dir_entry_t)` fell
+      // back to the 5-bit default again.
+      struct Subst {
+        const UHDM::typespec *def;
+        const UHDM::typespec *ov;
+        ModuleInstance *scope;
+      };
+      std::vector<Subst> subst;
       // The struct may have been DECLARED in an ancestor and handed down as
       // a type parameter -- HPDcache's `hpdcache_dir_entry_t` is a typedef of
       // hpdcache.sv whose `tag` member is typed by hpdcache's OWN
@@ -5633,8 +5646,18 @@ uint64_t CompileHelper::Bits(const UHDM::any *typespec, bool &invalidValue,
           const UHDM::typespec *def = nullptr;
           if (aidef)
             def = param_ts(aidef->getParameter(p->getName()), aidef, ai);
-          if ((def != nullptr) && !same_decl(def, ov))
-            subst.emplace_back(def, ov);
+          if ((def != nullptr) && !same_decl(def, ov)) {
+            ModuleInstance *scope = apar;
+            const std::string_view ovName = ov->VpiName();
+            while ((scope != nullptr) && (scope->getParent() != nullptr) &&
+                   !ovName.empty()) {
+              DesignComponent *sdef = scope->getDefinition();
+              Parameter *sp = sdef ? sdef->getParameter(ovName) : nullptr;
+              if ((sp == nullptr) || !sp->isTypeParam()) break;
+              scope = scope->getParent();
+            }
+            subst.push_back({def, ov, scope});
+          }
         }
       }
       if (!subst.empty() && (sts->Members() != nullptr)) {
@@ -5650,15 +5673,27 @@ uint64_t CompileHelper::Bits(const UHDM::any *typespec, bool &invalidValue,
             break;
           }
           const UHDM::typespec *use = mt;
+          ModuleInstance *useScope = nullptr;
           for (const auto &sub : subst) {
-            if (same_decl(mt, sub.first)) {
-              use = sub.second;
+            if (same_decl(mt, sub.def)) {
+              use = sub.ov;
+              useScope = sub.scope;
               any_subst = true;
               break;
             }
           }
           bool iv = false;
+          // The evaluator's functors capture `component` / `instance` by
+          // reference: point them at the declaring scope for this one size.
+          DesignComponent *savedComponent = component;
+          ValuedComponentI *savedInstance = instance;
+          if ((useScope != nullptr) && (useScope->getDefinition() != nullptr)) {
+            component = useScope->getDefinition();
+            instance = useScope;
+          }
           uint64_t w = eval.size(use, iv, m_exprEvalPlaceHolder, nullptr, true);
+          component = savedComponent;
+          instance = savedInstance;
           if (iv || (w == 0)) {
             ok = false;
             break;
