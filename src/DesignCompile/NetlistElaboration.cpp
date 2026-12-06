@@ -459,6 +459,16 @@ bool NetlistElaboration::elab_parameters_(ModuleInstance* instance,
     inst_assign->VpiEndLineNo(mod_assign->VpiEndLineNo());
     inst_assign->VpiEndColumnNo(mod_assign->VpiEndColumnNo());
     inst_assign->Lhs(mod_assign->Lhs());
+    // An UNTYPED parameter (no data type, no range: `parameter DWIDTH = 1'b1`)
+    // takes the type of its FINAL value (LRM 6.20.2), so an override is never
+    // resized to the default's typespec: `#(.DWIDTH(37))` is 37, where the
+    // resize to the 1-bit default made it 1 (aib-phy aib_bus_sync, #1857).
+    bool untypedOverride = false;
+    if (inst_assign->VpiOverriden()) {
+      if (Parameter* p = mod->getParameter(paramName)) {
+        untypedOverride = !p->isTypeParam() && !p->getNodeType();
+      }
+    }
 
     bool overriden = false;
     for (Parameter* tpm :
@@ -575,8 +585,10 @@ bool NetlistElaboration::elab_parameters_(ModuleInstance* instance,
         if (const UHDM::ref_typespec* rt = c->Typespec()) {
           tps = rt->Actual_typespec();
         }
-        m_helper.adjustSize(tps, instance->getDefinition(), m_compileDesign,
-                            instance, c);
+        if (!untypedOverride) {
+          m_helper.adjustSize(tps, instance->getDefinition(), m_compileDesign,
+                              instance, c);
+        }
         if (en_replay && m_helper.errorOnNegativeConstant(
                              mod, c, m_compileDesign, instance)) {
           bool replay = false;
@@ -720,8 +732,8 @@ bool NetlistElaboration::elab_parameters_(ModuleInstance* instance,
           // (`.LFSR_POLY(58'h8000000001)`), the override's size is the
           // parameter's size.  Resizing the constant to the DEFAULT's
           // typespec (31 bits) dropped bit 39 of verilog-ethernet's
-          // 10G scrambler polynomial.  Only a sized literal is trusted:
-          // an unsized override keeps the historical adjustment.
+          // 10G scrambler polynomial.  An unsized override keeps its own
+          // size too (see untypedOverride).
           int32_t litSize = 0;
           if (inst_assign->VpiOverriden()) {
             if (Parameter* p = mod->getParameter(paramName)) {
@@ -745,9 +757,24 @@ bool NetlistElaboration::elab_parameters_(ModuleInstance* instance,
           }
           if (litSize > 0) {
             c->VpiSize(litSize);
-          } else {
+          } else if (!untypedOverride) {
             m_helper.adjustSize(tps, instance->getDefinition(), m_compileDesign,
                                 instance, c);
+          } else if (c->VpiSize() > 32) {
+            // An unsized integer override is an `integer`: 32 bits when its
+            // value fits (the evaluator works in 64).
+            const std::string_view v = c->VpiValue();
+            if (v.rfind("UINT:", 0) == 0 || v.rfind("INT:", 0) == 0) {
+              Value* val = m_exprBuilder.fromVpiValue(v, c->VpiSize());
+              if (val && val->isValid()) {
+                bool fits = (val->getType() == Value::Type::Unsigned)
+                                ? val->getValueUL() <= 0xFFFFFFFFULL
+                                : (val->getValueL() >= INT32_MIN &&
+                                   val->getValueL() <= INT32_MAX);
+                if (fits) c->VpiSize(32);
+              }
+              if (val) m_exprBuilder.deleteValue(val);
+            }
           }
         }
       }
