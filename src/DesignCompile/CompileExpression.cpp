@@ -5663,43 +5663,68 @@ uint64_t CompileHelper::Bits(const UHDM::any *typespec, bool &invalidValue,
       if (!subst.empty() && (sts->Members() != nullptr)) {
         bool ok = true;
         bool any_subst = false;
-        uint64_t total = 0;
-        for (typespec_member *memb : *sts->Members()) {
-          const UHDM::typespec *mt = nullptr;
-          if (const ref_typespec *rt = memb->Typespec())
-            mt = rt->Actual_typespec();
-          if (mt == nullptr) {
+        // Recurse into members that are structs themselves: a type parameter
+        // can sit one struct deeper -- CVA6 hpdcache_ctrl's `rtab_entry_t` is
+        // `{ hpdcache_req_x_t { hpdcache_req_t req; 3 flags }, way_t }`, and
+        // only `way_t` was substituted, so hpdcache_rtab's
+        // `$bits(rtab_entry_t)` came out 7 bits instead of 155.
+        std::function<uint64_t(const struct_typespec *, int)> sumMembers =
+            [&](const struct_typespec *st, int depth) -> uint64_t {
+          uint64_t total = 0;
+          if ((st->Members() == nullptr) || (depth > 16)) {
             ok = false;
-            break;
+            return 0;
           }
-          const UHDM::typespec *use = mt;
-          ModuleInstance *useScope = nullptr;
-          for (const auto &sub : subst) {
-            if (same_decl(mt, sub.def)) {
-              use = sub.ov;
-              useScope = sub.scope;
-              any_subst = true;
-              break;
+          for (typespec_member *memb : *st->Members()) {
+            const UHDM::typespec *mt = nullptr;
+            if (const ref_typespec *rt = memb->Typespec())
+              mt = rt->Actual_typespec();
+            if (mt == nullptr) {
+              ok = false;
+              return 0;
             }
+            const UHDM::typespec *use = mt;
+            ModuleInstance *useScope = nullptr;
+            bool substituted = false;
+            for (const auto &sub : subst) {
+              if (same_decl(mt, sub.def)) {
+                use = sub.ov;
+                useScope = sub.scope;
+                any_subst = true;
+                substituted = true;
+                break;
+              }
+            }
+            uint64_t w = 0;
+            if (!substituted && (mt->UhdmType() == uhdmstruct_typespec)) {
+              w = sumMembers((const struct_typespec *)mt, depth + 1);
+              if (!ok) return 0;
+            } else {
+              bool iv = false;
+              // The evaluator's functors capture `component` / `instance` by
+              // reference: point them at the declaring scope for this one
+              // size.
+              DesignComponent *savedComponent = component;
+              ValuedComponentI *savedInstance = instance;
+              if ((useScope != nullptr) &&
+                  (useScope->getDefinition() != nullptr)) {
+                component = useScope->getDefinition();
+                instance = useScope;
+              }
+              w = eval.size(use, iv, m_exprEvalPlaceHolder, nullptr, true);
+              component = savedComponent;
+              instance = savedInstance;
+              if (iv) w = 0;
+            }
+            if (w == 0) {
+              ok = false;
+              return 0;
+            }
+            total += w;
           }
-          bool iv = false;
-          // The evaluator's functors capture `component` / `instance` by
-          // reference: point them at the declaring scope for this one size.
-          DesignComponent *savedComponent = component;
-          ValuedComponentI *savedInstance = instance;
-          if ((useScope != nullptr) && (useScope->getDefinition() != nullptr)) {
-            component = useScope->getDefinition();
-            instance = useScope;
-          }
-          uint64_t w = eval.size(use, iv, m_exprEvalPlaceHolder, nullptr, true);
-          component = savedComponent;
-          instance = savedInstance;
-          if (iv || (w == 0)) {
-            ok = false;
-            break;
-          }
-          total += w;
-        }
+          return total;
+        };
+        uint64_t total = sumMembers(sts, 0);
         if (ok && any_subst && (total > 0)) {
           if (m_checkForLoops) {
             m_stackLevel--;
