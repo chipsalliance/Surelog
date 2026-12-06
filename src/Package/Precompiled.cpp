@@ -52,14 +52,21 @@ std::string Precompiled::getFileName(std::string_view packageName) const {
 }
 
 bool Precompiled::isFilePrecompiled(std::string_view fileName) const {
-  return (m_packageFileSet.find(fileName) != m_packageFileSet.end());
+  if (m_packageFileSet.find(fileName) == m_packageFileSet.end()) return false;
+  std::lock_guard<std::mutex> guard(m_rejectedMutex);
+  return m_rejectedFileSet.find(fileName) == m_rejectedFileSet.end();
 }
 
 bool Precompiled::isFilePrecompiled(PathId fileId,
                                     SymbolTable* symbolTable) const {
   std::string_view fileName =
       std::get<1>(FileSystem::getInstance()->getLeaf(fileId, symbolTable));
-  return (m_packageFileSet.find(fileName) != m_packageFileSet.end());
+  return isFilePrecompiled(fileName);
+}
+
+void Precompiled::rejectFile(std::string_view fileName) {
+  std::lock_guard<std::mutex> guard(m_rejectedMutex);
+  m_rejectedFileSet.emplace(fileName);
 }
 
 bool Precompiled::isPackagePrecompiled(std::string_view packageName) const {

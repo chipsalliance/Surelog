@@ -35,8 +35,10 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <set>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -162,8 +164,21 @@ bool PPCache::checkCacheIsValid(PathId cacheFileId,
   if (prec->isFilePrecompiled(m_pp->getFileId(LINE1), targetSymbols)) {
     // For precompiled, check only the signature & version (so using
     // BadPathId instead of the actual arguments)
-    return checkIfCacheIsValid(sourceHeader, kSchemaVersion, BadPathId,
-                               BadPathId);
+    if (!checkIfCacheIsValid(sourceHeader, kSchemaVersion, BadPathId,
+                             BadPathId)) {
+      return false;
+    }
+    // ... and that the package really is the one that was precompiled: the
+    // cache is picked by file NAME, so a design's own uvm_pkg.sv of another
+    // UVM release (e.g. 1.2) would silently be compiled as the bundled IEEE
+    // 1800.2 one, whose deprecated API is gone (set_config_int,
+    // remove_sequence, ... reported as undefined).
+    if (!precompiledIncludesMatch(root)) {
+      prec->rejectFile(std::get<1>(
+          fileSystem->getLeaf(m_pp->getFileId(LINE1), targetSymbols)));
+      return false;
+    }
+    return true;
   }
 
   if (!checkIfCacheIsValid(sourceHeader, kSchemaVersion, cacheFileId,
@@ -236,6 +251,59 @@ bool PPCache::checkCacheIsValid(PathId cacheFileId,
     return false;
   }
 
+  return true;
+}
+
+// 64-bit FNV-1a: stable across builds and platforms, unlike std::hash.
+static uint64_t contentHash(std::string_view content) {
+  uint64_t h = 14695981039346656037ULL;
+  for (const char c : content) {
+    if (c == '\r') continue;  // DOS line endings do not make another release
+    h ^= static_cast<unsigned char>(c);
+    h *= 1099511628211ULL;
+  }
+  return h;
+}
+
+// Every file the precompiled cache included must, where the design's include
+// paths (or the package's own directory) resolve the same include name, have
+// the content that was precompiled.  An include that resolves nowhere, or a
+// cache built before hashes were recorded, cannot be compared and does not
+// invalidate the cache.
+bool PPCache::precompiledIncludesMatch(const ::PPCache::Reader& root) const {
+  FileSystem* const fileSystem = FileSystem::getInstance();
+  CommandLineParser* clp = m_pp->getCompileSourceFile()->getCommandLineParser();
+  SymbolTable* const symbolTable =
+      m_pp->getCompileSourceFile()->getSymbolTable();
+  const ::capnp::List<::capnp::Text, ::capnp::Kind::BLOB>::Reader&
+      sourceSymbols = root.getSymbols();
+
+  PathIdVector searchDirs = clp->getIncludePaths();
+  const PathId pkgDirId =
+      fileSystem->getParent(m_pp->getFileId(LINE1), symbolTable);
+  if (pkgDirId) searchDirs.emplace_back(pkgDirId);
+
+  std::set<std::string> checked;
+  for (const ::IncludeFileInfo::Reader& info : root.getIncludeFileInfos()) {
+    if ((static_cast<IncludeFileInfo::Context>(info.getContext()) !=
+         IncludeFileInfo::Context::INCLUDE) ||
+        (static_cast<IncludeFileInfo::Action>(info.getAction()) !=
+         IncludeFileInfo::Action::PUSH) ||
+        (info.getContentHash() == 0) ||
+        (info.getSectionSymbolId() >= sourceSymbols.size())) {
+      continue;
+    }
+    const std::string includeName =
+        sourceSymbols[info.getSectionSymbolId()].cStr();
+    if (!checked.emplace(includeName).second) continue;
+
+    const PathId sessionFileId =
+        fileSystem->locate(includeName, searchDirs, symbolTable);
+    if (!sessionFileId) continue;
+    std::string sessionContent;
+    if (!fileSystem->readContent(sessionFileId, sessionContent)) continue;
+    if (contentHash(sessionContent) != info.getContentHash()) return false;
+  }
   return true;
 }
 
@@ -425,6 +493,11 @@ void PPCache::cacheLineTranslationInfos(::PPCache::Builder builder,
 void PPCache::cacheIncludeFileInfos(::PPCache::Builder builder,
                                     SymbolTable& targetSymbols,
                                     const SymbolTable& sourceSymbols) {
+  // A precompiled package is later matched by file NAME only; record what
+  // each of its includes contained, so a design shipping another release of
+  // the same package can be told apart (precompiledIncludesMatch).
+  const bool recordHashes =
+      m_pp->getCompileSourceFile()->getCommandLineParser()->createCache();
   FileSystem* const fileSystem = FileSystem::getInstance();
 
   const std::vector<IncludeFileInfo>& sourceIncludeFileInfos =
@@ -449,6 +522,16 @@ void PPCache::cacheIncludeFileInfos(::PPCache::Builder builder,
         sourceIncludeFileInfo.m_sectionStartLine);
     targetIncludeFileInfo.setSectionSymbolId((RawSymbolId)sectionSymbolId);
     targetIncludeFileInfo.setSectionFileId((RawPathId)sectionFileId);
+    if (recordHashes &&
+        (sourceIncludeFileInfo.m_context ==
+         IncludeFileInfo::Context::INCLUDE) &&
+        (sourceIncludeFileInfo.m_action == IncludeFileInfo::Action::PUSH)) {
+      std::string content;
+      if (fileSystem->readContent(sourceIncludeFileInfo.m_sectionFileId,
+                                  content)) {
+        targetIncludeFileInfo.setContentHash(contentHash(content));
+      }
+    }
     targetIncludeFileInfo.setOriginalStartLine(
         sourceIncludeFileInfo.m_originalStartLine);
     targetIncludeFileInfo.setOriginalStartColumn(
