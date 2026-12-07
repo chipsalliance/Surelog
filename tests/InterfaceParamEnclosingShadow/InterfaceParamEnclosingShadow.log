@@ -1,0 +1,1474 @@
+[INF:CM0023] Creating log file "/home/alain/uhdm2rtlil/build/third_party/Surelog/regression/InterfaceParamEnclosingShadow/slpp_all/surelog.log".
+[WRN:PA0205] ${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv:4:1: No timescale set for "bus_if".
+[WRN:PA0205] ${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv:9:1: No timescale set for "dut".
+[INF:CP0300] Compilation...
+[INF:CP0304] ${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv:4:1: Compile interface "work@bus_if".
+[INF:CP0303] ${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv:9:1: Compile module "work@dut".
+[INF:EL0526] Design Elaboration...
+[NTE:EL0503] ${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv:9:1: Top level module "work@dut".
+[NTE:EL0508] Nb Top level modules: 1.
+[NTE:EL0509] Max instance depth: 1.
+[NTE:EL0510] Nb instances: 1.
+[NTE:EL0511] Nb leaf instances: 0.
+[INF:UH0706] Creating UHDM Model...
+=== UHDM Object Stats Begin (Non-Elaborated Model) ===
+constant                                              77
+cont_assign                                            5
+design                                                 1
+hier_path                                              6
+int_typespec                                          14
+interface_inst                                         7
+logic_net                                              8
+logic_typespec                                        17
+logic_var                                              6
+module_inst                                            8
+operation                                             15
+param_assign                                          10
+parameter                                             10
+port                                                   6
+range                                                 18
+ref_module                                             3
+ref_obj                                               25
+ref_typespec                                          44
+=== UHDM Object Stats End ===
+[INF:UH0707] Elaborating UHDM...
+=== UHDM Object Stats Begin (Elaborated Model) ===
+constant                                              77
+cont_assign                                           10
+design                                                 1
+hier_path                                             12
+int_typespec                                          14
+interface_inst                                         7
+logic_net                                              8
+logic_typespec                                        17
+logic_var                                              6
+module_inst                                            8
+operation                                             16
+param_assign                                          10
+parameter                                             10
+port                                                   9
+range                                                 18
+ref_module                                             3
+ref_obj                                               45
+ref_typespec                                          47
+=== UHDM Object Stats End ===
+[INF:UH0708] Writing UHDM DB: /home/alain/uhdm2rtlil/build/third_party/Surelog/regression/InterfaceParamEnclosingShadow/slpp_all/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: /home/alain/uhdm2rtlil/build/third_party/Surelog/regression/InterfaceParamEnclosingShadow/slpp_all/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: /home/alain/uhdm2rtlil/build/third_party/Surelog/regression/InterfaceParamEnclosingShadow/slpp_all/surelog.uhdm ...
+[INF:UH0711] Decompiling UHDM...
+====== UHDM =======
+design: (work@dut)
+|vpiElaborated:1
+|vpiName:work@dut
+|uhdmallInterfaces:
+\_interface_inst: work@bus_if (work@bus_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:4:1, endln:7:13
+  |vpiParent:
+  \_design: (work@dut)
+  |vpiFullName:work@bus_if
+  |vpiParameter:
+  \_parameter: (work@bus_if.W), line:4:34, endln:4:35
+    |vpiParent:
+    \_interface_inst: work@bus_if (work@bus_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:4:1, endln:7:13
+    |UINT:8
+    |vpiTypespec:
+    \_ref_typespec: (work@bus_if.W)
+      |vpiParent:
+      \_parameter: (work@bus_if.W), line:4:34, endln:4:35
+      |vpiFullName:work@bus_if.W
+      |vpiActual:
+      \_int_typespec: , line:4:30, endln:4:33
+    |vpiSigned:1
+    |vpiName:W
+    |vpiFullName:work@bus_if.W
+  |vpiParameter:
+  \_parameter: (work@bus_if.CHANNELS), line:4:55, endln:4:63
+    |vpiParent:
+    \_interface_inst: work@bus_if (work@bus_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:4:1, endln:7:13
+    |UINT:2
+    |vpiTypespec:
+    \_ref_typespec: (work@bus_if.CHANNELS)
+      |vpiParent:
+      \_parameter: (work@bus_if.CHANNELS), line:4:55, endln:4:63
+      |vpiFullName:work@bus_if.CHANNELS
+      |vpiActual:
+      \_int_typespec: , line:4:51, endln:4:54
+    |vpiSigned:1
+    |vpiName:CHANNELS
+    |vpiFullName:work@bus_if.CHANNELS
+  |vpiParamAssign:
+  \_param_assign: , line:4:34, endln:4:39
+    |vpiParent:
+    \_interface_inst: work@bus_if (work@bus_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:4:1, endln:7:13
+    |vpiRhs:
+    \_constant: , line:4:38, endln:4:39
+      |vpiParent:
+      \_param_assign: , line:4:34, endln:4:39
+      |vpiDecompile:8
+      |vpiSize:64
+      |UINT:8
+      |vpiTypespec:
+      \_ref_typespec: (work@bus_if)
+        |vpiParent:
+        \_constant: , line:4:38, endln:4:39
+        |vpiFullName:work@bus_if
+        |vpiActual:
+        \_int_typespec: , line:4:30, endln:4:33
+      |vpiConstType:9
+    |vpiLhs:
+    \_parameter: (work@bus_if.W), line:4:34, endln:4:35
+  |vpiParamAssign:
+  \_param_assign: , line:4:55, endln:4:67
+    |vpiParent:
+    \_interface_inst: work@bus_if (work@bus_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:4:1, endln:7:13
+    |vpiRhs:
+    \_constant: , line:4:66, endln:4:67
+      |vpiParent:
+      \_param_assign: , line:4:55, endln:4:67
+      |vpiDecompile:2
+      |vpiSize:64
+      |UINT:2
+      |vpiTypespec:
+      \_ref_typespec: (work@bus_if)
+        |vpiParent:
+        \_constant: , line:4:66, endln:4:67
+        |vpiFullName:work@bus_if
+        |vpiActual:
+        \_int_typespec: , line:4:51, endln:4:54
+      |vpiConstType:9
+    |vpiLhs:
+    \_parameter: (work@bus_if.CHANNELS), line:4:55, endln:4:63
+  |vpiDefName:work@bus_if
+  |vpiNet:
+  \_logic_net: (work@bus_if.valid), line:5:24, endln:5:29
+    |vpiParent:
+    \_interface_inst: work@bus_if (work@bus_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:4:1, endln:7:13
+    |vpiTypespec:
+    \_ref_typespec: (work@bus_if.valid)
+      |vpiParent:
+      \_logic_net: (work@bus_if.valid), line:5:24, endln:5:29
+      |vpiFullName:work@bus_if.valid
+      |vpiActual:
+      \_logic_typespec: , line:5:3, endln:5:23
+    |vpiName:valid
+    |vpiFullName:work@bus_if.valid
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@bus_if.data), line:6:24, endln:6:28
+    |vpiParent:
+    \_interface_inst: work@bus_if (work@bus_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:4:1, endln:7:13
+    |vpiTypespec:
+    \_ref_typespec: (work@bus_if.data)
+      |vpiParent:
+      \_logic_net: (work@bus_if.data), line:6:24, endln:6:28
+      |vpiFullName:work@bus_if.data
+      |vpiActual:
+      \_logic_typespec: , line:6:3, endln:6:16
+    |vpiName:data
+    |vpiFullName:work@bus_if.data
+    |vpiNetType:36
+|uhdmallModules:
+\_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+  |vpiParent:
+  \_design: (work@dut)
+  |vpiFullName:work@dut
+  |vpiParameter:
+  \_parameter: (work@dut.CHANNELS), line:10:18, endln:10:26
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |UINT:3
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.CHANNELS)
+      |vpiParent:
+      \_parameter: (work@dut.CHANNELS), line:10:18, endln:10:26
+      |vpiFullName:work@dut.CHANNELS
+      |vpiActual:
+      \_int_typespec: , line:10:14, endln:10:17
+    |vpiSigned:1
+    |vpiLocalParam:1
+    |vpiName:CHANNELS
+    |vpiFullName:work@dut.CHANNELS
+  |vpiParamAssign:
+  \_param_assign: , line:10:18, endln:10:30
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiRhs:
+    \_constant: , line:10:29, endln:10:30
+      |vpiParent:
+      \_param_assign: , line:10:18, endln:10:30
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiTypespec:
+      \_ref_typespec: (work@dut)
+        |vpiParent:
+        \_constant: , line:10:29, endln:10:30
+        |vpiFullName:work@dut
+        |vpiActual:
+        \_int_typespec: , line:10:14, endln:10:17
+      |vpiConstType:9
+    |vpiLhs:
+    \_parameter: (work@dut.CHANNELS), line:10:18, endln:10:26
+  |vpiDefName:work@dut
+  |vpiNet:
+  \_logic_net: (work@dut.i), line:9:25, endln:9:26
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiName:i
+    |vpiFullName:work@dut.i
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.o), line:9:41, endln:9:42
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiName:o
+    |vpiFullName:work@dut.o
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.p), line:9:63, endln:9:64
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiName:p
+    |vpiFullName:work@dut.p
+    |vpiNetType:36
+  |vpiPort:
+  \_port: (i), line:9:25, endln:9:26
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiName:i
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@dut.i.i), line:9:25, endln:9:26
+      |vpiParent:
+      \_port: (i), line:9:25, endln:9:26
+      |vpiName:i
+      |vpiFullName:work@dut.i.i
+      |vpiActual:
+      \_logic_net: (work@dut.i), line:9:25, endln:9:26
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.i)
+      |vpiParent:
+      \_port: (i), line:9:25, endln:9:26
+      |vpiFullName:work@dut.i
+      |vpiActual:
+      \_logic_typespec: , line:9:19, endln:9:24
+  |vpiPort:
+  \_port: (o), line:9:41, endln:9:42
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiName:o
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.o.o), line:9:41, endln:9:42
+      |vpiParent:
+      \_port: (o), line:9:41, endln:9:42
+      |vpiName:o
+      |vpiFullName:work@dut.o.o
+      |vpiActual:
+      \_logic_net: (work@dut.o), line:9:41, endln:9:42
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.o)
+      |vpiParent:
+      \_port: (o), line:9:41, endln:9:42
+      |vpiFullName:work@dut.o
+      |vpiActual:
+      \_logic_typespec: , line:9:35, endln:9:40
+  |vpiPort:
+  \_port: (p), line:9:63, endln:9:64
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiName:p
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.p.p), line:9:63, endln:9:64
+      |vpiParent:
+      \_port: (p), line:9:63, endln:9:64
+      |vpiName:p
+      |vpiFullName:work@dut.p.p
+      |vpiActual:
+      \_logic_net: (work@dut.p), line:9:63, endln:9:64
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.p)
+      |vpiParent:
+      \_port: (p), line:9:63, endln:9:64
+      |vpiFullName:work@dut.p
+      |vpiActual:
+      \_logic_typespec: , line:9:51, endln:9:62
+  |vpiContAssign:
+  \_cont_assign: , line:14:10, endln:14:24
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiRhs:
+    \_ref_obj: (work@dut.i), line:14:23, endln:14:24
+      |vpiParent:
+      \_cont_assign: , line:14:10, endln:14:24
+      |vpiName:i
+      |vpiFullName:work@dut.i
+      |vpiActual:
+      \_logic_net: (work@dut.i), line:9:25, endln:9:26
+    |vpiLhs:
+    \_hier_path: (a_if.valid), line:14:10, endln:14:20
+      |vpiParent:
+      \_cont_assign: , line:14:10, endln:14:24
+      |vpiActual:
+      \_ref_obj: (a_if), line:14:15, endln:14:20
+        |vpiParent:
+        \_hier_path: (a_if.valid), line:14:10, endln:14:20
+        |vpiName:a_if
+      |vpiActual:
+      \_ref_obj: (valid), line:14:15, endln:14:20
+        |vpiParent:
+        \_hier_path: (a_if.valid), line:14:10, endln:14:20
+        |vpiName:valid
+      |vpiName:a_if.valid
+  |vpiContAssign:
+  \_cont_assign: , line:15:10, endln:15:33
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiRhs:
+    \_hier_path: (a_if.valid), line:15:23, endln:15:33
+      |vpiParent:
+      \_cont_assign: , line:15:10, endln:15:33
+      |vpiActual:
+      \_ref_obj: (a_if), line:15:23, endln:15:27
+        |vpiParent:
+        \_hier_path: (a_if.valid), line:15:23, endln:15:33
+        |vpiName:a_if
+      |vpiActual:
+      \_ref_obj: (work@dut.valid), line:15:28, endln:15:33
+        |vpiParent:
+        \_hier_path: (a_if.valid), line:15:23, endln:15:33
+        |vpiName:valid
+        |vpiFullName:work@dut.valid
+      |vpiName:a_if.valid
+    |vpiLhs:
+    \_hier_path: (b_if.valid), line:15:10, endln:15:20
+      |vpiParent:
+      \_cont_assign: , line:15:10, endln:15:33
+      |vpiActual:
+      \_ref_obj: (b_if), line:15:15, endln:15:20
+        |vpiParent:
+        \_hier_path: (b_if.valid), line:15:10, endln:15:20
+        |vpiName:b_if
+      |vpiActual:
+      \_ref_obj: (valid), line:15:15, endln:15:20
+        |vpiParent:
+        \_hier_path: (b_if.valid), line:15:10, endln:15:20
+        |vpiName:valid
+      |vpiName:b_if.valid
+  |vpiContAssign:
+  \_cont_assign: , line:16:10, endln:16:33
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiRhs:
+    \_hier_path: (b_if.valid), line:16:23, endln:16:33
+      |vpiParent:
+      \_cont_assign: , line:16:10, endln:16:33
+      |vpiActual:
+      \_ref_obj: (b_if), line:16:23, endln:16:27
+        |vpiParent:
+        \_hier_path: (b_if.valid), line:16:23, endln:16:33
+        |vpiName:b_if
+      |vpiActual:
+      \_ref_obj: (work@dut.valid), line:16:28, endln:16:33
+        |vpiParent:
+        \_hier_path: (b_if.valid), line:16:23, endln:16:33
+        |vpiName:valid
+        |vpiFullName:work@dut.valid
+      |vpiName:b_if.valid
+    |vpiLhs:
+    \_ref_obj: (work@dut.o), line:16:10, endln:16:11
+      |vpiParent:
+      \_cont_assign: , line:16:10, endln:16:33
+      |vpiName:o
+      |vpiFullName:work@dut.o
+      |vpiActual:
+      \_logic_net: (work@dut.o), line:9:41, endln:9:42
+  |vpiContAssign:
+  \_cont_assign: , line:17:10, endln:17:29
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiRhs:
+    \_operation: , line:17:23, endln:17:29
+      |vpiParent:
+      \_cont_assign: , line:17:10, endln:17:29
+      |vpiOpType:33
+      |vpiOperand:
+      \_ref_obj: (work@dut.i), line:17:24, endln:17:25
+        |vpiParent:
+        \_operation: , line:17:23, endln:17:29
+        |vpiName:i
+        |vpiFullName:work@dut.i
+        |vpiActual:
+        \_logic_net: (work@dut.i), line:9:25, endln:9:26
+      |vpiOperand:
+      \_ref_obj: (work@dut.i), line:17:27, endln:17:28
+        |vpiParent:
+        \_operation: , line:17:23, endln:17:29
+        |vpiName:i
+        |vpiFullName:work@dut.i
+        |vpiActual:
+        \_logic_net: (work@dut.i), line:9:25, endln:9:26
+    |vpiLhs:
+    \_hier_path: (c_if.valid), line:17:10, endln:17:20
+      |vpiParent:
+      \_cont_assign: , line:17:10, endln:17:29
+      |vpiActual:
+      \_ref_obj: (c_if), line:17:15, endln:17:20
+        |vpiParent:
+        \_hier_path: (c_if.valid), line:17:10, endln:17:20
+        |vpiName:c_if
+      |vpiActual:
+      \_ref_obj: (valid), line:17:15, endln:17:20
+        |vpiParent:
+        \_hier_path: (c_if.valid), line:17:10, endln:17:20
+        |vpiName:valid
+      |vpiName:c_if.valid
+  |vpiContAssign:
+  \_cont_assign: , line:18:10, endln:18:33
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiRhs:
+    \_hier_path: (c_if.valid), line:18:23, endln:18:33
+      |vpiParent:
+      \_cont_assign: , line:18:10, endln:18:33
+      |vpiActual:
+      \_ref_obj: (c_if), line:18:23, endln:18:27
+        |vpiParent:
+        \_hier_path: (c_if.valid), line:18:23, endln:18:33
+        |vpiName:c_if
+      |vpiActual:
+      \_ref_obj: (work@dut.valid), line:18:28, endln:18:33
+        |vpiParent:
+        \_hier_path: (c_if.valid), line:18:23, endln:18:33
+        |vpiName:valid
+        |vpiFullName:work@dut.valid
+      |vpiName:c_if.valid
+    |vpiLhs:
+    \_ref_obj: (work@dut.p), line:18:10, endln:18:11
+      |vpiParent:
+      \_cont_assign: , line:18:10, endln:18:33
+      |vpiName:p
+      |vpiFullName:work@dut.p
+      |vpiActual:
+      \_logic_net: (work@dut.p), line:9:63, endln:9:64
+  |vpiRefModule:
+  \_ref_module: work@bus_if (a_if), line:11:34, endln:11:38
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiName:a_if
+    |vpiDefName:work@bus_if
+    |vpiActual:
+    \_interface_inst: work@bus_if (work@bus_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:4:1, endln:7:13
+  |vpiRefModule:
+  \_ref_module: work@bus_if (b_if), line:12:34, endln:12:38
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiName:b_if
+    |vpiDefName:work@bus_if
+    |vpiActual:
+    \_interface_inst: work@bus_if (work@bus_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:4:1, endln:7:13
+  |vpiRefModule:
+  \_ref_module: work@bus_if (c_if), line:13:34, endln:13:38
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiName:c_if
+    |vpiDefName:work@bus_if
+    |vpiActual:
+    \_interface_inst: work@bus_if (work@bus_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:4:1, endln:7:13
+|uhdmtopModules:
+\_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+  |vpiParent:
+  \_design: (work@dut)
+  |vpiName:work@dut
+  |vpiParameter:
+  \_parameter: (work@dut.CHANNELS), line:10:18, endln:10:26
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |UINT:3
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.CHANNELS)
+      |vpiParent:
+      \_parameter: (work@dut.CHANNELS), line:10:18, endln:10:26
+      |vpiFullName:work@dut.CHANNELS
+      |vpiActual:
+      \_int_typespec: , line:10:14, endln:10:17
+    |vpiSigned:1
+    |vpiLocalParam:1
+    |vpiName:CHANNELS
+    |vpiFullName:work@dut.CHANNELS
+  |vpiParamAssign:
+  \_param_assign: , line:10:18, endln:10:30
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiRhs:
+    \_constant: , line:10:29, endln:10:30
+      |vpiParent:
+      \_param_assign: , line:10:18, endln:10:30
+      |vpiDecompile:3
+      |vpiSize:32
+      |UINT:3
+      |vpiTypespec:
+      \_ref_typespec: (work@dut)
+        |vpiParent:
+        \_constant: , line:10:29, endln:10:30
+        |vpiFullName:work@dut
+        |vpiActual:
+        \_int_typespec: , line:10:14, endln:10:17
+      |vpiConstType:9
+    |vpiLhs:
+    \_parameter: (work@dut.CHANNELS), line:10:18, endln:10:26
+  |vpiDefName:work@dut
+  |vpiTop:1
+  |vpiNet:
+  \_logic_net: (work@dut.i), line:9:25, endln:9:26
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.i)
+      |vpiParent:
+      \_logic_net: (work@dut.i), line:9:25, endln:9:26
+      |vpiFullName:work@dut.i
+      |vpiActual:
+      \_logic_typespec: , line:9:19, endln:9:24
+    |vpiName:i
+    |vpiFullName:work@dut.i
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.o), line:9:41, endln:9:42
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.o)
+      |vpiParent:
+      \_logic_net: (work@dut.o), line:9:41, endln:9:42
+      |vpiFullName:work@dut.o
+      |vpiActual:
+      \_logic_typespec: , line:9:35, endln:9:40
+    |vpiName:o
+    |vpiFullName:work@dut.o
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.p), line:9:63, endln:9:64
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.p)
+      |vpiParent:
+      \_logic_net: (work@dut.p), line:9:63, endln:9:64
+      |vpiFullName:work@dut.p
+      |vpiActual:
+      \_logic_typespec: , line:9:51, endln:9:62
+    |vpiName:p
+    |vpiFullName:work@dut.p
+    |vpiNetType:36
+  |vpiTopModule:1
+  |vpiPort:
+  \_port: (i), line:9:25, endln:9:26
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiName:i
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@dut.i), line:9:25, endln:9:26
+      |vpiParent:
+      \_port: (i), line:9:25, endln:9:26
+      |vpiName:i
+      |vpiFullName:work@dut.i
+      |vpiActual:
+      \_logic_net: (work@dut.i), line:9:25, endln:9:26
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.i)
+      |vpiParent:
+      \_port: (i), line:9:25, endln:9:26
+      |vpiFullName:work@dut.i
+      |vpiActual:
+      \_logic_typespec: , line:9:19, endln:9:24
+    |vpiInstance:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+  |vpiPort:
+  \_port: (o), line:9:41, endln:9:42
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiName:o
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.o), line:9:41, endln:9:42
+      |vpiParent:
+      \_port: (o), line:9:41, endln:9:42
+      |vpiName:o
+      |vpiFullName:work@dut.o
+      |vpiActual:
+      \_logic_net: (work@dut.o), line:9:41, endln:9:42
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.o)
+      |vpiParent:
+      \_port: (o), line:9:41, endln:9:42
+      |vpiFullName:work@dut.o
+      |vpiActual:
+      \_logic_typespec: , line:9:35, endln:9:40
+    |vpiInstance:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+  |vpiPort:
+  \_port: (p), line:9:63, endln:9:64
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiName:p
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.p), line:9:63, endln:9:64
+      |vpiParent:
+      \_port: (p), line:9:63, endln:9:64
+      |vpiName:p
+      |vpiFullName:work@dut.p
+      |vpiActual:
+      \_logic_net: (work@dut.p), line:9:63, endln:9:64
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.p)
+      |vpiParent:
+      \_port: (p), line:9:63, endln:9:64
+      |vpiFullName:work@dut.p
+      |vpiActual:
+      \_logic_typespec: , line:9:51, endln:9:62
+    |vpiInstance:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+  |vpiInterface:
+  \_interface_inst: work@bus_if (work@dut.a_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:11:3, endln:11:42
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiName:a_if
+    |vpiFullName:work@dut.a_if
+    |vpiVariables:
+    \_logic_var: (work@dut.a_if.valid), line:5:24, endln:5:29
+      |vpiParent:
+      \_interface_inst: work@bus_if (work@dut.a_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:11:3, endln:11:42
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.a_if.valid)
+        |vpiParent:
+        \_logic_var: (work@dut.a_if.valid), line:5:24, endln:5:29
+        |vpiFullName:work@dut.a_if.valid
+        |vpiActual:
+        \_logic_typespec: , line:5:3, endln:5:23
+      |vpiName:valid
+      |vpiFullName:work@dut.a_if.valid
+      |vpiVisibility:1
+    |vpiVariables:
+    \_logic_var: (work@dut.a_if.data), line:6:24, endln:6:28
+      |vpiParent:
+      \_interface_inst: work@bus_if (work@dut.a_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:11:3, endln:11:42
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.a_if.data)
+        |vpiParent:
+        \_logic_var: (work@dut.a_if.data), line:6:24, endln:6:28
+        |vpiFullName:work@dut.a_if.data
+        |vpiActual:
+        \_logic_typespec: , line:6:3, endln:6:16
+      |vpiName:data
+      |vpiFullName:work@dut.a_if.data
+      |vpiVisibility:1
+    |vpiParameter:
+    \_parameter: (work@dut.a_if.W), line:4:34, endln:4:35
+      |vpiParent:
+      \_interface_inst: work@bus_if (work@dut.a_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:11:3, endln:11:42
+      |UINT:8
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.a_if.W)
+        |vpiParent:
+        \_parameter: (work@dut.a_if.W), line:4:34, endln:4:35
+        |vpiFullName:work@dut.a_if.W
+        |vpiActual:
+        \_int_typespec: , line:4:30, endln:4:33
+      |vpiSigned:1
+      |vpiName:W
+      |vpiFullName:work@dut.a_if.W
+    |vpiParameter:
+    \_parameter: (work@dut.a_if.CHANNELS), line:4:55, endln:4:63
+      |vpiParent:
+      \_interface_inst: work@bus_if (work@dut.a_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:11:3, endln:11:42
+      |UINT:2
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.a_if.CHANNELS)
+        |vpiParent:
+        \_parameter: (work@dut.a_if.CHANNELS), line:4:55, endln:4:63
+        |vpiFullName:work@dut.a_if.CHANNELS
+        |vpiActual:
+        \_int_typespec: , line:4:51, endln:4:54
+      |vpiSigned:1
+      |vpiName:CHANNELS
+      |vpiFullName:work@dut.a_if.CHANNELS
+    |vpiParamAssign:
+    \_param_assign: , line:4:34, endln:4:39
+      |vpiParent:
+      \_interface_inst: work@bus_if (work@dut.a_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:11:3, endln:11:42
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:4:38, endln:4:39
+        |vpiParent:
+        \_param_assign: , line:4:34, endln:4:39
+        |vpiDecompile:8
+        |vpiSize:32
+        |UINT:8
+        |vpiTypespec:
+        \_ref_typespec: (work@dut.a_if)
+          |vpiParent:
+          \_constant: , line:4:38, endln:4:39
+          |vpiFullName:work@dut.a_if
+          |vpiActual:
+          \_int_typespec: , line:4:30, endln:4:33
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.a_if.W), line:4:34, endln:4:35
+    |vpiParamAssign:
+    \_param_assign: , line:4:55, endln:4:67
+      |vpiParent:
+      \_interface_inst: work@bus_if (work@dut.a_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:11:3, endln:11:42
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:4:66, endln:4:67
+        |vpiParent:
+        \_param_assign: , line:4:55, endln:4:67
+        |vpiDecompile:1
+        |vpiSize:32
+        |UINT:1
+        |vpiTypespec:
+        \_ref_typespec: (work@dut.a_if)
+          |vpiParent:
+          \_constant: , line:4:66, endln:4:67
+          |vpiFullName:work@dut.a_if
+          |vpiActual:
+          \_int_typespec: , line:4:51, endln:4:54
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.a_if.CHANNELS), line:4:55, endln:4:63
+    |vpiDefName:work@bus_if
+    |vpiDefFile:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv
+    |vpiDefLineNo:4
+    |vpiInstance:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+  |vpiInterface:
+  \_interface_inst: work@bus_if (work@dut.b_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:12:3, endln:12:42
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiName:b_if
+    |vpiFullName:work@dut.b_if
+    |vpiVariables:
+    \_logic_var: (work@dut.b_if.valid), line:5:24, endln:5:29
+      |vpiParent:
+      \_interface_inst: work@bus_if (work@dut.b_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:12:3, endln:12:42
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.b_if.valid)
+        |vpiParent:
+        \_logic_var: (work@dut.b_if.valid), line:5:24, endln:5:29
+        |vpiFullName:work@dut.b_if.valid
+        |vpiActual:
+        \_logic_typespec: , line:5:3, endln:5:23
+      |vpiName:valid
+      |vpiFullName:work@dut.b_if.valid
+      |vpiVisibility:1
+    |vpiVariables:
+    \_logic_var: (work@dut.b_if.data), line:6:24, endln:6:28
+      |vpiParent:
+      \_interface_inst: work@bus_if (work@dut.b_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:12:3, endln:12:42
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.b_if.data)
+        |vpiParent:
+        \_logic_var: (work@dut.b_if.data), line:6:24, endln:6:28
+        |vpiFullName:work@dut.b_if.data
+        |vpiActual:
+        \_logic_typespec: , line:6:3, endln:6:16
+      |vpiName:data
+      |vpiFullName:work@dut.b_if.data
+      |vpiVisibility:1
+    |vpiParameter:
+    \_parameter: (work@dut.b_if.W), line:4:34, endln:4:35
+      |vpiParent:
+      \_interface_inst: work@bus_if (work@dut.b_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:12:3, endln:12:42
+      |UINT:8
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.b_if.W)
+        |vpiParent:
+        \_parameter: (work@dut.b_if.W), line:4:34, endln:4:35
+        |vpiFullName:work@dut.b_if.W
+        |vpiActual:
+        \_int_typespec: , line:4:30, endln:4:33
+      |vpiSigned:1
+      |vpiName:W
+      |vpiFullName:work@dut.b_if.W
+    |vpiParameter:
+    \_parameter: (work@dut.b_if.CHANNELS), line:4:55, endln:4:63
+      |vpiParent:
+      \_interface_inst: work@bus_if (work@dut.b_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:12:3, endln:12:42
+      |UINT:2
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.b_if.CHANNELS)
+        |vpiParent:
+        \_parameter: (work@dut.b_if.CHANNELS), line:4:55, endln:4:63
+        |vpiFullName:work@dut.b_if.CHANNELS
+        |vpiActual:
+        \_int_typespec: , line:4:51, endln:4:54
+      |vpiSigned:1
+      |vpiName:CHANNELS
+      |vpiFullName:work@dut.b_if.CHANNELS
+    |vpiParamAssign:
+    \_param_assign: , line:4:34, endln:4:39
+      |vpiParent:
+      \_interface_inst: work@bus_if (work@dut.b_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:12:3, endln:12:42
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:4:38, endln:4:39
+        |vpiParent:
+        \_param_assign: , line:4:34, endln:4:39
+        |vpiDecompile:8
+        |vpiSize:32
+        |UINT:8
+        |vpiTypespec:
+        \_ref_typespec: (work@dut.b_if)
+          |vpiParent:
+          \_constant: , line:4:38, endln:4:39
+          |vpiFullName:work@dut.b_if
+          |vpiActual:
+          \_int_typespec: , line:4:30, endln:4:33
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.b_if.W), line:4:34, endln:4:35
+    |vpiParamAssign:
+    \_param_assign: , line:4:55, endln:4:67
+      |vpiParent:
+      \_interface_inst: work@bus_if (work@dut.b_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:12:3, endln:12:42
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:4:66, endln:4:67
+        |vpiParent:
+        \_param_assign: , line:4:55, endln:4:67
+        |vpiDecompile:1
+        |vpiSize:32
+        |UINT:1
+        |vpiTypespec:
+        \_ref_typespec: (work@dut.b_if)
+          |vpiParent:
+          \_constant: , line:4:66, endln:4:67
+          |vpiFullName:work@dut.b_if
+          |vpiActual:
+          \_int_typespec: , line:4:51, endln:4:54
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.b_if.CHANNELS), line:4:55, endln:4:63
+    |vpiDefName:work@bus_if
+    |vpiDefFile:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv
+    |vpiDefLineNo:4
+    |vpiInstance:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+  |vpiInterface:
+  \_interface_inst: work@bus_if (work@dut.c_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:13:3, endln:13:42
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiName:c_if
+    |vpiFullName:work@dut.c_if
+    |vpiVariables:
+    \_logic_var: (work@dut.c_if.valid), line:5:24, endln:5:29
+      |vpiParent:
+      \_interface_inst: work@bus_if (work@dut.c_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:13:3, endln:13:42
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.c_if.valid)
+        |vpiParent:
+        \_logic_var: (work@dut.c_if.valid), line:5:24, endln:5:29
+        |vpiFullName:work@dut.c_if.valid
+        |vpiActual:
+        \_logic_typespec: , line:5:3, endln:5:23
+      |vpiName:valid
+      |vpiFullName:work@dut.c_if.valid
+      |vpiVisibility:1
+    |vpiVariables:
+    \_logic_var: (work@dut.c_if.data), line:6:24, endln:6:28
+      |vpiParent:
+      \_interface_inst: work@bus_if (work@dut.c_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:13:3, endln:13:42
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.c_if.data)
+        |vpiParent:
+        \_logic_var: (work@dut.c_if.data), line:6:24, endln:6:28
+        |vpiFullName:work@dut.c_if.data
+        |vpiActual:
+        \_logic_typespec: , line:6:3, endln:6:16
+      |vpiName:data
+      |vpiFullName:work@dut.c_if.data
+      |vpiVisibility:1
+    |vpiParameter:
+    \_parameter: (work@dut.c_if.W), line:4:34, endln:4:35
+      |vpiParent:
+      \_interface_inst: work@bus_if (work@dut.c_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:13:3, endln:13:42
+      |UINT:8
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.c_if.W)
+        |vpiParent:
+        \_parameter: (work@dut.c_if.W), line:4:34, endln:4:35
+        |vpiFullName:work@dut.c_if.W
+        |vpiActual:
+        \_int_typespec: , line:4:30, endln:4:33
+      |vpiSigned:1
+      |vpiName:W
+      |vpiFullName:work@dut.c_if.W
+    |vpiParameter:
+    \_parameter: (work@dut.c_if.CHANNELS), line:4:55, endln:4:63
+      |vpiParent:
+      \_interface_inst: work@bus_if (work@dut.c_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:13:3, endln:13:42
+      |UINT:2
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.c_if.CHANNELS)
+        |vpiParent:
+        \_parameter: (work@dut.c_if.CHANNELS), line:4:55, endln:4:63
+        |vpiFullName:work@dut.c_if.CHANNELS
+        |vpiActual:
+        \_int_typespec: , line:4:51, endln:4:54
+      |vpiSigned:1
+      |vpiName:CHANNELS
+      |vpiFullName:work@dut.c_if.CHANNELS
+    |vpiParamAssign:
+    \_param_assign: , line:4:34, endln:4:39
+      |vpiParent:
+      \_interface_inst: work@bus_if (work@dut.c_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:13:3, endln:13:42
+      |vpiRhs:
+      \_constant: , line:4:38, endln:4:39
+        |vpiParent:
+        \_param_assign: , line:4:34, endln:4:39
+        |vpiDecompile:8
+        |vpiSize:32
+        |UINT:8
+        |vpiTypespec:
+        \_ref_typespec: (work@dut.c_if)
+          |vpiParent:
+          \_constant: , line:4:38, endln:4:39
+          |vpiFullName:work@dut.c_if
+          |vpiActual:
+          \_int_typespec: , line:4:30, endln:4:33
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.c_if.W), line:4:34, endln:4:35
+    |vpiParamAssign:
+    \_param_assign: , line:4:55, endln:4:67
+      |vpiParent:
+      \_interface_inst: work@bus_if (work@dut.c_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:13:3, endln:13:42
+      |vpiRhs:
+      \_constant: , line:4:66, endln:4:67
+        |vpiParent:
+        \_param_assign: , line:4:55, endln:4:67
+        |vpiDecompile:2
+        |vpiSize:32
+        |UINT:2
+        |vpiTypespec:
+        \_ref_typespec: (work@dut.c_if)
+          |vpiParent:
+          \_constant: , line:4:66, endln:4:67
+          |vpiFullName:work@dut.c_if
+          |vpiActual:
+          \_int_typespec: , line:4:51, endln:4:54
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.c_if.CHANNELS), line:4:55, endln:4:63
+    |vpiDefName:work@bus_if
+    |vpiDefFile:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv
+    |vpiDefLineNo:4
+    |vpiInstance:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+  |vpiContAssign:
+  \_cont_assign: , line:14:10, endln:14:24
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiRhs:
+    \_ref_obj: (work@dut.i), line:14:23, endln:14:24
+      |vpiParent:
+      \_cont_assign: , line:14:10, endln:14:24
+      |vpiName:i
+      |vpiFullName:work@dut.i
+      |vpiActual:
+      \_logic_net: (work@dut.i), line:9:25, endln:9:26
+    |vpiLhs:
+    \_hier_path: (a_if.valid), line:14:10, endln:14:20
+      |vpiParent:
+      \_cont_assign: , line:14:10, endln:14:24
+      |vpiActual:
+      \_ref_obj: (a_if), line:14:15, endln:14:20
+        |vpiParent:
+        \_hier_path: (a_if.valid), line:14:10, endln:14:20
+        |vpiName:a_if
+        |vpiActual:
+        \_interface_inst: work@bus_if (work@dut.a_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:11:3, endln:11:42
+      |vpiActual:
+      \_ref_obj: (valid), line:14:15, endln:14:20
+        |vpiParent:
+        \_hier_path: (a_if.valid), line:14:10, endln:14:20
+        |vpiName:valid
+        |vpiActual:
+        \_logic_var: (work@dut.a_if.valid), line:5:24, endln:5:29
+      |vpiName:a_if.valid
+  |vpiContAssign:
+  \_cont_assign: , line:15:10, endln:15:33
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiRhs:
+    \_hier_path: (a_if.valid), line:15:23, endln:15:33
+      |vpiParent:
+      \_cont_assign: , line:15:10, endln:15:33
+      |vpiActual:
+      \_ref_obj: (a_if), line:15:23, endln:15:27
+        |vpiParent:
+        \_hier_path: (a_if.valid), line:15:23, endln:15:33
+        |vpiName:a_if
+        |vpiActual:
+        \_interface_inst: work@bus_if (work@dut.a_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:11:3, endln:11:42
+      |vpiActual:
+      \_ref_obj: (work@dut.valid), line:15:28, endln:15:33
+        |vpiParent:
+        \_hier_path: (a_if.valid), line:15:23, endln:15:33
+        |vpiName:valid
+        |vpiFullName:work@dut.valid
+        |vpiActual:
+        \_logic_var: (work@dut.a_if.valid), line:5:24, endln:5:29
+      |vpiName:a_if.valid
+    |vpiLhs:
+    \_hier_path: (b_if.valid), line:15:10, endln:15:20
+      |vpiParent:
+      \_cont_assign: , line:15:10, endln:15:33
+      |vpiActual:
+      \_ref_obj: (b_if), line:15:15, endln:15:20
+        |vpiParent:
+        \_hier_path: (b_if.valid), line:15:10, endln:15:20
+        |vpiName:b_if
+        |vpiActual:
+        \_interface_inst: work@bus_if (work@dut.b_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:12:3, endln:12:42
+      |vpiActual:
+      \_ref_obj: (valid), line:15:15, endln:15:20
+        |vpiParent:
+        \_hier_path: (b_if.valid), line:15:10, endln:15:20
+        |vpiName:valid
+        |vpiActual:
+        \_logic_var: (work@dut.b_if.valid), line:5:24, endln:5:29
+      |vpiName:b_if.valid
+  |vpiContAssign:
+  \_cont_assign: , line:16:10, endln:16:33
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiRhs:
+    \_hier_path: (b_if.valid), line:16:23, endln:16:33
+      |vpiParent:
+      \_cont_assign: , line:16:10, endln:16:33
+      |vpiActual:
+      \_ref_obj: (b_if), line:16:23, endln:16:27
+        |vpiParent:
+        \_hier_path: (b_if.valid), line:16:23, endln:16:33
+        |vpiName:b_if
+        |vpiActual:
+        \_interface_inst: work@bus_if (work@dut.b_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:12:3, endln:12:42
+      |vpiActual:
+      \_ref_obj: (work@dut.valid), line:16:28, endln:16:33
+        |vpiParent:
+        \_hier_path: (b_if.valid), line:16:23, endln:16:33
+        |vpiName:valid
+        |vpiFullName:work@dut.valid
+        |vpiActual:
+        \_logic_var: (work@dut.b_if.valid), line:5:24, endln:5:29
+      |vpiName:b_if.valid
+    |vpiLhs:
+    \_ref_obj: (work@dut.o), line:16:10, endln:16:11
+      |vpiParent:
+      \_cont_assign: , line:16:10, endln:16:33
+      |vpiName:o
+      |vpiFullName:work@dut.o
+      |vpiActual:
+      \_logic_net: (work@dut.o), line:9:41, endln:9:42
+  |vpiContAssign:
+  \_cont_assign: , line:17:10, endln:17:29
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiRhs:
+    \_operation: , line:17:23, endln:17:29
+      |vpiParent:
+      \_cont_assign: , line:17:10, endln:17:29
+      |vpiOpType:33
+      |vpiOperand:
+      \_ref_obj: (work@dut.i), line:17:24, endln:17:25
+        |vpiParent:
+        \_operation: , line:17:23, endln:17:29
+        |vpiName:i
+        |vpiFullName:work@dut.i
+        |vpiActual:
+        \_logic_net: (work@dut.i), line:9:25, endln:9:26
+      |vpiOperand:
+      \_ref_obj: (work@dut.i), line:17:27, endln:17:28
+        |vpiParent:
+        \_operation: , line:17:23, endln:17:29
+        |vpiName:i
+        |vpiFullName:work@dut.i
+        |vpiActual:
+        \_logic_net: (work@dut.i), line:9:25, endln:9:26
+    |vpiLhs:
+    \_hier_path: (c_if.valid), line:17:10, endln:17:20
+      |vpiParent:
+      \_cont_assign: , line:17:10, endln:17:29
+      |vpiActual:
+      \_ref_obj: (c_if), line:17:15, endln:17:20
+        |vpiParent:
+        \_hier_path: (c_if.valid), line:17:10, endln:17:20
+        |vpiName:c_if
+        |vpiActual:
+        \_interface_inst: work@bus_if (work@dut.c_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:13:3, endln:13:42
+      |vpiActual:
+      \_ref_obj: (valid), line:17:15, endln:17:20
+        |vpiParent:
+        \_hier_path: (c_if.valid), line:17:10, endln:17:20
+        |vpiName:valid
+        |vpiActual:
+        \_logic_var: (work@dut.c_if.valid), line:5:24, endln:5:29
+      |vpiName:c_if.valid
+  |vpiContAssign:
+  \_cont_assign: , line:18:10, endln:18:33
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:9:1, endln:19:10
+    |vpiRhs:
+    \_hier_path: (c_if.valid), line:18:23, endln:18:33
+      |vpiParent:
+      \_cont_assign: , line:18:10, endln:18:33
+      |vpiActual:
+      \_ref_obj: (c_if), line:18:23, endln:18:27
+        |vpiParent:
+        \_hier_path: (c_if.valid), line:18:23, endln:18:33
+        |vpiName:c_if
+        |vpiActual:
+        \_interface_inst: work@bus_if (work@dut.c_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:13:3, endln:13:42
+      |vpiActual:
+      \_ref_obj: (work@dut.valid), line:18:28, endln:18:33
+        |vpiParent:
+        \_hier_path: (c_if.valid), line:18:23, endln:18:33
+        |vpiName:valid
+        |vpiFullName:work@dut.valid
+        |vpiActual:
+        \_logic_var: (work@dut.c_if.valid), line:5:24, endln:5:29
+      |vpiName:c_if.valid
+    |vpiLhs:
+    \_ref_obj: (work@dut.p), line:18:10, endln:18:11
+      |vpiParent:
+      \_cont_assign: , line:18:10, endln:18:33
+      |vpiName:p
+      |vpiFullName:work@dut.p
+      |vpiActual:
+      \_logic_net: (work@dut.p), line:9:63, endln:9:64
+\_weaklyReferenced:
+\_int_typespec: , line:4:30, endln:4:33
+  |vpiParent:
+  \_parameter: (work@bus_if.W), line:4:34, endln:4:35
+  |vpiSigned:1
+\_int_typespec: , line:4:51, endln:4:54
+  |vpiParent:
+  \_parameter: (work@bus_if.CHANNELS), line:4:55, endln:4:63
+  |vpiSigned:1
+\_int_typespec: , line:10:14, endln:10:17
+  |vpiParent:
+  \_parameter: (work@dut.CHANNELS), line:10:18, endln:10:26
+  |vpiSigned:1
+\_logic_typespec: , line:9:19, endln:9:24
+\_logic_typespec: , line:9:35, endln:9:40
+\_logic_typespec: , line:9:51, endln:9:62
+  |vpiRange:
+  \_range: , line:9:57, endln:9:62
+    |vpiParent:
+    \_logic_typespec: , line:9:51, endln:9:62
+    |vpiLeftRange:
+    \_constant: , line:9:58, endln:9:59
+      |vpiParent:
+      \_range: , line:9:57, endln:9:62
+      |vpiDecompile:1
+      |vpiSize:64
+      |UINT:1
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:9:60, endln:9:61
+      |vpiParent:
+      \_range: , line:9:57, endln:9:62
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:9:19, endln:9:24
+  |vpiParent:
+  \_logic_net: (work@dut.i), line:9:25, endln:9:26
+\_logic_typespec: , line:9:35, endln:9:40
+\_logic_typespec: , line:9:51, endln:9:62
+  |vpiRange:
+  \_range: , line:9:57, endln:9:62
+    |vpiParent:
+    \_logic_typespec: , line:9:51, endln:9:62
+    |vpiLeftRange:
+    \_constant: , line:9:58, endln:9:59
+      |vpiParent:
+      \_range: , line:9:57, endln:9:62
+      |vpiDecompile:1
+      |vpiSize:64
+      |UINT:1
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:9:60, endln:9:61
+      |vpiParent:
+      \_range: , line:9:57, endln:9:62
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:5:3, endln:5:23
+  |vpiParent:
+  \_logic_var: (work@dut.a_if.valid), line:5:24, endln:5:29
+  |vpiRange:
+  \_range: , line:5:9, endln:5:23
+    |vpiParent:
+    \_logic_typespec: , line:5:3, endln:5:23
+    |vpiLeftRange:
+    \_constant: , line:5:10, endln:5:18
+      |vpiParent:
+      \_range: , line:5:9, endln:5:23
+      |vpiDecompile:0
+      |vpiSize:64
+      |INT:0
+      |vpiConstType:7
+    |vpiRightRange:
+    \_constant: , line:5:21, endln:5:22
+      |vpiParent:
+      \_range: , line:5:9, endln:5:23
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:6:3, endln:6:16
+  |vpiParent:
+  \_logic_var: (work@dut.a_if.data), line:6:24, endln:6:28
+  |vpiRange:
+  \_range: , line:6:9, endln:6:16
+    |vpiParent:
+    \_logic_typespec: , line:6:3, endln:6:16
+    |vpiLeftRange:
+    \_constant: , line:6:10, endln:6:11
+      |vpiParent:
+      \_range: , line:6:9, endln:6:16
+      |vpiDecompile:7
+      |vpiSize:64
+      |INT:7
+      |vpiConstType:7
+    |vpiRightRange:
+    \_constant: , line:6:14, endln:6:15
+      |vpiParent:
+      \_range: , line:6:9, endln:6:16
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:5:3, endln:5:23
+  |vpiParent:
+  \_logic_var: (work@dut.b_if.valid), line:5:24, endln:5:29
+  |vpiRange:
+  \_range: , line:5:9, endln:5:23
+    |vpiParent:
+    \_logic_typespec: , line:5:3, endln:5:23
+    |vpiLeftRange:
+    \_constant: , line:5:10, endln:5:18
+      |vpiParent:
+      \_range: , line:5:9, endln:5:23
+      |vpiDecompile:0
+      |vpiSize:64
+      |INT:0
+      |vpiConstType:7
+    |vpiRightRange:
+    \_constant: , line:5:21, endln:5:22
+      |vpiParent:
+      \_range: , line:5:9, endln:5:23
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:6:3, endln:6:16
+  |vpiParent:
+  \_logic_var: (work@dut.b_if.data), line:6:24, endln:6:28
+  |vpiRange:
+  \_range: , line:6:9, endln:6:16
+    |vpiParent:
+    \_logic_typespec: , line:6:3, endln:6:16
+    |vpiLeftRange:
+    \_constant: , line:6:10, endln:6:11
+      |vpiParent:
+      \_range: , line:6:9, endln:6:16
+      |vpiDecompile:7
+      |vpiSize:64
+      |INT:7
+      |vpiConstType:7
+    |vpiRightRange:
+    \_constant: , line:6:14, endln:6:15
+      |vpiParent:
+      \_range: , line:6:9, endln:6:16
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:5:3, endln:5:23
+  |vpiParent:
+  \_logic_var: (work@dut.c_if.valid), line:5:24, endln:5:29
+  |vpiRange:
+  \_range: , line:5:9, endln:5:23
+    |vpiParent:
+    \_logic_typespec: , line:5:3, endln:5:23
+    |vpiLeftRange:
+    \_constant: , line:5:10, endln:5:18
+      |vpiParent:
+      \_range: , line:5:9, endln:5:23
+      |vpiDecompile:1
+      |vpiSize:64
+      |INT:1
+      |vpiConstType:7
+    |vpiRightRange:
+    \_constant: , line:5:21, endln:5:22
+      |vpiParent:
+      \_range: , line:5:9, endln:5:23
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:6:3, endln:6:16
+  |vpiParent:
+  \_logic_var: (work@dut.c_if.data), line:6:24, endln:6:28
+  |vpiRange:
+  \_range: , line:6:9, endln:6:16
+    |vpiParent:
+    \_logic_typespec: , line:6:3, endln:6:16
+    |vpiLeftRange:
+    \_constant: , line:6:10, endln:6:11
+      |vpiParent:
+      \_range: , line:6:9, endln:6:16
+      |vpiDecompile:7
+      |vpiSize:64
+      |INT:7
+      |vpiConstType:7
+    |vpiRightRange:
+    \_constant: , line:6:14, endln:6:15
+      |vpiParent:
+      \_range: , line:6:9, endln:6:16
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:5:3, endln:5:23
+  |vpiRange:
+  \_range: , line:5:9, endln:5:23
+    |vpiParent:
+    \_logic_typespec: , line:5:3, endln:5:23
+    |vpiLeftRange:
+    \_operation: , line:5:10, endln:5:20
+      |vpiParent:
+      \_range: , line:5:9, endln:5:23
+      |vpiOpType:11
+      |vpiOperand:
+      \_ref_obj: (CHANNELS), line:5:10, endln:5:18
+        |vpiParent:
+        \_operation: , line:5:10, endln:5:20
+        |vpiName:CHANNELS
+      |vpiOperand:
+      \_constant: , line:5:19, endln:5:20
+        |vpiParent:
+        \_operation: , line:5:10, endln:5:20
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:5:21, endln:5:22
+      |vpiParent:
+      \_range: , line:5:9, endln:5:23
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:6:3, endln:6:16
+  |vpiRange:
+  \_range: , line:6:9, endln:6:16
+    |vpiParent:
+    \_logic_typespec: , line:6:3, endln:6:16
+    |vpiLeftRange:
+    \_operation: , line:6:10, endln:6:13
+      |vpiParent:
+      \_range: , line:6:9, endln:6:16
+      |vpiOpType:11
+      |vpiOperand:
+      \_ref_obj: (W), line:6:10, endln:6:11
+        |vpiParent:
+        \_operation: , line:6:10, endln:6:13
+        |vpiName:W
+      |vpiOperand:
+      \_constant: , line:6:12, endln:6:13
+        |vpiParent:
+        \_operation: , line:6:10, endln:6:13
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:14, endln:6:15
+      |vpiParent:
+      \_range: , line:6:9, endln:6:16
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:9:19, endln:9:24
+\_logic_typespec: , line:9:35, endln:9:40
+\_logic_typespec: , line:9:51, endln:9:62
+  |vpiRange:
+  \_range: , line:9:57, endln:9:62
+    |vpiParent:
+    \_logic_typespec: , line:9:51, endln:9:62
+    |vpiLeftRange:
+    \_constant: , line:9:58, endln:9:59
+      |vpiParent:
+      \_range: , line:9:57, endln:9:62
+      |vpiDecompile:1
+      |vpiSize:64
+      |UINT:1
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:9:60, endln:9:61
+      |vpiParent:
+      \_range: , line:9:57, endln:9:62
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_int_typespec: , line:10:14, endln:10:17
+  |vpiParent:
+  \_ref_typespec: (work@dut.CHANNELS)
+  |vpiSigned:1
+\_int_typespec: , line:4:30, endln:4:33
+  |vpiParent:
+  \_ref_typespec: (work@dut.a_if.W)
+  |vpiSigned:1
+\_int_typespec: , line:4:51, endln:4:54
+  |vpiParent:
+  \_ref_typespec: (work@dut.a_if.CHANNELS)
+  |vpiSigned:1
+\_int_typespec: , line:4:30, endln:4:33
+  |vpiParent:
+  \_ref_typespec: (work@dut.b_if.W)
+  |vpiSigned:1
+\_int_typespec: , line:4:51, endln:4:54
+  |vpiParent:
+  \_ref_typespec: (work@dut.b_if.CHANNELS)
+  |vpiSigned:1
+\_int_typespec: , line:4:30, endln:4:33
+  |vpiParent:
+  \_ref_typespec: (work@dut.c_if.W)
+  |vpiSigned:1
+\_int_typespec: , line:4:51, endln:4:54
+  |vpiParent:
+  \_ref_typespec: (work@dut.c_if.CHANNELS)
+  |vpiSigned:1
+===================
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 2
+[   NOTE] : 5
+
+============================== Begin RoundTrip Results ==============================
+[roundtrip]: ${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv | /home/alain/uhdm2rtlil/build/third_party/Surelog/regression/InterfaceParamEnclosingShadow/roundtrip/dut_000.sv | 8 | 19 |
+============================== End RoundTrip Results ==============================

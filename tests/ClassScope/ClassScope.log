@@ -1,4 +1,4 @@
-[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/ClassScope/slpp_all/surelog.log".
+[INF:CM0023] Creating log file "/home/alain/uhdm2rtlil/build/third_party/Surelog/regression/ClassScope/slpp_all/surelog.log".
 AST_DEBUG_BEGIN
 LIB:  work
 FILE: ${SURELOG_DIR}/tests/ClassScope/dut.sv
@@ -10155,7 +10155,7 @@ int_typespec                                          28
 integer_typespec                                       1
 interface_inst                                        49
 logic_typespec                                         4
-module_inst                                           46
+module_inst                                           64
 operation                                            135
 package                                                2
 packed_array_typespec                                  1
@@ -10165,7 +10165,7 @@ part_select                                           31
 range                                                  4
 ref_module                                            96
 ref_obj                                              534
-ref_typespec                                          95
+ref_typespec                                         113
 sys_func_call                                        213
 type_parameter                                        15
 unsupported_typespec                                  38
@@ -10186,7 +10186,7 @@ int_typespec                                          28
 integer_typespec                                       1
 interface_inst                                        73
 logic_typespec                                         4
-module_inst                                           70
+module_inst                                           88
 operation                                            152
 package                                                2
 packed_array_typespec                                  1
@@ -10196,14 +10196,14 @@ part_select                                           31
 range                                                  4
 ref_module                                            96
 ref_obj                                             1283
-ref_typespec                                         127
+ref_typespec                                         145
 sys_func_call                                        510
 type_parameter                                        15
 unsupported_typespec                                  38
 === UHDM Object Stats End ===
-[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/ClassScope/slpp_all/surelog.uhdm ...
-[INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/ClassScope/slpp_all/checker/surelog.chk.html ...
-[INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/ClassScope/slpp_all/surelog.uhdm ...
+[INF:UH0708] Writing UHDM DB: /home/alain/uhdm2rtlil/build/third_party/Surelog/regression/ClassScope/slpp_all/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: /home/alain/uhdm2rtlil/build/third_party/Surelog/regression/ClassScope/slpp_all/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: /home/alain/uhdm2rtlil/build/third_party/Surelog/regression/ClassScope/slpp_all/surelog.uhdm ...
 [INF:UH0711] Decompiling UHDM...
 ====== UHDM =======
 design: (work@top)
@@ -14463,10 +14463,10 @@ design: (work@top)
           \_constant: 
             |vpiParent:
             \_param_assign: , line:29:15, endln:29:16
-            |vpiDecompile:3
-            |vpiSize:32
-            |UINT:3
-            |vpiConstType:9
+            |vpiDecompile:1'b0
+            |vpiSize:1
+            |BIN:0
+            |vpiConstType:3
           |vpiLhs:
           \_parameter: (work@top.genblk1.i2.E), line:29:15, endln:29:16
             |vpiParent:
@@ -14648,10 +14648,10 @@ design: (work@top)
           \_constant: 
             |vpiParent:
             \_param_assign: , line:29:15, endln:29:16
-            |vpiDecompile:3
-            |vpiSize:32
-            |UINT:3
-            |vpiConstType:9
+            |vpiDecompile:7'b0000011
+            |vpiSize:7
+            |BIN:0000011
+            |vpiConstType:3
           |vpiLhs:
           \_parameter: (work@top.genblk1.i3.E), line:29:15, endln:29:16
             |vpiParent:
@@ -15646,9 +15646,9 @@ design: (work@top)
           \_constant: 
             |vpiParent:
             \_param_assign: , line:29:15, endln:29:16
-            |vpiDecompile:3
-            |vpiSize:32
-            |UINT:3
+            |vpiDecompile:2
+            |vpiSize:64
+            |UINT:2
             |vpiConstType:9
           |vpiLhs:
           \_parameter: (work@top.genblk2.i1.E), line:29:15, endln:29:16
@@ -15833,10 +15833,10 @@ design: (work@top)
           \_constant: 
             |vpiParent:
             \_param_assign: , line:29:15, endln:29:16
-            |vpiDecompile:3
-            |vpiSize:32
-            |UINT:3
-            |vpiConstType:9
+            |vpiDecompile:1'b0
+            |vpiSize:1
+            |BIN:0
+            |vpiConstType:3
           |vpiLhs:
           \_parameter: (work@top.genblk2.i2.E), line:29:15, endln:29:16
             |vpiParent:
@@ -16020,10 +16020,10 @@ design: (work@top)
           \_constant: 
             |vpiParent:
             \_param_assign: , line:29:15, endln:29:16
-            |vpiDecompile:3
-            |vpiSize:32
-            |UINT:3
-            |vpiConstType:9
+            |vpiDecompile:7'b0000010
+            |vpiSize:7
+            |BIN:0000010
+            |vpiConstType:3
           |vpiLhs:
           \_parameter: (work@top.genblk2.i3.E), line:29:15, endln:29:16
             |vpiParent:
@@ -16968,6 +16968,13 @@ design: (work@top)
             |vpiDecompile:3
             |vpiSize:32
             |UINT:3
+            |vpiTypespec:
+            \_ref_typespec: (work@top.genblk3.i1)
+              |vpiParent:
+              \_constant: 
+              |vpiFullName:work@top.genblk3.i1
+              |vpiActual:
+              \_int_typespec: , line:39:5, endln:39:21
             |vpiConstType:9
           |vpiLhs:
           \_parameter: (work@top.genblk3.i1.E), line:29:15, endln:29:16
@@ -17154,6 +17161,13 @@ design: (work@top)
             |vpiDecompile:3
             |vpiSize:32
             |UINT:3
+            |vpiTypespec:
+            \_ref_typespec: (work@top.genblk3.i2)
+              |vpiParent:
+              \_constant: 
+              |vpiFullName:work@top.genblk3.i2
+              |vpiActual:
+              \_int_typespec: , line:39:5, endln:39:21
             |vpiConstType:9
           |vpiLhs:
           \_parameter: (work@top.genblk3.i2.E), line:29:15, endln:29:16
@@ -17340,6 +17354,13 @@ design: (work@top)
             |vpiDecompile:3
             |vpiSize:32
             |UINT:3
+            |vpiTypespec:
+            \_ref_typespec: (work@top.genblk3.i3)
+              |vpiParent:
+              \_constant: 
+              |vpiFullName:work@top.genblk3.i3
+              |vpiActual:
+              \_int_typespec: , line:39:5, endln:39:21
             |vpiConstType:9
           |vpiLhs:
           \_parameter: (work@top.genblk3.i3.E), line:29:15, endln:29:16
@@ -18285,6 +18306,13 @@ design: (work@top)
             |vpiDecompile:3
             |vpiSize:32
             |UINT:3
+            |vpiTypespec:
+            \_ref_typespec: (work@top.genblk4.i1)
+              |vpiParent:
+              \_constant: 
+              |vpiFullName:work@top.genblk4.i1
+              |vpiActual:
+              \_int_typespec: , line:39:5, endln:39:21
             |vpiConstType:9
           |vpiLhs:
           \_parameter: (work@top.genblk4.i1.E), line:29:15, endln:29:16
@@ -18471,6 +18499,13 @@ design: (work@top)
             |vpiDecompile:3
             |vpiSize:32
             |UINT:3
+            |vpiTypespec:
+            \_ref_typespec: (work@top.genblk4.i2)
+              |vpiParent:
+              \_constant: 
+              |vpiFullName:work@top.genblk4.i2
+              |vpiActual:
+              \_int_typespec: , line:39:5, endln:39:21
             |vpiConstType:9
           |vpiLhs:
           \_parameter: (work@top.genblk4.i2.E), line:29:15, endln:29:16
@@ -18657,6 +18692,13 @@ design: (work@top)
             |vpiDecompile:3
             |vpiSize:32
             |UINT:3
+            |vpiTypespec:
+            \_ref_typespec: (work@top.genblk4.i3)
+              |vpiParent:
+              \_constant: 
+              |vpiFullName:work@top.genblk4.i3
+              |vpiActual:
+              \_int_typespec: , line:39:5, endln:39:21
             |vpiConstType:9
           |vpiLhs:
           \_parameter: (work@top.genblk4.i3.E), line:29:15, endln:29:16
@@ -19602,6 +19644,13 @@ design: (work@top)
             |vpiDecompile:3
             |vpiSize:32
             |UINT:3
+            |vpiTypespec:
+            \_ref_typespec: (work@top.genblk5.i1)
+              |vpiParent:
+              \_constant: 
+              |vpiFullName:work@top.genblk5.i1
+              |vpiActual:
+              \_int_typespec: , line:39:5, endln:39:21
             |vpiConstType:9
           |vpiLhs:
           \_parameter: (work@top.genblk5.i1.E), line:29:15, endln:29:16
@@ -19788,6 +19837,13 @@ design: (work@top)
             |vpiDecompile:3
             |vpiSize:32
             |UINT:3
+            |vpiTypespec:
+            \_ref_typespec: (work@top.genblk5.i2)
+              |vpiParent:
+              \_constant: 
+              |vpiFullName:work@top.genblk5.i2
+              |vpiActual:
+              \_int_typespec: , line:39:5, endln:39:21
             |vpiConstType:9
           |vpiLhs:
           \_parameter: (work@top.genblk5.i2.E), line:29:15, endln:29:16
@@ -19974,6 +20030,13 @@ design: (work@top)
             |vpiDecompile:3
             |vpiSize:32
             |UINT:3
+            |vpiTypespec:
+            \_ref_typespec: (work@top.genblk5.i3)
+              |vpiParent:
+              \_constant: 
+              |vpiFullName:work@top.genblk5.i3
+              |vpiActual:
+              \_int_typespec: , line:39:5, endln:39:21
             |vpiConstType:9
           |vpiLhs:
           \_parameter: (work@top.genblk5.i3.E), line:29:15, endln:29:16
@@ -20919,6 +20982,13 @@ design: (work@top)
             |vpiDecompile:3
             |vpiSize:32
             |UINT:3
+            |vpiTypespec:
+            \_ref_typespec: (work@top.genblk6.i1)
+              |vpiParent:
+              \_constant: 
+              |vpiFullName:work@top.genblk6.i1
+              |vpiActual:
+              \_int_typespec: , line:39:5, endln:39:21
             |vpiConstType:9
           |vpiLhs:
           \_parameter: (work@top.genblk6.i1.E), line:29:15, endln:29:16
@@ -21105,6 +21175,13 @@ design: (work@top)
             |vpiDecompile:3
             |vpiSize:32
             |UINT:3
+            |vpiTypespec:
+            \_ref_typespec: (work@top.genblk6.i2)
+              |vpiParent:
+              \_constant: 
+              |vpiFullName:work@top.genblk6.i2
+              |vpiActual:
+              \_int_typespec: , line:39:5, endln:39:21
             |vpiConstType:9
           |vpiLhs:
           \_parameter: (work@top.genblk6.i2.E), line:29:15, endln:29:16
@@ -21291,6 +21368,13 @@ design: (work@top)
             |vpiDecompile:3
             |vpiSize:32
             |UINT:3
+            |vpiTypespec:
+            \_ref_typespec: (work@top.genblk6.i3)
+              |vpiParent:
+              \_constant: 
+              |vpiFullName:work@top.genblk6.i3
+              |vpiActual:
+              \_int_typespec: , line:39:5, endln:39:21
             |vpiConstType:9
           |vpiLhs:
           \_parameter: (work@top.genblk6.i3.E), line:29:15, endln:29:16
@@ -22236,6 +22320,13 @@ design: (work@top)
             |vpiDecompile:3
             |vpiSize:32
             |UINT:3
+            |vpiTypespec:
+            \_ref_typespec: (work@top.genblk7.i1)
+              |vpiParent:
+              \_constant: 
+              |vpiFullName:work@top.genblk7.i1
+              |vpiActual:
+              \_int_typespec: , line:39:5, endln:39:21
             |vpiConstType:9
           |vpiLhs:
           \_parameter: (work@top.genblk7.i1.E), line:29:15, endln:29:16
@@ -22422,6 +22513,13 @@ design: (work@top)
             |vpiDecompile:3
             |vpiSize:32
             |UINT:3
+            |vpiTypespec:
+            \_ref_typespec: (work@top.genblk7.i2)
+              |vpiParent:
+              \_constant: 
+              |vpiFullName:work@top.genblk7.i2
+              |vpiActual:
+              \_int_typespec: , line:39:5, endln:39:21
             |vpiConstType:9
           |vpiLhs:
           \_parameter: (work@top.genblk7.i2.E), line:29:15, endln:29:16
@@ -22608,6 +22706,13 @@ design: (work@top)
             |vpiDecompile:3
             |vpiSize:32
             |UINT:3
+            |vpiTypespec:
+            \_ref_typespec: (work@top.genblk7.i3)
+              |vpiParent:
+              \_constant: 
+              |vpiFullName:work@top.genblk7.i3
+              |vpiActual:
+              \_int_typespec: , line:39:5, endln:39:21
             |vpiConstType:9
           |vpiLhs:
           \_parameter: (work@top.genblk7.i3.E), line:29:15, endln:29:16
@@ -23553,6 +23658,13 @@ design: (work@top)
             |vpiDecompile:3
             |vpiSize:32
             |UINT:3
+            |vpiTypespec:
+            \_ref_typespec: (work@top.genblk8.i1)
+              |vpiParent:
+              \_constant: 
+              |vpiFullName:work@top.genblk8.i1
+              |vpiActual:
+              \_int_typespec: , line:39:5, endln:39:21
             |vpiConstType:9
           |vpiLhs:
           \_parameter: (work@top.genblk8.i1.E), line:29:15, endln:29:16
@@ -23739,6 +23851,13 @@ design: (work@top)
             |vpiDecompile:3
             |vpiSize:32
             |UINT:3
+            |vpiTypespec:
+            \_ref_typespec: (work@top.genblk8.i2)
+              |vpiParent:
+              \_constant: 
+              |vpiFullName:work@top.genblk8.i2
+              |vpiActual:
+              \_int_typespec: , line:39:5, endln:39:21
             |vpiConstType:9
           |vpiLhs:
           \_parameter: (work@top.genblk8.i2.E), line:29:15, endln:29:16
@@ -23925,6 +24044,13 @@ design: (work@top)
             |vpiDecompile:3
             |vpiSize:32
             |UINT:3
+            |vpiTypespec:
+            \_ref_typespec: (work@top.genblk8.i3)
+              |vpiParent:
+              \_constant: 
+              |vpiFullName:work@top.genblk8.i3
+              |vpiActual:
+              \_int_typespec: , line:39:5, endln:39:21
             |vpiConstType:9
           |vpiLhs:
           \_parameter: (work@top.genblk8.i3.E), line:29:15, endln:29:16
