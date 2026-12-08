@@ -2107,9 +2107,15 @@ bool CompileHelper::compilePortDeclaration(DesignComponent* component,
   return true;
 }
 
-bool CompileHelper::compileAnsiPortDeclaration(DesignComponent* component,
-                                               const FileContent* fC, NodeId id,
-                                               VObjectType& port_direction) {
+bool CompileHelper::compileAnsiPortDeclaration(
+    DesignComponent* component, const FileContent* fC, NodeId id,
+    VObjectType& port_direction, UHDM::VectorOfattribute* attributes) {
+  // An attribute instance written on an ANSI port, `(* keep *) input a`,
+  // is a SIBLING before this node and is compiled by the caller: stamp it on
+  // every port and signal this declaration creates, as the non-ANSI path
+  // does.
+  const size_t nb_ports = component->getPorts().size();
+  const size_t nb_signals = component->getSignals().size();
   /*
   n<mem_if> u<3> t<StringConst> p<4> l<11>
   n<> u<4> t<Data_type> p<5> c<3> l<11>
@@ -2398,6 +2404,12 @@ bool CompileHelper::compileAnsiPortDeclaration(DesignComponent* component,
         component->getSignals().push_back(signal);
       }
     }
+  }
+  if (attributes) {
+    for (size_t i = nb_ports; i < component->getPorts().size(); i++)
+      component->getPorts()[i]->attributes(attributes);
+    for (size_t i = nb_signals; i < component->getSignals().size(); i++)
+      component->getSignals()[i]->attributes(attributes);
   }
   return true;
 }

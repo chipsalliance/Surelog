@@ -161,9 +161,10 @@ class CompileHelper final {
                               NodeId id, CompileDesign* compileDesign,
                               VObjectType& port_direction, bool hasNonNullPort);
 
-  bool compileAnsiPortDeclaration(DesignComponent* component,
-                                  const FileContent* fC, NodeId id,
-                                  VObjectType& port_direction);
+  bool compileAnsiPortDeclaration(
+      DesignComponent* component, const FileContent* fC, NodeId id,
+      VObjectType& port_direction,
+      UHDM::VectorOfattribute* attributes = nullptr);
 
   bool elaborationSystemTask(DesignComponent* component, const FileContent* fC,
                              NodeId id, CompileDesign* compileDesign);
