@@ -79,6 +79,7 @@ class DataType;
 class Design;
 class DesignComponent;
 class ErrorContainer;
+class Signal;
 class FileContent;
 class Function;
 class NodeId;
@@ -459,6 +460,10 @@ class CompileHelper final {
                              NodeId Expression, CompileDesign* compileDesign,
                              Reduce reduce, UHDM::any* pexpr,
                              ValuedComponentI* instance);
+
+  const UHDM::typespec* boundInterfaceMemberTypespec_(
+      Signal* port, const std::vector<std::string>& members,
+      CompileDesign* compileDesign, Reduce reduce, ValuedComponentI* instance);
 
   const UHDM::typespec* getTypespec(DesignComponent* component,
                                     const FileContent* fC, NodeId id,
