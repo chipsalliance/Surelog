@@ -165,7 +165,19 @@ Value* ModuleInstance::getValue(std::string_view name,
       }
     }
 
-    if (instance->getType() != VObjectType::paModule_instantiation)
+    // An INTERFACE is a scoping boundary here exactly as it is in
+    // getComplexValue(): its parameters come from its own default or
+    // instantiation override, never from the scope that instantiates it.
+    // Without this an interface instance inherited the enclosing module's
+    // same-named parameter IN PLACE OF its override --
+    //   localparam int CHANNELS = 3;
+    //   bus_if #(8, 1) a_if();          // .CHANNELS(1) likewise
+    // elaborated a_if with CHANNELS = 3 (tnoc_input_block's
+    // `tnoc_flit_if #(PACKET_CONFIG, 1) flit_if[2*CHANNELS](types)`).
+    const DesignComponent* def = instance->getDefinition();
+    const bool isIface =
+        def && (def->getType() == VObjectType::paInterface_declaration);
+    if (instance->getType() != VObjectType::paModule_instantiation && !isIface)
       instance = instance->getParent();
     else
       instance = nullptr;
