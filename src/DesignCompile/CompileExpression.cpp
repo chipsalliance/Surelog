@@ -29,6 +29,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <functional>
 #include <iostream>
 #include <set>
 #include <string>
@@ -5766,6 +5767,172 @@ const typespec *getMemberTypespec(const typespec *tpss,
   return result;
 }
 
+// The interface instance an INTERFACE port of `inst` is bound to, found
+// through the parent's instantiation: `.port(actual)` names an interface
+// instance declared in the parent (or in one of its enclosing generate
+// scopes), or one of the PARENT's own interface ports, followed up again.
+static ModuleInstance *boundInterfaceInstance(
+    ModuleInstance *inst, std::string_view portName, int32_t portIndex,
+    const std::function<bool(const FileContent *, NodeId, ModuleInstance *,
+                             int64_t &)> &evalIndex) {
+  // A generate scope's definition is named `<module>.<block>`; a module
+  // that merely CONTAINS a generate region also carries a gen-block id, so
+  // that cannot be the test.
+  auto isGenScope = [](ModuleInstance *mi) {
+    DesignComponent *dc = mi->getDefinition();
+    if (dc == nullptr) return false;
+    std::string_view n = dc->getName();
+    return n.find('.') != std::string_view::npos;
+  };
+  std::string port(portName);
+  for (int32_t hop = 0; inst != nullptr && hop < 16; ++hop) {
+    while (inst->getParent() && isGenScope(inst)) inst = inst->getParent();
+    ModuleInstance *parent = inst->getParent();
+    const FileContent *fC = inst->getFileContent();
+    NodeId node = inst->getNodeId();
+    if (parent == nullptr || fC == nullptr || !node) return nullptr;
+    // The Hierarchical_instance of THIS instance (a Module_instantiation may
+    // instantiate several).
+    NodeId hier;
+    if (fC->Type(node) == VObjectType::paHierarchical_instance) {
+      hier = node;
+    } else {
+      for (NodeId h :
+           fC->sl_collect_all(node, VObjectType::paHierarchical_instance)) {
+        NodeId n = fC->sl_collect(h, VObjectType::paName_of_instance);
+        if (n && fC->SymName(fC->Child(n)) == inst->getInstanceName()) {
+          hier = h;
+          break;
+        }
+      }
+    }
+    if (!hier) return nullptr;
+    std::string actual;
+    for (NodeId c :
+         fC->sl_collect_all(hier, VObjectType::paNamed_port_connection)) {
+      NodeId formal = fC->Child(c);
+      if (!formal || fC->SymName(formal) != port) continue;
+      if (NodeId e = fC->sl_collect(c, VObjectType::paExpression)) {
+        if (NodeId id = fC->sl_collect(e, VObjectType::slStringConst))
+          actual = fC->SymName(id);
+        // `.port(arr[k])`: an ELEMENT of an interface array, whose instance
+        // is named `arr[<k>]` (axis_pipeline_register's `link[i]` inside its
+        // generate loop).  The index is evaluated where the instantiation
+        // sits -- the scope that owns the genvar.
+        if (!actual.empty())
+          if (NodeId bs = fC->sl_collect(e, VObjectType::paBit_select))
+            if (NodeId ix = fC->Child(bs)) {
+              int64_t v = 0;
+              if (!evalIndex(fC, ix, inst->getParent(), v)) return nullptr;
+              actual.append("[").append(std::to_string(v)).append("]");
+            }
+      }
+      break;
+    }
+    if (actual.empty() && portIndex >= 0) {
+      std::vector<NodeId> ord =
+          fC->sl_collect_all(hier, VObjectType::paOrdered_port_connection);
+      if (portIndex < (int32_t)ord.size())
+        if (NodeId id =
+                fC->sl_collect(ord[portIndex], VObjectType::slStringConst))
+          actual = fC->SymName(id);
+    }
+    if (actual.empty()) return nullptr;
+    // An interface instance of that name in the parent or an enclosing
+    // generate scope.
+    for (ModuleInstance *p = parent; p != nullptr; p = p->getParent()) {
+      if (ModuleInstance *c = p->getChildByName(actual)) {
+        if (valuedcomponenti_cast<const ModuleDefinition *>(c->getDefinition()))
+          return c;
+      }
+      if (!isGenScope(p)) break;
+    }
+    // Pass-through: the actual is one of the parent's own interface ports.
+    ModuleInstance *mod = parent;
+    while (mod->getParent() && isGenScope(mod)) mod = mod->getParent();
+    DesignComponent *pdef = mod->getDefinition();
+    if (pdef == nullptr) return nullptr;
+    int32_t idx = 0, found = -1;
+    for (Signal *ps : pdef->getPorts()) {
+      if (ps->getName() == actual && ps->isInterface()) {
+        found = idx;
+        break;
+      }
+      ++idx;
+    }
+    if (found < 0) return nullptr;
+    inst = mod;
+    port = actual;
+    portIndex = found;
+  }
+  return nullptr;
+}
+
+const typespec *CompileHelper::boundInterfaceMemberTypespec_(
+    Signal *port, const std::vector<std::string> &members,
+    CompileDesign *compileDesign, Reduce reduce, ValuedComponentI *instance) {
+  ModuleInstance *inst = valuedcomponenti_cast<ModuleInstance *>(instance);
+  if (inst == nullptr || members.empty()) return nullptr;
+  int32_t portIndex = -1;
+  {
+    ModuleInstance *mod = inst;
+    while (mod->getParent() && mod->getDefinition() &&
+           mod->getDefinition()->getName().find('.') != std::string_view::npos)
+      mod = mod->getParent();
+    if (DesignComponent *def = mod->getDefinition()) {
+      int32_t i = 0;
+      for (Signal *ps : def->getPorts()) {
+        if (ps == port || ps->getName() == port->getName()) {
+          portIndex = i;
+          break;
+        }
+        ++i;
+      }
+    }
+  }
+  auto evalIndex = [&](const FileContent *fC, NodeId ix, ModuleInstance *scope,
+                       int64_t &v) -> bool {
+    if (scope == nullptr) return false;
+    expr *e =
+        (expr *)compileExpression(scope->getDefinition(), fC, ix, compileDesign,
+                                  Reduce::Yes, nullptr, scope, true);
+    if (e == nullptr || e->UhdmType() != uhdmconstant) return false;
+    bool invalid = false;
+    UHDM::ExprEval eval;
+    v = eval.get_value(invalid, e);
+    return !invalid;
+  };
+  ModuleInstance *iface =
+      boundInterfaceInstance(inst, port->getName(), portIndex, evalIndex);
+  if (iface == nullptr) return nullptr;
+  DesignComponent *idef = iface->getDefinition();
+  if (idef == nullptr) return nullptr;
+  Signal *msig = nullptr;
+  for (Signal *s : idef->getSignals()) {
+    if (s->getName() == members[0]) {
+      msig = s;
+      break;
+    }
+  }
+  if (msig == nullptr) return nullptr;
+  const FileContent *mfC = msig->getFileContent();
+  const typespec *result = nullptr;
+  if (NodeId tid = msig->getTypeSpecId()) {
+    result = compileTypespec(idef, mfC, tid, compileDesign, reduce, nullptr,
+                             iface, true);
+  } else if (NodeId pd = msig->getPackedDimension()) {
+    if (mfC->Type(pd) != VObjectType::sl_INVALID_)
+      result = compileTypespec(idef, mfC, mfC->Parent(pd), compileDesign,
+                               reduce, nullptr, iface, false);
+  }
+  if (result == nullptr) return nullptr;
+  // An unpacked member has no single packed width to report here.
+  if (NodeId ud = msig->getUnpackedDimension())
+    if (mfC->Type(ud) != VObjectType::sl_INVALID_) return nullptr;
+  if (members.size() > 1) result = getMemberTypespec(result, members, 1);
+  return result;
+}
+
 const typespec *CompileHelper::getTypespec(DesignComponent *component,
                                            const FileContent *fC, NodeId id,
                                            CompileDesign *compileDesign,
@@ -6007,6 +6174,22 @@ const typespec *CompileHelper::getTypespec(DesignComponent *component,
           break;
         }
       }
+    }
+    // `$bits(port.member)` where `port` is an INTERFACE port
+    // (wireguard-fpga axis_async_fifo_adapter:
+    //   localparam int S_KEEP_WIDTH = $bits(s_axis.tkeep);
+    // with `axis_if.s_axis s_axis` and `logic [KEEP_W-1:0] tkeep` in axis_if).
+    // The member's width is the BOUND interface instance's: under an
+    // elaborated instance, follow the port's actual in the parent's
+    // instantiation to that interface instance and compile the member's type
+    // with ITS parameters.  Unfolded, the call stayed in every parameter built
+    // on it -- including the overrides of interface instances declared in the
+    // same module -- and the reader, left to evaluate it in the wrong scope,
+    // recursed without end (uhdm2rtlil #1921).
+    if (sig && sig->isInterface() && !suffixnames.empty()) {
+      if (const typespec *bt = boundInterfaceMemberTypespec_(
+              sig, suffixnames, compileDesign, reduce, instance))
+        return bt;
     }
     if (sig) {
       if (NodeId sigTypeId = sig->getTypeSpecId()) {
