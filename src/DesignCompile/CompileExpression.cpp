@@ -5838,16 +5838,11 @@ static ModuleInstance *boundInterfaceInstance(
           actual = fC->SymName(id);
     }
     if (actual.empty()) return nullptr;
-    // An interface instance of that name in the parent or an enclosing
-    // generate scope.
-    for (ModuleInstance *p = parent; p != nullptr; p = p->getParent()) {
-      if (ModuleInstance *c = p->getChildByName(actual)) {
-        if (valuedcomponenti_cast<const ModuleDefinition *>(c->getDefinition()))
-          return c;
-      }
-      if (!isGenScope(p)) break;
-    }
     // Pass-through: the actual is one of the parent's own interface ports.
+    // Tested FIRST: elaboration also gives the parent a child instance named
+    // after each of its interface PORTS (`work@dut.u_mid.inp`), which carries
+    // none of the bound instance's type-parameter overrides, so stopping
+    // there measured a `user_t` member at the interface's default type.
     ModuleInstance *mod = parent;
     while (mod->getParent() && isGenScope(mod)) mod = mod->getParent();
     DesignComponent *pdef = mod->getDefinition();
@@ -5860,7 +5855,19 @@ static ModuleInstance *boundInterfaceInstance(
       }
       ++idx;
     }
-    if (found < 0) return nullptr;
+    if (found < 0) {
+      // An interface instance of that name in the parent or an enclosing
+      // generate scope.
+      for (ModuleInstance *p = parent; p != nullptr; p = p->getParent()) {
+        if (ModuleInstance *c = p->getChildByName(actual)) {
+          if (valuedcomponenti_cast<const ModuleDefinition *>(
+                  c->getDefinition()))
+            return c;
+        }
+        if (!isGenScope(p)) break;
+      }
+      return nullptr;
+    }
     inst = mod;
     port = actual;
     portIndex = found;
@@ -5917,7 +5924,33 @@ const typespec *CompileHelper::boundInterfaceMemberTypespec_(
   if (msig == nullptr) return nullptr;
   const FileContent *mfC = msig->getFileContent();
   const typespec *result = nullptr;
-  if (NodeId tid = msig->getTypeSpecId()) {
+  NodeId tid = msig->getTypeSpecId();
+  // A member declared over a TYPE PARAMETER of the interface (`user_t
+  // tuser;` with `axis_if #(.user_t(dpe_tuser_t)) b`): compileTypespec
+  // resolves the name in the interface DEFINITION, where it is still the
+  // declared default (`logic`, one bit).  Take the instance's binding: the
+  // override is recorded on the interface instance and compiled in the scope
+  // that wrote it, its parent.
+  if (tid && mfC->Type(tid) == VObjectType::slStringConst) {
+    const std::string_view tname = mfC->SymName(tid);
+    for (Parameter *tp : iface->getTypeParams()) {
+      if (tp->getName() != tname) continue;
+      if (const type_parameter *utp =
+              any_cast<const type_parameter *>(tp->getUhdmParam()))
+        if (const UHDM::ref_typespec *rt = utp->Typespec())
+          result = rt->Actual_typespec();
+      if (result == nullptr && tp->getNodeType()) {
+        ModuleInstance *scope = iface->getParent() ? iface->getParent() : iface;
+        DesignComponent *sdef =
+            scope->getDefinition() ? scope->getDefinition() : idef;
+        result = compileTypespec(sdef, tp->getFileContent(), tp->getNodeType(),
+                                 compileDesign, reduce, nullptr, scope, true);
+      }
+      break;
+    }
+  }
+  if (result != nullptr) {
+  } else if (tid) {
     result = compileTypespec(idef, mfC, tid, compileDesign, reduce, nullptr,
                              iface, true);
   } else if (NodeId pd = msig->getPackedDimension()) {

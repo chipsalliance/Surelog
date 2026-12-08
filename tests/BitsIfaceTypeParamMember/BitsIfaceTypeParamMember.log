@@ -1,0 +1,2375 @@
+[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/BitsIfaceTypeParamMember/slpp_all/surelog.log".
+[WRN:PA0205] ${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv:5:1: No timescale set for "bif".
+[WRN:PA0205] ${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv:10:1: No timescale set for "fifo".
+[WRN:PA0205] ${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv:16:1: No timescale set for "mid".
+[WRN:PA0205] ${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv:19:1: No timescale set for "dut".
+[INF:CP0300] Compilation...
+[INF:CP0304] ${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv:5:1: Compile interface "work@bif".
+[INF:CP0303] ${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv:19:1: Compile module "work@dut".
+[INF:CP0303] ${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv:10:1: Compile module "work@fifo".
+[INF:CP0303] ${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv:16:1: Compile module "work@mid".
+[INF:EL0526] Design Elaboration...
+[NTE:EL0503] ${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv:19:1: Top level module "work@dut".
+[NTE:EL0508] Nb Top level modules: 1.
+[NTE:EL0509] Max instance depth: 3.
+[NTE:EL0510] Nb instances: 3.
+[NTE:EL0511] Nb leaf instances: 0.
+[INF:UH0706] Creating UHDM Model...
+=== UHDM Object Stats Begin (Non-Elaborated Model) ===
+constant                                              88
+cont_assign                                            4
+design                                                 1
+hier_path                                              6
+int_typespec                                          14
+interface_inst                                         5
+interface_typespec                                    32
+io_decl                                               16
+logic_net                                             23
+logic_typespec                                        33
+logic_var                                              5
+modport                                                8
+module_inst                                           13
+operation                                              8
+param_assign                                          10
+parameter                                             10
+port                                                  29
+range                                                 30
+ref_module                                             3
+ref_obj                                               58
+ref_typespec                                          67
+struct_typespec                                        2
+struct_var                                             1
+sys_func_call                                          2
+type_parameter                                         2
+typespec_member                                        4
+=== UHDM Object Stats End ===
+[INF:UH0707] Elaborating UHDM...
+=== UHDM Object Stats Begin (Elaborated Model) ===
+constant                                              88
+cont_assign                                            6
+design                                                 1
+hier_path                                              6
+int_typespec                                          14
+interface_inst                                         5
+interface_typespec                                    32
+io_decl                                               16
+logic_net                                             23
+logic_typespec                                        33
+logic_var                                              5
+modport                                                8
+module_inst                                           13
+operation                                              8
+param_assign                                          10
+parameter                                             10
+port                                                  38
+range                                                 30
+ref_module                                             3
+ref_obj                                               75
+ref_typespec                                          76
+struct_typespec                                        2
+struct_var                                             1
+sys_func_call                                          2
+type_parameter                                         2
+typespec_member                                        4
+=== UHDM Object Stats End ===
+[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/BitsIfaceTypeParamMember/slpp_all/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/BitsIfaceTypeParamMember/slpp_all/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/BitsIfaceTypeParamMember/slpp_all/surelog.uhdm ...
+[INF:UH0711] Decompiling UHDM...
+====== UHDM =======
+design: (work@dut)
+|vpiElaborated:1
+|vpiName:work@dut
+|uhdmallInterfaces:
+\_interface_inst: work@bif (work@bif), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:5:1, endln:9:13
+  |vpiParent:
+  \_design: (work@dut)
+  |vpiFullName:work@bif
+  |vpiParameter:
+  \_parameter: (work@bif.W), line:5:31, endln:5:32
+    |vpiParent:
+    \_interface_inst: work@bif (work@bif), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:5:1, endln:9:13
+    |UINT:8
+    |vpiTypespec:
+    \_ref_typespec: (work@bif.W)
+      |vpiParent:
+      \_parameter: (work@bif.W), line:5:31, endln:5:32
+      |vpiFullName:work@bif.W
+      |vpiActual:
+      \_int_typespec: , line:5:27, endln:5:30
+    |vpiSigned:1
+    |vpiName:W
+    |vpiFullName:work@bif.W
+  |vpiParameter:
+  \_type_parameter: (work@bif.user_t), line:5:53, endln:5:59
+    |vpiParent:
+    \_interface_inst: work@bif (work@bif), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:5:1, endln:9:13
+    |vpiName:user_t
+    |vpiFullName:work@bif.user_t
+    |vpiTypespec:
+    \_ref_typespec: (work@bif.user_t)
+      |vpiParent:
+      \_type_parameter: (work@bif.user_t), line:5:53, endln:5:59
+      |vpiFullName:work@bif.user_t
+      |vpiActual:
+      \_logic_typespec: , line:5:62, endln:5:67
+  |vpiParamAssign:
+  \_param_assign: , line:5:31, endln:5:36
+    |vpiParent:
+    \_interface_inst: work@bif (work@bif), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:5:1, endln:9:13
+    |vpiRhs:
+    \_constant: , line:5:35, endln:5:36
+      |vpiParent:
+      \_param_assign: , line:5:31, endln:5:36
+      |vpiDecompile:8
+      |vpiSize:64
+      |UINT:8
+      |vpiTypespec:
+      \_ref_typespec: (work@bif)
+        |vpiParent:
+        \_constant: , line:5:35, endln:5:36
+        |vpiFullName:work@bif
+        |vpiActual:
+        \_int_typespec: , line:5:27, endln:5:30
+      |vpiConstType:9
+    |vpiLhs:
+    \_parameter: (work@bif.W), line:5:31, endln:5:32
+  |vpiDefName:work@bif
+  |vpiNet:
+  \_logic_net: (work@bif.clk), line:5:82, endln:5:85
+    |vpiParent:
+    \_interface_inst: work@bif (work@bif), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:5:1, endln:9:13
+    |vpiName:clk
+    |vpiFullName:work@bif.clk
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@bif.d), line:6:17, endln:6:18
+    |vpiParent:
+    \_interface_inst: work@bif (work@bif), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:5:1, endln:9:13
+    |vpiTypespec:
+    \_ref_typespec: (work@bif.d)
+      |vpiParent:
+      \_logic_net: (work@bif.d), line:6:17, endln:6:18
+      |vpiFullName:work@bif.d
+      |vpiActual:
+      \_logic_typespec: , line:6:3, endln:6:16
+    |vpiName:d
+    |vpiFullName:work@bif.d
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@bif.u), line:6:27, endln:6:28
+    |vpiParent:
+    \_interface_inst: work@bif (work@bif), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:5:1, endln:9:13
+    |vpiTypespec:
+    \_ref_typespec: (work@bif.u)
+      |vpiParent:
+      \_logic_net: (work@bif.u), line:6:27, endln:6:28
+      |vpiFullName:work@bif.u
+      |vpiActual:
+      \_logic_typespec: , line:5:62, endln:5:67
+    |vpiName:u
+    |vpiFullName:work@bif.u
+  |vpiModport:
+  \_modport: (m), line:8:11, endln:8:12
+    |vpiParent:
+    \_interface_inst: work@bif (work@bif), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:5:1, endln:9:13
+    |vpiName:m
+    |vpiIODecl:
+    \_io_decl: (d), line:8:21, endln:8:22
+      |vpiParent:
+      \_modport: (m), line:8:11, endln:8:12
+      |vpiDirection:2
+      |vpiName:d
+    |vpiIODecl:
+    \_io_decl: (u), line:8:31, endln:8:32
+      |vpiParent:
+      \_modport: (m), line:8:11, endln:8:12
+      |vpiDirection:2
+      |vpiName:u
+  |vpiModport:
+  \_modport: (s), line:7:11, endln:7:12
+    |vpiParent:
+    \_interface_inst: work@bif (work@bif), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:5:1, endln:9:13
+    |vpiName:s
+    |vpiIODecl:
+    \_io_decl: (d), line:7:20, endln:7:21
+      |vpiParent:
+      \_modport: (s), line:7:11, endln:7:12
+      |vpiDirection:1
+      |vpiName:d
+    |vpiIODecl:
+    \_io_decl: (u), line:7:29, endln:7:30
+      |vpiParent:
+      \_modport: (s), line:7:11, endln:7:12
+      |vpiDirection:1
+      |vpiName:u
+  |vpiPort:
+  \_port: (clk), line:5:82, endln:5:85
+    |vpiParent:
+    \_interface_inst: work@bif (work@bif), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:5:1, endln:9:13
+    |vpiName:clk
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@bif.clk.clk), line:5:82, endln:5:85
+      |vpiParent:
+      \_port: (clk), line:5:82, endln:5:85
+      |vpiName:clk
+      |vpiFullName:work@bif.clk.clk
+      |vpiActual:
+      \_logic_net: (work@bif.clk), line:5:82, endln:5:85
+|uhdmallModules:
+\_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
+  |vpiParent:
+  \_design: (work@dut)
+  |vpiFullName:work@dut
+  |vpiTypedef:
+  \_struct_typespec: (tu_t), line:20:11, endln:20:52
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
+    |vpiName:tu_t
+    |vpiInstance:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
+    |vpiPacked:1
+    |vpiTypespecMember:
+    \_typespec_member: (a), line:20:33, endln:20:34
+      |vpiParent:
+      \_struct_typespec: (tu_t), line:20:11, endln:20:52
+      |vpiName:a
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.tu_t.a)
+        |vpiParent:
+        \_typespec_member: (a), line:20:33, endln:20:34
+        |vpiFullName:work@dut.tu_t.a
+        |vpiActual:
+        \_logic_typespec: , line:20:27, endln:20:32
+      |vpiRefFile:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv
+      |vpiRefLineNo:20
+      |vpiRefColumnNo:27
+      |vpiRefEndLineNo:20
+      |vpiRefEndColumnNo:32
+    |vpiTypespecMember:
+    \_typespec_member: (b), line:20:48, endln:20:49
+      |vpiParent:
+      \_struct_typespec: (tu_t), line:20:11, endln:20:52
+      |vpiName:b
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.tu_t.b)
+        |vpiParent:
+        \_typespec_member: (b), line:20:48, endln:20:49
+        |vpiFullName:work@dut.tu_t.b
+        |vpiActual:
+        \_logic_typespec: , line:20:36, endln:20:47
+      |vpiRefFile:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv
+      |vpiRefLineNo:20
+      |vpiRefColumnNo:36
+      |vpiRefEndLineNo:20
+      |vpiRefEndColumnNo:47
+  |vpiDefName:work@dut
+  |vpiNet:
+  \_logic_net: (work@dut.clk), line:19:25, endln:19:28
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
+    |vpiName:clk
+    |vpiFullName:work@dut.clk
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.uw), line:19:50, endln:19:52
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
+    |vpiName:uw
+    |vpiFullName:work@dut.uw
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.dw), line:19:54, endln:19:56
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
+    |vpiName:dw
+    |vpiFullName:work@dut.dw
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.b), line:22:19, endln:22:20
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
+    |vpiName:b
+    |vpiFullName:work@dut.b
+    |vpiNetType:1
+  |vpiPort:
+  \_port: (clk), line:19:25, endln:19:28
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
+    |vpiName:clk
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@dut.clk.clk), line:19:25, endln:19:28
+      |vpiParent:
+      \_port: (clk), line:19:25, endln:19:28
+      |vpiName:clk
+      |vpiFullName:work@dut.clk.clk
+      |vpiActual:
+      \_logic_net: (work@dut.clk), line:19:25, endln:19:28
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.clk)
+      |vpiParent:
+      \_port: (clk), line:19:25, endln:19:28
+      |vpiFullName:work@dut.clk
+      |vpiActual:
+      \_logic_typespec: , line:19:19, endln:19:24
+  |vpiPort:
+  \_port: (uw), line:19:50, endln:19:52
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
+    |vpiName:uw
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.uw.uw), line:19:50, endln:19:52
+      |vpiParent:
+      \_port: (uw), line:19:50, endln:19:52
+      |vpiName:uw
+      |vpiFullName:work@dut.uw.uw
+      |vpiActual:
+      \_logic_net: (work@dut.uw), line:19:50, endln:19:52
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.uw)
+      |vpiParent:
+      \_port: (uw), line:19:50, endln:19:52
+      |vpiFullName:work@dut.uw
+      |vpiActual:
+      \_logic_typespec: , line:19:37, endln:19:49
+  |vpiPort:
+  \_port: (dw), line:19:54, endln:19:56
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
+    |vpiName:dw
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.dw.dw), line:19:54, endln:19:56
+      |vpiParent:
+      \_port: (dw), line:19:54, endln:19:56
+      |vpiName:dw
+      |vpiFullName:work@dut.dw.dw
+      |vpiActual:
+      \_logic_net: (work@dut.dw), line:19:54, endln:19:56
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.dw)
+      |vpiParent:
+      \_port: (dw), line:19:54, endln:19:56
+      |vpiFullName:work@dut.dw
+      |vpiActual:
+      \_logic_typespec: , line:19:37, endln:19:49
+  |vpiRefModule:
+  \_ref_module: work@bif (b), line:21:32, endln:21:33
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
+    |vpiName:b
+    |vpiDefName:work@bif
+    |vpiActual:
+    \_interface_inst: work@bif (work@bif), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:5:1, endln:9:13
+    |vpiPort:
+    \_port: (clk), line:21:35, endln:21:44
+      |vpiParent:
+      \_ref_module: work@bif (b), line:21:32, endln:21:33
+      |vpiName:clk
+      |vpiHighConn:
+      \_ref_obj: (work@dut.b.clk.clk), line:21:40, endln:21:43
+        |vpiParent:
+        \_port: (clk), line:21:35, endln:21:44
+        |vpiName:clk
+        |vpiFullName:work@dut.b.clk.clk
+        |vpiActual:
+        \_logic_net: (work@dut.clk), line:19:25, endln:19:28
+  |vpiRefModule:
+  \_ref_module: work@mid (u_mid), line:22:7, endln:22:12
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
+    |vpiName:u_mid
+    |vpiDefName:work@mid
+    |vpiActual:
+    \_module_inst: work@mid (work@mid), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:16:1, endln:18:10
+    |vpiPort:
+    \_port: (inp), line:22:14, endln:22:21
+      |vpiParent:
+      \_ref_module: work@mid (u_mid), line:22:7, endln:22:12
+      |vpiName:inp
+      |vpiHighConn:
+      \_ref_obj: (work@dut.u_mid.inp.b), line:22:19, endln:22:20
+        |vpiParent:
+        \_port: (inp), line:22:14, endln:22:21
+        |vpiName:b
+        |vpiFullName:work@dut.u_mid.inp.b
+        |vpiActual:
+        \_logic_net: (work@dut.b), line:22:19, endln:22:20
+    |vpiPort:
+    \_port: (uw), line:22:23, endln:22:30
+      |vpiParent:
+      \_ref_module: work@mid (u_mid), line:22:7, endln:22:12
+      |vpiName:uw
+      |vpiHighConn:
+      \_ref_obj: (work@dut.u_mid.uw.uw), line:22:27, endln:22:29
+        |vpiParent:
+        \_port: (uw), line:22:23, endln:22:30
+        |vpiName:uw
+        |vpiFullName:work@dut.u_mid.uw.uw
+        |vpiActual:
+        \_logic_net: (work@dut.uw), line:19:50, endln:19:52
+    |vpiPort:
+    \_port: (dw), line:22:32, endln:22:39
+      |vpiParent:
+      \_ref_module: work@mid (u_mid), line:22:7, endln:22:12
+      |vpiName:dw
+      |vpiHighConn:
+      \_ref_obj: (work@dut.u_mid.dw.dw), line:22:36, endln:22:38
+        |vpiParent:
+        \_port: (dw), line:22:32, endln:22:39
+        |vpiName:dw
+        |vpiFullName:work@dut.u_mid.dw.dw
+        |vpiActual:
+        \_logic_net: (work@dut.dw), line:19:54, endln:19:56
+|uhdmallModules:
+\_module_inst: work@fifo (work@fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:10:1, endln:15:10
+  |vpiParent:
+  \_design: (work@dut)
+  |vpiFullName:work@fifo
+  |vpiParameter:
+  \_parameter: (work@fifo.DEPTH), line:10:29, endln:10:34
+    |vpiParent:
+    \_module_inst: work@fifo (work@fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:10:1, endln:15:10
+    |UINT:4
+    |vpiTypespec:
+    \_ref_typespec: (work@fifo.DEPTH)
+      |vpiParent:
+      \_parameter: (work@fifo.DEPTH), line:10:29, endln:10:34
+      |vpiFullName:work@fifo.DEPTH
+      |vpiActual:
+      \_int_typespec: , line:10:25, endln:10:28
+    |vpiSigned:1
+    |vpiName:DEPTH
+    |vpiFullName:work@fifo.DEPTH
+  |vpiParameter:
+  \_parameter: (work@fifo.USER_WIDTH), line:11:18, endln:11:28
+    |vpiParent:
+    \_module_inst: work@fifo (work@fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:10:1, endln:15:10
+    |vpiTypespec:
+    \_ref_typespec: (work@fifo.USER_WIDTH)
+      |vpiParent:
+      \_parameter: (work@fifo.USER_WIDTH), line:11:18, endln:11:28
+      |vpiFullName:work@fifo.USER_WIDTH
+      |vpiActual:
+      \_int_typespec: , line:11:14, endln:11:17
+    |vpiSigned:1
+    |vpiLocalParam:1
+    |vpiName:USER_WIDTH
+    |vpiFullName:work@fifo.USER_WIDTH
+  |vpiParameter:
+  \_parameter: (work@fifo.DW), line:12:18, endln:12:20
+    |vpiParent:
+    \_module_inst: work@fifo (work@fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:10:1, endln:15:10
+    |vpiTypespec:
+    \_ref_typespec: (work@fifo.DW)
+      |vpiParent:
+      \_parameter: (work@fifo.DW), line:12:18, endln:12:20
+      |vpiFullName:work@fifo.DW
+      |vpiActual:
+      \_int_typespec: , line:12:14, endln:12:17
+    |vpiSigned:1
+    |vpiLocalParam:1
+    |vpiName:DW
+    |vpiFullName:work@fifo.DW
+  |vpiParamAssign:
+  \_param_assign: , line:10:29, endln:10:38
+    |vpiParent:
+    \_module_inst: work@fifo (work@fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:10:1, endln:15:10
+    |vpiRhs:
+    \_constant: , line:10:37, endln:10:38
+      |vpiParent:
+      \_param_assign: , line:10:29, endln:10:38
+      |vpiDecompile:4
+      |vpiSize:64
+      |UINT:4
+      |vpiTypespec:
+      \_ref_typespec: (work@fifo)
+        |vpiParent:
+        \_constant: , line:10:37, endln:10:38
+        |vpiFullName:work@fifo
+        |vpiActual:
+        \_int_typespec: , line:10:25, endln:10:28
+      |vpiConstType:9
+    |vpiLhs:
+    \_parameter: (work@fifo.DEPTH), line:10:29, endln:10:34
+  |vpiParamAssign:
+  \_param_assign: , line:11:18, endln:11:46
+    |vpiParent:
+    \_module_inst: work@fifo (work@fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:10:1, endln:15:10
+    |vpiRhs:
+    \_sys_func_call: ($bits), line:11:31, endln:11:46
+      |vpiParent:
+      \_param_assign: , line:11:18, endln:11:46
+      |vpiArgument:
+      \_hier_path: (s_axis.u), line:11:37, endln:11:45
+        |vpiParent:
+        \_sys_func_call: ($bits), line:11:31, endln:11:46
+        |vpiActual:
+        \_ref_obj: (s_axis), line:11:37, endln:11:43
+          |vpiParent:
+          \_hier_path: (s_axis.u), line:11:37, endln:11:45
+          |vpiName:s_axis
+        |vpiActual:
+        \_ref_obj: (work@fifo.u), line:11:44, endln:11:45
+          |vpiParent:
+          \_hier_path: (s_axis.u), line:11:37, endln:11:45
+          |vpiName:u
+          |vpiFullName:work@fifo.u
+        |vpiName:s_axis.u
+      |vpiName:$bits
+    |vpiLhs:
+    \_parameter: (work@fifo.USER_WIDTH), line:11:18, endln:11:28
+  |vpiParamAssign:
+  \_param_assign: , line:12:18, endln:12:38
+    |vpiParent:
+    \_module_inst: work@fifo (work@fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:10:1, endln:15:10
+    |vpiRhs:
+    \_sys_func_call: ($bits), line:12:23, endln:12:38
+      |vpiParent:
+      \_param_assign: , line:12:18, endln:12:38
+      |vpiArgument:
+      \_hier_path: (s_axis.d), line:12:29, endln:12:37
+        |vpiParent:
+        \_sys_func_call: ($bits), line:12:23, endln:12:38
+        |vpiActual:
+        \_ref_obj: (s_axis), line:12:29, endln:12:35
+          |vpiParent:
+          \_hier_path: (s_axis.d), line:12:29, endln:12:37
+          |vpiName:s_axis
+        |vpiActual:
+        \_ref_obj: (work@fifo.d), line:12:36, endln:12:37
+          |vpiParent:
+          \_hier_path: (s_axis.d), line:12:29, endln:12:37
+          |vpiName:d
+          |vpiFullName:work@fifo.d
+        |vpiName:s_axis.d
+      |vpiName:$bits
+    |vpiLhs:
+    \_parameter: (work@fifo.DW), line:12:18, endln:12:20
+  |vpiDefName:work@fifo
+  |vpiNet:
+  \_logic_net: (work@fifo.uw), line:10:75, endln:10:77
+    |vpiParent:
+    \_module_inst: work@fifo (work@fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:10:1, endln:15:10
+    |vpiName:uw
+    |vpiFullName:work@fifo.uw
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@fifo.dw), line:10:99, endln:10:101
+    |vpiParent:
+    \_module_inst: work@fifo (work@fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:10:1, endln:15:10
+    |vpiName:dw
+    |vpiFullName:work@fifo.dw
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@fifo.s_axis), line:10:47, endln:10:53
+    |vpiParent:
+    \_module_inst: work@fifo (work@fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:10:1, endln:15:10
+    |vpiName:s_axis
+    |vpiFullName:work@fifo.s_axis
+  |vpiPort:
+  \_port: (s_axis), line:10:47, endln:10:53
+    |vpiParent:
+    \_module_inst: work@fifo (work@fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:10:1, endln:15:10
+    |vpiName:s_axis
+    |vpiDirection:3
+    |vpiLowConn:
+    \_ref_obj: (work@fifo.s_axis.s_axis), line:10:47, endln:10:53
+      |vpiParent:
+      \_port: (s_axis), line:10:47, endln:10:53
+      |vpiName:s_axis
+      |vpiFullName:work@fifo.s_axis.s_axis
+      |vpiActual:
+      \_modport: (s), line:7:11, endln:7:12
+    |vpiTypedef:
+    \_ref_typespec: (work@fifo.s_axis)
+      |vpiParent:
+      \_port: (s_axis), line:10:47, endln:10:53
+      |vpiFullName:work@fifo.s_axis
+      |vpiActual:
+      \_interface_typespec: (s), line:10:45, endln:10:46
+  |vpiPort:
+  \_port: (uw), line:10:75, endln:10:77
+    |vpiParent:
+    \_module_inst: work@fifo (work@fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:10:1, endln:15:10
+    |vpiName:uw
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@fifo.uw.uw), line:10:75, endln:10:77
+      |vpiParent:
+      \_port: (uw), line:10:75, endln:10:77
+      |vpiName:uw
+      |vpiFullName:work@fifo.uw.uw
+      |vpiActual:
+      \_logic_net: (work@fifo.uw), line:10:75, endln:10:77
+    |vpiTypedef:
+    \_ref_typespec: (work@fifo.uw)
+      |vpiParent:
+      \_port: (uw), line:10:75, endln:10:77
+      |vpiFullName:work@fifo.uw
+      |vpiActual:
+      \_logic_typespec: , line:10:62, endln:10:74
+  |vpiPort:
+  \_port: (dw), line:10:99, endln:10:101
+    |vpiParent:
+    \_module_inst: work@fifo (work@fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:10:1, endln:15:10
+    |vpiName:dw
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@fifo.dw.dw), line:10:99, endln:10:101
+      |vpiParent:
+      \_port: (dw), line:10:99, endln:10:101
+      |vpiName:dw
+      |vpiFullName:work@fifo.dw.dw
+      |vpiActual:
+      \_logic_net: (work@fifo.dw), line:10:99, endln:10:101
+    |vpiTypedef:
+    \_ref_typespec: (work@fifo.dw)
+      |vpiParent:
+      \_port: (dw), line:10:99, endln:10:101
+      |vpiFullName:work@fifo.dw
+      |vpiActual:
+      \_logic_typespec: , line:10:86, endln:10:98
+  |vpiContAssign:
+  \_cont_assign: , line:13:10, endln:13:25
+    |vpiParent:
+    \_module_inst: work@fifo (work@fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:10:1, endln:15:10
+    |vpiRhs:
+    \_ref_obj: (work@fifo.USER_WIDTH), line:13:15, endln:13:25
+      |vpiParent:
+      \_cont_assign: , line:13:10, endln:13:25
+      |vpiName:USER_WIDTH
+      |vpiFullName:work@fifo.USER_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@fifo.uw), line:13:10, endln:13:12
+      |vpiParent:
+      \_cont_assign: , line:13:10, endln:13:25
+      |vpiName:uw
+      |vpiFullName:work@fifo.uw
+      |vpiActual:
+      \_logic_net: (work@fifo.uw), line:10:75, endln:10:77
+  |vpiContAssign:
+  \_cont_assign: , line:14:10, endln:14:17
+    |vpiParent:
+    \_module_inst: work@fifo (work@fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:10:1, endln:15:10
+    |vpiRhs:
+    \_ref_obj: (work@fifo.DW), line:14:15, endln:14:17
+      |vpiParent:
+      \_cont_assign: , line:14:10, endln:14:17
+      |vpiName:DW
+      |vpiFullName:work@fifo.DW
+    |vpiLhs:
+    \_ref_obj: (work@fifo.dw), line:14:10, endln:14:12
+      |vpiParent:
+      \_cont_assign: , line:14:10, endln:14:17
+      |vpiName:dw
+      |vpiFullName:work@fifo.dw
+      |vpiActual:
+      \_logic_net: (work@fifo.dw), line:10:99, endln:10:101
+|uhdmallModules:
+\_module_inst: work@mid (work@mid), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:16:1, endln:18:10
+  |vpiParent:
+  \_design: (work@dut)
+  |vpiFullName:work@mid
+  |vpiDefName:work@mid
+  |vpiNet:
+  \_logic_net: (work@mid.uw), line:16:44, endln:16:46
+    |vpiParent:
+    \_module_inst: work@mid (work@mid), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:16:1, endln:18:10
+    |vpiName:uw
+    |vpiFullName:work@mid.uw
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@mid.dw), line:16:48, endln:16:50
+    |vpiParent:
+    \_module_inst: work@mid (work@mid), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:16:1, endln:18:10
+    |vpiName:dw
+    |vpiFullName:work@mid.dw
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@mid.inp), line:16:19, endln:16:22
+    |vpiParent:
+    \_module_inst: work@mid (work@mid), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:16:1, endln:18:10
+    |vpiName:inp
+    |vpiFullName:work@mid.inp
+  |vpiPort:
+  \_port: (inp), line:16:19, endln:16:22
+    |vpiParent:
+    \_module_inst: work@mid (work@mid), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:16:1, endln:18:10
+    |vpiName:inp
+    |vpiDirection:3
+    |vpiLowConn:
+    \_ref_obj: (work@mid.inp.inp), line:16:19, endln:16:22
+      |vpiParent:
+      \_port: (inp), line:16:19, endln:16:22
+      |vpiName:inp
+      |vpiFullName:work@mid.inp.inp
+      |vpiActual:
+      \_modport: (s), line:7:11, endln:7:12
+    |vpiTypedef:
+    \_ref_typespec: (work@mid.inp)
+      |vpiParent:
+      \_port: (inp), line:16:19, endln:16:22
+      |vpiFullName:work@mid.inp
+      |vpiActual:
+      \_interface_typespec: (s), line:16:17, endln:16:18
+  |vpiPort:
+  \_port: (uw), line:16:44, endln:16:46
+    |vpiParent:
+    \_module_inst: work@mid (work@mid), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:16:1, endln:18:10
+    |vpiName:uw
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@mid.uw.uw), line:16:44, endln:16:46
+      |vpiParent:
+      \_port: (uw), line:16:44, endln:16:46
+      |vpiName:uw
+      |vpiFullName:work@mid.uw.uw
+      |vpiActual:
+      \_logic_net: (work@mid.uw), line:16:44, endln:16:46
+    |vpiTypedef:
+    \_ref_typespec: (work@mid.uw)
+      |vpiParent:
+      \_port: (uw), line:16:44, endln:16:46
+      |vpiFullName:work@mid.uw
+      |vpiActual:
+      \_logic_typespec: , line:16:31, endln:16:43
+  |vpiPort:
+  \_port: (dw), line:16:48, endln:16:50
+    |vpiParent:
+    \_module_inst: work@mid (work@mid), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:16:1, endln:18:10
+    |vpiName:dw
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@mid.dw.dw), line:16:48, endln:16:50
+      |vpiParent:
+      \_port: (dw), line:16:48, endln:16:50
+      |vpiName:dw
+      |vpiFullName:work@mid.dw.dw
+      |vpiActual:
+      \_logic_net: (work@mid.dw), line:16:48, endln:16:50
+    |vpiTypedef:
+    \_ref_typespec: (work@mid.dw)
+      |vpiParent:
+      \_port: (dw), line:16:48, endln:16:50
+      |vpiFullName:work@mid.dw
+      |vpiActual:
+      \_logic_typespec: , line:16:31, endln:16:43
+  |vpiRefModule:
+  \_ref_module: work@fifo (u_fifo), line:17:21, endln:17:27
+    |vpiParent:
+    \_module_inst: work@mid (work@mid), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:16:1, endln:18:10
+    |vpiName:u_fifo
+    |vpiDefName:work@fifo
+    |vpiActual:
+    \_module_inst: work@fifo (work@fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:10:1, endln:15:10
+    |vpiPort:
+    \_port: (s_axis), line:17:29, endln:17:41
+      |vpiParent:
+      \_ref_module: work@fifo (u_fifo), line:17:21, endln:17:27
+      |vpiName:s_axis
+      |vpiHighConn:
+      \_ref_obj: (work@mid.u_fifo.s_axis.inp), line:17:37, endln:17:40
+        |vpiParent:
+        \_port: (s_axis), line:17:29, endln:17:41
+        |vpiName:inp
+        |vpiFullName:work@mid.u_fifo.s_axis.inp
+        |vpiActual:
+        \_logic_net: (work@mid.inp), line:16:19, endln:16:22
+    |vpiPort:
+    \_port: (uw), line:17:43, endln:17:50
+      |vpiParent:
+      \_ref_module: work@fifo (u_fifo), line:17:21, endln:17:27
+      |vpiName:uw
+      |vpiHighConn:
+      \_ref_obj: (work@mid.u_fifo.uw.uw), line:17:47, endln:17:49
+        |vpiParent:
+        \_port: (uw), line:17:43, endln:17:50
+        |vpiName:uw
+        |vpiFullName:work@mid.u_fifo.uw.uw
+        |vpiActual:
+        \_logic_net: (work@mid.uw), line:16:44, endln:16:46
+    |vpiPort:
+    \_port: (dw), line:17:52, endln:17:59
+      |vpiParent:
+      \_ref_module: work@fifo (u_fifo), line:17:21, endln:17:27
+      |vpiName:dw
+      |vpiHighConn:
+      \_ref_obj: (work@mid.u_fifo.dw.dw), line:17:56, endln:17:58
+        |vpiParent:
+        \_port: (dw), line:17:52, endln:17:59
+        |vpiName:dw
+        |vpiFullName:work@mid.u_fifo.dw.dw
+        |vpiActual:
+        \_logic_net: (work@mid.dw), line:16:48, endln:16:50
+|uhdmtopModules:
+\_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
+  |vpiParent:
+  \_design: (work@dut)
+  |vpiName:work@dut
+  |vpiTypedef:
+  \_struct_typespec: (tu_t), line:20:11, endln:20:52
+  |vpiDefName:work@dut
+  |vpiTop:1
+  |vpiNet:
+  \_logic_net: (work@dut.clk), line:19:25, endln:19:28
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.clk)
+      |vpiParent:
+      \_logic_net: (work@dut.clk), line:19:25, endln:19:28
+      |vpiFullName:work@dut.clk
+      |vpiActual:
+      \_logic_typespec: , line:19:19, endln:19:24
+    |vpiName:clk
+    |vpiFullName:work@dut.clk
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.uw), line:19:50, endln:19:52
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.uw)
+      |vpiParent:
+      \_logic_net: (work@dut.uw), line:19:50, endln:19:52
+      |vpiFullName:work@dut.uw
+      |vpiActual:
+      \_logic_typespec: , line:19:37, endln:19:49
+    |vpiName:uw
+    |vpiFullName:work@dut.uw
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.dw), line:19:54, endln:19:56
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.dw)
+      |vpiParent:
+      \_logic_net: (work@dut.dw), line:19:54, endln:19:56
+      |vpiFullName:work@dut.dw
+      |vpiActual:
+      \_logic_typespec: , line:19:37, endln:19:49
+    |vpiName:dw
+    |vpiFullName:work@dut.dw
+    |vpiNetType:36
+  |vpiTopModule:1
+  |vpiPort:
+  \_port: (clk), line:19:25, endln:19:28
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
+    |vpiName:clk
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@dut.clk), line:19:25, endln:19:28
+      |vpiParent:
+      \_port: (clk), line:19:25, endln:19:28
+      |vpiName:clk
+      |vpiFullName:work@dut.clk
+      |vpiActual:
+      \_logic_net: (work@dut.clk), line:19:25, endln:19:28
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.clk)
+      |vpiParent:
+      \_port: (clk), line:19:25, endln:19:28
+      |vpiFullName:work@dut.clk
+      |vpiActual:
+      \_logic_typespec: , line:19:19, endln:19:24
+    |vpiInstance:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
+  |vpiPort:
+  \_port: (uw), line:19:50, endln:19:52
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
+    |vpiName:uw
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.uw), line:19:50, endln:19:52
+      |vpiParent:
+      \_port: (uw), line:19:50, endln:19:52
+      |vpiName:uw
+      |vpiFullName:work@dut.uw
+      |vpiActual:
+      \_logic_net: (work@dut.uw), line:19:50, endln:19:52
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.uw)
+      |vpiParent:
+      \_port: (uw), line:19:50, endln:19:52
+      |vpiFullName:work@dut.uw
+      |vpiActual:
+      \_logic_typespec: , line:19:37, endln:19:49
+    |vpiInstance:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
+  |vpiPort:
+  \_port: (dw), line:19:54, endln:19:56
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
+    |vpiName:dw
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.dw), line:19:54, endln:19:56
+      |vpiParent:
+      \_port: (dw), line:19:54, endln:19:56
+      |vpiName:dw
+      |vpiFullName:work@dut.dw
+      |vpiActual:
+      \_logic_net: (work@dut.dw), line:19:54, endln:19:56
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.dw)
+      |vpiParent:
+      \_port: (dw), line:19:54, endln:19:56
+      |vpiFullName:work@dut.dw
+      |vpiActual:
+      \_logic_typespec: , line:19:37, endln:19:49
+    |vpiInstance:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
+  |vpiInterface:
+  \_interface_inst: work@bif (work@dut.b), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:21:3, endln:21:46
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
+    |vpiName:b
+    |vpiFullName:work@dut.b
+    |vpiVariables:
+    \_logic_var: (work@dut.b.d), line:6:17, endln:6:18
+      |vpiParent:
+      \_interface_inst: work@bif (work@dut.b), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:21:3, endln:21:46
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.b.d)
+        |vpiParent:
+        \_logic_var: (work@dut.b.d), line:6:17, endln:6:18
+        |vpiFullName:work@dut.b.d
+        |vpiActual:
+        \_logic_typespec: , line:6:3, endln:6:16
+      |vpiName:d
+      |vpiFullName:work@dut.b.d
+      |vpiVisibility:1
+    |vpiVariables:
+    \_struct_var: (work@dut.b.u), line:6:27, endln:6:28
+      |vpiParent:
+      \_interface_inst: work@bif (work@dut.b), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:21:3, endln:21:46
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.b.u)
+        |vpiParent:
+        \_struct_var: (work@dut.b.u), line:6:27, endln:6:28
+        |vpiFullName:work@dut.b.u
+        |vpiActual:
+        \_struct_typespec: (tu_t), line:20:11, endln:20:52
+      |vpiName:u
+      |vpiFullName:work@dut.b.u
+      |vpiVisibility:1
+    |vpiParameter:
+    \_parameter: (work@dut.b.W), line:5:31, endln:5:32
+      |vpiParent:
+      \_interface_inst: work@bif (work@dut.b), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:21:3, endln:21:46
+      |UINT:8
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.b.W)
+        |vpiParent:
+        \_parameter: (work@dut.b.W), line:5:31, endln:5:32
+        |vpiFullName:work@dut.b.W
+        |vpiActual:
+        \_int_typespec: , line:5:27, endln:5:30
+      |vpiSigned:1
+      |vpiName:W
+      |vpiFullName:work@dut.b.W
+    |vpiParameter:
+    \_type_parameter: (work@dut.b.user_t)
+      |vpiParent:
+      \_interface_inst: work@bif (work@dut.b), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:21:3, endln:21:46
+      |vpiName:user_t
+      |vpiFullName:work@dut.b.user_t
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.b.user_t)
+        |vpiParent:
+        \_type_parameter: (work@dut.b.user_t)
+        |vpiFullName:work@dut.b.user_t
+        |vpiActual:
+        \_struct_typespec: (tu_t), line:20:11, endln:20:52
+    |vpiParamAssign:
+    \_param_assign: , line:5:31, endln:5:36
+      |vpiParent:
+      \_interface_inst: work@bif (work@dut.b), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:21:3, endln:21:46
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:5:35, endln:5:36
+        |vpiParent:
+        \_param_assign: , line:5:31, endln:5:36
+        |vpiDecompile:16
+        |vpiSize:32
+        |UINT:16
+        |vpiTypespec:
+        \_ref_typespec: (work@dut.b)
+          |vpiParent:
+          \_constant: , line:5:35, endln:5:36
+          |vpiFullName:work@dut.b
+          |vpiActual:
+          \_int_typespec: , line:5:27, endln:5:30
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.b.W), line:5:31, endln:5:32
+    |vpiDefName:work@bif
+    |vpiDefFile:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv
+    |vpiDefLineNo:5
+    |vpiNet:
+    \_logic_net: (work@dut.b.clk), line:5:82, endln:5:85
+      |vpiParent:
+      \_interface_inst: work@bif (work@dut.b), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:21:3, endln:21:46
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.b.clk)
+        |vpiParent:
+        \_logic_net: (work@dut.b.clk), line:5:82, endln:5:85
+        |vpiFullName:work@dut.b.clk
+        |vpiActual:
+        \_logic_typespec: , line:5:76, endln:5:81
+      |vpiName:clk
+      |vpiFullName:work@dut.b.clk
+      |vpiNetType:36
+    |vpiInstance:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
+    |vpiModport:
+    \_modport: (m), line:8:11, endln:8:12
+      |vpiParent:
+      \_interface_inst: work@bif (work@dut.b), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:21:3, endln:21:46
+      |vpiName:m
+      |vpiIODecl:
+      \_io_decl: (d), line:8:21, endln:8:22
+        |vpiParent:
+        \_modport: (m), line:8:11, endln:8:12
+        |vpiDirection:2
+        |vpiName:d
+      |vpiIODecl:
+      \_io_decl: (u), line:8:31, endln:8:32
+        |vpiParent:
+        \_modport: (m), line:8:11, endln:8:12
+        |vpiDirection:2
+        |vpiName:u
+      |vpiInterface:
+      \_interface_inst: work@bif (work@dut.b), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:21:3, endln:21:46
+    |vpiModport:
+    \_modport: (s), line:7:11, endln:7:12
+      |vpiParent:
+      \_interface_inst: work@bif (work@dut.b), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:21:3, endln:21:46
+      |vpiName:s
+      |vpiIODecl:
+      \_io_decl: (d), line:7:20, endln:7:21
+        |vpiParent:
+        \_modport: (s), line:7:11, endln:7:12
+        |vpiDirection:1
+        |vpiName:d
+      |vpiIODecl:
+      \_io_decl: (u), line:7:29, endln:7:30
+        |vpiParent:
+        \_modport: (s), line:7:11, endln:7:12
+        |vpiDirection:1
+        |vpiName:u
+      |vpiInterface:
+      \_interface_inst: work@bif (work@dut.b), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:21:3, endln:21:46
+    |vpiPort:
+    \_port: (clk), line:5:82, endln:5:85
+      |vpiParent:
+      \_interface_inst: work@bif (work@dut.b), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:21:3, endln:21:46
+      |vpiName:clk
+      |vpiDirection:1
+      |vpiHighConn:
+      \_ref_obj: (work@dut.clk), line:21:40, endln:21:43
+        |vpiParent:
+        \_port: (clk), line:5:82, endln:5:85
+        |vpiName:clk
+        |vpiFullName:work@dut.clk
+        |vpiActual:
+        \_logic_net: (work@dut.clk), line:19:25, endln:19:28
+      |vpiLowConn:
+      \_ref_obj: (work@dut.b.clk), line:21:36, endln:21:39
+        |vpiParent:
+        \_port: (clk), line:5:82, endln:5:85
+        |vpiName:clk
+        |vpiFullName:work@dut.b.clk
+        |vpiActual:
+        \_logic_net: (work@dut.b.clk), line:5:82, endln:5:85
+      |vpiTypedef:
+      \_ref_typespec: (work@dut.b.clk)
+        |vpiParent:
+        \_port: (clk), line:5:82, endln:5:85
+        |vpiFullName:work@dut.b.clk
+        |vpiActual:
+        \_logic_typespec: , line:5:76, endln:5:81
+  |vpiModule:
+  \_module_inst: work@mid (work@dut.u_mid), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:22:3, endln:22:41
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
+    |vpiName:u_mid
+    |vpiFullName:work@dut.u_mid
+    |vpiDefName:work@mid
+    |vpiDefFile:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv
+    |vpiDefLineNo:16
+    |vpiNet:
+    \_logic_net: (work@dut.u_mid.uw), line:16:44, endln:16:46
+      |vpiParent:
+      \_module_inst: work@mid (work@dut.u_mid), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:22:3, endln:22:41
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.u_mid.uw)
+        |vpiParent:
+        \_logic_net: (work@dut.u_mid.uw), line:16:44, endln:16:46
+        |vpiFullName:work@dut.u_mid.uw
+        |vpiActual:
+        \_logic_typespec: , line:16:31, endln:16:43
+      |vpiName:uw
+      |vpiFullName:work@dut.u_mid.uw
+      |vpiNetType:36
+    |vpiNet:
+    \_logic_net: (work@dut.u_mid.dw), line:16:48, endln:16:50
+      |vpiParent:
+      \_module_inst: work@mid (work@dut.u_mid), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:22:3, endln:22:41
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.u_mid.dw)
+        |vpiParent:
+        \_logic_net: (work@dut.u_mid.dw), line:16:48, endln:16:50
+        |vpiFullName:work@dut.u_mid.dw
+        |vpiActual:
+        \_logic_typespec: , line:16:31, endln:16:43
+      |vpiName:dw
+      |vpiFullName:work@dut.u_mid.dw
+      |vpiNetType:36
+    |vpiInstance:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
+    |vpiPort:
+    \_port: (inp), line:16:19, endln:16:22
+      |vpiParent:
+      \_module_inst: work@mid (work@dut.u_mid), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:22:3, endln:22:41
+      |vpiName:inp
+      |vpiDirection:3
+      |vpiHighConn:
+      \_ref_obj: (work@dut.b), line:22:19, endln:22:20
+        |vpiParent:
+        \_port: (inp), line:16:19, endln:16:22
+        |vpiName:b
+        |vpiFullName:work@dut.b
+        |vpiActual:
+        \_interface_inst: work@bif (work@dut.b), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:21:3, endln:21:46
+      |vpiLowConn:
+      \_ref_obj: (work@dut.u_mid.inp), line:22:15, endln:22:18
+        |vpiParent:
+        \_port: (inp), line:16:19, endln:16:22
+        |vpiFullName:work@dut.u_mid.inp
+        |vpiActual:
+        \_modport: (s), line:7:11, endln:7:12
+      |vpiTypedef:
+      \_ref_typespec: (work@dut.u_mid.inp)
+        |vpiParent:
+        \_port: (inp), line:16:19, endln:16:22
+        |vpiFullName:work@dut.u_mid.inp
+        |vpiActual:
+        \_interface_typespec: (s), line:16:17, endln:16:18
+      |vpiInstance:
+      \_module_inst: work@mid (work@dut.u_mid), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:22:3, endln:22:41
+    |vpiPort:
+    \_port: (uw), line:16:44, endln:16:46
+      |vpiParent:
+      \_module_inst: work@mid (work@dut.u_mid), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:22:3, endln:22:41
+      |vpiName:uw
+      |vpiDirection:2
+      |vpiHighConn:
+      \_ref_obj: (work@dut.uw), line:22:27, endln:22:29
+        |vpiParent:
+        \_port: (uw), line:16:44, endln:16:46
+        |vpiName:uw
+        |vpiFullName:work@dut.uw
+        |vpiActual:
+        \_logic_net: (work@dut.uw), line:19:50, endln:19:52
+      |vpiLowConn:
+      \_ref_obj: (work@dut.u_mid.uw), line:22:24, endln:22:26
+        |vpiParent:
+        \_port: (uw), line:16:44, endln:16:46
+        |vpiName:uw
+        |vpiFullName:work@dut.u_mid.uw
+        |vpiActual:
+        \_logic_net: (work@dut.u_mid.uw), line:16:44, endln:16:46
+      |vpiTypedef:
+      \_ref_typespec: (work@dut.u_mid.uw)
+        |vpiParent:
+        \_port: (uw), line:16:44, endln:16:46
+        |vpiFullName:work@dut.u_mid.uw
+        |vpiActual:
+        \_logic_typespec: , line:16:31, endln:16:43
+      |vpiInstance:
+      \_module_inst: work@mid (work@dut.u_mid), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:22:3, endln:22:41
+    |vpiPort:
+    \_port: (dw), line:16:48, endln:16:50
+      |vpiParent:
+      \_module_inst: work@mid (work@dut.u_mid), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:22:3, endln:22:41
+      |vpiName:dw
+      |vpiDirection:2
+      |vpiHighConn:
+      \_ref_obj: (work@dut.dw), line:22:36, endln:22:38
+        |vpiParent:
+        \_port: (dw), line:16:48, endln:16:50
+        |vpiName:dw
+        |vpiFullName:work@dut.dw
+        |vpiActual:
+        \_logic_net: (work@dut.dw), line:19:54, endln:19:56
+      |vpiLowConn:
+      \_ref_obj: (work@dut.u_mid.dw), line:22:33, endln:22:35
+        |vpiParent:
+        \_port: (dw), line:16:48, endln:16:50
+        |vpiName:dw
+        |vpiFullName:work@dut.u_mid.dw
+        |vpiActual:
+        \_logic_net: (work@dut.u_mid.dw), line:16:48, endln:16:50
+      |vpiTypedef:
+      \_ref_typespec: (work@dut.u_mid.dw)
+        |vpiParent:
+        \_port: (dw), line:16:48, endln:16:50
+        |vpiFullName:work@dut.u_mid.dw
+        |vpiActual:
+        \_logic_typespec: , line:16:31, endln:16:43
+      |vpiInstance:
+      \_module_inst: work@mid (work@dut.u_mid), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:22:3, endln:22:41
+    |vpiInterface:
+    \_interface_inst: work@bif (work@dut.u_mid.inp), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:22:0
+      |vpiParent:
+      \_module_inst: work@mid (work@dut.u_mid), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:22:3, endln:22:41
+      |vpiName:inp
+      |vpiFullName:work@dut.u_mid.inp
+      |vpiVariables:
+      \_logic_var: (work@dut.u_mid.inp.d), line:6:17, endln:6:18
+        |vpiParent:
+        \_interface_inst: work@bif (work@dut.u_mid.inp), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:22:0
+        |vpiTypespec:
+        \_ref_typespec: (work@dut.u_mid.inp.d)
+          |vpiParent:
+          \_logic_var: (work@dut.u_mid.inp.d), line:6:17, endln:6:18
+          |vpiFullName:work@dut.u_mid.inp.d
+          |vpiActual:
+          \_logic_typespec: , line:6:3, endln:6:16
+        |vpiName:d
+        |vpiFullName:work@dut.u_mid.inp.d
+        |vpiVisibility:1
+      |vpiVariables:
+      \_logic_var: (work@dut.u_mid.inp.u), line:6:27, endln:6:28
+        |vpiParent:
+        \_interface_inst: work@bif (work@dut.u_mid.inp), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:22:0
+        |vpiTypespec:
+        \_ref_typespec: (work@dut.u_mid.inp.u)
+          |vpiParent:
+          \_logic_var: (work@dut.u_mid.inp.u), line:6:27, endln:6:28
+          |vpiFullName:work@dut.u_mid.inp.u
+          |vpiActual:
+          \_logic_typespec: , line:5:62, endln:5:67
+        |vpiName:u
+        |vpiFullName:work@dut.u_mid.inp.u
+        |vpiVisibility:1
+      |vpiParamAssign:
+      \_param_assign: , line:5:31, endln:5:36
+        |vpiParent:
+        \_interface_inst: work@bif (work@dut.u_mid.inp), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:22:0
+        |vpiOverriden:1
+        |vpiRhs:
+        \_constant: , line:5:35, endln:5:36
+          |vpiParent:
+          \_param_assign: , line:5:31, endln:5:36
+          |vpiDecompile:16
+          |vpiSize:32
+          |UINT:16
+          |vpiTypespec:
+          \_ref_typespec: (work@dut.u_mid.inp)
+            |vpiParent:
+            \_constant: , line:5:35, endln:5:36
+            |vpiFullName:work@dut.u_mid.inp
+            |vpiActual:
+            \_int_typespec: , line:5:27, endln:5:30
+          |vpiConstType:9
+        |vpiLhs:
+        \_parameter: (work@dut.u_mid.inp.W), line:5:31, endln:5:32
+          |vpiParent:
+          \_param_assign: , line:5:31, endln:5:36
+          |UINT:8
+          |vpiTypespec:
+          \_ref_typespec: (work@dut.u_mid.inp.W)
+            |vpiParent:
+            \_parameter: (work@dut.u_mid.inp.W), line:5:31, endln:5:32
+            |vpiFullName:work@dut.u_mid.inp.W
+            |vpiActual:
+            \_int_typespec: , line:5:27, endln:5:30
+          |vpiSigned:1
+          |vpiName:W
+          |vpiFullName:work@dut.u_mid.inp.W
+      |vpiDefName:work@bif
+      |vpiModport:
+      \_modport: (s), line:7:11, endln:7:12
+        |vpiParent:
+        \_interface_inst: work@bif (work@dut.u_mid.inp), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:22:0
+        |vpiName:s
+        |vpiIODecl:
+        \_io_decl: (d), line:7:20, endln:7:21
+          |vpiParent:
+          \_modport: (s), line:7:11, endln:7:12
+          |vpiDirection:1
+          |vpiName:d
+          |vpiExpr:
+          \_logic_var: (work@dut.u_mid.inp.d), line:6:17, endln:6:18
+        |vpiIODecl:
+        \_io_decl: (u), line:7:29, endln:7:30
+          |vpiParent:
+          \_modport: (s), line:7:11, endln:7:12
+          |vpiDirection:1
+          |vpiName:u
+          |vpiExpr:
+          \_logic_var: (work@dut.u_mid.inp.u), line:6:27, endln:6:28
+        |vpiInterface:
+        \_interface_inst: work@bif (work@dut.u_mid.inp), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:22:0
+      |vpiPort:
+      \_port: (clk), line:5:82, endln:5:85
+        |vpiParent:
+        \_interface_inst: work@bif (work@dut.u_mid.inp), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:22:0
+        |vpiName:clk
+        |vpiDirection:1
+        |vpiLowConn:
+        \_ref_obj: (work@dut.u_mid.inp.clk), line:5:82, endln:5:85
+          |vpiParent:
+          \_port: (clk), line:5:82, endln:5:85
+          |vpiName:clk
+          |vpiFullName:work@dut.u_mid.inp.clk
+          |vpiActual:
+          \_logic_net: (work@dut.clk), line:19:25, endln:19:28
+        |vpiTypedef:
+        \_ref_typespec: (work@dut.u_mid.inp.clk)
+          |vpiParent:
+          \_port: (clk), line:5:82, endln:5:85
+          |vpiFullName:work@dut.u_mid.inp.clk
+          |vpiActual:
+          \_logic_typespec: , line:5:76, endln:5:81
+    |vpiModule:
+    \_module_inst: work@fifo (work@dut.u_mid.u_fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:3, endln:17:61
+      |vpiParent:
+      \_module_inst: work@mid (work@dut.u_mid), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:22:3, endln:22:41
+      |vpiName:u_fifo
+      |vpiFullName:work@dut.u_mid.u_fifo
+      |vpiParameter:
+      \_parameter: (work@dut.u_mid.u_fifo.DEPTH), line:10:29, endln:10:34
+        |vpiParent:
+        \_module_inst: work@fifo (work@dut.u_mid.u_fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:3, endln:17:61
+        |UINT:4
+        |vpiTypespec:
+        \_ref_typespec: (work@dut.u_mid.u_fifo.DEPTH)
+          |vpiParent:
+          \_parameter: (work@dut.u_mid.u_fifo.DEPTH), line:10:29, endln:10:34
+          |vpiFullName:work@dut.u_mid.u_fifo.DEPTH
+          |vpiActual:
+          \_int_typespec: , line:10:25, endln:10:28
+        |vpiSigned:1
+        |vpiName:DEPTH
+        |vpiFullName:work@dut.u_mid.u_fifo.DEPTH
+      |vpiParameter:
+      \_parameter: (work@dut.u_mid.u_fifo.USER_WIDTH), line:11:18, endln:11:28
+        |vpiParent:
+        \_module_inst: work@fifo (work@dut.u_mid.u_fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:3, endln:17:61
+        |vpiTypespec:
+        \_ref_typespec: (work@dut.u_mid.u_fifo.USER_WIDTH)
+          |vpiParent:
+          \_parameter: (work@dut.u_mid.u_fifo.USER_WIDTH), line:11:18, endln:11:28
+          |vpiFullName:work@dut.u_mid.u_fifo.USER_WIDTH
+          |vpiActual:
+          \_int_typespec: , line:11:14, endln:11:17
+        |vpiSigned:1
+        |vpiLocalParam:1
+        |vpiName:USER_WIDTH
+        |vpiFullName:work@dut.u_mid.u_fifo.USER_WIDTH
+      |vpiParameter:
+      \_parameter: (work@dut.u_mid.u_fifo.DW), line:12:18, endln:12:20
+        |vpiParent:
+        \_module_inst: work@fifo (work@dut.u_mid.u_fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:3, endln:17:61
+        |vpiTypespec:
+        \_ref_typespec: (work@dut.u_mid.u_fifo.DW)
+          |vpiParent:
+          \_parameter: (work@dut.u_mid.u_fifo.DW), line:12:18, endln:12:20
+          |vpiFullName:work@dut.u_mid.u_fifo.DW
+          |vpiActual:
+          \_int_typespec: , line:12:14, endln:12:17
+        |vpiSigned:1
+        |vpiLocalParam:1
+        |vpiName:DW
+        |vpiFullName:work@dut.u_mid.u_fifo.DW
+      |vpiParamAssign:
+      \_param_assign: , line:10:29, endln:10:38
+        |vpiParent:
+        \_module_inst: work@fifo (work@dut.u_mid.u_fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:3, endln:17:61
+        |vpiOverriden:1
+        |vpiRhs:
+        \_constant: , line:10:37, endln:10:38
+          |vpiParent:
+          \_param_assign: , line:10:29, endln:10:38
+          |vpiDecompile:8
+          |vpiSize:32
+          |UINT:8
+          |vpiTypespec:
+          \_ref_typespec: (work@dut.u_mid.u_fifo)
+            |vpiParent:
+            \_constant: , line:10:37, endln:10:38
+            |vpiFullName:work@dut.u_mid.u_fifo
+            |vpiActual:
+            \_int_typespec: , line:10:25, endln:10:28
+          |vpiConstType:9
+        |vpiLhs:
+        \_parameter: (work@dut.u_mid.u_fifo.DEPTH), line:10:29, endln:10:34
+      |vpiParamAssign:
+      \_param_assign: , line:11:18, endln:11:46
+        |vpiParent:
+        \_module_inst: work@fifo (work@dut.u_mid.u_fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:3, endln:17:61
+        |vpiRhs:
+        \_constant: , line:11:31, endln:11:46
+          |vpiParent:
+          \_param_assign: , line:11:18, endln:11:46
+          |vpiDecompile:7
+          |vpiSize:32
+          |UINT:7
+          |vpiTypespec:
+          \_ref_typespec: (work@dut.u_mid.u_fifo)
+            |vpiParent:
+            \_constant: , line:11:31, endln:11:46
+            |vpiFullName:work@dut.u_mid.u_fifo
+            |vpiActual:
+            \_int_typespec: , line:11:14, endln:11:17
+          |vpiConstType:9
+        |vpiLhs:
+        \_parameter: (work@dut.u_mid.u_fifo.USER_WIDTH), line:11:18, endln:11:28
+      |vpiParamAssign:
+      \_param_assign: , line:12:18, endln:12:38
+        |vpiParent:
+        \_module_inst: work@fifo (work@dut.u_mid.u_fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:3, endln:17:61
+        |vpiRhs:
+        \_constant: , line:12:23, endln:12:38
+          |vpiParent:
+          \_param_assign: , line:12:18, endln:12:38
+          |vpiDecompile:16
+          |vpiSize:32
+          |UINT:16
+          |vpiTypespec:
+          \_ref_typespec: (work@dut.u_mid.u_fifo)
+            |vpiParent:
+            \_constant: , line:12:23, endln:12:38
+            |vpiFullName:work@dut.u_mid.u_fifo
+            |vpiActual:
+            \_int_typespec: , line:12:14, endln:12:17
+          |vpiConstType:9
+        |vpiLhs:
+        \_parameter: (work@dut.u_mid.u_fifo.DW), line:12:18, endln:12:20
+      |vpiDefName:work@fifo
+      |vpiDefFile:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv
+      |vpiDefLineNo:10
+      |vpiNet:
+      \_logic_net: (work@dut.u_mid.u_fifo.uw), line:10:75, endln:10:77
+        |vpiParent:
+        \_module_inst: work@fifo (work@dut.u_mid.u_fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:3, endln:17:61
+        |vpiTypespec:
+        \_ref_typespec: (work@dut.u_mid.u_fifo.uw)
+          |vpiParent:
+          \_logic_net: (work@dut.u_mid.u_fifo.uw), line:10:75, endln:10:77
+          |vpiFullName:work@dut.u_mid.u_fifo.uw
+          |vpiActual:
+          \_logic_typespec: , line:10:62, endln:10:74
+        |vpiName:uw
+        |vpiFullName:work@dut.u_mid.u_fifo.uw
+        |vpiNetType:36
+      |vpiNet:
+      \_logic_net: (work@dut.u_mid.u_fifo.dw), line:10:99, endln:10:101
+        |vpiParent:
+        \_module_inst: work@fifo (work@dut.u_mid.u_fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:3, endln:17:61
+        |vpiTypespec:
+        \_ref_typespec: (work@dut.u_mid.u_fifo.dw)
+          |vpiParent:
+          \_logic_net: (work@dut.u_mid.u_fifo.dw), line:10:99, endln:10:101
+          |vpiFullName:work@dut.u_mid.u_fifo.dw
+          |vpiActual:
+          \_logic_typespec: , line:10:86, endln:10:98
+        |vpiName:dw
+        |vpiFullName:work@dut.u_mid.u_fifo.dw
+        |vpiNetType:36
+      |vpiInstance:
+      \_module_inst: work@mid (work@dut.u_mid), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:22:3, endln:22:41
+      |vpiPort:
+      \_port: (s_axis), line:10:47, endln:10:53
+        |vpiParent:
+        \_module_inst: work@fifo (work@dut.u_mid.u_fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:3, endln:17:61
+        |vpiName:s_axis
+        |vpiDirection:3
+        |vpiHighConn:
+        \_ref_obj: (work@dut.u_mid.inp), line:17:37, endln:17:40
+          |vpiParent:
+          \_port: (s_axis), line:10:47, endln:10:53
+          |vpiName:inp
+          |vpiFullName:work@dut.u_mid.inp
+          |vpiActual:
+          \_interface_inst: work@bif (work@dut.u_mid.inp), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:22:0
+        |vpiLowConn:
+        \_ref_obj: (work@dut.u_mid.u_fifo.s_axis), line:17:30, endln:17:36
+          |vpiParent:
+          \_port: (s_axis), line:10:47, endln:10:53
+          |vpiFullName:work@dut.u_mid.u_fifo.s_axis
+          |vpiActual:
+          \_modport: (s), line:7:11, endln:7:12
+        |vpiTypedef:
+        \_ref_typespec: (work@dut.u_mid.u_fifo.s_axis)
+          |vpiParent:
+          \_port: (s_axis), line:10:47, endln:10:53
+          |vpiFullName:work@dut.u_mid.u_fifo.s_axis
+          |vpiActual:
+          \_interface_typespec: (s), line:10:45, endln:10:46
+        |vpiInstance:
+        \_module_inst: work@fifo (work@dut.u_mid.u_fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:3, endln:17:61
+      |vpiPort:
+      \_port: (uw), line:10:75, endln:10:77
+        |vpiParent:
+        \_module_inst: work@fifo (work@dut.u_mid.u_fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:3, endln:17:61
+        |vpiName:uw
+        |vpiDirection:2
+        |vpiHighConn:
+        \_ref_obj: (work@dut.u_mid.uw), line:17:47, endln:17:49
+          |vpiParent:
+          \_port: (uw), line:10:75, endln:10:77
+          |vpiName:uw
+          |vpiFullName:work@dut.u_mid.uw
+          |vpiActual:
+          \_logic_net: (work@dut.u_mid.uw), line:16:44, endln:16:46
+        |vpiLowConn:
+        \_ref_obj: (work@dut.u_mid.u_fifo.uw), line:17:44, endln:17:46
+          |vpiParent:
+          \_port: (uw), line:10:75, endln:10:77
+          |vpiName:uw
+          |vpiFullName:work@dut.u_mid.u_fifo.uw
+          |vpiActual:
+          \_logic_net: (work@dut.u_mid.u_fifo.uw), line:10:75, endln:10:77
+        |vpiTypedef:
+        \_ref_typespec: (work@dut.u_mid.u_fifo.uw)
+          |vpiParent:
+          \_port: (uw), line:10:75, endln:10:77
+          |vpiFullName:work@dut.u_mid.u_fifo.uw
+          |vpiActual:
+          \_logic_typespec: , line:10:62, endln:10:74
+        |vpiInstance:
+        \_module_inst: work@fifo (work@dut.u_mid.u_fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:3, endln:17:61
+      |vpiPort:
+      \_port: (dw), line:10:99, endln:10:101
+        |vpiParent:
+        \_module_inst: work@fifo (work@dut.u_mid.u_fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:3, endln:17:61
+        |vpiName:dw
+        |vpiDirection:2
+        |vpiHighConn:
+        \_ref_obj: (work@dut.u_mid.dw), line:17:56, endln:17:58
+          |vpiParent:
+          \_port: (dw), line:10:99, endln:10:101
+          |vpiName:dw
+          |vpiFullName:work@dut.u_mid.dw
+          |vpiActual:
+          \_logic_net: (work@dut.u_mid.dw), line:16:48, endln:16:50
+        |vpiLowConn:
+        \_ref_obj: (work@dut.u_mid.u_fifo.dw), line:17:53, endln:17:55
+          |vpiParent:
+          \_port: (dw), line:10:99, endln:10:101
+          |vpiName:dw
+          |vpiFullName:work@dut.u_mid.u_fifo.dw
+          |vpiActual:
+          \_logic_net: (work@dut.u_mid.u_fifo.dw), line:10:99, endln:10:101
+        |vpiTypedef:
+        \_ref_typespec: (work@dut.u_mid.u_fifo.dw)
+          |vpiParent:
+          \_port: (dw), line:10:99, endln:10:101
+          |vpiFullName:work@dut.u_mid.u_fifo.dw
+          |vpiActual:
+          \_logic_typespec: , line:10:86, endln:10:98
+        |vpiInstance:
+        \_module_inst: work@fifo (work@dut.u_mid.u_fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:3, endln:17:61
+      |vpiInterface:
+      \_interface_inst: work@bif (work@dut.u_mid.u_fifo.s_axis), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:0
+        |vpiParent:
+        \_module_inst: work@fifo (work@dut.u_mid.u_fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:3, endln:17:61
+        |vpiName:s_axis
+        |vpiFullName:work@dut.u_mid.u_fifo.s_axis
+        |vpiVariables:
+        \_logic_var: (work@dut.u_mid.u_fifo.s_axis.d), line:6:17, endln:6:18
+          |vpiParent:
+          \_interface_inst: work@bif (work@dut.u_mid.u_fifo.s_axis), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:0
+          |vpiTypespec:
+          \_ref_typespec: (work@dut.u_mid.u_fifo.s_axis.d)
+            |vpiParent:
+            \_logic_var: (work@dut.u_mid.u_fifo.s_axis.d), line:6:17, endln:6:18
+            |vpiFullName:work@dut.u_mid.u_fifo.s_axis.d
+            |vpiActual:
+            \_logic_typespec: , line:6:3, endln:6:16
+          |vpiName:d
+          |vpiFullName:work@dut.u_mid.u_fifo.s_axis.d
+          |vpiVisibility:1
+        |vpiVariables:
+        \_logic_var: (work@dut.u_mid.u_fifo.s_axis.u), line:6:27, endln:6:28
+          |vpiParent:
+          \_interface_inst: work@bif (work@dut.u_mid.u_fifo.s_axis), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:0
+          |vpiTypespec:
+          \_ref_typespec: (work@dut.u_mid.u_fifo.s_axis.u)
+            |vpiParent:
+            \_logic_var: (work@dut.u_mid.u_fifo.s_axis.u), line:6:27, endln:6:28
+            |vpiFullName:work@dut.u_mid.u_fifo.s_axis.u
+            |vpiActual:
+            \_logic_typespec: , line:5:62, endln:5:67
+          |vpiName:u
+          |vpiFullName:work@dut.u_mid.u_fifo.s_axis.u
+          |vpiVisibility:1
+        |vpiParamAssign:
+        \_param_assign: , line:5:31, endln:5:36
+          |vpiParent:
+          \_interface_inst: work@bif (work@dut.u_mid.u_fifo.s_axis), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:0
+          |vpiOverriden:1
+          |vpiRhs:
+          \_constant: , line:5:35, endln:5:36
+            |vpiParent:
+            \_param_assign: , line:5:31, endln:5:36
+            |vpiDecompile:16
+            |vpiSize:32
+            |UINT:16
+            |vpiTypespec:
+            \_ref_typespec: (work@dut.u_mid.u_fifo.s_axis)
+              |vpiParent:
+              \_constant: , line:5:35, endln:5:36
+              |vpiFullName:work@dut.u_mid.u_fifo.s_axis
+              |vpiActual:
+              \_int_typespec: , line:5:27, endln:5:30
+            |vpiConstType:9
+          |vpiLhs:
+          \_parameter: (work@dut.u_mid.u_fifo.s_axis.W), line:5:31, endln:5:32
+            |vpiParent:
+            \_param_assign: , line:5:31, endln:5:36
+            |UINT:8
+            |vpiTypespec:
+            \_ref_typespec: (work@dut.u_mid.u_fifo.s_axis.W)
+              |vpiParent:
+              \_parameter: (work@dut.u_mid.u_fifo.s_axis.W), line:5:31, endln:5:32
+              |vpiFullName:work@dut.u_mid.u_fifo.s_axis.W
+              |vpiActual:
+              \_int_typespec: , line:5:27, endln:5:30
+            |vpiSigned:1
+            |vpiName:W
+            |vpiFullName:work@dut.u_mid.u_fifo.s_axis.W
+        |vpiDefName:work@bif
+        |vpiModport:
+        \_modport: (s), line:7:11, endln:7:12
+          |vpiParent:
+          \_interface_inst: work@bif (work@dut.u_mid.u_fifo.s_axis), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:0
+          |vpiName:s
+          |vpiIODecl:
+          \_io_decl: (d), line:7:20, endln:7:21
+            |vpiParent:
+            \_modport: (s), line:7:11, endln:7:12
+            |vpiDirection:1
+            |vpiName:d
+            |vpiExpr:
+            \_logic_var: (work@dut.u_mid.u_fifo.s_axis.d), line:6:17, endln:6:18
+          |vpiIODecl:
+          \_io_decl: (u), line:7:29, endln:7:30
+            |vpiParent:
+            \_modport: (s), line:7:11, endln:7:12
+            |vpiDirection:1
+            |vpiName:u
+            |vpiExpr:
+            \_logic_var: (work@dut.u_mid.u_fifo.s_axis.u), line:6:27, endln:6:28
+          |vpiInterface:
+          \_interface_inst: work@bif (work@dut.u_mid.u_fifo.s_axis), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:0
+        |vpiPort:
+        \_port: (clk), line:5:82, endln:5:85
+          |vpiParent:
+          \_interface_inst: work@bif (work@dut.u_mid.u_fifo.s_axis), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:0
+          |vpiName:clk
+          |vpiDirection:1
+          |vpiLowConn:
+          \_ref_obj: (work@dut.u_mid.u_fifo.s_axis.clk), line:5:82, endln:5:85
+            |vpiParent:
+            \_port: (clk), line:5:82, endln:5:85
+            |vpiName:clk
+            |vpiFullName:work@dut.u_mid.u_fifo.s_axis.clk
+            |vpiActual:
+            \_logic_net: (work@dut.clk), line:19:25, endln:19:28
+          |vpiTypedef:
+          \_ref_typespec: (work@dut.u_mid.u_fifo.s_axis.clk)
+            |vpiParent:
+            \_port: (clk), line:5:82, endln:5:85
+            |vpiFullName:work@dut.u_mid.u_fifo.s_axis.clk
+            |vpiActual:
+            \_logic_typespec: , line:5:76, endln:5:81
+      |vpiContAssign:
+      \_cont_assign: , line:13:10, endln:13:25
+        |vpiParent:
+        \_module_inst: work@fifo (work@dut.u_mid.u_fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:3, endln:17:61
+        |vpiRhs:
+        \_constant: , line:11:31, endln:11:46
+          |vpiParent:
+          \_cont_assign: , line:13:10, endln:13:25
+          |vpiDecompile:7
+          |vpiSize:32
+          |UINT:7
+          |vpiTypespec:
+          \_ref_typespec: (work@dut.u_mid.u_fifo)
+            |vpiParent:
+            \_constant: , line:11:31, endln:11:46
+            |vpiFullName:work@dut.u_mid.u_fifo
+            |vpiActual:
+            \_int_typespec: , line:11:14, endln:11:17
+          |vpiConstType:9
+        |vpiLhs:
+        \_ref_obj: (work@dut.u_mid.u_fifo.uw), line:13:10, endln:13:12
+          |vpiParent:
+          \_cont_assign: , line:13:10, endln:13:25
+          |vpiName:uw
+          |vpiFullName:work@dut.u_mid.u_fifo.uw
+          |vpiActual:
+          \_logic_net: (work@dut.u_mid.u_fifo.uw), line:10:75, endln:10:77
+      |vpiContAssign:
+      \_cont_assign: , line:14:10, endln:14:17
+        |vpiParent:
+        \_module_inst: work@fifo (work@dut.u_mid.u_fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:3, endln:17:61
+        |vpiRhs:
+        \_constant: , line:12:23, endln:12:38
+          |vpiParent:
+          \_cont_assign: , line:14:10, endln:14:17
+          |vpiDecompile:16
+          |vpiSize:32
+          |UINT:16
+          |vpiTypespec:
+          \_ref_typespec: (work@dut.u_mid.u_fifo)
+            |vpiParent:
+            \_constant: , line:12:23, endln:12:38
+            |vpiFullName:work@dut.u_mid.u_fifo
+            |vpiActual:
+            \_int_typespec: , line:12:14, endln:12:17
+          |vpiConstType:9
+        |vpiLhs:
+        \_ref_obj: (work@dut.u_mid.u_fifo.dw), line:14:10, endln:14:12
+          |vpiParent:
+          \_cont_assign: , line:14:10, endln:14:17
+          |vpiName:dw
+          |vpiFullName:work@dut.u_mid.u_fifo.dw
+          |vpiActual:
+          \_logic_net: (work@dut.u_mid.u_fifo.dw), line:10:99, endln:10:101
+\_weaklyReferenced:
+\_int_typespec: , line:5:27, endln:5:30
+  |vpiParent:
+  \_parameter: (work@bif.W), line:5:31, endln:5:32
+  |vpiSigned:1
+\_logic_typespec: , line:5:62, endln:5:67
+  |vpiParent:
+  \_type_parameter: (work@bif.user_t), line:5:53, endln:5:59
+\_logic_typespec: , line:20:27, endln:20:32
+  |vpiParent:
+  \_typespec_member: (a), line:20:33, endln:20:34
+\_logic_typespec: , line:20:36, endln:20:47
+  |vpiParent:
+  \_typespec_member: (b), line:20:48, endln:20:49
+  |vpiRange:
+  \_range: , line:20:42, endln:20:47
+    |vpiParent:
+    \_logic_typespec: , line:20:36, endln:20:47
+    |vpiLeftRange:
+    \_constant: , line:20:43, endln:20:44
+      |vpiParent:
+      \_range: , line:20:42, endln:20:47
+      |vpiDecompile:5
+      |vpiSize:64
+      |UINT:5
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:20:45, endln:20:46
+      |vpiParent:
+      \_range: , line:20:42, endln:20:47
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_int_typespec: , line:10:25, endln:10:28
+  |vpiParent:
+  \_parameter: (work@fifo.DEPTH), line:10:29, endln:10:34
+  |vpiSigned:1
+\_int_typespec: , line:11:14, endln:11:17
+  |vpiParent:
+  \_parameter: (work@fifo.USER_WIDTH), line:11:18, endln:11:28
+  |vpiSigned:1
+\_int_typespec: , line:12:14, endln:12:17
+  |vpiParent:
+  \_parameter: (work@fifo.DW), line:12:18, endln:12:20
+  |vpiSigned:1
+\_logic_typespec: , line:19:19, endln:19:24
+\_logic_typespec: , line:19:37, endln:19:49
+  |vpiRange:
+  \_range: , line:19:43, endln:19:49
+    |vpiParent:
+    \_logic_typespec: , line:19:37, endln:19:49
+    |vpiLeftRange:
+    \_constant: , line:19:44, endln:19:46
+      |vpiParent:
+      \_range: , line:19:43, endln:19:49
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:19:47, endln:19:48
+      |vpiParent:
+      \_range: , line:19:43, endln:19:49
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:19:19, endln:19:24
+  |vpiParent:
+  \_logic_net: (work@dut.clk), line:19:25, endln:19:28
+\_logic_typespec: , line:19:37, endln:19:49
+  |vpiParent:
+  \_logic_net: (work@dut.dw), line:19:54, endln:19:56
+  |vpiRange:
+  \_range: , line:19:43, endln:19:49
+    |vpiParent:
+    \_logic_typespec: , line:19:37, endln:19:49
+    |vpiLeftRange:
+    \_constant: , line:19:44, endln:19:46
+      |vpiParent:
+      \_range: , line:19:43, endln:19:49
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:19:47, endln:19:48
+      |vpiParent:
+      \_range: , line:19:43, endln:19:49
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_struct_typespec: (tu_t), line:20:11, endln:20:52
+  |vpiParent:
+  \_type_parameter: (work@dut.b.user_t)
+  |vpiName:tu_t
+  |vpiPacked:1
+  |vpiTypespecMember:
+  \_typespec_member: (a), line:20:33, endln:20:34
+    |vpiParent:
+    \_struct_typespec: (tu_t), line:20:11, endln:20:52
+    |vpiName:a
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.b.user_t.tu_t.a)
+      |vpiParent:
+      \_typespec_member: (a), line:20:33, endln:20:34
+      |vpiFullName:work@dut.b.user_t.tu_t.a
+      |vpiActual:
+      \_logic_typespec: , line:20:27, endln:20:32
+    |vpiRefFile:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv
+    |vpiRefLineNo:20
+    |vpiRefColumnNo:27
+    |vpiRefEndLineNo:20
+    |vpiRefEndColumnNo:32
+  |vpiTypespecMember:
+  \_typespec_member: (b), line:20:48, endln:20:49
+    |vpiParent:
+    \_struct_typespec: (tu_t), line:20:11, endln:20:52
+    |vpiName:b
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.b.user_t.tu_t.b)
+      |vpiParent:
+      \_typespec_member: (b), line:20:48, endln:20:49
+      |vpiFullName:work@dut.b.user_t.tu_t.b
+      |vpiActual:
+      \_logic_typespec: , line:20:36, endln:20:47
+    |vpiRefFile:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv
+    |vpiRefLineNo:20
+    |vpiRefColumnNo:36
+    |vpiRefEndLineNo:20
+    |vpiRefEndColumnNo:47
+\_logic_typespec: , line:20:27, endln:20:32
+  |vpiParent:
+  \_ref_typespec: (work@dut.b.user_t.tu_t.a)
+\_logic_typespec: , line:20:36, endln:20:47
+  |vpiParent:
+  \_ref_typespec: (work@dut.b.user_t.tu_t.b)
+  |vpiRange:
+  \_range: , line:20:42, endln:20:47
+    |vpiParent:
+    \_logic_typespec: , line:20:36, endln:20:47
+    |vpiLeftRange:
+    \_constant: , line:20:43, endln:20:44
+      |vpiParent:
+      \_range: , line:20:42, endln:20:47
+      |vpiDecompile:5
+      |vpiSize:64
+      |UINT:5
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:20:45, endln:20:46
+      |vpiParent:
+      \_range: , line:20:42, endln:20:47
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:5:76, endln:5:81
+\_logic_typespec: , line:5:76, endln:5:81
+  |vpiParent:
+  \_logic_net: (work@dut.b.clk), line:5:82, endln:5:85
+\_logic_typespec: , line:6:3, endln:6:16
+  |vpiParent:
+  \_logic_var: (work@dut.b.d), line:6:17, endln:6:18
+  |vpiRange:
+  \_range: , line:6:9, endln:6:16
+    |vpiParent:
+    \_logic_typespec: , line:6:3, endln:6:16
+    |vpiLeftRange:
+    \_constant: , line:6:10, endln:6:11
+      |vpiParent:
+      \_range: , line:6:9, endln:6:16
+      |vpiDecompile:15
+      |vpiSize:64
+      |INT:15
+      |vpiConstType:7
+    |vpiRightRange:
+    \_constant: , line:6:14, endln:6:15
+      |vpiParent:
+      \_range: , line:6:9, endln:6:16
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_interface_typespec: (s), line:16:17, endln:16:18
+  |vpiParent:
+  \_interface_typespec: (bif), line:16:13, endln:16:16
+  |vpiName:s
+  |vpiIsModPort:1
+\_interface_typespec: (bif), line:16:13, endln:16:16
+  |vpiName:bif
+\_int_typespec: , line:5:27, endln:5:30
+  |vpiParent:
+  \_ref_typespec: (work@dut.u_mid.inp)
+  |vpiSigned:1
+\_int_typespec: , line:5:27, endln:5:30
+  |vpiParent:
+  \_ref_typespec: (work@dut.u_mid.inp.W)
+  |vpiSigned:1
+\_logic_typespec: , line:5:76, endln:5:81
+\_logic_typespec: , line:6:3, endln:6:16
+  |vpiParent:
+  \_logic_var: (work@dut.u_mid.inp.d), line:6:17, endln:6:18
+  |vpiRange:
+  \_range: , line:6:9, endln:6:16
+    |vpiParent:
+    \_logic_typespec: , line:6:3, endln:6:16
+    |vpiLeftRange:
+    \_constant: , line:6:10, endln:6:11
+      |vpiParent:
+      \_range: , line:6:9, endln:6:16
+      |vpiDecompile:15
+      |vpiSize:64
+      |INT:15
+      |vpiConstType:7
+    |vpiRightRange:
+    \_constant: , line:6:14, endln:6:15
+      |vpiParent:
+      \_range: , line:6:9, endln:6:16
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:16:31, endln:16:43
+  |vpiRange:
+  \_range: , line:16:37, endln:16:43
+    |vpiParent:
+    \_logic_typespec: , line:16:31, endln:16:43
+    |vpiLeftRange:
+    \_constant: , line:16:38, endln:16:40
+      |vpiParent:
+      \_range: , line:16:37, endln:16:43
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:16:41, endln:16:42
+      |vpiParent:
+      \_range: , line:16:37, endln:16:43
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:16:31, endln:16:43
+  |vpiParent:
+  \_logic_net: (work@dut.u_mid.dw), line:16:48, endln:16:50
+  |vpiRange:
+  \_range: , line:16:37, endln:16:43
+    |vpiParent:
+    \_logic_typespec: , line:16:31, endln:16:43
+    |vpiLeftRange:
+    \_constant: , line:16:38, endln:16:40
+      |vpiParent:
+      \_range: , line:16:37, endln:16:43
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:16:41, endln:16:42
+      |vpiParent:
+      \_range: , line:16:37, endln:16:43
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_interface_typespec: (s), line:10:45, endln:10:46
+  |vpiParent:
+  \_interface_typespec: (bif), line:10:41, endln:10:44
+  |vpiName:s
+  |vpiIsModPort:1
+\_interface_typespec: (bif), line:10:41, endln:10:44
+  |vpiName:bif
+\_int_typespec: , line:5:27, endln:5:30
+  |vpiParent:
+  \_ref_typespec: (work@dut.u_mid.u_fifo.s_axis)
+  |vpiSigned:1
+\_int_typespec: , line:5:27, endln:5:30
+  |vpiParent:
+  \_ref_typespec: (work@dut.u_mid.u_fifo.s_axis.W)
+  |vpiSigned:1
+\_logic_typespec: , line:5:76, endln:5:81
+\_logic_typespec: , line:6:3, endln:6:16
+  |vpiParent:
+  \_logic_var: (work@dut.u_mid.u_fifo.s_axis.d), line:6:17, endln:6:18
+  |vpiRange:
+  \_range: , line:6:9, endln:6:16
+    |vpiParent:
+    \_logic_typespec: , line:6:3, endln:6:16
+    |vpiLeftRange:
+    \_constant: , line:6:10, endln:6:11
+      |vpiParent:
+      \_range: , line:6:9, endln:6:16
+      |vpiDecompile:15
+      |vpiSize:64
+      |INT:15
+      |vpiConstType:7
+    |vpiRightRange:
+    \_constant: , line:6:14, endln:6:15
+      |vpiParent:
+      \_range: , line:6:9, endln:6:16
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:10:62, endln:10:74
+  |vpiRange:
+  \_range: , line:10:68, endln:10:74
+    |vpiParent:
+    \_logic_typespec: , line:10:62, endln:10:74
+    |vpiLeftRange:
+    \_constant: , line:10:69, endln:10:71
+      |vpiParent:
+      \_range: , line:10:68, endln:10:74
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:10:72, endln:10:73
+      |vpiParent:
+      \_range: , line:10:68, endln:10:74
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:10:86, endln:10:98
+  |vpiRange:
+  \_range: , line:10:92, endln:10:98
+    |vpiParent:
+    \_logic_typespec: , line:10:86, endln:10:98
+    |vpiLeftRange:
+    \_constant: , line:10:93, endln:10:95
+      |vpiParent:
+      \_range: , line:10:92, endln:10:98
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:10:96, endln:10:97
+      |vpiParent:
+      \_range: , line:10:92, endln:10:98
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:10:62, endln:10:74
+  |vpiRange:
+  \_range: , line:10:68, endln:10:74
+    |vpiParent:
+    \_logic_typespec: , line:10:62, endln:10:74
+    |vpiLeftRange:
+    \_constant: , line:10:69, endln:10:71
+      |vpiParent:
+      \_range: , line:10:68, endln:10:74
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:10:72, endln:10:73
+      |vpiParent:
+      \_range: , line:10:68, endln:10:74
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:10:86, endln:10:98
+  |vpiRange:
+  \_range: , line:10:92, endln:10:98
+    |vpiParent:
+    \_logic_typespec: , line:10:86, endln:10:98
+    |vpiLeftRange:
+    \_constant: , line:10:93, endln:10:95
+      |vpiParent:
+      \_range: , line:10:92, endln:10:98
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:10:96, endln:10:97
+      |vpiParent:
+      \_range: , line:10:92, endln:10:98
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:6:3, endln:6:16
+  |vpiRange:
+  \_range: , line:6:9, endln:6:16
+    |vpiParent:
+    \_logic_typespec: , line:6:3, endln:6:16
+    |vpiLeftRange:
+    \_operation: , line:6:10, endln:6:13
+      |vpiParent:
+      \_range: , line:6:9, endln:6:16
+      |vpiOpType:11
+      |vpiOperand:
+      \_ref_obj: (W), line:6:10, endln:6:11
+        |vpiParent:
+        \_operation: , line:6:10, endln:6:13
+        |vpiName:W
+      |vpiOperand:
+      \_constant: , line:6:12, endln:6:13
+        |vpiParent:
+        \_operation: , line:6:10, endln:6:13
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:14, endln:6:15
+      |vpiParent:
+      \_range: , line:6:9, endln:6:16
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:19:19, endln:19:24
+\_logic_typespec: , line:19:37, endln:19:49
+  |vpiRange:
+  \_range: , line:19:43, endln:19:49
+    |vpiParent:
+    \_logic_typespec: , line:19:37, endln:19:49
+    |vpiLeftRange:
+    \_constant: , line:19:44, endln:19:46
+      |vpiParent:
+      \_range: , line:19:43, endln:19:49
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:19:47, endln:19:48
+      |vpiParent:
+      \_range: , line:19:43, endln:19:49
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:19:37, endln:19:49
+  |vpiRange:
+  \_range: , line:19:43, endln:19:49
+    |vpiParent:
+    \_logic_typespec: , line:19:37, endln:19:49
+    |vpiLeftRange:
+    \_constant: , line:19:44, endln:19:46
+      |vpiParent:
+      \_range: , line:19:43, endln:19:49
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:19:47, endln:19:48
+      |vpiParent:
+      \_range: , line:19:43, endln:19:49
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_interface_typespec: (s), line:10:45, endln:10:46
+  |vpiParent:
+  \_interface_typespec: (bif), line:10:41, endln:10:44
+  |vpiName:s
+  |vpiIsModPort:1
+\_interface_typespec: (bif), line:10:41, endln:10:44
+  |vpiName:bif
+\_logic_typespec: , line:10:62, endln:10:74
+  |vpiRange:
+  \_range: , line:10:68, endln:10:74
+    |vpiParent:
+    \_logic_typespec: , line:10:62, endln:10:74
+    |vpiLeftRange:
+    \_constant: , line:10:69, endln:10:71
+      |vpiParent:
+      \_range: , line:10:68, endln:10:74
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:10:72, endln:10:73
+      |vpiParent:
+      \_range: , line:10:68, endln:10:74
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:10:86, endln:10:98
+  |vpiRange:
+  \_range: , line:10:92, endln:10:98
+    |vpiParent:
+    \_logic_typespec: , line:10:86, endln:10:98
+    |vpiLeftRange:
+    \_constant: , line:10:93, endln:10:95
+      |vpiParent:
+      \_range: , line:10:92, endln:10:98
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:10:96, endln:10:97
+      |vpiParent:
+      \_range: , line:10:92, endln:10:98
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_interface_typespec: (s), line:16:17, endln:16:18
+  |vpiParent:
+  \_interface_typespec: (bif), line:16:13, endln:16:16
+  |vpiName:s
+  |vpiIsModPort:1
+\_interface_typespec: (bif), line:16:13, endln:16:16
+  |vpiName:bif
+\_logic_typespec: , line:16:31, endln:16:43
+  |vpiRange:
+  \_range: , line:16:37, endln:16:43
+    |vpiParent:
+    \_logic_typespec: , line:16:31, endln:16:43
+    |vpiLeftRange:
+    \_constant: , line:16:38, endln:16:40
+      |vpiParent:
+      \_range: , line:16:37, endln:16:43
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:16:41, endln:16:42
+      |vpiParent:
+      \_range: , line:16:37, endln:16:43
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:16:31, endln:16:43
+  |vpiRange:
+  \_range: , line:16:37, endln:16:43
+    |vpiParent:
+    \_logic_typespec: , line:16:31, endln:16:43
+    |vpiLeftRange:
+    \_constant: , line:16:38, endln:16:40
+      |vpiParent:
+      \_range: , line:16:37, endln:16:43
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:16:41, endln:16:42
+      |vpiParent:
+      \_range: , line:16:37, endln:16:43
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_int_typespec: , line:5:27, endln:5:30
+  |vpiParent:
+  \_ref_typespec: (work@dut.b.W)
+  |vpiSigned:1
+\_int_typespec: , line:10:25, endln:10:28
+  |vpiParent:
+  \_ref_typespec: (work@dut.u_mid.u_fifo.DEPTH)
+  |vpiSigned:1
+\_int_typespec: , line:11:14, endln:11:17
+  |vpiParent:
+  \_ref_typespec: (work@dut.u_mid.u_fifo.USER_WIDTH)
+  |vpiSigned:1
+\_int_typespec: , line:12:14, endln:12:17
+  |vpiParent:
+  \_ref_typespec: (work@dut.u_mid.u_fifo.DW)
+  |vpiSigned:1
+\_cont_assign: , line:13:10, endln:13:25
+  |vpiParent:
+  \_module_inst: work@fifo (work@dut.u_mid.u_fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:3, endln:17:61
+  |vpiRhs:
+  \_constant: , line:11:31, endln:11:46
+  |vpiLhs:
+  \_ref_obj: (work@dut.u_mid.u_fifo.uw), line:13:10, endln:13:12
+    |vpiParent:
+    \_cont_assign: , line:13:10, endln:13:25
+    |vpiName:uw
+    |vpiFullName:work@dut.u_mid.u_fifo.uw
+    |vpiActual:
+    \_logic_net: (work@fifo.uw), line:10:75, endln:10:77
+\_int_typespec: , line:11:14, endln:11:17
+  |vpiParent:
+  \_ref_typespec: (work@dut.u_mid.u_fifo)
+  |vpiSigned:1
+\_cont_assign: , line:14:10, endln:14:17
+  |vpiParent:
+  \_module_inst: work@fifo (work@dut.u_mid.u_fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:3, endln:17:61
+  |vpiRhs:
+  \_constant: , line:12:23, endln:12:38
+  |vpiLhs:
+  \_ref_obj: (work@dut.u_mid.u_fifo.dw), line:14:10, endln:14:12
+    |vpiParent:
+    \_cont_assign: , line:14:10, endln:14:17
+    |vpiName:dw
+    |vpiFullName:work@dut.u_mid.u_fifo.dw
+    |vpiActual:
+    \_logic_net: (work@fifo.dw), line:10:99, endln:10:101
+\_int_typespec: , line:12:14, endln:12:17
+  |vpiParent:
+  \_ref_typespec: (work@dut.u_mid.u_fifo)
+  |vpiSigned:1
+===================
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 4
+[   NOTE] : 5
+
+============================== Begin RoundTrip Results ==============================
+[roundtrip]: ${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv | ${SURELOG_DIR}/build/regression/BitsIfaceTypeParamMember/roundtrip/dut_000.sv | 10 | 23 |
+============================== End RoundTrip Results ==============================
