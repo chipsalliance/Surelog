@@ -1,0 +1,1 @@
+-parse -mt 0 -d uhdm -elabuhdm -nobuiltin dut.sv
