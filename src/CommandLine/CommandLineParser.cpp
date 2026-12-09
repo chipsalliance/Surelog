@@ -25,6 +25,7 @@
 
 #include <time.h>
 
+#include <algorithm>
 #include <cctype>
 #include <cstdint>
 #include <filesystem>
@@ -116,6 +117,7 @@ static const std::initializer_list<std::string_view> helpText = {
     "                        default is .v+.sv",
     "  <file>.v              Verilog File",
     "  <file>.sv             SystemVerilog File",
+    "  <file>.vhd, .vhdl     VHDL File (VHDL-2019; parsed only for now)",
     "  +liborder             Lib Order option (ignored)",
     "  +librescan            Lib Rescan option (ignored)",
     "  +libverbose           Lib Verbose option (ignored)",
@@ -1539,6 +1541,15 @@ bool CommandLineParser::checkCommandLine_() {
 
 bool CommandLineParser::isSVFile(PathId fileId) const {
   return fileId && (m_svSourceFiles.find(fileId) != m_svSourceFiles.end());
+}
+
+bool CommandLineParser::isVhdlFile(PathId fileId) const {
+  if (!fileId) return false;
+  std::string ext =
+      fs::path(FileSystem::getInstance()->toPath(fileId)).extension().string();
+  std::transform(ext.begin(), ext.end(), ext.begin(),
+                 [](unsigned char c) { return std::tolower(c); });
+  return (ext == ".vhd") || (ext == ".vhdl");
 }
 
 bool CommandLineParser::prepareCompilation_(int32_t argc, const char** argv) {

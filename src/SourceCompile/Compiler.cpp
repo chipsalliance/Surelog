@@ -64,6 +64,7 @@
 #include "Surelog/SourceCompile/CompileSourceFile.h"
 #include "Surelog/SourceCompile/ParseFile.h"
 #include "Surelog/SourceCompile/SymbolTable.h"
+#include "Surelog/SourceCompile/VhdlParseFile.h"
 #include "Surelog/Utils/ContainerUtils.h"
 #include "Surelog/Utils/StringUtils.h"
 #include "Surelog/Utils/Timer.h"
@@ -178,6 +179,11 @@ bool Compiler::ppinit_() {
   // Source files (.v, .sv on the command line)
   PathIdSet sourceFiles;
   for (const PathId& sourceFileId : m_commandLineParser->getSourceFiles()) {
+    if (m_commandLineParser->isVhdlFile(sourceFileId)) {
+      addVhdlFile_(sourceFileId);
+      sourceFiles.insert(sourceFileId);
+      continue;
+    }
     SymbolTable* symbols = m_symbolTable;
     if (m_commandLineParser->fileunit()) {
       comp_unit = new CompilationUnit(true);
@@ -303,6 +309,10 @@ bool Compiler::ppinit_() {
           std::get<1>(fileSystem->getType(id, lib.getSymbols()));
       if (type == ".map") {
         // .map files are not parsed with the regular parser
+        continue;
+      }
+      if (m_commandLineParser->isVhdlFile(id)) {
+        addVhdlFile_(id);
         continue;
       }
       SymbolTable* symbols = m_symbolTable;
@@ -676,6 +686,26 @@ bool Compiler::parseinit_() {
 
 bool Compiler::pythoninit_() { return parseinit_(); }
 
+void Compiler::addVhdlFile_(PathId fileId) {
+  if (std::find(m_vhdlFiles.begin(), m_vhdlFiles.end(), fileId) ==
+      m_vhdlFiles.end())
+    m_vhdlFiles.push_back(fileId);
+}
+
+bool Compiler::parseVhdl_() {
+  bool ok = true;
+  for (const PathId& fileId : m_vhdlFiles) {
+    if (m_commandLineParser->verbose()) {
+      Location loc(fileId);
+      Error err(ErrorDefinition::PA_PROCESSING_SOURCE_FILE, loc);
+      m_errors->printMessage(m_errors->addError(err, true));
+    }
+    VhdlParseFile parser(fileId, m_symbolTable, m_errors);
+    ok &= parser.parse();
+  }
+  return ok;
+}
+
 ErrorContainer::Stats Compiler::getErrorStats() const {
   ErrorContainer::Stats stats;
   for (const auto& s : m_errorContainers) {
@@ -900,6 +930,7 @@ bool Compiler::compile() {
                          m_compilersParentFiles)) {
       return false;  // Recombine chunks
     }
+    parseVhdl_();
   } else {
     createFileList_();
   }
