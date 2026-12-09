@@ -1696,7 +1696,7 @@ end architecture;
 
 // A block statement is a scope of its own; one with no generic or port
 // clause was reported as unsupported, the grammar's header rule matching
-// nothing too.  A header with a clause, or a guard, still is.
+// nothing too.
 TEST(VhdlUhdmBuilder, BlockStatements) {
   VhdlDesign d(std::vector<std::string_view>{R"(
 entity e is
@@ -1735,27 +1735,66 @@ end architecture;
   ASSERT_NE(inner, nullptr);
   EXPECT_EQ(inner->Gen_scopes()->at(0)->VpiFullName(), "work@e.blk.inner");
 
+  // A block's own generics and ports: a generic is a constant of the
+  // block, a port a signal of it, assigned from or to its actual.
   VhdlDesign g(std::vector<std::string_view>{R"(
 entity e is
-  port (a : in bit; y : out bit);
+  port (a : in bit_vector(3 downto 0); y : out bit_vector(3 downto 0));
 end entity;
 architecture rtl of e is
 begin
   blk : block
-    port (i : in bit; o : out bit);
+    generic (W : natural := 2);
+    generic map (W => 4);
+    port (i : in bit_vector(W - 1 downto 0);
+          k : in bit_vector(3 downto 0) := "1010";
+          o : out bit_vector(W - 1 downto 0));
     port map (i => a, o => y);
   begin
-    o <= i;
+    o <= i xor k;
   end block;
 end architecture;
 )"});
   ASSERT_NE(g.get(), nullptr);
-  EXPECT_GT(g.errors(), 0u);
+  EXPECT_EQ(g.errors(), 0u);
+  const module_inst* gm =
+      findNamed<module_inst>(g.get()->AllModules(), "work@e");
+  ASSERT_NE(gm, nullptr);
+  const gen_scope* bs =
+      findNamed<gen_scope_array>(gm->Gen_scope_arrays(), "blk")
+          ->Gen_scopes()
+          ->at(0);
+  ASSERT_NE(bs->Param_assigns(), nullptr);
+  EXPECT_EQ(constValue(bs->Param_assigns()->at(0)->Rhs()), 4);
+  ASSERT_NE(bs->Nets(), nullptr);
+  EXPECT_EQ(bs->Nets()->size(), 3u);
+  // i <= a, y <= o, k <= "1010", and the block's own statement.
+  ASSERT_NE(bs->Cont_assigns(), nullptr);
+  ASSERT_EQ(bs->Cont_assigns()->size(), 4u);
+  auto names = [](const cont_assign* ca) {
+    return StrCat(ca->Lhs()->VpiName(), "=", ca->Rhs()->VpiName());
+  };
+  EXPECT_EQ(names(bs->Cont_assigns()->at(0)), "i=a");
+  EXPECT_EQ(names(bs->Cont_assigns()->at(1)), "y=o");
+  EXPECT_EQ(bs->Cont_assigns()->at(2)->Lhs()->VpiName(), "k");
+
+  // A guarded block is not lowered.
+  VhdlDesign u(std::vector<std::string_view>{R"(
+entity e is
+  port (a, en : in bit; y : out bit);
+end entity;
+architecture rtl of e is
+begin
+  blk : block (en = '1')
+  begin
+    y <= guarded a;
+  end block;
+end architecture;
+)"});
+  ASSERT_NE(u.get(), nullptr);
+  EXPECT_GT(u.errors(), 0u);
 }
 
-// Individual association (LRM 6.5.7.1): a vector port associated piece by
-// piece is connected to the concatenation of the actuals, from the port's
-// left bound to its right one, whatever the order they are written in.
 TEST(VhdlUhdmBuilder, PartialPortAssociation) {
   constexpr std::string_view kLeaf = R"(
 library ieee;

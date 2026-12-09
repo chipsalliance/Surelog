@@ -4662,6 +4662,125 @@ class VhdlUhdmBuilder::Impl {
     m_curModule->Ref_modules()->push_back(rm);
   }
 
+  // A block's own interface (LRM 11.2).  A generic is a constant of the
+  // block holding its actual; a port is a signal of the block, connected to
+  // its actual by a continuous assignment in the direction of its mode.
+  // The actuals are written in the enclosing scope `sc`.
+  void buildBlockHeader(VP::Block_headerContext* h, VScope& sc, VScope& gsc,
+                        gen_scope* gs) {
+    const Formals f = formalsOf(h->generic_clause(), h->port_clause());
+    if (VP::Generic_clauseContext* g = h->generic_clause()) {
+      std::map<std::string, GenericActual> actuals;
+      if (h->generic_map_aspect())
+        for (auto& [formal, ae] : associate(
+                 h->generic_map_aspect()->association_list(), f.generics)) {
+          VP::Actual_designatorContext* ad =
+              ae->actual_part() ? ae->actual_part()->actual_designator()
+                                : nullptr;
+          if (ad == nullptr || ad->KW_OPEN()) continue;
+          GenericActual ga;
+          if (ad->expression() && ae->actual_part()->name() == nullptr &&
+              evalExpr(ad->expression(), sc, ga.value))
+            ga.hasValue = true;
+          else
+            ga.ex = buildActual(ae->actual_part(), sc);
+          actuals[formal] = ga;
+        }
+      for (VP::Interface_elementContext* ie :
+           g->generic_list()->interface_list()->interface_element()) {
+        VP::Interface_object_declarationContext* o =
+            ie->interface_declaration()->interface_object_declaration();
+        VP::Interface_type_indicationContext* ti = nullptr;
+        VP::Conditional_expressionContext* init = nullptr;
+        if (o && o->interface_constant_declaration()) {
+          ti = o->interface_constant_declaration()->interface_type_indication();
+          init = o->interface_constant_declaration()->conditional_expression();
+        } else if (o && o->interface_signal_declaration() &&
+                   !o->interface_signal_declaration()->mode_view_indication()) {
+          ti = o->interface_signal_declaration()->interface_type_indication();
+          init = o->interface_signal_declaration()->conditional_expression();
+        } else {
+          unsupported(ie, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+          continue;
+        }
+        typespec* ts = buildInterfaceType(ti, gsc);
+        for (VP::IdentifierContext* id : interfaceIds(ie)) {
+          const std::string gname = idOf(id);
+          auto it = actuals.find(gname);
+          makeParameter(gname, ts, init,
+                        it == actuals.end() ? nullptr : &it->second, true, id,
+                        gsc, gs);
+        }
+      }
+    }
+    VP::Port_clauseContext* p = h->port_clause();
+    if (p == nullptr) return;
+    struct BlockPort {
+      Sym sym;
+      int dir;
+      VP::IdentifierContext* id;
+      VP::Conditional_expressionContext* init;
+    };
+    std::map<std::string, BlockPort> ports;
+    for (VP::Interface_elementContext* ie :
+         p->port_list()->interface_list()->interface_element()) {
+      VP::Interface_object_declarationContext* o =
+          ie->interface_declaration()->interface_object_declaration();
+      VP::Interface_signal_declarationContext* sd =
+          o ? o->interface_signal_declaration() : nullptr;
+      if (sd == nullptr || sd->mode_view_indication()) {
+        unsupported(ie, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+        continue;
+      }
+      typespec* ts = buildInterfaceType(sd->interface_type_indication(), gsc);
+      typespec* nts = intRangeAsVector(ts, sd->interface_type_indication());
+      const int dir =
+          sd->signal_mode() ? modeDirection(sd->signal_mode()) : vpiInput;
+      for (VP::IdentifierContext* id : sd->identifier_list()->identifier()) {
+        const std::string pname = idOf(id);
+        any* n = makeNet(pname, nts, id, gsc);
+        addNet(gs, n);
+        Sym sy;
+        sy.obj = n;
+        sy.ts = ts;
+        gsc.add(pname, sy);
+        ports[pname] = {sy, dir, id, sd->conditional_expression()};
+      }
+    }
+    auto connect = [&](const std::string& pname, BlockPort& bp, expr* actual,
+                       Ctx* c) {
+      expr* inner = refTo(pname, &bp.sym, bp.id, gsc);
+      cont_assign* a = loc(s.MakeCont_assign(), c);
+      expr* lhs = bp.dir == vpiInput ? inner : actual;
+      expr* rhs = bp.dir == vpiInput ? actual : inner;
+      lhs->VpiParent(a);
+      rhs->VpiParent(a);
+      a->Lhs(lhs);
+      a->Rhs(rhs);
+      addContAssign(gs, a);
+    };
+    std::set<std::string> connected;
+    if (h->port_map_aspect())
+      for (auto& [formal, ae] :
+           associate(h->port_map_aspect()->association_list(), f.ports)) {
+        auto it = ports.find(formal);
+        if (it == ports.end() || it->second.dir == vpiInout) {
+          // An inout port is its actual, not a copy of it.
+          unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+          continue;
+        }
+        expr* x = buildActual(ae->actual_part(), sc);
+        if (x == nullptr) continue;  // open
+        connected.insert(formal);
+        connect(formal, it->second, x, ae);
+      }
+    // An input left open takes its default.
+    for (auto& [pname, bp] : ports)
+      if (bp.dir == vpiInput && bp.init && connected.count(pname) == 0)
+        if (expr* x = buildConditionalExpr(bp.init, gsc))
+          connect(pname, bp, x, bp.init);
+  }
+
   template <class C>
   void buildConcurrent(VP::Concurrent_statementContext* cs, VScope& sc,
                        C* cont) {
@@ -4679,10 +4798,11 @@ class VhdlUhdmBuilder::Impl {
       // The header rule matches nothing too: a block without generics or
       // ports still has one.
       VP::Block_headerContext* h = b->block_header();
-      if ((h && (h->generic_clause() || h->port_clause())) || b->condition())
+      if (b->condition())  // a guarded block
         unsupported(b, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
       VScope gsc;
       gen_scope* gs = openGenScope(label, b, sc, gsc, cont);
+      if (h) buildBlockHeader(h, sc, gsc, gs);
       buildRegion(b->block_declarative_item(), b->concurrent_statement(), gsc,
                   gs);
       return;
