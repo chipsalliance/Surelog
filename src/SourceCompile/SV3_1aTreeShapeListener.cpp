@@ -894,6 +894,7 @@ void SV3_1aTreeShapeListener::exitScalar_Integral(
 
 void SV3_1aTreeShapeListener::exitUnbased_unsized_literal(
     SV3_1aParser::Unbased_unsized_literalContext *ctx) {
+  if (ctx->Simple_identifier() == nullptr) return;  // error recovery
   std::string s = ctx->Simple_identifier()->getText();
   VObjectType type = VObjectType::paZ;
   if (s == "z" || s == "Z") {
@@ -2251,8 +2252,12 @@ void SV3_1aTreeShapeListener::exitElaboration_system_task(
     addVObject((antlr4::ParserRuleContext *)ctx->number(),
                ctx->number()->getText(), VObjectType::slIntConst);
   }
-  addVObject((antlr4::ParserRuleContext *)ctx->Simple_identifier(),
-             ctx->Simple_identifier()->getText(), VObjectType::slStringConst);
+  // `$void()`: a keyword after `$` is no Simple_identifier, and error
+  // recovery still builds the rule without one (#4387).
+  if (ctx->Simple_identifier()) {
+    addVObject((antlr4::ParserRuleContext *)ctx->Simple_identifier(),
+               ctx->Simple_identifier()->getText(), VObjectType::slStringConst);
+  }
   addVObject(ctx, VObjectType::paElaboration_system_task);
 }
 

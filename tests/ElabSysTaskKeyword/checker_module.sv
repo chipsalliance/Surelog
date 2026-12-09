@@ -1,0 +1,3 @@
+checker c;
+  $module();
+endchecker
