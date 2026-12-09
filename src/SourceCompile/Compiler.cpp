@@ -725,6 +725,7 @@ bool Compiler::isVhdlEntity(std::string_view moduleName) const {
 
 std::vector<VhdlParseFile*> Compiler::getVhdlParseFiles() const {
   std::vector<VhdlParseFile*> files;
+  files.reserve(m_vhdlParseFiles.size());
   for (const auto& f : m_vhdlParseFiles) files.push_back(f.get());
   return files;
 }

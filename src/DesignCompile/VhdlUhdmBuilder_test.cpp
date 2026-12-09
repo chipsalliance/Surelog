@@ -24,8 +24,8 @@
 #include <filesystem>
 #include <fstream>
 #include <functional>
-#include <memory>
 #include <map>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -68,10 +68,11 @@ class VhdlDesign {
                "-",
                std::chrono::steady_clock::now().time_since_epoch().count());
     fs::create_directories(dir);
-    m_fileSystem.reset(new TestFileSystem(dir));
-    m_symbols.reset(new SymbolTable);
-    m_errors.reset(new ErrorContainer(m_symbols.get()));
-    m_clp.reset(new CommandLineParser(m_errors.get(), m_symbols.get()));
+    m_fileSystem = std::make_unique<TestFileSystem>(dir);
+    m_symbols = std::make_unique<SymbolTable>();
+    m_errors = std::make_unique<ErrorContainer>(m_symbols.get());
+    m_clp =
+        std::make_unique<CommandLineParser>(m_errors.get(), m_symbols.get());
     std::vector<std::string> args{
         "surelog",   "-parse", "-nobuiltin",          "-nocache",
         "-nostdout", "-o",     (dir / "out").string()};
@@ -81,6 +82,7 @@ class VhdlDesign {
       args.push_back(file.string());
     }
     std::vector<const char*> argv;
+    argv.reserve(args.size());
     for (const std::string& a : args) argv.push_back(a.c_str());
     EXPECT_TRUE(m_clp->parseCommandLine(argv.size(), argv.data()));
     m_compiler = start_compiler(m_clp.get());
