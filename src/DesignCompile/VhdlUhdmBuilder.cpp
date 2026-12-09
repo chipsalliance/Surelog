@@ -3903,6 +3903,15 @@ class VhdlUhdmBuilder::Impl {
     return false;
   }
 
+  // A generate the definition cannot decide: its condition, choice or range
+  // reads a generic with no default (`generic (AW : natural)` ...
+  // `if AW > 0 generate`).  The definition is built with the defaults only;
+  // every instance is elaborated with its actuals, decides it there, and
+  // reports it there if it still cannot be.  So it is not an error here.
+  void undecidable(Ctx* ctx) {
+    if (m_elab) unsupported(ctx, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+  }
+
   template <class C>
   void buildGenerate(VP::Generate_statementContext* g, const std::string& label,
                      VScope& sc, C* cont) {
@@ -3913,7 +3922,7 @@ class VhdlUhdmBuilder::Impl {
       if (!buildDiscreteRange(ps->discrete_range(), sc, rs) || rs.empty() ||
           !constValue(rs[0]->Left_expr(), l) ||
           !constValue(rs[0]->Right_expr(), r)) {
-        unsupported(fg, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+        undecidable(fg);
         return;
       }
       bool ascending = l <= r;
@@ -3943,7 +3952,7 @@ class VhdlUhdmBuilder::Impl {
       for (size_t k = 0; k < ig->condition().size(); k++) {
         int64_t v;
         if (!evalExpr(ig->condition(k)->expression(), sc, v)) {
-          unsupported(ig->condition(k), ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+          undecidable(ig->condition(k));
           return;
         }
         if (v) {
@@ -3963,7 +3972,7 @@ class VhdlUhdmBuilder::Impl {
     if (VP::Case_generate_statementContext* cg = g->case_generate_statement()) {
       int64_t v;
       if (!evalExpr(cg->expression(), sc, v)) {
-        unsupported(cg, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+        undecidable(cg);
         return;
       }
       for (VP::Case_generate_alternativeContext* alt :
@@ -3971,7 +3980,7 @@ class VhdlUhdmBuilder::Impl {
         bool folded = true;
         const bool hit = choiceMatches(alt->choices(), v, sc, folded);
         if (!folded) {
-          unsupported(alt, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+          undecidable(alt);
           return;
         }
         if (!hit) continue;
