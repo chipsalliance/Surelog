@@ -112,6 +112,7 @@ struct VScope {
 
 struct PackageInfo {
   std::string name;
+  std::string library = "work";  // the library it is analyzed into
   VP::Package_declarationContext* decl = nullptr;
   VP::Package_bodyContext* body = nullptr;
   VP::Context_clauseContext* context = nullptr;
@@ -192,7 +193,52 @@ class VhdlUhdmBuilder::Impl {
   ErrorContainer* m_errors;
   design* m_design = nullptr;
 
+  // Keyed by "<library>.<package>" (packageKey): two libraries may each
+  // have a package of the same name.
   std::map<std::string, PackageInfo> m_packages;
+  // The libraries the analyzed files belong to, `work` and `ieee`.
+  std::set<std::string> m_libraries{"work", "ieee", "std"};
+
+  static std::string packageKey(const std::string& library,
+                                const std::string& name) {
+    return library + "." + name;
+  }
+  // The package `name` of `library`; with no library, the one in `work`,
+  // else the first library that has one.
+  PackageInfo* findPackage(const std::string& library,
+                           const std::string& name) {
+    if (!library.empty()) {
+      auto it = m_packages.find(packageKey(library, name));
+      return it == m_packages.end() ? nullptr : &it->second;
+    }
+    auto it = m_packages.find(packageKey("work", name));
+    if (it != m_packages.end()) return &it->second;
+    for (auto& [key, p] : m_packages)
+      if (p.name == name) return &p;
+    return nullptr;
+  }
+  bool isLibrary(const std::string& name) const {
+    return m_libraries.count(name) != 0;
+  }
+  // The library of the package being built, while one is.
+  std::string m_unitLibrary;
+
+  // std_logic_1164 and numeric_std declare the logic types the builder
+  // predefines (std_ulogic, std_logic, their vectors, signed, unsigned).
+  // When those packages are analyzed into `ieee`, a declaration of one of
+  // them is the predefined type: the design and the packages' own
+  // subprograms then share one typespec, and the enumeration literals
+  // stay the folded '0' / '1' / 'X' / 'Z'.
+  bool registerIeeeBuiltin(const std::string& name, VScope& sc) {
+    if (m_unitLibrary != "ieee") return false;
+    if (name != "std_ulogic" && name != "std_logic" && !isLogicVector(name))
+      return false;
+    Sym sy;
+    sy.kind = Sym::Type;
+    sy.ts = builtinType(name);
+    sc.add(name, sy);
+    return true;
+  }
   std::map<std::string, EntityInfo> m_entities;
   std::vector<std::string> m_entityOrder;
   VScope m_global;
@@ -958,6 +1004,7 @@ class VhdlUhdmBuilder::Impl {
   // type <name> is <definition>;
   typespec* buildTypeDecl(VP::Full_type_declarationContext* td, VScope& sc) {
     const std::string name = idOf(td->identifier());
+    if (registerIeeeBuiltin(name, sc)) return nullptr;
     VP::Type_definitionContext* def = td->type_definition();
     typespec* ts = nullptr;
     if (VP::Scalar_type_definitionContext* sd = def->scalar_type_definition()) {
@@ -1067,6 +1114,7 @@ class VhdlUhdmBuilder::Impl {
   // subtype <name> is <subtype_indication>;
   typespec* buildSubtypeDecl(VP::Subtype_declarationContext* sd, VScope& sc) {
     const std::string name = idOf(sd->identifier());
+    if (registerIeeeBuiltin(name, sc)) return nullptr;
     typespec* ts = buildSubtype(sd->subtype_indication(), sc);
     if (ts == nullptr) return nullptr;
     // A subtype with a constraint got a typespec of its own: name it.
@@ -1349,21 +1397,22 @@ class VhdlUhdmBuilder::Impl {
     id = idOf(chain[0]->name_literal()->identifier());
     syms = sc.findAll(id);
     size_t i = 1;
+    std::string library;  // set once a library name is consumed
     while (syms == nullptr && i < chain.size() && chain[i]->suffix()) {
       const std::string next = idOf(chain[i]->suffix());
-      auto pit = m_packages.find(id);
-      if (pit != m_packages.end()) {
-        ensurePackage(pit->second);
-        auto sit = pit->second.scope.syms.find(next);
+      if (PackageInfo* p = findPackage(library, id)) {
+        ensurePackage(*p);
+        auto sit = p->scope.syms.find(next);
         id = next;
         i++;
-        if (sit != pit->second.scope.syms.end()) syms = &sit->second;
+        if (sit != p->scope.syms.end()) syms = &sit->second;
         break;
       }
-      id = next;  // a library name: keep going
+      if (library.empty() && isLibrary(id)) library = id;
+      id = next;  // past a library name: keep going
       i++;
       syms = sc.findAll(id);
-      if (m_packages.count(id)) syms = nullptr;
+      if (findPackage(library, id)) syms = nullptr;
     }
     return i;
   }
@@ -2387,15 +2436,17 @@ class VhdlUhdmBuilder::Impl {
       // lib.pkg.all, lib.pkg.item or pkg.all
       std::vector<std::string> parts{idOf(sn->identifier())};
       for (VP::SuffixContext* sx : sn->suffix()) parts.push_back(idOf(sx));
-      for (const std::string& p : parts) {
-        auto it = m_packages.find(p);
-        if (it == m_packages.end()) continue;
-        ensurePackage(it->second);
-        if (std::find(sc.used.begin(), sc.used.end(), &it->second) ==
-            sc.used.end())
-          sc.used.push_back(&it->second);
-        break;
-      }
+      // lib.pkg names the package of that library; otherwise the first
+      // part that is a package (work's first).
+      PackageInfo* pkg = nullptr;
+      if (parts.size() > 1 && isLibrary(parts[0]))
+        pkg = findPackage(parts[0], parts[1]);
+      for (size_t k = 0; pkg == nullptr && k < parts.size(); k++)
+        pkg = findPackage("", parts[k]);
+      if (pkg == nullptr) continue;
+      ensurePackage(*pkg);
+      if (std::find(sc.used.begin(), sc.used.end(), pkg) == sc.used.end())
+        sc.used.push_back(pkg);
     }
   }
 
@@ -4042,22 +4093,24 @@ class VhdlUhdmBuilder::Impl {
     const PathId savedFileId = m_fileId;
     VectorOftask_func* savedTf = m_unitTaskFuncs;
     any* savedObj = m_unitObj;
+    const std::string savedLibrary = m_unitLibrary;
     m_file = p.file;
     m_fileId = p.fileId;
+    m_unitLibrary = p.library;
 
     package* pk = loc(s.MakePackage(), p.decl);
     pk->VpiName(p.name);
-    pk->VpiDefName("work@" + p.name);
-    pk->VpiFullName("work@" + p.name);
-    pk->VpiLibrary("work");
-    pk->VhpiLibLogicalNameP("work");
+    pk->VpiDefName(p.library + "@" + p.name);
+    pk->VpiFullName(p.library + "@" + p.name);
+    pk->VpiLibrary(p.library);
+    pk->VhpiLibLogicalNameP(p.library);
     pk->VpiLanguage(vpiVhdlLanguage);
     pk->VpiParent(m_design);
     p.uhdm = pk;
     m_unitObj = pk;
     m_unitTaskFuncs = s.MakeTask_funcVec();
     p.scope.parent = &m_global;
-    p.scope.fullName = "work@" + p.name;
+    p.scope.fullName = p.library + "@" + p.name;
     applyContext(p.context, p.scope);
     if (p.decl->generic_clause())
       unsupported(p.decl->generic_clause(),
@@ -4091,6 +4144,7 @@ class VhdlUhdmBuilder::Impl {
     m_fileId = savedFileId;
     m_unitTaskFuncs = savedTf;
     m_unitObj = savedObj;
+    m_unitLibrary = savedLibrary;
     p.building = false;
     p.built = true;
   }
@@ -4234,6 +4288,8 @@ class VhdlUhdmBuilder::Impl {
       auto* df = dynamic_cast<VP::Design_fileContext*>(f->getTree());
       if (df == nullptr) continue;
       const std::string file(FileSystem::getInstance()->toPath(f->getFileId()));
+      const std::string library = lower(f->getLibrary());
+      m_libraries.insert(library);
       for (VP::Design_unitContext* du : df->design_unit()) {
         VP::Context_clauseContext* cc = du->context_clause();
         VP::Library_unitContext* lu = du->library_unit();
@@ -4250,8 +4306,9 @@ class VhdlUhdmBuilder::Impl {
           } else if (VP::Package_declarationContext* pd =
                          pu->package_declaration()) {
             const std::string name = idOf(pd->identifier(0));
-            PackageInfo& p = m_packages[name];
+            PackageInfo& p = m_packages[packageKey(library, name)];
             p.name = name;
+            p.library = library;
             p.decl = pd;
             p.context = cc;
             p.file = file;
@@ -4272,7 +4329,8 @@ class VhdlUhdmBuilder::Impl {
             pa.info.fileId = f->getFileId();
             archs.push_back(pa);
           } else if (VP::Package_bodyContext* pb = su->package_body()) {
-            PackageInfo& p = m_packages[idOf(pb->identifier(0))];
+            PackageInfo& p =
+                m_packages[packageKey(library, idOf(pb->identifier(0)))];
             p.body = pb;
             p.bodyFile = file;
             p.bodyFileId = f->getFileId();

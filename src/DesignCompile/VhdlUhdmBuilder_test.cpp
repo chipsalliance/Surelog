@@ -29,6 +29,7 @@
 #include <memory>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -60,9 +61,12 @@ class VhdlDesign {
   explicit VhdlDesign(const std::vector<std::string_view>& sources)
       : VhdlDesign(named(sources)) {}
 
-  // Sources with their file names: the extension picks the language.
+  // Sources with their file names: the extension picks the language.  With
+  // a library map (written to lib.map, passed with -map), a source in a
+  // subdirectory is only written: the map is what loads it.
   explicit VhdlDesign(
-      const std::vector<std::pair<std::string, std::string_view>>& sources) {
+      const std::vector<std::pair<std::string, std::string_view>>& sources,
+      std::string_view libraryMap = {}) {
     const fs::path dir =
         fs::path(testing::TempDir()) /
         StrCat(testing::UnitTest::GetInstance()->current_test_info()->name(),
@@ -77,10 +81,17 @@ class VhdlDesign {
     std::vector<std::string> args{
         "surelog",   "-parse", "-nobuiltin",          "-nocache",
         "-nostdout", "-o",     (dir / "out").string()};
+    if (!libraryMap.empty()) {
+      std::ofstream(dir / "lib.map") << libraryMap;
+      args.push_back("-map");
+      args.push_back((dir / "lib.map").string());
+    }
     for (const auto& [name, text] : sources) {
       const fs::path file = dir / name;
+      fs::create_directories(file.parent_path());
       std::ofstream(file) << text;
-      args.push_back(file.string());
+      if (libraryMap.empty() || name.find('/') == std::string::npos)
+        args.push_back(file.string());
     }
     std::vector<const char*> argv;
     argv.reserve(args.size());
@@ -1042,6 +1053,129 @@ end architecture;
   EXPECT_EQ(constValue(rhs["based"]), 0xFF * 16);
   EXPECT_NE(any_cast<const unsupported_expr*>(rhs["huge"]), nullptr);
   EXPECT_NE(any_cast<const unsupported_expr*>(rhs["wide"]), nullptr);
+}
+
+// A design unit is analyzed into the library of its file (the -map library
+// mapping, `work` by default), and `use lib.pkg.all` names the package of
+// that library: two libraries may each have a package of the same name.
+TEST(VhdlUhdmBuilder, LibraryPackages) {
+  VhdlDesign d({{"mylib/util.vhd", R"(
+package util is
+  constant K : integer := 5;
+end package;
+)"},
+                {"work_util.vhd", R"(
+package util is
+  constant K : integer := 7;
+end package;
+)"},
+                {"top.vhd", R"(
+library mylib;
+use mylib.util.all;
+entity from_lib is
+  port (y : out integer);
+end entity;
+architecture rtl of from_lib is
+begin
+  y <= K;
+end architecture;
+
+use work.util.all;
+entity from_work is
+  port (y : out integer);
+end entity;
+architecture rtl of from_work is
+begin
+  y <= K;
+end architecture;
+)"}},
+               "library mylib mylib/*.vhd;\n");
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  std::map<std::string, std::string> libs;
+  for (const package* p : *d.get()->AllPackages())
+    if (p->VpiName() == "util")
+      libs[std::string(p->VpiDefName())] = std::string(p->VpiLibrary());
+  EXPECT_EQ(libs, (std::map<std::string, std::string>{{"mylib@util", "mylib"},
+                                                      {"work@util", "work"}}));
+  // Each architecture reads the constant of the package it used.
+  for (const auto& [entity, lib, value] :
+       {std::tuple<std::string, std::string, int64_t>{"work@from_lib",
+                                                      "mylib@util", 5},
+        {"work@from_work", "work@util", 7}}) {
+    const module_inst* m =
+        findNamed<module_inst>(d.get()->AllModules(), entity);
+    ASSERT_NE(m, nullptr) << entity;
+    ASSERT_NE(m->Cont_assigns(), nullptr) << entity;
+    const cont_assign* ca = m->Cont_assigns()->front();
+    const ref_obj* r = any_cast<const ref_obj*>(ca->Rhs());
+    ASSERT_NE(r, nullptr) << entity;
+    const parameter* k = any_cast<const parameter*>(r->Actual_group());
+    ASSERT_NE(k, nullptr) << entity;
+    const package* owner = any_cast<const package*>(k->VpiParent());
+    ASSERT_NE(owner, nullptr) << entity;
+    EXPECT_EQ(owner->VpiDefName(), lib) << entity;
+    int64_t got = -1;
+    if (owner->Param_assigns())
+      for (const param_assign* pa : *owner->Param_assigns())
+        if (pa->Lhs() == k) got = constValue(pa->Rhs());
+    EXPECT_EQ(got, value) << entity;
+  }
+}
+
+// std_logic_1164 declares the logic types the builder predefines.  Analyzed
+// into `ieee`, its declarations are the predefined types, so the design and
+// the package share one typespec: a logic vector, not an array of an
+// enumeration of nine characters.
+TEST(VhdlUhdmBuilder, IeeeLogicTypesArePredefined) {
+  VhdlDesign d({{"ieee/std_logic_1164.vhd", R"(
+package std_logic_1164 is
+  type std_ulogic is ('U', 'X', '0', '1', 'Z', 'W', 'L', 'H', '-');
+  type std_ulogic_vector is array (natural range <>) of std_ulogic;
+  subtype std_logic is std_ulogic;
+  subtype std_logic_vector is std_ulogic_vector;
+  function is_one (s : std_ulogic) return boolean;
+end package;
+package body std_logic_1164 is
+  function is_one (s : std_ulogic) return boolean is
+  begin
+    return s = '1';
+  end function;
+end package body;
+)"},
+                {"top.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity top is
+  port (a : in std_logic_vector(3 downto 0);
+        y : out std_logic);
+end entity;
+architecture rtl of top is
+begin
+  y <= '1' when is_one(a(0)) else '0';
+end architecture;
+)"}},
+               "library ieee ieee/*.vhd;\n");
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const package* p =
+      findNamed<package>(d.get()->AllPackages(), "std_logic_1164");
+  ASSERT_NE(p, nullptr);
+  EXPECT_EQ(p->VpiDefName(), "ieee@std_logic_1164");
+  // No enumeration of its own.
+  if (p->Typespecs())
+    for (const typespec* ts : *p->Typespecs())
+      EXPECT_NE(ts->UhdmType(), uhdmenum_typespec) << ts->VpiName();
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  const port* a = findNamed<port>(m->Ports(), "a");
+  ASSERT_NE(a, nullptr);
+  ASSERT_NE(a->Typespec(), nullptr);
+  const logic_typespec* lt =
+      any_cast<const logic_typespec*>(a->Typespec()->Actual_typespec());
+  ASSERT_NE(lt, nullptr);
+  EXPECT_TRUE(lt->VpiVector() || (lt->Ranges() && !lt->Ranges()->empty()));
 }
 
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
