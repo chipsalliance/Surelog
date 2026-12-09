@@ -1190,6 +1190,8 @@ package ops is
   function twice (x : unsigned; n : natural) return unsigned;
   function twice (x : signed; n : natural) return signed;
   function twice (x : std_logic_vector; n : natural) return std_logic_vector;
+  function neg (x : unsigned) return unsigned;
+  function neg (x : signed) return signed;
 end package;
 package body ops is
   function twice (x : unsigned; n : natural) return unsigned is
@@ -1204,6 +1206,14 @@ package body ops is
   begin
     return x;
   end function;
+  function neg (x : unsigned) return unsigned is
+  begin
+    return not x;
+  end function;
+  function neg (x : signed) return signed is
+  begin
+    return -x;
+  end function;
 end package body;
 )",
                                              R"(
@@ -1213,7 +1223,7 @@ use ieee.numeric_std.all;
 use work.ops.all;
 entity top is
   port (a : in std_logic_vector(7 downto 0);
-        u, s, v : out std_logic_vector(7 downto 0));
+        u, s, v, nu, ns : out std_logic_vector(7 downto 0));
 end entity;
 architecture rtl of top is
   signal su : unsigned(7 downto 0);
@@ -1222,6 +1232,9 @@ begin
   u <= std_logic_vector(twice(su, 1));
   s <= std_logic_vector(twice(signed(a), 1));
   v <= twice(a, 1);
+  -- One argument inside a conversion: parsed as a conversion function.
+  nu <= std_logic_vector(neg(su));
+  ns <= std_logic_vector(neg(signed(a)));
 end architecture;
 )"});
   ASSERT_NE(d.get(), nullptr);
@@ -1235,10 +1248,11 @@ end architecture;
     if (const function* f = any_cast<const function*>(tf))
       if (f->Io_decls() && !f->Io_decls()->empty() &&
           f->Io_decls()->front()->Typespec())
-        bodies[std::string(
+        bodies[StrCat(
+            f->VpiName(), ":",
             f->Io_decls()->front()->Typespec()->Actual_typespec()->VpiName())] =
             f;
-  ASSERT_EQ(bodies.size(), 3u);
+  ASSERT_EQ(bodies.size(), 5u);
   const module_inst* m =
       findNamed<module_inst>(d.get()->AllModules(), "work@top");
   ASSERT_NE(m, nullptr);
@@ -1253,9 +1267,11 @@ end architecture;
     if (const func_call* fc = any_cast<const func_call*>(x))
       calls[lhs] = fc->Function();
   }
-  EXPECT_EQ(calls["u"], bodies["unsigned"]);
-  EXPECT_EQ(calls["s"], bodies["signed"]);
-  EXPECT_EQ(calls["v"], bodies["std_logic_vector"]);
+  EXPECT_EQ(calls["u"], bodies["twice:unsigned"]);
+  EXPECT_EQ(calls["s"], bodies["twice:signed"]);
+  EXPECT_EQ(calls["v"], bodies["twice:std_logic_vector"]);
+  EXPECT_EQ(calls["nu"], bodies["neg:unsigned"]);
+  EXPECT_EQ(calls["ns"], bodies["neg:signed"]);
 }
 
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {

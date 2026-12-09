@@ -1834,15 +1834,17 @@ class VhdlUhdmBuilder::Impl {
           addOperand(op, x);
         return op;
       }
-      // f(x): a conversion function applied to the actual.
+      // f(x): a conversion function applied to the actual -- or any call of
+      // one argument inside another call's arguments, which parses the
+      // same way: bound like any other call.
       func_call* fc = loc(s.MakeFunc_call(), ap);
-      fc->VpiName(typeMarkName(ap->name()));
-      VectorOfany* args = s.MakeAnyVec();
-      if (expr* x = buildDesignator(ap->actual_designator(), sc)) {
-        x->VpiParent(fc);
-        args->push_back(x);
-      }
-      fc->Tf_call_args(args);
+      fc->VpiName(id);
+      std::vector<Actual> actuals(1);
+      actuals[0].x = buildDesignator(ap->actual_designator(), sc);
+      if (actuals[0].x) actuals[0].x->VpiParent(fc);
+      const Sym* sy = pickSubprogram(sc.findAll(id), actuals, id, sc);
+      if (sy) fc->Function(any_cast<function*>(sy->obj));
+      fc->Tf_call_args(orderArgs(actuals, sy));
       return fc;
     }
     return buildDesignator(ap->actual_designator(), sc);
@@ -1860,19 +1862,15 @@ class VhdlUhdmBuilder::Impl {
     return unsupportedExpr(ad);
   }
 
-  // The subprogram a call of `nargs` arguments denotes among `syms`.  A
-  // subprogram overloads one of another signature in an enclosing scope
-  // or a used package instead of hiding it (LRM 4.5.2), so when `syms` is
-  // what the plain name finds from `sc` and has no match, every visible
-  // declaration of the name is searched: an architecture's `from_slv(x)`
-  // calling the package's `from_slv(x, w)` was bound to itself, and its
-  // evaluation recursed until the stack ran out (nvc's issue1171).  A
-  // selected name's candidates are only its own package's.
   // The overload a call designates (LRM 12.5): among the visible
   // subprograms of that name, the first whose formal types the actuals fit,
-  // else the first of the right arity, else the first.  A selected name
-  // (pkg.f) keeps the candidates of its own package; a simple name sees
-  // every declaration of it visible from here (LRM 4.5.2).
+  // else the first of the right arity, else the first.  A subprogram
+  // overloads one of another signature in an enclosing scope or a used
+  // package instead of hiding it (LRM 4.5.2), so a simple name sees every
+  // declaration of it visible from here: an architecture's `from_slv(x)`
+  // calling the package's `from_slv(x, w)` was bound to itself, and its
+  // evaluation recursed until the stack ran out (nvc's issue1171).  A
+  // selected name (pkg.f) keeps the candidates of its own package.
   const Sym* pickSubprogram(const std::vector<Sym>* syms,
                             const std::vector<Actual>& actuals,
                             const std::string& name, const VScope& sc) {
