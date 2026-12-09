@@ -117,7 +117,7 @@ static const std::initializer_list<std::string_view> helpText = {
     "                        default is .v+.sv",
     "  <file>.v              Verilog File",
     "  <file>.sv             SystemVerilog File",
-    "  <file>.vhd, .vhdl     VHDL File (VHDL-2019; parsed only for now)",
+    "  <file>.vhd, .vhdl     VHDL File (VHDL-2019, Alpha: docs/VHDL.md)",
     "  +liborder             Lib Order option (ignored)",
     "  +librescan            Lib Rescan option (ignored)",
     "  +libverbose           Lib Verbose option (ignored)",
