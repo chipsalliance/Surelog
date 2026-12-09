@@ -25,6 +25,7 @@
 #include <fstream>
 #include <functional>
 #include <memory>
+#include <map>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -409,6 +410,35 @@ endmodule
     for (const primitive* p : *m->Primitives())
       EXPECT_EQ(any_cast<const udp*>(p), nullptr) << p->VpiName();
   }
+}
+
+TEST(VhdlUhdmBuilder, LiteralsAtTheLimits) {
+  // Literals that do not fit are reported, never expanded or thrown on.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity lits is
+end entity;
+architecture a of lits is
+  constant zero  : integer := 0e100000000000;
+  constant based : integer := 16#F_F#e1;
+  constant huge  : integer := 99999999999999999999;
+  constant wide  : bit_vector(3 downto 0) := 32222222222sb"1";
+  constant empty : string := d"";
+begin
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 2);  // huge and wide
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@lits");
+  ASSERT_NE(m, nullptr);
+  ASSERT_NE(m->Param_assigns(), nullptr);
+  std::map<std::string, const any*, std::less<>> rhs;
+  for (const param_assign* pa : *m->Param_assigns())
+    rhs.emplace(pa->Lhs()->VpiName(), pa->Rhs());
+  EXPECT_EQ(constValue(rhs["zero"]), 0);
+  EXPECT_EQ(constValue(rhs["based"]), 0xFF * 16);
+  EXPECT_NE(any_cast<const unsupported_expr*>(rhs["huge"]), nullptr);
+  EXPECT_NE(any_cast<const unsupported_expr*>(rhs["wide"]), nullptr);
 }
 
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {

@@ -28,6 +28,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <charconv>
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -326,6 +327,20 @@ class VhdlUhdmBuilder::Impl {
                      text, c);
   }
 
+  // Parses all of `text` as an unsigned decimal; false when it is not one
+  // or does not fit.
+  template <typename T>
+  static bool parseUnsigned(std::string_view text, T& out) {
+    if (text.empty()) return false;
+    const char* last = text.data() + text.size();
+    auto [end, ec] = std::from_chars(text.data(), last, out);
+    return ec == std::errc() && end == last;
+  }
+
+  // The widest bit string literal modelled: beyond it the literal is
+  // reported, not expanded (`32222222222sb"1"` would need 32 GB).
+  static constexpr int64_t kMaxLiteralBits = int64_t(1) << 20;
+
   expr* bitStringLiteral(const std::string& text, Ctx* c) {
     // [length] base "digits", base in B O X D UB UO UX SB SO SX (2008).
     const size_t q = text.find('"');
@@ -334,18 +349,24 @@ class VhdlUhdmBuilder::Impl {
     digits.erase(std::remove(digits.begin(), digits.end(), '_'), digits.end());
     size_t i = 0;
     while (i < prefix.size() && std::isdigit((unsigned char)prefix[i])) i++;
-    const int64_t len = i ? std::stoll(prefix.substr(0, i)) : -1;
+    int64_t len = -1;
+    if (i && (!parseUnsigned(std::string_view(prefix).substr(0, i), len) ||
+              len > kMaxLiteralBits))
+      return unsupportedExpr(c);
     std::string base = prefix.substr(i);
     const bool isSigned = !base.empty() && base[0] == 's';
     if (!base.empty() && (base[0] == 's' || base[0] == 'u')) base.erase(0, 1);
     std::string bits;
     if (base == "d") {
-      uint64_t v = std::stoull(digits);
+      // d"" is the empty string (LRM 15.8).
+      uint64_t v = 0;
+      if (!digits.empty() && !parseUnsigned(std::string_view(digits), v))
+        return unsupportedExpr(c);
       while (v) {
         bits.insert(bits.begin(), (v & 1) ? '1' : '0');
         v >>= 1;
       }
-      if (bits.empty()) bits = "0";
+      if (bits.empty() && !digits.empty()) bits = "0";
     } else {
       const int per = base == "x" ? 4 : (base == "o" ? 3 : 1);
       for (char ch : digits) {
@@ -377,37 +398,78 @@ class VhdlUhdmBuilder::Impl {
                      c);
   }
 
-  static bool parseDecimal(std::string text, int64_t& out, bool& isReal) {
-    text.erase(std::remove(text.begin(), text.end(), '_'), text.end());
-    isReal = text.find('.') != std::string::npos;
-    if (isReal) return false;
-    const size_t e = text.find_first_of("eE");
-    int64_t mant = std::stoll(text.substr(0, e));
-    if (e != std::string::npos) {
-      int64_t ex = std::stoll(text.substr(e + 1));
-      if (ex < 0) {
-        isReal = true;
-        return false;
-      }
-      while (ex-- > 0) mant *= 10;
+  // mant * 10^ex into out; false when it does not fit in 64 bits.
+  static bool scaleDecimal(int64_t mant, uint64_t ex, int64_t& out) {
+    for (; ex > 0 && mant != 0; ex--) {
+      if (mant > INT64_MAX / 10) return false;
+      mant *= 10;
     }
     out = mant;
     return true;
   }
 
-  static bool parseBased(std::string text, int64_t& out) {
+  // An integer literal: true with its value.  False with isReal set for a
+  // real literal, false with isReal clear for one that does not fit.
+  static bool parseDecimal(std::string text, int64_t& out, bool& isReal) {
     text.erase(std::remove(text.begin(), text.end(), '_'), text.end());
-    const size_t h1 = text.find('#');
-    const size_t h2 = text.find('#', h1 + 1);
+    isReal = text.find('.') != std::string::npos;
+    if (isReal) return false;
+    const size_t e = text.find_first_of("eE");
+    const std::string_view sv(text);
+    int64_t mant = 0;
+    if (!parseUnsigned(sv.substr(0, e), mant)) return false;
+    uint64_t ex = 0;
+    if (e != std::string::npos) {
+      std::string_view es = sv.substr(e + 1);
+      if (!es.empty() && es[0] == '-') {
+        isReal = true;
+        return false;
+      }
+      if (!es.empty() && es[0] == '+') es.remove_prefix(1);
+      if (!parseUnsigned(es, ex)) return false;
+    }
+    return scaleDecimal(mant, ex, out);
+  }
+
+  // base#digits#[exponent]: same contract as parseDecimal.
+  static bool parseBased(std::string text, int64_t& out, bool& isReal) {
+    text.erase(std::remove(text.begin(), text.end(), '_'), text.end());
+    isReal = false;
+    const size_t h1 = text.find_first_of("#:");
+    const size_t h2 = text.find(text[h1 == std::string::npos ? 0 : h1], h1 + 1);
     if (h1 == std::string::npos || h2 == std::string::npos) return false;
-    const int base = std::stoi(text.substr(0, h1));
-    const std::string digits = text.substr(h1 + 1, h2 - h1 - 1);
-    if (digits.find('.') != std::string::npos) return false;
+    const std::string_view sv(text);
+    int base = 0;
+    if (!parseUnsigned(sv.substr(0, h1), base) || base < 2 || base > 16)
+      return false;
+    const std::string_view digits = sv.substr(h1 + 1, h2 - h1 - 1);
+    if (digits.find('.') != std::string_view::npos) {
+      isReal = true;
+      return false;
+    }
+    if (digits.empty()) return false;
     int64_t v = 0;
     for (char ch : digits) {
       const char lc = std::tolower((unsigned char)ch);
-      v = v * base +
-          (std::isdigit((unsigned char)lc) ? lc - '0' : lc - 'a' + 10);
+      if (!std::isxdigit((unsigned char)lc)) return false;
+      const int d = std::isdigit((unsigned char)lc) ? lc - '0' : lc - 'a' + 10;
+      if (d >= base || v > (INT64_MAX - d) / base) return false;
+      v = v * base + d;
+    }
+    uint64_t ex = 0;
+    if (h2 + 1 < text.size()) {
+      std::string_view es = sv.substr(h2 + 2);  // past the 'e'
+      if (!es.empty() && es[0] == '-') {
+        isReal = true;
+        return false;
+      }
+      if (!es.empty() && es[0] == '+') es.remove_prefix(1);
+      if (!parseUnsigned(es, ex)) return false;
+    }
+    // An exponent scales by the base (LRM 15.5.3).
+    for (; ex > 0 && v != 0; ex--) {
+      if (v > INT64_MAX / base) return false;
+      v *= base;
     }
     out = v;
     return true;
@@ -491,14 +553,16 @@ class VhdlUhdmBuilder::Impl {
     if (k == nullptr) return false;
     std::string_view val = k->VpiValue();
     if (val.rfind("UINT:", 0) == 0 || val.rfind("INT:", 0) == 0) {
-      v = std::stoll(std::string(val.substr(val.find(':') + 1)));
-      return true;
+      val.remove_prefix(val.find(':') + 1);
+      auto [end, ec] = std::from_chars(val.data(), val.data() + val.size(), v);
+      return ec == std::errc() && end == val.data() + val.size();
     }
     if (val.rfind("BIN:", 0) == 0) {
-      std::string bits(val.substr(4));
-      if (bits.find_first_not_of("01") != std::string::npos || bits.size() > 62)
+      val.remove_prefix(4);
+      if (val.empty() || val.size() > 62 ||
+          val.find_first_not_of("01") != std::string_view::npos)
         return false;
-      v = std::stoll(bits, nullptr, 2);
+      std::from_chars(val.data(), val.data() + val.size(), v, 2);
       return true;
     }
     return false;
@@ -1136,7 +1200,8 @@ class VhdlUhdmBuilder::Impl {
       }
       if (n->BASED_LITERAL()) {
         if (n->name()) return false;
-        return parseBased(n->BASED_LITERAL()->getText(), v);
+        bool isReal = false;
+        return parseBased(n->BASED_LITERAL()->getText(), v, isReal);
       }
       if (n->name()) return evalName(n->name(), sc, v);
       return false;
@@ -1327,13 +1392,15 @@ class VhdlUhdmBuilder::Impl {
     int64_t v = 0;
     bool isReal = false;
     bool ok = n->DECIMAL_LITERAL() ? parseDecimal(text, v, isReal)
-                                   : parseBased(text, v);
+                                   : parseBased(text, v, isReal);
     if (n->name()) {
       // A physical literal (10 ns): kept with its unit.
       constant* k = makeConst((isReal ? "REAL:" : "UINT:") + text, 64,
                               vpiTimeConst, n->getText(), n);
       return k;
     }
+    // An integer literal beyond 64 bits.
+    if (!ok && !isReal) return unsupportedExpr(n);
     if (!ok) {
       std::string t = text;
       t.erase(std::remove(t.begin(), t.end(), '_'), t.end());
