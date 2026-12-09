@@ -3657,8 +3657,10 @@ int main(int argc, const char **argv) {
   clp->setElabUhdm(false);  // Force disable elaboration!
   clp->setCoverUhdm(false);
   // clp->setDebugAstModel(false);
-  clp->setDebugUhdm(true);
-  clp->showVpiIds(true);
+  // No UHDM debug dump: the tracer walks the design itself, and the dump
+  // (plus the coverage check and the save/restore it brings) cost more than
+  // the whole compilation -- 379 MB of stdout and 15x surelog's time on Ibex.
+  clp->setDebugUhdm(false);
   errors->printMessages(clp->muteStdout());
 
   vpiHandle vpi_design = nullptr;

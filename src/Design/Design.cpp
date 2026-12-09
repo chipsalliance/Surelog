@@ -217,7 +217,8 @@ void Design::reportInstanceTreeStats(
   std::queue<ModuleInstance*> queue;
   for (auto instance : m_topLevelModuleInstances) {
     queue.push(instance);
-    nbTopLevelModules++;
+    if (!isExternal || !isExternal(instance->getModuleName()))
+      nbTopLevelModules++;
   }
   while (!queue.empty()) {
     tmp = queue.front();

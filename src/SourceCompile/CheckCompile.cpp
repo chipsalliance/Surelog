@@ -98,6 +98,10 @@ bool CheckCompile::checkTimescale_() {
   SymbolIdUnorderedSet reportedMissingTimeunit;
   for (const auto& sym_file : all_files) {
     const auto fileContent = sym_file.second;
+    // The generated instances of a VHDL design take no time unit.
+    if (const PathId bind = m_compiler->getVhdlSvBindFileId();
+        bind && fileContent->getFileId() == bind)
+      continue;
     for (auto elem : fileContent->getDesignElements()) {
       if (elem->m_type == DesignElement::Module ||
           elem->m_type == DesignElement::Interface ||

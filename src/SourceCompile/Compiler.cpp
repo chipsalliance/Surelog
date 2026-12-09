@@ -23,6 +23,8 @@
 
 #include "Surelog/SourceCompile/Compiler.h"
 
+#include <parser/SV3_1aLexer.h>
+
 #include <algorithm>
 #include <climits>
 #include <cmath>
@@ -37,6 +39,7 @@
 #include <map>
 #include <nlohmann/json.hpp>
 #include <regex>
+#include <set>
 #include <sstream>
 #include <string>
 #include <string_view>
@@ -54,6 +57,7 @@
 #include "Surelog/Design/FileContent.h"
 #include "Surelog/DesignCompile/Builtin.h"
 #include "Surelog/DesignCompile/CompileDesign.h"
+#include "Surelog/DesignCompile/VhdlUhdmBuilder.h"
 #include "Surelog/Library/Library.h"
 #include "Surelog/Library/LibrarySet.h"
 #include "Surelog/Library/ParseLibraryDef.h"
@@ -164,6 +168,31 @@ bool Compiler::isLibraryFile(PathId id) const {
   return (m_libraryFiles.find(id) != m_libraryFiles.end());
 }
 
+void Compiler::addSourceFile_(PathId sourceFileId,
+                              CompilationUnit*& comp_unit) {
+  SymbolTable* symbols = m_symbolTable;
+  if (m_commandLineParser->fileunit()) {
+    comp_unit = new CompilationUnit(true);
+    if (m_commandLineParser->parseBuiltIn()) {
+      Builtin* builtin = new Builtin(nullptr, nullptr);
+      builtin->addBuiltinMacros(comp_unit);
+    }
+    m_compilationUnits.push_back(comp_unit);
+    symbols = m_commandLineParser->getSymbolTable()->CreateSnapshot();
+    m_symbolTables.push_back(symbols);
+  }
+  ErrorContainer* errors =
+      new ErrorContainer(symbols, m_errors->getLogListener());
+  m_errorContainers.push_back(errors);
+  errors->registerCmdLine(m_commandLineParser);
+
+  Library* library = m_librarySet->getLibrary(sourceFileId);
+  CompileSourceFile* compiler =
+      new CompileSourceFile(sourceFileId, m_commandLineParser, errors, this,
+                            symbols, comp_unit, library);
+  m_compilers.push_back(compiler);
+}
+
 bool Compiler::ppinit_() {
   FileSystem* const fileSystem = FileSystem::getInstance();
   if (!m_commandLineParser->fileunit()) {
@@ -184,29 +213,8 @@ bool Compiler::ppinit_() {
       sourceFiles.insert(sourceFileId);
       continue;
     }
-    SymbolTable* symbols = m_symbolTable;
-    if (m_commandLineParser->fileunit()) {
-      comp_unit = new CompilationUnit(true);
-      if (m_commandLineParser->parseBuiltIn()) {
-        Builtin* builtin = new Builtin(nullptr, nullptr);
-        builtin->addBuiltinMacros(comp_unit);
-      }
-      m_compilationUnits.push_back(comp_unit);
-      symbols = m_commandLineParser->getSymbolTable()->CreateSnapshot();
-      m_symbolTables.push_back(symbols);
-    }
-    ErrorContainer* errors =
-        new ErrorContainer(symbols, m_errors->getLogListener());
-    m_errorContainers.push_back(errors);
-    errors->registerCmdLine(m_commandLineParser);
-
-    Library* library = m_librarySet->getLibrary(sourceFileId);
     sourceFiles.insert(sourceFileId);
-
-    CompileSourceFile* compiler =
-        new CompileSourceFile(sourceFileId, m_commandLineParser, errors, this,
-                              symbols, comp_unit, library);
-    m_compilers.push_back(compiler);
+    addSourceFile_(sourceFileId, comp_unit);
   }
 
   if (!m_text.empty()) {
@@ -723,6 +731,61 @@ bool Compiler::isVhdlEntity(std::string_view moduleName) const {
   return m_vhdlEntities.find(name) != m_vhdlEntities.end();
 }
 
+// Whether `name` is a SystemVerilog keyword, which a module can be named only
+// as an escaped identifier.
+static bool isSvKeyword(std::string_view name) {
+  static const std::set<std::string, std::less<>> keywords = [] {
+    std::set<std::string, std::less<>> out;
+    antlr4::ANTLRInputStream input("");
+    SV3_1aLexer lexer(&input);
+    const antlr4::dfa::Vocabulary& vocab = lexer.getVocabulary();
+    for (size_t type = 0; type <= vocab.getMaxTokenType(); ++type) {
+      std::string_view lit = vocab.getLiteralName(type);
+      if (lit.size() > 2 && lit.front() == '\'' && lit.back() == '\'')
+        out.emplace(lit.substr(1, lit.size() - 2));
+    }
+    return out;
+  }();
+  return keywords.find(name) != keywords.end();
+}
+
+bool Compiler::addVhdlSvBind_() {
+  if (m_vhdlParseFiles.empty() || !m_commandLineParser->elaborate())
+    return true;
+  // A parse tree recovered from a syntax error is never built.
+  if (m_errors->getErrorStats().nbSyntax != 0) return true;
+  auto& userTops = m_commandLineParser->getTopLevelModules();
+  std::vector<VhdlUhdmBuilder::SvRequest> requests = VhdlUhdmBuilder::probe(
+      getVhdlParseFiles(),
+      std::vector<std::string>(userTops.begin(), userTops.end()));
+  // A unit named by a keyword is no SystemVerilog module this source can
+  // name; its instance stays an unresolved reference.
+  requests.erase(std::remove_if(requests.begin(), requests.end(),
+                                [](const VhdlUhdmBuilder::SvRequest& r) {
+                                  if (isSvKeyword(r.module)) return true;
+                                  for (const auto& p : r.params)
+                                    if (isSvKeyword(p.first)) return true;
+                                  return false;
+                                }),
+                 requests.end());
+  if (requests.empty()) return true;
+  FileSystem* const fileSystem = FileSystem::getInstance();
+  const PathId dirId = m_commandLineParser->getCompileDirId();
+  fileSystem->mkdirs(dirId);
+  const PathId fileId =
+      fileSystem->getChild(dirId, "vhdl_sv_bind.sv", m_symbolTable);
+  if (!fileSystem->writeContent(
+          fileId, VhdlUhdmBuilder::svBindSource(requests, m_vhdlSvInstances)))
+    return false;
+  m_vhdlSvBindFileId = fileId;
+  // With explicit tops, the bind module must be elaborated too.
+  if (!userTops.empty())
+    m_commandLineParser->setTopLevelModule(VhdlUhdmBuilder::kSvBindModule);
+  CompilationUnit* compUnit = m_commonCompilationUnit;
+  addSourceFile_(fileId, compUnit);
+  return true;
+}
+
 std::vector<VhdlParseFile*> Compiler::getVhdlParseFiles() const {
   std::vector<VhdlParseFile*> files;
   files.reserve(m_vhdlParseFiles.size());
@@ -912,6 +975,16 @@ bool Compiler::compile() {
 
   // Preprocess
   ppinit_();
+  // The VHDL units are parsed first: the SystemVerilog modules they
+  // instantiate are elaborated through a generated source (addVhdlSvBind_).
+  const bool parsing = m_commandLineParser->parse() ||
+                       m_commandLineParser->pythonListener() ||
+                       m_commandLineParser->pythonEvalScriptPerFile() ||
+                       m_commandLineParser->pythonEvalScript();
+  if (parsing) {
+    parseVhdl_();
+    if (!addVhdlSvBind_()) return false;
+  }
   createMultiProcessPreProcessor_();
   if (!compileFileSet_(CompileSourceFile::Preprocess,
                        m_commandLineParser->fileunit(), m_compilers)) {
@@ -954,7 +1027,6 @@ bool Compiler::compile() {
                          m_compilersParentFiles)) {
       return false;  // Recombine chunks
     }
-    parseVhdl_();
   } else {
     createFileList_();
   }

@@ -5039,8 +5039,13 @@ vpiHandle UhdmWriter::write(PathId uhdmFileId) {
     designHandle = reinterpret_cast<vpiHandle>(new uhdm_handle(uhdmdesign, d));
     std::string designName = "unnamed";
     auto topLevelModules = m_design->getTopLevelModuleInstances();
-    if (!topLevelModules.empty()) {
-      designName = topLevelModules.front()->getModuleName();
+    // The design is named after its first top, not after the generated
+    // module holding the SystemVerilog instances of a VHDL design.
+    const std::string svBind = StrCat("work@", VhdlUhdmBuilder::kSvBindModule);
+    for (const ModuleInstance* top : topLevelModules) {
+      if (top->getModuleName() == svBind) continue;
+      designName = top->getModuleName();
+      break;
     }
     d->VpiName(designName);
     designs.push_back(designHandle);
@@ -5378,6 +5383,7 @@ vpiHandle UhdmWriter::write(PathId uhdmFileId) {
           compiler->getCommandLineParser()->getTopLevelModules();
       VhdlUhdmBuilder vhdl(s, compiler->getSymbolTable(),
                            compiler->getErrorContainer());
+      vhdl.setSvInstances(&compiler->getVhdlSvInstances());
       const std::string vhdlTop = vhdl.build(
           d, vhdlFiles,
           std::vector<std::string>(requested.begin(), requested.end()));
