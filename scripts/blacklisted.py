@@ -16,13 +16,11 @@ _unix_black_list = set([name.lower() for name in [
 
 _windows_black_list = _unix_black_list.union(set([name.lower() for name in [
   'ariane',                       # Uses shell script with make command
-  'earlgrey_verilator_01_05_21',  # lowmem is unsupported
   'unitpython',                   # Python is unsupported
   'verilator',                    # Stack overflow with clang due to expression evaluation
 ]]))
 
 _msys2_black_list = _unix_black_list.union(set([name.lower() for name in [
-  'earlgrey_verilator_01_05_21', # lowmem is unsupported
 ]]))
 
 
