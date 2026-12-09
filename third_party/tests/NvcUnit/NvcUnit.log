@@ -14,14 +14,9 @@ Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm boun
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bounds2.vhd -l bounds2.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/bounds2.vhd:7:24: Unsupported statement "blocksignalb1,b2,b3,b4,b5,b6,b7:boolean;beginb1<=true;b2<...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/bounds2.vhd:29:22: Unsupported statement "blocksignalb1,b2,b3:boolean;beginb1<=reject10nsinertialtr...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/bounds2.vhd:43:20: Unsupported statement "blocktyperisrange0to1;constantok1:integerrange0to1:=1;con...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/bounds2.vhd:84:20: Unsupported statement "blocksignals:integer;signaldel:time;beginprocessbegins<=0...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/bounds2.vhd:105:13: Unsupported statement "blockisfunctionunit_string(unit:time)returnstringisbegini...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 5
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm case.vhd -l case.vhd.log
@@ -521,11 +516,10 @@ Processing: -cd driver -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issu
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd driver -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sanity1.vhd -l sanity1.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/driver/sanity1.vhd:49:8: Unsupported statement "blockisbeginb4p0:s.x<=6;endblock;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/driver/sanity1.vhd:54:11: Unsupported statement "k".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd driver -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sanity2.vhd -l sanity2.vhd.log
@@ -705,10 +699,9 @@ Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bounds
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm casecmp1.vhd -l casecmp1.vhd.log
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/casecmp1.vhd:27: Unsupported statement "configurationcasecmp1oftopisfortestforu1:compuseentitywor...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/casecmp1.vhd:19:8: Unsupported statement "blockisbeginU2:componentcomp;endblock;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm clone1.vhd -l clone1.vhd.log
@@ -1157,10 +1150,9 @@ Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue3
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue374.vhd -l issue374.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/issue374.vhd:14:9: Unsupported statement "blocktypeINFO_RANGE_TYPEisrecordDATA_LO:integer;DATA_HI:i...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue404.vhd -l issue404.vhd.log
@@ -1317,27 +1309,15 @@ Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm link1.
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mixed1.vhd -l mixed1.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/mixed1.vhd:11:8: Unsupported statement "blockiscomponentmod1isgeneric(g1:integer:=0);port(one,two...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/mixed1.vhd:22:8: Unsupported statement "blockiscomponentmod1isgeneric(g1:integer:=0);port(one:ins...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/mixed1.vhd:33:8: Unsupported statement "blockiscomponentmod1isgeneric(g1:integer:=0);port(one,two...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/mixed1.vhd:44:8: Unsupported statement "blockiscomponentmod1isgeneric(g1:integer:=0);port(one,two...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/mixed1.vhd:55:8: Unsupported statement "blockiscomponentmod1isport(one,two:instd_logic;three:outs...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/mixed1.vhd:65:8: Unsupported statement "blockiscomponentmod1isgeneric(g1:std_logic);port(one,two:...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/mixed1.vhd:77:8: Unsupported statement "blockiscomponentmod1isgeneric(g1,g2:integer);port(one,two...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/mixed1.vhd:89:8: Unsupported statement "blockiscomponentmod1isgeneric(g1:integer:=0);port(one,two...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 8
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mixed2.vhd -l mixed2.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/mixed2.vhd:10:8: Unsupported statement "blockiscomponentmod1isport(i1:instd_logic_vector;o1:outst...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/mixed2.vhd:20:8: Unsupported statement "blockiscomponentmod1isport(i1:instd_logic_vector(5downto0...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/mixed2.vhd:30:8: Unsupported statement "blockiscomponentmod1isport(i1:instd_logic_vector(7downto0...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/mixed2.vhd:41:8: Unsupported statement "blockiscomponentmod1isport(i1:instd_logic_vector(7downto0...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 4
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm neorv1.vhd -l neorv1.vhd.log
@@ -2705,10 +2685,9 @@ Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pack1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm predef1.vhd -l predef1.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/predef1.vhd:7:8: Unsupported statement "blockistypet_recisrecordx,y:integer;endrecord;beginp1:pro...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm proc1.vhd -l proc1.vhd.log
@@ -2896,10 +2875,9 @@ Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm touns
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm transfer1.vhd -l transfer1.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/transfer1.vhd:20:14: Unsupported statement "blockistypea_recisrecordb:bit_vector(1downto0);c:bit_vect...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm trigger1.vhd -l trigger1.vhd.log
@@ -3244,11 +3222,9 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bitst
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm block.vhd -l block.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/block.vhd:6:7: Unsupported statement "blockisbeginendblock;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/block.vhd:10:7: Unsupported statement "blockissignalx:integer;signaly:real;beginx<=integer(y);en...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm comp.vhd -l comp.vhd.log
@@ -3511,11 +3487,10 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm group
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm guarded.vhd -l guarded.vhd.log
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/guarded.vhd:11:8: Unsupported statement "block(b='1')isbeginx<=guardedy;withbselectz<=guardedqwhen...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/guarded.vhd:22:8: Unsupported statement "blockissignalguard:boolean:=true;signalq:bit;disconnectq:...".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/guarded.vhd:25:8: Unsupported statement "disconnectq:bitafter0ns;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm hang.vhd -l hang.vhd.log
@@ -3743,10 +3718,9 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1610.vhd -l issue1610.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1610.vhd:44:9: Unsupported statement "blockconstantc0:bit:=scope_demo(0);constantc1:bit:=rtl(0)...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1612.vhd -l issue1612.vhd.log
@@ -4252,12 +4226,6 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm names
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names.vhd:113:21: Unsupported data type "line".
 [ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names.vhd:116:19: Unsupported expression "null".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names.vhd:127:31: Unsupported data type "bit".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names.vhd:140:8: Unsupported statement "blockisconstantWIDTH:integer:=5;begingen:foriin0toWIDTH-1...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names.vhd:147:8: Unsupported statement "blockisimpurefunctionget_fooreturninteger;attributeforeig...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names.vhd:197:9: Unsupported statement "blockissignalx:bit_vector(3downto0);signaly:integer;begin...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names.vhd:213:9: Unsupported statement "blockisfunctionfooreturnintegerisbeginreturn1;endfunction...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names.vhd:227:9: Unsupported statement "blockistypemytypeis(a,b);function"+"(x,y:mytype)returnmyt...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names.vhd:239:9: Unsupported statement "blockistypemytimeisrange1to30unitsfs;endunits;begintestin...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names.vhd:275:24: Unsupported data type "accessbit".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names.vhd:276:21: Unsupported data type "bit_ptr".
 [ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names.vhd:290:12: Unsupported expression "my_int".
@@ -4266,7 +4234,7 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm names
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names.vhd:386:15: Unsupported data type "std.standard.true".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 16
+[  ERROR] : 10
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm names10.vhd -l names10.vhd.log
@@ -4284,10 +4252,9 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm names
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm names3.vhd -l names3.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names3.vhd:44:8: Unsupported statement "blockistypet_logicis('X','Z','0','1');typet_logic_arrayis...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm names4.vhd -l names4.vhd.log
@@ -4532,10 +4499,9 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm uvvm2
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vests1.vhd -l vests1.vhd.log
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/vests1.vhd:27: Unsupported statement "configurationtestbenchofsomethingisforarchendfor;end;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/vests1.vhd:67: Unsupported statement "configurationc01s03b01x00p12n01i00863cfgofc01s03b01x00p12...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/vests1.vhd:37:4: Unsupported statement "blockcomponenttestport(sigin1:inboolean:=false;sigout1:ou...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vests2.vhd -l vests2.vhd.log
@@ -4567,10 +4533,9 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vests
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vests6.vhd -l vests6.vhd.log
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/vests6.vhd:47: Unsupported statement "configurationc01s03b02x00p02n01i00877cfgofc01s03b02x00p02...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/vests6.vhd:37:7: Unsupported statement "blockcomponentLOCALendcomponent;beginCIS:LOCAL;endblockBB;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vhdl2008.vhd -l vhdl2008.vhd.log
@@ -4617,10 +4582,9 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm visib
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm visibility11.vhd -l visibility11.vhd.log
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/visibility11.vhd:2:4: Unsupported data type "generic(g:integer);".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/visibility11.vhd:11:4: Unsupported statement "packageinstisnewwork.packgenericmap(4);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/visibility11.vhd:19:7: Unsupported statement "blockissignals:integer;beginendblock;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm visibility12.vhd -l visibility12.vhd.log
@@ -4676,11 +4640,10 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm visib
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm visibility8.vhd -l visibility8.vhd.log
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/visibility8.vhd:11:18: Unsupported data type "file_open_kind".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/visibility8.vhd:12:15: Unsupported data type "fileofcharacter".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/visibility8.vhd:15:8: Unsupported statement "blockissignals1:bit_vector(1tos1'length);beginendblock;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/visibility8.vhd:26:8: Unsupported statement "filef1:ftopenf1is"x";".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 4
+[  ERROR] : 3
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm visibility9.vhd -l visibility9.vhd.log
@@ -4965,16 +4928,14 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm access.
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm afunc.vhd -l afunc.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/afunc.vhd:35:8: Unsupported statement "blockisTYPEAISARRAY(NATURALRANGE<>)OFINTEGER;SUBTYPEA6ISA...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/afunc.vhd:72:19: Unsupported data type "protectedfunctionget1(prefix:string:="")returnstring;proc...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/afunc.vhd:77:19: Unsupported data type "protectedbodyfunctionget1(prefix:string:="")returnstringi...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm agg2008.vhd -l agg2008.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/agg2008.vhd:33:8: Unsupported statement "blockissignalvec:bit_vector(7downto0);beginvec<=(3downto0...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/agg2008.vhd:40:24: Unsupported data type "accessinteger".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/agg2008.vhd:41:58: Unsupported data type "int_ptr".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/agg2008.vhd:42:34: Unsupported data type "accessint_ptr_array".
@@ -4984,7 +4945,7 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm agg2008
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/agg2008.vhd:73:30: Unsupported data type "open".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 8
+[  ERROR] : 7
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm alias.vhd -l alias.vhd.log
@@ -5034,11 +4995,8 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm array.v
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/array.vhd:277:29: Unsupported data type "not_here".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/array.vhd:285:25: Unsupported data type "k".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/array.vhd:328:28: Unsupported data type "enum1rangem1tom5".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/array.vhd:346:13: Unsupported statement "blockistypeinteger_vectorisarray(naturalrange<>)ofinteger...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/array.vhd:377:19: Unsupported statement "blockistypet_int_fileisfileofinteger;typet_file_arrayisar...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/array.vhd:378:29: Unsupported data type "fileofinteger".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/array.vhd:379:47: Unsupported data type "t_int_file".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/array.vhd:383:22: Unsupported statement "blockistypereal_cons_vectorisarray(15downto0)ofreal;typer...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/array.vhd:385:38: Unsupported data type "fileofreal_cons_vector".
 [ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/array.vhd:404:22: Unsupported expression "2ton".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/array.vhd:428:31: Unsupported data type "bit".
@@ -5048,7 +5006,7 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm array.v
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/array.vhd:495:21: Unsupported data type "t_int2d_ptr".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 23
+[  ERROR] : 20
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm assert.vhd -l assert.vhd.log
@@ -5384,29 +5342,23 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm genpack
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gensub.vhd -l gensub.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/gensub.vhd:7:8: Unsupported statement "blockisfunctionaddergeneric(n:integer)(x:integer)returnin...".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/gensub.vhd:13:8: Unsupported statement "functionadd1isnewaddergenericmap(1);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/gensub.vhd:19:8: Unsupported statement "blockisfunctionnot_genericreturninteger;functionerror1isn...".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/gensub.vhd:21:8: Unsupported statement "functionerror1isnewnot_genericgenericmap(1);".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/gensub.vhd:24:8: Unsupported statement "functionerror2isnewno_bodygenericmap(1);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/gensub.vhd:28:8: Unsupported statement "blockisfunctionaddergeneric(typet;function"+"(l,r:t)retur...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/gensub.vhd:31:44: Unsupported data type "t".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/gensub.vhd:36:8: Unsupported statement "functionadd1_intisnewaddergenericmap(t=>integer,n=>1);".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/gensub.vhd:37:8: Unsupported statement "functionadd1_realisnewaddergenericmap(t=>real,n=>1.0);".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/gensub.vhd:42:8: Unsupported statement "functionadd_error1isnewaddergenericmap(t=>string,n=>1);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/gensub.vhd:53:8: Unsupported statement "blockisfunctionoutergeneric(typet)(x:t)returntisfunctioni...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/gensub.vhd:54:45: Unsupported data type "t".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/gensub.vhd:55:58: Unsupported data type "q".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/gensub.vhd:60:12: Unsupported statement "functioninner_instisnewinnergenericmap(q=>t,y=>x);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/gensub.vhd:67:9: Unsupported statement "blockisfunctiontest1generic(x:integer)returninteger;funct...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/gensub.vhd:82:9: Unsupported statement "blockisfunctiontest1generic(typet)(x:t)returnintegerisbeg...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/gensub.vhd:83:46: Unsupported data type "t".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/gensub.vhd:88:46: Unsupported data type "t".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/gensub.vhd:93:9: Unsupported statement "functiontest_errorisnewtest1genericmap(t=>boolean);".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/gensub.vhd:94:9: Unsupported statement "functiontest_error2isnewtest444genericmap(t=>boolean);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 20
+[  ERROR] : 14
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gensub2.vhd -l gensub2.vhd.log
@@ -5492,10 +5444,9 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue10
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1024.vhd -l issue1024.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/issue1024.vhd:17:15: Unsupported statement "blockistypebitvvisarray(naturalrange<>)ofbit_vector;signa...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1025.vhd -l issue1025.vhd.log
@@ -5764,10 +5715,9 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue22
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue225.vhd -l issue225.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/issue225.vhd:34:12: Unsupported statement "blockusework.p4.all;beginpp1:processusework.p5.all;proced...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue226.vhd -l issue226.vhd.log
@@ -6217,15 +6167,12 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm lcs2016
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_59.vhd:51:16: Unsupported data type "t6(1to3)".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_59.vhd:52:16: Unsupported data type "t7".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_59.vhd:53:16: Unsupported data type "t8".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_59.vhd:132:8: Unsupported statement "blockistypet_int_ptrisaccessinteger;typet_bit_ptrisaccess...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_59.vhd:133:26: Unsupported data type "accessinteger".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_59.vhd:134:26: Unsupported data type "accessbit".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_59.vhd:158:27: Unsupported data type "t7".
 [ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_59.vhd:161:19: Unsupported expression "newt7'designated_subtype".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_59.vhd:167:8: Unsupported statement "blockistypet_int_fileisfileofinteger;typet_bit_fileisfile...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_59.vhd:168:27: Unsupported data type "fileofinteger".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_59.vhd:169:27: Unsupported data type "fileofbit".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_59.vhd:214:8: Unsupported statement "blockistypet_bool_mapisarray(boolean)ofboolean;typet_time...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_59.vhd:215:34: Unsupported data type "boolean".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_59.vhd:246:26: Unsupported data type "t6(1to3)".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_59.vhd:247:26: Unsupported data type "t6".
@@ -6234,7 +6181,6 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm lcs2016
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_59.vhd:262:8: Unsupported statement "aliaselement_typeisarray_type'ELEMENT;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_59.vhd:266:8: Unsupported statement "blockisgeneric(typeftisfileoftypeisprivate);genericmap(ft...".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_59.vhd:269:8: Unsupported statement "filef:ft;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_59.vhd:273:8: Unsupported statement "blockispackagegpisgeneric(typearray_typeisarray(typeis(<>...".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_59.vhd:274:8: Unsupported statement "packagegpisgeneric(typearray_typeisarray(typeis(<>))oftyp...".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_59.vhd:281:8: Unsupported statement "packagepisnewgpgenericmap(array_type=>bit_vector);".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_59.vhd:284:19: Unsupported data type "p.array_type(1to3)".
@@ -6242,7 +6188,7 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm lcs2016
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_59.vhd:286:19: Unsupported data type "p.element_type".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 39
+[  ERROR] : 35
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm lcs2016_72b.vhd -l lcs2016_72b.vhd.log
@@ -6445,10 +6391,9 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm resolut
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm scope.vhd -l scope.vhd.log
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/scope.vhd:113:15: Unsupported data type "pack1.my_int1".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/scope.vhd:114:16: Unsupported data type "my_int1".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/scope.vhd:326:8: Unsupported statement "blockisconstantx:integer:=2;beginprocessisvariablex:boole...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm seq.vhd -l seq.vhd.log
@@ -6460,26 +6405,19 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm seq.vhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm signal.vhd -l signal.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:33:8: Unsupported statement "blockisprocedureproc1(signals:outbit)isprocedurenestedisb...".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:46:8: Unsupported statement "block(true)isbeginguard<=false;endblock;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:51:8: Unsupported statement "blockissignalguard:integer;beginx<=guardednotx;endblock;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:57:8: Unsupported statement "block(v)isbeginendblock;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:61:8: Unsupported statement "blockisconstantguard:boolean:=false;beginx<=guardednotx;x...".
 [ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:65:13: Unsupported expression "null".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:68:8: Unsupported statement "blockissignalq:integerbus;beginendblock;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:73:8: Unsupported statement "blockisfunctionresolved(x:bit_vector)returnbit;subtyperbi...".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:77:8: Unsupported statement "disconnects:rbitafter1ns;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:78:8: Unsupported statement "disconnect'x':characterafter1ns;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:79:8: Unsupported statement "disconnectv:bit_vectorafter1ns;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:80:8: Unsupported statement "disconnects:bit_vectorafter2ns;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:81:8: Unsupported statement "disconnects:rbitafters;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:83:8: Unsupported statement "disconnects:rbitafteri*ns;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:87:8: Unsupported statement "blockissignalbad:bit:=e;beginendblock;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:92:8: Unsupported statement "blockissignali:integer;beginreal(i)<=5.0;endblock;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:103:9: Unsupported statement "block(true)isfunctionresolved(x:bit_vector)returnbit;subt...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 17
+[  ERROR] : 10
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm spec1.vhd -l spec1.vhd.log
@@ -6496,12 +6434,11 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm spec2.v
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm static.vhd -l static.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/static.vhd:70:8: Unsupported statement "blockistyperisrecordx,y:integer;endrecord;signalx:r:=(1,2...".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/static.vhd:85:12: Unsupported statement "x(Ndownto0)=>x".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/static.vhd:121:8: Unsupported statement "aliasaisv(N1downto0);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm std.vhd -l std.vhd.log
@@ -6597,14 +6534,11 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vests1.
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vhdl2008.vhd -l vhdl2008.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/vhdl2008.vhd:74:8: Unsupported statement "blockistypet_recisrecordx:bit_vector;endrecord;signals:t_...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/vhdl2008.vhd:78:25: Unsupported data type "x(1to5)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/vhdl2008.vhd:80:12: Unsupported statement "blockisport(p:t_rec);portmap(s);beging1:foriinp.x'rangege...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/vhdl2008.vhd:84:25: Unsupported data type "p.x'range".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/vhdl2008.vhd:86:25: Unsupported data type "q.x'range".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/vhdl2008.vhd:92:8: Unsupported statement "blockistypet_arrayisarray(naturalrange<>)ofinteger;signal...".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/vhdl2008.vhd:100:14: Unsupported statement "blockisport(p1:t_array);portmap(p1=>get_array(s,5));begin...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/vhdl2008.vhd:108:8: Unsupported statement "blockisfunctiontest2(typet)returnbitisbeginendfunction;be...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/vhdl2008.vhd:109:25: Unsupported data type "typet".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/vhdl2008.vhd:116:8: Unsupported statement "blockisport(o1,o2:outbit);portmap(open);beginsub:blockisp...".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/vhdl2008.vhd:120:13: Unsupported statement "blockisport(i1:inbit;io1:inoutbit);portmap(i1=>o1,io1=>o2...".
@@ -6613,7 +6547,7 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vhdl200
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/vhdl2008.vhd:86:16: Unsupported statement "foriinq.x'rangegenerateendgenerate;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 14
+[  ERROR] : 11
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vital1.vhd -l vital1.vhd.log
@@ -6637,10 +6571,9 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm wait.vh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd shell -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm describe1.vhd -l describe1.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/shell/describe1.vhd:8:8: Unsupported statement "blockissignaly:bit;beginendblock;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd shell -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm examine1.vhd -l examine1.vhd.log
@@ -6773,7 +6706,6 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ffold.
 [ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/ffold.vhd:238:8: Unsupported expression "x.all(1+lentos'length+len)".
 [ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/ffold.vhd:239:18: Unsupported expression "null".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/ffold.vhd:245:21: Unsupported data type "line".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/ffold.vhd:279:8: Unsupported statement "blockissignals0:integer:=add1(5);signals1:integer:=add4(1...".
 [ERR:UH0725] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/ffold.vhd:232:20: Unresolved hierarchical reference "x.all".
 [ERR:UH0725] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/ffold.vhd:236:32: Unresolved hierarchical reference "tmp.all".
 [ERR:UH0725] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/ffold.vhd:236:13: Unresolved hierarchical reference "x.all".
@@ -6781,14 +6713,13 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ffold.
 [ERR:UH0725] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/ffold.vhd:250:14: Unresolved hierarchical reference "l.all".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 16
+[  ERROR] : 15
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ffold2.vhd -l ffold2.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/ffold2.vhd:31:8: Unsupported statement "blockisconstantc1:integer:=nested(1);beginendblock;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm foreign1.vhd -l foreign1.vhd.log
@@ -7032,10 +6963,9 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue7
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue782.vhd -l issue782.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/issue782.vhd:50:12: Unsupported statement "blockissignalcalib_version_tmp:bit_vector(C_SEGMENT_RECOR...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue812.vhd -l issue812.vhd.log
@@ -7103,10 +7033,9 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm physic
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ports2008.vhd -l ports2008.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/ports2008.vhd:14:7: Unsupported statement "blockissignalb:integer;beginu:entitywork.subportmap(x=>a+...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm predef.vhd -l predef.vhd.log
@@ -7183,6 +7112,6 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm table.
 Processed 924 tests.
 [  FATAL] : 0
 [ SYNTAX] : 289
-[  ERROR] : 1349
+[  ERROR] : 1278
 [WARNING] : 0
 [   NOTE] : 0

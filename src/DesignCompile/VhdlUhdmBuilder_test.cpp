@@ -1694,6 +1694,65 @@ end architecture;
   EXPECT_EQ(bounds("e"), B(7, 0));  // vv'element
 }
 
+// A block statement is a scope of its own; one with no generic or port
+// clause was reported as unsupported, the grammar's header rule matching
+// nothing too.  A header with a clause, or a guard, still is.
+TEST(VhdlUhdmBuilder, BlockStatements) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity e is
+  port (a, b : in bit; y, z : out bit);
+end entity;
+architecture rtl of e is
+begin
+  blk : block
+    signal t : bit;
+  begin
+    t <= a and b;
+    y <= t;
+    inner : block is
+      signal t : bit;
+    begin
+      t <= a or b;
+      z <= t;
+    end block inner;
+  end block blk;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@e");
+  ASSERT_NE(m, nullptr);
+  const gen_scope_array* blk =
+      findNamed<gen_scope_array>(m->Gen_scope_arrays(), "blk");
+  ASSERT_NE(blk, nullptr);
+  const gen_scope* gs = blk->Gen_scopes()->at(0);
+  EXPECT_NE(findNamed<net>(gs->Nets(), "t"), nullptr);
+  ASSERT_NE(gs->Cont_assigns(), nullptr);
+  EXPECT_EQ(gs->Cont_assigns()->size(), 2u);
+  const gen_scope_array* inner =
+      findNamed<gen_scope_array>(gs->Gen_scope_arrays(), "inner");
+  ASSERT_NE(inner, nullptr);
+  EXPECT_EQ(inner->Gen_scopes()->at(0)->VpiFullName(), "work@e.blk.inner");
+
+  VhdlDesign g(std::vector<std::string_view>{R"(
+entity e is
+  port (a : in bit; y : out bit);
+end entity;
+architecture rtl of e is
+begin
+  blk : block
+    port (i : in bit; o : out bit);
+    port map (i => a, o => y);
+  begin
+    o <= i;
+  end block;
+end architecture;
+)"});
+  ASSERT_NE(g.get(), nullptr);
+  EXPECT_GT(g.errors(), 0u);
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A type generic is not modelled yet: reported, not dropped silently.
   VhdlDesign d(std::vector<std::string_view>{R"(

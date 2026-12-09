@@ -4506,7 +4506,10 @@ class VhdlUhdmBuilder::Impl {
       return;
     }
     if (VP::Block_statementContext* b = cs->block_statement()) {
-      if (b->block_header() || b->condition())
+      // The header rule matches nothing too: a block without generics or
+      // ports still has one.
+      VP::Block_headerContext* h = b->block_header();
+      if ((h && (h->generic_clause() || h->port_clause())) || b->condition())
         unsupported(b, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
       VScope gsc;
       gen_scope* gs = openGenScope(label, b, sc, gsc, cont);
