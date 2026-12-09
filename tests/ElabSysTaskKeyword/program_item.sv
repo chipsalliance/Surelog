@@ -1,0 +1,3 @@
+program p;
+  $void();
+endprogram
