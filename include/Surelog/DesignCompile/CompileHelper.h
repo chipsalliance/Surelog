@@ -374,6 +374,16 @@ class CompileHelper final {
                                ValuedComponentI* instance = nullptr,
                                bool muteErrors = false);
 
+  // A reduced concatenation operand that is a left shift of a sized constant,
+  // cut to the left operand's width (self-determined, IEEE 1800-2017 11.6.1);
+  // `exp` unchanged otherwise.
+  UHDM::any* concatOperandAtSelfWidth(DesignComponent* component,
+                                      const FileContent* fC, NodeId operandId,
+                                      UHDM::any* exp,
+                                      CompileDesign* compileDesign,
+                                      Reduce reduce, UHDM::any* pexpr,
+                                      ValuedComponentI* instance);
+
   static int64_t parseEnumRangeBound(std::string_view tok);
 
   void checkTfPortCompletion(const FileContent* fC, NodeId nameId,
