@@ -20,6 +20,7 @@
 #include <uhdm/uhdm.h>
 #include <uhdm/vpi_user.h>
 
+#include <cctype>
 #include <chrono>
 #include <filesystem>
 #include <fstream>
@@ -412,6 +413,161 @@ endmodule
     for (const primitive* p : *m->Primitives())
       EXPECT_EQ(any_cast<const udp*>(p), nullptr) << p->VpiName();
   }
+}
+
+std::string lower(std::string_view s) {
+  std::string out(s);
+  for (char& c : out) c = static_cast<char>(std::tolower((unsigned char)c));
+  return out;
+}
+
+// The value a module instance gives one of its parameters.
+int64_t paramValue(const module_inst* m, std::string_view name) {
+  if (m == nullptr || m->Param_assigns() == nullptr) return -1;
+  for (const param_assign* pa : *m->Param_assigns())
+    if (pa->Lhs() && pa->Lhs()->VpiName() == name) return constValue(pa->Rhs());
+  return -1;
+}
+
+TEST(VhdlUhdmBuilder, MixedVhdlInstantiatesSv) {
+  // SystemVerilog top -> VHDL entity -> SystemVerilog modules: by component
+  // with named and positional generics computed from the entity's own
+  // generic, in a for-generate by direct entity instantiation, and a module
+  // with a generate of its own children.
+  VhdlDesign d(std::vector<std::pair<std::string, std::string_view>>{
+      {"sv_lib.sv", R"(// SystemVerilog modules instantiated from VHDL.
+module sv_reg #(parameter int W = 4) (
+  input  logic         clk,
+  input  logic [W-1:0] d,
+  output logic [W-1:0] q
+);
+  always_ff @(posedge clk) q <= d;
+endmodule
+
+// A module with a child: its whole subtree moves under the VHDL instance.
+module sv_pipe #(parameter int W = 4, parameter int DEPTH = 2) (
+  input  logic         clk,
+  input  logic [W-1:0] d,
+  output logic [W-1:0] q
+);
+  logic [W-1:0] s [DEPTH+1];
+  assign s[0] = d;
+  for (genvar i = 0; i < DEPTH; i++) begin : stage
+    sv_reg #(.W(W)) r (.clk(clk), .d(s[i]), .q(s[i+1]));
+  end
+  assign q = s[DEPTH];
+endmodule
+
+module sv_inv (input logic a, output logic y);
+  assign y = ~a;
+endmodule
+)"},
+      {"vtop.vhd", R"(library ieee;
+use ieee.std_logic_1164.all;
+
+-- VHDL instantiating SystemVerilog: by component (named and positional
+-- generics), in a for-generate, and by direct entity instantiation.
+entity vtop is
+  generic (N : natural := 3);
+  port (clk : in std_logic;
+        a   : in std_logic;
+        d   : in std_logic_vector(2*N - 1 downto 0);
+        q   : out std_logic_vector(2*N - 1 downto 0);
+        p   : out std_logic_vector(2*N - 1 downto 0);
+        y   : out std_logic_vector(1 downto 0));
+end entity;
+
+architecture rtl of vtop is
+  component sv_reg is
+    generic (W : integer);
+    port (clk : in std_logic;
+          d   : in std_logic_vector(W - 1 downto 0);
+          q   : out std_logic_vector(W - 1 downto 0));
+  end component;
+  component SV_PIPE is
+    generic (W : integer; DEPTH : integer);
+    port (clk : in std_logic;
+          d   : in std_logic_vector(W - 1 downto 0);
+          q   : out std_logic_vector(W - 1 downto 0));
+  end component;
+begin
+  u_reg : sv_reg generic map (W => 2*N) port map (clk => clk, d => d, q => q);
+  u_pipe : SV_PIPE generic map (2*N, 3) port map (clk, d, p);
+  g : for i in 0 to 1 generate
+    u_inv : entity work.sv_inv port map (a, y(i));
+  end generate;
+end architecture;
+)"},
+      {"top.sv",
+       R"(// The SystemVerilog top: sv_reg is also instantiated from here, with its own
+// parameter value, next to the VHDL entity.
+module top (input logic clk, input logic a, input logic [5:0] d,
+            output logic [5:0] q, output logic [5:0] p, output logic [1:0] y,
+            output logic [3:0] r);
+  vtop u_vhdl (.clk(clk), .a(a), .d(d), .q(q), .p(p), .y(y));
+  sv_reg u_sv (.clk(clk), .d(d[3:0]), .q(r));
+endmodule
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const std::string bind = StrCat("work@", VhdlUhdmBuilder::kSvBindModule);
+  for (const VectorOfmodule_inst* v :
+       {d.get()->TopModules(), d.get()->AllModules()})
+    for (const module_inst* m : *v) EXPECT_NE(m->VpiDefName(), bind);
+  EXPECT_EQ(d.get()->VpiName(), "work@top");
+
+  ASSERT_EQ(d.get()->TopModules()->size(), 1);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const module_inst* vtop = findNamed<module_inst>(top->Modules(), "u_vhdl");
+  ASSERT_NE(vtop, nullptr);
+  EXPECT_EQ(vtop->VpiLanguage(), vpiVhdlLanguage);
+
+  // Generics folded through the VHDL hierarchy: W => 2*N with N = 3.
+  const module_inst* reg = findNamed<module_inst>(vtop->Modules(), "u_reg");
+  ASSERT_NE(reg, nullptr);
+  EXPECT_EQ(reg->VpiDefName(), "work@sv_reg");
+  EXPECT_EQ(reg->VpiFullName(), "work@top.u_vhdl.u_reg");
+  EXPECT_EQ(reg->VpiParent(), vtop);
+  EXPECT_EQ(paramValue(reg, "W"), 6);
+  ASSERT_NE(reg->Ports(), nullptr);
+  for (const port* p : *reg->Ports()) {
+    // Connected to the VHDL port of the same name.
+    const ref_obj* hc = any_cast<const ref_obj*>(p->High_conn());
+    ASSERT_NE(hc, nullptr) << p->VpiName();
+    EXPECT_EQ(lower(hc->VpiName()), lower(p->VpiName()));
+  }
+
+  // Positional generics, and the module's own generate, renamed.
+  const module_inst* pipe = findNamed<module_inst>(vtop->Modules(), "u_pipe");
+  ASSERT_NE(pipe, nullptr);
+  EXPECT_EQ(paramValue(pipe, "W"), 6);
+  EXPECT_EQ(paramValue(pipe, "DEPTH"), 3);
+  ASSERT_NE(pipe->Gen_scope_arrays(), nullptr);
+  ASSERT_EQ(pipe->Gen_scope_arrays()->size(), 3);
+  const gen_scope* stage = pipe->Gen_scope_arrays()->at(2)->Gen_scopes()->at(0);
+  ASSERT_NE(stage->Modules(), nullptr);
+  const module_inst* r = stage->Modules()->at(0);
+  EXPECT_EQ(r->VpiFullName(), "work@top.u_vhdl.u_pipe.stage[2].r");
+  EXPECT_EQ(paramValue(r, "W"), 6);
+
+  // Direct entity instantiation in a for-generate, ports by position.
+  ASSERT_NE(vtop->Gen_scope_arrays(), nullptr);
+  for (const gen_scope_array* ga : *vtop->Gen_scope_arrays()) {
+    const gen_scope* gs = ga->Gen_scopes()->at(0);
+    ASSERT_NE(gs->Modules(), nullptr) << ga->VpiName();
+    const module_inst* inv = gs->Modules()->at(0);
+    EXPECT_EQ(inv->VpiDefName(), "work@sv_inv");
+    EXPECT_EQ(inv->VpiFullName(), StrCat(gs->VpiFullName(), ".u_inv"));
+    const port* a = findNamed<port>(inv->Ports(), "a");
+    ASSERT_NE(a, nullptr);
+    ASSERT_NE(a->High_conn(), nullptr);
+    EXPECT_EQ(a->High_conn()->VpiName(), "a");
+  }
+
+  // The same module instantiated from SystemVerilog keeps its own value.
+  const module_inst* sv = findNamed<module_inst>(top->Modules(), "u_sv");
+  ASSERT_NE(sv, nullptr);
+  EXPECT_EQ(paramValue(sv, "W"), 4);
 }
 
 TEST(VhdlUhdmBuilder, LiteralsAtTheLimits) {

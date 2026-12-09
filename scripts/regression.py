@@ -565,6 +565,13 @@ def _compare_one(lhs_filepath, rhs_filepath, prefilter=lambda x: x):
   return [line for line in difflib.unified_diff(lhs_content, rhs_content, fromfile=lhs_filepath, tofile=rhs_filepath, n = 0)]
 
 
+def _get_golden_roundtrip_lines(golden_log_filepath):
+  if not os.path.isfile(golden_log_filepath):
+    return []
+  with open(golden_log_filepath, 'rt', encoding='cp850') as strm:
+    return [line.rstrip() for line in strm if line.startswith('[roundtrip]:')]
+
+
 def _run_one(params):
   start_dt = datetime.now()
   name, filepath, workspace_dirpath, surelog_filepath, uhdm_lint_filepath, roundtrip_filepath, mp, mt, tool, output_dirpath = params
@@ -657,7 +664,12 @@ def _run_one(params):
             uhdmlint_content.extend(['[LINT]: ' + line.rstrip() for line in log_strm])
 
       roundtrip_content = []
-      if not tool and result['STATUS'] == Status.PASS:
+      if roundtrip_filepath is None:
+        # --no-roundtrip: keep the golden's roundtrip results, so that a log
+        # recorded by `update` after this run still carries them.
+        print('Skipping roundtrip, reusing the golden results', flush=True)
+        roundtrip_content.extend(_get_golden_roundtrip_lines(golden_log_filepath))
+      elif not tool and result['STATUS'] == Status.PASS:
         print('Running roundtrip ...', flush=True)
         result.update(_run_roundtrip(
             name, filepath, dirpath, roundtrip_filepath,
@@ -972,7 +984,7 @@ def _run(args, tests):
     args.workspace_dirpath,
     args.surelog_filepath,
     args.uhdm_lint_filepath,
-    args.roundtrip_filepath,
+    None if args.no_roundtrip else args.roundtrip_filepath,
     args.mp,
     args.mt,
     args.tool,
@@ -1166,6 +1178,9 @@ def _main():
   parser.add_argument(
       '--roundtrip-filepath', dest='roundtrip_filepath', required=False, default=_default_roundtrip_filepath, type=str,
       help='Location, either absolute or relative to build directory, of roundtrip executable')
+  parser.add_argument(
+      '--no-roundtrip', dest='no_roundtrip', required=False, default=False, action='store_true',
+      help='Skip the roundtrip executable (faster); the golden roundtrip results are kept.')
   parser.add_argument(
       '--filters', nargs='+', required=False, default=[], type=str, help='Filter tests matching these regex inputs')
   parser.add_argument(

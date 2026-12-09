@@ -44,6 +44,7 @@
 #include "Surelog/DesignCompile/NetlistElaboration.h"
 #include "Surelog/DesignCompile/TestbenchElaboration.h"
 #include "Surelog/DesignCompile/UhdmWriter.h"
+#include "Surelog/DesignCompile/VhdlUhdmBuilder.h"
 #include "Surelog/ErrorReporting/Error.h"
 #include "Surelog/ErrorReporting/ErrorDefinition.h"
 #include "Surelog/ErrorReporting/Location.h"
@@ -454,9 +455,12 @@ bool DesignElaboration::identifyTopModules_() {
                 m_uniqueTopLevelModules.insert(topname);
                 m_topLevelModules.emplace_back(topname, file.second);
                 toplevelModuleFound = true;
-                Error err(ErrorDefinition::ELAB_TOP_LEVEL_MODULE, loc);
-                m_compileDesign->getCompiler()->getErrorContainer()->addError(
-                    err);
+                // The generated module of a VHDL design is no user top.
+                if (elemName != VhdlUhdmBuilder::kSvBindModule) {
+                  Error err(ErrorDefinition::ELAB_TOP_LEVEL_MODULE, loc);
+                  m_compileDesign->getCompiler()->getErrorContainer()->addError(
+                      err);
+                }
               }
             }
           }
@@ -529,7 +533,10 @@ bool DesignElaboration::identifyTopModules_() {
     if (done) break;
   }
 
-  if (m_topLevelModules.size() > 1) {
+  const std::string svBind = StrCat("work@", VhdlUhdmBuilder::kSvBindModule);
+  if (std::count_if(
+          m_topLevelModules.begin(), m_topLevelModules.end(),
+          [&svBind](const auto& top) { return top.first != svBind; }) > 1) {
     Location loc(BadSymbolId);
     Error err(ErrorDefinition::ELAB_MULTIPLE_TOP_LEVEL_MODULES, loc);
     m_compileDesign->getCompiler()->getErrorContainer()->addError(err);
@@ -1872,6 +1879,28 @@ void DesignElaboration::elaborateInstance_(
             }
           }
         }
+        // A VHDL instance names a SystemVerilog module case-insensitively
+        // (see VhdlUhdmBuilder::kSvBindModule).
+        const PathId vhdlSvBind =
+            m_compileDesign->getCompiler()->getVhdlSvBindFileId();
+        const bool fromVhdl = vhdlSvBind && fC->getFileId() == vhdlSvBind;
+        if (def == nullptr && fromVhdl) {
+          const std::string wanted = StrCat("@", mname);
+          for (const auto& [name, mod] : design->getModuleDefinitions()) {
+            std::string_view n = name;
+            const size_t at = n.find('@');
+            if (at == std::string_view::npos ||
+                n.size() - at != wanted.size() ||
+                !std::equal(wanted.begin(), wanted.end(), n.begin() + at,
+                            [](unsigned char a, unsigned char b) {
+                              return std::tolower(a) == std::tolower(b);
+                            }))
+              continue;
+            modName = name;
+            def = mod;
+            break;
+          }
+        }
 
         auto itr = m_cellUseClause.find(mname);
         if (itr != m_cellUseClause.end()) {
@@ -1991,8 +2020,10 @@ void DesignElaboration::elaborateInstance_(
 
           if (def)
             childId = def->getNodeIds()[0];
-          else if (!m_compileDesign->getCompiler()->isVhdlEntity(modName)) {
-            // A VHDL entity is bound once the VHDL units are built.
+          else if (!fromVhdl &&
+                   !m_compileDesign->getCompiler()->isVhdlEntity(modName)) {
+            // A VHDL entity is bound once the VHDL units are built; a unit a
+            // VHDL instance names is the VHDL builder's to report.
             SymbolTable* st = m_compileDesign->getCompiler()
                                   ->getErrorContainer()
                                   ->getSymbolTable();
@@ -2181,7 +2212,12 @@ void DesignElaboration::reportElaboration_() {
       nbTopLevelModules, maxDepth, numberOfInstances, numberOfLeafInstances,
       nbUndefinedModules, nbUndefinedInstances,
       [compiler](std::string_view name) {
-        return compiler->isVhdlEntity(name);
+        // A VHDL entity, the generated module of a VHDL design, or a unit
+        // only a VHDL instance names.
+        const std::string bind =
+            StrCat("work@", VhdlUhdmBuilder::kSvBindModule);
+        return compiler->isVhdlEntity(name) || name == bind ||
+               name.rfind(StrCat(bind, "::"), 0) == 0;
       });
 
   SymbolTable* symtable = m_compileDesign->getCompiler()->getSymbolTable();
@@ -2334,7 +2370,24 @@ std::vector<std::string_view> DesignElaboration::collectParams_(
       }
       if (parentFile->Type(child) == VObjectType::slStringConst) {
         // Named param
-        const std::string_view name = parentFile->SymName(child);
+        std::string_view name = parentFile->SymName(child);
+        // A VHDL generic names a SystemVerilog parameter case-insensitively:
+        // the instances of a VHDL design are elaborated from a generated
+        // source that spells it the VHDL way.
+        if (const PathId bind =
+                m_compileDesign->getCompiler()->getVhdlSvBindFileId();
+            module && bind && parentFile->getFileId() == bind &&
+            module->getParameter(name) == nullptr) {
+          for (std::string_view m : moduleParams)
+            if (m.size() == name.size() &&
+                std::equal(m.begin(), m.end(), name.begin(),
+                           [](unsigned char a, unsigned char b) {
+                             return std::tolower(a) == std::tolower(b);
+                           })) {
+              name = m;
+              break;
+            }
+        }
         overridenParams.insert(name);
         if (module) {
           Parameter* p = module->getParameter(name);

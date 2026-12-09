@@ -22,6 +22,7 @@
 
 #include <antlr4-runtime.h>
 #include <parser/VhdlParser.h>
+#include <uhdm/UhdmListener.h>
 #include <uhdm/uhdm.h>
 #include <uhdm/vhpi_user.h>
 #include <uhdm/vpi_user.h>
@@ -179,6 +180,15 @@ class VhdlUhdmBuilder::Impl {
   PathId m_fileId;
   bool m_elab = false;
   std::set<std::string> m_reported;
+
+  // VHDL instantiating SystemVerilog (see VhdlUhdmBuilder.h).  In a probe
+  // the requests are collected; in a build the elaborated SystemVerilog
+  // instances are taken from kSvBindModule, each at most once.
+  bool m_probe = false;
+  std::vector<SvRequest> m_requests;
+  const std::multimap<std::string, std::string>* m_svInstances = nullptr;
+  std::set<std::string> m_svTaken;
+  module_inst* m_svBind = nullptr;
   std::map<std::string, typespec*> m_builtinTypes;
 
   // ---------------------------------------------------------------- helpers
@@ -200,7 +210,7 @@ class VhdlUhdmBuilder::Impl {
   }
 
   void unsupported(Ctx* c, ErrorDefinition::ErrorType type) {
-    if (c == nullptr) return;
+    if (c == nullptr || m_probe) return;
     std::string text = c->getText();
     if (text.size() > 60) text = text.substr(0, 57) + "...";
     const uint32_t line = c->getStart() ? c->getStart()->getLine() : 0;
@@ -226,6 +236,7 @@ class VhdlUhdmBuilder::Impl {
   // A report on an object built elsewhere (a SystemVerilog instance).
   void reportAt(const any* o, ErrorDefinition::ErrorType type,
                 std::string_view text) {
+    if (m_probe) return;
     const PathId fileId = FileSystem::getInstance()->toPathId(
         std::string(o->VpiFile()), m_symbols);
     Location l(fileId, o->VpiLineNo(), o->VpiColumnNo(),
@@ -3095,10 +3106,13 @@ class VhdlUhdmBuilder::Impl {
     return f;
   }
 
-  // Formal name -> association element, named or positional.
+  // Formal name -> association element, named or positional.  With
+  // `unknownFormals` (a unit whose interface is not known here), a
+  // positional element keeps an empty formal instead of being reported.
   std::vector<std::pair<std::string, VP::Association_elementContext*>>
   associate(VP::Association_listContext* al,
-            const std::vector<std::string>& formals) {
+            const std::vector<std::string>& formals,
+            bool unknownFormals = false) {
     std::vector<std::pair<std::string, VP::Association_elementContext*>> out;
     if (al == nullptr) return out;
     size_t pos = 0;
@@ -3118,11 +3132,196 @@ class VhdlUhdmBuilder::Impl {
         out.emplace_back(idOf(n), ae);
       } else if (pos < formals.size()) {
         out.emplace_back(formals[pos++], ae);
+      } else if (unknownFormals) {
+        out.emplace_back(std::string(), ae);
       } else {
         unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
       }
     }
     return out;
+  }
+
+  // A folded VHDL constant as a SystemVerilog literal.
+  static bool svLiteral(const any* e, std::string& out) {
+    const constant* k = any_cast<const constant*>(e);
+    if (k == nullptr) return false;
+    std::string_view v = k->VpiValue();
+    const size_t colon = v.find(':');
+    if (colon == std::string_view::npos) return false;
+    const std::string_view kind = v.substr(0, colon);
+    const std::string body(v.substr(colon + 1));
+    if (kind == "INT" || kind == "UINT" || kind == "DEC" || kind == "REAL") {
+      out = body;
+    } else if (kind == "BIN" || kind == "HEX" || kind == "OCT") {
+      if (body.empty()) return false;
+      const char base = kind == "BIN" ? 'b' : (kind == "HEX" ? 'h' : 'o');
+      out = (k->VpiSize() > 0 ? std::to_string(k->VpiSize()) : "") + "'" +
+            base + body;
+    } else if (kind == "STRING") {
+      out = "\"";
+      for (char ch : body) {
+        if (ch == '"' || ch == '\\') out.push_back('\\');
+        out.push_back(ch);
+      }
+      out.push_back('"');
+    } else {
+      return false;
+    }
+    return true;
+  }
+
+  // The request a VHDL instance of a non-VHDL unit makes; false when one
+  // of its generics cannot be expressed (an unfolded positional actual).
+  // SystemVerilog names are case-sensitive: a generic keeps the spelling of
+  // its declaration in the component, or of its formal in the map.
+  bool svRequest(VP::Component_instantiation_statementContext* ci,
+                 const std::string& unitName,
+                 VP::Component_declarationContext* comp, VScope& sc,
+                 SvRequest& r) {
+    r.module = unitName;
+    if (ci->generic_map_aspect() == nullptr) return true;
+    std::vector<std::string> generics;
+    if (comp && comp->generic_clause())
+      for (VP::Interface_elementContext* ie : comp->generic_clause()
+                                                  ->generic_list()
+                                                  ->interface_list()
+                                                  ->interface_element())
+        for (VP::IdentifierContext* id : interfaceIds(ie))
+          generics.push_back(id->getText());
+    size_t pos = 0;
+    for (VP::Association_elementContext* ae :
+         ci->generic_map_aspect()->association_list()->association_element()) {
+      std::string formal;
+      if (VP::Formal_partContext* fp = ae->formal_part()) {
+        if (fp->name().size() != 1 || fp->LPAREN() ||
+            fp->name(0)->name() != nullptr)
+          return false;
+        formal = fp->name(0)->getText();
+      } else if (pos < generics.size()) {
+        formal = generics[pos++];
+      }
+      VP::Actual_designatorContext* ad =
+          ae->actual_part() ? ae->actual_part()->actual_designator() : nullptr;
+      if (ad == nullptr || ad->KW_OPEN()) {
+        if (formal.empty()) return false;
+        continue;  // the SystemVerilog default
+      }
+      std::string lit;
+      int64_t v = 0;
+      if (ad->expression() && ae->actual_part()->name() == nullptr &&
+          evalExpr(ad->expression(), sc, v)) {
+        lit = std::to_string(v);
+      } else if (!svLiteral(buildActual(ae->actual_part(), sc), lit)) {
+        if (formal.empty()) return false;
+        continue;
+      }
+      r.params.emplace_back(formal, lit);
+    }
+    return true;
+  }
+
+  // Renames every full name under `from` (the instance in kSvBindModule) to
+  // the same name under `to` (the VHDL instance).
+  class FullNameRenamer final : public UhdmListener {
+   public:
+    FullNameRenamer(std::string from, std::string to)
+        : m_from(std::move(from)), m_to(std::move(to)) {}
+    void enterAny(const any* const object) final {
+      renameAs<scope, nets, variables, ref_obj, parameter, type_parameter,
+               gen_scope_array, named_event, primitive, instance_array,
+               hier_path, ref_typespec, gen_var, concurrent_assertions>(
+          const_cast<any*>(object));
+    }
+
+   private:
+    // Renames `o` as the first of `Ts` it is, if any.
+    template <class... Ts>
+    void renameAs(any* o) const {
+      (void)((renameIf<Ts>(o)) || ...);
+    }
+    template <class T>
+    bool renameIf(any* o) const {
+      T* x = dynamic_cast<T*>(o);
+      if (x == nullptr) return false;
+      if (std::string n; rename(x->VpiFullName(), n)) x->VpiFullName(n);
+      return true;
+    }
+
+    bool rename(std::string_view name, std::string& out) const {
+      if (name.rfind(m_from, 0) != 0) return false;
+      std::string_view rest = name.substr(m_from.size());
+      if (!rest.empty() && rest[0] != '.' && rest[0] != '[') return false;
+      out = m_to + std::string(rest);
+      return true;
+    }
+    const std::string m_from;
+    const std::string m_to;
+  };
+
+  // A VHDL instance of a unit with no VHDL entity: in a probe, recorded;
+  // in a build, replaced by the SystemVerilog instance elaborated for it.
+  // False leaves the instance to the reference built for an unknown unit.
+  template <class C>
+  bool instantiateSv(VP::Component_instantiation_statementContext* ci,
+                     const std::string& unitName,
+                     VP::Component_declarationContext* comp, const Formals& f,
+                     const std::string& label, VScope& sc, C* cont) {
+    const bool viaComponent = comp != nullptr;
+    SvRequest r;
+    if (!svRequest(ci, unitName, comp, sc, r)) return false;
+    if (m_probe) {
+      m_requests.push_back(std::move(r));
+      return true;
+    }
+    if (m_svInstances == nullptr || m_svBind == nullptr ||
+        m_svBind->Modules() == nullptr)
+      return false;
+    const std::string key = r.key();
+    module_inst* sv = nullptr;
+    auto [lo, hi] = m_svInstances->equal_range(key);
+    for (auto it = lo; it != hi && sv == nullptr; ++it) {
+      if (m_svTaken.count(it->second)) continue;
+      for (module_inst* m : *m_svBind->Modules())
+        if (m->VpiName() == it->second) sv = m;
+      if (sv) m_svTaken.insert(it->second);
+    }
+    // An undefined module is elaborated as work@<parent>::<name>.
+    if (sv == nullptr || sv->VpiDefName().find("::") != std::string::npos)
+      return false;
+    const std::string fullName = sc.fullName + "." + label;
+    FullNameRenamer renamer(std::string(sv->VpiFullName()), fullName);
+    renamer.listenAny(sv);
+    sv->VpiName(label);
+    sv->VpiFullName(fullName);
+    sv->VpiTop(false);
+    sv->Instance(m_curModule);
+    sv->VhpiCompInstKindP(viaComponent ? vhpiComp : vhpiDirect);
+    if (viaComponent) sv->VhpiCompNameP(unitName);
+
+    // Ports: by the component's names, else by the module's port order.
+    std::vector<std::string> formals = f.ports;
+    if (!viaComponent && sv->Ports())
+      for (const port* p : *sv->Ports()) formals.push_back(lower(p->VpiName()));
+    if (ci->port_map_aspect()) {
+      for (auto& [formal, ae] :
+           associate(ci->port_map_aspect()->association_list(), formals)) {
+        port* p = nullptr;
+        if (sv->Ports())
+          for (port* q : *sv->Ports())
+            if (lower(q->VpiName()) == formal) p = q;
+        if (p == nullptr) {
+          unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+          continue;
+        }
+        expr* x = buildActual(ae->actual_part(), sc);
+        if (x == nullptr) continue;  // open
+        x->VpiParent(p);
+        p->High_conn(x);
+      }
+    }
+    loc(sv, ci);
+    addModule(cont, sv);
+    return true;
   }
 
   template <class C>
@@ -3148,12 +3347,17 @@ class VhdlUhdmBuilder::Impl {
         ent ? formalsOf(ent->ctx->generic_clause(), ent->ctx->port_clause())
             : (comp ? formalsOf(comp->generic_clause(), comp->port_clause())
                     : Formals());
+    if (m_elab && ent == nullptr &&
+        instantiateSv(ci, unitName, comp, f, label, sc, cont))
+      return;
 
     // Generic actuals: folded in the instantiating scope.
+    const bool unknownUnit = ent == nullptr && comp == nullptr;
     std::map<std::string, GenericActual> generics;
     if (ci->generic_map_aspect()) {
-      for (auto& [formal, ae] : associate(
-               ci->generic_map_aspect()->association_list(), f.generics)) {
+      for (auto& [formal, ae] :
+           associate(ci->generic_map_aspect()->association_list(), f.generics,
+                     unknownUnit)) {
         VP::Actual_designatorContext* ad =
             ae->actual_part() ? ae->actual_part()->actual_designator()
                               : nullptr;
@@ -3165,18 +3369,21 @@ class VhdlUhdmBuilder::Impl {
         } else {
           ga.ex = buildActual(ae->actual_part(), sc);
         }
-        generics[formal] = ga;
+        if (!formal.empty()) generics[formal] = ga;
       }
     }
     std::map<std::string, expr*> highConns;
-    std::vector<std::string> portOrder;
+    // In association order; a positional actual of an unknown unit has an
+    // empty formal.
+    std::vector<std::pair<std::string, expr*>> conns;
     if (ci->port_map_aspect()) {
       for (auto& [formal, ae] :
-           associate(ci->port_map_aspect()->association_list(), f.ports)) {
+           associate(ci->port_map_aspect()->association_list(), f.ports,
+                     unknownUnit)) {
         expr* x = buildActual(ae->actual_part(), sc);
         if (x == nullptr) continue;  // open
-        highConns[formal] = x;
-        portOrder.push_back(formal);
+        if (!formal.empty()) highConns[formal] = x;
+        conns.emplace_back(formal, x);
       }
     }
 
@@ -3206,10 +3413,9 @@ class VhdlUhdmBuilder::Impl {
     rm->VpiName(label);
     rm->VpiDefName(defName);
     VectorOfport* ports = s.MakePortVec();
-    for (const std::string& formal : portOrder) {
+    for (const auto& [formal, x] : conns) {
       port* p = loc(s.MakePort(), ci);
       p->VpiName(formal);
-      expr* x = highConns[formal];
       x->VpiParent(p);
       p->High_conn(x);
       p->VpiParent(rm);
@@ -3690,6 +3896,11 @@ class VhdlUhdmBuilder::Impl {
     std::set<std::string> boundFromSv;
     m_elab = true;
     if (d->TopModules()) {
+      const std::string bindName = StrCat("work@", kSvBindModule);
+      for (module_inst* top : *d->TopModules())
+        if (top->VpiDefName() == bindName) m_svBind = top;
+    }
+    if (d->TopModules()) {
       VectorOfmodule_inst* svTops = d->TopModules();
       for (module_inst* top : *svTops)
         bindSvModules(top->Modules(), top->Gen_scope_arrays(), boundFromSv);
@@ -3725,9 +3936,83 @@ class VhdlUhdmBuilder::Impl {
       m->VpiParent(d);
       d->TopModules()->push_back(m);
     }
+    // kSvBindModule only carried the instances VHDL took.
+    if (m_svBind) {
+      const std::string bindName = StrCat("work@", kSvBindModule);
+      auto isBind = [&](const module_inst* m) {
+        return m->VpiDefName() == bindName;
+      };
+      for (VectorOfmodule_inst* v : {d->TopModules(), d->AllModules()})
+        if (v) v->erase(std::remove_if(v->begin(), v->end(), isBind), v->end());
+    }
     return tops.empty() ? std::string() : tops.front();
   }
+
+  std::vector<SvRequest> probe(design* d,
+                               const std::vector<VhdlParseFile*>& files,
+                               const std::vector<std::string>& requestedTops) {
+    m_probe = true;
+    build(d, files, requestedTops);
+    return std::move(m_requests);
+  }
+
+  void setSvInstances(const std::multimap<std::string, std::string>* inst) {
+    m_svInstances = inst;
+  }
 };
+
+std::string VhdlUhdmBuilder::SvRequest::key() const {
+  std::string k = module;
+  for (const auto& [formal, value] : params)
+    StrAppend(&k, "|", formal, "=", value);
+  return k;
+}
+
+std::vector<VhdlUhdmBuilder::SvRequest> VhdlUhdmBuilder::probe(
+    const std::vector<VhdlParseFile*>& files,
+    const std::vector<std::string>& requestedTops) {
+  // A model and reports of its own, both discarded.
+  Serializer scratch;
+  SymbolTable symbols;
+  ErrorContainer errors(&symbols);
+  Impl impl(scratch, &symbols, &errors);
+  return impl.probe(scratch.MakeDesign(), files, requestedTops);
+}
+
+std::string VhdlUhdmBuilder::svBindSource(
+    const std::vector<SvRequest>& requests,
+    std::multimap<std::string, std::string>& instances) {
+  std::string src = StrCat(
+      "// Generated by Surelog: the SystemVerilog instances of the VHDL "
+      "design.\nmodule ",
+      kSvBindModule, ";\n");
+  size_t n = 0;
+  for (const SvRequest& r : requests) {
+    const std::string inst = StrCat("u", n++);
+    instances.emplace(r.key(), inst);
+    StrAppend(&src, "  ", r.module);
+    if (!r.params.empty()) {
+      src += " #(";
+      for (size_t i = 0; i < r.params.size(); i++) {
+        const auto& [formal, value] = r.params[i];
+        if (i) src += ", ";
+        if (formal.empty())
+          src += value;
+        else
+          StrAppend(&src, ".", formal, "(", value, ")");
+      }
+      src += ")";
+    }
+    StrAppend(&src, " ", inst, " ();\n");
+  }
+  src += "endmodule\n";
+  return src;
+}
+
+void VhdlUhdmBuilder::setSvInstances(
+    const std::multimap<std::string, std::string>* instances) {
+  m_impl->setSvInstances(instances);
+}
 
 VhdlUhdmBuilder::VhdlUhdmBuilder(Serializer& serializer, SymbolTable* symbols,
                                  ErrorContainer* errors)

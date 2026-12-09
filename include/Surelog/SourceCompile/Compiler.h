@@ -67,6 +67,13 @@ class Compiler {
   // Whether a module name (work@top::name, work@name or name) designates a
   // VHDL entity: a SystemVerilog instance of it is bound by the VHDL builder.
   bool isVhdlEntity(std::string_view moduleName) const;
+  // The SystemVerilog instances of the VHDL design, in the generated
+  // source of VhdlUhdmBuilder::kSvBindModule: request key -> instance name.
+  const std::multimap<std::string, std::string>& getVhdlSvInstances() const {
+    return m_vhdlSvInstances;
+  }
+  // That generated source, BadPathId when there is none.
+  PathId getVhdlSvBindFileId() const { return m_vhdlSvBindFileId; }
 
   using PPFileMap =
       std::map<PathId, std::vector<PathId>, PathIdLessThanComparer>;
@@ -141,8 +148,12 @@ class Compiler {
   std::vector<PathId> m_vhdlFiles;
   std::vector<std::unique_ptr<VhdlParseFile>> m_vhdlParseFiles;
   std::set<std::string, std::less<>> m_vhdlEntities;
+  std::multimap<std::string, std::string> m_vhdlSvInstances;
+  PathId m_vhdlSvBindFileId;
   void addVhdlFile_(PathId fileId);
   bool parseVhdl_();
+  bool addVhdlSvBind_();
+  void addSourceFile_(PathId sourceFileId, CompilationUnit*& comp_unit);
   std::vector<CompilationUnit*> m_compilationUnits;
   std::vector<SymbolTable*> m_symbolTables;
   std::vector<ErrorContainer*> m_errorContainers;

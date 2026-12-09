@@ -40,7 +40,10 @@
 #define SURELOG_VHDLUHDMBUILDER_H
 #pragma once
 
+#include <map>
 #include <string>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 namespace UHDM {
@@ -66,6 +69,36 @@ class VhdlUhdmBuilder final {
   // `requestedTops`) to TopModules.  Returns the name of the first top.
   std::string build(UHDM::design* d, const std::vector<VhdlParseFile*>& files,
                     const std::vector<std::string>& requestedTops);
+
+  // VHDL instantiating SystemVerilog.  A VHDL instance of a unit that is not
+  // a VHDL entity may be a SystemVerilog module, which only Surelog's
+  // elaborator can elaborate with the instance's generics.  Before the
+  // SystemVerilog sources are elaborated, probe() lists those instances, and
+  // svBindSource() writes a module, kSvBindModule, that instantiates each of
+  // them once with its folded generics.  build() then moves each elaborated
+  // instance under the VHDL instance it stands for, connects its ports, and
+  // drops kSvBindModule.
+  struct SvRequest {
+    std::string module;  // as the VHDL source names it, lower case
+    // (formal, SystemVerilog literal); an empty formal is positional.
+    std::vector<std::pair<std::string, std::string>> params;
+    std::string key() const;
+  };
+  static constexpr std::string_view kSvBindModule = "surelog_vhdl_sv_bind";
+
+  // Runs the VHDL elaboration without building a model or reporting.
+  static std::vector<SvRequest> probe(
+      const std::vector<VhdlParseFile*>& files,
+      const std::vector<std::string>& requestedTops);
+
+  // The SystemVerilog source of kSvBindModule; `instances` receives, for
+  // each request key, the names of the instances standing for it.
+  static std::string svBindSource(
+      const std::vector<SvRequest>& requests,
+      std::multimap<std::string, std::string>& instances);
+
+  // The instances svBindSource() named, for build() to bind.
+  void setSvInstances(const std::multimap<std::string, std::string>* instances);
 
  private:
   class Impl;
