@@ -359,6 +359,40 @@ add_custom_target(GenerateParser DEPENDS
   ${GENDIR}/src/parser/generated-parsers.tstamp
   ${surelog_grammars-GENERATED_SRC})
 
+# VHDL (IEEE 1076-2019).  Generated separately: the parse tree listeners and
+# VObjectTypes above are derived from the SystemVerilog grammars only.
+set(surelog_vhdl_grammars
+  ${PROJECT_SOURCE_DIR}/grammar/VhdlLexer.g4
+  ${PROJECT_SOURCE_DIR}/grammar/VhdlParser.g4
+)
+
+set(surelog_vhdl_grammars-GENERATED_SRC
+  ${GENDIR}/src/parser/VhdlLexer.h
+  ${GENDIR}/src/parser/VhdlParser.h
+  ${GENDIR}/src/parser/VhdlParserBaseListener.h
+  ${GENDIR}/src/parser/VhdlParserListener.h
+  ${GENDIR}/src/parser/VhdlLexer.cpp
+  ${GENDIR}/src/parser/VhdlParser.cpp
+  ${GENDIR}/src/parser/VhdlParserBaseListener.cpp
+  ${GENDIR}/src/parser/VhdlParserListener.cpp
+)
+
+add_custom_command(
+  OUTPUT ${surelog_vhdl_grammars-GENERATED_SRC} ${GENDIR}/src/parser/generated-vhdl-parsers.tstamp
+  WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}/grammar/"
+  COMMAND echo "---------- VHDL parser generation..."
+  COMMAND ${CMAKE_COMMAND} -E make_directory ${GENDIR}/src/parser/
+  COMMAND ${Java_JAVA_EXECUTABLE} -jar ${ANTLR_JAR_LOCATION} -Werror -Dlanguage=Cpp -package SURELOG
+             -encoding UTF-8 -o ${GENDIR}/src/parser/
+             VhdlLexer.g4 VhdlParser.g4
+  DEPENDS ${ANTLR_JAR_LOCATION} ${surelog_vhdl_grammars}
+  COMMAND ${CMAKE_COMMAND} -E touch ${GENDIR}/src/parser/generated-vhdl-parsers.tstamp
+)
+
+add_custom_target(GenerateVhdlParser DEPENDS
+  ${GENDIR}/src/parser/generated-vhdl-parsers.tstamp
+  ${surelog_vhdl_grammars-GENERATED_SRC})
+
 add_custom_command(
   OUTPUT ${GENDIR}/src/parser/generated-listeners.tstamp
          ${GENDIR}/include/Surelog/API/VObjectTypes_py.h
@@ -523,6 +557,7 @@ set(surelog_SRC
   ${PROJECT_SOURCE_DIR}/src/SourceCompile/LoopCheck.cpp
   ${PROJECT_SOURCE_DIR}/src/SourceCompile/MacroInfo.cpp
   ${PROJECT_SOURCE_DIR}/src/SourceCompile/ParseFile.cpp
+  ${PROJECT_SOURCE_DIR}/src/SourceCompile/VhdlParseFile.cpp
   ${PROJECT_SOURCE_DIR}/src/SourceCompile/ParserHarness.cpp
   ${PROJECT_SOURCE_DIR}/src/SourceCompile/PreprocessFile.cpp
   ${PROJECT_SOURCE_DIR}/src/SourceCompile/PreprocessHarness.cpp
@@ -556,6 +591,7 @@ endif()
 set(surelog_generated_SRC
   # generated parser
   ${surelog_grammars-GENERATED_SRC}
+  ${surelog_vhdl_grammars-GENERATED_SRC}
 
   # Derived from parser generation.
   ${GENDIR}/src/SourceCompile/VObjectTypes.cpp
@@ -652,9 +688,11 @@ endif()
 
 if(NOT SURELOG_USE_HOST_ANTLR)
   add_dependencies(GenerateParser ${ANTLR_LIBRARY})
+  add_dependencies(GenerateVhdlParser ${ANTLR_LIBRARY})
 endif()
 
 add_dependencies(surelog GenerateParser)
+add_dependencies(surelog GenerateVhdlParser)
 add_dependencies(surelog GenerateCacheSerializers)
 
 if (SURELOG_WITH_PYTHON)
@@ -745,6 +783,7 @@ if (SURELOG_BUILD_TESTS)
     src/SourceCompile/ParseFile_test.cpp
     src/SourceCompile/PreprocessFile_test.cpp
     src/SourceCompile/SymbolTable_test.cpp
+    src/SourceCompile/VhdlParseFile_test.cpp
     src/Utils/StringUtils_test.cpp
     src/Utils/NumUtils_test.cpp
   )

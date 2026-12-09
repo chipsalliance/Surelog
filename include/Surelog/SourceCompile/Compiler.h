@@ -127,6 +127,10 @@ class Compiler {
   std::vector<CompileSourceFile*> m_compilers;
   std::vector<CompileSourceFile*> m_compilersChunkFiles;
   std::vector<CompileSourceFile*> m_compilersParentFiles;
+  // VHDL source files: they bypass the SystemVerilog preprocessor and parser.
+  std::vector<PathId> m_vhdlFiles;
+  void addVhdlFile_(PathId fileId);
+  bool parseVhdl_();
   std::vector<CompilationUnit*> m_compilationUnits;
   std::vector<SymbolTable*> m_symbolTables;
   std::vector<ErrorContainer*> m_errorContainers;

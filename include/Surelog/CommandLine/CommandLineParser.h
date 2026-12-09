@@ -250,6 +250,8 @@ class CommandLineParser final {
   bool fullSVMode() const { return m_sverilog; }
   void fullSVMode(bool sverilog) { m_sverilog = sverilog; }
   bool isSVFile(PathId fileId) const;
+  // A .vhd / .vhdl source file (any case): parsed as VHDL-2019.
+  bool isVhdlFile(PathId fileId) const;
   bool cleanCache();
 
  private:
