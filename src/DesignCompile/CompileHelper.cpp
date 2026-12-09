@@ -5940,7 +5940,9 @@ UHDM::expr* CompileHelper::expandPatternAssignment(const typespec* tps,
                               tp->Pattern()->VpiFile(),
                               compileDesign->getCompiler()->getSymbolTable()),
                           tp->Pattern()->VpiLineNo(), nullptr));
-
+                  // A default that is not constant leaves the pattern as is:
+                  // `'{7: a[0], default: a[1]}` folded to all zeros.
+                  if (invalidValue) return result;
                   break;
                 }
               }
@@ -6227,14 +6229,26 @@ UHDM::expr* CompileHelper::expandPatternAssignment(const typespec* tps,
                       v.remove_prefix(std::string_view("INT:").length());
                       int64_t index;
                       if (NumUtils::parseInt64(v, &index)) {
-                        any* pattern = tp->Pattern();
-                        if (pattern->UhdmType() == uhdmconstant) {
-                          constant* c = (constant*)pattern;
-                          UHDM::ExprEval eval;
-                          int32_t val = eval.get_value(invalidValue, c);
-                          if (index >= 0 && index < ((int64_t)size))
-                            values[size - index - 1] = val;
-                        }
+                        // A value that does not reduce to a constant leaves
+                        // the pattern as is (it was skipped, keeping the
+                        // default bit).
+                        bool vInvalid = false;
+                        expr* pattern = reduceExpr(
+                            tp->Pattern(), vInvalid, component, compileDesign,
+                            instance,
+                            fileSystem->toPathId(
+                                tp->Pattern()->VpiFile(),
+                                compileDesign->getCompiler()->getSymbolTable()),
+                            tp->Pattern()->VpiLineNo(), nullptr);
+                        if (vInvalid || pattern == nullptr ||
+                            pattern->UhdmType() != uhdmconstant)
+                          return result;
+                        UHDM::ExprEval eval;
+                        int32_t val =
+                            eval.get_value(vInvalid, (constant*)pattern);
+                        if (vInvalid) return result;
+                        if (index >= 0 && index < ((int64_t)size))
+                          values[size - index - 1] = val;
                       }
                     }
                   }
