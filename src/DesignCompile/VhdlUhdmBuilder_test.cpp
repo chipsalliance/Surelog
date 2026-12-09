@@ -53,6 +53,18 @@ class TestFileSystem : public PlatformFileSystem {
   explicit TestFileSystem(const fs::path& wd) : PlatformFileSystem(wd) {
     FileSystem::setInstance(this);
   }
+  // Where the precompiled libraries are looked for, instead of next to the
+  // test program.
+  void setPrecompiledDir(const fs::path& dir) { m_precompiledDir = dir; }
+  PathId getPrecompiledDir(PathId programId,
+                           SymbolTable* symbolTable) override {
+    if (m_precompiledDir.empty())
+      return PlatformFileSystem::getPrecompiledDir(programId, symbolTable);
+    return toPathId(m_precompiledDir.string(), symbolTable);
+  }
+
+ private:
+  fs::path m_precompiledDir;
 };
 
 // Compiles VHDL sources and keeps the compiler alive for the checks.
@@ -61,19 +73,38 @@ class VhdlDesign {
   explicit VhdlDesign(const std::vector<std::string_view>& sources)
       : VhdlDesign(named(sources)) {}
 
-  // Sources with their file names: the extension picks the language.  With
-  // a library map (written to lib.map, passed with -map), a source in a
-  // subdirectory is only written: the map is what loads it.
+  struct Options {
+    // A compiled library, installed as pkg/<library>/<library>.uhdm where
+    // Surelog looks for precompiled libraries.
+    std::string precompiledLibrary;
+    fs::path precompiledUhdm;
+    std::vector<std::string> args;
+  };
+
+  // Sources with their file names: the extension picks the language.
+  // `libraryMap` is written to lib.map and passed with -map: a source in a
+  // subdirectory is then only written, the map is what loads it.  One
+  // constructor: a second one makes VhdlDesign d({{...}}) ambiguous with
+  // the (deleted) copy constructor under g++-9.
   explicit VhdlDesign(
       const std::vector<std::pair<std::string, std::string_view>>& sources,
-      std::string_view libraryMap = {}) {
+      std::string_view libraryMap = {}, const Options& options = {}) {
     const fs::path dir =
         fs::path(testing::TempDir()) /
         StrCat(testing::UnitTest::GetInstance()->current_test_info()->name(),
                "-",
                std::chrono::steady_clock::now().time_since_epoch().count());
     fs::create_directories(dir);
+    m_uhdm = dir / "out" / "slpp_all" / "surelog.uhdm";
+    if (!options.precompiledLibrary.empty()) {
+      const fs::path lib = dir / "pkg" / options.precompiledLibrary;
+      fs::create_directories(lib);
+      fs::copy_file(options.precompiledUhdm,
+                    lib / (options.precompiledLibrary + ".uhdm"));
+    }
     m_fileSystem = std::make_unique<TestFileSystem>(dir);
+    if (!options.precompiledLibrary.empty())
+      m_fileSystem->setPrecompiledDir(dir / "pkg");
     m_symbols = std::make_unique<SymbolTable>();
     m_errors = std::make_unique<ErrorContainer>(m_symbols.get());
     m_clp =
@@ -81,6 +112,11 @@ class VhdlDesign {
     std::vector<std::string> args{
         "surelog",   "-parse", "-nobuiltin",          "-nocache",
         "-nostdout", "-o",     (dir / "out").string()};
+    // The precompiled libraries of the build (bin/pkg) are not the test's:
+    // only a library the test installs is looked for.
+    if (options.precompiledLibrary.empty())
+      args.push_back("-noprecompiledcache");
+    for (const std::string& a : options.args) args.push_back(a);
     if (!libraryMap.empty()) {
       std::ofstream(dir / "lib.map") << libraryMap;
       args.push_back("-map");
@@ -104,6 +140,8 @@ class VhdlDesign {
   ~VhdlDesign() { shutdown_compiler(m_compiler); }
 
   design* get() const { return m_design; }
+  // The UHDM database the compilation wrote.
+  const fs::path& uhdm() const { return m_uhdm; }
   uint32_t errors() const {
     ErrorContainer::Stats st = m_errors->getErrorStats();
     return st.nbError + st.nbFatal + st.nbSyntax;
@@ -118,6 +156,7 @@ class VhdlDesign {
     return v;
   }
 
+  fs::path m_uhdm;
   std::unique_ptr<TestFileSystem> m_fileSystem;
   std::unique_ptr<SymbolTable> m_symbols;
   std::unique_ptr<ErrorContainer> m_errors;
@@ -1272,6 +1311,158 @@ end architecture;
   EXPECT_EQ(calls["v"], bodies["twice:std_logic_vector"]);
   EXPECT_EQ(calls["nu"], bodies["neg:unsigned"]);
   EXPECT_EQ(calls["ns"], bodies["neg:signed"]);
+}
+
+// A library compiled once (as PrecompileIEEE does for ieee) and installed
+// in the precompiled directory: a design that names one of its packages
+// without its sources restores it, and calls and constants bind to it.
+TEST(VhdlUhdmBuilder, PrecompiledLibrary) {
+  constexpr std::string_view kLibrary = R"(
+package numeric_mini is
+  constant WIDTH : natural := 6;
+  function inc (x : unsigned) return unsigned;
+  function inc (x : signed) return signed;
+end package;
+package body numeric_mini is
+  function inc (x : unsigned) return unsigned is
+  begin
+    return x + 1;
+  end function;
+  function inc (x : signed) return signed is
+  begin
+    return x - 1;
+  end function;
+end package body;
+)";
+  constexpr std::string_view kTop = R"(
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use ieee.numeric_mini.all;
+entity top is
+  port (a : in std_logic_vector(7 downto 0);
+        y : out std_logic_vector(7 downto 0);
+        k : out integer);
+end entity;
+architecture rtl of top is
+begin
+  y <= std_logic_vector(inc(signed(a)));
+  k <= WIDTH;
+end architecture;
+)";
+  VhdlDesign lib({{"ieee/numeric_mini.vhd", kLibrary}},
+                 "library ieee ieee/*.vhd;\n");
+  ASSERT_NE(lib.get(), nullptr);
+  ASSERT_TRUE(fs::exists(lib.uhdm()));
+
+  for (const bool allowed : {true, false}) {
+    VhdlDesign::Options options;
+    options.precompiledLibrary = "ieee";
+    options.precompiledUhdm = lib.uhdm();
+    if (!allowed) options.args.push_back("-noprecompiledcache");
+    VhdlDesign d({{"top.vhd", kTop}}, {}, options);
+    ASSERT_NE(d.get(), nullptr);
+    EXPECT_EQ(d.errors(), 0u);
+    const package* p =
+        findNamed<package>(d.get()->AllPackages(), "numeric_mini");
+    EXPECT_EQ(p != nullptr, allowed);
+    const module_inst* m =
+        findNamed<module_inst>(d.get()->AllModules(), "work@top");
+    ASSERT_NE(m, nullptr);
+    ASSERT_NE(m->Cont_assigns(), nullptr);
+    const function* called = nullptr;
+    const any* width = nullptr;
+    for (const cont_assign* ca : *m->Cont_assigns()) {
+      const any* x = ca->Rhs();
+      if (const operation* op = any_cast<const operation*>(x))
+        x = op->Operands()->front();  // std_logic_vector(...)
+      if (const func_call* fc = any_cast<const func_call*>(x))
+        called = fc->Function();
+      if (const ref_obj* r = any_cast<const ref_obj*>(x))
+        width = r->Actual_group();
+    }
+    if (!allowed) {
+      EXPECT_EQ(called, nullptr);
+      continue;
+    }
+    ASSERT_NE(p, nullptr);
+    EXPECT_EQ(p->VpiDefName(), "ieee@numeric_mini");
+    EXPECT_EQ(p->VpiParent(), d.get());
+    // The SIGNED overload, from the restored package.
+    ASSERT_NE(called, nullptr);
+    EXPECT_EQ(called->VpiParent(), p);
+    ASSERT_NE(called->Io_decls(), nullptr);
+    EXPECT_EQ(
+        called->Io_decls()->front()->Typespec()->Actual_typespec()->VpiName(),
+        "signed");
+    // The constant, from the restored package.
+    const parameter* k = any_cast<const parameter*>(width);
+    ASSERT_NE(k, nullptr);
+    EXPECT_EQ(k->VpiParent(), p);
+  }
+}
+
+// The IEEE library the build precompiles (PrecompileIEEE): numeric_std's
+// subprograms bind by the types of their actuals, with no IEEE source given.
+TEST(VhdlUhdmBuilder, PrecompiledIeee) {
+  const fs::path ieee =
+      FileSystem::getProgramPath().parent_path() / "pkg" / "ieee" / "ieee.uhdm";
+  if (!fs::exists(ieee)) GTEST_SKIP() << "no " << ieee << " (PrecompileIEEE)";
+  VhdlDesign::Options options;
+  options.precompiledLibrary = "ieee";
+  options.precompiledUhdm = ieee;
+  VhdlDesign d({{"top.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+entity top is
+  port (a : in std_logic_vector(7 downto 0);
+        n : in integer range 0 to 7;
+        y : out std_logic_vector(7 downto 0);
+        z : out std_logic_vector(11 downto 0);
+        b : out std_logic);
+end entity;
+architecture rtl of top is
+begin
+  y <= std_logic_vector(shift_left(unsigned(a), n));
+  z <= std_logic_vector(resize(signed(a), 12));
+  b <= '1' when to_integer(unsigned(a)) = 200 else '0';
+end architecture;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  // Every call of the architecture, with the type of its first formal.
+  std::map<std::string, std::string> calls;
+  std::function<void(const any*)> visit = [&](const any* x) {
+    if (x == nullptr) return;
+    if (const func_call* fc = any_cast<const func_call*>(x)) {
+      const function* f = fc->Function();
+      std::string what = "unbound";
+      if (f && f->Io_decls() && !f->Io_decls()->empty() &&
+          f->Io_decls()->front()->Typespec())
+        what = StrCat(
+            any_cast<const package*>(f->VpiParent())
+                ? any_cast<const package*>(f->VpiParent())->VpiDefName()
+                : std::string_view("?"),
+            ":",
+            f->Io_decls()->front()->Typespec()->Actual_typespec()->VpiName());
+      calls[std::string(fc->VpiName())] = what;
+      if (fc->Tf_call_args())
+        for (const any* a : *fc->Tf_call_args()) visit(a);
+    } else if (const operation* op = any_cast<const operation*>(x)) {
+      if (op->Operands())
+        for (const any* o : *op->Operands()) visit(o);
+    }
+  };
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  ASSERT_NE(m->Cont_assigns(), nullptr);
+  for (const cont_assign* ca : *m->Cont_assigns()) visit(ca->Rhs());
+  EXPECT_EQ(calls["shift_left"], "ieee@numeric_std:unresolved_unsigned");
+  EXPECT_EQ(calls["resize"], "ieee@numeric_std:unresolved_signed");
+  EXPECT_EQ(calls["to_integer"], "ieee@numeric_std:unresolved_unsigned");
 }
 
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {

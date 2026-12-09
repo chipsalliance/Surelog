@@ -31,12 +31,14 @@
 #include <cctype>
 #include <charconv>
 #include <cstdint>
+#include <filesystem>
 #include <functional>
 #include <map>
 #include <memory>
 #include <set>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <unordered_map>
 #include <vector>
 
@@ -121,6 +123,10 @@ struct VScope {
 struct PackageInfo {
   std::string name;
   std::string library = "work";  // the library it is analyzed into
+  // Restored from a precompiled library rather than built: its scope is
+  // made from its UHDM, and it joins the design when first used.
+  bool precompiled = false;
+  bool adopted = false;
   VP::Package_declarationContext* decl = nullptr;
   VP::Package_bodyContext* body = nullptr;
   VP::Context_clauseContext* context = nullptr;
@@ -217,7 +223,11 @@ class VhdlUhdmBuilder::Impl {
                            const std::string& name) {
     if (!library.empty()) {
       auto it = m_packages.find(packageKey(library, name));
-      return it == m_packages.end() ? nullptr : &it->second;
+      if (it == m_packages.end() && loadPrecompiled(library))
+        it = m_packages.find(packageKey(library, name));
+      if (it == m_packages.end()) return nullptr;
+      adopt(it->second);
+      return &it->second;
     }
     auto it = m_packages.find(packageKey("work", name));
     if (it != m_packages.end()) return &it->second;
@@ -227,6 +237,191 @@ class VhdlUhdmBuilder::Impl {
   }
   bool isLibrary(const std::string& name) const {
     return m_libraries.count(name) != 0;
+  }
+
+  // ------------------------------------------------- precompiled libraries
+  // A library the sources do not provide (the IEEE packages) may be
+  // precompiled: <precompiled dir>/<lib>/<lib>.uhdm, the UHDM of its
+  // packages, written by the PrecompileIEEE build step.  It is restored
+  // into this serializer when the design first names a package of it.
+  std::filesystem::path m_precompiledDir;
+  bool m_garbageCollected = false;
+  std::set<std::string> m_precompiledTried;
+
+  // A restored package the design does not use is not part of it.  The
+  // collection when the database is written takes what nothing reaches,
+  // but never a package: the package goes here, its contents with the
+  // collection.  Without one, it stays whole.
+  void dropUnusedPrecompiled() {
+    if (!m_garbageCollected) return;
+    for (auto& [key, p] : m_packages)
+      if (p.precompiled && !p.adopted && p.uhdm) {
+        s.Erase(p.uhdm);
+        p.uhdm = nullptr;
+      }
+  }
+
+  bool loadPrecompiled(const std::string& library) {
+    if (m_precompiledDir.empty() || m_design == nullptr ||
+        !m_precompiledTried.insert(library).second)
+      return false;
+    const std::filesystem::path file =
+        m_precompiledDir / library / (library + ".uhdm");
+    std::error_code ec;
+    if (!std::filesystem::exists(file, ec)) return false;
+    bool found = false;
+    for (vpiHandle h : s.RestoreAppend(file)) {
+      design* cd = static_cast<design*>(
+          const_cast<void*>(reinterpret_cast<const uhdm_handle*>(h)->object));
+      if (cd->AllPackages())
+        for (package* pk : *cd->AllPackages()) {
+          if (lower(pk->VpiLibrary()) != library) continue;
+          const std::string name = lower(pk->VpiName());
+          // A package the sources provide wins over the precompiled one.
+          if (m_packages.count(packageKey(library, name))) continue;
+          PackageInfo& p = m_packages[packageKey(library, name)];
+          p.name = name;
+          p.library = library;
+          p.uhdm = pk;
+          p.precompiled = true;
+          p.built = true;
+          p.scope.parent = &m_global;
+          p.scope.fullName = StrCat(library, "@", name);
+          scopeFromUhdm(pk, p.scope);
+          found = true;
+        }
+      // The restored design itself is not part of this one: what hangs
+      // from it -- its packages, the predefined types they use -- moves
+      // to this design before it goes.
+      if (cd->Typespecs()) {
+        if (m_design->Typespecs() == nullptr)
+          m_design->Typespecs(s.MakeTypespecVec());
+        for (typespec* ts : *cd->Typespecs()) {
+          ts->VpiParent(m_design);
+          m_design->Typespecs()->push_back(ts);
+        }
+      }
+      if (cd->AllPackages())
+        for (package* pk : *cd->AllPackages()) pk->VpiParent(m_design);
+      s.Erase(cd);
+      vpi_release_handle(h);
+    }
+    return found;
+  }
+
+  // A precompiled package joins the design when it is first used, with
+  // the packages its subprograms reach (numeric_std calls std_logic_1164):
+  // whatever the design reaches then has its parent in the design.  The
+  // packages nothing uses are dropped when the database is written.
+  void adopt(PackageInfo& p) {
+    if (!p.precompiled || p.adopted) return;
+    p.adopted = true;
+    if (m_design->AllPackages() == nullptr)
+      m_design->AllPackages(s.MakePackageVec());
+    m_design->AllPackages()->push_back(p.uhdm);
+    for (const package* dep : packagesReachedFrom(p.uhdm))
+      for (auto& [key, q] : m_packages)
+        if (q.uhdm == dep) adopt(q);
+  }
+
+  // The other packages a package's declarations refer to.
+  static std::set<const package*> packagesReachedFrom(const package* pk) {
+    struct Reach final : public UhdmListener {
+      const package* self = nullptr;
+      std::set<const package*> found;
+      void note(const any* o) {
+        for (; o != nullptr; o = o->VpiParent())
+          if (const package* p = any_cast<const package*>(o)) {
+            if (p != self) found.insert(p);
+            return;
+          }
+      }
+      void enterFunc_call(const func_call* const c) final {
+        note(c->Function());
+      }
+      void enterTask_call(const task_call* const c) final { note(c->Task()); }
+      void enterRef_obj(const ref_obj* const r) final {
+        note(r->Actual_group());
+      }
+      void enterRef_typespec(const ref_typespec* const r) final {
+        note(r->Actual_typespec());
+      }
+    } reach;
+    reach.self = pk;
+    reach.listenPackage(pk);
+    return reach.found;
+  }
+
+  // The declarations of a compiled package, as the builder would have
+  // registered them: subprograms with their signatures, constants (with
+  // their folded value), types and enumeration literals.
+  void scopeFromUhdm(package* pk, VScope& sc) {
+    if (pk->Typespecs())
+      for (typespec* ts : *pk->Typespecs()) {
+        const std::string name = lower(ts->VpiName());
+        if (name.empty()) continue;
+        Sym sy;
+        sy.kind = Sym::Type;
+        sy.ts = ts;
+        sc.add(name, sy);
+        if (enum_typespec* et = any_cast<enum_typespec*>(ts)) {
+          if (et->Enum_consts() == nullptr) continue;
+          int64_t pos = 0;
+          for (enum_const* ec : *et->Enum_consts()) {
+            Sym ly;
+            ly.kind = Sym::EnumLit;
+            ly.obj = ec;
+            ly.ts = et;
+            ly.hasValue = true;
+            ly.value = pos++;
+            sc.add(lower(ec->VpiName()), ly);
+          }
+        }
+      }
+    if (pk->Param_assigns())
+      for (param_assign* pa : *pk->Param_assigns()) {
+        parameter* pm = any_cast<parameter*>(pa->Lhs());
+        if (pm == nullptr) continue;
+        Sym sy;
+        sy.kind = Sym::Object;
+        sy.obj = pm;
+        sy.ts = pm->Typespec() ? pm->Typespec()->Actual_typespec() : nullptr;
+        if (const constant* c = any_cast<const constant*>(pa->Rhs())) {
+          std::string_view v = c->VpiValue();
+          const size_t colon = v.find(':');
+          int64_t n = 0;
+          if (colon != std::string_view::npos &&
+              (v.substr(0, colon) == "INT" || v.substr(0, colon) == "UINT") &&
+              std::from_chars(v.data() + colon + 1, v.data() + v.size(), n)
+                      .ec == std::errc()) {
+            sy.hasValue = true;
+            sy.value = n;
+          }
+        }
+        sc.add(lower(pm->VpiName()), sy);
+      }
+    if (pk->Task_funcs())
+      for (task_func* tf : *pk->Task_funcs()) {
+        Sym sy;
+        sy.kind = Sym::Subprogram;
+        sy.obj = tf;
+        sy.isFunction = tf->UhdmType() == uhdmfunction;
+        sy.hasSignature = true;
+        if (tf->Io_decls())
+          for (io_decl* io : *tf->Io_decls()) {
+            sy.formalNames.push_back(lower(io->VpiName()));
+            sy.formalTypes.push_back(
+                io->Typespec() && io->Typespec()->Actual_typespec()
+                    ? lower(io->Typespec()->Actual_typespec()->VpiName())
+                    : "");
+          }
+        if (const function* f = any_cast<const function*>(tf))
+          if (f->Return() && f->Return()->Typespec() &&
+              f->Return()->Typespec()->Actual_typespec())
+            sy.returnType =
+                lower(f->Return()->Typespec()->Actual_typespec()->VpiName());
+        sc.add(lower(tf->VpiName()), sy);
+      }
   }
   // The library and name of the package being built, while one is.
   std::string m_unitLibrary;
@@ -4680,6 +4875,7 @@ class VhdlUhdmBuilder::Impl {
       for (VectorOfmodule_inst* v : {d->TopModules(), d->AllModules()})
         if (v) v->erase(std::remove_if(v->begin(), v->end(), isBind), v->end());
     }
+    dropUnusedPrecompiled();
     return tops.empty() ? std::string() : tops.front();
   }
 
@@ -4689,6 +4885,12 @@ class VhdlUhdmBuilder::Impl {
     m_probe = true;
     build(d, files, requestedTops);
     return std::move(m_requests);
+  }
+
+  void setPrecompiledDir(const std::filesystem::path& dir,
+                         bool garbageCollected) {
+    m_precompiledDir = dir;
+    m_garbageCollected = garbageCollected;
   }
 
   void setSvInstances(const std::multimap<std::string, std::string>* inst) {
@@ -4742,6 +4944,11 @@ std::string VhdlUhdmBuilder::svBindSource(
   }
   src += "endmodule\n";
   return src;
+}
+
+void VhdlUhdmBuilder::setPrecompiledDir(const std::filesystem::path& dir,
+                                        bool garbageCollected) {
+  m_impl->setPrecompiledDir(dir, garbageCollected);
 }
 
 void VhdlUhdmBuilder::setSvInstances(

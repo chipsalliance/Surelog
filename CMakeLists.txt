@@ -867,9 +867,28 @@ add_custom_command(
   COMMAND echo "       Package UVM created"
   WORKING_DIRECTORY "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
 
+# The IEEE VHDL packages, compiled once: a design that names an ieee package
+# without its sources restores them from pkg/ieee/ieee.uhdm.
+file(GLOB IEEE_VHDL_SOURCES ${PROJECT_SOURCE_DIR}/third_party/IEEE/ieee/*.vhdl)
+add_custom_target(PrecompileIEEE DEPENDS ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/ieee/ieee.uhdm)
+add_custom_command(
+  OUTPUT  ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/ieee/ieee.uhdm
+  COMMAND echo "       Creating IEEE precompiled library..."
+  DEPENDS surelog-bin ${IEEE_VHDL_SOURCES}
+          ${PROJECT_SOURCE_DIR}/cmake/PrecompileVhdlLibrary.cmake
+  COMMAND ${CMAKE_COMMAND}
+    -DSURELOG=$<TARGET_FILE:surelog-bin> -DLIBRARY=ieee
+    -DSOURCE_DIR=${PROJECT_SOURCE_DIR}/third_party/IEEE/ieee
+    -DWORK_DIR=${CMAKE_BINARY_DIR}/PrecompileIEEE
+    -DOUTPUT=${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/ieee/ieee.uhdm
+    -P ${PROJECT_SOURCE_DIR}/cmake/PrecompileVhdlLibrary.cmake
+  COMMAND echo "       Library IEEE created"
+  WORKING_DIRECTORY "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
+
 if (NOT QUICK_COMP)
   add_dependencies(hellosureworld PrecompileOVM)
   add_dependencies(hellosureworld PrecompileUVM)
+  add_dependencies(hellosureworld PrecompileIEEE)
 endif()
 
 # Installation target

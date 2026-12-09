@@ -5384,6 +5384,11 @@ vpiHandle UhdmWriter::write(PathId uhdmFileId) {
       VhdlUhdmBuilder vhdl(s, compiler->getSymbolTable(),
                            compiler->getErrorContainer());
       vhdl.setSvInstances(&compiler->getVhdlSvInstances());
+      const CommandLineParser* clp = compiler->getCommandLineParser();
+      if (clp->precompiledCacheAllowed() && clp->getPrecompiledDirId())
+        vhdl.setPrecompiledDir(FileSystem::getInstance()->toPlatformAbsPath(
+                                   clp->getPrecompiledDirId()),
+                               clp->gc());
       const std::string vhdlTop = vhdl.build(
           d, vhdlFiles,
           std::vector<std::string>(requested.begin(), requested.end()));
