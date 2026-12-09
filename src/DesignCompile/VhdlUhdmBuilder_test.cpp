@@ -699,6 +699,115 @@ end architecture;
   }
 }
 
+TEST(VhdlUhdmBuilder, StandardTypes) {
+  // severity_level and the VHDL-2008 vectors of package STANDARD.
+  VhdlDesign d({R"(
+entity t is
+  port (o : out integer);
+end entity;
+architecture rtl of t is
+  constant lvl : severity_level := error;
+  constant v : integer_vector(0 to 2) := (1, 2, 3);
+  constant r : real_vector(1 to 2) := (1.0, 2.0);
+begin
+  o <= v(1);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* t = d.get()->TopModules()->at(0);
+  const parameter* lvl = findNamed<parameter>(t->Parameters(), "lvl");
+  ASSERT_NE(lvl, nullptr);
+  const enum_typespec* et =
+      any_cast<const enum_typespec*>(lvl->Typespec()->Actual_typespec());
+  ASSERT_NE(et, nullptr);
+  EXPECT_EQ(et->VpiName(), "severity_level");
+  ASSERT_EQ(et->Enum_consts()->size(), 4);
+  EXPECT_EQ(et->Enum_consts()->at(3)->VpiName(), "failure");
+  EXPECT_EQ(paramValue(t, "lvl"), 2);
+  for (const char* name : {"v", "r"}) {
+    const parameter* p = findNamed<parameter>(t->Parameters(), name);
+    ASSERT_NE(p, nullptr) << name;
+    const array_typespec* at =
+        any_cast<const array_typespec*>(p->Typespec()->Actual_typespec());
+    ASSERT_NE(at, nullptr) << name;
+    ASSERT_NE(at->Elem_typespec(), nullptr);
+    EXPECT_EQ(at->Elem_typespec()->Actual_typespec()->VpiName(),
+              std::string(name) == "v" ? "integer" : "real");
+  }
+}
+
+TEST(VhdlUhdmBuilder, CaseRangeChoices) {
+  // Range choices form one `inside` operation per alternative, low bound
+  // first; t'low / t'high are values.
+  VhdlDesign d({R"(entity t is
+  port (x : in integer range 0 to 15; y : out integer);
+end entity;
+architecture rtl of t is
+begin
+  process (x)
+    variable m : severity_level := note;
+  begin
+    case x is
+      when 1 to 5 | 9 => y <= 1;
+      when 12 downto 10 => y <= 2;
+      when others => y <= 0;
+    end case;
+    case m is
+      when severity_level'low | severity_level'high => y <= 3;
+      when others => null;
+    end case;
+  end process;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* t = d.get()->TopModules()->at(0);
+  ASSERT_NE(t->Process(), nullptr);
+  const always* a = any_cast<const always*>(t->Process()->at(0));
+  ASSERT_NE(a, nullptr);
+  std::vector<const case_stmt*> cases;
+  std::function<void(const any*)> walk = [&](const any* o) {
+    if (const case_stmt* c = any_cast<const case_stmt*>(o)) cases.push_back(c);
+    if (const event_control* ec = any_cast<const event_control*>(o))
+      walk(ec->Stmt());
+    const VectorOfany* stmts = nullptr;
+    if (const begin* b = any_cast<const begin*>(o)) stmts = b->Stmts();
+    if (const named_begin* b = any_cast<const named_begin*>(o))
+      stmts = b->Stmts();
+    if (stmts)
+      for (const any* st : *stmts) walk(st);
+  };
+  walk(a->Stmt());
+  ASSERT_EQ(cases.size(), 2);
+  // when 1 to 5 | 9  -> inside {[1:5], 9};  when 12 downto 10 -> {[10:12]}
+  const std::vector<std::vector<std::vector<int64_t>>> want{{{1, 5}, {9}},
+                                                            {{10, 12}}};
+  for (size_t i = 0; i < want.size(); ++i) {
+    const case_item* ci = cases[0]->Case_items()->at(i);
+    ASSERT_NE(ci->VpiExprs(), nullptr);
+    ASSERT_EQ(ci->VpiExprs()->size(), 1);
+    const operation* in = any_cast<const operation*>(ci->VpiExprs()->at(0));
+    ASSERT_NE(in, nullptr);
+    EXPECT_EQ(in->VpiOpType(), vpiInsideOp);
+    ASSERT_EQ(in->Operands()->size(), want[i].size());
+    for (size_t j = 0; j < want[i].size(); ++j) {
+      const operation* list = any_cast<const operation*>(in->Operands()->at(j));
+      ASSERT_NE(list, nullptr);
+      EXPECT_EQ(list->VpiOpType(), vpiListOp);
+      ASSERT_EQ(list->Operands()->size(), want[i][j].size());
+      for (size_t k = 0; k < want[i][j].size(); ++k)
+        EXPECT_EQ(constValue(list->Operands()->at(k)), want[i][j][k]);
+    }
+  }
+  // severity_level'low | severity_level'high: two values, note and failure.
+  const case_item* ci = cases[1]->Case_items()->at(0);
+  ASSERT_NE(ci->VpiExprs(), nullptr);
+  ASSERT_EQ(ci->VpiExprs()->size(), 2);
+  EXPECT_EQ(constValue(ci->VpiExprs()->at(0)), 0);
+  EXPECT_EQ(constValue(ci->VpiExprs()->at(1)), 3);
+}
+
 TEST(VhdlUhdmBuilder, LiteralsAtTheLimits) {
   // Literals that do not fit are reported, never expanded or thrown on.
   VhdlDesign d(std::vector<std::string_view>{R"(
