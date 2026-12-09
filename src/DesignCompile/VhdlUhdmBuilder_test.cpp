@@ -1617,6 +1617,83 @@ end architecture;
   }
 }
 
+// An attribute name where a range or a subtype is expected (LRM 16.2):
+// x'range(N) names the N-th index, x'subtype the subtype of x, x'element the
+// element subtype of the array x.
+TEST(VhdlUhdmBuilder, AttributeRangesAndSubtypes) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+library ieee;
+use ieee.std_logic_1164.all;
+package p is
+  type t_slm is array (natural range <>, natural range <>) of std_logic;
+  type t_slvv is array (natural range <>) of std_logic_vector(7 downto 0);
+  function row (m : t_slm; r : natural) return std_logic_vector;
+  function first (vv : t_slvv) return std_logic_vector;
+end package;
+package body p is
+  function row (m : t_slm; r : natural) return std_logic_vector is
+    variable res : std_logic_vector(m'range(2));
+  begin
+    for i in m'range(2) loop
+      res(i) := m(r, i);
+    end loop;
+    return res;
+  end function;
+  function first (vv : t_slvv) return std_logic_vector is
+    variable e : vv'element;
+    variable idx : integer range vv'range;
+    variable cp : vv'subtype;
+  begin
+    cp := vv;
+    idx := vv'low;
+    e := cp(idx);
+    return e;
+  end function;
+end package body;
+library ieee;
+use ieee.std_logic_1164.all;
+use work.p.all;
+entity top is
+  port (a : in std_logic_vector(7 downto 0);
+        y, w : out std_logic_vector(7 downto 0));
+end entity;
+architecture rtl of top is
+  signal m : t_slm(0 to 1, 5 downto 2);
+  signal vv : t_slvv(0 to 1);
+  signal s : a'subtype;
+  signal u : std_logic_vector(m'range(2));
+  signal v : std_logic_vector(m'range(1));
+  signal r : std_logic_vector(m'reverse_range(2));
+  signal e : vv'element;
+begin
+  s <= a;
+  e <= s;
+  y <= e;
+  w <= first(vv);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  auto bounds = [&](std::string_view name) -> std::pair<int64_t, int64_t> {
+    const net* n = findNamed<net>(m->Nets(), name);
+    if (n == nullptr || n->Typespec() == nullptr) return {-1, -1};
+    const logic_typespec* lt =
+        any_cast<const logic_typespec*>(n->Typespec()->Actual_typespec());
+    if (lt == nullptr || lt->Ranges() == nullptr) return {-2, -2};
+    return {constValue(lt->Ranges()->at(0)->Left_expr()),
+            constValue(lt->Ranges()->at(0)->Right_expr())};
+  };
+  using B = std::pair<int64_t, int64_t>;
+  EXPECT_EQ(bounds("s"), B(7, 0));  // a'subtype
+  EXPECT_EQ(bounds("u"), B(5, 2));  // the second index of m
+  EXPECT_EQ(bounds("v"), B(0, 1));  // the first
+  EXPECT_EQ(bounds("r"), B(2, 5));
+  EXPECT_EQ(bounds("e"), B(7, 0));  // vv'element
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A type generic is not modelled yet: reported, not dropped silently.
   VhdlDesign d(std::vector<std::string_view>{R"(
