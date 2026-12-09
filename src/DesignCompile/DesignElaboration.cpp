@@ -1986,7 +1986,8 @@ void DesignElaboration::elaborateInstance_(
 
           if (def)
             childId = def->getNodeIds()[0];
-          else {
+          else if (!m_compileDesign->getCompiler()->isVhdlEntity(modName)) {
+            // A VHDL entity is bound once the VHDL units are built.
             SymbolTable* st = m_compileDesign->getCompiler()
                                   ->getErrorContainer()
                                   ->getSymbolTable();
@@ -2170,9 +2171,13 @@ void DesignElaboration::reportElaboration_() {
   uint32_t nbUndefinedModules = 0;
   uint32_t nbUndefinedInstances = 0;
 
-  m_compileDesign->getCompiler()->getDesign()->reportInstanceTreeStats(
+  Compiler* const compiler = m_compileDesign->getCompiler();
+  compiler->getDesign()->reportInstanceTreeStats(
       nbTopLevelModules, maxDepth, numberOfInstances, numberOfLeafInstances,
-      nbUndefinedModules, nbUndefinedInstances);
+      nbUndefinedModules, nbUndefinedInstances,
+      [compiler](std::string_view name) {
+        return compiler->isVhdlEntity(name);
+      });
 
   SymbolTable* symtable = m_compileDesign->getCompiler()->getSymbolTable();
 

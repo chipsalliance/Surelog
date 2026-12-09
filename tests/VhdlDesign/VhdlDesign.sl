@@ -1,0 +1,1 @@
+-parse -d uhdm -elabuhdm pkg.vhd counter.vhd top.vhd

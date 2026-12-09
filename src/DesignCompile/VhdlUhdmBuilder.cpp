@@ -1,0 +1,3677 @@
+/*
+ Copyright 2026 Alain Dargelas
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+ http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ */
+
+/*
+ * File:   VhdlUhdmBuilder.cpp
+ */
+
+#include "Surelog/DesignCompile/VhdlUhdmBuilder.h"
+
+#include <antlr4-runtime.h>
+#include <parser/VhdlParser.h>
+#include <uhdm/uhdm.h>
+#include <uhdm/vhpi_user.h>
+#include <uhdm/vpi_user.h>
+
+#include <algorithm>
+#include <cctype>
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <memory>
+#include <set>
+#include <string>
+#include <string_view>
+#include <unordered_map>
+#include <vector>
+
+#include "Surelog/Common/FileSystem.h"
+#include "Surelog/Common/PathId.h"
+#include "Surelog/Common/SymbolId.h"
+#include "Surelog/ErrorReporting/Error.h"
+#include "Surelog/ErrorReporting/ErrorContainer.h"
+#include "Surelog/ErrorReporting/ErrorDefinition.h"
+#include "Surelog/ErrorReporting/Location.h"
+#include "Surelog/SourceCompile/SymbolTable.h"
+#include "Surelog/SourceCompile/VhdlParseFile.h"
+#include "Surelog/Utils/StringUtils.h"
+
+namespace SURELOG {
+
+using namespace UHDM;  // NOLINT
+using VP = VhdlParser;
+using Ctx = antlr4::ParserRuleContext;
+
+namespace {
+
+std::string lower(std::string_view s) {
+  std::string r(s);
+  std::transform(r.begin(), r.end(), r.begin(),
+                 [](unsigned char c) { return std::tolower(c); });
+  return r;
+}
+
+// VHDL identifiers are case-insensitive, extended identifiers (\Foo\) are not.
+std::string idOf(antlr4::tree::ParseTree* t) {
+  if (t == nullptr) return "";
+  const std::string text = t->getText();
+  if (!text.empty() && text[0] == '\\') return text;
+  return lower(text);
+}
+
+struct PackageInfo;
+
+// A named entity visible in a declarative region.
+struct Sym {
+  enum Kind { Object, Type, EnumLit, Subprogram, Component, Package };
+  Kind kind = Object;
+  any* obj = nullptr;      // net, variable, parameter, enum_const, task_func
+  typespec* ts = nullptr;  // the object's type, or the type itself
+  bool hasValue = false;   // folded value of a constant, generic or genvar
+  int64_t value = 0;
+  bool isFunction = false;
+  VP::Interface_listContext* formals = nullptr;
+  VP::Component_declarationContext* comp = nullptr;
+  PackageInfo* pkg = nullptr;
+};
+
+struct VScope {
+  VScope* parent = nullptr;
+  std::string fullName;
+  std::unordered_map<std::string, std::vector<Sym>> syms;
+  std::vector<PackageInfo*> used;  // use <pkg>.all
+
+  void add(const std::string& name, const Sym& s) { syms[name].push_back(s); }
+  const std::vector<Sym>* findAll(const std::string& name) const;
+  const Sym* find(const std::string& name) const {
+    const std::vector<Sym>* v = findAll(name);
+    return (v && !v->empty()) ? &v->front() : nullptr;
+  }
+};
+
+struct PackageInfo {
+  std::string name;
+  VP::Package_declarationContext* decl = nullptr;
+  VP::Package_bodyContext* body = nullptr;
+  VP::Context_clauseContext* context = nullptr;
+  std::string file;
+  PathId fileId;
+  std::string bodyFile;
+  PathId bodyFileId;
+  VScope scope;
+  UHDM::package* uhdm = nullptr;
+  bool built = false;
+  bool building = false;
+};
+
+const std::vector<Sym>* VScope::findAll(const std::string& name) const {
+  for (const VScope* sc = this; sc; sc = sc->parent) {
+    auto it = sc->syms.find(name);
+    if (it != sc->syms.end() && !it->second.empty()) return &it->second;
+    for (PackageInfo* p : sc->used) {
+      auto pit = p->scope.syms.find(name);
+      if (pit != p->scope.syms.end() && !pit->second.empty())
+        return &pit->second;
+    }
+  }
+  return nullptr;
+}
+
+struct ArchInfo {
+  std::string name;
+  VP::Architecture_bodyContext* ctx = nullptr;
+  VP::Context_clauseContext* context = nullptr;
+  std::string file;
+  PathId fileId;
+};
+
+struct EntityInfo {
+  std::string name;
+  VP::Entity_declarationContext* ctx = nullptr;
+  VP::Context_clauseContext* context = nullptr;
+  std::string file;
+  PathId fileId;
+  std::vector<ArchInfo>
+      archs;  // in analysis order: the last one is the default
+};
+
+// A generic's actual: a folded value, or an expression that does not fold.
+struct GenericActual {
+  bool hasValue = false;
+  int64_t value = 0;
+  expr* ex = nullptr;
+};
+
+}  // namespace
+
+class VhdlUhdmBuilder::Impl {
+ public:
+  Impl(Serializer& s, SymbolTable* symbols, ErrorContainer* errors)
+      : s(s), m_symbols(symbols), m_errors(errors) {}
+
+ private:
+  Serializer& s;
+  SymbolTable* m_symbols;
+  ErrorContainer* m_errors;
+  design* m_design = nullptr;
+
+  std::map<std::string, PackageInfo> m_packages;
+  std::map<std::string, EntityInfo> m_entities;
+  std::vector<std::string> m_entityOrder;
+  VScope m_global;
+
+  // Where the unit being built comes from.
+  std::string m_file;
+  PathId m_fileId;
+  bool m_elab = false;
+  std::set<std::string> m_reported;
+  std::map<std::string, typespec*> m_builtinTypes;
+
+  // ---------------------------------------------------------------- helpers
+  template <class T>
+  T* loc(T* o, Ctx* c) {
+    if (o == nullptr || c == nullptr) return o;
+    o->VpiFile(m_file);
+    antlr4::Token* st = c->getStart();
+    antlr4::Token* sp = c->getStop();
+    if (st) {
+      o->VpiLineNo(st->getLine());
+      o->VpiColumnNo(st->getCharPositionInLine() + 1);
+    }
+    if (sp) {
+      o->VpiEndLineNo(sp->getLine());
+      o->VpiEndColumnNo(sp->getCharPositionInLine() + 1 + sp->getText().size());
+    }
+    return o;
+  }
+
+  void unsupported(Ctx* c, ErrorDefinition::ErrorType type) {
+    if (c == nullptr) return;
+    std::string text = c->getText();
+    if (text.size() > 60) text = text.substr(0, 57) + "...";
+    const uint32_t line = c->getStart() ? c->getStart()->getLine() : 0;
+    const std::string key =
+        std::to_string((int)type) + m_file + ":" + std::to_string(line);
+    if (!m_reported.insert(key).second) return;
+    SymbolId msg = m_symbols->registerSymbol(text);
+    Location l(m_fileId, line,
+               c->getStart() ? c->getStart()->getCharPositionInLine() : 0, msg);
+    Error err(type, l);
+    m_errors->addError(err);
+  }
+
+  // An expression the model does not represent yet: reported, and kept as
+  // an unsupported_expr carrying its text so that no parent loses a child.
+  expr* unsupportedExpr(Ctx* c) {
+    unsupported(c, ErrorDefinition::UHDM_UNSUPPORTED_EXPR);
+    unsupported_expr* u = loc(s.MakeUnsupported_expr(), c);
+    u->VpiDecompile(c->getText());
+    return u;
+  }
+
+  // A report on an object built elsewhere (a SystemVerilog instance).
+  void reportAt(const any* o, ErrorDefinition::ErrorType type,
+                std::string_view text) {
+    const PathId fileId = FileSystem::getInstance()->toPathId(
+        std::string(o->VpiFile()), m_symbols);
+    Location l(fileId, o->VpiLineNo(), o->VpiColumnNo(),
+               m_symbols->registerSymbol(text));
+    Error err(type, l);
+    m_errors->addError(err);
+  }
+
+  ref_typespec* refTs(typespec* ts, any* parent) {
+    if (ts == nullptr) return nullptr;
+    ref_typespec* r = s.MakeRef_typespec();
+    r->Actual_typespec(ts);
+    r->VpiParent(parent);
+    if (!ts->VpiName().empty()) r->VpiName(ts->VpiName());
+    return r;
+  }
+
+  template <class V>
+  static V* push(V*& vec, typename V::value_type o,
+                 const std::function<V*()>& make) {
+    if (vec == nullptr) vec = make();
+    vec->push_back(o);
+    return vec;
+  }
+
+  // ------------------------------------------------------------- constants
+  constant* makeConst(std::string_view value, int32_t size, int32_t type,
+                      std::string_view decompile, Ctx* c) {
+    constant* k = loc(s.MakeConstant(), c);
+    k->VpiValue(value);
+    k->VpiSize(size);
+    k->VpiConstType(type);
+    k->VpiDecompile(decompile);
+    return k;
+  }
+
+  constant* intConst(int64_t v, Ctx* c) {
+    if (v < 0)
+      return makeConst("INT:" + std::to_string(v), 32, vpiIntConst,
+                       std::to_string(v), c);
+    return makeConst("UINT:" + std::to_string(v), 32, vpiUIntConst,
+                     std::to_string(v), c);
+  }
+
+  // std_ulogic value of a character, or 0 when it is not one.
+  static char logicBit(char ch) {
+    switch (std::tolower(static_cast<unsigned char>(ch))) {
+      case '0':
+      case 'l':
+        return '0';
+      case '1':
+      case 'h':
+        return '1';
+      case 'z':
+        return 'z';
+      case 'x':
+      case 'u':
+      case 'w':
+      case '-':
+        return 'x';
+      default:
+        return 0;
+    }
+  }
+
+  expr* charLiteral(const std::string& text, Ctx* c, VScope& sc) {
+    // 'c': an enumeration literal of a user type, else a std_ulogic value.
+    const std::vector<Sym>* syms = sc.findAll(text);
+    if (syms) {
+      for (const Sym& sy : *syms) {
+        if (sy.kind == Sym::EnumLit) return enumRef(text, sy, c, sc);
+      }
+    }
+    const char ch = text.size() == 3 ? text[1] : 0;
+    if (char b = logicBit(ch)) {
+      return makeConst(std::string("BIN:") + b, 1, vpiBinaryConst, text, c);
+    }
+    return makeConst("UINT:" + std::to_string((unsigned char)ch), 8,
+                     vpiUIntConst, text, c);
+  }
+
+  expr* stringLiteral(const std::string& text, Ctx* c) {
+    // "0101": a bit string when every character is a std_ulogic value.
+    const std::string body = text.substr(1, text.size() - 2);
+    std::string bits;
+    bool isBits = !body.empty();
+    for (char ch : body) {
+      char b = logicBit(ch);
+      if (!b) {
+        isBits = false;
+        break;
+      }
+      bits.push_back(b);
+    }
+    if (isBits)
+      return makeConst("BIN:" + bits, (int32_t)bits.size(), vpiBinaryConst,
+                       text, c);
+    return makeConst("STRING:" + body, (int32_t)body.size() * 8, vpiStringConst,
+                     text, c);
+  }
+
+  expr* bitStringLiteral(const std::string& text, Ctx* c) {
+    // [length] base "digits", base in B O X D UB UO UX SB SO SX (2008).
+    const size_t q = text.find('"');
+    std::string prefix = lower(text.substr(0, q));
+    std::string digits = text.substr(q + 1, text.size() - q - 2);
+    digits.erase(std::remove(digits.begin(), digits.end(), '_'), digits.end());
+    size_t i = 0;
+    while (i < prefix.size() && std::isdigit((unsigned char)prefix[i])) i++;
+    const int64_t len = i ? std::stoll(prefix.substr(0, i)) : -1;
+    std::string base = prefix.substr(i);
+    const bool isSigned = !base.empty() && base[0] == 's';
+    if (!base.empty() && (base[0] == 's' || base[0] == 'u')) base.erase(0, 1);
+    std::string bits;
+    if (base == "d") {
+      uint64_t v = std::stoull(digits);
+      while (v) {
+        bits.insert(bits.begin(), (v & 1) ? '1' : '0');
+        v >>= 1;
+      }
+      if (bits.empty()) bits = "0";
+    } else {
+      const int per = base == "x" ? 4 : (base == "o" ? 3 : 1);
+      for (char ch : digits) {
+        const char lc = std::tolower((unsigned char)ch);
+        if (per == 1) {
+          char b = logicBit(lc);
+          bits.push_back(b ? b : 'x');
+          continue;
+        }
+        if (std::isxdigit((unsigned char)lc)) {
+          int v = std::isdigit((unsigned char)lc) ? lc - '0' : lc - 'a' + 10;
+          for (int k = per - 1; k >= 0; k--)
+            bits.push_back(((v >> k) & 1) ? '1' : '0');
+        } else {
+          char b = logicBit(lc);
+          bits.append(per, b ? b : 'x');
+        }
+      }
+    }
+    if (len >= 0) {
+      if ((int64_t)bits.size() > len) {
+        bits = bits.substr(bits.size() - len);
+      } else {
+        const char fill = (isSigned && !bits.empty()) ? bits[0] : '0';
+        bits.insert(bits.begin(), len - bits.size(), fill);
+      }
+    }
+    return makeConst("BIN:" + bits, (int32_t)bits.size(), vpiBinaryConst, text,
+                     c);
+  }
+
+  static bool parseDecimal(std::string text, int64_t& out, bool& isReal) {
+    text.erase(std::remove(text.begin(), text.end(), '_'), text.end());
+    isReal = text.find('.') != std::string::npos;
+    if (isReal) return false;
+    const size_t e = text.find_first_of("eE");
+    int64_t mant = std::stoll(text.substr(0, e));
+    if (e != std::string::npos) {
+      int64_t ex = std::stoll(text.substr(e + 1));
+      if (ex < 0) {
+        isReal = true;
+        return false;
+      }
+      while (ex-- > 0) mant *= 10;
+    }
+    out = mant;
+    return true;
+  }
+
+  static bool parseBased(std::string text, int64_t& out) {
+    text.erase(std::remove(text.begin(), text.end(), '_'), text.end());
+    const size_t h1 = text.find('#');
+    const size_t h2 = text.find('#', h1 + 1);
+    if (h1 == std::string::npos || h2 == std::string::npos) return false;
+    const int base = std::stoi(text.substr(0, h1));
+    const std::string digits = text.substr(h1 + 1, h2 - h1 - 1);
+    if (digits.find('.') != std::string::npos) return false;
+    int64_t v = 0;
+    for (char ch : digits) {
+      const char lc = std::tolower((unsigned char)ch);
+      v = v * base +
+          (std::isdigit((unsigned char)lc) ? lc - '0' : lc - 'a' + 10);
+    }
+    out = v;
+    return true;
+  }
+
+  // ------------------------------------------------------------------ types
+  static bool isLogicVector(const std::string& n) {
+    return n == "std_logic_vector" || n == "std_ulogic_vector" ||
+           n == "unsigned" || n == "signed" || n == "unresolved_unsigned" ||
+           n == "unresolved_signed" || n == "u_unsigned" || n == "u_signed";
+  }
+
+  typespec* builtinType(const std::string& name) {
+    auto it = m_builtinTypes.find(name);
+    if (it != m_builtinTypes.end()) return it->second;
+    typespec* ts = nullptr;
+    if (name == "std_logic" || name == "std_ulogic") {
+      ts = s.MakeLogic_typespec();
+    } else if (isLogicVector(name)) {
+      logic_typespec* t = s.MakeLogic_typespec();
+      t->VpiVector(true);
+      if (name == "signed" || name == "unresolved_signed" || name == "u_signed")
+        t->VpiSigned(true);
+      ts = t;
+    } else if (name == "bit" || name == "boolean") {
+      ts = s.MakeBit_typespec();
+    } else if (name == "bit_vector" || name == "boolean_vector") {
+      bit_typespec* t = s.MakeBit_typespec();
+      t->VpiVector(true);
+      ts = t;
+    } else if (name == "integer" || name == "natural" || name == "positive") {
+      int_typespec* t = s.MakeInt_typespec();
+      t->VpiSigned(true);
+      ts = t;
+    } else if (name == "real") {
+      ts = s.MakeReal_typespec();
+    } else if (name == "time" || name == "delay_length") {
+      ts = s.MakeTime_typespec();
+    } else if (name == "string") {
+      ts = s.MakeString_typespec();
+    } else if (name == "character") {
+      ts = s.MakeByte_typespec();
+    }
+    if (ts) {
+      // The predefined types belong to the design, as SystemVerilog's do.
+      ts->VpiName(name);
+      ts->VpiParent(m_design);
+      if (m_design->Typespecs() == nullptr)
+        m_design->Typespecs(s.MakeTypespecVec());
+      m_design->Typespecs()->push_back(ts);
+    }
+    m_builtinTypes.emplace(name, ts);
+    return ts;
+  }
+
+  // The simple name a type mark designates: the last selected suffix.
+  static std::string typeMarkName(VP::NameContext* n) {
+    if (n == nullptr) return "";
+    if (n->suffix()) return idOf(n->suffix());
+    if (n->name_literal()) return idOf(n->name_literal());
+    if (n->name()) return typeMarkName(n->name());
+    return idOf(n);
+  }
+
+  typespec* resolveType(VP::NameContext* n, VScope& sc) {
+    const std::string name = typeMarkName(n);
+    if (const std::vector<Sym>* syms = sc.findAll(name)) {
+      for (const Sym& sy : *syms)
+        if (sy.kind == Sym::Type) return sy.ts;
+    }
+    if (typespec* ts = builtinType(name)) return ts;
+    unsupported(n, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+    logic_typespec* t = loc(s.MakeLogic_typespec(), n);
+    t->VpiName(name);
+    return t;
+  }
+
+  // Reads the folded bounds of the first range of a typespec.
+  static bool constValue(const any* e, int64_t& v) {
+    const constant* k = any_cast<const constant*>(e);
+    if (k == nullptr) return false;
+    std::string_view val = k->VpiValue();
+    if (val.rfind("UINT:", 0) == 0 || val.rfind("INT:", 0) == 0) {
+      v = std::stoll(std::string(val.substr(val.find(':') + 1)));
+      return true;
+    }
+    if (val.rfind("BIN:", 0) == 0) {
+      std::string bits(val.substr(4));
+      if (bits.find_first_not_of("01") != std::string::npos || bits.size() > 62)
+        return false;
+      v = std::stoll(bits, nullptr, 2);
+      return true;
+    }
+    return false;
+  }
+
+  static const VectorOfrange* rangesOf(const typespec* ts) {
+    if (ts == nullptr) return nullptr;
+    if (auto t = any_cast<const logic_typespec*>(ts)) return t->Ranges();
+    if (auto t = any_cast<const bit_typespec*>(ts)) return t->Ranges();
+    if (auto t = any_cast<const array_typespec*>(ts)) return t->Ranges();
+    if (auto t = any_cast<const int_typespec*>(ts)) return t->Ranges();
+    if (auto t = any_cast<const physical_typespec*>(ts)) return t->Ranges();
+    return nullptr;
+  }
+
+  static bool rangeBounds(const typespec* ts, int64_t& l, int64_t& r) {
+    const VectorOfrange* rs = rangesOf(ts);
+    if (rs == nullptr || rs->empty()) return false;
+    const range* rg = rs->front();
+    return constValue(rg->Left_expr(), l) && constValue(rg->Right_expr(), r);
+  }
+
+  // A copy of a range bound for a second parent: constants are duplicated.
+  expr* dup(const expr* e) {
+    if (const constant* k = any_cast<const constant*>(e)) {
+      constant* c = s.MakeConstant();
+      c->VpiValue(k->VpiValue());
+      c->VpiSize(k->VpiSize());
+      c->VpiConstType(k->VpiConstType());
+      c->VpiDecompile(k->VpiDecompile());
+      c->VpiFile(k->VpiFile());
+      c->VpiLineNo(k->VpiLineNo());
+      c->VpiColumnNo(k->VpiColumnNo());
+      c->VpiEndLineNo(k->VpiEndLineNo());
+      c->VpiEndColumnNo(k->VpiEndColumnNo());
+      return c;
+    }
+    return const_cast<expr*>(e);
+  }
+
+  range* makeRange(expr* left, expr* right, Ctx* c) {
+    range* rg = loc(s.MakeRange(), c);
+    rg->Left_expr(left);
+    rg->Right_expr(right);
+    if (left) left->VpiParent(rg);
+    if (right) right->VpiParent(rg);
+    return rg;
+  }
+
+  expr* foldedSimple(VP::Simple_expressionContext* e, VScope& sc) {
+    int64_t v;
+    if (evalSimple(e, sc, v)) return intConst(v, e);
+    return buildSimple(e, sc);
+  }
+
+  range* buildExplicitRange(VP::Explicit_rangeContext* r, VScope& sc) {
+    return makeRange(foldedSimple(r->simple_expression(0), sc),
+                     foldedSimple(r->simple_expression(1), sc), r);
+  }
+
+  // The ranges of x'range / x'reverse_range, or of a type mark.
+  bool rangesFromPrefix(VP::NameContext* prefix, bool reverse, VScope& sc,
+                        std::vector<range*>& out, Ctx* c) {
+    typespec* ts = nullptr;
+    const std::string name = typeMarkName(prefix);
+    if (const Sym* sy = sc.find(name)) ts = sy->ts;
+    if (ts == nullptr) ts = builtinType(name);
+    const VectorOfrange* rs = rangesOf(ts);
+    if (rs == nullptr || rs->empty()) return false;
+    const range* rg = rs->front();
+    out.push_back(
+        reverse ? makeRange(dup(rg->Right_expr()), dup(rg->Left_expr()), c)
+                : makeRange(dup(rg->Left_expr()), dup(rg->Right_expr()), c));
+    return true;
+  }
+
+  bool buildRangeCtx(VP::RangeContext* r, VScope& sc,
+                     std::vector<range*>& out) {
+    if (r->explicit_range()) {
+      out.push_back(buildExplicitRange(r->explicit_range(), sc));
+      return true;
+    }
+    if (VP::Attribute_nameContext* a = r->attribute_name()) {
+      const std::string attr =
+          idOf(a->name_attribute_part()->attribute_designator());
+      if ((attr == "range" || attr == "reverse_range") &&
+          rangesFromPrefix(a->name(), attr == "reverse_range", sc, out, r))
+        return true;
+    }
+    unsupported(r, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+    return false;
+  }
+
+  // x'range / x'reverse_range as a discrete range: the grammar reads it as a
+  // range attribute or as a subtype indication whose type mark carries it.
+  static bool rangeAttribute(VP::Discrete_rangeContext* dr,
+                             VP::NameContext*& prefix, std::string& attr,
+                             Ctx*& at) {
+    if (VP::RangeContext* r = dr->range()) {
+      VP::Attribute_nameContext* an = r->attribute_name();
+      if (an == nullptr) return false;
+      prefix = an->name();
+      attr = idOf(an->name_attribute_part()->attribute_designator());
+      at = an;
+    } else if (VP::Subtype_indicationContext* si = dr->subtype_indication()) {
+      if (si->constraint() || si->resolution_indication()) return false;
+      VP::NameContext* n = si->type_mark()->name();
+      if (n->name_attribute_part() == nullptr || n->name() == nullptr)
+        return false;
+      prefix = n->name();
+      attr = idOf(n->name_attribute_part()->attribute_designator());
+      at = n;
+    } else {
+      return false;
+    }
+    return attr == "range" || attr == "reverse_range";
+  }
+
+  bool buildDiscreteRange(VP::Discrete_rangeContext* dr, VScope& sc,
+                          std::vector<range*>& out) {
+    {
+      VP::NameContext* prefix = nullptr;
+      std::string attr;
+      Ctx* at = nullptr;
+      if (rangeAttribute(dr, prefix, attr, at) &&
+          rangesFromPrefix(prefix, attr == "reverse_range", sc, out, dr))
+        return true;
+    }
+    if (dr->range()) return buildRangeCtx(dr->range(), sc, out);
+    if (VP::Subtype_indicationContext* si = dr->subtype_indication()) {
+      typespec* ts = buildSubtype(si, sc);
+      const VectorOfrange* rs = rangesOf(ts);
+      if (rs && !rs->empty()) {
+        const range* rg = rs->front();
+        out.push_back(
+            makeRange(dup(rg->Left_expr()), dup(rg->Right_expr()), dr));
+        return true;
+      }
+      // An enumeration type: its positions.
+      if (auto et = any_cast<enum_typespec*>(ts)) {
+        if (et->Enum_consts() && !et->Enum_consts()->empty()) {
+          out.push_back(makeRange(
+              intConst(0, dr),
+              intConst((int64_t)et->Enum_consts()->size() - 1, dr), dr));
+          return true;
+        }
+      }
+    }
+    unsupported(dr, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+    return false;
+  }
+
+  // A new typespec of the class of `base`, with `ranges`.
+  typespec* constrain(typespec* base, const std::vector<range*>& ranges,
+                      Ctx* c) {
+    if (ranges.empty()) return base;
+    typespec* ts = constrainImpl(base, ranges, c);
+    // An anonymous subtype belongs to the unit that declares it.
+    if (ts != base && ts->VpiParent() == nullptr) {
+      if (scope* sc = dynamic_cast<scope*>(m_unitObj))
+        addToScope(s, sc, ts);
+      else
+        ts->VpiParent(m_unitObj ? m_unitObj : m_design);
+    }
+    return ts;
+  }
+
+  typespec* constrainImpl(typespec* base, const std::vector<range*>& ranges,
+                          Ctx* c) {
+    auto fill = [&](auto* t) {
+      VectorOfrange* rs = s.MakeRangeVec();
+      for (range* r : ranges) {
+        r->VpiParent(t);
+        rs->push_back(r);
+      }
+      t->Ranges(rs);
+      t->VpiName(base->VpiName());
+      loc(t, c);
+      return t;
+    };
+    if (auto b = any_cast<logic_typespec*>(base)) {
+      logic_typespec* t = fill(s.MakeLogic_typespec());
+      t->VpiSigned(b->VpiSigned());
+      t->VpiVector(true);
+      return t;
+    }
+    if (any_cast<bit_typespec*>(base)) {
+      bit_typespec* t = fill(s.MakeBit_typespec());
+      t->VpiVector(true);
+      return t;
+    }
+    if (auto b = any_cast<int_typespec*>(base)) {
+      int_typespec* t = fill(s.MakeInt_typespec());
+      t->VpiSigned(b->VpiSigned());
+      return t;
+    }
+    if (auto b = any_cast<array_typespec*>(base)) {
+      array_typespec* t = fill(s.MakeArray_typespec());
+      t->VpiArrayType(vpiStaticArray);
+      if (b->Elem_typespec())
+        t->Elem_typespec(refTs(b->Elem_typespec()->Actual_typespec(), t));
+      return t;
+    }
+    if (auto b = any_cast<physical_typespec*>(base)) {
+      physical_typespec* t = fill(s.MakePhysical_typespec());
+      t->Units(b->Units());
+      return t;
+    }
+    return base;
+  }
+
+  typespec* buildSubtype(VP::Subtype_indicationContext* si, VScope& sc) {
+    if (si == nullptr) return nullptr;
+    typespec* base = resolveType(si->type_mark()->name(), sc);
+    std::vector<range*> ranges;
+    // T(15 downto 0) and T(0 to 3, 1 to 2) parse as one name whose slice or
+    // association parts are the index constraint.
+    {
+      std::vector<VP::NameContext*> chain;
+      nameChain(si->type_mark()->name(), chain);
+      for (size_t i = 1; i < chain.size(); i++) {
+        VP::NameContext* part = chain[i];
+        if (VP::Name_slice_partContext* sl = part->name_slice_part()) {
+          ranges.push_back(buildExplicitRange(sl->explicit_range(), sc));
+        } else if (VP::Association_listContext* al = part->association_list()) {
+          for (VP::Association_elementContext* ae : al->association_element()) {
+            VP::Actual_designatorContext* ad =
+                ae->actual_part() ? ae->actual_part()->actual_designator()
+                                  : nullptr;
+            if (ad && ad->subtype_indication()) {
+              // An index subtype: its range.
+              typespec* its = buildSubtype(ad->subtype_indication(), sc);
+              const VectorOfrange* rs = rangesOf(its);
+              if (rs && !rs->empty()) {
+                ranges.push_back(makeRange(dup(rs->front()->Left_expr()),
+                                           dup(rs->front()->Right_expr()), ae));
+                continue;
+              }
+            }
+            unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+          }
+        }
+      }
+    }
+    if (VP::ConstraintContext* c = si->constraint()) {
+      if (c->range_constraint()) {
+        buildRangeCtx(c->range_constraint()->range(), sc, ranges);
+      } else if (c->element_constraint() &&
+                 c->element_constraint()->array_constraint() &&
+                 c->element_constraint()
+                     ->array_constraint()
+                     ->index_constraint()) {
+        for (VP::Discrete_rangeContext* dr : c->element_constraint()
+                                                 ->array_constraint()
+                                                 ->index_constraint()
+                                                 ->discrete_range())
+          buildDiscreteRange(dr, sc, ranges);
+      } else {
+        unsupported(c, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+      }
+    }
+    return constrain(base, ranges, si);
+  }
+
+  typespec* buildInterfaceType(VP::Interface_type_indicationContext* ti,
+                               VScope& sc) {
+    if (ti == nullptr) return nullptr;
+    if (ti->subtype_indication())
+      return buildSubtype(ti->subtype_indication(), sc);
+    unsupported(ti, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+    return nullptr;
+  }
+
+  // type <name> is <definition>;
+  typespec* buildTypeDecl(VP::Full_type_declarationContext* td, VScope& sc) {
+    const std::string name = idOf(td->identifier());
+    VP::Type_definitionContext* def = td->type_definition();
+    typespec* ts = nullptr;
+    if (VP::Scalar_type_definitionContext* sd = def->scalar_type_definition()) {
+      if (VP::Enumeration_type_definitionContext* ed =
+              sd->enumeration_type_definition()) {
+        enum_typespec* et = s.MakeEnum_typespec();
+        VectorOfenum_const* consts = s.MakeEnum_constVec();
+        et->Enum_consts(consts);
+        int64_t pos = 0;
+        for (VP::Enumeration_literalContext* lit : ed->enumeration_literal()) {
+          const std::string ln =
+              lit->identifier() ? idOf(lit->identifier()) : lit->getText();
+          enum_const* ec = loc(s.MakeEnum_const(), lit);
+          ec->VpiName(ln);
+          ec->VpiValue("UINT:" + std::to_string(pos));
+          ec->VpiDecompile(std::to_string(pos));
+          ec->VpiSize(32);
+          ec->VpiParent(et);
+          consts->push_back(ec);
+          Sym sy;
+          sy.kind = Sym::EnumLit;
+          sy.obj = ec;
+          sy.ts = et;
+          sy.hasValue = true;
+          sy.value = pos++;
+          sc.add(ln, sy);
+        }
+        ts = et;
+      } else if (sd->integer_type_definition()) {
+        std::vector<range*> ranges;
+        buildRangeCtx(
+            sd->integer_type_definition()->range_constraint()->range(), sc,
+            ranges);
+        ts = constrain(builtinType("integer"), ranges, sd);
+      } else if (sd->floating_type_definition()) {
+        ts = s.MakeReal_typespec();
+      } else if (sd->physical_type_definition()) {
+        physical_typespec* pt = s.MakePhysical_typespec();
+        ts = pt;
+      }
+    } else if (VP::Composite_type_definitionContext* cd =
+                   def->composite_type_definition()) {
+      if (VP::Array_type_definitionContext* ad = cd->array_type_definition()) {
+        array_typespec* at = s.MakeArray_typespec();
+        at->VpiArrayType(vpiStaticArray);
+        VP::Subtype_indicationContext* elem = nullptr;
+        if (VP::Constrained_array_definitionContext* ca =
+                ad->constrained_array_definition()) {
+          std::vector<range*> ranges;
+          for (VP::Discrete_rangeContext* dr :
+               ca->index_constraint()->discrete_range())
+            buildDiscreteRange(dr, sc, ranges);
+          VectorOfrange* rs = s.MakeRangeVec();
+          for (range* r : ranges) {
+            r->VpiParent(at);
+            rs->push_back(r);
+          }
+          at->Ranges(rs);
+          elem = ca->subtype_indication();
+        } else if (VP::Unbounded_array_definitionContext* ua =
+                       ad->unbounded_array_definition()) {
+          at->VhpiIsUnconstrainedP(true);
+          VectorOfref_typespec* idx = s.MakeRef_typespecVec();
+          for (VP::Index_subtype_definitionContext* isd :
+               ua->index_subtype_definition())
+            idx->push_back(
+                refTs(resolveType(isd->type_mark()->name(), sc), at));
+          at->Index_typespecs(idx);
+          elem = ua->subtype_indication();
+        }
+        if (elem) at->Elem_typespec(refTs(buildSubtype(elem, sc), at));
+        ts = at;
+      } else if (VP::Record_type_definitionContext* rd =
+                     cd->record_type_definition()) {
+        struct_typespec* st = s.MakeStruct_typespec();
+        st->VpiPacked(true);
+        VectorOftypespec_member* members = s.MakeTypespec_memberVec();
+        st->Members(members);
+        for (VP::Element_declarationContext* el : rd->element_declaration()) {
+          typespec* mts = buildSubtype(
+              el->element_subtype_definition()->subtype_indication(), sc);
+          for (VP::IdentifierContext* id :
+               el->identifier_list()->identifier()) {
+            typespec_member* m = loc(s.MakeTypespec_member(), id);
+            m->VpiName(idOf(id));
+            m->Typespec(refTs(mts, m));
+            m->VpiParent(st);
+            members->push_back(m);
+          }
+        }
+        ts = st;
+      }
+    }
+    if (ts == nullptr) {
+      unsupported(def, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+      return nullptr;
+    }
+    ts->VpiName(name);
+    loc(ts, td);
+    Sym sy;
+    sy.kind = Sym::Type;
+    sy.ts = ts;
+    sc.add(name, sy);
+    return ts;
+  }
+
+  // subtype <name> is <subtype_indication>;
+  typespec* buildSubtypeDecl(VP::Subtype_declarationContext* sd, VScope& sc) {
+    const std::string name = idOf(sd->identifier());
+    typespec* ts = buildSubtype(sd->subtype_indication(), sc);
+    if (ts == nullptr) return nullptr;
+    // A subtype with a constraint got a typespec of its own: name it.
+    typespec* base =
+        resolveType(sd->subtype_indication()->type_mark()->name(), sc);
+    if (ts != base) {
+      ts->VpiName(name);
+      loc(ts, sd);
+    }
+    Sym sy;
+    sy.kind = Sym::Type;
+    sy.ts = ts;
+    sc.add(name, sy);
+    return ts;
+  }
+  // ------------------------------------------------------------ operators
+  static int logicalOp(const std::string& op) {
+    if (op == "and") return vpiBitAndOp;
+    if (op == "or") return vpiBitOrOp;
+    if (op == "xor") return vpiBitXorOp;
+    if (op == "xnor") return vpiBitXnorOp;
+    if (op == "nand") return vpiBitNandOp;
+    if (op == "nor") return vpiBitNorOp;
+    return 0;
+  }
+  static int unaryLogicalOp(const std::string& op) {
+    if (op == "and") return vpiUnaryAndOp;
+    if (op == "or") return vpiUnaryOrOp;
+    if (op == "xor") return vpiUnaryXorOp;
+    if (op == "xnor") return vpiUnaryXNorOp;
+    if (op == "nand") return vpiUnaryNandOp;
+    if (op == "nor") return vpiUnaryNorOp;
+    return 0;
+  }
+  static int relationalOp(const std::string& op) {
+    if (op == "=") return vpiEqOp;
+    if (op == "/=") return vpiNeqOp;
+    if (op == "<") return vpiLtOp;
+    if (op == "<=") return vpiLeOp;
+    if (op == ">") return vpiGtOp;
+    if (op == ">=") return vpiGeOp;
+    if (op == "?=") return vpiMatchEqOp;
+    if (op == "?/=") return vpiMatchNeqOp;
+    if (op == "?<") return vpiMatchLtOp;
+    if (op == "?<=") return vpiMatchLeOp;
+    if (op == "?>") return vpiMatchGtOp;
+    if (op == "?>=") return vpiMatchGeOp;
+    return 0;
+  }
+  static int shiftOp(const std::string& op) {
+    if (op == "sll") return vpiLShiftOp;
+    if (op == "srl") return vpiRShiftOp;
+    if (op == "sla") return vpiVhdlSlaOp;
+    if (op == "sra") return vpiVhdlSraOp;
+    if (op == "rol") return vpiRolOp;
+    if (op == "ror") return vpiRorOp;
+    return 0;
+  }
+  static int addingOp(const std::string& op) {
+    if (op == "+") return vpiAddOp;
+    if (op == "-") return vpiSubOp;
+    if (op == "&") return vpiConcatOp;
+    return 0;
+  }
+  static int multiplyingOp(const std::string& op) {
+    if (op == "*") return vpiMultOp;
+    if (op == "/") return vpiDivOp;
+    if (op == "mod") return vpiVhdlModOp;
+    if (op == "rem") return vpiModOp;
+    return 0;
+  }
+
+  operation* makeOp(int type, Ctx* c) {
+    operation* op = loc(s.MakeOperation(), c);
+    op->VpiOpType(type);
+    op->Operands(s.MakeAnyVec());
+    return op;
+  }
+
+  void addOperand(operation* op, any* o) {
+    if (o == nullptr) return;
+    o->VpiParent(op);
+    op->Operands()->push_back(o);
+  }
+
+  expr* binOp(int type, expr* a, expr* b, Ctx* c) {
+    operation* op = makeOp(type, c);
+    // a & b & c is one concatenation, MSB first, as in SystemVerilog.
+    if (type == vpiConcatOp) {
+      for (expr* x : {a, b}) {
+        operation* sub = any_cast<operation*>(x);
+        if (sub && sub->VpiOpType() == vpiConcatOp) {
+          for (any* o : *sub->Operands()) addOperand(op, o);
+        } else {
+          addOperand(op, x);
+        }
+      }
+      return op;
+    }
+    addOperand(op, a);
+    addOperand(op, b);
+    return op;
+  }
+
+  expr* unOp(int type, expr* a, Ctx* c) {
+    operation* op = makeOp(type, c);
+    addOperand(op, a);
+    return op;
+  }
+
+  // ------------------------------------------------------------ folding
+  static bool applyBinary(int type, int64_t a, int64_t b, int64_t& v) {
+    switch (type) {
+      case vpiAddOp:
+        v = a + b;
+        return true;
+      case vpiSubOp:
+        v = a - b;
+        return true;
+      case vpiMultOp:
+        v = a * b;
+        return true;
+      case vpiDivOp:
+        if (b == 0) return false;
+        v = a / b;
+        return true;
+      case vpiModOp:
+        if (b == 0) return false;
+        v = a % b;
+        return true;
+      case vpiVhdlModOp:
+        if (b == 0) return false;
+        v = a % b;
+        if (v != 0 && ((v < 0) != (b < 0))) v += b;
+        return true;
+      case vpiPowerOp: {
+        if (b < 0) return false;
+        int64_t r = 1;
+        while (b-- > 0) r *= a;
+        v = r;
+        return true;
+      }
+      case vpiEqOp:
+        v = a == b;
+        return true;
+      case vpiNeqOp:
+        v = a != b;
+        return true;
+      case vpiLtOp:
+        v = a < b;
+        return true;
+      case vpiLeOp:
+        v = a <= b;
+        return true;
+      case vpiGtOp:
+        v = a > b;
+        return true;
+      case vpiGeOp:
+        v = a >= b;
+        return true;
+      case vpiBitAndOp:
+        v = (a != 0) && (b != 0);
+        return true;
+      case vpiBitOrOp:
+        v = (a != 0) || (b != 0);
+        return true;
+      case vpiBitXorOp:
+        v = (a != 0) != (b != 0);
+        return true;
+      case vpiBitXnorOp:
+        v = (a != 0) == (b != 0);
+        return true;
+      case vpiBitNandOp:
+        v = !((a != 0) && (b != 0));
+        return true;
+      case vpiBitNorOp:
+        v = !((a != 0) || (b != 0));
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  bool evalExpr(VP::ExpressionContext* e, VScope& sc, int64_t& v) {
+    if (e == nullptr) return false;
+    if (e->expression().size() == 2) {
+      int64_t a, b;
+      if (!evalExpr(e->expression(0), sc, a) ||
+          !evalExpr(e->expression(1), sc, b))
+        return false;
+      int type = 0;
+      if (e->relational_operator())
+        type = relationalOp(lower(e->relational_operator()->getText()));
+      else if (e->logical_operator())
+        type = logicalOp(lower(e->logical_operator()->getText()));
+      return type && applyBinary(type, a, b, v);
+    }
+    if (e->simple_expression())
+      return evalSimple(e->simple_expression(), sc, v);
+    return false;
+  }
+
+  bool evalSimple(VP::Simple_expressionContext* e, VScope& sc, int64_t& v) {
+    if (e == nullptr) return false;
+    if (!e->primary().empty()) {
+      if (!evalPrimary(e->primary(0), sc, v)) return false;
+      if (e->primary().size() == 2) {
+        int64_t b;
+        if (!evalPrimary(e->primary(1), sc, b)) return false;
+        return applyBinary(vpiPowerOp, v, b, v);
+      }
+      return true;
+    }
+    if (e->simple_expression().size() == 2) {
+      int64_t a, b;
+      if (!evalSimple(e->simple_expression(0), sc, a) ||
+          !evalSimple(e->simple_expression(1), sc, b))
+        return false;
+      int type = 0;
+      if (e->multiplying_operator())
+        type = multiplyingOp(lower(e->multiplying_operator()->getText()));
+      else if (e->adding_operator())
+        type = addingOp(lower(e->adding_operator()->getText()));
+      return type && type != vpiConcatOp && applyBinary(type, a, b, v);
+    }
+    if (e->simple_expression().size() == 1) {
+      if (!evalSimple(e->simple_expression(0), sc, v)) return false;
+      if (e->sign()) {
+        if (e->sign()->getText() == "-") v = -v;
+        return true;
+      }
+      if (e->KW_ABS()) {
+        v = v < 0 ? -v : v;
+        return true;
+      }
+      if (e->KW_NOT()) {
+        v = !v;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  bool evalPrimary(VP::PrimaryContext* p, VScope& sc, int64_t& v) {
+    if (VP::Numeric_literalContext* n = p->numeric_literal()) {
+      if (n->DECIMAL_LITERAL()) {
+        if (n->name()) return false;  // a physical literal
+        bool isReal = false;
+        return parseDecimal(n->DECIMAL_LITERAL()->getText(), v, isReal);
+      }
+      if (n->BASED_LITERAL()) {
+        if (n->name()) return false;
+        return parseBased(n->BASED_LITERAL()->getText(), v);
+      }
+      if (n->name()) return evalName(n->name(), sc, v);
+      return false;
+    }
+    if (VP::AggregateContext* a = p->aggregate()) {
+      if (a->element_association().size() == 1 &&
+          !a->element_association(0)->choices())
+        return evalExpr(a->element_association(0)->expression(), sc, v);
+    }
+    return false;
+  }
+
+  static void nameChain(VP::NameContext* n,
+                        std::vector<VP::NameContext*>& chain) {
+    while (n != nullptr) {
+      chain.push_back(n);
+      n = n->name();
+    }
+    std::reverse(chain.begin(), chain.end());
+  }
+
+  // Resolves the leading selected name (lib.pkg.item / pkg.item / item) of a
+  // name chain.  Returns the index of the first part not consumed.
+  size_t resolveBase(const std::vector<VP::NameContext*>& chain, VScope& sc,
+                     std::string& id, const std::vector<Sym>*& syms) {
+    id = idOf(chain[0]->name_literal()->identifier());
+    syms = sc.findAll(id);
+    size_t i = 1;
+    while (syms == nullptr && i < chain.size() && chain[i]->suffix()) {
+      const std::string next = idOf(chain[i]->suffix());
+      auto pit = m_packages.find(id);
+      if (pit != m_packages.end()) {
+        ensurePackage(pit->second);
+        auto sit = pit->second.scope.syms.find(next);
+        id = next;
+        i++;
+        if (sit != pit->second.scope.syms.end()) syms = &sit->second;
+        break;
+      }
+      id = next;  // a library name: keep going
+      i++;
+      syms = sc.findAll(id);
+      if (m_packages.count(id)) syms = nullptr;
+    }
+    return i;
+  }
+
+  bool foldAttribute(const std::string& attr, const typespec* ts, int64_t& v) {
+    int64_t l, r;
+    if (!rangeBounds(ts, l, r)) {
+      if (auto et = any_cast<const enum_typespec*>(ts)) {
+        if (et->Enum_consts() == nullptr) return false;
+        l = 0;
+        r = (int64_t)et->Enum_consts()->size() - 1;
+      } else if (any_cast<const int_typespec*>(ts) &&
+                 ts->VpiName() == "integer") {
+        l = INT32_MIN;
+        r = INT32_MAX;
+      } else if (ts && ts->VpiName() == "natural") {
+        l = 0;
+        r = INT32_MAX;
+      } else if (ts && ts->VpiName() == "positive") {
+        l = 1;
+        r = INT32_MAX;
+      } else {
+        return false;
+      }
+    }
+    if (attr == "length")
+      v = (l > r ? l - r : r - l) + 1;
+    else if (attr == "high")
+      v = std::max(l, r);
+    else if (attr == "low")
+      v = std::min(l, r);
+    else if (attr == "left")
+      v = l;
+    else if (attr == "right")
+      v = r;
+    else if (attr == "ascending")
+      v = l < r;
+    else
+      return false;
+    return true;
+  }
+
+  bool evalName(VP::NameContext* n, VScope& sc, int64_t& v) {
+    std::vector<VP::NameContext*> chain;
+    nameChain(n, chain);
+    if (chain[0]->name_literal() == nullptr ||
+        chain[0]->name_literal()->identifier() == nullptr)
+      return false;
+    std::string id;
+    const std::vector<Sym>* syms = nullptr;
+    size_t i = resolveBase(chain, sc, id, syms);
+    const Sym* sy = (syms && !syms->empty()) ? &syms->front() : nullptr;
+    typespec* ts = sy ? sy->ts : builtinType(id);
+    if (sy == nullptr && ts == nullptr) {
+      if (i == chain.size() && (id == "true" || id == "false")) {
+        v = id == "true";
+        return true;
+      }
+      return false;
+    }
+    if (i == chain.size()) {
+      if (sy && sy->hasValue) {
+        v = sy->value;
+        return true;
+      }
+      return false;
+    }
+    if (i + 1 == chain.size() && chain[i]->name_attribute_part()) {
+      const std::string attr =
+          idOf(chain[i]->name_attribute_part()->attribute_designator());
+      return foldAttribute(attr, ts, v);
+    }
+    return false;
+  }
+
+  // ------------------------------------------------------------ building
+  ref_obj* refTo(const std::string& name, const Sym* sy, Ctx* c, VScope& sc) {
+    ref_obj* r = loc(s.MakeRef_obj(), c);
+    r->VpiName(name);
+    r->VpiFullName(sc.fullName + "." + name);
+    if (sy) r->Actual_group(sy->obj);
+    return r;
+  }
+
+  expr* enumRef(const std::string& name, const Sym& sy, Ctx* c, VScope& sc) {
+    ref_obj* r = refTo(name, &sy, c, sc);
+    if (sy.ts) r->Typespec(refTs(sy.ts, r));
+    return r;
+  }
+
+  expr* buildExpr(VP::ExpressionContext* e, VScope& sc) {
+    if (e == nullptr) return nullptr;
+    if (e->COND_OP()) {
+      return unOp(vpiConditionOperatorOp, buildPrimary(e->primary(), sc), e);
+    }
+    if (e->expression().size() == 2) {
+      expr* a = buildExpr(e->expression(0), sc);
+      expr* b = buildExpr(e->expression(1), sc);
+      int type = 0;
+      if (e->relational_operator())
+        type = relationalOp(lower(e->relational_operator()->getText()));
+      else if (e->logical_operator())
+        type = logicalOp(lower(e->logical_operator()->getText()));
+      else if (e->shift_operator())
+        type = shiftOp(lower(e->shift_operator()->getText()));
+      return binOp(type, a, b, e);
+    }
+    return buildSimple(e->simple_expression(), sc);
+  }
+
+  expr* buildSimple(VP::Simple_expressionContext* e, VScope& sc) {
+    if (e == nullptr) return nullptr;
+    if (!e->primary().empty()) {
+      expr* a = buildPrimary(e->primary(0), sc);
+      if (e->primary().size() == 2)
+        return binOp(vpiPowerOp, a, buildPrimary(e->primary(1), sc), e);
+      return a;
+    }
+    if (e->simple_expression().size() == 2) {
+      expr* a = buildSimple(e->simple_expression(0), sc);
+      expr* b = buildSimple(e->simple_expression(1), sc);
+      int type = 0;
+      if (e->multiplying_operator())
+        type = multiplyingOp(lower(e->multiplying_operator()->getText()));
+      else if (e->adding_operator())
+        type = addingOp(lower(e->adding_operator()->getText()));
+      return binOp(type, a, b, e);
+    }
+    expr* a = buildSimple(e->simple_expression(0), sc);
+    if (e->sign())
+      return unOp(e->sign()->getText() == "-" ? vpiMinusOp : vpiPlusOp, a, e);
+    if (e->KW_ABS()) return unOp(vpiAbsOp, a, e);
+    if (e->KW_NOT()) return unOp(vpiBitNegOp, a, e);
+    if (e->logical_operator())
+      return unOp(unaryLogicalOp(lower(e->logical_operator()->getText())), a,
+                  e);
+    return a;
+  }
+
+  expr* buildNumeric(VP::Numeric_literalContext* n, VScope& sc) {
+    antlr4::tree::TerminalNode* tok =
+        n->DECIMAL_LITERAL() ? n->DECIMAL_LITERAL() : n->BASED_LITERAL();
+    if (tok == nullptr) return buildName(n->name(), sc);
+    const std::string text = tok->getText();
+    int64_t v = 0;
+    bool isReal = false;
+    bool ok = n->DECIMAL_LITERAL() ? parseDecimal(text, v, isReal)
+                                   : parseBased(text, v);
+    if (n->name()) {
+      // A physical literal (10 ns): kept with its unit.
+      constant* k = makeConst((isReal ? "REAL:" : "UINT:") + text, 64,
+                              vpiTimeConst, n->getText(), n);
+      return k;
+    }
+    if (!ok) {
+      std::string t = text;
+      t.erase(std::remove(t.begin(), t.end(), '_'), t.end());
+      return makeConst("REAL:" + t, 64, vpiRealConst, text, n);
+    }
+    constant* k = intConst(v, n);
+    k->VpiDecompile(text);
+    return k;
+  }
+
+  expr* buildPrimary(VP::PrimaryContext* p, VScope& sc) {
+    if (p == nullptr) return nullptr;
+    if (p->numeric_literal()) return buildNumeric(p->numeric_literal(), sc);
+    if (p->BIT_STRING_LITERAL())
+      return bitStringLiteral(p->BIT_STRING_LITERAL()->getText(), p);
+    if (p->aggregate()) return buildAggregate(p->aggregate(), sc);
+    if (VP::Qualified_expressionContext* q = p->qualified_expression()) {
+      // T'(x): the type of an aggregate or expression, as a cast.
+      operation* op = makeOp(vpiCastOp, q);
+      typespec* ts = resolveType(q->type_mark()->name(), sc);
+      op->Typespec(refTs(ts, op));
+      addOperand(op, buildAggregate(q->aggregate(), sc));
+      return op;
+    }
+    return unsupportedExpr(p);
+  }
+
+  // An index or a named choice of an aggregate.
+  tagged_pattern* taggedPattern(VP::ChoiceContext* ch, expr* value,
+                                VScope& sc) {
+    tagged_pattern* tp = loc(s.MakeTagged_pattern(), ch);
+    value->VpiParent(tp);
+    tp->Pattern(value);
+    if (ch->KW_OTHERS()) {
+      string_typespec* st = loc(s.MakeString_typespec(), ch);
+      st->VpiParent(tp);
+      st->VpiName("default");
+      tp->Typespec(refTs(st, tp));
+      return tp;
+    }
+    const std::string text = idOf(ch);
+    int64_t idx;
+    if (VP::NameContext* n = choiceName(ch, sc)) {
+      if (evalName(n, sc, idx)) {
+        // An enumeration literal or a constant index.
+        integer_typespec* it = loc(s.MakeInteger_typespec(), ch);
+        it->VpiParent(tp);
+        tp->VpiName(std::to_string(idx));
+        tp->Typespec(refTs(it, tp));
+        return tp;
+      }
+    }
+    if (ch->simple_expression() &&
+        evalSimple(ch->simple_expression(), sc, idx)) {
+      integer_typespec* it = loc(s.MakeInteger_typespec(), ch);
+      it->VpiParent(tp);
+      tp->VpiName(std::to_string(idx));
+      tp->Typespec(refTs(it, tp));
+      return tp;
+    }
+    // A record element name.
+    string_typespec* st = loc(s.MakeString_typespec(), ch);
+    st->VpiParent(tp);
+    st->VpiName(text);
+    tp->VpiName(text);
+    tp->Typespec(refTs(st, tp));
+    return tp;
+  }
+
+  expr* buildAggregate(VP::AggregateContext* a, VScope& sc) {
+    const std::vector<VP::Element_associationContext*> els =
+        a->element_association();
+    // (x): a parenthesized expression.
+    if (els.size() == 1 && els[0]->choices() == nullptr)
+      return buildExpr(els[0]->expression(), sc);
+    operation* op = makeOp(vpiAssignmentPatternOp, a);
+    for (VP::Element_associationContext* el : els) {
+      if (el->choices() == nullptr) {
+        addOperand(op, buildExpr(el->expression(), sc));
+        continue;
+      }
+      for (VP::ChoiceContext* ch : el->choices()->choice()) {
+        if (ch->discrete_range() && choiceName(ch, sc) == nullptr) {
+          unsupported(ch, ErrorDefinition::UHDM_UNSUPPORTED_EXPR);
+          continue;
+        }
+        addOperand(op, taggedPattern(ch, buildExpr(el->expression(), sc), sc));
+      }
+    }
+    return op;
+  }
+
+  // Actual parameters, in the order of the formals when they are named.
+  VectorOfany* buildArgs(VP::Association_listContext* al, const Sym* callee,
+                         VScope& sc, any* parent) {
+    VectorOfany* args = s.MakeAnyVec();
+    if (al == nullptr) return args;
+    std::vector<std::string> formalNames;
+    if (callee && callee->formals) {
+      for (VP::Interface_elementContext* ie :
+           callee->formals->interface_element())
+        for (VP::IdentifierContext* id : interfaceIds(ie))
+          formalNames.push_back(idOf(id));
+    }
+    std::vector<expr*> byPos(formalNames.size(), nullptr);
+    std::vector<expr*> positional;
+    for (VP::Association_elementContext* ae : al->association_element()) {
+      expr* x = buildActual(ae->actual_part(), sc);
+      if (x) x->VpiParent(parent);
+      if (ae->formal_part() && !formalNames.empty()) {
+        const std::string f = typeMarkName(ae->formal_part()->name(0));
+        auto it = std::find(formalNames.begin(), formalNames.end(), f);
+        if (it != formalNames.end()) {
+          byPos[it - formalNames.begin()] = x;
+          continue;
+        }
+      }
+      positional.push_back(x);
+    }
+    size_t p = 0;
+    for (size_t k = 0; k < byPos.size() && p < positional.size(); k++)
+      if (byPos[k] == nullptr) byPos[k] = positional[p++];
+    for (; p < positional.size(); p++) byPos.push_back(positional[p]);
+    for (expr* x : byPos)
+      if (x) args->push_back(x);
+    return args;
+  }
+
+  expr* buildActual(VP::Actual_partContext* ap, VScope& sc) {
+    if (ap == nullptr) return nullptr;
+    if (ap->name()) {
+      // f(x): a conversion function applied to the actual.
+      func_call* fc = loc(s.MakeFunc_call(), ap);
+      fc->VpiName(typeMarkName(ap->name()));
+      VectorOfany* args = s.MakeAnyVec();
+      if (expr* x = buildDesignator(ap->actual_designator(), sc)) {
+        x->VpiParent(fc);
+        args->push_back(x);
+      }
+      fc->Tf_call_args(args);
+      return fc;
+    }
+    return buildDesignator(ap->actual_designator(), sc);
+  }
+
+  expr* buildDesignator(VP::Actual_designatorContext* ad, VScope& sc) {
+    if (ad == nullptr || ad->KW_OPEN()) return nullptr;
+    if (ad->expression()) return buildExpr(ad->expression(), sc);
+    if (ad->subtype_indication()) {
+      // A bare name parsed as a subtype indication.
+      VP::Subtype_indicationContext* si = ad->subtype_indication();
+      if (si->constraint() == nullptr && si->resolution_indication() == nullptr)
+        return buildName(si->type_mark()->name(), sc);
+    }
+    return unsupportedExpr(ad);
+  }
+
+  const Sym* pickSubprogram(const std::vector<Sym>* syms, size_t nargs) {
+    if (syms == nullptr) return nullptr;
+    const Sym* first = nullptr;
+    for (const Sym& sy : *syms) {
+      if (sy.kind != Sym::Subprogram) continue;
+      if (first == nullptr) first = &sy;
+      size_t n = 0;
+      if (sy.formals)
+        for (VP::Interface_elementContext* ie : sy.formals->interface_element())
+          n += interfaceIds(ie).size();
+      if (n == nargs) return &sy;
+    }
+    return first;
+  }
+
+  expr* buildCall(const std::string& name, const std::vector<Sym>* syms,
+                  VP::Association_listContext* al, Ctx* c, VScope& sc) {
+    const size_t nargs = al ? al->association_element().size() : 0;
+    const Sym* sy = pickSubprogram(syms, nargs);
+    func_call* fc = loc(s.MakeFunc_call(), c);
+    fc->VpiName(name);
+    if (sy) fc->Function(any_cast<function*>(sy->obj));
+    fc->Tf_call_args(buildArgs(al, sy, sc, fc));
+    return fc;
+  }
+
+  expr* buildAttribute(const std::string& attr, any* prefix, const typespec* ts,
+                       VP::NameContext* part, VP::Association_listContext* args,
+                       VScope& sc) {
+    int64_t v;
+    if (args == nullptr && foldAttribute(attr, ts, v)) return intConst(v, part);
+    attribute_name* a = loc(s.MakeAttribute_name(), part);
+    a->VpiName(attr);
+    if (prefix) {
+      prefix->VpiParent(a);
+      a->Prefix(prefix);
+    }
+    if (args) {
+      VectorOfexpr* xs = s.MakeExprVec();
+      for (any* x : *buildArgs(args, nullptr, sc, a))
+        xs->push_back(static_cast<expr*>(x));
+      a->Arguments(xs);
+    }
+    return a;
+  }
+
+  expr* buildName(VP::NameContext* n, VScope& sc) {
+    if (n == nullptr) return nullptr;
+    std::vector<VP::NameContext*> chain;
+    nameChain(n, chain);
+    VP::Name_literalContext* lit = chain[0]->name_literal();
+    if (lit == nullptr) {
+      return unsupportedExpr(n);  // an external name
+    }
+    if (lit->CHARACTER_LITERAL())
+      return charLiteral(lit->CHARACTER_LITERAL()->getText(), lit, sc);
+    if (lit->operator_symbol()) {
+      const std::string text = lit->operator_symbol()->getText();
+      if (chain.size() > 1 && chain[1]->association_list())
+        return buildCall(lower(text.substr(1, text.size() - 2)), nullptr,
+                         chain[1]->association_list(), chain[1], sc);
+      return stringLiteral(text, lit);
+    }
+    std::string id;
+    const std::vector<Sym>* syms = nullptr;
+    size_t i = resolveBase(chain, sc, id, syms);
+    const Sym* sy = (syms && !syms->empty()) ? &syms->front() : nullptr;
+    VP::NameContext* next = i < chain.size() ? chain[i] : nullptr;
+
+    if (sy == nullptr) {
+      if (next == nullptr && (id == "true" || id == "false"))
+        return makeConst(id == "true" ? "BIN:1" : "BIN:0", 1, vpiBinaryConst,
+                         id, n);
+      if (typespec* ts = builtinType(id)) {
+        if (next && next->association_list()) {
+          // A type conversion: std_logic_vector(x), integer(x), ...
+          operation* op = makeOp(vpiCastOp, n);
+          op->Typespec(refTs(ts, op));
+          VectorOfany* args =
+              buildArgs(next->association_list(), nullptr, sc, op);
+          for (any* a : *args) addOperand(op, a);
+          return op;
+        }
+        if (next && next->name_attribute_part()) {
+          const std::string attr =
+              idOf(next->name_attribute_part()->attribute_designator());
+          VP::Association_listContext* args =
+              (i + 1 < chain.size()) ? chain[i + 1]->association_list()
+                                     : nullptr;
+          return buildAttribute(attr, refTs(ts, nullptr), ts, next, args, sc);
+        }
+      }
+      if (next && next->association_list())
+        return buildCall(id, nullptr, next->association_list(), next, sc);
+      if (next == nullptr) {
+        // An IEEE subprogram without arguments, or an undeclared name.
+        // Declared in a library unit that was not analyzed (an IEEE
+        // package): left unbound, like an unresolved SystemVerilog name.
+        return refTo(id, nullptr, n, sc);
+      }
+    }
+
+    if (sy && sy->kind == Sym::EnumLit && next == nullptr)
+      return enumRef(id, *sy, n, sc);
+    if (sy && sy->kind == Sym::Subprogram)
+      return buildCall(id, syms, next ? next->association_list() : nullptr,
+                       next ? (Ctx*)next : (Ctx*)n, sc);
+    if (sy && sy->kind == Sym::Type) {
+      if (next && next->association_list()) {
+        operation* op = makeOp(vpiCastOp, n);
+        op->Typespec(refTs(sy->ts, op));
+        for (any* a : *buildArgs(next->association_list(), nullptr, sc, op))
+          addOperand(op, a);
+        return op;
+      }
+      if (next && next->name_attribute_part()) {
+        const std::string attr =
+            idOf(next->name_attribute_part()->attribute_designator());
+        VP::Association_listContext* args =
+            (i + 1 < chain.size()) ? chain[i + 1]->association_list() : nullptr;
+        return buildAttribute(attr, refTs(sy->ts, nullptr), sy->ts, next, args,
+                              sc);
+      }
+    }
+
+    // An object, then its selections.
+    expr* cur = refTo(id, sy, chain[i - 1], sc);
+    const typespec* curTs = sy ? sy->ts : nullptr;
+    for (; i < chain.size(); i++) {
+      VP::NameContext* part = chain[i];
+      if (VP::Association_listContext* al = part->association_list()) {
+        std::vector<expr*> idx;
+        for (VP::Association_elementContext* ae : al->association_element())
+          idx.push_back(buildActual(ae->actual_part(), sc));
+        if (idx.size() == 1 && any_cast<ref_obj*>(cur)) {
+          bit_select* bs = loc(s.MakeBit_select(), part);
+          bs->VpiName(id);
+          bs->VpiFullName(sc.fullName + "." + id);
+          if (sy) bs->Actual_group(sy->obj);
+          if (idx[0]) idx[0]->VpiParent(bs);
+          bs->VpiIndex(idx[0]);
+          int64_t dummy;
+          bs->VpiConstantSelect(constValue(idx[0], dummy));
+          cur = bs;
+        } else {
+          var_select* vs = loc(s.MakeVar_select(), part);
+          vs->VpiName(id);
+          vs->VpiFullName(sc.fullName + "." + id);
+          if (sy) vs->Actual_group(sy->obj);
+          VectorOfexpr* xs = s.MakeExprVec();
+          if (bit_select* prev = any_cast<bit_select*>(cur))
+            xs->push_back(prev->VpiIndex());
+          else if (var_select* prevv = any_cast<var_select*>(cur))
+            for (expr* x : *prevv->Exprs()) xs->push_back(x);
+          for (expr* x : idx) {
+            if (x) x->VpiParent(vs);
+            xs->push_back(x);
+          }
+          vs->Exprs(xs);
+          cur = vs;
+        }
+        curTs = nullptr;
+      } else if (VP::Name_slice_partContext* sl = part->name_slice_part()) {
+        if (!any_cast<ref_obj*>(cur)) {
+          unsupported(part, ErrorDefinition::UHDM_UNSUPPORTED_EXPR);
+          return cur;
+        }
+        part_select* ps = loc(s.MakePart_select(), part);
+        ps->VpiName(id);
+        ps->VpiFullName(sc.fullName + "." + id);
+        if (sy) ps->Actual_group(sy->obj);
+        expr* l = foldedSimple(sl->explicit_range()->simple_expression(0), sc);
+        expr* r = foldedSimple(sl->explicit_range()->simple_expression(1), sc);
+        l->VpiParent(ps);
+        r->VpiParent(ps);
+        ps->Left_range(l);
+        ps->Right_range(r);
+        int64_t dl, dr;
+        ps->VpiConstantSelect(constValue(l, dl) && constValue(r, dr));
+        cur = ps;
+        curTs = nullptr;
+      } else if (part->suffix()) {
+        const std::string field = idOf(part->suffix());
+        hier_path* hp = any_cast<hier_path*>(cur);
+        if (hp == nullptr) {
+          hp = loc(s.MakeHier_path(), part);
+          hp->Path_elems(s.MakeAnyVec());
+          cur->VpiParent(hp);
+          hp->Path_elems()->push_back(cur);
+        }
+        ref_obj* f = loc(s.MakeRef_obj(), part->suffix());
+        f->VpiName(field);
+        f->VpiParent(hp);
+        hp->Path_elems()->push_back(f);
+        std::string full;
+        for (any* pe : *hp->Path_elems()) {
+          if (!full.empty()) full += ".";
+          full += std::string(pe->VpiName());
+        }
+        hp->VpiName(full);
+        hp->VpiFullName(sc.fullName + "." + full);
+        cur = hp;
+        curTs = nullptr;
+      } else if (part->name_attribute_part()) {
+        const std::string attr =
+            idOf(part->name_attribute_part()->attribute_designator());
+        VP::Association_listContext* args =
+            (i + 1 < chain.size()) ? chain[i + 1]->association_list() : nullptr;
+        cur = buildAttribute(attr, cur, curTs, part, args, sc);
+        if (args) i++;
+        curTs = nullptr;
+      } else {
+        unsupported(part, ErrorDefinition::UHDM_UNSUPPORTED_EXPR);
+      }
+    }
+    return cur;
+  }
+  // -------------------------------------------------------- declarations
+  VectorOftask_func* m_unitTaskFuncs = nullptr;  // where subprograms go
+  any* m_unitObj = nullptr;
+
+  static void addToScope(Serializer& s, scope* c, variables* v) {
+    if (c->Variables() == nullptr) c->Variables(s.MakeVariablesVec());
+    v->VpiParent(c);
+    c->Variables()->push_back(v);
+  }
+  static void addToScope(Serializer& s, scope* c, typespec* ts) {
+    if (ts == nullptr) return;
+    if (c->Typespecs() == nullptr) c->Typespecs(s.MakeTypespecVec());
+    if (ts->VpiParent() == nullptr) ts->VpiParent(c);
+    c->Typespecs()->push_back(ts);
+  }
+  static void addToScope(Serializer& s, scope* c, parameter* p,
+                         param_assign* pa) {
+    if (c->Parameters() == nullptr) c->Parameters(s.MakeAnyVec());
+    if (c->Param_assigns() == nullptr)
+      c->Param_assigns(s.MakeParam_assignVec());
+    p->VpiParent(c);
+    pa->VpiParent(c);
+    c->Parameters()->push_back(p);
+    c->Param_assigns()->push_back(pa);
+  }
+
+  // A generic or constant: parameter + param_assign, folded when possible.
+  parameter* makeParameter(const std::string& name, typespec* ts,
+                           VP::Conditional_expressionContext* init,
+                           const GenericActual* actual, bool local, Ctx* c,
+                           VScope& sc, scope* target) {
+    parameter* p = loc(s.MakeParameter(), c);
+    p->VpiName(name);
+    p->VpiFullName(sc.fullName + "." + name);
+    p->VpiLocalParam(local);
+    if (ts) p->Typespec(refTs(ts, p));
+    param_assign* pa = loc(s.MakeParam_assign(), c);
+    pa->Lhs(p);
+    Sym sy;
+    sy.kind = Sym::Object;
+    sy.obj = p;
+    sy.ts = ts;
+    expr* rhs = nullptr;
+    if (actual) {
+      sy.hasValue = actual->hasValue;
+      sy.value = actual->value;
+      rhs = actual->hasValue ? intConst(actual->value, c) : actual->ex;
+      pa->VpiOverriden(true);
+    } else if (init) {
+      int64_t v;
+      if (init->expression().size() == 1 &&
+          evalExpr(init->expression(0), sc, v)) {
+        sy.hasValue = true;
+        sy.value = v;
+        rhs = intConst(v, init);
+      } else {
+        rhs = buildConditionalExpr(init, sc);
+      }
+    }
+    if (rhs) {
+      rhs->VpiParent(pa);
+      pa->Rhs(rhs);
+    }
+    addToScope(s, target, p, pa);
+    sc.add(name, sy);
+    return p;
+  }
+
+  expr* buildConditionalExpr(VP::Conditional_expressionContext* ce,
+                             VScope& sc) {
+    if (ce == nullptr) return nullptr;
+    std::vector<VP::ExpressionContext*> xs = ce->expression();
+    std::vector<VP::ConditionContext*> cs = ce->condition();
+    expr* result = buildExpr(xs.back(), sc);
+    for (int k = (int)cs.size() - 1; k >= 0; k--) {
+      operation* op = makeOp(vpiConditionOp, ce);
+      addOperand(op, buildExpr(cs[k]->expression(), sc));
+      addOperand(op, buildExpr(xs[k], sc));
+      addOperand(op, result);
+      result = op;
+    }
+    return result;
+  }
+
+  // The object of a VHDL signal / port: a net of the class of its type.
+  any* makeNet(const std::string& name, typespec* ts, Ctx* c, VScope& sc) {
+    auto fill = [&](auto* n) {
+      loc(n, c);
+      n->VpiName(name);
+      n->VpiFullName(sc.fullName + "." + name);
+      if (ts) n->Typespec(refTs(ts, n));
+      return n;
+    };
+    if (auto at = any_cast<array_typespec*>(ts)) {
+      array_net* an = fill(s.MakeArray_net());
+      if (at->Ranges()) {
+        VectorOfrange* rs = s.MakeRangeVec();
+        for (range* r : *at->Ranges()) rs->push_back(r);
+        an->Ranges(rs);
+      }
+      logic_net* elem = loc(s.MakeLogic_net(), c);
+      elem->VpiName(name);
+      elem->VpiFullName(sc.fullName + "." + name);
+      elem->VpiParent(an);
+      if (at->Elem_typespec())
+        elem->Typespec(refTs(at->Elem_typespec()->Actual_typespec(), elem));
+      VectorOfnet* nets = s.MakeNetVec();
+      nets->push_back(elem);
+      an->Nets(nets);
+      return an;
+    }
+    if (any_cast<enum_typespec*>(ts)) return fill(s.MakeEnum_net());
+    if (any_cast<struct_typespec*>(ts)) return fill(s.MakeStruct_net());
+    if (any_cast<int_typespec*>(ts)) return fill(s.MakeInteger_net());
+    logic_net* n = fill(s.MakeLogic_net());
+    n->VpiNetType(vpiLogicNet);
+    return n;
+  }
+
+  variables* makeVar(const std::string& name, typespec* ts, Ctx* c,
+                     VScope& sc) {
+    auto fill = [&](auto* v) {
+      loc(v, c);
+      v->VpiName(name);
+      v->VpiFullName(sc.fullName + "." + name);
+      if (ts) v->Typespec(refTs(ts, v));
+      return v;
+    };
+    if (auto at = any_cast<array_typespec*>(ts)) {
+      array_var* av = fill(s.MakeArray_var());
+      if (at->Ranges()) {
+        VectorOfrange* rs = s.MakeRangeVec();
+        for (range* r : *at->Ranges()) rs->push_back(r);
+        av->Ranges(rs);
+      }
+      return av;
+    }
+    if (any_cast<enum_typespec*>(ts)) return fill(s.MakeEnum_var());
+    if (any_cast<struct_typespec*>(ts)) return fill(s.MakeStruct_var());
+    if (any_cast<int_typespec*>(ts)) return fill(s.MakeInt_var());
+    if (any_cast<real_typespec*>(ts)) return fill(s.MakeReal_var());
+    if (any_cast<bit_typespec*>(ts)) return fill(s.MakeBit_var());
+    return fill(s.MakeLogic_var());
+  }
+
+  static std::vector<VP::IdentifierContext*> interfaceIds(
+      VP::Interface_elementContext* ie) {
+    VP::Interface_declarationContext* d = ie->interface_declaration();
+    if (VP::Interface_object_declarationContext* o =
+            d->interface_object_declaration()) {
+      if (o->interface_constant_declaration())
+        return o->interface_constant_declaration()
+            ->identifier_list()
+            ->identifier();
+      if (o->interface_signal_declaration())
+        return o->interface_signal_declaration()
+            ->identifier_list()
+            ->identifier();
+      if (o->interface_variable_declaration())
+        return o->interface_variable_declaration()
+            ->identifier_list()
+            ->identifier();
+    }
+    return {};
+  }
+
+  // A subprogram: function or task (procedure), with its body when given.
+  task_func* buildSubprogram(VP::Subprogram_specificationContext* spec,
+                             VP::Subprogram_bodyContext* body, VScope& sc) {
+    const bool isFunction = spec->function_specification() != nullptr;
+    VP::DesignatorContext* des =
+        isFunction ? spec->function_specification()->designator()
+                   : spec->procedure_specification()->designator();
+    VP::Formal_parameter_listContext* fpl =
+        isFunction ? spec->function_specification()->formal_parameter_list()
+                   : spec->procedure_specification()->formal_parameter_list();
+    std::string name = idOf(des);
+    if (des->operator_symbol()) name = lower(name.substr(1, name.size() - 2));
+    VP::Interface_listContext* formals = fpl ? fpl->interface_list() : nullptr;
+    size_t nformals = 0;
+    if (formals)
+      for (VP::Interface_elementContext* ie : formals->interface_element())
+        nformals += interfaceIds(ie).size();
+
+    // A body completes the declaration of the same name and arity.
+    Sym* existing = nullptr;
+    auto it = sc.syms.find(name);
+    if (it != sc.syms.end()) {
+      for (Sym& sy : it->second) {
+        if (sy.kind != Sym::Subprogram || sy.isFunction != isFunction) continue;
+        size_t n = 0;
+        if (sy.formals)
+          for (VP::Interface_elementContext* ie :
+               sy.formals->interface_element())
+            n += interfaceIds(ie).size();
+        if (n == nformals) existing = &sy;
+      }
+    }
+    if (existing && existing->obj && body == nullptr)
+      return any_cast<task_func*>(existing->obj);
+
+    task_func* tf = nullptr;
+    if (isFunction) {
+      function* f = loc(s.MakeFunction(), body ? (Ctx*)body : (Ctx*)spec);
+      f->VhpiIsPureP(spec->function_specification()->KW_IMPURE() == nullptr);
+      tf = f;
+    } else {
+      tf = loc(s.MakeTask(), body ? (Ctx*)body : (Ctx*)spec);
+    }
+    tf->VpiName(name);
+    tf->VpiFullName(sc.fullName + "." + name);
+    tf->VpiParent(m_unitObj);
+    if (existing) {
+      existing->obj = tf;
+      existing->formals = formals;
+    } else {
+      Sym sy;
+      sy.kind = Sym::Subprogram;
+      sy.obj = tf;
+      sy.isFunction = isFunction;
+      sy.formals = formals;
+      sc.add(name, sy);
+    }
+    if (m_unitTaskFuncs) m_unitTaskFuncs->push_back(tf);
+
+    VScope fs;
+    fs.parent = &sc;
+    fs.fullName = sc.fullName + "." + name;
+    // Formals.
+    VectorOfio_decl* ios = s.MakeIo_declVec();
+    if (formals) {
+      for (VP::Interface_elementContext* ie : formals->interface_element()) {
+        VP::Interface_object_declarationContext* o =
+            ie->interface_declaration()->interface_object_declaration();
+        if (o == nullptr) {
+          unsupported(ie, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+          continue;
+        }
+        typespec* ts = nullptr;
+        int dir = vpiInput;
+        int cls = vpiConstantClass;
+        if (auto cd = o->interface_constant_declaration()) {
+          ts = buildInterfaceType(cd->interface_type_indication(), sc);
+        } else if (auto sd = o->interface_signal_declaration()) {
+          ts = buildInterfaceType(sd->interface_type_indication(), sc);
+          if (sd->signal_mode()) dir = modeDirection(sd->signal_mode());
+          // A formal without a class is a signal only when declared so.
+          cls = sd->KW_SIGNAL() ? vpiSignalClass : vpiConstantClass;
+          if (dir != vpiInput && cls == vpiConstantClass)
+            cls = vpiVariableClass;
+        } else if (auto vd = o->interface_variable_declaration()) {
+          ts = buildInterfaceType(vd->interface_type_indication(), sc);
+          if (vd->signal_mode()) dir = modeDirection(vd->signal_mode());
+          cls = vpiVariableClass;
+        }
+        for (VP::IdentifierContext* id : interfaceIds(ie)) {
+          io_decl* io = loc(s.MakeIo_decl(), id);
+          io->VpiName(idOf(id));
+          io->VpiDirection(dir);
+          io->VpiObjectClass(cls);
+          if (ts) io->Typespec(refTs(ts, io));
+          io->VpiParent(tf);
+          ios->push_back(io);
+          Sym sy;
+          sy.kind = Sym::Object;
+          sy.obj = io;
+          sy.ts = ts;
+          fs.add(idOf(id), sy);
+        }
+      }
+    }
+    tf->Io_decls(ios);
+    if (isFunction) {
+      typespec* rts =
+          resolveType(spec->function_specification()->type_mark()->name(), sc);
+      std::string rname = name;
+      if (spec->function_specification()->identifier())
+        rname = idOf(spec->function_specification()->identifier());
+      variables* ret = makeVar(rname, rts, spec, fs);
+      ret->VpiParent(tf);
+      tf->Return(ret);
+      if (spec->function_specification()->identifier()) {
+        Sym sy;
+        sy.kind = Sym::Object;
+        sy.obj = ret;
+        sy.ts = rts;
+        fs.add(rname, sy);
+      }
+    }
+    if (body) {
+      for (VP::Process_declarative_itemContext* it :
+           body->process_declarative_item())
+        buildProcessDeclItem(it, fs, tf);
+      begin* b = loc(s.MakeBegin(), body);
+      b->VpiFullName(fs.fullName);
+      b->Stmts(buildStmtList(body->sequential_statement(), fs, b));
+      b->VpiParent(tf);
+      tf->Stmt(b);
+    }
+    return tf;
+  }
+
+  static int modeDirection(VP::Signal_modeContext* m) {
+    const std::string t = lower(m->getText());
+    if (t == "out" || t == "buffer") return vpiOutput;
+    if (t == "inout") return vpiInout;
+    return vpiInput;
+  }
+
+  void applyUse(VP::Use_clauseContext* u, VScope& sc) {
+    for (VP::Selected_nameContext* sn : u->selected_name()) {
+      // lib.pkg.all, lib.pkg.item or pkg.all
+      std::vector<std::string> parts{idOf(sn->identifier())};
+      for (VP::SuffixContext* sx : sn->suffix()) parts.push_back(idOf(sx));
+      for (const std::string& p : parts) {
+        auto it = m_packages.find(p);
+        if (it == m_packages.end()) continue;
+        ensurePackage(it->second);
+        if (std::find(sc.used.begin(), sc.used.end(), &it->second) ==
+            sc.used.end())
+          sc.used.push_back(&it->second);
+        break;
+      }
+    }
+  }
+
+  void buildObjectDecls(VP::Identifier_listContext* ids,
+                        VP::Subtype_indicationContext* si,
+                        VP::Conditional_expressionContext* init, bool constant,
+                        bool variable, Ctx* c, VScope& sc, scope* target) {
+    typespec* ts = buildSubtype(si, sc);
+    for (VP::IdentifierContext* id : ids->identifier()) {
+      const std::string name = idOf(id);
+      if (constant) {
+        makeParameter(name, ts, init, nullptr, true, id, sc, target);
+      } else if (variable) {
+        variables* v = makeVar(name, ts, id, sc);
+        if (init) {
+          expr* x = buildConditionalExpr(init, sc);
+          x->VpiParent(v);
+          v->Expr(x);
+        }
+        addToScope(s, target, v);
+        Sym sy;
+        sy.obj = v;
+        sy.ts = ts;
+        sc.add(name, sy);
+      }
+    }
+  }
+
+  void buildPackageItem(VP::Process_or_package_declarative_itemContext* it,
+                        VScope& sc, scope* target) {
+    if (auto td = it->type_declaration()) {
+      if (td->full_type_declaration())
+        addToScope(s, target, buildTypeDecl(td->full_type_declaration(), sc));
+    } else if (auto sd = it->subtype_declaration()) {
+      addToScope(s, target, buildSubtypeDecl(sd, sc));
+    } else if (auto cd = it->constant_declaration()) {
+      buildObjectDecls(cd->identifier_list(), cd->subtype_indication(),
+                       cd->conditional_expression(), true, false, cd, sc,
+                       target);
+    } else if (auto vd = it->variable_declaration()) {
+      buildObjectDecls(vd->identifier_list(), vd->subtype_indication(),
+                       vd->conditional_expression(), false, true, vd, sc,
+                       target);
+    } else if (auto sp = it->subprogram_declaration()) {
+      // Registered now, completed by its body.
+      const bool isFunction =
+          sp->subprogram_specification()->function_specification() != nullptr;
+      VP::Subprogram_specificationContext* spec =
+          sp->subprogram_specification();
+      VP::DesignatorContext* des =
+          isFunction ? spec->function_specification()->designator()
+                     : spec->procedure_specification()->designator();
+      VP::Formal_parameter_listContext* fpl =
+          isFunction ? spec->function_specification()->formal_parameter_list()
+                     : spec->procedure_specification()->formal_parameter_list();
+      std::string name = idOf(des);
+      if (des->operator_symbol()) name = lower(name.substr(1, name.size() - 2));
+      Sym sy;
+      sy.kind = Sym::Subprogram;
+      sy.isFunction = isFunction;
+      sy.formals = fpl ? fpl->interface_list() : nullptr;
+      sc.add(name, sy);
+    } else if (auto uc = it->use_clause()) {
+      applyUse(uc, sc);
+    } else if (it->attribute_declaration() || it->attribute_specification() ||
+               it->group_template_declaration() || it->group_declaration()) {
+      // Attributes and groups carry no structure the model represents.
+    } else {
+      unsupported(it, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+    }
+  }
+
+  void buildProcessDeclItem(VP::Process_declarative_itemContext* it, VScope& sc,
+                            scope* target) {
+    if (it->process_or_package_declarative_item())
+      buildPackageItem(it->process_or_package_declarative_item(), sc, target);
+    else if (it->subprogram_body())
+      buildSubprogram(it->subprogram_body()->subprogram_specification(),
+                      it->subprogram_body(), sc);
+    else
+      unsupported(it, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+  }
+
+  // ---------------------------------------------------------- statements
+  VectorOfany* buildStmtList(
+      const std::vector<VP::Sequential_statementContext*>& stmts, VScope& sc,
+      any* parent) {
+    VectorOfany* v = s.MakeAnyVec();
+    for (VP::Sequential_statementContext* st : stmts) {
+      if (any* o = buildStmt(st, sc)) {
+        o->VpiParent(parent);
+        v->push_back(o);
+      }
+    }
+    return v;
+  }
+
+  any* buildSeq(VP::Sequence_of_statementsContext* seq, VScope& sc) {
+    begin* b = loc(s.MakeBegin(), seq);
+    b->VpiFullName(sc.fullName);
+    b->Stmts(
+        buildStmtList(seq ? seq->sequential_statement()
+                          : std::vector<VP::Sequential_statementContext*>{},
+                      sc, b));
+    return b;
+  }
+
+  assignment* assign(expr* lhs, expr* rhs, bool blocking, Ctx* c) {
+    assignment* a = loc(s.MakeAssignment(), c);
+    a->VpiOpType(vpiAssignmentOp);
+    a->VpiBlocking(blocking);
+    if (lhs) lhs->VpiParent(a);
+    if (rhs) rhs->VpiParent(a);
+    a->Lhs(lhs);
+    a->Rhs(rhs);
+    return a;
+  }
+
+  expr* buildTarget(VP::TargetContext* t, VScope& sc) {
+    if (t->name()) return buildName(t->name(), sc);
+    // (a, b) <= x: the concatenation of the elements.
+    operation* op = makeOp(vpiConcatOp, t);
+    for (VP::Element_associationContext* el :
+         t->aggregate()->element_association())
+      addOperand(op, buildExpr(el->expression(), sc));
+    return op;
+  }
+
+  // The value of a waveform: its first element; nullptr for unaffected.
+  expr* waveformValue(VP::WaveformContext* w, VScope& sc) {
+    if (w == nullptr || w->KW_UNAFFECTED() || w->waveform_element().empty())
+      return nullptr;
+    VP::Waveform_elementContext* el = w->waveform_element(0);
+    if (el->KW_NULL() || el->expression().empty()) return nullptr;
+    if (w->waveform_element().size() > 1 || el->expression().size() > 1) {
+      // Delays and multi-element waveforms only matter to simulation.
+    }
+    return buildExpr(el->expression(0), sc);
+  }
+
+  any* waveformAssign(VP::TargetContext* t, VP::WaveformContext* w,
+                      VP::Delay_mechanismContext* dm, Ctx* c, VScope& sc) {
+    expr* rhs = waveformValue(w, sc);
+    if (rhs == nullptr) return loc(s.MakeNull_stmt(), c);
+    assignment* a = assign(buildTarget(t, sc), rhs, false, c);
+    if (dm && lower(dm->getStart()->getText()) == "transport")
+      a->VhpiIsTransportP(true);
+    return a;
+  }
+
+  // if c0 then s0 elsif c1 then s1 ... else sN
+  any* ifChain(const std::vector<expr*>& conds, const std::vector<any*>& bodies,
+               any* elseBody, Ctx* c) {
+    any* result = elseBody;
+    for (int k = (int)conds.size() - 1; k >= 0; k--) {
+      if (result) {
+        if_else* ie = loc(s.MakeIf_else(), c);
+        ie->VpiCondition(conds[k]);
+        conds[k]->VpiParent(ie);
+        ie->VpiStmt(bodies[k]);
+        bodies[k]->VpiParent(ie);
+        ie->VpiElseStmt(result);
+        result->VpiParent(ie);
+        result = ie;
+      } else {
+        if_stmt* is = loc(s.MakeIf_stmt(), c);
+        is->VpiCondition(conds[k]);
+        conds[k]->VpiParent(is);
+        is->VpiStmt(bodies[k]);
+        bodies[k]->VpiParent(is);
+        result = is;
+      }
+    }
+    return result;
+  }
+
+  // A choice the grammar read as a discrete range but that is a bare name
+  // of a value (an enumeration literal or a constant), not of a type.
+  VP::NameContext* choiceName(VP::ChoiceContext* ch, VScope& sc) {
+    VP::Discrete_rangeContext* dr = ch->discrete_range();
+    if (dr == nullptr || dr->subtype_indication() == nullptr) return nullptr;
+    VP::Subtype_indicationContext* si = dr->subtype_indication();
+    if (si->constraint() || si->resolution_indication()) return nullptr;
+    VP::NameContext* n = si->type_mark()->name();
+    const std::string id = typeMarkName(n);
+    if (const std::vector<Sym>* syms = sc.findAll(id))
+      for (const Sym& sy : *syms)
+        if (sy.kind == Sym::Type) return nullptr;
+    if (builtinType(id)) return nullptr;
+    return n;
+  }
+
+  VectorOfany* buildChoices(VP::ChoicesContext* chs, VScope& sc) {
+    VectorOfany* v = s.MakeAnyVec();
+    for (VP::ChoiceContext* ch : chs->choice()) {
+      if (ch->KW_OTHERS()) continue;
+      if (ch->simple_expression()) {
+        v->push_back(buildSimple(ch->simple_expression(), sc));
+      } else if (VP::NameContext* n = choiceName(ch, sc)) {
+        v->push_back(buildName(n, sc));
+      } else if (ch->discrete_range()) {
+        std::vector<range*> rs;
+        if (buildDiscreteRange(ch->discrete_range(), sc, rs))
+          for (range* r : rs) v->push_back(r);
+      }
+    }
+    return v;
+  }
+
+  case_stmt* buildCase(
+      expr* sel, const std::vector<std::pair<VP::ChoicesContext*, any*>>& items,
+      bool matching, Ctx* c, VScope& sc) {
+    case_stmt* cs = loc(s.MakeCase_stmt(), c);
+    cs->VpiCaseType(matching ? vpiCaseMatching : vpiCaseExact);
+    sel->VpiParent(cs);
+    cs->VpiCondition(sel);
+    VectorOfcase_item* cis = s.MakeCase_itemVec();
+    for (const auto& [chs, body] : items) {
+      case_item* ci = loc(s.MakeCase_item(), chs);
+      VectorOfany* xs = buildChoices(chs, sc);
+      for (any* x : *xs) x->VpiParent(ci);
+      if (!xs->empty()) ci->VpiExprs(xs);
+      body->VpiParent(ci);
+      ci->Stmt(body);
+      ci->VpiParent(cs);
+      cis->push_back(ci);
+    }
+    cs->Case_items(cis);
+    return cs;
+  }
+
+  any* buildSignalAssign(VP::Signal_assignment_statementContext* sa,
+                         VScope& sc) {
+    if (auto ss = sa->simple_signal_assignment()) {
+      if (auto w = ss->simple_waveform_assignment())
+        return waveformAssign(w->target(), w->waveform(), w->delay_mechanism(),
+                              w, sc);
+    } else if (auto cs = sa->conditional_signal_assignment()) {
+      if (auto w = cs->conditional_waveform_assignment()) {
+        VP::Conditional_waveformsContext* cw = w->conditional_waveforms();
+        std::vector<expr*> conds;
+        std::vector<any*> bodies;
+        for (size_t k = 0; k < cw->condition().size(); k++) {
+          conds.push_back(buildExpr(cw->condition(k)->expression(), sc));
+          bodies.push_back(waveformAssign(w->target(), cw->waveform(k),
+                                          w->delay_mechanism(), cw->waveform(k),
+                                          sc));
+        }
+        any* els = nullptr;
+        if (cw->waveform().size() > cw->condition().size())
+          els = waveformAssign(w->target(), cw->waveform().back(),
+                               w->delay_mechanism(), cw->waveform().back(), sc);
+        return ifChain(conds, bodies, els, w);
+      }
+    } else if (auto ss = sa->selected_signal_assignment()) {
+      if (auto w = ss->selected_waveform_assignment()) {
+        VP::Selected_waveformsContext* sw = w->selected_waveforms();
+        std::vector<std::pair<VP::ChoicesContext*, any*>> items;
+        for (size_t k = 0; k < sw->waveform().size(); k++)
+          items.emplace_back(
+              sw->choices(k),
+              waveformAssign(w->target(), sw->waveform(k), w->delay_mechanism(),
+                             sw->waveform(k), sc));
+        return buildCase(buildExpr(w->expression(), sc), items,
+                         w->QUESTIONMARK() != nullptr, w, sc);
+      }
+    }
+    unsupported(sa, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+    return nullptr;
+  }
+
+  any* buildVariableAssign(VP::Variable_assignment_statementContext* va,
+                           VScope& sc) {
+    if (auto sv = va->simple_variable_assignment())
+      return assign(buildTarget(sv->target(), sc),
+                    buildExpr(sv->expression(), sc), true, sv);
+    if (auto cv = va->conditional_variable_assignment()) {
+      VP::Conditional_expressionsContext* ce = cv->conditional_expressions();
+      std::vector<expr*> conds;
+      std::vector<any*> bodies;
+      for (size_t k = 0; k < ce->condition().size(); k++) {
+        conds.push_back(buildExpr(ce->condition(k)->expression(), sc));
+        bodies.push_back(assign(buildTarget(cv->target(), sc),
+                                buildExpr(ce->expression(k), sc), true,
+                                ce->expression(k)));
+      }
+      any* els = nullptr;
+      if (ce->expression().size() > ce->condition().size())
+        els = assign(buildTarget(cv->target(), sc),
+                     buildExpr(ce->expression().back(), sc), true,
+                     ce->expression().back());
+      return ifChain(conds, bodies, els, cv);
+    }
+    if (auto sv = va->selected_variable_assignment()) {
+      VP::Selected_expressionsContext* se = sv->selected_expressions();
+      std::vector<std::pair<VP::ChoicesContext*, any*>> items;
+      for (size_t k = 0; k < se->expression().size(); k++)
+        items.emplace_back(
+            se->choices(k),
+            assign(buildTarget(sv->target(), sc),
+                   buildExpr(se->expression(k), sc), true, se->expression(k)));
+      return buildCase(buildExpr(sv->expression(), sc), items,
+                       sv->QUESTIONMARK() != nullptr, sv, sc);
+    }
+    unsupported(va, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+    return nullptr;
+  }
+
+  // for i in x'range loop, x of a size known only per call (an unconstrained
+  // formal): the loop is written in terms of x's attributes, in x's own
+  // direction.
+  any* buildAttributeRangeLoop(VP::Parameter_specificationContext* ps,
+                               VP::Loop_statementContext* lp, VScope& sc) {
+    VP::NameContext* prefixName = nullptr;
+    std::string attr;
+    Ctx* an = nullptr;
+    if (!rangeAttribute(ps->discrete_range(), prefixName, attr, an))
+      return nullptr;
+    std::vector<range*> folded;
+    if (rangesFromPrefix(prefixName, attr == "reverse_range", sc, folded, an))
+      return nullptr;  // a known range: the ordinary path folds it
+    const bool reverse = attr == "reverse_range";
+    auto prefixAttr = [&](const char* a) -> expr* {
+      attribute_name* x = loc(s.MakeAttribute_name(), an);
+      x->VpiName(a);
+      expr* pre = buildName(prefixName, sc);
+      pre->VpiParent(x);
+      x->Prefix(pre);
+      return x;
+    };
+    const std::string var = idOf(ps->identifier());
+    VScope ls;
+    ls.parent = &sc;
+    ls.fullName = sc.fullName;
+    for_stmt* f = loc(s.MakeFor_stmt(), lp);
+    variables* lv = makeVar(var, builtinType("integer"), ps->identifier(), ls);
+    lv->VpiParent(f);
+    f->Loop_var(lv);
+    expr* lr = prefixAttr(reverse ? "reverse_range" : "range");
+    lr->VpiParent(f);
+    f->Loop_range(lr);
+    Sym sy;
+    sy.obj = lv;
+    sy.ts = builtinType("integer");
+    ls.add(var, sy);
+    auto ref = [&]() { return refTo(var, &sy, ps->identifier(), ls); };
+    assignment* init =
+        assign(ref(), prefixAttr(reverse ? "right" : "left"), true, ps);
+    init->VpiParent(f);
+    f->VpiForInitStmt(init);
+    expr* cond =
+        binOp(vpiLogAndOp, binOp(vpiGeOp, ref(), prefixAttr("low"), ps),
+              binOp(vpiLeOp, ref(), prefixAttr("high"), ps), ps);
+    cond->VpiParent(f);
+    f->VpiCondition(cond);
+    // Step +1 in the prefix's direction, -1 against it.
+    operation* step = makeOp(vpiConditionOp, ps);
+    addOperand(step, prefixAttr("ascending"));
+    addOperand(step, intConst(reverse ? -1 : 1, ps));
+    addOperand(step, intConst(reverse ? 1 : -1, ps));
+    assignment* inc = assign(ref(), binOp(vpiAddOp, ref(), step, ps), true, ps);
+    inc->VpiParent(f);
+    f->VpiForIncStmt(inc);
+    any* body = buildSeq(lp->sequence_of_statements(), ls);
+    body->VpiParent(f);
+    f->VpiStmt(body);
+    return f;
+  }
+
+  any* buildLoop(VP::Loop_statementContext* lp, const std::string& label,
+                 VScope& sc) {
+    VP::Iteration_schemeContext* is = lp->iteration_scheme();
+    if (is == nullptr) {
+      forever_stmt* f = loc(s.MakeForever_stmt(), lp);
+      any* body = buildSeq(lp->sequence_of_statements(), sc);
+      body->VpiParent(f);
+      f->VpiStmt(body);
+      return f;
+    }
+    if (is->condition()) {
+      while_stmt* w = loc(s.MakeWhile_stmt(), lp);
+      expr* c = buildExpr(is->condition()->expression(), sc);
+      c->VpiParent(w);
+      w->VpiCondition(c);
+      any* body = buildSeq(lp->sequence_of_statements(), sc);
+      body->VpiParent(w);
+      w->VpiStmt(body);
+      return w;
+    }
+    VP::Parameter_specificationContext* ps = is->parameter_specification();
+    const std::string var = idOf(ps->identifier());
+    if (any* l = buildAttributeRangeLoop(ps, lp, sc)) return l;
+    std::vector<range*> rs;
+    if (!buildDiscreteRange(ps->discrete_range(), sc, rs) || rs.empty())
+      return nullptr;
+    range* rg = rs.front();
+    bool ascending = true;
+    if (VP::RangeContext* r = ps->discrete_range()->range()) {
+      if (r->explicit_range())
+        ascending = r->explicit_range()->direction()->KW_DOWNTO() == nullptr;
+    } else {
+      int64_t l, rr;
+      if (constValue(rg->Left_expr(), l) && constValue(rg->Right_expr(), rr))
+        ascending = l <= rr;
+    }
+    VScope ls;
+    ls.parent = &sc;
+    ls.fullName = sc.fullName;
+    for_stmt* f = loc(s.MakeFor_stmt(), lp);
+    variables* lv = makeVar(var, builtinType("integer"), ps->identifier(), ls);
+    lv->VpiParent(f);
+    f->Loop_var(lv);
+    rg->VpiParent(f);
+    f->Loop_range(rg);
+    Sym sy;
+    sy.obj = lv;
+    sy.ts = builtinType("integer");
+    ls.add(var, sy);
+    auto ref = [&]() { return refTo(var, &sy, ps->identifier(), ls); };
+    assignment* init = assign(ref(), dup(rg->Left_expr()), true, ps);
+    init->VpiParent(f);
+    f->VpiForInitStmt(init);
+    expr* cond =
+        binOp(ascending ? vpiLeOp : vpiGeOp, ref(), dup(rg->Right_expr()), ps);
+    cond->VpiParent(f);
+    f->VpiCondition(cond);
+    assignment* inc = assign(
+        ref(),
+        binOp(ascending ? vpiAddOp : vpiSubOp, ref(), intConst(1, ps), ps),
+        true, ps);
+    inc->VpiParent(f);
+    f->VpiForIncStmt(inc);
+    any* body = buildSeq(lp->sequence_of_statements(), ls);
+    body->VpiParent(f);
+    f->VpiStmt(body);
+    (void)label;
+    return f;
+  }
+
+  any* buildProcCall(VP::Procedure_call_statementContext* pc, VScope& sc) {
+    VP::NameContext* n = pc->procedure_call()->name();
+    std::vector<VP::NameContext*> chain;
+    nameChain(n, chain);
+    if (chain[0]->name_literal() == nullptr ||
+        chain[0]->name_literal()->identifier() == nullptr) {
+      unsupported(pc, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+      return nullptr;
+    }
+    std::string id;
+    const std::vector<Sym>* syms = nullptr;
+    size_t i = resolveBase(chain, sc, id, syms);
+    VP::Association_listContext* al =
+        i < chain.size() ? chain[i]->association_list() : nullptr;
+    const size_t nargs = al ? al->association_element().size() : 0;
+    const Sym* sy = pickSubprogram(syms, nargs);
+    task_call* tc = loc(s.MakeTask_call(), pc);
+    tc->VpiName(id);
+    if (sy) tc->Task(any_cast<task*>(sy->obj));
+    tc->Tf_call_args(buildArgs(al, sy, sc, tc));
+    return tc;
+  }
+
+  any* buildStmt(VP::Sequential_statementContext* st, VScope& sc) {
+    const std::string label = st->label() ? idOf(st->label()) : "";
+    if (auto sa = st->signal_assignment_statement())
+      return buildSignalAssign(sa, sc);
+    if (auto va = st->variable_assignment_statement())
+      return buildVariableAssign(va, sc);
+    if (auto is = st->if_statement()) {
+      std::vector<expr*> conds;
+      std::vector<any*> bodies;
+      for (size_t k = 0; k < is->condition().size(); k++) {
+        conds.push_back(buildExpr(is->condition(k)->expression(), sc));
+        bodies.push_back(buildSeq(is->sequence_of_statements(k), sc));
+      }
+      any* els = nullptr;
+      if (is->sequence_of_statements().size() > is->condition().size())
+        els = buildSeq(is->sequence_of_statements().back(), sc);
+      return ifChain(conds, bodies, els, is);
+    }
+    if (auto cs = st->case_statement()) {
+      std::vector<std::pair<VP::ChoicesContext*, any*>> items;
+      for (VP::Case_statement_alternativeContext* alt :
+           cs->case_statement_alternative())
+        items.emplace_back(alt->choices(),
+                           buildSeq(alt->sequence_of_statements(), sc));
+      return buildCase(buildExpr(cs->expression(), sc), items,
+                       !cs->QUESTIONMARK().empty(), cs, sc);
+    }
+    if (auto lp = st->loop_statement()) return buildLoop(lp, label, sc);
+    if (auto ns = st->next_statement()) {
+      continue_stmt* c = loc(s.MakeContinue_stmt(), ns);
+      if (ns->label()) c->VhpiLoopLabelNameP(idOf(ns->label()));
+      if (ns->condition()) {
+        expr* x = buildExpr(ns->condition()->expression(), sc);
+        x->VpiParent(c);
+        c->Condition(x);
+      }
+      return c;
+    }
+    if (auto es = st->exit_statement()) {
+      break_stmt* b = loc(s.MakeBreak_stmt(), es);
+      if (es->label()) b->VhpiLoopLabelNameP(idOf(es->label()));
+      if (es->condition()) {
+        expr* x = buildExpr(es->condition()->expression(), sc);
+        x->VpiParent(b);
+        b->Condition(x);
+      }
+      return b;
+    }
+    if (auto rs = st->return_statement()) {
+      return_stmt* r = loc(s.MakeReturn_stmt(), rs);
+      if (auto ce = rs->conditional_or_unaffected_expression()) {
+        if (ce->condition().size() >= ce->expression_or_unaffected().size()) {
+          unsupported(rs, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+          return r;
+        }
+        expr* result =
+            buildExpr(ce->expression_or_unaffected().back()->expression(), sc);
+        for (int k = (int)ce->condition().size() - 1; k >= 0; k--) {
+          operation* op = makeOp(vpiConditionOp, ce);
+          addOperand(op, buildExpr(ce->condition(k)->expression(), sc));
+          addOperand(
+              op, buildExpr(ce->expression_or_unaffected(k)->expression(), sc));
+          addOperand(op, result);
+          result = op;
+        }
+        result->VpiParent(r);
+        r->VpiCondition(result);
+        return r;
+      }
+      if (rs->condition()) {
+        // return when c;
+        if_stmt* i = loc(s.MakeIf_stmt(), rs);
+        expr* c = buildExpr(rs->condition()->expression(), sc);
+        c->VpiParent(i);
+        i->VpiCondition(c);
+        r->VpiParent(i);
+        i->VpiStmt(r);
+        return i;
+      }
+      return r;
+    }
+    if (st->null_statement()) return loc(s.MakeNull_stmt(), st);
+    if (auto ws = st->wait_statement()) {
+      wait_stmt* w = loc(s.MakeWait_stmt(), ws);
+      if (ws->sensitivity_clause()) {
+        VectorOfexpr* xs = s.MakeExprVec();
+        for (VP::NameContext* n :
+             ws->sensitivity_clause()->sensitivity_list()->name()) {
+          expr* x = buildName(n, sc);
+          x->VpiParent(w);
+          xs->push_back(x);
+        }
+        w->Sensitivities(xs);
+      }
+      if (ws->condition_clause()) {
+        expr* c =
+            buildExpr(ws->condition_clause()->condition()->expression(), sc);
+        c->VpiParent(w);
+        w->VpiCondition(c);
+      }
+      if (ws->timeout_clause()) {
+        expr* t = buildExpr(ws->timeout_clause()->expression(), sc);
+        t->VpiParent(w);
+        w->Timeout(t);
+      }
+      return w;
+    }
+    if (auto as = st->assertion_statement()) {
+      immediate_assert* a = loc(s.MakeImmediate_assert(), as);
+      expr* c = buildExpr(as->assertion()->condition()->expression(), sc);
+      c->VpiParent(a);
+      a->Expr(c);
+      return a;
+    }
+    if (st->report_statement()) return nullptr;  // simulation only
+    if (auto pc = st->procedure_call_statement()) return buildProcCall(pc, sc);
+    if (auto sb = st->sequential_block_statement()) {
+      VScope bs;
+      bs.parent = &sc;
+      bs.fullName = label.empty() ? sc.fullName : sc.fullName + "." + label;
+      begin* b = loc(s.MakeBegin(), sb);
+      if (!label.empty()) b->VpiName(label);
+      b->VpiFullName(bs.fullName);
+      for (VP::Process_declarative_itemContext* it :
+           sb->process_declarative_item())
+        buildProcessDeclItem(it, bs, b);
+      b->Stmts(buildStmtList(
+          sb->sequence_of_statements()->sequential_statement(), bs, b));
+      return b;
+    }
+    unsupported(st, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+    return nullptr;
+  }
+  // ------------------------------------------------------------- containers
+  module_inst* m_curModule = nullptr;
+
+  template <class C>
+  void addNet(C* c, any* n) {
+    n->VpiParent(c);
+    if (auto an = any_cast<array_net*>(n)) {
+      if (c->Array_nets() == nullptr) c->Array_nets(s.MakeArray_netVec());
+      c->Array_nets()->push_back(an);
+      return;
+    }
+    if (c->Nets() == nullptr) c->Nets(s.MakeNetVec());
+    c->Nets()->push_back(static_cast<net*>(n));
+  }
+  template <class C>
+  void addProcess(C* c, process_stmt* p) {
+    if (p == nullptr) return;
+    p->VpiParent(c);
+    if (c->Process() == nullptr) c->Process(s.MakeProcess_stmtVec());
+    c->Process()->push_back(p);
+  }
+  template <class C>
+  void addContAssign(C* c, cont_assign* ca) {
+    ca->VpiParent(c);
+    if (c->Cont_assigns() == nullptr) c->Cont_assigns(s.MakeCont_assignVec());
+    c->Cont_assigns()->push_back(ca);
+  }
+  template <class C>
+  void addModule(C* c, module_inst* m) {
+    m->VpiParent(c);
+    if (c->Modules() == nullptr) c->Modules(s.MakeModule_instVec());
+    c->Modules()->push_back(m);
+  }
+  template <class C>
+  void addGenScopeArray(C* c, gen_scope_array* g) {
+    g->VpiParent(c);
+    if (c->Gen_scope_arrays() == nullptr)
+      c->Gen_scope_arrays(s.MakeGen_scope_arrayVec());
+    c->Gen_scope_arrays()->push_back(g);
+  }
+
+  void applyContext(VP::Context_clauseContext* cc, VScope& sc) {
+    if (cc == nullptr) return;
+    for (VP::Context_itemContext* ci : cc->context_item())
+      if (ci->use_clause()) applyUse(ci->use_clause(), sc);
+  }
+
+  // ----------------------------------------------------------- processes
+  always* makeAlways(int type, Ctx* c) {
+    always* a = loc(s.MakeAlways(), c);
+    a->VpiAlwaysType(type);
+    return a;
+  }
+
+  process_stmt* buildProcess(VP::Process_statementContext* p, VScope& sc) {
+    always* a = makeAlways(vpiAlways, p);
+    if (!p->KW_POSTPONED().empty()) a->VhpiIsPostponedP(true);
+    VScope ps;
+    ps.parent = &sc;
+    ps.fullName = sc.fullName;
+    begin* b = loc(s.MakeBegin(), p);
+    b->VpiFullName(sc.fullName);
+    for (VP::Process_declarative_itemContext* it :
+         p->process_declarative_item())
+      buildProcessDeclItem(it, ps, b);
+    b->Stmts(buildStmtList(p->sequential_statement(), ps, b));
+    VP::Process_sensitivity_listContext* sl = p->process_sensitivity_list();
+    if (sl == nullptr) {
+      // Suspended by its wait statements.
+      b->VpiParent(a);
+      a->Stmt(b);
+      return a;
+    }
+    if (sl->KW_ALL()) {
+      a->VpiAlwaysType(vpiAlwaysComb);
+      b->VpiParent(a);
+      a->Stmt(b);
+      return a;
+    }
+    event_control* ec = loc(s.MakeEvent_control(), sl);
+    std::vector<VP::NameContext*> names = sl->sensitivity_list()->name();
+    if (names.size() == 1) {
+      expr* x = buildName(names[0], sc);
+      if (x) x->VpiParent(ec);
+      ec->VpiCondition(x);
+    } else {
+      operation* op = makeOp(vpiEventOrOp, sl);
+      for (VP::NameContext* n : names) addOperand(op, buildName(n, sc));
+      op->VpiParent(ec);
+      ec->VpiCondition(op);
+    }
+    b->VpiParent(ec);
+    ec->Stmt(b);
+    ec->VpiParent(a);
+    a->Stmt(ec);
+    return a;
+  }
+
+  process_stmt* combProcess(any* stmt, Ctx* c) {
+    if (stmt == nullptr) return nullptr;
+    always* a = makeAlways(vpiAlwaysComb, c);
+    stmt->VpiParent(a);
+    a->Stmt(stmt);
+    return a;
+  }
+
+  template <class C>
+  void buildConcurrentSignalAssign(
+      VP::Concurrent_signal_assignment_statementContext* cs, VScope& sc,
+      C* cont) {
+    if (VP::Concurrent_selected_signal_assignmentContext* sel =
+            cs->concurrent_selected_signal_assignment()) {
+      VP::Selected_waveformsContext* sw = sel->selected_waveforms();
+      std::vector<std::pair<VP::ChoicesContext*, any*>> items;
+      for (size_t k = 0; k < sw->waveform().size(); k++)
+        items.emplace_back(
+            sw->choices(k),
+            waveformAssign(sel->target(), sw->waveform(k),
+                           sel->delay_mechanism(), sw->waveform(k), sc));
+      addProcess(cont,
+                 combProcess(buildCase(buildExpr(sel->expression(), sc), items,
+                                       sel->QUESTIONMARK() != nullptr, sel, sc),
+                             sel));
+      return;
+    }
+    VP::Concurrent_signal_assignment_anyContext* ca =
+        cs->concurrent_signal_assignment_any();
+    if (ca == nullptr) {
+      unsupported(cs, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+      return;
+    }
+    if (VP::WaveformContext* w = ca->waveform()) {
+      expr* rhs = waveformValue(w, sc);
+      if (rhs == nullptr) return;
+      cont_assign* a = loc(s.MakeCont_assign(), ca);
+      expr* lhs = buildTarget(ca->target(), sc);
+      lhs->VpiParent(a);
+      rhs->VpiParent(a);
+      a->Lhs(lhs);
+      a->Rhs(rhs);
+      addContAssign(cont, a);
+      return;
+    }
+    VP::Conditional_waveformsContext* cw = ca->conditional_waveforms();
+    const size_t nc = cw->condition().size();
+    bool hasElse = cw->waveform().size() > nc;
+    std::vector<expr*> values;
+    for (VP::WaveformContext* w : cw->waveform()) {
+      VP::Waveform_elementContext* el =
+          (w->KW_UNAFFECTED() || w->waveform_element().empty())
+              ? nullptr
+              : w->waveform_element(0);
+      if (el == nullptr || el->KW_NULL() || el->expression().empty()) {
+        hasElse = false;  // unaffected: the target keeps its value
+        break;
+      }
+    }
+    if (hasElse) {
+      // a <= x when c0 else y when c1 else z: a conditional operator chain.
+      for (VP::WaveformContext* w : cw->waveform())
+        values.push_back(waveformValue(w, sc));
+      expr* result = values.back();
+      for (int k = (int)nc - 1; k >= 0; k--) {
+        operation* op = makeOp(vpiConditionOp, cw);
+        addOperand(op, buildExpr(cw->condition(k)->expression(), sc));
+        addOperand(op, values[k]);
+        addOperand(op, result);
+        result = op;
+      }
+      cont_assign* a = loc(s.MakeCont_assign(), ca);
+      expr* lhs = buildTarget(ca->target(), sc);
+      lhs->VpiParent(a);
+      result->VpiParent(a);
+      a->Lhs(lhs);
+      a->Rhs(result);
+      addContAssign(cont, a);
+      return;
+    }
+    // No final else, or an unaffected arm: a process that may hold a value.
+    std::vector<expr*> conds;
+    std::vector<any*> bodies;
+    for (size_t k = 0; k < nc; k++) {
+      conds.push_back(buildExpr(cw->condition(k)->expression(), sc));
+      bodies.push_back(waveformAssign(ca->target(), cw->waveform(k),
+                                      ca->delay_mechanism(), cw->waveform(k),
+                                      sc));
+    }
+    any* els = nullptr;
+    if (cw->waveform().size() > nc)
+      els = waveformAssign(ca->target(), cw->waveform().back(),
+                           ca->delay_mechanism(), cw->waveform().back(), sc);
+    addProcess(cont, combProcess(ifChain(conds, bodies, els, ca), ca));
+  }
+
+  // --------------------------------------------------------- declarations
+  template <class C>
+  void buildEntityDeclItem(VP::Entity_declarative_itemContext* it, VScope& sc,
+                           C* cont) {
+    if (VP::Signal_declarationContext* sd = it->signal_declaration()) {
+      typespec* ts = buildSubtype(sd->subtype_indication(), sc);
+      for (VP::IdentifierContext* id : sd->identifier_list()->identifier()) {
+        const std::string name = idOf(id);
+        any* n = makeNet(name, ts, id, sc);
+        addNet(cont, n);
+        Sym sy;
+        sy.obj = n;
+        sy.ts = ts;
+        sc.add(name, sy);
+      }
+    } else if (it->process_declarative_item()) {
+      buildProcessDeclItem(it->process_declarative_item(), sc, cont);
+    } else {
+      unsupported(it, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+    }
+  }
+
+  void registerComponent(VP::Component_declarationContext* cd, VScope& sc) {
+    Sym sy;
+    sy.kind = Sym::Component;
+    sy.comp = cd;
+    sc.add(idOf(cd->identifier(0)), sy);
+  }
+
+  template <class C>
+  void buildBlockDeclItem(VP::Block_declarative_itemContext* it, VScope& sc,
+                          C* cont) {
+    if (it->entity_declarative_item())
+      buildEntityDeclItem(it->entity_declarative_item(), sc, cont);
+    else if (it->component_declaration())
+      registerComponent(it->component_declaration(), sc);
+    // A configuration specification binds a component: default binding only.
+  }
+
+  // --------------------------------------------------------------- generate
+  template <class C>
+  void buildRegion(const std::vector<VP::Block_declarative_itemContext*>& decls,
+                   const std::vector<VP::Concurrent_statementContext*>& stmts,
+                   VScope& sc, C* cont) {
+    for (VP::Block_declarative_itemContext* d : decls)
+      buildBlockDeclItem(d, sc, cont);
+    for (VP::Concurrent_statementContext* st : stmts)
+      buildConcurrent(st, sc, cont);
+  }
+
+  // One gen_scope_array holding one gen_scope named `name`.
+  template <class C>
+  gen_scope* openGenScope(const std::string& name, Ctx* c, VScope& sc,
+                          VScope& gsc, C* cont) {
+    gen_scope_array* ga = loc(s.MakeGen_scope_array(), c);
+    ga->VpiName(name);
+    ga->VpiFullName(sc.fullName + "." + name);
+    gen_scope* gs = loc(s.MakeGen_scope(), c);
+    gs->VpiName(name);
+    gs->VpiFullName(sc.fullName + "." + name);
+    gs->VpiParent(ga);
+    VectorOfgen_scope* v = s.MakeGen_scopeVec();
+    v->push_back(gs);
+    ga->Gen_scopes(v);
+    addGenScopeArray(cont, ga);
+    gsc.parent = &sc;
+    gsc.fullName = sc.fullName + "." + name;
+    return gs;
+  }
+
+  bool choiceMatches(VP::ChoicesContext* chs, int64_t v, VScope& sc,
+                     bool& folded) {
+    for (VP::ChoiceContext* ch : chs->choice()) {
+      if (ch->KW_OTHERS()) return true;
+      if (ch->simple_expression()) {
+        int64_t c;
+        if (!evalSimple(ch->simple_expression(), sc, c)) {
+          folded = false;
+          return false;
+        }
+        if (c == v) return true;
+      } else if (VP::NameContext* n = choiceName(ch, sc)) {
+        int64_t c;
+        if (!evalName(n, sc, c)) {
+          folded = false;
+          return false;
+        }
+        if (c == v) return true;
+      } else if (ch->discrete_range()) {
+        std::vector<range*> rs;
+        int64_t l, r;
+        if (!buildDiscreteRange(ch->discrete_range(), sc, rs) || rs.empty() ||
+            !constValue(rs[0]->Left_expr(), l) ||
+            !constValue(rs[0]->Right_expr(), r)) {
+          folded = false;
+          return false;
+        }
+        if (v >= std::min(l, r) && v <= std::max(l, r)) return true;
+      }
+    }
+    return false;
+  }
+
+  template <class C>
+  void buildGenerate(VP::Generate_statementContext* g, const std::string& label,
+                     VScope& sc, C* cont) {
+    if (VP::For_generate_statementContext* fg = g->for_generate_statement()) {
+      VP::Parameter_specificationContext* ps = fg->parameter_specification();
+      std::vector<range*> rs;
+      int64_t l, r;
+      if (!buildDiscreteRange(ps->discrete_range(), sc, rs) || rs.empty() ||
+          !constValue(rs[0]->Left_expr(), l) ||
+          !constValue(rs[0]->Right_expr(), r)) {
+        unsupported(fg, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+        return;
+      }
+      bool ascending = l <= r;
+      if (VP::RangeContext* rg = ps->discrete_range()->range())
+        if (rg->explicit_range())
+          ascending = rg->explicit_range()->direction()->KW_DOWNTO() == nullptr;
+      const std::string var = idOf(ps->identifier());
+      VP::Generate_statement_bodyContext* body = fg->generate_statement_body();
+      for (int64_t i = l; ascending ? i <= r : i >= r; ascending ? i++ : i--) {
+        VScope gsc;
+        gen_scope* gs = openGenScope(label + "[" + std::to_string(i) + "]", fg,
+                                     sc, gsc, cont);
+        GenericActual ga;
+        ga.hasValue = true;
+        ga.value = i;
+        makeParameter(var, builtinType("integer"), nullptr, &ga, true,
+                      ps->identifier(), gsc, gs);
+        buildRegion(body->block_declarative_item(),
+                    body->concurrent_statement(), gsc, gs);
+      }
+      return;
+    }
+    if (VP::If_generate_statementContext* ig = g->if_generate_statement()) {
+      std::vector<VP::Generate_statement_bodyContext*> bodies =
+          ig->generate_statement_body();
+      VP::Generate_statement_bodyContext* chosen = nullptr;
+      for (size_t k = 0; k < ig->condition().size(); k++) {
+        int64_t v;
+        if (!evalExpr(ig->condition(k)->expression(), sc, v)) {
+          unsupported(ig->condition(k), ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+          return;
+        }
+        if (v) {
+          chosen = bodies[k];
+          break;
+        }
+      }
+      if (chosen == nullptr && bodies.size() > ig->condition().size())
+        chosen = bodies.back();
+      if (chosen == nullptr) return;
+      VScope gsc;
+      gen_scope* gs = openGenScope(label, ig, sc, gsc, cont);
+      buildRegion(chosen->block_declarative_item(),
+                  chosen->concurrent_statement(), gsc, gs);
+      return;
+    }
+    if (VP::Case_generate_statementContext* cg = g->case_generate_statement()) {
+      int64_t v;
+      if (!evalExpr(cg->expression(), sc, v)) {
+        unsupported(cg, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+        return;
+      }
+      for (VP::Case_generate_alternativeContext* alt :
+           cg->case_generate_alternative()) {
+        bool folded = true;
+        const bool hit = choiceMatches(alt->choices(), v, sc, folded);
+        if (!folded) {
+          unsupported(alt, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+          return;
+        }
+        if (!hit) continue;
+        VP::Generate_statement_body_with_begin_endContext* body =
+            alt->generate_statement_body_with_begin_end();
+        VScope gsc;
+        gen_scope* gs = openGenScope(label, cg, sc, gsc, cont);
+        buildRegion(body->block_declarative_item(),
+                    body->concurrent_statement(), gsc, gs);
+        return;
+      }
+    }
+  }
+
+  // -------------------------------------------------------------- instances
+  struct Formals {
+    std::vector<std::string> generics;
+    std::vector<std::string> ports;
+  };
+
+  static void interfaceNames(VP::Interface_listContext* il,
+                             std::vector<std::string>& out) {
+    if (il == nullptr) return;
+    for (VP::Interface_elementContext* ie : il->interface_element())
+      for (VP::IdentifierContext* id : interfaceIds(ie))
+        out.push_back(idOf(id));
+  }
+
+  static Formals formalsOf(VP::Generic_clauseContext* g,
+                           VP::Port_clauseContext* p) {
+    Formals f;
+    if (g) interfaceNames(g->generic_list()->interface_list(), f.generics);
+    if (p) interfaceNames(p->port_list()->interface_list(), f.ports);
+    return f;
+  }
+
+  // Formal name -> association element, named or positional.
+  std::vector<std::pair<std::string, VP::Association_elementContext*>>
+  associate(VP::Association_listContext* al,
+            const std::vector<std::string>& formals) {
+    std::vector<std::pair<std::string, VP::Association_elementContext*>> out;
+    if (al == nullptr) return out;
+    size_t pos = 0;
+    for (VP::Association_elementContext* ae : al->association_element()) {
+      if (ae->formal_part()) {
+        VP::Formal_partContext* fp = ae->formal_part();
+        if (fp->name().size() != 1 || fp->LPAREN()) {
+          unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+          continue;
+        }
+        VP::NameContext* n = fp->name(0);
+        if (n->name() != nullptr) {
+          // A partial association: x(0) => a.
+          unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+          continue;
+        }
+        out.emplace_back(idOf(n), ae);
+      } else if (pos < formals.size()) {
+        out.emplace_back(formals[pos++], ae);
+      } else {
+        unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+      }
+    }
+    return out;
+  }
+
+  template <class C>
+  void buildInstance(VP::Component_instantiation_statementContext* ci,
+                     const std::string& label, VScope& sc, C* cont) {
+    VP::Instantiated_unitContext* iu = ci->instantiated_unit();
+    if (iu->KW_CONFIGURATION()) {
+      unsupported(ci, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+      return;
+    }
+    const std::string unitName = typeMarkName(iu->name());
+    const std::string archName = iu->identifier() ? idOf(iu->identifier()) : "";
+    // Default binding: the entity of the component's name.
+    auto eit = m_entities.find(unitName);
+    EntityInfo* ent = eit == m_entities.end() ? nullptr : &eit->second;
+    VP::Component_declarationContext* comp = nullptr;
+    if (!iu->KW_ENTITY()) {
+      if (const std::vector<Sym>* syms = sc.findAll(unitName))
+        for (const Sym& sy : *syms)
+          if (sy.kind == Sym::Component) comp = sy.comp;
+    }
+    Formals f =
+        ent ? formalsOf(ent->ctx->generic_clause(), ent->ctx->port_clause())
+            : (comp ? formalsOf(comp->generic_clause(), comp->port_clause())
+                    : Formals());
+
+    // Generic actuals: folded in the instantiating scope.
+    std::map<std::string, GenericActual> generics;
+    if (ci->generic_map_aspect()) {
+      for (auto& [formal, ae] : associate(
+               ci->generic_map_aspect()->association_list(), f.generics)) {
+        VP::Actual_designatorContext* ad =
+            ae->actual_part() ? ae->actual_part()->actual_designator()
+                              : nullptr;
+        if (ad == nullptr || ad->KW_OPEN()) continue;
+        GenericActual ga;
+        if (ad->expression() && ae->actual_part()->name() == nullptr &&
+            evalExpr(ad->expression(), sc, ga.value)) {
+          ga.hasValue = true;
+        } else {
+          ga.ex = buildActual(ae->actual_part(), sc);
+        }
+        generics[formal] = ga;
+      }
+    }
+    std::map<std::string, expr*> highConns;
+    std::vector<std::string> portOrder;
+    if (ci->port_map_aspect()) {
+      for (auto& [formal, ae] :
+           associate(ci->port_map_aspect()->association_list(), f.ports)) {
+        expr* x = buildActual(ae->actual_part(), sc);
+        if (x == nullptr) continue;  // open
+        highConns[formal] = x;
+        portOrder.push_back(formal);
+      }
+    }
+
+    const std::string defName = "work@" + unitName;
+    if (m_elab && ent != nullptr) {
+      const ArchInfo* arch = nullptr;
+      for (const ArchInfo& a : ent->archs)
+        if (archName.empty() || a.name == archName) arch = &a;
+      module_inst* child =
+          buildModule(*ent, arch, &generics, label, sc.fullName + "." + label);
+      loc(child, ci);
+      child->VhpiCompInstKindP(iu->KW_ENTITY() ? vhpiDirect : vhpiComp);
+      if (!iu->KW_ENTITY()) child->VhpiCompNameP(unitName);
+      if (child->Ports()) {
+        for (port* p : *child->Ports()) {
+          auto it = highConns.find(std::string(p->VpiName()));
+          if (it == highConns.end()) continue;
+          it->second->VpiParent(p);
+          p->High_conn(it->second);
+        }
+      }
+      addModule(cont, child);
+      return;
+    }
+    // A definition, or a unit without an entity: a reference to it.
+    ref_module* rm = loc(s.MakeRef_module(), ci);
+    rm->VpiName(label);
+    rm->VpiDefName(defName);
+    VectorOfport* ports = s.MakePortVec();
+    for (const std::string& formal : portOrder) {
+      port* p = loc(s.MakePort(), ci);
+      p->VpiName(formal);
+      expr* x = highConns[formal];
+      x->VpiParent(p);
+      p->High_conn(x);
+      p->VpiParent(rm);
+      ports->push_back(p);
+    }
+    rm->Ports(ports);
+    rm->VpiParent(m_curModule);
+    if (m_curModule->Ref_modules() == nullptr)
+      m_curModule->Ref_modules(s.MakeRef_moduleVec());
+    m_curModule->Ref_modules()->push_back(rm);
+  }
+
+  template <class C>
+  void buildConcurrent(VP::Concurrent_statementContext* cs, VScope& sc,
+                       C* cont) {
+    const std::string label = cs->label() ? idOf(cs->label()) : "";
+    if (VP::Component_instantiation_statementContext* ci =
+            cs->component_instantiation_statement()) {
+      buildInstance(ci, label, sc, cont);
+      return;
+    }
+    if (VP::Generate_statementContext* g = cs->generate_statement()) {
+      buildGenerate(g, label, sc, cont);
+      return;
+    }
+    if (VP::Block_statementContext* b = cs->block_statement()) {
+      if (b->block_header() || b->condition())
+        unsupported(b, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+      VScope gsc;
+      gen_scope* gs = openGenScope(label, b, sc, gsc, cont);
+      buildRegion(b->block_declarative_item(), b->concurrent_statement(), gsc,
+                  gs);
+      return;
+    }
+    VP::Concurrent_statement_with_optional_labelContext* c =
+        cs->concurrent_statement_with_optional_label();
+    if (c == nullptr) return;
+    if (c->process_statement()) {
+      addProcess(cont, buildProcess(c->process_statement(), sc));
+    } else if (c->concurrent_signal_assignment_statement()) {
+      buildConcurrentSignalAssign(c->concurrent_signal_assignment_statement(),
+                                  sc, cont);
+    } else if (c->concurrent_procedure_call_statement()) {
+      addProcess(cont, combProcess(buildProcCall(
+                                       c->concurrent_procedure_call_statement()
+                                           ->procedure_call_statement(),
+                                       sc),
+                                   c));
+    }
+    // Concurrent assertions are simulation checks.
+  }
+
+  // ----------------------------------------------------------------- units
+  module_inst* buildModule(EntityInfo& e, const ArchInfo* a,
+                           const std::map<std::string, GenericActual>* actuals,
+                           const std::string& name,
+                           const std::string& fullName) {
+    const std::string savedFile = m_file;
+    const PathId savedFileId = m_fileId;
+    VectorOftask_func* savedTf = m_unitTaskFuncs;
+    any* savedObj = m_unitObj;
+    module_inst* savedModule = m_curModule;
+    m_file = e.file;
+    m_fileId = e.fileId;
+
+    module_inst* m = loc(s.MakeModule_inst(), e.ctx);
+    m->VpiName(name);
+    m->VpiFullName(fullName);
+    m->VpiDefName("work@" + e.name);
+    m->VpiLibrary("work");
+    m->VhpiLibLogicalNameP("work");
+    m->VpiLanguage(vpiVhdlLanguage);
+    if (a) m->VpiArchitectureName(a->name);
+    m_curModule = m;
+    m_unitObj = m;
+    m_unitTaskFuncs = s.MakeTask_funcVec();
+
+    VScope sc;
+    sc.parent = &m_global;
+    sc.fullName = fullName;
+    applyContext(e.context, sc);
+    if (a) applyContext(a->context, sc);
+
+    if (VP::Generic_clauseContext* g = e.ctx->generic_clause()) {
+      for (VP::Interface_elementContext* ie :
+           g->generic_list()->interface_list()->interface_element()) {
+        VP::Interface_object_declarationContext* o =
+            ie->interface_declaration()->interface_object_declaration();
+        typespec* ts = nullptr;
+        VP::Conditional_expressionContext* init = nullptr;
+        if (o && o->interface_constant_declaration()) {
+          ts = buildInterfaceType(
+              o->interface_constant_declaration()->interface_type_indication(),
+              sc);
+          init = o->interface_constant_declaration()->conditional_expression();
+        } else if (o && o->interface_signal_declaration()) {
+          // A generic without a class is a constant.
+          ts = buildInterfaceType(
+              o->interface_signal_declaration()->interface_type_indication(),
+              sc);
+          init = o->interface_signal_declaration()->conditional_expression();
+        } else {
+          unsupported(ie, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+          continue;
+        }
+        for (VP::IdentifierContext* id : interfaceIds(ie)) {
+          const std::string gname = idOf(id);
+          const GenericActual* actual = nullptr;
+          if (actuals) {
+            auto it = actuals->find(gname);
+            if (it != actuals->end()) actual = &it->second;
+          }
+          makeParameter(gname, ts, init, actual, false, id, sc, m);
+        }
+      }
+    }
+
+    if (VP::Port_clauseContext* p = e.ctx->port_clause()) {
+      VectorOfport* ports = s.MakePortVec();
+      m->Ports(ports);
+      for (VP::Interface_elementContext* ie :
+           p->port_list()->interface_list()->interface_element()) {
+        VP::Interface_object_declarationContext* o =
+            ie->interface_declaration()->interface_object_declaration();
+        VP::Interface_signal_declarationContext* sd =
+            o ? o->interface_signal_declaration() : nullptr;
+        if (sd == nullptr || sd->mode_view_indication()) {
+          unsupported(ie, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+          continue;
+        }
+        typespec* ts = buildInterfaceType(sd->interface_type_indication(), sc);
+        int dir = vpiInput;
+        int mode = vhpiInMode;
+        if (VP::Signal_modeContext* sm = sd->signal_mode()) {
+          dir = modeDirection(sm);
+          if (sm->KW_OUT())
+            mode = vhpiOutMode;
+          else if (sm->KW_INOUT())
+            mode = vhpiInoutMode;
+          else if (sm->KW_BUFFER())
+            mode = vhpiBufferMode;
+          else if (sm->KW_LINKAGE())
+            mode = vhpiLinkageMode;
+        }
+        for (VP::IdentifierContext* id : sd->identifier_list()->identifier()) {
+          const std::string pname = idOf(id);
+          any* n = makeNet(pname, ts, id, sc);
+          addNet(m, n);
+          Sym sy;
+          sy.obj = n;
+          sy.ts = ts;
+          sc.add(pname, sy);
+          port* pt = loc(s.MakePort(), id);
+          pt->VpiName(pname);
+          pt->VpiDirection(dir);
+          pt->VhpiModeP(mode);
+          if (ts) pt->Typespec(refTs(ts, pt));
+          ref_obj* lc = refTo(pname, &sy, id, sc);
+          lc->VpiParent(pt);
+          pt->Low_conn(lc);
+          pt->VpiParent(m);
+          ports->push_back(pt);
+        }
+      }
+    }
+
+    for (VP::Entity_declarative_itemContext* it :
+         e.ctx->entity_declarative_item())
+      buildEntityDeclItem(it, sc, m);
+    if (a)
+      buildRegion(a->ctx->block_declarative_item(),
+                  a->ctx->concurrent_statement(), sc, m);
+    if (!m_unitTaskFuncs->empty()) m->Task_funcs(m_unitTaskFuncs);
+
+    m_file = savedFile;
+    m_fileId = savedFileId;
+    m_unitTaskFuncs = savedTf;
+    m_unitObj = savedObj;
+    m_curModule = savedModule;
+    return m;
+  }
+
+  void ensurePackage(PackageInfo& p) {
+    if (p.built || p.building || p.decl == nullptr) return;
+    p.building = true;
+    const std::string savedFile = m_file;
+    const PathId savedFileId = m_fileId;
+    VectorOftask_func* savedTf = m_unitTaskFuncs;
+    any* savedObj = m_unitObj;
+    m_file = p.file;
+    m_fileId = p.fileId;
+
+    package* pk = loc(s.MakePackage(), p.decl);
+    pk->VpiName(p.name);
+    pk->VpiDefName("work@" + p.name);
+    pk->VpiFullName("work@" + p.name);
+    pk->VpiLibrary("work");
+    pk->VhpiLibLogicalNameP("work");
+    pk->VpiLanguage(vpiVhdlLanguage);
+    pk->VpiParent(m_design);
+    p.uhdm = pk;
+    m_unitObj = pk;
+    m_unitTaskFuncs = s.MakeTask_funcVec();
+    p.scope.parent = &m_global;
+    p.scope.fullName = "work@" + p.name;
+    applyContext(p.context, p.scope);
+    if (p.decl->generic_clause())
+      unsupported(p.decl->generic_clause(),
+                  ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+    for (VP::Package_declarative_itemContext* it :
+         p.decl->package_declarative_item()) {
+      if (it->process_or_package_declarative_item())
+        buildPackageItem(it->process_or_package_declarative_item(), p.scope,
+                         pk);
+      else if (it->component_declaration())
+        registerComponent(it->component_declaration(), p.scope);
+      else
+        unsupported(it, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+    }
+    if (p.body) {
+      m_file = p.bodyFile;
+      m_fileId = p.bodyFileId;
+      for (VP::Process_declarative_itemContext* it :
+           p.body->process_declarative_item())
+        buildProcessDeclItem(it, p.scope, pk);
+    }
+    if (!m_unitTaskFuncs->empty()) pk->Task_funcs(m_unitTaskFuncs);
+    if (m_design->AllPackages() == nullptr)
+      m_design->AllPackages(s.MakePackageVec());
+    m_design->AllPackages()->push_back(pk);
+    if (m_design->TopPackages() == nullptr)
+      m_design->TopPackages(s.MakePackageVec());
+    m_design->TopPackages()->push_back(pk);
+
+    m_file = savedFile;
+    m_fileId = savedFileId;
+    m_unitTaskFuncs = savedTf;
+    m_unitObj = savedObj;
+    p.building = false;
+    p.built = true;
+  }
+
+  // ------------------------------------------------------------ discovery
+  void collectInstantiated(
+      const std::vector<VP::Concurrent_statementContext*>& sts,
+      std::set<std::string>& out) {
+    for (VP::Concurrent_statementContext* cs : sts) {
+      if (auto ci = cs->component_instantiation_statement()) {
+        out.insert(typeMarkName(ci->instantiated_unit()->name()));
+      } else if (auto b = cs->block_statement()) {
+        collectInstantiated(b->concurrent_statement(), out);
+      } else if (auto g = cs->generate_statement()) {
+        if (auto fg = g->for_generate_statement())
+          collectInstantiated(
+              fg->generate_statement_body()->concurrent_statement(), out);
+        if (auto ig = g->if_generate_statement())
+          for (auto body : ig->generate_statement_body())
+            collectInstantiated(body->concurrent_statement(), out);
+        if (auto cg = g->case_generate_statement())
+          for (auto alt : cg->case_generate_alternative())
+            collectInstantiated(alt->generate_statement_body_with_begin_end()
+                                    ->concurrent_statement(),
+                                out);
+      }
+    }
+  }
+
+  // ------------------------------------------------- mixed-language binding
+  // The VHDL entity a SystemVerilog instance designates, when SystemVerilog
+  // elaboration left the instance without a definition of its own.
+  EntityInfo* vhdlEntityOf(const module_inst* inst) {
+    if (inst->VpiLanguage() == vpiVhdlLanguage) return nullptr;
+    return vhdlEntityOf(inst->VpiDefName());
+  }
+
+  // `def` is a definition name as SystemVerilog spells it: `work@e`,
+  // `work@parent::e` (an undefined module) or a bare `e`.
+  EntityInfo* vhdlEntityOf(std::string_view def) {
+    if (size_t p = def.rfind("::"); p != std::string_view::npos)
+      def = def.substr(p + 2);
+    if (size_t p = def.rfind('@'); p != std::string_view::npos)
+      def = def.substr(p + 1);
+    auto it = m_entities.find(lower(def));
+    if (it == m_entities.end()) return nullptr;
+    // A SystemVerilog module of that name takes precedence.
+    if (m_design->AllModules())
+      for (const module_inst* m : *m_design->AllModules())
+        if (m->VpiLanguage() != vpiVhdlLanguage &&
+            m->VpiDefName() == StrCat("work@", def))
+          return nullptr;
+    return &it->second;
+  }
+
+  module_inst* bindSvInstance(module_inst* sv, EntityInfo& e) {
+    std::map<std::string, GenericActual> generics;
+    if (sv->Param_assigns()) {
+      for (param_assign* pa : *sv->Param_assigns()) {
+        if (pa->Lhs() == nullptr) continue;
+        GenericActual ga;
+        if (constValue(pa->Rhs(), ga.value))
+          ga.hasValue = true;
+        else
+          ga.ex = dynamic_cast<expr*>(pa->Rhs());
+        generics[lower(pa->Lhs()->VpiName())] = ga;
+      }
+    }
+    module_inst* m =
+        buildModule(e, e.archs.empty() ? nullptr : &e.archs.back(), &generics,
+                    std::string(sv->VpiName()), std::string(sv->VpiFullName()));
+    m->VpiFile(sv->VpiFile());
+    m->VpiLineNo(sv->VpiLineNo());
+    m->VpiColumnNo(sv->VpiColumnNo());
+    m->VpiEndLineNo(sv->VpiEndLineNo());
+    m->VpiEndColumnNo(sv->VpiEndColumnNo());
+    m->VpiParent(sv->VpiParent());
+    // Connections: by name (SystemVerilog keeps the case it was written
+    // in), or by position.
+    if (m->Ports() && sv->Ports()) {
+      for (size_t i = 0; i < sv->Ports()->size(); i++) {
+        port* svp = sv->Ports()->at(i);
+        if (svp->High_conn() == nullptr) continue;
+        port* target = nullptr;
+        if (!svp->VpiName().empty()) {
+          target = findPort(m, lower(svp->VpiName()));
+        } else if (i < m->Ports()->size()) {
+          target = m->Ports()->at(i);
+        }
+        if (target == nullptr) {
+          // A connection to a port the entity does not declare.
+          reportAt(svp, ErrorDefinition::UHDM_UNSUPPORTED_STMT,
+                   StrCat(e.name, ".", svp->VpiName()));
+          continue;
+        }
+        svp->High_conn()->VpiParent(target);
+        target->High_conn(svp->High_conn());
+      }
+    }
+    return m;
+  }
+
+  static port* findPort(module_inst* m, const std::string& name) {
+    for (port* p : *m->Ports())
+      if (p->VpiName() == name) return p;
+    return nullptr;
+  }
+
+  // Replaces, under `modules`, every SystemVerilog instance of a VHDL entity
+  // by the entity's elaboration; recurses into the SystemVerilog hierarchy.
+  void bindSvModules(VectorOfmodule_inst* modules,
+                     VectorOfgen_scope_array* gens,
+                     std::set<std::string>& bound) {
+    if (modules) {
+      for (module_inst*& m : *modules) {
+        if (EntityInfo* e = vhdlEntityOf(m)) {
+          m = bindSvInstance(m, *e);
+          bound.insert(e->name);
+        } else if (m->VpiLanguage() != vpiVhdlLanguage) {
+          bindSvModules(m->Modules(), m->Gen_scope_arrays(), bound);
+        }
+      }
+    }
+    if (gens)
+      for (gen_scope_array* ga : *gens)
+        if (ga->Gen_scopes())
+          for (gen_scope* gs : *ga->Gen_scopes())
+            bindSvModules(gs->Modules(), gs->Gen_scope_arrays(), bound);
+  }
+
+ public:
+  std::string build(design* d, const std::vector<VhdlParseFile*>& files,
+                    const std::vector<std::string>& requestedTops) {
+    m_design = d;
+    struct PendingArch {
+      std::string entity;
+      ArchInfo info;
+    };
+    std::vector<PendingArch> archs;
+    for (VhdlParseFile* f : files) {
+      auto* df = dynamic_cast<VP::Design_fileContext*>(f->getTree());
+      if (df == nullptr) continue;
+      const std::string file(FileSystem::getInstance()->toPath(f->getFileId()));
+      for (VP::Design_unitContext* du : df->design_unit()) {
+        VP::Context_clauseContext* cc = du->context_clause();
+        VP::Library_unitContext* lu = du->library_unit();
+        if (VP::Primary_unitContext* pu = lu->primary_unit()) {
+          if (VP::Entity_declarationContext* ed = pu->entity_declaration()) {
+            const std::string name = idOf(ed->identifier(0));
+            EntityInfo& e = m_entities[name];
+            if (e.ctx == nullptr) m_entityOrder.push_back(name);
+            e.name = name;
+            e.ctx = ed;
+            e.context = cc;
+            e.file = file;
+            e.fileId = f->getFileId();
+          } else if (VP::Package_declarationContext* pd =
+                         pu->package_declaration()) {
+            const std::string name = idOf(pd->identifier(0));
+            PackageInfo& p = m_packages[name];
+            p.name = name;
+            p.decl = pd;
+            p.context = cc;
+            p.file = file;
+            p.fileId = f->getFileId();
+          } else {
+            m_file = file;
+            m_fileId = f->getFileId();
+            unsupported(pu, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+          }
+        } else if (VP::Secondary_unitContext* su = lu->secondary_unit()) {
+          if (VP::Architecture_bodyContext* ab = su->architecture_body()) {
+            PendingArch pa;
+            pa.entity = typeMarkName(ab->name());
+            pa.info.name = idOf(ab->identifier(0));
+            pa.info.ctx = ab;
+            pa.info.context = cc;
+            pa.info.file = file;
+            pa.info.fileId = f->getFileId();
+            archs.push_back(pa);
+          } else if (VP::Package_bodyContext* pb = su->package_body()) {
+            PackageInfo& p = m_packages[idOf(pb->identifier(0))];
+            p.body = pb;
+            p.bodyFile = file;
+            p.bodyFileId = f->getFileId();
+          }
+        }
+      }
+    }
+    for (PendingArch& pa : archs) {
+      auto it = m_entities.find(pa.entity);
+      if (it == m_entities.end()) {
+        m_file = pa.info.file;
+        m_fileId = pa.info.fileId;
+        unsupported(pa.info.ctx, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+        continue;
+      }
+      // A later architecture of the same name replaces the earlier one.
+      std::vector<ArchInfo>& v = it->second.archs;
+      v.erase(std::remove_if(
+                  v.begin(), v.end(),
+                  [&](const ArchInfo& a) { return a.name == pa.info.name; }),
+              v.end());
+      v.push_back(pa.info);
+    }
+
+    for (auto& [name, p] : m_packages) ensurePackage(p);
+
+    // Definitions, elaborated with the generic defaults.
+    if (d->AllModules() == nullptr) d->AllModules(s.MakeModule_instVec());
+    m_elab = false;
+    for (const std::string& name : m_entityOrder) {
+      EntityInfo& e = m_entities[name];
+      module_inst* m =
+          buildModule(e, e.archs.empty() ? nullptr : &e.archs.back(), nullptr,
+                      "work@" + name, "work@" + name);
+      m->VpiParent(d);
+      d->AllModules()->push_back(m);
+    }
+
+    // The SystemVerilog grammar cannot tell a positional instance of an
+    // unknown name from a UDP instance, so a definition holds a positional
+    // instance of a VHDL entity as a `udp` with no definition, where a named
+    // one is absent.  It is a module instance: drop it from the definition
+    // too.  The elaborated instance is bound below.
+    if (d->AllModules())
+      for (module_inst* m : *d->AllModules()) {
+        if (m->VpiLanguage() == vpiVhdlLanguage || !m->Primitives()) continue;
+        VectorOfprimitive* prims = m->Primitives();
+        prims->erase(std::remove_if(prims->begin(), prims->end(),
+                                    [this](const primitive* p) {
+                                      const udp* u = any_cast<const udp*>(p);
+                                      return u && !u->Udp_defn() &&
+                                             vhdlEntityOf(u->VpiDefName());
+                                    }),
+                     prims->end());
+      }
+
+    // SystemVerilog instances of VHDL entities.
+    std::set<std::string> boundFromSv;
+    m_elab = true;
+    if (d->TopModules()) {
+      VectorOfmodule_inst* svTops = d->TopModules();
+      for (module_inst* top : *svTops)
+        bindSvModules(top->Modules(), top->Gen_scope_arrays(), boundFromSv);
+    }
+
+    // Tops: the requested ones, or the entities nothing instantiates.
+    std::vector<std::string> tops;
+    for (const std::string& t : requestedTops) {
+      std::string n = lower(t);
+      if (n.rfind("work@", 0) == 0) n = n.substr(5);
+      if (m_entities.count(n)) tops.push_back(n);
+    }
+    if (requestedTops.empty()) {
+      std::set<std::string> instantiated;
+      for (auto& [name, e] : m_entities)
+        for (ArchInfo& a : e.archs)
+          collectInstantiated(a.ctx->concurrent_statement(), instantiated);
+      for (const std::string& name : m_entityOrder)
+        if (!instantiated.count(name) && !boundFromSv.count(name) &&
+            !m_entities[name].archs.empty())
+          tops.push_back(name);
+    }
+    if (!tops.empty() && d->TopModules() == nullptr)
+      d->TopModules(s.MakeModule_instVec());
+    m_elab = true;
+    for (const std::string& name : tops) {
+      EntityInfo& e = m_entities[name];
+      module_inst* m =
+          buildModule(e, e.archs.empty() ? nullptr : &e.archs.back(), nullptr,
+                      "work@" + name, "work@" + name);
+      m->VpiTop(true);
+      m->VpiTopModule(true);
+      m->VpiParent(d);
+      d->TopModules()->push_back(m);
+    }
+    return tops.empty() ? std::string() : tops.front();
+  }
+};
+
+VhdlUhdmBuilder::VhdlUhdmBuilder(Serializer& serializer, SymbolTable* symbols,
+                                 ErrorContainer* errors)
+    : m_impl(new Impl(serializer, symbols, errors)) {}
+
+VhdlUhdmBuilder::~VhdlUhdmBuilder() { delete m_impl; }
+
+std::string VhdlUhdmBuilder::build(
+    design* d, const std::vector<VhdlParseFile*>& files,
+    const std::vector<std::string>& requestedTops) {
+  return m_impl->build(d, files, requestedTops);
+}
+
+}  // namespace SURELOG

@@ -1,0 +1,1 @@
+-parse -d uhdm -elabuhdm pkg.vhd vreg.vhd top.sv

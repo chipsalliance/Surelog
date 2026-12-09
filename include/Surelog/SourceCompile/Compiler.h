@@ -41,10 +41,14 @@ limitations under the License.
 #endif
 
 #include <map>
+#include <memory>
+#include <set>
 #include <string>
 #include <vector>
 
 namespace SURELOG {
+
+class VhdlParseFile;
 
 class CommandLineParser;
 class CompileDesign;
@@ -58,6 +62,12 @@ class SymbolTable;
 
 class Compiler {
  public:
+  // The parsed VHDL design files, in command-line order.
+  std::vector<VhdlParseFile*> getVhdlParseFiles() const;
+  // Whether a module name (work@top::name, work@name or name) designates a
+  // VHDL entity: a SystemVerilog instance of it is bound by the VHDL builder.
+  bool isVhdlEntity(std::string_view moduleName) const;
+
   using PPFileMap =
       std::map<PathId, std::vector<PathId>, PathIdLessThanComparer>;
   Compiler(CommandLineParser* commandLineParser, ErrorContainer* errors,
@@ -129,6 +139,8 @@ class Compiler {
   std::vector<CompileSourceFile*> m_compilersParentFiles;
   // VHDL source files: they bypass the SystemVerilog preprocessor and parser.
   std::vector<PathId> m_vhdlFiles;
+  std::vector<std::unique_ptr<VhdlParseFile>> m_vhdlParseFiles;
+  std::set<std::string, std::less<>> m_vhdlEntities;
   void addVhdlFile_(PathId fileId);
   bool parseVhdl_();
   std::vector<CompilationUnit*> m_compilationUnits;

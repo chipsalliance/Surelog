@@ -31,6 +31,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace antlr4 {
 class ANTLRInputStream;
@@ -68,6 +69,9 @@ class VhdlParseFile final {
   ErrorContainer* getErrorContainer() const { return m_errors; }
   uint32_t getSyntaxErrorCount() const { return m_syntaxErrors; }
   void incrementSyntaxErrors() { ++m_syntaxErrors; }
+
+  // The (lowercase) names of the entities the file declares.
+  std::vector<std::string> entityNames() const;
 
   // The parse tree, owned by the parser; nullptr before parse().
   antlr4::tree::ParseTree* getTree() const { return m_tree; }

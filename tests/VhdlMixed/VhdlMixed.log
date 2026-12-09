@@ -1,0 +1,4691 @@
+[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/VhdlMixed/slpp_all/surelog.log".
+[WRN:PA0205] ${SURELOG_DIR}/tests/VhdlMixed/top.sv:3:1: No timescale set for "sv_and".
+[WRN:PA0205] ${SURELOG_DIR}/tests/VhdlMixed/top.sv:7:1: No timescale set for "sv_top".
+[INF:CP0300] Compilation...
+[INF:CP0303] ${SURELOG_DIR}/tests/VhdlMixed/top.sv:3:1: Compile module "work@sv_and".
+[INF:CP0303] ${SURELOG_DIR}/tests/VhdlMixed/top.sv:7:1: Compile module "work@sv_top".
+[INF:CP0302] Compile class "work@mailbox".
+[INF:CP0302] Compile class "work@process".
+[INF:CP0302] Compile class "work@semaphore".
+[INF:EL0526] Design Elaboration...
+[INF:CP0335] ${SURELOG_DIR}/tests/VhdlMixed/top.sv:13:34: Compile generate block "work@sv_top.g[0]".
+[INF:CP0335] ${SURELOG_DIR}/tests/VhdlMixed/top.sv:13:34: Compile generate block "work@sv_top.g[1]".
+[NTE:EL0503] ${SURELOG_DIR}/tests/VhdlMixed/top.sv:7:1: Top level module "work@sv_top".
+[NTE:EL0508] Nb Top level modules: 1.
+[NTE:EL0509] Max instance depth: 3.
+[NTE:EL0510] Nb instances: 6.
+[NTE:EL0511] Nb leaf instances: 5.
+[INF:UH0706] Creating UHDM Model...
+=== UHDM Object Stats Begin (Non-Elaborated Model) ===
+always                                                 5
+assignment                                             6
+begin                                                 10
+bit_select                                             5
+class_defn                                             8
+class_typespec                                         4
+class_var                                              3
+constant                                              99
+cont_assign                                            7
+design                                                 1
+enum_const                                             5
+enum_typespec                                          1
+enum_var                                               1
+event_control                                          5
+func_call                                              5
+function                                              10
+gen_for                                                1
+gen_scope                                              4
+gen_scope_array                                        4
+if_stmt                                                5
+int_typespec                                          13
+int_var                                                5
+io_decl                                               11
+logic_net                                             42
+logic_typespec                                        43
+logic_var                                              3
+module_inst                                           20
+named_begin                                            1
+operation                                              9
+package                                                3
+param_assign                                           9
+parameter                                             11
+port                                                  75
+prim_term                                              4
+range                                                 34
+ref_module                                             5
+ref_obj                                              113
+ref_typespec                                          96
+task                                                   8
+udp                                                    1
+=== UHDM Object Stats End ===
+[INF:UH0707] Elaborating UHDM...
+=== UHDM Object Stats Begin (Elaborated Model) ===
+always                                                 7
+assignment                                             8
+begin                                                 14
+bit_select                                             7
+class_defn                                             8
+class_typespec                                         4
+class_var                                              3
+constant                                              99
+cont_assign                                           10
+design                                                 1
+enum_const                                            10
+enum_typespec                                          2
+enum_var                                               1
+event_control                                          7
+func_call                                              7
+function                                              20
+gen_for                                                1
+gen_scope                                              6
+gen_scope_array                                        6
+if_stmt                                                7
+int_typespec                                          13
+int_var                                                5
+io_decl                                               22
+logic_net                                             42
+logic_typespec                                        43
+logic_var                                              3
+module_inst                                           22
+named_begin                                            1
+operation                                             12
+package                                                3
+param_assign                                          11
+parameter                                             11
+port                                                  93
+prim_term                                              4
+range                                                 34
+ref_module                                             5
+ref_obj                                              153
+ref_typespec                                         125
+task                                                  16
+udp                                                    1
+=== UHDM Object Stats End ===
+[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/VhdlMixed/slpp_all/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/VhdlMixed/slpp_all/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/VhdlMixed/slpp_all/surelog.uhdm ...
+[INF:UH0711] Decompiling UHDM...
+====== UHDM =======
+design: (work@sv_top)
+|vpiElaborated:1
+|vpiName:work@sv_top
+|uhdmallPackages:
+\_package: builtin (builtin::)
+  |vpiParent:
+  \_design: (work@sv_top)
+  |vpiName:builtin
+  |vpiFullName:builtin::
+  |vpiDefName:builtin
+|uhdmallPackages:
+\_package: work@mix_pkg (work@mix_pkg), file:${SURELOG_DIR}/tests/VhdlMixed/pkg.vhd, line:4:1, endln:6:13
+  |vpiParent:
+  \_design: (work@sv_top)
+  |vpiName:mix_pkg
+  |vpiFullName:work@mix_pkg
+  |vpiParameter:
+  \_parameter: (work@mix_pkg.reset_val), line:5:12, endln:5:21
+    |vpiParent:
+    \_package: work@mix_pkg (work@mix_pkg), file:${SURELOG_DIR}/tests/VhdlMixed/pkg.vhd, line:4:1, endln:6:13
+    |vpiTypespec:
+    \_ref_typespec: (mix_pkg::reset_val::std_logic)
+      |vpiParent:
+      \_parameter: (work@mix_pkg.reset_val), line:5:12, endln:5:21
+      |vpiName:std_logic
+      |vpiFullName:mix_pkg::reset_val::std_logic
+      |vpiActual:
+      \_logic_typespec: (std_logic)
+    |vpiLocalParam:1
+    |vpiName:reset_val
+    |vpiFullName:work@mix_pkg.reset_val
+  |vpiParamAssign:
+  \_param_assign: , line:5:12, endln:5:21
+    |vpiParent:
+    \_package: work@mix_pkg (work@mix_pkg), file:${SURELOG_DIR}/tests/VhdlMixed/pkg.vhd, line:4:1, endln:6:13
+    |vpiRhs:
+    \_constant: , line:5:37, endln:5:40
+      |vpiParent:
+      \_param_assign: , line:5:12, endln:5:21
+      |vpiDecompile:'0'
+      |vpiSize:1
+      |BIN:0
+      |vpiConstType:3
+    |vpiLhs:
+    \_parameter: (work@mix_pkg.reset_val), line:5:12, endln:5:21
+  |vpiDefName:work@mix_pkg
+  |vpiLibrary:work
+  |vpiLanguage:1
+  |vhpiLibLogicalNameP:work
+|uhdmtopPackages:
+\_package: builtin (builtin::)
+  |vpiParent:
+  \_design: (work@sv_top)
+  |vpiName:builtin
+  |vpiFullName:builtin::
+  |vpiDefName:builtin
+  |vpiTop:1
+  |vpiClassDefn:
+  \_class_defn: (builtin::any_sverilog_class)
+    |vpiParent:
+    \_package: builtin (builtin::)
+    |vpiName:any_sverilog_class
+    |vpiFullName:builtin::any_sverilog_class
+  |vpiClassDefn:
+  \_class_defn: (builtin::array)
+    |vpiParent:
+    \_package: builtin (builtin::)
+    |vpiName:array
+    |vpiFullName:builtin::array
+  |vpiClassDefn:
+  \_class_defn: (builtin::queue)
+    |vpiParent:
+    \_package: builtin (builtin::)
+    |vpiName:queue
+    |vpiFullName:builtin::queue
+  |vpiClassDefn:
+  \_class_defn: (builtin::string)
+    |vpiParent:
+    \_package: builtin (builtin::)
+    |vpiName:string
+    |vpiFullName:builtin::string
+  |vpiClassDefn:
+  \_class_defn: (builtin::system)
+    |vpiParent:
+    \_package: builtin (builtin::)
+    |vpiName:system
+    |vpiFullName:builtin::system
+|uhdmtopPackages:
+\_package: work@mix_pkg (work@mix_pkg), file:${SURELOG_DIR}/tests/VhdlMixed/pkg.vhd, line:4:1, endln:6:13
+|uhdmallClasses:
+\_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:1:3, endln:27:11
+  |vpiParent:
+  \_design: (work@sv_top)
+  |vpiName:work@mailbox
+  |vpiMethod:
+  \_function: (work@mailbox::new), line:3:5, endln:4:16
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:1:3, endln:27:11
+    |vpiName:new
+    |vpiFullName:work@mailbox::new
+    |vpiMethod:1
+    |vpiReturn:
+    \_class_var: (work@mailbox::new), line:3:23, endln:3:28
+      |vpiParent:
+      \_function: (work@mailbox::new), line:3:5, endln:4:16
+      |vpiTypespec:
+      \_ref_typespec: (work@mailbox::new)
+        |vpiParent:
+        \_class_var: (work@mailbox::new), line:3:23, endln:3:28
+        |vpiFullName:work@mailbox::new
+        |vpiActual:
+        \_class_typespec: 
+      |vpiFullName:work@mailbox::new
+    |vpiIODecl:
+    \_io_decl: (bound), line:3:23, endln:3:28
+      |vpiParent:
+      \_function: (work@mailbox::new), line:3:5, endln:4:16
+      |vpiDirection:1
+      |vpiName:bound
+      |vpiExpr:
+      \_constant: , line:3:31, endln:3:32
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (work@mailbox::new::bound)
+        |vpiParent:
+        \_io_decl: (bound), line:3:23, endln:3:28
+        |vpiFullName:work@mailbox::new::bound
+        |vpiActual:
+        \_int_typespec: , line:3:19, endln:3:22
+  |vpiMethod:
+  \_function: (work@mailbox::num), line:6:5, endln:7:16
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:1:3, endln:27:11
+    |vpiName:num
+    |vpiFullName:work@mailbox::num
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_int_var: (work@mailbox::num), line:6:14, endln:6:17
+      |vpiParent:
+      \_function: (work@mailbox::num), line:6:5, endln:7:16
+      |vpiTypespec:
+      \_ref_typespec: (work@mailbox::num)
+        |vpiParent:
+        \_int_var: (work@mailbox::num), line:6:14, endln:6:17
+        |vpiFullName:work@mailbox::num
+        |vpiActual:
+        \_int_typespec: , line:6:14, endln:6:17
+      |vpiFullName:work@mailbox::num
+      |vpiSigned:1
+  |vpiMethod:
+  \_task: (work@mailbox::put), line:9:5, endln:10:12
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:1:3, endln:27:11
+    |vpiName:put
+    |vpiFullName:work@mailbox::put
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiIODecl:
+    \_io_decl: (message), line:9:15, endln:9:22
+      |vpiParent:
+      \_task: (work@mailbox::put), line:9:5, endln:10:12
+      |vpiDirection:1
+      |vpiName:message
+  |vpiMethod:
+  \_function: (work@mailbox::try_put), line:12:5, endln:13:16
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:1:3, endln:27:11
+    |vpiName:try_put
+    |vpiFullName:work@mailbox::try_put
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_logic_var: (work@mailbox::try_put)
+      |vpiParent:
+      \_function: (work@mailbox::try_put), line:12:5, endln:13:16
+      |vpiFullName:work@mailbox::try_put
+    |vpiIODecl:
+    \_io_decl: (message), line:12:23, endln:12:30
+      |vpiParent:
+      \_function: (work@mailbox::try_put), line:12:5, endln:13:16
+      |vpiDirection:1
+      |vpiName:message
+  |vpiMethod:
+  \_task: (work@mailbox::get), line:15:5, endln:16:12
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:1:3, endln:27:11
+    |vpiName:get
+    |vpiFullName:work@mailbox::get
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiIODecl:
+    \_io_decl: (message), line:15:19, endln:15:26
+      |vpiParent:
+      \_task: (work@mailbox::get), line:15:5, endln:16:12
+      |vpiDirection:6
+      |vpiName:message
+  |vpiMethod:
+  \_function: (work@mailbox::try_get), line:18:5, endln:19:16
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:1:3, endln:27:11
+    |vpiName:try_get
+    |vpiFullName:work@mailbox::try_get
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_int_var: (work@mailbox::try_get), line:18:14, endln:18:17
+      |vpiParent:
+      \_function: (work@mailbox::try_get), line:18:5, endln:19:16
+      |vpiTypespec:
+      \_ref_typespec: (work@mailbox::try_get)
+        |vpiParent:
+        \_int_var: (work@mailbox::try_get), line:18:14, endln:18:17
+        |vpiFullName:work@mailbox::try_get
+        |vpiActual:
+        \_int_typespec: , line:18:14, endln:18:17
+      |vpiFullName:work@mailbox::try_get
+      |vpiSigned:1
+    |vpiIODecl:
+    \_io_decl: (message), line:18:31, endln:18:38
+      |vpiParent:
+      \_function: (work@mailbox::try_get), line:18:5, endln:19:16
+      |vpiDirection:6
+      |vpiName:message
+  |vpiMethod:
+  \_task: (work@mailbox::peek), line:21:5, endln:22:12
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:1:3, endln:27:11
+    |vpiName:peek
+    |vpiFullName:work@mailbox::peek
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiIODecl:
+    \_io_decl: (message), line:21:20, endln:21:27
+      |vpiParent:
+      \_task: (work@mailbox::peek), line:21:5, endln:22:12
+      |vpiDirection:6
+      |vpiName:message
+  |vpiMethod:
+  \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:1:3, endln:27:11
+    |vpiName:try_peek
+    |vpiFullName:work@mailbox::try_peek
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_int_var: (work@mailbox::try_peek), line:24:14, endln:24:17
+      |vpiParent:
+      \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
+      |vpiTypespec:
+      \_ref_typespec: (work@mailbox::try_peek)
+        |vpiParent:
+        \_int_var: (work@mailbox::try_peek), line:24:14, endln:24:17
+        |vpiFullName:work@mailbox::try_peek
+        |vpiActual:
+        \_int_typespec: , line:24:14, endln:24:17
+      |vpiFullName:work@mailbox::try_peek
+      |vpiSigned:1
+    |vpiIODecl:
+    \_io_decl: (message), line:24:31, endln:24:38
+      |vpiParent:
+      \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
+      |vpiDirection:6
+      |vpiName:message
+|uhdmallClasses:
+\_class_defn: (work@process), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:30:3, endln:52:11
+  |vpiParent:
+  \_design: (work@sv_top)
+  |vpiName:work@process
+  |vpiTypedef:
+  \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:30:3, endln:52:11
+    |vpiName:state
+    |vpiEnumConst:
+    \_enum_const: (FINISHED), line:32:20, endln:32:28
+      |vpiParent:
+      \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiName:FINISHED
+      |INT:0
+      |vpiDecompile:0
+      |vpiSize:64
+    |vpiEnumConst:
+    \_enum_const: (RUNNING), line:32:30, endln:32:37
+      |vpiParent:
+      \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiName:RUNNING
+      |INT:1
+      |vpiDecompile:1
+      |vpiSize:64
+    |vpiEnumConst:
+    \_enum_const: (WAITING), line:32:39, endln:32:46
+      |vpiParent:
+      \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiName:WAITING
+      |INT:2
+      |vpiDecompile:2
+      |vpiSize:64
+    |vpiEnumConst:
+    \_enum_const: (SUSPENDED), line:32:48, endln:32:57
+      |vpiParent:
+      \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiName:SUSPENDED
+      |INT:3
+      |vpiDecompile:3
+      |vpiSize:64
+    |vpiEnumConst:
+    \_enum_const: (KILLED), line:32:59, endln:32:65
+      |vpiParent:
+      \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiName:KILLED
+      |INT:4
+      |vpiDecompile:4
+      |vpiSize:64
+  |vpiMethod:
+  \_function: (work@process::self), line:34:5, endln:34:11
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:30:3, endln:52:11
+    |vpiName:self
+    |vpiFullName:work@process::self
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_class_var: (work@process::self), line:34:21, endln:34:28
+      |vpiParent:
+      \_function: (work@process::self), line:34:5, endln:34:11
+      |vpiTypespec:
+      \_ref_typespec: (work@process::self)
+        |vpiParent:
+        \_class_var: (work@process::self), line:34:21, endln:34:28
+        |vpiFullName:work@process::self
+        |vpiActual:
+        \_class_typespec: , line:34:21, endln:34:28
+      |vpiFullName:work@process::self
+  |vpiMethod:
+  \_function: (work@process::status), line:37:5, endln:38:16
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:30:3, endln:52:11
+    |vpiName:status
+    |vpiFullName:work@process::status
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_enum_var: (work@process::status), line:37:14, endln:37:19
+      |vpiParent:
+      \_function: (work@process::status), line:37:5, endln:38:16
+      |vpiTypespec:
+      \_ref_typespec: (work@process::status)
+        |vpiParent:
+        \_enum_var: (work@process::status), line:37:14, endln:37:19
+        |vpiFullName:work@process::status
+        |vpiActual:
+        \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiFullName:work@process::status
+  |vpiMethod:
+  \_task: (work@process::kill), line:40:5, endln:41:12
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:30:3, endln:52:11
+    |vpiName:kill
+    |vpiFullName:work@process::kill
+    |vpiMethod:1
+    |vpiVisibility:1
+  |vpiMethod:
+  \_task: (work@process::await), line:43:5, endln:44:12
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:30:3, endln:52:11
+    |vpiName:await
+    |vpiFullName:work@process::await
+    |vpiMethod:1
+    |vpiVisibility:1
+  |vpiMethod:
+  \_task: (work@process::suspend), line:46:5, endln:47:12
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:30:3, endln:52:11
+    |vpiName:suspend
+    |vpiFullName:work@process::suspend
+    |vpiMethod:1
+    |vpiVisibility:1
+  |vpiMethod:
+  \_task: (work@process::resume), line:49:5, endln:50:12
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:30:3, endln:52:11
+    |vpiName:resume
+    |vpiFullName:work@process::resume
+    |vpiMethod:1
+    |vpiVisibility:1
+|uhdmallClasses:
+\_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:55:3, endln:69:11
+  |vpiParent:
+  \_design: (work@sv_top)
+  |vpiName:work@semaphore
+  |vpiMethod:
+  \_function: (work@semaphore::new), line:57:5, endln:58:16
+    |vpiParent:
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:55:3, endln:69:11
+    |vpiName:new
+    |vpiFullName:work@semaphore::new
+    |vpiMethod:1
+    |vpiReturn:
+    \_class_var: (work@semaphore::new), line:57:22, endln:57:30
+      |vpiParent:
+      \_function: (work@semaphore::new), line:57:5, endln:58:16
+      |vpiTypespec:
+      \_ref_typespec: (work@semaphore::new)
+        |vpiParent:
+        \_class_var: (work@semaphore::new), line:57:22, endln:57:30
+        |vpiFullName:work@semaphore::new
+        |vpiActual:
+        \_class_typespec: 
+      |vpiFullName:work@semaphore::new
+    |vpiIODecl:
+    \_io_decl: (keyCount), line:57:22, endln:57:30
+      |vpiParent:
+      \_function: (work@semaphore::new), line:57:5, endln:58:16
+      |vpiDirection:1
+      |vpiName:keyCount
+      |vpiExpr:
+      \_constant: , line:57:33, endln:57:34
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (work@semaphore::new::keyCount)
+        |vpiParent:
+        \_io_decl: (keyCount), line:57:22, endln:57:30
+        |vpiFullName:work@semaphore::new::keyCount
+        |vpiActual:
+        \_int_typespec: , line:57:18, endln:57:21
+  |vpiMethod:
+  \_function: (work@semaphore::put), line:60:5, endln:61:16
+    |vpiParent:
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:55:3, endln:69:11
+    |vpiName:put
+    |vpiFullName:work@semaphore::put
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiIODecl:
+    \_io_decl: (keyCount), line:60:27, endln:60:35
+      |vpiParent:
+      \_function: (work@semaphore::put), line:60:5, endln:61:16
+      |vpiDirection:1
+      |vpiName:keyCount
+      |vpiExpr:
+      \_constant: , line:60:38, endln:60:39
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (work@semaphore::put::keyCount)
+        |vpiParent:
+        \_io_decl: (keyCount), line:60:27, endln:60:35
+        |vpiFullName:work@semaphore::put::keyCount
+        |vpiActual:
+        \_int_typespec: , line:60:23, endln:60:26
+  |vpiMethod:
+  \_task: (work@semaphore::get), line:63:5, endln:64:12
+    |vpiParent:
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:55:3, endln:69:11
+    |vpiName:get
+    |vpiFullName:work@semaphore::get
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiIODecl:
+    \_io_decl: (keyCount), line:63:18, endln:63:26
+      |vpiParent:
+      \_task: (work@semaphore::get), line:63:5, endln:64:12
+      |vpiDirection:1
+      |vpiName:keyCount
+      |vpiExpr:
+      \_constant: , line:63:29, endln:63:30
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (work@semaphore::get::keyCount)
+        |vpiParent:
+        \_io_decl: (keyCount), line:63:18, endln:63:26
+        |vpiFullName:work@semaphore::get::keyCount
+        |vpiActual:
+        \_int_typespec: , line:63:14, endln:63:17
+  |vpiMethod:
+  \_function: (work@semaphore::try_get), line:66:5, endln:67:16
+    |vpiParent:
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:55:3, endln:69:11
+    |vpiName:try_get
+    |vpiFullName:work@semaphore::try_get
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_int_var: (work@semaphore::try_get), line:66:14, endln:66:17
+      |vpiParent:
+      \_function: (work@semaphore::try_get), line:66:5, endln:67:16
+      |vpiTypespec:
+      \_ref_typespec: (work@semaphore::try_get)
+        |vpiParent:
+        \_int_var: (work@semaphore::try_get), line:66:14, endln:66:17
+        |vpiFullName:work@semaphore::try_get
+        |vpiActual:
+        \_int_typespec: , line:66:14, endln:66:17
+      |vpiFullName:work@semaphore::try_get
+      |vpiSigned:1
+    |vpiIODecl:
+    \_io_decl: (keyCount), line:66:30, endln:66:38
+      |vpiParent:
+      \_function: (work@semaphore::try_get), line:66:5, endln:67:16
+      |vpiDirection:1
+      |vpiName:keyCount
+      |vpiExpr:
+      \_constant: , line:66:41, endln:66:42
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (work@semaphore::try_get::keyCount)
+        |vpiParent:
+        \_io_decl: (keyCount), line:66:30, endln:66:38
+        |vpiFullName:work@semaphore::try_get::keyCount
+        |vpiActual:
+        \_int_typespec: , line:66:26, endln:66:29
+|uhdmallModules:
+\_module_inst: work@sv_and (work@sv_and), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:3:1, endln:5:10
+  |vpiParent:
+  \_design: (work@sv_top)
+  |vpiFullName:work@sv_and
+  |vpiDefName:work@sv_and
+  |vpiNet:
+  \_logic_net: (work@sv_and.a), line:3:27, endln:3:28
+    |vpiParent:
+    \_module_inst: work@sv_and (work@sv_and), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:3:1, endln:5:10
+    |vpiName:a
+    |vpiFullName:work@sv_and.a
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@sv_and.b), line:3:30, endln:3:31
+    |vpiParent:
+    \_module_inst: work@sv_and (work@sv_and), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:3:1, endln:5:10
+    |vpiName:b
+    |vpiFullName:work@sv_and.b
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@sv_and.y), line:3:46, endln:3:47
+    |vpiParent:
+    \_module_inst: work@sv_and (work@sv_and), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:3:1, endln:5:10
+    |vpiName:y
+    |vpiFullName:work@sv_and.y
+    |vpiNetType:36
+  |vpiPort:
+  \_port: (a), line:3:27, endln:3:28
+    |vpiParent:
+    \_module_inst: work@sv_and (work@sv_and), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:3:1, endln:5:10
+    |vpiName:a
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@sv_and.a.a), line:3:27, endln:3:28
+      |vpiParent:
+      \_port: (a), line:3:27, endln:3:28
+      |vpiName:a
+      |vpiFullName:work@sv_and.a.a
+      |vpiActual:
+      \_logic_net: (work@sv_and.a), line:3:27, endln:3:28
+    |vpiTypedef:
+    \_ref_typespec: (work@sv_and.a)
+      |vpiParent:
+      \_port: (a), line:3:27, endln:3:28
+      |vpiFullName:work@sv_and.a
+      |vpiActual:
+      \_logic_typespec: , line:3:21, endln:3:26
+  |vpiPort:
+  \_port: (b), line:3:30, endln:3:31
+    |vpiParent:
+    \_module_inst: work@sv_and (work@sv_and), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:3:1, endln:5:10
+    |vpiName:b
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@sv_and.b.b), line:3:30, endln:3:31
+      |vpiParent:
+      \_port: (b), line:3:30, endln:3:31
+      |vpiName:b
+      |vpiFullName:work@sv_and.b.b
+      |vpiActual:
+      \_logic_net: (work@sv_and.b), line:3:30, endln:3:31
+    |vpiTypedef:
+    \_ref_typespec: (work@sv_and.b)
+      |vpiParent:
+      \_port: (b), line:3:30, endln:3:31
+      |vpiFullName:work@sv_and.b
+      |vpiActual:
+      \_logic_typespec: , line:3:21, endln:3:26
+  |vpiPort:
+  \_port: (y), line:3:46, endln:3:47
+    |vpiParent:
+    \_module_inst: work@sv_and (work@sv_and), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:3:1, endln:5:10
+    |vpiName:y
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@sv_and.y.y), line:3:46, endln:3:47
+      |vpiParent:
+      \_port: (y), line:3:46, endln:3:47
+      |vpiName:y
+      |vpiFullName:work@sv_and.y.y
+      |vpiActual:
+      \_logic_net: (work@sv_and.y), line:3:46, endln:3:47
+    |vpiTypedef:
+    \_ref_typespec: (work@sv_and.y)
+      |vpiParent:
+      \_port: (y), line:3:46, endln:3:47
+      |vpiFullName:work@sv_and.y
+      |vpiActual:
+      \_logic_typespec: , line:3:40, endln:3:45
+  |vpiContAssign:
+  \_cont_assign: , line:4:10, endln:4:19
+    |vpiParent:
+    \_module_inst: work@sv_and (work@sv_and), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:3:1, endln:5:10
+    |vpiRhs:
+    \_operation: , line:4:14, endln:4:19
+      |vpiParent:
+      \_cont_assign: , line:4:10, endln:4:19
+      |vpiOpType:28
+      |vpiOperand:
+      \_ref_obj: (work@sv_and.a), line:4:14, endln:4:15
+        |vpiParent:
+        \_operation: , line:4:14, endln:4:19
+        |vpiName:a
+        |vpiFullName:work@sv_and.a
+        |vpiActual:
+        \_logic_net: (work@sv_and.a), line:3:27, endln:3:28
+      |vpiOperand:
+      \_ref_obj: (work@sv_and.b), line:4:18, endln:4:19
+        |vpiParent:
+        \_operation: , line:4:14, endln:4:19
+        |vpiName:b
+        |vpiFullName:work@sv_and.b
+        |vpiActual:
+        \_logic_net: (work@sv_and.b), line:3:30, endln:3:31
+    |vpiLhs:
+    \_ref_obj: (work@sv_and.y), line:4:10, endln:4:11
+      |vpiParent:
+      \_cont_assign: , line:4:10, endln:4:19
+      |vpiName:y
+      |vpiFullName:work@sv_and.y
+      |vpiActual:
+      \_logic_net: (work@sv_and.y), line:3:46, endln:3:47
+|uhdmallModules:
+\_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+  |vpiParent:
+  \_design: (work@sv_top)
+  |vpiFullName:work@sv_top
+  |vpiDefName:work@sv_top
+  |vpiNet:
+  \_logic_net: (work@sv_top.clk), line:7:27, endln:7:30
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:clk
+    |vpiFullName:work@sv_top.clk
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@sv_top.d8), line:7:50, endln:7:52
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:d8
+    |vpiFullName:work@sv_top.d8
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@sv_top.d4), line:7:72, endln:7:74
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:d4
+    |vpiFullName:work@sv_top.d4
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@sv_top.q8), line:8:34, endln:8:36
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:q8
+    |vpiFullName:work@sv_top.q8
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@sv_top.q4), line:8:57, endln:8:59
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:q4
+    |vpiFullName:work@sv_top.q4
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@sv_top.qg), line:9:39, endln:9:41
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:qg
+    |vpiFullName:work@sv_top.qg
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@sv_top.y), line:9:56, endln:9:57
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:y
+    |vpiFullName:work@sv_top.y
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@sv_top.z0), line:10:9, endln:10:11
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiTypespec:
+    \_ref_typespec: (work@sv_top.z0)
+      |vpiParent:
+      \_logic_net: (work@sv_top.z0), line:10:9, endln:10:11
+      |vpiFullName:work@sv_top.z0
+      |vpiActual:
+      \_logic_typespec: , line:10:3, endln:10:8
+    |vpiName:z0
+    |vpiFullName:work@sv_top.z0
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@sv_top.z1), line:10:13, endln:10:15
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiTypespec:
+    \_ref_typespec: (work@sv_top.z1)
+      |vpiParent:
+      \_logic_net: (work@sv_top.z1), line:10:13, endln:10:15
+      |vpiFullName:work@sv_top.z1
+      |vpiActual:
+      \_logic_typespec: , line:10:3, endln:10:8
+    |vpiName:z1
+    |vpiFullName:work@sv_top.z1
+    |vpiNetType:36
+  |vpiPort:
+  \_port: (clk), line:7:27, endln:7:30
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:clk
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@sv_top.clk.clk), line:7:27, endln:7:30
+      |vpiParent:
+      \_port: (clk), line:7:27, endln:7:30
+      |vpiName:clk
+      |vpiFullName:work@sv_top.clk.clk
+      |vpiActual:
+      \_logic_net: (work@sv_top.clk), line:7:27, endln:7:30
+    |vpiTypedef:
+    \_ref_typespec: (work@sv_top.clk)
+      |vpiParent:
+      \_port: (clk), line:7:27, endln:7:30
+      |vpiFullName:work@sv_top.clk
+      |vpiActual:
+      \_logic_typespec: , line:7:21, endln:7:26
+  |vpiPort:
+  \_port: (d8), line:7:50, endln:7:52
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:d8
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@sv_top.d8.d8), line:7:50, endln:7:52
+      |vpiParent:
+      \_port: (d8), line:7:50, endln:7:52
+      |vpiName:d8
+      |vpiFullName:work@sv_top.d8.d8
+      |vpiActual:
+      \_logic_net: (work@sv_top.d8), line:7:50, endln:7:52
+    |vpiTypedef:
+    \_ref_typespec: (work@sv_top.d8)
+      |vpiParent:
+      \_port: (d8), line:7:50, endln:7:52
+      |vpiFullName:work@sv_top.d8
+      |vpiActual:
+      \_logic_typespec: , line:7:38, endln:7:49
+  |vpiPort:
+  \_port: (d4), line:7:72, endln:7:74
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:d4
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@sv_top.d4.d4), line:7:72, endln:7:74
+      |vpiParent:
+      \_port: (d4), line:7:72, endln:7:74
+      |vpiName:d4
+      |vpiFullName:work@sv_top.d4.d4
+      |vpiActual:
+      \_logic_net: (work@sv_top.d4), line:7:72, endln:7:74
+    |vpiTypedef:
+    \_ref_typespec: (work@sv_top.d4)
+      |vpiParent:
+      \_port: (d4), line:7:72, endln:7:74
+      |vpiFullName:work@sv_top.d4
+      |vpiActual:
+      \_logic_typespec: , line:7:60, endln:7:71
+  |vpiPort:
+  \_port: (q8), line:8:34, endln:8:36
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:q8
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@sv_top.q8.q8), line:8:34, endln:8:36
+      |vpiParent:
+      \_port: (q8), line:8:34, endln:8:36
+      |vpiName:q8
+      |vpiFullName:work@sv_top.q8.q8
+      |vpiActual:
+      \_logic_net: (work@sv_top.q8), line:8:34, endln:8:36
+    |vpiTypedef:
+    \_ref_typespec: (work@sv_top.q8)
+      |vpiParent:
+      \_port: (q8), line:8:34, endln:8:36
+      |vpiFullName:work@sv_top.q8
+      |vpiActual:
+      \_logic_typespec: , line:8:22, endln:8:33
+  |vpiPort:
+  \_port: (q4), line:8:57, endln:8:59
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:q4
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@sv_top.q4.q4), line:8:57, endln:8:59
+      |vpiParent:
+      \_port: (q4), line:8:57, endln:8:59
+      |vpiName:q4
+      |vpiFullName:work@sv_top.q4.q4
+      |vpiActual:
+      \_logic_net: (work@sv_top.q4), line:8:57, endln:8:59
+    |vpiTypedef:
+    \_ref_typespec: (work@sv_top.q4)
+      |vpiParent:
+      \_port: (q4), line:8:57, endln:8:59
+      |vpiFullName:work@sv_top.q4
+      |vpiActual:
+      \_logic_typespec: , line:8:45, endln:8:56
+  |vpiPort:
+  \_port: (qg), line:9:39, endln:9:41
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:qg
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@sv_top.qg.qg), line:9:39, endln:9:41
+      |vpiParent:
+      \_port: (qg), line:9:39, endln:9:41
+      |vpiName:qg
+      |vpiFullName:work@sv_top.qg.qg
+      |vpiActual:
+      \_logic_net: (work@sv_top.qg), line:9:39, endln:9:41
+    |vpiTypedef:
+    \_ref_typespec: (work@sv_top.qg)
+      |vpiParent:
+      \_port: (qg), line:9:39, endln:9:41
+      |vpiFullName:work@sv_top.qg
+      |vpiActual:
+      \_logic_typespec: , line:9:22, endln:9:38
+  |vpiPort:
+  \_port: (y), line:9:56, endln:9:57
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:y
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@sv_top.y.y), line:9:56, endln:9:57
+      |vpiParent:
+      \_port: (y), line:9:56, endln:9:57
+      |vpiName:y
+      |vpiFullName:work@sv_top.y.y
+      |vpiActual:
+      \_logic_net: (work@sv_top.y), line:9:56, endln:9:57
+    |vpiTypedef:
+    \_ref_typespec: (work@sv_top.y)
+      |vpiParent:
+      \_port: (y), line:9:56, endln:9:57
+      |vpiFullName:work@sv_top.y
+      |vpiActual:
+      \_logic_typespec: , line:9:50, endln:9:55
+  |vpiRefModule:
+  \_ref_module: work@vreg (u_named), line:11:17, endln:11:24
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:u_named
+    |vpiDefName:work@vreg
+    |vpiPort:
+    \_port: (clk), line:11:26, endln:11:35
+      |vpiParent:
+      \_ref_module: work@vreg (u_named), line:11:17, endln:11:24
+      |vpiName:clk
+      |vpiHighConn:
+      \_ref_obj: (work@sv_top.u_named.clk.clk), line:11:31, endln:11:34
+        |vpiParent:
+        \_port: (clk), line:11:26, endln:11:35
+        |vpiName:clk
+        |vpiFullName:work@sv_top.u_named.clk.clk
+        |vpiActual:
+        \_logic_net: (work@sv_top.clk), line:7:27, endln:7:30
+    |vpiPort:
+    \_port: (d), line:11:37, endln:11:43
+      |vpiParent:
+      \_ref_module: work@vreg (u_named), line:11:17, endln:11:24
+      |vpiName:d
+      |vpiHighConn:
+      \_ref_obj: (work@sv_top.u_named.d.d8), line:11:40, endln:11:42
+        |vpiParent:
+        \_port: (d), line:11:37, endln:11:43
+        |vpiName:d8
+        |vpiFullName:work@sv_top.u_named.d.d8
+        |vpiActual:
+        \_logic_net: (work@sv_top.d8), line:7:50, endln:7:52
+    |vpiPort:
+    \_port: (q), line:11:45, endln:11:51
+      |vpiParent:
+      \_ref_module: work@vreg (u_named), line:11:17, endln:11:24
+      |vpiName:q
+      |vpiHighConn:
+      \_ref_obj: (work@sv_top.u_named.q.q8), line:11:48, endln:11:50
+        |vpiParent:
+        \_port: (q), line:11:45, endln:11:51
+        |vpiName:q8
+        |vpiFullName:work@sv_top.u_named.q.q8
+        |vpiActual:
+        \_logic_net: (work@sv_top.q8), line:8:34, endln:8:36
+    |vpiPort:
+    \_port: (z), line:11:53, endln:11:59
+      |vpiParent:
+      \_ref_module: work@vreg (u_named), line:11:17, endln:11:24
+      |vpiName:z
+      |vpiHighConn:
+      \_ref_obj: (work@sv_top.u_named.z.z0), line:11:56, endln:11:58
+        |vpiParent:
+        \_port: (z), line:11:53, endln:11:59
+        |vpiName:z0
+        |vpiFullName:work@sv_top.u_named.z.z0
+        |vpiActual:
+        \_logic_net: (work@sv_top.z0), line:10:9, endln:10:11
+  |vpiRefModule:
+  \_ref_module: work@sv_and (u_and), line:16:10, endln:16:15
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:u_and
+    |vpiDefName:work@sv_and
+    |vpiActual:
+    \_module_inst: work@sv_and (work@sv_and), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:3:1, endln:5:10
+    |vpiPort:
+    \_port: (a), line:16:17, endln:16:23
+      |vpiParent:
+      \_ref_module: work@sv_and (u_and), line:16:10, endln:16:15
+      |vpiName:a
+      |vpiHighConn:
+      \_ref_obj: (work@sv_top.u_and.a.z0), line:16:20, endln:16:22
+        |vpiParent:
+        \_port: (a), line:16:17, endln:16:23
+        |vpiName:z0
+        |vpiFullName:work@sv_top.u_and.a.z0
+        |vpiActual:
+        \_logic_net: (work@sv_top.z0), line:10:9, endln:10:11
+    |vpiPort:
+    \_port: (b), line:16:25, endln:16:31
+      |vpiParent:
+      \_ref_module: work@sv_and (u_and), line:16:10, endln:16:15
+      |vpiName:b
+      |vpiHighConn:
+      \_ref_obj: (work@sv_top.u_and.b.z1), line:16:28, endln:16:30
+        |vpiParent:
+        \_port: (b), line:16:25, endln:16:31
+        |vpiName:z1
+        |vpiFullName:work@sv_top.u_and.b.z1
+        |vpiActual:
+        \_logic_net: (work@sv_top.z1), line:10:13, endln:10:15
+    |vpiPort:
+    \_port: (y), line:16:33, endln:16:38
+      |vpiParent:
+      \_ref_module: work@sv_and (u_and), line:16:10, endln:16:15
+      |vpiName:y
+      |vpiHighConn:
+      \_ref_obj: (work@sv_top.u_and.y.y), line:16:36, endln:16:37
+        |vpiParent:
+        \_port: (y), line:16:33, endln:16:38
+        |vpiName:y
+        |vpiFullName:work@sv_top.u_and.y.y
+        |vpiActual:
+        \_logic_net: (work@sv_top.y), line:9:56, endln:9:57
+  |vpiGenStmt:
+  \_gen_for: 
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiForInitStmt:
+    \_assignment: , line:13:8, endln:13:20
+      |vpiParent:
+      \_gen_for: 
+      |vpiRhs:
+      \_constant: , line:13:19, endln:13:20
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiLhs:
+      \_int_var: (work@sv_top.i), line:13:15, endln:13:16
+        |vpiParent:
+        \_assignment: , line:13:8, endln:13:20
+        |vpiTypespec:
+        \_ref_typespec: (work@sv_top.i)
+          |vpiParent:
+          \_int_var: (work@sv_top.i), line:13:15, endln:13:16
+          |vpiFullName:work@sv_top.i
+          |vpiActual:
+          \_int_typespec: , line:13:15, endln:13:16
+        |vpiName:i
+        |vpiFullName:work@sv_top.i
+        |vpiSigned:1
+    |vpiCondition:
+    \_operation: , line:13:22, endln:13:27
+      |vpiParent:
+      \_gen_for: 
+      |vpiOpType:20
+      |vpiOperand:
+      \_ref_obj: (work@sv_top.i), line:13:22, endln:13:23
+        |vpiParent:
+        \_operation: , line:13:22, endln:13:27
+        |vpiName:i
+        |vpiFullName:work@sv_top.i
+        |vpiActual:
+        \_int_var: (work@sv_top.i), line:13:15, endln:13:16
+      |vpiOperand:
+      \_constant: , line:13:26, endln:13:27
+        |vpiParent:
+        \_operation: , line:13:22, endln:13:27
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+    |vpiForIncStmt:
+    \_operation: , line:13:29, endln:13:30
+      |vpiParent:
+      \_gen_for: 
+      |vpiOpType:62
+      |vpiOperand:
+      \_ref_obj: (work@sv_top.i)
+        |vpiParent:
+        \_gen_for: 
+        |vpiName:i
+        |vpiFullName:work@sv_top.i
+        |vpiActual:
+        \_int_var: (work@sv_top.i), line:13:15, endln:13:16
+    |vpiStmt:
+    \_named_begin: (work@sv_top.g)
+      |vpiParent:
+      \_gen_for: 
+      |vpiName:g
+      |vpiFullName:work@sv_top.g
+      |vpiStmt:
+      \_ref_module: work@vreg (u), line:14:19, endln:14:20
+        |vpiParent:
+        \_named_begin: (work@sv_top.g)
+        |vpiName:u
+        |vpiDefName:work@vreg
+        |vpiPort:
+        \_port: (clk), line:14:22, endln:14:31
+          |vpiParent:
+          \_ref_module: work@vreg (u), line:14:19, endln:14:20
+          |vpiName:clk
+          |vpiHighConn:
+          \_ref_obj: (work@sv_top.g.u.clk.clk), line:14:27, endln:14:30
+            |vpiParent:
+            \_port: (clk), line:14:22, endln:14:31
+            |vpiName:clk
+            |vpiFullName:work@sv_top.g.u.clk.clk
+        |vpiPort:
+        \_port: (d), line:14:33, endln:14:39
+          |vpiParent:
+          \_ref_module: work@vreg (u), line:14:19, endln:14:20
+          |vpiName:d
+          |vpiHighConn:
+          \_ref_obj: (work@sv_top.g.u.d.d4), line:14:36, endln:14:38
+            |vpiParent:
+            \_port: (d), line:14:33, endln:14:39
+            |vpiName:d4
+            |vpiFullName:work@sv_top.g.u.d.d4
+        |vpiPort:
+        \_port: (q), line:14:41, endln:14:50
+          |vpiParent:
+          \_ref_module: work@vreg (u), line:14:19, endln:14:20
+          |vpiName:q
+          |vpiHighConn:
+          \_bit_select: (work@sv_top.g.u.qg), line:14:47, endln:14:48
+            |vpiParent:
+            \_port: (q), line:14:41, endln:14:50
+            |vpiName:qg
+            |vpiFullName:work@sv_top.g.u.qg
+            |vpiIndex:
+            \_ref_obj: (work@sv_top.g.u.i), line:14:47, endln:14:48
+              |vpiParent:
+              \_bit_select: (work@sv_top.g.u.qg), line:14:47, endln:14:48
+              |vpiName:i
+              |vpiFullName:work@sv_top.g.u.i
+        |vpiPort:
+        \_port: , line:14:52, endln:14:56
+          |vpiParent:
+          \_ref_module: work@vreg (u), line:14:19, endln:14:20
+|uhdmallModules:
+\_module_inst: work@vreg (work@vreg), file:${SURELOG_DIR}/tests/VhdlMixed/vreg.vhd, line:6:1, endln:12:12
+  |vpiParent:
+  \_design: (work@sv_top)
+  |vpiName:work@vreg
+  |vpiParameter:
+  \_parameter: (work@vreg.w), line:7:12, endln:7:13
+    |vpiParent:
+    \_module_inst: work@vreg (work@vreg), file:${SURELOG_DIR}/tests/VhdlMixed/vreg.vhd, line:6:1, endln:12:12
+    |vpiTypespec:
+    \_ref_typespec: (work@vreg.w.natural)
+      |vpiParent:
+      \_parameter: (work@vreg.w), line:7:12, endln:7:13
+      |vpiName:natural
+      |vpiFullName:work@vreg.w.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vpiName:w
+    |vpiFullName:work@vreg.w
+  |vpiParamAssign:
+  \_param_assign: , line:7:12, endln:7:13
+    |vpiParent:
+    \_module_inst: work@vreg (work@vreg), file:${SURELOG_DIR}/tests/VhdlMixed/vreg.vhd, line:6:1, endln:12:12
+    |vpiRhs:
+    \_constant: , line:7:27, endln:7:28
+      |vpiParent:
+      \_param_assign: , line:7:12, endln:7:13
+      |vpiDecompile:4
+      |vpiSize:32
+      |UINT:4
+      |vpiConstType:9
+    |vpiLhs:
+    \_parameter: (work@vreg.w), line:7:12, endln:7:13
+  |vpiTypedef:
+  \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
+    |vpiParent:
+    \_module_inst: work@vreg (work@vreg), file:${SURELOG_DIR}/tests/VhdlMixed/vreg.vhd, line:6:1, endln:12:12
+    |vpiName:std_logic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:9:36, endln:9:50
+      |vpiParent:
+      \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
+      |vpiLeftRange:
+      \_constant: , line:9:36, endln:9:41
+        |vpiParent:
+        \_range: , line:9:36, endln:9:50
+        |vpiDecompile:3
+        |vpiSize:32
+        |UINT:3
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:9:49, endln:9:50
+        |vpiParent:
+        \_range: , line:9:36, endln:9:50
+        |vpiDecompile:0
+        |vpiSize:32
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
+    |vpiParent:
+    \_module_inst: work@vreg (work@vreg), file:${SURELOG_DIR}/tests/VhdlMixed/vreg.vhd, line:6:1, endln:12:12
+    |vpiName:std_logic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:10:36, endln:10:50
+      |vpiParent:
+      \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
+      |vpiLeftRange:
+      \_constant: , line:10:36, endln:10:41
+        |vpiParent:
+        \_range: , line:10:36, endln:10:50
+        |vpiDecompile:3
+        |vpiSize:32
+        |UINT:3
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:10:49, endln:10:50
+        |vpiParent:
+        \_range: , line:10:36, endln:10:50
+        |vpiDecompile:0
+        |vpiSize:32
+        |UINT:0
+        |vpiConstType:9
+  |vpiDefName:work@vreg
+  |vpiLibrary:work
+  |vpiNet:
+  \_logic_net: (work@vreg.clk), line:8:9, endln:8:12
+    |vpiParent:
+    \_module_inst: work@vreg (work@vreg), file:${SURELOG_DIR}/tests/VhdlMixed/vreg.vhd, line:6:1, endln:12:12
+    |vpiTypespec:
+    \_ref_typespec: (work@vreg.clk.std_logic)
+      |vpiParent:
+      \_logic_net: (work@vreg.clk), line:8:9, endln:8:12
+      |vpiName:std_logic
+      |vpiFullName:work@vreg.clk.std_logic
+      |vpiActual:
+      \_logic_typespec: (std_logic)
+    |vpiName:clk
+    |vpiFullName:work@vreg.clk
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@vreg.d), line:9:9, endln:9:10
+    |vpiParent:
+    \_module_inst: work@vreg (work@vreg), file:${SURELOG_DIR}/tests/VhdlMixed/vreg.vhd, line:6:1, endln:12:12
+    |vpiTypespec:
+    \_ref_typespec: (work@vreg.d.std_logic_vector)
+      |vpiParent:
+      \_logic_net: (work@vreg.d), line:9:9, endln:9:10
+      |vpiName:std_logic_vector
+      |vpiFullName:work@vreg.d.std_logic_vector
+      |vpiActual:
+      \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
+    |vpiName:d
+    |vpiFullName:work@vreg.d
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@vreg.q), line:10:9, endln:10:10
+    |vpiParent:
+    \_module_inst: work@vreg (work@vreg), file:${SURELOG_DIR}/tests/VhdlMixed/vreg.vhd, line:6:1, endln:12:12
+    |vpiTypespec:
+    \_ref_typespec: (work@vreg.q.std_logic_vector)
+      |vpiParent:
+      \_logic_net: (work@vreg.q), line:10:9, endln:10:10
+      |vpiName:std_logic_vector
+      |vpiFullName:work@vreg.q.std_logic_vector
+      |vpiActual:
+      \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
+    |vpiName:q
+    |vpiFullName:work@vreg.q
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@vreg.z), line:11:9, endln:11:10
+    |vpiParent:
+    \_module_inst: work@vreg (work@vreg), file:${SURELOG_DIR}/tests/VhdlMixed/vreg.vhd, line:6:1, endln:12:12
+    |vpiTypespec:
+    \_ref_typespec: (work@vreg.z.std_logic)
+      |vpiParent:
+      \_logic_net: (work@vreg.z), line:11:9, endln:11:10
+      |vpiName:std_logic
+      |vpiFullName:work@vreg.z.std_logic
+      |vpiActual:
+      \_logic_typespec: (std_logic)
+    |vpiName:z
+    |vpiFullName:work@vreg.z
+    |vpiNetType:36
+  |vpiLanguage:1
+  |vhpiLibLogicalNameP:work
+  |vpiPort:
+  \_port: (clk), line:8:9, endln:8:12
+    |vpiParent:
+    \_module_inst: work@vreg (work@vreg), file:${SURELOG_DIR}/tests/VhdlMixed/vreg.vhd, line:6:1, endln:12:12
+    |vpiName:clk
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@vreg.clk), line:8:9, endln:8:12
+      |vpiParent:
+      \_port: (clk), line:8:9, endln:8:12
+      |vpiName:clk
+      |vpiFullName:work@vreg.clk
+      |vpiActual:
+      \_logic_net: (work@vreg.clk), line:8:9, endln:8:12
+    |vpiTypedef:
+    \_ref_typespec: (work@vreg.clk.std_logic)
+      |vpiParent:
+      \_port: (clk), line:8:9, endln:8:12
+      |vpiName:std_logic
+      |vpiFullName:work@vreg.clk.std_logic
+      |vpiActual:
+      \_logic_typespec: (std_logic)
+    |vhpiModeP:1001
+  |vpiPort:
+  \_port: (d), line:9:9, endln:9:10
+    |vpiParent:
+    \_module_inst: work@vreg (work@vreg), file:${SURELOG_DIR}/tests/VhdlMixed/vreg.vhd, line:6:1, endln:12:12
+    |vpiName:d
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@vreg.d), line:9:9, endln:9:10
+      |vpiParent:
+      \_port: (d), line:9:9, endln:9:10
+      |vpiName:d
+      |vpiFullName:work@vreg.d
+      |vpiActual:
+      \_logic_net: (work@vreg.d), line:9:9, endln:9:10
+    |vpiTypedef:
+    \_ref_typespec: (work@vreg.d.std_logic_vector)
+      |vpiParent:
+      \_port: (d), line:9:9, endln:9:10
+      |vpiName:std_logic_vector
+      |vpiFullName:work@vreg.d.std_logic_vector
+      |vpiActual:
+      \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
+    |vhpiModeP:1001
+  |vpiPort:
+  \_port: (q), line:10:9, endln:10:10
+    |vpiParent:
+    \_module_inst: work@vreg (work@vreg), file:${SURELOG_DIR}/tests/VhdlMixed/vreg.vhd, line:6:1, endln:12:12
+    |vpiName:q
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@vreg.q), line:10:9, endln:10:10
+      |vpiParent:
+      \_port: (q), line:10:9, endln:10:10
+      |vpiName:q
+      |vpiFullName:work@vreg.q
+      |vpiActual:
+      \_logic_net: (work@vreg.q), line:10:9, endln:10:10
+    |vpiTypedef:
+    \_ref_typespec: (work@vreg.q.std_logic_vector)
+      |vpiParent:
+      \_port: (q), line:10:9, endln:10:10
+      |vpiName:std_logic_vector
+      |vpiFullName:work@vreg.q.std_logic_vector
+      |vpiActual:
+      \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (z), line:11:9, endln:11:10
+    |vpiParent:
+    \_module_inst: work@vreg (work@vreg), file:${SURELOG_DIR}/tests/VhdlMixed/vreg.vhd, line:6:1, endln:12:12
+    |vpiName:z
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@vreg.z), line:11:9, endln:11:10
+      |vpiParent:
+      \_port: (z), line:11:9, endln:11:10
+      |vpiName:z
+      |vpiFullName:work@vreg.z
+      |vpiActual:
+      \_logic_net: (work@vreg.z), line:11:9, endln:11:10
+    |vpiTypedef:
+    \_ref_typespec: (work@vreg.z.std_logic)
+      |vpiParent:
+      \_port: (z), line:11:9, endln:11:10
+      |vpiName:std_logic
+      |vpiFullName:work@vreg.z.std_logic
+      |vpiActual:
+      \_logic_typespec: (std_logic)
+    |vhpiModeP:1002
+  |vpiProcess:
+  \_always: , line:16:3, endln:21:15
+    |vpiParent:
+    \_module_inst: work@vreg (work@vreg), file:${SURELOG_DIR}/tests/VhdlMixed/vreg.vhd, line:6:1, endln:12:12
+    |vpiStmt:
+    \_event_control: , line:16:11, endln:16:14
+      |vpiParent:
+      \_always: , line:16:3, endln:21:15
+      |vpiCondition:
+      \_ref_obj: (work@vreg.clk), line:16:11, endln:16:14
+        |vpiParent:
+        \_event_control: , line:16:11, endln:16:14
+        |vpiName:clk
+        |vpiFullName:work@vreg.clk
+        |vpiActual:
+        \_logic_net: (work@vreg.clk), line:8:9, endln:8:12
+      |vpiStmt:
+      \_begin: (work@vreg), line:16:3, endln:21:15
+        |vpiParent:
+        \_event_control: , line:16:11, endln:16:14
+        |vpiFullName:work@vreg
+        |vpiStmt:
+        \_if_stmt: , line:18:5, endln:20:12
+          |vpiParent:
+          \_begin: (work@vreg), line:16:3, endln:21:15
+          |vpiCondition:
+          \_func_call: (rising_edge), line:18:8, endln:18:24
+            |vpiParent:
+            \_if_stmt: , line:18:5, endln:20:12
+            |vpiArgument:
+            \_ref_obj: (work@vreg.clk), line:18:20, endln:18:23
+              |vpiParent:
+              \_func_call: (rising_edge), line:18:8, endln:18:24
+              |vpiName:clk
+              |vpiFullName:work@vreg.clk
+              |vpiActual:
+              \_logic_net: (work@vreg.clk), line:8:9, endln:8:12
+            |vpiName:rising_edge
+          |vpiStmt:
+          \_begin: (work@vreg), line:19:7, endln:19:14
+            |vpiParent:
+            \_if_stmt: , line:18:5, endln:20:12
+            |vpiFullName:work@vreg
+            |vpiStmt:
+            \_assignment: , line:19:7, endln:19:14
+              |vpiParent:
+              \_begin: (work@vreg), line:19:7, endln:19:14
+              |vpiOpType:82
+              |vpiRhs:
+              \_ref_obj: (work@vreg.d), line:19:12, endln:19:13
+                |vpiParent:
+                \_assignment: , line:19:7, endln:19:14
+                |vpiName:d
+                |vpiFullName:work@vreg.d
+                |vpiActual:
+                \_logic_net: (work@vreg.d), line:9:9, endln:9:10
+              |vpiLhs:
+              \_ref_obj: (work@vreg.q), line:19:7, endln:19:8
+                |vpiParent:
+                \_assignment: , line:19:7, endln:19:14
+                |vpiName:q
+                |vpiFullName:work@vreg.q
+                |vpiActual:
+                \_logic_net: (work@vreg.q), line:10:9, endln:10:10
+    |vpiAlwaysType:1
+  |vpiContAssign:
+  \_cont_assign: , line:22:3, endln:22:18
+    |vpiParent:
+    \_module_inst: work@vreg (work@vreg), file:${SURELOG_DIR}/tests/VhdlMixed/vreg.vhd, line:6:1, endln:12:12
+    |vpiRhs:
+    \_ref_obj: (work@vreg.reset_val), line:22:8, endln:22:17
+      |vpiParent:
+      \_cont_assign: , line:22:3, endln:22:18
+      |vpiName:reset_val
+      |vpiFullName:work@vreg.reset_val
+      |vpiActual:
+      \_parameter: (work@mix_pkg.reset_val), line:5:12, endln:5:21
+    |vpiLhs:
+    \_ref_obj: (work@vreg.z), line:22:3, endln:22:4
+      |vpiParent:
+      \_cont_assign: , line:22:3, endln:22:18
+      |vpiName:z
+      |vpiFullName:work@vreg.z
+      |vpiActual:
+      \_logic_net: (work@vreg.z), line:11:9, endln:11:10
+  |vpiArchitectureName:rtl
+|vpiTypedef:
+\_logic_typespec: (std_logic)
+  |vpiParent:
+  \_design: (work@sv_top)
+  |vpiName:std_logic
+|vpiTypedef:
+\_int_typespec: (natural)
+  |vpiParent:
+  \_design: (work@sv_top)
+  |vpiName:natural
+  |vpiSigned:1
+|vpiTypedef:
+\_logic_typespec: (std_logic_vector)
+  |vpiParent:
+  \_design: (work@sv_top)
+  |vpiName:std_logic_vector
+  |vpiVector:1
+|uhdmtopModules:
+\_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+  |vpiParent:
+  \_design: (work@sv_top)
+  |vpiName:work@sv_top
+  |vpiVariables:
+  \_logic_var: (work@sv_top.z0), line:10:9, endln:10:11
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiTypespec:
+    \_ref_typespec: (work@sv_top.z0)
+      |vpiParent:
+      \_logic_var: (work@sv_top.z0), line:10:9, endln:10:11
+      |vpiFullName:work@sv_top.z0
+      |vpiActual:
+      \_logic_typespec: , line:10:3, endln:10:8
+    |vpiName:z0
+    |vpiFullName:work@sv_top.z0
+    |vpiVisibility:1
+  |vpiVariables:
+  \_logic_var: (work@sv_top.z1), line:10:13, endln:10:15
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiTypespec:
+    \_ref_typespec: (work@sv_top.z1)
+      |vpiParent:
+      \_logic_var: (work@sv_top.z1), line:10:13, endln:10:15
+      |vpiFullName:work@sv_top.z1
+      |vpiActual:
+      \_logic_typespec: , line:10:3, endln:10:8
+    |vpiName:z1
+    |vpiFullName:work@sv_top.z1
+    |vpiVisibility:1
+  |vpiDefName:work@sv_top
+  |vpiTop:1
+  |vpiNet:
+  \_logic_net: (work@sv_top.clk), line:7:27, endln:7:30
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiTypespec:
+    \_ref_typespec: (work@sv_top.clk)
+      |vpiParent:
+      \_logic_net: (work@sv_top.clk), line:7:27, endln:7:30
+      |vpiFullName:work@sv_top.clk
+      |vpiActual:
+      \_logic_typespec: , line:7:21, endln:7:26
+    |vpiName:clk
+    |vpiFullName:work@sv_top.clk
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@sv_top.d8), line:7:50, endln:7:52
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiTypespec:
+    \_ref_typespec: (work@sv_top.d8)
+      |vpiParent:
+      \_logic_net: (work@sv_top.d8), line:7:50, endln:7:52
+      |vpiFullName:work@sv_top.d8
+      |vpiActual:
+      \_logic_typespec: , line:7:38, endln:7:49
+    |vpiName:d8
+    |vpiFullName:work@sv_top.d8
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@sv_top.d4), line:7:72, endln:7:74
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiTypespec:
+    \_ref_typespec: (work@sv_top.d4)
+      |vpiParent:
+      \_logic_net: (work@sv_top.d4), line:7:72, endln:7:74
+      |vpiFullName:work@sv_top.d4
+      |vpiActual:
+      \_logic_typespec: , line:7:60, endln:7:71
+    |vpiName:d4
+    |vpiFullName:work@sv_top.d4
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@sv_top.q8), line:8:34, endln:8:36
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiTypespec:
+    \_ref_typespec: (work@sv_top.q8)
+      |vpiParent:
+      \_logic_net: (work@sv_top.q8), line:8:34, endln:8:36
+      |vpiFullName:work@sv_top.q8
+      |vpiActual:
+      \_logic_typespec: , line:8:22, endln:8:33
+    |vpiName:q8
+    |vpiFullName:work@sv_top.q8
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@sv_top.q4), line:8:57, endln:8:59
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiTypespec:
+    \_ref_typespec: (work@sv_top.q4)
+      |vpiParent:
+      \_logic_net: (work@sv_top.q4), line:8:57, endln:8:59
+      |vpiFullName:work@sv_top.q4
+      |vpiActual:
+      \_logic_typespec: , line:8:45, endln:8:56
+    |vpiName:q4
+    |vpiFullName:work@sv_top.q4
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@sv_top.qg), line:9:39, endln:9:41
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiTypespec:
+    \_ref_typespec: (work@sv_top.qg)
+      |vpiParent:
+      \_logic_net: (work@sv_top.qg), line:9:39, endln:9:41
+      |vpiFullName:work@sv_top.qg
+      |vpiActual:
+      \_logic_typespec: , line:9:22, endln:9:38
+    |vpiName:qg
+    |vpiFullName:work@sv_top.qg
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@sv_top.y), line:9:56, endln:9:57
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiTypespec:
+    \_ref_typespec: (work@sv_top.y)
+      |vpiParent:
+      \_logic_net: (work@sv_top.y), line:9:56, endln:9:57
+      |vpiFullName:work@sv_top.y
+      |vpiActual:
+      \_logic_typespec: , line:9:50, endln:9:55
+    |vpiName:y
+    |vpiFullName:work@sv_top.y
+    |vpiNetType:36
+  |vpiTopModule:1
+  |vpiPort:
+  \_port: (clk), line:7:27, endln:7:30
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:clk
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@sv_top.clk), line:7:27, endln:7:30
+      |vpiParent:
+      \_port: (clk), line:7:27, endln:7:30
+      |vpiName:clk
+      |vpiFullName:work@sv_top.clk
+      |vpiActual:
+      \_logic_net: (work@sv_top.clk), line:7:27, endln:7:30
+    |vpiTypedef:
+    \_ref_typespec: (work@sv_top.clk)
+      |vpiParent:
+      \_port: (clk), line:7:27, endln:7:30
+      |vpiFullName:work@sv_top.clk
+      |vpiActual:
+      \_logic_typespec: , line:7:21, endln:7:26
+    |vpiInstance:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+  |vpiPort:
+  \_port: (d8), line:7:50, endln:7:52
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:d8
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@sv_top.d8), line:7:50, endln:7:52
+      |vpiParent:
+      \_port: (d8), line:7:50, endln:7:52
+      |vpiName:d8
+      |vpiFullName:work@sv_top.d8
+      |vpiActual:
+      \_logic_net: (work@sv_top.d8), line:7:50, endln:7:52
+    |vpiTypedef:
+    \_ref_typespec: (work@sv_top.d8)
+      |vpiParent:
+      \_port: (d8), line:7:50, endln:7:52
+      |vpiFullName:work@sv_top.d8
+      |vpiActual:
+      \_logic_typespec: , line:7:38, endln:7:49
+    |vpiInstance:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+  |vpiPort:
+  \_port: (d4), line:7:72, endln:7:74
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:d4
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@sv_top.d4), line:7:72, endln:7:74
+      |vpiParent:
+      \_port: (d4), line:7:72, endln:7:74
+      |vpiName:d4
+      |vpiFullName:work@sv_top.d4
+      |vpiActual:
+      \_logic_net: (work@sv_top.d4), line:7:72, endln:7:74
+    |vpiTypedef:
+    \_ref_typespec: (work@sv_top.d4)
+      |vpiParent:
+      \_port: (d4), line:7:72, endln:7:74
+      |vpiFullName:work@sv_top.d4
+      |vpiActual:
+      \_logic_typespec: , line:7:60, endln:7:71
+    |vpiInstance:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+  |vpiPort:
+  \_port: (q8), line:8:34, endln:8:36
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:q8
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@sv_top.q8), line:8:34, endln:8:36
+      |vpiParent:
+      \_port: (q8), line:8:34, endln:8:36
+      |vpiName:q8
+      |vpiFullName:work@sv_top.q8
+      |vpiActual:
+      \_logic_net: (work@sv_top.q8), line:8:34, endln:8:36
+    |vpiTypedef:
+    \_ref_typespec: (work@sv_top.q8)
+      |vpiParent:
+      \_port: (q8), line:8:34, endln:8:36
+      |vpiFullName:work@sv_top.q8
+      |vpiActual:
+      \_logic_typespec: , line:8:22, endln:8:33
+    |vpiInstance:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+  |vpiPort:
+  \_port: (q4), line:8:57, endln:8:59
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:q4
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@sv_top.q4), line:8:57, endln:8:59
+      |vpiParent:
+      \_port: (q4), line:8:57, endln:8:59
+      |vpiName:q4
+      |vpiFullName:work@sv_top.q4
+      |vpiActual:
+      \_logic_net: (work@sv_top.q4), line:8:57, endln:8:59
+    |vpiTypedef:
+    \_ref_typespec: (work@sv_top.q4)
+      |vpiParent:
+      \_port: (q4), line:8:57, endln:8:59
+      |vpiFullName:work@sv_top.q4
+      |vpiActual:
+      \_logic_typespec: , line:8:45, endln:8:56
+    |vpiInstance:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+  |vpiPort:
+  \_port: (qg), line:9:39, endln:9:41
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:qg
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@sv_top.qg), line:9:39, endln:9:41
+      |vpiParent:
+      \_port: (qg), line:9:39, endln:9:41
+      |vpiName:qg
+      |vpiFullName:work@sv_top.qg
+      |vpiActual:
+      \_logic_net: (work@sv_top.qg), line:9:39, endln:9:41
+    |vpiTypedef:
+    \_ref_typespec: (work@sv_top.qg)
+      |vpiParent:
+      \_port: (qg), line:9:39, endln:9:41
+      |vpiFullName:work@sv_top.qg
+      |vpiActual:
+      \_logic_typespec: , line:9:22, endln:9:38
+    |vpiInstance:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+  |vpiPort:
+  \_port: (y), line:9:56, endln:9:57
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:y
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@sv_top.y), line:9:56, endln:9:57
+      |vpiParent:
+      \_port: (y), line:9:56, endln:9:57
+      |vpiName:y
+      |vpiFullName:work@sv_top.y
+      |vpiActual:
+      \_logic_net: (work@sv_top.y), line:9:56, endln:9:57
+    |vpiTypedef:
+    \_ref_typespec: (work@sv_top.y)
+      |vpiParent:
+      \_port: (y), line:9:56, endln:9:57
+      |vpiFullName:work@sv_top.y
+      |vpiActual:
+      \_logic_typespec: , line:9:50, endln:9:55
+    |vpiInstance:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+  |vpiModule:
+  \_module_inst: work@vreg (work@sv_top.u_named), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:11:3, endln:11:61
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:u_named
+    |vpiFullName:work@sv_top.u_named
+    |vpiParameter:
+    \_parameter: (work@sv_top.u_named.w), line:7:12, endln:7:13
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_named), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:11:3, endln:11:61
+      |vpiTypespec:
+      \_ref_typespec: (work@sv_top.u_named.w.natural)
+        |vpiParent:
+        \_parameter: (work@sv_top.u_named.w), line:7:12, endln:7:13
+        |vpiName:natural
+        |vpiFullName:work@sv_top.u_named.w.natural
+        |vpiActual:
+        \_int_typespec: (natural)
+      |vpiName:w
+      |vpiFullName:work@sv_top.u_named.w
+    |vpiParamAssign:
+    \_param_assign: , line:7:12, endln:7:13
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_named), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:11:3, endln:11:61
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:7:12, endln:7:13
+        |vpiParent:
+        \_param_assign: , line:7:12, endln:7:13
+        |vpiDecompile:8
+        |vpiSize:32
+        |UINT:8
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@sv_top.u_named.w), line:7:12, endln:7:13
+    |vpiTypedef:
+    \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_named), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:11:3, endln:11:61
+      |vpiName:std_logic_vector
+      |vpiVector:1
+      |vpiRange:
+      \_range: , line:9:36, endln:9:50
+        |vpiParent:
+        \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
+        |vpiLeftRange:
+        \_constant: , line:9:36, endln:9:41
+          |vpiParent:
+          \_range: , line:9:36, endln:9:50
+          |vpiDecompile:7
+          |vpiSize:32
+          |UINT:7
+          |vpiConstType:9
+        |vpiRightRange:
+        \_constant: , line:9:49, endln:9:50
+          |vpiParent:
+          \_range: , line:9:36, endln:9:50
+          |vpiDecompile:0
+          |vpiSize:32
+          |UINT:0
+          |vpiConstType:9
+    |vpiTypedef:
+    \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_named), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:11:3, endln:11:61
+      |vpiName:std_logic_vector
+      |vpiVector:1
+      |vpiRange:
+      \_range: , line:10:36, endln:10:50
+        |vpiParent:
+        \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
+        |vpiLeftRange:
+        \_constant: , line:10:36, endln:10:41
+          |vpiParent:
+          \_range: , line:10:36, endln:10:50
+          |vpiDecompile:7
+          |vpiSize:32
+          |UINT:7
+          |vpiConstType:9
+        |vpiRightRange:
+        \_constant: , line:10:49, endln:10:50
+          |vpiParent:
+          \_range: , line:10:36, endln:10:50
+          |vpiDecompile:0
+          |vpiSize:32
+          |UINT:0
+          |vpiConstType:9
+    |vpiDefName:work@vreg
+    |vpiLibrary:work
+    |vpiNet:
+    \_logic_net: (work@sv_top.u_named.clk), line:8:9, endln:8:12
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_named), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:11:3, endln:11:61
+      |vpiTypespec:
+      \_ref_typespec: (work@sv_top.u_named.clk.std_logic)
+        |vpiParent:
+        \_logic_net: (work@sv_top.u_named.clk), line:8:9, endln:8:12
+        |vpiName:std_logic
+        |vpiFullName:work@sv_top.u_named.clk.std_logic
+        |vpiActual:
+        \_logic_typespec: (std_logic)
+      |vpiName:clk
+      |vpiFullName:work@sv_top.u_named.clk
+      |vpiNetType:36
+    |vpiNet:
+    \_logic_net: (work@sv_top.u_named.d), line:9:9, endln:9:10
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_named), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:11:3, endln:11:61
+      |vpiTypespec:
+      \_ref_typespec: (work@sv_top.u_named.d.std_logic_vector)
+        |vpiParent:
+        \_logic_net: (work@sv_top.u_named.d), line:9:9, endln:9:10
+        |vpiName:std_logic_vector
+        |vpiFullName:work@sv_top.u_named.d.std_logic_vector
+        |vpiActual:
+        \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
+      |vpiName:d
+      |vpiFullName:work@sv_top.u_named.d
+      |vpiNetType:36
+    |vpiNet:
+    \_logic_net: (work@sv_top.u_named.q), line:10:9, endln:10:10
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_named), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:11:3, endln:11:61
+      |vpiTypespec:
+      \_ref_typespec: (work@sv_top.u_named.q.std_logic_vector)
+        |vpiParent:
+        \_logic_net: (work@sv_top.u_named.q), line:10:9, endln:10:10
+        |vpiName:std_logic_vector
+        |vpiFullName:work@sv_top.u_named.q.std_logic_vector
+        |vpiActual:
+        \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
+      |vpiName:q
+      |vpiFullName:work@sv_top.u_named.q
+      |vpiNetType:36
+    |vpiNet:
+    \_logic_net: (work@sv_top.u_named.z), line:11:9, endln:11:10
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_named), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:11:3, endln:11:61
+      |vpiTypespec:
+      \_ref_typespec: (work@sv_top.u_named.z.std_logic)
+        |vpiParent:
+        \_logic_net: (work@sv_top.u_named.z), line:11:9, endln:11:10
+        |vpiName:std_logic
+        |vpiFullName:work@sv_top.u_named.z.std_logic
+        |vpiActual:
+        \_logic_typespec: (std_logic)
+      |vpiName:z
+      |vpiFullName:work@sv_top.u_named.z
+      |vpiNetType:36
+    |vpiLanguage:1
+    |vhpiLibLogicalNameP:work
+    |vpiPort:
+    \_port: (clk), line:8:9, endln:8:12
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_named), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:11:3, endln:11:61
+      |vpiName:clk
+      |vpiDirection:1
+      |vpiHighConn:
+      \_ref_obj: (work@sv_top.clk), line:11:31, endln:11:34
+        |vpiParent:
+        \_port: (clk), line:8:9, endln:8:12
+        |vpiName:clk
+        |vpiFullName:work@sv_top.clk
+        |vpiActual:
+        \_logic_net: (work@sv_top.clk), line:7:27, endln:7:30
+      |vpiLowConn:
+      \_ref_obj: (work@sv_top.u_named.clk), line:8:9, endln:8:12
+        |vpiParent:
+        \_port: (clk), line:8:9, endln:8:12
+        |vpiName:clk
+        |vpiFullName:work@sv_top.u_named.clk
+        |vpiActual:
+        \_logic_net: (work@sv_top.u_named.clk), line:8:9, endln:8:12
+      |vpiTypedef:
+      \_ref_typespec: (work@sv_top.u_named.clk.std_logic)
+        |vpiParent:
+        \_port: (clk), line:8:9, endln:8:12
+        |vpiName:std_logic
+        |vpiFullName:work@sv_top.u_named.clk.std_logic
+        |vpiActual:
+        \_logic_typespec: (std_logic)
+      |vhpiModeP:1001
+    |vpiPort:
+    \_port: (d), line:9:9, endln:9:10
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_named), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:11:3, endln:11:61
+      |vpiName:d
+      |vpiDirection:1
+      |vpiHighConn:
+      \_ref_obj: (work@sv_top.d8), line:11:40, endln:11:42
+        |vpiParent:
+        \_port: (d), line:9:9, endln:9:10
+        |vpiName:d8
+        |vpiFullName:work@sv_top.d8
+        |vpiActual:
+        \_logic_net: (work@sv_top.d8), line:7:50, endln:7:52
+      |vpiLowConn:
+      \_ref_obj: (work@sv_top.u_named.d), line:9:9, endln:9:10
+        |vpiParent:
+        \_port: (d), line:9:9, endln:9:10
+        |vpiName:d
+        |vpiFullName:work@sv_top.u_named.d
+        |vpiActual:
+        \_logic_net: (work@sv_top.u_named.d), line:9:9, endln:9:10
+      |vpiTypedef:
+      \_ref_typespec: (work@sv_top.u_named.d.std_logic_vector)
+        |vpiParent:
+        \_port: (d), line:9:9, endln:9:10
+        |vpiName:std_logic_vector
+        |vpiFullName:work@sv_top.u_named.d.std_logic_vector
+        |vpiActual:
+        \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
+      |vhpiModeP:1001
+    |vpiPort:
+    \_port: (q), line:10:9, endln:10:10
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_named), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:11:3, endln:11:61
+      |vpiName:q
+      |vpiDirection:2
+      |vpiHighConn:
+      \_ref_obj: (work@sv_top.q8), line:11:48, endln:11:50
+        |vpiParent:
+        \_port: (q), line:10:9, endln:10:10
+        |vpiName:q8
+        |vpiFullName:work@sv_top.q8
+        |vpiActual:
+        \_logic_net: (work@sv_top.q8), line:8:34, endln:8:36
+      |vpiLowConn:
+      \_ref_obj: (work@sv_top.u_named.q), line:10:9, endln:10:10
+        |vpiParent:
+        \_port: (q), line:10:9, endln:10:10
+        |vpiName:q
+        |vpiFullName:work@sv_top.u_named.q
+        |vpiActual:
+        \_logic_net: (work@sv_top.u_named.q), line:10:9, endln:10:10
+      |vpiTypedef:
+      \_ref_typespec: (work@sv_top.u_named.q.std_logic_vector)
+        |vpiParent:
+        \_port: (q), line:10:9, endln:10:10
+        |vpiName:std_logic_vector
+        |vpiFullName:work@sv_top.u_named.q.std_logic_vector
+        |vpiActual:
+        \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
+      |vhpiModeP:1002
+    |vpiPort:
+    \_port: (z), line:11:9, endln:11:10
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_named), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:11:3, endln:11:61
+      |vpiName:z
+      |vpiDirection:2
+      |vpiHighConn:
+      \_ref_obj: (work@sv_top.z0), line:11:56, endln:11:58
+        |vpiParent:
+        \_port: (z), line:11:9, endln:11:10
+        |vpiName:z0
+        |vpiFullName:work@sv_top.z0
+        |vpiActual:
+        \_logic_var: (work@sv_top.z0), line:10:9, endln:10:11
+      |vpiLowConn:
+      \_ref_obj: (work@sv_top.u_named.z), line:11:9, endln:11:10
+        |vpiParent:
+        \_port: (z), line:11:9, endln:11:10
+        |vpiName:z
+        |vpiFullName:work@sv_top.u_named.z
+        |vpiActual:
+        \_logic_net: (work@sv_top.u_named.z), line:11:9, endln:11:10
+      |vpiTypedef:
+      \_ref_typespec: (work@sv_top.u_named.z.std_logic)
+        |vpiParent:
+        \_port: (z), line:11:9, endln:11:10
+        |vpiName:std_logic
+        |vpiFullName:work@sv_top.u_named.z.std_logic
+        |vpiActual:
+        \_logic_typespec: (std_logic)
+      |vhpiModeP:1002
+    |vpiProcess:
+    \_always: , line:16:3, endln:21:15
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_named), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:11:3, endln:11:61
+      |vpiStmt:
+      \_event_control: , line:16:11, endln:16:14
+        |vpiParent:
+        \_always: , line:16:3, endln:21:15
+        |vpiCondition:
+        \_ref_obj: (work@sv_top.u_named.clk), line:16:11, endln:16:14
+          |vpiParent:
+          \_event_control: , line:16:11, endln:16:14
+          |vpiName:clk
+          |vpiFullName:work@sv_top.u_named.clk
+          |vpiActual:
+          \_logic_net: (work@sv_top.u_named.clk), line:8:9, endln:8:12
+        |vpiStmt:
+        \_begin: (work@sv_top.u_named), line:16:3, endln:21:15
+          |vpiParent:
+          \_event_control: , line:16:11, endln:16:14
+          |vpiFullName:work@sv_top.u_named
+          |vpiStmt:
+          \_if_stmt: , line:18:5, endln:20:12
+            |vpiParent:
+            \_begin: (work@sv_top.u_named), line:16:3, endln:21:15
+            |vpiCondition:
+            \_func_call: (rising_edge), line:18:8, endln:18:24
+              |vpiParent:
+              \_if_stmt: , line:18:5, endln:20:12
+              |vpiArgument:
+              \_ref_obj: (work@sv_top.u_named.clk), line:18:20, endln:18:23
+                |vpiParent:
+                \_func_call: (rising_edge), line:18:8, endln:18:24
+                |vpiName:clk
+                |vpiFullName:work@sv_top.u_named.clk
+                |vpiActual:
+                \_logic_net: (work@sv_top.u_named.clk), line:8:9, endln:8:12
+              |vpiName:rising_edge
+            |vpiStmt:
+            \_begin: (work@sv_top.u_named), line:19:7, endln:19:14
+              |vpiParent:
+              \_if_stmt: , line:18:5, endln:20:12
+              |vpiFullName:work@sv_top.u_named
+              |vpiStmt:
+              \_assignment: , line:19:7, endln:19:14
+                |vpiParent:
+                \_begin: (work@sv_top.u_named), line:19:7, endln:19:14
+                |vpiOpType:82
+                |vpiRhs:
+                \_ref_obj: (work@sv_top.u_named.d), line:19:12, endln:19:13
+                  |vpiParent:
+                  \_assignment: , line:19:7, endln:19:14
+                  |vpiName:d
+                  |vpiFullName:work@sv_top.u_named.d
+                  |vpiActual:
+                  \_logic_net: (work@sv_top.u_named.d), line:9:9, endln:9:10
+                |vpiLhs:
+                \_ref_obj: (work@sv_top.u_named.q), line:19:7, endln:19:8
+                  |vpiParent:
+                  \_assignment: , line:19:7, endln:19:14
+                  |vpiName:q
+                  |vpiFullName:work@sv_top.u_named.q
+                  |vpiActual:
+                  \_logic_net: (work@sv_top.u_named.q), line:10:9, endln:10:10
+      |vpiAlwaysType:1
+    |vpiContAssign:
+    \_cont_assign: , line:22:3, endln:22:18
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_named), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:11:3, endln:11:61
+      |vpiRhs:
+      \_ref_obj: (work@sv_top.u_named.reset_val), line:22:8, endln:22:17
+        |vpiParent:
+        \_cont_assign: , line:22:3, endln:22:18
+        |vpiName:reset_val
+        |vpiFullName:work@sv_top.u_named.reset_val
+        |vpiActual:
+        \_parameter: (work@mix_pkg.reset_val), line:5:12, endln:5:21
+      |vpiLhs:
+      \_ref_obj: (work@sv_top.u_named.z), line:22:3, endln:22:4
+        |vpiParent:
+        \_cont_assign: , line:22:3, endln:22:18
+        |vpiName:z
+        |vpiFullName:work@sv_top.u_named.z
+        |vpiActual:
+        \_logic_net: (work@sv_top.u_named.z), line:11:9, endln:11:10
+    |vpiArchitectureName:rtl
+  |vpiModule:
+  \_module_inst: work@vreg (work@sv_top.u_pos), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:12:3, endln:12:32
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:u_pos
+    |vpiFullName:work@sv_top.u_pos
+    |vpiParameter:
+    \_parameter: (work@sv_top.u_pos.w), line:7:12, endln:7:13
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_pos), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:12:3, endln:12:32
+      |vpiTypespec:
+      \_ref_typespec: (work@sv_top.u_pos.w.natural)
+        |vpiParent:
+        \_parameter: (work@sv_top.u_pos.w), line:7:12, endln:7:13
+        |vpiName:natural
+        |vpiFullName:work@sv_top.u_pos.w.natural
+        |vpiActual:
+        \_int_typespec: (natural)
+      |vpiName:w
+      |vpiFullName:work@sv_top.u_pos.w
+    |vpiParamAssign:
+    \_param_assign: , line:7:12, endln:7:13
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_pos), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:12:3, endln:12:32
+      |vpiRhs:
+      \_constant: , line:7:27, endln:7:28
+        |vpiParent:
+        \_param_assign: , line:7:12, endln:7:13
+        |vpiDecompile:4
+        |vpiSize:32
+        |UINT:4
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@sv_top.u_pos.w), line:7:12, endln:7:13
+    |vpiTypedef:
+    \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_pos), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:12:3, endln:12:32
+      |vpiName:std_logic_vector
+      |vpiVector:1
+      |vpiRange:
+      \_range: , line:9:36, endln:9:50
+        |vpiParent:
+        \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
+        |vpiLeftRange:
+        \_constant: , line:9:36, endln:9:41
+          |vpiParent:
+          \_range: , line:9:36, endln:9:50
+          |vpiDecompile:3
+          |vpiSize:32
+          |UINT:3
+          |vpiConstType:9
+        |vpiRightRange:
+        \_constant: , line:9:49, endln:9:50
+          |vpiParent:
+          \_range: , line:9:36, endln:9:50
+          |vpiDecompile:0
+          |vpiSize:32
+          |UINT:0
+          |vpiConstType:9
+    |vpiTypedef:
+    \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_pos), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:12:3, endln:12:32
+      |vpiName:std_logic_vector
+      |vpiVector:1
+      |vpiRange:
+      \_range: , line:10:36, endln:10:50
+        |vpiParent:
+        \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
+        |vpiLeftRange:
+        \_constant: , line:10:36, endln:10:41
+          |vpiParent:
+          \_range: , line:10:36, endln:10:50
+          |vpiDecompile:3
+          |vpiSize:32
+          |UINT:3
+          |vpiConstType:9
+        |vpiRightRange:
+        \_constant: , line:10:49, endln:10:50
+          |vpiParent:
+          \_range: , line:10:36, endln:10:50
+          |vpiDecompile:0
+          |vpiSize:32
+          |UINT:0
+          |vpiConstType:9
+    |vpiDefName:work@vreg
+    |vpiLibrary:work
+    |vpiNet:
+    \_logic_net: (work@sv_top.u_pos.clk), line:8:9, endln:8:12
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_pos), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:12:3, endln:12:32
+      |vpiTypespec:
+      \_ref_typespec: (work@sv_top.u_pos.clk.std_logic)
+        |vpiParent:
+        \_logic_net: (work@sv_top.u_pos.clk), line:8:9, endln:8:12
+        |vpiName:std_logic
+        |vpiFullName:work@sv_top.u_pos.clk.std_logic
+        |vpiActual:
+        \_logic_typespec: (std_logic)
+      |vpiName:clk
+      |vpiFullName:work@sv_top.u_pos.clk
+      |vpiNetType:36
+    |vpiNet:
+    \_logic_net: (work@sv_top.u_pos.d), line:9:9, endln:9:10
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_pos), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:12:3, endln:12:32
+      |vpiTypespec:
+      \_ref_typespec: (work@sv_top.u_pos.d.std_logic_vector)
+        |vpiParent:
+        \_logic_net: (work@sv_top.u_pos.d), line:9:9, endln:9:10
+        |vpiName:std_logic_vector
+        |vpiFullName:work@sv_top.u_pos.d.std_logic_vector
+        |vpiActual:
+        \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
+      |vpiName:d
+      |vpiFullName:work@sv_top.u_pos.d
+      |vpiNetType:36
+    |vpiNet:
+    \_logic_net: (work@sv_top.u_pos.q), line:10:9, endln:10:10
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_pos), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:12:3, endln:12:32
+      |vpiTypespec:
+      \_ref_typespec: (work@sv_top.u_pos.q.std_logic_vector)
+        |vpiParent:
+        \_logic_net: (work@sv_top.u_pos.q), line:10:9, endln:10:10
+        |vpiName:std_logic_vector
+        |vpiFullName:work@sv_top.u_pos.q.std_logic_vector
+        |vpiActual:
+        \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
+      |vpiName:q
+      |vpiFullName:work@sv_top.u_pos.q
+      |vpiNetType:36
+    |vpiNet:
+    \_logic_net: (work@sv_top.u_pos.z), line:11:9, endln:11:10
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_pos), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:12:3, endln:12:32
+      |vpiTypespec:
+      \_ref_typespec: (work@sv_top.u_pos.z.std_logic)
+        |vpiParent:
+        \_logic_net: (work@sv_top.u_pos.z), line:11:9, endln:11:10
+        |vpiName:std_logic
+        |vpiFullName:work@sv_top.u_pos.z.std_logic
+        |vpiActual:
+        \_logic_typespec: (std_logic)
+      |vpiName:z
+      |vpiFullName:work@sv_top.u_pos.z
+      |vpiNetType:36
+    |vpiLanguage:1
+    |vhpiLibLogicalNameP:work
+    |vpiPort:
+    \_port: (clk), line:8:9, endln:8:12
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_pos), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:12:3, endln:12:32
+      |vpiName:clk
+      |vpiDirection:1
+      |vpiHighConn:
+      \_ref_obj: (work@sv_top.clk), line:12:15, endln:12:18
+        |vpiParent:
+        \_port: (clk), line:8:9, endln:8:12
+        |vpiName:clk
+        |vpiFullName:work@sv_top.clk
+        |vpiActual:
+        \_logic_net: (work@sv_top.clk), line:7:27, endln:7:30
+      |vpiLowConn:
+      \_ref_obj: (work@sv_top.u_pos.clk), line:8:9, endln:8:12
+        |vpiParent:
+        \_port: (clk), line:8:9, endln:8:12
+        |vpiName:clk
+        |vpiFullName:work@sv_top.u_pos.clk
+        |vpiActual:
+        \_logic_net: (work@sv_top.u_pos.clk), line:8:9, endln:8:12
+      |vpiTypedef:
+      \_ref_typespec: (work@sv_top.u_pos.clk.std_logic)
+        |vpiParent:
+        \_port: (clk), line:8:9, endln:8:12
+        |vpiName:std_logic
+        |vpiFullName:work@sv_top.u_pos.clk.std_logic
+        |vpiActual:
+        \_logic_typespec: (std_logic)
+      |vhpiModeP:1001
+    |vpiPort:
+    \_port: (d), line:9:9, endln:9:10
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_pos), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:12:3, endln:12:32
+      |vpiName:d
+      |vpiDirection:1
+      |vpiHighConn:
+      \_ref_obj: (work@sv_top.d4), line:12:20, endln:12:22
+        |vpiParent:
+        \_port: (d), line:9:9, endln:9:10
+        |vpiName:d4
+        |vpiFullName:work@sv_top.d4
+        |vpiActual:
+        \_logic_net: (work@sv_top.d4), line:7:72, endln:7:74
+      |vpiLowConn:
+      \_ref_obj: (work@sv_top.u_pos.d), line:9:9, endln:9:10
+        |vpiParent:
+        \_port: (d), line:9:9, endln:9:10
+        |vpiName:d
+        |vpiFullName:work@sv_top.u_pos.d
+        |vpiActual:
+        \_logic_net: (work@sv_top.u_pos.d), line:9:9, endln:9:10
+      |vpiTypedef:
+      \_ref_typespec: (work@sv_top.u_pos.d.std_logic_vector)
+        |vpiParent:
+        \_port: (d), line:9:9, endln:9:10
+        |vpiName:std_logic_vector
+        |vpiFullName:work@sv_top.u_pos.d.std_logic_vector
+        |vpiActual:
+        \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
+      |vhpiModeP:1001
+    |vpiPort:
+    \_port: (q), line:10:9, endln:10:10
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_pos), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:12:3, endln:12:32
+      |vpiName:q
+      |vpiDirection:2
+      |vpiHighConn:
+      \_ref_obj: (work@sv_top.q4), line:12:24, endln:12:26
+        |vpiParent:
+        \_port: (q), line:10:9, endln:10:10
+        |vpiName:q4
+        |vpiFullName:work@sv_top.q4
+        |vpiActual:
+        \_logic_net: (work@sv_top.q4), line:8:57, endln:8:59
+      |vpiLowConn:
+      \_ref_obj: (work@sv_top.u_pos.q), line:10:9, endln:10:10
+        |vpiParent:
+        \_port: (q), line:10:9, endln:10:10
+        |vpiName:q
+        |vpiFullName:work@sv_top.u_pos.q
+        |vpiActual:
+        \_logic_net: (work@sv_top.u_pos.q), line:10:9, endln:10:10
+      |vpiTypedef:
+      \_ref_typespec: (work@sv_top.u_pos.q.std_logic_vector)
+        |vpiParent:
+        \_port: (q), line:10:9, endln:10:10
+        |vpiName:std_logic_vector
+        |vpiFullName:work@sv_top.u_pos.q.std_logic_vector
+        |vpiActual:
+        \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
+      |vhpiModeP:1002
+    |vpiPort:
+    \_port: (z), line:11:9, endln:11:10
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_pos), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:12:3, endln:12:32
+      |vpiName:z
+      |vpiDirection:2
+      |vpiHighConn:
+      \_ref_obj: (work@sv_top.z1), line:12:28, endln:12:30
+        |vpiParent:
+        \_port: (z), line:11:9, endln:11:10
+        |vpiName:z1
+        |vpiFullName:work@sv_top.z1
+        |vpiActual:
+        \_logic_var: (work@sv_top.z1), line:10:13, endln:10:15
+      |vpiLowConn:
+      \_ref_obj: (work@sv_top.u_pos.z), line:11:9, endln:11:10
+        |vpiParent:
+        \_port: (z), line:11:9, endln:11:10
+        |vpiName:z
+        |vpiFullName:work@sv_top.u_pos.z
+        |vpiActual:
+        \_logic_net: (work@sv_top.u_pos.z), line:11:9, endln:11:10
+      |vpiTypedef:
+      \_ref_typespec: (work@sv_top.u_pos.z.std_logic)
+        |vpiParent:
+        \_port: (z), line:11:9, endln:11:10
+        |vpiName:std_logic
+        |vpiFullName:work@sv_top.u_pos.z.std_logic
+        |vpiActual:
+        \_logic_typespec: (std_logic)
+      |vhpiModeP:1002
+    |vpiProcess:
+    \_always: , line:16:3, endln:21:15
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_pos), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:12:3, endln:12:32
+      |vpiStmt:
+      \_event_control: , line:16:11, endln:16:14
+        |vpiParent:
+        \_always: , line:16:3, endln:21:15
+        |vpiCondition:
+        \_ref_obj: (work@sv_top.u_pos.clk), line:16:11, endln:16:14
+          |vpiParent:
+          \_event_control: , line:16:11, endln:16:14
+          |vpiName:clk
+          |vpiFullName:work@sv_top.u_pos.clk
+          |vpiActual:
+          \_logic_net: (work@sv_top.u_pos.clk), line:8:9, endln:8:12
+        |vpiStmt:
+        \_begin: (work@sv_top.u_pos), line:16:3, endln:21:15
+          |vpiParent:
+          \_event_control: , line:16:11, endln:16:14
+          |vpiFullName:work@sv_top.u_pos
+          |vpiStmt:
+          \_if_stmt: , line:18:5, endln:20:12
+            |vpiParent:
+            \_begin: (work@sv_top.u_pos), line:16:3, endln:21:15
+            |vpiCondition:
+            \_func_call: (rising_edge), line:18:8, endln:18:24
+              |vpiParent:
+              \_if_stmt: , line:18:5, endln:20:12
+              |vpiArgument:
+              \_ref_obj: (work@sv_top.u_pos.clk), line:18:20, endln:18:23
+                |vpiParent:
+                \_func_call: (rising_edge), line:18:8, endln:18:24
+                |vpiName:clk
+                |vpiFullName:work@sv_top.u_pos.clk
+                |vpiActual:
+                \_logic_net: (work@sv_top.u_pos.clk), line:8:9, endln:8:12
+              |vpiName:rising_edge
+            |vpiStmt:
+            \_begin: (work@sv_top.u_pos), line:19:7, endln:19:14
+              |vpiParent:
+              \_if_stmt: , line:18:5, endln:20:12
+              |vpiFullName:work@sv_top.u_pos
+              |vpiStmt:
+              \_assignment: , line:19:7, endln:19:14
+                |vpiParent:
+                \_begin: (work@sv_top.u_pos), line:19:7, endln:19:14
+                |vpiOpType:82
+                |vpiRhs:
+                \_ref_obj: (work@sv_top.u_pos.d), line:19:12, endln:19:13
+                  |vpiParent:
+                  \_assignment: , line:19:7, endln:19:14
+                  |vpiName:d
+                  |vpiFullName:work@sv_top.u_pos.d
+                  |vpiActual:
+                  \_logic_net: (work@sv_top.u_pos.d), line:9:9, endln:9:10
+                |vpiLhs:
+                \_ref_obj: (work@sv_top.u_pos.q), line:19:7, endln:19:8
+                  |vpiParent:
+                  \_assignment: , line:19:7, endln:19:14
+                  |vpiName:q
+                  |vpiFullName:work@sv_top.u_pos.q
+                  |vpiActual:
+                  \_logic_net: (work@sv_top.u_pos.q), line:10:9, endln:10:10
+      |vpiAlwaysType:1
+    |vpiContAssign:
+    \_cont_assign: , line:22:3, endln:22:18
+      |vpiParent:
+      \_module_inst: work@vreg (work@sv_top.u_pos), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:12:3, endln:12:32
+      |vpiRhs:
+      \_ref_obj: (work@sv_top.u_pos.reset_val), line:22:8, endln:22:17
+        |vpiParent:
+        \_cont_assign: , line:22:3, endln:22:18
+        |vpiName:reset_val
+        |vpiFullName:work@sv_top.u_pos.reset_val
+        |vpiActual:
+        \_parameter: (work@mix_pkg.reset_val), line:5:12, endln:5:21
+      |vpiLhs:
+      \_ref_obj: (work@sv_top.u_pos.z), line:22:3, endln:22:4
+        |vpiParent:
+        \_cont_assign: , line:22:3, endln:22:18
+        |vpiName:z
+        |vpiFullName:work@sv_top.u_pos.z
+        |vpiActual:
+        \_logic_net: (work@sv_top.u_pos.z), line:11:9, endln:11:10
+    |vpiArchitectureName:rtl
+  |vpiModule:
+  \_module_inst: work@sv_and (work@sv_top.u_and), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:16:3, endln:16:40
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:u_and
+    |vpiFullName:work@sv_top.u_and
+    |vpiDefName:work@sv_and
+    |vpiDefFile:${SURELOG_DIR}/tests/VhdlMixed/top.sv
+    |vpiDefLineNo:3
+    |vpiNet:
+    \_logic_net: (work@sv_top.u_and.a), line:3:27, endln:3:28
+      |vpiParent:
+      \_module_inst: work@sv_and (work@sv_top.u_and), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:16:3, endln:16:40
+      |vpiTypespec:
+      \_ref_typespec: (work@sv_top.u_and.a)
+        |vpiParent:
+        \_logic_net: (work@sv_top.u_and.a), line:3:27, endln:3:28
+        |vpiFullName:work@sv_top.u_and.a
+        |vpiActual:
+        \_logic_typespec: , line:3:21, endln:3:26
+      |vpiName:a
+      |vpiFullName:work@sv_top.u_and.a
+      |vpiNetType:36
+    |vpiNet:
+    \_logic_net: (work@sv_top.u_and.b), line:3:30, endln:3:31
+      |vpiParent:
+      \_module_inst: work@sv_and (work@sv_top.u_and), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:16:3, endln:16:40
+      |vpiTypespec:
+      \_ref_typespec: (work@sv_top.u_and.b)
+        |vpiParent:
+        \_logic_net: (work@sv_top.u_and.b), line:3:30, endln:3:31
+        |vpiFullName:work@sv_top.u_and.b
+        |vpiActual:
+        \_logic_typespec: , line:3:21, endln:3:26
+      |vpiName:b
+      |vpiFullName:work@sv_top.u_and.b
+      |vpiNetType:36
+    |vpiNet:
+    \_logic_net: (work@sv_top.u_and.y), line:3:46, endln:3:47
+      |vpiParent:
+      \_module_inst: work@sv_and (work@sv_top.u_and), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:16:3, endln:16:40
+      |vpiTypespec:
+      \_ref_typespec: (work@sv_top.u_and.y)
+        |vpiParent:
+        \_logic_net: (work@sv_top.u_and.y), line:3:46, endln:3:47
+        |vpiFullName:work@sv_top.u_and.y
+        |vpiActual:
+        \_logic_typespec: , line:3:40, endln:3:45
+      |vpiName:y
+      |vpiFullName:work@sv_top.u_and.y
+      |vpiNetType:36
+    |vpiInstance:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiPort:
+    \_port: (a), line:3:27, endln:3:28
+      |vpiParent:
+      \_module_inst: work@sv_and (work@sv_top.u_and), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:16:3, endln:16:40
+      |vpiName:a
+      |vpiDirection:1
+      |vpiHighConn:
+      \_ref_obj: (work@sv_top.z0), line:16:20, endln:16:22
+        |vpiParent:
+        \_port: (a), line:3:27, endln:3:28
+        |vpiName:z0
+        |vpiFullName:work@sv_top.z0
+        |vpiActual:
+        \_logic_var: (work@sv_top.z0), line:10:9, endln:10:11
+      |vpiLowConn:
+      \_ref_obj: (work@sv_top.u_and.a), line:16:18, endln:16:19
+        |vpiParent:
+        \_port: (a), line:3:27, endln:3:28
+        |vpiName:a
+        |vpiFullName:work@sv_top.u_and.a
+        |vpiActual:
+        \_logic_net: (work@sv_top.u_and.a), line:3:27, endln:3:28
+      |vpiTypedef:
+      \_ref_typespec: (work@sv_top.u_and.a)
+        |vpiParent:
+        \_port: (a), line:3:27, endln:3:28
+        |vpiFullName:work@sv_top.u_and.a
+        |vpiActual:
+        \_logic_typespec: , line:3:21, endln:3:26
+      |vpiInstance:
+      \_module_inst: work@sv_and (work@sv_top.u_and), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:16:3, endln:16:40
+    |vpiPort:
+    \_port: (b), line:3:30, endln:3:31
+      |vpiParent:
+      \_module_inst: work@sv_and (work@sv_top.u_and), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:16:3, endln:16:40
+      |vpiName:b
+      |vpiDirection:1
+      |vpiHighConn:
+      \_ref_obj: (work@sv_top.z1), line:16:28, endln:16:30
+        |vpiParent:
+        \_port: (b), line:3:30, endln:3:31
+        |vpiName:z1
+        |vpiFullName:work@sv_top.z1
+        |vpiActual:
+        \_logic_var: (work@sv_top.z1), line:10:13, endln:10:15
+      |vpiLowConn:
+      \_ref_obj: (work@sv_top.u_and.b), line:16:26, endln:16:27
+        |vpiParent:
+        \_port: (b), line:3:30, endln:3:31
+        |vpiName:b
+        |vpiFullName:work@sv_top.u_and.b
+        |vpiActual:
+        \_logic_net: (work@sv_top.u_and.b), line:3:30, endln:3:31
+      |vpiTypedef:
+      \_ref_typespec: (work@sv_top.u_and.b)
+        |vpiParent:
+        \_port: (b), line:3:30, endln:3:31
+        |vpiFullName:work@sv_top.u_and.b
+        |vpiActual:
+        \_logic_typespec: , line:3:21, endln:3:26
+      |vpiInstance:
+      \_module_inst: work@sv_and (work@sv_top.u_and), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:16:3, endln:16:40
+    |vpiPort:
+    \_port: (y), line:3:46, endln:3:47
+      |vpiParent:
+      \_module_inst: work@sv_and (work@sv_top.u_and), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:16:3, endln:16:40
+      |vpiName:y
+      |vpiDirection:2
+      |vpiHighConn:
+      \_ref_obj: (work@sv_top.y), line:16:36, endln:16:37
+        |vpiParent:
+        \_port: (y), line:3:46, endln:3:47
+        |vpiName:y
+        |vpiFullName:work@sv_top.y
+        |vpiActual:
+        \_logic_net: (work@sv_top.y), line:9:56, endln:9:57
+      |vpiLowConn:
+      \_ref_obj: (work@sv_top.u_and.y), line:16:34, endln:16:35
+        |vpiParent:
+        \_port: (y), line:3:46, endln:3:47
+        |vpiName:y
+        |vpiFullName:work@sv_top.u_and.y
+        |vpiActual:
+        \_logic_net: (work@sv_top.u_and.y), line:3:46, endln:3:47
+      |vpiTypedef:
+      \_ref_typespec: (work@sv_top.u_and.y)
+        |vpiParent:
+        \_port: (y), line:3:46, endln:3:47
+        |vpiFullName:work@sv_top.u_and.y
+        |vpiActual:
+        \_logic_typespec: , line:3:40, endln:3:45
+      |vpiInstance:
+      \_module_inst: work@sv_and (work@sv_top.u_and), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:16:3, endln:16:40
+    |vpiContAssign:
+    \_cont_assign: , line:4:10, endln:4:19
+      |vpiParent:
+      \_module_inst: work@sv_and (work@sv_top.u_and), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:16:3, endln:16:40
+      |vpiRhs:
+      \_operation: , line:4:14, endln:4:19
+        |vpiParent:
+        \_cont_assign: , line:4:10, endln:4:19
+        |vpiOpType:28
+        |vpiOperand:
+        \_ref_obj: (work@sv_top.u_and.a), line:4:14, endln:4:15
+          |vpiParent:
+          \_operation: , line:4:14, endln:4:19
+          |vpiName:a
+          |vpiFullName:work@sv_top.u_and.a
+          |vpiActual:
+          \_logic_net: (work@sv_top.u_and.a), line:3:27, endln:3:28
+        |vpiOperand:
+        \_ref_obj: (work@sv_top.u_and.b), line:4:18, endln:4:19
+          |vpiParent:
+          \_operation: , line:4:14, endln:4:19
+          |vpiName:b
+          |vpiFullName:work@sv_top.u_and.b
+          |vpiActual:
+          \_logic_net: (work@sv_top.u_and.b), line:3:30, endln:3:31
+      |vpiLhs:
+      \_ref_obj: (work@sv_top.u_and.y), line:4:10, endln:4:11
+        |vpiParent:
+        \_cont_assign: , line:4:10, endln:4:19
+        |vpiName:y
+        |vpiFullName:work@sv_top.u_and.y
+        |vpiActual:
+        \_logic_net: (work@sv_top.u_and.y), line:3:46, endln:3:47
+  |vpiGenScopeArray:
+  \_gen_scope_array: (work@sv_top.g[0]), line:13:34, endln:15:6
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:g[0]
+    |vpiFullName:work@sv_top.g[0]
+    |vpiGenScope:
+    \_gen_scope: (work@sv_top.g[0]), line:13:34, endln:15:6
+      |vpiParent:
+      \_gen_scope_array: (work@sv_top.g[0]), line:13:34, endln:15:6
+      |vpiFullName:work@sv_top.g[0]
+      |vpiParameter:
+      \_parameter: (work@sv_top.g[0].i), line:13:0
+        |vpiParent:
+        \_gen_scope: (work@sv_top.g[0]), line:13:34, endln:15:6
+        |UINT:0
+        |vpiTypespec:
+        \_ref_typespec: (work@sv_top.g[0].i)
+          |vpiParent:
+          \_parameter: (work@sv_top.g[0].i), line:13:0
+          |vpiFullName:work@sv_top.g[0].i
+          |vpiActual:
+          \_int_typespec: 
+        |vpiLocalParam:1
+        |vpiName:i
+        |vpiFullName:work@sv_top.g[0].i
+      |vpiModule:
+      \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+        |vpiParent:
+        \_gen_scope: (work@sv_top.g[0]), line:13:34, endln:15:6
+        |vpiName:u
+        |vpiFullName:work@sv_top.g[0].u
+        |vpiParameter:
+        \_parameter: (work@sv_top.g[0].u.w), line:7:12, endln:7:13
+          |vpiParent:
+          \_param_assign: , line:7:12, endln:7:13
+          |vpiTypespec:
+          \_ref_typespec: (work@sv_top.g[0].u.w.natural)
+            |vpiParent:
+            \_parameter: (work@sv_top.g[0].u.w), line:7:12, endln:7:13
+            |vpiName:natural
+            |vpiFullName:work@sv_top.g[0].u.w.natural
+            |vpiActual:
+            \_int_typespec: (natural)
+          |vpiName:w
+          |vpiFullName:work@sv_top.g[0].u.w
+        |vpiParamAssign:
+        \_param_assign: , line:7:12, endln:7:13
+          |vpiParent:
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vpiOverriden:1
+          |vpiRhs:
+          \_constant: , line:7:12, endln:7:13
+            |vpiParent:
+            \_param_assign: , line:7:12, endln:7:13
+            |vpiDecompile:4
+            |vpiSize:32
+            |UINT:4
+            |vpiConstType:9
+          |vpiLhs:
+          \_parameter: (work@sv_top.g[0].u.w), line:7:12, endln:7:13
+        |vpiTypedef:
+        \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
+          |vpiParent:
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vpiName:std_logic_vector
+          |vpiVector:1
+          |vpiRange:
+          \_range: , line:9:36, endln:9:50
+            |vpiParent:
+            \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
+            |vpiLeftRange:
+            \_constant: , line:9:36, endln:9:41
+              |vpiParent:
+              \_range: , line:9:36, endln:9:50
+              |vpiDecompile:3
+              |vpiSize:32
+              |UINT:3
+              |vpiConstType:9
+            |vpiRightRange:
+            \_constant: , line:9:49, endln:9:50
+              |vpiParent:
+              \_range: , line:9:36, endln:9:50
+              |vpiDecompile:0
+              |vpiSize:32
+              |UINT:0
+              |vpiConstType:9
+        |vpiTypedef:
+        \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
+          |vpiParent:
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vpiName:std_logic_vector
+          |vpiVector:1
+          |vpiRange:
+          \_range: , line:10:36, endln:10:50
+            |vpiParent:
+            \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
+            |vpiLeftRange:
+            \_constant: , line:10:36, endln:10:41
+              |vpiParent:
+              \_range: , line:10:36, endln:10:50
+              |vpiDecompile:3
+              |vpiSize:32
+              |UINT:3
+              |vpiConstType:9
+            |vpiRightRange:
+            \_constant: , line:10:49, endln:10:50
+              |vpiParent:
+              \_range: , line:10:36, endln:10:50
+              |vpiDecompile:0
+              |vpiSize:32
+              |UINT:0
+              |vpiConstType:9
+        |vpiDefName:work@vreg
+        |vpiLibrary:work
+        |vpiNet:
+        \_logic_net: (work@sv_top.g[0].u.clk), line:8:9, endln:8:12
+          |vpiParent:
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vpiTypespec:
+          \_ref_typespec: (work@sv_top.g[0].u.clk.std_logic)
+            |vpiParent:
+            \_logic_net: (work@sv_top.g[0].u.clk), line:8:9, endln:8:12
+            |vpiName:std_logic
+            |vpiFullName:work@sv_top.g[0].u.clk.std_logic
+            |vpiActual:
+            \_logic_typespec: (std_logic)
+          |vpiName:clk
+          |vpiFullName:work@sv_top.g[0].u.clk
+          |vpiNetType:36
+        |vpiNet:
+        \_logic_net: (work@sv_top.g[0].u.d), line:9:9, endln:9:10
+          |vpiParent:
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vpiTypespec:
+          \_ref_typespec: (work@sv_top.g[0].u.d.std_logic_vector)
+            |vpiParent:
+            \_logic_net: (work@sv_top.g[0].u.d), line:9:9, endln:9:10
+            |vpiName:std_logic_vector
+            |vpiFullName:work@sv_top.g[0].u.d.std_logic_vector
+            |vpiActual:
+            \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
+          |vpiName:d
+          |vpiFullName:work@sv_top.g[0].u.d
+          |vpiNetType:36
+        |vpiNet:
+        \_logic_net: (work@sv_top.g[0].u.q), line:10:9, endln:10:10
+          |vpiParent:
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vpiTypespec:
+          \_ref_typespec: (work@sv_top.g[0].u.q.std_logic_vector)
+            |vpiParent:
+            \_logic_net: (work@sv_top.g[0].u.q), line:10:9, endln:10:10
+            |vpiName:std_logic_vector
+            |vpiFullName:work@sv_top.g[0].u.q.std_logic_vector
+            |vpiActual:
+            \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
+          |vpiName:q
+          |vpiFullName:work@sv_top.g[0].u.q
+          |vpiNetType:36
+        |vpiNet:
+        \_logic_net: (work@sv_top.g[0].u.z), line:11:9, endln:11:10
+          |vpiParent:
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vpiTypespec:
+          \_ref_typespec: (work@sv_top.g[0].u.z.std_logic)
+            |vpiParent:
+            \_logic_net: (work@sv_top.g[0].u.z), line:11:9, endln:11:10
+            |vpiName:std_logic
+            |vpiFullName:work@sv_top.g[0].u.z.std_logic
+            |vpiActual:
+            \_logic_typespec: (std_logic)
+          |vpiName:z
+          |vpiFullName:work@sv_top.g[0].u.z
+          |vpiNetType:36
+        |vpiLanguage:1
+        |vhpiLibLogicalNameP:work
+        |vpiPort:
+        \_port: (clk), line:8:9, endln:8:12
+          |vpiParent:
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vpiName:clk
+          |vpiDirection:1
+          |vpiHighConn:
+          \_ref_obj: (work@sv_top.g[0].clk), line:14:27, endln:14:30
+            |vpiParent:
+            \_port: (clk), line:8:9, endln:8:12
+            |vpiName:clk
+            |vpiFullName:work@sv_top.g[0].clk
+            |vpiActual:
+            \_logic_net: (work@sv_top.clk), line:7:27, endln:7:30
+          |vpiLowConn:
+          \_ref_obj: (work@sv_top.g[0].u.clk), line:8:9, endln:8:12
+            |vpiParent:
+            \_port: (clk), line:8:9, endln:8:12
+            |vpiName:clk
+            |vpiFullName:work@sv_top.g[0].u.clk
+            |vpiActual:
+            \_logic_net: (work@sv_top.g[0].u.clk), line:8:9, endln:8:12
+          |vpiTypedef:
+          \_ref_typespec: (work@sv_top.g[0].u.clk.std_logic)
+            |vpiParent:
+            \_port: (clk), line:8:9, endln:8:12
+            |vpiName:std_logic
+            |vpiFullName:work@sv_top.g[0].u.clk.std_logic
+            |vpiActual:
+            \_logic_typespec: (std_logic)
+          |vpiInstance:
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vhpiModeP:1001
+        |vpiPort:
+        \_port: (d), line:9:9, endln:9:10
+          |vpiParent:
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vpiName:d
+          |vpiDirection:1
+          |vpiHighConn:
+          \_ref_obj: (work@sv_top.g[0].d4), line:14:36, endln:14:38
+            |vpiParent:
+            \_port: (d), line:9:9, endln:9:10
+            |vpiName:d4
+            |vpiFullName:work@sv_top.g[0].d4
+            |vpiActual:
+            \_logic_net: (work@sv_top.d4), line:7:72, endln:7:74
+          |vpiLowConn:
+          \_ref_obj: (work@sv_top.g[0].u.d), line:9:9, endln:9:10
+            |vpiParent:
+            \_port: (d), line:9:9, endln:9:10
+            |vpiName:d
+            |vpiFullName:work@sv_top.g[0].u.d
+            |vpiActual:
+            \_logic_net: (work@sv_top.g[0].u.d), line:9:9, endln:9:10
+          |vpiTypedef:
+          \_ref_typespec: (work@sv_top.g[0].u.d.std_logic_vector)
+            |vpiParent:
+            \_port: (d), line:9:9, endln:9:10
+            |vpiName:std_logic_vector
+            |vpiFullName:work@sv_top.g[0].u.d.std_logic_vector
+            |vpiActual:
+            \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
+          |vpiInstance:
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vhpiModeP:1001
+        |vpiPort:
+        \_port: (q), line:10:9, endln:10:10
+          |vpiParent:
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vpiName:q
+          |vpiDirection:2
+          |vpiHighConn:
+          \_bit_select: (work@sv_top.qg), line:14:47, endln:14:48
+            |vpiParent:
+            \_port: (q), line:10:9, endln:10:10
+            |vpiName:qg
+            |vpiFullName:work@sv_top.qg
+            |vpiActual:
+            \_logic_net: (work@sv_top.qg), line:9:39, endln:9:41
+            |vpiIndex:
+            \_constant: , line:14:47, endln:14:48
+              |vpiParent:
+              \_bit_select: (work@sv_top.g[0].u.qg), line:14:47, endln:14:48
+              |vpiDecompile:0
+              |vpiSize:64
+              |UINT:0
+              |vpiConstType:9
+          |vpiLowConn:
+          \_ref_obj: (work@sv_top.g[0].u.q), line:10:9, endln:10:10
+            |vpiParent:
+            \_port: (q), line:10:9, endln:10:10
+            |vpiName:q
+            |vpiFullName:work@sv_top.g[0].u.q
+            |vpiActual:
+            \_logic_net: (work@sv_top.g[0].u.q), line:10:9, endln:10:10
+          |vpiTypedef:
+          \_ref_typespec: (work@sv_top.g[0].u.q.std_logic_vector)
+            |vpiParent:
+            \_port: (q), line:10:9, endln:10:10
+            |vpiName:std_logic_vector
+            |vpiFullName:work@sv_top.g[0].u.q.std_logic_vector
+            |vpiActual:
+            \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
+          |vpiInstance:
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vhpiModeP:1002
+        |vpiPort:
+        \_port: (z), line:11:9, endln:11:10
+          |vpiParent:
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vpiName:z
+          |vpiDirection:2
+          |vpiHighConn:
+          \_operation: , line:14:55, endln:14:56
+            |vpiParent:
+            \_port: (z), line:11:9, endln:11:10
+            |vpiOpType:36
+          |vpiLowConn:
+          \_ref_obj: (work@sv_top.g[0].u.z), line:11:9, endln:11:10
+            |vpiParent:
+            \_port: (z), line:11:9, endln:11:10
+            |vpiName:z
+            |vpiFullName:work@sv_top.g[0].u.z
+            |vpiActual:
+            \_logic_net: (work@sv_top.g[0].u.z), line:11:9, endln:11:10
+          |vpiTypedef:
+          \_ref_typespec: (work@sv_top.g[0].u.z.std_logic)
+            |vpiParent:
+            \_port: (z), line:11:9, endln:11:10
+            |vpiName:std_logic
+            |vpiFullName:work@sv_top.g[0].u.z.std_logic
+            |vpiActual:
+            \_logic_typespec: (std_logic)
+          |vpiInstance:
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vhpiModeP:1002
+        |vpiProcess:
+        \_always: , line:16:3, endln:21:15
+          |vpiParent:
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vpiStmt:
+          \_event_control: , line:16:11, endln:16:14
+            |vpiParent:
+            \_always: , line:16:3, endln:21:15
+            |vpiCondition:
+            \_ref_obj: (work@sv_top.g[0].u.clk), line:16:11, endln:16:14
+              |vpiParent:
+              \_event_control: , line:16:11, endln:16:14
+              |vpiName:clk
+              |vpiFullName:work@sv_top.g[0].u.clk
+              |vpiActual:
+              \_logic_net: (work@sv_top.g[0].u.clk), line:8:9, endln:8:12
+            |vpiStmt:
+            \_begin: (work@sv_top.g[0].u), line:16:3, endln:21:15
+              |vpiParent:
+              \_event_control: , line:16:11, endln:16:14
+              |vpiFullName:work@sv_top.g[0].u
+              |vpiStmt:
+              \_if_stmt: , line:18:5, endln:20:12
+                |vpiParent:
+                \_begin: (work@sv_top.g[0].u), line:16:3, endln:21:15
+                |vpiCondition:
+                \_func_call: (rising_edge), line:18:8, endln:18:24
+                  |vpiParent:
+                  \_if_stmt: , line:18:5, endln:20:12
+                  |vpiArgument:
+                  \_ref_obj: (work@sv_top.g[0].u.clk), line:18:20, endln:18:23
+                    |vpiParent:
+                    \_func_call: (rising_edge), line:18:8, endln:18:24
+                    |vpiName:clk
+                    |vpiFullName:work@sv_top.g[0].u.clk
+                    |vpiActual:
+                    \_logic_net: (work@sv_top.g[0].u.clk), line:8:9, endln:8:12
+                  |vpiName:rising_edge
+                |vpiStmt:
+                \_begin: (work@sv_top.g[0].u), line:19:7, endln:19:14
+                  |vpiParent:
+                  \_if_stmt: , line:18:5, endln:20:12
+                  |vpiFullName:work@sv_top.g[0].u
+                  |vpiStmt:
+                  \_assignment: , line:19:7, endln:19:14
+                    |vpiParent:
+                    \_begin: (work@sv_top.g[0].u), line:19:7, endln:19:14
+                    |vpiOpType:82
+                    |vpiRhs:
+                    \_ref_obj: (work@sv_top.g[0].u.d), line:19:12, endln:19:13
+                      |vpiParent:
+                      \_assignment: , line:19:7, endln:19:14
+                      |vpiName:d
+                      |vpiFullName:work@sv_top.g[0].u.d
+                      |vpiActual:
+                      \_logic_net: (work@sv_top.g[0].u.d), line:9:9, endln:9:10
+                    |vpiLhs:
+                    \_ref_obj: (work@sv_top.g[0].u.q), line:19:7, endln:19:8
+                      |vpiParent:
+                      \_assignment: , line:19:7, endln:19:14
+                      |vpiName:q
+                      |vpiFullName:work@sv_top.g[0].u.q
+                      |vpiActual:
+                      \_logic_net: (work@sv_top.g[0].u.q), line:10:9, endln:10:10
+          |vpiAlwaysType:1
+        |vpiContAssign:
+        \_cont_assign: , line:22:3, endln:22:18
+          |vpiParent:
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vpiRhs:
+          \_ref_obj: (work@sv_top.g[0].u.reset_val), line:22:8, endln:22:17
+            |vpiParent:
+            \_cont_assign: , line:22:3, endln:22:18
+            |vpiName:reset_val
+            |vpiFullName:work@sv_top.g[0].u.reset_val
+            |vpiActual:
+            \_parameter: (work@mix_pkg.reset_val), line:5:12, endln:5:21
+          |vpiLhs:
+          \_ref_obj: (work@sv_top.g[0].u.z), line:22:3, endln:22:4
+            |vpiParent:
+            \_cont_assign: , line:22:3, endln:22:18
+            |vpiName:z
+            |vpiFullName:work@sv_top.g[0].u.z
+            |vpiActual:
+            \_logic_net: (work@sv_top.g[0].u.z), line:11:9, endln:11:10
+        |vpiArchitectureName:rtl
+  |vpiGenScopeArray:
+  \_gen_scope_array: (work@sv_top.g[1]), line:13:34, endln:15:6
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:g[1]
+    |vpiFullName:work@sv_top.g[1]
+    |vpiGenScope:
+    \_gen_scope: (work@sv_top.g[1]), line:13:34, endln:15:6
+      |vpiParent:
+      \_gen_scope_array: (work@sv_top.g[1]), line:13:34, endln:15:6
+      |vpiFullName:work@sv_top.g[1]
+      |vpiParameter:
+      \_parameter: (work@sv_top.g[1].i), line:13:0
+        |vpiParent:
+        \_gen_scope: (work@sv_top.g[1]), line:13:34, endln:15:6
+        |UINT:1
+        |vpiTypespec:
+        \_ref_typespec: (work@sv_top.g[1].i)
+          |vpiParent:
+          \_parameter: (work@sv_top.g[1].i), line:13:0
+          |vpiFullName:work@sv_top.g[1].i
+          |vpiActual:
+          \_int_typespec: 
+        |vpiLocalParam:1
+        |vpiName:i
+        |vpiFullName:work@sv_top.g[1].i
+      |vpiModule:
+      \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+        |vpiParent:
+        \_gen_scope: (work@sv_top.g[1]), line:13:34, endln:15:6
+        |vpiName:u
+        |vpiFullName:work@sv_top.g[1].u
+        |vpiParameter:
+        \_parameter: (work@sv_top.g[1].u.w), line:7:12, endln:7:13
+          |vpiParent:
+          \_param_assign: , line:7:12, endln:7:13
+          |vpiTypespec:
+          \_ref_typespec: (work@sv_top.g[1].u.w.natural)
+            |vpiParent:
+            \_parameter: (work@sv_top.g[1].u.w), line:7:12, endln:7:13
+            |vpiName:natural
+            |vpiFullName:work@sv_top.g[1].u.w.natural
+            |vpiActual:
+            \_int_typespec: (natural)
+          |vpiName:w
+          |vpiFullName:work@sv_top.g[1].u.w
+        |vpiParamAssign:
+        \_param_assign: , line:7:12, endln:7:13
+          |vpiParent:
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vpiOverriden:1
+          |vpiRhs:
+          \_constant: , line:7:12, endln:7:13
+            |vpiParent:
+            \_param_assign: , line:7:12, endln:7:13
+            |vpiDecompile:4
+            |vpiSize:32
+            |UINT:4
+            |vpiConstType:9
+          |vpiLhs:
+          \_parameter: (work@sv_top.g[1].u.w), line:7:12, endln:7:13
+        |vpiTypedef:
+        \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
+          |vpiParent:
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vpiName:std_logic_vector
+          |vpiVector:1
+          |vpiRange:
+          \_range: , line:9:36, endln:9:50
+            |vpiParent:
+            \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
+            |vpiLeftRange:
+            \_constant: , line:9:36, endln:9:41
+              |vpiParent:
+              \_range: , line:9:36, endln:9:50
+              |vpiDecompile:3
+              |vpiSize:32
+              |UINT:3
+              |vpiConstType:9
+            |vpiRightRange:
+            \_constant: , line:9:49, endln:9:50
+              |vpiParent:
+              \_range: , line:9:36, endln:9:50
+              |vpiDecompile:0
+              |vpiSize:32
+              |UINT:0
+              |vpiConstType:9
+        |vpiTypedef:
+        \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
+          |vpiParent:
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vpiName:std_logic_vector
+          |vpiVector:1
+          |vpiRange:
+          \_range: , line:10:36, endln:10:50
+            |vpiParent:
+            \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
+            |vpiLeftRange:
+            \_constant: , line:10:36, endln:10:41
+              |vpiParent:
+              \_range: , line:10:36, endln:10:50
+              |vpiDecompile:3
+              |vpiSize:32
+              |UINT:3
+              |vpiConstType:9
+            |vpiRightRange:
+            \_constant: , line:10:49, endln:10:50
+              |vpiParent:
+              \_range: , line:10:36, endln:10:50
+              |vpiDecompile:0
+              |vpiSize:32
+              |UINT:0
+              |vpiConstType:9
+        |vpiDefName:work@vreg
+        |vpiLibrary:work
+        |vpiNet:
+        \_logic_net: (work@sv_top.g[1].u.clk), line:8:9, endln:8:12
+          |vpiParent:
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vpiTypespec:
+          \_ref_typespec: (work@sv_top.g[1].u.clk.std_logic)
+            |vpiParent:
+            \_logic_net: (work@sv_top.g[1].u.clk), line:8:9, endln:8:12
+            |vpiName:std_logic
+            |vpiFullName:work@sv_top.g[1].u.clk.std_logic
+            |vpiActual:
+            \_logic_typespec: (std_logic)
+          |vpiName:clk
+          |vpiFullName:work@sv_top.g[1].u.clk
+          |vpiNetType:36
+        |vpiNet:
+        \_logic_net: (work@sv_top.g[1].u.d), line:9:9, endln:9:10
+          |vpiParent:
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vpiTypespec:
+          \_ref_typespec: (work@sv_top.g[1].u.d.std_logic_vector)
+            |vpiParent:
+            \_logic_net: (work@sv_top.g[1].u.d), line:9:9, endln:9:10
+            |vpiName:std_logic_vector
+            |vpiFullName:work@sv_top.g[1].u.d.std_logic_vector
+            |vpiActual:
+            \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
+          |vpiName:d
+          |vpiFullName:work@sv_top.g[1].u.d
+          |vpiNetType:36
+        |vpiNet:
+        \_logic_net: (work@sv_top.g[1].u.q), line:10:9, endln:10:10
+          |vpiParent:
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vpiTypespec:
+          \_ref_typespec: (work@sv_top.g[1].u.q.std_logic_vector)
+            |vpiParent:
+            \_logic_net: (work@sv_top.g[1].u.q), line:10:9, endln:10:10
+            |vpiName:std_logic_vector
+            |vpiFullName:work@sv_top.g[1].u.q.std_logic_vector
+            |vpiActual:
+            \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
+          |vpiName:q
+          |vpiFullName:work@sv_top.g[1].u.q
+          |vpiNetType:36
+        |vpiNet:
+        \_logic_net: (work@sv_top.g[1].u.z), line:11:9, endln:11:10
+          |vpiParent:
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vpiTypespec:
+          \_ref_typespec: (work@sv_top.g[1].u.z.std_logic)
+            |vpiParent:
+            \_logic_net: (work@sv_top.g[1].u.z), line:11:9, endln:11:10
+            |vpiName:std_logic
+            |vpiFullName:work@sv_top.g[1].u.z.std_logic
+            |vpiActual:
+            \_logic_typespec: (std_logic)
+          |vpiName:z
+          |vpiFullName:work@sv_top.g[1].u.z
+          |vpiNetType:36
+        |vpiLanguage:1
+        |vhpiLibLogicalNameP:work
+        |vpiPort:
+        \_port: (clk), line:8:9, endln:8:12
+          |vpiParent:
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vpiName:clk
+          |vpiDirection:1
+          |vpiHighConn:
+          \_ref_obj: (work@sv_top.g[1].clk), line:14:27, endln:14:30
+            |vpiParent:
+            \_port: (clk), line:8:9, endln:8:12
+            |vpiName:clk
+            |vpiFullName:work@sv_top.g[1].clk
+            |vpiActual:
+            \_logic_net: (work@sv_top.clk), line:7:27, endln:7:30
+          |vpiLowConn:
+          \_ref_obj: (work@sv_top.g[1].u.clk), line:8:9, endln:8:12
+            |vpiParent:
+            \_port: (clk), line:8:9, endln:8:12
+            |vpiName:clk
+            |vpiFullName:work@sv_top.g[1].u.clk
+            |vpiActual:
+            \_logic_net: (work@sv_top.g[1].u.clk), line:8:9, endln:8:12
+          |vpiTypedef:
+          \_ref_typespec: (work@sv_top.g[1].u.clk.std_logic)
+            |vpiParent:
+            \_port: (clk), line:8:9, endln:8:12
+            |vpiName:std_logic
+            |vpiFullName:work@sv_top.g[1].u.clk.std_logic
+            |vpiActual:
+            \_logic_typespec: (std_logic)
+          |vpiInstance:
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vhpiModeP:1001
+        |vpiPort:
+        \_port: (d), line:9:9, endln:9:10
+          |vpiParent:
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vpiName:d
+          |vpiDirection:1
+          |vpiHighConn:
+          \_ref_obj: (work@sv_top.g[1].d4), line:14:36, endln:14:38
+            |vpiParent:
+            \_port: (d), line:9:9, endln:9:10
+            |vpiName:d4
+            |vpiFullName:work@sv_top.g[1].d4
+            |vpiActual:
+            \_logic_net: (work@sv_top.d4), line:7:72, endln:7:74
+          |vpiLowConn:
+          \_ref_obj: (work@sv_top.g[1].u.d), line:9:9, endln:9:10
+            |vpiParent:
+            \_port: (d), line:9:9, endln:9:10
+            |vpiName:d
+            |vpiFullName:work@sv_top.g[1].u.d
+            |vpiActual:
+            \_logic_net: (work@sv_top.g[1].u.d), line:9:9, endln:9:10
+          |vpiTypedef:
+          \_ref_typespec: (work@sv_top.g[1].u.d.std_logic_vector)
+            |vpiParent:
+            \_port: (d), line:9:9, endln:9:10
+            |vpiName:std_logic_vector
+            |vpiFullName:work@sv_top.g[1].u.d.std_logic_vector
+            |vpiActual:
+            \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
+          |vpiInstance:
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vhpiModeP:1001
+        |vpiPort:
+        \_port: (q), line:10:9, endln:10:10
+          |vpiParent:
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vpiName:q
+          |vpiDirection:2
+          |vpiHighConn:
+          \_bit_select: (work@sv_top.qg), line:14:47, endln:14:48
+            |vpiParent:
+            \_port: (q), line:10:9, endln:10:10
+            |vpiName:qg
+            |vpiFullName:work@sv_top.qg
+            |vpiActual:
+            \_logic_net: (work@sv_top.qg), line:9:39, endln:9:41
+            |vpiIndex:
+            \_constant: , line:14:47, endln:14:48
+              |vpiParent:
+              \_bit_select: (work@sv_top.g[1].u.qg), line:14:47, endln:14:48
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+          |vpiLowConn:
+          \_ref_obj: (work@sv_top.g[1].u.q), line:10:9, endln:10:10
+            |vpiParent:
+            \_port: (q), line:10:9, endln:10:10
+            |vpiName:q
+            |vpiFullName:work@sv_top.g[1].u.q
+            |vpiActual:
+            \_logic_net: (work@sv_top.g[1].u.q), line:10:9, endln:10:10
+          |vpiTypedef:
+          \_ref_typespec: (work@sv_top.g[1].u.q.std_logic_vector)
+            |vpiParent:
+            \_port: (q), line:10:9, endln:10:10
+            |vpiName:std_logic_vector
+            |vpiFullName:work@sv_top.g[1].u.q.std_logic_vector
+            |vpiActual:
+            \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
+          |vpiInstance:
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vhpiModeP:1002
+        |vpiPort:
+        \_port: (z), line:11:9, endln:11:10
+          |vpiParent:
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vpiName:z
+          |vpiDirection:2
+          |vpiHighConn:
+          \_operation: , line:14:55, endln:14:56
+            |vpiParent:
+            \_port: (z), line:11:9, endln:11:10
+            |vpiOpType:36
+          |vpiLowConn:
+          \_ref_obj: (work@sv_top.g[1].u.z), line:11:9, endln:11:10
+            |vpiParent:
+            \_port: (z), line:11:9, endln:11:10
+            |vpiName:z
+            |vpiFullName:work@sv_top.g[1].u.z
+            |vpiActual:
+            \_logic_net: (work@sv_top.g[1].u.z), line:11:9, endln:11:10
+          |vpiTypedef:
+          \_ref_typespec: (work@sv_top.g[1].u.z.std_logic)
+            |vpiParent:
+            \_port: (z), line:11:9, endln:11:10
+            |vpiName:std_logic
+            |vpiFullName:work@sv_top.g[1].u.z.std_logic
+            |vpiActual:
+            \_logic_typespec: (std_logic)
+          |vpiInstance:
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vhpiModeP:1002
+        |vpiProcess:
+        \_always: , line:16:3, endln:21:15
+          |vpiParent:
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vpiStmt:
+          \_event_control: , line:16:11, endln:16:14
+            |vpiParent:
+            \_always: , line:16:3, endln:21:15
+            |vpiCondition:
+            \_ref_obj: (work@sv_top.g[1].u.clk), line:16:11, endln:16:14
+              |vpiParent:
+              \_event_control: , line:16:11, endln:16:14
+              |vpiName:clk
+              |vpiFullName:work@sv_top.g[1].u.clk
+              |vpiActual:
+              \_logic_net: (work@sv_top.g[1].u.clk), line:8:9, endln:8:12
+            |vpiStmt:
+            \_begin: (work@sv_top.g[1].u), line:16:3, endln:21:15
+              |vpiParent:
+              \_event_control: , line:16:11, endln:16:14
+              |vpiFullName:work@sv_top.g[1].u
+              |vpiStmt:
+              \_if_stmt: , line:18:5, endln:20:12
+                |vpiParent:
+                \_begin: (work@sv_top.g[1].u), line:16:3, endln:21:15
+                |vpiCondition:
+                \_func_call: (rising_edge), line:18:8, endln:18:24
+                  |vpiParent:
+                  \_if_stmt: , line:18:5, endln:20:12
+                  |vpiArgument:
+                  \_ref_obj: (work@sv_top.g[1].u.clk), line:18:20, endln:18:23
+                    |vpiParent:
+                    \_func_call: (rising_edge), line:18:8, endln:18:24
+                    |vpiName:clk
+                    |vpiFullName:work@sv_top.g[1].u.clk
+                    |vpiActual:
+                    \_logic_net: (work@sv_top.g[1].u.clk), line:8:9, endln:8:12
+                  |vpiName:rising_edge
+                |vpiStmt:
+                \_begin: (work@sv_top.g[1].u), line:19:7, endln:19:14
+                  |vpiParent:
+                  \_if_stmt: , line:18:5, endln:20:12
+                  |vpiFullName:work@sv_top.g[1].u
+                  |vpiStmt:
+                  \_assignment: , line:19:7, endln:19:14
+                    |vpiParent:
+                    \_begin: (work@sv_top.g[1].u), line:19:7, endln:19:14
+                    |vpiOpType:82
+                    |vpiRhs:
+                    \_ref_obj: (work@sv_top.g[1].u.d), line:19:12, endln:19:13
+                      |vpiParent:
+                      \_assignment: , line:19:7, endln:19:14
+                      |vpiName:d
+                      |vpiFullName:work@sv_top.g[1].u.d
+                      |vpiActual:
+                      \_logic_net: (work@sv_top.g[1].u.d), line:9:9, endln:9:10
+                    |vpiLhs:
+                    \_ref_obj: (work@sv_top.g[1].u.q), line:19:7, endln:19:8
+                      |vpiParent:
+                      \_assignment: , line:19:7, endln:19:14
+                      |vpiName:q
+                      |vpiFullName:work@sv_top.g[1].u.q
+                      |vpiActual:
+                      \_logic_net: (work@sv_top.g[1].u.q), line:10:9, endln:10:10
+          |vpiAlwaysType:1
+        |vpiContAssign:
+        \_cont_assign: , line:22:3, endln:22:18
+          |vpiParent:
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          |vpiRhs:
+          \_ref_obj: (work@sv_top.g[1].u.reset_val), line:22:8, endln:22:17
+            |vpiParent:
+            \_cont_assign: , line:22:3, endln:22:18
+            |vpiName:reset_val
+            |vpiFullName:work@sv_top.g[1].u.reset_val
+            |vpiActual:
+            \_parameter: (work@mix_pkg.reset_val), line:5:12, endln:5:21
+          |vpiLhs:
+          \_ref_obj: (work@sv_top.g[1].u.z), line:22:3, endln:22:4
+            |vpiParent:
+            \_cont_assign: , line:22:3, endln:22:18
+            |vpiName:z
+            |vpiFullName:work@sv_top.g[1].u.z
+            |vpiActual:
+            \_logic_net: (work@sv_top.g[1].u.z), line:11:9, endln:11:10
+        |vpiArchitectureName:rtl
+\_weaklyReferenced:
+\_int_typespec: , line:13:15, endln:13:16
+\_function: (work@mailbox::new), line:3:5, endln:4:16
+  |vpiParent:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:1:3, endln:27:11
+  |vpiName:new
+  |vpiFullName:work@mailbox::new
+  |vpiMethod:1
+  |vpiReturn:
+  \_class_var: (work@mailbox::new), line:3:23, endln:3:28
+  |vpiIODecl:
+  \_io_decl: (bound), line:3:23, endln:3:28
+    |vpiParent:
+    \_function: (work@mailbox::new), line:3:5, endln:4:16
+    |vpiDirection:1
+    |vpiName:bound
+    |vpiExpr:
+    \_constant: , line:3:31, endln:3:32
+    |vpiTypedef:
+    \_ref_typespec: (work@mailbox::new::bound)
+      |vpiParent:
+      \_io_decl: (bound), line:3:23, endln:3:28
+      |vpiFullName:work@mailbox::new::bound
+      |vpiActual:
+      \_int_typespec: , line:3:19, endln:3:22
+\_class_typespec: 
+  |vpiClassDefn:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:1:3, endln:27:11
+\_int_typespec: , line:3:19, endln:3:22
+  |vpiSigned:1
+\_function: (work@mailbox::num), line:6:5, endln:7:16
+  |vpiParent:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:1:3, endln:27:11
+  |vpiName:num
+  |vpiFullName:work@mailbox::num
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_int_var: (work@mailbox::num), line:6:14, endln:6:17
+\_int_typespec: , line:6:14, endln:6:17
+  |vpiSigned:1
+\_function: (work@mailbox::try_put), line:12:5, endln:13:16
+  |vpiParent:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:1:3, endln:27:11
+  |vpiName:try_put
+  |vpiFullName:work@mailbox::try_put
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_logic_var: (work@mailbox::try_put)
+  |vpiIODecl:
+  \_io_decl: (message), line:12:23, endln:12:30
+    |vpiParent:
+    \_function: (work@mailbox::try_put), line:12:5, endln:13:16
+    |vpiDirection:1
+    |vpiName:message
+\_function: (work@mailbox::try_get), line:18:5, endln:19:16
+  |vpiParent:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:1:3, endln:27:11
+  |vpiName:try_get
+  |vpiFullName:work@mailbox::try_get
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_int_var: (work@mailbox::try_get), line:18:14, endln:18:17
+  |vpiIODecl:
+  \_io_decl: (message), line:18:31, endln:18:38
+    |vpiParent:
+    \_function: (work@mailbox::try_get), line:18:5, endln:19:16
+    |vpiDirection:6
+    |vpiName:message
+\_int_typespec: , line:18:14, endln:18:17
+  |vpiSigned:1
+\_function: (work@mailbox::try_peek), line:24:5, endln:25:16
+  |vpiParent:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:1:3, endln:27:11
+  |vpiName:try_peek
+  |vpiFullName:work@mailbox::try_peek
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_int_var: (work@mailbox::try_peek), line:24:14, endln:24:17
+  |vpiIODecl:
+  \_io_decl: (message), line:24:31, endln:24:38
+    |vpiParent:
+    \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
+    |vpiDirection:6
+    |vpiName:message
+\_int_typespec: , line:24:14, endln:24:17
+  |vpiSigned:1
+\_enum_typespec: (state), line:32:5, endln:32:74
+  |vpiParent:
+  \_class_defn: (work@process), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:30:3, endln:52:11
+  |vpiName:state
+  |vpiEnumConst:
+  \_enum_const: (FINISHED), line:32:20, endln:32:28
+    |vpiParent:
+    \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiName:FINISHED
+    |INT:0
+    |vpiDecompile:0
+    |vpiSize:64
+  |vpiEnumConst:
+  \_enum_const: (RUNNING), line:32:30, endln:32:37
+    |vpiParent:
+    \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiName:RUNNING
+    |INT:1
+    |vpiDecompile:1
+    |vpiSize:64
+  |vpiEnumConst:
+  \_enum_const: (WAITING), line:32:39, endln:32:46
+    |vpiParent:
+    \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiName:WAITING
+    |INT:2
+    |vpiDecompile:2
+    |vpiSize:64
+  |vpiEnumConst:
+  \_enum_const: (SUSPENDED), line:32:48, endln:32:57
+    |vpiParent:
+    \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiName:SUSPENDED
+    |INT:3
+    |vpiDecompile:3
+    |vpiSize:64
+  |vpiEnumConst:
+  \_enum_const: (KILLED), line:32:59, endln:32:65
+    |vpiParent:
+    \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiName:KILLED
+    |INT:4
+    |vpiDecompile:4
+    |vpiSize:64
+\_function: (work@process::self), line:34:5, endln:34:11
+  |vpiParent:
+  \_class_defn: (work@process), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:30:3, endln:52:11
+  |vpiName:self
+  |vpiFullName:work@process::self
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_class_var: (work@process::self), line:34:21, endln:34:28
+\_class_typespec: , line:34:21, endln:34:28
+  |vpiClassDefn:
+  \_class_defn: (work@process), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:30:3, endln:52:11
+\_function: (work@process::status), line:37:5, endln:38:16
+  |vpiParent:
+  \_class_defn: (work@process), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:30:3, endln:52:11
+  |vpiName:status
+  |vpiFullName:work@process::status
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_enum_var: (work@process::status), line:37:14, endln:37:19
+\_function: (work@semaphore::new), line:57:5, endln:58:16
+  |vpiParent:
+  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:55:3, endln:69:11
+  |vpiName:new
+  |vpiFullName:work@semaphore::new
+  |vpiMethod:1
+  |vpiReturn:
+  \_class_var: (work@semaphore::new), line:57:22, endln:57:30
+  |vpiIODecl:
+  \_io_decl: (keyCount), line:57:22, endln:57:30
+    |vpiParent:
+    \_function: (work@semaphore::new), line:57:5, endln:58:16
+    |vpiDirection:1
+    |vpiName:keyCount
+    |vpiExpr:
+    \_constant: , line:57:33, endln:57:34
+    |vpiTypedef:
+    \_ref_typespec: (work@semaphore::new::keyCount)
+      |vpiParent:
+      \_io_decl: (keyCount), line:57:22, endln:57:30
+      |vpiFullName:work@semaphore::new::keyCount
+      |vpiActual:
+      \_int_typespec: , line:57:18, endln:57:21
+\_class_typespec: 
+  |vpiClassDefn:
+  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:55:3, endln:69:11
+\_int_typespec: , line:57:18, endln:57:21
+  |vpiSigned:1
+\_int_typespec: , line:60:23, endln:60:26
+  |vpiSigned:1
+\_int_typespec: , line:63:14, endln:63:17
+  |vpiSigned:1
+\_function: (work@semaphore::try_get), line:66:5, endln:67:16
+  |vpiParent:
+  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:55:3, endln:69:11
+  |vpiName:try_get
+  |vpiFullName:work@semaphore::try_get
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_int_var: (work@semaphore::try_get), line:66:14, endln:66:17
+  |vpiIODecl:
+  \_io_decl: (keyCount), line:66:30, endln:66:38
+    |vpiParent:
+    \_function: (work@semaphore::try_get), line:66:5, endln:67:16
+    |vpiDirection:1
+    |vpiName:keyCount
+    |vpiExpr:
+    \_constant: , line:66:41, endln:66:42
+    |vpiTypedef:
+    \_ref_typespec: (work@semaphore::try_get::keyCount)
+      |vpiParent:
+      \_io_decl: (keyCount), line:66:30, endln:66:38
+      |vpiFullName:work@semaphore::try_get::keyCount
+      |vpiActual:
+      \_int_typespec: , line:66:26, endln:66:29
+\_int_typespec: , line:66:14, endln:66:17
+  |vpiSigned:1
+\_int_typespec: , line:66:26, endln:66:29
+  |vpiSigned:1
+\_logic_typespec: , line:7:21, endln:7:26
+\_logic_typespec: , line:7:38, endln:7:49
+  |vpiRange:
+  \_range: , line:7:44, endln:7:49
+    |vpiParent:
+    \_logic_typespec: , line:7:38, endln:7:49
+    |vpiLeftRange:
+    \_constant: , line:7:45, endln:7:46
+      |vpiParent:
+      \_range: , line:7:44, endln:7:49
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:7:47, endln:7:48
+      |vpiParent:
+      \_range: , line:7:44, endln:7:49
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:7:60, endln:7:71
+  |vpiRange:
+  \_range: , line:7:66, endln:7:71
+    |vpiParent:
+    \_logic_typespec: , line:7:60, endln:7:71
+    |vpiLeftRange:
+    \_constant: , line:7:67, endln:7:68
+      |vpiParent:
+      \_range: , line:7:66, endln:7:71
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:7:69, endln:7:70
+      |vpiParent:
+      \_range: , line:7:66, endln:7:71
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:8:22, endln:8:33
+  |vpiRange:
+  \_range: , line:8:28, endln:8:33
+    |vpiParent:
+    \_logic_typespec: , line:8:22, endln:8:33
+    |vpiLeftRange:
+    \_constant: , line:8:29, endln:8:30
+      |vpiParent:
+      \_range: , line:8:28, endln:8:33
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:8:31, endln:8:32
+      |vpiParent:
+      \_range: , line:8:28, endln:8:33
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:8:45, endln:8:56
+  |vpiRange:
+  \_range: , line:8:51, endln:8:56
+    |vpiParent:
+    \_logic_typespec: , line:8:45, endln:8:56
+    |vpiLeftRange:
+    \_constant: , line:8:52, endln:8:53
+      |vpiParent:
+      \_range: , line:8:51, endln:8:56
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:8:54, endln:8:55
+      |vpiParent:
+      \_range: , line:8:51, endln:8:56
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:9:22, endln:9:38
+  |vpiRange:
+  \_range: , line:9:28, endln:9:33
+    |vpiParent:
+    \_logic_typespec: , line:9:22, endln:9:38
+    |vpiLeftRange:
+    \_constant: , line:9:29, endln:9:30
+      |vpiParent:
+      \_range: , line:9:28, endln:9:33
+      |vpiDecompile:1
+      |vpiSize:64
+      |UINT:1
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:9:31, endln:9:32
+      |vpiParent:
+      \_range: , line:9:28, endln:9:33
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiRange:
+  \_range: , line:9:33, endln:9:38
+    |vpiParent:
+    \_logic_typespec: , line:9:22, endln:9:38
+    |vpiLeftRange:
+    \_constant: , line:9:34, endln:9:35
+      |vpiParent:
+      \_range: , line:9:33, endln:9:38
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:9:36, endln:9:37
+      |vpiParent:
+      \_range: , line:9:33, endln:9:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:9:50, endln:9:55
+\_logic_typespec: , line:7:21, endln:7:26
+  |vpiParent:
+  \_logic_net: (work@sv_top.clk), line:7:27, endln:7:30
+\_logic_typespec: , line:7:38, endln:7:49
+  |vpiParent:
+  \_logic_net: (work@sv_top.d8), line:7:50, endln:7:52
+  |vpiRange:
+  \_range: , line:7:44, endln:7:49
+    |vpiParent:
+    \_logic_typespec: , line:7:38, endln:7:49
+    |vpiLeftRange:
+    \_constant: , line:7:45, endln:7:46
+      |vpiParent:
+      \_range: , line:7:44, endln:7:49
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:7:47, endln:7:48
+      |vpiParent:
+      \_range: , line:7:44, endln:7:49
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:7:60, endln:7:71
+  |vpiParent:
+  \_logic_net: (work@sv_top.d4), line:7:72, endln:7:74
+  |vpiRange:
+  \_range: , line:7:66, endln:7:71
+    |vpiParent:
+    \_logic_typespec: , line:7:60, endln:7:71
+    |vpiLeftRange:
+    \_constant: , line:7:67, endln:7:68
+      |vpiParent:
+      \_range: , line:7:66, endln:7:71
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:7:69, endln:7:70
+      |vpiParent:
+      \_range: , line:7:66, endln:7:71
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:8:22, endln:8:33
+  |vpiParent:
+  \_logic_net: (work@sv_top.q8), line:8:34, endln:8:36
+  |vpiRange:
+  \_range: , line:8:28, endln:8:33
+    |vpiParent:
+    \_logic_typespec: , line:8:22, endln:8:33
+    |vpiLeftRange:
+    \_constant: , line:8:29, endln:8:30
+      |vpiParent:
+      \_range: , line:8:28, endln:8:33
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:8:31, endln:8:32
+      |vpiParent:
+      \_range: , line:8:28, endln:8:33
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:8:45, endln:8:56
+  |vpiParent:
+  \_logic_net: (work@sv_top.q4), line:8:57, endln:8:59
+  |vpiRange:
+  \_range: , line:8:51, endln:8:56
+    |vpiParent:
+    \_logic_typespec: , line:8:45, endln:8:56
+    |vpiLeftRange:
+    \_constant: , line:8:52, endln:8:53
+      |vpiParent:
+      \_range: , line:8:51, endln:8:56
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:8:54, endln:8:55
+      |vpiParent:
+      \_range: , line:8:51, endln:8:56
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:9:22, endln:9:38
+  |vpiParent:
+  \_logic_net: (work@sv_top.qg), line:9:39, endln:9:41
+  |vpiRange:
+  \_range: , line:9:28, endln:9:33
+    |vpiParent:
+    \_logic_typespec: , line:9:22, endln:9:38
+    |vpiLeftRange:
+    \_constant: , line:9:29, endln:9:30
+      |vpiParent:
+      \_range: , line:9:28, endln:9:33
+      |vpiDecompile:1
+      |vpiSize:64
+      |UINT:1
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:9:31, endln:9:32
+      |vpiParent:
+      \_range: , line:9:28, endln:9:33
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiRange:
+  \_range: , line:9:33, endln:9:38
+    |vpiParent:
+    \_logic_typespec: , line:9:22, endln:9:38
+    |vpiLeftRange:
+    \_constant: , line:9:34, endln:9:35
+      |vpiParent:
+      \_range: , line:9:33, endln:9:38
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:9:36, endln:9:37
+      |vpiParent:
+      \_range: , line:9:33, endln:9:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:9:50, endln:9:55
+  |vpiParent:
+  \_logic_net: (work@sv_top.y), line:9:56, endln:9:57
+\_logic_typespec: , line:10:3, endln:10:8
+  |vpiParent:
+  \_logic_var: (work@sv_top.z1), line:10:13, endln:10:15
+\_bit_select: (work@sv_top.g[0].u.qg), line:14:47, endln:14:48
+  |vpiParent:
+  \_port: (q), line:10:9, endln:10:10
+  |vpiName:qg
+  |vpiFullName:work@sv_top.g[0].u.qg
+  |vpiIndex:
+  \_constant: , line:14:47, endln:14:48
+\_bit_select: (work@sv_top.g[1].u.qg), line:14:47, endln:14:48
+  |vpiParent:
+  \_port: (q), line:10:9, endln:10:10
+  |vpiName:qg
+  |vpiFullName:work@sv_top.g[1].u.qg
+  |vpiIndex:
+  \_constant: , line:14:47, endln:14:48
+\_logic_typespec: , line:3:21, endln:3:26
+\_logic_typespec: , line:3:40, endln:3:45
+\_logic_typespec: , line:3:21, endln:3:26
+  |vpiParent:
+  \_logic_net: (work@sv_top.u_and.b), line:3:30, endln:3:31
+\_logic_typespec: , line:3:40, endln:3:45
+\_logic_typespec: , line:3:21, endln:3:26
+\_logic_typespec: , line:3:21, endln:3:26
+\_logic_typespec: , line:3:40, endln:3:45
+\_logic_typespec: , line:7:21, endln:7:26
+\_logic_typespec: , line:7:38, endln:7:49
+  |vpiRange:
+  \_range: , line:7:44, endln:7:49
+    |vpiParent:
+    \_logic_typespec: , line:7:38, endln:7:49
+    |vpiLeftRange:
+    \_constant: , line:7:45, endln:7:46
+      |vpiParent:
+      \_range: , line:7:44, endln:7:49
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:7:47, endln:7:48
+      |vpiParent:
+      \_range: , line:7:44, endln:7:49
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:7:60, endln:7:71
+  |vpiRange:
+  \_range: , line:7:66, endln:7:71
+    |vpiParent:
+    \_logic_typespec: , line:7:60, endln:7:71
+    |vpiLeftRange:
+    \_constant: , line:7:67, endln:7:68
+      |vpiParent:
+      \_range: , line:7:66, endln:7:71
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:7:69, endln:7:70
+      |vpiParent:
+      \_range: , line:7:66, endln:7:71
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:8:22, endln:8:33
+  |vpiRange:
+  \_range: , line:8:28, endln:8:33
+    |vpiParent:
+    \_logic_typespec: , line:8:22, endln:8:33
+    |vpiLeftRange:
+    \_constant: , line:8:29, endln:8:30
+      |vpiParent:
+      \_range: , line:8:28, endln:8:33
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:8:31, endln:8:32
+      |vpiParent:
+      \_range: , line:8:28, endln:8:33
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:8:45, endln:8:56
+  |vpiRange:
+  \_range: , line:8:51, endln:8:56
+    |vpiParent:
+    \_logic_typespec: , line:8:45, endln:8:56
+    |vpiLeftRange:
+    \_constant: , line:8:52, endln:8:53
+      |vpiParent:
+      \_range: , line:8:51, endln:8:56
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:8:54, endln:8:55
+      |vpiParent:
+      \_range: , line:8:51, endln:8:56
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:9:22, endln:9:38
+  |vpiRange:
+  \_range: , line:9:28, endln:9:33
+    |vpiParent:
+    \_logic_typespec: , line:9:22, endln:9:38
+    |vpiLeftRange:
+    \_constant: , line:9:29, endln:9:30
+      |vpiParent:
+      \_range: , line:9:28, endln:9:33
+      |vpiDecompile:1
+      |vpiSize:64
+      |UINT:1
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:9:31, endln:9:32
+      |vpiParent:
+      \_range: , line:9:28, endln:9:33
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiRange:
+  \_range: , line:9:33, endln:9:38
+    |vpiParent:
+    \_logic_typespec: , line:9:22, endln:9:38
+    |vpiLeftRange:
+    \_constant: , line:9:34, endln:9:35
+      |vpiParent:
+      \_range: , line:9:33, endln:9:38
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:9:36, endln:9:37
+      |vpiParent:
+      \_range: , line:9:33, endln:9:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:9:50, endln:9:55
+\_logic_typespec: , line:10:3, endln:10:8
+\_logic_typespec: , line:10:3, endln:10:8
+\_int_typespec: 
+\_int_typespec: 
+\_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+  |vpiParent:
+  \_gen_scope: (work@sv_top.g[0]), line:13:34, endln:15:6
+  |vpiName:u
+  |vpiFullName:work@sv_top.g[0].u
+  |vpiParameter:
+  \_parameter: (work@sv_top.g[0].u.w), line:7:12, endln:7:13
+  |vpiParamAssign:
+  \_param_assign: , line:7:12, endln:7:13
+    |vpiParent:
+    \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    |vpiOverriden:1
+    |vpiRhs:
+    \_constant: , line:7:12, endln:7:13
+    |vpiLhs:
+    \_parameter: (work@sv_top.g[0].u.w), line:7:12, endln:7:13
+  |vpiTypedef:
+  \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
+  |vpiTypedef:
+  \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
+  |vpiDefName:work@vreg
+  |vpiLibrary:work
+  |vpiNet:
+  \_logic_net: (work@sv_top.g[0].u.clk), line:8:9, endln:8:12
+  |vpiNet:
+  \_logic_net: (work@sv_top.g[0].u.d), line:9:9, endln:9:10
+  |vpiNet:
+  \_logic_net: (work@sv_top.g[0].u.q), line:10:9, endln:10:10
+  |vpiNet:
+  \_logic_net: (work@sv_top.g[0].u.z), line:11:9, endln:11:10
+  |vpiLanguage:1
+  |vhpiLibLogicalNameP:work
+  |vpiPort:
+  \_port: (clk), line:8:9, endln:8:12
+    |vpiParent:
+    \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    |vpiName:clk
+    |vpiDirection:1
+    |vpiHighConn:
+    \_ref_obj: (work@sv_top.g[0].clk), line:14:27, endln:14:30
+      |vpiParent:
+      \_port: (clk), line:8:9, endln:8:12
+      |vpiName:clk
+      |vpiFullName:work@sv_top.g[0].clk
+      |vpiActual:
+      \_logic_net: (work@sv_top.clk), line:7:27, endln:7:30
+    |vpiLowConn:
+    \_ref_obj: (work@sv_top.g[0].u.clk), line:8:9, endln:8:12
+      |vpiParent:
+      \_port: (clk), line:8:9, endln:8:12
+      |vpiName:clk
+      |vpiFullName:work@sv_top.g[0].u.clk
+      |vpiActual:
+      \_logic_net: (work@sv_top.g[0].u.clk), line:8:9, endln:8:12
+    |vpiTypedef:
+    \_ref_typespec: (work@sv_top.g[0].u.clk.std_logic)
+      |vpiParent:
+      \_port: (clk), line:8:9, endln:8:12
+      |vpiName:std_logic
+      |vpiFullName:work@sv_top.g[0].u.clk.std_logic
+      |vpiActual:
+      \_logic_typespec: (std_logic)
+    |vhpiModeP:1001
+  |vpiPort:
+  \_port: (d), line:9:9, endln:9:10
+    |vpiParent:
+    \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    |vpiName:d
+    |vpiDirection:1
+    |vpiHighConn:
+    \_ref_obj: (work@sv_top.g[0].d4), line:14:36, endln:14:38
+      |vpiParent:
+      \_port: (d), line:9:9, endln:9:10
+      |vpiName:d4
+      |vpiFullName:work@sv_top.g[0].d4
+      |vpiActual:
+      \_logic_net: (work@sv_top.d4), line:7:72, endln:7:74
+    |vpiLowConn:
+    \_ref_obj: (work@sv_top.g[0].u.d), line:9:9, endln:9:10
+      |vpiParent:
+      \_port: (d), line:9:9, endln:9:10
+      |vpiName:d
+      |vpiFullName:work@sv_top.g[0].u.d
+      |vpiActual:
+      \_logic_net: (work@sv_top.g[0].u.d), line:9:9, endln:9:10
+    |vpiTypedef:
+    \_ref_typespec: (work@sv_top.g[0].u.d.std_logic_vector)
+      |vpiParent:
+      \_port: (d), line:9:9, endln:9:10
+      |vpiName:std_logic_vector
+      |vpiFullName:work@sv_top.g[0].u.d.std_logic_vector
+      |vpiActual:
+      \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
+    |vhpiModeP:1001
+  |vpiPort:
+  \_port: (q), line:10:9, endln:10:10
+    |vpiParent:
+    \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    |vpiName:q
+    |vpiDirection:2
+    |vpiHighConn:
+    \_bit_select: (work@sv_top.g[0].u.qg), line:14:47, endln:14:48
+    |vpiLowConn:
+    \_ref_obj: (work@sv_top.g[0].u.q), line:10:9, endln:10:10
+      |vpiParent:
+      \_port: (q), line:10:9, endln:10:10
+      |vpiName:q
+      |vpiFullName:work@sv_top.g[0].u.q
+      |vpiActual:
+      \_logic_net: (work@sv_top.g[0].u.q), line:10:9, endln:10:10
+    |vpiTypedef:
+    \_ref_typespec: (work@sv_top.g[0].u.q.std_logic_vector)
+      |vpiParent:
+      \_port: (q), line:10:9, endln:10:10
+      |vpiName:std_logic_vector
+      |vpiFullName:work@sv_top.g[0].u.q.std_logic_vector
+      |vpiActual:
+      \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (z), line:11:9, endln:11:10
+    |vpiParent:
+    \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    |vpiName:z
+    |vpiDirection:2
+    |vpiHighConn:
+    \_operation: , line:14:55, endln:14:56
+      |vpiParent:
+      \_port: (z), line:11:9, endln:11:10
+      |vpiOpType:36
+    |vpiLowConn:
+    \_ref_obj: (work@sv_top.g[0].u.z), line:11:9, endln:11:10
+      |vpiParent:
+      \_port: (z), line:11:9, endln:11:10
+      |vpiName:z
+      |vpiFullName:work@sv_top.g[0].u.z
+      |vpiActual:
+      \_logic_net: (work@sv_top.g[0].u.z), line:11:9, endln:11:10
+    |vpiTypedef:
+    \_ref_typespec: (work@sv_top.g[0].u.z.std_logic)
+      |vpiParent:
+      \_port: (z), line:11:9, endln:11:10
+      |vpiName:std_logic
+      |vpiFullName:work@sv_top.g[0].u.z.std_logic
+      |vpiActual:
+      \_logic_typespec: (std_logic)
+    |vhpiModeP:1002
+  |vpiProcess:
+  \_always: , line:16:3, endln:21:15
+    |vpiParent:
+    \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    |vpiStmt:
+    \_event_control: , line:16:11, endln:16:14
+      |vpiParent:
+      \_always: , line:16:3, endln:21:15
+      |vpiCondition:
+      \_ref_obj: (work@sv_top.g[0].u.clk), line:16:11, endln:16:14
+        |vpiParent:
+        \_event_control: , line:16:11, endln:16:14
+        |vpiName:clk
+        |vpiFullName:work@sv_top.g[0].u.clk
+        |vpiActual:
+        \_logic_net: (work@sv_top.g[0].u.clk), line:8:9, endln:8:12
+      |vpiStmt:
+      \_begin: (work@sv_top.g[0].u), line:16:3, endln:21:15
+        |vpiParent:
+        \_event_control: , line:16:11, endln:16:14
+        |vpiFullName:work@sv_top.g[0].u
+        |vpiStmt:
+        \_if_stmt: , line:18:5, endln:20:12
+          |vpiParent:
+          \_begin: (work@sv_top.g[0].u), line:16:3, endln:21:15
+          |vpiCondition:
+          \_func_call: (rising_edge), line:18:8, endln:18:24
+            |vpiParent:
+            \_if_stmt: , line:18:5, endln:20:12
+            |vpiArgument:
+            \_ref_obj: (work@sv_top.g[0].u.clk), line:18:20, endln:18:23
+              |vpiParent:
+              \_func_call: (rising_edge), line:18:8, endln:18:24
+              |vpiName:clk
+              |vpiFullName:work@sv_top.g[0].u.clk
+              |vpiActual:
+              \_logic_net: (work@sv_top.g[0].u.clk), line:8:9, endln:8:12
+            |vpiName:rising_edge
+          |vpiStmt:
+          \_begin: (work@sv_top.g[0].u), line:19:7, endln:19:14
+            |vpiParent:
+            \_if_stmt: , line:18:5, endln:20:12
+            |vpiFullName:work@sv_top.g[0].u
+            |vpiStmt:
+            \_assignment: , line:19:7, endln:19:14
+              |vpiParent:
+              \_begin: (work@sv_top.g[0].u), line:19:7, endln:19:14
+              |vpiOpType:82
+              |vpiRhs:
+              \_ref_obj: (work@sv_top.g[0].u.d), line:19:12, endln:19:13
+                |vpiParent:
+                \_assignment: , line:19:7, endln:19:14
+                |vpiName:d
+                |vpiFullName:work@sv_top.g[0].u.d
+                |vpiActual:
+                \_logic_net: (work@sv_top.g[0].u.d), line:9:9, endln:9:10
+              |vpiLhs:
+              \_ref_obj: (work@sv_top.g[0].u.q), line:19:7, endln:19:8
+                |vpiParent:
+                \_assignment: , line:19:7, endln:19:14
+                |vpiName:q
+                |vpiFullName:work@sv_top.g[0].u.q
+                |vpiActual:
+                \_logic_net: (work@sv_top.g[0].u.q), line:10:9, endln:10:10
+    |vpiAlwaysType:1
+  |vpiContAssign:
+  \_cont_assign: , line:22:3, endln:22:18
+    |vpiParent:
+    \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    |vpiRhs:
+    \_ref_obj: (work@sv_top.g[0].u.reset_val), line:22:8, endln:22:17
+      |vpiParent:
+      \_cont_assign: , line:22:3, endln:22:18
+      |vpiName:reset_val
+      |vpiFullName:work@sv_top.g[0].u.reset_val
+      |vpiActual:
+      \_parameter: (work@mix_pkg.reset_val), line:5:12, endln:5:21
+    |vpiLhs:
+    \_ref_obj: (work@sv_top.g[0].u.z), line:22:3, endln:22:4
+      |vpiParent:
+      \_cont_assign: , line:22:3, endln:22:18
+      |vpiName:z
+      |vpiFullName:work@sv_top.g[0].u.z
+      |vpiActual:
+      \_logic_net: (work@sv_top.g[0].u.z), line:11:9, endln:11:10
+  |vpiArchitectureName:rtl
+\_gen_scope: (work@sv_top.g[0]), line:13:34, endln:15:6
+  |vpiParent:
+  \_gen_scope_array: (work@sv_top.g[0]), line:13:34, endln:15:6
+  |vpiFullName:work@sv_top.g[0]
+  |vpiParameter:
+  \_parameter: (work@sv_top.g[0].i), line:13:0
+  |vpiModule:
+  \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+\_gen_scope_array: (work@sv_top.g[0]), line:13:34, endln:15:6
+  |vpiParent:
+  \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+  |vpiName:g[0]
+  |vpiFullName:work@sv_top.g[0]
+  |vpiGenScope:
+  \_gen_scope: (work@sv_top.g[0]), line:13:34, endln:15:6
+\_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+  |vpiParent:
+  \_gen_scope: (work@sv_top.g[1]), line:13:34, endln:15:6
+  |vpiName:u
+  |vpiFullName:work@sv_top.g[1].u
+  |vpiParameter:
+  \_parameter: (work@sv_top.g[1].u.w), line:7:12, endln:7:13
+  |vpiParamAssign:
+  \_param_assign: , line:7:12, endln:7:13
+    |vpiParent:
+    \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    |vpiOverriden:1
+    |vpiRhs:
+    \_constant: , line:7:12, endln:7:13
+    |vpiLhs:
+    \_parameter: (work@sv_top.g[1].u.w), line:7:12, endln:7:13
+  |vpiTypedef:
+  \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
+  |vpiTypedef:
+  \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
+  |vpiDefName:work@vreg
+  |vpiLibrary:work
+  |vpiNet:
+  \_logic_net: (work@sv_top.g[1].u.clk), line:8:9, endln:8:12
+  |vpiNet:
+  \_logic_net: (work@sv_top.g[1].u.d), line:9:9, endln:9:10
+  |vpiNet:
+  \_logic_net: (work@sv_top.g[1].u.q), line:10:9, endln:10:10
+  |vpiNet:
+  \_logic_net: (work@sv_top.g[1].u.z), line:11:9, endln:11:10
+  |vpiLanguage:1
+  |vhpiLibLogicalNameP:work
+  |vpiPort:
+  \_port: (clk), line:8:9, endln:8:12
+    |vpiParent:
+    \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    |vpiName:clk
+    |vpiDirection:1
+    |vpiHighConn:
+    \_ref_obj: (work@sv_top.g[1].clk), line:14:27, endln:14:30
+      |vpiParent:
+      \_port: (clk), line:8:9, endln:8:12
+      |vpiName:clk
+      |vpiFullName:work@sv_top.g[1].clk
+      |vpiActual:
+      \_logic_net: (work@sv_top.clk), line:7:27, endln:7:30
+    |vpiLowConn:
+    \_ref_obj: (work@sv_top.g[1].u.clk), line:8:9, endln:8:12
+      |vpiParent:
+      \_port: (clk), line:8:9, endln:8:12
+      |vpiName:clk
+      |vpiFullName:work@sv_top.g[1].u.clk
+      |vpiActual:
+      \_logic_net: (work@sv_top.g[1].u.clk), line:8:9, endln:8:12
+    |vpiTypedef:
+    \_ref_typespec: (work@sv_top.g[1].u.clk.std_logic)
+      |vpiParent:
+      \_port: (clk), line:8:9, endln:8:12
+      |vpiName:std_logic
+      |vpiFullName:work@sv_top.g[1].u.clk.std_logic
+      |vpiActual:
+      \_logic_typespec: (std_logic)
+    |vhpiModeP:1001
+  |vpiPort:
+  \_port: (d), line:9:9, endln:9:10
+    |vpiParent:
+    \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    |vpiName:d
+    |vpiDirection:1
+    |vpiHighConn:
+    \_ref_obj: (work@sv_top.g[1].d4), line:14:36, endln:14:38
+      |vpiParent:
+      \_port: (d), line:9:9, endln:9:10
+      |vpiName:d4
+      |vpiFullName:work@sv_top.g[1].d4
+      |vpiActual:
+      \_logic_net: (work@sv_top.d4), line:7:72, endln:7:74
+    |vpiLowConn:
+    \_ref_obj: (work@sv_top.g[1].u.d), line:9:9, endln:9:10
+      |vpiParent:
+      \_port: (d), line:9:9, endln:9:10
+      |vpiName:d
+      |vpiFullName:work@sv_top.g[1].u.d
+      |vpiActual:
+      \_logic_net: (work@sv_top.g[1].u.d), line:9:9, endln:9:10
+    |vpiTypedef:
+    \_ref_typespec: (work@sv_top.g[1].u.d.std_logic_vector)
+      |vpiParent:
+      \_port: (d), line:9:9, endln:9:10
+      |vpiName:std_logic_vector
+      |vpiFullName:work@sv_top.g[1].u.d.std_logic_vector
+      |vpiActual:
+      \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
+    |vhpiModeP:1001
+  |vpiPort:
+  \_port: (q), line:10:9, endln:10:10
+    |vpiParent:
+    \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    |vpiName:q
+    |vpiDirection:2
+    |vpiHighConn:
+    \_bit_select: (work@sv_top.g[1].u.qg), line:14:47, endln:14:48
+    |vpiLowConn:
+    \_ref_obj: (work@sv_top.g[1].u.q), line:10:9, endln:10:10
+      |vpiParent:
+      \_port: (q), line:10:9, endln:10:10
+      |vpiName:q
+      |vpiFullName:work@sv_top.g[1].u.q
+      |vpiActual:
+      \_logic_net: (work@sv_top.g[1].u.q), line:10:9, endln:10:10
+    |vpiTypedef:
+    \_ref_typespec: (work@sv_top.g[1].u.q.std_logic_vector)
+      |vpiParent:
+      \_port: (q), line:10:9, endln:10:10
+      |vpiName:std_logic_vector
+      |vpiFullName:work@sv_top.g[1].u.q.std_logic_vector
+      |vpiActual:
+      \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (z), line:11:9, endln:11:10
+    |vpiParent:
+    \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    |vpiName:z
+    |vpiDirection:2
+    |vpiHighConn:
+    \_operation: , line:14:55, endln:14:56
+      |vpiParent:
+      \_port: (z), line:11:9, endln:11:10
+      |vpiOpType:36
+    |vpiLowConn:
+    \_ref_obj: (work@sv_top.g[1].u.z), line:11:9, endln:11:10
+      |vpiParent:
+      \_port: (z), line:11:9, endln:11:10
+      |vpiName:z
+      |vpiFullName:work@sv_top.g[1].u.z
+      |vpiActual:
+      \_logic_net: (work@sv_top.g[1].u.z), line:11:9, endln:11:10
+    |vpiTypedef:
+    \_ref_typespec: (work@sv_top.g[1].u.z.std_logic)
+      |vpiParent:
+      \_port: (z), line:11:9, endln:11:10
+      |vpiName:std_logic
+      |vpiFullName:work@sv_top.g[1].u.z.std_logic
+      |vpiActual:
+      \_logic_typespec: (std_logic)
+    |vhpiModeP:1002
+  |vpiProcess:
+  \_always: , line:16:3, endln:21:15
+    |vpiParent:
+    \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    |vpiStmt:
+    \_event_control: , line:16:11, endln:16:14
+      |vpiParent:
+      \_always: , line:16:3, endln:21:15
+      |vpiCondition:
+      \_ref_obj: (work@sv_top.g[1].u.clk), line:16:11, endln:16:14
+        |vpiParent:
+        \_event_control: , line:16:11, endln:16:14
+        |vpiName:clk
+        |vpiFullName:work@sv_top.g[1].u.clk
+        |vpiActual:
+        \_logic_net: (work@sv_top.g[1].u.clk), line:8:9, endln:8:12
+      |vpiStmt:
+      \_begin: (work@sv_top.g[1].u), line:16:3, endln:21:15
+        |vpiParent:
+        \_event_control: , line:16:11, endln:16:14
+        |vpiFullName:work@sv_top.g[1].u
+        |vpiStmt:
+        \_if_stmt: , line:18:5, endln:20:12
+          |vpiParent:
+          \_begin: (work@sv_top.g[1].u), line:16:3, endln:21:15
+          |vpiCondition:
+          \_func_call: (rising_edge), line:18:8, endln:18:24
+            |vpiParent:
+            \_if_stmt: , line:18:5, endln:20:12
+            |vpiArgument:
+            \_ref_obj: (work@sv_top.g[1].u.clk), line:18:20, endln:18:23
+              |vpiParent:
+              \_func_call: (rising_edge), line:18:8, endln:18:24
+              |vpiName:clk
+              |vpiFullName:work@sv_top.g[1].u.clk
+              |vpiActual:
+              \_logic_net: (work@sv_top.g[1].u.clk), line:8:9, endln:8:12
+            |vpiName:rising_edge
+          |vpiStmt:
+          \_begin: (work@sv_top.g[1].u), line:19:7, endln:19:14
+            |vpiParent:
+            \_if_stmt: , line:18:5, endln:20:12
+            |vpiFullName:work@sv_top.g[1].u
+            |vpiStmt:
+            \_assignment: , line:19:7, endln:19:14
+              |vpiParent:
+              \_begin: (work@sv_top.g[1].u), line:19:7, endln:19:14
+              |vpiOpType:82
+              |vpiRhs:
+              \_ref_obj: (work@sv_top.g[1].u.d), line:19:12, endln:19:13
+                |vpiParent:
+                \_assignment: , line:19:7, endln:19:14
+                |vpiName:d
+                |vpiFullName:work@sv_top.g[1].u.d
+                |vpiActual:
+                \_logic_net: (work@sv_top.g[1].u.d), line:9:9, endln:9:10
+              |vpiLhs:
+              \_ref_obj: (work@sv_top.g[1].u.q), line:19:7, endln:19:8
+                |vpiParent:
+                \_assignment: , line:19:7, endln:19:14
+                |vpiName:q
+                |vpiFullName:work@sv_top.g[1].u.q
+                |vpiActual:
+                \_logic_net: (work@sv_top.g[1].u.q), line:10:9, endln:10:10
+    |vpiAlwaysType:1
+  |vpiContAssign:
+  \_cont_assign: , line:22:3, endln:22:18
+    |vpiParent:
+    \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    |vpiRhs:
+    \_ref_obj: (work@sv_top.g[1].u.reset_val), line:22:8, endln:22:17
+      |vpiParent:
+      \_cont_assign: , line:22:3, endln:22:18
+      |vpiName:reset_val
+      |vpiFullName:work@sv_top.g[1].u.reset_val
+      |vpiActual:
+      \_parameter: (work@mix_pkg.reset_val), line:5:12, endln:5:21
+    |vpiLhs:
+    \_ref_obj: (work@sv_top.g[1].u.z), line:22:3, endln:22:4
+      |vpiParent:
+      \_cont_assign: , line:22:3, endln:22:18
+      |vpiName:z
+      |vpiFullName:work@sv_top.g[1].u.z
+      |vpiActual:
+      \_logic_net: (work@sv_top.g[1].u.z), line:11:9, endln:11:10
+  |vpiArchitectureName:rtl
+\_gen_scope: (work@sv_top.g[1]), line:13:34, endln:15:6
+  |vpiParent:
+  \_gen_scope_array: (work@sv_top.g[1]), line:13:34, endln:15:6
+  |vpiFullName:work@sv_top.g[1]
+  |vpiParameter:
+  \_parameter: (work@sv_top.g[1].i), line:13:0
+  |vpiModule:
+  \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+\_gen_scope_array: (work@sv_top.g[1]), line:13:34, endln:15:6
+  |vpiParent:
+  \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+  |vpiName:g[1]
+  |vpiFullName:work@sv_top.g[1]
+  |vpiGenScope:
+  \_gen_scope: (work@sv_top.g[1]), line:13:34, endln:15:6
+===================
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 2
+[   NOTE] : 5
