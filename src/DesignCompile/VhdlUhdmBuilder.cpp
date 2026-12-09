@@ -1278,6 +1278,10 @@ class VhdlUhdmBuilder::Impl {
     if (si == nullptr) return nullptr;
     typespec* base = resolveType(si->type_mark()->name(), sc);
     std::vector<range*> ranges;
+    // One entry per parenthesized constraint: T(0 to 3)(7 downto 0)
+    // constrains the array, then its elements (LRM 6.3, an array element
+    // constraint); `open` leaves a level as it is.
+    std::vector<std::vector<range*>> levels;
     // T(15 downto 0) and T(0 to 3, 1 to 2) parse as one name whose slice or
     // association parts are the index constraint.
     {
@@ -1285,6 +1289,10 @@ class VhdlUhdmBuilder::Impl {
       nameChain(si->type_mark()->name(), chain);
       for (size_t i = 1; i < chain.size(); i++) {
         VP::NameContext* part = chain[i];
+        if (i > 1) {
+          levels.push_back(ranges);
+          ranges.clear();
+        }
         if (VP::Name_slice_partContext* sl = part->name_slice_part()) {
           ranges.push_back(buildExplicitRange(sl->explicit_range(), sc));
         } else if (VP::Association_listContext* al = part->association_list()) {
@@ -1330,6 +1338,9 @@ class VhdlUhdmBuilder::Impl {
                 continue;
               }
             }
+            if (ad && ad->KW_OPEN() && al->association_element().size() == 1 &&
+                any_cast<array_typespec*>(base))
+              continue;  // T(open)(...): this level is not constrained
             unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
           }
         }
@@ -1352,7 +1363,40 @@ class VhdlUhdmBuilder::Impl {
         unsupported(c, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
       }
     }
-    return constrain(base, ranges, si);
+    if (levels.empty()) return constrain(base, ranges, si);
+    levels.push_back(ranges);
+    return constrainLevels(base, levels, 0, si);
+  }
+
+  // `base` with levels[at] as its index constraint and the following ones
+  // as the constraints of its elements, level by level.
+  typespec* constrainLevels(typespec* base,
+                            const std::vector<std::vector<range*>>& levels,
+                            size_t at, Ctx* c) {
+    if (base == nullptr || at >= levels.size()) return base;
+    array_typespec* arr = any_cast<array_typespec*>(base);
+    if (arr == nullptr || at + 1 == levels.size())
+      return at + 1 == levels.size() ? constrain(base, levels[at], c) : base;
+    typespec* elem =
+        arr->Elem_typespec()
+            ? const_cast<typespec*>(arr->Elem_typespec()->Actual_typespec())
+            : nullptr;
+    typespec* newElem = constrainLevels(elem, levels, at + 1, c);
+    std::vector<range*> own = levels[at];
+    if (own.empty()) {
+      if (newElem == elem) return base;
+      if (arr->Ranges())
+        for (const range* r : *arr->Ranges())
+          own.push_back(
+              makeRange(dup(r->Left_expr()), dup(r->Right_expr()), c));
+    }
+    array_typespec* t = any_cast<array_typespec*>(
+        own.empty() ? constrain(base, {makeRange(nullptr, nullptr, c)}, c)
+                    : constrain(base, own, c));
+    if (t == nullptr || t == arr) return base;
+    if (own.empty()) t->Ranges(nullptr);
+    if (newElem) t->Elem_typespec(refTs(newElem, t));
+    return t;
   }
 
   typespec* buildInterfaceType(VP::Interface_type_indicationContext* ti,

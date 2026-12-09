@@ -1874,6 +1874,56 @@ end architecture;
   EXPECT_GT(g.errors(), 0u);
 }
 
+// An array element constraint (LRM 6.3): T(0 to 3)(7 downto 0) constrains
+// the array, then its elements; `open` leaves a level as it is.
+TEST(VhdlUhdmBuilder, ArrayElementConstraint) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  type bv_array is array (natural range <>) of bit_vector;
+  subtype word_array is bv_array(open)(7 downto 0);
+end package;
+use work.p.all;
+entity top is
+  port (a : in bit_vector(7 downto 0); y : out bit_vector(7 downto 0));
+end entity;
+architecture rtl of top is
+  signal m : bv_array(0 to 3)(7 downto 0);
+  signal w : word_array(1 downto 0);
+begin
+  m(0) <= a;
+  w(1) <= m(0);
+  y <= w(1);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  // "<array left>:<array right> of <element left>:<element right>"
+  auto shape = [&](std::string_view name) -> std::string {
+    const array_net* n = findNamed<array_net>(m->Array_nets(), name);
+    const array_typespec* at =
+        (n && n->Typespec())
+            ? any_cast<const array_typespec*>(n->Typespec()->Actual_typespec())
+            : nullptr;
+    if (at == nullptr || at->Ranges() == nullptr || at->Ranges()->size() != 1 ||
+        at->Elem_typespec() == nullptr)
+      return "?";
+    const bit_typespec* et =
+        any_cast<const bit_typespec*>(at->Elem_typespec()->Actual_typespec());
+    if (et == nullptr || et->Ranges() == nullptr || et->Ranges()->size() != 1)
+      return "?";
+    auto r = [](const range* x) {
+      return StrCat(constValue(x->Left_expr()), ":",
+                    constValue(x->Right_expr()));
+    };
+    return StrCat(r(at->Ranges()->at(0)), " of ", r(et->Ranges()->at(0)));
+  };
+  EXPECT_EQ(shape("m"), "0:3 of 7:0");
+  EXPECT_EQ(shape("w"), "1:0 of 7:0");
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A type generic is not modelled yet: reported, not dropped silently.
   VhdlDesign d(std::vector<std::string_view>{R"(
