@@ -87,6 +87,8 @@ struct Sym {
   bool isFunction = false;
   VP::Interface_listContext* formals = nullptr;
   VP::Component_declarationContext* comp = nullptr;
+  // An object alias: the name of the object it renames, used in its place.
+  std::string alias;
   PackageInfo* pkg = nullptr;
 };
 
@@ -678,13 +680,27 @@ class VhdlUhdmBuilder::Impl {
   }
 
   // The ranges of x'range / x'reverse_range, or of a type mark.
+  // `unconstrained`: an object whose range is known only per call (a
+  // formal) gives x'left to x'right, which an index constraint can use as
+  // is; a loop needs the direction too (buildAttributeRangeLoop).
   bool rangesFromPrefix(VP::NameContext* prefix, bool reverse, VScope& sc,
-                        std::vector<range*>& out, Ctx* c) {
+                        std::vector<range*>& out, Ctx* c,
+                        bool unconstrained = false) {
     typespec* ts = nullptr;
     const std::string name = typeMarkName(prefix);
-    if (const Sym* sy = sc.find(name)) ts = sy->ts;
+    const Sym* sy = sc.find(name);
+    if (sy) ts = sy->ts;
     if (ts == nullptr) ts = builtinType(name);
     const VectorOfrange* rs = rangesOf(ts);
+    if ((rs == nullptr || rs->empty()) && unconstrained && sy &&
+        sy->kind == Sym::Object) {
+      expr* l = buildAttribute("left", buildName(prefix, sc), nullptr, prefix,
+                               nullptr, sc);
+      expr* r = buildAttribute("right", buildName(prefix, sc), nullptr, prefix,
+                               nullptr, sc);
+      out.push_back(reverse ? makeRange(r, l, c) : makeRange(l, r, c));
+      return true;
+    }
     if (rs == nullptr || rs->empty()) return false;
     const range* rg = rs->front();
     out.push_back(
@@ -828,6 +844,17 @@ class VhdlUhdmBuilder::Impl {
     return base;
   }
 
+  // The name an expression is, when it is only a name.
+  static VP::NameContext* bareName(VP::ExpressionContext* e) {
+    VP::Simple_expressionContext* se = e ? e->simple_expression() : nullptr;
+    if (se == nullptr || se->primary().size() != 1 || se->DOUBLESTAR())
+      return nullptr;
+    VP::Numeric_literalContext* nl = se->primary(0)->numeric_literal();
+    if (nl == nullptr || nl->DECIMAL_LITERAL() || nl->BASED_LITERAL())
+      return nullptr;
+    return nl->name();
+  }
+
   typespec* buildSubtype(VP::Subtype_indicationContext* si, VScope& sc) {
     if (si == nullptr) return nullptr;
     typespec* base = resolveType(si->type_mark()->name(), sc);
@@ -846,6 +873,24 @@ class VhdlUhdmBuilder::Impl {
             VP::Actual_designatorContext* ad =
                 ae->actual_part() ? ae->actual_part()->actual_designator()
                                   : nullptr;
+            {
+              // x'range / x'reverse_range.
+              VP::NameContext* an = nullptr;
+              if (ad && ad->subtype_indication() &&
+                  ad->subtype_indication()->constraint() == nullptr &&
+                  ad->subtype_indication()->resolution_indication() == nullptr)
+                an = ad->subtype_indication()->type_mark()->name();
+              else if (ad && ad->expression())
+                an = bareName(ad->expression());
+              if (an && an->name_attribute_part() && an->name()) {
+                const std::string attr =
+                    idOf(an->name_attribute_part()->attribute_designator());
+                if ((attr == "range" || attr == "reverse_range") &&
+                    rangesFromPrefix(an->name(), attr == "reverse_range", sc,
+                                     ranges, ae, true))
+                  continue;
+              }
+            }
             if (ad && ad->subtype_indication()) {
               // An index subtype: its range.
               typespec* its = buildSubtype(ad->subtype_indication(), sc);
@@ -1553,12 +1598,44 @@ class VhdlUhdmBuilder::Impl {
     return tp;
   }
 
+  // (hi downto lo => v) whose bounds do not fold, as in numeric_std's
+  // `(L_LENGTH-1 downto R'length => '0')`: v replicated hi-lo+1 times.
+  expr* replication(const std::vector<VP::Element_associationContext*>& els,
+                    VScope& sc) {
+    if (els.size() != 1 || els[0]->choices() == nullptr ||
+        els[0]->choices()->choice().size() != 1)
+      return nullptr;
+    VP::ChoiceContext* ch = els[0]->choices()->choice(0);
+    VP::Discrete_rangeContext* dr = ch->discrete_range();
+    if (dr == nullptr || dr->range() == nullptr ||
+        dr->range()->explicit_range() == nullptr ||
+        choiceName(ch, sc) != nullptr)
+      return nullptr;
+    int64_t from = 0, to = 0;
+    if (constantChoiceRange(dr, sc, from, to)) return nullptr;
+    std::vector<range*> rs;
+    if (!buildDiscreteRange(dr, sc, rs) || rs.size() != 1) return nullptr;
+    expr* l = rs[0]->Left_expr();
+    expr* r = rs[0]->Right_expr();
+    expr* hi = isDownto(ch) ? l : r;
+    expr* lo = isDownto(ch) ? r : l;
+    expr* count =
+        binOp(vpiAddOp, binOp(vpiSubOp, hi, lo, ch), intConst(1, ch), ch);
+    operation* cat = makeOp(vpiConcatOp, ch);
+    addOperand(cat, buildExpr(els[0]->expression(), sc));
+    operation* mc = makeOp(vpiMultiConcatOp, ch);
+    addOperand(mc, count);
+    addOperand(mc, cat);
+    return mc;
+  }
+
   expr* buildAggregate(VP::AggregateContext* a, VScope& sc) {
     const std::vector<VP::Element_associationContext*> els =
         a->element_association();
     // (x): a parenthesized expression.
     if (els.size() == 1 && els[0]->choices() == nullptr)
       return buildExpr(els[0]->expression(), sc);
+    if (expr* rep = replication(els, sc)) return rep;
     operation* op = makeOp(vpiAssignmentPatternOp, a);
     for (VP::Element_associationContext* el : els) {
       if (el->choices() == nullptr) {
@@ -1736,6 +1813,7 @@ class VhdlUhdmBuilder::Impl {
     const Sym* sy = (syms && !syms->empty()) ? &syms->front() : nullptr;
     VP::NameContext* next = i < chain.size() ? chain[i] : nullptr;
     if (sy == nullptr && next == nullptr) sy = builtinEnumLit(id);
+    if (sy && !sy->alias.empty()) id = sy->alias;
 
     if (sy == nullptr) {
       if (next == nullptr && (id == "true" || id == "false"))
@@ -1950,7 +2028,7 @@ class VhdlUhdmBuilder::Impl {
   parameter* makeParameter(const std::string& name, typespec* ts,
                            VP::Conditional_expressionContext* init,
                            const GenericActual* actual, bool local, Ctx* c,
-                           VScope& sc, scope* target) {
+                           VScope& sc, scope* target, expr* value = nullptr) {
     parameter* p = loc(s.MakeParameter(), c);
     p->VpiName(name);
     p->VpiFullName(sc.fullName + "." + name);
@@ -1978,6 +2056,8 @@ class VhdlUhdmBuilder::Impl {
       } else {
         rhs = buildConditionalExpr(init, sc);
       }
+    } else {
+      rhs = value;
     }
     if (rhs) {
       rhs->VpiParent(pa);
@@ -2307,12 +2387,68 @@ class VhdlUhdmBuilder::Impl {
       sc.add(name, sy);
     } else if (auto uc = it->use_clause()) {
       applyUse(uc, sc);
+    } else if (auto ad = it->alias_declaration()) {
+      buildAlias(ad, sc, target);
     } else if (it->attribute_declaration() || it->attribute_specification() ||
                it->group_template_declaration() || it->group_declaration()) {
       // Attributes and groups carry no structure the model represents.
     } else {
       unsupported(it, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
     }
+  }
+
+  static bool sameRange(const typespec* a, const typespec* b) {
+    int64_t al, ar, bl, br;
+    return a && b && rangeBounds(a, al, ar) && rangeBounds(b, bl, br) &&
+           al == bl && ar == br;
+  }
+
+  // alias a [: subtype] is name [signature];
+  void buildAlias(VP::Alias_declarationContext* ad, VScope& sc, scope* target) {
+    VP::Alias_designatorContext* des = ad->alias_designator();
+    std::vector<VP::NameContext*> chain;
+    nameChain(ad->name(), chain);
+    if (des->identifier() == nullptr || chain[0]->name_literal() == nullptr ||
+        chain[0]->name_literal()->identifier() == nullptr) {
+      unsupported(ad, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+      return;
+    }
+    const std::string name = idOf(des->identifier());
+    std::string id;
+    const std::vector<Sym>* syms = nullptr;
+    const size_t i = resolveBase(chain, sc, id, syms);
+    if (syms == nullptr || syms->empty() || i != chain.size()) {
+      // An alias of a selection, or of a name not analyzed.
+      unsupported(ad, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+      return;
+    }
+    const Sym& t = syms->front();
+    if (t.kind != Sym::Object) {
+      // A type, subprograms or a literal under another name.
+      const std::vector<Sym> copy = *syms;
+      for (const Sym& sy : copy) sc.add(name, sy);
+      return;
+    }
+    typespec* ts = ad->subtype_indication()
+                       ? buildSubtype(ad->subtype_indication(), sc)
+                       : nullptr;
+    if (ts == nullptr || rangesOf(ts) == nullptr || sameRange(ts, t.ts)) {
+      // The object itself: every reference names it.
+      Sym sy = t;
+      if (sy.alias.empty()) sy.alias = id;
+      sc.add(name, sy);
+      return;
+    }
+    // A constant seen with another range is a constant of that range.
+    const io_decl* io = any_cast<const io_decl*>(t.obj);
+    if ((io && io->VpiObjectClass() == vpiConstantClass &&
+         io->VpiDirection() == vpiInput) ||
+        any_cast<const parameter*>(t.obj)) {
+      makeParameter(name, ts, nullptr, nullptr, true, ad, sc, target,
+                    buildName(ad->name(), sc));
+      return;
+    }
+    unsupported(ad, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
   }
 
   void buildProcessDeclItem(VP::Process_declarative_itemContext* it, VScope& sc,
