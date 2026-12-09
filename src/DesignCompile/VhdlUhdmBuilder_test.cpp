@@ -808,6 +808,42 @@ end architecture;
   EXPECT_EQ(constValue(ci->VpiExprs()->at(1)), 3);
 }
 
+TEST(VhdlUhdmBuilder, ConversionInCallArgs) {
+  // A type conversion is a cast inside a call's actuals too (#4408).
+  VhdlDesign d({R"(
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+entity c is
+  port (a  : in  std_logic_vector(7 downto 0);
+        sw : out std_logic_vector(11 downto 0));
+end entity;
+architecture rtl of c is
+begin
+  sw <= std_logic_vector(resize(signed(a), 12));
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  const module_inst* m = d.get()->TopModules()->at(0);
+  const operation* outer =
+      any_cast<const operation*>(m->Cont_assigns()->at(0)->Rhs());
+  ASSERT_NE(outer, nullptr);
+  EXPECT_EQ(outer->VpiOpType(), vpiCastOp);
+  const func_call* resize =
+      any_cast<const func_call*>(outer->Operands()->at(0));
+  ASSERT_NE(resize, nullptr);
+  EXPECT_EQ(resize->VpiName(), "resize");
+  ASSERT_EQ(resize->Tf_call_args()->size(), 2);
+  const operation* cast =
+      any_cast<const operation*>(resize->Tf_call_args()->at(0));
+  ASSERT_NE(cast, nullptr);
+  EXPECT_EQ(cast->VpiOpType(), vpiCastOp);
+  ASSERT_NE(cast->Typespec(), nullptr);
+  EXPECT_EQ(cast->Typespec()->Actual_typespec()->VpiName(), "signed");
+  ASSERT_EQ(cast->Operands()->size(), 1);
+  EXPECT_EQ(cast->Operands()->at(0)->VpiName(), "a");
+}
+
 TEST(VhdlUhdmBuilder, LiteralsAtTheLimits) {
   // Literals that do not fit are reported, never expanded or thrown on.
   VhdlDesign d(std::vector<std::string_view>{R"(

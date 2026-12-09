@@ -31,7 +31,7 @@ enum_typespec                                          2
 enum_var                                               1
 event_control                                          3
 for_stmt                                               3
-func_call                                             15
+func_call                                             12
 function                                              12
 gen_scope                                              8
 gen_scope_array                                        8
@@ -46,7 +46,7 @@ logic_typespec                                        14
 logic_var                                              3
 module_inst                                            5
 null_stmt                                              3
-operation                                             41
+operation                                             44
 package                                                3
 param_assign                                          12
 parameter                                             12
@@ -55,7 +55,7 @@ port                                                  38
 range                                                 16
 ref_module                                             2
 ref_obj                                              182
-ref_typespec                                         136
+ref_typespec                                         139
 return_stmt                                            2
 string_typespec                                        6
 struct_net                                             2
@@ -87,7 +87,7 @@ enum_typespec                                          3
 enum_var                                               1
 event_control                                          3
 for_stmt                                               5
-func_call                                             15
+func_call                                             12
 function                                              26
 gen_scope                                              8
 gen_scope_array                                        8
@@ -102,7 +102,7 @@ logic_typespec                                        14
 logic_var                                              5
 module_inst                                            5
 null_stmt                                              3
-operation                                             55
+operation                                             58
 package                                                3
 param_assign                                          12
 parameter                                             12
@@ -111,7 +111,7 @@ port                                                  38
 range                                                 16
 ref_module                                             2
 ref_obj                                              212
-ref_typespec                                         149
+ref_typespec                                         152
 return_stmt                                            6
 string_typespec                                        6
 struct_net                                             2
@@ -2058,18 +2058,26 @@ design: (top)
       |vpiParent:
       \_cont_assign: , line:42:3, endln:42:40
       |vpiArgument:
-      \_func_call: (std_logic_vector), line:42:17, endln:42:38
+      \_operation: , line:42:17, endln:42:38
         |vpiParent:
         \_func_call: (parity), line:42:10, endln:42:39
-        |vpiArgument:
+        |vpiTypespec:
+        \_ref_typespec: (work@counter.std_logic_vector)
+          |vpiParent:
+          \_operation: , line:42:17, endln:42:38
+          |vpiName:std_logic_vector
+          |vpiFullName:work@counter.std_logic_vector
+          |vpiActual:
+          \_logic_typespec: (std_logic_vector)
+        |vpiOpType:67
+        |vpiOperand:
         \_ref_obj: (work@counter.cnt), line:42:34, endln:42:37
           |vpiParent:
-          \_func_call: (std_logic_vector), line:42:17, endln:42:38
+          \_operation: , line:42:17, endln:42:38
           |vpiName:cnt
           |vpiFullName:work@counter.cnt
           |vpiActual:
           \_logic_net: (work@counter.cnt), line:18:10, endln:18:13
-        |vpiName:std_logic_vector
       |vpiName:parity
       |vpiFunction:
       \_function: (work@cfg_pkg.parity), line:24:3, endln:31:16
@@ -4752,18 +4760,26 @@ design: (top)
             |vpiParent:
             \_cont_assign: , line:42:3, endln:42:40
             |vpiArgument:
-            \_func_call: (std_logic_vector), line:42:17, endln:42:38
+            \_operation: , line:42:17, endln:42:38
               |vpiParent:
               \_func_call: (parity), line:42:10, endln:42:39
-              |vpiArgument:
+              |vpiTypespec:
+              \_ref_typespec: (work@top.g[0].g[0].u.std_logic_vector)
+                |vpiParent:
+                \_operation: , line:42:17, endln:42:38
+                |vpiName:std_logic_vector
+                |vpiFullName:work@top.g[0].g[0].u.std_logic_vector
+                |vpiActual:
+                \_logic_typespec: (std_logic_vector)
+              |vpiOpType:67
+              |vpiOperand:
               \_ref_obj: (work@top.g[0].u.cnt), line:42:34, endln:42:37
                 |vpiParent:
-                \_func_call: (std_logic_vector), line:42:17, endln:42:38
+                \_operation: , line:42:17, endln:42:38
                 |vpiName:cnt
                 |vpiFullName:work@top.g[0].u.cnt
                 |vpiActual:
                 \_logic_net: (work@top.g[0].u.cnt), line:18:10, endln:18:13
-              |vpiName:std_logic_vector
             |vpiName:parity
             |vpiFunction:
             \_function: (work@cfg_pkg.parity), line:24:3, endln:31:16
@@ -5797,18 +5813,26 @@ design: (top)
             |vpiParent:
             \_cont_assign: , line:42:3, endln:42:40
             |vpiArgument:
-            \_func_call: (std_logic_vector), line:42:17, endln:42:38
+            \_operation: , line:42:17, endln:42:38
               |vpiParent:
               \_func_call: (parity), line:42:10, endln:42:39
-              |vpiArgument:
+              |vpiTypespec:
+              \_ref_typespec: (work@top.g[1].g[1].u.std_logic_vector)
+                |vpiParent:
+                \_operation: , line:42:17, endln:42:38
+                |vpiName:std_logic_vector
+                |vpiFullName:work@top.g[1].g[1].u.std_logic_vector
+                |vpiActual:
+                \_logic_typespec: (std_logic_vector)
+              |vpiOpType:67
+              |vpiOperand:
               \_ref_obj: (work@top.g[1].u.cnt), line:42:34, endln:42:37
                 |vpiParent:
-                \_func_call: (std_logic_vector), line:42:17, endln:42:38
+                \_operation: , line:42:17, endln:42:38
                 |vpiName:cnt
                 |vpiFullName:work@top.g[1].u.cnt
                 |vpiActual:
                 \_logic_net: (work@top.g[1].u.cnt), line:18:10, endln:18:13
-              |vpiName:std_logic_vector
             |vpiName:parity
             |vpiFunction:
             \_function: (work@cfg_pkg.parity), line:24:3, endln:31:16
