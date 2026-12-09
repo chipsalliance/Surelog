@@ -3,7 +3,7 @@ always                                               250
 array_net                                             56
 array_typespec                                        69
 assignment                                          3240
-attribute_name                                       104
+attribute_name                                       122
 begin                                               2425
 bit_select                                          2013
 bit_typespec                                           1
@@ -12,7 +12,7 @@ break_stmt                                             1
 byte_typespec                                          1
 case_item                                            740
 case_stmt                                             95
-constant                                           14670
+constant                                           15565
 cont_assign                                         1443
 design                                                 1
 enum_const                                           221
@@ -24,7 +24,7 @@ func_call                                            872
 function                                              35
 gen_scope                                            214
 gen_scope_array                                      214
-hier_path                                           4922
+hier_path                                           4940
 if_else                                              525
 if_stmt                                              579
 int_typespec                                         131
@@ -36,15 +36,15 @@ logic_typespec                                      1334
 logic_var                                            126
 module_inst                                           79
 null_stmt                                              4
-operation                                           7043
+operation                                           7101
 package                                                3
 param_assign                                        1913
 parameter                                           1913
-part_select                                          647
+part_select                                         1099
 port                                                1475
 range                                               1597
 ref_module                                            52
-ref_obj                                            22084
+ref_obj                                            22169
 ref_typespec                                        7866
 return_stmt                                          271
 string_typespec                                      715
@@ -54,7 +54,7 @@ struct_var                                             4
 tagged_pattern                                      1175
 task_call                                             45
 typespec_member                                      568
-var_select                                           859
+var_select                                           912
 === UHDM Object Stats End ===
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_prim.vhd:84:5: Unsupported statement "(AWIDTH>0)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_prim.vhd:110:5: Unsupported statement "(AWIDTH=0)".
@@ -64,194 +64,30 @@ var_select                                           859
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_prim.vhd:247:5: Unsupported statement "(AWIDTH=0)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_prim.vhd:264:5: Unsupported statement "OUTREG".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_prim.vhd:275:5: Unsupported statement "notOUTREG".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_frontend.vhd:111:53: Unsupported expression "fetch.addr(31downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_frontend.vhd:127:16: Unsupported expression "fetch.addr(31downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_frontend.vhd:132:22: Unsupported expression "fetch.addr(31downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_frontend.vhd:143:50: Unsupported expression "ibus_rsp_i.data(15downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_frontend.vhd:144:50: Unsupported expression "ibus_rsp_i.data(31downto16)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_frontend.vhd:183:5: Unsupported statement "RISCV_C".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_frontend.vhd:260:5: Unsupported statement "notRISCV_C".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:229:16: Unsupported expression "exec.ir(instr_opcode_msb_cdowntoinstr_opcode_lsb_c+2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:230:16: Unsupported expression "exec.ir(instr_funct7_msb_cdowntoinstr_funct7_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:231:16: Unsupported expression "exec.ir(instr_funct3_msb_cdowntoinstr_funct3_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:248:81: Unsupported expression "exec.ir(30downto25)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:249:94: Unsupported expression "exec.ir(30downto25)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:250:64: Unsupported expression "exec.ir(31downto12)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:251:81: Unsupported expression "exec.ir(19downto12)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:253:81: Unsupported expression "exec.ir(30downto21)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:298:28: Unsupported expression "exec.pc2(31downto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:302:12: Unsupported expression "frontend_i.i32(instr_opcode_msb_cdowntoinstr_opcode_lsb_c+2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:303:31: Unsupported expression "frontend_i.i32(instr_imm12_msb_cdowntoinstr_imm12_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:313:26: Unsupported expression "csr.mtvec(31downto7)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:315:26: Unsupported expression "csr.mtvec(31downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:323:26: Unsupported expression "csr.dpc(31downto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:325:26: Unsupported expression "csr.mepc(31downto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:403:31: Unsupported expression "exec.ir(25downto24)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:458:31: Unsupported expression "exec.pc2(31downto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:484:17: Unsupported expression "exec.ir(instr_imm12_lsb_c+2downtoinstr_imm12_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:492:81: Unsupported expression "exec.ir(instr_rs1_msb_cdowntoinstr_rs1_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:514:25: Unsupported expression "exec.pc(31downto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:515:25: Unsupported expression "exec.pc2(31downto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:516:25: Unsupported expression "ctrl.pc_ret(31downto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:519:25: Unsupported expression "exec.ir(instr_rs1_msb_cdowntoinstr_rs1_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:520:25: Unsupported expression "exec.ir(instr_rs2_msb_cdowntoinstr_rs2_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:521:25: Unsupported expression "exec.ir(instr_rs3_msb_cdowntoinstr_rs3_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:522:25: Unsupported expression "exec.ir(instr_rd_msb_cdowntoinstr_rd_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:553:25: Unsupported expression "exec.ir(instr_funct3_msb_cdowntoinstr_funct3_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:554:25: Unsupported expression "exec.ir(instr_imm12_msb_cdowntoinstr_imm12_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:555:25: Unsupported expression "exec.ir(instr_opcode_msb_cdowntoinstr_opcode_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:572:73: Unsupported expression "exec.ir(6downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:711:8: Unsupported expression "ctrl.csr_addr(11downto10)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:712:9: Unsupported expression "exec.ir(instr_funct3_msb_cdowntoinstr_funct3_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:713:9: Unsupported expression "exec.ir(instr_funct3_msb_cdowntoinstr_funct3_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:714:9: Unsupported expression "exec.ir(instr_rs1_msb_cdowntoinstr_rs1_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:723:8: Unsupported expression "ctrl.csr_addr(11downto4)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:727:11: Unsupported expression "ctrl.csr_addr(11downto8)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:728:46: Unsupported expression "ctrl.csr_addr(4downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:730:11: Unsupported expression "ctrl.csr_addr(9downto8)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:750:12: Unsupported expression "exec.ir(instr_funct3_msb_cdowntoinstr_funct3_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:756:12: Unsupported expression "exec.ir(instr_funct3_msb_cdowntoinstr_funct3_lsb_c+1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:762:13: Unsupported expression "exec.ir(instr_funct3_msb_cdowntoinstr_funct3_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:769:13: Unsupported expression "exec.ir(instr_funct3_msb_cdowntoinstr_funct3_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:776:12: Unsupported expression "exec.ir(instr_funct3_msb_cdowntoinstr_funct3_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:779:99: Unsupported expression "exec.ir(instr_rs2_msb_cdowntoinstr_rs2_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:777:15: Unsupported expression "exec.ir(instr_funct5_msb_cdowntoinstr_funct5_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:791:12: Unsupported expression "exec.ir(instr_funct3_msb_cdowntoinstr_funct3_lsb_c+1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:797:12: Unsupported expression "exec.ir(instr_funct3_msb_cdowntoinstr_funct3_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:798:14: Unsupported expression "exec.ir(instr_rs1_msb_cdowntoinstr_rs1_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:799:17: Unsupported expression "exec.ir(instr_imm12_msb_cdowntoinstr_imm12_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:808:15: Unsupported expression "exec.ir(instr_funct3_msb_cdowntoinstr_funct3_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:809:58: Unsupported expression "exec.ir(29downto28)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:742:9: Unsupported expression "exec.ir(instr_opcode_msb_cdowntoinstr_opcode_lsb_c)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:962:5: Unsupported statement "RISCV_ISA_Sdext".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:989:5: Unsupported statement "notRISCV_ISA_Sdext".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:1027:40: Unsupported expression "exec.ir(19downto15)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:1029:9: Unsupported expression "exec.ir(instr_funct3_msb_c-1downtoinstr_funct3_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:1186:8: Unsupported expression "csr.mcounteren(2downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:1190:8: Unsupported expression "csr.mcounteren(31downto3)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:1276:25: Unsupported expression "csr.mepc(31downto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_control.vhd:1280:37: Unsupported expression "csr.mcause(4downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_hwtrig.vhd:76:12: Unsupported expression "ctrl_i.csr_addr(2downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_hwtrig.vhd:77:21: Unsupported expression "ctrl_i.csr_wdata(log2_num_triggers_cdownto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_hwtrig.vhd:84:18: Unsupported expression "ctrl_i.csr_addr(2downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_hwtrig.vhd:90:18: Unsupported expression "ctrl_i.csr_addr(2downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_hwtrig.vhd:101:22: Unsupported expression "ctrl_i.csr_addr(11downto3)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_hwtrig.vhd:105:2: Unsupported statement "foriin0toNUM_TRIGGERS-1generatesel(i)<='1'when(tselect=st...".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_hwtrig.vhd:116:11: Unsupported expression "ctrl_i.csr_addr(2downto0)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_hwtrig.vhd:170:2: Unsupported statement "foriin0toNUM_TRIGGERS-1generatecmp_inst(i)<='1'when(tdata...".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_hwtrig.vhd:203:15: Unsupported expression "ctrl_i.csr_addr(2downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_counters.vhd:71:30: Unsupported expression "ctrl_i.csr_addr(4downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_counters.vhd:80:24: Unsupported expression "ctrl_i.csr_addr(11downto5)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_counters.vhd:81:24: Unsupported expression "ctrl_i.csr_addr(11downto5)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_counters.vhd:82:24: Unsupported expression "ctrl_i.csr_addr(11downto5)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_counters.vhd:83:24: Unsupported expression "ctrl_i.csr_addr(11downto5)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_counters.vhd:84:23: Unsupported expression "ctrl_i.csr_addr(11downto5)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_counters.vhd:129:5: Unsupported statement "SMCNTRPMF_ENandZICNTR_EN".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_counters.vhd:174:5: Unsupported statement "not(SMCNTRPMF_ENandZICNTR_EN)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_counters.vhd:200:5: Unsupported statement "ZICNTR_EN".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_counters.vhd:239:5: Unsupported statement "notZICNTR_EN".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_counters.vhd:248:5: Unsupported statement "ZIHPM_ENand(HPM_NUM>0)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_counters.vhd:306:5: Unsupported statement "(notZIHPM_EN)or(HPM_NUM=0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_shifter.vhd:58:44: Unsupported expression "ctrl_i.ir_funct12(11downto5)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_shifter.vhd:59:44: Unsupported expression "ctrl_i.ir_funct12(11downto5)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_shifter.vhd:60:44: Unsupported expression "ctrl_i.ir_funct12(11downto5)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_shifter.vhd:65:5: Unsupported statement "notFAST_SHIFT_EN".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_shifter.vhd:115:5: Unsupported statement "FAST_SHIFT_EN".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_muldiv.vhd:103:37: Unsupported expression "ctrl_i.ir_funct12(11downto5)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_muldiv.vhd:176:5: Unsupported statement "FAST_MUL_EN".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_muldiv.vhd:197:5: Unsupported statement "notFAST_MUL_EN".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_muldiv.vhd:236:5: Unsupported statement "DIVISION_EN".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_muldiv.vhd:273:5: Unsupported statement "notDIVISION_EN".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd:199:81: Unsupported expression "ctrl_i.ir_funct12(11downto5)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd:200:81: Unsupported expression "ctrl_i.ir_funct12(11downto5)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd:201:81: Unsupported expression "ctrl_i.ir_funct12(11downto5)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd:202:81: Unsupported expression "ctrl_i.ir_funct12(11downto5)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd:205:81: Unsupported expression "ctrl_i.ir_funct12(11downto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd:207:81: Unsupported expression "ctrl_i.ir_funct12(11downto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd:209:49: Unsupported expression "ctrl_i.ir_funct12(11downto5)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd:212:71: Unsupported expression "ctrl_i.ir_funct12(11downto5)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd:215:39: Unsupported expression "ctrl_i.ir_funct12(11downto5)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd:216:39: Unsupported expression "ctrl_i.ir_funct12(11downto5)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd:217:39: Unsupported expression "ctrl_i.ir_funct12(11downto5)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd:218:39: Unsupported expression "ctrl_i.ir_funct12(11downto5)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd:221:72: Unsupported expression "ctrl_i.ir_funct12(11downto5)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd:226:82: Unsupported expression "ctrl_i.ir_funct12(11downto5)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd:227:82: Unsupported expression "ctrl_i.ir_funct12(11downto5)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd:230:72: Unsupported expression "ctrl_i.ir_funct12(11downto5)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd:297:5: Unsupported statement "notFAST_SHIFT".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd:355:5: Unsupported statement "FAST_SHIFT".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd:396:9: Unsupported expression "ctrl_i.ir_funct3(2downto1)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd:415:5: Unsupported statement "(ZBCorZBKC)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd:442:5: Unsupported statement "not(ZBCorZBKC)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd:451:5: Unsupported statement "ZBKX".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_bitmanip.vhd:468:5: Unsupported statement "notZBKX".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:308:32: Unsupported expression "ctrl_i.ir_funct12(11downto7)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:309:32: Unsupported expression "ctrl_i.ir_funct12(11downto7)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:310:32: Unsupported expression "ctrl_i.ir_funct12(11downto7)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:311:32: Unsupported expression "ctrl_i.ir_funct12(11downto7)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:312:32: Unsupported expression "ctrl_i.ir_funct12(11downto7)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:313:32: Unsupported expression "ctrl_i.ir_funct12(11downto7)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:314:32: Unsupported expression "ctrl_i.ir_funct12(11downto8)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:315:32: Unsupported expression "ctrl_i.ir_funct12(11downto7)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:318:25: Unsupported expression "ctrl_i.ir_funct12(6downto5)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:419:32: Unsupported expression "ctrl_i.ir_funct3(2downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:471:2: Unsupported expression "fu_classify.result(31downto10)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:472:2: Unsupported expression "fu_classify.result(9downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:582:9: Unsupported expression "ctrl_i.ir_funct3(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:679:18: Unsupported expression "fpu_operands.rs1(30downto23)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:680:18: Unsupported expression "fpu_operands.rs1(22downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:693:9: Unsupported expression "ctrl_i.ir_funct3(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:700:6: Unsupported expression "fu_sign_inject.result(30downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:702:44: Unsupported expression "fpu_operands.rs1(30downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:803:28: Unsupported expression "multiplier.latency(multiplier.latency'left-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:824:26: Unsupported expression "fpu_operands.rs1(22downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:825:26: Unsupported expression "fpu_operands.rs2(22downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:828:57: Unsupported expression "fpu_operands.rs1(30downto23)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1036:15: Unsupported expression "addsub.exp_cnt(7downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1045:19: Unsupported expression "fpu_operands.rs1(30downto23)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1050:19: Unsupported expression "fpu_operands.rs1(30downto23)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1080:13: Unsupported expression "addsub.exp_cnt(7downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1087:21: Unsupported expression "addsub.large_exp(7downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1097:40: Unsupported expression "addsub.large_exp(7downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1099:36: Unsupported expression "addsub.man_sreg(addsub.man_sreg'leftdownto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1206:29: Unsupported expression "fpu_operands.rs1(30downto23)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1207:29: Unsupported expression "fpu_operands.rs2(30downto23)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1208:29: Unsupported expression "fpu_operands.rs1(22downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1209:29: Unsupported expression "fpu_operands.rs2(22downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1221:20: Unsupported expression "addsub.add_stage(27downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1410:32: Unsupported expression "addsub.res_sum(27downto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1417:38: Unsupported expression "multiplier.exp_res(7downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1627:11: Unsupported expression "ctrl.cnt_pre(8downto7)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1629:13: Unsupported expression "ctrl.cnt_pre(8downto7)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1687:10: Unsupported expression "sreg.upper(31downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1688:10: Unsupported expression "sreg.upper(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1741:34: Unsupported expression "sreg.upper(sreg.upper'leftdownto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1742:44: Unsupported expression "sreg.lower(sreg.lower'leftdownto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1748:28: Unsupported expression "sreg.upper(sreg.upper'left-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1749:28: Unsupported expression "sreg.lower(sreg.lower'left-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1759:10: Unsupported expression "sreg.upper(31downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1760:37: Unsupported expression "round.output(24downto23)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1761:24: Unsupported expression "round.output(22downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1784:17: Unsupported expression "ctrl.cnt(7downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1790:17: Unsupported expression "ctrl.cnt(7downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1833:28: Unsupported expression "ctrl.cnt(7downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:1857:37: Unsupported expression "sreg.upper(sreg.upper'leftdownto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:2078:35: Unsupported expression "sreg.mant(sreg.mant'leftdownto3)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:2083:34: Unsupported expression "sreg.mant(sreg.mant'leftdownto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:2088:33: Unsupported expression "sreg.mant(sreg.mant'leftdownto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:2123:26: Unsupported expression "ctrl.cnt(ctrl.cnt'left-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:2126:28: Unsupported expression "sreg.mant(sreg.mant'left-2downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:2135:25: Unsupported expression "sreg.int(sreg.int'left-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:2136:25: Unsupported expression "sreg.mant(sreg.mant'left-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_fpu.vhd:2147:29: Unsupported expression "round.output(round.output'left-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_cond.vhd:40:37: Unsupported expression "ctrl_i.ir_funct12(11downto5)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_crypto.vhd:217:77: Unsupported expression "ctrl_i.ir_funct12(11downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_crypto.vhd:220:77: Unsupported expression "ctrl_i.ir_funct12(11downto8)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_crypto.vhd:221:33: Unsupported expression "ctrl_i.ir_funct12(7downto6)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_crypto.vhd:224:33: Unsupported expression "ctrl_i.ir_funct12(9downto7)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_crypto.vhd:227:33: Unsupported expression "ctrl_i.ir_funct12(9downto7)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_crypto.vhd:230:33: Unsupported expression "ctrl_i.ir_funct12(11downto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_crypto.vhd:233:33: Unsupported expression "ctrl_i.ir_funct12(9downto7)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_crypto.vhd:311:5: Unsupported statement "EN_ZKSH".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_crypto.vhd:316:5: Unsupported statement "notEN_ZKSH".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_crypto.vhd:322:5: Unsupported statement "EN_ZKNH".
@@ -278,23 +114,8 @@ var_select                                           859
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu.vhd:393:5: Unsupported statement "not(RISCV_ISA_ZkndorRISCV_ISA_ZkneorRISCV_ISA_ZknhorRISCV...".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_lsu.vhd:53:5: Unsupported statement "AMO_EN".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_lsu.vhd:90:5: Unsupported statement "notAMO_EN".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_lsu.vhd:109:13: Unsupported expression "ctrl_i.ir_funct3(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_lsu.vhd:157:109: Unsupported expression "dbus_rsp_i.data(7downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_lsu.vhd:158:109: Unsupported expression "dbus_rsp_i.data(15downto8)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_lsu.vhd:159:109: Unsupported expression "dbus_rsp_i.data(23downto16)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_lsu.vhd:160:109: Unsupported expression "dbus_rsp_i.data(31downto24)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_lsu.vhd:165:94: Unsupported expression "dbus_rsp_i.data(15downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_lsu.vhd:167:94: Unsupported expression "dbus_rsp_i.data(31downto16)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_lsu.vhd:154:13: Unsupported expression "ctrl_i.ir_funct3(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_pmp.vhd:109:8: Unsupported expression "ctrl_i.csr_addr(11downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_pmp.vhd:110:36: Unsupported expression "ctrl_i.csr_addr(1downto0)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_pmp.vhd:116:2: Unsupported statement "foriin0toNUM_REGIONS-1generatecsr_pmpcfg:process(rstn_i,c...".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_pmp.vhd:159:8: Unsupported expression "ctrl_i.csr_addr(11downto4)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_pmp.vhd:160:37: Unsupported expression "ctrl_i.csr_addr(3downto0)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_pmp.vhd:166:2: Unsupported statement "foriin0toNUM_REGIONS-1generatecsr_pmpaddr:process(rstn_i,...".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_pmp.vhd:190:8: Unsupported expression "ctrl_i.csr_addr(11downto5)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_pmp.vhd:192:46: Unsupported expression "ctrl_i.csr_addr(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_pmp.vhd:194:45: Unsupported expression "ctrl_i.csr_addr(3downto0)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_pmp.vhd:203:2: Unsupported statement "foriin0toNUM_REGIONS-1generateaddress_read_back:process(p...".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_pmp.vhd:223:2: Unsupported statement "foriinNUM_REGIONSto15generatecfg_rd(i)<=(others=>'0');add...".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_pmp.vhd:238:2: Unsupported statement "forrin0toNUM_REGIONS-1generateaddr_mask_napot_seed_g0:if(...".
@@ -303,236 +124,38 @@ var_select                                           859
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_pmp.vhd:336:2: Unsupported statement "forrinNUM_REGIONS-1downto0generatefail_ex(r)<=notallow_ex...".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:786:6: Unsupported statement "filefile_v:textopenwrite_modeisLOG_FILE;".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:787:24: Unsupported data type "line".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:806:53: Unsupported expression "trace_i.order(31downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:816:49: Unsupported expression "trace_i.insn(15downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cache.vhd:176:44: Unsupported expression "ctrl.ofs_ext(offset_width_c-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cache.vhd:197:23: Unsupported expression "host_req_i.addr(31downto28)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cache.vhd:205:28: Unsupported expression "host_req_i.addr(31downto31-(tag_width_c-1))".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cache.vhd:206:28: Unsupported expression "host_req_i.addr(31-tag_width_cdownto32-(tag_width_c+index...".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cache.vhd:354:29: Unsupported expression "ctrl.ofs_ext(offset_width_c-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cache.vhd:396:28: Unsupported expression "cache_i.tag(tag_width_c-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cache.vhd:445:52: Unsupported expression "ctrl.ofs_ext(offset_width_c-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cache.vhd:446:52: Unsupported expression "ctrl.ofs_buf(offset_width_c-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cache.vhd:460:50: Unsupported expression "ctrl.ofs_ext(offset_width_c-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cache.vhd:461:50: Unsupported expression "ctrl.ofs_buf(offset_width_c-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cache.vhd:469:29: Unsupported expression "ctrl.ofs_buf(offset_width_c-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cache.vhd:531:34: Unsupported expression "cache_o.addr(31-tag_width_cdownto2+offset_width_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cache.vhd:540:44: Unsupported expression "cache_o.addr(31-tag_width_cdownto2+offset_width_c)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cache.vhd:547:5: Unsupported statement "notREAD_ONLY".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cache.vhd:562:5: Unsupported statement "READ_ONLY".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cache.vhd:588:28: Unsupported expression "cache_i.tag(tag_width_c-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_bus.vhd:369:36: Unsupported expression "req_i.addr(31downtoa_lo_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_bus.vhd:370:36: Unsupported expression "req_i.addr(31downtob_lo_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_bus.vhd:371:36: Unsupported expression "req_i.addr(31downtoc_lo_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_bus.vhd:372:36: Unsupported expression "req_i.addr(31downtod_lo_c)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_bus.vhd:718:7: Unsupported statement "dev_en_list_c(i)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_bus.vhd:732:7: Unsupported statement "notdev_en_list_c(i)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_bus.vhd:831:66: Unsupported expression "core_req_i.amoop(3downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_bus.vhd:902:11: Unsupported expression "arbiter.cmd(2downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_bus.vhd:983:24: Unsupported expression "core_req_i.addr(31downto6)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_bus.vhd:993:14: Unsupported expression "core_req_i.addr(31downto6)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_bus.vhd:1012:73: Unsupported expression "core_req_i.addr(31downto6)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_dma.vhd:267:29: Unsupported expression "fifo.rdata(conf_num_hi_cdowntoconf_num_lo_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_dma.vhd:269:29: Unsupported expression "fifo.rdata(conf_src_hi_cdowntoconf_src_lo_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_dma.vhd:270:29: Unsupported expression "fifo.rdata(conf_dst_hi_cdowntoconf_dst_lo_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_dma.vhd:348:37: Unsupported expression "dma_rsp_i.data(7downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_dma.vhd:349:37: Unsupported expression "dma_rsp_i.data(15downto8)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_dma.vhd:350:37: Unsupported expression "dma_rsp_i.data(23downto16)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_dma.vhd:351:37: Unsupported expression "dma_rsp_i.data(31downto24)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_dma.vhd:347:15: Unsupported expression "engine.src_addr(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_dma.vhd:378:24: Unsupported expression "engine.src_addr(31downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_dma.vhd:381:34: Unsupported expression "engine.src_addr(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_dma.vhd:386:24: Unsupported expression "engine.dst_addr(31downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_dma.vhd:390:36: Unsupported expression "engine.dst_addr(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_dma.vhd:392:40: Unsupported expression "engine.dst_addr(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_dma.vhd:402:6: Unsupported expression "dma_req_o.data(7downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_dma.vhd:403:6: Unsupported expression "dma_req_o.data(15downto8)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_dma.vhd:404:6: Unsupported expression "dma_req_o.data(23downto16)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_dma.vhd:405:6: Unsupported expression "dma_req_o.data(31downto24)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_smc.vhd:208:24: Unsupported expression "ctrl_req_i.data(csr0_msize_msb_cdowntocsr0_msize_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_smc.vhd:209:24: Unsupported expression "ctrl_req_i.data(csr0_cdiv_msb_cdowntocsr0_cdiv_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_smc.vhd:210:24: Unsupported expression "ctrl_req_i.data(csr0_rwait_msb_cdowntocsr0_rwait_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_smc.vhd:211:24: Unsupported expression "ctrl_req_i.data(csr0_rcmd_msb_cdowntocsr0_rcmd_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_smc.vhd:212:24: Unsupported expression "ctrl_req_i.data(csr0_wcmd_msb_cdowntocsr0_wcmd_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_smc.vhd:214:22: Unsupported expression "ctrl_req_i.data(23downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_smc.vhd:335:26: Unsupported expression "data_req_i.addr(23downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_smc.vhd:341:52: Unsupported expression "arb_nxt.addr(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_smc.vhd:342:52: Unsupported expression "arb_nxt.addr(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_smc.vhd:343:52: Unsupported expression "arb_nxt.addr(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_smc.vhd:344:52: Unsupported expression "arb_nxt.addr(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_smc.vhd:345:52: Unsupported expression "arb_nxt.addr(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_smc.vhd:346:52: Unsupported expression "arb_nxt.addr(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_smc.vhd:347:52: Unsupported expression "arb_nxt.addr(1downto0)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_xbus.vhd:55:5: Unsupported statement "REGSTAGE_EN".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_xbus.vhd:69:5: Unsupported statement "notREGSTAGE_EN".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_sdi.vhd:127:26: Unsupported expression "bus_req_i.data(ctrl_irq_sel1_cdowntoctrl_irq_sel0_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_sdi.vhd:189:19: Unsupported expression "bus_req_i.data(7downto0)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_sdi.vhd:194:5: Unsupported statement "(fifo_awidth_c=0)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_sdi.vhd:199:5: Unsupported statement "(fifo_awidth_c>0)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_sdi.vhd:246:5: Unsupported statement "(fifo_awidth_c=0)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_sdi.vhd:251:5: Unsupported statement "(fifo_awidth_c>0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_sdi.vhd:338:27: Unsupported expression "serial.sreg(6downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_gpio.vhd:81:41: Unsupported expression "bus_req_i.data(GPIO_NUM-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_gpio.vhd:82:41: Unsupported expression "bus_req_i.data(GPIO_NUM-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_gpio.vhd:83:41: Unsupported expression "bus_req_i.data(GPIO_NUM-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_gpio.vhd:84:41: Unsupported expression "bus_req_i.data(GPIO_NUM-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_gpio.vhd:85:41: Unsupported expression "bus_req_i.data(GPIO_NUM-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_gpio.vhd:80:13: Unsupported expression "bus_req_i.addr(4downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_gpio.vhd:97:11: Unsupported expression "bus_req_i.addr(4downto2)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_gpio.vhd:118:5: Unsupported statement "GPIO_DIR".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_gpio.vhd:132:5: Unsupported statement "notGPIO_DIR".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_gpio.vhd:157:2: Unsupported statement "foriin0toGPIO_NUM-1generateirq_trigger:process(irq_typ,ir...".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_wdt.vhd:94:28: Unsupported expression "bus_req_i.data(ctrl_timeout_msb_cdowntoctrl_timeout_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_wdt.vhd:99:14: Unsupported expression "bus_req_i.data(31downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_clint.vhd:93:36: Unsupported expression "bus_req_i.addr(15downto3)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_clint.vhd:107:2: Unsupported statement "foriin0toNUM_HARTS-1generateneorv32_clint_mtimecmp_inst:n...".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_clint.vhd:132:2: Unsupported statement "foriin0toNUM_HARTS-1generatemswi_reg:process(rstn_i,clk_i...".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_uart.vhd:148:12: Unsupported expression "bus_req_i.addr(3downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_uart.vhd:154:29: Unsupported expression "bus_req_i.data(ctrl_rx_irq_sel1_cdowntoctrl_rx_irq_sel0_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_uart.vhd:155:29: Unsupported expression "bus_req_i.data(ctrl_tx_irq_sel1_cdowntoctrl_tx_irq_sel0_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_uart.vhd:158:12: Unsupported expression "bus_req_i.addr(3downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_uart.vhd:159:22: Unsupported expression "bus_req_i.data(9downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_uart.vhd:160:22: Unsupported expression "bus_req_i.data(18downto16)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_uart.vhd:199:35: Unsupported expression "rx_fifo.rdata(7downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_uart.vhd:171:11: Unsupported expression "bus_req_i.addr(3downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_uart.vhd:246:19: Unsupported expression "rx.sreg(7downto0)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_uart.vhd:251:5: Unsupported statement "(rx_awidth_c=0)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_uart.vhd:256:5: Unsupported statement "(rx_awidth_c>0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_uart.vhd:309:19: Unsupported expression "bus_req_i.data(7downto0)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_uart.vhd:314:5: Unsupported statement "(tx_awidth_c=0)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_uart.vhd:319:5: Unsupported statement "(tx_awidth_c>0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_uart.vhd:341:19: Unsupported expression "rx.sync(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_uart.vhd:350:33: Unsupported expression "rx.sync(2downto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_uart.vhd:357:37: Unsupported expression "rx.sreg(rx.sreg'leftdownto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_uart.vhd:396:19: Unsupported expression "tx.sync(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_uart.vhd:407:14: Unsupported expression "tx.sync(2downto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_uart.vhd:416:30: Unsupported expression "tx.sreg(tx.sreg'leftdownto1)".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_uart.vhd:449:24: Unsupported data type "line".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_spi.vhd:133:23: Unsupported expression "bus_req_i.data(ctrl_prsc2_cdowntoctrl_prsc0_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_spi.vhd:134:23: Unsupported expression "bus_req_i.data(ctrl_cdiv3_cdowntoctrl_cdiv0_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_spi.vhd:159:59: Unsupported expression "serial.cs(2downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_spi.vhd:198:19: Unsupported expression "bus_req_i.data(9downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_spi.vhd:276:46: Unsupported expression "fifo.tx_rdata(2downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_spi.vhd:278:30: Unsupported expression "fifo.tx_rdata(7downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_spi.vhd:307:27: Unsupported expression "serial.sreg(6downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_spi.vhd:351:38: Unsupported expression "serial.cs(2downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_twi.vhd:145:23: Unsupported expression "bus_req_i.data(ctrl_prsc2_cdowntoctrl_prsc0_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_twi.vhd:146:23: Unsupported expression "bus_req_i.data(ctrl_cdiv3_cdowntoctrl_cdiv0_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_twi.vhd:213:15: Unsupported expression "bus_req_i.data(8downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_twi.vhd:237:15: Unsupported expression "engine.sreg(8downto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_twi.vhd:332:30: Unsupported expression "tx_fifo.rdata(7downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_twi.vhd:401:27: Unsupported expression "engine.sreg(7downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_twd.vhd:163:29: Unsupported expression "bus_req_i.data(ctrl_addr6_cdowntoctrl_addr0_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_twd.vhd:238:19: Unsupported expression "bus_req_i.data(7downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_twd.vhd:362:35: Unsupported expression "engine.sreg(7downto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_twd.vhd:370:27: Unsupported expression "engine.sreg(6downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_twd.vhd:408:27: Unsupported expression "engine.sreg(6downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_pwm.vhd:70:30: Unsupported expression "bus_req_i.addr(3downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_pwm.vhd:83:20: Unsupported expression "bus_req_i.data(NUM_CHANNELS-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_pwm.vhd:86:22: Unsupported expression "bus_req_i.data(NUM_CHANNELS-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_pwm.vhd:89:21: Unsupported expression "bus_req_i.data(2downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_pwm.vhd:92:18: Unsupported expression "bus_req_i.data(NUM_CHANNELS-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_pwm.vhd:106:25: Unsupported expression "bus_rsp_o.data(NUM_CHANNELS-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_pwm.vhd:107:25: Unsupported expression "bus_rsp_o.data(NUM_CHANNELS-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_pwm.vhd:108:25: Unsupported expression "bus_rsp_o.data(2downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_pwm.vhd:109:25: Unsupported expression "bus_rsp_o.data(NUM_CHANNELS-1downto0)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_pwm.vhd:120:2: Unsupported statement "foriin0toNUM_CHANNELS-1generateneorv32_pwm_channel_inst:n...".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_trng.vhd:335:2: Unsupported statement "foriin0toNUM_CELLS-1generateneoTRNG_cell_inst:neoTRNG_cel...".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_trng.vhd:477:2: Unsupported statement "foriin0toNUM_INV-1generatelatch(i)<='0'when(en_i='0')else...".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_neoled.vhd:127:12: Unsupported expression "bus_req_i.addr(3downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_neoled.vhd:130:27: Unsupported expression "bus_req_i.data(ctrl_clksel2_cdowntoctrl_clksel0_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_neoled.vhd:131:27: Unsupported expression "bus_req_i.data(ctrl_t_tot4_cdowntoctrl_t_tot0_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_neoled.vhd:132:27: Unsupported expression "bus_req_i.data(ctrl_t_0h4_cdowntoctrl_t_0h0_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_neoled.vhd:133:27: Unsupported expression "bus_req_i.data(ctrl_t_1h4_cdowntoctrl_t_1h0_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_neoled.vhd:191:63: Unsupported expression "bus_req_i.addr(3downto2)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_neoled.vhd:196:5: Unsupported statement "(fifo_awidth_c=0)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_neoled.vhd:201:5: Unsupported statement "(fifo_awidth_c>0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_neoled.vhd:248:27: Unsupported expression "fifo.rdata(31downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_neoled.vhd:260:25: Unsupported expression "serial.sreg(serial.sreg'left-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_gptmr.vhd:94:14: Unsupported expression "bus_req_i.ben(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_gptmr.vhd:95:22: Unsupported expression "bus_req_i.data((NUM_SLICES-1)+0downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_gptmr.vhd:97:14: Unsupported expression "bus_req_i.ben(3downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_gptmr.vhd:98:20: Unsupported expression "bus_req_i.data((NUM_SLICES-1)+16downto16)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_gptmr.vhd:103:14: Unsupported expression "bus_req_i.ben(3downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_gptmr.vhd:104:23: Unsupported expression "bus_req_i.data(18downto16)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_gptmr.vhd:128:12: Unsupported expression "bus_rsp_o.data((NUM_SLICES-1)+0downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_gptmr.vhd:129:12: Unsupported expression "bus_rsp_o.data((NUM_SLICES-1)+16downto16)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_gptmr.vhd:131:12: Unsupported expression "bus_rsp_o.data((NUM_SLICES-1)+0downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_gptmr.vhd:132:12: Unsupported expression "bus_rsp_o.data(18downto16)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_gptmr.vhd:143:2: Unsupported statement "foriin0toNUM_SLICES-1generateneorv32_gptmr_slice_inst:neo...".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_onewire.vhd:150:25: Unsupported expression "bus_req_i.data(ctrl_prsc1_cdowntoctrl_prsc0_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_onewire.vhd:151:25: Unsupported expression "bus_req_i.data(ctrl_clkdiv7_cdowntoctrl_clkdiv0_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_onewire.vhd:171:51: Unsupported expression "fifo.rx_rdata(7downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_onewire.vhd:212:19: Unsupported expression "bus_req_i.data(dcmd_cmd_hi_cdowntodcmd_cmd_lo_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_onewire.vhd:323:12: Unsupported expression "serial.state(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_onewire.vhd:328:14: Unsupported expression "fifo.tx_rdata(dcmd_cmd_hi_cdowntodcmd_cmd_lo_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_onewire.vhd:333:25: Unsupported expression "fifo.tx_rdata(dcmd_msb_cdowntodcmd_lsb_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_onewire.vhd:337:32: Unsupported expression "serial.state(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_onewire.vhd:338:32: Unsupported expression "serial.state(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_onewire.vhd:339:32: Unsupported expression "serial.state(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_onewire.vhd:340:32: Unsupported expression "serial.state(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_onewire.vhd:336:17: Unsupported expression "fifo.tx_rdata(dcmd_cmd_hi_cdowntodcmd_cmd_lo_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_onewire.vhd:357:47: Unsupported expression "serial.sreg(7downto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_onewire.vhd:361:14: Unsupported expression "serial.state(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_onewire.vhd:385:12: Unsupported expression "serial.state(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_onewire.vhd:392:10: Unsupported expression "serial.state(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_onewire.vhd:399:20: Unsupported expression "serial.state(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_slink.vhd:122:12: Unsupported expression "bus_req_i.addr(3downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_slink.vhd:125:29: Unsupported expression "bus_req_i.data(ctrl_rx_irq_sel1_cdowntoctrl_rx_irq_sel0_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_slink.vhd:126:29: Unsupported expression "bus_req_i.data(ctrl_tx_irq_sel1_cdowntoctrl_tx_irq_sel0_c)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_slink.vhd:137:10: Unsupported expression "bus_req_i.addr(3downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_slink.vhd:158:21: Unsupported expression "rx_fifo.rdata(31downto0)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_slink.vhd:208:5: Unsupported statement "(rx_awidth_c=0)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_slink.vhd:213:5: Unsupported statement "(rx_awidth_c>0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_slink.vhd:257:22: Unsupported expression "tx_fifo.rdata(31downto0)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_slink.vhd:262:5: Unsupported statement "(tx_awidth_c=0)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_slink.vhd:267:5: Unsupported statement "(tx_awidth_c>0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_tracebuf.vhd:111:12: Unsupported expression "bus_req_i.addr(3downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_tracebuf.vhd:118:12: Unsupported expression "bus_req_i.addr(3downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_tracebuf.vhd:119:23: Unsupported expression "bus_req_i.data(31downto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_tracebuf.vhd:140:23: Unsupported expression "fifo.rdata(31downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_tracebuf.vhd:142:23: Unsupported expression "fifo.rdata(63downto32)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_tracebuf.vhd:130:11: Unsupported expression "bus_req_i.addr(3downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_tracebuf.vhd:180:30: Unsupported expression "trace_src.pc_rdata(31downto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_tracebuf.vhd:185:30: Unsupported expression "arbiter.dst(31downto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_tracebuf.vhd:200:20: Unsupported expression "arbiter.dst(31downto1)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_tracebuf.vhd:246:67: Unsupported expression "bus_req_i.addr(3downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_sysinfo.vhd:99:61: Unsupported expression "bus_req_i.addr(3downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_sysinfo.vhd:167:37: Unsupported expression "bus_req_i.addr(3downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_sysinfo.vhd:176:48: Unsupported expression "bus_req_i.addr(3downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:219:32: Unsupported expression "dmi_req_i.data(18downto16)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:232:40: Unsupported expression "dmi_req_i.data(17downto16)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:238:16: Unsupported expression "dmi_req_i.data(10downto8)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:299:2: Unsupported statement "foriin0toNUM_HARTS-1generatehartselect(i)<='1'when(dm_reg...".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:307:2: Unsupported statement "foriin0toNUM_HARTS-1generatehalt_req_o(i)<=dm_reg.halt_re...".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:326:12: Unsupported expression "dmi_rsp_o.data(19downto18)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:327:12: Unsupported expression "dmi_rsp_o.data(17downto16)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:328:12: Unsupported expression "dmi_rsp_o.data(15downto14)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:329:12: Unsupported expression "dmi_rsp_o.data(13downto12)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:330:12: Unsupported expression "dmi_rsp_o.data(11downto10)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:331:12: Unsupported expression "dmi_rsp_o.data(9downto8)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:337:10: Unsupported expression "dmi_rsp_o.data(3downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:347:12: Unsupported expression "dmi_rsp_o.data(25downto16)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:348:12: Unsupported expression "dmi_rsp_o.data(15downto6)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:358:12: Unsupported expression "dmi_rsp_o.data(23downto20)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:360:12: Unsupported expression "dmi_rsp_o.data(15downto12)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:361:12: Unsupported expression "dmi_rsp_o.data(11downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:367:12: Unsupported expression "dmi_rsp_o.data(28downto24)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:370:12: Unsupported expression "dmi_rsp_o.data(10downto8)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:371:12: Unsupported expression "dmi_rsp_o.data(3downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:377:12: Unsupported expression "dmi_rsp_o.data(17downto16)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:394:52: Unsupported expression "hart.halted(NUM_HARTS-1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:469:16: Unsupported expression "dm_reg.command(31downto24)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:473:18: Unsupported expression "dm_reg.command(15downto5)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:474:18: Unsupported expression "dm_reg.command(22downto20)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:516:38: Unsupported expression "dm_reg.command(4downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:517:80: Unsupported expression "dm_reg.command(4downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:545:56: Unsupported expression "bus_req_i.addr(7downto6)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:548:43: Unsupported expression "bus_req_i.data(8*i+7downto8*i)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:563:53: Unsupported expression "bus_req_i.addr(7downto6)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:583:61: Unsupported expression "bus_req_i.addr(5downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:585:62: Unsupported expression "bus_req_i.addr(3downto2)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:581:13: Unsupported expression "bus_req_i.addr(7downto6)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:604:2: Unsupported statement "foriin0toNUM_HARTS-1generatecpu_id_dec(i)<='1'when(bus_re...".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:614:5: Unsupported statement "AUTHENTICATOR".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_debug_dm.vhd:633:5: Unsupported statement "notAUTHENTICATOR".
@@ -547,10 +170,6 @@ var_select                                           859
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_top.vhd:1338:7: Unsupported statement "notio_pwm_en_c".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_top.vhd:1398:7: Unsupported statement "io_gptmr_en_c".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_top.vhd:1414:7: Unsupported statement "notio_gptmr_en_c".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_cfu.vhd:157:11: Unsupported expression "xtea.opb(27downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_cfu.vhd:158:21: Unsupported expression "xtea.opb(31downto5)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_cfu.vhd:159:39: Unsupported expression "xtea.sum(1downto0)".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_alu_cfu.vhd:160:39: Unsupported expression "xtea.sum(12downto11)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_regfile.vhd:76:5: Unsupported statement "(ARCHSEL=0)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_regfile.vhd:119:5: Unsupported statement "(ARCHSEL=1)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_regfile.vhd:170:5: Unsupported statement "(ARCHSEL=2)".
@@ -564,7 +183,7 @@ always                                               250
 array_net                                             56
 array_typespec                                        69
 assignment                                          3284
-attribute_name                                       150
+attribute_name                                       168
 begin                                               2483
 bit_select                                          2043
 bit_typespec                                           1
@@ -573,7 +192,7 @@ break_stmt                                             1
 byte_typespec                                          1
 case_item                                            740
 case_stmt                                             95
-constant                                           14670
+constant                                           15565
 cont_assign                                         1443
 design                                                 1
 enum_const                                           221
@@ -585,7 +204,7 @@ func_call                                            878
 function                                              59
 gen_scope                                            214
 gen_scope_array                                      214
-hier_path                                           4922
+hier_path                                           4940
 if_else                                              535
 if_stmt                                              581
 int_typespec                                         131
@@ -597,15 +216,15 @@ logic_typespec                                      1334
 logic_var                                            140
 module_inst                                           79
 null_stmt                                              4
-operation                                           7159
+operation                                           7217
 package                                                3
 param_assign                                        1913
 parameter                                           1913
-part_select                                          649
+part_select                                         1101
 port                                                1475
 range                                               1603
 ref_module                                            52
-ref_obj                                            22262
+ref_obj                                            22347
 ref_typespec                                        7930
 return_stmt                                          307
 string_typespec                                      715
@@ -615,10 +234,10 @@ struct_var                                             4
 tagged_pattern                                      1175
 task_call                                             45
 typespec_member                                      568
-var_select                                           859
+var_select                                           912
 === UHDM Object Stats End ===
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 503
+[  ERROR] : 122
 [WARNING] : 0
 [   NOTE] : 0
