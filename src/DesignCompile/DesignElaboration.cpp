@@ -572,6 +572,11 @@ bool DesignElaboration::identifyTopModules_() {
           }
         }
       }
+      // A VHDL entity is a top the VHDL builder elaborates.
+      if (!found && m_compileDesign->getCompiler()->isVhdlEntity(userM)) {
+        found = true;
+        toplevelModuleFound = true;
+      }
       if (!found) {
         Location locUser(st->registerSymbol(userM));
         Error errUser(ErrorDefinition::ELAB_TOP_LEVEL_DOES_NOT_EXIST, locUser);
