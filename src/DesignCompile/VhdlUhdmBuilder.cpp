@@ -106,9 +106,28 @@ struct VScope {
   VScope* parent = nullptr;
   std::string fullName;
   std::unordered_map<std::string, std::vector<Sym>> syms;
+  // A package body's own declarations (LRM 4.8): visible inside the package,
+  // never through `use pkg.all` or `pkg.item`.  std_logic_1164's body
+  // declares `type MVL9plus is ('U', 'X', '0', '1', ...)`; leaked, its
+  // literals shadowed std_ulogic's in every design that uses the package.
+  std::unordered_map<std::string, std::vector<Sym>> bodySyms;
+  bool inBody = false;             // add() declares into bodySyms
   std::vector<PackageInfo*> used;  // use <pkg>.all
 
-  void add(const std::string& name, const Sym& s) { syms[name].push_back(s); }
+  void add(const std::string& name, const Sym& s) {
+    (inBody ? bodySyms : syms)[name].push_back(s);
+  }
+  // The declarations of `name` in this scope itself, public ones first.
+  std::vector<Sym>* own(const std::string& name) {
+    for (auto* m : {&syms, &bodySyms}) {
+      auto it = m->find(name);
+      if (it != m->end() && !it->second.empty()) return &it->second;
+    }
+    return nullptr;
+  }
+  const std::vector<Sym>* own(const std::string& name) const {
+    return const_cast<VScope*>(this)->own(name);
+  }
   const std::vector<Sym>* findAll(const std::string& name) const;
   // Every declaration set of `name` visible from here, innermost first:
   // findAll returns the first of them.
@@ -142,8 +161,7 @@ struct PackageInfo {
 
 const std::vector<Sym>* VScope::findAll(const std::string& name) const {
   for (const VScope* sc = this; sc; sc = sc->parent) {
-    auto it = sc->syms.find(name);
-    if (it != sc->syms.end() && !it->second.empty()) return &it->second;
+    if (const std::vector<Sym>* v = sc->own(name)) return v;
     for (PackageInfo* p : sc->used) {
       auto pit = p->scope.syms.find(name);
       if (pit != p->scope.syms.end() && !pit->second.empty())
@@ -157,9 +175,10 @@ std::vector<const std::vector<Sym>*> VScope::findVisible(
     const std::string& name) const {
   std::vector<const std::vector<Sym>*> sets;
   for (const VScope* sc = this; sc; sc = sc->parent) {
-    auto it = sc->syms.find(name);
-    if (it != sc->syms.end() && !it->second.empty())
-      sets.push_back(&it->second);
+    for (auto* m : {&sc->syms, &sc->bodySyms}) {
+      auto it = m->find(name);
+      if (it != m->end() && !it->second.empty()) sets.push_back(&it->second);
+    }
     for (PackageInfo* p : sc->used) {
       auto pit = p->scope.syms.find(name);
       if (pit != p->scope.syms.end() && !pit->second.empty())
@@ -355,11 +374,24 @@ class VhdlUhdmBuilder::Impl {
   // The declarations of a compiled package, as the builder would have
   // registered them: subprograms with their signatures, constants (with
   // their folded value), types and enumeration literals.
+  // A declaration of the package body, which the database does not mark:
+  // it lies outside the package declaration's own text.
+  static bool declaredInBody(const package* pk, const any* o) {
+    if (o->VpiFile().empty() || pk->VpiFile().empty()) return false;
+    return o->VpiFile() != pk->VpiFile() || o->VpiLineNo() < pk->VpiLineNo() ||
+           o->VpiLineNo() > pk->VpiEndLineNo();
+  }
+
+  // The body's types and constants go to its own table (see
+  // VScope::bodySyms).  A subprogram is located at its body, so the
+  // body-only ones cannot be told apart and stay public; calls bind them by
+  // signature.
   void scopeFromUhdm(package* pk, VScope& sc) {
     if (pk->Typespecs())
       for (typespec* ts : *pk->Typespecs()) {
         const std::string name = lower(ts->VpiName());
         if (name.empty()) continue;
+        sc.inBody = declaredInBody(pk, ts);
         Sym sy;
         sy.kind = Sym::Type;
         sy.ts = ts;
@@ -382,6 +414,7 @@ class VhdlUhdmBuilder::Impl {
       for (param_assign* pa : *pk->Param_assigns()) {
         parameter* pm = any_cast<parameter*>(pa->Lhs());
         if (pm == nullptr) continue;
+        sc.inBody = declaredInBody(pk, pm);
         Sym sy;
         sy.kind = Sym::Object;
         sy.obj = pm;
@@ -400,6 +433,7 @@ class VhdlUhdmBuilder::Impl {
         }
         sc.add(lower(pm->VpiName()), sy);
       }
+    sc.inBody = false;
     if (pk->Task_funcs())
       for (task_func* tf : *pk->Task_funcs()) {
         Sym sy;
@@ -2733,8 +2767,11 @@ class VhdlUhdmBuilder::Impl {
         isFunction ? spec->function_specification()->type_mark() : nullptr);
     Sym* existing = nullptr;
     Sym* sameArity = nullptr;
-    auto it = sc.syms.find(name);
-    if (it != sc.syms.end()) {
+    // In a package body, the declaration it completes is public or the
+    // body's own.
+    for (auto* m : {&sc.syms, &sc.bodySyms}) {
+      auto it = m->find(name);
+      if (it == m->end() || existing) continue;
       for (Sym& sy : it->second) {
         if (sy.kind != Sym::Subprogram || sy.isFunction != isFunction) continue;
         if (sy.formalTypes == signature.formalTypes &&
@@ -4562,9 +4599,11 @@ class VhdlUhdmBuilder::Impl {
     if (p.body) {
       m_file = p.bodyFile;
       m_fileId = p.bodyFileId;
+      p.scope.inBody = true;
       for (VP::Process_declarative_itemContext* it :
            p.body->process_declarative_item())
         buildProcessDeclItem(it, p.scope, pk);
+      p.scope.inBody = false;
     }
     if (!m_unitTaskFuncs->empty()) pk->Task_funcs(m_unitTaskFuncs);
     if (m_design->AllPackages() == nullptr)

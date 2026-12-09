@@ -33,7 +33,7 @@ case_stmt                                             22
 class_defn                                             8
 class_typespec                                         4
 class_var                                              3
-constant                                            3851
+constant                                            4181
 cont_assign                                            7
 design                                                 1
 enum_const                                            21
@@ -54,7 +54,7 @@ int_typespec                                          17
 int_var                                              167
 io_decl                                             1637
 logic_net                                             42
-logic_typespec                                       502
+logic_typespec                                       503
 logic_var                                            592
 module_inst                                           20
 named_begin                                            1
@@ -70,8 +70,8 @@ range                                                605
 real_typespec                                          1
 real_var                                             100
 ref_module                                             5
-ref_obj                                             8399
-ref_typespec                                        5079
+ref_obj                                             8069
+ref_typespec                                        4749
 return_stmt                                         1512
 string_typespec                                       99
 struct_typespec                                        2
@@ -103,7 +103,7 @@ case_stmt                                             43
 class_defn                                             8
 class_typespec                                         4
 class_var                                              3
-constant                                            3851
+constant                                            4181
 cont_assign                                           10
 design                                                 1
 enum_const                                            26
@@ -124,7 +124,7 @@ int_typespec                                          17
 int_var                                              218
 io_decl                                             1794
 logic_net                                             42
-logic_typespec                                       502
+logic_typespec                                       503
 logic_var                                            658
 module_inst                                           22
 named_begin                                            1
@@ -140,8 +140,8 @@ range                                                641
 real_typespec                                          1
 real_var                                             100
 ref_module                                             5
-ref_obj                                             9427
-ref_typespec                                        5518
+ref_obj                                             9097
+ref_typespec                                        5188
 return_stmt                                         1618
 string_typespec                                       99
 struct_typespec                                        2
@@ -37201,21 +37201,13 @@ design: (work@sv_top)
     |vpiParent:
     \_package: work@mix_pkg (work@mix_pkg), file:${SURELOG_DIR}/tests/VhdlMixed/pkg.vhd, line:4:1, endln:6:13
     |vpiRhs:
-    \_ref_obj: (work@mix_pkg.'0'), line:5:37, endln:5:40
+    \_constant: , line:5:37, endln:5:40
       |vpiParent:
       \_param_assign: , line:5:12, endln:5:21
-      |vpiTypespec:
-      \_ref_typespec: (mix_pkg::'0')
-        |vpiParent:
-        \_ref_obj: (work@mix_pkg.'0'), line:5:37, endln:5:40
-        |vpiName:mvl9plus
-        |vpiFullName:mix_pkg::'0'
-        |vpiActual:
-        \_enum_typespec: (mvl9plus), line:1093:3, endln:1093:73
-      |vpiName:'0'
-      |vpiFullName:work@mix_pkg.'0'
-      |vpiActual:
-      \_enum_const: ('0'), line:1093:31, endln:1093:34
+      |vpiDecompile:'0'
+      |vpiSize:1
+      |BIN:0
+      |vpiConstType:3
     |vpiLhs:
     \_parameter: (work@mix_pkg.reset_val), line:5:12, endln:5:21
   |vpiDefName:work@mix_pkg
@@ -38749,6 +38741,12 @@ design: (work@sv_top)
   \_design: (work@sv_top)
   |vpiName:natural
   |vpiSigned:1
+|vpiTypedef:
+\_logic_typespec: (std_logic_vector)
+  |vpiParent:
+  \_design: (work@sv_top)
+  |vpiName:std_logic_vector
+  |vpiVector:1
 |uhdmtopModules:
 \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
   |vpiParent:
