@@ -4119,10 +4119,15 @@ class VhdlUhdmBuilder::Impl {
   // Formal name -> association element, named or positional.  With
   // `unknownFormals` (a unit whose interface is not known here), a
   // positional element keeps an empty formal instead of being reported.
+  // `partial`: the elements that associate one index or slice of a formal
+  // (`bus(0) => a`), by formal, for the caller to assemble; without it they
+  // are reported.
+  using Partials =
+      std::map<std::string, std::vector<VP::Association_elementContext*>>;
   std::vector<std::pair<std::string, VP::Association_elementContext*>>
   associate(VP::Association_listContext* al,
             const std::vector<std::string>& formals,
-            bool unknownFormals = false) {
+            bool unknownFormals = false, Partials* partial = nullptr) {
     std::vector<std::pair<std::string, VP::Association_elementContext*>> out;
     if (al == nullptr) return out;
     size_t pos = 0;
@@ -4136,7 +4141,11 @@ class VhdlUhdmBuilder::Impl {
         VP::NameContext* n = fp->name(0);
         if (n->name() != nullptr) {
           // A partial association: x(0) => a.
-          unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+          if (partial && n->name()->name_literal() &&
+              (n->name_slice_part() || n->association_list()))
+            (*partial)[idOf(n->name())].push_back(ae);
+          else
+            unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
           continue;
         }
         out.emplace_back(idOf(n), ae);
@@ -4149,6 +4158,83 @@ class VhdlUhdmBuilder::Impl {
       }
     }
     return out;
+  }
+
+  // The actual of a vector port associated piece by piece (LRM 6.5.7.1,
+  // individual association): `bus(3) => a, bus(2 downto 0) => b` connects
+  // the port to the concatenation of the actuals, from the port's left bound
+  // to its right one -- {a, b}, as valid for an output as for an input.
+  // Null, and reported, when a piece is not static, when the pieces do not
+  // cover the port exactly, or when the port is not a vector.
+  expr* partialHighConn(const port* p,
+                        const std::vector<VP::Association_elementContext*>& els,
+                        VScope& sc) {
+    const typespec* ts =
+        p->Typespec() ? p->Typespec()->Actual_typespec() : nullptr;
+    int64_t left = 0, right = 0;
+    const bool vector = ts && (any_cast<const logic_typespec*>(ts) ||
+                               any_cast<const bit_typespec*>(ts));
+    if (!vector || rangesOf(ts) == nullptr || rangesOf(ts)->size() != 1 ||
+        !rangeBounds(ts, left, right)) {
+      unsupported(els.front(), ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+      return nullptr;
+    }
+    const int64_t width = std::abs(left - right) + 1;
+    struct Piece {
+      int64_t start, width;
+      VP::Association_elementContext* ae;
+    };
+    std::vector<Piece> pieces;
+    for (VP::Association_elementContext* ae : els) {
+      VP::NameContext* n = ae->formal_part()->name(0);
+      int64_t l = 0, r = 0;
+      bool ok = false;
+      if (VP::Name_slice_partContext* sl = n->name_slice_part()) {
+        const range* rg = buildExplicitRange(sl->explicit_range(), sc);
+        ok = rg && constValue(rg->Left_expr(), l) &&
+             constValue(rg->Right_expr(), r);
+      } else {
+        const std::vector<VP::Association_elementContext*> idx =
+            n->association_list()->association_element();
+        VP::Actual_designatorContext* ad =
+            (idx.size() == 1 && idx[0]->actual_part() &&
+             idx[0]->formal_part() == nullptr &&
+             idx[0]->actual_part()->name() == nullptr)
+                ? idx[0]->actual_part()->actual_designator()
+                : nullptr;
+        ok = ad && ad->expression() && evalExpr(ad->expression(), sc, l);
+        r = l;
+      }
+      const int64_t lo = std::min(left, right), hi = std::max(left, right);
+      if (!ok || std::min(l, r) < lo || std::max(l, r) > hi) {
+        unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+        return nullptr;
+      }
+      pieces.push_back({std::min(std::abs(l - left), std::abs(r - left)),
+                        std::abs(l - r) + 1, ae});
+    }
+    std::sort(pieces.begin(), pieces.end(),
+              [](const Piece& a, const Piece& b) { return a.start < b.start; });
+    int64_t next = 0;
+    for (const Piece& pc : pieces) {
+      if (pc.start != next) break;
+      next += pc.width;
+    }
+    if (next != width) {
+      // A gap, an overlap, or part of the port left open.
+      unsupported(els.front(), ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+      return nullptr;
+    }
+    operation* cat = makeOp(vpiConcatOp, els.front());
+    for (const Piece& pc : pieces) {
+      expr* x = buildActual(pc.ae->actual_part(), sc);
+      if (x == nullptr) {  // open
+        unsupported(pc.ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+        return nullptr;
+      }
+      addOperand(cat, x);
+    }
+    return cat;
   }
 
   // A folded VHDL constant as a SystemVerilog literal.
@@ -4440,10 +4526,14 @@ class VhdlUhdmBuilder::Impl {
     // In association order; a positional actual of an unknown unit has an
     // empty formal.
     std::vector<std::pair<std::string, expr*>> conns;
+    // Ports associated piece by piece: assembled once the instance, and
+    // with it the port's range, is elaborated.  The definition's view of the
+    // instance leaves them out.
+    Partials partial;
     if (ci->port_map_aspect()) {
       for (auto& [formal, ae] :
            associate(ci->port_map_aspect()->association_list(), f.ports,
-                     unknownUnit)) {
+                     unknownUnit, ent ? &partial : nullptr)) {
         expr* x = buildActual(ae->actual_part(), sc);
         if (x == nullptr) continue;  // open
         if (!formal.empty()) highConns[formal] = x;
@@ -4464,7 +4554,15 @@ class VhdlUhdmBuilder::Impl {
       if (child->Ports()) {
         for (port* p : *child->Ports()) {
           auto it = highConns.find(std::string(p->VpiName()));
-          if (it == highConns.end()) continue;
+          if (it == highConns.end()) {
+            auto pit = partial.find(std::string(p->VpiName()));
+            if (pit == partial.end()) continue;
+            if (expr* x = partialHighConn(p, pit->second, sc)) {
+              x->VpiParent(p);
+              p->High_conn(x);
+            }
+            continue;
+          }
           it->second->VpiParent(p);
           p->High_conn(it->second);
         }
