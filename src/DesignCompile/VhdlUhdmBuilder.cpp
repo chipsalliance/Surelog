@@ -86,6 +86,14 @@ struct Sym {
   int64_t value = 0;
   bool isFunction = false;
   VP::Interface_listContext* formals = nullptr;
+  // A subprogram's signature (LRM 4.5.3): the names of its formals, the
+  // type marks of their types and of its result, lowercase.  A body
+  // completes the declaration with the same signature; a call picks the
+  // overload whose formal types its actuals fit.
+  bool hasSignature = false;
+  std::vector<std::string> formalNames;
+  std::vector<std::string> formalTypes;
+  std::string returnType;
   VP::Component_declarationContext* comp = nullptr;
   // An object alias: the name of the object it renames, used in its place.
   std::string alias;
@@ -223,6 +231,10 @@ class VhdlUhdmBuilder::Impl {
   // The library and name of the package being built, while one is.
   std::string m_unitLibrary;
   std::string m_unitPackage;
+  // A declared subtype's type mark -> its base's; a constrained typespec ->
+  // the type mark it constrains: the families overload resolution compares.
+  std::unordered_map<std::string, std::string> m_subtypeFamily;
+  std::unordered_map<const typespec*, std::string> m_tsFamily;
 
   // std_logic_1164 and numeric_std declare the logic types the builder
   // predefines (std_ulogic, std_logic, their vectors, signed, unsigned).
@@ -925,7 +937,19 @@ class VhdlUhdmBuilder::Impl {
     return nl->name();
   }
 
+  // A subtype indication's typespec; a constrained one keeps the family of
+  // the type mark it constrains.
   typespec* buildSubtype(VP::Subtype_indicationContext* si, VScope& sc) {
+    typespec* ts = buildSubtypeTs(si, sc);
+    if (ts && si) {
+      const std::string mark = typeMarkName(si->type_mark()->name());
+      if (lower(ts->VpiName()) != mark && m_tsFamily.count(ts) == 0)
+        m_tsFamily.emplace(ts, family(mark));
+    }
+    return ts;
+  }
+
+  typespec* buildSubtypeTs(VP::Subtype_indicationContext* si, VScope& sc) {
     if (si == nullptr) return nullptr;
     typespec* base = resolveType(si->type_mark()->name(), sc);
     std::vector<range*> ranges;
@@ -1119,6 +1143,8 @@ class VhdlUhdmBuilder::Impl {
   typespec* buildSubtypeDecl(VP::Subtype_declarationContext* sd, VScope& sc) {
     const std::string name = idOf(sd->identifier());
     if (registerIeeeBuiltin(name, sc)) return nullptr;
+    m_subtypeFamily[name] =
+        family(typeMarkName(sd->subtype_indication()->type_mark()->name()));
     typespec* ts = buildSubtype(sd->subtype_indication(), sc);
     if (ts == nullptr) return nullptr;
     // A subtype with a constraint got a typespec of its own: name it.
@@ -1736,32 +1762,49 @@ class VhdlUhdmBuilder::Impl {
     return op;
   }
 
+  // An actual parameter as written: the formal it names, if any.
+  struct Actual {
+    std::string formal;
+    expr* x = nullptr;
+  };
+
+  std::vector<Actual> buildActuals(VP::Association_listContext* al, VScope& sc,
+                                   any* parent) {
+    std::vector<Actual> actuals;
+    if (al == nullptr) return actuals;
+    for (VP::Association_elementContext* ae : al->association_element()) {
+      Actual a;
+      a.x = buildActual(ae->actual_part(), sc);
+      if (a.x) a.x->VpiParent(parent);
+      if (ae->formal_part())
+        a.formal = typeMarkName(ae->formal_part()->name(0));
+      actuals.push_back(a);
+    }
+    return actuals;
+  }
+
   // Actual parameters, in the order of the formals when they are named.
   VectorOfany* buildArgs(VP::Association_listContext* al, const Sym* callee,
                          VScope& sc, any* parent) {
+    return orderArgs(buildActuals(al, sc, parent), callee);
+  }
+
+  VectorOfany* orderArgs(const std::vector<Actual>& actuals,
+                         const Sym* callee) {
     VectorOfany* args = s.MakeAnyVec();
-    if (al == nullptr) return args;
-    std::vector<std::string> formalNames;
-    if (callee && callee->formals) {
-      for (VP::Interface_elementContext* ie :
-           callee->formals->interface_element())
-        for (VP::IdentifierContext* id : interfaceIds(ie))
-          formalNames.push_back(idOf(id));
-    }
+    const std::vector<std::string> formalNames =
+        callee ? callee->formalNames : std::vector<std::string>{};
     std::vector<expr*> byPos(formalNames.size(), nullptr);
     std::vector<expr*> positional;
-    for (VP::Association_elementContext* ae : al->association_element()) {
-      expr* x = buildActual(ae->actual_part(), sc);
-      if (x) x->VpiParent(parent);
-      if (ae->formal_part() && !formalNames.empty()) {
-        const std::string f = typeMarkName(ae->formal_part()->name(0));
-        auto it = std::find(formalNames.begin(), formalNames.end(), f);
+    for (const Actual& a : actuals) {
+      if (!a.formal.empty() && !formalNames.empty()) {
+        auto it = std::find(formalNames.begin(), formalNames.end(), a.formal);
         if (it != formalNames.end()) {
-          byPos[it - formalNames.begin()] = x;
+          byPos[it - formalNames.begin()] = a.x;
           continue;
         }
       }
-      positional.push_back(x);
+      positional.push_back(a.x);
     }
     size_t p = 0;
     for (size_t k = 0; k < byPos.size() && p < positional.size(); k++)
@@ -1825,39 +1868,186 @@ class VhdlUhdmBuilder::Impl {
   // calling the package's `from_slv(x, w)` was bound to itself, and its
   // evaluation recursed until the stack ran out (nvc's issue1171).  A
   // selected name's candidates are only its own package's.
-  const Sym* pickSubprogram(const std::vector<Sym>* syms, size_t nargs,
+  // The overload a call designates (LRM 12.5): among the visible
+  // subprograms of that name, the first whose formal types the actuals fit,
+  // else the first of the right arity, else the first.  A selected name
+  // (pkg.f) keeps the candidates of its own package; a simple name sees
+  // every declaration of it visible from here (LRM 4.5.2).
+  const Sym* pickSubprogram(const std::vector<Sym>* syms,
+                            const std::vector<Actual>& actuals,
                             const std::string& name, const VScope& sc) {
     if (syms == nullptr) return nullptr;
-    const Sym* first = nullptr;
-    auto match = [&](const std::vector<Sym>& set) -> const Sym* {
-      for (const Sym& sy : set) {
-        if (sy.kind != Sym::Subprogram) continue;
-        if (first == nullptr) first = &sy;
-        size_t n = 0;
-        if (sy.formals)
-          for (VP::Interface_elementContext* ie :
-               sy.formals->interface_element())
-            n += interfaceIds(ie).size();
-        if (n == nargs) return &sy;
-      }
-      return nullptr;
-    };
-    if (const Sym* sy = match(*syms)) return sy;
+    std::vector<const std::vector<Sym>*> sets{syms};
     if (syms == sc.findAll(name))
       for (const std::vector<Sym>* set : sc.findVisible(name))
-        if (set != syms)
-          if (const Sym* sy = match(*set)) return sy;
-    return first;
+        if (set != syms) sets.push_back(set);
+    std::vector<std::string> actualTypes;
+    actualTypes.reserve(actuals.size());
+    for (const Actual& a : actuals) actualTypes.push_back(exprFamily(a.x));
+    const Sym* first = nullptr;
+    const Sym* byArity = nullptr;
+    for (const std::vector<Sym>* set : sets) {
+      for (const Sym& sy : *set) {
+        if (sy.kind != Sym::Subprogram) continue;
+        if (first == nullptr) first = &sy;
+        if (sy.formalNames.size() != actuals.size()) continue;
+        if (fits(sy, actuals, actualTypes)) return &sy;
+        if (byArity == nullptr) byArity = &sy;
+      }
+    }
+    return byArity ? byArity : first;
+  }
+
+  // Whether actuals of these types fit the formals of `sy`.
+  bool fits(const Sym& sy, const std::vector<Actual>& actuals,
+            const std::vector<std::string>& actualTypes) const {
+    size_t pos = 0;
+    for (size_t k = 0; k < actuals.size(); k++) {
+      size_t f = pos;
+      if (!actuals[k].formal.empty()) {
+        auto it = std::find(sy.formalNames.begin(), sy.formalNames.end(),
+                            actuals[k].formal);
+        if (it == sy.formalNames.end()) return false;
+        f = it - sy.formalNames.begin();
+      } else {
+        pos++;
+      }
+      if (f >= sy.formalTypes.size()) return false;
+      if (!typeFits(family(sy.formalTypes[f]), actualTypes[k])) return false;
+    }
+    return true;
+  }
+
+  // An actual of type family `actual` fits a formal of family `formal`.
+  // "" is a type not known here, "#int" an integer literal, "#char" a
+  // character literal, "#str" a string literal or an aggregate.
+  static bool typeFits(const std::string& formal, const std::string& actual) {
+    if (actual.empty() || formal.empty()) return true;
+    if (actual == "#int") return formal == "integer" || formal == "real";
+    if (actual == "#char")
+      return formal == "std_ulogic" || formal == "bit" || formal == "character";
+    if (actual == "#str")
+      return formal == "std_ulogic_vector" || formal == "unsigned" ||
+             formal == "signed" || formal == "bit_vector" || formal == "string";
+    return formal == actual;
+  }
+
+  // The family of a type mark: its base type, with the IEEE spellings of
+  // one type made one (std_logic is a subtype of std_ulogic, natural of
+  // integer), and a declared subtype its base's family.
+  std::string family(std::string mark) const {
+    for (int guard = 0; guard < 16; guard++) {
+      auto it = m_subtypeFamily.find(mark);
+      if (it == m_subtypeFamily.end() || it->second == mark) break;
+      mark = it->second;
+    }
+    if (mark == "std_logic") return "std_ulogic";
+    if (mark == "std_logic_vector") return "std_ulogic_vector";
+    if (mark == "unresolved_unsigned" || mark == "u_unsigned")
+      return "unsigned";
+    if (mark == "unresolved_signed" || mark == "u_signed") return "signed";
+    if (mark == "natural" || mark == "positive") return "integer";
+    return mark;
+  }
+
+  // The family of a typespec: the base type it was constrained from, else
+  // its own name.
+  std::string tsFamily(const typespec* ts) const {
+    if (ts == nullptr) return "";
+    auto it = m_tsFamily.find(ts);
+    if (it != m_tsFamily.end()) return it->second;
+    return family(lower(ts->VpiName()));
+  }
+
+  static const typespec* typeOf(const ref_typespec* r) {
+    return r ? r->Actual_typespec() : nullptr;
+  }
+
+  // The type family of an expression, as far as it is known here.
+  std::string exprFamily(const any* x) const {
+    if (x == nullptr) return "";
+    switch (x->UhdmType()) {
+      case uhdmconstant: {
+        const constant* c = static_cast<const constant*>(x);
+        std::string_view d = c->VpiDecompile();
+        if (!d.empty() && d.front() == '\'') return "#char";
+        if (!d.empty() && d.front() == '"') return "#str";
+        if (c->VpiConstType() == vpiIntConst ||
+            c->VpiConstType() == vpiUIntConst ||
+            c->VpiConstType() == vpiDecConst)
+          return "#int";
+        return "";
+      }
+      case uhdmref_obj: {
+        const any* a = static_cast<const ref_obj*>(x)->Actual_group();
+        if (a == nullptr) return "";
+        if (const io_decl* io = any_cast<const io_decl*>(a))
+          return tsFamily(typeOf(io->Typespec()));
+        if (const parameter* pm = any_cast<const parameter*>(a))
+          return tsFamily(typeOf(pm->Typespec()));
+        if (const expr* e = any_cast<const expr*>(a))
+          return tsFamily(typeOf(e->Typespec()));
+        return "";
+      }
+      case uhdmfunc_call: {
+        const function* f = static_cast<const func_call*>(x)->Function();
+        if (f && f->Return()) return tsFamily(typeOf(f->Return()->Typespec()));
+        return "";
+      }
+      case uhdmbit_select: {
+        const any* a = static_cast<const bit_select*>(x)->Actual_group();
+        const std::string base =
+            a ? exprFamily(a) : std::string();  // never a select of a select
+        if (base == "std_ulogic_vector" || base == "unsigned" ||
+            base == "signed")
+          return "std_ulogic";
+        if (base == "bit_vector") return "bit";
+        if (base == "string") return "character";
+        return "";
+      }
+      case uhdmpart_select:
+      case uhdmindexed_part_select: {
+        const any* a = static_cast<const ref_obj*>(x)->Actual_group();
+        return a ? exprFamily(a) : "";
+      }
+      case uhdmoperation: {
+        const operation* op = static_cast<const operation*>(x);
+        if (op->VpiOpType() == vpiCastOp)
+          return tsFamily(typeOf(op->Typespec()));
+        switch (op->VpiOpType()) {
+          case vpiEqOp:
+          case vpiNeqOp:
+          case vpiLtOp:
+          case vpiLeOp:
+          case vpiGtOp:
+          case vpiGeOp:
+            return "boolean";
+          case vpiConcatOp:
+          case vpiAssignmentPatternOp:
+            return "#str";
+          default:
+            break;
+        }
+        if (op->Operands())
+          for (const any* o : *op->Operands()) {
+            const std::string f = exprFamily(o);
+            if (!f.empty() && f.front() != '#') return f;
+          }
+        return "";
+      }
+      default:
+        return "";
+    }
   }
 
   expr* buildCall(const std::string& name, const std::vector<Sym>* syms,
                   VP::Association_listContext* al, Ctx* c, VScope& sc) {
-    const size_t nargs = al ? al->association_element().size() : 0;
-    const Sym* sy = pickSubprogram(syms, nargs, name, sc);
     func_call* fc = loc(s.MakeFunc_call(), c);
     fc->VpiName(name);
+    const std::vector<Actual> actuals = buildActuals(al, sc, fc);
+    const Sym* sy = pickSubprogram(syms, actuals, name, sc);
     if (sy) fc->Function(any_cast<function*>(sy->obj));
-    fc->Tf_call_args(buildArgs(al, sy, sc, fc));
+    fc->Tf_call_args(orderArgs(actuals, sy));
     return fc;
   }
 
@@ -2208,6 +2398,7 @@ class VhdlUhdmBuilder::Impl {
     VectorOfrange* rs = s.MakeRangeVec();
     rs->push_back(rg);
     t->Ranges(rs);
+    m_tsFamily[t] = "integer";
     return t;
   }
 
@@ -2292,6 +2483,36 @@ class VhdlUhdmBuilder::Impl {
     return {};
   }
 
+  // The signature of a subprogram specification, read from its text.
+  static void setSignature(Sym& sy, VP::Interface_listContext* formals,
+                           VP::Type_markContext* result) {
+    sy.hasSignature = true;
+    sy.formalNames.clear();
+    sy.formalTypes.clear();
+    if (formals) {
+      for (VP::Interface_elementContext* ie : formals->interface_element()) {
+        std::string mark;
+        if (VP::Interface_object_declarationContext* o =
+                ie->interface_declaration()->interface_object_declaration()) {
+          VP::Interface_type_indicationContext* ti = nullptr;
+          if (auto cd = o->interface_constant_declaration())
+            ti = cd->interface_type_indication();
+          else if (auto sd = o->interface_signal_declaration())
+            ti = sd->interface_type_indication();
+          else if (auto vd = o->interface_variable_declaration())
+            ti = vd->interface_type_indication();
+          if (ti && ti->subtype_indication())
+            mark = typeMarkName(ti->subtype_indication()->type_mark()->name());
+        }
+        for (VP::IdentifierContext* id : interfaceIds(ie)) {
+          sy.formalNames.push_back(idOf(id));
+          sy.formalTypes.push_back(mark);
+        }
+      }
+    }
+    sy.returnType = result ? typeMarkName(result->name()) : "";
+  }
+
   // A subprogram: function or task (procedure), with its body when given.
   task_func* buildSubprogram(VP::Subprogram_specificationContext* spec,
                              VP::Subprogram_bodyContext* body, VScope& sc) {
@@ -2310,20 +2531,28 @@ class VhdlUhdmBuilder::Impl {
       for (VP::Interface_elementContext* ie : formals->interface_element())
         nformals += interfaceIds(ie).size();
 
-    // A body completes the declaration of the same name and arity.
+    // A body completes the declaration of the same signature (LRM 4.10:
+    // the same type marks, formal for formal, and result); a declaration
+    // only of the same arity when none has the signature.
+    Sym signature;
+    setSignature(
+        signature, formals,
+        isFunction ? spec->function_specification()->type_mark() : nullptr);
     Sym* existing = nullptr;
+    Sym* sameArity = nullptr;
     auto it = sc.syms.find(name);
     if (it != sc.syms.end()) {
       for (Sym& sy : it->second) {
         if (sy.kind != Sym::Subprogram || sy.isFunction != isFunction) continue;
-        size_t n = 0;
-        if (sy.formals)
-          for (VP::Interface_elementContext* ie :
-               sy.formals->interface_element())
-            n += interfaceIds(ie).size();
-        if (n == nformals) existing = &sy;
+        if (sy.formalTypes == signature.formalTypes &&
+            sy.returnType == signature.returnType) {
+          existing = &sy;
+          break;
+        }
+        if (sy.formalNames.size() == nformals) sameArity = &sy;
       }
     }
+    if (existing == nullptr) existing = sameArity;
     if (existing && existing->obj && body == nullptr)
       return any_cast<task_func*>(existing->obj);
 
@@ -2341,8 +2570,11 @@ class VhdlUhdmBuilder::Impl {
     if (existing) {
       existing->obj = tf;
       existing->formals = formals;
+      setSignature(
+          *existing, formals,
+          isFunction ? spec->function_specification()->type_mark() : nullptr);
     } else {
-      Sym sy;
+      Sym sy = signature;
       sy.kind = Sym::Subprogram;
       sy.obj = tf;
       sy.isFunction = isFunction;
@@ -2512,6 +2744,9 @@ class VhdlUhdmBuilder::Impl {
       sy.kind = Sym::Subprogram;
       sy.isFunction = isFunction;
       sy.formals = fpl ? fpl->interface_list() : nullptr;
+      setSignature(
+          sy, sy.formals,
+          isFunction ? spec->function_specification()->type_mark() : nullptr);
       sc.add(name, sy);
     } else if (auto uc = it->use_clause()) {
       applyUse(uc, sc);
@@ -2998,12 +3233,12 @@ class VhdlUhdmBuilder::Impl {
     size_t i = resolveBase(chain, sc, id, syms);
     VP::Association_listContext* al =
         i < chain.size() ? chain[i]->association_list() : nullptr;
-    const size_t nargs = al ? al->association_element().size() : 0;
-    const Sym* sy = pickSubprogram(syms, nargs, id, sc);
     task_call* tc = loc(s.MakeTask_call(), pc);
     tc->VpiName(id);
+    const std::vector<Actual> actuals = buildActuals(al, sc, tc);
+    const Sym* sy = pickSubprogram(syms, actuals, id, sc);
     if (sy) tc->Task(any_cast<task*>(sy->obj));
-    tc->Tf_call_args(buildArgs(al, sy, sc, tc));
+    tc->Tf_call_args(orderArgs(actuals, sy));
     return tc;
   }
 

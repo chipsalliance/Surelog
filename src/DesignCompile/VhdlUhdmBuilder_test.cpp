@@ -1178,6 +1178,86 @@ end architecture;
   EXPECT_TRUE(lt->VpiVector() || (lt->Ranges() && !lt->Ranges()->empty()));
 }
 
+// Overloads of the same arity that differ only by the types of their
+// formals (numeric_std's shift_left, resize, ...): each body completes its
+// own declaration, and a call binds to the one its actuals fit.
+TEST(VhdlUhdmBuilder, OverloadsByType) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+package ops is
+  function twice (x : unsigned; n : natural) return unsigned;
+  function twice (x : signed; n : natural) return signed;
+  function twice (x : std_logic_vector; n : natural) return std_logic_vector;
+end package;
+package body ops is
+  function twice (x : unsigned; n : natural) return unsigned is
+  begin
+    return shift_left(x, n);
+  end function;
+  function twice (x : signed; n : natural) return signed is
+  begin
+    return shift_left(x, n);
+  end function;
+  function twice (x : std_logic_vector; n : natural) return std_logic_vector is
+  begin
+    return x;
+  end function;
+end package body;
+)",
+                                             R"(
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use work.ops.all;
+entity top is
+  port (a : in std_logic_vector(7 downto 0);
+        u, s, v : out std_logic_vector(7 downto 0));
+end entity;
+architecture rtl of top is
+  signal su : unsigned(7 downto 0);
+begin
+  su <= unsigned(a);
+  u <= std_logic_vector(twice(su, 1));
+  s <= std_logic_vector(twice(signed(a), 1));
+  v <= twice(a, 1);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const package* p = findNamed<package>(d.get()->AllPackages(), "ops");
+  ASSERT_NE(p, nullptr);
+  ASSERT_NE(p->Task_funcs(), nullptr);
+  // The function each body built, by the type of its first formal.
+  std::map<std::string, const function*> bodies;
+  for (const task_func* tf : *p->Task_funcs())
+    if (const function* f = any_cast<const function*>(tf))
+      if (f->Io_decls() && !f->Io_decls()->empty() &&
+          f->Io_decls()->front()->Typespec())
+        bodies[std::string(
+            f->Io_decls()->front()->Typespec()->Actual_typespec()->VpiName())] =
+            f;
+  ASSERT_EQ(bodies.size(), 3u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  ASSERT_NE(m->Cont_assigns(), nullptr);
+  // Each output's call, found under its assignment.
+  std::map<std::string, const function*> calls;
+  for (const cont_assign* ca : *m->Cont_assigns()) {
+    const std::string lhs(ca->Lhs()->VpiName());
+    const any* x = ca->Rhs();
+    if (const operation* op = any_cast<const operation*>(x))
+      x = op->Operands()->front();  // std_logic_vector(...)
+    if (const func_call* fc = any_cast<const func_call*>(x))
+      calls[lhs] = fc->Function();
+  }
+  EXPECT_EQ(calls["u"], bodies["unsigned"]);
+  EXPECT_EQ(calls["s"], bodies["signed"]);
+  EXPECT_EQ(calls["v"], bodies["std_logic_vector"]);
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A type generic is not modelled yet: reported, not dropped silently.
   VhdlDesign d(std::vector<std::string_view>{R"(
