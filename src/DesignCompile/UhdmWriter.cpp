@@ -60,6 +60,7 @@
 #include "Surelog/DesignCompile/CompileDesign.h"
 #include "Surelog/DesignCompile/CompileHelper.h"
 #include "Surelog/DesignCompile/UhdmChecker.h"
+#include "Surelog/DesignCompile/VhdlUhdmBuilder.h"
 #include "Surelog/ErrorReporting/Error.h"
 #include "Surelog/ErrorReporting/ErrorDefinition.h"
 #include "Surelog/ErrorReporting/Location.h"
@@ -68,6 +69,7 @@
 #include "Surelog/SourceCompile/Compiler.h"
 #include "Surelog/SourceCompile/SymbolTable.h"
 #include "Surelog/SourceCompile/VObjectTypes.h"
+#include "Surelog/SourceCompile/VhdlParseFile.h"
 #include "Surelog/Testbench/ClassDefinition.h"
 #include "Surelog/Testbench/Program.h"
 #include "Surelog/Testbench/TypeDef.h"
@@ -5367,6 +5369,20 @@ vpiHandle UhdmWriter::write(PathId uhdmFileId) {
       m->VpiParent(d);
     }
     d->TopModules(uhdm_top_modules);
+
+    // VHDL design units, built from their own parse trees.
+    Compiler* const compiler = m_compileDesign->getCompiler();
+    const std::vector<VhdlParseFile*> vhdlFiles = compiler->getVhdlParseFiles();
+    if (!vhdlFiles.empty()) {
+      const auto& requested =
+          compiler->getCommandLineParser()->getTopLevelModules();
+      VhdlUhdmBuilder vhdl(s, compiler->getSymbolTable(),
+                           compiler->getErrorContainer());
+      const std::string vhdlTop = vhdl.build(
+          d, vhdlFiles,
+          std::vector<std::string>(requested.begin(), requested.end()));
+      if (d->VpiName() == "unnamed" && !vhdlTop.empty()) d->VpiName(vhdlTop);
+    }
   }
 
   if (m_compileDesign->getCompiler()->getCommandLineParser()->getUhdmStats()) {

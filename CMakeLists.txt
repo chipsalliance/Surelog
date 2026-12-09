@@ -530,6 +530,7 @@ set(surelog_SRC
   ${PROJECT_SOURCE_DIR}/src/DesignCompile/UVMElaboration.cpp
   ${PROJECT_SOURCE_DIR}/src/DesignCompile/UhdmChecker.cpp
   ${PROJECT_SOURCE_DIR}/src/DesignCompile/UhdmWriter.cpp
+  ${PROJECT_SOURCE_DIR}/src/DesignCompile/VhdlUhdmBuilder.cpp
   ${PROJECT_SOURCE_DIR}/src/ErrorReporting/Error.cpp
   ${PROJECT_SOURCE_DIR}/src/ErrorReporting/ErrorContainer.cpp
   ${PROJECT_SOURCE_DIR}/src/ErrorReporting/ErrorDefinition.cpp
@@ -779,6 +780,7 @@ if (SURELOG_BUILD_TESTS)
     src/DesignCompile/CompileHelper_test.cpp
     src/DesignCompile/Elaboration_test.cpp
     src/DesignCompile/Uhdm_test.cpp
+    src/DesignCompile/VhdlUhdmBuilder_test.cpp
     src/Expression/ExprBuilder_test.cpp
     src/SourceCompile/ParseFile_test.cpp
     src/SourceCompile/PreprocessFile_test.cpp

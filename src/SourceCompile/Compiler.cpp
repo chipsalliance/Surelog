@@ -700,10 +700,33 @@ bool Compiler::parseVhdl_() {
       Error err(ErrorDefinition::PA_PROCESSING_SOURCE_FILE, loc);
       m_errors->printMessage(m_errors->addError(err, true));
     }
-    VhdlParseFile parser(fileId, m_symbolTable, m_errors);
-    ok &= parser.parse();
+    auto parser =
+        std::make_unique<VhdlParseFile>(fileId, m_symbolTable, m_errors);
+    ok &= parser->parse();
+    for (const std::string& name : parser->entityNames())
+      m_vhdlEntities.insert(name);
+    m_vhdlParseFiles.push_back(std::move(parser));
   }
   return ok;
+}
+
+bool Compiler::isVhdlEntity(std::string_view moduleName) const {
+  if (m_vhdlEntities.empty()) return false;
+  std::string_view base = moduleName;
+  if (size_t p = base.rfind("::"); p != std::string_view::npos)
+    base = base.substr(p + 2);
+  if (size_t p = base.rfind('@'); p != std::string_view::npos)
+    base = base.substr(p + 1);
+  std::string name(base);
+  std::transform(name.begin(), name.end(), name.begin(),
+                 [](unsigned char c) { return std::tolower(c); });
+  return m_vhdlEntities.find(name) != m_vhdlEntities.end();
+}
+
+std::vector<VhdlParseFile*> Compiler::getVhdlParseFiles() const {
+  std::vector<VhdlParseFile*> files;
+  for (const auto& f : m_vhdlParseFiles) files.push_back(f.get());
+  return files;
 }
 
 ErrorContainer::Stats Compiler::getErrorStats() const {

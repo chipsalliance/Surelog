@@ -131,11 +131,11 @@ class Design final {
 
   std::string reportInstanceTree() const;
 
-  void reportInstanceTreeStats(uint32_t& nbTopLevelModules, uint32_t& maxDepth,
-                               uint32_t& numberOfInstances,
-                               uint32_t& numberOfLeafInstances,
-                               uint32_t& nbUndefinedModules,
-                               uint32_t& nbUndefinedInstances) const;
+  void reportInstanceTreeStats(
+      uint32_t& nbTopLevelModules, uint32_t& maxDepth,
+      uint32_t& numberOfInstances, uint32_t& numberOfLeafInstances,
+      uint32_t& nbUndefinedModules, uint32_t& nbUndefinedInstances,
+      const std::function<bool(std::string_view)>& isExternal = nullptr) const;
 
   DefParam* getDefParam(std::string_view name) const;
 

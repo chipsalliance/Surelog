@@ -1,0 +1,429 @@
+/*
+ Copyright 2026 Alain Dargelas
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+ http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+*/
+
+#include "Surelog/DesignCompile/VhdlUhdmBuilder.h"
+
+#include <gtest/gtest.h>
+#include <uhdm/uhdm.h>
+#include <uhdm/vpi_user.h>
+
+#include <chrono>
+#include <filesystem>
+#include <fstream>
+#include <functional>
+#include <memory>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include "Surelog/API/Surelog.h"
+#include "Surelog/CommandLine/CommandLineParser.h"
+#include "Surelog/Common/FileSystem.h"
+#include "Surelog/Common/PlatformFileSystem.h"
+#include "Surelog/ErrorReporting/ErrorContainer.h"
+#include "Surelog/SourceCompile/SymbolTable.h"
+#include "Surelog/Utils/StringUtils.h"
+
+namespace SURELOG {
+
+namespace fs = std::filesystem;
+using namespace UHDM;  // NOLINT
+
+namespace {
+
+class TestFileSystem : public PlatformFileSystem {
+ public:
+  explicit TestFileSystem(const fs::path& wd) : PlatformFileSystem(wd) {
+    FileSystem::setInstance(this);
+  }
+};
+
+// Compiles VHDL sources and keeps the compiler alive for the checks.
+class VhdlDesign {
+ public:
+  explicit VhdlDesign(const std::vector<std::string_view>& sources)
+      : VhdlDesign(named(sources)) {}
+
+  // Sources with their file names: the extension picks the language.
+  explicit VhdlDesign(
+      const std::vector<std::pair<std::string, std::string_view>>& sources) {
+    const fs::path dir =
+        fs::path(testing::TempDir()) /
+        StrCat(testing::UnitTest::GetInstance()->current_test_info()->name(),
+               "-",
+               std::chrono::steady_clock::now().time_since_epoch().count());
+    fs::create_directories(dir);
+    m_fileSystem.reset(new TestFileSystem(dir));
+    m_symbols.reset(new SymbolTable);
+    m_errors.reset(new ErrorContainer(m_symbols.get()));
+    m_clp.reset(new CommandLineParser(m_errors.get(), m_symbols.get()));
+    std::vector<std::string> args{
+        "surelog",   "-parse", "-nobuiltin",          "-nocache",
+        "-nostdout", "-o",     (dir / "out").string()};
+    for (const auto& [name, text] : sources) {
+      const fs::path file = dir / name;
+      std::ofstream(file) << text;
+      args.push_back(file.string());
+    }
+    std::vector<const char*> argv;
+    for (const std::string& a : args) argv.push_back(a.c_str());
+    EXPECT_TRUE(m_clp->parseCommandLine(argv.size(), argv.data()));
+    m_compiler = start_compiler(m_clp.get());
+    if (m_compiler)
+      m_design = UhdmDesignFromVpiHandle(get_uhdm_design(m_compiler));
+  }
+  ~VhdlDesign() { shutdown_compiler(m_compiler); }
+
+  design* get() const { return m_design; }
+  uint32_t errors() const {
+    ErrorContainer::Stats st = m_errors->getErrorStats();
+    return st.nbError + st.nbFatal + st.nbSyntax;
+  }
+
+ private:
+  static std::vector<std::pair<std::string, std::string_view>> named(
+      const std::vector<std::string_view>& sources) {
+    std::vector<std::pair<std::string, std::string_view>> v;
+    for (size_t i = 0; i < sources.size(); i++)
+      v.emplace_back(StrCat("f", i, ".vhd"), sources[i]);
+    return v;
+  }
+
+  std::unique_ptr<TestFileSystem> m_fileSystem;
+  std::unique_ptr<SymbolTable> m_symbols;
+  std::unique_ptr<ErrorContainer> m_errors;
+  std::unique_ptr<CommandLineParser> m_clp;
+  scompiler* m_compiler = nullptr;
+  design* m_design = nullptr;
+};
+
+template <class T, class V>
+T* findNamed(const V* vec, std::string_view name) {
+  if (vec == nullptr) return nullptr;
+  for (auto* o : *vec)
+    if (o->VpiName() == name) return static_cast<T*>(o);
+  return nullptr;
+}
+
+int64_t constValue(const any* e) {
+  const constant* c = any_cast<const constant*>(e);
+  if (c == nullptr) return -1;
+  std::string_view v = c->VpiValue();
+  return std::stoll(std::string(v.substr(v.find(':') + 1)));
+}
+
+constexpr std::string_view kCounter = R"(
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+entity counter is
+  generic (WIDTH : natural := 8);
+  port (clk, rst : in std_logic;
+        q        : out std_logic_vector(WIDTH-1 downto 0));
+end entity;
+architecture rtl of counter is
+  signal cnt : unsigned(WIDTH-1 downto 0);
+begin
+  process(clk, rst)
+  begin
+    if rst = '1' then
+      cnt <= (others => '0');
+    elsif rising_edge(clk) then
+      cnt <= cnt + 1;
+    end if;
+  end process;
+  q <= std_logic_vector(cnt);
+end architecture;
+)";
+
+constexpr std::string_view kTop = R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity top is
+  port (clk, rst : in std_logic; o : out std_logic_vector(11 downto 0));
+end entity;
+architecture rtl of top is
+begin
+  g : for i in 0 to 2 generate
+    u : entity work.counter generic map (WIDTH => 4)
+        port map (clk => clk, rst => rst, q => o(4*i+3 downto 4*i));
+  end generate;
+end architecture;
+)";
+
+TEST(VhdlUhdmBuilder, Definitions) {
+  VhdlDesign d(std::vector<std::string_view>{kCounter, kTop});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  module_inst* counter =
+      findNamed<module_inst>(d.get()->AllModules(), "work@counter");
+  ASSERT_NE(counter, nullptr);
+  EXPECT_EQ(counter->VpiLanguage(), vpiVhdlLanguage);
+  EXPECT_EQ(counter->VpiArchitectureName(), "rtl");
+  ASSERT_NE(counter->Ports(), nullptr);
+  ASSERT_EQ(counter->Ports()->size(), 3);
+  EXPECT_EQ(counter->Ports()->at(0)->VpiDirection(), vpiInput);
+  EXPECT_EQ(counter->Ports()->at(2)->VpiDirection(), vpiOutput);
+  // The default generic sizes the definition.
+  ASSERT_NE(counter->Param_assigns(), nullptr);
+  EXPECT_EQ(constValue(counter->Param_assigns()->at(0)->Rhs()), 8);
+
+  // process(clk, rst): an always waiting on the OR of its sensitivity list.
+  ASSERT_NE(counter->Process(), nullptr);
+  ASSERT_EQ(counter->Process()->size(), 1);
+  const always* a = any_cast<const always*>(counter->Process()->at(0));
+  ASSERT_NE(a, nullptr);
+  const event_control* ec = any_cast<const event_control*>(a->Stmt());
+  ASSERT_NE(ec, nullptr);
+  const operation* sens = any_cast<const operation*>(ec->VpiCondition());
+  ASSERT_NE(sens, nullptr);
+  EXPECT_EQ(sens->VpiOpType(), vpiEventOrOp);
+  EXPECT_EQ(sens->Operands()->size(), 2);
+
+  // q <= std_logic_vector(cnt): a continuous assignment of a cast.
+  ASSERT_NE(counter->Cont_assigns(), nullptr);
+  const operation* cast =
+      any_cast<const operation*>(counter->Cont_assigns()->at(0)->Rhs());
+  ASSERT_NE(cast, nullptr);
+  EXPECT_EQ(cast->VpiOpType(), vpiCastOp);
+
+  // The top's definition refers to its instance.
+  module_inst* top = findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Gen_scope_arrays(), nullptr);
+  EXPECT_EQ(top->Gen_scope_arrays()->size(), 3);
+}
+
+TEST(VhdlUhdmBuilder, Elaboration) {
+  VhdlDesign d(std::vector<std::string_view>{kCounter, kTop});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1);  // counter is instantiated
+  module_inst* top = d.get()->TopModules()->at(0);
+  EXPECT_EQ(top->VpiName(), "work@top");
+  EXPECT_TRUE(top->VpiTopModule());
+  ASSERT_NE(top->Gen_scope_arrays(), nullptr);
+  ASSERT_EQ(top->Gen_scope_arrays()->size(), 3);
+  for (int64_t i = 0; i < 3; i++) {
+    gen_scope_array* ga = top->Gen_scope_arrays()->at(i);
+    EXPECT_EQ(ga->VpiName(), StrCat("g[", i, "]"));
+    gen_scope* gs = ga->Gen_scopes()->at(0);
+    // The generate parameter carries the iteration's value.
+    EXPECT_EQ(constValue(gs->Param_assigns()->at(0)->Rhs()), i);
+    ASSERT_NE(gs->Modules(), nullptr);
+    module_inst* u = gs->Modules()->at(0);
+    EXPECT_EQ(u->VpiName(), "u");
+    EXPECT_EQ(u->VpiDefName(), "work@counter");
+    EXPECT_EQ(u->VpiFullName(), StrCat("work@top.g[", i, "].u"));
+    // The actual generic overrides the default and sizes the instance.
+    param_assign* pa = u->Param_assigns()->at(0);
+    EXPECT_TRUE(pa->VpiOverriden());
+    EXPECT_EQ(constValue(pa->Rhs()), 4);
+    port* q = findNamed<port>(u->Ports(), "q");
+    ASSERT_NE(q, nullptr);
+    const part_select* hc = any_cast<const part_select*>(q->High_conn());
+    ASSERT_NE(hc, nullptr);
+    EXPECT_EQ(constValue(hc->Left_range()), 4 * i + 3);
+    EXPECT_EQ(constValue(hc->Right_range()), 4 * i);
+    const ref_typespec* rt = q->Typespec();
+    ASSERT_NE(rt, nullptr);
+    const logic_typespec* lt =
+        any_cast<const logic_typespec*>(rt->Actual_typespec());
+    ASSERT_NE(lt, nullptr);
+    ASSERT_NE(lt->Ranges(), nullptr);
+    EXPECT_EQ(constValue(lt->Ranges()->at(0)->Left_expr()), 3);
+  }
+}
+
+TEST(VhdlUhdmBuilder, PackagesAndStatements) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+library ieee;
+use ieee.std_logic_1164.all;
+package p is
+  constant N : integer := 3;
+  type state_t is (IDLE, RUN, DONE);
+  function inc(x : integer) return integer;
+end package;
+package body p is
+  function inc(x : integer) return integer is
+  begin
+    return x + 1;
+  end function;
+end package body;
+)",
+                                             R"(
+library ieee;
+use ieee.std_logic_1164.all;
+use work.p.all;
+entity fsm is
+  port (clk : in std_logic; sel : in std_logic_vector(1 downto 0);
+        y, z : out std_logic; count : out integer);
+end entity;
+architecture rtl of fsm is
+  signal st : state_t;
+begin
+  y <= '1' when st = RUN else '0';
+  with sel select z <= '0' when "00", '1' when others;
+  count <= inc(N);
+  process(all)
+    variable v : integer;
+  begin
+    v := 0;
+    for k in 0 to N - 1 loop
+      v := v + k;
+    end loop;
+    case st is
+      when IDLE => null;
+      when others => null;
+    end case;
+  end process;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  package* p = findNamed<package>(d.get()->AllPackages(), "p");
+  ASSERT_NE(p, nullptr);
+  ASSERT_NE(p->Task_funcs(), nullptr);
+  function* inc = findNamed<function>(p->Task_funcs(), "inc");
+  ASSERT_NE(inc, nullptr);
+  EXPECT_NE(inc->Stmt(), nullptr);  // the body completes the declaration
+
+  module_inst* fsm = d.get()->TopModules()->at(0);
+  ASSERT_NE(fsm->Cont_assigns(), nullptr);
+  ASSERT_EQ(fsm->Cont_assigns()->size(), 2);
+  // y <= '1' when c else '0': a conditional operator.
+  const operation* cond =
+      any_cast<const operation*>(fsm->Cont_assigns()->at(0)->Rhs());
+  ASSERT_NE(cond, nullptr);
+  EXPECT_EQ(cond->VpiOpType(), vpiConditionOp);
+  const operation* eq = any_cast<const operation*>(cond->Operands()->at(0));
+  ASSERT_NE(eq, nullptr);
+  const ref_obj* run = any_cast<const ref_obj*>(eq->Operands()->at(1));
+  ASSERT_NE(run, nullptr);
+  EXPECT_NE(any_cast<const enum_const*>(run->Actual_group()), nullptr);
+  // count <= inc(N): a call bound to the package function, N folded.
+  const func_call* fc =
+      any_cast<const func_call*>(fsm->Cont_assigns()->at(1)->Rhs());
+  ASSERT_NE(fc, nullptr);
+  EXPECT_EQ(fc->Function(), inc);
+
+  // The selected assignment and the process(all) are always_comb processes.
+  ASSERT_NE(fsm->Process(), nullptr);
+  ASSERT_EQ(fsm->Process()->size(), 2);
+  const always* sel = any_cast<const always*>(fsm->Process()->at(0));
+  ASSERT_NE(sel, nullptr);
+  EXPECT_EQ(sel->VpiAlwaysType(), vpiAlwaysComb);
+  EXPECT_NE(any_cast<const case_stmt*>(sel->Stmt()), nullptr);
+  const always* proc = any_cast<const always*>(fsm->Process()->at(1));
+  ASSERT_NE(proc, nullptr);
+  EXPECT_EQ(proc->VpiAlwaysType(), vpiAlwaysComb);
+  const begin* b = any_cast<const begin*>(proc->Stmt());
+  ASSERT_NE(b, nullptr);
+  ASSERT_NE(b->Variables(), nullptr);
+  EXPECT_EQ(b->Variables()->at(0)->VpiName(), "v");
+  ASSERT_EQ(b->Stmts()->size(), 3);
+  const for_stmt* loop = any_cast<const for_stmt*>(b->Stmts()->at(1));
+  ASSERT_NE(loop, nullptr);
+  ASSERT_NE(loop->Loop_range(), nullptr);
+  const range* lr = any_cast<const range*>(loop->Loop_range());
+  ASSERT_NE(lr, nullptr);
+  EXPECT_EQ(constValue(lr->Right_expr()), 2);  // N - 1, folded
+  const case_stmt* cs = any_cast<const case_stmt*>(b->Stmts()->at(2));
+  ASSERT_NE(cs, nullptr);
+  EXPECT_EQ(cs->Case_items()->size(), 2);
+}
+
+TEST(VhdlUhdmBuilder, MixedSvInstantiatesVhdl) {
+  VhdlDesign d({{"vreg.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity vreg is
+  generic (W : natural := 4);
+  port (clk : in std_logic; d : in std_logic_vector(W - 1 downto 0);
+        q : out std_logic_vector(W - 1 downto 0));
+end entity;
+architecture rtl of vreg is
+begin
+  process(clk) begin
+    if rising_edge(clk) then q <= d; end if;
+  end process;
+end architecture;
+)"},
+                {"top.sv", R"(
+module sv_top(input logic clk, input logic [7:0] d, output logic [7:0] q,
+              input logic [3:0] d4, output logic [3:0] q4);
+  vreg #(.W(8)) u_named (.clk(clk), .d(d), .q(q));
+  vreg u_pos (clk, d4, q4);
+endmodule
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  // Only the SystemVerilog top: the entity is bound, not a top of its own.
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1);
+  module_inst* top = d.get()->TopModules()->at(0);
+  EXPECT_EQ(top->VpiName(), "work@sv_top");
+  ASSERT_NE(top->Modules(), nullptr);
+  ASSERT_EQ(top->Modules()->size(), 2);
+  const int64_t widths[] = {8, 4};
+  for (size_t k = 0; k < 2; k++) {
+    module_inst* u = top->Modules()->at(k);
+    EXPECT_EQ(u->VpiLanguage(), vpiVhdlLanguage);
+    EXPECT_EQ(u->VpiDefName(), "work@vreg");
+    EXPECT_EQ(u->VpiParent(), top);
+    EXPECT_EQ(constValue(u->Param_assigns()->at(0)->Rhs()), widths[k]);
+    ASSERT_NE(u->Ports(), nullptr);
+    ASSERT_EQ(u->Ports()->size(), 3);
+    for (port* p : *u->Ports()) {
+      // The SystemVerilog actual, connected to the VHDL port.
+      const ref_obj* hc = any_cast<const ref_obj*>(p->High_conn());
+      ASSERT_NE(hc, nullptr);
+      const logic_net* actual = any_cast<const logic_net*>(hc->Actual_group());
+      ASSERT_NE(actual, nullptr);
+      EXPECT_NE(actual->VpiFullName().find("work@sv_top."), std::string::npos);
+    }
+    port* q = findNamed<port>(u->Ports(), "q");
+    const logic_typespec* lt =
+        any_cast<const logic_typespec*>(q->Typespec()->Actual_typespec());
+    ASSERT_NE(lt, nullptr);
+    EXPECT_EQ(constValue(lt->Ranges()->at(0)->Left_expr()), widths[k] - 1);
+  }
+  // The definition does not keep the positional instance as a UDP.
+  for (const module_inst* m : *d.get()->AllModules()) {
+    if (m->VpiDefName() != "work@sv_top" || !m->Primitives()) continue;
+    for (const primitive* p : *m->Primitives())
+      EXPECT_EQ(any_cast<const udp*>(p), nullptr) << p->VpiName();
+  }
+}
+
+TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
+  // A type generic is not modelled yet: reported, not dropped silently.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity e is
+  generic (type T);
+end entity;
+architecture a of e is
+begin
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_GT(d.errors(), 0);
+}
+
+}  // namespace
+}  // namespace SURELOG

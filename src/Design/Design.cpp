@@ -201,12 +201,11 @@ std::string Design::reportInstanceTree() const {
   return tree;
 }
 
-void Design::reportInstanceTreeStats(uint32_t& nbTopLevelModules,
-                                     uint32_t& maxDepth,
-                                     uint32_t& numberOfInstances,
-                                     uint32_t& numberOfLeafInstances,
-                                     uint32_t& nbUndefinedModules,
-                                     uint32_t& nbUndefinedInstances) const {
+void Design::reportInstanceTreeStats(
+    uint32_t& nbTopLevelModules, uint32_t& maxDepth,
+    uint32_t& numberOfInstances, uint32_t& numberOfLeafInstances,
+    uint32_t& nbUndefinedModules, uint32_t& nbUndefinedInstances,
+    const std::function<bool(std::string_view)>& isExternal) const {
   nbTopLevelModules = 0;
   maxDepth = 0;
   numberOfInstances = 0;
@@ -246,6 +245,8 @@ void Design::reportInstanceTreeStats(uint32_t& nbTopLevelModules,
     }
     std::string def;
     if (tmp->getDefinition()) {
+    } else if (isExternal && isExternal(tmp->getModuleName())) {
+      // Defined in another language (a VHDL entity): not undefined.
     } else {
       nbUndefinedInstances++;
       undefModules.emplace(tmp->getModuleName());
