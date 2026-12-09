@@ -2819,6 +2819,11 @@ std::vector<std::string_view> DesignElaboration::collectParams_(
       DefParam* defparam =
           dpDesign->getDefParam(StrCat(instance->getFullPathName(), ".", name));
       if (defparam == nullptr) continue;
+      // A defparam on a LOCAL parameter (a localparam, or a `parameter` in a
+      // generate block) is illegal: the late path reports it
+      // (ELAB_LOCALPARAM_OVERRIDE) and does not apply it, so neither may this.
+      if (Parameter* p = module->getParameter(name); p && isLocalParamDecl(p))
+        continue;
       Value* value = defparam->getValue();
       if (value == nullptr || !value->isValid()) continue;
       instance->setValue(name, value, m_exprBuilder, param.fC->Line(ident));
