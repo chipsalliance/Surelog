@@ -74,9 +74,6 @@ class VhdlDesign {
       : VhdlDesign(named(sources)) {}
 
   struct Options {
-    // Written to lib.map and passed with -map: a source in a subdirectory
-    // is then only written, the map is what loads it.
-    std::string_view libraryMap;
     // A compiled library, installed as pkg/<library>/<library>.uhdm where
     // Surelog looks for precompiled libraries.
     std::string precompiledLibrary;
@@ -85,15 +82,13 @@ class VhdlDesign {
   };
 
   // Sources with their file names: the extension picks the language.
+  // `libraryMap` is written to lib.map and passed with -map: a source in a
+  // subdirectory is then only written, the map is what loads it.  One
+  // constructor: a second one makes VhdlDesign d({{...}}) ambiguous with
+  // the (deleted) copy constructor under g++-9.
   explicit VhdlDesign(
       const std::vector<std::pair<std::string, std::string_view>>& sources,
-      std::string_view libraryMap = {})
-      : VhdlDesign(Options{libraryMap, "", {}, {}}, sources) {}
-
-  explicit VhdlDesign(
-      const Options& options,
-      const std::vector<std::pair<std::string, std::string_view>>& sources) {
-    const std::string_view libraryMap = options.libraryMap;
+      std::string_view libraryMap = {}, const Options& options = {}) {
     const fs::path dir =
         fs::path(testing::TempDir()) /
         StrCat(testing::UnitTest::GetInstance()->current_test_info()->name(),
@@ -1365,7 +1360,7 @@ end architecture;
     options.precompiledLibrary = "ieee";
     options.precompiledUhdm = lib.uhdm();
     if (!allowed) options.args.push_back("-noprecompiledcache");
-    VhdlDesign d(options, {{"top.vhd", kTop}});
+    VhdlDesign d({{"top.vhd", kTop}}, {}, options);
     ASSERT_NE(d.get(), nullptr);
     EXPECT_EQ(d.errors(), 0u);
     const package* p =
@@ -1416,7 +1411,7 @@ TEST(VhdlUhdmBuilder, PrecompiledIeee) {
   VhdlDesign::Options options;
   options.precompiledLibrary = "ieee";
   options.precompiledUhdm = ieee;
-  VhdlDesign d(options, {{"top.vhd", R"(
+  VhdlDesign d({{"top.vhd", R"(
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
@@ -1433,7 +1428,8 @@ begin
   z <= std_logic_vector(resize(signed(a), 12));
   b <= '1' when to_integer(unsigned(a)) = 200 else '0';
 end architecture;
-)"}});
+)"}},
+               {}, options);
   ASSERT_NE(d.get(), nullptr);
   EXPECT_EQ(d.errors(), 0u);
   // Every call of the architecture, with the type of its first formal.
