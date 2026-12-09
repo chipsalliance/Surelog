@@ -257,6 +257,12 @@ else()
     # Under MSYS some files are too large to build without additional flags
     set(MSYS_COMPILE_OPTIONS "-m64 -Wa,-mbig-obj")
   endif()
+  if(MINGW)
+    # The same 64MB stack as the MSVC and clang-cl builds above: MinGW's 2MB
+    # default ran out on the deep ExprEval recursions of the nvc VHDL
+    # regression (the process died silently mid-batch).
+    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -Wl,--stack,67108864")
+  endif()
   #set(MEM_SANITIZER_FLAGS
   #    " -fsanitize=address -fno-omit-frame-pointer"
   #)
