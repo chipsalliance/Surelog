@@ -1816,6 +1816,64 @@ end architecture;
   EXPECT_GT(g.errors(), 0u);
 }
 
+// An alias of an index, a slice or a record element is that selection
+// wherever the whole alias is named, as a value or as a target.
+TEST(VhdlUhdmBuilder, AliasOfSelection) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+  port (x : in bit_vector(7 downto 0);
+        y : out bit_vector(7 downto 0); t : out bit);
+end entity;
+architecture rtl of top is
+  alias x_low is x(3 downto 0);
+  alias x_high : bit_vector(3 downto 0) is x(7 downto 4);
+  alias x_top : bit is x(7);
+  alias y_low is y(3 downto 0);
+  alias y_high is y(7 downto 4);
+begin
+  y_low <= x_high;
+  y_high <= x_low;
+  t <= x_top;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  ASSERT_NE(m->Cont_assigns(), nullptr);
+  ASSERT_EQ(m->Cont_assigns()->size(), 3u);
+  auto slice = [](const any* e) -> std::string {
+    if (const part_select* ps = any_cast<const part_select*>(e))
+      return StrCat(ps->VpiName(), "[", constValue(ps->Left_range()), ":",
+                    constValue(ps->Right_range()), "]");
+    if (const bit_select* bs = any_cast<const bit_select*>(e))
+      return StrCat(bs->VpiName(), "[", constValue(bs->VpiIndex()), "]");
+    return "?";
+  };
+  const cont_assign* a0 = m->Cont_assigns()->at(0);
+  EXPECT_EQ(slice(a0->Lhs()), "y[3:0]");
+  EXPECT_EQ(slice(a0->Rhs()), "x[7:4]");
+  const cont_assign* a1 = m->Cont_assigns()->at(1);
+  EXPECT_EQ(slice(a1->Lhs()), "y[7:4]");
+  EXPECT_EQ(slice(a1->Rhs()), "x[3:0]");
+  EXPECT_EQ(slice(m->Cont_assigns()->at(2)->Rhs()), "x[7]");
+
+  // A selection of such an alias is not lowered: reported.
+  VhdlDesign g(std::vector<std::string_view>{R"(
+entity top is
+  port (x : in bit_vector(7 downto 0); t : out bit);
+end entity;
+architecture rtl of top is
+  alias x_high : bit_vector(3 downto 0) is x(7 downto 4);
+begin
+  t <= x_high(0);
+end architecture;
+)"});
+  ASSERT_NE(g.get(), nullptr);
+  EXPECT_GT(g.errors(), 0u);
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A type generic is not modelled yet: reported, not dropped silently.
   VhdlDesign d(std::vector<std::string_view>{R"(
