@@ -190,6 +190,7 @@ class VhdlUhdmBuilder::Impl {
   std::set<std::string> m_svTaken;
   module_inst* m_svBind = nullptr;
   std::map<std::string, typespec*> m_builtinTypes;
+  std::map<std::string, Sym> m_builtinEnumLits;
 
   // ---------------------------------------------------------------- helpers
   template <class T>
@@ -493,6 +494,14 @@ class VhdlUhdmBuilder::Impl {
            n == "unresolved_signed" || n == "u_unsigned" || n == "u_signed";
   }
 
+  // A literal of a predefined enumeration type other than boolean, whose
+  // literals are folded where they are used.
+  const Sym* builtinEnumLit(const std::string& id) {
+    if (m_builtinEnumLits.empty()) builtinType("severity_level");
+    auto it = m_builtinEnumLits.find(id);
+    return it == m_builtinEnumLits.end() ? nullptr : &it->second;
+  }
+
   typespec* builtinType(const std::string& name) {
     auto it = m_builtinTypes.find(name);
     if (it != m_builtinTypes.end()) return it->second;
@@ -523,6 +532,40 @@ class VhdlUhdmBuilder::Impl {
       ts = s.MakeString_typespec();
     } else if (name == "character") {
       ts = s.MakeByte_typespec();
+    } else if (name == "severity_level") {
+      // type severity_level is (note, warning, error, failure);
+      enum_typespec* et = s.MakeEnum_typespec();
+      VectorOfenum_const* consts = s.MakeEnum_constVec();
+      et->Enum_consts(consts);
+      int64_t pos = 0;
+      for (const char* lit : {"note", "warning", "error", "failure"}) {
+        enum_const* ec = s.MakeEnum_const();
+        ec->VpiName(lit);
+        ec->VpiValue("UINT:" + std::to_string(pos));
+        ec->VpiDecompile(std::to_string(pos));
+        ec->VpiSize(32);
+        ec->VpiParent(et);
+        consts->push_back(ec);
+        Sym sy;
+        sy.kind = Sym::EnumLit;
+        sy.obj = ec;
+        sy.ts = et;
+        sy.hasValue = true;
+        sy.value = pos++;
+        m_builtinEnumLits[lit] = sy;
+      }
+      ts = et;
+    } else if (name == "integer_vector" || name == "real_vector" ||
+               name == "time_vector") {
+      // type integer_vector is array (natural range <>) of integer;
+      array_typespec* at = s.MakeArray_typespec();
+      at->VhpiIsUnconstrainedP(true);
+      VectorOfref_typespec* idx = s.MakeRef_typespecVec();
+      idx->push_back(refTs(builtinType("natural"), at));
+      at->Index_typespecs(idx);
+      at->Elem_typespec(
+          refTs(builtinType(name.substr(0, name.size() - 7)), at));
+      ts = at;
     }
     if (ts) {
       // The predefined types belong to the design, as SystemVerilog's do.
@@ -1308,6 +1351,7 @@ class VhdlUhdmBuilder::Impl {
     const std::vector<Sym>* syms = nullptr;
     size_t i = resolveBase(chain, sc, id, syms);
     const Sym* sy = (syms && !syms->empty()) ? &syms->front() : nullptr;
+    if (sy == nullptr && i == chain.size()) sy = builtinEnumLit(id);
     typespec* ts = sy ? sy->ts : builtinType(id);
     if (sy == nullptr && ts == nullptr) {
       if (i == chain.size() && (id == "true" || id == "false")) {
@@ -1675,6 +1719,7 @@ class VhdlUhdmBuilder::Impl {
     size_t i = resolveBase(chain, sc, id, syms);
     const Sym* sy = (syms && !syms->empty()) ? &syms->front() : nullptr;
     VP::NameContext* next = i < chain.size() ? chain[i] : nullptr;
+    if (sy == nullptr && next == nullptr) sy = builtinEnumLit(id);
 
     if (sy == nullptr) {
       if (next == nullptr && (id == "true" || id == "false"))
@@ -2366,6 +2411,14 @@ class VhdlUhdmBuilder::Impl {
     VP::Subtype_indicationContext* si = dr->subtype_indication();
     if (si->constraint() || si->resolution_indication()) return nullptr;
     VP::NameContext* n = si->type_mark()->name();
+    // t'low, t'high, ...: a value of the type, not the type's range.
+    std::vector<VP::NameContext*> chain;
+    nameChain(n, chain);
+    if (chain.size() > 1 && chain.back()->name_attribute_part()) {
+      const std::string attr =
+          idOf(chain.back()->name_attribute_part()->attribute_designator());
+      if (attr != "range" && attr != "reverse_range") return n;
+    }
     const std::string id = typeMarkName(n);
     if (const std::vector<Sym>* syms = sc.findAll(id))
       for (const Sym& sy : *syms)
@@ -2374,21 +2427,51 @@ class VhdlUhdmBuilder::Impl {
     return n;
   }
 
+  // The choices of a case alternative.  With a range among them they form
+  // one `inside` operation, as SystemVerilog's `case inside` items do: a
+  // range is the list {low, high}, a value the list {value}.
   VectorOfany* buildChoices(VP::ChoicesContext* chs, VScope& sc) {
     VectorOfany* v = s.MakeAnyVec();
+    std::vector<std::pair<expr*, expr*>> items;  // second: high of a range
+    bool hasRange = false;
     for (VP::ChoiceContext* ch : chs->choice()) {
       if (ch->KW_OTHERS()) continue;
       if (ch->simple_expression()) {
-        v->push_back(buildSimple(ch->simple_expression(), sc));
+        items.emplace_back(buildSimple(ch->simple_expression(), sc), nullptr);
       } else if (VP::NameContext* n = choiceName(ch, sc)) {
-        v->push_back(buildName(n, sc));
+        items.emplace_back(buildName(n, sc), nullptr);
       } else if (ch->discrete_range()) {
         std::vector<range*> rs;
-        if (buildDiscreteRange(ch->discrete_range(), sc, rs))
-          for (range* r : rs) v->push_back(r);
+        if (!buildDiscreteRange(ch->discrete_range(), sc, rs) || rs.size() != 1)
+          continue;
+        expr* lo = rs[0]->Left_expr();
+        expr* hi = rs[0]->Right_expr();
+        int64_t l = 0, h = 0;
+        if (constValue(lo, l) && constValue(hi, h) ? l > h : isDownto(ch))
+          std::swap(lo, hi);
+        items.emplace_back(lo, hi);
+        hasRange = true;
       }
     }
+    if (!hasRange) {
+      for (auto& item : items) v->push_back(item.first);
+      return v;
+    }
+    operation* inside = makeOp(vpiInsideOp, chs);
+    for (auto& [lo, hi] : items) {
+      operation* list = makeOp(vpiListOp, chs);
+      addOperand(list, lo);
+      if (hi) addOperand(list, hi);
+      addOperand(inside, list);
+    }
+    v->push_back(inside);
     return v;
+  }
+
+  static bool isDownto(VP::ChoiceContext* ch) {
+    VP::RangeContext* r = ch->discrete_range()->range();
+    return r && r->explicit_range() &&
+           r->explicit_range()->direction()->KW_DOWNTO() != nullptr;
   }
 
   case_stmt* buildCase(
