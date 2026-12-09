@@ -40,6 +40,7 @@
 #define SURELOG_VHDLUHDMBUILDER_H
 #pragma once
 
+#include <filesystem>
 #include <map>
 #include <string>
 #include <string_view>
@@ -96,6 +97,14 @@ class VhdlUhdmBuilder final {
   static std::string svBindSource(
       const std::vector<SvRequest>& requests,
       std::multimap<std::string, std::string>& instances);
+
+  // Where precompiled libraries are looked for (<dir>/<lib>/<lib>.uhdm):
+  // a package of a library the sources do not provide -- ieee -- is
+  // restored from there.  Unset, such a package stays unresolved.  With
+  // `garbageCollected` (the database is written with -gc), the restored
+  // packages the design does not use are dropped.
+  void setPrecompiledDir(const std::filesystem::path& dir,
+                         bool garbageCollected);
 
   // The instances svBindSource() named, for build() to bind.
   void setSvInstances(const std::multimap<std::string, std::string>* instances);
