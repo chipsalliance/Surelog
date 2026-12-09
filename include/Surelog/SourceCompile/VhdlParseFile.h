@@ -31,6 +31,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace antlr4 {
@@ -70,6 +71,11 @@ class VhdlParseFile final {
   uint32_t getSyntaxErrorCount() const { return m_syntaxErrors; }
   void incrementSyntaxErrors() { ++m_syntaxErrors; }
 
+  // The library the file's design units are analyzed into (LRM 13.2): the
+  // library of the file in the -map library mapping, `work` by default.
+  const std::string& getLibrary() const { return m_library; }
+  void setLibrary(std::string_view library) { m_library = library; }
+
   // The (lowercase) names of the entities the file declares.
   std::vector<std::string> entityNames() const;
 
@@ -81,6 +87,7 @@ class VhdlParseFile final {
   SymbolTable* const m_symbolTable;
   ErrorContainer* const m_errors;
   uint32_t m_syntaxErrors = 0;
+  std::string m_library = "work";
 
   std::unique_ptr<antlr4::ANTLRInputStream> m_input;
   std::unique_ptr<VhdlLexer> m_lexer;
