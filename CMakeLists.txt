@@ -257,10 +257,11 @@ else()
     # Under MSYS some files are too large to build without additional flags
     set(MSYS_COMPILE_OPTIONS "-m64 -Wa,-mbig-obj")
   endif()
-  if(MINGW)
+  if(MINGW OR DEFINED ENV{MSYSTEM})
     # The same 64MB stack as the MSVC and clang-cl builds above: MinGW's 2MB
     # default ran out on the deep ExprEval recursions of the nvc VHDL
-    # regression (the process died silently mid-batch).
+    # regression (the process died silently mid-batch).  CI builds in the
+    # MSYS environment, where CMake's MINGW is false: test MSYSTEM too.
     set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -Wl,--stack,67108864")
   endif()
   #set(MEM_SANITIZER_FLAGS
