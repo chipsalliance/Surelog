@@ -315,9 +315,15 @@ jobs:
       with:
         msystem: MSYS
         update: true
-        install: make cmake ninja gcc git diffutils zlib-devel unzip
+        install: make cmake ninja gcc git diffutils zlib-devel
       env:
         MSYS2_PATH_TYPE: inherit
+
+    # ccache-action unpacks its ccache download with `unzip`, run through
+    # Git's own sh.exe: an unzip installed inside MSYS2 is not on that PATH.
+    - name: Install unzip
+      shell: pwsh
+      run: choco install unzip -y --no-progress
 
     - name: Setup Java
       uses: actions/setup-java@v4

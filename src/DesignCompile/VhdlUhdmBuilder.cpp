@@ -1377,10 +1377,9 @@ class VhdlUhdmBuilder::Impl {
     array_typespec* arr = any_cast<array_typespec*>(base);
     if (arr == nullptr || at + 1 == levels.size())
       return at + 1 == levels.size() ? constrain(base, levels[at], c) : base;
-    typespec* elem =
-        arr->Elem_typespec()
-            ? const_cast<typespec*>(arr->Elem_typespec()->Actual_typespec())
-            : nullptr;
+    typespec* elem = arr->Elem_typespec()
+                         ? arr->Elem_typespec()->Actual_typespec()
+                         : nullptr;
     typespec* newElem = constrainLevels(elem, levels, at + 1, c);
     std::vector<range*> own = levels[at];
     if (own.empty()) {
