@@ -25,6 +25,8 @@ options { tokenVocab=VhdlLexer; }
 
 any_keyword:
     KW_PROCESS
+    | KW_PRIVATE
+    | KW_VIEW
     | KW_CONTEXT
     | KW_POSTPONED
     | KW_LINKAGE
@@ -143,6 +145,7 @@ name:
             name_slice_part // name_index was removed as it is same as call
             | name_attribute_part
             | association_list // call args
+            | generic_map_aspect association_list // VHDL-2019 LCS-2016-049
             | DOT suffix
         )
       | external_name
@@ -179,6 +182,7 @@ entity_declaration:
 ;
 entity_declarative_item:
       signal_declaration
+      | mode_view_declaration // VHDL-2019 LCS-2016-045a
       | process_declarative_item
       | disconnection_specification
 ;
@@ -254,7 +258,8 @@ procedure_specification:
 function_specification:
     ( KW_PURE | KW_IMPURE )? KW_FUNCTION designator
     ( subprogram_header )?
-    ( ( KW_PARAMETER )? LPAREN formal_parameter_list RPAREN )? KW_RETURN type_mark
+    ( ( KW_PARAMETER )? LPAREN formal_parameter_list RPAREN )?
+    KW_RETURN ( identifier KW_OF )? type_mark // VHDL-2019 LCS-2016-072b: return identifier
 ;
 subprogram_header:
     KW_GENERIC LPAREN generic_list RPAREN
@@ -291,6 +296,7 @@ package_declarative_item:
       | signal_declaration
       | component_declaration
       | disconnection_specification
+      | mode_view_declaration // VHDL-2019 LCS-2016-045a
 ;
 package_body:
       KW_PACKAGE KW_BODY identifier KW_IS
@@ -352,7 +358,7 @@ index_constraint: LPAREN discrete_range ( COMMA discrete_range )* RPAREN;
 discrete_range: subtype_indication | range;
 record_type_definition:
       KW_RECORD
-          ( element_declaration )+
+          ( element_declaration )* // VHDL-2019 LCS-2016-082: may be empty
       KW_END KW_RECORD ( identifier )?
 ;
 element_declaration:
@@ -373,6 +379,7 @@ protected_type_definition:
 ;
 protected_type_declaration:
       KW_PROTECTED
+          ( generic_clause ( generic_map_aspect SEMI )? )? // VHDL-2019 LCS-2016-034
           ( protected_type_declarative_item )*
       KW_END KW_PROTECTED ( identifier )?
 ;
@@ -381,7 +388,10 @@ protected_type_declarative_item:
       | subprogram_instantiation_declaration
       | attribute_specification
       | use_clause
+      | private_variable_declaration // VHDL-2019 LCS-2016-033
+      | alias_declaration // VHDL-2019 LCS-2016-033
 ;
+private_variable_declaration: KW_PRIVATE variable_declaration;
 protected_type_body:
       KW_PROTECTED KW_BODY
           ( process_declarative_item )*
@@ -400,7 +410,9 @@ type_definition:
       | access_type_definition
       | file_type_definition
       | protected_type_definition
+      | protected_type_instantiation_definition // VHDL-2019 LCS-2016-034
 ;
+protected_type_instantiation_definition: KW_NEW name ( generic_map_aspect )?;
 subtype_declaration:
       KW_SUBTYPE identifier KW_IS subtype_indication SEMI
 ;
@@ -431,14 +443,14 @@ object_declaration:
       | file_declaration
 ;
 constant_declaration:
-      KW_CONSTANT identifier_list COLON subtype_indication ( VARASGN expression )? SEMI
+      KW_CONSTANT identifier_list COLON subtype_indication ( VARASGN conditional_expression )? SEMI
 ;
 signal_declaration:
-      KW_SIGNAL identifier_list COLON subtype_indication ( signal_kind )? ( VARASGN expression )? SEMI
+      KW_SIGNAL identifier_list COLON subtype_indication ( signal_kind )? ( VARASGN conditional_expression )? SEMI
 ;
 signal_kind: KW_REGISTER | KW_BUS;
 variable_declaration:
-      ( KW_SHARED )? KW_VARIABLE identifier_list COLON subtype_indication ( VARASGN expression )? SEMI
+      ( KW_SHARED )? KW_VARIABLE identifier_list COLON subtype_indication ( VARASGN conditional_expression )? SEMI
 ;
 file_declaration:
       KW_FILE identifier_list COLON subtype_indication ( file_open_information )? SEMI
@@ -461,22 +473,65 @@ interface_object_declaration:
 ;
 // [note] constant as variables can be parsed as a signal if their keyword is not specified
 interface_constant_declaration:
-      KW_CONSTANT identifier_list COLON ( KW_IN )? subtype_indication ( VARASGN expression )?
+      KW_CONSTANT identifier_list COLON ( KW_IN )? interface_type_indication ( VARASGN conditional_expression )?
 ;
 interface_signal_declaration:
-      ( KW_SIGNAL )? identifier_list COLON ( signal_mode )? subtype_indication ( KW_BUS )? ( VARASGN expression )?
+      ( KW_SIGNAL )? identifier_list COLON
+      ( ( signal_mode )? interface_type_indication ( KW_BUS )? ( VARASGN conditional_expression )?
+        | mode_view_indication // VHDL-2019 LCS-2016-045a
+      )
 ;
 interface_variable_declaration:
-      KW_VARIABLE identifier_list COLON ( signal_mode )? subtype_indication ( VARASGN expression )?
+      KW_VARIABLE identifier_list COLON ( signal_mode )? interface_type_indication ( VARASGN conditional_expression )?
 ;
 interface_file_declaration:
       KW_FILE identifier_list COLON subtype_indication
 ;
 signal_mode: KW_IN | KW_OUT | KW_INOUT | KW_BUFFER | KW_LINKAGE;
+// VHDL-2019 LCS-2016-045a: mode views
+mode_view_indication:
+      KW_VIEW LPAREN name RPAREN KW_OF subtype_indication // array of records
+      | KW_VIEW name ( KW_OF subtype_indication )?        // record
+;
+mode_view_declaration:
+      KW_VIEW identifier KW_OF subtype_indication KW_IS
+          ( mode_view_element_definition )*
+      KW_END KW_VIEW ( identifier )? SEMI
+;
+mode_view_element_definition: identifier_list COLON element_mode_indication SEMI;
+element_mode_indication:
+      signal_mode
+      | KW_VIEW LPAREN name RPAREN
+      | KW_VIEW name
+;
 interface_type_declaration:
       interface_incomplete_type_declaration
 ;
-interface_incomplete_type_declaration: KW_TYPE identifier;
+interface_incomplete_type_declaration:
+      KW_TYPE identifier ( KW_IS incomplete_type_definition )? // VHDL-2019 LCS-2016-059
+;
+// VHDL-2019 LCS-2016-059: the class of type a generic type stands for
+incomplete_type_definition:
+      KW_PRIVATE                       // any type
+      | BOX                            // scalar
+      | LPAREN BOX RPAREN              // discrete
+      | KW_RANGE BOX ( DOT BOX )?      // integer, floating
+      | KW_UNITS BOX                   // physical
+      | KW_ARRAY LPAREN array_index_incomplete_type ( COMMA array_index_incomplete_type )* RPAREN
+            KW_OF incomplete_subtype_indication
+      | KW_ACCESS incomplete_subtype_indication
+      | KW_FILE KW_OF incomplete_type_mark
+;
+array_index_incomplete_type:
+      index_subtype_definition
+      | anonymous_type_indication
+      | discrete_range
+;
+incomplete_subtype_indication: subtype_indication | anonymous_type_indication;
+incomplete_type_mark: type_mark | anonymous_type_indication;
+// VHDL-2019 LCS-2016-016: an anonymous generic type, in an interface object
+anonymous_type_indication: KW_TYPE KW_IS incomplete_type_definition;
+interface_type_indication: subtype_indication | anonymous_type_indication;
 interface_subprogram_declaration:
       interface_subprogram_specification ( KW_IS interface_subprogram_default )?
 ;
@@ -502,7 +557,7 @@ interface_package_generic_map_aspect:
       | KW_GENERIC KW_MAP LPAREN KW_DEFAULT RPAREN
 ;
 interface_list:
-      interface_element ( SEMI interface_element )*
+      interface_element ( SEMI interface_element )* ( SEMI )? // VHDL-2019 LCS-2016-071a
 ;
 interface_element: interface_declaration;
 generic_clause:
@@ -549,7 +604,7 @@ component_declaration:
       KW_COMPONENT identifier ( KW_IS )?
           ( generic_clause )?
           ( port_clause )?
-      KW_END KW_COMPONENT ( identifier )? SEMI
+      KW_END ( KW_COMPONENT )? ( identifier )? SEMI // VHDL-2019 LCS-2016-055a
 ;
 group_template_declaration:
       KW_GROUP identifier KW_IS LPAREN entity_class_entry_list RPAREN SEMI
@@ -736,7 +791,16 @@ sequential_statement:
         | exit_statement
         | return_statement
         | null_statement
+        | sequential_block_statement // VHDL-2019 LCS-2016-007
       )
+;
+// VHDL-2019 LCS-2016-007: a block inside a process or subprogram
+sequential_block_statement:
+      KW_BLOCK ( KW_IS )?
+          ( process_declarative_item )*
+      KW_BEGIN
+          sequence_of_statements
+      KW_END ( KW_BLOCK )? ( label )? SEMI
 ;
 wait_statement:
        KW_WAIT ( sensitivity_clause )? ( condition_clause )? ( timeout_clause )? SEMI
@@ -802,7 +866,7 @@ conditional_waveform_assignment:
 conditional_waveforms:
       waveform KW_WHEN condition
       ( KW_ELSE waveform KW_WHEN condition )*
-      ( KW_ELSE waveform | {_input->LA(1) != KW_ELSE}? )
+      ( KW_ELSE waveform )?
 ;
 conditional_force_assignment:
       target CONASGN KW_FORCE ( force_mode )? conditional_expressions SEMI
@@ -810,7 +874,7 @@ conditional_force_assignment:
 conditional_expressions:
       expression KW_WHEN condition
       ( KW_ELSE expression KW_WHEN condition )*
-      ( KW_ELSE expression | {_input->LA(1) != KW_ELSE}? )
+      ( KW_ELSE expression )?
 ;
 selected_signal_assignment:
       selected_waveform_assignment
@@ -853,7 +917,7 @@ if_statement:
               sequence_of_statements
           ( KW_ELSIF condition KW_THEN
               sequence_of_statements )*
-          ( KW_ELSE sequence_of_statements | | {_input->LA(1) != KW_ELSE}? )
+          ( KW_ELSE sequence_of_statements )?
           KW_END KW_IF ( label )? SEMI
 ;
 case_statement:
@@ -884,7 +948,18 @@ exit_statement:
       KW_EXIT ( label )? ( KW_WHEN condition )? SEMI
 ;
 return_statement:
-      KW_RETURN ( expression )? SEMI
+      KW_RETURN ( KW_WHEN condition )? SEMI // VHDL-2019 LCS-2016-094a: plain_return_statement
+      | KW_RETURN conditional_or_unaffected_expression SEMI // VHDL-2019: value_return_statement
+;
+// VHDL-2019 LCS-2016-094a
+conditional_or_unaffected_expression:
+      expression_or_unaffected ( KW_WHEN condition KW_ELSE expression_or_unaffected )*
+      ( KW_WHEN condition )?
+;
+expression_or_unaffected: expression | KW_UNAFFECTED;
+// VHDL-2019 LCS-2016-036a: initial values, defaults and generic actuals
+conditional_expression:
+      expression ( KW_WHEN condition KW_ELSE expression )*
 ;
 null_statement:
       KW_NULL SEMI
@@ -996,7 +1071,7 @@ if_generate_statement:
     ( KW_ELSIF ( label COLON )? condition KW_GENERATE
         generate_statement_body )*
     ( KW_ELSE ( label COLON )? KW_GENERATE
-        generate_statement_body | {_input->LA(1) != KW_ELSE}? )
+        generate_statement_body )?
     KW_END KW_GENERATE ( label )? SEMI
 ;
 case_generate_statement:
