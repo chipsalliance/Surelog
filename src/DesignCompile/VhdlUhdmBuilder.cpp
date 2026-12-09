@@ -902,6 +902,7 @@ class VhdlUhdmBuilder::Impl {
   }
 
   typespec* resolveType(VP::NameContext* n, VScope& sc) {
+    if (typespec* ts = attributeType(n, sc)) return ts;
     const std::string name = typeMarkName(n);
     if (const std::vector<Sym>* syms = sc.findAll(name)) {
       for (const Sym& sy : *syms)
@@ -990,13 +991,105 @@ class VhdlUhdmBuilder::Impl {
                      foldedSimple(r->simple_expression(1), sc), r);
   }
 
+  // X'attr or X'attr(N): the attribute, its prefix and the index N it names
+  // (1 when not given).  `x'range(2)` parses as the call of `x'range`.
+  bool attributeOf(VP::NameContext* n, VScope& sc, VP::NameContext*& prefix,
+                   std::string& attr, int64_t& dim) {
+    dim = 1;
+    if (n == nullptr) return false;
+    if (n->association_list() && n->name() &&
+        n->name()->name_attribute_part()) {
+      const std::vector<VP::Association_elementContext*> els =
+          n->association_list()->association_element();
+      VP::Actual_designatorContext* ad =
+          (els.size() == 1 && els[0]->actual_part() &&
+           els[0]->formal_part() == nullptr)
+              ? els[0]->actual_part()->actual_designator()
+              : nullptr;
+      if (ad == nullptr || ad->expression() == nullptr ||
+          !evalExpr(ad->expression(), sc, dim) || dim < 1)
+        return false;
+      n = n->name();
+    }
+    if (n->name_attribute_part() == nullptr || n->name() == nullptr)
+      return false;
+    prefix = n->name();
+    attr = idOf(n->name_attribute_part()->attribute_designator());
+    return true;
+  }
+
+  // prefix'attr, or prefix'attr(dim) past the first index.
+  expr* prefixAttribute(const char* attr, VP::NameContext* prefix, int64_t dim,
+                        Ctx* c, VScope& sc) {
+    attribute_name* a = loc(s.MakeAttribute_name(), c);
+    a->VpiName(attr);
+    if (expr* pre = buildName(prefix, sc)) {
+      pre->VpiParent(a);
+      a->Prefix(pre);
+    }
+    if (dim > 1) {
+      VectorOfexpr* xs = s.MakeExprVec();
+      expr* d = intConst(dim, c);
+      d->VpiParent(a);
+      xs->push_back(d);
+      a->Arguments(xs);
+    }
+    return a;
+  }
+
+  // The type X'subtype or X'element names (LRM 16.2.2, 16.2.3): the subtype
+  // of the object X -- with X's own bounds when X is an unconstrained formal
+  // -- or the element subtype of the array X.  Null for any other name.
+  typespec* attributeType(VP::NameContext* n, VScope& sc) {
+    if (n == nullptr || n->name_attribute_part() == nullptr ||
+        n->name() == nullptr)
+      return nullptr;
+    const std::string attr =
+        idOf(n->name_attribute_part()->attribute_designator());
+    if (attr != "subtype" && attr != "element") return nullptr;
+    VP::NameContext* p = n->name();
+    bool object = false;
+    typespec* ts = attributeType(p, sc);
+    if (ts == nullptr) {
+      if (p->name_literal() == nullptr) return nullptr;
+      const std::string name = idOf(p->name_literal());
+      if (const Sym* sy = sc.find(name)) {
+        ts = sy->ts;
+        object = sy->kind == Sym::Object;
+      } else {
+        ts = builtinType(name);
+      }
+    }
+    if (ts == nullptr) return nullptr;
+    if (attr == "subtype") {
+      const VectorOfrange* rs = rangesOf(ts);
+      const logic_typespec* lt = any_cast<const logic_typespec*>(ts);
+      const bit_typespec* bt = any_cast<const bit_typespec*>(ts);
+      const bool array = any_cast<const array_typespec*>(ts) ||
+                         (lt && lt->VpiVector()) || (bt && bt->VpiVector());
+      std::vector<range*> ranges;
+      if (object && array && (rs == nullptr || rs->empty()) &&
+          rangesFromPrefix(p, false, sc, ranges, n, true))
+        return constrain(ts, ranges, n);
+      return ts;
+    }
+    if (const array_typespec* at = any_cast<const array_typespec*>(ts))
+      return at->Elem_typespec()
+                 ? const_cast<typespec*>(at->Elem_typespec()->Actual_typespec())
+                 : nullptr;
+    if (any_cast<const logic_typespec*>(ts)) return builtinType("std_ulogic");
+    if (any_cast<const bit_typespec*>(ts)) return builtinType("bit");
+    return nullptr;
+  }
+
   // The ranges of x'range / x'reverse_range, or of a type mark.
   // `unconstrained`: an object whose range is known only per call (a
   // formal) gives x'left to x'right, which an index constraint can use as
   // is; a loop needs the direction too (buildAttributeRangeLoop).
+  // `dim`: the index the attribute names, x'range(2) (LRM 16.2.3).
   bool rangesFromPrefix(VP::NameContext* prefix, bool reverse, VScope& sc,
                         std::vector<range*>& out, Ctx* c,
-                        bool unconstrained = false) {
+                        bool unconstrained = false, int64_t dim = 1) {
     typespec* ts = nullptr;
     const std::string name = typeMarkName(prefix);
     const Sym* sy = sc.find(name);
@@ -1005,15 +1098,13 @@ class VhdlUhdmBuilder::Impl {
     const VectorOfrange* rs = rangesOf(ts);
     if ((rs == nullptr || rs->empty()) && unconstrained && sy &&
         sy->kind == Sym::Object) {
-      expr* l = buildAttribute("left", buildName(prefix, sc), nullptr, prefix,
-                               nullptr, sc);
-      expr* r = buildAttribute("right", buildName(prefix, sc), nullptr, prefix,
-                               nullptr, sc);
+      expr* l = prefixAttribute("left", prefix, dim, prefix, sc);
+      expr* r = prefixAttribute("right", prefix, dim, prefix, sc);
       out.push_back(reverse ? makeRange(r, l, c) : makeRange(l, r, c));
       return true;
     }
-    if (rs == nullptr || rs->empty()) return false;
-    const range* rg = rs->front();
+    if (rs == nullptr || dim < 1 || rs->size() < (size_t)dim) return false;
+    const range* rg = rs->at(dim - 1);
     out.push_back(
         reverse ? makeRange(dup(rg->Right_expr()), dup(rg->Left_expr()), c)
                 : makeRange(dup(rg->Left_expr()), dup(rg->Right_expr()), c));
@@ -1030,7 +1121,8 @@ class VhdlUhdmBuilder::Impl {
       const std::string attr =
           idOf(a->name_attribute_part()->attribute_designator());
       if ((attr == "range" || attr == "reverse_range") &&
-          rangesFromPrefix(a->name(), attr == "reverse_range", sc, out, r))
+          rangesFromPrefix(a->name(), attr == "reverse_range", sc, out, r,
+                           true))
         return true;
     }
     unsupported(r, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
@@ -1039,9 +1131,10 @@ class VhdlUhdmBuilder::Impl {
 
   // x'range / x'reverse_range as a discrete range: the grammar reads it as a
   // range attribute or as a subtype indication whose type mark carries it.
-  static bool rangeAttribute(VP::Discrete_rangeContext* dr,
-                             VP::NameContext*& prefix, std::string& attr,
-                             Ctx*& at) {
+  bool rangeAttribute(VP::Discrete_rangeContext* dr, VScope& sc,
+                      VP::NameContext*& prefix, std::string& attr, Ctx*& at,
+                      int64_t& dim) {
+    dim = 1;
     if (VP::RangeContext* r = dr->range()) {
       VP::Attribute_nameContext* an = r->attribute_name();
       if (an == nullptr) return false;
@@ -1051,10 +1144,7 @@ class VhdlUhdmBuilder::Impl {
     } else if (VP::Subtype_indicationContext* si = dr->subtype_indication()) {
       if (si->constraint() || si->resolution_indication()) return false;
       VP::NameContext* n = si->type_mark()->name();
-      if (n->name_attribute_part() == nullptr || n->name() == nullptr)
-        return false;
-      prefix = n->name();
-      attr = idOf(n->name_attribute_part()->attribute_designator());
+      if (!attributeOf(n, sc, prefix, attr, dim)) return false;
       at = n;
     } else {
       return false;
@@ -1068,8 +1158,10 @@ class VhdlUhdmBuilder::Impl {
       VP::NameContext* prefix = nullptr;
       std::string attr;
       Ctx* at = nullptr;
-      if (rangeAttribute(dr, prefix, attr, at) &&
-          rangesFromPrefix(prefix, attr == "reverse_range", sc, out, dr))
+      int64_t dim = 1;
+      if (rangeAttribute(dr, sc, prefix, attr, at, dim) &&
+          rangesFromPrefix(prefix, attr == "reverse_range", sc, out, dr, false,
+                           dim))
         return true;
     }
     if (dr->range()) return buildRangeCtx(dr->range(), sc, out);
@@ -1205,14 +1297,24 @@ class VhdlUhdmBuilder::Impl {
                 an = ad->subtype_indication()->type_mark()->name();
               else if (ad && ad->expression())
                 an = bareName(ad->expression());
-              if (an && an->name_attribute_part() && an->name()) {
-                const std::string attr =
-                    idOf(an->name_attribute_part()->attribute_designator());
-                if ((attr == "range" || attr == "reverse_range") &&
-                    rangesFromPrefix(an->name(), attr == "reverse_range", sc,
-                                     ranges, ae, true))
-                  continue;
+              VP::NameContext* prefix = nullptr;
+              std::string attr;
+              int64_t dim = 1;
+              bool isAttr = attributeOf(an, sc, prefix, attr, dim);
+              // x'range(2) parses as the actual `name ( designator )`.
+              VP::NameContext* fn =
+                  ae->actual_part() ? ae->actual_part()->name() : nullptr;
+              if (fn && fn->name_attribute_part() && fn->name() && ad &&
+                  ad->expression() && evalExpr(ad->expression(), sc, dim) &&
+                  dim >= 1) {
+                prefix = fn->name();
+                attr = idOf(fn->name_attribute_part()->attribute_designator());
+                isAttr = true;
               }
+              if (isAttr && (attr == "range" || attr == "reverse_range") &&
+                  rangesFromPrefix(prefix, attr == "reverse_range", sc, ranges,
+                                   ae, true, dim))
+                continue;
             }
             if (ad && ad->subtype_indication()) {
               // An index subtype: its range.
@@ -3326,19 +3428,16 @@ class VhdlUhdmBuilder::Impl {
     VP::NameContext* prefixName = nullptr;
     std::string attr;
     Ctx* an = nullptr;
-    if (!rangeAttribute(ps->discrete_range(), prefixName, attr, an))
+    int64_t dim = 1;
+    if (!rangeAttribute(ps->discrete_range(), sc, prefixName, attr, an, dim))
       return nullptr;
     std::vector<range*> folded;
-    if (rangesFromPrefix(prefixName, attr == "reverse_range", sc, folded, an))
+    if (rangesFromPrefix(prefixName, attr == "reverse_range", sc, folded, an,
+                         false, dim))
       return nullptr;  // a known range: the ordinary path folds it
     const bool reverse = attr == "reverse_range";
     auto prefixAttr = [&](const char* a) -> expr* {
-      attribute_name* x = loc(s.MakeAttribute_name(), an);
-      x->VpiName(a);
-      expr* pre = buildName(prefixName, sc);
-      pre->VpiParent(x);
-      x->Prefix(pre);
-      return x;
+      return prefixAttribute(a, prefixName, dim, an, sc);
     };
     const std::string var = idOf(ps->identifier());
     VScope ls;
