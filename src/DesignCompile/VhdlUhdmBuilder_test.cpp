@@ -844,6 +844,74 @@ end architecture;
   EXPECT_EQ(cast->Operands()->at(0)->VpiName(), "a");
 }
 
+TEST(VhdlUhdmBuilder, AliasesAndFormalRanges) {
+  // numeric_std's idioms: an alias re-ranging a formal, x'range of an
+  // unconstrained formal, and a range choice whose bounds do not fold.
+  VhdlDesign d({R"(
+package p is
+  function f(l : bit_vector) return bit_vector;
+end package;
+package body p is
+  function f(l : bit_vector) return bit_vector is
+    constant L_LEFT : integer := l'length - 1;
+    alias xl : bit_vector(L_LEFT downto 0) is l;
+    alias same is l;
+    variable r : bit_vector(l'range);
+  begin
+    r := (L_LEFT downto 0 => '0');
+    r(0) := same(0) xor xl(0);
+    return r;
+  end function;
+end package body;
+use work.p.all;
+entity t is
+  port (i : in bit_vector(3 downto 0); o : out bit_vector(3 downto 0));
+end entity;
+architecture rtl of t is
+begin
+  o <= f(i);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const package* p = findNamed<package>(d.get()->AllPackages(), "p");
+  ASSERT_NE(p, nullptr);
+  const function* f = any_cast<const function*>(p->Task_funcs()->at(0));
+  ASSERT_NE(f, nullptr);
+  // The re-ranged alias of a constant formal is a constant of that range.
+  const parameter* xl = findNamed<parameter>(f->Parameters(), "xl");
+  ASSERT_NE(xl, nullptr);
+  const param_assign* xa = nullptr;
+  for (const param_assign* pa : *f->Param_assigns())
+    if (pa->Lhs() == xl) xa = pa;
+  ASSERT_NE(xa, nullptr);
+  EXPECT_EQ(xa->Rhs()->VpiName(), "l");
+  // r's range is l's, whatever its direction.
+  const variables* r = findNamed<variables>(f->Variables(), "r");
+  ASSERT_NE(r, nullptr);
+  const VectorOfrange* rs = nullptr;
+  if (auto bt = any_cast<const bit_typespec*>(r->Typespec()->Actual_typespec()))
+    rs = bt->Ranges();
+  ASSERT_NE(rs, nullptr);
+  EXPECT_EQ(rs->at(0)->Left_expr()->VpiName(), "left");
+  EXPECT_EQ(rs->at(0)->Right_expr()->VpiName(), "right");
+  const VectorOfany* stmts = any_cast<const begin*>(f->Stmt())->Stmts();
+  ASSERT_EQ(stmts->size(), 3);
+  // (L_LEFT downto 0 => '0'): '0' replicated L_LEFT - 0 + 1 times.
+  const operation* rep = any_cast<const operation*>(
+      any_cast<const assignment*>(stmts->at(0))->Rhs());
+  ASSERT_NE(rep, nullptr);
+  EXPECT_EQ(rep->VpiOpType(), vpiMultiConcatOp);
+  // A plain alias names the object it renames.
+  const operation* x = any_cast<const operation*>(
+      any_cast<const assignment*>(stmts->at(1))->Rhs());
+  ASSERT_NE(x, nullptr);
+  const bit_select* same = any_cast<const bit_select*>(x->Operands()->at(0));
+  ASSERT_NE(same, nullptr);
+  EXPECT_EQ(same->VpiName(), "l");
+  EXPECT_EQ(x->Operands()->at(1)->VpiName(), "xl");
+}
+
 TEST(VhdlUhdmBuilder, LiteralsAtTheLimits) {
   // Literals that do not fit are reported, never expanded or thrown on.
   VhdlDesign d(std::vector<std::string_view>{R"(
