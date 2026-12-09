@@ -1547,6 +1547,76 @@ end architecture;
   EXPECT_EQ(calls["to_integer"], "ieee@numeric_std:unresolved_unsigned");
 }
 
+// A generate the definition cannot decide -- its condition, choice or range
+// reads a generic with no default -- is decided by each instance, and is not
+// an error of the definition (Neorv32's `if (AWIDTH > 0) generate`).  An
+// instance that still cannot decide it reports it.
+TEST(VhdlUhdmBuilder, GenerateOnGenericWithoutDefault) {
+  constexpr std::string_view kLeaf = R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity leaf is
+  generic (AW : natural);
+  port (a : in std_logic_vector(3 downto 0); y : out std_logic_vector(3 downto 0));
+end entity;
+architecture rtl of leaf is
+begin
+  big: if AW > 0 generate
+    y <= a;
+  else generate
+    y <= not a;
+  end generate;
+  pick: case AW generate
+    when 0 => begin end;
+    when others => begin end;
+  end generate;
+  bits: for i in 0 to AW - 1 generate
+  end generate;
+end architecture;
+)";
+  constexpr std::string_view kTop = R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity top is
+  port (a : in std_logic_vector(3 downto 0);
+        y0, y1 : out std_logic_vector(3 downto 0));
+end entity;
+architecture rtl of top is
+begin
+  u0: entity work.leaf generic map (AW => 0) port map (a, y0);
+  u1: entity work.leaf generic map (AW => 3) port map (a, y1);
+end architecture;
+)";
+  {
+    VhdlDesign d({{"leaf.vhd", kLeaf}, {"top.vhd", kTop}});
+    ASSERT_NE(d.get(), nullptr);
+    EXPECT_EQ(d.errors(), 0u);
+    ASSERT_NE(d.get()->TopModules(), nullptr);
+    const module_inst* top = d.get()->TopModules()->at(0);
+    ASSERT_NE(top->Modules(), nullptr);
+    std::map<std::string, size_t> bits;
+    for (const module_inst* u : *top->Modules()) {
+      // The if-generate keeps one alternative, named by its label.
+      ASSERT_NE(u->Gen_scope_arrays(), nullptr);
+      EXPECT_NE(findNamed<gen_scope_array>(u->Gen_scope_arrays(), "big"),
+                nullptr);
+      size_t n = 0;
+      for (const gen_scope_array* ga : *u->Gen_scope_arrays())
+        if (std::string_view(ga->VpiName()).substr(0, 5) == "bits[") n++;
+      bits[std::string(u->VpiName())] = n;
+    }
+    EXPECT_EQ(bits["u0"], 0u);
+    EXPECT_EQ(bits["u1"], 3u);
+  }
+  {
+    // As the top, nothing gives AW a value.
+    VhdlDesign d(std::vector<std::pair<std::string, std::string_view>>{
+        {"leaf.vhd", kLeaf}});
+    ASSERT_NE(d.get(), nullptr);
+    EXPECT_GT(d.errors(), 0u);
+  }
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A type generic is not modelled yet: reported, not dropped silently.
   VhdlDesign d(std::vector<std::string_view>{R"(
