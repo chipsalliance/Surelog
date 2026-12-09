@@ -737,6 +737,59 @@ end architecture;
   }
 }
 
+TEST(VhdlUhdmBuilder, IntegerRangeWidths) {
+  // A port or signal of a range-constrained integer is the vector of the
+  // fewest bits covering its range; unconstrained integer stays 32-bit, and
+  // the attributes still read the integer range (#4406).
+  VhdlDesign d({R"(
+entity t is
+  port (i : in  natural range 0 to 3;
+        s : in  integer range -4 to 3;
+        n : in  natural;
+        o : out integer);
+end entity;
+architecture rtl of t is
+  subtype idx is integer range 7 downto 0;
+  signal x : idx;
+  signal w : integer range 0 to 256;
+  constant h : integer := i'high;
+begin
+  x <= i;
+  w <= x;
+  o <= h + s + n + w;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* t = d.get()->TopModules()->at(0);
+  struct Want {
+    const char* name;
+    int64_t left;
+    bool sign;
+  };
+  for (const Want& w : {Want{"i", 1, false}, Want{"s", 2, true},
+                        Want{"x", 2, false}, Want{"w", 8, false}}) {
+    const logic_net* n = findNamed<logic_net>(t->Nets(), w.name);
+    ASSERT_NE(n, nullptr) << w.name;
+    const logic_typespec* lt =
+        any_cast<const logic_typespec*>(n->Typespec()->Actual_typespec());
+    ASSERT_NE(lt, nullptr) << w.name;
+    EXPECT_EQ(lt->VpiSigned(), w.sign) << w.name;
+    ASSERT_NE(lt->Ranges(), nullptr) << w.name;
+    ASSERT_EQ(lt->Ranges()->size(), 1) << w.name;
+    EXPECT_EQ(constValue(lt->Ranges()->at(0)->Left_expr()), w.left) << w.name;
+    EXPECT_EQ(constValue(lt->Ranges()->at(0)->Right_expr()), 0) << w.name;
+  }
+  // The port carries the same type as its net.
+  const port* pi = findNamed<port>(t->Ports(), "i");
+  ASSERT_NE(pi, nullptr);
+  ASSERT_NE(pi->Typespec(), nullptr);
+  EXPECT_NE(any_cast<const logic_typespec*>(pi->Typespec()->Actual_typespec()),
+            nullptr);
+  EXPECT_NE(findNamed<integer_net>(t->Nets(), "n"), nullptr);
+  EXPECT_EQ(paramValue(t, "h"), 3);
+}
+
 TEST(VhdlUhdmBuilder, CaseRangeChoices) {
   // Range choices form one `inside` operation per alternative, low bound
   // first; t'low / t'high are values.
