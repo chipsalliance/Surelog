@@ -99,6 +99,10 @@ struct Sym {
   VP::Component_declarationContext* comp = nullptr;
   // An object alias: the name of the object it renames, used in its place.
   std::string alias;
+  // An alias of a selection (`alias hi is x(7 downto 4)`): the name it
+  // stands for and the scope that name is written in.
+  VP::NameContext* aliasOf = nullptr;
+  struct VScope* aliasScope = nullptr;
   PackageInfo* pkg = nullptr;
 };
 
@@ -2424,6 +2428,10 @@ class VhdlUhdmBuilder::Impl {
     VP::NameContext* next = i < chain.size() ? chain[i] : nullptr;
     if (sy == nullptr && next == nullptr) sy = builtinEnumLit(id);
     if (sy && !sy->alias.empty()) id = sy->alias;
+    if (sy && sy->aliasOf != nullptr) {
+      if (next != nullptr) return unsupportedExpr(n);
+      return buildName(sy->aliasOf, *sy->aliasScope);
+    }
 
     if (sy == nullptr) {
       if (next == nullptr && (id == "true" || id == "false"))
@@ -3112,8 +3120,29 @@ class VhdlUhdmBuilder::Impl {
     std::string id;
     const std::vector<Sym>* syms = nullptr;
     const size_t i = resolveBase(chain, sc, id, syms);
+    if (syms && !syms->empty() && i != chain.size() &&
+        syms->front().kind == Sym::Object && syms->front().aliasOf == nullptr) {
+      // An alias of a selection of an object: an index, a slice or a record
+      // element.  A reference to the whole alias is that selection; its
+      // own index range matters only to a selection of the alias, which is
+      // reported where it is written.
+      bool selection = true;
+      for (size_t k = i; k < chain.size(); k++)
+        if (chain[k]->name_attribute_part()) selection = false;
+      if (selection) {
+        Sym sy;
+        sy.kind = Sym::Object;
+        sy.ts = ad->subtype_indication()
+                    ? buildSubtype(ad->subtype_indication(), sc)
+                    : nullptr;
+        sy.aliasOf = ad->name();
+        sy.aliasScope = &sc;
+        sc.add(name, sy);
+        return;
+      }
+    }
     if (syms == nullptr || syms->empty() || i != chain.size()) {
-      // An alias of a selection, or of a name not analyzed.
+      // An alias of an attribute, or of a name not analyzed.
       unsupported(ad, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
       return;
     }

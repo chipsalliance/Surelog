@@ -4114,10 +4114,9 @@ Processing: -cd synth/issue1140 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1144 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue.vhdl -l issue.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1144/issue.vhdl:11:4: Unsupported statement "aliasi_hiisi_data(3downto0);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1146 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
@@ -4331,24 +4330,21 @@ Processing: -cd synth/issue1172 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1175 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue.vhdl -l issue.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1175/issue.vhdl:11:8: Unsupported statement "aliasa_barisfoo(foo'high);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1175 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue2.vhdl -l issue2.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1175/issue2.vhdl:7:8: Unsupported statement "aliasa_barisfoo(foo'high);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1175 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue3.vhdl -l issue3.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1175/issue3.vhdl:10:8: Unsupported statement "aliasa_barisfoo(foo'high);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1176 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue.vhdl -l issue.vhdl.log
@@ -6620,26 +6616,25 @@ Processing: -cd synth/issue1944 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1945 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm alias01.vhdl -l alias01.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1945/alias01.vhdl:12:4: Unsupported statement "aliasi_alias:std_logic_vector(7downto2)isi(6downto1);".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1945/alias01.vhdl:13:4: Unsupported statement "aliaslower:std_logic_vector(3downto0)isi_alias(6downto3);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1945 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm alias02.vhdl -l alias02.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1945/alias02.vhdl:12:4: Unsupported statement "aliaso_alias:std_logic_vector(7downto2)iso(6downto1);".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1945/alias02.vhdl:13:4: Unsupported statement "aliaso_alias2:std_logic_vector(3downto0)iso_alias(6downto3);".
+[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1945/alias02.vhdl:17:2: Unsupported expression "o_alias(7)".
+[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1945/alias02.vhdl:18:2: Unsupported expression "o_alias(2)".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 3
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1945 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe.vhdl -l mwe.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1945/mwe.vhdl:14:4: Unsupported statement "aliaslower:std_logic_vector(3downto0)isi_alias(3downto0);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1945 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb_alias01.vhdl -l tb_alias01.vhdl.log
@@ -7581,27 +7576,10 @@ Processing: -cd synth/issue2177 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2177/vlm5030_gl.vhd:282:21: Unsupported data type "r_clk".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2177/vlm5030_gl.vhd:350:20: Unsupported data type "r_clk".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2177/vlm5030_gl.vhd:483:41: Unsupported data type "r_clk".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2177/vlm5030_gl.vhd:689:6: Unsupported statement "aliasa0:std_logicisgseqroma(0);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2177/vlm5030_gl.vhd:690:6: Unsupported statement "aliasa1:std_logicisgseqroma(1);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2177/vlm5030_gl.vhd:691:6: Unsupported statement "aliasa2:std_logicisgseqroma(2);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2177/vlm5030_gl.vhd:692:6: Unsupported statement "aliasa3:std_logicisgseqroma(3);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2177/vlm5030_gl.vhd:693:6: Unsupported statement "aliasa4:std_logicisgseqroma(4);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2177/vlm5030_gl.vhd:694:6: Unsupported statement "aliasxa5:std_logicisnc2d9fin.val;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2177/vlm5030_gl.vhd:695:6: Unsupported statement "aliasxa6:std_logicisc2d9fin.val;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2177/vlm5030_gl.vhd:697:6: Unsupported statement "aliasna0:std_logicisna(0);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2177/vlm5030_gl.vhd:698:6: Unsupported statement "aliasna1:std_logicisna(1);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2177/vlm5030_gl.vhd:699:6: Unsupported statement "aliasna2:std_logicisna(2);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2177/vlm5030_gl.vhd:700:6: Unsupported statement "aliasna3:std_logicisna(3);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2177/vlm5030_gl.vhd:701:6: Unsupported statement "aliasna4:std_logicisna(4);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2177/vlm5030_gl.vhd:928:4: Unsupported statement "aliasstartq0:std_logicisstartq(0);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2177/vlm5030_gl.vhd:929:4: Unsupported statement "aliasstartq1:std_logicisstartq(1);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2177/vlm5030_gl.vhd:930:4: Unsupported statement "aliasstartq2:std_logicisstartq(2);".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2177/vlm5030_gl.vhd:961:19: Unsupported data type "r_clk".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2177/vlm5030_gl.vhd:1207:6: Unsupported statement "aliaskaodd:std_logicisdinalq(2);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2177/vlm5030_gl.vhd:1209:6: Unsupported statement "aliasksa0:std_logicisksa(0);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 37
+[  ERROR] : 20
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2177 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vlm5030_pack.vhd -l vlm5030_pack.vhd.log
@@ -9530,17 +9508,15 @@ Processing: -cd synth/issue2992 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2992 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2992/repro2.vhdl:15:4: Unsupported statement "aliasxarg2:unsigned(7downto0)isxarg(11downto4);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2992 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro3.vhdl -l repro3.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2992/repro3.vhdl:15:4: Unsupported statement "aliasxarg2:unsigned(7downto0)isxarg(11downto4);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2993 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pb1.vhdl -l pb1.vhdl.log
@@ -11015,7 +10991,7 @@ Processing: -cd synth/issue945 -parse -nocache -nobuiltin -nonote -noinfo -elabu
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue946 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue946/ent.vhdl:13:4: Unsupported statement "aliasa:std_logic_vector(3downto0)istest(7downto4);".
+[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue946/ent.vhdl:17:13: Unsupported expression "a(1downto0)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 1
@@ -11190,10 +11166,9 @@ Processing: -cd synth/issue972 -parse -nocache -nobuiltin -nonote -noinfo -elabu
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue973 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue973/ent.vhdl:12:4: Unsupported statement "aliashigh_nibble:std_logic_vector(3downto0)isi(7downto4);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue973 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb_ent.vhdl -l tb_ent.vhdl.log
@@ -14796,6 +14771,6 @@ Processing: -cd synth/warn01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 Processed 2281 tests.
 [  FATAL] : 0
 [ SYNTAX] : 413
-[  ERROR] : 696
+[  ERROR] : 671
 [WARNING] : 0
 [   NOTE] : 0
