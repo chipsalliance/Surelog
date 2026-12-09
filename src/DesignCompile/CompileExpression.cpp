@@ -1934,6 +1934,50 @@ UHDM::any *CompileHelper::compileSelectExpression(
 
 // This is a a very large function and probably should be split into
 // smaller chunks.
+// A concatenation (or replication) operand is self-determined, and a left
+// shift's self-determined width is its LEFT operand's (IEEE 1800-2017
+// 11.6.1).  Reduced, `1'b1 << 8` keeps every bit (9 bits, 256), which is
+// right under a context at least that wide but not here: `{1'b1 << 8, 1'b0}`
+// is 2'b00, and a port actual folded with the wider value carried 256.
+UHDM::any *CompileHelper::concatOperandAtSelfWidth(
+    DesignComponent *component, const FileContent *fC, NodeId operandId,
+    UHDM::any *exp, CompileDesign *compileDesign, Reduce reduce,
+    UHDM::any *pexpr, ValuedComponentI *instance) {
+  if ((exp == nullptr) || (reduce != Reduce::Yes) ||
+      (exp->UhdmType() != UHDM::uhdmconstant))
+    return exp;
+  UHDM::constant *c = (UHDM::constant *)exp;
+  if (c->VpiConstType() != vpiUIntConst) return exp;
+  // A binary expression is `lhs op rhs`.
+  NodeId lhs = fC->Child(operandId);
+  if (!lhs) return exp;
+  NodeId opn = fC->Sibling(lhs);
+  if (!opn) return exp;
+  const VObjectType t = fC->Type(opn);
+  if ((t != VObjectType::paBinOp_ShiftLeft) &&
+      (t != VObjectType::paBinOp_ArithShiftLeft))
+    return exp;
+  UHDM::any *l = compileExpression(component, fC, lhs, compileDesign,
+                                   Reduce::Yes, pexpr, instance, true);
+  if ((l == nullptr) || (l->UhdmType() != UHDM::uhdmconstant)) return exp;
+  const int32_t w0 = ((UHDM::constant *)l)->VpiSize();
+  if ((w0 <= 0) || (w0 >= 64) || (c->VpiSize() <= w0)) return exp;
+  bool invalid = false;
+  UHDM::ExprEval eval;
+  uint64_t v = eval.get_uvalue(invalid, c);
+  if (invalid) return exp;
+  v &= (((uint64_t)1) << w0) - 1;
+  UHDM::Serializer &s = compileDesign->getSerializer();
+  UHDM::constant *cut = s.MakeConstant();
+  cut->VpiValue("UINT:" + std::to_string(v));
+  cut->VpiDecompile(std::to_string(v));
+  cut->VpiSize(w0);
+  cut->VpiConstType(vpiUIntConst);
+  cut->VpiParent(pexpr);
+  fC->populateCoreMembers(operandId, operandId, cut);
+  return cut;
+}
+
 UHDM::any *CompileHelper::compileExpression(
     DesignComponent *component, const FileContent *fC, NodeId parent,
     CompileDesign *compileDesign, Reduce reduce, UHDM::any *pexpr,
@@ -2161,6 +2205,9 @@ UHDM::any *CompileHelper::compileExpression(
         UHDM::any *exp =
             compileExpression(component, fC, Expression, compileDesign, reduce,
                               operation, instance, muteErrors);
+        exp = concatOperandAtSelfWidth(component, fC, Expression, exp,
+                                       compileDesign, reduce, operation,
+                                       instance);
         if (exp) operands->push_back(exp);
         Expression = fC->Sibling(Expression);
       }
@@ -4187,7 +4234,9 @@ UHDM::any *CompileHelper::compileExpression(
             if (UHDM::any *exp = compileExpression(
                     component, fC, Expression, compileDesign, reduce, operation,
                     instance, muteErrors)) {
-              operands->push_back(exp);
+              operands->push_back(concatOperandAtSelfWidth(
+                  component, fC, Expression, exp, compileDesign, reduce,
+                  operation, instance));
             }
             Expression = fC->Sibling(Expression);
           }
