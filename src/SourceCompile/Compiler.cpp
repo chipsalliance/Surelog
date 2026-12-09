@@ -762,10 +762,12 @@ bool Compiler::addVhdlSvBind_() {
   // name; its instance stays an unresolved reference.
   requests.erase(std::remove_if(requests.begin(), requests.end(),
                                 [](const VhdlUhdmBuilder::SvRequest& r) {
-                                  if (isSvKeyword(r.module)) return true;
-                                  for (const auto& p : r.params)
-                                    if (isSvKeyword(p.first)) return true;
-                                  return false;
+                                  return isSvKeyword(r.module) ||
+                                         std::any_of(
+                                             r.params.begin(), r.params.end(),
+                                             [](const auto& p) {
+                                               return isSvKeyword(p.first);
+                                             });
                                 }),
                  requests.end());
   if (requests.empty()) return true;
