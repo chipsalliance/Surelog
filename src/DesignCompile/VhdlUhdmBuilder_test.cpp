@@ -1402,6 +1402,88 @@ end architecture;
   }
 }
 
+// A package body's declarations are its own (LRM 4.8): `use lits.all` does
+// not see them, built from source or restored from a precompiled library.
+// std_logic_1164's body declares `type MVL9plus is ('U', 'X', '0', ...)`;
+// leaked, `rst = '0'` compared with that literal instead of std_ulogic's.
+TEST(VhdlUhdmBuilder, BodyDeclarationsArePrivate) {
+  constexpr std::string_view kPackage = R"(
+library ieee;
+use ieee.std_logic_1164.all;
+package lits is
+  constant ONE : std_logic := '1';
+  function pass (x : std_logic) return std_logic;
+end package;
+package body lits is
+  type tri is ('0', '1', 'Z');
+  constant HIDDEN : tri := 'Z';
+  function pass (x : std_logic) return std_logic is
+  begin
+    if HIDDEN = 'Z' then
+      return x;
+    end if;
+    return '0';
+  end function;
+end package body;
+)";
+  auto top = [](std::string_view library) {
+    return StrCat(R"(
+library ieee;
+use ieee.std_logic_1164.all;
+)",
+                  "use ", library, R"(.lits.all;
+entity top is
+  port (a : in std_logic;
+        y : out std_logic);
+end entity;
+architecture rtl of top is
+begin
+  y <= pass(a) when a = '0' else ONE;
+end architecture;
+)");
+  };
+  // The literal `'0'` of the comparison in top.
+  auto zeroOf = [](const VhdlDesign& d) -> const any* {
+    const module_inst* m =
+        findNamed<module_inst>(d.get()->AllModules(), "work@top");
+    if (m == nullptr || m->Cont_assigns() == nullptr) return nullptr;
+    const any* found = nullptr;
+    std::function<void(const any*)> visit = [&](const any* x) {
+      if (const operation* op = any_cast<const operation*>(x)) {
+        if (op->VpiOpType() == vpiEqOp && op->Operands()->size() == 2)
+          found = op->Operands()->back();
+        else if (op->Operands())
+          for (const any* o : *op->Operands()) visit(o);
+      }
+    };
+    for (const cont_assign* ca : *m->Cont_assigns()) visit(ca->Rhs());
+    return found;
+  };
+
+  {
+    VhdlDesign d({{"lits.vhd", kPackage}, {"top.vhd", top("work")}});
+    ASSERT_NE(d.get(), nullptr);
+    EXPECT_EQ(d.errors(), 0u);
+    const any* zero = zeroOf(d);
+    ASSERT_NE(zero, nullptr);
+    EXPECT_NE(any_cast<const constant*>(zero), nullptr) << zero->UhdmType();
+  }
+
+  VhdlDesign lib({{"ieee/lits.vhd", kPackage}}, "library ieee ieee/*.vhd;\n");
+  ASSERT_NE(lib.get(), nullptr);
+  ASSERT_TRUE(fs::exists(lib.uhdm()));
+  VhdlDesign::Options options;
+  options.precompiledLibrary = "ieee";
+  options.precompiledUhdm = lib.uhdm();
+  VhdlDesign d({{"top.vhd", top("ieee")}}, {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(findNamed<package>(d.get()->AllPackages(), "lits"), nullptr);
+  const any* zero = zeroOf(d);
+  ASSERT_NE(zero, nullptr);
+  EXPECT_NE(any_cast<const constant*>(zero), nullptr) << zero->UhdmType();
+}
+
 // The IEEE library the build precompiles (PrecompileIEEE): numeric_std's
 // subprograms bind by the types of their actuals, with no IEEE source given.
 TEST(VhdlUhdmBuilder, PrecompiledIeee) {
