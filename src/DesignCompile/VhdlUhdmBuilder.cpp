@@ -100,6 +100,10 @@ struct VScope {
 
   void add(const std::string& name, const Sym& s) { syms[name].push_back(s); }
   const std::vector<Sym>* findAll(const std::string& name) const;
+  // Every declaration set of `name` visible from here, innermost first:
+  // findAll returns the first of them.
+  std::vector<const std::vector<Sym>*> findVisible(
+      const std::string& name) const;
   const Sym* find(const std::string& name) const {
     const std::vector<Sym>* v = findAll(name);
     return (v && !v->empty()) ? &v->front() : nullptr;
@@ -132,6 +136,22 @@ const std::vector<Sym>* VScope::findAll(const std::string& name) const {
     }
   }
   return nullptr;
+}
+
+std::vector<const std::vector<Sym>*> VScope::findVisible(
+    const std::string& name) const {
+  std::vector<const std::vector<Sym>*> sets;
+  for (const VScope* sc = this; sc; sc = sc->parent) {
+    auto it = sc->syms.find(name);
+    if (it != sc->syms.end() && !it->second.empty())
+      sets.push_back(&it->second);
+    for (PackageInfo* p : sc->used) {
+      auto pit = p->scope.syms.find(name);
+      if (pit != p->scope.syms.end() && !pit->second.empty())
+        sets.push_back(&pit->second);
+    }
+  }
+  return sets;
 }
 
 struct ArchInfo {
@@ -1744,25 +1764,43 @@ class VhdlUhdmBuilder::Impl {
     return unsupportedExpr(ad);
   }
 
-  const Sym* pickSubprogram(const std::vector<Sym>* syms, size_t nargs) {
+  // The subprogram a call of `nargs` arguments denotes among `syms`.  A
+  // subprogram overloads one of another signature in an enclosing scope
+  // or a used package instead of hiding it (LRM 4.5.2), so when `syms` is
+  // what the plain name finds from `sc` and has no match, every visible
+  // declaration of the name is searched: an architecture's `from_slv(x)`
+  // calling the package's `from_slv(x, w)` was bound to itself, and its
+  // evaluation recursed until the stack ran out (nvc's issue1171).  A
+  // selected name's candidates are only its own package's.
+  const Sym* pickSubprogram(const std::vector<Sym>* syms, size_t nargs,
+                            const std::string& name, const VScope& sc) {
     if (syms == nullptr) return nullptr;
     const Sym* first = nullptr;
-    for (const Sym& sy : *syms) {
-      if (sy.kind != Sym::Subprogram) continue;
-      if (first == nullptr) first = &sy;
-      size_t n = 0;
-      if (sy.formals)
-        for (VP::Interface_elementContext* ie : sy.formals->interface_element())
-          n += interfaceIds(ie).size();
-      if (n == nargs) return &sy;
-    }
+    auto match = [&](const std::vector<Sym>& set) -> const Sym* {
+      for (const Sym& sy : set) {
+        if (sy.kind != Sym::Subprogram) continue;
+        if (first == nullptr) first = &sy;
+        size_t n = 0;
+        if (sy.formals)
+          for (VP::Interface_elementContext* ie :
+               sy.formals->interface_element())
+            n += interfaceIds(ie).size();
+        if (n == nargs) return &sy;
+      }
+      return nullptr;
+    };
+    if (const Sym* sy = match(*syms)) return sy;
+    if (syms == sc.findAll(name))
+      for (const std::vector<Sym>* set : sc.findVisible(name))
+        if (set != syms)
+          if (const Sym* sy = match(*set)) return sy;
     return first;
   }
 
   expr* buildCall(const std::string& name, const std::vector<Sym>* syms,
                   VP::Association_listContext* al, Ctx* c, VScope& sc) {
     const size_t nargs = al ? al->association_element().size() : 0;
-    const Sym* sy = pickSubprogram(syms, nargs);
+    const Sym* sy = pickSubprogram(syms, nargs, name, sc);
     func_call* fc = loc(s.MakeFunc_call(), c);
     fc->VpiName(name);
     if (sy) fc->Function(any_cast<function*>(sy->obj));
@@ -2906,7 +2944,7 @@ class VhdlUhdmBuilder::Impl {
     VP::Association_listContext* al =
         i < chain.size() ? chain[i]->association_list() : nullptr;
     const size_t nargs = al ? al->association_element().size() : 0;
-    const Sym* sy = pickSubprogram(syms, nargs);
+    const Sym* sy = pickSubprogram(syms, nargs, id, sc);
     task_call* tc = loc(s.MakeTask_call(), pc);
     tc->VpiName(id);
     if (sy) tc->Task(any_cast<task*>(sy->obj));

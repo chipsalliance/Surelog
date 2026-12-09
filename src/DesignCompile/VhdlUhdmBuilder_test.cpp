@@ -790,6 +790,56 @@ end architecture;
   EXPECT_EQ(paramValue(t, "h"), 3);
 }
 
+TEST(VhdlUhdmBuilder, OverloadAcrossScopes) {
+  // An architecture's from_slv(x) overloads the package's from_slv(x, w)
+  // instead of hiding it: its call of the two-argument form is bound to
+  // the package's function, not to itself (nvc's issue1171).
+  VhdlDesign d({R"(
+package p is
+  function from_slv(x : bit_vector; w : integer) return bit_vector;
+end package;
+package body p is
+  function from_slv(x : bit_vector; w : integer) return bit_vector is
+  begin
+    return x(w - 1 downto 0);
+  end function;
+end package body;
+use work.p.all;
+entity t is
+  port (i : in bit_vector(7 downto 0); o : out bit_vector(3 downto 0));
+end entity;
+architecture rtl of t is
+  function from_slv(x : bit_vector) return bit_vector is
+  begin
+    return from_slv(x, 4);
+  end function;
+begin
+  o <= from_slv(i);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* t = d.get()->TopModules()->at(0);
+  const function* local = nullptr;
+  if (t->Task_funcs())
+    for (const task_func* tf : *t->Task_funcs())
+      if (tf->VpiName() == "from_slv") local = any_cast<const function*>(tf);
+  ASSERT_NE(local, nullptr);
+  const return_stmt* rs = any_cast<const return_stmt*>(local->Stmt());
+  if (rs == nullptr)
+    if (const begin* b = any_cast<const begin*>(local->Stmt()))
+      if (b->Stmts() && !b->Stmts()->empty())
+        rs = any_cast<const return_stmt*>(b->Stmts()->back());
+  ASSERT_NE(rs, nullptr);
+  const func_call* fc = any_cast<const func_call*>(rs->VpiCondition());
+  ASSERT_NE(fc, nullptr);
+  ASSERT_NE(fc->Function(), nullptr);
+  EXPECT_NE(fc->Function(), local);
+  ASSERT_NE(fc->Function()->VpiParent(), nullptr);
+  EXPECT_EQ(fc->Function()->VpiParent()->UhdmType(),
+            UHDM_OBJECT_TYPE::uhdmpackage);
+}
+
 TEST(VhdlUhdmBuilder, CaseRangeChoices) {
   // Range choices form one `inside` operation per alternative, low bound
   // first; t'low / t'high are values.
