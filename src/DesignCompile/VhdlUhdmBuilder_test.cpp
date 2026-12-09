@@ -570,6 +570,135 @@ endmodule
   EXPECT_EQ(paramValue(sv, "W"), 4);
 }
 
+TEST(VhdlUhdmBuilder, MixedVhdlInstantiatesUdp) {
+  // A Verilog UDP instantiated from VHDL: by component with positional
+  // ports, and by direct entity instantiation with named ports out of order.
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"mux.v", R"(
+primitive mux2 (y, s, a, b);
+  output y;
+  input s, a, b;
+  table
+    0 0 ? : 0;
+    0 1 ? : 1;
+    1 ? 0 : 0;
+    1 ? 1 : 1;
+  endtable
+endprimitive
+)"},
+                                                            {"top.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity top is
+  port (s, a, b : in std_logic; y1, y2 : out std_logic);
+end entity;
+architecture rtl of top is
+  component mux2 is
+    port (y : out std_logic; s, a, b : in std_logic);
+  end component;
+begin
+  u1 : mux2 port map (y1, s, a, b);
+  u2 : entity work.mux2 port map (b => b, a => a, y => y2, s => s);
+end architecture;
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  EXPECT_EQ(top->VpiFullName(), "work@top");
+  for (const VectorOfmodule_inst* v :
+       {d.get()->TopModules(), d.get()->AllModules()})
+    for (const module_inst* m : *v)
+      EXPECT_NE(m->VpiDefName(),
+                StrCat("work@", VhdlUhdmBuilder::kSvBindModule));
+  ASSERT_NE(top->Primitives(), nullptr);
+  ASSERT_EQ(top->Primitives()->size(), 2);
+  for (const primitive* p : *top->Primitives()) {
+    ASSERT_EQ(p->UhdmType(), uhdmudp);
+    EXPECT_EQ(p->VpiDefName(), "work@mux2");
+    EXPECT_EQ(p->VpiFullName(), StrCat("work@top.", p->VpiName()));
+    EXPECT_EQ(p->VpiParent(), top);
+    ASSERT_NE(p->Prim_terms(), nullptr);
+    ASSERT_EQ(p->Prim_terms()->size(), 4);
+    const std::string out = p->VpiName() == "u1" ? "y1" : "y2";
+    const std::vector<std::string> want{out, "s", "a", "b"};
+    for (int32_t i = 0; i < 4; ++i) {
+      const prim_term* pt = p->Prim_terms()->at(i);
+      EXPECT_EQ(pt->VpiTermIndex(), i);
+      EXPECT_EQ(pt->VpiDirection(), i == 0 ? vpiOutput : vpiInput);
+      ASSERT_NE(pt->Expr(), nullptr);
+      EXPECT_EQ(lower(pt->Expr()->VpiName()), want[i]);
+    }
+  }
+}
+
+TEST(VhdlUhdmBuilder, SlicesAndRangeChoices) {
+  // A slice of a record field and of an indexed element, and an aggregate
+  // with a range choice.
+  VhdlDesign d({R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity t is
+  port (i : in natural range 0 to 3;
+        y, z : out std_logic_vector(3 downto 0);
+        w : out std_logic_vector(7 downto 0));
+end entity;
+architecture rtl of t is
+  type rec_t is record f : std_logic_vector(15 downto 0); g : std_logic; end record;
+  type arr_t is array (0 to 3) of std_logic_vector(7 downto 0);
+  signal r : rec_t;
+  signal a : arr_t;
+begin
+  y <= r.f(3 downto 0);
+  z <= a(i)(3 downto 0);
+  w <= (7 downto 4 => '1', others => '0');
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* t = d.get()->TopModules()->at(0);
+  ASSERT_NE(t->Cont_assigns(), nullptr);
+  ASSERT_EQ(t->Cont_assigns()->size(), 3);
+
+  // r.f(3 downto 0): the path ends with a part_select of f.
+  const hier_path* hp =
+      any_cast<const hier_path*>(t->Cont_assigns()->at(0)->Rhs());
+  ASSERT_NE(hp, nullptr);
+  EXPECT_EQ(hp->VpiName(), "r.f(3 downto 0)");
+  ASSERT_EQ(hp->Path_elems()->size(), 2);
+  const part_select* f = any_cast<const part_select*>(hp->Path_elems()->at(1));
+  ASSERT_NE(f, nullptr);
+  EXPECT_EQ(f->VpiName(), "f");
+  EXPECT_EQ(f->VpiParent(), hp);
+  EXPECT_EQ(constValue(f->Left_range()), 3);
+  EXPECT_EQ(constValue(f->Right_range()), 0);
+
+  // a(i)(3 downto 0): a var_select over [i, 3 downto 0].
+  const var_select* vs =
+      any_cast<const var_select*>(t->Cont_assigns()->at(1)->Rhs());
+  ASSERT_NE(vs, nullptr);
+  EXPECT_EQ(vs->VpiName(), "a");
+  ASSERT_EQ(vs->Exprs()->size(), 2);
+  EXPECT_EQ(vs->Exprs()->at(0)->VpiName(), "i");
+  const part_select* ps = any_cast<const part_select*>(vs->Exprs()->at(1));
+  ASSERT_NE(ps, nullptr);
+  EXPECT_EQ(ps->VpiParent(), vs);
+  EXPECT_EQ(constValue(ps->Left_range()), 3);
+
+  // (7 downto 4 => '1', others => '0'): elements 4..7, then the default.
+  const operation* op =
+      any_cast<const operation*>(t->Cont_assigns()->at(2)->Rhs());
+  ASSERT_NE(op, nullptr);
+  EXPECT_EQ(op->VpiOpType(), vpiAssignmentPatternOp);
+  ASSERT_EQ(op->Operands()->size(), 5);
+  for (int i = 0; i < 4; ++i) {
+    const tagged_pattern* tp =
+        any_cast<const tagged_pattern*>(op->Operands()->at(i));
+    ASSERT_NE(tp, nullptr);
+    EXPECT_EQ(tp->VpiName(), std::to_string(4 + i));
+  }
+}
+
 TEST(VhdlUhdmBuilder, LiteralsAtTheLimits) {
   // Literals that do not fit are reported, never expanded or thrown on.
   VhdlDesign d(std::vector<std::string_view>{R"(

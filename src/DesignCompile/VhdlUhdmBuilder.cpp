@@ -1440,6 +1440,34 @@ class VhdlUhdmBuilder::Impl {
   }
 
   // An index or a named choice of an aggregate.
+  // The most elements a range choice is expanded to.
+  static constexpr int64_t kMaxRangeChoice = 1 << 16;
+
+  // The constant bounds of a range choice, if it has them and is not too big.
+  bool constantChoiceRange(VP::Discrete_rangeContext* dr, VScope& sc,
+                           int64_t& left, int64_t& right) {
+    // Only a range (`lo to hi`, `x'range`): a subtype name is no index set.
+    if (dr->range() == nullptr) return false;
+    std::vector<range*> rs;
+    if (!buildDiscreteRange(dr, sc, rs) || rs.size() != 1) return false;
+    if (!constValue(rs[0]->Left_expr(), left) ||
+        !constValue(rs[0]->Right_expr(), right))
+      return false;
+    const int64_t lo = std::min(left, right), hi = std::max(left, right);
+    return hi - lo < kMaxRangeChoice;
+  }
+
+  tagged_pattern* indexedPattern(Ctx* c, int64_t index, expr* value) {
+    tagged_pattern* tp = loc(s.MakeTagged_pattern(), c);
+    value->VpiParent(tp);
+    tp->Pattern(value);
+    integer_typespec* it = loc(s.MakeInteger_typespec(), c);
+    it->VpiParent(tp);
+    tp->VpiName(std::to_string(index));
+    tp->Typespec(refTs(it, tp));
+    return tp;
+  }
+
   tagged_pattern* taggedPattern(VP::ChoiceContext* ch, expr* value,
                                 VScope& sc) {
     tagged_pattern* tp = loc(s.MakeTagged_pattern(), ch);
@@ -1495,7 +1523,17 @@ class VhdlUhdmBuilder::Impl {
       }
       for (VP::ChoiceContext* ch : el->choices()->choice()) {
         if (ch->discrete_range() && choiceName(ch, sc) == nullptr) {
-          unsupported(ch, ErrorDefinition::UHDM_UNSUPPORTED_EXPR);
+          // `lo to hi => v`: one indexed element per position.
+          int64_t from = 0, to = 0;
+          if (!constantChoiceRange(ch->discrete_range(), sc, from, to)) {
+            unsupported(ch, ErrorDefinition::UHDM_UNSUPPORTED_EXPR);
+            continue;
+          }
+          // The value is built once; the other positions get copies.
+          expr* value = buildExpr(el->expression(), sc);
+          const int64_t lo = std::min(from, to), hi = std::max(from, to);
+          for (int64_t i = lo; i <= hi; ++i)
+            addOperand(op, indexedPattern(ch, i, i == lo ? value : dup(value)));
           continue;
         }
         addOperand(op, taggedPattern(ch, buildExpr(el->expression(), sc), sc));
@@ -1732,14 +1770,22 @@ class VhdlUhdmBuilder::Impl {
         }
         curTs = nullptr;
       } else if (VP::Name_slice_partContext* sl = part->name_slice_part()) {
-        if (!any_cast<ref_obj*>(cur)) {
+        hier_path* hp = any_cast<hier_path*>(cur);
+        // `.all` dereferences an access value: not a record field.
+        ref_obj* field =
+            hp ? any_cast<ref_obj*>(hp->Path_elems()->back()) : nullptr;
+        if (field && field->VpiName() == "all") field = nullptr, hp = nullptr;
+        const bool indexed = any_cast<bit_select*>(cur) != nullptr ||
+                             any_cast<var_select*>(cur) != nullptr;
+        if (!any_cast<ref_obj*>(cur) && field == nullptr && !indexed) {
           unsupported(part, ErrorDefinition::UHDM_UNSUPPORTED_EXPR);
           return cur;
         }
         part_select* ps = loc(s.MakePart_select(), part);
-        ps->VpiName(id);
-        ps->VpiFullName(sc.fullName + "." + id);
-        if (sy) ps->Actual_group(sy->obj);
+        const std::string psName = field ? std::string(field->VpiName()) : id;
+        ps->VpiName(psName);
+        ps->VpiFullName(sc.fullName + "." + psName);
+        if (sy && field == nullptr) ps->Actual_group(sy->obj);
         expr* l = foldedSimple(sl->explicit_range()->simple_expression(0), sc);
         expr* r = foldedSimple(sl->explicit_range()->simple_expression(1), sc);
         l->VpiParent(ps);
@@ -1748,7 +1794,34 @@ class VhdlUhdmBuilder::Impl {
         ps->Right_range(r);
         int64_t dl, dr;
         ps->VpiConstantSelect(constValue(l, dl) && constValue(r, dr));
-        cur = ps;
+        if (field) {
+          // r.f(hi downto lo): the path's last element becomes the slice.
+          ps->VpiParent(hp);
+          hp->Path_elems()->back() = ps;
+          VP::Explicit_rangeContext* er = sl->explicit_range();
+          hp->VpiName(StrCat(hp->VpiName(), "(",
+                             er->simple_expression(0)->getText(), " ",
+                             er->direction()->getText(), " ",
+                             er->simple_expression(1)->getText(), ")"));
+        } else if (indexed) {
+          // a(i)(hi downto lo): the slice is the select's last expression.
+          var_select* vs = loc(s.MakeVar_select(), part);
+          vs->VpiName(id);
+          vs->VpiFullName(sc.fullName + "." + id);
+          if (sy) vs->Actual_group(sy->obj);
+          VectorOfexpr* xs = s.MakeExprVec();
+          if (bit_select* prev = any_cast<bit_select*>(cur))
+            xs->push_back(prev->VpiIndex());
+          else
+            for (expr* x : *any_cast<var_select*>(cur)->Exprs())
+              xs->push_back(x);
+          xs->push_back(ps);
+          for (expr* x : *xs) x->VpiParent(vs);
+          vs->Exprs(xs);
+          cur = vs;
+        } else {
+          cur = ps;
+        }
         curTs = nullptr;
       } else if (part->suffix()) {
         const std::string field = idOf(part->suffix());
@@ -3273,18 +3346,24 @@ class VhdlUhdmBuilder::Impl {
       m_requests.push_back(std::move(r));
       return true;
     }
-    if (m_svInstances == nullptr || m_svBind == nullptr ||
-        m_svBind->Modules() == nullptr)
-      return false;
+    if (m_svInstances == nullptr || m_svBind == nullptr) return false;
     const std::string key = r.key();
     module_inst* sv = nullptr;
+    udp* prim = nullptr;
     auto [lo, hi] = m_svInstances->equal_range(key);
-    for (auto it = lo; it != hi && sv == nullptr; ++it) {
+    for (auto it = lo; it != hi && sv == nullptr && prim == nullptr; ++it) {
       if (m_svTaken.count(it->second)) continue;
-      for (module_inst* m : *m_svBind->Modules())
-        if (m->VpiName() == it->second) sv = m;
-      if (sv) m_svTaken.insert(it->second);
+      if (m_svBind->Modules())
+        for (module_inst* m : *m_svBind->Modules())
+          if (m->VpiName() == it->second) sv = m;
+      if (sv == nullptr && m_svBind->Primitives())
+        for (primitive* q : *m_svBind->Primitives())
+          if (q->UhdmType() == uhdmudp && q->VpiName() == it->second)
+            prim = static_cast<udp*>(q);
+      if (sv || prim) m_svTaken.insert(it->second);
     }
+    if (prim != nullptr)
+      return instantiateUdp(ci, prim, comp, f, label, sc, cont);
     // An undefined module is elaborated as work@<parent>::<name>.
     if (sv == nullptr || sv->VpiDefName().find("::") != std::string::npos)
       return false;
@@ -3321,6 +3400,54 @@ class VhdlUhdmBuilder::Impl {
     }
     loc(sv, ci);
     addModule(cont, sv);
+    return true;
+  }
+
+  // A user-defined primitive: its terminals are its header's ports, in order,
+  // the output first (LRM 29.3).
+  template <class C>
+  bool instantiateUdp(VP::Component_instantiation_statementContext* ci,
+                      udp* prim, VP::Component_declarationContext* comp,
+                      const Formals& f, const std::string& label, VScope& sc,
+                      C* cont) {
+    const udp_defn* def = prim->Udp_defn();
+    if (def == nullptr || def->Io_decls() == nullptr) return false;
+    std::vector<std::string> terms;
+    for (const io_decl* io : *def->Io_decls())
+      terms.push_back(lower(io->VpiName()));
+    prim->VpiName(label);
+    prim->VpiFullName(sc.fullName + "." + label);
+    VectorOfprim_term* pts = s.MakePrim_termVec();
+    if (ci->port_map_aspect()) {
+      const std::vector<std::string>& formals = comp ? f.ports : terms;
+      for (auto& [formal, ae] :
+           associate(ci->port_map_aspect()->association_list(), formals)) {
+        auto it = std::find(terms.begin(), terms.end(), formal);
+        if (it == terms.end()) {
+          unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+          continue;
+        }
+        expr* x = buildActual(ae->actual_part(), sc);
+        if (x == nullptr) continue;  // open
+        prim_term* pt = loc(s.MakePrim_term(), ae);
+        const int32_t index = static_cast<int32_t>(it - terms.begin());
+        pt->VpiTermIndex(index);
+        pt->VpiDirection(index == 0 ? vpiOutput : vpiInput);
+        pt->VpiParent(prim);
+        x->VpiParent(pt);
+        pt->Expr(x);
+        pts->push_back(pt);
+      }
+    }
+    std::sort(pts->begin(), pts->end(),
+              [](const prim_term* a, const prim_term* b) {
+                return a->VpiTermIndex() < b->VpiTermIndex();
+              });
+    prim->Prim_terms(pts);
+    loc(prim, ci);
+    prim->VpiParent(cont);
+    if (cont->Primitives() == nullptr) cont->Primitives(s.MakePrimitiveVec());
+    cont->Primitives()->push_back(prim);
     return true;
   }
 
