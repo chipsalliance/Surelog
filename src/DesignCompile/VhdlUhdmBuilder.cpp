@@ -1625,6 +1625,22 @@ class VhdlUhdmBuilder::Impl {
   expr* buildActual(VP::Actual_partContext* ap, VScope& sc) {
     if (ap == nullptr) return nullptr;
     if (ap->name()) {
+      // t(x) with t a type: a type conversion, as anywhere else (#4408).
+      const std::string id = typeMarkName(ap->name());
+      typespec* ts = nullptr;
+      if (const std::vector<Sym>* syms = sc.findAll(id)) {
+        for (const Sym& sy : *syms)
+          if (sy.kind == Sym::Type) ts = sy.ts;
+      } else {
+        ts = builtinType(id);
+      }
+      if (ts != nullptr) {
+        operation* op = makeOp(vpiCastOp, ap);
+        op->Typespec(refTs(ts, op));
+        if (expr* x = buildDesignator(ap->actual_designator(), sc))
+          addOperand(op, x);
+        return op;
+      }
       // f(x): a conversion function applied to the actual.
       func_call* fc = loc(s.MakeFunc_call(), ap);
       fc->VpiName(typeMarkName(ap->name()));
