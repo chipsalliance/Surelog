@@ -220,17 +220,21 @@ class VhdlUhdmBuilder::Impl {
   bool isLibrary(const std::string& name) const {
     return m_libraries.count(name) != 0;
   }
-  // The library of the package being built, while one is.
+  // The library and name of the package being built, while one is.
   std::string m_unitLibrary;
+  std::string m_unitPackage;
 
   // std_logic_1164 and numeric_std declare the logic types the builder
   // predefines (std_ulogic, std_logic, their vectors, signed, unsigned).
   // When those packages are analyzed into `ieee`, a declaration of one of
   // them is the predefined type: the design and the packages' own
   // subprograms then share one typespec, and the enumeration literals
-  // stay the folded '0' / '1' / 'X' / 'Z'.
+  // stay the folded '0' / '1' / 'X' / 'Z'.  (numeric_bit's UNSIGNED and
+  // SIGNED are arrays of BIT: they keep their own declaration.)
   bool registerIeeeBuiltin(const std::string& name, VScope& sc) {
-    if (m_unitLibrary != "ieee") return false;
+    if (m_unitLibrary != "ieee" ||
+        (m_unitPackage != "std_logic_1164" && m_unitPackage != "numeric_std"))
+      return false;
     if (name != "std_ulogic" && name != "std_logic" && !isLogicVector(name))
       return false;
     Sym sy;
@@ -4094,9 +4098,11 @@ class VhdlUhdmBuilder::Impl {
     VectorOftask_func* savedTf = m_unitTaskFuncs;
     any* savedObj = m_unitObj;
     const std::string savedLibrary = m_unitLibrary;
+    const std::string savedPackage = m_unitPackage;
     m_file = p.file;
     m_fileId = p.fileId;
     m_unitLibrary = p.library;
+    m_unitPackage = p.name;
 
     package* pk = loc(s.MakePackage(), p.decl);
     pk->VpiName(p.name);
@@ -4145,6 +4151,7 @@ class VhdlUhdmBuilder::Impl {
     m_unitTaskFuncs = savedTf;
     m_unitObj = savedObj;
     m_unitLibrary = savedLibrary;
+    m_unitPackage = savedPackage;
     p.building = false;
     p.built = true;
   }
