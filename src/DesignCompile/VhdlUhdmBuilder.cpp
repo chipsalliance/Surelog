@@ -2085,6 +2085,41 @@ class VhdlUhdmBuilder::Impl {
   }
 
   // The object of a VHDL signal / port: a net of the class of its type.
+  // The type a SIGNAL or PORT of a range-constrained integer subtype is
+  // given: the vector of the fewest bits covering its range, as VHDL
+  // synthesis does (`natural range 0 to 3` is `logic [1:0]`; a range that
+  // reaches below 0 is signed, in two's complement).  An SV module
+  // instantiating the entity then sees the port width every VHDL
+  // synthesis tool gives it (#4406).  Unconstrained integer, natural and
+  // positive, and a range with a bound that does not fold, stay 32-bit.
+  // Only the object is resized: its symbol keeps the integer subtype,
+  // whose range the 'high / 'low / 'range attributes read.
+  typespec* intRangeAsVector(typespec* ts, Ctx* c) {
+    if (any_cast<int_typespec*>(ts) == nullptr) return ts;
+    int64_t l = 0, r = 0;
+    if (!rangeBounds(ts, l, r)) return ts;
+    const int64_t lo = std::min(l, r), hi = std::max(l, r);
+    int width = 1;
+    if (lo >= 0) {
+      while (width < 63 && (hi >> width) != 0) ++width;
+    } else {
+      // Two's complement: [-2^(w-1), 2^(w-1)-1] must cover [lo, hi].
+      while (width < 64 && (lo < -(int64_t{1} << (width - 1)) ||
+                            hi > (int64_t{1} << (width - 1)) - 1))
+        ++width;
+    }
+    logic_typespec* t = loc(s.MakeLogic_typespec(), c);
+    t->VpiName(ts->VpiName());
+    t->VpiVector(true);
+    t->VpiSigned(lo < 0);
+    range* rg = makeRange(intConst(width - 1, c), intConst(0, c), c);
+    rg->VpiParent(t);
+    VectorOfrange* rs = s.MakeRangeVec();
+    rs->push_back(rg);
+    t->Ranges(rs);
+    return t;
+  }
+
   any* makeNet(const std::string& name, typespec* ts, Ctx* c, VScope& sc) {
     auto fill = [&](auto* n) {
       loc(n, c);
@@ -3212,9 +3247,10 @@ class VhdlUhdmBuilder::Impl {
                            C* cont) {
     if (VP::Signal_declarationContext* sd = it->signal_declaration()) {
       typespec* ts = buildSubtype(sd->subtype_indication(), sc);
+      typespec* nts = intRangeAsVector(ts, sd->subtype_indication());
       for (VP::IdentifierContext* id : sd->identifier_list()->identifier()) {
         const std::string name = idOf(id);
-        any* n = makeNet(name, ts, id, sc);
+        any* n = makeNet(name, nts, id, sc);
         addNet(cont, n);
         Sym sy;
         sy.obj = n;
@@ -3909,6 +3945,7 @@ class VhdlUhdmBuilder::Impl {
           continue;
         }
         typespec* ts = buildInterfaceType(sd->interface_type_indication(), sc);
+        typespec* nts = intRangeAsVector(ts, sd->interface_type_indication());
         int dir = vpiInput;
         int mode = vhpiInMode;
         if (VP::Signal_modeContext* sm = sd->signal_mode()) {
@@ -3924,7 +3961,7 @@ class VhdlUhdmBuilder::Impl {
         }
         for (VP::IdentifierContext* id : sd->identifier_list()->identifier()) {
           const std::string pname = idOf(id);
-          any* n = makeNet(pname, ts, id, sc);
+          any* n = makeNet(pname, nts, id, sc);
           addNet(m, n);
           Sym sy;
           sy.obj = n;
@@ -3934,7 +3971,7 @@ class VhdlUhdmBuilder::Impl {
           pt->VpiName(pname);
           pt->VpiDirection(dir);
           pt->VhpiModeP(mode);
-          if (ts) pt->Typespec(refTs(ts, pt));
+          if (nts) pt->Typespec(refTs(nts, pt));
           ref_obj* lc = refTo(pname, &sy, id, sc);
           lc->VpiParent(pt);
           pt->Low_conn(lc);
