@@ -1753,6 +1753,69 @@ end architecture;
   EXPECT_GT(g.errors(), 0u);
 }
 
+// Individual association (LRM 6.5.7.1): a vector port associated piece by
+// piece is connected to the concatenation of the actuals, from the port's
+// left bound to its right one, whatever the order they are written in.
+TEST(VhdlUhdmBuilder, PartialPortAssociation) {
+  constexpr std::string_view kLeaf = R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity leaf is
+  port (bus_i : in  std_logic_vector(3 downto 0);
+        up_i  : in  std_logic_vector(0 to 3);
+        bus_o : out std_logic_vector(3 downto 0));
+end entity;
+architecture rtl of leaf is
+begin
+  bus_o <= bus_i and up_i;
+end architecture;
+)";
+  auto top = [](std::string_view map) {
+    return StrCat(R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity top is
+  port (a, b : in std_logic; c : in std_logic_vector(1 downto 0);
+        p, q : out std_logic; r : out std_logic_vector(1 downto 0));
+end entity;
+architecture rtl of top is
+begin
+  u0 : entity work.leaf port map ()",
+                  map, R"();
+end architecture;
+)");
+  };
+  const std::string good =
+      top("bus_i(0) => a, bus_i(3) => b, bus_i(2 downto 1) => c, "
+          "up_i(3) => b, up_i(1 to 2) => c, up_i(0) => a, "
+          "bus_o(3) => p, bus_o(0) => q, bus_o(2 downto 1) => r");
+  VhdlDesign d(std::vector<std::string_view>{kLeaf, good});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* u0 = d.get()->TopModules()->at(0)->Modules()->at(0);
+  auto pieces = [&](std::string_view name) {
+    std::string out;
+    const port* p = findNamed<port>(u0->Ports(), name);
+    const operation* op =
+        p ? any_cast<const operation*>(p->High_conn()) : nullptr;
+    if (op == nullptr || op->VpiOpType() != vpiConcatOp) return out;
+    for (const any* o : *op->Operands()) out += StrCat(o->VpiName(), " ");
+    return out;
+  };
+  EXPECT_EQ(pieces("bus_i"), "b c a ");  // 3, 2 downto 1, 0
+  EXPECT_EQ(pieces("up_i"), "a c b ");   // 0, 1 to 2, 3
+  EXPECT_EQ(pieces("bus_o"), "p r q ");
+
+  // Bit 1 of bus_i is left out: not a whole port.
+  const std::string gap =
+      top("bus_i(0) => a, bus_i(3) => b, bus_i(2) => a, up_i => c & c, "
+          "bus_o(3) => p, bus_o(0) => q, bus_o(2 downto 1) => r");
+  VhdlDesign g(std::vector<std::string_view>{kLeaf, gap});
+  ASSERT_NE(g.get(), nullptr);
+  EXPECT_GT(g.errors(), 0u);
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A type generic is not modelled yet: reported, not dropped silently.
   VhdlDesign d(std::vector<std::string_view>{R"(
