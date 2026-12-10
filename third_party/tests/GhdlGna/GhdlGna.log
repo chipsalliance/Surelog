@@ -466,14 +466,11 @@ Processing: -cd gna/bug0109 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug0109 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug0109/repro.vhdl:15: Unsupported statement "packagemy_pkgisnewwork.my_pkg_gengenericmap(el_type=>bit);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug0109/repro.vhdl:2:2: Unsupported data type "generic(typeel_type);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug0109/repro.vhdl:2:11: Unsupported data type "typeel_type".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug0109/repro.vhdl:4:45: Unsupported data type "el_type".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug0109/repro.vhdl:24:29: Unsupported data type "sfixed".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug0109/repro.vhdl:30:20: Unsupported data type "sfixed(3downto-3)".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 5
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug011 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm phonybench.vhdl -l phonybench.vhdl.log
@@ -762,10 +759,9 @@ Processing: -cd gna/bug0130 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug0130 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm word_generic_pkg.vhdl -l word_generic_pkg.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug0130/word_generic_pkg.vhdl:3:3: Unsupported data type "generic(length:natural:=32);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug0131 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm foo.vhdl -l foo.vhdl.log
@@ -2783,41 +2779,33 @@ Processing: -cd gna/bug053 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm 
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug054 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gen1.vhdl -l gen1.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug054/gen1.vhdl:2:2: Unsupported data type "generic(v:natural);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug054/gen1.vhdl:15:2: Unsupported data type "generic(packagepkgisnewwork.gen1genericmap(<>));".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 0
+[   NOTE] : 0
+Processing: -cd gna/bug054 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gen2.vhdl -l gen2.vhdl.log
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug054/gen2.vhdl:30:43: Unsupported statement "work.pkg1".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug054/gen2.vhdl:15:11: Unsupported data type "packagepkgisnewwork.gen1genericmap(<>)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd gna/bug054 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gen2.vhdl -l gen2.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug054/gen2.vhdl:29: Unsupported statement "packagepkg1isnewwork.gen1;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug054/gen2.vhdl:30: Unsupported statement "packagepkg2isnewwork.gen2genericmap(work.pkg1);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug054/gen2.vhdl:2:2: Unsupported data type "generic(v:natural:=5);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug054/gen2.vhdl:15:2: Unsupported data type "generic(packagepkgisnewwork.gen1genericmap(<>));".
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 4
-[WARNING] : 0
-[   NOTE] : 0
 Processing: -cd gna/bug054 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gen3.vhdl -l gen3.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug054/gen3.vhdl:29: Unsupported statement "packagepkg1isnewwork.gen1;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug054/gen3.vhdl:30: Unsupported statement "packagepkg2isnewwork.gen2genericmap(pkg1);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug054/gen3.vhdl:2:2: Unsupported data type "generic(v:natural:=5);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug054/gen3.vhdl:15:2: Unsupported data type "generic(packagepkgisnewwork.gen1genericmap(<>));".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug054/gen3.vhdl:30:43: Unsupported statement "pkg1".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug054/gen3.vhdl:15:11: Unsupported data type "packagepkgisnewwork.gen1genericmap(<>)".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 4
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug054 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gen4.vhdl -l gen4.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug054/gen4.vhdl:29: Unsupported statement "packagepkg1isnewwork.gen1;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug054/gen4.vhdl:30: Unsupported statement "packagepkg2isnewwork.gen2genericmap(work.pkg1);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug054/gen4.vhdl:2:2: Unsupported data type "generic(v:natural:=5);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug054/gen4.vhdl:15:2: Unsupported data type "generic(packagepkgisnewwork.gen1genericmap(<>));".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug054/gen4.vhdl:30:43: Unsupported statement "work.pkg1".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug054/gen4.vhdl:15:11: Unsupported data type "packagepkgisnewwork.gen1genericmap(<>)".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 4
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug055 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gen1-body.vhdl -l gen1-body.vhdl.log
@@ -2827,10 +2815,9 @@ Processing: -cd gna/bug055 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm 
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug055 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gen1.vhdl -l gen1.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug055/gen1.vhdl:2:2: Unsupported data type "generic(v:natural:=5);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug055 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gen2-body.vhdl -l gen2-body.vhdl.log
@@ -2840,10 +2827,9 @@ Processing: -cd gna/bug055 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm 
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug055 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gen2.vhdl -l gen2.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug055/gen2.vhdl:2:2: Unsupported data type "generic(packagepkgisnewwork.gen1genericmap(<>));".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug055 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg1.vhdl -l pkg1.vhdl.log
@@ -2874,42 +2860,34 @@ Processing: -cd gna/bug055 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm 
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug056 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug056/tb.vhdl:2:2: Unsupported data type "generic(c:natural);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug056/tb.vhdl:18:2: Unsupported statement "packagepisnewwork.pkggenericmap(c=>3);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug056 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb2.vhdl -l tb2.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug056/tb2.vhdl:2:2: Unsupported data type "generic(c:natural);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug056/tb2.vhdl:20:2: Unsupported statement "packagepisnewwork.pkg2genericmap(c=>3);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug056 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb3.vhdl -l tb3.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug056/tb3.vhdl:2:2: Unsupported data type "generic(c:natural);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug056/tb3.vhdl:11:2: Unsupported statement "packagepisnewwork.pkg3genericmap(c=>3);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug056 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb3_err.vhdl -l tb3_err.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug056/tb3_err.vhdl:2:2: Unsupported data type "generic(c:natural);".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug056/tb3_err.vhdl:11:2: Unsupported statement "packagepisnewwork.pkggenericmap(c=>3);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug057 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug057/tb.vhdl:2:2: Unsupported data type "generic(c:natural);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug057 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb2.vhdl -l tb2.vhdl.log
@@ -2921,19 +2899,15 @@ Processing: -cd gna/bug057 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm 
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug058 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug058/tb.vhdl:2:2: Unsupported data type "generic(typet;c:natural);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug058/tb.vhdl:10:17: Unsupported data type "t".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug058 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb1.vhdl -l tb1.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug058/tb1.vhdl:2:2: Unsupported data type "generic(typet;c:t);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug058/tb1.vhdl:9:20: Unsupported data type "t".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug058 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb2.vhdl -l tb2.vhdl.log
@@ -2951,10 +2925,9 @@ Processing: -cd gna/bug059 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm 
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug059 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb1.vhdl -l tb1.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug059/tb1.vhdl:2:2: Unsupported data type "generic(c:natural);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug06 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
@@ -2979,13 +2952,9 @@ Processing: -cd gna/bug060 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm 
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug060 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm corelib_List.v08.vhdl -l corelib_List.v08.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug060/corelib_List.v08.vhdl:33:1: Unsupported data type "generic(typeELEMENT_TYPE;InitialMasterListSize:POSITIVE:=...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug060/corelib_List.v08.vhdl:41:50: Unsupported data type "ELEMENT_TYPE".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug060/corelib_List.v08.vhdl:44:17: Unsupported data type "protectedprocedureInit;procedureAppend(Value:ELEMENT_TYPE...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug060/corelib_List.v08.vhdl:76:17: Unsupported data type "protectedbodysubtypeT_ChunkisELEMENT_ARRAY;typeP_Chunkisa...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 4
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug061 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm datastructure.vhdl -l datastructure.vhdl.log
@@ -3015,15 +2984,9 @@ Processing: -cd gna/bug061 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm 
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug061 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm dictp08.vhdl -l dictp08.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug061/dictp08.vhdl:8:2: Unsupported data type "generic(typeKEY_TYPE;typeVALUE_TYPE;functionto_hash(d:inK...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug061/dictp08.vhdl:16:18: Unsupported data type "protectedprocedureSet(constantkey:inKEY_TYPE;constantdata...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug061/dictp08.vhdl:38:21: Unsupported data type "accessKEY_TYPE".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug061/dictp08.vhdl:39:21: Unsupported data type "accessVALUE_TYPE".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug061/dictp08.vhdl:42:18: Unsupported data type "protectedbodytypet_entry;typet_entry_ptrisaccesst_entry;t...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug061/dictp08.vhdl:182:29: Unsupported data type "PT_DICT".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 6
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug061 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test_dict.vhdl -l test_dict.vhdl.log
@@ -3054,19 +3017,17 @@ Processing: -cd gna/bug063 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm 
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug064 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug064/repro.vhdl:2:2: Unsupported data type "generic(typet);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug064/repro.vhdl:15:2: Unsupported statement "packagepkgisnewwork.gen(t=>t_data_vector);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug064/repro.vhdl:2:11: Unsupported data type "typet".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug065 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug065/repro.vhdl:2:2: Unsupported data type "generic(typet);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug065/repro.vhdl:15:2: Unsupported statement "packagepkgisnewwork.gengenericmap(t=>t_data_vector);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug065/repro.vhdl:2:11: Unsupported data type "typet".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug066 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
@@ -4653,10 +4614,9 @@ Processing: -cd gna/issue107 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue107 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm testpkg.vhdl -l testpkg.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue107/testpkg.vhdl:3:2: Unsupported data type "generic(G_TEST:positive:=8);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1120 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
@@ -4854,10 +4814,9 @@ Processing: -cd gna/issue1228 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1229 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg.vhdl -l pkg.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1229/pkg.vhdl:2:2: Unsupported data type "generic(N:integer:=2);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1229 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
@@ -4893,18 +4852,15 @@ Processing: -cd gna/issue1240 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1246 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg_a.vhdl -l pkg_a.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1246/pkg_a.vhdl:3:1: Unsupported data type "generic(A:integer:=1);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1246/pkg_a.vhdl:9:1: Unsupported statement "packagepkgBisnewwork.pkg_Bgenericmap(B=>A+1);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1246 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg_b.vhdl -l pkg_b.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1246/pkg_b.vhdl:2:1: Unsupported data type "generic(B:integer:=2);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1246 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
@@ -4993,10 +4949,9 @@ Processing: -cd gna/issue1262 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1262 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg_slv.vhdl -l pkg_slv.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1262/pkg_slv.vhdl:5:1: Unsupported data type "generic(N:integer);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1262 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
@@ -6801,13 +6756,9 @@ Processing: -cd gna/issue1715 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1717 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm package.vhdl -l package.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1717/package.vhdl:2:2: Unsupported data type "generic(typeg_element_t);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1717/package.vhdl:5:21: Unsupported data type "accessg_element_t".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1717/package.vhdl:7:17: Unsupported data type "protectedimpurefunctionpullreturng_element_t;endprotected".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1717/package.vhdl:17:17: Unsupported data type "protectedbodytypelist_obj_t;typelistp_tisaccesslist_obj_t...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 4
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1718 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
@@ -6889,8 +6840,8 @@ Processing: -cd gna/issue1724 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1726 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm orig.vhdl -l orig.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1726/orig.vhdl:11: Unsupported statement "packagemy_pkg_intisnewwork.my_gpkggenericmap(data_t=>inte...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1726/orig.vhdl:2:2: Unsupported data type "generic(typedata_t;c_default:data_t);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1726/orig.vhdl:3:4: Unsupported data type "typedata_t".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1726/orig.vhdl:4:16: Unsupported data type "data_t".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1726/orig.vhdl:6:24: Unsupported data type "data_t".
 [  FATAL] : 0
 [ SYNTAX] : 0
@@ -6898,8 +6849,8 @@ Processing: -cd gna/issue1726 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1726 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1726/repro.vhdl:10: Unsupported statement "packagemy_pkg_intisnewwork.my_gpkggenericmap(data_t=>inte...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1726/repro.vhdl:2:2: Unsupported data type "generic(typedata_t;c_default:data_t);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1726/repro.vhdl:3:4: Unsupported data type "typedata_t".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1726/repro.vhdl:4:16: Unsupported data type "data_t".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1726/repro.vhdl:6:24: Unsupported data type "data_t".
 [  FATAL] : 0
 [ SYNTAX] : 0
@@ -7573,11 +7524,9 @@ Processing: -cd gna/issue1935 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1943 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1943/ent.vhdl:13: Unsupported statement "packagesome_package_instanceisnewwork.some_generic_packag...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1943/ent.vhdl:5:4: Unsupported data type "generic(some_param:natural);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1953 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm myentity.vhdl -l myentity.vhdl.log
@@ -7796,11 +7745,10 @@ Processing: -cd gna/issue1980 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue199 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue199/repro.vhdl:16: Unsupported statement "packagemy_pkgisnewwork.genpkggenericmap(match=>"=");".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue199/repro.vhdl:5:2: Unsupported data type "generic(functionmatch(l,R:integer)returnboolean);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue199/repro.vhdl:5:11: Unsupported data type "functionmatch(l,R:integer)returnboolean".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1992 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug.vhdl -l bug.vhdl.log
@@ -7905,20 +7853,16 @@ Processing: -cd gna/issue2006 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue201 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue201/repro.vhdl:2:2: Unsupported data type "generic(typet);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue201/repro.vhdl:12:2: Unsupported statement "packagepkgisnewwork.gengenericmap(t=>t_data_vector(31down...".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue201/repro.vhdl:2:11: Unsupported data type "typet".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue202 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ScoreboardGenericPkg.vhd -l ScoreboardGenericPkg.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue202/ScoreboardGenericPkg.vhd:72:2: Unsupported data type "generic(typeExpectedType;typeActualType;functionMatch(Act...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue202/ScoreboardGenericPkg.vhd:95:26: Unsupported data type "protectedprocedurePush(Item:inExpectedType);endprotectedS...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue202/ScoreboardGenericPkg.vhd:113:26: Unsupported data type "protectedbodyprocedurePush(Item:inExpectedType)isbeginnul...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue202 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
@@ -7938,21 +7882,15 @@ Processing: -cd gna/issue202 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2026 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2026/repro1.vhdl:14: Unsupported statement "packagetest_constrained_pkgisnewwork.test_constrained_gen...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2026/repro1.vhdl:10:4: Unsupported data type "generic(BV_WIDTH:positive);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2026/repro1.vhdl:24:17: Unsupported data type "bv_subrec_t".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2026 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test_tb.vhdl -l test_tb.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2026/test_tb.vhdl:21: Unsupported statement "packagetest_constrained_pkgisnewwork.test_constrained_gen...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2026/test_tb.vhdl:13:4: Unsupported data type "generic(BV_WIDTH:positive);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2026/test_tb.vhdl:47:17: Unsupported data type "bv_subrec_t".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2031 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm entity.vhdl -l entity.vhdl.log
@@ -7968,12 +7906,9 @@ Processing: -cd gna/issue2031 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2038 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm generic_stack_pkg.vhdl -l generic_stack_pkg.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2038/generic_stack_pkg.vhdl:3:2: Unsupported data type "generic(typedatatype);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2038/generic_stack_pkg.vhdl:6:16: Unsupported data type "protectedprocedurepush(data:indatatype);impurefunctionpop...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2038/generic_stack_pkg.vhdl:14:16: Unsupported data type "protectedbodytypeitem;typeptrisaccessitem;typeitemisrecor...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2038 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm modulator.vhdl -l modulator.vhdl.log
@@ -8005,11 +7940,9 @@ Processing: -cd gna/issue2038 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue204 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue204/repro.vhdl:2:2: Unsupported data type "generic(typeElementType;typeArrayofElementType;functionar...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue204/repro.vhdl:13:32: Unsupported data type "ElementType".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2048 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm icache.vhdl -l icache.vhdl.log
@@ -8025,19 +7958,20 @@ Processing: -cd gna/issue2048 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue205 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue205/repro.vhdl:2:2: Unsupported data type "generic(typeElementType;function"<"(L:ElementType;R:Eleme...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue205 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue205/repro1.vhdl:17: Unsupported statement "packagemysortisnewwork.SortListGenericPkggenericmap(natur...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue205/repro1.vhdl:2:2: Unsupported data type "generic(typeElementType;function"<"(L:ElementType;R:Eleme...".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue205/repro1.vhdl:17:59: Unsupported statement "natural".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue205/repro1.vhdl:3:4: Unsupported data type "typeElementType".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue205/repro1.vhdl:4:4: Unsupported data type "function"<"(L:ElementType;R:ElementType)returnboolean".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue205/repro1.vhdl:5:4: Unsupported data type "function"<="(L:ElementType;R:ElementType)returnboolean".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue205/repro1.vhdl:11:21: Unsupported data type "ElementType".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 5
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2050 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test_pkg.vhdl -l test_pkg.vhdl.log
@@ -8290,26 +8224,22 @@ Processing: -cd gna/issue2070 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [   NOTE] : 0
 Processing: -cd gna/issue2070 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm crash29.vhdl -l crash29.vhdl.log
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2070/crash29.vhdl:4:4: Unsupported statement "architecturebeha0ofbisbeginendbeha0;".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2070/crash29.vhdl:3:56: Unsupported data type "generic(packagegisnewwgenericmap(<>));".
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 2
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd gna/issue2070 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm crash29_1.vhdl -l crash29_1.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2070/crash29_1.vhdl:2:2: Unsupported data type "generic(packagegisnewwgenericmap(<>));".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd gna/issue2070 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm crash29_2.vhdl -l crash29_2.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2070/crash29_2.vhdl:25: Unsupported statement "architecturebeha0ofbisbeginendbeha0;".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2070/crash29_2.vhdl:11:2: Unsupported data type "generic(packagegisnewwgenericmap(<>));".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2070/crash29_2.vhdl:5:22: Unsupported data type "l".
+Processing: -cd gna/issue2070 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm crash29_1.vhdl -l crash29_1.vhdl.log
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 0
+[WARNING] : 0
+[   NOTE] : 0
+Processing: -cd gna/issue2070 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm crash29_2.vhdl -l crash29_2.vhdl.log
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2070/crash29_2.vhdl:25: Unsupported statement "architecturebeha0ofbisbeginendbeha0;".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2070 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm crash3.vhdl -l crash3.vhdl.log
@@ -8321,11 +8251,10 @@ Processing: -cd gna/issue2070 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2070 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm crash30.vhdl -l crash30.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2070/crash30.vhdl:3:149: Unsupported statement "packagegisnewn;".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2070/crash30.vhdl:3:20: Unsupported data type "generic(packagegisnewwgenericmap(<>));".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2070/crash30.vhdl:3:202: Unsupported statement "architecturebeha0ofbisbeginendbeha0;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2070 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm crash31.vhdl -l crash31.vhdl.log
@@ -8478,10 +8407,9 @@ Processing: -cd gna/issue2070 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2070 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm crash48.vhdl -l crash48.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2070/crash48.vhdl:1:29: Unsupported data type "generic(packagegisnewIgenericmap(<>));".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2070 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm crash49.vhdl -l crash49.vhdl.log
@@ -8962,12 +8890,11 @@ Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm attr12.vhdl -l attr12.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/attr12.vhdl:3:256: Unsupported statement "packagepkg0isnewwork.gen0;".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/attr12.vhdl:2: Unsupported data type "generic(v:natural:=0);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/attr12.vhdl:3:74: Unsupported data type "generic(packagepkgisnewwork.gen0genericmap(<>));".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/attr12.vhdl:3:325: Unsupported statement "work.pkg0".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/attr12.vhdl:3:82: Unsupported data type "packagepkgisnewwork.gen0genericmap(<>)".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm attr13.vhdl -l attr13.vhdl.log
@@ -9067,12 +8994,11 @@ Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm attr25.vhdl -l attr25.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/attr25.vhdl:4:221: Unsupported statement "packagepkg0isnewwork.gen0;".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/attr25.vhdl:2: Unsupported data type "generic(v:natural:=0);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/attr25.vhdl:4:39: Unsupported data type "generic(packagepkgisnewwork.gen0genericmap(<>));".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/attr25.vhdl:4:290: Unsupported statement "work.pkg0".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/attr25.vhdl:4:47: Unsupported data type "packagepkgisnewwork.gen0genericmap(<>)".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm attr26.vhdl -l attr26.vhdl.log
@@ -9189,38 +9115,31 @@ Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm func1.vhdl -l func1.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/func1.vhdl:3:176: Unsupported statement "packagegisnewn;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/func1.vhdl:4:4: Unsupported statement "architecturebehavofbisbeginendbehav;".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/func1.vhdl:2: Unsupported data type "generic(v:natural:=0);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/func1.vhdl:3:72: Unsupported data type "generic(packagegisnewngenericmap(<>));".
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 4
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm func2.vhdl -l func2.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/func2.vhdl:22: Unsupported statement "packagegisnewn;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/func2.vhdl:27: Unsupported statement "architecturebehavofbisbeginendbehav;".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/func2.vhdl:2:2: Unsupported data type "generic(v:natural:=0);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/func2.vhdl:14:2: Unsupported data type "generic(packagegisnewngenericmap(<>));".
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 4
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm func3.vhdl -l func3.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/func3.vhdl:2:2: Unsupported data type "generic(packagegisnewngenericmap(<>));".
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 1
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm func3_1.vhdl -l func3_1.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/func3_1.vhdl:2:2: Unsupported data type "generic(c:natural);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/func3_1.vhdl:8:2: Unsupported data type "generic(packagegisnewg1genericmap(<>));".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/func1.vhdl:3:80: Unsupported data type "packagegisnewngenericmap(<>)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 2
+[WARNING] : 0
+[   NOTE] : 0
+Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm func2.vhdl -l func2.vhdl.log
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/func2.vhdl:27: Unsupported statement "architecturebehavofbisbeginendbehav;".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/func2.vhdl:14:10: Unsupported data type "packagegisnewngenericmap(<>)".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 2
+[WARNING] : 0
+[   NOTE] : 0
+Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm func3.vhdl -l func3.vhdl.log
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 0
+[   NOTE] : 0
+Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm func3_1.vhdl -l func3_1.vhdl.log
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm func4.vhdl -l func4.vhdl.log
@@ -9285,137 +9204,118 @@ Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg1.vhdl -l pkg1.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg1.vhdl:6:177: Unsupported statement "packagepisnewwork.gen0;".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg1.vhdl:2: Unsupported data type "generic(v:natural:=0);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg1.vhdl:6: Unsupported data type "generic(packagepkgisnewwork.gen0genericmap(<>));".
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 3
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg10.vhdl -l pkg10.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg10.vhdl:7:8: Unsupported statement "packagepisneww;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg10.vhdl:8:7: Unsupported statement "architecturebehavofbisbegina;endbehav;".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg10.vhdl:4: Unsupported data type "generic(packagepisnewk'ggenericmap(<>));".
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 3
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg11.vhdl -l pkg11.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg11.vhdl:6:131: Unsupported statement "packagepisnewwgenericmap(0);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg11.vhdl:2: Unsupported data type "generic(v:natural:=0);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg11.vhdl:6: Unsupported data type "generic(packagepisnewk'ggenericmap(<>));".
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 3
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg12.vhdl -l pkg12.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg12.vhdl:3:267: Unsupported statement "packagegisnewwork.gen0;".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg12.vhdl:2: Unsupported data type "generic(v:natural:=0);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg12.vhdl:3:75: Unsupported data type "generic(packagepkgisnewwork.gen0genericmap(<>));".
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 3
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg13.vhdl -l pkg13.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg13.vhdl:3:267: Unsupported statement "packagepisnewwork.gen0;".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg13.vhdl:2: Unsupported data type "generic(v:natural:=0);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg13.vhdl:3:75: Unsupported data type "generic(packagepkgisnewwork.gen0genericmap(<>));".
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 3
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg14.vhdl -l pkg14.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg14.vhdl:3:257: Unsupported statement "packagepisnewwork.gen2genericmap(0);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg14.vhdl:2: Unsupported data type "generic(v:natural:=0);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg14.vhdl:3:75: Unsupported data type "generic(packagepkgisnewwork.gen0genericmap(<>));".
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 3
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg15.vhdl -l pkg15.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg15.vhdl:6:98: Unsupported statement "packagegisnewk;".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg15.vhdl:6: Unsupported data type "generic(packagepisnewk'ggenericmap(<>));".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg1.vhdl:6:246: Unsupported statement "architecturebehavofbisbeginendbehav;".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg1.vhdl:6:8: Unsupported data type "packagepkgisnewwork.gen0genericmap(<>)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg2.vhdl -l pkg2.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg2.vhdl:8:24: Unsupported statement "packagepisnewwork.gen0;".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg2.vhdl:2: Unsupported data type "generic(v:natural:=0);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg2.vhdl:5:42: Unsupported data type "generic(packagepkgisnewwork.gen0genericmap(<>));".
+Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg10.vhdl -l pkg10.vhdl.log
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg10.vhdl:8:7: Unsupported statement "architecturebehavofbisbegina;endbehav;".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg10.vhdl:7:27: Unsupported statement "packagegisnewngenericmap(0);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 2
+[WARNING] : 0
+[   NOTE] : 0
+Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg11.vhdl -l pkg11.vhdl.log
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg11.vhdl:6:131: Unsupported statement "packagepisnewwgenericmap(0);".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 1
+[WARNING] : 0
+[   NOTE] : 0
+Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg12.vhdl -l pkg12.vhdl.log
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg12.vhdl:3:336: Unsupported statement "architecturebehavofbisbegina;endbehav;".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg12.vhdl:3:83: Unsupported data type "packagepkgisnewwork.gen0genericmap(<>)".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 2
+[WARNING] : 0
+[   NOTE] : 0
+Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg13.vhdl -l pkg13.vhdl.log
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg13.vhdl:3:336: Unsupported statement "architecturebehavofbisbegina;endbehav;".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg13.vhdl:3:83: Unsupported data type "packagepkgisnewwork.gen0genericmap(<>)".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 2
+[WARNING] : 0
+[   NOTE] : 0
+Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg14.vhdl -l pkg14.vhdl.log
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg14.vhdl:3:296: Unsupported statement "0".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg14.vhdl:3:83: Unsupported data type "packagepkgisnewwork.gen0genericmap(<>)".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 2
+[WARNING] : 0
+[   NOTE] : 0
+Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg15.vhdl -l pkg15.vhdl.log
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg15.vhdl:6:98: Unsupported statement "packagegisnewk;".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 1
+[WARNING] : 0
+[   NOTE] : 0
+Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg2.vhdl -l pkg2.vhdl.log
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg2.vhdl:8:90: Unsupported statement "0".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg2.vhdl:5:50: Unsupported data type "packagepkgisnewwork.gen0genericmap(<>)".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg3.vhdl -l pkg3.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg3.vhdl:5:15: Unsupported statement "packagepisneww;".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg3.vhdl:2: Unsupported data type "generic(v:natural:=0);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg3.vhdl:4:45: Unsupported data type "generic(packagepisnewk'ggenericmap(<>));".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg3.vhdl:5:34: Unsupported statement "packagegisnewkgenericmap(0);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg4.vhdl -l pkg4.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg4.vhdl:3:256: Unsupported statement "packagegisnewwork.gen0;".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg4.vhdl:2: Unsupported data type "generic(v:natural:=0);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg4.vhdl:3:74: Unsupported data type "generic(packagepkgisnewwork.gen0genericmap(<>));".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg4.vhdl:3:325: Unsupported statement "architecturebehavofbisbeginendbehav;".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg4.vhdl:3:82: Unsupported data type "packagepkgisnewwork.gen0genericmap(<>)".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg5.vhdl -l pkg5.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg5.vhdl:7:24: Unsupported statement "packagepisnewwork.gen0;".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg5.vhdl:2: Unsupported data type "generic(v:natural:=0);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg5.vhdl:4: Unsupported data type "generic(packagepkgisnewwork.gen0genericmap(<>));".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg5.vhdl:7:90: Unsupported statement "0".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg5.vhdl:4:8: Unsupported data type "packagepkgisnewwork.gen0genericmap(<>)".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg6.vhdl -l pkg6.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg6.vhdl:7:8: Unsupported statement "packagepisneww;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg6.vhdl:8:7: Unsupported statement "architecturebehavofbisbeginendbehav;".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg6.vhdl:4: Unsupported data type "generic(packagegisnewk'ggenericmap(0));".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg6.vhdl:7:27: Unsupported statement "packagegisnewogenericmap(0);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg7.vhdl -l pkg7.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg7.vhdl:4:221: Unsupported statement "packagegisnewwork.gen0;".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg7.vhdl:2: Unsupported data type "generic(v:natural:=0);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg7.vhdl:4:39: Unsupported data type "generic(packagepkgisnewwork.gen0genericmap(<>));".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg7.vhdl:4:287: Unsupported statement "0".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg7.vhdl:4:47: Unsupported data type "packagepkgisnewwork.gen0genericmap(<>)".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg8.vhdl -l pkg8.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg8.vhdl:3:257: Unsupported statement "packagegisnewk'd;".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg8.vhdl:2: Unsupported data type "generic(v:natural:=0);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg8.vhdl:3:75: Unsupported data type "generic(packagepkgisnewwork.gen0genericmap(<>));".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg8.vhdl:3:278: Unsupported statement "architecturebehavofbisbeginendbehav;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg9.vhdl -l pkg9.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg9.vhdl:7:24: Unsupported statement "packagepisnewk'n;".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg9.vhdl:2: Unsupported data type "generic(v:natural:=0);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg9.vhdl:4: Unsupported data type "generic(packagepkgisnewwork.gen0genericmap(<>));".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/pkg9.vhdl:7:79: Unsupported statement "architecturebehavofbisbeginendbehav;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm psl01.vhdl -l psl01.vhdl.log
@@ -9790,34 +9690,33 @@ Processing: -cd gna/issue2162 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2163 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm memory_pkg.vhdl -l memory_pkg.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2163/memory_pkg.vhdl:5:2: Unsupported data type "generic(typeMemoryBaseType;functionToMemoryBaseType(A:std...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2163 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg1.vhdl -l pkg1.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2163/pkg1.vhdl:2:2: Unsupported data type "generic(typeatyp;functionplus(a:atyp)returnnaturalis<>);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2163/pkg1.vhdl:3:4: Unsupported data type "typeatyp".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2163/pkg1.vhdl:4:4: Unsupported data type "functionplus(a:atyp)returnnaturalis<>".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2163/pkg1.vhdl:9:21: Unsupported data type "atyp".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2163/pkg1.vhdl:25:2: Unsupported statement "packagemy_pkg1isnewwork.pkg1genericmap(atyp=>bit_vector);".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 3
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2163 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg2.vhdl -l pkg2.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2163/pkg2.vhdl:2:2: Unsupported data type "generic(typeatyp;functionplus(a:atyp)returnnaturalis<>);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2163/pkg2.vhdl:3:4: Unsupported data type "typeatyp".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2163/pkg2.vhdl:4:4: Unsupported data type "functionplus(a:atyp)returnnaturalis<>".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2163/pkg2.vhdl:9:21: Unsupported data type "atyp".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2163/pkg2.vhdl:21:2: Unsupported statement "packagemy_pkg2isnewwork.pkg2genericmap(atyp=>bit_vector,p...".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 3
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2163 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg3.vhdl -l pkg3.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2163/pkg3.vhdl:2:2: Unsupported data type "generic(typeatyp;functionplus(a:atyp)returnnaturalis<>);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2163/pkg3.vhdl:3:4: Unsupported data type "typeatyp".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2163/pkg3.vhdl:4:4: Unsupported data type "functionplus(a:atyp)returnnaturalis<>".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2163/pkg3.vhdl:9:21: Unsupported data type "atyp".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2163/pkg3.vhdl:25:2: Unsupported statement "packagemy_pkg3isnewwork.pkg3genericmap(atyp=>bit_vector,p...".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 3
@@ -9932,14 +9831,16 @@ Processing: -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb4.vhdl -l tb4.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2166/tb4.vhdl:283: Unsupported statement "packageMemoryPkgisnewwork.MemoryGenericPkggenericmap(Size...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2166/tb4.vhdl:12:2: Unsupported data type "generic(functionSizeMemoryBaseType(Size:integer)returnint...".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2166/tb4.vhdl:14:4: Unsupported data type "functionSizeMemoryBaseType(Size:integer)returninteger".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2166/tb4.vhdl:15:4: Unsupported data type "functionToMemoryBaseType(A:std_logic_vector)returninteger...".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2166/tb4.vhdl:16:4: Unsupported data type "functionFromMemoryBaseType(A:integer_vector;Size:integer)...".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2166/tb4.vhdl:17:4: Unsupported data type "functionInitMemoryBaseType(Size:integer)returninteger_vector".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2166/tb4.vhdl:20:22: Unsupported data type "protectedimpurefunctionNewID(Name:String;AddrWidth:intege...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2166/tb4.vhdl:47:22: Unsupported data type "protectedbodysubtypeMemoryBaseTypeisinteger_vector;typeMe...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2166/tb4.vhdl:301:32: Unsupported data type "MemoryPType".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 5
+[  ERROR] : 7
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb5.vhdl -l tb5.vhdl.log
@@ -10403,44 +10304,33 @@ Processing: -cd gna/issue225 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2250 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2250/ent.vhdl:6:2: Unsupported data type "generic(typet_element;functionto_string_element(element:t...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2250/ent.vhdl:30:2: Unsupported statement "packagerecord_pkgisnewwork.test_pkggenericmap(t_element=>...".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2250/ent.vhdl:6:11: Unsupported data type "typet_element".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2250/ent.vhdl:7:11: Unsupported data type "functionto_string_element(element:t_element)returnstring".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2264 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2264/repro1.vhdl:13: Unsupported statement "packagerepro1_pkg4isnewwork.repro1_gpkggenericmap(len=>4);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2264/repro1.vhdl:14: Unsupported statement "packagerepro1_pkg10isnewwork.repro1_gpkggenericmap(len=>10);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2264/repro1.vhdl:2:2: Unsupported data type "generic(len:natural);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2264/repro1.vhdl:25:17: Unsupported data type "my_rec".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 4
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2264 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2264/repro2.vhdl:20: Unsupported statement "packagerepro2_pkg10isnewwork.repro2_gpkggenericmap(len=>10);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2264/repro2.vhdl:22: Unsupported statement "packagerepro2_pkgpkg10isnewwork.repro2_gpkgpkggenericmap(...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2264/repro2.vhdl:2:2: Unsupported data type "generic(len:natural);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2264/repro2.vhdl:14:2: Unsupported data type "generic(packagepkgisnewwork.repro2_gpkggenericmap(<>));".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2264/repro2.vhdl:14:11: Unsupported data type "packagepkgisnewwork.repro2_gpkggenericmap(<>)".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2264/repro2.vhdl:17:21: Unsupported data type "my_rec".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2264/repro2.vhdl:34:17: Unsupported data type "my_rec".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 6
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2264 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2264/tb.vhdl:7:4: Unsupported data type "generic(PIXEL_PER_LINE_MAX:positive:=640);".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2264/tb.vhdl:34:8: Unsupported data type "packageGENERIC_PKG_INSTANCEisnewwork.test_pattern_generat...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2264/tb.vhdl:39:27: Unsupported data type "GENERIC_PKG_INSTANCE.Test_Pattern_Options_t".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2264/tb.vhdl:71:4: Unsupported statement "packagetest_pattern_pkg_instisnewwork.test_pattern_genera...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2264/tb.vhdl:78:26: Unsupported data type "test_pattern_pkg_inst.Test_Pattern_Options_t".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 5
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2267 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
@@ -10572,13 +10462,12 @@ Processing: -cd gna/issue2323 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2326 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm generic_package.vhdl -l generic_package.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2326/generic_package.vhdl:2:3: Unsupported data type "generic(typet);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2326/generic_package.vhdl:2:12: Unsupported data type "typet".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2326/generic_package.vhdl:3:17: Unsupported data type "t".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2326/generic_package.vhdl:10:3: Unsupported statement "packagegpisnewwork.generic_packagegenericmap(t=>bit_vecto...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2326/generic_package.vhdl:13:16: Unsupported data type "gp.st".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 4
+[  ERROR] : 3
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue233 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
@@ -10803,40 +10692,29 @@ Processing: -cd gna/issue2353 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2353 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg_a.vhdl -l pkg_a.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2353/pkg_a.vhdl:5:4: Unsupported data type "generic(G_a:integer);".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 0
+[   NOTE] : 0
+Processing: -cd gna/issue2353 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg_b.vhdl -l pkg_b.vhdl.log
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 0
+[   NOTE] : 0
+Processing: -cd gna/issue2353 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2353/repro1.vhdl:2:11: Unsupported data type "typet".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd gna/issue2353 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg_b.vhdl -l pkg_b.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2353/pkg_b.vhdl:9:4: Unsupported data type "generic(G_b:integer);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2353/pkg_b.vhdl:13:4: Unsupported statement "packagea_instisnewwork.agenericmap(G_b);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2353/pkg_b.vhdl:28:4: Unsupported statement "packagescoreboardisnewosvvm.ScoreBoardGenericPkggenericma...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2353/pkg_b.vhdl:43:22: Unsupported data type "a_inst.my_type_t".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2353/pkg_b.vhdl:52:22: Unsupported data type "a_inst.my_type_t".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2353/pkg_b.vhdl:53:22: Unsupported data type "a_inst.my_type_t".
-[ERR:UH0725] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2353/pkg_b.vhdl:45:67: Unresolved hierarchical reference "i_my_type.a".
-[ERR:UH0725] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2353/pkg_b.vhdl:59:20: Unresolved hierarchical reference "i_my_type_a.a".
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 8
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd gna/issue2353 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2353/repro1.vhdl:2:2: Unsupported data type "generic(typet);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2353/repro1.vhdl:28:2: Unsupported statement "packageinstisnewwork.repro1_gpkggenericmap(t=>bit);".
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 2
-[WARNING] : 0
-[   NOTE] : 0
 Processing: -cd gna/issue2353 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2353/repro2.vhdl:22:2: Unsupported data type "generic(typet);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2353/repro2.vhdl:38:2: Unsupported statement "packageinstisnewwork.repro2_gpkggenericmap(t=>bit);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2353/repro2.vhdl:22:11: Unsupported data type "typet".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2356 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
@@ -11049,8 +10927,8 @@ Processing: -cd gna/issue2393 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2395 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2395/test.vhdl:47: Unsupported statement "packageaxis32isnewwork.axi4s.make;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2395/test.vhdl:20:4: Unsupported statement "packagemakeisgeneric(DATA_BYTES:positive:=4;DEST_WIDTH:na...".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2395/test.vhdl:47: Unsupported statement "packageaxis32isnewwork.axi4s.make;".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2395/test.vhdl:53:24: Unsupported data type "work.axis32.axis_t".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2395/test.vhdl:54:24: Unsupported data type "work.axi4s.axis_t(data(31downto0),dest(-1downto0),id(-1do...".
 [  FATAL] : 0
@@ -11094,20 +10972,20 @@ Processing: -cd gna/issue24 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2402 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2402/repro.vhdl:2:2: Unsupported data type "generic(typet;init:t;length:natural);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2402/repro.vhdl:2:11: Unsupported data type "typet".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2402/repro.vhdl:3:18: Unsupported data type "t".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2402/repro.vhdl:14:15: Unsupported data type "t".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2402/repro.vhdl:16:22: Unsupported data type "t".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2402/repro.vhdl:25:2: Unsupported statement "packageg1isnewwork.gpkg1genericmap(t=>natural,init=>11,le...".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 4
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2402 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2402/repro1.vhdl:2:2: Unsupported data type "generic(typet;init:t;length:natural);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2402/repro1.vhdl:2:11: Unsupported data type "typet".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2402/repro1.vhdl:3:18: Unsupported data type "t".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2402/repro1.vhdl:10:15: Unsupported data type "t".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2402/repro1.vhdl:16:22: Unsupported data type "t".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2402/repro1.vhdl:25:2: Unsupported statement "packageg1isnewwork.g1pkg1genericmap(t=>natural,init=>11,l...".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 4
@@ -11301,21 +11179,17 @@ Processing: -cd gna/issue2427 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2429 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm my_entity.vhdl -l my_entity.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2429/my_entity.vhdl:5:1: Unsupported data type "generic(ADDRESS_BITS:positive);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2429/my_entity.vhdl:40:1: Unsupported statement "packagesized_recordisnewwork.my_pkggenericmap(ADDRESS_BIT...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2429/my_entity.vhdl:46:20: Unsupported data type "sized_record.Sized_M2S_Vector(0to2)".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2429 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2429/repro1.vhdl:2:1: Unsupported data type "generic(ADDRESS_BITS:positive);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2429/repro1.vhdl:23:1: Unsupported statement "packagesized_recordisnewwork.my_pkg1genericmap(ADDRESS_BI...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2429/repro1.vhdl:26:20: Unsupported data type "sized_record.Sized_M2S_Vector(0to2)".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue243 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
@@ -11400,11 +11274,9 @@ Processing: -cd gna/issue2445 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2445 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm lfsr.vhdl -l lfsr.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2445/lfsr.vhdl:2:1: Unsupported data type "generic(TAPS:bit_vector);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2445/lfsr.vhdl:3:30: Unsupported data type "TAPS'range".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2447 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
@@ -11678,22 +11550,19 @@ Processing: -cd gna/issue2466 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2470 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm min_gen_pkg_tb_e.vhdl -l min_gen_pkg_tb_e.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2470/min_gen_pkg_tb_e.vhdl:11: Unsupported statement "packageslv_64_8_array_pkgisnewwork.min_gen_pkggenericmap(...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2470/min_gen_pkg_tb_e.vhdl:2:4: Unsupported data type "generic(size_g:positive;typemy_type_t);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2470/min_gen_pkg_tb_e.vhdl:4:8: Unsupported data type "typemy_type_t".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2470/min_gen_pkg_tb_e.vhdl:6:55: Unsupported data type "my_type_t".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2470/min_gen_pkg_tb_e.vhdl:27:21: Unsupported data type "my_type_array_t".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 4
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2470 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm min_gen_pkg_tb_e2.vhdl -l min_gen_pkg_tb_e2.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2470/min_gen_pkg_tb_e2.vhdl:11: Unsupported statement "packageslv_64_8_array_pkgisnewwork.min_gen_pkggenericmap(...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2470/min_gen_pkg_tb_e2.vhdl:2:4: Unsupported data type "generic(size_g:positive;typemy_type_t);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2470/min_gen_pkg_tb_e2.vhdl:4:8: Unsupported data type "typemy_type_t".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2470/min_gen_pkg_tb_e2.vhdl:6:55: Unsupported data type "my_type_t".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2471 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
@@ -12006,10 +11875,10 @@ Processing: -cd gna/issue2510 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2510 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2510/repro2.vhdl:2:2: Unsupported data type "generic(typet;init:t);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2510/repro2.vhdl:2:11: Unsupported data type "typet".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2510/repro2.vhdl:3:18: Unsupported data type "t".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2510/repro2.vhdl:4:17: Unsupported data type "protectedimpurefunctiongetreturnt;procedureset(v:t);endpr...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2510/repro2.vhdl:11:17: Unsupported data type "protectedbodyvariableval:t:=init;impurefunctiongetreturnt...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2510/repro2.vhdl:30:2: Unsupported statement "packagemy_pkg1isnewwork.repro2_pkg1genericmap(t=>natural,...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2510/repro2.vhdl:32:23: Unsupported data type "my_pkg1.prot_t".
 [  FATAL] : 0
 [ SYNTAX] : 0
@@ -12017,11 +11886,11 @@ Processing: -cd gna/issue2510 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2510 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro3.vhdl -l repro3.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2510/repro3.vhdl:2:2: Unsupported data type "generic(typet;init:t);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2510/repro3.vhdl:2:11: Unsupported data type "typet".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2510/repro3.vhdl:3:18: Unsupported data type "t".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2510/repro3.vhdl:4:17: Unsupported data type "protectedimpurefunctiongetreturnt;procedureset(v:t);endpr...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2510/repro3.vhdl:12:10: Unsupported data type "t".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2510/repro3.vhdl:15:17: Unsupported data type "protectedbodyvariableval:my_rec:=(val=>init);impurefuncti...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2510/repro3.vhdl:34:2: Unsupported statement "packagemy_pkg1isnewwork.repro3_pkg1genericmap(t=>natural,...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2510/repro3.vhdl:36:23: Unsupported data type "my_pkg1.prot_t".
 [  FATAL] : 0
 [ SYNTAX] : 0
@@ -12123,22 +11992,20 @@ Processing: -cd gna/issue2533 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2536 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug.vhdl -l bug.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2536/bug.vhdl:83: Unsupported statement "packageenum_based_ternary_arithisnewwork.generic_ternary_...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2536/bug.vhdl:38:2: Unsupported data type "generic(typetrit;constantN,O,P:trit;function"+"(a,b:trit)...".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2536/bug.vhdl:39:4: Unsupported data type "typetrit".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2536/bug.vhdl:40:22: Unsupported data type "trit".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2536/bug.vhdl:41:4: Unsupported data type "function"+"(a,b:trit)returntritis<>".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2536/bug.vhdl:42:4: Unsupported data type "functioncarry(a,b:trit)returntritis<>".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2536/bug.vhdl:43:4: Unsupported data type "functionto_string(a:trit)returnstringis<>".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2536/bug.vhdl:45:50: Unsupported data type "trit".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2536/bug.vhdl:55:33: Unsupported data type "trit".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2536/bug.vhdl:67:35: Unsupported data type "trit".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2536/bug.vhdl:94:16: Unsupported data type "trit".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2536/bug.vhdl:95:16: Unsupported data type "trit_vector(width-1downto0)".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2536/bug.vhdl:96:16: Unsupported data type "trit_vector(width-1downto0)".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2536/bug.vhdl:97:16: Unsupported data type "trit".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2536/bug.vhdl:111:21: Unsupported data type "trit".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2536/bug.vhdl:112:18: Unsupported data type "trit_vector(width-1downto0)".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2536/bug.vhdl:123:4: Unsupported statement "aliassisto_string[tritreturnstring];".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2536/bug.vhdl:124:4: Unsupported statement "aliassisto_string[trit_vectorreturnstring];".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 13
+[  ERROR] : 11
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2538 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
@@ -12344,8 +12211,9 @@ Processing: -cd gna/issue256 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2561 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug.vhdl -l bug.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2561/bug.vhdl:40: Unsupported statement "packageinst_packageisnewwork.generic_packagegenericmap(fo...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2561/bug.vhdl:3:2: Unsupported data type "generic(typefoo;constantnil,bar:foo;functionto_string(a:f...".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2561/bug.vhdl:4:4: Unsupported data type "typefoo".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2561/bug.vhdl:5:23: Unsupported data type "foo".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2561/bug.vhdl:6:4: Unsupported data type "functionto_string(a:foo)returnstringis<>".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2561/bug.vhdl:12:27: Unsupported data type "foo".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2561/bug.vhdl:13:18: Unsupported data type "foo".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2561/bug.vhdl:22:4: Unsupported data type "typefoo".
@@ -12357,18 +12225,19 @@ Processing: -cd gna/issue2561 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2561/bug.vhdl:73:18: Unsupported data type "line".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 11
+[  ERROR] : 12
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2561 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2561/repro1.vhdl:29: Unsupported statement "packageinst_packageisnewwork.generic_packagegenericmap(fo...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2561/repro1.vhdl:3:2: Unsupported data type "generic(typefoo;constantnil,bar:foo;functionto_string(a:f...".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2561/repro1.vhdl:4:4: Unsupported data type "typefoo".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2561/repro1.vhdl:5:23: Unsupported data type "foo".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2561/repro1.vhdl:6:4: Unsupported data type "functionto_string(a:foo)returnstringis<>".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2561/repro1.vhdl:12:27: Unsupported data type "foo".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2561/repro1.vhdl:13:18: Unsupported data type "foo".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2561/repro1.vhdl:39:15: Unsupported data type "foo".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 5
+[  ERROR] : 6
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2562 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
@@ -12645,17 +12514,16 @@ Processing: -cd gna/issue258 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2580 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm streamtb.vhdl -l streamtb.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2580/streamtb.vhdl:6: Unsupported data type "generic(typeDAT);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2580/streamtb.vhdl:9:59: Unsupported data type "DAT".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2580/streamtb.vhdl:22:6: Unsupported data type "typeDAT".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2580/streamtb.vhdl:25:21: Unsupported data type "DAT".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2580/streamtb.vhdl:26:21: Unsupported data type "DAT".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2580/streamtb.vhdl:46:3: Unsupported statement "packageStreamPkgDefisnewwork.StreamPkggenericmap(DAT=>std...".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2580/streamtb.vhdl:7:3: Unsupported data type "typeDAT".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2580/streamtb.vhdl:9:59: Unsupported data type "DAT".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2580/streamtb.vhdl:52:19: Unsupported data type "DAT".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2580/streamtb.vhdl:53:19: Unsupported data type "DAT".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 8
+[  ERROR] : 7
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2580 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test1.vhdl -l test1.vhdl.log
@@ -12675,11 +12543,9 @@ Processing: -cd gna/issue2580 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2580 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test_pkg.vhdl -l test_pkg.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2580/test_pkg.vhdl:5: Unsupported data type "generic(typedata_type);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2580/test_pkg.vhdl:8:56: Unsupported data type "data_type".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2581 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm aggr.vhdl -l aggr.vhdl.log
@@ -12712,26 +12578,21 @@ Processing: -cd gna/issue2586 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2586 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2586/repro2.vhdl:2:2: Unsupported data type "generic(len:natural);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2586 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro3.vhdl -l repro3.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2586/repro3.vhdl:2:2: Unsupported data type "generic(len:natural);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2586/repro3.vhdl:6:2: Unsupported data type "generic(packagepkgisnewwork.repro3_gpkggenericmap(<>));".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2586 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro4.vhdl -l repro4.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2586/repro4.vhdl:2:2: Unsupported data type "generic(len:natural);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2586/repro4.vhdl:4:2: Unsupported statement "packagerepro4_subisendpackage;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2587 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb1.vhdl -l tb1.vhdl.log
@@ -13351,33 +13212,29 @@ Processing: -cd gna/issue2684 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2686 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2686/test.vhdl:2:2: Unsupported data type "generic(typeG_KEY_TYPE);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2686/test.vhdl:2:11: Unsupported data type "typeG_KEY_TYPE".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2686/test.vhdl:4:10: Unsupported data type "G_KEY_TYPE".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2686/test.vhdl:16:2: Unsupported statement "packageStringPackageisnewwork.testpgenericmap(G_KEY_TYPE=...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2686/test.vhdl:19:2: Unsupported statement "packageNaturalPackageisnewwork.testpgenericmap(G_KEY_TYPE...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 4
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2686 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tst_arr.vhdl -l tst_arr.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2686/tst_arr.vhdl:2:2: Unsupported data type "generic(typeg_type);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2686/tst_arr.vhdl:2:11: Unsupported data type "typeg_type".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2686/tst_arr.vhdl:3:44: Unsupported data type "g_type".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2686/tst_arr.vhdl:10:2: Unsupported statement "packageStringPackageisnewwork.pkg_arrgenericmap(G_TYPE=>s...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2686/tst_arr.vhdl:12:13: Unsupported data type "StringPackage.t_arr(1to2)".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 4
+[  ERROR] : 3
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2686 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tst_rec.vhdl -l tst_rec.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2686/tst_rec.vhdl:2:2: Unsupported data type "generic(typeg_type);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2686/tst_rec.vhdl:2:11: Unsupported data type "typeg_type".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2686/tst_rec.vhdl:4:9: Unsupported data type "g_type".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2686/tst_rec.vhdl:12:2: Unsupported statement "packageStringPackageisnewwork.pkg_recgenericmap(G_TYPE=>s...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2686/tst_rec.vhdl:14:13: Unsupported data type "StringPackage.t_rec".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 4
+[  ERROR] : 3
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2687 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
@@ -13440,11 +13297,11 @@ Processing: -cd gna/issue2688 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2690 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug_tb.vhdl -l bug_tb.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb.vhdl:8: Unsupported data type "generic(typeDAT_G;IDL_G:DAT_G);".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb.vhdl:28:6: Unsupported data type "typeDAT_G".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb.vhdl:35:19: Unsupported data type "DAT_G".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb.vhdl:36:19: Unsupported data type "DAT_G".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb.vhdl:66:3: Unsupported statement "packageTestDefPkgisnewwork.TestGenPkggenericmap(DAT_G=>st...".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb.vhdl:10:3: Unsupported data type "typeDAT_G".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb.vhdl:12:11: Unsupported data type "DAT_G".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb.vhdl:82:19: Unsupported data type "DAT_G".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb.vhdl:83:19: Unsupported data type "DAT_G".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb.vhdl:84:19: Unsupported data type "DAT_G".
@@ -13469,30 +13326,28 @@ Processing: -cd gna/issue2690 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2690 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug_tb3.vhdl -l bug_tb3.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb3.vhdl:2:2: Unsupported data type "generic(typeDAT_G;IDL_G:DAT_G);".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb3.vhdl:9:12: Unsupported data type "typeDAT_G".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb3.vhdl:14:19: Unsupported data type "DAT_G".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb3.vhdl:15:19: Unsupported data type "DAT_G".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb3.vhdl:41:3: Unsupported statement "packageTestDefPkgisnewwork.TestGenPkggenericmap(DAT_G=>st...".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb3.vhdl:2:10: Unsupported data type "typeDAT_G".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb3.vhdl:47:19: Unsupported data type "DAT_G".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb3.vhdl:48:19: Unsupported data type "DAT_G".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb3.vhdl:50:12: Unsupported statement "caseDUT_Ggeneratewhen"dut"=>dut:entitywork.ghdl_bug_regis...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 8
+[  ERROR] : 7
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2690 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug_tb4.vhdl -l bug_tb4.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb4.vhdl:2:2: Unsupported data type "generic(typeDAT_G;IDL_G:DAT_G);".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb4.vhdl:9:12: Unsupported data type "typeDAT_G".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb4.vhdl:14:19: Unsupported data type "DAT_G".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb4.vhdl:15:19: Unsupported data type "DAT_G".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb4.vhdl:41:3: Unsupported statement "packageTestDefPkgisnewwork.TestGenPkggenericmap(DAT_G=>st...".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb4.vhdl:2:10: Unsupported data type "typeDAT_G".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb4.vhdl:47:19: Unsupported data type "DAT_G".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2690/bug_tb4.vhdl:50:24: Unsupported data type "DAT_G".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 7
+[  ERROR] : 6
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2690 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug_tb5.vhdl -l bug_tb5.vhdl.log
@@ -13549,19 +13404,17 @@ Processing: -cd gna/issue2693 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2696 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm type_pkg.vhdl -l type_pkg.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2696/type_pkg.vhdl:16: Unsupported statement "packager_gen_pkgisnewwork.gen_pkggenericmap(item_t=>r_ite...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2696/type_pkg.vhdl:2:2: Unsupported data type "generic(typeitem_t);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2696/type_pkg.vhdl:3:4: Unsupported data type "typeitem_t".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2696 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm type_pkg2.vhdl -l type_pkg2.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2696/type_pkg2.vhdl:18: Unsupported statement "packager_gen_pkgisnewwork.gen_pkggenericmap(item_t=>r_ite...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2696/type_pkg2.vhdl:2:2: Unsupported data type "generic(typeitem_t);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2696/type_pkg2.vhdl:3:4: Unsupported data type "typeitem_t".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2702 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
@@ -13666,12 +13519,9 @@ Processing: -cd gna/issue2722 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2725 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe.vhdl -l mwe.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2725/mwe.vhdl:1:19: Unsupported data type "generic(N:natural);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2725/mwe.vhdl:2:1: Unsupported statement "aliasN1:integerisN;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2725/mwe.vhdl:9:2: Unsupported statement "packageinst_pkgisnewwork.mwe_pkggenericmap(N=>0);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2727 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm RandomPkg.vhdl -l RandomPkg.vhdl.log
@@ -13709,11 +13559,9 @@ Processing: -cd gna/issue2734 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2735 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe.vhdl -l mwe.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2735/mwe.vhdl:3:19: Unsupported data type "generic(N:natural);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2735/mwe.vhdl:12:8: Unsupported statement "packageinst_pkgisnewwork.mwe_pkggenericmap(N=>0);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2736 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe.vhdl -l mwe.vhdl.log
@@ -13767,10 +13615,10 @@ Processing: -cd gna/issue2737 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2739 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe.vhdl -l mwe.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2739/mwe.vhdl:2:4: Unsupported data type "generic(typeuser_type);".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2739/mwe.vhdl:31:60: Unsupported statement "bit_vector".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2739/mwe.vhdl:3:8: Unsupported data type "typeuser_type".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2739/mwe.vhdl:6:22: Unsupported data type "protectedprocedureadd_entry(entry:user_type);endprotected".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2739/mwe.vhdl:12:22: Unsupported data type "protectedbodyvariableuser:user_type;procedureadd_entry(en...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2739/mwe.vhdl:31:8: Unsupported statement "packagebv_mwe_pkgisnewwork.mwe_pkggenericmap(bit_vector);".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2739/mwe.vhdl:32:27: Unsupported data type "bv_mwe_pkg.storage_t".
 [  FATAL] : 0
 [ SYNTAX] : 0
@@ -13810,13 +13658,11 @@ Processing: -cd gna/issue2744 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2749 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2749/ent.vhdl:5:1: Unsupported data type "generic(N:integer);".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2749/ent.vhdl:29:3: Unsupported data type "packageslv_pkgisnewwork.slvgenericmap(N=>WIDTH)".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2749/ent.vhdl:33:13: Unsupported data type "slv_pkg.slv_t".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2749/ent.vhdl:53:1: Unsupported statement "packageslv_tb_pkgisnewwork.slvgenericmap(N=>w);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 4
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2764 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
@@ -14015,43 +13861,33 @@ Processing: -cd gna/issue2784 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2788 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mem.vhdl -l mem.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2788/mem.vhdl:8:4: Unsupported data type "Generic(chip_addr:std_logic_vector(31downto0));".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2788/mem.vhdl:23:4: Unsupported statement "packaged_memoryisnewwork.memorygenericmap(chip_addr=>x"00...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2788 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2788/repro.vhdl:2:4: Unsupported data type "Generic(chip_addr:bit_vector(31downto0));".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2788/repro.vhdl:6:4: Unsupported statement "packaged_memoryisnewwork.repro_pkggenericmap(chip_addr=>x...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2788 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2788/repro2.vhdl:2:4: Unsupported data type "Generic(chip_addr:bit_vector(31downto0));".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2788/repro2.vhdl:9:4: Unsupported statement "packaged_memoryisnewwork.memorygenericmap(chip_addr=>x"00...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2789 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg.vhdl -l pkg.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2789/pkg.vhdl:5:4: Unsupported data type "generic(typeELEMENT_TYPE;SIZE:integer);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2789/pkg.vhdl:9:38: Unsupported data type "ELEMENT_TYPE".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2789 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg2.vhdl -l pkg2.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2789/pkg2.vhdl:2:4: Unsupported data type "generic(typeELEMENT_TYPE;SIZE:integer);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2789/pkg2.vhdl:6:38: Unsupported data type "ELEMENT_TYPE".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2789 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top.vhdl -l top.vhdl.log
@@ -14071,12 +13907,13 @@ Processing: -cd gna/issue2789 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2790 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mini_repro.vhdl -l mini_repro.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2790/mini_repro.vhdl:3:4: Unsupported data type "generic(WIDTH_MAX:positive:=640);".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2790/mini_repro.vhdl:19:12: Unsupported data type "packageGENERIC_PKG_INSTANCEisnewwork.generic_pkggenericma...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2790/mini_repro.vhdl:36:4: Unsupported statement "packagegeneric_pkg_instisnewgeneric_pkggenericmap(WIDTH_M...".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2790/mini_repro.vhdl:20:31: Unsupported data type "GENERIC_PKG_INSTANCE.Test_Pattern_Options_t".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2790/mini_repro.vhdl:39:29: Unsupported data type "generic_pkg_inst.Test_Pattern_Options_t".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2790/mini_repro.vhdl:52:24: Unsupported data type "generic_pkg_inst.Test_Pattern_Options_t".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 4
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2790 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mini_repro1.vhdl -l mini_repro1.vhdl.log
@@ -14086,12 +13923,13 @@ Processing: -cd gna/issue2790 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2790 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mini_repro2.vhdl -l mini_repro2.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2790/mini_repro2.vhdl:3:4: Unsupported data type "generic(WIDTH_MAX:positive:=640);".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2790/mini_repro2.vhdl:19:12: Unsupported data type "packageGENERIC_PKG_INSTANCEisnewwork.generic_pkggenericma...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2790/mini_repro2.vhdl:36:4: Unsupported statement "packagegeneric_pkg_instisnewgeneric_pkggenericmap(WIDTH_M...".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2790/mini_repro2.vhdl:20:31: Unsupported data type "GENERIC_PKG_INSTANCE.Test_Pattern_Options_t".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2790/mini_repro2.vhdl:39:29: Unsupported data type "generic_pkg_inst.Test_Pattern_Options_t".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2790/mini_repro2.vhdl:52:24: Unsupported data type "generic_pkg_inst.Test_Pattern_Options_t".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 4
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2791 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mbox.vhdl -l mbox.vhdl.log
@@ -14219,21 +14057,20 @@ Processing: -cd gna/issue2853 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2853 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe1.vhdl -l mwe1.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2853/mwe1.vhdl:2:4: Unsupported data type "generic(typeuser_type);".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2853/mwe1.vhdl:11:25: Unsupported data type "accessbit_vector".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2853/mwe1.vhdl:12:8: Unsupported statement "packagebv_mwe1_pkgisnewwork.mwe1_pkggenericmap(bv_ptr_t);".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2853/mwe1.vhdl:12:62: Unsupported statement "bv_ptr_t".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2853/mwe1.vhdl:2:13: Unsupported data type "typeuser_type".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 3
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2853 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe2.vhdl -l mwe2.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2853/mwe2.vhdl:2:4: Unsupported data type "generic(typemwe_t);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2853/mwe2.vhdl:2:13: Unsupported data type "typemwe_t".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2853/mwe2.vhdl:6:22: Unsupported data type "accessmwe_t".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2853/mwe2.vhdl:18:8: Unsupported statement "packagetest_pkgisnewwork.mwe2_pkggenericmap(mwe_t=>test_t);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2854 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe-orig.vhdl -l mwe-orig.vhdl.log
@@ -14658,13 +14495,9 @@ Processing: -cd gna/issue3002 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3005 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm f.vhdl -l f.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3005/f.vhdl:12: Unsupported statement "packageCisnewwork.Bgenericmap(A=>10);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3005/f.vhdl:30: Unsupported statement "packageEisnewwork.Dgenericmap(A=>work.C.A);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3005/f.vhdl:6:2: Unsupported data type "generic(A:positive);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3005/f.vhdl:22:2: Unsupported data type "generic(A:positive);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 4
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3007 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe.vhdl -l mwe.vhdl.log
@@ -15179,13 +15012,11 @@ Processing: -cd gna/issue3090 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3091 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3091/tb.vhdl:4:21: Unsupported data type "generic(g_width:natural);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3091/tb.vhdl:11:3: Unsupported statement "packagelocal_pkg_2isnewwork.local_pkggenericmap(2);".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3091/tb.vhdl:13:33: Unsupported data type "local_pkg_2.local_type".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3091/tb.vhdl:21:14: Unsupported data type "work.local_pkg_instances.other_local_type_2".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 4
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3098 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
@@ -15197,10 +15028,9 @@ Processing: -cd gna/issue3098 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue310 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm b.vhdl -l b.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue310/b.vhdl:2:4: Unsupported data type "generic(X:natural:=4);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue310 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bb.vhdl -l bb.vhdl.log
@@ -15218,11 +15048,9 @@ Processing: -cd gna/issue310 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3102 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm DAC_package.vhdl -l DAC_package.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3102/DAC_package.vhdl:28: Unsupported statement "packageDAC_packageisnewwork.DAC_package_tgenericmap(mode_...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3102/DAC_package.vhdl:6:2: Unsupported data type "generic(mode_totempole:boolean;channels_number:integerran...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3102 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm DAC_test.vhdl -l DAC_test.vhdl.log
@@ -15328,20 +15156,17 @@ Processing: -cd gna/issue3124 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3130 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro_err.vhdl -l repro_err.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3130/repro_err.vhdl:2:3: Unsupported data type "generic(typeg_type);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3130/repro_err.vhdl:11:2: Unsupported statement "packagemy_pkgisnewwork.generic_pkggenericmap(g_type=>text);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3130/repro_err.vhdl:2:12: Unsupported data type "typeg_type".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3130 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3130/tb.vhdl:2:3: Unsupported data type "generic(g_dummy:integer);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3130/tb.vhdl:7:3: Unsupported statement "packagepkgisnewwork.generic_pkggenericmap(0);".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3130/tb.vhdl:13:6: Unsupported data type "typeg_type".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3132 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
@@ -15388,29 +15213,25 @@ Processing: -cd gna/issue314 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3143 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe.vhdl -l mwe.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3143/mwe.vhdl:2:4: Unsupported data type "generic(NB_ELEMENTS:positive);".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3143/mwe.vhdl:6:17: Unsupported data type "protectedendprotected".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3143/mwe.vhdl:11:26: Unsupported data type "accessinteger".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3143/mwe.vhdl:12:60: Unsupported data type "integer_ptr_t".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3143/mwe.vhdl:13:34: Unsupported data type "accessinteger_ptr_array_t".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3143/mwe.vhdl:15:17: Unsupported data type "protectedbodyvariablestorage:integer_ptr_array_ptr:=newin...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3143/mwe.vhdl:28:4: Unsupported statement "packagept_pkgisnewwork.pt_generic_pkggenericmap(NB_ELEMEN...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3143/mwe.vhdl:29:25: Unsupported data type "pt_pkg.pt_t".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 8
+[  ERROR] : 6
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3143 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe2.vhdl -l mwe2.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3143/mwe2.vhdl:2:4: Unsupported data type "generic(NB_ELEMENTS:positive);".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3143/mwe2.vhdl:4:17: Unsupported data type "protectedendprotected".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3143/mwe2.vhdl:9:31: Unsupported data type "accessinteger_vector".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3143/mwe2.vhdl:11:17: Unsupported data type "protectedbodyvariablestorage:integer_vector_ptr:=newinteg...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3143/mwe2.vhdl:24:4: Unsupported statement "packagept_pkgisnewwork.pt_generic_pkggenericmap(NB_ELEMEN...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3143/mwe2.vhdl:25:25: Unsupported data type "pt_pkg.pt_t".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 6
+[  ERROR] : 4
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3143 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe3.vhdl -l mwe3.vhdl.log
@@ -15448,8 +15269,8 @@ Processing: -cd gna/issue3146 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue316 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gen_pkg.vhdl -l gen_pkg.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue316/gen_pkg.vhdl:10: Unsupported statement "packagepisnewgen_pkggenericmap(T=>T_1000);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue316/gen_pkg.vhdl:2:2: Unsupported data type "generic(typeT;function"-"(a:T)returnT);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue316/gen_pkg.vhdl:3:4: Unsupported data type "typeT".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue316/gen_pkg.vhdl:4:4: Unsupported data type "function"-"(a:T)returnT".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 2
@@ -15480,10 +15301,9 @@ Processing: -cd gna/issue3167 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3167 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test_pkg.vhdl -l test_pkg.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3167/test_pkg.vhdl:6:4: Unsupported data type "generic(W:positive:=8);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue317 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm my_config.vhdl -l my_config.vhdl.log
@@ -15499,65 +15319,52 @@ Processing: -cd gna/issue317 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue317 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro1.vhdl:4:2: Unsupported data type "generic(DATA_BITS:positive;INPUTS:positive);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro1.vhdl:21:2: Unsupported statement "packagetbisnewwork.sortnet_tbgenericmap(3,4);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue317 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro2.vhdl:2:2: Unsupported data type "generic(typet);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro2.vhdl:8:2: Unsupported data type "generic(DATA_BITS:positive;INPUTS:positive);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro2.vhdl:20:2: Unsupported statement "packagescbdisnewwork.repro2_scbdgenericmap(t=>t_scoreboar...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro2.vhdl:27:2: Unsupported statement "packagetbisnewwork.repro2_sortnet_tbgenericmap(3,4);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro2.vhdl:2:11: Unsupported data type "typet".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 4
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue317 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro3.vhdl -l repro3.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro3.vhdl:2:2: Unsupported data type "generic(DATA_BITS:positive);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro3.vhdl:23:2: Unsupported statement "packagetbisnewwork.repro3_sortnet_tbgenericmap(3);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue317 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro4.vhdl -l repro4.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro4.vhdl:2:2: Unsupported data type "generic(typet;functionid(a:t)returnt);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro4.vhdl:2:11: Unsupported data type "typet".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro4.vhdl:3:11: Unsupported data type "functionid(a:t)returnt".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro4.vhdl:9:20: Unsupported data type "t".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro4.vhdl:18:2: Unsupported data type "generic(DATA_BITS:positive;LEN:Positive);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro4.vhdl:28:2: Unsupported statement "packageinstisnewwork.repro4_gengenericmap(t=>t_data_vecto...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro4.vhdl:43:2: Unsupported statement "packagetbisnewwork.repro4_sortnet_tbgenericmap(3,4);".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 3
+[WARNING] : 0
+[   NOTE] : 0
+Processing: -cd gna/issue317 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro5.vhdl -l repro5.vhdl.log
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro5.vhdl:2:11: Unsupported data type "typet".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro5.vhdl:3:11: Unsupported data type "functionid(a:t)returnt".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro5.vhdl:7:15: Unsupported data type "protectedprocedureSet(V:natural);impurefunctionGetreturnN...".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro5.vhdl:14:20: Unsupported data type "t".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro5.vhdl:21:15: Unsupported data type "protectedbodyvariableval:Natural;procedureSet(V:natural)i...".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 5
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd gna/issue317 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro5.vhdl -l repro5.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro5.vhdl:2:2: Unsupported data type "generic(typet;functionid(a:t)returnt);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro5.vhdl:7:15: Unsupported data type "protectedprocedureSet(V:natural);impurefunctionGetreturnN...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro5.vhdl:14:20: Unsupported data type "t".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro5.vhdl:21:15: Unsupported data type "protectedbodyvariableval:Natural;procedureSet(V:natural)i...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro5.vhdl:36:2: Unsupported data type "generic(DATA_BITS:positive;LEN:Positive);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro5.vhdl:46:2: Unsupported statement "packageinstisnewwork.repro5_gengenericmap(t=>t_data_vecto...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro5.vhdl:61:2: Unsupported statement "packagetbisnewwork.repro5_sortnet_tbgenericmap(3,4);".
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 7
-[WARNING] : 0
-[   NOTE] : 0
 Processing: -cd gna/issue317 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro6.vhdl -l repro6.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro6.vhdl:15:2: Unsupported data type "generic(typeelement_type);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro6.vhdl:21:2: Unsupported statement "packageboard_queueisnewwork.repro6_gen_queuegenericmap(el...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro6.vhdl:23:27: Unsupported data type "element_type".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro6.vhdl:2:2: Unsupported data type "generic(typeelement_type);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro6.vhdl:15:11: Unsupported data type "typeelement_type".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro6.vhdl:2:11: Unsupported data type "typeelement_type".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro6.vhdl:8:28: Unsupported data type "element_type".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro6.vhdl:33:2: Unsupported statement "packagemy_boardisnewwork.repro6_gen_boardgenericmap(eleme...".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/repro6.vhdl:23:27: Unsupported data type "element_type".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 6
+[  ERROR] : 4
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue317/OSVVM -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm AlertLogPkg.vhd -l AlertLogPkg.vhd.log
@@ -15681,12 +15488,9 @@ Processing: -cd gna/issue317/OSVVM -parse -nocache -nobuiltin -nonote -noinfo -e
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue317/OSVVM -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ScoreboardGenericPkg.vhd -l ScoreboardGenericPkg.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/OSVVM/ScoreboardGenericPkg.vhd:77:2: Unsupported data type "generic(typeExpectedType;typeActualType;functionMatch(Act...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/OSVVM/ScoreboardGenericPkg.vhd:100:26: Unsupported data type "protectedprocedureSetArrayIndex(L,R:integer);procedureSet...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/OSVVM/ScoreboardGenericPkg.vhd:430:26: Unsupported data type "protectedbodytypeExpectedPointerTypeisaccessExpectedType;...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue317/OSVVM -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm SortListPkg_int.vhd -l SortListPkg_int.vhd.log
@@ -16003,15 +15807,9 @@ Processing: -cd gna/issue317/PoC/tb/sort/sortnet -parse -nocache -nobuiltin -non
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue317/PoC/tb/sort/sortnet -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sortnet_tb.pkg.vhdl -l sortnet_tb.pkg.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/PoC/tb/sort/sortnet/sortnet_tb.pkg.vhdl:45:1: Unsupported data type "generic(META_BITS:positive;DATA_BITS:positive;INPUTS:posi...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/PoC/tb/sort/sortnet/sortnet_tb.pkg.vhdl:66:1: Unsupported statement "packageP_SCOREBOARDisnewOSVVM.ScoreboardGenericPkggeneric...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/PoC/tb/sort/sortnet/sortnet_tb.pkg.vhdl:75:1: Unsupported statement "aliasPT_SCOREBOARDisP_SCOREBOARD.ScoreBoardPType;".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/PoC/tb/sort/sortnet/sortnet_tb.pkg.vhdl:104:22: Unsupported data type "T_SLM".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/PoC/tb/sort/sortnet/sortnet_tb.pkg.vhdl:115:44: Unsupported data type "T_SLM".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue317/PoC/tb/sort/sortnet/sortnet_tb.pkg.vhdl:116:20: Unsupported data type "T_SLM(dv'range,T_DATA'range)".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 6
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3172 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm axis_pkg.vhdl -l axis_pkg.vhdl.log
@@ -16460,7 +16258,6 @@ Processing: -cd gna/issue3308 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3315 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ram.vhdl -l ram.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3315/ram.vhdl:5:4: Unsupported data type "generic(N:positive:=8;A:positive:=3);".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3315/ram.vhdl:28:1: Unsupported data type "packagelocal_pkgisnewwork.ram_pkggenericmap(N=>N,A=>A)".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3315/ram.vhdl:33:11: Unsupported data type "local_pkg.ram_word".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3315/ram.vhdl:34:13: Unsupported data type "local_pkg.ram_word".
@@ -16468,7 +16265,7 @@ Processing: -cd gna/issue3315 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3315/ram.vhdl:39:16: Unsupported data type "local_pkg.memory".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 6
+[  ERROR] : 5
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3315 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test_ram.vhdl -l test_ram.vhdl.log
@@ -16773,10 +16570,9 @@ Processing: -cd gna/issue3447 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3447/gather.vhdl:43:13: Unsupported data type "protectedprocedurem;endprotected".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3447/gather.vhdl:59:2: Unsupported statement "viewvwofrecisa:in;endview;".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3447/gather.vhdl:69:13: Unsupported data type "protectedbodyproceduremisbeginendprocedure;endprotectedbody".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3447/gather.vhdl:2:2: Unsupported data type "generic(typegt;functiongfreturnbit);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 6
+[  ERROR] : 5
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3448 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm err1.vhdl -l err1.vhdl.log
@@ -16787,11 +16583,9 @@ Processing: -cd gna/issue3448 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3448 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm err2.vhdl -l err2.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3448/err2.vhdl:2:2: Unsupported data type "generic(n:natural);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3448/err2.vhdl:4:14: Unsupported data type "accessnode".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3448 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm err3.vhdl -l err3.vhdl.log
@@ -16802,15 +16596,13 @@ Processing: -cd gna/issue3448 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3448 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3448/repro.vhdl:24: Unsupported statement "packageinstisnewwork.gengenericmap(n=>3);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3448/repro.vhdl:16:2: Unsupported data type "generic(n:natural);".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3448/repro.vhdl:18:14: Unsupported data type "accessnode".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3448/repro.vhdl:3:14: Unsupported data type "accessnode".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3448/repro.vhdl:6:12: Unsupported data type "ptr".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3448/repro.vhdl:30:2: Unsupported statement "packageinneristypenode;typeptrisaccessnode;typenodeisreco...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 6
+[  ERROR] : 4
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3449 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm obj.vhdl -l obj.vhdl.log
@@ -16955,11 +16747,10 @@ Processing: -cd gna/issue3520 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3528 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3528/repro.vhdl:28: Unsupported statement "packageinstisnewwork.gpgenericmap(get=>work.src_pkg.value);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3528/repro.vhdl:2:2: Unsupported data type "generic(impurefunctiongetreturninteger);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3528/repro.vhdl:2:11: Unsupported data type "impurefunctiongetreturninteger".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3530 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
@@ -17233,12 +17024,9 @@ Processing: -cd gna/issue400 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue406 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm queuep.vhdl -l queuep.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue406/queuep.vhdl:7:2: Unsupported data type "generic(typeQUEUE_TYPE;functionto_string(d:inQUEUE_TYPE)r...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue406/queuep.vhdl:13:25: Unsupported data type "protectedprocedurepush(data:inQUEUE_TYPE);procedurepop(da...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue406/queuep.vhdl:27:25: Unsupported data type "protectedbodyconstantC_QUEUE_DEPTH:natural:=64;typet_queu...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue406 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm queuet.vhdl -l queuet.vhdl.log
@@ -17390,11 +17178,12 @@ Processing: -cd gna/issue43 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue439 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm e.vhdl -l e.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue439/e.vhdl:2:2: Unsupported data type "generic(functiongeneric_f(b:bit)returnboolean;functiongen...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue439/e.vhdl:19:2: Unsupported statement "packageqisnewwork.pgenericmap(f,f);".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue439/e.vhdl:19:38: Unsupported statement "f".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue439/e.vhdl:3:4: Unsupported data type "functiongeneric_f(b:bit)returnboolean".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue439/e.vhdl:4:4: Unsupported data type "functiongeneric_f(b:boolean)returnbit".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 3
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue44 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm costasloop.vhdl -l costasloop.vhdl.log
@@ -17422,45 +17211,41 @@ Processing: -cd gna/issue44 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue440 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm e.vhdl -l e.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue440/e.vhdl:2:2: Unsupported data type "generic(functiongeneric_f(b:bit)returnboolean);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue440/e.vhdl:10:2: Unsupported statement "packageqisnewwork.pgenericmap(f);".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue440/e.vhdl:10:38: Unsupported statement "f".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue440/e.vhdl:3:4: Unsupported data type "functiongeneric_f(b:bit)returnboolean".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue440 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm e2.vhdl -l e2.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue440/e2.vhdl:2:1: Unsupported data type "generic(functionf(b:bit)returnboolean);".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue440/e2.vhdl:12:38: Unsupported statement "f".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue440/e2.vhdl:4:3: Unsupported data type "functionf(b:bit)returnboolean".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue440/e2.vhdl:6:1: Unsupported statement "aliasgeneric_fisf[bitreturnboolean];".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue440/e2.vhdl:12:1: Unsupported statement "packageqisnewwork.p2genericmap(f);".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 3
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue440 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm e3.vhdl -l e3.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue440/e3.vhdl:2:1: Unsupported data type "generic(functionf(b:bit)returnboolean);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue440/e3.vhdl:12:1: Unsupported statement "packageqisnewwork.p3genericmap(f);".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue440/e3.vhdl:12:38: Unsupported statement "f".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue440/e3.vhdl:4:3: Unsupported data type "functionf(b:bit)returnboolean".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue440 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue440/ent.vhdl:5: Unsupported statement "packageipkgisnewwork.gpkggenericmap(const=>1);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue440/ent.vhdl:2:2: Unsupported data type "generic(const:natural);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue440 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent2.vhdl -l ent2.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue440/ent2.vhdl:5: Unsupported statement "packageipkg2isnewwork.gpkg2genericmap(const=>1);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue440/ent2.vhdl:2:2: Unsupported data type "generic(const:natural);".
 [ERR:UH0700] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue440/ent2.vhdl:17:12: Unsupported expression "<<constant@work.ipkg.const:natural>>".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue441 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm e.vhdl -l e.vhdl.log
@@ -17752,28 +17537,21 @@ Processing: -cd gna/issue474 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue476 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pixel_column_pkg.vhd -l pixel_column_pkg.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue476/pixel_column_pkg.vhd:8:4: Unsupported data type "generic(NBITS_IN:natural;NBR_OF_CHROMA_IN:natural;NBR_OF_...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue476/pixel_column_pkg.vhd:21:69: Unsupported data type "TYPE_PIXEL_IN".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue476/pixel_column_pkg.vhd:22:71: Unsupported data type "TYPE_PIXEL_OUT".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue476 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pixel_matrix_pkg.vhd -l pixel_matrix_pkg.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue476/pixel_matrix_pkg.vhd:8:4: Unsupported data type "generic(NBITS_IN:natural;NBR_OF_CHROMA_IN:natural;NBR_OF_...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue476/pixel_matrix_pkg.vhd:21:69: Unsupported data type "TYPE_PIXEL_COLUMN_IN".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue476/pixel_matrix_pkg.vhd:22:71: Unsupported data type "TYPE_PIXEL_COLUMN_OUT".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue476 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pixel_pkg.vhd -l pixel_pkg.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue476/pixel_pkg.vhd:6:4: Unsupported data type "generic(NBITS_IN:natural;NBR_OF_CHROMA_IN:natural;NBITS_O...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue476 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test_op.vhd -l test_op.vhd.log
@@ -17788,26 +17566,21 @@ Processing: -cd gna/issue476 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue476/repro -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pixel_column_pkg.vhd -l pixel_column_pkg.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue476/repro/pixel_column_pkg.vhd:8:4: Unsupported data type "generic(NBITS:natural;NBR_OF_CHROMA:natural;NBR_OF_ROW:na...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue476/repro/pixel_column_pkg.vhd:18:63: Unsupported data type "TYPE_PIXEL".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue476/repro -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pixel_matrix_pkg.vhd -l pixel_matrix_pkg.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue476/repro/pixel_matrix_pkg.vhd:8:4: Unsupported data type "generic(NBITS:natural;NBR_OF_CHROMA:natural;NBR_OF_ROW:na...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue476/repro/pixel_matrix_pkg.vhd:17:63: Unsupported data type "TYPE_PIXEL_COLUMN".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue476/repro -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pixel_pkg.vhd -l pixel_pkg.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue476/repro/pixel_pkg.vhd:6:4: Unsupported data type "generic(NBITS:natural;NBR_OF_CHROMA:natural);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue476/repro -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test_op.vhd -l test_op.vhd.log
@@ -17830,26 +17603,21 @@ Processing: -cd gna/issue476/repro -parse -nocache -nobuiltin -nonote -noinfo -e
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue476/repro2 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pixel_column_pkg.vhd -l pixel_column_pkg.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue476/repro2/pixel_column_pkg.vhd:4:4: Unsupported data type "generic(NBITS:natural;NBR_OF_CHROMA:natural;NBR_OF_ROW:na...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue476/repro2/pixel_column_pkg.vhd:14:63: Unsupported data type "TYPE_PIXEL".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue476/repro2 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pixel_matrix_pkg.vhd -l pixel_matrix_pkg.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue476/repro2/pixel_matrix_pkg.vhd:8:4: Unsupported data type "generic(NBITS:natural;NBR_OF_CHROMA:natural;NBR_OF_ROW:na...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue476/repro2/pixel_matrix_pkg.vhd:17:63: Unsupported data type "TYPE_PIXEL_COLUMN".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue476/repro2 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pixel_pkg.vhd -l pixel_pkg.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue476/repro2/pixel_pkg.vhd:2:4: Unsupported data type "generic(NBITS:natural;NBR_OF_CHROMA:natural);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue476/repro2 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test_op.vhd -l test_op.vhd.log
@@ -19949,12 +19717,9 @@ Processing: -cd gna/issue531 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue535 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug.vhdl -l bug.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue535/bug.vhdl:2:2: Unsupported data type "generic(typevalue_t);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue535/bug.vhdl:7:2: Unsupported data type "generic(typevalue_t);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue535/bug.vhdl:10:2: Unsupported statement "packagepkg1_instisnewwork.pkg1genericmap(value_t=>value_t);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue539 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top.vhd -l top.vhd.log
@@ -20173,13 +19938,9 @@ Processing: -cd gna/issue580 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue584 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm LinkedListPkg.vhd -l LinkedListPkg.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue584/LinkedListPkg.vhd:7:2: Unsupported data type "generic(typeelem_type);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue584/LinkedListPkg.vhd:12:24: Unsupported data type "accessLinkedList".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue584/LinkedListPkg.vhd:15:11: Unsupported data type "elem_type".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue584/LinkedListPkg.vhd:16:14: Unsupported data type "LinkedListPtr".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 4
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue584 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm Test_LinkedListPkg.vhd -l Test_LinkedListPkg.vhd.log
@@ -20337,18 +20098,15 @@ Processing: -cd gna/issue620 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue620 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm type_declaration_pkg.vhd -l type_declaration_pkg.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue620/type_declaration_pkg.vhd:5:2: Unsupported data type "generic(constantnumElem:natural);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue620 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm type_user_pkg.vhd -l type_user_pkg.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue620/type_user_pkg.vhd:5:2: Unsupported data type "generic(typethetype;functiontransition(val:thetype)return...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue620/type_user_pkg.vhd:16:69: Unsupported data type "thetype".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue621 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
@@ -20775,31 +20533,15 @@ Processing: -cd gna/issue663 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue664 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm numeric_system_pkg-orig.vhdl -l numeric_system_pkg-orig.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue664/numeric_system_pkg-orig.vhdl:317: Unsupported statement "packagep4e0isnewwork.numeric_system_pkggenericmap(NBITS=>...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue664/numeric_system_pkg-orig.vhdl:326: Unsupported statement "packagep5e0isnewwork.numeric_system_pkggenericmap(NBITS=>...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue664/numeric_system_pkg-orig.vhdl:335: Unsupported statement "packagep8e0isnewwork.numeric_system_pkggenericmap(NBITS=>...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue664/numeric_system_pkg-orig.vhdl:344: Unsupported statement "packagep8e1isnewwork.numeric_system_pkggenericmap(NBITS=>...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue664/numeric_system_pkg-orig.vhdl:353: Unsupported statement "packagep8e2isnewwork.numeric_system_pkggenericmap(NBITS=>...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue664/numeric_system_pkg-orig.vhdl:362: Unsupported statement "packagep16e1isnewwork.numeric_system_pkggenericmap(NBITS=...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue664/numeric_system_pkg-orig.vhdl:396: Unsupported statement "packageconfig_pkgisnewwork.numeric_system_pkggenericmap(N...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue664/numeric_system_pkg-orig.vhdl:44:1: Unsupported data type "generic(NBITS:positive:=8;EBITS:natural:=0;SBITS:positive...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 8
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue664 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm numeric_system_pkg.vhdl -l numeric_system_pkg.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue664/numeric_system_pkg.vhdl:317: Unsupported statement "packagep4e0isnewwork.numeric_system_pkggenericmap(NBITS=>...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue664/numeric_system_pkg.vhdl:326: Unsupported statement "packagep5e0isnewwork.numeric_system_pkggenericmap(NBITS=>...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue664/numeric_system_pkg.vhdl:335: Unsupported statement "packagep8e0isnewwork.numeric_system_pkggenericmap(NBITS=>...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue664/numeric_system_pkg.vhdl:344: Unsupported statement "packagep8e1isnewwork.numeric_system_pkggenericmap(NBITS=>...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue664/numeric_system_pkg.vhdl:353: Unsupported statement "packagep8e2isnewwork.numeric_system_pkggenericmap(NBITS=>...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue664/numeric_system_pkg.vhdl:362: Unsupported statement "packagep16e1isnewwork.numeric_system_pkggenericmap(NBITS=...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue664/numeric_system_pkg.vhdl:396: Unsupported statement "packageconfig_pkgisnewwork.numeric_system_pkggenericmap(N...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue664/numeric_system_pkg.vhdl:44:1: Unsupported data type "generic(NBITS:positive:=8;EBITS:natural:=0;SBITS:positive...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 8
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue664 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm quire_accumulator.vhdl -l quire_accumulator.vhdl.log
@@ -21030,31 +20772,26 @@ Processing: -cd gna/issue694 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue695 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mux.vhdl -l mux.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue695/mux.vhdl:5:2: Unsupported data type "generic(MUX_DATA_SIZE:natural);".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue695/mux.vhdl:20:4: Unsupported data type "packagemux_gisnewwork.muxgenericmap(MUX_DATA_SIZE=>MUX_DA...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue695/mux.vhdl:24:16: Unsupported data type "mux_g.mux_data_array(0to2**MUX_CTRL_SIZE-1)".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue695/mux.vhdl:25:18: Unsupported data type "mux_g.mux_data".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 4
+[  ERROR] : 3
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue697 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue697/test.vhdl:5:4: Unsupported data type "generic(size:positive);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue697/test.vhdl:16:4: Unsupported statement "packagepisnewwork.agenericmap(size=>3);".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue697/test.vhdl:22:19: Unsupported data type "work.a.t".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue697 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test2.vhdl -l test2.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue697/test2.vhdl:5:4: Unsupported data type "generic(size:positive);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue697/test2.vhdl:16:4: Unsupported statement "packagepisnewwork.a2genericmap(size=>3);".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue697/test2.vhdl:22:19: Unsupported data type "p.t".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue705 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug.vhdl -l bug.vhdl.log
@@ -21144,13 +20881,11 @@ Processing: -cd gna/issue717 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue718 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug_repro.vhdl -l bug_repro.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue718/bug_repro.vhdl:8:4: Unsupported data type "generic(word_bits:positive;address_bits:positive;rom_file...".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue718/bug_repro.vhdl:27:12: Unsupported statement "filerom_file:text;".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue718/bug_repro.vhdl:28:33: Unsupported data type "line".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue718/bug_repro.vhdl:55:4: Unsupported statement "packagepisnewwork.romgenericmap(word_bits=>2,address_bits...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 4
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue719 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
@@ -21405,10 +21140,9 @@ Processing: -cd gna/issue788 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue791 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm memory_pkg.vhdl -l memory_pkg.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue791/memory_pkg.vhdl:2:2: Unsupported data type "generic(proceduregeneric_procedure);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue791 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
@@ -22028,35 +21762,27 @@ Processing: -cd gna/issue984 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue99 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug1.vhdl -l bug1.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue99/bug1.vhdl:6: Unsupported statement "packagemygbug1isnewwork.bug1genericmap(gen=>17);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue99/bug1.vhdl:2:2: Unsupported data type "generic(gen:natural);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue99 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug2.vhdl -l bug2.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue99/bug2.vhdl:8: Unsupported statement "packagemygbug2isnewwork.bug2genericmap(gen=>17);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue99/bug2.vhdl:2:2: Unsupported data type "generic(gen:natural);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue99 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue99/repro.vhdl:6: Unsupported statement "packagemygpkgisnewwork.pkggenericmap(gen=>17);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue99/repro.vhdl:2:2: Unsupported data type "generic(gen:natural);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue99 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue99/repro1.vhdl:9: Unsupported statement "packagemygpkgisnewwork.pkggenericmap(gen=>17);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue99/repro1.vhdl:2:2: Unsupported data type "generic(gen:natural);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue99 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
@@ -23917,7 +23643,7 @@ Processing: -cd gna/ticket98 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 Processed 3281 tests.
 [  FATAL] : 0
 [ SYNTAX] : 900
-[  ERROR] : 3330
+[  ERROR] : 3056
 [WARNING] : 0
 [   NOTE] : 0
 

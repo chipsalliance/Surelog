@@ -2229,6 +2229,67 @@ end architecture;
   }
 }
 
+TEST(VhdlUhdmBuilder, GenericPackageInstance) {
+  // `package p is new g generic map (...)` (LRM 4.9): a package of its own
+  // with the generics as parameters, as a library unit or inside a unit.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package gen is
+  generic (width : natural := 4; depth : natural);
+  subtype word is bit_vector(width - 1 downto 0);
+  constant total : natural := width * depth;
+  function ones return word;
+end package;
+package body gen is
+  function ones return word is
+  begin
+    return (others => '1');
+  end function;
+end package body;
+
+package g8 is new work.gen generic map (width => 8, depth => 2);
+
+use work.g8.all;
+entity top is
+  port (a : in word; y : out word; z : out bit_vector(3 downto 0));
+end entity;
+architecture rtl of top is
+  package g4 is new work.gen generic map (depth => 3);
+  signal s : g4.word;
+begin
+  s <= g4.ones;
+  z <= s;
+  y <= a xor work.g8.ones;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  // The generic package itself declares nothing.
+  EXPECT_EQ(findNamed<package>(d.get()->AllPackages(), "gen"), nullptr);
+  auto check = [&](std::string_view name, int64_t total, int64_t left) {
+    const package* pk = findNamed<package>(d.get()->AllPackages(), name);
+    ASSERT_NE(pk, nullptr) << name;
+    ASSERT_NE(pk->Param_assigns(), nullptr);
+    int64_t found = -1;
+    for (const param_assign* pa : *pk->Param_assigns())
+      if (pa->Lhs() && pa->Lhs()->VpiName() == "total")
+        found = constValue(pa->Rhs());
+    EXPECT_EQ(found, total) << name;
+    const bit_typespec* word = any_cast<const bit_typespec*>(
+        findNamed<typespec>(pk->Typespecs(), "word"));
+    ASSERT_NE(word, nullptr) << name;
+    ASSERT_NE(word->Ranges(), nullptr);
+    EXPECT_EQ(constValue(word->Ranges()->at(0)->Left_expr()), left) << name;
+    EXPECT_NE(findNamed<task_func>(pk->Task_funcs(), "ones"), nullptr) << name;
+  };
+  check("g8", 16, 7);
+  check("top.g4", 12, 3);
+  // One package for the two views of top.
+  int count = 0;
+  for (const package* pk : *d.get()->AllPackages())
+    if (pk->VpiName() == "top.g4") count++;
+  EXPECT_EQ(count, 1);
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A type generic is not modelled yet: reported, not dropped silently.
   VhdlDesign d(std::vector<std::string_view>{R"(

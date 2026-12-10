@@ -31,6 +31,7 @@
 #include <cctype>
 #include <charconv>
 #include <cstdint>
+#include <deque>
 #include <filesystem>
 #include <functional>
 #include <map>
@@ -170,6 +171,17 @@ struct PackageInfo {
   UHDM::package* uhdm = nullptr;
   bool built = false;
   bool building = false;
+  // An instance of a generic package (`package p is new g generic map
+  // (...)`, LRM 4.9): built from the declaration and body of g with these
+  // actuals, which are read in the instance's own context -- or, for an
+  // instance declared inside a unit, in the scope that declares it.
+  VP::Package_instantiation_declarationContext* inst = nullptr;
+  VP::Context_clauseContext* instContext = nullptr;
+  VScope* instScope = nullptr;
+  std::string instFile;
+  PathId instFileId;
+  // The name its objects are under: the scope's for a local instance.
+  std::string qualName;
 };
 
 const std::vector<Sym>* VScope::findAll(const std::string& name) const {
@@ -242,6 +254,9 @@ class VhdlUhdmBuilder::Impl {
   // Keyed by "<library>.<package>" (packageKey): two libraries may each
   // have a package of the same name.
   std::map<std::string, PackageInfo> m_packages;
+  // Package instances declared inside a unit; found through their scope.
+  std::deque<PackageInfo> m_localPackages;
+  std::map<std::string, PackageInfo*> m_localByName;
   // The libraries the analyzed files belong to, `work` and `ieee`.
   std::set<std::string> m_libraries{"work", "ieee", "std"};
 
@@ -1996,6 +2011,15 @@ class VhdlUhdmBuilder::Impl {
     id = idOf(chain[0]->name_literal()->identifier());
     syms = sc.findAll(id);
     size_t i = 1;
+    if (syms && !syms->empty() && syms->front().kind == Sym::Package &&
+        syms->front().pkg && chain.size() > 1 && chain[1]->suffix()) {
+      // A local package instance: inst.item.
+      PackageInfo* p = syms->front().pkg;
+      id = idOf(chain[1]->suffix());
+      auto sit = p->scope.syms.find(id);
+      syms = sit != p->scope.syms.end() ? &sit->second : nullptr;
+      return 2;
+    }
     std::string library;  // set once a library name is consumed
     while (syms == nullptr && i < chain.size() && chain[i]->suffix()) {
       const std::string next = idOf(chain[i]->suffix());
@@ -3362,7 +3386,10 @@ class VhdlUhdmBuilder::Impl {
       // lib.pkg names the package of that library; otherwise the first
       // part that is a package (work's first).
       PackageInfo* pkg = nullptr;
-      if (parts.size() > 1 && isLibrary(parts[0]))
+      if (const Sym* sy = sc.find(parts[0]);
+          sy && sy->kind == Sym::Package && sy->pkg)
+        pkg = sy->pkg;
+      else if (parts.size() > 1 && isLibrary(parts[0]))
         pkg = findPackage(parts[0], parts[1]);
       for (size_t k = 0; pkg == nullptr && k < parts.size(); k++)
         pkg = findPackage("", parts[k]);
@@ -3442,6 +3469,32 @@ class VhdlUhdmBuilder::Impl {
     } else if (it->attribute_declaration() || it->attribute_specification() ||
                it->group_template_declaration() || it->group_declaration()) {
       // Attributes and groups carry no structure the model represents.
+    } else if (auto pi = it->package_instantiation_declaration()) {
+      // A package instance local to this region: a package of its own,
+      // named after the region.
+      // A top unit is built twice under one name, as a definition and as
+      // an instance: one package serves both.
+      std::string region = sc.fullName;
+      if (const size_t at = region.find('@'); at != std::string::npos)
+        region.erase(0, at + 1);
+      const std::string name = idOf(pi->identifier());
+      PackageInfo*& known = m_localByName[region + "." + name];
+      if (known == nullptr) {
+        PackageInfo& p = m_localPackages.emplace_back();
+        p.name = name;
+        p.library = m_unitLibrary.empty() ? "work" : m_unitLibrary;
+        p.inst = pi;
+        p.instScope = &sc;
+        p.instFile = m_file;
+        p.instFileId = m_fileId;
+        p.qualName = region + "." + name;
+        known = &p;
+        ensurePackage(p);
+      }
+      Sym sy;
+      sy.kind = Sym::Package;
+      sy.pkg = known;
+      sc.add(name, sy);
     } else {
       unsupported(it, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
     }
@@ -5250,6 +5303,44 @@ class VhdlUhdmBuilder::Impl {
     // Concurrent assertions are simulation checks.
   }
 
+  // The constant generics of an entity or a package, as parameters with
+  // the instance's actuals.
+  void buildGenerics(VP::Generic_clauseContext* g,
+                     const std::map<std::string, GenericActual>* actuals,
+                     VScope& sc, scope* m) {
+    if (g == nullptr) return;
+    for (VP::Interface_elementContext* ie :
+         g->generic_list()->interface_list()->interface_element()) {
+      VP::Interface_object_declarationContext* o =
+          ie->interface_declaration()->interface_object_declaration();
+      typespec* ts = nullptr;
+      VP::Conditional_expressionContext* init = nullptr;
+      if (o && o->interface_constant_declaration()) {
+        ts = buildInterfaceType(
+            o->interface_constant_declaration()->interface_type_indication(),
+            sc);
+        init = o->interface_constant_declaration()->conditional_expression();
+      } else if (o && o->interface_signal_declaration()) {
+        // A generic without a class is a constant.
+        ts = buildInterfaceType(
+            o->interface_signal_declaration()->interface_type_indication(), sc);
+        init = o->interface_signal_declaration()->conditional_expression();
+      } else {
+        unsupported(ie, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+        continue;
+      }
+      for (VP::IdentifierContext* id : interfaceIds(ie)) {
+        const std::string gname = idOf(id);
+        const GenericActual* actual = nullptr;
+        if (actuals) {
+          auto it = actuals->find(gname);
+          if (it != actuals->end()) actual = &it->second;
+        }
+        makeParameter(gname, ts, init, actual, false, id, sc, m);
+      }
+    }
+  }
+
   // ----------------------------------------------------------------- units
   module_inst* buildModule(EntityInfo& e, const ArchInfo* a,
                            const std::map<std::string, GenericActual>* actuals,
@@ -5281,39 +5372,7 @@ class VhdlUhdmBuilder::Impl {
     applyContext(e.context, sc);
     if (a) applyContext(a->context, sc);
 
-    if (VP::Generic_clauseContext* g = e.ctx->generic_clause()) {
-      for (VP::Interface_elementContext* ie :
-           g->generic_list()->interface_list()->interface_element()) {
-        VP::Interface_object_declarationContext* o =
-            ie->interface_declaration()->interface_object_declaration();
-        typespec* ts = nullptr;
-        VP::Conditional_expressionContext* init = nullptr;
-        if (o && o->interface_constant_declaration()) {
-          ts = buildInterfaceType(
-              o->interface_constant_declaration()->interface_type_indication(),
-              sc);
-          init = o->interface_constant_declaration()->conditional_expression();
-        } else if (o && o->interface_signal_declaration()) {
-          // A generic without a class is a constant.
-          ts = buildInterfaceType(
-              o->interface_signal_declaration()->interface_type_indication(),
-              sc);
-          init = o->interface_signal_declaration()->conditional_expression();
-        } else {
-          unsupported(ie, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
-          continue;
-        }
-        for (VP::IdentifierContext* id : interfaceIds(ie)) {
-          const std::string gname = idOf(id);
-          const GenericActual* actual = nullptr;
-          if (actuals) {
-            auto it = actuals->find(gname);
-            if (it != actuals->end()) actual = &it->second;
-          }
-          makeParameter(gname, ts, init, actual, false, id, sc, m);
-        }
-      }
-    }
+    buildGenerics(e.ctx->generic_clause(), actuals, sc, m);
 
     if (VP::Port_clauseContext* p = e.ctx->port_clause()) {
       VectorOfport* ports = s.MakePortVec();
@@ -5381,8 +5440,81 @@ class VhdlUhdmBuilder::Impl {
     return m;
   }
 
+  // The generic package an instantiation names, and its actuals.  False,
+  // and reported, when the package is not known.
+  bool bindPackageInstance(PackageInfo& p,
+                           std::map<std::string, GenericActual>& actuals) {
+    const std::string savedFile = m_file;
+    const PathId savedFileId = m_fileId;
+    m_file = p.instFile;
+    m_fileId = p.instFileId;
+    std::vector<VP::NameContext*> chain;
+    nameChain(p.inst->name(), chain);
+    const std::string head = chain.empty() ? "" : typeMarkName(chain.front());
+    const std::string library =
+        chain.size() > 1 && isLibrary(head) ? head : std::string();
+    PackageInfo* g = findPackage(library, typeMarkName(p.inst->name()));
+    const bool ok = g != nullptr && g != &p && g->decl != nullptr &&
+                    g->inst == nullptr && !g->precompiled;
+    if (ok) {
+      p.decl = g->decl;
+      p.body = g->body;
+      p.context = g->context;
+      p.file = g->file;
+      p.fileId = g->fileId;
+      p.bodyFile = g->bodyFile;
+      p.bodyFileId = g->bodyFileId;
+      if (p.inst->generic_map_aspect() && p.decl->generic_clause()) {
+        std::vector<std::string> names;
+        interfaceNames(
+            p.decl->generic_clause()->generic_list()->interface_list(), names);
+        VScope own;
+        own.parent = &m_global;
+        own.fullName = p.library + "@" + p.name;
+        if (p.instScope == nullptr) applyContext(p.instContext, own);
+        VScope& sc = p.instScope ? *p.instScope : own;
+        for (auto& [formal, ae] : associate(
+                 p.inst->generic_map_aspect()->association_list(), names)) {
+          VP::Actual_designatorContext* ad =
+              ae->actual_part() ? ae->actual_part()->actual_designator()
+                                : nullptr;
+          if (ad == nullptr || ad->KW_OPEN()) continue;
+          GenericActual ga;
+          if (ad->expression() && ae->actual_part()->name() == nullptr &&
+              evalExpr(ad->expression(), sc, ga.value))
+            ga.hasValue = true;
+          else
+            ga.ex = buildActual(ae->actual_part(), sc);
+          actuals[formal] = ga;
+        }
+      }
+    } else {
+      unsupported(p.inst, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+    }
+    m_file = savedFile;
+    m_fileId = savedFileId;
+    return ok;
+  }
+
   void ensurePackage(PackageInfo& p) {
-    if (p.built || p.building || p.decl == nullptr) return;
+    if (p.built || p.building) return;
+    std::map<std::string, GenericActual> actuals;
+    if (p.inst && p.decl == nullptr) {
+      p.building = true;
+      const bool ok = bindPackageInstance(p, actuals);
+      p.building = false;
+      if (!ok) {
+        p.built = true;
+        return;
+      }
+    }
+    if (p.decl == nullptr) return;
+    // An uninstantiated generic package declares nothing by itself.
+    if (p.inst == nullptr && p.decl->generic_clause()) {
+      p.built = true;
+      return;
+    }
+    if (p.qualName.empty()) p.qualName = p.name;
     p.building = true;
     const std::string savedFile = m_file;
     const PathId savedFileId = m_fileId;
@@ -5393,12 +5525,12 @@ class VhdlUhdmBuilder::Impl {
     m_file = p.file;
     m_fileId = p.fileId;
     m_unitLibrary = p.library;
-    m_unitPackage = p.name;
+    m_unitPackage = p.qualName;
 
     package* pk = loc(s.MakePackage(), p.decl);
-    pk->VpiName(p.name);
-    pk->VpiDefName(p.library + "@" + p.name);
-    pk->VpiFullName(p.library + "@" + p.name);
+    pk->VpiName(p.qualName);
+    pk->VpiDefName(p.library + "@" + p.qualName);
+    pk->VpiFullName(p.library + "@" + p.qualName);
     pk->VpiLibrary(p.library);
     pk->VhpiLibLogicalNameP(p.library);
     pk->VpiLanguage(vpiVhdlLanguage);
@@ -5407,11 +5539,9 @@ class VhdlUhdmBuilder::Impl {
     m_unitObj = pk;
     m_unitTaskFuncs = s.MakeTask_funcVec();
     p.scope.parent = &m_global;
-    p.scope.fullName = p.library + "@" + p.name;
+    p.scope.fullName = p.library + "@" + p.qualName;
     applyContext(p.context, p.scope);
-    if (p.decl->generic_clause())
-      unsupported(p.decl->generic_clause(),
-                  ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+    buildGenerics(p.decl->generic_clause(), &actuals, p.scope, pk);
     for (VP::Package_declarative_itemContext* it :
          p.decl->package_declarative_item()) {
       if (it->process_or_package_declarative_item())
@@ -5613,6 +5743,16 @@ class VhdlUhdmBuilder::Impl {
             p.context = cc;
             p.file = file;
             p.fileId = f->getFileId();
+          } else if (VP::Package_instantiation_declarationContext* pi =
+                         pu->package_instantiation_declaration()) {
+            const std::string name = idOf(pi->identifier());
+            PackageInfo& p = m_packages[packageKey(library, name)];
+            p.name = name;
+            p.library = library;
+            p.inst = pi;
+            p.instContext = cc;
+            p.instFile = file;
+            p.instFileId = f->getFileId();
           } else {
             m_file = file;
             m_fileId = f->getFileId();

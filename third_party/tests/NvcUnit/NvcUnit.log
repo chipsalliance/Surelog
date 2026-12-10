@@ -60,7 +60,9 @@ Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm driv
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gtype1.vhd -l gtype1.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/gtype1.vhd:2:2: Unsupported data type "generic(typeAisarray(typeisrange<>)oftypeisprivate;functi...".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/gtype1.vhd:3:4: Unsupported data type "typeAisarray(typeisrange<>)oftypeisprivate".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/gtype1.vhd:4:4: Unsupported data type "function"&"(L:A'element;R:A)returnAis<>".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/gtype1.vhd:5:4: Unsupported data type "function"+"(L:A'index;R:integer)returnA'indexis<>".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/gtype1.vhd:17:24: Unsupported data type "A'index".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/gtype1.vhd:18:25: Unsupported data type "A'index".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/gtype1.vhd:19:26: Unsupported data type "A'index".
@@ -70,12 +72,9 @@ Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gtyp
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/gtype1.vhd:28:52: Unsupported data type "A'element".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/gtype1.vhd:29:29: Unsupported data type "A(NULL_RANGE)".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/gtype1.vhd:32:15: Unsupported data type "A".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/gtype1.vhd:52:4: Unsupported statement "packagemytest_pkgisnewwork.test_pkggenericmap(A=>myarray);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/gtype1.vhd:53:4: Unsupported statement "packagenulltest_pkgisnewwork.test_pkggenericmap(A=>nullar...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/gtype1.vhd:54:4: Unsupported statement "packagesingletest_pkgisnewwork.test_pkggenericmap(A=>sing...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 13
+[  ERROR] : 12
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm initial.vhd -l initial.vhd.log
@@ -103,12 +102,9 @@ Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issu
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1460.vhd -l issue1460.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/issue1460.vhd:2:2: Unsupported data type "generic(typeArrayTypeisarray(typeisrange<>)oftypeisprivate);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/issue1460.vhd:4:25: Unsupported data type "ArrayType'element".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/issue1460.vhd:14:69: Unsupported data type "ArrayType".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue150.vhd -l issue150.vhd.log
@@ -556,12 +552,10 @@ Processing: -cd dump -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vhdl2.
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd dump -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vhdl3.vhd -l vhdl3.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/dump/vhdl3.vhd:11: Unsupported statement "packagevhdl3_iisnewwork.vhdl3;".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/dump/vhdl3.vhd:2:4: Unsupported data type "generic(g:integer);".
 [ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/dump/vhdl3.vhd:8:29: Unsupported expression "<<constant.uut.x:integer>>".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd dump -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vhdl4.vhd -l vhdl4.vhd.log
@@ -849,65 +843,53 @@ Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm generi
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm genpack1.vhd -l genpack1.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack1.vhd:2:4: Unsupported data type "generic(x:integer:=5;y:integer:=2;z:bit_vector(1to3):="10...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack1.vhd:8:4: Unsupported data type "generic(packagepisnewwork.pack1genericmap(x=>2));".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack1.vhd:14:4: Unsupported data type "generic(packagepisnewwork.pack1genericmap(default));".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack1.vhd:24:4: Unsupported statement "packagepack1_defisnewwork.pack1;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack1.vhd:26:4: Unsupported statement "packagep1isnewwork.pack2genericmap(pack1_def);".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack1.vhd:26:47: Unsupported statement "pack1_def".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack1.vhd:8:13: Unsupported data type "packagepisnewwork.pack1genericmap(x=>2)".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 5
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm genpack2.vhd -l genpack2.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack2.vhd:2:4: Unsupported data type "generic(x:integer:=5;y:integer:=2;z:bit_vector(1to3):="10...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack2.vhd:8:4: Unsupported data type "generic(packagepisnewwork.pack1genericmap(x=>2));".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack2.vhd:14:4: Unsupported data type "generic(packagepisnewwork.pack1genericmap(default));".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack2.vhd:24:4: Unsupported statement "packagepack1_defisnewwork.pack1;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack2.vhd:25:4: Unsupported statement "packagepack1_55isnewwork.pack1genericmap(5,5);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack2.vhd:27:4: Unsupported statement "packagep1isnewwork.pack3genericmap(pack1_def);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack2.vhd:28:4: Unsupported statement "packagep2isnewwork.pack3genericmap(pack1_55);".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack2.vhd:27:47: Unsupported statement "pack1_def".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack2.vhd:14:13: Unsupported data type "packagepisnewwork.pack1genericmap(default)".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack2.vhd:28:47: Unsupported statement "pack1_55".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 7
+[  ERROR] : 3
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm genpack3.vhd -l genpack3.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack3.vhd:2:4: Unsupported data type "generic(x:integer:=5;y:integer:=2;z:bit_vector(1to3):="10...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack3.vhd:8:4: Unsupported data type "generic(packagepisnewwork.pack1genericmap(x=>5,z=>"100"));".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack3.vhd:14:4: Unsupported data type "generic(packagepisnewwork.pack1genericmap(default));".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack3.vhd:24:4: Unsupported statement "packagepack1_defisnewwork.pack1;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack3.vhd:25:4: Unsupported statement "packagepack1_111isnewwork.pack1genericmap(z=>"111");".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack3.vhd:27:4: Unsupported statement "packagep2isnewwork.pack2genericmap(pack1_111);".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack3.vhd:27:47: Unsupported statement "pack1_111".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack3.vhd:8:13: Unsupported data type "packagepisnewwork.pack1genericmap(x=>5,z=>"100")".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 6
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm genpack4.vhd -l genpack4.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack4.vhd:13:4: Unsupported data type "generic(x:rec:=(55,"101"));".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack4.vhd:19:4: Unsupported data type "generic(packagepisnewwork.pack1genericmap(x=>(12,"010")));".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack4.vhd:25:4: Unsupported data type "generic(packagepisnewwork.pack1genericmap(default));".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack4.vhd:35:4: Unsupported statement "packagepack1_defisnewwork.pack1;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack4.vhd:36:4: Unsupported statement "packagepack1_111isnewwork.pack1genericmap(x=>(12,"111"));".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack4.vhd:38:4: Unsupported statement "packagep1isnewwork.pack3genericmap(pack1_def);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack4.vhd:39:4: Unsupported statement "packagep2isnewwork.pack2genericmap(pack1_111);".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack4.vhd:38:47: Unsupported statement "pack1_def".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack4.vhd:25:13: Unsupported data type "packagepisnewwork.pack1genericmap(default)".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack4.vhd:39:47: Unsupported statement "pack1_111".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack4.vhd:19:13: Unsupported data type "packagepisnewwork.pack1genericmap(x=>(12,"010"))".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 7
+[  ERROR] : 4
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm genpack5.vhd -l genpack5.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack5.vhd:2:4: Unsupported data type "generic(typet;function"+"(a,b:t)returntis<>;functionto_st...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack5.vhd:9:25: Unsupported data type "t".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack5.vhd:19:8: Unsupported data type "packagepisnewwork.addergenericmap(<>)".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack5.vhd:21:18: Unsupported data type "p.t".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack5.vhd:22:16: Unsupported data type "p.t".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack5.vhd:68:4: Unsupported statement "packagereal_adderisnewwork.addergenericmap(real);".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack5.vhd:68:55: Unsupported statement "real".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack5.vhd:2:13: Unsupported data type "typet".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack5.vhd:3:13: Unsupported data type "function"+"(a,b:t)returntis<>".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack5.vhd:4:13: Unsupported data type "functionto_string(x:t)returnstringis<>".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack5.vhd:9:25: Unsupported data type "t".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack5.vhd:71:26: Unsupported statement "real_adder".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 7
+[  ERROR] : 9
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gentype1.vhd -l gentype1.vhd.log
@@ -977,18 +959,15 @@ Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1475.vhd -l issue1475.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/issue1475.vhd:68: Unsupported statement "packagedevice_axis_ifisnewwork.axi_stream_generic_pkggene...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/issue1475.vhd:32:4: Unsupported data type "generic(G_NUM_BYTES:positive:=1;G_ID_WIDTH:natural:=0;G_D...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/issue1475.vhd:46:8: Unsupported data type "tdata(C_NUM_BYTES*8-1downto0)".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/issue1475.vhd:47:8: Unsupported data type "tkeep(C_NUM_BYTES-1downto0)".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/issue1475.vhd:48:8: Unsupported data type "tstrb(C_NUM_BYTES-1downto0)".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/issue1475.vhd:49:8: Unsupported data type "tid(C_ID_WIDTH-1downto0)".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/issue1475.vhd:50:8: Unsupported data type "tdest(C_DEST_WIDTH-1downto0)".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/issue1475.vhd:51:8: Unsupported data type "tuser(C_USER_WIDTH-1downto0)".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/issue1475.vhd:81:19: Unsupported data type "device_axis_if.tx_axis_out_t".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 9
+[  ERROR] : 6
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1519.vhd -l issue1519.vhd.log
@@ -1004,14 +983,13 @@ Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1569.vhd -l issue1569.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/issue1569.vhd:2:2: Unsupported data type "generic(typet_element_type);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/issue1569.vhd:2:11: Unsupported data type "typet_element_type".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/issue1569.vhd:5:26: Unsupported data type "accesst_fifo_item".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/issue1569.vhd:7:18: Unsupported data type "t_element_type".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/issue1569.vhd:8:18: Unsupported data type "t_fifo_item_ptr".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/issue1569.vhd:16:2: Unsupported statement "packagedata_queue_pkgisnewwork.fifo_generic_pkggenericmap...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 5
+[  ERROR] : 4
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue157.vhd -l issue157.vhd.log
@@ -1203,11 +1181,9 @@ Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue7
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue759.vhd -l issue759.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/issue759.vhd:2:1: Unsupported data type "generic(UNUSED:boolean);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/issue759.vhd:21:1: Unsupported statement "packagepisnewwork.pkggenericmap(UNUSED=>false);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue855.vhd -l issue855.vhd.log
@@ -1644,12 +1620,11 @@ Processing: -cd jit -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ieeewar
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd jit -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue496.vhd -l issue496.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/jit/issue496.vhd:2:4: Unsupported data type "generic(typet;n:t);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/jit/issue496.vhd:2:14: Unsupported data type "typet".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/jit/issue496.vhd:3:17: Unsupported data type "t".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/jit/issue496.vhd:8:4: Unsupported statement "packagegen_oneisnewwork.genpackgenericmap(t=>string,n=>one);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd jit -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue575.vhd -l issue575.vhd.log
@@ -2081,20 +2056,15 @@ Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm funci
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm genpack1.vhd -l genpack1.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/genpack1.vhd:8: Unsupported statement "packagep5isnewwork.packgenericmap(5);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/genpack1.vhd:2:4: Unsupported data type "generic(n:integer);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/genpack1.vhd:16:15: Unsupported data type "t".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm genpack2.vhd -l genpack2.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/genpack2.vhd:12:4: Unsupported data type "generic(g:t_rec);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/genpack2.vhd:18:4: Unsupported statement "packageinstisnewwork.genpackgenericmap(g=>(1,2));".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm hintbug.vhd -l hintbug.vhd.log
@@ -2149,14 +2119,12 @@ Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1191.vhd -l issue1191.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/issue1191.vhd:2:2: Unsupported data type "generic(DEPTH:positive:=8);".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/issue1191.vhd:6:17: Unsupported data type "protectedendprotectedt_test".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/issue1191.vhd:13:17: Unsupported data type "protectedbodyendprotectedbody".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/issue1191.vhd:25:2: Unsupported statement "packagetest_pkg_instisnewwork.test_pkg;".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/issue1191.vhd:27:36: Unsupported data type "test_pkg_inst.t_test".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 5
+[  ERROR] : 3
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1194.vhd -l issue1194.vhd.log
@@ -2271,12 +2239,10 @@ Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1422.vhd -l issue1422.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/issue1422.vhd:12:4: Unsupported statement "packagesized8isnewwork.sized_pkggenericmap(C_WIDTH);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/issue1422.vhd:2:4: Unsupported data type "generic(WIDTH:natural);".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/issue1422.vhd:19:16: Unsupported data type "work.settings_pkg.sized8.t_vec(1to2)".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1425.vhd -l issue1425.vhd.log
@@ -2299,16 +2265,12 @@ Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1503.vhd -l issue1503.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/issue1503.vhd:5: Unsupported statement "packagepkg1_instisnewwork.pkg1genericmap(a=>2);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/issue1503.vhd:16: Unsupported statement "packagepkg2_instisnewwork.pkg2genericmap(pkg1_inst_sub=>w...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/issue1503.vhd:2:4: Unsupported data type "generic(a:natural);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/issue1503.vhd:8:4: Unsupported data type "generic(packagepkg1_inst_subisnewwork.pkg1genericmap(<>);...".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/issue1503.vhd:9:8: Unsupported data type "packagepkg1_inst_subisnewwork.pkg1genericmap(<>)".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/issue1503.vhd:23:8: Unsupported data type "packagepkg2_inst_subisnewwork.pkg2genericmap(<>)".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/issue1503.vhd:28:4: Unsupported statement "packagefooisnewwork.pkg1genericmap(a=>pkg2_inst_sub.pkg1_...".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/issue1503.vhd:39:38: Unsupported statement "work.pkg2_inst".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 7
+[  ERROR] : 3
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue158.vhd -l issue158.vhd.log
@@ -3067,13 +3029,11 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm alias
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm alias6.vhd -l alias6.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/alias6.vhd:2:2: Unsupported data type "generic(N:natural:=1);".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/alias6.vhd:6:2: Unsupported statement "signals:bit;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/alias6.vhd:7:2: Unsupported statement "aliasaiss;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/alias6.vhd:24:2: Unsupported statement "packagepisnewwork.pkg_sig_alias_3;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 4
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm arch.vhd -l arch.vhd.log
@@ -3243,24 +3203,21 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm error
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm error11.vhd -l error11.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/error11.vhd:3:2: Unsupported data type "generic(typet_element;functionelement_match(received_elem...".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/error11.vhd:3:10: Unsupported data type "typet_element".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/error11.vhd:4:10: Unsupported data type "functionelement_match(received_element:t_element;expected...".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/error11.vhd:6:10: Unsupported data type "functionto_string_element(element:t_element)returnstring".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/error11.vhd:8:23: Unsupported data type "protectedendprotected".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/error11.vhd:14:23: Unsupported data type "protectedbodyendprotectedbody".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/error11.vhd:24:2: Unsupported statement "packageslv_sb_pkgisnewwork.generic_sb_pkggenericmap(t_ele...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/error11.vhd:31:34: Unsupported data type "slv_sb_pkg.t_generic_sb".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 5
+[  ERROR] : 6
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm error12.vhd -l error12.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/error12.vhd:3:2: Unsupported data type "generic(typet_generic_element;GC_QUEUE_COUNT_MAX:natural:...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/error12.vhd:13:2: Unsupported data type "generic(typet_element;functionelement_match(received_elem...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/error12.vhd:25:23: Unsupported data type "t_element".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/error12.vhd:31:2: Unsupported statement "packagesb_queue_pkgisnewwork.generic_queue_pkggenericmap(...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 4
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm error13.vhd -l error13.vhd.log
@@ -3593,8 +3550,8 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1477.vhd -l issue1477.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1477.vhd:24: Unsupported statement "packageBisnewwork.A_pkggenericmap(bit_vector(7downto0));".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1477.vhd:3:2: Unsupported data type "generic(typeC_type);".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1477.vhd:25:14: Unsupported statement "bit_vector(7downto0)".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1477.vhd:3:11: Unsupported data type "typeC_type".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1477.vhd:5:12: Unsupported data type "protectedendprotected".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1477.vhd:12:12: Unsupported data type "protectedbodytypeC_ptrisaccessC_type;typeD;typeDisrecordC...".
 [  FATAL] : 0
@@ -3831,21 +3788,19 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue644.vhd -l issue644.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue644.vhd:2:2: Unsupported data type "generic(MUX_DATA_SIZE:natural);".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue644.vhd:14:4: Unsupported data type "packagemux_gisnewwork.muxgenericmap(<>)".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue644.vhd:18:19: Unsupported data type "mux_g.mux_data_array(0to2**MUX_CTRL_SIZE-1)".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue644.vhd:19:19: Unsupported data type "mux_g.mux_data".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue644.vhd:35:4: Unsupported statement "packagemux_gisnewwork.muxgenericmap(MUX_DATA_SIZE=>MUX_DA...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue644.vhd:38:22: Unsupported data type "mux_g.mux_data_array(0to2**MUX_CTRL_SIZE-1)".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue644.vhd:39:22: Unsupported data type "mux_g.mux_data".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 7
+[  ERROR] : 5
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue653.vhd -l issue653.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue653.vhd:44: Unsupported statement "packageaxis32isnewwork.axi4s.make;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue653.vhd:17:4: Unsupported statement "packagemakeisgeneric(DATA_BYTES:positive:=4;DEST_WIDTH:na...".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue653.vhd:44: Unsupported statement "packageaxis32isnewwork.axi4s.make;".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 2
@@ -3870,8 +3825,8 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue686.vhd -l issue686.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue686.vhd:15: Unsupported statement "packagepack3isnewwork.pack2genericmap(pack1.t);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue686.vhd:8:4: Unsupported data type "generic(typeg);".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue686.vhd:15:46: Unsupported statement "pack1.t".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue686.vhd:8:13: Unsupported data type "typeg".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 2
@@ -3898,10 +3853,9 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue708.vhd -l issue708.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue708.vhd:2:2: Unsupported data type "generic(typeExpectedType;typeActualType;functionMatch(Act...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue727.vhd -l issue727.vhd.log
@@ -4186,8 +4140,6 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm names
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm names5.vhd -l names5.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names5.vhd:2:4: Unsupported data type "generic(typet);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names5.vhd:5:4: Unsupported statement "packagenestedisconstantk:integer:=5;endpackage;".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names5.vhd:14:8: Unsupported data type "packagepisnewwork.addergenericmap(<>)".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names5.vhd:16:15: Unsupported data type "p.t".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names5.vhd:17:15: Unsupported data type "p.tt".
@@ -4196,7 +4148,7 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm names
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names5.vhd:21:16: Unsupported data type "p.t".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 8
+[  ERROR] : 6
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm names6.vhd -l names6.vhd.log
@@ -4218,14 +4170,11 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm osvvm
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm osvvm7.vhd -l osvvm7.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/osvvm7.vhd:30: Unsupported statement "packageScoreBoardPkg_slv1isnewwork.ScoreboardGenericPkg1g...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/osvvm7.vhd:38: Unsupported statement "packageScoreBoardPkg_int1isnewwork.ScoreboardGenericPkg1g...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/osvvm7.vhd:2:2: Unsupported data type "generic(typeExpectedType;typeActualType);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/osvvm7.vhd:53:20: Unsupported data type "work.ScoreboardPkg_slv1.ScoreboardIDType".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/osvvm7.vhd:54:20: Unsupported data type "work.ScoreboardPkg_int1.ScoreboardIDType".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/osvvm7.vhd:3:4: Unsupported data type "typeExpectedType".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/osvvm7.vhd:4:4: Unsupported data type "typeActualType".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 5
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm osvvm8.vhd -l osvvm8.vhd.log
@@ -4486,11 +4435,9 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm visib
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm visibility11.vhd -l visibility11.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/visibility11.vhd:2:4: Unsupported data type "generic(g:integer);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/visibility11.vhd:11:4: Unsupported statement "packageinstisnewwork.packgenericmap(4);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm visibility12.vhd -l visibility12.vhd.log
@@ -5156,49 +5103,37 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm generic
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm genpack.vhd -l genpack.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack.vhd:36: Unsupported statement "packagemyfixed_4_8isnewwork.myfixedgenericmap(x,y);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack.vhd:82: Unsupported statement "packagemy_poly1isnewwork.myfloatgenericmap(fixed_pkg=>not...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack.vhd:112: Unsupported statement "packageint_ptr_pkgisnewwork.ptr_pkggenericmap(t=>integer);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack.vhd:77:4: Unsupported data type "generic(packagebad_stdisnewstd.standardgenericmap(<>));".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack.vhd:2:4: Unsupported data type "generic(whole:natural;frac:natural);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack.vhd:59:4: Unsupported data type "generic(packagefixed_pkgisnewwork.myfixedgenericmap(<>));".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack.vhd:67:24: Unsupported data type "fixed_t".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack.vhd:106:4: Unsupported data type "generic(typet);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack.vhd:106:14: Unsupported data type "typet".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack.vhd:107:16: Unsupported data type "accesst".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack.vhd:59:14: Unsupported data type "packagefixed_pkgisnewwork.myfixedgenericmap(<>)".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack.vhd:67:24: Unsupported data type "fixed_t".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack.vhd:121:21: Unsupported data type "int_ptr_pkg.ptr".
 [ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack.vhd:123:13: Unsupported expression "newinteger".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 11
+[  ERROR] : 6
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm genpack2.vhd -l genpack2.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack2.vhd:26: Unsupported statement "packagefixed_pkgisnewwork.fixed_generic_pkggenericmap(4);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack2.vhd:61: Unsupported statement "packagefloat_pkgisnewwork.float_generic_pkggenericmap(wor...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack2.vhd:88:4: Unsupported data type "generic(typet_generic;c_default:t_generic);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack2.vhd:88:14: Unsupported data type "typet_generic".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack2.vhd:89:26: Unsupported data type "t_generic".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack2.vhd:90:21: Unsupported data type "t_generic".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack2.vhd:96:4: Unsupported statement "packageinstisnewwork.data_type_pkggenericmap(t_generic=>b...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack2.vhd:2:4: Unsupported data type "generic(g:integer);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack2.vhd:31:4: Unsupported data type "generic(packagefixed_pkgisnewwork.fixed_generic_pkggeneri...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack2.vhd:53:13: Unsupported data type "UNRESOLVED_ufixed".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack2.vhd:75:27: Unsupported data type "ufixed(3downto-3)".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack2.vhd:76:28: Unsupported data type "float32".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack2.vhd:61:61: Unsupported statement "work.fixed_pkg".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack2.vhd:32:8: Unsupported data type "packagefixed_pkgisnewwork.fixed_generic_pkggenericmap(<>)".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 10
+[  ERROR] : 5
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm genpack3.vhd -l genpack3.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack3.vhd:2:4: Unsupported data type "generic(x:integer:=5;y:integer:=2);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack3.vhd:8:4: Unsupported data type "generic(x:integer;y:integer:=2);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm genpack4.vhd -l genpack4.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack4.vhd:12:4: Unsupported data type "generic(typet);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack4.vhd:21:4: Unsupported statement "packagepack2_instisnewwork.pack2genericmap(t_type);".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack4.vhd:21:55: Unsupported statement "t_type".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack4.vhd:12:14: Unsupported data type "typet".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 2
@@ -5206,17 +5141,17 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm genpack
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm genpack5.vhd -l genpack5.vhd.log
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:77: Unsupported statement "configurationgenpack17oftopisfortestforu1:subuseentitywor...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:2:4: Unsupported data type "generic(typet;function"+"(a,b:t)returntis<>);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:8:25: Unsupported data type "t".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:17:4: Unsupported data type "generic(typet;function"+"(a,b:t)returntis<>);".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:25:8: Unsupported data type "packagepisnewwork.addergenericmap(<>)".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:27:18: Unsupported data type "p.t".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:28:16: Unsupported data type "p.t".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:40:8: Unsupported data type "packagepisnewwork.adder2genericmap(<>)".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:42:18: Unsupported data type "p.t".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:43:16: Unsupported data type "p.t".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:63:4: Unsupported statement "packagereal_adderisnewwork.addergenericmap(real);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:64:4: Unsupported statement "packageint_adderisnewwork.addergenericmap(integer);".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:63:55: Unsupported statement "real".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:2:13: Unsupported data type "typet".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:3:13: Unsupported data type "function"+"(a,b:t)returntis<>".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:8:25: Unsupported data type "t".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:64:54: Unsupported statement "integer".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:67:26: Unsupported statement "real_adder".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:69:26: Unsupported statement "real_adder".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:71:26: Unsupported statement "real_adder".
@@ -5468,17 +5403,13 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue15
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1594.vhd -l issue1594.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/issue1594.vhd:3:4: Unsupported data type "generic(g_data_width:positive);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/issue1594.vhd:14:4: Unsupported statement "viewaSinkGenericBrokenofaStream(data(g_data_width-1downto...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/issue1594.vhd:20:4: Unsupported statement "viewaSinkGenericWorkingofaStreamSubtypeisdata:in;ready:ou...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/issue1594.vhd:25:4: Unsupported statement "viewaSinkConstantofaStream(data(c_fixed_width-1downto0))i...".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/issue1594.vhd:34:8: Unsupported data type "packageg_cfg_pkgisnewwork.cfg_pkggenericmap(<>)".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/issue1594.vhd:37:8: Unsupported data type "s_axis:viewg_cfg_pkg.aSinkConstant".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/issue1594.vhd:50:8: Unsupported data type "packageg_cfg_pkgisnewwork.cfg_pkggenericmap(<>)".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/issue1594.vhd:53:8: Unsupported data type "s_axis:viewg_cfg_pkg.aSinkGenericBroken".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 8
+[  ERROR] : 4
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue162.vhd -l issue162.vhd.log
@@ -5804,12 +5735,14 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue66
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue713.vhd -l issue713.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/issue713.vhd:22: Unsupported statement "packagetest_int_intisnewwork.testpkggenericmap(A=>integer...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/issue713.vhd:2:2: Unsupported data type "generic(typeA;typeB;functionto_string(x:A)returnstringis<...".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/issue713.vhd:3:4: Unsupported data type "typeA".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/issue713.vhd:4:4: Unsupported data type "typeB".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/issue713.vhd:5:4: Unsupported data type "functionto_string(x:A)returnstringis<>".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/issue713.vhd:6:4: Unsupported data type "functionto_string(x:B)returnstringis<>".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/issue713.vhd:15:22: Unsupported data type "A".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 5
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue770.vhd -l issue770.vhd.log
@@ -6140,13 +6073,11 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm osvvm4.
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm osvvm5.vhd -l osvvm5.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/osvvm5.vhd:17: Unsupported statement "packagegenpack_bitvecisnewwork.genpackgenericmap(t=>bit_v...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/osvvm5.vhd:22: Unsupported statement "packagegenpack_fooisnewwork.genpackgenericmap(t=>foo,def=...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/osvvm5.vhd:14:4: Unsupported data type "generic(typet;def:integer);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/osvvm5.vhd:14:14: Unsupported data type "typet".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/osvvm5.vhd:42:21: Unsupported data type "t".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 4
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm physical.vhd -l physical.vhd.log
@@ -6592,27 +6523,21 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm genmap
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm genpack1.vhd -l genpack1.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/genpack1.vhd:13: Unsupported statement "packagepack2isnewwork.packgenericmap(x=>"bar");".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/genpack1.vhd:1:16: Unsupported data type "generic(x:string:="foo");".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm genpack2.vhd -l genpack2.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/genpack2.vhd:2:4: Unsupported data type "generic(x,y:integer);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/genpack2.vhd:9:4: Unsupported data type "generic(packagepisnewwork.pack1genericmap(<>));".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/genpack2.vhd:15:4: Unsupported data type "generic(packagepisnewwork.pack2genericmap(<>));".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/genpack2.vhd:16:4: Unsupported statement "packagepiisnewwork.pack1genericmap(1,2);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 4
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gentype.vhd -l gentype.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/gentype.vhd:2:4: Unsupported data type "generic(typet;functioncmp_fn(x,y:t)returnboolean);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/gentype.vhd:2:14: Unsupported data type "typet".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/gentype.vhd:3:14: Unsupported data type "functioncmp_fn(x,y:t)returnboolean".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/gentype.vhd:10:27: Unsupported data type "t".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/gentype.vhd:23:4: Unsupported statement "packagecmp_intisnewwork.cmp_pkggenericmap(t=>integer,cmp_...".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 3
@@ -6858,19 +6783,20 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm order2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm osvvm4.vhd -l osvvm4.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/osvvm4.vhd:21: Unsupported statement "packageScoreBoardPkg_slvisnewwork.ScoreboardGenericPkggen...".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/osvvm4.vhd:2:2: Unsupported data type "generic(typeExpectedType;typeActualType;functionMatch(Act...".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/osvvm4.vhd:3:4: Unsupported data type "typeExpectedType".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/osvvm4.vhd:4:4: Unsupported data type "typeActualType".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/osvvm4.vhd:5:4: Unsupported data type "functionMatch(Actual:ActualType;Expected:ExpectedType)ret...".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/osvvm4.vhd:7:4: Unsupported data type "functionexpected_to_string(A:ExpectedType)returnstring".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/osvvm4.vhd:8:4: Unsupported data type "functionactual_to_string(A:ActualType)returnstring".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 5
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm packinst1.vhd -l packinst1.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/packinst1.vhd:6: Unsupported statement "packageinstisnewwork.genpackgenericmap(4.0,2.0);".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/packinst1.vhd:2:4: Unsupported data type "generic(constanta,b:real);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm physical.vhd -l physical.vhd.log
@@ -6959,6 +6885,6 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm table.
 Processed 924 tests.
 [  FATAL] : 0
 [ SYNTAX] : 289
-[  ERROR] : 1125
+[  ERROR] : 1051
 [WARNING] : 0
 [   NOTE] : 0
