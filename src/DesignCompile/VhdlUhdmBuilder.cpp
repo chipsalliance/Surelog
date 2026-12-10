@@ -1510,15 +1510,50 @@ class VhdlUhdmBuilder::Impl {
   // field(inner(3 downto 0)).  Null when an element is anything else.
   typespec* recordConstraint(struct_typespec* rec,
                              VP::Association_listContext* al, VScope& sc) {
-    std::map<std::string, typespec*> changed;
+    std::vector<RecordElem> elems;
     for (VP::Association_elementContext* ae : al->association_element()) {
       if (ae->formal_part() || ae->actual_part() == nullptr) return nullptr;
-      VP::Actual_designatorContext* ad = ae->actual_part()->actual_designator();
-      // field(open) parses as `name ( designator )`, the others as one name.
-      if (VP::NameContext* fn = ae->actual_part()->name()) {
-        if (fn->name() || fn->name_literal() == nullptr || ad == nullptr ||
-            !ad->KW_OPEN())
+      elems.push_back({ae->actual_part()->name(),
+                       ae->actual_part()->actual_designator(), ae});
+    }
+    return recordConstraint(rec, elems, al, sc);
+  }
+
+  // One element of a record constraint: `field ( designator )` where the
+  // grammar reads it so -- field(open), field(inner(7 downto 0)) -- else the
+  // designator alone, one name.
+  struct RecordElem {
+    VP::NameContext* fn;
+    VP::Actual_designatorContext* ad;
+    Ctx* ae;
+  };
+  typespec* recordConstraint(struct_typespec* rec,
+                             const std::vector<RecordElem>& elems, Ctx* al,
+                             VScope& sc) {
+    auto member = [&](const std::string& field) -> typespec* {
+      typespec* fts = nullptr;
+      if (rec->Members())
+        for (typespec_member* m : *rec->Members())
+          if (lower(m->VpiName()) == field && m->Typespec())
+            fts = m->Typespec()->Actual_typespec();
+      return fts;
+    };
+    std::map<std::string, typespec*> changed;
+    for (const RecordElem& el : elems) {
+      VP::Actual_designatorContext* ad = el.ad;
+      Ctx* ae = el.ae;
+      if (VP::NameContext* fn = el.fn) {
+        if (fn->name() || fn->name_literal() == nullptr || ad == nullptr)
           return nullptr;
+        if (ad->KW_OPEN()) continue;
+        // field(inner(7 downto 0)): the designator is one element of the
+        // constraint of a record element.
+        const std::string field = idOf(fn);
+        struct_typespec* inner = any_cast<struct_typespec*>(member(field));
+        if (inner == nullptr) return nullptr;
+        typespec* t = recordConstraint(inner, {{nullptr, ad, ae}}, ae, sc);
+        if (t == nullptr) return nullptr;
+        changed[field] = t;
         continue;
       }
       VP::NameContext* en = nullptr;
@@ -1535,11 +1570,7 @@ class VhdlUhdmBuilder::Impl {
           chain[0]->name_literal()->identifier() == nullptr)
         return nullptr;
       const std::string field = idOf(chain[0]->name_literal()->identifier());
-      typespec* fts = nullptr;
-      if (rec->Members())
-        for (typespec_member* m : *rec->Members())
-          if (lower(m->VpiName()) == field && m->Typespec())
-            fts = m->Typespec()->Actual_typespec();
+      typespec* fts = member(field);
       if (fts == nullptr) return nullptr;
       std::vector<std::vector<range*>> levels;
       std::map<size_t, typespec*> records;
