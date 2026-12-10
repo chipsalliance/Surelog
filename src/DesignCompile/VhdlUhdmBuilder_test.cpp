@@ -2290,6 +2290,51 @@ end architecture;
   EXPECT_EQ(count, 1);
 }
 
+TEST(VhdlUhdmBuilder, PackageSignal) {
+  // A signal declared in a package (LRM 4.7) is a net of the package; a
+  // name in a unit that uses the package is bound to it.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  signal bus_s : bit_vector(3 downto 0);
+  signal flag : bit;
+end package;
+use work.p.all;
+entity top is
+  port (a : in bit_vector(3 downto 0); y : out bit_vector(3 downto 0);
+        f : out bit);
+end entity;
+architecture rtl of top is
+begin
+  bus_s <= a;
+  flag <= a(0);
+  y <= bus_s;
+  f <= work.p.flag;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const package* pk = findNamed<package>(d.get()->AllPackages(), "p");
+  ASSERT_NE(pk, nullptr);
+  const net* bus = findNamed<net>(pk->Nets(), "bus_s");
+  const net* flag = findNamed<net>(pk->Nets(), "flag");
+  ASSERT_NE(bus, nullptr);
+  ASSERT_NE(flag, nullptr);
+  EXPECT_EQ(bus->VpiFullName(), "work@p.bus_s");
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  ASSERT_NE(m->Cont_assigns(), nullptr);
+  ASSERT_EQ(m->Cont_assigns()->size(), 4u);
+  auto actual = [](const any* e) -> const any* {
+    const ref_obj* r = any_cast<const ref_obj*>(e);
+    return r ? r->Actual_group() : nullptr;
+  };
+  EXPECT_EQ(actual(m->Cont_assigns()->at(0)->Lhs()), bus);
+  EXPECT_EQ(actual(m->Cont_assigns()->at(1)->Lhs()), flag);
+  EXPECT_EQ(actual(m->Cont_assigns()->at(2)->Rhs()), bus);
+  EXPECT_EQ(actual(m->Cont_assigns()->at(3)->Rhs()), flag);
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A type generic is not modelled yet: reported, not dropped silently.
   VhdlDesign d(std::vector<std::string_view>{R"(

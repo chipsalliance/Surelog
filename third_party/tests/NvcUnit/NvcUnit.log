@@ -145,10 +145,9 @@ Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issu
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue269.vhd -l issue269.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/issue269.vhd:4:4: Unsupported statement "signals1:int_vec(CWIDTHdownto0);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue307b.vhd -l issue307b.vhd.log
@@ -2679,10 +2678,9 @@ Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm signa
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm signal11.vhd -l signal11.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/signal11.vhd:2:4: Unsupported statement "signalx:integer:=0;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm signal2.vhd -l signal2.vhd.log
@@ -2748,10 +2746,9 @@ Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm synop
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tag.vhd -l tag.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/tag.vhd:2:4: Unsupported statement "signals:bit;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm thunk.vhd -l thunk.vhd.log
@@ -3029,11 +3026,9 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm alias
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm alias6.vhd -l alias6.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/alias6.vhd:6:2: Unsupported statement "signals:bit;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/alias6.vhd:7:2: Unsupported statement "aliasaiss;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm arch.vhd -l arch.vhd.log
@@ -4187,11 +4182,9 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm osvvm
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm package.vhd -l package.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/package.vhd:38:4: Unsupported statement "signals:integer;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/package.vhd:39:4: Unsupported statement "aliassaiss;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkgindecl.vhd -l pkgindecl.vhd.log
@@ -5021,7 +5014,7 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm file.vh
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/file.vhd:48:17: Unsupported data type "fileoft_rec".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/file.vhd:49:17: Unsupported data type "fileoft_rec2".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/file.vhd:58:16: Unsupported data type "fileoft_ok_rec".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/file.vhd:62:4: Unsupported statement "signals:ft(1downto0);".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/file.vhd:62:15: Unsupported data type "ft(1downto0)".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/file.vhd:69:26: Unsupported data type "file_open_status".
 [  FATAL] : 0
 [ SYNTAX] : 0
@@ -5035,13 +5028,11 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm file_an
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/file_and_access.vhd:7:14: Unsupported data type "t_int_access".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/file_and_access.vhd:10:18: Unsupported data type "t_int_access".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/file_and_access.vhd:13:18: Unsupported data type "t_int_file".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/file_and_access.vhd:15:4: Unsupported statement "signals1:t_int_access;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/file_and_access.vhd:16:4: Unsupported statement "signals2:t_access_array;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/file_and_access.vhd:17:4: Unsupported statement "signals3:t_access_record;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/file_and_access.vhd:18:4: Unsupported statement "signals4:t_int_file;".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/file_and_access.vhd:15:16: Unsupported data type "t_int_access".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/file_and_access.vhd:18:16: Unsupported data type "t_int_file".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 10
+[  ERROR] : 8
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm force.vhd -l force.vhd.log
@@ -5787,10 +5778,9 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue95
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue965.vhd -l issue965.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/issue965.vhd:3:4: Unsupported statement "signals:bit;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue980.vhd -l issue980.vhd.log
@@ -6236,11 +6226,9 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm std.vhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm subtype.vhd -l subtype.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/subtype.vhd:15:4: Unsupported statement "signalrint1:resolvedinteger;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/subtype.vhd:16:4: Unsupported statement "signalrint2:not_hereinteger;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm supersede.vhd -l supersede.vhd.log
@@ -6563,10 +6551,9 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ieee1.
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1182.vhd -l issue1182.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/issue1182.vhd:2:2: Unsupported statement "signals:integer;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1239.vhd -l issue1239.vhd.log
@@ -6600,13 +6587,9 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue155.vhd -l issue155.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/issue155.vhd:9:4: Unsupported statement "signalA:bit_vector(W.A-1downto0);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/issue155.vhd:10:4: Unsupported statement "signalB:bit_vector(W.B-1downto0);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/issue155.vhd:11:4: Unsupported statement "signalC:bit_vector(W.C-1downto0);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/issue155.vhd:14:4: Unsupported statement "signalD:bit_vector(V.C-1downtoV.A);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 4
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1599.vhd -l issue1599.vhd.log
@@ -6716,10 +6699,9 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue4
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue496.vhd -l issue496.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/issue496.vhd:5:2: Unsupported statement "signals:rec;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue574.vhd -l issue574.vhd.log
@@ -6885,6 +6867,6 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm table.
 Processed 924 tests.
 [  FATAL] : 0
 [ SYNTAX] : 289
-[  ERROR] : 1051
+[  ERROR] : 1033
 [WARNING] : 0
 [   NOTE] : 0
