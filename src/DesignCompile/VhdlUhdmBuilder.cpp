@@ -4348,21 +4348,28 @@ class VhdlUhdmBuilder::Impl {
   }
 
   // --------------------------------------------------------- declarations
+  // signal a, b : t;  -- in an entity, an architecture, a block or a package
+  // (LRM 6.4.2.3; a package's signals are visible wherever it is used).
+  template <class C>
+  void buildSignalDecl(VP::Signal_declarationContext* sd, VScope& sc, C* cont) {
+    typespec* ts = buildSubtype(sd->subtype_indication(), sc);
+    typespec* nts = intRangeAsVector(ts, sd->subtype_indication());
+    for (VP::IdentifierContext* id : sd->identifier_list()->identifier()) {
+      const std::string name = idOf(id);
+      any* n = makeNet(name, nts, id, sc);
+      addNet(cont, n);
+      Sym sy;
+      sy.obj = n;
+      sy.ts = ts;
+      sc.add(name, sy);
+    }
+  }
+
   template <class C>
   void buildEntityDeclItem(VP::Entity_declarative_itemContext* it, VScope& sc,
                            C* cont) {
     if (VP::Signal_declarationContext* sd = it->signal_declaration()) {
-      typespec* ts = buildSubtype(sd->subtype_indication(), sc);
-      typespec* nts = intRangeAsVector(ts, sd->subtype_indication());
-      for (VP::IdentifierContext* id : sd->identifier_list()->identifier()) {
-        const std::string name = idOf(id);
-        any* n = makeNet(name, nts, id, sc);
-        addNet(cont, n);
-        Sym sy;
-        sy.obj = n;
-        sy.ts = ts;
-        sc.add(name, sy);
-      }
+      buildSignalDecl(sd, sc, cont);
     } else if (it->process_declarative_item()) {
       buildProcessDeclItem(it->process_declarative_item(), sc, cont);
     } else {
@@ -5549,6 +5556,8 @@ class VhdlUhdmBuilder::Impl {
                          pk);
       else if (it->component_declaration())
         registerComponent(it->component_declaration(), p.scope);
+      else if (it->signal_declaration())
+        buildSignalDecl(it->signal_declaration(), p.scope, pk);
       else
         unsupported(it, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
     }
