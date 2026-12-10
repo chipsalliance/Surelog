@@ -24,7 +24,7 @@ array_var                                            213
 assignment                                          1118
 attribute_name                                      1476
 begin                                               2220
-bit_select                                           416
+bit_select                                           417
 bit_typespec                                          42
 bit_var                                              303
 break_stmt                                             4
@@ -60,7 +60,7 @@ logic_var                                            592
 module_inst                                           20
 named_begin                                            1
 null_stmt                                              2
-operation                                           4491
+operation                                           4489
 package                                                4
 param_assign                                         457
 parameter                                            459
@@ -82,7 +82,7 @@ task                                                  62
 task_call                                             79
 typespec_member                                        4
 udp                                                    1
-var_select                                            36
+var_select                                            35
 while_stmt                                            20
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
@@ -94,7 +94,7 @@ array_var                                            213
 assignment                                          1430
 attribute_name                                      1644
 begin                                               2554
-bit_select                                           537
+bit_select                                           539
 bit_typespec                                          42
 bit_var                                              319
 break_stmt                                             5
@@ -104,7 +104,7 @@ case_stmt                                             43
 class_defn                                             8
 class_typespec                                         4
 class_var                                              3
-constant                                            4198
+constant                                            4199
 cont_assign                                           10
 design                                                 1
 enum_const                                            28
@@ -130,7 +130,7 @@ logic_var                                            658
 module_inst                                           22
 named_begin                                            1
 null_stmt                                              4
-operation                                           4798
+operation                                           4794
 package                                                4
 param_assign                                         514
 parameter                                            569
@@ -152,7 +152,7 @@ task                                                  85
 task_call                                            110
 typespec_member                                        4
 udp                                                    1
-var_select                                            68
+var_select                                            66
 while_stmt                                            27
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/VhdlMixed/slpp_all/surelog.uhdm ...
@@ -28026,18 +28026,13 @@ design: (work@sv_top)
               \_operation: , line:1113:25, endln:1113:42
               |vpiName:length
               |vpiPrefix:
-              \_operation: , line:1113:25, endln:1113:30
+              \_ref_obj: (ieee@std_logic_1164.skip_whitespace.l), line:1113:25, endln:1113:26
                 |vpiParent:
                 \_attribute_name: (length), line:1113:25, endln:1113:37
-                |vpiOpType:6216
-                |vpiOperand:
-                \_ref_obj: (ieee@std_logic_1164.skip_whitespace.l), line:1113:25, endln:1113:26
-                  |vpiParent:
-                  \_operation: , line:1113:25, endln:1113:30
-                  |vpiName:l
-                  |vpiFullName:ieee@std_logic_1164.skip_whitespace.l
-                  |vpiActual:
-                  \_io_decl: (l), line:1109:5, endln:1109:6
+                |vpiName:l
+                |vpiFullName:ieee@std_logic_1164.skip_whitespace.l
+                |vpiActual:
+                \_io_decl: (l), line:1109:5, endln:1109:6
             |vpiOperand:
             \_constant: , line:1113:41, endln:1113:42
               |vpiParent:
@@ -28063,18 +28058,13 @@ design: (work@sv_top)
               \_assignment: , line:1114:7, endln:1114:26
               |vpiName:left
               |vpiPrefix:
-              \_operation: , line:1114:15, endln:1114:20
+              \_ref_obj: (ieee@std_logic_1164.skip_whitespace.l), line:1114:15, endln:1114:16
                 |vpiParent:
                 \_attribute_name: (left), line:1114:15, endln:1114:25
-                |vpiOpType:6216
-                |vpiOperand:
-                \_ref_obj: (ieee@std_logic_1164.skip_whitespace.l), line:1114:15, endln:1114:16
-                  |vpiParent:
-                  \_operation: , line:1114:15, endln:1114:20
-                  |vpiName:l
-                  |vpiFullName:ieee@std_logic_1164.skip_whitespace.l
-                  |vpiActual:
-                  \_io_decl: (l), line:1109:5, endln:1109:6
+                |vpiName:l
+                |vpiFullName:ieee@std_logic_1164.skip_whitespace.l
+                |vpiActual:
+                \_io_decl: (l), line:1109:5, endln:1109:6
             |vpiLhs:
             \_ref_obj: (ieee@std_logic_1164.skip_whitespace.left), line:1114:7, endln:1114:11
               |vpiParent:
@@ -28090,7 +28080,7 @@ design: (work@sv_top)
             |vpiOpType:82
             |vpiBlocking:1
             |vpiRhs:
-            \_var_select: (ieee@std_logic_1164.skip_whitespace.l), line:1115:12, endln:1115:23
+            \_bit_select: (ieee@std_logic_1164.skip_whitespace.l), line:1115:12, endln:1115:23
               |vpiParent:
               \_assignment: , line:1115:7, endln:1115:24
               |vpiName:l
@@ -28100,7 +28090,7 @@ design: (work@sv_top)
               |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.skip_whitespace.left), line:1115:18, endln:1115:22
                 |vpiParent:
-                \_var_select: (ieee@std_logic_1164.skip_whitespace.l), line:1115:12, endln:1115:23
+                \_bit_select: (ieee@std_logic_1164.skip_whitespace.l), line:1115:12, endln:1115:23
                 |vpiName:left
                 |vpiFullName:ieee@std_logic_1164.skip_whitespace.left
                 |vpiActual:
@@ -57323,18 +57313,13 @@ design: (work@sv_top)
             \_operation: , line:1113:25, endln:1113:42
             |vpiName:length
             |vpiPrefix:
-            \_operation: , line:1113:25, endln:1113:30
+            \_ref_obj: (ieee@std_logic_1164.skip_whitespace.l), line:1113:25, endln:1113:26
               |vpiParent:
               \_attribute_name: (length), line:1113:25, endln:1113:37
-              |vpiOpType:6216
-              |vpiOperand:
-              \_ref_obj: (ieee@std_logic_1164.skip_whitespace.l), line:1113:25, endln:1113:26
-                |vpiParent:
-                \_operation: , line:1113:25, endln:1113:30
-                |vpiName:l
-                |vpiFullName:ieee@std_logic_1164.skip_whitespace.l
-                |vpiActual:
-                \_io_decl: (l), line:1109:5, endln:1109:6
+              |vpiName:l
+              |vpiFullName:ieee@std_logic_1164.skip_whitespace.l
+              |vpiActual:
+              \_io_decl: (l), line:1109:5, endln:1109:6
           |vpiOperand:
           \_constant: , line:1113:41, endln:1113:42
       |vpiStmt:
@@ -57354,18 +57339,13 @@ design: (work@sv_top)
             \_assignment: , line:1114:7, endln:1114:26
             |vpiName:left
             |vpiPrefix:
-            \_operation: , line:1114:15, endln:1114:20
+            \_ref_obj: (ieee@std_logic_1164.skip_whitespace.l), line:1114:15, endln:1114:16
               |vpiParent:
               \_attribute_name: (left), line:1114:15, endln:1114:25
-              |vpiOpType:6216
-              |vpiOperand:
-              \_ref_obj: (ieee@std_logic_1164.skip_whitespace.l), line:1114:15, endln:1114:16
-                |vpiParent:
-                \_operation: , line:1114:15, endln:1114:20
-                |vpiName:l
-                |vpiFullName:ieee@std_logic_1164.skip_whitespace.l
-                |vpiActual:
-                \_io_decl: (l), line:1109:5, endln:1109:6
+              |vpiName:l
+              |vpiFullName:ieee@std_logic_1164.skip_whitespace.l
+              |vpiActual:
+              \_io_decl: (l), line:1109:5, endln:1109:6
           |vpiLhs:
           \_ref_obj: (ieee@std_logic_1164.skip_whitespace.left), line:1114:7, endln:1114:11
             |vpiParent:
@@ -57381,7 +57361,7 @@ design: (work@sv_top)
           |vpiOpType:82
           |vpiBlocking:1
           |vpiRhs:
-          \_var_select: (ieee@std_logic_1164.skip_whitespace.l), line:1115:12, endln:1115:23
+          \_bit_select: (ieee@std_logic_1164.skip_whitespace.l), line:1115:12, endln:1115:23
             |vpiParent:
             \_assignment: , line:1115:7, endln:1115:24
             |vpiName:l
@@ -57391,7 +57371,7 @@ design: (work@sv_top)
             |vpiIndex:
             \_ref_obj: (ieee@std_logic_1164.skip_whitespace.left), line:1115:18, endln:1115:22
               |vpiParent:
-              \_var_select: (ieee@std_logic_1164.skip_whitespace.l), line:1115:12, endln:1115:23
+              \_bit_select: (ieee@std_logic_1164.skip_whitespace.l), line:1115:12, endln:1115:23
               |vpiName:left
               |vpiFullName:ieee@std_logic_1164.skip_whitespace.left
               |vpiActual:
@@ -65120,9 +65100,3 @@ design: (work@sv_top)
 [  ERROR] : 0
 [WARNING] : 2
 [   NOTE] : 5
-
-============================== Begin Linting Results ==============================
-[LINT]: terminate called after throwing an instance of 'kj::ExceptionImpl'
-[LINT]:   what():  capnp/layout.c++:2289: failed: expected ref->kind() == WirePointer::LIST [0 == 1]; Schema mismatch: Message contains non-list pointer where list pointer was expected.
-[LINT]: stack: 652e4daba476 652e4d84a8be 652e4d8a686c 652e4d8b33c4 652e4d8b36b8 652e4d6a738c 716e56e2a600 716e56e2a717 652e4d6a7a64
-============================== End Linting Results ==============================
