@@ -2606,13 +2606,49 @@ class VhdlUhdmBuilder::Impl {
     // An object, then its selections.
     expr* cur = refTo(id, sy, chain[i - 1], sc);
     const typespec* curTs = sy ? sy->ts : nullptr;
+    // The type selected so far, kept only to bind a record field to its
+    // member: readers find r.f(i) through the member the select names.
+    const typespec* selTs = curTs;
     for (; i < chain.size(); i++) {
       VP::NameContext* part = chain[i];
+      const typespec* const hadTs = selTs;
+      selTs = nullptr;
       if (VP::Association_listContext* al = part->association_list()) {
         std::vector<expr*> idx;
         for (VP::Association_elementContext* ae : al->association_element())
           idx.push_back(buildActual(ae->actual_part(), sc));
-        if (idx.size() == 1 && any_cast<ref_obj*>(cur)) {
+        if (const array_typespec* at = any_cast<const array_typespec*>(hadTs))
+          if (at->Elem_typespec() && at->Ranges() &&
+              at->Ranges()->size() == idx.size())
+            selTs = at->Elem_typespec()->Actual_typespec();
+        hier_path* fhp = any_cast<hier_path*>(cur);
+        ref_obj* ffield =
+            fhp ? any_cast<ref_obj*>(fhp->Path_elems()->back()) : nullptr;
+        // Only a field known as a member of the record: obj.method(x) of a
+        // protected type and ptr.all(i) keep the shape they had.
+        if (ffield &&
+            any_cast<typespec_member*>(ffield->Actual_group()) == nullptr)
+          ffield = nullptr;
+        if (idx.size() == 1 && ffield) {
+          // r.f(i): the path's last element becomes the indexed field.  As a
+          // select of the record `r` it lost the field, and the bit with it.
+          bit_select* bs = loc(s.MakeBit_select(), part);
+          bs->VpiName(ffield->VpiName());
+          if (idx[0]) idx[0]->VpiParent(bs);
+          bs->VpiIndex(idx[0]);
+          int64_t dummy;
+          bs->VpiConstantSelect(constValue(idx[0], dummy));
+          bs->Actual_group(ffield->Actual_group());
+          bs->VpiParent(fhp);
+          fhp->Path_elems()->back() = bs;
+          // Spelled like the SystemVerilog select it is, r.f[i]: readers
+          // take a path's name apart.
+          const std::string text = al->getText();
+          fhp->VpiName(StrCat(fhp->VpiName(), "[",
+                              text.substr(1, text.size() - 2), "]"));
+          fhp->VpiFullName(StrCat(sc.fullName, ".", fhp->VpiName()));
+          bs->VpiFullName(StrCat(fhp->VpiFullName(), ".", ffield->VpiName()));
+        } else if (idx.size() == 1 && any_cast<ref_obj*>(cur)) {
           bit_select* bs = loc(s.MakeBit_select(), part);
           bs->VpiName(id);
           bs->VpiFullName(sc.fullName + "." + id);
@@ -2705,6 +2741,14 @@ class VhdlUhdmBuilder::Impl {
         }
         ref_obj* f = loc(s.MakeRef_obj(), part->suffix());
         f->VpiName(field);
+        if (const struct_typespec* st = any_cast<const struct_typespec*>(hadTs))
+          if (st->Members())
+            for (typespec_member* m : *st->Members())
+              if (lower(m->VpiName()) == field) {
+                f->Actual_group(m);
+                selTs =
+                    m->Typespec() ? m->Typespec()->Actual_typespec() : nullptr;
+              }
         f->VpiParent(hp);
         hp->Path_elems()->push_back(f);
         std::string full;

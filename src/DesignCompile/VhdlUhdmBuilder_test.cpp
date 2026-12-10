@@ -1992,6 +1992,50 @@ end architecture;
   EXPECT_EQ(shape("w"), "1:0 of 7:0");
 }
 
+// r.f(i): a path whose last element is the indexed field, bound to its
+// record member, as SystemVerilog's r.f[i] is.  It was built as a select
+// of the record itself, which lost the field.
+TEST(VhdlUhdmBuilder, IndexedRecordField) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+  port (l : in bit; t : out bit);
+end entity;
+architecture rtl of top is
+  type rec_t is record
+    data : bit_vector(3 downto 0);
+    keep : bit_vector(1 downto 0);
+  end record;
+  signal q : rec_t;
+begin
+  q.keep(1) <= l;
+  t <= q.keep(1);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  ASSERT_NE(m->Cont_assigns(), nullptr);
+  ASSERT_EQ(m->Cont_assigns()->size(), 2u);
+  for (const any* side : {(const any*)m->Cont_assigns()->at(0)->Lhs(),
+                          (const any*)m->Cont_assigns()->at(1)->Rhs()}) {
+    const hier_path* hp = any_cast<const hier_path*>(side);
+    ASSERT_NE(hp, nullptr);
+    EXPECT_EQ(hp->VpiName(), "q.keep[1]");
+    ASSERT_EQ(hp->Path_elems()->size(), 2u);
+    EXPECT_EQ(hp->Path_elems()->at(0)->VpiName(), "q");
+    const bit_select* bs = any_cast<const bit_select*>(hp->Path_elems()->at(1));
+    ASSERT_NE(bs, nullptr);
+    EXPECT_EQ(bs->VpiName(), "keep");
+    EXPECT_EQ(constValue(bs->VpiIndex()), 1);
+    const typespec_member* tm =
+        any_cast<const typespec_member*>(bs->Actual_group());
+    ASSERT_NE(tm, nullptr);
+    EXPECT_EQ(tm->VpiName(), "keep");
+  }
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A type generic is not modelled yet: reported, not dropped silently.
   VhdlDesign d(std::vector<std::string_view>{R"(
