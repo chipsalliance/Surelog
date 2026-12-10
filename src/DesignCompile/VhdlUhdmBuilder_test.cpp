@@ -2335,6 +2335,64 @@ end architecture;
   EXPECT_EQ(actual(m->Cont_assigns()->at(3)->Rhs()), flag);
 }
 
+TEST(VhdlUhdmBuilder, RangeOfSelectedName) {
+  // x'range where x selects into an object -- a record element, an array
+  // element -- and on a scalar type.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+  port (a : in bit_vector(7 downto 0); y : out bit_vector(7 downto 0));
+end entity;
+architecture rtl of top is
+  type rec is record
+    data : bit_vector(7 downto 0);
+    keep : bit_vector(0 to 3);
+  end record;
+  type recs is array (0 to 1) of rec;
+  signal r : rec;
+  signal rs : recs;
+  signal data : bit_vector(1 downto 0);
+  signal c1 : bit_vector(r.data'range);
+  signal c2 : bit_vector(rs(0).keep'range);
+  signal c3 : bit_vector(r.keep'reverse_range);
+  type t4 is array (natural'range) of bit;
+  type t5 is array (r.data'range) of bit;
+begin
+  g : for i in r.keep'range generate
+    y(i) <= a(i);
+  end generate;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  auto bounds = [](const VectorOfrange* rs) -> std::string {
+    if (rs == nullptr || rs->empty()) return "?";
+    return StrCat(constValue(rs->at(0)->Left_expr()), ":",
+                  constValue(rs->at(0)->Right_expr()));
+  };
+  auto netShape = [&](std::string_view name) -> std::string {
+    const net* n = findNamed<net>(m->Nets(), name);
+    const bit_typespec* bt =
+        (n && n->Typespec())
+            ? any_cast<const bit_typespec*>(n->Typespec()->Actual_typespec())
+            : nullptr;
+    return bt ? bounds(bt->Ranges()) : "?";
+  };
+  auto typeShape = [&](std::string_view name) -> std::string {
+    const array_typespec* at = any_cast<const array_typespec*>(
+        findNamed<typespec>(m->Typespecs(), name));
+    return at ? bounds(at->Ranges()) : "?";
+  };
+  // `data` the signal is 1 downto 0: the record's element wins.
+  EXPECT_EQ(netShape("c1"), "7:0");
+  EXPECT_EQ(netShape("c2"), "0:3");
+  EXPECT_EQ(netShape("c3"), "3:0");
+  EXPECT_EQ(typeShape("t4"), "0:2147483647");
+  EXPECT_EQ(typeShape("t5"), "7:0");
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A type generic is not modelled yet: reported, not dropped silently.
   VhdlDesign d(std::vector<std::string_view>{R"(

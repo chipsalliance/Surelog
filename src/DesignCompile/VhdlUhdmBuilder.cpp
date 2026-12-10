@@ -1110,6 +1110,43 @@ class VhdlUhdmBuilder::Impl {
     return nullptr;
   }
 
+  // The type of a name that selects into an object: r.field, a(i),
+  // a(i).field.  Null for anything else, a slice included.
+  typespec* selectedType(VP::NameContext* n, VScope& sc) {
+    std::vector<VP::NameContext*> chain;
+    nameChain(n, chain);
+    if (chain.size() < 2 || chain[0]->name_literal() == nullptr ||
+        chain[0]->name_literal()->identifier() == nullptr)
+      return nullptr;
+    std::string id;
+    const std::vector<Sym>* syms = nullptr;
+    size_t i = resolveBase(chain, sc, id, syms);
+    if (syms == nullptr || syms->empty() || i == chain.size() ||
+        syms->front().kind != Sym::Object)
+      return nullptr;
+    typespec* ts = syms->front().ts;
+    for (; ts && i < chain.size(); i++) {
+      VP::NameContext* part = chain[i];
+      if (part->suffix()) {
+        struct_typespec* st = any_cast<struct_typespec*>(ts);
+        ts = nullptr;
+        if (st == nullptr || st->Members() == nullptr) break;
+        const std::string field = idOf(part->suffix());
+        for (typespec_member* m : *st->Members())
+          if (lower(m->VpiName()) == field && m->Typespec())
+            ts = m->Typespec()->Actual_typespec();
+      } else if (part->association_list()) {
+        array_typespec* at = any_cast<array_typespec*>(ts);
+        ts = (at && at->Elem_typespec())
+                 ? at->Elem_typespec()->Actual_typespec()
+                 : nullptr;
+      } else {
+        ts = nullptr;
+      }
+    }
+    return ts;
+  }
+
   // The ranges of x'range / x'reverse_range, or of a type mark.
   // `unconstrained`: an object whose range is known only per call (a
   // formal) gives x'left to x'right, which an index constraint can use as
@@ -1120,12 +1157,28 @@ class VhdlUhdmBuilder::Impl {
                         bool unconstrained = false, int64_t dim = 1) {
     typespec* ts = nullptr;
     const std::string name = typeMarkName(prefix);
-    const Sym* sy = sc.find(name);
-    if (sy) ts = sy->ts;
+    const Sym* sy = nullptr;
+    // r.field'range, a(0).field'range: the type of the selected element.
+    if (prefix && prefix->name()) ts = selectedType(prefix, sc);
+    const bool selected = ts != nullptr;
+    if (ts == nullptr) {
+      sy = sc.find(name);
+      if (sy) ts = sy->ts;
+    }
     if (ts == nullptr) ts = builtinType(name);
     const VectorOfrange* rs = rangesOf(ts);
-    if ((rs == nullptr || rs->empty()) && unconstrained && sy &&
-        sy->kind == Sym::Object) {
+    if ((rs == nullptr || rs->empty()) && dim == 1 && ts != nullptr &&
+        ts == builtinType(name) && any_cast<int_typespec*>(ts)) {
+      // integer'range, natural'range, positive'range (LRM 16.2.2).
+      const int64_t lo =
+          name == "natural" ? 0 : (name == "positive" ? 1 : INT32_MIN);
+      out.push_back(
+          reverse ? makeRange(intConst(INT32_MAX, c), intConst(lo, c), c)
+                  : makeRange(intConst(lo, c), intConst(INT32_MAX, c), c));
+      return true;
+    }
+    if ((rs == nullptr || rs->empty()) && unconstrained &&
+        (selected || (sy && sy->kind == Sym::Object))) {
       expr* l = prefixAttribute("left", prefix, dim, prefix, sc);
       expr* r = prefixAttribute("right", prefix, dim, prefix, sc);
       out.push_back(reverse ? makeRange(r, l, c) : makeRange(l, r, c));
@@ -4478,6 +4531,11 @@ class VhdlUhdmBuilder::Impl {
           !constValue(rs[0]->Left_expr(), l) ||
           !constValue(rs[0]->Right_expr(), r)) {
         undecidable(fg);
+        return;
+      }
+      // `for i in natural'range generate`: not a structure to unroll.
+      if (std::abs(l - r) >= (int64_t{1} << 20)) {
+        unsupported(fg, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
         return;
       }
       bool ascending = l <= r;
