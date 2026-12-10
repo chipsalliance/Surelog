@@ -1898,23 +1898,52 @@ end architecture;
   EXPECT_EQ(slice(a1->Rhs()), "x[3:0]");
   EXPECT_EQ(slice(m->Cont_assigns()->at(2)->Rhs()), "x[7]");
 
-  // A selection of such an alias is not lowered: reported.
+  // A selection of an alias of a static slice is the same selection of the
+  // object, at the same position counted from each one's left bound.
   VhdlDesign g(std::vector<std::string_view>{R"(
+entity top is
+  port (x : in bit_vector(15 downto 0); a, b : out bit;
+        e : out bit_vector(1 downto 0); y : out bit_vector(3 downto 0));
+end entity;
+architecture rtl of top is
+  alias hi : bit_vector(3 downto 0) is x(15 downto 12);
+  alias up : bit_vector(0 to 3) is x(11 downto 8);
+  alias yh : bit_vector(1 downto 0) is y(3 downto 2);
+begin
+  a <= hi(0);
+  b <= up(0);
+  e <= up(1 to 2);
+  yh(1) <= hi(3);
+end architecture;
+)"});
+  ASSERT_NE(g.get(), nullptr);
+  EXPECT_EQ(g.errors(), 0u);
+  const module_inst* gm =
+      findNamed<module_inst>(g.get()->AllModules(), "work@top");
+  ASSERT_NE(gm, nullptr);
+  ASSERT_NE(gm->Cont_assigns(), nullptr);
+  ASSERT_EQ(gm->Cont_assigns()->size(), 4u);
+  EXPECT_EQ(slice(gm->Cont_assigns()->at(0)->Rhs()), "x[12]");
+  EXPECT_EQ(slice(gm->Cont_assigns()->at(1)->Rhs()), "x[11]");
+  EXPECT_EQ(slice(gm->Cont_assigns()->at(2)->Rhs()), "x[10:9]");
+  EXPECT_EQ(slice(gm->Cont_assigns()->at(3)->Lhs()), "y[3]");
+  EXPECT_EQ(slice(gm->Cont_assigns()->at(3)->Rhs()), "x[15]");
+
+  // An attribute of such an alias is not lowered: reported.
+  VhdlDesign u(std::vector<std::string_view>{R"(
 entity top is
   port (x : in bit_vector(7 downto 0); t : out bit);
 end entity;
 architecture rtl of top is
   alias x_high : bit_vector(3 downto 0) is x(7 downto 4);
 begin
-  t <= x_high(0);
+  t <= x_high(x_high'low);
 end architecture;
 )"});
-  ASSERT_NE(g.get(), nullptr);
-  EXPECT_GT(g.errors(), 0u);
+  ASSERT_NE(u.get(), nullptr);
+  EXPECT_GT(u.errors(), 0u);
 }
 
-// An array element constraint (LRM 6.3): T(0 to 3)(7 downto 0) constrains
-// the array, then its elements; `open` leaves a level as it is.
 TEST(VhdlUhdmBuilder, ArrayElementConstraint) {
   VhdlDesign d(std::vector<std::string_view>{R"(
 package p is
