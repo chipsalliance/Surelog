@@ -4900,7 +4900,8 @@ class VhdlUhdmBuilder::Impl {
           }
           // A partial association: x(0) => a.
           if (partial && n->name()->name_literal() &&
-              (n->name_slice_part() || n->association_list()))
+              (n->name_slice_part() || n->association_list() ||
+               (n->suffix() && n->suffix()->name_literal())))
             (*partial)[idOf(n->name())].push_back(ae);
           else
             unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
@@ -4929,6 +4930,37 @@ class VhdlUhdmBuilder::Impl {
                         VScope& sc) {
     const typespec* ts =
         p->Typespec() ? p->Typespec()->Actual_typespec() : nullptr;
+    if (const struct_typespec* st = any_cast<const struct_typespec*>(ts)) {
+      // rec.a => x, rec.b => y: the actuals in the order of the elements.
+      // Every element is associated, each whole and once.
+      std::map<std::string, VP::Association_elementContext*> byField;
+      for (VP::Association_elementContext* ae : els) {
+        VP::NameContext* n = ae->formal_part()->name(0);
+        if (n->suffix() == nullptr ||
+            !byField.emplace(idOf(n->suffix()), ae).second) {
+          unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+          return nullptr;
+        }
+      }
+      if (st->Members() == nullptr || st->Members()->size() != byField.size()) {
+        unsupported(els.front(), ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+        return nullptr;
+      }
+      operation* cat = makeOp(vpiConcatOp, els.front());
+      for (const typespec_member* m : *st->Members()) {
+        auto it = byField.find(lower(m->VpiName()));
+        expr* x = it == byField.end()
+                      ? nullptr
+                      : buildActual(it->second->actual_part(), sc);
+        if (x == nullptr) {  // not an element, or open
+          unsupported(it == byField.end() ? els.front() : it->second,
+                      ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+          return nullptr;
+        }
+        addOperand(cat, x);
+      }
+      return cat;
+    }
     int64_t left = 0, right = 0;
     const bool vector = ts && (any_cast<const logic_typespec*>(ts) ||
                                any_cast<const bit_typespec*>(ts));
@@ -4947,7 +4979,9 @@ class VhdlUhdmBuilder::Impl {
       VP::NameContext* n = ae->formal_part()->name(0);
       int64_t l = 0, r = 0;
       bool ok = false;
-      if (VP::Name_slice_partContext* sl = n->name_slice_part()) {
+      if (n->suffix()) {
+        // An element of something that is no record.
+      } else if (VP::Name_slice_partContext* sl = n->name_slice_part()) {
         const range* rg = buildExplicitRange(sl->explicit_range(), sc);
         ok = rg && constValue(rg->Left_expr(), l) &&
              constValue(rg->Right_expr(), r);
