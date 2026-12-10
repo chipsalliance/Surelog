@@ -2162,6 +2162,73 @@ end architecture;
   EXPECT_EQ(shape("m7"), "1:2 ");
 }
 
+TEST(VhdlUhdmBuilder, ConvertedFormalInPortMap) {
+  // `f(port) => sig` on an output port (LRM 6.5.7.1): the port drives a net
+  // of its own type and sig is f(net).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity child is
+  port (a : in bit_vector(3 downto 0); y : out bit_vector(3 downto 0));
+end entity;
+architecture rtl of child is
+begin
+  y <= a;
+end architecture;
+entity top is
+  port (a : in bit_vector(3 downto 0); p, q : out bit_vector(3 downto 0));
+end entity;
+architecture rtl of top is
+  type nibble is array (3 downto 0) of bit;
+  signal r : nibble;
+  function inv(x : bit_vector) return bit_vector is
+  begin
+    return not x;
+  end function;
+  component child is
+    port (a : in bit_vector(3 downto 0); y : out bit_vector(3 downto 0));
+  end component;
+begin
+  u1 : entity work.child port map (a => a, inv(y) => p);
+  u2 : child port map (a => a, inv(y) => q);
+  u3 : child port map (a => a, nibble(y) => r);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Modules(), nullptr);
+  ASSERT_NE(top->Cont_assigns(), nullptr);
+  for (std::string_view label : {"u1", "u2", "u3"}) {
+    const std::string name = StrCat(label, "__y");
+    EXPECT_NE(findNamed<net>(top->Nets(), name), nullptr) << name;
+    const module_inst* u = findNamed<module_inst>(top->Modules(), label);
+    ASSERT_NE(u, nullptr);
+    const port* y = findNamed<port>(u->Ports(), "y");
+    ASSERT_NE(y, nullptr);
+    const ref_obj* hc = any_cast<const ref_obj*>(y->High_conn());
+    ASSERT_NE(hc, nullptr) << label;
+    EXPECT_EQ(hc->VpiName(), name);
+    // sig <= f(net)
+    int found = 0;
+    for (const cont_assign* ca : *top->Cont_assigns()) {
+      const any* arg = nullptr;
+      if (auto fc = any_cast<const func_call*>(ca->Rhs())) {
+        EXPECT_EQ(fc->VpiName(), "inv");
+        EXPECT_NE(fc->Function(), nullptr);
+        if (fc->Tf_call_args() && fc->Tf_call_args()->size() == 1)
+          arg = fc->Tf_call_args()->at(0);
+      } else if (auto op = any_cast<const operation*>(ca->Rhs())) {
+        if (op->VpiOpType() == vpiCastOp && op->Operands() &&
+            op->Operands()->size() == 1)
+          arg = op->Operands()->at(0);
+      }
+      if (arg && arg->VpiName() == name) found++;
+    }
+    EXPECT_EQ(found, 1) << label;
+  }
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A type generic is not modelled yet: reported, not dropped silently.
   VhdlDesign d(std::vector<std::string_view>{R"(

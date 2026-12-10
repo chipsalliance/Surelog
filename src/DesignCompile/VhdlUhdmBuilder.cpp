@@ -2388,35 +2388,39 @@ class VhdlUhdmBuilder::Impl {
     if (ap == nullptr) return nullptr;
     if (ap->name()) {
       // t(x) with t a type: a type conversion, as anywhere else (#4408).
-      const std::string id = typeMarkName(ap->name());
-      typespec* ts = nullptr;
-      if (const std::vector<Sym>* syms = sc.findAll(id)) {
-        for (const Sym& sy : *syms)
-          if (sy.kind == Sym::Type) ts = sy.ts;
-      } else {
-        ts = builtinType(id);
-      }
-      if (ts != nullptr) {
-        operation* op = makeOp(vpiCastOp, ap);
-        op->Typespec(refTs(ts, op));
-        if (expr* x = buildDesignator(ap->actual_designator(), sc))
-          addOperand(op, x);
-        return op;
-      }
-      // f(x): a conversion function applied to the actual -- or any call of
-      // one argument inside another call's arguments, which parses the
-      // same way: bound like any other call.
-      func_call* fc = loc(s.MakeFunc_call(), ap);
-      fc->VpiName(id);
-      std::vector<Actual> actuals(1);
-      actuals[0].x = buildDesignator(ap->actual_designator(), sc);
-      if (actuals[0].x) actuals[0].x->VpiParent(fc);
-      const Sym* sy = pickSubprogram(sc.findAll(id), actuals, id, sc);
-      if (sy) fc->Function(any_cast<function*>(sy->obj));
-      fc->Tf_call_args(orderArgs(actuals, sy));
-      return fc;
+      return convert(typeMarkName(ap->name()),
+                     buildDesignator(ap->actual_designator(), sc), ap, sc);
     }
     return buildDesignator(ap->actual_designator(), sc);
+  }
+
+  // id(x), the conversion of an association element (LRM 6.5.7.1).
+  expr* convert(const std::string& id, expr* x, Ctx* c, VScope& sc) {
+    typespec* ts = nullptr;
+    if (const std::vector<Sym>* syms = sc.findAll(id)) {
+      for (const Sym& sy : *syms)
+        if (sy.kind == Sym::Type) ts = sy.ts;
+    } else {
+      ts = builtinType(id);
+    }
+    if (ts != nullptr) {
+      operation* op = makeOp(vpiCastOp, c);
+      op->Typespec(refTs(ts, op));
+      if (x) addOperand(op, x);
+      return op;
+    }
+    // f(x): a conversion function applied to the actual -- or any call of
+    // one argument inside another call's arguments, which parses the
+    // same way: bound like any other call.
+    func_call* fc = loc(s.MakeFunc_call(), c);
+    fc->VpiName(id);
+    std::vector<Actual> actuals(1);
+    actuals[0].x = x;
+    if (actuals[0].x) actuals[0].x->VpiParent(fc);
+    const Sym* sy = pickSubprogram(sc.findAll(id), actuals, id, sc);
+    if (sy) fc->Function(any_cast<function*>(sy->obj));
+    fc->Tf_call_args(orderArgs(actuals, sy));
+    return fc;
   }
 
   expr* buildDesignator(VP::Actual_designatorContext* ad, VScope& sc) {
@@ -4514,12 +4518,18 @@ class VhdlUhdmBuilder::Impl {
   // `partial`: the elements that associate one index or slice of a formal
   // (`bus(0) => a`), by formal, for the caller to assemble; without it they
   // are reported.
+  // `conv`: the elements whose formal is converted (`f(port) => sig`), as
+  // formal -> (conversion, element); without it they are reported.
   using Partials =
       std::map<std::string, std::vector<VP::Association_elementContext*>>;
+  using Conversions =
+      std::map<std::string,
+               std::pair<std::string, VP::Association_elementContext*>>;
   std::vector<std::pair<std::string, VP::Association_elementContext*>>
   associate(VP::Association_listContext* al,
             const std::vector<std::string>& formals,
-            bool unknownFormals = false, Partials* partial = nullptr) {
+            bool unknownFormals = false, Partials* partial = nullptr,
+            Conversions* conv = nullptr) {
     std::vector<std::pair<std::string, VP::Association_elementContext*>> out;
     if (al == nullptr) return out;
     size_t pos = 0;
@@ -4532,6 +4542,27 @@ class VhdlUhdmBuilder::Impl {
         }
         VP::NameContext* n = fp->name(0);
         if (n->name() != nullptr) {
+          // A converted formal: f(x) => a, with x the formal and f not one.
+          if (conv && n->name()->name_literal() && n->association_list() &&
+              std::find(formals.begin(), formals.end(), idOf(n->name())) ==
+                  formals.end()) {
+            const std::vector<VP::Association_elementContext*> args =
+                n->association_list()->association_element();
+            VP::Actual_designatorContext* ad =
+                (args.size() == 1 && args[0]->actual_part() &&
+                 args[0]->formal_part() == nullptr &&
+                 args[0]->actual_part()->name() == nullptr)
+                    ? args[0]->actual_part()->actual_designator()
+                    : nullptr;
+            VP::NameContext* arg =
+                (ad && ad->expression()) ? bareName(ad->expression()) : nullptr;
+            if (arg && arg->name_literal() &&
+                std::find(formals.begin(), formals.end(), idOf(arg)) !=
+                    formals.end()) {
+              (*conv)[idOf(arg)] = {idOf(n->name()), ae};
+              continue;
+            }
+          }
           // A partial association: x(0) => a.
           if (partial && n->name()->name_literal() &&
               (n->name_slice_part() || n->association_list()))
@@ -4922,15 +4953,76 @@ class VhdlUhdmBuilder::Impl {
     // with it the port's range, is elaborated.  The definition's view of the
     // instance leaves them out.
     Partials partial;
+    // Output ports whose formal is converted: `f(port) => sig` connects the
+    // port to a net of its own type and drives sig with f(net).
+    Conversions conv;
     if (ci->port_map_aspect()) {
-      for (auto& [formal, ae] :
-           associate(ci->port_map_aspect()->association_list(), f.ports,
-                     unknownUnit, ent ? &partial : nullptr)) {
+      for (auto& [formal, ae] : associate(
+               ci->port_map_aspect()->association_list(), f.ports, unknownUnit,
+               ent ? &partial : nullptr, unknownUnit ? nullptr : &conv)) {
         expr* x = buildActual(ae->actual_part(), sc);
         if (x == nullptr) continue;  // open
         if (!formal.empty()) highConns[formal] = x;
         conns.emplace_back(formal, x);
       }
+    }
+    auto convertFormal = [&](const std::string& formal, typespec* nts,
+                             typespec* ts) -> expr* {
+      const auto& [fn, ae] = conv.at(formal);
+      expr* actual = buildActual(ae->actual_part(), sc);
+      if (actual == nullptr) return nullptr;  // open
+      // A VHDL identifier has no double underscore: the name is free.
+      const std::string name = label + "__" + formal;
+      Sym sy;
+      sy.obj = makeNet(name, nts, ae, sc);
+      sy.ts = ts;
+      addNet(cont, sy.obj);
+      sc.add(name, sy);
+      cont_assign* a = loc(s.MakeCont_assign(), ae);
+      expr* rhs = convert(fn, refTo(name, &sy, ae, sc), ae, sc);
+      actual->VpiParent(a);
+      rhs->VpiParent(a);
+      a->Lhs(actual);
+      a->Rhs(rhs);
+      addContAssign(cont, a);
+      return refTo(name, &sy, ae, sc);
+    };
+    if (comp && comp->port_clause()) {
+      // The component declares the port: its type is known in both views.
+      for (VP::Interface_elementContext* ie : comp->port_clause()
+                                                  ->port_list()
+                                                  ->interface_list()
+                                                  ->interface_element()) {
+        VP::Interface_object_declarationContext* o =
+            ie->interface_declaration()->interface_object_declaration();
+        VP::Interface_signal_declarationContext* sd =
+            o ? o->interface_signal_declaration() : nullptr;
+        if (sd == nullptr) continue;
+        for (VP::IdentifierContext* id : sd->identifier_list()->identifier()) {
+          auto it = conv.find(idOf(id));
+          if (it == conv.end()) continue;
+          if (sd->mode_view_indication() || sd->signal_mode() == nullptr ||
+              modeDirection(sd->signal_mode()) != vpiOutput) {
+            unsupported(it->second.second,
+                        ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+          } else {
+            typespec* ts =
+                buildInterfaceType(sd->interface_type_indication(), sc);
+            typespec* nts =
+                intRangeAsVector(ts, sd->interface_type_indication());
+            if (expr* x = convertFormal(it->first, nts, ts)) {
+              highConns[it->first] = x;
+              conns.emplace_back(it->first, x);
+            }
+          }
+          conv.erase(it);
+        }
+      }
+    }
+    if (ent == nullptr) {
+      for (const auto& [formal, fa] : conv)
+        unsupported(fa.second, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+      conv.clear();
     }
 
     const std::string defName = "work@" + unitName;
@@ -4947,6 +5039,19 @@ class VhdlUhdmBuilder::Impl {
         for (port* p : *child->Ports()) {
           auto it = highConns.find(std::string(p->VpiName()));
           if (it == highConns.end()) {
+            auto cit = conv.find(std::string(p->VpiName()));
+            if (cit != conv.end()) {
+              typespec* ts =
+                  p->Typespec() ? p->Typespec()->Actual_typespec() : nullptr;
+              if (p->VpiDirection() != vpiOutput || ts == nullptr) {
+                unsupported(cit->second.second,
+                            ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+              } else if (expr* x = convertFormal(cit->first, ts, ts)) {
+                x->VpiParent(p);
+                p->High_conn(x);
+              }
+              continue;
+            }
             auto pit = partial.find(std::string(p->VpiName()));
             if (pit == partial.end()) continue;
             if (expr* x = partialHighConn(p, pit->second, sc)) {
