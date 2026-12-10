@@ -110,6 +110,9 @@ struct Sym {
   any* aliasBaseObj = nullptr;
   int64_t aliasTl = 0, aliasTr = 0, aliasAl = 0, aliasAr = 0;
   PackageInfo* pkg = nullptr;
+  // A subtype of an enumeration or character type: its range, which the
+  // typespec (the base type's own) cannot carry.
+  range* subRange = nullptr;
 };
 
 struct VScope {
@@ -1162,6 +1165,54 @@ class VhdlUhdmBuilder::Impl {
     return attr == "range" || attr == "reverse_range";
   }
 
+  // The range a type mark stands for as a discrete range (LRM 5.3.2.2):
+  // `array (bit) of t`, `t(idx)`.  A scalar subtype gives its own range, an
+  // enumeration its positions.
+  bool typeMarkRange(const std::string& mark, typespec* ts, VScope& sc, Ctx* c,
+                     std::vector<range*>& out) {
+    if (const std::vector<Sym>* syms = sc.findAll(mark)) {
+      for (const Sym& sy : *syms) {
+        if (sy.kind != Sym::Type || sy.subRange == nullptr) continue;
+        out.push_back(makeRange(dup(sy.subRange->Left_expr()),
+                                dup(sy.subRange->Right_expr()), c));
+        return true;
+      }
+    }
+    if (ts == nullptr) return false;
+    const VectorOfrange* rs = rangesOf(ts);
+    if (rs && !rs->empty()) {
+      const range* rg = rs->front();
+      out.push_back(makeRange(dup(rg->Left_expr()), dup(rg->Right_expr()), c));
+      return true;
+    }
+    int64_t last = -1;
+    if (auto et = any_cast<enum_typespec*>(ts)) {
+      if (et->Enum_consts())
+        last = static_cast<int64_t>(et->Enum_consts()->size()) - 1;
+    } else if (any_cast<bit_typespec*>(ts)) {
+      last = 1;  // bit, boolean
+    } else if (any_cast<logic_typespec*>(ts)) {
+      last = 8;  // std_ulogic: 'U' to '-'
+    } else if (any_cast<byte_typespec*>(ts)) {
+      last = 255;  // character
+    }
+    if (last < 0) return false;
+    out.push_back(makeRange(intConst(0, c), intConst(last, c), c));
+    return true;
+  }
+
+  // The same for a subtype indication: `character range 'a' to 'd'`.
+  bool subtypeRange(VP::Subtype_indicationContext* si, VScope& sc, Ctx* c,
+                    std::vector<range*>& out) {
+    typespec* ts = buildSubtype(si, sc);
+    if (ts == nullptr) return false;
+    VP::ConstraintContext* k = si->constraint();
+    if (k && k->range_constraint() &&
+        (any_cast<enum_typespec*>(ts) || any_cast<byte_typespec*>(ts)))
+      return buildRangeCtx(k->range_constraint()->range(), sc, out);
+    return typeMarkRange(typeMarkName(si->type_mark()->name()), ts, sc, c, out);
+  }
+
   bool buildDiscreteRange(VP::Discrete_rangeContext* dr, VScope& sc,
                           std::vector<range*>& out) {
     {
@@ -1176,23 +1227,7 @@ class VhdlUhdmBuilder::Impl {
     }
     if (dr->range()) return buildRangeCtx(dr->range(), sc, out);
     if (VP::Subtype_indicationContext* si = dr->subtype_indication()) {
-      typespec* ts = buildSubtype(si, sc);
-      const VectorOfrange* rs = rangesOf(ts);
-      if (rs && !rs->empty()) {
-        const range* rg = rs->front();
-        out.push_back(
-            makeRange(dup(rg->Left_expr()), dup(rg->Right_expr()), dr));
-        return true;
-      }
-      // An enumeration type: its positions.
-      if (auto et = any_cast<enum_typespec*>(ts)) {
-        if (et->Enum_consts() && !et->Enum_consts()->empty()) {
-          out.push_back(makeRange(
-              intConst(0, dr),
-              intConst((int64_t)et->Enum_consts()->size() - 1, dr), dr));
-          return true;
-        }
-      }
+      if (subtypeRange(si, sc, dr, out)) return true;
     }
     unsupported(dr, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
     return false;
@@ -1316,9 +1351,10 @@ class VhdlUhdmBuilder::Impl {
             VP::Actual_designatorContext* ad =
                 ae->actual_part() ? ae->actual_part()->actual_designator()
                                   : nullptr;
+            VP::NameContext* an = nullptr;
+            bool isAttr = false;
             {
               // x'range / x'reverse_range.
-              VP::NameContext* an = nullptr;
               if (ad && ad->subtype_indication() &&
                   ad->subtype_indication()->constraint() == nullptr &&
                   ad->subtype_indication()->resolution_indication() == nullptr)
@@ -1328,7 +1364,7 @@ class VhdlUhdmBuilder::Impl {
               VP::NameContext* prefix = nullptr;
               std::string attr;
               int64_t dim = 1;
-              bool isAttr = attributeOf(an, sc, prefix, attr, dim);
+              isAttr = attributeOf(an, sc, prefix, attr, dim);
               // x'range(2) parses as the actual `name ( designator )`.
               VP::NameContext* fn =
                   ae->actual_part() ? ae->actual_part()->name() : nullptr;
@@ -1344,15 +1380,21 @@ class VhdlUhdmBuilder::Impl {
                                    ae, true, dim))
                 continue;
             }
-            if (ad && ad->subtype_indication()) {
-              // An index subtype: its range.
-              typespec* its = buildSubtype(ad->subtype_indication(), sc);
-              const VectorOfrange* rs = rangesOf(its);
-              if (rs && !rs->empty()) {
-                ranges.push_back(makeRange(dup(rs->front()->Left_expr()),
-                                           dup(rs->front()->Right_expr()), ae));
-                continue;
+            // An index subtype: its range.
+            if (ad && ad->subtype_indication() &&
+                subtypeRange(ad->subtype_indication(), sc, ae, ranges))
+              continue;
+            if (an && an->name_literal() && !isAttr) {
+              // The same, where the type mark parsed as an expression.
+              const std::string mark = idOf(an->name_literal());
+              typespec* its = nullptr;
+              if (const std::vector<Sym>* syms = sc.findAll(mark)) {
+                for (const Sym& sy : *syms)
+                  if (sy.kind == Sym::Type) its = sy.ts;
+              } else {
+                its = builtinType(mark);
               }
+              if (typeMarkRange(mark, its, sc, ae, ranges)) continue;
             }
             if (ad && ad->KW_OPEN() && al->association_element().size() == 1 &&
                 any_cast<array_typespec*>(base))
@@ -1661,11 +1703,27 @@ class VhdlUhdmBuilder::Impl {
     // A subtype with a constraint got a typespec of its own: name it.
     typespec* base =
         resolveType(sd->subtype_indication()->type_mark()->name(), sc);
+    Sym sy;
     if (ts != base) {
       ts->VpiName(name);
       loc(ts, sd);
+    } else {
+      // An enumeration or character subtype keeps its range by name.
+      std::vector<range*> sub;
+      VP::ConstraintContext* k = sd->subtype_indication()->constraint();
+      if (k && k->range_constraint() &&
+          (any_cast<enum_typespec*>(ts) || any_cast<byte_typespec*>(ts)))
+        buildRangeCtx(k->range_constraint()->range(), sc, sub);
+      else if (k == nullptr &&
+               (any_cast<enum_typespec*>(ts) || any_cast<byte_typespec*>(ts)))
+        typeMarkRange(
+            typeMarkName(sd->subtype_indication()->type_mark()->name()),
+            nullptr, sc, sd, sub);
+      if (!sub.empty()) {
+        sy.subRange = sub.front();
+        sy.subRange->VpiParent(ts);
+      }
     }
-    Sym sy;
     sy.kind = Sym::Type;
     sy.ts = ts;
     sc.add(name, sy);
