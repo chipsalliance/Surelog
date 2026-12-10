@@ -1538,6 +1538,37 @@ class VhdlUhdmBuilder::Impl {
             fts = m->Typespec()->Actual_typespec();
       return fts;
     };
+    // The index constraint one designator is: x'range, or an index subtype.
+    auto indexRange = [&](VP::Actual_designatorContext* id, Ctx* c,
+                          std::vector<range*>& out) -> bool {
+      VP::NameContext* an = nullptr;
+      if (id->subtype_indication() &&
+          id->subtype_indication()->constraint() == nullptr &&
+          id->subtype_indication()->resolution_indication() == nullptr)
+        an = id->subtype_indication()->type_mark()->name();
+      else if (id->expression())
+        an = bareName(id->expression());
+      VP::NameContext* prefix = nullptr;
+      std::string attr;
+      int64_t dim = 1;
+      if (attributeOf(an, sc, prefix, attr, dim))
+        return (attr == "range" || attr == "reverse_range") &&
+               rangesFromPrefix(prefix, attr == "reverse_range", sc, out, c,
+                                true, dim);
+      if (id->subtype_indication() != nullptr)
+        return subtypeRange(id->subtype_indication(), sc, c, out);
+      if (an == nullptr || an->name_literal() == nullptr) return false;
+      // The type mark read as an expression.
+      const std::string mark = idOf(an->name_literal());
+      typespec* its = nullptr;
+      if (const std::vector<Sym>* syms = sc.findAll(mark)) {
+        for (const Sym& sy : *syms)
+          if (sy.kind == Sym::Type) its = sy.ts;
+      } else {
+        its = builtinType(mark);
+      }
+      return its != nullptr && typeMarkRange(mark, its, sc, c, out);
+    };
     std::map<std::string, typespec*> changed;
     for (const RecordElem& el : elems) {
       VP::Actual_designatorContext* ad = el.ad;
@@ -1549,9 +1580,16 @@ class VhdlUhdmBuilder::Impl {
         // field(inner(7 downto 0)): the designator is one element of the
         // constraint of a record element.
         const std::string field = idOf(fn);
-        struct_typespec* inner = any_cast<struct_typespec*>(member(field));
-        if (inner == nullptr) return nullptr;
-        typespec* t = recordConstraint(inner, {{nullptr, ad, ae}}, ae, sc);
+        typespec* fts = member(field);
+        if (fts == nullptr) return nullptr;
+        typespec* t = nullptr;
+        if (struct_typespec* inner = any_cast<struct_typespec*>(fts)) {
+          t = recordConstraint(inner, {{nullptr, ad, ae}}, ae, sc);
+        } else {
+          // field(x'range), field(index_subtype).
+          std::vector<range*> rs;
+          if (indexRange(ad, ae, rs)) t = constrain(fts, rs, ae);
+        }
         if (t == nullptr) return nullptr;
         changed[field] = t;
         continue;
@@ -1594,14 +1632,7 @@ class VhdlUhdmBuilder::Impl {
                                 : nullptr;
           if (id == nullptr || ie->actual_part()->name()) return nullptr;
           if (id->KW_OPEN()) continue;
-          typespec* its = id->subtype_indication()
-                              ? buildSubtype(id->subtype_indication(), sc)
-                              : nullptr;
-          const VectorOfrange* rs = rangesOf(its);
-          if (rs == nullptr || rs->empty()) return nullptr;
-          levels.back().push_back(makeRange(dup(rs->front()->Left_expr()),
-                                            dup(rs->front()->Right_expr()),
-                                            ie));
+          if (!indexRange(id, ie, levels.back())) return nullptr;
         } else {
           return nullptr;
         }

@@ -2453,6 +2453,58 @@ end architecture;
   EXPECT_EQ(bounds(member(member(member(p2, "o"), "i"), "b")), "0:2");
 }
 
+TEST(VhdlUhdmBuilder, RecordConstraintFromRange) {
+  // rec(field(x'range)): a record element constrained by the range of
+  // another object, or by an index subtype.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  type rec_t is record
+    a : bit_vector;
+    b : bit_vector;
+  end record;
+  subtype idx is natural range 0 to 5;
+end package;
+use work.p.all;
+entity top is
+  port (x : in bit_vector(7 downto 0); y : in bit_vector(0 to 2));
+end entity;
+architecture rtl of top is
+  signal r1 : rec_t(a(x'range), b(y'reverse_range));
+  signal r2 : rec_t(a(x'length - 1 downto 4), b(y'range));
+  signal r3 : rec_t(a(idx));
+begin
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  auto shape = [&](std::string_view name) -> std::string {
+    const net* n = findNamed<net>(m->Nets(), name);
+    const struct_typespec* st =
+        (n && n->Typespec())
+            ? any_cast<const struct_typespec*>(n->Typespec()->Actual_typespec())
+            : nullptr;
+    if (st == nullptr || st->Members() == nullptr) return "?";
+    std::string out;
+    for (const typespec_member* tm : *st->Members()) {
+      const bit_typespec* bt =
+          tm->Typespec()
+              ? any_cast<const bit_typespec*>(tm->Typespec()->Actual_typespec())
+              : nullptr;
+      if (bt == nullptr || bt->Ranges() == nullptr) continue;
+      out += StrCat(tm->VpiName(), ":",
+                    constValue(bt->Ranges()->at(0)->Left_expr()), ":",
+                    constValue(bt->Ranges()->at(0)->Right_expr()), " ");
+    }
+    return out;
+  };
+  EXPECT_EQ(shape("r1"), "a:7:0 b:2:0 ");
+  EXPECT_EQ(shape("r2"), "a:7:4 b:0:2 ");
+  EXPECT_EQ(shape("r3"), "a:0:5 ");
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A type generic is not modelled yet: reported, not dropped silently.
   VhdlDesign d(std::vector<std::string_view>{R"(
