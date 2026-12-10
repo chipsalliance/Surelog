@@ -2036,6 +2036,70 @@ end architecture;
   }
 }
 
+// A record constraint (LRM 6.3): rec(a(7 downto 0), b(3 downto 0)) is the
+// record with those elements constrained, alone or as an array's element.
+TEST(VhdlUhdmBuilder, RecordElementConstraint) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  type rec_t is record
+    data : bit_vector;
+    keep : bit_vector;
+    last : bit;
+  end record;
+  type rec_arr is array (natural range <>) of rec_t;
+  subtype rec8 is rec_t(data(7 downto 0), keep(0 downto 0));
+end package;
+use work.p.all;
+entity top is
+  port (a : in bit_vector(7 downto 0); y : out bit_vector(7 downto 0));
+end entity;
+architecture rtl of top is
+  signal r : rec_t(data(7 downto 0), keep(3 downto 0));
+  signal q : rec8;
+  signal m : rec_arr(0 to 1)(data(15 downto 0), keep(open));
+begin
+  r.data <= a;
+  q.data <= r.data;
+  y <= q.data;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  // "<member>:<left>:<right> ..." for the constrained members.
+  auto shape = [](const typespec* ts) -> std::string {
+    const struct_typespec* st = any_cast<const struct_typespec*>(ts);
+    if (st == nullptr || st->Members() == nullptr) return "?";
+    std::string out;
+    for (const typespec_member* tm : *st->Members()) {
+      const bit_typespec* bt =
+          tm->Typespec()
+              ? any_cast<const bit_typespec*>(tm->Typespec()->Actual_typespec())
+              : nullptr;
+      if (bt == nullptr || bt->Ranges() == nullptr) continue;
+      out += StrCat(tm->VpiName(), ":",
+                    constValue(bt->Ranges()->at(0)->Left_expr()), ":",
+                    constValue(bt->Ranges()->at(0)->Right_expr()), " ");
+    }
+    return out;
+  };
+  auto netShape = [&](std::string_view name) -> std::string {
+    const net* n = findNamed<net>(m->Nets(), name);
+    return (n && n->Typespec()) ? shape(n->Typespec()->Actual_typespec()) : "?";
+  };
+  EXPECT_EQ(netShape("r"), "data:7:0 keep:3:0 ");
+  EXPECT_EQ(netShape("q"), "data:7:0 keep:0:0 ");
+  const array_net* an = findNamed<array_net>(m->Array_nets(), "m");
+  ASSERT_NE(an, nullptr);
+  const array_typespec* at =
+      any_cast<const array_typespec*>(an->Typespec()->Actual_typespec());
+  ASSERT_NE(at, nullptr);
+  ASSERT_NE(at->Elem_typespec(), nullptr);
+  EXPECT_EQ(shape(at->Elem_typespec()->Actual_typespec()), "data:15:0 ");
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A type generic is not modelled yet: reported, not dropped silently.
   VhdlDesign d(std::vector<std::string_view>{R"(

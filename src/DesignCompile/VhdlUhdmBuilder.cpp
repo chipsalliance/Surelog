@@ -1288,6 +1288,8 @@ class VhdlUhdmBuilder::Impl {
     // constrains the array, then its elements (LRM 6.3, an array element
     // constraint); `open` leaves a level as it is.
     std::vector<std::vector<range*>> levels;
+    // A level that is a record: the record with its constrained elements.
+    std::map<size_t, typespec*> records;
     // T(15 downto 0) and T(0 to 3, 1 to 2) parse as one name whose slice or
     // association parts are the index constraint.
     {
@@ -1299,7 +1301,15 @@ class VhdlUhdmBuilder::Impl {
           levels.push_back(ranges);
           ranges.clear();
         }
-        if (VP::Name_slice_partContext* sl = part->name_slice_part()) {
+        struct_typespec* rec =
+            any_cast<struct_typespec*>(elementAt(base, i - 1));
+        if (rec && part->association_list()) {
+          // A record constraint: rec(a(7 downto 0), b(open)).
+          if (typespec* t = recordConstraint(rec, part->association_list(), sc))
+            records[i - 1] = t;
+          else
+            unsupported(part, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+        } else if (VP::Name_slice_partContext* sl = part->name_slice_part()) {
           ranges.push_back(buildExplicitRange(sl->explicit_range(), sc));
         } else if (VP::Association_listContext* al = part->association_list()) {
           for (VP::Association_elementContext* ae : al->association_element()) {
@@ -1369,16 +1379,133 @@ class VhdlUhdmBuilder::Impl {
         unsupported(c, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
       }
     }
-    if (levels.empty()) return constrain(base, ranges, si);
+    if (levels.empty() && records.empty()) return constrain(base, ranges, si);
     levels.push_back(ranges);
-    return constrainLevels(base, levels, 0, si);
+    return constrainLevels(base, levels, 0, si, &records);
+  }
+
+  // The type `depth` array levels below `base`.
+  static typespec* elementAt(typespec* base, size_t depth) {
+    for (; base && depth > 0; depth--) {
+      array_typespec* arr = any_cast<array_typespec*>(base);
+      base = (arr && arr->Elem_typespec())
+                 ? arr->Elem_typespec()->Actual_typespec()
+                 : nullptr;
+    }
+    return base;
+  }
+
+  // A record constraint (LRM 6.3): `rec` with the elements named in `al`
+  // constrained -- field(7 downto 0), field(open), field(0 to 3)(7 downto 0),
+  // field(inner(3 downto 0)).  Null when an element is anything else.
+  typespec* recordConstraint(struct_typespec* rec,
+                             VP::Association_listContext* al, VScope& sc) {
+    std::map<std::string, typespec*> changed;
+    for (VP::Association_elementContext* ae : al->association_element()) {
+      if (ae->formal_part() || ae->actual_part() == nullptr) return nullptr;
+      VP::Actual_designatorContext* ad = ae->actual_part()->actual_designator();
+      // field(open) parses as `name ( designator )`, the others as one name.
+      if (VP::NameContext* fn = ae->actual_part()->name()) {
+        if (fn->name() || fn->name_literal() == nullptr || ad == nullptr ||
+            !ad->KW_OPEN())
+          return nullptr;
+        continue;
+      }
+      VP::NameContext* en = nullptr;
+      if (ad && ad->subtype_indication() &&
+          ad->subtype_indication()->constraint() == nullptr &&
+          ad->subtype_indication()->resolution_indication() == nullptr)
+        en = ad->subtype_indication()->type_mark()->name();
+      else if (ad && ad->expression())
+        en = bareName(ad->expression());
+      if (en == nullptr) return nullptr;
+      std::vector<VP::NameContext*> chain;
+      nameChain(en, chain);
+      if (chain.size() < 2 || chain[0]->name_literal() == nullptr ||
+          chain[0]->name_literal()->identifier() == nullptr)
+        return nullptr;
+      const std::string field = idOf(chain[0]->name_literal()->identifier());
+      typespec* fts = nullptr;
+      if (rec->Members())
+        for (typespec_member* m : *rec->Members())
+          if (lower(m->VpiName()) == field && m->Typespec())
+            fts = m->Typespec()->Actual_typespec();
+      if (fts == nullptr) return nullptr;
+      std::vector<std::vector<range*>> levels;
+      std::map<size_t, typespec*> records;
+      for (size_t i = 1; i < chain.size(); i++) {
+        VP::NameContext* part = chain[i];
+        levels.emplace_back();
+        struct_typespec* inner =
+            any_cast<struct_typespec*>(elementAt(fts, i - 1));
+        if (inner && part->association_list()) {
+          typespec* t = recordConstraint(inner, part->association_list(), sc);
+          if (t == nullptr) return nullptr;
+          records[i - 1] = t;
+        } else if (VP::Name_slice_partContext* sl = part->name_slice_part()) {
+          levels.back().push_back(buildExplicitRange(sl->explicit_range(), sc));
+        } else if (VP::Association_listContext* il = part->association_list()) {
+          // (open), or one index subtype.
+          if (il->association_element().size() != 1) return nullptr;
+          VP::Association_elementContext* ie = il->association_element(0);
+          VP::Actual_designatorContext* id =
+              ie->actual_part() ? ie->actual_part()->actual_designator()
+                                : nullptr;
+          if (id == nullptr || ie->actual_part()->name()) return nullptr;
+          if (id->KW_OPEN()) continue;
+          typespec* its = id->subtype_indication()
+                              ? buildSubtype(id->subtype_indication(), sc)
+                              : nullptr;
+          const VectorOfrange* rs = rangesOf(its);
+          if (rs == nullptr || rs->empty()) return nullptr;
+          levels.back().push_back(makeRange(dup(rs->front()->Left_expr()),
+                                            dup(rs->front()->Right_expr()),
+                                            ie));
+        } else {
+          return nullptr;
+        }
+      }
+      changed[field] = constrainLevels(fts, levels, 0, ae, &records);
+    }
+    if (changed.empty()) return rec;
+    struct_typespec* st = loc(s.MakeStruct_typespec(), al);
+    st->VpiName(rec->VpiName());
+    st->VpiPacked(rec->VpiPacked());
+    VectorOftypespec_member* members = s.MakeTypespec_memberVec();
+    st->Members(members);
+    for (typespec_member* m : *rec->Members()) {
+      typespec_member* c = s.MakeTypespec_member();
+      c->VpiName(m->VpiName());
+      c->VpiFile(m->VpiFile());
+      c->VpiLineNo(m->VpiLineNo());
+      c->VpiColumnNo(m->VpiColumnNo());
+      c->VpiEndLineNo(m->VpiEndLineNo());
+      c->VpiEndColumnNo(m->VpiEndColumnNo());
+      auto it = changed.find(lower(m->VpiName()));
+      typespec* mts =
+          it != changed.end()
+              ? it->second
+              : (m->Typespec() ? m->Typespec()->Actual_typespec() : nullptr);
+      if (mts) c->Typespec(refTs(mts, c));
+      c->VpiParent(st);
+      members->push_back(c);
+    }
+    if (scope* sp = dynamic_cast<scope*>(m_unitObj))
+      addToScope(s, sp, st);
+    else
+      st->VpiParent(m_unitObj ? m_unitObj : m_design);
+    if (auto fam = m_tsFamily.find(rec); fam != m_tsFamily.end())
+      m_tsFamily.emplace(st, fam->second);
+    return st;
   }
 
   // `base` with levels[at] as its index constraint and the following ones
   // as the constraints of its elements, level by level.
-  typespec* constrainLevels(typespec* base,
-                            const std::vector<std::vector<range*>>& levels,
-                            size_t at, Ctx* c) {
+  typespec* constrainLevels(
+      typespec* base, const std::vector<std::vector<range*>>& levels, size_t at,
+      Ctx* c, const std::map<size_t, typespec*>* records = nullptr) {
+    if (records)
+      if (auto it = records->find(at); it != records->end()) return it->second;
     if (base == nullptr || at >= levels.size()) return base;
     array_typespec* arr = any_cast<array_typespec*>(base);
     if (arr == nullptr || at + 1 == levels.size())
@@ -1386,7 +1513,7 @@ class VhdlUhdmBuilder::Impl {
     typespec* elem = arr->Elem_typespec()
                          ? arr->Elem_typespec()->Actual_typespec()
                          : nullptr;
-    typespec* newElem = constrainLevels(elem, levels, at + 1, c);
+    typespec* newElem = constrainLevels(elem, levels, at + 1, c, records);
     std::vector<range*> own = levels[at];
     if (own.empty()) {
       if (newElem == elem) return base;
