@@ -532,6 +532,9 @@ class VhdlUhdmBuilder::Impl {
   module_inst* m_svBind = nullptr;
   std::map<std::string, typespec*> m_builtinTypes;
   std::map<std::string, Sym> m_builtinEnumLits;
+  // `type t;`: the incomplete types, and the access types waiting for one.
+  std::set<std::string> m_incompleteTypes;
+  std::map<std::string, std::vector<access_typespec*>> m_pendingAccess;
 
   // ---------------------------------------------------------------- helpers
   template <class T>
@@ -843,6 +846,15 @@ class VhdlUhdmBuilder::Impl {
     return it == m_builtinEnumLits.end() ? nullptr : &it->second;
   }
 
+  // A predefined type named in an expression: a conversion, t'attribute.
+  // The names std.textio declares are everyday identifiers (a record field
+  // `width`, a signal `line`), so they are types only as a type mark.
+  typespec* builtinValueType(const std::string& name) {
+    if (name == "line" || name == "text" || name == "width" || name == "side")
+      return nullptr;
+    return builtinType(name);
+  }
+
   typespec* builtinType(const std::string& name) {
     auto it = m_builtinTypes.find(name);
     if (it != m_builtinTypes.end()) return it->second;
@@ -873,13 +885,37 @@ class VhdlUhdmBuilder::Impl {
       ts = s.MakeString_typespec();
     } else if (name == "character") {
       ts = s.MakeByte_typespec();
-    } else if (name == "severity_level") {
+    } else if (name == "line") {
+      // std.textio: type line is access string;
+      access_typespec* at = s.MakeAccess_typespec();
+      at->Elem_typespec(refTs(builtinType("string"), at));
+      ts = at;
+    } else if (name == "text") {
+      // std.textio: type text is file of string;
+      file_typespec* ft = s.MakeFile_typespec();
+      ft->Elem_typespec(refTs(builtinType("string"), ft));
+      ts = ft;
+    } else if (name == "width") {
+      // std.textio: subtype width is natural;
+      int_typespec* t = s.MakeInt_typespec();
+      t->VpiSigned(true);
+      ts = t;
+    } else if (name == "severity_level" || name == "side" ||
+               name == "file_open_kind" || name == "file_open_state" ||
+               name == "file_open_status") {
       // type severity_level is (note, warning, error, failure);
+      static const std::map<std::string, std::vector<const char*>> kLits = {
+          {"severity_level", {"note", "warning", "error", "failure"}},
+          {"side", {"right", "left"}},
+          {"file_open_kind", {"read_mode", "write_mode", "append_mode"}},
+          {"file_open_state", {"state_open", "state_closed"}},
+          {"file_open_status",
+           {"open_ok", "status_error", "name_error", "mode_error"}}};
       enum_typespec* et = s.MakeEnum_typespec();
       VectorOfenum_const* consts = s.MakeEnum_constVec();
       et->Enum_consts(consts);
       int64_t pos = 0;
-      for (const char* lit : {"note", "warning", "error", "failure"}) {
+      for (const char* lit : kLits.at(name)) {
         enum_const* ec = s.MakeEnum_const();
         ec->VpiName(lit);
         ec->VpiValue("UINT:" + std::to_string(pos));
@@ -1127,7 +1163,12 @@ class VhdlUhdmBuilder::Impl {
     typespec* ts = syms->front().ts;
     for (; ts && i < chain.size(); i++) {
       VP::NameContext* part = chain[i];
-      if (part->suffix()) {
+      if (part->suffix() && part->suffix()->KW_ALL()) {
+        access_typespec* at = any_cast<access_typespec*>(ts);
+        ts = (at && at->Elem_typespec())
+                 ? at->Elem_typespec()->Actual_typespec()
+                 : nullptr;
+      } else if (part->suffix()) {
         struct_typespec* st = any_cast<struct_typespec*>(ts);
         ts = nullptr;
         if (st == nullptr || st->Members() == nullptr) break;
@@ -1808,6 +1849,27 @@ class VhdlUhdmBuilder::Impl {
         }
         ts = st;
       }
+    } else if (VP::Access_type_definitionContext* ad =
+                   def->access_type_definition()) {
+      // type ptr is access t;  t may be an incomplete type, completed later.
+      access_typespec* at = s.MakeAccess_typespec();
+      VP::Subtype_indicationContext* si = ad->subtype_indication();
+      const std::string mark = typeMarkName(si->type_mark()->name());
+      bool known = builtinType(mark) != nullptr;
+      if (const std::vector<Sym>* syms = sc.findAll(mark))
+        for (const Sym& sy : *syms) known = known || sy.kind == Sym::Type;
+      if (!known && m_incompleteTypes.count(mark))
+        m_pendingAccess[mark].push_back(at);
+      else if (typespec* dts = buildSubtype(si, sc))
+        at->Elem_typespec(refTs(dts, at));
+      ts = at;
+    } else if (VP::File_type_definitionContext* fd =
+                   def->file_type_definition()) {
+      // type f is file of t;
+      file_typespec* ft = s.MakeFile_typespec();
+      if (typespec* ets = resolveType(fd->type_mark()->name(), sc))
+        ft->Elem_typespec(refTs(ets, ft));
+      ts = ft;
     }
     if (ts == nullptr) {
       unsupported(def, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
@@ -1819,6 +1881,11 @@ class VhdlUhdmBuilder::Impl {
     sy.kind = Sym::Type;
     sy.ts = ts;
     sc.add(name, sy);
+    // The access types declared over this type while it was incomplete.
+    if (auto pend = m_pendingAccess.find(name); pend != m_pendingAccess.end()) {
+      for (access_typespec* at : pend->second) at->Elem_typespec(refTs(ts, at));
+      m_pendingAccess.erase(pend);
+    }
     return ts;
   }
 
@@ -2204,7 +2271,7 @@ class VhdlUhdmBuilder::Impl {
     size_t i = resolveBase(chain, sc, id, syms);
     const Sym* sy = (syms && !syms->empty()) ? &syms->front() : nullptr;
     if (sy == nullptr && i == chain.size()) sy = builtinEnumLit(id);
-    typespec* ts = sy ? sy->ts : builtinType(id);
+    typespec* ts = sy ? sy->ts : builtinValueType(id);
     if (sy == nullptr && ts == nullptr) {
       if (i == chain.size() && (id == "true" || id == "false")) {
         v = id == "true";
@@ -2324,15 +2391,32 @@ class VhdlUhdmBuilder::Impl {
     if (p->BIT_STRING_LITERAL())
       return bitStringLiteral(p->BIT_STRING_LITERAL()->getText(), p);
     if (p->aggregate()) return buildAggregate(p->aggregate(), sc);
-    if (VP::Qualified_expressionContext* q = p->qualified_expression()) {
-      // T'(x): the type of an aggregate or expression, as a cast.
-      operation* op = makeOp(vpiCastOp, q);
-      typespec* ts = resolveType(q->type_mark()->name(), sc);
-      op->Typespec(refTs(ts, op));
-      addOperand(op, buildAggregate(q->aggregate(), sc));
+    if (VP::Qualified_expressionContext* q = p->qualified_expression())
+      return buildQualified(q, sc);
+    if (p->KW_NULL()) return makeConst("UINT:0", 0, vpiNullConst, "null", p);
+    if (VP::AllocatorContext* al = p->allocator()) {
+      // new t, new t(1 to n), new t'(value)
+      operation* op = makeOp(vpiVhdlNewOp, al);
+      typespec* ts = nullptr;
+      if (VP::Qualified_expressionContext* q = al->qualified_expression()) {
+        ts = resolveType(q->type_mark()->name(), sc);
+        addOperand(op, buildQualified(q, sc));
+      } else {
+        ts = buildSubtype(al->subtype_indication(), sc);
+      }
+      if (ts) op->Typespec(refTs(ts, op));
       return op;
     }
     return unsupportedExpr(p);
+  }
+
+  // T'(x): the type of an aggregate or expression, as a cast.
+  expr* buildQualified(VP::Qualified_expressionContext* q, VScope& sc) {
+    operation* op = makeOp(vpiCastOp, q);
+    typespec* ts = resolveType(q->type_mark()->name(), sc);
+    op->Typespec(refTs(ts, op));
+    addOperand(op, buildAggregate(q->aggregate(), sc));
+    return op;
   }
 
   // An index or a named choice of an aggregate.
@@ -2540,7 +2624,7 @@ class VhdlUhdmBuilder::Impl {
       for (const Sym& sy : *syms)
         if (sy.kind == Sym::Type) ts = sy.ts;
     } else {
-      ts = builtinType(id);
+      ts = builtinValueType(id);
     }
     if (ts != nullptr) {
       operation* op = makeOp(vpiCastOp, c);
@@ -2879,7 +2963,7 @@ class VhdlUhdmBuilder::Impl {
       if (next == nullptr && (id == "true" || id == "false"))
         return makeConst(id == "true" ? "BIN:1" : "BIN:0", 1, vpiBinaryConst,
                          id, n);
-      if (typespec* ts = builtinType(id)) {
+      if (typespec* ts = builtinValueType(id)) {
         if (next && next->association_list()) {
           // A type conversion: std_logic_vector(x), integer(x), ...
           operation* op = makeOp(vpiCastOp, n);
@@ -2939,8 +3023,22 @@ class VhdlUhdmBuilder::Impl {
     const typespec* selTs = curTs;
     for (; i < chain.size(); i++) {
       VP::NameContext* part = chain[i];
-      const typespec* const hadTs = selTs;
+      const bool derefAll = part->suffix() && part->suffix()->KW_ALL();
+      // p.f and p(i) select in the object p designates (LRM 8.3, 8.4).
+      const access_typespec* viaAccess =
+          any_cast<const access_typespec*>(selTs);
+      const typespec* const hadTs =
+          (viaAccess && !derefAll)
+              ? (viaAccess->Elem_typespec()
+                     ? viaAccess->Elem_typespec()->Actual_typespec()
+                     : nullptr)
+              : selTs;
       selTs = nullptr;
+      if (derefAll && i + 1 < chain.size()) {
+        // p.all.f is p.f: the selection that follows dereferences.
+        selTs = hadTs;
+        continue;
+      }
       if (VP::Association_listContext* al = part->association_list()) {
         std::vector<expr*> idx;
         for (VP::Association_elementContext* ae : al->association_element())
@@ -3057,6 +3155,15 @@ class VhdlUhdmBuilder::Impl {
         } else {
           cur = ps;
         }
+        curTs = nullptr;
+      } else if (part->suffix() && part->suffix()->KW_ALL()) {
+        // p.all: the object the access value designates.
+        operation* op = makeOp(vpiVhdlDerefOp, part);
+        addOperand(op, cur);
+        const access_typespec* at = any_cast<const access_typespec*>(hadTs);
+        if (at && at->Elem_typespec())
+          selTs = at->Elem_typespec()->Actual_typespec();
+        cur = op;
         curTs = nullptr;
       } else if (part->suffix()) {
         const std::string field = idOf(part->suffix());
@@ -3282,6 +3389,9 @@ class VhdlUhdmBuilder::Impl {
     if (any_cast<int_typespec*>(ts)) return fill(s.MakeInt_var());
     if (any_cast<real_typespec*>(ts)) return fill(s.MakeReal_var());
     if (any_cast<bit_typespec*>(ts)) return fill(s.MakeBit_var());
+    // An access value and a file are handles.
+    if (any_cast<access_typespec*>(ts) || any_cast<file_typespec*>(ts))
+      return fill(s.MakeChandle_var());
     return fill(s.MakeLogic_var());
   }
 
@@ -3302,6 +3412,8 @@ class VhdlUhdmBuilder::Impl {
         return o->interface_variable_declaration()
             ->identifier_list()
             ->identifier();
+      if (o->interface_file_declaration())
+        return o->interface_file_declaration()->identifier_list()->identifier();
     }
     return {};
   }
@@ -3326,6 +3438,8 @@ class VhdlUhdmBuilder::Impl {
             ti = vd->interface_type_indication();
           if (ti && ti->subtype_indication())
             mark = typeMarkName(ti->subtype_indication()->type_mark()->name());
+          else if (auto fd = o->interface_file_declaration())
+            mark = typeMarkName(fd->subtype_indication()->type_mark()->name());
         }
         for (VP::IdentifierContext* id : interfaceIds(ie)) {
           sy.formalNames.push_back(idOf(id));
@@ -3438,6 +3552,11 @@ class VhdlUhdmBuilder::Impl {
           ts = buildInterfaceType(vd->interface_type_indication(), sc);
           if (vd->signal_mode()) dir = modeDirection(vd->signal_mode());
           cls = vpiVariableClass;
+        } else if (auto fd = o->interface_file_declaration()) {
+          // file f : text: the file is read and written through the formal.
+          ts = buildSubtype(fd->subtype_indication(), sc);
+          dir = vpiInout;
+          cls = vpiFileClass;
         }
         for (VP::IdentifierContext* id : interfaceIds(ie)) {
           io_decl* io = loc(s.MakeIo_decl(), id);
@@ -3515,6 +3634,37 @@ class VhdlUhdmBuilder::Impl {
     }
   }
 
+  // file f : text [[open kind] is "name"];  a handle, opened by $fopen.
+  void buildFileDecl(VP::File_declarationContext* fd, VScope& sc,
+                     scope* target) {
+    typespec* ts = buildSubtype(fd->subtype_indication(), sc);
+    VP::File_open_informationContext* fo = fd->file_open_information();
+    for (VP::IdentifierContext* id : fd->identifier_list()->identifier()) {
+      const std::string name = idOf(id);
+      variables* v = makeVar(name, ts, id, sc);
+      if (fo) {
+        sys_func_call* open = loc(s.MakeSys_func_call(), fo);
+        open->VpiName("$fopen");
+        VectorOfany* args = s.MakeAnyVec();
+        open->Tf_call_args(args);
+        auto arg = [&](expr* x) {
+          if (x == nullptr) return;
+          x->VpiParent(open);
+          args->push_back(x);
+        };
+        arg(buildExpr(fo->file_logical_name()->expression(), sc));
+        if (fo->expression()) arg(buildExpr(fo->expression(), sc));
+        open->VpiParent(v);
+        v->Expr(open);
+      }
+      addToScope(s, target, v);
+      Sym sy;
+      sy.obj = v;
+      sy.ts = ts;
+      sc.add(name, sy);
+    }
+  }
+
   void buildObjectDecls(VP::Identifier_listContext* ids,
                         VP::Subtype_indicationContext* si,
                         VP::Conditional_expressionContext* init, bool constant,
@@ -3545,6 +3695,11 @@ class VhdlUhdmBuilder::Impl {
     if (auto td = it->type_declaration()) {
       if (td->full_type_declaration())
         addToScope(s, target, buildTypeDecl(td->full_type_declaration(), sc));
+      else if (td->incomplete_type_declaration())
+        m_incompleteTypes.insert(
+            idOf(td->incomplete_type_declaration()->identifier()));
+    } else if (auto fd = it->file_declaration()) {
+      buildFileDecl(fd, sc, target);
     } else if (auto sd = it->subtype_declaration()) {
       addToScope(s, target, buildSubtypeDecl(sd, sc));
     } else if (auto cd = it->constant_declaration()) {
@@ -3834,7 +3989,7 @@ class VhdlUhdmBuilder::Impl {
     if (const std::vector<Sym>* syms = sc.findAll(id))
       for (const Sym& sy : *syms)
         if (sy.kind == Sym::Type) return nullptr;
-    if (builtinType(id)) return nullptr;
+    if (builtinValueType(id)) return nullptr;
     return n;
   }
 

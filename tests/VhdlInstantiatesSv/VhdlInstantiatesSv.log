@@ -23,13 +23,14 @@
 [NTE:EL0511] Nb leaf instances: 8.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
+access_typespec                                        1
 always                                                 1
 array_typespec                                       106
 array_var                                            214
 assignment                                          1114
 attribute_name                                      1476
 begin                                               2210
-bit_select                                           427
+bit_select                                           428
 bit_typespec                                          42
 bit_var                                              303
 break_stmt                                             4
@@ -39,11 +40,11 @@ case_stmt                                             22
 class_defn                                             8
 class_typespec                                         4
 class_var                                              3
-constant                                            4388
+constant                                            4389
 cont_assign                                            5
 design                                                 1
-enum_const                                            21
-enum_typespec                                          4
+enum_const                                            23
+enum_typespec                                          5
 enum_var                                               1
 event_control                                          1
 for_stmt                                              99
@@ -52,15 +53,15 @@ function                                             809
 gen_for                                                1
 gen_scope                                             10
 gen_scope_array                                       10
-hier_path                                            380
+hier_path                                            378
 if_else                                              283
 if_stmt                                              613
 immediate_assert                                     248
-int_typespec                                          35
+int_typespec                                          36
 int_var                                              167
 io_decl                                             1637
 logic_net                                             57
-logic_typespec                                       545
+logic_typespec                                       464
 logic_var                                            591
 module_inst                                           28
 named_begin                                            1
@@ -75,8 +76,8 @@ range                                                653
 real_typespec                                          1
 real_var                                             100
 ref_module                                            14
-ref_obj                                             8083
-ref_typespec                                        4803
+ref_obj                                             8081
+ref_typespec                                        4804
 return_stmt                                         1512
 string_typespec                                       99
 struct_typespec                                        2
@@ -85,19 +86,19 @@ tagged_pattern                                        98
 task                                                  62
 task_call                                             79
 typespec_member                                        4
-unsupported_expr                                       1
-var_select                                            36
+var_select                                            35
 while_stmt                                            20
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
+access_typespec                                        1
 always                                                12
 array_typespec                                       106
 array_var                                            214
 assignment                                          1435
 attribute_name                                      1644
 begin                                               2540
-bit_select                                           566
+bit_select                                           568
 bit_typespec                                          42
 bit_var                                              319
 break_stmt                                             5
@@ -107,11 +108,11 @@ case_stmt                                             43
 class_defn                                             8
 class_typespec                                         4
 class_var                                              3
-constant                                            4388
+constant                                            4390
 cont_assign                                            9
 design                                                 1
-enum_const                                            26
-enum_typespec                                          5
+enum_const                                            28
+enum_typespec                                          6
 enum_var                                               1
 event_control                                         12
 for_stmt                                             143
@@ -120,15 +121,15 @@ function                                             886
 gen_for                                                1
 gen_scope                                             13
 gen_scope_array                                       13
-hier_path                                            382
+hier_path                                            378
 if_else                                              333
 if_stmt                                              628
 immediate_assert                                     256
-int_typespec                                          35
+int_typespec                                          36
 int_var                                              218
 io_decl                                             1794
 logic_net                                             57
-logic_typespec                                       545
+logic_typespec                                       464
 logic_var                                            657
 module_inst                                           31
 named_begin                                            1
@@ -143,8 +144,8 @@ range                                                689
 real_typespec                                          1
 real_var                                             100
 ref_module                                            14
-ref_obj                                             9179
-ref_typespec                                        5274
+ref_obj                                             9175
+ref_typespec                                        5275
 return_stmt                                         1618
 string_typespec                                       99
 struct_typespec                                        2
@@ -153,8 +154,7 @@ tagged_pattern                                        98
 task                                                  85
 task_call                                            110
 typespec_member                                        4
-unsupported_expr                                       2
-var_select                                            68
+var_select                                            66
 while_stmt                                            27
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/VhdlInstantiatesSv/slpp_all/surelog.uhdm ...
@@ -27981,7 +27981,7 @@ design: (work@top)
         |vpiName:line
         |vpiFullName:std_logic_1164::skip_whitespace::l::line
         |vpiActual:
-        \_logic_typespec: (line), line:1109:15, endln:1109:19
+        \_access_typespec: (line)
       |vpiObjectClass:3
     |vpiStmt:
     \_begin: (ieee@std_logic_1164.skip_whitespace), line:1108:3, endln:1122:33
@@ -28011,10 +28011,12 @@ design: (work@top)
               |vpiActual:
               \_io_decl: (l), line:1109:5, endln:1109:6
             |vpiOperand:
-            \_unsupported_expr: , line:1113:16, endln:1113:20
+            \_constant: , line:1113:16, endln:1113:20
               |vpiParent:
               \_operation: , line:1113:11, endln:1113:20
               |vpiDecompile:null
+              |UINT:0
+              |vpiConstType:11
           |vpiOperand:
           \_operation: , line:1113:25, endln:1113:42
             |vpiParent:
@@ -28026,25 +28028,13 @@ design: (work@top)
               \_operation: , line:1113:25, endln:1113:42
               |vpiName:length
               |vpiPrefix:
-              \_hier_path: (ieee@std_logic_1164.skip_whitespace.l.all), line:1113:25, endln:1113:30
+              \_ref_obj: (ieee@std_logic_1164.skip_whitespace.l), line:1113:25, endln:1113:26
                 |vpiParent:
                 \_attribute_name: (length), line:1113:25, endln:1113:37
+                |vpiName:l
+                |vpiFullName:ieee@std_logic_1164.skip_whitespace.l
                 |vpiActual:
-                \_ref_obj: (ieee@std_logic_1164.skip_whitespace.l), line:1113:25, endln:1113:26
-                  |vpiParent:
-                  \_hier_path: (ieee@std_logic_1164.skip_whitespace.l.all), line:1113:25, endln:1113:30
-                  |vpiName:l
-                  |vpiFullName:ieee@std_logic_1164.skip_whitespace.l
-                  |vpiActual:
-                  \_io_decl: (l), line:1109:5, endln:1109:6
-                |vpiActual:
-                \_ref_obj: (std_logic_1164::skip_whitespace::length::all), line:1113:27, endln:1113:30
-                  |vpiParent:
-                  \_hier_path: (ieee@std_logic_1164.skip_whitespace.l.all), line:1113:25, endln:1113:30
-                  |vpiName:all
-                  |vpiFullName:std_logic_1164::skip_whitespace::length::all
-                |vpiName:l.all
-                |vpiFullName:ieee@std_logic_1164.skip_whitespace.l.all
+                \_io_decl: (l), line:1109:5, endln:1109:6
             |vpiOperand:
             \_constant: , line:1113:41, endln:1113:42
               |vpiParent:
@@ -28070,25 +28060,13 @@ design: (work@top)
               \_assignment: , line:1114:7, endln:1114:26
               |vpiName:left
               |vpiPrefix:
-              \_hier_path: (ieee@std_logic_1164.skip_whitespace.l.all), line:1114:15, endln:1114:20
+              \_ref_obj: (ieee@std_logic_1164.skip_whitespace.l), line:1114:15, endln:1114:16
                 |vpiParent:
                 \_attribute_name: (left), line:1114:15, endln:1114:25
+                |vpiName:l
+                |vpiFullName:ieee@std_logic_1164.skip_whitespace.l
                 |vpiActual:
-                \_ref_obj: (ieee@std_logic_1164.skip_whitespace.l), line:1114:15, endln:1114:16
-                  |vpiParent:
-                  \_hier_path: (ieee@std_logic_1164.skip_whitespace.l.all), line:1114:15, endln:1114:20
-                  |vpiName:l
-                  |vpiFullName:ieee@std_logic_1164.skip_whitespace.l
-                  |vpiActual:
-                  \_io_decl: (l), line:1109:5, endln:1109:6
-                |vpiActual:
-                \_ref_obj: (std_logic_1164::skip_whitespace::left::all), line:1114:17, endln:1114:20
-                  |vpiParent:
-                  \_hier_path: (ieee@std_logic_1164.skip_whitespace.l.all), line:1114:15, endln:1114:20
-                  |vpiName:all
-                  |vpiFullName:std_logic_1164::skip_whitespace::left::all
-                |vpiName:l.all
-                |vpiFullName:ieee@std_logic_1164.skip_whitespace.l.all
+                \_io_decl: (l), line:1109:5, endln:1109:6
             |vpiLhs:
             \_ref_obj: (ieee@std_logic_1164.skip_whitespace.left), line:1114:7, endln:1114:11
               |vpiParent:
@@ -28104,7 +28082,7 @@ design: (work@top)
             |vpiOpType:82
             |vpiBlocking:1
             |vpiRhs:
-            \_var_select: (ieee@std_logic_1164.skip_whitespace.l), line:1115:12, endln:1115:23
+            \_bit_select: (ieee@std_logic_1164.skip_whitespace.l), line:1115:12, endln:1115:23
               |vpiParent:
               \_assignment: , line:1115:7, endln:1115:24
               |vpiName:l
@@ -28114,7 +28092,7 @@ design: (work@top)
               |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.skip_whitespace.left), line:1115:18, endln:1115:22
                 |vpiParent:
-                \_var_select: (ieee@std_logic_1164.skip_whitespace.l), line:1115:12, endln:1115:23
+                \_bit_select: (ieee@std_logic_1164.skip_whitespace.l), line:1115:12, endln:1115:23
                 |vpiName:left
                 |vpiFullName:ieee@std_logic_1164.skip_whitespace.left
                 |vpiActual:
@@ -28288,7 +28266,7 @@ design: (work@top)
         |vpiName:line
         |vpiFullName:std_logic_1164::read::l::line
         |vpiActual:
-        \_logic_typespec: (line), line:1124:32, endln:1124:36
+        \_access_typespec: (line)
       |vpiObjectClass:3
     |vpiIODecl:
     \_io_decl: (value), line:1124:38, endln:1124:43
@@ -28674,7 +28652,7 @@ design: (work@top)
         |vpiName:line
         |vpiFullName:std_logic_1164::read::l::line
         |vpiActual:
-        \_logic_typespec: (line), line:1144:32, endln:1144:36
+        \_access_typespec: (line)
       |vpiObjectClass:3
     |vpiIODecl:
     \_io_decl: (value), line:1144:38, endln:1144:43
@@ -29463,7 +29441,7 @@ design: (work@top)
         |vpiName:line
         |vpiFullName:std_logic_1164::read::l::line
         |vpiActual:
-        \_logic_typespec: (line), line:1191:29, endln:1191:33
+        \_access_typespec: (line)
       |vpiObjectClass:3
     |vpiIODecl:
     \_io_decl: (value), line:1191:35, endln:1191:40
@@ -29767,7 +29745,7 @@ design: (work@top)
         |vpiName:line
         |vpiFullName:std_logic_1164::read::l::line
         |vpiActual:
-        \_logic_typespec: (line), line:1213:29, endln:1213:33
+        \_access_typespec: (line)
       |vpiObjectClass:3
     |vpiIODecl:
     \_io_decl: (value), line:1213:35, endln:1213:40
@@ -30384,7 +30362,7 @@ design: (work@top)
         |vpiName:line
         |vpiFullName:std_logic_1164::write::l::line
         |vpiActual:
-        \_logic_typespec: (line), line:1264:38, endln:1264:42
+        \_access_typespec: (line)
       |vpiObjectClass:3
     |vpiIODecl:
     \_io_decl: (value), line:1264:44, endln:1264:49
@@ -30414,7 +30392,7 @@ design: (work@top)
         |vpiName:side
         |vpiFullName:std_logic_1164::write::justified::side
         |vpiActual:
-        \_logic_typespec: (side), line:1265:38, endln:1265:42
+        \_enum_typespec: (side)
       |vpiObjectClass:1
     |vpiIODecl:
     \_io_decl: (field), line:1265:53, endln:1265:58
@@ -30429,7 +30407,7 @@ design: (work@top)
         |vpiName:width
         |vpiFullName:std_logic_1164::write::field::width
         |vpiActual:
-        \_logic_typespec: (width), line:1265:64, endln:1265:69
+        \_int_typespec: (width)
       |vpiObjectClass:1
     |vpiStmt:
     \_begin: (ieee@std_logic_1164.write), line:1264:3, endln:1268:23
@@ -30557,7 +30535,7 @@ design: (work@top)
         |vpiName:line
         |vpiFullName:std_logic_1164::write::l::line
         |vpiActual:
-        \_logic_typespec: (line), line:1270:38, endln:1270:42
+        \_access_typespec: (line)
       |vpiObjectClass:3
     |vpiIODecl:
     \_io_decl: (value), line:1270:44, endln:1270:49
@@ -30587,7 +30565,7 @@ design: (work@top)
         |vpiName:side
         |vpiFullName:std_logic_1164::write::justified::side
         |vpiActual:
-        \_logic_typespec: (side), line:1271:38, endln:1271:42
+        \_enum_typespec: (side)
       |vpiObjectClass:1
     |vpiIODecl:
     \_io_decl: (field), line:1271:53, endln:1271:58
@@ -30602,7 +30580,7 @@ design: (work@top)
         |vpiName:width
         |vpiFullName:std_logic_1164::write::field::width
         |vpiActual:
-        \_logic_typespec: (width), line:1271:64, endln:1271:69
+        \_int_typespec: (width)
       |vpiObjectClass:1
     |vpiStmt:
     \_begin: (ieee@std_logic_1164.write), line:1270:3, endln:1279:23
@@ -31844,7 +31822,7 @@ design: (work@top)
         |vpiName:line
         |vpiFullName:std_logic_1164::oread::l::line
         |vpiActual:
-        \_logic_typespec: (line), line:1307:33, endln:1307:37
+        \_access_typespec: (line)
       |vpiObjectClass:3
     |vpiIODecl:
     \_io_decl: (value), line:1307:39, endln:1307:44
@@ -32967,7 +32945,7 @@ design: (work@top)
         |vpiName:line
         |vpiFullName:std_logic_1164::oread::l::line
         |vpiActual:
-        \_logic_typespec: (line), line:1361:30, endln:1361:34
+        \_access_typespec: (line)
       |vpiObjectClass:3
     |vpiIODecl:
     \_io_decl: (value), line:1361:36, endln:1361:41
@@ -35228,7 +35206,7 @@ design: (work@top)
         |vpiName:line
         |vpiFullName:std_logic_1164::hread::l::line
         |vpiActual:
-        \_logic_typespec: (line), line:1450:33, endln:1450:37
+        \_access_typespec: (line)
       |vpiObjectClass:3
     |vpiIODecl:
     \_io_decl: (value), line:1450:39, endln:1450:44
@@ -36351,7 +36329,7 @@ design: (work@top)
         |vpiName:line
         |vpiFullName:std_logic_1164::hread::l::line
         |vpiActual:
-        \_logic_typespec: (line), line:1504:30, endln:1504:34
+        \_access_typespec: (line)
       |vpiObjectClass:3
     |vpiIODecl:
     \_io_decl: (value), line:1504:36, endln:1504:41
@@ -37076,7 +37054,7 @@ design: (work@top)
         |vpiName:line
         |vpiFullName:std_logic_1164::owrite::l::line
         |vpiActual:
-        \_logic_typespec: (line), line:1560:39, endln:1560:43
+        \_access_typespec: (line)
       |vpiObjectClass:3
     |vpiIODecl:
     \_io_decl: (value), line:1560:45, endln:1560:50
@@ -37106,7 +37084,7 @@ design: (work@top)
         |vpiName:side
         |vpiFullName:std_logic_1164::owrite::justified::side
         |vpiActual:
-        \_logic_typespec: (side), line:1561:39, endln:1561:43
+        \_enum_typespec: (side)
       |vpiObjectClass:1
     |vpiIODecl:
     \_io_decl: (field), line:1561:54, endln:1561:59
@@ -37121,7 +37099,7 @@ design: (work@top)
         |vpiName:width
         |vpiFullName:std_logic_1164::owrite::field::width
         |vpiActual:
-        \_logic_typespec: (width), line:1561:65, endln:1561:70
+        \_int_typespec: (width)
       |vpiObjectClass:1
     |vpiStmt:
     \_begin: (ieee@std_logic_1164.owrite), line:1560:3, endln:1564:24
@@ -37195,7 +37173,7 @@ design: (work@top)
         |vpiName:line
         |vpiFullName:std_logic_1164::hwrite::l::line
         |vpiActual:
-        \_logic_typespec: (line), line:1566:39, endln:1566:43
+        \_access_typespec: (line)
       |vpiObjectClass:3
     |vpiIODecl:
     \_io_decl: (value), line:1566:45, endln:1566:50
@@ -37225,7 +37203,7 @@ design: (work@top)
         |vpiName:side
         |vpiFullName:std_logic_1164::hwrite::justified::side
         |vpiActual:
-        \_logic_typespec: (side), line:1567:39, endln:1567:43
+        \_enum_typespec: (side)
       |vpiObjectClass:1
     |vpiIODecl:
     \_io_decl: (field), line:1567:54, endln:1567:59
@@ -37240,7 +37218,7 @@ design: (work@top)
         |vpiName:width
         |vpiFullName:std_logic_1164::hwrite::field::width
         |vpiActual:
-        \_logic_typespec: (width), line:1567:65, endln:1567:70
+        \_int_typespec: (width)
       |vpiObjectClass:1
     |vpiStmt:
     \_begin: (ieee@std_logic_1164.hwrite), line:1566:3, endln:1570:24
@@ -39425,6 +39403,46 @@ design: (work@top)
   \_design: (work@top)
   |vpiName:bit_vector
   |vpiVector:1
+|vpiTypedef:
+\_access_typespec: (line)
+  |vpiParent:
+  \_design: (work@top)
+  |vpiName:line
+  |vpiElemTypespec:
+  \_ref_typespec: (line.string)
+    |vpiParent:
+    \_access_typespec: (line)
+    |vpiName:string
+    |vpiFullName:line.string
+    |vpiActual:
+    \_string_typespec: (string)
+|vpiTypedef:
+\_enum_typespec: (side)
+  |vpiParent:
+  \_design: (work@top)
+  |vpiName:side
+  |vpiEnumConst:
+  \_enum_const: (right)
+    |vpiParent:
+    \_enum_typespec: (side)
+    |vpiName:right
+    |UINT:0
+    |vpiDecompile:0
+    |vpiSize:32
+  |vpiEnumConst:
+  \_enum_const: (left)
+    |vpiParent:
+    \_enum_typespec: (side)
+    |vpiName:left
+    |UINT:1
+    |vpiDecompile:1
+    |vpiSize:32
+|vpiTypedef:
+\_int_typespec: (width)
+  |vpiParent:
+  \_design: (work@top)
+  |vpiName:width
+  |vpiSigned:1
 |vpiTypedef:
 \_logic_typespec: (unsigned)
   |vpiParent:
@@ -59582,39 +59600,20 @@ design: (work@top)
   |vpiParent:
   \_tagged_pattern: , line:1103:54, endln:1103:60
   |vpiName:default
-\_logic_typespec: (line), line:1109:15, endln:1109:19
-  |vpiName:line
-\_operation: , line:1113:25, endln:1113:42
+\_operation: , line:1113:11, endln:1113:20
   |vpiParent:
   \_operation: , line:1113:11, endln:1113:42
   |vpiOpType:15
   |vpiOperand:
-  \_attribute_name: (length), line:1113:25, endln:1113:37
+  \_ref_obj: (ieee@std_logic_1164.skip_whitespace.l), line:1113:11, endln:1113:12
     |vpiParent:
-    \_operation: , line:1113:25, endln:1113:42
-    |vpiName:length
-    |vpiPrefix:
-    \_hier_path: (ieee@std_logic_1164.skip_whitespace.l.all), line:1113:25, endln:1113:30
-      |vpiParent:
-      \_attribute_name: (length), line:1113:25, endln:1113:37
-      |vpiActual:
-      \_ref_obj: (ieee@std_logic_1164.skip_whitespace.l), line:1113:25, endln:1113:26
-        |vpiParent:
-        \_hier_path: (ieee@std_logic_1164.skip_whitespace.l.all), line:1113:25, endln:1113:30
-        |vpiName:l
-        |vpiFullName:ieee@std_logic_1164.skip_whitespace.l
-        |vpiActual:
-        \_io_decl: (l), line:1109:5, endln:1109:6
-      |vpiActual:
-      \_ref_obj: (std_logic_1164::skip_whitespace::length::all), line:1113:27, endln:1113:30
-        |vpiParent:
-        \_hier_path: (ieee@std_logic_1164.skip_whitespace.l.all), line:1113:25, endln:1113:30
-        |vpiName:all
-        |vpiFullName:std_logic_1164::skip_whitespace::length::all
-      |vpiName:l.all
-      |vpiFullName:ieee@std_logic_1164.skip_whitespace.l.all
+    \_operation: , line:1113:11, endln:1113:20
+    |vpiName:l
+    |vpiFullName:ieee@std_logic_1164.skip_whitespace.l
+    |vpiActual:
+    \_io_decl: (l), line:1109:5, endln:1109:6
   |vpiOperand:
-  \_constant: , line:1113:41, endln:1113:42
+  \_constant: , line:1113:16, endln:1113:20
 \_io_decl: (l), line:1109:5, endln:1109:6
   |vpiParent:
   \_task: (ieee@std_logic_1164.skip_whitespace), line:1108:3, endln:1122:33
@@ -59627,7 +59626,7 @@ design: (work@top)
     |vpiName:line
     |vpiFullName:std_logic_1164::skip_whitespace::l::line
     |vpiActual:
-    \_logic_typespec: (line), line:1109:15, endln:1109:19
+    \_access_typespec: (line)
   |vpiObjectClass:3
 \_task: (ieee@std_logic_1164.skip_whitespace), line:1108:3, endln:1122:33
   |vpiParent:
@@ -59680,24 +59679,26 @@ design: (work@top)
         |vpiOpType:28
         |vpiOperand:
         \_operation: , line:1113:11, endln:1113:20
+        |vpiOperand:
+        \_operation: , line:1113:25, endln:1113:42
           |vpiParent:
           \_operation: , line:1113:11, endln:1113:42
           |vpiOpType:15
           |vpiOperand:
-          \_ref_obj: (ieee@std_logic_1164.skip_whitespace.l), line:1113:11, endln:1113:12
+          \_attribute_name: (length), line:1113:25, endln:1113:37
             |vpiParent:
-            \_operation: , line:1113:11, endln:1113:20
-            |vpiName:l
-            |vpiFullName:ieee@std_logic_1164.skip_whitespace.l
-            |vpiActual:
-            \_io_decl: (l), line:1109:5, endln:1109:6
+            \_operation: , line:1113:25, endln:1113:42
+            |vpiName:length
+            |vpiPrefix:
+            \_ref_obj: (ieee@std_logic_1164.skip_whitespace.l), line:1113:25, endln:1113:26
+              |vpiParent:
+              \_attribute_name: (length), line:1113:25, endln:1113:37
+              |vpiName:l
+              |vpiFullName:ieee@std_logic_1164.skip_whitespace.l
+              |vpiActual:
+              \_io_decl: (l), line:1109:5, endln:1109:6
           |vpiOperand:
-          \_unsupported_expr: , line:1113:16, endln:1113:20
-            |vpiParent:
-            \_operation: , line:1113:11, endln:1113:20
-            |vpiDecompile:null
-        |vpiOperand:
-        \_operation: , line:1113:25, endln:1113:42
+          \_constant: , line:1113:41, endln:1113:42
       |vpiStmt:
       \_begin: (ieee@std_logic_1164.skip_whitespace), line:1114:7, endln:1120:14
         |vpiParent:
@@ -59715,25 +59716,13 @@ design: (work@top)
             \_assignment: , line:1114:7, endln:1114:26
             |vpiName:left
             |vpiPrefix:
-            \_hier_path: (ieee@std_logic_1164.skip_whitespace.l.all), line:1114:15, endln:1114:20
+            \_ref_obj: (ieee@std_logic_1164.skip_whitespace.l), line:1114:15, endln:1114:16
               |vpiParent:
               \_attribute_name: (left), line:1114:15, endln:1114:25
+              |vpiName:l
+              |vpiFullName:ieee@std_logic_1164.skip_whitespace.l
               |vpiActual:
-              \_ref_obj: (ieee@std_logic_1164.skip_whitespace.l), line:1114:15, endln:1114:16
-                |vpiParent:
-                \_hier_path: (ieee@std_logic_1164.skip_whitespace.l.all), line:1114:15, endln:1114:20
-                |vpiName:l
-                |vpiFullName:ieee@std_logic_1164.skip_whitespace.l
-                |vpiActual:
-                \_io_decl: (l), line:1109:5, endln:1109:6
-              |vpiActual:
-              \_ref_obj: (std_logic_1164::skip_whitespace::left::all), line:1114:17, endln:1114:20
-                |vpiParent:
-                \_hier_path: (ieee@std_logic_1164.skip_whitespace.l.all), line:1114:15, endln:1114:20
-                |vpiName:all
-                |vpiFullName:std_logic_1164::skip_whitespace::left::all
-              |vpiName:l.all
-              |vpiFullName:ieee@std_logic_1164.skip_whitespace.l.all
+              \_io_decl: (l), line:1109:5, endln:1109:6
           |vpiLhs:
           \_ref_obj: (ieee@std_logic_1164.skip_whitespace.left), line:1114:7, endln:1114:11
             |vpiParent:
@@ -59749,7 +59738,7 @@ design: (work@top)
           |vpiOpType:82
           |vpiBlocking:1
           |vpiRhs:
-          \_var_select: (ieee@std_logic_1164.skip_whitespace.l), line:1115:12, endln:1115:23
+          \_bit_select: (ieee@std_logic_1164.skip_whitespace.l), line:1115:12, endln:1115:23
             |vpiParent:
             \_assignment: , line:1115:7, endln:1115:24
             |vpiName:l
@@ -59759,7 +59748,7 @@ design: (work@top)
             |vpiIndex:
             \_ref_obj: (ieee@std_logic_1164.skip_whitespace.left), line:1115:18, endln:1115:22
               |vpiParent:
-              \_var_select: (ieee@std_logic_1164.skip_whitespace.l), line:1115:12, endln:1115:23
+              \_bit_select: (ieee@std_logic_1164.skip_whitespace.l), line:1115:12, endln:1115:23
               |vpiName:left
               |vpiFullName:ieee@std_logic_1164.skip_whitespace.left
               |vpiActual:
@@ -59876,8 +59865,6 @@ design: (work@top)
             \_break_stmt: , line:1119:9, endln:1119:14
               |vpiParent:
               \_begin: (ieee@std_logic_1164.skip_whitespace), line:1119:9, endln:1119:14
-\_logic_typespec: (line), line:1124:32, endln:1124:36
-  |vpiName:line
 \_assignment: , line:1133:7, endln:1133:21
   |vpiParent:
   \_begin: (ieee@std_logic_1164.read), line:1133:7, endln:1133:21
@@ -59953,7 +59940,7 @@ design: (work@top)
       |vpiName:line
       |vpiFullName:std_logic_1164::read::l::line
       |vpiActual:
-      \_logic_typespec: (line), line:1124:32, endln:1124:36
+      \_access_typespec: (line)
     |vpiObjectClass:3
   |vpiIODecl:
   \_io_decl: (value), line:1124:38, endln:1124:43
@@ -60195,8 +60182,6 @@ design: (work@top)
                 |vpiFullName:ieee@std_logic_1164.read.good
                 |vpiActual:
                 \_io_decl: (good), line:1125:19, endln:1125:23
-\_logic_typespec: (line), line:1144:32, endln:1144:36
-  |vpiName:line
 \_io_decl: (value), line:1144:38, endln:1144:43
   |vpiParent:
   \_task: (ieee@std_logic_1164.read), line:1144:3, endln:1189:22
@@ -60301,7 +60286,7 @@ design: (work@top)
       |vpiName:line
       |vpiFullName:std_logic_1164::read::l::line
       |vpiActual:
-      \_logic_typespec: (line), line:1144:32, endln:1144:36
+      \_access_typespec: (line)
     |vpiObjectClass:3
   |vpiIODecl:
   \_io_decl: (value), line:1144:38, endln:1144:43
@@ -60927,10 +60912,6 @@ design: (work@top)
   |vpiParent:
   \_tagged_pattern: (value'range), line:1152:15, endln:1152:26
   |vpiName:value'range
-\_logic_typespec: (line), line:1191:29, endln:1191:33
-  |vpiName:line
-\_logic_typespec: (line), line:1213:29, endln:1213:33
-  |vpiName:line
 \_io_decl: (value), line:1213:35, endln:1213:40
   |vpiParent:
   \_task: (ieee@std_logic_1164.read), line:1213:3, endln:1262:22
@@ -61035,7 +61016,7 @@ design: (work@top)
       |vpiName:line
       |vpiFullName:std_logic_1164::read::l::line
       |vpiActual:
-      \_logic_typespec: (line), line:1213:29, endln:1213:33
+      \_access_typespec: (line)
     |vpiObjectClass:3
   |vpiIODecl:
   \_io_decl: (value), line:1213:35, endln:1213:40
@@ -61547,14 +61528,6 @@ design: (work@top)
   |vpiParent:
   \_tagged_pattern: (value'range), line:1220:15, endln:1220:26
   |vpiName:value'range
-\_logic_typespec: (line), line:1264:38, endln:1264:42
-  |vpiName:line
-\_logic_typespec: (side), line:1265:38, endln:1265:42
-  |vpiName:side
-\_logic_typespec: (width), line:1265:64, endln:1265:69
-  |vpiName:width
-\_logic_typespec: (line), line:1270:38, endln:1270:42
-  |vpiName:line
 \_io_decl: (value), line:1270:44, endln:1270:49
   |vpiParent:
   \_task: (ieee@std_logic_1164.write), line:1270:3, endln:1279:23
@@ -61630,7 +61603,7 @@ design: (work@top)
       |vpiName:line
       |vpiFullName:std_logic_1164::write::l::line
       |vpiActual:
-      \_logic_typespec: (line), line:1270:38, endln:1270:42
+      \_access_typespec: (line)
     |vpiObjectClass:3
   |vpiIODecl:
   \_io_decl: (value), line:1270:44, endln:1270:49
@@ -61647,7 +61620,7 @@ design: (work@top)
       |vpiName:side
       |vpiFullName:std_logic_1164::write::justified::side
       |vpiActual:
-      \_logic_typespec: (side), line:1271:38, endln:1271:42
+      \_enum_typespec: (side)
     |vpiObjectClass:1
   |vpiIODecl:
   \_io_decl: (field), line:1271:53, endln:1271:58
@@ -61662,7 +61635,7 @@ design: (work@top)
       |vpiName:width
       |vpiFullName:std_logic_1164::write::field::width
       |vpiActual:
-      \_logic_typespec: (width), line:1271:64, endln:1271:69
+      \_int_typespec: (width)
     |vpiObjectClass:1
   |vpiStmt:
   \_begin: (ieee@std_logic_1164.write), line:1270:3, endln:1279:23
@@ -61872,7 +61845,7 @@ design: (work@top)
       |vpiName:line
       |vpiFullName:std_logic_1164::write::l::line
       |vpiActual:
-      \_logic_typespec: (line), line:1264:38, endln:1264:42
+      \_access_typespec: (line)
     |vpiObjectClass:3
   |vpiIODecl:
   \_io_decl: (value), line:1264:44, endln:1264:49
@@ -61902,7 +61875,7 @@ design: (work@top)
       |vpiName:side
       |vpiFullName:std_logic_1164::write::justified::side
       |vpiActual:
-      \_logic_typespec: (side), line:1265:38, endln:1265:42
+      \_enum_typespec: (side)
     |vpiObjectClass:1
   |vpiIODecl:
   \_io_decl: (field), line:1265:53, endln:1265:58
@@ -61917,7 +61890,7 @@ design: (work@top)
       |vpiName:width
       |vpiFullName:std_logic_1164::write::field::width
       |vpiActual:
-      \_logic_typespec: (width), line:1265:64, endln:1265:69
+      \_int_typespec: (width)
     |vpiObjectClass:1
   |vpiStmt:
   \_begin: (ieee@std_logic_1164.write), line:1264:3, endln:1268:23
@@ -61968,10 +61941,6 @@ design: (work@top)
       |vpiName:write
       |vpiTask:
       \_task: (ieee@std_logic_1164.write), line:1264:3, endln:1268:23
-\_logic_typespec: (side), line:1271:38, endln:1271:42
-  |vpiName:side
-\_logic_typespec: (width), line:1271:64, endln:1271:69
-  |vpiName:width
 \_assignment: , line:1287:19, endln:1287:34
   |vpiParent:
   \_begin: (ieee@std_logic_1164.char2tribits), line:1287:19, endln:1287:48
@@ -62585,8 +62554,6 @@ design: (work@top)
               |vpiFullName:ieee@std_logic_1164.char2tribits.good
               |vpiActual:
               \_io_decl: (good), line:1283:27, endln:1283:31
-\_logic_typespec: (line), line:1307:33, endln:1307:37
-  |vpiName:line
 \_parameter: (ieee@std_logic_1164.oread.ne), line:1311:14, endln:1311:16
   |vpiParent:
   \_task: (ieee@std_logic_1164.oread), line:1307:3, endln:1359:23
@@ -62780,7 +62747,7 @@ design: (work@top)
       |vpiName:line
       |vpiFullName:std_logic_1164::oread::l::line
       |vpiActual:
-      \_logic_typespec: (line), line:1307:33, endln:1307:37
+      \_access_typespec: (line)
     |vpiObjectClass:3
   |vpiIODecl:
   \_io_decl: (value), line:1307:39, endln:1307:44
@@ -63515,8 +63482,6 @@ design: (work@top)
   |vpiParent:
   \_tagged_pattern: (value'range), line:1317:15, endln:1317:26
   |vpiName:value'range
-\_logic_typespec: (line), line:1361:30, endln:1361:34
-  |vpiName:line
 \_parameter: (ieee@std_logic_1164.oread.ne), line:1364:14, endln:1364:16
   |vpiParent:
   \_task: (ieee@std_logic_1164.oread), line:1361:3, endln:1414:23
@@ -63710,7 +63675,7 @@ design: (work@top)
       |vpiName:line
       |vpiFullName:std_logic_1164::oread::l::line
       |vpiActual:
-      \_logic_typespec: (line), line:1361:30, endln:1361:34
+      \_access_typespec: (line)
     |vpiObjectClass:3
   |vpiIODecl:
   \_io_decl: (value), line:1361:36, endln:1361:41
@@ -65282,8 +65247,6 @@ design: (work@top)
               |vpiFullName:ieee@std_logic_1164.char2quadbits.good
               |vpiActual:
               \_io_decl: (good), line:1418:28, endln:1418:32
-\_logic_typespec: (line), line:1450:33, endln:1450:37
-  |vpiName:line
 \_parameter: (ieee@std_logic_1164.hread.ne), line:1454:14, endln:1454:16
   |vpiParent:
   \_task: (ieee@std_logic_1164.hread), line:1450:3, endln:1502:23
@@ -65477,7 +65440,7 @@ design: (work@top)
       |vpiName:line
       |vpiFullName:std_logic_1164::hread::l::line
       |vpiActual:
-      \_logic_typespec: (line), line:1450:33, endln:1450:37
+      \_access_typespec: (line)
     |vpiObjectClass:3
   |vpiIODecl:
   \_io_decl: (value), line:1450:39, endln:1450:44
@@ -66212,8 +66175,6 @@ design: (work@top)
   |vpiParent:
   \_tagged_pattern: (value'range), line:1460:15, endln:1460:26
   |vpiName:value'range
-\_logic_typespec: (line), line:1504:30, endln:1504:34
-  |vpiName:line
 \_parameter: (ieee@std_logic_1164.hread.ne), line:1507:14, endln:1507:16
   |vpiParent:
   \_task: (ieee@std_logic_1164.hread), line:1504:3, endln:1558:23
@@ -66407,7 +66368,7 @@ design: (work@top)
       |vpiName:line
       |vpiFullName:std_logic_1164::hread::l::line
       |vpiActual:
-      \_logic_typespec: (line), line:1504:30, endln:1504:34
+      \_access_typespec: (line)
     |vpiObjectClass:3
   |vpiIODecl:
   \_io_decl: (value), line:1504:36, endln:1504:41
@@ -67010,18 +66971,6 @@ design: (work@top)
   |vpiParent:
   \_tagged_pattern: (value'range), line:1513:15, endln:1513:26
   |vpiName:value'range
-\_logic_typespec: (line), line:1560:39, endln:1560:43
-  |vpiName:line
-\_logic_typespec: (side), line:1561:39, endln:1561:43
-  |vpiName:side
-\_logic_typespec: (width), line:1561:65, endln:1561:70
-  |vpiName:width
-\_logic_typespec: (line), line:1566:39, endln:1566:43
-  |vpiName:line
-\_logic_typespec: (side), line:1567:39, endln:1567:43
-  |vpiName:side
-\_logic_typespec: (width), line:1567:65, endln:1567:70
-  |vpiName:width
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0
