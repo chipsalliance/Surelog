@@ -2592,6 +2592,52 @@ end architecture;
   EXPECT_GE(ops.nulls, 2);
 }
 
+TEST(VhdlUhdmBuilder, RecordElementAssociation) {
+  // rec.a => x, rec.b => y (LRM 6.5.7.1): the port is connected to the
+  // actuals in the order of the record's elements, whatever the order of
+  // the associations.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  type rec_t is record
+    a : bit;
+    b : bit_vector(3 downto 0);
+  end record;
+end package;
+use work.p.all;
+entity sub is
+  port (i : in rec_t; o : out rec_t);
+end entity;
+architecture rtl of sub is
+begin
+  o <= i;
+end architecture;
+use work.p.all;
+entity top is
+  port (x : in bit; y : in bit_vector(3 downto 0);
+        ox : out bit; oy : out bit_vector(3 downto 0));
+end entity;
+architecture rtl of top is
+begin
+  u : entity work.sub port map (i.b => y, i.a => x, o.a => ox, o.b => oy);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* u = d.get()->TopModules()->at(0)->Modules()->at(0);
+  auto actuals = [&](std::string_view name) -> std::string {
+    const port* p = findNamed<port>(u->Ports(), name);
+    const operation* op =
+        p ? any_cast<const operation*>(p->High_conn()) : nullptr;
+    if (op == nullptr || op->VpiOpType() != vpiConcatOp) return "?";
+    std::string out;
+    for (const any* o : *op->Operands()) out += StrCat(o->VpiName(), " ");
+    return out;
+  };
+  EXPECT_EQ(actuals("i"), "x y ");
+  EXPECT_EQ(actuals("o"), "ox oy ");
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A type generic is not modelled yet: reported, not dropped silently.
   VhdlDesign d(std::vector<std::string_view>{R"(
