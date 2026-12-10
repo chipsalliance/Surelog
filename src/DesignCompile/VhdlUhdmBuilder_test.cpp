@@ -17,6 +17,7 @@
 #include "Surelog/DesignCompile/VhdlUhdmBuilder.h"
 
 #include <gtest/gtest.h>
+#include <uhdm/UhdmListener.h>
 #include <uhdm/uhdm.h>
 #include <uhdm/vpi_user.h>
 
@@ -2503,6 +2504,92 @@ end architecture;
   EXPECT_EQ(shape("r1"), "a:7:0 b:2:0 ");
   EXPECT_EQ(shape("r2"), "a:7:4 b:0:2 ");
   EXPECT_EQ(shape("r3"), "a:0:5 ");
+}
+
+TEST(VhdlUhdmBuilder, AccessAndFileTypes) {
+  // Access types (with an incomplete designated type), allocators, null,
+  // .all, file types and objects, std.textio's line and text.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+use std.textio.all;
+entity top is
+end entity;
+architecture rtl of top is
+  type node;
+  type node_ptr is access node;
+  type node is record
+    v : integer;
+    nxt : node_ptr;
+  end record;
+  type int_ptr is access integer;
+  type int_file is file of integer;
+  file f1 : int_file;
+  file f2 : text open read_mode is "in.txt";
+  procedure show(variable l : inout line; file f : text) is
+  begin
+    writeline(f, l);
+  end procedure;
+begin
+  process
+    variable p : int_ptr;
+    variable n : node_ptr := null;
+    variable l : line;
+    variable i : integer;
+  begin
+    p := new integer'(3);
+    n := new node;
+    i := p.all + n.v;
+    assert p /= null;
+    wait;
+  end process;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  const access_typespec* np =
+      findNamed<access_typespec>(m->Typespecs(), "node_ptr");
+  ASSERT_NE(np, nullptr);
+  // The incomplete type was completed by the record.
+  ASSERT_NE(np->Elem_typespec(), nullptr);
+  EXPECT_NE(
+      any_cast<const struct_typespec*>(np->Elem_typespec()->Actual_typespec()),
+      nullptr);
+  const file_typespec* ft =
+      findNamed<file_typespec>(m->Typespecs(), "int_file");
+  ASSERT_NE(ft, nullptr);
+  ASSERT_NE(ft->Elem_typespec(), nullptr);
+  EXPECT_NE(
+      any_cast<const int_typespec*>(ft->Elem_typespec()->Actual_typespec()),
+      nullptr);
+  // A file object is a handle; its open information a $fopen.
+  const chandle_var* f2 = findNamed<chandle_var>(m->Variables(), "f2");
+  ASSERT_NE(f2, nullptr);
+  const sys_func_call* open = any_cast<const sys_func_call*>(f2->Expr());
+  ASSERT_NE(open, nullptr);
+  EXPECT_EQ(open->VpiName(), "$fopen");
+  ASSERT_NE(open->Tf_call_args(), nullptr);
+  EXPECT_EQ(open->Tf_call_args()->size(), 2u);
+  // The file formal.
+  const task* show = findNamed<task>(m->Task_funcs(), "show");
+  ASSERT_NE(show, nullptr);
+  ASSERT_NE(show->Io_decls(), nullptr);
+  ASSERT_EQ(show->Io_decls()->size(), 2u);
+  EXPECT_EQ(show->Io_decls()->at(1)->VpiObjectClass(), vpiFileClass);
+  // new, .all and null.
+  struct Ops : public UhdmListener {
+    std::map<int32_t, int> ops;
+    int nulls = 0;
+    void enterOperation(const operation* o) override { ops[o->VpiOpType()]++; }
+    void enterConstant(const constant* c) override {
+      if (c->VpiConstType() == vpiNullConst) nulls++;
+    }
+  } ops;
+  ops.listenAny(m);
+  EXPECT_GE(ops.ops[vpiVhdlNewOp], 2);
+  EXPECT_GE(ops.ops[vpiVhdlDerefOp], 1);
+  EXPECT_GE(ops.nulls, 2);
 }
 
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
