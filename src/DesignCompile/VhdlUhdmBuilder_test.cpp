@@ -2393,6 +2393,66 @@ end architecture;
   EXPECT_EQ(typeShape("t5"), "7:0");
 }
 
+TEST(VhdlUhdmBuilder, NestedRecordConstraint) {
+  // rec(field(inner(7 downto 0))): a constraint on an element of a record
+  // element (LRM 6.3).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  type inner_t is record
+    a : bit_vector(3 downto 0);
+    b : bit_vector;
+  end record;
+  type outer_t is record
+    i : inner_t;
+    k : bit_vector;
+  end record;
+  type top_t is record
+    o : outer_t;
+  end record;
+end package;
+use work.p.all;
+entity top is
+  generic (W : integer := 8);
+  port (p1 : in outer_t(i(b(W - 1 downto 0)), k(1 downto 0));
+        p2 : in top_t(o(i(b(0 to 2)))));
+end entity;
+architecture rtl of top is
+begin
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  auto member = [](const typespec* ts,
+                   std::string_view name) -> const typespec* {
+    const struct_typespec* st = any_cast<const struct_typespec*>(ts);
+    if (st == nullptr || st->Members() == nullptr) return nullptr;
+    for (const typespec_member* tm : *st->Members())
+      if (tm->VpiName() == name && tm->Typespec())
+        return tm->Typespec()->Actual_typespec();
+    return nullptr;
+  };
+  auto bounds = [](const typespec* ts) -> std::string {
+    const bit_typespec* bt = any_cast<const bit_typespec*>(ts);
+    if (bt == nullptr || bt->Ranges() == nullptr || bt->Ranges()->empty())
+      return "?";
+    return StrCat(constValue(bt->Ranges()->at(0)->Left_expr()), ":",
+                  constValue(bt->Ranges()->at(0)->Right_expr()));
+  };
+  auto netType = [&](std::string_view name) -> const typespec* {
+    const net* n = findNamed<net>(m->Nets(), name);
+    return (n && n->Typespec()) ? n->Typespec()->Actual_typespec() : nullptr;
+  };
+  const typespec* p1 = netType("p1");
+  EXPECT_EQ(bounds(member(member(p1, "i"), "b")), "7:0");
+  EXPECT_EQ(bounds(member(member(p1, "i"), "a")), "3:0");
+  EXPECT_EQ(bounds(member(p1, "k")), "1:0");
+  const typespec* p2 = netType("p2");
+  EXPECT_EQ(bounds(member(member(member(p2, "o"), "i"), "b")), "0:2");
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A type generic is not modelled yet: reported, not dropped silently.
   VhdlDesign d(std::vector<std::string_view>{R"(
