@@ -103,6 +103,12 @@ struct Sym {
   // stands for and the scope that name is written in.
   VP::NameContext* aliasOf = nullptr;
   struct VScope* aliasScope = nullptr;
+  // ...and, when it is a static slice of a plain object, what a selection
+  // of the alias needs: the object, the slice's bounds and the alias's own.
+  bool aliasSlice = false;
+  std::string aliasBase;
+  any* aliasBaseObj = nullptr;
+  int64_t aliasTl = 0, aliasTr = 0, aliasAl = 0, aliasAr = 0;
   PackageInfo* pkg = nullptr;
 };
 
@@ -2447,6 +2453,70 @@ class VhdlUhdmBuilder::Impl {
     return a;
   }
 
+  // The index of the aliased object an index `a` of the alias stands for:
+  // the same position, counted from each one's left bound.
+  expr* aliasIndex(const Sym& sy, expr* a, Ctx* c) {
+    const int sa = sy.aliasAr >= sy.aliasAl ? 1 : -1;
+    const int st = sy.aliasTr >= sy.aliasTl ? 1 : -1;
+    int64_t v;
+    if (constValue(a, v))
+      return intConst(sy.aliasTl + st * sa * (v - sy.aliasAl), c);
+    if (sa == st && sy.aliasTl == sy.aliasAl) return a;
+    operation* op = makeOp(sa == st ? vpiAddOp : vpiSubOp, c);
+    if (sa == st) {  // a + (tl - al)
+      addOperand(op, a);
+      addOperand(op, intConst(sy.aliasTl - sy.aliasAl, c));
+    } else {  // (tl + al) - a
+      addOperand(op, intConst(sy.aliasTl + sy.aliasAl, c));
+      addOperand(op, a);
+    }
+    return op;
+  }
+
+  // alias(i) and alias(hi downto lo), the alias being a static slice of a
+  // plain object: the same selection of that object.  Null when it is
+  // anything else.
+  expr* aliasSelection(const Sym& sy,
+                       const std::vector<VP::NameContext*>& chain, size_t i,
+                       VScope& sc) {
+    if (!sy.aliasSlice || i + 1 != chain.size()) return nullptr;
+    VP::NameContext* part = chain[i];
+    if (VP::Association_listContext* al = part->association_list()) {
+      if (al->association_element().size() != 1) return nullptr;
+      expr* idx = buildActual(al->association_element(0)->actual_part(), sc);
+      if (idx == nullptr) return nullptr;
+      bit_select* bs = loc(s.MakeBit_select(), part);
+      bs->VpiName(sy.aliasBase);
+      bs->VpiFullName(sy.aliasScope->fullName + "." + sy.aliasBase);
+      bs->Actual_group(sy.aliasBaseObj);
+      expr* x = aliasIndex(sy, idx, part);
+      x->VpiParent(bs);
+      bs->VpiIndex(x);
+      int64_t dummy;
+      bs->VpiConstantSelect(constValue(x, dummy));
+      return bs;
+    }
+    if (VP::Name_slice_partContext* sl = part->name_slice_part()) {
+      expr* l = foldedSimple(sl->explicit_range()->simple_expression(0), sc);
+      expr* r = foldedSimple(sl->explicit_range()->simple_expression(1), sc);
+      int64_t dl, dr;
+      if (!constValue(l, dl) || !constValue(r, dr)) return nullptr;
+      part_select* ps = loc(s.MakePart_select(), part);
+      ps->VpiName(sy.aliasBase);
+      ps->VpiFullName(sy.aliasScope->fullName + "." + sy.aliasBase);
+      ps->Actual_group(sy.aliasBaseObj);
+      l = aliasIndex(sy, l, part);
+      r = aliasIndex(sy, r, part);
+      l->VpiParent(ps);
+      r->VpiParent(ps);
+      ps->Left_range(l);
+      ps->Right_range(r);
+      ps->VpiConstantSelect(true);
+      return ps;
+    }
+    return nullptr;
+  }
+
   expr* buildName(VP::NameContext* n, VScope& sc) {
     if (n == nullptr) return nullptr;
     std::vector<VP::NameContext*> chain;
@@ -2472,8 +2542,9 @@ class VhdlUhdmBuilder::Impl {
     if (sy == nullptr && next == nullptr) sy = builtinEnumLit(id);
     if (sy && !sy->alias.empty()) id = sy->alias;
     if (sy && sy->aliasOf != nullptr) {
-      if (next != nullptr) return unsupportedExpr(n);
-      return buildName(sy->aliasOf, *sy->aliasScope);
+      if (next == nullptr) return buildName(sy->aliasOf, *sy->aliasScope);
+      if (expr* x = aliasSelection(*sy, chain, i, sc)) return x;
+      return unsupportedExpr(n);
     }
 
     if (sy == nullptr) {
@@ -3180,6 +3251,26 @@ class VhdlUhdmBuilder::Impl {
                     : nullptr;
         sy.aliasOf = ad->name();
         sy.aliasScope = &sc;
+        if (i + 1 == chain.size() && chain[i]->name_slice_part() &&
+            syms->front().alias.empty()) {
+          const range* rg = buildExplicitRange(
+              chain[i]->name_slice_part()->explicit_range(), sc);
+          if (rg && constValue(rg->Left_expr(), sy.aliasTl) &&
+              constValue(rg->Right_expr(), sy.aliasTr)) {
+            sy.aliasAl = sy.aliasTl;
+            sy.aliasAr = sy.aliasTr;
+            // The alias's own bounds, when it declares the same number of
+            // elements under other indices.
+            int64_t l = 0, r = 0;
+            const bool own = sy.ts && rangeBounds(sy.ts, l, r);
+            if (!own || std::abs(l - r) == std::abs(sy.aliasTl - sy.aliasTr)) {
+              if (own) sy.aliasAl = l, sy.aliasAr = r;
+              sy.aliasSlice = true;
+              sy.aliasBase = id;
+              sy.aliasBaseObj = syms->front().obj;
+            }
+          }
+        }
         sc.add(name, sy);
         return;
       }
