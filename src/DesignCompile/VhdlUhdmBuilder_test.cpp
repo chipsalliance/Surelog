@@ -2100,6 +2100,68 @@ end architecture;
   EXPECT_EQ(shape(at->Elem_typespec()->Actual_typespec()), "data:15:0 ");
 }
 
+TEST(VhdlUhdmBuilder, TypeMarkAsIndexRange) {
+  // A type mark is a discrete range (LRM 5.3.2.2): the subtype's own range,
+  // or the positions of an enumeration.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+  port (a : in bit; y : out bit);
+end entity;
+architecture rtl of top is
+  subtype idx is integer range 0 to 7;
+  subtype cidx is character range 'a' to 'd';
+  type color is (red, green, blue);
+  subtype warm is color range red to green;
+  subtype warm2 is warm;
+  type u1 is array (integer range <>) of bit;
+  type u3 is array (cidx range <>) of bit;
+  type u4 is array (color range <>) of bit;
+  subtype c1 is u1(idx);
+  subtype c2 is bit_vector(idx);
+  subtype c3 is u3(cidx);
+  subtype c4 is u4(color);
+  subtype c5 is u4(warm);
+  type m1 is array (bit) of character;
+  type m2 is array (std_ulogic, boolean) of bit;
+  type m4 is array (cidx) of bit;
+  type m5 is array (character) of bit;
+  type m6 is array (warm2) of bit;
+  type m7 is array (color range green to blue) of bit;
+begin
+  y <= a;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  // "<left>:<right> " per dimension.
+  auto shape = [&](std::string_view name) -> std::string {
+    const typespec* ts = findNamed<typespec>(m->Typespecs(), name);
+    const VectorOfrange* rs = nullptr;
+    if (auto at = any_cast<const array_typespec*>(ts)) rs = at->Ranges();
+    if (auto bt = any_cast<const bit_typespec*>(ts)) rs = bt->Ranges();
+    if (rs == nullptr) return "?";
+    std::string out;
+    for (const range* r : *rs)
+      out += StrCat(constValue(r->Left_expr()), ":",
+                    constValue(r->Right_expr()), " ");
+    return out;
+  };
+  EXPECT_EQ(shape("c1"), "0:7 ");
+  EXPECT_EQ(shape("c2"), "0:7 ");
+  EXPECT_EQ(shape("c3"), "97:100 ");
+  EXPECT_EQ(shape("c4"), "0:2 ");
+  EXPECT_EQ(shape("c5"), "0:1 ");
+  EXPECT_EQ(shape("m1"), "0:1 ");
+  EXPECT_EQ(shape("m2"), "0:8 0:1 ");
+  EXPECT_EQ(shape("m4"), "97:100 ");
+  EXPECT_EQ(shape("m5"), "0:255 ");
+  EXPECT_EQ(shape("m6"), "0:1 ");
+  EXPECT_EQ(shape("m7"), "1:2 ");
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A type generic is not modelled yet: reported, not dropped silently.
   VhdlDesign d(std::vector<std::string_view>{R"(
