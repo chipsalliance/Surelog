@@ -246,6 +246,8 @@ struct GenericActual {
   bool hasValue = false;
   int64_t value = 0;
   expr* ex = nullptr;
+  // The actual of a generic type.
+  typespec* type = nullptr;
 };
 
 }  // namespace
@@ -991,6 +993,21 @@ class VhdlUhdmBuilder::Impl {
   typespec* resolveType(VP::NameContext* n, VScope& sc) {
     if (typespec* ts = attributeType(n, sc)) return ts;
     const std::string name = typeMarkName(n);
+    {
+      // pkg.t, lib.pkg.t: the type that package declares, whether or not
+      // a use clause makes it visible.
+      std::vector<VP::NameContext*> chain;
+      nameChain(n, chain);
+      if (chain.size() >= 2 && chain[0]->name_literal() &&
+          chain[0]->name_literal()->identifier()) {
+        std::string id;
+        const std::vector<Sym>* syms = nullptr;
+        resolveBase(chain, sc, id, syms);
+        if (syms && id == name)
+          for (const Sym& sy : *syms)
+            if (sy.kind == Sym::Type) return sy.ts;
+      }
+    }
     if (const std::vector<Sym>* syms = sc.findAll(name)) {
       for (const Sym& sy : *syms)
         if (sy.kind == Sym::Type) return sy.ts;
@@ -1449,7 +1466,14 @@ class VhdlUhdmBuilder::Impl {
 
   typespec* buildSubtypeTs(VP::Subtype_indicationContext* si, VScope& sc) {
     if (si == nullptr) return nullptr;
-    typespec* base = resolveType(si->type_mark()->name(), sc);
+    return buildSubtypeTs(si->type_mark()->name(), si->constraint(), si, sc);
+  }
+
+  // The subtype a type mark, with the constraints written in its name, and
+  // a constraint after it denote.
+  typespec* buildSubtypeTs(VP::NameContext* mark, VP::ConstraintContext* cons,
+                           Ctx* si, VScope& sc) {
+    typespec* base = resolveType(mark, sc);
     std::vector<range*> ranges;
     // One entry per parenthesized constraint: T(0 to 3)(7 downto 0)
     // constrains the array, then its elements (LRM 6.3, an array element
@@ -1461,7 +1485,7 @@ class VhdlUhdmBuilder::Impl {
     // association parts are the index constraint.
     {
       std::vector<VP::NameContext*> chain;
-      nameChain(si->type_mark()->name(), chain);
+      nameChain(mark, chain);
       for (size_t i = 1; i < chain.size(); i++) {
         VP::NameContext* part = chain[i];
         if (i > 1) {
@@ -1536,7 +1560,7 @@ class VhdlUhdmBuilder::Impl {
         }
       }
     }
-    if (VP::ConstraintContext* c = si->constraint()) {
+    if (VP::ConstraintContext* c = cons) {
       if (c->range_constraint()) {
         buildRangeCtx(c->range_constraint()->range(), sc, ranges);
       } else if (c->element_constraint() &&
@@ -3563,7 +3587,36 @@ class VhdlUhdmBuilder::Impl {
       if (o->interface_file_declaration())
         return o->interface_file_declaration()->identifier_list()->identifier();
     }
+    if (VP::Interface_type_declarationContext* t =
+            d->interface_type_declaration())
+      return {t->interface_incomplete_type_declaration()->identifier()};
     return {};
+  }
+
+  // The names of the generic types of a generic clause.
+  static std::set<std::string> genericTypeNames(VP::Generic_clauseContext* g) {
+    std::set<std::string> out;
+    if (g == nullptr) return out;
+    for (VP::Interface_elementContext* ie :
+         g->generic_list()->interface_list()->interface_element())
+      if (VP::Interface_type_declarationContext* t =
+              ie->interface_declaration()->interface_type_declaration())
+        out.insert(
+            idOf(t->interface_incomplete_type_declaration()->identifier()));
+    return out;
+  }
+
+  // The actual of a generic type: a subtype indication, which parses as
+  // one or as an expression that is a name (`bit_vector(7 downto 0)`).
+  typespec* actualType(VP::Association_elementContext* ae, VScope& sc) {
+    VP::Actual_designatorContext* ad =
+        ae->actual_part() ? ae->actual_part()->actual_designator() : nullptr;
+    if (ad == nullptr || ae->actual_part()->name()) return nullptr;
+    if (ad->subtype_indication())
+      return buildSubtype(ad->subtype_indication(), sc);
+    VP::NameContext* n =
+        ad->expression() ? bareName(ad->expression()) : nullptr;
+    return n ? buildSubtypeTs(n, nullptr, ae, sc) : nullptr;
   }
 
   // The signature of a subprogram specification, read from its text.
@@ -5720,6 +5773,9 @@ class VhdlUhdmBuilder::Impl {
     // Generic actuals: folded in the instantiating scope.
     const bool unknownUnit = ent == nullptr && comp == nullptr;
     std::map<std::string, GenericActual> generics;
+    const std::set<std::string> typeNames =
+        genericTypeNames(ent ? ent->ctx->generic_clause()
+                             : (comp ? comp->generic_clause() : nullptr));
     if (ci->generic_map_aspect()) {
       for (auto& [local, ae] :
            associate(ci->generic_map_aspect()->association_list(), f.generics,
@@ -5735,8 +5791,10 @@ class VhdlUhdmBuilder::Impl {
                               : nullptr;
         if (ad == nullptr || ad->KW_OPEN()) continue;
         GenericActual ga;
-        if (ad->expression() && ae->actual_part()->name() == nullptr &&
-            evalExpr(ad->expression(), sc, ga.value)) {
+        if (typeNames.count(formal)) {
+          ga.type = actualType(ae, sc);
+        } else if (ad->expression() && ae->actual_part()->name() == nullptr &&
+                   evalExpr(ad->expression(), sc, ga.value)) {
           ga.hasValue = true;
         } else {
           ga.ex = buildActual(ae->actual_part(), sc);
@@ -6107,6 +6165,35 @@ class VhdlUhdmBuilder::Impl {
         ts = buildInterfaceType(
             o->interface_signal_declaration()->interface_type_indication(), sc);
         init = o->interface_signal_declaration()->conditional_expression();
+      } else if (VP::Interface_type_declarationContext* t =
+                     ie->interface_declaration()
+                         ->interface_type_declaration()) {
+        // A generic type: the type its actual denotes.  Without one (a
+        // definition, a top unit) it stands for a type that is not known.
+        VP::IdentifierContext* id =
+            t->interface_incomplete_type_declaration()->identifier();
+        const std::string gname = idOf(id);
+        Sym sy;
+        sy.kind = Sym::Type;
+        if (actuals) {
+          auto it = actuals->find(gname);
+          if (it != actuals->end()) sy.ts = it->second.type;
+        }
+        type_parameter* tp = loc(s.MakeType_parameter(), id);
+        tp->VpiName(gname);
+        tp->VpiFullName(sc.fullName + "." + gname);
+        if (sy.ts) {
+          tp->Typespec(refTs(sy.ts, tp));
+        } else {
+          logic_typespec* u = loc(s.MakeLogic_typespec(), id);
+          u->VpiName(gname);
+          sy.ts = u;
+        }
+        if (m->Parameters() == nullptr) m->Parameters(s.MakeAnyVec());
+        tp->VpiParent(m);
+        m->Parameters()->push_back(tp);
+        sc.add(gname, sy);
+        continue;
       } else {
         unsupported(ie, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
         continue;
@@ -6261,6 +6348,8 @@ class VhdlUhdmBuilder::Impl {
         own.fullName = p.library + "@" + p.name;
         if (p.instScope == nullptr) applyContext(p.instContext, own);
         VScope& sc = p.instScope ? *p.instScope : own;
+        const std::set<std::string> typeNames =
+            genericTypeNames(p.decl->generic_clause());
         for (auto& [formal, ae] : associate(
                  p.inst->generic_map_aspect()->association_list(), names)) {
           VP::Actual_designatorContext* ad =
@@ -6268,8 +6357,10 @@ class VhdlUhdmBuilder::Impl {
                                 : nullptr;
           if (ad == nullptr || ad->KW_OPEN()) continue;
           GenericActual ga;
-          if (ad->expression() && ae->actual_part()->name() == nullptr &&
-              evalExpr(ad->expression(), sc, ga.value))
+          if (typeNames.count(formal))
+            ga.type = actualType(ae, sc);
+          else if (ad->expression() && ae->actual_part()->name() == nullptr &&
+                   evalExpr(ad->expression(), sc, ga.value))
             ga.hasValue = true;
           else
             ga.ex = buildActual(ae->actual_part(), sc);
