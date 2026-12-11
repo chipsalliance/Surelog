@@ -11552,7 +11552,90 @@ begin
 end architecture;
 )"});
   ASSERT_NE(shared.get(), nullptr);
-  EXPECT_EQ(shared.errors(), 1u);
+  EXPECT_EQ(shared.errors(), 0u);
+}
+
+// A declarative part is elaborated in order (LRM 14.4.2.1): a constant
+// initialized by an impure function that changes a shared variable of the
+// part has the value of that call, there -- and every instance of the unit
+// has a variable of its own (NvcRegress elab36; GHDL -frelaxed: 1 2 1 2).
+TEST(VhdlUhdmBuilder, ImpureConstantsInElaborationOrder) {
+  auto design = [](std::string_view between) {
+    return StrCat(R"(
+entity leaf is generic (id : natural); end entity;
+architecture a of leaf is begin
+  g1 : if id = 1 generate end generate;
+  g2 : if id = 2 generate end generate;
+  g3 : if id = 3 generate end generate;
+end architecture;
+entity mid is end entity;
+architecture a of mid is
+  shared variable counter : natural := 0;
+  impure function get_id return natural is
+  begin
+    counter := counter + 1;
+    return counter;
+  end function;
+  constant id1 : natural := get_id;
+)",
+                  between, R"(
+  constant id2 : natural := get_id;
+begin
+  u1 : entity work.leaf generic map (id1);
+  u2 : entity work.leaf generic map (id2);
+end architecture;
+entity top is end entity;
+architecture a of top is begin
+  m1 : entity work.mid;
+  m2 : entity work.mid;
+end architecture;
+)");
+  };
+  // The full names of the generate scopes of `d`'s top.
+  auto scopes = [](const VhdlDesign& d) {
+    class Scopes : public UhdmListener {
+     public:
+      std::set<std::string> take() { return std::move(m_names); }
+      void enterGen_scope_array(const gen_scope_array* g) override {
+        m_names.insert(std::string(g->VpiFullName()));
+      }
+
+     private:
+      std::set<std::string> m_names;
+    } s;
+    s.listenAny(d.get()->TopModules()->at(0));
+    return s.take();
+  };
+  // Each constant one more than the last; each instance from 0.
+  const std::string inOrder = design("");
+  VhdlDesign d(std::vector<std::string_view>{inOrder});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  EXPECT_EQ(scopes(d),
+            (std::set<std::string>{"work@top.m1.u1.g1", "work@top.m1.u2.g2",
+                                   "work@top.m2.u1.g1", "work@top.m2.u2.g2"}));
+
+  // One more such constant in between: id2 is 3.
+  const std::string third = design("  constant x : natural := get_id;");
+  VhdlDesign t(std::vector<std::string_view>{third});
+  ASSERT_NE(t.get(), nullptr);
+  EXPECT_EQ(t.errors(), 0u);
+  ASSERT_NE(t.get()->TopModules(), nullptr);
+  EXPECT_EQ(scopes(t).count("work@top.m1.u2.g3"), 1u);
+
+  // A call the interpreter does not follow leaves the counter unknown:
+  // id2 is not guessed (each leaf u2 reports its undecided generates).
+  for (std::string_view unknown : {"  signal s : integer := get_id;",
+                                   "  constant x : natural := get_id + 1;"}) {
+    const std::string src = design(unknown);
+    VhdlDesign u(std::vector<std::string_view>{src});
+    ASSERT_NE(u.get(), nullptr);
+    EXPECT_GT(u.errors(), 0u) << unknown;
+    ASSERT_NE(u.get()->TopModules(), nullptr);
+    for (const std::string& n : scopes(u))
+      EXPECT_EQ(n.find(".u2."), std::string::npos) << unknown << ": " << n;
+  }
 }
 
 // A real constant of a precompiled package (ieee.math_real's MATH_PI)

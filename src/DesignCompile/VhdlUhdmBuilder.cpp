@@ -143,6 +143,16 @@ struct ValCell {
   Val v;
 };
 
+// The value of a shared variable while the declarative part that declares
+// it is elaborated (LRM 14.4.2.1: its declarations in order), which the
+// impure functions that part calls may read and write.  Dead once its value
+// is no longer known: past that part, or after a declaration that may have
+// changed it without being interpreted.
+struct ElabVar {
+  Val v;
+  bool live = true;
+};
+
 // A named entity visible in a declarative region.
 struct Sym {
   enum Kind {
@@ -176,6 +186,8 @@ struct Sym {
   // interpreted; and the computed value of `init` (see ValCell).
   std::shared_ptr<Val> val;
   mutable std::shared_ptr<ValCell> cell;
+  // A shared variable of the declarative part being elaborated.
+  std::shared_ptr<ElabVar> elab;
   bool isFunction = false;
   VP::Interface_listContext* formals = nullptr;
   // A subprogram's signature (LRM 4.5.3): the names of its formals, the
@@ -4407,6 +4419,13 @@ class VhdlUhdmBuilder::Impl {
   // Advanced whenever a body or a deferred value becomes known: a constant
   // that could not be computed before may be now.
   int64_t m_valEpoch = 0;
+  // The one call a constant declaration makes while its declarative part
+  // is elaborated (elabDeclaration): the shared variables of that part
+  // (Sym::elab) have a value then, and only then, and its impure function
+  // alone may change them.  The values so computed, by initializer.
+  bool m_elabCall = false;
+  bool m_elabInImpure = false;
+  std::map<const VP::ExpressionContext*, int64_t> m_elabFolded;
   static constexpr int kMaxEvalDepth = 64;
   static constexpr int64_t kMaxEvalSteps = 200000;
   static constexpr int kMaxValDepth = 400;
@@ -6024,6 +6043,11 @@ class VhdlUhdmBuilder::Impl {
   // The value of a constant or a generic: folded, or computed from its
   // initial value in the region that one is written in.
   bool symVal(const Sym& sy, VScope& sc, Val& out) {
+    if (sy.elab) {
+      if (!m_elabCall || !sy.elab->live) return false;
+      out = sy.elab->v;
+      return true;
+    }
     if (sy.val) {
       out = *sy.val;
       return true;
@@ -6909,6 +6933,11 @@ class VhdlUhdmBuilder::Impl {
     // so what it computes from constants alone is its value.
     const function* fn = any_cast<const function*>(callee->obj);
     if (fn == nullptr) return false;
+    // While a declaration is elaborated, the one impure call it makes may
+    // change the shared variables of its part; another one in that call
+    // is one more change, done in an order this does not follow.
+    const bool impure = !fn->VhpiIsPureP();
+    if (m_elabCall && impure && m_elabInImpure) return false;
     auto bit = m_funcBodies.find(callee->obj);
     if (bit == m_funcBodies.end()) return false;
     const FuncBody fb = bit->second;
@@ -6961,6 +6990,8 @@ class VhdlUhdmBuilder::Impl {
       addLocal(fs, formals[k].name, std::move(proto));
     }
     m_evalDepth++;
+    const bool savedInImpure = m_elabInImpure;
+    m_elabInImpure = m_elabCall && impure;
     bool ok = true;
     std::set<std::string> vars;
     for (VP::Process_declarative_itemContext* it :
@@ -7002,6 +7033,7 @@ class VhdlUhdmBuilder::Impl {
          evalStmts(fb.body->sequential_statement(), fs, fs, vars, retProto,
                    result) == EvalFlow::Return &&
          valAssign(retProto, result);
+    m_elabInImpure = savedInImpure;
     m_evalDepth--;
     if (ok) out = std::move(retProto);
     return ok;
@@ -7034,10 +7066,18 @@ class VhdlUhdmBuilder::Impl {
     for (const VScope* p = &sc; p != &fs; p = p->parent)
       if (p->own(id)) return false;
     std::vector<Sym>* own = fs.own(id);
-    if (vars.count(id) == 0 || own == nullptr || !own->front().val)
-      return false;
-    Sym& var = own->front();
-    Val* dst = var.val.get();
+    Val* dst = nullptr;
+    Sym* var = nullptr;
+    if (vars.count(id) != 0 && own != nullptr && own->front().val) {
+      var = &own->front();
+      dst = var->val.get();
+    } else if (own == nullptr && m_elabInImpure && fs.parent) {
+      // A shared variable of the declarative part being elaborated, by
+      // the impure function it calls.
+      const Sym* g = fs.parent->find(id);
+      if (g && g->elab && g->elab->live) dst = &g->elab->v;
+    }
+    if (dst == nullptr) return false;
     VRange slice;
     bool sliced = false;
     for (size_t i = 1; i < chain.size(); i++) {
@@ -7091,9 +7131,9 @@ class VhdlUhdmBuilder::Impl {
     // The value is computed before any of the target changes.
     if (!valExpr(sa->expression(), sc, dst, rhs) || !valAssign(*dst, rhs))
       return false;
-    if (dst == var.val.get() && dst->kind == Val::Int) {
-      var.hasValue = true;
-      var.value = dst->i;
+    if (var && dst == var->val.get() && dst->kind == Val::Int) {
+      var->hasValue = true;
+      var->value = dst->i;
     }
     return true;
   }
@@ -9323,8 +9363,16 @@ class VhdlUhdmBuilder::Impl {
       pa->VpiOverriden(true);
     } else if (init) {
       int64_t v;
-      if (init->expression().size() == 1 &&
-          evalStatic(init->expression(0), sc, v)) {
+      auto folded = init->expression().size() == 1
+                        ? m_elabFolded.find(init->expression(0))
+                        : m_elabFolded.end();
+      if (folded != m_elabFolded.end()) {
+        // The value of its impure call where the declaration is elaborated.
+        sy.hasValue = true;
+        sy.value = folded->second;
+        rhs = intConst(folded->second, init);
+      } else if (init->expression().size() == 1 &&
+                 evalStatic(init->expression(0), sc, v)) {
         sy.hasValue = true;
         sy.value = v;
         rhs = intConst(v, init);
@@ -12653,10 +12701,181 @@ class VhdlUhdmBuilder::Impl {
   void buildRegion(const std::vector<VP::Block_declarative_itemContext*>& decls,
                    const std::vector<VP::Concurrent_statementContext*>& stmts,
                    VScope& sc, C* cont) {
-    for (VP::Block_declarative_itemContext* d : decls)
+    std::vector<std::pair<std::string, std::shared_ptr<ElabVar>>> shared;
+    for (VP::Block_declarative_itemContext* d : decls) {
+      if (!shared.empty()) elabDeclaration(d, sc, shared);
       buildBlockDeclItem(d, sc, cont);
+      m_elabFolded.clear();
+      trackSharedVariables(d, sc, shared);
+    }
+    for (auto& [name, ev] : shared) ev->live = false;
     for (VP::Concurrent_statementContext* st : stmts)
       buildConcurrent(st, sc, cont);
+  }
+
+  // ------------------------------------------- elaboration in order
+  // A declarative part is elaborated in the order of its declarations
+  // (LRM 14.4.2.1), and a constant initialized by an impure function
+  // takes the value that function returns at that point: with
+  //   shared variable counter : natural := 0;
+  //   impure function get_id return natural is begin
+  //     counter := counter + 1; return counter; end function;
+  //   constant id : natural := get_id;
+  // id is 1, in every instance of the unit, each of which has its own
+  // counter (NvcRegress elab36).  The shared variables of the part being
+  // built have a value (Sym::elab) while a constant declaration's one
+  // impure call is interpreted, and only then.  A declaration that may
+  // change one -- by a name that may call an impure function, use a local
+  // package or a protected object -- and is not such a declaration leaves
+  // their values unknown from there on.  A shared variable of a package is
+  // not followed: its value depends on what was elaborated before, across
+  // the design.
+
+  static VP::Process_or_package_declarative_itemContext* processOrPackageItem(
+      VP::Block_declarative_itemContext* d) {
+    VP::Entity_declarative_itemContext* e = d->entity_declarative_item();
+    VP::Process_declarative_itemContext* p =
+        e ? e->process_declarative_item() : nullptr;
+    return p ? p->process_or_package_declarative_item() : nullptr;
+  }
+
+  // Whether a name of `t` may run code that changes one of the shared
+  // variables `vars` of the part `sc`: an impure function (or one whose
+  // purity is not known), a generic subprogram, a package declared in a
+  // region, an object or a type that is protected, or one of `vars`.
+  bool mayChangeShared(antlr4::tree::ParseTree* t, VScope& sc,
+                       const std::set<std::string>& vars) {
+    if (t == nullptr) return false;
+    if (!t->children.empty()) {
+      for (antlr4::tree::ParseTree* c : t->children)
+        if (mayChangeShared(c, sc, vars)) return true;
+      return false;
+    }
+    const std::string tok = lower(t->getText());
+    if (vars.count(tok) != 0) return true;
+    for (const std::vector<Sym>* set : sc.findVisible(tok))
+      for (const Sym& s : *set) {
+        if (s.kind == Sym::Subprogram && s.isFunction) {
+          const function* f = any_cast<const function*>(s.obj);
+          if (f == nullptr || !f->VhpiIsPureP()) return true;
+        } else if (s.kind == Sym::GenericSub) {
+          return true;
+        } else if (s.kind == Sym::Package) {
+          if (s.pkg && s.pkg->declScope) return true;
+        } else if (s.kind == Sym::Object || s.kind == Sym::Type) {
+          if (protectedOfObject(s.ts)) return true;
+        }
+      }
+    return false;
+  }
+
+  // Before declaration `d` of the part `sc` is built: what it does to the
+  // shared variables of the part, `shared`.
+  void elabDeclaration(
+      VP::Block_declarative_itemContext* d, VScope& sc,
+      std::vector<std::pair<std::string, std::shared_ptr<ElabVar>>>& shared) {
+    std::set<std::string> vars;
+    for (const auto& [name, ev] : shared)
+      if (ev->live) vars.insert(name);
+    if (vars.empty()) return;
+    // What elaborating these runs no code: a subprogram is called later.
+    VP::Process_or_package_declarative_itemContext* q = processOrPackageItem(d);
+    VP::Entity_declarative_itemContext* e = d->entity_declarative_item();
+    if (d->component_declaration() || d->configuration_specification() ||
+        (e && (e->psl_declaration() ||
+               (e->process_declarative_item() &&
+                e->process_declarative_item()->subprogram_body()))) ||
+        (q && (q->subprogram_declaration() || q->use_clause() ||
+               q->attribute_declaration() || q->group_template_declaration() ||
+               q->group_declaration())))
+      return;
+    if (q && q->type_declaration() &&
+        q->type_declaration()->full_type_declaration() &&
+        q->type_declaration()
+            ->full_type_declaration()
+            ->type_definition()
+            ->protected_type_definition())
+      return;
+    if (!mayChangeShared(d, sc, vars)) return;
+    auto unknown = [&]() {
+      for (auto& [name, ev] : shared) ev->live = false;
+    };
+    // constant c : t := f;  constant c : t := f(args);  with f an impure
+    // function and nothing else that may change them.
+    VP::Constant_declarationContext* cd =
+        q ? q->constant_declaration() : nullptr;
+    VP::Conditional_expressionContext* init =
+        cd ? cd->conditional_expression() : nullptr;
+    if (init == nullptr || init->expression().size() != 1 ||
+        cd->identifier_list()->identifier().size() != 1 ||
+        mayChangeShared(cd->subtype_indication(), sc, vars)) {
+      unknown();
+      return;
+    }
+    VP::NameContext* n = bareName(init->expression(0));
+    std::vector<VP::NameContext*> chain;
+    if (n) nameChain(n, chain);
+    if (chain.empty() || chain.size() > 2 ||
+        chain[0]->name_literal() == nullptr ||
+        chain[0]->name_literal()->identifier() == nullptr ||
+        (chain.size() == 2 && chain[1]->association_list() == nullptr)) {
+      unknown();
+      return;
+    }
+    std::vector<VP::Association_elementContext*> args;
+    if (chain.size() == 2)
+      args = chain[1]->association_list()->association_element();
+    for (VP::Association_elementContext* a : args)
+      if (mayChangeShared(a, sc, vars)) {
+        unknown();
+        return;
+      }
+    const std::string id = idOf(chain[0]->name_literal()->identifier());
+    Val out, proto;
+    m_elabCall = true;
+    bool ok = valCall(id, sc.findAll(id), true, args, nullptr, sc, out);
+    m_elabCall = false;
+    m_elabInImpure = false;
+    ok = ok && protoOf(cd->subtype_indication(), sc, proto) &&
+         valAssign(proto, out) && valComplete(proto) &&
+         proto.kind == Val::Int && proto.et == nullptr && !proto.boolean;
+    if (!ok) {
+      unknown();
+      return;
+    }
+    m_elabFolded[init->expression(0)] = proto.i;
+  }
+
+  // After declaration `d` of the part `sc` is built: the shared variables
+  // it declares, with the value their initializer gives them.
+  void trackSharedVariables(
+      VP::Block_declarative_itemContext* d, VScope& sc,
+      std::vector<std::pair<std::string, std::shared_ptr<ElabVar>>>& shared) {
+    VP::Process_or_package_declarative_itemContext* q = processOrPackageItem(d);
+    VP::Variable_declarationContext* vd =
+        q ? q->variable_declaration() : nullptr;
+    if (vd == nullptr || vd->KW_SHARED() == nullptr) return;
+    VP::Conditional_expressionContext* init = vd->conditional_expression();
+    Val proto, v;
+    if (!protoOf(vd->subtype_indication(), sc, proto) ||
+        (init && (init->expression().size() != 1 ||
+                  !valExpr(init->expression(0), sc, &proto, v) ||
+                  !valAssign(proto, v))) ||
+        !valComplete(proto))
+      return;
+    for (VP::IdentifierContext* idc : vd->identifier_list()->identifier()) {
+      const std::string name = idOf(idc);
+      std::vector<Sym>* own = sc.own(name);
+      Sym* var = nullptr;
+      if (own)
+        for (Sym& s : *own)
+          if (s.kind == Sym::Object && any_cast<variables*>(s.obj)) var = &s;
+      if (var == nullptr) continue;
+      auto ev = std::make_shared<ElabVar>();
+      ev->v = proto;
+      var->elab = ev;
+      shared.emplace_back(name, ev);
+    }
   }
 
   // One gen_scope_array holding one gen_scope named `name`.
