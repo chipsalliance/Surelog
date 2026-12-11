@@ -2907,6 +2907,75 @@ end architecture;
   EXPECT_GT(r.errors(), 0u);
 }
 
+TEST(VhdlUhdmBuilder, ConfigurationDeclaration) {
+  // configuration c of e is for a ... end for; end;  binds the component
+  // instances of that architecture, in its blocks too; an instance bound
+  // to the configuration is its entity.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity inv is
+  port (a : in bit; y : out bit);
+end entity;
+architecture rtl of inv is
+begin
+  y <= not a;
+end architecture;
+entity buf is
+  port (a : in bit; y : out bit);
+end entity;
+architecture one of buf is
+begin
+  y <= a;
+end architecture;
+entity pair is
+  port (x : in bit; y1, y2 : out bit);
+end entity;
+architecture rtl of pair is
+  component gate is
+    port (i : in bit; o : out bit);
+  end component;
+begin
+  u1 : gate port map (i => x, o => y1);
+  b : block
+  begin
+    u2 : gate port map (i => x, o => y2);
+  end block;
+end architecture;
+configuration pair_cfg of pair is
+  for rtl
+    for u1 : gate use entity work.inv port map (a => i, y => o); end for;
+    for b
+      for all : gate use entity work.buf(one) port map (a => i, y => o); end for;
+    end for;
+  end for;
+end configuration;
+entity top is
+  port (x : in bit; y1, y2 : out bit);
+end entity;
+architecture rtl of top is
+  component pair is
+    port (x : in bit; y1, y2 : out bit);
+  end component;
+  for all : pair use configuration work.pair_cfg;
+begin
+  u : pair port map (x, y1, y2);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  struct Insts : public UhdmListener {
+    std::map<std::string, std::string> def;
+    void enterModule_inst(const module_inst* m) override {
+      def[std::string(m->VpiFullName())] = m->VpiDefName();
+    }
+  } insts;
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1u);
+  insts.listenAny(d.get()->TopModules()->at(0));
+  EXPECT_EQ(insts.def["work@top.u"], "work@pair");
+  EXPECT_EQ(insts.def["work@top.u.u1"], "work@inv");
+  EXPECT_EQ(insts.def["work@top.u.b.u2"], "work@buf");
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A type generic is not modelled yet: reported, not dropped silently.
   VhdlDesign d(std::vector<std::string_view>{R"(
