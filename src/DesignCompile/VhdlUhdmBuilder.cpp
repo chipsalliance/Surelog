@@ -533,6 +533,8 @@ class VhdlUhdmBuilder::Impl {
   std::map<std::string, typespec*> m_builtinTypes;
   std::map<std::string, Sym> m_builtinEnumLits;
   // `type t;`: the incomplete types, and the access types waiting for one.
+  // The signals of kind `bus`: a guarded assignment disconnects its driver.
+  std::set<const any*> m_busSignals;
   std::set<std::string> m_incompleteTypes;
   std::map<std::string, std::vector<access_typespec*>> m_pendingAccess;
 
@@ -4624,6 +4626,64 @@ class VhdlUhdmBuilder::Impl {
   void buildConcurrentSignalAssign(
       VP::Concurrent_signal_assignment_statementContext* cs, VScope& sc,
       C* cont) {
+    VP::Concurrent_selected_signal_assignmentContext* gsel =
+        cs->concurrent_selected_signal_assignment();
+    VP::Concurrent_signal_assignment_anyContext* gany =
+        cs->concurrent_signal_assignment_any();
+    if ((gsel && gsel->KW_GUARDED()) || (gany && gany->KW_GUARDED())) {
+      // t <= guarded w: the assignment happens while `guard` is true, and
+      // the target keeps its value otherwise (LRM 11.7).  A target of kind
+      // `bus` is disconnected instead, which has no counterpart here.
+      VP::TargetContext* t = gsel ? gsel->target() : gany->target();
+      const Sym* guard = sc.find("guard");
+      bool bus = false;
+      std::vector<VP::NameContext*> chain;
+      if (t->name()) nameChain(t->name(), chain);
+      if (!chain.empty() && chain[0]->name_literal() &&
+          chain[0]->name_literal()->identifier()) {
+        const Sym* ts = sc.find(idOf(chain[0]->name_literal()->identifier()));
+        bus = ts && m_busSignals.count(ts->obj);
+      }
+      if (guard == nullptr || guard->kind != Sym::Object || bus) {
+        unsupported(cs, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+        return;
+      }
+      any* body = nullptr;
+      if (gsel) {
+        VP::Selected_waveformsContext* sw = gsel->selected_waveforms();
+        std::vector<std::pair<VP::ChoicesContext*, any*>> items;
+        for (size_t k = 0; k < sw->waveform().size(); k++)
+          items.emplace_back(
+              sw->choices(k),
+              waveformAssign(t, sw->waveform(k), gsel->delay_mechanism(),
+                             sw->waveform(k), sc));
+        body = buildCase(buildExpr(gsel->expression(), sc), items,
+                         gsel->QUESTIONMARK() != nullptr, gsel, sc);
+      } else if (VP::WaveformContext* w = gany->waveform()) {
+        body = waveformAssign(t, w, gany->delay_mechanism(), w, sc);
+      } else {
+        VP::Conditional_waveformsContext* cw = gany->conditional_waveforms();
+        const size_t nc = cw->condition().size();
+        std::vector<expr*> conds;
+        std::vector<any*> bodies;
+        for (size_t k = 0; k < nc; k++) {
+          conds.push_back(buildExpr(cw->condition(k)->expression(), sc));
+          bodies.push_back(waveformAssign(t, cw->waveform(k),
+                                          gany->delay_mechanism(),
+                                          cw->waveform(k), sc));
+        }
+        any* els = nullptr;
+        if (cw->waveform().size() > nc)
+          els =
+              waveformAssign(t, cw->waveform().back(), gany->delay_mechanism(),
+                             cw->waveform().back(), sc);
+        body = ifChain(conds, bodies, els, gany);
+      }
+      addProcess(cont, combProcess(ifChain({refTo("guard", guard, cs, sc)},
+                                           {body}, nullptr, cs),
+                                   cs));
+      return;
+    }
     if (VP::Concurrent_selected_signal_assignmentContext* sel =
             cs->concurrent_selected_signal_assignment()) {
       VP::Selected_waveformsContext* sw = sel->selected_waveforms();
@@ -4718,6 +4778,11 @@ class VhdlUhdmBuilder::Impl {
     for (VP::IdentifierContext* id : sd->identifier_list()->identifier()) {
       const std::string name = idOf(id);
       any* n = makeNet(name, nts, id, sc);
+      if (VP::Signal_kindContext* sk = sd->signal_kind()) {
+        if (nets* nt = any_cast<nets*>(n))
+          nt->VhpiSigKindP(sk->KW_BUS() ? vhpiBus : vhpiRegister);
+        if (sk->KW_BUS()) m_busSignals.insert(n);
+      }
       addNet(cont, n);
       Sym sy;
       sy.obj = n;
@@ -5683,10 +5748,25 @@ class VhdlUhdmBuilder::Impl {
       // The header rule matches nothing too: a block without generics or
       // ports still has one.
       VP::Block_headerContext* h = b->block_header();
-      if (b->condition())  // a guarded block
-        unsupported(b, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
       VScope gsc;
       gen_scope* gs = openGenScope(label, b, sc, gsc, cont);
+      if (VP::ConditionContext* gc = b->condition()) {
+        // A guarded block (LRM 11.2): the implicit signal `guard` of the
+        // block holds the guard condition, read in the enclosing scope.
+        Sym sy;
+        sy.ts = builtinType("boolean");
+        sy.obj = makeNet("guard", sy.ts, gc, gsc);
+        addNet(gs, sy.obj);
+        gsc.add("guard", sy);
+        cont_assign* a = loc(s.MakeCont_assign(), gc);
+        expr* lhs = refTo("guard", &sy, gc, gsc);
+        expr* rhs = buildExpr(gc->expression(), sc);
+        lhs->VpiParent(a);
+        rhs->VpiParent(a);
+        a->Lhs(lhs);
+        a->Rhs(rhs);
+        addContAssign(gs, a);
+      }
       if (h) buildBlockHeader(h, sc, gsc, gs);
       buildRegion(b->block_declarative_item(), b->concurrent_statement(), gsc,
                   gs);

@@ -59,10 +59,9 @@ Processing: -cd vhdl-93/ashenden/compliant -parse -nocache -nobuiltin -nonote -n
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/ashenden/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ap_a_fg_a_01.vhd -l ap_a_fg_a_01.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/ashenden/compliant/ap_a_fg_a_01.vhd:106:8: Unsupported statement "block(rising_edge(clk)andnotclk'stable)isbeginq<=guardedd...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/ashenden/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ap_a_fg_a_02.vhd -l ap_a_fg_a_02.vhd.log
@@ -2255,7 +2254,7 @@ Processing: -cd vhdl-93/ashenden/compliant -parse -nocache -nobuiltin -nonote -n
 [   NOTE] : 0
 Processing: -cd vhdl-93/ashenden/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ch_16_ch_16_04.vhd -l ch_16_ch_16_04.vhd.log
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/ashenden/compliant/ch_16_ch_16_04.vhd:54:2: Unsupported statement "disconnectmemory_data_bus:resolved_wordafter3ns;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/ashenden/compliant/ch_16_ch_16_04.vhd:66:21: Unsupported statement "block(mem_selandmem_write)isbeginmemory_data_bus<=guarded...".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/ashenden/compliant/ch_16_ch_16_04.vhd:68:4: Unsupported statement "memory_data_bus<=guardedreject2nsinertialcache_data_busaf...".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 2
@@ -2263,19 +2262,23 @@ Processing: -cd vhdl-93/ashenden/compliant -parse -nocache -nobuiltin -nonote -n
 [   NOTE] : 0
 Processing: -cd vhdl-93/ashenden/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ch_16_ch_16_05.vhd -l ch_16_ch_16_05.vhd.log
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/ashenden/compliant/ch_16_ch_16_05.vhd:56:2: Unsupported statement "disconnectall:resolved_wordafter2ns;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/ashenden/compliant/ch_16_ch_16_05.vhd:66:6: Unsupported statement "block(g)isbeginsource_bus_1<=guardedsafter4ns;source_bus_...".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/ashenden/compliant/ch_16_ch_16_05.vhd:68:4: Unsupported statement "source_bus_1<=guardedsafter4ns;".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/ashenden/compliant/ch_16_ch_16_05.vhd:69:4: Unsupported statement "source_bus_2<=guardedsafter4ns;".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/ashenden/compliant/ch_16_ch_16_05.vhd:70:4: Unsupported statement "address_bus<=guardedsafter4ns;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 4
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/ashenden/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ch_16_ch_16_06.vhd -l ch_16_ch_16_06.vhd.log
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/ashenden/compliant/ch_16_ch_16_06.vhd:56:2: Unsupported statement "disconnectaddress_bus:resolved_wordafter3ns;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/ashenden/compliant/ch_16_ch_16_06.vhd:58:2: Unsupported statement "disconnectothers:resolved_wordafter2ns;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/ashenden/compliant/ch_16_ch_16_06.vhd:68:6: Unsupported statement "block(g)isbeginsource_bus_1<=guardedsafter4ns;source_bus_...".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/ashenden/compliant/ch_16_ch_16_06.vhd:70:4: Unsupported statement "source_bus_1<=guardedsafter4ns;".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/ashenden/compliant/ch_16_ch_16_06.vhd:71:4: Unsupported statement "source_bus_2<=guardedsafter4ns;".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/ashenden/compliant/ch_16_ch_16_06.vhd:72:4: Unsupported statement "address_bus<=guardedsafter4ns;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 5
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/ashenden/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ch_16_fg_16_01.vhd -l ch_16_fg_16_01.vhd.log
@@ -2313,31 +2316,30 @@ Processing: -cd vhdl-93/ashenden/compliant -parse -nocache -nobuiltin -nonote -n
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/ashenden/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ch_16_fg_16_07.vhd -l ch_16_fg_16_07.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/ashenden/compliant/ch_16_fg_16_07.vhd:44:37: Unsupported statement "block(reg_sel='1'andread='1')isbegindbus<=reg0whenguardan...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/ashenden/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ch_16_fg_16_08.vhd -l ch_16_fg_16_08.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/ashenden/compliant/ch_16_fg_16_08.vhd:65:28: Unsupported statement "block(cache_miss='1'anddirty='1')isbeginaddress_bus<=guar...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/ashenden/compliant/ch_16_fg_16_08.vhd:72:28: Unsupported statement "block(snoop_hit='1'andflag_update='1')isbeginaddress_bus<...".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/ashenden/compliant/ch_16_fg_16_08.vhd:67:4: Unsupported statement "address_bus<=guardedtag_section0&set_index&B"0000"whenrep...".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/ashenden/compliant/ch_16_fg_16_08.vhd:74:4: Unsupported statement "address_bus<=guardedsnoop_address(31downto4)&B"0000";".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/ashenden/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ch_16_fg_16_09.vhd -l ch_16_fg_16_09.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/ashenden/compliant/ch_16_fg_16_09.vhd:39:21: Unsupported statement "block(enable='1')isbeginq<=guardedd;endblocktransfer_cont...".
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 1
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd vhdl-93/ashenden/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ch_16_fg_16_10.vhd -l ch_16_fg_16_10.vhd.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
+[WARNING] : 0
+[   NOTE] : 0
+Processing: -cd vhdl-93/ashenden/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ch_16_fg_16_10.vhd -l ch_16_fg_16_10.vhd.log
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/ashenden/compliant/ch_16_fg_16_10.vhd:72:6: Unsupported statement "address_bus<=guardedcpu_internal_address;".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/ashenden/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ch_16_fg_16_12.vhd -l ch_16_fg_16_12.vhd.log
@@ -5388,17 +5390,15 @@ Processing: -cd vhdl-93/billowitch/compliant -parse -nocache -nobuiltin -nonote 
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1732.vhd -l tc1732.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/compliant/tc1732.vhd:51:17: Unsupported statement "BLOCK(s1='1')beginunguarded_proc(s3,s2);endblockblock_lab...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1733.vhd -l tc1733.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/compliant/tc1733.vhd:50:17: Unsupported statement "BLOCK(s1='1')beginguarded_proc(GUARD,1,s2);endblockblock_...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1734.vhd -l tc1734.vhd.log
@@ -5438,25 +5438,22 @@ Processing: -cd vhdl-93/billowitch/compliant -parse -nocache -nobuiltin -nonote 
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1747.vhd -l tc1747.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/compliant/tc1747.vhd:55:16: Unsupported statement "BLOCK(grd)beginb<=guarded'1'after1ns;endblockblock_label;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/compliant/tc1747.vhd:60:18: Unsupported statement "BLOCK(grd)beginTESTING:PROCESSBEGINifGUARDthena<='1'after...".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/compliant/tc1747.vhd:57:4: Unsupported statement "b<=guarded'1'after1ns;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1748.vhd -l tc1748.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/compliant/tc1748.vhd:50:5: Unsupported statement "block((gate_1andgate_2)='1')begindata_pass<=data_in;data_...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1753.vhd -l tc1753.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/compliant/tc1753.vhd:50:4: Unsupported statement "block(GS='1')beginC:UGT<=guardedUGSafter10ns;endblock;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1756.vhd -l tc1756.vhd.log
@@ -9244,17 +9241,15 @@ Processing: -cd vhdl-93/billowitch/compliant -parse -nocache -nobuiltin -nonote 
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc3083.vhd -l tc3083.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/compliant/tc3083.vhd:42:6: Unsupported statement "block(X1='1')beginprocess(GUARD)beginifGUARDthenassertfal...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc3084.vhd -l tc3084.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/compliant/tc3084.vhd:41:6: Unsupported statement "block(S1='1')beginprocessbeginwaitonGUARD;ifGUARDthenasse...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc3085.vhd -l tc3085.vhd.log
@@ -9585,21 +9580,23 @@ Processing: -cd vhdl-93/billowitch/compliant -parse -nocache -nobuiltin -nonote 
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc3153.vhd -l tc3153.vhd.log
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/compliant/tc3153.vhd:55:4: Unsupported statement "disconnectSIG:RBITafter0ns;".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/compliant/tc3153.vhd:63:6: Unsupported statement "SIG<=guarded'1';".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc3154.vhd -l tc3154.vhd.log
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/compliant/tc3154.vhd:51:2: Unsupported statement "disconnectSIG:RBITafter0ns;".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/compliant/tc3154.vhd:59:4: Unsupported statement "SIG<=guarded'1';".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc3155.vhd -l tc3155.vhd.log
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/compliant/tc3155.vhd:52:2: Unsupported statement "disconnectSIG:RBITafter0ns;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/compliant/tc3155.vhd:58:6: Unsupported statement "block(GUARD=TRUE)beginSIG<=guarded'1';endblockL1;".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/compliant/tc3155.vhd:60:4: Unsupported statement "SIG<=guarded'1';".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 2
@@ -9607,28 +9604,31 @@ Processing: -cd vhdl-93/billowitch/compliant -parse -nocache -nobuiltin -nonote 
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc3156.vhd -l tc3156.vhd.log
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/compliant/tc3156.vhd:55:4: Unsupported statement "disconnectSIG:RBITafter0ns;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/compliant/tc3156.vhd:61:8: Unsupported statement "block(GUARD=TRUE)beginSIG<=guarded'1';endblockL1;".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/compliant/tc3156.vhd:63:6: Unsupported statement "SIG<=guarded'1';".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc3157.vhd -l tc3157.vhd.log
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/compliant/tc3157.vhd:61:4: Unsupported statement "SIG<=guarded'1';".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc3158.vhd -l tc3158.vhd.log
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/compliant/tc3158.vhd:59:4: Unsupported statement "SIG<=guarded'1';".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc3159.vhd -l tc3159.vhd.log
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/compliant/tc3159.vhd:62:6: Unsupported statement "SIG<=guarded'1';".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc3160.vhd -l tc3160.vhd.log
@@ -13160,24 +13160,21 @@ Processing: -cd vhdl-93/billowitch/disputed -parse -nocache -nobuiltin -nonote -
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/disputed -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1675.vhd -l tc1675.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/disputed/tc1675.vhd:37:7: Unsupported statement "block(garde)begingarde<=notGUARDafter20ns;assert(GUARD=ga...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/disputed -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1737.vhd -l tc1737.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/disputed/tc1737.vhd:42:17: Unsupported statement "BLOCK(s1='1')beginassert(s2=s2'last_value)report"PASSED T...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/disputed -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1738.vhd -l tc1738.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/disputed/tc1738.vhd:40:17: Unsupported statement "BLOCK(s1='1')beginassertnotGUARDreport"PASSED TEST"severi...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/disputed -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1740.vhd -l tc1740.vhd.log
@@ -13187,11 +13184,9 @@ Processing: -cd vhdl-93/billowitch/disputed -parse -nocache -nobuiltin -nonote -
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/disputed -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1749.vhd -l tc1749.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/disputed/tc1749.vhd:41:16: Unsupported statement "BLOCK(grd)beginb<=guarded'1'after1ns;endblockblock_label;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/disputed/tc1749.vhd:46:6: Unsupported statement "block(grd)beginTESTING:PROCESSBEGINifGUARDthena<='1'after...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/disputed -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1779.vhd -l tc1779.vhd.log
@@ -15930,17 +15925,15 @@ Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocach
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1674.vhd -l tc1674.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1674.vhd:42:5: Unsupported statement "block(1+2+3)beginoutword<=guardedinwordafter10ns;endblock;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1676.vhd -l tc1676.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1676.vhd:39:5: Unsupported statement "block(p)beginGUARD<=p;endblock;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1680.vhd -l tc1680.vhd.log
@@ -16210,10 +16203,9 @@ Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocach
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1751.vhd -l tc1751.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1751.vhd:50:6: Unsupported statement "block(G='1')begin(i(1),i(2),i(3),i(4))<=guardeda'(true,fa...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1752.vhd -l tc1752.vhd.log
@@ -16487,10 +16479,9 @@ Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocach
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1815.vhd -l tc1815.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1815.vhd:38:6: Unsupported statement "block(sm_int=small_int)beginassertFALSEreport"***FAILED T...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1816.vhd -l tc1816.vhd.log
@@ -16566,10 +16557,9 @@ Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocach
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1828.vhd -l tc1828.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1828.vhd:38:5: Unsupported statement "block(sm_int=c07s01b00x00p08n01i01828ent)beginassertfalse...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1829.vhd -l tc1829.vhd.log
@@ -16652,10 +16642,9 @@ Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocach
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1841.vhd -l tc1841.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1841.vhd:38:7: Unsupported statement "block(s_int=0)beginendblockblk;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1842.vhd -l tc1842.vhd.log
@@ -16683,24 +16672,21 @@ Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocach
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1846.vhd -l tc1846.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1846.vhd:47:5: Unsupported statement "block(s_int=0)signals_int2:small_int:=TESTING;beginendblo...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1847.vhd -l tc1847.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1847.vhd:51:5: Unsupported statement "block(s_int=0)signaltmp:small_int:=lop;beginendblockb;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1848.vhd -l tc1848.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1848.vhd:50:6: Unsupported statement "block(s_int=0)signaltmp:small_int:=sig;beginendblockb;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1849.vhd -l tc1849.vhd.log
@@ -16716,10 +16702,9 @@ Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocach
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1850.vhd -l tc1850.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1850.vhd:37:5: Unsupported statement "block(s_int=0)typebyteisrangebto3;beginendblockb;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1851.vhd -l tc1851.vhd.log
@@ -16735,31 +16720,27 @@ Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocach
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1853.vhd -l tc1853.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1853.vhd:37:5: Unsupported statement "block(sma_int=ch0701_p00801_44_arch)beginendblockb;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1854.vhd -l tc1854.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1854.vhd:37:5: Unsupported statement "block(sma_int=b)beginendblockb;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1855.vhd -l tc1855.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1855.vhd:46:5: Unsupported statement "block(sma_int=TESTING)beginendblockb;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1856.vhd -l tc1856.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1856.vhd:39:5: Unsupported statement "block(sma_int=sig)beginendblockb;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1857.vhd -l tc1857.vhd.log
@@ -16769,10 +16750,9 @@ Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocach
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1858.vhd -l tc1858.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1858.vhd:41:8: Unsupported statement "block(s_int=0)beginendblockblk;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1859.vhd -l tc1859.vhd.log
@@ -16806,10 +16786,9 @@ Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocach
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1863.vhd -l tc1863.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1863.vhd:41:8: Unsupported statement "block(s_int=0)begins_int<=obus'right(blk)after5ns;endbloc...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1864.vhd -l tc1864.vhd.log
@@ -16837,10 +16816,9 @@ Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocach
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1868.vhd -l tc1868.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1868.vhd:41:8: Unsupported statement "block(s_int=0)beginwithblkselectobus(0)<=5after5nswhentru...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1869.vhd -l tc1869.vhd.log
@@ -16862,10 +16840,9 @@ Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocach
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1872.vhd -l tc1872.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1872.vhd:39:8: Unsupported statement "block(s_int=0)functionvaluereturnsmall_intisvariabletmp:s...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1873.vhd -l tc1873.vhd.log
@@ -16875,10 +16852,9 @@ Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocach
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1874.vhd -l tc1874.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1874.vhd:41:6: Unsupported statement "block(s_int=0)functionvaluereturnsmall_intisvariabletmp:s...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1875.vhd -l tc1875.vhd.log
@@ -16888,10 +16864,9 @@ Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocach
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1876.vhd -l tc1876.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1876.vhd:38:8: Unsupported statement "block(s_int=0)beginendblockblk;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1877.vhd -l tc1877.vhd.log
@@ -16913,10 +16888,9 @@ Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocach
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1880.vhd -l tc1880.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1880.vhd:38:8: Unsupported statement "block(s_int=0)beginendblockblk;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1881.vhd -l tc1881.vhd.log
@@ -16938,10 +16912,9 @@ Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocach
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1884.vhd -l tc1884.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1884.vhd:41:8: Unsupported statement "block(s_int=0)beginendblockblk;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1885.vhd -l tc1885.vhd.log
@@ -16969,10 +16942,9 @@ Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocach
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1889.vhd -l tc1889.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1889.vhd:41:8: Unsupported statement "block(s_int=0)beginendblockblk;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc189.vhd -l tc189.vhd.log
@@ -17007,10 +16979,9 @@ Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocach
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1894.vhd -l tc1894.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1894.vhd:40:8: Unsupported statement "block(s_int=0)beginendblockblk;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1895.vhd -l tc1895.vhd.log
@@ -17032,17 +17003,15 @@ Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocach
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1898.vhd -l tc1898.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1898.vhd:68:5: Unsupported statement "block(s_int=0)signalbool:boolean:=false;functionvalueretu...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1899.vhd -l tc1899.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1899.vhd:68:5: Unsupported statement "block(s_int=0)signalbool:boolean:=false;functionvalueretu...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc19.vhd -l tc19.vhd.log
@@ -17059,38 +17028,33 @@ Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocach
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1900.vhd -l tc1900.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1900.vhd:59:5: Unsupported statement "block(s_int=0)forc2:testuseentitywork.ch0701_p00801_91_en...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1901.vhd -l tc1901.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1901.vhd:65:5: Unsupported statement "block(s_int=0)signalbool:boolean:=false;functionvalueretu...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1902.vhd -l tc1902.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1902.vhd:65:5: Unsupported statement "block(s_int=0)signalbool:boolean:=false;functionvalueretu...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1903.vhd -l tc1903.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1903.vhd:65:5: Unsupported statement "block(s_int=0)signalbool:boolean:=false;functionvalueretu...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1904.vhd -l tc1904.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1904.vhd:65:5: Unsupported statement "block(s_int=0)signalbool:boolean:=false;functionvalueretu...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1905.vhd -l tc1905.vhd.log
@@ -24267,7 +24231,7 @@ Processing: -cd vhdl-93/clifton-labs/compliant/functional/variable -parse -nocac
 Processed 3784 tests.
 [  FATAL] : 0
 [ SYNTAX] : 979
-[  ERROR] : 583
+[  ERROR] : 547
 [WARNING] : 0
 [   NOTE] : 0
 
