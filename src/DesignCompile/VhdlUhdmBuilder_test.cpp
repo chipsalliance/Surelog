@@ -2805,6 +2805,108 @@ end architecture;
                                               "u.s(3downto2)"}));
 }
 
+TEST(VhdlUhdmBuilder, ConfigurationSpecification) {
+  // for u1 : gate use entity work.inv;  binds the instance to that entity
+  // and architecture, not to an entity of the component's name.
+  constexpr std::string_view kUnits = R"(
+entity inv is
+  port (a : in bit; y : out bit);
+end entity;
+architecture rtl of inv is
+begin
+  y <= not a;
+end architecture;
+entity buf is
+  port (a : in bit; y : out bit);
+end entity;
+architecture one of buf is
+begin
+  y <= a;
+end architecture;
+)";
+  VhdlDesign d(std::vector<std::string_view>{kUnits, R"(
+entity top is
+  port (x : in bit; y1, y2, y4 : out bit);
+end entity;
+architecture rtl of top is
+  component gate is
+    port (a : in bit; y : out bit);
+  end component;
+  for u1 : gate use entity work.inv;
+  for u4 : gate use open;
+  for others : gate use entity work.buf(one);
+begin
+  u1 : gate port map (a => x, y => y1);
+  u2 : gate port map (a => x, y => y2);
+  u4 : gate port map (a => x, y => y4);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = nullptr;
+  for (const module_inst* m : *d.get()->TopModules())
+    if (m->VpiName() == "work@top") top = m;
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Modules(), nullptr);
+  // u4 is unbound: no instance.
+  ASSERT_EQ(top->Modules()->size(), 2u);
+  EXPECT_EQ(top->Modules()->at(0)->VpiDefName(), "work@inv");
+  EXPECT_EQ(top->Modules()->at(1)->VpiDefName(), "work@buf");
+
+  // The binding's own port map renames the component's locals to the
+  // entity's formals; the bound entity is not a top.
+  VhdlDesign m(std::vector<std::string_view>{kUnits, R"(
+entity top is
+  port (x : in bit; y1 : out bit);
+end entity;
+architecture rtl of top is
+  component gate is
+    port (i : in bit; o : out bit);
+  end component;
+  for all : gate use entity work.inv port map (a => i, y => o);
+begin
+  u1 : gate port map (i => x, o => y1);
+end architecture;
+)"});
+  ASSERT_NE(m.get(), nullptr);
+  EXPECT_EQ(m.errors(), 0u);
+  ASSERT_NE(m.get()->TopModules(), nullptr);
+  const module_inst* mtop = nullptr;
+  for (const module_inst* t : *m.get()->TopModules()) {
+    EXPECT_NE(t->VpiName(), "work@inv");
+    if (t->VpiName() == "work@top") mtop = t;
+  }
+  ASSERT_NE(mtop, nullptr);
+  ASSERT_NE(mtop->Modules(), nullptr);
+  ASSERT_EQ(mtop->Modules()->size(), 1u);
+  const module_inst* u1 = mtop->Modules()->at(0);
+  EXPECT_EQ(u1->VpiDefName(), "work@inv");
+  ASSERT_NE(u1->Ports(), nullptr);
+  ASSERT_EQ(u1->Ports()->size(), 2u);
+  for (const port* pt : *u1->Ports()) {
+    ASSERT_NE(pt->High_conn(), nullptr);
+    EXPECT_EQ(pt->High_conn()->VpiName(), pt->VpiName() == "a" ? "x" : "y1");
+  }
+
+  // An expression in the binding's map is reported.
+  VhdlDesign r(std::vector<std::string_view>{kUnits, R"(
+entity top is
+  port (x : in bit; y1 : out bit);
+end entity;
+architecture rtl of top is
+  component gate is
+    port (i : in bit; o : out bit);
+  end component;
+  for all : gate use entity work.inv port map (a => not i, y => o);
+begin
+  u1 : gate port map (i => x, o => y1);
+end architecture;
+)"});
+  ASSERT_NE(r.get(), nullptr);
+  EXPECT_GT(r.errors(), 0u);
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A type generic is not modelled yet: reported, not dropped silently.
   VhdlDesign d(std::vector<std::string_view>{R"(
