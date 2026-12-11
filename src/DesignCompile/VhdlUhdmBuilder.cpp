@@ -2929,13 +2929,66 @@ class VhdlUhdmBuilder::Impl {
     return nullptr;
   }
 
+  // << signal .tb.dut.s : bit >> (LRM 8.7): a hier_path marked
+  // vpiExternalName, with the pathname as written for its name.  Its
+  // elements are the labels in order; `^` (one region up) and `@lib` (a
+  // package pathname) are elements of that name, and g(1) a bit_select.
+  expr* buildExternalName(VP::External_nameContext* en, VScope& sc) {
+    hier_path* hp = loc(s.MakeHier_path(), en);
+    hp->VpiExternalName(true);
+    hp->Path_elems(s.MakeAnyVec());
+    VP::External_pathnameContext* pn = en->external_pathname();
+    hp->VpiName(lower(pn->getText()));
+    auto elem = [&](const std::string& name, Ctx* c) {
+      ref_obj* r = loc(s.MakeRef_obj(), c);
+      r->VpiName(name);
+      r->VpiParent(hp);
+      hp->Path_elems()->push_back(r);
+    };
+    VP::Partial_pathnameContext* pp = nullptr;
+    if (VP::Package_pathnameContext* pk = pn->package_pathname()) {
+      const std::vector<VP::IdentifierContext*> ids = pk->identifier();
+      elem("@" + idOf(ids[0]), ids[0]);
+      for (size_t k = 1; k < ids.size(); k++) elem(idOf(ids[k]), ids[k]);
+    } else if (VP::Absolute_pathnameContext* ap = pn->absolute_pathname()) {
+      pp = ap->partial_pathname();
+    } else if (VP::Relative_pathnameContext* rp = pn->relative_pathname()) {
+      for (antlr4::tree::TerminalNode* up : rp->UP()) elem("^", rp), (void)up;
+      pp = rp->partial_pathname();
+    }
+    if (pp) {
+      for (VP::Pathname_elementContext* pe : pp->pathname_element()) {
+        const std::string name = lower(pe->label()->getText());
+        if (pe->expression() == nullptr) {
+          elem(name, pe);
+          continue;
+        }
+        bit_select* bs = loc(s.MakeBit_select(), pe);
+        bs->VpiName(name);
+        if (expr* idx = buildExpr(pe->expression(), sc)) {
+          idx->VpiParent(bs);
+          bs->VpiIndex(idx);
+        }
+        bs->VpiParent(hp);
+        hp->Path_elems()->push_back(bs);
+      }
+      elem(idOf(pp->identifier()), pp->identifier());
+    }
+    if (typespec* ts = buildSubtype(en->subtype_indication(), sc))
+      hp->Typespec(refTs(ts, hp));
+    return hp;
+  }
+
   expr* buildName(VP::NameContext* n, VScope& sc) {
     if (n == nullptr) return nullptr;
     std::vector<VP::NameContext*> chain;
     nameChain(n, chain);
     VP::Name_literalContext* lit = chain[0]->name_literal();
     if (lit == nullptr) {
-      return unsupportedExpr(n);  // an external name
+      // An external name; a selection of one is not read yet.
+      if (chain.size() == 1 && chain[0]->external_name())
+        return buildExternalName(chain[0]->external_name(), sc);
+      return unsupportedExpr(n);
     }
     if (lit->CHARACTER_LITERAL())
       return charLiteral(lit->CHARACTER_LITERAL()->getText(), lit, sc);

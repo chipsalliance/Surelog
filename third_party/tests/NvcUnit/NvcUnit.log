@@ -544,10 +544,9 @@ Processing: -cd dump -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vhdl2.
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd dump -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vhdl3.vhd -l vhdl3.vhd.log
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/dump/vhdl3.vhd:8:29: Unsupported expression "<<constant.uut.x:integer>>".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd dump -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vhdl4.vhd -l vhdl4.vhd.log
@@ -763,17 +762,15 @@ Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ename1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ename2.vhd -l ename2.vhd.log
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/ename2.vhd:22:28: Unsupported expression "<<constant.ename2.uut.k:integer>>".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ename3.vhd -l ename3.vhd.log
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/ename3.vhd:3:29: Unsupported expression "<<constant.ename3.k:integer>>".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm eval1.vhd -l eval1.vhd.log
@@ -1176,10 +1173,9 @@ Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue7
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue855.vhd -l issue855.vhd.log
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/issue855.vhd:40:17: Unsupported expression "<<signalG.f:bit>>".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue860.vhd -l issue860.vhd.log
@@ -3154,17 +3150,10 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm exten
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm external.vhd -l external.vhd.log
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/external.vhd:10:13: Unsupported expression "<<signalfoo.bar:integer>>".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/external.vhd:11:13: Unsupported expression "<<constantx.y.z:integer>>".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/external.vhd:12:13: Unsupported expression "<<variableaye.bee:integer>>".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/external.vhd:13:13: Unsupported expression "<<constant.x.y.z:integer>>".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/external.vhd:14:13: Unsupported expression "<<constant^.^.foo:integer>>".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/external.vhd:15:13: Unsupported expression "<<constant@work.pack.foo:integer>>".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/external.vhd:16:13: Unsupported expression "<<signalg(0).x(1).baz:integer>>".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/external.vhd:20:8: Unsupported statement "aliassigis<<signali_test.sig:bit_vector(1downto0)>>;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 8
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm func.vhd -l func.vhd.log
@@ -4401,7 +4390,7 @@ Processing: -cd perf -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm dyn_ag
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd perf -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ename.vhd -l ename.vhd.log
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/perf/ename.vhd:10:15: Unsupported expression "<<constant@work.ename.c:integer>>".
+[ERR:UH0725] ${SURELOG_DIR}/third_party/tests/NvcUnit/perf/ename.vhd:10:16: Unresolved hierarchical reference "@work.ename.c".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 1
@@ -4727,25 +4716,14 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm dwlau.v
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ename.vhd -l ename.vhd.log
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/ename.vhd:2:29: Unsupported expression "<<constant.top.foo:integer>>".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/ename.vhd:3:29: Unsupported expression "<<constantfoo.bar:integer>>".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/ename.vhd:12:4: Unsupported statement "aliase1is<<signal.top.foo.bar:bit>>;".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/ename.vhd:13:29: Unsupported expression "<<constantfoo.bar:integer>>".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/ename.vhd:15:32: Unsupported expression "<<signalfoo.bar:integer>>".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/ename.vhd:16:29: Unsupported expression "<<constantfoo.baz:bit>>".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/ename.vhd:23:8: Unsupported expression "<<variablefoo.var:integer>>".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/ename.vhd:24:8: Unsupported statement "<<signal^.x.y:bit>><=force'1';".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/ename.vhd:25:8: Unsupported statement "<<constant.x.y:bit>><=release;".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/ename.vhd:26:15: Unsupported expression "<<constantfoo(<<signala.b:integer>>).bar:integer>>".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/ename.vhd:38:14: Unsupported expression "<<signal^.s:integer>>".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/ename.vhd:39:14: Unsupported expression "<<variable^.s:integer>>".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/ename.vhd:40:14: Unsupported expression "<<constant^.s:integer>>".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/ename.vhd:44:8: Unsupported statement "aliasa1:bitis<<signal.top.foo.bar:bit>>;".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/ename.vhd:48:4: Unsupported expression "<<signal^.foo:bit>>".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/ename.vhd:52:19: Unsupported statement "<<signal.foo.s:integer>>".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 16
+[  ERROR] : 5
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm entity.vhd -l entity.vhd.log
@@ -4984,7 +4962,7 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm interfa
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1010.vhd -l issue1010.vhd.log
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/issue1010.vhd:8:15: Unsupported expression "<<signal.ename_bug.cnt:integer>>".
+[ERR:UH0725] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/issue1010.vhd:8:16: Unresolved hierarchical reference ".ename_bug.cnt".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 1
@@ -5490,10 +5468,9 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue88
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue884.vhd -l issue884.vhd.log
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/issue884.vhd:7:8: Unsupported expression "<<signal.issue884.uut.x:integer>>".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue89.vhd -l issue89.vhd.log
@@ -6533,6 +6510,6 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm table.
 Processed 924 tests.
 [  FATAL] : 0
 [ SYNTAX] : 289
-[  ERROR] : 699
+[  ERROR] : 676
 [WARNING] : 0
 [   NOTE] : 0
