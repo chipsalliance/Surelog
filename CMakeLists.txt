@@ -870,9 +870,30 @@ add_custom_command(
 # The IEEE VHDL packages, compiled once: a design that names an ieee package
 # without its sources restores them from pkg/ieee/ieee.uhdm.
 file(GLOB IEEE_VHDL_SOURCES ${PROJECT_SOURCE_DIR}/third_party/IEEE/ieee/*.vhdl)
+# The generic packages of library ieee (fixed_generic_pkg, float_generic_pkg)
+# and what they need: only an instantiation builds one, with its own actuals,
+# so they are not precompiled but analyzed from their source when a design
+# names one.
+set(IEEE_VHDL_GENERIC_NAMES
+  fixed_float_types.vhdl
+  fixed_generic_pkg.vhdl fixed_generic_pkg-body.vhdl fixed_pkg.vhdl
+  float_generic_pkg.vhdl float_generic_pkg-body.vhdl float_pkg.vhdl)
+set(IEEE_VHDL_GENERIC_OUTPUTS)
+foreach(name ${IEEE_VHDL_GENERIC_NAMES})
+  add_custom_command(
+    OUTPUT  ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/ieee/${name}
+    DEPENDS ${PROJECT_SOURCE_DIR}/third_party/IEEE/ieee/generic/${name}
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/ieee
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+      ${PROJECT_SOURCE_DIR}/third_party/IEEE/ieee/generic/${name}
+      ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/ieee/${name})
+  list(APPEND IEEE_VHDL_GENERIC_OUTPUTS
+    ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/ieee/${name})
+endforeach()
 add_custom_target(PrecompileIEEE DEPENDS
   ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/ieee/ieee.uhdm
-  ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/std/reflection.vhdl)
+  ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/std/reflection.vhdl
+  ${IEEE_VHDL_GENERIC_OUTPUTS})
 # The packages of library std that have no VHDL body (the tool implements
 # them): their declarations, analyzed when a design names one.
 add_custom_command(
