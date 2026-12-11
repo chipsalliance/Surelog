@@ -2480,6 +2480,33 @@ class VhdlUhdmBuilder::Impl {
     return true;
   }
 
+  // pkg.t, lib.pkg.t written where a discrete range is, and parsed as an
+  // expression: the range of that subtype (`arr_t(work.pkg.idx_t)`).
+  bool selectedTypeRange(VP::NameContext* n, VScope& sc, Ctx* c,
+                         std::vector<range*>& out) {
+    std::vector<VP::NameContext*> chain;
+    nameChain(n, chain);
+    if (chain.size() < 2 || chain[0]->name_literal() == nullptr ||
+        chain[0]->name_literal()->identifier() == nullptr)
+      return false;
+    for (VP::NameContext* part : chain)
+      if (part != chain[0] && part->suffix() == nullptr) return false;
+    std::string id;
+    const std::vector<Sym>* syms = nullptr;
+    if (resolveBase(chain, sc, id, syms) != chain.size() || syms == nullptr)
+      return false;
+    for (const Sym& sy : *syms) {
+      if (sy.kind != Sym::Type) continue;
+      if (sy.subRange) {
+        out.push_back(makeRange(dup(sy.subRange->Left_expr()),
+                                dup(sy.subRange->Right_expr()), c));
+        return true;
+      }
+      return sy.ts != nullptr && typeMarkRange(id, sy.ts, sc, c, out);
+    }
+    return false;
+  }
+
   // The same for a subtype indication: `character range 'a' to 'd'`.
   bool subtypeRange(VP::Subtype_indicationContext* si, VScope& sc, Ctx* c,
                     std::vector<range*>& out) {
@@ -2745,6 +2772,8 @@ class VhdlUhdmBuilder::Impl {
               }
               if (typeMarkRange(mark, its, sc, ae, ranges)) continue;
             }
+            if (an && !isAttr && selectedTypeRange(an, sc, ae, ranges))
+              continue;
             // T(open)(...), std_logic_vector(open): this level is not
             // constrained.
             const logic_typespec* lv = any_cast<logic_typespec*>(base);
@@ -2843,7 +2872,9 @@ class VhdlUhdmBuilder::Impl {
                                 true, dim);
       if (id->subtype_indication() != nullptr)
         return subtypeRange(id->subtype_indication(), sc, c, out);
-      if (an == nullptr || an->name_literal() == nullptr) return false;
+      if (an == nullptr) return false;
+      if (an->name_literal() == nullptr)
+        return selectedTypeRange(an, sc, c, out);
       // The type mark read as an expression.
       const std::string mark = idOf(an->name_literal());
       typespec* its = nullptr;
@@ -4057,8 +4088,12 @@ class VhdlUhdmBuilder::Impl {
         if (sit != p->scope.syms.end()) syms = &sit->second;
         break;
       }
-      if (library.empty() && isLibrary(libraryName(id, sc)))
+      if (library.empty() && isLibrary(libraryName(id, sc))) {
         library = libraryName(id, sc);
+        // work: the library the unit is analyzed into (LRM 13.2).
+        if (library == "work" && !m_unitLibrary.empty())
+          library = m_unitLibrary;
+      }
       id = next;  // past a library name: keep going
       i++;
       syms = sc.findAll(id);
@@ -17841,8 +17876,9 @@ class VhdlUhdmBuilder::Impl {
     nameChain(pd->name(), chain);
     const std::string head =
         chain.empty() ? "" : libraryName(typeMarkName(chain.front()), sc);
-    const std::string library =
+    std::string library =
         chain.size() > 1 && isLibrary(head) ? head : std::string();
+    if (library == "work" && !m_unitLibrary.empty()) library = m_unitLibrary;
     PackageInfo* g = findPackage(library, typeMarkName(pd->name()));
     // Null too for a generic package being built further up (its own
     // formal names it again, `package n is generic (package g is new n
@@ -17888,8 +17924,11 @@ class VhdlUhdmBuilder::Impl {
     std::vector<VP::NameContext*> chain;
     nameChain(p.inst->name(), chain);
     const std::string head = chain.empty() ? "" : typeMarkName(chain.front());
-    const std::string library =
+    std::string library =
         chain.size() > 1 && isLibrary(head) ? head : std::string();
+    // work is the library the instance is analyzed into (LRM 13.2):
+    // `package x is new work.g` analyzed into osvvm names osvvm.g.
+    if (library == "work") library = p.library;
     PackageInfo* g = nullptr;
     // A generic package declared where the instance is.
     if (p.instScope && chain.size() == 1)

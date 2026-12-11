@@ -12820,4 +12820,104 @@ end package body;
   EXPECT_EQ(byCaller["first"], std::vector<std::string>{"q.character"});
 }
 
+// A generic package instantiated as a library unit of another library than
+// work, `package g_bool is new work.g ...` analyzed into mylib: work is
+// mylib there (LRM 13.2), and the instance declares g's protected type
+// with T bound (OSVVM's SetGetBoundedPkg_Instances).  So is a selected
+// name `work.rb.small_t` written as an index constraint (OSVVM's
+// CovBinType(work.RandomBasePkg.NULL_RANGE_TYPE)).
+TEST(VhdlUhdmBuilder, LibraryUnitsNameTheirLibraryWork) {
+  VhdlDesign d({{"mylib/g.vhd", R"(
+package g is
+  generic (
+    type T;
+    init : T
+  );
+  type PType is protected
+    procedure Set(A : T);
+    impure function Get return T;
+  end protected PType;
+end package;
+package body g is
+  type PType is protected body
+    variable v : T := init;
+    procedure Set(A : T) is
+    begin
+      v := A;
+    end procedure;
+    impure function Get return T is
+    begin
+      return v;
+    end function;
+  end protected body PType;
+end package body;
+)"},
+                {"mylib/i.vhd", R"(
+package g_bool is new work.g
+  generic map (
+    T    => boolean,
+    init => false
+  );
+)"},
+                {"mylib/rb.vhd", R"(
+package rb is
+  constant NULL_STRING : string := "";
+  subtype NULL_RANGE_T is integer range NULL_STRING'range;
+  subtype SMALL_T is integer range 0 to 2;
+end package;
+)"},
+                {"mylib/c.vhd", R"(
+package c is
+  type rec_t is record
+    a : integer;
+    b : integer;
+  end record;
+  type arr_t is array (natural range <>) of rec_t;
+  constant NONE  : arr_t(work.rb.NULL_RANGE_T) := (others => (a => 1, b => 2));
+  constant THREE : arr_t(work.rb.SMALL_T) := (others => (a => 1, b => 2));
+end package;
+)"},
+                {"top.vhd", R"(
+library mylib;
+use mylib.g_bool.all;
+entity top is
+  port (o : out boolean; n : out natural);
+end entity;
+architecture a of top is
+  shared variable flag : PType;
+begin
+  process
+  begin
+    flag.Set(true);
+    o <= flag.Get;
+    n <= mylib.c.THREE'length + mylib.c.NONE'length;
+    wait;
+  end process;
+end architecture;
+)"}},
+               "library mylib mylib/*.vhd;\n");
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const package* inst = findNamed<package>(d.get()->AllPackages(), "g_bool");
+  ASSERT_NE(inst, nullptr);
+  EXPECT_EQ(inst->VpiLibrary(), "mylib");
+  const package* c = findNamed<package>(d.get()->AllPackages(), "c");
+  ASSERT_NE(c, nullptr);
+  ASSERT_NE(c->Parameters(), nullptr);
+  auto bounds = [&](std::string_view name) {
+    const parameter* pm = findNamed<parameter>(c->Parameters(), name);
+    const array_typespec* at =
+        pm && pm->Typespec()
+            ? any_cast<const array_typespec*>(pm->Typespec()->Actual_typespec())
+            : nullptr;
+    if (at == nullptr || at->Ranges() == nullptr || at->Ranges()->size() != 1)
+      return std::pair<int64_t, int64_t>{-1, -1};
+    return std::pair<int64_t, int64_t>{
+        constValue(at->Ranges()->at(0)->Left_expr()),
+        constValue(at->Ranges()->at(0)->Right_expr())};
+  };
+  EXPECT_EQ(bounds("three"), (std::pair<int64_t, int64_t>{0, 2}));
+  EXPECT_EQ(bounds("none"), (std::pair<int64_t, int64_t>{1, 0}));
+}
+
 }  // namespace SURELOG
