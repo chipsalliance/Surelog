@@ -4639,6 +4639,11 @@ end architecture;
 
 // An architecture in another file than its entity: what it declares, and
 // what is reported in it, is located in its own file.
+
+// alias s is to_string [integer return string]: the subprogram of that
+// profile.  One nothing declares is a predefined operation, and a call of
+// the alias a call of it by name; a declared one is the overload the
+// signature tells apart.
 TEST(VhdlUhdmBuilder, ArchitectureInAnotherFileIsLocatedThere) {
   VhdlDesign d({{"ent.vhd", R"(
 entity top is
@@ -5056,6 +5061,349 @@ end architecture;
   ASSERT_NE(bt, nullptr);
   ASSERT_NE(bt->Ranges(), nullptr);
   EXPECT_EQ(constValue(bt->Ranges()->at(0)->Left_expr()), 3);
+}
+
+TEST(VhdlUhdmBuilder, AliasOfSubprogramWithSignature) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+  port (a : in integer; y, z : out integer);
+end entity;
+architecture rtl of top is
+  function f(x : integer) return integer is
+  begin
+    return x + 1;
+  end function;
+  function f(x : boolean) return integer is
+  begin
+    return 0;
+  end function;
+  alias fi is f [integer return integer];
+  alias fb is f [boolean return integer];
+  alias s is to_string [integer return string];
+  alias mx is maximum [integer, integer return integer];
+begin
+  y <= fi(a) + fb(true);
+  z <= mx(a, 3);
+  process
+  begin
+    report s(a);
+    wait;
+  end process;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  ASSERT_NE(m->Cont_assigns(), nullptr);
+  ASSERT_EQ(m->Cont_assigns()->size(), 2u);
+  const operation* sum =
+      any_cast<const operation*>(m->Cont_assigns()->at(0)->Rhs());
+  ASSERT_NE(sum, nullptr);
+  ASSERT_EQ(sum->Operands()->size(), 2u);
+  const func_call* c0 = any_cast<const func_call*>(sum->Operands()->at(0));
+  const func_call* c1 = any_cast<const func_call*>(sum->Operands()->at(1));
+  ASSERT_NE(c0, nullptr);
+  ASSERT_NE(c1, nullptr);
+  // Each alias is bound to the overload of its signature.
+  ASSERT_NE(c0->Function(), nullptr);
+  ASSERT_NE(c1->Function(), nullptr);
+  EXPECT_NE(c0->Function(), c1->Function());
+  auto formalType = [](const func_call* c) -> std::string {
+    const function* f = c->Function();
+    if (f->Io_decls() == nullptr || f->Io_decls()->empty()) return "";
+    const ref_typespec* rt = f->Io_decls()->at(0)->Typespec();
+    return rt && rt->Actual_typespec()
+               ? std::string(rt->Actual_typespec()->VpiName())
+               : "";
+  };
+  EXPECT_EQ(formalType(c0), "integer");
+  EXPECT_EQ(formalType(c1), "boolean");
+  // The predefined operation, called by its own name.
+  const func_call* mx =
+      any_cast<const func_call*>(m->Cont_assigns()->at(1)->Rhs());
+  ASSERT_NE(mx, nullptr);
+  EXPECT_EQ(mx->VpiName(), "maximum");
+  EXPECT_EQ(mx->Function(), nullptr);
+  ASSERT_NE(mx->Tf_call_args(), nullptr);
+  EXPECT_EQ(mx->Tf_call_args()->size(), 2u);
+}
+
+// alias y : bit_vector(1 to 4) is x: the object under other bounds.  An
+// element of the alias is the element of the object at the same position
+// from the left; so is a slice of an alias of a slice.
+TEST(VhdlUhdmBuilder, AliasUnderOtherBounds) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+  port (x : in bit_vector(3 downto 0); i : in bit_vector(7 downto 0);
+        a, b, c : out bit; e, w : out bit_vector(1 downto 0);
+        f : out bit_vector(3 downto 0));
+end entity;
+architecture rtl of top is
+  alias y : bit_vector(1 to 4) is x;
+  alias i_alias : bit_vector(7 downto 2) is i(6 downto 1);
+  alias lower : bit_vector(3 downto 0) is i_alias(6 downto 3);
+begin
+  a <= y(1);
+  e <= y(2 to 3);
+  f <= y;
+  b <= lower(0);
+  w <= lower(3 downto 2);
+  c <= i_alias(7);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  ASSERT_NE(m->Cont_assigns(), nullptr);
+  ASSERT_EQ(m->Cont_assigns()->size(), 6u);
+  auto sel = [](const any* e) -> std::string {
+    if (const part_select* ps = any_cast<const part_select*>(e))
+      return StrCat(ps->VpiName(), "[", constValue(ps->Left_range()), ":",
+                    constValue(ps->Right_range()), "]");
+    if (const bit_select* bs = any_cast<const bit_select*>(e))
+      return StrCat(bs->VpiName(), "[", constValue(bs->VpiIndex()), "]");
+    if (const ref_obj* r = any_cast<const ref_obj*>(e))
+      return std::string(r->VpiName());
+    return "?";
+  };
+  EXPECT_EQ(sel(m->Cont_assigns()->at(0)->Rhs()), "x[3]");
+  EXPECT_EQ(sel(m->Cont_assigns()->at(1)->Rhs()), "x[2:1]");
+  EXPECT_EQ(sel(m->Cont_assigns()->at(2)->Rhs()), "x");
+  // lower is i_alias(6 downto 3), which is i(5 downto 2).
+  EXPECT_EQ(sel(m->Cont_assigns()->at(3)->Rhs()), "i[2]");
+  EXPECT_EQ(sel(m->Cont_assigns()->at(4)->Rhs()), "i[5:4]");
+  EXPECT_EQ(sel(m->Cont_assigns()->at(5)->Rhs()), "i[6]");
+
+  // Bounds of another length are not the object's.
+  VhdlDesign bad(std::vector<std::string_view>{R"(
+entity top is
+  port (x : in bit_vector(3 downto 0); a : out bit);
+end entity;
+architecture rtl of top is
+  alias y : bit_vector(1 to 5) is x;
+begin
+  a <= y(1);
+end architecture;
+)"});
+  ASSERT_NE(bad.get(), nullptr);
+  EXPECT_GT(bad.errors(), 0u);
+}
+
+// alias elem_t is ram_t'element: the subtype the attribute denotes; and
+// alias p is pkg: the package under another name.
+TEST(VhdlUhdmBuilder, AliasOfTypeAttributeAndPackage) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package pkg is
+  constant WIDTH : natural := 5;
+  type ram_t is array (0 to 3) of bit_vector(7 downto 0);
+end package;
+)",
+                                             R"(
+use work.pkg.all;
+entity top is
+  port (a : in bit_vector(7 downto 0); y : out bit_vector(7 downto 0);
+        z : out bit_vector(4 downto 0));
+end entity;
+architecture rtl of top is
+  alias elem_t is ram_t'element;
+  alias p is work.pkg;
+  signal e : elem_t;
+  signal w : bit_vector(p.WIDTH - 1 downto 0);
+begin
+  e <= a;
+  y <= e;
+  z <= w;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  auto width = [&](std::string_view name) -> int64_t {
+    const net* n = findNamed<net>(m->Nets(), name);
+    const typespec* ts =
+        (n && n->Typespec()) ? n->Typespec()->Actual_typespec() : nullptr;
+    const bit_typespec* bt = any_cast<const bit_typespec*>(ts);
+    if (bt == nullptr || bt->Ranges() == nullptr || bt->Ranges()->empty())
+      return -1;
+    const range* r = bt->Ranges()->front();
+    return constValue(r->Left_expr()) - constValue(r->Right_expr()) + 1;
+  };
+  EXPECT_EQ(width("e"), 8);
+  EXPECT_EQ(width("w"), 5);
+}
+
+// A formal associated piece by piece may select deeper than one level:
+// the pieces of one element are assembled first, then the elements.
+TEST(VhdlUhdmBuilder, NestedPartialPortAssociation) {
+  constexpr std::string_view kPkg = R"(
+package pkg is
+  type my_rec is record
+    adr : bit_vector(7 downto 0);
+    en : bit;
+  end record;
+  type vec2 is array (1 to 2) of bit_vector(3 downto 0);
+end package;
+)";
+  constexpr std::string_view kLeaf = R"(
+use work.pkg.all;
+entity leaf is
+  port (v : in my_rec; m : in vec2; o : out bit);
+end entity;
+architecture rtl of leaf is
+begin
+  o <= v.en and m(1)(0);
+end architecture;
+)";
+  auto top = [](std::string_view map) {
+    return StrCat(R"(
+use work.pkg.all;
+entity top is
+  port (s : in bit_vector(7 downto 0); t : in bit_vector(3 downto 0);
+        b : in bit; o : out bit);
+end entity;
+architecture rtl of top is
+begin
+  u0 : entity work.leaf port map ()",
+                  map, R"();
+end architecture;
+)");
+  };
+  const std::string good =
+      top("v.adr(3 downto 0) => s(3 downto 0), v.en => b, "
+          "v.adr(7 downto 4) => s(7 downto 4), "
+          "m(2) => t, m(1)(3 downto 2) => t(3 downto 2), "
+          "m(1)(1 downto 0) => t(1 downto 0), o => o");
+  VhdlDesign d(std::vector<std::string_view>{kPkg, kLeaf, good});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* u0 = d.get()->TopModules()->at(0)->Modules()->at(0);
+  auto leafText = [](const any* o) -> std::string {
+    if (const part_select* ps = any_cast<const part_select*>(o))
+      return StrCat(ps->VpiName(), "[", constValue(ps->Left_range()), ":",
+                    constValue(ps->Right_range()), "]");
+    return std::string(o->VpiName());
+  };
+  std::function<std::string(const any*)> shape = [&](const any* o) {
+    const operation* op = any_cast<const operation*>(o);
+    if (op == nullptr) return leafText(o);
+    std::string out = op->VpiOpType() == vpiConcatOp ? "{" : "'{";
+    for (const any* x : *op->Operands()) out += shape(x) + " ";
+    return out + "}";
+  };
+  const port* v = findNamed<port>(u0->Ports(), "v");
+  ASSERT_NE(v, nullptr);
+  ASSERT_NE(v->High_conn(), nullptr);
+  // The record's elements in order, adr from its left bound.
+  EXPECT_EQ(shape(v->High_conn()), "{{s[7:4] s[3:0] } b }");
+  const port* m = findNamed<port>(u0->Ports(), "m");
+  ASSERT_NE(m, nullptr);
+  ASSERT_NE(m->High_conn(), nullptr);
+  EXPECT_EQ(shape(m->High_conn()), "'{{t[3:2] t[1:0] } t }");
+
+  // Bits 1 downto 0 of v.adr are left out: not a whole port.
+  const std::string gap =
+      top("v.adr(3 downto 2) => s(3 downto 2), v.en => b, "
+          "v.adr(7 downto 4) => s(7 downto 4), m => (t, t), o => o");
+  VhdlDesign g(std::vector<std::string_view>{kPkg, kLeaf, gap});
+  ASSERT_NE(g.get(), nullptr);
+  EXPECT_GT(g.errors(), 0u);
+}
+
+// A call of a pure function on integers with static arguments is static:
+// the constant it initializes decides generates and ranges.  A function
+// the interpreter cannot follow leaves the constant unfolded.
+TEST(VhdlUhdmBuilder, ConstantFunctionCallFolds) {
+  auto design = [](std::string_view fn) {
+    return StrCat(R"(
+entity top is
+  generic (N : positive := 9);
+  port (a : in bit_vector(15 downto 0); y : out bit_vector(15 downto 0));
+end entity;
+architecture rtl of top is
+)",
+                  fn, R"(
+  constant LEVELS : natural := log2ceil(N);
+  constant WIDE : boolean := boolean(LEVELS > 3);
+begin
+  w : if WIDE generate
+    y(14) <= a(14);
+  end generate;
+  g : for i in 0 to LEVELS - 1 generate
+    y(i) <= a(i);
+  end generate;
+  h : if LEVELS = 4 generate
+    y(15) <= a(15);
+  end generate;
+end architecture;
+)");
+  };
+  const std::string good = design(R"(
+  function double(x : natural) return natural is
+  begin
+    return x * 2;
+  end function;
+  function log2ceil(arg : positive) return natural is
+    variable tmp : positive := 1;
+    variable log : natural := 0;
+  begin
+    if arg = 1 then
+      return 0;
+    end if;
+    while arg > tmp loop
+      tmp := double(tmp);
+      log := log + 1;
+    end loop;
+    for k in 1 to 3 loop
+      next when k = 2;
+      exit when k = 3;
+    end loop;
+    return log;
+  end function;
+)");
+  VhdlDesign d(std::vector<std::string_view>{good});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Gen_scope_arrays(), nullptr);
+  // log2ceil(9) = 4: w, g[0..3] and h.
+  ASSERT_EQ(top->Gen_scope_arrays()->size(), 6u);
+  EXPECT_EQ(top->Gen_scope_arrays()->at(0)->VpiName(), "w");
+  EXPECT_EQ(top->Gen_scope_arrays()->at(4)->VpiName(), "g[3]");
+  EXPECT_EQ(top->Gen_scope_arrays()->at(5)->VpiName(), "h");
+
+  // An impure function is not static: the generates stay undecided.
+  const std::string impure = design(R"(
+  impure function log2ceil(arg : positive) return natural is
+  begin
+    return 4;
+  end function;
+)");
+  VhdlDesign u(std::vector<std::string_view>{impure});
+  ASSERT_NE(u.get(), nullptr);
+  EXPECT_GT(u.errors(), 0u);
+
+  // Neither is one that never returns: the interpretation is bounded.
+  const std::string endless = design(R"(
+  function log2ceil(arg : positive) return natural is
+    variable n : natural := 0;
+  begin
+    while true loop
+      n := 1 - n;
+    end loop;
+    return n;
+  end function;
+)");
+  VhdlDesign e(std::vector<std::string_view>{endless});
+  ASSERT_NE(e.get(), nullptr);
+  EXPECT_GT(e.errors(), 0u);
 }
 
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
