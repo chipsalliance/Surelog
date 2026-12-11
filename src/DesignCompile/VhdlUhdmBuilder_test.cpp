@@ -5397,7 +5397,10 @@ end architecture;
   EXPECT_EQ(top->Gen_scope_arrays()->at(4)->VpiName(), "g[3]");
   EXPECT_EQ(top->Gen_scope_arrays()->at(5)->VpiName(), "h");
 
-  // An impure function is not static: the generates stay undecided.
+  // An impure function computing from constants alone is evaluated too:
+  // the constant it initializes is globally static (LRM 9.4.3), whatever
+  // its initial value.  (One reading a shared variable stays unfolded:
+  // ImpureFunctionOfConstantsFolds.)
   const std::string impure = design(R"(
   impure function log2ceil(arg : positive) return natural is
   begin
@@ -5406,7 +5409,10 @@ end architecture;
 )");
   VhdlDesign u(std::vector<std::string_view>{impure});
   ASSERT_NE(u.get(), nullptr);
-  EXPECT_GT(u.errors(), 0u);
+  EXPECT_EQ(u.errors(), 0u);
+  ASSERT_NE(u.get()->TopModules(), nullptr);
+  ASSERT_NE(u.get()->TopModules()->at(0)->Gen_scope_arrays(), nullptr);
+  EXPECT_EQ(u.get()->TopModules()->at(0)->Gen_scope_arrays()->size(), 6u);
 
   // Neither is one that never returns: the interpretation is bounded.
   const std::string endless = design(R"(
@@ -5735,10 +5741,10 @@ begin
   end process;
 end architecture;
 )"});
-  // The guarded assignment to a bus that has a driver of another kind (see
-  // GuardedAssignmentToResolvedBus), and the disconnection of a signal that
-  // is not guarded.
-  EXPECT_EQ(bad.errors(), 2u);
+  // The disconnection of a signal that is not guarded.  (The process is a
+  // driver of the bus that is never disconnected: see
+  // ResolvedBusWithProcessDriver.)
+  EXPECT_EQ(bad.errors(), 1u);
 }
 
 // An unconstrained port takes the index range of its actual: the
@@ -10374,10 +10380,6 @@ package body pk is
     z := z + 1;
     return 3;
   end function;
-  impure function imp return natural is
-  begin
-    return 3;
-  end function;
   function badcase(n : natural) return natural is
     subtype s3 is natural range 0 to 3;
     variable x : s3 := 1;
@@ -10417,7 +10419,6 @@ architecture a of top is
   constant k_noret : natural := noret(3);
   constant k_divz : natural := divz;
   constant k_ovf : natural := ovf;
-  constant k_imp : natural := imp;
   constant k_badcase : natural := badcase(1);
   constant k_sl : natural := sl;
   constant k_lg : natural := lg'left;
@@ -10479,10 +10480,6 @@ begin
   end generate;
   n_k_ovf : if k_ovf /= 0 generate
   end generate;
-  g_k_imp : if k_imp = 0 generate
-  end generate;
-  n_k_imp : if k_imp /= 0 generate
-  end generate;
   g_k_badcase : if k_badcase = 0 generate
   end generate;
   n_k_badcase : if k_badcase /= 0 generate
@@ -10505,8 +10502,8 @@ end architecture;
   ASSERT_NE(d.get(), nullptr);
   ASSERT_NE(d.get()->TopModules(), nullptr);
   const module_inst* top = d.get()->TopModules()->at(0);
-  // One error for each of the 38 generates, and no scope.
-  EXPECT_EQ(d.errors(), 38u);
+  // One error for each of the 36 generates, and no scope.
+  EXPECT_EQ(d.errors(), 36u);
   EXPECT_EQ(top->Gen_scope_arrays(), nullptr);
 }
 
@@ -11148,6 +11145,251 @@ end architecture;
 )"});
   ASSERT_NE(d.get(), nullptr);
   EXPECT_GT(d.errors(), 0);
+}
+
+// A generic of a component the instance leaves unassociated has the
+// default the component declares, and the entity bound to the component
+// takes it (LRM 6.5.6.2, 7.3.3): the entity's generic needs no default of
+// its own, and the generate that reads it is decided.
+TEST(VhdlUhdmBuilder, ComponentGenericDefaultReachesEntity) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity addern is
+  generic (n : integer);
+  port (a : in bit_vector(n - 1 downto 0); y : out bit_vector(n - 1 downto 0));
+end entity;
+architecture rtl of addern is
+begin
+  g : for i in 0 to n - 1 generate
+    y(i) <= a(i);
+  end generate;
+end architecture;
+entity top is
+end entity;
+architecture rtl of top is
+  component add4
+    generic (n : integer := 4);
+    port (a : in bit_vector(n - 1 downto 0); y : out bit_vector(n - 1 downto 0));
+  end component;
+  component addern
+    generic (n : integer := 3);
+    port (a : in bit_vector(n - 1 downto 0); y : out bit_vector(n - 1 downto 0));
+  end component;
+  for all : add4 use entity work.addern;
+  signal a4, y4 : bit_vector(3 downto 0);
+  signal a3, y3 : bit_vector(2 downto 0);
+  signal a2, y2 : bit_vector(1 downto 0);
+begin
+  u4 : add4 port map (a => a4, y => y4);
+  u3 : addern port map (a => a3, y => y3);
+  u2 : add4 generic map (n => 2) port map (a => a2, y => y2);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Modules(), nullptr);
+  for (const auto& [label, n] : std::vector<std::pair<std::string, int64_t>>{
+           {"u4", 4}, {"u3", 3}, {"u2", 2}}) {
+    const module_inst* u = nullptr;
+    for (const module_inst* m : *top->Modules())
+      if (m->VpiName() == label) u = m;
+    ASSERT_NE(u, nullptr) << label;
+    EXPECT_EQ(paramValue(u, "n"), n) << label;
+    ASSERT_NE(u->Gen_scope_arrays(), nullptr) << label;
+    EXPECT_EQ(static_cast<int64_t>(u->Gen_scope_arrays()->size()), n) << label;
+  }
+}
+
+// An impure function is evaluated for a constant when what it computes
+// needs nothing but constants (`return s'length`).  One that reads a
+// shared variable has no value at elaboration here: its generate is still
+// reported, not decided.
+TEST(VhdlUhdmBuilder, ImpureFunctionOfConstantsFolds) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+end entity;
+architecture rtl of top is
+  signal s : bit_vector(2 downto 0);
+  impure function get_limit return integer is
+  begin
+    return s'length;
+  end function;
+  constant limit : integer := get_limit;
+begin
+  g : for i in 1 to limit generate
+  end generate;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Gen_scope_arrays(), nullptr);
+  EXPECT_EQ(top->Gen_scope_arrays()->size(), 3u);
+
+  VhdlDesign shared(std::vector<std::string_view>{R"(
+entity top is
+end entity;
+architecture rtl of top is
+  shared variable counter : natural := 0;
+  impure function get_id return natural is
+  begin
+    counter := counter + 1;
+    return counter;
+  end function;
+  constant id : natural := get_id;
+begin
+  g : if id = 1 generate
+  end generate;
+end architecture;
+)"});
+  ASSERT_NE(shared.get(), nullptr);
+  EXPECT_EQ(shared.errors(), 1u);
+}
+
+// A real constant of a precompiled package (ieee.math_real's MATH_PI)
+// has its value: an expression over it is static.
+TEST(VhdlUhdmBuilder, PrecompiledRealConstantHasValue) {
+  const fs::path ieee =
+      FileSystem::getProgramPath().parent_path() / "pkg" / "ieee" / "ieee.uhdm";
+  if (!fs::exists(ieee)) GTEST_SKIP() << "no " << ieee << " (PrecompileIEEE)";
+  VhdlDesign::Options options;
+  options.precompiledLibrary = "ieee";
+  options.precompiledUhdm = ieee;
+  options.args.emplace_back("-elabuhdm");
+  VhdlDesign d({{"top.vhd", R"(
+library ieee;
+use ieee.math_real.all;
+entity top is
+end entity;
+architecture rtl of top is
+  function approx (x, y : real) return boolean is
+  begin
+    return abs(x - y) < 0.001;
+  end function;
+begin
+  g_pi : if approx(MATH_PI, 3.14159) generate
+  end generate;
+  g_sin : if approx(sin(MATH_PI), 1.0) generate
+  end generate;
+end architecture;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Gen_scope_arrays(), nullptr);
+  ASSERT_EQ(top->Gen_scope_arrays()->size(), 1u);
+  EXPECT_EQ(top->Gen_scope_arrays()->at(0)->VpiName(), "g_pi");
+}
+
+// A resolved bus declared in the entity, guarded by a signal `guard` the
+// entity declares, and driven also by a process: the process drives a net
+// of its own, a driver that is never disconnected, so every set of
+// connected drivers includes it.
+TEST(VhdlUhdmBuilder, ResolvedBusWithProcessDriver) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+  function resfunc (s : bit_vector) return bit is
+  begin
+    for i in s'range loop
+      if s(i) = '1' then
+        return '1';
+      end if;
+    end loop;
+    return '0';
+  end function;
+  subtype rbit is resfunc bit;
+  signal sig : rbit bus;
+  signal guard : boolean := false;
+end entity;
+architecture rtl of top is
+begin
+  l1 : block
+  begin
+    sig <= guarded '1';
+  end block;
+  p : process
+  begin
+    guard <= true;
+    wait on sig;
+    sig <= '0' after 10 ns;
+    wait;
+  end process;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  // The process's driver, and the assignment the process makes to it.
+  EXPECT_NE(findNamed<net>(top->Nets(), "sig__driver1"), nullptr);
+  const gen_scope_array* ga =
+      findNamed<gen_scope_array>(top->Gen_scope_arrays(), "l1");
+  ASSERT_NE(ga, nullptr);
+  EXPECT_NE(findNamed<net>(ga->Gen_scopes()->at(0)->Nets(), "sig__driver0"),
+            nullptr);
+  // The resolution: resfunc((d0, d1)) under the entity's guard, else
+  // resfunc((d1)) -- the process's driver is always connected.
+  ASSERT_NE(top->Process(), nullptr);
+  const if_else* ie = nullptr;
+  std::vector<std::string> sets;
+  std::string target;
+  for (const process_stmt* p : *top->Process()) {
+    const always* al = any_cast<const always*>(p);
+    if (al != nullptr) ie = any_cast<const if_else*>(al->Stmt());
+    if (ie != nullptr) break;
+  }
+  ASSERT_NE(ie, nullptr);
+  const ref_obj* g = any_cast<const ref_obj*>(ie->VpiCondition());
+  ASSERT_NE(g, nullptr);
+  EXPECT_EQ(g->VpiFullName(), "work@top.guard");
+  for (const any* st : {ie->VpiStmt(), ie->VpiElseStmt()}) {
+    const assignment* as = any_cast<const assignment*>(st);
+    ASSERT_NE(as, nullptr);
+    target = std::string(as->Lhs()->VpiName());
+    const func_call* fc = any_cast<const func_call*>(as->Rhs());
+    ASSERT_NE(fc, nullptr);
+    const operation* op = any_cast<const operation*>(fc->Tf_call_args()->at(0));
+    ASSERT_NE(op, nullptr);
+    std::string set;
+    if (op->Operands())
+      for (const any* o : *op->Operands())
+        set += StrCat(set.empty() ? "" : ",", o->VpiName());
+    sets.push_back(set);
+  }
+  EXPECT_EQ(target, "sig");
+  EXPECT_EQ(sets, (std::vector<std::string>{"sig__driver0,sig__driver1",
+                                            "sig__driver1"}));
+
+  // A process with a local of the bus's name assigns that local, not the
+  // bus: which one a target is is not told here, so the guarded assignment
+  // is reported.
+  VhdlDesign shadow(std::vector<std::string_view>{R"(
+entity top is
+  function resfunc (s : bit_vector) return bit is
+  begin
+    return '0';
+  end function;
+  subtype rbit is resfunc bit;
+  signal sig : rbit bus;
+  signal guard : boolean := false;
+end entity;
+architecture rtl of top is
+begin
+  sig <= guarded '1';
+  p : process
+    variable sig : bit;
+  begin
+    sig := '1';
+    wait;
+  end process;
+end architecture;
+)"});
+  ASSERT_NE(shadow.get(), nullptr);
+  EXPECT_EQ(shadow.errors(), 1u);
 }
 
 }  // namespace

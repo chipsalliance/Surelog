@@ -812,6 +812,17 @@ class VhdlUhdmBuilder::Impl {
                       .ec == std::errc()) {
             sy.hasValue = true;
             sy.value = n;
+          } else if (colon != std::string_view::npos &&
+                     v.substr(0, colon) == "REAL") {
+            // A real constant (ieee.math_real's MATH_PI): its value, for
+            // the evaluation on values.
+            std::string text(v.substr(colon + 1));
+            text.erase(std::remove(text.begin(), text.end(), '_'), text.end());
+            char* end = nullptr;
+            const double d = std::strtod(text.c_str(), &end);
+            if (!text.empty() && end != nullptr && *end == 0 &&
+                std::isfinite(d))
+              sy.val = std::make_shared<Val>(vReal(d));
           }
         }
         sc.add(lower(pm->VpiName()), sy);
@@ -937,15 +948,18 @@ class VhdlUhdmBuilder::Impl {
   // The signals of kind `bus`: a guarded assignment disconnects its driver.
   std::set<const any*> m_busSignals;
   // A signal of kind `bus` whose subtype has a resolution function of the
-  // design's own, declared in the architecture being built.  Its value is
-  // the function applied to the values of the drivers that are connected
-  // (LRM 4.6, 14.7.3.2), a driver being disconnected while the guard of its
-  // assignment is false.  That is written out when every driver of the
-  // signal is known: each is a guarded concurrent assignment to the whole
-  // signal, which gets a net of its own for the value it drives.
+  // design's own, declared in the architecture being built or in its
+  // entity.  Its value is the function applied to the values of the drivers
+  // that are connected (LRM 4.6, 14.7.3.2), a driver being disconnected
+  // while the guard of its assignment is false.  That is written out when
+  // every driver of the signal is known: each is a guarded concurrent
+  // assignment to the whole signal, or a process that assigns the whole
+  // signal, and gets a net of its own for the value it drives.  A process
+  // is a driver that is never disconnected (it has no guard).
   struct BusDriver {
     Sym guard;
     std::string guardFull;
+    bool guarded = true;
     Sym net;
     std::string name;
     std::string full;
@@ -964,10 +978,15 @@ class VhdlUhdmBuilder::Impl {
     std::vector<Ctx*> stmts;
   };
   struct ArchBuses {
-    VP::Architecture_bodyContext* arch = nullptr;
+    antlr4::tree::ParseTree* arch = nullptr;
     std::map<const any*, ResolvedBus> buses;
   };
   ArchBuses* m_archBuses = nullptr;
+  // The buses the entity being built declares: each architecture of it
+  // starts from them.
+  ArchBuses* m_entityBuses = nullptr;
+  // The process being built drives these buses through its own nets.
+  std::map<const any*, std::pair<std::string, Sym>> m_processDrivers;
   // The target of the guarded assignment being built for a driver of such
   // a signal: the driver's net stands for it.
   VP::TargetContext* m_driverOf = nullptr;
@@ -6565,8 +6584,14 @@ class VhdlUhdmBuilder::Impl {
         callee = &cand;
       }
     if (callee == nullptr || callee->obj == nullptr) return false;
+    // An impure function is interpreted too (`constant limit : integer :=
+    // get_limit;`): what makes it impure -- reading a signal or a shared
+    // variable, writing one, a file -- has no value here and fails the
+    // interpretation (a signal or variable declared outside the call is no
+    // object with a value, and only the call's own variables are written),
+    // so what it computes from constants alone is its value.
     const function* fn = any_cast<const function*>(callee->obj);
-    if (fn == nullptr || !fn->VhpiIsPureP()) return false;
+    if (fn == nullptr) return false;
     auto bit = m_funcBodies.find(callee->obj);
     if (bit == m_funcBodies.end()) return false;
     const FuncBody fb = bit->second;
@@ -10731,6 +10756,16 @@ class VhdlUhdmBuilder::Impl {
 
   expr* buildTarget(VP::TargetContext* t, VScope& sc) {
     if (t == m_driverOf && m_driverRef) return m_driverRef();
+    if (!m_processDrivers.empty() && t->name() &&
+        t->name()->name() == nullptr && t->name()->name_literal() &&
+        t->name()->name_literal()->identifier()) {
+      // A bus the process drives: its driver's net stands for it.
+      const std::string id = idOf(t->name()->name_literal()->identifier());
+      const Sym* sy = sc.find(id);
+      auto it = sy ? m_processDrivers.find(sy->obj) : m_processDrivers.end();
+      if (it != m_processDrivers.end())
+        return refTo(it->second.first, &it->second.second, t, sc);
+    }
     if (t->name()) return buildName(t->name(), sc);
     // (a, b) <= x: the concatenation of the elements.
     operation* op = makeOp(vpiConcatOp, t);
@@ -11653,6 +11688,14 @@ class VhdlUhdmBuilder::Impl {
     return true;
   }
 
+  // Whether a word of `t` is `name`.
+  static bool mentions(antlr4::tree::ParseTree* t, const std::string& name) {
+    if (t->children.empty()) return lower(t->getText()) == name;
+    return std::any_of(
+        t->children.begin(), t->children.end(),
+        [&](antlr4::tree::ParseTree* c) { return mentions(c, name); });
+  }
+
   static bool within(const antlr4::tree::ParseTree* t,
                      const antlr4::tree::ParseTree* root) {
     for (; t != nullptr; t = t->parent)
@@ -11681,13 +11724,27 @@ class VhdlUhdmBuilder::Impl {
           return false;
         if (dynamic_cast<VP::TargetContext*>(p)) {
           if (lower(p->getText()) != name) return false;
-          for (; p != nullptr; p = p->parent)
+          for (; p != nullptr; p = p->parent) {
             if (auto cs = dynamic_cast<
                     VP::Concurrent_signal_assignment_statementContext*>(p)) {
               auto sel = cs->concurrent_selected_signal_assignment();
               auto ca = cs->concurrent_signal_assignment_any();
               return (sel && sel->KW_GUARDED()) || (ca && ca->KW_GUARDED());
             }
+            // A subprogram assigns the signal of whatever process calls it.
+            if (dynamic_cast<VP::Subprogram_bodyContext*>(p)) return false;
+            // A process: one driver, of its own (processBusDrivers) -- unless
+            // it declares something of that name, which would then be what
+            // it assigns.
+            if (auto ps = dynamic_cast<VP::Process_statementContext*>(p)) {
+              const std::vector<VP::Process_declarative_itemContext*> ds =
+                  ps->process_declarative_item();
+              return std::none_of(ds.begin(), ds.end(),
+                                  [&](antlr4::tree::ParseTree* d) {
+                                    return mentions(d, name);
+                                  });
+            }
+          }
           return false;
         }
       }
@@ -11697,6 +11754,39 @@ class VhdlUhdmBuilder::Impl {
                        [&](antlr4::tree::ParseTree* c) {
                          return onlyGuardedDrivers(c, name);
                        });
+  }
+
+  // Whether the drivers of the whole target `name` within `t` are those of
+  // a process: the target of one of its signal assignments.
+  static bool assignsWhole(antlr4::tree::ParseTree* t,
+                           const std::string& name) {
+    if (dynamic_cast<VP::TargetContext*>(t)) return lower(t->getText()) == name;
+    return std::any_of(
+        t->children.begin(), t->children.end(),
+        [&](antlr4::tree::ParseTree* c) { return assignsWhole(c, name); });
+  }
+
+  // The buses the process `p` assigns: each gets a net the process drives
+  // in its place, a driver of the bus that is never disconnected.
+  template <class C>
+  void processBusDrivers(VP::Process_statementContext* p, VScope& sc, C* cont) {
+    if (m_archBuses == nullptr || !within(p, m_archBuses->arch)) return;
+    for (auto& [obj, rb] : m_archBuses->buses) {
+      const Sym* ts = sc.find(rb.name);
+      if (ts == nullptr || ts->obj != obj || !assignsWhole(p, rb.name) ||
+          !busEligible(rb, sc))
+        continue;
+      BusDriver drv;
+      drv.guarded = false;
+      drv.name = rb.name + "__driver" + std::to_string(rb.drivers.size());
+      drv.full = sc.fullName + "." + drv.name;
+      drv.net.obj = makeNet(drv.name, rb.nts, p, sc);
+      drv.net.ts = rb.sym.ts;
+      addNet(cont, drv.net.obj);
+      m_processDrivers[obj] = {drv.name, drv.net};
+      rb.drivers.push_back(drv);
+      rb.stmts.push_back(p);
+    }
   }
 
   // The resolved bus the guarded assignment `cs` is a driver of, when the
@@ -11709,7 +11799,12 @@ class VhdlUhdmBuilder::Impl {
     const Sym* ts = sc.find(idOf(chain[0]->name_literal()->identifier()));
     auto it = ts ? m_archBuses->buses.find(ts->obj) : m_archBuses->buses.end();
     if (it == m_archBuses->buses.end()) return nullptr;
-    ResolvedBus& rb = it->second;
+    return busEligible(it->second, sc) ? &it->second : nullptr;
+  }
+
+  // Whether every driver of the bus can be told (see ResolvedBus), and its
+  // resolution function is one of the design's.
+  bool busEligible(ResolvedBus& rb, VScope& sc) {
     if (rb.eligible < 0) {
       rb.eligible = 0;
       // The function, as a call with one argument binds it here.
@@ -11721,7 +11816,7 @@ class VhdlUhdmBuilder::Impl {
       if (rb.func && onlyGuardedDrivers(m_archBuses->arch, rb.name))
         rb.eligible = 1;
     }
-    return rb.eligible == 1 ? &rb : nullptr;
+    return rb.eligible == 1;
   }
 
   // The most drivers a resolved bus is written out for: every set of
@@ -11767,12 +11862,30 @@ class VhdlUhdmBuilder::Impl {
       };
       std::vector<expr*> conds;
       std::vector<any*> bodies;
+      // The drivers a guard disconnects; the others are always connected.
+      std::vector<size_t> guarded;
+      size_t always = 0;
+      for (size_t k = 0; k < n; k++) {
+        if (rb.drivers[k].guarded) {
+          guarded.push_back(k);
+        } else {
+          always |= size_t{1} << k;
+        }
+      }
       // From the largest set down: the first set whose guards all hold is
       // the set of the connected drivers.
-      for (size_t mask = (size_t{1} << n) - 1; mask > 0; mask--) {
+      auto maskOf = [&](size_t sub) {
+        size_t mask = always;
+        for (size_t j = 0; j < guarded.size(); j++)
+          if (sub & (size_t{1} << j)) mask |= size_t{1} << guarded[j];
+        return mask;
+      };
+      for (size_t sub = (size_t{1} << guarded.size()) - 1; sub > 0; sub--) {
+        const size_t mask = maskOf(sub);
         expr* cond = nullptr;
         for (size_t k = 0; k < n; k++) {
-          if ((mask & (size_t{1} << k)) == 0) continue;
+          if ((mask & (size_t{1} << k)) == 0 || !rb.drivers[k].guarded)
+            continue;
           expr* g = ref("guard", rb.drivers[k].guardFull, rb.drivers[k].guard);
           if (cond == nullptr) {
             cond = g;
@@ -11786,7 +11899,10 @@ class VhdlUhdmBuilder::Impl {
         conds.push_back(cond);
         bodies.push_back(resolved(mask));
       }
-      rb.addProc(combProcess(ifChain(conds, bodies, resolved(0), c), c));
+      rb.addProc(combProcess(conds.empty()
+                                 ? resolved(always)
+                                 : ifChain(conds, bodies, resolved(always), c),
+                             c));
     }
   }
 
@@ -11837,7 +11953,12 @@ class VhdlUhdmBuilder::Impl {
       BusDriver drv;
       if (rb) {
         drv.guard = *guard;
-        drv.guardFull = sc.fullName + ".guard";
+        // The guard's own name: that of a guarded block, or a signal `guard`
+        // declared further out (LRM 11.6).
+        const nets* gn = any_cast<const nets*>(guard->obj);
+        drv.guardFull = (gn && !gn->VpiFullName().empty())
+                            ? std::string(gn->VpiFullName())
+                            : sc.fullName + ".guard";
         drv.name = rb->name + "__driver" + std::to_string(rb->drivers.size());
         drv.full = sc.fullName + "." + drv.name;
         drv.net.obj = makeNet(drv.name, rb->nts, cs, sc);
@@ -11997,11 +12118,16 @@ class VhdlUhdmBuilder::Impl {
       sy.obj = n;
       sy.ts = ts;
       sc.add(name, sy);
-      if (sd->signal_kind() && sd->signal_kind()->KW_BUS() && m_archBuses &&
-          within(sd, m_archBuses->arch)) {
+      ArchBuses* ab = nullptr;
+      if (m_archBuses && within(sd, m_archBuses->arch)) {
+        ab = m_archBuses;
+      } else if (m_entityBuses && within(sd, m_entityBuses->arch)) {
+        ab = m_entityBuses;
+      }
+      if (sd->signal_kind() && sd->signal_kind()->KW_BUS() && ab) {
         const std::string fn = resolutionOf(sd->subtype_indication(), sc);
         if (!fn.empty()) {
-          ResolvedBus& rb = m_archBuses->buses[n];
+          ResolvedBus& rb = ab->buses[n];
           rb.name = name;
           rb.full = sc.fullName + "." + name;
           rb.fn = fn;
@@ -13523,10 +13649,13 @@ class VhdlUhdmBuilder::Impl {
     // expressions of the binding that name them.
     std::map<std::string, GenericActual> localValue;
     std::map<std::string, VP::Association_elementContext*> localActual;
+    // The generics the instance associates, open or not.
+    std::set<std::string> associatedLocals;
     if (ci->generic_map_aspect()) {
       for (auto& [local, ae] :
            associate(ci->generic_map_aspect()->association_list(), f.generics,
                      unknownUnit, unknownUnit ? nullptr : &genericPieces)) {
+        associatedLocals.insert(local);
         std::string formal = local;
         if (!boundExpr.empty() && !local.empty() && ae->actual_part() &&
             ae->actual_part()->actual_designator() &&
@@ -13567,6 +13696,57 @@ class VhdlUhdmBuilder::Impl {
       ga.piecesScope = &sc;
       generics[formal] = ga;
     }
+    for (const auto& [local, els] : genericPieces)
+      associatedLocals.insert(local);
+    // A generic of the component the instance leaves unassociated has the
+    // default the component declares for it, and the entity's generic it
+    // is bound to takes that value (LRM 6.5.6.2, 7.3.3): `generic (n :
+    // integer := 4)` in the component gives n = 4 to an entity that
+    // declares no default.  Only a default that is static where the
+    // component is declared is read; any other leaves the entity's own.
+    std::vector<std::string> entityGenerics;
+    if (ent && comp && genericIl) interfaceNames(genericIl, entityGenerics);
+    if (!entityGenerics.empty())
+      if (VP::Interface_listContext* gl = genericList(comp->generic_clause()))
+        for (VP::Interface_elementContext* ie : gl->interface_element()) {
+          VP::Interface_object_declarationContext* o =
+              ie->interface_declaration()->interface_object_declaration();
+          // (A generic with no class is a constant, whatever rule parses it.)
+          VP::Conditional_expressionContext* init = nullptr;
+          if (o && o->interface_constant_declaration()) {
+            init =
+                o->interface_constant_declaration()->conditional_expression();
+          } else if (o && o->interface_signal_declaration()) {
+            init = o->interface_signal_declaration()->conditional_expression();
+          }
+          if (init == nullptr || init->expression().size() != 1) continue;
+          for (VP::IdentifierContext* id : interfaceIds(ie)) {
+            const std::string local = idOf(id);
+            std::string formal = local;
+            if (bindGenerics) {
+              auto r = genericOf.find(local);
+              if (r == genericOf.end()) continue;
+              formal = r->second;
+            }
+            // A constant generic of the entity (`kinds` names the others).
+            if (associatedLocals.count(local) != 0 ||
+                generics.count(formal) != 0 || kinds.count(formal) != 0 ||
+                std::find(entityGenerics.begin(), entityGenerics.end(),
+                          formal) == entityGenerics.end())
+              continue;
+            GenericActual ga;
+            VP::ExpressionContext* x = init->expression(0);
+            if (evalStatic(x, sc, ga.value)) {
+              ga.hasValue = true;
+            } else if (evalString(x, sc, ga.str)) {
+              ga.hasStr = true;
+              ga.ex = buildExpr(x, sc);
+            } else {
+              continue;
+            }
+            generics[formal] = ga;
+          }
+        }
     defaultSubprogramActuals(genericIl, sc, generics);
     for (const auto& [formal, ga] : boundValue) generics[formal] = ga;
     if (!boundExpr.empty()) {
@@ -15405,7 +15585,9 @@ class VhdlUhdmBuilder::Impl {
         cs->concurrent_statement_with_optional_label();
     if (c == nullptr) return;
     if (c->process_statement()) {
+      processBusDrivers(c->process_statement(), sc, cont);
       addProcess(cont, buildProcess(c->process_statement(), sc));
+      m_processDrivers.clear();
     } else if (c->concurrent_signal_assignment_statement()) {
       buildConcurrentSignalAssign(c->concurrent_signal_assignment_statement(),
                                   sc, cont);
@@ -15789,9 +15971,15 @@ class VhdlUhdmBuilder::Impl {
       }
     }
 
+    // The buses the entity declares are its architecture's too.
+    ArchBuses entityBuses;
+    entityBuses.arch = e.ctx;
+    ArchBuses* const savedEntityBuses = m_entityBuses;
+    m_entityBuses = &entityBuses;
     for (VP::Entity_declarative_itemContext* it :
          e.ctx->entity_declarative_item())
       buildEntityDeclItem(it, sc, m);
+    m_entityBuses = savedEntityBuses;
     // Of the entity's statements, which are simulation checks, the PSL ones
     // are part of the model.
     for (VP::Entity_statementContext* es : e.ctx->entity_statement()) {
@@ -15828,6 +16016,7 @@ class VhdlUhdmBuilder::Impl {
       {
         ArchBuses buses;
         buses.arch = a->ctx;
+        buses.buses = std::move(entityBuses.buses);
         ArchBuses* const savedBuses = m_archBuses;
         m_archBuses = &buses;
         buildRegion(a->ctx->block_declarative_item(),
