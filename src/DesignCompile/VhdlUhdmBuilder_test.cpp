@@ -3718,6 +3718,212 @@ const typespec* elemType(const typespec* ts) {
                                      : nullptr;
 }
 
+TEST(VhdlUhdmBuilder, GenericPackageFormalWithMap) {
+  // generic (package p is new g generic map (N => WIDTH)) left without an
+  // actual, in a top unit or an instance (GHDL issue1262 / issue2749): the
+  // formal is g with the generics its own map gives, read where the unit
+  // is -- so a port of type p.slv_t is as wide as that unit's WIDTH.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package slv is
+  generic (N : integer);
+  subtype slv_t is bit_vector(N - 1 downto 0);
+end package;
+entity ent is
+  generic (WIDTH : integer := 2;
+           package slv_pkg is new work.slv generic map (N => WIDTH));
+  port (o : out slv_pkg.slv_t);
+end entity;
+architecture beh of ent is
+begin
+  o <= (others => '1');
+end architecture;
+entity top is
+end entity;
+architecture rtl of top is
+  signal s : bit_vector(4 downto 0);
+begin
+  e : entity work.ent generic map (WIDTH => 5) port map (o => s);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* ent =
+      findNamed<module_inst>(d.get()->AllModules(), "work@ent");
+  ASSERT_NE(ent, nullptr);
+  EXPECT_EQ(firstBounds(netTypeOf(ent, "o")), "1:0");
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Modules(), nullptr);
+  const module_inst* e = findNamed<module_inst>(top->Modules(), "e");
+  ASSERT_NE(e, nullptr);
+  EXPECT_EQ(firstBounds(netTypeOf(e, "o")), "4:0");
+}
+
+TEST(VhdlUhdmBuilder, ConvertedPieceOfOutput) {
+  // An output associated piece by piece where a piece is converted (GHDL
+  // gna issue2955): `w8(o(1)) => x8` connects o(1) to a net of its own
+  // and drives x8 with w8 of that net.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p2 is
+  type sv is array (natural range <>) of bit_vector;
+  subtype nib is bit_vector(3 downto 0);
+  subtype byte is bit_vector(7 downto 0);
+  function w8 (x : nib) return byte;
+end package;
+package body p2 is
+  function w8 (x : nib) return byte is
+  begin
+    return x & x;
+  end w8;
+end package body;
+use work.p2.all;
+entity dut2 is
+  generic (g : positive);
+  port (o : out sv(0 to g-1));
+end entity;
+architecture a of dut2 is
+begin
+  o(0) <= "0100";
+  o(1) <= "0100";
+end architecture;
+use work.p2.all;
+entity tb_conv is end entity;
+architecture a of tb_conv is
+  signal y4 : nib;
+  signal x8 : byte;
+begin
+  u : entity work.dut2 generic map (g => 2)
+      port map (o(0) => y4, w8(o(1)) => x8);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const module_inst* u = findNamed<module_inst>(top->Modules(), "u");
+  ASSERT_NE(u, nullptr);
+  ASSERT_NE(u->Ports(), nullptr);
+  const operation* hc =
+      any_cast<const operation*>(u->Ports()->at(0)->High_conn());
+  ASSERT_NE(hc, nullptr);
+  ASSERT_NE(hc->Operands(), nullptr);
+  ASSERT_EQ(hc->Operands()->size(), 2u);
+  EXPECT_EQ(hc->Operands()->at(0)->VpiName(), "y4");
+  EXPECT_EQ(hc->Operands()->at(1)->VpiName(), "u__o__conv0");
+  // x8 <= w8(u__o__conv0)
+  ASSERT_NE(top->Cont_assigns(), nullptr);
+  const cont_assign* drive = nullptr;
+  for (const cont_assign* ca : *top->Cont_assigns())
+    if (ca->Lhs() && ca->Lhs()->VpiName() == "x8") drive = ca;
+  ASSERT_NE(drive, nullptr);
+  const func_call* fc = any_cast<const func_call*>(drive->Rhs());
+  ASSERT_NE(fc, nullptr);
+  EXPECT_EQ(fc->VpiName(), "w8");
+  // The element type is not constrained: the net is w8's parameter's.
+  EXPECT_EQ(firstBounds(netTypeOf(top, "u__o__conv0")), "3:0");
+}
+
+TEST(VhdlUhdmBuilder, RangeRecords) {
+  // VHDL-2019 range records (LCS-2016-099; NVC regress range4, VHDL
+  // compliance tb_099): T'range'record is a record of T's bounds and a
+  // std.standard.range_direction, X'range'value one of its values, and an
+  // object of that type stands for its range where a range is expected.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity rr is
+end entity;
+architecture a of rr is
+  type ranges_t is array (natural range <>) of integer'range'record;
+  subtype nr is natural'range'record;
+  signal a : bit_vector(7 downto 0);
+  constant r : nr := a'range'value;
+  signal x : bit_vector(r);
+  constant r2 : nr := (direction => descending, left => 30, right => 0);
+  signal y : bit_vector(r2);
+  subtype s is integer range 2 to 9;
+  alias srr is s'range'record;
+  constant k : srr := s'range'value;
+  signal z : bit_vector(k);
+  constant set : ranges_t := (s'range'value, (1, 3, ascending));
+  function f (q : nr) return natural is
+    variable v : bit_vector(q);
+  begin
+    return v'length;
+  end function;
+begin
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  // A range record that is not static: its direction is not known.
+  EXPECT_EQ(d.errors(), 1u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@rr");
+  ASSERT_NE(m, nullptr);
+  EXPECT_EQ(firstBounds(netTypeOf(m, "x")), "7:0");
+  EXPECT_EQ(firstBounds(netTypeOf(m, "y")), "30:0");
+  EXPECT_EQ(firstBounds(netTypeOf(m, "z")), "2:9");
+  const typespec* ranges = nullptr;
+  for (const typespec* ts : *m->Typespecs())
+    if (ts->VpiName() == "ranges_t") ranges = ts;
+  const struct_typespec* rec =
+      any_cast<const struct_typespec*>(elemType(ranges));
+  ASSERT_NE(rec, nullptr);
+  ASSERT_NE(rec->Members(), nullptr);
+  ASSERT_EQ(rec->Members()->size(), 3u);
+  EXPECT_EQ(rec->Members()->at(0)->VpiName(), "left");
+  EXPECT_EQ(rec->Members()->at(1)->VpiName(), "right");
+  EXPECT_NE(any_cast<const int_typespec*>(memberType(rec, "left")), nullptr);
+  const enum_typespec* dir =
+      any_cast<const enum_typespec*>(memberType(rec, "direction"));
+  ASSERT_NE(dir, nullptr);
+  EXPECT_EQ(dir->VpiName(), "range_direction");
+  ASSERT_NE(dir->Enum_consts(), nullptr);
+  EXPECT_EQ(dir->Enum_consts()->size(), 2u);
+}
+
+TEST(VhdlUhdmBuilder, VitalTableTypes) {
+  // ieee.vital_primitives' VitalStateTableType: a two-dimensional array of
+  // VitalStateSymbolType, a subtype of the enumeration VitalTableSymbolType
+  // (NVC regress vital1).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+library ieee;
+use ieee.vital_timing.all;
+use ieee.vital_primitives.all;
+use ieee.std_logic_1164.all;
+entity v is
+end entity;
+architecture test of v is
+  constant tbl : VitalStateTableType := (('0', '-', '0'), ('1', '/', 'S'));
+  constant sym : VitalTruthSymbolType := 'X';
+begin
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@v");
+  ASSERT_NE(m, nullptr);
+  const typespec* tbl = nullptr;
+  const typespec* sym = nullptr;
+  for (const any* p : *m->Parameters()) {
+    const parameter* pm = any_cast<const parameter*>(p);
+    if (pm == nullptr || pm->Typespec() == nullptr) continue;
+    if (pm->VpiName() == "tbl") tbl = pm->Typespec()->Actual_typespec();
+    if (pm->VpiName() == "sym") sym = pm->Typespec()->Actual_typespec();
+  }
+  const array_typespec* at = any_cast<const array_typespec*>(tbl);
+  ASSERT_NE(at, nullptr);
+  EXPECT_EQ(at->VpiName(), "vitalstatetabletype");
+  ASSERT_NE(at->Index_typespecs(), nullptr);
+  EXPECT_EQ(at->Index_typespecs()->size(), 2u);
+  const enum_typespec* et = any_cast<const enum_typespec*>(elemType(at));
+  ASSERT_NE(et, nullptr);
+  ASSERT_NE(et->Enum_consts(), nullptr);
+  ASSERT_EQ(et->Enum_consts()->size(), 23u);
+  EXPECT_EQ(et->Enum_consts()->front()->VpiName(), "'/'");
+  EXPECT_EQ(et->Enum_consts()->back()->VpiName(), "'S'");
+  EXPECT_EQ(sym, et);
+}
+
 // A generate condition or selector that is a string: a literal, or a
 // constant or generic whose value is one (`if MODE = "fast" generate`).
 TEST(VhdlUhdmBuilder, GrammarBatch) {
@@ -5397,7 +5603,10 @@ end architecture;
   EXPECT_EQ(top->Gen_scope_arrays()->at(4)->VpiName(), "g[3]");
   EXPECT_EQ(top->Gen_scope_arrays()->at(5)->VpiName(), "h");
 
-  // An impure function is not static: the generates stay undecided.
+  // An impure function computing from constants alone is evaluated too:
+  // the constant it initializes is globally static (LRM 9.4.3), whatever
+  // its initial value.  (One reading a shared variable stays unfolded:
+  // ImpureFunctionOfConstantsFolds.)
   const std::string impure = design(R"(
   impure function log2ceil(arg : positive) return natural is
   begin
@@ -5406,7 +5615,10 @@ end architecture;
 )");
   VhdlDesign u(std::vector<std::string_view>{impure});
   ASSERT_NE(u.get(), nullptr);
-  EXPECT_GT(u.errors(), 0u);
+  EXPECT_EQ(u.errors(), 0u);
+  ASSERT_NE(u.get()->TopModules(), nullptr);
+  ASSERT_NE(u.get()->TopModules()->at(0)->Gen_scope_arrays(), nullptr);
+  EXPECT_EQ(u.get()->TopModules()->at(0)->Gen_scope_arrays()->size(), 6u);
 
   // Neither is one that never returns: the interpretation is bounded.
   const std::string endless = design(R"(
@@ -5735,10 +5947,10 @@ begin
   end process;
 end architecture;
 )"});
-  // The guarded assignment to a bus that has a driver of another kind (see
-  // GuardedAssignmentToResolvedBus), and the disconnection of a signal that
-  // is not guarded.
-  EXPECT_EQ(bad.errors(), 2u);
+  // The disconnection of a signal that is not guarded.  (The process is a
+  // driver of the bus that is never disconnected: see
+  // ResolvedBusWithProcessDriver.)
+  EXPECT_EQ(bad.errors(), 1u);
 }
 
 // An unconstrained port takes the index range of its actual: the
@@ -10374,10 +10586,6 @@ package body pk is
     z := z + 1;
     return 3;
   end function;
-  impure function imp return natural is
-  begin
-    return 3;
-  end function;
   function badcase(n : natural) return natural is
     subtype s3 is natural range 0 to 3;
     variable x : s3 := 1;
@@ -10417,7 +10625,6 @@ architecture a of top is
   constant k_noret : natural := noret(3);
   constant k_divz : natural := divz;
   constant k_ovf : natural := ovf;
-  constant k_imp : natural := imp;
   constant k_badcase : natural := badcase(1);
   constant k_sl : natural := sl;
   constant k_lg : natural := lg'left;
@@ -10479,10 +10686,6 @@ begin
   end generate;
   n_k_ovf : if k_ovf /= 0 generate
   end generate;
-  g_k_imp : if k_imp = 0 generate
-  end generate;
-  n_k_imp : if k_imp /= 0 generate
-  end generate;
   g_k_badcase : if k_badcase = 0 generate
   end generate;
   n_k_badcase : if k_badcase /= 0 generate
@@ -10505,8 +10708,8 @@ end architecture;
   ASSERT_NE(d.get(), nullptr);
   ASSERT_NE(d.get()->TopModules(), nullptr);
   const module_inst* top = d.get()->TopModules()->at(0);
-  // One error for each of the 38 generates, and no scope.
-  EXPECT_EQ(d.errors(), 38u);
+  // One error for each of the 36 generates, and no scope.
+  EXPECT_EQ(d.errors(), 36u);
   EXPECT_EQ(top->Gen_scope_arrays(), nullptr);
 }
 
@@ -11148,6 +11351,251 @@ end architecture;
 )"});
   ASSERT_NE(d.get(), nullptr);
   EXPECT_GT(d.errors(), 0);
+}
+
+// A generic of a component the instance leaves unassociated has the
+// default the component declares, and the entity bound to the component
+// takes it (LRM 6.5.6.2, 7.3.3): the entity's generic needs no default of
+// its own, and the generate that reads it is decided.
+TEST(VhdlUhdmBuilder, ComponentGenericDefaultReachesEntity) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity addern is
+  generic (n : integer);
+  port (a : in bit_vector(n - 1 downto 0); y : out bit_vector(n - 1 downto 0));
+end entity;
+architecture rtl of addern is
+begin
+  g : for i in 0 to n - 1 generate
+    y(i) <= a(i);
+  end generate;
+end architecture;
+entity top is
+end entity;
+architecture rtl of top is
+  component add4
+    generic (n : integer := 4);
+    port (a : in bit_vector(n - 1 downto 0); y : out bit_vector(n - 1 downto 0));
+  end component;
+  component addern
+    generic (n : integer := 3);
+    port (a : in bit_vector(n - 1 downto 0); y : out bit_vector(n - 1 downto 0));
+  end component;
+  for all : add4 use entity work.addern;
+  signal a4, y4 : bit_vector(3 downto 0);
+  signal a3, y3 : bit_vector(2 downto 0);
+  signal a2, y2 : bit_vector(1 downto 0);
+begin
+  u4 : add4 port map (a => a4, y => y4);
+  u3 : addern port map (a => a3, y => y3);
+  u2 : add4 generic map (n => 2) port map (a => a2, y => y2);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Modules(), nullptr);
+  for (const auto& [label, n] : std::vector<std::pair<std::string, int64_t>>{
+           {"u4", 4}, {"u3", 3}, {"u2", 2}}) {
+    const module_inst* u = nullptr;
+    for (const module_inst* m : *top->Modules())
+      if (m->VpiName() == label) u = m;
+    ASSERT_NE(u, nullptr) << label;
+    EXPECT_EQ(paramValue(u, "n"), n) << label;
+    ASSERT_NE(u->Gen_scope_arrays(), nullptr) << label;
+    EXPECT_EQ(static_cast<int64_t>(u->Gen_scope_arrays()->size()), n) << label;
+  }
+}
+
+// An impure function is evaluated for a constant when what it computes
+// needs nothing but constants (`return s'length`).  One that reads a
+// shared variable has no value at elaboration here: its generate is still
+// reported, not decided.
+TEST(VhdlUhdmBuilder, ImpureFunctionOfConstantsFolds) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+end entity;
+architecture rtl of top is
+  signal s : bit_vector(2 downto 0);
+  impure function get_limit return integer is
+  begin
+    return s'length;
+  end function;
+  constant limit : integer := get_limit;
+begin
+  g : for i in 1 to limit generate
+  end generate;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Gen_scope_arrays(), nullptr);
+  EXPECT_EQ(top->Gen_scope_arrays()->size(), 3u);
+
+  VhdlDesign shared(std::vector<std::string_view>{R"(
+entity top is
+end entity;
+architecture rtl of top is
+  shared variable counter : natural := 0;
+  impure function get_id return natural is
+  begin
+    counter := counter + 1;
+    return counter;
+  end function;
+  constant id : natural := get_id;
+begin
+  g : if id = 1 generate
+  end generate;
+end architecture;
+)"});
+  ASSERT_NE(shared.get(), nullptr);
+  EXPECT_EQ(shared.errors(), 1u);
+}
+
+// A real constant of a precompiled package (ieee.math_real's MATH_PI)
+// has its value: an expression over it is static.
+TEST(VhdlUhdmBuilder, PrecompiledRealConstantHasValue) {
+  const fs::path ieee =
+      FileSystem::getProgramPath().parent_path() / "pkg" / "ieee" / "ieee.uhdm";
+  if (!fs::exists(ieee)) GTEST_SKIP() << "no " << ieee << " (PrecompileIEEE)";
+  VhdlDesign::Options options;
+  options.precompiledLibrary = "ieee";
+  options.precompiledUhdm = ieee;
+  options.args.emplace_back("-elabuhdm");
+  VhdlDesign d({{"top.vhd", R"(
+library ieee;
+use ieee.math_real.all;
+entity top is
+end entity;
+architecture rtl of top is
+  function approx (x, y : real) return boolean is
+  begin
+    return abs(x - y) < 0.001;
+  end function;
+begin
+  g_pi : if approx(MATH_PI, 3.14159) generate
+  end generate;
+  g_sin : if approx(sin(MATH_PI), 1.0) generate
+  end generate;
+end architecture;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Gen_scope_arrays(), nullptr);
+  ASSERT_EQ(top->Gen_scope_arrays()->size(), 1u);
+  EXPECT_EQ(top->Gen_scope_arrays()->at(0)->VpiName(), "g_pi");
+}
+
+// A resolved bus declared in the entity, guarded by a signal `guard` the
+// entity declares, and driven also by a process: the process drives a net
+// of its own, a driver that is never disconnected, so every set of
+// connected drivers includes it.
+TEST(VhdlUhdmBuilder, ResolvedBusWithProcessDriver) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+  function resfunc (s : bit_vector) return bit is
+  begin
+    for i in s'range loop
+      if s(i) = '1' then
+        return '1';
+      end if;
+    end loop;
+    return '0';
+  end function;
+  subtype rbit is resfunc bit;
+  signal sig : rbit bus;
+  signal guard : boolean := false;
+end entity;
+architecture rtl of top is
+begin
+  l1 : block
+  begin
+    sig <= guarded '1';
+  end block;
+  p : process
+  begin
+    guard <= true;
+    wait on sig;
+    sig <= '0' after 10 ns;
+    wait;
+  end process;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  // The process's driver, and the assignment the process makes to it.
+  EXPECT_NE(findNamed<net>(top->Nets(), "sig__driver1"), nullptr);
+  const gen_scope_array* ga =
+      findNamed<gen_scope_array>(top->Gen_scope_arrays(), "l1");
+  ASSERT_NE(ga, nullptr);
+  EXPECT_NE(findNamed<net>(ga->Gen_scopes()->at(0)->Nets(), "sig__driver0"),
+            nullptr);
+  // The resolution: resfunc((d0, d1)) under the entity's guard, else
+  // resfunc((d1)) -- the process's driver is always connected.
+  ASSERT_NE(top->Process(), nullptr);
+  const if_else* ie = nullptr;
+  std::vector<std::string> sets;
+  std::string target;
+  for (const process_stmt* p : *top->Process()) {
+    const always* al = any_cast<const always*>(p);
+    if (al != nullptr) ie = any_cast<const if_else*>(al->Stmt());
+    if (ie != nullptr) break;
+  }
+  ASSERT_NE(ie, nullptr);
+  const ref_obj* g = any_cast<const ref_obj*>(ie->VpiCondition());
+  ASSERT_NE(g, nullptr);
+  EXPECT_EQ(g->VpiFullName(), "work@top.guard");
+  for (const any* st : {ie->VpiStmt(), ie->VpiElseStmt()}) {
+    const assignment* as = any_cast<const assignment*>(st);
+    ASSERT_NE(as, nullptr);
+    target = std::string(as->Lhs()->VpiName());
+    const func_call* fc = any_cast<const func_call*>(as->Rhs());
+    ASSERT_NE(fc, nullptr);
+    const operation* op = any_cast<const operation*>(fc->Tf_call_args()->at(0));
+    ASSERT_NE(op, nullptr);
+    std::string set;
+    if (op->Operands())
+      for (const any* o : *op->Operands())
+        set += StrCat(set.empty() ? "" : ",", o->VpiName());
+    sets.push_back(set);
+  }
+  EXPECT_EQ(target, "sig");
+  EXPECT_EQ(sets, (std::vector<std::string>{"sig__driver0,sig__driver1",
+                                            "sig__driver1"}));
+
+  // A process with a local of the bus's name assigns that local, not the
+  // bus: which one a target is is not told here, so the guarded assignment
+  // is reported.
+  VhdlDesign shadow(std::vector<std::string_view>{R"(
+entity top is
+  function resfunc (s : bit_vector) return bit is
+  begin
+    return '0';
+  end function;
+  subtype rbit is resfunc bit;
+  signal sig : rbit bus;
+  signal guard : boolean := false;
+end entity;
+architecture rtl of top is
+begin
+  sig <= guarded '1';
+  p : process
+    variable sig : bit;
+  begin
+    sig := '1';
+    wait;
+  end process;
+end architecture;
+)"});
+  ASSERT_NE(shadow.get(), nullptr);
+  EXPECT_EQ(shadow.errors(), 1u);
 }
 
 }  // namespace
