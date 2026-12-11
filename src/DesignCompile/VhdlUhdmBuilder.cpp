@@ -1547,8 +1547,10 @@ class VhdlUhdmBuilder::Impl {
       // ieee.vital_timing:
       //   type VitalTableSymbolType is ('/', '\', 'P', ..., 'Z', 'S');
       // ieee.vital_primitives, its subtypes:
-      //   subtype VitalStateSymbolType is VitalTableSymbolType range '/' to 'S';
-      //   subtype VitalTruthSymbolType is VitalTableSymbolType range 'X' to 'Z';
+      //   subtype VitalStateSymbolType is VitalTableSymbolType
+      //       range '/' to 'S';
+      //   subtype VitalTruthSymbolType is VitalTableSymbolType
+      //       range 'X' to 'Z';
       // Its literals are std_ulogic's too ('X', '0', '1', '-', 'Z'), so they
       // are not registered: the context decides.  A subtype of an
       // enumeration is its base type, as a declared one is.
@@ -1557,13 +1559,11 @@ class VhdlUhdmBuilder::Impl {
         m_builtinTypes.emplace(name, ts);
         return ts;
       }
-      ts = builtinEnum({"'/'", "'\\'", "'P'", "'N'", "'r'", "'f'", "'p'",
-                        "'n'", "'R'", "'F'", "'^'", "'v'", "'E'", "'A'",
-                        "'D'", "'*'", "'X'", "'0'", "'1'", "'-'", "'B'",
-                        "'Z'", "'S'"},
+      ts = builtinEnum({"'/'", "'\\'", "'P'", "'N'", "'r'", "'f'", "'p'", "'n'",
+                        "'R'", "'F'",  "'^'", "'v'", "'E'", "'A'", "'D'", "'*'",
+                        "'X'", "'0'",  "'1'", "'-'", "'B'", "'Z'", "'S'"},
                        false);
-    } else if (name == "vitalstatetabletype" ||
-               name == "vitaltruthtabletype") {
+    } else if (name == "vitalstatetabletype" || name == "vitaltruthtabletype") {
       // ieee.vital_primitives:
       //   type VitalStateTableType is array (natural range <>,
       //       natural range <>) of VitalStateSymbolType;
@@ -1574,10 +1574,10 @@ class VhdlUhdmBuilder::Impl {
       idx->push_back(refTs(builtinType("natural"), at));
       idx->push_back(refTs(builtinType("natural"), at));
       at->Index_typespecs(idx);
-      at->Elem_typespec(refTs(builtinType(name == "vitalstatetabletype"
-                                              ? "vitalstatesymboltype"
-                                              : "vitaltruthsymboltype"),
-                              at));
+      at->Elem_typespec(refTs(
+          builtinType(name == "vitalstatetabletype" ? "vitalstatesymboltype"
+                                                    : "vitaltruthsymboltype"),
+          at));
       ts = at;
     } else if (name == "string") {
       ts = s.MakeString_typespec();
@@ -1894,16 +1894,9 @@ class VhdlUhdmBuilder::Impl {
     return a;
   }
 
-  // The type X'subtype or X'element names (LRM 16.2.2, 16.2.3): the subtype
-  // of the object X -- with X's own bounds when X is an unconstrained formal
-  // -- or the element subtype of the array X.  Null for any other name.
-  // X'index, X'index(dim): the subtype of an index of the array X;
-  // X'designated_subtype: what the access or file type X designates
-  // (VHDL-2019, LRM 16.2.2, 16.2.3).
   // The type of the prefix of an attribute: a type, or an object --
   // `object` tells which.  Null when the prefix is not known.
-  typespec* attributePrefixType(VP::NameContext* p, VScope& sc,
-                                bool& object) {
+  typespec* attributePrefixType(VP::NameContext* p, VScope& sc, bool& object) {
     object = false;
     typespec* ts = attributeType(p, sc);
     if (ts == nullptr && p->name_literal() == nullptr) {
@@ -1968,12 +1961,11 @@ class VhdlUhdmBuilder::Impl {
     if (any_cast<const array_typespec*>(ts) || (lt && lt->VpiVector()) ||
         (bt && bt->VpiVector()))
       scalar = indexSubtype(ts, dim);
-    else if (dim == 1 &&
-             (any_cast<const int_typespec*>(ts) ||
-              any_cast<const enum_typespec*>(ts) ||
-              any_cast<const byte_typespec*>(ts) ||
-              any_cast<const real_typespec*>(ts) ||
-              any_cast<const time_typespec*>(ts) || lt || bt))
+    else if (dim == 1 && (any_cast<const int_typespec*>(ts) ||
+                          any_cast<const enum_typespec*>(ts) ||
+                          any_cast<const byte_typespec*>(ts) ||
+                          any_cast<const real_typespec*>(ts) ||
+                          any_cast<const time_typespec*>(ts) || lt || bt))
       scalar = ts;
     if (scalar == nullptr) return nullptr;
     struct_typespec*& rec = m_rangeRecords[scalar];
@@ -1989,6 +1981,13 @@ class VhdlUhdmBuilder::Impl {
     return rec;
   }
 
+  // The type X'subtype or X'element names (LRM 16.2.2, 16.2.3): the subtype
+  // of the object X -- with X's own bounds when X is an unconstrained formal
+  // -- or the element subtype of the array X.  Null for any other name.
+  // X'index, X'index(dim): the subtype of an index of the array X;
+  // X'designated_subtype: what the access or file type X designates
+  // (VHDL-2019, LRM 16.2.2, 16.2.3); X'range'record: the range record type
+  // of that range (VHDL-2019).
   typespec* attributeType(VP::NameContext* n, VScope& sc, int64_t dim = 1) {
     if (n == nullptr || n->name_attribute_part() == nullptr ||
         n->name() == nullptr)
@@ -2315,7 +2314,8 @@ class VhdlUhdmBuilder::Impl {
     if (VP::Subtype_indicationContext* si = dr->subtype_indication()) {
       // bit_vector(r), r of a range record type (VHDL-2019): the range r
       // holds, when it is static.
-      if (si->constraint() == nullptr && si->resolution_indication() == nullptr &&
+      if (si->constraint() == nullptr &&
+          si->resolution_indication() == nullptr &&
           isRangeRecordObject(si->type_mark()->name(), sc)) {
         VRange d;
         if (valNameRange(si->type_mark()->name(), sc, d)) {
@@ -5588,8 +5588,7 @@ class VhdlUhdmBuilder::Impl {
       int64_t dim = 1;
       VRange d;
       if (attributeOf(n->name(), sc, prefix, attr, dim) &&
-          (attr == "range" || attr == "reverse_range"))
-      {
+          (attr == "range" || attr == "reverse_range")) {
         if (!valRangeAttr(prefix, attr, dim, sc, d)) return false;
         out = vRangeRecord(d);
         return true;
