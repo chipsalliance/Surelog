@@ -1202,10 +1202,12 @@ class VhdlUhdmBuilder::Impl {
   std::set<std::string> m_pslFormals;
   // Configuration declarations by name; the block configurations nested in
   // their component configurations; and, by "entity(architecture)", the
-  // declarations that give that architecture bindings.
+  // configurations that give that architecture bindings -- with whether each
+  // is a nested one.
   std::map<std::string, VConfig> m_configs;
   std::deque<VConfig> m_nestedConfigs;
-  std::map<std::string, std::vector<std::string>> m_archConfigs;
+  std::map<std::string, std::vector<std::pair<const VConfig*, bool>>>
+      m_archConfigs;
   // The configuration the instance about to be built is elaborated under:
   // the one it instantiates or is bound to, or the block configuration its
   // component configuration nests.  For that unit only.
@@ -13409,6 +13411,10 @@ class VhdlUhdmBuilder::Impl {
       }
       if (spec == nullptr) return;
       b.comp = typeMarkName(spec->name());
+      // Of the component an alias of it denotes.
+      if (const std::vector<Sym>* syms = sc.findAll(b.comp))
+        for (const Sym& sy : *syms)
+          if (sy.kind == Sym::Component) b.comp = idOf(sy.comp->identifier(0));
       for (VP::LabelContext* l : spec->instantiation_list()->label())
         b.labels.push_back(lower(l->getText()));
       sc.bindings.push_back(b);
@@ -15187,6 +15193,16 @@ class VhdlUhdmBuilder::Impl {
                      const std::string& label, VScope& sc, C* cont) {
     VP::Instantiated_unitContext* iu = ci->instantiated_unit();
     std::string unitName = typeMarkName(iu->name());
+    VP::Component_declarationContext* comp = nullptr;
+    if (!iu->KW_ENTITY() && !iu->KW_CONFIGURATION()) {
+      if (const std::vector<Sym>* syms = sc.findAll(unitName))
+        for (const Sym& sy : *syms)
+          if (sy.kind == Sym::Component) comp = sy.comp;
+      // An alias of a component (`alias c_a is c;`) denotes the component:
+      // its default binding is the entity of the component's own name (LRM
+      // 7.3.3), and a specification of the component binds the instance.
+      if (comp) unitName = idOf(comp->identifier(0));
+    }
     const std::string unitNameAsWritten = unitName;
     // The unit's name as the source designates it, for a report.
     std::string unitText = iu->name()->getText();
@@ -15206,7 +15222,6 @@ class VhdlUhdmBuilder::Impl {
       archName = cit->second.arch;
       config = &cit->second;
     }
-    VP::Component_declarationContext* comp = nullptr;
     VP::Generic_map_aspectContext* bindGenerics = nullptr;
     VP::Port_map_aspectContext* bindPorts = nullptr;
     // A report on the binding: where the binding is written, which for a
@@ -15224,9 +15239,6 @@ class VhdlUhdmBuilder::Impl {
       m_fileId = savedFileId;
     };
     if (!iu->KW_ENTITY() && !iu->KW_CONFIGURATION()) {
-      if (const std::vector<Sym>* syms = sc.findAll(unitName))
-        for (const Sym& sy : *syms)
-          if (sy.kind == Sym::Component) comp = sy.comp;
       // A configuration specification binds the instance (LRM 7.3); without
       // one, the default binding: the entity of the component's name.
       if (const VScope::Binding* b = findBinding(sc, label, unitName)) {
@@ -18074,14 +18086,25 @@ class VhdlUhdmBuilder::Impl {
       // top -- those of the one configuration declared for this
       // architecture: a design that declares a configuration is elaborated
       // through it.  Several declare as many designs, none of them this
-      // one: the default binding then (LRM 7.3.3).
+      // one: the default binding then (LRM 7.3.3).  The definition of an
+      // architecture that only a block configuration nested in a component
+      // configuration configures is that configuration's too: the
+      // architecture is used only there.  Its elaborated instance anywhere
+      // else is under the default binding.
       const std::vector<VScope::Binding>* bindings = nullptr;
       if (config && config->entity == e.name && config->arch == a->name) {
         bindings = &config->bindings;
       } else if (config == nullptr) {
         auto cb = m_archConfigs.find(e.name + "(" + a->name + ")");
-        if (cb != m_archConfigs.end() && cb->second.size() == 1)
-          bindings = &m_configs[cb->second.front()].bindings;
+        const VConfig* only = nullptr;
+        size_t count = 0;
+        if (cb != m_archConfigs.end())
+          for (const auto& [c, nested] : cb->second)
+            if (!nested || !m_elab) {
+              only = c;
+              ++count;
+            }
+        if (count == 1) bindings = &only->bindings;
       }
       if (bindings)
         sc.bindings.insert(sc.bindings.end(), bindings->begin(),
@@ -18398,9 +18421,26 @@ class VhdlUhdmBuilder::Impl {
       return;
     }
     const std::string name = idOf(cd->identifier(0));
-    if (!ci.bindings.empty() && m_configs.count(name) == 0)
-      m_archConfigs[ci.entity + "(" + ci.arch + ")"].push_back(name);
-    m_configs[name] = std::move(ci);
+    if (m_configs.count(name)) {
+      m_configs[name] = std::move(ci);
+      return;
+    }
+    const VConfig& c = m_configs[name] = std::move(ci);
+    if (!c.bindings.empty())
+      m_archConfigs[c.entity + "(" + c.arch + ")"].emplace_back(&c, false);
+    registerNestedConfigs(c.bindings);
+  }
+
+  // The block configurations nested in the component configurations of
+  // `bindings`, at any depth, under the architecture each configures.
+  void registerNestedConfigs(const std::vector<VScope::Binding>& bindings) {
+    for (const VScope::Binding& b : bindings) {
+      if (b.config == nullptr) continue;
+      if (!b.config->bindings.empty())
+        m_archConfigs[b.config->entity + "(" + b.config->arch + ")"]
+            .emplace_back(b.config, true);
+      registerNestedConfigs(b.config->bindings);
+    }
   }
 
   // The entities the configuration specifications of a declarative part
