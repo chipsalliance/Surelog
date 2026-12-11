@@ -8745,9 +8745,427 @@ class VhdlUhdmBuilder::Impl {
       const variables* r = f ? f->Return() : nullptr;
       return r ? typeOf(r->Typespec()) : nullptr;
     }
+    if (const method_func_call* mc = any_cast<const method_func_call*>(x)) {
+      const function* f = any_cast<const function*>(mc->Function());
+      const variables* r = f ? f->Return() : nullptr;
+      return r ? typeOf(r->Typespec()) : nullptr;
+    }
     if (const operation* op = any_cast<const operation*>(x))
       if (op->VpiOpType() == vpiCastOp) return typeOf(op->Typespec());
     return nullptr;
+  }
+
+  // ------------------------------------------- the subtype of a value
+  // A value-headed path selects in the value's own index range.  The type
+  // of a call or a conversion may leave that range to the value (an
+  // unconstrained array type); the head then gets the subtype of its
+  // value when it is known here, and none otherwise.
+
+  // Where a value of the one-dimensional array type `ts` that has no
+  // bounds of its own -- a literal, an aggregate, a concatenation -- starts
+  // when it meets the type: the left bound of the index subtype, ascending
+  // (LRM 9.2.5, 9.3.2).  False when that is not known here.
+  bool indexLeftOf(const typespec* ts, int64_t& left) const {
+    if (any_cast<const string_typespec*>(ts)) {
+      left = 1;
+      return true;
+    }
+    if (unconstrainedVector(ts)) {
+      left = 0;
+      return true;
+    }
+    const typespec* idx = indexTypeOf(ts);
+    if (idx == nullptr) return false;
+    const std::string name = lower(idx->VpiName());
+    if (name != "natural" && name != "positive") return false;
+    left = name == "natural" ? 0 : 1;
+    return true;
+  }
+
+  // A one-dimensional array type whose values have bounds of their own.
+  bool unboundedArray(const typespec* ts) const {
+    if (ts == nullptr) return false;
+    if (const VectorOfrange* rs = rangesOf(ts); rs && !rs->empty())
+      return false;
+    if (any_cast<const string_typespec*>(ts) || unconstrainedVector(ts))
+      return true;
+    const array_typespec* at = any_cast<const array_typespec*>(ts);
+    return at && at->VhpiIsUnconstrainedP() && at->Index_typespecs() &&
+           at->Index_typespecs()->size() == 1;
+  }
+
+  // The index range of an array value of the type `ts`: its own bounds,
+  // or those it takes from the type.  A null array has none here.
+  bool valBounds(const Val& v, const typespec* ts, VRange& d) const {
+    if (v.kind != Val::Array || v.elems.empty()) return false;
+    if (v.bounded) {
+      d.l = v.left;
+      d.r = v.right();
+      d.down = v.down;
+      return true;
+    }
+    int64_t left = 0;
+    if (!v.norm || !indexLeftOf(ts, left)) return false;
+    d.l = left;
+    d.r = left + static_cast<int64_t>(v.elems.size()) - 1;
+    d.down = false;
+    return true;
+  }
+
+  // The folded index range of a one-dimensional typespec.
+  static bool tsBounds(const typespec* ts, VRange& d) {
+    const VectorOfrange* rs = rangesOf(ts);
+    if (rs == nullptr || rs->size() != 1 || !rangeBounds(ts, d.l, d.r))
+      return false;
+    d.down = d.l > d.r;
+    return true;
+  }
+
+  static bool intConstValue(const any* x, int64_t& v) {
+    const constant* k = any_cast<const constant*>(x);
+    return k &&
+           (k->VpiConstType() == vpiIntConst ||
+            k->VpiConstType() == vpiUIntConst ||
+            k->VpiConstType() == vpiDecConst) &&
+           constValue(k, v);
+  }
+
+  // The index range of the value of `x`, when its subtype gives it: an
+  // object or a slice of one, a call (calleeBounds), a conversion to a
+  // constrained array type, or to an unconstrained one, which keeps the
+  // bounds of its operand (LRM 9.3.6).
+  bool exprBounds(const any* x, VScope& sc, VRange& d, int depth = 0) {
+    if (x == nullptr || depth > 16) return false;
+    switch (x->UhdmType()) {
+      case uhdmref_obj: {
+        const any* a = static_cast<const ref_obj*>(x)->Actual_group();
+        const typespec* ts = nullptr;
+        if (const io_decl* io = any_cast<const io_decl*>(a))
+          ts = typeOf(io->Typespec());
+        else if (const parameter* pm = any_cast<const parameter*>(a))
+          ts = typeOf(pm->Typespec());
+        else if (const expr* e = any_cast<const expr*>(a))
+          ts = typeOf(e->Typespec());
+        return tsBounds(ts, d);
+      }
+      case uhdmpart_select: {
+        // x(l to r): the slice has the bounds it selects (LRM 8.5).
+        const part_select* ps = static_cast<const part_select*>(x);
+        if (ps->VpiName().empty() || ps->Actual_group() == nullptr ||
+            !constValue(ps->Left_range(), d.l) ||
+            !constValue(ps->Right_range(), d.r))
+          return false;
+        VRange whole;
+        d.down = d.l > d.r;
+        if (d.l == d.r && exprBounds(ps->Actual_group(), sc, whole, depth + 1))
+          d.down = whole.down;
+        return true;
+      }
+      case uhdmoperation: {
+        const operation* op = static_cast<const operation*>(x);
+        if (op->VpiOpType() != vpiCastOp || op->Operands() == nullptr ||
+            op->Operands()->size() != 1)
+          return false;
+        const typespec* ts = typeOf(op->Typespec());
+        if (tsBounds(ts, d)) return true;
+        int64_t left;
+        return unboundedArray(ts) && indexLeftOf(ts, left) &&
+               exprBounds(op->Operands()->front(), sc, d, depth + 1);
+      }
+      case uhdmfunc_call:
+        return callBounds(static_cast<const func_call*>(x), sc, d, depth + 1);
+      default:
+        return false;
+    }
+  }
+
+  // The index range of what the call `fc` returns, from its subtype alone:
+  //  - a constrained return type;
+  //  - the sized conversions of numeric_std, numeric_bit and
+  //    numeric_std_unsigned (to_unsigned(n, 8) is (7 downto 0)), and the
+  //    conversions of std_logic_1164 ((x'length - 1 downto 0)), as those
+  //    packages define them;
+  //  - a function of the design whose every return statement returns a
+  //    value of the same bounds (returnBounds).
+  bool callBounds(const func_call* fc, VScope& sc, VRange& d, int depth) {
+    const function* f = fc ? fc->Function() : nullptr;
+    if (f == nullptr || depth > 16) return false;
+    const typespec* rts =
+        f->Return() ? typeOf(f->Return()->Typespec()) : nullptr;
+    if (tsBounds(rts, d)) return true;
+    if (!unboundedArray(rts)) return false;
+    const VectorOfany* args = fc->Tf_call_args();
+    const std::string_view full = f->VpiFullName();
+    const std::string name = lower(f->VpiName());
+    auto inPackage = [&](std::string_view pkg) {
+      return full == StrCat("ieee@", pkg, ".", name);
+    };
+    if (inPackage("numeric_std") || inPackage("numeric_bit") ||
+        inPackage("numeric_std_unsigned")) {
+      static const std::set<std::string> kSized{
+          "to_unsigned",        "to_signed", "resize",
+          "to_stdlogicvector",  "to_slv",    "to_std_logic_vector",
+          "to_stdulogicvector", "to_sulv",   "to_std_ulogic_vector"};
+      int64_t n;
+      if (kSized.count(name) == 0 || args == nullptr || args->size() != 2 ||
+          !intConstValue(args->at(1), n) || n < 1)
+        return false;
+      d.l = n - 1;
+      d.r = 0;
+      d.down = true;
+      return true;
+    }
+    if (inPackage("std_logic_1164")) {
+      static const std::set<std::string> kConversions{"to_bitvector",
+                                                      "to_bv",
+                                                      "to_stdulogicvector",
+                                                      "to_sulv",
+                                                      "to_std_ulogic_vector",
+                                                      "to_stdlogicvector",
+                                                      "to_slv",
+                                                      "to_std_logic_vector"};
+      VRange a;
+      if (kConversions.count(name) == 0 || args == nullptr || args->empty() ||
+          !exprBounds(args->front(), sc, a, depth + 1) || a.length() == 0)
+        return false;
+      d.l = a.length() - 1;
+      d.r = 0;
+      d.down = true;
+      return true;
+    }
+    return returnBounds(fc, f, rts, sc, d, depth);
+  }
+
+  // The return statements of a body, wherever they are in it.
+  static void collectReturns(antlr4::tree::ParseTree* t,
+                             std::vector<VP::Return_statementContext*>& out) {
+    if (t == nullptr) return;
+    if (auto rs = dynamic_cast<VP::Return_statementContext*>(t)) {
+      out.push_back(rs);
+      return;
+    }
+    for (antlr4::tree::ParseTree* ch : t->children) collectReturns(ch, out);
+  }
+
+  // The bounds a function of the design returns, read from its body and not
+  // from the values of the call: every return statement must return
+  //  - a value the evaluator computes from the actuals that are constants
+  //    (a literal, an aggregate, an expression of constants);
+  //  - a formal of an unconstrained type, which has the bounds of its
+  //    actual (LRM 6.5.7.1), or an object of a constrained subtype;
+  //  - a concatenation of such operands, which starts at the left bound of
+  //    the index subtype, ascending (LRM 9.2.5);
+  // all of the same bounds.  An actual that is not a constant has no value
+  // in the body, and any object of the body none either: what depends on
+  // one is not known.
+  bool returnBounds(const func_call* fc, const function* f, const typespec* rts,
+                    VScope& sc, VRange& d, int depth) {
+    auto bit = m_funcBodies.find(f);
+    if (bit == m_funcBodies.end()) return false;
+    const FuncBody fb = bit->second;
+    if (fb.body == nullptr || !scopeAlive(fb.decl, sc)) return false;
+    std::vector<EvalFormal> formals;
+    const VectorOfany* args = fc->Tf_call_args();
+    if (!evalFormals(fb.formals, formals) ||
+        formals.size() != (args ? args->size() : 0))
+      return false;
+    if (m_valDepth > kMaxValDepth || stackSpent()) return false;
+    ValEnter enter(*this);
+    VScope fs;
+    fs.parent = fb.decl;
+    fs.fullName = fb.decl->fullName + "." + std::string(f->VpiName());
+    // Every name the body declares hides the one outside: a formal or an
+    // object of the body without a value has none.
+    std::map<std::string, size_t> formalAt;
+    for (size_t k = 0; k < formals.size(); k++) {
+      formalAt[formals[k].name] = k;
+      int64_t v = 0;
+      Val proto;
+      if (intConstValue(args->at(k), v) &&
+          protoOf(formals[k].si, *fb.decl, proto) &&
+          valAssign(proto, vInt(v))) {
+        addLocal(fs, formals[k].name, std::move(proto));
+      } else {
+        Sym none;
+        fs.add(formals[k].name, none);
+      }
+    }
+    std::map<std::string, VP::Subtype_indicationContext*> objects;
+    for (VP::Process_declarative_itemContext* it :
+         fb.body->process_declarative_item()) {
+      VP::Process_or_package_declarative_itemContext* pi =
+          it->process_or_package_declarative_item();
+      VP::Variable_declarationContext* vd =
+          pi ? pi->variable_declaration() : nullptr;
+      VP::Constant_declarationContext* cd =
+          pi ? pi->constant_declaration() : nullptr;
+      // A type, an alias or a subprogram of the body could hide a name the
+      // bounds read: only objects are followed.
+      if (vd == nullptr && cd == nullptr) return false;
+      for (VP::IdentifierContext* id :
+           (vd ? vd->identifier_list() : cd->identifier_list())->identifier()) {
+        objects[idOf(id)] =
+            vd ? vd->subtype_indication() : cd->subtype_indication();
+        Sym none;
+        fs.syms.erase(idOf(id));
+        fs.add(idOf(id), none);
+      }
+    }
+    Val retProto;
+    const bool hasProto = protoFromTs(rts, retProto);
+    int64_t idxLeft = 0;
+    const bool knownLeft = indexLeftOf(rts, idxLeft);
+    // The bounds of a name of the body: a formal or an object.  `scalar`:
+    // a value of the element type instead.
+    auto nameBounds = [&](VP::NameContext* n, VRange& b, bool& scalar) {
+      scalar = false;
+      if (n == nullptr || n->name() != nullptr ||
+          n->name_literal() == nullptr ||
+          n->name_literal()->identifier() == nullptr)
+        return false;
+      const std::string id = idOf(n->name_literal()->identifier());
+      VP::Subtype_indicationContext* si = nullptr;
+      size_t k = SIZE_MAX;
+      if (auto oit = objects.find(id); oit != objects.end()) {
+        si = oit->second;
+      } else if (auto fit = formalAt.find(id); fit != formalAt.end()) {
+        k = fit->second;
+        si = formals[k].si;
+      } else {
+        return false;
+      }
+      Val p;
+      if (!protoOf(si, k == SIZE_MAX ? fs : *fb.decl, p)) return false;
+      if (p.kind != Val::Array) {
+        scalar = p.kind != Val::Record;
+        return scalar;
+      }
+      if (p.bounded) return valBounds(p, rts, b);
+      return k != SIZE_MAX && exprBounds(args->at(k), sc, b, depth + 1);
+    };
+    // The length of a concatenation's operand, or of the whole of one.
+    std::function<bool(VP::Simple_expressionContext*, int64_t&)> concatLength =
+        [&](VP::Simple_expressionContext* se, int64_t& n) {
+          if (se == nullptr) return false;
+          if (se->adding_operator() && se->simple_expression().size() == 2) {
+            int64_t a, b;
+            if (se->adding_operator()->getText() != "&" ||
+                !concatLength(se->simple_expression(0), a) ||
+                !concatLength(se->simple_expression(1), b))
+              return false;
+            n = a + b;
+            return true;
+          }
+          if (se->primary().size() != 1 || se->DOUBLESTAR()) return false;
+          VP::Numeric_literalContext* nl = se->primary(0)->numeric_literal();
+          VRange b;
+          bool scalar = false;
+          if (nl && nl->name() && nameBounds(nl->name(), b, scalar)) {
+            n = scalar ? 1 : b.length();
+            return true;
+          }
+          Val v;
+          if (!valSimple(se, fs, nullptr, v) || v.kind == Val::Record)
+            return false;
+          n = v.kind == Val::Array ? static_cast<int64_t>(v.elems.size()) : 1;
+          return true;
+        };
+    std::vector<VP::Return_statementContext*> returns;
+    for (VP::Sequential_statementContext* st : fb.body->sequential_statement())
+      collectReturns(st, returns);
+    if (returns.empty()) return false;
+    bool first = true;
+    for (VP::Return_statementContext* rs : returns) {
+      VP::Conditional_or_unaffected_expressionContext* ce =
+          rs->conditional_or_unaffected_expression();
+      if (ce == nullptr || ce->expression_or_unaffected().size() != 1 ||
+          !ce->condition().empty() ||
+          ce->expression_or_unaffected(0)->expression() == nullptr)
+        return false;
+      VP::ExpressionContext* e = ce->expression_or_unaffected(0)->expression();
+      VRange b;
+      Val v;
+      bool scalar = false;
+      int64_t n = 0;
+      if (valExpr(e, fs, hasProto ? &retProto : nullptr, v)) {
+        if (!valBounds(v, rts, b)) return false;
+      } else if (VP::NameContext* rn = bareName(e)) {
+        if (!nameBounds(rn, b, scalar) || scalar) return false;
+      } else if (knownLeft && !userOperator("&", fs) &&
+                 e->simple_expression() &&
+                 e->simple_expression()->adding_operator() &&
+                 concatLength(e->simple_expression(), n) && n > 0) {
+        b.l = idxLeft;
+        b.r = idxLeft + n - 1;
+        b.down = false;
+      } else {
+        return false;
+      }
+      if (!first && (b.l != d.l || b.r != d.r || b.down != d.down))
+        return false;
+      d = b;
+      first = false;
+    }
+    return true;
+  }
+
+  // The typespec of an array of the type `ts` with the index range `d`.
+  typespec* boundedType(const typespec* ts, const VRange& d, Ctx* c) {
+    range* rg = makeRange(intConst(d.l, c), intConst(d.r, c), c);
+    if (!any_cast<const string_typespec*>(ts))
+      return constrain(const_cast<typespec*>(ts), {rg}, c);
+    // A string has no typespec of its own with a range: an array of
+    // character, which string is (LRM 16.3).
+    array_typespec* at = loc(s.MakeArray_typespec(), c);
+    at->VpiName(ts->VpiName());
+    at->VpiArrayType(vpiStaticArray);
+    VectorOfrange* rs = s.MakeRangeVec();
+    rg->VpiParent(at);
+    rs->push_back(rg);
+    at->Ranges(rs);
+    at->Elem_typespec(refTs(builtinType("character"), at));
+    m_arrayIndex[at] = builtinType("positive");
+    if (scope* sc = dynamic_cast<scope*>(m_unitObj))
+      addToScope(s, sc, at);
+    else
+      at->VpiParent(m_unitObj ? m_unitObj : m_design);
+    return at;
+  }
+
+  // The head of a value-headed path: a call, a conversion or an attribute,
+  // written `headName` in `sc` (null when the name as written does not
+  // read there).  It gets the subtype of its value when its type leaves the
+  // bounds to the value and they are known here: those of the value the
+  // evaluator computes, else those its subtype gives (exprBounds).  A
+  // constrained type is the head's subtype as it is.
+  void typeValueHead(expr* head, VP::NameContext* headName, VScope& sc,
+                     Ctx* c) {
+    const typespec* ts = valueType(head);
+    const attribute_name* an = any_cast<const attribute_name*>(head);
+    if (an) {
+      static const std::set<std::string> kStrings{"image", "instance_name",
+                                                  "path_name", "simple_name"};
+      if (kStrings.count(lower(an->VpiName())) == 0) return;
+      ts = builtinType("string");
+    } else if (ts == nullptr ||
+               (any_cast<const func_call*>(head) == nullptr &&
+                any_cast<const method_func_call*>(head) == nullptr &&
+                any_cast<const operation*>(head) == nullptr)) {
+      return;
+    }
+    if (const VectorOfrange* rs = rangesOf(ts); rs && !rs->empty()) {
+      if (head->Typespec() == nullptr)
+        head->Typespec(refTs(const_cast<typespec*>(ts), head));
+      return;
+    }
+    if (!unboundedArray(ts)) return;
+    VRange d;
+    Val v;
+    bool known =
+        headName && valName(headName, sc, nullptr, v) && valBounds(v, ts, d);
+    if (!known && !an) known = exprBounds(head, sc, d);
+    if (!known) return;
+    head->Typespec(refTs(boundedType(ts, d, c), head));
   }
 
   // The selections chain[i..] of a value that is not an object: the result
@@ -8769,6 +9187,13 @@ class VhdlUhdmBuilder::Impl {
     std::string name = lower(chain[i - 1]->getText());
     auto path = [&]() {
       if (hp == nullptr) {
+        // The head as written reads in its own scope, unless the parts of
+        // the name are read in different ones or an index in it is mapped.
+        bool asWritten = mapAt == SIZE_MAX || mapAt >= i;
+        for (size_t k = 1; k < i && k < scopes.size(); k++)
+          asWritten = asWritten && scopes[k] == scopes[0];
+        typeValueHead(cur, asWritten ? chain[i - 1] : nullptr,
+                      *scopes[std::min(i - 1, scopes.size() - 1)], chain[i]);
         hp = loc(s.MakeHier_path(), chain[i]);
         hp->Path_elems(s.MakeAnyVec());
         cur->VpiParent(hp);
