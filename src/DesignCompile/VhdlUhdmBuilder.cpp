@@ -15516,6 +15516,21 @@ class VhdlUhdmBuilder::Impl {
         VP::NameContext* an = actualName(ae);
         std::vector<VP::NameContext*> chain;
         if (an) nameChain(an, chain);
+        if (chain.size() == 1 && chain[0]->external_name()) {
+          // port map (<< signal .top.u.s : t >>): the port is that signal,
+          // as an alias of the external name is (buildAlias).
+          Sym sy;
+          sy.kind = Sym::Object;
+          sy.ts =
+              buildSubtype(chain[0]->external_name()->subtype_indication(), sc);
+          sy.aliasOf = an;
+          sy.aliasScope = &sc;
+          sy.aliasTransparent = true;
+          sy.portDir = dir;
+          gsc.add(pname, sy);
+          connected.insert(pname);
+          return true;
+        }
         if (chain.size() != 1 || chain[0]->name_literal() == nullptr ||
             chain[0]->name_literal()->identifier() == nullptr)
           return false;
