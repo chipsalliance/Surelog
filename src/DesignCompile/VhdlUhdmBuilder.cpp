@@ -547,6 +547,13 @@ class VhdlUhdmBuilder::Impl {
   // `type t;`: the incomplete types, and the access types waiting for one.
   // The signals of kind `bus`: a guarded assignment disconnects its driver.
   std::set<const any*> m_busSignals;
+  // Protected types: the class each is, and the scope of its methods and
+  // of its body's declarations.
+  struct Protected {
+    VScope scope;
+    class_defn* cd = nullptr;
+  };
+  std::map<const typespec*, std::unique_ptr<Protected>> m_protected;
   // Configuration declarations by name, and the bindings they give an
   // architecture, by "entity(architecture)".
   struct ConfigInfo {
@@ -1806,7 +1813,75 @@ class VhdlUhdmBuilder::Impl {
     if (registerIeeeBuiltin(name, sc)) return nullptr;
     VP::Type_definitionContext* def = td->type_definition();
     typespec* ts = nullptr;
-    if (VP::Scalar_type_definitionContext* sd = def->scalar_type_definition()) {
+    if (VP::Protected_type_definitionContext* pd =
+            def->protected_type_definition()) {
+      if (VP::Protected_type_bodyContext* pb = pd->protected_type_body()) {
+        // The body completes the declaration: its variables are the
+        // object's state, its subprogram bodies the methods.
+        Protected* pt = nullptr;
+        if (const std::vector<Sym>* syms = sc.findAll(name))
+          for (const Sym& sy : *syms)
+            if (sy.kind == Sym::Type) pt = protectedOf(sy.ts);
+        if (pt == nullptr) {
+          unsupported(def, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+          return nullptr;
+        }
+        VectorOftask_func* savedTf = m_unitTaskFuncs;
+        m_unitTaskFuncs = s.MakeTask_funcVec();
+        for (VP::Process_declarative_itemContext* it :
+             pb->process_declarative_item())
+          buildProcessDeclItem(it, pt->scope, pt->cd);
+        for (task_func* tf : *m_unitTaskFuncs) tf->VpiParent(pt->cd);
+        if (!m_unitTaskFuncs->empty()) pt->cd->Task_funcs(m_unitTaskFuncs);
+        m_unitTaskFuncs = savedTf;
+        return nullptr;
+      }
+      VP::Protected_type_declarationContext* pdecl =
+          pd->protected_type_declaration();
+      if (pdecl->generic_clause()) {
+        unsupported(def, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+        return nullptr;
+      }
+      // type t is protected ... end protected;  a class: its methods are
+      // declared here, its state in the body.
+      class_defn* cd = loc(s.MakeClass_defn(), td);
+      cd->VpiName(name);
+      cd->VpiFullName(sc.fullName + "." + name);
+      cd->VpiParent(m_unitObj);
+      if (instance* unit = any_cast<instance*>(m_unitObj)) {
+        if (unit->Class_defns() == nullptr)
+          unit->Class_defns(s.MakeClass_defnVec());
+        unit->Class_defns()->push_back(cd);
+      }
+      class_typespec* cts = s.MakeClass_typespec();
+      cts->Class_defn(cd);
+      auto owned = std::make_unique<Protected>();
+      Protected* pt = owned.get();
+      pt->cd = cd;
+      pt->scope.parent = &sc;
+      pt->scope.fullName = sc.fullName + "." + name;
+      m_protected[cts] = std::move(owned);
+      for (VP::Protected_type_declarative_itemContext* it :
+           pdecl->protected_type_declarative_item()) {
+        if (auto sp = it->subprogram_declaration())
+          registerSubprogramDecl(sp, pt->scope);
+        else if (auto uc = it->use_clause())
+          applyUse(uc, pt->scope);
+        else if (it->attribute_specification())
+          ;  // carries no structure
+        else if (auto ad = it->alias_declaration())
+          buildAlias(ad, pt->scope, cd);
+        else if (auto pv = it->private_variable_declaration())
+          buildObjectDecls(pv->variable_declaration()->identifier_list(),
+                           pv->variable_declaration()->subtype_indication(),
+                           pv->variable_declaration()->conditional_expression(),
+                           false, true, pv, pt->scope, cd);
+        else
+          unsupported(it, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+      }
+      ts = cts;
+    } else if (VP::Scalar_type_definitionContext* sd =
+                   def->scalar_type_definition()) {
       if (VP::Enumeration_type_definitionContext* ed =
               sd->enumeration_type_definition()) {
         enum_typespec* et = s.MakeEnum_typespec();
@@ -3130,6 +3205,10 @@ class VhdlUhdmBuilder::Impl {
       if (expr* x = aliasSelection(*sy, chain, i, sc)) return x;
       return unsupportedExpr(n);
     }
+    if (sy && sy->kind == Sym::Object && next)
+      if (Protected* pt = protectedOf(sy->ts))
+        if (any* call = buildMethodCall(*pt, id, sy, chain, i, true, n, sc))
+          return any_cast<expr*>(call);
 
     if (sy == nullptr) {
       if (next == nullptr && (id == "true" || id == "false"))
@@ -3557,6 +3636,7 @@ class VhdlUhdmBuilder::Impl {
       return av;
     }
     if (any_cast<enum_typespec*>(ts)) return fill(s.MakeEnum_var());
+    if (any_cast<class_typespec*>(ts)) return fill(s.MakeClass_var());
     if (any_cast<struct_typespec*>(ts)) return fill(s.MakeStruct_var());
     if (any_cast<int_typespec*>(ts)) return fill(s.MakeInt_var());
     if (any_cast<real_typespec*>(ts)) return fill(s.MakeReal_var());
@@ -3950,27 +4030,7 @@ class VhdlUhdmBuilder::Impl {
                        vd->conditional_expression(), false, true, vd, sc,
                        target);
     } else if (auto sp = it->subprogram_declaration()) {
-      // Registered now, completed by its body.
-      const bool isFunction =
-          sp->subprogram_specification()->function_specification() != nullptr;
-      VP::Subprogram_specificationContext* spec =
-          sp->subprogram_specification();
-      VP::DesignatorContext* des =
-          isFunction ? spec->function_specification()->designator()
-                     : spec->procedure_specification()->designator();
-      VP::Formal_parameter_listContext* fpl =
-          isFunction ? spec->function_specification()->formal_parameter_list()
-                     : spec->procedure_specification()->formal_parameter_list();
-      std::string name = idOf(des);
-      if (des->operator_symbol()) name = lower(name.substr(1, name.size() - 2));
-      Sym sy;
-      sy.kind = Sym::Subprogram;
-      sy.isFunction = isFunction;
-      sy.formals = fpl ? fpl->interface_list() : nullptr;
-      setSignature(
-          sy, sy.formals,
-          isFunction ? spec->function_specification()->type_mark() : nullptr);
-      sc.add(name, sy);
+      registerSubprogramDecl(sp, sc);
     } else if (auto uc = it->use_clause()) {
       applyUse(uc, sc);
     } else if (auto ad = it->alias_declaration()) {
@@ -4007,6 +4067,30 @@ class VhdlUhdmBuilder::Impl {
     } else {
       unsupported(it, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
     }
+  }
+
+  // A subprogram declaration: registered now, completed by its body.
+  void registerSubprogramDecl(VP::Subprogram_declarationContext* sp,
+                              VScope& sc) {
+    const bool isFunction =
+        sp->subprogram_specification()->function_specification() != nullptr;
+    VP::Subprogram_specificationContext* spec = sp->subprogram_specification();
+    VP::DesignatorContext* des =
+        isFunction ? spec->function_specification()->designator()
+                   : spec->procedure_specification()->designator();
+    VP::Formal_parameter_listContext* fpl =
+        isFunction ? spec->function_specification()->formal_parameter_list()
+                   : spec->procedure_specification()->formal_parameter_list();
+    std::string name = idOf(des);
+    if (des->operator_symbol()) name = lower(name.substr(1, name.size() - 2));
+    Sym sy;
+    sy.kind = Sym::Subprogram;
+    sy.isFunction = isFunction;
+    sy.formals = fpl ? fpl->interface_list() : nullptr;
+    setSignature(
+        sy, sy.formals,
+        isFunction ? spec->function_specification()->type_mark() : nullptr);
+    sc.add(name, sy);
   }
 
   static bool sameRange(const typespec* a, const typespec* b) {
@@ -4530,6 +4614,49 @@ class VhdlUhdmBuilder::Impl {
     return f;
   }
 
+  // The protected type an object's type is, if it is one.
+  Protected* protectedOf(const typespec* ts) {
+    auto it = m_protected.find(ts);
+    return it == m_protected.end() ? nullptr : it->second.get();
+  }
+
+  // obj.method(args): a call of a method of the protected type of obj.
+  // Null when chain[i..] is not exactly a method name and its arguments.
+  any* buildMethodCall(Protected& pt, const std::string& obj, const Sym* osy,
+                       const std::vector<VP::NameContext*>& chain, size_t i,
+                       bool isFunction, Ctx* c, VScope& sc) {
+    VP::NameContext* part = chain[i];
+    if (part->suffix() == nullptr || part->suffix()->name_literal() == nullptr)
+      return nullptr;
+    VP::Association_listContext* al =
+        i + 1 < chain.size() ? chain[i + 1]->association_list() : nullptr;
+    if (i + (al ? 2 : 1) != chain.size()) return nullptr;
+    const std::string method = idOf(part->suffix());
+    const std::vector<Sym>* syms = pt.scope.findAll(method);
+    if (isFunction) {
+      method_func_call* fc = loc(s.MakeMethod_func_call(), c);
+      fc->VpiName(method);
+      ref_obj* prefix = refTo(obj, osy, chain[0], sc);
+      prefix->VpiParent(fc);
+      fc->Prefix(prefix);
+      const std::vector<Actual> actuals = buildActuals(al, sc, fc);
+      const Sym* sy = pickSubprogram(syms, actuals, method, sc);
+      if (sy) fc->Function(any_cast<function*>(sy->obj));
+      fc->Tf_call_args(orderArgs(actuals, sy));
+      return fc;
+    }
+    method_task_call* tc = loc(s.MakeMethod_task_call(), c);
+    tc->VpiName(method);
+    ref_obj* prefix = refTo(obj, osy, chain[0], sc);
+    prefix->VpiParent(tc);
+    tc->Prefix(prefix);
+    const std::vector<Actual> actuals = buildActuals(al, sc, tc);
+    const Sym* sy = pickSubprogram(syms, actuals, method, sc);
+    if (sy) tc->Task(any_cast<task*>(sy->obj));
+    tc->Tf_call_args(orderArgs(actuals, sy));
+    return tc;
+  }
+
   any* buildProcCall(VP::Procedure_call_statementContext* pc, VScope& sc) {
     VP::NameContext* n = pc->procedure_call()->name();
     std::vector<VP::NameContext*> chain;
@@ -4542,6 +4669,11 @@ class VhdlUhdmBuilder::Impl {
     std::string id;
     const std::vector<Sym>* syms = nullptr;
     size_t i = resolveBase(chain, sc, id, syms);
+    if (syms && !syms->empty() && i < chain.size())
+      if (Protected* pt = protectedOf(syms->front().ts))
+        if (any* call = buildMethodCall(*pt, id, &syms->front(), chain, i,
+                                        false, pc, sc))
+          return call;
     VP::Association_listContext* al =
         i < chain.size() ? chain[i]->association_list() : nullptr;
     task_call* tc = loc(s.MakeTask_call(), pc);
