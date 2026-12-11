@@ -991,8 +991,8 @@
 -cd synth/issue1903 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
 -cd synth/issue1909 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm reproducebug.vhdl -l reproducebug.vhdl.log
 -cd synth/issue1909 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm reproducebug.vhdl tb_reproducebug.vhdl -l tb_reproducebug.vhdl.log
--cd synth/issue1911 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm neorv32_package.vhd neorv32_fifo.vhd -l neorv32_fifo.vhd.log
--cd synth/issue1911 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm neorv32_package.vhd -l neorv32_package.vhd.log
+-cd synth/issue1911 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue1911.neorv32.map neorv32_package.vhd neorv32_fifo.vhd -l neorv32_fifo.vhd.log
+-cd synth/issue1911 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue1911.neorv32.map neorv32_package.vhd -l neorv32_package.vhd.log
 -cd synth/issue1912 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm popcount.vhdl -l popcount.vhdl.log
 -cd synth/issue1920 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent1.vhdl -l ent1.vhdl.log
 -cd synth/issue1920 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent2.vhdl -l ent2.vhdl.log
@@ -1065,8 +1065,8 @@
 -cd synth/issue2033 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm cdc_fifo.vhdl -l cdc_fifo.vhdl.log
 -cd synth/issue2034 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm cdc_fifo_rtl.vhdl -l cdc_fifo_rtl.vhdl.log
 -cd synth/issue2035 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm cdc_fifo_rtl.vhdl -l cdc_fifo_rtl.vhdl.log
--cd synth/issue2037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm crc_pkg.vhd crc_entity_draft.vhd -l crc_entity_draft.vhd.log
--cd synth/issue2037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm crc_pkg.vhd -l crc_pkg.vhd.log
+-cd synth/issue2037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2037.ti.map crc_pkg.vhd crc_entity_draft.vhd -l crc_entity_draft.vhd.log
+-cd synth/issue2037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2037.ti.map crc_pkg.vhd -l crc_pkg.vhd.log
 -cd synth/issue2041 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mymodule.vhdl -l mymodule.vhdl.log
 -cd synth/issue2042 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
 -cd synth/issue2042 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent1.vhdl -l ent1.vhdl.log
@@ -1164,8 +1164,8 @@
 -cd synth/issue2231 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm areset.vhdl -l areset.vhdl.log
 -cd synth/issue2231 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm areset.vhdl tb_areset.vhdl -l tb_areset.vhdl.log
 -cd synth/issue2232 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sipo.vhdl -l sipo.vhdl.log
--cd synth/issue2234 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm neorv32_package.vhd neorv32_icache.vhd -l neorv32_icache.vhd.log
--cd synth/issue2234 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm neorv32_package.vhd -l neorv32_package.vhd.log
+-cd synth/issue2234 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2234.neorv32.map neorv32_package.vhd neorv32_icache.vhd -l neorv32_icache.vhd.log
+-cd synth/issue2234 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2234.neorv32.map neorv32_package.vhd -l neorv32_package.vhd.log
 -cd synth/issue2234 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd synth/issue2237 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm implicit_wide.vhdl -l implicit_wide.vhdl.log
 -cd synth/issue2237 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm implicit_wide2.vhdl -l implicit_wide2.vhdl.log
@@ -1369,11 +1369,11 @@
 -cd synth/issue2751 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top.vhdl -l top.vhdl.log
 -cd synth/issue2753 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm zybo_top.vhdl -l zybo_top.vhdl.log
 -cd synth/issue2755 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mul_block.vhdl -l mul_block.vhdl.log
--cd synth/issue2766 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ibufds.vhdl demo.vhdl -l demo.vhdl.log
--cd synth/issue2766 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ibufds.vhdl vcomponents.vhdl demo_comp.vhdl -l demo_comp.vhdl.log
--cd synth/issue2766 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ibufds.vhdl demo_direct.vhdl -l demo_direct.vhdl.log
--cd synth/issue2766 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ibufds.vhdl -l ibufds.vhdl.log
--cd synth/issue2766 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ibufds.vhdl vcomponents.vhdl -l vcomponents.vhdl.log
+-cd synth/issue2766 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2766.unisim.map ibufds.vhdl demo.vhdl -l demo.vhdl.log
+-cd synth/issue2766 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2766.unisim.map ibufds.vhdl vcomponents.vhdl demo_comp.vhdl -l demo_comp.vhdl.log
+-cd synth/issue2766 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2766.unisim.map ibufds.vhdl demo_direct.vhdl -l demo_direct.vhdl.log
+-cd synth/issue2766 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2766.unisim.map ibufds.vhdl -l ibufds.vhdl.log
+-cd synth/issue2766 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2766.unisim.map ibufds.vhdl vcomponents.vhdl -l vcomponents.vhdl.log
 -cd synth/issue2782 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm outer.vhdl -l outer.vhdl.log
 -cd synth/issue2786 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm burst.vhdl -l burst.vhdl.log
 -cd synth/issue2798 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
@@ -1451,11 +1451,11 @@
 -cd synth/issue3084 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
 -cd synth/issue3084 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent2.vhdl -l ent2.vhdl.log
 -cd synth/issue3087 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm example.vhdl -l example.vhdl.log
--cd synth/issue3094 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm entityA.vhdl -l entityA.vhdl.log
--cd synth/issue3094 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm entityB.vhdl -l entityB.vhdl.log
--cd synth/issue3094 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm wrapperA.vhdl wrapperB.vhdl entityB.vhdl top.vhdl -l top.vhdl.log
--cd synth/issue3094 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm entityB.vhdl wrapperA.vhdl -l wrapperA.vhdl.log
--cd synth/issue3094 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm entityB.vhdl wrapperB.vhdl -l wrapperB.vhdl.log
+-cd synth/issue3094 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue3094.lib_a.map -map ../issue3094.lib_b.map entityA.vhdl -l entityA.vhdl.log
+-cd synth/issue3094 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue3094.lib_a.map -map ../issue3094.lib_b.map entityB.vhdl -l entityB.vhdl.log
+-cd synth/issue3094 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue3094.lib_a.map -map ../issue3094.lib_b.map wrapperA.vhdl wrapperB.vhdl entityB.vhdl top.vhdl -l top.vhdl.log
+-cd synth/issue3094 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue3094.lib_a.map -map ../issue3094.lib_b.map entityB.vhdl wrapperA.vhdl -l wrapperA.vhdl.log
+-cd synth/issue3094 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue3094.lib_a.map -map ../issue3094.lib_b.map entityB.vhdl wrapperB.vhdl -l wrapperB.vhdl.log
 -cd synth/issue3095 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm reprod.vhdl -l reprod.vhdl.log
 -cd synth/issue3095 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm reprod1.vhdl -l reprod1.vhdl.log
 -cd synth/issue3096 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro_pkg.vhdl repro-latch.vhdl -l repro-latch.vhdl.log
@@ -1473,9 +1473,9 @@
 -cd synth/issue3121 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro_alias3.vhdl -l repro_alias3.vhdl.log
 -cd synth/issue3121 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro_alias4.vhdl -l repro_alias4.vhdl.log
 -cd synth/issue3121 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top2.vhdl -l top2.vhdl.log
--cd synth/issue3127 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg.vhd entityA.vhd -l entityA.vhd.log
--cd synth/issue3127 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm entityA.vhd pkg.vhd -l pkg.vhd.log
--cd synth/issue3127 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm entityA.vhd pkg.vhd top.vhd -l top.vhd.log
+-cd synth/issue3127 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue3127.gaisler.map pkg.vhd entityA.vhd -l entityA.vhd.log
+-cd synth/issue3127 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue3127.gaisler.map entityA.vhd pkg.vhd -l pkg.vhd.log
+-cd synth/issue3127 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue3127.gaisler.map entityA.vhd pkg.vhd top.vhd -l top.vhd.log
 -cd synth/issue3129 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm unstatic_loop2_orig.vhdl tb_unstatic_loop2.vhdl -l tb_unstatic_loop2.vhdl.log
 -cd synth/issue3129 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm unstatic_loop.vhdl -l unstatic_loop.vhdl.log
 -cd synth/issue3129 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm unstatic_loop2.vhdl -l unstatic_loop2.vhdl.log
@@ -1646,9 +1646,9 @@
 -cd synth/latch02 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm nolatch1.vhdl -l nolatch1.vhdl.log
 -cd synth/latch02 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm nolatch2.vhdl -l nolatch2.vhdl.log
 -cd synth/latch02 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm nolatch3.vhdl -l nolatch3.vhdl.log
--cd synth/lib01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm and2.vhdl -l and2.vhdl.log
--cd synth/lib01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm and2.vhdl and3.vhdl -l and3.vhdl.log
--cd synth/lib01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm and3.vhdl and2.vhdl tb_and3.vhdl -l tb_and3.vhdl.log
+-cd synth/lib01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../lib01.mylib.map and2.vhdl -l and2.vhdl.log
+-cd synth/lib01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../lib01.mylib.map and2.vhdl and3.vhdl -l and3.vhdl.log
+-cd synth/lib01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../lib01.mylib.map and3.vhdl and2.vhdl tb_and3.vhdl -l tb_and3.vhdl.log
 -cd synth/lit01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm aggr02.vhdl -l aggr02.vhdl.log
 -cd synth/lit01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm aggr02.vhdl tb_aggr02.vhdl -l tb_aggr02.vhdl.log
 -cd synth/loop01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm loop01.vhdl -l loop01.vhdl.log
