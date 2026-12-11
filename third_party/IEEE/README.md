@@ -25,3 +25,13 @@ package without providing its sources gets it from there (unless
 `-noprecompiledcache` is given): the subprograms, with their bodies, and
 the constants.  The logic types themselves (std_ulogic, std_logic, their
 vectors, signed, unsigned) stay Surelog's predefined types.
+
+## Library `std`
+
+`std/reflection.vhdl` is the declaration of `std.reflection` (VHDL-2019),
+from the same repository and commit, unmodified.  The package has no VHDL
+body -- the tool implements it -- so there is nothing to precompile: the
+build copies the declaration to `bin/pkg/std/reflection.vhdl`, and a design
+that names `std.reflection` has it analyzed from there (unless
+`-noprecompiledcache` is given).  The types of `std.standard`, `std.textio`
+and `std.env` are Surelog's predefined types.
