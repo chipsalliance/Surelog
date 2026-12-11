@@ -3641,6 +3641,57 @@ end architecture;
   EXPECT_EQ(left, 16);
 }
 
+TEST(VhdlUhdmBuilder, GrammarBatch) {
+  // else unaffected in a conditional variable assignment (VHDL-2019), a
+  // character literal after an opening parenthesis, a Latin-1 letter in an
+  // identifier, a conditional analysis directive.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity e is
+  port (a : in bit; n : in integer; q : out integer);
+end entity;
+architecture rtl of e is
+  constant pair : string := ('(', ' ');
+  signal café : bit;
+`if TOOL_TYPE = "SIMULATION" then
+  this is not analyzed
+`else
+  signal kept : bit;
+`end if
+begin
+  café <= a;
+  kept <= a;
+  process (a, n)
+    variable v : integer;
+  begin
+    v := 1 when n = 0 else unaffected when n = 1 else 3;
+    v := 5 when a = '1' else unaffected;
+    q <= v;
+  end process;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Nets(), nullptr);
+  std::set<std::string> nets;
+  for (const net* n : *top->Nets()) nets.insert(std::string(n->VpiName()));
+  EXPECT_EQ(nets.count("kept"), 1u);
+  EXPECT_EQ(nets.count("caf\xC3\xA9"), 1u);
+  // The unaffected arms: null statements, and no else for the second.
+  struct Nulls : public UhdmListener {
+    std::set<const any*> nulls, ifs, ifElses;
+    void enterNull_stmt(const null_stmt* o) override { nulls.insert(o); }
+    void enterIf_stmt(const if_stmt* o) override { ifs.insert(o); }
+    void enterIf_else(const if_else* o) override { ifElses.insert(o); }
+  } nulls;
+  nulls.listenAny(top);
+  // Each is seen in the process and in its elaborated copy.
+  EXPECT_EQ(nulls.nulls.size(), 2u);
+  EXPECT_EQ(nulls.ifElses.size(), 4u);
+  EXPECT_EQ(nulls.ifs.size(), 2u);
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A generic subprogram that maps its own generics is not modelled yet:
   // reported, not dropped silently.

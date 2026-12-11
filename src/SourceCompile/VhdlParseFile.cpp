@@ -30,6 +30,8 @@
 #include <cstdint>
 #include <exception>
 #include <string>
+#include <string_view>
+#include <vector>
 
 #include "Surelog/Common/FileSystem.h"
 #include "Surelog/Common/SymbolId.h"
@@ -111,6 +113,188 @@ std::string VhdlParseFile::toUtf8(const std::string& text) {
   return out;
 }
 
+namespace {
+// The condition of a conditional analysis directive: relations between an
+// identifier and a string literal, with not / and / or / xor / xnor / nand /
+// nor and parentheses.
+class DirectiveCondition {
+ public:
+  explicit DirectiveCondition(std::string_view text) : m_text(text) {}
+
+  bool evaluate() {
+    const bool v = expression();
+    skip();
+    return v;
+  }
+
+ private:
+  static std::string lower(std::string v) {
+    for (char& c : v) c = static_cast<char>(tolower(c));
+    return v;
+  }
+  void skip() {
+    while (m_pos < m_text.size() && isspace(m_text[m_pos])) m_pos++;
+  }
+  std::string word() {
+    skip();
+    const size_t b = m_pos;
+    while (m_pos < m_text.size() &&
+           (isalnum(m_text[m_pos]) || m_text[m_pos] == '_'))
+      m_pos++;
+    return lower(std::string(m_text.substr(b, m_pos - b)));
+  }
+  std::string peekWord() {
+    const size_t saved = m_pos;
+    std::string w = word();
+    m_pos = saved;
+    return w;
+  }
+  // The standard conditional analysis identifiers (LRM 24.2).
+  static std::string valueOf(const std::string& name) {
+    if (name == "vhdl_version") return "2019";
+    if (name == "tool_type") return "SYNTHESIS";
+    if (name == "tool_vendor") return "chipsalliance";
+    if (name == "tool_name") return "Surelog";
+    return "";
+  }
+  bool relation() {
+    skip();
+    if (m_pos < m_text.size() && m_text[m_pos] == '(') {
+      m_pos++;
+      const bool v = expression();
+      skip();
+      if (m_pos < m_text.size() && m_text[m_pos] == ')') m_pos++;
+      return v;
+    }
+    if (peekWord() == "not") {
+      word();
+      return !relation();
+    }
+    const std::string lhs = valueOf(word());
+    skip();
+    std::string op;
+    while (m_pos < m_text.size() &&
+           (m_text[m_pos] == '=' || m_text[m_pos] == '/' ||
+            m_text[m_pos] == '<' || m_text[m_pos] == '>'))
+      op.push_back(m_text[m_pos++]);
+    skip();
+    std::string rhs;
+    if (m_pos < m_text.size() && m_text[m_pos] == '"') {
+      m_pos++;
+      while (m_pos < m_text.size() && m_text[m_pos] != '"')
+        rhs.push_back(m_text[m_pos++]);
+      if (m_pos < m_text.size()) m_pos++;
+    }
+    if (op == "=") return lhs == rhs;
+    if (op == "/=") return lhs != rhs;
+    if (op == "<") return lhs < rhs;
+    if (op == "<=") return lhs <= rhs;
+    if (op == ">") return lhs > rhs;
+    if (op == ">=") return lhs >= rhs;
+    return false;
+  }
+  bool expression() {
+    bool v = relation();
+    while (true) {
+      const std::string op = peekWord();
+      if (op == "and") {
+        word();
+        const bool r = relation();
+        v = v && r;
+      } else if (op == "or") {
+        word();
+        const bool r = relation();
+        v = v || r;
+      } else if (op == "xor") {
+        word();
+        v = v != relation();
+      } else if (op == "xnor") {
+        word();
+        v = v == relation();
+      } else if (op == "nand") {
+        word();
+        const bool r = relation();
+        v = !(v && r);
+      } else if (op == "nor") {
+        word();
+        const bool r = relation();
+        v = !(v || r);
+      } else {
+        return v;
+      }
+    }
+  }
+
+  std::string_view m_text;
+  size_t m_pos = 0;
+};
+}  // namespace
+
+std::string VhdlParseFile::applyToolDirectives(const std::string& text) {
+  if (text.find('`') == std::string::npos) return text;
+  // One entry per open `if: whether its text is analyzed, whether a branch
+  // was taken already, whether the enclosing text is analyzed.
+  struct Level {
+    bool active;
+    bool taken;
+    bool outer;
+  };
+  std::vector<Level> levels;
+  std::string out;
+  out.reserve(text.size());
+  size_t pos = 0;
+  while (pos < text.size()) {
+    size_t eol = text.find('\n', pos);
+    if (eol == std::string::npos) eol = text.size();
+    const std::string_view line(text.data() + pos, eol - pos);
+    size_t first = 0;
+    while (first < line.size() && (line[first] == ' ' || line[first] == '\t'))
+      first++;
+    const bool directive = first < line.size() && line[first] == '`';
+    bool keep = levels.empty() || levels.back().active;
+    if (directive) {
+      keep = false;
+      size_t p = first + 1;
+      while (p < line.size() && (line[p] == ' ' || line[p] == '\t')) p++;
+      const size_t b = p;
+      while (p < line.size() && isalpha(line[p])) p++;
+      std::string kw(line.substr(b, p - b));
+      for (char& c : kw) c = static_cast<char>(tolower(c));
+      // The condition ends at `then`, or at a comment.
+      std::string cond(line.substr(p));
+      if (const size_t c = cond.find("--"); c != std::string::npos)
+        cond.resize(c);
+      std::string lowered = cond;
+      for (char& c : lowered) c = static_cast<char>(tolower(c));
+      if (const size_t t = lowered.rfind("then"); t != std::string::npos)
+        cond.resize(t);
+      const bool outer = levels.empty() || levels.back().active;
+      if (kw == "if") {
+        const bool v = outer && DirectiveCondition(cond).evaluate();
+        levels.push_back({v, v, outer});
+      } else if (kw == "elsif" && !levels.empty()) {
+        Level& l = levels.back();
+        l.active = l.outer && !l.taken && DirectiveCondition(cond).evaluate();
+        l.taken = l.taken || l.active;
+      } else if (kw == "else" && !levels.empty()) {
+        Level& l = levels.back();
+        l.active = l.outer && !l.taken;
+        l.taken = true;
+      } else if (kw == "end" && !levels.empty()) {
+        levels.pop_back();
+      }
+      // Any other directive (`warning, `error, `protect) is left out.
+    }
+    if (keep)
+      out.append(line);
+    else
+      out.append(line.size(), ' ');
+    if (eol < text.size()) out.push_back('\n');
+    pos = eol + 1;
+  }
+  return out;
+}
+
 bool VhdlParseFile::parse() {
   FileSystem* const fileSystem = FileSystem::getInstance();
   std::string content;
@@ -122,7 +306,8 @@ bool VhdlParseFile::parse() {
   }
 
   VhdlErrorListener errorListener(this);
-  m_input = std::make_unique<antlr4::ANTLRInputStream>(toUtf8(content));
+  m_input = std::make_unique<antlr4::ANTLRInputStream>(
+      applyToolDirectives(toUtf8(content)));
   m_lexer = std::make_unique<VhdlLexer>(m_input.get());
   m_lexer->removeErrorListeners();
   m_lexer->addErrorListener(&errorListener);

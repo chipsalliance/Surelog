@@ -872,9 +872,10 @@ conditional_force_assignment:
       target CONASGN KW_FORCE ( force_mode )? conditional_expressions SEMI
 ;
 conditional_expressions:
-      expression KW_WHEN condition
-      ( KW_ELSE expression KW_WHEN condition )*
-      ( KW_ELSE expression )?
+      // VHDL-2019: any of the values may be unaffected
+      expression_or_unaffected KW_WHEN condition
+      ( KW_ELSE expression_or_unaffected KW_WHEN condition )*
+      ( KW_ELSE expression_or_unaffected )?
 ;
 selected_signal_assignment:
       selected_waveform_assignment

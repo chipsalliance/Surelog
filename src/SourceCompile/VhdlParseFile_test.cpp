@@ -18,6 +18,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <chrono>
 #include <filesystem>
 #include <memory>
@@ -80,6 +81,28 @@ ParseResult parseText(std::string_view text) {
   return r;
 }
 }  // namespace
+
+TEST(VhdlParseFile, ToolDirectives) {
+  // Conditional analysis: the text left out is blanked, line for line.
+  const std::string src =
+      "a\n`if TOOL_TYPE = \"SIMULATION\" then\nb\n`elsif VHDL_VERSION >= "
+      "\"2008\" and not (TOOL_NAME = \"x\") then\nc\n`else\nd\n`end if\ne\n";
+  const std::string out = VhdlParseFile::applyToolDirectives(src);
+  EXPECT_EQ(out.size(), src.size());
+  EXPECT_EQ(std::count(out.begin(), out.end(), '\n'),
+            std::count(src.begin(), src.end(), '\n'));
+  std::string kept;
+  for (char c : out)
+    if (c != ' ' && c != '\n') kept.push_back(c);
+  EXPECT_EQ(kept, "ace");
+  // Nested, in a branch that is not taken.
+  EXPECT_EQ(VhdlParseFile::applyToolDirectives(
+                "`if TOOL_NAME = \"none\" then\n`if VHDL_VERSION = "
+                "\"2019\" then\nx\n`end\n`else\ny\n`end\n")
+                .find('x'),
+            std::string::npos);
+  EXPECT_EQ(VhdlParseFile::applyToolDirectives("no directive"), "no directive");
+}
 
 TEST(VhdlParseFileTest, Latin1IsConvertedToUtf8) {
   EXPECT_EQ(VhdlParseFile::toUtf8("abc"), "abc");
