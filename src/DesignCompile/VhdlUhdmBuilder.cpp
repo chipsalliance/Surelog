@@ -39,11 +39,13 @@
 #include <iterator>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <set>
 #include <string>
 #include <string_view>
 #include <system_error>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #if !defined(_WIN32)
@@ -700,7 +702,31 @@ class VhdlUhdmBuilder::Impl {
   // with its own actuals builds, from the parse tree a precompiled library
   // does not keep.
   std::set<std::string> m_stdSourceTried;
-  std::vector<std::unique_ptr<VhdlParseFile>> m_stdSources;
+  std::vector<std::shared_ptr<const VhdlParseFile>> m_stdSources;
+
+  // The parse of a standard-library source, made once per process: a batch
+  // (-batch) runs many designs in one process, and the generic packages
+  // (fixed_generic_pkg, float_generic_pkg) take a second each to parse.  The
+  // parse tree depends on the file alone and the builder only reads it.  A
+  // file that does not parse is not kept, so its errors are reported again
+  // by every design that names it.  The cached file's symbol table and error
+  // container are those of the design that parsed it first: they serve the
+  // parse only, which is over.
+  static std::shared_ptr<const VhdlParseFile> parseStdSource(
+      const std::filesystem::path& file, PathId fileId, SymbolTable* symbols,
+      ErrorContainer* errors) {
+    static std::mutex mutex;
+    static std::map<std::string, std::shared_ptr<const VhdlParseFile>> cache;
+    const std::string key = file.string();
+    {
+      std::lock_guard<std::mutex> lock(mutex);
+      if (auto it = cache.find(key); it != cache.end()) return it->second;
+    }
+    auto parsed = std::make_shared<VhdlParseFile>(fileId, symbols, errors);
+    if (!parsed->parse()) return nullptr;
+    std::lock_guard<std::mutex> lock(mutex);
+    return cache.emplace(key, std::move(parsed)).first->second;
+  }
 
   bool loadStdSource(const std::string& library, const std::string& name) {
     if ((library != "std" && library != "ieee") || m_precompiledDir.empty() ||
@@ -713,25 +739,25 @@ class VhdlUhdmBuilder::Impl {
     if (!std::filesystem::exists(file, ec)) return false;
     const PathId fileId =
         FileSystem::getInstance()->toPathId(file.string(), m_symbols);
-    auto parsed = std::make_unique<VhdlParseFile>(fileId, m_symbols, m_errors);
-    if (!parsed->parse()) return false;
+    std::shared_ptr<const VhdlParseFile> parsed =
+        parseStdSource(file, fileId, m_symbols, m_errors);
+    if (parsed == nullptr) return false;
     auto* df = dynamic_cast<VP::Design_fileContext*>(parsed->getTree());
     if (df == nullptr) return false;
     bool found = false;
     // The body, beside the declaration.
     const std::filesystem::path bodyFile =
         m_precompiledDir / library / (name + "-body.vhdl");
-    std::unique_ptr<VhdlParseFile> parsedBody;
+    std::shared_ptr<const VhdlParseFile> parsedBody;
     VP::Package_bodyContext* body = nullptr;
     VP::Context_clauseContext* bodyContext = nullptr;
     PathId bodyFileId;
     if (std::filesystem::exists(bodyFile, ec)) {
       bodyFileId =
           FileSystem::getInstance()->toPathId(bodyFile.string(), m_symbols);
-      parsedBody =
-          std::make_unique<VhdlParseFile>(bodyFileId, m_symbols, m_errors);
+      parsedBody = parseStdSource(bodyFile, bodyFileId, m_symbols, m_errors);
       auto* bf =
-          parsedBody->parse()
+          parsedBody
               ? dynamic_cast<VP::Design_fileContext*>(parsedBody->getTree())
               : nullptr;
       if (bf)
