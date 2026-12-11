@@ -30,6 +30,7 @@
 #include <memory>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <tuple>
 #include <utility>
 #include <vector>
@@ -101,6 +102,7 @@ class VhdlDesign {
                "-",
                std::chrono::steady_clock::now().time_since_epoch().count());
     fs::create_directories(dir);
+    m_dir = dir;
     m_uhdm = dir / "out" / "slpp_all" / "surelog.uhdm";
     if (!options.precompiledLibrary.empty()) {
       const fs::path lib = dir / "pkg" / options.precompiledLibrary;
@@ -147,7 +149,13 @@ class VhdlDesign {
     if (m_compiler)
       m_design = UhdmDesignFromVpiHandle(get_uhdm_design(m_compiler));
   }
-  ~VhdlDesign() { shutdown_compiler(m_compiler); }
+  // The directory of the design goes with it: one per design, thousands
+  // per run, left in the temporary directory they fill otherwise.
+  ~VhdlDesign() {
+    shutdown_compiler(m_compiler);
+    std::error_code ec;
+    fs::remove_all(m_dir, ec);
+  }
 
   design* get() const { return m_design; }
   // The UHDM database the compilation wrote.
@@ -175,6 +183,7 @@ class VhdlDesign {
     return v;
   }
 
+  fs::path m_dir;
   fs::path m_uhdm;
   std::unique_ptr<TestFileSystem> m_fileSystem;
   std::unique_ptr<SymbolTable> m_symbols;
@@ -9913,6 +9922,64 @@ end architecture;
         "g_k_maxmin",   "g_k_char",  "g_k_str"})
     EXPECT_EQ(scopes.count(name), 1u) << name;
   EXPECT_EQ(scopes.size(), 33u);
+}
+
+TEST(VhdlUhdmBuilder, StaticEvalWideArithmetic) {
+  // What the static evaluator computes past 64 bits before it checks the
+  // result fits: products of integers, signed vectors of 64 bits, an
+  // arithmetic shift of a negative value (#4495: a portable 128-bit integer
+  // replaces __int128, which MSVC does not have).
+  const fs::path ieee =
+      FileSystem::getProgramPath().parent_path() / "pkg" / "ieee" / "ieee.uhdm";
+  if (!fs::exists(ieee)) GTEST_SKIP() << "no " << ieee << " (PrecompileIEEE)";
+  VhdlDesign::Options options;
+  options.precompiledLibrary = "ieee";
+  options.precompiledUhdm = ieee;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"top.vhd", R"vhdl(
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+entity top is
+end entity;
+architecture a of top is
+  constant k_sra : integer := to_integer(shift_right(to_signed(-64, 8), 3));
+  constant k_sra_far : integer := to_integer(shift_right(to_signed(-5, 64), 70));
+  constant k_resize : integer := to_integer(resize(to_signed(-5, 64), 40));
+  constant k_smul : integer := to_integer(to_signed(-3, 32) * to_signed(5, 32));
+  constant k_vsub : integer := to_integer(to_signed(-2147483648, 64) - 1 + 1);
+  constant k_imul : integer := -3037000499 * 3037000499;
+  constant k_idiv : integer := k_imul / 3037000499;
+begin
+  g_sra : if k_sra = -8 generate
+  end generate;
+  g_sra_far : if k_sra_far = -1 generate
+  end generate;
+  g_resize : if k_resize = -5 generate
+  end generate;
+  g_smul : if k_smul = -15 generate
+  end generate;
+  g_vsub : if k_vsub = -2147483648 generate
+  end generate;
+  g_imul : if k_imul = -9223372030926249001 generate
+  end generate;
+  g_idiv : if k_idiv = -3037000499 generate
+  end generate;
+end architecture;
+)vhdl"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  EXPECT_EQ(d.errors(), 0u);
+  std::set<std::string> scopes;
+  if (top->Gen_scope_arrays())
+    for (const gen_scope_array* g : *top->Gen_scope_arrays())
+      scopes.emplace(g->VpiName());
+  for (const char* name : {"g_sra", "g_sra_far", "g_resize", "g_smul", "g_vsub",
+                           "g_imul", "g_idiv"})
+    EXPECT_EQ(scopes.count(name), 1u) << name;
+  EXPECT_EQ(scopes.size(), 7u);
 }
 
 // Aggregates, slices and the bounds of what an operation returns; signed and
