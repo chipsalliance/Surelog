@@ -3626,7 +3626,9 @@ end architecture;
   calls.listenAny(d.get()->TopModules()->at(0));
   // user8's call is gp8's widen; in the instances, the formal handed down
   // from mid to leaf is top's own gp3.
-  const Names widen{"work@gp8.widen", "work@top.gp3.widen"};
+  // A definition sees the formal itself: leaf's q is gp, its generics open.
+  const Names widen{"work@gp8.widen", "work@leaf.q.widen",
+                    "work@top.gp3.widen"};
   EXPECT_EQ(calls.bound["widen"], widen);
   const module_inst* top = d.get()->TopModules()->at(0);
   int64_t left = -1;
@@ -3639,6 +3641,46 @@ end architecture;
     left = constValue(bt->Ranges()->at(0)->Left_expr());
   }
   EXPECT_EQ(left, 16);
+}
+
+// The typespec of a net of a module, and the bounds of its first range.
+static const typespec* netTypeOf(const module_inst* m, std::string_view name) {
+  if (m == nullptr) return nullptr;
+  if (const net* n = findNamed<net>(m->Nets(), name))
+    return n->Typespec() ? n->Typespec()->Actual_typespec() : nullptr;
+  if (const array_net* n = findNamed<array_net>(m->Array_nets(), name))
+    return n->Typespec() ? n->Typespec()->Actual_typespec() : nullptr;
+  if (const variables* v = findNamed<variables>(m->Variables(), name))
+    return v->Typespec() ? v->Typespec()->Actual_typespec() : nullptr;
+  return nullptr;
+}
+
+static std::string firstBounds(const typespec* ts) {
+  const VectorOfrange* rs = nullptr;
+  if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts))
+    rs = lt->Ranges();
+  else if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts))
+    rs = bt->Ranges();
+  else if (const array_typespec* at = any_cast<const array_typespec*>(ts))
+    rs = at->Ranges();
+  if (rs == nullptr || rs->empty()) return "?";
+  return StrCat(constValue(rs->at(0)->Left_expr()), ":",
+                constValue(rs->at(0)->Right_expr()));
+}
+
+static const typespec* memberType(const typespec* ts, std::string_view name) {
+  const struct_typespec* st = any_cast<const struct_typespec*>(ts);
+  if (st == nullptr || st->Members() == nullptr) return nullptr;
+  for (const typespec_member* tm : *st->Members())
+    if (tm->VpiName() == name && tm->Typespec())
+      return tm->Typespec()->Actual_typespec();
+  return nullptr;
+}
+
+static const typespec* elemType(const typespec* ts) {
+  const array_typespec* at = any_cast<const array_typespec*>(ts);
+  return (at && at->Elem_typespec()) ? at->Elem_typespec()->Actual_typespec()
+                                     : nullptr;
 }
 
 TEST(VhdlUhdmBuilder, GrammarBatch) {
@@ -3690,6 +3732,384 @@ end architecture;
   EXPECT_EQ(nulls.nulls.size(), 2u);
   EXPECT_EQ(nulls.ifElses.size(), 4u);
   EXPECT_EQ(nulls.ifs.size(), 2u);
+}
+
+TEST(VhdlUhdmBuilder, IndexConstraintFromFormalRange) {
+  // t(x'range, 3 downto 0): an index constraint of several ranges parses as
+  // a constraint, not as a name; the range of an unconstrained formal is
+  // x'left to x'right there too.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  subtype nibble is bit_vector(3 downto 0);
+  type vv_t is array (natural range <>) of nibble;
+  type m_t is array (natural range <>, natural range <>) of bit;
+  function to_m (vv : vv_t) return m_t;
+end package;
+package body p is
+  function to_m (vv : vv_t) return m_t is
+    variable m : m_t(vv'range, 3 downto 0);
+    variable n : m_t(1 to 2, vv'reverse_range);
+  begin
+    for i in vv'range loop
+      for j in nibble'range loop
+        m(i, j) := vv(i)(j);
+      end loop;
+    end loop;
+    return m;
+  end function;
+end package body;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const package* pk = findNamed<package>(d.get()->AllPackages(), "p");
+  ASSERT_NE(pk, nullptr);
+  const task_func* tf = findNamed<task_func>(pk->Task_funcs(), "to_m");
+  ASSERT_NE(tf, nullptr);
+  const variables* m = findNamed<variables>(tf->Variables(), "m");
+  ASSERT_NE(m, nullptr);
+  ASSERT_NE(m->Typespec(), nullptr);
+  const array_typespec* at =
+      any_cast<const array_typespec*>(m->Typespec()->Actual_typespec());
+  ASSERT_NE(at, nullptr);
+  ASSERT_NE(at->Ranges(), nullptr);
+  ASSERT_EQ(at->Ranges()->size(), 2u);
+  const attribute_name* left =
+      any_cast<const attribute_name*>(at->Ranges()->at(0)->Left_expr());
+  ASSERT_NE(left, nullptr);
+  EXPECT_EQ(left->VpiName(), "left");
+  EXPECT_EQ(constValue(at->Ranges()->at(1)->Left_expr()), 3);
+  const variables* n = findNamed<variables>(tf->Variables(), "n");
+  ASSERT_NE(n, nullptr);
+  at = any_cast<const array_typespec*>(n->Typespec()->Actual_typespec());
+  ASSERT_NE(at, nullptr);
+  ASSERT_EQ(at->Ranges()->size(), 2u);
+  left = any_cast<const attribute_name*>(at->Ranges()->at(1)->Left_expr());
+  ASSERT_NE(left, nullptr);
+  EXPECT_EQ(left->VpiName(), "right");
+}
+
+TEST(VhdlUhdmBuilder, FixedAndFloatTypes) {
+  // ieee.fixed_pkg and ieee.float_pkg are instances of generic packages the
+  // sources seldom provide: their vectors are predefined, as numeric_std's
+  // are.  The index is an integer, negative right of the binary point.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.fixed_float_types.all;
+use ieee.fixed_pkg.all;
+use ieee.float_pkg.all;
+entity top is
+  generic (round : fixed_round_style_type := fixed_truncate);
+  port (a : in sfixed(3 downto -4);
+        b : in ufixed(7 downto -3);
+        c : in unresolved_ufixed(1 downto 0);
+        f : in float32;
+        g : in float(5 downto -10);
+        o : out u_sfixed(4 downto -4));
+end entity;
+architecture rtl of top is
+  signal h : float64;
+begin
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  auto isSigned = [&](std::string_view name) {
+    const logic_typespec* lt =
+        any_cast<const logic_typespec*>(netTypeOf(m, name));
+    return lt != nullptr && lt->VpiSigned();
+  };
+  EXPECT_EQ(firstBounds(netTypeOf(m, "a")), "3:-4");
+  EXPECT_TRUE(isSigned("a"));
+  EXPECT_EQ(firstBounds(netTypeOf(m, "b")), "7:-3");
+  EXPECT_FALSE(isSigned("b"));
+  EXPECT_EQ(firstBounds(netTypeOf(m, "c")), "1:0");
+  EXPECT_EQ(firstBounds(netTypeOf(m, "f")), "8:-23");
+  EXPECT_FALSE(isSigned("f"));
+  EXPECT_EQ(firstBounds(netTypeOf(m, "g")), "5:-10");
+  EXPECT_EQ(firstBounds(netTypeOf(m, "o")), "4:-4");
+  EXPECT_TRUE(isSigned("o"));
+  EXPECT_EQ(firstBounds(netTypeOf(m, "h")), "11:-52");
+  // A declaration of the design's own takes precedence.
+  VhdlDesign own(std::vector<std::string_view>{R"(
+package p is
+  type float is (single, double);
+end package;
+use work.p.all;
+entity top is
+end entity;
+architecture rtl of top is
+  signal a : float;
+begin
+end architecture;
+)"});
+  ASSERT_NE(own.get(), nullptr);
+  EXPECT_EQ(own.errors(), 0u);
+  m = findNamed<module_inst>(own.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  EXPECT_NE(any_cast<const enum_typespec*>(netTypeOf(m, "a")), nullptr);
+}
+
+TEST(VhdlUhdmBuilder, VitalDelayTypes) {
+  // ieee.vital_timing: VitalDelayType is time, VitalDelayType01 /01Z /01ZX
+  // one delay for each transition.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+library ieee;
+use ieee.vital_timing.all;
+entity top is
+  generic (tpd   : VitalDelayType     := 1 ns;
+           tpd01 : VitalDelayType01   := (1 ns, 2 ns);
+           tpdz  : VitalDelayType01Z  := (others => 1 ns);
+           tpdx  : VitalDelayType01ZX := (others => 1 ns));
+end entity;
+architecture rtl of top is
+  signal d0 : VitalDelayType;
+  signal d1 : VitalDelayType01;
+  signal d2 : VitalDelayType01Z;
+  signal d3 : VitalDelayType01ZX;
+begin
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  EXPECT_NE(any_cast<const time_typespec*>(netTypeOf(m, "d0")), nullptr);
+  EXPECT_EQ(firstBounds(netTypeOf(m, "d1")), "0:1");
+  EXPECT_NE(any_cast<const time_typespec*>(elemType(netTypeOf(m, "d1"))),
+            nullptr);
+  EXPECT_EQ(firstBounds(netTypeOf(m, "d2")), "0:5");
+  EXPECT_EQ(firstBounds(netTypeOf(m, "d3")), "0:11");
+}
+
+TEST(VhdlUhdmBuilder, FormalPackageOfDefinition) {
+  // generic (package p is new gp generic map (<>)): in a unit that is not
+  // instantiated, p is gp with its generics still formal, and p.t a type.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package adder is
+  generic (type t; width : natural := 4);
+  subtype word_t is bit_vector(width - 1 downto 0);
+  function add (x, y : t) return t;
+end package;
+package body adder is
+  function add (x, y : t) return t is
+  begin
+    return x;
+  end function;
+end package body;
+entity sub is
+  generic (package p is new work.adder generic map (<>);
+           package q is new work.adder generic map (t => integer, width => 8));
+  port (x, y : in p.t;
+        z    : out p.t;
+        w    : out q.word_t);
+end entity;
+architecture rtl of sub is
+begin
+  z <= p.add(x, y);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@sub");
+  ASSERT_NE(m, nullptr);
+  const typespec* xt = netTypeOf(m, "x");
+  ASSERT_NE(xt, nullptr);
+  EXPECT_EQ(xt, netTypeOf(m, "z"));
+  // The formal with a generic map has those generics bound.
+  EXPECT_EQ(firstBounds(netTypeOf(m, "w")), "7:0");
+  EXPECT_NE(findNamed<package>(d.get()->AllPackages(), "sub.p"), nullptr);
+}
+
+TEST(VhdlUhdmBuilder, ConstraintOfSelectedTypeMark) {
+  // pkg.rec(field(7 downto 0)), lib.pkg.vec(0 to 3): the type mark is a
+  // selected name, the constraint what follows it.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package pkg is
+  type rec is record
+    data : bit_vector;
+    keep : bit_vector;
+  end record;
+  type int_list_t is array (natural range <>) of integer;
+  type vv_t is array (natural range <>) of bit_vector;
+end package;
+entity top is
+  port (r : in pkg.rec(data(7 downto 0), keep(0 downto 0));
+        s : in work.pkg.rec(data(3 downto 0), keep(open)));
+end entity;
+architecture rtl of top is
+  signal l : work.pkg.int_list_t(0 to 3);
+  signal v : pkg.vv_t(1 to 2)(5 downto 0);
+begin
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  EXPECT_EQ(firstBounds(memberType(netTypeOf(m, "r"), "data")), "7:0");
+  EXPECT_EQ(firstBounds(memberType(netTypeOf(m, "r"), "keep")), "0:0");
+  EXPECT_EQ(firstBounds(memberType(netTypeOf(m, "s"), "data")), "3:0");
+  EXPECT_EQ(firstBounds(netTypeOf(m, "l")), "0:3");
+  EXPECT_EQ(firstBounds(netTypeOf(m, "v")), "1:2");
+  EXPECT_EQ(firstBounds(elemType(netTypeOf(m, "v"))), "5:0");
+}
+
+TEST(VhdlUhdmBuilder, RecordElementLevelsConstraint) {
+  // rec(a(1 to 2)(x(1 to 3))): the element a is an array of records, whose
+  // index and then whose element x are constrained.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  type rec1_t is record
+    x : bit_vector;
+  end record;
+  type rec1_array_t is array (natural range <>) of rec1_t;
+  type rec2_t is record
+    a : rec1_array_t;
+  end record;
+  type rec2_array_t is array (natural range <>) of rec2_t;
+end package;
+use work.p.all;
+entity top is
+  port (r : in rec2_t(a(1 to 2)(x(1 to 3)));
+        q : in rec2_array_t(0 to 1)(a(0 to 31)(x(7 downto 0)));
+        o : in rec2_t(a(4 to 5)(open)));
+end entity;
+architecture rtl of top is
+begin
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  const typespec* a = memberType(netTypeOf(m, "r"), "a");
+  EXPECT_EQ(firstBounds(a), "1:2");
+  EXPECT_EQ(firstBounds(memberType(elemType(a), "x")), "1:3");
+  const typespec* q = netTypeOf(m, "q");
+  EXPECT_EQ(firstBounds(q), "0:1");
+  a = memberType(elemType(q), "a");
+  EXPECT_EQ(firstBounds(a), "0:31");
+  EXPECT_EQ(firstBounds(memberType(elemType(a), "x")), "7:0");
+  a = memberType(netTypeOf(m, "o"), "a");
+  EXPECT_EQ(firstBounds(a), "4:5");
+  EXPECT_EQ(firstBounds(memberType(elemType(a), "x")), "?");
+}
+
+TEST(VhdlUhdmBuilder, SubtypeOfSelectedObject) {
+  // r.field'subtype, a(0)'subtype: the subtype of an element of an object;
+  // x'subtype(0 to 3) constrains it.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  type rec_t is record
+    data : bit_vector;
+    tag  : bit_vector(2 downto 0);
+  end record;
+  type rec_array_t is array (natural range <>) of rec_t;
+end package;
+use work.p.all;
+entity top is
+  port (r : in rec_t(data(7 downto 0));
+        a : in rec_array_t(0 to 1)(data(3 downto 0)));
+end entity;
+architecture rtl of top is
+  signal s : r.data'subtype;
+  signal t : r.tag'subtype;
+  signal e : a(0)'subtype;
+  signal f : a(0).data'subtype;
+  signal u : bit_vector(15 downto 0);
+  signal w : u'subtype;
+begin
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  EXPECT_EQ(firstBounds(netTypeOf(m, "s")), "7:0");
+  EXPECT_EQ(firstBounds(netTypeOf(m, "t")), "2:0");
+  EXPECT_EQ(firstBounds(memberType(netTypeOf(m, "e"), "data")), "3:0");
+  EXPECT_EQ(firstBounds(netTypeOf(m, "f")), "3:0");
+  EXPECT_EQ(firstBounds(netTypeOf(m, "w")), "15:0");
+}
+
+TEST(VhdlUhdmBuilder, IndexAndDesignatedSubtype) {
+  // t'index, t'index(n): the subtype of an index of an array;
+  // t'designated_subtype: what an access or file type designates
+  // (VHDL-2019).  An index the array does not have is reported.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  type map_t is array (integer range <>, boolean range <>) of integer;
+  type int_ptr is access integer;
+  type int_file is file of integer;
+  signal i1 : map_t'index;
+  signal i2 : map_t'index(2);
+  signal i3 : bit_vector'index;
+  signal d1 : int_ptr'designated_subtype;
+  signal d2 : int_file'designated_subtype;
+end package;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const package* pk = findNamed<package>(d.get()->AllPackages(), "p");
+  ASSERT_NE(pk, nullptr);
+  auto typeOf = [&](std::string_view name) -> const typespec* {
+    const net* n = findNamed<net>(pk->Nets(), name);
+    return (n && n->Typespec()) ? n->Typespec()->Actual_typespec() : nullptr;
+  };
+  EXPECT_NE(any_cast<const int_typespec*>(typeOf("i1")), nullptr);
+  EXPECT_NE(any_cast<const bit_typespec*>(typeOf("i2")), nullptr);
+  ASSERT_NE(typeOf("i3"), nullptr);
+  EXPECT_EQ(typeOf("i3")->VpiName(), "natural");
+  EXPECT_NE(any_cast<const int_typespec*>(typeOf("d1")), nullptr);
+  EXPECT_NE(any_cast<const int_typespec*>(typeOf("d2")), nullptr);
+  VhdlDesign bad(std::vector<std::string_view>{R"(
+package p is
+  type map_t is array (integer range <>, boolean range <>) of integer;
+  signal i3 : map_t'index(3);
+end package;
+)"});
+  ASSERT_NE(bad.get(), nullptr);
+  EXPECT_EQ(bad.errors(), 1u);
+}
+
+TEST(VhdlUhdmBuilder, ReturnIdentifier) {
+  // return rv_t of bit_vector (VHDL-2019): rv_t is the subtype of the
+  // result, a type inside the function -- not its result variable.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  function to_bv (x : natural) return rv_t of bit_vector;
+end package;
+package body p is
+  function to_bv (x : natural) return rv_t of bit_vector is
+    variable rv : rv_t := (others => '0');
+  begin
+    return rv;
+  end function;
+end package body;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const package* pk = findNamed<package>(d.get()->AllPackages(), "p");
+  ASSERT_NE(pk, nullptr);
+  const function* f = findNamed<function>(pk->Task_funcs(), "to_bv");
+  ASSERT_NE(f, nullptr);
+  ASSERT_NE(f->Return(), nullptr);
+  EXPECT_EQ(f->Return()->VpiName(), "to_bv");
+  const variables* rv = findNamed<variables>(f->Variables(), "rv");
+  ASSERT_NE(rv, nullptr);
+  ASSERT_NE(rv->Typespec(), nullptr);
+  ASSERT_NE(f->Return()->Typespec(), nullptr);
+  EXPECT_EQ(rv->Typespec()->Actual_typespec(),
+            f->Return()->Typespec()->Actual_typespec());
 }
 
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
