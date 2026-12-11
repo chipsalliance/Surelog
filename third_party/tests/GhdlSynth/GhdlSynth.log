@@ -383,18 +383,14 @@ Processing: -cd synth/asgn01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/assertassumes0 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm assert0.vhdl -l assert0.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/assertassumes0/assert0.vhdl:17:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/assertassumes0/assert0.vhdl:19:24: Syntax error: missing ';' at 'i'.
 [  FATAL] : 0
-[ SYNTAX] : 2
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/assumeasserts0 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm assume0.vhdl -l assume0.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/assumeasserts0/assume0.vhdl:17:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/assumeasserts0/assume0.vhdl:19:17: Syntax error: no viable alternative at input 'assumealways'.
 [  FATAL] : 0
-[ SYNTAX] : 2
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -4780,24 +4776,17 @@ Processing: -cd synth/issue1283 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1288 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue.vhdl -l issue.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1288/issue.vhdl:88:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1288/issue.vhdl:91:35: Syntax error: no viable alternative at input 'always(a->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1288/issue.vhdl:91:35: Syntax error: no viable alternative at input 'a->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1288/issue.vhdl:91:55: Syntax error: mismatched input ')' expecting '<='.
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1288/issue.vhdl:91:37: Unsupported statement "next_e[3to5](b)".
 [  FATAL] : 0
-[ SYNTAX] : 4
-[  ERROR] : 0
+[ SYNTAX] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1292 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue.vhdl -l issue.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1292/issue.vhdl:88:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1292/issue.vhdl:91:35: Syntax error: no viable alternative at input 'always(a->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1292/issue.vhdl:91:35: Syntax error: no viable alternative at input 'a->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1292/issue.vhdl:91:52: Syntax error: mismatched input '[' expecting '<='.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1292/issue.vhdl:91:63: Syntax error: mismatched input ')' expecting '<='.
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1292/issue.vhdl:91:37: Unsupported statement "next_event_e(b)[1to2](c)".
 [  FATAL] : 0
-[ SYNTAX] : 5
-[  ERROR] : 0
+[ SYNTAX] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1294 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm generic_array_range.vhdl -l generic_array_range.vhdl.log
@@ -4807,15 +4796,10 @@ Processing: -cd synth/issue1294 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1295 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue.vhdl -l issue.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1295/issue.vhdl:88:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1295/issue.vhdl:91:50: Syntax error: no viable alternative at input 'always((aandb)->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1295/issue.vhdl:91:50: Syntax error: no viable alternative at input '(aandb)->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1295/issue.vhdl:91:49: Syntax error: missing '<=' at '-'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1295/issue.vhdl:91:67: Syntax error: mismatched input '[' expecting '<='.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1295/issue.vhdl:91:78: Syntax error: mismatched input ')' expecting '<='.
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1295/issue.vhdl:91:52: Unsupported statement "next_event_a(c)[1to4](b)".
 [  FATAL] : 0
-[ SYNTAX] : 6
-[  ERROR] : 0
+[ SYNTAX] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1298 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm generics.vhdl -l generics.vhdl.log
@@ -4885,27 +4869,13 @@ Processing: -cd synth/issue1313 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1314 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue.vhdl -l issue.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1314/issue.vhdl:155:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1314/issue.vhdl:158:56: Syntax error: no viable alternative at input 'always((reqanddin=x"4")->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1314/issue.vhdl:158:56: Syntax error: no viable alternative at input '(reqanddin=x"4")->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1314/issue.vhdl:158:55: Syntax error: missing '<=' at '-'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1314/issue.vhdl:158:73: Syntax error: missing '<=' at '('.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1314/issue.vhdl:158:86: Syntax error: mismatched input ')' expecting '<='.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1314/issue.vhdl:159:56: Syntax error: no viable alternative at input 'always((reqanddin=x"7")->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1314/issue.vhdl:159:56: Syntax error: no viable alternative at input '(reqanddin=x"7")->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1314/issue.vhdl:159:73: Syntax error: missing '<=' at '('.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1314/issue.vhdl:159:86: Syntax error: mismatched input ')' expecting '<='.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1314/issue.vhdl:168:42: Syntax error: no viable alternative at input 'always((reqanddin=i_slv)->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1314/issue.vhdl:168:42: Syntax error: no viable alternative at input '(reqanddin=i_slv)->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1314/issue.vhdl:168:59: Syntax error: missing '<=' at '('.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1314/issue.vhdl:168:73: Syntax error: mismatched input ')' expecting '<='.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1314/issue.vhdl:171:57: Syntax error: no viable alternative at input 'always((reqanddin=i_slv)->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1314/issue.vhdl:171:57: Syntax error: no viable alternative at input '(reqanddin=i_slv)->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1314/issue.vhdl:171:74: Syntax error: missing '<=' at '('.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1314/issue.vhdl:171:88: Syntax error: mismatched input ')' expecting '<='.
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1314/issue.vhdl:158:58: Unsupported statement "next_event(ack)(dout=x"4")".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1314/issue.vhdl:159:58: Unsupported statement "next_event(ack)(dout=x"7")".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1314/issue.vhdl:168:44: Unsupported statement "next_event(ack)(dout=i_slv)".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1314/issue.vhdl:171:59: Unsupported statement "next_event(ack)(dout=i_slv)".
 [  FATAL] : 0
-[ SYNTAX] : 18
-[  ERROR] : 0
+[ SYNTAX] : 0
+[  ERROR] : 4
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1316 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue.vhdl -l issue.vhdl.log
@@ -4957,36 +4927,14 @@ Processing: -cd synth/issue1319 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1321 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue.vhdl -l issue.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1321/issue.vhdl:87:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1321/issue.vhdl:93:27: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1321/issue.vhdl:93:31: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1321/issue.vhdl:93:28: Syntax error: missing ';' at 'req'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1321/issue.vhdl:93:37: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1321/issue.vhdl:93:52: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1321/issue.vhdl:99:27: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1321/issue.vhdl:99:31: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1321/issue.vhdl:99:28: Syntax error: missing ';' at 'req'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1321/issue.vhdl:99:37: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1321/issue.vhdl:99:57: Syntax error: token recognition error at: '}'.
 [  FATAL] : 0
-[ SYNTAX] : 11
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1322 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue.vhdl -l issue.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1322/issue.vhdl:87:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1322/issue.vhdl:93:27: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1322/issue.vhdl:93:31: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1322/issue.vhdl:93:28: Syntax error: missing ';' at 'req'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1322/issue.vhdl:93:37: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1322/issue.vhdl:93:53: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1322/issue.vhdl:99:27: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1322/issue.vhdl:99:31: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1322/issue.vhdl:99:28: Syntax error: missing ';' at 'req'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1322/issue.vhdl:99:37: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1322/issue.vhdl:99:58: Syntax error: token recognition error at: '}'.
 [  FATAL] : 0
-[ SYNTAX] : 11
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -5075,12 +5023,8 @@ Processing: -cd synth/issue1342 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1345 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue.vhdl -l issue.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1345/issue.vhdl:86:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1345/issue.vhdl:90:35: Syntax error: no viable alternative at input 'always(a->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1345/issue.vhdl:90:35: Syntax error: no viable alternative at input 'a->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1345/issue.vhdl:90:47: Syntax error: token recognition error at: '!'.
 [  FATAL] : 0
-[ SYNTAX] : 4
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -5103,30 +5047,15 @@ Processing: -cd synth/issue1366 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1366 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue_psl.vhdl -l issue_psl.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1366/issue_psl.vhdl:1: Syntax error: mismatched input 'vunit' expecting {<EOF>, KW_CONTEXT, KW_ENTITY, KW_USE, KW_LIBRARY, KW_PACKAGE, KW_CONFIGURATION, KW_ARCHITECTURE}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1366/issue_psl.vhdl:1:31: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1366/issue_psl.vhdl:28: Syntax error: token recognition error at: '}'.
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1366/issue_psl.vhdl:1: Unsupported statement "vunitissue_vunit(issue(psl)){signala_delayed:std_logic:='...".
 [  FATAL] : 0
-[ SYNTAX] : 3
-[  ERROR] : 0
+[ SYNTAX] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1367 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue.vhdl -l issue.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1367/issue.vhdl:96:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1367/issue.vhdl:99:27: Syntax error: missing ';' at 'stable'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1367/issue.vhdl:102:27: Syntax error: missing ';' at 'stable'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1367/issue.vhdl:105:27: Syntax error: missing ';' at 'stable'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1367/issue.vhdl:106:27: Syntax error: missing ';' at 'stable'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1367/issue.vhdl:109:25: Syntax error: missing ';' at 'a'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1367/issue.vhdl:112:25: Syntax error: missing ';' at 'b'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1367/issue.vhdl:115:25: Syntax error: missing ';' at 'always'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1367/issue.vhdl:115:44: Syntax error: mismatched input ')' expecting '=>'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1367/issue.vhdl:115:46: Syntax error: mismatched input '=' expecting '<='.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1367/issue.vhdl:116:25: Syntax error: missing ';' at 'always'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1367/issue.vhdl:116:44: Syntax error: mismatched input ')' expecting '=>'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1367/issue.vhdl:116:46: Syntax error: mismatched input '=' expecting '<='.
 [  FATAL] : 0
-[ SYNTAX] : 13
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -5137,12 +5066,10 @@ Processing: -cd synth/issue1372 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1372 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue_psl.vhdl -l issue_psl.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1372/issue_psl.vhdl:1: Syntax error: mismatched input 'vunit' expecting {<EOF>, KW_CONTEXT, KW_ENTITY, KW_USE, KW_LIBRARY, KW_PACKAGE, KW_CONFIGURATION, KW_ARCHITECTURE}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1372/issue_psl.vhdl:1:31: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1372/issue_psl.vhdl:14: Syntax error: token recognition error at: '}'.
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1372/issue_psl.vhdl:1: Unsupported statement "vunitissue_vunit(issue(psl)){defaultclockisrising_edge(cl...".
 [  FATAL] : 0
-[ SYNTAX] : 3
-[  ERROR] : 0
+[ SYNTAX] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1387 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
@@ -5158,113 +5085,17 @@ Processing: -cd synth/issue1387 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1390 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm aes_pkg.vhdl aes_enc.vhdl -l aes_enc.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:137:6: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:140:15: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:140:16: Syntax error: no viable alternative at input 'restrictnot'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:140:37: Syntax error: no viable alternative at input 'reset_i[+'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:140:39: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:143:47: Syntax error: mismatched input '>' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:143:49: Syntax error: extraneous input 'next' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-', COND_OP}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:143:62: Syntax error: mismatched input ';' expecting '<='.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:144:47: Syntax error: mismatched input '>' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:144:49: Syntax error: extraneous input 'next' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-', COND_OP}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:144:68: Syntax error: mismatched input ';' expecting '<='.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:145:47: Syntax error: mismatched input '>' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:145:49: Syntax error: extraneous input 'next' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-', COND_OP}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:145:69: Syntax error: mismatched input ';' expecting '<='.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:147:24: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:147:25: Syntax error: no viable alternative at input 'coveraccept_o'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:147:33: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:148:58: Syntax error: no viable alternative at input 'always(accept_o->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:148:58: Syntax error: no viable alternative at input 'accept_o->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:150:35: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:150:36: Syntax error: no viable alternative at input 'covervalid_i'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:150:56: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:151:69: Syntax error: no viable alternative at input 'always(valid_iandaccept_o->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:151:69: Syntax error: mismatched input '>' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:151:71: Syntax error: extraneous input 'next' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-', COND_OP}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:151:89: Syntax error: mismatched input ';' expecting '<='.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:153:23: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:153:24: Syntax error: no viable alternative at input 'covervalid_o'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:153:31: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:154:59: Syntax error: no viable alternative at input 'always(valid_o->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:154:59: Syntax error: no viable alternative at input 'valid_o->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:156:35: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:156:36: Syntax error: no viable alternative at input 'covervalid_o'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:156:56: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:157:71: Syntax error: no viable alternative at input 'always(valid_oandaccept_i->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:157:71: Syntax error: mismatched input '>' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:157:73: Syntax error: extraneous input 'next' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-', COND_OP}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:157:90: Syntax error: mismatched input ';' expecting '<='.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:159:39: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:159:40: Syntax error: no viable alternative at input 'covervalid_o'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:159:64: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:160:82: Syntax error: no viable alternative at input 'always(valid_oandnotaccept_i->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:160:82: Syntax error: mismatched input '>' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:160:84: Syntax error: extraneous input 'next' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-', COND_OP}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:160:97: Syntax error: mismatched input ';' expecting '<='.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:161:81: Syntax error: no viable alternative at input 'always(valid_oandnotaccept_i->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:161:81: Syntax error: mismatched input '>' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:161:83: Syntax error: extraneous input 'next' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-', COND_OP}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:161:104: Syntax error: mismatched input ';' expecting '<='.
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:140:6: Unsupported statement "restrict{notreset_i;reset_i[+]}[*1];".
 [  FATAL] : 0
-[ SYNTAX] : 49
-[  ERROR] : 0
+[ SYNTAX] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1390 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm aes_enc.vhdl aes_pkg.vhdl -l aes_pkg.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:137:6: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:140:15: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:140:16: Syntax error: no viable alternative at input 'restrictnot'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:140:37: Syntax error: no viable alternative at input 'reset_i[+'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:140:39: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:143:47: Syntax error: mismatched input '>' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:143:49: Syntax error: extraneous input 'next' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-', COND_OP}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:143:62: Syntax error: mismatched input ';' expecting '<='.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:144:47: Syntax error: mismatched input '>' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:144:49: Syntax error: extraneous input 'next' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-', COND_OP}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:144:68: Syntax error: mismatched input ';' expecting '<='.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:145:47: Syntax error: mismatched input '>' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:145:49: Syntax error: extraneous input 'next' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-', COND_OP}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:145:69: Syntax error: mismatched input ';' expecting '<='.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:147:24: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:147:25: Syntax error: no viable alternative at input 'coveraccept_o'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:147:33: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:148:58: Syntax error: no viable alternative at input 'always(accept_o->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:148:58: Syntax error: no viable alternative at input 'accept_o->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:150:35: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:150:36: Syntax error: no viable alternative at input 'covervalid_i'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:150:56: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:151:69: Syntax error: no viable alternative at input 'always(valid_iandaccept_o->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:151:69: Syntax error: mismatched input '>' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:151:71: Syntax error: extraneous input 'next' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-', COND_OP}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:151:89: Syntax error: mismatched input ';' expecting '<='.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:153:23: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:153:24: Syntax error: no viable alternative at input 'covervalid_o'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:153:31: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:154:59: Syntax error: no viable alternative at input 'always(valid_o->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:154:59: Syntax error: no viable alternative at input 'valid_o->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:156:35: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:156:36: Syntax error: no viable alternative at input 'covervalid_o'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:156:56: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:157:71: Syntax error: no viable alternative at input 'always(valid_oandaccept_i->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:157:71: Syntax error: mismatched input '>' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:157:73: Syntax error: extraneous input 'next' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-', COND_OP}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:157:90: Syntax error: mismatched input ';' expecting '<='.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:159:39: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:159:40: Syntax error: no viable alternative at input 'covervalid_o'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:159:64: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:160:82: Syntax error: no viable alternative at input 'always(valid_oandnotaccept_i->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:160:82: Syntax error: mismatched input '>' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:160:84: Syntax error: extraneous input 'next' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-', COND_OP}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:160:97: Syntax error: mismatched input ';' expecting '<='.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:161:81: Syntax error: no viable alternative at input 'always(valid_oandnotaccept_i->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:161:81: Syntax error: mismatched input '>' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:161:83: Syntax error: extraneous input 'next' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-', COND_OP}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:161:104: Syntax error: mismatched input ';' expecting '<='.
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1390/aes_enc.vhdl:140:6: Unsupported statement "restrict{notreset_i;reset_i[+]}[*1];".
 [  FATAL] : 0
-[ SYNTAX] : 49
-[  ERROR] : 0
+[ SYNTAX] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1406 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm half_adder.vhdl -l half_adder.vhdl.log
@@ -5862,35 +5693,20 @@ Processing: -cd synth/issue1574 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1591 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue.vhdl -l issue.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1591/issue.vhdl:29:4: Syntax error: mismatched input 'default' expecting {KW_ELSE, KW_END, KW_ELSIF}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1591/issue.vhdl:32:32: Syntax error: extraneous input 'a' expecting ';'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1591/issue.vhdl:36:32: Syntax error: extraneous input 'b' expecting ';'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1591/issue.vhdl:39:32: Syntax error: extraneous input 'c' expecting ';'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1591/issue.vhdl:41:6: Syntax error: extraneous input 'generate' expecting {KW_ARCHITECTURE, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, ';'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1591/issue.vhdl:45:2: Syntax error: extraneous input 'testB' expecting {<EOF>, KW_CONTEXT, KW_ENTITY, KW_USE, KW_LIBRARY, KW_PACKAGE, KW_CONFIGURATION, KW_ARCHITECTURE}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1591/issue.vhdl:70:20: Syntax error: mismatched input ';' expecting KW_OF.
 [  FATAL] : 0
-[ SYNTAX] : 7
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1591 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1591/repro1.vhdl:12:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1591/repro1.vhdl:12:16: Syntax error: no viable alternative at input 'clockis'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1591/repro1.vhdl:16:30: Syntax error: extraneous input 'b' expecting ';'.
 [  FATAL] : 0
-[ SYNTAX] : 3
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1591 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1591/repro2.vhdl:14:4: Syntax error: mismatched input 'default' expecting {KW_ELSE, KW_END, KW_ELSIF}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1591/repro2.vhdl:18:32: Syntax error: extraneous input 'b' expecting ';'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1591/repro2.vhdl:19:6: Syntax error: extraneous input 'generate' expecting {KW_ARCHITECTURE, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, ';'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1591/repro2.vhdl:20: Syntax error: extraneous input 'end' expecting {<EOF>, KW_CONTEXT, KW_ENTITY, KW_USE, KW_LIBRARY, KW_PACKAGE, KW_CONFIGURATION, KW_ARCHITECTURE}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1591/repro2.vhdl:20:20: Syntax error: mismatched input ';' expecting KW_OF.
 [  FATAL] : 0
-[ SYNTAX] : 5
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -5925,30 +5741,20 @@ Processing: -cd synth/issue1596 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1609 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm exp_psl.vhdl -l exp_psl.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1609/exp_psl.vhdl:12: Syntax error: extraneous input 'vunit' expecting {<EOF>, KW_CONTEXT, KW_ENTITY, KW_USE, KW_LIBRARY, KW_PACKAGE, KW_CONFIGURATION, KW_ARCHITECTURE}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1609/exp_psl.vhdl:13: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1609/exp_psl.vhdl:23: Syntax error: token recognition error at: '}'.
 [  FATAL] : 0
-[ SYNTAX] : 3
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1609 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm exp_psl2.vhdl -l exp_psl2.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1609/exp_psl2.vhdl:13: Syntax error: extraneous input 'vunit' expecting {<EOF>, KW_CONTEXT, KW_ENTITY, KW_USE, KW_LIBRARY, KW_PACKAGE, KW_CONFIGURATION, KW_ARCHITECTURE}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1609/exp_psl2.vhdl:14: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1609/exp_psl2.vhdl:24: Syntax error: token recognition error at: '}'.
 [  FATAL] : 0
-[ SYNTAX] : 3
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1609 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm exp_vhd.vhdl -l exp_vhd.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1609/exp_vhd.vhdl:20:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1609/exp_vhd.vhdl:20:16: Syntax error: no viable alternative at input 'Clockis'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1609/exp_vhd.vhdl:22:9: Syntax error: no viable alternative at input 'assumealways'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1609/exp_vhd.vhdl:23:16: Syntax error: missing ';' at 'any_nat'.
 [  FATAL] : 0
-[ SYNTAX] : 4
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -5989,68 +5795,36 @@ Processing: -cd synth/issue1650 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1654 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm checker.vhdl -l checker.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1654/checker.vhdl:15:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1654/checker.vhdl:15:16: Syntax error: no viable alternative at input 'clockis'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1654/checker.vhdl:18:39: Syntax error: missing '=>' at '-'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1654/checker.vhdl:18:40: Syntax error: mismatched input '>' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1654/checker.vhdl:18:42: Syntax error: extraneous input 'next' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-', COND_OP}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1654/checker.vhdl:18:57: Syntax error: missing '=>' at 'a'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1654/checker.vhdl:18:61: Syntax error: missing ';' at 'sync_abort'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1654/checker.vhdl:23:41: Syntax error: no viable alternative at input 'always(a->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1654/checker.vhdl:23:41: Syntax error: no viable alternative at input 'a->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1654/checker.vhdl:23:58: Syntax error: missing '=>' at 'a'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1654/checker.vhdl:23:60: Syntax error: mismatched input ')' expecting '<='.
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1654/checker.vhdl:18:22: Unsupported statement "assert(alwaysa->next(bbeforea))sync_abortc;".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1654/checker.vhdl:23:49: Unsupported statement "bbeforea".
 [  FATAL] : 0
-[ SYNTAX] : 11
-[  ERROR] : 0
+[ SYNTAX] : 0
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1654 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm checker.vhdl tb_checker.vhdl -l tb_checker.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1654/checker.vhdl:15:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1654/checker.vhdl:15:16: Syntax error: no viable alternative at input 'clockis'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1654/checker.vhdl:18:39: Syntax error: missing '=>' at '-'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1654/checker.vhdl:18:40: Syntax error: mismatched input '>' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1654/checker.vhdl:18:42: Syntax error: extraneous input 'next' expecting {KW_ABS, KW_XNOR, KW_XOR, KW_NEW, KW_OR, KW_NOR, KW_AND, KW_NAND, KW_NOT, KW_NULL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, DECIMAL_LITERAL, BASED_LITERAL, CHARACTER_LITERAL, STRING_LITERAL, BIT_STRING_LITERAL, '(', '<<', '+', '-', COND_OP}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1654/checker.vhdl:18:57: Syntax error: missing '=>' at 'a'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1654/checker.vhdl:18:61: Syntax error: missing ';' at 'sync_abort'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1654/checker.vhdl:23:41: Syntax error: no viable alternative at input 'always(a->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1654/checker.vhdl:23:41: Syntax error: no viable alternative at input 'a->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1654/checker.vhdl:23:58: Syntax error: missing '=>' at 'a'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1654/checker.vhdl:23:60: Syntax error: mismatched input ')' expecting '<='.
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1654/checker.vhdl:18:22: Unsupported statement "assert(alwaysa->next(bbeforea))sync_abortc;".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1654/checker.vhdl:23:49: Unsupported statement "bbeforea".
 [  FATAL] : 0
-[ SYNTAX] : 11
-[  ERROR] : 0
+[ SYNTAX] : 0
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1658 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue.vhdl -l issue.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1658/issue.vhdl:14:2: Syntax error: mismatched input 'default' expecting {KW_COMPONENT, KW_VIEW, KW_GROUP, KW_FILE, KW_PURE, KW_USE, KW_SHARED, KW_SIGNAL, KW_BEGIN, KW_DISCONNECT, KW_PROCEDURE, KW_ATTRIBUTE, KW_VARIABLE, KW_SUBTYPE, KW_CONSTANT, KW_FUNCTION, KW_ALIAS, KW_IMPURE, KW_PACKAGE, KW_FOR, KW_TYPE}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1658/issue.vhdl:32:16: Syntax error: mismatched input ';' expecting {BASIC_IDENTIFIER, EXTENDED_IDENTIFIER}.
 [  FATAL] : 0
-[ SYNTAX] : 2
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1658 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue_1658.vhdl -l issue_1658.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1658/issue_1658.vhdl:22:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1658/issue_1658.vhdl:22:16: Syntax error: no viable alternative at input 'clockis'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1658/issue_1658.vhdl:25:9: Syntax error: no viable alternative at input 'assumealways'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1658/issue_1658.vhdl:26:16: Syntax error: missing ';' at 'a'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1658/issue_1658.vhdl:37:24: Syntax error: no viable alternative at input 'assumealways'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1658/issue_1658.vhdl:38:31: Syntax error: missing ';' at 'b'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1658/issue_1658.vhdl:51:24: Syntax error: no viable alternative at input 'assumealways'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1658/issue_1658.vhdl:52:31: Syntax error: missing ';' at 'c'.
 [  FATAL] : 0
-[ SYNTAX] : 8
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1658 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ok.vhdl -l ok.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1658/ok.vhdl:20:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1658/ok.vhdl:20:16: Syntax error: no viable alternative at input 'clockis'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1658/ok.vhdl:23:9: Syntax error: no viable alternative at input 'assumealways'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1658/ok.vhdl:24:16: Syntax error: missing ';' at 'a'.
 [  FATAL] : 0
-[ SYNTAX] : 4
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -6259,15 +6033,8 @@ Processing: -cd synth/issue1781 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1832 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue.vhdl -l issue.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1832/issue.vhdl:17:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1832/issue.vhdl:17:16: Syntax error: no viable alternative at input 'clockis'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1832/issue.vhdl:20:24: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1832/issue.vhdl:20:26: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1832/issue.vhdl:20:25: Syntax error: missing ';' at 'a'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1832/issue.vhdl:20:32: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1832/issue.vhdl:20:52: Syntax error: token recognition error at: '}'.
 [  FATAL] : 0
-[ SYNTAX] : 7
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -6278,15 +6045,8 @@ Processing: -cd synth/issue1838 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1850 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue2.vhdl -l issue2.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1850/issue2.vhdl:113: Syntax error: extraneous input 'vunit' expecting {<EOF>, KW_CONTEXT, KW_ENTITY, KW_USE, KW_LIBRARY, KW_PACKAGE, KW_CONFIGURATION, KW_ARCHITECTURE}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1850/issue2.vhdl:113:33: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1850/issue2.vhdl:123:8: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1850/issue2.vhdl:123:48: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1850/issue2.vhdl:125:8: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1850/issue2.vhdl:125:52: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1850/issue2.vhdl:129: Syntax error: token recognition error at: '}'.
 [  FATAL] : 0
-[ SYNTAX] : 7
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -6363,18 +6123,11 @@ Processing: -cd synth/issue1889 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1899 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1899.vhdl -l issue1899.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1899/issue1899.vhdl:67: Syntax error: extraneous input 'vunit' expecting {<EOF>, KW_CONTEXT, KW_ENTITY, KW_USE, KW_LIBRARY, KW_PACKAGE, KW_CONFIGURATION, KW_ARCHITECTURE}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1899/issue1899.vhdl:67:21: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1899/issue1899.vhdl:70:30: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1899/issue1899.vhdl:70:35: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1899/issue1899.vhdl:71:30: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1899/issue1899.vhdl:71:32: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1899/issue1899.vhdl:73: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1899/issue1899.vhdl:75:34: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1899/issue1899.vhdl:84: Syntax error: token recognition error at: '}'.
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1899/issue1899.vhdl:67: Unsupported statement "vunitissue_1899_vu0{sequences_a(booleana)is{a;a};sequence...".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1899/issue1899.vhdl:77:2: Unsupported statement "inheritissue_1899_vu0;".
 [  FATAL] : 0
-[ SYNTAX] : 9
-[  ERROR] : 0
+[ SYNTAX] : 0
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1903 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
@@ -7547,28 +7300,14 @@ Processing: -cd synth/issue2240 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2266 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2266/repro2.vhdl:24:4: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2266/repro2.vhdl:24:18: Syntax error: no viable alternative at input 'clockis'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2266/repro2.vhdl:25:34: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2266/repro2.vhdl:25:49: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2266/repro2.vhdl:25:35: Syntax error: missing ';' at 'w_dut_in_valid'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2266/repro2.vhdl:25:55: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2266/repro2.vhdl:25:70: Syntax error: token recognition error at: '}'.
 [  FATAL] : 0
-[ SYNTAX] : 7
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2266 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm reproducer.vhdl -l reproducer.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2266/reproducer.vhdl:24:4: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2266/reproducer.vhdl:24:18: Syntax error: no viable alternative at input 'clockis'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2266/reproducer.vhdl:25:34: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2266/reproducer.vhdl:25:49: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2266/reproducer.vhdl:25:35: Syntax error: missing ';' at 'w_dut_in_valid'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2266/reproducer.vhdl:25:55: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2266/reproducer.vhdl:25:70: Syntax error: token recognition error at: '}'.
 [  FATAL] : 0
-[ SYNTAX] : 7
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -8155,14 +7894,10 @@ Processing: -cd synth/issue2444 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2456 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm assert_in_function.vhdl -l assert_in_function.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2456/assert_in_function.vhdl:29:1: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2456/assert_in_function.vhdl:31:8: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2456/assert_in_function.vhdl:31:25: Syntax error: no viable alternative at input 'assume(a_in(0)='1')[*'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2456/assert_in_function.vhdl:31:24: Syntax error: mismatched input '[' expecting '<='.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2456/assert_in_function.vhdl:31:28: Syntax error: token recognition error at: '}'.
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2456/assert_in_function.vhdl:31:1: Unsupported statement "assume{(a_in(0)='1')[*5]};".
 [  FATAL] : 0
-[ SYNTAX] : 5
-[  ERROR] : 0
+[ SYNTAX] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2456 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
@@ -8508,16 +8243,8 @@ Processing: -cd synth/issue2658 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2667 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bin_to_7seg-orig.vhdl -l bin_to_7seg-orig.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2667/bin_to_7seg-orig.vhdl:59:1: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2667/bin_to_7seg-orig.vhdl:61:13: Syntax error: no viable alternative at input 'assumealways'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2667/bin_to_7seg-orig.vhdl:63:20: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2667/bin_to_7seg-orig.vhdl:63:21: Syntax error: extraneous input 'true' expecting ';'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2667/bin_to_7seg-orig.vhdl:63:46: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2667/bin_to_7seg-orig.vhdl:65:12: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2667/bin_to_7seg-orig.vhdl:65:13: Syntax error: no viable alternative at input 'coverbin_in'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2667/bin_to_7seg-orig.vhdl:65:30: Syntax error: token recognition error at: '}'.
 [  FATAL] : 0
-[ SYNTAX] : 8
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -8528,16 +8255,8 @@ Processing: -cd synth/issue2667 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2667 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bin_to_7seg-orig.vhdl tb_bin_to_7seg.vhdl -l tb_bin_to_7seg.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2667/bin_to_7seg-orig.vhdl:59:1: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2667/bin_to_7seg-orig.vhdl:61:13: Syntax error: no viable alternative at input 'assumealways'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2667/bin_to_7seg-orig.vhdl:63:20: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2667/bin_to_7seg-orig.vhdl:63:21: Syntax error: extraneous input 'true' expecting ';'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2667/bin_to_7seg-orig.vhdl:63:46: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2667/bin_to_7seg-orig.vhdl:65:12: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2667/bin_to_7seg-orig.vhdl:65:13: Syntax error: no viable alternative at input 'coverbin_in'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2667/bin_to_7seg-orig.vhdl:65:30: Syntax error: token recognition error at: '}'.
 [  FATAL] : 0
-[ SYNTAX] : 8
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -8590,41 +8309,20 @@ Processing: -cd synth/issue2682 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2683 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm fast.vhdl -l fast.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2683/fast.vhdl:12:2: Syntax error: mismatched input 'default' expecting {KW_COMPONENT, KW_VIEW, KW_GROUP, KW_FILE, KW_PURE, KW_USE, KW_SHARED, KW_SIGNAL, KW_BEGIN, KW_DISCONNECT, KW_PROCEDURE, KW_ATTRIBUTE, KW_VARIABLE, KW_SUBTYPE, KW_CONSTANT, KW_FUNCTION, KW_ALIAS, KW_IMPURE, KW_PACKAGE, KW_FOR, KW_TYPE}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2683/fast.vhdl:14:17: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2683/fast.vhdl:14:18: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2683/fast.vhdl:14:32: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2683/fast.vhdl:14:44: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2683/fast.vhdl:15:17: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2683/fast.vhdl:15:25: Syntax error: token recognition error at: '}'.
 [  FATAL] : 0
-[ SYNTAX] : 7
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2683 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm slow-orig.vhdl -l slow-orig.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2683/slow-orig.vhdl:12:2: Syntax error: mismatched input 'default' expecting {KW_COMPONENT, KW_VIEW, KW_GROUP, KW_FILE, KW_PURE, KW_USE, KW_SHARED, KW_SIGNAL, KW_BEGIN, KW_DISCONNECT, KW_PROCEDURE, KW_ATTRIBUTE, KW_VARIABLE, KW_SUBTYPE, KW_CONSTANT, KW_FUNCTION, KW_ALIAS, KW_IMPURE, KW_PACKAGE, KW_FOR, KW_TYPE}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2683/slow-orig.vhdl:14:17: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2683/slow-orig.vhdl:14:18: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2683/slow-orig.vhdl:14:32: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2683/slow-orig.vhdl:14:44: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2683/slow-orig.vhdl:15:17: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2683/slow-orig.vhdl:15:25: Syntax error: token recognition error at: '}'.
 [  FATAL] : 0
-[ SYNTAX] : 7
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2683 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm slow.vhdl -l slow.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2683/slow.vhdl:12:2: Syntax error: mismatched input 'default' expecting {KW_COMPONENT, KW_VIEW, KW_GROUP, KW_FILE, KW_PURE, KW_USE, KW_SHARED, KW_SIGNAL, KW_BEGIN, KW_DISCONNECT, KW_PROCEDURE, KW_ATTRIBUTE, KW_VARIABLE, KW_SUBTYPE, KW_CONSTANT, KW_FUNCTION, KW_ALIAS, KW_IMPURE, KW_PACKAGE, KW_FOR, KW_TYPE}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2683/slow.vhdl:14:17: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2683/slow.vhdl:14:18: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2683/slow.vhdl:14:32: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2683/slow.vhdl:14:44: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2683/slow.vhdl:15:17: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2683/slow.vhdl:15:25: Syntax error: token recognition error at: '}'.
 [  FATAL] : 0
-[ SYNTAX] : 7
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -8677,12 +8375,10 @@ Processing: -cd synth/issue2713 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2717 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe.vhdl -l mwe.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2717/mwe.vhdl:8: Syntax error: extraneous input 'vunit' expecting {<EOF>, KW_CONTEXT, KW_ENTITY, KW_USE, KW_LIBRARY, KW_PACKAGE, KW_CONFIGURATION, KW_ARCHITECTURE}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2717/mwe.vhdl:9: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2717/mwe.vhdl:10: Syntax error: token recognition error at: '}'.
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2717/mwe.vhdl:8: Unsupported statement "vuniti_timing(mwe(abc)){}".
 [  FATAL] : 0
-[ SYNTAX] : 3
-[  ERROR] : 0
+[ SYNTAX] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2740 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm uart_clk_div.vhd uart_debouncer.vhd uart_rx.vhd uart_tx.vhd uart_parity.vhd uart.vhd -l uart.vhd.log
@@ -9496,30 +9192,26 @@ Processing: -cd synth/issue3139 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue3144 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm generic_type_prev.vhdl -l generic_type_prev.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3144/generic_type_prev.vhdl:12:1: Syntax error: extraneous input 'default' expecting {KW_COMPONENT, KW_VIEW, KW_GROUP, KW_FILE, KW_PURE, KW_USE, KW_SHARED, KW_SIGNAL, KW_BEGIN, KW_DISCONNECT, KW_PROCEDURE, KW_ATTRIBUTE, KW_VARIABLE, KW_SUBTYPE, KW_CONSTANT, KW_FUNCTION, KW_ALIAS, KW_IMPURE, KW_PACKAGE, KW_FOR, KW_TYPE}.
 [  FATAL] : 0
-[ SYNTAX] : 1
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue3144 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm workaround_prev.vhdl generic_type_prev_tb.vhdl -l generic_type_prev_tb.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3144/workaround_prev.vhdl:12:1: Syntax error: extraneous input 'default' expecting {KW_COMPONENT, KW_VIEW, KW_GROUP, KW_FILE, KW_PURE, KW_USE, KW_SHARED, KW_SIGNAL, KW_BEGIN, KW_DISCONNECT, KW_PROCEDURE, KW_ATTRIBUTE, KW_VARIABLE, KW_SUBTYPE, KW_CONSTANT, KW_FUNCTION, KW_ALIAS, KW_IMPURE, KW_PACKAGE, KW_FOR, KW_TYPE}.
 [  FATAL] : 0
-[ SYNTAX] : 1
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue3144 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sl_prev.vhdl -l sl_prev.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3144/sl_prev.vhdl:12:1: Syntax error: extraneous input 'default' expecting {KW_COMPONENT, KW_VIEW, KW_GROUP, KW_FILE, KW_PURE, KW_USE, KW_SHARED, KW_SIGNAL, KW_BEGIN, KW_DISCONNECT, KW_PROCEDURE, KW_ATTRIBUTE, KW_VARIABLE, KW_SUBTYPE, KW_CONSTANT, KW_FUNCTION, KW_ALIAS, KW_IMPURE, KW_PACKAGE, KW_FOR, KW_TYPE}.
 [  FATAL] : 0
-[ SYNTAX] : 1
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue3144 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm workaround_prev.vhdl -l workaround_prev.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3144/workaround_prev.vhdl:12:1: Syntax error: extraneous input 'default' expecting {KW_COMPONENT, KW_VIEW, KW_GROUP, KW_FILE, KW_PURE, KW_USE, KW_SHARED, KW_SIGNAL, KW_BEGIN, KW_DISCONNECT, KW_PROCEDURE, KW_ATTRIBUTE, KW_VARIABLE, KW_SUBTYPE, KW_CONSTANT, KW_FUNCTION, KW_ALIAS, KW_IMPURE, KW_PACKAGE, KW_FOR, KW_TYPE}.
 [  FATAL] : 0
-[ SYNTAX] : 1
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -10175,7 +9867,7 @@ Processing: -cd synth/issue412 -parse -nocache -nobuiltin -nonote -noinfo -elabu
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue412/generic_pkg.vhdl:29:22: Syntax error: extraneous input 'in' expecting {BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue412/generic_pkg.vhdl:30:6: Syntax error: extraneous input 'signal' expecting {KW_GROUP, KW_FILE, KW_PURE, KW_USE, KW_SHARED, KW_PROCEDURE, KW_ATTRIBUTE, KW_VARIABLE, KW_SUBTYPE, KW_CONSTANT, KW_FUNCTION, KW_END, KW_ALIAS, KW_IMPURE, KW_PACKAGE, KW_TYPE}.
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue412/generic_pkg.vhdl:38:10: Syntax error: extraneous input 'if' expecting {KW_PACKAGE, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, ';'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue412/generic_pkg.vhdl:39:4: Syntax error: extraneous input 'end' expecting {<EOF>, KW_CONTEXT, KW_ENTITY, KW_USE, KW_LIBRARY, KW_PACKAGE, KW_CONFIGURATION, KW_ARCHITECTURE}.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue412/generic_pkg.vhdl:39:4: Syntax error: extraneous input 'end' expecting {<EOF>, KW_CONTEXT, KW_ENTITY, KW_USE, KW_VUNIT, KW_LIBRARY, KW_PACKAGE, KW_CONFIGURATION, KW_ARCHITECTURE, PSL_VPROP, PSL_VMODE}.
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue412/generic_pkg.vhdl:42:28: Syntax error: mismatched input ';' expecting KW_IS.
 [  FATAL] : 0
 [ SYNTAX] : 16
@@ -10208,213 +9900,87 @@ Processing: -cd synth/issue412 -parse -nocache -nobuiltin -nonote -noinfo -elabu
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue662 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm psl_fell.vhdl -l psl_fell.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell.vhdl:14:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell.vhdl:14:16: Syntax error: no viable alternative at input 'clockis'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell.vhdl:17:27: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell.vhdl:17:28: Syntax error: extraneous input 'a' expecting ';'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell.vhdl:17:31: Syntax error: extraneous input 'not' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell.vhdl:17:36: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell.vhdl:20:37: Syntax error: no viable alternative at input 'always(fell(a)->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell.vhdl:20:37: Syntax error: no viable alternative at input 'fell(a)->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell.vhdl:20:36: Syntax error: missing '<=' at '-'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell.vhdl:20:58: Syntax error: mismatched input ')' expecting '<='.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell.vhdl:23:27: Syntax error: missing ';' at 'fell'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell.vhdl:23:35: Syntax error: missing '<=' at '-'.
 [  FATAL] : 0
-[ SYNTAX] : 12
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue662 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm psl_fell_err1.vhdl -l psl_fell_err1.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell_err1.vhdl:14:27: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell_err1.vhdl:14:28: Syntax error: extraneous input 'a' expecting ';'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell_err1.vhdl:14:31: Syntax error: extraneous input 'not' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell_err1.vhdl:14:36: Syntax error: token recognition error at: '}'.
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell_err1.vhdl:14:13: Unsupported statement "assertalways{a;nota}|->fell(a);".
 [  FATAL] : 0
-[ SYNTAX] : 4
-[  ERROR] : 0
+[ SYNTAX] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue662 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm psl_onehot.vhdl -l psl_onehot.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_onehot.vhdl:16:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_onehot.vhdl:16:16: Syntax error: no viable alternative at input 'clockis'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_onehot.vhdl:19:29: Syntax error: missing ';' at 'onehot'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_onehot.vhdl:22:29: Syntax error: missing ';' at 'onehot'.
 [  FATAL] : 0
-[ SYNTAX] : 4
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue662 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm psl_onehot0.vhdl -l psl_onehot0.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_onehot0.vhdl:15:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_onehot0.vhdl:15:16: Syntax error: no viable alternative at input 'clockis'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_onehot0.vhdl:18:30: Syntax error: missing ';' at 'onehot0'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_onehot0.vhdl:21:30: Syntax error: missing ';' at 'onehot0'.
 [  FATAL] : 0
-[ SYNTAX] : 4
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue662 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm psl_onehot_err.vhdl -l psl_onehot_err.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_onehot_err.vhdl:17:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_onehot_err.vhdl:17:16: Syntax error: no viable alternative at input 'clockis'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_onehot_err.vhdl:20:29: Syntax error: missing ';' at 'onehot'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_onehot_err.vhdl:23:29: Syntax error: missing ';' at 'onehot'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_onehot_err.vhdl:26:29: Syntax error: missing ';' at 'onehot'.
 [  FATAL] : 0
-[ SYNTAX] : 5
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue662 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm psl_prev.vhdl -l psl_prev.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_prev.vhdl:12:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_prev.vhdl:12:16: Syntax error: no viable alternative at input 'clockis'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_prev.vhdl:15:31: Syntax error: no viable alternative at input 'always(a->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_prev.vhdl:15:31: Syntax error: no viable alternative at input 'a->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_prev.vhdl:15:41: Syntax error: mismatched input '=' expecting '<='.
 [  FATAL] : 0
-[ SYNTAX] : 5
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue662 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm psl_rose.vhdl -l psl_rose.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_rose.vhdl:14:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_rose.vhdl:14:16: Syntax error: no viable alternative at input 'clockis'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_rose.vhdl:17:27: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_rose.vhdl:17:28: Syntax error: mismatched input 'not' expecting ';'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_rose.vhdl:17:36: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_rose.vhdl:17:38: Syntax error: no viable alternative at input 'a|'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_rose.vhdl:20:37: Syntax error: no viable alternative at input 'always(rose(a)->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_rose.vhdl:20:37: Syntax error: no viable alternative at input 'rose(a)->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_rose.vhdl:20:36: Syntax error: missing '<=' at '-'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_rose.vhdl:20:58: Syntax error: mismatched input ')' expecting '<='.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_rose.vhdl:23:27: Syntax error: missing ';' at 'rose'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_rose.vhdl:23:35: Syntax error: missing '<=' at '-'.
 [  FATAL] : 0
-[ SYNTAX] : 12
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue662 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm psl_stable.vhdl -l psl_stable.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:15:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:15:16: Syntax error: no viable alternative at input 'clockis'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:18:29: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:18:30: Syntax error: mismatched input 'not' expecting ';'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:18:38: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:18:40: Syntax error: no viable alternative at input 'a|'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:18:55: Syntax error: mismatched input 'until' expecting {')', ','}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:21:29: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:21:30: Syntax error: mismatched input 'not' expecting ';'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:21:38: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:21:40: Syntax error: no viable alternative at input 'a|'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:21:55: Syntax error: mismatched input 'until' expecting {')', ','}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:24:29: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:24:30: Syntax error: mismatched input 'not' expecting ';'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:24:38: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:24:40: Syntax error: no viable alternative at input 'a|'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:24:57: Syntax error: mismatched input 'until' expecting {')', ','}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:27:29: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:27:30: Syntax error: mismatched input 'not' expecting ';'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:27:38: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:27:40: Syntax error: no viable alternative at input 'a|'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:27:57: Syntax error: mismatched input 'until' expecting {')', ','}.
 [  FATAL] : 0
-[ SYNTAX] : 22
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue662 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm psl_fell.vhdl tb_psl_fell.vhdl -l tb_psl_fell.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell.vhdl:14:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell.vhdl:14:16: Syntax error: no viable alternative at input 'clockis'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell.vhdl:17:27: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell.vhdl:17:28: Syntax error: extraneous input 'a' expecting ';'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell.vhdl:17:31: Syntax error: extraneous input 'not' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell.vhdl:17:36: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell.vhdl:20:37: Syntax error: no viable alternative at input 'always(fell(a)->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell.vhdl:20:37: Syntax error: no viable alternative at input 'fell(a)->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell.vhdl:20:36: Syntax error: missing '<=' at '-'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell.vhdl:20:58: Syntax error: mismatched input ')' expecting '<='.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell.vhdl:23:27: Syntax error: missing ';' at 'fell'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_fell.vhdl:23:35: Syntax error: missing '<=' at '-'.
 [  FATAL] : 0
-[ SYNTAX] : 12
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue662 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm psl_onehot.vhdl tb_psl_onehot.vhdl -l tb_psl_onehot.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_onehot.vhdl:16:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_onehot.vhdl:16:16: Syntax error: no viable alternative at input 'clockis'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_onehot.vhdl:19:29: Syntax error: missing ';' at 'onehot'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_onehot.vhdl:22:29: Syntax error: missing ';' at 'onehot'.
 [  FATAL] : 0
-[ SYNTAX] : 4
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue662 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm psl_onehot0.vhdl tb_psl_onehot0.vhdl -l tb_psl_onehot0.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_onehot0.vhdl:15:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_onehot0.vhdl:15:16: Syntax error: no viable alternative at input 'clockis'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_onehot0.vhdl:18:30: Syntax error: missing ';' at 'onehot0'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_onehot0.vhdl:21:30: Syntax error: missing ';' at 'onehot0'.
 [  FATAL] : 0
-[ SYNTAX] : 4
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue662 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm psl_prev.vhdl tb_psl_prev.vhdl -l tb_psl_prev.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_prev.vhdl:12:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_prev.vhdl:12:16: Syntax error: no viable alternative at input 'clockis'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_prev.vhdl:15:31: Syntax error: no viable alternative at input 'always(a->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_prev.vhdl:15:31: Syntax error: no viable alternative at input 'a->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_prev.vhdl:15:41: Syntax error: mismatched input '=' expecting '<='.
 [  FATAL] : 0
-[ SYNTAX] : 5
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue662 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm psl_rose.vhdl tb_psl_rose.vhdl -l tb_psl_rose.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_rose.vhdl:14:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_rose.vhdl:14:16: Syntax error: no viable alternative at input 'clockis'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_rose.vhdl:17:27: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_rose.vhdl:17:28: Syntax error: mismatched input 'not' expecting ';'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_rose.vhdl:17:36: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_rose.vhdl:17:38: Syntax error: no viable alternative at input 'a|'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_rose.vhdl:20:37: Syntax error: no viable alternative at input 'always(rose(a)->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_rose.vhdl:20:37: Syntax error: no viable alternative at input 'rose(a)->'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_rose.vhdl:20:36: Syntax error: missing '<=' at '-'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_rose.vhdl:20:58: Syntax error: mismatched input ')' expecting '<='.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_rose.vhdl:23:27: Syntax error: missing ';' at 'rose'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_rose.vhdl:23:35: Syntax error: missing '<=' at '-'.
 [  FATAL] : 0
-[ SYNTAX] : 12
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue662 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm psl_stable.vhdl tb_psl_stable.vhdl -l tb_psl_stable.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:15:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:15:16: Syntax error: no viable alternative at input 'clockis'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:18:29: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:18:30: Syntax error: mismatched input 'not' expecting ';'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:18:38: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:18:40: Syntax error: no viable alternative at input 'a|'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:18:55: Syntax error: mismatched input 'until' expecting {')', ','}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:21:29: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:21:30: Syntax error: mismatched input 'not' expecting ';'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:21:38: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:21:40: Syntax error: no viable alternative at input 'a|'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:21:55: Syntax error: mismatched input 'until' expecting {')', ','}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:24:29: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:24:30: Syntax error: mismatched input 'not' expecting ';'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:24:38: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:24:40: Syntax error: no viable alternative at input 'a|'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:24:57: Syntax error: mismatched input 'until' expecting {')', ','}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:27:29: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:27:30: Syntax error: mismatched input 'not' expecting ';'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:27:38: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:27:40: Syntax error: no viable alternative at input 'a|'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/psl_stable.vhdl:27:57: Syntax error: mismatched input 'until' expecting {')', ','}.
 [  FATAL] : 0
-[ SYNTAX] : 22
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -12267,24 +11833,16 @@ Processing: -cd synth/psl01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/psl01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm cover2.vhdl -l cover2.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/cover2.vhdl:12:1: Syntax error: extraneous input 'default' expecting {KW_COMPONENT, KW_VIEW, KW_GROUP, KW_FILE, KW_PURE, KW_USE, KW_SHARED, KW_SIGNAL, KW_BEGIN, KW_DISCONNECT, KW_PROCEDURE, KW_ATTRIBUTE, KW_VARIABLE, KW_SUBTYPE, KW_CONSTANT, KW_FUNCTION, KW_ALIAS, KW_IMPURE, KW_PACKAGE, KW_FOR, KW_TYPE}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/cover2.vhdl:26:7: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/cover2.vhdl:26:8: Syntax error: no viable alternative at input 'coverval'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/cover2.vhdl:26:16: Syntax error: token recognition error at: '}'.
 [  FATAL] : 0
-[ SYNTAX] : 4
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/psl01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm cover3.vhdl -l cover3.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/cover3.vhdl:15:2: Syntax error: extraneous input 'default' expecting {KW_COMPONENT, KW_VIEW, KW_GROUP, KW_FILE, KW_PURE, KW_USE, KW_SHARED, KW_SIGNAL, KW_BEGIN, KW_DISCONNECT, KW_PROCEDURE, KW_ATTRIBUTE, KW_VARIABLE, KW_SUBTYPE, KW_CONSTANT, KW_FUNCTION, KW_ALIAS, KW_IMPURE, KW_PACKAGE, KW_FOR, KW_TYPE}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/cover3.vhdl:19:8: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/cover3.vhdl:19:10: Syntax error: no viable alternative at input 'coverled'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/cover3.vhdl:19:17: Syntax error: mismatched input '=' expecting '<='.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/cover3.vhdl:19:23: Syntax error: token recognition error at: '}'.
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/cover3.vhdl:15:19: Unsupported statement "clk_i".
 [  FATAL] : 0
-[ SYNTAX] : 5
-[  ERROR] : 0
+[ SYNTAX] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/psl01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm eventually1.vhdl -l eventually1.vhdl.log
@@ -12300,14 +11858,8 @@ Processing: -cd synth/psl01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/psl01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm property0.vhdl -l property0.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/property0.vhdl:12:1: Syntax error: extraneous input 'default' expecting {KW_COMPONENT, KW_VIEW, KW_GROUP, KW_FILE, KW_PURE, KW_USE, KW_SHARED, KW_SIGNAL, KW_BEGIN, KW_DISCONNECT, KW_PROCEDURE, KW_ATTRIBUTE, KW_VARIABLE, KW_SUBTYPE, KW_CONSTANT, KW_FUNCTION, KW_ALIAS, KW_IMPURE, KW_PACKAGE, KW_FOR, KW_TYPE}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/property0.vhdl:26:1: Syntax error: extraneous input 'property' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/property0.vhdl:26:25: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/property0.vhdl:26:33: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/property0.vhdl:26:39: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/property0.vhdl:26:47: Syntax error: token recognition error at: '}'.
 [  FATAL] : 0
-[ SYNTAX] : 6
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -12318,36 +11870,21 @@ Processing: -cd synth/psl01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/psl01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm restrict2.vhdl -l restrict2.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/restrict2.vhdl:12:2: Syntax error: extraneous input 'default' expecting {KW_COMPONENT, KW_VIEW, KW_GROUP, KW_FILE, KW_PURE, KW_USE, KW_SHARED, KW_SIGNAL, KW_BEGIN, KW_DISCONNECT, KW_PROCEDURE, KW_ATTRIBUTE, KW_VARIABLE, KW_SUBTYPE, KW_CONSTANT, KW_FUNCTION, KW_ALIAS, KW_IMPURE, KW_PACKAGE, KW_FOR, KW_TYPE}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/restrict2.vhdl:26:10: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/restrict2.vhdl:26:11: Syntax error: no viable alternative at input 'restrictrst'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/restrict2.vhdl:26:25: Syntax error: mismatched input '[' expecting '<='.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/restrict2.vhdl:26:28: Syntax error: token recognition error at: '}'.
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/restrict2.vhdl:26:1: Unsupported statement "restrict{rst;(notrst)[*]};".
 [  FATAL] : 0
-[ SYNTAX] : 5
-[  ERROR] : 0
+[ SYNTAX] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/psl01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sequence0.vhdl -l sequence0.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/sequence0.vhdl:12:1: Syntax error: extraneous input 'default' expecting {KW_COMPONENT, KW_VIEW, KW_GROUP, KW_FILE, KW_PURE, KW_USE, KW_SHARED, KW_SIGNAL, KW_BEGIN, KW_DISCONNECT, KW_PROCEDURE, KW_ATTRIBUTE, KW_VARIABLE, KW_SUBTYPE, KW_CONSTANT, KW_FUNCTION, KW_ALIAS, KW_IMPURE, KW_PACKAGE, KW_FOR, KW_TYPE}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/sequence0.vhdl:26:1: Syntax error: extraneous input 'sequence' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/sequence0.vhdl:26:17: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/sequence0.vhdl:26:34: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/sequence0.vhdl:28:15: Syntax error: missing ';' at 'seq'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/sequence0.vhdl:28:23: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/sequence0.vhdl:28:32: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl01/sequence0.vhdl:30:7: Syntax error: no viable alternative at input 'coverseq'.
 [  FATAL] : 0
-[ SYNTAX] : 8
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/psl02 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm assert1.vhdl -l assert1.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/assert1.vhdl:26: Syntax error: extraneous input 'vunit' expecting {<EOF>, KW_CONTEXT, KW_ENTITY, KW_USE, KW_LIBRARY, KW_PACKAGE, KW_CONFIGURATION, KW_ARCHITECTURE}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/assert1.vhdl:27: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/assert1.vhdl:30: Syntax error: token recognition error at: '}'.
 [  FATAL] : 0
-[ SYNTAX] : 3
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -12358,66 +11895,50 @@ Processing: -cd synth/psl02 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/psl02 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm err_attr01.vhdl -l err_attr01.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/err_attr01.vhdl:14:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/err_attr01.vhdl:14:16: Syntax error: no viable alternative at input 'Clockis'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/err_attr01.vhdl:16:16: Syntax error: missing ';' at 'any_nat'.
 [  FATAL] : 0
-[ SYNTAX] : 3
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/psl02 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm err_attr02.vhdl -l err_attr02.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/err_attr02.vhdl:14:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/err_attr02.vhdl:14:16: Syntax error: no viable alternative at input 'Clockis'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/err_attr02.vhdl:16:16: Syntax error: missing ';' at 'any_nat'.
 [  FATAL] : 0
-[ SYNTAX] : 3
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/psl02 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm verif1.vhdl -l verif1.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/verif1.vhdl:1: Syntax error: mismatched input 'vunit' expecting {<EOF>, KW_CONTEXT, KW_ENTITY, KW_USE, KW_LIBRARY, KW_PACKAGE, KW_CONFIGURATION, KW_ARCHITECTURE}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/verif1.vhdl:2: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/verif1.vhdl:5: Syntax error: token recognition error at: '}'.
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/verif1.vhdl:1: Unsupported statement "vunitverif1(assert2){defaultclockisrising_edge(clk);asser...".
 [  FATAL] : 0
-[ SYNTAX] : 3
-[  ERROR] : 0
+[ SYNTAX] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/psl02 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm verif2.vhdl -l verif2.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/verif2.vhdl:1: Syntax error: mismatched input 'vunit' expecting {<EOF>, KW_CONTEXT, KW_ENTITY, KW_USE, KW_LIBRARY, KW_PACKAGE, KW_CONFIGURATION, KW_ARCHITECTURE}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/verif2.vhdl:2: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/verif2.vhdl:6: Syntax error: token recognition error at: '}'.
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/verif2.vhdl:1: Unsupported statement "vunitverif2(assert2){defaultclockisrising_edge(clk);assum...".
 [  FATAL] : 0
-[ SYNTAX] : 3
-[  ERROR] : 0
+[ SYNTAX] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/psl02 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm verif3.vhdl -l verif3.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/verif3.vhdl:1: Syntax error: mismatched input 'vunit' expecting {<EOF>, KW_CONTEXT, KW_ENTITY, KW_USE, KW_LIBRARY, KW_PACKAGE, KW_CONFIGURATION, KW_ARCHITECTURE}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/verif3.vhdl:2: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/verif3.vhdl:6: Syntax error: token recognition error at: '}'.
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/verif3.vhdl:1: Unsupported statement "vunitverif3(assert2(behav)){defaultclockisrising_edge(clk...".
 [  FATAL] : 0
-[ SYNTAX] : 3
-[  ERROR] : 0
+[ SYNTAX] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/psl02 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm verif4.vhdl -l verif4.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/verif4.vhdl:1: Syntax error: mismatched input 'vunit' expecting {<EOF>, KW_CONTEXT, KW_ENTITY, KW_USE, KW_LIBRARY, KW_PACKAGE, KW_CONFIGURATION, KW_ARCHITECTURE}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/verif4.vhdl:2: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/verif4.vhdl:10: Syntax error: token recognition error at: '}'.
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/verif4.vhdl:1: Unsupported statement "vunitverif4(assert2(behav)){defaultclockisrising_edge(clk...".
 [  FATAL] : 0
-[ SYNTAX] : 3
-[  ERROR] : 0
+[ SYNTAX] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/psl02 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm verif5.vhdl -l verif5.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/verif5.vhdl:1: Syntax error: mismatched input 'vunit' expecting {<EOF>, KW_CONTEXT, KW_ENTITY, KW_USE, KW_LIBRARY, KW_PACKAGE, KW_CONFIGURATION, KW_ARCHITECTURE}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/verif5.vhdl:2: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/verif5.vhdl:23: Syntax error: token recognition error at: '}'.
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/psl02/verif5.vhdl:1: Unsupported statement "vunitverif5(assert2(behav)){signalcnti:natural;aliascnti_...".
 [  FATAL] : 0
-[ SYNTAX] : 3
-[  ERROR] : 0
+[ SYNTAX] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/range01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm revrng01.vhdl -l revrng01.vhdl.log
@@ -13501,21 +13022,8 @@ Processing: -cd synth/synth26 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/synth27 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm dff.vhdl -l dff.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/synth27/dff.vhdl:35:4: Syntax error: mismatched input 'default' expecting {KW_ELSE, KW_END, KW_ELSIF}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/synth27/dff.vhdl:36:31: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/synth27/dff.vhdl:36:33: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/synth27/dff.vhdl:36:32: Syntax error: missing ';' at 'd'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/synth27/dff.vhdl:36:39: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/synth27/dff.vhdl:36:45: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/synth27/dff.vhdl:37:35: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/synth27/dff.vhdl:37:36: Syntax error: mismatched input 'not' expecting ';'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/synth27/dff.vhdl:37:41: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/synth27/dff.vhdl:37:47: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/synth27/dff.vhdl:37:57: Syntax error: token recognition error at: '}'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/synth27/dff.vhdl:38:6: Syntax error: extraneous input 'generate' expecting {KW_ARCHITECTURE, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, ';'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/synth27/dff.vhdl:40: Syntax error: extraneous input 'end' expecting {<EOF>, KW_CONTEXT, KW_ENTITY, KW_USE, KW_LIBRARY, KW_PACKAGE, KW_CONFIGURATION, KW_ARCHITECTURE}.
 [  FATAL] : 0
-[ SYNTAX] : 13
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -13694,14 +13202,10 @@ Processing: -cd synth/synth47 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/synth48 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/synth48/test.vhdl:17:2: Syntax error: extraneous input 'default' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/synth48/test.vhdl:17:16: Syntax error: no viable alternative at input 'clockis'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/synth48/test.vhdl:18:11: Syntax error: token recognition error at: '{'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/synth48/test.vhdl:18:12: Syntax error: no viable alternative at input 'restrictReset_n_i'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/synth48/test.vhdl:18:51: Syntax error: token recognition error at: '}'.
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/synth48/test.vhdl:18:2: Unsupported statement "restrict{Reset_n_i='0'[*5];Reset_n_i='1'[+]}[*1];".
 [  FATAL] : 0
-[ SYNTAX] : 5
-[  ERROR] : 0
+[ SYNTAX] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/synth50 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm slv_negation.vhdl -l slv_negation.vhdl.log
@@ -14234,7 +13738,7 @@ Processing: -cd synth/warn01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [   NOTE] : 0
 Processed 2281 tests.
 [  FATAL] : 0
-[ SYNTAX] : 541
-[  ERROR] : 7
+[ SYNTAX] : 17
+[  ERROR] : 35
 [WARNING] : 0
 [   NOTE] : 0
