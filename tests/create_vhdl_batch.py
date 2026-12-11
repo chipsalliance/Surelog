@@ -23,9 +23,9 @@ Run it in the test directory (third_party/tests/<Suite>):
 Every .vhd / .vhdl file under the given directories becomes one batch entry,
 compiled through the VHDL -> UHDM builder together with the files of its
 directory that declare the design units it names: the package of a use
-clause, the entity of an instance, a component or an architecture, the
-generic package of an instantiation, and with them their package bodies and
-architectures, transitively.  When several files of the directory declare
+clause, the entity of an instance, a component, an architecture or a PSL
+verification unit, the generic package of an instantiation, and with them
+their package bodies and architectures, transitively.  When several files of the directory declare
 the unit, the one the test's own script analyzes last before the file is
 taken, as the library GHDL builds would hold it; order.txt records that
 order, one line per directory, `|` where the script cleans the library.
@@ -37,7 +37,10 @@ keep:
 Without an order for the directory, the file whose name is closest is taken
 (repro2.vhdl uses pkg2.vhdl, not pkg1.vhdl), and a body or an architecture
 goes with the declaration whose file name is closest to its own
-(ch_15_alu-b.vhd completes ch_15_alu.vhd, not ch_10_alu.vhd).  A unit is
+(ch_15_alu-b.vhd completes ch_15_alu.vhd, not ch_10_alu.vhd).  An entity
+named with its architecture (entity work.reg4(behav)) is taken from a file
+that has that architecture, and among equally close files of a numbered
+series the latest one before the file is taken.  A unit is
 also named through a library the file declares (qsim.qsim_types.token_type),
 by every name of a use clause, and, under `use work.all`, by its bare name
 (util.integer_list_t).  A Verilog file with the same stem next to
@@ -81,6 +84,9 @@ NEEDS = [
     re.compile(r':\s*(?:component\s+)?()' + ID +
                r'\s+(?:generic|port)\s+map\b'),
     re.compile(r'\bis\s+new\s+()' + ID),
+    # A PSL verification unit names the entity it binds to:
+    # vunit v (ent(arch)) { ... }
+    re.compile(r'\bvunit\s+(?:\\[^\\]+\\|[a-z][a-z0-9_]*)\s*\(\s*()' + ID),
 ]
 LIBRARIES = ('ieee', 'std')
 
@@ -99,6 +105,13 @@ class Source:
     self.completes = set()
     for rx in COMPLETES:
       self.completes.update(m.group(2) for m in rx.finditer(text))
+    # The architectures the file declares, and the ones it names with
+    # their entity: entity work.reg4(behav).
+    self.archs = {(m.group(2), m.group(1))
+                  for m in COMPLETES[0].finditer(text)}
+    self.named_archs = {(m.group(2), m.group(3)) for m in re.finditer(
+        r'\bentity\s+' + ID + r'\s*\.\s*' + ID + r'\s*\(\s*' + ID +
+        r'\s*\)', text)}
     libraries = set(re.findall(r'\blibrary\s+' + ID, text))
     self.needs = set()
     # The units named through a library other than work: the library is
@@ -162,6 +175,32 @@ def closeness(a, b):
   da, db = re.findall(r'\d+', a), re.findall(r'\d+', b)
   prefix = len(os.path.commonprefix([a, b]))
   return (len(set(da) & set(db)), prefix)
+
+
+def series(name):
+  """A file name without its last number: ch_08_fg_08_07.vhd is one of
+  the ch_08_fg_08_*.vhd."""
+  return re.sub(r'\d+(?=\D*$)', '#', name)
+
+
+def closest(name, providers):
+  """The provider whose file name is closest to `name`.
+
+  Among equally close ones of the series of `name` itself, the last that
+  precedes it, when the series is a numbered part of a numbered whole: a
+  book's examples build on the latest one before them (ch_08_fg_08_07.vhd
+  uses the cpu_types of ch_08_fg_08_06.vhd, not of ch_08_fg_08_01.vhd).
+  Tests numbered in one flat list (tc838.vhd, issue569.vhd) have nothing
+  to do with their neighbours.  Else the first of the equally close ones.
+  """
+  best = max(providers, key=lambda f: closeness(f, name))
+  mine = series(name)
+  if not re.search(r'\d', mine):
+    return best
+  tied = [f for f in providers
+          if closeness(f, name) == closeness(best, name) and
+          series(f) == mine and f < name]
+  return max(tied) if tied else best
 
 
 def script_order(script, files):
@@ -297,9 +336,23 @@ def companions(name, sources, groups, have=()):
       if unit not in sources[cur].needs:
         providers = [f for f in providers
                      if sources[f].items & sources[cur].prefixes[unit]]
+      # entity work.reg4(behav): of the files that declare reg4, the ones
+      # that have that architecture, in the file itself or in one that
+      # completes it.
+      for entity, arch in sorted(sources[cur].named_archs):
+        if entity != unit or len(providers) < 2:
+          continue
+        having = [f for f in providers
+                  if (entity, arch) in sources[f].archs or
+                  any((entity, arch) in sources[g].archs and
+                      not belongs_elsewhere(g, f, entity)
+                      for g in candidates(f, entity, lambda x: x.completes,
+                                          False))]
+        if having:
+          providers = having
       if providers:
         take(latest_before(name, providers, groups) or
-             max(providers, key=lambda f: closeness(f, name)))
+             closest(name, providers))
   return chosen[:MAX_FILES]
 
 
