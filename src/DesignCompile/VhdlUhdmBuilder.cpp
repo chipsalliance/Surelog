@@ -172,6 +172,8 @@ struct PackageInfo {
   bool adopted = false;
   VP::Package_declarationContext* decl = nullptr;
   VP::Package_bodyContext* body = nullptr;
+  // The context clause of the body: its use clauses hold in the body only.
+  VP::Context_clauseContext* bodyContext = nullptr;
   VP::Context_clauseContext* context = nullptr;
   std::string file;
   PathId fileId;
@@ -1826,6 +1828,9 @@ class VhdlUhdmBuilder::Impl {
           unsupported(def, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
           return nullptr;
         }
+        // The body sees what its own region does: a package body's use
+        // clauses, the declarations before it.
+        pt->scope.parent = &sc;
         VectorOftask_func* savedTf = m_unitTaskFuncs;
         m_unitTaskFuncs = s.MakeTask_funcVec();
         for (VP::Process_declarative_itemContext* it :
@@ -6466,6 +6471,7 @@ class VhdlUhdmBuilder::Impl {
     if (ok) {
       p.decl = g->decl;
       p.body = g->body;
+      p.bodyContext = g->bodyContext;
       p.context = g->context;
       p.file = g->file;
       p.fileId = g->fileId;
@@ -6569,6 +6575,7 @@ class VhdlUhdmBuilder::Impl {
       m_file = p.bodyFile;
       m_fileId = p.bodyFileId;
       p.scope.inBody = true;
+      applyContext(p.bodyContext, p.scope);
       for (VP::Process_declarative_itemContext* it :
            p.body->process_declarative_item())
         buildProcessDeclItem(it, p.scope, pk);
@@ -6878,6 +6885,7 @@ class VhdlUhdmBuilder::Impl {
             PackageInfo& p =
                 m_packages[packageKey(library, idOf(pb->identifier(0)))];
             p.body = pb;
+            p.bodyContext = cc;
             p.bodyFile = file;
             p.bodyFileId = f->getFileId();
           }
