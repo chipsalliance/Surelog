@@ -42,6 +42,7 @@ lexer grammar VhdlLexer;
       case KW_PROPERTY:
       case KW_SEQUENCE:
       case KW_VUNIT:
+      case KW_PARAMETER:
       case STRING_LITERAL:
       case CHARACTER_LITERAL:
         return false;

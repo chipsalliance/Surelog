@@ -6209,8 +6209,9 @@ vunit v (e(a)) {
   for (const net* n : *top->Nets()) cnt = cnt || n->VpiName() == "cnt";
   EXPECT_TRUE(cnt);
 
-  // One that is bound to nothing, inherits, or is of an entity or an
-  // architecture that is not there cannot be: reported.
+  // One that is bound to nothing and that nothing inherits, inherits a
+  // unit that is not there, or is of an entity or an architecture that is
+  // not there cannot be: reported.
   for (const char* unit :
        {"vunit v { default clock is rising_edge(clk); }",
         "vunit v (nothere) { default clock is rising_edge(clk); }",
@@ -6226,22 +6227,18 @@ TEST(VhdlUhdmBuilder, PslUnsupportedIsReported) {
   // What a SystemVerilog assertion cannot say is reported, and no
   // directive is built for it.
   for (const char* stmt : {
-           // Checked on the first cycle only: an SVA assertion starts on
-           // every clock.
-           "assert (req -> next ack);",
-           "assert (always req) abort rst;",
-           "assume {req; ack};",
-           "restrict {rst; not rst[+]};",
-           // No SVA operator.
-           "assert always (req -> next (ack before busy));",
-           "assert always (req -> next_e[1 to 3] (ack));",
-           "assert always (req -> next_event(busy)(ack));",
+           // No SVA operator: a strong sequence, the strong forms of the
+           // next_event family, a count that is not static, `before` over
+           // anything but conditions.
            "assert always {req; ack}!;",
+           "assert always (req -> next_event!(busy)(ack));",
+           "assert always (req -> next_e[1 to inf] (ack));",
+           "assert always (req -> ({ack; ack} before busy));",
            "assume_guarantee always req;",
            "fairness req;",
            // A clock that is a level.
            "assert always req @ clk;",
-           "assert always req @ (clk'event and clk = '1');",
+           "assert always req @ (clk = '1');",
        }) {
     VhdlDesign d(std::vector<std::string_view>{pslArchitecture(
         "  default clock is rising_edge(clk);\n", StrCat("  ", stmt, "\n"))});
@@ -6257,7 +6254,7 @@ TEST(VhdlUhdmBuilder, PslUnsupportedIsReported) {
   // A named property that could not be built is not a VHDL condition.
   VhdlDesign n(std::vector<std::string_view>{
       pslArchitecture("  default clock is rising_edge(clk);\n"
-                      "  property p is always (req -> (ack before busy));\n",
+                      "  property p is always (req -> {ack; busy}!);\n",
                       "  assert p;\n")});
   ASSERT_NE(n.get(), nullptr);
   EXPECT_GT(n.errors(), 0u);
@@ -6363,7 +6360,7 @@ TEST(VhdlUhdmBuilder, BlockConvertedFormal) {
     return StrCat(R"(
 entity top is
   port (x : in bit_vector(3 downto 0); v : out bit_vector(3 downto 0);
-        n : out natural);
+        n : out natural; w : out bit_vector(1 downto 0));
 end entity;
 architecture rtl of top is
   function inv (b : bit_vector) return bit_vector is
@@ -6371,6 +6368,11 @@ architecture rtl of top is
     return not b;
   end function;
 begin
+  b3 : block
+    port (o : out bit_vector(3 downto 0));
+    port map (inv(o(1 downto 0)) => w);
+  begin
+  end block;
   b1 : block
     port (p : )",
                   mode, R"( bit_vector(3 downto 0));
@@ -6415,6 +6417,21 @@ end architecture;
   ASSERT_NE(cast, nullptr);
   EXPECT_EQ(cast->VpiOpType(), vpiCastOp);
   EXPECT_EQ(cast->Operands()->at(0)->VpiName(), "q");
+  // A piece of the port is converted the same way: w = inv(o(1 downto 0)).
+  const gen_scope_array* g3 =
+      findNamed<gen_scope_array>(mtop->Gen_scope_arrays(), "b3");
+  ASSERT_NE(g3, nullptr);
+  ASSERT_NE(g3->Gen_scopes()->at(0)->Cont_assigns(), nullptr);
+  ASSERT_EQ(g3->Gen_scopes()->at(0)->Cont_assigns()->size(), 1u);
+  const cont_assign* a3 = g3->Gen_scopes()->at(0)->Cont_assigns()->at(0);
+  EXPECT_EQ(a3->Lhs()->VpiName(), "w");
+  fc = any_cast<const func_call*>(a3->Rhs());
+  ASSERT_NE(fc, nullptr);
+  EXPECT_EQ(fc->VpiName(), "inv");
+  const part_select* sl =
+      any_cast<const part_select*>(fc->Tf_call_args()->at(0));
+  ASSERT_NE(sl, nullptr);
+  EXPECT_EQ(sl->VpiName(), "o");
 
   // Nothing leaves the block through an input.
   const std::string bad = top("in");
@@ -6513,8 +6530,9 @@ end architecture;
 }
 
 // A piece of an output left open is connected to a net of the piece's
-// width that nothing reads.  A piece of an input left open would take that
-// piece of the port's default, which is not modelled: reported.
+// width that nothing reads.  A piece of an input left open, or that no
+// piece associates, is that piece of the port's default; without a default
+// there is no value for it: reported.
 TEST(VhdlUhdmBuilder, OpenPieceOfOutputPort) {
   constexpr std::string_view kLeaf = R"(
 entity leaf is
@@ -6565,7 +6583,59 @@ end architecture;
           "o(1 downto 0) => open");
   VhdlDesign r(std::vector<std::string_view>{kLeaf, in});
   ASSERT_NE(r.get(), nullptr);
-  EXPECT_GT(r.errors(), 0u);
+  EXPECT_EQ(r.errors(), 0u);
+  mtop = findNamed<module_inst>(r.get()->TopModules(), "work@top");
+  ASSERT_NE(mtop, nullptr);
+  u = findNamed<module_inst>(mtop->Modules(), "u");
+  ASSERT_NE(u, nullptr);
+  const port* i = findNamed<port>(u->Ports(), "i");
+  ASSERT_NE(i, nullptr);
+  cat = any_cast<const operation*>(i->High_conn());
+  ASSERT_NE(cat, nullptr);
+  ASSERT_EQ(cat->Operands()->size(), 2u);
+  const bit_select* piece = any_cast<const bit_select*>(cat->Operands()->at(0));
+  ASSERT_NE(piece, nullptr);
+  EXPECT_EQ(piece->VpiName(), "u__i__default");
+  EXPECT_EQ(constValue(piece->VpiIndex()), 1);
+  EXPECT_EQ(cat->Operands()->at(1)->VpiName(), "a");
+  // The net holds the default.
+  ASSERT_NE(findNamed<net>(mtop->Nets(), "u__i__default"), nullptr);
+  bool held = false;
+  for (const cont_assign* ca : *mtop->Cont_assigns())
+    held = held || (ca->Lhs()->VpiName() == "u__i__default" &&
+                    any_cast<const constant*>(ca->Rhs()) != nullptr);
+  EXPECT_TRUE(held);
+
+  // i(1) is not associated at all: the same piece of the default.
+  const std::string gap = top("i(0) => a(0), o => open");
+  VhdlDesign g(std::vector<std::string_view>{kLeaf, gap});
+  ASSERT_NE(g.get(), nullptr);
+  EXPECT_EQ(g.errors(), 0u);
+  mtop = findNamed<module_inst>(g.get()->TopModules(), "work@top");
+  ASSERT_NE(mtop, nullptr);
+  u = findNamed<module_inst>(mtop->Modules(), "u");
+  ASSERT_NE(u, nullptr);
+  i = findNamed<port>(u->Ports(), "i");
+  ASSERT_NE(i, nullptr);
+  cat = any_cast<const operation*>(i->High_conn());
+  ASSERT_NE(cat, nullptr);
+  ASSERT_EQ(cat->Operands()->size(), 2u);
+  EXPECT_EQ(cat->Operands()->at(0)->VpiName(), "u__i__default");
+  EXPECT_EQ(cat->Operands()->at(1)->VpiName(), "a");
+
+  // No default: no value for the piece left open.
+  constexpr std::string_view kBare = R"(
+entity leaf is
+  port (i : in bit_vector(1 downto 0); o : out bit_vector(3 downto 0));
+end entity;
+architecture rtl of leaf is
+begin
+  o <= i & i;
+end architecture;
+)";
+  VhdlDesign n(std::vector<std::string_view>{kBare, in});
+  ASSERT_NE(n.get(), nullptr);
+  EXPECT_GT(n.errors(), 0u);
 }
 
 // An unconstrained port associated piece by piece has the index range of
@@ -6786,6 +6856,10 @@ end architecture;
   EXPECT_EQ(blk->Gen_scopes()->at(0)->Gen_scope_arrays()->size(), 2u);
 }
 
+// An inout port of a block, and a port of a mode view whose elements go
+// both ways, is the signal it is associated with (LRM 6.5.6.3), not a copy
+// driven from it: its name is another name of that signal.  With a
+// conversion on both parts each side reaches the other through its own.
 TEST(VhdlUhdmBuilder, AliasNormalisingUnconstrainedObject) {
   VhdlDesign d(std::vector<std::string_view>{R"(
 package p is
@@ -7517,6 +7591,425 @@ end architecture;
       any_cast<const enum_typespec*>(x->Typespec()->Actual_typespec());
   ASSERT_NE(et, nullptr);
   EXPECT_EQ(et->VpiName(), "color_t");
+}
+
+TEST(VhdlUhdmBuilder, BlockInoutPortIsItsActual) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+  port (a : in bit; s : inout bit_vector(3 downto 0); n : inout natural);
+end entity;
+architecture rtl of top is
+  type rec is record
+    req : bit;
+    ack : bit;
+  end record;
+  view master of rec is
+    req : out;
+    ack : in;
+  end view;
+  signal r : rec;
+begin
+  b1 : block
+    port (p : inout bit_vector(3 downto 0));
+    port map (p => s);
+  begin
+    p(0) <= a;
+  end block;
+  b2 : block
+    port (m : view master);
+    port map (r);
+  begin
+    m.req <= m.ack;
+  end block;
+  b3 : block
+    port (q : inout integer);
+    port map (natural(q) => integer(n));
+  begin
+  end block;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* mtop = d.get()->TopModules()->at(0);
+  auto block = [&](std::string_view name) -> const gen_scope* {
+    const gen_scope_array* ga =
+        findNamed<gen_scope_array>(mtop->Gen_scope_arrays(), name);
+    return ga ? ga->Gen_scopes()->at(0) : nullptr;
+  };
+  // b1 has no net of its own for p, and drives s(0).
+  const gen_scope* b1 = block("b1");
+  ASSERT_NE(b1, nullptr);
+  EXPECT_EQ(b1->Nets(), nullptr);
+  ASSERT_NE(b1->Cont_assigns(), nullptr);
+  ASSERT_EQ(b1->Cont_assigns()->size(), 1u);
+  const bit_select* bs =
+      any_cast<const bit_select*>(b1->Cont_assigns()->at(0)->Lhs());
+  ASSERT_NE(bs, nullptr);
+  EXPECT_EQ(bs->VpiName(), "s");
+  EXPECT_EQ(bs->Actual_group(), findNamed<net>(mtop->Nets(), "s"));
+  // b2: m.req <= m.ack is r.req <= r.ack.
+  const gen_scope* b2 = block("b2");
+  ASSERT_NE(b2, nullptr);
+  EXPECT_EQ(b2->Nets(), nullptr);
+  ASSERT_NE(b2->Cont_assigns(), nullptr);
+  ASSERT_EQ(b2->Cont_assigns()->size(), 1u);
+  EXPECT_EQ(b2->Cont_assigns()->at(0)->Lhs()->VpiName(), "r.req");
+  EXPECT_EQ(b2->Cont_assigns()->at(0)->Rhs()->VpiName(), "r.ack");
+  // b3: n = natural(q) and q = integer(n).
+  const gen_scope* b3 = block("b3");
+  ASSERT_NE(b3, nullptr);
+  ASSERT_NE(b3->Nets(), nullptr);
+  ASSERT_NE(b3->Cont_assigns(), nullptr);
+  ASSERT_EQ(b3->Cont_assigns()->size(), 2u);
+  bool out = false, in = false;
+  for (const cont_assign* ca : *b3->Cont_assigns()) {
+    const operation* cast = any_cast<const operation*>(ca->Rhs());
+    ASSERT_NE(cast, nullptr);
+    EXPECT_EQ(cast->VpiOpType(), vpiCastOp);
+    out = out || (ca->Lhs()->VpiName() == "n" &&
+                  cast->Operands()->at(0)->VpiName() == "q");
+    in = in || (ca->Lhs()->VpiName() == "q" &&
+                cast->Operands()->at(0)->VpiName() == "n");
+  }
+  EXPECT_TRUE(out);
+  EXPECT_TRUE(in);
+
+  // Only a signal named as a whole is one net with the port.
+  VhdlDesign r(std::vector<std::string_view>{R"(
+entity top is
+  port (s : inout bit_vector(3 downto 0));
+end entity;
+architecture rtl of top is
+begin
+  b1 : block
+    port (p : inout bit_vector(1 downto 0));
+    port map (p => s(1 downto 0));
+  begin
+  end block;
+end architecture;
+)"});
+  ASSERT_NE(r.get(), nullptr);
+  EXPECT_GT(r.errors(), 0u);
+}
+
+// An input port the instance leaves unassociated, or open, has the value
+// of its default expression (LRM 6.5.6.3): the entity's, driven inside the
+// instance, or the component's when the instance is of a component that
+// declares one.  The top unit's own inputs are driven from outside.
+TEST(VhdlUhdmBuilder, PortDefaultOfUnassociatedInput) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity leaf is
+  generic (W : natural := 2);
+  port (a : in bit := '1'; b : in bit := '0'; c : in bit := '1';
+        n : in natural := W + 1; y : out bit);
+end entity;
+architecture rtl of leaf is
+begin
+  y <= a and b and c;
+end architecture;
+entity top is
+  port (x : in bit := '1'; z1, z2 : out bit);
+end entity;
+architecture rtl of top is
+  component leaf is
+    port (a : in bit := '0'; b : in bit; c : in bit; y : out bit);
+  end component;
+begin
+  u1 : entity work.leaf port map (b => open, c => x, y => z1);
+  u2 : leaf port map (b => x, c => x, y => z2);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* mtop =
+      findNamed<module_inst>(d.get()->TopModules(), "work@top");
+  ASSERT_NE(mtop, nullptr);
+  // The top's own input is not driven with its default.
+  EXPECT_EQ(mtop->Cont_assigns(), nullptr);
+  auto defaults = [](const module_inst* m) {
+    std::map<std::string, const any*> out;
+    if (m->Cont_assigns())
+      for (const cont_assign* ca : *m->Cont_assigns())
+        if (ca->Lhs()->VpiName() != "y")
+          out.emplace(ca->Lhs()->VpiName(), ca->Rhs());
+    return out;
+  };
+  // u1: a and n are not associated, b is open, c is.
+  const module_inst* u1 = findNamed<module_inst>(mtop->Modules(), "u1");
+  ASSERT_NE(u1, nullptr);
+  const auto d1 = defaults(u1);
+  ASSERT_EQ(d1.size(), 3u);
+  EXPECT_EQ(constValue(d1.at("a")), 1);
+  EXPECT_EQ(constValue(d1.at("b")), 0);
+  EXPECT_EQ(d1.count("c"), 0u);
+  // n's default is read inside the instance, where W is.
+  const operation* sum = any_cast<const operation*>(d1.at("n"));
+  ASSERT_NE(sum, nullptr);
+  EXPECT_EQ(sum->Operands()->at(0)->VpiName(), "w");
+  EXPECT_EQ(findNamed<port>(u1->Ports(), "a")->High_conn(), nullptr);
+  // u2: the component's default of a is the port's actual; n, which the
+  // component lacks, has the entity's.
+  const module_inst* u2 = findNamed<module_inst>(mtop->Modules(), "u2");
+  ASSERT_NE(u2, nullptr);
+  const auto d2 = defaults(u2);
+  ASSERT_EQ(d2.size(), 1u);
+  EXPECT_EQ(d2.count("n"), 1u);
+  EXPECT_EQ(constValue(findNamed<port>(u2->Ports(), "a")->High_conn()), 0);
+}
+
+// The PSL operators that count cycles or occurrences are what IEEE 1850
+// defines them as, written out over nexttime and the goto repetition, and
+// `before` over conditions is an until.
+TEST(VhdlUhdmBuilder, PslCountingOperators) {
+  VhdlDesign d(std::vector<std::string_view>{pslArchitecture(R"(
+  default clock is rising_edge(clk);
+)",
+                                                             R"(
+  a1 : assert always (req -> next_a[1 to 2] (ack));
+  a2 : assert always (req -> next_e![2 to 3] (ack));
+  a3 : assert always (req -> next_event(busy)(ack));
+  a4 : assert always (req -> next_event(busy)[3](ack));
+  a5 : assert always (req -> next_event_a(busy)[1 to 2](ack));
+  a6 : assert always (req -> next_event_e(busy)[2 to 3](ack));
+  a7 : assert always (req -> (ack before busy));
+  a8 : assert always (req -> (ack before!_ busy));
+)")});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const auto as = pslAssertions(d.get()->TopModules()->at(0));
+  ASSERT_EQ(as.size(), 8u);
+  auto consequent = [&](const char* name) -> const any* {
+    const operation* imp =
+        pslOp(pslSpec(as.at(name))->VpiPropertyExpr(), vpiImplyOp);
+    return imp ? imp->Operands()->at(1) : nullptr;
+  };
+  // nexttime[k] ack
+  auto next = [&](const any* o, int64_t k, bool strong) {
+    const operation* nx = pslOp(o, vpiNexttimeOp);
+    return nx && nx->VpiOpStrong() == strong && nx->Operands()->size() == 2 &&
+           constValue(nx->Operands()->at(0)) == k &&
+           nx->Operands()->at(1)->VpiName() == "ack";
+  };
+  // busy[->k] |-> ack
+  auto event = [&](const any* o, int64_t k) {
+    const operation* imp = pslOp(o, vpiOverlapImplyOp);
+    const operation* rep =
+        imp ? pslOp(imp->Operands()->at(0), vpiGotoRepeatOp) : nullptr;
+    return rep && rep->Operands()->at(0)->VpiName() == "busy" &&
+           constValue(rep->Operands()->at(1)) == k &&
+           imp->Operands()->at(1)->VpiName() == "ack";
+  };
+  const operation* op = pslOp(consequent("a1"), vpiLogAndOp);
+  ASSERT_NE(op, nullptr);
+  EXPECT_TRUE(next(op->Operands()->at(0), 1, false));
+  EXPECT_TRUE(next(op->Operands()->at(1), 2, false));
+  op = pslOp(consequent("a2"), vpiLogOrOp);
+  ASSERT_NE(op, nullptr);
+  EXPECT_TRUE(next(op->Operands()->at(0), 2, true));
+  EXPECT_TRUE(next(op->Operands()->at(1), 3, true));
+  EXPECT_TRUE(event(consequent("a3"), 1));
+  EXPECT_TRUE(event(consequent("a4"), 3));
+  op = pslOp(consequent("a5"), vpiLogAndOp);
+  ASSERT_NE(op, nullptr);
+  EXPECT_TRUE(event(op->Operands()->at(0), 1));
+  EXPECT_TRUE(event(op->Operands()->at(1), 2));
+  op = pslOp(consequent("a6"), vpiLogOrOp);
+  ASSERT_NE(op, nullptr);
+  EXPECT_TRUE(event(op->Operands()->at(0), 2));
+  EXPECT_TRUE(event(op->Operands()->at(1), 3));
+  // ack before busy: (not busy) until (ack and not busy)
+  op = pslOp(consequent("a7"), vpiUntilOp);
+  ASSERT_NE(op, nullptr);
+  EXPECT_FALSE(op->VpiOpStrong());
+  const operation* nb = pslOp(op->Operands()->at(0), vpiNotOp);
+  ASSERT_NE(nb, nullptr);
+  EXPECT_EQ(nb->Operands()->at(0)->VpiName(), "busy");
+  const operation* both = pslOp(op->Operands()->at(1), vpiLogAndOp);
+  ASSERT_NE(both, nullptr);
+  EXPECT_EQ(both->Operands()->at(0)->VpiName(), "ack");
+  nb = pslOp(both->Operands()->at(1), vpiNotOp);
+  ASSERT_NE(nb, nullptr);
+  EXPECT_EQ(nb->Operands()->at(0)->VpiName(), "busy");
+  // ack before!_ busy: (not busy) s_until ack
+  op = pslOp(consequent("a8"), vpiUntilOp);
+  ASSERT_NE(op, nullptr);
+  EXPECT_TRUE(op->VpiOpStrong());
+  EXPECT_NE(pslOp(op->Operands()->at(0), vpiNotOp), nullptr);
+  EXPECT_EQ(op->Operands()->at(1)->VpiName(), "ack");
+}
+
+// A directive that does not say `always` is checked once, from the first
+// cycle: a concurrent assertion in an initial procedure, which makes one
+// attempt.  `restrict` is the restrict directive.
+TEST(VhdlUhdmBuilder, PslCheckedOnce) {
+  VhdlDesign d(std::vector<std::string_view>{pslArchitecture(R"(
+  default clock is rising_edge(clk);
+)",
+                                                             R"(
+  r1 : restrict {rst; not rst[+]};
+  m1 : assume {req; ack};
+  a1 : assert (always req) abort rst;
+  r2 : restrict always (req or ack);
+)")});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  // The one that says always is the module's own.
+  const auto as = pslAssertions(top);
+  ASSERT_EQ(as.size(), 1u);
+  EXPECT_EQ(as.at("r2")->UhdmType(), uhdmrestrict);
+  ASSERT_NE(pslSpec(as.at("r2")), nullptr);
+  EXPECT_EQ(pslOp(pslSpec(as.at("r2"))->VpiPropertyExpr(), vpiAlwaysOp),
+            nullptr);
+  std::map<std::string, const concurrent_assertions*> once;
+  ASSERT_NE(top->Process(), nullptr);
+  for (const process_stmt* p : *top->Process()) {
+    const initial* in = any_cast<const initial*>(p);
+    ASSERT_NE(in, nullptr);
+    const auto* ca = any_cast<const concurrent_assertions*>(in->Stmt());
+    ASSERT_NE(ca, nullptr);
+    once.emplace(ca->VpiName(), ca);
+  }
+  ASSERT_EQ(once.size(), 3u);
+  EXPECT_EQ(once.at("r1")->UhdmType(), uhdmrestrict);
+  EXPECT_EQ(once.at("m1")->UhdmType(), uhdmassume);
+  EXPECT_EQ(once.at("a1")->UhdmType(), uhdmassert_stmt);
+  const property_spec* ps = pslSpec(once.at("r1"));
+  ASSERT_NE(ps, nullptr);
+  EXPECT_NE(pslOp(ps->VpiClockingEvent(), vpiPosedgeOp), nullptr);
+  EXPECT_NE(pslOp(ps->VpiPropertyExpr(), vpiCycleDelayOp), nullptr);
+  // The always is part of the property checked once.
+  const operation* acc =
+      pslOp(pslSpec(once.at("a1"))->VpiPropertyExpr(), vpiAcceptOnOp);
+  ASSERT_NE(acc, nullptr);
+  EXPECT_NE(pslOp(acc->Operands()->at(1), vpiAlwaysOp), nullptr);
+}
+
+// c'event and c = '1' is the rising edge written out, c'event and c = '0'
+// the falling one, and c'event alone any change of c.
+TEST(VhdlUhdmBuilder, PslEventClock) {
+  VhdlDesign d(std::vector<std::string_view>{pslArchitecture("", R"(
+  a1 : assert always req @ (clk'event and clk = '1');
+  a2 : assert always req @ (clk = '0' and clk'event);
+  a3 : assert always req @ clk'event;
+)")});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const auto as = pslAssertions(d.get()->TopModules()->at(0));
+  ASSERT_EQ(as.size(), 3u);
+  const operation* ck =
+      pslOp(pslSpec(as.at("a1"))->VpiClockingEvent(), vpiPosedgeOp);
+  ASSERT_NE(ck, nullptr);
+  EXPECT_EQ(ck->Operands()->at(0)->VpiName(), "clk");
+  ck = pslOp(pslSpec(as.at("a2"))->VpiClockingEvent(), vpiNegedgeOp);
+  ASSERT_NE(ck, nullptr);
+  EXPECT_EQ(ck->Operands()->at(0)->VpiName(), "clk");
+  const any* ev = pslSpec(as.at("a3"))->VpiClockingEvent();
+  ASSERT_NE(ev, nullptr);
+  EXPECT_EQ(ev->UhdmType(), uhdmref_obj);
+  EXPECT_EQ(ev->VpiName(), "clk");
+}
+
+// `inherit u;` makes the items of the unit u items of the inheriting one:
+// a unit bound to nothing is built with the units that inherit it, once.
+TEST(VhdlUhdmBuilder, PslVunitInherit) {
+  const std::string design = pslArchitecture("", "");
+  VhdlDesign d(std::vector<std::string_view>{design, R"(
+vunit base {
+  default clock is rising_edge(clk);
+  sequence s_req is {req; req};
+}
+vunit v (e(a)) {
+  inherit base;
+  inherit base;
+  c1 : cover s_req;
+  a1 : assert always (req -> next ack);
+}
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const auto as = pslAssertions(top);
+  ASSERT_EQ(as.size(), 2u);
+  EXPECT_EQ(as.count("a1"), 1u);
+  EXPECT_EQ(as.count("c1"), 1u);
+  ASSERT_NE(top->Sequence_decls(), nullptr);
+  EXPECT_EQ(top->Sequence_decls()->size(), 1u);
+}
+
+// << constant @lib.pkg.c : t >> names the object c of a package: where the
+// package is known it is that object, a declaration of its body included.
+TEST(VhdlUhdmBuilder, ExternalNameOfPackageObject) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package pk is
+  constant width : natural := 5;
+  signal level : natural;
+end package;
+entity top is
+  port (y, z : out natural);
+end entity;
+architecture rtl of top is
+  alias sh is << signal @work.pk.level : natural >>;
+begin
+  y <= << constant @work.pk.width : natural >> + 1;
+  z <= sh;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Cont_assigns(), nullptr);
+  ASSERT_EQ(top->Cont_assigns()->size(), 2u);
+  for (const cont_assign* ca : *top->Cont_assigns()) {
+    const any* rhs = ca->Rhs();
+    if (ca->Lhs()->VpiName() == "y") {
+      const operation* sum = any_cast<const operation*>(rhs);
+      ASSERT_NE(sum, nullptr);
+      rhs = sum->Operands()->at(0);
+    }
+    // A reference to the package's object, not a path to resolve.
+    const ref_obj* r = any_cast<const ref_obj*>(rhs);
+    ASSERT_NE(r, nullptr) << ca->Lhs()->VpiName();
+    EXPECT_EQ(r->VpiName(), ca->Lhs()->VpiName() == "y" ? "width" : "level");
+    EXPECT_NE(r->Actual_group(), nullptr);
+  }
+}
+
+// `parameter`, reserved since VHDL-2008, is a word of the language only
+// between a subprogram's designator and its formals: earlier text names
+// things with it.
+TEST(VhdlUhdmBuilder, ParameterIsAnIdentifier) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+  generic (parameter : natural := 3);
+  port (a : in bit_vector(parameter downto 0); y : out natural);
+end entity;
+architecture rtl of top is
+  function twice parameter (parameter : natural) return natural is
+  begin
+    return 2 * parameter;
+  end function;
+begin
+  y <= twice(parameter) + a'length;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Parameters(), nullptr);
+  EXPECT_EQ(top->Parameters()->at(0)->VpiName(), "parameter");
+  ASSERT_NE(top->Task_funcs(), nullptr);
+  const function* f = any_cast<const function*>(top->Task_funcs()->at(0));
+  ASSERT_NE(f, nullptr);
+  ASSERT_NE(f->Io_decls(), nullptr);
+  EXPECT_EQ(f->Io_decls()->at(0)->VpiName(), "parameter");
 }
 
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {

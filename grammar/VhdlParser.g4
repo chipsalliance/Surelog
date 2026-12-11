@@ -1235,9 +1235,11 @@ context_reference:
 ;
 // The PSL words are identifiers wherever VHDL expects one, and so are the
 // four that VHDL-2008 reserved for PSL: earlier text names things `default`.
+// `parameter`, reserved since VHDL-2008 too, only ever stands between a
+// subprogram's designator and its formals: anywhere else it is a name.
 identifier:
     BASIC_IDENTIFIER | EXTENDED_IDENTIFIER
-    | KW_DEFAULT | KW_PROPERTY | KW_SEQUENCE | KW_VUNIT
+    | KW_DEFAULT | KW_PROPERTY | KW_SEQUENCE | KW_VUNIT | KW_PARAMETER
     | PSL_CLOCK | PSL_ALWAYS | PSL_NEVER | PSL_EVENTUALLY | PSL_BEFORE
     | PSL_ABORT | PSL_SYNC_ABORT | PSL_ASYNC_ABORT | PSL_WITHIN
     | PSL_NEXT_A | PSL_NEXT_E | PSL_NEXT_EVENT | PSL_NEXT_EVENT_A
