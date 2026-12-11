@@ -885,8 +885,52 @@ class VhdlUhdmBuilder::Impl {
   bool m_probe = false;
   std::vector<SvRequest> m_requests;
   const std::multimap<std::string, std::string>* m_svInstances = nullptr;
-  std::set<std::string> m_svTaken;
+  // The instances of kSvBindModule not taken yet, by request key, in the
+  // order of m_svInstances; filled the first time a key is asked for.
+  std::unordered_map<std::string, std::deque<const std::string*>> m_svFree;
   module_inst* m_svBind = nullptr;
+  // Where the objects of a vector of kSvBindModule are, by name: a design
+  // with thousands of instances would otherwise scan the vector once per
+  // instance.  The last one of a name is the one a scan from the front
+  // ends on.
+  struct SvNameIndex {
+    std::unordered_map<std::string, std::set<size_t>> at;
+    size_t size = 0;
+    bool built = false;
+    void rename(std::string_view from, const std::string& to, size_t pos) {
+      if (!built) return;
+      if (auto it = at.find(std::string(from)); it != at.end()) {
+        it->second.erase(pos);
+        if (it->second.empty()) at.erase(it);
+      }
+      at[to].insert(pos);
+    }
+  };
+  SvNameIndex m_svModuleIndex;
+  SvNameIndex m_svUdpIndex;
+  static constexpr size_t kNoSvObject = static_cast<size_t>(-1);
+  // The position in `v` of the last object named `name` that `pred`
+  // accepts, or kNoSvObject.
+  template <class V, class Pred>
+  static size_t svObjectNamed(SvNameIndex& ix, const V* v,
+                              const std::string& name, Pred pred) {
+    if (v == nullptr) return kNoSvObject;
+    for (int attempt = 0; attempt < 2; attempt++) {
+      if (!ix.built || ix.size != v->size()) {
+        ix.at.clear();
+        for (size_t i = 0; i < v->size(); i++)
+          if (pred((*v)[i])) ix.at[std::string((*v)[i]->VpiName())].insert(i);
+        ix.size = v->size();
+        ix.built = true;
+      }
+      auto it = ix.at.find(name);
+      if (it == ix.at.end()) return kNoSvObject;
+      const size_t pos = *it->second.rbegin();
+      if (pred((*v)[pos]) && (*v)[pos]->VpiName() == name) return pos;
+      ix.built = false;  // renamed behind the index: read the vector again
+    }
+    return kNoSvObject;
+  }
   std::map<std::string, typespec*> m_builtinTypes;
   std::map<std::string, Sym> m_builtinEnumLits;
   // `type t;`: the incomplete types, and the access types waiting for one.
@@ -6910,6 +6954,69 @@ class VhdlUhdmBuilder::Impl {
     return buildSimple(e->simple_expression(), sc);
   }
 
+  // `a & b`.
+  static bool concatenation(VP::Simple_expressionContext* e) {
+    return e->adding_operator() != nullptr &&
+           e->multiplying_operator() == nullptr &&
+           e->adding_operator()->getText() == "&" && e->primary().empty() &&
+           e->simple_expression().size() == 2;
+  }
+
+  // `t0 & t1 & ... & tn`, which the grammar nests to the left: what
+  // buildSimple() makes of it one level at a time -- the same objects, made
+  // in the same order -- with the operands gathered once.  Each level makes
+  // a concatenation of all the operands so far (see binOp()), and copying
+  // them from one level to the next is quadratic in time and in memory
+  // (16384 terms: 3 GB).  Only the last one is part of the design, so the
+  // others are left without operands: this is for a database written with
+  // the collection that drops them, or for a probe, which drops everything.
+  expr* buildConcatChain(VP::Simple_expressionContext* e, VScope& sc) {
+    std::vector<VP::Simple_expressionContext*> levels;  // outermost first
+    for (; concatenation(e); e = e->simple_expression(0)) levels.push_back(e);
+    expr* left = buildSimple(e, sc);
+    // The operands of `into`, the concatenation `left` is, not given to it
+    // yet.
+    std::vector<any*> operands;
+    operation* into = nullptr;
+    const auto close = [&]() {
+      if (into == nullptr) return;
+      for (any* o : operands) o->VpiParent(into);
+      into->Operands()->swap(operands);
+      operands.clear();
+      into = nullptr;
+    };
+    for (auto it = levels.rbegin(); it != levels.rend(); ++it) {
+      expr* b = buildSimple((*it)->simple_expression(1), sc);
+      if (m_operatorAliases.count("&") != 0) {
+        // An alias may bear the symbol: one level at a time.
+        close();
+        left = applyOperator("&", vpiConcatOp, left, b, *it, sc);
+        continue;
+      }
+      operation* op = makeOp(vpiConcatOp, *it);
+      // As binOp(): the operands of a concatenation, not the concatenation.
+      const auto add = [&](expr* x) {
+        operation* sub = any_cast<operation*>(x);
+        if (sub && sub->VpiOpType() == vpiConcatOp) {
+          for (any* o : *sub->Operands())
+            if (o != nullptr) {
+              o->VpiParent(op);
+              operands.push_back(o);
+            }
+        } else if (x != nullptr) {
+          x->VpiParent(op);
+          operands.push_back(x);
+        }
+      };
+      if (into == nullptr) add(left);
+      add(b);
+      into = op;
+      left = op;
+    }
+    close();
+    return left;
+  }
+
   expr* buildSimple(VP::Simple_expressionContext* e, VScope& sc) {
     if (e == nullptr) return nullptr;
     if (!e->primary().empty()) {
@@ -6920,6 +7027,8 @@ class VhdlUhdmBuilder::Impl {
       return a;
     }
     if (e->simple_expression().size() == 2) {
+      if (concatenation(e) && (m_garbageCollected || m_probe))
+        return buildConcatChain(e, sc);
       expr* a = buildSimple(e->simple_expression(0), sc);
       expr* b = buildSimple(e->simple_expression(1), sc);
       int type = 0;
@@ -12577,26 +12686,40 @@ class VhdlUhdmBuilder::Impl {
     const std::string key = r.key();
     module_inst* sv = nullptr;
     udp* prim = nullptr;
-    auto [lo, hi] = m_svInstances->equal_range(key);
-    for (auto it = lo; it != hi && sv == nullptr && prim == nullptr; ++it) {
-      if (m_svTaken.count(it->second)) continue;
-      if (m_svBind->Modules())
-        for (module_inst* m : *m_svBind->Modules())
-          if (m->VpiName() == it->second) sv = m;
-      if (sv == nullptr && m_svBind->Primitives())
-        for (primitive* q : *m_svBind->Primitives())
-          if (q->UhdmType() == uhdmudp && q->VpiName() == it->second)
-            prim = static_cast<udp*>(q);
-      if (sv || prim) m_svTaken.insert(it->second);
+    size_t pos = kNoSvObject;
+    auto [fit, fresh] = m_svFree.try_emplace(key);
+    std::deque<const std::string*>& free = fit->second;
+    if (fresh) {
+      auto [lo, hi] = m_svInstances->equal_range(key);
+      for (auto it = lo; it != hi; ++it) free.push_back(&it->second);
+    }
+    for (auto it = free.begin(); it != free.end(); ++it) {
+      const std::string& name = **it;
+      pos = svObjectNamed(m_svModuleIndex, m_svBind->Modules(), name,
+                          [](const module_inst*) { return true; });
+      if (pos != kNoSvObject) {
+        sv = (*m_svBind->Modules())[pos];
+      } else {
+        pos = svObjectNamed(
+            m_svUdpIndex, m_svBind->Primitives(), name,
+            [](const primitive* q) { return q->UhdmType() == uhdmudp; });
+        if (pos != kNoSvObject)
+          prim = static_cast<udp*>((*m_svBind->Primitives())[pos]);
+      }
+      if (sv || prim) {
+        free.erase(it);
+        break;
+      }
     }
     if (prim != nullptr)
-      return instantiateUdp(ci, prim, comp, f, label, sc, cont);
+      return instantiateUdp(ci, prim, pos, comp, f, label, sc, cont);
     // An undefined module is elaborated as work@<parent>::<name>.
     if (sv == nullptr || sv->VpiDefName().find("::") != std::string::npos)
       return false;
     const std::string fullName = sc.fullName + "." + label;
     FullNameRenamer renamer(std::string(sv->VpiFullName()), fullName);
     renamer.listenAny(sv);
+    m_svModuleIndex.rename(sv->VpiName(), label, pos);
     sv->VpiName(label);
     sv->VpiFullName(fullName);
     sv->VpiTop(false);
@@ -12634,14 +12757,15 @@ class VhdlUhdmBuilder::Impl {
   // the output first (LRM 29.3).
   template <class C>
   bool instantiateUdp(VP::Component_instantiation_statementContext* ci,
-                      udp* prim, VP::Component_declarationContext* comp,
-                      const Formals& f, const std::string& label, VScope& sc,
-                      C* cont) {
+                      udp* prim, size_t pos,
+                      VP::Component_declarationContext* comp, const Formals& f,
+                      const std::string& label, VScope& sc, C* cont) {
     const udp_defn* def = prim->Udp_defn();
     if (def == nullptr || def->Io_decls() == nullptr) return false;
     std::vector<std::string> terms;
     for (const io_decl* io : *def->Io_decls())
       terms.push_back(lower(io->VpiName()));
+    m_svUdpIndex.rename(prim->VpiName(), label, pos);
     prim->VpiName(label);
     prim->VpiFullName(sc.fullName + "." + label);
     VectorOfprim_term* pts = s.MakePrim_termVec();
@@ -16086,6 +16210,7 @@ class VhdlUhdmBuilder::Impl {
 
   void setSvInstances(const std::multimap<std::string, std::string>* inst) {
     m_svInstances = inst;
+    m_svFree.clear();
   }
 };
 
