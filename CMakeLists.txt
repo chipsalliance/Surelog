@@ -870,7 +870,18 @@ add_custom_command(
 # The IEEE VHDL packages, compiled once: a design that names an ieee package
 # without its sources restores them from pkg/ieee/ieee.uhdm.
 file(GLOB IEEE_VHDL_SOURCES ${PROJECT_SOURCE_DIR}/third_party/IEEE/ieee/*.vhdl)
-add_custom_target(PrecompileIEEE DEPENDS ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/ieee/ieee.uhdm)
+add_custom_target(PrecompileIEEE DEPENDS
+  ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/ieee/ieee.uhdm
+  ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/std/reflection.vhdl)
+# The packages of library std that have no VHDL body (the tool implements
+# them): their declarations, analyzed when a design names one.
+add_custom_command(
+  OUTPUT  ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/std/reflection.vhdl
+  DEPENDS ${PROJECT_SOURCE_DIR}/third_party/IEEE/std/reflection.vhdl
+  COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/std
+  COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    ${PROJECT_SOURCE_DIR}/third_party/IEEE/std/reflection.vhdl
+    ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/std/reflection.vhdl)
 add_custom_command(
   OUTPUT  ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/ieee/ieee.uhdm
   COMMAND echo "       Creating IEEE precompiled library..."

@@ -79,6 +79,9 @@ class VhdlDesign {
     // Surelog looks for precompiled libraries.
     std::string precompiledLibrary;
     fs::path precompiledUhdm;
+    // Sources installed there too: pkg/<path> and its text
+    // (std/reflection.vhdl).
+    std::vector<std::pair<std::string, std::string>> precompiledSources;
     std::vector<std::string> args;
   };
 
@@ -103,9 +106,14 @@ class VhdlDesign {
       fs::copy_file(options.precompiledUhdm,
                     lib / (options.precompiledLibrary + ".uhdm"));
     }
+    for (const auto& [path, text] : options.precompiledSources) {
+      fs::create_directories((dir / "pkg" / path).parent_path());
+      std::ofstream(dir / "pkg" / path) << text;
+    }
+    const bool installs = !options.precompiledLibrary.empty() ||
+                          !options.precompiledSources.empty();
     m_fileSystem = std::make_unique<TestFileSystem>(dir);
-    if (!options.precompiledLibrary.empty())
-      m_fileSystem->setPrecompiledDir(dir / "pkg");
+    if (installs) m_fileSystem->setPrecompiledDir(dir / "pkg");
     m_symbols = std::make_unique<SymbolTable>();
     m_errors = std::make_unique<ErrorContainer>(m_symbols.get());
     m_clp =
@@ -115,8 +123,7 @@ class VhdlDesign {
         "-nostdout", "-o",     (dir / "out").string()};
     // The precompiled libraries of the build (bin/pkg) are not the test's:
     // only a library the test installs is looked for.
-    if (options.precompiledLibrary.empty())
-      args.push_back("-noprecompiledcache");
+    if (!installs) args.push_back("-noprecompiledcache");
     for (const std::string& a : options.args) args.push_back(a);
     if (!libraryMap.empty()) {
       std::ofstream(dir / "lib.map") << libraryMap;
@@ -4628,6 +4635,427 @@ end architecture;
   ASSERT_NE(bt, nullptr);
   ASSERT_NE(bt->Ranges(), nullptr);
   EXPECT_EQ(constValue(bt->Ranges()->at(0)->Left_expr()), 5);
+}
+
+// An architecture in another file than its entity: what it declares, and
+// what is reported in it, is located in its own file.
+TEST(VhdlUhdmBuilder, ArchitectureInAnotherFileIsLocatedThere) {
+  VhdlDesign d({{"ent.vhd", R"(
+entity top is
+  port (a : in bit; y : out bit);
+end entity;
+)"},
+                {"arch.vhd", R"(
+
+architecture rtl of top is
+  signal s : bit;
+begin
+  s <= a;
+  y <= s;
+end architecture;
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const net* a = findNamed<net>(top->Nets(), "a");
+  const net* sn = findNamed<net>(top->Nets(), "s");
+  ASSERT_NE(a, nullptr);
+  ASSERT_NE(sn, nullptr);
+  EXPECT_EQ(fs::path(a->VpiFile()).filename(), "ent.vhd");
+  EXPECT_EQ(fs::path(sn->VpiFile()).filename(), "arch.vhd");
+  ASSERT_NE(top->Cont_assigns(), nullptr);
+  EXPECT_EQ(fs::path(top->Cont_assigns()->at(0)->VpiFile()).filename(),
+            "arch.vhd");
+}
+
+// entity work.e(a) instantiates the architecture it names, not the last
+// one analyzed.
+TEST(VhdlUhdmBuilder, EntityInstantiationNamesItsArchitecture) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity leaf is
+  port (a : in bit; y : out bit);
+end entity;
+architecture first of leaf is
+begin
+  y <= a;
+end architecture;
+architecture second of leaf is
+begin
+  y <= not a;
+end architecture;
+entity top is
+  port (a : in bit; x, y, z : out bit);
+end entity;
+architecture rtl of top is
+  component leaf is
+    port (a : in bit; y : out bit);
+  end component;
+  for u3 : leaf use entity work.leaf(first);
+begin
+  u1 : entity work.leaf(first) port map (a => a, y => x);
+  u2 : entity work.leaf port map (a => a, y => y);
+  u3 : leaf port map (a => a, y => z);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top, nullptr);
+  const module_inst* u1 = findNamed<module_inst>(top->Modules(), "u1");
+  const module_inst* u2 = findNamed<module_inst>(top->Modules(), "u2");
+  const module_inst* u3 = findNamed<module_inst>(top->Modules(), "u3");
+  ASSERT_NE(u1, nullptr);
+  ASSERT_NE(u2, nullptr);
+  ASSERT_NE(u3, nullptr);
+  EXPECT_EQ(u1->VpiArchitectureName(), "first");
+  EXPECT_EQ(u2->VpiArchitectureName(), "second");
+  EXPECT_EQ(u3->VpiArchitectureName(), "first");
+}
+
+// The types VHDL-2019 adds to std.env (and std.textio's line_vector) are
+// predefined, as std.textio's are; so is the class of a floating point
+// number of ieee.float_generic_pkg.
+TEST(VhdlUhdmBuilder, StdEnvTypesArePredefined) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+use std.env.all;
+use std.textio.all;
+entity top is
+  port (o : out integer);
+end entity;
+architecture rtl of top is
+  type directory;
+  type dir_ptr is access directory;
+  type directory is record
+    depth : natural;
+    up    : dir_ptr;
+  end record;
+begin
+  process
+    variable tr  : time_record;
+    variable day : dayofweek;
+    variable os  : dir_open_status;
+    variable cs  : dir_create_status;
+    variable ds  : dir_delete_status;
+    variable fs  : file_delete_status;
+    variable cp  : call_path_vector_ptr;
+    variable lv  : line_vector(0 to 1);
+    variable fc  : valid_fpstate;
+    variable mine : dir_ptr;
+  begin
+    o <= tr.hour + tr.minute + mine.depth;
+    wait;
+  end process;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  struct Vars : public UhdmListener {
+    std::map<std::string, const typespec*> types;
+    void enterAny(const any* const o) override {
+      const variables* v = any_cast<const variables*>(o);
+      if (v && v->Typespec())
+        types[std::string(v->VpiName())] = v->Typespec()->Actual_typespec();
+    }
+  } vars;
+  vars.listenAny(top);
+  const struct_typespec* tr =
+      any_cast<const struct_typespec*>(vars.types["tr"]);
+  ASSERT_NE(tr, nullptr);
+  ASSERT_NE(tr->Members(), nullptr);
+  ASSERT_EQ(tr->Members()->size(), 9u);
+  EXPECT_EQ(tr->Members()->at(3)->VpiName(), "hour");
+  const int_typespec* hour = any_cast<const int_typespec*>(
+      tr->Members()->at(3)->Typespec()->Actual_typespec());
+  ASSERT_NE(hour, nullptr);
+  ASSERT_NE(hour->Ranges(), nullptr);
+  EXPECT_EQ(constValue(hour->Ranges()->at(0)->Right_expr()), 23);
+  EXPECT_NE(any_cast<const enum_typespec*>(
+                tr->Members()->at(7)->Typespec()->Actual_typespec()),
+            nullptr);
+  for (const auto& [name, count] : std::map<std::string, size_t>{{"day", 7},
+                                                                 {"os", 5},
+                                                                 {"cs", 4},
+                                                                 {"ds", 5},
+                                                                 {"fs", 4},
+                                                                 {"fc", 11}}) {
+    const enum_typespec* et = any_cast<const enum_typespec*>(vars.types[name]);
+    ASSERT_NE(et, nullptr) << name;
+    EXPECT_EQ(et->Enum_consts()->size(), count) << name;
+  }
+  // access call_path_vector, an array of the record call_path_element.
+  const access_typespec* cp =
+      any_cast<const access_typespec*>(vars.types["cp"]);
+  ASSERT_NE(cp, nullptr);
+  const array_typespec* cv =
+      any_cast<const array_typespec*>(cp->Elem_typespec()->Actual_typespec());
+  ASSERT_NE(cv, nullptr);
+  const struct_typespec* ce =
+      any_cast<const struct_typespec*>(cv->Elem_typespec()->Actual_typespec());
+  ASSERT_NE(ce, nullptr);
+  EXPECT_EQ(ce->Members()->size(), 4u);
+  EXPECT_NE(any_cast<const array_typespec*>(vars.types["lv"]), nullptr);
+  // A declared type wins, an incomplete one included: `directory` is the
+  // architecture's record, with its two elements.
+  const access_typespec* mine =
+      any_cast<const access_typespec*>(vars.types["mine"]);
+  ASSERT_NE(mine, nullptr);
+  ASSERT_NE(mine->Elem_typespec(), nullptr);
+  const struct_typespec* dir = any_cast<const struct_typespec*>(
+      mine->Elem_typespec()->Actual_typespec());
+  ASSERT_NE(dir, nullptr);
+  EXPECT_EQ(dir->Members()->size(), 2u);
+}
+
+// p.m(x) with p an access to a protected type is a call of the method m of
+// the object p designates.
+TEST(VhdlUhdmBuilder, MethodCallThroughAccessValue) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"top.vhd", R"(
+package p is
+  type counter_pt is protected
+    procedure bump (by : natural);
+    impure function value return natural;
+  end protected;
+  type counter is access counter_pt;
+  impure function twice (variable c : counter) return natural;
+end package;
+package body p is
+  type counter_pt is protected body
+    variable n : natural := 0;
+    procedure bump (by : natural) is
+    begin
+      n := n + by;
+    end procedure;
+    impure function value return natural is
+    begin
+      return n;
+    end function;
+  end protected body;
+  impure function twice (variable c : counter) return natural is
+  begin
+    c.bump(1);
+    return c.value + c.value;
+  end function;
+end package body;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  struct Calls : public UhdmListener {
+    std::map<std::string, int> bound;
+    void enterMethod_func_call(const method_func_call* c) override {
+      if (c->Function() && c->Prefix()) bound[std::string(c->VpiName())]++;
+    }
+    void enterMethod_task_call(const method_task_call* c) override {
+      if (c->Task() && c->Prefix()) bound[std::string(c->VpiName())]++;
+    }
+  } calls;
+  const package* pk = findNamed<package>(d.get()->AllPackages(), "p");
+  ASSERT_NE(pk, nullptr);
+  calls.listenAny(pk);
+  EXPECT_GT(calls.bound["bump"], 0);
+  EXPECT_GT(calls.bound["value"], 0);
+}
+
+// A positional aggregate is in the order of its type: eight records for
+// an array of records of two fields are the array's elements, not fields.
+TEST(VhdlUhdmBuilder, PositionalAggregateOfRecords) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"top.vhd", R"(
+package p is
+  type pair is record
+    a, b : natural;
+  end record;
+  type pairs is array (1 to 4) of pair;
+  constant one : pair := (1, 2);
+  constant all4 : pairs := (one, one, one, one);
+  constant named : pair := (b => 2, a => 1);
+end package;
+use work.p.all;
+entity top is
+  port (o : out natural);
+end entity;
+architecture rtl of top is
+begin
+  o <= all4(3).b + named.a;
+end architecture;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const package* pk = findNamed<package>(d.get()->AllPackages(), "p");
+  ASSERT_NE(pk, nullptr);
+  std::map<std::string, const operation*> values;
+  for (const param_assign* pa : *pk->Param_assigns())
+    values[std::string(pa->Lhs()->VpiName())] =
+        any_cast<const operation*>(pa->Rhs());
+  ASSERT_NE(values["all4"], nullptr);
+  EXPECT_TRUE(values["all4"]->VpiFlattened());
+  EXPECT_EQ(values["all4"]->Operands()->size(), 4u);
+  ASSERT_NE(values["one"], nullptr);
+  EXPECT_TRUE(values["one"]->VpiFlattened());
+  ASSERT_NE(values["named"], nullptr);
+}
+
+// std.reflection has no VHDL body: its declaration is installed with the
+// precompiled libraries and analyzed when a design names the package.
+TEST(VhdlUhdmBuilder, StdReflectionFromInstalledSource) {
+  constexpr std::string_view kTop = R"(
+library std;
+use std.reflection.all;
+package pack is
+  impure function class_of (variable v : value_mirror) return value_class;
+  impure function left_of (variable v : value_mirror) return index;
+end package;
+package body pack is
+  impure function class_of (variable v : value_mirror) return value_class is
+  begin
+    return v.get_value_class;
+  end function;
+  impure function left_of (variable v : value_mirror) return index is
+    variable sub : subtype_mirror := v.get_subtype_mirror;
+  begin
+    return sub.left(1);
+  end function;
+end package body;
+)";
+  VhdlDesign::Options options;
+  options.precompiledSources.emplace_back("std/reflection.vhdl", R"(
+package reflection is
+  type index is range integer'low to integer'high;
+  type value_class is (class_enumeration, class_integer, class_array);
+  type subtype_mirror_pt is protected
+    impure function left (dim : positive) return index;
+  end protected;
+  type subtype_mirror is access subtype_mirror_pt;
+  type value_mirror_pt is protected
+    impure function get_value_class return value_class;
+    impure function get_subtype_mirror return subtype_mirror;
+  end protected;
+  type value_mirror is access value_mirror_pt;
+end package;
+)");
+  options.args.push_back("-elabuhdm");
+  {
+    VhdlDesign d({{"top.vhd", kTop}}, {}, options);
+    ASSERT_NE(d.get(), nullptr);
+    EXPECT_EQ(d.errors(), 0u);
+    struct Calls : public UhdmListener {
+      std::set<std::string> methods;
+      void enterMethod_func_call(const method_func_call* c) override {
+        methods.emplace(c->VpiName());
+      }
+    } calls;
+    const package* pk = findNamed<package>(d.get()->AllPackages(), "pack");
+    ASSERT_NE(pk, nullptr);
+    calls.listenAny(pk);
+    const std::set<std::string> expected{"get_subtype_mirror",
+                                         "get_value_class", "left"};
+    EXPECT_EQ(calls.methods, expected);
+    // The package joined the design, in library std.
+    const package* rp =
+        findNamed<package>(d.get()->AllPackages(), "reflection");
+    ASSERT_NE(rp, nullptr);
+    EXPECT_EQ(rp->VpiLibrary(), "std");
+  }
+  // Without the installed declaration its types stay reported.
+  VhdlDesign missing(std::vector<std::string_view>{kTop});
+  EXPECT_NE(missing.errors(), 0u);
+}
+
+// A constant of an unconstrained array type takes its index range from its
+// initial value: c'range folds, and a generate over it unrolls.
+TEST(VhdlUhdmBuilder, ConstantTakesItsRangeFromItsValue) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+  port (o : out bit_vector(0 to 2));
+end entity;
+architecture rtl of top is
+  type tuple is record
+    a, b : natural;
+  end record;
+  type tuples is array (natural range <>) of tuple;
+  type names is array (positive range <>) of character;
+  constant list : tuples := ((8, 32), (8, 20), (8, 36));
+  constant name : names := "ab""c";
+  signal s : bit_vector(name'range);
+begin
+  g : for i in list'range generate
+    constant w : natural := list(i).b;
+  begin
+    o(i) <= '1';
+  end generate;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Gen_scope_arrays(), nullptr);
+  std::set<std::string> scopes;
+  for (const gen_scope_array* ga : *top->Gen_scope_arrays())
+    scopes.emplace(ga->VpiName());
+  const std::set<std::string> expected{"g[0]", "g[1]", "g[2]"};
+  EXPECT_EQ(scopes, expected);
+  // name'range is 1 to 4: positive'left, and "" is one character.
+  const net* sn = findNamed<net>(top->Nets(), "s");
+  ASSERT_NE(sn, nullptr);
+  const bit_typespec* bt =
+      any_cast<const bit_typespec*>(sn->Typespec()->Actual_typespec());
+  ASSERT_NE(bt, nullptr);
+  ASSERT_NE(bt->Ranges(), nullptr);
+  EXPECT_EQ(constValue(bt->Ranges()->at(0)->Left_expr()), 1);
+  EXPECT_EQ(constValue(bt->Ranges()->at(0)->Right_expr()), 4);
+}
+
+// A block's generic (type t) is the type its generic map gives it.
+TEST(VhdlUhdmBuilder, BlockGenericType) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+  port (a : in bit_vector(3 downto 0); y : out bit_vector(3 downto 0));
+end entity;
+architecture rtl of top is
+begin
+  b : block is
+    generic (type t; n : natural);
+    generic map (t => bit_vector(3 downto 0), n => 2);
+    port (i : in t; o : out t);
+    port map (i => a, o => y);
+    signal s : t;
+  begin
+    s <= i;
+    o <= s;
+  end block;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  struct Nets : public UhdmListener {
+    const typespec* s = nullptr;
+    const type_parameter* t = nullptr;
+    void enterLogic_net(const logic_net* n) override {
+      if (n->VpiName() == "s" && n->Typespec())
+        s = n->Typespec()->Actual_typespec();
+    }
+    void enterBit_var(const bit_var* n) override {
+      if (n->VpiName() == "s" && n->Typespec())
+        s = n->Typespec()->Actual_typespec();
+    }
+    void enterType_parameter(const type_parameter* p) override { t = p; }
+  } nets;
+  nets.listenAny(top);
+  ASSERT_NE(nets.t, nullptr);
+  EXPECT_EQ(nets.t->VpiName(), "t");
+  const bit_typespec* bt = any_cast<const bit_typespec*>(nets.s);
+  ASSERT_NE(bt, nullptr);
+  ASSERT_NE(bt->Ranges(), nullptr);
+  EXPECT_EQ(constValue(bt->Ranges()->at(0)->Left_expr()), 3);
 }
 
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {

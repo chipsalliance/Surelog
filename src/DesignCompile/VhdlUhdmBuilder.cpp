@@ -361,6 +361,8 @@ class VhdlUhdmBuilder::Impl {
       auto it = m_packages.find(packageKey(library, name));
       if (it == m_packages.end() && loadPrecompiled(library))
         it = m_packages.find(packageKey(library, name));
+      if (it == m_packages.end() && loadStdSource(library, name))
+        it = m_packages.find(packageKey(library, name));
       if (it == m_packages.end()) return nullptr;
       adopt(it->second);
       return &it->second;
@@ -395,6 +397,47 @@ class VhdlUhdmBuilder::Impl {
         s.Erase(p.uhdm);
         p.uhdm = nullptr;
       }
+  }
+
+  // A package of library `std` that has no body in VHDL -- what it declares
+  // is implemented by the tool -- and that the design does not provide:
+  // <precompiled dir>/std/<name>.vhdl, its declaration, analyzed when the
+  // design first names it (std.reflection).  Declarations only, so there
+  // is nothing to precompile: its types are built like the design's own.
+  std::set<std::string> m_stdSourceTried;
+  std::vector<std::unique_ptr<VhdlParseFile>> m_stdSources;
+
+  bool loadStdSource(const std::string& library, const std::string& name) {
+    if (library != "std" || m_precompiledDir.empty() || m_design == nullptr ||
+        !m_stdSourceTried.insert(name).second)
+      return false;
+    const std::filesystem::path file =
+        m_precompiledDir / library / (name + ".vhdl");
+    std::error_code ec;
+    if (!std::filesystem::exists(file, ec)) return false;
+    const PathId fileId =
+        FileSystem::getInstance()->toPathId(file.string(), m_symbols);
+    auto parsed = std::make_unique<VhdlParseFile>(fileId, m_symbols, m_errors);
+    if (!parsed->parse()) return false;
+    auto* df = dynamic_cast<VP::Design_fileContext*>(parsed->getTree());
+    if (df == nullptr) return false;
+    bool found = false;
+    for (VP::Design_unitContext* du : df->design_unit()) {
+      VP::Primary_unitContext* pu = du->library_unit()->primary_unit();
+      VP::Package_declarationContext* pd =
+          pu ? pu->package_declaration() : nullptr;
+      if (pd == nullptr || idOf(pd->identifier(0)) != name) continue;
+      PackageInfo& p = m_packages[packageKey(library, name)];
+      p.name = name;
+      p.library = library;
+      p.decl = pd;
+      p.context = du->context_clause();
+      p.file = std::string(FileSystem::getInstance()->toPath(fileId));
+      p.fileId = fileId;
+      found = true;
+    }
+    if (found) m_stdSources.push_back(std::move(parsed));
+    return found;
   }
 
   bool loadPrecompiled(const std::string& library) {
@@ -974,9 +1017,97 @@ class VhdlUhdmBuilder::Impl {
   // The names std.textio declares are everyday identifiers (a record field
   // `width`, a signal `line`), so they are types only as a type mark.
   typespec* builtinValueType(const std::string& name) {
-    if (name == "line" || name == "text" || name == "width" || name == "side")
+    if (name == "line" || name == "text" || name == "width" || name == "side" ||
+        isStdEnvType(name))
       return nullptr;
     return builtinType(name);
+  }
+
+  // The types VHDL-2019 adds to std.env and std.textio: like those of
+  // std.textio, everyday identifiers (`directory`, `dayofweek`) that are
+  // types only as a type mark.
+  static bool isStdEnvType(const std::string& n) {
+    static const std::set<std::string> kNames = {
+        "dayofweek",         "time_record",       "line_vector",
+        "directory_items",   "directory",         "dir_open_status",
+        "dir_create_status", "dir_delete_status", "file_delete_status",
+        "call_path_element", "call_path_vector",  "call_path_vector_ptr"};
+    return kNames.count(n) != 0;
+  }
+
+  // A predefined enumeration type.  Its literals are registered unless
+  // another predefined type declares the same ones (std.env's STATUS_OK is a
+  // literal of four types: which one is meant depends on the context).
+  enum_typespec* builtinEnum(const std::vector<const char*>& lits,
+                             bool registerLits) {
+    enum_typespec* et = s.MakeEnum_typespec();
+    VectorOfenum_const* consts = s.MakeEnum_constVec();
+    et->Enum_consts(consts);
+    int64_t pos = 0;
+    for (const char* lit : lits) {
+      enum_const* ec = s.MakeEnum_const();
+      ec->VpiName(lit);
+      ec->VpiValue("UINT:" + std::to_string(pos));
+      ec->VpiDecompile(std::to_string(pos));
+      ec->VpiSize(32);
+      ec->VpiParent(et);
+      consts->push_back(ec);
+      if (registerLits) {
+        Sym sy;
+        sy.kind = Sym::EnumLit;
+        sy.obj = ec;
+        sy.ts = et;
+        sy.hasValue = true;
+        sy.value = pos;
+        m_builtinEnumLits[lit] = sy;
+      }
+      pos++;
+    }
+    return et;
+  }
+
+  // integer range lo to hi, as an element of a predefined record.
+  typespec* builtinIntRange(int64_t lo, int64_t hi) {
+    int_typespec* t = s.MakeInt_typespec();
+    t->VpiSigned(true);
+    t->VpiName("integer");
+    range* rg =
+        makeRange(intConst(lo, nullptr), intConst(hi, nullptr), nullptr);
+    rg->VpiParent(t);
+    VectorOfrange* rs = s.MakeRangeVec();
+    rs->push_back(rg);
+    t->Ranges(rs);
+    t->VpiParent(m_design);
+    m_design->Typespecs()->push_back(t);
+    return t;
+  }
+
+  // A predefined record type, from its elements in order.
+  struct_typespec* builtinRecord(
+      const std::vector<std::pair<const char*, typespec*>>& elems) {
+    struct_typespec* st = s.MakeStruct_typespec();
+    st->VpiPacked(true);
+    VectorOftypespec_member* members = s.MakeTypespec_memberVec();
+    st->Members(members);
+    for (const auto& [ename, ets] : elems) {
+      typespec_member* m = s.MakeTypespec_member();
+      m->VpiName(ename);
+      m->Typespec(refTs(ets, m));
+      m->VpiParent(st);
+      members->push_back(m);
+    }
+    return st;
+  }
+
+  // type <name> is array (natural range <>) of <elem>;
+  array_typespec* builtinVector(typespec* elem) {
+    array_typespec* at = s.MakeArray_typespec();
+    at->VhpiIsUnconstrainedP(true);
+    VectorOfref_typespec* idx = s.MakeRef_typespecVec();
+    idx->push_back(refTs(builtinType("natural"), at));
+    at->Index_typespecs(idx);
+    at->Elem_typespec(refTs(elem, at));
+    return at;
   }
 
   typespec* builtinType(const std::string& name) {
@@ -1070,6 +1201,69 @@ class VhdlUhdmBuilder::Impl {
       int_typespec* t = s.MakeInt_typespec();
       t->VpiSigned(true);
       ts = t;
+    } else if (name == "valid_fpstate") {
+      // ieee.float_generic_pkg: the class of a floating point number.
+      ts = builtinEnum({"nan", "quiet_nan", "neg_inf", "neg_normal",
+                        "neg_denormal", "neg_zero", "pos_zero", "pos_denormal",
+                        "pos_normal", "pos_inf", "isx"},
+                       true);
+    } else if (isStdEnvType(name)) {
+      if (m_design->Typespecs() == nullptr)
+        m_design->Typespecs(s.MakeTypespecVec());
+      if (name == "dayofweek") {
+        ts = builtinEnum({"sunday", "monday", "tuesday", "wednesday",
+                          "thursday", "friday", "saturday"},
+                         true);
+      } else if (name == "time_record") {
+        ts = builtinRecord({{"microsecond", builtinIntRange(0, 999999)},
+                            {"second", builtinIntRange(0, 61)},
+                            {"minute", builtinIntRange(0, 59)},
+                            {"hour", builtinIntRange(0, 23)},
+                            {"day", builtinIntRange(1, 31)},
+                            {"month", builtinIntRange(0, 11)},
+                            {"year", builtinIntRange(1, 4095)},
+                            {"weekday", builtinType("dayofweek")},
+                            {"dayofyear", builtinIntRange(0, 365)}});
+      } else if (name == "line_vector") {
+        // std.textio: type line_vector is array (natural range <>) of line;
+        ts = builtinVector(builtinType("line"));
+      } else if (name == "directory_items") {
+        access_typespec* at = s.MakeAccess_typespec();
+        at->Elem_typespec(refTs(builtinType("line_vector"), at));
+        ts = at;
+      } else if (name == "directory") {
+        ts = builtinRecord({{"name", builtinType("line")},
+                            {"items", builtinType("directory_items")}});
+      } else if (name == "dir_open_status") {
+        ts =
+            builtinEnum({"status_ok", "status_not_found", "status_no_directory",
+                         "status_access_denied", "status_error"},
+                        false);
+      } else if (name == "dir_create_status") {
+        ts = builtinEnum({"status_ok", "status_item_exists",
+                          "status_access_denied", "status_error"},
+                         false);
+      } else if (name == "dir_delete_status") {
+        ts =
+            builtinEnum({"status_ok", "status_no_directory", "status_not_empty",
+                         "status_access_denied", "status_error"},
+                        false);
+      } else if (name == "file_delete_status") {
+        ts = builtinEnum({"status_ok", "status_no_file", "status_access_denied",
+                          "status_error"},
+                         false);
+      } else if (name == "call_path_element") {
+        ts = builtinRecord({{"name", builtinType("line")},
+                            {"file_name", builtinType("line")},
+                            {"file_path", builtinType("line")},
+                            {"file_line", builtinType("positive")}});
+      } else if (name == "call_path_vector") {
+        ts = builtinVector(builtinType("call_path_element"));
+      } else {
+        access_typespec* at = s.MakeAccess_typespec();
+        at->Elem_typespec(refTs(builtinType("call_path_vector"), at));
+        ts = at;
+      }
     } else if (name == "severity_level" || name == "side" ||
                name == "file_open_kind" || name == "file_open_state" ||
                name == "file_open_status" || name == "fixed_round_style_type" ||
@@ -1092,27 +1286,7 @@ class VhdlUhdmBuilder::Impl {
           {"vitaltransitiontype",
            {"tr01", "tr10", "tr0z", "trz1", "tr1z", "trz0", "tr0x", "trx1",
             "tr1x", "trx0", "trxz", "trzx"}}};
-      enum_typespec* et = s.MakeEnum_typespec();
-      VectorOfenum_const* consts = s.MakeEnum_constVec();
-      et->Enum_consts(consts);
-      int64_t pos = 0;
-      for (const char* lit : kLits.at(name)) {
-        enum_const* ec = s.MakeEnum_const();
-        ec->VpiName(lit);
-        ec->VpiValue("UINT:" + std::to_string(pos));
-        ec->VpiDecompile(std::to_string(pos));
-        ec->VpiSize(32);
-        ec->VpiParent(et);
-        consts->push_back(ec);
-        Sym sy;
-        sy.kind = Sym::EnumLit;
-        sy.obj = ec;
-        sy.ts = et;
-        sy.hasValue = true;
-        sy.value = pos++;
-        m_builtinEnumLits[lit] = sy;
-      }
-      ts = et;
+      ts = builtinEnum(kLits.at(name), true);
     } else if (name == "integer_vector" || name == "real_vector" ||
                name == "time_vector") {
       // type integer_vector is array (natural range <>) of integer;
@@ -2230,7 +2404,9 @@ class VhdlUhdmBuilder::Impl {
       access_typespec* at = s.MakeAccess_typespec();
       VP::Subtype_indicationContext* si = ad->subtype_indication();
       const std::string mark = typeMarkName(si->type_mark()->name());
-      bool known = builtinType(mark) != nullptr;
+      // A declared type wins over a predefined one of the same name, and
+      // so does an incomplete one (`type directory;`).
+      bool known = false;
       if (const std::vector<Sym>* syms = sc.findAll(mark))
         for (const Sym& sy : *syms) known = known || sy.kind == Sym::Type;
       if (!known && m_incompleteTypes.count(mark))
@@ -2938,11 +3114,18 @@ class VhdlUhdmBuilder::Impl {
       return buildExpr(els[0]->expression(), sc);
     if (expr* rep = replication(els, sc)) return rep;
     operation* op = makeOp(vpiAssignmentPatternOp, a);
+    // A positional aggregate is in the order of its type already: of the
+    // elements of an array as of those of a record.  Said so, the
+    // elaborator does not order it again -- which it does by the fields of
+    // the record an array's ELEMENTS are, and eight records then do not
+    // fit a record of four fields.
+    bool positional = true;
     for (VP::Element_associationContext* el : els) {
       if (el->choices() == nullptr) {
         addOperand(op, buildExpr(el->expression(), sc));
         continue;
       }
+      positional = false;
       for (VP::ChoiceContext* ch : el->choices()->choice()) {
         if (ch->discrete_range() && choiceName(ch, sc) == nullptr) {
           // `lo to hi => v`: one indexed element per position.
@@ -2961,6 +3144,7 @@ class VhdlUhdmBuilder::Impl {
         addOperand(op, taggedPattern(ch, buildExpr(el->expression(), sc), sc));
       }
     }
+    if (positional) op->VpiFlattened(true);
     return op;
   }
 
@@ -3499,7 +3683,7 @@ class VhdlUhdmBuilder::Impl {
       return unsupportedExpr(n);
     }
     if (sy && sy->kind == Sym::Object && next)
-      if (Protected* pt = protectedOf(sy->ts))
+      if (Protected* pt = protectedOfObject(sy->ts))
         if (any* call = buildMethodCall(*pt, id, sy, chain, i, true, n, sc))
           return any_cast<expr*>(call);
 
@@ -3780,10 +3964,65 @@ class VhdlUhdmBuilder::Impl {
   }
 
   // A generic or constant: parameter + param_assign, folded when possible.
+  // constant c : t := (a, b, c);  A constant of an unconstrained array type
+  // takes its index range from its initial value (LRM 6.4.2.2): a positional
+  // aggregate or a string literal of n elements runs from the left bound of
+  // the index subtype, ascending (LRM 9.3.3.3).  c'range, c'length and a
+  // generate over them then fold.  Any other value, an index subtype other
+  // than natural or positive, and the predefined vectors (whose constants
+  // readers size from the value) leave the type as it is.
+  typespec* constrainedByValue(typespec* ts, VP::ExpressionContext* e, Ctx* c) {
+    if (ts == nullptr) return ts;
+    if (const VectorOfrange* rs = rangesOf(ts); rs && !rs->empty()) return ts;
+    int64_t left = 0;
+    if (const array_typespec* at = any_cast<const array_typespec*>(ts)) {
+      if (!at->VhpiIsUnconstrainedP() || at->Index_typespecs() == nullptr ||
+          at->Index_typespecs()->size() != 1)
+        return ts;
+      const typespec* idx = at->Index_typespecs()->front()->Actual_typespec();
+      if (idx == nullptr) return ts;
+      if (idx == builtinType("positive"))
+        left = 1;
+      else if (idx != builtinType("natural"))
+        return ts;
+    } else {
+      return ts;
+    }
+    VP::Simple_expressionContext* se = e ? e->simple_expression() : nullptr;
+    if (se == nullptr || se->primary().size() != 1 || se->DOUBLESTAR())
+      return ts;
+    int64_t count = 0;
+    if (VP::AggregateContext* ag = se->primary(0)->aggregate()) {
+      const std::vector<VP::Element_associationContext*> els =
+          ag->element_association();
+      // (x) is a parenthesized expression, not an aggregate.
+      if (els.size() < 2) return ts;
+      for (VP::Element_associationContext* el : els)
+        if (el->choices() != nullptr) return ts;
+      count = static_cast<int64_t>(els.size());
+    } else if (VP::NameContext* n = bareName(e)) {
+      VP::Name_literalContext* lit = n->name_literal();
+      if (lit == nullptr || lit->operator_symbol() == nullptr) return ts;
+      std::string text = lit->operator_symbol()->getText();
+      if (text.size() < 3) return ts;
+      // "" inside the literal is one quotation mark.
+      text = text.substr(1, text.size() - 2);
+      for (size_t k = 0; k < text.size(); k++, count++)
+        if (text[k] == '"' && k + 1 < text.size() && text[k + 1] == '"') k++;
+    } else {
+      return ts;
+    }
+    return constrain(
+        ts, {makeRange(intConst(left, c), intConst(left + count - 1, c), c)},
+        c);
+  }
+
   parameter* makeParameter(const std::string& name, typespec* ts,
                            VP::Conditional_expressionContext* init,
                            const GenericActual* actual, bool local, Ctx* c,
                            VScope& sc, scope* target, expr* value = nullptr) {
+    if (actual == nullptr && init && init->expression().size() == 1)
+      ts = constrainedByValue(ts, init->expression(0), c);
     parameter* p = loc(s.MakeParameter(), c);
     p->VpiName(name);
     p->VpiFullName(sc.fullName + "." + name);
@@ -5650,6 +5889,14 @@ class VhdlUhdmBuilder::Impl {
     return it == m_protected.end() ? nullptr : it->second.get();
   }
 
+  // The protected type whose methods an object's name selects: its own
+  // type, or the one its access type designates -- p.m is p.all.m (LRM 8.3).
+  Protected* protectedOfObject(const typespec* ts) {
+    if (const access_typespec* at = any_cast<const access_typespec*>(ts))
+      if (at->Elem_typespec()) ts = at->Elem_typespec()->Actual_typespec();
+    return protectedOf(ts);
+  }
+
   // obj.method(args): a call of a method of the protected type of obj.
   // Null when chain[i..] is not exactly a method name and its arguments.
   any* buildMethodCall(Protected& pt, const std::string& obj, const Sym* osy,
@@ -5700,7 +5947,7 @@ class VhdlUhdmBuilder::Impl {
     const std::vector<Sym>* syms = nullptr;
     size_t i = resolveBase(chain, sc, id, syms);
     if (syms && !syms->empty() && i < chain.size())
-      if (Protected* pt = protectedOf(syms->front().ts))
+      if (Protected* pt = protectedOfObject(syms->front().ts))
         if (any* call = buildMethodCall(*pt, id, &syms->front(), chain, i,
                                         false, pc, sc))
           return call;
@@ -6897,12 +7144,32 @@ class VhdlUhdmBuilder::Impl {
     return true;
   }
 
+  // The architecture `entity lib.e(a)` names, if it names one.  The parser
+  // reads `(a)` as the last part of the name -- an association list of one
+  // element -- and the grammar's own `( identifier )` never matches.
+  static std::string architectureOf(VP::NameContext* n,
+                                    VP::IdentifierContext* id) {
+    if (id != nullptr) return idOf(id);
+    if (n == nullptr || n->association_list() == nullptr) return "";
+    const std::vector<VP::Association_elementContext*> ae =
+        n->association_list()->association_element();
+    if (ae.size() != 1 || ae[0]->formal_part() != nullptr) return "";
+    const std::string text = ae[0]->getText();
+    const bool simple =
+        !text.empty() && std::isalpha(static_cast<unsigned char>(text[0])) &&
+        std::all_of(text.begin(), text.end(), [](unsigned char ch) {
+          return std::isalnum(ch) || ch == '_';
+        });
+    return simple ? lower(text) : "";
+  }
+
   template <class C>
   void buildInstance(VP::Component_instantiation_statementContext* ci,
                      const std::string& label, VScope& sc, C* cont) {
     VP::Instantiated_unitContext* iu = ci->instantiated_unit();
     std::string unitName = typeMarkName(iu->name());
-    std::string archName = iu->identifier() ? idOf(iu->identifier()) : "";
+    std::string archName =
+        iu->KW_ENTITY() ? architectureOf(iu->name(), iu->identifier()) : "";
     if (iu->KW_CONFIGURATION()) {
       // The entity and the architecture the configuration is of.
       auto cit = m_configs.find(unitName);
@@ -6938,7 +7205,7 @@ class VhdlUhdmBuilder::Impl {
           archName = cit->second.arch;
         } else if (ea) {
           unitName = typeMarkName(ea->name());
-          archName = ea->identifier() ? idOf(ea->identifier()) : "";
+          archName = architectureOf(ea->name(), ea->identifier());
         }
         if (b->bi) {
           bindGenerics = b->bi->generic_map_aspect();
@@ -7315,6 +7582,15 @@ class VhdlUhdmBuilder::Impl {
     const Formals f = formalsOf(h->generic_clause(), h->port_clause());
     if (VP::Generic_clauseContext* g = h->generic_clause()) {
       std::map<std::string, GenericActual> actuals;
+      // The generics that are types: their actual is a subtype indication,
+      // not a value.
+      std::set<std::string> typeGenerics;
+      for (VP::Interface_elementContext* ie :
+           g->generic_list()->interface_list()->interface_element())
+        if (VP::Interface_type_declarationContext* t =
+                ie->interface_declaration()->interface_type_declaration())
+          typeGenerics.insert(
+              idOf(t->interface_incomplete_type_declaration()->identifier()));
       if (h->generic_map_aspect())
         for (auto& [formal, ae] : associate(
                  h->generic_map_aspect()->association_list(), f.generics)) {
@@ -7323,6 +7599,11 @@ class VhdlUhdmBuilder::Impl {
                                 : nullptr;
           if (ad == nullptr || ad->KW_OPEN()) continue;
           GenericActual ga;
+          if (typeGenerics.count(formal)) {
+            ga.type = actualType(ae, sc);
+            actuals[formal] = ga;
+            continue;
+          }
           if (ad->expression() && ae->actual_part()->name() == nullptr &&
               evalExpr(ad->expression(), sc, ga.value))
             ga.hasValue = true;
@@ -7343,6 +7624,34 @@ class VhdlUhdmBuilder::Impl {
                    !o->interface_signal_declaration()->mode_view_indication()) {
           ti = o->interface_signal_declaration()->interface_type_indication();
           init = o->interface_signal_declaration()->conditional_expression();
+        } else if (VP::Interface_type_declarationContext* t =
+                       ie->interface_declaration()
+                           ->interface_type_declaration()) {
+          // generic (type t): the type its actual denotes, as an entity's
+          // generic type is.  A block is elaborated where it is written, so
+          // only an actual that is not a type leaves it unknown.
+          VP::IdentifierContext* id =
+              t->interface_incomplete_type_declaration()->identifier();
+          const std::string gname = idOf(id);
+          auto it = actuals.find(gname);
+          typespec* ats = it == actuals.end() ? nullptr : it->second.type;
+          if (ats == nullptr) {
+            unsupported(ie, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+            continue;
+          }
+          type_parameter* tp = loc(s.MakeType_parameter(), id);
+          tp->VpiName(gname);
+          tp->VpiFullName(gsc.fullName + "." + gname);
+          tp->VpiLocalParam(true);
+          tp->Typespec(refTs(ats, tp));
+          tp->VpiParent(gs);
+          if (gs->Parameters() == nullptr) gs->Parameters(s.MakeAnyVec());
+          gs->Parameters()->push_back(tp);
+          Sym sy;
+          sy.kind = Sym::Type;
+          sy.ts = ats;
+          gsc.add(gname, sy);
+          continue;
         } else {
           unsupported(ie, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
           continue;
@@ -7808,6 +8117,10 @@ class VhdlUhdmBuilder::Impl {
          e.ctx->entity_declarative_item())
       buildEntityDeclItem(it, sc, m);
     if (a) {
+      // The architecture may be in another file than its entity: what it
+      // declares, and what is reported in it, is located there.
+      m_file = a->file;
+      m_fileId = a->fileId;
       // The bindings a configuration declares for this architecture.
       auto cb = m_archBindings.find(e.name + "(" + a->name + ")");
       if (cb != m_archBindings.end())
