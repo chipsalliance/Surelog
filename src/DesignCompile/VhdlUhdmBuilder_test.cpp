@@ -3313,14 +3313,346 @@ end architecture;
   EXPECT_GT(unknown.errors(), 0);
 }
 
+// The subprogram each call is bound to, by the call's name: "" when unbound.
+// The calls of a module definition, where a generic has no actual, are left
+// out.
+struct CallBindings : public UhdmListener {
+  std::map<std::string, std::set<std::string>> bound;
+  static bool inDefinition(const any* c) {
+    for (const any* p = c; p != nullptr; p = p->VpiParent())
+      if (const module_inst* m = any_cast<const module_inst*>(p))
+        return m->VpiParent() == nullptr ||
+               m->VpiParent()->UhdmType() == uhdmdesign;
+    return false;
+  }
+  void enterFunc_call(const func_call* c) override {
+    if (inDefinition(c) && c->Function() == nullptr) return;
+    bound[std::string(c->VpiName())].insert(
+        c->Function() ? std::string(c->Function()->VpiFullName()) : "");
+  }
+  void enterTask_call(const task_call* c) override {
+    if (inDefinition(c) && c->Task() == nullptr) return;
+    bound[std::string(c->VpiName())].insert(
+        c->Task() ? std::string(c->Task()->VpiFullName()) : "");
+  }
+};
+
+TEST(VhdlUhdmBuilder, GenericSubprogram) {
+  // A generic subprogram declares nothing callable; each instantiation is
+  // a subprogram of its own, with the generic types and constants bound --
+  // also one made before the body, which the body then completes.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package gp is
+  function max_of generic (type t; function "<" (l, r : t) return boolean is <>)
+    (a, b : t) return t;
+  function max_int is new max_of generic map (t => integer);
+  procedure swap generic (type t) (variable a, b : inout t);
+  procedure swap_bv is new swap generic map (t => bit_vector(7 downto 0));
+  function fact generic (type t; one : t; function "*" (l, r : t) return t is <>)
+    (n : t) return t;
+end package;
+package body gp is
+  function max_of generic (type t; function "<" (l, r : t) return boolean is <>)
+    (a, b : t) return t is
+  begin
+    if a < b then return b; else return a; end if;
+  end function;
+  procedure swap generic (type t) (variable a, b : inout t) is
+    variable tmp : t;
+  begin
+    tmp := a; a := b; b := tmp;
+  end procedure;
+  function fact generic (type t; one : t; function "*" (l, r : t) return t is <>)
+    (n : t) return t is
+  begin
+    if n = one then return one; end if;
+    return n * fact(n - one);
+  end function;
+end package body;
+use work.gp.all;
+entity top is
+  port (a, b : in integer; ra : in real; o, p, q : out integer; rq : out real);
+end entity;
+architecture rtl of top is
+  function adder generic (type t; n : t) (x : t) return t is
+  begin
+    return x + n;
+  end function;
+  function add1 is new adder generic map (t => integer, n => 1);
+  function add1 is new adder generic map (t => real, n => 1.0);
+  function fact_int is new work.gp.fact generic map (t => integer, one => 1);
+  function adder is new adder generic map (integer, 5);
+  function addn generic (n : integer) (x : real) return real is
+  begin
+    return x;
+  end function;
+  function addn generic (n : integer) (x : integer) return integer is
+  begin
+    return x + n;
+  end function;
+  function add7 is new addn [integer return integer] generic map (7);
+begin
+  o <= max_int(a, b);
+  p <= fact_int(add1(a));
+  rq <= add1(ra);
+  q <= adder(add7(b));
+  process (a, b)
+    variable x, y : bit_vector(7 downto 0);
+  begin
+    swap_bv(x, y);
+  end process;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  CallBindings calls;
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  calls.listenAny(top);
+  ASSERT_NE(d.get()->TopPackages(), nullptr);
+  for (const package* p : *d.get()->TopPackages()) calls.listenAny(p);
+  using Names = std::set<std::string>;
+  EXPECT_EQ(calls.bound["max_int"], Names{"work@gp.max_int"});
+  EXPECT_EQ(calls.bound["swap_bv"], Names{"work@gp.swap_bv"});
+  EXPECT_EQ(calls.bound["fact_int"], Names{"work@top.fact_int"});
+  // Inside the generic subprogram its name is the instance being built.
+  EXPECT_EQ(calls.bound["fact"], Names{"work@top.fact_int"});
+  EXPECT_EQ(calls.bound["adder"], Names{"work@top.adder"});
+  EXPECT_EQ(calls.bound["add7"], Names{"work@top.add7"});
+  // The generic subprograms themselves are not in the model; max_int, made
+  // before the body of max_of, has that body; the two add1 differ by the
+  // type of their formal.
+  std::map<std::string, const task_func*> tfs;
+  int add1Int = 0, add1Real = 0;
+  auto collect = [&](const VectorOftask_func* v) {
+    if (v == nullptr) return;
+    for (const task_func* tf : *v) {
+      tfs[std::string(tf->VpiFullName())] = tf;
+      if (tf->VpiName() != "add1") continue;
+      const typespec* ts = tf->Io_decls()->at(0)->Typespec()->Actual_typespec();
+      if (ts->UhdmType() == uhdmint_typespec) add1Int++;
+      if (ts->UhdmType() == uhdmreal_typespec) add1Real++;
+    }
+  };
+  collect(top->Task_funcs());
+  for (const package* p : *d.get()->TopPackages()) collect(p->Task_funcs());
+  EXPECT_EQ(tfs.count("work@gp.max_of"), 0u);
+  EXPECT_EQ(tfs.count("work@gp.swap"), 0u);
+  EXPECT_EQ(tfs.count("work@gp.fact"), 0u);
+  EXPECT_EQ(add1Int, 1);
+  EXPECT_EQ(add1Real, 1);
+  // The signature picks the generic subprogram of that profile.
+  ASSERT_EQ(tfs.count("work@top.add7"), 1u);
+  EXPECT_EQ(tfs["work@top.add7"]
+                ->Io_decls()
+                ->at(0)
+                ->Typespec()
+                ->Actual_typespec()
+                ->UhdmType(),
+            uhdmint_typespec);
+  ASSERT_EQ(tfs.count("work@gp.max_int"), 1u);
+  const task_func* maxInt = tfs["work@gp.max_int"];
+  EXPECT_NE(maxInt->Stmt(), nullptr);
+  ASSERT_NE(maxInt->Io_decls(), nullptr);
+  ASSERT_EQ(maxInt->Io_decls()->size(), 2u);
+  EXPECT_EQ(
+      maxInt->Io_decls()->at(0)->Typespec()->Actual_typespec()->UhdmType(),
+      uhdmint_typespec);
+  ASSERT_EQ(tfs.count("work@gp.swap_bv"), 1u);
+  EXPECT_NE(tfs["work@gp.swap_bv"]->Stmt(), nullptr);
+  ASSERT_EQ(tfs.count("work@top.fact_int"), 1u);
+  // The constant generic is a parameter of the instance, with its actual.
+  ASSERT_NE(tfs["work@top.fact_int"]->Param_assigns(), nullptr);
+  ASSERT_EQ(tfs["work@top.fact_int"]->Param_assigns()->size(), 1u);
+  EXPECT_EQ(constValue(tfs["work@top.fact_int"]->Param_assigns()->at(0)->Rhs()),
+            1);
+}
+
+TEST(VhdlUhdmBuilder, GenericSubprogramFormal) {
+  // generic (function f ...): a call of the formal is a call of the
+  // actual's subprogram -- the one named in the generic map, the default's,
+  // or for `is <>` the one of the formal's name where the unit is
+  // instantiated; among overloads, the one of the formal's profile.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package fns is
+  function neg (x : integer) return integer;
+  function scale (x : integer) return integer;
+  function scale (x : bit) return bit;
+end package;
+package body fns is
+  function neg (x : integer) return integer is
+  begin
+    return -x;
+  end function;
+  function scale (x : integer) return integer is
+  begin
+    return 4 * x;
+  end function;
+  function scale (x : bit) return bit is
+  begin
+    return not x;
+  end function;
+end package body;
+package gp is
+  generic (type t; function conv (x : t) return t);
+  function twice (x : t) return t;
+end package;
+package body gp is
+  function twice (x : t) return t is
+  begin
+    return conv(conv(x));
+  end function;
+end package body;
+use work.fns.all;
+entity e is
+  generic (function f (x : integer) return integer;
+           function g (x : integer) return integer is neg;
+           function scale (x : integer) return integer is <>;
+           procedure log (x : in integer));
+  port (a : in integer; o : out integer);
+end entity;
+architecture rtl of e is
+begin
+  process (a)
+  begin
+    log(a);
+    o <= f(g(scale(a)));
+  end process;
+end architecture;
+use work.fns.all;
+entity top is
+  port (a : in integer; o, p : out integer);
+end entity;
+architecture rtl of top is
+  function twice (x : integer) return integer is
+  begin
+    return 2 * x;
+  end function;
+  procedure show (x : in integer) is
+  begin
+    report "x";
+  end procedure;
+  package pi is new work.gp generic map (t => integer, conv => work.fns.neg);
+begin
+  u : entity work.e generic map (f => twice, log => show) port map (a, o);
+  p <= pi.twice(a);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  CallBindings calls;
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1u);
+  calls.listenAny(d.get()->TopModules()->at(0));
+  ASSERT_NE(d.get()->TopPackages(), nullptr);
+  for (const package* p : *d.get()->TopPackages())
+    if (p->VpiName() == "top.pi") calls.listenAny(p);
+  using Names = std::set<std::string>;
+  EXPECT_EQ(calls.bound["f"], Names{"work@top.twice"});
+  EXPECT_EQ(calls.bound["g"], Names{"work@fns.neg"});
+  EXPECT_EQ(calls.bound["log"], Names{"work@top.show"});
+  ASSERT_EQ(calls.bound["scale"].size(), 1u);
+  const std::string scale = *calls.bound["scale"].begin();
+  EXPECT_EQ(scale, "work@fns.scale");
+  EXPECT_EQ(calls.bound["conv"], Names{"work@fns.neg"});
+}
+
+TEST(VhdlUhdmBuilder, GenericPackageFormal) {
+  // generic (package p is new gp generic map (<>)): the formal is the
+  // instance its actual names, and p.item an item of that instance.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package gp is
+  generic (width : natural := 4);
+  constant mask_w : natural := width * 2;
+  function widen (x : integer) return integer;
+end package;
+package body gp is
+  function widen (x : integer) return integer is
+  begin
+    return x * mask_w;
+  end function;
+end package body;
+package user is
+  generic (package p is new work.gp generic map (<>));
+  constant total : natural := p.mask_w + 1;
+  function f (x : integer) return integer;
+end package;
+package body user is
+  use p.all;
+  function f (x : integer) return integer is
+  begin
+    return widen(x);
+  end function;
+end package body;
+package gp8 is new work.gp generic map (width => 8);
+package user8 is new work.user generic map (p => work.gp8);
+entity leaf is
+  generic (package q is new work.gp generic map (<>));
+  port (a : in integer; o : out integer);
+end entity;
+architecture rtl of leaf is
+begin
+  o <= q.widen(a) + q.mask_w;
+end architecture;
+entity mid is
+  generic (package p is new work.gp generic map (<>));
+  port (a : in integer; o : out integer);
+end entity;
+architecture rtl of mid is
+begin
+  u : entity work.leaf generic map (q => p) port map (a, o);
+end architecture;
+entity top is
+  port (a : in integer; o, o2 : out integer;
+        v : out bit_vector(work.user8.total - 1 downto 0));
+end entity;
+architecture rtl of top is
+  package gp3 is new work.gp generic map (width => 3);
+begin
+  o <= work.user8.f(a);
+  v <= (others => '0');
+  u : entity work.mid generic map (p => gp3) port map (a, o2);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  CallBindings calls;
+  ASSERT_NE(d.get()->TopPackages(), nullptr);
+  for (const package* p : *d.get()->TopPackages()) calls.listenAny(p);
+  using Names = std::set<std::string>;
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1u);
+  calls.listenAny(d.get()->TopModules()->at(0));
+  // user8's call is gp8's widen; in the instances, the formal handed down
+  // from mid to leaf is top's own gp3.
+  const Names widen{"work@gp8.widen", "work@top.gp3.widen"};
+  EXPECT_EQ(calls.bound["widen"], widen);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  int64_t left = -1;
+  for (const port* pt : *top->Ports()) {
+    if (pt->VpiName() != "v") continue;
+    const bit_typespec* bt =
+        any_cast<const bit_typespec*>(pt->Typespec()->Actual_typespec());
+    ASSERT_NE(bt, nullptr);
+    ASSERT_NE(bt->Ranges(), nullptr);
+    left = constValue(bt->Ranges()->at(0)->Left_expr());
+  }
+  EXPECT_EQ(left, 16);
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
-  // A generic subprogram is not modelled yet: reported, not dropped
-  // silently.
+  // A generic subprogram that maps its own generics is not modelled yet:
+  // reported, not dropped silently.
   VhdlDesign d(std::vector<std::string_view>{R"(
 entity e is
-  generic (function f (x : integer) return integer);
 end entity;
 architecture a of e is
+  function f generic (n : integer) generic map (n => 1) (x : integer)
+    return integer is
+  begin
+    return x + n;
+  end function;
 begin
 end architecture;
 )"});
