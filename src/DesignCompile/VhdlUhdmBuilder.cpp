@@ -5099,17 +5099,22 @@ class VhdlUhdmBuilder::Impl {
       VP::Conditional_expressionsContext* ce = cv->conditional_expressions();
       std::vector<expr*> conds;
       std::vector<any*> bodies;
+      // The assignment of one value; a null statement for unaffected,
+      // which leaves the variable as it is.
+      auto arm = [&](VP::Expression_or_unaffectedContext* v) -> any* {
+        if (v->expression() == nullptr) return loc(s.MakeNull_stmt(), v);
+        return assign(buildTarget(cv->target(), sc),
+                      buildExpr(v->expression(), sc), true, v->expression());
+      };
+      const std::vector<VP::Expression_or_unaffectedContext*> values =
+          ce->expression_or_unaffected();
       for (size_t k = 0; k < ce->condition().size(); k++) {
         conds.push_back(buildExpr(ce->condition(k)->expression(), sc));
-        bodies.push_back(assign(buildTarget(cv->target(), sc),
-                                buildExpr(ce->expression(k), sc), true,
-                                ce->expression(k)));
+        bodies.push_back(arm(values[k]));
       }
       any* els = nullptr;
-      if (ce->expression().size() > ce->condition().size())
-        els = assign(buildTarget(cv->target(), sc),
-                     buildExpr(ce->expression().back(), sc), true,
-                     ce->expression().back());
+      if (values.size() > ce->condition().size() && values.back()->expression())
+        els = arm(values.back());
       return ifChain(conds, bodies, els, cv);
     }
     if (auto sv = va->selected_variable_assignment()) {

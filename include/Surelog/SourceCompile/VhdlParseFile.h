@@ -65,6 +65,11 @@ class VhdlParseFile final {
   // text that is not valid UTF-8 is converted from 8859-1.
   static std::string toUtf8(const std::string& text);
 
+  // Conditional analysis (VHDL-2019, LRM 24.2): `if / `elsif / `else / `end
+  // select the text that is analyzed.  The text left out, and the directive
+  // lines themselves, are blanked, so that every line keeps its number.
+  static std::string applyToolDirectives(const std::string& text);
+
   PathId getFileId() const { return m_fileId; }
   SymbolTable* getSymbolTable() const { return m_symbolTable; }
   ErrorContainer* getErrorContainer() const { return m_errors; }

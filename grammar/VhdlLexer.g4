@@ -19,6 +19,34 @@
 
 lexer grammar VhdlLexer;
 
+@lexer::members {
+  // The type of the last token on the default channel: an apostrophe after
+  // a name, a closing bracket or `all` is the tick of an attribute or of a
+  // qualified expression, anywhere else it opens a character literal.
+  size_t lastTokenType = 0;
+  std::unique_ptr<antlr4::Token> nextToken() override {
+    std::unique_ptr<antlr4::Token> t = antlr4::Lexer::nextToken();
+    if (t->getChannel() == antlr4::Token::DEFAULT_CHANNEL)
+      lastTokenType = t->getType();
+    return t;
+  }
+  bool tickIsCharacter() const {
+    switch (lastTokenType) {
+      case BASIC_IDENTIFIER:
+      case EXTENDED_IDENTIFIER:
+      case RPAREN:
+      case RSQUARE_BR:
+      case KW_ALL:
+      case KW_SUBTYPE:
+      case STRING_LITERAL:
+      case CHARACTER_LITERAL:
+        return false;
+      default:
+        return true;
+    }
+  }
+}
+
 // case insensitive chars
 fragment A:('a'|'A');
 fragment B:('b'|'B');
@@ -62,33 +90,15 @@ fragment SPECIAL_CHARACTER:
   | GT | QUESTIONMARK | AT | '[' | ']' | UNDERSCORE | GRAVE_ACCENT | BAR;
 
 fragment OTHER_SPECIAL_CHARACTER:
-    '!' | '$' | '%' | UP  | '{' | '}' | '~' | '´'
-  | SPACE_CHARACTER | 'Ў' | 'ў' | 'Ј' | '¤' | 'Ґ'
-  | 'Ё' | '©' | 'Є' | '«' | '¬' | '­' | '§' | 'Ї'
-  | '°' | '±' | 'І' | 'і' | 'ґ' | 'µ' | '¶' | '·'
-  | 'ё' | '№' | 'є' | '»' | 'ј' | 'Ѕ' | 'ѕ' | 'ї'
-  | 'А' | 'Б' | 'В' | 'Г' | 'Д' | 'Е' | 'Ж' | 'З'
-  | 'И' | 'Й' | 'К' | 'Л' | 'М' | 'Н' | 'О' | 'П'
-  | 'Р' | 'С' | 'Т' | 'У' | 'Ф' | 'Х' | 'Ц' | 'Ч'
-  | 'Ш' | 'Щ' | 'Ъ' | 'Ы' | 'Ь' | 'Э' | 'Ю' | 'Я'
-  | 'а' | 'б' | 'в' | 'г' | 'д' | 'е' | 'ж' | 'з'
-  | 'и' | 'й' | 'к' | 'л' | 'м' | 'н' | 'о' | 'п'
-  | 'р' | 'с' | 'т' | 'у' | 'ф' | 'х' | 'ц' | 'ч'
-  | 'ш' | 'щ' | 'ъ' | 'ы' | 'ь' | 'э' | 'ю' | 'я'
-  | ' ' | '¡' | '¢' | '£' | '¦' | '¥' | '®' | '¯'
-  | '¸' | '¹' | 'º' | '¼' | '½' | '¾' | '¿' | '²'
-  | '³' | 'À' | 'Á' | 'Â' | 'Ã' | 'Ä' | 'Æ' | 'Ç'
-  | 'È' | 'É' | 'Ê' | 'Ë' | 'Ì' | 'Í' | 'Î' | 'Ï'
-  | 'Ð' | 'Ñ' | 'Ò' | 'Ó' | 'Ô' | 'Õ' | 'Ö' | '×'
-  | 'Ø' | 'Ù' | 'Ú' | 'Û' | 'Ü' | 'Ý' | 'Þ' | 'ß'
-  | 'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' | 'æ' | 'ç'
-  | 'è' | 'é' | 'ê' | 'ë' | 'ì' | 'í' | 'î' | 'ï'
-  | 'ð' | 'ñ' | 'ò' | 'ó' | 'ô' | 'õ' | 'ö' | '÷'
-  | 'ø' | 'ù' | 'ú' | 'û' | 'ü' | 'ý' | 'þ' | 'ÿ'
-  | '¨' | 'ª' ;
+    '!' | '$' | '%' | UP  | '{' | '}' | '~'
+  | SPACE_CHARACTER
+  // ISO 8859-1: the no-break space to the inverted question mark, and the
+  // two signs among the letters.
+  | '\u00A0'..'\u00BF' | '\u00D7' | '\u00F7';
 
 fragment LETTER_OR_DIGIT: LETTER | DIGIT;
-fragment LETTER: 'A'..'Z' | 'a'..'z' | 'Å';
+fragment LETTER: 'A'..'Z' | 'a'..'z'
+  | '\u00C0'..'\u00D6' | '\u00D8'..'\u00F6' | '\u00F8'..'\u00FF';
 
 
 KW_PROCESS: P R O C E S S;
@@ -217,10 +227,7 @@ fragment BASED_INTEGER:
 BASED_LITERAL:
       BASE HASHTAG BASED_INTEGER ( DOT BASED_INTEGER )? HASHTAG ( EXPONENT )?
 ;
-CHARACTER_LITERAL: APOSTROPHE
-                   // only if it is not '('x' because then it is '( 'x' and not '(' 'x
-                   // [todo] this requires another lookahead  in some cases
-				   { _input->LA(1) != '(' ||  _input->LA(4) != '\'' }?
+CHARACTER_LITERAL: APOSTROPHE { tickIsCharacter() }?
                     (GRAPHIC_CHARACTER | DBLQUOTE | BACKSLASH)
                    APOSTROPHE
 ;
