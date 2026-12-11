@@ -943,6 +943,9 @@ class VhdlUhdmBuilder::Impl {
     return kNoSvObject;
   }
   std::map<std::string, typespec*> m_builtinTypes;
+  // The declarations of the packages being built, an instance or a formal
+  // of one each.
+  std::multiset<const VP::Package_declarationContext*> m_buildingDecls;
   // The range record type of each scalar type (VHDL-2019 X'range'record).
   std::map<const typespec*, struct_typespec*> m_rangeRecords;
   std::map<std::string, Sym> m_builtinEnumLits;
@@ -16253,8 +16256,12 @@ class VhdlUhdmBuilder::Impl {
     const std::string library =
         chain.size() > 1 && isLibrary(head) ? head : std::string();
     PackageInfo* g = findPackage(library, typeMarkName(pd->name()));
+    // Null too for a generic package being built further up (its own
+    // formal names it again, `package n is generic (package g is new n
+    // ...)`): the formal of the formal would never end.
     if (g == nullptr || g->decl == nullptr || g->inst != nullptr ||
-        g->formal != nullptr || g->precompiled || g->building)
+        g->formal != nullptr || g->precompiled || g->building ||
+        m_buildingDecls.count(g->decl) != 0)
       return nullptr;
     std::string region = sc.fullName;
     if (const size_t at = region.find('@'); at != std::string::npos)
@@ -16381,6 +16388,7 @@ class VhdlUhdmBuilder::Impl {
     }
     if (p.qualName.empty()) p.qualName = p.name;
     p.building = true;
+    m_buildingDecls.insert(p.decl);
     const std::string savedFile = m_file;
     const PathId savedFileId = m_fileId;
     VectorOftask_func* savedTf = m_unitTaskFuncs;
@@ -16445,6 +16453,7 @@ class VhdlUhdmBuilder::Impl {
     m_unitObj = savedObj;
     m_unitLibrary = savedLibrary;
     m_unitPackage = savedPackage;
+    m_buildingDecls.erase(m_buildingDecls.find(p.decl));
     p.building = false;
     p.built = true;
   }
