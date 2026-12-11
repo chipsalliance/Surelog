@@ -1932,7 +1932,7 @@ class VhdlUhdmBuilder::Impl {
       const VectorOfref_typespec* idx = at ? at->Index_typespecs() : nullptr;
       if (idx == nullptr || idx->size() < static_cast<size_t>(dim))
         return nullptr;
-      return const_cast<typespec*>(idx->at(dim - 1)->Actual_typespec());
+      return idx->at(dim - 1)->Actual_typespec();
     }
     const logic_typespec* lt = any_cast<const logic_typespec*>(ts);
     const bit_typespec* bt = any_cast<const bit_typespec*>(ts);
@@ -5182,9 +5182,8 @@ class VhdlUhdmBuilder::Impl {
       return false;
     const typespec* ts =
         chain.size() == 1 ? syms->front().ts : selectedType(n, sc);
-    for (const auto& [scalar, rec] : m_rangeRecords)
-      if (rec == ts) return true;
-    return false;
+    return std::any_of(m_rangeRecords.begin(), m_rangeRecords.end(),
+                       [ts](const auto& sr) { return sr.second == ts; });
   }
 
   bool valSubtypeRange(VP::Subtype_indicationContext* si, VScope& sc,
@@ -12775,7 +12774,9 @@ class VhdlUhdmBuilder::Impl {
     for (VP::Association_elementContext* ae : els) {
       PartialItem it;
       it.ae = ae;
-      nameChain(ae->formal_part()->name(0), it.chain);
+      nameChain(pieceFormal(ae), it.chain);
+      if (auto cp = m_convertedPieces.find(ae); cp != m_convertedPieces.end())
+        it.index = cp->second.index;
       items.push_back(std::move(it));
     }
     return partialConn(ts, items, 1, sc, mv);
@@ -12786,6 +12787,9 @@ class VhdlUhdmBuilder::Impl {
   struct PartialItem {
     std::vector<VP::NameContext*> chain;
     VP::Association_elementContext* ae = nullptr;
+    // An index past the chain (a converted piece `f(p(1))`): one more part.
+    VP::ExpressionContext* index = nullptr;
+    size_t size() const { return chain.size() + (index ? 1 : 0); }
   };
 
   // The value the pieces `items` give the subelement of type `ts` their
@@ -12798,8 +12802,10 @@ class VhdlUhdmBuilder::Impl {
   // (LRM 6.5.6.3), as an output port is.
   expr* partialConn(const typespec* ts, const std::vector<PartialItem>& items,
                     size_t depth, VScope& sc, const mode_view* mv = nullptr) {
-    if (items.size() == 1 && items[0].chain.size() == depth) {
+    if (items.size() == 1 && items[0].size() == depth) {
       // The subelement as a whole.
+      if (m_convertedPieces.count(items[0].ae) != 0)
+        return convertedPieceNet(ts, items[0].ae);
       expr* x = buildActual(items[0].ae->actual_part(), sc);
       if (x == nullptr && isOpen(items[0].ae) && m_openPiece && ts)
         x = m_openPiece(const_cast<typespec*>(ts), items[0].ae);
@@ -12808,7 +12814,7 @@ class VhdlUhdmBuilder::Impl {
       return x;
     }
     for (const PartialItem& it : items) {
-      if (it.chain.size() <= depth) {
+      if (it.size() <= depth) {
         // A subelement associated as a whole and in pieces.
         unsupported(it.ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
         return nullptr;
@@ -12819,8 +12825,9 @@ class VhdlUhdmBuilder::Impl {
       // Every element is associated, each once or piece by piece.
       std::map<std::string, std::vector<PartialItem>> byField;
       for (const PartialItem& it : items) {
-        VP::NameContext* n = it.chain[depth];
-        if (n->suffix() == nullptr) {
+        VP::NameContext* n =
+            depth < it.chain.size() ? it.chain[depth] : nullptr;
+        if (n == nullptr || n->suffix() == nullptr) {
           unsupported(it.ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
           return nullptr;
         }
@@ -12890,19 +12897,26 @@ class VhdlUhdmBuilder::Impl {
     };
     std::vector<Piece> pieces;
     for (const PartialItem& it : items) {
-      VP::NameContext* n = it.chain[depth];
-      const bool deeper = it.chain.size() > depth + 1;
+      VP::NameContext* n = depth < it.chain.size() ? it.chain[depth] : nullptr;
+      const bool deeper = it.size() > depth + 1;
       int64_t l = 0, r = 0;
       bool ok = false;
       bool slice = false;
-      if (n->suffix() == nullptr) {
+      if (n == nullptr) {
+        // The index of a converted piece.
+        ok = evalExpr(it.index, sc, l);
+        r = l;
+      } else if (n->suffix() == nullptr) {
         // Nothing selects in a slice; only an element of an array has
         // subelements of its own.
         ok = pieceRange(n, sc, l, r, slice) &&
              (slice ? !deeper : (!deeper || array));
       }
       std::vector<expr*> elems;
-      if (ok && slice && array && !isOpen(it.ae)) {
+      if (ok && slice && array && m_convertedPieces.count(it.ae) != 0) {
+        // A converted slice of an array of elements.
+        ok = false;
+      } else if (ok && slice && array && !isOpen(it.ae)) {
         // A slice of an array of elements is an array, not an element: the
         // elements of its actual, one by one.
         ok = actualElements(it.ae->actual_part(), sc, elems) &&
@@ -12916,8 +12930,7 @@ class VhdlUhdmBuilder::Impl {
       Piece* same = nullptr;
       if (deeper)
         for (Piece& pc : pieces)
-          if (pc.l == l && pc.r == r &&
-              pc.items.front().chain.size() > depth + 1)
+          if (pc.l == l && pc.r == r && pc.items.front().size() > depth + 1)
             same = &pc;
       if (same)
         same->items.push_back(it);
@@ -12988,7 +13001,24 @@ class VhdlUhdmBuilder::Impl {
         continue;
       }
       const bool whole =
-          pc.items.size() == 1 && pc.items.front().chain.size() == depth + 1;
+          pc.items.size() == 1 && pc.items.front().size() == depth + 1;
+      if (whole && vector &&
+          m_convertedPieces.count(pc.items.front().ae) != 0) {
+        // A converted piece of a vector: a net as wide as the piece.
+        VP::Association_elementContext* ae = pc.items.front().ae;
+        const typespec* pts =
+            pc.slice
+                ? constrain(
+                      const_cast<typespec*>(ts),
+                      {makeRange(intConst(pc.l, ae), intConst(pc.r, ae), ae)},
+                      ae)
+                : builtinType(any_cast<const logic_typespec*>(ts) ? "std_ulogic"
+                                                                  : "bit");
+        expr* x = convertedPieceNet(pts, ae);
+        if (x == nullptr) return nullptr;
+        addOperand(cat, x);
+        continue;
+      }
       if (whole && isOpen(pc.items.front().ae)) {
         // A piece left open: of an output, a net nothing reads, as wide as
         // the piece.  An input would take that piece of its default.
@@ -13049,9 +13079,9 @@ class VhdlUhdmBuilder::Impl {
     }
     std::map<std::vector<int64_t>, std::vector<PartialItem>> byIndex;
     for (const PartialItem& it : items) {
-      VP::NameContext* n = it.chain[depth];
+      VP::NameContext* n = depth < it.chain.size() ? it.chain[depth] : nullptr;
       std::vector<int64_t> index;
-      bool ok = n->suffix() == nullptr && n->association_list() != nullptr;
+      bool ok = n && n->suffix() == nullptr && n->association_list() != nullptr;
       if (ok)
         for (VP::Association_elementContext* ie :
              n->association_list()->association_element()) {
@@ -13069,8 +13099,8 @@ class VhdlUhdmBuilder::Impl {
       }
       std::vector<PartialItem>& same = byIndex[index];
       // An element named twice, unless by pieces of it.
-      if (!same.empty() && (same.front().chain.size() == depth + 1 ||
-                            it.chain.size() == depth + 1)) {
+      if (!same.empty() &&
+          (same.front().size() == depth + 1 || it.size() == depth + 1)) {
         unsupported(it.ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
         return nullptr;
       }
@@ -13105,6 +13135,90 @@ class VhdlUhdmBuilder::Impl {
   // Makes the net an output's piece left open is connected to; unset where
   // an open piece has no such model (an input, a generic).
   std::function<expr*(typespec*, VP::Association_elementContext*)> m_openPiece;
+  // A converted piece of an output, `f(p(1)) => a` (LRM 6.5.7.1): the
+  // conversion function and the piece of the formal it converts.
+  struct ConvertedPiece {
+    std::string fn;
+    VP::NameContext* piece = nullptr;
+    // `f(p(1))` parses as the call `p (1)` inside f's: the index, past the
+    // selections `piece` makes.
+    VP::ExpressionContext* index = nullptr;
+  };
+  std::map<const VP::Association_elementContext*, ConvertedPiece>
+      m_convertedPieces;
+  // Makes the net a converted piece of an output is connected to, of the
+  // piece's type, and drives the actual with its conversion; unset where
+  // the port is not an output.
+  std::function<expr*(typespec*, VP::Association_elementContext*,
+                      const std::string&)>
+      m_convertPiece;
+
+  // The piece of the formal an association of an individual association
+  // names: its formal, or what the conversion of a converted piece reads.
+  VP::NameContext* pieceFormal(VP::Association_elementContext* ae) const {
+    auto it = m_convertedPieces.find(ae);
+    return it != m_convertedPieces.end() ? it->second.piece
+                                         : ae->formal_part()->name(0);
+  }
+
+  // The net of the type `ts` a converted piece is connected to, or null --
+  // and reported -- when there is no such net: the port is not an output.
+  expr* convertedPieceNet(const typespec* ts,
+                          VP::Association_elementContext* ae) {
+    auto it = m_convertedPieces.find(ae);
+    if (it == m_convertedPieces.end()) return nullptr;
+    expr* x = (m_convertPiece && ts)
+                  ? m_convertPiece(const_cast<typespec*>(ts), ae, it->second.fn)
+                  : nullptr;
+    if (x == nullptr) unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+    return x;
+  }
+
+  // `f(p(1)) => a`, f not a formal: the piece `p(1)` of the formal p it
+  // converts, else null.  `index`: the index that ends the piece, when it
+  // parses apart from its name.
+  static VP::NameContext* convertedPieceOf(
+      VP::Association_elementContext* ae,
+      const std::vector<std::string>& formals, std::string& fn,
+      std::string& base, VP::ExpressionContext*& index) {
+    index = nullptr;
+    if (ae->formal_part() == nullptr || ae->formal_part()->name().size() != 1)
+      return nullptr;
+    std::vector<VP::NameContext*> chain;
+    nameChain(ae->formal_part()->name(0), chain);
+    if (chain.size() != 2 || chain[0]->name_literal() == nullptr ||
+        chain[0]->name_literal()->identifier() == nullptr ||
+        chain[1]->association_list() == nullptr)
+      return nullptr;
+    fn = idOf(chain[0]->name_literal()->identifier());
+    if (std::find(formals.begin(), formals.end(), fn) != formals.end())
+      return nullptr;
+    const std::vector<VP::Association_elementContext*> args =
+        chain[1]->association_list()->association_element();
+    VP::Actual_partContext* ap =
+        (args.size() == 1 && args[0]->formal_part() == nullptr)
+            ? args[0]->actual_part()
+            : nullptr;
+    VP::Actual_designatorContext* ad = ap ? ap->actual_designator() : nullptr;
+    if (ad == nullptr || ad->expression() == nullptr) return nullptr;
+    VP::NameContext* arg = nullptr;
+    if (ap->name()) {
+      arg = ap->name();
+      index = ad->expression();
+    } else {
+      arg = bareName(ad->expression());
+    }
+    std::vector<VP::NameContext*> piece;
+    if (arg) nameChain(arg, piece);
+    if (piece.size() + (index ? 1 : 0) < 2 ||
+        piece[0]->name_literal() == nullptr ||
+        piece[0]->name_literal()->identifier() == nullptr)
+      return nullptr;
+    base = idOf(piece[0]->name_literal()->identifier());
+    if (std::find(formals.begin(), formals.end(), base) == formals.end())
+      return nullptr;
+    return arg;
+  }
   // m_openPiece gives the value of the piece its element selects (of an
   // input's default) rather than a new net of the type it is given.
   bool m_openPieceIsValue = false;
@@ -13154,12 +13268,19 @@ class VhdlUhdmBuilder::Impl {
     bool first = true, descending = false;
     for (VP::Association_elementContext* ae : els) {
       std::vector<VP::NameContext*> chain;
-      nameChain(ae->formal_part()->name(0), chain);
+      nameChain(pieceFormal(ae), chain);
       int64_t l = 0, r = 0;
       bool slice = false;
-      if (chain.size() != 2 || chain[1]->suffix() ||
-          !pieceRange(chain[1], sc, l, r, slice))
+      auto cp = m_convertedPieces.find(ae);
+      if (cp != m_convertedPieces.end() && cp->second.index) {
+        // f(p(1)): the index of a converted piece.
+        if (chain.size() != 1 || !evalExpr(cp->second.index, sc, l))
+          return false;
+        r = l;
+      } else if (chain.size() != 2 || chain[1]->suffix() ||
+                 !pieceRange(chain[1], sc, l, r, slice)) {
         return false;
+      }
       if (first) left = right = l;
       first = false;
       left = std::min({left, l, r});
@@ -14042,6 +14163,37 @@ class VhdlUhdmBuilder::Impl {
             portBounds[formal] = {bl, br};
         }
       }
+      // f(p(1)) => a: a converted piece of the port p, which the pieces of
+      // p take in.  The pieces filed under the name of a function that is
+      // not a port are all converted pieces, or are left to be reported.
+      for (auto it = partial.begin(); it != partial.end();) {
+        struct Moved {
+          std::string base;
+          ConvertedPiece cp;
+          VP::Association_elementContext* ae;
+        };
+        std::vector<Moved> moved;
+        bool converted = !unknownUnit && !rebound &&
+                         std::find(f.ports.begin(), f.ports.end(), it->first) ==
+                             f.ports.end();
+        for (VP::Association_elementContext* ae : it->second) {
+          if (!converted) break;
+          Moved m{{}, {}, ae};
+          m.cp.piece =
+              convertedPieceOf(ae, f.ports, m.cp.fn, m.base, m.cp.index);
+          converted = m.cp.piece != nullptr;
+          moved.push_back(std::move(m));
+        }
+        if (!converted) {
+          ++it;
+          continue;
+        }
+        for (Moved& m : moved) {
+          m_convertedPieces[m.ae] = std::move(m.cp);
+          partial[m.base].push_back(m.ae);
+        }
+        it = partial.erase(it);
+      }
     }
     for (const auto& [formal, ae] : boundPort) {
       expr* x = buildActual(ae->actual_part(), sc);
@@ -14170,6 +14322,45 @@ class VhdlUhdmBuilder::Impl {
         return refTo(name, &sy, ae, sc);
       };
     };
+    // The net a converted piece of an output is connected to: the actual is
+    // driven with its conversion.
+    auto convertNet = [&](const std::string& formal) {
+      return [&, formal](typespec* ts, VP::Association_elementContext* ae,
+                         const std::string& fn) -> expr* {
+        expr* actual = buildActual(ae->actual_part(), sc);
+        if (actual == nullptr) return nullptr;  // open: reported
+        const std::string name =
+            label + "__" + formal + "__conv" + std::to_string(openPieces++);
+        Sym sy;
+        sy.obj = makeNet(name, ts, ae, sc);
+        sy.ts = ts;
+        addNet(cont, sy.obj);
+        sc.add(name, sy);
+        cont_assign* a = loc(s.MakeCont_assign(), ae);
+        expr* rhs = convert(fn, refTo(name, &sy, ae, sc), ae, sc);
+        // A piece of an element type that is not constrained is as wide as
+        // the parameter of the conversion.
+        const VectorOfrange* rs = rangesOf(ts);
+        func_call* fc = any_cast<func_call*>(rhs);
+        function* f = fc ? fc->Function() : nullptr;
+        io_decl* io = (f && f->Io_decls() && !f->Io_decls()->empty())
+                          ? f->Io_decls()->front()
+                          : nullptr;
+        typespec* its = (io && io->Typespec())
+                            ? io->Typespec()->Actual_typespec()
+                            : nullptr;
+        const VectorOfrange* irs = rangesOf(its);
+        if ((rs == nullptr || rs->empty()) && irs && !irs->empty() &&
+            any_cast<array_typespec*>(ts) == nullptr)
+          if (expr* e = dynamic_cast<expr*>(sy.obj)) e->Typespec(refTs(its, e));
+        actual->VpiParent(a);
+        rhs->VpiParent(a);
+        a->Lhs(actual);
+        a->Rhs(rhs);
+        addContAssign(cont, a);
+        return refTo(name, &sy, ae, sc);
+      };
+    };
     if (comp && comp->port_clause()) {
       // The component declares the port: its type is known in both views.
       for (VP::Interface_elementContext* ie : comp->port_clause()
@@ -14253,13 +14444,16 @@ class VhdlUhdmBuilder::Impl {
           auto pit = partial.find(idOf(id));
           if (pit == partial.end()) continue;
           if (sd->signal_mode() &&
-              modeDirection(sd->signal_mode()) == vpiOutput)
+              modeDirection(sd->signal_mode()) == vpiOutput) {
             m_openPiece = openNet(pit->first);
+            m_convertPiece = convertNet(pit->first);
+          }
           if (expr* x = partialHighConn(
                   buildInterfaceType(sd->interface_type_indication(), csc),
                   pit->second, sc))
             conns.emplace_back(pit->first, x);
           m_openPiece = nullptr;
+          m_convertPiece = nullptr;
           partial.erase(pit);
         }
       }
@@ -14306,6 +14500,7 @@ class VhdlUhdmBuilder::Impl {
       loc(child, ci);
       child->VhpiCompInstKindP(iu->KW_ENTITY() ? vhpiDirect : vhpiComp);
       if (!iu->KW_ENTITY()) child->VhpiCompNameP(unitName);
+      std::set<std::string> usedPieces;
       if (child->Ports()) {
         for (port* p : *child->Ports()) {
           auto it = highConns.find(std::string(p->VpiName()));
@@ -14334,9 +14529,12 @@ class VhdlUhdmBuilder::Impl {
             dsc.parent = &sc;
             dsc.fullName = sc.fullName;
             auto dit = pieceDefaults.find(pit->first);
+            usedPieces.insert(pit->first);
             if (p->VpiDirection() == vpiOutput || p->Mode_view()) {
               // (Of a port of a mode view, the elements that are outputs.)
               m_openPiece = openNet(pit->first);
+              if (p->Mode_view() == nullptr)
+                m_convertPiece = convertNet(pit->first);
             } else if (p->VpiDirection() == vpiInput && pts &&
                        dit != pieceDefaults.end() &&
                        any_cast<constant*>(dit->second)) {
@@ -14389,6 +14587,7 @@ class VhdlUhdmBuilder::Impl {
               p->High_conn(x);
             }
             m_openPiece = nullptr;
+            m_convertPiece = nullptr;
             m_openPieceIsValue = false;
             m_defaultBit = nullptr;
             continue;
@@ -14397,6 +14596,10 @@ class VhdlUhdmBuilder::Impl {
           p->High_conn(it->second);
         }
       }
+      // Pieces of something the entity does not declare.
+      for (const auto& [formal, els] : partial)
+        if (usedPieces.count(formal) == 0)
+          unsupported(els.front(), ErrorDefinition::UHDM_UNSUPPORTED_STMT);
       addModule(cont, child);
       return;
     }

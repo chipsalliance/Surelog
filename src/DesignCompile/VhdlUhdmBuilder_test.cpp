@@ -3759,6 +3759,70 @@ end architecture;
   EXPECT_EQ(firstBounds(netTypeOf(e, "o")), "4:0");
 }
 
+TEST(VhdlUhdmBuilder, ConvertedPieceOfOutput) {
+  // An output associated piece by piece where a piece is converted (GHDL
+  // gna issue2955): `w8(o(1)) => x8` connects o(1) to a net of its own
+  // and drives x8 with w8 of that net.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p2 is
+  type sv is array (natural range <>) of bit_vector;
+  subtype nib is bit_vector(3 downto 0);
+  subtype byte is bit_vector(7 downto 0);
+  function w8 (x : nib) return byte;
+end package;
+package body p2 is
+  function w8 (x : nib) return byte is
+  begin
+    return x & x;
+  end w8;
+end package body;
+use work.p2.all;
+entity dut2 is
+  generic (g : positive);
+  port (o : out sv(0 to g-1));
+end entity;
+architecture a of dut2 is
+begin
+  o(0) <= "0100";
+  o(1) <= "0100";
+end architecture;
+use work.p2.all;
+entity tb_conv is end entity;
+architecture a of tb_conv is
+  signal y4 : nib;
+  signal x8 : byte;
+begin
+  u : entity work.dut2 generic map (g => 2)
+      port map (o(0) => y4, w8(o(1)) => x8);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const module_inst* u = findNamed<module_inst>(top->Modules(), "u");
+  ASSERT_NE(u, nullptr);
+  ASSERT_NE(u->Ports(), nullptr);
+  const operation* hc =
+      any_cast<const operation*>(u->Ports()->at(0)->High_conn());
+  ASSERT_NE(hc, nullptr);
+  ASSERT_NE(hc->Operands(), nullptr);
+  ASSERT_EQ(hc->Operands()->size(), 2u);
+  EXPECT_EQ(hc->Operands()->at(0)->VpiName(), "y4");
+  EXPECT_EQ(hc->Operands()->at(1)->VpiName(), "u__o__conv0");
+  // x8 <= w8(u__o__conv0)
+  ASSERT_NE(top->Cont_assigns(), nullptr);
+  const cont_assign* drive = nullptr;
+  for (const cont_assign* ca : *top->Cont_assigns())
+    if (ca->Lhs() && ca->Lhs()->VpiName() == "x8") drive = ca;
+  ASSERT_NE(drive, nullptr);
+  const func_call* fc = any_cast<const func_call*>(drive->Rhs());
+  ASSERT_NE(fc, nullptr);
+  EXPECT_EQ(fc->VpiName(), "w8");
+  // The element type is not constrained: the net is w8's parameter's.
+  EXPECT_EQ(firstBounds(netTypeOf(top, "u__o__conv0")), "3:0");
+}
+
 TEST(VhdlUhdmBuilder, RangeRecords) {
   // VHDL-2019 range records (LCS-2016-099; NVC regress range4, VHDL
   // compliance tb_099): T'range'record is a record of T's bounds and a
