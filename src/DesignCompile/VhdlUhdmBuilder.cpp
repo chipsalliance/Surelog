@@ -46,6 +46,10 @@
 #include <unordered_map>
 #include <vector>
 
+#if !defined(_WIN32)
+#include <sys/resource.h>
+#endif
+
 #include "Surelog/Common/FileSystem.h"
 #include "Surelog/Common/PathId.h"
 #include "Surelog/Common/SymbolId.h"
@@ -64,6 +68,100 @@ using VP = VhdlParser;
 using Ctx = antlr4::ParserRuleContext;
 
 namespace {
+
+// A 128-bit two's complement integer: what the static evaluator computes
+// past the 64 bits of a VHDL integer or of a numeric_std vector, before it
+// checks the result fits.  Portable: MSVC has no __int128 (#4495).  Every
+// operation wraps modulo 2^128, as unsigned arithmetic does.
+struct Wide {
+  uint64_t lo = 0;
+  uint64_t hi = 0;
+  constexpr Wide() = default;
+  constexpr Wide(int64_t v)  // NOLINT(google-explicit-constructor)
+      : lo(static_cast<uint64_t>(v)), hi(v < 0 ? ~uint64_t{0} : 0) {}
+  static Wide fromUnsigned(uint64_t v) {
+    Wide w;
+    w.lo = v;
+    return w;
+  }
+  explicit operator int64_t() const { return static_cast<int64_t>(lo); }
+  bool negative() const { return (hi >> 63) != 0; }
+
+  friend Wide operator+(Wide a, Wide b) {
+    Wide r;
+    r.lo = a.lo + b.lo;
+    r.hi = a.hi + b.hi + (r.lo < a.lo ? 1 : 0);
+    return r;
+  }
+  friend Wide operator-(Wide a) {
+    Wide r;
+    r.lo = ~a.lo + 1;
+    r.hi = ~a.hi + (r.lo == 0 ? 1 : 0);
+    return r;
+  }
+  friend Wide operator-(Wide a, Wide b) { return a + -b; }
+  friend Wide operator*(Wide a, Wide b) {
+    // The low 128 bits of the product: a.lo * b.lo in full, the cross
+    // terms in the high half only.
+    const uint64_t a0 = a.lo & 0xffffffffU, a1 = a.lo >> 32;
+    const uint64_t b0 = b.lo & 0xffffffffU, b1 = b.lo >> 32;
+    const uint64_t p00 = a0 * b0, p01 = a0 * b1, p10 = a1 * b0, p11 = a1 * b1;
+    const uint64_t mid =
+        (p00 >> 32) + (p01 & 0xffffffffU) + (p10 & 0xffffffffU);
+    Wide r;
+    r.lo = (mid << 32) | (p00 & 0xffffffffU);
+    r.hi = p11 + (p01 >> 32) + (p10 >> 32) + (mid >> 32) + a.lo * b.hi +
+           a.hi * b.lo;
+    return r;
+  }
+  Wide& operator*=(Wide b) { return *this = *this * b; }
+  friend Wide operator<<(Wide a, int64_t k) {
+    Wide r;
+    if (k <= 0) return k == 0 ? a : r;
+    if (k >= 128) return r;
+    if (k >= 64) {
+      r.hi = a.lo << (k - 64);
+    } else {
+      r.hi = (a.hi << k) | (a.lo >> (64 - k));
+      r.lo = a.lo << k;
+    }
+    return r;
+  }
+  // Arithmetic: the sign fills the vacated bits.
+  friend Wide operator>>(Wide a, int64_t k) {
+    const uint64_t fill = a.negative() ? ~uint64_t{0} : 0;
+    Wide r;
+    if (k <= 0) return a;
+    if (k >= 128) {
+      r.lo = r.hi = fill;
+    } else if (k >= 64) {
+      r.hi = fill;
+      r.lo = k == 64 ? a.hi : (a.hi >> (k - 64)) | (fill << (128 - k));
+    } else {
+      r.lo = (a.lo >> k) | (a.hi << (64 - k));
+      r.hi = (a.hi >> k) | (fill << (64 - k));
+    }
+    return r;
+  }
+  friend Wide operator&(Wide a, Wide b) {
+    Wide r;
+    r.lo = a.lo & b.lo;
+    r.hi = a.hi & b.hi;
+    return r;
+  }
+  friend bool operator==(Wide a, Wide b) {
+    return a.lo == b.lo && a.hi == b.hi;
+  }
+  friend bool operator!=(Wide a, Wide b) { return !(a == b); }
+  friend bool operator<(Wide a, Wide b) {
+    if (a.hi != b.hi)
+      return static_cast<int64_t>(a.hi) < static_cast<int64_t>(b.hi);
+    return a.lo < b.lo;
+  }
+  friend bool operator>(Wide a, Wide b) { return b < a; }
+  friend bool operator<=(Wide a, Wide b) { return !(b < a); }
+  friend bool operator>=(Wide a, Wide b) { return !(a < b); }
+};
 
 std::string lower(std::string_view s) {
   std::string r(s);
@@ -4431,6 +4529,40 @@ class VhdlUhdmBuilder::Impl {
   static constexpr int kMaxValDepth = 400;
   static constexpr uint64_t kMaxValElems = uint64_t{1} << 16;
 
+  // The stack an evaluation may take: 4 MB, or half the thread's stack
+  // when that is smaller.  The depth bounds above count levels, but a
+  // level's frames are many times larger in an unoptimised build: a
+  // recursion a release build gives up on within 2 MB overflowed the 8 MB
+  // stack of a debug one (#4495).  A fixed budget gives the same results on
+  // every platform of a release build.
+  static size_t evalStackBudget() {
+    size_t budget = size_t{4} << 20;
+#if !defined(_WIN32)
+    struct rlimit rl {};
+    if (getrlimit(RLIMIT_STACK, &rl) == 0 && rl.rlim_cur != RLIM_INFINITY)
+      budget = std::min(budget, static_cast<size_t>(rl.rlim_cur) / 2);
+#endif
+    return budget;
+  }
+  const size_t m_stackBudget = evalStackBudget();
+  // Where the outermost evaluation started; 0 outside of one.
+  uintptr_t m_stackBase = 0;
+  static uintptr_t stackHere() {
+    char probe = 0;
+    return reinterpret_cast<uintptr_t>(&probe);
+  }
+  // The evaluation has taken its stack: it gives up, as when its steps
+  // run out.
+  bool stackSpent() {
+    if (m_stackBase == 0) return false;
+    const uintptr_t here = stackHere();
+    const uintptr_t used =
+        m_stackBase > here ? m_stackBase - here : here - m_stackBase;
+    if (used <= m_stackBudget) return false;
+    m_evalExhausted = true;
+    return true;
+  }
+
   bool valStep(int64_t n = 1) {
     m_evalSteps += n;
     if (m_evalSteps <= kMaxEvalSteps) return true;
@@ -4445,9 +4577,12 @@ class VhdlUhdmBuilder::Impl {
       if (impl.m_valDepth++ == 0 && impl.m_evalDepth == 0) {
         impl.m_evalSteps = 0;
         impl.m_evalExhausted = false;
+        impl.m_stackBase = stackHere();
       }
     }
-    ~ValEnter() { impl.m_valDepth--; }
+    ~ValEnter() {
+      if (--impl.m_valDepth == 0 && impl.m_evalDepth == 0) impl.m_stackBase = 0;
+    }
     ValEnter(const ValEnter&) = delete;
     ValEnter& operator=(const ValEnter&) = delete;
   };
@@ -5338,7 +5473,9 @@ class VhdlUhdmBuilder::Impl {
   // type.
   bool valExpr(VP::ExpressionContext* e, VScope& sc, const Val* like,
                Val& out) {
-    if (e == nullptr || m_valDepth > kMaxValDepth || e->COND_OP()) return false;
+    if (e == nullptr || m_valDepth > kMaxValDepth || stackSpent() ||
+        e->COND_OP())
+      return false;
     ValEnter enter(*this);
     if (e->expression().size() == 2) {
       std::string op;
@@ -5383,7 +5520,7 @@ class VhdlUhdmBuilder::Impl {
 
   bool valSimple(VP::Simple_expressionContext* e, VScope& sc, const Val* like,
                  Val& out) {
-    if (e == nullptr || m_valDepth > kMaxValDepth) return false;
+    if (e == nullptr || m_valDepth > kMaxValDepth || stackSpent()) return false;
     ValEnter enter(*this);
     if (!e->primary().empty()) {
       if (e->primary().size() == 1)
@@ -5694,7 +5831,7 @@ class VhdlUhdmBuilder::Impl {
   // The value of the name `n`; with `extra`, of `n(extra)`.
   bool valApply(VP::NameContext* n, VScope& sc, const Val* like,
                 const Val* extra, Val& out) {
-    if (n == nullptr || m_valDepth > kMaxValDepth) return false;
+    if (n == nullptr || m_valDepth > kMaxValDepth || stackSpent()) return false;
     ValEnter enter(*this);
     if (n->name_attribute_part() && n->name() && extra == nullptr &&
         idOf(n->name_attribute_part()->attribute_designator()) == "value") {
@@ -6220,22 +6357,22 @@ class VhdlUhdmBuilder::Impl {
   }
 
   // The number an array of '0' and '1' is, the leftmost element first.
-  static bool bitsToInt(const Val& a, bool isSigned, __int128& v) {
+  static bool bitsToInt(const Val& a, bool isSigned, Wide& v) {
     const size_t n = a.elems.size();
     if (a.kind != Val::Array || n == 0 || n > 64) return false;
-    unsigned __int128 u = 0;
+    uint64_t u = 0;
     for (const Val& e : a.elems) {
       if (e.kind != Val::Char || (e.i != '0' && e.i != '1')) return false;
       u = (u << 1) | (e.i == '1' ? 1U : 0U);
     }
-    v = static_cast<__int128>(u);
+    v = Wide::fromUnsigned(u);
     if (isSigned && a.elems.front().i == '1')
-      v -= static_cast<__int128>(1) << n;
+      v = v - (Wide(1) << static_cast<int64_t>(n));
     return true;
   }
 
   // The `n` low bits of `v` in two's complement, as (n - 1 downto 0).
-  bool intToBits(__int128 v, int64_t n, int num, Val::Cls cls, Val& out) {
+  bool intToBits(Wide v, int64_t n, int num, Val::Cls cls, Val& out) {
     if (n < 0 || static_cast<uint64_t>(n) > kMaxValElems || !valStep(n))
       return false;
     out = Val();
@@ -6264,7 +6401,7 @@ class VhdlUhdmBuilder::Impl {
 
   // An operand of an arithmetic operator of numeric_std: an UNSIGNED or a
   // SIGNED, or an integer with one.
-  static bool numOperand(const Val& v, int num, __int128& x, int64_t& width) {
+  static bool numOperand(const Val& v, int num, Wide& x, int64_t& width) {
     if (v.kind == Val::Int) {
       if (v.boolean || v.et || (num == 1 && v.i < 0)) return false;
       x = v.i;
@@ -6328,8 +6465,8 @@ class VhdlUhdmBuilder::Impl {
       if (logicalOp(op) != 0 && (a.et || b.et)) return false;
       if (arith) {
         // Past the 64 bits no VHDL integer has.
-        __int128 r = 0;
-        const __int128 x = a.i, y = b.i;
+        Wide r = 0;
+        const Wide x = a.i, y = b.i;
         if (type == vpiAddOp) {
           r = x + y;
         } else if (type == vpiSubOp) {
@@ -6392,13 +6529,13 @@ class VhdlUhdmBuilder::Impl {
     const bool numeric = isNumeric(a) || isNumeric(b);
     if (numeric) {
       const int num = isNumeric(a) ? a.num : b.num;
-      __int128 x = 0, y = 0;
+      Wide x = 0, y = 0;
       int64_t wa = 0, wb = 0;
       if (!numOperand(a, num, x, wa) || !numOperand(b, num, y, wb))
         return false;
       if (relational) return relationResult(type, x < y ? -1 : (x > y), out);
       int64_t w = std::max(wa, wb);
-      __int128 r = 0;
+      Wide r = 0;
       if (type == vpiAddOp) {
         r = x + y;
       } else if (type == vpiSubOp) {
@@ -6642,7 +6779,7 @@ class VhdlUhdmBuilder::Impl {
       return true;
     }
     if ((op == "-" || op == "abs") && a.kind == Val::Array && a.num == 2) {
-      __int128 x = 0;
+      Wide x = 0;
       if (!bitsToInt(a, true, x)) return false;
       if (op == "-" || x < 0) x = -x;
       return intToBits(x, static_cast<int64_t>(a.elems.size()), 2, elemCls(a),
@@ -6705,7 +6842,7 @@ class VhdlUhdmBuilder::Impl {
     };
     if (pkgs.count("numeric_std") != 0) {
       if (id == "to_integer" && n == 1) {
-        __int128 v = 0;
+        Wide v = 0;
         if (!isNumeric(a[0]) || !bitsToInt(a[0], a[0].num == 2, v) ||
             v > INT32_MAX || v < INT32_MIN)
           return false;
@@ -6727,15 +6864,15 @@ class VhdlUhdmBuilder::Impl {
       }
       if (id == "resize" && n == 2) {
         int64_t w = 0;
-        __int128 v = 0;
+        Wide v = 0;
         if (!isNumeric(a[0]) || !width(a[1], w)) return false;
         const int64_t la = static_cast<int64_t>(a[0].elems.size());
         if (la == 0) return intToBits(0, w, a[0].num, Val::Logic, out);
         if (!bitsToInt(a[0], a[0].num == 2, v)) return false;
         if (a[0].num == 2 && w < la && w > 0) {
           // The sign bit and the w - 1 rightmost ones.
-          const __int128 low = v & ((static_cast<__int128>(1) << (w - 1)) - 1);
-          v = v < 0 ? low - (static_cast<__int128>(1) << (w - 1)) : low;
+          const Wide low = v & ((Wide(1) << (w - 1)) - 1);
+          v = v < 0 ? low - (Wide(1) << (w - 1)) : low;
         }
         return intToBits(v, w, a[0].num, elemCls(a[0]), out);
       }
@@ -6746,10 +6883,10 @@ class VhdlUhdmBuilder::Impl {
           return false;
         if (id == "shift_right" && a[0].num == 2) {
           // The sign bit fills the vacated positions.
-          __int128 v = 0;
+          Wide v = 0;
           const int64_t la = static_cast<int64_t>(a[0].elems.size());
           if (!bitsToInt(a[0], true, v)) return false;
-          v = a[1].i >= 127 ? (v < 0 ? -1 : 0) : v >> a[1].i;
+          v = v >> a[1].i;
           return intToBits(v, la, 2, elemCls(a[0]), out);
         }
         const char* op =
@@ -6772,7 +6909,7 @@ class VhdlUhdmBuilder::Impl {
         const Val::Cls from = toBits ? Val::Logic : Val::Bit;
         if (a[0].kind != Val::Array || a[0].num != 0 || elemCls(a[0]) != from)
           return false;
-        __int128 v = 0;
+        Wide v = 0;
         const int64_t la = static_cast<int64_t>(a[0].elems.size());
         if (la > 0 && !bitsToInt(a[0], false, v)) return false;
         if (!intToBits(v, la, 0, toBits ? Val::Bit : Val::Logic, out))
@@ -6880,7 +7017,8 @@ class VhdlUhdmBuilder::Impl {
                bool simpleName,
                const std::vector<VP::Association_elementContext*>& args,
                const Val* extra, VScope& sc, Val& out) {
-    if (syms == nullptr || m_valDepth > kMaxValDepth) return false;
+    if (syms == nullptr || m_valDepth > kMaxValDepth || stackSpent())
+      return false;
     ValEnter enter(*this);
     const size_t nargs = extra ? 1 : args.size();
     {
@@ -6945,7 +7083,7 @@ class VhdlUhdmBuilder::Impl {
     bool declares = false;
     if (const std::vector<Sym>* own = fb.decl->own(name))
       for (const Sym& d : *own) declares = declares || d.obj == callee->obj;
-    if (!declares || m_evalDepth >= kMaxEvalDepth) return false;
+    if (!declares || m_evalDepth >= kMaxEvalDepth || stackSpent()) return false;
     std::vector<EvalFormal> formals;
     if (!evalFormals(fb.formals, formals) || formals.size() < nargs)
       return false;
