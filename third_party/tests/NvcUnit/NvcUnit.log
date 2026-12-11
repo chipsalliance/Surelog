@@ -416,7 +416,7 @@ Processing: -cd charset -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm utf
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd cover -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1431.vhd -l issue1431.vhd.log
+Processing: -cd cover -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1431_sub.vhd issue1431.vhd -l issue1431.vhd.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -672,13 +672,15 @@ Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm casecm
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm clone1.vhd -l clone1.vhd.log
+Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm casecmp1.vhd clone1.vhd -l clone1.vhd.log
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/clone1.vhd:16:26: Unsupported statement "42".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/clone1.vhd:17:23: Unsupported statement "open".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm clone2.vhd -l clone2.vhd.log
+Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm comp2.vhd clone2.vhd -l clone2.vhd.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -714,7 +716,7 @@ Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm comp4.
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm config1.vhd -l config1.vhd.log
+Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm comp2.vhd config1.vhd -l config1.vhd.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1314,11 +1316,20 @@ Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc3138
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc846.vhd -l tc846.vhd.log
+Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm genpack5.vhd tc846.vhd -l tc846.vhd.log
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/tc846.vhd:75: Unsupported statement "configurationc01s03b01x00p08n01i00846cfgofc01s03b01x00p08...".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack5.vhd:19:8: Unsupported data type "packagepisnewwork.addergenericmap(<>)".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack5.vhd:21:18: Unsupported data type "p.t".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack5.vhd:22:16: Unsupported data type "p.t".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack5.vhd:68:55: Unsupported statement "real".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack5.vhd:2:13: Unsupported data type "typet".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack5.vhd:3:13: Unsupported data type "function"+"(a,b:t)returntis<>".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack5.vhd:4:13: Unsupported data type "functionto_string(x:t)returnstringis<>".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack5.vhd:9:25: Unsupported data type "t".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/genpack5.vhd:71:26: Unsupported statement "real_adder".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 10
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm toplevel2.vhd -l toplevel2.vhd.log
@@ -2886,11 +2897,12 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm attr.
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm badprimary.vhd -l badprimary.vhd.log
+Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm config.vhd badprimary.vhd -l badprimary.vhd.log
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/config.vhd:50: Unsupported statement "configurationbad3ofentisforarchforpforx:yuseconfiguration...".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/badprimary.vhd:17: Unsupported statement "architecturebadofnot_hereisbeginendarchitecture;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm based.vhd -l based.vhd.log
@@ -2941,10 +2953,11 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm block
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm comp.vhd -l comp.vhd.log
+Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm config.vhd comp.vhd -l comp.vhd.log
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/config.vhd:50: Unsupported statement "configurationbad3ofentisforarchforpforx:yuseconfiguration...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm conc.vhd -l conc.vhd.log
@@ -3043,10 +3056,11 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm error
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm error13.vhd -l error13.vhd.log
+Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1535.vhd error13.vhd -l error13.vhd.log
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/error13.vhd:20:23: Unsupported statement "xr".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm error2.vhd -l error2.vhd.log
@@ -3129,10 +3143,13 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm exten
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm external.vhd -l external.vhd.log
+Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm error8.vhd external.vhd -l external.vhd.log
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/error8.vhd:7:15: Unsupported data type "protectedimpurefunctionnext_idreturninteger;endprotected".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/error8.vhd:19:15: Unsupported data type "protectedbodyvariablectr:integer:=0;impurefunctionnext_id...".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/error8.vhd:29:24: Unsupported data type "pt".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 3
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm func.vhd -l func.vhd.log
@@ -3151,21 +3168,33 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm fuzzi
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm generate.vhd -l generate.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/generate.vhd:30:8: Unsupported statement "foriinnatural'rangegenerateendgenerate;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/generate.vhd:33:8: Unsupported statement "foriininteger'rangegeneratebeginendgenerate;".
+Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue222.vhd generate.vhd -l generate.vhd.log
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue222.vhd:13: Syntax error: extraneous input 'entity' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue222.vhd:22: Syntax error: extraneous input 'block' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue222.vhd:24:4: Syntax error: extraneous input 'block' expecting {KW_ARCHITECTURE, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, ';'}.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue222.vhd:25: Syntax error: extraneous input 'end' expecting {<EOF>, KW_CONTEXT, KW_ENTITY, KW_USE, KW_LIBRARY, KW_PACKAGE, KW_CONFIGURATION, KW_ARCHITECTURE}.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue222.vhd:25:16: Syntax error: mismatched input ';' expecting {BASIC_IDENTIFIER, EXTENDED_IDENTIFIER}.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue222.vhd:32:5: Syntax error: no viable alternative at input 'compport'.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue222.vhd:32:25: Syntax error: mismatched input ';' expecting '<='.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue222.vhd:37: Syntax error: extraneous input 'if' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue222.vhd:37:8: Syntax error: no viable alternative at input 'truegenerate'.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue222.vhd:39:4: Syntax error: extraneous input 'generate' expecting {KW_ARCHITECTURE, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, ';'}.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue222.vhd:40: Syntax error: extraneous input 'end' expecting {<EOF>, KW_CONTEXT, KW_ENTITY, KW_USE, KW_LIBRARY, KW_PACKAGE, KW_CONFIGURATION, KW_ARCHITECTURE}.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue222.vhd:40:16: Syntax error: mismatched input ';' expecting {BASIC_IDENTIFIER, EXTENDED_IDENTIFIER}.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue222.vhd:58: Syntax error: extraneous input 'for' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue222.vhd:60:4: Syntax error: extraneous input 'generate' expecting {KW_ARCHITECTURE, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, ';'}.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue222.vhd:61: Syntax error: extraneous input 'end' expecting {<EOF>, KW_CONTEXT, KW_ENTITY, KW_USE, KW_LIBRARY, KW_PACKAGE, KW_CONFIGURATION, KW_ARCHITECTURE}.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue222.vhd:61:16: Syntax error: mismatched input ';' expecting {BASIC_IDENTIFIER, EXTENDED_IDENTIFIER}.
 [  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 2
+[ SYNTAX] : 16
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gensub.vhd -l gensub.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/gensub.vhd:2:4: Unsupported statement "procedurefooisnewbar.all;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/gensub.vhd:12:4: Unsupported statement "procedureaddiisnewaddergenericmap(t=>integer);".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/gensub.vhd:13:4: Unsupported statement "functionaddi_funcisnewaddergenericmap(t=>integer);".
+Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm names5.vhd extended.vhd gensub.vhd -l gensub.vhd.log
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/extended.vhd:12:12: Syntax error: mismatched input '\' expecting ':'.
 [  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 3
+[ SYNTAX] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm group.vhd -l group.vhd.log
@@ -3246,11 +3275,17 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1091.vhd -l issue1091.vhd.log
+Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm names5.vhd issue1091.vhd -l issue1091.vhd.log
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names5.vhd:14:8: Unsupported data type "packagepisnewwork.addergenericmap(<>)".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names5.vhd:16:15: Unsupported data type "p.t".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names5.vhd:17:15: Unsupported data type "p.tt".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names5.vhd:18:15: Unsupported data type "p.func".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names5.vhd:19:15: Unsupported data type "p.nested".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names5.vhd:21:16: Unsupported data type "p.t".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1091.vhd:10:22: Unsupported statement "addend'last_value=>addend".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 7
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1091b.vhd -l issue1091b.vhd.log
@@ -3563,9 +3598,14 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue569.vhd -l issue569.vhd.log
+Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1038.vhd issue569.vhd -l issue569.vhd.log
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1038.vhd:26:45: Syntax error: no viable alternative at input 'FUNCTIONfunc1(ia:integer_array:=(1,2,3,next'.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1038.vhd:28:4: Syntax error: extraneous input 'RETURN' expecting {KW_PROCESS, KW_POSTPONED, KW_END, KW_WITH, KW_ASSERT, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1038.vhd:29:6: Syntax error: extraneous input 'FUNCTION' expecting {KW_ARCHITECTURE, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, ';'}.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1038.vhd:30: Syntax error: extraneous input 'BEGIN' expecting {<EOF>, KW_CONTEXT, KW_ENTITY, KW_USE, KW_LIBRARY, KW_PACKAGE, KW_CONFIGURATION, KW_ARCHITECTURE}.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1038.vhd:31:21: Syntax error: mismatched input ';' expecting KW_OF.
 [  FATAL] : 0
-[ SYNTAX] : 0
+[ SYNTAX] : 5
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -3601,7 +3641,7 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue
 [  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue654.vhd -l issue654.vhd.log
+Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue789.vhd issue654.vhd -l issue654.vhd.log
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue654.vhd:19:4: Unsupported statement "proceduregenerate_clockisnewgenerate_clockgenericmap(t=>b...".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue654.vhd:22:4: Unsupported statement "procedurebad1isnewgenerate_clock[returninteger];".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue654.vhd:23:4: Unsupported statement "procedurebad2isnew"+";".
@@ -4061,11 +4101,12 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm slow1
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm spec.vhd -l spec.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/spec.vhd:31:8: Unsupported statement "portmap(b=>6)".
+Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm alias6.vhd issue1607.vhd spec.vhd -l spec.vhd.log
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1607.vhd:15:40: Syntax error: mismatched input 'when' expecting {')', ','}.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1607.vhd:16:42: Syntax error: mismatched input 'when' expecting '<='.
 [  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 1
+[ SYNTAX] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm subtype2008.vhd -l subtype2008.vhd.log
@@ -4130,16 +4171,17 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm uvvm2
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vests1.vhd -l vests1.vhd.log
+Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm alias2.vhd vests1.vhd -l vests1.vhd.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vests2.vhd -l vests2.vhd.log
+Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm alias2.vhd vests2.vhd -l vests2.vhd.log
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/vests2.vhd:41:20: Unsupported statement "open".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vests3.vhd -l vests3.vhd.log
@@ -4257,9 +4299,10 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm visib
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm visibility7.vhd -l visibility7.vhd.log
+Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm visibility4.vhd visibility7.vhd -l visibility7.vhd.log
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/visibility4.vhd:18:8: Syntax error: mismatched input '*' expecting {KW_ALL, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL}.
 [  FATAL] : 0
-[ SYNTAX] : 0
+[ SYNTAX] : 1
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -4764,12 +4807,14 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm foreign
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm func.vhd -l func.vhd.log
+Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm generics.vhd issue53.vhd func.vhd -l func.vhd.log
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/generics.vhd:116:24: Syntax error: mismatched input '=>' expecting {')', ','}.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/generics.vhd:134:31: Syntax error: extraneous input 'inout' expecting {KW_IN, KW_TYPE, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/func.vhd:29:32: Syntax error: mismatched input 'is' expecting ';'.
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/func.vhd:32:8: Syntax error: extraneous input 'function' expecting {KW_PACKAGE, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, ';'}.
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/func.vhd:34: Syntax error: extraneous input 'end' expecting {<EOF>, KW_CONTEXT, KW_ENTITY, KW_USE, KW_LIBRARY, KW_PACKAGE, KW_CONFIGURATION, KW_ARCHITECTURE}.
 [  FATAL] : 0
-[ SYNTAX] : 3
+[ SYNTAX] : 5
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -4783,11 +4828,14 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm generat
 [  ERROR] : 4
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm generics.vhd -l generics.vhd.log
+Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm func.vhd issue53.vhd generics.vhd -l generics.vhd.log
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/func.vhd:29:32: Syntax error: mismatched input 'is' expecting ';'.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/func.vhd:32:8: Syntax error: extraneous input 'function' expecting {KW_PACKAGE, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, ';'}.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/func.vhd:34: Syntax error: extraneous input 'end' expecting {<EOF>, KW_CONTEXT, KW_ENTITY, KW_USE, KW_LIBRARY, KW_PACKAGE, KW_CONFIGURATION, KW_ARCHITECTURE}.
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/generics.vhd:116:24: Syntax error: mismatched input '=>' expecting {')', ','}.
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/generics.vhd:134:31: Syntax error: extraneous input 'inout' expecting {KW_IN, KW_TYPE, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
 [  FATAL] : 0
-[ SYNTAX] : 2
+[ SYNTAX] : 5
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -4797,14 +4845,13 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm generic
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm genpack.vhd -l genpack.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack.vhd:106:14: Unsupported data type "typet".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack.vhd:107:23: Unsupported data type "t".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack.vhd:59:14: Unsupported data type "packagefixed_pkgisnewwork.myfixedgenericmap(<>)".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack.vhd:67:24: Unsupported data type "fixed_t".
+Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm func.vhd genpack.vhd -l genpack.vhd.log
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/func.vhd:29:32: Syntax error: mismatched input 'is' expecting ';'.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/func.vhd:32:8: Syntax error: extraneous input 'function' expecting {KW_PACKAGE, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, ';'}.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/func.vhd:34: Syntax error: extraneous input 'end' expecting {<EOF>, KW_CONTEXT, KW_ENTITY, KW_USE, KW_LIBRARY, KW_PACKAGE, KW_CONFIGURATION, KW_ARCHITECTURE}.
 [  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 4
+[ SYNTAX] : 3
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm genpack2.vhd -l genpack2.vhd.log
@@ -4852,7 +4899,21 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm genpack
 [  ERROR] : 14
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gensub.vhd -l gensub.vhd.log
+Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm genpack5.vhd issue945.vhd gensub.vhd -l gensub.vhd.log
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:25:8: Unsupported data type "packagepisnewwork.addergenericmap(<>)".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:27:18: Unsupported data type "p.t".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:28:16: Unsupported data type "p.t".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:40:8: Unsupported data type "packagepisnewwork.adder2genericmap(<>)".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:42:18: Unsupported data type "p.t".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:43:16: Unsupported data type "p.t".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:63:55: Unsupported statement "real".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:2:13: Unsupported data type "typet".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:3:13: Unsupported data type "function"+"(a,b:t)returntis<>".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:8:25: Unsupported data type "t".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:64:54: Unsupported statement "integer".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:67:26: Unsupported statement "real_adder".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:69:26: Unsupported statement "real_adder".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/genpack5.vhd:71:26: Unsupported statement "real_adder".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/gensub.vhd:13:8: Unsupported statement "functionadd1isnewaddergenericmap(1);".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/gensub.vhd:21:8: Unsupported statement "functionerror1isnewnot_genericgenericmap(1);".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/gensub.vhd:24:8: Unsupported statement "functionerror2isnewno_bodygenericmap(1);".
@@ -4869,7 +4930,7 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gensub.
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/gensub.vhd:94:9: Unsupported statement "functiontest_error2isnewtest444genericmap(t=>boolean);".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 14
+[  ERROR] : 28
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gensub2.vhd -l gensub2.vhd.log
@@ -5376,7 +5437,7 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue50
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue52.vhd -l issue52.vhd.log
+Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue53.vhd issue52.vhd -l issue52.vhd.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -5543,10 +5604,15 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm lcs2016
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm lcs2016_23.vhd -l lcs2016_23.vhd.log
+Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm context.vhd lcs2016_23.vhd -l lcs2016_23.vhd.log
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/context.vhd:9: Unsupported statement "contexttest_contextislibraryfoo;usefoo.pack.all;endcontext;".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/context.vhd:39: Unsupported statement "contextwork_contextislibrarywork;usework.pack2;contextwor...".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/context.vhd:47: Unsupported statement "contextnestedislibraryfoo;contextfoo.test_context;endnested;".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/context.vhd:22:15: Unsupported data type "my_int".
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/context.vhd:56:15: Unsupported data type "my_int".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 5
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm lcs2016_33.vhd -l lcs2016_33.vhd.log
@@ -5738,9 +5804,14 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm physica
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ports.vhd -l ports.vhd.log
+Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm generics.vhd scope.vhd func.vhd issue53.vhd ports.vhd -l ports.vhd.log
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/generics.vhd:116:24: Syntax error: mismatched input '=>' expecting {')', ','}.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/generics.vhd:134:31: Syntax error: extraneous input 'inout' expecting {KW_IN, KW_TYPE, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, CHARACTER_LITERAL, STRING_LITERAL, '(', '<<'}.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/func.vhd:29:32: Syntax error: mismatched input 'is' expecting ';'.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/func.vhd:32:8: Syntax error: extraneous input 'function' expecting {KW_PACKAGE, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER, ';'}.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/func.vhd:34: Syntax error: extraneous input 'end' expecting {<EOF>, KW_CONTEXT, KW_ENTITY, KW_USE, KW_LIBRARY, KW_PACKAGE, KW_CONFIGURATION, KW_ARCHITECTURE}.
 [  FATAL] : 0
-[ SYNTAX] : 0
+[ SYNTAX] : 5
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -6474,7 +6545,7 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm table.
 [   NOTE] : 0
 Processed 924 tests.
 [  FATAL] : 0
-[ SYNTAX] : 289
-[  ERROR] : 641
+[ SYNTAX] : 327
+[  ERROR] : 674
 [WARNING] : 0
 [   NOTE] : 0
