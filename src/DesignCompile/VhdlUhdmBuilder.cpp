@@ -2981,15 +2981,78 @@ class VhdlUhdmBuilder::Impl {
     return hp;
   }
 
+  // The selections chain[from..] of an external name: an index or a slice
+  // of its last element, a record element as one more element.  Null when
+  // a part is anything else (an attribute, a call).
+  expr* selectExternal(expr* base, const std::vector<VP::NameContext*>& chain,
+                       size_t from, VScope& sc) {
+    hier_path* hp = any_cast<hier_path*>(base);
+    if (hp == nullptr) return nullptr;
+    for (size_t k = from; k < chain.size(); k++) {
+      VP::NameContext* part = chain[k];
+      if (part->name_attribute_part()) {
+        // x'length, x'event: of the name selected so far, and last.
+        VP::Association_listContext* args =
+            (k + 1 < chain.size()) ? chain[k + 1]->association_list() : nullptr;
+        if (k + (args ? 2 : 1) != chain.size()) return nullptr;
+        const typespec* ts =
+            hp->Typespec() ? hp->Typespec()->Actual_typespec() : nullptr;
+        return buildAttribute(
+            idOf(part->name_attribute_part()->attribute_designator()), hp, ts,
+            part, args, sc);
+      }
+      ref_obj* last = any_cast<ref_obj*>(hp->Path_elems()->back());
+      if (part->suffix() && part->suffix()->name_literal()) {
+        ref_obj* r = loc(s.MakeRef_obj(), part);
+        r->VpiName(idOf(part->suffix()));
+        r->VpiParent(hp);
+        hp->Path_elems()->push_back(r);
+      } else if (last && part->name_slice_part()) {
+        range* rg =
+            buildExplicitRange(part->name_slice_part()->explicit_range(), sc);
+        if (rg == nullptr) return nullptr;
+        part_select* ps = loc(s.MakePart_select(), part);
+        ps->VpiName(last->VpiName());
+        ps->Left_range(rg->Left_expr());
+        ps->Right_range(rg->Right_expr());
+        if (ps->Left_range()) ps->Left_range()->VpiParent(ps);
+        if (ps->Right_range()) ps->Right_range()->VpiParent(ps);
+        ps->VpiParent(hp);
+        hp->Path_elems()->back() = ps;
+      } else if (last && part->association_list() &&
+                 part->association_list()->association_element().size() == 1) {
+        expr* idx = buildActual(
+            part->association_list()->association_element(0)->actual_part(),
+            sc);
+        if (idx == nullptr) return nullptr;
+        bit_select* bs = loc(s.MakeBit_select(), part);
+        bs->VpiName(last->VpiName());
+        idx->VpiParent(bs);
+        bs->VpiIndex(idx);
+        bs->VpiParent(hp);
+        hp->Path_elems()->back() = bs;
+      } else {
+        return nullptr;
+      }
+      hp->VpiName(StrCat(hp->VpiName(), lower(part->getText().substr(
+                                            part->name()->getText().size()))));
+      // The subtype indication was the whole object's.
+      hp->Typespec(nullptr);
+    }
+    return hp;
+  }
+
   expr* buildName(VP::NameContext* n, VScope& sc) {
     if (n == nullptr) return nullptr;
     std::vector<VP::NameContext*> chain;
     nameChain(n, chain);
     VP::Name_literalContext* lit = chain[0]->name_literal();
     if (lit == nullptr) {
-      // An external name; a selection of one is not read yet.
-      if (chain.size() == 1 && chain[0]->external_name())
-        return buildExternalName(chain[0]->external_name(), sc);
+      // An external name, and the selections of it.
+      if (chain[0]->external_name())
+        if (expr* x = selectExternal(
+                buildExternalName(chain[0]->external_name(), sc), chain, 1, sc))
+          return x;
       return unsupportedExpr(n);
     }
     if (lit->CHARACTER_LITERAL())
@@ -3010,6 +3073,15 @@ class VhdlUhdmBuilder::Impl {
     if (sy && !sy->alias.empty()) id = sy->alias;
     if (sy && sy->aliasOf != nullptr) {
       if (next == nullptr) return buildName(sy->aliasOf, *sy->aliasScope);
+      if (sy->aliasOf->external_name()) {
+        // A selection of an alias of an external name.
+        if (expr* x =
+                selectExternal(buildExternalName(sy->aliasOf->external_name(),
+                                                 *sy->aliasScope),
+                               chain, i, sc))
+          return x;
+        return unsupportedExpr(n);
+      }
       if (expr* x = aliasSelection(*sy, chain, i, sc)) return x;
       return unsupportedExpr(n);
     }
@@ -3874,6 +3946,20 @@ class VhdlUhdmBuilder::Impl {
     VP::Alias_designatorContext* des = ad->alias_designator();
     std::vector<VP::NameContext*> chain;
     nameChain(ad->name(), chain);
+    if (des->identifier() && chain.size() == 1 && chain[0]->external_name()) {
+      // An alias of an external name: every reference is that name.
+      Sym sy;
+      sy.kind = Sym::Object;
+      sy.ts =
+          buildSubtype(ad->subtype_indication()
+                           ? ad->subtype_indication()
+                           : chain[0]->external_name()->subtype_indication(),
+                       sc);
+      sy.aliasOf = ad->name();
+      sy.aliasScope = &sc;
+      sc.add(idOf(des->identifier()), sy);
+      return;
+    }
     if (des->identifier() == nullptr || chain[0]->name_literal() == nullptr ||
         chain[0]->name_literal()->identifier() == nullptr) {
       unsupported(ad, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
@@ -3883,6 +3969,16 @@ class VhdlUhdmBuilder::Impl {
     std::string id;
     const std::vector<Sym>* syms = nullptr;
     const size_t i = resolveBase(chain, sc, id, syms);
+    if (syms == nullptr && chain.size() == 1 && ad->signature() == nullptr) {
+      // A predefined type under another name.
+      if (typespec* bts = builtinType(id)) {
+        Sym sy;
+        sy.kind = Sym::Type;
+        sy.ts = bts;
+        sc.add(name, sy);
+        return;
+      }
+    }
     if (syms && !syms->empty() && i != chain.size() &&
         syms->front().kind == Sym::Object && syms->front().aliasOf == nullptr) {
       // An alias of a selection of an object: an index, a slice or a record

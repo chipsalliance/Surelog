@@ -2766,6 +2766,45 @@ end architecture;
   EXPECT_GT(bus.errors(), 0u);
 }
 
+TEST(VhdlUhdmBuilder, ExternalNameAliasAndSelection) {
+  // An alias of an external name, and selections of one and of its alias.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity sub is
+end entity;
+architecture rtl of sub is
+  signal s : bit_vector(3 downto 0);
+begin
+end architecture;
+entity top is
+  port (a, b : out bit; c : out bit_vector(1 downto 0);
+        e : out bit_vector(3 downto 0));
+end entity;
+architecture rtl of top is
+  alias byte_t is bit_vector;
+  alias es is << signal u.s : bit_vector(3 downto 0) >>;
+  signal w : byte_t(3 downto 0);
+begin
+  u : entity work.sub;
+  a <= << signal u.s : bit_vector(3 downto 0) >>(0);
+  b <= es(1);
+  c <= es(3 downto 2);
+  e <= es;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  struct Paths : public UhdmListener {
+    std::set<std::string> ext;
+    void enterHier_path(const hier_path* h) override {
+      if (h->VpiExternalName()) ext.insert(std::string(h->VpiName()));
+    }
+  } paths;
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  paths.listenAny(d.get()->TopModules()->at(0));
+  EXPECT_EQ(paths.ext, (std::set<std::string>{"u.s", "u.s(0)", "u.s(1)",
+                                              "u.s(3downto2)"}));
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A type generic is not modelled yet: reported, not dropped silently.
   VhdlDesign d(std::vector<std::string_view>{R"(
