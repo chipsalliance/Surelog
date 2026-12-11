@@ -800,6 +800,10 @@ class VhdlUhdmBuilder::Impl {
     PathId fileId;
   };
   std::map<std::string, std::vector<VunitInfo>> m_vunits;
+  // Every verification unit by its name, for the ones that inherit it, and
+  // the names some unit inherits.
+  std::map<std::string, VunitInfo> m_vunitByName;
+  std::set<std::string> m_inheritedVunits;
   // A PSL property is being built: prev(), rose() ... are its built-in
   // functions, and the formals of its declaration hide what they name.
   bool m_inPsl = false;
@@ -4769,6 +4773,20 @@ class VhdlUhdmBuilder::Impl {
   // elements are the labels in order; `^` (one region up) and `@lib` (a
   // package pathname) are elements of that name, and g(1) a bit_select.
   expr* buildExternalName(VP::External_nameContext* en, VScope& sc) {
+    // << constant @lib.pkg.c : t >>: the object c of a package that is
+    // known here, its body's declarations included, is that object.
+    if (VP::Package_pathnameContext* pk =
+            en->external_pathname()->package_pathname();
+        pk && pk->identifier().size() == 3) {
+      const std::string name = idOf(pk->identifier(2));
+      PackageInfo* p =
+          findPackage(idOf(pk->identifier(0)), idOf(pk->identifier(1)));
+      if (p && !p->building) ensurePackage(*p);
+      const std::vector<Sym>* v = p ? p->scope.own(name) : nullptr;
+      if (v && !v->empty() && v->front().kind == Sym::Object &&
+          v->front().obj != nullptr)
+        return refTo(name, &v->front(), en, p->scope);
+    }
     hier_path* hp = loc(s.MakeHier_path(), en);
     hp->VpiExternalName(true);
     hp->Path_elems(s.MakeAnyVec());
@@ -4820,7 +4838,8 @@ class VhdlUhdmBuilder::Impl {
   expr* selectExternal(expr* base, const std::vector<VP::NameContext*>& chain,
                        size_t from, VScope& sc) {
     hier_path* hp = any_cast<hier_path*>(base);
-    if (hp == nullptr) return nullptr;
+    // An object known here, which only as a whole is what was built.
+    if (hp == nullptr) return from == chain.size() ? base : nullptr;
     for (size_t k = from; k < chain.size(); k++) {
       VP::NameContext* part = chain[k];
       if (part->name_attribute_part()) {
@@ -8799,12 +8818,19 @@ class VhdlUhdmBuilder::Impl {
     std::sort(
         pieces.begin(), pieces.end(),
         [&](const Piece& a, const Piece& b) { return start(a) < start(b); });
+    // The elements of an input vector no piece associates have the value
+    // the port's default gives them, as the pieces left open have.
+    const bool fill = m_defaultBit && vector && bounded && depth == 1;
     int64_t next = 0;
+    bool overlap = false;
     for (const Piece& pc : pieces) {
-      if (start(pc) != next) break;
-      next += std::abs(pc.l - pc.r) + 1;
+      if (fill ? start(pc) < next : start(pc) != next) {
+        overlap = fill;
+        break;
+      }
+      next = start(pc) + std::abs(pc.l - pc.r) + 1;
     }
-    if (next != hi - lo + 1) {
+    if (overlap || (next != hi - lo + 1 && !fill)) {
       // A gap, an overlap, or part of the port left open.
       unsupported(items.front().ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
       return nullptr;
@@ -8814,7 +8840,15 @@ class VhdlUhdmBuilder::Impl {
                                : nullptr;
     operation* cat =
         makeOp(array ? vpiAssignmentPatternOp : vpiConcatOp, items.front().ae);
+    int64_t pos = 0;
+    auto defaults = [&](int64_t upto) {
+      for (; fill && pos < upto; pos++)
+        addOperand(cat, m_defaultBit(left + (left <= right ? pos : -pos),
+                                     items.front().ae));
+    };
     for (const Piece& pc : pieces) {
+      defaults(start(pc));
+      pos = start(pc) + std::abs(pc.l - pc.r) + 1;
       if (!pc.elems.empty()) {
         for (expr* x : pc.elems) addOperand(cat, x);
         continue;
@@ -8828,11 +8862,13 @@ class VhdlUhdmBuilder::Impl {
         expr* x = nullptr;
         if (m_openPiece && array && !pc.slice && elem) {
           x = m_openPiece(const_cast<typespec*>(elem), ae);
-        } else if (m_openPiece && array && elem) {
+        } else if (m_openPiece && array && elem && !m_openPieceIsValue) {
           for (int64_t k = std::abs(pc.l - pc.r); k >= 0; k--) {
             x = m_openPiece(const_cast<typespec*>(elem), ae);
             if (k > 0) addOperand(cat, x);
           }
+        } else if (m_openPiece && vector && m_openPieceIsValue) {
+          x = m_openPiece(nullptr, ae);
         } else if (m_openPiece && vector) {
           x = m_openPiece(
               constrain(const_cast<typespec*>(ts),
@@ -8851,12 +8887,19 @@ class VhdlUhdmBuilder::Impl {
       if (x == nullptr) return nullptr;
       addOperand(cat, x);
     }
+    defaults(hi - lo + 1);
     return cat;
   }
 
   // Makes the net an output's piece left open is connected to; unset where
   // an open piece has no such model (an input, a generic).
   std::function<expr*(typespec*, VP::Association_elementContext*)> m_openPiece;
+  // m_openPiece gives the value of the piece its element selects (of an
+  // input's default) rather than a new net of the type it is given.
+  bool m_openPieceIsValue = false;
+  // The element at an index of the default of the input vector being
+  // associated piece by piece; unset where there is no such default.
+  std::function<expr*(int64_t, Ctx*)> m_defaultBit;
 
   static bool isOpen(VP::Association_elementContext* ae) {
     VP::Actual_partContext* ap = ae->actual_part();
@@ -9325,6 +9368,12 @@ class VhdlUhdmBuilder::Impl {
   // formal: what a port of an unconstrained type is constrained by.
   using PortTypes = std::map<std::string, typespec*>;
   const PortTypes* m_portTypes = nullptr;
+  // The ports the instance being elaborated associates, as a whole, piece
+  // by piece or converted: any other input takes its default.
+  const std::set<std::string>* m_associated = nullptr;
+  // The defaults of the input ports named here, for the instance being
+  // elaborated to take the pieces it leaves open from.
+  std::map<std::string, expr*>* m_pieceDefaults = nullptr;
   PortTypes actualTypes(VP::Association_listContext* al,
                         const std::vector<std::string>& formals, VScope& sc) {
     PortTypes out;
@@ -9625,6 +9674,54 @@ class VhdlUhdmBuilder::Impl {
       highConns[formal] = x;
       conns.emplace_back(formal, x);
     }
+    // An input of the component left unassociated or open has the default
+    // the component declares for it, read where the component is visible.
+    // Where the entity declares the same default, which is the rule, the
+    // instance reads its own: in its scope the generics the default may
+    // name have their values.
+    auto entityDefault = [&](const std::string& formal) -> std::string {
+      if (ent == nullptr || ent->ctx->port_clause() == nullptr) return "";
+      for (VP::Interface_elementContext* ie : ent->ctx->port_clause()
+                                                  ->port_list()
+                                                  ->interface_list()
+                                                  ->interface_element()) {
+        VP::Interface_object_declarationContext* o =
+            ie->interface_declaration()->interface_object_declaration();
+        VP::Interface_signal_declarationContext* sd =
+            o ? o->interface_signal_declaration() : nullptr;
+        if (sd == nullptr || sd->conditional_expression() == nullptr) continue;
+        for (VP::IdentifierContext* id : sd->identifier_list()->identifier())
+          if (idOf(id) == formal)
+            return lower(sd->conditional_expression()->getText());
+      }
+      return "";
+    };
+    if (m_elab && ent && comp && comp->port_clause() && !rebound)
+      for (VP::Interface_elementContext* ie : comp->port_clause()
+                                                  ->port_list()
+                                                  ->interface_list()
+                                                  ->interface_element()) {
+        VP::Interface_object_declarationContext* o =
+            ie->interface_declaration()->interface_object_declaration();
+        VP::Interface_signal_declarationContext* sd =
+            o ? o->interface_signal_declaration() : nullptr;
+        if (sd == nullptr || sd->conditional_expression() == nullptr ||
+            sd->mode_view_indication() ||
+            (sd->signal_mode() && modeDirection(sd->signal_mode()) != vpiInput))
+          continue;
+        for (VP::IdentifierContext* id : sd->identifier_list()->identifier()) {
+          const std::string formal = idOf(id);
+          if (highConns.count(formal) != 0 || partial.count(formal) != 0 ||
+              conv.count(formal) != 0 ||
+              entityDefault(formal) ==
+                  lower(sd->conditional_expression()->getText()))
+            continue;
+          expr* x = buildConditionalExpr(sd->conditional_expression(), sc);
+          if (x == nullptr) continue;
+          highConns[formal] = x;
+          conns.emplace_back(formal, x);
+        }
+      }
     // An unconstrained port associated piece by piece has the index range
     // of its pieces.
     if (m_elab && ent && !bindPorts)
@@ -9817,6 +9914,16 @@ class VhdlUhdmBuilder::Impl {
               : PortTypes();
       m_portTypes = &portTypes;
       m_instConfig = config;
+      std::set<std::string> associated;
+      for (const auto& [formal, x] : highConns) associated.insert(formal);
+      for (const auto& [formal, els] : partial) associated.insert(formal);
+      for (const auto& [formal, fa] : conv) associated.insert(formal);
+      m_associated = &associated;
+      // The ports associated piece by piece: what an input's pieces leave
+      // open, or out, is that piece of the port's default.
+      std::map<std::string, expr*> pieceDefaults;
+      for (const auto& [formal, els] : partial) pieceDefaults[formal] = nullptr;
+      m_pieceDefaults = &pieceDefaults;
       module_inst* child =
           buildModule(*ent, arch, &generics, label, sc.fullName + "." + label);
       m_actualScopes.pop_back();
@@ -9846,15 +9953,67 @@ class VhdlUhdmBuilder::Impl {
             }
             auto pit = partial.find(std::string(p->VpiName()));
             if (pit == partial.end()) continue;
-            if (p->VpiDirection() == vpiOutput)
+            typespec* const pts =
+                p->Typespec() ? p->Typespec()->Actual_typespec() : nullptr;
+            VScope dsc;  // the port's name, for the default's net
+            dsc.parent = &sc;
+            dsc.fullName = sc.fullName;
+            auto dit = pieceDefaults.find(pit->first);
+            if (p->VpiDirection() == vpiOutput) {
               m_openPiece = openNet(pit->first);
-            if (expr* x = partialHighConn(
-                    p->Typespec() ? p->Typespec()->Actual_typespec() : nullptr,
-                    pit->second, sc)) {
+            } else if (p->VpiDirection() == vpiInput && pts &&
+                       dit != pieceDefaults.end() &&
+                       any_cast<constant*>(dit->second)) {
+              // A net of the port's type holding the default, made when
+              // a piece needs it: the piece left open, or not associated
+              // at all, is that piece of it.
+              const std::string name = label + "__" + pit->first + "__default";
+              auto defaultNet = [&, name, dit]() -> any* {
+                if (const Sym* have = dsc.find(pit->first);
+                    have && have->alias == name)
+                  return have->obj;
+                Sym sy;
+                sy.obj = makeNet(name, pts, ci, sc);
+                sy.ts = pts;
+                addNet(cont, sy.obj);
+                sc.add(name, sy);
+                cont_assign* a = loc(s.MakeCont_assign(), ci);
+                expr* lhs = refTo(name, &sy, ci, sc);
+                lhs->VpiParent(a);
+                dit->second->VpiParent(a);
+                a->Lhs(lhs);
+                a->Rhs(dit->second);
+                addContAssign(cont, a);
+                sy.alias = name;
+                dsc.add(pit->first, sy);
+                return sy.obj;
+              };
+              m_openPieceIsValue = true;
+              m_openPiece = [&, defaultNet](
+                                typespec*,
+                                VP::Association_elementContext* ae) -> expr* {
+                defaultNet();
+                return buildName(ae->formal_part()->name(0), dsc);
+              };
+              m_defaultBit = [&, name, defaultNet](int64_t k, Ctx* c) -> expr* {
+                bit_select* bs = loc(s.MakeBit_select(), c);
+                bs->VpiName(name);
+                bs->VpiFullName(sc.fullName + "." + name);
+                bs->Actual_group(defaultNet());
+                expr* x = intConst(k, c);
+                x->VpiParent(bs);
+                bs->VpiIndex(x);
+                bs->VpiConstantSelect(true);
+                return bs;
+              };
+            }
+            if (expr* x = partialHighConn(pts, pit->second, sc)) {
               x->VpiParent(p);
               p->High_conn(x);
             }
             m_openPiece = nullptr;
+            m_openPieceIsValue = false;
+            m_defaultBit = nullptr;
             continue;
           }
           it->second->VpiParent(p);
@@ -10037,6 +10196,46 @@ class VhdlUhdmBuilder::Impl {
         h->port_map_aspect()
             ? actualTypes(h->port_map_aspect()->association_list(), f.ports, sc)
             : PortTypes();
+    std::set<std::string> connected;
+    // A port associated piece by piece: each piece is connected on its own.
+    Partials partial;
+    // Ports whose formal is converted: `f(port) => sig` drives sig with
+    // f(port), the port being an output of the block (LRM 6.5.7.1).
+    Conversions conv;
+    const std::vector<std::pair<std::string, VP::Association_elementContext*>>
+        whole = h->port_map_aspect()
+                    ? associate(h->port_map_aspect()->association_list(),
+                                f.ports, false, &partial, &conv)
+                    : std::vector<std::pair<std::string,
+                                            VP::Association_elementContext*>>();
+    // An inout port, or one of a view whose elements go both ways, is its
+    // actual, not a copy of it (LRM 6.5.6.3: the port and the signal it is
+    // associated with are one net): the port's name is another name of the
+    // signal, as an alias of it is.
+    auto aliasOfActual = [&](const std::string& pname, int dir) {
+      if (dir != vpiInout) return false;
+      for (const auto& [formal, ae] : whole) {
+        if (formal != pname) continue;
+        VP::NameContext* an = actualName(ae);
+        std::vector<VP::NameContext*> chain;
+        if (an) nameChain(an, chain);
+        if (chain.size() != 1 || chain[0]->name_literal() == nullptr ||
+            chain[0]->name_literal()->identifier() == nullptr)
+          return false;
+        const std::string id = idOf(chain[0]->name_literal()->identifier());
+        const Sym* t = sc.find(id);
+        if (t == nullptr || t->kind != Sym::Object || t->obj == nullptr ||
+            t->aliasOf != nullptr)
+          return false;
+        Sym sy = *t;
+        if (sy.alias.empty()) sy.alias = id;
+        sy.portDir = dir;
+        gsc.add(pname, sy);
+        connected.insert(pname);
+        return true;
+      }
+      return false;
+    };
     for (VP::Interface_elementContext* ie :
          p->port_list()->interface_list()->interface_element()) {
       VP::Interface_object_declarationContext* o =
@@ -10066,6 +10265,7 @@ class VhdlUhdmBuilder::Impl {
       typespec* const declNts = nts;
       for (VP::IdentifierContext* id : sd->identifier_list()->identifier()) {
         const std::string pname = idOf(id);
+        if (aliasOfActual(pname, dir)) continue;
         ts = declTs;
         nts = declNts;
         if (auto t = portTypes.find(pname); t != portTypes.end()) {
@@ -10083,40 +10283,83 @@ class VhdlUhdmBuilder::Impl {
       }
     }
     auto connect = [&](const std::string& pname, BlockPort& bp, expr* actual,
-                       Ctx* c) {
+                       Ctx* c, bool inwards = false) {
       expr* inner = refTo(pname, &bp.sym, bp.id, gsc);
       cont_assign* a = loc(s.MakeCont_assign(), c);
-      expr* lhs = bp.dir == vpiInput ? inner : actual;
-      expr* rhs = bp.dir == vpiInput ? actual : inner;
+      inwards = inwards || bp.dir == vpiInput;
+      expr* lhs = inwards ? inner : actual;
+      expr* rhs = inwards ? actual : inner;
       lhs->VpiParent(a);
       rhs->VpiParent(a);
       a->Lhs(lhs);
       a->Rhs(rhs);
       addContAssign(gs, a);
     };
-    std::set<std::string> connected;
-    // A port associated piece by piece: each piece is connected on its own.
-    Partials partial;
-    // Ports whose formal is converted: `f(port) => sig` drives sig with
-    // f(port), the port being an output of the block (LRM 6.5.7.1).
-    Conversions conv;
-    if (h->port_map_aspect())
-      for (auto& [formal, ae] :
-           associate(h->port_map_aspect()->association_list(), f.ports, false,
-                     &partial, &conv)) {
-        auto it = ports.find(formal);
-        if (it == ports.end() || it->second.dir == vpiInout) {
-          // An inout port is its actual, not a copy of it.
-          unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
-          continue;
-        }
-        expr* x = buildActual(ae->actual_part(), sc);
-        if (x == nullptr) continue;  // open
-        connected.insert(formal);
-        connect(formal, it->second, x, ae);
+    for (const auto& [formal, ae] : whole) {
+      if (connected.count(formal) != 0) continue;  // the actual itself
+      auto it = ports.find(formal);
+      if (it == ports.end() || it->second.dir == vpiInout) {
+        // An inout port is its actual, not a copy of it: only a signal
+        // named as a whole is one.
+        unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+        continue;
       }
+      expr* x = buildActual(ae->actual_part(), sc);
+      if (x == nullptr) continue;  // open
+      connected.insert(formal);
+      connect(formal, it->second, x, ae);
+    }
+    // The output port a converted piece is of: f(p(3 downto 0)) => s.
+    auto convertedPieceOf =
+        [&](VP::Association_elementContext* ae) -> std::string {
+      std::vector<VP::NameContext*> chain;
+      nameChain(ae->formal_part()->name(0), chain);
+      if (chain.size() != 2 || chain[1]->association_list() == nullptr)
+        return "";
+      const std::vector<VP::Association_elementContext*> args =
+          chain[1]->association_list()->association_element();
+      VP::Actual_designatorContext* ad =
+          (args.size() == 1 && args[0]->actual_part() &&
+           args[0]->formal_part() == nullptr &&
+           args[0]->actual_part()->name() == nullptr)
+              ? args[0]->actual_part()->actual_designator()
+              : nullptr;
+      VP::NameContext* arg =
+          (ad && ad->expression()) ? bareName(ad->expression()) : nullptr;
+      std::vector<VP::NameContext*> piece;
+      if (arg) nameChain(arg, piece);
+      if (piece.size() < 2 || piece[0]->name_literal() == nullptr ||
+          piece[0]->name_literal()->identifier() == nullptr)
+        return "";
+      const std::string base = idOf(piece[0]->name_literal()->identifier());
+      auto pit = ports.find(base);
+      return (pit != ports.end() && pit->second.dir == vpiOutput) ? base : "";
+    };
     for (const auto& [formal, els] : partial) {
       auto it = ports.find(formal);
+      if (it == ports.end()) {
+        // A piece of an output on its way out through a conversion: the
+        // actual is driven with the conversion of that piece.
+        bool converted = true;
+        for (VP::Association_elementContext* ae : els)
+          converted = converted && !convertedPieceOf(ae).empty();
+        if (converted) {
+          for (VP::Association_elementContext* ae : els) {
+            expr* actual = buildActual(ae->actual_part(), sc);
+            if (actual == nullptr) continue;  // open
+            expr* rhs = buildName(ae->formal_part()->name(0), gsc);
+            if (rhs == nullptr) continue;
+            connected.insert(convertedPieceOf(ae));
+            cont_assign* a = loc(s.MakeCont_assign(), ae);
+            actual->VpiParent(a);
+            rhs->VpiParent(a);
+            a->Lhs(actual);
+            a->Rhs(rhs);
+            addContAssign(gs, a);
+          }
+          continue;
+        }
+      }
       if (it == ports.end() || it->second.dir == vpiInout) {
         unsupported(els.front(), ErrorDefinition::UHDM_UNSUPPORTED_STMT);
         continue;
@@ -10139,13 +10382,19 @@ class VhdlUhdmBuilder::Impl {
     for (const auto& [formal, fa] : conv) {
       const auto& [fn, ae] = fa;
       auto it = ports.find(formal);
-      // Only what the block drives is converted on its way out; an inout
-      // port is its actual, not a copy of it.
-      if (it == ports.end() || it->second.dir != vpiOutput) {
+      // Only what the block drives is converted on its way out.  For an
+      // inout port both parts are converted, as for an instance's: in
+      // `f(port) => g(sig)` the port's value reaches sig through f, and
+      // sig's value reaches the port through g.
+      VP::Actual_partContext* ap = ae->actual_part();
+      const bool inout = it != ports.end() && it->second.dir == vpiInout;
+      if (it == ports.end() || (it->second.dir != vpiOutput && !inout) ||
+          (inout && (ap == nullptr || ap->name() == nullptr))) {
         unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
         continue;
       }
-      expr* actual = buildActual(ae->actual_part(), sc);
+      expr* actual = inout ? buildDesignator(ap->actual_designator(), sc)
+                           : buildActual(ap, sc);
       if (actual == nullptr) continue;  // open
       connected.insert(formal);
       cont_assign* a = loc(s.MakeCont_assign(), ae);
@@ -10156,6 +10405,10 @@ class VhdlUhdmBuilder::Impl {
       a->Lhs(actual);
       a->Rhs(rhs);
       addContAssign(gs, a);
+      if (inout) {
+        if (expr* in = buildActual(ap, sc))
+          connect(formal, it->second, in, ae, true);
+      }
     }
     // An input left open takes its default.
     for (auto& [pname, bp] : ports)
@@ -10171,7 +10424,7 @@ class VhdlUhdmBuilder::Impl {
   // (`next` nexttime, `until_` until_with, `abort` accept_on, `{a; b}`
   // a ##1 b, a strong operator the same operation with VpiOpStrong).
   // What SVA has no operator for is reported, never approximated.
-  enum class PslKind { Assert, Assume, Cover, Other };
+  enum class PslKind { Assert, Assume, Cover, Restrict, Other };
 
   struct PslGuard {
     explicit PslGuard(bool& flag) : m_flag(flag), m_saved(flag) { flag = true; }
@@ -10352,6 +10605,18 @@ class VhdlUhdmBuilder::Impl {
   // negedge c.  A level (`@clk`, `clk'event and clk = '1'`) samples
   // whenever it holds, which no clocking event says.
   expr* buildPslClock(VP::ExpressionContext* e, VScope& sc) {
+    // The parentheses that only group it.
+    for (;;) {
+      VP::Simple_expressionContext* se = e->simple_expression();
+      VP::AggregateContext* ag = (se && se->primary().size() == 1 &&
+                                  !se->DOUBLESTAR() && se->sign() == nullptr)
+                                     ? se->primary(0)->aggregate()
+                                     : nullptr;
+      if (ag == nullptr || ag->element_association().size() != 1 ||
+          ag->element_association(0)->choices())
+        break;
+      e = ag->element_association(0)->expression();
+    }
     std::vector<VP::NameContext*> chain;
     if (VP::NameContext* n = bareName(e)) nameChain(n, chain);
     if (chain.size() == 2 && chain[0]->name_literal() &&
@@ -10370,8 +10635,153 @@ class VhdlUhdmBuilder::Impl {
         }
       }
     }
+    // c'event and c = '1' is the rising edge written out (and c = '0' the
+    // falling one); c'event alone is any change of c, the event `@(c)`.
+    auto eventOf = [&](VP::ExpressionContext* x) -> VP::NameContext* {
+      std::vector<VP::NameContext*> ch;
+      if (VP::NameContext* n = bareName(x)) nameChain(n, ch);
+      if (ch.size() != 2 || ch[0]->name_literal() == nullptr ||
+          ch[1]->name_attribute_part() == nullptr ||
+          idOf(ch[1]->name_attribute_part()->attribute_designator()) != "event")
+        return nullptr;
+      return ch[0];
+    };
+    if (VP::NameContext* c = eventOf(e)) return buildName(c, sc);
+    if (e->expression().size() == 2 && e->logical_operator() &&
+        lower(e->logical_operator()->getText()) == "and") {
+      for (int k = 0; k < 2; k++) {
+        VP::NameContext* c = eventOf(e->expression(k));
+        VP::ExpressionContext* lvl = e->expression(1 - k);
+        if (c == nullptr || lvl->expression().size() != 2 ||
+            lvl->relational_operator() == nullptr ||
+            lvl->relational_operator()->getText() != "=")
+          continue;
+        VP::NameContext* of = bareName(lvl->expression(0));
+        const std::string v = lvl->expression(1)->getText();
+        if (of == nullptr || lower(of->getText()) != lower(c->getText()) ||
+            (v != "'1'" && v != "'0'"))
+          continue;
+        if (expr* x = buildName(c, sc)) {
+          operation* op = makeOp(v == "'1'" ? vpiPosedgeOp : vpiNegedgeOp, e);
+          addOperand(op, x);
+          return op;
+        }
+      }
+    }
     unsupported(e, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
     return nullptr;
+  }
+
+  // The most cycles or occurrences a counting operator is written out for.
+  static constexpr int64_t kMaxPslTerms = 64;
+
+  // The static bounds of a count: lo == hi for a single one.
+  bool pslCountBounds(VP::Psl_countContext* cnt, VScope& sc, int64_t& lo,
+                      int64_t& hi) {
+    if (!evalExpr(cnt->expression(0), sc, lo)) return false;
+    hi = lo;
+    if (cnt->expression().size() > 1 && !evalExpr(cnt->expression(1), sc, hi))
+      return false;
+    return lo >= 0 && hi >= lo && hi - lo < kMaxPslTerms;
+  }
+
+  // The operators that count cycles or occurrences, by what IEEE 1850
+  // defines them as:
+  //   next_a[i to j](p)  p at every one of the cycles i to j from this one:
+  //                      nexttime[i] p and ... and nexttime[j] p
+  //   next_e[i to j](p)  p at one of them: the disjunction
+  //   next_event(b)[k](p)  p at the k-th cycle b holds in, this one counted:
+  //                      b[->k] |-> p, k being 1 when not written
+  //   next_event_a(b)[i to j](p), next_event_e: the conjunction and the
+  //                      disjunction of next_event(b)[k](p)
+  // The strong forms of the next_event family also require those cycles to
+  // come, which no SVA operator adds to the implication: reported, and so
+  // is a count that is not static.
+  any* buildPslNextRange(VP::Psl_propertyContext* p,
+                         VP::Psl_next_operatorContext* n, VScope& sc) {
+    const bool event =
+        n->PSL_NEXT_EVENT() || n->PSL_NEXT_EVENT_A() || n->PSL_NEXT_EVENT_E();
+    if (event && n->EXCL()) return pslUnsupported(p);
+    int64_t lo = 1, hi = 1;
+    if (VP::Psl_countContext* cnt = n->psl_count()) {
+      if (!pslCountBounds(cnt, sc, lo, hi)) return pslUnsupported(p);
+    } else if (n->expression().size() > 1) {
+      if (!evalExpr(n->expression(1), sc, lo)) return pslUnsupported(p);
+      hi = lo;
+    }
+    if (event && lo < 1) return pslUnsupported(p);
+    const bool one = n->PSL_NEXT_E() || n->PSL_NEXT_EVENT_E();
+    any* result = nullptr;
+    for (int64_t k = lo; k <= hi; k++) {
+      any* x = buildPslProp(p->psl_property(0), sc);
+      if (x == nullptr) return nullptr;
+      operation* term = nullptr;
+      if (event) {
+        expr* b = buildExpr(n->expression(0), sc);
+        if (b == nullptr) return pslUnsupported(n);
+        operation* rep = makeOp(vpiGotoRepeatOp, n);
+        addOperand(rep, b);
+        addOperand(rep, intConst(k, n));
+        term = makeOp(vpiOverlapImplyOp, p);
+        addOperand(term, rep);
+      } else {
+        term = makeOp(vpiNexttimeOp, p);
+        term->VpiOpStrong(n->EXCL() != nullptr);
+        addOperand(term, intConst(k, n));
+      }
+      addOperand(term, x);
+      if (result == nullptr) {
+        result = term;
+        continue;
+      }
+      operation* op = makeOp(one ? vpiLogOrOp : vpiLogAndOp, p);
+      addOperand(op, result);
+      addOperand(op, term);
+      result = op;
+    }
+    return result;
+  }
+
+  // a before b, of two conditions: a holds in a cycle before the first one
+  // b holds in, that is b does not hold until a does without it --
+  // (not b) until (a and not b).  a before_ b lets them come together:
+  // (not b) until a.  The strong forms are the strong until.
+  any* buildPslBefore(VP::Psl_propertyContext* p,
+                      VP::Psl_until_operatorContext* u, VScope& sc) {
+    const std::vector<VP::Psl_propertyContext*> sub = p->psl_property();
+    VP::Psl_propertyContext* pa =
+        sub.size() == 2 ? pslUnparen(sub[0]) : nullptr;
+    VP::Psl_propertyContext* pb =
+        sub.size() == 2 ? pslUnparen(sub[1]) : nullptr;
+    std::string id;
+    VP::Association_listContext* al = nullptr;
+    if (pa == nullptr || !pslName(pa) || !pslName(pb) ||
+        pslInstance(pa->expression(), sc, id, al) ||
+        pslInstance(pb->expression(), sc, id, al))
+      return pslUnsupported(p);
+    auto notB = [&]() -> operation* {
+      expr* b = buildExpr(pb->expression(), sc);
+      if (b == nullptr) return nullptr;
+      operation* no = makeOp(vpiNotOp, pb);
+      addOperand(no, b);
+      return no;
+    };
+    operation* lhs = notB();
+    any* rhs = buildExpr(pa->expression(), sc);
+    if (lhs == nullptr || rhs == nullptr) return pslUnsupported(p);
+    if (u->UNDERSCORE() == nullptr) {
+      operation* nb = notB();
+      if (nb == nullptr) return pslUnsupported(p);
+      operation* both = makeOp(vpiLogAndOp, p);
+      addOperand(both, rhs);
+      addOperand(both, nb);
+      rhs = both;
+    }
+    operation* op = makeOp(vpiUntilOp, p);
+    op->VpiOpStrong(u->EXCL() != nullptr);
+    addOperand(op, lhs);
+    addOperand(op, rhs);
+    return op;
   }
 
   // ( property @ clock )
@@ -10405,9 +10815,8 @@ class VhdlUhdmBuilder::Impl {
       return x;
     }
     if (VP::Psl_next_operatorContext* n = p->psl_next_operator()) {
-      // next_a, next_e and the next_event family have no SVA operator.
       if (n->KW_NEXT() == nullptr && n->PSL_EVENTUALLY() == nullptr)
-        return pslUnsupported(p);
+        return buildPslNextRange(p, n, sc);
       expr* count = nullptr;
       if (n->KW_NEXT() && !n->expression().empty()) {
         count = buildExpr(n->expression(0), sc);
@@ -10449,8 +10858,7 @@ class VhdlUhdmBuilder::Impl {
     int type = 0;
     bool strong = false;
     if (VP::Psl_until_operatorContext* u = p->psl_until_operator()) {
-      // `before` has no SVA operator.
-      if (u->PSL_BEFORE()) return pslUnsupported(p);
+      if (u->PSL_BEFORE()) return buildPslBefore(p, u, sc);
       type = u->UNDERSCORE() ? vpiUntilWithOp : vpiUntilOp;
       strong = u->EXCL() != nullptr;
     } else if (p->PSL_SUFFIX_OVERLAP()) {
@@ -10540,23 +10948,23 @@ class VhdlUhdmBuilder::Impl {
         break;
       }
     }
-    // restrict constrains the first cycles only and the _guarantee forms
-    // are an assumption and an assertion at once; an unclocked property
-    // is checked on every simulation cycle.
+    // The _guarantee forms are an assumption and an assertion at once; an
+    // unclocked property is checked on every simulation cycle.
     if (kind == PslKind::Other || clock == nullptr) {
       pslUnsupported(stmt);
       return;
     }
-    // A cover looks for its sequence from every cycle; anything else must
-    // say `always` to hold on every cycle, as an SVA assertion does.
-    if (kind != PslKind::Cover && !pslInvariant(p, sc)) {
-      pslUnsupported(stmt);
-      return;
-    }
+    // A cover looks for its sequence from every cycle; anything else holds
+    // on every cycle only when it says `always`, as an SVA assertion does.
+    // Without it the property is checked once, from the first cycle (what
+    // `restrict {reset; not reset[*]}` is for): one attempt, which is what
+    // a concurrent assertion in an initial procedure makes.
+    const bool once = kind != PslKind::Cover && !pslInvariant(p, sc);
     expr* ck = buildPslClock(clock, *csc);
     if (ck == nullptr) return;
     any* body = nullptr;
-    if (kind != PslKind::Cover && (p->PSL_ALWAYS() || p->PSL_NEVER())) {
+    if (!once && kind != PslKind::Cover &&
+        (p->PSL_ALWAYS() || p->PSL_NEVER())) {
       // The `always` is the assertion's own; `never p` is not p.
       body = buildPslProp(p->psl_property(0), sc);
       if (body && p->PSL_NEVER()) {
@@ -10578,6 +10986,8 @@ class VhdlUhdmBuilder::Impl {
       a = loc(s.MakeAssert_stmt(), stmt);
     } else if (kind == PslKind::Assume) {
       a = loc(s.MakeAssume(), stmt);
+    } else if (kind == PslKind::Restrict) {
+      a = loc(s.MakeRestrict(), stmt);
     } else {
       cover* cv = loc(s.MakeCover(), stmt);
       cv->VpiIsCoverSequence(p->psl_braced_sere() != nullptr ||
@@ -10590,6 +11000,13 @@ class VhdlUhdmBuilder::Impl {
     }
     ps->VpiParent(a);
     a->VpiProperty(ps);
+    if (once) {
+      initial* in = loc(s.MakeInitial(), stmt);
+      a->VpiParent(in);
+      in->Stmt(a);
+      addProcess(cont, in);
+      return;
+    }
     a->VpiParent(cont);
     if (cont->Assertions() == nullptr) cont->Assertions(s.MakeAnyVec());
     cont->Assertions()->push_back(a);
@@ -10608,6 +11025,8 @@ class VhdlUhdmBuilder::Impl {
       kind = PslKind::Assume;
     else if (k->PSL_COVER())
       kind = PslKind::Cover;
+    else if (k->PSL_RESTRICT())
+      kind = PslKind::Restrict;
     buildPslDirective(kind, label, d->psl_clocked_property(), d, sc, cont);
   }
 
@@ -10729,15 +11148,29 @@ class VhdlUhdmBuilder::Impl {
 
   // The items of a verification unit bound to the architecture being
   // built, as if the architecture declared them.
+  // `inherit u;` makes the items of the unit u items of this one (IEEE 1850
+  // 7.2): they are built first, once for the architecture -- u may be
+  // inherited twice, or be bound to the architecture itself.
   template <class C>
-  void buildVunit(const VunitInfo& v, VScope& sc, C* cont) {
+  void buildVunit(const VunitInfo& v, VScope& sc, C* cont,
+                  std::set<const Ctx*>& built) {
+    if (!built.insert(v.ctx).second) return;
     m_file = v.file;
     m_fileId = v.fileId;
     applyContext(v.context, sc);
     for (VP::Psl_vunit_itemContext* it : v.ctx->psl_vunit_item()) {
-      if (it->PSL_INHERIT())
-        pslUnsupported(it);
-      else if (it->block_declarative_item())
+      if (it->PSL_INHERIT()) {
+        for (VP::NameContext* n : it->name()) {
+          auto u = m_vunitByName.find(typeMarkName(n));
+          if (u == m_vunitByName.end()) {
+            pslUnsupported(it);
+            continue;
+          }
+          buildVunit(u->second, sc, cont, built);
+          m_file = v.file;
+          m_fileId = v.fileId;
+        }
+      } else if (it->block_declarative_item())
         buildBlockDeclItem(it->block_declarative_item(), sc, cont);
       else if (it->concurrent_statement())
         buildConcurrent(it->concurrent_statement(), sc, cont);
@@ -11013,6 +11446,10 @@ class VhdlUhdmBuilder::Impl {
     m_portBounds = nullptr;
     const PortTypes* const portTypes = m_portTypes;
     m_portTypes = nullptr;
+    const std::set<std::string>* const associated = m_associated;
+    m_associated = nullptr;
+    std::map<std::string, expr*>* const pieceDefaults = m_pieceDefaults;
+    m_pieceDefaults = nullptr;
     module_inst* m = loc(s.MakeModule_inst(), e.ctx);
     m->VpiName(name);
     m->VpiFullName(fullName);
@@ -11123,6 +11560,25 @@ class VhdlUhdmBuilder::Impl {
           pt->Low_conn(lc);
           pt->VpiParent(m);
           ports->push_back(pt);
+          // An input the instance leaves unassociated or open has the
+          // value of its default expression (LRM 6.5.6.3).
+          if (pieceDefaults && dir == vpiInput &&
+              sd->conditional_expression() && pieceDefaults->count(pname) != 0)
+            (*pieceDefaults)[pname] =
+                buildConditionalExpr(sd->conditional_expression(), sc);
+          if (associated && dir == vpiInput && sd->conditional_expression() &&
+              associated->count(pname) == 0) {
+            if (expr* x =
+                    buildConditionalExpr(sd->conditional_expression(), sc)) {
+              cont_assign* ca = loc(s.MakeCont_assign(), id);
+              expr* lhs = refTo(pname, &sy, id, sc);
+              lhs->VpiParent(ca);
+              x->VpiParent(ca);
+              ca->Lhs(lhs);
+              ca->Rhs(x);
+              addContAssign(m, ca);
+            }
+          }
         }
       }
     }
@@ -11166,9 +11622,11 @@ class VhdlUhdmBuilder::Impl {
       buildRegion(a->ctx->block_declarative_item(),
                   a->ctx->concurrent_statement(), sc, m);
       auto vus = m_vunits.find(e.name);
-      if (vus != m_vunits.end())
+      if (vus != m_vunits.end()) {
+        std::set<const Ctx*> built;
         for (const VunitInfo& v : vus->second)
-          if (v.arch.empty() || v.arch == a->name) buildVunit(v, sc, m);
+          if (v.arch.empty() || v.arch == a->name) buildVunit(v, sc, m, built);
+      }
     }
     if (!m_unitTaskFuncs->empty()) m->Task_funcs(m_unitTaskFuncs);
 
@@ -11624,6 +12082,7 @@ class VhdlUhdmBuilder::Impl {
       ArchInfo info;
     };
     std::vector<PendingArch> archs;
+    std::vector<VunitInfo> unbound;
     for (VhdlParseFile* f : files) {
       auto* df = dynamic_cast<VP::Design_fileContext*>(f->getTree());
       if (df == nullptr) continue;
@@ -11673,20 +12132,28 @@ class VhdlUhdmBuilder::Impl {
             m_contexts[packageKey(library, idOf(cx->identifier(0)))] =
                 cx->context_clause();
           } else if (VP::Verification_unitContext* vu = pu->verification_unit();
-                     vu && vu->KW_VUNIT() && vu->name()) {
+                     vu && vu->KW_VUNIT()) {
             // vunit v (ent) / vunit v (ent(arch)): built with the
-            // architecture it is bound to.
+            // architecture it is bound to.  vunit v: with the units that
+            // inherit it.
             VunitInfo v;
             v.ctx = vu;
             v.context = cc;
             v.file = file;
             v.fileId = f->getFileId();
+            m_vunitByName[idOf(vu->identifier())] = v;
+            for (VP::Psl_vunit_itemContext* it : vu->psl_vunit_item())
+              if (it->PSL_INHERIT())
+                for (VP::NameContext* n : it->name())
+                  m_inheritedVunits.insert(typeMarkName(n));
             std::vector<VP::NameContext*> chain;
-            nameChain(vu->name(), chain);
+            if (vu->name()) nameChain(vu->name(), chain);
             VP::Association_listContext* al =
                 chain.size() == 2 ? chain[1]->association_list() : nullptr;
-            if (chain.size() == 1 ||
-                (al && al->association_element().size() == 1)) {
+            if (vu->name() == nullptr) {
+              unbound.push_back(v);
+            } else if (chain.size() == 1 ||
+                       (al && al->association_element().size() == 1)) {
               if (al) v.arch = lower(al->association_element(0)->getText());
               m_vunits[typeMarkName(chain[0])].push_back(v);
             } else {
@@ -11735,6 +12202,14 @@ class VhdlUhdmBuilder::Impl {
                   [&](const ArchInfo& a) { return a.name == pa.info.name; }),
               v.end());
       v.push_back(pa.info);
+    }
+    // A verification unit bound to nothing and that nothing inherits
+    // checks nothing.
+    for (const VunitInfo& v : unbound) {
+      if (m_inheritedVunits.count(idOf(v.ctx->identifier())) != 0) continue;
+      m_file = v.file;
+      m_fileId = v.fileId;
+      unsupported(v.ctx, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
     }
     // A verification unit of an entity or an architecture that is not
     // there checks nothing.

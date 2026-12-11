@@ -71,7 +71,7 @@ class VhdlErrorListener final : public antlr4::BaseErrorListener {
       const std::string_view token(msg.data() + pos, end - pos);
       if (token.rfind("PSL_", 0) != 0 && token != "KW_DEFAULT" &&
           token != "KW_PROPERTY" && token != "KW_SEQUENCE" &&
-          token != "KW_VUNIT") {
+          token != "KW_VUNIT" && token != "KW_PARAMETER") {
         if (!first) out += ", ";
         out += token;
         first = false;
