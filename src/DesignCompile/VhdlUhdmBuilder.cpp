@@ -12505,7 +12505,12 @@ class VhdlUhdmBuilder::Impl {
   }
 
   any* buildProcCall(VP::Procedure_call_statementContext* pc, VScope& sc) {
-    VP::NameContext* n = pc->procedure_call()->name();
+    return buildProcCall(pc->procedure_call()->name(), pc, sc);
+  }
+
+  // The call `n` -- of a procedure, or of a method of a shared variable --
+  // located at `pc`.
+  any* buildProcCall(VP::NameContext* n, Ctx* pc, VScope& sc) {
     std::vector<VP::NameContext*> chain;
     nameChain(n, chain);
     if (chain[0]->name_literal() == nullptr ||
@@ -17342,6 +17347,216 @@ class VhdlUhdmBuilder::Impl {
     }
   }
 
+  // What `label : [component | entity | configuration] n [maps];` is.  The
+  // name of a component or of a unit is at most a selected name -- no
+  // index, slice or attribute (LRM 11.7.1); `entity e(a)` names the
+  // architecture a in what parses as the actuals of a call.  Without a
+  // keyword and without maps it is as well a concurrent procedure call
+  // (LRM 11.4), which parses the same way: one when the name denotes a
+  // procedure, a method of a shared variable, or nothing and has actuals,
+  // which no unit's name has.  `why` says what a malformed one names.
+  enum class InstShape { Instance, Call, Malformed };
+  InstShape instantiationShape(VP::Component_instantiation_statementContext* ci,
+                               VScope& sc, std::string& why) {
+    VP::Instantiated_unitContext* iu = ci->instantiated_unit();
+    VP::NameContext* n = iu->name();
+    std::vector<VP::NameContext*> chain;
+    nameChain(n, chain);
+    const std::string text = n->getText();
+    const bool keyword = iu->KW_ENTITY() || iu->KW_CONFIGURATION();
+    bool selected = true;
+    for (size_t k = 1; k < chain.size(); k++) {
+      const bool arch = iu->KW_ENTITY() && k + 1 == chain.size() &&
+                        iu->identifier() == nullptr &&
+                        !architectureOf(chain[k], nullptr).empty();
+      if (chain[k]->suffix() == nullptr && !arch) selected = false;
+    }
+    if (keyword) {
+      if (selected) return InstShape::Instance;
+      why = StrCat(iu->KW_ENTITY() ? "entity" : "configuration",
+                   " name expected: \"", text, "\"");
+      return InstShape::Malformed;
+    }
+    const bool maps = ci->generic_map_aspect() || ci->port_map_aspect();
+    if (!maps && iu->KW_COMPONENT() == nullptr &&
+        chain[0]->name_literal() != nullptr &&
+        chain[0]->name_literal()->identifier() != nullptr) {
+      std::string id;
+      const std::vector<Sym>* syms = nullptr;
+      const size_t i = resolveBase(chain, sc, id, syms);
+      bool component = false;
+      bool procedure = false;
+      if (syms)
+        for (const Sym& sy : *syms) {
+          component = component || sy.kind == Sym::Component;
+          procedure =
+              procedure || (sy.kind == Sym::Subprogram && !sy.isFunction);
+        }
+      if (procedure && !component) return InstShape::Call;
+      if (syms && !syms->empty() && syms->front().kind == Sym::Object &&
+          i < chain.size() && protectedOfObject(syms->front().ts))
+        return InstShape::Call;
+      if (component && selected) return InstShape::Instance;
+      if (syms && !syms->empty() && !component) {
+        why = StrCat("\"", text,
+                     "\" does not designate a procedure or a component");
+        return InstShape::Malformed;
+      }
+      if (syms == nullptr && chain.back()->association_list())
+        return InstShape::Call;
+      // lib.pkg: a package.
+      if (syms == nullptr && selected && chain.size() == 2) {
+        std::string library = libraryName(idOf(chain[0]->name_literal()), sc);
+        if (library == "work" && !m_unitLibrary.empty())
+          library = m_unitLibrary;
+        if (m_packages.count(packageKey(library, idOf(chain[1]->suffix())))) {
+          why = StrCat("\"", text,
+                       "\" does not designate a procedure or a component");
+          return InstShape::Malformed;
+        }
+      }
+    }
+    if (selected) return InstShape::Instance;
+    why = StrCat("component name expected: \"", text, "\"");
+    return InstShape::Malformed;
+  }
+
+  // Whether the part `p` of a name that selects in a signal keeps it a
+  // static name (LRM 8.1): an element of a record, or an index or a slice
+  // with static bounds.
+  bool staticNamePart(VP::NameContext* p, VScope& sc) {
+    if (p->suffix()) return true;
+    int64_t v = 0;
+    if (VP::Name_slice_partContext* sl = p->name_slice_part())
+      return sl->explicit_range() &&
+             evalSimple(sl->explicit_range()->simple_expression(0), sc, v) &&
+             evalSimple(sl->explicit_range()->simple_expression(1), sc, v);
+    VP::Association_listContext* al = p->association_list();
+    if (al == nullptr || p->generic_map_aspect()) return false;
+    for (VP::Association_elementContext* ae : al->association_element()) {
+      VP::Actual_designatorContext* ad =
+          ae->actual_part() ? ae->actual_part()->actual_designator() : nullptr;
+      if (ad == nullptr || ae->formal_part() || ae->actual_part()->name() ||
+          ad->expression() == nullptr || !evalExpr(ad->expression(), sc, v))
+        return false;
+    }
+    return true;
+  }
+
+  // The signals `t` reads (LRM 10.2): of a name of a signal, its longest
+  // static prefix and the signals the expressions of its other parts read;
+  // of any other name and of an expression, those of their parts.
+  void signalsRead(antlr4::tree::ParseTree* t, VScope& sc,
+                   std::vector<VP::NameContext*>& out) {
+    VP::NameContext* n = dynamic_cast<VP::NameContext*>(t);
+    // n(x) in an association list: the name n(x) (see actualAsName).
+    if (auto* ap = dynamic_cast<VP::Actual_partContext*>(t); ap && ap->name())
+      n = actualAsName(ap);
+    if (n == nullptr) {
+      for (antlr4::tree::ParseTree* c : t->children) signalsRead(c, sc, out);
+      return;
+    }
+    std::vector<VP::NameContext*> chain;
+    nameChain(n, chain);
+    size_t first = 1;
+    if (chain[0]->name_literal() && chain[0]->name_literal()->identifier()) {
+      std::string id;
+      const std::vector<Sym>* syms = nullptr;
+      const size_t i = resolveBase(chain, sc, id, syms);
+      first = std::max<size_t>(i, 1);
+      if (i > 0 && syms && !syms->empty() &&
+          syms->front().kind == Sym::Object &&
+          any_cast<const nets*>(syms->front().obj) != nullptr) {
+        size_t k = i;
+        while (k < chain.size() && staticNamePart(chain[k], sc)) k++;
+        const std::string key = lower(chain[k - 1]->getText());
+        if (std::none_of(out.begin(), out.end(), [&](VP::NameContext* o) {
+              return lower(o->getText()) == key;
+            }))
+          out.push_back(chain[k - 1]);
+        first = k;
+      }
+    }
+    // The parts past the prefix: their indices, ranges and actuals.
+    for (size_t k = first; k < chain.size(); k++)
+      for (size_t c = 1; c < chain[k]->children.size(); c++)
+        signalsRead(chain[k]->children[c], sc, out);
+  }
+
+  // `[label :] [postponed] n;`, a concurrent procedure call (LRM 11.4): the
+  // process that calls the procedure, then waits on the signals the
+  // actuals of its formals of mode in and inout read.  Built as the
+  // process `process (those signals)` is, which LRM 11.3 makes the same
+  // process; with no such signal its final wait never ends: the procedure
+  // is called once.
+  template <class C>
+  void buildConcurrentCall(VP::NameContext* n, Ctx* at, bool postponed,
+                           VScope& sc, C* cont) {
+    any* call = buildProcCall(n, at, sc);
+    if (call == nullptr) return;
+    const task* callee = nullptr;
+    if (const task_call* tc = any_cast<const task_call*>(call))
+      callee = tc->Task();
+    else if (const method_task_call* mc =
+                 any_cast<const method_task_call*>(call))
+      callee = mc->Task();
+    std::vector<VP::NameContext*> sigs;
+    std::vector<VP::NameContext*> chain;
+    nameChain(n, chain);
+    if (VP::Association_listContext* al = chain.back()->association_list()) {
+      const std::vector<VP::Association_elementContext*> els =
+          al->association_element();
+      for (size_t p = 0; p < els.size(); p++) {
+        VP::Association_elementContext* ae = els[p];
+        VP::Actual_partContext* ap = ae->actual_part();
+        if (ap == nullptr ||
+            (ap->actual_designator() && ap->actual_designator()->KW_OPEN()))
+          continue;
+        // The mode of the formal; of a callee unknown, read as in.
+        int dir = vpiInput;
+        const VectorOfio_decl* ios = callee ? callee->Io_decls() : nullptr;
+        const io_decl* io = nullptr;
+        if (ios && ae->formal_part() == nullptr && p < ios->size()) {
+          io = ios->at(p);
+        } else if (ios && ae->formal_part()) {
+          VP::Formal_partContext* fp = ae->formal_part();
+          for (VP::NameContext* fn : fp->name())
+            for (const io_decl* d : *ios)
+              if (io == nullptr && lower(d->VpiName()) == typeMarkName(fn))
+                io = d;
+        }
+        if (io) dir = io->VpiDirection();
+        if (dir == vpiInput || dir == vpiInout) signalsRead(ap, sc, sigs);
+      }
+    }
+    if (sigs.empty()) {
+      initial* in = loc(s.MakeInitial(), at);
+      if (postponed) in->VhpiIsPostponedP(true);
+      call->VpiParent(in);
+      in->Stmt(call);
+      addProcess(cont, in);
+      return;
+    }
+    always* a = makeAlways(vpiAlways, at);
+    if (postponed) a->VhpiIsPostponedP(true);
+    event_control* ec = loc(s.MakeEvent_control(), at);
+    if (sigs.size() == 1) {
+      expr* x = buildName(sigs[0], sc);
+      if (x) x->VpiParent(ec);
+      ec->VpiCondition(x);
+    } else {
+      operation* op = makeOp(vpiEventOrOp, at);
+      for (VP::NameContext* sn : sigs) addOperand(op, buildName(sn, sc));
+      op->VpiParent(ec);
+      ec->VpiCondition(op);
+    }
+    call->VpiParent(ec);
+    ec->Stmt(call);
+    ec->VpiParent(a);
+    a->Stmt(ec);
+    addProcess(cont, a);
+  }
+
   template <class C>
   void buildConcurrent(VP::Concurrent_statementContext* cs, VScope& sc,
                        C* cont) {
@@ -17352,7 +17567,21 @@ class VhdlUhdmBuilder::Impl {
     }
     if (VP::Component_instantiation_statementContext* ci =
             cs->component_instantiation_statement()) {
-      buildInstance(ci, label, sc, cont);
+      std::string why;
+      switch (instantiationShape(ci, sc, why)) {
+        case InstShape::Call:
+          // `label : p(a, b);` parses as the instance of a component `p`.
+          buildConcurrentCall(ci->instantiated_unit()->name(), ci, false, sc,
+                              cont);
+          break;
+        case InstShape::Malformed:
+          unsupported(ci->instantiated_unit(),
+                      ErrorDefinition::UHDM_WRONG_OBJECT_TYPE, why);
+          break;
+        case InstShape::Instance:
+          buildInstance(ci, label, sc, cont);
+          break;
+      }
       return;
     }
     if (VP::Generate_statementContext* g = cs->generate_statement()) {
@@ -17397,12 +17626,11 @@ class VhdlUhdmBuilder::Impl {
     } else if (c->concurrent_signal_assignment_statement()) {
       buildConcurrentSignalAssign(c->concurrent_signal_assignment_statement(),
                                   sc, cont);
-    } else if (c->concurrent_procedure_call_statement()) {
-      addProcess(cont, combProcess(buildProcCall(
-                                       c->concurrent_procedure_call_statement()
-                                           ->procedure_call_statement(),
-                                       sc),
-                                   c));
+    } else if (VP::Concurrent_procedure_call_statementContext* pc =
+                   c->concurrent_procedure_call_statement()) {
+      buildConcurrentCall(
+          pc->procedure_call_statement()->procedure_call()->name(), c,
+          pc->KW_POSTPONED() != nullptr, sc, cont);
     } else if (c->concurrent_assertion_statement()) {
       buildPslAssert(c->concurrent_assertion_statement(), label, sc, cont);
     } else if (c->psl_directive()) {

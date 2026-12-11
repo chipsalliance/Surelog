@@ -1371,7 +1371,9 @@ Processing: -cd jit -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm fact.vh
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd jit -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ieeewarn.vhd -l ieeewarn.vhd.log
+Processing: -cd jit -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../VhdlLibs/nvc/nvc.map ieeewarn.vhd -l ieeewarn.vhd.log
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/nvc/nvc.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/nvc/nvc.map".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1792,11 +1794,10 @@ Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm insta
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1029.vhd -l issue1029.vhd.log
-[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/issue1029.vhd:15:10: Cannot find a module definition for "p(<<signal.issue1029.s:bit>>)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 1
+[WARNING] : 0
 [   NOTE] : 0
 Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1080.vhd -l issue1080.vhd.log
 [  FATAL] : 0
@@ -1895,11 +1896,10 @@ Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1350.vhd -l issue1350.vhd.log
-[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/issue1350.vhd:34:10: Cannot find a module definition for "proc("00")".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 1
+[WARNING] : 0
 [   NOTE] : 0
 Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue136.vhd -l issue136.vhd.log
 [  FATAL] : 0
@@ -2778,12 +2778,11 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm error
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1535.vhd error13.vhd -l error13.vhd.log
-[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1535.vhd:27:7: Cannot find a module definition for "pack.proc".
-[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1535.vhd:28:8: Cannot find a module definition for "work.pack".
+[ERR:UH0703] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1535.vhd:28:8: "work.pack" does not designate a procedure or a component.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 2
+[  ERROR] : 1
+[WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm error2.vhd -l error2.vhd.log
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/error2.vhd:22:38: Syntax error: no viable alternative at input 'blahblah'.
@@ -2948,12 +2947,12 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm impli
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm instance.vhd -l instance.vhd.log
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/instance.vhd:61:22: Unsupported statement "x".
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/instance.vhd:63:7: Cannot find a module definition for "work.p.c".
-[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/instance.vhd:65:7: Cannot find a module definition for "v(1)".
+[ERR:UH0703] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/instance.vhd:65:7: component name expected: "v(1)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/instance.vhd:71:7: Unsupported statement "configurationsomething;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
-[WARNING] : 2
+[  ERROR] : 3
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm interface.vhd -l interface.vhd.log
 [  FATAL] : 0
@@ -3105,12 +3104,11 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1535.vhd -l issue1535.vhd.log
-[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1535.vhd:27:7: Cannot find a module definition for "pack.proc".
-[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1535.vhd:28:8: Cannot find a module definition for "work.pack".
+[ERR:UH0703] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1535.vhd:28:8: "work.pack" does not designate a procedure or a component.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 2
+[  ERROR] : 1
+[WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1560.vhd -l issue1560.vhd.log
 [  FATAL] : 0
@@ -5489,12 +5487,10 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm copysu
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm cpcall.vhd -l cpcall.vhd.log
-[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/cpcall.vhd:20:8: Cannot find a module definition for "test1(x,y)".
-[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/cpcall.vhd:21:8: Cannot find a module definition for "test2(x,y)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 2
+[WARNING] : 0
 [   NOTE] : 0
 Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ffold.vhd -l ffold.vhd.log
 [  FATAL] : 0
@@ -5861,6 +5857,6 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm table.
 Processed 910 tests.
 [  FATAL] : 0
 [ SYNTAX] : 196
-[  ERROR] : 101
-[WARNING] : 103
+[  ERROR] : 104
+[WARNING] : 94
 [   NOTE] : 0

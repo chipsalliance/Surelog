@@ -35,6 +35,10 @@ keep:
 
     python3 ../../../tests/create_vhdl_batch.py --testsuite <ghdl>/testsuite <dir> ...
 
+A script that analyzes files of its subdirectories into work (gna/issue2626:
+src/SDCard/*.vhd, src/Example_Design/*.vhd, sim/*.vhd) builds one design
+of them: their entries take each other's units as those of one directory.
+
 Without an order for the directory, the file whose name is closest is taken
 (repro2.vhdl uses pkg2.vhdl, not pkg1.vhdl), and a body or an architecture
 goes with the declaration whose file name is closest to its own
@@ -280,7 +284,12 @@ def closest(name, providers):
 
 
 def script_order(script, files):
-  """The files a testsuite.sh names, in order, in groups split by `clean`."""
+  """The files a testsuite.sh names, in order, in groups split by `clean`.
+
+  `files` holds the files of the script's directory by name, and the ones
+  of its subdirectories that the script analyzes into work by their path
+  relative to it (analyze src/SDCard/sdcard_cmd.vhd sim/tb_sdcard.vhd).
+  """
   with open(script, errors='replace') as f:
     text = f.read()
   stems = {}
@@ -291,13 +300,17 @@ def script_order(script, files):
   groups = [[]]
   for line in text.splitlines():
     line = line.split('#', 1)[0]
-    for word in re.findall(r'[\w.+-]+', line):
-      if word == 'clean':
-        groups.append([])
-      elif word in files:
-        groups[-1].append(word)
-      elif by_stem and word in stems:
-        groups[-1].append(stems[word])
+    for path in re.findall(r'[\w./+-]+', line):
+      if path in files:
+        groups[-1].append(path)
+        continue
+      for word in path.split('/'):
+        if word == 'clean':
+          groups.append([])
+        elif word in files:
+          groups[-1].append(word)
+        elif by_stem and word in stems:
+          groups[-1].append(stems[word])
   return [g for g in groups if g]
 
 
@@ -528,15 +541,21 @@ def verilog_modules(path):
           for m in re.findall(r'\b(?:module|primitive)\s+(\w+)', text)}
 
 
-def companions(name, sources, groups, have=()):
+def companions(name, sources, groups, have=(), work=(), external=None):
   """The files to compile before `name`, in order.
 
   `sources` holds the files of the directory by name and, by their relative
   path, those of the other directories of the test.  A file of another
   directory is taken only for a unit named through a library other than
-  work, and for what such a file needs in turn.  `have` names the units
-  the entry has without them: the modules of its Verilog file.
+  work, and for what such a file needs in turn, unless it is in `work`: the
+  files of other directories that the test's script analyzes into work
+  with the directory's own.  `have` names the units the entry has without
+  them: the modules of its Verilog file.  `external` maps the libraries
+  that come from VhdlLibs to the files that supply them: a unit named
+  through one of them (use osvvm.MemoryPkg.all) is taken from there, not
+  from a file of the test that declares a unit of that name in work.
   """
+  external = external or {}
   chosen = []
   seen = {name}
   declared = set(sources[name].declares) | set(have)
@@ -551,8 +570,15 @@ def companions(name, sources, groups, have=()):
   def candidates(cur, unit, table, far):
     found = [f for f in sorted(sources)
              if f not in seen and unit in table(sources[f])]
+    if external:
+      supplied = {f for lib, files in external.items()
+                  if unit in sources[cur].lib_needs.get(lib, ())
+                  for f in files}
+      if supplied & set(found):
+        found = [f for f in found if f in supplied]
     local = [f for f in found
-             if os.path.dirname(f) == os.path.dirname(cur)]
+             if os.path.dirname(f) == os.path.dirname(cur) or
+             (f in work and (cur in work or not os.path.dirname(cur)))]
     if local or not far or not found:
       return local
     return nearest(cur, found)
@@ -619,6 +645,34 @@ def test_root(top, dirpath):
   return os.path.join(top, rel.split(os.sep)[0])
 
 
+def script_groups(top, dirpath, order):
+  """The analysis groups of the script that analyzes the files of
+  `dirpath`, and the files of other directories it analyzes into work with
+  them, by their path relative to `dirpath`.
+
+  The script is the one of the directory itself or, when it has none, of
+  the nearest directory above it in the same test whose script names the
+  files of its subdirectories (gna/issue2626 analyzes src/SDCard/*.vhd,
+  src/Example_Design/*.vhd and sim/*.vhd into one library).
+  """
+  here = dirpath.replace(os.sep, '/')
+  root = test_root(top, dirpath).replace(os.sep, '/')
+  d = here
+  while True:
+    groups = order.get(d)
+    if groups and (d == here or
+                   any(f.startswith(os.path.relpath(here, d) + '/')
+                       for g in groups for f in g)):
+      break
+    if d == root or '/' not in d:
+      return order.get(here, []), set()
+    d = d.rsplit('/', 1)[0]
+  rel = [[os.path.relpath(os.path.join(d, f), here).replace(os.sep, '/')
+          for f in g] for g in groups]
+  work = {f for g in rel for f in g if '/' in f}
+  return rel, work
+
+
 def entries(top, order, libraries=None, external=None):
   """(directory, file, files, maps) of each entry below `top`.
 
@@ -660,6 +714,10 @@ def entries(top, order, libraries=None, external=None):
     vhdl = [n for n in vhdl
             if os.path.join(dirpath, n).replace(os.sep, '/') not in EXCLUDED]
     sources = {n: source(os.path.join(dirpath, n)) for n in vhdl}
+    groups, work = script_groups(top, dirpath, order)
+    for rel in work:
+      if rel not in sources:
+        sources[rel] = source(os.path.normpath(os.path.join(dirpath, rel)))
     if any(sources[n].far_needs for n in vhdl):
       for path in files_of(test_root(top, dirpath)):
         if path.replace(os.sep, '/') in EXCLUDED:
@@ -669,6 +727,7 @@ def entries(top, order, libraries=None, external=None):
           sources[rel] = source(path)
     # The libraries the test names and does not declare the units of:
     # from VhdlLibs.
+    supplied = {}  # the files of each library that comes from VhdlLibs
     if external and any(src.lib_needs for src in sources.values()):
       declared = set()
       for path in files_of(test_root(top, dirpath)):
@@ -676,7 +735,9 @@ def entries(top, order, libraries=None, external=None):
       missing = {lib for src in list(sources.values())
                  for lib, units in src.lib_needs.items() if units - declared}
       for path, src in sorted(external.sources(missing, source).items()):
-        sources[os.path.relpath(path, dirpath).replace(os.sep, '/')] = src
+        rel = os.path.relpath(path, dirpath).replace(os.sep, '/')
+        sources[rel] = src
+        supplied.setdefault(external.files[path][0], set()).add(rel)
     for name in vhdl:
       if sources[name].psl:
         continue
@@ -685,9 +746,8 @@ def entries(top, order, libraries=None, external=None):
       have = set()
       for v in verilog:
         have |= verilog_modules(os.path.join(dirpath, v))
-      files = companions(name, sources,
-                         order.get(dirpath.replace(os.sep, '/'), []),
-                         have) + [name]
+      files = companions(name, sources, groups, have, work,
+                         supplied) + [name]
       maps = set()
       kept = []
       for f in files:
@@ -739,9 +799,12 @@ def main():
         if libs:
           lib_lines.append(rel + ': ' + ' '.join(
               f'{libs[f]}={f}' for f in sorted(libs)))
-        if not vhdl:
+        # The files of its subdirectories the script analyzes into work:
+        # one design across directories (gna/issue2626: src/ and sim/).
+        work = {f for f in below if '/' in f and f not in libs}
+        if not vhdl and not work:
           continue
-        groups = script_order(script, vhdl)
+        groups = script_order(script, vhdl | work)
         if groups:
           lines.append(rel + ': ' + ' | '.join(' '.join(g) for g in groups))
     with open(args.order, 'w', newline='\n') as out:
