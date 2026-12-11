@@ -81,9 +81,10 @@ struct PackageInfo;
 
 // A named entity visible in a declarative region.
 struct Sym {
-  enum Kind { Object, Type, EnumLit, Subprogram, Component, Package };
+  enum Kind { Object, Type, EnumLit, Subprogram, Component, Package, View };
   Kind kind = Object;
-  any* obj = nullptr;      // net, variable, parameter, enum_const, task_func
+  // net, variable, parameter, enum_const, task_func, mode_view
+  any* obj = nullptr;
   typespec* ts = nullptr;  // the object's type, or the type itself
   bool hasValue = false;   // folded value of a constant, generic or genvar
   int64_t value = 0;
@@ -556,6 +557,8 @@ class VhdlUhdmBuilder::Impl {
     class_defn* cd = nullptr;
   };
   std::map<const typespec*, std::unique_ptr<Protected>> m_protected;
+  // The converse of each mode view asked for, and of each converse.
+  std::map<const mode_view*, mode_view*> m_converse;
   // Configuration declarations by name, and the bindings they give an
   // architecture, by "entity(architecture)".
   struct ConfigInfo {
@@ -3724,6 +3727,13 @@ class VhdlUhdmBuilder::Impl {
             ti = vd->interface_type_indication();
           if (ti && ti->subtype_indication())
             mark = typeMarkName(ti->subtype_indication()->type_mark()->name());
+          else if (auto sd = o->interface_signal_declaration();
+                   sd && sd->mode_view_indication() &&
+                   sd->mode_view_indication()->subtype_indication())
+            mark = typeMarkName(sd->mode_view_indication()
+                                    ->subtype_indication()
+                                    ->type_mark()
+                                    ->name());
           else if (auto fd = o->interface_file_declaration())
             mark = typeMarkName(fd->subtype_indication()->type_mark()->name());
         }
@@ -3825,8 +3835,22 @@ class VhdlUhdmBuilder::Impl {
         typespec* ts = nullptr;
         int dir = vpiInput;
         int cls = vpiConstantClass;
+        mode_view* view = nullptr;
         if (auto cd = o->interface_constant_declaration()) {
           ts = buildInterfaceType(cd->interface_type_indication(), sc);
+        } else if (o->interface_signal_declaration() &&
+                   o->interface_signal_declaration()->mode_view_indication()) {
+          // signal p : view v: a signal of the record, each element in its
+          // own mode.
+          view = buildViewIndication(
+              o->interface_signal_declaration()->mode_view_indication(), sc,
+              ts);
+          if (view == nullptr) {
+            unsupported(ie, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+            continue;
+          }
+          dir = viewDirection(view);
+          cls = vpiSignalClass;
         } else if (auto sd = o->interface_signal_declaration()) {
           ts = buildInterfaceType(sd->interface_type_indication(), sc);
           if (sd->signal_mode()) dir = modeDirection(sd->signal_mode());
@@ -3849,6 +3873,7 @@ class VhdlUhdmBuilder::Impl {
           io->VpiName(idOf(id));
           io->VpiDirection(dir);
           io->VpiObjectClass(cls);
+          if (view) io->Mode_view(view);
           if (ts) io->Typespec(refTs(ts, io));
           io->VpiParent(tf);
           ios->push_back(io);
@@ -4104,6 +4129,181 @@ class VhdlUhdmBuilder::Impl {
            al == bl && ar == br;
   }
 
+  // --------------------------------------------------------- mode views
+  // The one direction of a port of this view: the mode its elements share,
+  // inout when they differ.
+  static int viewDirection(const mode_view* mv) {
+    int dir = 0;
+    if (mv->Io_decls())
+      for (const io_decl* io : *mv->Io_decls()) {
+        const int d = io->Mode_view() ? viewDirection(io->Mode_view())
+                                      : io->VpiDirection();
+        if (dir == 0)
+          dir = d;
+        else if (dir != d)
+          return vpiInout;
+      }
+    return dir ? dir : vpiInput;
+  }
+
+  static void addToScope(Serializer& s, any* c, mode_view* mv) {
+    mv->VpiParent(c);
+    if (scope* sp = any_cast<scope*>(c)) {
+      if (sp->Mode_views() == nullptr) sp->Mode_views(s.MakeMode_viewVec());
+      sp->Mode_views()->push_back(mv);
+    }
+  }
+
+  // v'converse (LRM 6.5.2): the view of the other side, in for out and
+  // out for in, and the converse of each nested view.
+  mode_view* converseOf(mode_view* mv) {
+    auto it = m_converse.find(mv);
+    if (it != m_converse.end()) return it->second;
+    mode_view* cv = s.MakeMode_view();
+    cv->VpiFile(mv->VpiFile());
+    cv->VpiLineNo(mv->VpiLineNo());
+    cv->VpiColumnNo(mv->VpiColumnNo());
+    cv->VpiEndLineNo(mv->VpiEndLineNo());
+    cv->VpiEndColumnNo(mv->VpiEndColumnNo());
+    cv->VpiName(std::string(mv->VpiName()) + "'converse");
+    cv->VpiFullName(std::string(mv->VpiFullName()) + "'converse");
+    if (mv->Typespec())
+      cv->Typespec(refTs(mv->Typespec()->Actual_typespec(), cv));
+    m_converse[mv] = cv;
+    m_converse[cv] = mv;
+    VectorOfio_decl* ios = s.MakeIo_declVec();
+    if (mv->Io_decls())
+      for (io_decl* io : *mv->Io_decls()) {
+        io_decl* c = s.MakeIo_decl();
+        c->VpiFile(io->VpiFile());
+        c->VpiLineNo(io->VpiLineNo());
+        c->VpiColumnNo(io->VpiColumnNo());
+        c->VpiEndLineNo(io->VpiEndLineNo());
+        c->VpiEndColumnNo(io->VpiEndColumnNo());
+        c->VpiName(io->VpiName());
+        c->VpiObjectClass(io->VpiObjectClass());
+        if (io->Typespec())
+          c->Typespec(refTs(io->Typespec()->Actual_typespec(), c));
+        int dir = io->VpiDirection();
+        if (io->Mode_view()) {
+          c->Mode_view(converseOf(io->Mode_view()));
+          dir = viewDirection(c->Mode_view());
+        } else if (dir == vpiInput) {
+          dir = vpiOutput;
+        } else if (dir == vpiOutput) {
+          dir = vpiInput;
+        }
+        c->VpiDirection(dir);
+        c->VpiParent(cv);
+        ios->push_back(c);
+      }
+    cv->Io_decls(ios);
+    addToScope(s, const_cast<any*>(mv->VpiParent()), cv);
+    return cv;
+  }
+
+  // The view a name denotes: v, pkg.v, and the converse of either.
+  mode_view* resolveView(VP::NameContext* n, VScope& sc) {
+    if (n == nullptr) return nullptr;
+    bool converse = false;
+    if (VP::Name_attribute_partContext* ap = n->name_attribute_part()) {
+      if (n->name() == nullptr || ap->signature() ||
+          idOf(ap->attribute_designator()) != "converse")
+        return nullptr;
+      converse = true;
+      n = n->name();
+    }
+    std::vector<VP::NameContext*> chain;
+    nameChain(n, chain);
+    if (chain[0]->name_literal() == nullptr ||
+        chain[0]->name_literal()->identifier() == nullptr)
+      return nullptr;
+    std::string id;
+    const std::vector<Sym>* syms = nullptr;
+    if (resolveBase(chain, sc, id, syms) != chain.size() || syms == nullptr)
+      return nullptr;
+    for (const Sym& sy : *syms)
+      if (sy.kind == Sym::View)
+        if (mode_view* mv = any_cast<mode_view*>(sy.obj))
+          return converse ? converseOf(mv) : mv;
+    return nullptr;
+  }
+
+  // view v of rec is a, b : in; c : out; d : view w; end view;
+  void buildModeView(VP::Mode_view_declarationContext* vd, VScope& sc,
+                     any* target) {
+    typespec* ts = buildSubtype(vd->subtype_indication(), sc);
+    const struct_typespec* rec = any_cast<struct_typespec*>(ts);
+    if (rec == nullptr || rec->Members() == nullptr) {
+      unsupported(vd, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+      return;
+    }
+    const std::string name = idOf(vd->identifier(0));
+    mode_view* mv = loc(s.MakeMode_view(), vd);
+    mv->VpiName(name);
+    mv->VpiFullName(sc.fullName + "." + name);
+    mv->Typespec(refTs(ts, mv));
+    VectorOfio_decl* ios = s.MakeIo_declVec();
+    for (VP::Mode_view_element_definitionContext* el :
+         vd->mode_view_element_definition()) {
+      VP::Element_mode_indicationContext* em = el->element_mode_indication();
+      int dir = vpiInput;
+      mode_view* nested = nullptr;
+      if (em->signal_mode()) {
+        dir = modeDirection(em->signal_mode());
+      } else {
+        // An element that is a record, or an array of records, seen
+        // through a view of its own.
+        nested = resolveView(em->name(), sc);
+        if (nested == nullptr) {
+          unsupported(el, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+          return;
+        }
+        dir = viewDirection(nested);
+      }
+      for (VP::IdentifierContext* id : el->identifier_list()->identifier()) {
+        const std::string ename = idOf(id);
+        const typespec_member* member = nullptr;
+        for (const typespec_member* m : *rec->Members())
+          if (m->VpiName() == ename) member = m;
+        if (member == nullptr) {
+          unsupported(el, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+          return;
+        }
+        io_decl* io = loc(s.MakeIo_decl(), id);
+        io->VpiName(ename);
+        io->VpiDirection(dir);
+        io->VpiObjectClass(vpiSignalClass);
+        if (member->Typespec())
+          io->Typespec(refTs(
+              const_cast<typespec*>(member->Typespec()->Actual_typespec()),
+              io));
+        if (nested) io->Mode_view(nested);
+        io->VpiParent(mv);
+        ios->push_back(io);
+      }
+    }
+    mv->Io_decls(ios);
+    addToScope(s, target, mv);
+    Sym sy;
+    sy.kind = Sym::View;
+    sy.obj = mv;
+    sy.ts = ts;
+    sc.add(name, sy);
+  }
+
+  // p : view v [of t], p : view (v) of array_t: the view, and the type of
+  // the port, which is the view's record unless one is written.
+  mode_view* buildViewIndication(VP::Mode_view_indicationContext* mvi,
+                                 VScope& sc, typespec*& ts) {
+    mode_view* mv = resolveView(mvi->name(), sc);
+    if (mv == nullptr) return nullptr;
+    ts = mvi->subtype_indication()
+             ? buildSubtype(mvi->subtype_indication(), sc)
+             : (mv->Typespec() ? mv->Typespec()->Actual_typespec() : nullptr);
+    return ts ? mv : nullptr;
+  }
+
   // alias a [: subtype] is name [signature];
   void buildAlias(VP::Alias_declarationContext* ad, VScope& sc, scope* target) {
     VP::Alias_designatorContext* des = ad->alias_designator();
@@ -4129,6 +4329,18 @@ class VhdlUhdmBuilder::Impl {
       return;
     }
     const std::string name = idOf(des->identifier());
+    if (ad->name()->name_attribute_part() && ad->signature() == nullptr &&
+        ad->subtype_indication() == nullptr) {
+      // alias w is v'converse;  the view of the other side.
+      if (mode_view* mv = resolveView(ad->name(), sc)) {
+        Sym sy;
+        sy.kind = Sym::View;
+        sy.obj = mv;
+        sy.ts = mv->Typespec() ? mv->Typespec()->Actual_typespec() : nullptr;
+        sc.add(name, sy);
+        return;
+      }
+    }
     std::string id;
     const std::vector<Sym>* syms = nullptr;
     const size_t i = resolveBase(chain, sc, id, syms);
@@ -5105,6 +5317,8 @@ class VhdlUhdmBuilder::Impl {
       buildSignalDecl(sd, sc, cont);
     } else if (it->process_declarative_item()) {
       buildProcessDeclItem(it->process_declarative_item(), sc, cont);
+    } else if (it->mode_view_declaration()) {
+      buildModeView(it->mode_view_declaration(), sc, cont);
     } else {
       unsupported(it, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
     }
@@ -6168,14 +6382,25 @@ class VhdlUhdmBuilder::Impl {
           ie->interface_declaration()->interface_object_declaration();
       VP::Interface_signal_declarationContext* sd =
           o ? o->interface_signal_declaration() : nullptr;
-      if (sd == nullptr || sd->mode_view_indication()) {
+      if (sd == nullptr) {
         unsupported(ie, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
         continue;
       }
-      typespec* ts = buildInterfaceType(sd->interface_type_indication(), gsc);
-      typespec* nts = intRangeAsVector(ts, sd->interface_type_indication());
-      const int dir =
-          sd->signal_mode() ? modeDirection(sd->signal_mode()) : vpiInput;
+      typespec* ts = nullptr;
+      typespec* nts = nullptr;
+      int dir = sd->signal_mode() ? modeDirection(sd->signal_mode()) : vpiInput;
+      if (VP::Mode_view_indicationContext* mvi = sd->mode_view_indication()) {
+        const mode_view* view = buildViewIndication(mvi, gsc, ts);
+        if (view == nullptr) {
+          unsupported(ie, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+          continue;
+        }
+        nts = ts;
+        dir = viewDirection(view);
+      } else {
+        ts = buildInterfaceType(sd->interface_type_indication(), gsc);
+        nts = intRangeAsVector(ts, sd->interface_type_indication());
+      }
       for (VP::IdentifierContext* id : sd->identifier_list()->identifier()) {
         const std::string pname = idOf(id);
         any* n = makeNet(pname, nts, id, gsc);
@@ -6297,6 +6522,10 @@ class VhdlUhdmBuilder::Impl {
             o->interface_constant_declaration()->interface_type_indication(),
             sc);
         init = o->interface_constant_declaration()->conditional_expression();
+      } else if (o && o->interface_signal_declaration() &&
+                 o->interface_signal_declaration()->mode_view_indication()) {
+        unsupported(ie, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+        continue;
       } else if (o && o->interface_signal_declaration()) {
         // A generic without a class is a constant.
         ts = buildInterfaceType(
@@ -6389,14 +6618,32 @@ class VhdlUhdmBuilder::Impl {
             ie->interface_declaration()->interface_object_declaration();
         VP::Interface_signal_declarationContext* sd =
             o ? o->interface_signal_declaration() : nullptr;
-        if (sd == nullptr || sd->mode_view_indication()) {
+        if (sd == nullptr) {
           unsupported(ie, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
           continue;
         }
-        typespec* ts = buildInterfaceType(sd->interface_type_indication(), sc);
-        typespec* nts = intRangeAsVector(ts, sd->interface_type_indication());
+        typespec* ts = nullptr;
+        typespec* nts = nullptr;
         int dir = vpiInput;
         int mode = vhpiInMode;
+        // A port of a mode view is one port of the record: its direction
+        // is the one its elements share, inout when they differ.
+        mode_view* view = nullptr;
+        if (VP::Mode_view_indicationContext* mvi = sd->mode_view_indication()) {
+          view = buildViewIndication(mvi, sc, ts);
+          if (view == nullptr) {
+            unsupported(ie, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+            continue;
+          }
+          nts = ts;
+          dir = viewDirection(view);
+          mode = dir == vpiOutput
+                     ? vhpiOutMode
+                     : (dir == vpiInout ? vhpiInoutMode : vhpiInMode);
+        } else {
+          ts = buildInterfaceType(sd->interface_type_indication(), sc);
+          nts = intRangeAsVector(ts, sd->interface_type_indication());
+        }
         if (VP::Signal_modeContext* sm = sd->signal_mode()) {
           dir = modeDirection(sm);
           if (sm->KW_OUT())
@@ -6420,6 +6667,7 @@ class VhdlUhdmBuilder::Impl {
           pt->VpiName(pname);
           pt->VpiDirection(dir);
           pt->VhpiModeP(mode);
+          if (view) pt->Mode_view(view);
           if (nts) pt->Typespec(refTs(nts, pt));
           ref_obj* lc = refTo(pname, &sy, id, sc);
           lc->VpiParent(pt);
@@ -6568,6 +6816,8 @@ class VhdlUhdmBuilder::Impl {
         registerComponent(it->component_declaration(), p.scope);
       else if (it->signal_declaration())
         buildSignalDecl(it->signal_declaration(), p.scope, pk);
+      else if (it->mode_view_declaration())
+        buildModeView(it->mode_view_declaration(), p.scope, pk);
       else
         unsupported(it, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
     }
