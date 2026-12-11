@@ -252,6 +252,12 @@ class CommandLineParser final {
   bool isSVFile(PathId fileId) const;
   // A .vhd / .vhdl source file (any case): parsed as VHDL-2019.
   bool isVhdlFile(PathId fileId) const;
+  // The VHDL conditional analysis identifiers given with -vhdlcond
+  // NAME=VALUE, keyed by lowercase name (LRM 24.2).
+  const std::map<std::string, std::string, std::less<>>&
+  getVhdlCondIdentifiers() const {
+    return m_vhdlCondIdentifiers;
+  }
   bool cleanCache();
 
  private:
@@ -359,6 +365,7 @@ class CommandLineParser final {
   std::set<std::string, std::less<>> m_topLevelModules;
   std::set<std::string, std::less<>> m_blackboxModules;
   std::set<std::string, std::less<>> m_blackboxInstances;
+  std::map<std::string, std::string, std::less<>> m_vhdlCondIdentifiers;
   bool m_sverilog;
   bool m_dumpUhdm;
   bool m_elabUhdm;

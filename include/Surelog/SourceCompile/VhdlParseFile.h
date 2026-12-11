@@ -29,6 +29,8 @@
 #include <Surelog/Common/PathId.h>
 
 #include <cstdint>
+#include <functional>
+#include <map>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -57,7 +59,7 @@ class VhdlParseFile final {
 
   // Reads, lexes and parses the file; syntax errors are reported to the
   // error container as PA_SYNTAX_ERROR.  Returns false if the file cannot be
-  // read or does not parse.
+  // read, does not parse, or an `error directive fails its analysis.
   bool parse();
 
   // The VHDL source character set is ISO/IEC 8859-1 (LRM 15.2), and the IEEE
@@ -65,10 +67,36 @@ class VhdlParseFile final {
   // text that is not valid UTF-8 is converted from 8859-1.
   static std::string toUtf8(const std::string& text);
 
+  // The values of conditional analysis identifiers set by the user
+  // (-vhdlcond NAME=VALUE), keyed by lowercase name.  They come before the
+  // standard ones (LRM 24.2), which they can override.
+  using CondIdentifiers = std::map<std::string, std::string, std::less<>>;
+
+  // A `warning or `error tool directive met in text that is analyzed.
+  struct DirectiveMessage {
+    uint32_t line = 0;    // 1-based
+    uint16_t column = 0;  // 0-based, of the '`'
+    bool error = false;
+    std::string text;  // the string literal, without its quotes
+  };
+
+  // The value of a conditional analysis identifier (any case): the user's,
+  // else the standard one (LRM 24.2), else "".
+  static std::string condIdentifierValue(std::string_view name,
+                                         const CondIdentifiers& user = {});
+
   // Conditional analysis (VHDL-2019, LRM 24.2): `if / `elsif / `else / `end
   // select the text that is analyzed.  The text left out, and the directive
-  // lines themselves, are blanked, so that every line keeps its number.
-  static std::string applyToolDirectives(const std::string& text);
+  // lines themselves, are blanked, so that every line keeps its number.  The
+  // `warning and `error directives of the text analyzed are appended to
+  // `messages`, if given.
+  static std::string applyToolDirectives(
+      const std::string& text, const CondIdentifiers& user = {},
+      std::vector<DirectiveMessage>* messages = nullptr);
+
+  void setCondIdentifiers(const CondIdentifiers& user) {
+    m_condIdentifiers = user;
+  }
 
   PathId getFileId() const { return m_fileId; }
   SymbolTable* getSymbolTable() const { return m_symbolTable; }
@@ -84,7 +112,8 @@ class VhdlParseFile final {
   // The (lowercase) names of the entities the file declares.
   std::vector<std::string> entityNames() const;
 
-  // The parse tree, owned by the parser; nullptr before parse().
+  // The parse tree, owned by the parser; nullptr before parse(), and after
+  // an `error directive failed the analysis.
   antlr4::tree::ParseTree* getTree() const { return m_tree; }
 
  private:
@@ -93,6 +122,7 @@ class VhdlParseFile final {
   ErrorContainer* const m_errors;
   uint32_t m_syntaxErrors = 0;
   std::string m_library = "work";
+  CondIdentifiers m_condIdentifiers;
 
   std::unique_ptr<antlr4::ANTLRInputStream> m_input;
   std::unique_ptr<VhdlLexer> m_lexer;

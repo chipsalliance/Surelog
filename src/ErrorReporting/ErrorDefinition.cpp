@@ -291,6 +291,10 @@ bool ErrorDefinition::init() {
       "Timescale precision less precise than timeunit");
   rec(PA_INTERNAL_ERROR, ERROR, PARSE, "Internal error: %s");
   rec(PA_INTERNAL_WARNING, WARNING, PARSE, "Internal warning: %s");
+  // VHDL-2019 conditional analysis (LRM 24.2): the message of a `warning or
+  // `error tool directive in text that is analyzed.
+  rec(PA_VHDL_WARNING_DIRECTIVE, WARNING, PARSE, "`warning directive: %s");
+  rec(PA_VHDL_ERROR_DIRECTIVE, ERROR, PARSE, "`error directive: %s");
   rec(COMP_COMPILE, INFO, COMP, "Compilation..");
   rec(COMP_COMPILE_PACKAGE, INFO, COMP, "Compile package \"%s\"");
   rec(COMP_COMPILE_CLASS, INFO, COMP, "Compile class \"%s\"");
