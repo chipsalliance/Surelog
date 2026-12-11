@@ -249,8 +249,8 @@ Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issu
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm map1.vhd -l map1.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/map1.vhd:47:12: Unsupported statement "to_bv2(p4)=>to_int(s)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/map1.vhd:46:12: Unsupported statement "to_int(p3)=>to_bv2(i)".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/map1.vhd:47:12: Unsupported statement "to_bv2(p4)=>to_int(s)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 2
@@ -545,11 +545,9 @@ Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm casecm
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm casecmp1.vhd clone1.vhd -l clone1.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/clone1.vhd:16:26: Unsupported statement "42".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/clone1.vhd:17:23: Unsupported statement "open".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm comp2.vhd clone2.vhd -l clone2.vhd.log
@@ -759,10 +757,9 @@ Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1201.vhd -l issue1201.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/issue1201.vhd:44:12: Unsupported statement "input(1to2)=>input(1to2)".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1204.vhd -l issue1204.vhd.log
@@ -827,10 +824,9 @@ Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1638.vhd -l issue1638.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/issue1638.vhd:56:22: Unsupported statement "5".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue17.vhd -l issue17.vhd.log
@@ -949,10 +945,9 @@ Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue4
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue459.vhd -l issue459.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/issue459.vhd:16:14: Unsupported statement "g'length=3".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue514.vhd -l issue514.vhd.log
@@ -2789,10 +2784,9 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm error
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1535.vhd error13.vhd -l error13.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/error13.vhd:20:23: Unsupported statement "xr".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm error2.vhd -l error2.vhd.log
@@ -2956,10 +2950,11 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm impli
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm instance.vhd -l instance.vhd.log
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/instance.vhd:61:22: Unsupported statement "x".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/instance.vhd:71:7: Unsupported statement "configurationsomething;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm interface.vhd -l interface.vhd.log
@@ -3643,11 +3638,10 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm names
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm names6.vhd -l names6.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names6.vhd:81:22: Unsupported statement "x(1)=>'h'".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names6.vhd:53:19: Unsupported statement "x.x=>x".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm osvvm6.vhd -l osvvm6.vhd.log
@@ -4371,17 +4365,13 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm file_an
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm force.vhd -l force.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/force.vhd:12:8: Unsupported statement "s<=forceout1;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/force.vhd:13:8: Unsupported statement "v<=forceout1;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/force.vhd:14:8: Unsupported statement "s<=forceout1.2;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/force.vhd:28:12: Unsupported statement "i<=forcein'0';".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/force.vhd:29:12: Unsupported statement "i<=forceout'1';".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/force.vhd:30:12: Unsupported statement "g<=forcein'0';".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/force.vhd:31:12: Unsupported statement "i<=forceintrue;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/force.vhd:39:8: Unsupported statement "v<=releaseout;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 8
+[  ERROR] : 4
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm foreign1.vhd -l foreign1.vhd.log
@@ -5391,13 +5381,12 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vests1.
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vhdl2008.vhd -l vhdl2008.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/vhdl2008.vhd:84:25: Unsupported data type "p.x'range".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/vhdl2008.vhd:86:25: Unsupported data type "q.x'range".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/vhdl2008.vhd:109:25: Unsupported data type "typet".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/vhdl2008.vhd:124:16: Unsupported statement "io1=>o2".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 4
+[  ERROR] : 3
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vital1.vhd -l vital1.vhd.log
@@ -5567,11 +5556,9 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm func9.
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm genmap.vhd -l genmap.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/genmap.vhd:35:15: Unsupported statement "y(1)=>'1'".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/genmap.vhd:38:22: Unsupported statement "r.y=>3".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm genpack1.vhd -l genpack1.vhd.log
@@ -5912,6 +5899,6 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm table.
 Processed 924 tests.
 [  FATAL] : 0
 [ SYNTAX] : 196
-[  ERROR] : 171
+[  ERROR] : 158
 [WARNING] : 0
 [   NOTE] : 0
