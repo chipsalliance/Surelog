@@ -2877,7 +2877,358 @@ class VhdlUhdmBuilder::Impl {
           idOf(chain[i]->name_attribute_part()->attribute_designator());
       return foldAttribute(attr, ts, v);
     }
+    if (sy == nullptr && id == "boolean" && i + 1 == chain.size() &&
+        chain[i]->association_list() &&
+        chain[i]->association_list()->association_element().size() == 1) {
+      // boolean(x): only a boolean converts to boolean, and is its value.
+      VP::Association_elementContext* ae =
+          chain[i]->association_list()->association_element(0);
+      return ae->formal_part() == nullptr &&
+             evalActualPart(ae->actual_part(), sc, v) && (v == 0 || v == 1);
+    }
+    if (i + 1 == chain.size() && chain[i]->association_list() && sy &&
+        sy->kind == Sym::Subprogram)
+      return evalCall(id, syms, chain.size() == 2, chain[i]->association_list(),
+                      sc, v);
     return false;
+  }
+
+  // ------------------------------------------------- constant functions
+  // A call of a pure function with static arguments is a static expression
+  // when the function computes on integers and booleans only (LRM 9.4.3
+  // makes it globally static): `constant LEVELS : natural := log2ceil(N)`
+  // then decides the generates and the ranges that read LEVELS.  The body
+  // is interpreted from its text; anything the interpreter does not know
+  // leaves the call unfolded, as it was.
+  struct FuncBody {
+    VP::Subprogram_bodyContext* body = nullptr;
+    VP::Interface_listContext* formals = nullptr;
+    VScope* decl = nullptr;  // the region that declares the function
+  };
+  std::map<const any*, FuncBody> m_funcBodies;
+  int m_evalDepth = 0;
+  int64_t m_evalSteps = 0;
+  static constexpr int kMaxEvalDepth = 64;
+  static constexpr int64_t kMaxEvalSteps = 200000;
+
+  // The scalar types the interpreter computes on, and whether `v` is a
+  // value of the one `mark` names.
+  static bool evalTypeHolds(const std::string& mark, int64_t v) {
+    if (mark == "integer") return v >= INT32_MIN && v <= INT32_MAX;
+    if (mark == "natural") return v >= 0 && v <= INT32_MAX;
+    if (mark == "positive") return v >= 1 && v <= INT32_MAX;
+    if (mark == "boolean") return v == 0 || v == 1;
+    return false;
+  }
+  static bool evalTypeKnown(const std::string& mark) {
+    return mark == "integer" || mark == "natural" || mark == "positive" ||
+           mark == "boolean";
+  }
+  // The type a mark of an interpreted function names: one of the predefined
+  // scalar types, by its own name ("" for anything else, a subtype with a
+  // range of its own included).
+  std::string evalMark(VP::Subtype_indicationContext* si,
+                       const VScope& sc) const {
+    if (si == nullptr || si->constraint() || si->resolution_indication())
+      return "";
+    VP::NameContext* n = si->type_mark()->name();
+    if (n->name() != nullptr || n->name_literal() == nullptr) return "";
+    const std::string mark = idOf(n->name_literal());
+    // A declaration of that name hides the predefined type.
+    return (evalTypeKnown(mark) && sc.find(mark) == nullptr) ? mark : "";
+  }
+
+  // Whether the region `decl` is alive: one `sc` is nested in or uses, or a
+  // package's own.
+  bool scopeAlive(const VScope* decl, const VScope& sc) const {
+    for (const VScope* p = &sc; p; p = p->parent) {
+      if (p == decl) return true;
+      for (const PackageInfo* u : p->used)
+        if (&u->scope == decl) return true;
+    }
+    for (const auto& [key, pk] : m_packages)
+      if (&pk.scope == decl) return true;
+    for (const PackageInfo& pk : m_localPackages)
+      if (&pk.scope == decl) return true;
+    return false;
+  }
+
+  bool evalActualPart(VP::Actual_partContext* ap, VScope& sc, int64_t& v) {
+    if (ap == nullptr || ap->name() != nullptr) return false;
+    VP::Actual_designatorContext* ad = ap->actual_designator();
+    if (ad == nullptr || ad->KW_OPEN() || ad->KW_INERTIAL()) return false;
+    if (ad->expression()) return evalExpr(ad->expression(), sc, v);
+    if (VP::Subtype_indicationContext* si = ad->subtype_indication())
+      if (si->constraint() == nullptr && si->resolution_indication() == nullptr)
+        return evalName(si->type_mark()->name(), sc, v);
+    return false;
+  }
+
+  bool evalCall(const std::string& name, const std::vector<Sym>* syms,
+                bool simpleName, VP::Association_listContext* al, VScope& sc,
+                int64_t& v) {
+    const std::vector<VP::Association_elementContext*> args =
+        al->association_element();
+    // The one function of that name and arity visible here.
+    std::vector<const std::vector<Sym>*> sets{syms};
+    if (simpleName)
+      for (const std::vector<Sym>* set : sc.findVisible(name))
+        if (set != syms) sets.push_back(set);
+    const Sym* callee = nullptr;
+    for (const std::vector<Sym>* set : sets)
+      for (const Sym& cand : *set) {
+        if (cand.kind != Sym::Subprogram ||
+            cand.formalNames.size() != args.size())
+          continue;
+        if (callee != nullptr && callee->obj != cand.obj) return false;
+        callee = &cand;
+      }
+    if (callee == nullptr || !callee->isFunction || callee->obj == nullptr ||
+        !callee->hasSignature)
+      return false;
+    const function* fn = any_cast<const function*>(callee->obj);
+    if (fn == nullptr || !fn->VhpiIsPureP()) return false;
+    auto bit = m_funcBodies.find(callee->obj);
+    if (bit == m_funcBodies.end()) return false;
+    const FuncBody fb = bit->second;
+    if (!scopeAlive(fb.decl, sc)) return false;
+    bool declares = false;
+    if (const std::vector<Sym>* own = fb.decl->own(name))
+      for (const Sym& d : *own) declares = declares || d.obj == callee->obj;
+    if (!declares) return false;
+    if (!evalTypeKnown(callee->returnType) ||
+        fb.decl->find(callee->returnType) != nullptr)
+      return false;
+    // The arguments, positional, each a value of its formal's type.
+    VScope fs;
+    fs.parent = fb.decl;
+    fs.fullName = fb.decl->fullName + "." + name;
+    std::map<std::string, std::string> vars;  // variable -> its type
+    for (size_t k = 0; k < args.size(); k++) {
+      const std::string& mark = callee->formalTypes[k];
+      int64_t a;
+      if (args[k]->formal_part() || !evalTypeKnown(mark) ||
+          fb.decl->find(mark) != nullptr ||
+          !evalActualPart(args[k]->actual_part(), sc, a) ||
+          !evalTypeHolds(mark, a))
+        return false;
+      Sym sy;
+      sy.kind = Sym::Object;
+      sy.ts = builtinType(mark);
+      sy.hasValue = true;
+      sy.value = a;
+      fs.add(callee->formalNames[k], sy);
+    }
+    if (fb.formals)
+      for (VP::Interface_elementContext* ie : fb.formals->interface_element()) {
+        // Only constants of mode in: nothing the body may assign.
+        VP::Interface_object_declarationContext* o =
+            ie->interface_declaration()->interface_object_declaration();
+        if (o == nullptr || o->interface_file_declaration() ||
+            o->interface_variable_declaration())
+          return false;
+        if (auto sd = o->interface_signal_declaration();
+            sd && (sd->KW_SIGNAL() || sd->mode_view_indication() ||
+                   (sd->signal_mode() &&
+                    modeDirection(sd->signal_mode()) != vpiInput)))
+          return false;
+      }
+    const bool outer = m_evalDepth == 0;
+    if (outer) m_evalSteps = 0;
+    if (m_evalDepth >= kMaxEvalDepth) return false;
+    m_evalDepth++;
+    bool ok = true;
+    for (VP::Process_declarative_itemContext* it :
+         fb.body->process_declarative_item()) {
+      if (!ok) break;
+      VP::Process_or_package_declarative_itemContext* pi =
+          it->process_or_package_declarative_item();
+      VP::Variable_declarationContext* vd =
+          pi ? pi->variable_declaration() : nullptr;
+      VP::Constant_declarationContext* cd =
+          pi ? pi->constant_declaration() : nullptr;
+      if (vd == nullptr && cd == nullptr) {
+        ok = false;
+        break;
+      }
+      const std::string mark = evalMark(
+          vd ? vd->subtype_indication() : cd->subtype_indication(), fs);
+      VP::Conditional_expressionContext* init =
+          vd ? vd->conditional_expression() : cd->conditional_expression();
+      if (mark.empty() || (vd && vd->KW_SHARED()) ||
+          (init && init->expression().size() != 1) || (cd && !init)) {
+        ok = false;
+        break;
+      }
+      // Without an initial value a variable has the leftmost of its type.
+      int64_t iv = mark == "integer" ? INT32_MIN : mark == "positive" ? 1 : 0;
+      if (init && (!evalExpr(init->expression(0), fs, iv) ||
+                   !evalTypeHolds(mark, iv))) {
+        ok = false;
+        break;
+      }
+      for (VP::IdentifierContext* id :
+           (vd ? vd->identifier_list() : cd->identifier_list())->identifier()) {
+        Sym sy;
+        sy.kind = Sym::Object;
+        sy.ts = builtinType(mark);
+        sy.hasValue = true;
+        sy.value = iv;
+        fs.syms.erase(idOf(id));
+        fs.add(idOf(id), sy);
+        if (vd)
+          vars[idOf(id)] = mark;
+        else
+          vars.erase(idOf(id));
+      }
+    }
+    int64_t result = 0;
+    ok = ok &&
+         evalStmts(fb.body->sequential_statement(), fs, fs, vars, result) ==
+             EvalFlow::Return &&
+         evalTypeHolds(callee->returnType, result);
+    m_evalDepth--;
+    if (ok) v = result;
+    return ok;
+  }
+
+  enum class EvalFlow { Next, Return, Exit, Continue, Fail };
+
+  // Interprets `stmts` in `sc`, a region nested in the function's own
+  // `fs`, whose variables are `vars`.
+  EvalFlow evalStmts(const std::vector<VP::Sequential_statementContext*>& stmts,
+                     VScope& sc, VScope& fs,
+                     const std::map<std::string, std::string>& vars,
+                     int64_t& result) {
+    for (VP::Sequential_statementContext* st : stmts) {
+      if (++m_evalSteps > kMaxEvalSteps) return EvalFlow::Fail;
+      if (st->null_statement()) continue;
+      if (auto rs = st->return_statement()) {
+        VP::Conditional_or_unaffected_expressionContext* ce =
+            rs->conditional_or_unaffected_expression();
+        if (ce == nullptr || ce->expression_or_unaffected().size() != 1 ||
+            !ce->condition().empty() ||
+            ce->expression_or_unaffected(0)->expression() == nullptr ||
+            !evalExpr(ce->expression_or_unaffected(0)->expression(), sc,
+                      result))
+          return EvalFlow::Fail;
+        return EvalFlow::Return;
+      }
+      if (auto va = st->variable_assignment_statement()) {
+        VP::Simple_variable_assignmentContext* sa =
+            va->simple_variable_assignment();
+        VP::NameContext* tn =
+            (sa && sa->target()) ? sa->target()->name() : nullptr;
+        if (tn == nullptr || tn->name() != nullptr ||
+            tn->name_literal() == nullptr ||
+            tn->name_literal()->identifier() == nullptr)
+          return EvalFlow::Fail;
+        const std::string id = idOf(tn->name_literal()->identifier());
+        // The function's own variable, not a loop parameter of that name.
+        for (const VScope* p = &sc; p != &fs; p = p->parent)
+          if (p->own(id)) return EvalFlow::Fail;
+        auto vit = vars.find(id);
+        std::vector<Sym>* own = fs.own(id);
+        int64_t nv;
+        if (vit == vars.end() || own == nullptr ||
+            !evalExpr(sa->expression(), sc, nv) ||
+            !evalTypeHolds(vit->second, nv))
+          return EvalFlow::Fail;
+        own->front().value = nv;
+        continue;
+      }
+      if (auto is = st->if_statement()) {
+        const size_t nc = is->condition().size();
+        const size_t nseq = is->sequence_of_statements().size();
+        size_t taken = nseq;
+        for (size_t k = 0; k < nc && taken == nseq; k++) {
+          int64_t c;
+          if (!evalExpr(is->condition(k)->expression(), sc, c))
+            return EvalFlow::Fail;
+          if (c != 0) taken = k;
+        }
+        if (taken == nseq && nseq > nc) taken = nc;  // else
+        if (taken < nseq) {
+          const EvalFlow f = evalStmts(
+              is->sequence_of_statements(taken)->sequential_statement(), sc, fs,
+              vars, result);
+          if (f != EvalFlow::Next) return f;
+        }
+        continue;
+      }
+      if (auto ls = st->loop_statement()) {
+        VP::Iteration_schemeContext* scheme = ls->iteration_scheme();
+        const std::vector<VP::Sequential_statementContext*> body =
+            ls->sequence_of_statements()->sequential_statement();
+        if (scheme && scheme->parameter_specification()) {
+          VP::Parameter_specificationContext* ps =
+              scheme->parameter_specification();
+          VP::Explicit_rangeContext* er =
+              ps->discrete_range()->range()
+                  ? ps->discrete_range()->range()->explicit_range()
+                  : nullptr;
+          int64_t l, r;
+          if (er == nullptr || !evalSimple(er->simple_expression(0), sc, l) ||
+              !evalSimple(er->simple_expression(1), sc, r))
+            return EvalFlow::Fail;
+          const bool down = er->direction()->KW_DOWNTO() != nullptr;
+          for (int64_t i = l; down ? i >= r : i <= r; down ? i-- : i++) {
+            if (++m_evalSteps > kMaxEvalSteps) return EvalFlow::Fail;
+            VScope lsc;
+            lsc.parent = &sc;
+            lsc.fullName = sc.fullName;
+            Sym sy;
+            sy.kind = Sym::Object;
+            sy.ts = builtinType("integer");
+            sy.hasValue = true;
+            sy.value = i;
+            lsc.add(idOf(ps->identifier()), sy);
+            const EvalFlow f = evalStmts(body, lsc, fs, vars, result);
+            if (f == EvalFlow::Exit) break;
+            if (f == EvalFlow::Return || f == EvalFlow::Fail) return f;
+          }
+          continue;
+        }
+        for (;;) {
+          if (++m_evalSteps > kMaxEvalSteps) return EvalFlow::Fail;
+          if (scheme) {
+            int64_t c;
+            if (!evalExpr(scheme->condition()->expression(), sc, c))
+              return EvalFlow::Fail;
+            if (c == 0) break;
+          }
+          const EvalFlow f = evalStmts(body, sc, fs, vars, result);
+          if (f == EvalFlow::Exit) break;
+          if (f == EvalFlow::Return || f == EvalFlow::Fail) return f;
+        }
+        continue;
+      }
+      if (st->exit_statement() || st->next_statement()) {
+        VP::ConditionContext* when = st->exit_statement()
+                                         ? st->exit_statement()->condition()
+                                         : st->next_statement()->condition();
+        // A label may name an outer loop: not followed here.
+        if (st->exit_statement() ? st->exit_statement()->label() != nullptr
+                                 : st->next_statement()->label() != nullptr)
+          return EvalFlow::Fail;
+        int64_t c = 1;
+        if (when && !evalExpr(when->expression(), sc, c)) return EvalFlow::Fail;
+        if (c != 0)
+          return st->exit_statement() ? EvalFlow::Exit : EvalFlow::Continue;
+        continue;
+      }
+      if (auto as = st->assertion_statement()) {
+        // An assertion that holds does nothing; one that fails may stop
+        // the elaboration, which is not a value.
+        int64_t c;
+        if (!evalExpr(as->assertion()->condition()->expression(), sc, c) ||
+            c == 0)
+          return EvalFlow::Fail;
+        continue;
+      }
+      return EvalFlow::Fail;
+    }
+    return EvalFlow::Next;
   }
 
   // ------------------------------------------------------------ building
@@ -3440,6 +3791,8 @@ class VhdlUhdmBuilder::Impl {
     const std::vector<Actual> actuals = buildActuals(al, sc, fc);
     const Sym* sy = pickSubprogram(syms, actuals, name, sc);
     if (sy) fc->Function(any_cast<function*>(sy->obj));
+    // An alias of a predefined operation: a call of that operation.
+    if (sy && sy->obj == nullptr && !sy->alias.empty()) fc->VpiName(sy->alias);
     fc->Tf_call_args(orderArgs(actuals, sy));
     return fc;
   }
@@ -3667,7 +4020,7 @@ class VhdlUhdmBuilder::Impl {
     const Sym* sy = (syms && !syms->empty()) ? &syms->front() : nullptr;
     VP::NameContext* next = i < chain.size() ? chain[i] : nullptr;
     if (sy == nullptr && next == nullptr) sy = builtinEnumLit(id);
-    if (sy && !sy->alias.empty()) id = sy->alias;
+    if (sy && sy->kind == Sym::Object && !sy->alias.empty()) id = sy->alias;
     if (sy && sy->aliasOf != nullptr) {
       if (next == nullptr) return buildName(sy->aliasOf, *sy->aliasScope);
       if (sy->aliasOf->external_name()) {
@@ -4687,7 +5040,12 @@ class VhdlUhdmBuilder::Impl {
           existing = &sy;
           break;
         }
-        if (sy.formalNames.size() == nformals) sameArity = &sy;
+        // Only a declaration still without its body: a subprogram that
+        // has one is another overload of the same arity.
+        const task_func* had = any_cast<const task_func*>(sy.obj);
+        if (sy.formalNames.size() == nformals &&
+            (had == nullptr || had->Stmt() == nullptr))
+          sameArity = &sy;
       }
     }
     if (existing == nullptr) existing = sameArity;
@@ -4823,6 +5181,8 @@ class VhdlUhdmBuilder::Impl {
         fs.add(idOf(rid), sy);
       }
     }
+    if (body && inst == nullptr && isFunction)
+      m_funcBodies[tf] = {body, formals, &sc};
     if (body)
       buildSubprogramBody(tf, body, fs);
     else if (inst)
@@ -5286,6 +5646,17 @@ class VhdlUhdmBuilder::Impl {
         return;
       }
     }
+    if (ad->name()->name_attribute_part() && ad->signature() == nullptr &&
+        ad->subtype_indication() == nullptr) {
+      // alias elem_t is ram_t'element;  the subtype the attribute denotes.
+      if (typespec* ats = attributeType(ad->name(), sc)) {
+        Sym sy;
+        sy.kind = Sym::Type;
+        sy.ts = ats;
+        sc.add(name, sy);
+        return;
+      }
+    }
     std::string id;
     const std::vector<Sym>* syms = nullptr;
     const size_t i = resolveBase(chain, sc, id, syms);
@@ -5299,12 +5670,85 @@ class VhdlUhdmBuilder::Impl {
         return;
       }
     }
+    if (syms == nullptr && ad->signature() == nullptr &&
+        ad->subtype_indication() == nullptr && i == chain.size() &&
+        chain.size() <= 2) {
+      // alias p is pkg;  alias p is work.pkg;  the package under another
+      // name (LRM 6.6.3: a non-object alias of a design unit).
+      const std::string library =
+          chain.size() == 2 ? idOf(chain[0]->name_literal()->identifier()) : "";
+      if (library.empty() || isLibrary(library)) {
+        if (PackageInfo* p = findPackage(library, id)) {
+          ensurePackage(*p);
+          Sym sy;
+          sy.kind = Sym::Package;
+          sy.pkg = p;
+          sc.add(name, sy);
+          return;
+        }
+      }
+    }
+    if (VP::SignatureContext* sg = ad->signature();
+        sg && i == chain.size() && ad->subtype_indication() == nullptr) {
+      // alias s is to_string [integer return string];  the subprogram of
+      // that name with that profile (LRM 6.6.3).  One nothing declares is
+      // a predefined operation: a call of the alias is a call of it by
+      // name, as a call written with the name itself is.
+      std::vector<VP::Type_markContext*> marks = sg->type_mark();
+      std::string result;
+      if (sg->KW_RETURN() && !marks.empty()) {
+        result = typeMarkName(marks.back()->name());
+        marks.pop_back();
+      }
+      std::vector<const std::vector<Sym>*> sets;
+      if (syms) sets.push_back(syms);
+      if (syms && chain.size() == 1)
+        for (const std::vector<Sym>* set : sc.findVisible(id))
+          if (set != syms) sets.push_back(set);
+      std::vector<Sym> matches;
+      bool other = false;  // the name denotes something else than subprograms
+      for (const std::vector<Sym>* set : sets)
+        for (const Sym& cand : *set) {
+          if (cand.kind != Sym::Subprogram) {
+            other = true;
+            continue;
+          }
+          bool same = cand.hasSignature &&
+                      cand.formalTypes.size() == marks.size() &&
+                      cand.isFunction == !result.empty() &&
+                      family(cand.returnType) == family(result);
+          for (size_t k = 0; same && k < marks.size(); k++)
+            same = family(cand.formalTypes[k]) ==
+                   family(typeMarkName(marks[k]->name()));
+          if (same) matches.push_back(cand);
+        }
+      if (!matches.empty()) {
+        for (const Sym& m : matches) sc.add(name, m);
+        return;
+      }
+      if (!other) {
+        Sym sy;
+        sy.kind = Sym::Subprogram;
+        sy.alias = id;
+        sy.isFunction = !result.empty();
+        sy.hasSignature = true;
+        for (VP::Type_markContext* m : marks) {
+          sy.formalNames.emplace_back();
+          sy.formalTypes.push_back(typeMarkName(m->name()));
+        }
+        sy.returnType = result;
+        sc.add(name, sy);
+        return;
+      }
+    }
     if (syms && !syms->empty() && i != chain.size() &&
-        syms->front().kind == Sym::Object && syms->front().aliasOf == nullptr) {
+        syms->front().kind == Sym::Object) {
       // An alias of a selection of an object: an index, a slice or a record
       // element.  A reference to the whole alias is that selection; its
       // own index range matters only to a selection of the alias, which is
-      // reported where it is written.
+      // reported where it is written.  The object may be an alias itself:
+      // the selection is then read through it.
+      const Sym& base = syms->front();
       bool selection = true;
       for (size_t k = i; k < chain.size(); k++)
         if (chain[k]->name_attribute_part()) selection = false;
@@ -5317,7 +5761,8 @@ class VhdlUhdmBuilder::Impl {
         sy.aliasOf = ad->name();
         sy.aliasScope = &sc;
         if (i + 1 == chain.size() && chain[i]->name_slice_part() &&
-            syms->front().alias.empty()) {
+            base.alias.empty() &&
+            (base.aliasOf == nullptr || base.aliasSlice)) {
           const range* rg = buildExplicitRange(
               chain[i]->name_slice_part()->explicit_range(), sc);
           if (rg && constValue(rg->Left_expr(), sy.aliasTl) &&
@@ -5332,7 +5777,19 @@ class VhdlUhdmBuilder::Impl {
               if (own) sy.aliasAl = l, sy.aliasAr = r;
               sy.aliasSlice = true;
               sy.aliasBase = id;
-              sy.aliasBaseObj = syms->front().obj;
+              sy.aliasBaseObj = base.obj;
+              if (base.aliasSlice) {
+                // A slice of an alias of a slice: of the object that one
+                // is a slice of, at the positions it stands for.
+                const int sa = base.aliasAr >= base.aliasAl ? 1 : -1;
+                const int st = base.aliasTr >= base.aliasTl ? 1 : -1;
+                sy.aliasTl =
+                    base.aliasTl + st * sa * (sy.aliasTl - base.aliasAl);
+                sy.aliasTr =
+                    base.aliasTl + st * sa * (sy.aliasTr - base.aliasAl);
+                sy.aliasBase = base.aliasBase;
+                sy.aliasBaseObj = base.aliasBaseObj;
+              }
             }
           }
         }
@@ -5359,6 +5816,28 @@ class VhdlUhdmBuilder::Impl {
       // The object itself: every reference names it.
       Sym sy = t;
       if (sy.alias.empty()) sy.alias = id;
+      sc.add(name, sy);
+      return;
+    }
+    // The object under other bounds (LRM 6.6.2): an element of the alias
+    // is the element at the same position, counted from the left.
+    if (int64_t tl, tr, al, ar;
+        t.alias.empty() && t.aliasOf == nullptr && chain.size() == 1 &&
+        rangesOf(ts)->size() == 1 && rangesOf(t.ts) &&
+        rangesOf(t.ts)->size() == 1 && rangeBounds(ts, al, ar) &&
+        rangeBounds(t.ts, tl, tr) && std::abs(al - ar) == std::abs(tl - tr)) {
+      Sym sy;
+      sy.kind = Sym::Object;
+      sy.ts = ts;
+      sy.aliasOf = ad->name();
+      sy.aliasScope = &sc;
+      sy.aliasSlice = true;
+      sy.aliasBase = id;
+      sy.aliasBaseObj = t.obj;
+      sy.aliasTl = tl;
+      sy.aliasTr = tr;
+      sy.aliasAl = al;
+      sy.aliasAr = ar;
       sc.add(name, sy);
       return;
     }
@@ -5958,6 +6437,7 @@ class VhdlUhdmBuilder::Impl {
     const std::vector<Actual> actuals = buildActuals(al, sc, tc);
     const Sym* sy = pickSubprogram(syms, actuals, id, sc);
     if (sy) tc->Task(any_cast<task*>(sy->obj));
+    if (sy && sy->obj == nullptr && !sy->alias.empty()) tc->VpiName(sy->alias);
     tc->Tf_call_args(orderArgs(actuals, sy));
     return tc;
   }
@@ -6752,11 +7232,21 @@ class VhdlUhdmBuilder::Impl {
               continue;
             }
           }
-          // A partial association: x(0) => a.
-          if (partial && n->name()->name_literal() &&
-              (n->name_slice_part() || n->association_list() ||
-               (n->suffix() && n->suffix()->name_literal())))
-            (*partial)[idOf(n->name())].push_back(ae);
+          // A partial association: x(0) => a, and deeper in a formal
+          // that is one, x.f(0) => a.
+          std::vector<VP::NameContext*> chain;
+          nameChain(n, chain);
+          bool selects = partial && chain[0]->name_literal() &&
+                         chain[0]->name_literal()->identifier();
+          for (size_t k = 1; selects && k < chain.size(); k++)
+            selects =
+                chain[k]->name_slice_part() || chain[k]->association_list() ||
+                (chain[k]->suffix() && chain[k]->suffix()->name_literal());
+          if (selects && chain.size() > 2)
+            selects = std::find(formals.begin(), formals.end(),
+                                idOf(chain[0])) != formals.end();
+          if (selects)
+            (*partial)[idOf(chain[0])].push_back(ae);
           else
             unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
           continue;
@@ -6786,33 +7276,71 @@ class VhdlUhdmBuilder::Impl {
   expr* partialHighConn(const typespec* ts,
                         const std::vector<VP::Association_elementContext*>& els,
                         VScope& sc) {
-    if (const struct_typespec* st = any_cast<const struct_typespec*>(ts)) {
-      // rec.a => x, rec.b => y: the actuals in the order of the elements.
-      // Every element is associated, each whole and once.
-      std::map<std::string, VP::Association_elementContext*> byField;
-      for (VP::Association_elementContext* ae : els) {
-        VP::NameContext* n = ae->formal_part()->name(0);
-        if (n->suffix() == nullptr ||
-            !byField.emplace(idOf(n->suffix()), ae).second) {
-          unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
-          return nullptr;
-        }
-      }
-      if (st->Members() == nullptr || st->Members()->size() != byField.size()) {
-        unsupported(els.front(), ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+    std::vector<PartialItem> items;
+    for (VP::Association_elementContext* ae : els) {
+      PartialItem it;
+      it.ae = ae;
+      nameChain(ae->formal_part()->name(0), it.chain);
+      items.push_back(std::move(it));
+    }
+    return partialConn(ts, items, 1, sc);
+  }
+
+  // A piece of an individual association: its formal, as the chain of the
+  // selections it makes in the port (`v`, `.adr`, `(3 downto 2)`).
+  struct PartialItem {
+    std::vector<VP::NameContext*> chain;
+    VP::Association_elementContext* ae = nullptr;
+  };
+
+  // The value the pieces `items` give the subelement of type `ts` their
+  // formals select with the first `depth` parts of their chains.  A formal
+  // may select deeper than one level (`v.adr(3 downto 2) => a`, `m(1)(0) =>
+  // b`): the pieces of one element or index are assembled first, then the
+  // elements.
+  expr* partialConn(const typespec* ts, const std::vector<PartialItem>& items,
+                    size_t depth, VScope& sc) {
+    if (items.size() == 1 && items[0].chain.size() == depth) {
+      // The subelement as a whole.
+      expr* x = buildActual(items[0].ae->actual_part(), sc);
+      if (x == nullptr)  // open
+        unsupported(items[0].ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+      return x;
+    }
+    for (const PartialItem& it : items) {
+      if (it.chain.size() <= depth) {
+        // A subelement associated as a whole and in pieces.
+        unsupported(it.ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
         return nullptr;
       }
-      operation* cat = makeOp(vpiConcatOp, els.front());
-      for (const typespec_member* m : *st->Members()) {
-        auto it = byField.find(lower(m->VpiName()));
-        expr* x = it == byField.end()
-                      ? nullptr
-                      : buildActual(it->second->actual_part(), sc);
-        if (x == nullptr) {  // not an element, or open
-          unsupported(it == byField.end() ? els.front() : it->second,
-                      ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+    }
+    if (const struct_typespec* st = any_cast<const struct_typespec*>(ts)) {
+      // rec.a => x, rec.b => y: the actuals in the order of the elements.
+      // Every element is associated, each once or piece by piece.
+      std::map<std::string, std::vector<PartialItem>> byField;
+      for (const PartialItem& it : items) {
+        VP::NameContext* n = it.chain[depth];
+        if (n->suffix() == nullptr) {
+          unsupported(it.ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
           return nullptr;
         }
+        byField[idOf(n->suffix())].push_back(it);
+      }
+      if (st->Members() == nullptr || st->Members()->size() != byField.size()) {
+        unsupported(items.front().ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+        return nullptr;
+      }
+      operation* cat = makeOp(vpiConcatOp, items.front().ae);
+      for (const typespec_member* m : *st->Members()) {
+        auto it = byField.find(lower(m->VpiName()));
+        if (it == byField.end()) {  // not an element
+          unsupported(items.front().ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+          return nullptr;
+        }
+        expr* x = partialConn(
+            m->Typespec() ? m->Typespec()->Actual_typespec() : nullptr,
+            it->second, depth + 1, sc);
+        if (x == nullptr) return nullptr;
         addOperand(cat, x);
       }
       return cat;
@@ -6820,32 +7348,36 @@ class VhdlUhdmBuilder::Impl {
     int64_t left = 0, right = 0;
     const bool vector = ts && (any_cast<const logic_typespec*>(ts) ||
                                any_cast<const bit_typespec*>(ts));
-    const bool array = any_cast<const array_typespec*>(ts) != nullptr;
+    const array_typespec* at = any_cast<const array_typespec*>(ts);
+    const bool array = at != nullptr;
     const VectorOfrange* rs = rangesOf(ts);
     const bool bounded = rs && !rs->empty();
     if ((!vector && !array) || (bounded && rs->size() != 1) ||
         (bounded && !rangeBounds(ts, left, right))) {
-      unsupported(els.front(), ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+      unsupported(items.front().ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
       return nullptr;
     }
     struct Piece {
       int64_t l, r;
-      VP::Association_elementContext* ae;
+      std::vector<PartialItem> items;
     };
     std::vector<Piece> pieces;
-    for (VP::Association_elementContext* ae : els) {
-      VP::NameContext* n = ae->formal_part()->name(0);
+    for (const PartialItem& it : items) {
+      VP::NameContext* n = it.chain[depth];
+      const bool deeper = it.chain.size() > depth + 1;
       int64_t l = 0, r = 0;
       bool ok = false;
       if (n->suffix()) {
         // An element of something that is no record.
       } else if (VP::Name_slice_partContext* sl = n->name_slice_part()) {
-        // A slice of an array of elements is an array, not an element.
-        const range* rg =
-            array ? nullptr : buildExplicitRange(sl->explicit_range(), sc);
+        // A slice of an array of elements is an array, not an element; and
+        // nothing selects in a slice.
+        const range* rg = (array || deeper)
+                              ? nullptr
+                              : buildExplicitRange(sl->explicit_range(), sc);
         ok = rg && constValue(rg->Left_expr(), l) &&
              constValue(rg->Right_expr(), r) && (bounded || l <= r);
-      } else {
+      } else if (n->association_list()) {
         const std::vector<VP::Association_elementContext*> idx =
             n->association_list()->association_element();
         VP::Actual_designatorContext* ad =
@@ -6854,14 +7386,26 @@ class VhdlUhdmBuilder::Impl {
              idx[0]->actual_part()->name() == nullptr)
                 ? idx[0]->actual_part()->actual_designator()
                 : nullptr;
-        ok = ad && ad->expression() && evalExpr(ad->expression(), sc, l);
+        // Only an element of an array has subelements of its own.
+        ok = ad && ad->expression() && evalExpr(ad->expression(), sc, l) &&
+             (!deeper || array);
         r = l;
       }
       if (!ok) {
-        unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+        unsupported(it.ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
         return nullptr;
       }
-      pieces.push_back({l, r, ae});
+      // The pieces of one element go together.
+      Piece* same = nullptr;
+      if (deeper)
+        for (Piece& pc : pieces)
+          if (pc.l == l && pc.r == r &&
+              pc.items.front().chain.size() > depth + 1)
+            same = &pc;
+      if (same)
+        same->items.push_back(it);
+      else
+        pieces.push_back({l, r, {it}});
     }
     if (!bounded) {
       left = right = pieces.front().l;
@@ -6873,7 +7417,8 @@ class VhdlUhdmBuilder::Impl {
     const int64_t lo = std::min(left, right), hi = std::max(left, right);
     for (const Piece& pc : pieces) {
       if (std::min(pc.l, pc.r) < lo || std::max(pc.l, pc.r) > hi) {
-        unsupported(pc.ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+        unsupported(pc.items.front().ae,
+                    ErrorDefinition::UHDM_UNSUPPORTED_STMT);
         return nullptr;
       }
     }
@@ -6891,17 +7436,17 @@ class VhdlUhdmBuilder::Impl {
     }
     if (next != hi - lo + 1) {
       // A gap, an overlap, or part of the port left open.
-      unsupported(els.front(), ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+      unsupported(items.front().ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
       return nullptr;
     }
+    const typespec* elem = (at && at->Elem_typespec())
+                               ? at->Elem_typespec()->Actual_typespec()
+                               : nullptr;
     operation* cat =
-        makeOp(array ? vpiAssignmentPatternOp : vpiConcatOp, els.front());
+        makeOp(array ? vpiAssignmentPatternOp : vpiConcatOp, items.front().ae);
     for (const Piece& pc : pieces) {
-      expr* x = buildActual(pc.ae->actual_part(), sc);
-      if (x == nullptr) {  // open
-        unsupported(pc.ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
-        return nullptr;
-      }
+      expr* x = partialConn(elem, pc.items, depth + 1, sc);
+      if (x == nullptr) return nullptr;
       addOperand(cat, x);
     }
     return cat;
