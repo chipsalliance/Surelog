@@ -132,6 +132,8 @@ struct VScope {
     std::vector<std::string> labels;  // empty: `all` or `others`
     std::string comp;
     VhdlParser::Binding_indicationContext* bi = nullptr;
+    // From a configuration declaration: after the region's own.
+    bool fromConfig = false;
   };
   std::vector<Binding> bindings;
   std::vector<PackageInfo*> used;  // use <pkg>.all
@@ -543,6 +545,14 @@ class VhdlUhdmBuilder::Impl {
   // `type t;`: the incomplete types, and the access types waiting for one.
   // The signals of kind `bus`: a guarded assignment disconnects its driver.
   std::set<const any*> m_busSignals;
+  // Configuration declarations by name, and the bindings they give an
+  // architecture, by "entity(architecture)".
+  struct ConfigInfo {
+    std::string entity;
+    std::string arch;
+  };
+  std::map<std::string, ConfigInfo> m_configs;
+  std::map<std::string, std::vector<VScope::Binding>> m_archBindings;
   // The depth of the instance being elaborated, and its limit.
   static constexpr int kMaxInstDepth = 256;
   int m_instDepth = 0;
@@ -4969,17 +4979,20 @@ class VhdlUhdmBuilder::Impl {
                                             const std::string& label,
                                             const std::string& comp) {
     for (const VScope* p = &sc; p != nullptr; p = p->parent) {
-      const VScope::Binding* any = nullptr;
-      for (const VScope::Binding& b : p->bindings) {
-        if (b.comp != comp) continue;
-        if (b.labels.empty()) {
-          if (any == nullptr) any = &b;
-        } else if (std::find(b.labels.begin(), b.labels.end(), label) !=
-                   b.labels.end()) {
-          return &b;
+      // The region's own specifications, then a configuration's.
+      for (const bool fromConfig : {false, true}) {
+        const VScope::Binding* any = nullptr;
+        for (const VScope::Binding& b : p->bindings) {
+          if (b.comp != comp || b.fromConfig != fromConfig) continue;
+          if (b.labels.empty()) {
+            if (any == nullptr) any = &b;
+          } else if (std::find(b.labels.begin(), b.labels.end(), label) !=
+                     b.labels.end()) {
+            return &b;
+          }
         }
+        if (any) return any;
       }
-      if (any) return any;
     }
     return nullptr;
   }
@@ -5590,16 +5603,22 @@ class VhdlUhdmBuilder::Impl {
   void buildInstance(VP::Component_instantiation_statementContext* ci,
                      const std::string& label, VScope& sc, C* cont) {
     VP::Instantiated_unitContext* iu = ci->instantiated_unit();
-    if (iu->KW_CONFIGURATION()) {
-      unsupported(ci, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
-      return;
-    }
     std::string unitName = typeMarkName(iu->name());
     std::string archName = iu->identifier() ? idOf(iu->identifier()) : "";
+    if (iu->KW_CONFIGURATION()) {
+      // The entity and the architecture the configuration is of.
+      auto cit = m_configs.find(unitName);
+      if (cit == m_configs.end()) {
+        unsupported(ci, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+        return;
+      }
+      unitName = cit->second.entity;
+      archName = cit->second.arch;
+    }
     VP::Component_declarationContext* comp = nullptr;
     VP::Generic_map_aspectContext* bindGenerics = nullptr;
     VP::Port_map_aspectContext* bindPorts = nullptr;
-    if (!iu->KW_ENTITY()) {
+    if (!iu->KW_ENTITY() && !iu->KW_CONFIGURATION()) {
       if (const std::vector<Sym>* syms = sc.findAll(unitName))
         for (const Sym& sy : *syms)
           if (sy.kind == Sym::Component) comp = sy.comp;
@@ -5610,12 +5629,16 @@ class VhdlUhdmBuilder::Impl {
         if (ea && ea->KW_OPEN()) return;  // unbound: no instance
         // A binding to a configuration is not read: report, not the
         // default binding.
-        if (ea && ea->KW_CONFIGURATION()) {
-          unsupported(b->bi, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
-          return;
-        }
         // Without an entity aspect, the default binding and these maps.
-        if (ea) {
+        if (ea && ea->KW_CONFIGURATION()) {
+          auto cit = m_configs.find(typeMarkName(ea->name()));
+          if (cit == m_configs.end()) {
+            unsupported(b->bi, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+            return;
+          }
+          unitName = cit->second.entity;
+          archName = cit->second.arch;
+        } else if (ea) {
           unitName = typeMarkName(ea->name());
           archName = ea->identifier() ? idOf(ea->identifier()) : "";
         }
@@ -6186,9 +6209,15 @@ class VhdlUhdmBuilder::Impl {
     for (VP::Entity_declarative_itemContext* it :
          e.ctx->entity_declarative_item())
       buildEntityDeclItem(it, sc, m);
-    if (a)
+    if (a) {
+      // The bindings a configuration declares for this architecture.
+      auto cb = m_archBindings.find(e.name + "(" + a->name + ")");
+      if (cb != m_archBindings.end())
+        sc.bindings.insert(sc.bindings.end(), cb->second.begin(),
+                           cb->second.end());
       buildRegion(a->ctx->block_declarative_item(),
                   a->ctx->concurrent_statement(), sc, m);
+    }
     if (!m_unitTaskFuncs->empty()) m->Task_funcs(m_unitTaskFuncs);
 
     m_file = savedFile;
@@ -6341,6 +6370,59 @@ class VhdlUhdmBuilder::Impl {
   }
 
   // ------------------------------------------------------------ discovery
+  // The component configurations of a block configuration, those of its
+  // nested blocks and generates included: the bindings of one architecture.
+  // False when an item is not read.
+  bool configBindings(VP::Block_configurationContext* bc,
+                      std::vector<VScope::Binding>& out) {
+    for (VP::Configuration_itemContext* it : bc->configuration_item()) {
+      if (VP::Block_configurationContext* nb = it->block_configuration()) {
+        if (!configBindings(nb, out)) return false;
+        continue;
+      }
+      VP::Component_configurationContext* cc = it->component_configuration();
+      // The configuration of the bound entity's own architecture, and a
+      // verification unit, are not read.
+      if (cc == nullptr || !cc->verification_unit_binding_indication().empty())
+        return false;
+      if (cc->block_configuration() &&
+          !cc->block_configuration()->configuration_item().empty())
+        return false;
+      if (cc->binding_indication() == nullptr) continue;
+      VScope::Binding b;
+      b.fromConfig = true;
+      b.bi = cc->binding_indication();
+      b.comp = typeMarkName(cc->component_specification()->name());
+      for (VP::LabelContext* l :
+           cc->component_specification()->instantiation_list()->label())
+        b.labels.push_back(lower(l->getText()));
+      out.push_back(b);
+    }
+    return true;
+  }
+
+  // configuration c of e is for a ... end for; end;  names an entity and
+  // one of its architectures, and binds the component instances of that
+  // architecture.  The bindings hold wherever the architecture is
+  // elaborated, so only one configuration may give an architecture some.
+  void registerConfiguration(VP::Configuration_declarationContext* cd) {
+    VP::Block_configurationContext* bc = cd->block_configuration();
+    ConfigInfo ci;
+    ci.entity = typeMarkName(cd->name());
+    ci.arch = lower(bc->block_specification()->label()->getText());
+    std::vector<VScope::Binding> bindings;
+    const std::string key = ci.entity + "(" + ci.arch + ")";
+    if (!cd->verification_unit_binding_indication().empty() ||
+        bc->block_specification()->generate_specification() ||
+        !configBindings(bc, bindings) ||
+        (!bindings.empty() && m_archBindings.count(key))) {
+      unsupported(cd, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+      return;
+    }
+    if (!bindings.empty()) m_archBindings[key] = bindings;
+    m_configs[idOf(cd->identifier(0))] = ci;
+  }
+
   // The entities the configuration specifications of a declarative part
   // bind: instantiated under a component's name.
   static void collectBound(
@@ -6355,9 +6437,15 @@ class VhdlUhdmBuilder::Impl {
         bi = s1->binding_indication();
       else if (auto s2 = cf->compound_configuration_specification())
         bi = s2->binding_indication();
-      if (bi && bi->entity_aspect() && bi->entity_aspect()->KW_ENTITY())
-        out.insert(typeMarkName(bi->entity_aspect()->name()));
+      addBound(bi, out);
     }
+  }
+
+  // The entity, or the configuration, a binding indication names.
+  static void addBound(VP::Binding_indicationContext* bi,
+                       std::set<std::string>& out) {
+    if (bi && bi->entity_aspect() && !bi->entity_aspect()->KW_OPEN())
+      out.insert(typeMarkName(bi->entity_aspect()->name()));
   }
 
   void collectInstantiated(
@@ -6543,6 +6631,11 @@ class VhdlUhdmBuilder::Impl {
             p.instContext = cc;
             p.instFile = file;
             p.instFileId = f->getFileId();
+          } else if (VP::Configuration_declarationContext* cd =
+                         pu->configuration_declaration()) {
+            m_file = file;
+            m_fileId = f->getFileId();
+            registerConfiguration(cd);
           } else {
             m_file = file;
             m_fileId = f->getFileId();
@@ -6645,6 +6738,11 @@ class VhdlUhdmBuilder::Impl {
           collectBound(a.ctx->block_declarative_item(), instantiated);
           collectInstantiated(a.ctx->concurrent_statement(), instantiated);
         }
+      for (const auto& [key, bindings] : m_archBindings)
+        for (const VScope::Binding& b : bindings) addBound(b.bi, instantiated);
+      // A configuration instantiated or bound is its entity.
+      for (const auto& [name, ci] : m_configs)
+        if (instantiated.count(name)) instantiated.insert(ci.entity);
       for (const std::string& name : m_entityOrder)
         if (!instantiated.count(name) && !boundFromSv.count(name) &&
             !m_entities[name].archs.empty())
