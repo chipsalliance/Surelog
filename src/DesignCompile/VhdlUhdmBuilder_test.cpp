@@ -2638,6 +2638,48 @@ end architecture;
   EXPECT_EQ(actuals("o"), "ox oy ");
 }
 
+TEST(VhdlUhdmBuilder, DeferredConstant) {
+  // A constant declared without a value in a package gets it from the
+  // package body (LRM 6.4.2.2): it bounds a port and a generate loop.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  constant zero : integer;
+  constant three : integer;
+end package;
+package body p is
+  constant zero : integer := 0;
+  constant three : integer := zero + 3;
+end package body;
+use work.p.all;
+entity top is
+  port (a : in bit_vector(zero to three); b : out bit_vector(zero to three));
+end entity;
+architecture rtl of top is
+begin
+  g : for i in zero to three generate
+    b(i) <= a(i);
+  end generate;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const package* pk = findNamed<package>(d.get()->AllPackages(), "p");
+  ASSERT_NE(pk, nullptr);
+  // One constant of each name, deferred, with its value.
+  ASSERT_NE(pk->Parameters(), nullptr);
+  EXPECT_EQ(pk->Parameters()->size(), 2u);
+  ASSERT_NE(pk->Param_assigns(), nullptr);
+  ASSERT_EQ(pk->Param_assigns()->size(), 2u);
+  const param_assign* three = pk->Param_assigns()->at(1);
+  EXPECT_TRUE(any_cast<const parameter*>(three->Lhs())->VhpiIsDeferredP());
+  EXPECT_EQ(constValue(three->Rhs()), 3);
+  // The loop ran four times.
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Gen_scope_arrays(), nullptr);
+  EXPECT_EQ(top->Gen_scope_arrays()->size(), 4u);
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A type generic is not modelled yet: reported, not dropped silently.
   VhdlDesign d(std::vector<std::string_view>{R"(

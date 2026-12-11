@@ -3665,6 +3665,43 @@ class VhdlUhdmBuilder::Impl {
     }
   }
 
+  // The full declaration, in a package body, of a constant the package
+  // declares without a value (a deferred constant, LRM 6.4.2.2): it gives
+  // the package's constant its value instead of declaring another.
+  bool completeDeferred(const std::string& name,
+                        VP::Conditional_expressionContext* init, VScope& sc,
+                        scope* target) {
+    if (!sc.inBody || init == nullptr || target->Param_assigns() == nullptr)
+      return false;
+    auto it = sc.syms.find(name);
+    if (it == sc.syms.end()) return false;
+    for (Sym& sy : it->second) {
+      parameter* p =
+          sy.kind == Sym::Object ? any_cast<parameter*>(sy.obj) : nullptr;
+      if (p == nullptr) continue;
+      for (param_assign* pa : *target->Param_assigns()) {
+        if (pa->Lhs() != p || pa->Rhs() != nullptr) continue;
+        expr* rhs = nullptr;
+        int64_t v;
+        if (init->expression().size() == 1 &&
+            evalExpr(init->expression(0), sc, v)) {
+          sy.hasValue = true;
+          sy.value = v;
+          rhs = intConst(v, init);
+        } else {
+          rhs = buildConditionalExpr(init, sc);
+        }
+        if (rhs) {
+          rhs->VpiParent(pa);
+          pa->Rhs(rhs);
+        }
+        p->VhpiIsDeferredP(true);
+        return true;
+      }
+    }
+    return false;
+  }
+
   void buildObjectDecls(VP::Identifier_listContext* ids,
                         VP::Subtype_indicationContext* si,
                         VP::Conditional_expressionContext* init, bool constant,
@@ -3673,7 +3710,8 @@ class VhdlUhdmBuilder::Impl {
     for (VP::IdentifierContext* id : ids->identifier()) {
       const std::string name = idOf(id);
       if (constant) {
-        makeParameter(name, ts, init, nullptr, true, id, sc, target);
+        if (!completeDeferred(name, init, sc, target))
+          makeParameter(name, ts, init, nullptr, true, id, sc, target);
       } else if (variable) {
         variables* v = makeVar(name, ts, id, sc);
         if (init) {
