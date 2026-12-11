@@ -38,7 +38,9 @@
 #include "Surelog/CommandLine/CommandLineParser.h"
 #include "Surelog/Common/FileSystem.h"
 #include "Surelog/Common/PlatformFileSystem.h"
+#include "Surelog/ErrorReporting/Error.h"
 #include "Surelog/ErrorReporting/ErrorContainer.h"
+#include "Surelog/ErrorReporting/ErrorDefinition.h"
 #include "Surelog/SourceCompile/SymbolTable.h"
 #include "Surelog/Utils/StringUtils.h"
 
@@ -153,6 +155,15 @@ class VhdlDesign {
   uint32_t errors() const {
     ErrorContainer::Stats st = m_errors->getErrorStats();
     return st.nbError + st.nbFatal + st.nbSyntax;
+  }
+  // The reports of `type`, by the symbol each names.
+  std::vector<std::string> reports(ErrorDefinition::ErrorType type) const {
+    std::vector<std::string> out;
+    for (const Error& e : m_errors->getErrors())
+      if (e.getType() == type && !e.getLocations().empty())
+        out.emplace_back(
+            m_symbols->getSymbol(e.getLocations().front().m_object));
+    return out;
   }
 
  private:
@@ -8208,6 +8219,96 @@ end architecture;
   }
 }
 
+TEST(VhdlUhdmBuilder, ExternalNameInPackageSubprogram) {
+  // An absolute pathname in a procedure of a package is the path from the
+  // root, whoever calls the procedure.
+  // The external names under the packages of `d`.
+  auto externalNames = [](const VhdlDesign& d) {
+    class Paths : public UhdmListener {
+     public:
+      std::vector<const hier_path*> take() { return std::move(m_ext); }
+      void enterHier_path(const hier_path* h) override {
+        if (h->VpiExternalName()) m_ext.push_back(h);
+      }
+
+     private:
+      std::vector<const hier_path*> m_ext;
+    } paths;
+    if (d.get()->AllPackages())
+      for (const package* pk : *d.get()->AllPackages()) paths.listenAny(pk);
+    return paths.take();
+  };
+  constexpr std::string_view kTop = R"(
+use work.p.all;
+entity top is end entity;
+architecture a of top is
+  signal s : bit;
+begin
+  process begin q; wait; end process;
+end architecture;
+)";
+  VhdlDesign abs(std::vector<std::string_view>{R"(
+package p is procedure q; end package;
+package body p is
+  procedure q is
+    alias d is << signal .top.s : bit >>;
+  begin
+    assert d = '0';
+  end procedure;
+end package body;
+)",
+                                               kTop});
+  ASSERT_NE(abs.get(), nullptr);
+  EXPECT_EQ(abs.errors(), 0u);
+  const std::vector<const hier_path*> ext = externalNames(abs);
+  ASSERT_FALSE(ext.empty());
+  EXPECT_EQ(ext.front()->VpiName(), ".top.s");
+
+  // A relative one starts at the innermost concurrent region around the
+  // name (LRM 8.7), which a library package does not have: an error, as
+  // GHDL reports it, and no path.
+  VhdlDesign rel(std::vector<std::string_view>{R"(
+package p is procedure q; end package;
+package body p is
+  procedure q is
+    alias d is << signal top.s : bit >>;
+  begin
+    assert d = '0';
+  end procedure;
+end package body;
+)",
+                                               kTop});
+  ASSERT_NE(rel.get(), nullptr);
+  EXPECT_EQ(rel.errors(), 1u);
+  EXPECT_TRUE(externalNames(rel).empty());
+
+  // A package of an architecture has one, but is built once for all the
+  // instances of the architecture: reported, not bound to one of them.
+  VhdlDesign nested(std::vector<std::string_view>{R"(
+entity sub is end entity;
+architecture a of sub is
+  signal s : bit;
+begin
+end architecture;
+entity top is end entity;
+architecture a of top is
+  package lp is procedure q; end package;
+  package body lp is
+    procedure q is
+      alias d is << signal u.s : bit >>;
+    begin
+      assert d = '0';
+    end procedure;
+  end package body;
+begin
+  u : entity work.sub;
+  process begin lp.q; wait; end process;
+end architecture;
+)"});
+  ASSERT_NE(nested.get(), nullptr);
+  EXPECT_EQ(nested.errors(), 1u);
+}
+
 // `parameter`, reserved since VHDL-2008, is a word of the language only
 // between a subprogram's designator and its formals: earlier text names
 // things with it.
@@ -11451,7 +11552,90 @@ begin
 end architecture;
 )"});
   ASSERT_NE(shared.get(), nullptr);
-  EXPECT_EQ(shared.errors(), 1u);
+  EXPECT_EQ(shared.errors(), 0u);
+}
+
+// A declarative part is elaborated in order (LRM 14.4.2.1): a constant
+// initialized by an impure function that changes a shared variable of the
+// part has the value of that call, there -- and every instance of the unit
+// has a variable of its own (NvcRegress elab36; GHDL -frelaxed: 1 2 1 2).
+TEST(VhdlUhdmBuilder, ImpureConstantsInElaborationOrder) {
+  auto design = [](std::string_view between) {
+    return StrCat(R"(
+entity leaf is generic (id : natural); end entity;
+architecture a of leaf is begin
+  g1 : if id = 1 generate end generate;
+  g2 : if id = 2 generate end generate;
+  g3 : if id = 3 generate end generate;
+end architecture;
+entity mid is end entity;
+architecture a of mid is
+  shared variable counter : natural := 0;
+  impure function get_id return natural is
+  begin
+    counter := counter + 1;
+    return counter;
+  end function;
+  constant id1 : natural := get_id;
+)",
+                  between, R"(
+  constant id2 : natural := get_id;
+begin
+  u1 : entity work.leaf generic map (id1);
+  u2 : entity work.leaf generic map (id2);
+end architecture;
+entity top is end entity;
+architecture a of top is begin
+  m1 : entity work.mid;
+  m2 : entity work.mid;
+end architecture;
+)");
+  };
+  // The full names of the generate scopes of `d`'s top.
+  auto scopes = [](const VhdlDesign& d) {
+    class Scopes : public UhdmListener {
+     public:
+      std::set<std::string> take() { return std::move(m_names); }
+      void enterGen_scope_array(const gen_scope_array* g) override {
+        m_names.insert(std::string(g->VpiFullName()));
+      }
+
+     private:
+      std::set<std::string> m_names;
+    } s;
+    s.listenAny(d.get()->TopModules()->at(0));
+    return s.take();
+  };
+  // Each constant one more than the last; each instance from 0.
+  const std::string inOrder = design("");
+  VhdlDesign d(std::vector<std::string_view>{inOrder});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  EXPECT_EQ(scopes(d),
+            (std::set<std::string>{"work@top.m1.u1.g1", "work@top.m1.u2.g2",
+                                   "work@top.m2.u1.g1", "work@top.m2.u2.g2"}));
+
+  // One more such constant in between: id2 is 3.
+  const std::string third = design("  constant x : natural := get_id;");
+  VhdlDesign t(std::vector<std::string_view>{third});
+  ASSERT_NE(t.get(), nullptr);
+  EXPECT_EQ(t.errors(), 0u);
+  ASSERT_NE(t.get()->TopModules(), nullptr);
+  EXPECT_EQ(scopes(t).count("work@top.m1.u2.g3"), 1u);
+
+  // A call the interpreter does not follow leaves the counter unknown:
+  // id2 is not guessed (each leaf u2 reports its undecided generates).
+  for (std::string_view unknown : {"  signal s : integer := get_id;",
+                                   "  constant x : natural := get_id + 1;"}) {
+    const std::string src = design(unknown);
+    VhdlDesign u(std::vector<std::string_view>{src});
+    ASSERT_NE(u.get(), nullptr);
+    EXPECT_GT(u.errors(), 0u) << unknown;
+    ASSERT_NE(u.get()->TopModules(), nullptr);
+    for (const std::string& n : scopes(u))
+      EXPECT_EQ(n.find(".u2."), std::string::npos) << unknown << ": " << n;
+  }
 }
 
 // A real constant of a precompiled package (ieee.math_real's MATH_PI)
@@ -11599,4 +11783,177 @@ end architecture;
 }
 
 }  // namespace
+
+// An instance of a unit nothing defines -- no VHDL entity, no
+// SystemVerilog module -- is reported once, as SystemVerilog reports an
+// undefined module; its partial associations are not reported one by one.
+// An instance of a SystemVerilog module, or of an entity, is not.
+TEST(VhdlUhdmBuilder, MissingUnitIsReported) {
+  VhdlDesign d({{"top.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity leaf is
+  port (a : in std_logic; y : out std_logic);
+end entity;
+architecture rtl of leaf is
+begin
+  y <= a;
+end architecture;
+library ieee;
+use ieee.std_logic_1164.all;
+entity top is
+  port (a : in std_logic_vector(1 downto 0);
+        y : out std_logic_vector(3 downto 0));
+end entity;
+architecture rtl of top is
+  component gone is
+    port (a : in std_logic; y : out std_logic);
+  end component;
+  component sv_buf is
+    port (a : in std_logic; y : out std_logic);
+  end component;
+begin
+  u0 : entity work.Missing_Sync port map (Input(0) => a(0), Output(0) => y(0));
+  u1 : gone port map (a => a(1), y => y(1));
+  u2 : sv_buf port map (a => a(0), y => y(2));
+  u3 : entity work.leaf port map (a => a(1), y => y(3));
+end architecture;
+)"},
+                {"sv.sv", R"(
+module sv_buf(input logic a, output logic y);
+  assign y = a;
+endmodule
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  EXPECT_EQ(d.reports(ErrorDefinition::ELAB_NO_MODULE_DEFINITION),
+            (std::vector<std::string>{"work.Missing_Sync", "gone"}));
+  EXPECT_TRUE(d.reports(ErrorDefinition::UHDM_UNSUPPORTED_STMT).empty());
+}
+
+// v.f(s) => a: a method of the protected type of a shared variable as the
+// conversion function of an output formal (GHDL issue400).  The port is
+// connected to a net of its own type, and the actual driven with the
+// method's call on that net.
+TEST(VhdlUhdmBuilder, ProtectedMethodConvertsFormal) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity bb1 is
+  port (s : out bit);
+end entity;
+architecture a of bb1 is
+begin
+  s <= '1';
+end architecture;
+entity e is
+end entity;
+architecture a of e is
+  type p is protected
+    function f(a : bit) return boolean;
+  end protected;
+  type p is protected body
+    function f(a : bit) return boolean is begin return a = '1'; end function;
+  end protected body;
+  shared variable v : p;
+  component bb1 is port (s : out bit); end component;
+  signal s1 : boolean;
+begin
+  i1 : component bb1 port map (v.f(s) => s1);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  module_inst* top = findNamed<module_inst>(d.get()->TopModules(), "work@e");
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Cont_assigns(), nullptr);
+  const method_func_call* fc = nullptr;
+  for (const cont_assign* ca : *top->Cont_assigns())
+    if (const ref_obj* l = any_cast<const ref_obj*>(ca->Lhs());
+        l && l->VpiName() == "s1")
+      fc = any_cast<const method_func_call*>(ca->Rhs());
+  ASSERT_NE(fc, nullptr);
+  EXPECT_EQ(fc->VpiName(), "f");
+  ASSERT_NE(fc->Function(), nullptr);
+  const ref_obj* prefix = any_cast<const ref_obj*>(fc->Prefix());
+  ASSERT_NE(prefix, nullptr);
+  EXPECT_EQ(prefix->VpiName(), "v");
+  ASSERT_NE(fc->Tf_call_args(), nullptr);
+  ASSERT_EQ(fc->Tf_call_args()->size(), 1u);
+  const ref_obj* arg = any_cast<const ref_obj*>(fc->Tf_call_args()->at(0));
+  ASSERT_NE(arg, nullptr);
+  EXPECT_EQ(arg->VpiName(), "i1__s");
+  ASSERT_NE(top->Modules(), nullptr);
+  port* s = findNamed<port>(top->Modules()->at(0)->Ports(), "s");
+  ASSERT_NE(s, nullptr);
+  const ref_obj* hc = any_cast<const ref_obj*>(s->High_conn());
+  ASSERT_NE(hc, nullptr);
+  EXPECT_EQ(hc->VpiName(), "i1__s");
+}
+
+// ">"(n, 1) in a condition: the operator a package overloads with a BIT
+// result is not the one meant -- the context, of type BOOLEAN, resolves the
+// overload by its result (LRM 12.5), so the generate is decided by the
+// predefined ">" (GHDL issue1387).
+TEST(VhdlUhdmBuilder, OperatorCallResolvedByResult) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package support_pkg is
+  function ">" (l, r : integer) return bit;
+end package;
+package body support_pkg is
+  function ">" (l, r : integer) return bit is
+  begin
+    if boolean'(l > r) then return '1'; else return '0'; end if;
+  end function;
+end package body;
+use work.support_pkg.all;
+entity e is
+end entity;
+architecture a of e is
+  signal sov : bit_vector(0 to 21);
+begin
+  yes : if ">"(sov'length, 1) generate
+  end generate;
+  no : if ">"(sov'length, 100) generate
+  end generate;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  module_inst* top = findNamed<module_inst>(d.get()->TopModules(), "work@e");
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Gen_scope_arrays(), nullptr);
+  ASSERT_EQ(top->Gen_scope_arrays()->size(), 1u);
+  EXPECT_EQ(top->Gen_scope_arrays()->at(0)->VpiName(), "yes");
+}
+
+// alias w is work: a library by another name, in a use clause and in a
+// selected name (GHDL issue652).
+TEST(VhdlUhdmBuilder, LibraryAlias) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  constant N : integer := 5;
+end package;
+entity e is
+  port (o : out integer);
+end entity;
+architecture a of e is
+  alias w is work;
+  use w.p.all;
+  constant M : integer := w.p.N + 1;
+begin
+  g : if N + M = 11 generate
+    o <= M;
+  end generate;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  module_inst* top = findNamed<module_inst>(d.get()->TopModules(), "work@e");
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Gen_scope_arrays(), nullptr);
+  EXPECT_EQ(top->Gen_scope_arrays()->size(), 1u);
+}
+
 }  // namespace SURELOG

@@ -11,10 +11,11 @@ Processing: -cd gna/bug01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm r
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug01/tb.vhdl:70:9: Cannot find a module definition for "TopLevelM_M".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/bug010 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm FIFO.vhdl -l FIFO.vhdl.log
 [  FATAL] : 0
@@ -86,10 +87,11 @@ Processing: -cd gna/bug0100 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug0100 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm compon.vhdl -l compon.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug0100/compon.vhdl:7:8: Cannot find a module definition for "unknown".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/bug0100 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm emptyquote.vhdl -l emptyquote.vhdl.log
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug0100/emptyquote.vhdl:12:9: Syntax error: no viable alternative at input 'proc'''.
@@ -773,16 +775,21 @@ Processing: -cd gna/bug0133 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug0134 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test_logic.vhdl -l test_logic.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug0134/test_logic.vhdl:29:8: Cannot find a module definition for "AND1".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug0134/test_logic.vhdl:32:8: Cannot find a module definition for "AND1".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug0134/test_logic.vhdl:35:8: Cannot find a module definition for "AND1".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug0134/test_logic.vhdl:38:8: Cannot find a module definition for "OR1".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 4
 [   NOTE] : 0
 Processing: -cd gna/bug0135 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm err3_top.vhdl -l err3_top.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug0135/err3_top.vhdl:16:8: Cannot find a module definition for "comp".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/bug0136 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
 [  FATAL] : 0
@@ -946,10 +953,11 @@ Processing: -cd gna/bug016 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm 
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug016 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug016/repro.vhdl:10:6: Cannot find a module definition for "work.compx(behav)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/bug016 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl pkg.vhdl repro1.vhdl -l repro1.vhdl.log
 [  FATAL] : 0
@@ -1204,28 +1212,31 @@ Processing: -cd gna/bug019/PoC/src/common -parse -nocache -nobuiltin -nonote -no
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug019/PoC/src/io/uart -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../common/physical.vhdl uart_bclk.vhdl uart_fifo.vhdl uart_rx.vhdl uart_tx.vhdl ../../common/utils.vhdl ../../common/config.vhdl ../../common/strings.vhdl ../../common/components.vhdl ../../common/vectors.vhdl ../../../tb/common/my_config_ML505.vhdl ../../../tb/common/my_project.vhdl uart.pkg.vhdl -l uart.pkg.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug019/PoC/src/io/uart/uart_fifo.vhdl:278:4: Unsupported statement "Input(0)=>UART_RX".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug019/PoC/src/io/uart/uart_fifo.vhdl:279:4: Unsupported statement "Output(0)=>UART_RX_sync".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug019/PoC/src/io/uart/uart_fifo.vhdl:120:10: Cannot find a module definition for "PoC.fifo_cc_got".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug019/PoC/src/io/uart/uart_fifo.vhdl:144:11: Cannot find a module definition for "PoC.fifo_cc_got".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug019/PoC/src/io/uart/uart_fifo.vhdl:275:11: Cannot find a module definition for "PoC.sync_Bits".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
-[WARNING] : 0
+[  ERROR] : 0
+[WARNING] : 3
 [   NOTE] : 0
 Processing: -cd gna/bug019/PoC/src/io/uart -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../common/components.vhdl ../../common/physical.vhdl ../../common/strings.vhdl uart.pkg.vhdl ../../common/utils.vhdl ../../common/config.vhdl uart_fifo.vhdl uart_rx.vhdl uart_tx.vhdl ../../../tb/common/my_config_ML505.vhdl ../../../tb/common/my_project.vhdl ../../common/vectors.vhdl uart_bclk.vhdl -l uart_bclk.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug019/PoC/src/io/uart/uart_fifo.vhdl:278:4: Unsupported statement "Input(0)=>UART_RX".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug019/PoC/src/io/uart/uart_fifo.vhdl:279:4: Unsupported statement "Output(0)=>UART_RX_sync".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug019/PoC/src/io/uart/uart_fifo.vhdl:120:10: Cannot find a module definition for "PoC.fifo_cc_got".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug019/PoC/src/io/uart/uart_fifo.vhdl:144:11: Cannot find a module definition for "PoC.fifo_cc_got".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug019/PoC/src/io/uart/uart_fifo.vhdl:275:11: Cannot find a module definition for "PoC.sync_Bits".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
-[WARNING] : 0
+[  ERROR] : 0
+[WARNING] : 3
 [   NOTE] : 0
 Processing: -cd gna/bug019/PoC/src/io/uart -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../common/components.vhdl ../../common/physical.vhdl uart.pkg.vhdl uart_bclk.vhdl uart_rx.vhdl uart_tx.vhdl ../../common/vectors.vhdl ../../common/utils.vhdl ../../common/config.vhdl ../../common/strings.vhdl ../../../tb/common/my_config_ML505.vhdl ../../../tb/common/my_project.vhdl uart_fifo.vhdl -l uart_fifo.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug019/PoC/src/io/uart/uart_fifo.vhdl:278:4: Unsupported statement "Input(0)=>UART_RX".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug019/PoC/src/io/uart/uart_fifo.vhdl:279:4: Unsupported statement "Output(0)=>UART_RX_sync".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug019/PoC/src/io/uart/uart_fifo.vhdl:120:10: Cannot find a module definition for "PoC.fifo_cc_got".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug019/PoC/src/io/uart/uart_fifo.vhdl:144:11: Cannot find a module definition for "PoC.fifo_cc_got".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug019/PoC/src/io/uart/uart_fifo.vhdl:275:11: Cannot find a module definition for "PoC.sync_Bits".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
-[WARNING] : 0
+[  ERROR] : 0
+[WARNING] : 3
 [   NOTE] : 0
 Processing: -cd gna/bug019/PoC/src/io/uart -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../common/components.vhdl ../../common/utils.vhdl ../../../tb/common/my_config_ML505.vhdl uart_rx.vhdl -l uart_rx.vhdl.log
 [  FATAL] : 0
@@ -1282,12 +1293,13 @@ Processing: -cd gna/bug019/PoC/tb/common -parse -nocache -nobuiltin -nonote -noi
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug019/PoC/tb/io/uart -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../../src/common/physical.vhdl ../../common/simulation.v08.vhdl ../../../src/common/strings.vhdl ../../../src/io/uart/uart.pkg.vhdl ../../../src/io/uart/uart_bclk.vhdl ../../../src/io/uart/uart_rx.vhdl ../../../src/common/utils.vhdl ../../../src/common/vectors.vhdl ../../../src/common/config.vhdl ../../../src/io/uart/uart_fifo.vhdl ../../../src/io/uart/uart_tx.vhdl ../../../src/common/components.vhdl ../../common/my_config_ML505.vhdl ../../common/my_project.vhdl uart_rx_tb.vhdl -l uart_rx_tb.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug019/PoC/src/io/uart/uart_fifo.vhdl:278:4: Unsupported statement "Input(0)=>UART_RX".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug019/PoC/src/io/uart/uart_fifo.vhdl:279:4: Unsupported statement "Output(0)=>UART_RX_sync".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug019/PoC/src/io/uart/uart_fifo.vhdl:120:10: Cannot find a module definition for "PoC.fifo_cc_got".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug019/PoC/src/io/uart/uart_fifo.vhdl:144:11: Cannot find a module definition for "PoC.fifo_cc_got".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug019/PoC/src/io/uart/uart_fifo.vhdl:275:11: Cannot find a module definition for "PoC.sync_Bits".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
-[WARNING] : 0
+[  ERROR] : 0
+[WARNING] : 3
 [   NOTE] : 0
 Processing: -cd gna/bug02 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 [  FATAL] : 0
@@ -2296,16 +2308,131 @@ Processing: -cd gna/bug040 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm 
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug040 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top.vhd add_200.vhd add_201.vhd add_202.vhd add_203.vhd add_204.vhd bit_set_mask.vhd cmp_775.vhd cmp_779.vhd cmp_780.vhd cmp_787.vhd cmp_788.vhd cmp_790.vhd cmp_791.vhd cmp_792.vhd cmp_793.vhd cmp_794.vhd cmp_799.vhd cmp_800.vhd cmp_804.vhd cmp_846.vhd cmp_847.vhd cmp_848.vhd cmp_849.vhd cmp_850.vhd cmp_851.vhd cmp_852.vhd cmp_855.vhd cmp_861.vhd cmp_863.vhd cmp_865.vhd cmp_868.vhd cmp_869.vhd cmp_871.vhd cmp_873.vhd cmp_877.vhd cmp_878.vhd cmp_879.vhd cmp_880.vhd cmp_882.vhd cmp_885.vhd cmp_887.vhd cmp_962.vhd cmp_964.vhd cmp_971.vhd cmp_972.vhd cmp_973.vhd cmp_974.vhd tb.vhd -l tb.vhd.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:2932:13: Cannot find a module definition for "cmp_978".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:2938:13: Cannot find a module definition for "cmp_979".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:2962:13: Cannot find a module definition for "mul_213".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:2968:13: Cannot find a module definition for "mul_216".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:2974:13: Cannot find a module definition for "mul_214".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:2998:27: Cannot find a module definition for "p_jinfo_comps_info_id".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3007:38: Cannot find a module definition for "p_jinfo_comps_info_h_samp_factor".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3016:37: Cannot find a module definition for "p_jinfo_comps_info_quant_tbl_no".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3025:34: Cannot find a module definition for "p_jinfo_comps_info_dc_tbl_no".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3034:32: Cannot find a module definition for "p_jinfo_quant_tbl_quantval".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3043:31: Cannot find a module definition for "p_jinfo_dc_xhuff_tbl_bits".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3052:34: Cannot find a module definition for "p_jinfo_dc_xhuff_tbl_huffval".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3061:31: Cannot find a module definition for "p_jinfo_ac_xhuff_tbl_bits".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3070:34: Cannot find a module definition for "p_jinfo_ac_xhuff_tbl_huffval".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3079:29: Cannot find a module definition for "p_jinfo_dc_dhuff_tbl_ml".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3088:34: Cannot find a module definition for "p_jinfo_dc_dhuff_tbl_maxcode".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3097:34: Cannot find a module definition for "p_jinfo_dc_dhuff_tbl_mincode".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3106:33: Cannot find a module definition for "p_jinfo_dc_dhuff_tbl_valptr".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3115:29: Cannot find a module definition for "p_jinfo_ac_dhuff_tbl_ml".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3124:34: Cannot find a module definition for "p_jinfo_ac_dhuff_tbl_maxcode".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3133:34: Cannot find a module definition for "p_jinfo_ac_dhuff_tbl_mincode".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3142:33: Cannot find a module definition for "p_jinfo_ac_dhuff_tbl_valptr".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3151:23: Cannot find a module definition for "outdata_comp_vpos".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3160:23: Cannot find a module definition for "outdata_comp_hpos".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3169:22: Cannot find a module definition for "outdata_comp_buf".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3178:19: Cannot find a module definition for "izigzag_index".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3184:17: Cannot find a module definition for "jpegfilebuf".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3193:14: Cannot find a module definition for "huffbuff".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3202:14: Cannot find a module definition for "idctbuff".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3215:15: Cannot find a module definition for "quantbuff".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3224:17: Cannot find a module definition for "extend_mask".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3236:11: Cannot find a module definition for "lmask".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3242:36: Cannot find a module definition for "huff_make_dhuff_tb_ac_huffsize".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3251:36: Cannot find a module definition for "huff_make_dhuff_tb_ac_huffcode".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3260:36: Cannot find a module definition for "huff_make_dhuff_tb_dc_huffsize".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3269:36: Cannot find a module definition for "huff_make_dhuff_tb_dc_huffcode".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3278:13: Cannot find a module definition for "rgb_buf".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3287:18: Cannot find a module definition for "zigzag_index".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3293:13: Cannot find a module definition for "shr_212".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3300:13: Cannot find a module definition for "mul_209".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3306:13: Cannot find a module definition for "mul_210".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3312:13: Cannot find a module definition for "shl_211".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3319:13: Cannot find a module definition for "sub_206".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3327:13: Cannot find a module definition for "sub_207".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3336:13: Cannot find a module definition for "sub_208".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3344:13: Cannot find a module definition for "sub_205".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3487:13: Cannot find a module definition for "mul_215".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3535:13: Cannot find a module definition for "sub_217".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3567:13: Cannot find a module definition for "sub_218".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3575:13: Cannot find a module definition for "sub_220".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3583:13: Cannot find a module definition for "sub_221".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3591:13: Cannot find a module definition for "mul_222".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3597:13: Cannot find a module definition for "sub_219".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3611:13: Cannot find a module definition for "cmp_975".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3617:13: Cannot find a module definition for "fsm_224".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:4294:14: Cannot find a module definition for "muxb_784".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:4325:13: Cannot find a module definition for "cmp_985".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:4337:13: Cannot find a module definition for "cmp_977".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 58
 [   NOTE] : 0
 Processing: -cd gna/bug040 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm add_200.vhd add_201.vhd add_202.vhd add_203.vhd add_204.vhd bit_set_mask.vhd cmp_775.vhd cmp_779.vhd cmp_780.vhd cmp_787.vhd cmp_788.vhd cmp_790.vhd cmp_791.vhd cmp_792.vhd cmp_793.vhd cmp_794.vhd cmp_799.vhd cmp_800.vhd cmp_804.vhd cmp_846.vhd cmp_847.vhd cmp_848.vhd cmp_849.vhd cmp_850.vhd cmp_851.vhd cmp_852.vhd cmp_855.vhd cmp_861.vhd cmp_863.vhd cmp_865.vhd cmp_868.vhd cmp_869.vhd cmp_871.vhd cmp_873.vhd cmp_877.vhd cmp_878.vhd cmp_879.vhd cmp_880.vhd cmp_882.vhd cmp_885.vhd cmp_887.vhd cmp_962.vhd cmp_964.vhd cmp_971.vhd cmp_972.vhd cmp_973.vhd cmp_974.vhd cmp_975.vhd top.vhd -l top.vhd.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:2932:13: Cannot find a module definition for "cmp_978".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:2938:13: Cannot find a module definition for "cmp_979".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:2962:13: Cannot find a module definition for "mul_213".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:2968:13: Cannot find a module definition for "mul_216".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:2974:13: Cannot find a module definition for "mul_214".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:2998:27: Cannot find a module definition for "p_jinfo_comps_info_id".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3007:38: Cannot find a module definition for "p_jinfo_comps_info_h_samp_factor".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3016:37: Cannot find a module definition for "p_jinfo_comps_info_quant_tbl_no".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3025:34: Cannot find a module definition for "p_jinfo_comps_info_dc_tbl_no".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3034:32: Cannot find a module definition for "p_jinfo_quant_tbl_quantval".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3043:31: Cannot find a module definition for "p_jinfo_dc_xhuff_tbl_bits".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3052:34: Cannot find a module definition for "p_jinfo_dc_xhuff_tbl_huffval".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3061:31: Cannot find a module definition for "p_jinfo_ac_xhuff_tbl_bits".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3070:34: Cannot find a module definition for "p_jinfo_ac_xhuff_tbl_huffval".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3079:29: Cannot find a module definition for "p_jinfo_dc_dhuff_tbl_ml".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3088:34: Cannot find a module definition for "p_jinfo_dc_dhuff_tbl_maxcode".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3097:34: Cannot find a module definition for "p_jinfo_dc_dhuff_tbl_mincode".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3106:33: Cannot find a module definition for "p_jinfo_dc_dhuff_tbl_valptr".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3115:29: Cannot find a module definition for "p_jinfo_ac_dhuff_tbl_ml".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3124:34: Cannot find a module definition for "p_jinfo_ac_dhuff_tbl_maxcode".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3133:34: Cannot find a module definition for "p_jinfo_ac_dhuff_tbl_mincode".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3142:33: Cannot find a module definition for "p_jinfo_ac_dhuff_tbl_valptr".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3151:23: Cannot find a module definition for "outdata_comp_vpos".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3160:23: Cannot find a module definition for "outdata_comp_hpos".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3169:22: Cannot find a module definition for "outdata_comp_buf".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3178:19: Cannot find a module definition for "izigzag_index".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3184:17: Cannot find a module definition for "jpegfilebuf".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3193:14: Cannot find a module definition for "huffbuff".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3202:14: Cannot find a module definition for "idctbuff".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3215:15: Cannot find a module definition for "quantbuff".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3224:17: Cannot find a module definition for "extend_mask".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3236:11: Cannot find a module definition for "lmask".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3242:36: Cannot find a module definition for "huff_make_dhuff_tb_ac_huffsize".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3251:36: Cannot find a module definition for "huff_make_dhuff_tb_ac_huffcode".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3260:36: Cannot find a module definition for "huff_make_dhuff_tb_dc_huffsize".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3269:36: Cannot find a module definition for "huff_make_dhuff_tb_dc_huffcode".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3278:13: Cannot find a module definition for "rgb_buf".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3287:18: Cannot find a module definition for "zigzag_index".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3293:13: Cannot find a module definition for "shr_212".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3300:13: Cannot find a module definition for "mul_209".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3306:13: Cannot find a module definition for "mul_210".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3312:13: Cannot find a module definition for "shl_211".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3319:13: Cannot find a module definition for "sub_206".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3327:13: Cannot find a module definition for "sub_207".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3336:13: Cannot find a module definition for "sub_208".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3344:13: Cannot find a module definition for "sub_205".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3487:13: Cannot find a module definition for "mul_215".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3535:13: Cannot find a module definition for "sub_217".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3567:13: Cannot find a module definition for "sub_218".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3575:13: Cannot find a module definition for "sub_220".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3583:13: Cannot find a module definition for "sub_221".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3591:13: Cannot find a module definition for "mul_222".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3597:13: Cannot find a module definition for "sub_219".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:3617:13: Cannot find a module definition for "fsm_224".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:4294:14: Cannot find a module definition for "muxb_784".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:4325:13: Cannot find a module definition for "cmp_985".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug040/top.vhd:4337:13: Cannot find a module definition for "cmp_977".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 57
 [   NOTE] : 0
 Processing: -cd gna/bug040 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm zigzag_index.vhd -l zigzag_index.vhd.log
 [  FATAL] : 0
@@ -3679,23 +3806,26 @@ Processing: -cd gna/bug21513 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug22868 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm fails1.vhdl -l fails1.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug22868/fails1.vhdl:24:5: Cannot find a module definition for "subcomponent".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/bug22868 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm fails2.vhdl -l fails2.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug22868/fails2.vhdl:21:5: Cannot find a module definition for "subcomponent".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug22868/fails2.vhdl:24:2: Unsupported statement "y(cheesedownto1)=>y".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 1
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/bug22868 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm works.vhdl -l works.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug22868/works.vhdl:27:5: Cannot find a module definition for "subcomponent".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/bug23013 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm attrs.vhdl -l attrs.vhdl.log
 [ERR:UH0700] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug23013/attrs.vhdl:14:30: Unsupported expression "clk'period".
@@ -4868,10 +4998,9 @@ Processing: -cd gna/issue1387 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1387 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1387/repro2.vhdl:13:11: Unsupported statement "">"(sov'length,1)".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1387 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro3.vhdl -l repro3.vhdl.log
@@ -5175,10 +5304,11 @@ Processing: -cd gna/issue1433 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue144 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue144/tb.vhdl:9:6: Cannot find a module definition for "work.a(a)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue1440 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb2.vhdl -l tb2.vhdl.log
 [  FATAL] : 0
@@ -5653,10 +5783,11 @@ Processing: -cd gna/issue1622/src -parse -nocache -nobuiltin -nonote -noinfo -el
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1622/tests -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhd -l test.vhd.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1622/tests/test.vhd:16:24: Cannot find a module definition for "something".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue1623 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhd -l tb.vhd.log
 [  FATAL] : 0
@@ -5695,10 +5826,11 @@ Processing: -cd gna/issue163 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1631 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug.vhdl -l bug.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1631/bug.vhdl:9:11: Cannot find a module definition for "std_logic(1downto0)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue1631 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug2.vhdl -l bug2.vhdl.log
 [  FATAL] : 0
@@ -6389,16 +6521,18 @@ Processing: -cd gna/issue1820 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1823 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm entity2.vhdl -l entity2.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1823/entity2.vhdl:7:8: Cannot find a module definition for "counter2(atob)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue1823 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm entity3.vhdl -l entity3.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1823/entity3.vhdl:7:8: Cannot find a module definition for "counter2.all".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue1823 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm entity4.vhdl -l entity4.vhdl.log
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1823/entity4.vhdl:8:2: Syntax error: mismatched input 'port' expecting '<='.
@@ -6409,11 +6543,15 @@ Processing: -cd gna/issue1823 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1823 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm entity_1.vhdl -l entity_1.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1823/entity_1.vhdl:7:8: Cannot find a module definition for "work.counter1(rtl)".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1823/entity_1.vhdl:15:8: Cannot find a module definition for "counter2(rtl)".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1823/entity_1.vhdl:20:8: Cannot find a module definition for "counter3".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1823/entity_1.vhdl:25:8: Unsupported statement "configurationcounter4portmap(clk=>Clock);".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1823/entity_1.vhdl:32:9: Cannot find a module definition for "work.counter1(rtl)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 1
-[WARNING] : 0
+[WARNING] : 4
 [   NOTE] : 0
 Processing: -cd gna/issue1824 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm entity_1.vhdl -l entity_1.vhdl.log
 [  FATAL] : 0
@@ -7883,22 +8021,25 @@ Processing: -cd gna/issue2115 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm aspect01.vhdl -l aspect01.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/aspect01.vhdl:6:66: Cannot find a module definition for "k't".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm aspect02.vhdl -l aspect02.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/aspect02.vhdl:6:4: Cannot find a module definition for "k't".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm aspect03.vhdl -l aspect03.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/aspect03.vhdl:6:66: Cannot find a module definition for "k't".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm attr26.vhdl attr13.vhdl attr4.vhdl attr1.vhdl -l attr1.vhdl.log
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/attr13.vhdl:1:162: Syntax error: mismatched input ')' expecting {KW_TO, KW_DOWNTO}.
@@ -8954,10 +9095,11 @@ Processing: -cd gna/issue2196 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2198 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm moon.vhdl -l moon.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2198/moon.vhdl:30:14: Cannot find a module definition for "night".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue2200 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm a.vhdl -l a.vhdl.log
 [  FATAL] : 0
@@ -9121,10 +9263,11 @@ Processing: -cd gna/issue2235 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2238 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm port_map2.vhdl -l port_map2.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2238/port_map2.vhdl:15:11: Cannot find a module definition for "fred".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue2239 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
 [  FATAL] : 0
@@ -9235,10 +9378,11 @@ Processing: -cd gna/issue227 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2271 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2271/ent.vhdl:16:9: Cannot find a module definition for "comp".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue2276 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe.vhdl -l mwe.vhdl.log
 [  FATAL] : 0
@@ -10060,17 +10204,19 @@ Processing: -cd gna/issue2448 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [   NOTE] : 0
 Processing: -cd gna/issue2448 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm debouncer.vhdl debouncer_not_ok_tb.vhdl -l debouncer_not_ok_tb.vhdl.log
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2448/debouncer_not_ok_tb.vhdl:46:35: Unsupported data type "RandomPType".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2448/debouncer_not_ok_tb.vhdl:78:19: Cannot find a module definition for "test_runner_watchdog(runner,WATCHDOG_TIMEOUT)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 1
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue2448 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm debouncer.vhdl debouncer_tb.vhdl -l debouncer_tb.vhdl.log
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2448/debouncer_tb.vhdl:46:35: Unsupported data type "RandomPType".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2448/debouncer_tb.vhdl:78:19: Cannot find a module definition for "test_runner_watchdog(runner,WATCHDOG_TIMEOUT)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 1
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue2452 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm foo.vhdl -l foo.vhdl.log
 [  FATAL] : 0
@@ -10398,16 +10544,18 @@ Processing: -cd gna/issue2488 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2488 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2488/tb.vhdl:24:8: Cannot find a module definition for "top".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue2488 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm compa_pkg.vhdl top.vhdl -l top.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2488/top.vhdl:24:9: Cannot find a module definition for "compa".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue2489 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
 [  FATAL] : 0
@@ -10428,16 +10576,18 @@ Processing: -cd gna/issue2494 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2494 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm compa_pkg.vhdl tb.vhdl -l tb.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2494/tb.vhdl:25:8: Cannot find a module definition for "top".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue2494 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm compa_pkg.vhdl top.vhdl -l top.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2494/top.vhdl:24:9: Cannot find a module definition for "compa".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue2497 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
 [  FATAL] : 0
@@ -10494,21 +10644,21 @@ Processing: -cd gna/issue2506 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2506 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm B_pkg.vhdl B.vhdl -l B.vhdl.log
-[ERR:UH0725] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2506/B_pkg.vhdl:14:16: Unresolved hierarchical reference "dut.d".
+[ERR:UH0725] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2506/B_pkg.vhdl:14:15: Unresolved hierarchical reference "dut.d: a relative pathname outside any concurrent region (LRM 8.7)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2506 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm B_pkg.vhdl -l B_pkg.vhdl.log
-[ERR:UH0725] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2506/B_pkg.vhdl:14:16: Unresolved hierarchical reference "dut.d".
+[ERR:UH0725] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2506/B_pkg.vhdl:14:15: Unresolved hierarchical reference "dut.d: a relative pathname outside any concurrent region (LRM 8.7)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2506 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm A.vhdl B.vhdl B_pkg.vhdl C.vhdl -l C.vhdl.log
-[ERR:UH0725] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2506/B_pkg.vhdl:14:16: Unresolved hierarchical reference "dut.d".
+[ERR:UH0725] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2506/B_pkg.vhdl:14:15: Unresolved hierarchical reference "dut.d: a relative pathname outside any concurrent region (LRM 8.7)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 1
@@ -10527,10 +10677,11 @@ Processing: -cd gna/issue2507 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2508 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2508/tb.vhdl:23:8: Cannot find a module definition for "top".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue2508 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top.vhdl -l top.vhdl.log
 [  FATAL] : 0
@@ -11357,10 +11508,11 @@ Processing: -cd gna/issue2626/sim -parse -nocache -nobuiltin -nonote -noinfo -el
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2626/sim -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sdcard_sim.vhd tb_sdcard.vhd -l tb_sdcard.vhd.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2626/sim/tb_sdcard.vhd:66:25: Cannot find a module definition for "work.sdcard_wrapper".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue2626/src/Example_Design -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm duplicator.vhd -l duplicator.vhd.log
 [  FATAL] : 0
@@ -11381,10 +11533,11 @@ Processing: -cd gna/issue2626/src/Example_Design -parse -nocache -nobuiltin -non
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2626/src/Example_Design -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm duplicator.vhd hexifier.vhd merginator.vhd serializer.vhd sdcard_cmd_logger.vhd -l sdcard_cmd_logger.vhd.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2626/src/Example_Design/sdcard_cmd_logger.vhd:75:18: Cannot find a module definition for "work.sdcard_cmd".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue2626/src/Example_Design -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm serializer.vhd -l serializer.vhd.log
 [  FATAL] : 0
@@ -11417,10 +11570,11 @@ Processing: -cd gna/issue2626/src/SDCard -parse -nocache -nobuiltin -nonote -noi
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2626/src/SDCard -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sdcard_ctrl.vhd sdcard_dat.vhd sdcard_globals.vhd sdcard_wrapper.vhd -l sdcard_wrapper.vhd.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2626/src/SDCard/sdcard_wrapper.vhd:143:28: Cannot find a module definition for "work.sdcard_cmd_logger".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue263 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mac.vhdl -l mac.vhdl.log
 [  FATAL] : 0
@@ -12104,10 +12258,11 @@ Processing: -cd gna/issue2778 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue278 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ram_lut.vhdl -l ram_lut.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue278/ram_lut.vhdl:211:3: Cannot find a module definition for "ram2k8".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue2780 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
 [  FATAL] : 0
@@ -12680,10 +12835,11 @@ Processing: -cd gna/issue3001 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3002 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top_concat_16k.vhdl -l top_concat_16k.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3002/top_concat_16k.vhdl:17444:8: Cannot find a module definition for "phony_comp".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue3005 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm f.vhdl -l f.vhdl.log
 [  FATAL] : 0
@@ -12988,10 +13144,11 @@ Processing: -cd gna/issue3046 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3050 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top.vhdl -l top.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3050/top.vhdl:16:9: Cannot find a module definition for "my_component".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue3052 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm a.vhdl -l a.vhdl.log
 [  FATAL] : 0
@@ -14630,11 +14787,12 @@ Processing: -cd gna/issue40 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue400 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm e.vhdl -l e.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue400/e.vhdl:15:30: Unsupported statement "v.f(s)=>s1".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue400/e.vhdl:15:6: Cannot find a module definition for "bb1".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue400/e.vhdl:16:6: Cannot find a module definition for "bb2".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
-[WARNING] : 0
+[  ERROR] : 0
+[WARNING] : 2
 [   NOTE] : 0
 Processing: -cd gna/issue406 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm queuep.vhdl -l queuep.vhdl.log
 [  FATAL] : 0
@@ -14791,10 +14949,13 @@ Processing: -cd gna/issue439 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue44 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm loopfilter.vhdl q_one_dot_fp_multiplier.vhdl costasloop.vhdl -l costasloop.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue44/costasloop.vhdl:47:4: Cannot find a module definition for "nco".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue44/costasloop.vhdl:54:5: Cannot find a module definition for "lpf".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue44/costasloop.vhdl:55:5: Cannot find a module definition for "lpf".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 3
 [   NOTE] : 0
 Processing: -cd gna/issue44 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm dffregister.vhdl -l dffregister.vhdl.log
 [  FATAL] : 0
@@ -14845,11 +15006,12 @@ Processing: -cd gna/issue440 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue441 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm e.vhdl -l e.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue441/e.vhdl:8:8: Cannot find a module definition for "c".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue441/e.vhdl:8:19: Unsupported statement "s(k)=>'0'".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 1
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue447 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm my_entity.vhdl -l my_entity.vhdl.log
 [  FATAL] : 0
@@ -15708,10 +15870,182 @@ Processing: -cd gna/issue50/idct.d -parse -nocache -nobuiltin -nonote -noinfo -e
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue50/idct.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm assert_uut.vhd fsm.vhd pkg_tb.vhd prog.vhd sync_ram.vhd top.vhd add_163.vhd add_165.vhd add_166.vhd add_167.vhd add_168.vhd add_169.vhd add_170.vhd add_171.vhd add_172.vhd add_173.vhd add_174.vhd add_175.vhd add_176.vhd add_177.vhd add_178.vhd add_179.vhd add_180.vhd add_181.vhd add_182.vhd add_183.vhd add_184.vhd add_191.vhd add_194.vhd add_205.vhd add_206.vhd add_210.vhd add_211.vhd add_212.vhd add_226.vhd add_235.vhd add_236.vhd add_254.vhd add_255.vhd add_276.vhd add_277.vhd add_295.vhd add_296.vhd add_314.vhd add_315.vhd add_323.vhd add_338.vhd add_350.vhd cp3_test.vhd -l cp3_test.vhd.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3116:19: Cannot find a module definition for "output_split2".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3125:19: Cannot find a module definition for "output_split3".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3134:13: Cannot find a module definition for "sub_159".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3148:19: Cannot find a module definition for "output_split1".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3157:19: Cannot find a module definition for "output_split0".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3184:13: Cannot find a module definition for "sub_187".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3190:13: Cannot find a module definition for "mul_189".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3202:13: Cannot find a module definition for "mul_192".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3208:13: Cannot find a module definition for "mul_193".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3214:13: Cannot find a module definition for "mul_198".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3220:13: Cannot find a module definition for "mul_199".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3226:13: Cannot find a module definition for "sub_209".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3238:13: Cannot find a module definition for "sub_213".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3244:13: Cannot find a module definition for "sub_214".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3250:13: Cannot find a module definition for "mul_215".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3256:13: Cannot find a module definition for "mul_216".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3262:13: Cannot find a module definition for "sub_217".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3268:13: Cannot find a module definition for "mul_218".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3274:13: Cannot find a module definition for "mul_219".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3280:13: Cannot find a module definition for "sub_220".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3286:13: Cannot find a module definition for "mul_223".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3292:13: Cannot find a module definition for "sub_227".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3298:13: Cannot find a module definition for "sub_157".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3312:13: Cannot find a module definition for "cmp_164".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3336:13: Cannot find a module definition for "sub_186".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3342:13: Cannot find a module definition for "mul_190".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3348:13: Cannot find a module definition for "mul_196".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3354:13: Cannot find a module definition for "sub_200".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3390:13: Cannot find a module definition for "mul_195".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3396:13: Cannot find a module definition for "sub_197".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3402:13: Cannot find a module definition for "sub_207".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3408:13: Cannot find a module definition for "mul_230".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3414:13: Cannot find a module definition for "sub_185".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3444:13: Cannot find a module definition for "sub_160".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3464:13: Cannot find a module definition for "sub_188".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3470:13: Cannot find a module definition for "sub_243".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3476:13: Cannot find a module definition for "sub_262".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3482:19: Cannot find a module definition for "output_split4".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3491:19: Cannot find a module definition for "output_split5".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3500:19: Cannot find a module definition for "output_split6".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3509:19: Cannot find a module definition for "output_split7".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3518:18: Cannot find a module definition for "input_split0".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3557:13: Cannot find a module definition for "sub_284".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3563:18: Cannot find a module definition for "input_split1".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3602:13: Cannot find a module definition for "sub_332".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3608:13: Cannot find a module definition for "mul_341".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3614:13: Cannot find a module definition for "mul_357".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3620:13: Cannot find a module definition for "mul_365".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3626:13: Cannot find a module definition for "mul_368".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3632:13: Cannot find a module definition for "sub_369".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3638:13: Cannot find a module definition for "sub_370".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3644:13: Cannot find a module definition for "sub_377".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3650:13: Cannot find a module definition for "cmp_398".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3656:13: Cannot find a module definition for "cmp_400".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3662:13: Cannot find a module definition for "cmp_404".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3668:13: Cannot find a module definition for "cmp_406".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3674:13: Cannot find a module definition for "cmp_408".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3680:13: Cannot find a module definition for "cmp_410".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3686:13: Cannot find a module definition for "cmp_412".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3692:13: Cannot find a module definition for "sub_429".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3698:13: Cannot find a module definition for "add_466".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3704:13: Cannot find a module definition for "sub_496".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3710:13: Cannot find a module definition for "sub_521".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3716:13: Cannot find a module definition for "sub_528".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3722:12: Cannot find a module definition for "fsm_23".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4101:13: Cannot find a module definition for "sub_362".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4107:13: Cannot find a module definition for "mul_376".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4113:13: Cannot find a module definition for "add_420".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4119:13: Cannot find a module definition for "sub_446".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4125:13: Cannot find a module definition for "mul_456".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4131:13: Cannot find a module definition for "mul_457".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4137:13: Cannot find a module definition for "sub_461".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4143:13: Cannot find a module definition for "sub_517".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4149:13: Cannot find a module definition for "mul_560".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4155:13: Cannot find a module definition for "mul_565".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4161:13: Cannot find a module definition for "mul_578".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4167:14: Cannot find a module definition for "muxb_162".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4180:14: Cannot find a module definition for "muxb_201".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4187:13: Cannot find a module definition for "cmp_202".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4193:13: Cannot find a module definition for "cmp_203".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4199:13: Cannot find a module definition for "cmp_204".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4205:13: Cannot find a module definition for "sub_208".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4217:14: Cannot find a module definition for "muxb_263".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4224:14: Cannot find a module definition for "muxb_265".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4249:13: Cannot find a module definition for "sub_303".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4261:14: Cannot find a module definition for "muxb_322".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4274:13: Cannot find a module definition for "cmp_324".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4280:13: Cannot find a module definition for "cmp_325".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4286:13: Cannot find a module definition for "mul_328".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4292:13: Cannot find a module definition for "mul_331".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4298:13: Cannot find a module definition for "sub_337".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4310:13: Cannot find a module definition for "mul_344".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4316:13: Cannot find a module definition for "sub_345".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4328:13: Cannot find a module definition for "mul_353".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4334:13: Cannot find a module definition for "sub_354".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4340:13: Cannot find a module definition for "mul_373".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4346:13: Cannot find a module definition for "add_382".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4352:13: Cannot find a module definition for "mul_383".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4358:13: Cannot find a module definition for "add_390".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4364:13: Cannot find a module definition for "sub_391".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4370:13: Cannot find a module definition for "cmp_392".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4376:13: Cannot find a module definition for "add_393".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4382:13: Cannot find a module definition for "cmp_396".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4388:13: Cannot find a module definition for "cmp_402".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4394:13: Cannot find a module definition for "cmp_411".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4400:13: Cannot find a module definition for "cmp_413".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4406:13: Cannot find a module definition for "mul_416".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4412:13: Cannot find a module definition for "add_419".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4418:13: Cannot find a module definition for "add_430".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4424:13: Cannot find a module definition for "sub_437".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4430:13: Cannot find a module definition for "mul_442".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4436:13: Cannot find a module definition for "mul_445".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4442:13: Cannot find a module definition for "mul_447".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4448:13: Cannot find a module definition for "mul_448".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4454:13: Cannot find a module definition for "sub_449".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4460:13: Cannot find a module definition for "mul_460".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4466:13: Cannot find a module definition for "mul_469".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4472:13: Cannot find a module definition for "add_474".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4478:13: Cannot find a module definition for "mul_477".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4484:13: Cannot find a module definition for "sub_478".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4490:13: Cannot find a module definition for "add_483".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4496:13: Cannot find a module definition for "sub_484".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4502:13: Cannot find a module definition for "add_487".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4508:13: Cannot find a module definition for "sub_488".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4514:13: Cannot find a module definition for "sub_489".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4520:13: Cannot find a module definition for "mul_492".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4526:13: Cannot find a module definition for "mul_495".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4532:13: Cannot find a module definition for "mul_499".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4538:13: Cannot find a module definition for "mul_502".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4544:13: Cannot find a module definition for "sub_503".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4550:13: Cannot find a module definition for "add_508".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4556:13: Cannot find a module definition for "mul_511".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4562:13: Cannot find a module definition for "add_516".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4568:13: Cannot find a module definition for "mul_520".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4574:13: Cannot find a module definition for "mul_524".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4580:13: Cannot find a module definition for "mul_527".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4586:13: Cannot find a module definition for "mul_531".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4592:13: Cannot find a module definition for "mul_534".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4598:13: Cannot find a module definition for "add_537".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4604:13: Cannot find a module definition for "mul_540".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4610:13: Cannot find a module definition for "mul_543".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4616:13: Cannot find a module definition for "sub_544".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4622:13: Cannot find a module definition for "mul_547".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4628:13: Cannot find a module definition for "add_552".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4634:13: Cannot find a module definition for "sub_553".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4640:13: Cannot find a module definition for "mul_556".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4646:13: Cannot find a module definition for "mul_559".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4652:13: Cannot find a module definition for "mul_561".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4658:13: Cannot find a module definition for "sub_562".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4664:13: Cannot find a module definition for "sub_563".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4670:13: Cannot find a module definition for "add_564".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4676:13: Cannot find a module definition for "mul_566".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4682:13: Cannot find a module definition for "sub_567".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4688:13: Cannot find a module definition for "add_570".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4694:13: Cannot find a module definition for "mul_573".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4700:13: Cannot find a module definition for "sub_574".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4706:13: Cannot find a module definition for "mul_577".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4712:13: Cannot find a module definition for "mul_579".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4718:13: Cannot find a module definition for "sub_580".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4724:13: Cannot find a module definition for "sub_585".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4730:13: Cannot find a module definition for "sub_586".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4736:13: Cannot find a module definition for "mul_589".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4742:13: Cannot find a module definition for "mul_592".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4748:13: Cannot find a module definition for "sub_593".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4754:13: Cannot find a module definition for "mul_594".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4760:13: Cannot find a module definition for "mul_595".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4766:13: Cannot find a module definition for "sub_596".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4772:13: Cannot find a module definition for "sub_599".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4778:13: Cannot find a module definition for "add_600".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4784:13: Cannot find a module definition for "add_601".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4790:13: Cannot find a module definition for "add_602".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4796:13: Cannot find a module definition for "mul_605".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 172
 [   NOTE] : 0
 Processing: -cd gna/issue50/idct.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg_tb.vhd fsm.vhd -l fsm.vhd.log
 [  FATAL] : 0
@@ -16548,16 +16882,355 @@ Processing: -cd gna/issue50/idct.d -parse -nocache -nobuiltin -nonote -noinfo -e
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue50/idct.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm cp3_test.vhd pkg_tb.vhd assert_uut.vhd fsm.vhd prog.vhd sync_ram.vhd top.vhd add_163.vhd add_165.vhd add_166.vhd add_167.vhd add_168.vhd add_169.vhd add_170.vhd add_171.vhd add_172.vhd add_173.vhd add_174.vhd add_175.vhd add_176.vhd add_177.vhd add_178.vhd add_179.vhd add_180.vhd add_181.vhd add_182.vhd add_183.vhd add_184.vhd add_191.vhd add_194.vhd add_205.vhd add_206.vhd add_210.vhd add_211.vhd add_212.vhd add_226.vhd add_235.vhd add_236.vhd add_254.vhd add_255.vhd add_276.vhd add_277.vhd add_295.vhd add_296.vhd add_314.vhd add_315.vhd add_323.vhd add_338.vhd tb.vhd -l tb.vhd.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3116:19: Cannot find a module definition for "output_split2".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3125:19: Cannot find a module definition for "output_split3".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3134:13: Cannot find a module definition for "sub_159".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3148:19: Cannot find a module definition for "output_split1".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3157:19: Cannot find a module definition for "output_split0".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3184:13: Cannot find a module definition for "sub_187".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3190:13: Cannot find a module definition for "mul_189".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3202:13: Cannot find a module definition for "mul_192".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3208:13: Cannot find a module definition for "mul_193".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3214:13: Cannot find a module definition for "mul_198".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3220:13: Cannot find a module definition for "mul_199".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3226:13: Cannot find a module definition for "sub_209".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3238:13: Cannot find a module definition for "sub_213".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3244:13: Cannot find a module definition for "sub_214".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3250:13: Cannot find a module definition for "mul_215".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3256:13: Cannot find a module definition for "mul_216".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3262:13: Cannot find a module definition for "sub_217".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3268:13: Cannot find a module definition for "mul_218".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3274:13: Cannot find a module definition for "mul_219".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3280:13: Cannot find a module definition for "sub_220".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3286:13: Cannot find a module definition for "mul_223".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3292:13: Cannot find a module definition for "sub_227".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3298:13: Cannot find a module definition for "sub_157".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3312:13: Cannot find a module definition for "cmp_164".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3336:13: Cannot find a module definition for "sub_186".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3342:13: Cannot find a module definition for "mul_190".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3348:13: Cannot find a module definition for "mul_196".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3354:13: Cannot find a module definition for "sub_200".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3390:13: Cannot find a module definition for "mul_195".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3396:13: Cannot find a module definition for "sub_197".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3402:13: Cannot find a module definition for "sub_207".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3408:13: Cannot find a module definition for "mul_230".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3414:13: Cannot find a module definition for "sub_185".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3444:13: Cannot find a module definition for "sub_160".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3464:13: Cannot find a module definition for "sub_188".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3470:13: Cannot find a module definition for "sub_243".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3476:13: Cannot find a module definition for "sub_262".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3482:19: Cannot find a module definition for "output_split4".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3491:19: Cannot find a module definition for "output_split5".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3500:19: Cannot find a module definition for "output_split6".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3509:19: Cannot find a module definition for "output_split7".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3518:18: Cannot find a module definition for "input_split0".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3557:13: Cannot find a module definition for "sub_284".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3563:18: Cannot find a module definition for "input_split1".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3602:13: Cannot find a module definition for "sub_332".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3608:13: Cannot find a module definition for "mul_341".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3614:13: Cannot find a module definition for "mul_357".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3620:13: Cannot find a module definition for "mul_365".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3626:13: Cannot find a module definition for "mul_368".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3632:13: Cannot find a module definition for "sub_369".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3638:13: Cannot find a module definition for "sub_370".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3644:13: Cannot find a module definition for "sub_377".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3650:13: Cannot find a module definition for "cmp_398".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3656:13: Cannot find a module definition for "cmp_400".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3662:13: Cannot find a module definition for "cmp_404".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3668:13: Cannot find a module definition for "cmp_406".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3674:13: Cannot find a module definition for "cmp_408".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3680:13: Cannot find a module definition for "cmp_410".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3686:13: Cannot find a module definition for "cmp_412".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3692:13: Cannot find a module definition for "sub_429".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3698:13: Cannot find a module definition for "add_466".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3704:13: Cannot find a module definition for "sub_496".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3710:13: Cannot find a module definition for "sub_521".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3716:13: Cannot find a module definition for "sub_528".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3722:12: Cannot find a module definition for "fsm_23".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4101:13: Cannot find a module definition for "sub_362".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4107:13: Cannot find a module definition for "mul_376".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4113:13: Cannot find a module definition for "add_420".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4119:13: Cannot find a module definition for "sub_446".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4125:13: Cannot find a module definition for "mul_456".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4131:13: Cannot find a module definition for "mul_457".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4137:13: Cannot find a module definition for "sub_461".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4143:13: Cannot find a module definition for "sub_517".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4149:13: Cannot find a module definition for "mul_560".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4155:13: Cannot find a module definition for "mul_565".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4161:13: Cannot find a module definition for "mul_578".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4167:14: Cannot find a module definition for "muxb_162".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4180:14: Cannot find a module definition for "muxb_201".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4187:13: Cannot find a module definition for "cmp_202".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4193:13: Cannot find a module definition for "cmp_203".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4199:13: Cannot find a module definition for "cmp_204".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4205:13: Cannot find a module definition for "sub_208".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4217:14: Cannot find a module definition for "muxb_263".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4224:14: Cannot find a module definition for "muxb_265".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4249:13: Cannot find a module definition for "sub_303".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4261:14: Cannot find a module definition for "muxb_322".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4274:13: Cannot find a module definition for "cmp_324".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4280:13: Cannot find a module definition for "cmp_325".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4286:13: Cannot find a module definition for "mul_328".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4292:13: Cannot find a module definition for "mul_331".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4298:13: Cannot find a module definition for "sub_337".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4310:13: Cannot find a module definition for "mul_344".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4316:13: Cannot find a module definition for "sub_345".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4322:13: Cannot find a module definition for "add_350".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4328:13: Cannot find a module definition for "mul_353".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4334:13: Cannot find a module definition for "sub_354".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4340:13: Cannot find a module definition for "mul_373".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4346:13: Cannot find a module definition for "add_382".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4352:13: Cannot find a module definition for "mul_383".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4358:13: Cannot find a module definition for "add_390".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4364:13: Cannot find a module definition for "sub_391".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4370:13: Cannot find a module definition for "cmp_392".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4376:13: Cannot find a module definition for "add_393".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4382:13: Cannot find a module definition for "cmp_396".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4388:13: Cannot find a module definition for "cmp_402".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4394:13: Cannot find a module definition for "cmp_411".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4400:13: Cannot find a module definition for "cmp_413".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4406:13: Cannot find a module definition for "mul_416".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4412:13: Cannot find a module definition for "add_419".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4418:13: Cannot find a module definition for "add_430".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4424:13: Cannot find a module definition for "sub_437".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4430:13: Cannot find a module definition for "mul_442".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4436:13: Cannot find a module definition for "mul_445".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4442:13: Cannot find a module definition for "mul_447".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4448:13: Cannot find a module definition for "mul_448".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4454:13: Cannot find a module definition for "sub_449".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4460:13: Cannot find a module definition for "mul_460".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4466:13: Cannot find a module definition for "mul_469".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4472:13: Cannot find a module definition for "add_474".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4478:13: Cannot find a module definition for "mul_477".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4484:13: Cannot find a module definition for "sub_478".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4490:13: Cannot find a module definition for "add_483".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4496:13: Cannot find a module definition for "sub_484".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4502:13: Cannot find a module definition for "add_487".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4508:13: Cannot find a module definition for "sub_488".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4514:13: Cannot find a module definition for "sub_489".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4520:13: Cannot find a module definition for "mul_492".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4526:13: Cannot find a module definition for "mul_495".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4532:13: Cannot find a module definition for "mul_499".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4538:13: Cannot find a module definition for "mul_502".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4544:13: Cannot find a module definition for "sub_503".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4550:13: Cannot find a module definition for "add_508".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4556:13: Cannot find a module definition for "mul_511".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4562:13: Cannot find a module definition for "add_516".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4568:13: Cannot find a module definition for "mul_520".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4574:13: Cannot find a module definition for "mul_524".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4580:13: Cannot find a module definition for "mul_527".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4586:13: Cannot find a module definition for "mul_531".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4592:13: Cannot find a module definition for "mul_534".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4598:13: Cannot find a module definition for "add_537".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4604:13: Cannot find a module definition for "mul_540".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4610:13: Cannot find a module definition for "mul_543".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4616:13: Cannot find a module definition for "sub_544".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4622:13: Cannot find a module definition for "mul_547".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4628:13: Cannot find a module definition for "add_552".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4634:13: Cannot find a module definition for "sub_553".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4640:13: Cannot find a module definition for "mul_556".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4646:13: Cannot find a module definition for "mul_559".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4652:13: Cannot find a module definition for "mul_561".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4658:13: Cannot find a module definition for "sub_562".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4664:13: Cannot find a module definition for "sub_563".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4670:13: Cannot find a module definition for "add_564".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4676:13: Cannot find a module definition for "mul_566".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4682:13: Cannot find a module definition for "sub_567".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4688:13: Cannot find a module definition for "add_570".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4694:13: Cannot find a module definition for "mul_573".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4700:13: Cannot find a module definition for "sub_574".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4706:13: Cannot find a module definition for "mul_577".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4712:13: Cannot find a module definition for "mul_579".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4718:13: Cannot find a module definition for "sub_580".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4724:13: Cannot find a module definition for "sub_585".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4730:13: Cannot find a module definition for "sub_586".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4736:13: Cannot find a module definition for "mul_589".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4742:13: Cannot find a module definition for "mul_592".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4748:13: Cannot find a module definition for "sub_593".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4754:13: Cannot find a module definition for "mul_594".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4760:13: Cannot find a module definition for "mul_595".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4766:13: Cannot find a module definition for "sub_596".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4772:13: Cannot find a module definition for "sub_599".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4778:13: Cannot find a module definition for "add_600".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4784:13: Cannot find a module definition for "add_601".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4790:13: Cannot find a module definition for "add_602".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4796:13: Cannot find a module definition for "mul_605".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 173
 [   NOTE] : 0
 Processing: -cd gna/issue50/idct.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm add_163.vhd add_165.vhd add_166.vhd add_167.vhd add_168.vhd add_169.vhd add_170.vhd add_171.vhd add_172.vhd add_173.vhd add_174.vhd add_175.vhd add_176.vhd add_177.vhd add_178.vhd add_179.vhd add_180.vhd add_181.vhd add_182.vhd add_183.vhd add_184.vhd add_191.vhd add_194.vhd add_205.vhd add_206.vhd add_210.vhd add_211.vhd add_212.vhd add_226.vhd add_235.vhd add_236.vhd add_254.vhd add_255.vhd add_276.vhd add_277.vhd add_295.vhd add_296.vhd add_314.vhd add_315.vhd add_323.vhd add_338.vhd add_350.vhd add_382.vhd add_390.vhd add_393.vhd add_419.vhd add_420.vhd add_430.vhd top.vhd -l top.vhd.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3116:19: Cannot find a module definition for "output_split2".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3125:19: Cannot find a module definition for "output_split3".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3134:13: Cannot find a module definition for "sub_159".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3148:19: Cannot find a module definition for "output_split1".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3157:19: Cannot find a module definition for "output_split0".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3184:13: Cannot find a module definition for "sub_187".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3190:13: Cannot find a module definition for "mul_189".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3202:13: Cannot find a module definition for "mul_192".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3208:13: Cannot find a module definition for "mul_193".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3214:13: Cannot find a module definition for "mul_198".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3220:13: Cannot find a module definition for "mul_199".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3226:13: Cannot find a module definition for "sub_209".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3238:13: Cannot find a module definition for "sub_213".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3244:13: Cannot find a module definition for "sub_214".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3250:13: Cannot find a module definition for "mul_215".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3256:13: Cannot find a module definition for "mul_216".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3262:13: Cannot find a module definition for "sub_217".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3268:13: Cannot find a module definition for "mul_218".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3274:13: Cannot find a module definition for "mul_219".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3280:13: Cannot find a module definition for "sub_220".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3286:13: Cannot find a module definition for "mul_223".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3292:13: Cannot find a module definition for "sub_227".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3298:13: Cannot find a module definition for "sub_157".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3312:13: Cannot find a module definition for "cmp_164".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3336:13: Cannot find a module definition for "sub_186".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3342:13: Cannot find a module definition for "mul_190".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3348:13: Cannot find a module definition for "mul_196".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3354:13: Cannot find a module definition for "sub_200".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3390:13: Cannot find a module definition for "mul_195".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3396:13: Cannot find a module definition for "sub_197".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3402:13: Cannot find a module definition for "sub_207".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3408:13: Cannot find a module definition for "mul_230".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3414:13: Cannot find a module definition for "sub_185".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3444:13: Cannot find a module definition for "sub_160".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3464:13: Cannot find a module definition for "sub_188".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3470:13: Cannot find a module definition for "sub_243".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3476:13: Cannot find a module definition for "sub_262".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3482:19: Cannot find a module definition for "output_split4".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3491:19: Cannot find a module definition for "output_split5".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3500:19: Cannot find a module definition for "output_split6".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3509:19: Cannot find a module definition for "output_split7".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3518:18: Cannot find a module definition for "input_split0".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3557:13: Cannot find a module definition for "sub_284".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3563:18: Cannot find a module definition for "input_split1".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3602:13: Cannot find a module definition for "sub_332".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3608:13: Cannot find a module definition for "mul_341".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3614:13: Cannot find a module definition for "mul_357".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3620:13: Cannot find a module definition for "mul_365".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3626:13: Cannot find a module definition for "mul_368".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3632:13: Cannot find a module definition for "sub_369".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3638:13: Cannot find a module definition for "sub_370".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3644:13: Cannot find a module definition for "sub_377".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3650:13: Cannot find a module definition for "cmp_398".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3656:13: Cannot find a module definition for "cmp_400".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3662:13: Cannot find a module definition for "cmp_404".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3668:13: Cannot find a module definition for "cmp_406".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3674:13: Cannot find a module definition for "cmp_408".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3680:13: Cannot find a module definition for "cmp_410".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3686:13: Cannot find a module definition for "cmp_412".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3692:13: Cannot find a module definition for "sub_429".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3698:13: Cannot find a module definition for "add_466".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3704:13: Cannot find a module definition for "sub_496".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3710:13: Cannot find a module definition for "sub_521".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3716:13: Cannot find a module definition for "sub_528".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:3722:12: Cannot find a module definition for "fsm_23".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4101:13: Cannot find a module definition for "sub_362".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4107:13: Cannot find a module definition for "mul_376".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4119:13: Cannot find a module definition for "sub_446".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4125:13: Cannot find a module definition for "mul_456".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4131:13: Cannot find a module definition for "mul_457".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4137:13: Cannot find a module definition for "sub_461".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4143:13: Cannot find a module definition for "sub_517".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4149:13: Cannot find a module definition for "mul_560".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4155:13: Cannot find a module definition for "mul_565".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4161:13: Cannot find a module definition for "mul_578".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4167:14: Cannot find a module definition for "muxb_162".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4180:14: Cannot find a module definition for "muxb_201".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4187:13: Cannot find a module definition for "cmp_202".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4193:13: Cannot find a module definition for "cmp_203".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4199:13: Cannot find a module definition for "cmp_204".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4205:13: Cannot find a module definition for "sub_208".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4217:14: Cannot find a module definition for "muxb_263".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4224:14: Cannot find a module definition for "muxb_265".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4249:13: Cannot find a module definition for "sub_303".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4261:14: Cannot find a module definition for "muxb_322".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4274:13: Cannot find a module definition for "cmp_324".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4280:13: Cannot find a module definition for "cmp_325".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4286:13: Cannot find a module definition for "mul_328".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4292:13: Cannot find a module definition for "mul_331".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4298:13: Cannot find a module definition for "sub_337".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4310:13: Cannot find a module definition for "mul_344".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4316:13: Cannot find a module definition for "sub_345".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4328:13: Cannot find a module definition for "mul_353".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4334:13: Cannot find a module definition for "sub_354".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4340:13: Cannot find a module definition for "mul_373".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4352:13: Cannot find a module definition for "mul_383".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4364:13: Cannot find a module definition for "sub_391".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4370:13: Cannot find a module definition for "cmp_392".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4382:13: Cannot find a module definition for "cmp_396".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4388:13: Cannot find a module definition for "cmp_402".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4394:13: Cannot find a module definition for "cmp_411".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4400:13: Cannot find a module definition for "cmp_413".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4406:13: Cannot find a module definition for "mul_416".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4424:13: Cannot find a module definition for "sub_437".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4430:13: Cannot find a module definition for "mul_442".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4436:13: Cannot find a module definition for "mul_445".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4442:13: Cannot find a module definition for "mul_447".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4448:13: Cannot find a module definition for "mul_448".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4454:13: Cannot find a module definition for "sub_449".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4460:13: Cannot find a module definition for "mul_460".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4466:13: Cannot find a module definition for "mul_469".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4472:13: Cannot find a module definition for "add_474".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4478:13: Cannot find a module definition for "mul_477".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4484:13: Cannot find a module definition for "sub_478".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4490:13: Cannot find a module definition for "add_483".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4496:13: Cannot find a module definition for "sub_484".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4502:13: Cannot find a module definition for "add_487".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4508:13: Cannot find a module definition for "sub_488".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4514:13: Cannot find a module definition for "sub_489".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4520:13: Cannot find a module definition for "mul_492".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4526:13: Cannot find a module definition for "mul_495".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4532:13: Cannot find a module definition for "mul_499".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4538:13: Cannot find a module definition for "mul_502".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4544:13: Cannot find a module definition for "sub_503".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4550:13: Cannot find a module definition for "add_508".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4556:13: Cannot find a module definition for "mul_511".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4562:13: Cannot find a module definition for "add_516".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4568:13: Cannot find a module definition for "mul_520".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4574:13: Cannot find a module definition for "mul_524".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4580:13: Cannot find a module definition for "mul_527".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4586:13: Cannot find a module definition for "mul_531".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4592:13: Cannot find a module definition for "mul_534".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4598:13: Cannot find a module definition for "add_537".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4604:13: Cannot find a module definition for "mul_540".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4610:13: Cannot find a module definition for "mul_543".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4616:13: Cannot find a module definition for "sub_544".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4622:13: Cannot find a module definition for "mul_547".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4628:13: Cannot find a module definition for "add_552".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4634:13: Cannot find a module definition for "sub_553".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4640:13: Cannot find a module definition for "mul_556".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4646:13: Cannot find a module definition for "mul_559".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4652:13: Cannot find a module definition for "mul_561".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4658:13: Cannot find a module definition for "sub_562".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4664:13: Cannot find a module definition for "sub_563".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4670:13: Cannot find a module definition for "add_564".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4676:13: Cannot find a module definition for "mul_566".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4682:13: Cannot find a module definition for "sub_567".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4688:13: Cannot find a module definition for "add_570".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4694:13: Cannot find a module definition for "mul_573".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4700:13: Cannot find a module definition for "sub_574".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4706:13: Cannot find a module definition for "mul_577".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4712:13: Cannot find a module definition for "mul_579".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4718:13: Cannot find a module definition for "sub_580".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4724:13: Cannot find a module definition for "sub_585".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4730:13: Cannot find a module definition for "sub_586".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4736:13: Cannot find a module definition for "mul_589".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4742:13: Cannot find a module definition for "mul_592".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4748:13: Cannot find a module definition for "sub_593".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4754:13: Cannot find a module definition for "mul_594".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4760:13: Cannot find a module definition for "mul_595".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4766:13: Cannot find a module definition for "sub_596".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4772:13: Cannot find a module definition for "sub_599".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4778:13: Cannot find a module definition for "add_600".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4784:13: Cannot find a module definition for "add_601".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4790:13: Cannot find a module definition for "add_602".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/idct.d/top.vhd:4796:13: Cannot find a module definition for "mul_605".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 166
 [   NOTE] : 0
 Processing: -cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm add_118.vhd -l add_118.vhd.log
 [  FATAL] : 0
@@ -16902,10 +17575,50 @@ Processing: -cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo 
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm assert_uut.vhd fsm.vhd pkg_tb.vhd prog.vhd sync_ram.vhd top.vhd add_118.vhd add_134.vhd add_170.vhd add_171.vhd add_188.vhd add_214.vhd add_220.vhd cmp_111.vhd cmp_112.vhd cmp_113.vhd cmp_114.vhd cmp_115.vhd cmp_119.vhd cmp_126.vhd cmp_127.vhd cmp_128.vhd cmp_129.vhd cmp_130.vhd cmp_131.vhd cmp_132.vhd cmp_133.vhd cmp_135.vhd cmp_136.vhd cmp_137.vhd cmp_138.vhd cmp_139.vhd cmp_140.vhd cmp_141.vhd cmp_142.vhd cmp_146.vhd cmp_148.vhd cmp_150.vhd cmp_152.vhd cmp_154.vhd cmp_156.vhd cmp_158.vhd cmp_160.vhd cmp_174.vhd cmp_176.vhd cmp_178.vhd cmp_180.vhd cmp_183.vhd cp3_test.vhd -l cp3_test.vhd.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1089:14: Cannot find a module definition for "v_split0".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1098:14: Cannot find a module definition for "v_split1".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1107:14: Cannot find a module definition for "v_split2".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1116:14: Cannot find a module definition for "v_split3".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1125:14: Cannot find a module definition for "v_split4".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1134:14: Cannot find a module definition for "v_split5".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1143:14: Cannot find a module definition for "v_split6".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1152:14: Cannot find a module definition for "v_split7".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1161:14: Cannot find a module definition for "w_split0".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1170:14: Cannot find a module definition for "w_split1".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1179:14: Cannot find a module definition for "w_split2".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1188:14: Cannot find a module definition for "w_split3".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1197:14: Cannot find a module definition for "w_split4".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1206:14: Cannot find a module definition for "w_split5".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1215:14: Cannot find a module definition for "w_split6".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1224:14: Cannot find a module definition for "w_split7".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1245:13: Cannot find a module definition for "cmp_185".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1251:13: Cannot find a module definition for "cmp_193".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1257:13: Cannot find a module definition for "cmp_195".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1263:14: Cannot find a module definition for "muxb_120".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1270:14: Cannot find a module definition for "muxb_124".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1337:14: Cannot find a module definition for "muxb_117".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1356:14: Cannot find a module definition for "muxb_121".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1363:14: Cannot find a module definition for "muxb_123".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1370:13: Cannot find a module definition for "sub_125".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1390:13: Cannot find a module definition for "sub_145".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1432:13: Cannot find a module definition for "cmp_187".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1444:13: Cannot find a module definition for "sub_189".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1452:13: Cannot find a module definition for "cmp_191".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1458:13: Cannot find a module definition for "cmp_198".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1464:13: Cannot find a module definition for "cmp_200".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1470:13: Cannot find a module definition for "cmp_202".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1476:13: Cannot find a module definition for "cmp_204".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1488:13: Cannot find a module definition for "cmp_215".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1494:14: Cannot find a module definition for "muxb_219".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1507:13: Cannot find a module definition for "cmp_221".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1525:13: Cannot find a module definition for "cmp_216".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1531:13: Cannot find a module definition for "cmp_217".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1537:13: Cannot find a module definition for "cmp_218".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1543:12: Cannot find a module definition for "fsm_15".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 40
 [   NOTE] : 0
 Processing: -cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg_tb.vhd fsm.vhd -l fsm.vhd.log
 [  FATAL] : 0
@@ -16992,16 +17705,91 @@ Processing: -cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo 
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm cp3_test.vhd pkg_tb.vhd assert_uut.vhd fsm.vhd prog.vhd sync_ram.vhd top.vhd add_118.vhd add_134.vhd add_170.vhd add_171.vhd add_188.vhd add_214.vhd add_220.vhd cmp_111.vhd cmp_112.vhd cmp_113.vhd cmp_114.vhd cmp_115.vhd cmp_119.vhd cmp_126.vhd cmp_127.vhd cmp_128.vhd cmp_129.vhd cmp_130.vhd cmp_131.vhd cmp_132.vhd cmp_133.vhd cmp_135.vhd cmp_136.vhd cmp_137.vhd cmp_138.vhd cmp_139.vhd cmp_140.vhd cmp_141.vhd cmp_142.vhd cmp_146.vhd cmp_148.vhd cmp_150.vhd cmp_152.vhd cmp_154.vhd cmp_156.vhd cmp_158.vhd cmp_160.vhd cmp_174.vhd cmp_176.vhd cmp_178.vhd cmp_180.vhd tb.vhd -l tb.vhd.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1089:14: Cannot find a module definition for "v_split0".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1098:14: Cannot find a module definition for "v_split1".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1107:14: Cannot find a module definition for "v_split2".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1116:14: Cannot find a module definition for "v_split3".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1125:14: Cannot find a module definition for "v_split4".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1134:14: Cannot find a module definition for "v_split5".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1143:14: Cannot find a module definition for "v_split6".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1152:14: Cannot find a module definition for "v_split7".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1161:14: Cannot find a module definition for "w_split0".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1170:14: Cannot find a module definition for "w_split1".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1179:14: Cannot find a module definition for "w_split2".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1188:14: Cannot find a module definition for "w_split3".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1197:14: Cannot find a module definition for "w_split4".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1206:14: Cannot find a module definition for "w_split5".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1215:14: Cannot find a module definition for "w_split6".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1224:14: Cannot find a module definition for "w_split7".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1239:13: Cannot find a module definition for "cmp_183".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1245:13: Cannot find a module definition for "cmp_185".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1251:13: Cannot find a module definition for "cmp_193".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1257:13: Cannot find a module definition for "cmp_195".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1263:14: Cannot find a module definition for "muxb_120".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1270:14: Cannot find a module definition for "muxb_124".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1337:14: Cannot find a module definition for "muxb_117".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1356:14: Cannot find a module definition for "muxb_121".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1363:14: Cannot find a module definition for "muxb_123".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1370:13: Cannot find a module definition for "sub_125".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1390:13: Cannot find a module definition for "sub_145".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1432:13: Cannot find a module definition for "cmp_187".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1444:13: Cannot find a module definition for "sub_189".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1452:13: Cannot find a module definition for "cmp_191".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1458:13: Cannot find a module definition for "cmp_198".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1464:13: Cannot find a module definition for "cmp_200".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1470:13: Cannot find a module definition for "cmp_202".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1476:13: Cannot find a module definition for "cmp_204".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1488:13: Cannot find a module definition for "cmp_215".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1494:14: Cannot find a module definition for "muxb_219".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1507:13: Cannot find a module definition for "cmp_221".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1525:13: Cannot find a module definition for "cmp_216".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1531:13: Cannot find a module definition for "cmp_217".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1537:13: Cannot find a module definition for "cmp_218".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1543:12: Cannot find a module definition for "fsm_15".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 41
 [   NOTE] : 0
 Processing: -cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm add_118.vhd add_134.vhd add_170.vhd add_171.vhd add_188.vhd add_214.vhd add_220.vhd cmp_111.vhd cmp_112.vhd cmp_113.vhd cmp_114.vhd cmp_115.vhd cmp_119.vhd cmp_126.vhd cmp_127.vhd cmp_128.vhd cmp_129.vhd cmp_130.vhd cmp_131.vhd cmp_132.vhd cmp_133.vhd cmp_135.vhd cmp_136.vhd cmp_137.vhd cmp_138.vhd cmp_139.vhd cmp_140.vhd cmp_141.vhd cmp_142.vhd cmp_146.vhd cmp_148.vhd cmp_150.vhd cmp_152.vhd cmp_154.vhd cmp_156.vhd cmp_158.vhd cmp_160.vhd cmp_174.vhd cmp_176.vhd cmp_178.vhd cmp_180.vhd cmp_183.vhd cmp_185.vhd cmp_187.vhd cmp_191.vhd cmp_193.vhd cmp_195.vhd cmp_198.vhd top.vhd -l top.vhd.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1089:14: Cannot find a module definition for "v_split0".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1098:14: Cannot find a module definition for "v_split1".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1107:14: Cannot find a module definition for "v_split2".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1116:14: Cannot find a module definition for "v_split3".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1125:14: Cannot find a module definition for "v_split4".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1134:14: Cannot find a module definition for "v_split5".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1143:14: Cannot find a module definition for "v_split6".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1152:14: Cannot find a module definition for "v_split7".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1161:14: Cannot find a module definition for "w_split0".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1170:14: Cannot find a module definition for "w_split1".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1179:14: Cannot find a module definition for "w_split2".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1188:14: Cannot find a module definition for "w_split3".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1197:14: Cannot find a module definition for "w_split4".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1206:14: Cannot find a module definition for "w_split5".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1215:14: Cannot find a module definition for "w_split6".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1224:14: Cannot find a module definition for "w_split7".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1263:14: Cannot find a module definition for "muxb_120".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1270:14: Cannot find a module definition for "muxb_124".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1337:14: Cannot find a module definition for "muxb_117".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1356:14: Cannot find a module definition for "muxb_121".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1363:14: Cannot find a module definition for "muxb_123".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1370:13: Cannot find a module definition for "sub_125".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1390:13: Cannot find a module definition for "sub_145".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1444:13: Cannot find a module definition for "sub_189".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1464:13: Cannot find a module definition for "cmp_200".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1470:13: Cannot find a module definition for "cmp_202".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1476:13: Cannot find a module definition for "cmp_204".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1488:13: Cannot find a module definition for "cmp_215".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1494:14: Cannot find a module definition for "muxb_219".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1507:13: Cannot find a module definition for "cmp_221".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1525:13: Cannot find a module definition for "cmp_216".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1531:13: Cannot find a module definition for "cmp_217".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1537:13: Cannot find a module definition for "cmp_218".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue50/vector.d/top.vhd:1543:12: Cannot find a module definition for "fsm_15".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 34
 [   NOTE] : 0
 Processing: -cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm v_split0.vhd -l v_split0.vhd.log
 [  FATAL] : 0
@@ -17962,10 +18750,9 @@ Processing: -cd gna/issue652 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue652 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm lib_alias.vhdl -l lib_alias.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue652/lib_alias.vhdl:5:4: Unsupported statement "aliasfeeisieee;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue654 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
@@ -17981,16 +18768,18 @@ Processing: -cd gna/issue660 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue663 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue663/ent.vhdl:36:19: Cannot find a module definition for "check_stable(clk,check_stable_en_1,check_stable_start_event_1,check_stable_end_event_1,check_stable_expr_1)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue663 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue663/repro.vhdl:33:19: Cannot find a module definition for "check_stable(clk,check_stable_expr_1)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue664 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm numeric_system_pkg-orig.vhdl -l numeric_system_pkg-orig.vhdl.log
 [  FATAL] : 0
@@ -18252,10 +19041,11 @@ Processing: -cd gna/issue708 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue71 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue71/repro1.vhdl:13:6: Cannot find a module definition for "comp".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue710 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent1.vhdl -l ent1.vhdl.log
 [  FATAL] : 0
@@ -18498,16 +19288,18 @@ Processing: -cd gna/issue776 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue777 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm a.vhdl -l a.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue777/a.vhdl:13:7: Cannot find a module definition for "work.b".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue777 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm a.vhdl tb.vhdl -l tb.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue777/a.vhdl:13:7: Cannot find a module definition for "work.b".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue779 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tvm_pkg.vhdl -l tvm_pkg.vhdl.log
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue779/tvm_pkg.vhdl:56:4: Syntax error: extraneous input '_' expecting {KW_END, BASIC_IDENTIFIER, EXTENDED_IDENTIFIER}.
@@ -18560,10 +19352,11 @@ Processing: -cd gna/issue791 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue792 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm dut.vhdl -l dut.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue792/dut.vhdl:15:8: Cannot find a module definition for "dut_internal".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue794 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm example.vhdl -l example.vhdl.log
 [  FATAL] : 0
@@ -18596,10 +19389,11 @@ Processing: -cd gna/issue795 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue795 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb_ex.vhdl -l tb_ex.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue795/tb_ex.vhdl:21:18: Cannot find a module definition for "crashExample(BEHAVIORAL)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue797 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg_c.vhdl -l pkg_c.vhdl.log
 [  FATAL] : 0
@@ -19107,10 +19901,11 @@ Processing: -cd gna/issue984 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue984 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tester.vhd -l tester.vhd.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue984/tester.vhd:8:13: Cannot find a module definition for "check".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd gna/issue984 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm const_pkg.vhd generic_check.vhd tester.vhd types_pkg.vhd tester_conf.vhd -l tester_conf.vhd.log
 [  FATAL] : 0
@@ -19623,10 +20418,20 @@ Processing: -cd gna/ticket29 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/ticket29 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm debugtools.vhdl iomapper.vhdl -l iomapper.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/ticket29/iomapper.vhdl:415:17: Cannot find a module definition for "kickstart".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/ticket29/iomapper.vhdl:423:16: Cannot find a module definition for "framepacker".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/ticket29/iomapper.vhdl:445:8: Cannot find a module definition for "cia6526".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/ticket29/iomapper.vhdl:467:11: Cannot find a module definition for "cia6526".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/ticket29/iomapper.vhdl:487:15: Cannot find a module definition for "keymapper".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/ticket29/iomapper.vhdl:509:11: Cannot find a module definition for "sid6581".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/ticket29/iomapper.vhdl:522:12: Cannot find a module definition for "sid6581".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/ticket29/iomapper.vhdl:535:14: Cannot find a module definition for "ethernet".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/ticket29/iomapper.vhdl:568:12: Cannot find a module definition for "sdcardio".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/ticket29/iomapper.vhdl:624:17: Cannot find a module definition for "farcallstack".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 10
 [   NOTE] : 0
 Processing: -cd gna/ticket30 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm lib_numeric_tb.vhd -l lib_numeric_tb.vhd.log
 [  FATAL] : 0
@@ -20483,6 +21288,6 @@ Processing: -cd gna/ticket98 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 Processed 3281 tests.
 [  FATAL] : 0
 [ SYNTAX] : 597
-[  ERROR] : 199
-[WARNING] : 0
+[  ERROR] : 188
+[WARNING] : 816
 [   NOTE] : 0

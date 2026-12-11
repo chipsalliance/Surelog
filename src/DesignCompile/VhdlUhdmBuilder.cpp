@@ -143,6 +143,16 @@ struct ValCell {
   Val v;
 };
 
+// The value of a shared variable while the declarative part that declares
+// it is elaborated (LRM 14.4.2.1: its declarations in order), which the
+// impure functions that part calls may read and write.  Dead once its value
+// is no longer known: past that part, or after a declaration that may have
+// changed it without being interpreted.
+struct ElabVar {
+  Val v;
+  bool live = true;
+};
+
 // A named entity visible in a declarative region.
 struct Sym {
   enum Kind {
@@ -176,6 +186,8 @@ struct Sym {
   // interpreted; and the computed value of `init` (see ValCell).
   std::shared_ptr<Val> val;
   mutable std::shared_ptr<ValCell> cell;
+  // A shared variable of the declarative part being elaborated.
+  std::shared_ptr<ElabVar> elab;
   bool isFunction = false;
   VP::Interface_listContext* formals = nullptr;
   // A subprogram's signature (LRM 4.5.3): the names of its formals, the
@@ -262,6 +274,8 @@ struct VScope {
   };
   std::vector<Binding> bindings;
   std::vector<PackageInfo*> used;  // use <pkg>.all
+  // `alias fee is ieee;`: the library each alias of this region denotes.
+  std::unordered_map<std::string, std::string> libraryAliases;
   // PSL: the named properties and sequences of this region, and its
   // default clock.
   struct PslDecl {
@@ -545,6 +559,14 @@ class VhdlUhdmBuilder::Impl {
   }
   bool isLibrary(const std::string& name) const {
     return m_libraries.count(name) != 0;
+  }
+  // The library `name` denotes in `sc`: the one an alias of it stands for,
+  // else itself.
+  static std::string libraryName(const std::string& name, const VScope& sc) {
+    for (const VScope* p = &sc; p; p = p->parent)
+      if (auto it = p->libraryAliases.find(name); it != p->libraryAliases.end())
+        return it->second;
+    return name;
   }
 
   // ------------------------------------------------- precompiled libraries
@@ -894,6 +916,9 @@ class VhdlUhdmBuilder::Impl {
   // the requests are collected; in a build the elaborated SystemVerilog
   // instances are taken from kSvBindModule, each at most once.
   bool m_probe = false;
+  // The instance being built names a unit that exists nowhere: its pieces
+  // (`bus(0) => a`) are not reported one by one, the unit is.
+  bool m_unitMissing = false;
   std::vector<SvRequest> m_requests;
   const std::multimap<std::string, std::string>* m_svInstances = nullptr;
   // The instances of kSvBindModule not taken yet, by request key, in the
@@ -1068,10 +1093,13 @@ class VhdlUhdmBuilder::Impl {
     return o;
   }
 
-  void unsupported(Ctx* c, ErrorDefinition::ErrorType type) {
+  // Reported with the text of `c`, or with `why` when it says more.
+  void unsupported(Ctx* c, ErrorDefinition::ErrorType type,
+                   const std::string& why = std::string()) {
     if (c == nullptr || m_probe) return;
     std::string text = c->getText();
     if (text.size() > 60) text = text.substr(0, 57) + "...";
+    if (!why.empty()) text = why;
     const uint32_t line = c->getStart() ? c->getStart()->getLine() : 0;
     const std::string key =
         std::to_string((int)type) + m_file + ":" + std::to_string(line);
@@ -1102,6 +1130,44 @@ class VhdlUhdmBuilder::Impl {
                m_symbols->registerSymbol(text));
     Error err(type, l);
     m_errors->addError(err);
+  }
+
+  // An instance of a unit nothing defines, reported once per instance as
+  // SystemVerilog reports an undefined module.
+  void reportMissingUnit(Ctx* c, const std::string& name) {
+    if (c == nullptr || m_probe) return;
+    const uint32_t line = c->getStart() ? c->getStart()->getLine() : 0;
+    const uint32_t col =
+        c->getStart() ? c->getStart()->getCharPositionInLine() : 0;
+    const std::string key = StrCat("missing:", m_file, ":", line, ":", col);
+    if (!m_reported.insert(key).second) return;
+    Location l(m_fileId, line, col, m_symbols->registerSymbol(name));
+    Error err(ErrorDefinition::ELAB_NO_MODULE_DEFINITION, l);
+    m_errors->addError(err);
+  }
+
+  // A SystemVerilog module or user-defined primitive of the name `name`
+  // (VHDL's, so of any case) is defined.
+  bool svUnitExists(const std::string& name) const {
+    if (m_design == nullptr) return false;
+    auto named = [&name](std::string_view def) {
+      if (const size_t at = def.find('@'); at != std::string_view::npos)
+        def.remove_prefix(at + 1);  // the library
+      if (def.find("::") != std::string_view::npos) return false;
+      return def.size() == name.size() &&
+             std::equal(def.begin(), def.end(), name.begin(),
+                        [](unsigned char a, unsigned char b) {
+                          return std::tolower(a) == std::tolower(b);
+                        });
+    };
+    if (const VectorOfmodule_inst* v = m_design->AllModules())
+      for (const module_inst* m : *v)
+        if (m->VpiLanguage() != vpiVhdlLanguage && named(m->VpiDefName()))
+          return true;
+    if (const VectorOfudp_defn* v = m_design->AllUdps())
+      for (const udp_defn* u : *v)
+        if (named(u->VpiDefName())) return true;
+    return false;
   }
 
   ref_typespec* refTs(typespec* ts, any* parent) {
@@ -3855,7 +3921,8 @@ class VhdlUhdmBuilder::Impl {
         if (sit != p->scope.syms.end()) syms = &sit->second;
         break;
       }
-      if (library.empty() && isLibrary(id)) library = id;
+      if (library.empty() && isLibrary(libraryName(id, sc)))
+        library = libraryName(id, sc);
       id = next;  // past a library name: keep going
       i++;
       syms = sc.findAll(id);
@@ -4352,6 +4419,13 @@ class VhdlUhdmBuilder::Impl {
   // Advanced whenever a body or a deferred value becomes known: a constant
   // that could not be computed before may be now.
   int64_t m_valEpoch = 0;
+  // The one call a constant declaration makes while its declarative part
+  // is elaborated (elabDeclaration): the shared variables of that part
+  // (Sym::elab) have a value then, and only then, and its impure function
+  // alone may change them.  The values so computed, by initializer.
+  bool m_elabCall = false;
+  bool m_elabInImpure = false;
+  std::map<const VP::ExpressionContext*, int64_t> m_elabFolded;
   static constexpr int kMaxEvalDepth = 64;
   static constexpr int64_t kMaxEvalSteps = 200000;
   static constexpr int kMaxValDepth = 400;
@@ -4402,6 +4476,32 @@ class VhdlUhdmBuilder::Impl {
     return false;
   }
 
+  // Whether `sc` is the region of a package, a library unit or not.
+  bool isPackageScope(const VScope* sc) const {
+    for (const auto& [key, pk] : m_packages)
+      if (&pk.scope == sc) return true;
+    for (const PackageInfo& pk : m_localPackages)
+      if (&pk.scope == sc) return true;
+    return false;
+  }
+
+  // The regions of the design entities being built (a relative external
+  // name starts at the innermost one around it, LRM 8.7), each for as long
+  // as it is built.
+  std::set<const VScope*> m_unitScopes;
+  struct UnitScope {
+    UnitScope(Impl& i, const VScope& s) : m_scopes(i.m_unitScopes), m_sc(&s) {
+      m_scopes.insert(m_sc);
+    }
+    ~UnitScope() { m_scopes.erase(m_sc); }
+    UnitScope(const UnitScope&) = delete;
+    UnitScope& operator=(const UnitScope&) = delete;
+
+   private:
+    std::set<const VScope*>& m_scopes;
+    const VScope* const m_sc;
+  };
+
   bool evalActualPart(VP::Actual_partContext* ap, VScope& sc, int64_t& v) {
     if (ap == nullptr || ap->name() != nullptr) return false;
     VP::Actual_designatorContext* ad = ap->actual_designator();
@@ -4436,6 +4536,20 @@ class VhdlUhdmBuilder::Impl {
     if (m_evalExhausted) return false;  // a call that does not end
     Val x;
     if (!valExpr(e, sc, nullptr, x) || x.kind != Val::Int) return false;
+    v = x.i;
+    return true;
+  }
+
+  // A static condition: an expression of type BOOLEAN, which resolves an
+  // operator called by its name by its result.
+  bool evalCondition(VP::ExpressionContext* e, VScope& sc, int64_t& v) {
+    if (e == nullptr) return false;
+    m_evalExhausted = false;
+    if (evalExpr(e, sc, v)) return true;
+    if (m_evalExhausted) return false;  // a call that does not end
+    const Val like = vBool(false);
+    Val x;
+    if (!valExpr(e, sc, &like, x) || x.kind != Val::Int) return false;
     v = x.i;
     return true;
   }
@@ -5620,8 +5734,8 @@ class VhdlUhdmBuilder::Impl {
         return false;
       const std::string op = designatorKey(head->operator_symbol());
       std::vector<Val> a;
-      if (userOperator(op, sc) ||
-          !valPositional(chain[1]->association_list(), sc, a))
+      if (!valPositional(chain[1]->association_list(), sc, a) ||
+          (userOperator(op, sc) && !predefinedByResult(op, a, like, sc)))
         return false;
       if (a.size() == 2) return valBinary(op, a[0], a[1], sc, out);
       return a.size() == 1 && valUnary(op, a[0], sc, out);
@@ -5929,6 +6043,11 @@ class VhdlUhdmBuilder::Impl {
   // The value of a constant or a generic: folded, or computed from its
   // initial value in the region that one is written in.
   bool symVal(const Sym& sy, VScope& sc, Val& out) {
+    if (sy.elab) {
+      if (!m_elabCall || !sy.elab->live) return false;
+      out = sy.elab->v;
+      return true;
+    }
     if (sy.val) {
       out = *sy.val;
       return true;
@@ -5990,6 +6109,33 @@ class VhdlUhdmBuilder::Impl {
       }
     }
     return false;
+  }
+
+  // `op` called by its name in a context of type BOOLEAN (a condition),
+  // on integers: of the declarations of `op` visible, only one that returns
+  // BOOLEAN can be the one meant, the context deciding the overload by its
+  // result (LRM 12.5).  True when no declaration of the design that takes
+  // these operands does: the call is the predefined operator, as
+  // `">"(n, 1)` with a `">"(integer, integer) return bit` in sight.
+  bool predefinedByResult(const std::string& op, const std::vector<Val>& a,
+                          const Val* like, VScope& sc) const {
+    if (like == nullptr || like->kind != Val::Int || !like->boolean ||
+        a.empty())
+      return false;
+    for (const Val& x : a)
+      if (x.kind != Val::Int || x.boolean || x.et != nullptr) return false;
+    for (const std::vector<Sym>* set : sc.findVisible(op))
+      for (const Sym& sy : *set) {
+        if (sy.kind != Sym::Subprogram || sy.formalTypes.size() != a.size())
+          continue;
+        bool fits = true;
+        for (const std::string& t : sy.formalTypes)
+          fits = fits && typeFits(family(t), "integer");
+        if (fits &&
+            (sy.returnType.empty() || family(sy.returnType) == "boolean"))
+          return false;
+      }
+    return true;
   }
 
   // Whether the operator `op` on reals is the one ieee.math_real declares.
@@ -6787,6 +6933,11 @@ class VhdlUhdmBuilder::Impl {
     // so what it computes from constants alone is its value.
     const function* fn = any_cast<const function*>(callee->obj);
     if (fn == nullptr) return false;
+    // While a declaration is elaborated, the one impure call it makes may
+    // change the shared variables of its part; another one in that call
+    // is one more change, done in an order this does not follow.
+    const bool impure = !fn->VhpiIsPureP();
+    if (m_elabCall && impure && m_elabInImpure) return false;
     auto bit = m_funcBodies.find(callee->obj);
     if (bit == m_funcBodies.end()) return false;
     const FuncBody fb = bit->second;
@@ -6839,6 +6990,8 @@ class VhdlUhdmBuilder::Impl {
       addLocal(fs, formals[k].name, std::move(proto));
     }
     m_evalDepth++;
+    const bool savedInImpure = m_elabInImpure;
+    m_elabInImpure = m_elabCall && impure;
     bool ok = true;
     std::set<std::string> vars;
     for (VP::Process_declarative_itemContext* it :
@@ -6880,6 +7033,7 @@ class VhdlUhdmBuilder::Impl {
          evalStmts(fb.body->sequential_statement(), fs, fs, vars, retProto,
                    result) == EvalFlow::Return &&
          valAssign(retProto, result);
+    m_elabInImpure = savedInImpure;
     m_evalDepth--;
     if (ok) out = std::move(retProto);
     return ok;
@@ -6912,10 +7066,18 @@ class VhdlUhdmBuilder::Impl {
     for (const VScope* p = &sc; p != &fs; p = p->parent)
       if (p->own(id)) return false;
     std::vector<Sym>* own = fs.own(id);
-    if (vars.count(id) == 0 || own == nullptr || !own->front().val)
-      return false;
-    Sym& var = own->front();
-    Val* dst = var.val.get();
+    Val* dst = nullptr;
+    Sym* var = nullptr;
+    if (vars.count(id) != 0 && own != nullptr && own->front().val) {
+      var = &own->front();
+      dst = var->val.get();
+    } else if (own == nullptr && m_elabInImpure && fs.parent) {
+      // A shared variable of the declarative part being elaborated, by
+      // the impure function it calls.
+      const Sym* g = fs.parent->find(id);
+      if (g && g->elab && g->elab->live) dst = &g->elab->v;
+    }
+    if (dst == nullptr) return false;
     VRange slice;
     bool sliced = false;
     for (size_t i = 1; i < chain.size(); i++) {
@@ -6969,9 +7131,9 @@ class VhdlUhdmBuilder::Impl {
     // The value is computed before any of the target changes.
     if (!valExpr(sa->expression(), sc, dst, rhs) || !valAssign(*dst, rhs))
       return false;
-    if (dst == var.val.get() && dst->kind == Val::Int) {
-      var.hasValue = true;
-      var.value = dst->i;
+    if (var && dst == var->val.get() && dst->kind == Val::Int) {
+      var->hasValue = true;
+      var->value = dst->i;
     }
     return true;
   }
@@ -7695,6 +7857,34 @@ class VhdlUhdmBuilder::Impl {
 
   // id(x), the conversion of an association element (LRM 6.5.7.1).
   expr* convert(const std::string& id, expr* x, Ctx* c, VScope& sc) {
+    // v.f(x): a method of the protected type of v as the conversion
+    // function (a shared variable's function; LRM 6.5.7.1 allows any
+    // function of one parameter).  p.f, p no such object: the f p selects.
+    if (const size_t dot = id.find('.'); dot != std::string::npos) {
+      const std::string obj = id.substr(0, dot);
+      const std::string method = id.substr(dot + 1);
+      const std::vector<Sym>* osyms = sc.findAll(obj);
+      Protected* pt = (osyms && !osyms->empty())
+                          ? protectedOfObject(osyms->front().ts)
+                          : nullptr;
+      if (pt == nullptr) return convert(method, x, c, sc);
+      const std::vector<Sym>* msyms = pt->scope.findAll(method);
+      if (msyms == nullptr || msyms->empty() ||
+          msyms->front().kind != Sym::Subprogram)
+        return unsupportedExpr(c);
+      method_func_call* fc = loc(s.MakeMethod_func_call(), c);
+      fc->VpiName(method);
+      ref_obj* prefix = refTo(obj, &osyms->front(), c, sc);
+      prefix->VpiParent(fc);
+      fc->Prefix(prefix);
+      std::vector<Actual> actuals(1);
+      actuals[0].x = x;
+      if (x) x->VpiParent(fc);
+      const Sym* sy = pickSubprogram(msyms, actuals, method, sc);
+      if (sy) fc->Function(any_cast<function*>(sy->obj));
+      fc->Tf_call_args(orderArgs(actuals, sy));
+      return fc;
+    }
     typespec* ts = nullptr;
     if (const std::vector<Sym>* syms = sc.findAll(id)) {
       for (const Sym& sy : *syms)
@@ -8157,6 +8347,39 @@ class VhdlUhdmBuilder::Impl {
           v->front().obj != nullptr)
         return refTo(name, &v->front(), en, p->scope);
     }
+    // A relative pathname starts at the innermost concurrent region that
+    // encloses the external name (LRM 8.7).  A package that is a library
+    // unit has none: the name is an error wherever the package is
+    // elaborated (GHDL: "external name is not within a concurrent
+    // region").  A package declared in a concurrent region has one, but
+    // the model builds that package once for its unit, not once for each
+    // instance of the region the path starts at: there is no one object
+    // the name could denote.
+    if (en->external_pathname()->relative_pathname()) {
+      bool inPackage = false;
+      const VScope* p = &sc;
+      while (p && m_unitScopes.count(p) == 0) {
+        inPackage = inPackage || isPackageScope(p);
+        p = p->parent;
+      }
+      if (p == nullptr || inPackage) {
+        const std::string path = lower(en->external_pathname()->getText());
+        unsupported(en,
+                    p == nullptr ? ErrorDefinition::UHDM_UNRESOLVED_HIER_PATH
+                                 : ErrorDefinition::UHDM_UNSUPPORTED_EXPR,
+                    p == nullptr
+                        ? path +
+                              ": a relative pathname outside any concurrent "
+                              "region (LRM 8.7)"
+                        : path +
+                              ": a relative pathname in a package of a "
+                              "concurrent region, modelled once for all its "
+                              "instances");
+        unsupported_expr* u = loc(s.MakeUnsupported_expr(), en);
+        u->VpiDecompile(en->getText());
+        return u;
+      }
+    }
     hier_path* hp = loc(s.MakeHier_path(), en);
     hp->VpiExternalName(true);
     hp->Path_elems(s.MakeAnyVec());
@@ -8207,6 +8430,8 @@ class VhdlUhdmBuilder::Impl {
   // a part is anything else (an attribute, a call).
   expr* selectExternal(expr* base, const std::vector<VP::NameContext*>& chain,
                        size_t from, VScope& sc) {
+    // A name already reported, whatever is selected of it.
+    if (any_cast<unsupported_expr*>(base)) return base;
     hier_path* hp = any_cast<hier_path*>(base);
     // An object known here, which only as a whole is what was built.
     if (hp == nullptr) return from == chain.size() ? base : nullptr;
@@ -9138,8 +9363,16 @@ class VhdlUhdmBuilder::Impl {
       pa->VpiOverriden(true);
     } else if (init) {
       int64_t v;
-      if (init->expression().size() == 1 &&
-          evalStatic(init->expression(0), sc, v)) {
+      auto folded = init->expression().size() == 1
+                        ? m_elabFolded.find(init->expression(0))
+                        : m_elabFolded.end();
+      if (folded != m_elabFolded.end()) {
+        // The value of its impure call where the declaration is elaborated.
+        sy.hasValue = true;
+        sy.value = folded->second;
+        rhs = intConst(folded->second, init);
+      } else if (init->expression().size() == 1 &&
+                 evalStatic(init->expression(0), sc, v)) {
         sy.hasValue = true;
         sy.value = v;
         rhs = intConst(v, init);
@@ -9483,8 +9716,10 @@ class VhdlUhdmBuilder::Impl {
         p = sy->pkg;
       } else if (sy == nullptr)
         p = findPackage("", id);
-    } else if (simple && chain.size() == 2 && isLibrary(idOf(chain[0]))) {
-      p = findPackage(idOf(chain[0]), idOf(chain[1]->suffix()));
+    } else if (simple && chain.size() == 2 &&
+               isLibrary(libraryName(idOf(chain[0]), sc))) {
+      p = findPackage(libraryName(idOf(chain[0]), sc),
+                      idOf(chain[1]->suffix()));
     }
     if (p == nullptr) {
       unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
@@ -10000,6 +10235,7 @@ class VhdlUhdmBuilder::Impl {
       // lib.pkg.all, lib.pkg.item or pkg.all
       std::vector<std::string> parts{idOf(sn->identifier())};
       for (VP::SuffixContext* sx : sn->suffix()) parts.push_back(idOf(sx));
+      if (sc.find(parts[0]) == nullptr) parts[0] = libraryName(parts[0], sc);
       // lib.pkg names the package of that library; otherwise the first
       // part that is a package (work's first).
       PackageInfo* pkg = nullptr;
@@ -10588,6 +10824,17 @@ class VhdlUhdmBuilder::Impl {
         chain[0]->name_literal()->identifier() == nullptr) {
       unsupported(ad, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
       return;
+    }
+    // alias fee is ieee;  a library, by another name (in a use clause or a
+    // selected name).  A library is no declaration of the region: a name
+    // that one denotes is not one.
+    if (chain.size() == 1 && ad->signature() == nullptr &&
+        ad->subtype_indication() == nullptr && !opDes) {
+      const std::string id = idOf(chain[0]->name_literal()->identifier());
+      if (sc.find(id) == nullptr && isLibrary(libraryName(id, sc))) {
+        sc.libraryAliases[name] = libraryName(id, sc);
+        return;
+      }
     }
     if (ad->name()->name_attribute_part() && ad->signature() == nullptr &&
         ad->subtype_indication() == nullptr) {
@@ -12454,10 +12701,181 @@ class VhdlUhdmBuilder::Impl {
   void buildRegion(const std::vector<VP::Block_declarative_itemContext*>& decls,
                    const std::vector<VP::Concurrent_statementContext*>& stmts,
                    VScope& sc, C* cont) {
-    for (VP::Block_declarative_itemContext* d : decls)
+    std::vector<std::pair<std::string, std::shared_ptr<ElabVar>>> shared;
+    for (VP::Block_declarative_itemContext* d : decls) {
+      if (!shared.empty()) elabDeclaration(d, sc, shared);
       buildBlockDeclItem(d, sc, cont);
+      m_elabFolded.clear();
+      trackSharedVariables(d, sc, shared);
+    }
+    for (auto& [name, ev] : shared) ev->live = false;
     for (VP::Concurrent_statementContext* st : stmts)
       buildConcurrent(st, sc, cont);
+  }
+
+  // ------------------------------------------- elaboration in order
+  // A declarative part is elaborated in the order of its declarations
+  // (LRM 14.4.2.1), and a constant initialized by an impure function
+  // takes the value that function returns at that point: with
+  //   shared variable counter : natural := 0;
+  //   impure function get_id return natural is begin
+  //     counter := counter + 1; return counter; end function;
+  //   constant id : natural := get_id;
+  // id is 1, in every instance of the unit, each of which has its own
+  // counter (NvcRegress elab36).  The shared variables of the part being
+  // built have a value (Sym::elab) while a constant declaration's one
+  // impure call is interpreted, and only then.  A declaration that may
+  // change one -- by a name that may call an impure function, use a local
+  // package or a protected object -- and is not such a declaration leaves
+  // their values unknown from there on.  A shared variable of a package is
+  // not followed: its value depends on what was elaborated before, across
+  // the design.
+
+  static VP::Process_or_package_declarative_itemContext* processOrPackageItem(
+      VP::Block_declarative_itemContext* d) {
+    VP::Entity_declarative_itemContext* e = d->entity_declarative_item();
+    VP::Process_declarative_itemContext* p =
+        e ? e->process_declarative_item() : nullptr;
+    return p ? p->process_or_package_declarative_item() : nullptr;
+  }
+
+  // Whether a name of `t` may run code that changes one of the shared
+  // variables `vars` of the part `sc`: an impure function (or one whose
+  // purity is not known), a generic subprogram, a package declared in a
+  // region, an object or a type that is protected, or one of `vars`.
+  bool mayChangeShared(antlr4::tree::ParseTree* t, VScope& sc,
+                       const std::set<std::string>& vars) {
+    if (t == nullptr) return false;
+    if (!t->children.empty()) {
+      for (antlr4::tree::ParseTree* c : t->children)
+        if (mayChangeShared(c, sc, vars)) return true;
+      return false;
+    }
+    const std::string tok = lower(t->getText());
+    if (vars.count(tok) != 0) return true;
+    for (const std::vector<Sym>* set : sc.findVisible(tok))
+      for (const Sym& s : *set) {
+        if (s.kind == Sym::Subprogram && s.isFunction) {
+          const function* f = any_cast<const function*>(s.obj);
+          if (f == nullptr || !f->VhpiIsPureP()) return true;
+        } else if (s.kind == Sym::GenericSub) {
+          return true;
+        } else if (s.kind == Sym::Package) {
+          if (s.pkg && s.pkg->declScope) return true;
+        } else if (s.kind == Sym::Object || s.kind == Sym::Type) {
+          if (protectedOfObject(s.ts)) return true;
+        }
+      }
+    return false;
+  }
+
+  // Before declaration `d` of the part `sc` is built: what it does to the
+  // shared variables of the part, `shared`.
+  void elabDeclaration(
+      VP::Block_declarative_itemContext* d, VScope& sc,
+      std::vector<std::pair<std::string, std::shared_ptr<ElabVar>>>& shared) {
+    std::set<std::string> vars;
+    for (const auto& [name, ev] : shared)
+      if (ev->live) vars.insert(name);
+    if (vars.empty()) return;
+    // What elaborating these runs no code: a subprogram is called later.
+    VP::Process_or_package_declarative_itemContext* q = processOrPackageItem(d);
+    VP::Entity_declarative_itemContext* e = d->entity_declarative_item();
+    if (d->component_declaration() || d->configuration_specification() ||
+        (e && (e->psl_declaration() ||
+               (e->process_declarative_item() &&
+                e->process_declarative_item()->subprogram_body()))) ||
+        (q && (q->subprogram_declaration() || q->use_clause() ||
+               q->attribute_declaration() || q->group_template_declaration() ||
+               q->group_declaration())))
+      return;
+    if (q && q->type_declaration() &&
+        q->type_declaration()->full_type_declaration() &&
+        q->type_declaration()
+            ->full_type_declaration()
+            ->type_definition()
+            ->protected_type_definition())
+      return;
+    if (!mayChangeShared(d, sc, vars)) return;
+    auto unknown = [&]() {
+      for (auto& [name, ev] : shared) ev->live = false;
+    };
+    // constant c : t := f;  constant c : t := f(args);  with f an impure
+    // function and nothing else that may change them.
+    VP::Constant_declarationContext* cd =
+        q ? q->constant_declaration() : nullptr;
+    VP::Conditional_expressionContext* init =
+        cd ? cd->conditional_expression() : nullptr;
+    if (init == nullptr || init->expression().size() != 1 ||
+        cd->identifier_list()->identifier().size() != 1 ||
+        mayChangeShared(cd->subtype_indication(), sc, vars)) {
+      unknown();
+      return;
+    }
+    VP::NameContext* n = bareName(init->expression(0));
+    std::vector<VP::NameContext*> chain;
+    if (n) nameChain(n, chain);
+    if (chain.empty() || chain.size() > 2 ||
+        chain[0]->name_literal() == nullptr ||
+        chain[0]->name_literal()->identifier() == nullptr ||
+        (chain.size() == 2 && chain[1]->association_list() == nullptr)) {
+      unknown();
+      return;
+    }
+    std::vector<VP::Association_elementContext*> args;
+    if (chain.size() == 2)
+      args = chain[1]->association_list()->association_element();
+    for (VP::Association_elementContext* a : args)
+      if (mayChangeShared(a, sc, vars)) {
+        unknown();
+        return;
+      }
+    const std::string id = idOf(chain[0]->name_literal()->identifier());
+    Val out, proto;
+    m_elabCall = true;
+    bool ok = valCall(id, sc.findAll(id), true, args, nullptr, sc, out);
+    m_elabCall = false;
+    m_elabInImpure = false;
+    ok = ok && protoOf(cd->subtype_indication(), sc, proto) &&
+         valAssign(proto, out) && valComplete(proto) &&
+         proto.kind == Val::Int && proto.et == nullptr && !proto.boolean;
+    if (!ok) {
+      unknown();
+      return;
+    }
+    m_elabFolded[init->expression(0)] = proto.i;
+  }
+
+  // After declaration `d` of the part `sc` is built: the shared variables
+  // it declares, with the value their initializer gives them.
+  void trackSharedVariables(
+      VP::Block_declarative_itemContext* d, VScope& sc,
+      std::vector<std::pair<std::string, std::shared_ptr<ElabVar>>>& shared) {
+    VP::Process_or_package_declarative_itemContext* q = processOrPackageItem(d);
+    VP::Variable_declarationContext* vd =
+        q ? q->variable_declaration() : nullptr;
+    if (vd == nullptr || vd->KW_SHARED() == nullptr) return;
+    VP::Conditional_expressionContext* init = vd->conditional_expression();
+    Val proto, v;
+    if (!protoOf(vd->subtype_indication(), sc, proto) ||
+        (init && (init->expression().size() != 1 ||
+                  !valExpr(init->expression(0), sc, &proto, v) ||
+                  !valAssign(proto, v))) ||
+        !valComplete(proto))
+      return;
+    for (VP::IdentifierContext* idc : vd->identifier_list()->identifier()) {
+      const std::string name = idOf(idc);
+      std::vector<Sym>* own = sc.own(name);
+      Sym* var = nullptr;
+      if (own)
+        for (Sym& s : *own)
+          if (s.kind == Sym::Object && any_cast<variables*>(s.obj)) var = &s;
+      if (var == nullptr) continue;
+      auto ev = std::make_shared<ElabVar>();
+      ev->v = proto;
+      var->elab = ev;
+      shared.emplace_back(name, ev);
+    }
   }
 
   // One gen_scope_array holding one gen_scope named `name`.
@@ -12598,7 +13016,7 @@ class VhdlUhdmBuilder::Impl {
       VP::Generate_statement_bodyContext* chosen = nullptr;
       for (size_t k = 0; k < ig->condition().size(); k++) {
         int64_t v;
-        if (!evalStatic(ig->condition(k)->expression(), sc, v)) {
+        if (!evalCondition(ig->condition(k)->expression(), sc, v)) {
           undecidable(ig->condition(k));
           return;
         }
@@ -12675,6 +13093,18 @@ class VhdlUhdmBuilder::Impl {
     return f;
   }
 
+  // The name of the conversion function of a converted formal: `f`, or
+  // `v.f` for a method of the protected type of the object v (resolved by
+  // convert()); empty for any other name.
+  static std::string conversionName(VP::NameContext* n) {
+    if (n == nullptr) return "";
+    if (n->name_literal()) return idOf(n);
+    if (n->suffix() && n->suffix()->name_literal() && n->name() &&
+        n->name()->name_literal() && n->name()->name_literal()->identifier())
+      return StrCat(idOf(n->name()), ".", idOf(n->suffix()));
+    return "";
+  }
+
   // Formal name -> association element, named or positional.  With
   // `unknownFormals` (a unit whose interface is not known here), a
   // positional element keeps an empty formal instead of being reported.
@@ -12705,10 +13135,11 @@ class VhdlUhdmBuilder::Impl {
         }
         VP::NameContext* n = fp->name(0);
         if (n->name() != nullptr) {
-          // A converted formal: f(x) => a, with x the formal and f not one.
-          if (conv && n->name()->name_literal() && n->association_list() &&
-              std::find(formals.begin(), formals.end(), idOf(n->name())) ==
-                  formals.end()) {
+          // A converted formal: f(x) => a, with x the formal and f not one;
+          // or v.f(x) => a, f a method of the protected type of v.
+          const std::string fn = conversionName(n->name());
+          if (conv && !fn.empty() && n->association_list() &&
+              std::find(formals.begin(), formals.end(), fn) == formals.end()) {
             const std::vector<VP::Association_elementContext*> args =
                 n->association_list()->association_element();
             VP::Actual_designatorContext* ad =
@@ -12722,7 +13153,7 @@ class VhdlUhdmBuilder::Impl {
             if (arg && arg->name_literal() &&
                 std::find(formals.begin(), formals.end(), idOf(arg)) !=
                     formals.end()) {
-              (*conv)[idOf(arg)] = {idOf(n->name()), ae};
+              (*conv)[idOf(arg)] = {fn, ae};
               continue;
             }
           }
@@ -12741,7 +13172,7 @@ class VhdlUhdmBuilder::Impl {
                                 idOf(chain[0])) != formals.end();
           if (selects)
             (*partial)[idOf(chain[0])].push_back(ae);
-          else
+          else if (!(unknownFormals && m_unitMissing))
             unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
           continue;
         }
@@ -13796,6 +14227,8 @@ class VhdlUhdmBuilder::Impl {
     VP::Instantiated_unitContext* iu = ci->instantiated_unit();
     std::string unitName = typeMarkName(iu->name());
     const std::string unitNameAsWritten = unitName;
+    // The unit's name as the source designates it, for a report.
+    std::string unitText = iu->name()->getText();
     std::string archName =
         iu->KW_ENTITY() ? architectureOf(iu->name(), iu->identifier()) : "";
     // The configuration the instance is elaborated under, if any.
@@ -13808,6 +14241,7 @@ class VhdlUhdmBuilder::Impl {
         return;
       }
       unitName = cit->second.entity;
+      unitText = unitName;
       archName = cit->second.arch;
       config = &cit->second;
     }
@@ -13848,10 +14282,12 @@ class VhdlUhdmBuilder::Impl {
             return;
           }
           unitName = cit->second.entity;
+          unitText = unitName;
           archName = cit->second.arch;
           config = &cit->second;
         } else if (ea) {
           unitName = typeMarkName(ea->name());
+          unitText = ea->name()->getText();
           archName = architectureOf(ea->name(), ea->identifier());
         }
         if (b->bi) {
@@ -13956,6 +14392,21 @@ class VhdlUhdmBuilder::Impl {
     if (m_elab && ent == nullptr &&
         instantiateSv(ci, unitName, comp, f, label, sc, cont))
       return;
+    // A unit that is neither a VHDL entity nor a SystemVerilog module or
+    // primitive: reported once, as SystemVerilog reports an undefined
+    // module, and kept as a reference to the unknown unit.
+    class MissingGuard {
+     public:
+      explicit MissingGuard(bool& flag) : m_flag(flag) {}
+      ~MissingGuard() { m_flag = false; }
+      MissingGuard(const MissingGuard&) = delete;
+      MissingGuard& operator=(const MissingGuard&) = delete;
+
+     private:
+      bool& m_flag;
+    } missingGuard(m_unitMissing);
+    m_unitMissing = ent == nullptr && !svUnitExists(unitName);
+    if (m_unitMissing) reportMissingUnit(iu, unitText);
 
     // Generic actuals: folded in the instantiating scope.
     const bool unknownUnit = ent == nullptr && comp == nullptr;
@@ -16238,6 +16689,7 @@ class VhdlUhdmBuilder::Impl {
     VScope sc;
     sc.parent = &m_global;
     sc.fullName = fullName;
+    const UnitScope unitScope(*this, sc);
     applyContext(e.context, sc);
     if (a) applyContext(a->context, sc);
 
@@ -16460,7 +16912,8 @@ class VhdlUhdmBuilder::Impl {
                              VScope& sc) {
     std::vector<VP::NameContext*> chain;
     nameChain(pd->name(), chain);
-    const std::string head = chain.empty() ? "" : typeMarkName(chain.front());
+    const std::string head =
+        chain.empty() ? "" : libraryName(typeMarkName(chain.front()), sc);
     const std::string library =
         chain.size() > 1 && isLibrary(head) ? head : std::string();
     PackageInfo* g = findPackage(library, typeMarkName(pd->name()));

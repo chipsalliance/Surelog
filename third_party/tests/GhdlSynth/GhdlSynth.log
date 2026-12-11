@@ -593,10 +593,11 @@ Processing: -cd synth/blackbox01 -parse -nocache -nobuiltin -nonote -noinfo -ela
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/blackbox01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm blackbox2.vhdl -l blackbox2.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/blackbox01/blackbox2.vhdl:18:9: Cannot find a module definition for "blackbox2_adder".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/blackbox01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm blackbox1.vhdl blackbox1_adder.vhdl tb_blackbox1.vhdl -l tb_blackbox1.vhdl.log
 [  FATAL] : 0
@@ -653,10 +654,11 @@ Processing: -cd synth/bug02 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/bug04 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm io_pin.vhdl -l io_pin.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/bug04/io_pin.vhdl:48:10: Cannot find a module definition for "SB_IO".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/bug05 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug.vhdl -l bug.vhdl.log
 [  FATAL] : 0
@@ -2321,10 +2323,11 @@ Processing: -cd synth/external01 -parse -nocache -nobuiltin -nonote -noinfo -ela
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/external01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm externalerr10.vhdl -l externalerr10.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/external01/externalerr10.vhdl:22:8: Cannot find a module definition for "externalerr10_sub".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/external01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm externalerr11.vhdl -l externalerr11.vhdl.log
 [  FATAL] : 0
@@ -4229,10 +4232,11 @@ Processing: -cd synth/issue1182 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1186 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1186/ent.vhdl:14:12: Cannot find a module definition for "c".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/issue1190/hdl -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ram.vhdl -l ram.vhdl.log
 [  FATAL] : 0
@@ -4463,10 +4467,11 @@ Processing: -cd synth/issue1238 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1239 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1239/repro.vhdl:77:13: Cannot find a module definition for "CONV_LAYER_1".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/issue1239 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
 [  FATAL] : 0
@@ -4523,10 +4528,14 @@ Processing: -cd synth/issue1242 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1243 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm DSPn.vhdl -l DSPn.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1243/DSPn.vhdl:467:12: Cannot find a module definition for "sprom_verilog".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1243/DSPn.vhdl:475:12: Cannot find a module definition for "sprom_verilog".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1243/DSPn.vhdl:486:13: Cannot find a module definition for "dp16k_wrapper_8bit".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1243/DSPn.vhdl:499:13: Cannot find a module definition for "dp16k_wrapper_8bit".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 4
 [   NOTE] : 0
 Processing: -cd synth/issue1243 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue.vhdl -l issue.vhdl.log
 [  FATAL] : 0
@@ -6161,16 +6170,18 @@ Processing: -cd synth/issue1920 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1926 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ecp5pll.vhdl -l ecp5pll.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1926/ecp5pll.vhdl:368:12: Cannot find a module definition for "EHXPLLL".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/issue1926 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ecp5pll.vhdl top_ecp5pll.vhdl -l top_ecp5pll.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1926/ecp5pll.vhdl:368:12: Cannot find a module definition for "EHXPLLL".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/issue1936 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 [  FATAL] : 0
@@ -6643,16 +6654,18 @@ Processing: -cd synth/issue2045 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2046 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm engine.vhdl -l engine.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2046/engine.vhdl:35:8: Cannot find a module definition for "LUT6".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/issue2049 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm engine.vhdl -l engine.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2049/engine.vhdl:44:6: Cannot find a module definition for "LUT".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/issue2053 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm generic_fifo_fwft.vhdl -l generic_fifo_fwft.vhdl.log
 [  FATAL] : 0
@@ -6877,10 +6890,11 @@ Processing: -cd synth/issue2090 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2092 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm testcase.vhdl -l testcase.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2092/testcase.vhdl:20:17: Cannot find a module definition for "testcase2".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/issue2099 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug.vhdl -l bug.vhdl.log
 [  FATAL] : 0
@@ -7657,16 +7671,18 @@ Processing: -cd synth/issue2330 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2334 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ecp5pll-ok.vhd -l ecp5pll-ok.vhd.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2334/ecp5pll-ok.vhd:368:12: Cannot find a module definition for "EHXPLLL".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/issue2334 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ecp5pll.vhd -l ecp5pll.vhd.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2334/ecp5pll.vhd:368:12: Cannot find a module definition for "EHXPLLL".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/issue2334 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 [  FATAL] : 0
@@ -7681,16 +7697,18 @@ Processing: -cd synth/issue2334 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2339 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ecp5pll.vhd -l ecp5pll.vhd.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2339/ecp5pll.vhd:368:12: Cannot find a module definition for "EHXPLLL".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/issue2339 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ecp5pll.vhd top_ecp5pll.vhd -l top_ecp5pll.vhd.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2339/ecp5pll.vhd:368:12: Cannot find a module definition for "EHXPLLL".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/issue2347 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
 [  FATAL] : 0
@@ -8432,10 +8450,11 @@ Processing: -cd synth/issue2745 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2745 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top.vhdl -l top.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2745/top.vhdl:35:13: Cannot find a module definition for "comp".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/issue2746 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
 [  FATAL] : 0
@@ -8480,10 +8499,11 @@ Processing: -cd synth/issue2753 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2755 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mul_block.vhdl -l mul_block.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2755/mul_block.vhdl:25:10: Cannot find a module definition for "comp".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/issue2766 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ibufds.vhdl demo.vhdl -l demo.vhdl.log
 [  FATAL] : 0
@@ -8636,10 +8656,13 @@ Processing: -cd synth/issue2876 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2912 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top.vhdl -l top.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2912/top.vhdl:28:10: Cannot find a module definition for "compOut".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2912/top.vhdl:33:10: Cannot find a module definition for "compOut".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2912/top.vhdl:38:10: Cannot find a module definition for "compIn".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 3
 [   NOTE] : 0
 Processing: -cd synth/issue2914 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm module.vhdl -l module.vhdl.log
 [  FATAL] : 0
@@ -9194,10 +9217,11 @@ Processing: -cd synth/issue3144 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue3156 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm blinky.vhdl -l blinky.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3156/blinky.vhdl:44:18: Cannot find a module definition for "MMCME2_ADV".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/issue3166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm board.vhdl -l board.vhdl.log
 [  FATAL] : 0
@@ -9338,16 +9362,18 @@ Processing: -cd synth/issue3188 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue3191 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3191/repro1.vhdl:20:8: Cannot find a module definition for "repro1_cmp".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/issue3191 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3191/repro2.vhdl:21:8: Cannot find a module definition for "repro2_cmp".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/issue3194 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm float16_pkg.vhdl fadd.vhdl -l fadd.vhdl.log
 [  FATAL] : 0
@@ -9380,10 +9406,11 @@ Processing: -cd synth/issue3194 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue3200 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3200/test.vhdl:23:11: Cannot find a module definition for "anothermodule".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/issue3202 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
 [  FATAL] : 0
@@ -9440,10 +9467,11 @@ Processing: -cd synth/issue3224 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue3224 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm foo.vhdl -l foo.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3224/foo.vhdl:19:8: Cannot find a module definition for "bar".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/issue3225 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
 [  FATAL] : 0
@@ -9560,16 +9588,19 @@ Processing: -cd synth/issue3267 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue3268 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top1.vhdl -l top1.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3268/top1.vhdl:8:11: Cannot find a module definition for "black".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/issue3268 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top2.vhdl -l top2.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3268/top2.vhdl:10:12: Cannot find a module definition for "black".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3268/top2.vhdl:11:12: Cannot find a module definition for "black".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 2
 [   NOTE] : 0
 Processing: -cd synth/issue3281 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm inout.vhdl -l inout.vhdl.log
 [  FATAL] : 0
@@ -9926,40 +9957,54 @@ Processing: -cd synth/issue662 -parse -nocache -nobuiltin -nonote -noinfo -elabu
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue662 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm psl_fell.vhdl tb_psl_fell.vhdl -l tb_psl_fell.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/tb_psl_fell.vhdl:34:11: Cannot find a module definition for "seq("--_--___---__--",clk,a)".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/tb_psl_fell.vhdl:35:11: Cannot find a module definition for "seq("__-__-______-__",clk,b)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 2
 [   NOTE] : 0
 Processing: -cd synth/issue662 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm psl_onehot.vhdl tb_psl_onehot.vhdl -l tb_psl_onehot.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/tb_psl_onehot.vhdl:63:10: Cannot find a module definition for "hseq("111222444888888",clk,a)".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/tb_psl_onehot.vhdl:64:10: Cannot find a module definition for "hseq("111222444888999",clk,b)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 2
 [   NOTE] : 0
 Processing: -cd synth/issue662 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm psl_onehot0.vhdl tb_psl_onehot0.vhdl -l tb_psl_onehot0.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/tb_psl_onehot0.vhdl:63:10: Cannot find a module definition for "hseq("000111222444888888",clk,a)".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/tb_psl_onehot0.vhdl:64:10: Cannot find a module definition for "hseq("000111222444888fff",clk,b)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 2
 [   NOTE] : 0
 Processing: -cd synth/issue662 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm psl_prev.vhdl tb_psl_prev.vhdl -l tb_psl_prev.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/tb_psl_prev.vhdl:32:10: Cannot find a module definition for "seq("__-__-____-__-__",clk,a)".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/tb_psl_prev.vhdl:33:10: Cannot find a module definition for "seq("____--_______-__",clk,b)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 2
 [   NOTE] : 0
 Processing: -cd synth/issue662 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm psl_rose.vhdl tb_psl_rose.vhdl -l tb_psl_rose.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/tb_psl_rose.vhdl:34:11: Cannot find a module definition for "seq("__-__---___--__",clk,a)".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/tb_psl_rose.vhdl:35:11: Cannot find a module definition for "seq("__-__-______-__",clk,b)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 2
 [   NOTE] : 0
 Processing: -cd synth/issue662 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm psl_stable.vhdl tb_psl_stable.vhdl -l tb_psl_stable.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/tb_psl_stable.vhdl:63:11: Cannot find a module definition for "seq("_--__---____--_",clk,a)".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/tb_psl_stable.vhdl:64:11: Cannot find a module definition for "seq("__-____-_____-_",clk,b)".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/tb_psl_stable.vhdl:65:11: Cannot find a module definition for "seq("_--__________-_",clk,c)".
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue662/tb_psl_stable.vhdl:66:10: Cannot find a module definition for "hseq("011006660000000",clk,d)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 4
 [   NOTE] : 0
 Processing: -cd synth/issue872 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm alu.vhdl -l alu.vhdl.log
 [  FATAL] : 0
@@ -10790,16 +10835,18 @@ Processing: -cd synth/mem04 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/mem05 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb_rom01.vhdl -l tb_rom01.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/mem05/tb_rom01.vhdl:11:7: Cannot find a module definition for "work.rom01".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/mem05 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb_rom02.vhdl -l tb_rom02.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/mem05/tb_rom02.vhdl:12:7: Cannot find a module definition for "work.rom02".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/memdp01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm dpram1r.vhdl -l dpram1r.vhdl.log
 [  FATAL] : 0
@@ -10982,10 +11029,11 @@ Processing: -cd synth/mixed1 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/mixed1 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm param1t.vhdl -l param1t.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/mixed1/param1t.vhdl:26:8: Cannot find a module definition for "param1b".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/mixed1 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm comparator2.vhdl comparator1.vhdl tb_comparator2.vhdl -l tb_comparator2.vhdl.log
 [  FATAL] : 0
@@ -10994,10 +11042,11 @@ Processing: -cd synth/mixed1 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/mixed1 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm param1t.vhdl tb_param1.vhdl -l tb_param1.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/mixed1/param1t.vhdl:26:8: Cannot find a module definition for "param1b".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/name01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm name01.vhdl -l name01.vhdl.log
 [  FATAL] : 0
@@ -11714,16 +11763,18 @@ Processing: -cd synth/outvlg -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/param01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb_param03.vhdl -l tb_param03.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/param01/tb_param03.vhdl:10:7: Cannot find a module definition for "work.param03".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/param01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb_param05.vhdl -l tb_param05.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/param01/tb_param05.vhdl:10:7: Cannot find a module definition for "work.param05".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/physical01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm physical_division.vhdl -l physical_division.vhdl.log
 [  FATAL] : 0
@@ -12855,10 +12906,11 @@ Processing: -cd synth/synth12 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/synth121 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm fpadd_normalize_struct.vhdl -l fpadd_normalize_struct.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/synth121/fpadd_normalize_struct.vhdl:221:8: Cannot find a module definition for "work.FPlzc".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/synth128 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl tb_test.vhdl -l tb_test.vhdl.log
 [  FATAL] : 0
@@ -12939,10 +12991,11 @@ Processing: -cd synth/synth179 -parse -nocache -nobuiltin -nonote -noinfo -elabu
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/synth179 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/synth179/test.vhdl:24:14: Cannot find a module definition for "altera_mf.scfifo".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/synth180 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bitbang.vhdl -l bitbang.vhdl.log
 [  FATAL] : 0
@@ -13581,10 +13634,11 @@ Processing: -cd synth/verilog_escapes01 -parse -nocache -nobuiltin -nonote -noin
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/verilog_escapes01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ext_port.vhdl -l ext_port.vhdl.log
+[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/verilog_escapes01/ext_port.vhdl:13:6: Cannot find a module definition for "bb".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd synth/view01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm axis_pkg.vhdl -l axis_pkg.vhdl.log
 [  FATAL] : 0
@@ -13710,5 +13764,5 @@ Processed 2281 tests.
 [  FATAL] : 0
 [ SYNTAX] : 17
 [  ERROR] : 5
-[WARNING] : 0
+[WARNING] : 54
 [   NOTE] : 0
