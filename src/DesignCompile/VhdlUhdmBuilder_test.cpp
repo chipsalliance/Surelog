@@ -1937,7 +1937,7 @@ end architecture;
   EXPECT_EQ(slice(gm->Cont_assigns()->at(3)->Lhs()), "y[3]");
   EXPECT_EQ(slice(gm->Cont_assigns()->at(3)->Rhs()), "x[15]");
 
-  // An attribute of such an alias is not lowered: reported.
+  // The bounds of such an alias are those it declares.
   VhdlDesign u(std::vector<std::string_view>{R"(
 entity top is
   port (x : in bit_vector(7 downto 0); t : out bit);
@@ -1949,7 +1949,12 @@ begin
 end architecture;
 )"});
   ASSERT_NE(u.get(), nullptr);
-  EXPECT_GT(u.errors(), 0u);
+  EXPECT_EQ(u.errors(), 0u);
+  const module_inst* um =
+      findNamed<module_inst>(u.get()->AllModules(), "work@top");
+  ASSERT_NE(um, nullptr);
+  ASSERT_NE(um->Cont_assigns(), nullptr);
+  EXPECT_EQ(slice(um->Cont_assigns()->at(0)->Rhs()), "x[4]");
 }
 
 TEST(VhdlUhdmBuilder, ArrayElementConstraint) {
@@ -5896,6 +5901,11 @@ end architecture;
 // one the port has without it (LRM 10.5.2.1): `in` for an input, `out` for
 // a port the unit drives.  The other mode names a value the model does not
 // hold apart, and stays reported.
+
+// alias aa : t(1 to a'length) is a: the normalised view of a formal of an
+// unconstrained type.  The whole alias is the object; an element of it is
+// the element at the same position from the left, whichever way the object
+// runs -- which only a'ascending tells.
 TEST(VhdlUhdmBuilder, PslDirectives) {
   VhdlDesign d(std::vector<std::string_view>{pslArchitecture(R"(
   default clock is rising_edge(clk);
@@ -6774,6 +6784,547 @@ end architecture;
   ASSERT_NE(blk, nullptr);
   ASSERT_NE(blk->Gen_scopes()->at(0)->Gen_scope_arrays(), nullptr);
   EXPECT_EQ(blk->Gen_scopes()->at(0)->Gen_scope_arrays()->size(), 2u);
+}
+
+TEST(VhdlUhdmBuilder, AliasNormalisingUnconstrainedObject) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  type int_array is array (integer range <>) of integer;
+  procedure fill(a : out int_array; x : in integer);
+  procedure flip(v : inout bit_vector(7 downto 0); n : in integer);
+  procedure clear(res : out bit_vector);
+end package;
+package body p is
+  procedure fill(a : out int_array; x : in integer) is
+    alias aa : int_array(1 to a'length) is a;
+  begin
+    aa(1) := x;
+    aa := (others => x);
+    aa(aa'right) := x;
+  end procedure;
+  procedure flip(v : inout bit_vector(7 downto 0); n : in integer) is
+    alias av : bit_vector(n to n + 7) is v;
+  begin
+    av(n) := '1';
+  end procedure;
+  procedure clear(res : out bit_vector) is
+    alias ares : bit_vector(res'length - 1 downto 0) is res;
+    alias same : bit_vector(ares'range) is res;
+  begin
+    for i in ares'range loop
+      ares(i) := '0';
+    end loop;
+    same(0) := '1';
+  end procedure;
+end package body;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const package* p = findNamed<package>(d.get()->AllPackages(), "p");
+  ASSERT_NE(p, nullptr);
+  const task* fill = findNamed<task>(p->Task_funcs(), "fill");
+  ASSERT_NE(fill, nullptr);
+  const VectorOfany* stmts = any_cast<const begin*>(fill->Stmt())->Stmts();
+  ASSERT_EQ(stmts->size(), 3u);
+  // aa(1) is a(a'left + 0 * (a'ascending ? 1 : -1)).
+  const bit_select* e0 = any_cast<const bit_select*>(
+      any_cast<const assignment*>(stmts->at(0))->Lhs());
+  ASSERT_NE(e0, nullptr);
+  EXPECT_EQ(e0->VpiName(), "a");
+  const operation* at = any_cast<const operation*>(e0->VpiIndex());
+  ASSERT_NE(at, nullptr);
+  EXPECT_EQ(at->VpiOpType(), vpiAddOp);
+  const attribute_name* left =
+      any_cast<const attribute_name*>(at->Operands()->at(0));
+  ASSERT_NE(left, nullptr);
+  EXPECT_EQ(left->VpiName(), "left");
+  EXPECT_EQ(left->Prefix()->VpiName(), "a");
+  const operation* step = any_cast<const operation*>(at->Operands()->at(1));
+  ASSERT_NE(step, nullptr);
+  EXPECT_EQ(step->VpiOpType(), vpiMultOp);
+  EXPECT_EQ(constValue(step->Operands()->at(0)), 0);
+  const operation* dir = any_cast<const operation*>(step->Operands()->at(1));
+  ASSERT_NE(dir, nullptr);
+  EXPECT_EQ(dir->VpiOpType(), vpiConditionOp);
+  EXPECT_EQ(dir->Operands()->at(0)->VpiName(), "ascending");
+  // The whole alias is the object.
+  const ref_obj* whole = any_cast<const ref_obj*>(
+      any_cast<const assignment*>(stmts->at(1))->Lhs());
+  ASSERT_NE(whole, nullptr);
+  EXPECT_EQ(whole->VpiName(), "a");
+  // aa'right is the bound the alias declares, a'length.
+  const bit_select* e2 = any_cast<const bit_select*>(
+      any_cast<const assignment*>(stmts->at(2))->Lhs());
+  ASSERT_NE(e2, nullptr);
+  EXPECT_EQ(e2->VpiName(), "a");
+
+  // An object whose own bounds are static tells its direction: av(n) is
+  // v(7 - (n - n)).
+  const task* flip = findNamed<task>(p->Task_funcs(), "flip");
+  ASSERT_NE(flip, nullptr);
+  const VectorOfany* fs = any_cast<const begin*>(flip->Stmt())->Stmts();
+  ASSERT_EQ(fs->size(), 1u);
+  const bit_select* f0 = any_cast<const bit_select*>(
+      any_cast<const assignment*>(fs->at(0))->Lhs());
+  ASSERT_NE(f0, nullptr);
+  EXPECT_EQ(f0->VpiName(), "v");
+  const operation* sub = any_cast<const operation*>(f0->VpiIndex());
+  ASSERT_NE(sub, nullptr);
+  EXPECT_EQ(sub->VpiOpType(), vpiSubOp);
+  EXPECT_EQ(constValue(sub->Operands()->at(0)), 7);
+
+  // A loop over the alias's range runs the way the alias declares.
+  const task* clear = findNamed<task>(p->Task_funcs(), "clear");
+  ASSERT_NE(clear, nullptr);
+  const VectorOfany* cs = any_cast<const begin*>(clear->Stmt())->Stmts();
+  ASSERT_EQ(cs->size(), 2u);
+  // An alias declaring the range of such an alias runs the same way.
+  const bit_select* s0 = any_cast<const bit_select*>(
+      any_cast<const assignment*>(cs->at(1))->Lhs());
+  ASSERT_NE(s0, nullptr);
+  EXPECT_EQ(s0->VpiName(), "res");
+  EXPECT_EQ(any_cast<const operation*>(s0->VpiIndex())->VpiOpType(), vpiAddOp);
+  const for_stmt* loop = any_cast<const for_stmt*>(cs->at(0));
+  ASSERT_NE(loop, nullptr);
+  EXPECT_EQ(any_cast<const operation*>(loop->VpiCondition())->VpiOpType(),
+            vpiGeOp);
+  const assignment* inc = any_cast<const assignment*>(loop->VpiForIncStmt());
+  ASSERT_NE(inc, nullptr);
+  EXPECT_EQ(any_cast<const operation*>(inc->Rhs())->VpiOpType(), vpiSubOp);
+}
+
+// An alias that keeps the indices of its name -- no subtype of its own, or
+// the name's own range -- is that name: a selection of the alias is the
+// same selection of it.
+TEST(VhdlUhdmBuilder, AliasKeepingIndicesIsItsName) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  type rec_t is record
+    f : bit_vector(3 downto 0);
+    g : bit;
+  end record;
+end package;
+use work.p.all;
+entity top is
+  port (r : in rec_t; a, b : out bit; n : out integer);
+end entity;
+architecture rtl of top is
+  alias rf : bit_vector(r.f'range) is r.f;
+  alias plain is r.f;
+begin
+  a <= rf(2);
+  b <= plain(1);
+  n <= rf'length;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  ASSERT_NE(m->Cont_assigns(), nullptr);
+  ASSERT_EQ(m->Cont_assigns()->size(), 3u);
+  for (int k = 0; k < 2; k++) {
+    const hier_path* hp =
+        any_cast<const hier_path*>(m->Cont_assigns()->at(k)->Rhs());
+    ASSERT_NE(hp, nullptr);
+    ASSERT_EQ(hp->Path_elems()->size(), 2u);
+    EXPECT_EQ(hp->Path_elems()->at(0)->VpiName(), "r");
+    const bit_select* bs = any_cast<const bit_select*>(hp->Path_elems()->at(1));
+    ASSERT_NE(bs, nullptr);
+    EXPECT_EQ(bs->VpiName(), "f");
+    EXPECT_EQ(constValue(bs->VpiIndex()), k == 0 ? 2 : 1);
+  }
+  const attribute_name* len =
+      any_cast<const attribute_name*>(m->Cont_assigns()->at(2)->Rhs());
+  ASSERT_NE(len, nullptr);
+  EXPECT_EQ(len->VpiName(), "length");
+  EXPECT_NE(any_cast<const hier_path*>(len->Prefix()), nullptr);
+}
+
+// alias "*" is std.standard."and" [bit, bit return bit]: an operator symbol
+// for a predefined operation.  An infix use on operands of that profile is
+// that operation; on others it is the operator the symbol always was.
+TEST(VhdlUhdmBuilder, AliasOfOperatorSymbol) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package ops is
+  function "+" (l, r : bit_vector) return bit_vector;
+end package;
+package body ops is
+  function "+" (l, r : bit_vector) return bit_vector is
+  begin
+    return l or r;
+  end function;
+end package body;
+package q is
+  alias "+" is work.ops."+" [bit_vector, bit_vector return bit_vector];
+end package;
+use work.q.all;
+entity top is
+  port (a, b, c : in bit; k : in integer; s : out bit; m, h : out integer;
+        v, w : in bit_vector(3 downto 0); z : out bit_vector(3 downto 0));
+end entity;
+architecture rtl of top is
+  alias "*" is std.standard."and" [bit, bit return bit];
+  alias "+" is "or" [bit, bit return bit];
+  alias "-" is "not" [bit return bit];
+  alias to_hash is "mod" [integer, integer return integer];
+begin
+  s <= a * b + (-a) * c;
+  m <= k * 2 + 1;
+  h <= to_hash(k, 7);
+  z <= "+"(v, w);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  ASSERT_NE(m->Cont_assigns(), nullptr);
+  ASSERT_EQ(m->Cont_assigns()->size(), 4u);
+  // (a and b) or ((not a) and c)
+  const operation* sum =
+      any_cast<const operation*>(m->Cont_assigns()->at(0)->Rhs());
+  ASSERT_NE(sum, nullptr);
+  EXPECT_EQ(sum->VpiOpType(), vpiBitOrOp);
+  const operation* l = any_cast<const operation*>(sum->Operands()->at(0));
+  const operation* r = any_cast<const operation*>(sum->Operands()->at(1));
+  ASSERT_NE(l, nullptr);
+  ASSERT_NE(r, nullptr);
+  EXPECT_EQ(l->VpiOpType(), vpiBitAndOp);
+  EXPECT_EQ(r->VpiOpType(), vpiBitAndOp);
+  const operation* neg = any_cast<const operation*>(r->Operands()->at(0));
+  ASSERT_NE(neg, nullptr);
+  EXPECT_EQ(neg->VpiOpType(), vpiBitNegOp);
+  // Integers keep their arithmetic.
+  const operation* add =
+      any_cast<const operation*>(m->Cont_assigns()->at(1)->Rhs());
+  ASSERT_NE(add, nullptr);
+  EXPECT_EQ(add->VpiOpType(), vpiAddOp);
+  EXPECT_EQ(any_cast<const operation*>(add->Operands()->at(0))->VpiOpType(),
+            vpiMultOp);
+  // A call of an alias of a predefined operator is a call of it by name.
+  const func_call* hash =
+      any_cast<const func_call*>(m->Cont_assigns()->at(2)->Rhs());
+  ASSERT_NE(hash, nullptr);
+  EXPECT_EQ(hash->VpiName(), "mod");
+  // An alias of a declared operator is that function.
+  const func_call* plus =
+      any_cast<const func_call*>(m->Cont_assigns()->at(3)->Rhs());
+  ASSERT_NE(plus, nullptr);
+  ASSERT_NE(plus->Function(), nullptr);
+  EXPECT_EQ(plus->Function()->VpiName(), "+");
+}
+
+// alias b is t'base: a type; alias d : bit is s'delayed(1 ns), alias st is
+// s'stable: what the attribute denotes, wherever the alias is named.
+TEST(VhdlUhdmBuilder, AliasOfAttribute) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+  port (s : in bit; o : out bit; q : out boolean);
+end entity;
+architecture rtl of top is
+  alias bit_base is bit'base;
+  alias d : bit is s'delayed(1 ns);
+  alias st is s'stable;
+  signal x : bit_base;
+begin
+  o <= d;
+  q <= st;
+  x <= s;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  ASSERT_NE(m->Cont_assigns(), nullptr);
+  ASSERT_EQ(m->Cont_assigns()->size(), 3u);
+  const attribute_name* delayed =
+      any_cast<const attribute_name*>(m->Cont_assigns()->at(0)->Rhs());
+  ASSERT_NE(delayed, nullptr);
+  EXPECT_EQ(delayed->VpiName(), "delayed");
+  EXPECT_EQ(delayed->Prefix()->VpiName(), "s");
+  ASSERT_NE(delayed->Arguments(), nullptr);
+  EXPECT_EQ(delayed->Arguments()->size(), 1u);
+  const attribute_name* stable =
+      any_cast<const attribute_name*>(m->Cont_assigns()->at(1)->Rhs());
+  ASSERT_NE(stable, nullptr);
+  EXPECT_EQ(stable->VpiName(), "stable");
+  const any* x = findNamed<any>(m->Nets(), "x");
+  ASSERT_NE(x, nullptr);
+}
+
+// A component configuration may configure the architecture it binds; and
+// each configuration declared for one architecture gives its own bindings
+// to the instances elaborated under it.
+TEST(VhdlUhdmBuilder, ConfigurationsNestedAndSeveral) {
+  constexpr std::string_view kLeaves = R"(
+entity leaf_a is port (i : in bit; o : out bit); end entity;
+architecture rtl of leaf_a is begin o <= i; end architecture;
+entity leaf_b is port (i : in bit; o : out bit); end entity;
+architecture rtl of leaf_b is begin o <= not i; end architecture;
+entity mid is port (i : in bit; o : out bit); end entity;
+architecture rtl of mid is
+  component leaf is port (i : in bit; o : out bit); end component;
+begin
+  u : leaf port map (i => i, o => o);
+end architecture;
+)";
+  VhdlDesign d(std::vector<std::string_view>{kLeaves, R"(
+entity top is port (i : in bit; o : out bit); end entity;
+architecture rtl of top is
+  component mid is port (i : in bit; o : out bit); end component;
+begin
+  m1 : mid port map (i => i, o => o);
+end architecture;
+configuration cfg of top is
+  for rtl
+    for m1 : mid
+      use entity work.mid(rtl);
+      for rtl
+        for u : leaf
+          use entity work.leaf_b(rtl);
+        end for;
+      end for;
+    end for;
+  end for;
+end configuration;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top =
+      findNamed<module_inst>(d.get()->TopModules(), "work@top");
+  ASSERT_NE(top, nullptr);
+  const module_inst* m1 = findNamed<module_inst>(top->Modules(), "m1");
+  ASSERT_NE(m1, nullptr);
+  EXPECT_EQ(m1->VpiDefName(), "work@mid");
+  const module_inst* u = findNamed<module_inst>(m1->Modules(), "u");
+  ASSERT_NE(u, nullptr);
+  EXPECT_EQ(u->VpiDefName(), "work@leaf_b");
+
+  VhdlDesign g(std::vector<std::string_view>{kLeaves, R"(
+configuration c1 of mid is
+  for rtl
+    for u : leaf use entity work.leaf_a(rtl); end for;
+  end for;
+end configuration;
+configuration c2 of mid is
+  for rtl
+    for u : leaf use entity work.leaf_b(rtl); end for;
+  end for;
+end configuration;
+entity top is port (i : in bit; o1, o2 : out bit); end entity;
+architecture rtl of top is
+  component mid is port (i : in bit; o : out bit); end component;
+  for m3 : mid use configuration work.c2;
+begin
+  m1 : configuration work.c1 port map (i => i, o => o1);
+  m2 : configuration work.c2 port map (i => i, o => o2);
+  m3 : mid port map (i => i, o => open);
+end architecture;
+)"});
+  ASSERT_NE(g.get(), nullptr);
+  EXPECT_EQ(g.errors(), 0u);
+  ASSERT_NE(g.get()->TopModules(), nullptr);
+  const module_inst* gt =
+      findNamed<module_inst>(g.get()->TopModules(), "work@top");
+  ASSERT_NE(gt, nullptr);
+  const char* const expected[][2] = {
+      {"m1", "work@leaf_a"}, {"m2", "work@leaf_b"}, {"m3", "work@leaf_b"}};
+  for (const auto& [inst, def] : expected) {
+    const module_inst* mi = findNamed<module_inst>(gt->Modules(), inst);
+    ASSERT_NE(mi, nullptr) << inst;
+    const module_inst* gu = findNamed<module_inst>(mi->Modules(), "u");
+    ASSERT_NE(gu, nullptr) << inst;
+    EXPECT_EQ(gu->VpiDefName(), def) << inst;
+  }
+}
+
+// << signal .tb.u.m : mem_t >>(2, 1): an element of an external array of
+// two dimensions; alias f is << ... >>.f: an alias of a selection of an
+// external name.
+TEST(VhdlUhdmBuilder, ExternalNameElementsAndAliasOfSelection) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  type mem_t is array (0 to 3, 0 to 3) of bit;
+  type rec_t is record
+    f : bit;
+  end record;
+end package;
+use work.p.all;
+entity dut is end entity;
+architecture rtl of dut is
+  signal m : mem_t;
+  signal r : rec_t;
+begin
+end architecture;
+use work.p.all;
+entity tb is end entity;
+architecture sim of tb is
+  signal x, y : bit;
+begin
+  u : entity work.dut;
+  process
+    alias f is << signal .tb.u.r : rec_t >>.f;
+  begin
+    x <= << signal .tb.u.m : mem_t >>(2, 1);
+    y <= f;
+    wait;
+  end process;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@tb");
+  ASSERT_NE(m, nullptr);
+  ASSERT_NE(m->Process(), nullptr);
+  struct Paths : UhdmListener {
+    std::vector<const hier_path*> paths;
+    void enterAssignment(const assignment* const o) final {
+      const hier_path* hp = any_cast<const hier_path*>(o->Rhs());
+      if (hp == nullptr) return;
+      for (const hier_path* seen : paths)
+        if (seen->VpiName() == hp->VpiName()) return;
+      paths.push_back(hp);
+    }
+  } paths;
+  paths.listenAny(m->Process()->at(0));
+  ASSERT_EQ(paths.paths.size(), 2u);
+  const var_select* elem =
+      any_cast<const var_select*>(paths.paths[0]->Path_elems()->back());
+  ASSERT_NE(elem, nullptr);
+  EXPECT_EQ(elem->VpiName(), "m");
+  ASSERT_EQ(elem->Exprs()->size(), 2u);
+  EXPECT_EQ(constValue(elem->Exprs()->at(0)), 2);
+  EXPECT_EQ(constValue(elem->Exprs()->at(1)), 1);
+  EXPECT_TRUE(paths.paths[1]->VpiExternalName());
+  EXPECT_EQ(paths.paths[1]->Path_elems()->back()->VpiName(), "f");
+}
+
+// Choices that are values of a discrete type: t'pos(x), and, in an
+// aggregate whose type is written and is indexed by character, character
+// literals, the names of the other characters and ranges of them.  A slice
+// may be written with a subtype indication.
+TEST(VhdlUhdmBuilder, DiscreteChoicesAndSubtypeSlice) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  type dev_t is (d0, d1, d2);
+  type arr_t is array (0 to 2) of integer;
+  constant c : arr_t := (dev_t'pos(d1) => 5, others => 0);
+  type char_arr is array (character) of bit;
+  constant k : char_arr :=
+      char_arr'('a' => '1', 'c' to 'e' => '1', NUL to ' ' => '0',
+                DEL => '1', others => '0');
+  constant a : integer_vector(0 to 1) := (0, 1);
+  constant b : integer_vector(0 to 0) := a(integer range 0 to 0);
+end package;
+entity top is
+  port (x : in bit_vector(7 downto 0); y : out bit_vector(1 downto 0));
+end entity;
+architecture rtl of top is
+begin
+  y <= x(natural range 3 downto 2);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const package* p = findNamed<package>(d.get()->AllPackages(), "p");
+  ASSERT_NE(p, nullptr);
+  auto valueOf = [&](std::string_view name) -> const any* {
+    for (const param_assign* pa : *p->Param_assigns())
+      if (pa->Lhs()->VpiName() == name) return pa->Rhs();
+    return nullptr;
+  };
+  const operation* c = any_cast<const operation*>(valueOf("c"));
+  ASSERT_NE(c, nullptr);
+  ASSERT_EQ(c->Operands()->size(), 2u);
+  EXPECT_EQ(c->Operands()->at(0)->VpiName(), "1");
+  const operation* cast = any_cast<const operation*>(valueOf("k"));
+  ASSERT_NE(cast, nullptr);
+  const operation* k = any_cast<const operation*>(cast->Operands()->at(0));
+  ASSERT_NE(k, nullptr);
+  // 'a', 'c' to 'e', NUL to ' ', DEL, others.
+  ASSERT_EQ(k->Operands()->size(), 1u + 3u + 33u + 1u + 1u);
+  EXPECT_EQ(k->Operands()->at(0)->VpiName(), "97");
+  EXPECT_EQ(k->Operands()->at(1)->VpiName(), "99");
+  EXPECT_EQ(k->Operands()->at(3)->VpiName(), "101");
+  EXPECT_EQ(k->Operands()->at(4)->VpiName(), "0");
+  EXPECT_EQ(k->Operands()->at(36)->VpiName(), "32");
+  EXPECT_EQ(k->Operands()->at(37)->VpiName(), "127");
+  const part_select* bs = any_cast<const part_select*>(valueOf("b"));
+  ASSERT_NE(bs, nullptr);
+  EXPECT_EQ(bs->VpiName(), "a");
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  const part_select* ps =
+      any_cast<const part_select*>(m->Cont_assigns()->at(0)->Rhs());
+  ASSERT_NE(ps, nullptr);
+  EXPECT_EQ(ps->VpiName(), "x");
+  EXPECT_EQ(constValue(ps->Left_range()), 3);
+  EXPECT_EQ(constValue(ps->Right_range()), 2);
+}
+
+// subtype hi is natural range n - 1 downto n / 2: its name as a discrete
+// range is that range -- of a slice, x(hi), and of the one choice of an
+// aggregate, (hi => '0') -- bounds that are not static included.
+TEST(VhdlUhdmBuilder, SubtypeNameAsSliceAndChoice) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  function clear_high(vector : bit_vector) return bit_vector;
+end package;
+package body p is
+  function clear_high(vector : bit_vector) return bit_vector is
+    subtype ur is natural range vector'length - 1 downto vector'length / 2;
+    variable r : bit_vector(vector'length - 1 downto 0);
+  begin
+    r := vector;
+    r(ur) := (ur => '0');
+    return r;
+  end function;
+end package body;
+entity top is
+  port (x : in bit_vector(7 downto 0); y : out bit_vector(3 downto 0));
+end entity;
+architecture rtl of top is
+  subtype nib is natural range 3 downto 0;
+begin
+  y <= x(nib);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const package* p = findNamed<package>(d.get()->AllPackages(), "p");
+  ASSERT_NE(p, nullptr);
+  const function* f = findNamed<function>(p->Task_funcs(), "clear_high");
+  ASSERT_NE(f, nullptr);
+  const VectorOfany* stmts = any_cast<const begin*>(f->Stmt())->Stmts();
+  ASSERT_EQ(stmts->size(), 3u);
+  const assignment* a = any_cast<const assignment*>(stmts->at(1));
+  ASSERT_NE(a, nullptr);
+  const part_select* lhs = any_cast<const part_select*>(a->Lhs());
+  ASSERT_NE(lhs, nullptr);
+  EXPECT_EQ(lhs->VpiName(), "r");
+  EXPECT_FALSE(lhs->VpiConstantSelect());
+  EXPECT_EQ(any_cast<const operation*>(lhs->Left_range())->VpiOpType(),
+            vpiSubOp);
+  const operation* rhs = any_cast<const operation*>(a->Rhs());
+  ASSERT_NE(rhs, nullptr);
+  EXPECT_EQ(rhs->VpiOpType(), vpiMultiConcatOp);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  const part_select* ps =
+      any_cast<const part_select*>(m->Cont_assigns()->at(0)->Rhs());
+  ASSERT_NE(ps, nullptr);
+  EXPECT_EQ(ps->VpiName(), "x");
+  EXPECT_EQ(constValue(ps->Left_range()), 3);
+  EXPECT_EQ(constValue(ps->Right_range()), 0);
 }
 
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
