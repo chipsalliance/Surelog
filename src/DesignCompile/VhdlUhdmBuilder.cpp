@@ -1152,6 +1152,10 @@ class VhdlUhdmBuilder::Impl {
     class_defn* cd = nullptr;
   };
   std::map<const typespec*, std::unique_ptr<Protected>> m_protected;
+  // The actual parts `n(x)` read as names (actualAsName), and the parse
+  // tree nodes made for them, which own none of their children.
+  std::map<const VP::Actual_partContext*, VP::NameContext*> m_actualNames;
+  std::vector<std::unique_ptr<antlr4::ParserRuleContext>> m_syntheticCtx;
   // A protected type with a generic clause (VHDL-2019, LCS-2016-034): no
   // type an object has, only what `type t is new g generic map (...)`
   // instantiates.  Each instance is a class built from the declaration, and
@@ -8012,11 +8016,47 @@ class VhdlUhdmBuilder::Impl {
   expr* buildActual(VP::Actual_partContext* ap, VScope& sc) {
     if (ap == nullptr) return nullptr;
     if (ap->name()) {
-      // t(x) with t a type: a type conversion, as anywhere else (#4408).
-      return convert(typeMarkName(ap->name()),
-                     buildDesignator(ap->actual_designator(), sc), ap, sc);
+      // n(x): a type conversion (#4408), a call -- or an index of an
+      // object, which the grammar reads the same way: std_logic_vector(r(1)),
+      // s(i) in resolution_table(result, s(i)).  Built as the name it is.
+      return buildName(actualAsName(ap), sc);
     }
     return buildDesignator(ap->actual_designator(), sc);
+  }
+
+  // The actual part `n(x)` as the name `n(x)`: n with an index list of one
+  // element, the designator x.  The grammar reads `n(x)` in an association
+  // list as the conversion n of the designator x (LRM 6.5.7.1) whatever n
+  // denotes, so it was bound as one more call when n was an object, or a
+  // selected name (`rec.arr`, `pkg.f`) the conversion looked up by its last
+  // identifier.  The parse tree is left as it is: the new nodes point into
+  // it, it does not point to them.
+  VP::NameContext* actualAsName(VP::Actual_partContext* ap) {
+    auto [it, fresh] = m_actualNames.emplace(ap, nullptr);
+    if (!fresh) return it->second;
+    auto own = [&](auto* ctx) {
+      m_syntheticCtx.emplace_back(ctx);
+      return ctx;
+    };
+    VP::Actual_designatorContext* ad = ap->actual_designator();
+    const size_t state = ap->invokingState;
+    auto* nm = own(new VP::NameContext(nullptr, state));
+    auto* al = own(new VP::Association_listContext(nm, state));
+    auto* ae = own(new VP::Association_elementContext(al, state));
+    auto* inner = own(new VP::Actual_partContext(ae, state));
+    // Up from the new nodes is the actual part they stand for.
+    nm->parent = ap;
+    nm->start = ap->getStart();
+    nm->stop = ap->getStop();
+    nm->children = {ap->name(), al};
+    al->start = ap->LPAREN()->getSymbol();
+    al->stop = ap->RPAREN()->getSymbol();
+    al->children = {ap->LPAREN(), ae, ap->RPAREN()};
+    ae->start = inner->start = ad->getStart();
+    ae->stop = inner->stop = ad->getStop();
+    ae->children = {inner};
+    inner->children = {ad};
+    return it->second = nm;
   }
 
   // id(x), the conversion of an association element (LRM 6.5.7.1).
