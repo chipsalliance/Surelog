@@ -5849,8 +5849,8 @@ end package;
     EXPECT_EQ(names, (std::vector<std::string>{"g[0]", "g[1]", "g[2]", "g[3]",
                                                "h[1]", "h[2]", "h[3]", "k"}));
   }
-  // A function of that name the design declares is not the package's: its
-  // value is not known here.
+  // A function of that name the design declares is not the package's: the
+  // value is the one its body computes, log2(9) = 1.0 here.
   VhdlDesign own(std::vector<std::string_view>{R"(
 entity top is
   generic (NBITS : positive := 9);
@@ -5870,7 +5870,10 @@ end architecture;
 )"});
   ASSERT_NE(own.get(), nullptr);
   ASSERT_NE(own.get()->TopModules(), nullptr);
-  EXPECT_EQ(own.get()->TopModules()->at(0)->Gen_scope_arrays(), nullptr);
+  const module_inst* ownTop = own.get()->TopModules()->at(0);
+  ASSERT_NE(ownTop->Gen_scope_arrays(), nullptr);
+  ASSERT_EQ(ownTop->Gen_scope_arrays()->size(), 1u);
+  EXPECT_EQ(ownTop->Gen_scope_arrays()->at(0)->VpiName(), "g[0]");
 }
 
 // return a when c [else b when d];  (VHDL-2019) returns only when a
@@ -8523,6 +8526,10 @@ end architecture;
   EXPECT_EQ(bound(d), expected);
 }
 
+// The static evaluator interprets the functions that size a design: loops
+// with exit and next, case, recursion, default and named parameters, over
+// vectors with their bounds, arrays of one and two dimensions, records,
+// enumeration values and strings.
 TEST(VhdlUhdmBuilder, VariablePortOfProtectedType) {
   VhdlDesign d(std::vector<std::string_view>{R"(
 package pack is
@@ -9259,6 +9266,1466 @@ end architecture;
 )"});
   ASSERT_NE(bad.get(), nullptr);
   EXPECT_EQ(bad.errors(), 1u);
+}
+
+TEST(VhdlUhdmBuilder, StaticEvalFunctionsOverComposites) {
+  const fs::path ieee =
+      FileSystem::getProgramPath().parent_path() / "pkg" / "ieee" / "ieee.uhdm";
+  if (!fs::exists(ieee)) GTEST_SKIP() << "no " << ieee << " (PrecompileIEEE)";
+  VhdlDesign::Options options;
+  options.precompiledLibrary = "ieee";
+  options.precompiledUhdm = ieee;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"top.vhd", R"vhdl(
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use ieee.math_real.all;
+package pk is
+  type color is (red, green, blue);
+  type rec_t is record
+    a : natural;
+    b : std_logic_vector(3 downto 0);
+    c : color;
+  end record;
+  type nat_arr is array (natural range <>) of natural;
+  type mat_t is array (natural range <>, natural range <>) of natural;
+  function b2n(b : boolean) return natural;
+  function log2c(n : positive) return natural;
+  function nbits(v : natural) return natural;
+  function cnt_ones(v : std_logic_vector) return natural;
+  function rev(v : std_logic_vector) return std_logic_vector;
+  function mk(n : natural) return rec_t;
+  function fill(n : natural) return nat_arr;
+  function sum(a : nat_arr) return natural;
+  function name_of(c : color) return string;
+  function pick(s : string) return color;
+  function mat return mat_t;
+  function fact(n : natural) return natural;
+  function wloop(n : natural) return natural;
+  function casev(v : std_logic_vector(1 downto 0)) return natural;
+  function slicer return natural;
+  function next_exit(n : natural) return natural;
+  function dflt(a : natural; b : natural := 7) return natural;
+  function strlen(s : string) return natural;
+  function u2(n : natural) return unsigned;
+end package;
+package body pk is
+  function b2n(b : boolean) return natural is
+  begin
+    if b then return 1; else return 0; end if;
+  end function;
+  function log2c(n : positive) return natural is
+    variable r : natural := 0;
+    variable v : natural := n - 1;
+  begin
+    while v > 0 loop
+      r := r + 1;
+      v := v / 2;
+    end loop;
+    return r;
+  end function;
+  function nbits(v : natural) return natural is
+    variable u : unsigned(31 downto 0);
+  begin
+    if v = 0 then return 0; end if;
+    u := to_unsigned(v, 32);
+    for i in 31 downto 0 loop
+      if u(i) = '1' then return i + 1; end if;
+    end loop;
+    return 1;
+  end function;
+  function cnt_ones(v : std_logic_vector) return natural is
+    variable n : natural := 0;
+  begin
+    for i in v'range loop
+      if v(i) = '1' then n := n + 1; end if;
+    end loop;
+    return n;
+  end function;
+  function rev(v : std_logic_vector) return std_logic_vector is
+    variable r : std_logic_vector(v'reverse_range);
+  begin
+    for i in v'range loop
+      r(i) := v(i);
+    end loop;
+    return r;
+  end function;
+  function mk(n : natural) return rec_t is
+    variable r : rec_t;
+  begin
+    r.a := n * 2;
+    r.b := std_logic_vector(to_unsigned(n, 4));
+    r.c := blue;
+    if n > 5 then r.c := green; end if;
+    return r;
+  end function;
+  function fill(n : natural) return nat_arr is
+    variable a : nat_arr(1 to n);
+  begin
+    for i in a'range loop
+      a(i) := i * i;
+    end loop;
+    return a;
+  end function;
+  function sum(a : nat_arr) return natural is
+    variable s : natural := 0;
+  begin
+    for i in a'low to a'high loop
+      s := s + a(i);
+    end loop;
+    return s;
+  end function;
+  function name_of(c : color) return string is
+  begin
+    return color'image(c);
+  end function;
+  function pick(s : string) return color is
+  begin
+    if s = "green" then return green;
+    elsif s = "blue" then return blue;
+    end if;
+    return red;
+  end function;
+  function mat return mat_t is
+    variable m : mat_t(0 to 1, 2 downto 0);
+  begin
+    for i in m'range(1) loop
+      for j in m'range(2) loop
+        m(i, j) := 10 * i + j;
+      end loop;
+    end loop;
+    return m;
+  end function;
+  function fact(n : natural) return natural is
+  begin
+    if n <= 1 then return 1; end if;
+    return n * fact(n - 1);
+  end function;
+  function wloop(n : natural) return natural is
+    variable i, acc : natural := 0;
+  begin
+    loop
+      i := i + 1;
+      next when i mod 2 = 0;
+      exit when i > n;
+      acc := acc + i;
+    end loop;
+    return acc;
+  end function;
+  function casev(v : std_logic_vector(1 downto 0)) return natural is
+  begin
+    case v is
+      when "00" => return 3;
+      when "01" | "10" => return 5;
+      when others => return 9;
+    end case;
+  end function;
+  function slicer return natural is
+    constant org : bit_vector(31 downto 0) := x"76543210";
+    variable v : bit_vector(31 downto 0);
+    variable n : natural := 0;
+  begin
+    v := (others => '0');
+    for i in 7 downto 0 loop
+      v(31 downto 4) := v(27 downto 0);
+      v(3 downto 0) := org(i*4+3 downto i*4);
+    end loop;
+    if v = org then n := n + 1; end if;
+    v := v(15 downto 0) & v(31 downto 16);
+    if v = x"32107654" then n := n + 2; end if;
+    v := not v;
+    if v(0) = '1' then n := n + 4; end if;
+    return n;
+  end function;
+  function next_exit(n : natural) return natural is
+    variable acc : natural := 0;
+  begin
+    for i in 1 to 100 loop
+      next when i mod 3 /= 0;
+      exit when i > n;
+      acc := acc + 1;
+    end loop;
+    return acc;
+  end function;
+  function dflt(a : natural; b : natural := 7) return natural is
+  begin
+    return a + b;
+  end function;
+  function strlen(s : string) return natural is
+  begin
+    return s'length + s'left + s'right;
+  end function;
+  function u2(n : natural) return unsigned is
+  begin
+    return to_unsigned(n, 6) + 3;
+  end function;
+end package body;
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use ieee.math_real.all;
+use work.pk.all;
+entity top is
+end entity;
+architecture a of top is
+
+  constant N : positive := 9;
+  constant k_log2 : natural := log2c(N);
+  constant k_nbits : natural := nbits(200);
+  constant k_ones : natural := cnt_ones("1011" & x"F0");
+  constant rv : std_logic_vector(0 to 3) := rev("0111");
+  constant k_rev : natural := to_integer(unsigned(rv)) + rv'left + rv'length;
+  constant r1 : rec_t := mk(3);
+  constant r2 : rec_t := mk(6);
+  constant k_reca : natural := r1.a;
+  constant k_recb : natural := to_integer(unsigned(r1.b));
+  constant k_recc : natural := color'pos(r1.c) + color'pos(r2.c) * 4;
+  constant arr : nat_arr := fill(4);
+  constant k_arrlen : natural := arr'length;
+  constant k_arrsum : natural := sum(arr);
+  constant k_arr3 : natural := arr(3) + arr'left + arr'high;
+  constant nm : string := name_of(green);
+  constant k_nmlen : natural := nm'length;
+  constant k_pick : natural := color'pos(pick(nm)) + 1;
+  constant m : mat_t := mat;
+  constant k_mat1 : natural := m'length(1);
+  constant k_mat2 : natural := m'length(2);
+  constant k_matv : natural := m(1, 2);
+  constant k_matl : natural := m'left(2) + m'right(2) + m'high(1);
+  constant k_fact : natural := fact(4);
+  constant k_wloop : natural := wloop(7);
+  constant k_casev : natural := casev("10") + casev("11") + casev("00");
+  constant k_slicer : natural := slicer;
+  constant k_nextexit : natural := next_exit(20);
+  constant k_dflt : natural := dflt(1) + dflt(1, 2) + dflt(b => 1, a => 0);
+  constant k_strlen : natural := strlen("hello");
+  constant u : unsigned := u2(5);
+  constant k_u : natural := to_integer(u) + u'length + u'left;
+  constant k_img : natural := integer'image(1234)'length + boolean'image(true)'length;
+  constant k_resize : natural := to_integer(resize(to_unsigned(200, 8), 4)) + to_integer(resize(to_signed(-3, 4), 8) + 10);
+  constant k_cmp : natural := b2n(to_unsigned(5, 4) < to_unsigned(9, 8)) + 2 * b2n(to_signed(-1, 4) < 0) + 4 * b2n(unsigned'("0101") = 5);
+  constant k_real : natural := integer(ceil(log2(real(N)))) + integer(floor(sqrt(17.0)));
+  constant k_shift : natural := to_integer(shift_left(to_unsigned(3, 8), 2)) + to_integer(shift_right(to_unsigned(128, 8), 5));
+  constant k_logic : natural := to_integer(unsigned(std_logic_vector'("1100") and "1010")) + to_integer(unsigned(not std_logic_vector'("1100")));
+  constant k_maxmin : natural := maximum(3, 8) + minimum(3, 8);
+  constant k_char : natural := character'pos('A') - 60 + b2n(character'val(66) = 'B');
+  constant k_str : natural := b2n(nm = "green") + 2 * b2n(nm /= "gree") + 4 * b2n(nm < "grey");
+begin
+  g_k_log2 : if k_log2 = 4 generate
+  end generate;
+  g_k_nbits : if k_nbits = 8 generate
+  end generate;
+  g_k_ones : if k_ones = 7 generate
+  end generate;
+  g_k_rev : if k_rev = 18 generate
+  end generate;
+  g_k_reca : if k_reca = 6 generate
+  end generate;
+  g_k_recb : if k_recb = 3 generate
+  end generate;
+  g_k_recc : if k_recc = 6 generate
+  end generate;
+  g_k_arrlen : if k_arrlen = 4 generate
+  end generate;
+  g_k_arrsum : if k_arrsum = 30 generate
+  end generate;
+  g_k_arr3 : if k_arr3 = 14 generate
+  end generate;
+  g_k_nmlen : if k_nmlen = 5 generate
+  end generate;
+  g_k_pick : if k_pick = 2 generate
+  end generate;
+  g_k_mat1 : if k_mat1 = 2 generate
+  end generate;
+  g_k_mat2 : if k_mat2 = 3 generate
+  end generate;
+  g_k_matv : if k_matv = 12 generate
+  end generate;
+  g_k_matl : if k_matl = 3 generate
+  end generate;
+  g_k_fact : if k_fact = 24 generate
+  end generate;
+  g_k_wloop : if k_wloop = 16 generate
+  end generate;
+  g_k_casev : if k_casev = 17 generate
+  end generate;
+  g_k_slicer : if k_slicer = 7 generate
+  end generate;
+  g_k_nextexit : if k_nextexit = 6 generate
+  end generate;
+  g_k_dflt : if k_dflt = 12 generate
+  end generate;
+  g_k_strlen : if k_strlen = 11 generate
+  end generate;
+  g_k_u : if k_u = 19 generate
+  end generate;
+  g_k_img : if k_img = 8 generate
+  end generate;
+  g_k_resize : if k_resize = 15 generate
+  end generate;
+  g_k_cmp : if k_cmp = 7 generate
+  end generate;
+  g_k_real : if k_real = 8 generate
+  end generate;
+  g_k_shift : if k_shift = 16 generate
+  end generate;
+  g_k_logic : if k_logic = 11 generate
+  end generate;
+  g_k_maxmin : if k_maxmin = 11 generate
+  end generate;
+  g_k_char : if k_char = 6 generate
+  end generate;
+  g_k_str : if k_str = 7 generate
+  end generate;
+end architecture;
+)vhdl"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  EXPECT_EQ(d.errors(), 0u);
+  // Each condition compares with the value GHDL's simulation gives.
+  std::set<std::string> scopes;
+  if (top->Gen_scope_arrays())
+    for (const gen_scope_array* g : *top->Gen_scope_arrays())
+      scopes.emplace(g->VpiName());
+  for (const char* name :
+       {"g_k_log2",     "g_k_nbits", "g_k_ones",   "g_k_rev",    "g_k_reca",
+        "g_k_recb",     "g_k_recc",  "g_k_arrlen", "g_k_arrsum", "g_k_arr3",
+        "g_k_nmlen",    "g_k_pick",  "g_k_mat1",   "g_k_mat2",   "g_k_matv",
+        "g_k_matl",     "g_k_fact",  "g_k_wloop",  "g_k_casev",  "g_k_slicer",
+        "g_k_nextexit", "g_k_dflt",  "g_k_strlen", "g_k_u",      "g_k_img",
+        "g_k_resize",   "g_k_cmp",   "g_k_real",   "g_k_shift",  "g_k_logic",
+        "g_k_maxmin",   "g_k_char",  "g_k_str"})
+    EXPECT_EQ(scopes.count(name), 1u) << name;
+  EXPECT_EQ(scopes.size(), 33u);
+}
+
+// Aggregates, slices and the bounds of what an operation returns; signed and
+// unsigned arithmetic; nested records and arrays assigned element by element.
+TEST(VhdlUhdmBuilder, StaticEvalAggregatesAndBounds) {
+  const fs::path ieee =
+      FileSystem::getProgramPath().parent_path() / "pkg" / "ieee" / "ieee.uhdm";
+  if (!fs::exists(ieee)) GTEST_SKIP() << "no " << ieee << " (PrecompileIEEE)";
+  VhdlDesign::Options options;
+  options.precompiledLibrary = "ieee";
+  options.precompiledUhdm = ieee;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"top.vhd", R"vhdl(
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use ieee.math_real.all;
+package pk is
+  type color is (red, green, blue, cyan);
+  subtype warm is color range green to blue;
+  type mvl is ('X', '0', '1', 'Z');
+  type mvl_vec is array (natural range <>) of mvl;
+  type inner_t is record
+    v : bit_vector(2 downto 0);
+    n : integer;
+  end record;
+  type inner_arr is array (1 to 2) of inner_t;
+  type outer_t is record
+    items : inner_arr;
+    flag : boolean;
+    c : character;
+  end record;
+  type int_arr is array (integer range <>) of integer;
+  type bool_arr is array (color) of boolean;
+  subtype small is integer range -4 to 11;
+  function b2n(b : boolean) return natural;
+  function agg1 return natural;
+  function agg2 return natural;
+  function bounds1(s : string) return natural;
+  function bounds2 return natural;
+  function arith return natural;
+  function sgn return natural;
+  function sgn2 return natural;
+  function enums return natural;
+  function nested return natural;
+  function chars return natural;
+  function mvlf return natural;
+  function intarr return natural;
+  function boolarr return natural;
+  function bits return natural;
+  function consts(n : natural) return natural;
+  function strs return natural;
+  function wide return natural;
+  function conv return natural;
+end package;
+package body pk is
+  function b2n(b : boolean) return natural is
+  begin
+    if b then return 1; else return 0; end if;
+  end function;
+  function agg1 return natural is
+    variable a : std_logic_vector(7 downto 0) := (7 => '1', 3 downto 1 => '1', others => '0');
+    variable b : std_logic_vector(0 to 7) := ('1', '1', others => '0');
+    variable c : std_logic_vector(7 downto 0) := ('1', '0', '1', others => '0');
+  begin
+    return to_integer(unsigned(a)) + to_integer(unsigned(b)) + to_integer(unsigned(c));
+  end function;
+  function agg2 return natural is
+    constant t : int_arr := (5, 6, 7);
+    constant u : int_arr(3 downto 1) := (5, 6, 7);
+    constant w : int_arr(-1 to 1) := (0 => 10, others => 1);
+    variable r : natural := 0;
+  begin
+    r := u(3) * 100 + u(1) * 10 + w(0) + w(-1) + t'length;
+    return r;
+  end function;
+  function bounds1(s : string) return natural is
+    constant t : string := s & "ab";
+    constant u : string := s(2 to 3);
+    variable v : string(5 to 9);
+  begin
+    v := s & "ab";
+    return t'left + t'right * 10 + u'left * 100 + u'right * 1000 + v'low * 10000;
+  end function;
+  function bounds2 return natural is
+    constant a : std_logic_vector(7 downto 4) := "1010";
+    constant b : std_logic_vector := a & a;
+    constant c : std_logic_vector := a(6 downto 5);
+    constant d : unsigned := unsigned(a) + 1;
+    constant e : std_logic_vector := a and a;
+    constant f : bit_vector(3 to 6) := "1010";
+    constant g : bit_vector := f and f;
+    constant h : bit_vector := not f;
+    constant i : bit_vector := f sll 1;
+    constant j : std_logic_vector := std_logic_vector(d);
+    constant k : unsigned := resize(d, 6);
+    constant l : std_logic_vector := (a);
+  begin
+    return b'left + b'right + c'left * 10 + c'right * 10 + d'left * 100 + d'right + e'left * 1000 + e'right * 1000
+      + g'left * 10000 + g'right * 10000 + h'left * 100000 + i'left * 100000 + j'left * 1000000 + k'left * 1000000 + l'left * 10000000;
+  end function;
+  function arith return natural is
+    variable a : integer := -7;
+    variable r : integer := 0;
+  begin
+    r := r + (a / 2) + 10;        -- -3 -> 7
+    r := r * 10 + (a rem 3) + 5;  -- -1 -> 74
+    r := r * 10 + (a mod 3);      -- 2 -> 742
+    r := r * 10 + ((-a) mod (-3)) + 5; -- 7 mod -3 = -2 -> 3 -> 7423
+    r := r * 10 + abs(a) - 2 ** 2;     -- 7-4=3
+    return r;
+  end function;
+  function sgn return natural is
+    variable s : signed(3 downto 0) := "1011";  -- -5
+    variable u : unsigned(3 downto 0) := "1011"; -- 11
+    variable r : natural := 0;
+  begin
+    r := to_integer(s + 8);            -- 3
+    r := r * 10 + to_integer(u + 8);   -- (19 mod 16)=3
+    r := r * 10 + to_integer(u - 12) - 10;  -- 15-10 = 5
+    r := r * 100 + to_integer(u * u);  -- 121
+    r := r * 10 + to_integer(-s);      -- 5
+    r := r * 10 + to_integer(abs(s));  -- 5
+    return r;
+  end function;
+  function sgn2 return natural is
+    variable s : signed(3 downto 0) := "1011";  -- -5
+    variable u : unsigned(3 downto 0) := "1011"; -- 11
+    variable r : natural := 0;
+  begin
+    r := r * 10 + b2n(s < u'length) + b2n(s > -6) * 2 + b2n(u >= 11) * 4; -- 7
+    r := r * 10 + to_integer(resize(s, 3)) + 5; -- "111" = -1 -> 4
+    r := r * 10 + to_integer(shift_right(s, 1)) + 9; -- -3 -> 6
+    return r;
+  end function;
+  function enums return natural is
+    variable c : color := green;
+    variable w : warm;
+    variable r : natural := 0;
+  begin
+    r := color'pos(w);                       -- green = 1
+    r := r * 10 + color'pos(color'succ(c));  -- 2
+    r := r * 10 + color'pos(color'val(3));   -- 3
+    r := r * 10 + color'pos(color'high) + color'pos(warm'low) + color'pos(warm'right); -- 3+1+2
+    for k in color loop
+      if k /= blue then r := r + 100000; end if;
+    end loop;
+    for k in warm loop
+      r := r + 1000000;
+    end loop;
+    case c is
+      when red => r := 0;
+      when green | blue => r := r + 100000000;
+      when others => r := 1;
+    end case;
+    case w is
+      when warm => r := r + 100000000;
+      when others => r := 1;
+    end case;
+    return r;
+  end function;
+  function nested return natural is
+    variable o : outer_t;
+    variable p : outer_t := (items => (1 => (v => "101", n => 4), 2 => ("011", 6)), flag => true, c => 'q');
+    variable r : natural := 0;
+  begin
+    o := p;
+    o.items(2).v(1) := '0';
+    o.items(1).n := o.items(2).n * 2;
+    o.items(1).v(2 downto 1) := "01";
+    r := o.items(1).n;                              -- 12
+    r := r * 10 + b2n(o.items(2).v = "001");        -- 1
+    r := r * 10 + b2n(o.items(1).v = "011");        -- 1
+    r := r * 10 + b2n(o = p) + 2 * b2n(p.items(2) = (v => "011", n => 6)) + 4 * b2n(o.flag); -- 6
+    r := r * 1000 + character'pos(o.c);             -- 113
+    return r;
+  end function;
+  function chars return natural is
+    variable c : character := 'a';
+    variable s : string(1 to 3) := "xyz";
+    variable r : natural := 0;
+  begin
+    for k in 'a' to 'e' loop
+      r := r + 1;
+    end loop;
+    s(2) := c;
+    r := r * 10 + b2n(s = "xaz") + 2 * b2n(c < 'b') + 4 * b2n(s(1) > s(3));
+    r := r * 1000 + character'pos(character'succ(c));
+    return r;
+  end function;
+  function mvlf return natural is
+    variable v : mvl_vec(0 to 3) := "X01Z";
+    variable e : mvl;
+    variable r : natural := 0;
+  begin
+    r := mvl'pos(e);                         -- 'X' = 0
+    e := v(2);
+    r := r * 10 + mvl'pos(e);                -- 2
+    r := r * 10 + b2n(v(3) = 'Z') + 2 * b2n(v = "X01Z") + 4 * b2n(v(1) < v(2));  -- 7
+    r := r * 10 + mvl'pos(mvl'val(3)) + b2n(mvl'image(e) = "'1'"); -- 4
+    return r;
+  end function;
+  function intarr return natural is
+    variable a : int_arr(-2 to 2);
+    variable b : int_arr(2 downto -2);
+    variable r : integer := 0;
+  begin
+    for i in a'range loop
+      a(i) := i * 2;
+    end loop;
+    b := a;
+    for i in b'reverse_range loop
+      r := r * 3 + b(i) + 4;
+    end loop;
+    r := r + a'left + a'right * 10 + b'left * 100 + b'low * 1000 + a'length * 10000 + b2n(b'ascending) + 2 * b2n(a'ascending);
+    return r;
+  end function;
+  function boolarr return natural is
+    variable m : bool_arr := (green => true, others => false);
+    variable bv : boolean_vector(0 to 2) := (true, false, true);
+    variable r : natural := 0;
+  begin
+    m(blue) := m(green) and not m(red);
+    for k in color loop
+      r := r * 2 + b2n(m(k));
+    end loop;
+    r := r * 10 + b2n(bv(0)) + b2n(bv(2) xor bv(1)) + m'length;
+    return r;
+  end function;
+  function bits return natural is
+    variable a : bit_vector(7 downto 0) := x"A5";
+    variable b : bit := '1';
+    variable r : natural := 0;
+  begin
+    a := a xor x"0F";             -- AA
+    r := b2n(a = x"AA");
+    a := a srl 2;                 -- 2A
+    r := r + 2 * b2n(a = "00101010");
+    a := a rol 4;                 -- A2
+    r := r + 4 * b2n(a = x"A2");
+    b := b and a(7);
+    r := r + 8 * b2n(b = '1') + 16 * b2n((b xor '1') = '0') + 32 * b2n(a(7 downto 4) > a(3 downto 0));
+    r := r + 64 * b2n(to_bitvector(std_logic_vector'("1010")) = "1010");
+    return r;
+  end function;
+  function consts(n : natural) return natural is
+    constant w : natural := n * 2;
+    constant v : std_logic_vector(w - 1 downto 0) := (others => '1');
+    variable u : unsigned(v'range);
+  begin
+    u := unsigned(v);
+    return to_integer(u) + u'length;
+  end function;
+  function strs return natural is
+    constant a : string := integer'image(-42) & boolean'image(false) & color'image(cyan) & character'image('x');
+    variable r : natural := a'length;  -- 3 + 5 + 4 + 3 = 15
+  begin
+    r := r * 10 + b2n(a = "-42falsecyan'x'");
+    r := r * 10 + b2n(a(1) = '-') + b2n(a(a'high) = ''');
+    return r;
+  end function;
+  function wide return natural is
+    variable u : unsigned(39 downto 0) := x"FF00000001";
+    variable s : signed(63 downto 0) := (others => '1');
+  begin
+    u := u + 1;
+    return to_integer(u(7 downto 0)) + to_integer(u(39 downto 36)) + b2n(s = -1) + b2n(u > 16#7FFFFFFF#);
+  end function;
+  function conv return natural is
+    variable r : real := 2.5;
+    variable i : integer := integer(r) + integer(-2.5) + integer(3.4999);  -- 3 + -3 + 3 (ghdl rounds half away)
+    variable x : real := real(i) / 2.0;   -- 1.5
+  begin
+    return i * 10 + integer(x * 4.0) + b2n(x > 1.4 and x <= 1.5) + integer(trunc(2.9)) + integer(round(2.5));
+  end function;
+end package body;
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use ieee.math_real.all;
+use work.pk.all;
+entity top is
+end entity;
+architecture a of top is
+
+  constant k_agg1 : natural := agg1;
+  constant k_agg2 : natural := agg2;
+  constant k_bounds1 : natural := bounds1("hey");
+  constant k_arith : natural := arith;
+  constant k_sgn : natural := sgn;
+  constant k_sgn2 : natural := sgn2;
+  constant k_enums : natural := enums;
+  constant k_nested : natural := nested;
+  constant k_mvl : natural := mvlf;
+  constant k_intarr : natural := intarr;
+  constant k_boolarr : natural := boolarr;
+  constant k_bits : natural := bits;
+  constant k_consts : natural := consts(3);
+  constant k_strs : natural := strs;
+  constant k_wide : natural := wide;
+  constant k_conv : natural := conv;
+begin
+  g_k_agg1 : if k_agg1 = 494 generate
+  end generate;
+  g_k_agg2 : if k_agg2 = 584 generate
+  end generate;
+  g_k_bounds1 : if k_bounds1 = 53251 generate
+  end generate;
+  g_k_arith : if k_arith = 74233 generate
+  end generate;
+  g_k_sgn : if k_sgn = 3362155 generate
+  end generate;
+  g_k_sgn2 : if k_sgn2 = 746 generate
+  end generate;
+  g_k_enums : if k_enums = 202301236 generate
+  end generate;
+  g_k_nested : if k_nested = 12116113 generate
+  end generate;
+  g_k_mvl : if k_mvl = 274 generate
+  end generate;
+  g_k_intarr : if k_intarr = 49072 generate
+  end generate;
+  g_k_boolarr : if k_boolarr = 66 generate
+  end generate;
+  g_k_bits : if k_bits = 127 generate
+  end generate;
+  g_k_consts : if k_consts = 69 generate
+  end generate;
+  g_k_strs : if k_strs = 1512 generate
+  end generate;
+  g_k_wide : if k_wide = 19 generate
+  end generate;
+  g_k_conv : if k_conv = 42 generate
+  end generate;
+end architecture;
+)vhdl"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  EXPECT_EQ(d.errors(), 0u);
+  // Each condition compares with the value GHDL's simulation gives.
+  std::set<std::string> scopes;
+  if (top->Gen_scope_arrays())
+    for (const gen_scope_array* g : *top->Gen_scope_arrays())
+      scopes.emplace(g->VpiName());
+  for (const char* name : {"g_k_agg1", "g_k_agg2", "g_k_bounds1", "g_k_arith",
+                           "g_k_sgn", "g_k_sgn2", "g_k_enums", "g_k_nested",
+                           "g_k_mvl", "g_k_intarr", "g_k_boolarr", "g_k_bits",
+                           "g_k_consts", "g_k_strs", "g_k_wide", "g_k_conv"})
+    EXPECT_EQ(scopes.count(name), 1u) << name;
+  EXPECT_EQ(scopes.size(), 16u);
+}
+
+// Enumeration types and their subtypes: attributes, loops and choices.
+TEST(VhdlUhdmBuilder, StaticEvalEnumerations) {
+  const fs::path ieee =
+      FileSystem::getProgramPath().parent_path() / "pkg" / "ieee" / "ieee.uhdm";
+  if (!fs::exists(ieee)) GTEST_SKIP() << "no " << ieee << " (PrecompileIEEE)";
+  VhdlDesign::Options options;
+  options.precompiledLibrary = "ieee";
+  options.precompiledUhdm = ieee;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"top.vhd", R"vhdl(
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use ieee.math_real.all;
+package pk is
+  type color is (red, green, blue, cyan);
+  subtype warm is color range green to blue;
+  function b2n(b : boolean) return natural;
+  function e1 return natural;
+  function e2 return natural;
+  function e3 return natural;
+  function e4 return natural;
+  function e5 return natural;
+  function e6 return natural;
+  function chars return natural;
+  function nb return natural;
+end package;
+package body pk is
+  function b2n(b : boolean) return natural is
+  begin
+    if b then return 1; else return 0; end if;
+  end function;
+  function e1 return natural is
+    variable w : warm;
+  begin
+    return color'pos(w);
+  end function;
+  function e2 return natural is
+    variable c : color := green;
+  begin
+    return color'pos(color'succ(c)) * 10 +  color'pos(color'val(3));
+  end function;
+  function e3 return natural is
+  begin
+    return color'pos(color'high) * 100 + color'pos(warm'low) * 10 + color'pos(warm'right);
+  end function;
+  function e4 return natural is
+    variable r : natural := 0;
+  begin
+    for k in color loop
+      if k /= blue then r := r + 1; end if;
+    end loop;
+    for k in warm loop
+      r := r + 10;
+    end loop;
+    return r;
+  end function;
+  function e5 return natural is
+    variable c : color := green;
+    variable r : natural := 0;
+  begin
+    case c is
+      when red => r := 0;
+      when green | blue => r := r + 1;
+      when others => r := 5;
+    end case;
+    return r;
+  end function;
+  function e6 return natural is
+    variable w : warm;
+    variable r : natural := 0;
+  begin
+    case w is
+      when warm => r := r + 1;
+      when others => r := 7;
+    end case;
+    case w is
+      when green to blue => r := r + 2;
+      when others => r := 7;
+    end case;
+    return r;
+  end function;
+  function chars return natural is
+    variable c : character := 'a';
+    variable s : string(1 to 3) := "xyz";
+    variable r : natural := 0;
+  begin
+    s(2) := c;
+    r := r * 10 + b2n(s = "xaz") + 2 * b2n(c < 'b') + 4 * b2n(s(1) > s(3));
+    r := r * 1000 + character'pos(character'succ(c));
+    return r;
+  end function;
+  function nb return natural is
+    variable s : signed(3 downto 0) := "1011";  -- -5
+    variable u : unsigned(3 downto 0) := "1011"; -- 11
+    constant a : unsigned := u * u;
+    constant b : signed := -s;
+    constant c : signed := abs(s);
+    constant d : unsigned := shift_left(u, 1);
+    constant e : unsigned := u and u;
+    constant f : unsigned := not u;
+    constant g : unsigned := u sll 1;
+    constant h : signed := shift_right(s, 1);
+    constant i : unsigned := rotate_left(u, 1);
+    constant j : unsigned := u - 1;
+    constant k : signed := s + 1;
+    constant l : signed := to_signed(-3, 5);
+    variable uu : unsigned(4 to 7) := "1011";
+    constant m : unsigned := shift_left(uu, 1);
+    constant n : unsigned := uu and uu;
+    constant o : unsigned := uu + uu;
+    constant p : unsigned := uu rol 1;
+    constant q : unsigned := not uu;
+  begin
+    return a'left + b'left + c'left + d'left + e'left + f'left + g'left + h'left + i'left + j'left + k'left + l'left
+       + 100 * (m'left + n'left + o'left + p'left + q'left)
+       + 10000 * (m'right + n'right + o'right + p'right + q'right);
+  end function;
+end package body;
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use ieee.math_real.all;
+use work.pk.all;
+entity top is
+end entity;
+architecture a of top is
+
+  constant k_e1 : natural := e1;
+  constant k_e2 : natural := e2;
+  constant k_e3 : natural := e3;
+  constant k_e4 : natural := e4;
+  constant k_e5 : natural := e5;
+  constant k_e6 : natural := e6;
+  constant k_chars : natural := chars;
+begin
+  g_k_e1 : if k_e1 = 1 generate
+  end generate;
+  g_k_e2 : if k_e2 = 23 generate
+  end generate;
+  g_k_e3 : if k_e3 = 312 generate
+  end generate;
+  g_k_e4 : if k_e4 = 23 generate
+  end generate;
+  g_k_e5 : if k_e5 = 1 generate
+  end generate;
+  g_k_e6 : if k_e6 = 3 generate
+  end generate;
+  g_k_chars : if k_chars = 3098 generate
+  end generate;
+end architecture;
+)vhdl"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  EXPECT_EQ(d.errors(), 0u);
+  // Each condition compares with the value GHDL's simulation gives.
+  std::set<std::string> scopes;
+  if (top->Gen_scope_arrays())
+    for (const gen_scope_array* g : *top->Gen_scope_arrays())
+      scopes.emplace(g->VpiName());
+  for (const char* name : {"g_k_e1", "g_k_e2", "g_k_e3", "g_k_e4", "g_k_e5",
+                           "g_k_e6", "g_k_chars"})
+    EXPECT_EQ(scopes.count(name), 1u) << name;
+  EXPECT_EQ(scopes.size(), 7u);
+}
+
+// The index range of a numeric_std result is (n - 1 downto 0); that of a
+// logical operator or of rol is the implementation's and is not relied on
+// (see StaticEvalGivesUp).
+TEST(VhdlUhdmBuilder, StaticEvalNumericStdBounds) {
+  const fs::path ieee =
+      FileSystem::getProgramPath().parent_path() / "pkg" / "ieee" / "ieee.uhdm";
+  if (!fs::exists(ieee)) GTEST_SKIP() << "no " << ieee << " (PrecompileIEEE)";
+  VhdlDesign::Options options;
+  options.precompiledLibrary = "ieee";
+  options.precompiledUhdm = ieee;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"top.vhd", R"vhdl(
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use ieee.math_real.all;
+entity top is
+end entity;
+architecture a of top is
+  constant s : signed(3 downto 0) := "1011";
+  constant u : unsigned(3 downto 0) := "1011";
+  constant uu : unsigned(4 to 7) := "1011";
+  constant ss : signed(4 to 7) := "1011";
+  constant a : unsigned := u * u;
+  constant b : signed := -ss;
+  constant c : signed := abs(ss);
+  constant d : unsigned := shift_left(uu, 1);
+  constant e : unsigned := uu and uu;
+  constant f : unsigned := not uu;
+  constant g : unsigned := uu sll 1;
+  constant h : signed := shift_right(ss, 1);
+  constant i : unsigned := rotate_left(uu, 1);
+  constant j : unsigned := uu - 1;
+  constant k : signed := ss + 1;
+  constant l : signed := to_signed(-3, 5);
+  constant o : unsigned := uu + uu;
+  constant p : unsigned := uu rol 1;
+  constant q : unsigned := uu * uu;
+  constant r : unsigned := resize(uu, 6);
+  constant t : unsigned := resize(uu, 2);
+  constant v : unsigned := to_unsigned(3, uu);
+  constant w : unsigned := uu srl 1;
+  constant x : signed := shift_left(ss, 1);
+  constant y : unsigned := 1 + uu;
+  constant k_a : natural := a'left * 10 + a'right + to_integer(a) * 100;
+  constant k_b : natural := b'left * 10 + b'right + to_integer(b) * 100;
+  constant k_c : natural := c'left * 10 + c'right + to_integer(c) * 100;
+  constant k_d : natural := d'left * 10 + d'right + to_integer(d) * 100;
+  constant k_g : natural := g'left * 10 + g'right + to_integer(g) * 100;
+  constant k_h : natural := h'left * 10 + h'right + (to_integer(h) + 8) * 100;
+  constant k_i : natural := i'left * 10 + i'right + to_integer(i) * 100;
+  constant k_j : natural := j'left * 10 + j'right + to_integer(j) * 100;
+  constant k_k : natural := k'left * 10 + k'right + (to_integer(k) + 8)* 100;
+  constant k_l : natural := l'left * 10 + l'right + (to_integer(l) + 8) * 100;
+  constant k_o : natural := o'left * 10 + o'right + to_integer(o) * 100;
+  constant k_q : natural := q'left * 10 + q'right + to_integer(q) * 100;
+  constant k_r : natural := r'left * 10 + r'right + to_integer(r) * 100;
+  constant k_t : natural := t'left * 10 + t'right + to_integer(t) * 100;
+  constant k_v : natural := v'left * 10 + v'right + to_integer(v) * 100;
+  constant k_w : natural := w'left * 10 + w'right + to_integer(w) * 100;
+  constant k_x : natural := x'left * 10 + x'right + (to_integer(x) + 8) * 100;
+  constant k_y : natural := y'left * 10 + y'right + to_integer(y) * 100;
+begin
+  g_k_a : if k_a = 12170 generate
+  end generate;
+  g_k_b : if k_b = 530 generate
+  end generate;
+  g_k_c : if k_c = 530 generate
+  end generate;
+  g_k_d : if k_d = 630 generate
+  end generate;
+  g_k_g : if k_g = 630 generate
+  end generate;
+  g_k_h : if k_h = 530 generate
+  end generate;
+  g_k_i : if k_i = 730 generate
+  end generate;
+  g_k_j : if k_j = 1030 generate
+  end generate;
+  g_k_k : if k_k = 430 generate
+  end generate;
+  g_k_l : if k_l = 540 generate
+  end generate;
+  g_k_o : if k_o = 630 generate
+  end generate;
+  g_k_q : if k_q = 12170 generate
+  end generate;
+  g_k_r : if k_r = 1150 generate
+  end generate;
+  g_k_t : if k_t = 310 generate
+  end generate;
+  g_k_v : if k_v = 330 generate
+  end generate;
+  g_k_w : if k_w = 530 generate
+  end generate;
+  g_k_x : if k_x = 1430 generate
+  end generate;
+  g_k_y : if k_y = 1230 generate
+  end generate;
+end architecture;
+)vhdl"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  EXPECT_EQ(d.errors(), 0u);
+  // Each condition compares with the value GHDL's simulation gives.
+  std::set<std::string> scopes;
+  if (top->Gen_scope_arrays())
+    for (const gen_scope_array* g : *top->Gen_scope_arrays())
+      scopes.emplace(g->VpiName());
+  for (const char* name :
+       {"g_k_a", "g_k_b", "g_k_c", "g_k_d", "g_k_g", "g_k_h", "g_k_i", "g_k_j",
+        "g_k_k", "g_k_l", "g_k_o", "g_k_q", "g_k_r", "g_k_t", "g_k_v", "g_k_w",
+        "g_k_x", "g_k_y"})
+    EXPECT_EQ(scopes.count(name), 1u) << name;
+  EXPECT_EQ(scopes.size(), 18u);
+}
+
+// What the evaluator is not sure of stays undecided: an index or a value out
+// of range, a loop or a recursion that does not end (the evaluation is
+// bounded), a failed assertion, a user's operator or procedure, an impure
+// function, a metavalue, a function that does not return, a signal.
+TEST(VhdlUhdmBuilder, StaticEvalGivesUp) {
+  const fs::path ieee =
+      FileSystem::getProgramPath().parent_path() / "pkg" / "ieee" / "ieee.uhdm";
+  if (!fs::exists(ieee)) GTEST_SKIP() << "no " << ieee << " (PrecompileIEEE)";
+  VhdlDesign::Options options;
+  options.precompiledLibrary = "ieee";
+  options.precompiledUhdm = ieee;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"top.vhd", R"vhdl(
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use ieee.math_real.all;
+package pk is
+  type nat_arr is array (natural range <>) of natural;
+  type myvec is array (natural range <>) of bit;
+  function "=" (a, b : myvec) return boolean;
+  function oob(n : natural) return natural;
+  function forever return natural;
+  function deep(n : natural) return natural;
+  function neg return natural;
+  function asrt return natural;
+  function ovl return natural;
+  function proc return natural;
+  function nullr return natural;
+  function meta return natural;
+  function lenmis return natural;
+  function big return natural;
+  function rpt return natural;
+  function noret(n : natural) return natural;
+  function divz return natural;
+  function ovf return natural;
+  impure function imp return natural;
+  function badcase(n : natural) return natural;
+  function sl return natural;
+end package;
+package body pk is
+  function "=" (a, b : myvec) return boolean is
+  begin
+    return true;
+  end function;
+  function oob(n : natural) return natural is
+    variable a : nat_arr(0 to 3) := (1, 2, 3, 4);
+  begin
+    return a(n);
+  end function;
+  function forever return natural is
+    variable i : natural := 0;
+  begin
+    while true loop
+      i := (i + 1) mod 7;
+    end loop;
+    return i;
+  end function;
+  function deep(n : natural) return natural is
+  begin
+    return deep(n + 1) + 1;
+  end function;
+  function neg return natural is
+    variable i : natural := 3;
+  begin
+    i := i - 5;
+    return 4;
+  end function;
+  function asrt return natural is
+  begin
+    assert false report "stop" severity failure;
+    return 4;
+  end function;
+  function ovl return natural is
+    variable a : myvec(0 to 1) := "01";
+    variable b : myvec(0 to 1) := "10";
+  begin
+    if a = b then return 1; end if;
+    return 2;
+  end function;
+  procedure p(x : out natural) is
+  begin
+    x := 3;
+  end procedure;
+  function proc return natural is
+    variable v : natural;
+  begin
+    p(v);
+    return v;
+  end function;
+  function nullr return natural is
+    variable a : bit_vector(0 to -1);
+    constant b : bit_vector := a & "1";
+  begin
+    return a'left;
+  end function;
+  function meta return natural is
+    variable u : unsigned(3 downto 0) := "10X1";
+  begin
+    if u = 9 then return 1; end if;
+    return to_integer(u);
+  end function;
+  function lenmis return natural is
+    variable a : bit_vector(3 downto 0);
+  begin
+    a := "101";
+    return 3;
+  end function;
+  function big return natural is
+    variable a : bit_vector(0 to 100000000);
+  begin
+    return a'length;
+  end function;
+  function rpt return natural is
+  begin
+    report "bye" severity error;
+    return 4;
+  end function;
+  function noret(n : natural) return natural is
+  begin
+    if n > 100 then return 1; end if;
+  end function;
+  function divz return natural is
+    variable z : natural := 0;
+  begin
+    return 4 / z;
+  end function;
+  function ovf return natural is
+    variable z : integer := 2147483647;
+  begin
+    z := z + 1;
+    return 3;
+  end function;
+  impure function imp return natural is
+  begin
+    return 3;
+  end function;
+  function badcase(n : natural) return natural is
+    subtype s3 is natural range 0 to 3;
+    variable x : s3 := 1;
+  begin
+    return x;
+  end function;
+  function sl return natural is
+    variable a : bit_vector(7 downto 0);
+  begin
+    return a(0 to 3)'length;
+  end function;
+end package body;
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use ieee.math_real.all;
+use work.pk.all;
+entity top is
+end entity;
+architecture a of top is
+
+  signal sig : natural := 3;
+  constant unb : unsigned(4 to 7) := "1011";
+  constant lg : unsigned := unb and unb;
+  constant rl : unsigned := unb rol 1;
+  constant k_oob : natural := oob(4);
+  constant k_forever : natural := forever;
+  constant k_deep : natural := deep(0);
+  constant k_neg : natural := neg;
+  constant k_asrt : natural := asrt;
+  constant k_ovl : natural := ovl;
+  constant k_proc : natural := proc;
+  constant k_meta : natural := meta;
+  constant k_lenmis : natural := lenmis;
+  constant k_big : natural := big;
+  constant k_rpt : natural := rpt;
+  constant k_noret : natural := noret(3);
+  constant k_divz : natural := divz;
+  constant k_ovf : natural := ovf;
+  constant k_imp : natural := imp;
+  constant k_badcase : natural := badcase(1);
+  constant k_sl : natural := sl;
+  constant k_lg : natural := lg'left;
+  constant k_rl : natural := rl'left;
+begin
+  g_k_oob : if k_oob = 0 generate
+  end generate;
+  n_k_oob : if k_oob /= 0 generate
+  end generate;
+  g_k_forever : if k_forever = 0 generate
+  end generate;
+  n_k_forever : if k_forever /= 0 generate
+  end generate;
+  g_k_deep : if k_deep = 0 generate
+  end generate;
+  n_k_deep : if k_deep /= 0 generate
+  end generate;
+  g_k_neg : if k_neg = 0 generate
+  end generate;
+  n_k_neg : if k_neg /= 0 generate
+  end generate;
+  g_k_asrt : if k_asrt = 0 generate
+  end generate;
+  n_k_asrt : if k_asrt /= 0 generate
+  end generate;
+  g_k_ovl : if k_ovl = 0 generate
+  end generate;
+  n_k_ovl : if k_ovl /= 0 generate
+  end generate;
+  g_k_proc : if k_proc = 0 generate
+  end generate;
+  n_k_proc : if k_proc /= 0 generate
+  end generate;
+  g_k_meta : if k_meta = 0 generate
+  end generate;
+  n_k_meta : if k_meta /= 0 generate
+  end generate;
+  g_k_lenmis : if k_lenmis = 0 generate
+  end generate;
+  n_k_lenmis : if k_lenmis /= 0 generate
+  end generate;
+  g_k_big : if k_big = 0 generate
+  end generate;
+  n_k_big : if k_big /= 0 generate
+  end generate;
+  g_k_rpt : if k_rpt = 0 generate
+  end generate;
+  n_k_rpt : if k_rpt /= 0 generate
+  end generate;
+  g_k_noret : if k_noret = 0 generate
+  end generate;
+  n_k_noret : if k_noret /= 0 generate
+  end generate;
+  g_k_divz : if k_divz = 0 generate
+  end generate;
+  n_k_divz : if k_divz /= 0 generate
+  end generate;
+  g_k_ovf : if k_ovf = 0 generate
+  end generate;
+  n_k_ovf : if k_ovf /= 0 generate
+  end generate;
+  g_k_imp : if k_imp = 0 generate
+  end generate;
+  n_k_imp : if k_imp /= 0 generate
+  end generate;
+  g_k_badcase : if k_badcase = 0 generate
+  end generate;
+  n_k_badcase : if k_badcase /= 0 generate
+  end generate;
+  g_k_sl : if k_sl = 0 generate
+  end generate;
+  n_k_sl : if k_sl /= 0 generate
+  end generate;
+  g_k_lg : if k_lg = 0 generate
+  end generate;
+  n_k_lg : if k_lg /= 0 generate
+  end generate;
+  g_k_rl : if k_rl = 0 generate
+  end generate;
+  n_k_rl : if k_rl /= 0 generate
+  end generate;
+end architecture;
+)vhdl"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  // One error for each of the 38 generates, and no scope.
+  EXPECT_EQ(d.errors(), 38u);
+  EXPECT_EQ(top->Gen_scope_arrays(), nullptr);
+}
+
+// The same with the predefined types alone, no library being installed.
+TEST(VhdlUhdmBuilder, StaticEvalStatementsWithoutIeee) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"top.vhd", R"vhdl(
+package pk is
+  type color is (red, green, blue);
+  type nat_arr is array (natural range <>) of natural;
+  type mat_t is array (natural range <>, natural range <>) of natural;
+  function b2n(b : boolean) return natural;
+  function log2c(n : positive) return natural;
+  function fill(n : natural) return nat_arr;
+  function sum(a : nat_arr) return natural;
+  function name_of(c : color) return string;
+  function pick(s : string) return color;
+  function mat return mat_t;
+  function fact(n : natural) return natural;
+  function wloop(n : natural) return natural;
+  function slicer return natural;
+  function next_exit(n : natural) return natural;
+  function dflt(a : natural; b : natural := 7) return natural;
+  function strlen(s : string) return natural;
+end package;
+package body pk is
+  function b2n(b : boolean) return natural is
+  begin
+    if b then return 1; else return 0; end if;
+  end function;
+  function log2c(n : positive) return natural is
+    variable r : natural := 0;
+    variable v : natural := n - 1;
+  begin
+    while v > 0 loop
+      r := r + 1;
+      v := v / 2;
+    end loop;
+    return r;
+  end function;
+  function fill(n : natural) return nat_arr is
+    variable a : nat_arr(1 to n);
+  begin
+    for i in a'range loop
+      a(i) := i * i;
+    end loop;
+    return a;
+  end function;
+  function sum(a : nat_arr) return natural is
+    variable s : natural := 0;
+  begin
+    for i in a'low to a'high loop
+      s := s + a(i);
+    end loop;
+    return s;
+  end function;
+  function name_of(c : color) return string is
+  begin
+    return color'image(c);
+  end function;
+  function pick(s : string) return color is
+  begin
+    if s = "green" then return green;
+    elsif s = "blue" then return blue;
+    end if;
+    return red;
+  end function;
+  function mat return mat_t is
+    variable m : mat_t(0 to 1, 2 downto 0);
+  begin
+    for i in m'range(1) loop
+      for j in m'range(2) loop
+        m(i, j) := 10 * i + j;
+      end loop;
+    end loop;
+    return m;
+  end function;
+  function fact(n : natural) return natural is
+  begin
+    if n <= 1 then return 1; end if;
+    return n * fact(n - 1);
+  end function;
+  function wloop(n : natural) return natural is
+    variable i, acc : natural := 0;
+  begin
+    loop
+      i := i + 1;
+      next when i mod 2 = 0;
+      exit when i > n;
+      acc := acc + i;
+    end loop;
+    return acc;
+  end function;
+  function slicer return natural is
+    constant org : bit_vector(31 downto 0) := x"76543210";
+    variable v : bit_vector(31 downto 0);
+    variable n : natural := 0;
+  begin
+    v := (others => '0');
+    for i in 7 downto 0 loop
+      v(31 downto 4) := v(27 downto 0);
+      v(3 downto 0) := org(i*4+3 downto i*4);
+    end loop;
+    if v = org then n := n + 1; end if;
+    v := v(15 downto 0) & v(31 downto 16);
+    if v = x"32107654" then n := n + 2; end if;
+    v := not v;
+    if v(0) = '1' then n := n + 4; end if;
+    return n;
+  end function;
+  function next_exit(n : natural) return natural is
+    variable acc : natural := 0;
+  begin
+    for i in 1 to 100 loop
+      next when i mod 3 /= 0;
+      exit when i > n;
+      acc := acc + 1;
+    end loop;
+    return acc;
+  end function;
+  function dflt(a : natural; b : natural := 7) return natural is
+  begin
+    return a + b;
+  end function;
+  function strlen(s : string) return natural is
+  begin
+    return s'length + s'left + s'right;
+  end function;
+end package body;
+use work.pk.all;
+entity top is
+end entity;
+architecture a of top is
+
+  constant N : positive := 9;
+  constant k_log2 : natural := log2c(N);
+  constant arr : nat_arr := fill(4);
+  constant k_arrlen : natural := arr'length;
+  constant k_arrsum : natural := sum(arr);
+  constant k_arr3 : natural := arr(3) + arr'left + arr'high;
+  constant nm : string := name_of(green);
+  constant k_nmlen : natural := nm'length;
+  constant k_pick : natural := color'pos(pick(nm)) + 1;
+  constant m : mat_t := mat;
+  constant k_mat1 : natural := m'length(1);
+  constant k_mat2 : natural := m'length(2);
+  constant k_matv : natural := m(1, 2);
+  constant k_matl : natural := m'left(2) + m'right(2) + m'high(1);
+  constant k_fact : natural := fact(4);
+  constant k_wloop : natural := wloop(7);
+  constant k_slicer : natural := slicer;
+  constant k_nextexit : natural := next_exit(20);
+  constant k_dflt : natural := dflt(1) + dflt(1, 2) + dflt(b => 1, a => 0);
+  constant k_strlen : natural := strlen("hello");
+  constant k_img : natural := integer'image(1234)'length + boolean'image(true)'length;
+  constant k_maxmin : natural := maximum(3, 8) + minimum(3, 8);
+  constant k_char : natural := character'pos('A') - 60 + b2n(character'val(66) = 'B');
+  constant k_str : natural := b2n(nm = "green") + 2 * b2n(nm /= "gree") + 4 * b2n(nm < "grey");
+begin
+  g_k_log2 : if k_log2 = 4 generate
+  end generate;
+  g_k_arrlen : if k_arrlen = 4 generate
+  end generate;
+  g_k_arrsum : if k_arrsum = 30 generate
+  end generate;
+  g_k_arr3 : if k_arr3 = 14 generate
+  end generate;
+  g_k_nmlen : if k_nmlen = 5 generate
+  end generate;
+  g_k_pick : if k_pick = 2 generate
+  end generate;
+  g_k_mat1 : if k_mat1 = 2 generate
+  end generate;
+  g_k_mat2 : if k_mat2 = 3 generate
+  end generate;
+  g_k_matv : if k_matv = 12 generate
+  end generate;
+  g_k_matl : if k_matl = 3 generate
+  end generate;
+  g_k_fact : if k_fact = 24 generate
+  end generate;
+  g_k_wloop : if k_wloop = 16 generate
+  end generate;
+  g_k_slicer : if k_slicer = 7 generate
+  end generate;
+  g_k_nextexit : if k_nextexit = 6 generate
+  end generate;
+  g_k_dflt : if k_dflt = 12 generate
+  end generate;
+  g_k_strlen : if k_strlen = 11 generate
+  end generate;
+  g_k_img : if k_img = 8 generate
+  end generate;
+  g_k_maxmin : if k_maxmin = 11 generate
+  end generate;
+  g_k_char : if k_char = 6 generate
+  end generate;
+  g_k_str : if k_str = 7 generate
+  end generate;
+end architecture;
+)vhdl"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  EXPECT_EQ(d.errors(), 0u);
+  // Each condition compares with the value GHDL's simulation gives.
+  std::set<std::string> scopes;
+  if (top->Gen_scope_arrays())
+    for (const gen_scope_array* g : *top->Gen_scope_arrays())
+      scopes.emplace(g->VpiName());
+  for (const char* name :
+       {"g_k_log2",   "g_k_arrlen", "g_k_arrsum", "g_k_arr3",     "g_k_nmlen",
+        "g_k_pick",   "g_k_mat1",   "g_k_mat2",   "g_k_matv",     "g_k_matl",
+        "g_k_fact",   "g_k_wloop",  "g_k_slicer", "g_k_nextexit", "g_k_dflt",
+        "g_k_strlen", "g_k_img",    "g_k_maxmin", "g_k_char",     "g_k_str"})
+    EXPECT_EQ(scopes.count(name), 1u) << name;
+  EXPECT_EQ(scopes.size(), 20u);
 }
 
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {

@@ -83,6 +83,66 @@ std::string idOf(antlr4::tree::ParseTree* t) {
 struct PackageInfo;
 struct GenericSubprogram;
 
+// A value of the static evaluator (LRM 9.4): what an expression of a constant
+// function, a constant or a generic computes at elaboration.
+//   Int     an integer, a boolean (0 / 1) or the position of an enumeration
+//           literal that is an identifier;
+//   Real    a floating point number;
+//   Char    a character literal of an enumeration type (bit, std_ulogic,
+//           character, a type of the design), kept as the character;
+//   Array   its elements, leftmost first, with the left bound and the
+//           direction of its index range (an array of arrays for more than
+//           one dimension);
+//   Record  its elements, in the order of the declaration.
+// A Val is also the prototype of a subtype: its default value, with the
+// constraints an assignment checks.
+struct Val {
+  enum Kind { Int, Real, Char, Array, Record };
+  enum Cls { Unknown, Bit, Logic, Character, Enum };
+  Kind kind = Int;
+  int64_t i = 0;  // Int: the value; Char: the character
+  // Int: the range of the subtype, and whether it is boolean.
+  int64_t lo = INT64_MIN;
+  int64_t hi = INT64_MAX;
+  bool boolean = false;
+  double r = 0;
+  Cls cls = Unknown;  // Char: the type it is a literal of
+  // The enumeration type of an Int or a Char that is of one the design
+  // declares.
+  const UHDM::enum_typespec* et = nullptr;
+  std::vector<Val> elems;
+  std::vector<std::string> names;  // Record: the element names
+  // Array: the index range is `left` to / downto, known when `bounded`.
+  // When not, `norm` tells that the value takes the left bound of the index
+  // subtype, ascending, where it meets a type (a literal, an aggregate, a
+  // concatenation: LRM 9.2.5, 9.3.2), and `hasIdx` that `left` is that
+  // bound (in the prototype of an unconstrained type).
+  int64_t left = 0;
+  bool down = false;
+  bool bounded = false;
+  bool norm = false;
+  bool hasIdx = false;
+  // Array: 1 an UNSIGNED and 2 a SIGNED of ieee.numeric_std, whose
+  // operators are arithmetic; 3 a number of another package, whose
+  // operators are not known here.
+  int num = 0;
+  std::shared_ptr<const Val> elem;  // Array: the prototype of an element
+
+  int64_t right() const {
+    const int64_t n = static_cast<int64_t>(elems.size());
+    return down ? left - (n - 1) : left + (n - 1);
+  }
+};
+
+// The value of a constant, computed when first read and kept with the
+// declaration.
+struct ValCell {
+  int64_t epoch = -1;
+  bool ok = false;
+  bool busy = false;
+  Val v;
+};
+
 // A named entity visible in a declarative region.
 struct Sym {
   enum Kind {
@@ -112,6 +172,10 @@ struct Sym {
   // where the whole is not a scalar (`EN_LIST(i)`, `cfg.width`).
   VhdlParser::ExpressionContext* init = nullptr;
   struct VScope* initScope = nullptr;
+  // The value of a variable, a constant or a formal of a function being
+  // interpreted; and the computed value of `init` (see ValCell).
+  std::shared_ptr<Val> val;
+  mutable std::shared_ptr<ValCell> cell;
   bool isFunction = false;
   VP::Interface_listContext* formals = nullptr;
   // A subprogram's signature (LRM 4.5.3): the names of its formals, the
@@ -1668,7 +1732,7 @@ class VhdlUhdmBuilder::Impl {
 
   expr* foldedSimple(VP::Simple_expressionContext* e, VScope& sc) {
     int64_t v;
-    if (evalSimple(e, sc, v)) return intConst(v, e);
+    if (evalStaticSimple(e, sc, v)) return intConst(v, e);
     return buildSimple(e, sc);
   }
 
@@ -3698,6 +3762,13 @@ class VhdlUhdmBuilder::Impl {
     if (i + 1 == chain.size() && chain[i]->name_attribute_part()) {
       const std::string attr =
           idOf(chain[i]->name_attribute_part()->attribute_designator());
+      if (sy && sy->kind == Sym::Type && sy->subRange) {
+        // A subtype of an enumeration type: the bounds of its own range.
+        int64_t l, r;
+        return constValue(sy->subRange->Left_expr(), l) &&
+               constValue(sy->subRange->Right_expr(), r) &&
+               foldBounds(attr, l, r, v);
+      }
       if (foldAttribute(attr, ts, v)) return true;
       // A constant or generic of type string whose value is known: its
       // index range is 1 to the length of the value.
@@ -4064,47 +4135,64 @@ class VhdlUhdmBuilder::Impl {
 
   // ------------------------------------------------- constant functions
   // A call of a pure function with static arguments is a static expression
-  // when the function computes on integers and booleans only (LRM 9.4.3
-  // makes it globally static): `constant LEVELS : natural := log2ceil(N)`
-  // then decides the generates and the ranges that read LEVELS.  The body
-  // is interpreted from its text; anything the interpreter does not know
-  // leaves the call unfolded, as it was.
+  // (LRM 9.4.3 makes it globally static): `constant LEVELS : natural :=
+  // log2ceil(N)` then decides the generates and the ranges that read LEVELS.
+  // The body is interpreted from its text, on the values of struct Val;
+  // anything the interpreter does not know -- a statement, a type, a
+  // subprogram without a body, an operator the design overloads -- leaves
+  // the call unfolded, as it was.  It never guesses: a value it is not sure
+  // of is no value.
   struct FuncBody {
     VP::Subprogram_bodyContext* body = nullptr;
     VP::Interface_listContext* formals = nullptr;
     VScope* decl = nullptr;  // the region that declares the function
   };
   std::map<const any*, FuncBody> m_funcBodies;
+  // The bounds of the interpreter.  A step is a statement, a loop
+  // iteration or an array element made or copied: an outermost evaluation
+  // has kMaxEvalSteps of them, and fails past that.  Calls nest
+  // kMaxEvalDepth deep, expressions kMaxValDepth, and no array has more
+  // than kMaxValElems elements.
   int m_evalDepth = 0;
   int64_t m_evalSteps = 0;
+  bool m_evalExhausted = false;
+  int m_valDepth = 0;
+  // Advanced whenever a body or a deferred value becomes known: a constant
+  // that could not be computed before may be now.
+  int64_t m_valEpoch = 0;
   static constexpr int kMaxEvalDepth = 64;
   static constexpr int64_t kMaxEvalSteps = 200000;
+  static constexpr int kMaxValDepth = 400;
+  static constexpr uint64_t kMaxValElems = uint64_t{1} << 16;
 
-  // The scalar types the interpreter computes on, and whether `v` is a
-  // value of the one `mark` names.
+  bool valStep(int64_t n = 1) {
+    m_evalSteps += n;
+    if (m_evalSteps <= kMaxEvalSteps) return true;
+    m_evalExhausted = true;
+    return false;
+  }
+
+  // One level of evaluation; the outermost one starts the step count.
+  struct ValEnter {
+    Impl& impl;
+    explicit ValEnter(Impl& i) : impl(i) {
+      if (impl.m_valDepth++ == 0 && impl.m_evalDepth == 0) {
+        impl.m_evalSteps = 0;
+        impl.m_evalExhausted = false;
+      }
+    }
+    ~ValEnter() { impl.m_valDepth--; }
+    ValEnter(const ValEnter&) = delete;
+    ValEnter& operator=(const ValEnter&) = delete;
+  };
+
+  // Whether `v` is a value of the predefined integer type `mark` names.
   static bool evalTypeHolds(const std::string& mark, int64_t v) {
     if (mark == "integer") return v >= INT32_MIN && v <= INT32_MAX;
     if (mark == "natural") return v >= 0 && v <= INT32_MAX;
     if (mark == "positive") return v >= 1 && v <= INT32_MAX;
     if (mark == "boolean") return v == 0 || v == 1;
     return false;
-  }
-  static bool evalTypeKnown(const std::string& mark) {
-    return mark == "integer" || mark == "natural" || mark == "positive" ||
-           mark == "boolean";
-  }
-  // The type a mark of an interpreted function names: one of the predefined
-  // scalar types, by its own name ("" for anything else, a subtype with a
-  // range of its own included).
-  std::string evalMark(VP::Subtype_indicationContext* si,
-                       const VScope& sc) const {
-    if (si == nullptr || si->constraint() || si->resolution_indication())
-      return "";
-    VP::NameContext* n = si->type_mark()->name();
-    if (n->name() != nullptr || n->name_literal() == nullptr) return "";
-    const std::string mark = idOf(n->name_literal());
-    // A declaration of that name hides the predefined type.
-    return (evalTypeKnown(mark) && sc.find(mark) == nullptr) ? mark : "";
   }
 
   // Whether the region `decl` is alive: one `sc` is nested in or uses, or a
@@ -4133,12 +4221,2278 @@ class VhdlUhdmBuilder::Impl {
     return false;
   }
 
+  // f(args) of a discrete type.
   bool evalCall(const std::string& name, const std::vector<Sym>* syms,
                 bool simpleName, VP::Association_listContext* al, VScope& sc,
                 int64_t& v) {
-    const std::vector<VP::Association_elementContext*> args =
-        al->association_element();
-    // The one function of that name and arity visible here.
+    Val out;
+    if (!valCall(name, syms, simpleName, al->association_element(), nullptr, sc,
+                 out) ||
+        out.kind != Val::Int)
+      return false;
+    v = out.i;
+    return true;
+  }
+
+  // A static expression of a discrete type: the scalar folding first, then
+  // the evaluation on values, which also knows vectors, strings, records
+  // and the functions that compute on them.
+  bool evalStatic(VP::ExpressionContext* e, VScope& sc, int64_t& v) {
+    if (e == nullptr) return false;
+    m_evalExhausted = false;
+    if (evalExpr(e, sc, v)) return true;
+    if (m_evalExhausted) return false;  // a call that does not end
+    Val x;
+    if (!valExpr(e, sc, nullptr, x) || x.kind != Val::Int) return false;
+    v = x.i;
+    return true;
+  }
+
+  bool evalStaticSimple(VP::Simple_expressionContext* e, VScope& sc,
+                        int64_t& v) {
+    if (e == nullptr) return false;
+    m_evalExhausted = false;
+    if (evalSimple(e, sc, v)) return true;
+    if (m_evalExhausted) return false;
+    Val x;
+    if (!valSimple(e, sc, nullptr, x) || x.kind != Val::Int) return false;
+    v = x.i;
+    return true;
+  }
+
+  // A static expression of type string, computed.
+  bool evalStaticString(VP::ExpressionContext* e, VScope& sc, std::string& v) {
+    if (e == nullptr) return false;
+    if (evalString(e, sc, v)) return true;
+    Val x;
+    if (!valExpr(e, sc, nullptr, x) || !valIsString(x)) return false;
+    v.clear();
+    for (const Val& c : x.elems) v.push_back(static_cast<char>(c.i));
+    return true;
+  }
+
+  // ------------------------------------------------------------- values
+  static Val vInt(int64_t i) {
+    Val v;
+    v.i = i;
+    return v;
+  }
+  static Val vReal(double d) {
+    Val v;
+    v.kind = Val::Real;
+    v.r = d;
+    return v;
+  }
+  static Val vChar(int64_t c, Val::Cls cls, const enum_typespec* et = nullptr) {
+    Val v;
+    v.kind = Val::Char;
+    v.i = c;
+    v.cls = cls;
+    v.et = et;
+    return v;
+  }
+  // A string value: 1 to n where it meets the type.
+  static Val vString(std::string_view text) {
+    Val v;
+    v.kind = Val::Array;
+    v.norm = true;
+    v.elem = std::make_shared<Val>(vChar(0, Val::Character));
+    for (const char c : text)
+      v.elems.push_back(vChar(static_cast<unsigned char>(c), Val::Character));
+    return v;
+  }
+  static bool valIsString(const Val& v) {
+    return v.kind == Val::Array &&
+           std::all_of(v.elems.begin(), v.elems.end(), [](const Val& c) {
+             return c.kind == Val::Char &&
+                    (c.cls == Val::Character || c.cls == Val::Unknown);
+           });
+  }
+
+  struct VRange {
+    int64_t l = 0;
+    int64_t r = -1;
+    bool down = false;
+    int64_t length() const {
+      const int64_t n = down ? l - r + 1 : r - l + 1;
+      return n < 0 ? 0 : n;
+    }
+  };
+
+  // The number of scalars a value holds.
+  static uint64_t valSize(const Val& v) {
+    if (v.kind != Val::Array && v.kind != Val::Record) return 1;
+    uint64_t n = 1;
+    for (const Val& e : v.elems) n += valSize(e);
+    return n;
+  }
+
+  // Whether every array of `v` has its bounds: the value of an object.
+  static bool valComplete(const Val& v) {
+    if (v.kind == Val::Array && !v.bounded) return false;
+    if (v.kind == Val::Array || v.kind == Val::Record)
+      for (const Val& e : v.elems)
+        if (!valComplete(e)) return false;
+    return true;
+  }
+
+  // Gives the array prototype `a` the index range `left` to / downto, of
+  // `n` elements, each the default of its type.
+  bool valFill(Val& a, int64_t left, bool down, int64_t n) {
+    if (a.kind != Val::Array || a.elem == nullptr || n < 0) return false;
+    if (static_cast<uint64_t>(n) > kMaxValElems ||
+        static_cast<uint64_t>(n) * valSize(*a.elem) > kMaxValElems ||
+        !valStep(n))
+      return false;
+    a.elems.assign(static_cast<size_t>(n), *a.elem);
+    a.left = left;
+    a.down = down;
+    a.bounded = true;
+    a.norm = false;
+    return true;
+  }
+
+  // The position of the character `c` in its type.
+  static bool charPos(int64_t c, Val::Cls cls, const enum_typespec* et,
+                      int64_t& pos) {
+    switch (cls) {
+      case Val::Bit:
+        pos = c - '0';
+        return c == '0' || c == '1';
+      case Val::Logic: {
+        static constexpr std::string_view kLits = "UX01ZWLH-";
+        const size_t at = kLits.find(static_cast<char>(c));
+        pos = static_cast<int64_t>(at);
+        return c > 0 && at != std::string_view::npos;
+      }
+      case Val::Character:
+        pos = c;
+        return c >= 0 && c <= 255;
+      case Val::Enum: {
+        if (et == nullptr || et->Enum_consts() == nullptr) return false;
+        const std::string lit = {'\'', static_cast<char>(c), '\''};
+        pos = 0;
+        for (const enum_const* ec : *et->Enum_consts()) {
+          if (ec->VpiName() == lit) return true;
+          pos++;
+        }
+        return false;
+      }
+      default:
+        return false;
+    }
+  }
+
+  // The value at position `pos` of the type `p` is the prototype of.
+  static bool valAtPos(const Val& p, int64_t pos, Val& out) {
+    if (p.kind == Val::Int) {
+      if (pos < p.lo || pos > p.hi) return false;
+      out = vInt(pos);
+      out.et = p.et;
+      return true;
+    }
+    if (p.kind != Val::Char || pos < 0) return false;
+    switch (p.cls) {
+      case Val::Bit:
+        if (pos > 1) return false;
+        out = vChar('0' + pos, Val::Bit);
+        return true;
+      case Val::Logic:
+        if (pos > 8) return false;
+        out = vChar("UX01ZWLH-"[pos], Val::Logic);
+        return true;
+      case Val::Character:
+        if (pos > 255) return false;
+        out = vChar(pos, Val::Character);
+        return true;
+      case Val::Enum: {
+        if (p.et == nullptr || p.et->Enum_consts() == nullptr ||
+            pos >= static_cast<int64_t>(p.et->Enum_consts()->size()))
+          return false;
+        const std::string_view lit =
+            p.et->Enum_consts()->at(static_cast<size_t>(pos))->VpiName();
+        if (lit.size() == 3 && lit[0] == '\'') {
+          out = vChar(static_cast<unsigned char>(lit[1]), Val::Enum, p.et);
+        } else {
+          out = vInt(pos);
+          out.et = p.et;
+        }
+        return true;
+      }
+      default:
+        return false;
+    }
+  }
+
+  // The position of a value of a discrete type.
+  static bool valPos(const Val& x, const Val* type, int64_t& pos) {
+    if (x.kind == Val::Int) {
+      pos = x.i;
+      return true;
+    }
+    if (x.kind != Val::Char) return false;
+    if (x.cls != Val::Unknown) return charPos(x.i, x.cls, x.et, pos);
+    return type && type->kind == Val::Char &&
+           charPos(x.i, type->cls, type->et, pos);
+  }
+
+  // The element at index `k` of an array value.
+  static const Val* valIndex(const Val& a, int64_t k) {
+    if (a.kind != Val::Array || !a.bounded) return nullptr;
+    const int64_t pos = a.down ? a.left - k : k - a.left;
+    if (pos < 0 || pos >= static_cast<int64_t>(a.elems.size())) return nullptr;
+    return &a.elems[static_cast<size_t>(pos)];
+  }
+
+  // The slice `d` of the array `*cur`, made in `hold`.
+  bool valSlice(const Val*& cur, Val& hold, const VRange& d) {
+    const Val& a = *cur;
+    if (a.kind != Val::Array || !a.bounded) return false;
+    const int64_t n = d.length();
+    Val t;
+    t.kind = Val::Array;
+    t.num = a.num;
+    t.elem = a.elem;
+    t.left = d.l;
+    t.down = d.down;
+    t.bounded = true;
+    if (n > 0) {
+      // A slice runs in the direction of the array.
+      if (a.elems.size() > 1 && d.down != a.down) return false;
+      const Val* first = valIndex(a, d.l);
+      const Val* last = valIndex(a, d.r);
+      if (first == nullptr || last == nullptr || last < first || !valStep(n))
+        return false;
+      t.elems.assign(first, last + 1);
+    }
+    hold = std::move(t);
+    cur = &hold;
+    return true;
+  }
+
+  // Gives `dst` -- a variable, or the prototype of a subtype -- the value
+  // `src`, which has to be one of its subtype: the range of an integer,
+  // the literals of an enumeration, the length of an array.  An array
+  // subtype without bounds takes those of the value.
+  bool valAssign(Val& dst, const Val& src) {
+    switch (dst.kind) {
+      case Val::Int: {
+        int64_t v = src.i;
+        if (src.kind == Val::Char && dst.et != nullptr) {
+          if (!charPos(src.i, Val::Enum, dst.et, v)) return false;
+        } else if (src.kind != Val::Int) {
+          return false;
+        }
+        if (v < dst.lo || v > dst.hi) return false;
+        dst.i = v;
+        return true;
+      }
+      case Val::Real:
+        if (src.kind != Val::Real) return false;
+        dst.r = src.r;
+        return true;
+      case Val::Char: {
+        if (src.kind != Val::Char) return false;
+        if (src.cls != Val::Unknown && dst.cls != Val::Unknown &&
+            (src.cls != dst.cls || src.et != dst.et))
+          return false;
+        if (dst.cls == Val::Unknown) {
+          dst.cls = src.cls;
+          dst.et = src.et;
+        }
+        int64_t pos;
+        if (dst.cls != Val::Unknown && !charPos(src.i, dst.cls, dst.et, pos))
+          return false;
+        dst.i = src.i;
+        return true;
+      }
+      case Val::Array: {
+        if (src.kind != Val::Array) return false;
+        if (dst.num == 3 || src.num == 3) return false;
+        const size_t n = src.elems.size();
+        if (!dst.bounded) {
+          if (dst.elem == nullptr || n > kMaxValElems ||
+              n * valSize(*dst.elem) > kMaxValElems ||
+              !valStep(static_cast<int64_t>(n)))
+            return false;
+          dst.elems.assign(n, *dst.elem);
+          for (size_t k = 0; k < n; k++)
+            if (!valAssign(dst.elems[k], src.elems[k])) return false;
+          if (src.bounded) {
+            dst.left = src.left;
+            dst.down = src.down;
+            dst.bounded = true;
+          } else if (src.norm && dst.hasIdx) {
+            dst.down = false;
+            dst.bounded = true;
+          } else {
+            dst.norm = src.norm;
+          }
+          return true;
+        }
+        if (n != dst.elems.size() || !valStep(static_cast<int64_t>(n)))
+          return false;
+        for (size_t k = 0; k < n; k++)
+          if (!valAssign(dst.elems[k], src.elems[k])) return false;
+        return true;
+      }
+      case Val::Record: {
+        if (src.kind != Val::Record || src.elems.size() != dst.elems.size())
+          return false;
+        for (size_t k = 0; k < dst.elems.size(); k++)
+          if (!valAssign(dst.elems[k], src.elems[k])) return false;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // ----------------------------------------------------- type prototypes
+  // The index ranges of a constrained typespec.  `natural`: its index is
+  // not negative, so a negative bound is that of a null range, whose
+  // direction two folded bounds do not tell.
+  static bool tsDims(const typespec* ts, bool natural,
+                     std::vector<VRange>& dims) {
+    const VectorOfrange* rs = rangesOf(ts);
+    if (rs == nullptr) return true;
+    for (const range* rg : *rs) {
+      VRange d;
+      if (!constValue(rg->Left_expr(), d.l) ||
+          !constValue(rg->Right_expr(), d.r))
+        return false;
+      if (natural && (d.l < 0 || d.r < 0)) return false;
+      d.down = d.l > d.r;
+      dims.push_back(d);
+    }
+    return true;
+  }
+
+  // An array of `ndims` dimensions of `elem`, with the ranges `dims` or
+  // none.
+  bool arrayProto(const Val& elem, int num, const std::vector<VRange>& dims,
+                  size_t ndims, int64_t idxLeft, bool hasIdx, Val& p) {
+    if (!dims.empty() && dims.size() != ndims) return false;
+    Val cur = elem;
+    for (size_t d = ndims; d-- > 0;) {
+      Val a;
+      a.kind = Val::Array;
+      a.elem = std::make_shared<Val>(std::move(cur));
+      if (d + 1 == ndims) a.num = num;
+      if (!dims.empty()) {
+        if (!valFill(a, dims[d].l, dims[d].down, dims[d].length()))
+          return false;
+      } else {
+        a.left = idxLeft;
+        a.hasIdx = hasIdx;
+      }
+      cur = std::move(a);
+    }
+    p = std::move(cur);
+    return true;
+  }
+
+  // The prototype of a type: its default value (the leftmost of a scalar
+  // type, LRM 6.4.2.4) and its constraints.
+  bool protoFromTs(const typespec* ts, Val& p, int depth = 0) {
+    if (ts == nullptr || depth > 16) return false;
+    p = Val();
+    const std::string name = lower(ts->VpiName());
+    const std::string fam = tsFamily(ts);
+    if (auto lt = any_cast<const logic_typespec*>(ts)) {
+      if (isFixedOrFloat(name) || fam == "ufixed" || fam == "sfixed" ||
+          fam == "float")
+        return false;
+      const Val e = vChar('U', Val::Logic);
+      if (!lt->VpiVector()) {
+        // (An unknown type is recovered as a logic one of its name.)
+        if (fam != "std_ulogic") return false;
+        p = e;
+        return true;
+      }
+      std::vector<VRange> dims;
+      if (!tsDims(ts, true, dims) || dims.size() > 1) return false;
+      const int num = fam == "unsigned" ? 1 : (fam == "signed" ? 2 : 0);
+      if (num == 0 && fam != "std_ulogic_vector") return false;
+      return arrayProto(e, num, dims, 1, 0, true, p);
+    }
+    if (auto bt = any_cast<const bit_typespec*>(ts)) {
+      const bool isBool = fam == "boolean" || fam == "boolean_vector";
+      if (!isBool && fam != "bit" && fam != "bit_vector") return false;
+      Val e = vChar('0', Val::Bit);
+      if (isBool) {
+        e = vInt(0);
+        e.lo = 0;
+        e.hi = 1;
+        e.boolean = true;
+      }
+      if (!bt->VpiVector()) {
+        p = e;
+        return true;
+      }
+      std::vector<VRange> dims;
+      if (!tsDims(ts, true, dims) || dims.size() > 1) return false;
+      return arrayProto(e, 0, dims, 1, 0, true, p);
+    }
+    if (auto et = any_cast<const enum_typespec*>(ts)) {
+      if (et->Enum_consts() == nullptr || et->Enum_consts()->empty())
+        return false;
+      const std::string_view first = et->Enum_consts()->front()->VpiName();
+      if (first.size() == 3 && first[0] == '\'') {
+        p = vChar(static_cast<unsigned char>(first[1]), Val::Enum, et);
+      } else {
+        p = vInt(0);
+        p.lo = 0;
+        p.hi = static_cast<int64_t>(et->Enum_consts()->size()) - 1;
+        p.et = et;
+      }
+      return true;
+    }
+    if (any_cast<const byte_typespec*>(ts)) {
+      p = vChar(0, Val::Character);
+      return true;
+    }
+    if (any_cast<const string_typespec*>(ts))
+      return arrayProto(vChar(0, Val::Character), 0, {}, 1, 1, true, p);
+    if (any_cast<const int_typespec*>(ts) ||
+        any_cast<const integer_typespec*>(ts)) {
+      const VectorOfrange* rs = rangesOf(ts);
+      int64_t l, r;
+      p = vInt(INT32_MIN);
+      p.lo = INT32_MIN;
+      p.hi = INT32_MAX;
+      if (rs && !rs->empty()) {
+        if (!rangeBounds(ts, l, r)) return false;
+        p.lo = std::min(l, r);
+        p.hi = std::max(l, r);
+        p.i = l;
+      } else if (name == "natural" || name == "positive") {
+        p.lo = p.i = name == "natural" ? 0 : 1;
+      } else if (name != "integer" && fam != "integer") {
+        return false;
+      }
+      return true;
+    }
+    if (any_cast<const real_typespec*>(ts)) {
+      p = vReal(-1.7976931348623157e308);
+      return true;
+    }
+    if (auto at = any_cast<const array_typespec*>(ts)) {
+      Val e;
+      if (at->Elem_typespec() == nullptr ||
+          !protoFromTs(at->Elem_typespec()->Actual_typespec(), e, depth + 1))
+        return false;
+      bool natural = false;
+      bool hasIdx = false;
+      int64_t idxLeft = 0;
+      if (const typespec* idx = indexTypeOf(ts)) {
+        const std::string iname = lower(idx->VpiName());
+        if (iname == "natural" || iname == "positive") {
+          natural = hasIdx = true;
+          idxLeft = iname == "natural" ? 0 : 1;
+        } else if (iname == "integer" && rangesOf(idx) == nullptr) {
+          hasIdx = true;
+          idxLeft = INT32_MIN;
+        }
+      }
+      std::vector<VRange> dims;
+      if (!tsDims(ts, natural, dims)) return false;
+      size_t nd = dims.size();
+      if (nd == 0)
+        nd = at->Index_typespecs() ? at->Index_typespecs()->size() : 1;
+      if (nd == 0) return false;
+      const int num = (fam == "unsigned" || fam == "signed") ? 3 : 0;
+      return arrayProto(e, num, dims, nd, idxLeft, hasIdx, p);
+    }
+    if (auto st = any_cast<const struct_typespec*>(ts)) {
+      if (st->Members() == nullptr) return false;
+      p.kind = Val::Record;
+      for (const typespec_member* m : *st->Members()) {
+        Val e;
+        if (m->Typespec() == nullptr ||
+            !protoFromTs(m->Typespec()->Actual_typespec(), e, depth + 1))
+          return false;
+        p.names.push_back(lower(m->VpiName()));
+        p.elems.push_back(std::move(e));
+      }
+      return true;
+    }
+    return false;
+  }
+
+  // The prototype of the type a declaration `sy` names (null: a predefined
+  // type).
+  bool protoOfType(const Sym* sy, const typespec* ts, Val& p) {
+    if (!protoFromTs(ts, p)) return false;
+    if (sy && sy->subRange) {
+      // A subtype of an enumeration type: its range.
+      int64_t l, r;
+      if (p.kind != Val::Int || !constValue(sy->subRange->Left_expr(), l) ||
+          !constValue(sy->subRange->Right_expr(), r))
+        return false;
+      p.lo = std::min(l, r);
+      p.hi = std::max(l, r);
+      p.i = l;
+    }
+    return true;
+  }
+
+  // Constrains the unconstrained dimensions of `a`, outermost first.
+  bool valConstrain(Val& a, const std::vector<VRange>& dims, size_t k) {
+    if (k == dims.size()) return true;
+    if (a.kind != Val::Array || a.bounded || a.elem == nullptr) return false;
+    Val e = *a.elem;
+    if (!valConstrain(e, dims, k + 1)) return false;
+    a.elem = std::make_shared<Val>(std::move(e));
+    return valFill(a, dims[k].l, dims[k].down, dims[k].length());
+  }
+
+  // The type a name denotes, and the parts of the name after it.
+  bool typeOfName(const std::vector<VP::NameContext*>& chain, VScope& sc,
+                  size_t& i, const Sym*& ty, typespec*& ts) {
+    if (chain[0]->name_literal() == nullptr ||
+        chain[0]->name_literal()->identifier() == nullptr)
+      return false;
+    std::string id;
+    const std::vector<Sym>* syms = nullptr;
+    i = resolveBase(chain, sc, id, syms);
+    ty = nullptr;
+    if (syms)
+      for (const Sym& sy : *syms)
+        if (sy.kind == Sym::Type) {
+          ty = &sy;
+          break;
+        }
+    if (syms && !syms->empty() && ty == nullptr) return false;
+    ts = ty ? ty->ts : (i == 1 ? builtinType(id) : nullptr);
+    return ts != nullptr;
+  }
+
+  // The prototype of the subtype `mark [constraint]` denotes, read in `sc`:
+  // T, T(7 downto 0), T(0 to 3, 0 to 1), integer range 0 to 7.
+  bool protoOfName(VP::NameContext* mark, VP::ConstraintContext* cons,
+                   VScope& sc, Val& p) {
+    if (mark == nullptr) return false;
+    std::vector<VP::NameContext*> chain;
+    nameChain(mark, chain);
+    size_t i = 0;
+    const Sym* ty = nullptr;
+    typespec* ts = nullptr;
+    if (!typeOfName(chain, sc, i, ty, ts) || !protoOfType(ty, ts, p))
+      return false;
+    std::vector<VRange> dims;
+    for (; i < chain.size(); i++) {
+      if (VP::Name_slice_partContext* sl = chain[i]->name_slice_part()) {
+        VRange d;
+        if (!valExplicitRange(sl->explicit_range(), sc, d)) return false;
+        dims.push_back(d);
+      } else if (VP::Association_listContext* al =
+                     chain[i]->association_list()) {
+        for (VP::Association_elementContext* ae : al->association_element()) {
+          VRange d;
+          if (ae->formal_part() || !valActualRange(ae->actual_part(), sc, d))
+            return false;
+          dims.push_back(d);
+        }
+      } else {
+        return false;
+      }
+    }
+    if (cons && cons->range_constraint()) {
+      VRange d;
+      if (!dims.empty() || p.kind != Val::Int ||
+          !valRangeCtx(cons->range_constraint()->range(), sc, d) ||
+          d.length() == 0)
+        return false;
+      if (std::min(d.l, d.r) < p.lo || std::max(d.l, d.r) > p.hi) return false;
+      p.lo = std::min(d.l, d.r);
+      p.hi = std::max(d.l, d.r);
+      p.i = d.l;
+      return true;
+    }
+    if (cons) {
+      VP::Element_constraintContext* ec = cons->element_constraint();
+      VP::Array_constraintContext* ac = ec ? ec->array_constraint() : nullptr;
+      if (ac == nullptr) return false;
+      while (ac != nullptr) {
+        if (ac->index_constraint() == nullptr) return false;
+        for (VP::Discrete_rangeContext* dr :
+             ac->index_constraint()->discrete_range()) {
+          VRange d;
+          if (!valDiscreteRange(dr, sc, d)) return false;
+          dims.push_back(d);
+        }
+        VP::Array_element_constraintContext* aec =
+            ac->array_element_constraint();
+        if (aec == nullptr) break;
+        ac = aec->element_constraint()
+                 ? aec->element_constraint()->array_constraint()
+                 : nullptr;
+        if (ac == nullptr) return false;
+      }
+    }
+    return valConstrain(p, dims, 0);
+  }
+
+  bool protoOf(VP::Subtype_indicationContext* si, VScope& sc, Val& p) {
+    if (si == nullptr || si->resolution_indication()) return false;
+    return protoOfName(si->type_mark()->name(), si->constraint(), sc, p);
+  }
+
+  // ------------------------------------------------------------- ranges
+  bool valExplicitRange(VP::Explicit_rangeContext* er, VScope& sc, VRange& d) {
+    Val a, b;
+    if (er == nullptr || !valSimple(er->simple_expression(0), sc, nullptr, a) ||
+        !valSimple(er->simple_expression(1), sc, nullptr, b) ||
+        a.kind != Val::Int || b.kind != Val::Int)
+      return false;
+    d.l = a.i;
+    d.r = b.i;
+    d.down = er->direction()->KW_DOWNTO() != nullptr;
+    return true;
+  }
+
+  bool valRangeCtx(VP::RangeContext* r, VScope& sc, VRange& d) {
+    if (r == nullptr) return false;
+    if (r->explicit_range())
+      return valExplicitRange(r->explicit_range(), sc, d);
+    if (VP::Attribute_nameContext* an = r->attribute_name())
+      return valRangeAttr(
+          an->name(), idOf(an->name_attribute_part()->attribute_designator()),
+          1, sc, d);
+    return false;
+  }
+
+  // prefix'range(dim), prefix'reverse_range(dim).
+  bool valRangeAttr(VP::NameContext* prefix, const std::string& attr,
+                    int64_t dim, VScope& sc, VRange& d) {
+    if ((attr != "range" && attr != "reverse_range") ||
+        !valPrefixRange(prefix, dim, sc, d))
+      return false;
+    if (attr == "reverse_range") {
+      std::swap(d.l, d.r);
+      d.down = !d.down;
+    }
+    return true;
+  }
+
+  static bool valDimRange(const Val& v, int64_t dim, VRange& d) {
+    const Val* a = &v;
+    for (int64_t k = 1;; k++) {
+      if (a->kind != Val::Array || !a->bounded) return false;
+      if (k == dim) break;
+      if (a->elems.empty()) return false;
+      a = &a->elems.front();
+    }
+    d.l = a->left;
+    d.r = a->right();
+    d.down = a->down;
+    return true;
+  }
+
+  // The index range `dim` of what `prefix` names: an array value, or an
+  // object or a type whose bounds are folded.
+  bool valPrefixRange(VP::NameContext* prefix, int64_t dim, VScope& sc,
+                      VRange& d) {
+    if (prefix == nullptr || dim < 1) return false;
+    Val v;
+    if (valName(prefix, sc, nullptr, v)) return valDimRange(v, dim, d);
+    std::vector<VP::NameContext*> chain;
+    nameChain(prefix, chain);
+    if (chain[0]->name_literal() == nullptr ||
+        chain[0]->name_literal()->identifier() == nullptr)
+      return false;
+    std::string id;
+    const std::vector<Sym>* syms = nullptr;
+    if (resolveBase(chain, sc, id, syms) != chain.size() || syms == nullptr ||
+        syms->empty())
+      return false;
+    const Sym& sy = syms->front();
+    if ((sy.kind != Sym::Object && sy.kind != Sym::Type) || sy.val)
+      return false;
+    Val p;
+    if (!protoOfType(sy.kind == Sym::Type ? &sy : nullptr, sy.ts, p))
+      return false;
+    if (p.kind == Val::Array) return valDimRange(p, dim, d);
+    return sy.kind == Sym::Type && dim == 1 && valScalarRange(p, d);
+  }
+
+  // The range of a scalar subtype, from its prototype (whose value is the
+  // left bound).
+  static bool valScalarRange(const Val& p, VRange& d) {
+    if (p.kind != Val::Int || p.lo == INT64_MIN || p.hi == INT64_MAX)
+      return false;
+    d.l = p.i;
+    d.down = p.i != p.lo;
+    d.r = d.down ? p.lo : p.hi;
+    return true;
+  }
+
+  // A name that stands for a range: x'range, x'range(2), or a scalar type.
+  bool valNameRange(VP::NameContext* n, VScope& sc, VRange& d) {
+    VP::NameContext* prefix = nullptr;
+    std::string attr;
+    int64_t dim = 1;
+    if (attributeOf(n, sc, prefix, attr, dim))
+      return valRangeAttr(prefix, attr, dim, sc, d);
+    Val p;
+    return protoOfName(n, nullptr, sc, p) && valScalarRange(p, d);
+  }
+
+  bool valSubtypeRange(VP::Subtype_indicationContext* si, VScope& sc,
+                       VRange& d) {
+    if (si == nullptr || si->resolution_indication()) return false;
+    VP::NameContext* n = si->type_mark()->name();
+    if (VP::ConstraintContext* k = si->constraint()) {
+      // integer range 0 to 3
+      Val p;
+      return k->range_constraint() && protoOfName(n, nullptr, sc, p) &&
+             p.kind == Val::Int &&
+             valRangeCtx(k->range_constraint()->range(), sc, d);
+    }
+    return valNameRange(n, sc, d);
+  }
+
+  bool valDiscreteRange(VP::Discrete_rangeContext* dr, VScope& sc, VRange& d) {
+    if (dr == nullptr) return false;
+    if (dr->range()) return valRangeCtx(dr->range(), sc, d);
+    return valSubtypeRange(dr->subtype_indication(), sc, d);
+  }
+
+  // An actual that is a range: v(x'range), t(sub_t).
+  bool valActualRange(VP::Actual_partContext* ap, VScope& sc, VRange& d) {
+    if (ap == nullptr || ap->name() != nullptr) return false;
+    VP::Actual_designatorContext* ad = ap->actual_designator();
+    if (ad == nullptr || ad->KW_OPEN() || ad->KW_INERTIAL()) return false;
+    if (ad->subtype_indication())
+      return valSubtypeRange(ad->subtype_indication(), sc, d);
+    VP::NameContext* n =
+        ad->expression() ? bareName(ad->expression()) : nullptr;
+    return n != nullptr && valNameRange(n, sc, d);
+  }
+
+  // -------------------------------------------------------- expressions
+  // The value of `e` read in `sc`.  `like`: a value of the type the
+  // context expects, which gives an aggregate its shape and a literal its
+  // type.
+  bool valExpr(VP::ExpressionContext* e, VScope& sc, const Val* like,
+               Val& out) {
+    if (e == nullptr || m_valDepth > kMaxValDepth || e->COND_OP()) return false;
+    ValEnter enter(*this);
+    if (e->expression().size() == 2) {
+      std::string op;
+      if (e->relational_operator())
+        op = lower(e->relational_operator()->getText());
+      else if (e->logical_operator())
+        op = lower(e->logical_operator()->getText());
+      else if (e->shift_operator())
+        op = lower(e->shift_operator()->getText());
+      else
+        return false;
+      const bool logical = e->logical_operator() != nullptr;
+      Val a, b;
+      if (!valExpr(e->expression(0), sc, logical ? like : nullptr, a))
+        return false;
+      if (logical && a.kind == Val::Int && a.et == nullptr) {
+        // The logical operators of boolean are short-circuit ones.
+        if ((op == "and" || op == "nand") && a.i == 0) {
+          out = vBool(op == "nand");
+          return true;
+        }
+        if ((op == "or" || op == "nor") && a.i != 0) {
+          out = vBool(op == "or");
+          return true;
+        }
+      }
+      const Val* hint = (a.kind == Val::Int && !logical) ? nullptr : &a;
+      if (e->shift_operator()) hint = nullptr;
+      if (!valExpr(e->expression(1), sc, hint, b)) return false;
+      return valBinary(op, a, b, sc, out);
+    }
+    return valSimple(e->simple_expression(), sc, like, out);
+  }
+
+  static Val vBool(bool b) {
+    Val v = vInt(b ? 1 : 0);
+    v.lo = 0;
+    v.hi = 1;
+    v.boolean = true;
+    return v;
+  }
+
+  bool valSimple(VP::Simple_expressionContext* e, VScope& sc, const Val* like,
+                 Val& out) {
+    if (e == nullptr || m_valDepth > kMaxValDepth) return false;
+    ValEnter enter(*this);
+    if (!e->primary().empty()) {
+      if (e->primary().size() == 1)
+        return valPrimary(e->primary(0), sc, like, out);
+      Val a, b;
+      return valPrimary(e->primary(0), sc, nullptr, a) &&
+             valPrimary(e->primary(1), sc, nullptr, b) &&
+             valBinary("**", a, b, sc, out);
+    }
+    if (e->simple_expression().size() == 2) {
+      std::string op;
+      if (e->multiplying_operator())
+        op = lower(e->multiplying_operator()->getText());
+      else if (e->adding_operator())
+        op = lower(e->adding_operator()->getText());
+      else
+        return false;
+      Val a, b;
+      return valSimple(e->simple_expression(0), sc, nullptr, a) &&
+             valSimple(e->simple_expression(1), sc, nullptr, b) &&
+             valBinary(op, a, b, sc, out);
+    }
+    if (e->simple_expression().size() == 1) {
+      std::string op;
+      if (e->sign())
+        op = e->sign()->getText();
+      else if (e->KW_ABS())
+        op = "abs";
+      else if (e->KW_NOT())
+        op = "not";
+      else
+        return false;  // a reduction operator
+      Val a;
+      return valSimple(e->simple_expression(0), sc,
+                       op == "not" ? like : nullptr, a) &&
+             valUnary(op, a, sc, out);
+    }
+    return false;
+  }
+
+  bool valPrimary(VP::PrimaryContext* p, VScope& sc, const Val* like,
+                  Val& out) {
+    if (VP::Numeric_literalContext* n = p->numeric_literal()) {
+      if (n->DECIMAL_LITERAL()) {
+        if (n->name()) return false;  // a physical literal
+        int64_t v = 0;
+        bool isReal = false;
+        std::string text = n->DECIMAL_LITERAL()->getText();
+        if (parseDecimal(text, v, isReal)) {
+          out = vInt(v);
+          return true;
+        }
+        if (!isReal) return false;
+        text.erase(std::remove(text.begin(), text.end(), '_'), text.end());
+        char* end = nullptr;
+        const double d = std::strtod(text.c_str(), &end);
+        if (end == nullptr || *end != 0 || !std::isfinite(d)) return false;
+        out = vReal(d);
+        return true;
+      }
+      if (n->BASED_LITERAL()) {
+        int64_t v = 0;
+        bool isReal = false;
+        if (n->name() || !parseBased(n->BASED_LITERAL()->getText(), v, isReal))
+          return false;
+        out = vInt(v);
+        return true;
+      }
+      return n->name() && valName(n->name(), sc, like, out);
+    }
+    if (p->BIT_STRING_LITERAL())
+      return valBitString(p->BIT_STRING_LITERAL()->getText(), out);
+    if (VP::AggregateContext* a = p->aggregate()) {
+      if (a->element_association().size() == 1 &&
+          !a->element_association(0)->choices())
+        return valExpr(a->element_association(0)->expression(), sc, like, out);
+      return valAggregate(a, sc, like, out);
+    }
+    if (VP::Qualified_expressionContext* q = p->qualified_expression()) {
+      // T'(x): x, of the subtype T.
+      Val proto, v;
+      VP::AggregateContext* a = q->aggregate();
+      if (a == nullptr ||
+          !protoOfName(q->type_mark()->name(), nullptr, sc, proto))
+        return false;
+      const bool paren = a->element_association().size() == 1 &&
+                         !a->element_association(0)->choices();
+      if (!(paren ? valExpr(a->element_association(0)->expression(), sc, &proto,
+                            v)
+                  : valAggregate(a, sc, &proto, v)) ||
+          !valAssign(proto, v))
+        return false;
+      out = std::move(proto);
+      return true;
+    }
+    return false;
+  }
+
+  // B"0101", X"1F", O"17": one character an element.
+  static bool valBitString(std::string text, Val& out) {
+    text = lower(text);
+    const size_t q = text.find('"');
+    if (q != 1 || text.size() < 3 || text.back() != '"') return false;
+    const int bits =
+        text[0] == 'b' ? 1 : (text[0] == 'o' ? 3 : (text[0] == 'x' ? 4 : 0));
+    if (bits == 0) return false;
+    out = Val();
+    out.kind = Val::Array;
+    out.norm = true;
+    out.elem = std::make_shared<Val>(vChar('0', Val::Unknown));
+    for (size_t k = 2; k + 1 < text.size(); k++) {
+      const char c = text[k];
+      if (c == '_') continue;
+      int v = 0;
+      if (c >= '0' && c <= '9')
+        v = c - '0';
+      else if (c >= 'a' && c <= 'f')
+        v = c - 'a' + 10;
+      else
+        return false;
+      if (v >= (1 << bits)) return false;
+      for (int b = bits; b-- > 0;)
+        out.elems.push_back(vChar(((v >> b) & 1) ? '1' : '0', Val::Unknown));
+    }
+    return true;
+  }
+
+  // The value a choice names: an expression, or a name the grammar reads
+  // as a discrete range.
+  bool valChoice(VP::ChoiceContext* ch, VScope& sc, const Val* like, Val& v,
+                 bool& isValue) {
+    isValue = true;
+    if (ch->simple_expression())
+      return valSimple(ch->simple_expression(), sc, like, v);
+    if (VP::NameContext* n = choiceName(ch, sc)) return valName(n, sc, like, v);
+    if (ch->discrete_range() && ch->discrete_range()->subtype_indication() &&
+        ch->discrete_range()->subtype_indication()->constraint() == nullptr) {
+      // A character or string literal, read as a type mark.
+      VP::NameContext* n =
+          ch->discrete_range()->subtype_indication()->type_mark()->name();
+      if (n->name() == nullptr && n->name_literal() &&
+          n->name_literal()->identifier() == nullptr)
+        return valName(n, sc, like, v);
+    }
+    isValue = false;
+    return true;
+  }
+
+  bool valAggregate(VP::AggregateContext* ag, VScope& sc, const Val* like,
+                    Val& out) {
+    const std::vector<VP::Element_associationContext*> els =
+        ag->element_association();
+    if (like && like->kind == Val::Record) {
+      Val r = *like;
+      const size_t n = r.elems.size();
+      std::vector<bool> set(n, false);
+      size_t pos = 0;
+      for (VP::Element_associationContext* el : els) {
+        std::vector<size_t> targets;
+        if (el->choices() == nullptr) {
+          if (pos >= n) return false;
+          targets.push_back(pos++);
+        } else {
+          for (VP::ChoiceContext* ch : el->choices()->choice()) {
+            if (ch->KW_OTHERS()) {
+              for (size_t k = 0; k < n; k++)
+                if (!set[k]) targets.push_back(k);
+              continue;
+            }
+            const std::string field = idOf(ch);
+            const auto it = std::find(r.names.begin(), r.names.end(), field);
+            if (it == r.names.end()) return false;
+            targets.push_back(static_cast<size_t>(it - r.names.begin()));
+          }
+        }
+        for (const size_t k : targets) {
+          Val v;
+          if (set[k] || !valExpr(el->expression(), sc, &r.elems[k], v) ||
+              !valAssign(r.elems[k], v))
+            return false;
+          set[k] = true;
+        }
+      }
+      if (std::find(set.begin(), set.end(), false) != set.end()) return false;
+      out = std::move(r);
+      return true;
+    }
+    if (like && like->kind != Val::Array) return false;
+    const Val* ep = nullptr;
+    if (like) ep = like->elem ? like->elem.get() : nullptr;
+    if (like && like->bounded) {
+      // The index range is the context's: every element gets one value.
+      Val r = *like;
+      const size_t n = r.elems.size();
+      std::vector<bool> set(n, false);
+      size_t pos = 0;
+      for (VP::Element_associationContext* el : els) {
+        std::vector<size_t> targets;
+        if (el->choices() == nullptr) {
+          if (pos >= n) return false;
+          targets.push_back(pos++);
+        } else {
+          for (VP::ChoiceContext* ch : el->choices()->choice()) {
+            if (ch->KW_OTHERS()) {
+              for (size_t k = 0; k < n; k++)
+                if (!set[k]) targets.push_back(k);
+              continue;
+            }
+            Val c;
+            bool isValue = false;
+            if (!valChoice(ch, sc, nullptr, c, isValue)) return false;
+            VRange d;
+            if (isValue) {
+              if (c.kind != Val::Int) return false;
+              d.l = d.r = c.i;
+            } else if (!valDiscreteRange(ch->discrete_range(), sc, d)) {
+              return false;
+            }
+            for (int64_t x = std::min(d.l, d.r);
+                 d.length() > 0 && x <= std::max(d.l, d.r); x++) {
+              const Val* at = valIndex(r, x);
+              if (at == nullptr) return false;
+              targets.push_back(static_cast<size_t>(at - r.elems.data()));
+            }
+          }
+        }
+        if (targets.empty()) continue;
+        Val v;
+        if (!valExpr(el->expression(), sc, &r.elems[targets.front()], v))
+          return false;
+        for (const size_t k : targets) {
+          if (set[k] || !valAssign(r.elems[k], v)) return false;
+          set[k] = true;
+        }
+      }
+      if (std::find(set.begin(), set.end(), false) != set.end()) return false;
+      out = std::move(r);
+      return true;
+    }
+    // No index range from the context: the elements in order, from the
+    // left bound of the index subtype.
+    Val r;
+    r.kind = Val::Array;
+    r.norm = true;
+    if (like) {
+      r.num = like->num;
+      r.elem = like->elem;
+    }
+    for (VP::Element_associationContext* el : els) {
+      if (el->choices() != nullptr) return false;
+      Val v;
+      if (!valExpr(el->expression(), sc, ep, v)) return false;
+      if (ep) {
+        Val e = *ep;
+        if (!valAssign(e, v)) return false;
+        v = std::move(e);
+      }
+      r.elems.push_back(std::move(v));
+      if (r.elems.size() > kMaxValElems || !valStep()) return false;
+    }
+    if (r.elem == nullptr && !r.elems.empty())
+      r.elem = std::make_shared<Val>(r.elems.front());
+    out = std::move(r);
+    return true;
+  }
+
+  // An actual: an expression, or `g(x)`, which the grammar reads as the
+  // conversion g of the designator x.
+  bool valActual(VP::Actual_partContext* ap, VScope& sc, const Val* like,
+                 Val& out) {
+    if (ap == nullptr) return false;
+    VP::Actual_designatorContext* ad = ap->actual_designator();
+    if (ad == nullptr || ad->KW_OPEN() || ad->KW_INERTIAL()) return false;
+    const Val* hint = ap->name() ? nullptr : like;
+    Val inner;
+    if (ad->expression()) {
+      if (!valExpr(ad->expression(), sc, hint, inner)) return false;
+    } else if (VP::Subtype_indicationContext* si = ad->subtype_indication()) {
+      if (si->constraint() || si->resolution_indication() ||
+          !valName(si->type_mark()->name(), sc, hint, inner))
+        return false;
+    } else {
+      return false;
+    }
+    if (ap->name() == nullptr) {
+      out = std::move(inner);
+      return true;
+    }
+    return valApply(ap->name(), sc, like, &inner, out);
+  }
+
+  // The actuals of a one-dimensional selection or call, positional.
+  bool valPositional(VP::Association_listContext* al, VScope& sc,
+                     std::vector<Val>& vals) {
+    for (VP::Association_elementContext* ae : al->association_element()) {
+      Val v;
+      if (ae->formal_part() || !valActual(ae->actual_part(), sc, nullptr, v))
+        return false;
+      vals.push_back(std::move(v));
+    }
+    return true;
+  }
+
+  bool valName(VP::NameContext* n, VScope& sc, const Val* like, Val& out) {
+    return valApply(n, sc, like, nullptr, out);
+  }
+
+  // The value of the name `n`; with `extra`, of `n(extra)`.
+  bool valApply(VP::NameContext* n, VScope& sc, const Val* like,
+                const Val* extra, Val& out) {
+    if (n == nullptr || m_valDepth > kMaxValDepth) return false;
+    ValEnter enter(*this);
+    std::vector<VP::NameContext*> chain;
+    nameChain(n, chain);
+    VP::Name_literalContext* head = chain[0]->name_literal();
+    if (head == nullptr) return false;
+    if (head->operator_symbol()) {
+      if (extra) return false;
+      if (chain.size() == 1) {
+        const std::string text = head->operator_symbol()->getText();
+        std::string str;
+        for (size_t k = 1; k + 1 < text.size(); k++) {
+          str.push_back(text[k]);
+          if (text[k] == '"') k++;  // "" is one quotation mark
+        }
+        out = vString(str);
+        // The characters of a string literal are those of the type the
+        // context gives it.
+        for (Val& c : out.elems) c.cls = Val::Unknown;
+        return true;
+      }
+      // "+"(a, b): the operator, called as a function.
+      if (chain.size() != 2 || chain[1]->association_list() == nullptr)
+        return false;
+      const std::string op = designatorKey(head->operator_symbol());
+      std::vector<Val> a;
+      if (userOperator(op, sc) ||
+          !valPositional(chain[1]->association_list(), sc, a))
+        return false;
+      if (a.size() == 2) return valBinary(op, a[0], a[1], sc, out);
+      return a.size() == 1 && valUnary(op, a[0], sc, out);
+    }
+    if (head->CHARACTER_LITERAL()) {
+      const std::string text = head->getText();
+      if (chain.size() != 1 || extra || text.size() != 3) return false;
+      out = vChar(static_cast<unsigned char>(text[1]), Val::Unknown);
+      if (like && like->kind == Val::Char) {
+        out.cls = like->cls;
+        out.et = like->et;
+      }
+      return true;
+    }
+    if (head->identifier() == nullptr) return false;
+    std::string id;
+    const std::vector<Sym>* syms = nullptr;
+    size_t i = resolveBase(chain, sc, id, syms);
+    const bool simple = i == 1;
+    const Sym* sy = (syms && !syms->empty()) ? &syms->front() : nullptr;
+    const Val* cur = nullptr;
+    Val hold;
+    bool extraUsed = extra == nullptr;
+    int64_t iv = 0;
+    if (sy && sy->kind == Sym::Object) {
+      if (sy->val) {
+        cur = sy->val.get();
+      } else {
+        if (!extra && evalName(n, sc, iv)) {
+          out = vInt(iv);
+          return true;
+        }
+        if (sy->aliasOf && sy->aliasScope && sy->init == nullptr &&
+            !sy->hasValue) {
+          // An alias of a scalar: the value of the name it stands for.
+          if (i != chain.size() || extra ||
+              !valName(sy->aliasOf, *sy->aliasScope, like, hold) ||
+              hold.kind == Val::Array || hold.kind == Val::Record)
+            return false;
+          out = std::move(hold);
+          return true;
+        }
+        if (!symVal(*sy, sc, hold)) return false;
+        cur = &hold;
+      }
+    } else if (sy && sy->kind == Sym::EnumLit) {
+      if (i != chain.size() || extra) return false;
+      out = vInt(sy->value);
+      out.et = any_cast<const enum_typespec*>(sy->ts);
+      return true;
+    } else if (sy && sy->kind == Sym::Subprogram) {
+      std::vector<VP::Association_elementContext*> els;
+      const Val* arg = nullptr;
+      if (i < chain.size() && chain[i]->association_list()) {
+        els = chain[i]->association_list()->association_element();
+        i++;
+      } else if (i == chain.size() && extra) {
+        arg = extra;
+        extraUsed = true;
+      }
+      if (!valCall(id, syms, simple, els, arg, sc, hold)) return false;
+      cur = &hold;
+    } else if (sy && sy->kind == Sym::Type) {
+      if (!extra && evalName(n, sc, iv)) {
+        out = vInt(iv);
+        return true;
+      }
+      if (!valTypeApply(sy, sy->ts, chain, i, sc, extra, extraUsed, hold))
+        return false;
+      cur = &hold;
+    } else if (sy == nullptr && simple) {
+      // Not declared: a predefined literal, type or function.
+      if (!extra && evalName(n, sc, iv)) {
+        out = vInt(iv);
+        if (i == chain.size() && (id == "true" || id == "false"))
+          out = vBool(iv != 0);
+        return true;
+      }
+      if ((id == "maximum" || id == "minimum") && i < chain.size() &&
+          chain[i]->association_list()) {
+        std::vector<Val> a;
+        if (!valPositional(chain[i]->association_list(), sc, a) ||
+            a.size() != 2)
+          return false;
+        int c = 0;
+        if ((a[0].kind != Val::Int && a[0].kind != Val::Real) ||
+            !valCompare(a[0], a[1], c))
+          return false;
+        hold = (id == "maximum") == (c >= 0) ? a[0] : a[1];
+        i++;
+      } else {
+        typespec* ts = builtinValueType(id);
+        if (ts == nullptr ||
+            !valTypeApply(nullptr, ts, chain, i, sc, extra, extraUsed, hold))
+          return false;
+      }
+      cur = &hold;
+    } else {
+      return false;
+    }
+    for (; i < chain.size(); i++)
+      if (!valSelect(chain, i, sc, cur, hold)) return false;
+    if (!extraUsed) {
+      // n(extra): the element at that index.
+      if (extra->kind != Val::Int) return false;
+      cur = valIndex(*cur, extra->i);
+      if (cur == nullptr) return false;
+    }
+    if (cur == &hold) {
+      out = std::move(hold);
+    } else {
+      if (!valStep(static_cast<int64_t>(cur->elems.size()))) return false;
+      Val t = *cur;
+      out = std::move(t);
+    }
+    return true;
+  }
+
+  // One part of a name applied to the value `*cur`: an index, a slice, an
+  // element of a record, an attribute.
+  bool valSelect(const std::vector<VP::NameContext*>& chain, size_t& i,
+                 VScope& sc, const Val*& cur, Val& hold) {
+    VP::NameContext* part = chain[i];
+    if (VP::Association_listContext* al = part->association_list()) {
+      const std::vector<VP::Association_elementContext*> els =
+          al->association_element();
+      for (VP::Association_elementContext* ae : els) {
+        if (ae->formal_part() || cur->kind != Val::Array) return false;
+        Val k;
+        if (!valActual(ae->actual_part(), sc, nullptr, k)) {
+          VRange d;
+          return els.size() == 1 && valActualRange(ae->actual_part(), sc, d) &&
+                 valSlice(cur, hold, d);
+        }
+        if (k.kind != Val::Int) return false;
+        const Val* e = valIndex(*cur, k.i);
+        if (e == nullptr) return false;
+        cur = e;
+      }
+      return true;
+    }
+    if (VP::Name_slice_partContext* sl = part->name_slice_part()) {
+      VRange d;
+      return valExplicitRange(sl->explicit_range(), sc, d) &&
+             valSlice(cur, hold, d);
+    }
+    if (part->suffix()) {
+      if (cur->kind != Val::Record) return false;
+      const std::string field = idOf(part->suffix());
+      const auto it = std::find(cur->names.begin(), cur->names.end(), field);
+      if (it == cur->names.end()) return false;
+      cur = &cur->elems[static_cast<size_t>(it - cur->names.begin())];
+      return true;
+    }
+    if (VP::Name_attribute_partContext* ap = part->name_attribute_part()) {
+      if (ap->signature()) return false;
+      const std::string attr = idOf(ap->attribute_designator());
+      int64_t dim = 1;
+      if (i + 1 < chain.size() && chain[i + 1]->association_list()) {
+        std::vector<Val> a;
+        if (!valPositional(chain[i + 1]->association_list(), sc, a) ||
+            a.size() != 1 || a[0].kind != Val::Int)
+          return false;
+        dim = a[0].i;
+        i++;
+      }
+      VRange d;
+      int64_t v = 0;
+      if (!valDimRange(*cur, dim, d)) {
+        // The length of a value needs no bounds.
+        if (attr != "length" || dim != 1 || cur->kind != Val::Array)
+          return false;
+        v = static_cast<int64_t>(cur->elems.size());
+      } else if (d.length() == 0) {
+        if (attr != "length") return false;
+      } else if (!foldBounds(attr, d.l, d.r, v)) {
+        return false;
+      } else if (attr == "ascending") {
+        v = !d.down;
+      }
+      hold = attr == "ascending" ? vBool(v != 0) : vInt(v);
+      cur = &hold;
+      return true;
+    }
+    return false;
+  }
+
+  // What follows the name of a type: an attribute (T'image(x), T'pos(x),
+  // T'val(n), T'left, ...) or a conversion T(x).
+  bool valTypeApply(const Sym* sy, const typespec* ts,
+                    const std::vector<VP::NameContext*>& chain, size_t& i,
+                    VScope& sc, const Val* extra, bool& extraUsed, Val& hold) {
+    Val p;
+    if (!protoOfType(sy, ts, p)) return false;
+    const bool isAttr =
+        i < chain.size() && chain[i]->name_attribute_part() != nullptr;
+    std::string attr;
+    if (isAttr) {
+      if (chain[i]->name_attribute_part()->signature()) return false;
+      attr = idOf(chain[i]->name_attribute_part()->attribute_designator());
+      i++;
+    }
+    Val arg;
+    const Val* argp = nullptr;
+    if (i < chain.size() && chain[i]->association_list()) {
+      const std::vector<VP::Association_elementContext*> els =
+          chain[i]->association_list()->association_element();
+      if (els.size() != 1 || els[0]->formal_part() ||
+          !valActual(els[0]->actual_part(), sc, isAttr ? &p : nullptr, arg))
+        return false;
+      argp = &arg;
+      i++;
+    } else if (i == chain.size() && !extraUsed) {
+      argp = extra;
+      extraUsed = true;
+    }
+    if (!isAttr) return argp != nullptr && valConvert(p, *argp, hold);
+    if (argp == nullptr) {
+      VRange d;
+      int64_t v = 0;
+      if (p.kind == Val::Array ? !valDimRange(p, 1, d) : !valScalarRange(p, d))
+        return false;
+      if (p.kind != Val::Array && attr == "length") return false;
+      if (d.length() == 0 || !foldBounds(attr, d.l, d.r, v)) return false;
+      if (attr == "ascending") v = !d.down;
+      hold = vInt(v);
+      return true;
+    }
+    if (attr == "image") {
+      Val x = p;
+      if (!valAssign(x, *argp)) return false;
+      if (x.kind == Val::Char) {
+        hold = vString(std::string{'\'', static_cast<char>(x.i), '\''});
+        return true;
+      }
+      if (x.kind != Val::Int) return false;
+      if (x.boolean) {
+        hold = vString(x.i ? "true" : "false");
+      } else if (x.et) {
+        if (x.et->Enum_consts() == nullptr ||
+            x.i >= static_cast<int64_t>(x.et->Enum_consts()->size()))
+          return false;
+        const std::string lit(
+            x.et->Enum_consts()->at(static_cast<size_t>(x.i))->VpiName());
+        hold = vString(!lit.empty() && lit[0] == '\\' ? lit : lower(lit));
+      } else {
+        hold = vString(std::to_string(x.i));
+      }
+      return true;
+    }
+    if (attr == "pos") {
+      int64_t pos = 0;
+      Val x = p;
+      if (!valAssign(x, *argp) || !valPos(x, &p, pos)) return false;
+      hold = vInt(pos);
+      return true;
+    }
+    if (attr == "val")
+      return argp->kind == Val::Int && valAtPos(p, argp->i, hold);
+    if (attr == "succ" || attr == "pred") {
+      // The value at the next or the previous position, when there is one.
+      int64_t pos = 0;
+      Val x = p;
+      if (!valAssign(x, *argp) || !valPos(x, &p, pos)) return false;
+      return valAtPos(p, pos + (attr == "succ" ? 1 : -1), hold);
+    }
+    return false;
+  }
+
+  // T(x): x converted to the type `p` is the prototype of (LRM 9.3.6).
+  bool valConvert(const Val& p, const Val& x, Val& out) {
+    switch (p.kind) {
+      case Val::Int: {
+        if (x.kind == Val::Real && p.et == nullptr && !p.boolean) {
+          if (std::fabs(x.r) > 2147483648.0) return false;
+          const int64_t v = static_cast<int64_t>(std::round(x.r));
+          if (v < p.lo || v > p.hi) return false;
+          out = vInt(v);
+          return true;
+        }
+        Val t = p;
+        if (!valAssign(t, x)) return false;
+        out = std::move(t);
+        return true;
+      }
+      case Val::Real:
+        if (x.kind == Val::Int && x.et == nullptr && !x.boolean) {
+          out = vReal(static_cast<double>(x.i));
+          return true;
+        }
+        if (x.kind != Val::Real) return false;
+        out = x;
+        return true;
+      default: {
+        Val t = p;
+        // The numbers of numeric_std and the vectors of std_logic_1164 are
+        // closely related: the elements stay, the type changes.
+        if (!valAssign(t, x)) return false;
+        out = std::move(t);
+        return true;
+      }
+    }
+  }
+
+  // The value of a constant or a generic: folded, or computed from its
+  // initial value in the region that one is written in.
+  bool symVal(const Sym& sy, VScope& sc, Val& out) {
+    if (sy.val) {
+      out = *sy.val;
+      return true;
+    }
+    if (sy.kind != Sym::Object) return false;
+    Val proto;
+    if (sy.hasValue) {
+      // The folded value of a discrete type.
+      if (!protoFromTs(sy.ts, proto)) proto = vInt(0);
+      if (proto.kind == Val::Int) {
+        proto.i = sy.value;
+        out = std::move(proto);
+        return true;
+      }
+      return valAtPos(proto, sy.value, out);
+    }
+    if (sy.init == nullptr || !initAlive(sy, sc)) {
+      // A string whose characters are known.
+      if (!sy.hasStr || !protoFromTs(sy.ts, proto) ||
+          !valAssign(proto, vString(sy.str)) || !valComplete(proto))
+        return false;
+      out = std::move(proto);
+      return true;
+    }
+    if (sy.cell == nullptr) sy.cell = std::make_shared<ValCell>();
+    const std::shared_ptr<ValCell> cell = sy.cell;
+    if (cell->epoch == m_valEpoch) {
+      if (cell->ok) out = cell->v;
+      return cell->ok;
+    }
+    if (cell->busy) return false;
+    cell->busy = true;
+    Val v;
+    const bool ok = protoFromTs(sy.ts, proto) &&
+                    valExpr(sy.init, *sy.initScope, &proto, v) &&
+                    valAssign(proto, v) && valComplete(proto);
+    cell->busy = false;
+    cell->epoch = m_valEpoch;
+    cell->ok = ok;
+    if (ok) {
+      cell->v = proto;
+      out = std::move(proto);
+    }
+    return ok;
+  }
+
+  // ---------------------------------------------------------- operators
+  // Whether a declaration of the operator `op` other than those of the
+  // ieee packages is visible in `sc`: an overload, which may be the one an
+  // expression means.
+  static bool userOperator(const std::string& op, const VScope& sc) {
+    for (const VScope* p = &sc; p; p = p->parent) {
+      if (p->own(op)) return true;
+      for (const PackageInfo* u : p->used) {
+        auto it = u->scope.syms.find(op);
+        if (it != u->scope.syms.end() && !it->second.empty() &&
+            u->library != "ieee")
+          return true;
+      }
+    }
+    return false;
+  }
+
+  // Whether the operator `op` on reals is the one ieee.math_real declares.
+  static bool mathRealOperator(const std::string& op, const VScope& sc) {
+    for (const VScope* p = &sc; p; p = p->parent) {
+      if (p->own(op)) return false;
+      for (const PackageInfo* u : p->used) {
+        auto it = u->scope.syms.find(op);
+        if (it != u->scope.syms.end() && !it->second.empty())
+          return u->library == "ieee" && u->name == "math_real";
+      }
+    }
+    return false;
+  }
+
+  static bool valEqual(const Val& a, const Val& b, bool& eq) {
+    if (a.kind != b.kind) {
+      // A literal that is a character and one that is an identifier, of
+      // one enumeration type.
+      int64_t pa = 0, pb = 0;
+      const Val* type = a.kind == Val::Char ? &a : &b;
+      if ((a.kind != Val::Int && a.kind != Val::Char) ||
+          (b.kind != Val::Int && b.kind != Val::Char) || type->et == nullptr ||
+          !valPos(a, type, pa) || !valPos(b, type, pb))
+        return false;
+      eq = pa == pb;
+      return true;
+    }
+    switch (a.kind) {
+      case Val::Int:
+        eq = a.i == b.i;
+        return true;
+      case Val::Real:
+        eq = a.r == b.r;
+        return true;
+      case Val::Char:
+        if (a.cls != Val::Unknown && b.cls != Val::Unknown &&
+            (a.cls != b.cls || a.et != b.et))
+          return false;
+        eq = a.i == b.i;
+        return true;
+      case Val::Array:
+      case Val::Record:
+        if (a.kind == Val::Record && a.elems.size() != b.elems.size())
+          return false;
+        eq = a.elems.size() == b.elems.size();
+        for (size_t k = 0; eq && k < a.elems.size(); k++)
+          if (!valEqual(a.elems[k], b.elems[k], eq)) return false;
+        return true;
+    }
+    return false;
+  }
+
+  // The order of two values of a scalar type, or of two arrays of a
+  // discrete type (LRM 9.2.3): -1, 0 or 1.
+  static bool valCompare(const Val& a, const Val& b, int& c) {
+    if (a.kind == Val::Real && b.kind == Val::Real) {
+      c = a.r < b.r ? -1 : (a.r > b.r ? 1 : 0);
+      return true;
+    }
+    if (a.kind == Val::Array && b.kind == Val::Array) {
+      const size_t n = std::min(a.elems.size(), b.elems.size());
+      for (size_t k = 0; k < n; k++) {
+        if (a.elems[k].kind == Val::Array || a.elems[k].kind == Val::Record ||
+            !valCompare(a.elems[k], b.elems[k], c))
+          return false;
+        if (c != 0) return true;
+      }
+      c = a.elems.size() < b.elems.size()
+              ? -1
+              : (a.elems.size() > b.elems.size() ? 1 : 0);
+      return true;
+    }
+    int64_t pa = 0, pb = 0;
+    if ((a.kind != Val::Int && a.kind != Val::Char) ||
+        (b.kind != Val::Int && b.kind != Val::Char))
+      return false;
+    const Val* type = (a.kind == Val::Char && a.cls != Val::Unknown) ? &a : &b;
+    if (!valPos(a, type, pa) || !valPos(b, type, pb)) return false;
+    c = pa < pb ? -1 : (pa > pb ? 1 : 0);
+    return true;
+  }
+
+  // The number an array of '0' and '1' is, the leftmost element first.
+  static bool bitsToInt(const Val& a, bool isSigned, __int128& v) {
+    const size_t n = a.elems.size();
+    if (a.kind != Val::Array || n == 0 || n > 64) return false;
+    unsigned __int128 u = 0;
+    for (const Val& e : a.elems) {
+      if (e.kind != Val::Char || (e.i != '0' && e.i != '1')) return false;
+      u = (u << 1) | (e.i == '1' ? 1U : 0U);
+    }
+    v = static_cast<__int128>(u);
+    if (isSigned && a.elems.front().i == '1')
+      v -= static_cast<__int128>(1) << n;
+    return true;
+  }
+
+  // The `n` low bits of `v` in two's complement, as (n - 1 downto 0).
+  bool intToBits(__int128 v, int64_t n, int num, Val::Cls cls, Val& out) {
+    if (n < 0 || static_cast<uint64_t>(n) > kMaxValElems || !valStep(n))
+      return false;
+    out = Val();
+    out.kind = Val::Array;
+    out.num = num;
+    out.elem = std::make_shared<Val>(vChar(cls == Val::Bit ? '0' : 'U', cls));
+    for (int64_t k = n; k-- > 0;) {
+      const bool bit = k < 126 ? ((v >> k) & 1) != 0 : v < 0;
+      out.elems.push_back(vChar(bit ? '1' : '0', cls));
+    }
+    out.left = n - 1;
+    out.down = true;
+    out.bounded = true;
+    return true;
+  }
+
+  static bool isNumeric(const Val& v) {
+    return v.kind == Val::Array && (v.num == 1 || v.num == 2);
+  }
+  static Val::Cls elemCls(const Val& a) {
+    if (!a.elems.empty() && a.elems.front().kind == Val::Char &&
+        a.elems.front().cls != Val::Unknown)
+      return a.elems.front().cls;
+    return (a.elem && a.elem->kind == Val::Char) ? a.elem->cls : Val::Unknown;
+  }
+
+  // An operand of an arithmetic operator of numeric_std: an UNSIGNED or a
+  // SIGNED, or an integer with one.
+  static bool numOperand(const Val& v, int num, __int128& x, int64_t& width) {
+    if (v.kind == Val::Int) {
+      if (v.boolean || v.et || (num == 1 && v.i < 0)) return false;
+      x = v.i;
+      width = -1;
+      return true;
+    }
+    if (!isNumeric(v) || v.num != num) return false;
+    width = static_cast<int64_t>(v.elems.size());
+    return bitsToInt(v, num == 2, x);
+  }
+
+  // a op b on two characters or two arrays of bit, std_ulogic or boolean,
+  // element by element; only '0' and '1' have a result here.
+  static bool logicalScalar(int type, const Val& a, const Val& b, Val& out) {
+    if (a.kind == Val::Int && b.kind == Val::Int) {
+      int64_t v = 0;
+      if (!a.boolean || !b.boolean || !applyBinary(type, a.i, b.i, v))
+        return false;
+      out = vBool(v != 0);
+      return true;
+    }
+    if (a.kind != Val::Char || b.kind != Val::Char ||
+        (a.i != '0' && a.i != '1') || (b.i != '0' && b.i != '1'))
+      return false;
+    const Val::Cls cls = a.cls != Val::Unknown ? a.cls : b.cls;
+    if ((cls != Val::Bit && cls != Val::Logic) ||
+        (b.cls != Val::Unknown && b.cls != cls))
+      return false;
+    int64_t v = 0;
+    if (!applyBinary(type, a.i == '1', b.i == '1', v)) return false;
+    out = vChar(v ? '1' : '0', cls);
+    return true;
+  }
+
+  // The index range of the result of a logical operator or of `not` on an
+  // array: that of the left operand for the predefined ones.
+  static void logicalBounds(const Val& a, Val& r) {
+    r.num = a.num;
+    r.elem = a.elem;
+    r.norm = false;
+    if (elemCls(a) == Val::Logic) {
+      // 1 to n in the packages of the standard, n - 1 downto 0 or the
+      // range of the operand in others: not known here.
+      r.bounded = false;
+    } else {
+      r.left = a.left;
+      r.down = a.down;
+      r.bounded = a.bounded;
+    }
+  }
+
+  bool valBinary(const std::string& op, const Val& a, const Val& b, VScope& sc,
+                 Val& out) {
+    if (op == "&") return valConcat(a, b, sc, out);
+    const int type = binaryOpType(op);
+    if (type == 0) return false;
+    const bool relational = relationalOp(op) != 0;
+    const bool arith = type == vpiAddOp || type == vpiSubOp ||
+                       type == vpiMultOp || type == vpiPowerOp;
+    if (a.kind == Val::Int && b.kind == Val::Int) {
+      if (logicalOp(op) != 0 && (a.et || b.et)) return false;
+      if (arith) {
+        // Past the 64 bits no VHDL integer has.
+        __int128 r = 0;
+        const __int128 x = a.i, y = b.i;
+        if (type == vpiAddOp) {
+          r = x + y;
+        } else if (type == vpiSubOp) {
+          r = x - y;
+        } else if (type == vpiMultOp) {
+          r = x * y;
+        } else {
+          if (y < 0 || (y > 64 && (x > 1 || x < -1))) return false;
+          r = 1;
+          for (int64_t k = 0; k < b.i && k <= 64; k++) {
+            r *= x;
+            if (r > INT64_MAX || r < INT64_MIN) return false;
+          }
+        }
+        if (r > INT64_MAX || r < INT64_MIN) return false;
+        out = vInt(static_cast<int64_t>(r));
+        return true;
+      }
+      int64_t v = 0;
+      if (!applyBinary(type, a.i, b.i, v)) return false;
+      out = (relational || logicalOp(op) != 0) ? vBool(v != 0) : vInt(v);
+      return true;
+    }
+    if (a.kind == Val::Real || b.kind == Val::Real) {
+      if (type == vpiPowerOp && b.kind == Val::Int && a.kind == Val::Real) {
+        out = vReal(std::pow(a.r, static_cast<double>(b.i)));
+        return std::isfinite(out.r);
+      }
+      if (a.kind != Val::Real || b.kind != Val::Real) return false;
+      if (relational) {
+        int c = 0;
+        if (!valCompare(a, b, c)) return false;
+        return relationResult(type, c, out);
+      }
+      double r = 0;
+      if (type == vpiAddOp)
+        r = a.r + b.r;
+      else if (type == vpiSubOp)
+        r = a.r - b.r;
+      else if (type == vpiMultOp)
+        r = a.r * b.r;
+      else if (type == vpiDivOp && b.r != 0)
+        r = a.r / b.r;
+      else if (type == vpiVhdlModOp && b.r != 0 && mathRealOperator(op, sc))
+        r = a.r - b.r * std::floor(a.r / b.r);  // ieee.math_real "mod"
+      else
+        return false;
+      out = vReal(r);
+      return std::isfinite(r);
+    }
+    // Characters, arrays and records: an overload of the design may be the
+    // operator meant.
+    if (userOperator(op, sc)) return false;
+    if ((a.kind == Val::Array && a.num == 3) ||
+        (b.kind == Val::Array && b.num == 3))
+      return false;
+    if (shiftOp(op) != 0)
+      return a.kind == Val::Array && b.kind == Val::Int &&
+             valShift(op, a, b.i, true, out);
+    const bool numeric = isNumeric(a) || isNumeric(b);
+    if (numeric) {
+      const int num = isNumeric(a) ? a.num : b.num;
+      __int128 x = 0, y = 0;
+      int64_t wa = 0, wb = 0;
+      if (!numOperand(a, num, x, wa) || !numOperand(b, num, y, wb))
+        return false;
+      if (relational) return relationResult(type, x < y ? -1 : (x > y), out);
+      int64_t w = std::max(wa, wb);
+      __int128 r = 0;
+      if (type == vpiAddOp) {
+        r = x + y;
+      } else if (type == vpiSubOp) {
+        r = x - y;
+      } else if (type == vpiMultOp) {
+        // An integer operand has the length of the other one.
+        w = (wa < 0 ? wb : wa) + (wb < 0 ? wa : wb);
+        if (w > 120) return false;
+        r = x * y;
+      } else if (logicalOp(op) != 0 && wa == wb && wa > 0) {
+        Val res;
+        res.kind = Val::Array;
+        for (size_t k = 0; k < a.elems.size(); k++) {
+          Val e;
+          if (!logicalScalar(type, a.elems[k], b.elems[k], e)) return false;
+          res.elems.push_back(std::move(e));
+        }
+        logicalBounds(a, res);
+        out = std::move(res);
+        return valStep(wa);
+      } else {
+        return false;
+      }
+      const Val& arr = isNumeric(a) ? a : b;
+      return intToBits(r, w, num, elemCls(arr), out);
+    }
+    if (relational) {
+      if (type != vpiEqOp && type != vpiNeqOp && type != vpiLtOp &&
+          type != vpiLeOp && type != vpiGtOp && type != vpiGeOp)
+        return false;
+      if (a.kind == Val::Array && b.kind == Val::Array &&
+          (elemCls(a) == Val::Logic || elemCls(b) == Val::Logic)) {
+        // std_logic_unsigned and its like make these comparisons numeric:
+        // the same answer only for an equality of vectors of one length.
+        if ((type != vpiEqOp && type != vpiNeqOp) ||
+            a.elems.size() != b.elems.size())
+          return false;
+      }
+      if (!valStep(static_cast<int64_t>(a.elems.size()))) return false;
+      if (type == vpiEqOp || type == vpiNeqOp) {
+        bool eq = false;
+        if (!valEqual(a, b, eq)) return false;
+        out = vBool(eq == (type == vpiEqOp));
+        return true;
+      }
+      int c = 0;
+      return valCompare(a, b, c) && relationResult(type, c, out);
+    }
+    if (logicalOp(op) != 0) {
+      if (a.kind == Val::Char) return logicalScalar(type, a, b, out);
+      if (a.kind != Val::Array || b.kind != Val::Array ||
+          a.elems.size() != b.elems.size() ||
+          !valStep(static_cast<int64_t>(a.elems.size())))
+        return false;
+      Val res;
+      res.kind = Val::Array;
+      for (size_t k = 0; k < a.elems.size(); k++) {
+        Val e;
+        if (!logicalScalar(type, a.elems[k], b.elems[k], e)) return false;
+        res.elems.push_back(std::move(e));
+      }
+      logicalBounds(a, res);
+      out = std::move(res);
+      return true;
+    }
+    return false;
+  }
+
+  static bool relationResult(int type, int c, Val& out) {
+    bool v = false;
+    switch (type) {
+      case vpiEqOp:
+        v = c == 0;
+        break;
+      case vpiNeqOp:
+        v = c != 0;
+        break;
+      case vpiLtOp:
+        v = c < 0;
+        break;
+      case vpiLeOp:
+        v = c <= 0;
+        break;
+      case vpiGtOp:
+        v = c > 0;
+        break;
+      case vpiGeOp:
+        v = c >= 0;
+        break;
+      default:
+        return false;
+    }
+    out = vBool(v);
+    return true;
+  }
+
+  // a sll n, a srl n, a rol n, a ror n on an array of bit or std_ulogic:
+  // the result has the index range of a (LRM 9.2.4).
+  // For the numbers of numeric_std it is (n - 1 downto 0), but for the
+  // operators rol and ror, where implementations differ.
+  bool valShift(const std::string& op, const Val& a, int64_t count,
+                bool isOperator, Val& out) {
+    const Val::Cls cls = elemCls(a);
+    const int64_t n = static_cast<int64_t>(a.elems.size());
+    if ((cls != Val::Bit && cls != Val::Logic) || !valStep(n)) return false;
+    bool left = op == "sll" || op == "rol";
+    const bool rotate = op == "rol" || op == "ror";
+    if (!rotate && op != "sll" && op != "srl") return false;
+    if (count < 0) {
+      left = !left;
+      count = -count;
+    }
+    Val r = a;
+    for (int64_t k = 0; k < n; k++) {
+      // The element that lands at position k.
+      int64_t from = left ? k + count : k - count;
+      if (rotate) {
+        from = ((from % n) + n) % n;
+        r.elems[static_cast<size_t>(k)] = a.elems[static_cast<size_t>(from)];
+      } else if (from >= 0 && from < n) {
+        r.elems[static_cast<size_t>(k)] = a.elems[static_cast<size_t>(from)];
+      } else {
+        r.elems[static_cast<size_t>(k)] = vChar('0', cls);
+      }
+    }
+    if (isNumeric(a) && !(rotate && isOperator)) {
+      r.left = n - 1;
+      r.down = true;
+      r.bounded = true;
+    } else if (cls == Val::Logic) {
+      r.bounded = false;  // as for the logical operators
+    }
+    out = std::move(r);
+    return true;
+  }
+
+  // a & b: two arrays, an array and an element, or two elements.
+  bool valConcat(const Val& a, const Val& b, VScope& sc, Val& out) {
+    if (userOperator("&", sc)) return false;
+    auto nested = [](const Val& v) {
+      return v.kind == Val::Array && v.elem && v.elem->kind == Val::Array;
+    };
+    // Arrays of arrays: an operand may be an element or an array of them.
+    if (nested(a) || nested(b) || a.kind == Val::Record ||
+        b.kind == Val::Record)
+      return false;
+    if ((a.kind == Val::Array && a.num == 3) ||
+        (b.kind == Val::Array && b.num == 3))
+      return false;
+    Val r;
+    r.kind = Val::Array;
+    r.norm = true;
+    if (a.kind == Val::Array && b.kind == Val::Array) {
+      if (a.num != b.num) return false;
+      r.num = a.num;
+      r.elem = a.elem ? a.elem : b.elem;
+      r.elems = a.elems;
+      r.elems.insert(r.elems.end(), b.elems.begin(), b.elems.end());
+    } else if (a.kind == Val::Array) {
+      r.num = a.num;
+      r.elem = a.elem;
+      r.elems = a.elems;
+      r.elems.push_back(b);
+    } else if (b.kind == Val::Array) {
+      r.num = b.num;
+      r.elem = b.elem;
+      r.elems.push_back(a);
+      r.elems.insert(r.elems.end(), b.elems.begin(), b.elems.end());
+    } else {
+      if (a.kind != b.kind) return false;
+      r.elem = std::make_shared<Val>(a);
+      r.elems = {a, b};
+    }
+    // The elements are of one type.
+    for (const Val& e : r.elems)
+      if (e.kind != r.elems.front().kind) return false;
+    if (r.elems.size() > kMaxValElems ||
+        !valStep(static_cast<int64_t>(r.elems.size())))
+      return false;
+    out = std::move(r);
+    return true;
+  }
+
+  bool valUnary(const std::string& op, const Val& a, VScope& sc, Val& out) {
+    if (op == "+") {
+      if (a.kind != Val::Int && a.kind != Val::Real) return false;
+      out = a;
+      return true;
+    }
+    if (a.kind == Val::Int) {
+      if (op == "not") {
+        if (a.et) return false;
+        out = vBool(a.i == 0);
+      } else if (a.boolean || a.et || a.i == INT64_MIN) {
+        return false;
+      } else if (op == "-") {
+        out = vInt(-a.i);
+      } else if (op == "abs") {
+        out = vInt(a.i < 0 ? -a.i : a.i);
+      } else {
+        return false;
+      }
+      return true;
+    }
+    if (a.kind == Val::Real) {
+      if (op == "-")
+        out = vReal(-a.r);
+      else if (op == "abs")
+        out = vReal(std::fabs(a.r));
+      else
+        return false;
+      return true;
+    }
+    if (userOperator(op, sc) || (a.kind == Val::Array && a.num == 3))
+      return false;
+    if (op == "not") {
+      auto flip = [](const Val& c, Val& r) {
+        if (c.kind == Val::Int && c.boolean) {
+          r = vBool(c.i == 0);
+          return true;
+        }
+        if (c.kind != Val::Char || (c.i != '0' && c.i != '1') ||
+            (c.cls != Val::Bit && c.cls != Val::Logic))
+          return false;
+        r = vChar(c.i == '0' ? '1' : '0', c.cls);
+        return true;
+      };
+      if (a.kind == Val::Char) return flip(a, out);
+      if (a.kind != Val::Array ||
+          !valStep(static_cast<int64_t>(a.elems.size())))
+        return false;
+      Val res;
+      res.kind = Val::Array;
+      for (const Val& c : a.elems) {
+        Val e;
+        if (!flip(c, e)) return false;
+        res.elems.push_back(std::move(e));
+      }
+      logicalBounds(a, res);
+      out = std::move(res);
+      return true;
+    }
+    if ((op == "-" || op == "abs") && a.kind == Val::Array && a.num == 2) {
+      __int128 x = 0;
+      if (!bitsToInt(a, true, x)) return false;
+      if (op == "-" || x < 0) x = -x;
+      return intToBits(x, static_cast<int64_t>(a.elems.size()), 2, elemCls(a),
+                       out);
+    }
+    return false;
+  }
+
+  // --------------------------------------------------- package functions
+  // The packages of library ieee whose declaration of `name` a call here
+  // means: none when the design declares one that is visible.
+  bool ieeeDeclares(const std::string& name, const std::vector<Sym>* syms,
+                    bool simpleName, const VScope& sc,
+                    std::set<std::string>& pkgs) const {
+    if (!simpleName) {
+      for (const auto& [key, pk] : m_packages) {
+        auto it = pk.scope.syms.find(name);
+        if (it == pk.scope.syms.end() || &it->second != syms) continue;
+        if (pk.library != "ieee") return false;
+        pkgs.insert(pk.name);
+        return true;
+      }
+      return false;
+    }
+    for (const VScope* p = &sc; p; p = p->parent) {
+      if (p->own(name)) return false;
+      for (const PackageInfo* u : p->used) {
+        auto it = u->scope.syms.find(name);
+        if (it == u->scope.syms.end() || it->second.empty()) continue;
+        if (u->library != "ieee") return false;
+        pkgs.insert(u->name);
+      }
+    }
+    return !pkgs.empty();
+  }
+
+  // The functions of ieee.numeric_std, ieee.std_logic_1164 and
+  // ieee.math_real that size a design, computed as the packages define
+  // them.  `known`: the function is one of them, whatever the result.
+  bool valNative(const std::string& id, const std::set<std::string>& pkgs,
+                 const std::vector<Val>& a, VScope& sc, Val& out, bool& known) {
+    known = true;
+    const size_t n = a.size();
+    if ((id == "maximum" || id == "minimum") && n == 2 &&
+        (a[0].kind == Val::Int || a[0].kind == Val::Real)) {
+      // The predefined ones of a scalar type (LRM 5.2.6).
+      int c = 0;
+      if (a[0].kind != a[1].kind || !valCompare(a[0], a[1], c)) return false;
+      out = (id == "maximum") == (c >= 0) ? a[0] : a[1];
+      return true;
+    }
+    auto width = [&](const Val& w, int64_t& v) {
+      if (w.kind == Val::Int && !w.boolean && !w.et)
+        v = w.i;
+      else if (w.kind == Val::Array)
+        v = static_cast<int64_t>(w.elems.size());
+      else
+        return false;
+      return v >= 0;
+    };
+    if (pkgs.count("numeric_std") != 0) {
+      if (id == "to_integer" && n == 1) {
+        __int128 v = 0;
+        if (!isNumeric(a[0]) || !bitsToInt(a[0], a[0].num == 2, v) ||
+            v > INT32_MAX || v < INT32_MIN)
+          return false;
+        out = vInt(static_cast<int64_t>(v));
+        return true;
+      }
+      if ((id == "to_unsigned" || id == "to_signed") && n == 2) {
+        const bool isSigned = id == "to_signed";
+        int64_t w = 0;
+        if (a[0].kind != Val::Int || a[0].boolean || a[0].et ||
+            (!isSigned && a[0].i < 0) || !width(a[1], w))
+          return false;
+        // A value the vector does not hold is truncated with a warning.
+        if (w < 64 && (isSigned ? (a[0].i >= (int64_t{1} << (w ? w - 1 : 0)) ||
+                                   a[0].i < -(int64_t{1} << (w ? w - 1 : 0)))
+                                : (w < 63 && a[0].i >= (int64_t{1} << w))))
+          return false;
+        return intToBits(a[0].i, w, isSigned ? 2 : 1, Val::Logic, out);
+      }
+      if (id == "resize" && n == 2) {
+        int64_t w = 0;
+        __int128 v = 0;
+        if (!isNumeric(a[0]) || !width(a[1], w)) return false;
+        const int64_t la = static_cast<int64_t>(a[0].elems.size());
+        if (la == 0) return intToBits(0, w, a[0].num, Val::Logic, out);
+        if (!bitsToInt(a[0], a[0].num == 2, v)) return false;
+        if (a[0].num == 2 && w < la && w > 0) {
+          // The sign bit and the w - 1 rightmost ones.
+          const __int128 low = v & ((static_cast<__int128>(1) << (w - 1)) - 1);
+          v = v < 0 ? low - (static_cast<__int128>(1) << (w - 1)) : low;
+        }
+        return intToBits(v, w, a[0].num, elemCls(a[0]), out);
+      }
+      if ((id == "shift_left" || id == "shift_right" || id == "rotate_left" ||
+           id == "rotate_right") &&
+          n == 2) {
+        if (!isNumeric(a[0]) || a[1].kind != Val::Int || a[1].i < 0)
+          return false;
+        if (id == "shift_right" && a[0].num == 2) {
+          // The sign bit fills the vacated positions.
+          __int128 v = 0;
+          const int64_t la = static_cast<int64_t>(a[0].elems.size());
+          if (!bitsToInt(a[0], true, v)) return false;
+          v = a[1].i >= 127 ? (v < 0 ? -1 : 0) : v >> a[1].i;
+          return intToBits(v, la, 2, elemCls(a[0]), out);
+        }
+        const char* op =
+            id == "shift_left"
+                ? "sll"
+                : (id == "shift_right" ? "srl"
+                                       : (id == "rotate_left" ? "rol" : "ror"));
+        return valShift(op, a[0], a[1].i, false, out);
+      }
+    }
+    if (pkgs.count("std_logic_1164") != 0) {
+      const bool toBits =
+          id == "to_bitvector" || id == "to_bit_vector" || id == "to_bv";
+      const bool toLogic = id == "to_stdlogicvector" ||
+                           id == "to_std_logic_vector" || id == "to_slv" ||
+                           id == "to_stdulogicvector" ||
+                           id == "to_std_ulogic_vector" || id == "to_sulv";
+      if ((toBits || toLogic) && n == 1) {
+        // The result is (n - 1 downto 0), an element for an element.
+        const Val::Cls from = toBits ? Val::Logic : Val::Bit;
+        if (a[0].kind != Val::Array || a[0].num != 0 || elemCls(a[0]) != from)
+          return false;
+        __int128 v = 0;
+        const int64_t la = static_cast<int64_t>(a[0].elems.size());
+        if (la > 0 && !bitsToInt(a[0], false, v)) return false;
+        if (!intToBits(v, la, 0, toBits ? Val::Bit : Val::Logic, out))
+          return false;
+        out.bounded = false;  // the implementation's: not relied on
+        return true;
+      }
+      if ((id == "to_bit" || id == "to_stdulogic") && n == 1) {
+        const Val::Cls from = id == "to_bit" ? Val::Logic : Val::Bit;
+        if (a[0].kind != Val::Char || a[0].cls != from ||
+            (a[0].i != '0' && a[0].i != '1'))
+          return false;
+        out = vChar(a[0].i, id == "to_bit" ? Val::Bit : Val::Logic);
+        return true;
+      }
+      if (id == "is_x" && n == 1) {
+        auto meta = [](const Val& c, bool& x) {
+          if (c.kind != Val::Char || c.cls != Val::Logic) return false;
+          x = x || std::string_view("UXZW-").find(static_cast<char>(c.i)) !=
+                       std::string_view::npos;
+          return true;
+        };
+        bool x = false;
+        if (a[0].kind == Val::Array) {
+          for (const Val& c : a[0].elems)
+            if (!meta(c, x)) return false;
+        } else if (!meta(a[0], x)) {
+          return false;
+        }
+        out = vBool(x);
+        return true;
+      }
+    }
+    if (pkgs.count("math_real") != 0 && n == 1 && a[0].kind == Val::Real) {
+      double v = 0;
+      const double x = a[0].r;
+      if (id == "sign")
+        v = x > 0 ? 1.0 : (x < 0 ? -1.0 : 0.0);
+      else if (id == "sin")
+        v = std::sin(x);
+      else if (id == "cos")
+        v = std::cos(x);
+      else if (id == "arctan")
+        v = std::atan(x);
+      else if (!applyReal(id, x, sc, v))
+        return false;
+      out = vReal(v);
+      return std::isfinite(v);
+    }
+    known = false;
+    return false;
+  }
+
+  // A formal of an interpreted function: a constant of mode in.
+  struct EvalFormal {
+    std::string name;
+    VP::Subtype_indicationContext* si = nullptr;
+    VP::Conditional_expressionContext* def = nullptr;
+  };
+
+  static bool evalFormals(VP::Interface_listContext* il,
+                          std::vector<EvalFormal>& out) {
+    if (il == nullptr) return true;
+    for (VP::Interface_elementContext* ie : il->interface_element()) {
+      VP::Interface_object_declarationContext* o =
+          ie->interface_declaration()->interface_object_declaration();
+      if (o == nullptr) return false;
+      VP::Interface_type_indicationContext* ti = nullptr;
+      VP::Conditional_expressionContext* def = nullptr;
+      if (auto cd = o->interface_constant_declaration()) {
+        ti = cd->interface_type_indication();
+        def = cd->conditional_expression();
+      } else if (auto sd = o->interface_signal_declaration()) {
+        // Nothing the body may assign, and no signal.
+        if (sd->KW_SIGNAL() || sd->mode_view_indication() || sd->KW_BUS() ||
+            (sd->signal_mode() && modeDirection(sd->signal_mode()) != vpiInput))
+          return false;
+        ti = sd->interface_type_indication();
+        def = sd->conditional_expression();
+      } else {
+        return false;
+      }
+      if (ti == nullptr || ti->subtype_indication() == nullptr) return false;
+      for (VP::IdentifierContext* id : interfaceIds(ie))
+        out.push_back({idOf(id), ti->subtype_indication(), def});
+    }
+    return true;
+  }
+
+  // Declares `name` with the value `v` in the region `fs` of a call.
+  static void addLocal(VScope& fs, const std::string& name, Val v) {
+    Sym sy;
+    sy.kind = Sym::Object;
+    sy.hasValue = v.kind == Val::Int;
+    sy.value = v.i;
+    sy.val = std::make_shared<Val>(std::move(v));
+    fs.syms.erase(name);
+    fs.add(name, sy);
+  }
+
+  // name(args) -- or name(extra) -- of a function: one of an ieee package,
+  // computed as the package defines it, or a pure function of the design,
+  // whose body is interpreted.
+  bool valCall(const std::string& name, const std::vector<Sym>* syms,
+               bool simpleName,
+               const std::vector<VP::Association_elementContext*>& args,
+               const Val* extra, VScope& sc, Val& out) {
+    if (syms == nullptr || m_valDepth > kMaxValDepth) return false;
+    ValEnter enter(*this);
+    const size_t nargs = extra ? 1 : args.size();
+    {
+      std::set<std::string> pkgs;
+      if (ieeeDeclares(name, syms, simpleName, sc, pkgs)) {
+        std::vector<Val> vals;
+        if (extra) vals.push_back(*extra);
+        for (VP::Association_elementContext* ae : args) {
+          Val v;
+          if (extra || ae->formal_part() ||
+              !valActual(ae->actual_part(), sc, nullptr, v))
+            return false;
+          vals.push_back(std::move(v));
+        }
+        bool known = false;
+        if (valNative(name, pkgs, vals, sc, out, known)) return true;
+        if (known) return false;
+      }
+    }
+    // The one function of that name the actuals fit, visible here.
     std::vector<const std::vector<Sym>*> sets{syms};
     if (simpleName)
       for (const std::vector<Sym>* set : sc.findVisible(name))
@@ -4146,15 +6500,23 @@ class VhdlUhdmBuilder::Impl {
     const Sym* callee = nullptr;
     for (const std::vector<Sym>* set : sets)
       for (const Sym& cand : *set) {
-        if (cand.kind != Sym::Subprogram ||
-            cand.formalNames.size() != args.size())
+        if (cand.kind != Sym::Subprogram || !cand.isFunction ||
+            cand.formalNames.size() < nargs)
           continue;
+        if (cand.formalNames.size() > nargs) {
+          // The formals left without an actual need a default.
+          std::vector<EvalFormal> fl;
+          if (!evalFormals(cand.formals, fl) ||
+              fl.size() != cand.formalNames.size())
+            continue;
+          size_t defaults = 0;
+          for (const EvalFormal& f : fl) defaults += f.def != nullptr;
+          if (defaults < fl.size() - nargs) continue;
+        }
         if (callee != nullptr && callee->obj != cand.obj) return false;
         callee = &cand;
       }
-    if (callee == nullptr || !callee->isFunction || callee->obj == nullptr ||
-        !callee->hasSignature)
-      return false;
+    if (callee == nullptr || callee->obj == nullptr) return false;
     const function* fn = any_cast<const function*>(callee->obj);
     if (fn == nullptr || !fn->VhpiIsPureP()) return false;
     auto bit = m_funcBodies.find(callee->obj);
@@ -4164,113 +6526,196 @@ class VhdlUhdmBuilder::Impl {
     bool declares = false;
     if (const std::vector<Sym>* own = fb.decl->own(name))
       for (const Sym& d : *own) declares = declares || d.obj == callee->obj;
-    if (!declares) return false;
-    if (!evalTypeKnown(callee->returnType) ||
-        fb.decl->find(callee->returnType) != nullptr)
+    if (!declares || m_evalDepth >= kMaxEvalDepth) return false;
+    std::vector<EvalFormal> formals;
+    if (!evalFormals(fb.formals, formals) || formals.size() < nargs)
       return false;
-    // The arguments, positional, each a value of its formal's type.
+    // The actuals, by position then by name, each a value of the subtype of
+    // its formal; a formal left without one has its default.
+    std::vector<VP::Association_elementContext*> bound(formals.size(), nullptr);
+    {
+      size_t pos = 0;
+      bool named = false;
+      for (VP::Association_elementContext* ae : args) {
+        if (VP::Formal_partContext* fp = ae->formal_part()) {
+          named = true;
+          if (fp->name().size() != 1) return false;
+          const std::string fname = idOf(fp->name(0));
+          size_t k = 0;
+          while (k < formals.size() && formals[k].name != fname) k++;
+          if (k == formals.size() || bound[k] != nullptr) return false;
+          bound[k] = ae;
+        } else {
+          if (named || pos >= formals.size()) return false;
+          bound[pos++] = ae;
+        }
+      }
+    }
     VScope fs;
     fs.parent = fb.decl;
     fs.fullName = fb.decl->fullName + "." + name;
-    std::map<std::string, std::string> vars;  // variable -> its type
-    for (size_t k = 0; k < args.size(); k++) {
-      const std::string& mark = callee->formalTypes[k];
-      int64_t a;
-      if (args[k]->formal_part() || !evalTypeKnown(mark) ||
-          fb.decl->find(mark) != nullptr ||
-          !evalActualPart(args[k]->actual_part(), sc, a) ||
-          !evalTypeHolds(mark, a))
+    for (size_t k = 0; k < formals.size(); k++) {
+      Val proto, v;
+      if (!protoOf(formals[k].si, *fb.decl, proto)) return false;
+      if (extra && k == 0) {
+        v = *extra;
+      } else if (bound[k] != nullptr) {
+        if (!valActual(bound[k]->actual_part(), sc, &proto, v)) return false;
+      } else if (formals[k].def && formals[k].def->expression().size() == 1) {
+        if (!valExpr(formals[k].def->expression(0), *fb.decl, &proto, v))
+          return false;
+      } else {
         return false;
-      Sym sy;
-      sy.kind = Sym::Object;
-      sy.ts = builtinType(mark);
-      sy.hasValue = true;
-      sy.value = a;
-      fs.add(callee->formalNames[k], sy);
-    }
-    if (fb.formals)
-      for (VP::Interface_elementContext* ie : fb.formals->interface_element()) {
-        // Only constants of mode in: nothing the body may assign.
-        VP::Interface_object_declarationContext* o =
-            ie->interface_declaration()->interface_object_declaration();
-        if (o == nullptr || o->interface_file_declaration() ||
-            o->interface_variable_declaration())
-          return false;
-        if (auto sd = o->interface_signal_declaration();
-            sd && (sd->KW_SIGNAL() || sd->mode_view_indication() ||
-                   (sd->signal_mode() &&
-                    modeDirection(sd->signal_mode()) != vpiInput)))
-          return false;
       }
-    const bool outer = m_evalDepth == 0;
-    if (outer) m_evalSteps = 0;
-    if (m_evalDepth >= kMaxEvalDepth) return false;
+      if (!valAssign(proto, v) || !valComplete(proto)) return false;
+      addLocal(fs, formals[k].name, std::move(proto));
+    }
     m_evalDepth++;
     bool ok = true;
+    std::set<std::string> vars;
     for (VP::Process_declarative_itemContext* it :
          fb.body->process_declarative_item()) {
-      if (!ok) break;
       VP::Process_or_package_declarative_itemContext* pi =
           it->process_or_package_declarative_item();
       VP::Variable_declarationContext* vd =
           pi ? pi->variable_declaration() : nullptr;
       VP::Constant_declarationContext* cd =
           pi ? pi->constant_declaration() : nullptr;
-      if (vd == nullptr && cd == nullptr) {
-        ok = false;
-        break;
-      }
-      const std::string mark = evalMark(
-          vd ? vd->subtype_indication() : cd->subtype_indication(), fs);
+      // Only variables and constants: no file, no type, no subprogram.
+      ok = vd != nullptr || cd != nullptr;
+      if (!ok) break;
       VP::Conditional_expressionContext* init =
           vd ? vd->conditional_expression() : cd->conditional_expression();
-      if (mark.empty() || (vd && vd->KW_SHARED()) ||
-          (init && init->expression().size() != 1) || (cd && !init)) {
-        ok = false;
-        break;
-      }
-      // Without an initial value a variable has the leftmost of its type.
-      int64_t iv = mark == "integer" ? INT32_MIN : mark == "positive" ? 1 : 0;
-      if (init && (!evalExpr(init->expression(0), fs, iv) ||
-                   !evalTypeHolds(mark, iv))) {
-        ok = false;
-        break;
-      }
+      Val proto, v;
+      ok = !(vd && vd->KW_SHARED()) &&
+           !(init && init->expression().size() != 1) && !(cd && !init) &&
+           protoOf(vd ? vd->subtype_indication() : cd->subtype_indication(), fs,
+                   proto) &&
+           (!init || (valExpr(init->expression(0), fs, &proto, v) &&
+                      valAssign(proto, v))) &&
+           valComplete(proto);
+      if (!ok) break;
       for (VP::IdentifierContext* id :
            (vd ? vd->identifier_list() : cd->identifier_list())->identifier()) {
-        Sym sy;
-        sy.kind = Sym::Object;
-        sy.ts = builtinType(mark);
-        sy.hasValue = true;
-        sy.value = iv;
-        fs.syms.erase(idOf(id));
-        fs.add(idOf(id), sy);
+        addLocal(fs, idOf(id), proto);
         if (vd)
-          vars[idOf(id)] = mark;
+          vars.insert(idOf(id));
         else
           vars.erase(idOf(id));
       }
     }
-    int64_t result = 0;
-    ok = ok &&
-         evalStmts(fb.body->sequential_statement(), fs, fs, vars, result) ==
-             EvalFlow::Return &&
-         evalTypeHolds(callee->returnType, result);
+    Val retProto, result;
+    VP::Function_specificationContext* spec =
+        fb.body->subprogram_specification()->function_specification();
+    ok = ok && spec != nullptr &&
+         protoOfName(spec->type_mark()->name(), nullptr, *fb.decl, retProto) &&
+         evalStmts(fb.body->sequential_statement(), fs, fs, vars, retProto,
+                   result) == EvalFlow::Return &&
+         valAssign(retProto, result);
     m_evalDepth--;
-    if (ok) v = result;
+    if (ok) out = std::move(retProto);
     return ok;
   }
 
   enum class EvalFlow { Next, Return, Exit, Continue, Fail };
 
+  // A condition: a boolean value.
+  bool valCond(VP::ExpressionContext* e, VScope& sc, bool& c) {
+    Val v;
+    if (!valExpr(e, sc, nullptr, v) || v.kind != Val::Int || v.et) return false;
+    c = v.i != 0;
+    return true;
+  }
+
+  // target := value in the function whose region is `fs` and whose
+  // variables are `vars`: the whole variable, an element, a slice, an
+  // element of a record.
+  bool valAssignStmt(VP::Simple_variable_assignmentContext* sa, VScope& sc,
+                     VScope& fs, const std::set<std::string>& vars) {
+    VP::NameContext* tn = (sa && sa->target()) ? sa->target()->name() : nullptr;
+    if (tn == nullptr) return false;
+    std::vector<VP::NameContext*> chain;
+    nameChain(tn, chain);
+    if (chain[0]->name_literal() == nullptr ||
+        chain[0]->name_literal()->identifier() == nullptr)
+      return false;
+    const std::string id = idOf(chain[0]->name_literal()->identifier());
+    // The function's own variable, not a loop parameter of that name.
+    for (const VScope* p = &sc; p != &fs; p = p->parent)
+      if (p->own(id)) return false;
+    std::vector<Sym>* own = fs.own(id);
+    if (vars.count(id) == 0 || own == nullptr || !own->front().val)
+      return false;
+    Sym& var = own->front();
+    Val* dst = var.val.get();
+    VRange slice;
+    bool sliced = false;
+    for (size_t i = 1; i < chain.size(); i++) {
+      VP::NameContext* part = chain[i];
+      if (sliced) return false;
+      if (VP::Association_listContext* al = part->association_list()) {
+        const std::vector<VP::Association_elementContext*> els =
+            al->association_element();
+        for (VP::Association_elementContext* ae : els) {
+          Val k;
+          if (ae->formal_part() || dst->kind != Val::Array) return false;
+          if (!valActual(ae->actual_part(), sc, nullptr, k)) {
+            if (els.size() != 1 ||
+                !valActualRange(ae->actual_part(), sc, slice))
+              return false;
+            sliced = true;
+            break;
+          }
+          if (k.kind != Val::Int) return false;
+          const Val* e = valIndex(*dst, k.i);
+          if (e == nullptr) return false;
+          dst = const_cast<Val*>(e);
+        }
+      } else if (VP::Name_slice_partContext* sl = part->name_slice_part()) {
+        if (!valExplicitRange(sl->explicit_range(), sc, slice)) return false;
+        sliced = true;
+      } else if (part->suffix()) {
+        if (dst->kind != Val::Record) return false;
+        const auto it = std::find(dst->names.begin(), dst->names.end(),
+                                  idOf(part->suffix()));
+        if (it == dst->names.end()) return false;
+        dst = &dst->elems[static_cast<size_t>(it - dst->names.begin())];
+      } else {
+        return false;
+      }
+    }
+    Val rhs;
+    if (sliced) {
+      const Val* cur = dst;
+      Val like;
+      if (!valSlice(cur, like, slice) ||
+          !valExpr(sa->expression(), sc, &like, rhs) ||
+          rhs.kind != Val::Array || rhs.elems.size() != like.elems.size())
+        return false;
+      if (like.elems.empty()) return true;
+      Val* first = const_cast<Val*>(valIndex(*dst, slice.l));
+      for (size_t k = 0; k < rhs.elems.size(); k++)
+        if (!valAssign(first[k], rhs.elems[k])) return false;
+      return true;
+    }
+    // The value is computed before any of the target changes.
+    if (!valExpr(sa->expression(), sc, dst, rhs) || !valAssign(*dst, rhs))
+      return false;
+    if (dst == var.val.get() && dst->kind == Val::Int) {
+      var.hasValue = true;
+      var.value = dst->i;
+    }
+    return true;
+  }
+
   // Interprets `stmts` in `sc`, a region nested in the function's own
-  // `fs`, whose variables are `vars`.
+  // `fs`, whose variables are `vars` and whose result is of the subtype of
+  // `retProto`.
   EvalFlow evalStmts(const std::vector<VP::Sequential_statementContext*>& stmts,
-                     VScope& sc, VScope& fs,
-                     const std::map<std::string, std::string>& vars,
-                     int64_t& result) {
+                     VScope& sc, VScope& fs, const std::set<std::string>& vars,
+                     const Val& retProto, Val& result) {
     for (VP::Sequential_statementContext* st : stmts) {
-      if (++m_evalSteps > kMaxEvalSteps) return EvalFlow::Fail;
+      if (!valStep()) return EvalFlow::Fail;
       if (st->null_statement()) continue;
       if (auto rs = st->return_statement()) {
         VP::Conditional_or_unaffected_expressionContext* ce =
@@ -4278,32 +6723,14 @@ class VhdlUhdmBuilder::Impl {
         if (ce == nullptr || ce->expression_or_unaffected().size() != 1 ||
             !ce->condition().empty() ||
             ce->expression_or_unaffected(0)->expression() == nullptr ||
-            !evalExpr(ce->expression_or_unaffected(0)->expression(), sc,
-                      result))
+            !valExpr(ce->expression_or_unaffected(0)->expression(), sc,
+                     &retProto, result))
           return EvalFlow::Fail;
         return EvalFlow::Return;
       }
       if (auto va = st->variable_assignment_statement()) {
-        VP::Simple_variable_assignmentContext* sa =
-            va->simple_variable_assignment();
-        VP::NameContext* tn =
-            (sa && sa->target()) ? sa->target()->name() : nullptr;
-        if (tn == nullptr || tn->name() != nullptr ||
-            tn->name_literal() == nullptr ||
-            tn->name_literal()->identifier() == nullptr)
+        if (!valAssignStmt(va->simple_variable_assignment(), sc, fs, vars))
           return EvalFlow::Fail;
-        const std::string id = idOf(tn->name_literal()->identifier());
-        // The function's own variable, not a loop parameter of that name.
-        for (const VScope* p = &sc; p != &fs; p = p->parent)
-          if (p->own(id)) return EvalFlow::Fail;
-        auto vit = vars.find(id);
-        std::vector<Sym>* own = fs.own(id);
-        int64_t nv;
-        if (vit == vars.end() || own == nullptr ||
-            !evalExpr(sa->expression(), sc, nv) ||
-            !evalTypeHolds(vit->second, nv))
-          return EvalFlow::Fail;
-        own->front().value = nv;
         continue;
       }
       if (auto is = st->if_statement()) {
@@ -4311,18 +6738,60 @@ class VhdlUhdmBuilder::Impl {
         const size_t nseq = is->sequence_of_statements().size();
         size_t taken = nseq;
         for (size_t k = 0; k < nc && taken == nseq; k++) {
-          int64_t c;
-          if (!evalExpr(is->condition(k)->expression(), sc, c))
+          bool c = false;
+          if (!valCond(is->condition(k)->expression(), sc, c))
             return EvalFlow::Fail;
-          if (c != 0) taken = k;
+          if (c) taken = k;
         }
         if (taken == nseq && nseq > nc) taken = nc;  // else
         if (taken < nseq) {
           const EvalFlow f = evalStmts(
               is->sequence_of_statements(taken)->sequential_statement(), sc, fs,
-              vars, result);
+              vars, retProto, result);
           if (f != EvalFlow::Next) return f;
         }
+        continue;
+      }
+      if (auto cs = st->case_statement()) {
+        // The alternative whose choices hold the value of the selector.
+        Val sel;
+        if (!cs->QUESTIONMARK().empty() ||
+            !valExpr(cs->expression(), sc, nullptr, sel))
+          return EvalFlow::Fail;
+        VP::Case_statement_alternativeContext* taken = nullptr;
+        for (VP::Case_statement_alternativeContext* alt :
+             cs->case_statement_alternative()) {
+          for (VP::ChoiceContext* ch : alt->choices()->choice()) {
+            if (ch->KW_OTHERS()) {
+              taken = alt;
+              break;
+            }
+            Val c;
+            bool isValue = false;
+            if (!valChoice(ch, sc, &sel, c, isValue)) return EvalFlow::Fail;
+            if (isValue) {
+              bool eq = false;
+              if (!valEqual(sel, c, eq)) return EvalFlow::Fail;
+              if (eq) taken = alt;
+            } else {
+              VRange d;
+              int64_t pos = 0;
+              if (!valDiscreteRange(ch->discrete_range(), sc, d) ||
+                  !valPos(sel, nullptr, pos) || sel.kind != Val::Int)
+                return EvalFlow::Fail;
+              if (d.length() > 0 && pos >= std::min(d.l, d.r) &&
+                  pos <= std::max(d.l, d.r))
+                taken = alt;
+            }
+            if (taken) break;
+          }
+          if (taken) break;
+        }
+        if (taken == nullptr) return EvalFlow::Fail;
+        const EvalFlow f =
+            evalStmts(taken->sequence_of_statements()->sequential_statement(),
+                      sc, fs, vars, retProto, result);
+        if (f != EvalFlow::Next) return f;
         continue;
       }
       if (auto ls = st->loop_statement()) {
@@ -4332,41 +6801,31 @@ class VhdlUhdmBuilder::Impl {
         if (scheme && scheme->parameter_specification()) {
           VP::Parameter_specificationContext* ps =
               scheme->parameter_specification();
-          VP::Explicit_rangeContext* er =
-              ps->discrete_range()->range()
-                  ? ps->discrete_range()->range()->explicit_range()
-                  : nullptr;
-          int64_t l, r;
-          if (er == nullptr || !evalSimple(er->simple_expression(0), sc, l) ||
-              !evalSimple(er->simple_expression(1), sc, r))
+          VRange d;
+          if (!valDiscreteRange(ps->discrete_range(), sc, d))
             return EvalFlow::Fail;
-          const bool down = er->direction()->KW_DOWNTO() != nullptr;
-          for (int64_t i = l; down ? i >= r : i <= r; down ? i-- : i++) {
-            if (++m_evalSteps > kMaxEvalSteps) return EvalFlow::Fail;
+          for (int64_t i = d.l; d.down ? i >= d.r : i <= d.r;
+               d.down ? i-- : i++) {
+            if (!valStep()) return EvalFlow::Fail;
             VScope lsc;
             lsc.parent = &sc;
             lsc.fullName = sc.fullName;
-            Sym sy;
-            sy.kind = Sym::Object;
-            sy.ts = builtinType("integer");
-            sy.hasValue = true;
-            sy.value = i;
-            lsc.add(idOf(ps->identifier()), sy);
-            const EvalFlow f = evalStmts(body, lsc, fs, vars, result);
+            addLocal(lsc, idOf(ps->identifier()), vInt(i));
+            const EvalFlow f = evalStmts(body, lsc, fs, vars, retProto, result);
             if (f == EvalFlow::Exit) break;
             if (f == EvalFlow::Return || f == EvalFlow::Fail) return f;
           }
           continue;
         }
         for (;;) {
-          if (++m_evalSteps > kMaxEvalSteps) return EvalFlow::Fail;
+          if (!valStep()) return EvalFlow::Fail;
           if (scheme) {
-            int64_t c;
-            if (!evalExpr(scheme->condition()->expression(), sc, c))
+            bool c = false;
+            if (!valCond(scheme->condition()->expression(), sc, c))
               return EvalFlow::Fail;
-            if (c == 0) break;
+            if (!c) break;
           }
-          const EvalFlow f = evalStmts(body, sc, fs, vars, result);
+          const EvalFlow f = evalStmts(body, sc, fs, vars, retProto, result);
           if (f == EvalFlow::Exit) break;
           if (f == EvalFlow::Return || f == EvalFlow::Fail) return f;
         }
@@ -4380,19 +6839,29 @@ class VhdlUhdmBuilder::Impl {
         if (st->exit_statement() ? st->exit_statement()->label() != nullptr
                                  : st->next_statement()->label() != nullptr)
           return EvalFlow::Fail;
-        int64_t c = 1;
-        if (when && !evalExpr(when->expression(), sc, c)) return EvalFlow::Fail;
-        if (c != 0)
+        bool c = true;
+        if (when && !valCond(when->expression(), sc, c)) return EvalFlow::Fail;
+        if (c)
           return st->exit_statement() ? EvalFlow::Exit : EvalFlow::Continue;
         continue;
       }
       if (auto as = st->assertion_statement()) {
         // An assertion that holds does nothing; one that fails may stop
         // the elaboration, which is not a value.
-        int64_t c;
-        if (!evalExpr(as->assertion()->condition()->expression(), sc, c) ||
-            c == 0)
+        bool c = false;
+        if (!valCond(as->assertion()->condition()->expression(), sc, c) || !c)
           return EvalFlow::Fail;
+        continue;
+      }
+      if (auto rp = st->report_statement()) {
+        // A report computes nothing; one of severity error or failure may
+        // stop the elaboration.
+        if (rp->expression().size() > 1) {
+          Val sev;
+          if (!valExpr(rp->expression(1), sc, nullptr, sev) ||
+              sev.kind != Val::Int || sev.i > 1)
+            return EvalFlow::Fail;
+        }
         continue;
       }
       return EvalFlow::Fail;
@@ -5905,12 +8374,61 @@ class VhdlUhdmBuilder::Impl {
         c);
   }
 
+  // A constant of an unconstrained array type whose value is computed
+  // (`constant table : table_t := fill(N);`) has the bounds of that value
+  // (LRM 6.4.2.2): table'range and table'length then fold.  A literal or a
+  // positional aggregate is left to constrainedByValue.
+  typespec* constrainedByComputed(typespec* ts, VP::ExpressionContext* e,
+                                  Ctx* c, VScope& sc,
+                                  std::shared_ptr<ValCell>& cell) {
+    if (ts == nullptr || e == nullptr) return ts;
+    if (const VectorOfrange* rs = rangesOf(ts); rs && !rs->empty()) return ts;
+    const array_typespec* at = any_cast<const array_typespec*>(ts);
+    if (!unconstrainedVector(ts) &&
+        (at == nullptr || !at->VhpiIsUnconstrainedP()))
+      return ts;
+    if (VP::Simple_expressionContext* se = e->simple_expression();
+        se && se->primary().size() == 1 && !se->DOUBLESTAR()) {
+      if (se->primary(0)->aggregate() || se->primary(0)->BIT_STRING_LITERAL())
+        return ts;
+      VP::NameContext* n = bareName(e);
+      if (n && n->name() == nullptr && n->name_literal() &&
+          n->name_literal()->identifier() == nullptr)
+        return ts;
+    }
+    Val proto, v;
+    if (!protoFromTs(ts, proto) || !valExpr(e, sc, &proto, v) ||
+        !valAssign(proto, v) || !valComplete(proto))
+      return ts;
+    const size_t nd =
+        (at && at->Index_typespecs()) ? at->Index_typespecs()->size() : 1;
+    std::vector<range*> ranges;
+    const Val* a = &proto;
+    for (size_t k = 0; k < nd; k++) {
+      // (Two folded bounds do not tell the direction of a null range.)
+      if (a->kind != Val::Array || !a->bounded || a->elems.empty()) return ts;
+      ranges.push_back(
+          makeRange(intConst(a->left, c), intConst(a->right(), c), c));
+      a = &a->elems.front();
+    }
+    typespec* constrained = constrain(ts, ranges, c);
+    if (constrained != ts) {
+      cell = std::make_shared<ValCell>();
+      cell->epoch = m_valEpoch;
+      cell->ok = true;
+      cell->v = std::move(proto);
+    }
+    return constrained;
+  }
+
   parameter* makeParameter(const std::string& name, typespec* ts,
                            VP::Conditional_expressionContext* init,
                            const GenericActual* actual, bool local, Ctx* c,
                            VScope& sc, scope* target, expr* value = nullptr) {
+    std::shared_ptr<ValCell> computed;
     if (actual == nullptr && init && init->expression().size() == 1) {
       ts = constrainedByValue(ts, init->expression(0), c);
+      ts = constrainedByComputed(ts, init->expression(0), c, sc, computed);
     } else if (actual && actual->init) {
       // A generic of an unconstrained type has the bounds of its actual
       // (LRM 6.5.6.2): those of an object of the type, or the ones a string
@@ -5955,7 +8473,7 @@ class VhdlUhdmBuilder::Impl {
     } else if (init) {
       int64_t v;
       if (init->expression().size() == 1 &&
-          evalExpr(init->expression(0), sc, v)) {
+          evalStatic(init->expression(0), sc, v)) {
         sy.hasValue = true;
         sy.value = v;
         rhs = intConst(v, init);
@@ -5964,6 +8482,7 @@ class VhdlUhdmBuilder::Impl {
           sy.hasStr = evalString(init->expression(0), sc, sy.str);
           sy.init = init->expression(0);
           sy.initScope = &sc;
+          sy.cell = computed;
         }
         rhs = buildConditionalExpr(init, sc);
       }
@@ -6327,7 +8846,7 @@ class VhdlUhdmBuilder::Impl {
         break;
       case GenericKind::Constant:
         if (ad->expression() && ae->actual_part()->name() == nullptr &&
-            evalExpr(ad->expression(), sc, ga.value))
+            evalStatic(ad->expression(), sc, ga.value))
           ga.hasValue = true;
         else {
           if (ad->expression() && ae->actual_part()->name() == nullptr)
@@ -6792,8 +9311,10 @@ class VhdlUhdmBuilder::Impl {
         fs.add(idOf(rid), sy);
       }
     }
-    if (body && inst == nullptr && isFunction)
+    if (body && inst == nullptr && isFunction) {
       m_funcBodies[tf] = {body, formals, &sc};
+      m_valEpoch++;
+    }
     if (body)
       buildSubprogramBody(tf, body, fs);
     else if (inst)
@@ -6879,12 +9400,17 @@ class VhdlUhdmBuilder::Impl {
         if (pa->Lhs() != p || pa->Rhs() != nullptr) continue;
         expr* rhs = nullptr;
         int64_t v;
+        m_valEpoch++;
         if (init->expression().size() == 1 &&
-            evalExpr(init->expression(0), sc, v)) {
+            evalStatic(init->expression(0), sc, v)) {
           sy.hasValue = true;
           sy.value = v;
           rhs = intConst(v, init);
         } else {
+          if (init->expression().size() == 1) {
+            sy.init = init->expression(0);
+            sy.initScope = &sc;
+          }
           rhs = buildConditionalExpr(init, sc);
         }
         if (rhs) {
@@ -9286,7 +11812,7 @@ class VhdlUhdmBuilder::Impl {
       VP::Generate_statement_bodyContext* chosen = nullptr;
       for (size_t k = 0; k < ig->condition().size(); k++) {
         int64_t v;
-        if (!evalExpr(ig->condition(k)->expression(), sc, v)) {
+        if (!evalStatic(ig->condition(k)->expression(), sc, v)) {
           undecidable(ig->condition(k));
           return;
         }
@@ -9307,8 +11833,8 @@ class VhdlUhdmBuilder::Impl {
     if (VP::Case_generate_statementContext* cg = g->case_generate_statement()) {
       int64_t v = 0;
       std::string str;
-      const bool isInt = evalExpr(cg->expression(), sc, v);
-      if (!isInt && !evalString(cg->expression(), sc, str)) {
+      const bool isInt = evalStatic(cg->expression(), sc, v);
+      if (!isInt && !evalStaticString(cg->expression(), sc, str)) {
         undecidable(cg);
         return;
       }
@@ -11203,7 +13729,7 @@ class VhdlUhdmBuilder::Impl {
             continue;
           }
           if (ad->expression() && ae->actual_part()->name() == nullptr &&
-              evalExpr(ad->expression(), sc, ga.value)) {
+              evalStatic(ad->expression(), sc, ga.value)) {
             ga.hasValue = true;
           } else {
             ga.ex = buildActual(ae->actual_part(), sc);
