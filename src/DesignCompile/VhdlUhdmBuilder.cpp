@@ -7490,6 +7490,37 @@ class VhdlUhdmBuilder::Impl {
     return r;
   }
 
+  // The result type the context of an expression requires (LRM 12.5): an
+  // assignment's target, a return statement's function, a qualified
+  // expression's type mark.  It tells apart the overloads of a call that
+  // differ only in their result type, and is read by the call that is the
+  // whole expression -- the same tokens -- and by nothing inside it.
+  struct WantedResult {
+    const antlr4::Token* start = nullptr;
+    const antlr4::Token* stop = nullptr;
+    std::string family;
+  };
+  WantedResult m_wanted;
+
+  // `x` built where a value of type family `family` is required.
+  expr* buildExprAs(VP::ExpressionContext* x, const std::string& family,
+                    VScope& sc) {
+    if (x == nullptr || family.empty() || family.front() == '#')
+      return buildExpr(x, sc);
+    const WantedResult saved = m_wanted;
+    m_wanted = {x->getStart(), x->getStop(), family};
+    expr* r = buildExpr(x, sc);
+    m_wanted = saved;
+    return r;
+  }
+
+  // The result type family required of the call written `c`, else "".
+  std::string wantedResultOf(const Ctx* c) const {
+    if (c && m_wanted.start == c->getStart() && m_wanted.stop == c->getStop())
+      return m_wanted.family;
+    return "";
+  }
+
   expr* buildExpr(VP::ExpressionContext* e, VScope& sc) {
     if (e == nullptr) return nullptr;
     if (e->COND_OP()) {
@@ -7677,7 +7708,16 @@ class VhdlUhdmBuilder::Impl {
     typespec* ts = resolveType(q->type_mark()->name(), sc);
     op->Typespec(refTs(ts, op));
     m_aggIndexType = indexTypeOf(ts);
+    // t'(x): x is of type t.
+    const WantedResult saved = m_wanted;
+    if (const std::vector<VP::Element_associationContext*> els =
+            q->aggregate()->element_association();
+        els.size() == 1 && els[0]->choices() == nullptr)
+      m_wanted = {els[0]->expression()->getStart(),
+                  els[0]->expression()->getStop(),
+                  family(typeMarkName(q->type_mark()->name()))};
     addOperand(op, buildAggregate(q->aggregate(), sc));
+    m_wanted = saved;
     m_aggIndexType = nullptr;
     return op;
   }
@@ -8145,9 +8185,15 @@ class VhdlUhdmBuilder::Impl {
   // calling the package's `from_slv(x, w)` was bound to itself, and its
   // evaluation recursed until the stack ran out (nvc's issue1171).  A
   // selected name (pkg.f) keeps the candidates of its own package.
+  // `wanted`, when the context requires a result type (wantedResultOf):
+  // of the overloads the actuals fit, the first that returns that type.  A
+  // package's `pop(q : queue_t) return msg_t` calling `pop(q)` for an
+  // integer is otherwise bound to itself (VUnit com_types_pkg), and the
+  // evaluation of that recursion ran out of memory.
   const Sym* pickSubprogram(const std::vector<Sym>* syms,
                             const std::vector<Actual>& actuals,
-                            const std::string& name, const VScope& sc) {
+                            const std::string& name, const VScope& sc,
+                            const std::string& wanted = "") {
     if (syms == nullptr) return nullptr;
     std::vector<const std::vector<Sym>*> sets{syms};
     if (syms == sc.findAll(name))
@@ -8158,15 +8204,23 @@ class VhdlUhdmBuilder::Impl {
     for (const Actual& a : actuals) actualTypes.push_back(exprFamily(a.x));
     const Sym* first = nullptr;
     const Sym* byArity = nullptr;
+    const Sym* fitting = nullptr;
     for (const std::vector<Sym>* set : sets) {
       for (const Sym& sy : *set) {
         if (sy.kind != Sym::Subprogram) continue;
         if (first == nullptr) first = &sy;
         if (sy.formalNames.size() != actuals.size()) continue;
-        if (fits(sy, actuals, actualTypes)) return &sy;
+        if (fits(sy, actuals, actualTypes)) {
+          if (wanted.empty() ||
+              (sy.isFunction && family(sy.returnType) == wanted))
+            return &sy;
+          if (fitting == nullptr) fitting = &sy;
+          continue;
+        }
         if (byArity == nullptr) byArity = &sy;
       }
     }
+    if (fitting) return fitting;
     return byArity ? byArity : first;
   }
 
@@ -8264,6 +8318,16 @@ class VhdlUhdmBuilder::Impl {
           return tsFamily(typeOf(pm->Typespec()));
         if (const expr* e = any_cast<const expr*>(a))
           return tsFamily(typeOf(e->Typespec()));
+        if (const typespec_member* m = any_cast<const typespec_member*>(a))
+          return tsFamily(typeOf(m->Typespec()));
+        return "";
+      }
+      case uhdmhier_path: {
+        // r.f: the type of its last element.
+        const hier_path* hp = static_cast<const hier_path*>(x);
+        if (const typespec* t = typeOf(hp->Typespec())) return tsFamily(t);
+        if (hp->Path_elems() && !hp->Path_elems()->empty())
+          return exprFamily(hp->Path_elems()->back());
         return "";
       }
       case uhdmfunc_call: {
@@ -8345,8 +8409,9 @@ class VhdlUhdmBuilder::Impl {
                   bool exact = false) {
     func_call* fc = loc(s.MakeFunc_call(), c);
     fc->VpiName(name);
+    const std::string wanted = wantedResultOf(c);
     const std::vector<Actual> actuals = buildActuals(al, sc, fc);
-    const Sym* sy = pickSubprogram(syms, actuals, name, sc);
+    const Sym* sy = pickSubprogram(syms, actuals, name, sc, wanted);
     if (exact && sy) {
       std::vector<std::string> types;
       types.reserve(actuals.size());
@@ -10635,10 +10700,18 @@ class VhdlUhdmBuilder::Impl {
       buildProcessDeclItem(it, fs, tf);
     begin* b = loc(s.MakeBegin(), body);
     b->VpiFullName(fs.fullName);
+    // What its return statements require of their values.
+    const std::string savedReturn = m_returnFamily;
+    m_returnFamily.clear();
+    if (const function* f = any_cast<const function*>(tf); f && f->Return())
+      m_returnFamily = tsFamily(typeOf(f->Return()->Typespec()));
     b->Stmts(buildStmtList(body->sequential_statement(), fs, b));
+    m_returnFamily = savedReturn;
     b->VpiParent(tf);
     tf->Stmt(b);
   }
+  // The result type family of the function whose body is being built.
+  std::string m_returnFamily;
 
   // `inst`: the instantiation of a generic subprogram this builds, from
   // the generic's specification and body in the scope that declares it.
@@ -11502,6 +11575,7 @@ class VhdlUhdmBuilder::Impl {
     if (syms == nullptr && chain.size() == 1 && ad->signature() == nullptr) {
       // A predefined type under another name.
       if (typespec* bts = builtinType(id)) {
+        m_subtypeFamily[name] = family(id);
         Sym sy;
         sy.kind = Sym::Type;
         sy.ts = bts;
@@ -11661,6 +11735,7 @@ class VhdlUhdmBuilder::Impl {
     const Sym& t = syms->front();
     if (t.kind != Sym::Object) {
       // A type, subprograms or a literal under another name.
+      if (t.kind == Sym::Type) m_subtypeFamily[name] = family(id);
       const std::vector<Sym> copy = *syms;
       for (const Sym& sy : copy) sc.add(name, sy);
       return;
@@ -12148,9 +12223,11 @@ class VhdlUhdmBuilder::Impl {
 
   any* buildVariableAssign(VP::Variable_assignment_statementContext* va,
                            VScope& sc) {
-    if (auto sv = va->simple_variable_assignment())
-      return assign(buildTarget(sv->target(), sc),
-                    buildExpr(sv->expression(), sc), true, sv);
+    if (auto sv = va->simple_variable_assignment()) {
+      expr* lhs = buildTarget(sv->target(), sc);
+      return assign(lhs, buildExprAs(sv->expression(), exprFamily(lhs), sc),
+                    true, sv);
+    }
     if (auto cv = va->conditional_variable_assignment()) {
       VP::Conditional_expressionsContext* ce = cv->conditional_expressions();
       std::vector<expr*> conds;
@@ -12490,7 +12567,8 @@ class VhdlUhdmBuilder::Impl {
             conds.push_back(buildExpr(ce->condition(k)->expression(), sc));
             return_stmt* rk = k == 0 ? r : loc(s.MakeReturn_stmt(), rs);
             expr* value =
-                buildExpr(ce->expression_or_unaffected(k)->expression(), sc);
+                buildExprAs(ce->expression_or_unaffected(k)->expression(),
+                            m_returnFamily, sc);
             value->VpiParent(rk);
             rk->VpiCondition(value);
             bodies.push_back(rk);
@@ -12498,12 +12576,14 @@ class VhdlUhdmBuilder::Impl {
           return ifChain(conds, bodies, nullptr, rs);
         }
         expr* result =
-            buildExpr(ce->expression_or_unaffected().back()->expression(), sc);
+            buildExprAs(ce->expression_or_unaffected().back()->expression(),
+                        m_returnFamily, sc);
         for (int k = (int)ce->condition().size() - 1; k >= 0; k--) {
           operation* op = makeOp(vpiConditionOp, ce);
           addOperand(op, buildExpr(ce->condition(k)->expression(), sc));
-          addOperand(
-              op, buildExpr(ce->expression_or_unaffected(k)->expression(), sc));
+          addOperand(op,
+                     buildExprAs(ce->expression_or_unaffected(k)->expression(),
+                                 m_returnFamily, sc));
           addOperand(op, result);
           result = op;
         }

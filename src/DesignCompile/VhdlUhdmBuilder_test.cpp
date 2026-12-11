@@ -12726,4 +12726,98 @@ end architecture;
   EXPECT_EQ(d.errors(), 1);
 }
 
+// Overloads that differ only in their result type (LRM 12.5): the context
+// picks one -- an assignment's target, a qualified expression's type mark
+// (here an alias of integer), a return statement's function.  The calls
+// of pop(queue) in p's own pop(queue) return msg_t were bound to that
+// function itself, a recursion the source does not have, whose evaluation
+// overflowed the stack (and ran VUnit's com_types_pkg out of memory).
+TEST(VhdlUhdmBuilder, OverloadByResultType) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package q is
+  type queue_t is record
+    h : natural;
+  end record;
+  alias val_t is integer;
+  impure function pop(queue : queue_t) return integer;
+  impure function pop(queue : queue_t) return character;
+end package;
+package body q is
+  impure function pop(queue : queue_t) return integer is
+  begin
+    return queue.h;
+  end function;
+  impure function pop(queue : queue_t) return character is
+  begin
+    return 'a';
+  end function;
+end package body;
+use work.q.all;
+package p is
+  type status_t is (ok, bad);
+  type msg_t is record
+    id     : natural;
+    status : status_t;
+  end record;
+  impure function pop(queue : queue_t) return msg_t;
+  impure function first(queue : queue_t) return character;
+end package;
+package body p is
+  impure function pop(queue : queue_t) return msg_t is
+    variable ret_val : msg_t;
+  begin
+    ret_val.id := pop(queue);
+    ret_val.status := status_t'val(val_t'(pop(queue)));
+    return ret_val;
+  end function;
+  impure function first(queue : queue_t) return character is
+  begin
+    return pop(queue);
+  end function;
+end package body;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const package* p = findNamed<package>(d.get()->AllPackages(), "p");
+  ASSERT_NE(p, nullptr);
+  ASSERT_NE(p->Task_funcs(), nullptr);
+  // The result type of the function each call of pop is bound to, by the
+  // function that makes the call.
+  class Pops : public UhdmListener {
+   public:
+    explicit Pops(const task_func* caller) : m_caller(caller) {}
+    const std::vector<std::string>& results() const { return m_results; }
+    void enterFunc_call(const func_call* c) override {
+      if (c->VpiName() != "pop" || !m_seen.insert(c).second) return;
+      // Not the calls of a callee the walk reaches through the binding.
+      const any* in = c->VpiParent();
+      while (in && any_cast<const task_func*>(in) == nullptr)
+        in = in->VpiParent();
+      if (in != m_caller) return;
+      const function* f = c->Function();
+      const package* owner =
+          f ? any_cast<const package*>(f->VpiParent()) : nullptr;
+      const typespec* ts = f && f->Return() && f->Return()->Typespec()
+                               ? f->Return()->Typespec()->Actual_typespec()
+                               : nullptr;
+      m_results.push_back(StrCat(owner ? owner->VpiName() : "?", ".",
+                                 ts ? ts->VpiName() : "?"));
+    }
+
+   private:
+    const task_func* m_caller;
+    std::vector<std::string> m_results;
+    std::set<const func_call*> m_seen;
+  };
+  std::map<std::string, std::vector<std::string>> byCaller;
+  for (task_func* tf : *p->Task_funcs()) {
+    Pops pops(tf);
+    pops.listenAny(tf);
+    byCaller[std::string(tf->VpiName())] = pops.results();
+  }
+  EXPECT_EQ(byCaller["pop"],
+            (std::vector<std::string>{"q.integer", "q.integer"}));
+  EXPECT_EQ(byCaller["first"], std::vector<std::string>{"q.character"});
+}
+
 }  // namespace SURELOG
