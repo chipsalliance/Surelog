@@ -93,14 +93,27 @@ class Source:
     self.completes = set()
     for rx in COMPLETES:
       self.completes.update(m.group(2) for m in rx.finditer(text))
+    libraries = set(re.findall(r'\blibrary\s+' + ID, text))
     self.needs = set()
+    # The units named through a library other than work: the library is
+    # built from other directories of the test (use poc.vectors.all).
+    self.far_needs = set()
     for rx in NEEDS:
       for m in rx.finditer(text):
         groups = [g for g in m.groups() if g is not None]
         if len(groups) == 2 and groups[0] in LIBRARIES:
           continue
+        if rx is NEEDS[0] and groups[-1] == 'all':
+          # use pkg.all: a package made visible by `use work.all`; not
+          # use lib.all.
+          if groups[0] not in libraries:
+            self.needs.add(groups[0])
+          continue
         self.needs.add(groups[-1])
+        if rx is NEEDS[0] and groups[0] != 'work':
+          self.far_needs.add(groups[-1])
     self.needs -= self.declares
+    self.far_needs -= self.declares
 
 
 def closeness(a, b):
@@ -160,8 +173,26 @@ def latest_before(name, providers, groups):
   return best
 
 
+def nearest(cur, files):
+  """Of `files`, those of the directory closest to the one of `cur`."""
+  here = os.path.dirname(cur)
+
+  def distance(f):
+    rel = os.path.relpath(os.path.dirname(f) or '.', here or '.')
+    return (rel.count('..'), len(rel.split(os.sep)))
+
+  best = min(distance(f) for f in files)
+  return [f for f in files if distance(f) == best]
+
+
 def companions(name, sources, groups):
-  """The files of the directory to compile before `name`, in order."""
+  """The files to compile before `name`, in order.
+
+  `sources` holds the files of the directory by name and, by their relative
+  path, those of the other directories of the test.  A file of another
+  directory is taken only for a unit named through a library other than
+  work, and for what such a file needs in turn.
+  """
   chosen = []
   seen = {name}
   declared = set(sources[name].declares)
@@ -173,14 +204,24 @@ def companions(name, sources, groups):
     declared.update(sources[f].declares)
     todo.append(f)
 
+  def candidates(cur, unit, table, far):
+    found = [f for f in sorted(sources)
+             if f not in seen and unit in table(sources[f])]
+    local = [f for f in found
+             if os.path.dirname(f) == os.path.dirname(cur)]
+    if local or not far or not found:
+      return local
+    return nearest(cur, found)
+
   while todo and len(chosen) < MAX_FILES:
     cur = todo.pop(0)
+    remote = os.path.dirname(cur) != ''
     # The bodies and architectures of the units this file declares, from
     # files that declare nothing this entry already has.
     for unit in sorted(sources[cur].declares):
-      completers = [f for f in sorted(sources)
-                    if f not in seen and unit in sources[f].completes and
-                    not sources[f].declares & declared]
+      completers = [f for f in candidates(cur, unit, lambda x: x.completes,
+                                          False)
+                    if not sources[f].declares & declared]
       pick = latest_before(name, completers, groups)
       for f in ([pick] if pick else completers):
         if f not in seen:
@@ -188,21 +229,49 @@ def companions(name, sources, groups):
     for unit in sorted(sources[cur].needs):
       if unit in declared:
         continue
-      providers = sorted(f for f in sources
-                         if f not in seen and unit in sources[f].declares)
+      providers = candidates(cur, unit, lambda x: x.declares,
+                             remote or unit in sources[cur].far_needs)
       if providers:
         take(latest_before(name, providers, groups) or
              max(providers, key=lambda f: closeness(f, name)))
   return chosen[:MAX_FILES]
 
 
+def test_root(top, dirpath):
+  """The directory of one test: the first level below `top`."""
+  rel = os.path.relpath(dirpath, top)
+  if rel == '.':
+    return dirpath
+  return os.path.join(top, rel.split(os.sep)[0])
+
+
 def entries(top, order):
+  parsed = {}  # every VHDL file below top, by path
+
+  def source(path):
+    if path not in parsed:
+      parsed[path] = Source(path)
+    return parsed[path]
+
+  roots = {}  # the VHDL files of each test
+
+  def files_of(root):
+    if root not in roots:
+      roots[root] = [os.path.join(d, n) for d, _, fs in os.walk(root)
+                     for n in fs if os.path.splitext(n)[1].lower() in VHDL]
+    return roots[root]
+
   for dirpath, dirnames, filenames in os.walk(top):
     dirnames.sort()
     names = set(filenames)
     vhdl = sorted(n for n in filenames
                   if os.path.splitext(n)[1].lower() in VHDL)
-    sources = {n: Source(os.path.join(dirpath, n)) for n in vhdl}
+    sources = {n: source(os.path.join(dirpath, n)) for n in vhdl}
+    if any(sources[n].far_needs for n in vhdl):
+      for path in files_of(test_root(top, dirpath)):
+        if os.path.dirname(path) != dirpath:
+          rel = os.path.relpath(path, dirpath).replace(os.sep, '/')
+          sources[rel] = source(path)
     for name in vhdl:
       stem = os.path.splitext(name)[0]
       files = companions(name, sources,
