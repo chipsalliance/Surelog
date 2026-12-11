@@ -2976,11 +2976,86 @@ end architecture;
   EXPECT_EQ(insts.def["work@top.u.b.u2"], "work@buf");
 }
 
+TEST(VhdlUhdmBuilder, GenericType) {
+  // generic (type t): the type its actual denotes, on an entity and on a
+  // package; p4.arr_t names a type of a package that is not used.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package gp is
+  generic (type elem_t; n : natural := 2);
+  type arr_t is array (0 to n - 1) of elem_t;
+  function first (a : arr_t) return elem_t;
+end package;
+package body gp is
+  function first (a : arr_t) return elem_t is
+  begin
+    return a(0);
+  end function;
+end package body;
+entity dly is
+  generic (type t);
+  port (clk : in bit; d : in t; q : out t);
+end entity;
+architecture rtl of dly is
+  signal r : t;
+begin
+  process (clk)
+  begin
+    if rising_edge(clk) then
+      r <= d;
+      q <= r;
+    end if;
+  end process;
+end architecture;
+entity top is
+  port (clk : in bit; a : in bit_vector(7 downto 0); b : in bit;
+        qa : out bit_vector(7 downto 0); qb : out bit;
+        f : out bit_vector(3 downto 0));
+end entity;
+architecture rtl of top is
+  package p4 is new work.gp generic map (elem_t => bit_vector(3 downto 0), n => 2);
+  signal v : p4.arr_t;
+begin
+  u1 : entity work.dly generic map (t => bit_vector(7 downto 0)) port map (clk, a, qa);
+  u2 : entity work.dly generic map (t => bit) port map (clk, b, qb);
+  v(0) <= a(3 downto 0);
+  v(1) <= a(7 downto 4);
+  f <= p4.first(v);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  struct Widths : public UhdmListener {
+    std::map<std::string, uint64_t> bits;
+    void enterLogic_net(const logic_net* n) override {
+      const typespec* ts =
+          n->Typespec() ? n->Typespec()->Actual_typespec() : nullptr;
+      const VectorOfrange* rs = nullptr;
+      if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts))
+        rs = lt->Ranges();
+      else if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts))
+        rs = bt->Ranges();
+      uint64_t w = 1;
+      if (rs && !rs->empty()) {
+        const int64_t l = constValue(rs->at(0)->Left_expr());
+        const int64_t r = constValue(rs->at(0)->Right_expr());
+        w = (l > r ? l - r : r - l) + 1;
+      }
+      bits[std::string(n->VpiFullName())] = w;
+    }
+  } widths;
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1u);
+  widths.listenAny(d.get()->TopModules()->at(0));
+  EXPECT_EQ(widths.bits["work@top.u1.r"], 8u);
+  EXPECT_EQ(widths.bits["work@top.u2.r"], 1u);
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
-  // A type generic is not modelled yet: reported, not dropped silently.
+  // A generic subprogram is not modelled yet: reported, not dropped
+  // silently.
   VhdlDesign d(std::vector<std::string_view>{R"(
 entity e is
-  generic (type T);
+  generic (function f (x : integer) return integer);
 end entity;
 architecture a of e is
 begin
