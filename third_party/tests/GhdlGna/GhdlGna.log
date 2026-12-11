@@ -5264,11 +5264,11 @@ Processing: -cd gna/issue1433 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue144 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
-[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue144/tb.vhdl:9:6: Cannot find a module definition for "work.a(a)".
+[ERR:UH0703] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue144/tb.vhdl:9:6: component name expected: "work.a(a)".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 1
+[  ERROR] : 1
+[WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1440 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb2.vhdl -l tb2.vhdl.log
 [  FATAL] : 0
@@ -5738,12 +5738,11 @@ Processing: -cd gna/issue1622/src -parse -nocache -nobuiltin -nonote -noinfo -el
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd gna/issue1622/tests -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhd -l test.vhd.log
-[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1622/tests/test.vhd:16:24: Cannot find a module definition for "something".
+Processing: -cd gna/issue1622/tests -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../src/test.vhd test.vhd -l test.vhd.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 1
+[WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1623 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhd -l tb.vhd.log
 [  FATAL] : 0
@@ -5782,11 +5781,11 @@ Processing: -cd gna/issue163 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1631 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug.vhdl -l bug.vhdl.log
-[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1631/bug.vhdl:9:11: Cannot find a module definition for "std_logic(1downto0)".
+[ERR:UH0703] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1631/bug.vhdl:9:11: component name expected: "std_logic(1downto0)".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 1
+[  ERROR] : 1
+[WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1631 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug2.vhdl -l bug2.vhdl.log
 [  FATAL] : 0
@@ -6375,11 +6374,11 @@ Processing: -cd gna/issue1820 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1823 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm entity2.vhdl -l entity2.vhdl.log
-[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1823/entity2.vhdl:7:8: Cannot find a module definition for "counter2(atob)".
+[ERR:UH0703] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1823/entity2.vhdl:7:8: component name expected: "counter2(atob)".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 1
+[  ERROR] : 1
+[WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1823 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm entity3.vhdl -l entity3.vhdl.log
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1823/entity3.vhdl:7:8: Cannot find a module definition for "counter2.all".
@@ -6398,14 +6397,14 @@ Processing: -cd gna/issue1823 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [   NOTE] : 0
 Processing: -cd gna/issue1823 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm entity_1.vhdl -l entity_1.vhdl.log
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1823/entity_1.vhdl:7:8: Cannot find a module definition for "work.counter1(rtl)".
-[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1823/entity_1.vhdl:15:8: Cannot find a module definition for "counter2(rtl)".
+[ERR:UH0703] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1823/entity_1.vhdl:15:8: component name expected: "counter2(rtl)".
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1823/entity_1.vhdl:20:8: Cannot find a module definition for "counter3".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1823/entity_1.vhdl:25:8: Unsupported statement "configurationcounter4portmap(clk=>Clock);".
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1823/entity_1.vhdl:32:9: Cannot find a module definition for "work.counter1(rtl)".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
-[WARNING] : 4
+[  ERROR] : 2
+[WARNING] : 3
 [   NOTE] : 0
 Processing: -cd gna/issue1824 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm entity_1.vhdl -l entity_1.vhdl.log
 [  FATAL] : 0
@@ -7891,25 +7890,25 @@ Processing: -cd gna/issue2115 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm aspect01.vhdl -l aspect01.vhdl.log
-[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/aspect01.vhdl:6:66: Cannot find a module definition for "k't".
+[ERR:UH0703] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/aspect01.vhdl:6:66: entity name expected: "k't".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 1
+[  ERROR] : 1
+[WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm aspect02.vhdl -l aspect02.vhdl.log
-[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/aspect02.vhdl:6:4: Cannot find a module definition for "k't".
+[ERR:UH0703] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/aspect02.vhdl:6:4: entity name expected: "k't".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 1
+[  ERROR] : 1
+[WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm aspect03.vhdl -l aspect03.vhdl.log
-[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/aspect03.vhdl:6:66: Cannot find a module definition for "k't".
+[ERR:UH0703] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/aspect03.vhdl:6:66: entity name expected: "k't".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 1
+[  ERROR] : 1
+[WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2116 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm attr26.vhdl attr13.vhdl attr4.vhdl attr1.vhdl -l attr1.vhdl.log
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2116/attr13.vhdl:1:162: Syntax error: mismatched input ')' expecting {KW_TO, KW_DOWNTO}.
@@ -8696,14 +8695,12 @@ Processing: -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map tb2.vhdl tb4.vhdl sram.vhdl -l sram.vhdl.log
+Processing: -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map sram.vhdl -l sram.vhdl.log
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2166/tb2.vhdl:25:24: Unsupported data type "MemoryIDType".
-[ERR:UH0712] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/CoveragePkg.vhd:206:87: Undefined pattern key "binval".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm taggr.vhdl -l taggr.vhdl.log
@@ -8718,23 +8715,20 @@ Processing: -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map tb2.vhdl tb4.vhdl tb.vhdl -l tb.vhdl.log
+Processing: -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map tb.vhdl -l tb.vhdl.log
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2166/tb2.vhdl:25:24: Unsupported data type "MemoryIDType".
-[ERR:UH0712] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/CoveragePkg.vhd:206:87: Undefined pattern key "binval".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map tb4.vhdl tb2.vhdl -l tb2.vhdl.log
+Processing: -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map tb2.vhdl -l tb2.vhdl.log
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
-[ERR:UH0712] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/CoveragePkg.vhd:206:87: Undefined pattern key "binval".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb3.vhdl -l tb3.vhdl.log
@@ -8746,10 +8740,9 @@ Processing: -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 Processing: -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map tb4.vhdl -l tb4.vhdl.log
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
-[ERR:UH0712] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/CoveragePkg.vhd:206:87: Undefined pattern key "binval".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb5.vhdl -l tb5.vhdl.log
@@ -9437,10 +9430,9 @@ Processing: -cd gna/issue2350 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 Processing: -cd gna/issue2353 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map pkg_b.vhdl pkg_a.vhdl atest_tb.vhdl -l atest_tb.vhdl.log
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
-[ERR:UH0712] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/CoveragePkg.vhd:206:87: Undefined pattern key "binval".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2353 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg_a.vhdl -l pkg_a.vhdl.log
@@ -9452,10 +9444,9 @@ Processing: -cd gna/issue2353 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 Processing: -cd gna/issue2353 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map pkg_a.vhdl pkg_b.vhdl -l pkg_b.vhdl.log
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
-[ERR:UH0712] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/CoveragePkg.vhd:206:87: Undefined pattern key "binval".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2353 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
@@ -10003,24 +9994,20 @@ Processing: -cd gna/issue2448 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/vunit/vunit.map".
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/vunit/vunit.map".
-[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2448/debouncer_not_ok_tb.vhdl:78:19: Cannot find a module definition for "test_runner_watchdog(runner,WATCHDOG_TIMEOUT)".
-[ERR:UH0712] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/CoveragePkg.vhd:206:87: Undefined pattern key "binval".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
-[WARNING] : 1
+[  ERROR] : 0
+[WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2448 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map -map ../../../VhdlLibs/vunit/vunit.map debouncer.vhdl debouncer_tb.vhdl -l debouncer_tb.vhdl.log
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/vunit/vunit.map".
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/vunit/vunit.map".
-[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2448/debouncer_tb.vhdl:78:19: Cannot find a module definition for "test_runner_watchdog(runner,WATCHDOG_TIMEOUT)".
-[ERR:UH0712] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/CoveragePkg.vhd:206:87: Undefined pattern key "binval".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
-[WARNING] : 1
+[  ERROR] : 0
+[WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2452 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm foo.vhdl -l foo.vhdl.log
 [  FATAL] : 0
@@ -11288,12 +11275,11 @@ Processing: -cd gna/issue2626/sim -parse -nocache -nobuiltin -nonote -noinfo -el
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd gna/issue2626/sim -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sdcard_sim.vhd tb_sdcard.vhd -l tb_sdcard.vhd.log
-[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2626/sim/tb_sdcard.vhd:66:25: Cannot find a module definition for "work.sdcard_wrapper".
+Processing: -cd gna/issue2626/sim -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sdcard_sim.vhd ../src/SDCard/sdcard_wrapper.vhd ../src/Example_Design/sdcard_cmd_logger.vhd ../src/SDCard/sdcard_ctrl.vhd ../src/SDCard/sdcard_dat.vhd ../src/SDCard/sdcard_globals.vhd ../src/Example_Design/duplicator.vhd ../src/Example_Design/hexifier.vhd ../src/Example_Design/merginator.vhd ../src/SDCard/sdcard_cmd.vhd ../src/Example_Design/serializer.vhd tb_sdcard.vhd -l tb_sdcard.vhd.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 1
+[WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2626/src/Example_Design -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm duplicator.vhd -l duplicator.vhd.log
 [  FATAL] : 0
@@ -11313,12 +11299,11 @@ Processing: -cd gna/issue2626/src/Example_Design -parse -nocache -nobuiltin -non
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd gna/issue2626/src/Example_Design -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm duplicator.vhd hexifier.vhd merginator.vhd serializer.vhd sdcard_cmd_logger.vhd -l sdcard_cmd_logger.vhd.log
-[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2626/src/Example_Design/sdcard_cmd_logger.vhd:75:18: Cannot find a module definition for "work.sdcard_cmd".
+Processing: -cd gna/issue2626/src/Example_Design -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm duplicator.vhd hexifier.vhd merginator.vhd ../SDCard/sdcard_cmd.vhd serializer.vhd ../SDCard/sdcard_globals.vhd sdcard_cmd_logger.vhd -l sdcard_cmd_logger.vhd.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 1
+[WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2626/src/Example_Design -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm serializer.vhd -l serializer.vhd.log
 [  FATAL] : 0
@@ -11350,12 +11335,11 @@ Processing: -cd gna/issue2626/src/SDCard -parse -nocache -nobuiltin -nonote -noi
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd gna/issue2626/src/SDCard -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sdcard_ctrl.vhd sdcard_dat.vhd sdcard_globals.vhd sdcard_wrapper.vhd -l sdcard_wrapper.vhd.log
-[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2626/src/SDCard/sdcard_wrapper.vhd:143:28: Cannot find a module definition for "work.sdcard_cmd_logger".
+Processing: -cd gna/issue2626/src/SDCard -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../Example_Design/sdcard_cmd_logger.vhd sdcard_ctrl.vhd sdcard_dat.vhd sdcard_globals.vhd ../Example_Design/duplicator.vhd ../Example_Design/hexifier.vhd ../Example_Design/merginator.vhd sdcard_cmd.vhd ../Example_Design/serializer.vhd sdcard_wrapper.vhd -l sdcard_wrapper.vhd.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 1
+[WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue263 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mac.vhdl -l mac.vhdl.log
 [  FATAL] : 0
@@ -11649,10 +11633,9 @@ Processing: -cd gna/issue2691 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/vunit/vunit.map".
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2691.colibri.map".
-[ERR:UH0712] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/CoveragePkg.vhd:206:87: Undefined pattern key "binval".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2691 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2691.colibri.map synchro.vhdl synchro_tb1.vhdl -l synchro_tb1.vhdl.log
@@ -12780,10 +12763,9 @@ Processing: -cd gna/issue3014 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 Processing: -cd gna/issue3014 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map tb.vhdl -l tb.vhdl.log
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
-[ERR:UH0712] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/CoveragePkg.vhd:206:87: Undefined pattern key "binval".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3020 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gt.vhdl -l gt.vhdl.log
@@ -15085,19 +15067,17 @@ Processing: -cd gna/issue465 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 Processing: -cd gna/issue467 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map AbstractMmPkg.vhd -l AbstractMmPkg.vhd.log
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
-[ERR:UH0712] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/CoveragePkg.vhd:206:87: Undefined pattern key "binval".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue467 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map AbstractMmPkg.vhd axi_master.vhd -l axi_master.vhd.log
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
-[ERR:UH0712] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/CoveragePkg.vhd:206:87: Undefined pattern key "binval".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue467 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm eu_tb.vhdl -l eu_tb.vhdl.log
@@ -15109,19 +15089,17 @@ Processing: -cd gna/issue467 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 Processing: -cd gna/issue467 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map AbstractMmPkg.vhd testbench.vhdl -l testbench.vhdl.log
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
-[ERR:UH0712] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/CoveragePkg.vhd:206:87: Undefined pattern key "binval".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue467 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map AbstractMmPkg.vhd axi_master.vhd testbench2.vhdl -l testbench2.vhdl.log
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
-[ERR:UH0712] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/CoveragePkg.vhd:206:87: Undefined pattern key "binval".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue470 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm e.vhdl -l e.vhdl.log
@@ -17293,7 +17271,7 @@ Processing: -cd gna/issue535 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd gna/issue539 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top.vhd -l top.vhd.log
+Processing: -cd gna/issue539 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg1/pkg.vhd pkg2/pkg.vhd top.vhd -l top.vhd.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -17388,10 +17366,9 @@ Processing: -cd gna/issue553 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue553/stimulus_response.vhd:21:34: Unsupported data type "False".
-[ERR:UH0712] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/CoveragePkg.vhd:206:87: Undefined pattern key "binval".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue558 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
@@ -18052,18 +18029,16 @@ Processing: -cd gna/issue660 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue663 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
-[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue663/ent.vhdl:36:19: Cannot find a module definition for "check_stable(clk,check_stable_en_1,check_stable_start_event_1,check_stable_end_event_1,check_stable_expr_1)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 1
+[WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue663 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
-[WRN:EL0500] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue663/repro.vhdl:33:19: Cannot find a module definition for "check_stable(clk,check_stable_expr_1)".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 1
+[WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue664 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm numeric_system_pkg-orig.vhdl -l numeric_system_pkg-orig.vhdl.log
 [  FATAL] : 0
@@ -20580,6 +20555,6 @@ Processing: -cd gna/ticket98 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 Processed 3203 tests.
 [  FATAL] : 0
 [ SYNTAX] : 592
-[  ERROR] : 146
-[WARNING] : 57
+[  ERROR] : 136
+[WARNING] : 42
 [   NOTE] : 0
