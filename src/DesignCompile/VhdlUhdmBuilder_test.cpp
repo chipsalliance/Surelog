@@ -38,7 +38,9 @@
 #include "Surelog/CommandLine/CommandLineParser.h"
 #include "Surelog/Common/FileSystem.h"
 #include "Surelog/Common/PlatformFileSystem.h"
+#include "Surelog/ErrorReporting/Error.h"
 #include "Surelog/ErrorReporting/ErrorContainer.h"
+#include "Surelog/ErrorReporting/ErrorDefinition.h"
 #include "Surelog/SourceCompile/SymbolTable.h"
 #include "Surelog/Utils/StringUtils.h"
 
@@ -153,6 +155,15 @@ class VhdlDesign {
   uint32_t errors() const {
     ErrorContainer::Stats st = m_errors->getErrorStats();
     return st.nbError + st.nbFatal + st.nbSyntax;
+  }
+  // The reports of `type`, by the symbol each names.
+  std::vector<std::string> reports(ErrorDefinition::ErrorType type) const {
+    std::vector<std::string> out;
+    for (const Error& e : m_errors->getErrors())
+      if (e.getType() == type && !e.getLocations().empty())
+        out.emplace_back(
+            m_symbols->getSymbol(e.getLocations().front().m_object));
+    return out;
   }
 
  private:
@@ -11599,4 +11610,177 @@ end architecture;
 }
 
 }  // namespace
+
+// An instance of a unit nothing defines -- no VHDL entity, no
+// SystemVerilog module -- is reported once, as SystemVerilog reports an
+// undefined module; its partial associations are not reported one by one.
+// An instance of a SystemVerilog module, or of an entity, is not.
+TEST(VhdlUhdmBuilder, MissingUnitIsReported) {
+  VhdlDesign d({{"top.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity leaf is
+  port (a : in std_logic; y : out std_logic);
+end entity;
+architecture rtl of leaf is
+begin
+  y <= a;
+end architecture;
+library ieee;
+use ieee.std_logic_1164.all;
+entity top is
+  port (a : in std_logic_vector(1 downto 0);
+        y : out std_logic_vector(3 downto 0));
+end entity;
+architecture rtl of top is
+  component gone is
+    port (a : in std_logic; y : out std_logic);
+  end component;
+  component sv_buf is
+    port (a : in std_logic; y : out std_logic);
+  end component;
+begin
+  u0 : entity work.Missing_Sync port map (Input(0) => a(0), Output(0) => y(0));
+  u1 : gone port map (a => a(1), y => y(1));
+  u2 : sv_buf port map (a => a(0), y => y(2));
+  u3 : entity work.leaf port map (a => a(1), y => y(3));
+end architecture;
+)"},
+                {"sv.sv", R"(
+module sv_buf(input logic a, output logic y);
+  assign y = a;
+endmodule
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  EXPECT_EQ(d.reports(ErrorDefinition::ELAB_NO_MODULE_DEFINITION),
+            (std::vector<std::string>{"work.Missing_Sync", "gone"}));
+  EXPECT_TRUE(d.reports(ErrorDefinition::UHDM_UNSUPPORTED_STMT).empty());
+}
+
+// v.f(s) => a: a method of the protected type of a shared variable as the
+// conversion function of an output formal (GHDL issue400).  The port is
+// connected to a net of its own type, and the actual driven with the
+// method's call on that net.
+TEST(VhdlUhdmBuilder, ProtectedMethodConvertsFormal) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity bb1 is
+  port (s : out bit);
+end entity;
+architecture a of bb1 is
+begin
+  s <= '1';
+end architecture;
+entity e is
+end entity;
+architecture a of e is
+  type p is protected
+    function f(a : bit) return boolean;
+  end protected;
+  type p is protected body
+    function f(a : bit) return boolean is begin return a = '1'; end function;
+  end protected body;
+  shared variable v : p;
+  component bb1 is port (s : out bit); end component;
+  signal s1 : boolean;
+begin
+  i1 : component bb1 port map (v.f(s) => s1);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  module_inst* top = findNamed<module_inst>(d.get()->TopModules(), "work@e");
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Cont_assigns(), nullptr);
+  const method_func_call* fc = nullptr;
+  for (const cont_assign* ca : *top->Cont_assigns())
+    if (const ref_obj* l = any_cast<const ref_obj*>(ca->Lhs());
+        l && l->VpiName() == "s1")
+      fc = any_cast<const method_func_call*>(ca->Rhs());
+  ASSERT_NE(fc, nullptr);
+  EXPECT_EQ(fc->VpiName(), "f");
+  ASSERT_NE(fc->Function(), nullptr);
+  const ref_obj* prefix = any_cast<const ref_obj*>(fc->Prefix());
+  ASSERT_NE(prefix, nullptr);
+  EXPECT_EQ(prefix->VpiName(), "v");
+  ASSERT_NE(fc->Tf_call_args(), nullptr);
+  ASSERT_EQ(fc->Tf_call_args()->size(), 1u);
+  const ref_obj* arg = any_cast<const ref_obj*>(fc->Tf_call_args()->at(0));
+  ASSERT_NE(arg, nullptr);
+  EXPECT_EQ(arg->VpiName(), "i1__s");
+  ASSERT_NE(top->Modules(), nullptr);
+  port* s = findNamed<port>(top->Modules()->at(0)->Ports(), "s");
+  ASSERT_NE(s, nullptr);
+  const ref_obj* hc = any_cast<const ref_obj*>(s->High_conn());
+  ASSERT_NE(hc, nullptr);
+  EXPECT_EQ(hc->VpiName(), "i1__s");
+}
+
+// ">"(n, 1) in a condition: the operator a package overloads with a BIT
+// result is not the one meant -- the context, of type BOOLEAN, resolves the
+// overload by its result (LRM 12.5), so the generate is decided by the
+// predefined ">" (GHDL issue1387).
+TEST(VhdlUhdmBuilder, OperatorCallResolvedByResult) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package support_pkg is
+  function ">" (l, r : integer) return bit;
+end package;
+package body support_pkg is
+  function ">" (l, r : integer) return bit is
+  begin
+    if boolean'(l > r) then return '1'; else return '0'; end if;
+  end function;
+end package body;
+use work.support_pkg.all;
+entity e is
+end entity;
+architecture a of e is
+  signal sov : bit_vector(0 to 21);
+begin
+  yes : if ">"(sov'length, 1) generate
+  end generate;
+  no : if ">"(sov'length, 100) generate
+  end generate;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  module_inst* top = findNamed<module_inst>(d.get()->TopModules(), "work@e");
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Gen_scope_arrays(), nullptr);
+  ASSERT_EQ(top->Gen_scope_arrays()->size(), 1u);
+  EXPECT_EQ(top->Gen_scope_arrays()->at(0)->VpiName(), "yes");
+}
+
+// alias w is work: a library by another name, in a use clause and in a
+// selected name (GHDL issue652).
+TEST(VhdlUhdmBuilder, LibraryAlias) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  constant N : integer := 5;
+end package;
+entity e is
+  port (o : out integer);
+end entity;
+architecture a of e is
+  alias w is work;
+  use w.p.all;
+  constant M : integer := w.p.N + 1;
+begin
+  g : if N + M = 11 generate
+    o <= M;
+  end generate;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  module_inst* top = findNamed<module_inst>(d.get()->TopModules(), "work@e");
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Gen_scope_arrays(), nullptr);
+  EXPECT_EQ(top->Gen_scope_arrays()->size(), 1u);
+}
+
 }  // namespace SURELOG

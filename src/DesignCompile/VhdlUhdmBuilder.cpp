@@ -262,6 +262,8 @@ struct VScope {
   };
   std::vector<Binding> bindings;
   std::vector<PackageInfo*> used;  // use <pkg>.all
+  // `alias fee is ieee;`: the library each alias of this region denotes.
+  std::unordered_map<std::string, std::string> libraryAliases;
   // PSL: the named properties and sequences of this region, and its
   // default clock.
   struct PslDecl {
@@ -545,6 +547,14 @@ class VhdlUhdmBuilder::Impl {
   }
   bool isLibrary(const std::string& name) const {
     return m_libraries.count(name) != 0;
+  }
+  // The library `name` denotes in `sc`: the one an alias of it stands for,
+  // else itself.
+  static std::string libraryName(const std::string& name, const VScope& sc) {
+    for (const VScope* p = &sc; p; p = p->parent)
+      if (auto it = p->libraryAliases.find(name); it != p->libraryAliases.end())
+        return it->second;
+    return name;
   }
 
   // ------------------------------------------------- precompiled libraries
@@ -894,6 +904,9 @@ class VhdlUhdmBuilder::Impl {
   // the requests are collected; in a build the elaborated SystemVerilog
   // instances are taken from kSvBindModule, each at most once.
   bool m_probe = false;
+  // The instance being built names a unit that exists nowhere: its pieces
+  // (`bus(0) => a`) are not reported one by one, the unit is.
+  bool m_unitMissing = false;
   std::vector<SvRequest> m_requests;
   const std::multimap<std::string, std::string>* m_svInstances = nullptr;
   // The instances of kSvBindModule not taken yet, by request key, in the
@@ -1102,6 +1115,44 @@ class VhdlUhdmBuilder::Impl {
                m_symbols->registerSymbol(text));
     Error err(type, l);
     m_errors->addError(err);
+  }
+
+  // An instance of a unit nothing defines, reported once per instance as
+  // SystemVerilog reports an undefined module.
+  void reportMissingUnit(Ctx* c, const std::string& name) {
+    if (c == nullptr || m_probe) return;
+    const uint32_t line = c->getStart() ? c->getStart()->getLine() : 0;
+    const uint32_t col =
+        c->getStart() ? c->getStart()->getCharPositionInLine() : 0;
+    const std::string key = StrCat("missing:", m_file, ":", line, ":", col);
+    if (!m_reported.insert(key).second) return;
+    Location l(m_fileId, line, col, m_symbols->registerSymbol(name));
+    Error err(ErrorDefinition::ELAB_NO_MODULE_DEFINITION, l);
+    m_errors->addError(err);
+  }
+
+  // A SystemVerilog module or user-defined primitive of the name `name`
+  // (VHDL's, so of any case) is defined.
+  bool svUnitExists(const std::string& name) const {
+    if (m_design == nullptr) return false;
+    auto named = [&name](std::string_view def) {
+      if (const size_t at = def.find('@'); at != std::string_view::npos)
+        def.remove_prefix(at + 1);  // the library
+      if (def.find("::") != std::string_view::npos) return false;
+      return def.size() == name.size() &&
+             std::equal(def.begin(), def.end(), name.begin(),
+                        [](unsigned char a, unsigned char b) {
+                          return std::tolower(a) == std::tolower(b);
+                        });
+    };
+    if (const VectorOfmodule_inst* v = m_design->AllModules())
+      for (const module_inst* m : *v)
+        if (m->VpiLanguage() != vpiVhdlLanguage && named(m->VpiDefName()))
+          return true;
+    if (const VectorOfudp_defn* v = m_design->AllUdps())
+      for (const udp_defn* u : *v)
+        if (named(u->VpiDefName())) return true;
+    return false;
   }
 
   ref_typespec* refTs(typespec* ts, any* parent) {
@@ -3855,7 +3906,8 @@ class VhdlUhdmBuilder::Impl {
         if (sit != p->scope.syms.end()) syms = &sit->second;
         break;
       }
-      if (library.empty() && isLibrary(id)) library = id;
+      if (library.empty() && isLibrary(libraryName(id, sc)))
+        library = libraryName(id, sc);
       id = next;  // past a library name: keep going
       i++;
       syms = sc.findAll(id);
@@ -4436,6 +4488,20 @@ class VhdlUhdmBuilder::Impl {
     if (m_evalExhausted) return false;  // a call that does not end
     Val x;
     if (!valExpr(e, sc, nullptr, x) || x.kind != Val::Int) return false;
+    v = x.i;
+    return true;
+  }
+
+  // A static condition: an expression of type BOOLEAN, which resolves an
+  // operator called by its name by its result.
+  bool evalCondition(VP::ExpressionContext* e, VScope& sc, int64_t& v) {
+    if (e == nullptr) return false;
+    m_evalExhausted = false;
+    if (evalExpr(e, sc, v)) return true;
+    if (m_evalExhausted) return false;  // a call that does not end
+    const Val like = vBool(false);
+    Val x;
+    if (!valExpr(e, sc, &like, x) || x.kind != Val::Int) return false;
     v = x.i;
     return true;
   }
@@ -5620,8 +5686,8 @@ class VhdlUhdmBuilder::Impl {
         return false;
       const std::string op = designatorKey(head->operator_symbol());
       std::vector<Val> a;
-      if (userOperator(op, sc) ||
-          !valPositional(chain[1]->association_list(), sc, a))
+      if (!valPositional(chain[1]->association_list(), sc, a) ||
+          (userOperator(op, sc) && !predefinedByResult(op, a, like, sc)))
         return false;
       if (a.size() == 2) return valBinary(op, a[0], a[1], sc, out);
       return a.size() == 1 && valUnary(op, a[0], sc, out);
@@ -5990,6 +6056,33 @@ class VhdlUhdmBuilder::Impl {
       }
     }
     return false;
+  }
+
+  // `op` called by its name in a context of type BOOLEAN (a condition),
+  // on integers: of the declarations of `op` visible, only one that returns
+  // BOOLEAN can be the one meant, the context deciding the overload by its
+  // result (LRM 12.5).  True when no declaration of the design that takes
+  // these operands does: the call is the predefined operator, as
+  // `">"(n, 1)` with a `">"(integer, integer) return bit` in sight.
+  bool predefinedByResult(const std::string& op, const std::vector<Val>& a,
+                          const Val* like, VScope& sc) const {
+    if (like == nullptr || like->kind != Val::Int || !like->boolean ||
+        a.empty())
+      return false;
+    for (const Val& x : a)
+      if (x.kind != Val::Int || x.boolean || x.et != nullptr) return false;
+    for (const std::vector<Sym>* set : sc.findVisible(op))
+      for (const Sym& sy : *set) {
+        if (sy.kind != Sym::Subprogram || sy.formalTypes.size() != a.size())
+          continue;
+        bool fits = true;
+        for (const std::string& t : sy.formalTypes)
+          fits = fits && typeFits(family(t), "integer");
+        if (fits &&
+            (sy.returnType.empty() || family(sy.returnType) == "boolean"))
+          return false;
+      }
+    return true;
   }
 
   // Whether the operator `op` on reals is the one ieee.math_real declares.
@@ -7695,6 +7788,34 @@ class VhdlUhdmBuilder::Impl {
 
   // id(x), the conversion of an association element (LRM 6.5.7.1).
   expr* convert(const std::string& id, expr* x, Ctx* c, VScope& sc) {
+    // v.f(x): a method of the protected type of v as the conversion
+    // function (a shared variable's function; LRM 6.5.7.1 allows any
+    // function of one parameter).  p.f, p no such object: the f p selects.
+    if (const size_t dot = id.find('.'); dot != std::string::npos) {
+      const std::string obj = id.substr(0, dot);
+      const std::string method = id.substr(dot + 1);
+      const std::vector<Sym>* osyms = sc.findAll(obj);
+      Protected* pt = (osyms && !osyms->empty())
+                          ? protectedOfObject(osyms->front().ts)
+                          : nullptr;
+      if (pt == nullptr) return convert(method, x, c, sc);
+      const std::vector<Sym>* msyms = pt->scope.findAll(method);
+      if (msyms == nullptr || msyms->empty() ||
+          msyms->front().kind != Sym::Subprogram)
+        return unsupportedExpr(c);
+      method_func_call* fc = loc(s.MakeMethod_func_call(), c);
+      fc->VpiName(method);
+      ref_obj* prefix = refTo(obj, &osyms->front(), c, sc);
+      prefix->VpiParent(fc);
+      fc->Prefix(prefix);
+      std::vector<Actual> actuals(1);
+      actuals[0].x = x;
+      if (x) x->VpiParent(fc);
+      const Sym* sy = pickSubprogram(msyms, actuals, method, sc);
+      if (sy) fc->Function(any_cast<function*>(sy->obj));
+      fc->Tf_call_args(orderArgs(actuals, sy));
+      return fc;
+    }
     typespec* ts = nullptr;
     if (const std::vector<Sym>* syms = sc.findAll(id)) {
       for (const Sym& sy : *syms)
@@ -9483,8 +9604,10 @@ class VhdlUhdmBuilder::Impl {
         p = sy->pkg;
       } else if (sy == nullptr)
         p = findPackage("", id);
-    } else if (simple && chain.size() == 2 && isLibrary(idOf(chain[0]))) {
-      p = findPackage(idOf(chain[0]), idOf(chain[1]->suffix()));
+    } else if (simple && chain.size() == 2 &&
+               isLibrary(libraryName(idOf(chain[0]), sc))) {
+      p = findPackage(libraryName(idOf(chain[0]), sc),
+                      idOf(chain[1]->suffix()));
     }
     if (p == nullptr) {
       unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
@@ -10000,6 +10123,7 @@ class VhdlUhdmBuilder::Impl {
       // lib.pkg.all, lib.pkg.item or pkg.all
       std::vector<std::string> parts{idOf(sn->identifier())};
       for (VP::SuffixContext* sx : sn->suffix()) parts.push_back(idOf(sx));
+      if (sc.find(parts[0]) == nullptr) parts[0] = libraryName(parts[0], sc);
       // lib.pkg names the package of that library; otherwise the first
       // part that is a package (work's first).
       PackageInfo* pkg = nullptr;
@@ -10588,6 +10712,17 @@ class VhdlUhdmBuilder::Impl {
         chain[0]->name_literal()->identifier() == nullptr) {
       unsupported(ad, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
       return;
+    }
+    // alias fee is ieee;  a library, by another name (in a use clause or a
+    // selected name).  A library is no declaration of the region: a name
+    // that one denotes is not one.
+    if (chain.size() == 1 && ad->signature() == nullptr &&
+        ad->subtype_indication() == nullptr && !opDes) {
+      const std::string id = idOf(chain[0]->name_literal()->identifier());
+      if (sc.find(id) == nullptr && isLibrary(libraryName(id, sc))) {
+        sc.libraryAliases[name] = libraryName(id, sc);
+        return;
+      }
     }
     if (ad->name()->name_attribute_part() && ad->signature() == nullptr &&
         ad->subtype_indication() == nullptr) {
@@ -12598,7 +12733,7 @@ class VhdlUhdmBuilder::Impl {
       VP::Generate_statement_bodyContext* chosen = nullptr;
       for (size_t k = 0; k < ig->condition().size(); k++) {
         int64_t v;
-        if (!evalStatic(ig->condition(k)->expression(), sc, v)) {
+        if (!evalCondition(ig->condition(k)->expression(), sc, v)) {
           undecidable(ig->condition(k));
           return;
         }
@@ -12675,6 +12810,18 @@ class VhdlUhdmBuilder::Impl {
     return f;
   }
 
+  // The name of the conversion function of a converted formal: `f`, or
+  // `v.f` for a method of the protected type of the object v (resolved by
+  // convert()); empty for any other name.
+  static std::string conversionName(VP::NameContext* n) {
+    if (n == nullptr) return "";
+    if (n->name_literal()) return idOf(n);
+    if (n->suffix() && n->suffix()->name_literal() && n->name() &&
+        n->name()->name_literal() && n->name()->name_literal()->identifier())
+      return StrCat(idOf(n->name()), ".", idOf(n->suffix()));
+    return "";
+  }
+
   // Formal name -> association element, named or positional.  With
   // `unknownFormals` (a unit whose interface is not known here), a
   // positional element keeps an empty formal instead of being reported.
@@ -12705,10 +12852,11 @@ class VhdlUhdmBuilder::Impl {
         }
         VP::NameContext* n = fp->name(0);
         if (n->name() != nullptr) {
-          // A converted formal: f(x) => a, with x the formal and f not one.
-          if (conv && n->name()->name_literal() && n->association_list() &&
-              std::find(formals.begin(), formals.end(), idOf(n->name())) ==
-                  formals.end()) {
+          // A converted formal: f(x) => a, with x the formal and f not one;
+          // or v.f(x) => a, f a method of the protected type of v.
+          const std::string fn = conversionName(n->name());
+          if (conv && !fn.empty() && n->association_list() &&
+              std::find(formals.begin(), formals.end(), fn) == formals.end()) {
             const std::vector<VP::Association_elementContext*> args =
                 n->association_list()->association_element();
             VP::Actual_designatorContext* ad =
@@ -12722,7 +12870,7 @@ class VhdlUhdmBuilder::Impl {
             if (arg && arg->name_literal() &&
                 std::find(formals.begin(), formals.end(), idOf(arg)) !=
                     formals.end()) {
-              (*conv)[idOf(arg)] = {idOf(n->name()), ae};
+              (*conv)[idOf(arg)] = {fn, ae};
               continue;
             }
           }
@@ -12741,7 +12889,7 @@ class VhdlUhdmBuilder::Impl {
                                 idOf(chain[0])) != formals.end();
           if (selects)
             (*partial)[idOf(chain[0])].push_back(ae);
-          else
+          else if (!(unknownFormals && m_unitMissing))
             unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
           continue;
         }
@@ -13796,6 +13944,8 @@ class VhdlUhdmBuilder::Impl {
     VP::Instantiated_unitContext* iu = ci->instantiated_unit();
     std::string unitName = typeMarkName(iu->name());
     const std::string unitNameAsWritten = unitName;
+    // The unit's name as the source designates it, for a report.
+    std::string unitText = iu->name()->getText();
     std::string archName =
         iu->KW_ENTITY() ? architectureOf(iu->name(), iu->identifier()) : "";
     // The configuration the instance is elaborated under, if any.
@@ -13808,6 +13958,7 @@ class VhdlUhdmBuilder::Impl {
         return;
       }
       unitName = cit->second.entity;
+      unitText = unitName;
       archName = cit->second.arch;
       config = &cit->second;
     }
@@ -13848,10 +13999,12 @@ class VhdlUhdmBuilder::Impl {
             return;
           }
           unitName = cit->second.entity;
+          unitText = unitName;
           archName = cit->second.arch;
           config = &cit->second;
         } else if (ea) {
           unitName = typeMarkName(ea->name());
+          unitText = ea->name()->getText();
           archName = architectureOf(ea->name(), ea->identifier());
         }
         if (b->bi) {
@@ -13956,6 +14109,21 @@ class VhdlUhdmBuilder::Impl {
     if (m_elab && ent == nullptr &&
         instantiateSv(ci, unitName, comp, f, label, sc, cont))
       return;
+    // A unit that is neither a VHDL entity nor a SystemVerilog module or
+    // primitive: reported once, as SystemVerilog reports an undefined
+    // module, and kept as a reference to the unknown unit.
+    class MissingGuard {
+     public:
+      explicit MissingGuard(bool& flag) : m_flag(flag) {}
+      ~MissingGuard() { m_flag = false; }
+      MissingGuard(const MissingGuard&) = delete;
+      MissingGuard& operator=(const MissingGuard&) = delete;
+
+     private:
+      bool& m_flag;
+    } missingGuard(m_unitMissing);
+    m_unitMissing = ent == nullptr && !svUnitExists(unitName);
+    if (m_unitMissing) reportMissingUnit(iu, unitText);
 
     // Generic actuals: folded in the instantiating scope.
     const bool unknownUnit = ent == nullptr && comp == nullptr;
@@ -16460,7 +16628,8 @@ class VhdlUhdmBuilder::Impl {
                              VScope& sc) {
     std::vector<VP::NameContext*> chain;
     nameChain(pd->name(), chain);
-    const std::string head = chain.empty() ? "" : typeMarkName(chain.front());
+    const std::string head =
+        chain.empty() ? "" : libraryName(typeMarkName(chain.front()), sc);
     const std::string library =
         chain.size() > 1 && isLibrary(head) ? head : std::string();
     PackageInfo* g = findPackage(library, typeMarkName(pd->name()));
