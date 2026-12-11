@@ -12349,4 +12349,381 @@ end architecture;
   EXPECT_EQ(top->Gen_scope_arrays()->size(), 1u);
 }
 
+// The right-hand side of the concurrent assignment to `lhs`, or of the
+// assignment to it in a process.
+const expr* rhsOf(const module_inst* m, std::string_view lhs) {
+  if (m->Cont_assigns())
+    for (const cont_assign* ca : *m->Cont_assigns())
+      if (ca->Lhs() && ca->Lhs()->VpiName() == lhs) return ca->Rhs();
+  const expr* found = nullptr;
+  std::function<void(const any*)> walk = [&](const any* o) {
+    if (o == nullptr || found) return;
+    if (const assignment* a = any_cast<const assignment*>(o)) {
+      if (a->Lhs() && a->Lhs()->VpiName() == lhs)
+        found = any_cast<const expr*>(a->Rhs());
+      return;
+    }
+    if (const event_control* ec = any_cast<const event_control*>(o))
+      walk(ec->Stmt());
+    const VectorOfany* stmts = nullptr;
+    if (const begin* b = any_cast<const begin*>(o)) stmts = b->Stmts();
+    if (const named_begin* b = any_cast<const named_begin*>(o))
+      stmts = b->Stmts();
+    if (stmts)
+      for (const any* st : *stmts) walk(st);
+  };
+  if (m->Process())
+    for (const process_stmt* p : *m->Process())
+      if (const always* a = any_cast<const always*>(p)) walk(a->Stmt());
+  return found;
+}
+
+// The one operand of the conversion `rhs`.
+const expr* convertedOperand(const expr* rhs) {
+  const operation* op = any_cast<const operation*>(rhs);
+  if (op == nullptr || op->VpiOpType() != vpiCastOp ||
+      op->Operands() == nullptr || op->Operands()->size() != 1)
+    return nullptr;
+  return any_cast<const expr*>(op->Operands()->at(0));
+}
+
+// n(x) in an association list -- a conversion's operand, a call's actual --
+// is read by the grammar as the conversion n of x whatever n denotes.  An
+// object n is indexed, as it is outside a conversion: a variable, a signal,
+// a constant, a port, a generic, a record element; a function n is called
+// (GHDL issue2407: std_logic_vector(r(1)) was a call of a function r).
+TEST(VhdlUhdmBuilder, IndexOfObjectInConversion) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+package p is
+  type arr is array (1 to 3) of signed(1 downto 0);
+  function f(x : integer) return std_logic_vector;
+  constant k : arr := ("01", "10", "11");
+end package;
+package body p is
+  function f(x : integer) return std_logic_vector is
+  begin
+    return std_logic_vector(to_unsigned(x, 2));
+  end function;
+end package body;
+package p2 is
+  function h(x : integer) return integer;
+end package;
+package body p2 is
+  function h(x : integer) return integer is
+  begin
+    return x;
+  end function;
+end package body;
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use work.p.all;
+entity e is
+  generic (g : arr := ("00", "01", "10"));
+  port (pa : in arr; i : in integer range 1 to 3;
+        y1, y2, y3, y4, y5, y6, y7, y9 : out std_logic_vector(1 downto 0);
+        y8, y10 : out integer);
+end entity;
+architecture a of e is
+  type signed_array is array (natural range <>) of signed;
+  type rec is record
+    arr : arr;
+  end record;
+  signal r : arr;
+  signal r2 : signed_array(1 to 3)(1 downto 0);
+  signal rc : rec;
+begin
+  y1 <= std_logic_vector(r(1));
+  y2 <= std_logic_vector(r2(i));
+  y3 <= std_logic_vector(pa(i));
+  y4 <= std_logic_vector(g(2));
+  y5 <= std_logic_vector(k(i));
+  y6 <= std_logic_vector(rc.arr(1));
+  y7 <= std_logic_vector(unsigned(f(i)));
+  y8 <= to_integer(unsigned(r(i)));
+  y10 <= to_integer(to_unsigned(work.p2.h(i), 4));
+  process (all)
+    variable v : arr;
+  begin
+    v := r;
+    y9 <= std_logic_vector(v(i));
+  end process;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top =
+      findNamed<module_inst>(d.get()->TopModules(), "work@e");
+  ASSERT_NE(top, nullptr);
+  // y(n): the converted operand is n(...) selected of the object n.
+  for (const auto& [y, n] :
+       std::vector<std::pair<std::string, std::string>>{{"y1", "r"},
+                                                        {"y2", "r2"},
+                                                        {"y3", "pa"},
+                                                        {"y4", "g"},
+                                                        {"y5", "k"},
+                                                        {"y9", "v"}}) {
+    SCOPED_TRACE(y);
+    const bit_select* bs =
+        any_cast<const bit_select*>(convertedOperand(rhsOf(top, y)));
+    ASSERT_NE(bs, nullptr);
+    EXPECT_EQ(bs->VpiName(), n);
+    EXPECT_NE(bs->Actual_group(), nullptr);
+    ASSERT_NE(bs->VpiIndex(), nullptr);
+  }
+  EXPECT_EQ(
+      constValue(any_cast<const bit_select*>(convertedOperand(rhsOf(top, "y1")))
+                     ->VpiIndex()),
+      1);
+  // rc.arr(1): the record element, indexed.
+  const hier_path* hp =
+      any_cast<const hier_path*>(convertedOperand(rhsOf(top, "y6")));
+  ASSERT_NE(hp, nullptr);
+  ASSERT_EQ(hp->Path_elems()->size(), 2u);
+  const bit_select* field =
+      any_cast<const bit_select*>(hp->Path_elems()->back());
+  ASSERT_NE(field, nullptr);
+  EXPECT_EQ(field->VpiName(), "arr");
+  EXPECT_EQ(constValue(field->VpiIndex()), 1);
+  // unsigned(f(i)): a function stays a call, bound to it.
+  const operation* u =
+      any_cast<const operation*>(convertedOperand(rhsOf(top, "y7")));
+  ASSERT_NE(u, nullptr);
+  EXPECT_EQ(u->VpiOpType(), vpiCastOp);
+  const func_call* fc = any_cast<const func_call*>(u->Operands()->at(0));
+  ASSERT_NE(fc, nullptr);
+  EXPECT_EQ(fc->VpiName(), "f");
+  EXPECT_NE(fc->Function(), nullptr);
+  // to_integer(unsigned(r(i))): nested, the index is still a select.
+  const func_call* ti = any_cast<const func_call*>(rhsOf(top, "y8"));
+  ASSERT_NE(ti, nullptr);
+  EXPECT_EQ(ti->VpiName(), "to_integer");
+  ASSERT_EQ(ti->Tf_call_args()->size(), 1u);
+  const bit_select* ri = any_cast<const bit_select*>(
+      convertedOperand(any_cast<const expr*>(ti->Tf_call_args()->at(0))));
+  ASSERT_NE(ri, nullptr);
+  EXPECT_EQ(ri->VpiName(), "r");
+  // work.p2.h(i): a selected name is the function it selects, not whatever
+  // `h` is visible here.
+  const func_call* tu = nullptr;
+  if (const func_call* outer = any_cast<const func_call*>(rhsOf(top, "y10")))
+    tu = any_cast<const func_call*>(outer->Tf_call_args()->at(0));
+  ASSERT_NE(tu, nullptr);
+  EXPECT_EQ(tu->VpiName(), "to_unsigned");
+  const func_call* h = any_cast<const func_call*>(tu->Tf_call_args()->at(0));
+  ASSERT_NE(h, nullptr);
+  EXPECT_EQ(h->VpiName(), "h");
+  ASSERT_NE(h->Function(), nullptr);
+  EXPECT_EQ(h->Function()->VpiFullName(), "work@p2.h");
+}
+
+// A signal hides a function of the same name a use clause makes visible,
+// and a function hides a constant of the same name the same way (LRM 12.3,
+// 12.4): n(x) in a conversion is what n denotes there.
+TEST(VhdlUhdmBuilder, ObjectAndFunctionOfOneNameInConversion) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+package q is
+  type arr is array (1 to 3) of signed(1 downto 0);
+  function s(x : integer) return signed;
+  constant t : arr := ("01", "10", "11");
+end package;
+package body q is
+  function s(x : integer) return signed is
+  begin
+    return to_signed(x, 2);
+  end function;
+end package body;
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use work.q.all;
+entity e is
+  port (i : in integer range 1 to 3;
+        y1, y2 : out std_logic_vector(1 downto 0));
+end entity;
+architecture a of e is
+  signal s : arr;
+  function t(x : integer) return signed is
+  begin
+    return to_signed(x + 1, 2);
+  end function;
+begin
+  y1 <= std_logic_vector(s(i));
+  y2 <= std_logic_vector(t(i));
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top =
+      findNamed<module_inst>(d.get()->TopModules(), "work@e");
+  ASSERT_NE(top, nullptr);
+  const bit_select* bs =
+      any_cast<const bit_select*>(convertedOperand(rhsOf(top, "y1")));
+  ASSERT_NE(bs, nullptr);
+  EXPECT_EQ(bs->VpiName(), "s");
+  EXPECT_NE(any_cast<const array_net*>(bs->Actual_group()), nullptr);
+  const func_call* fc =
+      any_cast<const func_call*>(convertedOperand(rhsOf(top, "y2")));
+  ASSERT_NE(fc, nullptr);
+  EXPECT_EQ(fc->VpiName(), "t");
+  ASSERT_NE(fc->Function(), nullptr);
+  EXPECT_EQ(fc->Function()->VpiFullName(), "work@e.t");
+}
+
+// The typespec of a net of a block.
+const typespec* blockNetType(const gen_scope* gs, std::string_view name) {
+  if (const net* n = findNamed<net>(gs->Nets(), name))
+    return n->Typespec() ? n->Typespec()->Actual_typespec() : nullptr;
+  if (const array_net* n = findNamed<array_net>(gs->Array_nets(), name))
+    return n->Typespec() ? n->Typespec()->Actual_typespec() : nullptr;
+  return nullptr;
+}
+
+// A port of an unconstrained type associated piece by piece has the
+// subtype its pieces give (LRM 6.5.6.3, 6.5.7.1): the index range of the
+// indices they associate, the element subtype of their actuals, and the
+// subtype of a record element's actual for that element -- in a block and
+// in an entity instance (nvc issue1366).
+TEST(VhdlUhdmBuilder, PiecewisePortSubtype) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package pk is
+  type axis_t is record
+    data : bit_vector;
+  end record;
+  type axis_arr_t is array (natural range <>) of axis_t;
+  view s_axis_v of axis_t is
+    data : out;
+  end view;
+end package;
+use work.pk.all;
+entity ev is
+  port (p : in bit_vector; q : in axis_arr_t; r : in axis_t;
+        o1 : out bit_vector(1 downto 0); o2, o3 : out bit_vector(2 downto 0));
+end entity;
+architecture t of ev is
+begin
+  o1 <= p;
+  o2 <= q(1).data;
+  o3 <= r.data;
+end architecture;
+use work.pk.all;
+entity top is
+  port (a : in bit_vector(1 downto 0); b : in bit_vector(2 downto 0);
+        y1, z1 : out bit_vector(1 downto 0);
+        y2, y3, y4, z2, z3 : out bit_vector(2 downto 0));
+end entity;
+architecture t of top is
+  signal s, v : axis_arr_t(0 to 1)(data(2 downto 0));
+begin
+  s(0).data <= b;
+  s(1).data <= not b;
+  b2 : block
+    port (p : in bit_vector; q : in axis_arr_t; r : in axis_t);
+    port map (p(1) => a(1), p(0) => a(0), q(0) => s(0), q(1) => s(1),
+              r.data => b);
+  begin
+    y1 <= p;
+    y2 <= q(1).data;
+    y3 <= r.data;
+  end block;
+  bv : block
+    port (w : view (s_axis_v) of axis_arr_t);
+    port map (w(0) => v(0), w(1) => v(1));
+  begin
+    w(1).data <= b;
+    w(0).data <= not b;
+  end block;
+  y4 <= v(1).data;
+  u : entity work.ev
+    port map (p(1) => a(1), p(0) => a(0), q(0) => s(0), q(1) => s(1),
+              r.data => b, o1 => z1, o2 => z2, o3 => z3);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top =
+      findNamed<module_inst>(d.get()->TopModules(), "work@top");
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Gen_scope_arrays(), nullptr);
+  const gen_scope* b2 = nullptr;
+  const gen_scope* bv = nullptr;
+  for (const gen_scope_array* ga : *top->Gen_scope_arrays()) {
+    if (ga->VpiName() == "b2") b2 = ga->Gen_scopes()->at(0);
+    if (ga->VpiName() == "bv") bv = ga->Gen_scopes()->at(0);
+  }
+  ASSERT_NE(b2, nullptr);
+  ASSERT_NE(bv, nullptr);
+  ASSERT_NE(top->Modules(), nullptr);
+  const module_inst* u = findNamed<module_inst>(top->Modules(), "u");
+  ASSERT_NE(u, nullptr);
+  using Lookup = std::function<const typespec*(std::string_view)>;
+  const std::vector<std::pair<std::string, Lookup>> scopes{
+      {"block", [&](std::string_view n) { return blockNetType(b2, n); }},
+      {"instance", [&](std::string_view n) { return netTypeOf(u, n); }}};
+  for (const auto& [where, type] : scopes) {
+    SCOPED_TRACE(where);
+    // p(1) => a(1), p(0) => a(0): bit_vector(0 to 1), in the direction
+    // of natural, as GHDL gives it ('left 0, 'ascending true).
+    EXPECT_EQ(firstBounds(type("p")), "0:1");
+    // q(0) => s(0), q(1) => s(1): axis_arr_t(0 to 1)(data(2 downto 0)).
+    const typespec* q = type("q");
+    EXPECT_EQ(firstBounds(q), "0:1");
+    EXPECT_EQ(firstBounds(memberType(elemType(q), "data")), "2:0");
+    // r.data => b: axis_t(data(2 downto 0)).
+    EXPECT_EQ(firstBounds(memberType(type("r"), "data")), "2:0");
+  }
+  // view (s_axis_v) of axis_arr_t, w(0) => v(0), w(1) => v(1).
+  const typespec* w = blockNetType(bv, "w");
+  EXPECT_EQ(firstBounds(w), "0:1");
+  EXPECT_EQ(firstBounds(memberType(elemType(w), "data")), "2:0");
+}
+
+// The pieces of one port that disagree on its element subtype: the first
+// gives it, and an actual of another length is reported, as GHDL does
+// ("length of actual doesn't match length of formal").  One of the same
+// length in the other direction is converted, not reported (GHDL
+// issue2955).
+TEST(VhdlUhdmBuilder, PiecewisePortElementMismatch) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package pk is
+  type axis_t is record
+    data : bit_vector;
+  end record;
+  type axis_arr_t is array (natural range <>) of axis_t;
+end package;
+use work.pk.all;
+entity top is
+  port (y : out bit_vector(2 downto 0));
+end entity;
+architecture t of top is
+  signal s : axis_arr_t(0 to 1)(data(2 downto 0));
+  signal w : axis_t(data(3 downto 0));
+  signal x : axis_t(data(0 to 2));
+begin
+  b2 : block
+    port (q : in axis_arr_t);
+    port map (q(0) => s(0), q(1) => w);
+  begin
+    y <= q(0).data;
+  end block;
+  b3 : block
+    port (q : in axis_arr_t);
+    port map (q(0) => s(0), q(1) => x);
+  begin
+  end block;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 1);
+}
+
 }  // namespace SURELOG
