@@ -11345,6 +11345,289 @@ end architecture;
   bs = any_cast<const bit_select*>(img->Path_elems()->at(1));
   ASSERT_NE(bs, nullptr);
   EXPECT_EQ(constValue(bs->VpiIndex()), 2);
+
+  // The subtype of each head, when it gives the range the selections index:
+  // fv(1) folds to a bit_vector(7 downto 0), and fv(n) returns its local r
+  // of that subtype; f0's x"A5" starts at natural'left, ascending.
+  auto headTs = [&](size_t k) -> const typespec* {
+    const hier_path* p =
+        any_cast<const hier_path*>(m->Cont_assigns()->at(k)->Rhs());
+    if (p == nullptr) return nullptr;
+    const expr* head = any_cast<const expr*>(p->Path_elems()->at(0));
+    return (head && head->Typespec()) ? head->Typespec()->Actual_typespec()
+                                      : nullptr;
+  };
+  auto bounds = [&](size_t k) {
+    const typespec* ts = headTs(k);
+    const bit_typespec* bt = any_cast<const bit_typespec*>(ts);
+    if (bt == nullptr || bt->Ranges() == nullptr || bt->Ranges()->size() != 1)
+      return std::string("none");
+    const range* rg = bt->Ranges()->front();
+    return StrCat(constValue(rg->Left_expr()), ":",
+                  constValue(rg->Right_expr()));
+  };
+  EXPECT_EQ(bounds(0), "7:0");
+  EXPECT_EQ(bounds(2), "7:0");
+  EXPECT_EQ(bounds(5), "0:7");
+  // fr(a) is a record: nothing to index.  fa(n) has the constrained arr_t.
+  EXPECT_EQ(headTs(1), nullptr);
+  const array_typespec* at = any_cast<const array_typespec*>(headTs(6));
+  ASSERT_NE(at, nullptr);
+  EXPECT_EQ(at->VpiName(), "arr_t");
+  // bit'image(a): a is no constant, the length of its image is not known.
+  EXPECT_EQ(headTs(7), nullptr);
+}
+
+// The head of a value-headed path has the subtype of its value when the type
+// of the call or the conversion leaves the bounds to the value and they are
+// known (LRM 9.2.5, 9.3.6, 10.13): the selections index that range.  When
+// they are not, the head has no typespec.
+TEST(VhdlUhdmBuilder, SubtypeOfSelectedValue) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+  port (n : in natural; a : in bit; x : in bit_vector(7 downto 0);
+        y : in bit_vector(3 downto 0); u : in bit_vector(3 to 6);
+        o : out bit_vector(0 to 9); c1, c2 : out character);
+end entity;
+architecture rtl of top is
+  subtype w8 is bit_vector(7 downto 0);
+  function fc (v : bit_vector) return w8 is begin return v; end function;
+  function cat (p, q : bit_vector) return bit_vector is
+  begin
+    return p & q;
+  end function;
+  function id (p : bit_vector) return bit_vector is
+  begin
+    return p;
+  end function;
+  function loc (k : natural; b : bit) return bit_vector is
+    variable r : bit_vector(k - 1 downto 0) := (others => b);
+  begin
+    return r;
+  end function;
+  function two (s : bit; p : bit_vector) return bit_vector is
+  begin
+    if s = '1' then
+      return p;
+    end if;
+    return "0000";
+  end function;
+  function lit return bit_vector is
+  begin
+    return x"A5";
+  end function;
+  function grow (p : bit_vector) return bit_vector is
+  begin
+    if p(p'left) = '1' then
+      return p & p;
+    end if;
+    return p;
+  end function;
+begin
+  o(0) <= fc(u & u)(3);
+  o(1) <= cat(x, y)(3);
+  o(2) <= cat("1100", "0011")(3);
+  o(3) <= id(u)(4);
+  o(4) <= loc(6, a)(5);
+  o(5) <= two(a, y)(1);
+  o(6) <= lit(2);
+  o(7) <= grow(u)(4);
+  o(8) <= bit_vector(x(6 downto 3))(5);
+  o(9) <= id(x(5 downto 2))(3);
+  c1 <= integer'image(42)(1);
+  c2 <= integer'image(n)(1);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  ASSERT_NE(m->Cont_assigns(), nullptr);
+  ASSERT_EQ(m->Cont_assigns()->size(), 12u);
+  // "left:right" of the head of the k-th assignment's value, of a typespec
+  // of class T named `type`; "none" without one.
+  auto bounds = [&](size_t k, std::string_view type) -> std::string {
+    const hier_path* hp =
+        any_cast<const hier_path*>(m->Cont_assigns()->at(k)->Rhs());
+    if (hp == nullptr || hp->Path_elems() == nullptr) return "no path";
+    const expr* head = any_cast<const expr*>(hp->Path_elems()->at(0));
+    if (head == nullptr) return "no head";
+    if (head->Typespec() == nullptr) return "none";
+    const typespec* ts = head->Typespec()->Actual_typespec();
+    if (ts == nullptr || ts->VpiName() != type) return "other type";
+    const VectorOfrange* rs = nullptr;
+    if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts))
+      rs = bt->Ranges();
+    else if (const array_typespec* at = any_cast<const array_typespec*>(ts))
+      rs = at->Ranges();
+    if (rs == nullptr || rs->size() != 1) return "no range";
+    return StrCat(constValue(rs->front()->Left_expr()), ":",
+                  constValue(rs->front()->Right_expr()));
+  };
+  // The return type's own subtype.
+  EXPECT_EQ(bounds(0, "w8"), "7:0");
+  // p & q: from natural'left, ascending, of the operands' lengths.
+  EXPECT_EQ(bounds(1, "bit_vector"), "0:11");
+  EXPECT_EQ(bounds(2, "bit_vector"), "0:7");
+  // A formal of an unconstrained type has its actual's bounds.
+  EXPECT_EQ(bounds(3, "bit_vector"), "3:6");
+  // A local of a constrained subtype; k is a constant of the call.
+  EXPECT_EQ(bounds(4, "bit_vector"), "5:0");
+  // y (3 downto 0) or "0000" (0 to 3): not one subtype.
+  EXPECT_EQ(bounds(5, "bit_vector"), "none");
+  EXPECT_EQ(bounds(6, "bit_vector"), "0:7");
+  // Its length depends on the value of p.
+  EXPECT_EQ(bounds(7, "bit_vector"), "none");
+  // A conversion to an unconstrained type keeps the operand's bounds, and
+  // a slice has the bounds it selects.
+  EXPECT_EQ(bounds(8, "bit_vector"), "6:3");
+  EXPECT_EQ(bounds(9, "bit_vector"), "5:2");
+  // integer'image(42) is "42", a string (1 to 2); n has no value.
+  EXPECT_EQ(bounds(10, "string"), "1:2");
+  EXPECT_EQ(bounds(11, "string"), "none");
+  const hier_path* img =
+      any_cast<const hier_path*>(m->Cont_assigns()->at(10)->Rhs());
+  ASSERT_NE(img, nullptr);
+  const array_typespec* st = any_cast<const array_typespec*>(
+      static_cast<const expr*>(img->Path_elems()->at(0))
+          ->Typespec()
+          ->Actual_typespec());
+  ASSERT_NE(st, nullptr);
+  ASSERT_NE(st->Elem_typespec(), nullptr);
+  EXPECT_EQ(st->Elem_typespec()->Actual_typespec()->VpiName(), "character");
+  // A conversion that is no head keeps its type as written.
+  const operation* cast = any_cast<const operation*>(static_cast<const expr*>(
+      any_cast<const hier_path*>(m->Cont_assigns()->at(8)->Rhs())
+          ->Path_elems()
+          ->at(0)));
+  ASSERT_NE(cast, nullptr);
+  EXPECT_EQ(cast->VpiOpType(), vpiCastOp);
+}
+
+// a(b) and a(1 to 2), a a function without parameters and b a subtype
+// declared with a range (GhdlGna bug08/paren9): slices of the value a
+// returns, "hello", a string (1 to 5).
+TEST(VhdlUhdmBuilder, SliceOfCallValue) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity paren9 is
+end paren9;
+architecture behav of paren9 is
+begin
+  process
+    function a return string is
+    begin
+      return "hello";
+    end a;
+    subtype b is natural range 1 to 2;
+  begin
+    assert a(b) = "he";
+    assert a(1 to 2) = "he";
+    wait;
+  end process;
+end behav;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@paren9");
+  ASSERT_NE(m, nullptr);
+  ASSERT_NE(m->Process(), nullptr);
+  const begin* b = any_cast<const begin*>(m->Process()->at(0)->Stmt());
+  ASSERT_NE(b, nullptr);
+  ASSERT_NE(b->Stmts(), nullptr);
+  ASSERT_EQ(b->Stmts()->size(), 3u);
+  for (size_t k = 0; k < 2; k++) {
+    SCOPED_TRACE(k);
+    const immediate_assert* ia =
+        any_cast<const immediate_assert*>(b->Stmts()->at(k));
+    ASSERT_NE(ia, nullptr);
+    const operation* eq = any_cast<const operation*>(ia->Expr());
+    ASSERT_NE(eq, nullptr);
+    const hier_path* hp = any_cast<const hier_path*>(eq->Operands()->at(0));
+    ASSERT_NE(hp, nullptr);
+    EXPECT_EQ(hp->VpiName(), "a(1 to 2)");
+    ASSERT_EQ(hp->Path_elems()->size(), 2u);
+    const func_call* fc = any_cast<const func_call*>(hp->Path_elems()->at(0));
+    ASSERT_NE(fc, nullptr);
+    EXPECT_EQ(fc->VpiName(), "a");
+    ASSERT_NE(fc->Typespec(), nullptr);
+    const array_typespec* st =
+        any_cast<const array_typespec*>(fc->Typespec()->Actual_typespec());
+    ASSERT_NE(st, nullptr);
+    EXPECT_EQ(st->VpiName(), "string");
+    ASSERT_NE(st->Ranges(), nullptr);
+    ASSERT_EQ(st->Ranges()->size(), 1u);
+    EXPECT_EQ(constValue(st->Ranges()->front()->Left_expr()), 1);
+    EXPECT_EQ(constValue(st->Ranges()->front()->Right_expr()), 5);
+    // The slice is of the value itself: a part_select without a name.
+    const part_select* ps =
+        any_cast<const part_select*>(hp->Path_elems()->at(1));
+    ASSERT_NE(ps, nullptr);
+    EXPECT_TRUE(ps->VpiName().empty());
+    EXPECT_EQ(constValue(ps->Left_range()), 1);
+    EXPECT_EQ(constValue(ps->Right_range()), 2);
+  }
+}
+
+// to_unsigned(n, 8)(3): the sized conversions of the IEEE packages return
+// (size - 1 downto 0) whatever the value converted, as those packages
+// define them; std_logic_1164's conversions (x'length - 1 downto 0).
+TEST(VhdlUhdmBuilder, SubtypeOfSelectedIeeeValue) {
+  const fs::path ieee =
+      FileSystem::getProgramPath().parent_path() / "pkg" / "ieee" / "ieee.uhdm";
+  if (!fs::exists(ieee)) GTEST_SKIP() << "no " << ieee << " (PrecompileIEEE)";
+  VhdlDesign::Options options;
+  options.precompiledLibrary = "ieee";
+  options.precompiledUhdm = ieee;
+  VhdlDesign d({{"top.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+entity top is
+  port (n : in natural; x : in std_logic_vector(7 downto 0);
+        y : in std_logic_vector(3 downto 0); b : in bit_vector(0 to 2);
+        o : out std_logic_vector(0 to 5));
+end entity;
+architecture rtl of top is
+begin
+  o(0) <= to_unsigned(n, 8)(3);
+  o(1) <= to_unsigned(5, 8)(2);
+  o(2) <= unsigned(x)(3);
+  o(3) <= std_logic_vector(resize(unsigned(y), 6))(5);
+  o(4) <= to_stdulogicvector(b)(1);
+  o(5) <= resize(signed(y), n)(1);
+end architecture;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  ASSERT_NE(m->Cont_assigns(), nullptr);
+  ASSERT_EQ(m->Cont_assigns()->size(), 6u);
+  auto bounds = [&](size_t k) -> std::string {
+    const hier_path* hp =
+        any_cast<const hier_path*>(m->Cont_assigns()->at(k)->Rhs());
+    if (hp == nullptr || hp->Path_elems() == nullptr) return "no path";
+    const expr* head = any_cast<const expr*>(hp->Path_elems()->at(0));
+    if (head == nullptr) return "no head";
+    if (head->Typespec() == nullptr) return "none";
+    const logic_typespec* lt =
+        any_cast<const logic_typespec*>(head->Typespec()->Actual_typespec());
+    if (lt == nullptr || lt->Ranges() == nullptr || lt->Ranges()->size() != 1)
+      return "no range";
+    return StrCat(constValue(lt->Ranges()->front()->Left_expr()), ":",
+                  constValue(lt->Ranges()->front()->Right_expr()));
+  };
+  EXPECT_EQ(bounds(0), "7:0");
+  EXPECT_EQ(bounds(1), "7:0");
+  EXPECT_EQ(bounds(2), "7:0");
+  EXPECT_EQ(bounds(3), "5:0");
+  EXPECT_EQ(bounds(4), "2:0");
+  // The size is no constant.
+  EXPECT_EQ(bounds(5), "none");
 }
 
 // a(1)(2), r.m(1)(2), r.m(1)(7 downto 4): every index of an element of an
