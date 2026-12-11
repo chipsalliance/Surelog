@@ -5722,10 +5722,15 @@ begin
   begin
     a <= guarded c;
   end block;
+  process (c) is
+  begin
+    a <= not c;
+  end process;
 end architecture;
 )"});
-  // The guarded assignment, and the disconnection of a signal that is not
-  // guarded.
+  // The guarded assignment to a bus that has a driver of another kind (see
+  // GuardedAssignmentToResolvedBus), and the disconnection of a signal that
+  // is not guarded.
   EXPECT_EQ(bad.errors(), 2u);
 }
 
@@ -8010,6 +8015,501 @@ end architecture;
   ASSERT_NE(f, nullptr);
   ASSERT_NE(f->Io_decls(), nullptr);
   EXPECT_EQ(f->Io_decls()->at(0)->VpiName(), "parameter");
+}
+
+// A signal of kind bus whose subtype has a resolution function of the
+// design's own: its value is that function applied to the values of the
+// connected drivers, a guarded assignment being disconnected while its guard
+// is false.  Each assignment drives a net of its own, and one process
+// resolves them, for every set of connected drivers -- the empty one
+// included, which is what a bus is when nothing drives it (LRM 4.6).
+TEST(VhdlUhdmBuilder, GuardedAssignmentToResolvedBus) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+  port (g0, g1 : in boolean; c, d : in bit; sel : in bit; y : out bit);
+end entity;
+architecture rtl of top is
+  function wired_or (v : bit_vector) return bit is
+  begin
+    for i in v'range loop
+      if v(i) = '1' then
+        return '1';
+      end if;
+    end loop;
+    return '0';
+  end function;
+  subtype rbit is wired_or bit;
+  signal a : rbit bus;
+  disconnect a : rbit after 1 ns;
+begin
+  b0 : block (g0) is
+  begin
+    a <= guarded c;
+  end block;
+  b1 : block (g1) is
+  begin
+    with sel select a <= guarded d when '1', not d when others;
+  end block;
+  y <= a;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  // The drivers: a net in each block, assigned under the block's guard.
+  for (const char* blk : {"b0", "b1"}) {
+    const gen_scope_array* ga =
+        findNamed<gen_scope_array>(top->Gen_scope_arrays(), blk);
+    ASSERT_NE(ga, nullptr);
+    const gen_scope* gs = ga->Gen_scopes()->at(0);
+    const std::string driver =
+        StrCat("a__driver", std::string_view(blk).substr(1));
+    EXPECT_NE(findNamed<net>(gs->Nets(), driver), nullptr) << driver;
+    ASSERT_NE(gs->Process(), nullptr);
+    ASSERT_EQ(gs->Process()->size(), 1u);
+    const always* al = any_cast<const always*>(gs->Process()->at(0));
+    ASSERT_NE(al, nullptr);
+    const if_stmt* is = any_cast<const if_stmt*>(al->Stmt());
+    ASSERT_NE(is, nullptr) << blk;  // no else: nothing is driven on `a`
+    EXPECT_EQ(is->VpiCondition()->VpiName(), "guard");
+  }
+  // The resolution: wired_or((d0, d1)), wired_or((d1)), wired_or((d0)),
+  // wired_or(()).
+  ASSERT_NE(top->Process(), nullptr);
+  ASSERT_EQ(top->Process()->size(), 1u);
+  const always* al = any_cast<const always*>(top->Process()->at(0));
+  ASSERT_NE(al, nullptr);
+  std::vector<std::string> sets;
+  const any* st = al->Stmt();
+  while (st != nullptr) {
+    const if_else* ie = any_cast<const if_else*>(st);
+    const assignment* as = any_cast<const assignment*>(ie ? ie->VpiStmt() : st);
+    ASSERT_NE(as, nullptr);
+    EXPECT_EQ(as->Lhs()->VpiName(), "a");
+    const func_call* fc = any_cast<const func_call*>(as->Rhs());
+    ASSERT_NE(fc, nullptr);
+    EXPECT_EQ(fc->VpiName(), "wired_or");
+    ASSERT_NE(fc->Function(), nullptr);
+    EXPECT_EQ(fc->Function()->VpiName(), "wired_or");
+    ASSERT_NE(fc->Tf_call_args(), nullptr);
+    ASSERT_EQ(fc->Tf_call_args()->size(), 1u);
+    const operation* op = any_cast<const operation*>(fc->Tf_call_args()->at(0));
+    ASSERT_NE(op, nullptr);
+    EXPECT_EQ(op->VpiOpType(), vpiAssignmentPatternOp);
+    std::string set;
+    if (op->Operands())
+      for (const any* o : *op->Operands())
+        set += StrCat(set.empty() ? "" : ",", o->VpiName());
+    // The guards the set is chosen under.
+    std::string guards;
+    if (ie) {
+      const any* c = ie->VpiCondition();
+      if (const operation* both = any_cast<const operation*>(c)) {
+        EXPECT_EQ(both->VpiOpType(), vpiLogAndOp);
+        guards = "2";
+      } else {
+        const ref_obj* g = any_cast<const ref_obj*>(c);
+        ASSERT_NE(g, nullptr);
+        guards = g->VpiFullName().find(".b0.") != std::string_view::npos ? "b0"
+                                                                         : "b1";
+      }
+    }
+    sets.push_back(StrCat(guards, ":", set));
+    st = ie ? ie->VpiElseStmt() : nullptr;
+  }
+  const std::vector<std::string> expected{
+      "2:a__driver0,a__driver1", "b1:a__driver1", "b0:a__driver0", ":"};
+  EXPECT_EQ(sets, expected);
+
+  // A driver that is no guarded assignment (a port of mode out the bus is
+  // associated with) is one the resolution would miss: reported.
+  VhdlDesign other(std::vector<std::string_view>{R"(
+entity src is
+  port (o : out bit);
+end entity;
+architecture rtl of src is
+begin
+  o <= '1';
+end architecture;
+entity top is
+  port (en : in boolean; c : in bit);
+end entity;
+architecture rtl of top is
+  function wired_or (v : bit_vector) return bit is
+  begin
+    return '0';
+  end function;
+  signal a : wired_or bit bus;
+begin
+  b : block (en) is
+  begin
+    a <= guarded c;
+  end block;
+  u : entity work.src port map (o => a);
+end architecture;
+)"});
+  EXPECT_EQ(other.errors(), 1u);
+}
+
+// A port of kind bus is a guarded signal: a disconnection specification
+// may name it, and a guarded assignment to one of std_logic drives 'Z'
+// while its guard is false.
+TEST(VhdlUhdmBuilder, PortOfKindBus) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity top is
+  port (en : in boolean; c : in std_logic; signal a : out std_logic bus);
+  disconnect a : std_logic after 2 ns;
+end entity;
+architecture rtl of top is
+begin
+  b : block (en) is
+  begin
+    a <= guarded c;
+  end block;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const net* a = findNamed<net>(top->Nets(), "a");
+  ASSERT_NE(a, nullptr);
+  EXPECT_EQ(a->VhpiSigKindP(), vhpiBus);
+  const gen_scope* gs = findNamed<gen_scope_array>(top->Gen_scope_arrays(), "b")
+                            ->Gen_scopes()
+                            ->at(0);
+  ASSERT_NE(gs->Process(), nullptr);
+  const always* al = any_cast<const always*>(gs->Process()->at(0));
+  ASSERT_NE(al, nullptr);
+  const if_else* ie = any_cast<const if_else*>(al->Stmt());
+  ASSERT_NE(ie, nullptr);
+  const assignment* off = any_cast<const assignment*>(ie->VpiElseStmt());
+  ASSERT_NE(off, nullptr);
+  const constant* z = any_cast<const constant*>(off->Rhs());
+  ASSERT_NE(z, nullptr);
+  EXPECT_EQ(z->VpiValue(), "BIN:z");
+}
+
+// The pieces of a block's port of a mode view whose elements go both ways
+// (LRM 6.5.7.1): each element of a piece is connected in the direction the
+// view gives it, a nested view element by element.  An unconstrained array
+// of such records has the indices of its pieces.
+TEST(VhdlUhdmBuilder, ModeViewPiecesOfBlockPort) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+end entity;
+architecture rtl of top is
+  type bus_t is record
+    valid : bit;
+    ack   : bit;
+  end record;
+  view bus_master of bus_t is
+    valid : out;
+    ack   : in;
+  end view;
+  alias bus_slave is bus_master'converse;
+  type double_t is record
+    slave, master : bus_t;
+  end record;
+  view double_master of double_t is
+    slave  : view bus_slave;
+    master : view bus_master;
+  end view;
+  type bus_array is array (natural range <>) of bus_t;
+  signal bs, bm, s : bus_t;
+begin
+  b : block is
+    port (double : view double_master);
+    port map (double.slave => bs, double.master => bm);
+  begin
+    double.slave.ack <= double.slave.valid;
+    double.master.valid <= double.master.ack;
+  end block;
+  c : block is
+    port (p : view (bus_master) of bus_array);
+    port map (p(3) => s);
+  begin
+    p(3).valid <= p(3).ack;
+  end block;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  auto conns = [&](const char* blk) {
+    std::set<std::string> out;
+    const gen_scope_array* ga =
+        findNamed<gen_scope_array>(top->Gen_scope_arrays(), blk);
+    if (ga == nullptr || ga->Gen_scopes()->at(0)->Cont_assigns() == nullptr)
+      return out;
+    for (const cont_assign* ca : *ga->Gen_scopes()->at(0)->Cont_assigns())
+      if (ca->VpiLineNo() != 0 && ca->Lhs() && ca->Rhs())
+        out.insert(StrCat(ca->Lhs()->VpiName(), "<=", ca->Rhs()->VpiName()));
+    return out;
+  };
+  const std::set<std::string> b = conns("b");
+  // The slave side: valid comes in, ack goes out; the master side the
+  // other way.
+  EXPECT_EQ(b.count("double.slave.valid<=bs.valid"), 1u);
+  EXPECT_EQ(b.count("bs.ack<=double.slave.ack"), 1u);
+  EXPECT_EQ(b.count("bm.valid<=double.master.valid"), 1u);
+  EXPECT_EQ(b.count("double.master.ack<=bm.ack"), 1u);
+  const std::set<std::string> c = conns("c");
+  EXPECT_EQ(c.count("s.valid<=p.valid"), 1u);
+  EXPECT_EQ(c.count("p.ack<=s.ack"), 1u);
+  // p is bus_array(3 to 3).
+  const gen_scope* gs = findNamed<gen_scope_array>(top->Gen_scope_arrays(), "c")
+                            ->Gen_scopes()
+                            ->at(0);
+  ASSERT_NE(gs->Array_nets(), nullptr);
+  const array_net* p = findNamed<array_net>(gs->Array_nets(), "p");
+  ASSERT_NE(p, nullptr);
+  ASSERT_NE(p->Ranges(), nullptr);
+  ASSERT_EQ(p->Ranges()->size(), 1u);
+  EXPECT_EQ(p->Ranges()->at(0)->Left_expr()->VpiValue(), "UINT:3");
+  EXPECT_EQ(p->Ranges()->at(0)->Right_expr()->VpiValue(), "UINT:3");
+}
+
+// The pieces of an instance's port of a mode view: an element the view
+// makes an output may be left out, and is left open as an output port is;
+// an element that is an input may not.
+TEST(VhdlUhdmBuilder, ModeViewPiecesOfInstancePort) {
+  constexpr std::string_view kUnits = R"(
+package pk is
+  type inner_t is record
+    a, b : natural;
+  end record;
+  type outer_t is record
+    x     : natural;
+    y     : bit_vector(3 downto 0);
+    inner : inner_t;
+  end record;
+  view inner_view of inner_t is
+    a : in;
+    b : out;
+  end view;
+  view outer_view of outer_t is
+    x     : in;
+    y     : out;
+    inner : view inner_view;
+  end view;
+end package;
+use work.pk.all;
+entity sub is
+  port (p : view outer_view);
+end entity;
+architecture rtl of sub is
+begin
+  p.inner.b <= p.inner.a + p.x;
+  p.y <= "1010";
+end architecture;
+)";
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"top.vhd", StrCat(kUnits, R"(
+use work.pk.all;
+entity top is
+end entity;
+architecture rtl of top is
+  signal x : natural;
+  signal inner : inner_t;
+begin
+  u : entity work.sub port map (p.x => x, p.inner => inner);
+end architecture;
+)")}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Modules(), nullptr);
+  const port* p = top->Modules()->at(0)->Ports()->at(0);
+  const operation* cat = any_cast<const operation*>(p->High_conn());
+  ASSERT_NE(cat, nullptr);
+  EXPECT_EQ(cat->VpiOpType(), vpiConcatOp);
+  ASSERT_EQ(cat->Operands()->size(), 3u);
+  EXPECT_EQ(cat->Operands()->at(0)->VpiName(), "x");
+  // y, which no piece names: a net of its own, of y's type.
+  EXPECT_EQ(cat->Operands()->at(1)->VpiName(), "u__p__open0");
+  const net* open = findNamed<net>(top->Nets(), "u__p__open0");
+  ASSERT_NE(open, nullptr);
+  EXPECT_EQ(cat->Operands()->at(2)->VpiName(), "inner");
+
+  VhdlDesign bad({{"top.vhd", StrCat(kUnits, R"(
+use work.pk.all;
+entity top is
+end entity;
+architecture rtl of top is
+  signal y : bit_vector(3 downto 0);
+  signal inner : inner_t;
+begin
+  u : entity work.sub port map (p.y => y, p.inner => inner);
+end architecture;
+)")}},
+                 {}, options);
+  EXPECT_EQ(bad.errors(), 1u);  // p.x, an input, is not associated
+}
+
+// The pieces of a port that is an array of several dimensions name one
+// element each, by an index for every dimension: together they are the
+// nested pattern an aggregate of the array is.  A missing element is a gap.
+TEST(VhdlUhdmBuilder, MatrixPieceAssociation) {
+  constexpr std::string_view kSub = R"(
+package pk is
+  type mat is array (natural range <>, natural range <>) of bit;
+end package;
+use work.pk.all;
+entity sub is
+  port (m : in mat(1 downto 0, 0 to 1); y : out bit);
+end entity;
+architecture rtl of sub is
+begin
+  y <= m(0, 0) xor m(1, 1);
+end architecture;
+use work.pk.all;
+entity top is
+  port (a, b, c, d : in bit; y : out bit);
+end entity;
+architecture rtl of top is
+begin
+)";
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"top.vhd", StrCat(kSub, R"(
+  u : entity work.sub
+    port map (m(0, 0) => a, m(0, 1) => b, m(1, 0) => c, m(1, 1) => d, y => y);
+end architecture;
+)")}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Modules(), nullptr);
+  const port* m = nullptr;
+  for (const port* pt : *top->Modules()->at(0)->Ports())
+    if (pt->VpiName() == "m") m = pt;
+  ASSERT_NE(m, nullptr);
+  // ((c, d), (a, b)): rows 1 downto 0, columns 0 to 1.
+  const operation* rows = any_cast<const operation*>(m->High_conn());
+  ASSERT_NE(rows, nullptr);
+  EXPECT_EQ(rows->VpiOpType(), vpiAssignmentPatternOp);
+  ASSERT_EQ(rows->Operands()->size(), 2u);
+  std::string names;
+  for (const any* r : *rows->Operands()) {
+    const operation* row = any_cast<const operation*>(r);
+    ASSERT_NE(row, nullptr);
+    EXPECT_EQ(row->VpiOpType(), vpiAssignmentPatternOp);
+    ASSERT_EQ(row->Operands()->size(), 2u);
+    for (const any* x : *row->Operands()) names += x->VpiName();
+  }
+  EXPECT_EQ(names, "cdab");
+
+  VhdlDesign gap({{"top.vhd", StrCat(kSub, R"(
+  u : entity work.sub
+    port map (m(0, 0) => a, m(0, 1) => b, m(1, 1) => d, y => y);
+end architecture;
+)")}},
+                 {}, options);
+  EXPECT_EQ(gap.errors(), 1u);
+}
+
+// c'delayed(0 ns)'event is the change of c one delta cycle later: as a
+// clock, the event of c.  A delay that is not zero samples at another time.
+TEST(VhdlUhdmBuilder, PslDelayedEventClock) {
+  VhdlDesign d(std::vector<std::string_view>{pslArchitecture("", R"(
+  a1 : assert always req @ clk'delayed(0 ns)'event;
+  a2 : assert always req @ clk'delayed'event;
+)")});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const auto as = pslAssertions(d.get()->TopModules()->at(0));
+  ASSERT_EQ(as.size(), 2u);
+  for (const char* label : {"a1", "a2"}) {
+    const any* ev = pslSpec(as.at(label))->VpiClockingEvent();
+    ASSERT_NE(ev, nullptr);
+    EXPECT_EQ(ev->UhdmType(), uhdmref_obj);
+    EXPECT_EQ(ev->VpiName(), "clk");
+  }
+  VhdlDesign bad(std::vector<std::string_view>{pslArchitecture("", R"(
+  a1 : assert always req @ clk'delayed(2 ns)'event;
+)")});
+  EXPECT_EQ(bad.errors(), 1u);
+}
+
+// A subprogram only a package body declares is the body's own (LRM 4.8):
+// `use p.all` does not see it, built from source or restored from a
+// precompiled library, where the database marks it local (#4443).
+TEST(VhdlUhdmBuilder, BodyOnlySubprogramIsPrivate) {
+  constexpr std::string_view kPackage = R"(
+package helpers is
+  function pass (x : bit) return bit;
+end package;
+package body helpers is
+  function hidden (x : bit) return bit;
+  function twice (x : bit) return bit is
+  begin
+    return x;
+  end function;
+  function hidden (x : bit) return bit is
+  begin
+    return not x;
+  end function;
+  function pass (x : bit) return bit is
+  begin
+    return hidden(twice(x));
+  end function;
+end package body;
+)";
+  auto top = [](std::string_view library) {
+    return StrCat("use ", library, R"(.helpers.all;
+entity top is
+  port (a : in bit; y, z, w : out bit);
+end entity;
+architecture rtl of top is
+begin
+  y <= pass(a);
+  z <= hidden(a);
+  w <= twice(a);
+end architecture;
+)");
+  };
+  // The functions the three calls of top are bound to, by name.
+  auto bound = [](const VhdlDesign& d) {
+    std::map<std::string, bool> out;
+    const module_inst* m =
+        findNamed<module_inst>(d.get()->AllModules(), "work@top");
+    if (m && m->Cont_assigns())
+      for (const cont_assign* ca : *m->Cont_assigns())
+        if (const func_call* fc = any_cast<const func_call*>(ca->Rhs()))
+          out[std::string(fc->VpiName())] = fc->Function() != nullptr;
+    return out;
+  };
+  const std::map<std::string, bool> expected{
+      {"pass", true}, {"hidden", false}, {"twice", false}};
+  {
+    VhdlDesign d({{"helpers.vhd", kPackage}, {"top.vhd", top("work")}});
+    ASSERT_NE(d.get(), nullptr);
+    EXPECT_EQ(bound(d), expected);
+    const package* p = findNamed<package>(d.get()->AllPackages(), "helpers");
+    ASSERT_NE(p, nullptr);
+    ASSERT_NE(p->Task_funcs(), nullptr);
+    for (const task_func* tf : *p->Task_funcs())
+      EXPECT_EQ(tf->VpiVisibility() == vpiLocalVis, tf->VpiName() != "pass")
+          << tf->VpiName();
+  }
+  VhdlDesign lib({{"ieee/helpers.vhd", kPackage}},
+                 "library ieee ieee/*.vhd;\n");
+  ASSERT_NE(lib.get(), nullptr);
+  ASSERT_TRUE(fs::exists(lib.uhdm()));
+  VhdlDesign::Options options;
+  options.precompiledLibrary = "ieee";
+  options.precompiledUhdm = lib.uhdm();
+  VhdlDesign d({{"top.vhd", top("ieee")}}, {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  ASSERT_NE(findNamed<package>(d.get()->AllPackages(), "helpers"), nullptr);
+  EXPECT_EQ(bound(d), expected);
 }
 
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
