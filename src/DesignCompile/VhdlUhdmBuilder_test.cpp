@@ -2680,6 +2680,52 @@ end architecture;
   EXPECT_EQ(top->Gen_scope_arrays()->size(), 4u);
 }
 
+TEST(VhdlUhdmBuilder, ExternalName) {
+  // << signal .top.u.s : bit >> (LRM 8.7): a hier_path marked as an
+  // external name, its elements the labels of the pathname.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity sub is
+end entity;
+architecture rtl of sub is
+  signal s : bit_vector(3 downto 0);
+begin
+end architecture;
+entity top is
+  port (a : out bit_vector(3 downto 0); b : out bit_vector(3 downto 0));
+end entity;
+architecture rtl of top is
+begin
+  g : for i in 0 to 1 generate
+    u : entity work.sub;
+  end generate;
+  a <= << signal .top.g(0).u.s : bit_vector(3 downto 0) >>;
+  b <= << signal ^.g(1).u.s : bit_vector(3 downto 0) >>;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  struct Paths : public UhdmListener {
+    std::map<std::string, const hier_path*> ext;
+    void enterHier_path(const hier_path* h) override {
+      if (h->VpiExternalName()) ext[std::string(h->VpiName())] = h;
+    }
+  } paths;
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  paths.listenAny(d.get()->TopModules()->at(0));
+  ASSERT_EQ(paths.ext.size(), 2u);
+  const hier_path* abs = paths.ext[".top.g(0).u.s"];
+  ASSERT_NE(abs, nullptr);
+  ASSERT_EQ(abs->Path_elems()->size(), 4u);
+  EXPECT_EQ(abs->Path_elems()->at(0)->VpiName(), "top");
+  EXPECT_NE(any_cast<const bit_select*>(abs->Path_elems()->at(1)), nullptr);
+  EXPECT_EQ(abs->Path_elems()->at(3)->VpiName(), "s");
+  ASSERT_NE(abs->Typespec(), nullptr);
+  const hier_path* rel = paths.ext["^.g(1).u.s"];
+  ASSERT_NE(rel, nullptr);
+  ASSERT_EQ(rel->Path_elems()->size(), 4u);
+  EXPECT_EQ(rel->Path_elems()->at(0)->VpiName(), "^");
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A type generic is not modelled yet: reported, not dropped silently.
   VhdlDesign d(std::vector<std::string_view>{R"(

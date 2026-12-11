@@ -4177,11 +4177,10 @@ Processing: -cd gna/extname02 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [ERR:UH0700] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/extname02/repro.vhdl:40:11: Unsupported expression "<<constant.repro.u.c:bit_vector(3downto0)>>(1)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/extname02/repro.vhdl:42:4: Unsupported statement "<<signal.repro.u.v:bit_vector(7downto0)>>(1)<=force'1';".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/extname02/repro.vhdl:43:4: Unsupported statement "<<signal.repro.u.m:mem_t>>(2,1)<=force'1';".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/extname02/repro.vhdl:45:11: Unsupported expression "<<signal.repro.u.v:bit_vector(7downto0)>>".
 [ERR:UH0700] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/extname02/repro.vhdl:47:11: Unsupported expression "<<signal.repro.u.m:mem_t>>(2,1)".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 8
+[  ERROR] : 7
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/filename01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
@@ -11509,10 +11508,9 @@ Processing: -cd gna/issue2502 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2505 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top_tb.vhdl -l top_tb.vhdl.log
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2505/top_tb.vhdl:41:15: Unsupported expression "<<signaldut.rst:std_logic>>".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2506 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm A.vhdl -l A.vhdl.log
@@ -11628,20 +11626,15 @@ Processing: -cd gna/issue2519 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2525 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2525/ent.vhdl:17:15: Unsupported expression "<<signalb1.s1:bit_vector>>".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2525/ent.vhdl:18:15: Unsupported expression "<<constantb1.c1:string(1to5)>>".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2525 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent2.vhdl -l ent2.vhdl.log
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2525/ent2.vhdl:17:15: Unsupported expression "<<signalb1.s1:bit_vector>>".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2525/ent2.vhdl:18:15: Unsupported expression "<<constantb1.c1:string(1to5)>>".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2525/ent2.vhdl:19:15: Unsupported expression "<<constantb1.c1:string(1to6)>>".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2526 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
@@ -11776,11 +11769,9 @@ Processing: -cd gna/issue2540 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [   NOTE] : 0
 Processing: -cd gna/issue2541 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2541/tb.vhdl:1: Unsupported statement "contextfifo_projislibraryieee;contextieee.ieee_std_contex...".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2541/tb.vhdl:99:35: Unsupported expression "<<signal.tb.FIFO_inst.wr_ptr:logic_vec(DEPTH_W-1downto0)>>".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2541/tb.vhdl:100:35: Unsupported expression "<<signal.tb.FIFO_inst.rd_ptr:logic_vec(DEPTH_W-1downto0)>>".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2542 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
@@ -12460,13 +12451,12 @@ Processing: -cd gna/issue2610 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2610/repro1.vhdl:77:4: Unsupported statement "r0.v<=force"0110";".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2610/repro1.vhdl:86:4: Unsupported statement "r0.v<=release;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2610/repro1.vhdl:104:4: Unsupported statement "aliasext_vec0is<<signal.repro1.u0.vec:bit_vector(3downto0...".
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2610/repro1.vhdl:107:14: Unsupported expression "<<signal.repro1.u0.blk.inner:bit>>".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2610/repro1.vhdl:117:6: Unsupported statement "aliasrris<<signal^.u0.r:rec>>;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2610/repro1.vhdl:118:6: Unsupported statement "aliasraisrr.a;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2610/repro1.vhdl:119:6: Unsupported statement "aliasgkis<<constant^.g(0).u.K:integer>>;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 16
+[  ERROR] : 15
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2610 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
@@ -12487,11 +12477,10 @@ Processing: -cd gna/issue2610 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2610 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro4.vhdl -l repro4.vhdl.log
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2610/repro4.vhdl:19:7: Unsupported expression "<<signaldut.v:bit>>".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2610/repro4.vhdl:23:6: Unsupported statement "aliasvis<<signal.repro4.dut.v:bit>>;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2610 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro5.vhdl -l repro5.vhdl.log
@@ -13797,10 +13786,9 @@ Processing: -cd gna/issue2862 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2866 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm modules.vhdl -l modules.vhdl.log
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2866/modules.vhdl:25:14: Unsupported expression "<<signal.module_1.test:std_logic>>".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2867 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm force_tb.vhdl -l force_tb.vhdl.log
@@ -15853,17 +15841,15 @@ Processing: -cd gna/issue328 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3302 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm a.vhdl -l a.vhdl.log
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3302/a.vhdl:32:9: Unsupported expression "<<signalB_INST.d:integerrange0to511>>".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3302 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm a2.vhdl -l a2.vhdl.log
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3302/a2.vhdl:32:9: Unsupported expression "<<signalB_INST.d:integerrange0to512>>".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3308 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
@@ -16004,10 +15990,9 @@ Processing: -cd gna/issue3392 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3395 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm extsig.vhdl -l extsig.vhdl.log
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3395/extsig.vhdl:12:4: Unsupported expression "<<signalh0.s:integer>>".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3415 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm axiliteinterface.vhdl -l axiliteinterface.vhdl.log
@@ -16830,10 +16815,9 @@ Processing: -cd gna/issue440 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue440 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent2.vhdl -l ent2.vhdl.log
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue440/ent2.vhdl:17:12: Unsupported expression "<<constant@work.ipkg.const:natural>>".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue441 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm e.vhdl -l e.vhdl.log
@@ -19358,10 +19342,9 @@ Processing: -cd gna/issue547 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue548 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue548/tb.vhdl:42:12: Unsupported expression "<<signal.tb.dut_inst.local_sig:std_logic>>".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue552 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm strings_test.vhdl -l strings_test.vhdl.log
@@ -22437,10 +22420,9 @@ Processing: -cd gna/ticket78 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/ticket79 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm file.vhdl -l file.vhdl.log
-[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/ticket79/file.vhdl:17:9: Unsupported expression "<<signaldut.sig:integer>>".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/ticket81 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug.vhdl -l bug.vhdl.log
@@ -22991,6 +22973,6 @@ Processing: -cd gna/ticket98 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 Processed 3281 tests.
 [  FATAL] : 0
 [ SYNTAX] : 900
-[  ERROR] : 2404
+[  ERROR] : 2386
 [WARNING] : 0
 [   NOTE] : 0
