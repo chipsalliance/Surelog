@@ -2944,28 +2944,36 @@ class VhdlUhdmBuilder::Impl {
       if (!elementLevels(chain, fts, levels, records)) return nullptr;
       changed[field] = constrainLevels(fts, levels, 0, ae, &records);
     }
-    if (changed.empty()) return rec;
-    struct_typespec* st = loc(s.MakeStruct_typespec(), al);
+    return recordWith(rec, changed, al);
+  }
+
+  // The subtype of the record `rec` whose elements named in `changed`
+  // (lowercase) have the subtypes given there.
+  typespec* recordWith(struct_typespec* rec,
+                       const std::map<std::string, typespec*>& changed,
+                       Ctx* c) {
+    if (changed.empty() || rec->Members() == nullptr) return rec;
+    struct_typespec* st = loc(s.MakeStruct_typespec(), c);
     st->VpiName(rec->VpiName());
     st->VpiPacked(rec->VpiPacked());
     VectorOftypespec_member* members = s.MakeTypespec_memberVec();
     st->Members(members);
     for (typespec_member* m : *rec->Members()) {
-      typespec_member* c = s.MakeTypespec_member();
-      c->VpiName(m->VpiName());
-      c->VpiFile(m->VpiFile());
-      c->VpiLineNo(m->VpiLineNo());
-      c->VpiColumnNo(m->VpiColumnNo());
-      c->VpiEndLineNo(m->VpiEndLineNo());
-      c->VpiEndColumnNo(m->VpiEndColumnNo());
+      typespec_member* mc = s.MakeTypespec_member();
+      mc->VpiName(m->VpiName());
+      mc->VpiFile(m->VpiFile());
+      mc->VpiLineNo(m->VpiLineNo());
+      mc->VpiColumnNo(m->VpiColumnNo());
+      mc->VpiEndLineNo(m->VpiEndLineNo());
+      mc->VpiEndColumnNo(m->VpiEndColumnNo());
       auto it = changed.find(lower(m->VpiName()));
       typespec* mts =
           it != changed.end()
               ? it->second
               : (m->Typespec() ? m->Typespec()->Actual_typespec() : nullptr);
-      if (mts) c->Typespec(refTs(mts, c));
-      c->VpiParent(st);
-      members->push_back(c);
+      if (mts) mc->Typespec(refTs(mts, mc));
+      mc->VpiParent(st);
+      members->push_back(mc);
     }
     if (scope* sp = dynamic_cast<scope*>(m_unitObj))
       addToScope(s, sp, st);
@@ -14355,6 +14363,191 @@ class VhdlUhdmBuilder::Impl {
     return !first;
   }
 
+  // The subtype of the object an actual is: an object, an element or a
+  // record element of one; of a slice, the type of what it is a slice of,
+  // which has the same elements (`slice`).  Null for any other actual.
+  typespec* actualObjectType(VP::Actual_partContext* ap, VScope& sc,
+                             bool& slice) {
+    slice = false;
+    if (ap == nullptr) return nullptr;
+    VP::NameContext* n = nullptr;
+    if (ap->name()) {
+      n = actualAsName(ap);  // s(0): an index, which the grammar reads so
+    } else if (VP::Actual_designatorContext* ad = ap->actual_designator();
+               ad && ad->expression()) {
+      n = bareName(ad->expression());
+    }
+    if (n && n->name_slice_part()) {
+      slice = true;
+      n = n->name();
+    }
+    if (n == nullptr) return nullptr;
+    if (n->name() == nullptr) {
+      if (n->name_literal() == nullptr ||
+          n->name_literal()->identifier() == nullptr)
+        return nullptr;
+      const Sym* sy = sc.find(idOf(n));
+      return (sy && sy->kind == Sym::Object) ? sy->ts : nullptr;
+    }
+    return selectedType(n, sc);
+  }
+
+  // Whether two subtypes have index ranges of the same static lengths at
+  // every level: what an actual needs to match the element subtype of its
+  // formal (LRM 6.5.6.3: an implicit subtype conversion, which keeps the
+  // length and not the bounds or the direction).
+  static bool sameLengths(const typespec* a, const typespec* b, int depth = 0) {
+    if (a == b) return true;
+    if (a == nullptr || b == nullptr || depth > 8 ||
+        a->UhdmType() != b->UhdmType())
+      return false;
+    const VectorOfrange* ra = rangesOf(a);
+    const VectorOfrange* rb = rangesOf(b);
+    const size_t na = ra ? ra->size() : 0, nb = rb ? rb->size() : 0;
+    if (na != nb) return false;
+    for (size_t k = 0; k < na; k++) {
+      int64_t la = 0, ha = 0, lb = 0, hb = 0;
+      if (!constValue(ra->at(k)->Left_expr(), la) ||
+          !constValue(ra->at(k)->Right_expr(), ha) ||
+          !constValue(rb->at(k)->Left_expr(), lb) ||
+          !constValue(rb->at(k)->Right_expr(), hb) ||
+          std::abs(ha - la) != std::abs(hb - lb))
+        return false;
+    }
+    if (const array_typespec* aa = any_cast<const array_typespec*>(a)) {
+      const array_typespec* ab = any_cast<const array_typespec*>(b);
+      return aa->Elem_typespec() && ab->Elem_typespec() &&
+             sameLengths(aa->Elem_typespec()->Actual_typespec(),
+                         ab->Elem_typespec()->Actual_typespec(), depth + 1);
+    }
+    if (const struct_typespec* sa = any_cast<const struct_typespec*>(a)) {
+      const struct_typespec* sb = any_cast<const struct_typespec*>(b);
+      const size_t ma = sa->Members() ? sa->Members()->size() : 0;
+      const size_t mb = sb->Members() ? sb->Members()->size() : 0;
+      if (ma != mb) return false;
+      for (size_t k = 0; k < ma; k++) {
+        const typespec_member* x = sa->Members()->at(k);
+        const typespec_member* y = sb->Members()->at(k);
+        if (!x->Typespec() || !y->Typespec() ||
+            !sameLengths(x->Typespec()->Actual_typespec(),
+                         y->Typespec()->Actual_typespec(), depth + 1))
+          return false;
+      }
+    }
+    return true;
+  }
+
+  // What the pieces of a port associated piece by piece give its subtype
+  // (LRM 6.5.6.3, 6.5.7.1): the index range of the indices they associate,
+  // the element subtype of their actuals, and the subtype of each record
+  // element associated as a whole.
+  struct PieceTypes {
+    bool bounded = false;
+    int64_t l = 0, r = 0;
+    typespec* elem = nullptr;
+    // The first piece whose actual has another length than the first
+    // actual's: an error where the element subtype is taken from them.
+    VP::Association_elementContext* mismatch = nullptr;
+    std::map<std::string, typespec*> fields;
+  };
+  using PortPieceTypes = std::map<std::string, PieceTypes>;
+  const PortPieceTypes* m_portPieceTypes = nullptr;
+
+  PieceTypes piecesTypes(
+      const std::vector<VP::Association_elementContext*>& els, VScope& sc) {
+    PieceTypes pt;
+    pt.bounded = piecesBounds(els, sc, pt.l, pt.r);
+    for (VP::Association_elementContext* ae : els) {
+      if (m_convertedPieces.count(ae) != 0) continue;
+      std::vector<VP::NameContext*> chain;
+      nameChain(pieceFormal(ae), chain);
+      if (chain.size() != 2) continue;
+      bool actualSlice = false;
+      typespec* ats = actualObjectType(ae->actual_part(), sc, actualSlice);
+      if (ats == nullptr) continue;
+      if (VP::SuffixContext* sf = chain[1]->suffix()) {
+        // r.f => x: f has the subtype of x.
+        if (!actualSlice && sf->name_literal())
+          pt.fields.emplace(idOf(sf->name_literal()), ats);
+        continue;
+      }
+      int64_t l = 0, r = 0;
+      bool formalSlice = false;
+      if (!pieceRange(chain[1], sc, l, r, formalSlice)) continue;
+      // p(i) => x: the element is x; p(a to b) => x: the elements are x's.
+      typespec* e = nullptr;
+      if (formalSlice) {
+        array_typespec* at = any_cast<array_typespec*>(ats);
+        e = (at && at->Elem_typespec()) ? at->Elem_typespec()->Actual_typespec()
+                                        : nullptr;
+      } else if (!actualSlice) {
+        e = ats;
+      }
+      if (e == nullptr || pt.mismatch) continue;
+      if (pt.elem == nullptr)
+        pt.elem = e;
+      else if (!sameLengths(pt.elem, e))
+        pt.mismatch = ae;
+    }
+    return pt;
+  }
+
+  // The subtype a port declared of the type `decl` has from the pieces it
+  // is associated with: an open index range takes theirs, an element or a
+  // record element that leaves a range open takes its actual's.
+  typespec* withPieces(typespec* decl, const PieceTypes& pt, Ctx* c) {
+    if (decl == nullptr) return decl;
+    if (struct_typespec* st = any_cast<struct_typespec*>(decl)) {
+      std::map<std::string, typespec*> changed;
+      if (st->Members())
+        for (typespec_member* m : *st->Members()) {
+          auto f = pt.fields.find(lower(m->VpiName()));
+          if (f == pt.fields.end() || m->Typespec() == nullptr) continue;
+          typespec* mts = m->Typespec()->Actual_typespec();
+          typespec* t = constrainedByActual(mts, f->second);
+          if (t != mts) changed[f->first] = t;
+        }
+      return recordWith(st, changed, c);
+    }
+    if (any_cast<array_typespec*>(decl) == nullptr &&
+        !unconstrainedVector(decl))
+      return decl;
+    const VectorOfrange* rs = rangesOf(decl);
+    const bool open = rs == nullptr || rs->empty();
+    array_typespec* at = any_cast<array_typespec*>(decl);
+    typespec* elem = nullptr;
+    if (at && at->Elem_typespec() && pt.elem) {
+      typespec* de = at->Elem_typespec()->Actual_typespec();
+      elem = constrainedByActual(de, pt.elem);
+      if (elem == de) {
+        elem = nullptr;
+      } else if (VP::Association_elementContext* ae = pt.mismatch) {
+        // Each actual has the element subtype of the formal (LRM 6.5.6.3),
+        // which the first one gave; GHDL's words.
+        unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT,
+                    "length of actual " + ae->actual_part()->getText() +
+                        " doesn't match length of formal " +
+                        pieceFormal(ae)->getText());
+        elem = nullptr;
+      }
+    }
+    int64_t l = pt.l, r = pt.r;
+    if (!open) {
+      // Bounded already: only an element to constrain, in a copy.
+      if (elem == nullptr || rs->size() != 1 || !rangeBounds(decl, l, r))
+        return decl;
+    } else if (!pt.bounded) {
+      return decl;
+    }
+    typespec* ts =
+        constrain(decl, {makeRange(intConst(l, c), intConst(r, c), c)}, c);
+    if (elem)
+      if (array_typespec* nat = any_cast<array_typespec*>(ts);
+          nat && nat != decl && nat->Elem_typespec())
+        nat->Elem_typespec()->Actual_typespec(elem);
+    return ts;
+  }
+
   // `(x'range)` or `(x'reverse_range)` as the index part `n` of a formal,
   // with static bounds.
   bool attributeRangeIndex(VP::NameContext* n, VScope& sc, int64_t& l,
@@ -15335,10 +15528,14 @@ class VhdlUhdmBuilder::Impl {
       }
     // An unconstrained port associated piece by piece has the index range
     // of its pieces.
+    // And one of an unconstrained composite type the element subtype of
+    // their actuals.
+    PortPieceTypes pieceTypes;
     if (m_elab && ent && !bindPorts)
       for (const auto& [formal, els] : partial) {
         int64_t bl = 0, br = 0;
         if (piecesBounds(els, sc, bl, br)) portBounds[formal] = {bl, br};
+        pieceTypes[formal] = piecesTypes(els, sc);
       }
     // For an inout port both parts are converted (LRM 6.5.7.1): in
     // `f(port) => g(sig)` the port's value reaches sig through f, and sig's
@@ -15560,6 +15757,7 @@ class VhdlUhdmBuilder::Impl {
       m_instDepth++;
       m_actualScopes.push_back(&sc);
       m_portBounds = &portBounds;
+      m_portPieceTypes = &pieceTypes;
       const PortTypes portTypes =
           (ci->port_map_aspect() && !bindPorts)
               ? actualTypes(ci->port_map_aspect()->association_list(), f.ports,
@@ -16075,17 +16273,12 @@ class VhdlUhdmBuilder::Impl {
         if (auto t = portTypes.find(pname); t != portTypes.end()) {
           ts = constrainedByActual(ts, t->second);
           if (ts != declTs && declNts == declTs) nts = ts;
-        } else if (auto pp = partial.find(pname);
-                   pp != partial.end() && any_cast<array_typespec*>(ts) &&
-                   (rangesOf(ts) == nullptr || rangesOf(ts)->empty())) {
-          // An unconstrained array associated piece by piece has the
-          // indices of its pieces (LRM 6.5.7.1).
-          int64_t l = 0, r = 0;
-          if (piecesBounds(pp->second, sc, l, r)) {
-            ts = constrain(
-                ts, {makeRange(intConst(l, id), intConst(r, id), id)}, id);
-            if (declNts == declTs) nts = ts;
-          }
+        } else if (auto pp = partial.find(pname); pp != partial.end()) {
+          // An unconstrained port associated piece by piece has the indices
+          // of its pieces, and the element subtype of their actuals (LRM
+          // 6.5.7.1).
+          ts = withPieces(ts, piecesTypes(pp->second, sc), id);
+          if (ts != declTs && declNts == declTs) nts = ts;
         }
         any* n = makeNet(pname, nts, id, gsc);
         addNet(gs, n);
@@ -17312,6 +17505,8 @@ class VhdlUhdmBuilder::Impl {
     // For this unit only: not for the instances inside it.
     const PortBounds* const portBounds = m_portBounds;
     m_portBounds = nullptr;
+    const PortPieceTypes* const pieceTypes = m_portPieceTypes;
+    m_portPieceTypes = nullptr;
     const PortTypes* const portTypes = m_portTypes;
     m_portTypes = nullptr;
     const std::set<std::string>* const associated = m_associated;
@@ -17422,6 +17617,14 @@ class VhdlUhdmBuilder::Impl {
                                           : constrainedByActual(ts, t->second);
               if (ts != declTs && declNts == declTs)
                 nts = anonymous ? intRangeAsVector(ts, id) : ts;
+            }
+          }
+          if (pieceTypes && ts == declTs) {
+            // One associated piece by piece has the subtype its pieces give.
+            auto t = pieceTypes->find(pname);
+            if (t != pieceTypes->end()) {
+              ts = withPieces(ts, t->second, id);
+              if (ts != declTs && declNts == declTs) nts = ts;
             }
           }
           any* n = nullptr;

@@ -12578,4 +12578,152 @@ end architecture;
   EXPECT_EQ(fc->Function()->VpiFullName(), "work@e.t");
 }
 
+// The typespec of a net of a block.
+const typespec* blockNetType(const gen_scope* gs, std::string_view name) {
+  if (const net* n = findNamed<net>(gs->Nets(), name))
+    return n->Typespec() ? n->Typespec()->Actual_typespec() : nullptr;
+  if (const array_net* n = findNamed<array_net>(gs->Array_nets(), name))
+    return n->Typespec() ? n->Typespec()->Actual_typespec() : nullptr;
+  return nullptr;
+}
+
+// A port of an unconstrained type associated piece by piece has the
+// subtype its pieces give (LRM 6.5.6.3, 6.5.7.1): the index range of the
+// indices they associate, the element subtype of their actuals, and the
+// subtype of a record element's actual for that element -- in a block and
+// in an entity instance (nvc issue1366).
+TEST(VhdlUhdmBuilder, PiecewisePortSubtype) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package pk is
+  type axis_t is record
+    data : bit_vector;
+  end record;
+  type axis_arr_t is array (natural range <>) of axis_t;
+  view s_axis_v of axis_t is
+    data : out;
+  end view;
+end package;
+use work.pk.all;
+entity ev is
+  port (p : in bit_vector; q : in axis_arr_t; r : in axis_t;
+        o1 : out bit_vector(1 downto 0); o2, o3 : out bit_vector(2 downto 0));
+end entity;
+architecture t of ev is
+begin
+  o1 <= p;
+  o2 <= q(1).data;
+  o3 <= r.data;
+end architecture;
+use work.pk.all;
+entity top is
+  port (a : in bit_vector(1 downto 0); b : in bit_vector(2 downto 0);
+        y1, z1 : out bit_vector(1 downto 0);
+        y2, y3, y4, z2, z3 : out bit_vector(2 downto 0));
+end entity;
+architecture t of top is
+  signal s, v : axis_arr_t(0 to 1)(data(2 downto 0));
+begin
+  s(0).data <= b;
+  s(1).data <= not b;
+  b2 : block
+    port (p : in bit_vector; q : in axis_arr_t; r : in axis_t);
+    port map (p(1) => a(1), p(0) => a(0), q(0) => s(0), q(1) => s(1),
+              r.data => b);
+  begin
+    y1 <= p;
+    y2 <= q(1).data;
+    y3 <= r.data;
+  end block;
+  bv : block
+    port (w : view (s_axis_v) of axis_arr_t);
+    port map (w(0) => v(0), w(1) => v(1));
+  begin
+    w(1).data <= b;
+    w(0).data <= not b;
+  end block;
+  y4 <= v(1).data;
+  u : entity work.ev
+    port map (p(1) => a(1), p(0) => a(0), q(0) => s(0), q(1) => s(1),
+              r.data => b, o1 => z1, o2 => z2, o3 => z3);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top =
+      findNamed<module_inst>(d.get()->TopModules(), "work@top");
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Gen_scope_arrays(), nullptr);
+  const gen_scope* b2 = nullptr;
+  const gen_scope* bv = nullptr;
+  for (const gen_scope_array* ga : *top->Gen_scope_arrays()) {
+    if (ga->VpiName() == "b2") b2 = ga->Gen_scopes()->at(0);
+    if (ga->VpiName() == "bv") bv = ga->Gen_scopes()->at(0);
+  }
+  ASSERT_NE(b2, nullptr);
+  ASSERT_NE(bv, nullptr);
+  ASSERT_NE(top->Modules(), nullptr);
+  const module_inst* u = findNamed<module_inst>(top->Modules(), "u");
+  ASSERT_NE(u, nullptr);
+  using Lookup = std::function<const typespec*(std::string_view)>;
+  const std::vector<std::pair<std::string, Lookup>> scopes{
+      {"block", [&](std::string_view n) { return blockNetType(b2, n); }},
+      {"instance", [&](std::string_view n) { return netTypeOf(u, n); }}};
+  for (const auto& [where, type] : scopes) {
+    SCOPED_TRACE(where);
+    // p(1) => a(1), p(0) => a(0): bit_vector(0 to 1), in the direction
+    // of natural, as GHDL gives it ('left 0, 'ascending true).
+    EXPECT_EQ(firstBounds(type("p")), "0:1");
+    // q(0) => s(0), q(1) => s(1): axis_arr_t(0 to 1)(data(2 downto 0)).
+    const typespec* q = type("q");
+    EXPECT_EQ(firstBounds(q), "0:1");
+    EXPECT_EQ(firstBounds(memberType(elemType(q), "data")), "2:0");
+    // r.data => b: axis_t(data(2 downto 0)).
+    EXPECT_EQ(firstBounds(memberType(type("r"), "data")), "2:0");
+  }
+  // view (s_axis_v) of axis_arr_t, w(0) => v(0), w(1) => v(1).
+  const typespec* w = blockNetType(bv, "w");
+  EXPECT_EQ(firstBounds(w), "0:1");
+  EXPECT_EQ(firstBounds(memberType(elemType(w), "data")), "2:0");
+}
+
+// The pieces of one port that disagree on its element subtype: the first
+// gives it, and an actual of another length is reported, as GHDL does
+// ("length of actual doesn't match length of formal").  One of the same
+// length in the other direction is converted, not reported (GHDL
+// issue2955).
+TEST(VhdlUhdmBuilder, PiecewisePortElementMismatch) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package pk is
+  type axis_t is record
+    data : bit_vector;
+  end record;
+  type axis_arr_t is array (natural range <>) of axis_t;
+end package;
+use work.pk.all;
+entity top is
+  port (y : out bit_vector(2 downto 0));
+end entity;
+architecture t of top is
+  signal s : axis_arr_t(0 to 1)(data(2 downto 0));
+  signal w : axis_t(data(3 downto 0));
+  signal x : axis_t(data(0 to 2));
+begin
+  b2 : block
+    port (q : in axis_arr_t);
+    port map (q(0) => s(0), q(1) => w);
+  begin
+    y <= q(0).data;
+  end block;
+  b3 : block
+    port (q : in axis_arr_t);
+    port map (q(0) => s(0), q(1) => x);
+  begin
+  end block;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 1);
+}
+
 }  // namespace SURELOG
