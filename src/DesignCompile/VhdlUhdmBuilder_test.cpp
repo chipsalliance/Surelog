@@ -12920,4 +12920,143 @@ end architecture;
   EXPECT_EQ(bounds("none"), (std::pair<int64_t, int64_t>{1, 0}));
 }
 
+// [label :] p(args);  A concurrent procedure call (LRM 11.4) is the process
+// that calls p, then waits on the signals the actuals of its in and inout
+// formals read: an always on those signals -- the longest static prefix of
+// each, v(1) and v(0) rather than v -- or, with none, an initial.  With a
+// label it parses as the instance of a component p and was reported as an
+// undefined module (VHDL-93 ashenden ch_07_fg_07_15, nvc simp/cpcall).
+TEST(VhdlUhdmBuilder, ConcurrentProcedureCall) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package pack is
+  procedure proc;
+end package;
+package body pack is
+  procedure proc is begin end procedure;
+end package body;
+use work.pack;
+entity cp is
+  port (a, b : in bit; y : out bit);
+end entity;
+architecture rtl of cp is
+  procedure andp(signal x, z : in bit; signal o : out bit) is
+  begin
+    o <= x and z;
+  end procedure;
+  procedure clk(signal o : out bit; constant t : in time) is
+  begin
+    loop
+      o <= '1'; wait for t;
+      o <= '0'; wait for t;
+    end loop;
+  end procedure;
+  signal c : bit;
+  signal v : bit_vector(1 downto 0);
+begin
+  l1 : andp(a, b, y);
+  andp(v(1), v(0), c);
+  l2 : clk(c, 10 ns);
+  x : pack.proc;
+  postponed andp(o => y, z => b, x => a);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  EXPECT_TRUE(d.reports(ErrorDefinition::ELAB_NO_MODULE_DEFINITION).empty());
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Process(), nullptr);
+  ASSERT_EQ(top->Process()->size(), 5u);
+  // The sensitivity of process k and the procedure it calls, if it is an
+  // always on an event control calling a bound procedure.
+  auto sensitivity = [&](size_t k, std::string& callee) {
+    std::vector<std::string> names;
+    const always* a = any_cast<const always*>(top->Process()->at(k));
+    const event_control* ec =
+        a ? any_cast<const event_control*>(a->Stmt()) : nullptr;
+    if (ec == nullptr) return names;
+    if (const task_call* tc = any_cast<const task_call*>(ec->Stmt()))
+      if (tc->Task()) callee = std::string(tc->Task()->VpiName());
+    auto name = [](const any* x) {
+      std::string n(x->VpiName());
+      if (const bit_select* bs = any_cast<const bit_select*>(x))
+        n += StrCat("(", constValue(bs->VpiIndex()), ")");
+      return n;
+    };
+    const operation* op = any_cast<const operation*>(ec->VpiCondition());
+    if (op == nullptr) {
+      names.push_back(name(ec->VpiCondition()));
+    } else if (op->VpiOpType() == vpiEventOrOp && op->Operands()) {
+      for (const any* o : *op->Operands()) names.push_back(name(o));
+    }
+    return names;
+  };
+  std::string callee;
+  EXPECT_EQ(sensitivity(0, callee), (std::vector<std::string>{"a", "b"}));
+  EXPECT_EQ(callee, "andp");
+  EXPECT_EQ(sensitivity(1, callee), (std::vector<std::string>{"v(1)", "v(0)"}));
+  // Mode out and a constant: called once.
+  for (size_t k : {2u, 3u}) {
+    const initial* in = any_cast<const initial*>(top->Process()->at(k));
+    ASSERT_NE(in, nullptr) << k;
+    const task_call* tc = any_cast<const task_call*>(in->Stmt());
+    ASSERT_NE(tc, nullptr) << k;
+    ASSERT_NE(tc->Task(), nullptr) << k;
+    EXPECT_EQ(tc->Task()->VpiName(), k == 2 ? "clk" : "proc");
+  }
+  callee.clear();
+  EXPECT_EQ(sensitivity(4, callee), (std::vector<std::string>{"b", "a"}));
+  EXPECT_EQ(callee, "andp");
+  EXPECT_TRUE(top->Process()->at(4)->VhpiIsPostponedP());
+}
+
+// `label : n [maps];` whose n can name no component or unit -- an index,
+// a slice or an attribute, an architecture without `entity`, a type, a
+// package -- is reported as what it is, not looked up as a module (GHDL
+// issue144, issue1631, issue1823, issue2116; nvc parse/instance,
+// parse/issue1535).
+TEST(VhdlUhdmBuilder, MalformedInstantiation) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package pack is
+  constant k : integer := 1;
+end package;
+entity leaf is
+  port (a : in bit);
+end entity;
+architecture rtl of leaf is
+begin
+end architecture;
+use work.pack;
+entity bad is
+end entity;
+architecture a of bad is
+  component leaf is
+    port (a : in bit);
+  end component;
+  signal s : bit;
+  type pair is array (0 to 1) of bit;
+begin
+  u0 : work.leaf(rtl) port map (a => s);
+  u1 : leaf(rtl) port map (a => s);
+  u2 : pair(0 to 1);
+  u3 : work.pack;
+  u4 : entity leaf'path_name port map (a => s);
+  u5 : entity work.leaf(rtl) port map (a => s);
+  u6 : leaf port map (a => s);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.reports(ErrorDefinition::UHDM_WRONG_OBJECT_TYPE),
+            (std::vector<std::string>{
+                "component name expected: \"work.leaf(rtl)\"",
+                "component name expected: \"leaf(rtl)\"",
+                "\"pair(0to1)\" does not designate a procedure or a component",
+                "\"work.pack\" does not designate a procedure or a component",
+                "entity name expected: \"leaf'path_name\""}));
+  EXPECT_TRUE(d.reports(ErrorDefinition::ELAB_NO_MODULE_DEFINITION).empty());
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Modules(), nullptr);
+  EXPECT_EQ(top->Modules()->size(), 2u);  // u5 and u6
+}
+
 }  // namespace SURELOG
