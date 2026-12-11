@@ -3759,6 +3759,50 @@ end architecture;
   EXPECT_EQ(firstBounds(netTypeOf(e, "o")), "4:0");
 }
 
+TEST(VhdlUhdmBuilder, VitalTableTypes) {
+  // ieee.vital_primitives' VitalStateTableType: a two-dimensional array of
+  // VitalStateSymbolType, a subtype of the enumeration VitalTableSymbolType
+  // (NVC regress vital1).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+library ieee;
+use ieee.vital_timing.all;
+use ieee.vital_primitives.all;
+use ieee.std_logic_1164.all;
+entity v is
+end entity;
+architecture test of v is
+  constant tbl : VitalStateTableType := (('0', '-', '0'), ('1', '/', 'S'));
+  constant sym : VitalTruthSymbolType := 'X';
+begin
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@v");
+  ASSERT_NE(m, nullptr);
+  const typespec* tbl = nullptr;
+  const typespec* sym = nullptr;
+  for (const any* p : *m->Parameters()) {
+    const parameter* pm = any_cast<const parameter*>(p);
+    if (pm == nullptr || pm->Typespec() == nullptr) continue;
+    if (pm->VpiName() == "tbl") tbl = pm->Typespec()->Actual_typespec();
+    if (pm->VpiName() == "sym") sym = pm->Typespec()->Actual_typespec();
+  }
+  const array_typespec* at = any_cast<const array_typespec*>(tbl);
+  ASSERT_NE(at, nullptr);
+  EXPECT_EQ(at->VpiName(), "vitalstatetabletype");
+  ASSERT_NE(at->Index_typespecs(), nullptr);
+  EXPECT_EQ(at->Index_typespecs()->size(), 2u);
+  const enum_typespec* et = any_cast<const enum_typespec*>(elemType(at));
+  ASSERT_NE(et, nullptr);
+  ASSERT_NE(et->Enum_consts(), nullptr);
+  ASSERT_EQ(et->Enum_consts()->size(), 23u);
+  EXPECT_EQ(et->Enum_consts()->front()->VpiName(), "'/'");
+  EXPECT_EQ(et->Enum_consts()->back()->VpiName(), "'S'");
+  EXPECT_EQ(sym, et);
+}
+
 // A generate condition or selector that is a string: a literal, or a
 // constant or generic whose value is one (`if MODE = "fast" generate`).
 TEST(VhdlUhdmBuilder, GrammarBatch) {

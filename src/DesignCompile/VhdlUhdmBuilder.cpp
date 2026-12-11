@@ -1537,6 +1537,44 @@ class VhdlUhdmBuilder::Impl {
       at->Ranges(rs);
       at->Elem_typespec(refTs(builtinType("time"), at));
       ts = at;
+    } else if (name == "vitaltablesymboltype" ||
+               name == "vitalstatesymboltype" ||
+               name == "vitaltruthsymboltype") {
+      // ieee.vital_timing:
+      //   type VitalTableSymbolType is ('/', '\', 'P', ..., 'Z', 'S');
+      // ieee.vital_primitives, its subtypes:
+      //   subtype VitalStateSymbolType is VitalTableSymbolType range '/' to 'S';
+      //   subtype VitalTruthSymbolType is VitalTableSymbolType range 'X' to 'Z';
+      // Its literals are std_ulogic's too ('X', '0', '1', '-', 'Z'), so they
+      // are not registered: the context decides.  A subtype of an
+      // enumeration is its base type, as a declared one is.
+      if (name != "vitaltablesymboltype") {
+        ts = builtinType("vitaltablesymboltype");
+        m_builtinTypes.emplace(name, ts);
+        return ts;
+      }
+      ts = builtinEnum({"'/'", "'\\'", "'P'", "'N'", "'r'", "'f'", "'p'",
+                        "'n'", "'R'", "'F'", "'^'", "'v'", "'E'", "'A'",
+                        "'D'", "'*'", "'X'", "'0'", "'1'", "'-'", "'B'",
+                        "'Z'", "'S'"},
+                       false);
+    } else if (name == "vitalstatetabletype" ||
+               name == "vitaltruthtabletype") {
+      // ieee.vital_primitives:
+      //   type VitalStateTableType is array (natural range <>,
+      //       natural range <>) of VitalStateSymbolType;
+      // and VitalTruthTableType, of VitalTruthSymbolType.
+      array_typespec* at = s.MakeArray_typespec();
+      at->VhpiIsUnconstrainedP(true);
+      VectorOfref_typespec* idx = s.MakeRef_typespecVec();
+      idx->push_back(refTs(builtinType("natural"), at));
+      idx->push_back(refTs(builtinType("natural"), at));
+      at->Index_typespecs(idx);
+      at->Elem_typespec(refTs(builtinType(name == "vitalstatetabletype"
+                                              ? "vitalstatesymboltype"
+                                              : "vitaltruthsymboltype"),
+                              at));
+      ts = at;
     } else if (name == "string") {
       ts = s.MakeString_typespec();
     } else if (name == "character") {
