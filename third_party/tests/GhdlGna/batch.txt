@@ -894,7 +894,7 @@
 -cd gna/issue1612 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm exposep.vhdl -l exposep.vhdl.log
 -cd gna/issue1612 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/issue1622/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhd -l test.vhd.log
--cd gna/issue1622/tests -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhd -l test.vhd.log
+-cd gna/issue1622/tests -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../src/test.vhd test.vhd -l test.vhd.log
 -cd gna/issue1623 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhd -l tb.vhd.log
 -cd gna/issue1624 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm buggy.vhdl -l buggy.vhdl.log
 -cd gna/issue1625 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm level1.vhdl level2.vhdl level0.vhdl -l level0.vhdl.log
@@ -1337,11 +1337,11 @@
 -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
 -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro3.vhdl -l repro3.vhdl.log
 -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro4.vhdl -l repro4.vhdl.log
--cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map tb2.vhdl tb4.vhdl sram.vhdl -l sram.vhdl.log
+-cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map sram.vhdl -l sram.vhdl.log
 -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm taggr.vhdl -l taggr.vhdl.log
 -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm taggr2.vhdl -l taggr2.vhdl.log
--cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map tb2.vhdl tb4.vhdl tb.vhdl -l tb.vhdl.log
--cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map tb4.vhdl tb2.vhdl -l tb2.vhdl.log
+-cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map tb.vhdl -l tb.vhdl.log
+-cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map tb2.vhdl -l tb2.vhdl.log
 -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb3.vhdl -l tb3.vhdl.log
 -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map tb4.vhdl -l tb4.vhdl.log
 -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb5.vhdl -l tb5.vhdl.log
@@ -1758,17 +1758,17 @@
 -cd gna/issue2624 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug.vhdl -l bug.vhdl.log
 -cd gna/issue2624 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug.vhdl testbench.vhdl -l testbench.vhdl.log
 -cd gna/issue2626/sim -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sdcard_sim.vhd -l sdcard_sim.vhd.log
--cd gna/issue2626/sim -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sdcard_sim.vhd tb_sdcard.vhd -l tb_sdcard.vhd.log
+-cd gna/issue2626/sim -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sdcard_sim.vhd ../src/SDCard/sdcard_wrapper.vhd ../src/Example_Design/sdcard_cmd_logger.vhd ../src/SDCard/sdcard_ctrl.vhd ../src/SDCard/sdcard_dat.vhd ../src/SDCard/sdcard_globals.vhd ../src/Example_Design/duplicator.vhd ../src/Example_Design/hexifier.vhd ../src/Example_Design/merginator.vhd ../src/SDCard/sdcard_cmd.vhd ../src/Example_Design/serializer.vhd tb_sdcard.vhd -l tb_sdcard.vhd.log
 -cd gna/issue2626/src/Example_Design -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm duplicator.vhd -l duplicator.vhd.log
 -cd gna/issue2626/src/Example_Design -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm hexifier.vhd -l hexifier.vhd.log
 -cd gna/issue2626/src/Example_Design -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm merginator.vhd -l merginator.vhd.log
--cd gna/issue2626/src/Example_Design -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm duplicator.vhd hexifier.vhd merginator.vhd serializer.vhd sdcard_cmd_logger.vhd -l sdcard_cmd_logger.vhd.log
+-cd gna/issue2626/src/Example_Design -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm duplicator.vhd hexifier.vhd merginator.vhd ../SDCard/sdcard_cmd.vhd serializer.vhd ../SDCard/sdcard_globals.vhd sdcard_cmd_logger.vhd -l sdcard_cmd_logger.vhd.log
 -cd gna/issue2626/src/Example_Design -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm serializer.vhd -l serializer.vhd.log
 -cd gna/issue2626/src/SDCard -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sdcard_globals.vhd sdcard_cmd.vhd -l sdcard_cmd.vhd.log
 -cd gna/issue2626/src/SDCard -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sdcard_globals.vhd sdcard_ctrl.vhd -l sdcard_ctrl.vhd.log
 -cd gna/issue2626/src/SDCard -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sdcard_globals.vhd sdcard_dat.vhd -l sdcard_dat.vhd.log
 -cd gna/issue2626/src/SDCard -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sdcard_globals.vhd -l sdcard_globals.vhd.log
--cd gna/issue2626/src/SDCard -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sdcard_ctrl.vhd sdcard_dat.vhd sdcard_globals.vhd sdcard_wrapper.vhd -l sdcard_wrapper.vhd.log
+-cd gna/issue2626/src/SDCard -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../Example_Design/sdcard_cmd_logger.vhd sdcard_ctrl.vhd sdcard_dat.vhd sdcard_globals.vhd ../Example_Design/duplicator.vhd ../Example_Design/hexifier.vhd ../Example_Design/merginator.vhd sdcard_cmd.vhd ../Example_Design/serializer.vhd sdcard_wrapper.vhd -l sdcard_wrapper.vhd.log
 -cd gna/issue263 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mac.vhdl -l mac.vhdl.log
 -cd gna/issue263 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mac.vhdl mac_test.vhdl -l mac_test.vhdl.log
 -cd gna/issue2630 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ext_name.vhdl -l ext_name.vhdl.log
@@ -2700,7 +2700,7 @@
 -cd gna/issue531 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm submod.vhd sample_slice_ports.vhd -l sample_slice_ports.vhd.log
 -cd gna/issue531 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm submod.vhd -l submod.vhd.log
 -cd gna/issue535 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug.vhdl -l bug.vhdl.log
--cd gna/issue539 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top.vhd -l top.vhd.log
+-cd gna/issue539 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg1/pkg.vhd pkg2/pkg.vhd top.vhd -l top.vhd.log
 -cd gna/issue539/pkg1 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg.vhd -l pkg.vhd.log
 -cd gna/issue539/pkg2 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg.vhd -l pkg.vhd.log
 -cd gna/issue542 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm nest.vhdl -l nest.vhdl.log
