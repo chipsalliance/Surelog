@@ -23,7 +23,8 @@ Run it in the test directory (third_party/tests/<Suite>):
 Every .vhd / .vhdl file under the given directories becomes one batch entry,
 compiled through the VHDL -> UHDM builder together with the files of its
 directory that declare the design units it names: the package of a use
-clause, the entity of an instance, a component, an architecture or a PSL
+clause, the entity of an instance (cpu : entity work.server, or by its
+bare name, entity server), a component, an architecture or a PSL
 verification unit, the generic package of an instantiation, and with them
 their package bodies and architectures, transitively.  When several files of the directory declare
 the unit, the one the test's own script analyzes last before the file is
@@ -70,8 +71,10 @@ OPTIONS = '-parse -nocache -nobuiltin -nonote -noinfo -elabuhdm'
 VHDL = ('.vhd', '.vhdl')
 VERILOG = ('.v', '.sv')
 # The most files one entry compiles: a directory of unrelated tests that
-# share unit names would otherwise pull each other in.
-MAX_FILES = 48
+# share unit names would otherwise pull each other in.  A whole design in
+# one directory needs them all: gna/issue50/idct.d's testbench, 222 files
+# (48 truncated it, and its top lost 170 of its components).
+MAX_FILES = 256
 
 ID = r'(\\[^\\]+\\|[a-z][a-z0-9_]*)'
 DECLARES = [
@@ -95,6 +98,10 @@ NEEDS = [
     re.compile(r'\bcomponent\s+()' + ID),
     re.compile(r':\s*(?:component\s+)?()' + ID +
                r'\s+(?:generic|port)\s+map\b'),
+    # An entity instantiated by its bare name, which a use clause made
+    # visible: cpu_join : entity join generic map (...); not the entity
+    # class of an attribute specification (attribute a of e : entity is 1).
+    re.compile(r':\s*entity\s+()(?!is\b)' + ID + r'(?![\w$])(?!\s*\.)'),
     re.compile(r'\bis\s+new\s+()' + ID),
     # A PSL verification unit names the entity it binds to:
     # vunit v (ent(arch)) { ... }
@@ -139,11 +146,11 @@ class Source:
     for rx in COMPLETES:
       self.completes.update(m.group(2) for m in rx.finditer(text))
     # The architectures the file declares, and the ones it names with
-    # their entity: entity work.reg4(behav).
+    # their entity: entity work.reg4(behav), entity crashexample(behavioral).
     self.archs = {(m.group(2), m.group(1))
                   for m in COMPLETES[0].finditer(text)}
     self.named_archs = {(m.group(2), m.group(3)) for m in re.finditer(
-        r'\bentity\s+' + ID + r'\s*\.\s*' + ID + r'\s*\(\s*' + ID +
+        r'\bentity\s+(?:' + ID + r'\s*\.\s*)?' + ID + r'\s*\(\s*' + ID +
         r'\s*\)', text)}
     libraries = set(re.findall(r'\blibrary\s+' + ID, text))
     self.needs = set()
