@@ -1081,10 +1081,13 @@ class VhdlUhdmBuilder::Impl {
     return o;
   }
 
-  void unsupported(Ctx* c, ErrorDefinition::ErrorType type) {
+  // Reported with the text of `c`, or with `why` when it says more.
+  void unsupported(Ctx* c, ErrorDefinition::ErrorType type,
+                   const std::string& why = std::string()) {
     if (c == nullptr || m_probe) return;
     std::string text = c->getText();
     if (text.size() > 60) text = text.substr(0, 57) + "...";
+    if (!why.empty()) text = why;
     const uint32_t line = c->getStart() ? c->getStart()->getLine() : 0;
     const std::string key =
         std::to_string((int)type) + m_file + ":" + std::to_string(line);
@@ -4453,6 +4456,32 @@ class VhdlUhdmBuilder::Impl {
       if (&pk.scope == decl) return true;
     return false;
   }
+
+  // Whether `sc` is the region of a package, a library unit or not.
+  bool isPackageScope(const VScope* sc) const {
+    for (const auto& [key, pk] : m_packages)
+      if (&pk.scope == sc) return true;
+    for (const PackageInfo& pk : m_localPackages)
+      if (&pk.scope == sc) return true;
+    return false;
+  }
+
+  // The regions of the design entities being built (a relative external
+  // name starts at the innermost one around it, LRM 8.7), each for as long
+  // as it is built.
+  std::set<const VScope*> m_unitScopes;
+  struct UnitScope {
+    UnitScope(Impl& i, const VScope& s) : m_scopes(i.m_unitScopes), m_sc(&s) {
+      m_scopes.insert(m_sc);
+    }
+    ~UnitScope() { m_scopes.erase(m_sc); }
+    UnitScope(const UnitScope&) = delete;
+    UnitScope& operator=(const UnitScope&) = delete;
+
+   private:
+    std::set<const VScope*>& m_scopes;
+    const VScope* const m_sc;
+  };
 
   bool evalActualPart(VP::Actual_partContext* ap, VScope& sc, int64_t& v) {
     if (ap == nullptr || ap->name() != nullptr) return false;
@@ -8278,6 +8307,39 @@ class VhdlUhdmBuilder::Impl {
           v->front().obj != nullptr)
         return refTo(name, &v->front(), en, p->scope);
     }
+    // A relative pathname starts at the innermost concurrent region that
+    // encloses the external name (LRM 8.7).  A package that is a library
+    // unit has none: the name is an error wherever the package is
+    // elaborated (GHDL: "external name is not within a concurrent
+    // region").  A package declared in a concurrent region has one, but
+    // the model builds that package once for its unit, not once for each
+    // instance of the region the path starts at: there is no one object
+    // the name could denote.
+    if (en->external_pathname()->relative_pathname()) {
+      bool inPackage = false;
+      const VScope* p = &sc;
+      while (p && m_unitScopes.count(p) == 0) {
+        inPackage = inPackage || isPackageScope(p);
+        p = p->parent;
+      }
+      if (p == nullptr || inPackage) {
+        const std::string path = lower(en->external_pathname()->getText());
+        unsupported(en,
+                    p == nullptr ? ErrorDefinition::UHDM_UNRESOLVED_HIER_PATH
+                                 : ErrorDefinition::UHDM_UNSUPPORTED_EXPR,
+                    p == nullptr
+                        ? path +
+                              ": a relative pathname outside any concurrent "
+                              "region (LRM 8.7)"
+                        : path +
+                              ": a relative pathname in a package of a "
+                              "concurrent region, modelled once for all its "
+                              "instances");
+        unsupported_expr* u = loc(s.MakeUnsupported_expr(), en);
+        u->VpiDecompile(en->getText());
+        return u;
+      }
+    }
     hier_path* hp = loc(s.MakeHier_path(), en);
     hp->VpiExternalName(true);
     hp->Path_elems(s.MakeAnyVec());
@@ -8328,6 +8390,8 @@ class VhdlUhdmBuilder::Impl {
   // a part is anything else (an attribute, a call).
   expr* selectExternal(expr* base, const std::vector<VP::NameContext*>& chain,
                        size_t from, VScope& sc) {
+    // A name already reported, whatever is selected of it.
+    if (any_cast<unsupported_expr*>(base)) return base;
     hier_path* hp = any_cast<hier_path*>(base);
     // An object known here, which only as a whole is what was built.
     if (hp == nullptr) return from == chain.size() ? base : nullptr;
@@ -16406,6 +16470,7 @@ class VhdlUhdmBuilder::Impl {
     VScope sc;
     sc.parent = &m_global;
     sc.fullName = fullName;
+    const UnitScope unitScope(*this, sc);
     applyContext(e.context, sc);
     if (a) applyContext(a->context, sc);
 

@@ -8219,6 +8219,96 @@ end architecture;
   }
 }
 
+TEST(VhdlUhdmBuilder, ExternalNameInPackageSubprogram) {
+  // An absolute pathname in a procedure of a package is the path from the
+  // root, whoever calls the procedure.
+  // The external names under the packages of `d`.
+  auto externalNames = [](const VhdlDesign& d) {
+    class Paths : public UhdmListener {
+     public:
+      std::vector<const hier_path*> take() { return std::move(m_ext); }
+      void enterHier_path(const hier_path* h) override {
+        if (h->VpiExternalName()) m_ext.push_back(h);
+      }
+
+     private:
+      std::vector<const hier_path*> m_ext;
+    } paths;
+    if (d.get()->AllPackages())
+      for (const package* pk : *d.get()->AllPackages()) paths.listenAny(pk);
+    return paths.take();
+  };
+  constexpr std::string_view kTop = R"(
+use work.p.all;
+entity top is end entity;
+architecture a of top is
+  signal s : bit;
+begin
+  process begin q; wait; end process;
+end architecture;
+)";
+  VhdlDesign abs(std::vector<std::string_view>{R"(
+package p is procedure q; end package;
+package body p is
+  procedure q is
+    alias d is << signal .top.s : bit >>;
+  begin
+    assert d = '0';
+  end procedure;
+end package body;
+)",
+                                               kTop});
+  ASSERT_NE(abs.get(), nullptr);
+  EXPECT_EQ(abs.errors(), 0u);
+  const std::vector<const hier_path*> ext = externalNames(abs);
+  ASSERT_FALSE(ext.empty());
+  EXPECT_EQ(ext.front()->VpiName(), ".top.s");
+
+  // A relative one starts at the innermost concurrent region around the
+  // name (LRM 8.7), which a library package does not have: an error, as
+  // GHDL reports it, and no path.
+  VhdlDesign rel(std::vector<std::string_view>{R"(
+package p is procedure q; end package;
+package body p is
+  procedure q is
+    alias d is << signal top.s : bit >>;
+  begin
+    assert d = '0';
+  end procedure;
+end package body;
+)",
+                                               kTop});
+  ASSERT_NE(rel.get(), nullptr);
+  EXPECT_EQ(rel.errors(), 1u);
+  EXPECT_TRUE(externalNames(rel).empty());
+
+  // A package of an architecture has one, but is built once for all the
+  // instances of the architecture: reported, not bound to one of them.
+  VhdlDesign nested(std::vector<std::string_view>{R"(
+entity sub is end entity;
+architecture a of sub is
+  signal s : bit;
+begin
+end architecture;
+entity top is end entity;
+architecture a of top is
+  package lp is procedure q; end package;
+  package body lp is
+    procedure q is
+      alias d is << signal u.s : bit >>;
+    begin
+      assert d = '0';
+    end procedure;
+  end package body;
+begin
+  u : entity work.sub;
+  process begin lp.q; wait; end process;
+end architecture;
+)"});
+  ASSERT_NE(nested.get(), nullptr);
+  EXPECT_EQ(nested.errors(), 1u);
+}
+
 // `parameter`, reserved since VHDL-2008, is a word of the language only
 // between a subprogram's designator and its formals: earlier text names
 // things with it.
