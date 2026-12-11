@@ -3145,6 +3145,174 @@ end architecture;
   EXPECT_EQ(cd->Task_funcs()->size(), 4u);
 }
 
+TEST(VhdlUhdmBuilder, ModeView) {
+  // A mode view (VHDL-2019, LRM 6.5.2): the mode of each element of a
+  // record.  A port of a view is one port of the record, inout when its
+  // elements differ in mode; v'converse is the view of the other side.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  type rec_t is record
+    valid : bit;
+    data : bit_vector(7 downto 0);
+    ready : bit;
+  end record;
+  type rec_arr_t is array (0 to 1) of rec_t;
+  view master_view of rec_t is
+    valid, data : out;
+    ready : in;
+  end view;
+  alias slave_view is master_view'converse;
+  alias m2 is master_view;
+  view in_view of rec_t is
+    valid, data, ready : in;
+  end view in_view;
+  type pair_t is record
+    m : rec_t;
+    s : rec_t;
+  end record;
+  view pair_view of pair_t is
+    m : view master_view;
+    s : view slave_view;
+  end view;
+  procedure drive (signal b : view master_view; signal c : view in_view of rec_t);
+end package;
+package body p is
+  procedure drive (signal b : view master_view; signal c : view in_view of rec_t) is
+  begin
+    b.valid <= c.valid;
+  end procedure;
+end package body;
+use work.p.all;
+entity top is
+  port (b : view master_view; b2 : view slave_view of rec_t;
+        arr : view (m2) of rec_arr_t; pp : view pair_view'converse;
+        i : view work.p.in_view; o : view in_view'converse);
+end entity;
+architecture a of top is
+begin
+  b.valid <= b.ready;
+  b.data <= b2.data;
+  b2.ready <= b2.valid;
+  arr(0).valid <= arr(1).ready;
+  o <= i;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Ports(), nullptr);
+  std::map<std::string, const port*> ports;
+  for (const port* pt : *top->Ports()) ports[std::string(pt->VpiName())] = pt;
+  ASSERT_EQ(ports.size(), 6u);
+  auto typeName = [](const port* pt) {
+    return std::string(pt->Typespec()->Actual_typespec()->VpiName());
+  };
+  auto modes = [](const mode_view* mv) {
+    std::string out;
+    for (const io_decl* io : *mv->Io_decls()) {
+      out += std::string(io->VpiName()) + ":" +
+             std::to_string(io->VpiDirection()) + " ";
+    }
+    return out;
+  };
+  const std::string in = std::to_string(vpiInput);
+  const std::string out = std::to_string(vpiOutput);
+  const std::string inout = std::to_string(vpiInout);
+
+  const port* b = ports["b"];
+  ASSERT_NE(b->Mode_view(), nullptr);
+  EXPECT_EQ(b->Mode_view()->VpiName(), "master_view");
+  EXPECT_EQ(b->VpiDirection(), vpiInout);
+  EXPECT_EQ(typeName(b), "rec_t");
+  EXPECT_NE(any_cast<const struct_typespec*>(b->Typespec()->Actual_typespec()),
+            nullptr);
+  EXPECT_EQ(modes(b->Mode_view()),
+            "valid:" + out + " data:" + out + " ready:" + in + " ");
+  EXPECT_EQ(b->Mode_view()->Typespec()->Actual_typespec(),
+            b->Typespec()->Actual_typespec());
+
+  const port* b2 = ports["b2"];
+  ASSERT_NE(b2->Mode_view(), nullptr);
+  EXPECT_EQ(b2->Mode_view()->VpiName(), "master_view'converse");
+  EXPECT_EQ(b2->VpiDirection(), vpiInout);
+  EXPECT_EQ(modes(b2->Mode_view()),
+            "valid:" + in + " data:" + in + " ready:" + out + " ");
+
+  // An array of records, each element seen through the view.
+  const port* arr = ports["arr"];
+  EXPECT_EQ(arr->Mode_view(), b->Mode_view());
+  EXPECT_EQ(typeName(arr), "rec_arr_t");
+
+  // Nested views, and the converse of each.
+  const port* pp = ports["pp"];
+  ASSERT_NE(pp->Mode_view(), nullptr);
+  EXPECT_EQ(pp->VpiDirection(), vpiInout);
+  ASSERT_EQ(pp->Mode_view()->Io_decls()->size(), 2u);
+  EXPECT_EQ(modes(pp->Mode_view()), "m:" + inout + " s:" + inout + " ");
+  EXPECT_EQ(pp->Mode_view()->Io_decls()->at(0)->Mode_view(), b2->Mode_view());
+  EXPECT_EQ(pp->Mode_view()->Io_decls()->at(1)->Mode_view(), b->Mode_view());
+
+  // Every element in one mode: a port of that mode.
+  EXPECT_EQ(ports["i"]->VpiDirection(), vpiInput);
+  EXPECT_EQ(ports["i"]->VhpiModeP(), vhpiInMode);
+  EXPECT_EQ(ports["o"]->VpiDirection(), vpiOutput);
+  EXPECT_EQ(ports["o"]->VhpiModeP(), vhpiOutMode);
+  EXPECT_EQ(ports["o"]->Mode_view()->VpiName(), "in_view'converse");
+
+  // The package lists its views, and the signal parameters of its
+  // procedure have theirs.
+  ASSERT_NE(d.get()->AllPackages(), nullptr);
+  const package* pk = nullptr;
+  for (const package* x : *d.get()->AllPackages())
+    if (x->VpiName() == "p") pk = x;
+  ASSERT_NE(pk, nullptr);
+  ASSERT_NE(pk->Mode_views(), nullptr);
+  std::set<std::string> views;
+  for (const mode_view* mv : *pk->Mode_views())
+    views.emplace(mv->VpiFullName());
+  EXPECT_EQ(views.count("work@p.master_view"), 1u);
+  EXPECT_EQ(views.count("work@p.master_view'converse"), 1u);
+  EXPECT_EQ(views.count("work@p.pair_view"), 1u);
+  ASSERT_NE(pk->Task_funcs(), nullptr);
+  const task_func* drive = nullptr;
+  for (const task_func* tf : *pk->Task_funcs())
+    if (tf->VpiName() == "drive" && tf->Stmt()) drive = tf;
+  ASSERT_NE(drive, nullptr);
+  ASSERT_EQ(drive->Io_decls()->size(), 2u);
+  EXPECT_EQ(drive->Io_decls()->at(0)->Mode_view(), b->Mode_view());
+  EXPECT_EQ(drive->Io_decls()->at(0)->VpiDirection(), vpiInout);
+  EXPECT_EQ(drive->Io_decls()->at(0)->VpiObjectClass(), vpiSignalClass);
+  EXPECT_EQ(drive->Io_decls()->at(1)->VpiDirection(), vpiInput);
+}
+
+TEST(VhdlUhdmBuilder, ModeViewUnsupportedIsReported) {
+  // A view of something that is no record, and a port of a view that is
+  // not known: reported.
+  VhdlDesign notRecord(std::vector<std::string_view>{R"(
+entity e is
+end entity;
+architecture a of e is
+  view v of bit is
+  end view;
+begin
+end architecture;
+)"});
+  ASSERT_NE(notRecord.get(), nullptr);
+  EXPECT_GT(notRecord.errors(), 0);
+  VhdlDesign unknown(std::vector<std::string_view>{R"(
+entity e is
+  port (p : view nowhere);
+end entity;
+architecture a of e is
+begin
+end architecture;
+)"});
+  ASSERT_NE(unknown.get(), nullptr);
+  EXPECT_GT(unknown.errors(), 0);
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A generic subprogram is not modelled yet: reported, not dropped
   // silently.
