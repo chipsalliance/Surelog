@@ -3759,6 +3759,63 @@ end architecture;
   EXPECT_EQ(firstBounds(netTypeOf(e, "o")), "4:0");
 }
 
+TEST(VhdlUhdmBuilder, RangeRecords) {
+  // VHDL-2019 range records (LCS-2016-099; NVC regress range4, VHDL
+  // compliance tb_099): T'range'record is a record of T's bounds and a
+  // std.standard.range_direction, X'range'value one of its values, and an
+  // object of that type stands for its range where a range is expected.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity rr is
+end entity;
+architecture a of rr is
+  type ranges_t is array (natural range <>) of integer'range'record;
+  subtype nr is natural'range'record;
+  signal a : bit_vector(7 downto 0);
+  constant r : nr := a'range'value;
+  signal x : bit_vector(r);
+  constant r2 : nr := (direction => descending, left => 30, right => 0);
+  signal y : bit_vector(r2);
+  subtype s is integer range 2 to 9;
+  alias srr is s'range'record;
+  constant k : srr := s'range'value;
+  signal z : bit_vector(k);
+  constant set : ranges_t := (s'range'value, (1, 3, ascending));
+  function f (q : nr) return natural is
+    variable v : bit_vector(q);
+  begin
+    return v'length;
+  end function;
+begin
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  // A range record that is not static: its direction is not known.
+  EXPECT_EQ(d.errors(), 1u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@rr");
+  ASSERT_NE(m, nullptr);
+  EXPECT_EQ(firstBounds(netTypeOf(m, "x")), "7:0");
+  EXPECT_EQ(firstBounds(netTypeOf(m, "y")), "30:0");
+  EXPECT_EQ(firstBounds(netTypeOf(m, "z")), "2:9");
+  const typespec* ranges = nullptr;
+  for (const typespec* ts : *m->Typespecs())
+    if (ts->VpiName() == "ranges_t") ranges = ts;
+  const struct_typespec* rec =
+      any_cast<const struct_typespec*>(elemType(ranges));
+  ASSERT_NE(rec, nullptr);
+  ASSERT_NE(rec->Members(), nullptr);
+  ASSERT_EQ(rec->Members()->size(), 3u);
+  EXPECT_EQ(rec->Members()->at(0)->VpiName(), "left");
+  EXPECT_EQ(rec->Members()->at(1)->VpiName(), "right");
+  EXPECT_NE(any_cast<const int_typespec*>(memberType(rec, "left")), nullptr);
+  const enum_typespec* dir =
+      any_cast<const enum_typespec*>(memberType(rec, "direction"));
+  ASSERT_NE(dir, nullptr);
+  EXPECT_EQ(dir->VpiName(), "range_direction");
+  ASSERT_NE(dir->Enum_consts(), nullptr);
+  EXPECT_EQ(dir->Enum_consts()->size(), 2u);
+}
+
 TEST(VhdlUhdmBuilder, VitalTableTypes) {
   // ieee.vital_primitives' VitalStateTableType: a two-dimensional array of
   // VitalStateSymbolType, a subtype of the enumeration VitalTableSymbolType

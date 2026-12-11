@@ -943,6 +943,8 @@ class VhdlUhdmBuilder::Impl {
     return kNoSvObject;
   }
   std::map<std::string, typespec*> m_builtinTypes;
+  // The range record type of each scalar type (VHDL-2019 X'range'record).
+  std::map<const typespec*, struct_typespec*> m_rangeRecords;
   std::map<std::string, Sym> m_builtinEnumLits;
   // `type t;`: the incomplete types, and the access types waiting for one.
   // The signals of kind `bus`: a guarded assignment disconnects its driver.
@@ -1364,6 +1366,8 @@ class VhdlUhdmBuilder::Impl {
   // literals are folded where they are used.
   const Sym* builtinEnumLit(const std::string& id) {
     if (m_builtinEnumLits.empty()) builtinType("severity_level");
+    // std.standard's range_direction (VHDL-2019), built when named.
+    if (id == "ascending" || id == "descending") builtinType("range_direction");
     auto it = m_builtinEnumLits.find(id);
     return it == m_builtinEnumLits.end() ? nullptr : &it->second;
   }
@@ -1661,7 +1665,7 @@ class VhdlUhdmBuilder::Impl {
                name == "file_open_kind" || name == "file_open_state" ||
                name == "file_open_status" || name == "fixed_round_style_type" ||
                name == "fixed_overflow_style_type" || name == "round_type" ||
-               name == "vitaltransitiontype") {
+               name == "vitaltransitiontype" || name == "range_direction") {
       // type severity_level is (note, warning, error, failure);
       static const std::map<std::string, std::vector<const char*>> kLits = {
           {"severity_level", {"note", "warning", "error", "failure"}},
@@ -1678,7 +1682,9 @@ class VhdlUhdmBuilder::Impl {
           // ieee.vital_timing
           {"vitaltransitiontype",
            {"tr01", "tr10", "tr0z", "trz1", "tr1z", "trz0", "tr0x", "trx1",
-            "tr1x", "trx0", "trxz", "trzx"}}};
+            "tr1x", "trx0", "trxz", "trzx"}},
+          // std.standard, VHDL-2019: the direction of a range record.
+          {"range_direction", {"ascending", "descending"}}};
       ts = builtinEnum(kLits.at(name), true);
     } else if (name == "integer_vector" || name == "real_vector" ||
                name == "time_vector") {
@@ -1894,17 +1900,11 @@ class VhdlUhdmBuilder::Impl {
   // X'index, X'index(dim): the subtype of an index of the array X;
   // X'designated_subtype: what the access or file type X designates
   // (VHDL-2019, LRM 16.2.2, 16.2.3).
-  typespec* attributeType(VP::NameContext* n, VScope& sc, int64_t dim = 1) {
-    if (n == nullptr || n->name_attribute_part() == nullptr ||
-        n->name() == nullptr)
-      return nullptr;
-    const std::string attr =
-        idOf(n->name_attribute_part()->attribute_designator());
-    if (attr != "subtype" && attr != "element" && attr != "index" &&
-        attr != "designated_subtype")
-      return nullptr;
-    VP::NameContext* p = n->name();
-    bool object = false;
+  // The type of the prefix of an attribute: a type, or an object --
+  // `object` tells which.  Null when the prefix is not known.
+  typespec* attributePrefixType(VP::NameContext* p, VScope& sc,
+                                bool& object) {
+    object = false;
     typespec* ts = attributeType(p, sc);
     if (ts == nullptr && p->name_literal() == nullptr) {
       // r.field'subtype, a(0)'subtype: the selected element is an object.
@@ -1922,6 +1922,86 @@ class VhdlUhdmBuilder::Impl {
         ts = builtinType(name);
       }
     }
+    return ts;
+  }
+
+  // The subtype of index `dim` of the array type `ts`; null when `ts` is
+  // not an array or has no such index.
+  typespec* indexSubtype(const typespec* ts, int64_t dim) {
+    if (dim < 1) return nullptr;
+    if (const array_typespec* at = any_cast<const array_typespec*>(ts)) {
+      // v'index(n): a constrained array has the index subtypes of the
+      // type it is constrained from.
+      at = indexedLike(at);
+      const VectorOfref_typespec* idx = at ? at->Index_typespecs() : nullptr;
+      if (idx == nullptr || idx->size() < static_cast<size_t>(dim))
+        return nullptr;
+      return const_cast<typespec*>(idx->at(dim - 1)->Actual_typespec());
+    }
+    const logic_typespec* lt = any_cast<const logic_typespec*>(ts);
+    const bit_typespec* bt = any_cast<const bit_typespec*>(ts);
+    // The predefined vectors are indexed by natural.
+    if (dim == 1 && ((lt && lt->VpiVector()) || (bt && bt->VpiVector())) &&
+        ts == builtinType(lower(ts->VpiName())) &&
+        !isFixedOrFloat(lower(ts->VpiName())))
+      return builtinType("natural");
+    return nullptr;
+  }
+
+  // X'range'record, X'range(dim)'record (VHDL-2019, LCS-2016-099): the
+  // range record type of the scalar type of that range -- X itself, or
+  // the index subtype of the array X -- a record of its left and right
+  // bounds and a std.standard.range_direction.  One for each scalar type.
+  // Null when the prefix is not such a range.
+  typespec* rangeRecordType(VP::NameContext* n, VScope& sc) {
+    VP::NameContext* prefix = nullptr;
+    std::string attr;
+    int64_t dim = 1;
+    if (!attributeOf(n->name(), sc, prefix, attr, dim) || attr != "range")
+      return nullptr;
+    bool object = false;
+    typespec* ts = attributePrefixType(prefix, sc, object);
+    if (ts == nullptr) return nullptr;
+    const logic_typespec* lt = any_cast<const logic_typespec*>(ts);
+    const bit_typespec* bt = any_cast<const bit_typespec*>(ts);
+    typespec* scalar = nullptr;
+    if (any_cast<const array_typespec*>(ts) || (lt && lt->VpiVector()) ||
+        (bt && bt->VpiVector()))
+      scalar = indexSubtype(ts, dim);
+    else if (dim == 1 &&
+             (any_cast<const int_typespec*>(ts) ||
+              any_cast<const enum_typespec*>(ts) ||
+              any_cast<const byte_typespec*>(ts) ||
+              any_cast<const real_typespec*>(ts) ||
+              any_cast<const time_typespec*>(ts) || lt || bt))
+      scalar = ts;
+    if (scalar == nullptr) return nullptr;
+    struct_typespec*& rec = m_rangeRecords[scalar];
+    if (rec == nullptr) {
+      rec = builtinRecord({{"left", scalar},
+                           {"right", scalar},
+                           {"direction", builtinType("range_direction")}});
+      rec->VpiParent(m_design);
+      if (m_design->Typespecs() == nullptr)
+        m_design->Typespecs(s.MakeTypespecVec());
+      m_design->Typespecs()->push_back(rec);
+    }
+    return rec;
+  }
+
+  typespec* attributeType(VP::NameContext* n, VScope& sc, int64_t dim = 1) {
+    if (n == nullptr || n->name_attribute_part() == nullptr ||
+        n->name() == nullptr)
+      return nullptr;
+    const std::string attr =
+        idOf(n->name_attribute_part()->attribute_designator());
+    if (attr == "record") return rangeRecordType(n, sc);
+    if (attr != "subtype" && attr != "element" && attr != "index" &&
+        attr != "designated_subtype")
+      return nullptr;
+    VP::NameContext* p = n->name();
+    bool object = false;
+    typespec* ts = attributePrefixType(p, sc, object);
     if (ts == nullptr) return nullptr;
     if (attr == "designated_subtype") {
       const ref_typespec* elem = nullptr;
@@ -1931,26 +2011,7 @@ class VhdlUhdmBuilder::Impl {
         elem = ft->Elem_typespec();
       return elem ? const_cast<typespec*>(elem->Actual_typespec()) : nullptr;
     }
-    if (attr == "index") {
-      if (dim < 1) return nullptr;
-      if (const array_typespec* at = any_cast<const array_typespec*>(ts)) {
-        // v'index(n): a constrained array has the index subtypes of the
-        // type it is constrained from.
-        at = indexedLike(at);
-        const VectorOfref_typespec* idx = at ? at->Index_typespecs() : nullptr;
-        if (idx == nullptr || idx->size() < static_cast<size_t>(dim))
-          return nullptr;
-        return idx->at(dim - 1)->Actual_typespec();
-      }
-      const logic_typespec* lt = any_cast<const logic_typespec*>(ts);
-      const bit_typespec* bt = any_cast<const bit_typespec*>(ts);
-      // The predefined vectors are indexed by natural.
-      if (dim == 1 && ((lt && lt->VpiVector()) || (bt && bt->VpiVector())) &&
-          ts == builtinType(lower(ts->VpiName())) &&
-          !isFixedOrFloat(lower(ts->VpiName())))
-        return builtinType("natural");
-      return nullptr;
-    }
+    if (attr == "index") return indexSubtype(ts, dim);
     if (attr == "subtype") {
       const VectorOfrange* rs = rangesOf(ts);
       const logic_typespec* lt = any_cast<const logic_typespec*>(ts);
@@ -2252,6 +2313,18 @@ class VhdlUhdmBuilder::Impl {
     }
     if (dr->range()) return buildRangeCtx(dr->range(), sc, out);
     if (VP::Subtype_indicationContext* si = dr->subtype_indication()) {
+      // bit_vector(r), r of a range record type (VHDL-2019): the range r
+      // holds, when it is static.
+      if (si->constraint() == nullptr && si->resolution_indication() == nullptr &&
+          isRangeRecordObject(si->type_mark()->name(), sc)) {
+        VRange d;
+        if (valNameRange(si->type_mark()->name(), sc, d)) {
+          out.push_back(makeRange(intConst(d.l, dr), intConst(d.r, dr), dr));
+          return true;
+        }
+        unsupported(dr, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+        return false;
+      }
       if (subtypeRange(si, sc, dr, out)) return true;
     }
     unsupported(dr, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
@@ -2447,6 +2520,17 @@ class VhdlUhdmBuilder::Impl {
                   rangesFromPrefix(prefix, attr == "reverse_range", sc, ranges,
                                    ae, true, dim))
                 continue;
+              // bit_vector(r), r of a range record type (VHDL-2019): the
+              // range r holds, when it is static.
+              if (an && !isAttr && isRangeRecordObject(an, sc)) {
+                VRange d;
+                if (valNameRange(an, sc, d))
+                  ranges.push_back(
+                      makeRange(intConst(d.l, ae), intConst(d.r, ae), ae));
+                else
+                  unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+                continue;
+              }
             }
             // An index subtype: its range.
             if (ad && ad->subtype_indication() &&
@@ -4424,6 +4508,39 @@ class VhdlUhdmBuilder::Impl {
     }
   };
 
+  // A value of a range record type (VHDL-2019): (left, right, direction).
+  Val vRangeRecord(const VRange& d) {
+    Val v;
+    v.kind = Val::Record;
+    v.names = {"left", "right", "direction"};
+    Val dir = vInt(d.down ? 1 : 0);
+    dir.et = any_cast<const enum_typespec*>(builtinType("range_direction"));
+    v.elems = {vInt(d.l), vInt(d.r), dir};
+    return v;
+  }
+  // The range a value of a range record type stands for.
+  bool valRecordRange(const Val& v, VRange& d) {
+    if (v.kind != Val::Record || v.elems.size() != 3) return false;
+    const enum_typespec* dirType =
+        any_cast<const enum_typespec*>(builtinType("range_direction"));
+    int found = 0;
+    for (size_t k = 0; k < 3; k++) {
+      const Val& e = v.elems[k];
+      if (e.kind != Val::Int) return false;
+      if (v.names[k] == "left") {
+        d.l = e.i;
+        found |= 1;
+      } else if (v.names[k] == "right") {
+        d.r = e.i;
+        found |= 2;
+      } else if (v.names[k] == "direction" && e.et == dirType) {
+        d.down = e.i != 0;
+        found |= 4;
+      }
+    }
+    return found == 7;
+  }
+
   // The number of scalars a value holds.
   static uint64_t valSize(const Val& v) {
     if (v.kind != Val::Array && v.kind != Val::Record) return 1;
@@ -5039,8 +5156,32 @@ class VhdlUhdmBuilder::Impl {
     int64_t dim = 1;
     if (attributeOf(n, sc, prefix, attr, dim))
       return valRangeAttr(prefix, attr, dim, sc, d);
+    if (isRangeRecordObject(n, sc)) {
+      Val v;
+      return valName(n, sc, nullptr, v) && valRecordRange(v, d);
+    }
     Val p;
     return protoOfName(n, nullptr, sc, p) && valScalarRange(p, d);
+  }
+
+  // A name of an object of a range record type (VHDL-2019), which stands
+  // for the range it holds where a range is expected (`bit_vector(r)`).
+  bool isRangeRecordObject(VP::NameContext* n, VScope& sc) {
+    std::vector<VP::NameContext*> chain;
+    nameChain(n, chain);
+    if (chain[0]->name_literal() == nullptr ||
+        chain[0]->name_literal()->identifier() == nullptr)
+      return false;
+    std::string id;
+    const std::vector<Sym>* syms = nullptr;
+    if (resolveBase(chain, sc, id, syms) != chain.size() || syms == nullptr ||
+        syms->empty() || syms->front().kind != Sym::Object)
+      return false;
+    const typespec* ts =
+        chain.size() == 1 ? syms->front().ts : selectedType(n, sc);
+    for (const auto& [scalar, rec] : m_rangeRecords)
+      if (rec == ts) return true;
+    return false;
   }
 
   bool valSubtypeRange(VP::Subtype_indicationContext* si, VScope& sc,
@@ -5439,6 +5580,21 @@ class VhdlUhdmBuilder::Impl {
                 const Val* extra, Val& out) {
     if (n == nullptr || m_valDepth > kMaxValDepth) return false;
     ValEnter enter(*this);
+    if (n->name_attribute_part() && n->name() && extra == nullptr &&
+        idOf(n->name_attribute_part()->attribute_designator()) == "value") {
+      // X'range'value (VHDL-2019): the range record of that range.
+      VP::NameContext* prefix = nullptr;
+      std::string attr;
+      int64_t dim = 1;
+      VRange d;
+      if (attributeOf(n->name(), sc, prefix, attr, dim) &&
+          (attr == "range" || attr == "reverse_range"))
+      {
+        if (!valRangeAttr(prefix, attr, dim, sc, d)) return false;
+        out = vRangeRecord(d);
+        return true;
+      }
+    }
     std::vector<VP::NameContext*> chain;
     nameChain(n, chain);
     VP::Name_literalContext* head = chain[0]->name_literal();
