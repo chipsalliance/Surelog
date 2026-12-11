@@ -3718,6 +3718,47 @@ const typespec* elemType(const typespec* ts) {
                                      : nullptr;
 }
 
+TEST(VhdlUhdmBuilder, GenericPackageFormalWithMap) {
+  // generic (package p is new g generic map (N => WIDTH)) left without an
+  // actual, in a top unit or an instance (GHDL issue1262 / issue2749): the
+  // formal is g with the generics its own map gives, read where the unit
+  // is -- so a port of type p.slv_t is as wide as that unit's WIDTH.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package slv is
+  generic (N : integer);
+  subtype slv_t is bit_vector(N - 1 downto 0);
+end package;
+entity ent is
+  generic (WIDTH : integer := 2;
+           package slv_pkg is new work.slv generic map (N => WIDTH));
+  port (o : out slv_pkg.slv_t);
+end entity;
+architecture beh of ent is
+begin
+  o <= (others => '1');
+end architecture;
+entity top is
+end entity;
+architecture rtl of top is
+  signal s : bit_vector(4 downto 0);
+begin
+  e : entity work.ent generic map (WIDTH => 5) port map (o => s);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* ent =
+      findNamed<module_inst>(d.get()->AllModules(), "work@ent");
+  ASSERT_NE(ent, nullptr);
+  EXPECT_EQ(firstBounds(netTypeOf(ent, "o")), "1:0");
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Modules(), nullptr);
+  const module_inst* e = findNamed<module_inst>(top->Modules(), "e");
+  ASSERT_NE(e, nullptr);
+  EXPECT_EQ(firstBounds(netTypeOf(e, "o")), "4:0");
+}
+
 // A generate condition or selector that is a string: a literal, or a
 // constant or generic whose value is one (`if MODE = "fast" generate`).
 TEST(VhdlUhdmBuilder, GrammarBatch) {

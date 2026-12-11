@@ -15756,15 +15756,23 @@ class VhdlUhdmBuilder::Impl {
                      ie->interface_declaration()
                          ->interface_package_declaration()) {
         // A generic package: the instance its actual names.  A definition
-        // has none: the formal stands for a package that is not known.
+        // has none, nor has a top unit: the formal then stands for the
+        // generic package with the generics its own map gives (`package p
+        // is new g generic map (N => WIDTH)`), the others still formal -- as
+        // a generic type without an actual stands for an unknown type.
         const std::string gname = idOf(pd->identifier());
         Sym sy;
         sy.kind = Sym::Package;
+        bool associated = false;
         if (actuals) {
           auto it = actuals->find(gname);
-          if (it != actuals->end()) sy.pkg = it->second.pkg;
+          if (it != actuals->end()) {
+            associated = true;
+            sy.pkg = it->second.pkg;
+          }
         }
-        if (sy.pkg == nullptr && actuals != nullptr) {
+        // An actual that names no package instance.
+        if (associated && sy.pkg == nullptr) {
           unsupported(ie, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
           continue;
         }
