@@ -34,6 +34,7 @@
 #include <deque>
 #include <filesystem>
 #include <functional>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <set>
@@ -78,10 +79,22 @@ std::string idOf(antlr4::tree::ParseTree* t) {
 }
 
 struct PackageInfo;
+struct GenericSubprogram;
 
 // A named entity visible in a declarative region.
 struct Sym {
-  enum Kind { Object, Type, EnumLit, Subprogram, Component, Package, View };
+  enum Kind {
+    Object,
+    Type,
+    EnumLit,
+    Subprogram,
+    Component,
+    Package,
+    View,
+    // An uninstantiated generic subprogram (LRM 4.2.1): nothing a call
+    // binds to, only what `is new` instantiates.
+    GenericSub
+  };
   Kind kind = Object;
   // net, variable, parameter, enum_const, task_func, mode_view
   any* obj = nullptr;
@@ -112,6 +125,7 @@ struct Sym {
   any* aliasBaseObj = nullptr;
   int64_t aliasTl = 0, aliasTr = 0, aliasAl = 0, aliasAr = 0;
   PackageInfo* pkg = nullptr;
+  GenericSubprogram* generic = nullptr;
   // A subtype of an enumeration or character type: its range, which the
   // typespec (the base type's own) cannot carry.
   range* subRange = nullptr;
@@ -139,8 +153,14 @@ struct VScope {
   std::vector<Binding> bindings;
   std::vector<PackageInfo*> used;  // use <pkg>.all
 
+  // A generic subprogram stays behind the declarations a name can denote:
+  // its instance may bear its name (`function f is new f generic map ...`).
   void add(const std::string& name, const Sym& s) {
-    (inBody ? bodySyms : syms)[name].push_back(s);
+    std::vector<Sym>& v = (inBody ? bodySyms : syms)[name];
+    auto at = v.end();
+    if (s.kind != Sym::GenericSub)
+      while (at != v.begin() && std::prev(at)->kind == Sym::GenericSub) --at;
+    v.insert(at, s);
   }
   // The declarations of `name` in this scope itself, public ones first.
   std::vector<Sym>* own(const std::string& name) {
@@ -251,6 +271,42 @@ struct GenericActual {
   expr* ex = nullptr;
   // The actual of a generic type.
   typespec* type = nullptr;
+  // The actual of a generic subprogram: the subprograms of that name.
+  std::vector<Sym> subprograms;
+  // The actual of a generic package: the instance it names.
+  PackageInfo* pkg = nullptr;
+};
+
+// The kind of generic an interface declaration of a generic list declares.
+enum class GenericKind { Constant, Type, Subprogram, Package };
+
+// A generic subprogram: its specification and body, from which each
+// instantiation builds a subprogram of its own, read in the region that
+// declares the generic.
+struct GenericSubprogram {
+  bool isFunction = false;
+  VP::Subprogram_specificationContext* spec = nullptr;
+  VP::Subprogram_bodyContext* body = nullptr;
+  VScope* scope = nullptr;
+  std::string file;
+  PathId fileId;
+  std::string bodyFile;
+  PathId bodyFileId;
+  // The instances made before the body was seen: completed by it.
+  struct Pending {
+    task_func* tf = nullptr;
+    VScope* scope = nullptr;  // of the instance's formals
+  };
+  std::vector<Pending> pending;
+};
+
+// An instantiation being built: the name it declares, the scope of its
+// generics and the region it is declared in.
+struct SubprogramInstance {
+  GenericSubprogram* generic = nullptr;
+  std::string name;
+  VScope* into = nullptr;
+  std::map<std::string, GenericActual> actuals;
 };
 
 }  // namespace
@@ -271,6 +327,10 @@ class VhdlUhdmBuilder::Impl {
   std::map<std::string, PackageInfo> m_packages;
   // Package instances declared inside a unit; found through their scope.
   std::deque<PackageInfo> m_localPackages;
+  // The generic subprograms, and the scopes of their instances' generics
+  // and formals, which a body seen later still completes.
+  std::deque<GenericSubprogram> m_genericSubprograms;
+  std::deque<VScope> m_instanceScopes;
   std::map<std::string, PackageInfo*> m_localByName;
   // The libraries the analyzed files belong to, `work` and `ieee`.
   std::set<std::string> m_libraries{"work", "ieee", "std"};
@@ -3681,17 +3741,203 @@ class VhdlUhdmBuilder::Impl {
     return {};
   }
 
-  // The names of the generic types of a generic clause.
-  static std::set<std::string> genericTypeNames(VP::Generic_clauseContext* g) {
-    std::set<std::string> out;
-    if (g == nullptr) return out;
-    for (VP::Interface_elementContext* ie :
-         g->generic_list()->interface_list()->interface_element())
+  // The key of a subprogram's designator in a scope: an operator symbol
+  // without its quotes.
+  static std::string designatorKey(antlr4::tree::ParseTree* des) {
+    std::string name = idOf(des);
+    if (name.size() > 2 && name.front() == '"' && name.back() == '"')
+      name = name.substr(1, name.size() - 2);
+    return name;
+  }
+
+  static VP::DesignatorContext* interfaceDesignator(
+      VP::Interface_subprogram_declarationContext* sd) {
+    VP::Interface_subprogram_specificationContext* spec =
+        sd->interface_subprogram_specification();
+    return spec->interface_function_specification()
+               ? spec->interface_function_specification()->designator()
+               : spec->interface_procedure_specification()->designator();
+  }
+
+  static VP::Interface_listContext* genericList(VP::Generic_clauseContext* g) {
+    return g ? g->generic_list()->interface_list() : nullptr;
+  }
+
+  // The generics of a generic list that are not constants, by the name an
+  // association gives them (an operator symbol in its quotes).
+  static std::map<std::string, GenericKind> genericKinds(
+      VP::Interface_listContext* il) {
+    std::map<std::string, GenericKind> out;
+    if (il == nullptr) return out;
+    for (VP::Interface_elementContext* ie : il->interface_element()) {
+      VP::Interface_declarationContext* d = ie->interface_declaration();
       if (VP::Interface_type_declarationContext* t =
-              ie->interface_declaration()->interface_type_declaration())
-        out.insert(
-            idOf(t->interface_incomplete_type_declaration()->identifier()));
+              d->interface_type_declaration())
+        out[idOf(t->interface_incomplete_type_declaration()->identifier())] =
+            GenericKind::Type;
+      else if (VP::Interface_subprogram_declarationContext* sd =
+                   d->interface_subprogram_declaration())
+        out[idOf(interfaceDesignator(sd))] = GenericKind::Subprogram;
+      else if (VP::Interface_package_declarationContext* pd =
+                   d->interface_package_declaration())
+        out[idOf(pd->identifier())] = GenericKind::Package;
+    }
     return out;
+  }
+
+  // The name an actual is, when it is only a name: it parses as an
+  // expression or as a subtype indication.
+  static VP::NameContext* actualName(VP::Association_elementContext* ae) {
+    VP::Actual_partContext* ap = ae->actual_part();
+    VP::Actual_designatorContext* ad = ap ? ap->actual_designator() : nullptr;
+    if (ad == nullptr || ap->name() || ad->KW_INERTIAL()) return nullptr;
+    if (VP::Subtype_indicationContext* si = ad->subtype_indication())
+      return (si->constraint() == nullptr &&
+              si->resolution_indication() == nullptr)
+                 ? si->type_mark()->name()
+                 : nullptr;
+    return ad->expression() ? bareName(ad->expression()) : nullptr;
+  }
+
+  // The subprograms named `key` visible from `sc`: every overload.
+  static void visibleSubprograms(const std::string& key, const VScope& sc,
+                                 std::vector<Sym>& out) {
+    for (const std::vector<Sym>* set : sc.findVisible(key))
+      for (const Sym& sy : *set)
+        if (sy.kind == Sym::Subprogram) out.push_back(sy);
+  }
+
+  // The actual of a generic subprogram: a subprogram name or an operator
+  // symbol.  None is found for a predefined operation, which nothing
+  // declares.  Anything else is reported.
+  void subprogramActual(VP::Association_elementContext* ae, VScope& sc,
+                        std::vector<Sym>& out) {
+    VP::NameContext* n = actualName(ae);
+    std::vector<VP::NameContext*> chain;
+    nameChain(n, chain);
+    VP::Name_literalContext* lit =
+        chain.empty() ? nullptr : chain[0]->name_literal();
+    if (lit && lit->operator_symbol() && chain.size() == 1) {
+      visibleSubprograms(designatorKey(lit), sc, out);
+      return;
+    }
+    if (lit == nullptr || lit->identifier() == nullptr) {
+      unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+      return;
+    }
+    std::string id;
+    const std::vector<Sym>* syms = nullptr;
+    if (resolveBase(chain, sc, id, syms) != chain.size()) {
+      unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+      return;
+    }
+    if (chain.size() == 1) {
+      visibleSubprograms(id, sc, out);
+    } else if (syms) {
+      for (const Sym& sy : *syms)
+        if (sy.kind == Sym::Subprogram) out.push_back(sy);
+    }
+  }
+
+  // The actual of a generic package: the name of a package instance.
+  PackageInfo* packageActual(VP::Association_elementContext* ae, VScope& sc) {
+    VP::NameContext* n = actualName(ae);
+    std::vector<VP::NameContext*> chain;
+    nameChain(n, chain);
+    PackageInfo* p = nullptr;
+    bool simple = !chain.empty();
+    for (size_t k = 0; k < chain.size(); k++)
+      if (k == 0 ? (chain[0]->name_literal() == nullptr ||
+                    chain[0]->name_literal()->identifier() == nullptr)
+                 : chain[k]->suffix() == nullptr)
+        simple = false;
+    if (simple && chain.size() == 1) {
+      const std::string id = idOf(chain[0]);
+      if (const Sym* sy = sc.find(id); sy && sy->kind == Sym::Package) {
+        // The generic package of a definition: no instance to pass on.
+        if (sy->pkg == nullptr) return nullptr;
+        p = sy->pkg;
+      } else if (sy == nullptr)
+        p = findPackage("", id);
+    } else if (simple && chain.size() == 2 && isLibrary(idOf(chain[0]))) {
+      p = findPackage(idOf(chain[0]), idOf(chain[1]->suffix()));
+    }
+    if (p == nullptr) {
+      unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+      return nullptr;
+    }
+    ensurePackage(*p);
+    return p;
+  }
+
+  // The actual a generic map gives the generic of kind `kind`, read in the
+  // instantiating scope: a constant's is folded when it can be.
+  GenericActual genericActual(GenericKind kind,
+                              VP::Association_elementContext* ae, VScope& sc) {
+    GenericActual ga;
+    VP::Actual_designatorContext* ad = ae->actual_part()->actual_designator();
+    switch (kind) {
+      case GenericKind::Type:
+        ga.type = actualType(ae, sc);
+        break;
+      case GenericKind::Subprogram:
+        subprogramActual(ae, sc, ga.subprograms);
+        break;
+      case GenericKind::Package:
+        ga.pkg = packageActual(ae, sc);
+        break;
+      case GenericKind::Constant:
+        if (ad->expression() && ae->actual_part()->name() == nullptr &&
+            evalExpr(ad->expression(), sc, ga.value))
+          ga.hasValue = true;
+        else
+          ga.ex = buildActual(ae->actual_part(), sc);
+        break;
+    }
+    return ga;
+  }
+
+  // The actuals of a generic map, by formal.  A generic subprogram left
+  // without one whose default is `<>` takes the subprograms of its own
+  // name visible where the unit is instantiated (LRM 6.5.6.2).
+  std::map<std::string, GenericActual> genericActuals(
+      VP::Interface_listContext* il, VP::Generic_map_aspectContext* gm,
+      VScope& sc) {
+    std::map<std::string, GenericActual> actuals;
+    if (il == nullptr) return actuals;
+    if (gm) {
+      std::vector<std::string> names;
+      interfaceNames(il, names);
+      const std::map<std::string, GenericKind> kinds = genericKinds(il);
+      for (auto& [formal, ae] : associate(gm->association_list(), names)) {
+        VP::Actual_designatorContext* ad =
+            ae->actual_part() ? ae->actual_part()->actual_designator()
+                              : nullptr;
+        if (ad == nullptr || ad->KW_OPEN()) continue;
+        auto k = kinds.find(formal);
+        actuals[formal] = genericActual(
+            k == kinds.end() ? GenericKind::Constant : k->second, ae, sc);
+      }
+    }
+    defaultSubprogramActuals(il, sc, actuals);
+    return actuals;
+  }
+
+  void defaultSubprogramActuals(VP::Interface_listContext* il, VScope& sc,
+                                std::map<std::string, GenericActual>& actuals) {
+    if (il == nullptr) return;
+    for (VP::Interface_elementContext* ie : il->interface_element()) {
+      VP::Interface_subprogram_declarationContext* sd =
+          ie->interface_declaration()->interface_subprogram_declaration();
+      if (sd == nullptr || sd->interface_subprogram_default() == nullptr ||
+          sd->interface_subprogram_default()->BOX() == nullptr)
+        continue;
+      VP::DesignatorContext* des = interfaceDesignator(sd);
+      if (actuals.count(idOf(des))) continue;
+      GenericActual ga;
+      visibleSubprograms(designatorKey(des), sc, ga.subprograms);
+      if (!ga.subprograms.empty()) actuals[idOf(des)] = ga;
+    }
   }
 
   // The actual of a generic type: a subtype indication, which parses as
@@ -3747,8 +3993,22 @@ class VhdlUhdmBuilder::Impl {
   }
 
   // A subprogram: function or task (procedure), with its body when given.
-  task_func* buildSubprogram(VP::Subprogram_specificationContext* spec,
-                             VP::Subprogram_bodyContext* body, VScope& sc) {
+  static VP::Subprogram_headerContext* headerOf(
+      VP::Subprogram_specificationContext* spec) {
+    return spec->function_specification()
+               ? spec->function_specification()->subprogram_header()
+               : spec->procedure_specification()->subprogram_header();
+  }
+
+  // A generic subprogram's declaration or body: kept for its
+  // instantiations, and the body completes the instances made before it.
+  void registerGenericSubprogram(VP::Subprogram_specificationContext* spec,
+                                 VP::Subprogram_bodyContext* body, VScope& sc) {
+    if (headerOf(spec)->generic_map_aspect()) {
+      // generic (...) generic map (...): the instance, declared in place.
+      unsupported(spec, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+      return;
+    }
     const bool isFunction = spec->function_specification() != nullptr;
     VP::DesignatorContext* des =
         isFunction ? spec->function_specification()->designator()
@@ -3756,9 +4016,158 @@ class VhdlUhdmBuilder::Impl {
     VP::Formal_parameter_listContext* fpl =
         isFunction ? spec->function_specification()->formal_parameter_list()
                    : spec->procedure_specification()->formal_parameter_list();
-    std::string name = idOf(des);
-    if (des->operator_symbol()) name = lower(name.substr(1, name.size() - 2));
+    const std::string name = designatorKey(des);
+    Sym signature;
+    setSignature(
+        signature, fpl ? fpl->interface_list() : nullptr,
+        isFunction ? spec->function_specification()->type_mark() : nullptr);
+    GenericSubprogram* g = nullptr;
+    for (auto* m : {&sc.syms, &sc.bodySyms}) {
+      auto it = m->find(name);
+      if (it == m->end() || g) continue;
+      for (Sym& sy : it->second)
+        if (sy.kind == Sym::GenericSub && sy.generic->body == nullptr &&
+            sy.generic->isFunction == isFunction &&
+            sy.formalTypes == signature.formalTypes &&
+            sy.returnType == signature.returnType) {
+          g = sy.generic;
+          break;
+        }
+    }
+    if (g == nullptr) {
+      g = &m_genericSubprograms.emplace_back();
+      g->isFunction = isFunction;
+      g->spec = spec;
+      g->scope = &sc;
+      g->file = m_file;
+      g->fileId = m_fileId;
+      Sym sy = signature;
+      sy.kind = Sym::GenericSub;
+      sy.isFunction = isFunction;
+      sy.generic = g;
+      sc.add(name, sy);
+    }
+    if (body == nullptr) return;
+    // The body's specification names the generics and the formals its
+    // statements use.
+    g->spec = spec;
+    g->body = body;
+    g->bodyFile = m_file;
+    g->bodyFileId = m_fileId;
+    for (const GenericSubprogram::Pending& p : g->pending)
+      buildSubprogramBody(p.tf, body, *p.scope);
+    g->pending.clear();
+  }
+
+  // function f is new g [signature] [generic map (...)];  the subprogram
+  // g's specification and body declare with these actuals, under the name
+  // f (LRM 4.4).
+  void buildSubprogramInstance(
+      VP::Subprogram_instantiation_declarationContext* si, VScope& sc) {
+    const bool isFunction = si->subprogram_kind()->KW_FUNCTION() != nullptr;
+    std::vector<VP::NameContext*> chain;
+    nameChain(si->name(), chain);
+    std::string id;
+    const std::vector<Sym>* syms = nullptr;
+    std::vector<const Sym*> candidates;
+    VP::Name_literalContext* lit = chain[0]->name_literal();
+    if (lit && lit->operator_symbol() && chain.size() == 1) {
+      id = designatorKey(lit);
+      syms = sc.findAll(id);
+    } else if (lit == nullptr || lit->identifier() == nullptr ||
+               resolveBase(chain, sc, id, syms) != chain.size()) {
+      syms = nullptr;
+    }
+    std::vector<const std::vector<Sym>*> sets;
+    if (syms) sets.push_back(syms);
+    if (syms && chain.size() == 1)
+      for (const std::vector<Sym>* set : sc.findVisible(id))
+        if (set != syms) sets.push_back(set);
+    for (const std::vector<Sym>* set : sets)
+      for (const Sym& sy : *set)
+        if (sy.kind == Sym::GenericSub && sy.generic->isFunction == isFunction)
+          candidates.push_back(&sy);
+    // A signature tells overloaded generic subprograms apart.
+    const Sym* pick = candidates.empty() ? nullptr : candidates.front();
+    if (VP::SignatureContext* sg = si->signature(); sg && pick) {
+      std::vector<VP::Type_markContext*> marks = sg->type_mark();
+      std::string result;
+      if (sg->KW_RETURN() && !marks.empty()) {
+        result = typeMarkName(marks.back()->name());
+        marks.pop_back();
+      }
+      pick = nullptr;
+      for (const Sym* cand : candidates) {
+        bool same = cand->formalTypes.size() == marks.size() &&
+                    family(cand->returnType) == family(result);
+        for (size_t k = 0; same && k < marks.size(); k++)
+          same = family(cand->formalTypes[k]) ==
+                 family(typeMarkName(marks[k]->name()));
+        if (same && pick == nullptr) pick = cand;
+      }
+    }
+    if (pick == nullptr) {
+      unsupported(si, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+      return;
+    }
+    GenericSubprogram* g = pick->generic;
+    SubprogramInstance inst;
+    inst.generic = g;
+    inst.name = designatorKey(si->designator());
+    inst.into = &sc;
+    inst.actuals =
+        genericActuals(headerOf(g->spec)->generic_list()->interface_list(),
+                       si->generic_map_aspect(), sc);
+    const std::string savedFile = m_file;
+    const PathId savedFileId = m_fileId;
+    m_file = g->body ? g->bodyFile : g->file;
+    m_fileId = g->body ? g->bodyFileId : g->fileId;
+    buildSubprogram(g->spec, g->body, *g->scope, &inst);
+    m_file = savedFile;
+    m_fileId = savedFileId;
+  }
+
+  // The declarations and statements of a subprogram's body, read in the
+  // scope of its formals.
+  void buildSubprogramBody(task_func* tf, VP::Subprogram_bodyContext* body,
+                           VScope& fs) {
+    for (VP::Process_declarative_itemContext* it :
+         body->process_declarative_item())
+      buildProcessDeclItem(it, fs, tf);
+    begin* b = loc(s.MakeBegin(), body);
+    b->VpiFullName(fs.fullName);
+    b->Stmts(buildStmtList(body->sequential_statement(), fs, b));
+    b->VpiParent(tf);
+    tf->Stmt(b);
+  }
+
+  // `inst`: the instantiation of a generic subprogram this builds, from
+  // the generic's specification and body in the scope that declares it.
+  task_func* buildSubprogram(VP::Subprogram_specificationContext* spec,
+                             VP::Subprogram_bodyContext* body, VScope& declSc,
+                             SubprogramInstance* inst = nullptr) {
+    if (inst == nullptr && headerOf(spec)) {
+      registerGenericSubprogram(spec, body, declSc);
+      return nullptr;
+    }
+    const bool isFunction = spec->function_specification() != nullptr;
+    VP::DesignatorContext* des =
+        isFunction ? spec->function_specification()->designator()
+                   : spec->procedure_specification()->designator();
+    VP::Formal_parameter_listContext* fpl =
+        isFunction ? spec->function_specification()->formal_parameter_list()
+                   : spec->procedure_specification()->formal_parameter_list();
+    const std::string name = inst ? inst->name : designatorKey(des);
     VP::Interface_listContext* formals = fpl ? fpl->interface_list() : nullptr;
+    // An instance is declared where it is written; its generics, in a
+    // scope of their own inside the region that declares the generic
+    // subprogram, are what its formals and body see.
+    VScope& into = inst ? *inst->into : declSc;
+    VScope& sc = inst ? m_instanceScopes.emplace_back() : declSc;
+    if (inst) {
+      sc.parent = &declSc;
+      sc.fullName = into.fullName + "." + name;
+    }
     size_t nformals = 0;
     if (formals)
       for (VP::Interface_elementContext* ie : formals->interface_element())
@@ -3777,7 +4186,7 @@ class VhdlUhdmBuilder::Impl {
     // body's own.
     for (auto* m : {&sc.syms, &sc.bodySyms}) {
       auto it = m->find(name);
-      if (it == m->end() || existing) continue;
+      if (it == m->end() || existing || inst) continue;
       for (Sym& sy : it->second) {
         if (sy.kind != Sym::Subprogram || sy.isFunction != isFunction) continue;
         if (sy.formalTypes == signature.formalTypes &&
@@ -3801,9 +4210,24 @@ class VhdlUhdmBuilder::Impl {
       tf = loc(s.MakeTask(), body ? (Ctx*)body : (Ctx*)spec);
     }
     tf->VpiName(name);
-    tf->VpiFullName(sc.fullName + "." + name);
+    tf->VpiFullName(into.fullName + "." + name);
     tf->VpiParent(m_unitObj);
-    if (existing) {
+    if (inst) {
+      buildGenericList(headerOf(spec)->generic_list()->interface_list(),
+                       &inst->actuals, sc, tf);
+      // A formal of a generic type has the type of its actual.
+      for (std::string& mark : signature.formalTypes)
+        mark = genericMarkFamily(mark, sc);
+      signature.returnType = genericMarkFamily(signature.returnType, sc);
+      Sym sy = signature;
+      sy.kind = Sym::Subprogram;
+      sy.obj = tf;
+      sy.isFunction = isFunction;
+      sy.formals = formals;
+      into.add(name, sy);
+      // Inside the generic subprogram its name is the instance.
+      sc.add(designatorKey(des), sy);
+    } else if (existing) {
       existing->obj = tf;
       existing->formals = formals;
       setSignature(
@@ -3819,9 +4243,10 @@ class VhdlUhdmBuilder::Impl {
     }
     if (m_unitTaskFuncs) m_unitTaskFuncs->push_back(tf);
 
-    VScope fs;
+    VScope ownFs;
+    VScope& fs = inst ? m_instanceScopes.emplace_back() : ownFs;
     fs.parent = &sc;
-    fs.fullName = sc.fullName + "." + name;
+    fs.fullName = into.fullName + "." + name;
     // Formals.
     VectorOfio_decl* ios = s.MakeIo_declVec();
     if (formals) {
@@ -3903,16 +4328,10 @@ class VhdlUhdmBuilder::Impl {
         fs.add(rname, sy);
       }
     }
-    if (body) {
-      for (VP::Process_declarative_itemContext* it :
-           body->process_declarative_item())
-        buildProcessDeclItem(it, fs, tf);
-      begin* b = loc(s.MakeBegin(), body);
-      b->VpiFullName(fs.fullName);
-      b->Stmts(buildStmtList(body->sequential_statement(), fs, b));
-      b->VpiParent(tf);
-      tf->Stmt(b);
-    }
+    if (body)
+      buildSubprogramBody(tf, body, fs);
+    else if (inst)
+      inst->generic->pending.push_back({tf, &fs});
     return tf;
   }
 
@@ -4060,7 +4479,12 @@ class VhdlUhdmBuilder::Impl {
                        vd->conditional_expression(), false, true, vd, sc,
                        target);
     } else if (auto sp = it->subprogram_declaration()) {
-      registerSubprogramDecl(sp, sc);
+      if (headerOf(sp->subprogram_specification()))
+        registerGenericSubprogram(sp->subprogram_specification(), nullptr, sc);
+      else
+        registerSubprogramDecl(sp, sc);
+    } else if (auto si = it->subprogram_instantiation_declaration()) {
+      buildSubprogramInstance(si, sc);
     } else if (auto uc = it->use_clause()) {
       applyUse(uc, sc);
     } else if (auto ad = it->alias_declaration()) {
@@ -5571,9 +5995,17 @@ class VhdlUhdmBuilder::Impl {
   static void interfaceNames(VP::Interface_listContext* il,
                              std::vector<std::string>& out) {
     if (il == nullptr) return;
-    for (VP::Interface_elementContext* ie : il->interface_element())
+    for (VP::Interface_elementContext* ie : il->interface_element()) {
       for (VP::IdentifierContext* id : interfaceIds(ie))
         out.push_back(idOf(id));
+      VP::Interface_declarationContext* d = ie->interface_declaration();
+      if (VP::Interface_subprogram_declarationContext* sd =
+              d->interface_subprogram_declaration())
+        out.push_back(idOf(interfaceDesignator(sd)));
+      else if (VP::Interface_package_declarationContext* pd =
+                   d->interface_package_declaration())
+        out.push_back(idOf(pd->identifier()));
+    }
   }
 
   static Formals formalsOf(VP::Generic_clauseContext* g,
@@ -6124,9 +6556,10 @@ class VhdlUhdmBuilder::Impl {
     // Generic actuals: folded in the instantiating scope.
     const bool unknownUnit = ent == nullptr && comp == nullptr;
     std::map<std::string, GenericActual> generics;
-    const std::set<std::string> typeNames =
-        genericTypeNames(ent ? ent->ctx->generic_clause()
-                             : (comp ? comp->generic_clause() : nullptr));
+    VP::Interface_listContext* const genericIl =
+        genericList(ent ? ent->ctx->generic_clause()
+                        : (comp ? comp->generic_clause() : nullptr));
+    const std::map<std::string, GenericKind> kinds = genericKinds(genericIl);
     if (ci->generic_map_aspect()) {
       for (auto& [local, ae] :
            associate(ci->generic_map_aspect()->association_list(), f.generics,
@@ -6141,18 +6574,13 @@ class VhdlUhdmBuilder::Impl {
             ae->actual_part() ? ae->actual_part()->actual_designator()
                               : nullptr;
         if (ad == nullptr || ad->KW_OPEN()) continue;
-        GenericActual ga;
-        if (typeNames.count(formal)) {
-          ga.type = actualType(ae, sc);
-        } else if (ad->expression() && ae->actual_part()->name() == nullptr &&
-                   evalExpr(ad->expression(), sc, ga.value)) {
-          ga.hasValue = true;
-        } else {
-          ga.ex = buildActual(ae->actual_part(), sc);
-        }
+        auto k = kinds.find(formal);
+        const GenericActual ga = genericActual(
+            k == kinds.end() ? GenericKind::Constant : k->second, ae, sc);
         if (!formal.empty()) generics[formal] = ga;
       }
     }
+    defaultSubprogramActuals(genericIl, sc, generics);
     for (const auto& [formal, v] : boundValue) {
       GenericActual ga;
       ga.value = v;
@@ -6510,9 +6938,97 @@ class VhdlUhdmBuilder::Impl {
   void buildGenerics(VP::Generic_clauseContext* g,
                      const std::map<std::string, GenericActual>* actuals,
                      VScope& sc, scope* m) {
-    if (g == nullptr) return;
-    for (VP::Interface_elementContext* ie :
-         g->generic_list()->interface_list()->interface_element()) {
+    buildGenericList(genericList(g), actuals, sc, m);
+  }
+
+  // The family of the type a subprogram generic's type mark denotes: a
+  // generic type of the same list is the type of its actual.
+  std::string genericMarkFamily(const std::string& mark,
+                                const VScope& sc) const {
+    if (const std::vector<Sym>* own = sc.own(mark))
+      for (const Sym& sy : *own)
+        if (sy.kind == Sym::Type && sy.ts) return tsFamily(sy.ts);
+    return family(mark);
+  }
+
+  // A generic subprogram of an entity, a package or a subprogram
+  // (`function f (x : t) return t [is <> | is name]`): a call of the
+  // formal is a call of the actual's subprogram, the one of the formal's
+  // profile.  Without one -- a predefined operation, a unit that is not
+  // instantiated -- the formal declares a subprogram nothing completes.
+  void buildGenericSubprogram(
+      VP::Interface_subprogram_declarationContext* sd,
+      const std::map<std::string, GenericActual>* actuals, VScope& sc) {
+    VP::Interface_subprogram_specificationContext* spec =
+        sd->interface_subprogram_specification();
+    VP::Interface_function_specificationContext* fn =
+        spec->interface_function_specification();
+    VP::DesignatorContext* des = interfaceDesignator(sd);
+    VP::Formal_parameter_listContext* fpl =
+        fn ? fn->formal_parameter_list()
+           : spec->interface_procedure_specification()->formal_parameter_list();
+    Sym formal;
+    formal.kind = Sym::Subprogram;
+    formal.isFunction = fn != nullptr;
+    formal.formals = fpl ? fpl->interface_list() : nullptr;
+    setSignature(formal, formal.formals, fn ? fn->type_mark() : nullptr);
+
+    std::vector<Sym> candidates;
+    const GenericActual* actual = nullptr;
+    if (actuals) {
+      auto it = actuals->find(idOf(des));
+      if (it != actuals->end()) actual = &it->second;
+    }
+    if (actual) {
+      candidates = actual->subprograms;
+    } else if (VP::Interface_subprogram_defaultContext* def =
+                   sd->interface_subprogram_default()) {
+      if (def->BOX()) {
+        visibleSubprograms(designatorKey(des), sc, candidates);
+      } else {
+        std::vector<VP::NameContext*> chain;
+        nameChain(def->name(), chain);
+        VP::Name_literalContext* lit = chain[0]->name_literal();
+        std::string id;
+        const std::vector<Sym>* syms = nullptr;
+        if (lit && lit->operator_symbol() && chain.size() == 1) {
+          visibleSubprograms(designatorKey(lit), sc, candidates);
+        } else if (lit && lit->identifier() &&
+                   resolveBase(chain, sc, id, syms) == chain.size()) {
+          if (chain.size() == 1)
+            visibleSubprograms(id, sc, candidates);
+          else if (syms)
+            for (const Sym& sy : *syms)
+              if (sy.kind == Sym::Subprogram) candidates.push_back(sy);
+        } else {
+          unsupported(def, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+        }
+      }
+    }
+    for (const Sym& cand : candidates) {
+      if (cand.isFunction != formal.isFunction ||
+          cand.formalTypes.size() != formal.formalTypes.size())
+        continue;
+      bool fits = typeFits(family(cand.returnType),
+                           genericMarkFamily(formal.returnType, sc));
+      for (size_t k = 0; fits && k < cand.formalTypes.size(); k++)
+        fits = typeFits(family(cand.formalTypes[k]),
+                        genericMarkFamily(formal.formalTypes[k], sc));
+      if (!fits) continue;
+      // The actual, called through the formal's own parameter names.
+      Sym bound = cand;
+      bound.formalNames = formal.formalNames;
+      sc.add(designatorKey(des), bound);
+      return;
+    }
+    sc.add(designatorKey(des), formal);
+  }
+
+  void buildGenericList(VP::Interface_listContext* il,
+                        const std::map<std::string, GenericActual>* actuals,
+                        VScope& sc, scope* m) {
+    if (il == nullptr) return;
+    for (VP::Interface_elementContext* ie : il->interface_element()) {
       VP::Interface_object_declarationContext* o =
           ie->interface_declaration()->interface_object_declaration();
       typespec* ts = nullptr;
@@ -6558,6 +7074,29 @@ class VhdlUhdmBuilder::Impl {
         if (m->Parameters() == nullptr) m->Parameters(s.MakeAnyVec());
         tp->VpiParent(m);
         m->Parameters()->push_back(tp);
+        sc.add(gname, sy);
+        continue;
+      } else if (VP::Interface_subprogram_declarationContext* sd =
+                     ie->interface_declaration()
+                         ->interface_subprogram_declaration()) {
+        buildGenericSubprogram(sd, actuals, sc);
+        continue;
+      } else if (VP::Interface_package_declarationContext* pd =
+                     ie->interface_declaration()
+                         ->interface_package_declaration()) {
+        // A generic package: the instance its actual names.  A definition
+        // has none: the formal stands for a package that is not known.
+        const std::string gname = idOf(pd->identifier());
+        Sym sy;
+        sy.kind = Sym::Package;
+        if (actuals) {
+          auto it = actuals->find(gname);
+          if (it != actuals->end()) sy.pkg = it->second.pkg;
+        }
+        if (sy.pkg == nullptr && actuals != nullptr) {
+          unsupported(ie, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+          continue;
+        }
         sc.add(gname, sy);
         continue;
       } else {
@@ -6725,33 +7264,14 @@ class VhdlUhdmBuilder::Impl {
       p.fileId = g->fileId;
       p.bodyFile = g->bodyFile;
       p.bodyFileId = g->bodyFileId;
-      if (p.inst->generic_map_aspect() && p.decl->generic_clause()) {
-        std::vector<std::string> names;
-        interfaceNames(
-            p.decl->generic_clause()->generic_list()->interface_list(), names);
+      if (p.decl->generic_clause()) {
         VScope own;
         own.parent = &m_global;
         own.fullName = p.library + "@" + p.name;
         if (p.instScope == nullptr) applyContext(p.instContext, own);
         VScope& sc = p.instScope ? *p.instScope : own;
-        const std::set<std::string> typeNames =
-            genericTypeNames(p.decl->generic_clause());
-        for (auto& [formal, ae] : associate(
-                 p.inst->generic_map_aspect()->association_list(), names)) {
-          VP::Actual_designatorContext* ad =
-              ae->actual_part() ? ae->actual_part()->actual_designator()
-                                : nullptr;
-          if (ad == nullptr || ad->KW_OPEN()) continue;
-          GenericActual ga;
-          if (typeNames.count(formal))
-            ga.type = actualType(ae, sc);
-          else if (ad->expression() && ae->actual_part()->name() == nullptr &&
-                   evalExpr(ad->expression(), sc, ga.value))
-            ga.hasValue = true;
-          else
-            ga.ex = buildActual(ae->actual_part(), sc);
-          actuals[formal] = ga;
-        }
+        actuals = genericActuals(genericList(p.decl->generic_clause()),
+                                 p.inst->generic_map_aspect(), sc);
       }
     } else {
       unsupported(p.inst, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
