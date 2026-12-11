@@ -13059,4 +13059,54 @@ end architecture;
   EXPECT_EQ(top->Modules()->size(), 2u);  // u5 and u6
 }
 
+// (others => (f => x, g => y)), the pattern of an array of records: its
+// `default:` gives every ELEMENT the record, not every member of the
+// record.  ExprEval read it as the record's pattern when a function of the
+// package returned the constant, reported "Undefined pattern key" against
+// the members of the first member's type, and rewrote the constant into
+// one element per member (OSVVM CoveragePkg NULL_BIN).
+TEST(VhdlUhdmBuilder, ArrayOthersRecordPattern) {
+  VhdlDesign::Options options;
+  options.args.emplace_back("-elabuhdm");
+  VhdlDesign d({{"p.vhd", R"(
+package p is
+  type range_t is record min, max : integer; end record;
+  type ranges_t is array (integer range <>) of range_t;
+  type bin_t is record
+    val   : ranges_t(1 to 1);
+    count : integer;
+  end record;
+  type bins_t is array (natural range <>) of bin_t;
+  constant NULL_BIN : bins_t(1 to 0) :=
+    (others => (val => (1 => (0, 0)), count => 0));
+  function f(n : integer) return bins_t;
+end package;
+package body p is
+  function f(n : integer) return bins_t is
+  begin
+    return NULL_BIN;
+  end function;
+end package body;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  EXPECT_TRUE(d.reports(ErrorDefinition::UHDM_UNDEFINED_PATTERN_KEY).empty());
+  const package* p = findNamed<package>(d.get()->AllPackages(), "p");
+  ASSERT_NE(p, nullptr);
+  ASSERT_NE(p->Param_assigns(), nullptr);
+  const operation* rhs = nullptr;
+  for (const param_assign* pa : *p->Param_assigns())
+    if (pa->Lhs() && pa->Lhs()->VpiName() == "null_bin")
+      rhs = any_cast<const operation*>(pa->Rhs());
+  ASSERT_NE(rhs, nullptr);
+  ASSERT_NE(rhs->Operands(), nullptr);
+  ASSERT_EQ(rhs->Operands()->size(), 1u);
+  const tagged_pattern* tp =
+      any_cast<const tagged_pattern*>(rhs->Operands()->at(0));
+  ASSERT_NE(tp, nullptr);
+  ASSERT_NE(tp->Typespec(), nullptr);
+  EXPECT_EQ(tp->Typespec()->Actual_typespec()->VpiName(), "default");
+}
+
 }  // namespace SURELOG
