@@ -48,6 +48,18 @@ it (nvc's mixed-language tests: mixed1.vhd + mixed1.v) is compiled in the
 same entry, and its modules are not looked for in VHDL files.  Directories
 and files are sorted, so the batch, and therefore the golden log, does not
 depend on the file system's order.
+
+A file whose test is about PSL is not an entry: PSL is not a target of the
+VHDL -> UHDM flow.  It is recognised by its path (psl in the name of the
+file or of one of its directories: synth/psl02/assert2.vhdl is the
+design the PSL units of its directory bind to), by
+comment-embedded PSL (-- psl ...), or by PSL in its code: a verification
+unit, a default clock, a sequence or property declaration, an
+`assert always` / `cover {...}` directive, the -> / |-> / |=> operators,
+the PSL built-ins next_e, until!, ..., or rose / fell / prev / stable
+called in an assertion.  An ordinary `assert ... report ... severity` is
+not PSL.  Such a file is still taken as a companion when another, non-PSL
+entry needs a unit it declares.
 """
 
 import argparse
@@ -89,6 +101,24 @@ NEEDS = [
     re.compile(r'\bvunit\s+(?:\\[^\\]+\\|[a-z][a-z0-9_]*)\s*\(\s*()' + ID),
 ]
 LIBRARIES = ('ieee', 'std')
+# PSL, which the VHDL -> UHDM flow does not target (see the docstring).
+# Matched in the lowercased source, comments and strings removed.
+PSL = [
+    re.compile(r'\b(?:vunit|vmode|vprop)\s+' + ID + r'\s*[({]'),
+    re.compile(r'\bdefault\s+clock\b'),
+    re.compile(r'\b(?:sequence|property)\s+' + ID + r'\s*(?:\([^;]*\))?\s*is\b'),
+    re.compile(r'\b(?:assert|assume|restrict|cover)\s+'
+               r'(?:always|never|eventually!)'),
+    re.compile(r'\b(?:assert|assume|restrict|cover)\s*\{'),
+    re.compile(r'->|\|=>'),
+    re.compile(r'\b(?:next_[ae]|next_event(?:_[ae])?|eventually!|until!|'
+               r'until_!?|before!|before_!?)(?!\w)'),
+    re.compile(r"\bassert\b[^;]*(?<![\w'])(?:rose|fell|prev|stable)\s*\("),
+]
+# PSL in a comment, a statement (-- psl assert always (a -> b);) or one
+# that goes on (-- psl sequence s is {...): not std.env's `-- PSL Assert
+# Failed`, the title of a declaration.
+PSL_COMMENT = re.compile(r'--\s*psl\b[^\n]*(?:[;({]|\bis\s*$)', re.M)
 
 
 class Source:
@@ -97,8 +127,11 @@ class Source:
   def __init__(self, path):
     with open(path, errors='replace') as f:
       text = f.read().lower()
+    self.psl = (bool(PSL_COMMENT.search(text)) or
+                'psl' in path.lower())
     text = re.sub(r'--[^\n]*', ' ', text)
     text = re.sub(r'"[^"\n]*"', '""', text)
+    self.psl = self.psl or any(rx.search(text) for rx in PSL)
     self.declares = set()
     for rx in DECLARES:
       self.declares.update(m.group(1) for m in rx.finditer(text))
@@ -392,6 +425,8 @@ def entries(top, order):
           rel = os.path.relpath(path, dirpath).replace(os.sep, '/')
           sources[rel] = source(path)
     for name in vhdl:
+      if sources[name].psl:
+        continue
       stem = os.path.splitext(name)[0]
       verilog = [stem + e for e in VERILOG if stem + e in names]
       have = set()
