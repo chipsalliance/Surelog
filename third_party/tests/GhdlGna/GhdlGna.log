@@ -3700,9 +3700,10 @@ Processing: -cd gna/bug22868 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug23013 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm attrs.vhdl -l attrs.vhdl.log
+[ERR:UH0700] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug23013/attrs.vhdl:14:30: Unsupported expression "clk'period".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug23165/mwe2 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe.vhd -l mwe.vhd.log
@@ -3935,11 +3936,9 @@ Processing: -cd gna/gcccov01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue10 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test_attr.vhdl -l test_attr.vhdl.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue10/test_attr.vhdl:14:22: Unsupported data type "t_tuple'attr'range".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue10/test_attr.vhdl:14:13: Unsupported statement "foriint_tuple'attr'rangegenerateconstantLOCAL_A:NATURAL:=...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue10 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test_id.vhdl -l test_id.vhdl.log
@@ -6155,18 +6154,16 @@ Processing: -cd gna/issue1724 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd gna/issue1724 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm const_test_vunit.vhdl -l const_test_vunit.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1724/const_test_vunit.vhdl:5: Unsupported statement "vunitconst_test_vunit(const_test(rtl)){constantdepth:posi...".
+Processing: -cd gna/issue1724 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm const_test.vhdl const_test_vunit.vhdl -l const_test_vunit.vhdl.log
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd gna/issue1724 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm const_test_vunit2.vhdl -l const_test_vunit2.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1724/const_test_vunit2.vhdl:5: Unsupported statement "vunitconst_test_vunit2(const_test(rtl)){constantdepth:pos...".
+Processing: -cd gna/issue1724 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm const_test.vhdl const_test_vunit2.vhdl -l const_test_vunit2.vhdl.log
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1726 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm orig.vhdl -l orig.vhdl.log
@@ -20497,6 +20494,6 @@ Processing: -cd gna/ticket98 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 Processed 3281 tests.
 [  FATAL] : 0
 [ SYNTAX] : 597
-[  ERROR] : 213
+[  ERROR] : 210
 [WARNING] : 0
 [   NOTE] : 0
