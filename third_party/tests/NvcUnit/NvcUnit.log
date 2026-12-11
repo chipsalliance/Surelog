@@ -2705,11 +2705,13 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm conca
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm cond1.vhd -l cond1.vhd.log
+[WRN:PA0216] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/cond1.vhd:10:4: `warning directive: this is a warning.
+[ERR:PA0217] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/cond1.vhd:17:4: `error directive: Should not be here.
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/cond1.vhd:38: Syntax error: no viable alternative at input 'packagecond2is'.
 [  FATAL] : 0
 [ SYNTAX] : 1
-[  ERROR] : 0
-[WARNING] : 0
+[  ERROR] : 1
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm config.vhd -l config.vhd.log
 [  FATAL] : 0
@@ -3306,9 +3308,10 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue604.vhd -l issue604.vhd.log
+[ERR:PA0217] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue604.vhd:15:4: `error directive: Should not reach here.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue644.vhd -l issue644.vhd.log
@@ -5855,6 +5858,6 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm table.
 Processed 910 tests.
 [  FATAL] : 0
 [ SYNTAX] : 196
-[  ERROR] : 104
-[WARNING] : 92
+[  ERROR] : 106
+[WARNING] : 93
 [   NOTE] : 0
