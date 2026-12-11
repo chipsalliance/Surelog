@@ -873,15 +873,18 @@ class VhdlUhdmBuilder::Impl {
         if (q.uhdm == dep) adopt(q);
   }
 
-  // The other packages a package's declarations refer to.
-  static std::set<const package*> packagesReachedFrom(const package* pk) {
+  // The other packages a package's declarations refer to, in the order
+  // they are first reached: they join the design in that order, and an
+  // order of addresses is not the same from one run to the next.
+  static std::vector<const package*> packagesReachedFrom(const package* pk) {
     struct Reach final : public UhdmListener {
       const package* self = nullptr;
-      std::set<const package*> found;
+      std::set<const package*> seen;
+      std::vector<const package*> found;
       void note(const any* o) {
         for (; o != nullptr; o = o->VpiParent())
           if (const package* p = any_cast<const package*>(o)) {
-            if (p != self) found.insert(p);
+            if (p != self && seen.insert(p).second) found.push_back(p);
             return;
           }
       }
@@ -1131,9 +1134,19 @@ class VhdlUhdmBuilder::Impl {
     std::vector<BusDriver> drivers;
     std::vector<Ctx*> stmts;
   };
+  // The buses are written out in the order of their declarations: the
+  // map's own order is that of the signals' addresses, which is not the
+  // same from one run to the next (in a -batch run, it depends on the
+  // cases built before).
   struct ArchBuses {
     antlr4::tree::ParseTree* arch = nullptr;
     std::map<const any*, ResolvedBus> buses;
+    std::vector<const any*> order;  // the keys of `buses`, as declared
+    ResolvedBus& add(const any* obj) {
+      auto [it, added] = buses.try_emplace(obj);
+      if (added) order.push_back(obj);
+      return it->second;
+    }
   };
   ArchBuses* m_archBuses = nullptr;
   // The buses the entity being built declares: each architecture of it
@@ -4006,7 +4019,11 @@ class VhdlUhdmBuilder::Impl {
         if (!v.empty() && ofClass(v.front()) &&
             sc.userAttrs.count(StrCat(name, "'", attr)) == 0)
           named.emplace_back(name, &v.front());
-    std::sort(named.begin(), named.end());
+    // By name only: a name both declared and in the body keeps that
+    // order, not that of the addresses of its symbols.
+    std::stable_sort(
+        named.begin(), named.end(),
+        [](const auto& a, const auto& b) { return a.first < b.first; });
     for (const auto& [name, sy] : named) record(name, "", sy);
   }
 
@@ -12970,7 +12987,8 @@ class VhdlUhdmBuilder::Impl {
   template <class C>
   void processBusDrivers(VP::Process_statementContext* p, VScope& sc, C* cont) {
     if (m_archBuses == nullptr || !within(p, m_archBuses->arch)) return;
-    for (auto& [obj, rb] : m_archBuses->buses) {
+    for (const any* obj : m_archBuses->order) {
+      ResolvedBus& rb = m_archBuses->buses.at(obj);
       const Sym* ts = sc.find(rb.name);
       if (ts == nullptr || ts->obj != obj || !assignsWhole(p, rb.name) ||
           !busEligible(rb, sc))
@@ -13029,7 +13047,8 @@ class VhdlUhdmBuilder::Impl {
   //   if g1 and g0 then s <= f((d0, d1)); elsif g1 then s <= f((d1));
   //   elsif g0 then s <= f((d0)); else s <= f(()); end if;
   void finishResolvedBuses(ArchBuses& ab, VScope& sc) {
-    for (auto& [obj, rb] : ab.buses) {
+    for (const any* obj : ab.order) {
+      ResolvedBus& rb = ab.buses.at(obj);
       const size_t n = rb.drivers.size();
       if (n == 0) continue;
       if (n > kMaxBusDrivers) {
@@ -13326,7 +13345,7 @@ class VhdlUhdmBuilder::Impl {
       if (sd->signal_kind() && sd->signal_kind()->KW_BUS() && ab) {
         const std::string fn = resolutionOf(sd->subtype_indication(), sc);
         if (!fn.empty()) {
-          ResolvedBus& rb = ab->buses[n];
+          ResolvedBus& rb = ab->add(n);
           rb.name = name;
           rb.full = sc.fullName + "." + name;
           rb.fn = fn;
@@ -18071,6 +18090,7 @@ class VhdlUhdmBuilder::Impl {
         ArchBuses buses;
         buses.arch = a->ctx;
         buses.buses = std::move(entityBuses.buses);
+        buses.order = std::move(entityBuses.order);
         ArchBuses* const savedBuses = m_archBuses;
         m_archBuses = &buses;
         buildRegion(a->ctx->block_declarative_item(),
