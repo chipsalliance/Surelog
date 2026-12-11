@@ -2765,6 +2765,49 @@ end architecture;
   EXPECT_EQ(rel->Path_elems()->at(0)->VpiName(), "^");
 }
 
+TEST(VhdlUhdmBuilder, ExternalNameAsBlockPortActual) {
+  // port map (<< signal .top.u.s : integer >>) on an inout block port: the
+  // port is that signal (LRM 6.5.6.3), as an alias of the external name is,
+  // so a read of the port is the external name (nvc sem/ename.vhd, #1220).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity foo is
+end entity;
+architecture a of foo is
+  signal s : integer := 7;
+begin
+end architecture;
+entity top is
+  port (o : out integer);
+end entity;
+architecture a of top is
+begin
+  u : entity work.foo;
+  b1 : block is
+    port (p : inout integer);
+    port map (<< signal .top.u.s : integer >>);
+  begin
+    o <= p;
+  end block;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  struct Assigns : public UhdmListener {
+    std::vector<const cont_assign*> all;
+    void enterCont_assign(const cont_assign* a) override { all.push_back(a); }
+  } assigns;
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  assigns.listenAny(d.get()->TopModules()->at(0));
+  const hier_path* rhs = nullptr;
+  for (const cont_assign* a : assigns.all)
+    if (const hier_path* h = any_cast<const hier_path*>(a->Rhs()))
+      if (h->VpiExternalName()) rhs = h;
+  ASSERT_NE(rhs, nullptr);
+  ASSERT_NE(rhs->Path_elems(), nullptr);
+  ASSERT_EQ(rhs->Path_elems()->size(), 3u);
+  EXPECT_EQ(rhs->Path_elems()->at(2)->VpiName(), "s");
+}
+
 TEST(VhdlUhdmBuilder, GuardedBlock) {
   // block (cond): the implicit signal guard; t <= guarded w assigns while
   // guard is true.  A guarded assignment to a bus signal is reported.
