@@ -209,6 +209,17 @@ struct VScope {
   std::unordered_map<std::string, PslDecl> psl;
   VhdlParser::ExpressionContext* pslClock = nullptr;
 
+  // The user-defined attributes of this region (LRM 6.7, 7.2): the type
+  // mark of each `attribute a : t;` it declares, and what each `attribute a
+  // of x : class is v;` specifies, under "x'a" -- or "x[signature]'a".
+  struct AttrDecl {
+    VhdlParser::Type_markContext* mark = nullptr;
+    std::string file;
+    PathId fileId;
+  };
+  std::unordered_map<std::string, AttrDecl> attrDecls;
+  std::unordered_map<std::string, struct UserAttr*> userAttrs;
+
   // A generic subprogram stays behind the declarations a name can denote:
   // its instance may bear its name (`function f is new f generic map ...`).
   void add(const std::string& name, const Sym& s) {
@@ -248,6 +259,22 @@ struct VConfig {
   std::string entity;
   std::string arch;
   std::vector<VScope::Binding> bindings;
+};
+
+// The value an attribute specification gives a named entity (LRM 7.2):
+// `attribute a of x : signal is v;` makes x'a a constant of the attribute's
+// type and that value.  The constant is built when x'a is first read, in the
+// region and the file of the specification.
+struct UserAttr {
+  std::string name;  // "x'a": what the constant is called
+  std::string attr;
+  VhdlParser::Attribute_specificationContext* spec = nullptr;
+  VScope* scope = nullptr;
+  UHDM::scope* target = nullptr;
+  std::string file;
+  PathId fileId;
+  bool built = false;
+  std::vector<Sym> syms;  // the constant, once built
 };
 
 struct PackageInfo {
@@ -415,6 +442,13 @@ class VhdlUhdmBuilder::Impl {
   // and formals, which a body seen later still completes.
   std::deque<GenericSubprogram> m_genericSubprograms;
   std::deque<VScope> m_instanceScopes;
+  // The attribute specifications, and those of an object by the object:
+  // a name that reaches it through a use clause or a selected name finds
+  // its attributes without the region that specifies them.
+  std::deque<UserAttr> m_userAttrs;
+  // Some attribute was declared or specified: a name may read one.
+  bool m_userAttrDeclared = false;
+  std::map<std::pair<const any*, std::string>, UserAttr*> m_objectAttrs;
   std::map<std::string, PackageInfo*> m_localByName;
   // The libraries the analyzed files belong to, `work` and `ieee`.
   std::set<std::string> m_libraries{"work", "ieee", "std"};
@@ -1788,7 +1822,11 @@ class VhdlUhdmBuilder::Impl {
     std::string id;
     const std::vector<Sym>* syms = nullptr;
     size_t i = resolveBase(chain, sc, id, syms);
-    if (syms == nullptr || syms->empty() || i == chain.size() ||
+    // x'a, a user-defined attribute, is an object like the ones it is
+    // selected from.
+    const bool userAttr =
+        i == chain.size() && chain[i - 1]->name_attribute_part();
+    if (syms == nullptr || syms->empty() || (i == chain.size() && !userAttr) ||
         (syms->front().kind != Sym::Object &&
          !(subtypes && syms->front().kind == Sym::Type)))
       return nullptr;
@@ -2619,8 +2657,8 @@ class VhdlUhdmBuilder::Impl {
         registerSubprogramDecl(sp, pt->scope);
       else if (auto uc = it->use_clause())
         applyUse(uc, pt->scope);
-      else if (it->attribute_specification())
-        ;  // carries no structure
+      else if (auto as = it->attribute_specification())
+        registerAttributeSpec(as, pt->scope, cd);
       else if (auto ad = it->alias_declaration())
         buildAlias(ad, pt->scope, cd);
       else if (auto pv = it->private_variable_declaration())
@@ -3315,6 +3353,229 @@ class VhdlUhdmBuilder::Impl {
   // name chain.  Returns the index of the first part not consumed.
   size_t resolveBase(const std::vector<VP::NameContext*>& chain, VScope& sc,
                      std::string& id, const std::vector<Sym>*& syms) {
+    const size_t i = resolveNamedEntity(chain, sc, id, syms);
+    return userAttribute(chain, i, sc, id, syms);
+  }
+
+  // The attribute specification of `attr` for the entity `name` -- with
+  // `signature` when the name is written with one -- that is visible from
+  // `sc`: in a region around it, or in a package it uses.
+  static UserAttr* findUserAttr(const VScope& sc, const std::string& name,
+                                const std::string& signature,
+                                const std::string& attr) {
+    std::vector<std::string> keys;
+    if (!signature.empty()) keys.push_back(name + signature + "'" + attr);
+    keys.push_back(name + "'" + attr);
+    for (const VScope* r = &sc; r; r = r->parent) {
+      for (const std::string& key : keys) {
+        auto it = r->userAttrs.find(key);
+        if (it != r->userAttrs.end()) return it->second;
+      }
+      for (PackageInfo* p : r->used)
+        for (const std::string& key : keys) {
+          auto it = p->scope.userAttrs.find(key);
+          if (it != p->scope.userAttrs.end()) return it->second;
+        }
+    }
+    return nullptr;
+  }
+
+  // The declaration `attribute attr : t;` visible from `sc`, and the region
+  // that holds it.
+  static const VScope::AttrDecl* findAttrDecl(VScope& sc,
+                                              const std::string& attr,
+                                              VScope*& region) {
+    for (VScope* r = &sc; r; r = r->parent) {
+      auto it = r->attrDecls.find(attr);
+      if (it != r->attrDecls.end()) {
+        region = r;
+        return &it->second;
+      }
+      for (PackageInfo* p : r->used) {
+        auto pit = p->scope.attrDecls.find(attr);
+        if (pit != p->scope.attrDecls.end()) {
+          region = &p->scope;
+          return &pit->second;
+        }
+      }
+    }
+    return nullptr;
+  }
+
+  static std::string signatureKey(VP::SignatureContext* sg) {
+    return sg ? lower(sg->getText()) : std::string();
+  }
+
+  // x'a, a user-defined attribute of the entity the chain names so far
+  // (LRM 8.6): the constant its specification declares, of which what
+  // follows in the chain selects like of any other constant.  Any other
+  // attribute leaves the chain as it is.
+  size_t userAttribute(const std::vector<VP::NameContext*>& chain, size_t i,
+                       VScope& sc, std::string& id,
+                       const std::vector<Sym>*& syms) {
+    if (i >= chain.size() || chain[i]->name_attribute_part() == nullptr ||
+        !m_userAttrDeclared)
+      return i;
+    VP::Name_attribute_partContext* ap = chain[i]->name_attribute_part();
+    const std::string attr = idOf(ap->attribute_designator());
+    UserAttr* ua = nullptr;
+    if (syms && !syms->empty() && syms->front().kind == Sym::Object &&
+        syms->front().obj != nullptr) {
+      auto it = m_objectAttrs.find({syms->front().obj, attr});
+      if (it != m_objectAttrs.end()) ua = it->second;
+    }
+    const std::string signature = signatureKey(ap->signature());
+    if (ua == nullptr) ua = findUserAttr(sc, id, signature, attr);
+    if (ua == nullptr) {
+      // pkg'a, pkg.x'a: the attributes the package specifies, whether or
+      // not a use clause makes them visible.
+      std::vector<std::string> owners{id};
+      if (i >= 2 && chain[i - 1]->suffix())
+        owners.push_back(chain[i - 2]->suffix()
+                             ? idOf(chain[i - 2]->suffix())
+                             : idOf(chain[i - 2]->name_literal()));
+      for (const std::string& owner : owners) {
+        PackageInfo* p = ua ? nullptr : findPackage("", owner);
+        if (p == nullptr || p->building) continue;
+        ensurePackage(*p);
+        ua = findUserAttr(p->scope, id, signature, attr);
+      }
+    }
+    if (ua == nullptr) {
+      // An attribute the design declares, of an entity no specification
+      // that is kept gives it to (one of a configuration, a group, a file).
+      VScope* region = nullptr;
+      if (findAttrDecl(sc, attr, region))
+        unsupported(chain[i], ErrorDefinition::UHDM_UNSUPPORTED_EXPR);
+      return i;
+    }
+    buildUserAttr(*ua);
+    if (ua->syms.empty()) return i;
+    id = ua->name;
+    syms = &ua->syms;
+    return i + 1;
+  }
+
+  // attribute a of x, y : signal is v;  Each entity named has the attribute
+  // from here on; `others` and `all` name the entities of the class that
+  // the region itself declares and that have none yet (LRM 7.2).
+  void registerAttributeSpec(VP::Attribute_specificationContext* as, VScope& sc,
+                             scope* target) {
+    VP::Entity_specificationContext* es = as->entity_specification();
+    if (es == nullptr || as->expression() == nullptr) return;
+    const std::string attr = idOf(as->attribute_designator());
+    auto record = [&](const std::string& name, const std::string& signature,
+                      const Sym* sy) {
+      UserAttr& ua = m_userAttrs.emplace_back();
+      m_userAttrDeclared = true;
+      ua.name = name + "'" + attr;
+      ua.attr = attr;
+      ua.spec = as;
+      ua.scope = &sc;
+      ua.target = target;
+      ua.file = m_file;
+      ua.fileId = m_fileId;
+      if (!signature.empty()) sc.userAttrs[name + signature + "'" + attr] = &ua;
+      // A name without a signature denotes the first of its subprograms.
+      if (signature.empty())
+        sc.userAttrs[ua.name] = &ua;
+      else
+        sc.userAttrs.emplace(ua.name, &ua);
+      if (sy && sy->kind == Sym::Object && sy->obj != nullptr)
+        m_objectAttrs[{sy->obj, attr}] = &ua;
+    };
+    VP::Entity_name_listContext* nl = es->entity_name_list();
+    if (!nl->KW_OTHERS() && !nl->KW_ALL()) {
+      for (VP::Entity_designatorContext* ed : nl->entity_designator()) {
+        const std::string name = idOf(ed->entity_tag());
+        const std::vector<Sym>* own = sc.own(name);
+        record(name, signatureKey(ed->signature()),
+               (own && !own->empty()) ? &own->front() : nullptr);
+      }
+      return;
+    }
+    VP::Entity_classContext* ec = es->entity_class();
+    auto ofClass = [&](const Sym& sy) {
+      const bool object = sy.kind == Sym::Object && sy.obj != nullptr &&
+                          sy.alias.empty() && sy.aliasOf == nullptr;
+      const bool constant = object && any_cast<parameter*>(sy.obj) != nullptr;
+      const bool variable = object && any_cast<variables*>(sy.obj) != nullptr;
+      if (ec->KW_CONSTANT()) return constant;
+      if (ec->KW_VARIABLE()) return variable;
+      if (ec->KW_SIGNAL()) return object && !constant && !variable;
+      if (ec->KW_TYPE() || ec->KW_SUBTYPE()) return sy.kind == Sym::Type;
+      if (ec->KW_COMPONENT()) return sy.kind == Sym::Component;
+      if (ec->KW_LITERAL()) return sy.kind == Sym::EnumLit;
+      if (ec->KW_FUNCTION()) return sy.kind == Sym::Subprogram && sy.isFunction;
+      if (ec->KW_PROCEDURE())
+        return sy.kind == Sym::Subprogram && !sy.isFunction;
+      return false;
+    };
+    std::vector<std::pair<std::string, const Sym*>> named;
+    for (auto* m : {&sc.syms, &sc.bodySyms})
+      for (const auto& [name, v] : *m)
+        if (!v.empty() && ofClass(v.front()) &&
+            sc.userAttrs.count(StrCat(name, "'", attr)) == 0)
+          named.emplace_back(name, &v.front());
+    std::sort(named.begin(), named.end());
+    for (const auto& [name, sy] : named) record(name, "", sy);
+  }
+
+  // The constant an attribute specification declares: of the type of the
+  // attribute, with the value of the specification.
+  void buildUserAttr(UserAttr& ua) {
+    if (ua.built) return;
+    ua.built = true;
+    const std::string savedFile = m_file;
+    const PathId savedFileId = m_fileId;
+    VScope& sc = *ua.scope;
+    typespec* ts = nullptr;
+    VScope* region = nullptr;
+    if (const VScope::AttrDecl* ad = findAttrDecl(sc, ua.attr, region)) {
+      m_file = ad->file;
+      m_fileId = ad->fileId;
+      ts = resolveType(ad->mark->name(), *region);
+    }
+    m_file = ua.file;
+    m_fileId = ua.fileId;
+    VP::ExpressionContext* value = ua.spec->expression();
+    ts = constrainedByValue(ts, value, ua.spec);
+    parameter* p = loc(s.MakeParameter(), ua.spec);
+    p->VpiName(ua.name);
+    p->VpiFullName(sc.fullName + "." + ua.name);
+    p->VpiLocalParam(true);
+    if (ts) p->Typespec(refTs(ts, p));
+    param_assign* pa = loc(s.MakeParam_assign(), ua.spec);
+    pa->Lhs(p);
+    Sym sy;
+    sy.kind = Sym::Object;
+    sy.obj = p;
+    sy.ts = ts;
+    expr* rhs = nullptr;
+    int64_t v;
+    if (evalExpr(value, sc, v)) {
+      sy.hasValue = true;
+      sy.value = v;
+      rhs = intConst(v, value);
+    } else {
+      sy.hasStr = evalString(value, sc, sy.str);
+      sy.init = value;
+      sy.initScope = &sc;
+      rhs = buildExpr(value, sc);
+    }
+    if (rhs) {
+      rhs->VpiParent(pa);
+      pa->Rhs(rhs);
+    }
+    addToScope(s, ua.target, p, pa);
+    ua.syms.push_back(sy);
+    m_file = savedFile;
+    m_fileId = savedFileId;
+  }
+
+  size_t resolveNamedEntity(const std::vector<VP::NameContext*>& chain,
+                            VScope& sc, std::string& id,
+                            const std::vector<Sym>*& syms) {
     id = idOf(chain[0]->name_literal()->identifier());
     syms = sc.findAll(id);
     size_t i = 1;
@@ -6694,9 +6955,17 @@ class VhdlUhdmBuilder::Impl {
       applyUse(uc, sc);
     } else if (auto ad = it->alias_declaration()) {
       buildAlias(ad, sc, target);
-    } else if (it->attribute_declaration() || it->attribute_specification() ||
-               it->group_template_declaration() || it->group_declaration()) {
-      // Attributes and groups carry no structure the model represents.
+    } else if (auto atd = it->attribute_declaration()) {
+      // attribute a : t;  The type of every x'a.
+      VScope::AttrDecl& d = sc.attrDecls[idOf(atd->identifier())];
+      m_userAttrDeclared = true;
+      d.mark = atd->type_mark();
+      d.file = m_file;
+      d.fileId = m_fileId;
+    } else if (auto as = it->attribute_specification()) {
+      registerAttributeSpec(as, sc, target);
+    } else if (it->group_template_declaration() || it->group_declaration()) {
+      // Groups carry no structure the model represents.
     } else if (auto pd = it->package_declaration()) {
       // A package declared in this region (LRM 4.7): a package of its own,
       // named after the region, that sees the region's declarations.

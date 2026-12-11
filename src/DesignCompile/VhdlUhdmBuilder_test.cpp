@@ -480,6 +480,13 @@ std::string lower(std::string_view s) {
 }
 
 // The value a module instance gives one of its parameters.
+const param_assign* findNamedLhs(const VectorOfparam_assign* pas,
+                                 std::string_view name) {
+  for (const param_assign* pa : *pas)
+    if (pa->Lhs() && pa->Lhs()->VpiName() == name) return pa;
+  return nullptr;
+}
+
 int64_t paramValue(const module_inst* m, std::string_view name) {
   if (m == nullptr || m->Param_assigns() == nullptr) return -1;
   for (const param_assign* pa : *m->Param_assigns())
@@ -9067,6 +9074,191 @@ end architecture;
   const module_inst* top = d.get()->TopModules()->at(0);
   ASSERT_NE(top->Variables(), nullptr);
   EXPECT_NE(any_cast<const class_var*>(top->Variables()->at(0)), nullptr);
+}
+
+// attribute a of x : class is v; (LRM 7.2) makes x'a a constant of the
+// attribute's type with that value: read where x is visible -- in its
+// region, through a use clause, by a selected name -- and selected like any
+// constant.  `others` names the entities of the class that have none yet.
+// Only an attribute that is read becomes a constant.
+TEST(VhdlUhdmBuilder, UserDefinedAttributes) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  attribute width : integer;
+  attribute unread : integer;
+  constant c : bit := '0';
+  attribute width of c : constant is 5;
+  attribute unread of c : constant is 1;
+end package;
+use work.p.all;
+entity top is
+  port (clk : in bit);
+  attribute depth : natural;
+  attribute depth of clk : signal is 3;
+end entity;
+architecture rtl of top is
+  type t_tuple is record
+    a : natural;
+    b : natural;
+  end record;
+  type t_vector is array (natural range <>) of t_tuple;
+  attribute attr : t_vector;
+  attribute attr of t_tuple : type is ((8, 32), (8, 20), (8, 36));
+  signal s, u : bit;
+  attribute width of s : signal is 4;
+  attribute width of others : signal is 7;
+  constant n1 : integer := c'width;
+  constant n2 : integer := work.p.c'width;
+  constant n3 : integer := clk'depth;
+  constant n4 : integer := s'width + u'width;
+  constant n5 : integer := t_tuple'attr'length;
+begin
+  g : for i in t_tuple'attr'range generate
+    constant lb : natural := t_tuple'attr(i).b;
+  begin
+  end generate;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  EXPECT_EQ(paramValue(top, "n1"), 5);
+  EXPECT_EQ(paramValue(top, "n2"), 5);
+  EXPECT_EQ(paramValue(top, "n3"), 3);
+  EXPECT_EQ(paramValue(top, "n4"), 11);
+  EXPECT_EQ(paramValue(top, "n5"), 3);
+  EXPECT_EQ(paramValue(top, "clk'depth"), 3);
+  EXPECT_EQ(paramValue(top, "s'width"), 4);
+  EXPECT_EQ(paramValue(top, "u'width"), 7);
+  ASSERT_NE(top->Gen_scope_arrays(), nullptr);
+  ASSERT_EQ(top->Gen_scope_arrays()->size(), 3u);
+  const int64_t b[] = {32, 20, 36};
+  for (size_t i = 0; i < 3; i++) {
+    const gen_scope* gs = top->Gen_scope_arrays()->at(i)->Gen_scopes()->at(0);
+    ASSERT_NE(gs->Param_assigns(), nullptr);
+    const param_assign* lb = findNamedLhs(gs->Param_assigns(), "lb");
+    ASSERT_NE(lb, nullptr);
+    EXPECT_EQ(constValue(lb->Rhs()), b[i]);
+  }
+  ASSERT_NE(d.get()->AllPackages(), nullptr);
+  const package* p = d.get()->AllPackages()->at(0);
+  ASSERT_NE(p->Parameters(), nullptr);
+  EXPECT_NE(findNamed<any>(p->Parameters(), "c'width"), nullptr);
+  EXPECT_EQ(findNamed<any>(p->Parameters(), "c'unread"), nullptr);
+}
+
+// A slice of an attribute's value, the value being a call: pt'at(2 to 4).
+// An attribute given to a subprogram by its signature is the one a name
+// with that signature reads.
+TEST(VhdlUhdmBuilder, UserAttributeSelectionsAndSignatures) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  type a1 is array (1 to 8) of boolean;
+  attribute at1 : a1;
+  attribute cost : integer;
+  function fat1 (i : integer) return a1;
+  function f (x : integer) return integer;
+  function f (x : bit) return integer;
+  attribute cost of f [integer return integer] : function is 2;
+  attribute cost of f [bit return integer] : function is 9;
+end package;
+package body p is
+  function fat1 (i : integer) return a1 is
+    variable v : a1;
+  begin
+    return v;
+  end function;
+  function f (x : integer) return integer is
+  begin
+    return x;
+  end function;
+  function f (x : bit) return integer is
+  begin
+    return 0;
+  end function;
+end package body;
+use work.p.all;
+entity top is
+  port (pt : in boolean);
+  attribute at1 of pt : signal is fat1(8);
+end entity;
+architecture rtl of top is
+  constant k : integer := f [bit return integer]'cost;
+begin
+  process
+    variable v1 : a1;
+  begin
+    v1(2 to 4) := pt'at1(2 to 4);
+    wait;
+  end process;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  EXPECT_EQ(paramValue(top, "k"), 9);
+  // The attribute: a constant whose value is the call.
+  ASSERT_NE(top->Param_assigns(), nullptr);
+  const param_assign* at = findNamedLhs(top->Param_assigns(), "pt'at1");
+  ASSERT_NE(at, nullptr);
+  const func_call* fc = any_cast<const func_call*>(at->Rhs());
+  ASSERT_NE(fc, nullptr);
+  EXPECT_EQ(fc->VpiName(), "fat1");
+  // ...and the slice of it the process reads.
+  ASSERT_NE(top->Process(), nullptr);
+  const begin* body = any_cast<const begin*>(
+      any_cast<const always*>(top->Process()->at(0))->Stmt());
+  ASSERT_NE(body, nullptr);
+  const assignment* as = any_cast<const assignment*>(body->Stmts()->at(0));
+  ASSERT_NE(as, nullptr);
+  const part_select* ps = any_cast<const part_select*>(as->Rhs());
+  ASSERT_NE(ps, nullptr);
+  EXPECT_EQ(ps->VpiName(), "pt'at1");
+  EXPECT_EQ(ps->Actual_group(), at->Lhs());
+  EXPECT_EQ(constValue(ps->Left_range()), 2);
+  EXPECT_EQ(constValue(ps->Right_range()), 4);
+}
+
+// pkg'a and pkg.t'a: the attributes a package specifies are read through
+// its name, without a use clause.  An attribute that is declared, read of
+// an entity nothing gives it to, is reported: its value is nowhere.
+TEST(VhdlUhdmBuilder, UserAttributeOfPackageAndUnspecified) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  attribute rev : integer;
+  attribute rev of p : package is 4;
+  type t is (x, y);
+  attribute rev of t : type is 6;
+end package;
+entity top is
+end entity;
+architecture rtl of top is
+  constant n1 : integer := work.p'rev;
+  constant n2 : integer := work.p.t'rev;
+begin
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  EXPECT_EQ(paramValue(top, "n1"), 4);
+  EXPECT_EQ(paramValue(top, "n2"), 6);
+
+  VhdlDesign bad(std::vector<std::string_view>{R"(
+entity top is
+end entity;
+architecture rtl of top is
+  attribute a : integer;
+  signal s : bit;
+  constant k : integer := s'a;
+begin
+end architecture;
+)"});
+  ASSERT_NE(bad.get(), nullptr);
+  EXPECT_EQ(bad.errors(), 1u);
 }
 
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
