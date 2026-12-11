@@ -3667,7 +3667,7 @@ end architecture;
 }
 
 // The typespec of a net of a module, and the bounds of its first range.
-static const typespec* netTypeOf(const module_inst* m, std::string_view name) {
+const typespec* netTypeOf(const module_inst* m, std::string_view name) {
   if (m == nullptr) return nullptr;
   if (const net* n = findNamed<net>(m->Nets(), name))
     return n->Typespec() ? n->Typespec()->Actual_typespec() : nullptr;
@@ -3678,7 +3678,7 @@ static const typespec* netTypeOf(const module_inst* m, std::string_view name) {
   return nullptr;
 }
 
-static std::string firstBounds(const typespec* ts) {
+std::string firstBounds(const typespec* ts) {
   const VectorOfrange* rs = nullptr;
   if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts))
     rs = lt->Ranges();
@@ -3691,7 +3691,7 @@ static std::string firstBounds(const typespec* ts) {
                 constValue(rs->at(0)->Right_expr()));
 }
 
-static const typespec* memberType(const typespec* ts, std::string_view name) {
+const typespec* memberType(const typespec* ts, std::string_view name) {
   const struct_typespec* st = any_cast<const struct_typespec*>(ts);
   if (st == nullptr || st->Members() == nullptr) return nullptr;
   for (const typespec_member* tm : *st->Members())
@@ -3700,7 +3700,7 @@ static const typespec* memberType(const typespec* ts, std::string_view name) {
   return nullptr;
 }
 
-static const typespec* elemType(const typespec* ts) {
+const typespec* elemType(const typespec* ts) {
   const array_typespec* at = any_cast<const array_typespec*>(ts);
   return (at && at->Elem_typespec()) ? at->Elem_typespec()->Actual_typespec()
                                      : nullptr;
@@ -5409,6 +5409,39 @@ end architecture;
 // An element of a constant of a composite type is static when the
 // constant's value is an aggregate that gives it one: `EN(i)` decides a
 // generate, as does a field of a record generic at the instance's actual.
+
+// PSL: the assertions of the top module, by name.
+std::map<std::string, const concurrent_assertions*> pslAssertions(
+    const module_inst* m) {
+  std::map<std::string, const concurrent_assertions*> out;
+  if (m->Assertions() == nullptr) return out;
+  for (const any* a : *m->Assertions())
+    if (const auto* ca = any_cast<const concurrent_assertions*>(a))
+      out.emplace(ca->VpiName(), ca);
+  return out;
+}
+
+const property_spec* pslSpec(const concurrent_assertions* a) {
+  return a ? any_cast<const property_spec*>(a->VpiProperty()) : nullptr;
+}
+
+// The operation an object is, when of that type.
+const operation* pslOp(const any* o, int type) {
+  const operation* op = any_cast<const operation*>(o);
+  return (op && op->VpiOpType() == type) ? op : nullptr;
+}
+
+std::string pslArchitecture(std::string_view decls, std::string_view stmts) {
+  return StrCat(R"(
+entity e is
+  port ( clk, rst, req, ack, busy : in bit;
+         d : in bit_vector(3 downto 0) );
+end entity;
+architecture a of e is
+)",
+                decls, "begin\n", stmts, "end architecture;\n");
+}
+
 TEST(VhdlUhdmBuilder, CompositeConstantElementFolds) {
   VhdlDesign::Options options;
   options.args.push_back("-elabuhdm");
@@ -5851,6 +5884,364 @@ end architecture;
       std::unique(returns.guarded.begin(), returns.guarded.end()),
       returns.guarded.end());
   EXPECT_EQ(returns.guarded, (std::vector<int64_t>{7, 9}));
+}
+
+TEST(VhdlUhdmBuilder, PslDirectives) {
+  VhdlDesign d(std::vector<std::string_view>{pslArchitecture(R"(
+  default clock is rising_edge(clk);
+)",
+                                                             R"(
+  a1 : assert always (req -> next ack);
+  a2 : assert never {req; ack};
+  a3 : assert always {req; busy[*1 to inf]} |=> {ack} @ falling_edge(clk);
+  a4 : assume always req -> (busy until_ ack);
+  a5 : assert always (req -> eventually! ack) abort rst;
+  a6 : assert (always (req -> next[2] (ack)) @ falling_edge(clk));
+  a7 : assert always stable(d) or prev(d, 2) = d;
+  c1 : cover {req; [*]; ack : busy};
+  v1 : assert req = '1' report "a VHDL assertion" severity note;
+)")});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const auto as = pslAssertions(top);
+  // The VHDL assertion is a simulation check: not a directive.
+  ASSERT_EQ(as.size(), 8u);
+
+  // always (req -> next ack) at the default clock: @(posedge clk) of the
+  // implication; the `always` is the assertion's own.
+  const concurrent_assertions* a1 = as.at("a1");
+  EXPECT_EQ(a1->UhdmType(), uhdmassert_stmt);
+  EXPECT_EQ(a1->VpiFullName(), "work@e.a1");
+  const property_spec* ps = pslSpec(a1);
+  ASSERT_NE(ps, nullptr);
+  const operation* ck = pslOp(ps->VpiClockingEvent(), vpiPosedgeOp);
+  ASSERT_NE(ck, nullptr);
+  EXPECT_EQ(ck->Operands()->at(0)->VpiName(), "clk");
+  const operation* imp = pslOp(ps->VpiPropertyExpr(), vpiImplyOp);
+  ASSERT_NE(imp, nullptr);
+  ASSERT_EQ(imp->Operands()->size(), 2u);
+  EXPECT_EQ(imp->Operands()->at(0)->VpiName(), "req");
+  const operation* nx = pslOp(imp->Operands()->at(1), vpiNexttimeOp);
+  ASSERT_NE(nx, nullptr);
+  EXPECT_FALSE(nx->VpiOpStrong());
+  ASSERT_EQ(nx->Operands()->size(), 1u);
+  EXPECT_EQ(nx->Operands()->at(0)->VpiName(), "ack");
+
+  // never {req; ack}: not (req ##1 ack)
+  const operation* no =
+      pslOp(pslSpec(as.at("a2"))->VpiPropertyExpr(), vpiNotOp);
+  ASSERT_NE(no, nullptr);
+  const operation* cat = pslOp(no->Operands()->at(0), vpiCycleDelayOp);
+  ASSERT_NE(cat, nullptr);
+  ASSERT_EQ(cat->Operands()->size(), 3u);
+  EXPECT_EQ(cat->Operands()->at(0)->VpiName(), "req");
+  EXPECT_EQ(any_cast<const constant*>(cat->Operands()->at(1))->VpiValue(),
+            "UINT:1");
+  EXPECT_EQ(cat->Operands()->at(2)->VpiName(), "ack");
+
+  // Its own clock, |=> and busy[*1 to inf].
+  ps = pslSpec(as.at("a3"));
+  EXPECT_NE(pslOp(ps->VpiClockingEvent(), vpiNegedgeOp), nullptr);
+  const operation* si = pslOp(ps->VpiPropertyExpr(), vpiNonOverlapImplyOp);
+  ASSERT_NE(si, nullptr);
+  cat = pslOp(si->Operands()->at(0), vpiCycleDelayOp);
+  ASSERT_NE(cat, nullptr);
+  const operation* rp = pslOp(cat->Operands()->at(2), vpiConsecutiveRepeatOp);
+  ASSERT_NE(rp, nullptr);
+  EXPECT_EQ(rp->Operands()->at(0)->VpiName(), "busy");
+  const range* rg = any_cast<const range*>(rp->Operands()->at(1));
+  ASSERT_NE(rg, nullptr);
+  EXPECT_EQ(rg->Left_expr()->VpiValue(), "UINT:1");
+  EXPECT_EQ(any_cast<const constant*>(rg->Right_expr())->VpiConstType(),
+            vpiUnboundedConst);
+
+  // assume, and until_ as until_with.
+  EXPECT_EQ(as.at("a4")->UhdmType(), uhdmassume);
+  imp = pslOp(pslSpec(as.at("a4"))->VpiPropertyExpr(), vpiImplyOp);
+  ASSERT_NE(imp, nullptr);
+  EXPECT_NE(pslOp(imp->Operands()->at(1), vpiUntilWithOp), nullptr);
+
+  // abort is accept_on (rst); eventually! the strong eventually.
+  const operation* ab =
+      pslOp(pslSpec(as.at("a5"))->VpiPropertyExpr(), vpiAcceptOnOp);
+  ASSERT_NE(ab, nullptr);
+  EXPECT_EQ(ab->Operands()->at(0)->VpiName(), "rst");
+  imp = pslOp(ab->Operands()->at(1), vpiImplyOp);
+  ASSERT_NE(imp, nullptr);
+  const operation* ev = pslOp(imp->Operands()->at(1), vpiEventuallyOp);
+  ASSERT_NE(ev, nullptr);
+  EXPECT_TRUE(ev->VpiOpStrong());
+
+  // The clock inside the parentheses is the directive's; next[2].
+  ps = pslSpec(as.at("a6"));
+  EXPECT_NE(pslOp(ps->VpiClockingEvent(), vpiNegedgeOp), nullptr);
+  imp = pslOp(ps->VpiPropertyExpr(), vpiImplyOp);
+  ASSERT_NE(imp, nullptr);
+  nx = pslOp(imp->Operands()->at(1), vpiNexttimeOp);
+  ASSERT_NE(nx, nullptr);
+  ASSERT_EQ(nx->Operands()->size(), 2u);
+  EXPECT_EQ(any_cast<const constant*>(nx->Operands()->at(0))->VpiValue(),
+            "UINT:2");
+
+  // The built-in functions are SVA's system functions.
+  const operation* orop =
+      any_cast<const operation*>(pslSpec(as.at("a7"))->VpiPropertyExpr());
+  ASSERT_NE(orop, nullptr);
+  const sys_func_call* st =
+      any_cast<const sys_func_call*>(orop->Operands()->at(0));
+  ASSERT_NE(st, nullptr);
+  EXPECT_EQ(st->VpiName(), "$stable");
+  const operation* eq = any_cast<const operation*>(orop->Operands()->at(1));
+  ASSERT_NE(eq, nullptr);
+  const sys_func_call* past =
+      any_cast<const sys_func_call*>(eq->Operands()->at(0));
+  ASSERT_NE(past, nullptr);
+  EXPECT_EQ(past->VpiName(), "$past");
+  EXPECT_EQ(past->Tf_call_args()->size(), 2u);
+
+  // cover {req; [*]; ack : busy}
+  const cover* c1 = any_cast<const cover*>(as.at("c1"));
+  ASSERT_NE(c1, nullptr);
+  EXPECT_TRUE(c1->VpiIsCoverSequence());
+  cat = pslOp(pslSpec(c1)->VpiPropertyExpr(), vpiCycleDelayOp);
+  ASSERT_NE(cat, nullptr);
+  // ... ; (ack : busy): the fusion is a ##0.
+  const operation* fus = pslOp(cat->Operands()->at(2), vpiCycleDelayOp);
+  ASSERT_NE(fus, nullptr);
+  EXPECT_EQ(any_cast<const constant*>(fus->Operands()->at(1))->VpiValue(),
+            "UINT:0");
+  // req ; [*]: any number of cycles of anything.
+  const operation* head = pslOp(cat->Operands()->at(0), vpiCycleDelayOp);
+  ASSERT_NE(head, nullptr);
+  rp = pslOp(head->Operands()->at(2), vpiConsecutiveRepeatOp);
+  ASSERT_NE(rp, nullptr);
+  EXPECT_EQ(any_cast<const constant*>(rp->Operands()->at(0))->VpiValue(),
+            "BIN:1");
+}
+
+TEST(VhdlUhdmBuilder, PslDeclarations) {
+  VhdlDesign d(std::vector<std::string_view>{pslArchitecture(R"(
+  default clock is rising_edge(clk);
+  sequence s_req (boolean x) is {x; busy[*2]};
+  property p_ack is always (req -> next ack);
+)",
+                                                             R"(
+  property p_late (boolean x) is never {x; ack};
+  a1 : assert p_ack;
+  a2 : assert always s_req(req) |-> ack;
+  a3 : assume p_late(busy);
+  c1 : cover s_req(ack);
+  g : for i in 0 to 1 generate
+    sequence s_bit is {d(i); not d(i)};
+    a4 : assert never s_bit;
+  end generate;
+)")});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+
+  ASSERT_NE(top->Sequence_decls(), nullptr);
+  ASSERT_EQ(top->Sequence_decls()->size(), 1u);
+  const sequence_decl* sd = top->Sequence_decls()->at(0);
+  EXPECT_EQ(sd->VpiName(), "s_req");
+  ASSERT_NE(sd->Seq_formal_decls(), nullptr);
+  EXPECT_EQ(sd->Seq_formal_decls()->at(0)->VpiName(), "x");
+  const operation* cat =
+      pslOp(sd->Sequence_expr_multiclock_group(), vpiCycleDelayOp);
+  ASSERT_NE(cat, nullptr);
+  // The formal is not what the architecture may call x.
+  const ref_obj* x = any_cast<const ref_obj*>(cat->Operands()->at(0));
+  ASSERT_NE(x, nullptr);
+  EXPECT_EQ(x->VpiName(), "x");
+  EXPECT_EQ(x->Actual_group(), nullptr);
+
+  ASSERT_NE(top->Property_decls(), nullptr);
+  ASSERT_EQ(top->Property_decls()->size(), 2u);
+  const property_decl* pd = top->Property_decls()->at(0);
+  EXPECT_EQ(pd->VpiName(), "p_ack");
+  // A declaration keeps its `always`: an instance may be an operand.
+  const operation* al =
+      pslOp(pd->Property_spec()->VpiPropertyExpr(), vpiAlwaysOp);
+  ASSERT_NE(al, nullptr);
+  EXPECT_NE(pslOp(al->Operands()->at(0), vpiImplyOp), nullptr);
+  const property_decl* late = top->Property_decls()->at(1);
+  EXPECT_EQ(late->VpiName(), "p_late");
+  ASSERT_NE(late->Prop_formal_decls(), nullptr);
+  al = pslOp(late->Property_spec()->VpiPropertyExpr(), vpiAlwaysOp);
+  ASSERT_NE(al, nullptr);
+  EXPECT_NE(pslOp(al->Operands()->at(0), vpiNotOp), nullptr);
+
+  const auto as = pslAssertions(top);
+  ASSERT_EQ(as.size(), 4u);
+  const property_inst* pi =
+      any_cast<const property_inst*>(pslSpec(as.at("a1"))->VpiPropertyExpr());
+  ASSERT_NE(pi, nullptr);
+  EXPECT_EQ(pi->VpiName(), "p_ack");
+  const operation* imp =
+      pslOp(pslSpec(as.at("a2"))->VpiPropertyExpr(), vpiOverlapImplyOp);
+  ASSERT_NE(imp, nullptr);
+  const sequence_inst* si =
+      any_cast<const sequence_inst*>(imp->Operands()->at(0));
+  ASSERT_NE(si, nullptr);
+  EXPECT_EQ(si->VpiName(), "s_req");
+  ASSERT_EQ(si->Named_event_sequence_expr_groups()->size(), 1u);
+  EXPECT_EQ(si->Named_event_sequence_expr_groups()->at(0)->VpiName(), "req");
+  pi = any_cast<const property_inst*>(pslSpec(as.at("a3"))->VpiPropertyExpr());
+  ASSERT_NE(pi, nullptr);
+  ASSERT_EQ(pi->VpiArguments()->size(), 1u);
+  const cover* c1 = any_cast<const cover*>(as.at("c1"));
+  ASSERT_NE(c1, nullptr);
+  EXPECT_TRUE(c1->VpiIsCoverSequence());
+
+  // The generate's own sequence and assertion, once per iteration.
+  ASSERT_NE(top->Gen_scope_arrays(), nullptr);
+  ASSERT_EQ(top->Gen_scope_arrays()->size(), 2u);
+  for (const gen_scope_array* ga : *top->Gen_scope_arrays()) {
+    const gen_scope* gs = ga->Gen_scopes()->at(0);
+    ASSERT_NE(gs->Sequence_decls(), nullptr);
+    EXPECT_EQ(gs->Sequence_decls()->at(0)->VpiName(), "s_bit");
+    ASSERT_NE(gs->Assertions(), nullptr);
+    ASSERT_EQ(gs->Assertions()->size(), 1u);
+    EXPECT_EQ(gs->Assertions()->at(0)->UhdmType(), uhdmassert_stmt);
+  }
+}
+
+TEST(VhdlUhdmBuilder, PslInEntity) {
+  // The PSL declarations and directives of an entity are its
+  // architecture's too.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity e is
+  port ( clk, a, b : in bit );
+  default clock is rising_edge(clk);
+begin
+  ea : assert always (a -> b);
+  assert a = '1' report "a VHDL assertion";
+end entity;
+architecture rtl of e is
+begin
+  aa : cover {a; b};
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const auto as = pslAssertions(d.get()->TopModules()->at(0));
+  ASSERT_EQ(as.size(), 2u);
+  EXPECT_EQ(as.at("ea")->UhdmType(), uhdmassert_stmt);
+  EXPECT_NE(pslOp(pslSpec(as.at("ea"))->VpiPropertyExpr(), vpiImplyOp),
+            nullptr);
+  EXPECT_EQ(as.at("aa")->UhdmType(), uhdmcover);
+  EXPECT_NE(pslOp(pslSpec(as.at("aa"))->VpiClockingEvent(), vpiPosedgeOp),
+            nullptr);
+}
+
+TEST(VhdlUhdmBuilder, PslWordsAreIdentifiers) {
+  // The PSL words name ordinary objects, and a concurrent assertion over
+  // them is VHDL's.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity clock is
+  port ( always, never, before : in bit; cover, assume : out bit );
+end entity;
+architecture default of clock is
+  signal abort, within, eventually, restrict, property, sequence : bit;
+  function prev (x : bit) return bit is
+  begin
+    return not x;
+  end function;
+begin
+  abort <= always and never;
+  cover <= abort or before;
+  assume <= prev(within) xor eventually xor restrict;
+  property <= sequence;
+  assert always = '1' report "always" severity note;
+  assert (never or before) = '0';
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  EXPECT_EQ(d.get()->TopModules()->at(0)->Assertions(), nullptr);
+}
+
+TEST(VhdlUhdmBuilder, PslVerificationUnit) {
+  // A verification unit bound to an architecture is built with it: its
+  // signals, its processes and its directives.
+  const std::string design = pslArchitecture("", "");
+  const std::string_view vunit = R"(
+vunit v (e(a)) {
+  signal cnt : natural;
+  default clock is rising_edge(clk);
+  cnt <= cnt + 1 when req = '1';
+  a1 : assert always (req -> next ack);
+  c1 : cover {cnt = 3};
+}
+)";
+  VhdlDesign d(std::vector<std::string_view>{design, vunit});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const auto as = pslAssertions(top);
+  ASSERT_EQ(as.size(), 2u);
+  EXPECT_EQ(as.count("a1"), 1u);
+  EXPECT_EQ(as.count("c1"), 1u);
+  bool cnt = false;
+  for (const net* n : *top->Nets()) cnt = cnt || n->VpiName() == "cnt";
+  EXPECT_TRUE(cnt);
+
+  // One that is bound to nothing, inherits, or is of an entity or an
+  // architecture that is not there cannot be: reported.
+  for (const char* unit :
+       {"vunit v { default clock is rising_edge(clk); }",
+        "vunit v (nothere) { default clock is rising_edge(clk); }",
+        "vunit v (e(nothere)) { default clock is rising_edge(clk); }",
+        "vunit v (e(a)) { inherit w; }", "vprop v (e) { cover {req}; }"}) {
+    VhdlDesign u(std::vector<std::string_view>{design, unit});
+    ASSERT_NE(u.get(), nullptr);
+    EXPECT_GT(u.errors(), 0u) << unit;
+  }
+}
+
+TEST(VhdlUhdmBuilder, PslUnsupportedIsReported) {
+  // What a SystemVerilog assertion cannot say is reported, and no
+  // directive is built for it.
+  for (const char* stmt : {
+           // Checked on the first cycle only: an SVA assertion starts on
+           // every clock.
+           "assert (req -> next ack);",
+           "assert (always req) abort rst;",
+           "assume {req; ack};",
+           "restrict {rst; not rst[+]};",
+           // No SVA operator.
+           "assert always (req -> next (ack before busy));",
+           "assert always (req -> next_e[1 to 3] (ack));",
+           "assert always (req -> next_event(busy)(ack));",
+           "assert always {req; ack}!;",
+           "assume_guarantee always req;",
+           "fairness req;",
+           // A clock that is a level.
+           "assert always req @ clk;",
+           "assert always req @ (clk'event and clk = '1');",
+       }) {
+    VhdlDesign d(std::vector<std::string_view>{pslArchitecture(
+        "  default clock is rising_edge(clk);\n", StrCat("  ", stmt, "\n"))});
+    ASSERT_NE(d.get(), nullptr);
+    EXPECT_GT(d.errors(), 0u) << stmt;
+    EXPECT_EQ(d.get()->TopModules()->at(0)->Assertions(), nullptr) << stmt;
+  }
+  // Without a clock a property is checked on every simulation cycle.
+  VhdlDesign d(std::vector<std::string_view>{
+      pslArchitecture("", "  assert always (req -> next ack);\n")});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_GT(d.errors(), 0u);
+  // A named property that could not be built is not a VHDL condition.
+  VhdlDesign n(std::vector<std::string_view>{
+      pslArchitecture("  default clock is rising_edge(clk);\n"
+                      "  property p is always (req -> (ack before busy));\n",
+                      "  assert p;\n")});
+  ASSERT_NE(n.get(), nullptr);
+  EXPECT_GT(n.errors(), 0u);
+  EXPECT_EQ(n.get()->TopModules()->at(0)->Assertions(), nullptr);
 }
 
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {

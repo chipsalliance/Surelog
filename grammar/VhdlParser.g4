@@ -32,7 +32,6 @@ any_keyword:
     | KW_LINKAGE
     | KW_COMPONENT
     | KW_ABS
-    | KW_DEFAULT
     | KW_THEN
     | KW_BLOCK
     | KW_REM
@@ -61,10 +60,8 @@ any_keyword:
     | KW_OF
     | KW_PROCEDURE
     | KW_SRL
-    | KW_VUNIT
     | KW_ATTRIBUTE
     | KW_VARIABLE
-    | KW_PROPERTY
     | KW_UNAFFECTED
     | KW_XOR
     | KW_REGISTER
@@ -119,7 +116,6 @@ any_keyword:
     | KW_OUT
     | KW_ROL
     | KW_IS
-    | KW_SEQUENCE
     | KW_OTHERS
     | KW_TYPE
     | KW_CASE
@@ -185,14 +181,16 @@ entity_declarative_item:
       | mode_view_declaration // VHDL-2019 LCS-2016-045a
       | process_declarative_item
       | disconnection_specification
+      | psl_declaration
 ;
 entity_statement:
     ( label COLON )? (
       concurrent_assertion_statement
       | concurrent_procedure_call_statement
       | process_statement
-      // | PSL_PSL_Directive
+      | psl_directive
      )
+    | psl_declaration
 ;
 architecture_body:
       KW_ARCHITECTURE identifier KW_OF name KW_IS
@@ -552,9 +550,10 @@ interface_package_declaration:
       KW_PACKAGE identifier KW_IS KW_NEW name interface_package_generic_map_aspect
 ;
 interface_package_generic_map_aspect:
-      generic_map_aspect
+      // first: `default` alone is not the name of an actual here
+      KW_GENERIC KW_MAP LPAREN KW_DEFAULT RPAREN
       | KW_GENERIC KW_MAP LPAREN BOX RPAREN
-      | KW_GENERIC KW_MAP LPAREN KW_DEFAULT RPAREN
+      | generic_map_aspect
 ;
 interface_list:
       interface_element ( SEMI interface_element )* ( SEMI )? // VHDL-2019 LCS-2016-071a
@@ -970,6 +969,7 @@ concurrent_statement_with_optional_label:
       | concurrent_procedure_call_statement
       | concurrent_assertion_statement
       | concurrent_signal_assignment_statement
+      | psl_directive
 ;
 concurrent_statement:
       label COLON (block_statement
@@ -977,6 +977,7 @@ concurrent_statement:
                    | generate_statement
                    | concurrent_statement_with_optional_label)
       | concurrent_statement_with_optional_label
+      | psl_declaration
 ;
 block_statement:
      KW_BLOCK ( LPAREN condition RPAREN )? ( KW_IS )?
@@ -1025,8 +1026,102 @@ process_declarative_item:
 concurrent_procedure_call_statement:
       ( KW_POSTPONED )? procedure_call_statement
 ;
+// A concurrent assertion is also the PSL assert directive (`assert always
+// (a -> next b);`): its condition is a PSL property, of which a VHDL
+// condition is the simplest form.
 concurrent_assertion_statement:
-      ( KW_POSTPONED )? assertion_statement
+      ( KW_POSTPONED )? KW_ASSERT psl_clocked_property
+          ( KW_REPORT expression )?
+          ( KW_SEVERITY expression )? SEMI
+;
+
+// ---------------------------------------------------------------- PSL
+// IEEE 1850 in its VHDL flavour (LRM 1076-2008 clause 1.3.3): declarations
+// and directives where a declaration or a concurrent statement may stand,
+// and verification units as design units.
+psl_declaration:
+      psl_clock_declaration
+      | psl_property_declaration
+      | psl_sequence_declaration
+;
+psl_clock_declaration: KW_DEFAULT PSL_CLOCK KW_IS expression SEMI;
+psl_property_declaration:
+      KW_PROPERTY identifier ( psl_formal_list )? KW_IS psl_clocked_property SEMI
+;
+psl_sequence_declaration:
+      KW_SEQUENCE identifier ( psl_formal_list )? KW_IS psl_clocked_property SEMI
+;
+psl_formal_list: LPAREN psl_formal ( SEMI psl_formal )* RPAREN;
+// const n; boolean a, b; sequence s; property p
+psl_formal: identifier identifier ( COMMA identifier )*;
+psl_directive:
+      psl_directive_kind psl_clocked_property
+          ( KW_REPORT expression )?
+          ( KW_SEVERITY expression )? SEMI
+      | ( PSL_STRONG )? PSL_FAIRNESS expression ( COMMA expression )? SEMI
+;
+psl_directive_kind:
+      PSL_ASSUME | PSL_ASSUME_GUARANTEE | PSL_RESTRICT | PSL_RESTRICT_GUARANTEE
+      | PSL_COVER
+;
+psl_clocked_property: psl_property ( AT expression )?;
+// From the tightest binding to the loosest (IEEE 1850 clause 4.2.3.2); the
+// alternatives that begin with a PSL word stand before `expression`, which
+// reads the same word as a name.
+psl_property:
+      psl_property ( KW_AND | KW_OR | PSL_ANDAND | PSL_OROR ) psl_property
+      | psl_property ( PSL_ABORT | PSL_SYNC_ABORT | PSL_ASYNC_ABORT ) expression
+      | psl_next_operator psl_property
+      | <assoc=right> psl_property psl_until_operator psl_property
+      | <assoc=right> psl_property ( PSL_SUFFIX_OVERLAP | PSL_SUFFIX_NONOVERLAP ) psl_property
+      | <assoc=right> psl_property ( PSL_IMPL | PSL_IFF ) psl_property
+      | ( PSL_ALWAYS | PSL_NEVER ) psl_property
+      | expression ( psl_repeat )* ( EXCL )?
+      | psl_braced_sere ( psl_repeat )* ( EXCL )?
+      | LPAREN psl_clocked_property RPAREN
+;
+psl_next_operator:
+      KW_NEXT ( EXCL )? ( LSQUARE_BR expression RSQUARE_BR )?
+      | ( PSL_NEXT_A | PSL_NEXT_E ) ( EXCL )? LSQUARE_BR psl_count RSQUARE_BR
+      | PSL_NEXT_EVENT ( EXCL )? LPAREN expression RPAREN
+            ( LSQUARE_BR expression RSQUARE_BR )?
+      | ( PSL_NEXT_EVENT_A | PSL_NEXT_EVENT_E ) ( EXCL )? LPAREN expression RPAREN
+            LSQUARE_BR psl_count RSQUARE_BR
+      | PSL_EVENTUALLY EXCL
+;
+// until until! until_ until!_ (until_!), and the same of before
+psl_until_operator:
+      ( KW_UNTIL | PSL_BEFORE ) ( EXCL ( UNDERSCORE )? | UNDERSCORE ( EXCL )? )?
+;
+psl_braced_sere: LBRACE psl_sere RBRACE;
+psl_sere:
+      psl_sere psl_repeat
+      | psl_sere PSL_WITHIN psl_sere
+      | psl_sere ( AMPERSAND | PSL_ANDAND ) psl_sere
+      | psl_sere BAR psl_sere
+      | psl_sere COLON psl_sere
+      | psl_sere SEMI psl_sere
+      | psl_repeat
+      | expression
+      | psl_braced_sere
+;
+psl_repeat:
+      PSL_REP_STAR ( psl_count )? RSQUARE_BR
+      | PSL_REP_PLUS
+      | PSL_REP_EQ psl_count RSQUARE_BR
+      | PSL_REP_GOTO ( psl_count )? RSQUARE_BR
+;
+// n, or lo to hi (`inf` is an ordinary name)
+psl_count: expression ( ( KW_TO | COLON ) expression )?;
+// vunit v (ent(arch)) { ... }
+verification_unit:
+      ( KW_VUNIT | PSL_VPROP | PSL_VMODE ) identifier ( LPAREN name RPAREN )?
+      LBRACE ( psl_vunit_item )* RBRACE
+;
+psl_vunit_item:
+      PSL_INHERIT name ( COMMA name )* SEMI
+      | block_declarative_item
+      | concurrent_statement
 ;
 // simplified: concurrent_signal_assignment_statement,
 //             concurrent_simple_signal_assignment,
@@ -1116,6 +1211,7 @@ primary_unit:
     | package_declaration
     | package_instantiation_declaration
     | context_declaration
+    | verification_unit
 ;
 secondary_unit:
     architecture_body
@@ -1137,4 +1233,15 @@ context_item:
 context_reference:
     KW_CONTEXT selected_name ( COMMA selected_name )* SEMI
 ;
-identifier: BASIC_IDENTIFIER | EXTENDED_IDENTIFIER;
+// The PSL words are identifiers wherever VHDL expects one, and so are the
+// four that VHDL-2008 reserved for PSL: earlier text names things `default`.
+identifier:
+    BASIC_IDENTIFIER | EXTENDED_IDENTIFIER
+    | KW_DEFAULT | KW_PROPERTY | KW_SEQUENCE | KW_VUNIT
+    | PSL_CLOCK | PSL_ALWAYS | PSL_NEVER | PSL_EVENTUALLY | PSL_BEFORE
+    | PSL_ABORT | PSL_SYNC_ABORT | PSL_ASYNC_ABORT | PSL_WITHIN
+    | PSL_NEXT_A | PSL_NEXT_E | PSL_NEXT_EVENT | PSL_NEXT_EVENT_A
+    | PSL_NEXT_EVENT_E | PSL_ASSUME | PSL_ASSUME_GUARANTEE | PSL_RESTRICT
+    | PSL_RESTRICT_GUARANTEE | PSL_COVER | PSL_FAIRNESS | PSL_STRONG
+    | PSL_VPROP | PSL_VMODE | PSL_INHERIT
+;

@@ -38,11 +38,16 @@ lexer grammar VhdlLexer;
       case RSQUARE_BR:
       case KW_ALL:
       case KW_SUBTYPE:
+      case KW_DEFAULT:
+      case KW_PROPERTY:
+      case KW_SEQUENCE:
+      case KW_VUNIT:
       case STRING_LITERAL:
       case CHARACTER_LITERAL:
         return false;
       default:
-        return true;
+        // A PSL word is an identifier everywhere but in a PSL construct.
+        return lastTokenType < PSL_CLOCK || lastTokenType > PSL_INHERIT;
     }
   }
 }
@@ -211,6 +216,36 @@ KW_WHEN: W H E N;
 KW_PORT: P O R T;
 KW_NULL: N U L L;
 
+// PSL (IEEE 1850, the VHDL flavour of LRM 1076-2008 clause 1.3.3).  These
+// words are tokens of their own only so that the PSL rules need no
+// predicate: the `identifier` rule takes every one of them back, so they
+// stay ordinary identifiers in VHDL text.  Keep PSL_CLOCK first and
+// PSL_INHERIT last (tickIsCharacter and the parser rely on the range).
+PSL_CLOCK: C L O C K;
+PSL_ALWAYS: A L W A Y S;
+PSL_NEVER: N E V E R;
+PSL_EVENTUALLY: E V E N T U A L L Y;
+PSL_BEFORE: B E F O R E;
+PSL_ABORT: A B O R T;
+PSL_SYNC_ABORT: S Y N C '_' A B O R T;
+PSL_ASYNC_ABORT: A S Y N C '_' A B O R T;
+PSL_WITHIN: W I T H I N;
+PSL_NEXT_A: N E X T '_' A;
+PSL_NEXT_E: N E X T '_' E;
+PSL_NEXT_EVENT: N E X T '_' E V E N T;
+PSL_NEXT_EVENT_A: N E X T '_' E V E N T '_' A;
+PSL_NEXT_EVENT_E: N E X T '_' E V E N T '_' E;
+PSL_ASSUME: A S S U M E;
+PSL_ASSUME_GUARANTEE: A S S U M E '_' G U A R A N T E E;
+PSL_RESTRICT: R E S T R I C T;
+PSL_RESTRICT_GUARANTEE: R E S T R I C T '_' G U A R A N T E E;
+PSL_COVER: C O V E R;
+PSL_FAIRNESS: F A I R N E S S;
+PSL_STRONG: S T R O N G;
+PSL_VPROP: V P R O P;
+PSL_VMODE: V M O D E;
+PSL_INHERIT: I N H E R I T;
+
 BASIC_IDENTIFIER:
       LETTER ( ( UNDERSCORE )? LETTER_OR_DIGIT )*
 ;
@@ -289,3 +324,18 @@ VARASGN: ':=';
 BOX: '<>';
 ARROW: '=>';
 COND_OP: '?' '?';
+// PSL operators.  None of these character sequences can occur in VHDL text
+// outside of a literal or a comment.
+PSL_IMPL: '->';
+PSL_IFF: '<->';
+PSL_SUFFIX_OVERLAP: '|->';
+PSL_SUFFIX_NONOVERLAP: '|=>';
+PSL_ANDAND: '&&';
+PSL_OROR: '||';
+PSL_REP_STAR: '[*';
+PSL_REP_PLUS: '[+]';
+PSL_REP_EQ: '[=';
+PSL_REP_GOTO: '[->';
+LBRACE: '{';
+RBRACE: '}';
+EXCL: '!';

@@ -163,6 +163,16 @@ struct VScope {
   };
   std::vector<Binding> bindings;
   std::vector<PackageInfo*> used;  // use <pkg>.all
+  // PSL: the named properties and sequences of this region, and its
+  // default clock.
+  struct PslDecl {
+    bool sequence = false;
+    // A property that holds on every cycle: `always` or `never` leads it.
+    bool invariant = false;
+    any* decl = nullptr;  // null: declared, but not representable
+  };
+  std::unordered_map<std::string, PslDecl> psl;
+  VhdlParser::ExpressionContext* pslClock = nullptr;
 
   // A generic subprogram stays behind the declarations a name can denote:
   // its instance may bear its name (`function f is new f generic map ...`).
@@ -750,6 +760,19 @@ class VhdlUhdmBuilder::Impl {
   };
   std::map<std::string, ConfigInfo> m_configs;
   std::map<std::string, std::vector<VScope::Binding>> m_archBindings;
+  // PSL verification units, by the entity each is bound to.
+  struct VunitInfo {
+    VP::Verification_unitContext* ctx = nullptr;
+    VP::Context_clauseContext* context = nullptr;
+    std::string arch;  // empty: every architecture
+    std::string file;
+    PathId fileId;
+  };
+  std::map<std::string, std::vector<VunitInfo>> m_vunits;
+  // A PSL property is being built: prev(), rose() ... are its built-in
+  // functions, and the formals of its declaration hide what they name.
+  bool m_inPsl = false;
+  std::set<std::string> m_pslFormals;
   // The depth of the instance being elaborated, and its limit.
   static constexpr int kMaxInstDepth = 256;
   int m_instDepth = 0;
@@ -4453,6 +4476,9 @@ class VhdlUhdmBuilder::Impl {
     }
     std::string id;
     const std::vector<Sym>* syms = nullptr;
+    if (!m_pslFormals.empty() && chain.size() == 1 &&
+        m_pslFormals.count(idOf(lit->identifier())) != 0)
+      return refTo(idOf(lit->identifier()), nullptr, n, sc);
     size_t i = resolveBase(chain, sc, id, syms);
     const Sym* sy = (syms && !syms->empty()) ? &syms->front() : nullptr;
     VP::NameContext* next = i < chain.size() ? chain[i] : nullptr;
@@ -4498,6 +4524,16 @@ class VhdlUhdmBuilder::Impl {
               (i + 1 < chain.size()) ? chain[i + 1]->association_list()
                                      : nullptr;
           return buildAttribute(attr, refTs(ts, nullptr), ts, next, args, sc);
+        }
+      }
+      if (m_inPsl && next && next->association_list() &&
+          i + 1 == chain.size()) {
+        if (const char* sys = pslBuiltin(id)) {
+          sys_func_call* fc = loc(s.MakeSys_func_call(), n);
+          fc->VpiName(sys);
+          fc->Tf_call_args(
+              buildArgs(next->association_list(), nullptr, sc, fc));
+          return fc;
         }
       }
       if (next && next->association_list())
@@ -7415,6 +7451,8 @@ class VhdlUhdmBuilder::Impl {
                disconnectionOfGuardedSignals(it->disconnection_specification(),
                                              sc)) {
       // Timing only.
+    } else if (it->psl_declaration()) {
+      buildPslDecl(it->psl_declaration(), sc, cont);
     } else {
       unsupported(it, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
     }
@@ -8908,10 +8946,594 @@ class VhdlUhdmBuilder::Impl {
           connect(pname, bp, x, bp.init);
   }
 
+  // ------------------------------------------------------------------ PSL
+  // IEEE 1850 in its VHDL flavour, in the shape SystemVerilog assertions
+  // have in the model: a directive is a concurrent assertion with a
+  // property_spec, a temporal operator the operation SVA has for it
+  // (`next` nexttime, `until_` until_with, `abort` accept_on, `{a; b}`
+  // a ##1 b, a strong operator the same operation with VpiOpStrong).
+  // What SVA has no operator for is reported, never approximated.
+  enum class PslKind { Assert, Assume, Cover, Other };
+
+  struct PslGuard {
+    explicit PslGuard(bool& flag) : m_flag(flag), m_saved(flag) { flag = true; }
+    ~PslGuard() { m_flag = m_saved; }
+    PslGuard(const PslGuard&) = delete;
+    PslGuard& operator=(const PslGuard&) = delete;
+
+   private:
+    bool& m_flag;
+    const bool m_saved;
+  };
+
+  any* pslUnsupported(Ctx* c) {
+    unsupported(c, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+    return nullptr;
+  }
+
+  static const VScope::PslDecl* findPsl(const std::string& name,
+                                        const VScope& sc) {
+    for (const VScope* p = &sc; p; p = p->parent) {
+      auto it = p->psl.find(name);
+      if (it != p->psl.end()) return &it->second;
+    }
+    return nullptr;
+  }
+
+  // The named property or sequence an expression is an instance of, with
+  // the instance's actuals.  A formal of the declaration being built hides
+  // a declaration of its name.
+  const VScope::PslDecl* pslInstance(VP::ExpressionContext* e, const VScope& sc,
+                                     std::string& id,
+                                     VP::Association_listContext*& args) const {
+    args = nullptr;
+    VP::NameContext* n = bareName(e);
+    if (n == nullptr) return nullptr;
+    std::vector<VP::NameContext*> chain;
+    nameChain(n, chain);
+    VP::Name_literalContext* lit = chain[0]->name_literal();
+    if (lit == nullptr || lit->identifier() == nullptr || chain.size() > 2)
+      return nullptr;
+    if (chain.size() == 2) {
+      args = chain[1]->association_list();
+      if (args == nullptr) return nullptr;
+    }
+    id = idOf(lit->identifier());
+    if (m_pslFormals.count(id) != 0) return nullptr;
+    return findPsl(id, sc);
+  }
+
+  // An instance names its declaration, as a SystemVerilog one does: the
+  // declaration is the scope's property_decl or sequence_decl of that name.
+  any* buildPslInstance(const VScope::PslDecl& d, const std::string& id,
+                        VP::Association_listContext* al, Ctx* c, VScope& sc) {
+    if (d.decl == nullptr) return pslUnsupported(c);
+    VectorOfany* args = s.MakeAnyVec();
+    any* inst = nullptr;
+    if (d.sequence) {
+      sequence_inst* si = loc(s.MakeSequence_inst(), c);
+      si->VpiName(id);
+      si->Named_event_sequence_expr_groups(args);
+      inst = si;
+    } else {
+      property_inst* pi = loc(s.MakeProperty_inst(), c);
+      pi->VpiName(id);
+      pi->VpiArguments(args);
+      inst = pi;
+    }
+    if (al == nullptr) return inst;
+    for (VP::Association_elementContext* ae : al->association_element()) {
+      VP::Actual_partContext* ap = ae->actual_part();
+      VP::Actual_designatorContext* ad = ap->actual_designator();
+      any* x = nullptr;
+      if (ae->formal_part() == nullptr && ap->name() == nullptr && ad &&
+          ad->expression() && ad->KW_INERTIAL() == nullptr)
+        x = buildPslOperand(ad->expression(), sc);
+      else if (ae->formal_part() == nullptr)
+        x = buildActual(ap, sc);
+      if (x == nullptr) return pslUnsupported(ae);
+      x->VpiParent(inst);
+      args->push_back(x);
+    }
+    return inst;
+  }
+
+  // A VHDL expression inside a property: a condition, or the instance of a
+  // named property or sequence.
+  any* buildPslOperand(VP::ExpressionContext* e, VScope& sc) {
+    std::string id;
+    VP::Association_listContext* al = nullptr;
+    if (const VScope::PslDecl* d = pslInstance(e, sc, id, al))
+      return buildPslInstance(*d, id, al, e, sc);
+    if (expr* x = buildExpr(e, sc)) return x;
+    return pslUnsupported(e);
+  }
+
+  // A bound of a repetition; `inf` is the unbounded one, SVA's `$`.
+  expr* pslBound(VP::ExpressionContext* e, VScope& sc) {
+    if (e == nullptr || lower(e->getText()) == "inf")
+      return makeConst("STRING:$", 1, vpiUnboundedConst, "$", e);
+    return buildExpr(e, sc);
+  }
+
+  // b[*n]  b[*lo to hi]  b[*]  b[+]  b[=n]  b[->n]: the operand, then the
+  // count or its range.
+  any* buildPslRepeat(any* base, VP::Psl_repeatContext* r, VScope& sc) {
+    if (base == nullptr) return nullptr;
+    int type = vpiConsecutiveRepeatOp;
+    if (r->PSL_REP_EQ())
+      type = vpiRepeatOp;
+    else if (r->PSL_REP_GOTO())
+      type = vpiGotoRepeatOp;
+    expr* lo = nullptr;
+    expr* hi = nullptr;
+    bool ranged = false;
+    if (VP::Psl_countContext* cnt = r->psl_count()) {
+      lo = pslBound(cnt->expression(0), sc);
+      ranged = cnt->expression().size() > 1;
+      if (ranged) hi = pslBound(cnt->expression(1), sc);
+    } else if (r->PSL_REP_GOTO()) {
+      lo = intConst(1, r);
+    } else {
+      lo = intConst(r->PSL_REP_PLUS() ? 1 : 0, r);
+      hi = makeConst("STRING:$", 1, vpiUnboundedConst, "$", r);
+    }
+    if (lo == nullptr || (ranged && hi == nullptr)) return pslUnsupported(r);
+    operation* op = makeOp(type, r);
+    addOperand(op, base);
+    if (hi) {
+      range* rg = loc(s.MakeRange(), r);
+      lo->VpiParent(rg);
+      hi->VpiParent(rg);
+      rg->Left_expr(lo);
+      rg->Right_expr(hi);
+      addOperand(op, rg);
+    } else {
+      addOperand(op, lo);
+    }
+    return op;
+  }
+
+  // The inside of { }: `;` is a ##1 b, `:` a ##0 b, `&&` intersect, `&` and
+  // `|` the and / or of sequences.
+  any* buildPslSere(VP::Psl_sereContext* p, VScope& sc) {
+    if (p->psl_braced_sere())
+      return buildPslSere(p->psl_braced_sere()->psl_sere(), sc);
+    const std::vector<VP::Psl_sereContext*> sub = p->psl_sere();
+    if (sub.empty()) {
+      if (p->expression()) return buildPslOperand(p->expression(), sc);
+      // [*n] alone: n cycles of anything.
+      return buildPslRepeat(makeConst("BIN:1", 1, vpiBinaryConst, "true", p),
+                            p->psl_repeat(), sc);
+    }
+    any* a = buildPslSere(sub[0], sc);
+    if (sub.size() == 1) return buildPslRepeat(a, p->psl_repeat(), sc);
+    any* b = buildPslSere(sub[1], sc);
+    if (a == nullptr || b == nullptr) return nullptr;
+    if (p->SEMI() || p->COLON()) {
+      operation* op = makeOp(vpiCycleDelayOp, p);
+      addOperand(op, a);
+      addOperand(op, intConst(p->SEMI() ? 1 : 0, p));
+      addOperand(op, b);
+      return op;
+    }
+    int type = vpiWithinOp;
+    if (p->PSL_ANDAND())
+      type = vpiIntersectOp;
+    else if (p->AMPERSAND())
+      type = vpiLogAndOp;
+    else if (p->BAR())
+      type = vpiLogOrOp;
+    operation* op = makeOp(type, p);
+    addOperand(op, a);
+    addOperand(op, b);
+    return op;
+  }
+
+  // The clock of a property: rising_edge(c) is posedge c, falling_edge(c)
+  // negedge c.  A level (`@clk`, `clk'event and clk = '1'`) samples
+  // whenever it holds, which no clocking event says.
+  expr* buildPslClock(VP::ExpressionContext* e, VScope& sc) {
+    std::vector<VP::NameContext*> chain;
+    if (VP::NameContext* n = bareName(e)) nameChain(n, chain);
+    if (chain.size() == 2 && chain[0]->name_literal() &&
+        chain[0]->name_literal()->identifier() &&
+        chain[1]->association_list()) {
+      const std::string id = idOf(chain[0]->name_literal()->identifier());
+      const std::vector<VP::Association_elementContext*> els =
+          chain[1]->association_list()->association_element();
+      if (els.size() == 1 && els[0]->formal_part() == nullptr &&
+          (id == "rising_edge" || id == "falling_edge")) {
+        if (expr* x = buildActual(els[0]->actual_part(), sc)) {
+          operation* op =
+              makeOp(id == "rising_edge" ? vpiPosedgeOp : vpiNegedgeOp, e);
+          addOperand(op, x);
+          return op;
+        }
+      }
+    }
+    unsupported(e, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+    return nullptr;
+  }
+
+  // ( property @ clock )
+  any* buildPslClocked(VP::Psl_clocked_propertyContext* cp, VScope& sc) {
+    if (cp->AT() == nullptr) return buildPslProp(cp->psl_property(), sc);
+    expr* ck = buildPslClock(cp->expression(), sc);
+    if (ck == nullptr) return nullptr;
+    any* x = buildPslProp(cp->psl_property(), sc);
+    if (x == nullptr) return nullptr;
+    clocked_property* c = loc(s.MakeClocked_property(), cp);
+    ck->VpiParent(c);
+    x->VpiParent(c);
+    c->VpiClockingEvent(ck);
+    c->VpiPropertyExpr(x);
+    return c;
+  }
+
+  // Null when the property has a part the model cannot say: reported.
+  any* buildPslProp(VP::Psl_propertyContext* p, VScope& sc) {
+    if (VP::Psl_clocked_propertyContext* cp = p->psl_clocked_property())
+      return buildPslClocked(cp, sc);
+    const std::vector<VP::Psl_propertyContext*> sub = p->psl_property();
+    if (sub.empty()) {
+      // A strong sequence or condition (`{a; b}!`) has no SVA operation.
+      if (p->EXCL()) return pslUnsupported(p);
+      any* x = p->psl_braced_sere()
+                   ? buildPslSere(p->psl_braced_sere()->psl_sere(), sc)
+                   : buildPslOperand(p->expression(), sc);
+      for (VP::Psl_repeatContext* r : p->psl_repeat())
+        x = buildPslRepeat(x, r, sc);
+      return x;
+    }
+    if (VP::Psl_next_operatorContext* n = p->psl_next_operator()) {
+      // next_a, next_e and the next_event family have no SVA operator.
+      if (n->KW_NEXT() == nullptr && n->PSL_EVENTUALLY() == nullptr)
+        return pslUnsupported(p);
+      expr* count = nullptr;
+      if (n->KW_NEXT() && !n->expression().empty()) {
+        count = buildExpr(n->expression(0), sc);
+        if (count == nullptr) return pslUnsupported(n);
+      }
+      any* x = buildPslProp(sub[0], sc);
+      if (x == nullptr) return nullptr;
+      operation* op = makeOp(n->KW_NEXT() ? vpiNexttimeOp : vpiEventuallyOp, p);
+      op->VpiOpStrong(n->EXCL() != nullptr);
+      addOperand(op, count);
+      addOperand(op, x);
+      return op;
+    }
+    if (p->PSL_ALWAYS() || p->PSL_NEVER()) {
+      any* x = buildPslProp(sub[0], sc);
+      if (x == nullptr) return nullptr;
+      if (p->PSL_NEVER()) {
+        operation* no = makeOp(vpiNotOp, p);
+        addOperand(no, x);
+        x = no;
+      }
+      operation* op = makeOp(vpiAlwaysOp, p);
+      addOperand(op, x);
+      return op;
+    }
+    if (p->PSL_ABORT() || p->PSL_SYNC_ABORT() || p->PSL_ASYNC_ABORT()) {
+      // p abort b holds once b does: accept_on (b) p.  `abort` is the
+      // asynchronous one.
+      expr* cond = buildExpr(p->expression(), sc);
+      if (cond == nullptr) return pslUnsupported(p);
+      any* x = buildPslProp(sub[0], sc);
+      if (x == nullptr) return nullptr;
+      operation* op =
+          makeOp(p->PSL_SYNC_ABORT() ? vpiSyncAcceptOnOp : vpiAcceptOnOp, p);
+      addOperand(op, cond);
+      addOperand(op, x);
+      return op;
+    }
+    int type = 0;
+    bool strong = false;
+    if (VP::Psl_until_operatorContext* u = p->psl_until_operator()) {
+      // `before` has no SVA operator.
+      if (u->PSL_BEFORE()) return pslUnsupported(p);
+      type = u->UNDERSCORE() ? vpiUntilWithOp : vpiUntilOp;
+      strong = u->EXCL() != nullptr;
+    } else if (p->PSL_SUFFIX_OVERLAP()) {
+      type = vpiOverlapImplyOp;
+    } else if (p->PSL_SUFFIX_NONOVERLAP()) {
+      type = vpiNonOverlapImplyOp;
+    } else if (p->PSL_IMPL()) {
+      type = vpiImplyOp;
+    } else if (p->PSL_IFF()) {
+      type = vpiIffOp;
+    } else if (p->KW_AND() || p->PSL_ANDAND()) {
+      type = vpiLogAndOp;
+    } else if (p->KW_OR() || p->PSL_OROR()) {
+      type = vpiLogOrOp;
+    } else {
+      return pslUnsupported(p);
+    }
+    any* a = buildPslProp(sub[0], sc);
+    any* b = sub.size() > 1 ? buildPslProp(sub[1], sc) : nullptr;
+    if (a == nullptr || b == nullptr) return nullptr;
+    operation* op = makeOp(type, p);
+    op->VpiOpStrong(strong);
+    addOperand(op, a);
+    addOperand(op, b);
+    return op;
+  }
+
+  // The property inside the parentheses that only group it.
+  static VP::Psl_propertyContext* pslUnparen(VP::Psl_propertyContext* p) {
+    while (p->psl_clocked_property() &&
+           p->psl_clocked_property()->AT() == nullptr)
+      p = p->psl_clocked_property()->psl_property();
+    return p;
+  }
+
+  // Whether a property holds on every cycle: `always` or `never` leads it,
+  // or it is such a named property.  Only these are what a SystemVerilog
+  // concurrent assertion checks, which starts an attempt on every clock.
+  bool pslInvariant(VP::Psl_propertyContext* p, const VScope& sc) const {
+    p = pslUnparen(p);
+    if (p->PSL_ALWAYS() || p->PSL_NEVER()) return true;
+    std::string id;
+    VP::Association_listContext* al = nullptr;
+    const VScope::PslDecl* d =
+        pslName(p) ? pslInstance(p->expression(), sc, id, al) : nullptr;
+    return d && !d->sequence && d->invariant;
+  }
+
+  // A property that is one VHDL expression and nothing else.
+  static bool pslName(VP::Psl_propertyContext* p) {
+    return p->expression() && p->psl_property().empty() &&
+           p->psl_repeat().empty() && p->EXCL() == nullptr;
+  }
+
+  // The condition of a VHDL concurrent assertion, which is a simulation
+  // check, rather than a PSL property.
+  bool pslIsVhdlCondition(VP::Psl_clocked_propertyContext* cp,
+                          const VScope& sc) const {
+    if (cp->AT() || !pslName(cp->psl_property())) return false;
+    std::string id;
+    VP::Association_listContext* al = nullptr;
+    return pslInstance(cp->psl_property()->expression(), sc, id, al) == nullptr;
+  }
+
+  // assert / assume / cover <property> [@ clock];
+  template <class C>
+  void buildPslDirective(PslKind kind, const std::string& label,
+                         VP::Psl_clocked_propertyContext* cp, Ctx* stmt,
+                         VScope& sc, C* cont) {
+    const PslGuard guard(m_inPsl);
+    VP::ExpressionContext* clock = cp->AT() ? cp->expression() : nullptr;
+    VP::Psl_propertyContext* p = cp->psl_property();
+    // ( property @ clock ) as a whole is the directive's own clock.
+    while (VP::Psl_clocked_propertyContext* in = p->psl_clocked_property()) {
+      if (in->AT()) {
+        if (clock) break;
+        clock = in->expression();
+      }
+      p = in->psl_property();
+    }
+    VScope* csc = &sc;
+    if (clock == nullptr) {
+      for (VScope* q = &sc; q; q = q->parent) {
+        if (q->pslClock == nullptr) continue;
+        clock = q->pslClock;
+        csc = q;
+        break;
+      }
+    }
+    // restrict constrains the first cycles only and the _guarantee forms
+    // are an assumption and an assertion at once; an unclocked property
+    // is checked on every simulation cycle.
+    if (kind == PslKind::Other || clock == nullptr) {
+      pslUnsupported(stmt);
+      return;
+    }
+    // A cover looks for its sequence from every cycle; anything else must
+    // say `always` to hold on every cycle, as an SVA assertion does.
+    if (kind != PslKind::Cover && !pslInvariant(p, sc)) {
+      pslUnsupported(stmt);
+      return;
+    }
+    expr* ck = buildPslClock(clock, *csc);
+    if (ck == nullptr) return;
+    any* body = nullptr;
+    if (kind != PslKind::Cover && (p->PSL_ALWAYS() || p->PSL_NEVER())) {
+      // The `always` is the assertion's own; `never p` is not p.
+      body = buildPslProp(p->psl_property(0), sc);
+      if (body && p->PSL_NEVER()) {
+        operation* no = makeOp(vpiNotOp, p);
+        addOperand(no, body);
+        body = no;
+      }
+    } else {
+      body = buildPslProp(p, sc);
+    }
+    if (body == nullptr) return;
+    property_spec* ps = loc(s.MakeProperty_spec(), cp);
+    ck->VpiParent(ps);
+    body->VpiParent(ps);
+    ps->VpiClockingEvent(ck);
+    ps->VpiPropertyExpr(body);
+    concurrent_assertions* a = nullptr;
+    if (kind == PslKind::Assert) {
+      a = loc(s.MakeAssert_stmt(), stmt);
+    } else if (kind == PslKind::Assume) {
+      a = loc(s.MakeAssume(), stmt);
+    } else {
+      cover* cv = loc(s.MakeCover(), stmt);
+      cv->VpiIsCoverSequence(p->psl_braced_sere() != nullptr ||
+                             any_cast<sequence_inst*>(body) != nullptr);
+      a = cv;
+    }
+    if (!label.empty()) {
+      a->VpiName(label);
+      a->VpiFullName(sc.fullName + "." + label);
+    }
+    ps->VpiParent(a);
+    a->VpiProperty(ps);
+    a->VpiParent(cont);
+    if (cont->Assertions() == nullptr) cont->Assertions(s.MakeAnyVec());
+    cont->Assertions()->push_back(a);
+  }
+
+  template <class C>
+  void buildPslStatement(VP::Psl_directiveContext* d, const std::string& label,
+                         VScope& sc, C* cont) {
+    VP::Psl_directive_kindContext* k = d->psl_directive_kind();
+    if (k == nullptr) {  // fairness
+      pslUnsupported(d);
+      return;
+    }
+    PslKind kind = PslKind::Other;
+    if (k->PSL_ASSUME())
+      kind = PslKind::Assume;
+    else if (k->PSL_COVER())
+      kind = PslKind::Cover;
+    buildPslDirective(kind, label, d->psl_clocked_property(), d, sc, cont);
+  }
+
+  template <class C>
+  void buildPslAssert(VP::Concurrent_assertion_statementContext* as,
+                      const std::string& label, VScope& sc, C* cont) {
+    // A VHDL assertion is a simulation check.
+    if (pslIsVhdlCondition(as->psl_clocked_property(), sc)) return;
+    buildPslDirective(PslKind::Assert, label, as->psl_clocked_property(), as,
+                      sc, cont);
+  }
+
+  // default clock is <event>;  property p [(formals)] is <property>;
+  // sequence s [(formals)] is <sequence>;
+  template <class C>
+  void buildPslDecl(VP::Psl_declarationContext* d, VScope& sc, C* cont) {
+    if (VP::Psl_clock_declarationContext* ck = d->psl_clock_declaration()) {
+      sc.pslClock = ck->expression();
+      return;
+    }
+    VP::Psl_property_declarationContext* pd = d->psl_property_declaration();
+    VP::Psl_sequence_declarationContext* sd = d->psl_sequence_declaration();
+    VP::Psl_formal_listContext* fl =
+        pd ? pd->psl_formal_list() : sd->psl_formal_list();
+    VP::Psl_clocked_propertyContext* cp =
+        pd ? pd->psl_clocked_property() : sd->psl_clocked_property();
+    const std::string name = idOf(pd ? pd->identifier() : sd->identifier());
+    VScope::PslDecl info;
+    info.sequence = sd != nullptr;
+    info.invariant = pd && pslInvariant(cp->psl_property(), sc);
+
+    const PslGuard guard(m_inPsl);
+    std::vector<VP::IdentifierContext*> formals;
+    if (fl)
+      for (VP::Psl_formalContext* f : fl->psl_formal())
+        for (size_t k = 1; k < f->identifier().size(); k++)
+          formals.push_back(f->identifier(k));
+    m_pslFormals.clear();
+    for (VP::IdentifierContext* f : formals) m_pslFormals.insert(idOf(f));
+
+    VP::Psl_propertyContext* p = cp->psl_property();
+    any* body = nullptr;
+    expr* ck = nullptr;
+    // A sequence is braces or a condition, repeated or not.
+    if (sd && !p->psl_property().empty())
+      pslUnsupported(p);
+    else if (cp->AT() == nullptr || (ck = buildPslClock(cp->expression(), sc)))
+      body = buildPslProp(p, sc);
+    m_pslFormals.clear();
+    if (body == nullptr) {
+      sc.psl[name] = info;
+      return;
+    }
+    if (sd) {
+      sequence_decl* dc = loc(s.MakeSequence_decl(), sd);
+      dc->VpiName(name);
+      dc->VpiFullName(sc.fullName + "." + name);
+      if (!formals.empty()) dc->Seq_formal_decls(s.MakeSeq_formal_declVec());
+      for (VP::IdentifierContext* f : formals) {
+        seq_formal_decl* fd = loc(s.MakeSeq_formal_decl(), f);
+        fd->VpiName(idOf(f));
+        fd->VpiParent(dc);
+        dc->Seq_formal_decls()->push_back(fd);
+      }
+      if (ck) {
+        clocked_seq* cs = loc(s.MakeClocked_seq(), cp);
+        ck->VpiParent(cs);
+        body->VpiParent(cs);
+        cs->VpiClockingEvent(ck);
+        cs->VpiSequenceExpr(body);
+        body = cs;
+      }
+      body->VpiParent(dc);
+      dc->Sequence_expr_multiclock_group(body);
+      dc->VpiParent(cont);
+      if (cont->Sequence_decls() == nullptr)
+        cont->Sequence_decls(s.MakeSequence_declVec());
+      cont->Sequence_decls()->push_back(dc);
+      info.decl = dc;
+    } else {
+      property_decl* dc = loc(s.MakeProperty_decl(), pd);
+      dc->VpiName(name);
+      dc->VpiFullName(sc.fullName + "." + name);
+      if (!formals.empty()) dc->Prop_formal_decls(s.MakeProp_formal_declVec());
+      for (VP::IdentifierContext* f : formals) {
+        prop_formal_decl* fd = loc(s.MakeProp_formal_decl(), f);
+        fd->VpiName(idOf(f));
+        fd->VpiParent(dc);
+        dc->Prop_formal_decls()->push_back(fd);
+      }
+      property_spec* ps = loc(s.MakeProperty_spec(), cp);
+      if (ck) {
+        ck->VpiParent(ps);
+        ps->VpiClockingEvent(ck);
+      }
+      body->VpiParent(ps);
+      ps->VpiPropertyExpr(body);
+      ps->VpiParent(dc);
+      dc->Property_spec(ps);
+      dc->VpiParent(cont);
+      if (cont->Property_decls() == nullptr)
+        cont->Property_decls(s.MakeProperty_declVec());
+      cont->Property_decls()->push_back(dc);
+      info.decl = dc;
+    }
+    sc.psl[name] = info;
+  }
+
+  // The PSL name of a built-in function as SVA's system function.
+  static const char* pslBuiltin(const std::string& id) {
+    static const std::map<std::string, const char*> kBuiltins = {
+        {"prev", "$past"},           {"stable", "$stable"},
+        {"rose", "$rose"},           {"fell", "$fell"},
+        {"onehot", "$onehot"},       {"onehot0", "$onehot0"},
+        {"isunknown", "$isunknown"}, {"countones", "$countones"}};
+    auto it = kBuiltins.find(id);
+    return it == kBuiltins.end() ? nullptr : it->second;
+  }
+
+  // The items of a verification unit bound to the architecture being
+  // built, as if the architecture declared them.
+  template <class C>
+  void buildVunit(const VunitInfo& v, VScope& sc, C* cont) {
+    m_file = v.file;
+    m_fileId = v.fileId;
+    applyContext(v.context, sc);
+    for (VP::Psl_vunit_itemContext* it : v.ctx->psl_vunit_item()) {
+      if (it->PSL_INHERIT())
+        pslUnsupported(it);
+      else if (it->block_declarative_item())
+        buildBlockDeclItem(it->block_declarative_item(), sc, cont);
+      else if (it->concurrent_statement())
+        buildConcurrent(it->concurrent_statement(), sc, cont);
+    }
+  }
+
   template <class C>
   void buildConcurrent(VP::Concurrent_statementContext* cs, VScope& sc,
                        C* cont) {
     const std::string label = cs->label() ? idOf(cs->label()) : "";
+    if (VP::Psl_declarationContext* pd = cs->psl_declaration()) {
+      buildPslDecl(pd, sc, cont);
+      return;
+    }
     if (VP::Component_instantiation_statementContext* ci =
             cs->component_instantiation_statement()) {
       buildInstance(ci, label, sc, cont);
@@ -8963,8 +9585,11 @@ class VhdlUhdmBuilder::Impl {
                                            ->procedure_call_statement(),
                                        sc),
                                    c));
+    } else if (c->concurrent_assertion_statement()) {
+      buildPslAssert(c->concurrent_assertion_statement(), label, sc, cont);
+    } else if (c->psl_directive()) {
+      buildPslStatement(c->psl_directive(), label, sc, cont);
     }
-    // Concurrent assertions are simulation checks.
   }
 
   // The constant generics of an entity or a package, as parameters with
@@ -9273,6 +9898,17 @@ class VhdlUhdmBuilder::Impl {
     for (VP::Entity_declarative_itemContext* it :
          e.ctx->entity_declarative_item())
       buildEntityDeclItem(it, sc, m);
+    // Of the entity's statements, which are simulation checks, the PSL ones
+    // are part of the model.
+    for (VP::Entity_statementContext* es : e.ctx->entity_statement()) {
+      const std::string label = es->label() ? idOf(es->label()) : "";
+      if (es->psl_declaration())
+        buildPslDecl(es->psl_declaration(), sc, m);
+      else if (es->psl_directive())
+        buildPslStatement(es->psl_directive(), label, sc, m);
+      else if (es->concurrent_assertion_statement())
+        buildPslAssert(es->concurrent_assertion_statement(), label, sc, m);
+    }
     if (a) {
       // The architecture may be in another file than its entity: what it
       // declares, and what is reported in it, is located there.
@@ -9285,6 +9921,10 @@ class VhdlUhdmBuilder::Impl {
                            cb->second.end());
       buildRegion(a->ctx->block_declarative_item(),
                   a->ctx->concurrent_statement(), sc, m);
+      auto vus = m_vunits.find(e.name);
+      if (vus != m_vunits.end())
+        for (const VunitInfo& v : vus->second)
+          if (v.arch.empty() || v.arch == a->name) buildVunit(v, sc, m);
     }
     if (!m_unitTaskFuncs->empty()) m->Task_funcs(m_unitTaskFuncs);
 
@@ -9774,6 +10414,28 @@ class VhdlUhdmBuilder::Impl {
                          pu->context_declaration()) {
             m_contexts[packageKey(library, idOf(cx->identifier(0)))] =
                 cx->context_clause();
+          } else if (VP::Verification_unitContext* vu = pu->verification_unit();
+                     vu && vu->KW_VUNIT() && vu->name()) {
+            // vunit v (ent) / vunit v (ent(arch)): built with the
+            // architecture it is bound to.
+            VunitInfo v;
+            v.ctx = vu;
+            v.context = cc;
+            v.file = file;
+            v.fileId = f->getFileId();
+            std::vector<VP::NameContext*> chain;
+            nameChain(vu->name(), chain);
+            VP::Association_listContext* al =
+                chain.size() == 2 ? chain[1]->association_list() : nullptr;
+            if (chain.size() == 1 ||
+                (al && al->association_element().size() == 1)) {
+              if (al) v.arch = lower(al->association_element(0)->getText());
+              m_vunits[typeMarkName(chain[0])].push_back(v);
+            } else {
+              m_file = file;
+              m_fileId = f->getFileId();
+              unsupported(pu, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+            }
           } else {
             m_file = file;
             m_fileId = f->getFileId();
@@ -9815,6 +10477,23 @@ class VhdlUhdmBuilder::Impl {
                   [&](const ArchInfo& a) { return a.name == pa.info.name; }),
               v.end());
       v.push_back(pa.info);
+    }
+    // A verification unit of an entity or an architecture that is not
+    // there checks nothing.
+    for (const auto& [entity, units] : m_vunits) {
+      auto it = m_entities.find(entity);
+      for (const VunitInfo& v : units) {
+        bool bound = it != m_entities.end();
+        if (bound && !v.arch.empty()) {
+          bound = false;
+          for (const ArchInfo& a : it->second.archs)
+            bound = bound || a.name == v.arch;
+        }
+        if (bound) continue;
+        m_file = v.file;
+        m_fileId = v.fileId;
+        unsupported(v.ctx, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+      }
     }
 
     for (auto& [name, p] : m_packages) ensurePackage(p);

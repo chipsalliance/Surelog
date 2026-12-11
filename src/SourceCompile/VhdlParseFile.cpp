@@ -47,12 +47,46 @@ namespace {
 class VhdlErrorListener final : public antlr4::BaseErrorListener {
  public:
   explicit VhdlErrorListener(VhdlParseFile* file) : m_file(file) {}
+
+  // The PSL words, and the four VHDL-2008 reserved for PSL, are identifiers:
+  // where one is expected, `expecting {..., BASIC_IDENTIFIER, ...}` (or
+  // `missing {...}`) says so without naming each of them.
+  static std::string withoutPslWords(const std::string& msg) {
+    size_t open = std::string::npos;
+    for (const std::string_view key : {"expecting {", "missing {"}) {
+      const size_t at = msg.find(key);
+      if (at != std::string::npos) open = std::min(open, at + key.size());
+    }
+    // The last brace: '}' is a token of the set too.
+    const size_t close = open == std::string::npos ? open : msg.rfind('}');
+    if (close == std::string::npos || close < open ||
+        msg.find("BASIC_IDENTIFIER", open) > close)
+      return msg;
+    std::string out = msg.substr(0, open);
+    size_t pos = open;
+    bool first = true;
+    while (pos < close) {
+      size_t end = msg.find(", ", pos);
+      if (end == std::string::npos || end > close) end = close;
+      const std::string_view token(msg.data() + pos, end - pos);
+      if (token.rfind("PSL_", 0) != 0 && token != "KW_DEFAULT" &&
+          token != "KW_PROPERTY" && token != "KW_SEQUENCE" &&
+          token != "KW_VUNIT") {
+        if (!first) out += ", ";
+        out += token;
+        first = false;
+      }
+      pos = end + 2;
+    }
+    return out + msg.substr(close);
+  }
   void syntaxError(antlr4::Recognizer* recognizer,
                    antlr4::Token* offendingSymbol, size_t line,
                    size_t charPositionInLine, const std::string& msg,
                    std::exception_ptr e) final {
     m_file->incrementSyntaxErrors();
-    SymbolId msgId = m_file->getSymbolTable()->registerSymbol(msg);
+    SymbolId msgId =
+        m_file->getSymbolTable()->registerSymbol(withoutPslWords(msg));
     // Columns as AntlrParserErrorListener reports them for SystemVerilog.
     Location loc(m_file->getFileId(), static_cast<uint32_t>(line),
                  static_cast<uint16_t>(charPositionInLine), msgId);
