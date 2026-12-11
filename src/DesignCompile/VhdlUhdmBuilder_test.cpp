@@ -7508,6 +7508,42 @@ end architecture;
   }
 }
 
+// alias c_a is c;  an instance of the alias is one of the component: bound
+// by default to the entity of the component's name, and by a configuration
+// specification of either name (NVC elab/comp).
+TEST(VhdlUhdmBuilder, InstanceOfAComponentAlias) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity c is port (i : in bit; o : out bit); end entity;
+architecture rtl of c is begin o <= i; end architecture;
+entity other is port (i : in bit; o : out bit); end entity;
+architecture rtl of other is begin o <= not i; end architecture;
+entity top is port (i : in bit; o1, o2, o3 : out bit); end entity;
+architecture rtl of top is
+  component c is port (i : in bit; o : out bit); end component;
+  alias c_a is c;
+  for u2 : c use entity work.other(rtl);
+  for u3 : c_a use entity work.other(rtl);
+begin
+  u1 : c_a port map (i => i, o => o1);
+  u2 : c_a port map (i => i, o => o2);
+  u3 : c port map (i => i, o => o3);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  EXPECT_TRUE(d.reports(ErrorDefinition::ELAB_NO_MODULE_DEFINITION).empty());
+  const module_inst* top =
+      findNamed<module_inst>(d.get()->TopModules(), "work@top");
+  ASSERT_NE(top, nullptr);
+  const char* const expected[][2] = {
+      {"u1", "work@c"}, {"u2", "work@other"}, {"u3", "work@other"}};
+  for (const auto& [inst, unit] : expected) {
+    const module_inst* mi = findNamed<module_inst>(top->Modules(), inst);
+    ASSERT_NE(mi, nullptr) << inst;
+    EXPECT_EQ(mi->VpiDefName(), unit) << inst;
+  }
+}
+
 // << signal .tb.u.m : mem_t >>(2, 1): an element of an external array of
 // two dimensions; alias f is << ... >>.f: an alias of a selection of an
 // external name.

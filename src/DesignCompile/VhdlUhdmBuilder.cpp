@@ -13390,6 +13390,10 @@ class VhdlUhdmBuilder::Impl {
       }
       if (spec == nullptr) return;
       b.comp = typeMarkName(spec->name());
+      // Of the component an alias of it denotes.
+      if (const std::vector<Sym>* syms = sc.findAll(b.comp))
+        for (const Sym& sy : *syms)
+          if (sy.kind == Sym::Component) b.comp = idOf(sy.comp->identifier(0));
       for (VP::LabelContext* l : spec->instantiation_list()->label())
         b.labels.push_back(lower(l->getText()));
       sc.bindings.push_back(b);
@@ -15168,6 +15172,16 @@ class VhdlUhdmBuilder::Impl {
                      const std::string& label, VScope& sc, C* cont) {
     VP::Instantiated_unitContext* iu = ci->instantiated_unit();
     std::string unitName = typeMarkName(iu->name());
+    VP::Component_declarationContext* comp = nullptr;
+    if (!iu->KW_ENTITY() && !iu->KW_CONFIGURATION()) {
+      if (const std::vector<Sym>* syms = sc.findAll(unitName))
+        for (const Sym& sy : *syms)
+          if (sy.kind == Sym::Component) comp = sy.comp;
+      // An alias of a component (`alias c_a is c;`) denotes the component:
+      // its default binding is the entity of the component's own name (LRM
+      // 7.3.3), and a specification of the component binds the instance.
+      if (comp) unitName = idOf(comp->identifier(0));
+    }
     const std::string unitNameAsWritten = unitName;
     // The unit's name as the source designates it, for a report.
     std::string unitText = iu->name()->getText();
@@ -15187,7 +15201,6 @@ class VhdlUhdmBuilder::Impl {
       archName = cit->second.arch;
       config = &cit->second;
     }
-    VP::Component_declarationContext* comp = nullptr;
     VP::Generic_map_aspectContext* bindGenerics = nullptr;
     VP::Port_map_aspectContext* bindPorts = nullptr;
     // A report on the binding: where the binding is written, which for a
@@ -15205,9 +15218,6 @@ class VhdlUhdmBuilder::Impl {
       m_fileId = savedFileId;
     };
     if (!iu->KW_ENTITY() && !iu->KW_CONFIGURATION()) {
-      if (const std::vector<Sym>* syms = sc.findAll(unitName))
-        for (const Sym& sy : *syms)
-          if (sy.kind == Sym::Component) comp = sy.comp;
       // A configuration specification binds the instance (LRM 7.3); without
       // one, the default binding: the entity of the component's name.
       if (const VScope::Binding* b = findBinding(sc, label, unitName)) {
