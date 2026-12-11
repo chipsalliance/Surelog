@@ -1042,7 +1042,7 @@
 -cd gna/issue1913 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm i2c_tb.vhdl -l i2c_tb.vhdl.log
 -cd gna/issue1914 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm delayline.vhdl -l delayline.vhdl.log
 -cd gna/issue1914 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm delayline1d.vhdl -l delayline1d.vhdl.log
--cd gna/issue1914 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm delayline.vhdl tb_delayline-orig.vhdl -l tb_delayline-orig.vhdl.log
+-cd gna/issue1914 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/vunit/vunit.map delayline.vhdl tb_delayline-orig.vhdl -l tb_delayline-orig.vhdl.log
 -cd gna/issue1914 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm delayline.vhdl tb_delayline.vhdl -l tb_delayline.vhdl.log
 -cd gna/issue1914 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm delayline1d.vhdl tb_delayline1d.vhdl -l tb_delayline1d.vhdl.log
 -cd gna/issue1918 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test_pkg.vhd -l test_pkg.vhd.log
@@ -1337,13 +1337,13 @@
 -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
 -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro3.vhdl -l repro3.vhdl.log
 -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro4.vhdl -l repro4.vhdl.log
--cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb2.vhdl tb4.vhdl sram.vhdl -l sram.vhdl.log
+-cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map tb2.vhdl tb4.vhdl sram.vhdl -l sram.vhdl.log
 -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm taggr.vhdl -l taggr.vhdl.log
 -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm taggr2.vhdl -l taggr2.vhdl.log
--cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb2.vhdl tb4.vhdl tb.vhdl -l tb.vhdl.log
--cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb4.vhdl tb2.vhdl -l tb2.vhdl.log
+-cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map tb2.vhdl tb4.vhdl tb.vhdl -l tb.vhdl.log
+-cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map tb4.vhdl tb2.vhdl -l tb2.vhdl.log
 -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb3.vhdl -l tb3.vhdl.log
--cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb4.vhdl -l tb4.vhdl.log
+-cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map tb4.vhdl -l tb4.vhdl.log
 -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb5.vhdl -l tb5.vhdl.log
 -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb6.vhdl -l tb6.vhdl.log
 -cd gna/issue2171 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test1.vhdl -l test1.vhdl.log
@@ -1456,9 +1456,9 @@
 -cd gna/issue2350 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test5.vhdl -l test5.vhdl.log
 -cd gna/issue2350 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test6.vhdl -l test6.vhdl.log
 -cd gna/issue2350 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test7.vhdl -l test7.vhdl.log
--cd gna/issue2353 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg_b.vhdl pkg_a.vhdl atest_tb.vhdl -l atest_tb.vhdl.log
+-cd gna/issue2353 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map pkg_b.vhdl pkg_a.vhdl atest_tb.vhdl -l atest_tb.vhdl.log
 -cd gna/issue2353 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg_a.vhdl -l pkg_a.vhdl.log
--cd gna/issue2353 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg_a.vhdl pkg_b.vhdl -l pkg_b.vhdl.log
+-cd gna/issue2353 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map pkg_a.vhdl pkg_b.vhdl -l pkg_b.vhdl.log
 -cd gna/issue2353 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
 -cd gna/issue2353 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
 -cd gna/issue2356 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
@@ -1549,8 +1549,8 @@
 -cd gna/issue2448 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm debouncer.vhdl -l debouncer.vhdl.log
 -cd gna/issue2448 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm debouncer.vhdl debouncer_no_vunit_not_ok_tb.vhdl -l debouncer_no_vunit_not_ok_tb.vhdl.log
 -cd gna/issue2448 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm debouncer.vhdl debouncer_no_vunit_tb.vhdl -l debouncer_no_vunit_tb.vhdl.log
--cd gna/issue2448 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm debouncer.vhdl debouncer_not_ok_tb.vhdl -l debouncer_not_ok_tb.vhdl.log
--cd gna/issue2448 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm debouncer.vhdl debouncer_tb.vhdl -l debouncer_tb.vhdl.log
+-cd gna/issue2448 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map -map ../../../VhdlLibs/vunit/vunit.map debouncer.vhdl debouncer_not_ok_tb.vhdl -l debouncer_not_ok_tb.vhdl.log
+-cd gna/issue2448 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map -map ../../../VhdlLibs/vunit/vunit.map debouncer.vhdl debouncer_tb.vhdl -l debouncer_tb.vhdl.log
 -cd gna/issue2452 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm foo.vhdl -l foo.vhdl.log
 -cd gna/issue2452 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm foo2.vhdl -l foo2.vhdl.log
 -cd gna/issue2452 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm foo3.vhdl -l foo3.vhdl.log
@@ -1788,7 +1788,7 @@
 -cd gna/issue2650 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm testbench.vhdl -l testbench.vhdl.log
 -cd gna/issue2651 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test_others.vhdl -l test_others.vhdl.log
 -cd gna/issue2652 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm func.vhdl -l func.vhdl.log
--cd gna/issue2654 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm orig.vhdl -l orig.vhdl.log
+-cd gna/issue2654 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/vunit/vunit.map orig.vhdl -l orig.vhdl.log
 -cd gna/issue2654 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/issue2656 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/issue2657 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
@@ -1815,7 +1815,7 @@
 -cd gna/issue2690 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug_tb4.vhdl -l bug_tb4.vhdl.log
 -cd gna/issue2690 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug_tb5.vhdl -l bug_tb5.vhdl.log
 -cd gna/issue2691 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2691.colibri.map synchro.vhdl -l synchro.vhdl.log
--cd gna/issue2691 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2691.colibri.map synchro.vhdl synchro_tb.vhdl -l synchro_tb.vhdl.log
+-cd gna/issue2691 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map -map ../../../VhdlLibs/vunit/vunit.map -map ../issue2691.colibri.map synchro.vhdl synchro_tb.vhdl -l synchro_tb.vhdl.log
 -cd gna/issue2691 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2691.colibri.map synchro.vhdl synchro_tb1.vhdl -l synchro_tb1.vhdl.log
 -cd gna/issue2693 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm testbench.vhdl -l testbench.vhdl.log
 -cd gna/issue2693 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm testbench1.vhdl -l testbench1.vhdl.log
@@ -1837,7 +1837,7 @@
 -cd gna/issue2725 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe.vhdl -l mwe.vhdl.log
 -cd gna/issue2727 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm RandomPkg.vhdl -l RandomPkg.vhdl.log
 -cd gna/issue2727 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm RandomPkg.vhdl tb_bug.vhdl -l tb_bug.vhdl.log
--cd gna/issue2727 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm RandomPkg.vhdl tb_bug_orig.vhdl -l tb_bug_orig.vhdl.log
+-cd gna/issue2727 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/vunit/vunit.map RandomPkg.vhdl tb_bug_orig.vhdl -l tb_bug_orig.vhdl.log
 -cd gna/issue273 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
 -cd gna/issue2734 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
 -cd gna/issue2735 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe.vhdl -l mwe.vhdl.log
@@ -1928,12 +1928,12 @@
 -cd gna/issue2928 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm reproducer.vhdl tb_second.vhdl -l tb_second.vhdl.log
 -cd gna/issue2929 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bit_select.vhdl -l bit_select.vhdl.log
 -cd gna/issue293 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
--cd gna/issue293 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb_test.vhdl -l tb_test.vhdl.log
+-cd gna/issue293 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/vunit/vunit.map tb_test.vhdl -l tb_test.vhdl.log
 -cd gna/issue2942 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/issue2944 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm reproducer.vhdl -l reproducer.vhdl.log
 -cd gna/issue2946 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm jcsr.vhdl -l jcsr.vhdl.log
 -cd gna/issue295 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
--cd gna/issue295 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
+-cd gna/issue295 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/vunit/vunit.map tb.vhdl -l tb.vhdl.log
 -cd gna/issue2953 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
 -cd gna/issue2955 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm chk.vhd -l chk.vhd.log
 -cd gna/issue2955 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm conv.vhd -l conv.vhd.log
@@ -1986,7 +1986,7 @@
 -cd gna/issue3011 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm toto.vhdl -l toto.vhdl.log
 -cd gna/issue3011 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm toto_vec.vhdl -l toto_vec.vhdl.log
 -cd gna/issue3014 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
--cd gna/issue3014 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
+-cd gna/issue3014 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map tb.vhdl -l tb.vhdl.log
 -cd gna/issue3020 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gt.vhdl -l gt.vhdl.log
 -cd gna/issue3020 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gt0.vhdl -l gt0.vhdl.log
 -cd gna/issue3020 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gt2.vhdl -l gt2.vhdl.log
@@ -2304,7 +2304,7 @@
 -cd gna/issue43 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/issue43 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
 -cd gna/issue43 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro3.vhdl -l repro3.vhdl.log
--cd gna/issue43 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test_tb.vhd -l test_tb.vhd.log
+-cd gna/issue43 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/vunit/vunit.map test_tb.vhd -l test_tb.vhd.log
 -cd gna/issue439 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm e.vhdl -l e.vhdl.log
 -cd gna/issue44 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm loopfilter.vhdl q_one_dot_fp_multiplier.vhdl costasloop.vhdl -l costasloop.vhdl.log
 -cd gna/issue44 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm dffregister.vhdl -l dffregister.vhdl.log
@@ -2335,11 +2335,11 @@
 -cd gna/issue461 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
 -cd gna/issue461 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
 -cd gna/issue465 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm e.vhdl -l e.vhdl.log
--cd gna/issue467 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm AbstractMmPkg.vhd -l AbstractMmPkg.vhd.log
--cd gna/issue467 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm AbstractMmPkg.vhd axi_master.vhd -l axi_master.vhd.log
+-cd gna/issue467 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map AbstractMmPkg.vhd -l AbstractMmPkg.vhd.log
+-cd gna/issue467 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map AbstractMmPkg.vhd axi_master.vhd -l axi_master.vhd.log
 -cd gna/issue467 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm eu_tb.vhdl -l eu_tb.vhdl.log
--cd gna/issue467 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm AbstractMmPkg.vhd testbench.vhdl -l testbench.vhdl.log
--cd gna/issue467 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm AbstractMmPkg.vhd axi_master.vhd testbench2.vhdl -l testbench2.vhdl.log
+-cd gna/issue467 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map AbstractMmPkg.vhd testbench.vhdl -l testbench.vhdl.log
+-cd gna/issue467 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map AbstractMmPkg.vhd axi_master.vhd testbench2.vhdl -l testbench2.vhdl.log
 -cd gna/issue470 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm e.vhdl -l e.vhdl.log
 -cd gna/issue471 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm b.vhdl a.vhdl -l a.vhdl.log
 -cd gna/issue471 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm a.vhdl b.vhdl -l b.vhdl.log
@@ -2715,7 +2715,7 @@
 -cd gna/issue548 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
 -cd gna/issue552 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm strings_test.vhdl -l strings_test.vhdl.log
 -cd gna/issue553 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
--cd gna/issue553 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm stimulus_response.vhd -l stimulus_response.vhd.log
+-cd gna/issue553 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map stimulus_response.vhd -l stimulus_response.vhd.log
 -cd gna/issue558 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/issue559 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm dut.vhdl -l dut.vhdl.log
 -cd gna/issue560 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm reproducer.vhdl -l reproducer.vhdl.log
@@ -2939,7 +2939,7 @@
 -cd gna/issue810 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/issue813 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe.vhdl -l mwe.vhdl.log
 -cd gna/issue816 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
--cd gna/issue816 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
+-cd gna/issue816 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/vunit/vunit.map test.vhdl -l test.vhdl.log
 -cd gna/issue817 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
 -cd gna/issue818 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1.vhdl -l tc1.vhdl.log
 -cd gna/issue818 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc10.vhdl -l tc10.vhdl.log
