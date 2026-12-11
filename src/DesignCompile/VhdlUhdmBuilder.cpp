@@ -12789,8 +12789,11 @@ class VhdlUhdmBuilder::Impl {
     VP::Association_elementContext* ae = nullptr;
     // An index past the chain (a converted piece `f(p(1))`): one more part.
     VP::ExpressionContext* index = nullptr;
-    size_t size() const { return chain.size() + (index ? 1 : 0); }
   };
+  // The number of parts a piece selects: its chain, and its index.
+  static size_t pieceParts(const PartialItem& it) {
+    return it.chain.size() + (it.index ? 1 : 0);
+  }
 
   // The value the pieces `items` give the subelement of type `ts` their
   // formals select with the first `depth` parts of their chains.  A formal
@@ -12802,7 +12805,7 @@ class VhdlUhdmBuilder::Impl {
   // (LRM 6.5.6.3), as an output port is.
   expr* partialConn(const typespec* ts, const std::vector<PartialItem>& items,
                     size_t depth, VScope& sc, const mode_view* mv = nullptr) {
-    if (items.size() == 1 && items[0].size() == depth) {
+    if (items.size() == 1 && pieceParts(items[0]) == depth) {
       // The subelement as a whole.
       if (m_convertedPieces.count(items[0].ae) != 0)
         return convertedPieceNet(ts, items[0].ae);
@@ -12814,7 +12817,7 @@ class VhdlUhdmBuilder::Impl {
       return x;
     }
     for (const PartialItem& it : items) {
-      if (it.size() <= depth) {
+      if (pieceParts(it) <= depth) {
         // A subelement associated as a whole and in pieces.
         unsupported(it.ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
         return nullptr;
@@ -12898,7 +12901,7 @@ class VhdlUhdmBuilder::Impl {
     std::vector<Piece> pieces;
     for (const PartialItem& it : items) {
       VP::NameContext* n = depth < it.chain.size() ? it.chain[depth] : nullptr;
-      const bool deeper = it.size() > depth + 1;
+      const bool deeper = pieceParts(it) > depth + 1;
       int64_t l = 0, r = 0;
       bool ok = false;
       bool slice = false;
@@ -12930,7 +12933,8 @@ class VhdlUhdmBuilder::Impl {
       Piece* same = nullptr;
       if (deeper)
         for (Piece& pc : pieces)
-          if (pc.l == l && pc.r == r && pc.items.front().size() > depth + 1)
+          if (pc.l == l && pc.r == r &&
+              pieceParts(pc.items.front()) > depth + 1)
             same = &pc;
       if (same)
         same->items.push_back(it);
@@ -13001,7 +13005,7 @@ class VhdlUhdmBuilder::Impl {
         continue;
       }
       const bool whole =
-          pc.items.size() == 1 && pc.items.front().size() == depth + 1;
+          pc.items.size() == 1 && pieceParts(pc.items.front()) == depth + 1;
       if (whole && vector &&
           m_convertedPieces.count(pc.items.front().ae) != 0) {
         // A converted piece of a vector: a net as wide as the piece.
@@ -13099,8 +13103,8 @@ class VhdlUhdmBuilder::Impl {
       }
       std::vector<PartialItem>& same = byIndex[index];
       // An element named twice, unless by pieces of it.
-      if (!same.empty() &&
-          (same.front().size() == depth + 1 || it.size() == depth + 1)) {
+      if (!same.empty() && (pieceParts(same.front()) == depth + 1 ||
+                            pieceParts(it) == depth + 1)) {
         unsupported(it.ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
         return nullptr;
       }
@@ -16170,12 +16174,13 @@ class VhdlUhdmBuilder::Impl {
             sy.pkg = it->second.pkg;
           }
         }
-        // An actual that names no package instance.
-        if (associated && sy.pkg == nullptr) {
+        if (sy.pkg == nullptr && !associated) sy.pkg = formalPackage(pd, sc);
+        // In an instance, an actual that names no package instance, or a
+        // formal that stands for no package that can be built.
+        if (sy.pkg == nullptr && actuals != nullptr) {
           unsupported(ie, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
           continue;
         }
-        if (sy.pkg == nullptr) sy.pkg = formalPackage(pd, sc);
         sc.add(gname, sy);
         continue;
       } else {
