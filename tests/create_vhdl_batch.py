@@ -23,7 +23,8 @@ Run it in the test directory (third_party/tests/<Suite>):
 Every .vhd / .vhdl file under the given directories becomes one batch entry,
 compiled through the VHDL -> UHDM builder together with the files of its
 directory that declare the design units it names: the package of a use
-clause, the entity of an instance, a component, an architecture or a PSL
+clause, the entity of an instance (cpu : entity work.server, or by its
+bare name, entity server), a component, an architecture or a PSL
 verification unit, the generic package of an instantiation, and with them
 their package bodies and architectures, transitively.  When several files of the directory declare
 the unit, the one the test's own script analyzes last before the file is
@@ -60,6 +61,23 @@ the PSL built-ins next_e, until!, ..., or rose / fell / prev / stable
 called in an assertion.  An ordinary `assert ... report ... severity` is
 not PSL.  Such a file is still taken as a companion when another, non-PSL
 entry needs a unit it declares.
+
+Libraries.  With --testsuite, libraries.txt records the files each script
+analyzes into a library other than work (analyze --work=osvvm
+OSVVM/NamePkg.vhd, GHDL_STD_FLAGS=--work=test); such a test gets one
+library map per library beside its directory (gna/issue317.osvvm.map:
+library osvvm issue317/OSVVM/NamePkg.vhd, ...;), and an entry that compiles
+one of those files is given the maps of its test with -map.  The maps are
+beside the test, not in it: Surelog reads the .map files of the directory
+an entry runs in when the entry gives none, and a map path cannot go up
+with `..`.  A unit named through a library that the test does not declare
+(use osvvm.RandomPkg.all in a test that ships no OSVVM) comes from the copy
+of that library in third_party/tests/VhdlLibs: the entry is given the
+VhdlLibs maps of the files it needs, which compile them, and does not list
+them.
+
+A file of EXCLUDED is neither an entry nor a companion: its test's script
+never analyzes it, and what it needs cannot be supplied.
 """
 
 import argparse
@@ -70,8 +88,10 @@ OPTIONS = '-parse -nocache -nobuiltin -nonote -noinfo -elabuhdm'
 VHDL = ('.vhd', '.vhdl')
 VERILOG = ('.v', '.sv')
 # The most files one entry compiles: a directory of unrelated tests that
-# share unit names would otherwise pull each other in.
-MAX_FILES = 48
+# share unit names would otherwise pull each other in.  A whole design in
+# one directory needs them all: gna/issue50/idct.d's testbench, 222 files
+# (48 truncated it, and its top lost 170 of its components).
+MAX_FILES = 256
 
 ID = r'(\\[^\\]+\\|[a-z][a-z0-9_]*)'
 DECLARES = [
@@ -95,12 +115,31 @@ NEEDS = [
     re.compile(r'\bcomponent\s+()' + ID),
     re.compile(r':\s*(?:component\s+)?()' + ID +
                r'\s+(?:generic|port)\s+map\b'),
+    # An entity instantiated by its bare name, which a use clause made
+    # visible: cpu_join : entity join generic map (...); not the entity
+    # class of an attribute specification (attribute a of e : entity is 1).
+    re.compile(r':\s*entity\s+()(?!is\b)' + ID + r'(?![\w$])(?!\s*\.)'),
     re.compile(r'\bis\s+new\s+()' + ID),
     # A PSL verification unit names the entity it binds to:
     # vunit v (ent(arch)) { ... }
     re.compile(r'\bvunit\s+(?:\\[^\\]+\\|[a-z][a-z0-9_]*)\s*\(\s*()' + ID),
 ]
 LIBRARIES = ('ieee', 'std')
+# Files that are neither entries nor companions: the upstream test script
+# never analyzes them, and what they need cannot be supplied.  By path
+# relative to the suite.
+EXCLUDED = {
+    # PoC's UART with FIFOs, never analyzed by the test: it instantiates
+    # PoC.fifo_cc_got and PoC.sync_Bits, which the test's PoC snapshot
+    # (PoC 35f7f6cc, 2015-08-25) does not have, and under the test's
+    # ML505 board configuration sync_Bits is sync_Bits_Xilinx, built of
+    # Xilinx UniSim primitives that cannot be redistributed.
+    'gna/bug019/PoC/src/io/uart/uart_fifo.vhdl',
+    # The script's loop analyzes bug_tb, bug_tb3, bug_tb4 and bug_tb5 only:
+    # bug_tb1 instantiates work.CslTbStreamGenPkg, which no file declares,
+    # and reads the generic type DAT_G outside the entity that declares it.
+    'gna/issue2690/bug_tb1.vhdl',
+}
 # PSL, which the VHDL -> UHDM flow does not target (see the docstring).
 # Matched in the lowercased source, comments and strings removed.
 PSL = [
@@ -139,11 +178,11 @@ class Source:
     for rx in COMPLETES:
       self.completes.update(m.group(2) for m in rx.finditer(text))
     # The architectures the file declares, and the ones it names with
-    # their entity: entity work.reg4(behav).
+    # their entity: entity work.reg4(behav), entity crashexample(behavioral).
     self.archs = {(m.group(2), m.group(1))
                   for m in COMPLETES[0].finditer(text)}
     self.named_archs = {(m.group(2), m.group(3)) for m in re.finditer(
-        r'\bentity\s+' + ID + r'\s*\.\s*' + ID + r'\s*\(\s*' + ID +
+        r'\bentity\s+(?:' + ID + r'\s*\.\s*)?' + ID + r'\s*\(\s*' + ID +
         r'\s*\)', text)}
     libraries = set(re.findall(r'\blibrary\s+' + ID, text))
     self.needs = set()
@@ -177,12 +216,16 @@ class Source:
     # A unit named through a library the file declares, outside a use
     # clause or after its first name: qsim.qsim_types.token_type,
     # use qsim.qsim_types.all, random.random.all.
+    # By library: the ones the test does not declare come from the copy of
+    # the library in VhdlLibs (lib_needs['osvvm'] = {'alertlogpkg'}).
+    self.lib_needs = {}
     for lib in libraries - set(LIBRARIES) - {'work'}:
       for m in re.finditer(r'(?<![.\w])' + re.escape(lib) + r'\s*\.\s*' + ID,
                            text):
         if m.group(1) != 'all':
           self.needs.add(m.group(1))
           self.far_needs.add(m.group(1))
+          self.lib_needs.setdefault(lib, set()).add(m.group(1))
     # Under `use work.all` a unit of the directory is named by its bare
     # name (util.integer_list_t): the prefixes of the file's selected
     # names, each with what is selected from it.  The directory decides
@@ -267,6 +310,185 @@ def read_order(path):
       dirpath, _, rest = line.partition(':')
       order[dirpath] = [g.split() for g in rest.split('|')]
   return order
+
+
+# A library name a script gives that names a library: not GHDL's own
+# tests of malformed names (--work=wr__k, --work=\wrk\).
+LIBRARY_NAME = re.compile(r'[a-z][a-z0-9]*(?:_[a-z0-9]+)*')
+
+
+def script_libraries(script, files):
+  """The files a testsuite.sh analyzes into a library other than work.
+
+  `analyze --work=osvvm OSVVM/NamePkg.vhd`, `$GHDL -c --work=liba liba.vhdl
+  --work=work ent.vhdl`, or every analysis after `GHDL_STD_FLAGS=...
+  --work=mylib` until the flags change.  `files` holds the VHDL files below
+  the script's directory, by their path relative to it.  Returns
+  {file: library}; ieee and std are not remapped.
+  """
+  with open(script, errors='replace') as f:
+    text = re.sub(r'\\\n', ' ', f.read())
+  default = None
+  libs = {}
+  for line in text.splitlines():
+    line = line.split('#', 1)[0]
+    m = re.search(r'\bGHDL_STD_FLAGS=("[^"]*"|\'[^\']*\'|\S*)', line)
+    if m:
+      w = re.search(r'--work=([^\s"\']*)', m.group(1))
+      default = w.group(1).lower() if w else None
+      continue
+    lib = default
+    for word in re.findall(r'[^\s"\']+', line):
+      if word.startswith('--work='):
+        lib = word[len('--work='):].lower()
+      elif word in files:
+        if (lib and LIBRARY_NAME.fullmatch(lib) and
+            lib not in LIBRARIES + ('work',)):
+          libs[word] = lib
+  return libs
+
+
+def read_libraries(path):
+  """libraries.txt: `<dir>: <library>=<file> ...`, the --work of a script."""
+  libs = {}
+  if not os.path.exists(path):
+    return libs
+  with open(path) as f:
+    for line in f:
+      dirpath, _, rest = line.partition(':')
+      libs[dirpath] = dict(reversed(w.split('=', 1)) for w in rest.split())
+  return libs
+
+
+def map_of(dirpath, library):
+  """The map of one library of the test of a script directory:
+  gna/issue317, osvvm -> gna/issue317.osvvm.map, beside the test, so that
+  it names the test's files without `..` and is in no directory an entry
+  runs in (Surelog reads the .map files of the directory it runs in when an
+  entry gives none)."""
+  return f'{dirpath.rstrip("/")}.{library}.map'
+
+
+def sv_keywords():
+  """The SystemVerilog keywords: the lexer of a library map takes a file
+  name for one (config.vhdl is `config` `.` `vhdl`)."""
+  lexer = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..',
+                       'grammar', 'SV3_1aLexer.g4')
+  with open(lexer) as f:
+    return set(re.findall(r"^\s*[A-Z_0-9]+\s*:\s*'([a-z_0-9$]+)'\s*;",
+                          f.read(), re.M))
+
+
+def map_spec(relpath, keywords):
+  """The path of a file as a library map can spell it.
+
+  A path in a map is a sequence of identifiers, `/`, `.`, `*` and `?`: a
+  keyword (config.vhdl), a number (codec-2008p.vhd) or any other character
+  (ch_19_ds-qn.vhd) breaks it, so each of them is written as `?`, which
+  matches one character of a file name: ?onfig.vhdl, codec?????p.vhd.
+  """
+  out = []
+  i = 0
+  while i < len(relpath):
+    c = relpath[i]
+    if c.isalpha() or c == '_':
+      word = re.match(r'[A-Za-z_][A-Za-z0-9_$]*', relpath[i:]).group(0)
+      if word in keywords:
+        out.append('?')
+        i += 1  # the rest of the word is read again
+        continue
+      out.append(word)
+      i += len(word)
+    elif c in '/.*':
+      out.append(c)
+      i += 1
+    else:
+      out.append('?')
+      i += 1
+  return ''.join(out)
+
+
+def spec_regex(spec):
+  """A map path as Surelog matches it: `?` is one character of a name."""
+  return re.compile(re.escape(spec).replace(r'\?', r'[a-zA-Z0-9_\-.]')
+                    .replace(r'\*', r'[^/]*'))
+
+
+def write_map(path, files):
+  """A library map: one line per library, its files relative to the map."""
+  base = os.path.dirname(path)
+  keywords = sv_keywords()
+  below = [os.path.relpath(os.path.join(d, n), base).replace(os.sep, '/')
+           for d, _, fs in os.walk(base) for n in fs]
+  by_lib = {}
+  for f, lib in files.items():
+    rel = os.path.relpath(f, base).replace(os.sep, '/')
+    spec = map_spec(rel, keywords)
+    rx = spec_regex(spec)
+    if [g for g in below if rx.fullmatch(g)] != [rel]:
+      raise SystemExit(f'{path}: {spec} does not name {rel} alone')
+    by_lib.setdefault(lib, []).append(spec)
+  with open(path, 'w', newline='\n') as out:
+    for lib in sorted(by_lib):
+      out.write(f'library {lib} {", ".join(sorted(by_lib[lib]))};\n')
+
+
+def read_map(path):
+  """{file path: library} of a library map."""
+  files = {}
+  base = os.path.dirname(path)
+  below = [os.path.relpath(os.path.join(d, n), base).replace(os.sep, '/')
+           for d, _, fs in os.walk(base) for n in fs]
+  with open(path) as f:
+    text = re.sub(r'//[^\n]*', ' ', f.read())
+  for m in re.finditer(r'\blibrary\s+(\w+)\s+([^;]+);', text):
+    for spec in m.group(2).split(','):
+      rx = spec_regex(spec.strip())
+      for rel in below:
+        if rx.fullmatch(rel):
+          files[os.path.normpath(os.path.join(base, rel))] = (
+              m.group(1).lower())
+  return files
+
+
+class ExternalLibraries:
+  """The VhdlLibs copies of the libraries the suites use and do not ship.
+
+  Each VhdlLibs/<library>/*.map names the files of one part of a library
+  (vunit.map: the core VUnit library; vunit_vc.map: its verification
+  components); an entry that names a unit one of them declares, and that
+  its own test does not, is given that map and the maps of what those
+  files need in turn, and not the files: the map compiles them.
+  """
+
+  def __init__(self, root):
+    self.files = {}  # path -> (library, map)
+    if os.path.isdir(root):
+      for lib in sorted(os.listdir(root)):
+        d = os.path.join(root, lib)
+        if not os.path.isdir(d):
+          continue
+        for n in sorted(os.listdir(d)):
+          if n.endswith('.map'):
+            m = os.path.join(d, n)
+            for f, library in read_map(m).items():
+              self.files[f] = (library, m)
+    self.libraries = {lib for lib, _ in self.files.values()}
+
+  def sources(self, libraries, source):
+    """{path: Source} of the files of `libraries` and of the libraries
+    their files name, transitively."""
+    todo = set(libraries) & self.libraries
+    done = set()
+    out = {}
+    while todo:
+      lib = todo.pop()
+      done.add(lib)
+      for f, (library, _) in self.files.items():
+        if library == lib:
+          out[f] = source(f)
+          todo |= (set(out[f].lib_needs) & self.libraries) - done
+    return out
 
 
 def latest_before(name, providers, groups):
@@ -397,7 +619,14 @@ def test_root(top, dirpath):
   return os.path.join(top, rel.split(os.sep)[0])
 
 
-def entries(top, order):
+def entries(top, order, libraries=None, external=None):
+  """(directory, file, files, maps) of each entry below `top`.
+
+  `libraries` holds the files each test's script analyzes into a library
+  other than work, by script directory; an entry with one of them is
+  given the map of its library (map_of).  `external` holds the VhdlLibs libraries.
+  """
+  libraries = libraries or {}
   parsed = {}  # every VHDL file below top, by path
 
   def source(path):
@@ -413,17 +642,41 @@ def entries(top, order):
                      for n in fs if os.path.splitext(n)[1].lower() in VHDL]
     return roots[root]
 
+  # The files a script maps, by their path, with the maps of their test:
+  # all of them, as the script builds all its libraries; a map compiles
+  # all its files, and they may need another library of the test
+  # (issue317's test library needs its osvvm and poc).
+  mapped = {}
+  for scriptdir, files in libraries.items():
+    maps = {map_of(scriptdir, lib) for lib in files.values()}
+    for f in files:
+      mapped[os.path.normpath(os.path.join(scriptdir, f))] = maps
+
   for dirpath, dirnames, filenames in os.walk(top):
     dirnames.sort()
     names = set(filenames)
     vhdl = sorted(n for n in filenames
                   if os.path.splitext(n)[1].lower() in VHDL)
+    vhdl = [n for n in vhdl
+            if os.path.join(dirpath, n).replace(os.sep, '/') not in EXCLUDED]
     sources = {n: source(os.path.join(dirpath, n)) for n in vhdl}
     if any(sources[n].far_needs for n in vhdl):
       for path in files_of(test_root(top, dirpath)):
+        if path.replace(os.sep, '/') in EXCLUDED:
+          continue
         if os.path.dirname(path) != dirpath:
           rel = os.path.relpath(path, dirpath).replace(os.sep, '/')
           sources[rel] = source(path)
+    # The libraries the test names and does not declare the units of:
+    # from VhdlLibs.
+    if external and any(src.lib_needs for src in sources.values()):
+      declared = set()
+      for path in files_of(test_root(top, dirpath)):
+        declared |= source(path).declares
+      missing = {lib for src in list(sources.values())
+                 for lib, units in src.lib_needs.items() if units - declared}
+      for path, src in sorted(external.sources(missing, source).items()):
+        sources[os.path.relpath(path, dirpath).replace(os.sep, '/')] = src
     for name in vhdl:
       if sources[name].psl:
         continue
@@ -435,8 +688,19 @@ def entries(top, order):
       files = companions(name, sources,
                          order.get(dirpath.replace(os.sep, '/'), []),
                          have) + [name]
-      files += verilog
-      yield dirpath.replace(os.sep, '/'), name, files
+      maps = set()
+      kept = []
+      for f in files:
+        path = os.path.normpath(os.path.join(dirpath, f))
+        if external and path in external.files:
+          maps.add(external.files[path][1])  # the map compiles it
+          continue
+        if path in mapped:
+          maps |= mapped[path]
+        kept.append(f)
+      maps = sorted(os.path.relpath(m, dirpath).replace(os.sep, '/')
+                    for m in maps)
+      yield dirpath.replace(os.sep, '/'), name, kept + verilog, maps
 
 
 def main():
@@ -444,12 +708,20 @@ def main():
   parser.add_argument('dirs', nargs='+')
   parser.add_argument('--batch', default='batch.txt')
   parser.add_argument('--order', default='order.txt')
+  parser.add_argument('--libraries', default='libraries.txt')
+  parser.add_argument('--vhdl-libs', metavar='DIR', default=os.path.relpath(
+      os.path.join(os.path.dirname(os.path.abspath(__file__)), '..',
+                   'third_party', 'tests', 'VhdlLibs')),
+                      help='the copies of the libraries the suites do not '
+                      'ship (default: third_party/tests/VhdlLibs)')
   parser.add_argument('--testsuite', metavar='DIR',
                       help='the upstream testsuite directory: write the '
-                      'order file from its testsuite.sh scripts')
+                      'order and libraries files from its testsuite.sh '
+                      'scripts')
   args = parser.parse_args()
   if args.testsuite:
     lines = []
+    lib_lines = []
     for top in args.dirs:
       for dirpath, dirnames, filenames in os.walk(top):
         dirnames.sort()
@@ -457,7 +729,17 @@ def main():
         script = os.path.join(args.testsuite, rel, 'testsuite.sh')
         vhdl = {n for n in filenames
                 if os.path.splitext(n)[1].lower() in VHDL}
-        if not vhdl or not os.path.exists(script):
+        if not os.path.exists(script):
+          continue
+        below = {os.path.relpath(os.path.join(d, n), dirpath)
+                 .replace(os.sep, '/')
+                 for d, _, fs in os.walk(dirpath) for n in fs
+                 if os.path.splitext(n)[1].lower() in VHDL}
+        libs = script_libraries(script, below)
+        if libs:
+          lib_lines.append(rel + ': ' + ' '.join(
+              f'{libs[f]}={f}' for f in sorted(libs)))
+        if not vhdl:
           continue
         groups = script_order(script, vhdl)
         if groups:
@@ -465,12 +747,37 @@ def main():
     with open(args.order, 'w', newline='\n') as out:
       out.write('\n'.join(lines) + '\n')
     print(f'{args.order}: {len(lines)} directories')
+    if lib_lines:
+      with open(args.libraries, 'w', newline='\n') as out:
+        out.write('\n'.join(lib_lines) + '\n')
+      print(f'{args.libraries}: {len(lib_lines)} directories')
+    elif os.path.exists(args.libraries):
+      os.remove(args.libraries)
   order = read_order(args.order)
+  libraries = {d: f for d, f in read_libraries(args.libraries).items()
+               if any(d == t or d.startswith(t.rstrip('/') + '/')
+                      for t in args.dirs)}
+  # The maps of the tests, beside them; a test that no longer has one
+  # loses its map.
+  maps = {map_of(d, lib) for d, files in libraries.items()
+          for lib in files.values()}
+  for top in args.dirs:
+    for n in os.listdir(top):
+      if n.endswith('.map') and os.path.join(top, n) not in maps:
+        os.remove(os.path.join(top, n))
+  for scriptdir, files in sorted(libraries.items()):
+    for library in sorted(set(files.values())):
+      write_map(map_of(scriptdir, library),
+                {os.path.join(scriptdir, f): lib for f, lib in files.items()
+                 if lib == library})
+  external = ExternalLibraries(args.vhdl_libs)
   count = 0
   with open(args.batch, 'w', newline='\n') as out:
     for top in args.dirs:
-      for dirpath, name, files in entries(top, order):
-        out.write(f'-cd {dirpath} {OPTIONS} {" ".join(files)}'
+      for dirpath, name, files, maps in entries(top, order, libraries,
+                                                external):
+        options = OPTIONS + ''.join(f' -map {m}' for m in maps)
+        out.write(f'-cd {dirpath} {options} {" ".join(files)}'
                   f' -l {name}.log\n')
         count += 1
   print(f'{args.batch}: {count} entries')

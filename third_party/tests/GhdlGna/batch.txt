@@ -173,27 +173,26 @@
 -cd gna/bug018 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
 -cd gna/bug019 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/bug019 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
--cd gna/bug019/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm utils.vhdl ../../tb/common/my_config_ML505.vhdl components.vhdl -l components.vhdl.log
--cd gna/bug019/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../tb/common/my_config_ML505.vhdl ../../tb/common/my_project.vhdl utils.vhdl config.vhdl -l config.vhdl.log
--cd gna/bug019/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm strings.vhdl config.vhdl utils.vhdl ../../tb/common/my_config_ML505.vhdl ../../tb/common/my_project.vhdl debug.vhdl -l debug.vhdl.log
--cd gna/bug019/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../tb/common/my_project.vhdl fileio.vhdl -l fileio.vhdl.log
--cd gna/bug019/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm config.vhdl strings.vhdl utils.vhdl ../../tb/common/my_config_ML505.vhdl ../../tb/common/my_project.vhdl physical.vhdl -l physical.vhdl.log
--cd gna/bug019/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm config.vhdl utils.vhdl ../../tb/common/my_config_ML505.vhdl ../../tb/common/my_project.vhdl strings.vhdl -l strings.vhdl.log
--cd gna/bug019/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../tb/common/my_config_ML505.vhdl utils.vhdl -l utils.vhdl.log
--cd gna/bug019/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm strings.vhdl utils.vhdl config.vhdl ../../tb/common/my_config_ML505.vhdl ../../tb/common/my_project.vhdl vectors.vhdl -l vectors.vhdl.log
--cd gna/bug019/PoC/src/io/uart -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../common/physical.vhdl uart_bclk.vhdl uart_fifo.vhdl uart_rx.vhdl uart_tx.vhdl ../../common/utils.vhdl ../../common/config.vhdl ../../common/strings.vhdl ../../common/components.vhdl ../../common/vectors.vhdl ../../../tb/common/my_config_ML505.vhdl ../../../tb/common/my_project.vhdl uart.pkg.vhdl -l uart.pkg.vhdl.log
--cd gna/bug019/PoC/src/io/uart -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../common/components.vhdl ../../common/physical.vhdl ../../common/strings.vhdl uart.pkg.vhdl ../../common/utils.vhdl ../../common/config.vhdl uart_fifo.vhdl uart_rx.vhdl uart_tx.vhdl ../../../tb/common/my_config_ML505.vhdl ../../../tb/common/my_project.vhdl ../../common/vectors.vhdl uart_bclk.vhdl -l uart_bclk.vhdl.log
--cd gna/bug019/PoC/src/io/uart -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../common/components.vhdl ../../common/physical.vhdl uart.pkg.vhdl uart_bclk.vhdl uart_rx.vhdl uart_tx.vhdl ../../common/vectors.vhdl ../../common/utils.vhdl ../../common/config.vhdl ../../common/strings.vhdl ../../../tb/common/my_config_ML505.vhdl ../../../tb/common/my_project.vhdl uart_fifo.vhdl -l uart_fifo.vhdl.log
--cd gna/bug019/PoC/src/io/uart -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../common/components.vhdl ../../common/utils.vhdl ../../../tb/common/my_config_ML505.vhdl uart_rx.vhdl -l uart_rx.vhdl.log
--cd gna/bug019/PoC/src/io/uart -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../common/components.vhdl ../../common/utils.vhdl ../../../tb/common/my_config_ML505.vhdl uart_tx.vhdl -l uart_tx.vhdl.log
--cd gna/bug019/PoC/tb/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../src/common/config.vhdl simulation.v08.vhdl ../../src/common/utils.vhdl my_config_ML505.vhdl my_project.vhdl ../../src/common/physical.vhdl ../../src/common/strings.vhdl ../../src/common/vectors.vhdl config_tb.vhdl -l config_tb.vhdl.log
--cd gna/bug019/PoC/tb/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm my_config_ML505.vhdl -l my_config_ML505.vhdl.log
+-cd gna/bug019/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../bug019.poc.map -map ../../../../bug019.test.map utils.vhdl ../../tb/common/my_config_ML505.vhdl components.vhdl -l components.vhdl.log
+-cd gna/bug019/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../bug019.poc.map -map ../../../../bug019.test.map ../../tb/common/my_config_ML505.vhdl ../../tb/common/my_project.vhdl utils.vhdl config.vhdl -l config.vhdl.log
+-cd gna/bug019/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../bug019.poc.map -map ../../../../bug019.test.map strings.vhdl config.vhdl utils.vhdl ../../tb/common/my_config_ML505.vhdl ../../tb/common/my_project.vhdl debug.vhdl -l debug.vhdl.log
+-cd gna/bug019/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../bug019.poc.map -map ../../../../bug019.test.map ../../tb/common/my_project.vhdl fileio.vhdl -l fileio.vhdl.log
+-cd gna/bug019/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../bug019.poc.map -map ../../../../bug019.test.map config.vhdl strings.vhdl utils.vhdl ../../tb/common/my_config_ML505.vhdl ../../tb/common/my_project.vhdl physical.vhdl -l physical.vhdl.log
+-cd gna/bug019/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../bug019.poc.map -map ../../../../bug019.test.map config.vhdl utils.vhdl ../../tb/common/my_config_ML505.vhdl ../../tb/common/my_project.vhdl strings.vhdl -l strings.vhdl.log
+-cd gna/bug019/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../bug019.poc.map -map ../../../../bug019.test.map ../../tb/common/my_config_ML505.vhdl utils.vhdl -l utils.vhdl.log
+-cd gna/bug019/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../bug019.poc.map -map ../../../../bug019.test.map strings.vhdl utils.vhdl config.vhdl ../../tb/common/my_config_ML505.vhdl ../../tb/common/my_project.vhdl vectors.vhdl -l vectors.vhdl.log
+-cd gna/bug019/PoC/src/io/uart -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../../bug019.poc.map -map ../../../../../bug019.test.map ../../common/physical.vhdl uart_bclk.vhdl uart_rx.vhdl uart_tx.vhdl ../../common/utils.vhdl ../../common/config.vhdl ../../common/strings.vhdl ../../common/components.vhdl ../../../tb/common/my_config_ML505.vhdl ../../../tb/common/my_project.vhdl uart.pkg.vhdl -l uart.pkg.vhdl.log
+-cd gna/bug019/PoC/src/io/uart -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../../bug019.poc.map -map ../../../../../bug019.test.map ../../common/components.vhdl ../../common/physical.vhdl ../../common/strings.vhdl uart.pkg.vhdl ../../common/utils.vhdl ../../common/config.vhdl uart_rx.vhdl uart_tx.vhdl ../../../tb/common/my_config_ML505.vhdl ../../../tb/common/my_project.vhdl uart_bclk.vhdl -l uart_bclk.vhdl.log
+-cd gna/bug019/PoC/src/io/uart -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../../bug019.poc.map -map ../../../../../bug019.test.map ../../common/components.vhdl ../../common/utils.vhdl ../../../tb/common/my_config_ML505.vhdl uart_rx.vhdl -l uart_rx.vhdl.log
+-cd gna/bug019/PoC/src/io/uart -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../../bug019.poc.map -map ../../../../../bug019.test.map ../../common/components.vhdl ../../common/utils.vhdl ../../../tb/common/my_config_ML505.vhdl uart_tx.vhdl -l uart_tx.vhdl.log
+-cd gna/bug019/PoC/tb/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../bug019.poc.map -map ../../../../bug019.test.map ../../src/common/config.vhdl simulation.v08.vhdl ../../src/common/utils.vhdl my_config_ML505.vhdl my_project.vhdl ../../src/common/physical.vhdl ../../src/common/strings.vhdl ../../src/common/vectors.vhdl config_tb.vhdl -l config_tb.vhdl.log
+-cd gna/bug019/PoC/tb/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../bug019.poc.map -map ../../../../bug019.test.map my_config_ML505.vhdl -l my_config_ML505.vhdl.log
 -cd gna/bug019/PoC/tb/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm my_config_ML605.vhdl -l my_config_ML605.vhdl.log
--cd gna/bug019/PoC/tb/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm my_project.vhdl -l my_project.vhdl.log
--cd gna/bug019/PoC/tb/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../src/common/physical.vhdl ../../src/common/strings.vhdl ../../src/common/vectors.vhdl ../../src/common/config.vhdl ../../src/common/utils.vhdl my_config_ML505.vhdl my_project.vhdl simulation.v08.vhdl -l simulation.v08.vhdl.log
--cd gna/bug019/PoC/tb/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../src/common/physical.vhdl ../../src/common/strings.vhdl ../../src/common/vectors.vhdl ../../src/common/config.vhdl ../../src/common/utils.vhdl my_config_ML505.vhdl my_project.vhdl simulation.v93.vhdl -l simulation.v93.vhdl.log
--cd gna/bug019/PoC/tb/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../src/common/config.vhdl simulation.v08.vhdl ../../src/common/strings.vhdl ../../src/common/utils.vhdl my_config_ML505.vhdl my_project.vhdl ../../src/common/physical.vhdl ../../src/common/vectors.vhdl strings_tb.vhdl -l strings_tb.vhdl.log
--cd gna/bug019/PoC/tb/io/uart -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../../src/common/physical.vhdl ../../common/simulation.v08.vhdl ../../../src/common/strings.vhdl ../../../src/io/uart/uart.pkg.vhdl ../../../src/io/uart/uart_bclk.vhdl ../../../src/io/uart/uart_rx.vhdl ../../../src/common/utils.vhdl ../../../src/common/vectors.vhdl ../../../src/common/config.vhdl ../../../src/io/uart/uart_fifo.vhdl ../../../src/io/uart/uart_tx.vhdl ../../../src/common/components.vhdl ../../common/my_config_ML505.vhdl ../../common/my_project.vhdl uart_rx_tb.vhdl -l uart_rx_tb.vhdl.log
+-cd gna/bug019/PoC/tb/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../bug019.poc.map -map ../../../../bug019.test.map my_project.vhdl -l my_project.vhdl.log
+-cd gna/bug019/PoC/tb/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../bug019.poc.map -map ../../../../bug019.test.map ../../src/common/physical.vhdl ../../src/common/strings.vhdl ../../src/common/vectors.vhdl ../../src/common/config.vhdl ../../src/common/utils.vhdl my_config_ML505.vhdl my_project.vhdl simulation.v08.vhdl -l simulation.v08.vhdl.log
+-cd gna/bug019/PoC/tb/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../bug019.poc.map -map ../../../../bug019.test.map ../../src/common/physical.vhdl ../../src/common/strings.vhdl ../../src/common/vectors.vhdl ../../src/common/config.vhdl ../../src/common/utils.vhdl my_config_ML505.vhdl my_project.vhdl simulation.v93.vhdl -l simulation.v93.vhdl.log
+-cd gna/bug019/PoC/tb/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../bug019.poc.map -map ../../../../bug019.test.map ../../src/common/config.vhdl simulation.v08.vhdl ../../src/common/strings.vhdl ../../src/common/utils.vhdl my_config_ML505.vhdl my_project.vhdl ../../src/common/physical.vhdl ../../src/common/vectors.vhdl strings_tb.vhdl -l strings_tb.vhdl.log
+-cd gna/bug019/PoC/tb/io/uart -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../../bug019.poc.map -map ../../../../../bug019.test.map ../../../src/common/physical.vhdl ../../common/simulation.v08.vhdl ../../../src/common/strings.vhdl ../../../src/io/uart/uart.pkg.vhdl ../../../src/io/uart/uart_bclk.vhdl ../../../src/io/uart/uart_rx.vhdl ../../../src/common/utils.vhdl ../../../src/common/vectors.vhdl ../../../src/common/config.vhdl ../../../src/io/uart/uart_tx.vhdl ../../../src/common/components.vhdl ../../common/my_config_ML505.vhdl ../../common/my_project.vhdl uart_rx_tb.vhdl -l uart_rx_tb.vhdl.log
 -cd gna/bug02 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/bug02 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
 -cd gna/bug02 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro3.vhdl -l repro3.vhdl.log
@@ -227,33 +226,33 @@
 -cd gna/bug033 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm simple.vhdl -l simple.vhdl.log
 -cd gna/bug033 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm simple08.vhdl -l simple08.vhdl.log
 -cd gna/bug034 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
--cd gna/bug035 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm utils.vhdl my_config_ML505.vhdl arith_prng.vhdl -l arith_prng.vhdl.log
--cd gna/bug035 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm arith_prng.vhdl simulation.v93.vhdl strings.vhdl utils.vhdl vectors.vhdl physical.vhdl config.vhdl my_config_ML505.vhdl my_project.vhdl arith_prng_tb.vhdl -l arith_prng_tb.vhdl.log
--cd gna/bug035 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm my_config_ML505.vhdl my_project.vhdl utils.vhdl config.vhdl -l config.vhdl.log
--cd gna/bug035 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm my_config_ML505.vhdl -l my_config_ML505.vhdl.log
--cd gna/bug035 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm my_project.vhdl -l my_project.vhdl.log
--cd gna/bug035 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm config.vhdl strings.vhdl utils.vhdl my_config_ML505.vhdl my_project.vhdl physical.vhdl -l physical.vhdl.log
--cd gna/bug035 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm physical.vhdl strings.vhdl vectors.vhdl config.vhdl utils.vhdl my_config_ML505.vhdl my_project.vhdl simulation.v93.vhdl -l simulation.v93.vhdl.log
--cd gna/bug035 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm config.vhdl utils.vhdl my_config_ML505.vhdl my_project.vhdl strings.vhdl -l strings.vhdl.log
--cd gna/bug035 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm my_config_ML505.vhdl utils.vhdl -l utils.vhdl.log
--cd gna/bug035 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm strings.vhdl utils.vhdl config.vhdl my_config_ML505.vhdl my_project.vhdl vectors.vhdl -l vectors.vhdl.log
+-cd gna/bug035 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../bug035.poc.map utils.vhdl my_config_ML505.vhdl arith_prng.vhdl -l arith_prng.vhdl.log
+-cd gna/bug035 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../bug035.poc.map arith_prng.vhdl simulation.v93.vhdl strings.vhdl utils.vhdl vectors.vhdl physical.vhdl config.vhdl my_config_ML505.vhdl my_project.vhdl arith_prng_tb.vhdl -l arith_prng_tb.vhdl.log
+-cd gna/bug035 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../bug035.poc.map my_config_ML505.vhdl my_project.vhdl utils.vhdl config.vhdl -l config.vhdl.log
+-cd gna/bug035 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../bug035.poc.map my_config_ML505.vhdl -l my_config_ML505.vhdl.log
+-cd gna/bug035 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../bug035.poc.map my_project.vhdl -l my_project.vhdl.log
+-cd gna/bug035 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../bug035.poc.map config.vhdl strings.vhdl utils.vhdl my_config_ML505.vhdl my_project.vhdl physical.vhdl -l physical.vhdl.log
+-cd gna/bug035 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../bug035.poc.map physical.vhdl strings.vhdl vectors.vhdl config.vhdl utils.vhdl my_config_ML505.vhdl my_project.vhdl simulation.v93.vhdl -l simulation.v93.vhdl.log
+-cd gna/bug035 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../bug035.poc.map config.vhdl utils.vhdl my_config_ML505.vhdl my_project.vhdl strings.vhdl -l strings.vhdl.log
+-cd gna/bug035 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../bug035.poc.map my_config_ML505.vhdl utils.vhdl -l utils.vhdl.log
+-cd gna/bug035 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../bug035.poc.map strings.vhdl utils.vhdl config.vhdl my_config_ML505.vhdl my_project.vhdl vectors.vhdl -l vectors.vhdl.log
 -cd gna/bug036 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm phys.vhdl -l phys.vhdl.log
 -cd gna/bug036 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm phys2.vhdl -l phys2.vhdl.log
--cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm arith_addw.vhdl utils.vhdl my_config_ML505.vhdl arith.pkg.vhdl -l arith.pkg.vhdl.log
--cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm arith.pkg.vhdl utils.vhdl my_config_ML505.vhdl arith_addw.vhdl -l arith_addw.vhdl.log
--cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm arith.pkg.vhdl arith_addw.vhdl physical.vhdl sim_global.v08.vhdl sim_types.vhdl sim_simulation.v08.vhdl strings.vhdl utils.vhdl config.vhdl sim_protected.v08.vhdl vectors.vhdl my_config_ML505.vhdl my_project.vhdl arith_addw_tb.vhdl -l arith_addw_tb.vhdl.log
--cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm my_config_ML505.vhdl my_project.vhdl utils.vhdl config.vhdl -l config.vhdl.log
--cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm my_config_ML505.vhdl -l my_config_ML505.vhdl.log
--cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm my_project.vhdl -l my_project.vhdl.log
--cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm config.vhdl strings.vhdl utils.vhdl my_config_ML505.vhdl my_project.vhdl physical.vhdl -l physical.vhdl.log
+-cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../bug037.poc.map arith_addw.vhdl utils.vhdl my_config_ML505.vhdl arith.pkg.vhdl -l arith.pkg.vhdl.log
+-cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../bug037.poc.map arith.pkg.vhdl utils.vhdl my_config_ML505.vhdl arith_addw.vhdl -l arith_addw.vhdl.log
+-cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../bug037.poc.map arith.pkg.vhdl arith_addw.vhdl physical.vhdl sim_global.v08.vhdl sim_types.vhdl sim_simulation.v08.vhdl strings.vhdl utils.vhdl config.vhdl sim_protected.v08.vhdl vectors.vhdl my_config_ML505.vhdl my_project.vhdl arith_addw_tb.vhdl -l arith_addw_tb.vhdl.log
+-cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../bug037.poc.map my_config_ML505.vhdl my_project.vhdl utils.vhdl config.vhdl -l config.vhdl.log
+-cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../bug037.poc.map my_config_ML505.vhdl -l my_config_ML505.vhdl.log
+-cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../bug037.poc.map my_project.vhdl -l my_project.vhdl.log
+-cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../bug037.poc.map config.vhdl strings.vhdl utils.vhdl my_config_ML505.vhdl my_project.vhdl physical.vhdl -l physical.vhdl.log
 -cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
--cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sim_protected.v08.vhdl physical.vhdl sim_types.vhdl strings.vhdl utils.vhdl vectors.vhdl config.vhdl my_config_ML505.vhdl my_project.vhdl sim_global.v08.vhdl -l sim_global.v08.vhdl.log
--cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm physical.vhdl sim_types.vhdl strings.vhdl utils.vhdl vectors.vhdl config.vhdl my_config_ML505.vhdl my_project.vhdl sim_protected.v08.vhdl -l sim_protected.v08.vhdl.log
--cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm physical.vhdl sim_global.v08.vhdl sim_protected.v08.vhdl sim_types.vhdl utils.vhdl vectors.vhdl config.vhdl strings.vhdl my_config_ML505.vhdl my_project.vhdl sim_simulation.v08.vhdl -l sim_simulation.v08.vhdl.log
--cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vectors.vhdl strings.vhdl utils.vhdl config.vhdl my_config_ML505.vhdl my_project.vhdl sim_types.vhdl -l sim_types.vhdl.log
--cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm config.vhdl utils.vhdl my_config_ML505.vhdl my_project.vhdl strings.vhdl -l strings.vhdl.log
--cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm my_config_ML505.vhdl utils.vhdl -l utils.vhdl.log
--cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm strings.vhdl utils.vhdl config.vhdl my_config_ML505.vhdl my_project.vhdl vectors.vhdl -l vectors.vhdl.log
+-cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../bug037.poc.map sim_protected.v08.vhdl physical.vhdl sim_types.vhdl strings.vhdl utils.vhdl vectors.vhdl config.vhdl my_config_ML505.vhdl my_project.vhdl sim_global.v08.vhdl -l sim_global.v08.vhdl.log
+-cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../bug037.poc.map physical.vhdl sim_types.vhdl strings.vhdl utils.vhdl vectors.vhdl config.vhdl my_config_ML505.vhdl my_project.vhdl sim_protected.v08.vhdl -l sim_protected.v08.vhdl.log
+-cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../bug037.poc.map physical.vhdl sim_global.v08.vhdl sim_protected.v08.vhdl sim_types.vhdl utils.vhdl vectors.vhdl config.vhdl strings.vhdl my_config_ML505.vhdl my_project.vhdl sim_simulation.v08.vhdl -l sim_simulation.v08.vhdl.log
+-cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../bug037.poc.map vectors.vhdl strings.vhdl utils.vhdl config.vhdl my_config_ML505.vhdl my_project.vhdl sim_types.vhdl -l sim_types.vhdl.log
+-cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../bug037.poc.map config.vhdl utils.vhdl my_config_ML505.vhdl my_project.vhdl strings.vhdl -l strings.vhdl.log
+-cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../bug037.poc.map my_config_ML505.vhdl utils.vhdl -l utils.vhdl.log
+-cd gna/bug037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../bug037.poc.map strings.vhdl utils.vhdl config.vhdl my_config_ML505.vhdl my_project.vhdl vectors.vhdl -l vectors.vhdl.log
 -cd gna/bug039 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/bug04 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm std_logic_warning.vhdl -l std_logic_warning.vhdl.log
 -cd gna/bug04 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
@@ -361,8 +360,8 @@
 -cd gna/bug040 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sub_219.vhd -l sub_219.vhd.log
 -cd gna/bug040 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sub_220.vhd -l sub_220.vhd.log
 -cd gna/bug040 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sub_221.vhd -l sub_221.vhd.log
--cd gna/bug040 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top.vhd add_200.vhd add_201.vhd add_202.vhd add_203.vhd add_204.vhd bit_set_mask.vhd cmp_775.vhd cmp_779.vhd cmp_780.vhd cmp_787.vhd cmp_788.vhd cmp_790.vhd cmp_791.vhd cmp_792.vhd cmp_793.vhd cmp_794.vhd cmp_799.vhd cmp_800.vhd cmp_804.vhd cmp_846.vhd cmp_847.vhd cmp_848.vhd cmp_849.vhd cmp_850.vhd cmp_851.vhd cmp_852.vhd cmp_855.vhd cmp_861.vhd cmp_863.vhd cmp_865.vhd cmp_868.vhd cmp_869.vhd cmp_871.vhd cmp_873.vhd cmp_877.vhd cmp_878.vhd cmp_879.vhd cmp_880.vhd cmp_882.vhd cmp_885.vhd cmp_887.vhd cmp_962.vhd cmp_964.vhd cmp_971.vhd cmp_972.vhd cmp_973.vhd cmp_974.vhd tb.vhd -l tb.vhd.log
--cd gna/bug040 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm add_200.vhd add_201.vhd add_202.vhd add_203.vhd add_204.vhd bit_set_mask.vhd cmp_775.vhd cmp_779.vhd cmp_780.vhd cmp_787.vhd cmp_788.vhd cmp_790.vhd cmp_791.vhd cmp_792.vhd cmp_793.vhd cmp_794.vhd cmp_799.vhd cmp_800.vhd cmp_804.vhd cmp_846.vhd cmp_847.vhd cmp_848.vhd cmp_849.vhd cmp_850.vhd cmp_851.vhd cmp_852.vhd cmp_855.vhd cmp_861.vhd cmp_863.vhd cmp_865.vhd cmp_868.vhd cmp_869.vhd cmp_871.vhd cmp_873.vhd cmp_877.vhd cmp_878.vhd cmp_879.vhd cmp_880.vhd cmp_882.vhd cmp_885.vhd cmp_887.vhd cmp_962.vhd cmp_964.vhd cmp_971.vhd cmp_972.vhd cmp_973.vhd cmp_974.vhd cmp_975.vhd top.vhd -l top.vhd.log
+-cd gna/bug040 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top.vhd add_200.vhd add_201.vhd add_202.vhd add_203.vhd add_204.vhd bit_set_mask.vhd cmp_775.vhd cmp_779.vhd cmp_780.vhd cmp_787.vhd cmp_788.vhd cmp_790.vhd cmp_791.vhd cmp_792.vhd cmp_793.vhd cmp_794.vhd cmp_799.vhd cmp_800.vhd cmp_804.vhd cmp_846.vhd cmp_847.vhd cmp_848.vhd cmp_849.vhd cmp_850.vhd cmp_851.vhd cmp_852.vhd cmp_855.vhd cmp_861.vhd cmp_863.vhd cmp_865.vhd cmp_868.vhd cmp_869.vhd cmp_871.vhd cmp_873.vhd cmp_877.vhd cmp_878.vhd cmp_879.vhd cmp_880.vhd cmp_882.vhd cmp_885.vhd cmp_887.vhd cmp_962.vhd cmp_964.vhd cmp_971.vhd cmp_972.vhd cmp_973.vhd cmp_974.vhd cmp_975.vhd cmp_977.vhd cmp_978.vhd cmp_979.vhd cmp_985.vhd extend_mask.vhd fsm_224.vhd huff_make_dhuff_tb_ac_huffcode.vhd huff_make_dhuff_tb_ac_huffsize.vhd huff_make_dhuff_tb_dc_huffcode.vhd huff_make_dhuff_tb_dc_huffsize.vhd huffbuff.vhd idctbuff.vhd izigzag_index.vhd jpegfilebuf.vhd lmask.vhd mul_209.vhd mul_210.vhd mul_213.vhd mul_214.vhd mul_215.vhd mul_216.vhd mul_222.vhd muxb_784.vhd outdata_comp_buf.vhd outdata_comp_hpos.vhd outdata_comp_vpos.vhd p_jinfo_ac_dhuff_tbl_maxcode.vhd p_jinfo_ac_dhuff_tbl_mincode.vhd p_jinfo_ac_dhuff_tbl_ml.vhd p_jinfo_ac_dhuff_tbl_valptr.vhd p_jinfo_ac_xhuff_tbl_bits.vhd p_jinfo_ac_xhuff_tbl_huffval.vhd p_jinfo_comps_info_dc_tbl_no.vhd p_jinfo_comps_info_h_samp_factor.vhd p_jinfo_comps_info_id.vhd p_jinfo_comps_info_quant_tbl_no.vhd p_jinfo_dc_dhuff_tbl_maxcode.vhd p_jinfo_dc_dhuff_tbl_mincode.vhd p_jinfo_dc_dhuff_tbl_ml.vhd p_jinfo_dc_dhuff_tbl_valptr.vhd p_jinfo_dc_xhuff_tbl_bits.vhd p_jinfo_dc_xhuff_tbl_huffval.vhd p_jinfo_quant_tbl_quantval.vhd quantbuff.vhd rgb_buf.vhd shl_211.vhd shr_212.vhd sub_205.vhd sub_206.vhd sub_207.vhd sub_208.vhd sub_217.vhd sub_218.vhd sub_219.vhd sub_220.vhd sub_221.vhd zigzag_index.vhd tb.vhd -l tb.vhd.log
+-cd gna/bug040 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm add_200.vhd add_201.vhd add_202.vhd add_203.vhd add_204.vhd bit_set_mask.vhd cmp_775.vhd cmp_779.vhd cmp_780.vhd cmp_787.vhd cmp_788.vhd cmp_790.vhd cmp_791.vhd cmp_792.vhd cmp_793.vhd cmp_794.vhd cmp_799.vhd cmp_800.vhd cmp_804.vhd cmp_846.vhd cmp_847.vhd cmp_848.vhd cmp_849.vhd cmp_850.vhd cmp_851.vhd cmp_852.vhd cmp_855.vhd cmp_861.vhd cmp_863.vhd cmp_865.vhd cmp_868.vhd cmp_869.vhd cmp_871.vhd cmp_873.vhd cmp_877.vhd cmp_878.vhd cmp_879.vhd cmp_880.vhd cmp_882.vhd cmp_885.vhd cmp_887.vhd cmp_962.vhd cmp_964.vhd cmp_971.vhd cmp_972.vhd cmp_973.vhd cmp_974.vhd cmp_975.vhd cmp_977.vhd cmp_978.vhd cmp_979.vhd cmp_985.vhd extend_mask.vhd fsm_224.vhd huff_make_dhuff_tb_ac_huffcode.vhd huff_make_dhuff_tb_ac_huffsize.vhd huff_make_dhuff_tb_dc_huffcode.vhd huff_make_dhuff_tb_dc_huffsize.vhd huffbuff.vhd idctbuff.vhd izigzag_index.vhd jpegfilebuf.vhd lmask.vhd mul_209.vhd mul_210.vhd mul_213.vhd mul_214.vhd mul_215.vhd mul_216.vhd mul_222.vhd muxb_784.vhd outdata_comp_buf.vhd outdata_comp_hpos.vhd outdata_comp_vpos.vhd p_jinfo_ac_dhuff_tbl_maxcode.vhd p_jinfo_ac_dhuff_tbl_mincode.vhd p_jinfo_ac_dhuff_tbl_ml.vhd p_jinfo_ac_dhuff_tbl_valptr.vhd p_jinfo_ac_xhuff_tbl_bits.vhd p_jinfo_ac_xhuff_tbl_huffval.vhd p_jinfo_comps_info_dc_tbl_no.vhd p_jinfo_comps_info_h_samp_factor.vhd p_jinfo_comps_info_id.vhd p_jinfo_comps_info_quant_tbl_no.vhd p_jinfo_dc_dhuff_tbl_maxcode.vhd p_jinfo_dc_dhuff_tbl_mincode.vhd p_jinfo_dc_dhuff_tbl_ml.vhd p_jinfo_dc_dhuff_tbl_valptr.vhd p_jinfo_dc_xhuff_tbl_bits.vhd p_jinfo_dc_xhuff_tbl_huffval.vhd p_jinfo_quant_tbl_quantval.vhd quantbuff.vhd rgb_buf.vhd shl_211.vhd shr_212.vhd sub_205.vhd sub_206.vhd sub_207.vhd sub_208.vhd sub_217.vhd sub_218.vhd sub_219.vhd sub_220.vhd sub_221.vhd zigzag_index.vhd top.vhd -l top.vhd.log
 -cd gna/bug040 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm zigzag_index.vhd -l zigzag_index.vhd.log
 -cd gna/bug041 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm foo.vhdl -l foo.vhdl.log
 -cd gna/bug042 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm centerconfig.vhdl -l centerconfig.vhdl.log
@@ -739,9 +738,9 @@
 -cd gna/issue1361 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
 -cd gna/issue1361 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro3.vhdl -l repro3.vhdl.log
 -cd gna/issue1361 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro3err.vhdl -l repro3err.vhdl.log
--cd gna/issue1362 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm liba.vhdl libb.vhdl ent.vhdl -l ent.vhdl.log
--cd gna/issue1362 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm liba.vhdl -l liba.vhdl.log
--cd gna/issue1362 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm libb.vhdl -l libb.vhdl.log
+-cd gna/issue1362 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue1362.liba.map -map ../issue1362.libb.map liba.vhdl libb.vhdl ent.vhdl -l ent.vhdl.log
+-cd gna/issue1362 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue1362.liba.map -map ../issue1362.libb.map liba.vhdl -l liba.vhdl.log
+-cd gna/issue1362 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue1362.liba.map -map ../issue1362.libb.map libb.vhdl -l libb.vhdl.log
 -cd gna/issue1364 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe_aggr.vhdl -l mwe_aggr.vhdl.log
 -cd gna/issue1364 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe_case.vhdl -l mwe_case.vhdl.log
 -cd gna/issue1370 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm case16.vhdl -l case16.vhdl.log
@@ -833,7 +832,7 @@
 -cd gna/issue1455 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg0.vhdl pkg1.vhdl pkg2.vhdl pkg3.vhdl pkg5.vhdl tb.vhdl -l tb.vhdl.log
 -cd gna/issue1455 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg1.vhdl tb1.vhdl -l tb1.vhdl.log
 -cd gna/issue1456 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
--cd gna/issue1461 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe.vhdl -l mwe.vhdl.log
+-cd gna/issue1461 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue1461.mwe.map mwe.vhdl -l mwe.vhdl.log
 -cd gna/issue1469 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
 -cd gna/issue1469 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent1.vhdl -l ent1.vhdl.log
 -cd gna/issue147 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm simple.vhdl -l simple.vhdl.log
@@ -956,15 +955,15 @@
 -cd gna/issue1715 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe-repro.vhdl -l mwe-repro.vhdl.log
 -cd gna/issue1715 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe.vhdl -l mwe.vhdl.log
 -cd gna/issue1717 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm package.vhdl -l package.vhdl.log
--cd gna/issue1718 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
+-cd gna/issue1718 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue1718.my_lib.map ent.vhdl -l ent.vhdl.log
 -cd gna/issue1723 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm my_pkg.vhdl -l my_pkg.vhdl.log
 -cd gna/issue1723 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/issue1724 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm const_test.vhdl -l const_test.vhdl.log
 -cd gna/issue1726 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm orig.vhdl -l orig.vhdl.log
 -cd gna/issue1726 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/issue1727 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
--cd gna/issue1736 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm fifo.vhdl ent.vhdl -l ent.vhdl.log
--cd gna/issue1736 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm fifo.vhdl -l fifo.vhdl.log
+-cd gna/issue1736 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue1736.mylib.map fifo.vhdl ent.vhdl -l ent.vhdl.log
+-cd gna/issue1736 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue1736.mylib.map fifo.vhdl -l fifo.vhdl.log
 -cd gna/issue1751 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
 -cd gna/issue1757 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm testm.vhdl -l testm.vhdl.log
 -cd gna/issue1759 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
@@ -1043,7 +1042,7 @@
 -cd gna/issue1913 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm i2c_tb.vhdl -l i2c_tb.vhdl.log
 -cd gna/issue1914 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm delayline.vhdl -l delayline.vhdl.log
 -cd gna/issue1914 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm delayline1d.vhdl -l delayline1d.vhdl.log
--cd gna/issue1914 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm delayline.vhdl tb_delayline-orig.vhdl -l tb_delayline-orig.vhdl.log
+-cd gna/issue1914 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/vunit/vunit.map delayline.vhdl tb_delayline-orig.vhdl -l tb_delayline-orig.vhdl.log
 -cd gna/issue1914 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm delayline.vhdl tb_delayline.vhdl -l tb_delayline.vhdl.log
 -cd gna/issue1914 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm delayline1d.vhdl tb_delayline1d.vhdl -l tb_delayline1d.vhdl.log
 -cd gna/issue1918 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test_pkg.vhd -l test_pkg.vhd.log
@@ -1065,39 +1064,39 @@
 -cd gna/issue1957 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test_pkg.vhd -l test_pkg.vhd.log
 -cd gna/issue1965 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bar_sim.vhdl -l bar_sim.vhdl.log
 -cd gna/issue1979 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
--cd gna/issue1980 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm NamePkg.vhd OsvvmGlobalPkg.vhd TextUtilPkg.vhd AlertLogPkg.vhd -l AlertLogPkg.vhd.log
--cd gna/issue1980 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm NamePkg.vhd -l NamePkg.vhd.log
--cd gna/issue1980 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm NamePkg.vhd OsvvmGlobalPkg.vhd -l OsvvmGlobalPkg.vhd.log
--cd gna/issue1980 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm TextUtilPkg.vhd -l TextUtilPkg.vhd.log
--cd gna/issue1980 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm AlertLogPkg.vhd NamePkg.vhd OsvvmGlobalPkg.vhd TextUtilPkg.vhd repro.vhdl -l repro.vhdl.log
+-cd gna/issue1980 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue1980.osvvm.map NamePkg.vhd OsvvmGlobalPkg.vhd TextUtilPkg.vhd AlertLogPkg.vhd -l AlertLogPkg.vhd.log
+-cd gna/issue1980 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue1980.osvvm.map NamePkg.vhd -l NamePkg.vhd.log
+-cd gna/issue1980 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue1980.osvvm.map NamePkg.vhd OsvvmGlobalPkg.vhd -l OsvvmGlobalPkg.vhd.log
+-cd gna/issue1980 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue1980.osvvm.map TextUtilPkg.vhd -l TextUtilPkg.vhd.log
+-cd gna/issue1980 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue1980.osvvm.map AlertLogPkg.vhd NamePkg.vhd OsvvmGlobalPkg.vhd TextUtilPkg.vhd repro.vhdl -l repro.vhdl.log
 -cd gna/issue199 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/issue1992 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug.vhdl -l bug.vhdl.log
 -cd gna/issue1994 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
 -cd gna/issue1999 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm t1_p.vhdl -l t1_p.vhdl.log
 -cd gna/issue1999 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm t2.vhdl -l t2.vhdl.log
 -cd gna/issue1999 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm t1_p.vhdl tc.vhdl -l tc.vhdl.log
--cd gna/issue2 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
--cd gna/issue2 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
--cd gna/issue2 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sortnet_BitonicSort.vhdl -l sortnet_BitonicSort.vhdl.log
--cd gna/issue2 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sortnet_BitonicSort.vhdl sortnet_BitonicSort_tb.vhdl -l sortnet_BitonicSort_tb.vhdl.log
--cd gna/issue2 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sortnet_OddEvenSort.vhdl -l sortnet_OddEvenSort.vhdl.log
--cd gna/issue2 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sortnet_OddEvenSort.vhdl sortnet_OddEvenSort_tb.vhdl -l sortnet_OddEvenSort_tb.vhdl.log
+-cd gna/issue2 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2.test.map repro.vhdl -l repro.vhdl.log
+-cd gna/issue2 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2.test.map repro2.vhdl -l repro2.vhdl.log
+-cd gna/issue2 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2.test.map sortnet_BitonicSort.vhdl -l sortnet_BitonicSort.vhdl.log
+-cd gna/issue2 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2.test.map sortnet_BitonicSort.vhdl sortnet_BitonicSort_tb.vhdl -l sortnet_BitonicSort_tb.vhdl.log
+-cd gna/issue2 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2.test.map sortnet_OddEvenSort.vhdl -l sortnet_OddEvenSort.vhdl.log
+-cd gna/issue2 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2.test.map sortnet_OddEvenSort.vhdl sortnet_OddEvenSort_tb.vhdl -l sortnet_OddEvenSort_tb.vhdl.log
 -cd gna/issue20 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm fp_write_read_issue.vhdl -l fp_write_read_issue.vhdl.log
 -cd gna/issue2006 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm filpkg.vhdl -l filpkg.vhdl.log
 -cd gna/issue2006 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mypkg.vhdl -l mypkg.vhdl.log
 -cd gna/issue201 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
--cd gna/issue202 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ScoreboardGenericPkg.vhd -l ScoreboardGenericPkg.vhd.log
--cd gna/issue202 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ScoreboardGenericPkg.vhd repro.vhdl -l repro.vhdl.log
--cd gna/issue202 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ScoreboardGenericPkg.vhd repro_err.vhdl -l repro_err.vhdl.log
+-cd gna/issue202 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue202.osvvm.map ScoreboardGenericPkg.vhd -l ScoreboardGenericPkg.vhd.log
+-cd gna/issue202 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue202.osvvm.map ScoreboardGenericPkg.vhd repro.vhdl -l repro.vhdl.log
+-cd gna/issue202 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue202.osvvm.map ScoreboardGenericPkg.vhd repro_err.vhdl -l repro_err.vhdl.log
 -cd gna/issue2026 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
 -cd gna/issue2026 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test_tb.vhdl -l test_tb.vhdl.log
--cd gna/issue2031 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm entity.vhdl -l entity.vhdl.log
--cd gna/issue2031 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm entity.vhdl testbench.vhdl -l testbench.vhdl.log
--cd gna/issue2038 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm generic_stack_pkg.vhdl -l generic_stack_pkg.vhdl.log
--cd gna/issue2038 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm symbol_stack_pkg.vhdl types_pkg.vhdl generic_stack_pkg.vhdl modulator.vhdl -l modulator.vhdl.log
--cd gna/issue2038 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm generic_stack_pkg.vhdl types_pkg.vhdl symbol_stack_pkg.vhdl -l symbol_stack_pkg.vhdl.log
--cd gna/issue2038 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm modulator.vhdl symbol_stack_pkg.vhdl types_pkg.vhdl generic_stack_pkg.vhdl testbench.vhdl -l testbench.vhdl.log
--cd gna/issue2038 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm types_pkg.vhdl -l types_pkg.vhdl.log
+-cd gna/issue2031 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2031.bugtests.map entity.vhdl -l entity.vhdl.log
+-cd gna/issue2031 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2031.bugtests.map entity.vhdl testbench.vhdl -l testbench.vhdl.log
+-cd gna/issue2038 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2038.modulation_lib.map generic_stack_pkg.vhdl -l generic_stack_pkg.vhdl.log
+-cd gna/issue2038 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2038.modulation_lib.map symbol_stack_pkg.vhdl types_pkg.vhdl generic_stack_pkg.vhdl modulator.vhdl -l modulator.vhdl.log
+-cd gna/issue2038 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2038.modulation_lib.map generic_stack_pkg.vhdl types_pkg.vhdl symbol_stack_pkg.vhdl -l symbol_stack_pkg.vhdl.log
+-cd gna/issue2038 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2038.modulation_lib.map modulator.vhdl symbol_stack_pkg.vhdl types_pkg.vhdl generic_stack_pkg.vhdl testbench.vhdl -l testbench.vhdl.log
+-cd gna/issue2038 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2038.modulation_lib.map types_pkg.vhdl -l types_pkg.vhdl.log
 -cd gna/issue204 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/issue2048 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm icache.vhdl -l icache.vhdl.log
 -cd gna/issue2048 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm icache2.vhdl -l icache2.vhdl.log
@@ -1338,13 +1337,13 @@
 -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
 -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro3.vhdl -l repro3.vhdl.log
 -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro4.vhdl -l repro4.vhdl.log
--cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb2.vhdl tb4.vhdl sram.vhdl -l sram.vhdl.log
+-cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map tb2.vhdl tb4.vhdl sram.vhdl -l sram.vhdl.log
 -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm taggr.vhdl -l taggr.vhdl.log
 -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm taggr2.vhdl -l taggr2.vhdl.log
--cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb2.vhdl tb4.vhdl tb.vhdl -l tb.vhdl.log
--cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb4.vhdl tb2.vhdl -l tb2.vhdl.log
+-cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map tb2.vhdl tb4.vhdl tb.vhdl -l tb.vhdl.log
+-cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map tb4.vhdl tb2.vhdl -l tb2.vhdl.log
 -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb3.vhdl -l tb3.vhdl.log
--cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb4.vhdl -l tb4.vhdl.log
+-cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map tb4.vhdl -l tb4.vhdl.log
 -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb5.vhdl -l tb5.vhdl.log
 -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb6.vhdl -l tb6.vhdl.log
 -cd gna/issue2171 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test1.vhdl -l test1.vhdl.log
@@ -1437,7 +1436,7 @@
 -cd gna/issue2326 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm generic_package.vhdl -l generic_package.vhdl.log
 -cd gna/issue233 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/issue233 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
--cd gna/issue2333 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm empty.vhdl -l empty.vhdl.log
+-cd gna/issue2333 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2333.bugtests.map empty.vhdl -l empty.vhdl.log
 -cd gna/issue2337 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2_tb.vhdl -l repro2_tb.vhdl.log
 -cd gna/issue2337 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro_tb.vhdl -l repro_tb.vhdl.log
 -cd gna/issue2344 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent1.vhdl -l ent1.vhdl.log
@@ -1457,9 +1456,9 @@
 -cd gna/issue2350 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test5.vhdl -l test5.vhdl.log
 -cd gna/issue2350 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test6.vhdl -l test6.vhdl.log
 -cd gna/issue2350 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test7.vhdl -l test7.vhdl.log
--cd gna/issue2353 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg_b.vhdl pkg_a.vhdl atest_tb.vhdl -l atest_tb.vhdl.log
+-cd gna/issue2353 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map pkg_b.vhdl pkg_a.vhdl atest_tb.vhdl -l atest_tb.vhdl.log
 -cd gna/issue2353 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg_a.vhdl -l pkg_a.vhdl.log
--cd gna/issue2353 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg_a.vhdl pkg_b.vhdl -l pkg_b.vhdl.log
+-cd gna/issue2353 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map pkg_a.vhdl pkg_b.vhdl -l pkg_b.vhdl.log
 -cd gna/issue2353 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
 -cd gna/issue2353 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
 -cd gna/issue2356 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
@@ -1550,8 +1549,8 @@
 -cd gna/issue2448 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm debouncer.vhdl -l debouncer.vhdl.log
 -cd gna/issue2448 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm debouncer.vhdl debouncer_no_vunit_not_ok_tb.vhdl -l debouncer_no_vunit_not_ok_tb.vhdl.log
 -cd gna/issue2448 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm debouncer.vhdl debouncer_no_vunit_tb.vhdl -l debouncer_no_vunit_tb.vhdl.log
--cd gna/issue2448 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm debouncer.vhdl debouncer_not_ok_tb.vhdl -l debouncer_not_ok_tb.vhdl.log
--cd gna/issue2448 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm debouncer.vhdl debouncer_tb.vhdl -l debouncer_tb.vhdl.log
+-cd gna/issue2448 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map -map ../../../VhdlLibs/vunit/vunit.map debouncer.vhdl debouncer_not_ok_tb.vhdl -l debouncer_not_ok_tb.vhdl.log
+-cd gna/issue2448 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map -map ../../../VhdlLibs/vunit/vunit.map debouncer.vhdl debouncer_tb.vhdl -l debouncer_tb.vhdl.log
 -cd gna/issue2452 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm foo.vhdl -l foo.vhdl.log
 -cd gna/issue2452 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm foo2.vhdl -l foo2.vhdl.log
 -cd gna/issue2452 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm foo3.vhdl -l foo3.vhdl.log
@@ -1606,13 +1605,13 @@
 -cd gna/issue2486 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug3.vhdl -l bug3.vhdl.log
 -cd gna/issue2488 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm compa_pkg.vhdl compa.vhdl -l compa.vhdl.log
 -cd gna/issue2488 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm compa_pkg.vhdl -l compa_pkg.vhdl.log
--cd gna/issue2488 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
--cd gna/issue2488 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm compa_pkg.vhdl top.vhdl -l top.vhdl.log
+-cd gna/issue2488 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top.vhdl compa.vhdl compa_pkg.vhdl tb.vhdl -l tb.vhdl.log
+-cd gna/issue2488 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm compa.vhdl compa_pkg.vhdl top.vhdl -l top.vhdl.log
 -cd gna/issue2489 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
 -cd gna/issue2494 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm compa_pkg.vhdl compa.vhdl -l compa.vhdl.log
 -cd gna/issue2494 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm compa_pkg.vhdl -l compa_pkg.vhdl.log
--cd gna/issue2494 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm compa_pkg.vhdl tb.vhdl -l tb.vhdl.log
--cd gna/issue2494 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm compa_pkg.vhdl top.vhdl -l top.vhdl.log
+-cd gna/issue2494 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm compa_pkg.vhdl top.vhdl compa.vhdl tb.vhdl -l tb.vhdl.log
+-cd gna/issue2494 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm compa.vhdl compa_pkg.vhdl top.vhdl -l top.vhdl.log
 -cd gna/issue2497 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
 -cd gna/issue2498 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm i2c_tb-1.vhdl -l i2c_tb-1.vhdl.log
 -cd gna/issue2498 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm i2c_tb.vhdl -l i2c_tb.vhdl.log
@@ -1626,7 +1625,7 @@
 -cd gna/issue2506 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm A.vhdl B.vhdl B_pkg.vhdl C.vhdl -l C.vhdl.log
 -cd gna/issue2506 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
 -cd gna/issue2507 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
--cd gna/issue2508 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
+-cd gna/issue2508 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top.vhdl tb.vhdl -l tb.vhdl.log
 -cd gna/issue2508 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top.vhdl -l top.vhdl.log
 -cd gna/issue2509 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1_1.vhdl repro1_2.vhdl repro1.vhdl -l repro1.vhdl.log
 -cd gna/issue2509 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1_1.vhdl -l repro1_1.vhdl.log
@@ -1645,9 +1644,9 @@
 -cd gna/issue253 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm e2.vhdl -l e2.vhdl.log
 -cd gna/issue2531 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/issue2531 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
--cd gna/issue2533 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm foobar.vhdl foo.vhdl -l foo.vhdl.log
--cd gna/issue2533 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm foobar.vhdl -l foobar.vhdl.log
--cd gna/issue2533 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm foo.vhdl foobar.vhdl foobar_tb.vhdl -l foobar_tb.vhdl.log
+-cd gna/issue2533 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2533.zork.map foobar.vhdl foo.vhdl -l foo.vhdl.log
+-cd gna/issue2533 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2533.zork.map foobar.vhdl -l foobar.vhdl.log
+-cd gna/issue2533 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2533.zork.map foo.vhdl foobar.vhdl foobar_tb.vhdl -l foobar_tb.vhdl.log
 -cd gna/issue2536 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug.vhdl -l bug.vhdl.log
 -cd gna/issue2538 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm th.vhdl tb.vhdl -l tb.vhdl.log
 -cd gna/issue2538 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm th.vhdl tb2.vhdl -l tb2.vhdl.log
@@ -1789,7 +1788,7 @@
 -cd gna/issue2650 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm testbench.vhdl -l testbench.vhdl.log
 -cd gna/issue2651 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test_others.vhdl -l test_others.vhdl.log
 -cd gna/issue2652 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm func.vhdl -l func.vhdl.log
--cd gna/issue2654 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm orig.vhdl -l orig.vhdl.log
+-cd gna/issue2654 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/vunit/vunit.map orig.vhdl -l orig.vhdl.log
 -cd gna/issue2654 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/issue2656 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/issue2657 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
@@ -1812,13 +1811,12 @@
 -cd gna/issue2688 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm skid.vhdl ok.vhdl -l ok.vhdl.log
 -cd gna/issue2688 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm skid.vhdl -l skid.vhdl.log
 -cd gna/issue2690 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug_tb.vhdl -l bug_tb.vhdl.log
--cd gna/issue2690 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug_tb1.vhdl -l bug_tb1.vhdl.log
 -cd gna/issue2690 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug_tb3.vhdl -l bug_tb3.vhdl.log
 -cd gna/issue2690 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug_tb4.vhdl -l bug_tb4.vhdl.log
 -cd gna/issue2690 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug_tb5.vhdl -l bug_tb5.vhdl.log
--cd gna/issue2691 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm synchro.vhdl -l synchro.vhdl.log
--cd gna/issue2691 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm synchro.vhdl synchro_tb.vhdl -l synchro_tb.vhdl.log
--cd gna/issue2691 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm synchro.vhdl synchro_tb1.vhdl -l synchro_tb1.vhdl.log
+-cd gna/issue2691 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2691.colibri.map synchro.vhdl -l synchro.vhdl.log
+-cd gna/issue2691 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map -map ../../../VhdlLibs/vunit/vunit.map -map ../issue2691.colibri.map synchro.vhdl synchro_tb.vhdl -l synchro_tb.vhdl.log
+-cd gna/issue2691 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2691.colibri.map synchro.vhdl synchro_tb1.vhdl -l synchro_tb1.vhdl.log
 -cd gna/issue2693 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm testbench.vhdl -l testbench.vhdl.log
 -cd gna/issue2693 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm testbench1.vhdl -l testbench1.vhdl.log
 -cd gna/issue2696 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm type_pkg.vhdl -l type_pkg.vhdl.log
@@ -1839,7 +1837,7 @@
 -cd gna/issue2725 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe.vhdl -l mwe.vhdl.log
 -cd gna/issue2727 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm RandomPkg.vhdl -l RandomPkg.vhdl.log
 -cd gna/issue2727 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm RandomPkg.vhdl tb_bug.vhdl -l tb_bug.vhdl.log
--cd gna/issue2727 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm RandomPkg.vhdl tb_bug_orig.vhdl -l tb_bug_orig.vhdl.log
+-cd gna/issue2727 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/vunit/vunit.map RandomPkg.vhdl tb_bug_orig.vhdl -l tb_bug_orig.vhdl.log
 -cd gna/issue273 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
 -cd gna/issue2734 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
 -cd gna/issue2735 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe.vhdl -l mwe.vhdl.log
@@ -1930,12 +1928,12 @@
 -cd gna/issue2928 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm reproducer.vhdl tb_second.vhdl -l tb_second.vhdl.log
 -cd gna/issue2929 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bit_select.vhdl -l bit_select.vhdl.log
 -cd gna/issue293 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
--cd gna/issue293 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb_test.vhdl -l tb_test.vhdl.log
+-cd gna/issue293 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/vunit/vunit.map tb_test.vhdl -l tb_test.vhdl.log
 -cd gna/issue2942 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/issue2944 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm reproducer.vhdl -l reproducer.vhdl.log
 -cd gna/issue2946 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm jcsr.vhdl -l jcsr.vhdl.log
 -cd gna/issue295 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
--cd gna/issue295 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
+-cd gna/issue295 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/vunit/vunit.map tb.vhdl -l tb.vhdl.log
 -cd gna/issue2953 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
 -cd gna/issue2955 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm chk.vhd -l chk.vhd.log
 -cd gna/issue2955 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm conv.vhd -l conv.vhd.log
@@ -1967,28 +1965,28 @@
 -cd gna/issue3007 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe_sig.vhdl -l mwe_sig.vhdl.log
 -cd gna/issue3007 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe_var.vhdl -l mwe_var.vhdl.log
 -cd gna/issue301 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
--cd gna/issue301/packages -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg_param.vhd pkg_param_derived.vhd pkg_types.vhd pkg_helper.vhd pkg_components.vhd -l pkg_components.vhd.log
--cd gna/issue301/packages -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg_helper.vhd -l pkg_helper.vhd.log
--cd gna/issue301/packages -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg_param.vhd -l pkg_param.vhd.log
--cd gna/issue301/packages -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg_helper.vhd pkg_param.vhd pkg_param_derived.vhd -l pkg_param_derived.vhd.log
--cd gna/issue301/packages -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg_param.vhd pkg_param_derived.vhd pkg_types.vhd pkg_helper.vhd pkg_trellis.vhd -l pkg_trellis.vhd.log
--cd gna/issue301/packages -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg_param.vhd pkg_param_derived.vhd pkg_helper.vhd pkg_types.vhd -l pkg_types.vhd.log
--cd gna/issue301/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../packages/pkg_helper.vhd ../packages/pkg_param.vhd ../packages/pkg_param_derived.vhd ../packages/pkg_types.vhd acs.vhd -l acs.vhd.log
--cd gna/issue301/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm axi4s_buffer.vhd -l axi4s_buffer.vhd.log
--cd gna/issue301/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../packages/pkg_param.vhd ../packages/pkg_param_derived.vhd ../packages/pkg_types.vhd ../packages/pkg_helper.vhd branch_distance.vhd -l branch_distance.vhd.log
--cd gna/issue301/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm acs.vhd axi4s_buffer.vhd branch_distance.vhd ../packages/pkg_components.vhd ../packages/pkg_param.vhd ../packages/pkg_param_derived.vhd ../packages/pkg_trellis.vhd ../packages/pkg_types.vhd ram_ctrl.vhd recursion.vhd reorder.vhd traceback.vhd ../packages/pkg_helper.vhd generic_sp_ram.vhd dec_viterbi.vhd -l dec_viterbi.vhd.log
--cd gna/issue301/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../packages/pkg_helper.vhd generic_sp_ram.vhd -l generic_sp_ram.vhd.log
--cd gna/issue301/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm generic_sp_ram.vhd ../packages/pkg_components.vhd ../packages/pkg_param.vhd ../packages/pkg_param_derived.vhd ../packages/pkg_types.vhd ../packages/pkg_helper.vhd acs.vhd axi4s_buffer.vhd branch_distance.vhd recursion.vhd reorder.vhd traceback.vhd ram_ctrl.vhd -l ram_ctrl.vhd.log
--cd gna/issue301/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../packages/pkg_param.vhd ../packages/pkg_param_derived.vhd ../packages/pkg_helper.vhd recursion.vhd -l recursion.vhd.log
--cd gna/issue301/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../packages/pkg_param.vhd ../packages/pkg_param_derived.vhd ../packages/pkg_types.vhd ../packages/pkg_helper.vhd reorder.vhd -l reorder.vhd.log
--cd gna/issue301/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../packages/pkg_param.vhd ../packages/pkg_param_derived.vhd ../packages/pkg_helper.vhd traceback.vhd -l traceback.vhd.log
+-cd gna/issue301/packages -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../issue301.dec_viterbi.map pkg_param.vhd pkg_param_derived.vhd pkg_types.vhd pkg_helper.vhd pkg_components.vhd -l pkg_components.vhd.log
+-cd gna/issue301/packages -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../issue301.dec_viterbi.map pkg_helper.vhd -l pkg_helper.vhd.log
+-cd gna/issue301/packages -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../issue301.dec_viterbi.map pkg_param.vhd -l pkg_param.vhd.log
+-cd gna/issue301/packages -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../issue301.dec_viterbi.map pkg_helper.vhd pkg_param.vhd pkg_param_derived.vhd -l pkg_param_derived.vhd.log
+-cd gna/issue301/packages -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../issue301.dec_viterbi.map pkg_param.vhd pkg_param_derived.vhd pkg_types.vhd pkg_helper.vhd pkg_trellis.vhd -l pkg_trellis.vhd.log
+-cd gna/issue301/packages -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../issue301.dec_viterbi.map pkg_param.vhd pkg_param_derived.vhd pkg_helper.vhd pkg_types.vhd -l pkg_types.vhd.log
+-cd gna/issue301/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../issue301.dec_viterbi.map ../packages/pkg_helper.vhd ../packages/pkg_param.vhd ../packages/pkg_param_derived.vhd ../packages/pkg_types.vhd acs.vhd -l acs.vhd.log
+-cd gna/issue301/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../issue301.dec_viterbi.map axi4s_buffer.vhd -l axi4s_buffer.vhd.log
+-cd gna/issue301/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../issue301.dec_viterbi.map ../packages/pkg_param.vhd ../packages/pkg_param_derived.vhd ../packages/pkg_types.vhd ../packages/pkg_helper.vhd branch_distance.vhd -l branch_distance.vhd.log
+-cd gna/issue301/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../issue301.dec_viterbi.map acs.vhd axi4s_buffer.vhd branch_distance.vhd ../packages/pkg_components.vhd ../packages/pkg_param.vhd ../packages/pkg_param_derived.vhd ../packages/pkg_trellis.vhd ../packages/pkg_types.vhd ram_ctrl.vhd recursion.vhd reorder.vhd traceback.vhd ../packages/pkg_helper.vhd generic_sp_ram.vhd dec_viterbi.vhd -l dec_viterbi.vhd.log
+-cd gna/issue301/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../issue301.dec_viterbi.map ../packages/pkg_helper.vhd generic_sp_ram.vhd -l generic_sp_ram.vhd.log
+-cd gna/issue301/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../issue301.dec_viterbi.map generic_sp_ram.vhd ../packages/pkg_components.vhd ../packages/pkg_param.vhd ../packages/pkg_param_derived.vhd ../packages/pkg_types.vhd ../packages/pkg_helper.vhd acs.vhd axi4s_buffer.vhd branch_distance.vhd recursion.vhd reorder.vhd traceback.vhd ram_ctrl.vhd -l ram_ctrl.vhd.log
+-cd gna/issue301/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../issue301.dec_viterbi.map ../packages/pkg_param.vhd ../packages/pkg_param_derived.vhd ../packages/pkg_helper.vhd recursion.vhd -l recursion.vhd.log
+-cd gna/issue301/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../issue301.dec_viterbi.map ../packages/pkg_param.vhd ../packages/pkg_param_derived.vhd ../packages/pkg_types.vhd ../packages/pkg_helper.vhd reorder.vhd -l reorder.vhd.log
+-cd gna/issue301/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../issue301.dec_viterbi.map ../packages/pkg_param.vhd ../packages/pkg_param_derived.vhd ../packages/pkg_helper.vhd traceback.vhd -l traceback.vhd.log
 -cd gna/issue3010 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm demo1.vhdl -l demo1.vhdl.log
 -cd gna/issue3010 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm demo2.vhdl -l demo2.vhdl.log
 -cd gna/issue3010 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm demo_tb.vhdl -l demo_tb.vhdl.log
 -cd gna/issue3011 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm toto.vhdl -l toto.vhdl.log
 -cd gna/issue3011 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm toto_vec.vhdl -l toto_vec.vhdl.log
 -cd gna/issue3014 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
--cd gna/issue3014 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
+-cd gna/issue3014 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map tb.vhdl -l tb.vhdl.log
 -cd gna/issue3020 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gt.vhdl -l gt.vhdl.log
 -cd gna/issue3020 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gt0.vhdl -l gt0.vhdl.log
 -cd gna/issue3020 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gt2.vhdl -l gt2.vhdl.log
@@ -2079,41 +2077,41 @@
 -cd gna/issue3164 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repl.vhdl -l repl.vhdl.log
 -cd gna/issue3167 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test_pkg.vhdl test.vhdl -l test.vhdl.log
 -cd gna/issue3167 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test_pkg.vhdl -l test_pkg.vhdl.log
--cd gna/issue317 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm my_config.vhdl -l my_config.vhdl.log
--cd gna/issue317 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm my_project.vhdl -l my_project.vhdl.log
+-cd gna/issue317 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue317.osvvm.map -map ../issue317.poc.map -map ../issue317.test.map my_config.vhdl -l my_config.vhdl.log
+-cd gna/issue317 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue317.osvvm.map -map ../issue317.poc.map -map ../issue317.test.map my_project.vhdl -l my_project.vhdl.log
 -cd gna/issue317 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
 -cd gna/issue317 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
 -cd gna/issue317 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro3.vhdl -l repro3.vhdl.log
 -cd gna/issue317 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro4.vhdl -l repro4.vhdl.log
 -cd gna/issue317 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro5.vhdl -l repro5.vhdl.log
 -cd gna/issue317 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro6.vhdl -l repro6.vhdl.log
--cd gna/issue317/OSVVM -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm NamePkg.vhd OsvvmGlobalPkg.vhd TextUtilPkg.vhd TranscriptPkg.vhd AlertLogPkg.vhd -l AlertLogPkg.vhd.log
--cd gna/issue317/OSVVM -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm NamePkg.vhd -l NamePkg.vhd.log
--cd gna/issue317/OSVVM -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm NamePkg.vhd OsvvmGlobalPkg.vhd -l OsvvmGlobalPkg.vhd.log
--cd gna/issue317/OSVVM -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm AlertLogPkg.vhd OsvvmGlobalPkg.vhd NamePkg.vhd TextUtilPkg.vhd TranscriptPkg.vhd RandomBasePkg.vhd -l RandomBasePkg.vhd.log
--cd gna/issue317/OSVVM -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm AlertLogPkg.vhd OsvvmGlobalPkg.vhd RandomBasePkg.vhd SortListPkg_int.vhd NamePkg.vhd TextUtilPkg.vhd TranscriptPkg.vhd RandomPkg.vhd -l RandomPkg.vhd.log
--cd gna/issue317/OSVVM -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm AlertLogPkg.vhd NamePkg.vhd TranscriptPkg.vhd OsvvmGlobalPkg.vhd TextUtilPkg.vhd ScoreboardGenericPkg.vhd -l ScoreboardGenericPkg.vhd.log
--cd gna/issue317/OSVVM -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm AlertLogPkg.vhd OsvvmGlobalPkg.vhd NamePkg.vhd TextUtilPkg.vhd TranscriptPkg.vhd SortListPkg_int.vhd -l SortListPkg_int.vhd.log
--cd gna/issue317/OSVVM -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm TextUtilPkg.vhd -l TextUtilPkg.vhd.log
--cd gna/issue317/OSVVM -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm TranscriptPkg.vhd -l TranscriptPkg.vhd.log
--cd gna/issue317/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm utils.vhdl components.vhdl -l components.vhdl.log
--cd gna/issue317/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../../my_config.vhdl ../../../my_project.vhdl utils.vhdl config.vhdl -l config.vhdl.log
--cd gna/issue317/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../../my_project.vhdl protected.v08.vhdl strings.vhdl utils.vhdl config.vhdl ../../../my_config.vhdl fileio.v08.vhdl -l fileio.v08.vhdl.log
--cd gna/issue317/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm utils.vhdl math.vhdl -l math.vhdl.log
--cd gna/issue317/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm config.vhdl strings.vhdl utils.vhdl ../../../my_config.vhdl ../../../my_project.vhdl physical.vhdl -l physical.vhdl.log
--cd gna/issue317/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm protected.v08.vhdl -l protected.v08.vhdl.log
--cd gna/issue317/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm config.vhdl utils.vhdl ../../../my_config.vhdl ../../../my_project.vhdl strings.vhdl -l strings.vhdl.log
--cd gna/issue317/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm utils.vhdl -l utils.vhdl.log
--cd gna/issue317/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm strings.vhdl utils.vhdl config.vhdl ../../../my_config.vhdl ../../../my_project.vhdl vectors.vhdl -l vectors.vhdl.log
--cd gna/issue317/PoC/src/sim -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../common/fileio.v08.vhdl sim_protected.v08.vhdl ../../../my_project.vhdl ../common/protected.v08.vhdl ../common/strings.vhdl ../common/utils.vhdl ../common/physical.vhdl sim_types.vhdl ../common/vectors.vhdl ../common/config.vhdl ../../../my_config.vhdl sim_global.v08.vhdl -l sim_global.v08.vhdl.log
--cd gna/issue317/PoC/src/sim -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../common/physical.vhdl sim_types.vhdl ../common/strings.vhdl ../common/utils.vhdl ../common/vectors.vhdl ../common/config.vhdl ../../../my_config.vhdl ../../../my_project.vhdl sim_protected.v08.vhdl -l sim_protected.v08.vhdl.log
--cd gna/issue317/PoC/src/sim -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../common/physical.vhdl sim_global.v08.vhdl sim_protected.v08.vhdl sim_types.vhdl ../common/utils.vhdl ../common/vectors.vhdl ../common/config.vhdl ../common/strings.vhdl ../common/fileio.v08.vhdl ../../../my_config.vhdl ../../../my_project.vhdl ../common/protected.v08.vhdl sim_simulation.v08.vhdl -l sim_simulation.v08.vhdl.log
--cd gna/issue317/PoC/src/sim -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../common/utils.vhdl ../common/vectors.vhdl ../common/strings.vhdl ../common/config.vhdl ../../../my_config.vhdl ../../../my_project.vhdl sim_types.vhdl -l sim_types.vhdl.log
--cd gna/issue317/PoC/src/sim -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../common/physical.vhdl sim_types.vhdl sim_simulation.v08.vhdl ../common/utils.vhdl ../common/vectors.vhdl ../common/config.vhdl ../common/strings.vhdl sim_global.v08.vhdl sim_protected.v08.vhdl ../../../my_config.vhdl ../../../my_project.vhdl ../common/fileio.v08.vhdl ../common/protected.v08.vhdl sim_waveform.vhdl -l sim_waveform.vhdl.log
--cd gna/issue317/PoC/src/sort/sortnet -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../common/components.vhdl ../../common/config.vhdl ../../common/math.vhdl ../../common/utils.vhdl ../../common/vectors.vhdl ../../../../my_config.vhdl ../../../../my_project.vhdl ../../common/strings.vhdl sortnet_BitonicSort.vhdl -l sortnet_BitonicSort.vhdl.log
--cd gna/issue317/PoC/tb/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../src/common/config.vhdl ../../src/sim/sim_types.vhdl ../../src/sim/sim_simulation.v08.vhdl ../../src/common/utils.vhdl ../../../my_config.vhdl ../../../my_project.vhdl ../../src/common/vectors.vhdl ../../src/common/physical.vhdl ../../src/sim/sim_global.v08.vhdl ../../src/sim/sim_protected.v08.vhdl ../../src/common/strings.vhdl ../../src/common/fileio.v08.vhdl ../../src/common/protected.v08.vhdl config_tb.vhdl -l config_tb.vhdl.log
--cd gna/issue317/PoC/tb/sort/sortnet -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../../src/common/math.vhdl ../../../src/common/physical.vhdl ../../../../OSVVM/RandomPkg.vhd ../../../src/sim/sim_types.vhdl ../../../src/sim/sim_simulation.v08.vhdl ../../../src/sort/sortnet/sortnet_BitonicSort.vhdl sortnet_tb.pkg.vhdl ../../../src/common/strings.vhdl ../../../src/common/utils.vhdl ../../../src/common/vectors.vhdl ../../../src/sim/sim_waveform.vhdl ../../../src/common/config.vhdl ../../../../OSVVM/AlertLogPkg.vhd ../../../../OSVVM/OsvvmGlobalPkg.vhd ../../../../OSVVM/RandomBasePkg.vhd ../../../../OSVVM/SortListPkg_int.vhd ../../../src/sim/sim_global.v08.vhdl ../../../src/sim/sim_protected.v08.vhdl ../../../src/common/components.vhdl ../../../../OSVVM/ScoreboardGenericPkg.vhd ../../../../my_config.vhdl ../../../../my_project.vhdl ../../../../OSVVM/NamePkg.vhd ../../../../OSVVM/TextUtilPkg.vhd ../../../../OSVVM/TranscriptPkg.vhd ../../../src/common/fileio.v08.vhdl ../../../src/common/protected.v08.vhdl sortnet_BitonicSort_tb.vhdl -l sortnet_BitonicSort_tb.vhdl.log
--cd gna/issue317/PoC/tb/sort/sortnet -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../../../OSVVM/ScoreboardGenericPkg.vhd ../../../src/common/strings.vhdl ../../../src/common/utils.vhdl ../../../src/common/vectors.vhdl ../../../../OSVVM/AlertLogPkg.vhd ../../../../OSVVM/NamePkg.vhd ../../../../OSVVM/TranscriptPkg.vhd ../../../src/common/config.vhdl ../../../../OSVVM/OsvvmGlobalPkg.vhd ../../../../OSVVM/TextUtilPkg.vhd ../../../../my_config.vhdl ../../../../my_project.vhdl sortnet_tb.pkg.vhdl -l sortnet_tb.pkg.vhdl.log
+-cd gna/issue317/OSVVM -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../issue317.osvvm.map -map ../../issue317.poc.map -map ../../issue317.test.map NamePkg.vhd OsvvmGlobalPkg.vhd TextUtilPkg.vhd TranscriptPkg.vhd AlertLogPkg.vhd -l AlertLogPkg.vhd.log
+-cd gna/issue317/OSVVM -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../issue317.osvvm.map -map ../../issue317.poc.map -map ../../issue317.test.map NamePkg.vhd -l NamePkg.vhd.log
+-cd gna/issue317/OSVVM -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../issue317.osvvm.map -map ../../issue317.poc.map -map ../../issue317.test.map NamePkg.vhd OsvvmGlobalPkg.vhd -l OsvvmGlobalPkg.vhd.log
+-cd gna/issue317/OSVVM -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../issue317.osvvm.map -map ../../issue317.poc.map -map ../../issue317.test.map AlertLogPkg.vhd OsvvmGlobalPkg.vhd NamePkg.vhd TextUtilPkg.vhd TranscriptPkg.vhd RandomBasePkg.vhd -l RandomBasePkg.vhd.log
+-cd gna/issue317/OSVVM -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../issue317.osvvm.map -map ../../issue317.poc.map -map ../../issue317.test.map AlertLogPkg.vhd OsvvmGlobalPkg.vhd RandomBasePkg.vhd SortListPkg_int.vhd NamePkg.vhd TextUtilPkg.vhd TranscriptPkg.vhd RandomPkg.vhd -l RandomPkg.vhd.log
+-cd gna/issue317/OSVVM -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../issue317.osvvm.map -map ../../issue317.poc.map -map ../../issue317.test.map AlertLogPkg.vhd NamePkg.vhd TranscriptPkg.vhd OsvvmGlobalPkg.vhd TextUtilPkg.vhd ScoreboardGenericPkg.vhd -l ScoreboardGenericPkg.vhd.log
+-cd gna/issue317/OSVVM -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../issue317.osvvm.map -map ../../issue317.poc.map -map ../../issue317.test.map AlertLogPkg.vhd OsvvmGlobalPkg.vhd NamePkg.vhd TextUtilPkg.vhd TranscriptPkg.vhd SortListPkg_int.vhd -l SortListPkg_int.vhd.log
+-cd gna/issue317/OSVVM -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../issue317.osvvm.map -map ../../issue317.poc.map -map ../../issue317.test.map TextUtilPkg.vhd -l TextUtilPkg.vhd.log
+-cd gna/issue317/OSVVM -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../issue317.osvvm.map -map ../../issue317.poc.map -map ../../issue317.test.map TranscriptPkg.vhd -l TranscriptPkg.vhd.log
+-cd gna/issue317/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../issue317.osvvm.map -map ../../../../issue317.poc.map -map ../../../../issue317.test.map utils.vhdl components.vhdl -l components.vhdl.log
+-cd gna/issue317/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../issue317.osvvm.map -map ../../../../issue317.poc.map -map ../../../../issue317.test.map ../../../my_config.vhdl ../../../my_project.vhdl utils.vhdl config.vhdl -l config.vhdl.log
+-cd gna/issue317/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../issue317.osvvm.map -map ../../../../issue317.poc.map -map ../../../../issue317.test.map ../../../my_project.vhdl protected.v08.vhdl strings.vhdl utils.vhdl config.vhdl ../../../my_config.vhdl fileio.v08.vhdl -l fileio.v08.vhdl.log
+-cd gna/issue317/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../issue317.osvvm.map -map ../../../../issue317.poc.map -map ../../../../issue317.test.map utils.vhdl math.vhdl -l math.vhdl.log
+-cd gna/issue317/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../issue317.osvvm.map -map ../../../../issue317.poc.map -map ../../../../issue317.test.map config.vhdl strings.vhdl utils.vhdl ../../../my_config.vhdl ../../../my_project.vhdl physical.vhdl -l physical.vhdl.log
+-cd gna/issue317/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../issue317.osvvm.map -map ../../../../issue317.poc.map -map ../../../../issue317.test.map protected.v08.vhdl -l protected.v08.vhdl.log
+-cd gna/issue317/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../issue317.osvvm.map -map ../../../../issue317.poc.map -map ../../../../issue317.test.map config.vhdl utils.vhdl ../../../my_config.vhdl ../../../my_project.vhdl strings.vhdl -l strings.vhdl.log
+-cd gna/issue317/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../issue317.osvvm.map -map ../../../../issue317.poc.map -map ../../../../issue317.test.map utils.vhdl -l utils.vhdl.log
+-cd gna/issue317/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../issue317.osvvm.map -map ../../../../issue317.poc.map -map ../../../../issue317.test.map strings.vhdl utils.vhdl config.vhdl ../../../my_config.vhdl ../../../my_project.vhdl vectors.vhdl -l vectors.vhdl.log
+-cd gna/issue317/PoC/src/sim -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../issue317.osvvm.map -map ../../../../issue317.poc.map -map ../../../../issue317.test.map ../common/fileio.v08.vhdl sim_protected.v08.vhdl ../../../my_project.vhdl ../common/protected.v08.vhdl ../common/strings.vhdl ../common/utils.vhdl ../common/physical.vhdl sim_types.vhdl ../common/vectors.vhdl ../common/config.vhdl ../../../my_config.vhdl sim_global.v08.vhdl -l sim_global.v08.vhdl.log
+-cd gna/issue317/PoC/src/sim -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../issue317.osvvm.map -map ../../../../issue317.poc.map -map ../../../../issue317.test.map ../common/physical.vhdl sim_types.vhdl ../common/strings.vhdl ../common/utils.vhdl ../common/vectors.vhdl ../common/config.vhdl ../../../my_config.vhdl ../../../my_project.vhdl sim_protected.v08.vhdl -l sim_protected.v08.vhdl.log
+-cd gna/issue317/PoC/src/sim -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../issue317.osvvm.map -map ../../../../issue317.poc.map -map ../../../../issue317.test.map ../common/physical.vhdl sim_global.v08.vhdl sim_protected.v08.vhdl sim_types.vhdl ../common/utils.vhdl ../common/vectors.vhdl ../common/config.vhdl ../common/strings.vhdl ../common/fileio.v08.vhdl ../../../my_config.vhdl ../../../my_project.vhdl ../common/protected.v08.vhdl sim_simulation.v08.vhdl -l sim_simulation.v08.vhdl.log
+-cd gna/issue317/PoC/src/sim -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../issue317.osvvm.map -map ../../../../issue317.poc.map -map ../../../../issue317.test.map ../common/utils.vhdl ../common/vectors.vhdl ../common/strings.vhdl ../common/config.vhdl ../../../my_config.vhdl ../../../my_project.vhdl sim_types.vhdl -l sim_types.vhdl.log
+-cd gna/issue317/PoC/src/sim -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../issue317.osvvm.map -map ../../../../issue317.poc.map -map ../../../../issue317.test.map ../common/physical.vhdl sim_types.vhdl sim_simulation.v08.vhdl ../common/utils.vhdl ../common/vectors.vhdl ../common/config.vhdl ../common/strings.vhdl sim_global.v08.vhdl sim_protected.v08.vhdl ../../../my_config.vhdl ../../../my_project.vhdl ../common/fileio.v08.vhdl ../common/protected.v08.vhdl sim_waveform.vhdl -l sim_waveform.vhdl.log
+-cd gna/issue317/PoC/src/sort/sortnet -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../../issue317.osvvm.map -map ../../../../../issue317.poc.map -map ../../../../../issue317.test.map ../../common/components.vhdl ../../common/config.vhdl ../../common/math.vhdl ../../common/utils.vhdl ../../common/vectors.vhdl ../../../../my_config.vhdl ../../../../my_project.vhdl ../../common/strings.vhdl sortnet_BitonicSort.vhdl -l sortnet_BitonicSort.vhdl.log
+-cd gna/issue317/PoC/tb/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../issue317.osvvm.map -map ../../../../issue317.poc.map -map ../../../../issue317.test.map ../../src/common/config.vhdl ../../src/sim/sim_types.vhdl ../../src/sim/sim_simulation.v08.vhdl ../../src/common/utils.vhdl ../../../my_config.vhdl ../../../my_project.vhdl ../../src/common/vectors.vhdl ../../src/common/physical.vhdl ../../src/sim/sim_global.v08.vhdl ../../src/sim/sim_protected.v08.vhdl ../../src/common/strings.vhdl ../../src/common/fileio.v08.vhdl ../../src/common/protected.v08.vhdl config_tb.vhdl -l config_tb.vhdl.log
+-cd gna/issue317/PoC/tb/sort/sortnet -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../../issue317.osvvm.map -map ../../../../../issue317.poc.map -map ../../../../../issue317.test.map ../../../src/common/math.vhdl ../../../src/common/physical.vhdl ../../../../OSVVM/RandomPkg.vhd ../../../src/sim/sim_types.vhdl ../../../src/sim/sim_simulation.v08.vhdl ../../../src/sort/sortnet/sortnet_BitonicSort.vhdl sortnet_tb.pkg.vhdl ../../../src/common/strings.vhdl ../../../src/common/utils.vhdl ../../../src/common/vectors.vhdl ../../../src/sim/sim_waveform.vhdl ../../../src/common/config.vhdl ../../../../OSVVM/AlertLogPkg.vhd ../../../../OSVVM/OsvvmGlobalPkg.vhd ../../../../OSVVM/RandomBasePkg.vhd ../../../../OSVVM/SortListPkg_int.vhd ../../../src/sim/sim_global.v08.vhdl ../../../src/sim/sim_protected.v08.vhdl ../../../src/common/components.vhdl ../../../../OSVVM/ScoreboardGenericPkg.vhd ../../../../my_config.vhdl ../../../../my_project.vhdl ../../../../OSVVM/NamePkg.vhd ../../../../OSVVM/TextUtilPkg.vhd ../../../../OSVVM/TranscriptPkg.vhd ../../../src/common/fileio.v08.vhdl ../../../src/common/protected.v08.vhdl sortnet_BitonicSort_tb.vhdl -l sortnet_BitonicSort_tb.vhdl.log
+-cd gna/issue317/PoC/tb/sort/sortnet -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../../issue317.osvvm.map -map ../../../../../issue317.poc.map -map ../../../../../issue317.test.map ../../../../OSVVM/ScoreboardGenericPkg.vhd ../../../src/common/strings.vhdl ../../../src/common/utils.vhdl ../../../src/common/vectors.vhdl ../../../../OSVVM/AlertLogPkg.vhd ../../../../OSVVM/NamePkg.vhd ../../../../OSVVM/TranscriptPkg.vhd ../../../src/common/config.vhdl ../../../../OSVVM/OsvvmGlobalPkg.vhd ../../../../OSVVM/TextUtilPkg.vhd ../../../../my_config.vhdl ../../../../my_project.vhdl sortnet_tb.pkg.vhdl -l sortnet_tb.pkg.vhdl.log
 -cd gna/issue3172 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm axis_pkg.vhdl -l axis_pkg.vhdl.log
 -cd gna/issue3172 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm axis_pkg.vhdl ent.vhdl -l ent.vhdl.log
 -cd gna/issue3173 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
@@ -2151,7 +2149,7 @@
 -cd gna/issue3229 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top.vhdl -l top.vhdl.log
 -cd gna/issue326 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bar.vhdl -l bar.vhdl.log
 -cd gna/issue326 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm foo.vhdl -l foo.vhdl.log
--cd gna/issue3262 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm core1.vhdl -l core1.vhdl.log
+-cd gna/issue3262 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue3262.mylib.map core1.vhdl -l core1.vhdl.log
 -cd gna/issue3262 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pack.vhdl -l pack.vhdl.log
 -cd gna/issue3266 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm temp.vhdl -l temp.vhdl.log
 -cd gna/issue3270 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
@@ -2260,12 +2258,12 @@
 -cd gna/issue373 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm e.vhdl -l e.vhdl.log
 -cd gna/issue374 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug.vhdl -l bug.vhdl.log
 -cd gna/issue375 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm cond_assign_proc.vhdl -l cond_assign_proc.vhdl.log
--cd gna/issue376 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm util.vhdl fx3_model_modified.vhdl -l fx3_model_modified.vhdl.log
--cd gna/issue376 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm util.vhdl fx3_model_unmodified.vhdl -l fx3_model_unmodified.vhdl.log
+-cd gna/issue376 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue376.nuand.map util.vhdl fx3_model_modified.vhdl -l fx3_model_modified.vhdl.log
+-cd gna/issue376 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue376.nuand.map util.vhdl fx3_model_unmodified.vhdl -l fx3_model_unmodified.vhdl.log
 -cd gna/issue376 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/issue376 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
 -cd gna/issue376 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro_pkg.vhdl -l repro_pkg.vhdl.log
--cd gna/issue376 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm util.vhdl -l util.vhdl.log
+-cd gna/issue376 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue376.nuand.map util.vhdl -l util.vhdl.log
 -cd gna/issue379 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm e.vhdl -l e.vhdl.log
 -cd gna/issue38 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bugreport_aliasprotected.vhdl -l bugreport_aliasprotected.vhdl.log
 -cd gna/issue381 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
@@ -2283,8 +2281,8 @@
 -cd gna/issue40 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
 -cd gna/issue40 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test2.vhdl -l test2.vhdl.log
 -cd gna/issue400 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm e.vhdl -l e.vhdl.log
--cd gna/issue406 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm queuep.vhdl -l queuep.vhdl.log
--cd gna/issue406 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm queuep.vhdl queuet.vhdl -l queuet.vhdl.log
+-cd gna/issue406 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue406.libvhdl.map queuep.vhdl -l queuep.vhdl.log
+-cd gna/issue406 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue406.libvhdl.map queuep.vhdl queuet.vhdl -l queuet.vhdl.log
 -cd gna/issue407 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
 -cd gna/issue407 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test1.vhdl -l test1.vhdl.log
 -cd gna/issue407 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test2.vhdl -l test2.vhdl.log
@@ -2306,7 +2304,7 @@
 -cd gna/issue43 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/issue43 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
 -cd gna/issue43 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro3.vhdl -l repro3.vhdl.log
--cd gna/issue43 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test_tb.vhd -l test_tb.vhd.log
+-cd gna/issue43 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/vunit/vunit.map test_tb.vhd -l test_tb.vhd.log
 -cd gna/issue439 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm e.vhdl -l e.vhdl.log
 -cd gna/issue44 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm loopfilter.vhdl q_one_dot_fp_multiplier.vhdl costasloop.vhdl -l costasloop.vhdl.log
 -cd gna/issue44 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm dffregister.vhdl -l dffregister.vhdl.log
@@ -2337,11 +2335,11 @@
 -cd gna/issue461 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
 -cd gna/issue461 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
 -cd gna/issue465 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm e.vhdl -l e.vhdl.log
--cd gna/issue467 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm AbstractMmPkg.vhd -l AbstractMmPkg.vhd.log
--cd gna/issue467 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm AbstractMmPkg.vhd axi_master.vhd -l axi_master.vhd.log
+-cd gna/issue467 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map AbstractMmPkg.vhd -l AbstractMmPkg.vhd.log
+-cd gna/issue467 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map AbstractMmPkg.vhd axi_master.vhd -l axi_master.vhd.log
 -cd gna/issue467 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm eu_tb.vhdl -l eu_tb.vhdl.log
--cd gna/issue467 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm AbstractMmPkg.vhd testbench.vhdl -l testbench.vhdl.log
--cd gna/issue467 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm AbstractMmPkg.vhd axi_master.vhd testbench2.vhdl -l testbench2.vhdl.log
+-cd gna/issue467 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map AbstractMmPkg.vhd testbench.vhdl -l testbench.vhdl.log
+-cd gna/issue467 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map AbstractMmPkg.vhd axi_master.vhd testbench2.vhdl -l testbench2.vhdl.log
 -cd gna/issue470 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm e.vhdl -l e.vhdl.log
 -cd gna/issue471 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm b.vhdl a.vhdl -l a.vhdl.log
 -cd gna/issue471 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm a.vhdl b.vhdl -l b.vhdl.log
@@ -2449,7 +2447,7 @@
 -cd gna/issue50/idct.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm cmp_411.vhd -l cmp_411.vhd.log
 -cd gna/issue50/idct.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm cmp_412.vhd -l cmp_412.vhd.log
 -cd gna/issue50/idct.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm cmp_413.vhd -l cmp_413.vhd.log
--cd gna/issue50/idct.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm assert_uut.vhd fsm.vhd pkg_tb.vhd prog.vhd sync_ram.vhd top.vhd add_163.vhd add_165.vhd add_166.vhd add_167.vhd add_168.vhd add_169.vhd add_170.vhd add_171.vhd add_172.vhd add_173.vhd add_174.vhd add_175.vhd add_176.vhd add_177.vhd add_178.vhd add_179.vhd add_180.vhd add_181.vhd add_182.vhd add_183.vhd add_184.vhd add_191.vhd add_194.vhd add_205.vhd add_206.vhd add_210.vhd add_211.vhd add_212.vhd add_226.vhd add_235.vhd add_236.vhd add_254.vhd add_255.vhd add_276.vhd add_277.vhd add_295.vhd add_296.vhd add_314.vhd add_315.vhd add_323.vhd add_338.vhd add_350.vhd cp3_test.vhd -l cp3_test.vhd.log
+-cd gna/issue50/idct.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm assert_uut.vhd fsm.vhd pkg_tb.vhd prog.vhd sync_ram.vhd top.vhd add_163.vhd add_165.vhd add_166.vhd add_167.vhd add_168.vhd add_169.vhd add_170.vhd add_171.vhd add_172.vhd add_173.vhd add_174.vhd add_175.vhd add_176.vhd add_177.vhd add_178.vhd add_179.vhd add_180.vhd add_181.vhd add_182.vhd add_183.vhd add_184.vhd add_191.vhd add_194.vhd add_205.vhd add_206.vhd add_210.vhd add_211.vhd add_212.vhd add_226.vhd add_235.vhd add_236.vhd add_254.vhd add_255.vhd add_276.vhd add_277.vhd add_295.vhd add_296.vhd add_314.vhd add_315.vhd add_323.vhd add_338.vhd add_350.vhd add_382.vhd add_390.vhd add_393.vhd add_419.vhd add_420.vhd add_430.vhd add_466.vhd add_474.vhd add_483.vhd add_487.vhd add_508.vhd add_516.vhd add_537.vhd add_552.vhd add_564.vhd add_570.vhd add_600.vhd add_601.vhd add_602.vhd cmp_164.vhd cmp_202.vhd cmp_203.vhd cmp_204.vhd cmp_324.vhd cmp_325.vhd cmp_392.vhd cmp_396.vhd cmp_398.vhd cmp_400.vhd cmp_402.vhd cmp_404.vhd cmp_406.vhd cmp_408.vhd cmp_410.vhd cmp_411.vhd cmp_412.vhd cmp_413.vhd fsm_23.vhd input_split0.vhd input_split1.vhd mul_189.vhd mul_190.vhd mul_192.vhd mul_193.vhd mul_195.vhd mul_196.vhd mul_198.vhd mul_199.vhd mul_215.vhd mul_216.vhd mul_218.vhd mul_219.vhd mul_223.vhd mul_230.vhd mul_328.vhd mul_331.vhd mul_341.vhd mul_344.vhd mul_353.vhd mul_357.vhd mul_365.vhd mul_368.vhd mul_373.vhd mul_376.vhd mul_383.vhd mul_416.vhd mul_442.vhd mul_445.vhd mul_447.vhd mul_448.vhd mul_456.vhd mul_457.vhd mul_460.vhd mul_469.vhd mul_477.vhd mul_492.vhd mul_495.vhd mul_499.vhd mul_502.vhd mul_511.vhd mul_520.vhd mul_524.vhd mul_527.vhd mul_531.vhd mul_534.vhd mul_540.vhd mul_543.vhd mul_547.vhd mul_556.vhd mul_559.vhd mul_560.vhd mul_561.vhd mul_565.vhd mul_566.vhd mul_573.vhd mul_577.vhd mul_578.vhd mul_579.vhd mul_589.vhd mul_592.vhd mul_594.vhd mul_595.vhd mul_605.vhd muxb_162.vhd muxb_201.vhd muxb_263.vhd muxb_265.vhd muxb_322.vhd output_split0.vhd output_split1.vhd output_split2.vhd output_split3.vhd output_split4.vhd output_split5.vhd output_split6.vhd output_split7.vhd sub_157.vhd sub_159.vhd sub_160.vhd sub_185.vhd sub_186.vhd sub_187.vhd sub_188.vhd sub_197.vhd sub_200.vhd sub_207.vhd sub_208.vhd sub_209.vhd sub_213.vhd sub_214.vhd sub_217.vhd sub_220.vhd sub_227.vhd sub_243.vhd sub_262.vhd sub_284.vhd sub_303.vhd sub_332.vhd sub_337.vhd sub_345.vhd sub_354.vhd sub_362.vhd sub_369.vhd sub_370.vhd sub_377.vhd sub_391.vhd sub_429.vhd sub_437.vhd sub_446.vhd sub_449.vhd sub_461.vhd sub_478.vhd sub_484.vhd sub_488.vhd sub_489.vhd sub_496.vhd sub_503.vhd sub_517.vhd sub_521.vhd sub_528.vhd sub_544.vhd sub_553.vhd sub_562.vhd sub_563.vhd sub_567.vhd sub_574.vhd sub_580.vhd sub_585.vhd sub_586.vhd sub_593.vhd sub_596.vhd sub_599.vhd cp3_test.vhd -l cp3_test.vhd.log
 -cd gna/issue50/idct.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg_tb.vhd fsm.vhd -l fsm.vhd.log
 -cd gna/issue50/idct.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm fsm_23.vhd -l fsm_23.vhd.log
 -cd gna/issue50/idct.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm input_split0.vhd -l input_split0.vhd.log
@@ -2589,8 +2587,8 @@
 -cd gna/issue50/idct.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sub_596.vhd -l sub_596.vhd.log
 -cd gna/issue50/idct.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sub_599.vhd -l sub_599.vhd.log
 -cd gna/issue50/idct.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sync_ram.vhd -l sync_ram.vhd.log
--cd gna/issue50/idct.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm cp3_test.vhd pkg_tb.vhd assert_uut.vhd fsm.vhd prog.vhd sync_ram.vhd top.vhd add_163.vhd add_165.vhd add_166.vhd add_167.vhd add_168.vhd add_169.vhd add_170.vhd add_171.vhd add_172.vhd add_173.vhd add_174.vhd add_175.vhd add_176.vhd add_177.vhd add_178.vhd add_179.vhd add_180.vhd add_181.vhd add_182.vhd add_183.vhd add_184.vhd add_191.vhd add_194.vhd add_205.vhd add_206.vhd add_210.vhd add_211.vhd add_212.vhd add_226.vhd add_235.vhd add_236.vhd add_254.vhd add_255.vhd add_276.vhd add_277.vhd add_295.vhd add_296.vhd add_314.vhd add_315.vhd add_323.vhd add_338.vhd tb.vhd -l tb.vhd.log
--cd gna/issue50/idct.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm add_163.vhd add_165.vhd add_166.vhd add_167.vhd add_168.vhd add_169.vhd add_170.vhd add_171.vhd add_172.vhd add_173.vhd add_174.vhd add_175.vhd add_176.vhd add_177.vhd add_178.vhd add_179.vhd add_180.vhd add_181.vhd add_182.vhd add_183.vhd add_184.vhd add_191.vhd add_194.vhd add_205.vhd add_206.vhd add_210.vhd add_211.vhd add_212.vhd add_226.vhd add_235.vhd add_236.vhd add_254.vhd add_255.vhd add_276.vhd add_277.vhd add_295.vhd add_296.vhd add_314.vhd add_315.vhd add_323.vhd add_338.vhd add_350.vhd add_382.vhd add_390.vhd add_393.vhd add_419.vhd add_420.vhd add_430.vhd top.vhd -l top.vhd.log
+-cd gna/issue50/idct.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm cp3_test.vhd pkg_tb.vhd assert_uut.vhd fsm.vhd prog.vhd sync_ram.vhd top.vhd add_163.vhd add_165.vhd add_166.vhd add_167.vhd add_168.vhd add_169.vhd add_170.vhd add_171.vhd add_172.vhd add_173.vhd add_174.vhd add_175.vhd add_176.vhd add_177.vhd add_178.vhd add_179.vhd add_180.vhd add_181.vhd add_182.vhd add_183.vhd add_184.vhd add_191.vhd add_194.vhd add_205.vhd add_206.vhd add_210.vhd add_211.vhd add_212.vhd add_226.vhd add_235.vhd add_236.vhd add_254.vhd add_255.vhd add_276.vhd add_277.vhd add_295.vhd add_296.vhd add_314.vhd add_315.vhd add_323.vhd add_338.vhd add_350.vhd add_382.vhd add_390.vhd add_393.vhd add_419.vhd add_420.vhd add_430.vhd add_466.vhd add_474.vhd add_483.vhd add_487.vhd add_508.vhd add_516.vhd add_537.vhd add_552.vhd add_564.vhd add_570.vhd add_600.vhd add_601.vhd add_602.vhd cmp_164.vhd cmp_202.vhd cmp_203.vhd cmp_204.vhd cmp_324.vhd cmp_325.vhd cmp_392.vhd cmp_396.vhd cmp_398.vhd cmp_400.vhd cmp_402.vhd cmp_404.vhd cmp_406.vhd cmp_408.vhd cmp_410.vhd cmp_411.vhd cmp_412.vhd cmp_413.vhd fsm_23.vhd input_split0.vhd input_split1.vhd mul_189.vhd mul_190.vhd mul_192.vhd mul_193.vhd mul_195.vhd mul_196.vhd mul_198.vhd mul_199.vhd mul_215.vhd mul_216.vhd mul_218.vhd mul_219.vhd mul_223.vhd mul_230.vhd mul_328.vhd mul_331.vhd mul_341.vhd mul_344.vhd mul_353.vhd mul_357.vhd mul_365.vhd mul_368.vhd mul_373.vhd mul_376.vhd mul_383.vhd mul_416.vhd mul_442.vhd mul_445.vhd mul_447.vhd mul_448.vhd mul_456.vhd mul_457.vhd mul_460.vhd mul_469.vhd mul_477.vhd mul_492.vhd mul_495.vhd mul_499.vhd mul_502.vhd mul_511.vhd mul_520.vhd mul_524.vhd mul_527.vhd mul_531.vhd mul_534.vhd mul_540.vhd mul_543.vhd mul_547.vhd mul_556.vhd mul_559.vhd mul_560.vhd mul_561.vhd mul_565.vhd mul_566.vhd mul_573.vhd mul_577.vhd mul_578.vhd mul_579.vhd mul_589.vhd mul_592.vhd mul_594.vhd mul_595.vhd mul_605.vhd muxb_162.vhd muxb_201.vhd muxb_263.vhd muxb_265.vhd muxb_322.vhd output_split0.vhd output_split1.vhd output_split2.vhd output_split3.vhd output_split4.vhd output_split5.vhd output_split6.vhd output_split7.vhd sub_157.vhd sub_159.vhd sub_160.vhd sub_185.vhd sub_186.vhd sub_187.vhd sub_188.vhd sub_197.vhd sub_200.vhd sub_207.vhd sub_208.vhd sub_209.vhd sub_213.vhd sub_214.vhd sub_217.vhd sub_220.vhd sub_227.vhd sub_243.vhd sub_262.vhd sub_284.vhd sub_303.vhd sub_332.vhd sub_337.vhd sub_345.vhd sub_354.vhd sub_362.vhd sub_369.vhd sub_370.vhd sub_377.vhd sub_391.vhd sub_429.vhd sub_437.vhd sub_446.vhd sub_449.vhd sub_461.vhd sub_478.vhd sub_484.vhd sub_488.vhd sub_489.vhd sub_496.vhd sub_503.vhd sub_517.vhd sub_521.vhd sub_528.vhd sub_544.vhd sub_553.vhd sub_562.vhd sub_563.vhd sub_567.vhd sub_574.vhd sub_580.vhd sub_585.vhd sub_586.vhd sub_593.vhd sub_596.vhd sub_599.vhd tb.vhd -l tb.vhd.log
+-cd gna/issue50/idct.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm add_163.vhd add_165.vhd add_166.vhd add_167.vhd add_168.vhd add_169.vhd add_170.vhd add_171.vhd add_172.vhd add_173.vhd add_174.vhd add_175.vhd add_176.vhd add_177.vhd add_178.vhd add_179.vhd add_180.vhd add_181.vhd add_182.vhd add_183.vhd add_184.vhd add_191.vhd add_194.vhd add_205.vhd add_206.vhd add_210.vhd add_211.vhd add_212.vhd add_226.vhd add_235.vhd add_236.vhd add_254.vhd add_255.vhd add_276.vhd add_277.vhd add_295.vhd add_296.vhd add_314.vhd add_315.vhd add_323.vhd add_338.vhd add_350.vhd add_382.vhd add_390.vhd add_393.vhd add_419.vhd add_420.vhd add_430.vhd add_466.vhd add_474.vhd add_483.vhd add_487.vhd add_508.vhd add_516.vhd add_537.vhd add_552.vhd add_564.vhd add_570.vhd add_600.vhd add_601.vhd add_602.vhd cmp_164.vhd cmp_202.vhd cmp_203.vhd cmp_204.vhd cmp_324.vhd cmp_325.vhd cmp_392.vhd cmp_396.vhd cmp_398.vhd cmp_400.vhd cmp_402.vhd cmp_404.vhd cmp_406.vhd cmp_408.vhd cmp_410.vhd cmp_411.vhd cmp_412.vhd cmp_413.vhd fsm_23.vhd input_split0.vhd input_split1.vhd mul_189.vhd mul_190.vhd mul_192.vhd mul_193.vhd mul_195.vhd mul_196.vhd mul_198.vhd mul_199.vhd mul_215.vhd mul_216.vhd mul_218.vhd mul_219.vhd mul_223.vhd mul_230.vhd mul_328.vhd mul_331.vhd mul_341.vhd mul_344.vhd mul_353.vhd mul_357.vhd mul_365.vhd mul_368.vhd mul_373.vhd mul_376.vhd mul_383.vhd mul_416.vhd mul_442.vhd mul_445.vhd mul_447.vhd mul_448.vhd mul_456.vhd mul_457.vhd mul_460.vhd mul_469.vhd mul_477.vhd mul_492.vhd mul_495.vhd mul_499.vhd mul_502.vhd mul_511.vhd mul_520.vhd mul_524.vhd mul_527.vhd mul_531.vhd mul_534.vhd mul_540.vhd mul_543.vhd mul_547.vhd mul_556.vhd mul_559.vhd mul_560.vhd mul_561.vhd mul_565.vhd mul_566.vhd mul_573.vhd mul_577.vhd mul_578.vhd mul_579.vhd mul_589.vhd mul_592.vhd mul_594.vhd mul_595.vhd mul_605.vhd muxb_162.vhd muxb_201.vhd muxb_263.vhd muxb_265.vhd muxb_322.vhd output_split0.vhd output_split1.vhd output_split2.vhd output_split3.vhd output_split4.vhd output_split5.vhd output_split6.vhd output_split7.vhd sub_157.vhd sub_159.vhd sub_160.vhd sub_185.vhd sub_186.vhd sub_187.vhd sub_188.vhd sub_197.vhd sub_200.vhd sub_207.vhd sub_208.vhd sub_209.vhd sub_213.vhd sub_214.vhd sub_217.vhd sub_220.vhd sub_227.vhd sub_243.vhd sub_262.vhd sub_284.vhd sub_303.vhd sub_332.vhd sub_337.vhd sub_345.vhd sub_354.vhd sub_362.vhd sub_369.vhd sub_370.vhd sub_377.vhd sub_391.vhd sub_429.vhd sub_437.vhd sub_446.vhd sub_449.vhd sub_461.vhd sub_478.vhd sub_484.vhd sub_488.vhd sub_489.vhd sub_496.vhd sub_503.vhd sub_517.vhd sub_521.vhd sub_528.vhd sub_544.vhd sub_553.vhd sub_562.vhd sub_563.vhd sub_567.vhd sub_574.vhd sub_580.vhd sub_585.vhd sub_586.vhd sub_593.vhd sub_596.vhd sub_599.vhd top.vhd -l top.vhd.log
 -cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm add_118.vhd -l add_118.vhd.log
 -cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm add_134.vhd -l add_134.vhd.log
 -cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm add_170.vhd -l add_170.vhd.log
@@ -2648,7 +2646,7 @@
 -cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm cmp_217.vhd -l cmp_217.vhd.log
 -cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm cmp_218.vhd -l cmp_218.vhd.log
 -cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm cmp_221.vhd -l cmp_221.vhd.log
--cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm assert_uut.vhd fsm.vhd pkg_tb.vhd prog.vhd sync_ram.vhd top.vhd add_118.vhd add_134.vhd add_170.vhd add_171.vhd add_188.vhd add_214.vhd add_220.vhd cmp_111.vhd cmp_112.vhd cmp_113.vhd cmp_114.vhd cmp_115.vhd cmp_119.vhd cmp_126.vhd cmp_127.vhd cmp_128.vhd cmp_129.vhd cmp_130.vhd cmp_131.vhd cmp_132.vhd cmp_133.vhd cmp_135.vhd cmp_136.vhd cmp_137.vhd cmp_138.vhd cmp_139.vhd cmp_140.vhd cmp_141.vhd cmp_142.vhd cmp_146.vhd cmp_148.vhd cmp_150.vhd cmp_152.vhd cmp_154.vhd cmp_156.vhd cmp_158.vhd cmp_160.vhd cmp_174.vhd cmp_176.vhd cmp_178.vhd cmp_180.vhd cmp_183.vhd cp3_test.vhd -l cp3_test.vhd.log
+-cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm assert_uut.vhd fsm.vhd pkg_tb.vhd prog.vhd sync_ram.vhd top.vhd add_118.vhd add_134.vhd add_170.vhd add_171.vhd add_188.vhd add_214.vhd add_220.vhd cmp_111.vhd cmp_112.vhd cmp_113.vhd cmp_114.vhd cmp_115.vhd cmp_119.vhd cmp_126.vhd cmp_127.vhd cmp_128.vhd cmp_129.vhd cmp_130.vhd cmp_131.vhd cmp_132.vhd cmp_133.vhd cmp_135.vhd cmp_136.vhd cmp_137.vhd cmp_138.vhd cmp_139.vhd cmp_140.vhd cmp_141.vhd cmp_142.vhd cmp_146.vhd cmp_148.vhd cmp_150.vhd cmp_152.vhd cmp_154.vhd cmp_156.vhd cmp_158.vhd cmp_160.vhd cmp_174.vhd cmp_176.vhd cmp_178.vhd cmp_180.vhd cmp_183.vhd cmp_185.vhd cmp_187.vhd cmp_191.vhd cmp_193.vhd cmp_195.vhd cmp_198.vhd cmp_200.vhd cmp_202.vhd cmp_204.vhd cmp_215.vhd cmp_216.vhd cmp_217.vhd cmp_218.vhd cmp_221.vhd fsm_15.vhd muxb_117.vhd muxb_120.vhd muxb_121.vhd muxb_123.vhd muxb_124.vhd muxb_219.vhd sub_125.vhd sub_145.vhd sub_189.vhd v_split0.vhd v_split1.vhd v_split2.vhd v_split3.vhd v_split4.vhd v_split5.vhd v_split6.vhd v_split7.vhd w_split0.vhd w_split1.vhd w_split2.vhd w_split3.vhd w_split4.vhd w_split5.vhd w_split6.vhd w_split7.vhd cp3_test.vhd -l cp3_test.vhd.log
 -cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg_tb.vhd fsm.vhd -l fsm.vhd.log
 -cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm fsm_15.vhd -l fsm_15.vhd.log
 -cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm muxb_117.vhd -l muxb_117.vhd.log
@@ -2663,8 +2661,8 @@
 -cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sub_145.vhd -l sub_145.vhd.log
 -cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sub_189.vhd -l sub_189.vhd.log
 -cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sync_ram.vhd -l sync_ram.vhd.log
--cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm cp3_test.vhd pkg_tb.vhd assert_uut.vhd fsm.vhd prog.vhd sync_ram.vhd top.vhd add_118.vhd add_134.vhd add_170.vhd add_171.vhd add_188.vhd add_214.vhd add_220.vhd cmp_111.vhd cmp_112.vhd cmp_113.vhd cmp_114.vhd cmp_115.vhd cmp_119.vhd cmp_126.vhd cmp_127.vhd cmp_128.vhd cmp_129.vhd cmp_130.vhd cmp_131.vhd cmp_132.vhd cmp_133.vhd cmp_135.vhd cmp_136.vhd cmp_137.vhd cmp_138.vhd cmp_139.vhd cmp_140.vhd cmp_141.vhd cmp_142.vhd cmp_146.vhd cmp_148.vhd cmp_150.vhd cmp_152.vhd cmp_154.vhd cmp_156.vhd cmp_158.vhd cmp_160.vhd cmp_174.vhd cmp_176.vhd cmp_178.vhd cmp_180.vhd tb.vhd -l tb.vhd.log
--cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm add_118.vhd add_134.vhd add_170.vhd add_171.vhd add_188.vhd add_214.vhd add_220.vhd cmp_111.vhd cmp_112.vhd cmp_113.vhd cmp_114.vhd cmp_115.vhd cmp_119.vhd cmp_126.vhd cmp_127.vhd cmp_128.vhd cmp_129.vhd cmp_130.vhd cmp_131.vhd cmp_132.vhd cmp_133.vhd cmp_135.vhd cmp_136.vhd cmp_137.vhd cmp_138.vhd cmp_139.vhd cmp_140.vhd cmp_141.vhd cmp_142.vhd cmp_146.vhd cmp_148.vhd cmp_150.vhd cmp_152.vhd cmp_154.vhd cmp_156.vhd cmp_158.vhd cmp_160.vhd cmp_174.vhd cmp_176.vhd cmp_178.vhd cmp_180.vhd cmp_183.vhd cmp_185.vhd cmp_187.vhd cmp_191.vhd cmp_193.vhd cmp_195.vhd cmp_198.vhd top.vhd -l top.vhd.log
+-cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm cp3_test.vhd pkg_tb.vhd assert_uut.vhd fsm.vhd prog.vhd sync_ram.vhd top.vhd add_118.vhd add_134.vhd add_170.vhd add_171.vhd add_188.vhd add_214.vhd add_220.vhd cmp_111.vhd cmp_112.vhd cmp_113.vhd cmp_114.vhd cmp_115.vhd cmp_119.vhd cmp_126.vhd cmp_127.vhd cmp_128.vhd cmp_129.vhd cmp_130.vhd cmp_131.vhd cmp_132.vhd cmp_133.vhd cmp_135.vhd cmp_136.vhd cmp_137.vhd cmp_138.vhd cmp_139.vhd cmp_140.vhd cmp_141.vhd cmp_142.vhd cmp_146.vhd cmp_148.vhd cmp_150.vhd cmp_152.vhd cmp_154.vhd cmp_156.vhd cmp_158.vhd cmp_160.vhd cmp_174.vhd cmp_176.vhd cmp_178.vhd cmp_180.vhd cmp_183.vhd cmp_185.vhd cmp_187.vhd cmp_191.vhd cmp_193.vhd cmp_195.vhd cmp_198.vhd cmp_200.vhd cmp_202.vhd cmp_204.vhd cmp_215.vhd cmp_216.vhd cmp_217.vhd cmp_218.vhd cmp_221.vhd fsm_15.vhd muxb_117.vhd muxb_120.vhd muxb_121.vhd muxb_123.vhd muxb_124.vhd muxb_219.vhd sub_125.vhd sub_145.vhd sub_189.vhd v_split0.vhd v_split1.vhd v_split2.vhd v_split3.vhd v_split4.vhd v_split5.vhd v_split6.vhd v_split7.vhd w_split0.vhd w_split1.vhd w_split2.vhd w_split3.vhd w_split4.vhd w_split5.vhd w_split6.vhd w_split7.vhd tb.vhd -l tb.vhd.log
+-cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm add_118.vhd add_134.vhd add_170.vhd add_171.vhd add_188.vhd add_214.vhd add_220.vhd cmp_111.vhd cmp_112.vhd cmp_113.vhd cmp_114.vhd cmp_115.vhd cmp_119.vhd cmp_126.vhd cmp_127.vhd cmp_128.vhd cmp_129.vhd cmp_130.vhd cmp_131.vhd cmp_132.vhd cmp_133.vhd cmp_135.vhd cmp_136.vhd cmp_137.vhd cmp_138.vhd cmp_139.vhd cmp_140.vhd cmp_141.vhd cmp_142.vhd cmp_146.vhd cmp_148.vhd cmp_150.vhd cmp_152.vhd cmp_154.vhd cmp_156.vhd cmp_158.vhd cmp_160.vhd cmp_174.vhd cmp_176.vhd cmp_178.vhd cmp_180.vhd cmp_183.vhd cmp_185.vhd cmp_187.vhd cmp_191.vhd cmp_193.vhd cmp_195.vhd cmp_198.vhd cmp_200.vhd cmp_202.vhd cmp_204.vhd cmp_215.vhd cmp_216.vhd cmp_217.vhd cmp_218.vhd cmp_221.vhd fsm_15.vhd muxb_117.vhd muxb_120.vhd muxb_121.vhd muxb_123.vhd muxb_124.vhd muxb_219.vhd sub_125.vhd sub_145.vhd sub_189.vhd v_split0.vhd v_split1.vhd v_split2.vhd v_split3.vhd v_split4.vhd v_split5.vhd v_split6.vhd v_split7.vhd w_split0.vhd w_split1.vhd w_split2.vhd w_split3.vhd w_split4.vhd w_split5.vhd w_split6.vhd w_split7.vhd top.vhd -l top.vhd.log
 -cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm v_split0.vhd -l v_split0.vhd.log
 -cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm v_split1.vhd -l v_split1.vhd.log
 -cd gna/issue50/vector.d -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm v_split2.vhd -l v_split2.vhd.log
@@ -2717,7 +2715,7 @@
 -cd gna/issue548 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
 -cd gna/issue552 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm strings_test.vhdl -l strings_test.vhdl.log
 -cd gna/issue553 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
--cd gna/issue553 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm stimulus_response.vhd -l stimulus_response.vhd.log
+-cd gna/issue553 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map stimulus_response.vhd -l stimulus_response.vhd.log
 -cd gna/issue558 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/issue559 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm dut.vhdl -l dut.vhdl.log
 -cd gna/issue560 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm reproducer.vhdl -l reproducer.vhdl.log
@@ -2822,7 +2820,7 @@
 -cd gna/issue646 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro4.vhdl -l repro4.vhdl.log
 -cd gna/issue648 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ice.vhdl -l ice.vhdl.log
 -cd gna/issue648 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
--cd gna/issue652 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
+-cd gna/issue652 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue652.clock.map ent.vhdl -l ent.vhdl.log
 -cd gna/issue652 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm lib_alias.vhdl -l lib_alias.vhdl.log
 -cd gna/issue654 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
 -cd gna/issue660 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm testent.vhdl -l testent.vhdl.log
@@ -2853,8 +2851,8 @@
 -cd gna/issue687 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent4.vhdl -l ent4.vhdl.log
 -cd gna/issue687 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent_ok.vhdl -l ent_ok.vhdl.log
 -cd gna/issue689 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm example.vhdl -l example.vhdl.log
--cd gna/issue69 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mylib.vhdl -l mylib.vhdl.log
--cd gna/issue69 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mylib.vhdl mytest.vhdl -l mytest.vhdl.log
+-cd gna/issue69 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue69.mylib.map mylib.vhdl -l mylib.vhdl.log
+-cd gna/issue69 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue69.mylib.map mylib.vhdl mytest.vhdl -l mytest.vhdl.log
 -cd gna/issue690 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm source.vhdl -l source.vhdl.log
 -cd gna/issue691 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
 -cd gna/issue692 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
@@ -2926,7 +2924,7 @@
 -cd gna/issue795 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm file_reader_pkg.vhdl -l file_reader_pkg.vhdl.log
 -cd gna/issue795 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/issue795 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
--cd gna/issue795 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb_ex.vhdl -l tb_ex.vhdl.log
+-cd gna/issue795 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ex.vhdl file_reader_pkg.vhdl tb_ex.vhdl -l tb_ex.vhdl.log
 -cd gna/issue797 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg_c.vhdl -l pkg_c.vhdl.log
 -cd gna/issue797 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/issue797 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg_c.vhdl tb.vhdl -l tb.vhdl.log
@@ -2941,7 +2939,7 @@
 -cd gna/issue810 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/issue813 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe.vhdl -l mwe.vhdl.log
 -cd gna/issue816 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
--cd gna/issue816 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
+-cd gna/issue816 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/vunit/vunit.map test.vhdl -l test.vhdl.log
 -cd gna/issue817 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
 -cd gna/issue818 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1.vhdl -l tc1.vhdl.log
 -cd gna/issue818 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc10.vhdl -l tc10.vhdl.log
@@ -3017,9 +3015,9 @@
 -cd gna/issue99 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
 -cd gna/issue99 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl test.vhdl -l test.vhdl.log
 -cd gna/lsp27 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe.vhdl -l mwe.vhdl.log
--cd gna/obsolete01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm a.vhdl -l a.vhdl.log
--cd gna/obsolete01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm a.vhdl b.vhdl -l b.vhdl.log
--cd gna/obsolete01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm a.vhdl c.vhdl -l c.vhdl.log
+-cd gna/obsolete01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../obsolete01.lib1.map a.vhdl -l a.vhdl.log
+-cd gna/obsolete01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../obsolete01.lib1.map a.vhdl b.vhdl -l b.vhdl.log
+-cd gna/obsolete01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../obsolete01.lib1.map a.vhdl c.vhdl -l c.vhdl.log
 -cd gna/perf02-long -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm add_142.vhd -l add_142.vhd.log
 -cd gna/perf02-long -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm add_153.vhd -l add_153.vhd.log
 -cd gna/perf02-long -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm add_154.vhd -l add_154.vhd.log
@@ -3091,11 +3089,11 @@
 -cd gna/ticket30 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm lib_numeric_tb.vhd -l lib_numeric_tb.vhd.log
 -cd gna/ticket31 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb2.vhdl -l tb2.vhdl.log
 -cd gna/ticket31 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top_phystest_simple.vhdl -l top_phystest_simple.vhdl.log
--cd gna/ticket32 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm muxcy.vhdl arith_prefix_and.vhdl -l arith_prefix_and.vhdl.log
--cd gna/ticket32 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm arith_prefix_and.vhdl simulation.vhdl muxcy.vhdl arith_prefix_and_tb.vhdl -l arith_prefix_and_tb.vhdl.log
--cd gna/ticket32 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm muxcy.vhdl -l muxcy.vhdl.log
+-cd gna/ticket32 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../ticket32.poc.map -map ../ticket32.test.map -map ../ticket32.unisim.map muxcy.vhdl arith_prefix_and.vhdl -l arith_prefix_and.vhdl.log
+-cd gna/ticket32 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../ticket32.poc.map -map ../ticket32.test.map -map ../ticket32.unisim.map arith_prefix_and.vhdl simulation.vhdl muxcy.vhdl arith_prefix_and_tb.vhdl -l arith_prefix_and_tb.vhdl.log
+-cd gna/ticket32 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../ticket32.poc.map -map ../ticket32.test.map -map ../ticket32.unisim.map muxcy.vhdl -l muxcy.vhdl.log
 -cd gna/ticket32 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
--cd gna/ticket32 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm simulation.vhdl -l simulation.vhdl.log
+-cd gna/ticket32 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../ticket32.poc.map -map ../ticket32.test.map -map ../ticket32.unisim.map simulation.vhdl -l simulation.vhdl.log
 -cd gna/ticket35 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ascii7.vhdl -l ascii7.vhdl.log
 -cd gna/ticket35 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm latin1.vhdl -l latin1.vhdl.log
 -cd gna/ticket35 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm utf16be.vhdl -l utf16be.vhdl.log
@@ -3136,7 +3134,7 @@
 -cd gna/ticket55 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug3.vhdl -l bug3.vhdl.log
 -cd gna/ticket56 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug.vhdl -l bug.vhdl.log
 -cd gna/ticket57 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
--cd gna/ticket58 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug.vhdl -l bug.vhdl.log
+-cd gna/ticket58 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../ticket58.lib.map bug.vhdl -l bug.vhdl.log
 -cd gna/ticket59 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug.vhdl -l bug.vhdl.log
 -cd gna/ticket61 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug.vhdl -l bug.vhdl.log
 -cd gna/ticket62 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
@@ -3174,30 +3172,30 @@
 -cd gna/ticket88 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug.vhdl -l bug.vhdl.log
 -cd gna/ticket89 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/ticket89 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
--cd gna/ticket89/project/src93 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../x_ieee_proposed/src/standard_additions_c.vhdl ../../x_ieee_proposed/src/standard_textio_additions_c.vhdl types_pkg.vhd adaptations_pkg.vhd -l adaptations_pkg.vhd.log
--cd gna/ticket89/project/src93 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm methods_pkg.vhd ../../x_ieee_proposed/src/standard_additions_c.vhdl ../../x_ieee_proposed/src/standard_textio_additions_c.vhdl ../../x_ieee_proposed/src/std_logic_1164_additions.vhdl string_methods_pkg.vhd types_pkg.vhd adaptations_pkg.vhd license_open_pkg.vhd vhdl_version_layer_pkg.vhd bfm_common_pkg.vhd -l bfm_common_pkg.vhd.log
--cd gna/ticket89/project/src93 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm adaptations_pkg.vhd string_methods_pkg.vhd types_pkg.vhd ../../x_ieee_proposed/src/standard_additions_c.vhdl ../../x_ieee_proposed/src/standard_textio_additions_c.vhdl ../../x_ieee_proposed/src/std_logic_1164_additions.vhdl license_open_pkg.vhd -l license_open_pkg.vhd.log
--cd gna/ticket89/project/src93 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm adaptations_pkg.vhd license_open_pkg.vhd ../../x_ieee_proposed/src/standard_additions_c.vhdl ../../x_ieee_proposed/src/standard_textio_additions_c.vhdl ../../x_ieee_proposed/src/std_logic_1164_additions.vhdl string_methods_pkg.vhd types_pkg.vhd vhdl_version_layer_pkg.vhd methods_pkg.vhd -l methods_pkg.vhd.log
--cd gna/ticket89/project/src93 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm adaptations_pkg.vhd ../../x_ieee_proposed/src/standard_additions_c.vhdl ../../x_ieee_proposed/src/standard_textio_additions_c.vhdl ../../x_ieee_proposed/src/std_logic_1164_additions.vhdl types_pkg.vhd string_methods_pkg.vhd -l string_methods_pkg.vhd.log
--cd gna/ticket89/project/src93 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../x_ieee_proposed/src/standard_additions_c.vhdl ../../x_ieee_proposed/src/standard_textio_additions_c.vhdl types_pkg.vhd -l types_pkg.vhd.log
--cd gna/ticket89/project/src93 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm adaptations_pkg.vhd ../../x_ieee_proposed/src/standard_additions_c.vhdl ../../x_ieee_proposed/src/standard_textio_additions_c.vhdl string_methods_pkg.vhd types_pkg.vhd ../../x_ieee_proposed/src/std_logic_1164_additions.vhdl vhdl_version_layer_pkg.vhd -l vhdl_version_layer_pkg.vhd.log
--cd gna/ticket89/project/tb -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../x_ieee_proposed/src/standard_additions_c.vhdl ../../x_ieee_proposed/src/std_logic_1164_additions.vhdl partial_test_tb.vhd -l partial_test_tb.vhd.log
--cd gna/ticket89/x_ieee_proposed/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm standard_additions_c.vhdl env_c.vhdl -l env_c.vhdl.log
--cd gna/ticket89/x_ieee_proposed/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm standard_additions_c.vhdl -l standard_additions_c.vhdl.log
--cd gna/ticket89/x_ieee_proposed/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm standard_additions_c.vhdl standard_textio_additions_c.vhdl -l standard_textio_additions_c.vhdl.log
--cd gna/ticket89/x_ieee_proposed/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm std_logic_1164_additions.vhdl -l std_logic_1164_additions.vhdl.log
+-cd gna/ticket89/project/src93 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../ticket89.bitvis_util.map -map ../../../ticket89.ieee_proposed.map ../../x_ieee_proposed/src/standard_additions_c.vhdl ../../x_ieee_proposed/src/standard_textio_additions_c.vhdl types_pkg.vhd adaptations_pkg.vhd -l adaptations_pkg.vhd.log
+-cd gna/ticket89/project/src93 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../ticket89.bitvis_util.map -map ../../../ticket89.ieee_proposed.map methods_pkg.vhd ../../x_ieee_proposed/src/standard_additions_c.vhdl ../../x_ieee_proposed/src/standard_textio_additions_c.vhdl ../../x_ieee_proposed/src/std_logic_1164_additions.vhdl string_methods_pkg.vhd types_pkg.vhd adaptations_pkg.vhd license_open_pkg.vhd vhdl_version_layer_pkg.vhd bfm_common_pkg.vhd -l bfm_common_pkg.vhd.log
+-cd gna/ticket89/project/src93 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../ticket89.bitvis_util.map -map ../../../ticket89.ieee_proposed.map adaptations_pkg.vhd string_methods_pkg.vhd types_pkg.vhd ../../x_ieee_proposed/src/standard_additions_c.vhdl ../../x_ieee_proposed/src/standard_textio_additions_c.vhdl ../../x_ieee_proposed/src/std_logic_1164_additions.vhdl license_open_pkg.vhd -l license_open_pkg.vhd.log
+-cd gna/ticket89/project/src93 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../ticket89.bitvis_util.map -map ../../../ticket89.ieee_proposed.map adaptations_pkg.vhd license_open_pkg.vhd ../../x_ieee_proposed/src/standard_additions_c.vhdl ../../x_ieee_proposed/src/standard_textio_additions_c.vhdl ../../x_ieee_proposed/src/std_logic_1164_additions.vhdl string_methods_pkg.vhd types_pkg.vhd vhdl_version_layer_pkg.vhd methods_pkg.vhd -l methods_pkg.vhd.log
+-cd gna/ticket89/project/src93 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../ticket89.bitvis_util.map -map ../../../ticket89.ieee_proposed.map adaptations_pkg.vhd ../../x_ieee_proposed/src/standard_additions_c.vhdl ../../x_ieee_proposed/src/standard_textio_additions_c.vhdl ../../x_ieee_proposed/src/std_logic_1164_additions.vhdl types_pkg.vhd string_methods_pkg.vhd -l string_methods_pkg.vhd.log
+-cd gna/ticket89/project/src93 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../ticket89.bitvis_util.map -map ../../../ticket89.ieee_proposed.map ../../x_ieee_proposed/src/standard_additions_c.vhdl ../../x_ieee_proposed/src/standard_textio_additions_c.vhdl types_pkg.vhd -l types_pkg.vhd.log
+-cd gna/ticket89/project/src93 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../ticket89.bitvis_util.map -map ../../../ticket89.ieee_proposed.map adaptations_pkg.vhd ../../x_ieee_proposed/src/standard_additions_c.vhdl ../../x_ieee_proposed/src/standard_textio_additions_c.vhdl string_methods_pkg.vhd types_pkg.vhd ../../x_ieee_proposed/src/std_logic_1164_additions.vhdl vhdl_version_layer_pkg.vhd -l vhdl_version_layer_pkg.vhd.log
+-cd gna/ticket89/project/tb -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../ticket89.bitvis_util.map -map ../../../ticket89.ieee_proposed.map ../../x_ieee_proposed/src/standard_additions_c.vhdl ../../x_ieee_proposed/src/std_logic_1164_additions.vhdl partial_test_tb.vhd -l partial_test_tb.vhd.log
+-cd gna/ticket89/x_ieee_proposed/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../ticket89.bitvis_util.map -map ../../../ticket89.ieee_proposed.map standard_additions_c.vhdl env_c.vhdl -l env_c.vhdl.log
+-cd gna/ticket89/x_ieee_proposed/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../ticket89.bitvis_util.map -map ../../../ticket89.ieee_proposed.map standard_additions_c.vhdl -l standard_additions_c.vhdl.log
+-cd gna/ticket89/x_ieee_proposed/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../ticket89.bitvis_util.map -map ../../../ticket89.ieee_proposed.map standard_additions_c.vhdl standard_textio_additions_c.vhdl -l standard_textio_additions_c.vhdl.log
+-cd gna/ticket89/x_ieee_proposed/src -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../ticket89.bitvis_util.map -map ../../../ticket89.ieee_proposed.map std_logic_1164_additions.vhdl -l std_logic_1164_additions.vhdl.log
 -cd gna/ticket9 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm index_range_test_A.vhd -l index_range_test_A.vhd.log
 -cd gna/ticket9 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm index_range_test_B.vhd -l index_range_test_B.vhd.log
 -cd gna/ticket90 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
 -cd gna/ticket90 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test2.vhdl -l test2.vhdl.log
 -cd gna/ticket93 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhd -l test.vhd.log
--cd gna/ticket94 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm asrc.vhd apkg.vhd -l apkg.vhd.log
--cd gna/ticket94 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm asrc.vhd -l asrc.vhd.log
--cd gna/ticket94 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm asrc.vhd tb.vhd -l tb.vhd.log
--cd gna/ticket94 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm asrc.vhd tb1.vhd -l tb1.vhd.log
--cd gna/ticket94 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm asrc.vhd apkg.vhd tb2.vhd -l tb2.vhd.log
--cd gna/ticket94 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm apkg.vhd asrc.vhd tb3.vhd -l tb3.vhd.log
--cd gna/ticket94 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm asrc.vhd tb4.vhd -l tb4.vhd.log
+-cd gna/ticket94 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../ticket94.alib.map asrc.vhd apkg.vhd -l apkg.vhd.log
+-cd gna/ticket94 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../ticket94.alib.map asrc.vhd -l asrc.vhd.log
+-cd gna/ticket94 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../ticket94.alib.map asrc.vhd tb.vhd -l tb.vhd.log
+-cd gna/ticket94 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../ticket94.alib.map asrc.vhd tb1.vhd -l tb1.vhd.log
+-cd gna/ticket94 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../ticket94.alib.map asrc.vhd apkg.vhd tb2.vhd -l tb2.vhd.log
+-cd gna/ticket94 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../ticket94.alib.map apkg.vhd asrc.vhd tb3.vhd -l tb3.vhd.log
+-cd gna/ticket94 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../ticket94.alib.map asrc.vhd tb4.vhd -l tb4.vhd.log
 -cd gna/ticket95 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg.vhd -l pkg.vhd.log
 -cd gna/ticket96 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhd -l ent.vhd.log
 -cd gna/ticket97 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug.vhdl -l bug.vhdl.log
