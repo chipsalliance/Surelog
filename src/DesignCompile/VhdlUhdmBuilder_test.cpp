@@ -3050,6 +3050,101 @@ end architecture;
   EXPECT_EQ(widths.bits["work@top.u2.r"], 1u);
 }
 
+TEST(VhdlUhdmBuilder, ProtectedType) {
+  // A protected type is a class: its body's variables are the state, its
+  // subprograms the methods; obj.method(args) is a method call.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package cnt_pkg is
+  type counter_t is protected
+    procedure inc (by : in natural := 1);
+    procedure reset;
+    impure function get return natural;
+    impure function ge (n : natural) return boolean;
+  end protected;
+end package;
+package body cnt_pkg is
+  type counter_t is protected body
+    variable v : natural := 0;
+    procedure inc (by : in natural := 1) is
+    begin
+      v := v + by;
+    end procedure;
+    procedure reset is
+    begin
+      v := 0;
+    end procedure;
+    impure function get return natural is
+    begin
+      return v;
+    end function;
+    impure function ge (n : natural) return boolean is
+    begin
+      return v >= n;
+    end function;
+  end protected body;
+end package body;
+use work.cnt_pkg.all;
+entity tb is
+end entity;
+architecture sim of tb is
+  shared variable c : counter_t;
+  signal n : natural;
+begin
+  process
+    variable l : counter_t;
+  begin
+    c.inc;
+    c.inc(3);
+    l.reset;
+    n <= c.get + l.get;
+    if c.ge(4) then
+      c.reset;
+    end if;
+    wait;
+  end process;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  struct Calls : public UhdmListener {
+    std::multiset<std::string> calls;
+    std::set<std::string> vars;
+    void enterMethod_func_call(const method_func_call* c) override {
+      if (c->Function() && c->Prefix())
+        calls.insert(StrCat(c->Prefix()->VpiName(), ".", c->VpiName(), ":",
+                            c->VpiLineNo()));
+    }
+    void enterMethod_task_call(const method_task_call* c) override {
+      if (c->Task() && c->Prefix())
+        calls.insert(StrCat(c->Prefix()->VpiName(), ".", c->VpiName(), ":",
+                            c->VpiLineNo()));
+    }
+    void enterClass_var(const class_var* v) override {
+      vars.insert(std::string(v->VpiName()));
+    }
+  } calls;
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1u);
+  calls.listenAny(d.get()->TopModules()->at(0));
+  EXPECT_EQ(calls.vars, (std::set<std::string>{"c", "l"}));
+  const std::set<std::string> distinct(calls.calls.begin(), calls.calls.end());
+  EXPECT_EQ(distinct, (std::set<std::string>{
+                          "c.inc:41", "c.inc:42", "l.reset:43", "c.get:44",
+                          "l.get:44", "c.ge:45", "c.reset:46"}));
+  // The class holds the state and the methods.
+  const class_defn* cd = nullptr;
+  ASSERT_NE(d.get()->AllPackages(), nullptr);
+  for (const package* p : *d.get()->AllPackages())
+    if (p->Class_defns())
+      for (const class_defn* c : *p->Class_defns())
+        if (c->VpiName() == "counter_t") cd = c;
+  ASSERT_NE(cd, nullptr);
+  ASSERT_NE(cd->Variables(), nullptr);
+  EXPECT_EQ(cd->Variables()->size(), 1u);
+  ASSERT_NE(cd->Task_funcs(), nullptr);
+  EXPECT_EQ(cd->Task_funcs()->size(), 4u);
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A generic subprogram is not modelled yet: reported, not dropped
   // silently.
