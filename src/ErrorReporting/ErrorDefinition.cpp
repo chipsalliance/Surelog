@@ -544,6 +544,10 @@ bool ErrorDefinition::init() {
       "Defparam target \"%s\" is not a parameter");
   rec(ELAB_TYPE_PARAM_VALUE_OVERRIDE, ERROR, ELAB,
       "Type parameter \"%s\" overridden with a value, not a data type");
+  rec(ELAB_NO_FORMAL, ERROR, ELAB, "No formal %s");
+  rec(ELAB_NO_GENERIC_ACTUAL, ERROR, ELAB, "No actual for generic %s");
+  rec(ELAB_UNCONSTRAINED_TOP_PORT, ERROR, ELAB,
+      "Entity cannot be at the top of a design: %s");
   rec(ELAB_SYSTEM_FATAL, FATAL, ELAB, "Fatal elaboration %s");
   rec(ELAB_SYSTEM_ERROR, ERROR, ELAB, "Elaboration error %s");
   rec(ELAB_SYSTEM_WARNING, WARNING, ELAB, "Elaboration warning %s");

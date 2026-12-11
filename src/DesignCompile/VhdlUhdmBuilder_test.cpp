@@ -1675,8 +1675,9 @@ end architecture;
 // select; the definition, whose generics have no default, keeps none and
 // reports nothing.  An instance bound with no actual for such a generic
 // (issue1655's endat_tb: a component without generics, bound by a
-// configuration specification) still cannot decide, and is reported -- GHDL
-// rejects its elaboration too ("no actual for generic").
+// configuration specification) is reported for that, at the binding, as
+// GHDL does ("no actual for generic"); the generates it leaves undecided are
+// not reported again.
 TEST(VhdlUhdmBuilder, IfGenerateConditionsDecidedPerInstance) {
   constexpr std::string_view kWidth = R"(
 library ieee;
@@ -1791,10 +1792,338 @@ end architecture;
 )";
     VhdlDesign d({{"opt.vhd", kOpt}, {"tb.vhd", kUnbound}});
     ASSERT_NE(d.get(), nullptr);
-    std::vector<std::string> r =
-        d.reports(ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+    EXPECT_EQ(d.reports(ErrorDefinition::ELAB_NO_GENERIC_ACTUAL),
+              (std::vector<std::string>{"\"EN\" of entity \"opt\"",
+                                        "\"N\" of entity \"opt\""}));
+    EXPECT_TRUE(d.reports(ErrorDefinition::UHDM_UNSUPPORTED_STMT).empty());
+    EXPECT_EQ(d.errors(), 2u);
+  }
+}
+
+// LRM 6.5.6.2: a generic without a default must have an actual.  Reported at
+// the instance, for the generics of the unit it instantiates, and for the
+// entity a component is bound to, at the binding, as GHDL reports them (gna
+// issue1655 repro, repro1).  The generates the generic leaves undecided are
+// that error, not another one.
+TEST(VhdlUhdmBuilder, NoActualForGeneric) {
+  constexpr std::string_view kChild = R"(
+entity child is
+  generic (v : natural; w : natural := 3; type t;
+           function f (x : integer) return integer is <>);
+  port (i : in bit := '0'; o : out integer);
+end entity;
+architecture rtl of child is
+begin
+  g : if v > 5 generate
+    o <= w;
+  end generate;
+end architecture;
+)";
+  auto run = [&](std::string_view top) {
+    auto d = std::make_unique<VhdlDesign>(
+        std::vector<std::pair<std::string, std::string_view>>{
+            {"child.vhd", kChild}, {"top.vhd", top}});
+    EXPECT_NE(d->get(), nullptr);
+    EXPECT_TRUE(d->reports(ErrorDefinition::UHDM_UNSUPPORTED_STMT).empty());
+    return d;
+  };
+  using R = std::vector<std::string>;
+  {
+    // An entity instantiation without v and t; then one with v open.
+    auto d = run(R"(
+entity top is
+end entity;
+architecture rtl of top is
+  signal o0, o1 : integer;
+begin
+  u0 : entity work.child port map (o => o0);
+  u1 : entity work.child generic map (v => open, t => bit) port map (o => o1);
+end architecture;
+)");
+    R r = d->reports(ErrorDefinition::ELAB_NO_GENERIC_ACTUAL);
     std::sort(r.begin(), r.end());
-    EXPECT_EQ(r, (std::vector<std::string>{"EN=FALSE", "EN=TRUE", "N=0"}));
+    EXPECT_EQ(r, (R{"\"t\" of entity \"child\"", "\"v\" of entity \"child\"",
+                    "\"v\" of entity \"child\""}));
+    EXPECT_EQ(d->errors(), 3u);
+  }
+  {
+    // A component that declares v without a default and is not given one:
+    // the component's generic is reported, not the entity's again.  Its
+    // other generics are given, by position.
+    auto d = run(R"(
+entity top is
+end entity;
+architecture rtl of top is
+  component child is
+    generic (v : natural; w : natural := 3; type t);
+    port (i : in bit := '0'; o : out integer);
+  end component;
+  signal o0 : integer;
+begin
+  u0 : child generic map (w => 4, t => bit) port map (o => o0);
+end architecture;
+)");
+    EXPECT_EQ(d->reports(ErrorDefinition::ELAB_NO_GENERIC_ACTUAL),
+              (R{"\"v\" of component \"child\""}));
+    EXPECT_EQ(d->errors(), 1u);
+  }
+  {
+    // A design that gives every generic its actual: by position, by name in
+    // another case, through a component's default, through a binding's
+    // generic map; w left open or out, as its default allows; f by its
+    // default, the box.
+    auto d = run(R"(
+entity top is
+end entity;
+architecture rtl of top is
+  component child is
+    generic (v : natural := 7; type t);
+    port (i : in bit := '0'; o : out integer);
+  end component;
+  component other is
+    generic (n : natural);
+    port (o : out integer);
+  end component;
+  for u3 : other use entity work.child
+    generic map (v => n, t => integer) port map (o => o);
+  signal o0, o1, o2, o3 : integer;
+begin
+  u0 : entity work.child generic map (6, open, bit) port map (open, o0);
+  u1 : entity work.child generic map (V => 1, T => bit) port map (o => o1);
+  u2 : child generic map (t => bit) port map (o => o2);
+  u3 : other generic map (n => 9) port map (o => o3);
+end architecture;
+)");
+    EXPECT_TRUE(d->reports(ErrorDefinition::ELAB_NO_GENERIC_ACTUAL).empty());
+    EXPECT_TRUE(d->reports(ErrorDefinition::ELAB_NO_FORMAL).empty());
+    EXPECT_EQ(d->errors(), 0u);
+  }
+  {
+    // Incremental binding (LRM 7.3.2.1, Ashenden figures 13-20 / 13-22):
+    // the configuration specification binds the ports, the configuration
+    // declaration gives the generics.  Not read, and not reported (the
+    // generate the generics decide still is, as before).
+    VhdlDesign d({{"child.vhd", kChild}, {"top.vhd", R"(
+entity top is
+end entity;
+architecture rtl of top is
+  component other is
+    generic (n : natural := 1);
+    port (o : out integer);
+  end component;
+  for u0 : other use entity work.child port map (o => o);
+  signal o0 : integer;
+begin
+  u0 : other port map (o => o0);
+end architecture;
+configuration cfg of top is
+  for rtl
+    for u0 : other
+      generic map (v => 6, t => bit);
+    end for;
+  end for;
+end configuration;
+)"}});
+    ASSERT_NE(d.get(), nullptr);
+    EXPECT_TRUE(d.reports(ErrorDefinition::ELAB_NO_GENERIC_ACTUAL).empty());
+  }
+}
+
+// LRM 6.5.7.1: the formal of a named association is a generic, or a port, of
+// the unit.  One that is not is reported (gna issue2544's tb-crash misspells
+// num_delay_cycles), and what it leaves without an actual is that error, not
+// another one.  Names are compared without case.
+TEST(VhdlUhdmBuilder, NoFormalInMap) {
+  constexpr std::string_view kDelay = R"(
+entity dly is
+  generic (NUM_DELAY_CYCLES : natural);
+  port (i : in bit; o : out bit);
+end entity;
+architecture rtl of dly is
+begin
+  g0 : if NUM_DELAY_CYCLES = 0 generate
+    o <= i;
+  end generate;
+end architecture;
+)";
+  auto run = [&](std::string_view top) {
+    auto d = std::make_unique<VhdlDesign>(
+        std::vector<std::pair<std::string, std::string_view>>{
+            {"dly.vhd", kDelay}, {"top.vhd", top}});
+    EXPECT_NE(d->get(), nullptr);
+    EXPECT_TRUE(d->reports(ErrorDefinition::UHDM_UNSUPPORTED_STMT).empty());
+    EXPECT_TRUE(d->reports(ErrorDefinition::ELAB_NO_GENERIC_ACTUAL).empty());
+    return d;
+  };
+  using R = std::vector<std::string>;
+  {
+    auto d = run(R"(
+entity top is
+end entity;
+architecture rtl of top is
+  signal a, b : bit;
+begin
+  u0 : entity work.dly generic map (num_delay_cycle => 2)
+       port map (i => a, o => b);
+end architecture;
+)");
+    EXPECT_EQ(d->reports(ErrorDefinition::ELAB_NO_FORMAL),
+              (R{"generic \"num_delay_cycle\" in entity \"dly\""}));
+    EXPECT_EQ(d->errors(), 1u);
+  }
+  {
+    // A port of an entity; a generic and a port of a component; a generic
+    // of the entity in a configuration specification's map.
+    auto d = run(R"(
+entity top is
+end entity;
+architecture rtl of top is
+  component dly is
+    generic (NUM_DELAY_CYCLES : natural);
+    port (i : in bit; o : out bit);
+  end component;
+  component dly2 is
+    generic (n : natural);
+    port (i : in bit; o : out bit);
+  end component;
+  for u2 : dly2 use entity work.dly generic map (cycles => n);
+  signal a, b, c, e, f : bit;
+begin
+  u0 : entity work.dly generic map (1) port map (i => a, q => b);
+  u1 : dly generic map (Num_Delay => 1) port map (i => a, oo => c);
+  u2 : dly2 generic map (n => 1) port map (i => a, o => e);
+end architecture;
+)");
+    R r = d->reports(ErrorDefinition::ELAB_NO_FORMAL);
+    std::sort(r.begin(), r.end());
+    EXPECT_EQ(r, (R{"generic \"Num_Delay\" in component \"dly\"",
+                    "generic \"cycles\" in entity \"dly\"",
+                    "port \"oo\" in component \"dly\"",
+                    "port \"q\" in entity \"dly\""}));
+    EXPECT_EQ(d->errors(), 4u);
+  }
+  {
+    // The same names in other cases, by position, open: all formals.
+    auto d = run(R"(
+entity top is
+end entity;
+architecture rtl of top is
+  component dly is
+    generic (NUM_DELAY_CYCLES : natural);
+    port (i : in bit; o : out bit);
+  end component;
+  signal a, b, c : bit;
+begin
+  u0 : entity work.dly generic map (Num_Delay_Cycles => 0)
+       port map (I => a, O => b);
+  u1 : dly generic map (1) port map (a, open);
+  u2 : dly generic map (num_delay_cycles => 2) port map (i => a, o => c);
+end architecture;
+)");
+    EXPECT_TRUE(d->reports(ErrorDefinition::ELAB_NO_FORMAL).empty());
+    EXPECT_EQ(d->errors(), 0u);
+  }
+  {
+    // Two entities of one name in two libraries (GHDL synth/issue3094): the
+    // instance's may not be the one the builder keeps, and is not checked.
+    VhdlDesign d({{"lib_a/ent.vhd", R"(
+entity de is
+  port (a : in bit; b : out bit);
+end entity;
+architecture rtl of de is
+begin
+  b <= not a;
+end architecture;
+)"},
+                  {"lib_b/ent.vhd", R"(
+entity de is
+  port (x : in bit; y : out bit);
+end entity;
+architecture rtl of de is
+begin
+  y <= x;
+end architecture;
+)"},
+                  {"top.vhd", R"(
+library lib_a, lib_b;
+entity top is
+  port (i : in bit; o1, o2 : out bit);
+end entity;
+architecture rtl of top is
+begin
+  ua : entity lib_a.de port map (a => i, b => o1);
+  ub : entity lib_b.de port map (x => i, y => o2);
+end architecture;
+)"}},
+                 "library lib_a lib_a/*.vhd;\nlibrary lib_b lib_b/*.vhd;\n");
+    ASSERT_NE(d.get(), nullptr);
+    EXPECT_TRUE(d.reports(ErrorDefinition::ELAB_NO_FORMAL).empty());
+  }
+}
+
+// GHDL gna/issue151: an entity with a port that is unconstrained and has no
+// default cannot be at the top of a design (LRM 14.2).  It is no root of a
+// hierarchy, as an entity with a generic without a default is not; asked
+// for as the top, it is reported, as GHDL does, and elaborated, the
+// generates its port leaves undecided not reported again.
+TEST(VhdlUhdmBuilder, UnconstrainedPortAtTop) {
+  constexpr std::string_view kTest = R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity test is
+  port (in_vec : in std_logic_vector; a : out natural);
+end entity;
+architecture rtl of test is
+begin
+  gen2 : if in_vec'length <= 2 generate
+    a <= 2;
+  end generate;
+end architecture;
+)";
+  {
+    VhdlDesign d(std::vector<std::pair<std::string, std::string_view>>{
+        {"test.vhd", kTest}});
+    ASSERT_NE(d.get(), nullptr);
+    EXPECT_EQ(d.errors(), 0u);
+    EXPECT_NE(findNamed<module_inst>(d.get()->AllModules(), "work@test"),
+              nullptr);
+    EXPECT_TRUE(d.get()->TopModules() == nullptr ||
+                d.get()->TopModules()->empty());
+  }
+  {
+    VhdlDesign::Options options;
+    options.args = {"-top", "test"};
+    VhdlDesign d(
+        std::vector<std::pair<std::string, std::string_view>>{
+            {"test.vhd", kTest}},
+        {}, options);
+    ASSERT_NE(d.get(), nullptr);
+    EXPECT_EQ(d.reports(ErrorDefinition::ELAB_UNCONSTRAINED_TOP_PORT),
+              (std::vector<std::string>{
+                  "\"test\", whose port \"in_vec\" is unconstrained and has "
+                  "no default value"}));
+    EXPECT_TRUE(d.reports(ErrorDefinition::UHDM_UNSUPPORTED_STMT).empty());
+    EXPECT_EQ(d.errors(), 1u);
+    ASSERT_NE(d.get()->TopModules(), nullptr);
+    EXPECT_EQ(d.get()->TopModules()->size(), 1u);
+  }
+  {
+    // A default constrains it: a root.
+    VhdlDesign d(std::vector<std::string_view>{R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity test is
+  port (in_vec : in std_logic_vector := "0000"; a : out natural);
+end entity;
+architecture rtl of test is
+begin
+  a <= in_vec'length;
+end architecture;
+)"});
+    ASSERT_NE(d.get(), nullptr);
+    EXPECT_EQ(d.errors(), 0u);
+    ASSERT_NE(d.get()->TopModules(), nullptr);
+    EXPECT_EQ(d.get()->TopModules()->size(), 1u);
   }
 }
 
