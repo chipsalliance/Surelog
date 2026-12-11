@@ -101,6 +101,9 @@ struct Sym {
   typespec* ts = nullptr;  // the object's type, or the type itself
   bool hasValue = false;   // folded value of a constant, generic or genvar
   int64_t value = 0;
+  // The value of a constant or generic that is a string literal.
+  bool hasStr = false;
+  std::string str;
   bool isFunction = false;
   VP::Interface_listContext* formals = nullptr;
   // A subprogram's signature (LRM 4.5.3): the names of its formals, the
@@ -215,6 +218,8 @@ struct PackageInfo {
   VP::Interface_package_declarationContext* formal = nullptr;
   VP::Context_clauseContext* instContext = nullptr;
   VScope* instScope = nullptr;
+  // A package declared inside a unit: the scope that declares it.
+  VScope* declScope = nullptr;
   std::string instFile;
   PathId instFileId;
   // The name its objects are under: the scope's for a local instance.
@@ -272,6 +277,9 @@ struct EntityInfo {
 struct GenericActual {
   bool hasValue = false;
   int64_t value = 0;
+  // A string actual, with `ex`.
+  bool hasStr = false;
+  std::string str;
   expr* ex = nullptr;
   // The actual of a generic type.
   typespec* type = nullptr;
@@ -338,6 +346,8 @@ class VhdlUhdmBuilder::Impl {
   std::map<std::string, PackageInfo*> m_localByName;
   // The libraries the analyzed files belong to, `work` and `ieee`.
   std::set<std::string> m_libraries{"work", "ieee", "std"};
+  // The context declarations, by library and name: their clauses.
+  std::map<std::string, VP::Context_clauseContext*> m_contexts;
 
   static std::string packageKey(const std::string& library,
                                 const std::string& name) {
@@ -2459,13 +2469,48 @@ class VhdlUhdmBuilder::Impl {
     }
   }
 
+  // The value of a static string expression: a string literal, or a
+  // constant or generic whose value is one.
+  bool evalString(VP::ExpressionContext* e, VScope& sc, std::string& v) {
+    return evalString(bareName(e), sc, v);
+  }
+
+  bool evalString(VP::NameContext* n, VScope& sc, std::string& v) {
+    if (n == nullptr || n->name_literal() == nullptr) return false;
+    VP::Name_literalContext* lit = n->name_literal();
+    if (lit->operator_symbol()) {
+      const std::string text = lit->operator_symbol()->getText();
+      v.clear();
+      for (size_t k = 1; k + 1 < text.size(); k++) {
+        v.push_back(text[k]);
+        if (text[k] == '"') k++;  // "" is one quotation mark
+      }
+      return true;
+    }
+    if (lit->identifier() == nullptr) return false;
+    const std::vector<Sym>* syms = sc.findAll(idOf(lit->identifier()));
+    if (syms == nullptr || syms->empty() || !syms->front().hasStr) return false;
+    v = syms->front().str;
+    return true;
+  }
+
   bool evalExpr(VP::ExpressionContext* e, VScope& sc, int64_t& v) {
     if (e == nullptr) return false;
     if (e->expression().size() == 2) {
       int64_t a, b;
       if (!evalExpr(e->expression(0), sc, a) ||
-          !evalExpr(e->expression(1), sc, b))
-        return false;
+          !evalExpr(e->expression(1), sc, b)) {
+        // "abc" = S: strings are equal when they are the same characters.
+        std::string sa, sb;
+        const std::string op =
+            e->relational_operator() ? e->relational_operator()->getText() : "";
+        if ((op != "=" && op != "/=") ||
+            !evalString(e->expression(0), sc, sa) ||
+            !evalString(e->expression(1), sc, sb))
+          return false;
+        v = (sa == sb) == (op == "=");
+        return true;
+      }
       int type = 0;
       if (e->relational_operator())
         type = relationalOp(lower(e->relational_operator()->getText()));
@@ -3754,6 +3799,8 @@ class VhdlUhdmBuilder::Impl {
     if (actual) {
       sy.hasValue = actual->hasValue;
       sy.value = actual->value;
+      sy.hasStr = actual->hasStr;
+      sy.str = actual->str;
       rhs = actual->hasValue ? intConst(actual->value, c) : actual->ex;
       pa->VpiOverriden(true);
     } else if (init) {
@@ -3764,6 +3811,8 @@ class VhdlUhdmBuilder::Impl {
         sy.value = v;
         rhs = intConst(v, init);
       } else {
+        if (init->expression().size() == 1)
+          sy.hasStr = evalString(init->expression(0), sc, sy.str);
         rhs = buildConditionalExpr(init, sc);
       }
     } else {
@@ -3943,6 +3992,28 @@ class VhdlUhdmBuilder::Impl {
     return g ? g->generic_list()->interface_list() : nullptr;
   }
 
+  // True when a generic of the clause is a constant without a default, or a
+  // type: nothing but a generic map gives it a value.
+  static bool hasUnboundGeneric(VP::Generic_clauseContext* g) {
+    VP::Interface_listContext* il = genericList(g);
+    if (il == nullptr) return false;
+    for (VP::Interface_elementContext* ie : il->interface_element()) {
+      VP::Interface_declarationContext* d = ie->interface_declaration();
+      if (d->interface_type_declaration()) return true;
+      VP::Interface_object_declarationContext* o =
+          d->interface_object_declaration();
+      if (o == nullptr) continue;
+      if (auto cd = o->interface_constant_declaration()) {
+        if (cd->conditional_expression() == nullptr) return true;
+      } else if (auto sd = o->interface_signal_declaration()) {
+        if (sd->mode_view_indication() == nullptr &&
+            sd->conditional_expression() == nullptr)
+          return true;
+      }
+    }
+    return false;
+  }
+
   // The generics of a generic list that are not constants, by the name an
   // association gives them (an operator symbol in its quotes).
   static std::map<std::string, GenericKind> genericKinds(
@@ -4070,8 +4141,11 @@ class VhdlUhdmBuilder::Impl {
         if (ad->expression() && ae->actual_part()->name() == nullptr &&
             evalExpr(ad->expression(), sc, ga.value))
           ga.hasValue = true;
-        else
+        else {
+          if (ad->expression() && ae->actual_part()->name() == nullptr)
+            ga.hasStr = evalString(ad->expression(), sc, ga.str);
           ga.ex = buildActual(ae->actual_part(), sc);
+        }
         break;
     }
     return ga;
@@ -4674,6 +4748,32 @@ class VhdlUhdmBuilder::Impl {
     } else if (it->attribute_declaration() || it->attribute_specification() ||
                it->group_template_declaration() || it->group_declaration()) {
       // Attributes and groups carry no structure the model represents.
+    } else if (auto pd = it->package_declaration()) {
+      // A package declared in this region (LRM 4.7): a package of its own,
+      // named after the region, that sees the region's declarations.
+      std::string region = sc.fullName;
+      if (const size_t at = region.find('@'); at != std::string::npos)
+        region.erase(0, at + 1);
+      const std::string name = idOf(pd->identifier(0));
+      PackageInfo*& known = m_localByName[region + "." + name];
+      if (known == nullptr) {
+        PackageInfo& p = m_localPackages.emplace_back();
+        p.name = name;
+        p.library = m_unitLibrary.empty() ? "work" : m_unitLibrary;
+        p.decl = pd;
+        p.file = m_file;
+        p.fileId = m_fileId;
+        p.qualName = region + "." + name;
+        known = &p;
+      }
+      // The region is built again for each view of the unit.
+      known->declScope = &sc;
+      known->scope.parent = &sc;
+      ensurePackage(*known);
+      Sym sy;
+      sy.kind = Sym::Package;
+      sy.pkg = known;
+      sc.add(name, sy);
     } else if (auto pi = it->package_instantiation_declaration()) {
       // A package instance local to this region: a package of its own,
       // named after the region.
@@ -5042,8 +5142,44 @@ class VhdlUhdmBuilder::Impl {
     else if (it->subprogram_body())
       buildSubprogram(it->subprogram_body()->subprogram_specification(),
                       it->subprogram_body(), sc);
+    else if (it->package_body() &&
+             buildLocalPackageBody(it->package_body(), sc))
+      return;
     else
       unsupported(it, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+  }
+
+  // The body of a package declared in the same region: it completes the
+  // package, or, for a generic one, the instances made after it.
+  bool buildLocalPackageBody(VP::Package_bodyContext* pb, VScope& sc) {
+    const std::vector<Sym>* syms = sc.own(idOf(pb->identifier(0)));
+    PackageInfo* p =
+        (syms && !syms->empty() && syms->front().kind == Sym::Package)
+            ? syms->front().pkg
+            : nullptr;
+    if (p == nullptr || p->declScope == nullptr || p->inst) return false;
+    if (p->body != nullptr) return true;  // the other view of the unit
+    p->body = pb;
+    p->bodyFile = m_file;
+    p->bodyFileId = m_fileId;
+    if (p->uhdm == nullptr) return true;  // generic: nothing built yet
+    VectorOftask_func* savedTf = m_unitTaskFuncs;
+    any* savedObj = m_unitObj;
+    const std::string savedPackage = m_unitPackage;
+    m_unitObj = p->uhdm;
+    m_unitPackage = p->qualName;
+    m_unitTaskFuncs =
+        p->uhdm->Task_funcs() ? p->uhdm->Task_funcs() : s.MakeTask_funcVec();
+    p->scope.inBody = true;
+    for (VP::Process_declarative_itemContext* it :
+         pb->process_declarative_item())
+      buildProcessDeclItem(it, p->scope, p->uhdm);
+    p->scope.inBody = false;
+    if (!m_unitTaskFuncs->empty()) p->uhdm->Task_funcs(m_unitTaskFuncs);
+    m_unitTaskFuncs = savedTf;
+    m_unitObj = savedObj;
+    m_unitPackage = savedPackage;
+    return true;
   }
 
   // ---------------------------------------------------------- statements
@@ -5234,12 +5370,76 @@ class VhdlUhdmBuilder::Impl {
     return cs;
   }
 
+  // t <= force x;  (LRM 10.5.2.1)
+  any* forceAssign(VP::TargetContext* t, VP::ExpressionContext* e, Ctx* c,
+                   VScope& sc) {
+    force* f = loc(s.MakeForce(), c);
+    expr* lhs = buildTarget(t, sc);
+    expr* rhs = buildExpr(e, sc);
+    if (lhs) lhs->VpiParent(f);
+    if (rhs) rhs->VpiParent(f);
+    f->Lhs(lhs);
+    f->Rhs(rhs);
+    return f;
+  }
+
   any* buildSignalAssign(VP::Signal_assignment_statementContext* sa,
                          VScope& sc) {
+    // A force or release with an explicit mode (`force out`, `release in`)
+    // names the driving or the effective value, which the model has no
+    // place for: only the default mode is read.
     if (auto ss = sa->simple_signal_assignment()) {
       if (auto w = ss->simple_waveform_assignment())
         return waveformAssign(w->target(), w->waveform(), w->delay_mechanism(),
                               w, sc);
+      if (auto f = ss->simple_force_assignment()) {
+        if (f->force_mode() == nullptr)
+          return forceAssign(f->target(), f->expression(), f, sc);
+      } else if (auto r = ss->simple_release_assignment()) {
+        if (r->force_mode() == nullptr) {
+          release* rl = loc(s.MakeRelease(), r);
+          expr* lhs = buildTarget(r->target(), sc);
+          if (lhs) lhs->VpiParent(rl);
+          rl->Lhs(lhs);
+          return rl;
+        }
+      }
+    } else if (auto cf = sa->conditional_signal_assignment()
+                             ? sa->conditional_signal_assignment()
+                                   ->conditional_force_assignment()
+                             : nullptr;
+               cf && cf->force_mode() == nullptr) {
+      VP::Conditional_expressionsContext* ce = cf->conditional_expressions();
+      std::vector<expr*> conds;
+      std::vector<any*> bodies;
+      // A force of one value; unaffected forces nothing.
+      auto arm = [&](VP::Expression_or_unaffectedContext* v) -> any* {
+        if (v->expression() == nullptr) return loc(s.MakeNull_stmt(), v);
+        return forceAssign(cf->target(), v->expression(), v->expression(), sc);
+      };
+      const std::vector<VP::Expression_or_unaffectedContext*> values =
+          ce->expression_or_unaffected();
+      for (size_t k = 0; k < ce->condition().size(); k++) {
+        conds.push_back(buildExpr(ce->condition(k)->expression(), sc));
+        bodies.push_back(arm(values[k]));
+      }
+      any* els = nullptr;
+      if (values.size() > ce->condition().size() && values.back()->expression())
+        els = arm(values.back());
+      return ifChain(conds, bodies, els, cf);
+    } else if (auto sf = sa->selected_signal_assignment()
+                             ? sa->selected_signal_assignment()
+                                   ->selected_force_assignment()
+                             : nullptr;
+               sf && sf->force_mode() == nullptr) {
+      VP::Selected_expressionsContext* se = sf->selected_expressions();
+      std::vector<std::pair<VP::ChoicesContext*, any*>> items;
+      for (size_t k = 0; k < se->expression().size(); k++)
+        items.emplace_back(se->choices(k),
+                           forceAssign(sf->target(), se->expression(k),
+                                       se->expression(k), sc));
+      return buildCase(buildExpr(sf->expression(), sc), items,
+                       sf->QUESTIONMARK() != nullptr, sf, sc);
     } else if (auto cs = sa->conditional_signal_assignment()) {
       if (auto w = cs->conditional_waveform_assignment()) {
         VP::Conditional_waveformsContext* cw = w->conditional_waveforms();
@@ -5689,10 +5889,43 @@ class VhdlUhdmBuilder::Impl {
     c->Gen_scope_arrays()->push_back(g);
   }
 
-  void applyContext(VP::Context_clauseContext* cc, VScope& sc) {
-    if (cc == nullptr) return;
-    for (VP::Context_itemContext* ci : cc->context_item())
-      if (ci->use_clause()) applyUse(ci->use_clause(), sc);
+  // The clause of a unit, or of a context declaration (LRM 13.3).  A
+  // context reference stands for the items of the context it names.
+  void applyContext(VP::Context_clauseContext* cc, VScope& sc, int depth = 0) {
+    if (cc == nullptr || depth > 32) return;
+    for (VP::Context_itemContext* ci : cc->context_item()) {
+      if (ci->use_clause()) {
+        applyUse(ci->use_clause(), sc);
+        continue;
+      }
+      VP::Context_referenceContext* cr = ci->context_reference();
+      if (cr == nullptr) continue;
+      for (VP::Selected_nameContext* sn : cr->selected_name()) {
+        if (sn->suffix().size() != 1) continue;
+        std::string library = idOf(sn->identifier());
+        const std::string name = idOf(sn->suffix(0));
+        if (library == "work" && !m_unitLibrary.empty())
+          library = m_unitLibrary;
+        auto it = m_contexts.find(packageKey(library, name));
+        if (it != m_contexts.end()) {
+          applyContext(it->second, sc, depth + 1);
+        } else if (library == "ieee" &&
+                   (name == "ieee_std_context" || name == "ieee_bit_context")) {
+          // The contexts of the standard (LRM 16.6, 16.8).
+          const std::vector<std::string> pkgs =
+              name == "ieee_std_context"
+                  ? std::vector<std::string>{"std_logic_1164", "numeric_std"}
+                  : std::vector<std::string>{"numeric_bit"};
+          for (const std::string& pn : pkgs) {
+            PackageInfo* pkg = findPackage("ieee", pn);
+            if (pkg == nullptr) continue;
+            ensurePackage(*pkg);
+            if (std::find(sc.used.begin(), sc.used.end(), pkg) == sc.used.end())
+              sc.used.push_back(pkg);
+          }
+        }
+      }
+    }
   }
 
   // ----------------------------------------------------------- processes
@@ -5971,22 +6204,15 @@ class VhdlUhdmBuilder::Impl {
     }
   }
 
-  // True when the expression text names none of `ids` as an identifier.
-  static bool namesNoneOf(const std::string& text,
+  // True when no token of the expression is one of `ids`.
+  static bool namesNoneOf(antlr4::tree::ParseTree* t,
                           const std::vector<std::string>& ids) {
-    const std::string t = lower(text);
-    auto idChar = [](char c) {
-      return std::isalnum(static_cast<unsigned char>(c)) || c == '_';
-    };
-    for (const std::string& id : ids) {
-      for (size_t p = t.find(id); p != std::string::npos;
-           p = t.find(id, p + 1)) {
-        const bool l = p == 0 || !idChar(t[p - 1]);
-        const bool r = p + id.size() >= t.size() || !idChar(t[p + id.size()]);
-        if (l && r) return false;
-      }
-    }
-    return true;
+    if (t->children.empty())
+      return std::find(ids.begin(), ids.end(), lower(t->getText())) ==
+             ids.end();
+    return std::all_of(
+        t->children.begin(), t->children.end(),
+        [&](antlr4::tree::ParseTree* c) { return namesNoneOf(c, ids); });
   }
 
   // The configuration specification that binds instance `label` of
@@ -6078,6 +6304,26 @@ class VhdlUhdmBuilder::Impl {
     return false;
   }
 
+  // The same for a string selector: each choice is a static string.
+  bool choiceMatches(VP::ChoicesContext* chs, const std::string& v, VScope& sc,
+                     bool& folded) {
+    for (VP::ChoiceContext* ch : chs->choice()) {
+      if (ch->KW_OTHERS()) return true;
+      VP::NameContext* n = choiceName(ch, sc);
+      if (n == nullptr && ch->simple_expression() &&
+          ch->simple_expression()->primary().size() == 1 &&
+          ch->simple_expression()->primary(0)->numeric_literal())
+        n = ch->simple_expression()->primary(0)->numeric_literal()->name();
+      std::string c;
+      if (!evalString(n, sc, c)) {
+        folded = false;
+        return false;
+      }
+      if (c == v) return true;
+    }
+    return false;
+  }
+
   // A generate the definition cannot decide: its condition, choice or range
   // reads a generic with no default (`generic (AW : natural)` ...
   // `if AW > 0 generate`).  The definition is built with the defaults only;
@@ -6150,15 +6396,18 @@ class VhdlUhdmBuilder::Impl {
       return;
     }
     if (VP::Case_generate_statementContext* cg = g->case_generate_statement()) {
-      int64_t v;
-      if (!evalExpr(cg->expression(), sc, v)) {
+      int64_t v = 0;
+      std::string str;
+      const bool isInt = evalExpr(cg->expression(), sc, v);
+      if (!isInt && !evalString(cg->expression(), sc, str)) {
         undecidable(cg);
         return;
       }
       for (VP::Case_generate_alternativeContext* alt :
            cg->case_generate_alternative()) {
         bool folded = true;
-        const bool hit = choiceMatches(alt->choices(), v, sc, folded);
+        const bool hit = isInt ? choiceMatches(alt->choices(), v, sc, folded)
+                               : choiceMatches(alt->choices(), str, sc, folded);
         if (!folded) {
           undecidable(alt);
           return;
@@ -6281,13 +6530,15 @@ class VhdlUhdmBuilder::Impl {
   // individual association): `bus(3) => a, bus(2 downto 0) => b` connects
   // the port to the concatenation of the actuals, from the port's left bound
   // to its right one -- {a, b}, as valid for an output as for an input.
+  // The elements of a port that is an array of something else are the
+  // items of an assignment pattern, in the same order.  A port of an
+  // unconstrained type takes its bounds from the pieces: the lowest and the
+  // highest index associated, ascending as the index subtype is.
   // Null, and reported, when a piece is not static, when the pieces do not
-  // cover the port exactly, or when the port is not a vector.
-  expr* partialHighConn(const port* p,
+  // cover the port exactly, or when the port is no array of one dimension.
+  expr* partialHighConn(const typespec* ts,
                         const std::vector<VP::Association_elementContext*>& els,
                         VScope& sc) {
-    const typespec* ts =
-        p->Typespec() ? p->Typespec()->Actual_typespec() : nullptr;
     if (const struct_typespec* st = any_cast<const struct_typespec*>(ts)) {
       // rec.a => x, rec.b => y: the actuals in the order of the elements.
       // Every element is associated, each whole and once.
@@ -6322,14 +6573,16 @@ class VhdlUhdmBuilder::Impl {
     int64_t left = 0, right = 0;
     const bool vector = ts && (any_cast<const logic_typespec*>(ts) ||
                                any_cast<const bit_typespec*>(ts));
-    if (!vector || rangesOf(ts) == nullptr || rangesOf(ts)->size() != 1 ||
-        !rangeBounds(ts, left, right)) {
+    const bool array = any_cast<const array_typespec*>(ts) != nullptr;
+    const VectorOfrange* rs = rangesOf(ts);
+    const bool bounded = rs && !rs->empty();
+    if ((!vector && !array) || (bounded && rs->size() != 1) ||
+        (bounded && !rangeBounds(ts, left, right))) {
       unsupported(els.front(), ErrorDefinition::UHDM_UNSUPPORTED_STMT);
       return nullptr;
     }
-    const int64_t width = std::abs(left - right) + 1;
     struct Piece {
-      int64_t start, width;
+      int64_t l, r;
       VP::Association_elementContext* ae;
     };
     std::vector<Piece> pieces;
@@ -6340,9 +6593,11 @@ class VhdlUhdmBuilder::Impl {
       if (n->suffix()) {
         // An element of something that is no record.
       } else if (VP::Name_slice_partContext* sl = n->name_slice_part()) {
-        const range* rg = buildExplicitRange(sl->explicit_range(), sc);
+        // A slice of an array of elements is an array, not an element.
+        const range* rg =
+            array ? nullptr : buildExplicitRange(sl->explicit_range(), sc);
         ok = rg && constValue(rg->Left_expr(), l) &&
-             constValue(rg->Right_expr(), r);
+             constValue(rg->Right_expr(), r) && (bounded || l <= r);
       } else {
         const std::vector<VP::Association_elementContext*> idx =
             n->association_list()->association_element();
@@ -6355,27 +6610,45 @@ class VhdlUhdmBuilder::Impl {
         ok = ad && ad->expression() && evalExpr(ad->expression(), sc, l);
         r = l;
       }
-      const int64_t lo = std::min(left, right), hi = std::max(left, right);
-      if (!ok || std::min(l, r) < lo || std::max(l, r) > hi) {
+      if (!ok) {
         unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
         return nullptr;
       }
-      pieces.push_back({std::min(std::abs(l - left), std::abs(r - left)),
-                        std::abs(l - r) + 1, ae});
+      pieces.push_back({l, r, ae});
     }
-    std::sort(pieces.begin(), pieces.end(),
-              [](const Piece& a, const Piece& b) { return a.start < b.start; });
+    if (!bounded) {
+      left = right = pieces.front().l;
+      for (const Piece& pc : pieces) {
+        left = std::min({left, pc.l, pc.r});
+        right = std::max({right, pc.l, pc.r});
+      }
+    }
+    const int64_t lo = std::min(left, right), hi = std::max(left, right);
+    for (const Piece& pc : pieces) {
+      if (std::min(pc.l, pc.r) < lo || std::max(pc.l, pc.r) > hi) {
+        unsupported(pc.ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+        return nullptr;
+      }
+    }
+    // By distance from the left bound.
+    auto start = [&](const Piece& pc) {
+      return std::min(std::abs(pc.l - left), std::abs(pc.r - left));
+    };
+    std::sort(
+        pieces.begin(), pieces.end(),
+        [&](const Piece& a, const Piece& b) { return start(a) < start(b); });
     int64_t next = 0;
     for (const Piece& pc : pieces) {
-      if (pc.start != next) break;
-      next += pc.width;
+      if (start(pc) != next) break;
+      next += std::abs(pc.l - pc.r) + 1;
     }
-    if (next != width) {
+    if (next != hi - lo + 1) {
       // A gap, an overlap, or part of the port left open.
       unsupported(els.front(), ErrorDefinition::UHDM_UNSUPPORTED_STMT);
       return nullptr;
     }
-    operation* cat = makeOp(vpiConcatOp, els.front());
+    operation* cat =
+        makeOp(array ? vpiAssignmentPatternOp : vpiConcatOp, els.front());
     for (const Piece& pc : pieces) {
       expr* x = buildActual(pc.ae->actual_part(), sc);
       if (x == nullptr) {  // open
@@ -6677,10 +6950,13 @@ class VhdlUhdmBuilder::Impl {
     EntityInfo* ent = eit == m_entities.end() ? nullptr : &eit->second;
     // The binding's own maps associate the entity's formals with the
     // component's locals: the instance's maps, written over the locals,
-    // are renamed through them.  Each actual must be one local, used once.
-    std::map<std::string, std::string> genericOf, portOf;
-    // Entity generics the binding sets to a value of its own.
-    std::map<std::string, int64_t> boundValue;
+    // are renamed through them.  An actual is one local -- a generic used
+    // once, a port any number of times -- or a value that names none.
+    std::multimap<std::string, std::string> genericOf, portOf;
+    // Entity generics and ports the binding sets to a value of its own.
+    std::map<std::string, GenericActual> boundValue;
+    std::vector<std::pair<std::string, VP::Association_elementContext*>>
+        boundPort;
     if (bindGenerics || bindPorts) {
       bool ok = ent != nullptr && comp != nullptr;
       const Formals ef =
@@ -6692,7 +6968,7 @@ class VhdlUhdmBuilder::Impl {
       auto renames = [&](VP::Association_listContext* al,
                          const std::vector<std::string>& formals,
                          const std::vector<std::string>& locals,
-                         std::map<std::string, std::string>& out) {
+                         std::multimap<std::string, std::string>& out) {
         for (auto& [formal, ae] : associate(al, formals)) {
           VP::Actual_designatorContext* ad =
               ae->actual_part() ? ae->actual_part()->actual_designator()
@@ -6706,16 +6982,20 @@ class VhdlUhdmBuilder::Impl {
               (nm && nm->name_literal() && nm->name_literal()->identifier())
                   ? idOf(nm)
                   : "";
-          int64_t v = 0;
-          if (!formal.empty() && !local.empty() && !out.count(local) &&
+          const bool isGeneric = &out == &genericOf;
+          if (!formal.empty() && !local.empty() &&
+              (!isGeneric || !out.count(local)) &&
               std::find(locals.begin(), locals.end(), local) != locals.end()) {
-            out[local] = formal;
-          } else if (&out == &genericOf && !formal.empty() && ad &&
-                     ad->expression() && ae->actual_part()->name() == nullptr &&
-                     namesNoneOf(ad->expression()->getText(), locals) &&
-                     evalExpr(ad->expression(), sc, v)) {
-            // A value that names no local: the entity's generic is that.
-            boundValue[formal] = v;
+            out.emplace(local, formal);
+          } else if (!formal.empty() && ad && ad->expression() &&
+                     ae->actual_part()->name() == nullptr &&
+                     namesNoneOf(ad->expression(), locals)) {
+            // A value that names no local: the entity's generic, or port, is
+            // that.
+            if (isGeneric)
+              boundValue[formal] = genericActual(GenericKind::Constant, ae, sc);
+            else
+              boundPort.emplace_back(formal, ae);
           } else {
             ok = false;
           }
@@ -6770,12 +7050,7 @@ class VhdlUhdmBuilder::Impl {
       }
     }
     defaultSubprogramActuals(genericIl, sc, generics);
-    for (const auto& [formal, v] : boundValue) {
-      GenericActual ga;
-      ga.value = v;
-      ga.hasValue = true;
-      generics[formal] = ga;
-    }
+    for (const auto& [formal, ga] : boundValue) generics[formal] = ga;
     std::map<std::string, expr*> highConns;
     // In association order; a positional actual of an unknown unit has an
     // empty formal.
@@ -6788,26 +7063,53 @@ class VhdlUhdmBuilder::Impl {
     // port to a net of its own type and drives sig with f(net).
     Conversions conv;
     if (ci->port_map_aspect()) {
-      for (auto& [local, ae] :
-           associate(ci->port_map_aspect()->association_list(), f.ports,
-                     unknownUnit, (ent && !rebound) ? &partial : nullptr,
-                     (unknownUnit || rebound) ? nullptr : &conv)) {
-        std::string formal = local;
+      for (auto& [local, ae] : associate(
+               ci->port_map_aspect()->association_list(), f.ports, unknownUnit,
+               (ent || (comp && !rebound)) ? &partial : nullptr,
+               (unknownUnit || rebound) ? nullptr : &conv)) {
+        std::vector<std::string> to{local};
         if (bindPorts) {
-          auto r = portOf.find(local);
-          if (r == portOf.end()) continue;  // a local the entity lacks
-          formal = r->second;
+          to.clear();  // none: a local the entity lacks
+          auto [lo, hi] = portOf.equal_range(local);
+          for (auto r = lo; r != hi; ++r) to.push_back(r->second);
         }
-        expr* x = buildActual(ae->actual_part(), sc);
-        if (x == nullptr) continue;  // open
-        if (!formal.empty()) highConns[formal] = x;
-        conns.emplace_back(formal, x);
+        for (const std::string& formal : to) {
+          expr* x = buildActual(ae->actual_part(), sc);
+          if (x == nullptr) continue;  // open
+          if (!formal.empty()) highConns[formal] = x;
+          conns.emplace_back(formal, x);
+        }
       }
     }
+    for (const auto& [formal, ae] : boundPort) {
+      expr* x = buildActual(ae->actual_part(), sc);
+      if (x == nullptr) continue;
+      highConns[formal] = x;
+      conns.emplace_back(formal, x);
+    }
+    // For an inout port both parts are converted (LRM 6.5.7.1): in
+    // `f(port) => g(sig)` the port's value reaches sig through f, and sig's
+    // value reaches the port through g.
+    if (bindPorts) {
+      // The pieces are written over the component's locals too.
+      Partials byFormal;
+      for (auto& [local, els] : partial) {
+        auto r = portOf.find(local);
+        if (r != portOf.end()) byFormal[r->second] = std::move(els);
+      }
+      partial = std::move(byFormal);
+    }
     auto convertFormal = [&](const std::string& formal, typespec* nts,
-                             typespec* ts) -> expr* {
+                             typespec* ts, int dir) -> expr* {
       const auto& [fn, ae] = conv.at(formal);
-      expr* actual = buildActual(ae->actual_part(), sc);
+      VP::Actual_partContext* ap = ae->actual_part();
+      const bool inout = dir == vpiInout;
+      if (inout && (ap == nullptr || ap->name() == nullptr)) {
+        unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+        return nullptr;
+      }
+      expr* actual = inout ? buildDesignator(ap->actual_designator(), sc)
+                           : buildActual(ap, sc);
       if (actual == nullptr) return nullptr;  // open
       // A VHDL identifier has no double underscore: the name is free.
       const std::string name = label + "__" + formal;
@@ -6823,6 +7125,16 @@ class VhdlUhdmBuilder::Impl {
       a->Lhs(actual);
       a->Rhs(rhs);
       addContAssign(cont, a);
+      if (inout) {
+        cont_assign* b = loc(s.MakeCont_assign(), ae);
+        expr* lhs = refTo(name, &sy, ae, sc);
+        expr* in = buildActual(ap, sc);
+        lhs->VpiParent(b);
+        in->VpiParent(b);
+        b->Lhs(lhs);
+        b->Rhs(in);
+        addContAssign(cont, b);
+      }
       return refTo(name, &sy, ae, sc);
     };
     if (comp && comp->port_clause()) {
@@ -6840,7 +7152,7 @@ class VhdlUhdmBuilder::Impl {
           auto it = conv.find(idOf(id));
           if (it == conv.end()) continue;
           if (sd->mode_view_indication() || sd->signal_mode() == nullptr ||
-              modeDirection(sd->signal_mode()) != vpiOutput) {
+              modeDirection(sd->signal_mode()) == vpiInput) {
             unsupported(it->second.second,
                         ErrorDefinition::UHDM_UNSUPPORTED_STMT);
           } else {
@@ -6848,7 +7160,8 @@ class VhdlUhdmBuilder::Impl {
                 buildInterfaceType(sd->interface_type_indication(), sc);
             typespec* nts =
                 intRangeAsVector(ts, sd->interface_type_indication());
-            if (expr* x = convertFormal(it->first, nts, ts)) {
+            if (expr* x = convertFormal(it->first, nts, ts,
+                                        modeDirection(sd->signal_mode()))) {
               highConns[it->first] = x;
               conns.emplace_back(it->first, x);
             }
@@ -6861,6 +7174,61 @@ class VhdlUhdmBuilder::Impl {
       for (const auto& [formal, fa] : conv)
         unsupported(fa.second, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
       conv.clear();
+    }
+    if (m_elab && ent == nullptr && comp && comp->port_clause() &&
+        !partial.empty()) {
+      // A component nothing binds: the port's type is the component's, read
+      // with the component's generics at the values this instance gives
+      // them.
+      VScope csc;
+      csc.parent = &sc;
+      csc.fullName = sc.fullName + "." + label;
+      if (VP::Interface_listContext* gl = genericList(comp->generic_clause()))
+        for (VP::Interface_elementContext* ie : gl->interface_element()) {
+          VP::Interface_object_declarationContext* o =
+              ie->interface_declaration()->interface_object_declaration();
+          VP::Conditional_expressionContext* init = nullptr;
+          if (o && o->interface_constant_declaration())
+            init =
+                o->interface_constant_declaration()->conditional_expression();
+          else if (o && o->interface_signal_declaration())
+            init = o->interface_signal_declaration()->conditional_expression();
+          else
+            continue;
+          for (VP::IdentifierContext* id : interfaceIds(ie)) {
+            Sym sy;
+            auto g = generics.find(idOf(id));
+            if (g != generics.end()) {
+              sy.hasValue = g->second.hasValue;
+              sy.value = g->second.value;
+            } else if (init && init->expression().size() == 1) {
+              sy.hasValue = evalExpr(init->expression(0), csc, sy.value);
+            }
+            csc.add(idOf(id), sy);
+          }
+        }
+      for (VP::Interface_elementContext* ie : comp->port_clause()
+                                                  ->port_list()
+                                                  ->interface_list()
+                                                  ->interface_element()) {
+        VP::Interface_object_declarationContext* o =
+            ie->interface_declaration()->interface_object_declaration();
+        VP::Interface_signal_declarationContext* sd =
+            o ? o->interface_signal_declaration() : nullptr;
+        if (sd == nullptr || sd->mode_view_indication()) continue;
+        for (VP::IdentifierContext* id : sd->identifier_list()->identifier()) {
+          auto pit = partial.find(idOf(id));
+          if (pit == partial.end()) continue;
+          if (expr* x = partialHighConn(
+                  buildInterfaceType(sd->interface_type_indication(), csc),
+                  pit->second, sc))
+            conns.emplace_back(pit->first, x);
+          partial.erase(pit);
+        }
+      }
+      // Pieces of something the component does not declare.
+      for (const auto& [formal, els] : partial)
+        unsupported(els.front(), ErrorDefinition::UHDM_UNSUPPORTED_STMT);
     }
 
     const std::string defName = "work@" + unitName;
@@ -6889,10 +7257,13 @@ class VhdlUhdmBuilder::Impl {
             if (cit != conv.end()) {
               typespec* ts =
                   p->Typespec() ? p->Typespec()->Actual_typespec() : nullptr;
-              if (p->VpiDirection() != vpiOutput || ts == nullptr) {
+              if ((p->VpiDirection() != vpiOutput &&
+                   p->VpiDirection() != vpiInout) ||
+                  ts == nullptr) {
                 unsupported(cit->second.second,
                             ErrorDefinition::UHDM_UNSUPPORTED_STMT);
-              } else if (expr* x = convertFormal(cit->first, ts, ts)) {
+              } else if (expr* x = convertFormal(cit->first, ts, ts,
+                                                 p->VpiDirection())) {
                 x->VpiParent(p);
                 p->High_conn(x);
               }
@@ -6900,7 +7271,9 @@ class VhdlUhdmBuilder::Impl {
             }
             auto pit = partial.find(std::string(p->VpiName()));
             if (pit == partial.end()) continue;
-            if (expr* x = partialHighConn(p, pit->second, sc)) {
+            if (expr* x = partialHighConn(
+                    p->Typespec() ? p->Typespec()->Actual_typespec() : nullptr,
+                    pit->second, sc)) {
               x->VpiParent(p);
               p->High_conn(x);
             }
@@ -7042,9 +7415,12 @@ class VhdlUhdmBuilder::Impl {
       addContAssign(gs, a);
     };
     std::set<std::string> connected;
+    // A port associated piece by piece: each piece is connected on its own.
+    Partials partial;
     if (h->port_map_aspect())
       for (auto& [formal, ae] :
-           associate(h->port_map_aspect()->association_list(), f.ports)) {
+           associate(h->port_map_aspect()->association_list(), f.ports, false,
+                     &partial)) {
         auto it = ports.find(formal);
         if (it == ports.end() || it->second.dir == vpiInout) {
           // An inout port is its actual, not a copy of it.
@@ -7056,6 +7432,27 @@ class VhdlUhdmBuilder::Impl {
         connected.insert(formal);
         connect(formal, it->second, x, ae);
       }
+    for (const auto& [formal, els] : partial) {
+      auto it = ports.find(formal);
+      if (it == ports.end() || it->second.dir == vpiInout) {
+        unsupported(els.front(), ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+        continue;
+      }
+      connected.insert(formal);
+      for (VP::Association_elementContext* ae : els) {
+        expr* actual = buildActual(ae->actual_part(), sc);
+        if (actual == nullptr) continue;  // open
+        expr* inner = buildName(ae->formal_part()->name(0), gsc);
+        cont_assign* a = loc(s.MakeCont_assign(), ae);
+        expr* lhs = it->second.dir == vpiInput ? inner : actual;
+        expr* rhs = it->second.dir == vpiInput ? actual : inner;
+        lhs->VpiParent(a);
+        rhs->VpiParent(a);
+        a->Lhs(lhs);
+        a->Rhs(rhs);
+        addContAssign(gs, a);
+      }
+    }
     // An input left open takes its default.
     for (auto& [pname, bp] : ports)
       if (bp.dir == vpiInput && bp.init && connected.count(pname) == 0)
@@ -7482,12 +7879,35 @@ class VhdlUhdmBuilder::Impl {
     const std::string head = chain.empty() ? "" : typeMarkName(chain.front());
     const std::string library =
         chain.size() > 1 && isLibrary(head) ? head : std::string();
-    PackageInfo* g = findPackage(library, typeMarkName(p.inst->name()));
+    PackageInfo* g = nullptr;
+    // A generic package declared where the instance is.
+    if (p.instScope && chain.size() == 1)
+      if (const Sym* sy = p.instScope->find(head);
+          sy && sy->kind == Sym::Package && sy->pkg && sy->pkg->declScope)
+        g = sy->pkg;
+    // pkg.inner, lib.pkg.inner: a generic package declared in a package.
+    if (g == nullptr && chain.size() >= 2 && chain.back()->suffix() &&
+        (chain.size() == 2 || chain[chain.size() - 2]->suffix())) {
+      const std::string outerName =
+          chain.size() == 2 ? head : idOf(chain[chain.size() - 2]->suffix());
+      PackageInfo* outer =
+          findPackage(chain.size() > 2 ? library : std::string(), outerName);
+      if (outer && outer != &p) {
+        ensurePackage(*outer);
+        auto it = outer->scope.syms.find(idOf(chain.back()->suffix()));
+        if (it != outer->scope.syms.end() && !it->second.empty() &&
+            it->second.front().kind == Sym::Package && it->second.front().pkg &&
+            it->second.front().pkg->declScope)
+          g = it->second.front().pkg;
+      }
+    }
+    if (g == nullptr) g = findPackage(library, typeMarkName(p.inst->name()));
     const bool ok = g != nullptr && g != &p && g->decl != nullptr &&
                     g->inst == nullptr && !g->precompiled;
     if (ok) {
       p.decl = g->decl;
       p.body = g->body;
+      p.declScope = g->declScope;
       p.bodyContext = g->bodyContext;
       p.context = g->context;
       p.file = g->file;
@@ -7567,7 +7987,7 @@ class VhdlUhdmBuilder::Impl {
     p.uhdm = pk;
     m_unitObj = pk;
     m_unitTaskFuncs = s.MakeTask_funcVec();
-    p.scope.parent = &m_global;
+    p.scope.parent = p.declScope ? p.declScope : &m_global;
     p.scope.fullName = p.library + "@" + p.qualName;
     applyContext(p.context, p.scope);
     buildGenerics(p.decl->generic_clause(), bound, p.scope, pk);
@@ -7880,6 +8300,10 @@ class VhdlUhdmBuilder::Impl {
             m_file = file;
             m_fileId = f->getFileId();
             registerConfiguration(cd);
+          } else if (VP::Context_declarationContext* cx =
+                         pu->context_declaration()) {
+            m_contexts[packageKey(library, idOf(cx->identifier(0)))] =
+                cx->context_clause();
           } else {
             m_file = file;
             m_fileId = f->getFileId();
@@ -7988,9 +8412,14 @@ class VhdlUhdmBuilder::Impl {
       // A configuration instantiated or bound is its entity.
       for (const auto& [name, ci] : m_configs)
         if (instantiated.count(name)) instantiated.insert(ci.entity);
+      // An entity with a generic that has no default is no root of a
+      // hierarchy (LRM 14.2), as a SystemVerilog module with a parameter
+      // without a default is not implicitly instantiated: its definition is
+      // all there is of it until something instantiates it.
       for (const std::string& name : m_entityOrder)
         if (!instantiated.count(name) && !boundFromSv.count(name) &&
-            !m_entities[name].archs.empty())
+            !m_entities[name].archs.empty() &&
+            !hasUnboundGeneric(m_entities[name].ctx->generic_clause()))
           tops.push_back(name);
     }
     if (!tops.empty() && d->TopModules() == nullptr)

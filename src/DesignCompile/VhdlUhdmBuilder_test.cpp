@@ -1610,9 +1610,25 @@ end architecture;
     EXPECT_EQ(bits["u1"], 3u);
   }
   {
-    // As the top, nothing gives AW a value.
+    // Nothing gives AW a value: the entity is no root of a hierarchy (LRM
+    // 14.2), only a definition.
     VhdlDesign d(std::vector<std::pair<std::string, std::string_view>>{
         {"leaf.vhd", kLeaf}});
+    ASSERT_NE(d.get(), nullptr);
+    EXPECT_EQ(d.errors(), 0u);
+    EXPECT_NE(findNamed<module_inst>(d.get()->AllModules(), "work@leaf"),
+              nullptr);
+    EXPECT_TRUE(d.get()->TopModules() == nullptr ||
+                d.get()->TopModules()->empty());
+  }
+  {
+    // Asked for as the top, it is elaborated, and its generates reported.
+    VhdlDesign::Options options;
+    options.args = {"-top", "leaf"};
+    VhdlDesign d(
+        std::vector<std::pair<std::string, std::string_view>>{
+            {"leaf.vhd", kLeaf}},
+        {}, options);
     ASSERT_NE(d.get(), nullptr);
     EXPECT_GT(d.errors(), 0u);
   }
@@ -3683,6 +3699,8 @@ static const typespec* elemType(const typespec* ts) {
                                      : nullptr;
 }
 
+// A generate condition or selector that is a string: a literal, or a
+// constant or generic whose value is one (`if MODE = "fast" generate`).
 TEST(VhdlUhdmBuilder, GrammarBatch) {
   // else unaffected in a conditional variable assignment (VHDL-2019), a
   // character literal after an opening parenthesis, a Latin-1 letter in an
@@ -4110,6 +4128,506 @@ end package body;
   ASSERT_NE(f->Return()->Typespec(), nullptr);
   EXPECT_EQ(rv->Typespec()->Actual_typespec(),
             f->Return()->Typespec()->Actual_typespec());
+}
+
+TEST(VhdlUhdmBuilder, GenerateOnString) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity leaf is
+  generic (MODE : string := "slow"; KIND : string := "none");
+  port (a : in bit; y, z : out bit);
+end entity;
+architecture rtl of leaf is
+  constant FAST : string := "fast";
+begin
+  g_fast : if MODE = FAST generate
+    y <= a;
+  end generate;
+  g_slow : if MODE /= "fast" generate
+    y <= not a;
+  end generate;
+  g_kind : case KIND generate
+    when "even" | "odd" => parity : z <= a;
+    when "none" => plain : z <= '0';
+    when others => other : z <= '1';
+  end generate;
+end architecture;
+entity top is
+  port (a : in bit; y0, y1, z0, z1 : out bit);
+end entity;
+architecture rtl of top is
+  constant K : string := "odd";
+begin
+  u0 : entity work.leaf port map (a, y0, z0);
+  u1 : entity work.leaf generic map (MODE => "fast", KIND => K)
+                        port map (a, y1, z1);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Modules(), nullptr);
+  auto scopes = [&](std::string_view label) {
+    std::string out;
+    const module_inst* u = findNamed<module_inst>(top->Modules(), label);
+    if (u == nullptr || u->Gen_scope_arrays() == nullptr) return out;
+    for (const gen_scope_array* ga : *u->Gen_scope_arrays()) {
+      out += StrCat(ga->VpiName(), " ");
+      // The alternative of the case generate that was taken.
+      if (ga->VpiName() != "g_kind") continue;
+      const gen_scope* gs = ga->Gen_scopes()->at(0);
+      const cont_assign* ca =
+          gs->Cont_assigns() ? gs->Cont_assigns()->at(0) : nullptr;
+      const constant* k = ca ? any_cast<const constant*>(ca->Rhs()) : nullptr;
+      out += k ? StrCat("(", k->VpiDecompile(), ") ") : "(a) ";
+    }
+    return out;
+  };
+  EXPECT_EQ(scopes("u0"), "g_slow g_kind ('0') ");
+  EXPECT_EQ(scopes("u1"), "g_fast g_kind (a) ");
+}
+
+// `f(port) => g(sig)` on an inout port (LRM 6.5.7.1): the port is connected
+// to a net of its own type, sig is f(net) and the net is g(sig).
+TEST(VhdlUhdmBuilder, ConvertedInoutFormal) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity child is
+  port (io : inout integer);
+end entity;
+architecture rtl of child is
+begin
+end architecture;
+entity top is
+  port (s1, s2 : inout boolean);
+end entity;
+architecture rtl of top is
+  function to_bool(x : integer) return boolean is
+  begin
+    return x /= 0;
+  end function;
+  function to_int(x : boolean) return integer is
+  begin
+    if x then return 1; end if;
+    return 0;
+  end function;
+  component child is
+    port (io : inout integer);
+  end component;
+begin
+  u1 : entity work.child port map (to_bool(io) => to_int(s1));
+  u2 : child port map (to_bool(io) => to_int(s2));
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Modules(), nullptr);
+  ASSERT_NE(top->Cont_assigns(), nullptr);
+  for (const auto& [label, sig] :
+       std::vector<std::pair<std::string, std::string>>{{"u1", "s1"},
+                                                        {"u2", "s2"}}) {
+    const std::string name = StrCat(label, "__io");
+    const module_inst* u = findNamed<module_inst>(top->Modules(), label);
+    ASSERT_NE(u, nullptr);
+    const port* io = findNamed<port>(u->Ports(), "io");
+    ASSERT_NE(io, nullptr);
+    ASSERT_NE(io->High_conn(), nullptr);
+    EXPECT_EQ(io->High_conn()->VpiName(), name);
+    int out = 0, in = 0;
+    for (const cont_assign* ca : *top->Cont_assigns()) {
+      const func_call* fc = any_cast<const func_call*>(ca->Rhs());
+      if (fc == nullptr || fc->Tf_call_args() == nullptr) continue;
+      EXPECT_NE(fc->Function(), nullptr);
+      const std::string_view arg = fc->Tf_call_args()->at(0)->VpiName();
+      // sig <= to_bool(net);  net <= to_int(sig)
+      if (fc->VpiName() == "to_bool" && arg == name &&
+          ca->Lhs()->VpiName() == sig)
+        out++;
+      if (fc->VpiName() == "to_int" && arg == sig &&
+          ca->Lhs()->VpiName() == name)
+        in++;
+    }
+    EXPECT_EQ(out, 1) << label;
+    EXPECT_EQ(in, 1) << label;
+  }
+}
+
+// Each statement once, by its place in the source: the listener reaches a
+// statement more than once.
+struct ForceStmts : public UhdmListener {
+  std::vector<std::string> seen;
+  std::set<std::pair<uint32_t, uint32_t>> visited;
+  bool first(const any* o) {
+    return visited.emplace(o->VpiLineNo(), o->VpiColumnNo()).second;
+  }
+  void enterForce(const force* f) override {
+    if (!first(f)) return;
+    seen.push_back(StrCat("force ", f->Lhs() ? f->Lhs()->VpiName() : "?",
+                          f->Rhs() ? "" : " without a value"));
+  }
+  void enterRelease(const release* r) override {
+    if (!first(r)) return;
+    seen.push_back(StrCat("release ", r->Lhs() ? r->Lhs()->VpiName() : "?"));
+  }
+};
+
+// s <= force x; and s <= release; (LRM 10.5.2.1): a force and a release.
+// With an explicit mode they name the driving or the effective value,
+// which the model does not tell apart: reported.
+TEST(VhdlUhdmBuilder, ForceAndRelease) {
+  auto top = [](std::string_view body) {
+    return StrCat(R"(
+entity top is
+  port (sel : in bit; a, b : in bit_vector(3 downto 0));
+end entity;
+architecture rtl of top is
+  signal s, t, u : bit_vector(3 downto 0);
+begin
+  process
+  begin
+)",
+                  body, R"(
+    wait;
+  end process;
+end architecture;
+)");
+  };
+  const std::string good = top(R"(
+    s <= force a;
+    t <= force a when sel = '1' else b;
+    with sel select u <= force a when '1', b when others;
+    s <= release;
+)");
+  VhdlDesign d(std::vector<std::string_view>{good});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* mtop = d.get()->TopModules()->at(0);
+  ASSERT_NE(mtop->Process(), nullptr);
+  ASSERT_EQ(mtop->Process()->size(), 1u);
+  ForceStmts stmts;
+  stmts.listenAny(mtop->Process()->at(0));
+  const std::vector<std::string> expected{"force s", "force t", "force t",
+                                          "force u", "force u", "release s"};
+  EXPECT_EQ(stmts.seen, expected);
+
+  for (std::string_view stmt : {"s <= force out a;", "s <= release in;"}) {
+    const std::string bad = top(stmt);
+    VhdlDesign r(std::vector<std::string_view>{bad});
+    ASSERT_NE(r.get(), nullptr);
+    EXPECT_GT(r.errors(), 0u) << stmt;
+  }
+}
+
+// A port associated piece by piece, where the port's bounds are not the
+// entity's to give: a component nothing binds (the component's own port
+// type, at the instance's generics), an unconstrained port (the bounds are
+// those of the pieces), an array of elements (an assignment pattern), and
+// an instance bound by a configuration specification with a port map.
+TEST(VhdlUhdmBuilder, PartialPortAssociationOtherPorts) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package types is
+  type word_vector is array (natural range <>) of bit_vector(3 downto 0);
+end package;
+use work.types.all;
+entity leaf is
+  port (v : in bit_vector; w : in word_vector(0 to 1);
+        y : out bit_vector(2 downto 0));
+end entity;
+architecture rtl of leaf is
+begin
+end architecture;
+use work.types.all;
+entity top is
+  port (a, b, c : in bit; m, n : in bit_vector(3 downto 0);
+        p, q, r : out bit; o : out bit_vector(1 downto 0));
+end entity;
+architecture rtl of top is
+  component box is
+    generic (W : natural);
+    port (d : in bit_vector(W - 1 downto 0));
+  end component;
+  component gate is
+    port (o : out bit_vector(2 downto 0));
+  end component;
+  for u2 : gate use entity work.leaf port map (v => "00", w => (m, n), y => o);
+begin
+  u0 : box generic map (W => 3) port map (d(0) => a, d(2 downto 1) => m(1 downto 0));
+  u1 : entity work.leaf port map (v(1) => b, v(0) => a, v(2) => c,
+                                  w(1) => n, w(0) => m,
+                                  y(2) => p, y(1) => q, y(0) => r);
+  u2 : gate port map (o(0) => r, o(2 downto 1) => o);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  auto pieces = [](const port* p, int type) {
+    std::string out;
+    const operation* op =
+        p ? any_cast<const operation*>(p->High_conn()) : nullptr;
+    if (op == nullptr || op->VpiOpType() != type) return out;
+    for (const any* o : *op->Operands()) out += StrCat(o->VpiName(), " ");
+    return out;
+  };
+  // The unbound component: W is 3, so d is (2 downto 0).
+  const ref_module* u0 = findNamed<ref_module>(top->Ref_modules(), "u0");
+  ASSERT_NE(u0, nullptr);
+  EXPECT_EQ(pieces(findNamed<port>(u0->Ports(), "d"), vpiConcatOp), "m a ");
+  const module_inst* u1 = findNamed<module_inst>(top->Modules(), "u1");
+  ASSERT_NE(u1, nullptr);
+  // v is (0 to 2), from its pieces.
+  EXPECT_EQ(pieces(findNamed<port>(u1->Ports(), "v"), vpiConcatOp), "a b c ");
+  EXPECT_EQ(pieces(findNamed<port>(u1->Ports(), "w"), vpiAssignmentPatternOp),
+            "m n ");
+  EXPECT_EQ(pieces(findNamed<port>(u1->Ports(), "y"), vpiConcatOp), "p q r ");
+  // The pieces are written over the component's o, which is the entity's y.
+  const module_inst* u2 = findNamed<module_inst>(top->Modules(), "u2");
+  ASSERT_NE(u2, nullptr);
+  EXPECT_EQ(pieces(findNamed<port>(u2->Ports(), "y"), vpiConcatOp), "o r ");
+  // The binding's own actuals that name no port of the component.
+  const port* v = findNamed<port>(u2->Ports(), "v");
+  ASSERT_NE(v, nullptr);
+  EXPECT_NE(any_cast<const constant*>(v->High_conn()), nullptr);
+}
+
+// A block's port associated piece by piece: each piece is connected in the
+// direction of the port.
+TEST(VhdlUhdmBuilder, BlockPartialPortMap) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+  port (a, b : in bit; y : out bit; z : out bit_vector(1 downto 0));
+end entity;
+architecture rtl of top is
+begin
+  blk : block
+    port (i : in bit_vector(1 downto 0); o : out bit_vector(2 downto 0));
+    port map (i(0) => a, i(1) => b, o(2) => y, o(1 downto 0) => z);
+  begin
+    o <= i & '1';
+  end block;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const gen_scope_array* ga =
+      findNamed<gen_scope_array>(top->Gen_scope_arrays(), "blk");
+  ASSERT_NE(ga, nullptr);
+  const gen_scope* gs = ga->Gen_scopes()->at(0);
+  ASSERT_NE(gs->Cont_assigns(), nullptr);
+  std::set<std::string> conns;
+  for (const cont_assign* ca : *gs->Cont_assigns())
+    conns.insert(StrCat(ca->Lhs()->UhdmType() == uhdmoperation
+                            ? "{}"
+                            : std::string(ca->Lhs()->VpiName()),
+                        ":", UhdmName(ca->Lhs()->UhdmType()),
+                        "<=", ca->Rhs()->VpiName(), ":",
+                        UhdmName(ca->Rhs()->UhdmType())));
+  // i(0) <= a, i(1) <= b; y <= o(2), z <= o(1 downto 0)
+  EXPECT_EQ(conns.count("i:bit_select<=a:ref_obj"), 1u);
+  EXPECT_EQ(conns.count("i:bit_select<=b:ref_obj"), 1u);
+  EXPECT_EQ(conns.count("y:ref_obj<=o:bit_select"), 1u);
+  EXPECT_EQ(conns.count("z:ref_obj<=o:part_select"), 1u);
+}
+
+// A configuration specification's own maps may give an entity's generic a
+// value that is no integer, tie a port to a value, and connect one local
+// port of the component to several ports of the entity.
+TEST(VhdlUhdmBuilder, BindingWithValues) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity gate3 is
+  generic (tpd : time := 1 ns);
+  port (a, b, c : in bit; y : out bit);
+end entity;
+architecture rtl of gate3 is
+begin
+  y <= a and b and c after tpd;
+end architecture;
+entity top is
+  port (x : in bit; y1 : out bit);
+end entity;
+architecture rtl of top is
+  component buf is
+    port (i : in bit; o : out bit);
+  end component;
+  for all : buf use entity work.gate3
+    generic map (tpd => 2 ns)
+    port map (a => i, b => i, c => '1', y => o);
+begin
+  u1 : buf port map (i => x, o => y1);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Modules(), nullptr);
+  const module_inst* u1 = top->Modules()->at(0);
+  EXPECT_EQ(u1->VpiDefName(), "work@gate3");
+  ASSERT_NE(u1->Ports(), nullptr);
+  std::map<std::string, std::string> conns;
+  for (const port* pt : *u1->Ports()) {
+    ASSERT_NE(pt->High_conn(), nullptr) << pt->VpiName();
+    const constant* k = any_cast<const constant*>(pt->High_conn());
+    conns[std::string(pt->VpiName())] =
+        k ? std::string(k->VpiDecompile())
+          : std::string(pt->High_conn()->VpiName());
+  }
+  const std::map<std::string, std::string> expected{
+      {"a", "x"}, {"b", "x"}, {"c", "'1'"}, {"y", "y1"}};
+  EXPECT_EQ(conns, expected);
+  ASSERT_NE(u1->Param_assigns(), nullptr);
+  const constant* tpd =
+      any_cast<const constant*>(u1->Param_assigns()->at(0)->Rhs());
+  ASSERT_NE(tpd, nullptr);
+  EXPECT_EQ(tpd->VpiDecompile(), "2ns");
+}
+
+// context c is ... end context; (LRM 13.3): a reference to it stands for
+// its library and use clauses, those of the contexts it references included.
+TEST(VhdlUhdmBuilder, ContextDeclaration) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package sizes is
+  constant W : natural := 5;
+end package;
+package more is
+  constant D : natural := 3;
+end package;
+context base is
+  use work.sizes.all;
+end context;
+context proj is
+  context work.base;
+  use work.more.all;
+end context;
+context work.proj;
+entity top is
+  port (a : in bit_vector(W - 1 downto 0); y : out bit_vector(D - 1 downto 0));
+end entity;
+architecture rtl of top is
+begin
+  y <= a(D - 1 downto 0);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  std::map<std::string, int64_t> left;
+  for (const port* pt : *top->Ports()) {
+    const bit_typespec* bt =
+        any_cast<const bit_typespec*>(pt->Typespec()->Actual_typespec());
+    ASSERT_NE(bt, nullptr);
+    ASSERT_NE(bt->Ranges(), nullptr);
+    left[std::string(pt->VpiName())] =
+        constValue(bt->Ranges()->at(0)->Left_expr());
+  }
+  EXPECT_EQ(left["a"], 4);
+  EXPECT_EQ(left["y"], 2);
+}
+
+// A package declared, with its body, in an architecture (LRM 4.7): a
+// package of its own that sees the architecture's declarations.
+TEST(VhdlUhdmBuilder, NestedPackageDeclaration) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+  port (a : in integer; o : out integer;
+        v : out bit_vector(7 downto 0));
+end entity;
+architecture rtl of top is
+  constant BASE : natural := 2;
+  package local is
+    constant W : natural := BASE + 1;
+    function bump(x : integer) return integer;
+  end package;
+  package body local is
+    function bump(x : integer) return integer is
+    begin
+      return x + W;
+    end function;
+  end package body;
+  use local.all;
+  signal s : bit_vector(W - 1 downto 0);
+begin
+  o <= local.bump(a) + bump(a);
+  v <= (others => '0');
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const package* local =
+      findNamed<package>(d.get()->TopPackages(), "top.local");
+  ASSERT_NE(local, nullptr);
+  ASSERT_NE(local->Task_funcs(), nullptr);
+  ASSERT_EQ(local->Task_funcs()->size(), 1u);
+  EXPECT_NE(local->Task_funcs()->at(0)->Stmt(), nullptr);
+  CallBindings calls;
+  calls.listenAny(top);
+  const std::set<std::string> bump{"work@top.local.bump"};
+  EXPECT_EQ(calls.bound["bump"], bump);
+  // W is 3: s is (2 downto 0).
+  const net* sn = findNamed<net>(top->Nets(), "s");
+  ASSERT_NE(sn, nullptr);
+  const bit_typespec* bt =
+      any_cast<const bit_typespec*>(sn->Typespec()->Actual_typespec());
+  ASSERT_NE(bt, nullptr);
+  ASSERT_NE(bt->Ranges(), nullptr);
+  EXPECT_EQ(constValue(bt->Ranges()->at(0)->Left_expr()), 2);
+}
+
+// A generic package declared in a package, with its body in that package's
+// body, is instantiated under its selected name (`is new work.outer.make`).
+TEST(VhdlUhdmBuilder, GenericPackageNestedInPackage) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package outer is
+  constant BASE : natural := 4;
+  package make is
+    generic (EXTRA : natural);
+    constant W : natural := BASE + EXTRA;
+    function bump(x : integer) return integer;
+  end package;
+end package;
+package body outer is
+  package body make is
+    function bump(x : integer) return integer is
+    begin
+      return x + W;
+    end function;
+  end package body;
+end package body;
+package made is new work.outer.make generic map (EXTRA => 2);
+entity top is
+  port (a : in integer; o : out integer;
+        v : out bit_vector(work.made.W - 1 downto 0));
+end entity;
+architecture rtl of top is
+begin
+  o <= work.made.bump(a);
+  v <= (others => '0');
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  CallBindings calls;
+  calls.listenAny(top);
+  const std::set<std::string> bump{"work@made.bump"};
+  EXPECT_EQ(calls.bound["bump"], bump);
+  const port* v = findNamed<port>(top->Ports(), "v");
+  ASSERT_NE(v, nullptr);
+  const bit_typespec* bt =
+      any_cast<const bit_typespec*>(v->Typespec()->Actual_typespec());
+  ASSERT_NE(bt, nullptr);
+  ASSERT_NE(bt->Ranges(), nullptr);
+  EXPECT_EQ(constValue(bt->Ranges()->at(0)->Left_expr()), 5);
 }
 
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
