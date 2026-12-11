@@ -16,8 +16,18 @@ Apache License 2.0: see `LICENSE` and `AUTHORS.md`.
 | `ieee.math_real` | `math_real.vhdl`, `math_real-body.vhdl` |
 | `ieee.math_complex` | `math_complex.vhdl`, `math_complex-body.vhdl` |
 
-Not included: the fixed and floating point packages (they are package
-generics instantiations) and `std_logic_textio`.
+Not included: `std_logic_textio`.
+
+The fixed and floating point packages are in `ieee/generic/`, from the same
+repository (the copies `third_party/tests/IeeeVhdlPackages` carries),
+unmodified: `fixed_float_types`, the generic packages
+`fixed_generic_pkg` and `float_generic_pkg` with their bodies, and their
+standard instances `fixed_pkg` and `float_pkg`.  A generic package is built
+only by an instantiation, with that instantiation's actuals, from its parse
+tree, which a precompiled library does not keep.  So these are not
+precompiled: the build copies them to `bin/pkg/ieee/`, and a design that
+names one has it analyzed from there (unless `-noprecompiledcache` is
+given).
 
 The `PrecompileIEEE` build step compiles them into library `ieee` and keeps
 the UHDM as `bin/pkg/ieee/ieee.uhdm`.  A design that names an `ieee`

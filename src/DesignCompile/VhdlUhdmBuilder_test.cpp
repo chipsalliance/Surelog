@@ -5406,6 +5406,453 @@ end architecture;
   EXPECT_GT(e.errors(), 0u);
 }
 
+// An element of a constant of a composite type is static when the
+// constant's value is an aggregate that gives it one: `EN(i)` decides a
+// generate, as does a field of a record generic at the instance's actual.
+TEST(VhdlUhdmBuilder, CompositeConstantElementFolds) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"top.vhd", R"(
+package pack is
+  type rec is record
+    x : integer;
+    y : integer;
+    z : boolean;
+  end record;
+end package;
+use work.pack.all;
+entity sub is
+  generic (r : rec);
+  port (i : in bit_vector(1 to 4); o : out bit);
+end entity;
+architecture rtl of sub is
+begin
+  g1 : if r.z generate
+    o <= i(r.x);
+  end generate;
+  g2 : if not r.z generate
+    o <= '0';
+  end generate;
+  g3 : if r.y = 4 generate
+  end generate;
+end architecture;
+use work.pack.all;
+entity top is
+  generic (A_EN : boolean := true; B_EN : boolean := false);
+  port (a : in bit_vector(1 to 4); y : out bit_vector(3 downto 0));
+end entity;
+architecture rtl of top is
+  type en_list_t is array (3 downto 0) of boolean;
+  constant EN : en_list_t := (0 => A_EN, 1 => B_EN, others => A_EN);
+  type nat_list_t is array (0 to 2) of natural;
+  constant POS : nat_list_t := (5, 6, 7);
+  constant COPY : nat_list_t := POS;
+  constant CFG : rec := (x => 2, y => 4, z => true);
+begin
+  g : for k in 0 to 3 generate
+    on_g : if EN(k) generate
+      y(k) <= a(1);
+    end generate;
+    off_g : if not EN(k) generate
+      y(k) <= '0';
+    end generate;
+  end generate;
+  p : if COPY(1) = 6 generate
+  end generate;
+  q : if CFG.y = POS(0) - 1 generate
+  end generate;
+  u : entity work.sub generic map (r => (2, 4, true)) port map (i => a, o => open);
+end architecture;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top =
+      findNamed<module_inst>(d.get()->TopModules(), "work@top");
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Gen_scope_arrays(), nullptr);
+  std::set<std::string> inner;
+  std::set<std::string> outer;
+  for (const gen_scope_array* ga : *top->Gen_scope_arrays()) {
+    outer.emplace(ga->VpiName());
+    if (ga->Gen_scopes() == nullptr) continue;
+    for (const gen_scope* gs : *ga->Gen_scopes())
+      if (gs->Gen_scope_arrays())
+        for (const gen_scope_array* in : *gs->Gen_scope_arrays())
+          inner.emplace(StrCat(ga->VpiName(), ".", in->VpiName()));
+  }
+  // EN = (3 => true, 2 => true, 1 => false, 0 => true).
+  EXPECT_EQ(inner, (std::set<std::string>{"g[0].on_g", "g[1].off_g",
+                                          "g[2].on_g", "g[3].on_g"}));
+  EXPECT_EQ(outer.count("p"), 1u);
+  EXPECT_EQ(outer.count("q"), 1u);
+  // The fields of the record the instance is given.
+  ASSERT_NE(top->Modules(), nullptr);
+  const module_inst* u = findNamed<module_inst>(top->Modules(), "u");
+  ASSERT_NE(u, nullptr);
+  ASSERT_NE(u->Gen_scope_arrays(), nullptr);
+  ASSERT_EQ(u->Gen_scope_arrays()->size(), 2u);
+  EXPECT_EQ(u->Gen_scope_arrays()->at(0)->VpiName(), "g1");
+  EXPECT_EQ(u->Gen_scope_arrays()->at(1)->VpiName(), "g3");
+}
+
+// A choice of an aggregate that is the name of a scalar subtype, or the
+// range attribute of an array subtype, stands for that range; the name of
+// another type is the element of a record that bears the same name.
+TEST(VhdlUhdmBuilder, AggregateChoiceNamesARange) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+  port (b : in bit_vector(7 downto 0); w : out bit_vector(15 downto 0));
+end entity;
+architecture rtl of top is
+  subtype low_rng is integer range 0 to 1;
+  subtype high_rng is integer range 2 to 3;
+  type bools is array (0 to 3) of boolean;
+  constant C : bools := (low_rng => true, high_rng => false);
+  subtype byte is bit_vector(7 downto 0);
+  type cbv is array (0 to 1) of bit;
+  type rcd is record
+    cbv : cbv;
+    n : integer;
+  end record;
+  constant R : rcd := (cbv => "01", n => 3);
+  constant M : bit_vector(15 downto 0) := (byte'range => '1', others => '0');
+begin
+  w <= M;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  auto patternOf = [&](std::string_view name) -> std::vector<std::string> {
+    std::vector<std::string> tags;
+    if (top->Param_assigns() == nullptr) return tags;
+    for (const param_assign* pa : *top->Param_assigns()) {
+      if (pa->Lhs() == nullptr || pa->Lhs()->VpiName() != name) continue;
+      const operation* op = any_cast<const operation*>(pa->Rhs());
+      if (op == nullptr || op->Operands() == nullptr) continue;
+      for (const any* o : *op->Operands()) tags.emplace_back(o->VpiName());
+    }
+    return tags;
+  };
+  // One indexed element per position of each range.
+  EXPECT_EQ(patternOf("c"), (std::vector<std::string>{"0", "1", "2", "3"}));
+  // The record's own elements, by name.
+  EXPECT_EQ(patternOf("r"), (std::vector<std::string>{"cbv", "n"}));
+  // byte'range is 7 downto 0: eight indexed elements and the default.
+  EXPECT_EQ(patternOf("m"), (std::vector<std::string>{"0", "1", "2", "3", "4",
+                                                      "5", "6", "7", ""}));
+}
+
+// The generic packages of library ieee are not precompiled: one is analyzed
+// from its source, beside the precompiled library, when an instantiation
+// names it, and built with that instantiation's actuals.
+TEST(VhdlUhdmBuilder, IeeeGenericPackageFromSource) {
+  constexpr std::string_view kTop = R"(
+library ieee;
+package my_pkg is new ieee.sized_generic_pkg generic map (width => 12);
+use work.my_pkg.all;
+entity top is
+  port (a : in word_t; y : out word_t; z : out bit_vector(msb(0) downto 0));
+end entity;
+architecture rtl of top is
+begin
+  y <= a;
+end architecture;
+)";
+  VhdlDesign::Options options;
+  options.precompiledSources.emplace_back("ieee/sized_generic_pkg.vhdl", R"(
+package sized_generic_pkg is
+  generic (width : positive := 8);
+  subtype word_t is bit_vector(width - 1 downto 0);
+  function msb (extra : natural) return natural;
+end package;
+)");
+  options.precompiledSources.emplace_back("ieee/sized_generic_pkg-body.vhdl",
+                                          R"(
+package body sized_generic_pkg is
+  function msb (extra : natural) return natural is
+  begin
+    return width - 1 + extra;
+  end function;
+end package body;
+)");
+  options.args.push_back("-elabuhdm");
+  {
+    VhdlDesign d({{"top.vhd", kTop}}, {}, options);
+    ASSERT_NE(d.get(), nullptr);
+    EXPECT_EQ(d.errors(), 0u);
+    ASSERT_NE(d.get()->TopModules(), nullptr);
+    const module_inst* top = d.get()->TopModules()->at(0);
+    const port* a = findNamed<port>(top->Ports(), "a");
+    ASSERT_NE(a, nullptr);
+    ASSERT_NE(a->Typespec(), nullptr);
+    const bit_typespec* ts =
+        any_cast<const bit_typespec*>(a->Typespec()->Actual_typespec());
+    ASSERT_NE(ts, nullptr);
+    ASSERT_NE(ts->Ranges(), nullptr);
+    // word_t at the instance's width: 11 downto 0.
+    EXPECT_EQ(constValue(ts->Ranges()->at(0)->Left_expr()), 11);
+    // The body came with the declaration: msb(0) folds.
+    const port* z = findNamed<port>(top->Ports(), "z");
+    ASSERT_NE(z, nullptr);
+    const bit_typespec* zts =
+        any_cast<const bit_typespec*>(z->Typespec()->Actual_typespec());
+    ASSERT_NE(zts, nullptr);
+    ASSERT_NE(zts->Ranges(), nullptr);
+    EXPECT_EQ(constValue(zts->Ranges()->at(0)->Left_expr()), 11);
+  }
+  // Without the source the package is not known: reported.
+  VhdlDesign missing(std::vector<std::string_view>{kTop});
+  EXPECT_GT(missing.errors(), 0u);
+}
+
+// A guarded assignment to a std_logic signal of kind bus drives 'Z' while
+// the guard is false: for resolved() that is the driver taking no part.  A
+// disconnection specification only gives the delay of that.  Another
+// resolved type has no such value: reported.
+TEST(VhdlUhdmBuilder, GuardedAssignmentToStdLogicBus) {
+  constexpr std::string_view kGood = R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity top is
+  port (en : in boolean; c : in std_logic; d : in std_logic_vector(3 downto 0));
+end entity;
+architecture rtl of top is
+  signal a : std_logic bus;
+  signal v : std_logic_vector(3 downto 0) bus;
+  disconnect a : std_logic after 5 ns;
+  disconnect others : std_logic_vector after 1 ns;
+begin
+  b : block (en) is
+  begin
+    a <= guarded c;
+    v <= guarded d;
+  end block;
+end architecture;
+)";
+  VhdlDesign d(std::vector<std::string_view>{kGood});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  struct Else : public UhdmListener {
+    std::vector<std::string> values;
+    size_t defaults = 0;
+    void enterIf_else(const if_else* ie) override {
+      const assignment* a = any_cast<const assignment*>(ie->VpiElseStmt());
+      if (a == nullptr) return;
+      if (const constant* k = any_cast<const constant*>(a->Rhs()))
+        values.emplace_back(k->VpiValue());
+      if (const operation* op = any_cast<const operation*>(a->Rhs()))
+        if (op->VpiOpType() == vpiAssignmentPatternOp && op->Operands() &&
+            op->Operands()->size() == 1)
+          if (const tagged_pattern* tp =
+                  any_cast<const tagged_pattern*>(op->Operands()->at(0));
+              tp && tp->Typespec() &&
+              tp->Typespec()->Actual_typespec()->VpiName() == "default")
+            defaults++;
+    }
+  } listener;
+  listener.listenAny(d.get());
+  // a <= 'Z', v <= (others => 'Z').
+  EXPECT_FALSE(listener.values.empty());
+  for (const std::string& v : listener.values) EXPECT_EQ(v, "BIN:z");
+  EXPECT_GT(listener.defaults, 0u);
+
+  VhdlDesign bad(std::vector<std::string_view>{R"(
+entity top is
+  port (en : in boolean; c : in bit);
+end entity;
+architecture rtl of top is
+  function wired_or (v : bit_vector) return bit is
+  begin
+    return '0';
+  end function;
+  subtype rbit is wired_or bit;
+  signal a : rbit bus;
+  signal plain : bit;
+  disconnect plain : bit after 1 ns;
+begin
+  b : block (en) is
+  begin
+    a <= guarded c;
+  end block;
+end architecture;
+)"});
+  // The guarded assignment, and the disconnection of a signal that is not
+  // guarded.
+  EXPECT_EQ(bad.errors(), 2u);
+}
+
+// An unconstrained port takes the index range of its actual: the
+// attributes of the port are then static inside the instance, and decide
+// its generates.  The definition leaves them undecided.
+TEST(VhdlUhdmBuilder, UnconstrainedPortTakesActualBounds) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"top.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity sub is
+  port (d : in std_logic_vector; q : out std_logic_vector; b : in bit_vector);
+end entity;
+architecture rtl of sub is
+begin
+  g1 : for i in d'low to d'high generate
+    q(i) <= d(i);
+  end generate;
+  g2 : if b'length = 3 generate
+  end generate;
+  g3 : for i in q'range generate
+  end generate;
+end architecture;
+library ieee;
+use ieee.std_logic_1164.all;
+entity top is
+  port (x : in std_logic_vector(7 downto 4);
+        y : out std_logic_vector(0 to 5);
+        z : in bit_vector(9 downto 0));
+end entity;
+architecture rtl of top is
+begin
+  u : entity work.sub port map (d => x, q => y(1 to 2), b => z(2 downto 0));
+end architecture;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top =
+      findNamed<module_inst>(d.get()->TopModules(), "work@top");
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Modules(), nullptr);
+  const module_inst* u = findNamed<module_inst>(top->Modules(), "u");
+  ASSERT_NE(u, nullptr);
+  const port* q = findNamed<port>(u->Ports(), "q");
+  ASSERT_NE(q, nullptr);
+  ASSERT_NE(q->Typespec(), nullptr);
+  const logic_typespec* qts =
+      any_cast<const logic_typespec*>(q->Typespec()->Actual_typespec());
+  ASSERT_NE(qts, nullptr);
+  ASSERT_NE(qts->Ranges(), nullptr);
+  EXPECT_EQ(constValue(qts->Ranges()->at(0)->Left_expr()), 1);
+  EXPECT_EQ(constValue(qts->Ranges()->at(0)->Right_expr()), 2);
+  ASSERT_NE(u->Gen_scope_arrays(), nullptr);
+  std::vector<std::string> names;
+  for (const gen_scope_array* ga : *u->Gen_scope_arrays())
+    names.emplace_back(ga->VpiName());
+  EXPECT_EQ(names, (std::vector<std::string>{"g1[4]", "g1[5]", "g1[6]", "g1[7]",
+                                             "g2", "g3[1]", "g3[2]"}));
+}
+
+// The sizing idiom `natural(ceil(log2(real(N))))` is static: real(N), the
+// functions of ieee.math_real and the conversion back to an integer type
+// are folded, and decide the generates that read the constant.
+TEST(VhdlUhdmBuilder, StaticRealSizingExpressionFolds) {
+  constexpr std::string_view kTop = R"(
+library ieee;
+use ieee.math_real.all;
+entity top is
+  generic (NBITS : positive := 9);
+  port (a : in bit_vector(7 downto 0); y : out bit_vector(7 downto 0));
+end entity;
+architecture rtl of top is
+  constant UP : natural := natural(ceil(log2(real(NBITS))));
+  constant DOWN : natural := integer(floor(log2(real(NBITS))));
+  constant HALF : integer := integer(real(NBITS) / 2.0 - 1.0);
+begin
+  g : for i in 0 to UP - 1 generate
+    y(i) <= a(i);
+  end generate;
+  h : for i in 1 to DOWN generate
+  end generate;
+  k : if HALF = 4 generate
+  end generate;
+end architecture;
+)";
+  VhdlDesign::Options options;
+  options.precompiledSources.emplace_back("ieee/math_real.vhdl", R"(
+package math_real is
+  function ceil (x : in real) return real;
+  function floor (x : in real) return real;
+  function log2 (x : in real) return real;
+end package;
+)");
+  {
+    VhdlDesign d({{"top.vhd", kTop}}, {}, options);
+    ASSERT_NE(d.get(), nullptr);
+    EXPECT_EQ(d.errors(), 0u);
+    ASSERT_NE(d.get()->TopModules(), nullptr);
+    const module_inst* top = d.get()->TopModules()->at(0);
+    ASSERT_NE(top->Gen_scope_arrays(), nullptr);
+    std::vector<std::string> names;
+    for (const gen_scope_array* ga : *top->Gen_scope_arrays())
+      names.emplace_back(ga->VpiName());
+    // ceil(log2(9)) = 4, floor(log2(9)) = 3, 9 / 2.0 - 1.0 = 3.5 -> 4.
+    EXPECT_EQ(names, (std::vector<std::string>{"g[0]", "g[1]", "g[2]", "g[3]",
+                                               "h[1]", "h[2]", "h[3]", "k"}));
+  }
+  // A function of that name the design declares is not the package's: its
+  // value is not known here.
+  VhdlDesign own(std::vector<std::string_view>{R"(
+entity top is
+  generic (NBITS : positive := 9);
+  port (a : in bit_vector(7 downto 0); y : out bit_vector(7 downto 0));
+end entity;
+architecture rtl of top is
+  function log2 (x : in real) return real is
+  begin
+    return 1.0;
+  end function;
+  constant UP : natural := natural(log2(real(NBITS)));
+begin
+  g : for i in 0 to UP - 1 generate
+    y(i) <= a(i);
+  end generate;
+end architecture;
+)"});
+  ASSERT_NE(own.get(), nullptr);
+  ASSERT_NE(own.get()->TopModules(), nullptr);
+  EXPECT_EQ(own.get()->TopModules()->at(0)->Gen_scope_arrays(), nullptr);
+}
+
+// return a when c [else b when d];  (VHDL-2019) returns only when a
+// condition holds: an if chain of return statements.
+TEST(VhdlUhdmBuilder, ConditionalReturnStatement) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+  port (a : in integer; y : out integer);
+end entity;
+architecture rtl of top is
+  function pick (x : integer) return integer is
+  begin
+    return 7 when x = 2 else 9 when x = 3;
+    return 0;
+  end function;
+begin
+  y <= pick(a);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  struct Returns : public UhdmListener {
+    std::vector<int64_t> guarded;
+    void enterIf_else(const if_else* ie) override { take(ie->VpiStmt()); }
+    void enterIf_stmt(const if_stmt* is) override { take(is->VpiStmt()); }
+    void take(const any* stmt) {
+      if (const return_stmt* r = any_cast<const return_stmt*>(stmt))
+        guarded.push_back(constValue(r->VpiCondition()));
+    }
+  } returns;
+  returns.listenAny(d.get());
+  std::sort(returns.guarded.begin(), returns.guarded.end());
+  returns.guarded.erase(
+      std::unique(returns.guarded.begin(), returns.guarded.end()),
+      returns.guarded.end());
+  EXPECT_EQ(returns.guarded, (std::vector<int64_t>{7, 9}));
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A generic subprogram that maps its own generics is not modelled yet:
   // reported, not dropped silently.
