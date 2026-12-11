@@ -144,6 +144,10 @@ struct Sym {
   // and the type of the object, whose bounds an index is translated to.
   VP::Explicit_rangeContext* aliasRange = nullptr;
   typespec* aliasTargetTs = nullptr;
+  // An alias of a constant under bounds of its own, which is a constant of
+  // those bounds: the range it declares, for an alias declared over
+  // `n'range` in the same region (aliasScope).
+  VP::Explicit_rangeContext* constAliasRange = nullptr;
   PackageInfo* pkg = nullptr;
   GenericSubprogram* generic = nullptr;
   // A subtype of an enumeration or character type: its range, which the
@@ -183,6 +187,10 @@ struct VScope {
     VhdlParser::Binding_indicationContext* bi = nullptr;
     // From a configuration declaration: after the region's own.
     bool fromConfig = false;
+    // ...and the file that declaration is in, which a report on the
+    // binding names.
+    std::string file;
+    PathId fileId;
     // The block configuration a component configuration gives the
     // architecture of the entity it binds (`for u : c use entity work.e(a);
     // for a ... end for; end for;`).
@@ -829,6 +837,18 @@ class VhdlUhdmBuilder::Impl {
     class_defn* cd = nullptr;
   };
   std::map<const typespec*, std::unique_ptr<Protected>> m_protected;
+  // A protected type with a generic clause (VHDL-2019, LCS-2016-034): no
+  // type an object has, only what `type t is new g generic map (...)`
+  // instantiates.  Each instance is a class built from the declaration, and
+  // from the body once it is read, with the instance's actuals.
+  struct GenericProtected {
+    VP::Protected_type_declarationContext* decl = nullptr;
+    VScope* scope = nullptr;  // the region that declares it
+    VP::Protected_type_bodyContext* body = nullptr;
+    VScope* bodyScope = nullptr;
+    std::vector<Protected*> instances;
+  };
+  std::map<const typespec*, GenericProtected> m_genericProtected;
   // The converse of each mode view asked for, and of each converse.
   std::map<const mode_view*, mode_view*> m_converse;
   // PSL verification units, by the entity each is bound to.
@@ -1696,6 +1716,9 @@ class VhdlUhdmBuilder::Impl {
       if (const Sym* sy = sc.find(name)) {
         ts = sy->ts;
         object = sy->kind == Sym::Object;
+        // alias a is r.field: the alias names the selected element.
+        if (ts == nullptr && object && sy->aliasOf && sy->aliasScope)
+          ts = selectedType(sy->aliasOf, *sy->aliasScope);
       } else {
         ts = builtinType(name);
       }
@@ -1712,7 +1735,10 @@ class VhdlUhdmBuilder::Impl {
     if (attr == "index") {
       if (dim < 1) return nullptr;
       if (const array_typespec* at = any_cast<const array_typespec*>(ts)) {
-        const VectorOfref_typespec* idx = at->Index_typespecs();
+        // v'index(n): a constrained array has the index subtypes of the
+        // type it is constrained from.
+        at = indexedLike(at);
+        const VectorOfref_typespec* idx = at ? at->Index_typespecs() : nullptr;
         if (idx == nullptr || idx->size() < static_cast<size_t>(dim))
           return nullptr;
         return idx->at(dim - 1)->Actual_typespec();
@@ -1822,8 +1848,31 @@ class VhdlUhdmBuilder::Impl {
     if (ts == nullptr) {
       sy = sc.find(name);
       if (sy) ts = sy->ts;
+      // alias a is r.field; a'range: the range of the element it names.
+      if (ts == nullptr && sy && sy->kind == Sym::Object && sy->aliasOf &&
+          sy->aliasScope && prefix && prefix->name() == nullptr)
+        return rangesFromPrefix(sy->aliasOf, reverse, *sy->aliasScope, out, c,
+                                unconstrained, dim);
     }
     if (ts == nullptr) ts = builtinType(name);
+    // f'range, f(x)'range: the range of the array the call returns, or of
+    // the one the access value it returns designates.  The subtype of the
+    // result gives it when it has one; the bounds of an unconstrained
+    // result are the call's own.
+    bool call = false;
+    if (ts == nullptr && !selected && sy && sy->kind == Sym::Subprogram) {
+      if (const function* f = any_cast<const function*>(sy->obj))
+        if (f->Return() && f->Return()->Typespec())
+          ts =
+              const_cast<typespec*>(f->Return()->Typespec()->Actual_typespec());
+      if (const access_typespec* at = any_cast<const access_typespec*>(ts))
+        ts = at->Elem_typespec()
+                 ? const_cast<typespec*>(at->Elem_typespec()->Actual_typespec())
+                 : nullptr;
+      call = ts != nullptr &&
+             (any_cast<array_typespec*>(ts) || any_cast<string_typespec*>(ts) ||
+              unconstrainedVector(ts));
+    }
     const VectorOfrange* rs = rangesOf(ts);
     if ((rs == nullptr || rs->empty()) && dim == 1 && ts != nullptr &&
         ts == builtinType(name) && any_cast<int_typespec*>(ts)) {
@@ -1845,9 +1894,10 @@ class VhdlUhdmBuilder::Impl {
       return true;
     }
     if ((rs == nullptr || rs->empty()) && unconstrained &&
-        (selected || (sy && (sy->kind == Sym::Object ||
-                             (sy->kind == Sym::Type &&
-                              any_cast<variables*>(sy->obj) != nullptr))))) {
+        (selected || call ||
+         (sy && (sy->kind == Sym::Object ||
+                 (sy->kind == Sym::Type &&
+                  any_cast<variables*>(sy->obj) != nullptr))))) {
       expr* l = prefixAttribute("left", prefix, dim, prefix, sc);
       expr* r = prefixAttribute("right", prefix, dim, prefix, sc);
       out.push_back(reverse ? makeRange(r, l, c) : makeRange(l, r, c));
@@ -1947,6 +1997,13 @@ class VhdlUhdmBuilder::Impl {
       out.push_back(makeRange(dup(rg->Left_expr()), dup(rg->Right_expr()), c));
       return true;
     }
+    if (any_cast<int_typespec*>(ts) && ts == builtinType(mark)) {
+      // array (integer), array (natural): every value of the type.
+      const int64_t lo =
+          mark == "natural" ? 0 : (mark == "positive" ? 1 : INT32_MIN);
+      out.push_back(makeRange(intConst(lo, c), intConst(INT32_MAX, c), c));
+      return true;
+    }
     int64_t last = -1;
     if (auto et = any_cast<enum_typespec*>(ts)) {
       if (et->Enum_consts())
@@ -2001,6 +2058,14 @@ class VhdlUhdmBuilder::Impl {
   // The index type of an array of one dimension, when it is known: of an
   // unconstrained array type, and of what is constrained from one.
   std::map<const typespec*, const typespec*> m_arrayIndex;
+  // ...and, for an array of any number of dimensions constrained from an
+  // unconstrained type, that type: its index subtypes are the array's.
+  std::map<const typespec*, const array_typespec*> m_arrayIndexed;
+  const array_typespec* indexedLike(const array_typespec* at) const {
+    if (at == nullptr || at->Index_typespecs()) return at;
+    auto it = m_arrayIndexed.find(at);
+    return it == m_arrayIndexed.end() ? nullptr : it->second;
+  }
   const typespec* indexTypeOf(const typespec* ts) const {
     if (const array_typespec* at = any_cast<const array_typespec*>(ts))
       if (at->Index_typespecs() && at->Index_typespecs()->size() == 1)
@@ -2056,6 +2121,7 @@ class VhdlUhdmBuilder::Impl {
     if (auto b = any_cast<array_typespec*>(base)) {
       array_typespec* t = fill(s.MakeArray_typespec());
       if (const typespec* it = indexTypeOf(b)) m_arrayIndex[t] = it;
+      if (const array_typespec* root = indexedLike(b)) m_arrayIndexed[t] = root;
       t->VpiArrayType(vpiStaticArray);
       if (b->Elem_typespec())
         t->Elem_typespec(refTs(b->Elem_typespec()->Actual_typespec(), t));
@@ -2463,8 +2529,128 @@ class VhdlUhdmBuilder::Impl {
     if (ti == nullptr) return nullptr;
     if (ti->subtype_indication())
       return buildSubtype(ti->subtype_indication(), sc);
+    // p : type is private, VHDL-2019: the object declares a generic type
+    // without a name, whose actual is the subtype of the object it is
+    // associated with.  Without one (a definition, a top unit) it stands
+    // for a type that is not known, as a generic type does.
+    if (ti->anonymous_type_indication()) return loc(s.MakeLogic_typespec(), ti);
     unsupported(ti, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
     return nullptr;
+  }
+
+  // A bound of a floating type: a real literal, or an expression over one.
+  static bool isRealBound(const any* x) {
+    if (x == nullptr) return false;
+    if (const constant* c = any_cast<const constant*>(x))
+      return c->VpiConstType() == vpiRealConst;
+    if (const operation* op = any_cast<const operation*>(x)) {
+      if (op->Operands())
+        for (const any* o : *op->Operands())
+          if (isRealBound(o)) return true;
+      return false;
+    }
+    if (const ref_obj* r = any_cast<const ref_obj*>(x)) {
+      const any* a = r->Actual_group();
+      const ref_typespec* rt = nullptr;
+      if (const parameter* pm = any_cast<const parameter*>(a))
+        rt = pm->Typespec();
+      else if (const expr* e = any_cast<const expr*>(a))
+        rt = e->Typespec();
+      return rt && any_cast<const real_typespec*>(rt->Actual_typespec());
+    }
+    return false;
+  }
+
+  // t'range, t'base'range, t being a floating type.
+  bool rangeOfRealType(VP::RangeContext* r, VScope& sc) {
+    VP::Attribute_nameContext* a = r->attribute_name();
+    if (a == nullptr) return false;
+    const std::string attr =
+        idOf(a->name_attribute_part()->attribute_designator());
+    if (attr != "range" && attr != "reverse_range") return false;
+    VP::NameContext* p = a->name();
+    while (p && p->name() && p->name_attribute_part() &&
+           idOf(p->name_attribute_part()->attribute_designator()) == "base")
+      p = p->name();
+    if (p == nullptr || p->name_literal() == nullptr) return false;
+    const std::string name = idOf(p->name_literal());
+    const typespec* ts = nullptr;
+    if (const std::vector<Sym>* syms = sc.findAll(name)) {
+      for (const Sym& sy : *syms)
+        if (sy.kind == Sym::Type) ts = sy.ts;
+    } else {
+      ts = builtinType(name);
+    }
+    return any_cast<const real_typespec*>(ts) != nullptr;
+  }
+
+  // type t is protected ... end protected;  a class: its methods are
+  // declared here, its state in the body.  `sc` is the region the type is
+  // declared in, `region` the one its declaration is read in: the same,
+  // but for an instance of a generic protected type, whose generics have
+  // the values of `actuals`.
+  typespec* buildProtectedDecl(
+      const std::string& name, VP::Full_type_declarationContext* td,
+      VP::Protected_type_declarationContext* pdecl, VScope& sc, VScope& region,
+      const std::map<std::string, GenericActual>* actuals) {
+    class_defn* cd = loc(s.MakeClass_defn(), td);
+    cd->VpiName(name);
+    cd->VpiFullName(sc.fullName + "." + name);
+    cd->VpiParent(m_unitObj);
+    if (instance* unit = any_cast<instance*>(m_unitObj)) {
+      if (unit->Class_defns() == nullptr)
+        unit->Class_defns(s.MakeClass_defnVec());
+      unit->Class_defns()->push_back(cd);
+    }
+    class_typespec* cts = s.MakeClass_typespec();
+    cts->Class_defn(cd);
+    auto owned = std::make_unique<Protected>();
+    Protected* pt = owned.get();
+    pt->cd = cd;
+    pt->scope.parent = &region;
+    pt->scope.fullName = sc.fullName + "." + name;
+    m_protected[cts] = std::move(owned);
+    if (actuals)
+      buildGenericList(genericList(pdecl->generic_clause()), actuals, pt->scope,
+                       cd);
+    for (VP::Protected_type_declarative_itemContext* it :
+         pdecl->protected_type_declarative_item()) {
+      if (auto sp = it->subprogram_declaration())
+        registerSubprogramDecl(sp, pt->scope);
+      else if (auto uc = it->use_clause())
+        applyUse(uc, pt->scope);
+      else if (it->attribute_specification())
+        ;  // carries no structure
+      else if (auto ad = it->alias_declaration())
+        buildAlias(ad, pt->scope, cd);
+      else if (auto pv = it->private_variable_declaration())
+        buildObjectDecls(pv->variable_declaration()->identifier_list(),
+                         pv->variable_declaration()->subtype_indication(),
+                         pv->variable_declaration()->conditional_expression(),
+                         false, true, pv, pt->scope, cd);
+      else
+        unsupported(it, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+    }
+    return cts;
+  }
+
+  // type t is protected body ... end protected body;  completes the
+  // declaration: its variables are the object's state, its subprogram
+  // bodies the methods.
+  void buildProtectedBody(Protected& pt, VP::Protected_type_bodyContext* pb,
+                          VScope& sc) {
+    // The body sees what its own region does: a package body's use
+    // clauses, the declarations before it.  The generics of an instance
+    // stay those of its own scope.
+    pt.scope.parent = &sc;
+    VectorOftask_func* savedTf = m_unitTaskFuncs;
+    m_unitTaskFuncs = s.MakeTask_funcVec();
+    for (VP::Process_declarative_itemContext* it :
+         pb->process_declarative_item())
+      buildProcessDeclItem(it, pt.scope, pt.cd);
+    for (task_func* tf : *m_unitTaskFuncs) tf->VpiParent(pt.cd);
+    if (!m_unitTaskFuncs->empty()) pt.cd->Task_funcs(m_unitTaskFuncs);
+    m_unitTaskFuncs = savedTf;
   }
 
   // type <name> is <definition>;
@@ -2479,70 +2665,71 @@ class VhdlUhdmBuilder::Impl {
         // The body completes the declaration: its variables are the
         // object's state, its subprogram bodies the methods.
         Protected* pt = nullptr;
+        GenericProtected* gp = nullptr;
         if (const std::vector<Sym>* syms = sc.findAll(name))
           for (const Sym& sy : *syms)
-            if (sy.kind == Sym::Type) pt = protectedOf(sy.ts);
+            if (sy.kind == Sym::Type) {
+              pt = protectedOf(sy.ts);
+              auto g = m_genericProtected.find(sy.ts);
+              gp = g == m_genericProtected.end() ? nullptr : &g->second;
+            }
+        if (gp) {
+          // The body of a generic protected type: that of each instance,
+          // those declared after it included.
+          gp->body = pb;
+          gp->bodyScope = &sc;
+          for (Protected* inst : gp->instances)
+            buildProtectedBody(*inst, pb, sc);
+          return nullptr;
+        }
         if (pt == nullptr) {
           unsupported(def, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
           return nullptr;
         }
-        // The body sees what its own region does: a package body's use
-        // clauses, the declarations before it.
-        pt->scope.parent = &sc;
-        VectorOftask_func* savedTf = m_unitTaskFuncs;
-        m_unitTaskFuncs = s.MakeTask_funcVec();
-        for (VP::Process_declarative_itemContext* it :
-             pb->process_declarative_item())
-          buildProcessDeclItem(it, pt->scope, pt->cd);
-        for (task_func* tf : *m_unitTaskFuncs) tf->VpiParent(pt->cd);
-        if (!m_unitTaskFuncs->empty()) pt->cd->Task_funcs(m_unitTaskFuncs);
-        m_unitTaskFuncs = savedTf;
+        buildProtectedBody(*pt, pb, sc);
         return nullptr;
       }
       VP::Protected_type_declarationContext* pdecl =
           pd->protected_type_declaration();
       if (pdecl->generic_clause()) {
-        unsupported(def, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+        // A generic map of its own is not read.
+        if (pdecl->generic_map_aspect()) {
+          unsupported(def, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+          return nullptr;
+        }
+        // Nothing an object has the type of: what an instantiation names.
+        class_typespec* gts = s.MakeClass_typespec();
+        gts->VpiName(name);
+        loc(gts, td);
+        GenericProtected& gp = m_genericProtected[gts];
+        gp.decl = pdecl;
+        gp.scope = &sc;
+        Sym sy;
+        sy.kind = Sym::Type;
+        sy.ts = gts;
+        sc.add(name, sy);
         return nullptr;
       }
       // type t is protected ... end protected;  a class: its methods are
       // declared here, its state in the body.
-      class_defn* cd = loc(s.MakeClass_defn(), td);
-      cd->VpiName(name);
-      cd->VpiFullName(sc.fullName + "." + name);
-      cd->VpiParent(m_unitObj);
-      if (instance* unit = any_cast<instance*>(m_unitObj)) {
-        if (unit->Class_defns() == nullptr)
-          unit->Class_defns(s.MakeClass_defnVec());
-        unit->Class_defns()->push_back(cd);
+      ts = buildProtectedDecl(name, td, pdecl, sc, sc, nullptr);
+    } else if (VP::Protected_type_instantiation_definitionContext* pi =
+                   def->protected_type_instantiation_definition()) {
+      // type t is new g generic map (...);  the class the generic protected
+      // type g declares, its generics at the actuals given here.
+      typespec* gts = resolveType(pi->name(), sc);
+      auto g = m_genericProtected.find(gts);
+      if (g == m_genericProtected.end()) {
+        unsupported(def, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+        return nullptr;
       }
-      class_typespec* cts = s.MakeClass_typespec();
-      cts->Class_defn(cd);
-      auto owned = std::make_unique<Protected>();
-      Protected* pt = owned.get();
-      pt->cd = cd;
-      pt->scope.parent = &sc;
-      pt->scope.fullName = sc.fullName + "." + name;
-      m_protected[cts] = std::move(owned);
-      for (VP::Protected_type_declarative_itemContext* it :
-           pdecl->protected_type_declarative_item()) {
-        if (auto sp = it->subprogram_declaration())
-          registerSubprogramDecl(sp, pt->scope);
-        else if (auto uc = it->use_clause())
-          applyUse(uc, pt->scope);
-        else if (it->attribute_specification())
-          ;  // carries no structure
-        else if (auto ad = it->alias_declaration())
-          buildAlias(ad, pt->scope, cd);
-        else if (auto pv = it->private_variable_declaration())
-          buildObjectDecls(pv->variable_declaration()->identifier_list(),
-                           pv->variable_declaration()->subtype_indication(),
-                           pv->variable_declaration()->conditional_expression(),
-                           false, true, pv, pt->scope, cd);
-        else
-          unsupported(it, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
-      }
-      ts = cts;
+      GenericProtected& gp = g->second;
+      const std::map<std::string, GenericActual> actuals = genericActuals(
+          genericList(gp.decl->generic_clause()), pi->generic_map_aspect(), sc);
+      ts = buildProtectedDecl(name, td, gp.decl, sc, *gp.scope, &actuals);
+      Protected* inst = protectedOf(ts);
+      gp.instances.push_back(inst);
+      if (gp.body) buildProtectedBody(*inst, gp.body, *gp.bodyScope);
     } else if (VP::Scalar_type_definitionContext* sd =
                    def->scalar_type_definition()) {
       if (VP::Enumeration_type_definitionContext* ed =
@@ -2571,11 +2758,22 @@ class VhdlUhdmBuilder::Impl {
         }
         ts = et;
       } else if (sd->integer_type_definition()) {
+        // `range l to r` declares an integer or a floating type: the type
+        // of the bounds tells which (LRM 5.2.3, 5.2.5), and so does the
+        // type whose range it takes (real'range, real'base'range).
+        VP::RangeContext* rg =
+            sd->integer_type_definition()->range_constraint()->range();
         std::vector<range*> ranges;
-        buildRangeCtx(
-            sd->integer_type_definition()->range_constraint()->range(), sc,
-            ranges);
-        ts = constrain(builtinType("integer"), ranges, sd);
+        if (rangeOfRealType(rg, sc)) {
+          ts = s.MakeReal_typespec();
+        } else {
+          buildRangeCtx(rg, sc, ranges);
+          if (ranges.size() == 1 && (isRealBound(ranges[0]->Left_expr()) ||
+                                     isRealBound(ranges[0]->Right_expr())))
+            ts = s.MakeReal_typespec();
+          else
+            ts = constrain(builtinType("integer"), ranges, sd);
+        }
       } else if (sd->floating_type_definition()) {
         ts = s.MakeReal_typespec();
       } else if (sd->physical_type_definition()) {
@@ -5637,6 +5835,42 @@ class VhdlUhdmBuilder::Impl {
     return fill(s.MakeLogic_var());
   }
 
+  // What a port declaration says, whichever class it declares: a signal,
+  // or the variable of a protected type VHDL-2019 allows.
+  struct PortDecl {
+    VP::Identifier_listContext* identifier_list = nullptr;
+    VP::Signal_modeContext* signal_mode = nullptr;
+    VP::Interface_type_indicationContext* interface_type_indication = nullptr;
+    VP::Conditional_expressionContext* conditional_expression = nullptr;
+    VP::Mode_view_indicationContext* mode_view_indication = nullptr;
+    bool variable = false;
+    bool bus = false;
+  };
+  static bool portDeclOf(VP::Interface_object_declarationContext* o,
+                         PortDecl& pd) {
+    if (o == nullptr) return false;
+    if (VP::Interface_signal_declarationContext* sd =
+            o->interface_signal_declaration()) {
+      pd.identifier_list = sd->identifier_list();
+      pd.signal_mode = sd->signal_mode();
+      pd.interface_type_indication = sd->interface_type_indication();
+      pd.conditional_expression = sd->conditional_expression();
+      pd.mode_view_indication = sd->mode_view_indication();
+      pd.bus = sd->KW_BUS() != nullptr;
+      return true;
+    }
+    if (VP::Interface_variable_declarationContext* vd =
+            o->interface_variable_declaration()) {
+      pd.identifier_list = vd->identifier_list();
+      pd.signal_mode = vd->signal_mode();
+      pd.interface_type_indication = vd->interface_type_indication();
+      pd.conditional_expression = vd->conditional_expression();
+      pd.variable = true;
+      return true;
+    }
+    return false;
+  }
+
   static std::vector<VP::IdentifierContext*> interfaceIds(
       VP::Interface_elementContext* ie) {
     VP::Interface_declarationContext* d = ie->interface_declaration();
@@ -6717,7 +6951,21 @@ class VhdlUhdmBuilder::Impl {
   // the port, which is the view's record unless one is written.
   mode_view* buildViewIndication(VP::Mode_view_indicationContext* mvi,
                                  VScope& sc, typespec*& ts) {
-    mode_view* mv = resolveView(mvi->name(), sc);
+    VP::NameContext* vn = mvi->name();
+    if (vn && vn->name() && vn->association_list() &&
+        mvi->subtype_indication() == nullptr) {
+      // view v(field(7 downto 0)): the view's record, its elements
+      // constrained as written.
+      mode_view* cv = resolveView(vn->name(), sc);
+      struct_typespec* rec =
+          (cv && cv->Typespec())
+              ? any_cast<struct_typespec*>(cv->Typespec()->Actual_typespec())
+              : nullptr;
+      if (rec == nullptr) return nullptr;
+      ts = recordConstraint(rec, vn->association_list(), sc);
+      return ts ? cv : nullptr;
+    }
+    mode_view* mv = resolveView(vn, sc);
     if (mv == nullptr) return nullptr;
     ts = mvi->subtype_indication()
              ? buildSubtype(mvi->subtype_indication(), sc)
@@ -7108,6 +7356,12 @@ class VhdlUhdmBuilder::Impl {
         any_cast<const parameter*>(t.obj)) {
       makeParameter(name, ts, nullptr, nullptr, true, ad, sc, target,
                     buildName(ad->name(), sc));
+      auto& own = sc.inBody ? sc.bodySyms : sc.syms;
+      if (auto it = own.find(name); it != own.end() && !it->second.empty()) {
+        it->second.back().constAliasRange =
+            soleExplicitRange(ad->subtype_indication());
+        it->second.back().aliasScope = &sc;
+      }
       return;
     }
     // The same under bounds that are not static: `alias n : t(1 to
@@ -7125,6 +7379,9 @@ class VhdlUhdmBuilder::Impl {
       if (text.size() > 6 && text.compare(text.size() - 6, 6, "'range") == 0) {
         const Sym* of = sc.find(text.substr(0, text.size() - 6));
         if (of && of->aliasRange && of->aliasScope == &sc) er = of->aliasRange;
+        // ...or an alias of a constant, which is a constant of that range.
+        if (of && of->constAliasRange && of->aliasScope == &sc)
+          er = of->constAliasRange;
       }
     }
     if (er && t.aliasOf == nullptr && rangesOf(ts)->size() == 1 &&
@@ -7310,6 +7567,13 @@ class VhdlUhdmBuilder::Impl {
                                         ->attribute_designator());
       if (attr != "range" && attr != "reverse_range") return n;
     }
+    // t(x): a conversion, a call or an element.  A discrete subtype, which
+    // is what a choice that is a range names, has no index constraint.
+    // (x'range(2) is a range.)
+    if (chain.back()->association_list() &&
+        (chain.size() < 2 ||
+         chain[chain.size() - 2]->name_attribute_part() == nullptr))
+      return n;
     const std::string id = typeMarkName(n);
     if (const std::vector<Sym>* syms = sc.findAll(id))
       for (const Sym& sy : *syms)
@@ -9828,6 +10092,20 @@ class VhdlUhdmBuilder::Impl {
     VP::Component_declarationContext* comp = nullptr;
     VP::Generic_map_aspectContext* bindGenerics = nullptr;
     VP::Port_map_aspectContext* bindPorts = nullptr;
+    // A report on the binding: where the binding is written, which for a
+    // configuration declaration's is another file than the instance's.
+    const VScope::Binding* binding = nullptr;
+    auto unsupportedBinding = [&](Ctx* c) {
+      const std::string savedFile = m_file;
+      const PathId savedFileId = m_fileId;
+      if (binding && binding->fromConfig && !binding->file.empty()) {
+        m_file = binding->file;
+        m_fileId = binding->fileId;
+      }
+      unsupported(c, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+      m_file = savedFile;
+      m_fileId = savedFileId;
+    };
     if (!iu->KW_ENTITY() && !iu->KW_CONFIGURATION()) {
       if (const std::vector<Sym>* syms = sc.findAll(unitName))
         for (const Sym& sy : *syms)
@@ -9835,6 +10113,7 @@ class VhdlUhdmBuilder::Impl {
       // A configuration specification binds the instance (LRM 7.3); without
       // one, the default binding: the entity of the component's name.
       if (const VScope::Binding* b = findBinding(sc, label, unitName)) {
+        binding = b;
         VP::Entity_aspectContext* ea = b->bi ? b->bi->entity_aspect() : nullptr;
         if (ea && ea->KW_OPEN()) return;  // unbound: no instance
         // A binding to a configuration is not read: report, not the
@@ -9843,7 +10122,7 @@ class VhdlUhdmBuilder::Impl {
         if (ea && ea->KW_CONFIGURATION()) {
           auto cit = m_configs.find(typeMarkName(ea->name()));
           if (cit == m_configs.end()) {
-            unsupported(b->bi, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+            unsupportedBinding(b->bi);
             return;
           }
           unitName = cit->second.entity;
@@ -9879,6 +10158,12 @@ class VhdlUhdmBuilder::Impl {
     std::map<std::string, GenericActual> boundValue;
     std::vector<std::pair<std::string, VP::Association_elementContext*>>
         boundPort;
+    // Entity generics the binding sets to an expression over the
+    // component's generics (`generic map (g => 2 * n)`, or one local given
+    // to two formals): its value where the locals have the values this
+    // instance gives them.
+    std::vector<std::pair<std::string, VP::Association_elementContext*>>
+        boundExpr;
     if (bindGenerics || bindPorts) {
       bool ok = ent != nullptr && comp != nullptr;
       const Formals ef =
@@ -9918,6 +10203,9 @@ class VhdlUhdmBuilder::Impl {
               boundValue[formal] = genericActual(GenericKind::Constant, ae, sc);
             else
               boundPort.emplace_back(formal, ae);
+          } else if (isGeneric && !formal.empty() && ad && ad->expression() &&
+                     ae->actual_part()->name() == nullptr) {
+            boundExpr.emplace_back(formal, ae);
           } else {
             ok = false;
           }
@@ -9929,8 +10217,8 @@ class VhdlUhdmBuilder::Impl {
       if (ok && bindPorts)
         renames(bindPorts->association_list(), ef.ports, cf.ports, portOf);
       if (!ok) {
-        unsupported(bindPorts ? static_cast<Ctx*>(bindPorts) : bindGenerics,
-                    ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+        unsupportedBinding(bindPorts ? static_cast<Ctx*>(bindPorts)
+                                     : bindGenerics);
         return;
       }
     }
@@ -9956,11 +10244,21 @@ class VhdlUhdmBuilder::Impl {
     const std::map<std::string, GenericKind> kinds = genericKinds(genericIl);
     // Generics associated piece by piece: assembled with the generic's type.
     Partials genericPieces;
+    // The values the instance gives the component's generics, for the
+    // expressions of the binding that name them.
+    std::map<std::string, GenericActual> localValue;
+    std::map<std::string, VP::Association_elementContext*> localActual;
     if (ci->generic_map_aspect()) {
       for (auto& [local, ae] :
            associate(ci->generic_map_aspect()->association_list(), f.generics,
                      unknownUnit, unknownUnit ? nullptr : &genericPieces)) {
         std::string formal = local;
+        if (!boundExpr.empty() && !local.empty() && ae->actual_part() &&
+            ae->actual_part()->actual_designator() &&
+            !ae->actual_part()->actual_designator()->KW_OPEN()) {
+          localValue[local] = genericActual(GenericKind::Constant, ae, sc);
+          localActual[local] = ae;
+        }
         if (bindGenerics) {
           auto r = genericOf.find(local);
           if (r == genericOf.end()) continue;  // a local the entity lacks
@@ -9996,6 +10294,67 @@ class VhdlUhdmBuilder::Impl {
     }
     defaultSubprogramActuals(genericIl, sc, generics);
     for (const auto& [formal, ga] : boundValue) generics[formal] = ga;
+    if (!boundExpr.empty()) {
+      // The component's generics, as constants of the value the instance
+      // gives each, or of its default.
+      VScope csc;
+      csc.parent = &sc;
+      csc.fullName = sc.fullName + "." + label;
+      if (VP::Interface_listContext* gl =
+              comp ? genericList(comp->generic_clause()) : nullptr)
+        for (VP::Interface_elementContext* ie : gl->interface_element()) {
+          VP::Interface_object_declarationContext* o =
+              ie->interface_declaration()->interface_object_declaration();
+          VP::Conditional_expressionContext* init = nullptr;
+          if (o && o->interface_constant_declaration())
+            init =
+                o->interface_constant_declaration()->conditional_expression();
+          else if (o && o->interface_signal_declaration())
+            init = o->interface_signal_declaration()->conditional_expression();
+          else
+            continue;
+          for (VP::IdentifierContext* id : interfaceIds(ie)) {
+            Sym sy;
+            auto g = localValue.find(idOf(id));
+            if (g != localValue.end()) {
+              sy.hasValue = g->second.hasValue;
+              sy.value = g->second.value;
+            } else if (init && init->expression().size() == 1) {
+              sy.hasValue = evalExpr(init->expression(0), csc, sy.value);
+            }
+            csc.add(idOf(id), sy);
+          }
+        }
+      for (const auto& [formal, ae] : boundExpr) {
+        VP::ExpressionContext* x =
+            ae->actual_part()->actual_designator()->expression();
+        // One local given to a second formal: the instance's actual again.
+        VP::NameContext* nm = bareName(x);
+        auto la = (nm && nm->name_literal() && nm->name() == nullptr)
+                      ? localActual.find(idOf(nm))
+                      : localActual.end();
+        if (la != localActual.end()) {
+          GenericActual ga =
+              genericActual(GenericKind::Constant, la->second, sc);
+          VP::Actual_partContext* ap = la->second->actual_part();
+          if (!ga.hasValue && ap->actual_designator()->expression() &&
+              ap->name() == nullptr) {
+            ga.init = ap->actual_designator()->expression();
+            ga.initScope = &sc;
+          }
+          generics[formal] = ga;
+          continue;
+        }
+        GenericActual ga;
+        ga.hasValue = evalExpr(x, csc, ga.value);
+        // A value that is not static here is not represented.
+        if (!ga.hasValue) {
+          unsupportedBinding(ae);
+          return;
+        }
+        generics[formal] = ga;
+      }
+    }
     std::map<std::string, expr*> highConns;
     // In association order; a positional actual of an unknown unit has an
     // empty formal.
@@ -12022,12 +12381,14 @@ class VhdlUhdmBuilder::Impl {
            p->port_list()->interface_list()->interface_element()) {
         VP::Interface_object_declarationContext* o =
             ie->interface_declaration()->interface_object_declaration();
-        VP::Interface_signal_declarationContext* sd =
-            o ? o->interface_signal_declaration() : nullptr;
-        if (sd == nullptr) {
+        // port (variable v : inout t), VHDL-2019: the port is the shared
+        // variable of a protected type it is associated with.
+        PortDecl pd;
+        if (!portDeclOf(o, pd)) {
           unsupported(ie, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
           continue;
         }
+        const PortDecl* const sd = &pd;
         typespec* ts = nullptr;
         typespec* nts = nullptr;
         int dir = vpiInput;
@@ -12035,7 +12396,7 @@ class VhdlUhdmBuilder::Impl {
         // A port of a mode view is one port of the record: its direction
         // is the one its elements share, inout when they differ.
         mode_view* view = nullptr;
-        if (VP::Mode_view_indicationContext* mvi = sd->mode_view_indication()) {
+        if (VP::Mode_view_indicationContext* mvi = sd->mode_view_indication) {
           view = buildViewIndication(mvi, sc, ts);
           if (view == nullptr) {
             unsupported(ie, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
@@ -12047,10 +12408,15 @@ class VhdlUhdmBuilder::Impl {
                      ? vhpiOutMode
                      : (dir == vpiInout ? vhpiInoutMode : vhpiInMode);
         } else {
-          ts = buildInterfaceType(sd->interface_type_indication(), sc);
-          nts = intRangeAsVector(ts, sd->interface_type_indication());
+          ts = buildInterfaceType(sd->interface_type_indication, sc);
+          nts = intRangeAsVector(ts, sd->interface_type_indication);
         }
-        if (VP::Signal_modeContext* sm = sd->signal_mode()) {
+        // Only a protected type has variable ports (LRM 6.5.2).
+        if (sd->variable && any_cast<class_typespec*>(ts) == nullptr) {
+          unsupported(ie, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+          continue;
+        }
+        if (VP::Signal_modeContext* sm = sd->signal_mode) {
           dir = modeDirection(sm);
           if (sm->KW_OUT())
             mode = vhpiOutMode;
@@ -12063,7 +12429,7 @@ class VhdlUhdmBuilder::Impl {
         }
         typespec* const declTs = ts;
         typespec* const declNts = nts;
-        for (VP::IdentifierContext* id : sd->identifier_list()->identifier()) {
+        for (VP::IdentifierContext* id : sd->identifier_list->identifier()) {
           const std::string pname = idOf(id);
           ts = declTs;
           nts = declNts;
@@ -12080,20 +12446,35 @@ class VhdlUhdmBuilder::Impl {
           }
           if (portTypes && ts == declTs) {
             // A port of any other unconstrained type has the subtype of the
-            // object it is associated with.
+            // object it is associated with, and so has one of an anonymous
+            // type.
             auto t = portTypes->find(pname);
             if (t != portTypes->end()) {
-              ts = constrainedByActual(ts, t->second);
-              if (ts != declTs && declNts == declTs) nts = ts;
+              const bool anonymous =
+                  sd->interface_type_indication &&
+                  sd->interface_type_indication->anonymous_type_indication();
+              ts = anonymous && t->second ? t->second
+                                          : constrainedByActual(ts, t->second);
+              if (ts != declTs && declNts == declTs)
+                nts = anonymous ? intRangeAsVector(ts, id) : ts;
             }
           }
-          any* n = makeNet(pname, nts, id, sc);
-          if (sd->KW_BUS()) {
-            // A port of kind bus is a guarded signal, as a declared one is.
-            if (nets* nt = any_cast<nets*>(n)) nt->VhpiSigKindP(vhpiBus);
-            m_busSignals.insert(n);
+          any* n = nullptr;
+          if (sd->variable) {
+            variables* v = makeVar(pname, nts, id, sc);
+            v->VpiParent(m);
+            if (m->Variables() == nullptr) m->Variables(s.MakeVariablesVec());
+            m->Variables()->push_back(v);
+            n = v;
+          } else {
+            n = makeNet(pname, nts, id, sc);
+            if (sd->bus) {
+              // A port of kind bus is a guarded signal, as a declared one is.
+              if (nets* nt = any_cast<nets*>(n)) nt->VhpiSigKindP(vhpiBus);
+              m_busSignals.insert(n);
+            }
+            addNet(m, n);
           }
-          addNet(m, n);
           Sym sy;
           sy.obj = n;
           sy.ts = ts;
@@ -12112,14 +12493,14 @@ class VhdlUhdmBuilder::Impl {
           ports->push_back(pt);
           // An input the instance leaves unassociated or open has the
           // value of its default expression (LRM 6.5.6.3).
-          if (pieceDefaults && dir == vpiInput &&
-              sd->conditional_expression() && pieceDefaults->count(pname) != 0)
+          if (pieceDefaults && dir == vpiInput && sd->conditional_expression &&
+              pieceDefaults->count(pname) != 0)
             (*pieceDefaults)[pname] =
-                buildConditionalExpr(sd->conditional_expression(), sc);
-          if (associated && dir == vpiInput && sd->conditional_expression() &&
+                buildConditionalExpr(sd->conditional_expression, sc);
+          if (associated && dir == vpiInput && sd->conditional_expression &&
               associated->count(pname) == 0) {
             if (expr* x =
-                    buildConditionalExpr(sd->conditional_expression(), sc)) {
+                    buildConditionalExpr(sd->conditional_expression, sc)) {
               cont_assign* ca = loc(s.MakeCont_assign(), id);
               expr* lhs = refTo(pname, &sy, id, sc);
               lhs->VpiParent(ca);
@@ -12423,6 +12804,8 @@ class VhdlUhdmBuilder::Impl {
       if (cc->binding_indication() == nullptr && nested == nullptr) continue;
       VScope::Binding b;
       b.fromConfig = true;
+      b.file = m_file;
+      b.fileId = m_fileId;
       b.bi = cc->binding_indication();
       b.comp = typeMarkName(cc->component_specification()->name());
       for (VP::LabelContext* l :
