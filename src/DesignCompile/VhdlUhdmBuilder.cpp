@@ -1705,7 +1705,11 @@ class VhdlUhdmBuilder::Impl {
 
   // The type of a name that selects into an object: r.field, a(i),
   // a(i).field.  Null for anything else, a slice included.
-  typespec* selectedType(VP::NameContext* n, VScope& sc) {
+  // `subtypes`: the prefix of an attribute, which also selects into a
+  // type (rec_t.field, LRM 2019 8.3) and names the element subtype of an
+  // array (a'element, arr_t'element.field, LRM 16.2.2).
+  typespec* selectedType(VP::NameContext* n, VScope& sc,
+                         bool subtypes = false) {
     std::vector<VP::NameContext*> chain;
     nameChain(n, chain);
     if (chain.size() < 2 || chain[0]->name_literal() == nullptr ||
@@ -1715,12 +1719,24 @@ class VhdlUhdmBuilder::Impl {
     const std::vector<Sym>* syms = nullptr;
     size_t i = resolveBase(chain, sc, id, syms);
     if (syms == nullptr || syms->empty() || i == chain.size() ||
-        syms->front().kind != Sym::Object)
+        (syms->front().kind != Sym::Object &&
+         !(subtypes && syms->front().kind == Sym::Type)))
       return nullptr;
     typespec* ts = syms->front().ts;
     for (; ts && i < chain.size(); i++) {
       VP::NameContext* part = chain[i];
-      if (part->suffix() && part->suffix()->KW_ALL()) {
+      if (subtypes && part->name_attribute_part()) {
+        const std::string attr =
+            idOf(part->name_attribute_part()->attribute_designator());
+        if (attr == "element") {
+          array_typespec* at = any_cast<array_typespec*>(ts);
+          ts = (at && at->Elem_typespec())
+                   ? at->Elem_typespec()->Actual_typespec()
+                   : nullptr;
+        } else if (attr != "subtype") {
+          ts = nullptr;
+        }
+      } else if (part->suffix() && part->suffix()->KW_ALL()) {
         access_typespec* at = any_cast<access_typespec*>(ts);
         ts = (at && at->Elem_typespec())
                  ? at->Elem_typespec()->Actual_typespec()
@@ -1757,7 +1773,7 @@ class VhdlUhdmBuilder::Impl {
     const std::string name = typeMarkName(prefix);
     const Sym* sy = nullptr;
     // r.field'range, a(0).field'range: the type of the selected element.
-    if (prefix && prefix->name()) ts = selectedType(prefix, sc);
+    if (prefix && prefix->name()) ts = selectedType(prefix, sc, true);
     const bool selected = ts != nullptr;
     if (ts == nullptr) {
       sy = sc.find(name);
@@ -3041,7 +3057,7 @@ class VhdlUhdmBuilder::Impl {
       id = idOf(chain[1]->suffix());
       auto sit = p->scope.syms.find(id);
       syms = sit != p->scope.syms.end() ? &sit->second : nullptr;
-      return 2;
+      return nestedPackageItem(chain, 2, id, syms);
     }
     std::string library;  // set once a library name is consumed
     while (syms == nullptr && i < chain.size() && chain[i]->suffix()) {
@@ -3059,6 +3075,23 @@ class VhdlUhdmBuilder::Impl {
       i++;
       syms = sc.findAll(id);
       if (findPackage(library, id)) syms = nullptr;
+    }
+    return nestedPackageItem(chain, i, id, syms);
+  }
+
+  // pkg.inner.item: `syms` names a package declared or instantiated in the
+  // package just resolved, and the chain selects from it in turn.
+  static size_t nestedPackageItem(const std::vector<VP::NameContext*>& chain,
+                                  size_t i, std::string& id,
+                                  const std::vector<Sym>*& syms) {
+    while (syms && !syms->empty() && syms->front().kind == Sym::Package &&
+           syms->front().pkg && i < chain.size() && chain[i]->suffix() &&
+           chain[i]->suffix()->KW_ALL() == nullptr) {
+      PackageInfo* p = syms->front().pkg;
+      id = idOf(chain[i]->suffix());
+      auto sit = p->scope.syms.find(id);
+      syms = sit != p->scope.syms.end() ? &sit->second : nullptr;
+      i++;
     }
     return i;
   }
@@ -7868,6 +7901,18 @@ class VhdlUhdmBuilder::Impl {
         if (library == "work" && !m_unitLibrary.empty())
           library = m_unitLibrary;
         auto it = m_contexts.find(packageKey(library, name));
+        // A library the design does not have: its units were analyzed
+        // into another one, as a package of it is looked up (findPackage).
+        if (it == m_contexts.end() && !isLibrary(library)) {
+          it = m_contexts.find(packageKey("work", name));
+          const std::string tail = "." + name;
+          for (auto k = m_contexts.begin();
+               it == m_contexts.end() && k != m_contexts.end(); ++k)
+            if (k->first.size() > tail.size() &&
+                k->first.compare(k->first.size() - tail.size(), tail.size(),
+                                 tail) == 0)
+              it = k;
+        }
         if (it != m_contexts.end()) {
           applyContext(it->second, sc, depth + 1);
         } else if (library == "ieee" &&
@@ -9857,6 +9902,8 @@ class VhdlUhdmBuilder::Impl {
                 ie->interface_declaration()->interface_type_declaration())
           typeGenerics.insert(
               idOf(t->interface_incomplete_type_declaration()->identifier()));
+      const std::map<std::string, GenericKind> kinds =
+          genericKinds(g->generic_list()->interface_list());
       Partials genericPieces;
       if (h->generic_map_aspect())
         for (auto& [formal, ae] :
@@ -9870,6 +9917,12 @@ class VhdlUhdmBuilder::Impl {
           if (typeGenerics.count(formal)) {
             ga.type = actualType(ae, sc);
             actuals[formal] = ga;
+            continue;
+          }
+          if (auto k = kinds.find(formal);
+              k != kinds.end() && (k->second == GenericKind::Subprogram ||
+                                   k->second == GenericKind::Package)) {
+            actuals[formal] = genericActual(k->second, ae, sc);
             continue;
           }
           if (ad->expression() && ae->actual_part()->name() == nullptr &&
@@ -9890,6 +9943,8 @@ class VhdlUhdmBuilder::Impl {
         ga.piecesScope = &sc;
         actuals[formal] = ga;
       }
+      defaultSubprogramActuals(g->generic_list()->interface_list(), sc,
+                               actuals);
       for (VP::Interface_elementContext* ie :
            g->generic_list()->interface_list()->interface_element()) {
         VP::Interface_object_declarationContext* o =
@@ -9929,6 +9984,29 @@ class VhdlUhdmBuilder::Impl {
           Sym sy;
           sy.kind = Sym::Type;
           sy.ts = ats;
+          gsc.add(gname, sy);
+          continue;
+        } else if (VP::Interface_subprogram_declarationContext* sd =
+                       ie->interface_declaration()
+                           ->interface_subprogram_declaration()) {
+          // generic (function f (x : t) return t): a call of f in the block
+          // is a call of the subprogram its actual, or its default, names.
+          buildGenericSubprogram(sd, &actuals, gsc);
+          continue;
+        } else if (VP::Interface_package_declarationContext* pd =
+                       ie->interface_declaration()
+                           ->interface_package_declaration()) {
+          // generic (package p is new g generic map (...)): the instance
+          // the actual names.
+          const std::string gname = idOf(pd->identifier());
+          auto it = actuals.find(gname);
+          if (it == actuals.end() || it->second.pkg == nullptr) {
+            unsupported(ie, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+            continue;
+          }
+          Sym sy;
+          sy.kind = Sym::Package;
+          sy.pkg = it->second.pkg;
           gsc.add(gname, sy);
           continue;
         } else {

@@ -7327,6 +7327,198 @@ end architecture;
   EXPECT_EQ(constValue(ps->Right_range()), 0);
 }
 
+// A block's generic subprogram (LRM 11.2, 6.5.6.2): a call of the formal
+// in the block is a call of the subprogram its actual names, and one left
+// without an actual whose default is `<>` is the visible subprogram of its
+// own name.
+TEST(VhdlUhdmBuilder, BlockGenericSubprogram) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+  port (a, b : in integer; y : out integer);
+end entity;
+architecture rtl of top is
+  function add (x, y : integer) return integer is
+  begin
+    return x + y;
+  end function;
+  function twice (x : integer) return integer is
+  begin
+    return x + x;
+  end function;
+begin
+  b1 : block is
+    generic (function f1 (x, y : integer) return integer;
+             function twice (x : integer) return integer is <>);
+    generic map (f1 => add);
+  begin
+    y <= f1(a, twice(b));
+  end block;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  const function* add = findNamed<function>(m->Task_funcs(), "add");
+  const function* twice = findNamed<function>(m->Task_funcs(), "twice");
+  ASSERT_NE(add, nullptr);
+  ASSERT_NE(twice, nullptr);
+  ASSERT_NE(m->Gen_scope_arrays(), nullptr);
+  const gen_scope* gs = m->Gen_scope_arrays()->at(0)->Gen_scopes()->at(0);
+  ASSERT_NE(gs->Cont_assigns(), nullptr);
+  const func_call* fc =
+      any_cast<const func_call*>(gs->Cont_assigns()->at(0)->Rhs());
+  ASSERT_NE(fc, nullptr);
+  EXPECT_EQ(fc->VpiName(), "f1");
+  EXPECT_EQ(fc->Function(), add);
+  ASSERT_EQ(fc->Tf_call_args()->size(), 2u);
+  const func_call* inner =
+      any_cast<const func_call*>(fc->Tf_call_args()->at(1));
+  ASSERT_NE(inner, nullptr);
+  EXPECT_EQ(inner->Function(), twice);
+}
+
+// The prefix of 'range selects into a type as into an object: an element
+// of a record type (rec_t.vec'range), the element subtype of an array type
+// (arr_t'element'range, LRM 16.2.2) and an element of that subtype
+// (bus_array'element.address'range).
+TEST(VhdlUhdmBuilder, RangeOfTypeElementAndElementSubtype) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  type rec_t is record
+    flag : bit;
+    vec  : bit_vector(15 downto 0);
+  end record;
+  constant c : bit_vector(rec_t.vec'range) := (others => '1');
+  type arr_t is array (natural range <>) of bit_vector(1 to 4);
+  subtype pos_t is natural range arr_t'element'range;
+  type bus_t is record
+    valid   : bit;
+    address : bit_vector(31 downto 0);
+  end record;
+  type bus_array_t is array (integer range <>) of bus_t;
+end package;
+use work.p.all;
+entity top is
+  port (y : out bit_vector(31 downto 0));
+end entity;
+architecture rtl of top is
+  signal bus_array : bus_array_t(2 downto 0);
+  constant k : bit_vector(bus_array'element.address'range) := (others => '0');
+begin
+  y <= k;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const package* p = findNamed<package>(d.get()->AllPackages(), "p");
+  ASSERT_NE(p, nullptr);
+  auto bounds = [](const typespec* ts) {
+    const VectorOfrange* rs = nullptr;
+    if (auto b = any_cast<const bit_typespec*>(ts)) rs = b->Ranges();
+    if (auto i = any_cast<const int_typespec*>(ts)) rs = i->Ranges();
+    if (rs == nullptr || rs->size() != 1)
+      return std::pair<int64_t, int64_t>(-1, -1);
+    return std::pair<int64_t, int64_t>(constValue(rs->at(0)->Left_expr()),
+                                       constValue(rs->at(0)->Right_expr()));
+  };
+  const parameter* c = findNamed<parameter>(p->Parameters(), "c");
+  ASSERT_NE(c, nullptr);
+  ASSERT_NE(c->Typespec(), nullptr);
+  EXPECT_EQ(bounds(c->Typespec()->Actual_typespec()),
+            (std::pair<int64_t, int64_t>(15, 0)));
+  const typespec* pos = findNamed<typespec>(p->Typespecs(), "pos_t");
+  ASSERT_NE(pos, nullptr);
+  EXPECT_EQ(bounds(pos), (std::pair<int64_t, int64_t>(1, 4)));
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  const parameter* k = findNamed<parameter>(m->Parameters(), "k");
+  ASSERT_NE(k, nullptr);
+  ASSERT_NE(k->Typespec(), nullptr);
+  EXPECT_EQ(bounds(k->Typespec()->Actual_typespec()),
+            (std::pair<int64_t, int64_t>(31, 0)));
+}
+
+// outer.inner.t: a type of a package instantiated inside a package is
+// named through both, as a type mark.
+TEST(VhdlUhdmBuilder, TypeOfNestedPackageInstance) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package gp is
+  generic (n : natural);
+  subtype t is bit_vector(n - 1 downto 0);
+end package;
+package outer is
+  package inner is new work.gp generic map (n => 8);
+end package;
+entity top is
+  port (a : in work.outer.inner.t; y : out work.outer.inner.t);
+end entity;
+architecture rtl of top is
+  signal s : outer.inner.t;
+begin
+  s <= a;
+  y <= s;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  const port* a = findNamed<port>(m->Ports(), "a");
+  ASSERT_NE(a, nullptr);
+  ASSERT_NE(a->Typespec(), nullptr);
+  const bit_typespec* ts =
+      any_cast<const bit_typespec*>(a->Typespec()->Actual_typespec());
+  ASSERT_NE(ts, nullptr);
+  EXPECT_EQ(ts->VpiName(), "t");
+  ASSERT_NE(ts->Ranges(), nullptr);
+  EXPECT_EQ(constValue(ts->Ranges()->at(0)->Left_expr()), 7);
+  EXPECT_EQ(constValue(ts->Ranges()->at(0)->Right_expr()), 0);
+  const logic_net* sn = findNamed<logic_net>(m->Nets(), "s");
+  ASSERT_NE(sn, nullptr);
+  ASSERT_NE(sn->Typespec(), nullptr);
+  EXPECT_EQ(sn->Typespec()->Actual_typespec(), ts);
+}
+
+// context foo.ctx, where the design has no library foo: the context was
+// analyzed into another library, as a package named through foo is
+// (LRM 13.3, 13.4).
+TEST(VhdlUhdmBuilder, ContextReferenceThroughUnknownLibrary) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package pack is
+  type color_t is (red, green, blue);
+end package;
+context ctx is
+  library foo;
+  use foo.pack.all;
+end context;
+library foo;
+context foo.ctx;
+entity top is
+  port (x : in color_t; y : out color_t);
+end entity;
+architecture rtl of top is
+begin
+  y <= x;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  const port* x = findNamed<port>(m->Ports(), "x");
+  ASSERT_NE(x, nullptr);
+  ASSERT_NE(x->Typespec(), nullptr);
+  const enum_typespec* et =
+      any_cast<const enum_typespec*>(x->Typespec()->Actual_typespec());
+  ASSERT_NE(et, nullptr);
+  EXPECT_EQ(et->VpiName(), "color_t");
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A generic subprogram that maps its own generics is not modelled yet:
   // reported, not dropped silently.

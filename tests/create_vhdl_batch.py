@@ -35,10 +35,16 @@ keep:
     python3 ../../../tests/create_vhdl_batch.py --testsuite <ghdl>/testsuite <dir> ...
 
 Without an order for the directory, the file whose name is closest is taken
-(repro2.vhdl uses pkg2.vhdl, not pkg1.vhdl).  A Verilog file with the same stem next to
+(repro2.vhdl uses pkg2.vhdl, not pkg1.vhdl), and a body or an architecture
+goes with the declaration whose file name is closest to its own
+(ch_15_alu-b.vhd completes ch_15_alu.vhd, not ch_10_alu.vhd).  A unit is
+also named through a library the file declares (qsim.qsim_types.token_type),
+by every name of a use clause, and, under `use work.all`, by its bare name
+(util.integer_list_t).  A Verilog file with the same stem next to
 it (nvc's mixed-language tests: mixed1.vhd + mixed1.v) is compiled in the
-same entry.  Directories and files are sorted, so the batch, and therefore
-the golden log, does not depend on the file system's order.
+same entry, and its modules are not looked for in VHDL files.  Directories
+and files are sorted, so the batch, and therefore the golden log, does not
+depend on the file system's order.
 """
 
 import argparse
@@ -50,7 +56,7 @@ VHDL = ('.vhd', '.vhdl')
 VERILOG = ('.v', '.sv')
 # The most files one entry compiles: a directory of unrelated tests that
 # share unit names would otherwise pull each other in.
-MAX_FILES = 24
+MAX_FILES = 48
 
 ID = r'(\\[^\\]+\\|[a-z][a-z0-9_]*)'
 DECLARES = [
@@ -112,8 +118,43 @@ class Source:
         self.needs.add(groups[-1])
         if rx is NEEDS[0] and groups[0] != 'work':
           self.far_needs.add(groups[-1])
+    # The names of a use clause after the first: use qsim.queue_types.all,
+    # qsim.waiting_token_fifo_adt.all.
+    for clause in re.finditer(r'\buse\s+([^;]*,[^;]*);', text):
+      for item in clause.group(1).split(',')[1:]:
+        m = re.fullmatch(r'\s*' + ID + r'\s*\.\s*' + ID + r'(?:\s*\..*)?',
+                         item, re.S)
+        if m and m.group(1) not in LIBRARIES and m.group(2) != 'all':
+          self.needs.add(m.group(2))
+          if m.group(1) != 'work':
+            self.far_needs.add(m.group(2))
+    # A unit named through a library the file declares, outside a use
+    # clause or after its first name: qsim.qsim_types.token_type,
+    # use qsim.qsim_types.all, random.random.all.
+    for lib in libraries - set(LIBRARIES) - {'work'}:
+      for m in re.finditer(r'(?<![.\w])' + re.escape(lib) + r'\s*\.\s*' + ID,
+                           text):
+        if m.group(1) != 'all':
+          self.needs.add(m.group(1))
+          self.far_needs.add(m.group(1))
+    # Under `use work.all` a unit of the directory is named by its bare
+    # name (util.integer_list_t): the prefixes of the file's selected
+    # names, each with what is selected from it.  The directory decides
+    # which are units: a file that declares the prefix and the suffix.
+    self.prefixes = {}
+    if re.search(r'\buse\s+work\s*\.\s*all\b', text):
+      for m in re.finditer(r'(?<![.\w])' + ID + r'\s*\.\s*' + ID, text):
+        if m.group(1) not in libraries | set(LIBRARIES) | {'work'}:
+          self.prefixes.setdefault(m.group(1), set()).add(m.group(2))
+    self.items = set(re.findall(
+        r'\b(?:type|subtype|constant|signal|variable|function|procedure|'
+        r'component|alias|attribute|package)\s+' + ID, text))
     self.needs -= self.declares
     self.far_needs -= self.declares
+    # Not a name the file declares itself: a label, an object, a record.
+    own = set(re.findall(ID + r'\s*(?:,[^;:()]*)?:(?!=)', text)) | self.items
+    for unit in self.declares | self.needs | own:
+      self.prefixes.pop(unit, None)
 
 
 def closeness(a, b):
@@ -185,17 +226,26 @@ def nearest(cur, files):
   return [f for f in files if distance(f) == best]
 
 
-def companions(name, sources, groups):
+def verilog_modules(path):
+  """The modules a Verilog file declares, as VHDL names them."""
+  with open(path, errors='replace') as f:
+    text = re.sub(r'//[^\n]*', ' ', f.read())
+  return {m.lower()
+          for m in re.findall(r'\b(?:module|primitive)\s+(\w+)', text)}
+
+
+def companions(name, sources, groups, have=()):
   """The files to compile before `name`, in order.
 
   `sources` holds the files of the directory by name and, by their relative
   path, those of the other directories of the test.  A file of another
   directory is taken only for a unit named through a library other than
-  work, and for what such a file needs in turn.
+  work, and for what such a file needs in turn.  `have` names the units
+  the entry has without them: the modules of its Verilog file.
   """
   chosen = []
   seen = {name}
-  declared = set(sources[name].declares)
+  declared = set(sources[name].declares) | set(have)
   todo = [name]
 
   def take(f):
@@ -213,6 +263,16 @@ def companions(name, sources, groups):
       return local
     return nearest(cur, found)
 
+  def belongs_elsewhere(f, cur, unit):
+    # ch_15_ctrl-b.vhd completes the controller of ch_15_crtl.vhd, not the
+    # one ch_13_fg_13_11.vhd declares: a body or an architecture goes with
+    # the declaration whose file name is closest to its own, unless the
+    # unit would be left without any.
+    here = closeness(f, cur)
+    return any(closeness(f, g) > here for g in sources
+               if g != cur and g != f and unit in sources[g].declares and
+               os.path.dirname(g) == os.path.dirname(cur))
+
   while todo and len(chosen) < MAX_FILES:
     cur = todo.pop(0)
     remote = os.path.dirname(cur) != ''
@@ -222,15 +282,21 @@ def companions(name, sources, groups):
       completers = [f for f in candidates(cur, unit, lambda x: x.completes,
                                           False)
                     if not sources[f].declares & declared]
+      own = [f for f in completers if not belongs_elsewhere(f, cur, unit)]
+      if own or unit in sources[cur].completes:
+        completers = own
       pick = latest_before(name, completers, groups)
       for f in ([pick] if pick else completers):
         if f not in seen:
           take(f)
-    for unit in sorted(sources[cur].needs):
+    for unit in sorted(sources[cur].needs | set(sources[cur].prefixes)):
       if unit in declared:
         continue
       providers = candidates(cur, unit, lambda x: x.declares,
                              remote or unit in sources[cur].far_needs)
+      if unit not in sources[cur].needs:
+        providers = [f for f in providers
+                     if sources[f].items & sources[cur].prefixes[unit]]
       if providers:
         take(latest_before(name, providers, groups) or
              max(providers, key=lambda f: closeness(f, name)))
@@ -274,9 +340,14 @@ def entries(top, order):
           sources[rel] = source(path)
     for name in vhdl:
       stem = os.path.splitext(name)[0]
+      verilog = [stem + e for e in VERILOG if stem + e in names]
+      have = set()
+      for v in verilog:
+        have |= verilog_modules(os.path.join(dirpath, v))
       files = companions(name, sources,
-                         order.get(dirpath.replace(os.sep, '/'), [])) + [name]
-      files += [stem + e for e in VERILOG if stem + e in names]
+                         order.get(dirpath.replace(os.sep, '/'), []),
+                         have) + [name]
+      files += verilog
       yield dirpath.replace(os.sep, '/'), name, files
 
 
