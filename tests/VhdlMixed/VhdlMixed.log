@@ -24,7 +24,7 @@ array_var                                            213
 assignment                                          1118
 attribute_name                                      1476
 begin                                               2220
-bit_select                                           423
+bit_select                                           466
 bit_typespec                                          42
 bit_var                                              303
 break_stmt                                             4
@@ -42,7 +42,7 @@ enum_typespec                                          5
 enum_var                                               1
 event_control                                          5
 for_stmt                                              99
-func_call                                            990
+func_call                                            947
 function                                             809
 gen_for                                                1
 gen_scope                                              4
@@ -94,7 +94,7 @@ array_var                                            213
 assignment                                          1430
 attribute_name                                      1644
 begin                                               2554
-bit_select                                           545
+bit_select                                           625
 bit_typespec                                          42
 bit_var                                              319
 break_stmt                                             5
@@ -112,7 +112,7 @@ enum_typespec                                          6
 enum_var                                               1
 event_control                                          7
 for_stmt                                             143
-func_call                                           1037
+func_call                                            957
 function                                             886
 gen_for                                                1
 gen_scope                                              6
@@ -8259,18 +8259,21 @@ design: (work@sv_top)
                     |vpiActual:
                     \_logic_var: (ieee@std_logic_1164.resolved.result), line:80:14, endln:80:20
                   |vpiIndex:
-                  \_func_call: (s), line:89:44, endln:89:48
+                  \_bit_select: (ieee@std_logic_1164.resolved.s), line:89:44, endln:89:48
                     |vpiParent:
                     \_var_select: (ieee@std_logic_1164.resolved.resolution_table), line:89:19, endln:89:49
-                    |vpiArgument:
+                    |vpiName:s
+                    |vpiFullName:ieee@std_logic_1164.resolved.s
+                    |vpiActual:
+                    \_io_decl: (s), line:79:22, endln:79:23
+                    |vpiIndex:
                     \_ref_obj: (ieee@std_logic_1164.resolved.i), line:89:46, endln:89:47
                       |vpiParent:
-                      \_func_call: (s), line:89:44, endln:89:48
+                      \_bit_select: (ieee@std_logic_1164.resolved.s), line:89:44, endln:89:48
                       |vpiName:i
                       |vpiFullName:ieee@std_logic_1164.resolved.i
                       |vpiActual:
                       \_int_var: (ieee@std_logic_1164.resolved.i), line:88:11, endln:88:12
-                    |vpiName:s
                 |vpiLhs:
                 \_ref_obj: (ieee@std_logic_1164.resolved.result), line:89:9, endln:89:15
                   |vpiParent:
@@ -9242,31 +9245,37 @@ design: (work@sv_top)
                   |vpiActual:
                   \_parameter: (ieee@std_logic_1164.and_table), line:100:12, endln:100:21
                   |vpiIndex:
-                  \_func_call: (lv), line:208:33, endln:208:38
+                  \_bit_select: (ieee@std_logic_1164.and.lv), line:208:33, endln:208:38
                     |vpiParent:
                     \_var_select: (ieee@std_logic_1164.and.and_table), line:208:22, endln:208:46
-                    |vpiArgument:
+                    |vpiName:lv
+                    |vpiFullName:ieee@std_logic_1164.and.lv
+                    |vpiActual:
+                    \_parameter: (ieee@std_logic_1164.and.lv), line:197:5, endln:197:62
+                    |vpiIndex:
                     \_ref_obj: (ieee@std_logic_1164.and.i), line:208:36, endln:208:37
                       |vpiParent:
-                      \_func_call: (lv), line:208:33, endln:208:38
+                      \_bit_select: (ieee@std_logic_1164.and.lv), line:208:33, endln:208:38
                       |vpiName:i
                       |vpiFullName:ieee@std_logic_1164.and.i
                       |vpiActual:
                       \_int_var: (ieee@std_logic_1164.and.i), line:207:11, endln:207:12
-                    |vpiName:lv
                   |vpiIndex:
-                  \_func_call: (rv), line:208:40, endln:208:45
+                  \_bit_select: (ieee@std_logic_1164.and.rv), line:208:40, endln:208:45
                     |vpiParent:
                     \_var_select: (ieee@std_logic_1164.and.and_table), line:208:22, endln:208:46
-                    |vpiArgument:
+                    |vpiName:rv
+                    |vpiFullName:ieee@std_logic_1164.and.rv
+                    |vpiActual:
+                    \_parameter: (ieee@std_logic_1164.and.rv), line:198:5, endln:198:62
+                    |vpiIndex:
                     \_ref_obj: (ieee@std_logic_1164.and.i), line:208:43, endln:208:44
                       |vpiParent:
-                      \_func_call: (rv), line:208:40, endln:208:45
+                      \_bit_select: (ieee@std_logic_1164.and.rv), line:208:40, endln:208:45
                       |vpiName:i
                       |vpiFullName:ieee@std_logic_1164.and.i
                       |vpiActual:
                       \_int_var: (ieee@std_logic_1164.and.i), line:207:11, endln:207:12
-                    |vpiName:rv
                 |vpiLhs:
                 \_bit_select: (ieee@std_logic_1164.and.result), line:208:9, endln:208:18
                   |vpiParent:
@@ -9663,31 +9672,37 @@ design: (work@sv_top)
                     |vpiActual:
                     \_parameter: (ieee@std_logic_1164.and_table), line:100:12, endln:100:21
                     |vpiIndex:
-                    \_func_call: (lv), line:228:43, endln:228:48
+                    \_bit_select: (ieee@std_logic_1164.nand.lv), line:228:43, endln:228:48
                       |vpiParent:
                       \_var_select: (ieee@std_logic_1164.nand.and_table), line:228:32, endln:228:56
-                      |vpiArgument:
+                      |vpiName:lv
+                      |vpiFullName:ieee@std_logic_1164.nand.lv
+                      |vpiActual:
+                      \_parameter: (ieee@std_logic_1164.nand.lv), line:217:5, endln:217:62
+                      |vpiIndex:
                       \_ref_obj: (ieee@std_logic_1164.nand.i), line:228:46, endln:228:47
                         |vpiParent:
-                        \_func_call: (lv), line:228:43, endln:228:48
+                        \_bit_select: (ieee@std_logic_1164.nand.lv), line:228:43, endln:228:48
                         |vpiName:i
                         |vpiFullName:ieee@std_logic_1164.nand.i
                         |vpiActual:
                         \_int_var: (ieee@std_logic_1164.nand.i), line:227:11, endln:227:12
-                      |vpiName:lv
                     |vpiIndex:
-                    \_func_call: (rv), line:228:50, endln:228:55
+                    \_bit_select: (ieee@std_logic_1164.nand.rv), line:228:50, endln:228:55
                       |vpiParent:
                       \_var_select: (ieee@std_logic_1164.nand.and_table), line:228:32, endln:228:56
-                      |vpiArgument:
+                      |vpiName:rv
+                      |vpiFullName:ieee@std_logic_1164.nand.rv
+                      |vpiActual:
+                      \_parameter: (ieee@std_logic_1164.nand.rv), line:218:5, endln:218:62
+                      |vpiIndex:
                       \_ref_obj: (ieee@std_logic_1164.nand.i), line:228:53, endln:228:54
                         |vpiParent:
-                        \_func_call: (rv), line:228:50, endln:228:55
+                        \_bit_select: (ieee@std_logic_1164.nand.rv), line:228:50, endln:228:55
                         |vpiName:i
                         |vpiFullName:ieee@std_logic_1164.nand.i
                         |vpiActual:
                         \_int_var: (ieee@std_logic_1164.nand.i), line:227:11, endln:227:12
-                      |vpiName:rv
                 |vpiLhs:
                 \_bit_select: (ieee@std_logic_1164.nand.result), line:228:9, endln:228:18
                   |vpiParent:
@@ -10076,31 +10091,37 @@ design: (work@sv_top)
                   |vpiActual:
                   \_parameter: (ieee@std_logic_1164.or_table), line:116:12, endln:116:20
                   |vpiIndex:
-                  \_func_call: (lv), line:248:32, endln:248:37
+                  \_bit_select: (ieee@std_logic_1164.or.lv), line:248:32, endln:248:37
                     |vpiParent:
                     \_var_select: (ieee@std_logic_1164.or.or_table), line:248:22, endln:248:45
-                    |vpiArgument:
+                    |vpiName:lv
+                    |vpiFullName:ieee@std_logic_1164.or.lv
+                    |vpiActual:
+                    \_parameter: (ieee@std_logic_1164.or.lv), line:237:5, endln:237:62
+                    |vpiIndex:
                     \_ref_obj: (ieee@std_logic_1164.or.i), line:248:35, endln:248:36
                       |vpiParent:
-                      \_func_call: (lv), line:248:32, endln:248:37
+                      \_bit_select: (ieee@std_logic_1164.or.lv), line:248:32, endln:248:37
                       |vpiName:i
                       |vpiFullName:ieee@std_logic_1164.or.i
                       |vpiActual:
                       \_int_var: (ieee@std_logic_1164.or.i), line:247:11, endln:247:12
-                    |vpiName:lv
                   |vpiIndex:
-                  \_func_call: (rv), line:248:39, endln:248:44
+                  \_bit_select: (ieee@std_logic_1164.or.rv), line:248:39, endln:248:44
                     |vpiParent:
                     \_var_select: (ieee@std_logic_1164.or.or_table), line:248:22, endln:248:45
-                    |vpiArgument:
+                    |vpiName:rv
+                    |vpiFullName:ieee@std_logic_1164.or.rv
+                    |vpiActual:
+                    \_parameter: (ieee@std_logic_1164.or.rv), line:238:5, endln:238:62
+                    |vpiIndex:
                     \_ref_obj: (ieee@std_logic_1164.or.i), line:248:42, endln:248:43
                       |vpiParent:
-                      \_func_call: (rv), line:248:39, endln:248:44
+                      \_bit_select: (ieee@std_logic_1164.or.rv), line:248:39, endln:248:44
                       |vpiName:i
                       |vpiFullName:ieee@std_logic_1164.or.i
                       |vpiActual:
                       \_int_var: (ieee@std_logic_1164.or.i), line:247:11, endln:247:12
-                    |vpiName:rv
                 |vpiLhs:
                 \_bit_select: (ieee@std_logic_1164.or.result), line:248:9, endln:248:18
                   |vpiParent:
@@ -10497,31 +10518,37 @@ design: (work@sv_top)
                     |vpiActual:
                     \_parameter: (ieee@std_logic_1164.or_table), line:116:12, endln:116:20
                     |vpiIndex:
-                    \_func_call: (lv), line:268:42, endln:268:47
+                    \_bit_select: (ieee@std_logic_1164.nor.lv), line:268:42, endln:268:47
                       |vpiParent:
                       \_var_select: (ieee@std_logic_1164.nor.or_table), line:268:32, endln:268:55
-                      |vpiArgument:
+                      |vpiName:lv
+                      |vpiFullName:ieee@std_logic_1164.nor.lv
+                      |vpiActual:
+                      \_parameter: (ieee@std_logic_1164.nor.lv), line:257:5, endln:257:62
+                      |vpiIndex:
                       \_ref_obj: (ieee@std_logic_1164.nor.i), line:268:45, endln:268:46
                         |vpiParent:
-                        \_func_call: (lv), line:268:42, endln:268:47
+                        \_bit_select: (ieee@std_logic_1164.nor.lv), line:268:42, endln:268:47
                         |vpiName:i
                         |vpiFullName:ieee@std_logic_1164.nor.i
                         |vpiActual:
                         \_int_var: (ieee@std_logic_1164.nor.i), line:267:11, endln:267:12
-                      |vpiName:lv
                     |vpiIndex:
-                    \_func_call: (rv), line:268:49, endln:268:54
+                    \_bit_select: (ieee@std_logic_1164.nor.rv), line:268:49, endln:268:54
                       |vpiParent:
                       \_var_select: (ieee@std_logic_1164.nor.or_table), line:268:32, endln:268:55
-                      |vpiArgument:
+                      |vpiName:rv
+                      |vpiFullName:ieee@std_logic_1164.nor.rv
+                      |vpiActual:
+                      \_parameter: (ieee@std_logic_1164.nor.rv), line:258:5, endln:258:62
+                      |vpiIndex:
                       \_ref_obj: (ieee@std_logic_1164.nor.i), line:268:52, endln:268:53
                         |vpiParent:
-                        \_func_call: (rv), line:268:49, endln:268:54
+                        \_bit_select: (ieee@std_logic_1164.nor.rv), line:268:49, endln:268:54
                         |vpiName:i
                         |vpiFullName:ieee@std_logic_1164.nor.i
                         |vpiActual:
                         \_int_var: (ieee@std_logic_1164.nor.i), line:267:11, endln:267:12
-                      |vpiName:rv
                 |vpiLhs:
                 \_bit_select: (ieee@std_logic_1164.nor.result), line:268:9, endln:268:18
                   |vpiParent:
@@ -10910,31 +10937,37 @@ design: (work@sv_top)
                   |vpiActual:
                   \_parameter: (ieee@std_logic_1164.xor_table), line:132:12, endln:132:21
                   |vpiIndex:
-                  \_func_call: (lv), line:288:33, endln:288:38
+                  \_bit_select: (ieee@std_logic_1164.xor.lv), line:288:33, endln:288:38
                     |vpiParent:
                     \_var_select: (ieee@std_logic_1164.xor.xor_table), line:288:22, endln:288:46
-                    |vpiArgument:
+                    |vpiName:lv
+                    |vpiFullName:ieee@std_logic_1164.xor.lv
+                    |vpiActual:
+                    \_parameter: (ieee@std_logic_1164.xor.lv), line:277:5, endln:277:62
+                    |vpiIndex:
                     \_ref_obj: (ieee@std_logic_1164.xor.i), line:288:36, endln:288:37
                       |vpiParent:
-                      \_func_call: (lv), line:288:33, endln:288:38
+                      \_bit_select: (ieee@std_logic_1164.xor.lv), line:288:33, endln:288:38
                       |vpiName:i
                       |vpiFullName:ieee@std_logic_1164.xor.i
                       |vpiActual:
                       \_int_var: (ieee@std_logic_1164.xor.i), line:287:11, endln:287:12
-                    |vpiName:lv
                   |vpiIndex:
-                  \_func_call: (rv), line:288:40, endln:288:45
+                  \_bit_select: (ieee@std_logic_1164.xor.rv), line:288:40, endln:288:45
                     |vpiParent:
                     \_var_select: (ieee@std_logic_1164.xor.xor_table), line:288:22, endln:288:46
-                    |vpiArgument:
+                    |vpiName:rv
+                    |vpiFullName:ieee@std_logic_1164.xor.rv
+                    |vpiActual:
+                    \_parameter: (ieee@std_logic_1164.xor.rv), line:278:5, endln:278:62
+                    |vpiIndex:
                     \_ref_obj: (ieee@std_logic_1164.xor.i), line:288:43, endln:288:44
                       |vpiParent:
-                      \_func_call: (rv), line:288:40, endln:288:45
+                      \_bit_select: (ieee@std_logic_1164.xor.rv), line:288:40, endln:288:45
                       |vpiName:i
                       |vpiFullName:ieee@std_logic_1164.xor.i
                       |vpiActual:
                       \_int_var: (ieee@std_logic_1164.xor.i), line:287:11, endln:287:12
-                    |vpiName:rv
                 |vpiLhs:
                 \_bit_select: (ieee@std_logic_1164.xor.result), line:288:9, endln:288:18
                   |vpiParent:
@@ -11331,31 +11364,37 @@ design: (work@sv_top)
                     |vpiActual:
                     \_parameter: (ieee@std_logic_1164.xor_table), line:132:12, endln:132:21
                     |vpiIndex:
-                    \_func_call: (lv), line:308:43, endln:308:48
+                    \_bit_select: (ieee@std_logic_1164.xnor.lv), line:308:43, endln:308:48
                       |vpiParent:
                       \_var_select: (ieee@std_logic_1164.xnor.xor_table), line:308:32, endln:308:56
-                      |vpiArgument:
+                      |vpiName:lv
+                      |vpiFullName:ieee@std_logic_1164.xnor.lv
+                      |vpiActual:
+                      \_parameter: (ieee@std_logic_1164.xnor.lv), line:297:5, endln:297:62
+                      |vpiIndex:
                       \_ref_obj: (ieee@std_logic_1164.xnor.i), line:308:46, endln:308:47
                         |vpiParent:
-                        \_func_call: (lv), line:308:43, endln:308:48
+                        \_bit_select: (ieee@std_logic_1164.xnor.lv), line:308:43, endln:308:48
                         |vpiName:i
                         |vpiFullName:ieee@std_logic_1164.xnor.i
                         |vpiActual:
                         \_int_var: (ieee@std_logic_1164.xnor.i), line:307:11, endln:307:12
-                      |vpiName:lv
                     |vpiIndex:
-                    \_func_call: (rv), line:308:50, endln:308:55
+                    \_bit_select: (ieee@std_logic_1164.xnor.rv), line:308:50, endln:308:55
                       |vpiParent:
                       \_var_select: (ieee@std_logic_1164.xnor.xor_table), line:308:32, endln:308:56
-                      |vpiArgument:
+                      |vpiName:rv
+                      |vpiFullName:ieee@std_logic_1164.xnor.rv
+                      |vpiActual:
+                      \_parameter: (ieee@std_logic_1164.xnor.rv), line:298:5, endln:298:62
+                      |vpiIndex:
                       \_ref_obj: (ieee@std_logic_1164.xnor.i), line:308:53, endln:308:54
                         |vpiParent:
-                        \_func_call: (rv), line:308:50, endln:308:55
+                        \_bit_select: (ieee@std_logic_1164.xnor.rv), line:308:50, endln:308:55
                         |vpiName:i
                         |vpiFullName:ieee@std_logic_1164.xnor.i
                         |vpiActual:
                         \_int_var: (ieee@std_logic_1164.xnor.i), line:307:11, endln:307:12
-                      |vpiName:rv
                 |vpiLhs:
                 \_bit_select: (ieee@std_logic_1164.xnor.result), line:308:9, endln:308:18
                   |vpiParent:
@@ -11655,18 +11694,21 @@ design: (work@sv_top)
               |vpiActual:
               \_parameter: (ieee@std_logic_1164.not_table), line:148:12, endln:148:21
               |vpiIndex:
-              \_func_call: (lv), line:321:30, endln:321:35
+              \_bit_select: (ieee@std_logic_1164.not.lv), line:321:30, endln:321:35
                 |vpiParent:
                 \_bit_select: (ieee@std_logic_1164.not.not_table), line:321:20, endln:321:36
-                |vpiArgument:
+                |vpiName:lv
+                |vpiFullName:ieee@std_logic_1164.not.lv
+                |vpiActual:
+                \_parameter: (ieee@std_logic_1164.not.lv), line:317:5, endln:317:62
+                |vpiIndex:
                 \_ref_obj: (ieee@std_logic_1164.not.i), line:321:33, endln:321:34
                   |vpiParent:
-                  \_func_call: (lv), line:321:30, endln:321:35
+                  \_bit_select: (ieee@std_logic_1164.not.lv), line:321:30, endln:321:35
                   |vpiName:i
                   |vpiFullName:ieee@std_logic_1164.not.i
                   |vpiActual:
                   \_int_var: (ieee@std_logic_1164.not.i), line:320:9, endln:320:10
-                |vpiName:lv
             |vpiLhs:
             \_bit_select: (ieee@std_logic_1164.not.result), line:321:7, endln:321:16
               |vpiParent:
@@ -11956,18 +11998,21 @@ design: (work@sv_top)
               |vpiActual:
               \_parameter: (ieee@std_logic_1164.and_table), line:100:12, endln:100:21
               |vpiIndex:
-              \_func_call: (lv), line:336:31, endln:336:36
+              \_bit_select: (ieee@std_logic_1164.and.lv), line:336:31, endln:336:36
                 |vpiParent:
                 \_var_select: (ieee@std_logic_1164.and.and_table), line:336:20, endln:336:40
-                |vpiArgument:
+                |vpiName:lv
+                |vpiFullName:ieee@std_logic_1164.and.lv
+                |vpiActual:
+                \_parameter: (ieee@std_logic_1164.and.lv), line:332:5, endln:332:62
+                |vpiIndex:
                 \_ref_obj: (ieee@std_logic_1164.and.i), line:336:34, endln:336:35
                   |vpiParent:
-                  \_func_call: (lv), line:336:31, endln:336:36
+                  \_bit_select: (ieee@std_logic_1164.and.lv), line:336:31, endln:336:36
                   |vpiName:i
                   |vpiFullName:ieee@std_logic_1164.and.i
                   |vpiActual:
                   \_int_var: (ieee@std_logic_1164.and.i), line:335:9, endln:335:10
-                |vpiName:lv
               |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.and.r), line:336:38, endln:336:39
                 |vpiParent:
@@ -12273,18 +12318,21 @@ design: (work@sv_top)
                 |vpiActual:
                 \_io_decl: (l), line:341:19, endln:341:20
               |vpiIndex:
-              \_func_call: (rv), line:348:34, endln:348:39
+              \_bit_select: (ieee@std_logic_1164.and.rv), line:348:34, endln:348:39
                 |vpiParent:
                 \_var_select: (ieee@std_logic_1164.and.and_table), line:348:20, endln:348:40
-                |vpiArgument:
+                |vpiName:rv
+                |vpiFullName:ieee@std_logic_1164.and.rv
+                |vpiActual:
+                \_parameter: (ieee@std_logic_1164.and.rv), line:344:5, endln:344:62
+                |vpiIndex:
                 \_ref_obj: (ieee@std_logic_1164.and.i), line:348:37, endln:348:38
                   |vpiParent:
-                  \_func_call: (rv), line:348:34, endln:348:39
+                  \_bit_select: (ieee@std_logic_1164.and.rv), line:348:34, endln:348:39
                   |vpiName:i
                   |vpiFullName:ieee@std_logic_1164.and.i
                   |vpiActual:
                   \_int_var: (ieee@std_logic_1164.and.i), line:347:9, endln:347:10
-                |vpiName:rv
             |vpiLhs:
             \_bit_select: (ieee@std_logic_1164.and.result), line:348:7, endln:348:16
               |vpiParent:
@@ -12582,18 +12630,21 @@ design: (work@sv_top)
                 |vpiActual:
                 \_parameter: (ieee@std_logic_1164.and_table), line:100:12, endln:100:21
                 |vpiIndex:
-                \_func_call: (lv), line:363:41, endln:363:46
+                \_bit_select: (ieee@std_logic_1164.nand.lv), line:363:41, endln:363:46
                   |vpiParent:
                   \_var_select: (ieee@std_logic_1164.nand.and_table), line:363:30, endln:363:50
-                  |vpiArgument:
+                  |vpiName:lv
+                  |vpiFullName:ieee@std_logic_1164.nand.lv
+                  |vpiActual:
+                  \_parameter: (ieee@std_logic_1164.nand.lv), line:359:5, endln:359:62
+                  |vpiIndex:
                   \_ref_obj: (ieee@std_logic_1164.nand.i), line:363:44, endln:363:45
                     |vpiParent:
-                    \_func_call: (lv), line:363:41, endln:363:46
+                    \_bit_select: (ieee@std_logic_1164.nand.lv), line:363:41, endln:363:46
                     |vpiName:i
                     |vpiFullName:ieee@std_logic_1164.nand.i
                     |vpiActual:
                     \_int_var: (ieee@std_logic_1164.nand.i), line:362:9, endln:362:10
-                  |vpiName:lv
                 |vpiIndex:
                 \_ref_obj: (ieee@std_logic_1164.nand.r), line:363:48, endln:363:49
                   |vpiParent:
@@ -12907,18 +12958,21 @@ design: (work@sv_top)
                   |vpiActual:
                   \_io_decl: (l), line:368:20, endln:368:21
                 |vpiIndex:
-                \_func_call: (rv), line:375:44, endln:375:49
+                \_bit_select: (ieee@std_logic_1164.nand.rv), line:375:44, endln:375:49
                   |vpiParent:
                   \_var_select: (ieee@std_logic_1164.nand.and_table), line:375:30, endln:375:50
-                  |vpiArgument:
+                  |vpiName:rv
+                  |vpiFullName:ieee@std_logic_1164.nand.rv
+                  |vpiActual:
+                  \_parameter: (ieee@std_logic_1164.nand.rv), line:371:5, endln:371:62
+                  |vpiIndex:
                   \_ref_obj: (ieee@std_logic_1164.nand.i), line:375:47, endln:375:48
                     |vpiParent:
-                    \_func_call: (rv), line:375:44, endln:375:49
+                    \_bit_select: (ieee@std_logic_1164.nand.rv), line:375:44, endln:375:49
                     |vpiName:i
                     |vpiFullName:ieee@std_logic_1164.nand.i
                     |vpiActual:
                     \_int_var: (ieee@std_logic_1164.nand.i), line:374:9, endln:374:10
-                  |vpiName:rv
             |vpiLhs:
             \_bit_select: (ieee@std_logic_1164.nand.result), line:375:7, endln:375:16
               |vpiParent:
@@ -13208,18 +13262,21 @@ design: (work@sv_top)
               |vpiActual:
               \_parameter: (ieee@std_logic_1164.or_table), line:116:12, endln:116:20
               |vpiIndex:
-              \_func_call: (lv), line:390:30, endln:390:35
+              \_bit_select: (ieee@std_logic_1164.or.lv), line:390:30, endln:390:35
                 |vpiParent:
                 \_var_select: (ieee@std_logic_1164.or.or_table), line:390:20, endln:390:39
-                |vpiArgument:
+                |vpiName:lv
+                |vpiFullName:ieee@std_logic_1164.or.lv
+                |vpiActual:
+                \_parameter: (ieee@std_logic_1164.or.lv), line:386:5, endln:386:62
+                |vpiIndex:
                 \_ref_obj: (ieee@std_logic_1164.or.i), line:390:33, endln:390:34
                   |vpiParent:
-                  \_func_call: (lv), line:390:30, endln:390:35
+                  \_bit_select: (ieee@std_logic_1164.or.lv), line:390:30, endln:390:35
                   |vpiName:i
                   |vpiFullName:ieee@std_logic_1164.or.i
                   |vpiActual:
                   \_int_var: (ieee@std_logic_1164.or.i), line:389:9, endln:389:10
-                |vpiName:lv
               |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.or.r), line:390:37, endln:390:38
                 |vpiParent:
@@ -13525,18 +13582,21 @@ design: (work@sv_top)
                 |vpiActual:
                 \_io_decl: (l), line:395:18, endln:395:19
               |vpiIndex:
-              \_func_call: (rv), line:402:33, endln:402:38
+              \_bit_select: (ieee@std_logic_1164.or.rv), line:402:33, endln:402:38
                 |vpiParent:
                 \_var_select: (ieee@std_logic_1164.or.or_table), line:402:20, endln:402:39
-                |vpiArgument:
+                |vpiName:rv
+                |vpiFullName:ieee@std_logic_1164.or.rv
+                |vpiActual:
+                \_parameter: (ieee@std_logic_1164.or.rv), line:398:5, endln:398:62
+                |vpiIndex:
                 \_ref_obj: (ieee@std_logic_1164.or.i), line:402:36, endln:402:37
                   |vpiParent:
-                  \_func_call: (rv), line:402:33, endln:402:38
+                  \_bit_select: (ieee@std_logic_1164.or.rv), line:402:33, endln:402:38
                   |vpiName:i
                   |vpiFullName:ieee@std_logic_1164.or.i
                   |vpiActual:
                   \_int_var: (ieee@std_logic_1164.or.i), line:401:9, endln:401:10
-                |vpiName:rv
             |vpiLhs:
             \_bit_select: (ieee@std_logic_1164.or.result), line:402:7, endln:402:16
               |vpiParent:
@@ -13834,18 +13894,21 @@ design: (work@sv_top)
                 |vpiActual:
                 \_parameter: (ieee@std_logic_1164.or_table), line:116:12, endln:116:20
                 |vpiIndex:
-                \_func_call: (lv), line:417:40, endln:417:45
+                \_bit_select: (ieee@std_logic_1164.nor.lv), line:417:40, endln:417:45
                   |vpiParent:
                   \_var_select: (ieee@std_logic_1164.nor.or_table), line:417:30, endln:417:49
-                  |vpiArgument:
+                  |vpiName:lv
+                  |vpiFullName:ieee@std_logic_1164.nor.lv
+                  |vpiActual:
+                  \_parameter: (ieee@std_logic_1164.nor.lv), line:413:5, endln:413:62
+                  |vpiIndex:
                   \_ref_obj: (ieee@std_logic_1164.nor.i), line:417:43, endln:417:44
                     |vpiParent:
-                    \_func_call: (lv), line:417:40, endln:417:45
+                    \_bit_select: (ieee@std_logic_1164.nor.lv), line:417:40, endln:417:45
                     |vpiName:i
                     |vpiFullName:ieee@std_logic_1164.nor.i
                     |vpiActual:
                     \_int_var: (ieee@std_logic_1164.nor.i), line:416:9, endln:416:10
-                  |vpiName:lv
                 |vpiIndex:
                 \_ref_obj: (ieee@std_logic_1164.nor.r), line:417:47, endln:417:48
                   |vpiParent:
@@ -14159,18 +14222,21 @@ design: (work@sv_top)
                   |vpiActual:
                   \_io_decl: (l), line:422:19, endln:422:20
                 |vpiIndex:
-                \_func_call: (rv), line:429:43, endln:429:48
+                \_bit_select: (ieee@std_logic_1164.nor.rv), line:429:43, endln:429:48
                   |vpiParent:
                   \_var_select: (ieee@std_logic_1164.nor.or_table), line:429:30, endln:429:49
-                  |vpiArgument:
+                  |vpiName:rv
+                  |vpiFullName:ieee@std_logic_1164.nor.rv
+                  |vpiActual:
+                  \_parameter: (ieee@std_logic_1164.nor.rv), line:425:5, endln:425:62
+                  |vpiIndex:
                   \_ref_obj: (ieee@std_logic_1164.nor.i), line:429:46, endln:429:47
                     |vpiParent:
-                    \_func_call: (rv), line:429:43, endln:429:48
+                    \_bit_select: (ieee@std_logic_1164.nor.rv), line:429:43, endln:429:48
                     |vpiName:i
                     |vpiFullName:ieee@std_logic_1164.nor.i
                     |vpiActual:
                     \_int_var: (ieee@std_logic_1164.nor.i), line:428:9, endln:428:10
-                  |vpiName:rv
             |vpiLhs:
             \_bit_select: (ieee@std_logic_1164.nor.result), line:429:7, endln:429:16
               |vpiParent:
@@ -14460,18 +14526,21 @@ design: (work@sv_top)
               |vpiActual:
               \_parameter: (ieee@std_logic_1164.xor_table), line:132:12, endln:132:21
               |vpiIndex:
-              \_func_call: (lv), line:444:31, endln:444:36
+              \_bit_select: (ieee@std_logic_1164.xor.lv), line:444:31, endln:444:36
                 |vpiParent:
                 \_var_select: (ieee@std_logic_1164.xor.xor_table), line:444:20, endln:444:40
-                |vpiArgument:
+                |vpiName:lv
+                |vpiFullName:ieee@std_logic_1164.xor.lv
+                |vpiActual:
+                \_parameter: (ieee@std_logic_1164.xor.lv), line:440:5, endln:440:62
+                |vpiIndex:
                 \_ref_obj: (ieee@std_logic_1164.xor.i), line:444:34, endln:444:35
                   |vpiParent:
-                  \_func_call: (lv), line:444:31, endln:444:36
+                  \_bit_select: (ieee@std_logic_1164.xor.lv), line:444:31, endln:444:36
                   |vpiName:i
                   |vpiFullName:ieee@std_logic_1164.xor.i
                   |vpiActual:
                   \_int_var: (ieee@std_logic_1164.xor.i), line:443:9, endln:443:10
-                |vpiName:lv
               |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.xor.r), line:444:38, endln:444:39
                 |vpiParent:
@@ -14777,18 +14846,21 @@ design: (work@sv_top)
                 |vpiActual:
                 \_io_decl: (l), line:449:19, endln:449:20
               |vpiIndex:
-              \_func_call: (rv), line:456:34, endln:456:39
+              \_bit_select: (ieee@std_logic_1164.xor.rv), line:456:34, endln:456:39
                 |vpiParent:
                 \_var_select: (ieee@std_logic_1164.xor.xor_table), line:456:20, endln:456:40
-                |vpiArgument:
+                |vpiName:rv
+                |vpiFullName:ieee@std_logic_1164.xor.rv
+                |vpiActual:
+                \_parameter: (ieee@std_logic_1164.xor.rv), line:452:5, endln:452:62
+                |vpiIndex:
                 \_ref_obj: (ieee@std_logic_1164.xor.i), line:456:37, endln:456:38
                   |vpiParent:
-                  \_func_call: (rv), line:456:34, endln:456:39
+                  \_bit_select: (ieee@std_logic_1164.xor.rv), line:456:34, endln:456:39
                   |vpiName:i
                   |vpiFullName:ieee@std_logic_1164.xor.i
                   |vpiActual:
                   \_int_var: (ieee@std_logic_1164.xor.i), line:455:9, endln:455:10
-                |vpiName:rv
             |vpiLhs:
             \_bit_select: (ieee@std_logic_1164.xor.result), line:456:7, endln:456:16
               |vpiParent:
@@ -15086,18 +15158,21 @@ design: (work@sv_top)
                 |vpiActual:
                 \_parameter: (ieee@std_logic_1164.xor_table), line:132:12, endln:132:21
                 |vpiIndex:
-                \_func_call: (lv), line:471:41, endln:471:46
+                \_bit_select: (ieee@std_logic_1164.xnor.lv), line:471:41, endln:471:46
                   |vpiParent:
                   \_var_select: (ieee@std_logic_1164.xnor.xor_table), line:471:30, endln:471:50
-                  |vpiArgument:
+                  |vpiName:lv
+                  |vpiFullName:ieee@std_logic_1164.xnor.lv
+                  |vpiActual:
+                  \_parameter: (ieee@std_logic_1164.xnor.lv), line:467:5, endln:467:62
+                  |vpiIndex:
                   \_ref_obj: (ieee@std_logic_1164.xnor.i), line:471:44, endln:471:45
                     |vpiParent:
-                    \_func_call: (lv), line:471:41, endln:471:46
+                    \_bit_select: (ieee@std_logic_1164.xnor.lv), line:471:41, endln:471:46
                     |vpiName:i
                     |vpiFullName:ieee@std_logic_1164.xnor.i
                     |vpiActual:
                     \_int_var: (ieee@std_logic_1164.xnor.i), line:470:9, endln:470:10
-                  |vpiName:lv
                 |vpiIndex:
                 \_ref_obj: (ieee@std_logic_1164.xnor.r), line:471:48, endln:471:49
                   |vpiParent:
@@ -15411,18 +15486,21 @@ design: (work@sv_top)
                   |vpiActual:
                   \_io_decl: (l), line:476:20, endln:476:21
                 |vpiIndex:
-                \_func_call: (rv), line:483:44, endln:483:49
+                \_bit_select: (ieee@std_logic_1164.xnor.rv), line:483:44, endln:483:49
                   |vpiParent:
                   \_var_select: (ieee@std_logic_1164.xnor.xor_table), line:483:30, endln:483:50
-                  |vpiArgument:
+                  |vpiName:rv
+                  |vpiFullName:ieee@std_logic_1164.xnor.rv
+                  |vpiActual:
+                  \_parameter: (ieee@std_logic_1164.xnor.rv), line:479:5, endln:479:62
+                  |vpiIndex:
                   \_ref_obj: (ieee@std_logic_1164.xnor.i), line:483:47, endln:483:48
                     |vpiParent:
-                    \_func_call: (rv), line:483:44, endln:483:49
+                    \_bit_select: (ieee@std_logic_1164.xnor.rv), line:483:44, endln:483:49
                     |vpiName:i
                     |vpiFullName:ieee@std_logic_1164.xnor.i
                     |vpiActual:
                     \_int_var: (ieee@std_logic_1164.xnor.i), line:482:9, endln:482:10
-                  |vpiName:rv
             |vpiLhs:
             \_bit_select: (ieee@std_logic_1164.xnor.result), line:483:7, endln:483:16
               |vpiParent:
@@ -15725,18 +15803,21 @@ design: (work@sv_top)
               |vpiActual:
               \_parameter: (ieee@std_logic_1164.and_table), line:100:12, endln:100:21
               |vpiIndex:
-              \_func_call: (l), line:495:28, endln:495:32
+              \_bit_select: (ieee@std_logic_1164.and.l), line:495:28, endln:495:32
                 |vpiParent:
                 \_var_select: (ieee@std_logic_1164.and.and_table), line:495:17, endln:495:41
-                |vpiArgument:
+                |vpiName:l
+                |vpiFullName:ieee@std_logic_1164.and.l
+                |vpiActual:
+                \_io_decl: (l), line:491:19, endln:491:20
+                |vpiIndex:
                 \_ref_obj: (ieee@std_logic_1164.and.i), line:495:30, endln:495:31
                   |vpiParent:
-                  \_func_call: (l), line:495:28, endln:495:32
+                  \_bit_select: (ieee@std_logic_1164.and.l), line:495:28, endln:495:32
                   |vpiName:i
                   |vpiFullName:ieee@std_logic_1164.and.i
                   |vpiActual:
                   \_int_var: (ieee@std_logic_1164.and.i), line:494:9, endln:494:10
-                |vpiName:l
               |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.and.result), line:495:34, endln:495:40
                 |vpiParent:
@@ -16027,18 +16108,21 @@ design: (work@sv_top)
               |vpiActual:
               \_parameter: (ieee@std_logic_1164.and_table), line:100:12, endln:100:21
               |vpiIndex:
-              \_func_call: (l), line:507:28, endln:507:32
+              \_bit_select: (ieee@std_logic_1164.nand.l), line:507:28, endln:507:32
                 |vpiParent:
                 \_var_select: (ieee@std_logic_1164.nand.and_table), line:507:17, endln:507:41
-                |vpiArgument:
+                |vpiName:l
+                |vpiFullName:ieee@std_logic_1164.nand.l
+                |vpiActual:
+                \_io_decl: (l), line:503:20, endln:503:21
+                |vpiIndex:
                 \_ref_obj: (ieee@std_logic_1164.nand.i), line:507:30, endln:507:31
                   |vpiParent:
-                  \_func_call: (l), line:507:28, endln:507:32
+                  \_bit_select: (ieee@std_logic_1164.nand.l), line:507:28, endln:507:32
                   |vpiName:i
                   |vpiFullName:ieee@std_logic_1164.nand.i
                   |vpiActual:
                   \_int_var: (ieee@std_logic_1164.nand.i), line:506:9, endln:506:10
-                |vpiName:l
               |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.nand.result), line:507:34, endln:507:40
                 |vpiParent:
@@ -16337,18 +16421,21 @@ design: (work@sv_top)
               |vpiActual:
               \_parameter: (ieee@std_logic_1164.or_table), line:116:12, endln:116:20
               |vpiIndex:
-              \_func_call: (l), line:519:27, endln:519:31
+              \_bit_select: (ieee@std_logic_1164.or.l), line:519:27, endln:519:31
                 |vpiParent:
                 \_var_select: (ieee@std_logic_1164.or.or_table), line:519:17, endln:519:40
-                |vpiArgument:
+                |vpiName:l
+                |vpiFullName:ieee@std_logic_1164.or.l
+                |vpiActual:
+                \_io_decl: (l), line:515:18, endln:515:19
+                |vpiIndex:
                 \_ref_obj: (ieee@std_logic_1164.or.i), line:519:29, endln:519:30
                   |vpiParent:
-                  \_func_call: (l), line:519:27, endln:519:31
+                  \_bit_select: (ieee@std_logic_1164.or.l), line:519:27, endln:519:31
                   |vpiName:i
                   |vpiFullName:ieee@std_logic_1164.or.i
                   |vpiActual:
                   \_int_var: (ieee@std_logic_1164.or.i), line:518:9, endln:518:10
-                |vpiName:l
               |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.or.result), line:519:33, endln:519:39
                 |vpiParent:
@@ -16639,18 +16726,21 @@ design: (work@sv_top)
               |vpiActual:
               \_parameter: (ieee@std_logic_1164.or_table), line:116:12, endln:116:20
               |vpiIndex:
-              \_func_call: (l), line:531:27, endln:531:31
+              \_bit_select: (ieee@std_logic_1164.nor.l), line:531:27, endln:531:31
                 |vpiParent:
                 \_var_select: (ieee@std_logic_1164.nor.or_table), line:531:17, endln:531:40
-                |vpiArgument:
+                |vpiName:l
+                |vpiFullName:ieee@std_logic_1164.nor.l
+                |vpiActual:
+                \_io_decl: (l), line:527:19, endln:527:20
+                |vpiIndex:
                 \_ref_obj: (ieee@std_logic_1164.nor.i), line:531:29, endln:531:30
                   |vpiParent:
-                  \_func_call: (l), line:531:27, endln:531:31
+                  \_bit_select: (ieee@std_logic_1164.nor.l), line:531:27, endln:531:31
                   |vpiName:i
                   |vpiFullName:ieee@std_logic_1164.nor.i
                   |vpiActual:
                   \_int_var: (ieee@std_logic_1164.nor.i), line:530:9, endln:530:10
-                |vpiName:l
               |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.nor.result), line:531:33, endln:531:39
                 |vpiParent:
@@ -16949,18 +17039,21 @@ design: (work@sv_top)
               |vpiActual:
               \_parameter: (ieee@std_logic_1164.xor_table), line:132:12, endln:132:21
               |vpiIndex:
-              \_func_call: (l), line:543:28, endln:543:32
+              \_bit_select: (ieee@std_logic_1164.xor.l), line:543:28, endln:543:32
                 |vpiParent:
                 \_var_select: (ieee@std_logic_1164.xor.xor_table), line:543:17, endln:543:41
-                |vpiArgument:
+                |vpiName:l
+                |vpiFullName:ieee@std_logic_1164.xor.l
+                |vpiActual:
+                \_io_decl: (l), line:539:19, endln:539:20
+                |vpiIndex:
                 \_ref_obj: (ieee@std_logic_1164.xor.i), line:543:30, endln:543:31
                   |vpiParent:
-                  \_func_call: (l), line:543:28, endln:543:32
+                  \_bit_select: (ieee@std_logic_1164.xor.l), line:543:28, endln:543:32
                   |vpiName:i
                   |vpiFullName:ieee@std_logic_1164.xor.i
                   |vpiActual:
                   \_int_var: (ieee@std_logic_1164.xor.i), line:542:9, endln:542:10
-                |vpiName:l
               |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.xor.result), line:543:34, endln:543:40
                 |vpiParent:
@@ -17251,18 +17344,21 @@ design: (work@sv_top)
               |vpiActual:
               \_parameter: (ieee@std_logic_1164.xor_table), line:132:12, endln:132:21
               |vpiIndex:
-              \_func_call: (l), line:555:28, endln:555:32
+              \_bit_select: (ieee@std_logic_1164.xnor.l), line:555:28, endln:555:32
                 |vpiParent:
                 \_var_select: (ieee@std_logic_1164.xnor.xor_table), line:555:17, endln:555:41
-                |vpiArgument:
+                |vpiName:l
+                |vpiFullName:ieee@std_logic_1164.xnor.l
+                |vpiActual:
+                \_io_decl: (l), line:551:20, endln:551:21
+                |vpiIndex:
                 \_ref_obj: (ieee@std_logic_1164.xnor.i), line:555:30, endln:555:31
                   |vpiParent:
-                  \_func_call: (l), line:555:28, endln:555:32
+                  \_bit_select: (ieee@std_logic_1164.xnor.l), line:555:28, endln:555:32
                   |vpiName:i
                   |vpiFullName:ieee@std_logic_1164.xnor.i
                   |vpiActual:
                   \_int_var: (ieee@std_logic_1164.xnor.i), line:554:9, endln:554:10
-                |vpiName:l
               |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.xnor.result), line:555:34, endln:555:40
                 |vpiParent:
@@ -22459,18 +22555,21 @@ design: (work@sv_top)
               |vpiActual:
               \_parameter: (ieee@std_logic_1164.cvt_to_x01), line:653:12, endln:653:22
               |vpiIndex:
-              \_func_call: (sv), line:867:32, endln:867:37
+              \_bit_select: (ieee@std_logic_1164.to_x01.sv), line:867:32, endln:867:37
                 |vpiParent:
                 \_bit_select: (ieee@std_logic_1164.to_x01.cvt_to_x01), line:867:20, endln:867:38
-                |vpiArgument:
+                |vpiName:sv
+                |vpiFullName:ieee@std_logic_1164.to_x01.sv
+                |vpiActual:
+                \_parameter: (ieee@std_logic_1164.to_x01.sv), line:863:5, endln:863:62
+                |vpiIndex:
                 \_ref_obj: (ieee@std_logic_1164.to_x01.i), line:867:35, endln:867:36
                   |vpiParent:
-                  \_func_call: (sv), line:867:32, endln:867:37
+                  \_bit_select: (ieee@std_logic_1164.to_x01.sv), line:867:32, endln:867:37
                   |vpiName:i
                   |vpiFullName:ieee@std_logic_1164.to_x01.i
                   |vpiActual:
                   \_int_var: (ieee@std_logic_1164.to_x01.i), line:866:9, endln:866:10
-                |vpiName:sv
             |vpiLhs:
             \_bit_select: (ieee@std_logic_1164.to_x01.result), line:867:7, endln:867:16
               |vpiParent:
@@ -23280,18 +23379,21 @@ design: (work@sv_top)
               |vpiActual:
               \_parameter: (ieee@std_logic_1164.cvt_to_x01z), line:676:12, endln:676:23
               |vpiIndex:
-              \_func_call: (sv), line:905:33, endln:905:38
+              \_bit_select: (ieee@std_logic_1164.to_x01z.sv), line:905:33, endln:905:38
                 |vpiParent:
                 \_bit_select: (ieee@std_logic_1164.to_x01z.cvt_to_x01z), line:905:20, endln:905:39
-                |vpiArgument:
+                |vpiName:sv
+                |vpiFullName:ieee@std_logic_1164.to_x01z.sv
+                |vpiActual:
+                \_parameter: (ieee@std_logic_1164.to_x01z.sv), line:901:5, endln:901:62
+                |vpiIndex:
                 \_ref_obj: (ieee@std_logic_1164.to_x01z.i), line:905:36, endln:905:37
                   |vpiParent:
-                  \_func_call: (sv), line:905:33, endln:905:38
+                  \_bit_select: (ieee@std_logic_1164.to_x01z.sv), line:905:33, endln:905:38
                   |vpiName:i
                   |vpiFullName:ieee@std_logic_1164.to_x01z.i
                   |vpiActual:
                   \_int_var: (ieee@std_logic_1164.to_x01z.i), line:904:9, endln:904:10
-                |vpiName:sv
             |vpiLhs:
             \_bit_select: (ieee@std_logic_1164.to_x01z.result), line:905:7, endln:905:16
               |vpiParent:
@@ -24101,18 +24203,21 @@ design: (work@sv_top)
               |vpiActual:
               \_parameter: (ieee@std_logic_1164.cvt_to_ux01), line:699:12, endln:699:23
               |vpiIndex:
-              \_func_call: (sv), line:943:33, endln:943:38
+              \_bit_select: (ieee@std_logic_1164.to_ux01.sv), line:943:33, endln:943:38
                 |vpiParent:
                 \_bit_select: (ieee@std_logic_1164.to_ux01.cvt_to_ux01), line:943:20, endln:943:39
-                |vpiArgument:
+                |vpiName:sv
+                |vpiFullName:ieee@std_logic_1164.to_ux01.sv
+                |vpiActual:
+                \_parameter: (ieee@std_logic_1164.to_ux01.sv), line:939:5, endln:939:62
+                |vpiIndex:
                 \_ref_obj: (ieee@std_logic_1164.to_ux01.i), line:943:36, endln:943:37
                   |vpiParent:
-                  \_func_call: (sv), line:943:33, endln:943:38
+                  \_bit_select: (ieee@std_logic_1164.to_ux01.sv), line:943:33, endln:943:38
                   |vpiName:i
                   |vpiFullName:ieee@std_logic_1164.to_ux01.i
                   |vpiActual:
                   \_int_var: (ieee@std_logic_1164.to_ux01.i), line:942:9, endln:942:10
-                |vpiName:sv
             |vpiLhs:
             \_bit_select: (ieee@std_logic_1164.to_ux01.result), line:943:7, endln:943:16
               |vpiParent:
@@ -30470,18 +30575,21 @@ design: (work@sv_top)
           |vpiActual:
           \_io_decl: (l), line:1264:20, endln:1264:21
         |vpiArgument:
-        \_func_call: (mvl9_to_char), line:1267:14, endln:1267:33
+        \_bit_select: (ieee@std_logic_1164.write.mvl9_to_char), line:1267:14, endln:1267:33
           |vpiParent:
           \_task_call: (write), line:1267:5, endln:1267:53
-          |vpiArgument:
+          |vpiName:mvl9_to_char
+          |vpiFullName:ieee@std_logic_1164.write.mvl9_to_char
+          |vpiActual:
+          \_parameter: (ieee@std_logic_1164.mvl9_to_char), line:1097:12, endln:1097:24
+          |vpiIndex:
           \_ref_obj: (ieee@std_logic_1164.write.value), line:1267:27, endln:1267:32
             |vpiParent:
-            \_func_call: (mvl9_to_char), line:1267:14, endln:1267:33
+            \_bit_select: (ieee@std_logic_1164.write.mvl9_to_char), line:1267:14, endln:1267:33
             |vpiName:value
             |vpiFullName:ieee@std_logic_1164.write.value
             |vpiActual:
             \_io_decl: (value), line:1264:44, endln:1264:49
-          |vpiName:mvl9_to_char
         |vpiArgument:
         \_ref_obj: (ieee@std_logic_1164.write.justified), line:1267:35, endln:1267:44
           |vpiParent:
@@ -30738,18 +30846,21 @@ design: (work@sv_top)
               |vpiActual:
               \_parameter: (ieee@std_logic_1164.mvl9_to_char), line:1097:12, endln:1097:24
               |vpiIndex:
-              \_func_call: (m), line:1276:28, endln:1276:32
+              \_bit_select: (ieee@std_logic_1164.write.m), line:1276:28, endln:1276:32
                 |vpiParent:
                 \_bit_select: (ieee@std_logic_1164.write.mvl9_to_char), line:1276:15, endln:1276:33
-                |vpiArgument:
+                |vpiName:m
+                |vpiFullName:ieee@std_logic_1164.write.m
+                |vpiActual:
+                \_parameter: (ieee@std_logic_1164.write.m), line:1273:5, endln:1273:64
+                |vpiIndex:
                 \_ref_obj: (ieee@std_logic_1164.write.i), line:1276:30, endln:1276:31
                   |vpiParent:
-                  \_func_call: (m), line:1276:28, endln:1276:32
+                  \_bit_select: (ieee@std_logic_1164.write.m), line:1276:28, endln:1276:32
                   |vpiName:i
                   |vpiFullName:ieee@std_logic_1164.write.i
                   |vpiActual:
                   \_int_var: (ieee@std_logic_1164.write.i), line:1275:9, endln:1275:10
-                |vpiName:m
             |vpiLhs:
             \_bit_select: (ieee@std_logic_1164.write.s), line:1276:7, endln:1276:11
               |vpiParent:
@@ -41843,18 +41954,21 @@ design: (work@sv_top)
                   |vpiActual:
                   \_logic_var: (ieee@std_logic_1164.resolved.result), line:80:14, endln:80:20
                 |vpiIndex:
-                \_func_call: (s), line:89:44, endln:89:48
+                \_bit_select: (ieee@std_logic_1164.resolved.s), line:89:44, endln:89:48
                   |vpiParent:
                   \_var_select: (ieee@std_logic_1164.resolved.resolution_table), line:89:19, endln:89:49
-                  |vpiArgument:
+                  |vpiName:s
+                  |vpiFullName:ieee@std_logic_1164.resolved.s
+                  |vpiActual:
+                  \_io_decl: (s), line:79:22, endln:79:23
+                  |vpiIndex:
                   \_ref_obj: (ieee@std_logic_1164.resolved.i), line:89:46, endln:89:47
                     |vpiParent:
-                    \_func_call: (s), line:89:44, endln:89:48
+                    \_bit_select: (ieee@std_logic_1164.resolved.s), line:89:44, endln:89:48
                     |vpiName:i
                     |vpiFullName:ieee@std_logic_1164.resolved.i
                     |vpiActual:
                     \_int_var: (ieee@std_logic_1164.resolved.i), line:88:11, endln:88:12
-                  |vpiName:s
               |vpiLhs:
               \_ref_obj: (ieee@std_logic_1164.resolved.result), line:89:9, endln:89:15
                 |vpiParent:
@@ -42651,31 +42765,37 @@ design: (work@sv_top)
                 |vpiActual:
                 \_parameter: (ieee@std_logic_1164.and_table), line:100:12, endln:100:21
                 |vpiIndex:
-                \_func_call: (lv), line:208:33, endln:208:38
+                \_bit_select: (ieee@std_logic_1164.and.lv), line:208:33, endln:208:38
                   |vpiParent:
                   \_var_select: (ieee@std_logic_1164.and.and_table), line:208:22, endln:208:46
-                  |vpiArgument:
+                  |vpiName:lv
+                  |vpiFullName:ieee@std_logic_1164.and.lv
+                  |vpiActual:
+                  \_parameter: (ieee@std_logic_1164.and.lv), line:197:5, endln:197:62
+                  |vpiIndex:
                   \_ref_obj: (ieee@std_logic_1164.and.i), line:208:36, endln:208:37
                     |vpiParent:
-                    \_func_call: (lv), line:208:33, endln:208:38
+                    \_bit_select: (ieee@std_logic_1164.and.lv), line:208:33, endln:208:38
                     |vpiName:i
                     |vpiFullName:ieee@std_logic_1164.and.i
                     |vpiActual:
                     \_int_var: (ieee@std_logic_1164.and.i), line:207:11, endln:207:12
-                  |vpiName:lv
                 |vpiIndex:
-                \_func_call: (rv), line:208:40, endln:208:45
+                \_bit_select: (ieee@std_logic_1164.and.rv), line:208:40, endln:208:45
                   |vpiParent:
                   \_var_select: (ieee@std_logic_1164.and.and_table), line:208:22, endln:208:46
-                  |vpiArgument:
+                  |vpiName:rv
+                  |vpiFullName:ieee@std_logic_1164.and.rv
+                  |vpiActual:
+                  \_parameter: (ieee@std_logic_1164.and.rv), line:198:5, endln:198:62
+                  |vpiIndex:
                   \_ref_obj: (ieee@std_logic_1164.and.i), line:208:43, endln:208:44
                     |vpiParent:
-                    \_func_call: (rv), line:208:40, endln:208:45
+                    \_bit_select: (ieee@std_logic_1164.and.rv), line:208:40, endln:208:45
                     |vpiName:i
                     |vpiFullName:ieee@std_logic_1164.and.i
                     |vpiActual:
                     \_int_var: (ieee@std_logic_1164.and.i), line:207:11, endln:207:12
-                  |vpiName:rv
               |vpiLhs:
               \_bit_select: (ieee@std_logic_1164.and.result), line:208:9, endln:208:18
                 |vpiParent:
@@ -42985,31 +43105,37 @@ design: (work@sv_top)
                   |vpiActual:
                   \_parameter: (ieee@std_logic_1164.and_table), line:100:12, endln:100:21
                   |vpiIndex:
-                  \_func_call: (lv), line:228:43, endln:228:48
+                  \_bit_select: (ieee@std_logic_1164.nand.lv), line:228:43, endln:228:48
                     |vpiParent:
                     \_var_select: (ieee@std_logic_1164.nand.and_table), line:228:32, endln:228:56
-                    |vpiArgument:
+                    |vpiName:lv
+                    |vpiFullName:ieee@std_logic_1164.nand.lv
+                    |vpiActual:
+                    \_parameter: (ieee@std_logic_1164.nand.lv), line:217:5, endln:217:62
+                    |vpiIndex:
                     \_ref_obj: (ieee@std_logic_1164.nand.i), line:228:46, endln:228:47
                       |vpiParent:
-                      \_func_call: (lv), line:228:43, endln:228:48
+                      \_bit_select: (ieee@std_logic_1164.nand.lv), line:228:43, endln:228:48
                       |vpiName:i
                       |vpiFullName:ieee@std_logic_1164.nand.i
                       |vpiActual:
                       \_int_var: (ieee@std_logic_1164.nand.i), line:227:11, endln:227:12
-                    |vpiName:lv
                   |vpiIndex:
-                  \_func_call: (rv), line:228:50, endln:228:55
+                  \_bit_select: (ieee@std_logic_1164.nand.rv), line:228:50, endln:228:55
                     |vpiParent:
                     \_var_select: (ieee@std_logic_1164.nand.and_table), line:228:32, endln:228:56
-                    |vpiArgument:
+                    |vpiName:rv
+                    |vpiFullName:ieee@std_logic_1164.nand.rv
+                    |vpiActual:
+                    \_parameter: (ieee@std_logic_1164.nand.rv), line:218:5, endln:218:62
+                    |vpiIndex:
                     \_ref_obj: (ieee@std_logic_1164.nand.i), line:228:53, endln:228:54
                       |vpiParent:
-                      \_func_call: (rv), line:228:50, endln:228:55
+                      \_bit_select: (ieee@std_logic_1164.nand.rv), line:228:50, endln:228:55
                       |vpiName:i
                       |vpiFullName:ieee@std_logic_1164.nand.i
                       |vpiActual:
                       \_int_var: (ieee@std_logic_1164.nand.i), line:227:11, endln:227:12
-                    |vpiName:rv
               |vpiLhs:
               \_bit_select: (ieee@std_logic_1164.nand.result), line:228:9, endln:228:18
                 |vpiParent:
@@ -43311,31 +43437,37 @@ design: (work@sv_top)
                 |vpiActual:
                 \_parameter: (ieee@std_logic_1164.or_table), line:116:12, endln:116:20
                 |vpiIndex:
-                \_func_call: (lv), line:248:32, endln:248:37
+                \_bit_select: (ieee@std_logic_1164.or.lv), line:248:32, endln:248:37
                   |vpiParent:
                   \_var_select: (ieee@std_logic_1164.or.or_table), line:248:22, endln:248:45
-                  |vpiArgument:
+                  |vpiName:lv
+                  |vpiFullName:ieee@std_logic_1164.or.lv
+                  |vpiActual:
+                  \_parameter: (ieee@std_logic_1164.or.lv), line:237:5, endln:237:62
+                  |vpiIndex:
                   \_ref_obj: (ieee@std_logic_1164.or.i), line:248:35, endln:248:36
                     |vpiParent:
-                    \_func_call: (lv), line:248:32, endln:248:37
+                    \_bit_select: (ieee@std_logic_1164.or.lv), line:248:32, endln:248:37
                     |vpiName:i
                     |vpiFullName:ieee@std_logic_1164.or.i
                     |vpiActual:
                     \_int_var: (ieee@std_logic_1164.or.i), line:247:11, endln:247:12
-                  |vpiName:lv
                 |vpiIndex:
-                \_func_call: (rv), line:248:39, endln:248:44
+                \_bit_select: (ieee@std_logic_1164.or.rv), line:248:39, endln:248:44
                   |vpiParent:
                   \_var_select: (ieee@std_logic_1164.or.or_table), line:248:22, endln:248:45
-                  |vpiArgument:
+                  |vpiName:rv
+                  |vpiFullName:ieee@std_logic_1164.or.rv
+                  |vpiActual:
+                  \_parameter: (ieee@std_logic_1164.or.rv), line:238:5, endln:238:62
+                  |vpiIndex:
                   \_ref_obj: (ieee@std_logic_1164.or.i), line:248:42, endln:248:43
                     |vpiParent:
-                    \_func_call: (rv), line:248:39, endln:248:44
+                    \_bit_select: (ieee@std_logic_1164.or.rv), line:248:39, endln:248:44
                     |vpiName:i
                     |vpiFullName:ieee@std_logic_1164.or.i
                     |vpiActual:
                     \_int_var: (ieee@std_logic_1164.or.i), line:247:11, endln:247:12
-                  |vpiName:rv
               |vpiLhs:
               \_bit_select: (ieee@std_logic_1164.or.result), line:248:9, endln:248:18
                 |vpiParent:
@@ -43645,31 +43777,37 @@ design: (work@sv_top)
                   |vpiActual:
                   \_parameter: (ieee@std_logic_1164.or_table), line:116:12, endln:116:20
                   |vpiIndex:
-                  \_func_call: (lv), line:268:42, endln:268:47
+                  \_bit_select: (ieee@std_logic_1164.nor.lv), line:268:42, endln:268:47
                     |vpiParent:
                     \_var_select: (ieee@std_logic_1164.nor.or_table), line:268:32, endln:268:55
-                    |vpiArgument:
+                    |vpiName:lv
+                    |vpiFullName:ieee@std_logic_1164.nor.lv
+                    |vpiActual:
+                    \_parameter: (ieee@std_logic_1164.nor.lv), line:257:5, endln:257:62
+                    |vpiIndex:
                     \_ref_obj: (ieee@std_logic_1164.nor.i), line:268:45, endln:268:46
                       |vpiParent:
-                      \_func_call: (lv), line:268:42, endln:268:47
+                      \_bit_select: (ieee@std_logic_1164.nor.lv), line:268:42, endln:268:47
                       |vpiName:i
                       |vpiFullName:ieee@std_logic_1164.nor.i
                       |vpiActual:
                       \_int_var: (ieee@std_logic_1164.nor.i), line:267:11, endln:267:12
-                    |vpiName:lv
                   |vpiIndex:
-                  \_func_call: (rv), line:268:49, endln:268:54
+                  \_bit_select: (ieee@std_logic_1164.nor.rv), line:268:49, endln:268:54
                     |vpiParent:
                     \_var_select: (ieee@std_logic_1164.nor.or_table), line:268:32, endln:268:55
-                    |vpiArgument:
+                    |vpiName:rv
+                    |vpiFullName:ieee@std_logic_1164.nor.rv
+                    |vpiActual:
+                    \_parameter: (ieee@std_logic_1164.nor.rv), line:258:5, endln:258:62
+                    |vpiIndex:
                     \_ref_obj: (ieee@std_logic_1164.nor.i), line:268:52, endln:268:53
                       |vpiParent:
-                      \_func_call: (rv), line:268:49, endln:268:54
+                      \_bit_select: (ieee@std_logic_1164.nor.rv), line:268:49, endln:268:54
                       |vpiName:i
                       |vpiFullName:ieee@std_logic_1164.nor.i
                       |vpiActual:
                       \_int_var: (ieee@std_logic_1164.nor.i), line:267:11, endln:267:12
-                    |vpiName:rv
               |vpiLhs:
               \_bit_select: (ieee@std_logic_1164.nor.result), line:268:9, endln:268:18
                 |vpiParent:
@@ -43971,31 +44109,37 @@ design: (work@sv_top)
                 |vpiActual:
                 \_parameter: (ieee@std_logic_1164.xor_table), line:132:12, endln:132:21
                 |vpiIndex:
-                \_func_call: (lv), line:288:33, endln:288:38
+                \_bit_select: (ieee@std_logic_1164.xor.lv), line:288:33, endln:288:38
                   |vpiParent:
                   \_var_select: (ieee@std_logic_1164.xor.xor_table), line:288:22, endln:288:46
-                  |vpiArgument:
+                  |vpiName:lv
+                  |vpiFullName:ieee@std_logic_1164.xor.lv
+                  |vpiActual:
+                  \_parameter: (ieee@std_logic_1164.xor.lv), line:277:5, endln:277:62
+                  |vpiIndex:
                   \_ref_obj: (ieee@std_logic_1164.xor.i), line:288:36, endln:288:37
                     |vpiParent:
-                    \_func_call: (lv), line:288:33, endln:288:38
+                    \_bit_select: (ieee@std_logic_1164.xor.lv), line:288:33, endln:288:38
                     |vpiName:i
                     |vpiFullName:ieee@std_logic_1164.xor.i
                     |vpiActual:
                     \_int_var: (ieee@std_logic_1164.xor.i), line:287:11, endln:287:12
-                  |vpiName:lv
                 |vpiIndex:
-                \_func_call: (rv), line:288:40, endln:288:45
+                \_bit_select: (ieee@std_logic_1164.xor.rv), line:288:40, endln:288:45
                   |vpiParent:
                   \_var_select: (ieee@std_logic_1164.xor.xor_table), line:288:22, endln:288:46
-                  |vpiArgument:
+                  |vpiName:rv
+                  |vpiFullName:ieee@std_logic_1164.xor.rv
+                  |vpiActual:
+                  \_parameter: (ieee@std_logic_1164.xor.rv), line:278:5, endln:278:62
+                  |vpiIndex:
                   \_ref_obj: (ieee@std_logic_1164.xor.i), line:288:43, endln:288:44
                     |vpiParent:
-                    \_func_call: (rv), line:288:40, endln:288:45
+                    \_bit_select: (ieee@std_logic_1164.xor.rv), line:288:40, endln:288:45
                     |vpiName:i
                     |vpiFullName:ieee@std_logic_1164.xor.i
                     |vpiActual:
                     \_int_var: (ieee@std_logic_1164.xor.i), line:287:11, endln:287:12
-                  |vpiName:rv
               |vpiLhs:
               \_bit_select: (ieee@std_logic_1164.xor.result), line:288:9, endln:288:18
                 |vpiParent:
@@ -44305,31 +44449,37 @@ design: (work@sv_top)
                   |vpiActual:
                   \_parameter: (ieee@std_logic_1164.xor_table), line:132:12, endln:132:21
                   |vpiIndex:
-                  \_func_call: (lv), line:308:43, endln:308:48
+                  \_bit_select: (ieee@std_logic_1164.xnor.lv), line:308:43, endln:308:48
                     |vpiParent:
                     \_var_select: (ieee@std_logic_1164.xnor.xor_table), line:308:32, endln:308:56
-                    |vpiArgument:
+                    |vpiName:lv
+                    |vpiFullName:ieee@std_logic_1164.xnor.lv
+                    |vpiActual:
+                    \_parameter: (ieee@std_logic_1164.xnor.lv), line:297:5, endln:297:62
+                    |vpiIndex:
                     \_ref_obj: (ieee@std_logic_1164.xnor.i), line:308:46, endln:308:47
                       |vpiParent:
-                      \_func_call: (lv), line:308:43, endln:308:48
+                      \_bit_select: (ieee@std_logic_1164.xnor.lv), line:308:43, endln:308:48
                       |vpiName:i
                       |vpiFullName:ieee@std_logic_1164.xnor.i
                       |vpiActual:
                       \_int_var: (ieee@std_logic_1164.xnor.i), line:307:11, endln:307:12
-                    |vpiName:lv
                   |vpiIndex:
-                  \_func_call: (rv), line:308:50, endln:308:55
+                  \_bit_select: (ieee@std_logic_1164.xnor.rv), line:308:50, endln:308:55
                     |vpiParent:
                     \_var_select: (ieee@std_logic_1164.xnor.xor_table), line:308:32, endln:308:56
-                    |vpiArgument:
+                    |vpiName:rv
+                    |vpiFullName:ieee@std_logic_1164.xnor.rv
+                    |vpiActual:
+                    \_parameter: (ieee@std_logic_1164.xnor.rv), line:298:5, endln:298:62
+                    |vpiIndex:
                     \_ref_obj: (ieee@std_logic_1164.xnor.i), line:308:53, endln:308:54
                       |vpiParent:
-                      \_func_call: (rv), line:308:50, endln:308:55
+                      \_bit_select: (ieee@std_logic_1164.xnor.rv), line:308:50, endln:308:55
                       |vpiName:i
                       |vpiFullName:ieee@std_logic_1164.xnor.i
                       |vpiActual:
                       \_int_var: (ieee@std_logic_1164.xnor.i), line:307:11, endln:307:12
-                    |vpiName:rv
               |vpiLhs:
               \_bit_select: (ieee@std_logic_1164.xnor.result), line:308:9, endln:308:18
                 |vpiParent:
@@ -44543,18 +44693,21 @@ design: (work@sv_top)
             |vpiActual:
             \_parameter: (ieee@std_logic_1164.not_table), line:148:12, endln:148:21
             |vpiIndex:
-            \_func_call: (lv), line:321:30, endln:321:35
+            \_bit_select: (ieee@std_logic_1164.not.lv), line:321:30, endln:321:35
               |vpiParent:
               \_bit_select: (ieee@std_logic_1164.not.not_table), line:321:20, endln:321:36
-              |vpiArgument:
+              |vpiName:lv
+              |vpiFullName:ieee@std_logic_1164.not.lv
+              |vpiActual:
+              \_parameter: (ieee@std_logic_1164.not.lv), line:317:5, endln:317:62
+              |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.not.i), line:321:33, endln:321:34
                 |vpiParent:
-                \_func_call: (lv), line:321:30, endln:321:35
+                \_bit_select: (ieee@std_logic_1164.not.lv), line:321:30, endln:321:35
                 |vpiName:i
                 |vpiFullName:ieee@std_logic_1164.not.i
                 |vpiActual:
                 \_int_var: (ieee@std_logic_1164.not.i), line:320:9, endln:320:10
-              |vpiName:lv
           |vpiLhs:
           \_bit_select: (ieee@std_logic_1164.not.result), line:321:7, endln:321:16
             |vpiParent:
@@ -44780,18 +44933,21 @@ design: (work@sv_top)
             |vpiActual:
             \_parameter: (ieee@std_logic_1164.and_table), line:100:12, endln:100:21
             |vpiIndex:
-            \_func_call: (lv), line:336:31, endln:336:36
+            \_bit_select: (ieee@std_logic_1164.and.lv), line:336:31, endln:336:36
               |vpiParent:
               \_var_select: (ieee@std_logic_1164.and.and_table), line:336:20, endln:336:40
-              |vpiArgument:
+              |vpiName:lv
+              |vpiFullName:ieee@std_logic_1164.and.lv
+              |vpiActual:
+              \_parameter: (ieee@std_logic_1164.and.lv), line:332:5, endln:332:62
+              |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.and.i), line:336:34, endln:336:35
                 |vpiParent:
-                \_func_call: (lv), line:336:31, endln:336:36
+                \_bit_select: (ieee@std_logic_1164.and.lv), line:336:31, endln:336:36
                 |vpiName:i
                 |vpiFullName:ieee@std_logic_1164.and.i
                 |vpiActual:
                 \_int_var: (ieee@std_logic_1164.and.i), line:335:9, endln:335:10
-              |vpiName:lv
             |vpiIndex:
             \_ref_obj: (ieee@std_logic_1164.and.r), line:336:38, endln:336:39
               |vpiParent:
@@ -45029,18 +45185,21 @@ design: (work@sv_top)
               |vpiActual:
               \_io_decl: (l), line:341:19, endln:341:20
             |vpiIndex:
-            \_func_call: (rv), line:348:34, endln:348:39
+            \_bit_select: (ieee@std_logic_1164.and.rv), line:348:34, endln:348:39
               |vpiParent:
               \_var_select: (ieee@std_logic_1164.and.and_table), line:348:20, endln:348:40
-              |vpiArgument:
+              |vpiName:rv
+              |vpiFullName:ieee@std_logic_1164.and.rv
+              |vpiActual:
+              \_parameter: (ieee@std_logic_1164.and.rv), line:344:5, endln:344:62
+              |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.and.i), line:348:37, endln:348:38
                 |vpiParent:
-                \_func_call: (rv), line:348:34, endln:348:39
+                \_bit_select: (ieee@std_logic_1164.and.rv), line:348:34, endln:348:39
                 |vpiName:i
                 |vpiFullName:ieee@std_logic_1164.and.i
                 |vpiActual:
                 \_int_var: (ieee@std_logic_1164.and.i), line:347:9, endln:347:10
-              |vpiName:rv
           |vpiLhs:
           \_bit_select: (ieee@std_logic_1164.and.result), line:348:7, endln:348:16
             |vpiParent:
@@ -45270,18 +45429,21 @@ design: (work@sv_top)
               |vpiActual:
               \_parameter: (ieee@std_logic_1164.and_table), line:100:12, endln:100:21
               |vpiIndex:
-              \_func_call: (lv), line:363:41, endln:363:46
+              \_bit_select: (ieee@std_logic_1164.nand.lv), line:363:41, endln:363:46
                 |vpiParent:
                 \_var_select: (ieee@std_logic_1164.nand.and_table), line:363:30, endln:363:50
-                |vpiArgument:
+                |vpiName:lv
+                |vpiFullName:ieee@std_logic_1164.nand.lv
+                |vpiActual:
+                \_parameter: (ieee@std_logic_1164.nand.lv), line:359:5, endln:359:62
+                |vpiIndex:
                 \_ref_obj: (ieee@std_logic_1164.nand.i), line:363:44, endln:363:45
                   |vpiParent:
-                  \_func_call: (lv), line:363:41, endln:363:46
+                  \_bit_select: (ieee@std_logic_1164.nand.lv), line:363:41, endln:363:46
                   |vpiName:i
                   |vpiFullName:ieee@std_logic_1164.nand.i
                   |vpiActual:
                   \_int_var: (ieee@std_logic_1164.nand.i), line:362:9, endln:362:10
-                |vpiName:lv
               |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.nand.r), line:363:48, endln:363:49
                 |vpiParent:
@@ -45527,18 +45689,21 @@ design: (work@sv_top)
                 |vpiActual:
                 \_io_decl: (l), line:368:20, endln:368:21
               |vpiIndex:
-              \_func_call: (rv), line:375:44, endln:375:49
+              \_bit_select: (ieee@std_logic_1164.nand.rv), line:375:44, endln:375:49
                 |vpiParent:
                 \_var_select: (ieee@std_logic_1164.nand.and_table), line:375:30, endln:375:50
-                |vpiArgument:
+                |vpiName:rv
+                |vpiFullName:ieee@std_logic_1164.nand.rv
+                |vpiActual:
+                \_parameter: (ieee@std_logic_1164.nand.rv), line:371:5, endln:371:62
+                |vpiIndex:
                 \_ref_obj: (ieee@std_logic_1164.nand.i), line:375:47, endln:375:48
                   |vpiParent:
-                  \_func_call: (rv), line:375:44, endln:375:49
+                  \_bit_select: (ieee@std_logic_1164.nand.rv), line:375:44, endln:375:49
                   |vpiName:i
                   |vpiFullName:ieee@std_logic_1164.nand.i
                   |vpiActual:
                   \_int_var: (ieee@std_logic_1164.nand.i), line:374:9, endln:374:10
-                |vpiName:rv
           |vpiLhs:
           \_bit_select: (ieee@std_logic_1164.nand.result), line:375:7, endln:375:16
             |vpiParent:
@@ -45760,18 +45925,21 @@ design: (work@sv_top)
             |vpiActual:
             \_parameter: (ieee@std_logic_1164.or_table), line:116:12, endln:116:20
             |vpiIndex:
-            \_func_call: (lv), line:390:30, endln:390:35
+            \_bit_select: (ieee@std_logic_1164.or.lv), line:390:30, endln:390:35
               |vpiParent:
               \_var_select: (ieee@std_logic_1164.or.or_table), line:390:20, endln:390:39
-              |vpiArgument:
+              |vpiName:lv
+              |vpiFullName:ieee@std_logic_1164.or.lv
+              |vpiActual:
+              \_parameter: (ieee@std_logic_1164.or.lv), line:386:5, endln:386:62
+              |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.or.i), line:390:33, endln:390:34
                 |vpiParent:
-                \_func_call: (lv), line:390:30, endln:390:35
+                \_bit_select: (ieee@std_logic_1164.or.lv), line:390:30, endln:390:35
                 |vpiName:i
                 |vpiFullName:ieee@std_logic_1164.or.i
                 |vpiActual:
                 \_int_var: (ieee@std_logic_1164.or.i), line:389:9, endln:389:10
-              |vpiName:lv
             |vpiIndex:
             \_ref_obj: (ieee@std_logic_1164.or.r), line:390:37, endln:390:38
               |vpiParent:
@@ -46009,18 +46177,21 @@ design: (work@sv_top)
               |vpiActual:
               \_io_decl: (l), line:395:18, endln:395:19
             |vpiIndex:
-            \_func_call: (rv), line:402:33, endln:402:38
+            \_bit_select: (ieee@std_logic_1164.or.rv), line:402:33, endln:402:38
               |vpiParent:
               \_var_select: (ieee@std_logic_1164.or.or_table), line:402:20, endln:402:39
-              |vpiArgument:
+              |vpiName:rv
+              |vpiFullName:ieee@std_logic_1164.or.rv
+              |vpiActual:
+              \_parameter: (ieee@std_logic_1164.or.rv), line:398:5, endln:398:62
+              |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.or.i), line:402:36, endln:402:37
                 |vpiParent:
-                \_func_call: (rv), line:402:33, endln:402:38
+                \_bit_select: (ieee@std_logic_1164.or.rv), line:402:33, endln:402:38
                 |vpiName:i
                 |vpiFullName:ieee@std_logic_1164.or.i
                 |vpiActual:
                 \_int_var: (ieee@std_logic_1164.or.i), line:401:9, endln:401:10
-              |vpiName:rv
           |vpiLhs:
           \_bit_select: (ieee@std_logic_1164.or.result), line:402:7, endln:402:16
             |vpiParent:
@@ -46250,18 +46421,21 @@ design: (work@sv_top)
               |vpiActual:
               \_parameter: (ieee@std_logic_1164.or_table), line:116:12, endln:116:20
               |vpiIndex:
-              \_func_call: (lv), line:417:40, endln:417:45
+              \_bit_select: (ieee@std_logic_1164.nor.lv), line:417:40, endln:417:45
                 |vpiParent:
                 \_var_select: (ieee@std_logic_1164.nor.or_table), line:417:30, endln:417:49
-                |vpiArgument:
+                |vpiName:lv
+                |vpiFullName:ieee@std_logic_1164.nor.lv
+                |vpiActual:
+                \_parameter: (ieee@std_logic_1164.nor.lv), line:413:5, endln:413:62
+                |vpiIndex:
                 \_ref_obj: (ieee@std_logic_1164.nor.i), line:417:43, endln:417:44
                   |vpiParent:
-                  \_func_call: (lv), line:417:40, endln:417:45
+                  \_bit_select: (ieee@std_logic_1164.nor.lv), line:417:40, endln:417:45
                   |vpiName:i
                   |vpiFullName:ieee@std_logic_1164.nor.i
                   |vpiActual:
                   \_int_var: (ieee@std_logic_1164.nor.i), line:416:9, endln:416:10
-                |vpiName:lv
               |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.nor.r), line:417:47, endln:417:48
                 |vpiParent:
@@ -46507,18 +46681,21 @@ design: (work@sv_top)
                 |vpiActual:
                 \_io_decl: (l), line:422:19, endln:422:20
               |vpiIndex:
-              \_func_call: (rv), line:429:43, endln:429:48
+              \_bit_select: (ieee@std_logic_1164.nor.rv), line:429:43, endln:429:48
                 |vpiParent:
                 \_var_select: (ieee@std_logic_1164.nor.or_table), line:429:30, endln:429:49
-                |vpiArgument:
+                |vpiName:rv
+                |vpiFullName:ieee@std_logic_1164.nor.rv
+                |vpiActual:
+                \_parameter: (ieee@std_logic_1164.nor.rv), line:425:5, endln:425:62
+                |vpiIndex:
                 \_ref_obj: (ieee@std_logic_1164.nor.i), line:429:46, endln:429:47
                   |vpiParent:
-                  \_func_call: (rv), line:429:43, endln:429:48
+                  \_bit_select: (ieee@std_logic_1164.nor.rv), line:429:43, endln:429:48
                   |vpiName:i
                   |vpiFullName:ieee@std_logic_1164.nor.i
                   |vpiActual:
                   \_int_var: (ieee@std_logic_1164.nor.i), line:428:9, endln:428:10
-                |vpiName:rv
           |vpiLhs:
           \_bit_select: (ieee@std_logic_1164.nor.result), line:429:7, endln:429:16
             |vpiParent:
@@ -46740,18 +46917,21 @@ design: (work@sv_top)
             |vpiActual:
             \_parameter: (ieee@std_logic_1164.xor_table), line:132:12, endln:132:21
             |vpiIndex:
-            \_func_call: (lv), line:444:31, endln:444:36
+            \_bit_select: (ieee@std_logic_1164.xor.lv), line:444:31, endln:444:36
               |vpiParent:
               \_var_select: (ieee@std_logic_1164.xor.xor_table), line:444:20, endln:444:40
-              |vpiArgument:
+              |vpiName:lv
+              |vpiFullName:ieee@std_logic_1164.xor.lv
+              |vpiActual:
+              \_parameter: (ieee@std_logic_1164.xor.lv), line:440:5, endln:440:62
+              |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.xor.i), line:444:34, endln:444:35
                 |vpiParent:
-                \_func_call: (lv), line:444:31, endln:444:36
+                \_bit_select: (ieee@std_logic_1164.xor.lv), line:444:31, endln:444:36
                 |vpiName:i
                 |vpiFullName:ieee@std_logic_1164.xor.i
                 |vpiActual:
                 \_int_var: (ieee@std_logic_1164.xor.i), line:443:9, endln:443:10
-              |vpiName:lv
             |vpiIndex:
             \_ref_obj: (ieee@std_logic_1164.xor.r), line:444:38, endln:444:39
               |vpiParent:
@@ -46989,18 +47169,21 @@ design: (work@sv_top)
               |vpiActual:
               \_io_decl: (l), line:449:19, endln:449:20
             |vpiIndex:
-            \_func_call: (rv), line:456:34, endln:456:39
+            \_bit_select: (ieee@std_logic_1164.xor.rv), line:456:34, endln:456:39
               |vpiParent:
               \_var_select: (ieee@std_logic_1164.xor.xor_table), line:456:20, endln:456:40
-              |vpiArgument:
+              |vpiName:rv
+              |vpiFullName:ieee@std_logic_1164.xor.rv
+              |vpiActual:
+              \_parameter: (ieee@std_logic_1164.xor.rv), line:452:5, endln:452:62
+              |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.xor.i), line:456:37, endln:456:38
                 |vpiParent:
-                \_func_call: (rv), line:456:34, endln:456:39
+                \_bit_select: (ieee@std_logic_1164.xor.rv), line:456:34, endln:456:39
                 |vpiName:i
                 |vpiFullName:ieee@std_logic_1164.xor.i
                 |vpiActual:
                 \_int_var: (ieee@std_logic_1164.xor.i), line:455:9, endln:455:10
-              |vpiName:rv
           |vpiLhs:
           \_bit_select: (ieee@std_logic_1164.xor.result), line:456:7, endln:456:16
             |vpiParent:
@@ -47230,18 +47413,21 @@ design: (work@sv_top)
               |vpiActual:
               \_parameter: (ieee@std_logic_1164.xor_table), line:132:12, endln:132:21
               |vpiIndex:
-              \_func_call: (lv), line:471:41, endln:471:46
+              \_bit_select: (ieee@std_logic_1164.xnor.lv), line:471:41, endln:471:46
                 |vpiParent:
                 \_var_select: (ieee@std_logic_1164.xnor.xor_table), line:471:30, endln:471:50
-                |vpiArgument:
+                |vpiName:lv
+                |vpiFullName:ieee@std_logic_1164.xnor.lv
+                |vpiActual:
+                \_parameter: (ieee@std_logic_1164.xnor.lv), line:467:5, endln:467:62
+                |vpiIndex:
                 \_ref_obj: (ieee@std_logic_1164.xnor.i), line:471:44, endln:471:45
                   |vpiParent:
-                  \_func_call: (lv), line:471:41, endln:471:46
+                  \_bit_select: (ieee@std_logic_1164.xnor.lv), line:471:41, endln:471:46
                   |vpiName:i
                   |vpiFullName:ieee@std_logic_1164.xnor.i
                   |vpiActual:
                   \_int_var: (ieee@std_logic_1164.xnor.i), line:470:9, endln:470:10
-                |vpiName:lv
               |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.xnor.r), line:471:48, endln:471:49
                 |vpiParent:
@@ -47487,18 +47673,21 @@ design: (work@sv_top)
                 |vpiActual:
                 \_io_decl: (l), line:476:20, endln:476:21
               |vpiIndex:
-              \_func_call: (rv), line:483:44, endln:483:49
+              \_bit_select: (ieee@std_logic_1164.xnor.rv), line:483:44, endln:483:49
                 |vpiParent:
                 \_var_select: (ieee@std_logic_1164.xnor.xor_table), line:483:30, endln:483:50
-                |vpiArgument:
+                |vpiName:rv
+                |vpiFullName:ieee@std_logic_1164.xnor.rv
+                |vpiActual:
+                \_parameter: (ieee@std_logic_1164.xnor.rv), line:479:5, endln:479:62
+                |vpiIndex:
                 \_ref_obj: (ieee@std_logic_1164.xnor.i), line:483:47, endln:483:48
                   |vpiParent:
-                  \_func_call: (rv), line:483:44, endln:483:49
+                  \_bit_select: (ieee@std_logic_1164.xnor.rv), line:483:44, endln:483:49
                   |vpiName:i
                   |vpiFullName:ieee@std_logic_1164.xnor.i
                   |vpiActual:
                   \_int_var: (ieee@std_logic_1164.xnor.i), line:482:9, endln:482:10
-                |vpiName:rv
           |vpiLhs:
           \_bit_select: (ieee@std_logic_1164.xnor.result), line:483:7, endln:483:16
             |vpiParent:
@@ -47751,18 +47940,21 @@ design: (work@sv_top)
             |vpiActual:
             \_parameter: (ieee@std_logic_1164.and_table), line:100:12, endln:100:21
             |vpiIndex:
-            \_func_call: (l), line:495:28, endln:495:32
+            \_bit_select: (ieee@std_logic_1164.and.l), line:495:28, endln:495:32
               |vpiParent:
               \_var_select: (ieee@std_logic_1164.and.and_table), line:495:17, endln:495:41
-              |vpiArgument:
+              |vpiName:l
+              |vpiFullName:ieee@std_logic_1164.and.l
+              |vpiActual:
+              \_io_decl: (l), line:491:19, endln:491:20
+              |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.and.i), line:495:30, endln:495:31
                 |vpiParent:
-                \_func_call: (l), line:495:28, endln:495:32
+                \_bit_select: (ieee@std_logic_1164.and.l), line:495:28, endln:495:32
                 |vpiName:i
                 |vpiFullName:ieee@std_logic_1164.and.i
                 |vpiActual:
                 \_int_var: (ieee@std_logic_1164.and.i), line:494:9, endln:494:10
-              |vpiName:l
             |vpiIndex:
             \_ref_obj: (ieee@std_logic_1164.and.result), line:495:34, endln:495:40
               |vpiParent:
@@ -48020,18 +48212,21 @@ design: (work@sv_top)
             |vpiActual:
             \_parameter: (ieee@std_logic_1164.and_table), line:100:12, endln:100:21
             |vpiIndex:
-            \_func_call: (l), line:507:28, endln:507:32
+            \_bit_select: (ieee@std_logic_1164.nand.l), line:507:28, endln:507:32
               |vpiParent:
               \_var_select: (ieee@std_logic_1164.nand.and_table), line:507:17, endln:507:41
-              |vpiArgument:
+              |vpiName:l
+              |vpiFullName:ieee@std_logic_1164.nand.l
+              |vpiActual:
+              \_io_decl: (l), line:503:20, endln:503:21
+              |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.nand.i), line:507:30, endln:507:31
                 |vpiParent:
-                \_func_call: (l), line:507:28, endln:507:32
+                \_bit_select: (ieee@std_logic_1164.nand.l), line:507:28, endln:507:32
                 |vpiName:i
                 |vpiFullName:ieee@std_logic_1164.nand.i
                 |vpiActual:
                 \_int_var: (ieee@std_logic_1164.nand.i), line:506:9, endln:506:10
-              |vpiName:l
             |vpiIndex:
             \_ref_obj: (ieee@std_logic_1164.nand.result), line:507:34, endln:507:40
               |vpiParent:
@@ -48297,18 +48492,21 @@ design: (work@sv_top)
             |vpiActual:
             \_parameter: (ieee@std_logic_1164.or_table), line:116:12, endln:116:20
             |vpiIndex:
-            \_func_call: (l), line:519:27, endln:519:31
+            \_bit_select: (ieee@std_logic_1164.or.l), line:519:27, endln:519:31
               |vpiParent:
               \_var_select: (ieee@std_logic_1164.or.or_table), line:519:17, endln:519:40
-              |vpiArgument:
+              |vpiName:l
+              |vpiFullName:ieee@std_logic_1164.or.l
+              |vpiActual:
+              \_io_decl: (l), line:515:18, endln:515:19
+              |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.or.i), line:519:29, endln:519:30
                 |vpiParent:
-                \_func_call: (l), line:519:27, endln:519:31
+                \_bit_select: (ieee@std_logic_1164.or.l), line:519:27, endln:519:31
                 |vpiName:i
                 |vpiFullName:ieee@std_logic_1164.or.i
                 |vpiActual:
                 \_int_var: (ieee@std_logic_1164.or.i), line:518:9, endln:518:10
-              |vpiName:l
             |vpiIndex:
             \_ref_obj: (ieee@std_logic_1164.or.result), line:519:33, endln:519:39
               |vpiParent:
@@ -48566,18 +48764,21 @@ design: (work@sv_top)
             |vpiActual:
             \_parameter: (ieee@std_logic_1164.or_table), line:116:12, endln:116:20
             |vpiIndex:
-            \_func_call: (l), line:531:27, endln:531:31
+            \_bit_select: (ieee@std_logic_1164.nor.l), line:531:27, endln:531:31
               |vpiParent:
               \_var_select: (ieee@std_logic_1164.nor.or_table), line:531:17, endln:531:40
-              |vpiArgument:
+              |vpiName:l
+              |vpiFullName:ieee@std_logic_1164.nor.l
+              |vpiActual:
+              \_io_decl: (l), line:527:19, endln:527:20
+              |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.nor.i), line:531:29, endln:531:30
                 |vpiParent:
-                \_func_call: (l), line:531:27, endln:531:31
+                \_bit_select: (ieee@std_logic_1164.nor.l), line:531:27, endln:531:31
                 |vpiName:i
                 |vpiFullName:ieee@std_logic_1164.nor.i
                 |vpiActual:
                 \_int_var: (ieee@std_logic_1164.nor.i), line:530:9, endln:530:10
-              |vpiName:l
             |vpiIndex:
             \_ref_obj: (ieee@std_logic_1164.nor.result), line:531:33, endln:531:39
               |vpiParent:
@@ -48843,18 +49044,21 @@ design: (work@sv_top)
             |vpiActual:
             \_parameter: (ieee@std_logic_1164.xor_table), line:132:12, endln:132:21
             |vpiIndex:
-            \_func_call: (l), line:543:28, endln:543:32
+            \_bit_select: (ieee@std_logic_1164.xor.l), line:543:28, endln:543:32
               |vpiParent:
               \_var_select: (ieee@std_logic_1164.xor.xor_table), line:543:17, endln:543:41
-              |vpiArgument:
+              |vpiName:l
+              |vpiFullName:ieee@std_logic_1164.xor.l
+              |vpiActual:
+              \_io_decl: (l), line:539:19, endln:539:20
+              |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.xor.i), line:543:30, endln:543:31
                 |vpiParent:
-                \_func_call: (l), line:543:28, endln:543:32
+                \_bit_select: (ieee@std_logic_1164.xor.l), line:543:28, endln:543:32
                 |vpiName:i
                 |vpiFullName:ieee@std_logic_1164.xor.i
                 |vpiActual:
                 \_int_var: (ieee@std_logic_1164.xor.i), line:542:9, endln:542:10
-              |vpiName:l
             |vpiIndex:
             \_ref_obj: (ieee@std_logic_1164.xor.result), line:543:34, endln:543:40
               |vpiParent:
@@ -49112,18 +49316,21 @@ design: (work@sv_top)
             |vpiActual:
             \_parameter: (ieee@std_logic_1164.xor_table), line:132:12, endln:132:21
             |vpiIndex:
-            \_func_call: (l), line:555:28, endln:555:32
+            \_bit_select: (ieee@std_logic_1164.xnor.l), line:555:28, endln:555:32
               |vpiParent:
               \_var_select: (ieee@std_logic_1164.xnor.xor_table), line:555:17, endln:555:41
-              |vpiArgument:
+              |vpiName:l
+              |vpiFullName:ieee@std_logic_1164.xnor.l
+              |vpiActual:
+              \_io_decl: (l), line:551:20, endln:551:21
+              |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.xnor.i), line:555:30, endln:555:31
                 |vpiParent:
-                \_func_call: (l), line:555:28, endln:555:32
+                \_bit_select: (ieee@std_logic_1164.xnor.l), line:555:28, endln:555:32
                 |vpiName:i
                 |vpiFullName:ieee@std_logic_1164.xnor.i
                 |vpiActual:
                 \_int_var: (ieee@std_logic_1164.xnor.i), line:554:9, endln:554:10
-              |vpiName:l
             |vpiIndex:
             \_ref_obj: (ieee@std_logic_1164.xnor.result), line:555:34, endln:555:40
               |vpiParent:
@@ -53029,18 +53236,21 @@ design: (work@sv_top)
             |vpiActual:
             \_parameter: (ieee@std_logic_1164.cvt_to_x01), line:653:12, endln:653:22
             |vpiIndex:
-            \_func_call: (sv), line:867:32, endln:867:37
+            \_bit_select: (ieee@std_logic_1164.to_x01.sv), line:867:32, endln:867:37
               |vpiParent:
               \_bit_select: (ieee@std_logic_1164.to_x01.cvt_to_x01), line:867:20, endln:867:38
-              |vpiArgument:
+              |vpiName:sv
+              |vpiFullName:ieee@std_logic_1164.to_x01.sv
+              |vpiActual:
+              \_parameter: (ieee@std_logic_1164.to_x01.sv), line:863:5, endln:863:62
+              |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.to_x01.i), line:867:35, endln:867:36
                 |vpiParent:
-                \_func_call: (sv), line:867:32, endln:867:37
+                \_bit_select: (ieee@std_logic_1164.to_x01.sv), line:867:32, endln:867:37
                 |vpiName:i
                 |vpiFullName:ieee@std_logic_1164.to_x01.i
                 |vpiActual:
                 \_int_var: (ieee@std_logic_1164.to_x01.i), line:866:9, endln:866:10
-              |vpiName:sv
           |vpiLhs:
           \_bit_select: (ieee@std_logic_1164.to_x01.result), line:867:7, endln:867:16
             |vpiParent:
@@ -53636,18 +53846,21 @@ design: (work@sv_top)
             |vpiActual:
             \_parameter: (ieee@std_logic_1164.cvt_to_x01z), line:676:12, endln:676:23
             |vpiIndex:
-            \_func_call: (sv), line:905:33, endln:905:38
+            \_bit_select: (ieee@std_logic_1164.to_x01z.sv), line:905:33, endln:905:38
               |vpiParent:
               \_bit_select: (ieee@std_logic_1164.to_x01z.cvt_to_x01z), line:905:20, endln:905:39
-              |vpiArgument:
+              |vpiName:sv
+              |vpiFullName:ieee@std_logic_1164.to_x01z.sv
+              |vpiActual:
+              \_parameter: (ieee@std_logic_1164.to_x01z.sv), line:901:5, endln:901:62
+              |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.to_x01z.i), line:905:36, endln:905:37
                 |vpiParent:
-                \_func_call: (sv), line:905:33, endln:905:38
+                \_bit_select: (ieee@std_logic_1164.to_x01z.sv), line:905:33, endln:905:38
                 |vpiName:i
                 |vpiFullName:ieee@std_logic_1164.to_x01z.i
                 |vpiActual:
                 \_int_var: (ieee@std_logic_1164.to_x01z.i), line:904:9, endln:904:10
-              |vpiName:sv
           |vpiLhs:
           \_bit_select: (ieee@std_logic_1164.to_x01z.result), line:905:7, endln:905:16
             |vpiParent:
@@ -54243,18 +54456,21 @@ design: (work@sv_top)
             |vpiActual:
             \_parameter: (ieee@std_logic_1164.cvt_to_ux01), line:699:12, endln:699:23
             |vpiIndex:
-            \_func_call: (sv), line:943:33, endln:943:38
+            \_bit_select: (ieee@std_logic_1164.to_ux01.sv), line:943:33, endln:943:38
               |vpiParent:
               \_bit_select: (ieee@std_logic_1164.to_ux01.cvt_to_ux01), line:943:20, endln:943:39
-              |vpiArgument:
+              |vpiName:sv
+              |vpiFullName:ieee@std_logic_1164.to_ux01.sv
+              |vpiActual:
+              \_parameter: (ieee@std_logic_1164.to_ux01.sv), line:939:5, endln:939:62
+              |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.to_ux01.i), line:943:36, endln:943:37
                 |vpiParent:
-                \_func_call: (sv), line:943:33, endln:943:38
+                \_bit_select: (ieee@std_logic_1164.to_ux01.sv), line:943:33, endln:943:38
                 |vpiName:i
                 |vpiFullName:ieee@std_logic_1164.to_ux01.i
                 |vpiActual:
                 \_int_var: (ieee@std_logic_1164.to_ux01.i), line:942:9, endln:942:10
-              |vpiName:sv
           |vpiLhs:
           \_bit_select: (ieee@std_logic_1164.to_ux01.result), line:943:7, endln:943:16
             |vpiParent:
@@ -59409,18 +59625,21 @@ design: (work@sv_top)
             |vpiActual:
             \_parameter: (ieee@std_logic_1164.mvl9_to_char), line:1097:12, endln:1097:24
             |vpiIndex:
-            \_func_call: (m), line:1276:28, endln:1276:32
+            \_bit_select: (ieee@std_logic_1164.write.m), line:1276:28, endln:1276:32
               |vpiParent:
               \_bit_select: (ieee@std_logic_1164.write.mvl9_to_char), line:1276:15, endln:1276:33
-              |vpiArgument:
+              |vpiName:m
+              |vpiFullName:ieee@std_logic_1164.write.m
+              |vpiActual:
+              \_parameter: (ieee@std_logic_1164.write.m), line:1273:5, endln:1273:64
+              |vpiIndex:
               \_ref_obj: (ieee@std_logic_1164.write.i), line:1276:30, endln:1276:31
                 |vpiParent:
-                \_func_call: (m), line:1276:28, endln:1276:32
+                \_bit_select: (ieee@std_logic_1164.write.m), line:1276:28, endln:1276:32
                 |vpiName:i
                 |vpiFullName:ieee@std_logic_1164.write.i
                 |vpiActual:
                 \_int_var: (ieee@std_logic_1164.write.i), line:1275:9, endln:1275:10
-              |vpiName:m
           |vpiLhs:
           \_bit_select: (ieee@std_logic_1164.write.s), line:1276:7, endln:1276:11
             |vpiParent:
@@ -59581,18 +59800,21 @@ design: (work@sv_top)
         |vpiActual:
         \_io_decl: (l), line:1264:20, endln:1264:21
       |vpiArgument:
-      \_func_call: (mvl9_to_char), line:1267:14, endln:1267:33
+      \_bit_select: (ieee@std_logic_1164.write.mvl9_to_char), line:1267:14, endln:1267:33
         |vpiParent:
         \_task_call: (write), line:1267:5, endln:1267:53
-        |vpiArgument:
+        |vpiName:mvl9_to_char
+        |vpiFullName:ieee@std_logic_1164.write.mvl9_to_char
+        |vpiActual:
+        \_parameter: (ieee@std_logic_1164.mvl9_to_char), line:1097:12, endln:1097:24
+        |vpiIndex:
         \_ref_obj: (ieee@std_logic_1164.write.value), line:1267:27, endln:1267:32
           |vpiParent:
-          \_func_call: (mvl9_to_char), line:1267:14, endln:1267:33
+          \_bit_select: (ieee@std_logic_1164.write.mvl9_to_char), line:1267:14, endln:1267:33
           |vpiName:value
           |vpiFullName:ieee@std_logic_1164.write.value
           |vpiActual:
           \_io_decl: (value), line:1264:44, endln:1264:49
-        |vpiName:mvl9_to_char
       |vpiArgument:
       \_ref_obj: (ieee@std_logic_1164.write.justified), line:1267:35, endln:1267:44
         |vpiParent:
