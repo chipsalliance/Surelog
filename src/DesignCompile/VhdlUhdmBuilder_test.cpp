@@ -7508,6 +7508,91 @@ end architecture;
   }
 }
 
+// The definition of an architecture that only a block configuration nested
+// in a component configuration configures is under that configuration's
+// bindings: its component instance is no unit nothing defines (Vests
+// tc846).  An instance elaborated outside the configuration keeps the
+// default binding.
+TEST(VhdlUhdmBuilder, NestedConfigurationBindsTheDefinition) {
+  constexpr std::string_view kMid = R"(
+entity leaf_b is port (i : in bit; o : out bit); end entity;
+architecture rtl of leaf_b is begin o <= not i; end architecture;
+entity mid is port (i : in bit; o : out bit); end entity;
+architecture rtl of mid is
+  component leaf is port (i : in bit; o : out bit); end component;
+begin
+  u : leaf port map (i => i, o => o);
+end architecture;
+)";
+  constexpr std::string_view kConfig = R"(
+configuration cfg of top is
+  for rtl
+    for m1 : mid
+      use entity work.mid(rtl);
+      for rtl
+        for u : leaf
+          use entity work.leaf_b(rtl);
+        end for;
+      end for;
+    end for;
+  end for;
+end configuration;
+)";
+  VhdlDesign d(std::vector<std::string_view>{kMid, R"(
+entity top is port (i : in bit; o : out bit); end entity;
+architecture rtl of top is
+  component mid is port (i : in bit; o : out bit); end component;
+begin
+  m1 : mid port map (i => i, o => o);
+end architecture;
+)",
+                                             kConfig});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  EXPECT_TRUE(d.reports(ErrorDefinition::ELAB_NO_MODULE_DEFINITION).empty());
+  const module_inst* def =
+      findNamed<module_inst>(d.get()->AllModules(), "work@mid");
+  ASSERT_NE(def, nullptr);
+  const ref_module* du = findNamed<ref_module>(def->Ref_modules(), "u");
+  ASSERT_NE(du, nullptr);
+  EXPECT_EQ(du->VpiDefName(), "work@leaf_b");
+  const module_inst* top =
+      findNamed<module_inst>(d.get()->TopModules(), "work@top");
+  ASSERT_NE(top, nullptr);
+  const module_inst* m1 = findNamed<module_inst>(top->Modules(), "m1");
+  ASSERT_NE(m1, nullptr);
+  const module_inst* u = findNamed<module_inst>(m1->Modules(), "u");
+  ASSERT_NE(u, nullptr);
+  EXPECT_EQ(u->VpiDefName(), "work@leaf_b");
+
+  VhdlDesign g(std::vector<std::string_view>{kMid, R"(
+entity leaf is port (i : in bit; o : out bit); end entity;
+architecture rtl of leaf is begin o <= i; end architecture;
+entity top is port (i : in bit; o1, o2 : out bit); end entity;
+architecture rtl of top is
+  component mid is port (i : in bit; o : out bit); end component;
+begin
+  m1 : mid port map (i => i, o => o1);
+  m2 : entity work.mid(rtl) port map (i => i, o => o2);
+end architecture;
+)",
+                                             kConfig});
+  ASSERT_NE(g.get(), nullptr);
+  EXPECT_EQ(g.errors(), 0u);
+  const module_inst* gt =
+      findNamed<module_inst>(g.get()->TopModules(), "work@top");
+  ASSERT_NE(gt, nullptr);
+  const char* const expected[][2] = {{"m1", "work@leaf_b"},
+                                     {"m2", "work@leaf"}};
+  for (const auto& [inst, unit] : expected) {
+    const module_inst* mi = findNamed<module_inst>(gt->Modules(), inst);
+    ASSERT_NE(mi, nullptr) << inst;
+    const module_inst* gu = findNamed<module_inst>(mi->Modules(), "u");
+    ASSERT_NE(gu, nullptr) << inst;
+    EXPECT_EQ(gu->VpiDefName(), unit) << inst;
+  }
+}
+
 // alias c_a is c;  an instance of the alias is one of the component: bound
 // by default to the entity of the component's name, and by a configuration
 // specification of either name (NVC elab/comp).
