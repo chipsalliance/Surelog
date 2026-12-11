@@ -2160,11 +2160,9 @@ Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1425.vhd -l issue1425.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/issue1425.vhd:65:9: Unsupported statement "block(current_test=test1)isbeginstimulus1:processbegintes...".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/lower/issue1425.vhd:93:9: Unsupported statement "block(current_test=test2)isbeginstimulus2:processbegintes...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd lower -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue149.vhd -l issue149.vhd.log
@@ -3196,11 +3194,12 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm group
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm guarded.vhd -l guarded.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/guarded.vhd:11:8: Unsupported statement "block(b='1')isbeginx<=guardedy;withbselectz<=guardedqwhen...".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/guarded.vhd:7:4: Unsupported statement "x<=guardedy;".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/guarded.vhd:9:4: Unsupported statement "withbselectz<=guardedqwhenothers;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/guarded.vhd:25:8: Unsupported statement "disconnectq:bitafter0ns;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 3
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm hang.vhd -l hang.vhd.log
@@ -5872,18 +5871,16 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm seq.vhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm signal.vhd -l signal.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:46:8: Unsupported statement "block(true)isbeginguard<=false;endblock;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:57:8: Unsupported statement "block(v)isbeginendblock;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:77:8: Unsupported statement "disconnects:rbitafter1ns;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:78:8: Unsupported statement "disconnect'x':characterafter1ns;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:79:8: Unsupported statement "disconnectv:bit_vectorafter1ns;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:80:8: Unsupported statement "disconnects:bit_vectorafter2ns;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:81:8: Unsupported statement "disconnects:rbitafters;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:83:8: Unsupported statement "disconnects:rbitafteri*ns;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:103:9: Unsupported statement "block(true)isfunctionresolved(x:bit_vector)returnbit;subt...".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:111:8: Unsupported statement "withtselects<=guarded'1'when'0','0'whenothers;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 9
+[  ERROR] : 7
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm spec1.vhd -l spec1.vhd.log
@@ -6184,10 +6181,9 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm grlib1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm guard.vhd -l guard.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/simp/guard.vhd:9:8: Unsupported statement "block(value<10)isbeginp1:output<=guardedvalue*2;p2:withou...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ieee1.vhd -l ieee1.vhd.log
@@ -6510,6 +6506,6 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm table.
 Processed 924 tests.
 [  FATAL] : 0
 [ SYNTAX] : 289
-[  ERROR] : 676
+[  ERROR] : 672
 [WARNING] : 0
 [   NOTE] : 0

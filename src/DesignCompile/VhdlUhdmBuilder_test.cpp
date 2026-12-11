@@ -1778,22 +1778,6 @@ end architecture;
   EXPECT_EQ(names(bs->Cont_assigns()->at(0)), "i=a");
   EXPECT_EQ(names(bs->Cont_assigns()->at(1)), "y=o");
   EXPECT_EQ(bs->Cont_assigns()->at(2)->Lhs()->VpiName(), "k");
-
-  // A guarded block is not lowered.
-  VhdlDesign u(std::vector<std::string_view>{R"(
-entity e is
-  port (a, en : in bit; y : out bit);
-end entity;
-architecture rtl of e is
-begin
-  blk : block (en = '1')
-  begin
-    y <= guarded a;
-  end block;
-end architecture;
-)"});
-  ASSERT_NE(u.get(), nullptr);
-  EXPECT_GT(u.errors(), 0u);
 }
 
 TEST(VhdlUhdmBuilder, PartialPortAssociation) {
@@ -2724,6 +2708,62 @@ end architecture;
   ASSERT_NE(rel, nullptr);
   ASSERT_EQ(rel->Path_elems()->size(), 4u);
   EXPECT_EQ(rel->Path_elems()->at(0)->VpiName(), "^");
+}
+
+TEST(VhdlUhdmBuilder, GuardedBlock) {
+  // block (cond): the implicit signal guard; t <= guarded w assigns while
+  // guard is true.  A guarded assignment to a bus signal is reported.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+  port (en, sel : in bit; a, b : in bit_vector(3 downto 0);
+        q1, q2 : out bit_vector(3 downto 0));
+end entity;
+architecture rtl of top is
+begin
+  blk : block (en = '1')
+  begin
+    q1 <= guarded a;
+    q2 <= guarded a when sel = '1' else b;
+  end block;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Gen_scope_arrays(), nullptr);
+  const gen_scope* gs = top->Gen_scope_arrays()->at(0)->Gen_scopes()->at(0);
+  // guard, driven by the condition.
+  EXPECT_NE(findNamed<net>(gs->Nets(), "guard"), nullptr);
+  ASSERT_NE(gs->Cont_assigns(), nullptr);
+  ASSERT_EQ(gs->Cont_assigns()->size(), 1u);
+  EXPECT_EQ(gs->Cont_assigns()->at(0)->Lhs()->VpiName(), "guard");
+  // One process for each guarded assignment, an if on guard.
+  struct Ifs : public UhdmListener {
+    std::set<uint32_t> guarded;  // by line: the listener leaves the scope
+    void enterIf_stmt(const if_stmt* i) override {
+      if (i->VpiCondition() && i->VpiCondition()->VpiName() == "guard")
+        guarded.insert(i->VpiLineNo());
+    }
+  } ifs;
+  ifs.listenAny(gs);
+  EXPECT_EQ(ifs.guarded.size(), 2u);
+
+  VhdlDesign bus(std::vector<std::string_view>{R"(
+entity top is
+  port (en : in bit; a : in bit);
+end entity;
+architecture rtl of top is
+  signal s : bit bus;
+begin
+  blk : block (en = '1')
+  begin
+    s <= guarded a;
+  end block;
+end architecture;
+)"});
+  ASSERT_NE(bus.get(), nullptr);
+  EXPECT_GT(bus.errors(), 0u);
 }
 
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {

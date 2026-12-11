@@ -2886,10 +2886,9 @@ Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm grl
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm guard1.vhd -l guard1.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcRegress/regress/guard1.vhd:9:8: Unsupported statement "block(value<10)isbeginoutput<=guardedvalue*2;endblock;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm guard2.vhd -l guard2.vhd.log
@@ -2906,7 +2905,7 @@ Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gua
 [   NOTE] : 0
 Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm guard4.vhd -l guard4.vhd.log
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcRegress/regress/guard4.vhd:23:4: Unsupported statement "disconnectoutput:rnaturalafter2ns;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcRegress/regress/guard4.vhd:26:8: Unsupported statement "block(value<10)isbeginwithvalueselectoutput<=guarded42whe...".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcRegress/regress/guard4.vhd:28:8: Unsupported statement "withvalueselectoutput<=guarded42when3,value*2whenothers;".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 2
@@ -5328,7 +5327,7 @@ Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm iss
 [   NOTE] : 0
 Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue829.vhd -l issue829.vhd.log
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcRegress/regress/issue829.vhd:9:4: Unsupported statement "disconnecta:std_logicafter5ns;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcRegress/regress/issue829.vhd:16:9: Unsupported statement "block(b)isbegina<=guardedc;endblock;".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcRegress/regress/issue829.vhd:18:8: Unsupported statement "a<=guardedc;".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 2
@@ -7573,10 +7572,9 @@ Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ves
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vests33.vhd -l vests33.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcRegress/regress/vests33.vhd:42:6: Unsupported statement "block(X1='1')beginprocess(GUARD)beginifGUARDthenassertfal...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vests34.vhd -l vests34.vhd.log
@@ -7658,11 +7656,10 @@ Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ves
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vests45.vhd -l vests45.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcRegress/regress/vests45.vhd:55:16: Unsupported statement "BLOCK(grd)beginb<=guarded'1'after1ns;endblockblock_label;".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcRegress/regress/vests45.vhd:60:18: Unsupported statement "BLOCK(grd)beginTESTING:PROCESSBEGINifGUARDthena<='1'after...".
+[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcRegress/regress/vests45.vhd:57:4: Unsupported statement "b<=guarded'1'after1ns;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vests46.vhd -l vests46.vhd.log
@@ -7728,10 +7725,9 @@ Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vhp
 [   NOTE] : 0
 Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vhpi10.vhd -l vhpi10.vhd.log
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcRegress/regress/vhpi10.vhd:48:14: Unsupported data type "pkg.counter_t".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcRegress/regress/vhpi10.vhd:61:8: Unsupported statement "block(true)istypet_abcis(a,b,c);signals0:t_abc;beginendbl...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm vhpi11.vhd -l vhpi11.vhd.log
@@ -8240,7 +8236,7 @@ Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm whi
 Processed 1236 tests.
 [  FATAL] : 0
 [ SYNTAX] : 48
-[  ERROR] : 754
+[  ERROR] : 750
 [WARNING] : 21
 [   NOTE] : 0
 
