@@ -1668,6 +1668,136 @@ end architecture;
   }
 }
 
+// The if-generate conditions of GHDL's gna/issue151, issue1655 and issue2544:
+// an attribute of an unconstrained port, a boolean generic compared to TRUE,
+// an integer generic compared to 0 with elsif / else alternatives.  Each
+// instance decides them with its own actuals and keeps the alternative they
+// select; the definition, whose generics have no default, keeps none and
+// reports nothing.  An instance bound with no actual for such a generic
+// (issue1655's endat_tb: a component without generics, bound by a
+// configuration specification) still cannot decide, and is reported -- GHDL
+// rejects its elaboration too ("no actual for generic").
+TEST(VhdlUhdmBuilder, IfGenerateConditionsDecidedPerInstance) {
+  constexpr std::string_view kWidth = R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity width_sel is
+  port (in_vec : in std_logic_vector; a : out integer);
+end entity;
+architecture rtl of width_sel is
+begin
+  narrow : if in_vec'length <= 2 generate
+    a <= 2;
+  end generate;
+  wide : if in_vec'length > 2 generate
+    a <= 3;
+  end generate;
+end architecture;
+)";
+  constexpr std::string_view kOpt = R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity opt is
+  generic (EN : boolean; N : natural);
+  port (o, p : out integer);
+end entity;
+architecture rtl of opt is
+begin
+  on_g : if EN = TRUE generate
+    o <= 1;
+  end generate;
+  off_g : if EN = FALSE generate
+    o <= 0;
+  end generate;
+  dly : if N = 0 generate
+    p <= 10;
+  elsif N = 1 generate
+    p <= 11;
+  else generate
+    p <= 12;
+  end generate;
+end architecture;
+)";
+  constexpr std::string_view kTop = R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity top is
+  port (v4 : in std_logic_vector(3 downto 0);
+        v2 : in std_logic_vector(1 downto 0);
+        a4, a2, o0, p0, o1, p1, o2, p2 : out integer);
+end entity;
+architecture rtl of top is
+begin
+  w4 : entity work.width_sel port map (in_vec => v4, a => a4);
+  w2 : entity work.width_sel port map (in_vec => v2, a => a2);
+  m0 : entity work.opt generic map (EN => TRUE, N => 0) port map (o0, p0);
+  m1 : entity work.opt generic map (EN => FALSE, N => 1) port map (o1, p1);
+  m2 : entity work.opt generic map (EN => TRUE, N => 5) port map (o2, p2);
+end architecture;
+)";
+  // The labels of the generates an instance kept, each with the line of the
+  // statement it holds (which alternative of `dly` was taken).
+  auto kept = [](const module_inst* m) {
+    std::map<std::string, int> out;
+    if (m->Gen_scope_arrays() == nullptr) return out;
+    for (const gen_scope_array* ga : *m->Gen_scope_arrays()) {
+      int line = 0;
+      if (ga->Gen_scopes() && !ga->Gen_scopes()->empty()) {
+        const gen_scope* gs = ga->Gen_scopes()->front();
+        if (gs->Cont_assigns() && !gs->Cont_assigns()->empty())
+          line = gs->Cont_assigns()->front()->VpiLineNo();
+      }
+      out[std::string(ga->VpiName())] = line;
+    }
+    return out;
+  };
+  using Kept = std::map<std::string, int>;
+  {
+    VhdlDesign d({{"width.vhd", kWidth}, {"opt.vhd", kOpt}, {"top.vhd", kTop}});
+    ASSERT_NE(d.get(), nullptr);
+    EXPECT_EQ(d.errors(), 0u);
+    // The definitions decide nothing: `opt` has no defaults, and the length
+    // of `in_vec` is its actual's.
+    const module_inst* def =
+        findNamed<module_inst>(d.get()->AllModules(), "work@opt");
+    ASSERT_NE(def, nullptr);
+    EXPECT_TRUE(kept(def).empty());
+    ASSERT_NE(d.get()->TopModules(), nullptr);
+    ASSERT_EQ(d.get()->TopModules()->size(), 1u);
+    const module_inst* top = d.get()->TopModules()->at(0);
+    ASSERT_NE(top->Modules(), nullptr);
+    std::map<std::string, Kept> inst;
+    for (const module_inst* u : *top->Modules())
+      inst[std::string(u->VpiName())] = kept(u);
+    EXPECT_EQ(inst["w4"], (Kept{{"wide", 13}}));
+    EXPECT_EQ(inst["w2"], (Kept{{"narrow", 10}}));
+    EXPECT_EQ(inst["m0"], (Kept{{"on_g", 11}, {"dly", 17}}));
+    EXPECT_EQ(inst["m1"], (Kept{{"off_g", 14}, {"dly", 19}}));
+    EXPECT_EQ(inst["m2"], (Kept{{"on_g", 11}, {"dly", 21}}));
+  }
+  {
+    constexpr std::string_view kUnbound = R"(
+entity tb is
+end entity;
+architecture rtl of tb is
+  component opt
+    port (o, p : out integer);
+  end component;
+  for u : opt use entity work.opt(rtl);
+  signal o, p : integer;
+begin
+  u : opt port map (o, p);
+end architecture;
+)";
+    VhdlDesign d({{"opt.vhd", kOpt}, {"tb.vhd", kUnbound}});
+    ASSERT_NE(d.get(), nullptr);
+    std::vector<std::string> r =
+        d.reports(ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+    std::sort(r.begin(), r.end());
+    EXPECT_EQ(r, (std::vector<std::string>{"EN=FALSE", "EN=TRUE", "N=0"}));
+  }
+}
+
 // An attribute name where a range or a subtype is expected (LRM 16.2):
 // x'range(N) names the N-th index, x'subtype the subtype of x, x'element the
 // element subtype of the array x.
