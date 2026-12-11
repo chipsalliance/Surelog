@@ -10728,6 +10728,409 @@ end architecture;
   EXPECT_EQ(scopes.size(), 20u);
 }
 
+// f(1)(2), f(x).field, f(x)(3 downto 0), t'image(x)(2): what is selected of
+// a value that is not an object.  UHDM selects only in named objects, so the
+// value is the first element of a hier_path and the selections follow it, as
+// in a path through an object.  They were dropped, the call standing alone.
+TEST(VhdlUhdmBuilder, SelectionOfValue) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+  port (a : in bit; n : in natural;
+        o1, o2, o3, o4, o5, o6 : out bit;
+        w1, w2 : out bit_vector(3 downto 0);
+        c1, c2 : out character; k : out natural);
+end entity;
+architecture rtl of top is
+  type rec_t is record
+    f : bit;
+    g : bit_vector(7 downto 0);
+  end record;
+  type arr_t is array (0 to 3) of bit_vector(7 downto 0);
+  type pt is protected
+    impure function get return bit_vector;
+  end protected;
+  type pt is protected body
+    impure function get return bit_vector is
+    begin
+      return x"A5";
+    end function;
+  end protected body;
+  shared variable sv : pt;
+  function fv (i : natural) return bit_vector is
+    variable r : bit_vector(7 downto 0) := (others => '0');
+  begin
+    r(i) := '1';
+    return r;
+  end function;
+  function fr (i : bit) return rec_t is
+  begin
+    return (f => i, g => (others => i));
+  end function;
+  function fa (i : natural) return arr_t is
+    variable r : arr_t := (others => (others => '0'));
+  begin
+    return r;
+  end function;
+  function f0 return bit_vector is
+  begin
+    return x"A5";
+  end function;
+  function second (b : bit) return character is
+    alias img : string is bit'image(b);
+  begin
+    return img(2);
+  end function;
+begin
+  o1 <= fv(1)(2);
+  o2 <= fr(a).f;
+  w1 <= fv(n)(3 downto 0);
+  o3 <= fr(a).g(3);
+  o4 <= fa(1)(2)(3);
+  o5 <= f0(2);
+  w2 <= fa(n)(2)(7 downto 4);
+  c1 <= bit'image(a)(2);
+  o6 <= sv.get(3);
+  k <= bit'image(a)'length;
+  c2 <= second(a);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  ASSERT_NE(m->Cont_assigns(), nullptr);
+  ASSERT_EQ(m->Cont_assigns()->size(), 11u);
+  // The path of the k-th assignment's value: `name`, a call of `callee`
+  // first and `size` elements in all.
+  auto path = [&](size_t k, std::string_view name, std::string_view callee,
+                  size_t size) -> const hier_path* {
+    const hier_path* hp =
+        any_cast<const hier_path*>(m->Cont_assigns()->at(k)->Rhs());
+    if (hp == nullptr || hp->Path_elems() == nullptr) return nullptr;
+    EXPECT_EQ(hp->VpiName(), name);
+    EXPECT_EQ(hp->Path_elems()->size(), size);
+    if (hp->Path_elems()->size() != size) return nullptr;
+    const func_call* fc = any_cast<const func_call*>(hp->Path_elems()->at(0));
+    EXPECT_NE(fc, nullptr);
+    if (fc == nullptr) return nullptr;
+    EXPECT_EQ(fc->VpiName(), callee);
+    EXPECT_NE(fc->Function(), nullptr);
+    return hp;
+  };
+  // fv(1)(2): a bit_select without a name, of the call's result.
+  const hier_path* hp = path(0, "fv(1)[2]", "fv", 2);
+  ASSERT_NE(hp, nullptr);
+  const func_call* fc = any_cast<const func_call*>(hp->Path_elems()->at(0));
+  ASSERT_NE(fc->Tf_call_args(), nullptr);
+  ASSERT_EQ(fc->Tf_call_args()->size(), 1u);
+  EXPECT_EQ(constValue(fc->Tf_call_args()->at(0)), 1);
+  const bit_select* bs = any_cast<const bit_select*>(hp->Path_elems()->at(1));
+  ASSERT_NE(bs, nullptr);
+  EXPECT_TRUE(bs->VpiName().empty());
+  EXPECT_EQ(constValue(bs->VpiIndex()), 2);
+  // fr(a).f: the element, bound to the member of the function's type.
+  hp = path(1, "fr(a).f", "fr", 2);
+  ASSERT_NE(hp, nullptr);
+  const ref_obj* f = any_cast<const ref_obj*>(hp->Path_elems()->at(1));
+  ASSERT_NE(f, nullptr);
+  EXPECT_EQ(f->UhdmType(), uhdmref_obj);
+  EXPECT_EQ(f->VpiName(), "f");
+  EXPECT_NE(any_cast<const typespec_member*>(f->Actual_group()), nullptr);
+  // fv(n)(3 downto 0)
+  hp = path(2, "fv(n)(3 downto 0)", "fv", 2);
+  ASSERT_NE(hp, nullptr);
+  const part_select* ps = any_cast<const part_select*>(hp->Path_elems()->at(1));
+  ASSERT_NE(ps, nullptr);
+  EXPECT_EQ(constValue(ps->Left_range()), 3);
+  EXPECT_EQ(constValue(ps->Right_range()), 0);
+  // fr(a).g(3): the indexed element, as r.g(3) of an object is.
+  hp = path(3, "fr(a).g[3]", "fr", 2);
+  ASSERT_NE(hp, nullptr);
+  bs = any_cast<const bit_select*>(hp->Path_elems()->at(1));
+  ASSERT_NE(bs, nullptr);
+  EXPECT_EQ(bs->VpiName(), "g");
+  EXPECT_EQ(constValue(bs->VpiIndex()), 3);
+  EXPECT_NE(any_cast<const typespec_member*>(bs->Actual_group()), nullptr);
+  // fa(1)(2)(3): one select of both indices.
+  hp = path(4, "fa(1)[2][3]", "fa", 2);
+  ASSERT_NE(hp, nullptr);
+  const var_select* vs = any_cast<const var_select*>(hp->Path_elems()->at(1));
+  ASSERT_NE(vs, nullptr);
+  ASSERT_EQ(vs->Exprs()->size(), 2u);
+  EXPECT_EQ(constValue(vs->Exprs()->at(0)), 2);
+  EXPECT_EQ(constValue(vs->Exprs()->at(1)), 3);
+  // f0(2), f0 having no parameter: an index of its result, not an actual.
+  hp = path(5, "f0[2]", "f0", 2);
+  ASSERT_NE(hp, nullptr);
+  fc = any_cast<const func_call*>(hp->Path_elems()->at(0));
+  EXPECT_TRUE(fc->Tf_call_args() == nullptr || fc->Tf_call_args()->empty());
+  bs = any_cast<const bit_select*>(hp->Path_elems()->at(1));
+  ASSERT_NE(bs, nullptr);
+  EXPECT_EQ(constValue(bs->VpiIndex()), 2);
+  // fa(n)(2)(7 downto 4): the slice is the select's last expression.
+  hp = path(6, "fa(n)[2](7 downto 4)", "fa", 2);
+  ASSERT_NE(hp, nullptr);
+  vs = any_cast<const var_select*>(hp->Path_elems()->at(1));
+  ASSERT_NE(vs, nullptr);
+  ASSERT_EQ(vs->Exprs()->size(), 2u);
+  EXPECT_EQ(constValue(vs->Exprs()->at(0)), 2);
+  ps = any_cast<const part_select*>(vs->Exprs()->at(1));
+  ASSERT_NE(ps, nullptr);
+  EXPECT_EQ(constValue(ps->Left_range()), 7);
+  // bit'image(a)(2): of the attribute's value.
+  hp = any_cast<const hier_path*>(m->Cont_assigns()->at(7)->Rhs());
+  ASSERT_NE(hp, nullptr);
+  EXPECT_EQ(hp->VpiName(), "bit'image(a)[2]");
+  ASSERT_EQ(hp->Path_elems()->size(), 2u);
+  const attribute_name* an =
+      any_cast<const attribute_name*>(hp->Path_elems()->at(0));
+  ASSERT_NE(an, nullptr);
+  EXPECT_EQ(an->VpiName(), "image");
+  bs = any_cast<const bit_select*>(hp->Path_elems()->at(1));
+  ASSERT_NE(bs, nullptr);
+  EXPECT_EQ(constValue(bs->VpiIndex()), 2);
+  // sv.get(3): an index of what the method returns.
+  hp = any_cast<const hier_path*>(m->Cont_assigns()->at(8)->Rhs());
+  ASSERT_NE(hp, nullptr);
+  ASSERT_EQ(hp->Path_elems()->size(), 2u);
+  const method_func_call* mc =
+      any_cast<const method_func_call*>(hp->Path_elems()->at(0));
+  ASSERT_NE(mc, nullptr);
+  EXPECT_EQ(mc->VpiName(), "get");
+  EXPECT_TRUE(mc->Tf_call_args() == nullptr || mc->Tf_call_args()->empty());
+  bs = any_cast<const bit_select*>(hp->Path_elems()->at(1));
+  ASSERT_NE(bs, nullptr);
+  EXPECT_EQ(constValue(bs->VpiIndex()), 3);
+  // bit'image(a)'length: the attribute of the attribute's value.
+  an = any_cast<const attribute_name*>(m->Cont_assigns()->at(9)->Rhs());
+  ASSERT_NE(an, nullptr);
+  EXPECT_EQ(an->VpiName(), "length");
+  an = any_cast<const attribute_name*>(an->Prefix());
+  ASSERT_NE(an, nullptr);
+  EXPECT_EQ(an->VpiName(), "image");
+
+  // alias img : string is bit'image(b);  img(2) is bit'image(b)(2).
+  const function* second = nullptr;
+  ASSERT_NE(m->Task_funcs(), nullptr);
+  for (const task_func* tf : *m->Task_funcs())
+    if (tf->VpiName() == "second") second = any_cast<const function*>(tf);
+  ASSERT_NE(second, nullptr);
+  ASSERT_NE(second->Stmt(), nullptr);
+  const any* st = second->Stmt();
+  if (const begin* b = any_cast<const begin*>(st)) {
+    ASSERT_NE(b->Stmts(), nullptr);
+    st = b->Stmts()->back();
+  }
+  const return_stmt* rs = any_cast<const return_stmt*>(st);
+  ASSERT_NE(rs, nullptr);
+  const hier_path* img = any_cast<const hier_path*>(rs->VpiCondition());
+  ASSERT_NE(img, nullptr);
+  ASSERT_EQ(img->Path_elems()->size(), 2u);
+  EXPECT_NE(any_cast<const attribute_name*>(img->Path_elems()->at(0)), nullptr);
+  bs = any_cast<const bit_select*>(img->Path_elems()->at(1));
+  ASSERT_NE(bs, nullptr);
+  EXPECT_EQ(constValue(bs->VpiIndex()), 2);
+}
+
+// a(1)(2), r.m(1)(2), r.m(1)(7 downto 4): every index of an element of an
+// array of arrays is kept, in one var_select.  The select of the first index
+// was replaced by that of the second: a(1)(2) read a(2).
+TEST(VhdlUhdmBuilder, IndexOfIndexedElement) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+  port (o1, o2, o3 : out bit; w1, w2 : out bit_vector(3 downto 0));
+end entity;
+architecture rtl of top is
+  type arr_t is array (0 to 3) of bit_vector(7 downto 0);
+  type rec_t is record
+    m : arr_t;
+  end record;
+  signal ar : arr_t;
+  signal r : rec_t;
+begin
+  o1 <= ar(1)(2);
+  o2 <= r.m(1)(2);
+  w1 <= r.m(1)(7 downto 4);
+  w2 <= ar(1)(7 downto 4);
+  o3 <= ar(1)(7 downto 4)(5);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  ASSERT_NE(m->Cont_assigns(), nullptr);
+  ASSERT_EQ(m->Cont_assigns()->size(), 5u);
+  const var_select* vs =
+      any_cast<const var_select*>(m->Cont_assigns()->at(0)->Rhs());
+  ASSERT_NE(vs, nullptr);
+  EXPECT_EQ(vs->VpiName(), "ar");
+  ASSERT_EQ(vs->Exprs()->size(), 2u);
+  EXPECT_EQ(constValue(vs->Exprs()->at(0)), 1);
+  EXPECT_EQ(constValue(vs->Exprs()->at(1)), 2);
+
+  const hier_path* hp =
+      any_cast<const hier_path*>(m->Cont_assigns()->at(1)->Rhs());
+  ASSERT_NE(hp, nullptr);
+  EXPECT_EQ(hp->VpiName(), "r.m[1][2]");
+  ASSERT_EQ(hp->Path_elems()->size(), 2u);
+  vs = any_cast<const var_select*>(hp->Path_elems()->at(1));
+  ASSERT_NE(vs, nullptr);
+  EXPECT_EQ(vs->VpiName(), "m");
+  EXPECT_NE(any_cast<const typespec_member*>(vs->Actual_group()), nullptr);
+  ASSERT_EQ(vs->Exprs()->size(), 2u);
+  EXPECT_EQ(constValue(vs->Exprs()->at(0)), 1);
+  EXPECT_EQ(constValue(vs->Exprs()->at(1)), 2);
+
+  hp = any_cast<const hier_path*>(m->Cont_assigns()->at(2)->Rhs());
+  ASSERT_NE(hp, nullptr);
+  ASSERT_EQ(hp->Path_elems()->size(), 2u);
+  vs = any_cast<const var_select*>(hp->Path_elems()->at(1));
+  ASSERT_NE(vs, nullptr);
+  EXPECT_EQ(vs->VpiName(), "m");
+  ASSERT_EQ(vs->Exprs()->size(), 2u);
+  EXPECT_EQ(constValue(vs->Exprs()->at(0)), 1);
+  const part_select* ps = any_cast<const part_select*>(vs->Exprs()->at(1));
+  ASSERT_NE(ps, nullptr);
+  EXPECT_EQ(constValue(ps->Left_range()), 7);
+  EXPECT_EQ(constValue(ps->Right_range()), 4);
+
+  vs = any_cast<const var_select*>(m->Cont_assigns()->at(3)->Rhs());
+  ASSERT_NE(vs, nullptr);
+  ASSERT_EQ(vs->Exprs()->size(), 2u);
+  EXPECT_NE(any_cast<const part_select*>(vs->Exprs()->at(1)), nullptr);
+
+  // An index of a slice is an index of what it is a slice of.
+  vs = any_cast<const var_select*>(m->Cont_assigns()->at(4)->Rhs());
+  ASSERT_NE(vs, nullptr);
+  ASSERT_EQ(vs->Exprs()->size(), 2u);
+  EXPECT_EQ(constValue(vs->Exprs()->at(0)), 1);
+  EXPECT_EQ(constValue(vs->Exprs()->at(1)), 5);
+}
+
+// for c in 'X' to 'Z' generate: one scope per character, the parameter
+// being of type character and having the character's position.
+TEST(VhdlUhdmBuilder, GenerateOverCharacters) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+end entity;
+architecture rtl of top is
+  signal s : bit;
+begin
+  g : for c in 'X' to 'Z' generate
+    s <= '1';
+  end generate;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Gen_scope_arrays(), nullptr);
+  ASSERT_EQ(top->Gen_scope_arrays()->size(), 3u);
+  for (int64_t i = 0; i < 3; i++) {
+    const gen_scope_array* ga = top->Gen_scope_arrays()->at(i);
+    EXPECT_EQ(ga->VpiName(), StrCat("g[", 88 + i, "]"));
+    const gen_scope* gs = ga->Gen_scopes()->at(0);
+    ASSERT_NE(gs->Param_assigns(), nullptr);
+    const param_assign* pa = gs->Param_assigns()->at(0);
+    EXPECT_EQ(constValue(pa->Rhs()), 88 + i);
+    const parameter* p = any_cast<const parameter*>(pa->Lhs());
+    ASSERT_NE(p, nullptr);
+    ASSERT_NE(p->Typespec(), nullptr);
+    ASSERT_NE(p->Typespec()->Actual_typespec(), nullptr);
+    EXPECT_EQ(p->Typespec()->Actual_typespec()->VpiName(), "character");
+  }
+}
+
+// x'element'length, x an alias of an external name: the attribute of what
+// the first attribute denotes.  Folded when the subtype indication of the
+// external name gives the element its bounds.
+TEST(VhdlUhdmBuilder, AttributeOfAttributeOfExternalName) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  type vv is array (natural range <>) of bit_vector;
+end package;
+use work.p.all;
+entity sub is
+end entity;
+architecture rtl of sub is
+  signal ram : vv(0 to 3)(7 downto 0);
+begin
+end architecture;
+use work.p.all;
+entity top is
+end entity;
+architecture rtl of top is
+  alias open_ram is << signal u.ram : vv >>;
+  alias sized_ram is << signal u.ram : vv(0 to 3)(7 downto 0) >>;
+  constant w1 : natural := open_ram'element'length;
+  constant w2 : natural := sized_ram'element'length;
+begin
+  u : entity work.sub;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  EXPECT_EQ(paramValue(top, "w2"), 8);
+  const param_assign* pa = findNamedLhs(top->Param_assigns(), "w1");
+  ASSERT_NE(pa, nullptr);
+  const attribute_name* an = any_cast<const attribute_name*>(pa->Rhs());
+  ASSERT_NE(an, nullptr);
+  EXPECT_EQ(an->VpiName(), "length");
+  an = any_cast<const attribute_name*>(an->Prefix());
+  ASSERT_NE(an, nullptr);
+  EXPECT_EQ(an->VpiName(), "element");
+  const hier_path* hp = any_cast<const hier_path*>(an->Prefix());
+  ASSERT_NE(hp, nullptr);
+  EXPECT_TRUE(hp->VpiExternalName());
+}
+
+// cfg'a, an attribute a configuration specifies for itself, read in one of
+// its bindings: the specification is not kept, and the name is reported
+// rather than left as a reference to nothing.
+TEST(VhdlUhdmBuilder, AttributeOfConfigurationIsReported) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package pk is
+  attribute a1 : integer;
+end package;
+entity leaf is
+  generic (g : integer := 0);
+  port (o : out integer);
+end entity;
+architecture rtl of leaf is
+begin
+  o <= g;
+end architecture;
+entity top is
+  port (o : out integer);
+end entity;
+architecture rtl of top is
+  component leaf is
+    generic (g : integer := 0);
+    port (o : out integer);
+  end component;
+begin
+  u : leaf port map (o => o);
+end architecture;
+use work.pk.all;
+configuration cfg of top is
+  attribute a1 of cfg : configuration is 5;
+  for rtl
+    for u : leaf
+      use entity work.leaf(rtl) generic map (g => cfg'a1);
+    end for;
+  end for;
+end configuration;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_GE(d.errors(), 1u);
+}
+
 TEST(VhdlUhdmBuilder, UnsupportedIsReported) {
   // A generic subprogram that maps its own generics is not modelled yet:
   // reported, not dropped silently.

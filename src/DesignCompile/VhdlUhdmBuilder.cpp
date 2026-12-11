@@ -885,8 +885,52 @@ class VhdlUhdmBuilder::Impl {
   bool m_probe = false;
   std::vector<SvRequest> m_requests;
   const std::multimap<std::string, std::string>* m_svInstances = nullptr;
-  std::set<std::string> m_svTaken;
+  // The instances of kSvBindModule not taken yet, by request key, in the
+  // order of m_svInstances; filled the first time a key is asked for.
+  std::unordered_map<std::string, std::deque<const std::string*>> m_svFree;
   module_inst* m_svBind = nullptr;
+  // Where the objects of a vector of kSvBindModule are, by name: a design
+  // with thousands of instances would otherwise scan the vector once per
+  // instance.  The last one of a name is the one a scan from the front
+  // ends on.
+  struct SvNameIndex {
+    std::unordered_map<std::string, std::set<size_t>> at;
+    size_t size = 0;
+    bool built = false;
+    void rename(std::string_view from, const std::string& to, size_t pos) {
+      if (!built) return;
+      if (auto it = at.find(std::string(from)); it != at.end()) {
+        it->second.erase(pos);
+        if (it->second.empty()) at.erase(it);
+      }
+      at[to].insert(pos);
+    }
+  };
+  SvNameIndex m_svModuleIndex;
+  SvNameIndex m_svUdpIndex;
+  static constexpr size_t kNoSvObject = static_cast<size_t>(-1);
+  // The position in `v` of the last object named `name` that `pred`
+  // accepts, or kNoSvObject.
+  template <class V, class Pred>
+  static size_t svObjectNamed(SvNameIndex& ix, const V* v,
+                              const std::string& name, Pred pred) {
+    if (v == nullptr) return kNoSvObject;
+    for (int attempt = 0; attempt < 2; attempt++) {
+      if (!ix.built || ix.size != v->size()) {
+        ix.at.clear();
+        for (size_t i = 0; i < v->size(); i++)
+          if (pred((*v)[i])) ix.at[std::string((*v)[i]->VpiName())].insert(i);
+        ix.size = v->size();
+        ix.built = true;
+      }
+      auto it = ix.at.find(name);
+      if (it == ix.at.end()) return kNoSvObject;
+      const size_t pos = *it->second.rbegin();
+      if (pred((*v)[pos]) && (*v)[pos]->VpiName() == name) return pos;
+      ix.built = false;  // renamed behind the index: read the vector again
+    }
+    return kNoSvObject;
+  }
   std::map<std::string, typespec*> m_builtinTypes;
   std::map<std::string, Sym> m_builtinEnumLits;
   // `type t;`: the incomplete types, and the access types waiting for one.
@@ -3508,8 +3552,12 @@ class VhdlUhdmBuilder::Impl {
     if (ua == nullptr) {
       // An attribute the design declares, of an entity no specification
       // that is kept gives it to (one of a configuration, a group, a file).
+      // A configuration has no attribute but those it specifies.
       VScope* region = nullptr;
-      if (findAttrDecl(sc, attr, region))
+      if (findAttrDecl(sc, attr, region) ||
+          (syms == nullptr && i == 1 && m_configs.count(id) != 0 &&
+           attr != "simple_name" && attr != "path_name" &&
+           attr != "instance_name"))
         unsupported(chain[i], ErrorDefinition::UHDM_UNSUPPORTED_EXPR);
       return i;
     }
@@ -6910,6 +6958,69 @@ class VhdlUhdmBuilder::Impl {
     return buildSimple(e->simple_expression(), sc);
   }
 
+  // `a & b`.
+  static bool concatenation(VP::Simple_expressionContext* e) {
+    return e->adding_operator() != nullptr &&
+           e->multiplying_operator() == nullptr &&
+           e->adding_operator()->getText() == "&" && e->primary().empty() &&
+           e->simple_expression().size() == 2;
+  }
+
+  // `t0 & t1 & ... & tn`, which the grammar nests to the left: what
+  // buildSimple() makes of it one level at a time -- the same objects, made
+  // in the same order -- with the operands gathered once.  Each level makes
+  // a concatenation of all the operands so far (see binOp()), and copying
+  // them from one level to the next is quadratic in time and in memory
+  // (16384 terms: 3 GB).  Only the last one is part of the design, so the
+  // others are left without operands: this is for a database written with
+  // the collection that drops them, or for a probe, which drops everything.
+  expr* buildConcatChain(VP::Simple_expressionContext* e, VScope& sc) {
+    std::vector<VP::Simple_expressionContext*> levels;  // outermost first
+    for (; concatenation(e); e = e->simple_expression(0)) levels.push_back(e);
+    expr* left = buildSimple(e, sc);
+    // The operands of `into`, the concatenation `left` is, not given to it
+    // yet.
+    std::vector<any*> operands;
+    operation* into = nullptr;
+    const auto close = [&]() {
+      if (into == nullptr) return;
+      for (any* o : operands) o->VpiParent(into);
+      into->Operands()->swap(operands);
+      operands.clear();
+      into = nullptr;
+    };
+    for (auto it = levels.rbegin(); it != levels.rend(); ++it) {
+      expr* b = buildSimple((*it)->simple_expression(1), sc);
+      if (m_operatorAliases.count("&") != 0) {
+        // An alias may bear the symbol: one level at a time.
+        close();
+        left = applyOperator("&", vpiConcatOp, left, b, *it, sc);
+        continue;
+      }
+      operation* op = makeOp(vpiConcatOp, *it);
+      // As binOp(): the operands of a concatenation, not the concatenation.
+      const auto add = [&](expr* x) {
+        operation* sub = any_cast<operation*>(x);
+        if (sub && sub->VpiOpType() == vpiConcatOp) {
+          for (any* o : *sub->Operands())
+            if (o != nullptr) {
+              o->VpiParent(op);
+              operands.push_back(o);
+            }
+        } else if (x != nullptr) {
+          x->VpiParent(op);
+          operands.push_back(x);
+        }
+      };
+      if (into == nullptr) add(left);
+      add(b);
+      into = op;
+      left = op;
+    }
+    close();
+    return left;
+  }
+
   expr* buildSimple(VP::Simple_expressionContext* e, VScope& sc) {
     if (e == nullptr) return nullptr;
     if (!e->primary().empty()) {
@@ -6920,6 +7031,8 @@ class VhdlUhdmBuilder::Impl {
       return a;
     }
     if (e->simple_expression().size() == 2) {
+      if (concatenation(e) && (m_garbageCollected || m_probe))
+        return buildConcatChain(e, sc);
       expr* a = buildSimple(e->simple_expression(0), sc);
       expr* b = buildSimple(e->simple_expression(1), sc);
       int type = 0;
@@ -7065,6 +7178,28 @@ class VhdlUhdmBuilder::Impl {
     if (!characterPos(ch, sc, from)) return false;
     to = from;
     return true;
+  }
+
+  // 'a' to 'e', a range whose bounds are literals of type character alone:
+  // of no enumeration type that is visible -- nor of bit, nor of std_ulogic
+  // where it is declared.
+  bool characterRange(VP::Discrete_rangeContext* dr, VScope& sc, int64_t& from,
+                      int64_t& to) {
+    VP::Explicit_rangeContext* er =
+        (dr && dr->range()) ? dr->range()->explicit_range() : nullptr;
+    if (er == nullptr) return false;
+    const bool logic = sc.find("std_ulogic") != nullptr;
+    for (size_t k = 0; k < 2; k++) {
+      const std::string text = er->simple_expression(k)->getText();
+      if (text.size() != 3 || text.front() != '\'' || text.back() != '\'' ||
+          text[1] == '0' || text[1] == '1' || (logic && logicBit(text[1]) != 0))
+        return false;
+      if (const std::vector<Sym>* syms = sc.findAll(text))
+        for (const Sym& sy : *syms)
+          if (sy.kind == Sym::EnumLit) return false;
+    }
+    return characterPos(er->simple_expression(0), sc, from) &&
+           characterPos(er->simple_expression(1), sc, to);
   }
 
   // An index or a named choice of an aggregate.
@@ -7560,6 +7695,27 @@ class VhdlUhdmBuilder::Impl {
     }
   }
 
+  // Whether every subprogram `name` may denote is a function without
+  // parameters: f(i), written `al`, is then an index of what f returns.
+  bool withoutParameters(const std::vector<Sym>* syms, const std::string& name,
+                         const VScope& sc,
+                         VP::Association_listContext* al) const {
+    if (syms == nullptr || al == nullptr) return false;
+    // f(x => 4) is no index: a call with an actual too many.
+    for (VP::Association_elementContext* ae : al->association_element())
+      if (ae->formal_part()) return false;
+    std::vector<const std::vector<Sym>*> sets{syms};
+    if (syms == sc.findAll(name))
+      for (const std::vector<Sym>* set : sc.findVisible(name))
+        if (set != syms) sets.push_back(set);
+    for (const std::vector<Sym>* set : sets)
+      for (const Sym& sy : *set)
+        if (sy.kind == Sym::Subprogram &&
+            (!sy.hasSignature || !sy.isFunction || !sy.formalNames.empty()))
+          return false;
+    return true;
+  }
+
   // `exact`: only a subprogram whose formals the actuals fit -- the name is
   // an operator symbol, which denotes the predefined operator otherwise.
   expr* buildCall(const std::string& name, const std::vector<Sym>* syms,
@@ -7837,15 +7993,29 @@ class VhdlUhdmBuilder::Impl {
     for (size_t k = from; k < chain.size(); k++) {
       VP::NameContext* part = chain[k];
       if (part->name_attribute_part()) {
-        // x'length, x'event: of the name selected so far, and last.
+        // x'length, x'event: of the name selected so far; and
+        // x'element'length, of what that attribute denotes.
         VP::Association_listContext* args =
             (k + 1 < chain.size()) ? chain[k + 1]->association_list() : nullptr;
-        if (k + (args ? 2 : 1) != chain.size()) return nullptr;
         const typespec* ts =
             hp->Typespec() ? hp->Typespec()->Actual_typespec() : nullptr;
-        return buildAttribute(
-            idOf(part->name_attribute_part()->attribute_designator()), hp, ts,
-            part, args, sc);
+        const std::string attr =
+            idOf(part->name_attribute_part()->attribute_designator());
+        // The subtype of an element (LRM 16.2.3), whose bounds fold.
+        const array_typespec* at = any_cast<const array_typespec*>(ts);
+        if (attr == "element" && args == nullptr && at &&
+            k + 2 == chain.size() && chain[k + 1]->name_attribute_part()) {
+          const typespec* ets = typeOf(at->Elem_typespec());
+          int64_t v;
+          if (foldAttribute(idOf(chain[k + 1]
+                                     ->name_attribute_part()
+                                     ->attribute_designator()),
+                            ets, v))
+            return intConst(v, chain[k + 1]);
+        }
+        const std::vector<VScope*> scopes{&sc};
+        return selectValue(buildAttribute(attr, hp, ts, part, args, sc), chain,
+                           k + (args ? 2 : 1), scopes);
       }
       ref_obj* last = any_cast<ref_obj*>(hp->Path_elems()->back());
       if (part->suffix() && part->suffix()->name_literal()) {
@@ -7958,6 +8128,209 @@ class VhdlUhdmBuilder::Impl {
   // What an index of an alias becomes as an index of the object it names.
   using IndexMap = std::function<expr*(expr*)>;
 
+  // The type of the value a call, a conversion or a qualified expression
+  // gives, when it is known here.
+  static const typespec* valueType(const expr* x) {
+    if (const func_call* fc = any_cast<const func_call*>(x)) {
+      const function* f = fc->Function();
+      const variables* r = f ? f->Return() : nullptr;
+      return r ? typeOf(r->Typespec()) : nullptr;
+    }
+    if (const operation* op = any_cast<const operation*>(x))
+      if (op->VpiOpType() == vpiCastOp) return typeOf(op->Typespec());
+    return nullptr;
+  }
+
+  // The selections chain[i..] of a value that is not an object: the result
+  // of a function call f(x)(2), f(x).field, f(x)(3 downto 0); of an
+  // attribute t'image(x)(2); of a conversion.  UHDM selects only in named
+  // objects, so the value is the first element of a hier_path and what is
+  // selected of it follows, as in a path through an object: a record element
+  // is a ref_obj, an index a bit_select and a slice a part_select -- named
+  // after the element they select in, and without a name when they select
+  // in the value itself.  Several indices in a row are one var_select, as
+  // they are of an object.  An attribute applies to what is selected so far.
+  expr* selectValue(expr* base, const std::vector<VP::NameContext*>& chain,
+                    size_t i, const std::vector<VScope*>& scopes,
+                    size_t mapAt = SIZE_MAX, const IndexMap* map = nullptr) {
+    if (base == nullptr || i >= chain.size()) return base;
+    expr* cur = base;
+    hier_path* hp = nullptr;
+    const typespec* selTs = valueType(base);
+    std::string name = lower(chain[i - 1]->getText());
+    auto path = [&]() {
+      if (hp == nullptr) {
+        hp = loc(s.MakeHier_path(), chain[i]);
+        hp->Path_elems(s.MakeAnyVec());
+        cur->VpiParent(hp);
+        hp->Path_elems()->push_back(cur);
+        cur = hp;
+      }
+      return hp;
+    };
+    // The indices selected so far in the path's last element, for one
+    // more: those of an index or of a slice of that element.  A slice
+    // selected last is replaced, having the indices of what it is a slice of.
+    auto indices = [&](var_select* vs) {
+      ref_obj* last = static_cast<ref_obj*>(hp->Path_elems()->back());
+      VectorOfexpr* xs = s.MakeExprVec();
+      vs->VpiName(last->VpiName());
+      vs->Actual_group(last->Actual_group());
+      if (last->UhdmType() == uhdmbit_select)
+        xs->push_back(static_cast<bit_select*>(last)->VpiIndex());
+      else if (last->UhdmType() == uhdmvar_select)
+        for (expr* x : *static_cast<var_select*>(last)->Exprs())
+          if (x->UhdmType() != uhdmpart_select) xs->push_back(x);
+      vs->Exprs(xs);
+      return xs;
+    };
+    for (; i < chain.size(); i++) {
+      VP::NameContext* part = chain[i];
+      VScope& psc = *scopes[std::min(i, scopes.size() - 1)];
+      const bool derefAll = part->suffix() && part->suffix()->KW_ALL();
+      const access_typespec* viaAccess =
+          any_cast<const access_typespec*>(selTs);
+      const typespec* const hadTs =
+          (viaAccess && !derefAll) ? typeOf(viaAccess->Elem_typespec()) : selTs;
+      selTs = nullptr;
+      if (part->name_attribute_part()) {
+        const std::string attr =
+            idOf(part->name_attribute_part()->attribute_designator());
+        VP::Association_listContext* args =
+            (i + 1 < chain.size()) ? chain[i + 1]->association_list() : nullptr;
+        cur = buildAttribute(attr, cur, hadTs, part, args, psc);
+        if (args) i++;
+        hp = nullptr;
+        name = lower(chain[i]->getText());
+        continue;
+      }
+      if (derefAll) {
+        // f(x).all: the object the access value designates.
+        operation* op = makeOp(vpiVhdlDerefOp, part);
+        addOperand(op, cur);
+        selTs = viaAccess ? typeOf(viaAccess->Elem_typespec()) : nullptr;
+        cur = op;
+        hp = nullptr;
+        name = lower(part->getText());
+        continue;
+      }
+      VScope* rsc = &psc;
+      VP::Explicit_rangeContext* const er = sliceRange(part, psc, rsc);
+      VP::Association_listContext* const al =
+          er ? nullptr : part->association_list();
+      if (er == nullptr && al == nullptr &&
+          (part->suffix() == nullptr || part->generic_map_aspect())) {
+        unsupported(part, ErrorDefinition::UHDM_UNSUPPORTED_EXPR);
+        return cur;
+      }
+      path();
+      // What was selected last, when it is not the value itself: a record
+      // element, which an index or a slice selects in, or a select, which
+      // one more index or a slice extends.
+      ref_obj* const last =
+          hp->Path_elems()->size() > 1
+              ? static_cast<ref_obj*>(hp->Path_elems()->back())
+              : nullptr;
+      const bool indexed = last && (last->UhdmType() == uhdmbit_select ||
+                                    last->UhdmType() == uhdmvar_select);
+      auto place = [&](ref_obj* sel) {
+        sel->VpiParent(hp);
+        if (last && !indexed) {
+          sel->VpiName(last->VpiName());
+          sel->Actual_group(last->Actual_group());
+        }
+        if (last)
+          hp->Path_elems()->back() = sel;
+        else
+          hp->Path_elems()->push_back(sel);
+      };
+      if (er) {
+        part_select* ps = loc(s.MakePart_select(), part);
+        expr* l = foldedSimple(er->simple_expression(0), *rsc);
+        expr* r = foldedSimple(er->simple_expression(1), *rsc);
+        if (i == mapAt && map) l = (*map)(l), r = (*map)(r);
+        l->VpiParent(ps);
+        r->VpiParent(ps);
+        ps->Left_range(l);
+        ps->Right_range(r);
+        int64_t dl, dr;
+        ps->VpiConstantSelect(constValue(l, dl) && constValue(r, dr));
+        if (indexed) {
+          // f(x)(i)(hi downto lo): the slice is the select's last expression.
+          var_select* vs = loc(s.MakeVar_select(), part);
+          VectorOfexpr* xs = indices(vs);
+          ps->VpiName(vs->VpiName());
+          xs->push_back(ps);
+          for (expr* x : *xs) x->VpiParent(vs);
+          place(vs);
+        } else {
+          place(ps);
+        }
+        // A slice has the type it is a slice of.
+        selTs = hadTs;
+        name += StrCat("(", er->simple_expression(0)->getText(), " ",
+                       lower(er->direction()->getText()), " ",
+                       er->simple_expression(1)->getText(), ")");
+      } else if (al) {
+        std::vector<expr*> idx;
+        bool positional = true;
+        for (VP::Association_elementContext* ae : al->association_element()) {
+          if (ae->formal_part()) positional = false;
+          idx.push_back(buildActual(ae->actual_part(), psc));
+          if (idx.back() == nullptr) positional = false;
+        }
+        if (!positional || idx.empty()) {
+          unsupported(part, ErrorDefinition::UHDM_UNSUPPORTED_EXPR);
+          return cur;
+        }
+        if (i == mapAt && map && idx.size() == 1) idx[0] = (*map)(idx[0]);
+        if (const array_typespec* at = any_cast<const array_typespec*>(hadTs))
+          if (at->Elem_typespec() && at->Ranges() &&
+              at->Ranges()->size() == idx.size())
+            selTs = at->Elem_typespec()->Actual_typespec();
+        if (idx.size() == 1 && !indexed) {
+          bit_select* bs = loc(s.MakeBit_select(), part);
+          idx[0]->VpiParent(bs);
+          bs->VpiIndex(idx[0]);
+          int64_t dummy;
+          bs->VpiConstantSelect(constValue(idx[0], dummy));
+          place(bs);
+        } else {
+          // f(x)(i)(j), f(x)(i, j): one select of all the indices.
+          var_select* vs = loc(s.MakeVar_select(), part);
+          VectorOfexpr* xs = nullptr;
+          if (indexed)
+            xs = indices(vs);
+          else
+            vs->Exprs(xs = s.MakeExprVec());
+          for (expr* x : idx) xs->push_back(x);
+          for (expr* x : *xs) x->VpiParent(vs);
+          place(vs);
+        }
+        // Spelled like the SystemVerilog select it is, as r.f[i] is.
+        const std::string text = al->getText();
+        name += StrCat("[", text.substr(1, text.size() - 2), "]");
+      } else {
+        const std::string fname = idOf(part->suffix());
+        ref_obj* f = loc(s.MakeRef_obj(), part->suffix());
+        f->VpiName(fname);
+        if (const struct_typespec* st = any_cast<const struct_typespec*>(hadTs))
+          if (st->Members())
+            for (typespec_member* m : *st->Members())
+              if (lower(m->VpiName()) == fname) {
+                f->Actual_group(m);
+                selTs = typeOf(m->Typespec());
+              }
+        f->VpiParent(hp);
+        hp->Path_elems()->push_back(f);
+        name += "." + fname;
+      }
+      hp->VpiName(name);
+      loc(hp, part);  // the whole name, up to what is selected last
+    }
+    return cur;
+  }
+
   // The name `chain` spells, each part read in its own scope: the parts of
   // an alias's name are written where the alias is declared, the selections
   // of the alias where it is used.  `mapAt`: the part whose index or slice
@@ -7968,6 +8341,10 @@ class VhdlUhdmBuilder::Impl {
     VScope& sc = *scopes[0];
     auto scopeAt = [&](size_t k) -> VScope& {
       return *scopes[std::min(k, scopes.size() - 1)];
+    };
+    // What is selected, from chain[from] on, of a value that is no object.
+    auto selected = [&](expr* value, size_t from) {
+      return selectValue(value, chain, from, scopes, mapAt, map);
     };
     VP::Name_literalContext* lit = chain[0]->name_literal();
     if (lit == nullptr) {
@@ -7986,8 +8363,10 @@ class VhdlUhdmBuilder::Impl {
         // "+"(a, b): the operator function of that profile, when one is
         // declared for these operands; else the predefined operator.
         const std::string op = lower(text.substr(1, text.size() - 2));
-        return buildCall(op, sc.findAll(op), chain[1]->association_list(),
-                         chain[1], scopeAt(1), true);
+        return selected(
+            buildCall(op, sc.findAll(op), chain[1]->association_list(),
+                      chain[1], scopeAt(1), true),
+            2);
       }
       return stringLiteral(text, lit);
     }
@@ -8017,10 +8396,12 @@ class VhdlUhdmBuilder::Impl {
       return unsupportedExpr(n);
     }
     if (sy && sy->kind == Sym::Object && next)
-      if (Protected* pt = protectedOfObject(sy->ts))
-        if (any* call =
-                buildMethodCall(*pt, id, sy, chain, i, true, n, scopeAt(i)))
-          return any_cast<expr*>(call);
+      if (Protected* pt = protectedOfObject(sy->ts)) {
+        size_t rest = chain.size();
+        if (any* call = buildMethodCall(*pt, id, sy, chain, i, true, n,
+                                        scopeAt(i), &rest))
+          return selected(any_cast<expr*>(call), rest);
+      }
 
     if (sy == nullptr) {
       if (next == nullptr && (id == "true" || id == "false"))
@@ -8034,7 +8415,7 @@ class VhdlUhdmBuilder::Impl {
           VectorOfany* args =
               buildArgs(next->association_list(), nullptr, scopeAt(i), op);
           for (any* a : *args) addOperand(op, a);
-          return op;
+          return selected(op, i + 1);
         }
         if (next && next->name_attribute_part()) {
           const std::string attr =
@@ -8042,8 +8423,9 @@ class VhdlUhdmBuilder::Impl {
           VP::Association_listContext* args =
               (i + 1 < chain.size()) ? chain[i + 1]->association_list()
                                      : nullptr;
-          return buildAttribute(attr, refTs(ts, nullptr), ts, next, args,
-                                scopeAt(i));
+          return selected(buildAttribute(attr, refTs(ts, nullptr), ts, next,
+                                         args, scopeAt(i)),
+                          i + (args ? 2 : 1));
         }
       }
       if (m_inPsl && next && next->association_list() &&
@@ -8057,8 +8439,9 @@ class VhdlUhdmBuilder::Impl {
         }
       }
       if (next && next->association_list())
-        return buildCall(id, nullptr, next->association_list(), next,
-                         scopeAt(i));
+        return selected(
+            buildCall(id, nullptr, next->association_list(), next, scopeAt(i)),
+            i + 1);
       if (next == nullptr) {
         // An IEEE subprogram without arguments, or an undeclared name.
         // Declared in a library unit that was not analyzed (an IEEE
@@ -8069,9 +8452,16 @@ class VhdlUhdmBuilder::Impl {
 
     if (sy && sy->kind == Sym::EnumLit && next == nullptr)
       return enumRef(id, *sy, n, sc);
-    if (sy && sy->kind == Sym::Subprogram)
-      return buildCall(id, syms, next ? next->association_list() : nullptr,
-                       next ? (Ctx*)next : (Ctx*)n, scopeAt(i));
+    if (sy && sy->kind == Sym::Subprogram) {
+      // f(2), f being a function without parameters, is an index of its
+      // result; and what follows a call is selected of the result.
+      VP::Association_listContext* al =
+          next ? next->association_list() : nullptr;
+      if (withoutParameters(syms, id, sc, al)) al = nullptr;
+      return selected(
+          buildCall(id, syms, al, next ? (Ctx*)next : (Ctx*)n, scopeAt(i)),
+          al ? i + 1 : i);
+    }
     if (sy && sy->kind == Sym::Type) {
       if (next && next->association_list()) {
         operation* op = makeOp(vpiCastOp, n);
@@ -8079,15 +8469,16 @@ class VhdlUhdmBuilder::Impl {
         for (any* a :
              *buildArgs(next->association_list(), nullptr, scopeAt(i), op))
           addOperand(op, a);
-        return op;
+        return selected(op, i + 1);
       }
       if (next && next->name_attribute_part()) {
         const std::string attr =
             idOf(next->name_attribute_part()->attribute_designator());
         VP::Association_listContext* args =
             (i + 1 < chain.size()) ? chain[i + 1]->association_list() : nullptr;
-        return buildAttribute(attr, refTs(sy->ts, nullptr), sy->ts, next, args,
-                              scopeAt(i));
+        return selected(buildAttribute(attr, refTs(sy->ts, nullptr), sy->ts,
+                                       next, args, scopeAt(i)),
+                        i + (args ? 2 : 1));
       }
     }
 
@@ -8130,14 +8521,42 @@ class VhdlUhdmBuilder::Impl {
               at->Ranges()->size() == idx.size())
             selTs = at->Elem_typespec()->Actual_typespec();
         hier_path* fhp = any_cast<hier_path*>(cur);
-        ref_obj* ffield =
-            fhp ? any_cast<ref_obj*>(fhp->Path_elems()->back()) : nullptr;
+        // What the path selects last: a record element, or an index or a
+        // slice of one.
+        ref_obj* ffield = (fhp && fhp->Path_elems()->size() > 1)
+                              ? any_cast<ref_obj*>(fhp->Path_elems()->back())
+                              : nullptr;
         // Only a field known as a member of the record: obj.method(x) of a
         // protected type and ptr.all(i) keep the shape they had.
-        if (ffield &&
+        if (ffield && ffield->UhdmType() == uhdmref_obj &&
             any_cast<typespec_member*>(ffield->Actual_group()) == nullptr)
           ffield = nullptr;
-        if (idx.size() == 1 && ffield) {
+        const bool fselected =
+            ffield && (ffield->UhdmType() == uhdmbit_select ||
+                       ffield->UhdmType() == uhdmvar_select);
+        if (ffield && (fselected || idx.size() > 1)) {
+          // r.f(i)(j), r.f(i, j): one select, of all the indices, of the
+          // field.  A slice selected before has the indices of the field.
+          var_select* vs = loc(s.MakeVar_select(), part);
+          vs->VpiName(ffield->VpiName());
+          vs->Actual_group(ffield->Actual_group());
+          VectorOfexpr* xs = s.MakeExprVec();
+          if (ffield->UhdmType() == uhdmbit_select)
+            xs->push_back(static_cast<bit_select*>(ffield)->VpiIndex());
+          else if (ffield->UhdmType() == uhdmvar_select)
+            for (expr* x : *static_cast<var_select*>(ffield)->Exprs())
+              if (x->UhdmType() != uhdmpart_select) xs->push_back(x);
+          for (expr* x : idx) xs->push_back(x);
+          for (expr* x : *xs)
+            if (x) x->VpiParent(vs);
+          vs->Exprs(xs);
+          vs->VpiParent(fhp);
+          fhp->Path_elems()->back() = vs;
+          const std::string text = al->getText();
+          fhp->VpiName(StrCat(fhp->VpiName(), "[",
+                              text.substr(1, text.size() - 2), "]"));
+          fhp->VpiFullName(StrCat(sc.fullName, ".", fhp->VpiName()));
+        } else if (idx.size() == 1 && ffield) {
           // r.f(i): the path's last element becomes the indexed field.  As a
           // select of the record `r` it lost the field, and the bit with it.
           bit_select* bs = loc(s.MakeBit_select(), part);
@@ -8156,7 +8575,9 @@ class VhdlUhdmBuilder::Impl {
                               text.substr(1, text.size() - 2), "]"));
           fhp->VpiFullName(StrCat(sc.fullName, ".", fhp->VpiName()));
           bs->VpiFullName(StrCat(fhp->VpiFullName(), ".", ffield->VpiName()));
-        } else if (idx.size() == 1 && any_cast<ref_obj*>(cur)) {
+        } else if (idx.size() == 1 && (cur->UhdmType() == uhdmref_obj ||
+                                       cur->UhdmType() == uhdmpart_select)) {
+          // x(i); and x(hi downto lo)(i), a slice having the indices of x.
           bit_select* bs = loc(s.MakeBit_select(), part);
           bs->VpiName(id);
           bs->VpiFullName(sc.fullName + "." + id);
@@ -8175,11 +8596,11 @@ class VhdlUhdmBuilder::Impl {
           if (bit_select* prev = any_cast<bit_select*>(cur))
             xs->push_back(prev->VpiIndex());
           else if (var_select* prevv = any_cast<var_select*>(cur))
-            for (expr* x : *prevv->Exprs()) xs->push_back(x);
-          for (expr* x : idx) {
+            for (expr* x : *prevv->Exprs())
+              if (x->UhdmType() != uhdmpart_select) xs->push_back(x);
+          for (expr* x : idx) xs->push_back(x);
+          for (expr* x : *xs)
             if (x) x->VpiParent(vs);
-            xs->push_back(x);
-          }
           vs->Exprs(xs);
           cur = vs;
         }
@@ -8190,6 +8611,10 @@ class VhdlUhdmBuilder::Impl {
         ref_obj* field =
             hp ? any_cast<ref_obj*>(hp->Path_elems()->back()) : nullptr;
         if (field && field->VpiName() == "all") field = nullptr, hp = nullptr;
+        // r.f(i)(hi downto lo): a slice of an element of the field.
+        const bool findexed = field && hp->Path_elems()->size() > 1 &&
+                              (field->UhdmType() == uhdmbit_select ||
+                               field->UhdmType() == uhdmvar_select);
         const bool indexed = any_cast<bit_select*>(cur) != nullptr ||
                              any_cast<var_select*>(cur) != nullptr;
         if (!any_cast<ref_obj*>(cur) && field == nullptr && !indexed) {
@@ -8210,10 +8635,30 @@ class VhdlUhdmBuilder::Impl {
         ps->Right_range(r);
         int64_t dl, dr;
         ps->VpiConstantSelect(constValue(l, dl) && constValue(r, dr));
-        if (field) {
+        if (findexed) {
+          var_select* vs = loc(s.MakeVar_select(), part);
+          vs->VpiName(field->VpiName());
+          vs->Actual_group(field->Actual_group());
+          ps->Actual_group(nullptr);
+          VectorOfexpr* xs = s.MakeExprVec();
+          if (field->UhdmType() == uhdmbit_select)
+            xs->push_back(static_cast<bit_select*>(field)->VpiIndex());
+          else
+            for (expr* x : *static_cast<var_select*>(field)->Exprs())
+              if (x->UhdmType() != uhdmpart_select) xs->push_back(x);
+          xs->push_back(ps);
+          for (expr* x : *xs)
+            if (x) x->VpiParent(vs);
+          vs->Exprs(xs);
+          vs->VpiParent(hp);
+          hp->Path_elems()->back() = vs;
+        }
+        if (findexed || field) {
           // r.f(hi downto lo): the path's last element becomes the slice.
-          ps->VpiParent(hp);
-          hp->Path_elems()->back() = ps;
+          if (!findexed) {
+            ps->VpiParent(hp);
+            hp->Path_elems()->back() = ps;
+          }
           hp->VpiName(StrCat(hp->VpiName(), "(",
                              er->simple_expression(0)->getText(), " ",
                              er->direction()->getText(), " ",
@@ -8229,7 +8674,7 @@ class VhdlUhdmBuilder::Impl {
             xs->push_back(prev->VpiIndex());
           else
             for (expr* x : *any_cast<var_select*>(cur)->Exprs())
-              xs->push_back(x);
+              if (x->UhdmType() != uhdmpart_select) xs->push_back(x);
           xs->push_back(ps);
           for (expr* x : *xs) x->VpiParent(vs);
           vs->Exprs(xs);
@@ -8284,7 +8729,8 @@ class VhdlUhdmBuilder::Impl {
             (i + 1 < chain.size()) ? chain[i + 1]->association_list() : nullptr;
         cur = buildAttribute(attr, cur, curTs, part, args, psc);
         if (args) i++;
-        curTs = nullptr;
+        // x'image(2), s'delayed(t)(3): no longer the object, a value.
+        return selected(cur, i + 1);
       } else {
         unsupported(part, ErrorDefinition::UHDM_UNSUPPORTED_EXPR);
       }
@@ -10095,6 +10541,10 @@ class VhdlUhdmBuilder::Impl {
                     : nullptr;
         sy.aliasOf = ad->name();
         sy.aliasScope = &sc;
+        // Without bounds of its own, it has the indices of the value:
+        // alias b : string is t'image(x);  b(2) is t'image(x)(2).
+        sy.aliasTransparent =
+            rangesOf(sy.ts) == nullptr || rangesOf(sy.ts)->empty();
         sc.add(name, sy);
         return;
       }
@@ -10786,15 +11236,24 @@ class VhdlUhdmBuilder::Impl {
   // Null when chain[i..] is not exactly a method name and its arguments.
   any* buildMethodCall(Protected& pt, const std::string& obj, const Sym* osy,
                        const std::vector<VP::NameContext*>& chain, size_t i,
-                       bool isFunction, Ctx* c, VScope& sc) {
+                       bool isFunction, Ctx* c, VScope& sc,
+                       size_t* rest = nullptr) {
     VP::NameContext* part = chain[i];
     if (part->suffix() == nullptr || part->suffix()->name_literal() == nullptr)
       return nullptr;
     VP::Association_listContext* al =
         i + 1 < chain.size() ? chain[i + 1]->association_list() : nullptr;
-    if (i + (al ? 2 : 1) != chain.size()) return nullptr;
     const std::string method = idOf(part->suffix());
     const std::vector<Sym>* syms = pt.scope.findAll(method);
+    // `rest`: a function's result may be selected in, v.get(i) being an
+    // index of what a function without parameters returns.
+    if (rest && syms && !syms->empty() &&
+        syms->front().kind == Sym::Subprogram) {
+      if (withoutParameters(syms, method, pt.scope, al)) al = nullptr;
+      *rest = i + (al ? 2 : 1);
+    } else if (i + (al ? 2 : 1) != chain.size()) {
+      return nullptr;
+    }
     if (isFunction) {
       method_func_call* fc = loc(s.MakeMethod_func_call(), c);
       fc->VpiName(method);
@@ -11775,9 +12234,14 @@ class VhdlUhdmBuilder::Impl {
         undecidable(fg);
         return;
       }
-      if (!buildDiscreteRange(ps->discrete_range(), sc, rs) || rs.empty() ||
-          !constValue(rs[0]->Left_expr(), l) ||
-          !constValue(rs[0]->Right_expr(), r)) {
+      // `for c in 'a' to 'e' generate`: over the positions of the
+      // characters, the parameter being of type character.
+      const bool overCharacters =
+          characterRange(ps->discrete_range(), sc, l, r);
+      if (!overCharacters &&
+          (!buildDiscreteRange(ps->discrete_range(), sc, rs) || rs.empty() ||
+           !constValue(rs[0]->Left_expr(), l) ||
+           !constValue(rs[0]->Right_expr(), r))) {
         undecidable(fg);
         return;
       }
@@ -11799,8 +12263,9 @@ class VhdlUhdmBuilder::Impl {
         GenericActual ga;
         ga.hasValue = true;
         ga.value = i;
-        makeParameter(var, builtinType("integer"), nullptr, &ga, true,
-                      ps->identifier(), gsc, gs);
+        makeParameter(var,
+                      builtinType(overCharacters ? "character" : "integer"),
+                      nullptr, &ga, true, ps->identifier(), gsc, gs);
         buildRegion(body->block_declarative_item(),
                     body->concurrent_statement(), gsc, gs);
       }
@@ -12577,26 +13042,40 @@ class VhdlUhdmBuilder::Impl {
     const std::string key = r.key();
     module_inst* sv = nullptr;
     udp* prim = nullptr;
-    auto [lo, hi] = m_svInstances->equal_range(key);
-    for (auto it = lo; it != hi && sv == nullptr && prim == nullptr; ++it) {
-      if (m_svTaken.count(it->second)) continue;
-      if (m_svBind->Modules())
-        for (module_inst* m : *m_svBind->Modules())
-          if (m->VpiName() == it->second) sv = m;
-      if (sv == nullptr && m_svBind->Primitives())
-        for (primitive* q : *m_svBind->Primitives())
-          if (q->UhdmType() == uhdmudp && q->VpiName() == it->second)
-            prim = static_cast<udp*>(q);
-      if (sv || prim) m_svTaken.insert(it->second);
+    size_t pos = kNoSvObject;
+    auto [fit, fresh] = m_svFree.try_emplace(key);
+    std::deque<const std::string*>& free = fit->second;
+    if (fresh) {
+      auto [lo, hi] = m_svInstances->equal_range(key);
+      for (auto it = lo; it != hi; ++it) free.push_back(&it->second);
+    }
+    for (auto it = free.begin(); it != free.end(); ++it) {
+      const std::string& name = **it;
+      pos = svObjectNamed(m_svModuleIndex, m_svBind->Modules(), name,
+                          [](const module_inst*) { return true; });
+      if (pos != kNoSvObject) {
+        sv = (*m_svBind->Modules())[pos];
+      } else {
+        pos = svObjectNamed(
+            m_svUdpIndex, m_svBind->Primitives(), name,
+            [](const primitive* q) { return q->UhdmType() == uhdmudp; });
+        if (pos != kNoSvObject)
+          prim = static_cast<udp*>((*m_svBind->Primitives())[pos]);
+      }
+      if (sv || prim) {
+        free.erase(it);
+        break;
+      }
     }
     if (prim != nullptr)
-      return instantiateUdp(ci, prim, comp, f, label, sc, cont);
+      return instantiateUdp(ci, prim, pos, comp, f, label, sc, cont);
     // An undefined module is elaborated as work@<parent>::<name>.
     if (sv == nullptr || sv->VpiDefName().find("::") != std::string::npos)
       return false;
     const std::string fullName = sc.fullName + "." + label;
     FullNameRenamer renamer(std::string(sv->VpiFullName()), fullName);
     renamer.listenAny(sv);
+    m_svModuleIndex.rename(sv->VpiName(), label, pos);
     sv->VpiName(label);
     sv->VpiFullName(fullName);
     sv->VpiTop(false);
@@ -12634,14 +13113,15 @@ class VhdlUhdmBuilder::Impl {
   // the output first (LRM 29.3).
   template <class C>
   bool instantiateUdp(VP::Component_instantiation_statementContext* ci,
-                      udp* prim, VP::Component_declarationContext* comp,
-                      const Formals& f, const std::string& label, VScope& sc,
-                      C* cont) {
+                      udp* prim, size_t pos,
+                      VP::Component_declarationContext* comp, const Formals& f,
+                      const std::string& label, VScope& sc, C* cont) {
     const udp_defn* def = prim->Udp_defn();
     if (def == nullptr || def->Io_decls() == nullptr) return false;
     std::vector<std::string> terms;
     for (const io_decl* io : *def->Io_decls())
       terms.push_back(lower(io->VpiName()));
+    m_svUdpIndex.rename(prim->VpiName(), label, pos);
     prim->VpiName(label);
     prim->VpiFullName(sc.fullName + "." + label);
     VectorOfprim_term* pts = s.MakePrim_termVec();
@@ -16086,6 +16566,7 @@ class VhdlUhdmBuilder::Impl {
 
   void setSvInstances(const std::multimap<std::string, std::string>* inst) {
     m_svInstances = inst;
+    m_svFree.clear();
   }
 };
 
