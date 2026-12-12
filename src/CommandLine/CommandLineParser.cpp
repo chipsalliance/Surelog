@@ -26,7 +26,6 @@
 #include <time.h>
 
 #include <algorithm>
-#include <tuple>
 #include <cctype>
 #include <cstdint>
 #include <filesystem>
@@ -37,6 +36,7 @@
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <tuple>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -143,8 +143,8 @@ static const std::initializer_list<std::string_view> helpText = {
     "                        SystemVerilog file",
     "",
     "VHDL COMMAND LINE (VHDL-2019, Alpha: docs/VHDL.md):",
-    "  <file>.vhd, .vhdl     VHDL File: the extension alone (any case) decides,",
-    "                        -sv/-sverilog do not apply. VHDL and",
+    "  <file>.vhd, .vhdl     VHDL File: the extension alone (any case)",
+    "                        decides, -sv/-sverilog do not apply. VHDL and",
     "                        SystemVerilog files mix in any order: design",
     "                        units are found across all files first",
     "  -vhdlcond <name>=<value>",
@@ -291,11 +291,12 @@ static const std::initializer_list<std::string_view> helpText = {
     "  -nonote               Filters out NOTE messages",
     "  -nowarning            Filters out WARNING messages",
     "  -synth                Reports and removes non-synthesizable constructs.",
-    "                        Keeps assertions (assert, assume, cover, properties,",
-    "                        sequences, $past, $rose, ...) and $display, $write,",
-    "                        $info, $warning, $error, $fatal, $finish. In VHDL,",
-    "                        drops a process with a wait for or a bare wait, file,",
-    "                        access, real and time objects, and every statement",
+    "                        Keeps assertions (assert, assume, cover,",
+    "                        properties, sequences, $past, $rose, ...) and",
+    "                        $display, $write, $info, $warning, $error,",
+    "                        $fatal, $finish. In VHDL, drops a process with a",
+    "                        wait for or a bare wait, file, access, real and",
+    "                        time objects, and every statement",
     "                        using one of them, now or TEXTIO. Honors",
     "                        // pragma translate_off",
     "                        // pragma translate_on",
@@ -774,11 +775,10 @@ void CommandLineParser::processArgs_(const std::vector<std::string>& args,
         steps.emplace_back(order, std::string(fileSystem->toPath(fileId)),
                            std::move(fileContent));
       }
-      std::sort(steps.begin(), steps.end(),
-                [](const auto& a, const auto& b) {
-                  return std::tie(std::get<0>(a), std::get<1>(a)) <
-                         std::tie(std::get<0>(b), std::get<1>(b));
-                });
+      std::sort(steps.begin(), steps.end(), [](const auto& a, const auto& b) {
+        return std::tie(std::get<0>(a), std::get<1>(a)) <
+               std::tie(std::get<0>(b), std::get<1>(b));
+      });
       for (auto& [order, stepPath, fileContent] : steps) {
         if (!fileContent.contains("sources")) continue;
 

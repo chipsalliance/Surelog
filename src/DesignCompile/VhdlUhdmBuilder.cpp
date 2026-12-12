@@ -12112,6 +12112,24 @@ class VhdlUhdmBuilder::Impl {
     return buildExpr(el->expression(0), sc);
   }
 
+  // The delay of a waveform's first element (`x after d`), else nullptr.
+  expr* waveformDelay(VP::WaveformContext* w, VScope& sc) {
+    if (w == nullptr || w->KW_UNAFFECTED() || w->waveform_element().empty())
+      return nullptr;
+    VP::Waveform_elementContext* el = w->waveform_element(0);
+    if (el->KW_NULL() || el->expression().size() < 2) return nullptr;
+    return buildExpr(el->expression(1), sc);
+  }
+
+  // A concurrent assignment keeps the delay of its first waveform element:
+  // synthesis ignores it, but -synth tells an oscillator (clk <= not clk
+  // after 5 ns) from logic with it.
+  void setDelay(cont_assign* a, expr* d) {
+    if (d == nullptr) return;
+    d->VpiParent(a);
+    a->Delay(d);
+  }
+
   any* waveformAssign(VP::TargetContext* t, VP::WaveformContext* w,
                       VP::Delay_mechanismContext* dm, Ctx* c, VScope& sc) {
     expr* rhs = waveformValue(w, sc);
@@ -12807,13 +12825,13 @@ class VhdlUhdmBuilder::Impl {
       }
       return w;
     }
-    if (auto as = st->assertion_statement()) return buildAssertion(as->assertion(), sc);
+    if (auto as = st->assertion_statement())
+      return buildAssertion(as->assertion(), sc);
     if (auto rp = st->report_statement()) {
       // report m [severity s];  (LRM 10.4) of severity note by default.
-      return severityCall(rp->expression(0),
-                          rp->expression().size() > 1 ? rp->expression(1)
-                                                      : nullptr,
-                          0, rp, sc);
+      return severityCall(
+          rp->expression(0),
+          rp->expression().size() > 1 ? rp->expression(1) : nullptr, 0, rp, sc);
     }
     if (auto pc = st->procedure_call_statement()) return buildProcCall(pc, sc);
     if (auto sb = st->sequential_block_statement()) {
@@ -12929,8 +12947,8 @@ class VhdlUhdmBuilder::Impl {
   immediate_assert* buildConcurrentAssertion(
       VP::Concurrent_assertion_statementContext* as, VScope& sc) {
     immediate_assert* a = loc(s.MakeImmediate_assert(), as);
-    expr* c = buildExpr(as->psl_clocked_property()->psl_property()->expression(),
-                        sc);
+    expr* c =
+        buildExpr(as->psl_clocked_property()->psl_property()->expression(), sc);
     c->VpiParent(a);
     a->Expr(c);
     VP::ExpressionContext* msg = nullptr;
@@ -12975,8 +12993,8 @@ class VhdlUhdmBuilder::Impl {
     int level = dflt;
     if (sev) {
       Val v;
-      level = valExpr(sev, sc, nullptr, v) && v.kind == Val::Int &&
-                      v.i >= 0 && v.i <= 3
+      level = valExpr(sev, sc, nullptr, v) && v.kind == Val::Int && v.i >= 0 &&
+                      v.i <= 3
                   ? (int)v.i
                   : 2;
     }
@@ -13579,6 +13597,7 @@ class VhdlUhdmBuilder::Impl {
       rhs->VpiParent(a);
       a->Lhs(lhs);
       a->Rhs(rhs);
+      setDelay(a, waveformDelay(w, sc));
       addContAssign(cont, a);
       return;
     }
@@ -13614,6 +13633,7 @@ class VhdlUhdmBuilder::Impl {
       result->VpiParent(a);
       a->Lhs(lhs);
       a->Rhs(result);
+      setDelay(a, waveformDelay(cw->waveform(0), sc));
       addContAssign(cont, a);
       return;
     }
@@ -19263,9 +19283,8 @@ class VhdlUhdmBuilder::Impl {
     m_elab = false;
     for (const std::string& key : m_entityOrder) {
       EntityInfo& e = m_entities[key];
-      module_inst* m =
-          buildModule(e, e.archs.empty() ? nullptr : &e.archs.back(), nullptr,
-                      key, key);
+      module_inst* m = buildModule(
+          e, e.archs.empty() ? nullptr : &e.archs.back(), nullptr, key, key);
       m->VpiParent(d);
       d->AllModules()->push_back(m);
     }
@@ -19365,9 +19384,8 @@ class VhdlUhdmBuilder::Impl {
                       "\" is unconstrained and has no default value"));
         m_quietUndecidable++;
       }
-      module_inst* m =
-          buildModule(e, e.archs.empty() ? nullptr : &e.archs.back(), nullptr,
-                      key, key);
+      module_inst* m = buildModule(
+          e, e.archs.empty() ? nullptr : &e.archs.back(), nullptr, key, key);
       if (illegalTop) m_quietUndecidable--;
       m->VpiTop(true);
       m->VpiTopModule(true);

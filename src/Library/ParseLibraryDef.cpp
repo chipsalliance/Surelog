@@ -80,13 +80,12 @@ bool ParseLibraryDef::parseLibrariesDefinition() {
     // file it maps is reported as mapped to its library twice (LIB0600).
     std::set<std::string> seen;
     libraryMapFiles.erase(
-        std::remove_if(libraryMapFiles.begin(), libraryMapFiles.end(),
-                       [&](const PathId& id) {
-                         return !seen
-                                     .insert(fileSystem->toPlatformAbsPath(id)
-                                                 .string())
-                                     .second;
-                       }),
+        std::remove_if(
+            libraryMapFiles.begin(), libraryMapFiles.end(),
+            [&](const PathId& id) {
+              return !seen.insert(fileSystem->toPlatformAbsPath(id).string())
+                          .second;
+            }),
         libraryMapFiles.end());
   }
 

@@ -12,6 +12,8 @@ architecture rtl of dut is
   signal r : std_logic_vector(3 downto 0) := (others => '0');
   signal t : time := 0 ns;
   signal x : real := 0.0;
+  signal osc : std_logic := '0';
+  signal dly : std_logic_vector(3 downto 0);
   file f : text open write_mode is "out.txt";
 begin
   process(clk)
@@ -31,6 +33,8 @@ begin
     end if;
   end process;
   q <= r;
+  osc <= not osc after 5 ns;  -- an oscillator: dropped
+  dly <= a after 2 ns;        -- a delay: kept, ignored
   assert a /= "1111" report "all ones" severity failure;
   stim : process begin
     wait for 10 ns;

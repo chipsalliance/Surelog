@@ -4,15 +4,22 @@
 Most cases of the upstream VHDL suites (GHDL, nvc, VESTs, ...) have a top
 entity WITHOUT PORTS: everything is internal signals.  A synthesis flow
 reading such a case keeps nothing (no output depends on anything), and one
-that drives the case from a testbench cannot reach it.  For each case whose
-top architecture is synthesizable (no `wait for`, `after`, `now`, files),
-this script writes a variant of the file holding the top entity in which the
+that drives the case from a testbench cannot reach it.  For each case, this
+script writes a variant of the file holding the top entity in which the
 architecture's signals become ports of the entity:
 
   * a signal nothing in the architecture drives becomes an `in` port --
     CONTROLLABLE (its initial value is kept as the port default);
   * a signal the architecture drives becomes an `out` port -- OBSERVABLE
     (VHDL-2008 lets the architecture read it back).
+
+A case with simulation timing is a testbench around some logic: its
+stimulus -- a process with a `wait for` or a bare `wait;`, and a clock
+oscillator (`clk <= not clk after 5 ns`) -- is removed from the variant, so
+what it drove becomes an `in` port.  If what is left still uses time (an
+`after` delay, `now`, a file), the variant's command line has `-synth`,
+which drops those constructs as synthesis does.  A case that uses `now` or
+files outside its stimulus is left out (`timed`).
 
 Everything else in the file is copied verbatim.  A signal is left internal
 whenever the script cannot be sure: its type uses a name declared in the
@@ -356,6 +363,93 @@ def is_timed(toks, begin, end, decl_start):
   return False
 
 
+# The processes `-synth` drops: one with a `wait for` (a timeout) or a bare
+# `wait;` -- a stimulus or a one-shot check, which synthesis does not model.
+def dropped_processes(toks, begin, end):
+  """[(first, last)] token spans of what -synth drops: a process with a
+  `wait for` or a bare `wait;`, and an oscillator, a concurrent assignment
+  delayed with `after` that reads its own target (clk <= not clk after
+  5 ns)."""
+  spans = []
+  in_process = []
+  j = begin + 1
+  while j < end:
+    if toks[j].text == 'process' and toks[j - 1].text != 'end':
+      k = j + 1
+      while k < end and not (toks[k].text == 'end' and
+                             toks[k + 1].text in ('process', 'postponed')):
+        k += 1
+      drop = False
+      for w in range(j, k):
+        if toks[w].text != 'wait':
+          continue
+        semi = skip_to(toks, w, (';',), stop=())
+        clause = {t.text for t in toks[w + 1:semi or k]}
+        if 'for' in clause or not clause & {'until', 'on'}:
+          drop = True
+          break
+      if drop:
+        first = j
+        if toks[first - 1].text == 'postponed':
+          first -= 1
+        if toks[first - 1].text == ':' and toks[first - 2].kind == 'id':
+          first -= 2
+        last = skip_to(toks, k, (';',), stop=())
+        spans.append((first, last if last is not None else k))
+      in_process.append((j, k))
+      j = k + 1
+      continue
+    j += 1
+  for st in statement_starts(toks, begin, end):
+    if any(a <= st <= b for a, b in in_process):
+      continue
+    k = st
+    if toks[k].kind == 'id' and toks[k + 1].text == ':':
+      k += 2  # a label
+    if toks[k].kind != 'id':
+      continue
+    semi = skip_to(toks, k, (';',), stop=())
+    if semi is None:
+      continue
+    arrow = next((m for m in range(k, semi) if toks[m].text == '<='), None)
+    if arrow is None:
+      continue
+    rhs = {t.text for t in toks[arrow + 1:semi]}
+    if 'after' in rhs and toks[k].text in rhs:
+      spans.append((st, semi))
+  return spans
+
+
+# What -synth keeps must not need simulation time or files: a statement
+# using them is dropped and what it drives would vanish.  A delay (`after`,
+# `transport`) is only ignored.
+SYNTH_TIMED = {'now', 'file', 'textio', 'readline', 'writeline', 'endfile',
+               'file_open', 'file_close'}
+
+
+def timed_outside(toks, begin, end, spans):
+  for j in range(begin + 1, end):
+    if any(a <= j <= b for a, b in spans):
+      continue
+    if toks[j].text in SYNTH_TIMED and toks[j].kind == 'id' and \
+        toks[j - 1].text != "'":
+      return True
+  return False
+
+
+def needs_synth(src, top):
+  """Does the variant of top need -synth (it reads simulation time)?"""
+  try:
+    toks = tokenize(src)
+    archs = architectures(toks, top)
+    if len(archs) != 1:
+      return False
+    dstart, begin, aend = arch_parts(toks, archs[-1])
+    return is_timed(toks, begin, aend, dstart)
+  except (Unsure, IndexError, ValueError):
+    return False
+
+
 Signal = collections.namedtuple('Signal', 'names first semi colon init')
 
 
@@ -432,12 +526,19 @@ def skip_back(toks, j):
   return k
 
 
-def classify(toks, begin, end, sigs, units):
-  """{signal: 'out' | 'in' | None (leave internal)}."""
+def classify(toks, begin, end, sigs, units, skip=()):
+  """{signal: 'out' | 'in' | None (leave internal)}.  What is in a span of
+  skip (a process -synth drops) neither drives nor reads."""
   names = set(sigs)
   driven, read, unsure = set(), set(), set()
   targets = set()  # token indices that are assignment targets
+
+  def skipped(j):
+    return any(a <= j <= b for a, b in skip)
+
   for s in statement_starts(toks, begin, end):
+    if skipped(s):
+      continue
     t = toks[s]
     # label
     if t.kind == 'id' and toks[s + 1].text == ':':
@@ -521,6 +622,8 @@ def classify(toks, begin, end, sigs, units):
         if toks[k5].text in names:
           unsure.add(toks[k5].text)
   for j in range(begin + 1, end):
+    if skipped(j):
+      continue
     if j not in targets and toks[j].text in names:
       prev = toks[j - 1].text
       if prev in ('.', "'"):
@@ -747,8 +850,14 @@ def variant(src, top):
   if len(archs) > 1:
     raise Unsure('several architectures')
   dstart, begin, aend = arch_parts(toks, archs[-1])
+  # A case that needs simulation time runs under -synth (variant_line):
+  # the processes it drops neither drive nor read, so what only a stimulus
+  # drives is controllable.  What it keeps must not need time itself.
+  skip = []
   if is_timed(toks, begin, aend, dstart):
-    return None, 'timed'
+    skip = dropped_processes(toks, begin, aend)
+    if timed_outside(toks, begin, aend, skip):
+      return None, 'timed'
   sigs = signal_decls(toks, dstart, begin)
   if not sigs:
     return None, 'nosignal'
@@ -777,11 +886,15 @@ def variant(src, top):
       file_types += decl_items(toks, j, len(toks), limit=1)
   units = unit_port_modes(toks)
   all_names = [n for s in sigs for n in s.names]
-  modes = classify(toks, begin, aend, all_names, units)
+  modes = classify(toks, begin, aend, all_names, units, skip)
   exposed = {}
   moved = []
   for s in sigs:
     if not any(modes.get(n) for n in s.names):
+      continue
+    # -synth drops a real or time object: it cannot be a port
+    if skip and refs(toks, s.colon + 1, s.semi) & {'real', 'time',
+                                                    'delay_length'}:
       continue
     if refs(toks, s.colon + 1, s.semi) & blocked:
       continue
@@ -800,6 +913,10 @@ def variant(src, top):
     return None, 'nothing'
 
   edits = []  # (start, end, text) on the source
+  # What -synth would drop is removed: it may drive what is now an input.
+  for a, b in skip:
+    edits.append((toks[a].start, toks[b].end,
+                  '-- removed: not synthesizable (simulation stimulus)'))
 
   def text(a, b):
     return src[toks[a].start:toks[b].end]
@@ -1734,8 +1851,10 @@ def user_line(args, case_dir, dst_dir, new_name):
   return ' '.join(shlex.quote(a) for a in new_args)
 
 
-def variant_line(args, case_dir, dst_root, cwd, top_file, new, write):
-  """The command line of a variant, written next to its case's copy."""
+def variant_line(args, case_dir, dst_root, cwd, top_file, new, write,
+                 top=None):
+  """The command line of a variant, written next to its case's copy.  A
+  variant whose top needs simulation time runs under -synth."""
   stem, ext = os.path.splitext(os.path.basename(top_file))
   new_name = f'{stem}.cob{ext}'
   dst_dir = os.path.join(dst_root, cwd)
@@ -1746,6 +1865,9 @@ def variant_line(args, case_dir, dst_root, cwd, top_file, new, write):
   # the log is named after the variant
   li = new_args.index('-l')
   new_args[li + 1] = new_name + '.log'
+  if top is not None and '-synth' not in new_args and needs_synth(new, top):
+    new_args.insert(new_args.index('-parse') + 1
+                    if '-parse' in new_args else 0, '-synth')
   if write:
     os.makedirs(os.path.join(dst_dir, rel_top_dir), exist_ok=True)
     with open(os.path.join(dst_dir, rel_top_dir, new_name), 'w',
@@ -1761,7 +1883,7 @@ def checked_variant(case_dir, files, top_file, new, top, exposed, ghdl,
   its top file and synthesizes the top, else a reason.  With
   `analyze_only`, only a variant GHDL rejects where it accepts the case is
   refused."""
-  kept = ('variant', top_file, new, exposed, what)
+  kept = ('variant', top_file, new, exposed, what, top)
   work = tempfile.mkdtemp(dir=scratch)
   try:
     local = [os.path.basename(f) for f in files]
@@ -1787,12 +1909,12 @@ def checked_variant(case_dir, files, top_file, new, top, exposed, ghdl,
     if not ghdl.run(work, std, '--synth', '--out=none', top):
       return f'{what}: ghdl does not synthesize it'
     if not simulate:
-      return ('variant', top_file, new, exposed, what)
+      return ('variant', top_file, new, exposed, what, top)
     values = ghdl.check_values(work, std, top)
     if values is None or set(values) != set(exposed):
       return f'{what}: ghdl does not simulate it'
     false = frozenset(n for n, v in values.items() if not v)
-    return ('variant', top_file, new, exposed, what, false)
+    return ('variant', top_file, new, exposed, what, top, false)
   finally:
     shutil.rmtree(work, ignore_errors=True)
 
@@ -1810,9 +1932,9 @@ def self_check_job(case_dir, files, top_file, src, top, ghdl, scratch):
                           ghdl, scratch, 'self-check', simulate=True)
     if isinstance(res, str):
       return res
-    if not res[5]:
-      return res[:5]
-    drop = drop | res[5]
+    if not res[6]:
+      return res[:6]
+    drop = drop | res[6]
   return 'self-check: ghdl results unstable'
 
 
@@ -1900,18 +2022,18 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
     stats['in ports'] += sum(m == 'in' for m in exposed.values())
     stats['out ports'] += sum(m == 'out' for m in exposed.values())
     lines.append(variant_line(args, case_dir, dst_root, cwd, top_file, new,
-                              write))
+                              write, top))
   for pos, args, cwd, fut in users:
     res = fut.result()
     case_dir = os.path.join(src_root, cwd)
     if isinstance(res, tuple) and res[0] == 'variant':
-      _, top_file, new, exposed, what = res[:5]
+      _, top_file, new, exposed, what, vtop = res[:6]
       stats['variant'] += 1
       stats[f'variant ({what})'] += 1
       stats['in ports'] += sum(m == 'in' for m in exposed.values())
       stats['out ports'] += sum(m == 'out' for m in exposed.values())
       lines[pos] = variant_line(args, case_dir, dst_root, cwd, top_file, new,
-                                write)
+                                write, vtop)
       continue
     if isinstance(res, str) and res.startswith(('configured', 'self-check',
                                                 'classic')):

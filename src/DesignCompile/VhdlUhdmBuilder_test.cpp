@@ -100,17 +100,16 @@ class VhdlDesign {
   explicit VhdlDesign(
       const std::vector<std::pair<std::string, std::string_view>>& sources,
       std::string_view libraryMap = {}, const Options& options = {}) {
-    const fs::path dir =
-        !options.dir.empty()
-            ? options.dir
-            : fs::path(testing::TempDir()) /
-                  StrCat(testing::UnitTest::GetInstance()
-                             ->current_test_info()
-                             ->name(),
-                         "-",
-                         std::chrono::steady_clock::now()
-                             .time_since_epoch()
-                             .count());
+    const fs::path dir = !options.dir.empty()
+                             ? options.dir
+                             : fs::path(testing::TempDir()) /
+                                   StrCat(testing::UnitTest::GetInstance()
+                                              ->current_test_info()
+                                              ->name(),
+                                          "-",
+                                          std::chrono::steady_clock::now()
+                                              .time_since_epoch()
+                                              .count());
     fs::create_directories(dir);
     m_dir = dir;
     m_keepDir = !options.dir.empty();
@@ -147,7 +146,7 @@ class VhdlDesign {
     }
     for (const auto& [name, text] : sources) {
       // An option among the sources: positional (--work=<lib>).
-      if (name.rfind("-", 0) == 0) {
+      if (name.rfind('-', 0) == 0) {
         args.push_back(name);
         continue;
       }
@@ -13822,10 +13821,10 @@ std::map<std::string, std::pair<std::string, int64_t>> libraryInstances(
   return out;
 }
 
-const std::map<std::string, std::pair<std::string, int64_t>>
-    kLibraryInstances = {{"work@t.i0", {"work@c", 0}},
-                         {"work@t.i1", {"lib1@c", 1}},
-                         {"work@t.i2.i", {"lib1@c", 1}}};
+const std::map<std::string, std::pair<std::string, int64_t>> kLibraryInstances =
+    {{"work@t.i0", {"work@c", 0}},
+     {"work@t.i1", {"lib1@c", 1}},
+     {"work@t.i2.i", {"lib1@c", 1}}};
 
 TEST(VhdlUhdmBuilder, EntitiesOfOneNameInTwoLibraries) {
   VhdlDesign d({{"c.vhd", kCWork}, {"lib1/c.vhd", kCLib1}, {"t.vhd", kCTop}},
@@ -13836,8 +13835,8 @@ TEST(VhdlUhdmBuilder, EntitiesOfOneNameInTwoLibraries) {
   std::set<std::string> defs;
   for (const module_inst* m : *d.get()->AllModules())
     defs.emplace(m->VpiDefName());
-  EXPECT_EQ(defs, (std::set<std::string>{"work@c", "lib1@c", "lib1@d",
-                                         "work@t"}));
+  EXPECT_EQ(defs,
+            (std::set<std::string>{"work@c", "lib1@c", "lib1@d", "work@t"}));
 }
 
 // GHDL's --work=<lib>: the files that follow are analyzed into <lib>.
@@ -13881,17 +13880,17 @@ end;
       fs::path(testing::TempDir()) /
       StrCat("SeparateCompilation-",
              std::chrono::steady_clock::now().time_since_epoch().count());
-  auto step = [&](const std::vector<std::pair<std::string, std::string_view>>&
-                      sources,
-                  const std::vector<std::string>& args) {
-    VhdlDesign::Options o;
-    o.args = args;
-    o.dir = dir;
-    return std::make_unique<VhdlDesign>(sources, std::string_view{}, o);
-  };
-  EXPECT_EQ(step({{"--work=lib1", ""}, {"l1.vhd", kCLib1}}, {"-sepcomp"})
-                ->errors(),
-            0u);
+  auto step =
+      [&](const std::vector<std::pair<std::string, std::string_view>>& sources,
+          const std::vector<std::string>& args) {
+        VhdlDesign::Options o;
+        o.args = args;
+        o.dir = dir;
+        return std::make_unique<VhdlDesign>(sources, std::string_view{}, o);
+      };
+  EXPECT_EQ(
+      step({{"--work=lib1", ""}, {"l1.vhd", kCLib1}}, {"-sepcomp"})->errors(),
+      0u);
   EXPECT_EQ(step({{"c.vhd", kCWork}, {"k.vhd", kCond}},
                  {"-sepcomp", "-vhdlcond", "TOOL_TYPE=SIMULATION"})
                 ->errors(),
@@ -13924,14 +13923,14 @@ TEST(VhdlUhdmBuilder, SeparateCompilationKeepsStepOrder) {
       fs::path(testing::TempDir()) /
       StrCat("SeparateCompilationKeepsStepOrder-",
              std::chrono::steady_clock::now().time_since_epoch().count());
-  auto step = [&](const std::vector<std::pair<std::string, std::string_view>>&
-                      sources,
-                  const std::vector<std::string>& args) {
-    VhdlDesign::Options o;
-    o.args = args;
-    o.dir = dir;
-    return std::make_unique<VhdlDesign>(sources, std::string_view{}, o);
-  };
+  auto step =
+      [&](const std::vector<std::pair<std::string, std::string_view>>& sources,
+          const std::vector<std::string>& args) {
+        VhdlDesign::Options o;
+        o.args = args;
+        o.dir = dir;
+        return std::make_unique<VhdlDesign>(sources, std::string_view{}, o);
+      };
   for (int i = 0; i < kChain; i++)
     EXPECT_EQ(step({{StrCat("p", i, ".sv"), texts[i]}}, {"-sepcomp"})->errors(),
               0u);
@@ -14046,9 +14045,8 @@ static std::vector<std::vector<std::string>> processKinds(
     for (const process_stmt* p : *m->Process()) {
       out.emplace_back();
       if (const always* a = any_cast<const always*>(p)) {
-        out.back().push_back(a->VpiAlwaysType() == vpiAlwaysComb
-                                 ? "always_comb"
-                                 : "always");
+        out.back().push_back(a->VpiAlwaysType() == vpiAlwaysComb ? "always_comb"
+                                                                 : "always");
         statementKinds(a->Stmt(), out.back());
       }
     }
@@ -14094,7 +14092,8 @@ end architecture;
 // time objects and every statement that uses one (or now) are dropped, the
 // rest of the process stays, reports and assertions included.
 TEST(VhdlUhdmBuilder, SynthDropsNonSynthesizable) {
-  VhdlDesign d(std::vector<std::pair<std::string, std::string_view>>{{"t.vhd", R"(
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"t.vhd", R"(
 library ieee;
 use ieee.std_logic_1164.all;
 use std.textio.all;
@@ -14128,7 +14127,7 @@ begin
   end process;
 end architecture;
 )"}},
-               {}, {{}, {}, {}, {"-synth"}});
+      {}, {{}, {}, {}, {"-synth"}});
   ASSERT_NE(d.get(), nullptr);
   ASSERT_NE(d.get()->TopModules(), nullptr);
   const module_inst* top = d.get()->TopModules()->at(0);
@@ -14148,4 +14147,3 @@ end architecture;
 }
 
 }  // namespace SURELOG
-
