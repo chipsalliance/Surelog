@@ -357,7 +357,14 @@ bool ParseCache::restore() {
   if (prec->isFilePrecompiled(
           m_parse->getPpFileId(),
           m_parse->getCompileSourceFile()->getSymbolTable())) {
-    if (!clp->precompiledCacheAllowed()) return false;
+    // -createcache rebuilds the precompiled package: never read it back.
+    if (!clp->precompiledCacheAllowed() || clp->createCache()) return false;
+    // Nothing in a parse cache tells two releases of a package apart: use
+    // it only after the preprocessor cache was verified (PPCache).
+    if (!prec->isFileAccepted(std::get<1>(FileSystem::getInstance()->getLeaf(
+            m_parse->getPpFileId(),
+            m_parse->getCompileSourceFile()->getSymbolTable()))))
+      return false;
   } else {
     if (!clp->cacheAllowed()) return false;
   }
@@ -370,6 +377,14 @@ bool ParseCache::save() {
   CommandLineParser* clp =
       m_parse->getCompileSourceFile()->getCommandLineParser();
   if (!clp->writeCache()) return true;
+
+  // Only -createcache writes the shared precompiled directory (see
+  // PPCache::save).
+  if (!clp->createCache() &&
+      Precompiled::getSingleton()->isFilePrecompiled(
+          m_parse->getPpFileId(),
+          m_parse->getCompileSourceFile()->getSymbolTable()))
+    return true;
 
   FileContent* const fC = m_parse->getFileContent();
   if (fC && (fC->getVObjects().size() > Cache::Capacity)) {

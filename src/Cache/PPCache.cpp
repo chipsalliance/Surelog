@@ -178,6 +178,8 @@ bool PPCache::checkCacheIsValid(PathId cacheFileId,
           fileSystem->getLeaf(m_pp->getFileId(LINE1), targetSymbols)));
       return false;
     }
+    prec->acceptFile(std::get<1>(
+        fileSystem->getLeaf(m_pp->getFileId(LINE1), targetSymbols)));
     return true;
   }
 
@@ -284,6 +286,7 @@ bool PPCache::precompiledIncludesMatch(const ::PPCache::Reader& root) const {
   if (pkgDirId) searchDirs.emplace_back(pkgDirId);
 
   std::set<std::string> checked;
+  int32_t hashed = 0;
   for (const ::IncludeFileInfo::Reader& info : root.getIncludeFileInfos()) {
     if ((static_cast<IncludeFileInfo::Context>(info.getContext()) !=
          IncludeFileInfo::Context::INCLUDE) ||
@@ -303,8 +306,11 @@ bool PPCache::precompiledIncludesMatch(const ::PPCache::Reader& root) const {
     std::string sessionContent;
     if (!fileSystem->readContent(sessionFileId, sessionContent)) continue;
     if (contentHash(sessionContent) != info.getContentHash()) return false;
+    ++hashed;
   }
-  return true;
+  // No include was verified: the cache was not written by -createcache (it
+  // records no hashes), so nothing says it is the bundled package.
+  return hashed > 0;
 }
 
 bool PPCache::checkCacheIsValid(PathId cacheFileId) const {
@@ -748,7 +754,8 @@ bool PPCache::restore(bool errorsOnly) {
   Precompiled* prec = Precompiled::getSingleton();
   if (prec->isFilePrecompiled(m_pp->getFileId(LINE1),
                               m_pp->getCompileSourceFile()->getSymbolTable())) {
-    if (!clp->precompiledCacheAllowed()) return false;
+    // -createcache rebuilds the precompiled package: never read it back.
+    if (!clp->precompiledCacheAllowed() || clp->createCache()) return false;
   } else {
     if (!clp->cacheAllowed()) return false;
   }
@@ -763,6 +770,17 @@ bool PPCache::save() {
   CommandLineParser* const clp =
       m_pp->getCompileSourceFile()->getCommandLineParser();
   if (!clp->writeCache()) return true;
+
+  // The precompiled directory is shared (it ships with the install) and its
+  // caches are picked by file NAME: only -createcache may write there.
+  // Otherwise the first design to compile its own uvm_pkg.sv of another
+  // release, whenever the shipped cache did not restore, overwrote the
+  // bundled package for every later run.
+  if (!clp->createCache() &&
+      Precompiled::getSingleton()->isFilePrecompiled(
+          m_pp->getFileId(LINE1),
+          m_pp->getCompileSourceFile()->getSymbolTable()))
+    return true;
 
   FileContent* const fC = m_pp->getFileContent();
   if (fC && (fC->getVObjects().size() > Cache::Capacity)) {

@@ -56,12 +56,19 @@ class Precompiled final {
   // compiled from its own source like any other file.
   void rejectFile(std::string_view fileName);
 
+  // The preprocessor cache of this precompiled file was verified to be the
+  // bundled package (its includes match): only then may its parse cache be
+  // used, which records nothing that could tell two releases apart.
+  void acceptFile(std::string_view fileName);
+  bool isFileAccepted(std::string_view fileName) const;
+
  private:
   Precompiled();  // Only accessed via singleton.
 
   std::map<std::string, std::string, std::less<>> m_packageMap;
   std::set<std::string, std::less<>> m_packageFileSet;
   std::set<std::string, std::less<>> m_rejectedFileSet;
+  std::set<std::string, std::less<>> m_acceptedFileSet;
   mutable std::mutex m_rejectedMutex;
 };
 

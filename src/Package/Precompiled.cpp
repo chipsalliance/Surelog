@@ -69,6 +69,16 @@ void Precompiled::rejectFile(std::string_view fileName) {
   m_rejectedFileSet.emplace(fileName);
 }
 
+void Precompiled::acceptFile(std::string_view fileName) {
+  std::lock_guard<std::mutex> guard(m_rejectedMutex);
+  m_acceptedFileSet.emplace(fileName);
+}
+
+bool Precompiled::isFileAccepted(std::string_view fileName) const {
+  std::lock_guard<std::mutex> guard(m_rejectedMutex);
+  return m_acceptedFileSet.find(fileName) != m_acceptedFileSet.end();
+}
+
 bool Precompiled::isPackagePrecompiled(std::string_view packageName) const {
   return (m_packageMap.find(packageName) != m_packageMap.end());
 }
