@@ -33,6 +33,12 @@ surelog -parse -elabuhdm -top neorv32_top rtl/core/*.vhd        # choose the top
   `library ieee ieee/*.vhd;`. A package is looked up in the library its
   `use` clause names, so `ieee.numeric_std` and `work.numeric_std` are
   different packages.
+* **Library cells.** `-v cell.vhd` and `-y <dir> +libext+.vhd` (which reads
+  `<dir>/<name>.vhd` when it declares entity `<name>`) supply entities that
+  are bound where instantiated and are never implicit tops.
+
+Every VHDL-specific command-line option, and the ones that do not apply to
+VHDL, are listed in the README's *VHDL COMMAND LINE* section.
 * **Conditional analysis** (LRM 24.2). `` `if `` / `` `elsif `` / `` `else ``
   / `` `end `` select the text analyzed; `` `warning "msg" `` and
   `` `error "msg" `` in that text report `PA0216` / `PA0217`, and an

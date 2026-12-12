@@ -538,6 +538,7 @@ struct EntityInfo {
   VP::Context_clauseContext* context = nullptr;
   std::string file;
   PathId fileId;
+  bool libraryCell = false;  // from a -v / -y file: never an implicit top
   std::vector<ArchInfo>
       archs;  // in analysis order: the last one is the default
 };
@@ -18864,6 +18865,7 @@ class VhdlUhdmBuilder::Impl {
             e.context = cc;
             e.file = file;
             e.fileId = f->getFileId();
+            e.libraryCell = f->isLibraryCell();
           } else if (VP::Package_declarationContext* pd =
                          pu->package_declaration()) {
             const std::string name = idOf(pd->identifier(0));
@@ -19068,7 +19070,7 @@ class VhdlUhdmBuilder::Impl {
       // be at the top of a design at all.
       for (const std::string& name : m_entityOrder)
         if (!instantiated.count(name) && !boundFromSv.count(name) &&
-            !m_entities[name].archs.empty() &&
+            !m_entities[name].libraryCell && !m_entities[name].archs.empty() &&
             !hasUnboundGeneric(m_entities[name].ctx->generic_clause()) &&
             m_unconstrainedPorts.count(name) == 0)
           tops.push_back(name);
