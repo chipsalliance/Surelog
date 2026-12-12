@@ -296,28 +296,49 @@ design: (work@dut)
         \_event_control: , line:24:8, endln:24:55
         |vpiOpType:35
         |vpiOperand:
-        \_operation: , line:24:11, endln:24:22
+        \_operation: , line:24:11, endln:24:37
           |vpiParent:
-          \_operation: , line:24:11, endln:24:37
-          |vpiOpType:39
+          \_operation: , line:24:11, endln:24:54
+          |vpiOpType:35
           |vpiOperand:
-          \_ref_obj: (work@dut.clk), line:24:19, endln:24:22
+          \_operation: , line:24:11, endln:24:22
             |vpiParent:
-            \_operation: , line:24:11, endln:24:22
-            |vpiName:clk
-            |vpiFullName:work@dut.clk
-            |vpiActual:
-            \_logic_net: (work@dut.clk), line:3:18, endln:3:21
+            \_operation: , line:24:11, endln:24:37
+            |vpiOpType:39
+            |vpiOperand:
+            \_ref_obj: (work@dut.clk), line:24:19, endln:24:22
+              |vpiParent:
+              \_operation: , line:24:11, endln:24:22
+              |vpiName:clk
+              |vpiFullName:work@dut.clk
+              |vpiActual:
+              \_logic_net: (work@dut.clk), line:3:18, endln:3:21
+          |vpiOperand:
+          \_operation: , line:24:26, endln:24:37
+            |vpiParent:
+            \_operation: , line:24:11, endln:24:37
+            |vpiOpType:39
+            |vpiOperand:
+            \_ref_obj: (work@dut.rst), line:24:34, endln:24:37
+              |vpiParent:
+              \_operation: , line:24:26, endln:24:37
+              |vpiName:rst
+              |vpiFullName:work@dut.rst
+              |vpiActual:
+              \_logic_net: (work@dut.rst), line:4:18, endln:4:21
         |vpiOperand:
         \_operation: , line:24:41, endln:24:54
           |vpiParent:
           \_operation: , line:24:11, endln:24:54
           |vpiOpType:39
           |vpiOperand:
-          \_ref_obj: (synlig_tmp_rst_or_start)
-            |vpiName:synlig_tmp_rst_or_start
+          \_ref_obj: (work@dut.start), line:24:49, endln:24:54
+            |vpiParent:
+            \_operation: , line:24:41, endln:24:54
+            |vpiName:start
+            |vpiFullName:work@dut.start
             |vpiActual:
-            \_logic_net: (synlig_tmp_rst_or_start)
+            \_logic_net: (work@dut.start), line:5:12, endln:5:17
       |vpiStmt:
       \_begin: (work@dut), line:25:1, endln:34:4
         |vpiParent:
@@ -328,7 +349,26 @@ design: (work@dut)
           |vpiParent:
           \_begin: (work@dut), line:25:1, endln:34:4
           |vpiCondition:
-          \_ref_obj: (synlig_tmp_rst_or_start)
+          \_operation: , line:26:5, endln:26:16
+            |vpiParent:
+            \_begin: (work@dut), line:25:1, endln:34:4
+            |vpiOpType:29
+            |vpiOperand:
+            \_ref_obj: (work@dut.rst), line:26:5, endln:26:8
+              |vpiParent:
+              \_operation: , line:26:5, endln:26:16
+              |vpiName:rst
+              |vpiFullName:work@dut.rst
+              |vpiActual:
+              \_logic_net: (work@dut.rst), line:4:18, endln:4:21
+            |vpiOperand:
+            \_ref_obj: (work@dut.start), line:26:11, endln:26:16
+              |vpiParent:
+              \_operation: , line:26:5, endln:26:16
+              |vpiName:start
+              |vpiFullName:work@dut.start
+              |vpiActual:
+              \_logic_net: (work@dut.start), line:5:12, endln:5:17
           |vpiStmt:
           \_begin: (work@dut), line:27:2, endln:29:5
             |vpiParent:
@@ -378,30 +418,6 @@ design: (work@dut)
                 |vpiActual:
                 \_logic_net: (work@dut.yScaleAmountNext), line:32:3, endln:32:19
     |vpiAlwaysType:1
-  |vpiContAssign:
-  \_cont_assign: 
-    |vpiRhs:
-    \_operation: 
-      |vpiOpType:29
-      |vpiOperand:
-      \_ref_obj: (work@dut.rst), line:24:34, endln:24:37
-        |vpiParent:
-        \_operation: , line:24:26, endln:24:37
-        |vpiName:rst
-        |vpiFullName:work@dut.rst
-        |vpiActual:
-        \_logic_net: (work@dut.rst), line:4:18, endln:4:21
-      |vpiOperand:
-      \_ref_obj: (work@dut.start), line:24:49, endln:24:54
-        |vpiParent:
-        \_operation: , line:24:41, endln:24:54
-        |vpiName:start
-        |vpiFullName:work@dut.start
-        |vpiActual:
-        \_logic_net: (work@dut.start), line:5:12, endln:5:17
-    |vpiLhs:
-    \_logic_net: (synlig_tmp_rst_or_start)
-      |vpiName:synlig_tmp_rst_or_start
 |uhdmtopModules:
 \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/3SigsSensList/dut.sv, line:1:1, endln:36:10
   |vpiParent:
@@ -535,28 +551,49 @@ design: (work@dut)
         \_event_control: , line:24:8, endln:24:55
         |vpiOpType:35
         |vpiOperand:
-        \_operation: , line:24:11, endln:24:22
+        \_operation: , line:24:11, endln:24:37
           |vpiParent:
-          \_operation: , line:24:11, endln:24:37
-          |vpiOpType:39
+          \_operation: , line:24:11, endln:24:54
+          |vpiOpType:35
           |vpiOperand:
-          \_ref_obj: (work@dut.clk), line:24:19, endln:24:22
+          \_operation: , line:24:11, endln:24:22
             |vpiParent:
-            \_operation: , line:24:11, endln:24:22
-            |vpiName:clk
-            |vpiFullName:work@dut.clk
-            |vpiActual:
-            \_logic_net: (work@dut.clk), line:3:18, endln:3:21
+            \_operation: , line:24:11, endln:24:37
+            |vpiOpType:39
+            |vpiOperand:
+            \_ref_obj: (work@dut.clk), line:24:19, endln:24:22
+              |vpiParent:
+              \_operation: , line:24:11, endln:24:22
+              |vpiName:clk
+              |vpiFullName:work@dut.clk
+              |vpiActual:
+              \_logic_net: (work@dut.clk), line:3:18, endln:3:21
+          |vpiOperand:
+          \_operation: , line:24:26, endln:24:37
+            |vpiParent:
+            \_operation: , line:24:11, endln:24:37
+            |vpiOpType:39
+            |vpiOperand:
+            \_ref_obj: (work@dut.rst), line:24:34, endln:24:37
+              |vpiParent:
+              \_operation: , line:24:26, endln:24:37
+              |vpiName:rst
+              |vpiFullName:work@dut.rst
+              |vpiActual:
+              \_logic_net: (work@dut.rst), line:4:18, endln:4:21
         |vpiOperand:
         \_operation: , line:24:41, endln:24:54
           |vpiParent:
           \_operation: , line:24:11, endln:24:54
           |vpiOpType:39
           |vpiOperand:
-          \_ref_obj: (synlig_tmp_rst_or_start)
-            |vpiName:synlig_tmp_rst_or_start
+          \_ref_obj: (work@dut.start), line:24:49, endln:24:54
+            |vpiParent:
+            \_operation: , line:24:41, endln:24:54
+            |vpiName:start
+            |vpiFullName:work@dut.start
             |vpiActual:
-            \_logic_net: (synlig_tmp_rst_or_start)
+            \_logic_net: (work@dut.start), line:5:12, endln:5:17
       |vpiStmt:
       \_begin: (work@dut), line:25:1, endln:34:4
         |vpiParent:
@@ -567,7 +604,26 @@ design: (work@dut)
           |vpiParent:
           \_begin: (work@dut), line:25:1, endln:34:4
           |vpiCondition:
-          \_ref_obj: (synlig_tmp_rst_or_start)
+          \_operation: , line:26:5, endln:26:16
+            |vpiParent:
+            \_if_else: , line:26:2, endln:33:5
+            |vpiOpType:29
+            |vpiOperand:
+            \_ref_obj: (work@dut.rst), line:26:5, endln:26:8
+              |vpiParent:
+              \_operation: , line:26:5, endln:26:16
+              |vpiName:rst
+              |vpiFullName:work@dut.rst
+              |vpiActual:
+              \_logic_net: (work@dut.rst), line:4:18, endln:4:21
+            |vpiOperand:
+            \_ref_obj: (work@dut.start), line:26:11, endln:26:16
+              |vpiParent:
+              \_operation: , line:26:5, endln:26:16
+              |vpiName:start
+              |vpiFullName:work@dut.start
+              |vpiActual:
+              \_logic_net: (work@dut.start), line:5:12, endln:5:17
           |vpiStmt:
           \_begin: (work@dut), line:27:2, endln:29:5
             |vpiParent:
@@ -609,43 +665,7 @@ design: (work@dut)
                 |vpiActual:
                 \_logic_net: (work@dut.yScaleAmountNext), line:32:3, endln:32:19
     |vpiAlwaysType:1
-  |vpiContAssign:
-  \_cont_assign: 
-    |vpiRhs:
-    \_operation: 
-      |vpiOpType:29
-      |vpiOperand:
-      \_ref_obj: (work@dut.rst), line:24:34, endln:24:37
-        |vpiParent:
-        \_operation: , line:24:26, endln:24:37
-        |vpiName:rst
-        |vpiFullName:work@dut.rst
-        |vpiActual:
-        \_logic_net: (work@dut.rst), line:4:18, endln:4:21
-      |vpiOperand:
-      \_ref_obj: (work@dut.start), line:24:49, endln:24:54
-        |vpiParent:
-        \_operation: , line:24:41, endln:24:54
-        |vpiName:start
-        |vpiFullName:work@dut.start
-        |vpiActual:
-        \_logic_net: (work@dut.start), line:5:12, endln:5:17
-    |vpiLhs:
-    \_logic_net: (synlig_tmp_rst_or_start)
-      |vpiName:synlig_tmp_rst_or_start
 \_weaklyReferenced:
-\_operation: , line:24:11, endln:24:37
-  |vpiParent:
-  \_operation: , line:24:11, endln:24:54
-  |vpiOpType:35
-  |vpiOperand:
-  \_operation: , line:24:11, endln:24:22
-\_operation: , line:24:26, endln:24:37
-  |vpiParent:
-  \_operation: , line:24:11, endln:24:37
-  |vpiOpType:39
-  |vpiOperand:
-  \_ref_obj: (work@dut.rst), line:24:34, endln:24:37
 \_logic_typespec: , line:3:7, endln:3:11
 \_logic_typespec: , line:4:7, endln:4:11
 \_logic_typespec: , line:5:7, endln:5:11
@@ -661,18 +681,6 @@ design: (work@dut)
 \_logic_typespec: , line:3:7, endln:3:11
 \_logic_typespec: , line:4:7, endln:4:11
 \_logic_typespec: , line:5:7, endln:5:11
-\_operation: , line:24:11, endln:24:37
-  |vpiParent:
-  \_operation: , line:24:11, endln:24:54
-  |vpiOpType:35
-  |vpiOperand:
-  \_operation: , line:24:11, endln:24:22
-\_operation: , line:24:26, endln:24:37
-  |vpiParent:
-  \_operation: , line:24:11, endln:24:37
-  |vpiOpType:39
-  |vpiOperand:
-  \_ref_obj: (work@dut.rst), line:24:34, endln:24:37
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0

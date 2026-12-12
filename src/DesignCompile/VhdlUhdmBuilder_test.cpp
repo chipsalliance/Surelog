@@ -13990,4 +13990,162 @@ TEST(VhdlUhdmBuilder, PackagesCompiledInImportOrder) {
   EXPECT_EQ(values, expected);
 }
 
+// The statements of a process, depth first, as "<kind>" or, for a system
+// call, "<name>(<format>)"; an assertion lists its else action after it.
+static void statementKinds(const any* st, std::vector<std::string>& out) {
+  if (st == nullptr) return;
+  switch (st->UhdmType()) {
+    case uhdmbegin:
+      if (const VectorOfany* ss = static_cast<const begin*>(st)->Stmts())
+        for (const any* x : *ss) statementKinds(x, out);
+      return;
+    case uhdmevent_control:
+      statementKinds(static_cast<const event_control*>(st)->Stmt(), out);
+      return;
+    case uhdmif_stmt:
+      out.push_back("if");
+      statementKinds(static_cast<const if_stmt*>(st)->VpiStmt(), out);
+      return;
+    case uhdmimmediate_assert:
+      out.push_back("assert");
+      statementKinds(static_cast<const immediate_assert*>(st)->Else_stmt(),
+                     out);
+      return;
+    case uhdmsys_func_call: {
+      const sys_func_call* c = static_cast<const sys_func_call*>(st);
+      std::string fmt;
+      if (c->Tf_call_args())
+        for (const any* a : *c->Tf_call_args())
+          if (const constant* k = any_cast<const constant*>(a))
+            if (k->VpiConstType() == vpiStringConst) {
+              fmt = std::string(k->VpiValue().substr(7));
+              break;
+            }
+      out.push_back(StrCat(c->VpiName(), "(", fmt, ")"));
+      return;
+    }
+    case uhdmassignment:
+      out.push_back("assignment");
+      return;
+    case uhdmtask_call:
+      out.push_back(StrCat("call ", st->VpiName()));
+      return;
+    case uhdmwait_stmt:
+      out.push_back("wait");
+      return;
+    default:
+      out.push_back(std::string(UhdmName(st->UhdmType())));
+      return;
+  }
+}
+
+static std::vector<std::vector<std::string>> processKinds(
+    const module_inst* m) {
+  std::vector<std::vector<std::string>> out;
+  if (m->Process())
+    for (const process_stmt* p : *m->Process()) {
+      out.emplace_back();
+      if (const always* a = any_cast<const always*>(p)) {
+        out.back().push_back(a->VpiAlwaysType() == vpiAlwaysComb
+                                 ? "always_comb"
+                                 : "always");
+        statementKinds(a->Stmt(), out.back());
+      }
+    }
+  return out;
+}
+
+// report is the severity task of its severity, its message a format of the
+// pieces it concatenates; an assertion's else action reports its message;
+// a concurrent assertion is a combinational process asserting it.
+TEST(VhdlUhdmBuilder, ReportsAndAssertionMessages) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+entity t is
+  port (clk : in std_logic; a : in std_logic_vector(3 downto 0);
+        n : in integer range 0 to 15);
+end entity;
+architecture rtl of t is
+begin
+  process(clk) begin
+    if rising_edge(clk) then
+      report "a=" & to_string(a) & " n=" & integer'image(n) &
+             " h=" & to_hstring(a);
+      report "100% done" severity warning;
+      assert n /= 3;
+      assert n /= 4 report "four" severity error;
+    end if;
+  end process;
+  assert n /= 7 report "seven" severity failure;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const std::vector<std::vector<std::string>> expected{
+      {"always", "if", "$display(a=%b n=%0d h=%h)", "$warning(100%% done)",
+       "assert", "$error(Assertion violation.)", "assert", "$error(four)"},
+      {"always_comb", "assert", "$fatal(seven)"}};
+  EXPECT_EQ(processKinds(d.get()->TopModules()->at(0)), expected);
+}
+
+// -synth: a process with a timed or bare wait, the file, access, real and
+// time objects and every statement that uses one (or now) are dropped, the
+// rest of the process stays, reports and assertions included.
+TEST(VhdlUhdmBuilder, SynthDropsNonSynthesizable) {
+  VhdlDesign d(std::vector<std::pair<std::string, std::string_view>>{{"t.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+use std.textio.all;
+entity t is
+  port (clk : in std_logic; a : in std_logic_vector(3 downto 0);
+        q : out std_logic_vector(3 downto 0));
+end entity;
+architecture rtl of t is
+  signal r : std_logic_vector(3 downto 0);
+  signal tm : time := 0 ns;
+  signal x : real := 0.0;
+  file f : text open write_mode is "out.txt";
+begin
+  process(clk)
+    variable l : line;
+  begin
+    if rising_edge(clk) then
+      r <= a after 1 ns;
+      report "r=" & to_string(r);
+      assert a /= "0111" report "seven";
+      write(l, string'("hello"));
+      writeline(f, l);
+      x <= x + 1.0;
+      tm <= now;
+    end if;
+  end process;
+  q <= r;
+  stim : process begin
+    wait for 10 ns;
+    wait;
+  end process;
+end architecture;
+)"}},
+               {}, {{}, {}, {}, {"-synth"}});
+  ASSERT_NE(d.get(), nullptr);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const std::vector<std::vector<std::string>> expected{
+      {"always", "if", "assignment", "$display(r=%b)", "assert",
+       "$error(seven)"}};
+  EXPECT_EQ(processKinds(top), expected);
+  std::set<std::string> names;
+  if (top->Nets())
+    for (const net* n : *top->Nets()) names.insert(std::string(n->VpiName()));
+  if (top->Variables())
+    for (const variables* v : *top->Variables())
+      names.insert(std::string(v->VpiName()));
+  EXPECT_EQ(names, (std::set<std::string>{"clk", "a", "q", "r"}));
+  ASSERT_NE(top->Cont_assigns(), nullptr);
+  EXPECT_EQ(top->Cont_assigns()->size(), 1);
+}
+
 }  // namespace SURELOG
+

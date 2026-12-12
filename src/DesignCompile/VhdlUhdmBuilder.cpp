@@ -12807,14 +12807,14 @@ class VhdlUhdmBuilder::Impl {
       }
       return w;
     }
-    if (auto as = st->assertion_statement()) {
-      immediate_assert* a = loc(s.MakeImmediate_assert(), as);
-      expr* c = buildExpr(as->assertion()->condition()->expression(), sc);
-      c->VpiParent(a);
-      a->Expr(c);
-      return a;
+    if (auto as = st->assertion_statement()) return buildAssertion(as->assertion(), sc);
+    if (auto rp = st->report_statement()) {
+      // report m [severity s];  (LRM 10.4) of severity note by default.
+      return severityCall(rp->expression(0),
+                          rp->expression().size() > 1 ? rp->expression(1)
+                                                      : nullptr,
+                          0, rp, sc);
     }
-    if (st->report_statement()) return nullptr;  // simulation only
     if (auto pc = st->procedure_call_statement()) return buildProcCall(pc, sc);
     if (auto sb = st->sequential_block_statement()) {
       VScope bs;
@@ -12923,6 +12923,202 @@ class VhdlUhdmBuilder::Impl {
         }
       }
     }
+  }
+
+  // ------------------------------------------------- reports, assertions
+  immediate_assert* buildConcurrentAssertion(
+      VP::Concurrent_assertion_statementContext* as, VScope& sc) {
+    immediate_assert* a = loc(s.MakeImmediate_assert(), as);
+    expr* c = buildExpr(as->psl_clocked_property()->psl_property()->expression(),
+                        sc);
+    c->VpiParent(a);
+    a->Expr(c);
+    VP::ExpressionContext* msg = nullptr;
+    VP::ExpressionContext* sev = nullptr;
+    size_t k = 0;
+    if (as->KW_REPORT()) msg = as->expression(k++);
+    if (as->KW_SEVERITY()) sev = as->expression(k);
+    sys_func_call* r = severityCall(msg, sev, 2, as, sc);
+    r->VpiParent(a);
+    a->Else_stmt(r);
+    return a;
+  }
+
+  // assert c [report m] [severity s];  an immediate assertion whose else
+  // action reports m (LRM 10.3: "Assertion violation." of severity error
+  // by default).
+  immediate_assert* buildAssertion(VP::AssertionContext* as, VScope& sc) {
+    immediate_assert* a = loc(s.MakeImmediate_assert(), as);
+    expr* c = buildExpr(as->condition()->expression(), sc);
+    c->VpiParent(a);
+    a->Expr(c);
+    VP::ExpressionContext* msg = nullptr;
+    VP::ExpressionContext* sev = nullptr;
+    size_t k = 0;
+    if (as->KW_REPORT()) msg = as->expression(k++);
+    if (as->KW_SEVERITY()) sev = as->expression(k);
+    sys_func_call* r = severityCall(msg, sev, 2, as, sc);
+    r->VpiParent(a);
+    a->Else_stmt(r);
+    return a;
+  }
+
+  // A report of message m with severity s (or level dflt when absent) as
+  // the SystemVerilog severity task: note $display, warning $warning, error
+  // $error, failure $fatal(1, ...).  The message becomes a format and its
+  // arguments: each string piece of a concatenation is text, to_string /
+  // to_hstring / to_ostring / T'image of a value is that value under %b,
+  // %h, %o, %0d, %f or %t after its type, and anything else is a %s.
+  sys_func_call* severityCall(VP::ExpressionContext* msg,
+                              VP::ExpressionContext* sev, int dflt, Ctx* at,
+                              VScope& sc) {
+    int level = dflt;
+    if (sev) {
+      Val v;
+      level = valExpr(sev, sc, nullptr, v) && v.kind == Val::Int &&
+                      v.i >= 0 && v.i <= 3
+                  ? (int)v.i
+                  : 2;
+    }
+    static const char* const kTask[] = {"$display", "$warning", "$error",
+                                        "$fatal"};
+    sys_func_call* call = loc(s.MakeSys_func_call(), at);
+    call->VpiName(kTask[level]);
+    VectorOfany* args = s.MakeAnyVec();
+    if (level == 3) args->push_back(intConst(1, at));
+    std::string fmt;
+    std::vector<any*> vals;
+    if (msg)
+      reportPieces(buildExpr(msg, sc), fmt, vals);
+    else
+      fmt = "Assertion violation.";
+    args->push_back(makeConst("STRING:" + fmt, (int32_t)fmt.size() * 8,
+                              vpiStringConst, "\"" + fmt + "\"", at));
+    for (any* v : vals) args->push_back(v);
+    for (any* a : *args) a->VpiParent(call);
+    call->Tf_call_args(args);
+    return call;
+  }
+
+  // %b, %0d, ... for a value of type ts: "" when it has none.
+  std::string valueFormat(const typespec* ts) const {
+    if (ts == nullptr) return "";
+    // A constrained integer is a vector type of the family integer.
+    if (tsFamily(ts) == "integer") return "%0d";
+    switch (ts->UhdmType()) {
+      case uhdmint_typespec:
+      case uhdminteger_typespec:
+      case uhdmshort_int_typespec:
+      case uhdmlong_int_typespec:
+      case uhdmbyte_typespec:
+        return "%0d";
+      case uhdmreal_typespec:
+      case uhdmshort_real_typespec:
+        return "%f";
+      case uhdmtime_typespec:
+        return "%t";
+      case uhdmlogic_typespec:
+      case uhdmbit_typespec:
+        return "%b";
+      case uhdmarray_typespec: {
+        const array_typespec* at = static_cast<const array_typespec*>(ts);
+        if (const ref_typespec* e = at->Elem_typespec())
+          return valueFormat(e->Actual_typespec()) == "%b" ? "%b" : "";
+        return "";
+      }
+      default:
+        return "";
+    }
+  }
+
+  // The format of a value whose type is not at hand, after its family.
+  std::string familyFormat(const any* x) const {
+    const std::string fam = exprFamily(x);
+    if (fam == "integer") return "%0d";
+    if (fam == "real") return "%f";
+    if (fam == "time") return "%t";
+    return "";
+  }
+
+  static const typespec* exprType(const any* e) {
+    if (const expr* x = dynamic_cast<const expr*>(e))
+      if (x->Typespec()) return x->Typespec()->Actual_typespec();
+    if (const ref_obj* r = any_cast<const ref_obj*>(e))
+      if (const expr* a = dynamic_cast<const expr*>(r->Actual_group()))
+        if (a->Typespec()) return a->Typespec()->Actual_typespec();
+    return nullptr;
+  }
+
+  void reportPieces(any* e, std::string& fmt, std::vector<any*>& vals) {
+    if (operation* op = any_cast<operation*>(e)) {
+      if (op->VpiOpType() == vpiConcatOp && op->Operands()) {
+        for (any* o : *op->Operands()) reportPieces(o, fmt, vals);
+        return;
+      }
+    }
+    if (constant* k = any_cast<constant*>(e)) {
+      std::string_view v = k->VpiValue();
+      std::string text;
+      bool isText = false;
+      if (v.rfind("STRING:", 0) == 0) {
+        text = std::string(v.substr(7));
+        isText = true;
+      } else {
+        // A string literal that reads as bits, or a character literal.
+        std::string_view d = k->VpiDecompile();
+        if (d.size() >= 2 && (d.front() == '"' || d.front() == '\'') &&
+            d.back() == d.front()) {
+          text = std::string(d.substr(1, d.size() - 2));
+          isText = true;
+        }
+      }
+      if (isText) {
+        for (char ch : text) {
+          if (ch == '%') fmt += '%';
+          fmt += ch;
+        }
+        return;
+      }
+    }
+    // to_string(x), to_hstring(x), to_ostring(x): x in its own radix.
+    if (func_call* fc = any_cast<func_call*>(e)) {
+      const std::string n = lower(fc->VpiName());
+      if ((n == "to_string" || n == "to_hstring" || n == "to_ostring") &&
+          fc->Tf_call_args() && fc->Tf_call_args()->size() == 1) {
+        any* x = fc->Tf_call_args()->front();
+        const typespec* ts = nullptr;
+        if (const function* f = fc->Function())
+          if (f->Io_decls() && !f->Io_decls()->empty())
+            if (const ref_typespec* rt = f->Io_decls()->front()->Typespec())
+              ts = rt->Actual_typespec();
+        if (ts == nullptr) ts = exprType(x);
+        std::string f = valueFormat(ts);
+        if (f.empty()) f = familyFormat(x);
+        if (f == "%b" && n == "to_hstring") f = "%h";
+        if (f == "%b" && n == "to_ostring") f = "%o";
+        if (!f.empty()) {
+          fmt += f;
+          vals.push_back(x);
+          return;
+        }
+      }
+    }
+    // T'image(x)
+    if (attribute_name* an = any_cast<attribute_name*>(e)) {
+      if (lower(an->VpiName()) == "image" && an->Arguments() &&
+          an->Arguments()->size() == 1) {
+        expr* x = an->Arguments()->front();
+        std::string f = valueFormat(exprType(x));
+        if (f.empty()) f = familyFormat(x);
+        if (f == "%0d" || f == "%f" || f == "%t") {
+          fmt += f;
+          vals.push_back(x);
+          return;
+        }
+      }
+    }
+    fmt += "%s";
+    vals.push_back(e);
   }
 
   // ----------------------------------------------------------- processes
@@ -17507,8 +17703,13 @@ class VhdlUhdmBuilder::Impl {
   template <class C>
   void buildPslAssert(VP::Concurrent_assertion_statementContext* as,
                       const std::string& label, VScope& sc, C* cont) {
-    // A VHDL assertion is a simulation check.
-    if (pslIsVhdlCondition(as->psl_clocked_property(), sc)) return;
+    // A VHDL assertion (LRM 11.5) is the process that asserts it whenever
+    // the condition changes.
+    if (pslIsVhdlCondition(as->psl_clocked_property(), sc)) {
+      if constexpr (!std::is_same_v<C, package>)
+        addProcess(cont, combProcess(buildConcurrentAssertion(as, sc), as));
+      return;
+    }
     buildPslDirective(PslKind::Assert, label, as->psl_clocked_property(), as,
                       sc, cont);
   }

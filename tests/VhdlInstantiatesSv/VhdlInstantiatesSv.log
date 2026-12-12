@@ -40,7 +40,7 @@ case_stmt                                             22
 class_defn                                             8
 class_typespec                                         4
 class_var                                              3
-constant                                            4397
+constant                                            4681
 cont_assign                                            5
 design                                                 1
 enum_const                                            23
@@ -76,12 +76,13 @@ range                                                654
 real_typespec                                          1
 real_var                                             100
 ref_module                                            14
-ref_obj                                             8085
+ref_obj                                             8089
 ref_typespec                                        4811
 return_stmt                                         1512
 string_typespec                                       99
 struct_typespec                                        2
 struct_var                                           105
+sys_func_call                                        278
 tagged_pattern                                        98
 task                                                  62
 task_call                                             79
@@ -108,7 +109,7 @@ case_stmt                                             43
 class_defn                                             8
 class_typespec                                         4
 class_var                                              3
-constant                                            4398
+constant                                            4682
 cont_assign                                            9
 design                                                 1
 enum_const                                            28
@@ -144,12 +145,13 @@ range                                                690
 real_typespec                                          1
 real_var                                             100
 ref_module                                            14
-ref_obj                                             9179
+ref_obj                                             9187
 ref_typespec                                        5282
 return_stmt                                         1618
 string_typespec                                       99
 struct_typespec                                        2
 struct_var                                           105
+sys_func_call                                        300
 tagged_pattern                                        98
 task                                                  85
 task_call                                            110
@@ -9123,17 +9125,38 @@ design: (work@top)
           \_if_else: , line:201:5, endln:210:12
           |vpiFullName:ieee@std_logic_1164.and
           |vpiStmt:
-          \_immediate_assert: , line:202:7, endln:205:26
+          \_immediate_assert: , line:202:7, endln:205:25
             |vpiParent:
             \_begin: (ieee@std_logic_1164.and), line:202:7, endln:205:26
             |vpiExpr:
             \_constant: , line:202:14, endln:202:19
               |vpiParent:
-              \_immediate_assert: , line:202:7, endln:205:26
+              \_immediate_assert: , line:202:7, endln:205:25
               |vpiDecompile:false
               |vpiSize:1
               |BIN:0
               |vpiConstType:3
+            |vpiElseStmt:
+            \_sys_func_call: ($fatal), line:202:7, endln:205:25
+              |vpiParent:
+              \_immediate_assert: , line:202:7, endln:205:25
+              |vpiArgument:
+              \_constant: , line:202:7, endln:205:25
+                |vpiParent:
+                \_sys_func_call: ($fatal), line:202:7, endln:205:25
+                |vpiDecompile:1
+                |vpiSize:32
+                |UINT:1
+                |vpiConstType:9
+              |vpiArgument:
+              \_constant: , line:202:7, endln:205:25
+                |vpiParent:
+                \_sys_func_call: ($fatal), line:202:7, endln:205:25
+                |vpiDecompile:"STD_LOGIC_1164.""and"": arguments of overloaded 'and' operator are not of the same length"
+                |vpiSize:712
+                |STRING:STD_LOGIC_1164.""and"": arguments of overloaded 'and' operator are not of the same length
+                |vpiConstType:6
+              |vpiName:$fatal
         |vpiElseStmt:
         \_begin: (ieee@std_logic_1164.and), line:207:7, endln:209:16
           |vpiParent:
@@ -9542,17 +9565,38 @@ design: (work@top)
           \_if_else: , line:221:5, endln:230:12
           |vpiFullName:ieee@std_logic_1164.nand
           |vpiStmt:
-          \_immediate_assert: , line:222:7, endln:225:26
+          \_immediate_assert: , line:222:7, endln:225:25
             |vpiParent:
             \_begin: (ieee@std_logic_1164.nand), line:222:7, endln:225:26
             |vpiExpr:
             \_constant: , line:222:14, endln:222:19
               |vpiParent:
-              \_immediate_assert: , line:222:7, endln:225:26
+              \_immediate_assert: , line:222:7, endln:225:25
               |vpiDecompile:false
               |vpiSize:1
               |BIN:0
               |vpiConstType:3
+            |vpiElseStmt:
+            \_sys_func_call: ($fatal), line:222:7, endln:225:25
+              |vpiParent:
+              \_immediate_assert: , line:222:7, endln:225:25
+              |vpiArgument:
+              \_constant: , line:222:7, endln:225:25
+                |vpiParent:
+                \_sys_func_call: ($fatal), line:222:7, endln:225:25
+                |vpiDecompile:1
+                |vpiSize:32
+                |UINT:1
+                |vpiConstType:9
+              |vpiArgument:
+              \_constant: , line:222:7, endln:225:25
+                |vpiParent:
+                \_sys_func_call: ($fatal), line:222:7, endln:225:25
+                |vpiDecompile:"STD_LOGIC_1164.""nand"": arguments of overloaded 'nand' operator are not of the same length"
+                |vpiSize:728
+                |STRING:STD_LOGIC_1164.""nand"": arguments of overloaded 'nand' operator are not of the same length
+                |vpiConstType:6
+              |vpiName:$fatal
         |vpiElseStmt:
         \_begin: (ieee@std_logic_1164.nand), line:227:7, endln:229:16
           |vpiParent:
@@ -9969,17 +10013,38 @@ design: (work@top)
           \_if_else: , line:241:5, endln:250:12
           |vpiFullName:ieee@std_logic_1164.or
           |vpiStmt:
-          \_immediate_assert: , line:242:7, endln:245:26
+          \_immediate_assert: , line:242:7, endln:245:25
             |vpiParent:
             \_begin: (ieee@std_logic_1164.or), line:242:7, endln:245:26
             |vpiExpr:
             \_constant: , line:242:14, endln:242:19
               |vpiParent:
-              \_immediate_assert: , line:242:7, endln:245:26
+              \_immediate_assert: , line:242:7, endln:245:25
               |vpiDecompile:false
               |vpiSize:1
               |BIN:0
               |vpiConstType:3
+            |vpiElseStmt:
+            \_sys_func_call: ($fatal), line:242:7, endln:245:25
+              |vpiParent:
+              \_immediate_assert: , line:242:7, endln:245:25
+              |vpiArgument:
+              \_constant: , line:242:7, endln:245:25
+                |vpiParent:
+                \_sys_func_call: ($fatal), line:242:7, endln:245:25
+                |vpiDecompile:1
+                |vpiSize:32
+                |UINT:1
+                |vpiConstType:9
+              |vpiArgument:
+              \_constant: , line:242:7, endln:245:25
+                |vpiParent:
+                \_sys_func_call: ($fatal), line:242:7, endln:245:25
+                |vpiDecompile:"STD_LOGIC_1164.""or"": arguments of overloaded 'or' operator are not of the same length"
+                |vpiSize:696
+                |STRING:STD_LOGIC_1164.""or"": arguments of overloaded 'or' operator are not of the same length
+                |vpiConstType:6
+              |vpiName:$fatal
         |vpiElseStmt:
         \_begin: (ieee@std_logic_1164.or), line:247:7, endln:249:16
           |vpiParent:
@@ -10388,17 +10453,38 @@ design: (work@top)
           \_if_else: , line:261:5, endln:270:12
           |vpiFullName:ieee@std_logic_1164.nor
           |vpiStmt:
-          \_immediate_assert: , line:262:7, endln:265:26
+          \_immediate_assert: , line:262:7, endln:265:25
             |vpiParent:
             \_begin: (ieee@std_logic_1164.nor), line:262:7, endln:265:26
             |vpiExpr:
             \_constant: , line:262:14, endln:262:19
               |vpiParent:
-              \_immediate_assert: , line:262:7, endln:265:26
+              \_immediate_assert: , line:262:7, endln:265:25
               |vpiDecompile:false
               |vpiSize:1
               |BIN:0
               |vpiConstType:3
+            |vpiElseStmt:
+            \_sys_func_call: ($fatal), line:262:7, endln:265:25
+              |vpiParent:
+              \_immediate_assert: , line:262:7, endln:265:25
+              |vpiArgument:
+              \_constant: , line:262:7, endln:265:25
+                |vpiParent:
+                \_sys_func_call: ($fatal), line:262:7, endln:265:25
+                |vpiDecompile:1
+                |vpiSize:32
+                |UINT:1
+                |vpiConstType:9
+              |vpiArgument:
+              \_constant: , line:262:7, endln:265:25
+                |vpiParent:
+                \_sys_func_call: ($fatal), line:262:7, endln:265:25
+                |vpiDecompile:"STD_LOGIC_1164.""nor"": arguments of overloaded 'nor' operator are not of the same length"
+                |vpiSize:712
+                |STRING:STD_LOGIC_1164.""nor"": arguments of overloaded 'nor' operator are not of the same length
+                |vpiConstType:6
+              |vpiName:$fatal
         |vpiElseStmt:
         \_begin: (ieee@std_logic_1164.nor), line:267:7, endln:269:16
           |vpiParent:
@@ -10815,17 +10901,38 @@ design: (work@top)
           \_if_else: , line:281:5, endln:290:12
           |vpiFullName:ieee@std_logic_1164.xor
           |vpiStmt:
-          \_immediate_assert: , line:282:7, endln:285:26
+          \_immediate_assert: , line:282:7, endln:285:25
             |vpiParent:
             \_begin: (ieee@std_logic_1164.xor), line:282:7, endln:285:26
             |vpiExpr:
             \_constant: , line:282:14, endln:282:19
               |vpiParent:
-              \_immediate_assert: , line:282:7, endln:285:26
+              \_immediate_assert: , line:282:7, endln:285:25
               |vpiDecompile:false
               |vpiSize:1
               |BIN:0
               |vpiConstType:3
+            |vpiElseStmt:
+            \_sys_func_call: ($fatal), line:282:7, endln:285:25
+              |vpiParent:
+              \_immediate_assert: , line:282:7, endln:285:25
+              |vpiArgument:
+              \_constant: , line:282:7, endln:285:25
+                |vpiParent:
+                \_sys_func_call: ($fatal), line:282:7, endln:285:25
+                |vpiDecompile:1
+                |vpiSize:32
+                |UINT:1
+                |vpiConstType:9
+              |vpiArgument:
+              \_constant: , line:282:7, endln:285:25
+                |vpiParent:
+                \_sys_func_call: ($fatal), line:282:7, endln:285:25
+                |vpiDecompile:"STD_LOGIC_1164.""xor"": arguments of overloaded 'xor' operator are not of the same length"
+                |vpiSize:712
+                |STRING:STD_LOGIC_1164.""xor"": arguments of overloaded 'xor' operator are not of the same length
+                |vpiConstType:6
+              |vpiName:$fatal
         |vpiElseStmt:
         \_begin: (ieee@std_logic_1164.xor), line:287:7, endln:289:16
           |vpiParent:
@@ -11234,17 +11341,38 @@ design: (work@top)
           \_if_else: , line:301:5, endln:310:12
           |vpiFullName:ieee@std_logic_1164.xnor
           |vpiStmt:
-          \_immediate_assert: , line:302:7, endln:305:26
+          \_immediate_assert: , line:302:7, endln:305:25
             |vpiParent:
             \_begin: (ieee@std_logic_1164.xnor), line:302:7, endln:305:26
             |vpiExpr:
             \_constant: , line:302:14, endln:302:19
               |vpiParent:
-              \_immediate_assert: , line:302:7, endln:305:26
+              \_immediate_assert: , line:302:7, endln:305:25
               |vpiDecompile:false
               |vpiSize:1
               |BIN:0
               |vpiConstType:3
+            |vpiElseStmt:
+            \_sys_func_call: ($fatal), line:302:7, endln:305:25
+              |vpiParent:
+              \_immediate_assert: , line:302:7, endln:305:25
+              |vpiArgument:
+              \_constant: , line:302:7, endln:305:25
+                |vpiParent:
+                \_sys_func_call: ($fatal), line:302:7, endln:305:25
+                |vpiDecompile:1
+                |vpiSize:32
+                |UINT:1
+                |vpiConstType:9
+              |vpiArgument:
+              \_constant: , line:302:7, endln:305:25
+                |vpiParent:
+                \_sys_func_call: ($fatal), line:302:7, endln:305:25
+                |vpiDecompile:"STD_LOGIC_1164.""xnor"": arguments of overloaded 'xnor' operator are not of the same length"
+                |vpiSize:728
+                |STRING:STD_LOGIC_1164.""xnor"": arguments of overloaded 'xnor' operator are not of the same length
+                |vpiConstType:6
+              |vpiName:$fatal
         |vpiElseStmt:
         \_begin: (ieee@std_logic_1164.xnor), line:307:7, endln:309:16
           |vpiParent:
@@ -29712,6 +29840,19 @@ design: (work@top)
           \_if_else: , line:1198:5, endln:1210:12
           |vpiFullName:ieee@std_logic_1164.read
           |vpiStmt:
+          \_sys_func_call: ($error), line:1199:7, endln:1201:24
+            |vpiParent:
+            \_begin: (ieee@std_logic_1164.read), line:1199:7, endln:1202:14
+            |vpiArgument:
+            \_constant: , line:1199:7, endln:1201:24
+              |vpiParent:
+              \_sys_func_call: ($error), line:1199:7, endln:1201:24
+              |vpiDecompile:"STD_LOGIC_1164.READ(STD_ULOGIC) End of string encountered"
+              |vpiSize:456
+              |STRING:STD_LOGIC_1164.READ(STD_ULOGIC) End of string encountered
+              |vpiConstType:6
+            |vpiName:$error
+          |vpiStmt:
           \_return_stmt: , line:1202:7, endln:1202:14
             |vpiParent:
             \_begin: (ieee@std_logic_1164.read), line:1199:7, endln:1202:14
@@ -29761,6 +29902,27 @@ design: (work@top)
             |vpiParent:
             \_if_else: , line:1198:5, endln:1210:12
             |vpiFullName:ieee@std_logic_1164.read
+            |vpiStmt:
+            \_sys_func_call: ($error), line:1204:7, endln:1207:24
+              |vpiParent:
+              \_begin: (ieee@std_logic_1164.read), line:1204:7, endln:1207:24
+              |vpiArgument:
+              \_constant: , line:1204:7, endln:1207:24
+                |vpiParent:
+                \_sys_func_call: ($error), line:1204:7, endln:1207:24
+                |vpiDecompile:"STD_LOGIC_1164.READ(STD_ULOGIC) Error: Character '%s' read, expected STD_ULOGIC literal."
+                |vpiSize:704
+                |STRING:STD_LOGIC_1164.READ(STD_ULOGIC) Error: Character '%s' read, expected STD_ULOGIC literal.
+                |vpiConstType:6
+              |vpiArgument:
+              \_ref_obj: (ieee@std_logic_1164.read.c), line:1206:9, endln:1206:10
+                |vpiParent:
+                \_sys_func_call: ($error), line:1204:7, endln:1207:24
+                |vpiName:c
+                |vpiFullName:ieee@std_logic_1164.read.c
+                |vpiActual:
+                \_logic_var: (ieee@std_logic_1164.read.c), line:1192:14, endln:1192:15
+              |vpiName:$error
           |vpiElseStmt:
           \_begin: (ieee@std_logic_1164.read), line:1209:7, endln:1209:32
             |vpiParent:
@@ -30134,6 +30296,19 @@ design: (work@top)
                   \_if_else: , line:1226:9, endln:1258:16
                   |vpiFullName:ieee@std_logic_1164.read
                   |vpiStmt:
+                  \_sys_func_call: ($error), line:1227:11, endln:1229:28
+                    |vpiParent:
+                    \_begin: (ieee@std_logic_1164.read), line:1227:11, endln:1230:18
+                    |vpiArgument:
+                    \_constant: , line:1227:11, endln:1229:28
+                      |vpiParent:
+                      \_sys_func_call: ($error), line:1227:11, endln:1229:28
+                      |vpiDecompile:"STD_LOGIC_1164.READ(STD_ULOGIC_VECTOR) End of string encountered"
+                      |vpiSize:512
+                      |STRING:STD_LOGIC_1164.READ(STD_ULOGIC_VECTOR) End of string encountered
+                      |vpiConstType:6
+                    |vpiName:$error
+                  |vpiStmt:
                   \_return_stmt: , line:1230:11, endln:1230:18
                     |vpiParent:
                     \_begin: (ieee@std_logic_1164.read), line:1227:11, endln:1230:18
@@ -30198,6 +30373,19 @@ design: (work@top)
                         \_if_else: , line:1232:11, endln:1243:18
                         |vpiFullName:ieee@std_logic_1164.read
                         |vpiStmt:
+                        \_sys_func_call: ($error), line:1233:13, endln:1234:62
+                          |vpiParent:
+                          \_begin: (ieee@std_logic_1164.read), line:1233:13, endln:1235:20
+                          |vpiArgument:
+                          \_constant: , line:1233:13, endln:1234:62
+                            |vpiParent:
+                            \_sys_func_call: ($error), line:1233:13, endln:1234:62
+                            |vpiDecompile:"STD_LOGIC_1164.READ(STD_ULOGIC_VECTOR) String begins with an ""_"""
+                            |vpiSize:528
+                            |STRING:STD_LOGIC_1164.READ(STD_ULOGIC_VECTOR) String begins with an ""_""
+                            |vpiConstType:6
+                          |vpiName:$error
+                        |vpiStmt:
                         \_return_stmt: , line:1235:13, endln:1235:20
                           |vpiParent:
                           \_begin: (ieee@std_logic_1164.read), line:1233:13, endln:1235:20
@@ -30218,6 +30406,19 @@ design: (work@top)
                           |vpiParent:
                           \_if_else: , line:1232:11, endln:1243:18
                           |vpiFullName:ieee@std_logic_1164.read
+                          |vpiStmt:
+                          \_sys_func_call: ($error), line:1237:13, endln:1239:30
+                            |vpiParent:
+                            \_begin: (ieee@std_logic_1164.read), line:1237:13, endln:1240:20
+                            |vpiArgument:
+                            \_constant: , line:1237:13, endln:1239:30
+                              |vpiParent:
+                              \_sys_func_call: ($error), line:1237:13, endln:1239:30
+                              |vpiDecompile:"STD_LOGIC_1164.READ(STD_ULOGIC_VECTOR) Two underscores detected in input string ""__"""
+                              |vpiSize:688
+                              |STRING:STD_LOGIC_1164.READ(STD_ULOGIC_VECTOR) Two underscores detected in input string ""__""
+                              |vpiConstType:6
+                            |vpiName:$error
                           |vpiStmt:
                           \_return_stmt: , line:1240:13, endln:1240:20
                             |vpiParent:
@@ -30295,6 +30496,27 @@ design: (work@top)
                       |vpiParent:
                       \_if_else: , line:1226:9, endln:1258:16
                       |vpiFullName:ieee@std_logic_1164.read
+                      |vpiStmt:
+                      \_sys_func_call: ($error), line:1245:11, endln:1248:28
+                        |vpiParent:
+                        \_begin: (ieee@std_logic_1164.read), line:1245:11, endln:1249:18
+                        |vpiArgument:
+                        \_constant: , line:1245:11, endln:1248:28
+                          |vpiParent:
+                          \_sys_func_call: ($error), line:1245:11, endln:1248:28
+                          |vpiDecompile:"STD_LOGIC_1164.READ(STD_ULOGIC_VECTOR) Error: Character '%s' read, expected STD_ULOGIC literal."
+                          |vpiSize:760
+                          |STRING:STD_LOGIC_1164.READ(STD_ULOGIC_VECTOR) Error: Character '%s' read, expected STD_ULOGIC literal.
+                          |vpiConstType:6
+                        |vpiArgument:
+                        \_ref_obj: (ieee@std_logic_1164.read.c), line:1247:13, endln:1247:14
+                          |vpiParent:
+                          \_sys_func_call: ($error), line:1245:11, endln:1248:28
+                          |vpiName:c
+                          |vpiFullName:ieee@std_logic_1164.read.c
+                          |vpiActual:
+                          \_logic_var: (ieee@std_logic_1164.read.c), line:1214:14, endln:1214:15
+                        |vpiName:$error
                       |vpiStmt:
                       \_return_stmt: , line:1249:11, endln:1249:18
                         |vpiParent:
@@ -31696,13 +31918,13 @@ design: (work@top)
             \_case_item: , line:1297:12, endln:1297:18
             |vpiFullName:ieee@std_logic_1164.char2tribits
             |vpiStmt:
-            \_immediate_assert: , line:1298:9, endln:1302:26
+            \_immediate_assert: , line:1298:9, endln:1302:25
               |vpiParent:
               \_begin: (ieee@std_logic_1164.char2tribits), line:1298:9, endln:1303:23
               |vpiExpr:
               \_operation: , line:1298:16, endln:1298:31
                 |vpiParent:
-                \_immediate_assert: , line:1298:9, endln:1302:26
+                \_immediate_assert: , line:1298:9, endln:1302:25
                 |vpiOpType:4
                 |vpiOperand:
                 \_ref_obj: (ieee@std_logic_1164.char2tribits.issue_error), line:1298:20, endln:1298:31
@@ -31712,6 +31934,27 @@ design: (work@top)
                   |vpiFullName:ieee@std_logic_1164.char2tribits.issue_error
                   |vpiActual:
                   \_io_decl: (issue_error), line:1284:27, endln:1284:38
+              |vpiElseStmt:
+              \_sys_func_call: ($error), line:1298:9, endln:1302:25
+                |vpiParent:
+                \_immediate_assert: , line:1298:9, endln:1302:25
+                |vpiArgument:
+                \_constant: , line:1298:9, endln:1302:25
+                  |vpiParent:
+                  \_sys_func_call: ($error), line:1298:9, endln:1302:25
+                  |vpiDecompile:"STD_LOGIC_1164.OREAD Error: Read a '%s', expected an Octal character (0-7)."
+                  |vpiSize:600
+                  |STRING:STD_LOGIC_1164.OREAD Error: Read a '%s', expected an Octal character (0-7).
+                  |vpiConstType:6
+                |vpiArgument:
+                \_ref_obj: (ieee@std_logic_1164.char2tribits.c), line:1300:52, endln:1300:53
+                  |vpiParent:
+                  \_sys_func_call: ($error), line:1298:9, endln:1302:25
+                  |vpiName:c
+                  |vpiFullName:ieee@std_logic_1164.char2tribits.c
+                  |vpiActual:
+                  \_io_decl: (c), line:1281:27, endln:1281:28
+                |vpiName:$error
             |vpiStmt:
             \_assignment: , line:1303:9, endln:1303:23
               |vpiParent:
@@ -33328,6 +33571,19 @@ design: (work@top)
                   \_if_else: , line:1377:9, endln:1402:16
                   |vpiFullName:ieee@std_logic_1164.oread
                   |vpiStmt:
+                  \_sys_func_call: ($error), line:1378:11, endln:1380:28
+                    |vpiParent:
+                    \_begin: (ieee@std_logic_1164.oread), line:1378:11, endln:1381:18
+                    |vpiArgument:
+                    \_constant: , line:1378:11, endln:1380:28
+                      |vpiParent:
+                      \_sys_func_call: ($error), line:1378:11, endln:1380:28
+                      |vpiDecompile:"STD_LOGIC_1164.OREAD End of string encountered"
+                      |vpiSize:368
+                      |STRING:STD_LOGIC_1164.OREAD End of string encountered
+                      |vpiConstType:6
+                    |vpiName:$error
+                  |vpiStmt:
                   \_return_stmt: , line:1381:11, endln:1381:18
                     |vpiParent:
                     \_begin: (ieee@std_logic_1164.oread), line:1378:11, endln:1381:18
@@ -33392,6 +33648,19 @@ design: (work@top)
                         \_if_else: , line:1383:11, endln:1394:18
                         |vpiFullName:ieee@std_logic_1164.oread
                         |vpiStmt:
+                        \_sys_func_call: ($error), line:1384:13, endln:1385:62
+                          |vpiParent:
+                          \_begin: (ieee@std_logic_1164.oread), line:1384:13, endln:1386:20
+                          |vpiArgument:
+                          \_constant: , line:1384:13, endln:1385:62
+                            |vpiParent:
+                            \_sys_func_call: ($error), line:1384:13, endln:1385:62
+                            |vpiDecompile:"STD_LOGIC_1164.OREAD String begins with an ""_"""
+                            |vpiSize:384
+                            |STRING:STD_LOGIC_1164.OREAD String begins with an ""_""
+                            |vpiConstType:6
+                          |vpiName:$error
+                        |vpiStmt:
                         \_return_stmt: , line:1386:13, endln:1386:20
                           |vpiParent:
                           \_begin: (ieee@std_logic_1164.oread), line:1384:13, endln:1386:20
@@ -33412,6 +33681,19 @@ design: (work@top)
                           |vpiParent:
                           \_if_else: , line:1383:11, endln:1394:18
                           |vpiFullName:ieee@std_logic_1164.oread
+                          |vpiStmt:
+                          \_sys_func_call: ($error), line:1388:13, endln:1390:30
+                            |vpiParent:
+                            \_begin: (ieee@std_logic_1164.oread), line:1388:13, endln:1391:20
+                            |vpiArgument:
+                            \_constant: , line:1388:13, endln:1390:30
+                              |vpiParent:
+                              \_sys_func_call: ($error), line:1388:13, endln:1390:30
+                              |vpiDecompile:"STD_LOGIC_1164.OREAD Two underscores detected in input string ""__"""
+                              |vpiSize:544
+                              |STRING:STD_LOGIC_1164.OREAD Two underscores detected in input string ""__""
+                              |vpiConstType:6
+                            |vpiName:$error
                           |vpiStmt:
                           \_return_stmt: , line:1391:13, endln:1391:20
                             |vpiParent:
@@ -33758,6 +34040,19 @@ design: (work@top)
               |vpiParent:
               \_if_else: , line:1407:7, endln:1412:14
               |vpiFullName:ieee@std_logic_1164.oread
+              |vpiStmt:
+              \_sys_func_call: ($error), line:1408:9, endln:1409:26
+                |vpiParent:
+                \_begin: (ieee@std_logic_1164.oread), line:1408:9, endln:1409:26
+                |vpiArgument:
+                \_constant: , line:1408:9, endln:1409:26
+                  |vpiParent:
+                  \_sys_func_call: ($error), line:1408:9, endln:1409:26
+                  |vpiDecompile:"STD_LOGIC_1164.OREAD Vector truncated"
+                  |vpiSize:296
+                  |STRING:STD_LOGIC_1164.OREAD Vector truncated
+                  |vpiConstType:6
+                |vpiName:$error
             |vpiElseStmt:
             \_begin: (ieee@std_logic_1164.oread), line:1411:9, endln:1411:38
               |vpiParent:
@@ -35081,13 +35376,13 @@ design: (work@top)
             \_case_item: , line:1440:12, endln:1440:18
             |vpiFullName:ieee@std_logic_1164.char2quadbits
             |vpiStmt:
-            \_immediate_assert: , line:1441:9, endln:1445:26
+            \_immediate_assert: , line:1441:9, endln:1445:25
               |vpiParent:
               \_begin: (ieee@std_logic_1164.char2quadbits), line:1441:9, endln:1446:23
               |vpiExpr:
               \_operation: , line:1441:16, endln:1441:31
                 |vpiParent:
-                \_immediate_assert: , line:1441:9, endln:1445:26
+                \_immediate_assert: , line:1441:9, endln:1445:25
                 |vpiOpType:4
                 |vpiOperand:
                 \_ref_obj: (ieee@std_logic_1164.char2quadbits.issue_error), line:1441:20, endln:1441:31
@@ -35097,6 +35392,27 @@ design: (work@top)
                   |vpiFullName:ieee@std_logic_1164.char2quadbits.issue_error
                   |vpiActual:
                   \_io_decl: (issue_error), line:1419:28, endln:1419:39
+              |vpiElseStmt:
+              \_sys_func_call: ($error), line:1441:9, endln:1445:25
+                |vpiParent:
+                \_immediate_assert: , line:1441:9, endln:1445:25
+                |vpiArgument:
+                \_constant: , line:1441:9, endln:1445:25
+                  |vpiParent:
+                  \_sys_func_call: ($error), line:1441:9, endln:1445:25
+                  |vpiDecompile:"STD_LOGIC_1164.HREAD Error: Read a '%s', expected a Hex character (0-F)."
+                  |vpiSize:576
+                  |STRING:STD_LOGIC_1164.HREAD Error: Read a '%s', expected a Hex character (0-F).
+                  |vpiConstType:6
+                |vpiArgument:
+                \_ref_obj: (ieee@std_logic_1164.char2quadbits.c), line:1443:52, endln:1443:53
+                  |vpiParent:
+                  \_sys_func_call: ($error), line:1441:9, endln:1445:25
+                  |vpiName:c
+                  |vpiFullName:ieee@std_logic_1164.char2quadbits.c
+                  |vpiActual:
+                  \_io_decl: (c), line:1416:28, endln:1416:29
+                |vpiName:$error
             |vpiStmt:
             \_assignment: , line:1446:9, endln:1446:23
               |vpiParent:
@@ -36713,6 +37029,19 @@ design: (work@top)
                   \_if_stmt: , line:1520:9, endln:1525:16
                   |vpiFullName:ieee@std_logic_1164.hread
                   |vpiStmt:
+                  \_sys_func_call: ($error), line:1521:11, endln:1523:28
+                    |vpiParent:
+                    \_begin: (ieee@std_logic_1164.hread), line:1521:11, endln:1524:18
+                    |vpiArgument:
+                    \_constant: , line:1521:11, endln:1523:28
+                      |vpiParent:
+                      \_sys_func_call: ($error), line:1521:11, endln:1523:28
+                      |vpiDecompile:"STD_LOGIC_1164.HREAD End of string encountered"
+                      |vpiSize:368
+                      |STRING:STD_LOGIC_1164.HREAD End of string encountered
+                      |vpiConstType:6
+                    |vpiName:$error
+                  |vpiStmt:
                   \_return_stmt: , line:1524:11, endln:1524:18
                     |vpiParent:
                     \_begin: (ieee@std_logic_1164.hread), line:1521:11, endln:1524:18
@@ -36777,6 +37106,19 @@ design: (work@top)
                       \_if_else: , line:1527:11, endln:1538:18
                       |vpiFullName:ieee@std_logic_1164.hread
                       |vpiStmt:
+                      \_sys_func_call: ($error), line:1528:13, endln:1529:62
+                        |vpiParent:
+                        \_begin: (ieee@std_logic_1164.hread), line:1528:13, endln:1530:20
+                        |vpiArgument:
+                        \_constant: , line:1528:13, endln:1529:62
+                          |vpiParent:
+                          \_sys_func_call: ($error), line:1528:13, endln:1529:62
+                          |vpiDecompile:"STD_LOGIC_1164.HREAD String begins with an ""_"""
+                          |vpiSize:384
+                          |STRING:STD_LOGIC_1164.HREAD String begins with an ""_""
+                          |vpiConstType:6
+                        |vpiName:$error
+                      |vpiStmt:
                       \_return_stmt: , line:1530:13, endln:1530:20
                         |vpiParent:
                         \_begin: (ieee@std_logic_1164.hread), line:1528:13, endln:1530:20
@@ -36797,6 +37139,19 @@ design: (work@top)
                         |vpiParent:
                         \_if_else: , line:1527:11, endln:1538:18
                         |vpiFullName:ieee@std_logic_1164.hread
+                        |vpiStmt:
+                        \_sys_func_call: ($error), line:1532:13, endln:1534:30
+                          |vpiParent:
+                          \_begin: (ieee@std_logic_1164.hread), line:1532:13, endln:1535:20
+                          |vpiArgument:
+                          \_constant: , line:1532:13, endln:1534:30
+                            |vpiParent:
+                            \_sys_func_call: ($error), line:1532:13, endln:1534:30
+                            |vpiDecompile:"STD_LOGIC_1164.HREAD Two underscores detected in input string ""__"""
+                            |vpiSize:544
+                            |STRING:STD_LOGIC_1164.HREAD Two underscores detected in input string ""__""
+                            |vpiConstType:6
+                          |vpiName:$error
                         |vpiStmt:
                         \_return_stmt: , line:1535:13, endln:1535:20
                           |vpiParent:
@@ -37143,6 +37498,19 @@ design: (work@top)
               |vpiParent:
               \_if_else: , line:1551:7, endln:1556:14
               |vpiFullName:ieee@std_logic_1164.hread
+              |vpiStmt:
+              \_sys_func_call: ($error), line:1552:9, endln:1553:26
+                |vpiParent:
+                \_begin: (ieee@std_logic_1164.hread), line:1552:9, endln:1553:26
+                |vpiArgument:
+                \_constant: , line:1552:9, endln:1553:26
+                  |vpiParent:
+                  \_sys_func_call: ($error), line:1552:9, endln:1553:26
+                  |vpiDecompile:"STD_LOGIC_1164.HREAD Vector truncated"
+                  |vpiSize:296
+                  |STRING:STD_LOGIC_1164.HREAD Vector truncated
+                  |vpiConstType:6
+                |vpiName:$error
             |vpiElseStmt:
             \_begin: (ieee@std_logic_1164.hread), line:1555:9, endln:1555:38
               |vpiParent:
@@ -45059,11 +45427,20 @@ design: (work@top)
         \_if_else: , line:201:5, endln:210:12
         |vpiFullName:ieee@std_logic_1164.and
         |vpiStmt:
-        \_immediate_assert: , line:202:7, endln:205:26
+        \_immediate_assert: , line:202:7, endln:205:25
           |vpiParent:
           \_begin: (ieee@std_logic_1164.and), line:202:7, endln:205:26
           |vpiExpr:
           \_constant: , line:202:14, endln:202:19
+          |vpiElseStmt:
+          \_sys_func_call: ($fatal), line:202:7, endln:205:25
+            |vpiParent:
+            \_immediate_assert: , line:202:7, endln:205:25
+            |vpiArgument:
+            \_constant: , line:202:7, endln:205:25
+            |vpiArgument:
+            \_constant: , line:202:7, endln:205:25
+            |vpiName:$fatal
       |vpiElseStmt:
       \_begin: (ieee@std_logic_1164.and), line:207:7, endln:209:16
         |vpiParent:
@@ -45391,11 +45768,20 @@ design: (work@top)
         \_if_else: , line:221:5, endln:230:12
         |vpiFullName:ieee@std_logic_1164.nand
         |vpiStmt:
-        \_immediate_assert: , line:222:7, endln:225:26
+        \_immediate_assert: , line:222:7, endln:225:25
           |vpiParent:
           \_begin: (ieee@std_logic_1164.nand), line:222:7, endln:225:26
           |vpiExpr:
           \_constant: , line:222:14, endln:222:19
+          |vpiElseStmt:
+          \_sys_func_call: ($fatal), line:222:7, endln:225:25
+            |vpiParent:
+            \_immediate_assert: , line:222:7, endln:225:25
+            |vpiArgument:
+            \_constant: , line:222:7, endln:225:25
+            |vpiArgument:
+            \_constant: , line:222:7, endln:225:25
+            |vpiName:$fatal
       |vpiElseStmt:
       \_begin: (ieee@std_logic_1164.nand), line:227:7, endln:229:16
         |vpiParent:
@@ -45731,11 +46117,20 @@ design: (work@top)
         \_if_else: , line:241:5, endln:250:12
         |vpiFullName:ieee@std_logic_1164.or
         |vpiStmt:
-        \_immediate_assert: , line:242:7, endln:245:26
+        \_immediate_assert: , line:242:7, endln:245:25
           |vpiParent:
           \_begin: (ieee@std_logic_1164.or), line:242:7, endln:245:26
           |vpiExpr:
           \_constant: , line:242:14, endln:242:19
+          |vpiElseStmt:
+          \_sys_func_call: ($fatal), line:242:7, endln:245:25
+            |vpiParent:
+            \_immediate_assert: , line:242:7, endln:245:25
+            |vpiArgument:
+            \_constant: , line:242:7, endln:245:25
+            |vpiArgument:
+            \_constant: , line:242:7, endln:245:25
+            |vpiName:$fatal
       |vpiElseStmt:
       \_begin: (ieee@std_logic_1164.or), line:247:7, endln:249:16
         |vpiParent:
@@ -46063,11 +46458,20 @@ design: (work@top)
         \_if_else: , line:261:5, endln:270:12
         |vpiFullName:ieee@std_logic_1164.nor
         |vpiStmt:
-        \_immediate_assert: , line:262:7, endln:265:26
+        \_immediate_assert: , line:262:7, endln:265:25
           |vpiParent:
           \_begin: (ieee@std_logic_1164.nor), line:262:7, endln:265:26
           |vpiExpr:
           \_constant: , line:262:14, endln:262:19
+          |vpiElseStmt:
+          \_sys_func_call: ($fatal), line:262:7, endln:265:25
+            |vpiParent:
+            \_immediate_assert: , line:262:7, endln:265:25
+            |vpiArgument:
+            \_constant: , line:262:7, endln:265:25
+            |vpiArgument:
+            \_constant: , line:262:7, endln:265:25
+            |vpiName:$fatal
       |vpiElseStmt:
       \_begin: (ieee@std_logic_1164.nor), line:267:7, endln:269:16
         |vpiParent:
@@ -46403,11 +46807,20 @@ design: (work@top)
         \_if_else: , line:281:5, endln:290:12
         |vpiFullName:ieee@std_logic_1164.xor
         |vpiStmt:
-        \_immediate_assert: , line:282:7, endln:285:26
+        \_immediate_assert: , line:282:7, endln:285:25
           |vpiParent:
           \_begin: (ieee@std_logic_1164.xor), line:282:7, endln:285:26
           |vpiExpr:
           \_constant: , line:282:14, endln:282:19
+          |vpiElseStmt:
+          \_sys_func_call: ($fatal), line:282:7, endln:285:25
+            |vpiParent:
+            \_immediate_assert: , line:282:7, endln:285:25
+            |vpiArgument:
+            \_constant: , line:282:7, endln:285:25
+            |vpiArgument:
+            \_constant: , line:282:7, endln:285:25
+            |vpiName:$fatal
       |vpiElseStmt:
       \_begin: (ieee@std_logic_1164.xor), line:287:7, endln:289:16
         |vpiParent:
@@ -46735,11 +47148,20 @@ design: (work@top)
         \_if_else: , line:301:5, endln:310:12
         |vpiFullName:ieee@std_logic_1164.xnor
         |vpiStmt:
-        \_immediate_assert: , line:302:7, endln:305:26
+        \_immediate_assert: , line:302:7, endln:305:25
           |vpiParent:
           \_begin: (ieee@std_logic_1164.xnor), line:302:7, endln:305:26
           |vpiExpr:
           \_constant: , line:302:14, endln:302:19
+          |vpiElseStmt:
+          \_sys_func_call: ($fatal), line:302:7, endln:305:25
+            |vpiParent:
+            \_immediate_assert: , line:302:7, endln:305:25
+            |vpiArgument:
+            \_constant: , line:302:7, endln:305:25
+            |vpiArgument:
+            \_constant: , line:302:7, endln:305:25
+            |vpiName:$fatal
       |vpiElseStmt:
       \_begin: (ieee@std_logic_1164.xnor), line:307:7, endln:309:16
         |vpiParent:
@@ -61188,6 +61610,283 @@ design: (work@top)
   |vpiParent:
   \_tagged_pattern: (value'range), line:1152:15, endln:1152:26
   |vpiName:value'range
+\_sys_func_call: ($error), line:1199:7, endln:1201:24
+  |vpiParent:
+  \_begin: (ieee@std_logic_1164.read), line:1199:7, endln:1202:14
+  |vpiArgument:
+  \_constant: , line:1199:7, endln:1201:24
+  |vpiName:$error
+\_begin: (ieee@std_logic_1164.read), line:1199:7, endln:1202:14
+  |vpiParent:
+  \_if_else: , line:1198:5, endln:1210:12
+  |vpiFullName:ieee@std_logic_1164.read
+  |vpiStmt:
+  \_sys_func_call: ($error), line:1199:7, endln:1201:24
+  |vpiStmt:
+  \_return_stmt: , line:1202:7, endln:1202:14
+    |vpiParent:
+    \_begin: (ieee@std_logic_1164.read), line:1199:7, endln:1202:14
+\_sys_func_call: ($error), line:1204:7, endln:1207:24
+  |vpiParent:
+  \_begin: (ieee@std_logic_1164.read), line:1204:7, endln:1207:24
+  |vpiArgument:
+  \_constant: , line:1204:7, endln:1207:24
+  |vpiArgument:
+  \_ref_obj: (ieee@std_logic_1164.read.c), line:1206:9, endln:1206:10
+    |vpiParent:
+    \_sys_func_call: ($error), line:1204:7, endln:1207:24
+    |vpiName:c
+    |vpiFullName:ieee@std_logic_1164.read.c
+    |vpiActual:
+    \_logic_var: (ieee@std_logic_1164.read.c), line:1192:14, endln:1192:15
+  |vpiName:$error
+\_logic_var: (ieee@std_logic_1164.read.c), line:1192:14, endln:1192:15
+  |vpiParent:
+  \_task: (ieee@std_logic_1164.read), line:1191:3, endln:1211:22
+  |vpiTypespec:
+  \_ref_typespec: (std_logic_1164::read::c::character)
+    |vpiParent:
+    \_logic_var: (ieee@std_logic_1164.read.c), line:1192:14, endln:1192:15
+    |vpiName:character
+    |vpiFullName:std_logic_1164::read::c::character
+    |vpiActual:
+    \_byte_typespec: (character)
+  |vpiName:c
+  |vpiFullName:ieee@std_logic_1164.read.c
+\_task: (ieee@std_logic_1164.read), line:1191:3, endln:1211:22
+  |vpiParent:
+  \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/PrecompileIEEE/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+  |vpiName:read
+  |vpiFullName:ieee@std_logic_1164.read
+  |vpiVariables:
+  \_logic_var: (ieee@std_logic_1164.read.c), line:1192:14, endln:1192:15
+  |vpiVariables:
+  \_bit_var: (ieee@std_logic_1164.read.readok), line:1193:14, endln:1193:20
+    |vpiParent:
+    \_task: (ieee@std_logic_1164.read), line:1191:3, endln:1211:22
+    |vpiTypespec:
+    \_ref_typespec: (std_logic_1164::read::readok::boolean)
+      |vpiParent:
+      \_bit_var: (ieee@std_logic_1164.read.readok), line:1193:14, endln:1193:20
+      |vpiName:boolean
+      |vpiFullName:std_logic_1164::read::readok::boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vpiName:readok
+    |vpiFullName:ieee@std_logic_1164.read.readok
+  |vpiIODecl:
+  \_io_decl: (l), line:1191:19, endln:1191:20
+    |vpiParent:
+    \_task: (ieee@std_logic_1164.read), line:1191:3, endln:1211:22
+    |vpiDirection:3
+    |vpiName:l
+    |vpiTypedef:
+    \_ref_typespec: (std_logic_1164::read::l::line)
+      |vpiParent:
+      \_io_decl: (l), line:1191:19, endln:1191:20
+      |vpiName:line
+      |vpiFullName:std_logic_1164::read::l::line
+      |vpiActual:
+      \_access_typespec: (line)
+    |vpiObjectClass:3
+  |vpiIODecl:
+  \_io_decl: (value), line:1191:35, endln:1191:40
+    |vpiParent:
+    \_task: (ieee@std_logic_1164.read), line:1191:3, endln:1211:22
+    |vpiDirection:2
+    |vpiName:value
+    |vpiTypedef:
+    \_ref_typespec: (std_logic_1164::read::value::std_ulogic)
+      |vpiParent:
+      \_io_decl: (value), line:1191:35, endln:1191:40
+      |vpiName:std_ulogic
+      |vpiFullName:std_logic_1164::read::value::std_ulogic
+      |vpiActual:
+      \_logic_typespec: (std_ulogic)
+    |vpiObjectClass:3
+  |vpiStmt:
+  \_begin: (ieee@std_logic_1164.read), line:1191:3, endln:1211:22
+    |vpiParent:
+    \_task: (ieee@std_logic_1164.read), line:1191:3, endln:1211:22
+    |vpiFullName:ieee@std_logic_1164.read
+    |vpiStmt:
+    \_assignment: , line:1195:5, endln:1195:18
+      |vpiParent:
+      \_begin: (ieee@std_logic_1164.read), line:1191:3, endln:1211:22
+      |vpiOpType:82
+      |vpiBlocking:1
+      |vpiRhs:
+      \_ref_obj: (ieee@std_logic_1164.read.'U'), line:1195:14, endln:1195:17
+        |vpiParent:
+        \_assignment: , line:1195:5, endln:1195:18
+        |vpiTypespec:
+        \_ref_typespec: (std_logic_1164::read::'U')
+          |vpiParent:
+          \_ref_obj: (ieee@std_logic_1164.read.'U'), line:1195:14, endln:1195:17
+          |vpiName:mvl9plus
+          |vpiFullName:std_logic_1164::read::'U'
+          |vpiActual:
+          \_enum_typespec: (mvl9plus), line:1093:3, endln:1093:73
+        |vpiName:'U'
+        |vpiFullName:ieee@std_logic_1164.read.'U'
+        |vpiActual:
+        \_enum_const: ('U'), line:1093:21, endln:1093:24
+      |vpiLhs:
+      \_ref_obj: (ieee@std_logic_1164.read.value), line:1195:5, endln:1195:10
+        |vpiParent:
+        \_assignment: , line:1195:5, endln:1195:18
+        |vpiName:value
+        |vpiFullName:ieee@std_logic_1164.read.value
+        |vpiActual:
+        \_io_decl: (value), line:1191:35, endln:1191:40
+    |vpiStmt:
+    \_task_call: (skip_whitespace), line:1196:5, endln:1196:25
+      |vpiParent:
+      \_begin: (ieee@std_logic_1164.read), line:1191:3, endln:1211:22
+      |vpiArgument:
+      \_ref_obj: (ieee@std_logic_1164.read.l), line:1196:22, endln:1196:23
+        |vpiParent:
+        \_task_call: (skip_whitespace), line:1196:5, endln:1196:25
+        |vpiName:l
+        |vpiFullName:ieee@std_logic_1164.read.l
+        |vpiActual:
+        \_io_decl: (l), line:1191:19, endln:1191:20
+      |vpiName:skip_whitespace
+      |vpiTask:
+      \_task: (ieee@std_logic_1164.skip_whitespace), line:1108:3, endln:1122:33
+    |vpiStmt:
+    \_task_call: (read), line:1197:5, endln:1197:25
+      |vpiParent:
+      \_begin: (ieee@std_logic_1164.read), line:1191:3, endln:1211:22
+      |vpiArgument:
+      \_ref_obj: (ieee@std_logic_1164.read.l), line:1197:11, endln:1197:12
+        |vpiParent:
+        \_task_call: (read), line:1197:5, endln:1197:25
+        |vpiName:l
+        |vpiFullName:ieee@std_logic_1164.read.l
+        |vpiActual:
+        \_io_decl: (l), line:1191:19, endln:1191:20
+      |vpiArgument:
+      \_ref_obj: (ieee@std_logic_1164.read.c), line:1197:14, endln:1197:15
+        |vpiParent:
+        \_task_call: (read), line:1197:5, endln:1197:25
+        |vpiName:c
+        |vpiFullName:ieee@std_logic_1164.read.c
+        |vpiActual:
+        \_logic_var: (ieee@std_logic_1164.read.c), line:1192:14, endln:1192:15
+      |vpiArgument:
+      \_ref_obj: (ieee@std_logic_1164.read.readok), line:1197:17, endln:1197:23
+        |vpiParent:
+        \_task_call: (read), line:1197:5, endln:1197:25
+        |vpiName:readok
+        |vpiFullName:ieee@std_logic_1164.read.readok
+        |vpiActual:
+        \_bit_var: (ieee@std_logic_1164.read.readok), line:1193:14, endln:1193:20
+      |vpiName:read
+      |vpiTask:
+      \_task: (ieee@std_logic_1164.read), line:1124:3, endln:1142:22
+    |vpiStmt:
+    \_if_else: , line:1198:5, endln:1210:12
+      |vpiParent:
+      \_begin: (ieee@std_logic_1164.read), line:1191:3, endln:1211:22
+      |vpiCondition:
+      \_operation: , line:1198:8, endln:1198:18
+        |vpiParent:
+        \_if_else: , line:1198:5, endln:1210:12
+        |vpiOpType:4
+        |vpiOperand:
+        \_ref_obj: (ieee@std_logic_1164.read.readok), line:1198:12, endln:1198:18
+          |vpiParent:
+          \_operation: , line:1198:8, endln:1198:18
+          |vpiName:readok
+          |vpiFullName:ieee@std_logic_1164.read.readok
+          |vpiActual:
+          \_bit_var: (ieee@std_logic_1164.read.readok), line:1193:14, endln:1193:20
+      |vpiStmt:
+      \_begin: (ieee@std_logic_1164.read), line:1199:7, endln:1202:14
+      |vpiElseStmt:
+      \_if_else: , line:1198:5, endln:1210:12
+        |vpiParent:
+        \_if_else: , line:1198:5, endln:1210:12
+        |vpiCondition:
+        \_operation: , line:1203:11, endln:1203:38
+          |vpiParent:
+          \_if_else: , line:1198:5, endln:1210:12
+          |vpiOpType:14
+          |vpiOperand:
+          \_bit_select: (ieee@std_logic_1164.read.char_to_mvl9plus), line:1203:11, endln:1203:30
+            |vpiParent:
+            \_operation: , line:1203:11, endln:1203:38
+            |vpiName:char_to_mvl9plus
+            |vpiFullName:ieee@std_logic_1164.read.char_to_mvl9plus
+            |vpiActual:
+            \_parameter: (ieee@std_logic_1164.char_to_mvl9plus), line:1101:12, endln:1101:28
+            |vpiIndex:
+            \_ref_obj: (ieee@std_logic_1164.read.c), line:1203:28, endln:1203:29
+              |vpiParent:
+              \_bit_select: (ieee@std_logic_1164.read.char_to_mvl9plus), line:1203:11, endln:1203:30
+              |vpiName:c
+              |vpiFullName:ieee@std_logic_1164.read.c
+              |vpiActual:
+              \_logic_var: (ieee@std_logic_1164.read.c), line:1192:14, endln:1192:15
+          |vpiOperand:
+          \_ref_obj: (ieee@std_logic_1164.read.error), line:1203:33, endln:1203:38
+            |vpiParent:
+            \_operation: , line:1203:11, endln:1203:38
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_1164::read::error)
+              |vpiParent:
+              \_ref_obj: (ieee@std_logic_1164.read.error), line:1203:33, endln:1203:38
+              |vpiName:mvl9plus
+              |vpiFullName:std_logic_1164::read::error
+              |vpiActual:
+              \_enum_typespec: (mvl9plus), line:1093:3, endln:1093:73
+            |vpiName:error
+            |vpiFullName:ieee@std_logic_1164.read.error
+            |vpiActual:
+            \_enum_const: (error), line:1093:66, endln:1093:71
+        |vpiStmt:
+        \_begin: (ieee@std_logic_1164.read), line:1204:7, endln:1207:24
+          |vpiParent:
+          \_if_else: , line:1198:5, endln:1210:12
+          |vpiFullName:ieee@std_logic_1164.read
+          |vpiStmt:
+          \_sys_func_call: ($error), line:1204:7, endln:1207:24
+        |vpiElseStmt:
+        \_begin: (ieee@std_logic_1164.read), line:1209:7, endln:1209:32
+          |vpiParent:
+          \_if_else: , line:1198:5, endln:1210:12
+          |vpiFullName:ieee@std_logic_1164.read
+          |vpiStmt:
+          \_assignment: , line:1209:7, endln:1209:32
+            |vpiParent:
+            \_begin: (ieee@std_logic_1164.read), line:1209:7, endln:1209:32
+            |vpiOpType:82
+            |vpiBlocking:1
+            |vpiRhs:
+            \_bit_select: (ieee@std_logic_1164.read.char_to_mvl9), line:1209:16, endln:1209:31
+              |vpiParent:
+              \_assignment: , line:1209:7, endln:1209:32
+              |vpiName:char_to_mvl9
+              |vpiFullName:ieee@std_logic_1164.read.char_to_mvl9
+              |vpiActual:
+              \_parameter: (ieee@std_logic_1164.char_to_mvl9), line:1098:12, endln:1098:24
+              |vpiIndex:
+              \_ref_obj: (ieee@std_logic_1164.read.c), line:1209:29, endln:1209:30
+                |vpiParent:
+                \_bit_select: (ieee@std_logic_1164.read.char_to_mvl9), line:1209:16, endln:1209:31
+                |vpiName:c
+                |vpiFullName:ieee@std_logic_1164.read.c
+                |vpiActual:
+                \_logic_var: (ieee@std_logic_1164.read.c), line:1192:14, endln:1192:15
+            |vpiLhs:
+            \_ref_obj: (ieee@std_logic_1164.read.value), line:1209:7, endln:1209:12
+              |vpiParent:
+              \_assignment: , line:1209:7, endln:1209:32
+              |vpiName:value
+              |vpiFullName:ieee@std_logic_1164.read.value
+              |vpiActual:
+              \_io_decl: (value), line:1191:35, endln:1191:40
 \_io_decl: (value), line:1213:35, endln:1213:40
   |vpiParent:
   \_task: (ieee@std_logic_1164.read), line:1213:3, endln:1262:22
@@ -61473,6 +62172,13 @@ design: (work@top)
                 \_if_else: , line:1226:9, endln:1258:16
                 |vpiFullName:ieee@std_logic_1164.read
                 |vpiStmt:
+                \_sys_func_call: ($error), line:1227:11, endln:1229:28
+                  |vpiParent:
+                  \_begin: (ieee@std_logic_1164.read), line:1227:11, endln:1230:18
+                  |vpiArgument:
+                  \_constant: , line:1227:11, endln:1229:28
+                  |vpiName:$error
+                |vpiStmt:
                 \_return_stmt: , line:1230:11, endln:1230:18
                   |vpiParent:
                   \_begin: (ieee@std_logic_1164.read), line:1227:11, endln:1230:18
@@ -61525,6 +62231,13 @@ design: (work@top)
                       \_if_else: , line:1232:11, endln:1243:18
                       |vpiFullName:ieee@std_logic_1164.read
                       |vpiStmt:
+                      \_sys_func_call: ($error), line:1233:13, endln:1234:62
+                        |vpiParent:
+                        \_begin: (ieee@std_logic_1164.read), line:1233:13, endln:1235:20
+                        |vpiArgument:
+                        \_constant: , line:1233:13, endln:1234:62
+                        |vpiName:$error
+                      |vpiStmt:
                       \_return_stmt: , line:1235:13, endln:1235:20
                         |vpiParent:
                         \_begin: (ieee@std_logic_1164.read), line:1233:13, endln:1235:20
@@ -61545,6 +62258,13 @@ design: (work@top)
                         |vpiParent:
                         \_if_else: , line:1232:11, endln:1243:18
                         |vpiFullName:ieee@std_logic_1164.read
+                        |vpiStmt:
+                        \_sys_func_call: ($error), line:1237:13, endln:1239:30
+                          |vpiParent:
+                          \_begin: (ieee@std_logic_1164.read), line:1237:13, endln:1240:20
+                          |vpiArgument:
+                          \_constant: , line:1237:13, endln:1239:30
+                          |vpiName:$error
                         |vpiStmt:
                         \_return_stmt: , line:1240:13, endln:1240:20
                           |vpiParent:
@@ -61616,6 +62336,21 @@ design: (work@top)
                     |vpiParent:
                     \_if_else: , line:1226:9, endln:1258:16
                     |vpiFullName:ieee@std_logic_1164.read
+                    |vpiStmt:
+                    \_sys_func_call: ($error), line:1245:11, endln:1248:28
+                      |vpiParent:
+                      \_begin: (ieee@std_logic_1164.read), line:1245:11, endln:1249:18
+                      |vpiArgument:
+                      \_constant: , line:1245:11, endln:1248:28
+                      |vpiArgument:
+                      \_ref_obj: (ieee@std_logic_1164.read.c), line:1247:13, endln:1247:14
+                        |vpiParent:
+                        \_sys_func_call: ($error), line:1245:11, endln:1248:28
+                        |vpiName:c
+                        |vpiFullName:ieee@std_logic_1164.read.c
+                        |vpiActual:
+                        \_logic_var: (ieee@std_logic_1164.read.c), line:1214:14, endln:1214:15
+                      |vpiName:$error
                     |vpiStmt:
                     \_return_stmt: , line:1249:11, endln:1249:18
                       |vpiParent:
@@ -62805,13 +63540,13 @@ design: (work@top)
           \_case_item: , line:1297:12, endln:1297:18
           |vpiFullName:ieee@std_logic_1164.char2tribits
           |vpiStmt:
-          \_immediate_assert: , line:1298:9, endln:1302:26
+          \_immediate_assert: , line:1298:9, endln:1302:25
             |vpiParent:
             \_begin: (ieee@std_logic_1164.char2tribits), line:1298:9, endln:1303:23
             |vpiExpr:
             \_operation: , line:1298:16, endln:1298:31
               |vpiParent:
-              \_immediate_assert: , line:1298:9, endln:1302:26
+              \_immediate_assert: , line:1298:9, endln:1302:25
               |vpiOpType:4
               |vpiOperand:
               \_ref_obj: (ieee@std_logic_1164.char2tribits.issue_error), line:1298:20, endln:1298:31
@@ -62821,6 +63556,21 @@ design: (work@top)
                 |vpiFullName:ieee@std_logic_1164.char2tribits.issue_error
                 |vpiActual:
                 \_io_decl: (issue_error), line:1284:27, endln:1284:38
+            |vpiElseStmt:
+            \_sys_func_call: ($error), line:1298:9, endln:1302:25
+              |vpiParent:
+              \_immediate_assert: , line:1298:9, endln:1302:25
+              |vpiArgument:
+              \_constant: , line:1298:9, endln:1302:25
+              |vpiArgument:
+              \_ref_obj: (ieee@std_logic_1164.char2tribits.c), line:1300:52, endln:1300:53
+                |vpiParent:
+                \_sys_func_call: ($error), line:1298:9, endln:1302:25
+                |vpiName:c
+                |vpiFullName:ieee@std_logic_1164.char2tribits.c
+                |vpiActual:
+                \_io_decl: (c), line:1281:27, endln:1281:28
+              |vpiName:$error
           |vpiStmt:
           \_assignment: , line:1303:9, endln:1303:23
             |vpiParent:
@@ -64145,6 +64895,13 @@ design: (work@top)
                 \_if_else: , line:1377:9, endln:1402:16
                 |vpiFullName:ieee@std_logic_1164.oread
                 |vpiStmt:
+                \_sys_func_call: ($error), line:1378:11, endln:1380:28
+                  |vpiParent:
+                  \_begin: (ieee@std_logic_1164.oread), line:1378:11, endln:1381:18
+                  |vpiArgument:
+                  \_constant: , line:1378:11, endln:1380:28
+                  |vpiName:$error
+                |vpiStmt:
                 \_return_stmt: , line:1381:11, endln:1381:18
                   |vpiParent:
                   \_begin: (ieee@std_logic_1164.oread), line:1378:11, endln:1381:18
@@ -64197,6 +64954,13 @@ design: (work@top)
                       \_if_else: , line:1383:11, endln:1394:18
                       |vpiFullName:ieee@std_logic_1164.oread
                       |vpiStmt:
+                      \_sys_func_call: ($error), line:1384:13, endln:1385:62
+                        |vpiParent:
+                        \_begin: (ieee@std_logic_1164.oread), line:1384:13, endln:1386:20
+                        |vpiArgument:
+                        \_constant: , line:1384:13, endln:1385:62
+                        |vpiName:$error
+                      |vpiStmt:
                       \_return_stmt: , line:1386:13, endln:1386:20
                         |vpiParent:
                         \_begin: (ieee@std_logic_1164.oread), line:1384:13, endln:1386:20
@@ -64217,6 +64981,13 @@ design: (work@top)
                         |vpiParent:
                         \_if_else: , line:1383:11, endln:1394:18
                         |vpiFullName:ieee@std_logic_1164.oread
+                        |vpiStmt:
+                        \_sys_func_call: ($error), line:1388:13, endln:1390:30
+                          |vpiParent:
+                          \_begin: (ieee@std_logic_1164.oread), line:1388:13, endln:1391:20
+                          |vpiArgument:
+                          \_constant: , line:1388:13, endln:1390:30
+                          |vpiName:$error
                         |vpiStmt:
                         \_return_stmt: , line:1391:13, endln:1391:20
                           |vpiParent:
@@ -64509,6 +65280,13 @@ design: (work@top)
             |vpiParent:
             \_if_else: , line:1407:7, endln:1412:14
             |vpiFullName:ieee@std_logic_1164.oread
+            |vpiStmt:
+            \_sys_func_call: ($error), line:1408:9, endln:1409:26
+              |vpiParent:
+              \_begin: (ieee@std_logic_1164.oread), line:1408:9, endln:1409:26
+              |vpiArgument:
+              \_constant: , line:1408:9, endln:1409:26
+              |vpiName:$error
           |vpiElseStmt:
           \_begin: (ieee@std_logic_1164.oread), line:1411:9, endln:1411:38
             |vpiParent:
@@ -65499,13 +66277,13 @@ design: (work@top)
           \_case_item: , line:1440:12, endln:1440:18
           |vpiFullName:ieee@std_logic_1164.char2quadbits
           |vpiStmt:
-          \_immediate_assert: , line:1441:9, endln:1445:26
+          \_immediate_assert: , line:1441:9, endln:1445:25
             |vpiParent:
             \_begin: (ieee@std_logic_1164.char2quadbits), line:1441:9, endln:1446:23
             |vpiExpr:
             \_operation: , line:1441:16, endln:1441:31
               |vpiParent:
-              \_immediate_assert: , line:1441:9, endln:1445:26
+              \_immediate_assert: , line:1441:9, endln:1445:25
               |vpiOpType:4
               |vpiOperand:
               \_ref_obj: (ieee@std_logic_1164.char2quadbits.issue_error), line:1441:20, endln:1441:31
@@ -65515,6 +66293,21 @@ design: (work@top)
                 |vpiFullName:ieee@std_logic_1164.char2quadbits.issue_error
                 |vpiActual:
                 \_io_decl: (issue_error), line:1419:28, endln:1419:39
+            |vpiElseStmt:
+            \_sys_func_call: ($error), line:1441:9, endln:1445:25
+              |vpiParent:
+              \_immediate_assert: , line:1441:9, endln:1445:25
+              |vpiArgument:
+              \_constant: , line:1441:9, endln:1445:25
+              |vpiArgument:
+              \_ref_obj: (ieee@std_logic_1164.char2quadbits.c), line:1443:52, endln:1443:53
+                |vpiParent:
+                \_sys_func_call: ($error), line:1441:9, endln:1445:25
+                |vpiName:c
+                |vpiFullName:ieee@std_logic_1164.char2quadbits.c
+                |vpiActual:
+                \_io_decl: (c), line:1416:28, endln:1416:29
+              |vpiName:$error
           |vpiStmt:
           \_assignment: , line:1446:9, endln:1446:23
             |vpiParent:
@@ -66839,6 +67632,13 @@ design: (work@top)
                 \_if_stmt: , line:1520:9, endln:1525:16
                 |vpiFullName:ieee@std_logic_1164.hread
                 |vpiStmt:
+                \_sys_func_call: ($error), line:1521:11, endln:1523:28
+                  |vpiParent:
+                  \_begin: (ieee@std_logic_1164.hread), line:1521:11, endln:1524:18
+                  |vpiArgument:
+                  \_constant: , line:1521:11, endln:1523:28
+                  |vpiName:$error
+                |vpiStmt:
                 \_return_stmt: , line:1524:11, endln:1524:18
                   |vpiParent:
                   \_begin: (ieee@std_logic_1164.hread), line:1521:11, endln:1524:18
@@ -66891,6 +67691,13 @@ design: (work@top)
                     \_if_else: , line:1527:11, endln:1538:18
                     |vpiFullName:ieee@std_logic_1164.hread
                     |vpiStmt:
+                    \_sys_func_call: ($error), line:1528:13, endln:1529:62
+                      |vpiParent:
+                      \_begin: (ieee@std_logic_1164.hread), line:1528:13, endln:1530:20
+                      |vpiArgument:
+                      \_constant: , line:1528:13, endln:1529:62
+                      |vpiName:$error
+                    |vpiStmt:
                     \_return_stmt: , line:1530:13, endln:1530:20
                       |vpiParent:
                       \_begin: (ieee@std_logic_1164.hread), line:1528:13, endln:1530:20
@@ -66911,6 +67718,13 @@ design: (work@top)
                       |vpiParent:
                       \_if_else: , line:1527:11, endln:1538:18
                       |vpiFullName:ieee@std_logic_1164.hread
+                      |vpiStmt:
+                      \_sys_func_call: ($error), line:1532:13, endln:1534:30
+                        |vpiParent:
+                        \_begin: (ieee@std_logic_1164.hread), line:1532:13, endln:1535:20
+                        |vpiArgument:
+                        \_constant: , line:1532:13, endln:1534:30
+                        |vpiName:$error
                       |vpiStmt:
                       \_return_stmt: , line:1535:13, endln:1535:20
                         |vpiParent:
@@ -67203,6 +68017,13 @@ design: (work@top)
             |vpiParent:
             \_if_else: , line:1551:7, endln:1556:14
             |vpiFullName:ieee@std_logic_1164.hread
+            |vpiStmt:
+            \_sys_func_call: ($error), line:1552:9, endln:1553:26
+              |vpiParent:
+              \_begin: (ieee@std_logic_1164.hread), line:1552:9, endln:1553:26
+              |vpiArgument:
+              \_constant: , line:1552:9, endln:1553:26
+              |vpiName:$error
           |vpiElseStmt:
           \_begin: (ieee@std_logic_1164.hread), line:1555:9, endln:1555:38
             |vpiParent:
