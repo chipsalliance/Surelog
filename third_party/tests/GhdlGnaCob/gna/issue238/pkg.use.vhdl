@@ -2,18 +2,15 @@
 -- whose ports drive their subprograms and observe their results, constants
 -- and types, so that the package is synthesized.  Do not edit.
 use work.cst.all;
-use work.cst.all;
 use work.pkg.all;
 
-entity cst_use is
+entity pkg_use is
   port (
-    four_result : out natural;
     cfour_value : out natural
   );
-end entity cst_use;
+end entity pkg_use;
 
-architecture cob of cst_use is
+architecture cob of pkg_use is
 begin
-  four_result <= four;
   cfour_value <= cfour;
 end architecture cob;
