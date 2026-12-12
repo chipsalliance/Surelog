@@ -51,6 +51,8 @@ begin
 
 end architecture behavioral;
 
+library stimulus;
+
 entity ch_05_21 is
   port (
     serial_select : out bit;

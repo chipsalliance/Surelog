@@ -52,6 +52,9 @@ begin
 
 end architecture;
 
+library work;
+use work.mycomp_pkg.all;
+
 entity top is
   port (
     test : in bit);

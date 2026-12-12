@@ -18,6 +18,7 @@ begin
   assert i.w = (i.w'range => i.a);
 end behav;
 
+use work.pkg.all;
 entity repro is
   port (
     s : out bit_vector (7 downto 0);

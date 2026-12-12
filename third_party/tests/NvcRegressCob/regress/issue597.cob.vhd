@@ -38,6 +38,11 @@ end architecture;
 
 -------------------------------------------------------------------------------
 
+library ieee;
+use ieee.std_logic_1164.all;
+
+use work.pack.all;
+
 entity issue597 is
   port (
     s1 : out std_logic;

@@ -27,6 +27,8 @@ end architecture;
 
 -------------------------------------------------------------------------------
 
+use work.pack.all;
+
 entity elabr is
   port (
     r1 : out rec;

@@ -10,6 +10,8 @@ end package ;
 
 package p5 is new work.pack generic map ( 5 );
 
+use work.p5.all;
+
 entity genpack1 is
   port (
     s : in t);

@@ -28,6 +28,9 @@ begin
   b <= val (val'left);
 end behav;
 
+use work.pkgc.all;
+use work.pkgcomp.all;
+
 entity repro is
   port (
     res : out bit);

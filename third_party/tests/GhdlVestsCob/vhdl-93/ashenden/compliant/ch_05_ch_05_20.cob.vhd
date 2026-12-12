@@ -54,6 +54,8 @@ end entity FIFO;
 ----------------------------------------------------------------
 
 
+use work.pk_05_20.all;
+
 entity ch_05_20 is
   port (
     start_flush : out bit;

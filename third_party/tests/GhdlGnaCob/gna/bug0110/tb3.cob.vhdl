@@ -19,6 +19,7 @@ begin
   v.adr <= (others => b);
 end behav;
 
+use work.pkg3.all;
 entity top3 is
   port (
     s : out bit_vector (7 downto 0);

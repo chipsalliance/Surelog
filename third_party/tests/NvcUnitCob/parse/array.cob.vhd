@@ -18,6 +18,8 @@ package p is
 
 end package;
 
+use work.p.all;
+
 entity e is
   port (
     x : out int_array(1 to 5);

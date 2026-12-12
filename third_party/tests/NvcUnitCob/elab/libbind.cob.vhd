@@ -12,6 +12,8 @@ end architecture;
 
 -------------------------------------------------------------------------------
 
+library other;
+
 entity top is
   port (
     x : out integer);

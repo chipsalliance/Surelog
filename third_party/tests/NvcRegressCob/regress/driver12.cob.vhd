@@ -60,6 +60,9 @@ end architecture;
 
 -------------------------------------------------------------------------------
 
+library ieee;
+use ieee.std_logic_1164.all;
+
 entity driver12 is
   port (
     s : out std_logic;

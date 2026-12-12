@@ -17,6 +17,7 @@ begin
   v (1) <= (others => b);
 end behav;
 
+use work.pkg_5.all;
 entity top_5 is
   port (
     s : out bit_vector (7 downto 0);

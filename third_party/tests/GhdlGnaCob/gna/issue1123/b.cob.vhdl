@@ -13,6 +13,10 @@ architecture test of A is
 begin
 end architecture;
 
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
 entity B is
   port (
     s : in unsigned(4 downto 0) := (others => '0'));

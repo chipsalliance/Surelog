@@ -48,6 +48,9 @@ end architecture truth_table;
 
 -- not in book
 
+library stimulus;
+use stimulus.stimulus_generators.all;
+
 entity fg_05_21 is
   port (
     a : out bit;

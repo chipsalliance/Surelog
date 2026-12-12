@@ -29,6 +29,11 @@
 
 -- not in book
 
+library stimulus;  
+use stimulus.stimulus_generators.all;
+
+-- end not in book
+
 entity computer_system is
   port (
     interface_a_select : out bit;

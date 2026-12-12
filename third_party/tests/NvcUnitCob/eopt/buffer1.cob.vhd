@@ -20,6 +20,8 @@ begin
 
 end architecture;
 
+use work.pack.all;
+
 entity buffer1 is
   port (
     x : out rbit);

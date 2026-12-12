@@ -35,6 +35,7 @@ package c10s04b00x00p04n01i00934pkg is
   Type Weekdays is (Monday, Tuesday, Wednesday, Thursday, Friday);
 end c10s04b00x00p04n01i00934pkg;
 
+use  WORK.c10s04b00x00p04n01i00934pkg.all;
 ENTITY c10s04b00x00p04n01i00934ent IS
   port (
     wkday : in Weekdays);

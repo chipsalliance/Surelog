@@ -828,6 +828,11 @@ def variant(src, top):
     else:
       edits.append((toks[s.first].start, toks[s.semi].end,
                     '-- moved to the port clause'))
+  # The context clause of an architecture written after its entity: the
+  # port clause, which now names its types, needs it too.
+  actx = context_start(toks, archs[-1])
+  extra = src[toks[actx].start:toks[archs[-1]].start] \
+      if eend < actx < archs[-1] else ''
   if moved:
     pkg = f'{top}_cob_pkg'
     moved.sort(key=lambda it: it.first)
@@ -837,13 +842,16 @@ def variant(src, top):
     ctx = context_start(toks, e)
     context = src[toks[ctx].start:toks[e].start] if ctx < e else ''
     body = '\n'.join('  ' + text(it.first, it.last) for it in moved)
-    package = f'{context}package {pkg} is\n{body}\nend package {pkg};\n\n'
-    use = f'use work.{pkg}.all;\n'
+    package = (f'{extra}{context}package {pkg} is\n{body}\n'
+               f'end package {pkg};\n\n')
+    use = f'{extra}use work.{pkg}.all;\n'
     if ctx == e:  # one insertion, in this order
       edits.append((toks[e].start, toks[e].start, package + use))
     else:
       edits.append((toks[ctx].start, toks[ctx].start, package))
       edits.append((toks[e].start, toks[e].start, use))
+  elif extra:
+    edits.append((toks[e].start, toks[e].start, extra))
   if port is not None:
     last = toks[port[1] - 1].end
     edits.append((last, last, ';\n    ' + ';\n    '.join(decls)))
@@ -1747,21 +1755,25 @@ def variant_line(args, case_dir, dst_root, cwd, top_file, new, write):
 
 
 def checked_variant(case_dir, files, top_file, new, top, exposed, ghdl,
-                    scratch, what='configured top', simulate=False):
+                    scratch, what='configured top', simulate=False,
+                    analyze_only=False):
   """('variant', ...) if GHDL analyzes the case with the variant in place of
-  its top file and synthesizes the top, else a reason."""
+  its top file and synthesizes the top, else a reason.  With
+  `analyze_only`, only a variant GHDL rejects where it accepts the case is
+  refused."""
+  kept = ('variant', top_file, new, exposed, what)
   work = tempfile.mkdtemp(dir=scratch)
   try:
     local = [os.path.basename(f) for f in files]
     if len(set(local)) != len(local):
-      return f'{what}: file names clash'
+      return kept if analyze_only else f'{what}: file names clash'
     for f in files:
       if not os.path.isfile(os.path.join(case_dir, f)):
-        return f'{what}: missing file'
+        return kept if analyze_only else f'{what}: missing file'
       shutil.copy(os.path.join(case_dir, f), work)
     std = ghdl.originals(work, local)
     if std is None:
-      return f'{what}: ghdl rejects the case'
+      return kept if analyze_only else f'{what}: ghdl rejects the case'
     with open(os.path.join(work, os.path.basename(top_file)), 'w',
               encoding='latin-1') as out:
       out.write(new)
@@ -1770,6 +1782,8 @@ def checked_variant(case_dir, files, top_file, new, top, exposed, ghdl,
         os.remove(os.path.join(work, f))
     if not all(ghdl.run(work, std, '-a', f) for f in local):
       return f'{what}: ghdl rejects the variant'
+    if analyze_only:
+      return kept
     if not ghdl.run(work, std, '--synth', '--out=none', top):
       return f'{what}: ghdl does not synthesize it'
     if not simulate:
@@ -1873,6 +1887,15 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
     if new is None:
       stats[exposed] += 1
       continue
+    if ghdl is not None and not any(a in ('-map', '-L') for a in args):
+      # GHDL judges the rewrite: a variant it rejects where it accepts the
+      # original is dropped.  One it cannot synthesize is kept -- most are
+      # GHDL limitations, or upstream cases written to fail.
+      users.append((len(lines), args, cwd, pool.submit(
+          checked_variant, case_dir, case_files(args), top_file, new, top,
+          exposed, ghdl, scratch, 'classic', analyze_only=True)))
+      lines.append(None)
+      continue
     stats['variant'] += 1
     stats['in ports'] += sum(m == 'in' for m in exposed.values())
     stats['out ports'] += sum(m == 'out' for m in exposed.values())
@@ -1890,7 +1913,8 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
       lines[pos] = variant_line(args, case_dir, dst_root, cwd, top_file, new,
                                 write)
       continue
-    if isinstance(res, str) and res.startswith(('configured', 'self-check')):
+    if isinstance(res, str) and res.startswith(('configured', 'self-check',
+                                                'classic')):
       stats[res] += 1
       if verbose:
         print(f'{suite}/{cwd}: {res}')

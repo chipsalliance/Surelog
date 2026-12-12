@@ -43,6 +43,8 @@ begin
 
 end architecture functional;
 
+library stimulus;
+
 entity ch_05_23 is
   port (
     A : out bit;
