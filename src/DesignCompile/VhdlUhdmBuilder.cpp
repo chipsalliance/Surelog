@@ -2421,9 +2421,11 @@ class VhdlUhdmBuilder::Impl {
     if (VP::Attribute_nameContext* a = r->attribute_name()) {
       const std::string attr =
           idOf(a->name_attribute_part()->attribute_designator());
-      if ((attr == "range" || attr == "reverse_range") &&
-          rangesFromPrefix(a->name(), attr == "reverse_range", sc, out, r,
-                           true))
+      int64_t dim = 1;
+      if (r->expression() && !evalExpr(r->expression(), sc, dim)) dim = 0;
+      if ((attr == "range" || attr == "reverse_range") && dim >= 1 &&
+          rangesFromPrefix(a->name(), attr == "reverse_range", sc, out, r, true,
+                           dim))
         return true;
     }
     unsupported(r, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
@@ -5447,10 +5449,13 @@ class VhdlUhdmBuilder::Impl {
     if (r == nullptr) return false;
     if (r->explicit_range())
       return valExplicitRange(r->explicit_range(), sc, d);
-    if (VP::Attribute_nameContext* an = r->attribute_name())
+    if (VP::Attribute_nameContext* an = r->attribute_name()) {
+      int64_t dim = 1;
+      if (r->expression() && !evalExpr(r->expression(), sc, dim)) return false;
       return valRangeAttr(
           an->name(), idOf(an->name_attribute_part()->attribute_designator()),
-          1, sc, d);
+          dim, sc, d);
+    }
     return false;
   }
 
@@ -12152,6 +12157,8 @@ class VhdlUhdmBuilder::Impl {
       if (ch->KW_OTHERS()) continue;
       if (ch->simple_expression()) {
         items.emplace_back(buildSimple(ch->simple_expression(), sc), nullptr);
+      } else if (ch->expression()) {
+        items.emplace_back(buildExpr(ch->expression(), sc), nullptr);
       } else if (VP::NameContext* n = choiceName(ch, sc)) {
         items.emplace_back(buildName(n, sc), nullptr);
       } else if (ch->discrete_range()) {
@@ -13756,9 +13763,11 @@ class VhdlUhdmBuilder::Impl {
                      bool& folded) {
     for (VP::ChoiceContext* ch : chs->choice()) {
       if (ch->KW_OTHERS()) return true;
-      if (ch->simple_expression()) {
+      if (ch->simple_expression() || ch->expression()) {
         int64_t c;
-        if (!evalSimple(ch->simple_expression(), sc, c)) {
+        if (ch->simple_expression()
+                ? !evalSimple(ch->simple_expression(), sc, c)
+                : !evalExpr(ch->expression(), sc, c)) {
           folded = false;
           return false;
         }

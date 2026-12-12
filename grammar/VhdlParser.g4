@@ -312,8 +312,10 @@ scalar_type_definition:
       | physical_type_definition
 ;
 range_constraint: KW_RANGE range;
+// t'range(2): the dimension of a range attribute of a multidimensional
+// array type.
 range:
-      attribute_name
+      attribute_name ( LPAREN expression RPAREN )?
       | explicit_range
 ;
 direction: KW_TO | KW_DOWNTO;
@@ -758,12 +760,16 @@ aggregate:
 element_association:
       ( choices ARROW )? expression
 ;
-choices: choice ( BAR choice )*;
+// LRM-93 13.10: an exclamation mark may replace a vertical line.
+choices: choice ( ( BAR | EXCL ) choice )*;
 // [rm non determinism]      | identifier
+// A choice that is a whole expression (`X"12" or X"52"`, a relation)
+// takes the last alternative; a simple expression keeps the second.
 choice:
       discrete_range
       | simple_expression
       | KW_OTHERS
+      | expression
 ;
 
 qualified_expression:
@@ -1187,12 +1193,16 @@ generate_statement_body_with_begin_end:
      )
      | ( concurrent_statement )*
 ;
+// LRM 11.8: [ block_declarative_part begin ] { concurrent_statement }
+// [ end [ alternative_label ] ; ] -- the `end` does not need the `begin`.
 generate_statement_body:
     ( block_declarative_item*
       KW_BEGIN
         ( concurrent_statement )*
      )
+     ( KW_END ( label )? SEMI )?
      | ( concurrent_statement )*
+     ( KW_END ( label )? SEMI )?
 ;
 label: identifier;
 use_clause:
