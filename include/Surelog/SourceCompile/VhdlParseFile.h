@@ -109,6 +109,11 @@ class VhdlParseFile final {
   const std::string& getLibrary() const { return m_library; }
   void setLibrary(std::string_view library) { m_library = library; }
 
+  // A library cell file (-v <file>, or -y <dir> +libext+.vhd): its
+  // entities are bound when instantiated, never implicit tops.
+  bool isLibraryCell() const { return m_libraryCell; }
+  void setLibraryCell(bool cell) { m_libraryCell = cell; }
+
   // The (lowercase) names of the entities the file declares.
   std::vector<std::string> entityNames() const;
 
@@ -122,6 +127,7 @@ class VhdlParseFile final {
   ErrorContainer* const m_errors;
   uint32_t m_syntaxErrors = 0;
   std::string m_library = "work";
+  bool m_libraryCell = false;
   CondIdentifiers m_condIdentifiers;
 
   std::unique_ptr<antlr4::ANTLRInputStream> m_input;

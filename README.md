@@ -137,6 +137,56 @@ target_link_libraries(<your project name> surelog)
    -Dvar=value           Same as env var definition for -f files var substitution
    -Pparameter=value     Overrides a toplevel module parameter
 ```
+ * VHDL COMMAND LINE (VHDL-2019, Alpha, see [docs/VHDL.md](docs/VHDL.md)):
+```
+   <file>.vhd, <file>.vhdl  VHDL source file. The extension alone decides it (any case):
+                         every other file is SystemVerilog, and -sv / -sverilog do not change it.
+                         VHDL and SystemVerilog files can be mixed on one command line, in any
+                         order: design units are found across all files before anything is built.
+   -vhdlcond <name>=<value>  Sets a VHDL conditional analysis identifier (LRM 24.2), tested by
+                         `if <name> = "<value>" then ... `end. Repeatable; the name is case
+                         insensitive and must be a basic identifier (otherwise CM0010, ignored).
+                         Overrides the standard identifiers too: VHDL_VERSION ("2019"),
+                         TOOL_TYPE ("SYNTHESIS"), TOOL_VENDOR ("chipsalliance"),
+                         TOOL_NAME ("Surelog"), TOOL_EDITION (""), TOOL_VERSION (surelog --version).
+                         Ex: -vhdlcond TOOL_TYPE=SIMULATION
+   -top <entity>         Elaborates this entity as the top (case insensitive, "work@" prefix
+                         optional) with its last analyzed architecture. It names an entity: not a
+                         configuration, nor entity(architecture). Without -top, every entity
+                         nothing instantiates is a top, except one with a generic that has no
+                         default or a port that is unconstrained.
+   -map <mapFile>        Compiles VHDL files into libraries. A library map file (name it *.map)
+                         holds one line per library, paths relative to the map file:
+                             library mylib rtl/a.vhd, rtl/pkg/*.vhd;
+                             library other other/*.vhd;
+                         Repeatable. The files a map names need not be on the command line.
+                         Without -map, the *.map files of the source directories are read.
+                         Every other file is analyzed into work. `library mylib; use mylib.p.all;`
+                         and `entity mylib.e` then designate the units of mylib, and
+                         `use mylib.p` and `use work.p` name different packages.
+   -v <file>.vhd         VHDL library cell file: its entities are bound where instantiated and
+                         are never implicit tops.
+   -y <dir> +libext+.vhd VHDL library directory: <dir>/<name>.vhd is read when it declares entity
+                         <name>, as a library cell (see -v). The default +libext is .v+.sv only.
+   -noprecompiledcache   Does not read the precompiled IEEE library (<bin>/pkg/ieee/ieee.uhdm):
+                         calls to std_logic_1164, numeric_std, ... subprograms are then left
+                         unbound unless the package sources are given. Sources given on the
+                         command line always win over a precompiled package of the same name.
+   Not applying to VHDL:
+     -Pname=value        does not override a VHDL top's generic (EL0541, unknown parameter)
+     -cfg <configName>   selects SystemVerilog configurations only; a VHDL configuration
+                         declaration in the sources is honored where it binds an instance
+     +define+, +incdir+  VHDL has no preprocessor (use -vhdlcond)
+     -fileunit           VHDL files are always analyzed together, as one set
+     -sepcomp, -link     separate compilation does not carry VHDL yet: give
+                         every VHDL file to one invocation
+   Ex:
+     surelog -parse -elabuhdm pkg.vhd counter.vhd top.vhd           # VHDL only
+     surelog -parse -elabuhdm pkg.vhd vreg.vhd top.sv               # SV instantiates VHDL
+     surelog -parse -elabuhdm sv_lib.sv vtop.vhd                    # VHDL instantiates SV
+     surelog -parse -elabuhdm -top neorv32_top rtl/core/*.vhd       # choose the top
+     surelog -parse -elabuhdm -map lib.map -y cells +libext+.vhd top.vhd
+```
  * EDA TOOLS COMPATIBILITY OPTIONS:
  ```
   -cmd_ign <cmd> <argc> Ignore <cmd> when encountered and drop <argc> arguments

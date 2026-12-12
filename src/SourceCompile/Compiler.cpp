@@ -254,6 +254,18 @@ bool Compiler::ppinit_() {
                          std::stringstream buffer;
                          buffer << ifs.rdbuf();
                          std::string moduleName = dir_entry.stem().string();
+                         if (m_commandLineParser->isVhdlFile(libFileId)) {
+                           // A VHDL library directory holds an entity in
+                           // the file of its name.  Identifiers are case
+                           // insensitive, and a package beside it is fine:
+                           // VHDL units are found across all files.
+                           const std::regex regexpEnt{
+                               "(^|[^a-zA-Z0-9_])entity[ \t\r\n]+" +
+                                   moduleName + "[ \t\r\n]+is([^a-zA-Z0-9_]|$)",
+                               std::regex::icase};
+                           ifs.close();
+                           return std::regex_search(buffer.str(), regexpEnt);
+                         }
                          const std::regex regexpMod{"(module)[ \t]+(" +
                                                     moduleName + ")"};
                          if (std::regex_search(buffer.str(), regexpMod)) {
@@ -712,6 +724,7 @@ bool Compiler::parseVhdl_() {
         std::make_unique<VhdlParseFile>(fileId, m_symbolTable, m_errors);
     if (const Library* library = m_librarySet->getLibrary(fileId))
       parser->setLibrary(library->getName());
+    parser->setLibraryCell(isLibraryFile(fileId));
     parser->setCondIdentifiers(m_commandLineParser->getVhdlCondIdentifiers());
     ok &= parser->parse();
     for (const std::string& name : parser->entityNames())

@@ -27,7 +27,9 @@
 #include <parser/SV3_1aLexer.h>
 #include <parser/SV3_1aParser.h>
 
+#include <algorithm>
 #include <iostream>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -73,6 +75,19 @@ bool ParseLibraryDef::parseLibrariesDefinition() {
     for (const PathId& wdId : m_commandLineParser->getWorkingDirs()) {
       fileSystem->collect(wdId, ".map", m_symbolTable, libraryMapFiles);
     }
+    // Several working-directory entries can name the same directory (one
+    // is recorded per source file): read each map file once, or every
+    // file it maps is reported as mapped to its library twice (LIB0600).
+    std::set<std::string> seen;
+    libraryMapFiles.erase(
+        std::remove_if(libraryMapFiles.begin(), libraryMapFiles.end(),
+                       [&](const PathId& id) {
+                         return !seen
+                                     .insert(fileSystem->toPlatformAbsPath(id)
+                                                 .string())
+                                     .second;
+                       }),
+        libraryMapFiles.end());
   }
 
   // If "work" library is not yet declared from command line, create it
