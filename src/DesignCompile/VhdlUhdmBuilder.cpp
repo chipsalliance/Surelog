@@ -1019,11 +1019,18 @@ class VhdlUhdmBuilder::Impl {
   // them is the predefined type: the design and the packages' own
   // subprograms then share one typespec, and the enumeration literals
   // stay the folded '0' / '1' / 'X' / 'Z'.  (numeric_bit's UNSIGNED and
-  // SIGNED are arrays of BIT: they keep their own declaration.)
+  // SIGNED are arrays of BIT: they keep their own declaration.)  The
+  // Synopsys std_logic_arith declares its own UNSIGNED and SIGNED, arrays of
+  // STD_LOGIC as numeric_std's: they are the predefined ones too, so that a
+  // signed operand is a signed number.
   bool registerIeeeBuiltin(const std::string& name, VScope& sc) {
-    if (m_unitLibrary != "ieee" ||
-        (m_unitPackage != "std_logic_1164" && m_unitPackage != "numeric_std"))
+    if (m_unitLibrary != "ieee") return false;
+    if (m_unitPackage == "std_logic_arith") {
+      if (name != "signed" && name != "unsigned") return false;
+    } else if (m_unitPackage != "std_logic_1164" &&
+               m_unitPackage != "numeric_std") {
       return false;
+    }
     if (name != "std_ulogic" && name != "std_logic" && !isLogicVector(name))
       return false;
     Sym sy;
@@ -3679,7 +3686,41 @@ class VhdlUhdmBuilder::Impl {
           return fc;
         }
     }
+    if (synopsysSigned(symbol, sc)) {
+      a = asSigned(a, c);
+      if (b) b = asSigned(b, c);
+    }
     return b ? binOp(type, a, b, c) : unOp(type, a, c);
+  }
+
+  // The Synopsys ieee.std_logic_signed declares the arithmetic and the
+  // relational operators on std_logic_vector, as numbers in two's
+  // complement: under `use ieee.std_logic_signed.all`, `a < b` on two
+  // std_logic_vector is a signed comparison, and `a + b` sign-extends.
+  // Whether its declaration of `op` is the one visible (std_logic_unsigned
+  // also visible makes the operator ambiguous: left as it is).
+  static bool synopsysSigned(const std::string& op, const VScope& sc) {
+    static const std::set<std::string> kOps = {
+        "+", "-", "*", "abs", "<", "<=", ">", ">=", "=", "/="};
+    if (kOps.count(op) == 0) return false;
+    bool found = false;
+    for (const VScope* p = &sc; p; p = p->parent)
+      for (const PackageInfo* u : p->used) {
+        if (u->library != "ieee") continue;
+        if (u->name == "std_logic_unsigned") return false;
+        if (u->name == "std_logic_signed") found = true;
+      }
+    return found;
+  }
+
+  // A std_logic_vector operand as std_logic_signed reads it: a conversion
+  // to SIGNED, which keeps its width.  Any other operand is left as it is.
+  expr* asSigned(expr* x, Ctx* c) {
+    if (x == nullptr || exprFamily(x) != "std_ulogic_vector") return x;
+    operation* op = makeOp(vpiCastOp, c);
+    op->Typespec(refTs(builtinType("signed"), op));
+    addOperand(op, x);
+    return op;
   }
 
   operation* makeOp(int type, Ctx* c) {
