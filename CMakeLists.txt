@@ -924,17 +924,12 @@ if (NOT QUICK_COMP)
 endif()
 
 # Installation target
-if (QUICK_COMP)
-  install(
-    TARGETS surelog-bin
-    EXPORT Surelog
-    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-else()
-  install(
-    TARGETS surelog-bin roundtrip
-    EXPORT Surelog
-    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-endif()
+# roundtrip is a regression tool: scripts/regression.py runs it from the
+# build tree, so it is not installed.
+install(
+  TARGETS surelog-bin
+  EXPORT Surelog
+  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 # Libraries
 install(
@@ -1087,8 +1082,7 @@ if (WIN32)
       DESTINATION ${CMAKE_INSTALL_BINDIR})
   endif()
   install(
-    FILES $<TARGET_PDB_FILE:roundtrip>
-          $<TARGET_PDB_FILE:surelog-bin>
+    FILES $<TARGET_PDB_FILE:surelog-bin>
           ${UHDM_BINARY_DIR}/bin/uhdm-cmp.pdb
           ${UHDM_BINARY_DIR}/bin/uhdm-dump.pdb
           ${UHDM_BINARY_DIR}/bin/uhdm-hier.pdb
