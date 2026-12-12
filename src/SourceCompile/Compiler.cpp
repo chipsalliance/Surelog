@@ -400,11 +400,22 @@ bool Compiler::createFileList_() {
   }
   {
     if (m_commandLineParser->sepComp()) {
+      // The VHDL files are recorded too, with the library each is analyzed
+      // into and the conditional analysis identifiers in effect: -link
+      // analyzes them again into the same libraries, under the same
+      // conditions.  The SystemVerilog source generated for the modules VHDL
+      // instantiates is not: -link generates it for the whole design.
+      std::vector<CompileSourceFile*> svFiles;
+      for (CompileSourceFile* sourceFile : m_compilers)
+        if (sourceFile->getFileId() != m_vhdlSvBindFileId)
+          svFiles.push_back(sourceFile);
       std::ostringstream concatFiles;
-      for (CompileSourceFile* sourceFile : m_compilers) {
+      for (CompileSourceFile* sourceFile : svFiles) {
         const PathId sourceFileId = sourceFile->getFileId();
         concatFiles << fileSystem->toPath(sourceFileId) << "|";
       }
+      for (const PathId& vhdlFileId : m_vhdlFiles)
+        concatFiles << fileSystem->toPath(vhdlFileId) << "|";
       std::size_t val = std::hash<std::string>{}(concatFiles.str());
       {
         std::string hashedName = std::to_string(val) + ".sep_lst";
@@ -413,9 +424,11 @@ bool Compiler::createFileList_() {
             m_commandLineParser->getSymbolTable());
         std::ostream& ofs = fileSystem->openForWrite(fileId);
         if (ofs.good()) {
-          for (CompileSourceFile* sourceFile : m_compilers) {
+          for (CompileSourceFile* sourceFile : svFiles) {
             ofs << fileSystem->toPath(sourceFile->getFileId()) << " ";
           }
+          for (const PathId& vhdlFileId : m_vhdlFiles)
+            ofs << fileSystem->toPath(vhdlFileId) << " ";
           fileSystem->close(ofs);
         } else {
           std::cerr << "Could not create filelist: " << PathIdPP(fileId)
@@ -428,12 +441,27 @@ bool Compiler::createFileList_() {
             m_commandLineParser->getCompileDirId(), hashedName,
             m_commandLineParser->getSymbolTable());
         nlohmann::json sources;
-        for (CompileSourceFile* sourceFile : m_compilers) {
+        for (CompileSourceFile* sourceFile : svFiles) {
           auto [prefix, suffix] =
               fileSystem->toSplitPlatformPath(sourceFile->getFileId());
           nlohmann::json entry;
           entry["base_directory"] = prefix;
           entry["relative_filepath"] = suffix;
+          sources.emplace_back(entry);
+        }
+        for (const PathId& vhdlFileId : m_vhdlFiles) {
+          auto [prefix, suffix] = fileSystem->toSplitPlatformPath(vhdlFileId);
+          nlohmann::json entry;
+          entry["base_directory"] = prefix;
+          entry["relative_filepath"] = suffix;
+          const Library* library = m_librarySet->getLibrary(vhdlFileId);
+          entry["vhdl_library"] =
+              library ? std::string(library->getName()) : std::string("work");
+          nlohmann::json conds = nlohmann::json::object();
+          for (const auto& [name, value] :
+               m_commandLineParser->getVhdlCondIdentifiers())
+            conds[name] = value;
+          entry["vhdl_conditions"] = conds;
           sources.emplace_back(entry);
         }
 
@@ -442,9 +470,38 @@ bool Compiler::createFileList_() {
           workingDirectories.emplace_back(wd);
         }
 
+        // The position of this step among the -sepcomp steps: -link reads
+        // them in that order, so a package is analyzed before the steps
+        // that import it (#3846).  A step compiled again keeps its place.
+        int64_t order = -1;
+        int64_t last = 0;
+        {
+          PathIdVector steps;
+          fileSystem->collect(m_commandLineParser->getCompileDirId(),
+                              ".sepcmd.json",
+                              m_commandLineParser->getSymbolTable(), steps);
+          for (const PathId& stepId : steps) {
+            nlohmann::json step;
+            std::istream& ifs = fileSystem->openForRead(stepId);
+            if (ifs.good()) {
+              step = nlohmann::json::parse(ifs, nullptr, false);
+            }
+            fileSystem->close(ifs);
+            if (!step.is_object() || !step.contains("order") ||
+                !step["order"].is_number_integer())
+              continue;
+            const int64_t o = step["order"].get<int64_t>();
+            if (fileSystem->toPath(stepId) == fileSystem->toPath(fileId))
+              order = o;
+            last = std::max(last, o);
+          }
+        }
+        if (order < 0) order = last + 1;
+
         std::ostream& ofs = fileSystem->openForWrite(fileId);
         if (ofs.good()) {
           nlohmann::json table;
+          table["order"] = order;
           table["sources"] = sources;
           table["working_directories"] = fileSystem->getWorkingDirs();
           // workingDirectories;
@@ -725,7 +782,9 @@ bool Compiler::parseVhdl_() {
     if (const Library* library = m_librarySet->getLibrary(fileId))
       parser->setLibrary(library->getName());
     parser->setLibraryCell(isLibraryFile(fileId));
-    parser->setCondIdentifiers(m_commandLineParser->getVhdlCondIdentifiers());
+    const auto* conds = m_commandLineParser->getVhdlFileConditions(fileId);
+    parser->setCondIdentifiers(
+        conds ? *conds : m_commandLineParser->getVhdlCondIdentifiers());
     ok &= parser->parse();
     for (const std::string& name : parser->entityNames())
       m_vhdlEntities.insert(name);

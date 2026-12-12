@@ -33,6 +33,14 @@ surelog -parse -elabuhdm -top neorv32_top rtl/core/*.vhd        # choose the top
   `library ieee ieee/*.vhd;`. A package is looked up in the library its
   `use` clause names, so `ieee.numeric_std` and `work.numeric_std` are
   different packages.
+* **`--work=<lib>`** (as in GHDL) analyzes the VHDL files that follow it on
+  the command line into `<lib>`, up to the next `--work`. An entity of
+  library `<lib>` is the UHDM definition `<lib>@<entity>`, so two libraries
+  can each declare an entity of one name: `entity lib.e` designates the one
+  of `lib`, and `work` in a unit of `lib` designates `lib`.
+* **Separate compilation.** `-sepcomp` records each VHDL file with its
+  library and the `-vhdlcond` identifiers of the step, and `-link` analyzes
+  them again into the same libraries and elaborates the whole design.
 * **Library cells.** `-v cell.vhd` and `-y <dir> +libext+.vhd` (which reads
   `<dir>/<name>.vhd` when it declares entity `<name>`) supply entities that
   are bound where instantiated and are never implicit tops.
@@ -115,7 +123,6 @@ Each of these is reported at the construct and tracked by an issue:
 * An attribute name as a range or subtype (`x'range`, `x'subtype`), element
   constraints (`matrix(0 to 3)(7 downto 0)`), individual association of a
   sliced formal, aliases of non-objects.
-* Library names other than `work`, `ieee` and `std`.
 
 Simulation-only constructs (`wait`, `after`, assertions with reports) are
 parsed; they are outside what the lowering targets first.

@@ -22,7 +22,9 @@
  * Created on July 1, 2017, 1:23 PM
  */
 
+#include <algorithm>
 #include <cstdint>
+#include <functional>
 #include <iterator>
 #include <map>
 #include <queue>
@@ -496,8 +498,83 @@ ClassDefinition* Design::getClassDefinition(std::string_view name) const {
   }
 }
 
+// The packages a package names, by import (`import p::*;`) or scope
+// (`p::W`, `p::t`): the ones it must be compiled after.
+static std::set<std::string> referencedPackages(const Package* pack) {
+  std::set<std::string> out;
+  const auto& fcs = pack->getFileContents();
+  const auto& ids = pack->getNodeIds();
+  for (size_t i = 0; i < fcs.size() && i < ids.size(); i++) {
+    const FileContent* fC = fcs[i];
+    if (fC == nullptr || !ids[i]) continue;
+    std::vector<NodeId> stack{ids[i]};
+    while (!stack.empty()) {
+      const NodeId n = stack.back();
+      stack.pop_back();
+      const VObjectType t = fC->Type(n);
+      if (t == VObjectType::paPackage_import_item ||
+          t == VObjectType::paPackage_scope ||
+          t == VObjectType::paClass_scope) {
+        NodeId c = fC->Child(n);
+        // class_scope: class_type: the name.
+        while (c && fC->Type(c) != VObjectType::slStringConst) c = fC->Child(c);
+        if (c) out.emplace(fC->SymName(c));
+      }
+      for (NodeId c = fC->Child(n); c; c = fC->Sibling(c)) stack.push_back(c);
+    }
+  }
+  return out;
+}
+
 void Design::orderPackages() {
   if (m_orderedPackageNames.empty()) return;
+  // Compile a package after the packages it names, whatever the order of
+  // the files that declare them (#3846): a stable topological order of the
+  // declaration order, which a cycle leaves as declared.
+  {
+    std::map<std::string, std::set<std::string>> deps;
+    std::map<std::string, std::string> byName;  // `p` -> `work@p`
+    for (const std::string& name : m_orderedPackageNames) {
+      const size_t at = name.find('@');
+      byName.emplace(at == std::string::npos ? name : name.substr(at + 1),
+                     name);
+    }
+    for (const auto& [name, pack] : m_packageDefinitions) {
+      if (pack == nullptr) continue;
+      for (const std::string& ref : referencedPackages(pack)) {
+        auto it = byName.find(ref);
+        const std::string& dep = it != byName.end() ? it->second : ref;
+        if (dep != name) deps[name].insert(dep);
+      }
+    }
+    std::vector<std::string> ordered;
+    std::set<std::string> done, visiting;
+    std::function<void(const std::string&)> visit =
+        [&](const std::string& name) {
+          if (done.count(name) || visiting.count(name)) return;
+          visiting.insert(name);
+          if (auto it = deps.find(name); it != deps.end())
+            for (const std::string& dep : it->second)
+              if (std::find(m_orderedPackageNames.begin(),
+                            m_orderedPackageNames.end(),
+                            dep) != m_orderedPackageNames.end())
+                visit(dep);
+          visiting.erase(name);
+          if (done.insert(name).second) ordered.push_back(name);
+        };
+    for (const std::string& name : m_orderedPackageNames) visit(name);
+    // A name declared twice keeps both entries, in place.
+    if (ordered.size() == m_orderedPackageNames.size())
+      m_orderedPackageNames = ordered;
+    else {
+      std::vector<std::string> merged;
+      std::map<std::string, int32_t> count;
+      for (const std::string& name : m_orderedPackageNames) count[name]++;
+      for (const std::string& name : ordered)
+        for (int32_t k = 0; k < count[name]; k++) merged.push_back(name);
+      m_orderedPackageNames = merged;
+    }
+  }
   m_orderedPackageDefinitions.resize(m_orderedPackageNames.size());
   uint32_t index = 0;
   typedef std::map<std::string, int32_t> MultiDefCount;

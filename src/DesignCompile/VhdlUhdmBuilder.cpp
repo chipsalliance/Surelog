@@ -435,6 +435,7 @@ struct VScope {
 // component configuration, which is of the architecture bound there.
 struct VConfig {
   std::string entity;
+  std::string library = "work";  // of the configuration, and its entity's
   std::string arch;
   std::vector<VScope::Binding> bindings;
 };
@@ -1031,11 +1032,52 @@ class VhdlUhdmBuilder::Impl {
     sc.add(name, sy);
     return true;
   }
+  // The entities, by `<library>@<name>`: two libraries can each declare an
+  // entity of one name, and `entity lib.e` designates one of them.
   std::map<std::string, EntityInfo> m_entities;
-  // The names of the entities declared in more than one library: the one
-  // m_entities keeps may not be the one an instance designates.
-  std::set<std::string> m_entitiesInLibraries;
-  std::vector<std::string> m_entityOrder;
+  std::vector<std::string> m_entityOrder;  // keys, in analysis order
+  static std::string entityKey(const std::string& library,
+                               const std::string& name) {
+    return StrCat(library, "@", name);
+  }
+  // The library `work` denotes here: the one of the unit being built.
+  std::string currentLibrary() const {
+    return m_unitLibrary.empty() ? std::string("work") : m_unitLibrary;
+  }
+  // The entity `name` designates: in `library` when the name has one
+  // (`entity lib.e`; `work` is the current library), otherwise the one of
+  // the current library, then of work, then the only one of that name.
+  EntityInfo* findEntity(const std::string& name,
+                         std::string library = std::string()) {
+    if (library == "work") library = currentLibrary();
+    if (!library.empty()) {
+      auto it = m_entities.find(entityKey(library, name));
+      return it == m_entities.end() ? nullptr : &it->second;
+    }
+    for (const std::string& lib : {currentLibrary(), std::string("work")}) {
+      auto it = m_entities.find(entityKey(lib, name));
+      if (it != m_entities.end()) return &it->second;
+    }
+    EntityInfo* found = nullptr;
+    for (auto& [key, e] : m_entities)
+      if (e.name == name) {
+        if (found) return nullptr;  // ambiguous: in several libraries
+        found = &e;
+      }
+    return found;
+  }
+  // The library a name's prefix designates (`lib.e`), "" without one.
+  std::string libraryPrefix(VP::NameContext* n, const VScope& sc) const {
+    // `lib.e(arch)`: the architecture follows the selected name.
+    while (n && n->suffix() == nullptr && n->name_literal() == nullptr)
+      n = n->name();
+    if (n == nullptr || n->suffix() == nullptr || n->name() == nullptr)
+      return "";
+    VP::NameContext* pre = n->name();
+    if (pre->name_literal() == nullptr || pre->name() != nullptr) return "";
+    const std::string lib = libraryName(idOf(pre->name_literal()), sc);
+    return isLibrary(lib) ? lib : "";
+  }
   VScope m_global;
 
   // Where the unit being built comes from.
@@ -15373,6 +15415,9 @@ class VhdlUhdmBuilder::Impl {
                      const std::string& label, VScope& sc, C* cont) {
     VP::Instantiated_unitContext* iu = ci->instantiated_unit();
     std::string unitName = typeMarkName(iu->name());
+    // The library of `entity lib.e`; "" for a name without one.
+    std::string unitLib =
+        iu->KW_ENTITY() ? libraryPrefix(iu->name(), sc) : std::string();
     VP::Component_declarationContext* comp = nullptr;
     if (!iu->KW_ENTITY() && !iu->KW_CONFIGURATION()) {
       if (const std::vector<Sym>* syms = sc.findAll(unitName))
@@ -15398,6 +15443,7 @@ class VhdlUhdmBuilder::Impl {
         return;
       }
       unitName = cit->second.entity;
+      unitLib = cit->second.library;
       unitText = unitName;
       archName = cit->second.arch;
       config = &cit->second;
@@ -15435,11 +15481,13 @@ class VhdlUhdmBuilder::Impl {
             return;
           }
           unitName = cit->second.entity;
+          unitLib = cit->second.library;
           unitText = unitName;
           archName = cit->second.arch;
           config = &cit->second;
         } else if (ea) {
           unitName = typeMarkName(ea->name());
+          unitLib = libraryPrefix(ea->name(), sc);
           unitText = ea->name()->getText();
           archName = architectureOf(ea->name(), ea->identifier());
         }
@@ -15458,8 +15506,7 @@ class VhdlUhdmBuilder::Impl {
             archName = nested->arch;
           }
     }
-    auto eit = m_entities.find(unitName);
-    EntityInfo* ent = eit == m_entities.end() ? nullptr : &eit->second;
+    EntityInfo* ent = findEntity(unitName, unitLib);
     // The binding's own maps associate the entity's formals with the
     // component's locals: the instance's maps, written over the locals,
     // are renamed through them.  An actual is one local -- a generic used
@@ -15481,8 +15528,7 @@ class VhdlUhdmBuilder::Impl {
     // The entity's interface is checked only when it is surely the one the
     // instance designates: not one of several of that name in as many
     // libraries.
-    const bool entityKnown =
-        ent != nullptr && m_entitiesInLibraries.count(unitName) == 0;
+    const bool entityKnown = ent != nullptr;
     if (bindGenerics || bindPorts) {
       bool ok = ent != nullptr && comp != nullptr;
       const Formals ef =
@@ -16104,7 +16150,10 @@ class VhdlUhdmBuilder::Impl {
         unsupported(els.front(), ErrorDefinition::UHDM_UNSUPPORTED_STMT);
     }
 
-    const std::string defName = "work@" + unitName;
+    // An entity's definition is `<library>@<name>`; a name that designates
+    // no entity is a SystemVerilog module, in work.
+    const std::string defName =
+        ent ? entityKey(ent->library, ent->name) : "work@" + unitName;
     // A generic map that names no formal is the error of this instance:
     // what it leaves without an actual is not reported again.
     // A configuration declaration that binds the instance again, to give
@@ -18097,6 +18146,9 @@ class VhdlUhdmBuilder::Impl {
     VectorOftask_func* savedTf = m_unitTaskFuncs;
     any* savedObj = m_unitObj;
     module_inst* savedModule = m_curModule;
+    // `work` in the unit designates the library it is analyzed into.
+    const std::string savedLibrary = m_unitLibrary;
+    m_unitLibrary = e.library;
     m_file = e.file;
     m_fileId = e.fileId;
 
@@ -18114,9 +18166,9 @@ class VhdlUhdmBuilder::Impl {
     module_inst* m = loc(s.MakeModule_inst(), e.ctx);
     m->VpiName(name);
     m->VpiFullName(fullName);
-    m->VpiDefName("work@" + e.name);
-    m->VpiLibrary("work");
-    m->VhpiLibLogicalNameP("work");
+    m->VpiDefName(entityKey(e.library, e.name));
+    m->VpiLibrary(e.library);
+    m->VhpiLibLogicalNameP(e.library);
     m->VpiLanguage(vpiVhdlLanguage);
     if (a) m->VpiArchitectureName(a->name);
     m_curModule = m;
@@ -18365,6 +18417,7 @@ class VhdlUhdmBuilder::Impl {
     m_unitTaskFuncs = savedTf;
     m_unitObj = savedObj;
     m_curModule = savedModule;
+    m_unitLibrary = savedLibrary;
     return m;
   }
 
@@ -18639,10 +18692,12 @@ class VhdlUhdmBuilder::Impl {
   // one of its architectures, and binds the component instances of that
   // architecture -- and, through the block configurations nested in its
   // component configurations, those of the architectures bound there.
-  void registerConfiguration(VP::Configuration_declarationContext* cd) {
+  void registerConfiguration(VP::Configuration_declarationContext* cd,
+                             const std::string& library) {
     VP::Block_configurationContext* bc = cd->block_configuration();
     VConfig ci;
     ci.entity = typeMarkName(cd->name());
+    ci.library = library;
     ci.arch = lower(bc->block_specification()->label()->getText());
     if (!cd->verification_unit_binding_indication().empty() ||
         bc->block_specification()->generate_specification() ||
@@ -18745,17 +18800,23 @@ class VhdlUhdmBuilder::Impl {
   EntityInfo* vhdlEntityOf(std::string_view def) {
     if (size_t p = def.rfind("::"); p != std::string_view::npos)
       def = def.substr(p + 2);
-    if (size_t p = def.rfind('@'); p != std::string_view::npos)
+    // SystemVerilog names its own library `work`; another VHDL library
+    // designates the entity of that library.
+    std::string library;
+    if (size_t p = def.rfind('@'); p != std::string_view::npos) {
+      library = lower(def.substr(0, p));
+      if (library == "work" || !isLibrary(library)) library.clear();
       def = def.substr(p + 1);
-    auto it = m_entities.find(lower(def));
-    if (it == m_entities.end()) return nullptr;
+    }
+    EntityInfo* e = findEntity(lower(def), library);
+    if (e == nullptr) return nullptr;
     // A SystemVerilog module of that name takes precedence.
     if (m_design->AllModules())
       for (const module_inst* m : *m_design->AllModules())
         if (m->VpiLanguage() != vpiVhdlLanguage &&
             m->VpiDefName() == StrCat("work@", def))
           return nullptr;
-    return &it->second;
+    return e;
   }
 
   module_inst* bindSvInstance(module_inst* sv, EntityInfo& e) {
@@ -18839,6 +18900,7 @@ class VhdlUhdmBuilder::Impl {
     m_design = d;
     struct PendingArch {
       std::string entity;
+      std::string library;  // an architecture is of its library's entity
       ArchInfo info;
     };
     std::vector<PendingArch> archs;
@@ -18855,10 +18917,9 @@ class VhdlUhdmBuilder::Impl {
         if (VP::Primary_unitContext* pu = lu->primary_unit()) {
           if (VP::Entity_declarationContext* ed = pu->entity_declaration()) {
             const std::string name = idOf(ed->identifier(0));
-            EntityInfo& e = m_entities[name];
-            if (e.ctx == nullptr) m_entityOrder.push_back(name);
-            if (e.ctx != nullptr && e.library != library)
-              m_entitiesInLibraries.insert(name);
+            const std::string key = entityKey(library, name);
+            EntityInfo& e = m_entities[key];
+            if (e.ctx == nullptr) m_entityOrder.push_back(key);
             e.name = name;
             e.library = library;
             e.ctx = ed;
@@ -18890,7 +18951,7 @@ class VhdlUhdmBuilder::Impl {
                          pu->configuration_declaration()) {
             m_file = file;
             m_fileId = f->getFileId();
-            registerConfiguration(cd);
+            registerConfiguration(cd, library);
           } else if (VP::Context_declarationContext* cx =
                          pu->context_declaration()) {
             m_contexts[packageKey(library, idOf(cx->identifier(0)))] =
@@ -18934,6 +18995,7 @@ class VhdlUhdmBuilder::Impl {
           if (VP::Architecture_bodyContext* ab = su->architecture_body()) {
             PendingArch pa;
             pa.entity = typeMarkName(ab->name());
+            pa.library = library;
             pa.info.name = idOf(ab->identifier(0));
             pa.info.ctx = ab;
             pa.info.context = cc;
@@ -18952,7 +19014,7 @@ class VhdlUhdmBuilder::Impl {
       }
     }
     for (PendingArch& pa : archs) {
-      auto it = m_entities.find(pa.entity);
+      auto it = m_entities.find(entityKey(pa.library, pa.entity));
       if (it == m_entities.end()) {
         m_file = pa.info.file;
         m_fileId = pa.info.fileId;
@@ -18978,12 +19040,12 @@ class VhdlUhdmBuilder::Impl {
     // A verification unit of an entity or an architecture that is not
     // there checks nothing.
     for (const auto& [entity, units] : m_vunits) {
-      auto it = m_entities.find(entity);
+      EntityInfo* ent = findEntity(entity);
       for (const VunitInfo& v : units) {
-        bool bound = it != m_entities.end();
+        bool bound = ent != nullptr;
         if (bound && !v.arch.empty()) {
           bound = false;
-          for (const ArchInfo& a : it->second.archs)
+          for (const ArchInfo& a : ent->archs)
             bound = bound || a.name == v.arch;
         }
         if (bound) continue;
@@ -18998,11 +19060,11 @@ class VhdlUhdmBuilder::Impl {
     // Definitions, elaborated with the generic defaults.
     if (d->AllModules() == nullptr) d->AllModules(s.MakeModule_instVec());
     m_elab = false;
-    for (const std::string& name : m_entityOrder) {
-      EntityInfo& e = m_entities[name];
+    for (const std::string& key : m_entityOrder) {
+      EntityInfo& e = m_entities[key];
       module_inst* m =
           buildModule(e, e.archs.empty() ? nullptr : &e.archs.back(), nullptr,
-                      "work@" + name, "work@" + name);
+                      key, key);
       m->VpiParent(d);
       d->AllModules()->push_back(m);
     }
@@ -19039,12 +19101,18 @@ class VhdlUhdmBuilder::Impl {
         bindSvModules(top->Modules(), top->Gen_scope_arrays(), boundFromSv);
     }
 
-    // Tops: the requested ones, or the entities nothing instantiates.
+    // Tops (entity keys): the requested ones, `e` or `lib@e`, or the
+    // entities nothing instantiates.
     std::vector<std::string> tops;
     for (const std::string& t : requestedTops) {
       std::string n = lower(t);
-      if (n.rfind("work@", 0) == 0) n = n.substr(5);
-      if (m_entities.count(n)) tops.push_back(n);
+      std::string library;
+      if (size_t at = n.find('@'); at != std::string::npos) {
+        library = n.substr(0, at);
+        n = n.substr(at + 1);
+      }
+      if (EntityInfo* e = findEntity(n, library))
+        tops.push_back(entityKey(e->library, e->name));
     }
     if (requestedTops.empty()) {
       std::set<std::string> instantiated;
@@ -19068,21 +19136,24 @@ class VhdlUhdmBuilder::Impl {
       // all there is of it until something instantiates it.  Nor is one
       // with a port that is unconstrained and has no default, which cannot
       // be at the top of a design at all.
-      for (const std::string& name : m_entityOrder)
-        if (!instantiated.count(name) && !boundFromSv.count(name) &&
-            !m_entities[name].libraryCell && !m_entities[name].archs.empty() &&
-            !hasUnboundGeneric(m_entities[name].ctx->generic_clause()) &&
-            m_unconstrainedPorts.count(name) == 0)
-          tops.push_back(name);
+      // (Instances are collected by the entity's simple name.)
+      for (const std::string& key : m_entityOrder) {
+        const EntityInfo& e = m_entities[key];
+        if (!instantiated.count(e.name) && !boundFromSv.count(e.name) &&
+            !e.libraryCell && !e.archs.empty() &&
+            !hasUnboundGeneric(e.ctx->generic_clause()) &&
+            m_unconstrainedPorts.count(e.name) == 0)
+          tops.push_back(key);
+      }
     }
     if (!tops.empty() && d->TopModules() == nullptr)
       d->TopModules(s.MakeModule_instVec());
     m_elab = true;
-    for (const std::string& name : tops) {
-      EntityInfo& e = m_entities[name];
+    for (const std::string& key : tops) {
+      EntityInfo& e = m_entities[key];
       // A top requested by name is elaborated, with the error: its
       // unconstrained port leaves the generates that read it undecided.
-      const auto up = m_unconstrainedPorts.find(name);
+      const auto up = m_unconstrainedPorts.find(e.name);
       const bool illegalTop = up != m_unconstrainedPorts.end();
       if (illegalTop) {
         m_file = up->second.file;
@@ -19095,7 +19166,7 @@ class VhdlUhdmBuilder::Impl {
       }
       module_inst* m =
           buildModule(e, e.archs.empty() ? nullptr : &e.archs.back(), nullptr,
-                      "work@" + name, "work@" + name);
+                      key, key);
       if (illegalTop) m_quietUndecidable--;
       m->VpiTop(true);
       m->VpiTopModule(true);
@@ -19112,7 +19183,7 @@ class VhdlUhdmBuilder::Impl {
         if (v) v->erase(std::remove_if(v->begin(), v->end(), isBind), v->end());
     }
     dropUnusedPrecompiled();
-    return tops.empty() ? std::string() : tops.front();
+    return tops.empty() ? std::string() : m_entities[tops.front()].name;
   }
 
   std::vector<SvRequest> probe(design* d,
