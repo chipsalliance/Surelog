@@ -12112,6 +12112,24 @@ class VhdlUhdmBuilder::Impl {
     return buildExpr(el->expression(0), sc);
   }
 
+  // The delay of a waveform's first element (`x after d`), else nullptr.
+  expr* waveformDelay(VP::WaveformContext* w, VScope& sc) {
+    if (w == nullptr || w->KW_UNAFFECTED() || w->waveform_element().empty())
+      return nullptr;
+    VP::Waveform_elementContext* el = w->waveform_element(0);
+    if (el->KW_NULL() || el->expression().size() < 2) return nullptr;
+    return buildExpr(el->expression(1), sc);
+  }
+
+  // A concurrent assignment keeps the delay of its first waveform element:
+  // synthesis ignores it, but -synth tells an oscillator (clk <= not clk
+  // after 5 ns) from logic with it.
+  void setDelay(cont_assign* a, expr* d) {
+    if (d == nullptr) return;
+    d->VpiParent(a);
+    a->Delay(d);
+  }
+
   any* waveformAssign(VP::TargetContext* t, VP::WaveformContext* w,
                       VP::Delay_mechanismContext* dm, Ctx* c, VScope& sc) {
     expr* rhs = waveformValue(w, sc);
@@ -13579,6 +13597,7 @@ class VhdlUhdmBuilder::Impl {
       rhs->VpiParent(a);
       a->Lhs(lhs);
       a->Rhs(rhs);
+      setDelay(a, waveformDelay(w, sc));
       addContAssign(cont, a);
       return;
     }
@@ -13614,6 +13633,7 @@ class VhdlUhdmBuilder::Impl {
       result->VpiParent(a);
       a->Lhs(lhs);
       a->Rhs(result);
+      setDelay(a, waveformDelay(cw->waveform(0), sc));
       addContAssign(cont, a);
       return;
     }
