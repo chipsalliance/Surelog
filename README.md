@@ -55,7 +55,7 @@ We started maintaining a list of ideas for contribution under [Help Wanted](http
 
 ## Build instructions and test:
 
- * Read [`INSTALL`](INSTALL.md)
+ * Read [`INSTALL`](INSTALL.md) for lightweight checkout (no tests)
 
 ```bash
 If you had a previous install, remove it first:
