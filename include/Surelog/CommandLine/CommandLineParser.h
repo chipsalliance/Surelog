@@ -258,6 +258,21 @@ class CommandLineParser final {
   getVhdlCondIdentifiers() const {
     return m_vhdlCondIdentifiers;
   }
+  // The library each VHDL file is analyzed into when --work=<lib> (as in
+  // GHDL) precedes it on the command line; a file not listed goes to the
+  // library a -map file gives it, else to work.
+  const std::map<PathId, std::string, PathIdLessThanComparer>&
+  getVhdlFileLibraries() const {
+    return m_vhdlFileLibraries;
+  }
+  // The conditional analysis identifiers a VHDL file was analyzed under
+  // in its -sepcomp step, which -link analyzes it again with; nullptr for a
+  // file given on this command line (it takes -vhdlcond).
+  const std::map<std::string, std::string, std::less<>>* getVhdlFileConditions(
+      PathId fileId) const {
+    auto it = m_vhdlFileConditions.find(fileId);
+    return it == m_vhdlFileConditions.end() ? nullptr : &it->second;
+  }
   bool cleanCache();
 
  private:
@@ -366,6 +381,14 @@ class CommandLineParser final {
   std::set<std::string, std::less<>> m_blackboxModules;
   std::set<std::string, std::less<>> m_blackboxInstances;
   std::map<std::string, std::string, std::less<>> m_vhdlCondIdentifiers;
+  std::map<PathId, std::string, PathIdLessThanComparer> m_vhdlFileLibraries;
+  std::string m_vhdlWork = "work";  // --work=<lib>: of the files that follow
+  std::map<PathId, std::map<std::string, std::string, std::less<>>,
+           PathIdLessThanComparer>
+      m_vhdlFileConditions;
+  // -link: the conditions of a VHDL file, by the argument that names it.
+  std::map<std::string, std::map<std::string, std::string, std::less<>>>
+      m_linkVhdlConditions;
   bool m_sverilog;
   bool m_dumpUhdm;
   bool m_elabUhdm;

@@ -28,6 +28,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -86,6 +87,9 @@ class VhdlDesign {
     // (std/reflection.vhdl).
     std::vector<std::pair<std::string, std::string>> precompiledSources;
     std::vector<std::string> args;
+    // A directory an earlier design compiled into (-sepcomp, then -link):
+    // used again, and left in place.
+    fs::path dir;
   };
 
   // Sources with their file names: the extension picks the language.
@@ -97,12 +101,19 @@ class VhdlDesign {
       const std::vector<std::pair<std::string, std::string_view>>& sources,
       std::string_view libraryMap = {}, const Options& options = {}) {
     const fs::path dir =
-        fs::path(testing::TempDir()) /
-        StrCat(testing::UnitTest::GetInstance()->current_test_info()->name(),
-               "-",
-               std::chrono::steady_clock::now().time_since_epoch().count());
+        !options.dir.empty()
+            ? options.dir
+            : fs::path(testing::TempDir()) /
+                  StrCat(testing::UnitTest::GetInstance()
+                             ->current_test_info()
+                             ->name(),
+                         "-",
+                         std::chrono::steady_clock::now()
+                             .time_since_epoch()
+                             .count());
     fs::create_directories(dir);
     m_dir = dir;
+    m_keepDir = !options.dir.empty();
     m_uhdm = dir / "out" / "slpp_all" / "surelog.uhdm";
     if (!options.precompiledLibrary.empty()) {
       const fs::path lib = dir / "pkg" / options.precompiledLibrary;
@@ -135,6 +146,11 @@ class VhdlDesign {
       args.push_back((dir / "lib.map").string());
     }
     for (const auto& [name, text] : sources) {
+      // An option among the sources: positional (--work=<lib>).
+      if (name.rfind("-", 0) == 0) {
+        args.push_back(name);
+        continue;
+      }
       const fs::path file = dir / name;
       fs::create_directories(file.parent_path());
       std::ofstream(file) << text;
@@ -153,9 +169,11 @@ class VhdlDesign {
   // per run, left in the temporary directory they fill otherwise.
   ~VhdlDesign() {
     shutdown_compiler(m_compiler);
+    if (m_keepDir) return;
     std::error_code ec;
     fs::remove_all(m_dir, ec);
   }
+  const fs::path& dir() const { return m_dir; }
 
   design* get() const { return m_design; }
   // The UHDM database the compilation wrote.
@@ -184,6 +202,7 @@ class VhdlDesign {
   }
 
   fs::path m_dir;
+  bool m_keepDir = false;
   fs::path m_uhdm;
   std::unique_ptr<TestFileSystem> m_fileSystem;
   std::unique_ptr<SymbolTable> m_symbols;
@@ -13759,6 +13778,216 @@ end package body;
   ASSERT_NE(tp, nullptr);
   ASSERT_NE(tp->Typespec(), nullptr);
   EXPECT_EQ(tp->Typespec()->Actual_typespec()->VpiName(), "default");
+}
+
+// Two libraries each declare an entity `c`: `entity lib.c` designates the
+// one of that library, and `work` in a unit of lib1 designates lib1.  The
+// definitions are `<library>@<name>`.
+constexpr std::string_view kCWork = R"(
+entity c is port (y : out bit); end;
+architecture a of c is begin y <= '0'; end;
+)";
+constexpr std::string_view kCLib1 = R"(
+entity c is port (y : out bit); end;
+architecture a of c is begin y <= '1'; end;
+entity d is port (y : out bit); end;
+architecture a of d is begin i : entity work.c port map (y => y); end;
+)";
+constexpr std::string_view kCTop = R"(
+library lib1;
+entity t is port (y0, y1, y2 : out bit); end;
+architecture a of t is
+begin
+  i0 : entity work.c port map (y => y0);
+  i1 : entity lib1.c port map (y => y1);
+  i2 : entity lib1.d port map (y => y2);
+end;
+)";
+
+// The definition and the value each instance of kCTop drives, by name.
+std::map<std::string, std::pair<std::string, int64_t>> libraryInstances(
+    const design* d) {
+  std::map<std::string, std::pair<std::string, int64_t>> out;
+  std::function<void(const module_inst*)> walk = [&](const module_inst* m) {
+    if (m->Cont_assigns())
+      for (const cont_assign* ca : *m->Cont_assigns())
+        if (any_cast<const constant*>(ca->Rhs()))
+          out[std::string(m->VpiFullName())] = {std::string(m->VpiDefName()),
+                                                constValue(ca->Rhs())};
+    if (m->Modules())
+      for (const module_inst* c : *m->Modules()) walk(c);
+  };
+  if (d->TopModules())
+    for (const module_inst* m : *d->TopModules()) walk(m);
+  return out;
+}
+
+const std::map<std::string, std::pair<std::string, int64_t>>
+    kLibraryInstances = {{"work@t.i0", {"work@c", 0}},
+                         {"work@t.i1", {"lib1@c", 1}},
+                         {"work@t.i2.i", {"lib1@c", 1}}};
+
+TEST(VhdlUhdmBuilder, EntitiesOfOneNameInTwoLibraries) {
+  VhdlDesign d({{"c.vhd", kCWork}, {"lib1/c.vhd", kCLib1}, {"t.vhd", kCTop}},
+               "library lib1 lib1/*.vhd;\n", {{}, {}, {}, {"-elabuhdm"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  EXPECT_EQ(libraryInstances(d.get()), kLibraryInstances);
+  std::set<std::string> defs;
+  for (const module_inst* m : *d.get()->AllModules())
+    defs.emplace(m->VpiDefName());
+  EXPECT_EQ(defs, (std::set<std::string>{"work@c", "lib1@c", "lib1@d",
+                                         "work@t"}));
+}
+
+// GHDL's --work=<lib>: the files that follow are analyzed into <lib>.
+TEST(VhdlUhdmBuilder, WorkOption) {
+  VhdlDesign d({{"c.vhd", kCWork},
+                {"--work=Lib1", ""},
+                {"l1.vhd", kCLib1},
+                {"--work=work", ""},
+                {"t.vhd", kCTop}},
+               {}, {{}, {}, {}, {"-elabuhdm"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  EXPECT_EQ(libraryInstances(d.get()), kLibraryInstances);
+}
+
+// -sepcomp analyzes VHDL files into their libraries, under the conditional
+// analysis identifiers of the step; -link elaborates them together.
+TEST(VhdlUhdmBuilder, SeparateCompilation) {
+  constexpr std::string_view kCond = R"(
+entity k is port (y : out bit); end;
+architecture a of k is begin
+`if TOOL_TYPE = "SIMULATION" then
+  y <= '1';
+`else
+  y <= '0';
+`end if
+end;
+)";
+  constexpr std::string_view kTopK = R"(
+library lib1;
+entity t is port (y0, y1, y2, y3 : out bit); end;
+architecture a of t is
+begin
+  i0 : entity work.c port map (y => y0);
+  i1 : entity lib1.c port map (y => y1);
+  i2 : entity lib1.d port map (y => y2);
+  i3 : entity work.k port map (y => y3);
+end;
+)";
+  const fs::path dir =
+      fs::path(testing::TempDir()) /
+      StrCat("SeparateCompilation-",
+             std::chrono::steady_clock::now().time_since_epoch().count());
+  auto step = [&](const std::vector<std::pair<std::string, std::string_view>>&
+                      sources,
+                  const std::vector<std::string>& args) {
+    VhdlDesign::Options o;
+    o.args = args;
+    o.dir = dir;
+    return std::make_unique<VhdlDesign>(sources, std::string_view{}, o);
+  };
+  EXPECT_EQ(step({{"--work=lib1", ""}, {"l1.vhd", kCLib1}}, {"-sepcomp"})
+                ->errors(),
+            0u);
+  EXPECT_EQ(step({{"c.vhd", kCWork}, {"k.vhd", kCond}},
+                 {"-sepcomp", "-vhdlcond", "TOOL_TYPE=SIMULATION"})
+                ->errors(),
+            0u);
+  EXPECT_EQ(step({{"t.vhd", kTopK}}, {"-sepcomp"})->errors(), 0u);
+  auto link = step({}, {"-link", "-elabuhdm"});
+  ASSERT_NE(link->get(), nullptr);
+  EXPECT_EQ(link->errors(), 0u);
+  auto expected = kLibraryInstances;
+  expected["work@t.i3"] = {"work@k", 1};  // its step's TOOL_TYPE
+  EXPECT_EQ(libraryInstances(link->get()), expected);
+  link.reset();
+  std::error_code ec;
+  fs::remove_all(dir, ec);
+}
+
+// -link reads the -sepcomp steps in the order they were compiled, not in
+// the order of their files in the compile directory: a package is analyzed
+// before the steps that import it (#3846).  A chain of packages, one per
+// step, folds as it does in one compilation.
+TEST(VhdlUhdmBuilder, SeparateCompilationKeepsStepOrder) {
+  constexpr int kChain = 8;
+  std::vector<std::string> texts;
+  texts.push_back("package p0; parameter int W = 1; endpackage\n");
+  for (int i = 1; i < kChain; i++)
+    texts.push_back(StrCat("package p", i, "; import p", i - 1,
+                           "::*; parameter int W = p", i - 1,
+                           "::W + 1; endpackage\n"));
+  const fs::path dir =
+      fs::path(testing::TempDir()) /
+      StrCat("SeparateCompilationKeepsStepOrder-",
+             std::chrono::steady_clock::now().time_since_epoch().count());
+  auto step = [&](const std::vector<std::pair<std::string, std::string_view>>&
+                      sources,
+                  const std::vector<std::string>& args) {
+    VhdlDesign::Options o;
+    o.args = args;
+    o.dir = dir;
+    return std::make_unique<VhdlDesign>(sources, std::string_view{}, o);
+  };
+  for (int i = 0; i < kChain; i++)
+    EXPECT_EQ(step({{StrCat("p", i, ".sv"), texts[i]}}, {"-sepcomp"})->errors(),
+              0u);
+  auto link = step({}, {"-link", "-elabuhdm"});
+  ASSERT_NE(link->get(), nullptr);
+  // The folded value of each elaborated package's W ("UINT:<n>"), -1 if
+  // unfolded.
+  std::map<std::string, int64_t> values;
+  if (link->get()->TopPackages())
+    for (const package* p : *link->get()->TopPackages()) {
+      if (p->VpiName() == "builtin") continue;
+      int64_t v = -1;
+      if (p->Parameters())
+        for (const any* a : *p->Parameters())
+          if (const parameter* w = any_cast<const parameter*>(a)) {
+            std::string_view s = w->VpiValue();
+            if (!s.empty())
+              v = std::stoll(std::string(s.substr(s.find(':') + 1)));
+          }
+      values[std::string(p->VpiName())] = v;
+    }
+  std::map<std::string, int64_t> expected;
+  for (int i = 0; i < kChain; i++) expected[StrCat("p", i)] = i + 1;
+  EXPECT_EQ(values, expected);
+  link.reset();
+  std::error_code ec;
+  fs::remove_all(dir, ec);
+}
+
+// A package is compiled after the packages it imports, whatever the order
+// of the files that declare them (#3846): given last-first, the chain folds
+// as it does first-first.
+TEST(VhdlUhdmBuilder, PackagesCompiledInImportOrder) {
+  constexpr int kChain = 5;
+  std::vector<std::string> texts;
+  texts.push_back("package p0; parameter int W = 1; endpackage\n");
+  for (int i = 1; i < kChain; i++)
+    texts.push_back(StrCat("package p", i, "; import p", i - 1,
+                           "::*; parameter int W = p", i - 1,
+                           "::W + 1; endpackage\n"));
+  std::vector<std::pair<std::string, std::string_view>> sources;
+  for (int i = kChain - 1; i >= 0; i--)
+    sources.emplace_back(StrCat("p", i, ".sv"), texts[i]);
+  VhdlDesign d(sources, {}, {{}, {}, {}, {"-elabuhdm"}});
+  ASSERT_NE(d.get(), nullptr);
+  std::map<std::string, std::string> values;
+  if (d.get()->TopPackages())
+    for (const package* p : *d.get()->TopPackages())
+      if (p->Parameters())
+        for (const any* a : *p->Parameters())
+          if (const parameter* w = any_cast<const parameter*>(a))
+            values[std::string(p->VpiName())] = std::string(w->VpiValue());
+  std::map<std::string, std::string> expected;
+  for (int i = 0; i < kChain; i++)
+    expected[StrCat("p", i)] = StrCat("UINT:", i + 1);
+  EXPECT_EQ(values, expected);
 }
 
 }  // namespace SURELOG

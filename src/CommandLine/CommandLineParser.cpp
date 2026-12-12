@@ -26,6 +26,7 @@
 #include <time.h>
 
 #include <algorithm>
+#include <tuple>
 #include <cctype>
 #include <cstdint>
 #include <filesystem>
@@ -154,9 +155,14 @@ static const std::initializer_list<std::string_view> helpText = {
     "                        VHDL_VERSION, TOOL_TYPE (default SYNTHESIS),",
     "                        TOOL_VENDOR, TOOL_NAME, TOOL_EDITION,",
     "                        TOOL_VERSION",
-    "  -top <entity>         Top entity (case insensitive, work@ optional),",
-    "                        with its last analyzed architecture. Without",
-    "                        it, every entity nothing instantiates is a top",
+    "  -top <entity>         Top entity (case insensitive, <lib>@<entity>",
+    "                        for one of a library), with its last analyzed",
+    "                        architecture. Without it, every entity nothing",
+    "                        instantiates is a top",
+    "  --work=<lib>, -work <lib>",
+    "                        As in GHDL: the VHDL files that follow are",
+    "                        analyzed into library <lib>, up to the next",
+    "                        --work. Its entities are <lib>@<entity>",
     "  -map <mapFile>        Library mapping: `library mylib rtl/*.vhd;`",
     "                        analyzes those files into mylib, other files",
     "                        into work. Without -map, the *.map files of",
@@ -165,9 +171,11 @@ static const std::initializer_list<std::string_view> helpText = {
     "                        instantiated, never implicit tops",
     "  -y <dir> +libext+.vhd Library directory: <dir>/<name>.vhd is read when",
     "                        it declares entity <name>, as with -v",
+    "  -sepcomp, -link       Carry VHDL: each -sepcomp step records its VHDL",
+    "                        files with their library and -vhdlcond values,",
+    "                        -link analyzes them again and elaborates",
     "  -noprecompiledcache   Does not read the precompiled IEEE library",
-    "  -P, -cfg, +define+, +incdir+, -fileunit, -sepcomp do not apply to",
-    "                        VHDL: give all VHDL files to one invocation",
+    "  -P, -cfg, +define+, +incdir+, -fileunit do not apply to VHDL",
     "",
     "EDA TOOLS COMPATIBILITY OPTIONS:",
     "  -cmd_ign <cmd> <argc>    Ignore <cmd> when encountered and drop <argc>",
@@ -744,11 +752,30 @@ void CommandLineParser::processArgs_(const std::vector<std::string>& args,
       PathIdVector fileList;
       fileSystem->collect(compileDirId, ".sepcmd.json", m_symbolTable,
                           fileList);
+      // The steps in the order they were compiled, not in the directory's:
+      // a package must be analyzed before what imports it (#3846).
+      std::vector<std::tuple<int64_t, std::string, nlohmann::json>> steps;
       for (const auto& fileId : fileList) {
         nlohmann::json fileContent;
         std::istream& ifs = fileSystem->openForRead(fileId);
-        if (ifs.good()) ifs >> fileContent;
+        if (ifs.good())
+          fileContent = nlohmann::json::parse(ifs, nullptr, false);
         fileSystem->close(ifs);
+        if (!fileContent.is_object()) continue;
+        const int64_t order = (fileContent.contains("order") &&
+                               fileContent["order"].is_number_integer())
+                                  ? fileContent["order"].get<int64_t>()
+                                  : 0;
+        steps.emplace_back(order, std::string(fileSystem->toPath(fileId)),
+                           std::move(fileContent));
+      }
+      std::sort(steps.begin(), steps.end(),
+                [](const auto& a, const auto& b) {
+                  return std::tie(std::get<0>(a), std::get<1>(a)) <
+                         std::tie(std::get<0>(b), std::get<1>(b));
+                });
+      for (auto& [order, stepPath, fileContent] : steps) {
+        if (!fileContent.contains("sources")) continue;
 
         for (const auto& entry : fileContent["sources"]) {
           const std::string baseDirectory = entry["base_directory"];
@@ -758,7 +785,20 @@ void CommandLineParser::processArgs_(const std::vector<std::string>& args,
 
           std::filesystem::path absFilepath =
               std::filesystem::path(baseDirectory) / relativeFilepath;
+          // A VHDL file goes back into the library its -sepcomp step
+          // analyzed it into, under the same conditions.
+          const auto lib = entry.find("vhdl_library");
+          const bool vhdl = lib != entry.end() && lib->is_string();
+          if (vhdl) container.emplace_back("--work=" + lib->get<std::string>());
           container.emplace_back(absFilepath.string());
+          if (vhdl) {
+            container.emplace_back("--work=work");
+            auto& conds = m_linkVhdlConditions[absFilepath.string()];
+            const auto c = entry.find("vhdl_conditions");
+            if (c != entry.end() && c->is_object())
+              for (const auto& [name, value] : c->items())
+                if (value.is_string()) conds[name] = value.get<std::string>();
+          }
         }
       }
     } else if (!arg.empty()) {
@@ -1221,6 +1261,35 @@ bool CommandLineParser::parseCommandLine(int32_t argc, const char** argv) {
         Error err(ErrorDefinition::CMD_MINUS_ARG_IGNORED, loc);
         m_errors->addError(err);
       }
+    } else if (all_arguments[i].rfind("--work=", 0) == 0 ||
+               all_arguments[i] == "-work") {
+      // GHDL's --work=<lib>: the VHDL files that follow are analyzed into
+      // <lib>, until the next --work.
+      std::string lib;
+      if (all_arguments[i] == "-work") {
+        if (i + 1 == all_arguments.size()) {
+          Location loc(m_symbolTable->registerSymbol(all_arguments[i]));
+          Error err(ErrorDefinition::CMD_MINUS_ARG_IGNORED, loc);
+          m_errors->addError(err);
+          break;
+        }
+        lib = all_arguments[++i];
+      } else {
+        lib = all_arguments[i].substr(7);
+      }
+      // A library name is a basic identifier (LRM 13.2).
+      bool valid = !lib.empty() && std::isalpha(static_cast<uint8_t>(lib[0]));
+      for (char& c : lib) {
+        valid &= std::isalnum(static_cast<uint8_t>(c)) || c == '_';
+        c = static_cast<char>(std::tolower(static_cast<uint8_t>(c)));
+      }
+      if (valid) {
+        m_vhdlWork = lib;
+      } else {
+        Location loc(m_symbolTable->registerSymbol(all_arguments[i]));
+        Error err(ErrorDefinition::CMD_MINUS_ARG_IGNORED, loc);
+        m_errors->addError(err);
+      }
     } else if (all_arguments[i] == "-createcache") {
       m_createCache = true;
       m_writeCache = true;
@@ -1240,6 +1309,8 @@ bool CommandLineParser::parseCommandLine(int32_t argc, const char** argv) {
       if (filepath.is_relative()) filepath = cd / filepath;
       m_libraryFiles.emplace_back(
           fileSystem->toPathId(filepath.string(), m_symbolTable));
+      if (m_vhdlWork != "work" && isVhdlFile(m_libraryFiles.back()))
+        m_vhdlFileLibraries[m_libraryFiles.back()] = m_vhdlWork;
     } else if (all_arguments[i] == "-y") {
       if (i == all_arguments.size() - 1) {
         Location loc(m_symbolTable->registerSymbol(all_arguments[i]));
@@ -1529,6 +1600,11 @@ bool CommandLineParser::parseCommandLine(int32_t argc, const char** argv) {
       if (filepath.is_relative()) filepath = cd / filepath;
       const PathId fileId =
           fileSystem->toPathId(filepath.string(), m_symbolTable);
+      if (m_vhdlWork != "work" && isVhdlFile(fileId))
+        m_vhdlFileLibraries[fileId] = m_vhdlWork;
+      if (auto it = m_linkVhdlConditions.find(all_arguments[i]);
+          it != m_linkVhdlConditions.end())
+        m_vhdlFileConditions[fileId] = it->second;
       if (m_sourceFileSet.find(fileId) == m_sourceFileSet.end()) {
         m_sourceFiles.emplace_back(fileId);
         m_sourceFileSet.emplace(fileId);

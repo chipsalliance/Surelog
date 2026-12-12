@@ -150,11 +150,18 @@ target_link_libraries(<your project name> surelog)
                          TOOL_TYPE ("SYNTHESIS"), TOOL_VENDOR ("chipsalliance"),
                          TOOL_NAME ("Surelog"), TOOL_EDITION (""), TOOL_VERSION (surelog --version).
                          Ex: -vhdlcond TOOL_TYPE=SIMULATION
-   -top <entity>         Elaborates this entity as the top (case insensitive, "work@" prefix
-                         optional) with its last analyzed architecture. It names an entity: not a
-                         configuration, nor entity(architecture). Without -top, every entity
-                         nothing instantiates is a top, except one with a generic that has no
-                         default or a port that is unconstrained.
+   -top <entity>         Elaborates this entity as the top (case insensitive) with its last
+                         analyzed architecture; -top <lib>@<entity> picks the entity of a library
+                         (a bare name prefers work, then the only entity of that name). It names
+                         an entity: not a configuration, nor entity(architecture). Without -top,
+                         every entity nothing instantiates is a top, except one with a generic
+                         that has no default or a port that is unconstrained.
+   --work=<lib>, -work <lib>
+                         As in GHDL: the VHDL files that follow on the command line are analyzed
+                         into library <lib>, up to the next --work (--work=work goes back to work).
+                         Ex: surelog -parse -elabuhdm --work=mylib a.vhd b.vhd --work=work top.vhd
+                         An entity of library <lib> is the UHDM definition <lib>@<entity>
+                         (work@<entity> in work).
    -map <mapFile>        Compiles VHDL files into libraries. A library map file (name it *.map)
                          holds one line per library, paths relative to the map file:
                              library mylib rtl/a.vhd, rtl/pkg/*.vhd;
@@ -168,6 +175,17 @@ target_link_libraries(<your project name> surelog)
                          are never implicit tops.
    -y <dir> +libext+.vhd VHDL library directory: <dir>/<name>.vhd is read when it declares entity
                          <name>, as a library cell (see -v). The default +libext is .v+.sv only.
+   -sepcomp, -link       Separate compilation (see SEPARATE COMPILATION FLOW OPTIONS below) carries
+                         VHDL: each -sepcomp step analyzes its VHDL files (syntax errors are
+                         reported then) and records each with its library (--work or -map) and
+                         the -vhdlcond identifiers of the step; -link analyzes them again into
+                         the same libraries, under the same conditions, and elaborates the
+                         whole design, SystemVerilog and VHDL together.
+                         Ex: surelog -init
+                             surelog -sepcomp --work=mylib rtl/mylib/*.vhd
+                             surelog -sepcomp -vhdlcond TOOL_TYPE=SIMULATION tb_pkg.vhd
+                             surelog -sepcomp top.vhd top_wrapper.sv
+                             surelog -link -elabuhdm
    -noprecompiledcache   Does not read the precompiled IEEE library (<bin>/pkg/ieee/ieee.uhdm):
                          calls to std_logic_1164, numeric_std, ... subprograms are then left
                          unbound unless the package sources are given. Sources given on the
@@ -178,14 +196,13 @@ target_link_libraries(<your project name> surelog)
                          declaration in the sources is honored where it binds an instance
      +define+, +incdir+  VHDL has no preprocessor (use -vhdlcond)
      -fileunit           VHDL files are always analyzed together, as one set
-     -sepcomp, -link     separate compilation does not carry VHDL yet: give
-                         every VHDL file to one invocation
    Ex:
      surelog -parse -elabuhdm pkg.vhd counter.vhd top.vhd           # VHDL only
      surelog -parse -elabuhdm pkg.vhd vreg.vhd top.sv               # SV instantiates VHDL
      surelog -parse -elabuhdm sv_lib.sv vtop.vhd                    # VHDL instantiates SV
      surelog -parse -elabuhdm -top neorv32_top rtl/core/*.vhd       # choose the top
      surelog -parse -elabuhdm -map lib.map -y cells +libext+.vhd top.vhd
+     surelog -parse -elabuhdm --work=mylib lib/*.vhd --work=work top.vhd
 ```
  * EDA TOOLS COMPATIBILITY OPTIONS:
  ```
@@ -232,6 +249,10 @@ target_link_libraries(<your project name> surelog)
   -sepcomp               Separate compilation, each invocation of surelog creates a compilation unit (Optional -nohash)
                          Each -sepcomp step can run in parallel
   -link                  Links and elaborates the separately compiled files (Optional -nohash and -elabuhdm)
+                         The steps are linked in the order they were first compiled (a step compiled
+                         again keeps its place), and packages are compiled after the packages they
+                         import or name (p::x), whatever the order of their files or steps.
+                         VHDL files are carried too, with their library and -vhdlcond identifiers.
 
   Example:
     surelog -init

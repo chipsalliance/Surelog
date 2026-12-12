@@ -108,6 +108,14 @@ bool ParseLibraryDef::parseLibrariesDefinition() {
     m_librarySet->getLibrary(fileId);
   }
 
+  // --work=<lib>: the VHDL files that follow it on the command line.
+  for (const auto& [fileId, libName] :
+       m_commandLineParser->getVhdlFileLibraries()) {
+    Library* lib = m_librarySet->getLibrary(libName);
+    if (lib == nullptr) lib = m_librarySet->addLibrary(libName, m_symbolTable);
+    lib->addFileId(fileId);
+  }
+
   for (const PathId& fileId : m_commandLineParser->getSourceFiles()) {
     // Register files in "work" library
     m_librarySet->getLibrary(fileId);

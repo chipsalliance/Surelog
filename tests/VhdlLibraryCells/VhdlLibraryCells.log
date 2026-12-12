@@ -781,15 +781,15 @@ design: (top)
         |vpiActual:
         \_logic_net: (work@top.y2), line:3:25, endln:3:27
   |vpiRefModule:
-  \_ref_module: work@m (i_m), line:9:9, endln:9:51
+  \_ref_module: mylib@m (i_m), line:9:9, endln:9:51
     |vpiParent:
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlLibraryCells/top.vhd, line:2:1, endln:4:12
     |vpiName:i_m
-    |vpiDefName:work@m
+    |vpiDefName:mylib@m
     |vpiPort:
     \_port: (a), line:9:9, endln:9:51
       |vpiParent:
-      \_ref_module: work@m (i_m), line:9:9, endln:9:51
+      \_ref_module: mylib@m (i_m), line:9:9, endln:9:51
       |vpiName:a
       |vpiHighConn:
       \_ref_obj: (work@top.a), line:9:39, endln:9:40
@@ -802,7 +802,7 @@ design: (top)
     |vpiPort:
     \_port: (y), line:9:9, endln:9:51
       |vpiParent:
-      \_ref_module: work@m (i_m), line:9:9, endln:9:51
+      \_ref_module: mylib@m (i_m), line:9:9, endln:9:51
       |vpiName:y
       |vpiHighConn:
       \_ref_obj: (work@top.y3), line:9:47, endln:9:49
@@ -1167,107 +1167,107 @@ design: (top)
       \_logic_net: (work@spare.y), line:3:9, endln:3:10
   |vpiArchitectureName:rtl
 |uhdmallModules:
-\_module_inst: work@m (work@m), file:${SURELOG_DIR}/tests/VhdlLibraryCells/m.vhd, line:2:1, endln:4:12
+\_module_inst: mylib@m (mylib@m), file:${SURELOG_DIR}/tests/VhdlLibraryCells/m.vhd, line:2:1, endln:4:12
   |vpiParent:
   \_design: (top)
-  |vpiName:work@m
-  |vpiDefName:work@m
-  |vpiLibrary:work
+  |vpiName:mylib@m
+  |vpiDefName:mylib@m
+  |vpiLibrary:mylib
   |vpiNet:
-  \_logic_net: (work@m.a), line:3:9, endln:3:10
+  \_logic_net: (mylib@m.a), line:3:9, endln:3:10
     |vpiParent:
-    \_module_inst: work@m (work@m), file:${SURELOG_DIR}/tests/VhdlLibraryCells/m.vhd, line:2:1, endln:4:12
+    \_module_inst: mylib@m (mylib@m), file:${SURELOG_DIR}/tests/VhdlLibraryCells/m.vhd, line:2:1, endln:4:12
     |vpiTypespec:
-    \_ref_typespec: (work@m.a.bit)
+    \_ref_typespec: (mylib@m.a.bit)
       |vpiParent:
-      \_logic_net: (work@m.a), line:3:9, endln:3:10
+      \_logic_net: (mylib@m.a), line:3:9, endln:3:10
       |vpiName:bit
-      |vpiFullName:work@m.a.bit
+      |vpiFullName:mylib@m.a.bit
       |vpiActual:
       \_bit_typespec: (bit)
     |vpiName:a
-    |vpiFullName:work@m.a
+    |vpiFullName:mylib@m.a
     |vpiNetType:36
   |vpiNet:
-  \_logic_net: (work@m.y), line:3:21, endln:3:22
+  \_logic_net: (mylib@m.y), line:3:21, endln:3:22
     |vpiParent:
-    \_module_inst: work@m (work@m), file:${SURELOG_DIR}/tests/VhdlLibraryCells/m.vhd, line:2:1, endln:4:12
+    \_module_inst: mylib@m (mylib@m), file:${SURELOG_DIR}/tests/VhdlLibraryCells/m.vhd, line:2:1, endln:4:12
     |vpiTypespec:
-    \_ref_typespec: (work@m.y.bit)
+    \_ref_typespec: (mylib@m.y.bit)
       |vpiParent:
-      \_logic_net: (work@m.y), line:3:21, endln:3:22
+      \_logic_net: (mylib@m.y), line:3:21, endln:3:22
       |vpiName:bit
-      |vpiFullName:work@m.y.bit
+      |vpiFullName:mylib@m.y.bit
       |vpiActual:
       \_bit_typespec: (bit)
     |vpiName:y
-    |vpiFullName:work@m.y
+    |vpiFullName:mylib@m.y
     |vpiNetType:36
   |vpiLanguage:1
-  |vhpiLibLogicalNameP:work
+  |vhpiLibLogicalNameP:mylib
   |vpiPort:
   \_port: (a), line:3:9, endln:3:10
     |vpiParent:
-    \_module_inst: work@m (work@m), file:${SURELOG_DIR}/tests/VhdlLibraryCells/m.vhd, line:2:1, endln:4:12
+    \_module_inst: mylib@m (mylib@m), file:${SURELOG_DIR}/tests/VhdlLibraryCells/m.vhd, line:2:1, endln:4:12
     |vpiName:a
     |vpiDirection:1
     |vpiLowConn:
-    \_ref_obj: (work@m.a), line:3:9, endln:3:10
+    \_ref_obj: (mylib@m.a), line:3:9, endln:3:10
       |vpiParent:
       \_port: (a), line:3:9, endln:3:10
       |vpiName:a
-      |vpiFullName:work@m.a
+      |vpiFullName:mylib@m.a
       |vpiActual:
-      \_logic_net: (work@m.a), line:3:9, endln:3:10
+      \_logic_net: (mylib@m.a), line:3:9, endln:3:10
     |vpiTypedef:
-    \_ref_typespec: (work@m.a.bit)
+    \_ref_typespec: (mylib@m.a.bit)
       |vpiParent:
       \_port: (a), line:3:9, endln:3:10
       |vpiName:bit
-      |vpiFullName:work@m.a.bit
+      |vpiFullName:mylib@m.a.bit
       |vpiActual:
       \_bit_typespec: (bit)
     |vhpiModeP:1001
   |vpiPort:
   \_port: (y), line:3:21, endln:3:22
     |vpiParent:
-    \_module_inst: work@m (work@m), file:${SURELOG_DIR}/tests/VhdlLibraryCells/m.vhd, line:2:1, endln:4:12
+    \_module_inst: mylib@m (mylib@m), file:${SURELOG_DIR}/tests/VhdlLibraryCells/m.vhd, line:2:1, endln:4:12
     |vpiName:y
     |vpiDirection:2
     |vpiLowConn:
-    \_ref_obj: (work@m.y), line:3:21, endln:3:22
+    \_ref_obj: (mylib@m.y), line:3:21, endln:3:22
       |vpiParent:
       \_port: (y), line:3:21, endln:3:22
       |vpiName:y
-      |vpiFullName:work@m.y
+      |vpiFullName:mylib@m.y
       |vpiActual:
-      \_logic_net: (work@m.y), line:3:21, endln:3:22
+      \_logic_net: (mylib@m.y), line:3:21, endln:3:22
     |vpiTypedef:
-    \_ref_typespec: (work@m.y.bit)
+    \_ref_typespec: (mylib@m.y.bit)
       |vpiParent:
       \_port: (y), line:3:21, endln:3:22
       |vpiName:bit
-      |vpiFullName:work@m.y.bit
+      |vpiFullName:mylib@m.y.bit
       |vpiActual:
       \_bit_typespec: (bit)
     |vhpiModeP:1002
   |vpiContAssign:
   \_cont_assign: , line:5:32, endln:5:47
     |vpiParent:
-    \_module_inst: work@m (work@m), file:${SURELOG_DIR}/tests/VhdlLibraryCells/m.vhd, line:2:1, endln:4:12
+    \_module_inst: mylib@m (mylib@m), file:${SURELOG_DIR}/tests/VhdlLibraryCells/m.vhd, line:2:1, endln:4:12
     |vpiRhs:
     \_operation: , line:5:37, endln:5:46
       |vpiParent:
       \_cont_assign: , line:5:32, endln:5:47
       |vpiOpType:30
       |vpiOperand:
-      \_ref_obj: (work@m.a), line:5:37, endln:5:38
+      \_ref_obj: (mylib@m.a), line:5:37, endln:5:38
         |vpiParent:
         \_operation: , line:5:37, endln:5:46
         |vpiName:a
-        |vpiFullName:work@m.a
+        |vpiFullName:mylib@m.a
         |vpiActual:
-        \_logic_net: (work@m.a), line:3:9, endln:3:10
+        \_logic_net: (mylib@m.a), line:3:9, endln:3:10
       |vpiOperand:
       \_constant: , line:5:43, endln:5:46
         |vpiParent:
@@ -1277,13 +1277,13 @@ design: (top)
         |BIN:1
         |vpiConstType:3
     |vpiLhs:
-    \_ref_obj: (work@m.y), line:5:32, endln:5:33
+    \_ref_obj: (mylib@m.y), line:5:32, endln:5:33
       |vpiParent:
       \_cont_assign: , line:5:32, endln:5:47
       |vpiName:y
-      |vpiFullName:work@m.y
+      |vpiFullName:mylib@m.y
       |vpiActual:
-      \_logic_net: (work@m.y), line:3:21, endln:3:22
+      \_logic_net: (mylib@m.y), line:3:21, endln:3:22
   |vpiArchitectureName:rtl
 |vpiTypedef:
 \_bit_typespec: (bit)
@@ -1705,17 +1705,17 @@ design: (top)
         \_logic_net: (work@top.i_v.y), line:3:21, endln:3:22
     |vpiArchitectureName:rtl
   |vpiModule:
-  \_module_inst: work@m (work@top.i_m), file:${SURELOG_DIR}/tests/VhdlLibraryCells/top.vhd, line:9:9, endln:9:51
+  \_module_inst: mylib@m (work@top.i_m), file:${SURELOG_DIR}/tests/VhdlLibraryCells/top.vhd, line:9:9, endln:9:51
     |vpiParent:
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlLibraryCells/top.vhd, line:2:1, endln:4:12
     |vpiName:i_m
     |vpiFullName:work@top.i_m
-    |vpiDefName:work@m
-    |vpiLibrary:work
+    |vpiDefName:mylib@m
+    |vpiLibrary:mylib
     |vpiNet:
     \_logic_net: (work@top.i_m.a), line:3:9, endln:3:10
       |vpiParent:
-      \_module_inst: work@m (work@top.i_m), file:${SURELOG_DIR}/tests/VhdlLibraryCells/top.vhd, line:9:9, endln:9:51
+      \_module_inst: mylib@m (work@top.i_m), file:${SURELOG_DIR}/tests/VhdlLibraryCells/top.vhd, line:9:9, endln:9:51
       |vpiTypespec:
       \_ref_typespec: (work@top.i_m.a.bit)
         |vpiParent:
@@ -1730,7 +1730,7 @@ design: (top)
     |vpiNet:
     \_logic_net: (work@top.i_m.y), line:3:21, endln:3:22
       |vpiParent:
-      \_module_inst: work@m (work@top.i_m), file:${SURELOG_DIR}/tests/VhdlLibraryCells/top.vhd, line:9:9, endln:9:51
+      \_module_inst: mylib@m (work@top.i_m), file:${SURELOG_DIR}/tests/VhdlLibraryCells/top.vhd, line:9:9, endln:9:51
       |vpiTypespec:
       \_ref_typespec: (work@top.i_m.y.bit)
         |vpiParent:
@@ -1743,11 +1743,11 @@ design: (top)
       |vpiFullName:work@top.i_m.y
       |vpiNetType:36
     |vpiLanguage:1
-    |vhpiLibLogicalNameP:work
+    |vhpiLibLogicalNameP:mylib
     |vpiPort:
     \_port: (a), line:3:9, endln:3:10
       |vpiParent:
-      \_module_inst: work@m (work@top.i_m), file:${SURELOG_DIR}/tests/VhdlLibraryCells/top.vhd, line:9:9, endln:9:51
+      \_module_inst: mylib@m (work@top.i_m), file:${SURELOG_DIR}/tests/VhdlLibraryCells/top.vhd, line:9:9, endln:9:51
       |vpiName:a
       |vpiDirection:1
       |vpiHighConn:
@@ -1778,7 +1778,7 @@ design: (top)
     |vpiPort:
     \_port: (y), line:3:21, endln:3:22
       |vpiParent:
-      \_module_inst: work@m (work@top.i_m), file:${SURELOG_DIR}/tests/VhdlLibraryCells/top.vhd, line:9:9, endln:9:51
+      \_module_inst: mylib@m (work@top.i_m), file:${SURELOG_DIR}/tests/VhdlLibraryCells/top.vhd, line:9:9, endln:9:51
       |vpiName:y
       |vpiDirection:2
       |vpiHighConn:
@@ -1809,7 +1809,7 @@ design: (top)
     |vpiContAssign:
     \_cont_assign: , line:5:32, endln:5:47
       |vpiParent:
-      \_module_inst: work@m (work@top.i_m), file:${SURELOG_DIR}/tests/VhdlLibraryCells/top.vhd, line:9:9, endln:9:51
+      \_module_inst: mylib@m (work@top.i_m), file:${SURELOG_DIR}/tests/VhdlLibraryCells/top.vhd, line:9:9, endln:9:51
       |vpiRhs:
       \_operation: , line:5:37, endln:5:46
         |vpiParent:
