@@ -665,7 +665,7 @@ def _run_one(params):
 
       roundtrip_content = []
       if roundtrip_filepath is None:
-        # --no-roundtrip: keep the golden's roundtrip results, so that a log
+        # The default (no --roundtrip): keep the golden's roundtrip results, so that a log
         # recorded by `update` after this run still carries them.
         print('Skipping roundtrip, reusing the golden results', flush=True)
         roundtrip_content.extend(_get_golden_roundtrip_lines(golden_log_filepath))
@@ -984,7 +984,7 @@ def _run(args, tests):
     args.workspace_dirpath,
     args.surelog_filepath,
     args.uhdm_lint_filepath,
-    None if args.no_roundtrip else args.roundtrip_filepath,
+    args.roundtrip_filepath if args.roundtrip else None,
     args.mp,
     args.mt,
     args.tool,
@@ -1179,8 +1179,13 @@ def _main():
       '--roundtrip-filepath', dest='roundtrip_filepath', required=False, default=_default_roundtrip_filepath, type=str,
       help='Location, either absolute or relative to build directory, of roundtrip executable')
   parser.add_argument(
-      '--no-roundtrip', dest='no_roundtrip', required=False, default=False, action='store_true',
-      help='Skip the roundtrip executable (faster); the golden roundtrip results are kept.')
+      '--roundtrip', dest='roundtrip', required=False, default=False, action='store_true',
+      help='Also run the roundtrip executable (slow; build it first with '
+           '`cmake --build build --target roundtrip`).  By default it is skipped '
+           'and the golden roundtrip results are kept.')
+  parser.add_argument(
+      '--no-roundtrip', dest='roundtrip', action='store_false',
+      help='Skip the roundtrip executable (the default).')
   parser.add_argument(
       '--filters', nargs='+', required=False, default=[], type=str, help='Filter tests matching these regex inputs')
   parser.add_argument(
@@ -1244,6 +1249,11 @@ def _main():
     for dirpath in args.test_dirpaths
   ]
 
+  if args.roundtrip and not os.path.isfile(args.roundtrip_filepath):
+    print(f'--roundtrip: {args.roundtrip_filepath} does not exist; build it with '
+          f'`cmake --build {args.build_dirpath} --target roundtrip`.', file=sys.stderr)
+    return 1
+
   missing = [dirpath for dirpath in args.test_dirpaths if not os.path.isdir(dirpath)]
   if missing:
     print(f'The regression tests are not checked out ({"; ".join(missing)}): '
@@ -1276,7 +1286,7 @@ def _main():
   print(f'     build-dirpath: {args.build_dirpath}')
   print(f'  surelog-filepath: {args.surelog_filepath}')
   print(f'uhdm-lint-filepath: {args.uhdm_lint_filepath}')
-  print(f'roundtrip-filepath: {args.roundtrip_filepath}')
+  print(f'roundtrip-filepath: {args.roundtrip_filepath if args.roundtrip else "(skipped; --roundtrip to run it)"}')
   print(f'     test-dirpaths: {"; ".join(args.test_dirpaths)}')
   print(f'    output-dirpath: {args.output_dirpath}')
   print(f'   multi-threading: {args.mt}')

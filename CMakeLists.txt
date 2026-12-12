@@ -666,7 +666,9 @@ if (NOT QUICK_COMP)
   add_executable(hellosureworld ${PROJECT_SOURCE_DIR}/src/hellosureworld.cpp)
   add_executable(hellouhdm ${PROJECT_SOURCE_DIR}/src/hellouhdm.cpp)
   add_executable(hellodesign ${PROJECT_SOURCE_DIR}/src/hellodesign.cpp)
-  add_executable(roundtrip ${PROJECT_SOURCE_DIR}/src/roundtrip.cpp)
+  # roundtrip is optional: built only on request (`cmake --build build
+  # --target roundtrip`), for `scripts/regression.py run --roundtrip`.
+  add_executable(roundtrip EXCLUDE_FROM_ALL ${PROJECT_SOURCE_DIR}/src/roundtrip.cpp)
 endif()
 
 if (MSVC OR WIN32)
