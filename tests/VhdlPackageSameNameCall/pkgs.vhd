@@ -1,6 +1,7 @@
 -- A package function that calls another package's function of its own
 -- name keeps that binding (it was rebound to itself, and evaluating it
--- recursed until the stack ran out).
+-- recursed until the stack ran out).  The constant call is kept as it
+-- was; the output adds it to an input, so the result is observable.
 package pa is
   function g return integer;
 end package;
@@ -16,9 +17,10 @@ package body pb is
 end package body;
 
 entity top is
-  port (o : out integer);
+  port (x : in  integer range 0 to 255;
+        o : out integer range 0 to 256);
 end entity;
 architecture rtl of top is
 begin
-  o <= work.pb.g;
+  o <= x + work.pb.g;
 end architecture;

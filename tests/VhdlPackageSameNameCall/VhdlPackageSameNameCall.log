@@ -14,7 +14,7 @@ begin                                                  2
 class_defn                                             8
 class_typespec                                         4
 class_var                                              3
-constant                                               6
+constant                                              22
 cont_assign                                            2
 design                                                 1
 enum_const                                             5
@@ -22,16 +22,19 @@ enum_typespec                                          1
 enum_var                                               1
 func_call                                              3
 function                                              12
-int_typespec                                          10
+int_typespec                                          14
 int_var                                                6
-integer_net                                            2
 io_decl                                               11
+logic_net                                              4
+logic_typespec                                         4
 logic_var                                              1
 module_inst                                            2
+operation                                              2
 package                                                4
-port                                                   2
-ref_obj                                                4
-ref_typespec                                          19
+port                                                   4
+range                                                  8
+ref_obj                                                8
+ref_typespec                                          23
 return_stmt                                            2
 task                                                   8
 === UHDM Object Stats End ===
@@ -41,7 +44,7 @@ begin                                                  6
 class_defn                                             8
 class_typespec                                         4
 class_var                                              3
-constant                                               6
+constant                                              22
 cont_assign                                            2
 design                                                 1
 enum_const                                            10
@@ -49,16 +52,19 @@ enum_typespec                                          2
 enum_var                                               1
 func_call                                              5
 function                                              26
-int_typespec                                          10
+int_typespec                                          14
 int_var                                                6
-integer_net                                            2
 io_decl                                               22
+logic_net                                              4
+logic_typespec                                         4
 logic_var                                              1
 module_inst                                            2
+operation                                              2
 package                                                4
-port                                                   2
-ref_obj                                                4
-ref_typespec                                          24
+port                                                   4
+range                                                  8
+ref_obj                                                8
+ref_typespec                                          28
 return_stmt                                            6
 task                                                  16
 === UHDM Object Stats End ===
@@ -78,7 +84,7 @@ design: (top)
   |vpiFullName:builtin::
   |vpiDefName:builtin
 |uhdmallPackages:
-\_package: work@pa (work@pa), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:4:1, endln:6:13
+\_package: work@pa (work@pa), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:5:1, endln:7:13
   |vpiParent:
   \_design: (top)
   |vpiName:pa
@@ -86,19 +92,19 @@ design: (top)
   |vpiDefName:work@pa
   |vpiLibrary:work
   |vpiTaskFunc:
-  \_function: (work@pa.g), line:8:3, endln:8:61
+  \_function: (work@pa.g), line:9:3, endln:9:61
     |vpiParent:
-    \_package: work@pa (work@pa), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:4:1, endln:6:13
+    \_package: work@pa (work@pa), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:5:1, endln:7:13
     |vpiName:g
     |vpiFullName:work@pa.g
     |vpiReturn:
-    \_int_var: (work@pa.g.g), line:8:3, endln:8:28
+    \_int_var: (work@pa.g.g), line:9:3, endln:9:28
       |vpiParent:
-      \_function: (work@pa.g), line:8:3, endln:8:61
+      \_function: (work@pa.g), line:9:3, endln:9:61
       |vpiTypespec:
       \_ref_typespec: (pa::g::g::integer)
         |vpiParent:
-        \_int_var: (work@pa.g.g), line:8:3, endln:8:28
+        \_int_var: (work@pa.g.g), line:9:3, endln:9:28
         |vpiName:integer
         |vpiFullName:pa::g::g::integer
         |vpiActual:
@@ -106,36 +112,36 @@ design: (top)
       |vpiName:g
       |vpiFullName:work@pa.g.g
     |vpiStmt:
-    \_begin: (work@pa.g), line:8:3, endln:8:61
+    \_begin: (work@pa.g), line:9:3, endln:9:61
       |vpiParent:
-      \_function: (work@pa.g), line:8:3, endln:8:61
+      \_function: (work@pa.g), line:9:3, endln:9:61
       |vpiFullName:work@pa.g
       |vpiStmt:
-      \_return_stmt: , line:8:38, endln:8:47
+      \_return_stmt: , line:9:38, endln:9:47
         |vpiParent:
-        \_begin: (work@pa.g), line:8:3, endln:8:61
+        \_begin: (work@pa.g), line:9:3, endln:9:61
         |vpiCondition:
-        \_constant: , line:15:45, endln:15:54
+        \_constant: , line:16:45, endln:16:54
           |vpiParent:
-          \_return_stmt: , line:8:38, endln:8:47
+          \_return_stmt: , line:9:38, endln:9:47
           |vpiDecompile:1
           |vpiSize:32
           |UINT:1
           |vpiTypespec:
           \_ref_typespec: (pa::g)
             |vpiParent:
-            \_constant: , line:15:45, endln:15:54
+            \_constant: , line:16:45, endln:16:54
             |vpiFullName:pa::g
             |vpiActual:
             \_int_typespec: (integer)
           |vpiConstType:9
     |vpiInstance:
-    \_package: work@pa (work@pa), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:4:1, endln:6:13
+    \_package: work@pa (work@pa), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:5:1, endln:7:13
     |vhpiIsPureP:1
   |vpiLanguage:1
   |vhpiLibLogicalNameP:work
 |uhdmallPackages:
-\_package: work@pb (work@pb), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:11:1, endln:13:13
+\_package: work@pb (work@pb), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:12:1, endln:14:13
   |vpiParent:
   \_design: (top)
   |vpiName:pb
@@ -143,19 +149,19 @@ design: (top)
   |vpiDefName:work@pb
   |vpiLibrary:work
   |vpiTaskFunc:
-  \_function: (work@pb.g), line:15:3, endln:15:69
+  \_function: (work@pb.g), line:16:3, endln:16:69
     |vpiParent:
-    \_package: work@pb (work@pb), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:11:1, endln:13:13
+    \_package: work@pb (work@pb), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:12:1, endln:14:13
     |vpiName:g
     |vpiFullName:work@pb.g
     |vpiReturn:
-    \_int_var: (work@pb.g.g), line:15:3, endln:15:28
+    \_int_var: (work@pb.g.g), line:16:3, endln:16:28
       |vpiParent:
-      \_function: (work@pb.g), line:15:3, endln:15:69
+      \_function: (work@pb.g), line:16:3, endln:16:69
       |vpiTypespec:
       \_ref_typespec: (pb::g::g::integer)
         |vpiParent:
-        \_int_var: (work@pb.g.g), line:15:3, endln:15:28
+        \_int_var: (work@pb.g.g), line:16:3, endln:16:28
         |vpiName:integer
         |vpiFullName:pb::g::g::integer
         |vpiActual:
@@ -163,18 +169,18 @@ design: (top)
       |vpiName:g
       |vpiFullName:work@pb.g.g
     |vpiStmt:
-    \_begin: (work@pb.g), line:15:3, endln:15:69
+    \_begin: (work@pb.g), line:16:3, endln:16:69
       |vpiParent:
-      \_function: (work@pb.g), line:15:3, endln:15:69
+      \_function: (work@pb.g), line:16:3, endln:16:69
       |vpiFullName:work@pb.g
       |vpiStmt:
-      \_return_stmt: , line:15:38, endln:15:55
+      \_return_stmt: , line:16:38, endln:16:55
         |vpiParent:
-        \_begin: (work@pb.g), line:15:3, endln:15:69
+        \_begin: (work@pb.g), line:16:3, endln:16:69
         |vpiCondition:
-        \_constant: , line:15:45, endln:15:54
+        \_constant: , line:16:45, endln:16:54
     |vpiInstance:
-    \_package: work@pb (work@pb), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:11:1, endln:13:13
+    \_package: work@pb (work@pb), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:12:1, endln:14:13
     |vhpiIsPureP:1
   |vpiLanguage:1
   |vhpiLibLogicalNameP:work
@@ -217,9 +223,9 @@ design: (top)
     |vpiName:system
     |vpiFullName:builtin::system
 |uhdmtopPackages:
-\_package: work@pa (work@pa), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:4:1, endln:6:13
+\_package: work@pa (work@pa), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:5:1, endln:7:13
 |uhdmtopPackages:
-\_package: work@pb (work@pb), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:11:1, endln:13:13
+\_package: work@pb (work@pb), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:12:1, endln:14:13
 |uhdmallClasses:
 \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/builtin.sv, line:1:3, endln:27:11
   |vpiParent:
@@ -659,70 +665,174 @@ design: (top)
         |vpiActual:
         \_int_typespec: , line:66:26, endln:66:29
 |uhdmallModules:
-\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:18:1, endln:20:12
+\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:19:1, endln:22:12
   |vpiParent:
   \_design: (top)
   |vpiName:work@top
+  |vpiTypedef:
+  \_int_typespec: (integer), line:20:17, endln:20:39
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:19:1, endln:22:12
+    |vpiName:integer
+    |vpiSigned:1
+    |vpiRange:
+    \_range: , line:20:31, endln:20:39
+      |vpiParent:
+      \_int_typespec: (integer), line:20:17, endln:20:39
+      |vpiLeftRange:
+      \_constant: , line:20:31, endln:20:32
+        |vpiParent:
+        \_range: , line:20:31, endln:20:39
+        |vpiDecompile:0
+        |vpiSize:32
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:20:36, endln:20:39
+        |vpiParent:
+        \_range: , line:20:31, endln:20:39
+        |vpiDecompile:255
+        |vpiSize:32
+        |UINT:255
+        |vpiConstType:9
+  |vpiTypedef:
+  \_int_typespec: (integer), line:21:17, endln:21:39
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:19:1, endln:22:12
+    |vpiName:integer
+    |vpiSigned:1
+    |vpiRange:
+    \_range: , line:21:31, endln:21:39
+      |vpiParent:
+      \_int_typespec: (integer), line:21:17, endln:21:39
+      |vpiLeftRange:
+      \_constant: , line:21:31, endln:21:32
+        |vpiParent:
+        \_range: , line:21:31, endln:21:39
+        |vpiDecompile:0
+        |vpiSize:32
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:21:36, endln:21:39
+        |vpiParent:
+        \_range: , line:21:31, endln:21:39
+        |vpiDecompile:256
+        |vpiSize:32
+        |UINT:256
+        |vpiConstType:9
   |vpiDefName:work@top
   |vpiLibrary:work
   |vpiNet:
-  \_integer_net: (work@top.o), line:19:9, endln:19:10
+  \_logic_net: (work@top.x), line:20:9, endln:20:10
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:18:1, endln:20:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:19:1, endln:22:12
+    |vpiTypespec:
+    \_ref_typespec: (work@top.x.integer)
+      |vpiParent:
+      \_logic_net: (work@top.x), line:20:9, endln:20:10
+      |vpiName:integer
+      |vpiFullName:work@top.x.integer
+      |vpiActual:
+      \_logic_typespec: (integer), line:20:17, endln:20:39
+    |vpiName:x
+    |vpiFullName:work@top.x
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.o), line:21:9, endln:21:10
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:19:1, endln:22:12
     |vpiTypespec:
     \_ref_typespec: (work@top.o.integer)
       |vpiParent:
-      \_integer_net: (work@top.o), line:19:9, endln:19:10
+      \_logic_net: (work@top.o), line:21:9, endln:21:10
       |vpiName:integer
       |vpiFullName:work@top.o.integer
       |vpiActual:
-      \_int_typespec: (integer)
+      \_logic_typespec: (integer), line:21:17, endln:21:39
     |vpiName:o
     |vpiFullName:work@top.o
+    |vpiNetType:36
   |vpiLanguage:1
   |vhpiLibLogicalNameP:work
   |vpiPort:
-  \_port: (o), line:19:9, endln:19:10
+  \_port: (x), line:20:9, endln:20:10
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:18:1, endln:20:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:19:1, endln:22:12
+    |vpiName:x
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@top.x), line:20:9, endln:20:10
+      |vpiParent:
+      \_port: (x), line:20:9, endln:20:10
+      |vpiName:x
+      |vpiFullName:work@top.x
+      |vpiActual:
+      \_logic_net: (work@top.x), line:20:9, endln:20:10
+    |vpiTypedef:
+    \_ref_typespec: (work@top.x.integer)
+      |vpiParent:
+      \_port: (x), line:20:9, endln:20:10
+      |vpiName:integer
+      |vpiFullName:work@top.x.integer
+      |vpiActual:
+      \_logic_typespec: (integer), line:20:17, endln:20:39
+    |vhpiModeP:1001
+  |vpiPort:
+  \_port: (o), line:21:9, endln:21:10
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:19:1, endln:22:12
     |vpiName:o
     |vpiDirection:2
     |vpiLowConn:
-    \_ref_obj: (work@top.o), line:19:9, endln:19:10
+    \_ref_obj: (work@top.o), line:21:9, endln:21:10
       |vpiParent:
-      \_port: (o), line:19:9, endln:19:10
+      \_port: (o), line:21:9, endln:21:10
       |vpiName:o
       |vpiFullName:work@top.o
       |vpiActual:
-      \_integer_net: (work@top.o), line:19:9, endln:19:10
+      \_logic_net: (work@top.o), line:21:9, endln:21:10
     |vpiTypedef:
     \_ref_typespec: (work@top.o.integer)
       |vpiParent:
-      \_port: (o), line:19:9, endln:19:10
+      \_port: (o), line:21:9, endln:21:10
       |vpiName:integer
       |vpiFullName:work@top.o.integer
       |vpiActual:
-      \_int_typespec: (integer)
+      \_logic_typespec: (integer), line:21:17, endln:21:39
     |vhpiModeP:1002
   |vpiContAssign:
-  \_cont_assign: , line:23:3, endln:23:18
+  \_cont_assign: , line:25:3, endln:25:22
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:18:1, endln:20:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:19:1, endln:22:12
     |vpiRhs:
-    \_func_call: (g), line:23:8, endln:23:17
+    \_operation: , line:25:8, endln:25:21
       |vpiParent:
-      \_cont_assign: , line:23:3, endln:23:18
-      |vpiName:g
-      |vpiFunction:
-      \_function: (work@pb.g), line:15:3, endln:15:69
+      \_cont_assign: , line:25:3, endln:25:22
+      |vpiOpType:24
+      |vpiOperand:
+      \_ref_obj: (work@top.x), line:25:8, endln:25:9
+        |vpiParent:
+        \_operation: , line:25:8, endln:25:21
+        |vpiName:x
+        |vpiFullName:work@top.x
+        |vpiActual:
+        \_logic_net: (work@top.x), line:20:9, endln:20:10
+      |vpiOperand:
+      \_func_call: (g), line:25:12, endln:25:21
+        |vpiParent:
+        \_operation: , line:25:8, endln:25:21
+        |vpiName:g
+        |vpiFunction:
+        \_function: (work@pb.g), line:16:3, endln:16:69
     |vpiLhs:
-    \_ref_obj: (work@top.o), line:23:3, endln:23:4
+    \_ref_obj: (work@top.o), line:25:3, endln:25:4
       |vpiParent:
-      \_cont_assign: , line:23:3, endln:23:18
+      \_cont_assign: , line:25:3, endln:25:22
       |vpiName:o
       |vpiFullName:work@top.o
       |vpiActual:
-      \_integer_net: (work@top.o), line:19:9, endln:19:10
+      \_logic_net: (work@top.o), line:21:9, endln:21:10
   |vpiArchitectureName:rtl
 |vpiTypedef:
 \_int_typespec: (integer)
@@ -731,72 +841,176 @@ design: (top)
   |vpiName:integer
   |vpiSigned:1
 |uhdmtopModules:
-\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:18:1, endln:20:12
+\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:19:1, endln:22:12
   |vpiParent:
   \_design: (top)
   |vpiName:work@top
+  |vpiTypedef:
+  \_int_typespec: (integer), line:20:17, endln:20:39
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:19:1, endln:22:12
+    |vpiName:integer
+    |vpiSigned:1
+    |vpiRange:
+    \_range: , line:20:31, endln:20:39
+      |vpiParent:
+      \_int_typespec: (integer), line:20:17, endln:20:39
+      |vpiLeftRange:
+      \_constant: , line:20:31, endln:20:32
+        |vpiParent:
+        \_range: , line:20:31, endln:20:39
+        |vpiDecompile:0
+        |vpiSize:32
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:20:36, endln:20:39
+        |vpiParent:
+        \_range: , line:20:31, endln:20:39
+        |vpiDecompile:255
+        |vpiSize:32
+        |UINT:255
+        |vpiConstType:9
+  |vpiTypedef:
+  \_int_typespec: (integer), line:21:17, endln:21:39
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:19:1, endln:22:12
+    |vpiName:integer
+    |vpiSigned:1
+    |vpiRange:
+    \_range: , line:21:31, endln:21:39
+      |vpiParent:
+      \_int_typespec: (integer), line:21:17, endln:21:39
+      |vpiLeftRange:
+      \_constant: , line:21:31, endln:21:32
+        |vpiParent:
+        \_range: , line:21:31, endln:21:39
+        |vpiDecompile:0
+        |vpiSize:32
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:21:36, endln:21:39
+        |vpiParent:
+        \_range: , line:21:31, endln:21:39
+        |vpiDecompile:256
+        |vpiSize:32
+        |UINT:256
+        |vpiConstType:9
   |vpiDefName:work@top
   |vpiLibrary:work
   |vpiTop:1
   |vpiNet:
-  \_integer_net: (work@top.o), line:19:9, endln:19:10
+  \_logic_net: (work@top.x), line:20:9, endln:20:10
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:18:1, endln:20:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:19:1, endln:22:12
+    |vpiTypespec:
+    \_ref_typespec: (work@top.x.integer)
+      |vpiParent:
+      \_logic_net: (work@top.x), line:20:9, endln:20:10
+      |vpiName:integer
+      |vpiFullName:work@top.x.integer
+      |vpiActual:
+      \_logic_typespec: (integer), line:20:17, endln:20:39
+    |vpiName:x
+    |vpiFullName:work@top.x
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.o), line:21:9, endln:21:10
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:19:1, endln:22:12
     |vpiTypespec:
     \_ref_typespec: (work@top.o.integer)
       |vpiParent:
-      \_integer_net: (work@top.o), line:19:9, endln:19:10
+      \_logic_net: (work@top.o), line:21:9, endln:21:10
       |vpiName:integer
       |vpiFullName:work@top.o.integer
       |vpiActual:
-      \_int_typespec: (integer)
+      \_logic_typespec: (integer), line:21:17, endln:21:39
     |vpiName:o
     |vpiFullName:work@top.o
+    |vpiNetType:36
   |vpiLanguage:1
   |vhpiLibLogicalNameP:work
   |vpiTopModule:1
   |vpiPort:
-  \_port: (o), line:19:9, endln:19:10
+  \_port: (x), line:20:9, endln:20:10
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:18:1, endln:20:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:19:1, endln:22:12
+    |vpiName:x
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@top.x), line:20:9, endln:20:10
+      |vpiParent:
+      \_port: (x), line:20:9, endln:20:10
+      |vpiName:x
+      |vpiFullName:work@top.x
+      |vpiActual:
+      \_logic_net: (work@top.x), line:20:9, endln:20:10
+    |vpiTypedef:
+    \_ref_typespec: (work@top.x.integer)
+      |vpiParent:
+      \_port: (x), line:20:9, endln:20:10
+      |vpiName:integer
+      |vpiFullName:work@top.x.integer
+      |vpiActual:
+      \_logic_typespec: (integer), line:20:17, endln:20:39
+    |vhpiModeP:1001
+  |vpiPort:
+  \_port: (o), line:21:9, endln:21:10
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:19:1, endln:22:12
     |vpiName:o
     |vpiDirection:2
     |vpiLowConn:
-    \_ref_obj: (work@top.o), line:19:9, endln:19:10
+    \_ref_obj: (work@top.o), line:21:9, endln:21:10
       |vpiParent:
-      \_port: (o), line:19:9, endln:19:10
+      \_port: (o), line:21:9, endln:21:10
       |vpiName:o
       |vpiFullName:work@top.o
       |vpiActual:
-      \_integer_net: (work@top.o), line:19:9, endln:19:10
+      \_logic_net: (work@top.o), line:21:9, endln:21:10
     |vpiTypedef:
     \_ref_typespec: (work@top.o.integer)
       |vpiParent:
-      \_port: (o), line:19:9, endln:19:10
+      \_port: (o), line:21:9, endln:21:10
       |vpiName:integer
       |vpiFullName:work@top.o.integer
       |vpiActual:
-      \_int_typespec: (integer)
+      \_logic_typespec: (integer), line:21:17, endln:21:39
     |vhpiModeP:1002
   |vpiContAssign:
-  \_cont_assign: , line:23:3, endln:23:18
+  \_cont_assign: , line:25:3, endln:25:22
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:18:1, endln:20:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:19:1, endln:22:12
     |vpiRhs:
-    \_func_call: (g), line:23:8, endln:23:17
+    \_operation: , line:25:8, endln:25:21
       |vpiParent:
-      \_cont_assign: , line:23:3, endln:23:18
-      |vpiName:g
-      |vpiFunction:
-      \_function: (work@pb.g), line:15:3, endln:15:69
+      \_cont_assign: , line:25:3, endln:25:22
+      |vpiOpType:24
+      |vpiOperand:
+      \_ref_obj: (work@top.x), line:25:8, endln:25:9
+        |vpiParent:
+        \_operation: , line:25:8, endln:25:21
+        |vpiName:x
+        |vpiFullName:work@top.x
+        |vpiActual:
+        \_logic_net: (work@top.x), line:20:9, endln:20:10
+      |vpiOperand:
+      \_func_call: (g), line:25:12, endln:25:21
+        |vpiParent:
+        \_operation: , line:25:8, endln:25:21
+        |vpiName:g
+        |vpiFunction:
+        \_function: (work@pb.g), line:16:3, endln:16:69
     |vpiLhs:
-    \_ref_obj: (work@top.o), line:23:3, endln:23:4
+    \_ref_obj: (work@top.o), line:25:3, endln:25:4
       |vpiParent:
-      \_cont_assign: , line:23:3, endln:23:18
+      \_cont_assign: , line:25:3, endln:25:22
       |vpiName:o
       |vpiFullName:work@top.o
       |vpiActual:
-      \_integer_net: (work@top.o), line:19:9, endln:19:10
+      \_logic_net: (work@top.o), line:21:9, endln:21:10
   |vpiArchitectureName:rtl
 \_weaklyReferenced:
 \_function: (work@mailbox::new), line:3:5, endln:4:16
@@ -1012,49 +1226,141 @@ design: (top)
   |vpiSigned:1
 \_int_typespec: , line:66:26, endln:66:29
   |vpiSigned:1
-\_function: (work@pa.g), line:8:3, endln:8:61
+\_function: (work@pa.g), line:9:3, endln:9:61
   |vpiParent:
-  \_package: work@pa (work@pa), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:4:1, endln:6:13
+  \_package: work@pa (work@pa), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:5:1, endln:7:13
   |vpiName:g
   |vpiFullName:work@pa.g
   |vpiReturn:
-  \_int_var: (work@pa.g.g), line:8:3, endln:8:28
+  \_int_var: (work@pa.g.g), line:9:3, endln:9:28
   |vpiStmt:
-  \_begin: (work@pa.g), line:8:3, endln:8:61
+  \_begin: (work@pa.g), line:9:3, endln:9:61
     |vpiParent:
-    \_function: (work@pa.g), line:8:3, endln:8:61
+    \_function: (work@pa.g), line:9:3, endln:9:61
     |vpiFullName:work@pa.g
     |vpiStmt:
-    \_return_stmt: , line:8:38, endln:8:47
+    \_return_stmt: , line:9:38, endln:9:47
       |vpiParent:
-      \_begin: (work@pa.g), line:8:3, endln:8:61
+      \_begin: (work@pa.g), line:9:3, endln:9:61
       |vpiCondition:
-      \_constant: , line:15:45, endln:15:54
+      \_constant: , line:16:45, endln:16:54
   |vhpiIsPureP:1
-\_function: (work@pb.g), line:15:3, endln:15:69
+\_function: (work@pb.g), line:16:3, endln:16:69
   |vpiParent:
-  \_package: work@pb (work@pb), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:11:1, endln:13:13
+  \_package: work@pb (work@pb), file:${SURELOG_DIR}/tests/VhdlPackageSameNameCall/pkgs.vhd, line:12:1, endln:14:13
   |vpiName:g
   |vpiFullName:work@pb.g
   |vpiReturn:
-  \_int_var: (work@pb.g.g), line:15:3, endln:15:28
+  \_int_var: (work@pb.g.g), line:16:3, endln:16:28
   |vpiStmt:
-  \_begin: (work@pb.g), line:15:3, endln:15:69
+  \_begin: (work@pb.g), line:16:3, endln:16:69
     |vpiParent:
-    \_function: (work@pb.g), line:15:3, endln:15:69
+    \_function: (work@pb.g), line:16:3, endln:16:69
     |vpiFullName:work@pb.g
     |vpiStmt:
-    \_return_stmt: , line:15:38, endln:15:55
+    \_return_stmt: , line:16:38, endln:16:55
       |vpiParent:
-      \_begin: (work@pb.g), line:15:3, endln:15:69
+      \_begin: (work@pb.g), line:16:3, endln:16:69
       |vpiCondition:
-      \_func_call: (g), line:15:45, endln:15:54
+      \_func_call: (g), line:16:45, endln:16:54
         |vpiParent:
-        \_return_stmt: , line:15:38, endln:15:55
+        \_return_stmt: , line:16:38, endln:16:55
         |vpiName:g
         |vpiFunction:
-        \_function: (work@pa.g), line:8:3, endln:8:61
+        \_function: (work@pa.g), line:9:3, endln:9:61
   |vhpiIsPureP:1
+\_logic_typespec: (integer), line:20:17, endln:20:39
+  |vpiName:integer
+  |vpiVector:1
+  |vpiRange:
+  \_range: , line:20:17, endln:20:39
+    |vpiParent:
+    \_logic_typespec: (integer), line:20:17, endln:20:39
+    |vpiLeftRange:
+    \_constant: , line:20:17, endln:20:39
+      |vpiParent:
+      \_range: , line:20:17, endln:20:39
+      |vpiDecompile:7
+      |vpiSize:32
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:20:17, endln:20:39
+      |vpiParent:
+      \_range: , line:20:17, endln:20:39
+      |vpiDecompile:0
+      |vpiSize:32
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: (integer), line:21:17, endln:21:39
+  |vpiName:integer
+  |vpiVector:1
+  |vpiRange:
+  \_range: , line:21:17, endln:21:39
+    |vpiParent:
+    \_logic_typespec: (integer), line:21:17, endln:21:39
+    |vpiLeftRange:
+    \_constant: , line:21:17, endln:21:39
+      |vpiParent:
+      \_range: , line:21:17, endln:21:39
+      |vpiDecompile:8
+      |vpiSize:32
+      |UINT:8
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:21:17, endln:21:39
+      |vpiParent:
+      \_range: , line:21:17, endln:21:39
+      |vpiDecompile:0
+      |vpiSize:32
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: (integer), line:20:17, endln:20:39
+  |vpiName:integer
+  |vpiVector:1
+  |vpiRange:
+  \_range: , line:20:17, endln:20:39
+    |vpiParent:
+    \_logic_typespec: (integer), line:20:17, endln:20:39
+    |vpiLeftRange:
+    \_constant: , line:20:17, endln:20:39
+      |vpiParent:
+      \_range: , line:20:17, endln:20:39
+      |vpiDecompile:7
+      |vpiSize:32
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:20:17, endln:20:39
+      |vpiParent:
+      \_range: , line:20:17, endln:20:39
+      |vpiDecompile:0
+      |vpiSize:32
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: (integer), line:21:17, endln:21:39
+  |vpiName:integer
+  |vpiVector:1
+  |vpiRange:
+  \_range: , line:21:17, endln:21:39
+    |vpiParent:
+    \_logic_typespec: (integer), line:21:17, endln:21:39
+    |vpiLeftRange:
+    \_constant: , line:21:17, endln:21:39
+      |vpiParent:
+      \_range: , line:21:17, endln:21:39
+      |vpiDecompile:8
+      |vpiSize:32
+      |UINT:8
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:21:17, endln:21:39
+      |vpiParent:
+      \_range: , line:21:17, endln:21:39
+      |vpiDecompile:0
+      |vpiSize:32
+      |UINT:0
+      |vpiConstType:9
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0

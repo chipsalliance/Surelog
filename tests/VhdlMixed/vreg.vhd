@@ -19,5 +19,6 @@ begin
       q <= d;
     end if;
   end process;
-  z <= RESET_VAL;
+  -- The MSB, through the package constant (RESET_VAL is '0').
+  z <= d(W - 1) xor RESET_VAL;
 end architecture;
