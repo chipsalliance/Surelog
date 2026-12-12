@@ -12825,13 +12825,13 @@ class VhdlUhdmBuilder::Impl {
       }
       return w;
     }
-    if (auto as = st->assertion_statement()) return buildAssertion(as->assertion(), sc);
+    if (auto as = st->assertion_statement())
+      return buildAssertion(as->assertion(), sc);
     if (auto rp = st->report_statement()) {
       // report m [severity s];  (LRM 10.4) of severity note by default.
-      return severityCall(rp->expression(0),
-                          rp->expression().size() > 1 ? rp->expression(1)
-                                                      : nullptr,
-                          0, rp, sc);
+      return severityCall(
+          rp->expression(0),
+          rp->expression().size() > 1 ? rp->expression(1) : nullptr, 0, rp, sc);
     }
     if (auto pc = st->procedure_call_statement()) return buildProcCall(pc, sc);
     if (auto sb = st->sequential_block_statement()) {
@@ -12947,8 +12947,8 @@ class VhdlUhdmBuilder::Impl {
   immediate_assert* buildConcurrentAssertion(
       VP::Concurrent_assertion_statementContext* as, VScope& sc) {
     immediate_assert* a = loc(s.MakeImmediate_assert(), as);
-    expr* c = buildExpr(as->psl_clocked_property()->psl_property()->expression(),
-                        sc);
+    expr* c =
+        buildExpr(as->psl_clocked_property()->psl_property()->expression(), sc);
     c->VpiParent(a);
     a->Expr(c);
     VP::ExpressionContext* msg = nullptr;
@@ -12993,8 +12993,8 @@ class VhdlUhdmBuilder::Impl {
     int level = dflt;
     if (sev) {
       Val v;
-      level = valExpr(sev, sc, nullptr, v) && v.kind == Val::Int &&
-                      v.i >= 0 && v.i <= 3
+      level = valExpr(sev, sc, nullptr, v) && v.kind == Val::Int && v.i >= 0 &&
+                      v.i <= 3
                   ? (int)v.i
                   : 2;
     }
@@ -19283,9 +19283,8 @@ class VhdlUhdmBuilder::Impl {
     m_elab = false;
     for (const std::string& key : m_entityOrder) {
       EntityInfo& e = m_entities[key];
-      module_inst* m =
-          buildModule(e, e.archs.empty() ? nullptr : &e.archs.back(), nullptr,
-                      key, key);
+      module_inst* m = buildModule(
+          e, e.archs.empty() ? nullptr : &e.archs.back(), nullptr, key, key);
       m->VpiParent(d);
       d->AllModules()->push_back(m);
     }
@@ -19385,9 +19384,8 @@ class VhdlUhdmBuilder::Impl {
                       "\" is unconstrained and has no default value"));
         m_quietUndecidable++;
       }
-      module_inst* m =
-          buildModule(e, e.archs.empty() ? nullptr : &e.archs.back(), nullptr,
-                      key, key);
+      module_inst* m = buildModule(
+          e, e.archs.empty() ? nullptr : &e.archs.back(), nullptr, key, key);
       if (illegalTop) m_quietUndecidable--;
       m->VpiTop(true);
       m->VpiTopModule(true);
