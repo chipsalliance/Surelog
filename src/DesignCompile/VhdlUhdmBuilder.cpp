@@ -3700,8 +3700,8 @@ class VhdlUhdmBuilder::Impl {
   // Whether its declaration of `op` is the one visible (std_logic_unsigned
   // also visible makes the operator ambiguous: left as it is).
   static bool synopsysSigned(const std::string& op, const VScope& sc) {
-    static const std::set<std::string> kOps = {
-        "+", "-", "*", "abs", "<", "<=", ">", ">=", "=", "/="};
+    static const std::set<std::string> kOps = {"+",  "-", "*",  "abs", "<",
+                                               "<=", ">", ">=", "=",   "/="};
     if (kOps.count(op) == 0) return false;
     bool found = false;
     for (const VScope* p = &sc; p; p = p->parent)
