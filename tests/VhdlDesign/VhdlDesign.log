@@ -18,7 +18,7 @@ array_var                                            213
 assignment                                          1148
 attribute_name                                      1481
 begin                                               2241
-bit_select                                           468
+bit_select                                           478
 bit_typespec                                          42
 bit_var                                              303
 break_stmt                                             4
@@ -28,8 +28,8 @@ case_stmt                                             28
 class_defn                                             8
 class_typespec                                         4
 class_var                                              3
-constant                                            4214
-cont_assign                                           10
+constant                                            4224
+cont_assign                                           12
 design                                                 1
 enum_const                                            26
 enum_net                                               3
@@ -37,7 +37,7 @@ enum_typespec                                          6
 enum_var                                               1
 event_control                                          3
 for_stmt                                             102
-func_call                                            950
+func_call                                            956
 function                                             811
 gen_scope                                              8
 gen_scope_array                                        8
@@ -48,23 +48,23 @@ immediate_assert                                     248
 int_typespec                                          16
 int_var                                              172
 io_decl                                             1639
-logic_net                                             33
-logic_typespec                                       393
+logic_net                                             43
+logic_typespec                                       399
 logic_var                                            592
 module_inst                                            5
 null_stmt                                              5
-operation                                           4524
+operation                                           4540
 package                                                5
 param_assign                                         460
 parameter                                            460
 part_select                                          128
-port                                                  38
-range                                                598
+port                                                  50
+range                                                604
 real_typespec                                          1
 real_var                                             100
 ref_module                                             2
-ref_obj                                             8140
-ref_typespec                                        4800
+ref_obj                                             8180
+ref_typespec                                        4830
 return_stmt                                         1514
 string_typespec                                      105
 struct_net                                             2
@@ -87,7 +87,7 @@ array_var                                            213
 assignment                                          1816
 attribute_name                                      2359
 begin                                               3244
-bit_select                                           815
+bit_select                                           825
 bit_typespec                                          42
 bit_var                                              324
 break_stmt                                             6
@@ -97,8 +97,8 @@ case_stmt                                             49
 class_defn                                             8
 class_typespec                                         4
 class_var                                              3
-constant                                            4215
-cont_assign                                           10
+constant                                            4225
+cont_assign                                           12
 design                                                 1
 enum_const                                            31
 enum_net                                               3
@@ -106,7 +106,7 @@ enum_typespec                                          7
 enum_var                                               1
 event_control                                          3
 for_stmt                                             185
-func_call                                           1393
+func_call                                           1399
 function                                            1139
 gen_scope                                              8
 gen_scope_array                                        8
@@ -117,23 +117,23 @@ immediate_assert                                     368
 int_typespec                                          16
 int_var                                              273
 io_decl                                             2322
-logic_net                                             33
-logic_typespec                                       393
+logic_net                                             43
+logic_typespec                                       399
 logic_var                                            870
 module_inst                                            5
 null_stmt                                              7
-operation                                           6137
+operation                                           6153
 package                                                5
 param_assign                                         741
 parameter                                           1022
 part_select                                          198
-port                                                  38
-range                                                651
+port                                                  50
+range                                                657
 real_typespec                                          1
 real_var                                             100
 ref_module                                             2
-ref_obj                                            11675
-ref_typespec                                        6658
+ref_obj                                            11715
+ref_typespec                                        6688
 return_stmt                                         2125
 string_typespec                                      105
 struct_net                                             2
@@ -129072,18 +129072,18 @@ design: (top)
       \_logic_net: (work@counter.par), line:14:9, endln:14:12
   |vpiArchitectureName:rtl
 |uhdmallModules:
-\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
   |vpiParent:
   \_design: (top)
   |vpiName:work@top
   |vpiParameter:
-  \_parameter: (work@top.n), line:9:12, endln:9:13
+  \_parameter: (work@top.n), line:13:12, endln:13:13
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiTypespec:
     \_ref_typespec: (work@top.n.natural)
       |vpiParent:
-      \_parameter: (work@top.n), line:9:12, endln:9:13
+      \_parameter: (work@top.n), line:13:12, endln:13:13
       |vpiName:natural
       |vpiFullName:work@top.n.natural
       |vpiActual:
@@ -129091,13 +129091,13 @@ design: (top)
     |vpiName:n
     |vpiFullName:work@top.n
   |vpiParameter:
-  \_parameter: (work@top.mode), line:9:30, endln:9:34
+  \_parameter: (work@top.mode), line:13:30, endln:13:34
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiTypespec:
     \_ref_typespec: (work@top.mode.natural)
       |vpiParent:
-      \_parameter: (work@top.mode), line:9:30, endln:9:34
+      \_parameter: (work@top.mode), line:13:30, endln:13:34
       |vpiName:natural
       |vpiFullName:work@top.mode.natural
       |vpiActual:
@@ -129105,81 +129105,159 @@ design: (top)
     |vpiName:mode
     |vpiFullName:work@top.mode
   |vpiParamAssign:
-  \_param_assign: , line:9:12, endln:9:13
+  \_param_assign: , line:13:12, endln:13:13
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiRhs:
-    \_constant: , line:9:27, endln:9:28
+    \_constant: , line:13:27, endln:13:28
       |vpiParent:
-      \_param_assign: , line:9:12, endln:9:13
+      \_param_assign: , line:13:12, endln:13:13
       |vpiDecompile:2
       |vpiSize:32
       |UINT:2
       |vpiConstType:9
     |vpiLhs:
-    \_parameter: (work@top.n), line:9:12, endln:9:13
+    \_parameter: (work@top.n), line:13:12, endln:13:13
   |vpiParamAssign:
-  \_param_assign: , line:9:30, endln:9:34
+  \_param_assign: , line:13:30, endln:13:34
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiRhs:
-    \_constant: , line:9:48, endln:9:49
+    \_constant: , line:13:48, endln:13:49
       |vpiParent:
-      \_param_assign: , line:9:30, endln:9:34
+      \_param_assign: , line:13:30, endln:13:34
       |vpiDecompile:1
       |vpiSize:32
       |UINT:1
       |vpiConstType:9
     |vpiLhs:
-    \_parameter: (work@top.mode), line:9:30, endln:9:34
+    \_parameter: (work@top.mode), line:13:30, endln:13:34
   |vpiTypedef:
-  \_logic_typespec: (std_logic_vector), line:11:24, endln:11:60
+  \_logic_typespec: (std_logic_vector), line:15:24, endln:15:56
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiName:std_logic_vector
     |vpiVector:1
     |vpiRange:
-    \_range: , line:11:41, endln:11:59
+    \_range: , line:15:41, endln:15:55
       |vpiParent:
-      \_logic_typespec: (std_logic_vector), line:11:24, endln:11:60
+      \_logic_typespec: (std_logic_vector), line:15:24, endln:15:56
       |vpiLeftRange:
-      \_constant: , line:11:41, endln:11:50
+      \_constant: , line:15:41, endln:15:46
         |vpiParent:
-        \_range: , line:11:41, endln:11:59
-        |vpiDecompile:15
-        |vpiSize:32
-        |UINT:15
-        |vpiConstType:9
-      |vpiRightRange:
-      \_constant: , line:11:58, endln:11:59
-        |vpiParent:
-        \_range: , line:11:41, endln:11:59
-        |vpiDecompile:0
-        |vpiSize:32
-        |UINT:0
-        |vpiConstType:9
-  |vpiTypedef:
-  \_logic_typespec: (std_logic_vector), line:12:24, endln:12:56
-    |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
-    |vpiName:std_logic_vector
-    |vpiVector:1
-    |vpiRange:
-    \_range: , line:12:41, endln:12:55
-      |vpiParent:
-      \_logic_typespec: (std_logic_vector), line:12:24, endln:12:56
-      |vpiLeftRange:
-      \_constant: , line:12:41, endln:12:46
-        |vpiParent:
-        \_range: , line:12:41, endln:12:55
+        \_range: , line:15:41, endln:15:55
         |vpiDecompile:1
         |vpiSize:32
         |UINT:1
         |vpiConstType:9
       |vpiRightRange:
-      \_constant: , line:12:54, endln:12:55
+      \_constant: , line:15:54, endln:15:55
         |vpiParent:
-        \_range: , line:12:41, endln:12:55
+        \_range: , line:15:41, endln:15:55
+        |vpiDecompile:0
+        |vpiSize:32
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_logic_typespec: (std_logic_vector), line:17:24, endln:17:52
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiName:std_logic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:17:41, endln:17:51
+      |vpiParent:
+      \_logic_typespec: (std_logic_vector), line:17:24, endln:17:52
+      |vpiLeftRange:
+      \_constant: , line:17:41, endln:17:42
+        |vpiParent:
+        \_range: , line:17:41, endln:17:51
+        |vpiDecompile:1
+        |vpiSize:32
+        |UINT:1
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:17:50, endln:17:51
+        |vpiParent:
+        \_range: , line:17:41, endln:17:51
+        |vpiDecompile:0
+        |vpiSize:32
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_logic_typespec: (std_logic_vector), line:18:24, endln:18:60
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiName:std_logic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:18:41, endln:18:59
+      |vpiParent:
+      \_logic_typespec: (std_logic_vector), line:18:24, endln:18:60
+      |vpiLeftRange:
+      \_constant: , line:18:41, endln:18:50
+        |vpiParent:
+        \_range: , line:18:41, endln:18:59
+        |vpiDecompile:15
+        |vpiSize:32
+        |UINT:15
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:18:58, endln:18:59
+        |vpiParent:
+        \_range: , line:18:41, endln:18:59
+        |vpiDecompile:0
+        |vpiSize:32
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_logic_typespec: (std_logic_vector), line:19:24, endln:19:56
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiName:std_logic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:19:41, endln:19:55
+      |vpiParent:
+      \_logic_typespec: (std_logic_vector), line:19:24, endln:19:56
+      |vpiLeftRange:
+      \_constant: , line:19:41, endln:19:46
+        |vpiParent:
+        \_range: , line:19:41, endln:19:55
+        |vpiDecompile:1
+        |vpiSize:32
+        |UINT:1
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:19:54, endln:19:55
+        |vpiParent:
+        \_range: , line:19:41, endln:19:55
+        |vpiDecompile:0
+        |vpiSize:32
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_logic_typespec: (std_logic_vector), line:20:24, endln:20:56
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiName:std_logic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:20:41, endln:20:55
+      |vpiParent:
+      \_logic_typespec: (std_logic_vector), line:20:24, endln:20:56
+      |vpiLeftRange:
+      \_constant: , line:20:41, endln:20:46
+        |vpiParent:
+        \_range: , line:20:41, endln:20:55
+        |vpiDecompile:1
+        |vpiSize:32
+        |UINT:1
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:20:54, endln:20:55
+        |vpiParent:
+        \_range: , line:20:41, endln:20:55
         |vpiDecompile:0
         |vpiSize:32
         |UINT:0
@@ -129187,13 +129265,13 @@ design: (top)
   |vpiDefName:work@top
   |vpiLibrary:work
   |vpiNet:
-  \_logic_net: (work@top.clk), line:10:9, endln:10:12
+  \_logic_net: (work@top.clk), line:14:9, endln:14:12
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiTypespec:
     \_ref_typespec: (work@top.clk.std_logic)
       |vpiParent:
-      \_logic_net: (work@top.clk), line:10:9, endln:10:12
+      \_logic_net: (work@top.clk), line:14:9, endln:14:12
       |vpiName:std_logic
       |vpiFullName:work@top.clk.std_logic
       |vpiActual:
@@ -129202,13 +129280,13 @@ design: (top)
     |vpiFullName:work@top.clk
     |vpiNetType:36
   |vpiNet:
-  \_logic_net: (work@top.rst), line:10:14, endln:10:17
+  \_logic_net: (work@top.rst), line:14:14, endln:14:17
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiTypespec:
     \_ref_typespec: (work@top.rst.std_logic)
       |vpiParent:
-      \_logic_net: (work@top.rst), line:10:14, endln:10:17
+      \_logic_net: (work@top.rst), line:14:14, endln:14:17
       |vpiName:std_logic
       |vpiFullName:work@top.rst.std_logic
       |vpiActual:
@@ -129217,43 +129295,103 @@ design: (top)
     |vpiFullName:work@top.rst
     |vpiNetType:36
   |vpiNet:
-  \_logic_net: (work@top.o), line:11:9, endln:11:10
+  \_logic_net: (work@top.en), line:15:9, endln:15:11
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiTypespec:
+    \_ref_typespec: (work@top.en.std_logic_vector)
+      |vpiParent:
+      \_logic_net: (work@top.en), line:15:9, endln:15:11
+      |vpiName:std_logic_vector
+      |vpiFullName:work@top.en.std_logic_vector
+      |vpiActual:
+      \_logic_typespec: (std_logic_vector), line:15:24, endln:15:56
+    |vpiName:en
+    |vpiFullName:work@top.en
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.din), line:16:9, endln:16:12
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiTypespec:
+    \_ref_typespec: (work@top.din.byte_t)
+      |vpiParent:
+      \_logic_net: (work@top.din), line:16:9, endln:16:12
+      |vpiName:byte_t
+      |vpiFullName:work@top.din.byte_t
+      |vpiActual:
+      \_logic_typespec: (byte_t), line:8:3, endln:8:50
+    |vpiName:din
+    |vpiFullName:work@top.din
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.sel), line:17:9, endln:17:12
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiTypespec:
+    \_ref_typespec: (work@top.sel.std_logic_vector)
+      |vpiParent:
+      \_logic_net: (work@top.sel), line:17:9, endln:17:12
+      |vpiName:std_logic_vector
+      |vpiFullName:work@top.sel.std_logic_vector
+      |vpiActual:
+      \_logic_typespec: (std_logic_vector), line:17:24, endln:17:52
+    |vpiName:sel
+    |vpiFullName:work@top.sel
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.o), line:18:9, endln:18:10
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiTypespec:
     \_ref_typespec: (work@top.o.std_logic_vector)
       |vpiParent:
-      \_logic_net: (work@top.o), line:11:9, endln:11:10
+      \_logic_net: (work@top.o), line:18:9, endln:18:10
       |vpiName:std_logic_vector
       |vpiFullName:work@top.o.std_logic_vector
       |vpiActual:
-      \_logic_typespec: (std_logic_vector), line:11:24, endln:11:60
+      \_logic_typespec: (std_logic_vector), line:18:24, endln:18:60
     |vpiName:o
     |vpiFullName:work@top.o
     |vpiNetType:36
   |vpiNet:
-  \_logic_net: (work@top.b), line:12:9, endln:12:10
+  \_logic_net: (work@top.b), line:19:9, endln:19:10
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiTypespec:
     \_ref_typespec: (work@top.b.std_logic_vector)
       |vpiParent:
-      \_logic_net: (work@top.b), line:12:9, endln:12:10
+      \_logic_net: (work@top.b), line:19:9, endln:19:10
       |vpiName:std_logic_vector
       |vpiFullName:work@top.b.std_logic_vector
       |vpiActual:
-      \_logic_typespec: (std_logic_vector), line:12:24, endln:12:56
+      \_logic_typespec: (std_logic_vector), line:19:24, endln:19:56
     |vpiName:b
     |vpiFullName:work@top.b
     |vpiNetType:36
   |vpiNet:
-  \_logic_net: (work@top.sum), line:13:9, endln:13:12
+  \_logic_net: (work@top.p), line:20:9, endln:20:10
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiTypespec:
+    \_ref_typespec: (work@top.p.std_logic_vector)
+      |vpiParent:
+      \_logic_net: (work@top.p), line:20:9, endln:20:10
+      |vpiName:std_logic_vector
+      |vpiFullName:work@top.p.std_logic_vector
+      |vpiActual:
+      \_logic_typespec: (std_logic_vector), line:20:24, endln:20:56
+    |vpiName:p
+    |vpiFullName:work@top.p
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.sum), line:21:9, endln:21:12
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiTypespec:
     \_ref_typespec: (work@top.sum.byte_t)
       |vpiParent:
-      \_logic_net: (work@top.sum), line:13:9, endln:13:12
+      \_logic_net: (work@top.sum), line:21:9, endln:21:12
       |vpiName:byte_t
       |vpiFullName:work@top.sum.byte_t
       |vpiActual:
@@ -129262,13 +129400,28 @@ design: (top)
     |vpiFullName:work@top.sum
     |vpiNetType:36
   |vpiNet:
-  \_struct_net: (work@top.pair), line:23:10, endln:23:14
+  \_logic_net: (work@top.m), line:22:9, endln:22:10
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiTypespec:
+    \_ref_typespec: (work@top.m.byte_t)
+      |vpiParent:
+      \_logic_net: (work@top.m), line:22:9, endln:22:10
+      |vpiName:byte_t
+      |vpiFullName:work@top.m.byte_t
+      |vpiActual:
+      \_logic_typespec: (byte_t), line:8:3, endln:8:50
+    |vpiName:m
+    |vpiFullName:work@top.m
+    |vpiNetType:36
+  |vpiNet:
+  \_struct_net: (work@top.pair), line:32:10, endln:32:14
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiTypespec:
     \_ref_typespec: (work@top.pair.pair_t)
       |vpiParent:
-      \_struct_net: (work@top.pair), line:23:10, endln:23:14
+      \_struct_net: (work@top.pair), line:32:10, endln:32:14
       |vpiName:pair_t
       |vpiFullName:work@top.pair.pair_t
       |vpiActual:
@@ -129276,13 +129429,13 @@ design: (top)
     |vpiName:pair
     |vpiFullName:work@top.pair
   |vpiArrayNet:
-  \_array_net: (work@top.mem), line:24:10, endln:24:13
+  \_array_net: (work@top.mem), line:33:10, endln:33:13
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiTypespec:
     \_ref_typespec: (work@top.mem.mem_t)
       |vpiParent:
-      \_array_net: (work@top.mem), line:24:10, endln:24:13
+      \_array_net: (work@top.mem), line:33:10, endln:33:13
       |vpiName:mem_t
       |vpiFullName:work@top.mem.mem_t
       |vpiActual:
@@ -129292,13 +129445,13 @@ design: (top)
     |vpiRange:
     \_range: , line:13:24, endln:13:38
     |vpiNet:
-    \_logic_net: (work@top.mem), line:24:10, endln:24:13
+    \_logic_net: (work@top.mem), line:33:10, endln:33:13
       |vpiParent:
-      \_array_net: (work@top.mem), line:24:10, endln:24:13
+      \_array_net: (work@top.mem), line:33:10, endln:33:13
       |vpiTypespec:
       \_ref_typespec: (work@top.mem.mem.byte_t)
         |vpiParent:
-        \_logic_net: (work@top.mem), line:24:10, endln:24:13
+        \_logic_net: (work@top.mem), line:33:10, endln:33:13
         |vpiName:byte_t
         |vpiFullName:work@top.mem.mem.byte_t
         |vpiActual:
@@ -129308,137 +129461,252 @@ design: (top)
   |vpiLanguage:1
   |vhpiLibLogicalNameP:work
   |vpiPort:
-  \_port: (clk), line:10:9, endln:10:12
+  \_port: (clk), line:14:9, endln:14:12
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiName:clk
     |vpiDirection:1
     |vpiLowConn:
-    \_ref_obj: (work@top.clk), line:10:9, endln:10:12
+    \_ref_obj: (work@top.clk), line:14:9, endln:14:12
       |vpiParent:
-      \_port: (clk), line:10:9, endln:10:12
+      \_port: (clk), line:14:9, endln:14:12
       |vpiName:clk
       |vpiFullName:work@top.clk
       |vpiActual:
-      \_logic_net: (work@top.clk), line:10:9, endln:10:12
+      \_logic_net: (work@top.clk), line:14:9, endln:14:12
     |vpiTypedef:
     \_ref_typespec: (work@top.clk.std_logic)
       |vpiParent:
-      \_port: (clk), line:10:9, endln:10:12
+      \_port: (clk), line:14:9, endln:14:12
       |vpiName:std_logic
       |vpiFullName:work@top.clk.std_logic
       |vpiActual:
       \_logic_typespec: (std_logic)
     |vhpiModeP:1001
   |vpiPort:
-  \_port: (rst), line:10:14, endln:10:17
+  \_port: (rst), line:14:14, endln:14:17
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiName:rst
     |vpiDirection:1
     |vpiLowConn:
-    \_ref_obj: (work@top.rst), line:10:14, endln:10:17
+    \_ref_obj: (work@top.rst), line:14:14, endln:14:17
       |vpiParent:
-      \_port: (rst), line:10:14, endln:10:17
+      \_port: (rst), line:14:14, endln:14:17
       |vpiName:rst
       |vpiFullName:work@top.rst
       |vpiActual:
-      \_logic_net: (work@top.rst), line:10:14, endln:10:17
+      \_logic_net: (work@top.rst), line:14:14, endln:14:17
     |vpiTypedef:
     \_ref_typespec: (work@top.rst.std_logic)
       |vpiParent:
-      \_port: (rst), line:10:14, endln:10:17
+      \_port: (rst), line:14:14, endln:14:17
       |vpiName:std_logic
       |vpiFullName:work@top.rst.std_logic
       |vpiActual:
       \_logic_typespec: (std_logic)
     |vhpiModeP:1001
   |vpiPort:
-  \_port: (o), line:11:9, endln:11:10
+  \_port: (en), line:15:9, endln:15:11
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiName:en
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@top.en), line:15:9, endln:15:11
+      |vpiParent:
+      \_port: (en), line:15:9, endln:15:11
+      |vpiName:en
+      |vpiFullName:work@top.en
+      |vpiActual:
+      \_logic_net: (work@top.en), line:15:9, endln:15:11
+    |vpiTypedef:
+    \_ref_typespec: (work@top.en.std_logic_vector)
+      |vpiParent:
+      \_port: (en), line:15:9, endln:15:11
+      |vpiName:std_logic_vector
+      |vpiFullName:work@top.en.std_logic_vector
+      |vpiActual:
+      \_logic_typespec: (std_logic_vector), line:15:24, endln:15:56
+    |vhpiModeP:1001
+  |vpiPort:
+  \_port: (din), line:16:9, endln:16:12
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiName:din
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@top.din), line:16:9, endln:16:12
+      |vpiParent:
+      \_port: (din), line:16:9, endln:16:12
+      |vpiName:din
+      |vpiFullName:work@top.din
+      |vpiActual:
+      \_logic_net: (work@top.din), line:16:9, endln:16:12
+    |vpiTypedef:
+    \_ref_typespec: (work@top.din.byte_t)
+      |vpiParent:
+      \_port: (din), line:16:9, endln:16:12
+      |vpiName:byte_t
+      |vpiFullName:work@top.din.byte_t
+      |vpiActual:
+      \_logic_typespec: (byte_t), line:8:3, endln:8:50
+    |vhpiModeP:1001
+  |vpiPort:
+  \_port: (sel), line:17:9, endln:17:12
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiName:sel
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@top.sel), line:17:9, endln:17:12
+      |vpiParent:
+      \_port: (sel), line:17:9, endln:17:12
+      |vpiName:sel
+      |vpiFullName:work@top.sel
+      |vpiActual:
+      \_logic_net: (work@top.sel), line:17:9, endln:17:12
+    |vpiTypedef:
+    \_ref_typespec: (work@top.sel.std_logic_vector)
+      |vpiParent:
+      \_port: (sel), line:17:9, endln:17:12
+      |vpiName:std_logic_vector
+      |vpiFullName:work@top.sel.std_logic_vector
+      |vpiActual:
+      \_logic_typespec: (std_logic_vector), line:17:24, endln:17:52
+    |vhpiModeP:1001
+  |vpiPort:
+  \_port: (o), line:18:9, endln:18:10
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiName:o
     |vpiDirection:2
     |vpiLowConn:
-    \_ref_obj: (work@top.o), line:11:9, endln:11:10
+    \_ref_obj: (work@top.o), line:18:9, endln:18:10
       |vpiParent:
-      \_port: (o), line:11:9, endln:11:10
+      \_port: (o), line:18:9, endln:18:10
       |vpiName:o
       |vpiFullName:work@top.o
       |vpiActual:
-      \_logic_net: (work@top.o), line:11:9, endln:11:10
+      \_logic_net: (work@top.o), line:18:9, endln:18:10
     |vpiTypedef:
     \_ref_typespec: (work@top.o.std_logic_vector)
       |vpiParent:
-      \_port: (o), line:11:9, endln:11:10
+      \_port: (o), line:18:9, endln:18:10
       |vpiName:std_logic_vector
       |vpiFullName:work@top.o.std_logic_vector
       |vpiActual:
-      \_logic_typespec: (std_logic_vector), line:11:24, endln:11:60
+      \_logic_typespec: (std_logic_vector), line:18:24, endln:18:60
     |vhpiModeP:1002
   |vpiPort:
-  \_port: (b), line:12:9, endln:12:10
+  \_port: (b), line:19:9, endln:19:10
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiName:b
     |vpiDirection:2
     |vpiLowConn:
-    \_ref_obj: (work@top.b), line:12:9, endln:12:10
+    \_ref_obj: (work@top.b), line:19:9, endln:19:10
       |vpiParent:
-      \_port: (b), line:12:9, endln:12:10
+      \_port: (b), line:19:9, endln:19:10
       |vpiName:b
       |vpiFullName:work@top.b
       |vpiActual:
-      \_logic_net: (work@top.b), line:12:9, endln:12:10
+      \_logic_net: (work@top.b), line:19:9, endln:19:10
     |vpiTypedef:
     \_ref_typespec: (work@top.b.std_logic_vector)
       |vpiParent:
-      \_port: (b), line:12:9, endln:12:10
+      \_port: (b), line:19:9, endln:19:10
       |vpiName:std_logic_vector
       |vpiFullName:work@top.b.std_logic_vector
       |vpiActual:
-      \_logic_typespec: (std_logic_vector), line:12:24, endln:12:56
+      \_logic_typespec: (std_logic_vector), line:19:24, endln:19:56
     |vhpiModeP:1002
   |vpiPort:
-  \_port: (sum), line:13:9, endln:13:12
+  \_port: (p), line:20:9, endln:20:10
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiName:p
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.p), line:20:9, endln:20:10
+      |vpiParent:
+      \_port: (p), line:20:9, endln:20:10
+      |vpiName:p
+      |vpiFullName:work@top.p
+      |vpiActual:
+      \_logic_net: (work@top.p), line:20:9, endln:20:10
+    |vpiTypedef:
+    \_ref_typespec: (work@top.p.std_logic_vector)
+      |vpiParent:
+      \_port: (p), line:20:9, endln:20:10
+      |vpiName:std_logic_vector
+      |vpiFullName:work@top.p.std_logic_vector
+      |vpiActual:
+      \_logic_typespec: (std_logic_vector), line:20:24, endln:20:56
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (sum), line:21:9, endln:21:12
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiName:sum
     |vpiDirection:2
     |vpiLowConn:
-    \_ref_obj: (work@top.sum), line:13:9, endln:13:12
+    \_ref_obj: (work@top.sum), line:21:9, endln:21:12
       |vpiParent:
-      \_port: (sum), line:13:9, endln:13:12
+      \_port: (sum), line:21:9, endln:21:12
       |vpiName:sum
       |vpiFullName:work@top.sum
       |vpiActual:
-      \_logic_net: (work@top.sum), line:13:9, endln:13:12
+      \_logic_net: (work@top.sum), line:21:9, endln:21:12
     |vpiTypedef:
     \_ref_typespec: (work@top.sum.byte_t)
       |vpiParent:
-      \_port: (sum), line:13:9, endln:13:12
+      \_port: (sum), line:21:9, endln:21:12
       |vpiName:byte_t
       |vpiFullName:work@top.sum.byte_t
       |vpiActual:
       \_logic_typespec: (byte_t), line:8:3, endln:8:50
     |vhpiModeP:1002
-  |vpiProcess:
-  \_always: , line:46:10, endln:55:15
+  |vpiPort:
+  \_port: (m), line:22:9, endln:22:10
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
-    |vpiStmt:
-    \_begin: (work@top), line:46:10, endln:55:15
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiName:m
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.m), line:22:9, endln:22:10
       |vpiParent:
-      \_always: , line:46:10, endln:55:15
+      \_port: (m), line:22:9, endln:22:10
+      |vpiName:m
+      |vpiFullName:work@top.m
+      |vpiActual:
+      \_logic_net: (work@top.m), line:22:9, endln:22:10
+    |vpiTypedef:
+    \_ref_typespec: (work@top.m.byte_t)
+      |vpiParent:
+      \_port: (m), line:22:9, endln:22:10
+      |vpiName:byte_t
+      |vpiFullName:work@top.m.byte_t
+      |vpiActual:
+      \_logic_typespec: (byte_t), line:8:3, endln:8:50
+    |vhpiModeP:1002
+  |vpiProcess:
+  \_always: , line:55:10, endln:65:15
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiStmt:
+    \_begin: (work@top), line:55:10, endln:65:15
+      |vpiParent:
+      \_always: , line:55:10, endln:65:15
       |vpiFullName:work@top
       |vpiVariables:
-      \_int_var: (work@top.acc), line:47:14, endln:47:17
+      \_int_var: (work@top.acc), line:56:14, endln:56:17
         |vpiParent:
-        \_begin: (work@top), line:46:10, endln:55:15
+        \_begin: (work@top), line:55:10, endln:65:15
         |vpiTypespec:
         \_ref_typespec: (work@top.acc.integer)
           |vpiParent:
-          \_int_var: (work@top.acc), line:47:14, endln:47:17
+          \_int_var: (work@top.acc), line:56:14, endln:56:17
           |vpiName:integer
           |vpiFullName:work@top.acc.integer
           |vpiActual:
@@ -129446,195 +129714,236 @@ design: (top)
         |vpiName:acc
         |vpiFullName:work@top.acc
       |vpiStmt:
-      \_assignment: , line:49:5, endln:49:14
+      \_assignment: , line:58:5, endln:58:14
         |vpiParent:
-        \_begin: (work@top), line:46:10, endln:55:15
+        \_begin: (work@top), line:55:10, endln:65:15
         |vpiOpType:82
         |vpiBlocking:1
         |vpiRhs:
-        \_constant: , line:49:12, endln:49:13
+        \_constant: , line:58:12, endln:58:13
           |vpiParent:
-          \_assignment: , line:49:5, endln:49:14
+          \_assignment: , line:58:5, endln:58:14
           |vpiDecompile:0
           |vpiSize:32
           |UINT:0
           |vpiConstType:9
         |vpiLhs:
-        \_ref_obj: (work@top.acc), line:49:5, endln:49:8
+        \_ref_obj: (work@top.acc), line:58:5, endln:58:8
           |vpiParent:
-          \_assignment: , line:49:5, endln:49:14
+          \_assignment: , line:58:5, endln:58:14
           |vpiName:acc
           |vpiFullName:work@top.acc
           |vpiActual:
-          \_int_var: (work@top.acc), line:47:14, endln:47:17
+          \_int_var: (work@top.acc), line:56:14, endln:56:17
       |vpiStmt:
-      \_for_stmt: (work@top), line:50:5, endln:53:14
+      \_for_stmt: (work@top), line:59:5, endln:62:14
         |vpiParent:
-        \_begin: (work@top), line:46:10, endln:55:15
+        \_begin: (work@top), line:55:10, endln:65:15
         |vpiFullName:work@top
         |vpiForInitStmt:
-        \_assignment: , line:50:9, endln:50:28
+        \_assignment: , line:59:9, endln:59:28
           |vpiParent:
-          \_for_stmt: (work@top), line:50:5, endln:53:14
+          \_for_stmt: (work@top), line:59:5, endln:62:14
           |vpiOpType:82
           |vpiBlocking:1
           |vpiRhs:
-          \_constant: , line:50:14, endln:50:15
+          \_constant: , line:59:14, endln:59:15
             |vpiParent:
-            \_assignment: , line:50:9, endln:50:28
+            \_assignment: , line:59:9, endln:59:28
             |vpiDecompile:0
             |vpiSize:32
             |UINT:0
             |vpiConstType:9
           |vpiLhs:
-          \_ref_obj: (work@top.k), line:50:9, endln:50:10
+          \_ref_obj: (work@top.k), line:59:9, endln:59:10
             |vpiParent:
-            \_assignment: , line:50:9, endln:50:28
+            \_assignment: , line:59:9, endln:59:28
             |vpiName:k
             |vpiFullName:work@top.k
             |vpiActual:
-            \_int_var: (work@top.k), line:50:9, endln:50:10
+            \_int_var: (work@top.k), line:59:9, endln:59:10
         |vpiCondition:
-        \_operation: , line:50:9, endln:50:28
+        \_operation: , line:59:9, endln:59:28
           |vpiParent:
-          \_for_stmt: (work@top), line:50:5, endln:53:14
+          \_for_stmt: (work@top), line:59:5, endln:62:14
           |vpiOpType:21
           |vpiOperand:
-          \_ref_obj: (work@top.k), line:50:9, endln:50:10
+          \_ref_obj: (work@top.k), line:59:9, endln:59:10
             |vpiParent:
-            \_operation: , line:50:9, endln:50:28
+            \_operation: , line:59:9, endln:59:28
             |vpiName:k
             |vpiFullName:work@top.k
             |vpiActual:
-            \_int_var: (work@top.k), line:50:9, endln:50:10
+            \_int_var: (work@top.k), line:59:9, endln:59:10
           |vpiOperand:
-          \_constant: , line:50:19, endln:50:28
+          \_constant: , line:59:19, endln:59:28
             |vpiParent:
-            \_operation: , line:50:9, endln:50:28
+            \_operation: , line:59:9, endln:59:28
             |vpiDecompile:3
             |vpiSize:32
             |UINT:3
             |vpiConstType:9
         |vpiForIncStmt:
-        \_assignment: , line:50:9, endln:50:28
+        \_assignment: , line:59:9, endln:59:28
           |vpiParent:
-          \_for_stmt: (work@top), line:50:5, endln:53:14
+          \_for_stmt: (work@top), line:59:5, endln:62:14
           |vpiOpType:82
           |vpiBlocking:1
           |vpiRhs:
-          \_operation: , line:50:9, endln:50:28
+          \_operation: , line:59:9, endln:59:28
             |vpiParent:
-            \_assignment: , line:50:9, endln:50:28
+            \_assignment: , line:59:9, endln:59:28
             |vpiOpType:24
             |vpiOperand:
-            \_ref_obj: (work@top.k), line:50:9, endln:50:10
+            \_ref_obj: (work@top.k), line:59:9, endln:59:10
               |vpiParent:
-              \_operation: , line:50:9, endln:50:28
+              \_operation: , line:59:9, endln:59:28
               |vpiName:k
               |vpiFullName:work@top.k
               |vpiActual:
-              \_int_var: (work@top.k), line:50:9, endln:50:10
+              \_int_var: (work@top.k), line:59:9, endln:59:10
             |vpiOperand:
-            \_constant: , line:50:9, endln:50:28
+            \_constant: , line:59:9, endln:59:28
               |vpiParent:
-              \_operation: , line:50:9, endln:50:28
+              \_operation: , line:59:9, endln:59:28
               |vpiDecompile:1
               |vpiSize:32
               |UINT:1
               |vpiConstType:9
           |vpiLhs:
-          \_ref_obj: (work@top.k), line:50:9, endln:50:10
+          \_ref_obj: (work@top.k), line:59:9, endln:59:10
             |vpiParent:
-            \_assignment: , line:50:9, endln:50:28
+            \_assignment: , line:59:9, endln:59:28
             |vpiName:k
             |vpiFullName:work@top.k
             |vpiActual:
-            \_int_var: (work@top.k), line:50:9, endln:50:10
+            \_int_var: (work@top.k), line:59:9, endln:59:10
         |vpiStmt:
-        \_begin: (work@top), line:51:7, endln:52:23
+        \_begin: (work@top), line:60:7, endln:61:23
           |vpiParent:
-          \_for_stmt: (work@top), line:50:5, endln:53:14
+          \_for_stmt: (work@top), line:59:5, endln:62:14
           |vpiFullName:work@top
           |vpiStmt:
-          \_assignment: , line:51:7, endln:51:25
+          \_assignment: , line:60:7, endln:60:69
             |vpiParent:
-            \_begin: (work@top), line:51:7, endln:52:23
+            \_begin: (work@top), line:60:7, endln:61:23
             |vpiOpType:82
             |vpiRhs:
-            \_hier_path: (work@top.pair.lo), line:51:17, endln:51:24
+            \_operation: , line:60:17, endln:60:68
               |vpiParent:
-              \_assignment: , line:51:7, endln:51:25
-              |vpiActual:
-              \_ref_obj: (work@top.pair), line:51:17, endln:51:21
+              \_assignment: , line:60:7, endln:60:69
+              |vpiTypespec:
+              \_ref_typespec: (work@top.std_logic_vector)
                 |vpiParent:
-                \_hier_path: (work@top.pair.lo), line:51:17, endln:51:24
-                |vpiName:pair
-                |vpiFullName:work@top.pair
+                \_operation: , line:60:17, endln:60:68
+                |vpiName:std_logic_vector
+                |vpiFullName:work@top.std_logic_vector
                 |vpiActual:
-                \_struct_net: (work@top.pair), line:23:10, endln:23:14
-              |vpiActual:
-              \_ref_obj: (work@top.lo), line:51:22, endln:51:24
+                \_logic_typespec: (std_logic_vector)
+              |vpiOpType:67
+              |vpiOperand:
+              \_func_call: (rotate_left), line:60:34, endln:60:67
                 |vpiParent:
-                \_hier_path: (work@top.pair.lo), line:51:17, endln:51:24
-                |vpiName:lo
-                |vpiFullName:work@top.lo
-                |vpiActual:
-                \_typespec_member: (lo), line:10:5, endln:10:7
-              |vpiName:pair.lo
-              |vpiFullName:work@top.pair.lo
+                \_operation: , line:60:17, endln:60:68
+                |vpiArgument:
+                \_operation: , line:60:46, endln:60:63
+                  |vpiParent:
+                  \_func_call: (rotate_left), line:60:34, endln:60:67
+                  |vpiTypespec:
+                  \_ref_typespec: (work@top.unsigned)
+                    |vpiParent:
+                    \_operation: , line:60:46, endln:60:63
+                    |vpiName:unsigned
+                    |vpiFullName:work@top.unsigned
+                    |vpiActual:
+                    \_logic_typespec: (unsigned)
+                  |vpiOpType:67
+                  |vpiOperand:
+                  \_hier_path: (work@top.pair.lo), line:60:55, endln:60:62
+                    |vpiParent:
+                    \_operation: , line:60:46, endln:60:63
+                    |vpiActual:
+                    \_ref_obj: (work@top.pair), line:60:55, endln:60:59
+                      |vpiParent:
+                      \_hier_path: (work@top.pair.lo), line:60:55, endln:60:62
+                      |vpiName:pair
+                      |vpiFullName:work@top.pair
+                      |vpiActual:
+                      \_struct_net: (work@top.pair), line:32:10, endln:32:14
+                    |vpiActual:
+                    \_ref_obj: (work@top.lo), line:60:60, endln:60:62
+                      |vpiParent:
+                      \_hier_path: (work@top.pair.lo), line:60:55, endln:60:62
+                      |vpiName:lo
+                      |vpiFullName:work@top.lo
+                      |vpiActual:
+                      \_typespec_member: (lo), line:10:5, endln:10:7
+                    |vpiName:pair.lo
+                    |vpiFullName:work@top.pair.lo
+                |vpiArgument:
+                \_ref_obj: (work@top.k), line:60:65, endln:60:66
+                  |vpiParent:
+                  \_func_call: (rotate_left), line:60:34, endln:60:67
+                  |vpiName:k
+                  |vpiFullName:work@top.k
+                  |vpiActual:
+                  \_int_var: (work@top.k), line:59:9, endln:59:10
+                |vpiName:rotate_left
+                |vpiFunction:
+                \_function: (ieee@numeric_std.rotate_left), line:2801:3, endln:2807:28
             |vpiLhs:
-            \_bit_select: (work@top.mem), line:51:7, endln:51:13
+            \_bit_select: (work@top.mem), line:60:7, endln:60:13
               |vpiParent:
-              \_assignment: , line:51:7, endln:51:25
+              \_assignment: , line:60:7, endln:60:69
               |vpiName:mem
               |vpiFullName:work@top.mem
               |vpiActual:
-              \_array_net: (work@top.mem), line:24:10, endln:24:13
+              \_array_net: (work@top.mem), line:33:10, endln:33:13
               |vpiIndex:
-              \_ref_obj: (work@top.k), line:51:11, endln:51:12
+              \_ref_obj: (work@top.k), line:60:11, endln:60:12
                 |vpiParent:
-                \_bit_select: (work@top.mem), line:51:7, endln:51:13
+                \_bit_select: (work@top.mem), line:60:7, endln:60:13
                 |vpiName:k
                 |vpiFullName:work@top.k
                 |vpiActual:
-                \_int_var: (work@top.k), line:50:9, endln:50:10
+                \_int_var: (work@top.k), line:59:9, endln:59:10
           |vpiStmt:
-          \_assignment: , line:52:7, endln:52:23
+          \_assignment: , line:61:7, endln:61:23
             |vpiParent:
-            \_begin: (work@top), line:51:7, endln:52:23
+            \_begin: (work@top), line:60:7, endln:61:23
             |vpiOpType:82
             |vpiBlocking:1
             |vpiRhs:
-            \_func_call: (inc), line:52:14, endln:52:22
+            \_func_call: (inc), line:61:14, endln:61:22
               |vpiParent:
-              \_assignment: , line:52:7, endln:52:23
+              \_assignment: , line:61:7, endln:61:23
               |vpiArgument:
-              \_ref_obj: (work@top.acc), line:52:18, endln:52:21
+              \_ref_obj: (work@top.acc), line:61:18, endln:61:21
                 |vpiParent:
-                \_func_call: (inc), line:52:14, endln:52:22
+                \_func_call: (inc), line:61:14, endln:61:22
                 |vpiName:acc
                 |vpiFullName:work@top.acc
                 |vpiActual:
-                \_int_var: (work@top.acc), line:47:14, endln:47:17
+                \_int_var: (work@top.acc), line:56:14, endln:56:17
               |vpiName:inc
               |vpiFunction:
               \_function: (work@cfg_pkg.inc), line:19:3, endln:22:16
             |vpiLhs:
-            \_ref_obj: (work@top.acc), line:52:7, endln:52:10
+            \_ref_obj: (work@top.acc), line:61:7, endln:61:10
               |vpiParent:
-              \_assignment: , line:52:7, endln:52:23
+              \_assignment: , line:61:7, endln:61:23
               |vpiName:acc
               |vpiFullName:work@top.acc
               |vpiActual:
-              \_int_var: (work@top.acc), line:47:14, endln:47:17
+              \_int_var: (work@top.acc), line:56:14, endln:56:17
         |vpiLoopVars:
-        \_int_var: (work@top.k), line:50:9, endln:50:10
+        \_int_var: (work@top.k), line:59:9, endln:59:10
           |vpiParent:
-          \_for_stmt: (work@top), line:50:5, endln:53:14
+          \_for_stmt: (work@top), line:59:5, endln:62:14
           |vpiTypespec:
           \_ref_typespec: (work@top.k.integer)
             |vpiParent:
-            \_int_var: (work@top.k), line:50:9, endln:50:10
+            \_int_var: (work@top.k), line:59:9, endln:59:10
             |vpiName:integer
             |vpiFullName:work@top.k.integer
             |vpiActual:
@@ -129642,81 +129951,135 @@ design: (top)
           |vpiName:k
           |vpiFullName:work@top.k
         |vpiRange:
-        \_range: , line:50:14, endln:50:28
+        \_range: , line:59:14, endln:59:28
           |vpiParent:
-          \_for_stmt: (work@top), line:50:5, endln:53:14
+          \_for_stmt: (work@top), line:59:5, endln:62:14
           |vpiLeftRange:
-          \_constant: , line:50:14, endln:50:15
+          \_constant: , line:59:14, endln:59:15
             |vpiParent:
-            \_range: , line:50:14, endln:50:28
+            \_range: , line:59:14, endln:59:28
             |vpiDecompile:0
             |vpiSize:32
             |UINT:0
             |vpiConstType:9
           |vpiRightRange:
-          \_constant: , line:50:19, endln:50:28
+          \_constant: , line:59:19, endln:59:28
             |vpiParent:
-            \_range: , line:50:14, endln:50:28
+            \_range: , line:59:14, endln:59:28
             |vpiDecompile:3
             |vpiSize:32
             |UINT:3
             |vpiConstType:9
       |vpiStmt:
-      \_assignment: , line:54:5, endln:54:20
+      \_assignment: , line:64:5, endln:64:70
         |vpiParent:
-        \_begin: (work@top), line:46:10, endln:55:15
+        \_begin: (work@top), line:55:10, endln:65:15
         |vpiOpType:82
         |vpiRhs:
-        \_hier_path: (work@top.pair.hi), line:54:12, endln:54:19
+        \_operation: , line:64:12, endln:64:69
           |vpiParent:
-          \_assignment: , line:54:5, endln:54:20
-          |vpiActual:
-          \_ref_obj: (work@top.pair), line:54:12, endln:54:16
+          \_assignment: , line:64:5, endln:64:70
+          |vpiTypespec:
+          \_ref_typespec: (work@top.std_logic_vector)
             |vpiParent:
-            \_hier_path: (work@top.pair.hi), line:54:12, endln:54:19
-            |vpiName:pair
-            |vpiFullName:work@top.pair
+            \_operation: , line:64:12, endln:64:69
+            |vpiName:std_logic_vector
+            |vpiFullName:work@top.std_logic_vector
             |vpiActual:
-            \_struct_net: (work@top.pair), line:23:10, endln:23:14
-          |vpiActual:
-          \_ref_obj: (work@top.hi), line:54:17, endln:54:19
+            \_logic_typespec: (std_logic_vector)
+          |vpiOpType:67
+          |vpiOperand:
+          \_operation: , line:64:29, endln:64:68
             |vpiParent:
-            \_hier_path: (work@top.pair.hi), line:54:12, endln:54:19
-            |vpiName:hi
-            |vpiFullName:work@top.hi
-            |vpiActual:
-            \_typespec_member: (hi), line:11:5, endln:11:7
-          |vpiName:pair.hi
-          |vpiFullName:work@top.pair.hi
+            \_operation: , line:64:12, endln:64:69
+            |vpiOpType:24
+            |vpiOperand:
+            \_operation: , line:64:29, endln:64:46
+              |vpiParent:
+              \_operation: , line:64:29, endln:64:68
+              |vpiTypespec:
+              \_ref_typespec: (work@top.unsigned)
+                |vpiParent:
+                \_operation: , line:64:29, endln:64:46
+                |vpiName:unsigned
+                |vpiFullName:work@top.unsigned
+                |vpiActual:
+                \_logic_typespec: (unsigned)
+              |vpiOpType:67
+              |vpiOperand:
+              \_hier_path: (work@top.pair.hi), line:64:38, endln:64:45
+                |vpiParent:
+                \_operation: , line:64:29, endln:64:46
+                |vpiActual:
+                \_ref_obj: (work@top.pair), line:64:38, endln:64:42
+                  |vpiParent:
+                  \_hier_path: (work@top.pair.hi), line:64:38, endln:64:45
+                  |vpiName:pair
+                  |vpiFullName:work@top.pair
+                  |vpiActual:
+                  \_struct_net: (work@top.pair), line:32:10, endln:32:14
+                |vpiActual:
+                \_ref_obj: (work@top.hi), line:64:43, endln:64:45
+                  |vpiParent:
+                  \_hier_path: (work@top.pair.hi), line:64:38, endln:64:45
+                  |vpiName:hi
+                  |vpiFullName:work@top.hi
+                  |vpiActual:
+                  \_typespec_member: (hi), line:11:5, endln:11:7
+                |vpiName:pair.hi
+                |vpiFullName:work@top.pair.hi
+            |vpiOperand:
+            \_func_call: (to_unsigned), line:64:49, endln:64:68
+              |vpiParent:
+              \_operation: , line:64:29, endln:64:68
+              |vpiArgument:
+              \_ref_obj: (work@top.acc), line:64:61, endln:64:64
+                |vpiParent:
+                \_func_call: (to_unsigned), line:64:49, endln:64:68
+                |vpiName:acc
+                |vpiFullName:work@top.acc
+                |vpiActual:
+                \_int_var: (work@top.acc), line:56:14, endln:56:17
+              |vpiArgument:
+              \_constant: , line:64:66, endln:64:67
+                |vpiParent:
+                \_func_call: (to_unsigned), line:64:49, endln:64:68
+                |vpiDecompile:8
+                |vpiSize:32
+                |UINT:8
+                |vpiConstType:9
+              |vpiName:to_unsigned
+              |vpiFunction:
+              \_function: (ieee@numeric_std.to_unsigned), line:3075:3, endln:3094:28
         |vpiLhs:
-        \_ref_obj: (work@top.sum), line:54:5, endln:54:8
+        \_ref_obj: (work@top.sum), line:64:5, endln:64:8
           |vpiParent:
-          \_assignment: , line:54:5, endln:54:20
+          \_assignment: , line:64:5, endln:64:70
           |vpiName:sum
           |vpiFullName:work@top.sum
           |vpiActual:
-          \_logic_net: (work@top.sum), line:13:9, endln:13:12
+          \_logic_net: (work@top.sum), line:21:9, endln:21:12
     |vpiAlwaysType:2
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@top.g[0]), line:26:7, endln:31:16
+  \_gen_scope_array: (work@top.g[0]), line:35:7, endln:40:16
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiName:g[0]
     |vpiFullName:work@top.g[0]
     |vpiGenScope:
-    \_gen_scope: (work@top.g[0]), line:26:7, endln:31:16
+    \_gen_scope: (work@top.g[0]), line:35:7, endln:40:16
       |vpiParent:
-      \_gen_scope_array: (work@top.g[0]), line:26:7, endln:31:16
+      \_gen_scope_array: (work@top.g[0]), line:35:7, endln:40:16
       |vpiName:g[0]
       |vpiFullName:work@top.g[0]
       |vpiParameter:
-      \_parameter: (work@top.g[0].i), line:26:11, endln:26:12
+      \_parameter: (work@top.g[0].i), line:35:11, endln:35:12
         |vpiParent:
-        \_gen_scope: (work@top.g[0]), line:26:7, endln:31:16
+        \_gen_scope: (work@top.g[0]), line:35:7, endln:40:16
         |vpiTypespec:
         \_ref_typespec: (work@top.g[0].g[0].i.integer)
           |vpiParent:
-          \_parameter: (work@top.g[0].i), line:26:11, endln:26:12
+          \_parameter: (work@top.g[0].i), line:35:11, endln:35:12
           |vpiName:integer
           |vpiFullName:work@top.g[0].g[0].i.integer
           |vpiActual:
@@ -129725,40 +130088,40 @@ design: (top)
         |vpiName:i
         |vpiFullName:work@top.g[0].i
       |vpiParamAssign:
-      \_param_assign: , line:26:11, endln:26:12
+      \_param_assign: , line:35:11, endln:35:12
         |vpiParent:
-        \_gen_scope: (work@top.g[0]), line:26:7, endln:31:16
+        \_gen_scope: (work@top.g[0]), line:35:7, endln:40:16
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:26:11, endln:26:12
+        \_constant: , line:35:11, endln:35:12
           |vpiParent:
-          \_param_assign: , line:26:11, endln:26:12
+          \_param_assign: , line:35:11, endln:35:12
           |vpiDecompile:0
           |vpiSize:32
           |UINT:0
           |vpiConstType:9
         |vpiLhs:
-        \_parameter: (work@top.g[0].i), line:26:11, endln:26:12
+        \_parameter: (work@top.g[0].i), line:35:11, endln:35:12
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@top.g[1]), line:26:7, endln:31:16
+  \_gen_scope_array: (work@top.g[1]), line:35:7, endln:40:16
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiName:g[1]
     |vpiFullName:work@top.g[1]
     |vpiGenScope:
-    \_gen_scope: (work@top.g[1]), line:26:7, endln:31:16
+    \_gen_scope: (work@top.g[1]), line:35:7, endln:40:16
       |vpiParent:
-      \_gen_scope_array: (work@top.g[1]), line:26:7, endln:31:16
+      \_gen_scope_array: (work@top.g[1]), line:35:7, endln:40:16
       |vpiName:g[1]
       |vpiFullName:work@top.g[1]
       |vpiParameter:
-      \_parameter: (work@top.g[1].i), line:26:11, endln:26:12
+      \_parameter: (work@top.g[1].i), line:35:11, endln:35:12
         |vpiParent:
-        \_gen_scope: (work@top.g[1]), line:26:7, endln:31:16
+        \_gen_scope: (work@top.g[1]), line:35:7, endln:40:16
         |vpiTypespec:
         \_ref_typespec: (work@top.g[1].g[1].i.integer)
           |vpiParent:
-          \_parameter: (work@top.g[1].i), line:26:11, endln:26:12
+          \_parameter: (work@top.g[1].i), line:35:11, endln:35:12
           |vpiName:integer
           |vpiFullName:work@top.g[1].g[1].i.integer
           |vpiActual:
@@ -129767,77 +130130,90 @@ design: (top)
         |vpiName:i
         |vpiFullName:work@top.g[1].i
       |vpiParamAssign:
-      \_param_assign: , line:26:11, endln:26:12
+      \_param_assign: , line:35:11, endln:35:12
         |vpiParent:
-        \_gen_scope: (work@top.g[1]), line:26:7, endln:31:16
+        \_gen_scope: (work@top.g[1]), line:35:7, endln:40:16
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:26:11, endln:26:12
+        \_constant: , line:35:11, endln:35:12
           |vpiParent:
-          \_param_assign: , line:26:11, endln:26:12
+          \_param_assign: , line:35:11, endln:35:12
           |vpiDecompile:1
           |vpiSize:32
           |UINT:1
           |vpiConstType:9
         |vpiLhs:
-        \_parameter: (work@top.g[1].i), line:26:11, endln:26:12
+        \_parameter: (work@top.g[1].i), line:35:11, endln:35:12
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@top.gi), line:33:8, endln:37:16
+  \_gen_scope_array: (work@top.gi), line:42:8, endln:46:16
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiName:gi
     |vpiFullName:work@top.gi
     |vpiGenScope:
-    \_gen_scope: (work@top.gi), line:33:8, endln:37:16
+    \_gen_scope: (work@top.gi), line:42:8, endln:46:16
       |vpiParent:
-      \_gen_scope_array: (work@top.gi), line:33:8, endln:37:16
+      \_gen_scope_array: (work@top.gi), line:42:8, endln:46:16
       |vpiName:gi
       |vpiFullName:work@top.gi
       |vpiContAssign:
-      \_cont_assign: , line:34:5, endln:34:30
+      \_cont_assign: , line:43:5, endln:43:38
         |vpiParent:
-        \_gen_scope: (work@top.gi), line:33:8, endln:37:16
+        \_gen_scope: (work@top.gi), line:42:8, endln:46:16
         |vpiRhs:
-        \_part_select: (work@top.gi.o), line:34:16, endln:34:29
+        \_operation: , line:43:16, endln:43:37
           |vpiParent:
-          \_cont_assign: , line:34:5, endln:34:30
-          |vpiName:o
-          |vpiFullName:work@top.gi.o
-          |vpiActual:
-          \_logic_net: (work@top.o), line:11:9, endln:11:10
-          |vpiConstantSelect:1
-          |vpiLeftRange:
-          \_constant: , line:34:18, endln:34:19
+          \_cont_assign: , line:43:5, endln:43:38
+          |vpiOpType:30
+          |vpiOperand:
+          \_part_select: (work@top.gi.o), line:43:16, endln:43:29
             |vpiParent:
-            \_part_select: (work@top.gi.o), line:34:16, endln:34:29
-            |vpiDecompile:7
-            |vpiSize:32
-            |UINT:7
-            |vpiConstType:9
-          |vpiRightRange:
-          \_constant: , line:34:27, endln:34:28
+            \_operation: , line:43:16, endln:43:37
+            |vpiName:o
+            |vpiFullName:work@top.gi.o
+            |vpiActual:
+            \_logic_net: (work@top.o), line:18:9, endln:18:10
+            |vpiConstantSelect:1
+            |vpiLeftRange:
+            \_constant: , line:43:18, endln:43:19
+              |vpiParent:
+              \_part_select: (work@top.gi.o), line:43:16, endln:43:29
+              |vpiDecompile:7
+              |vpiSize:32
+              |UINT:7
+              |vpiConstType:9
+            |vpiRightRange:
+            \_constant: , line:43:27, endln:43:28
+              |vpiParent:
+              \_part_select: (work@top.gi.o), line:43:16, endln:43:29
+              |vpiDecompile:0
+              |vpiSize:32
+              |UINT:0
+              |vpiConstType:9
+          |vpiOperand:
+          \_ref_obj: (work@top.gi.din), line:43:34, endln:43:37
             |vpiParent:
-            \_part_select: (work@top.gi.o), line:34:16, endln:34:29
-            |vpiDecompile:0
-            |vpiSize:32
-            |UINT:0
-            |vpiConstType:9
+            \_operation: , line:43:16, endln:43:37
+            |vpiName:din
+            |vpiFullName:work@top.gi.din
+            |vpiActual:
+            \_logic_net: (work@top.din), line:16:9, endln:16:12
         |vpiLhs:
-        \_hier_path: (work@top.gi.pair.lo), line:34:5, endln:34:12
+        \_hier_path: (work@top.gi.pair.lo), line:43:5, endln:43:12
           |vpiParent:
-          \_cont_assign: , line:34:5, endln:34:30
+          \_cont_assign: , line:43:5, endln:43:38
           |vpiActual:
-          \_ref_obj: (work@top.gi.pair), line:34:5, endln:34:9
+          \_ref_obj: (work@top.gi.pair), line:43:5, endln:43:9
             |vpiParent:
-            \_hier_path: (work@top.gi.pair.lo), line:34:5, endln:34:12
+            \_hier_path: (work@top.gi.pair.lo), line:43:5, endln:43:12
             |vpiName:pair
             |vpiFullName:work@top.gi.pair
             |vpiActual:
-            \_struct_net: (work@top.pair), line:23:10, endln:23:14
+            \_struct_net: (work@top.pair), line:32:10, endln:32:14
           |vpiActual:
-          \_ref_obj: (work@top.gi.gi.lo), line:34:10, endln:34:12
+          \_ref_obj: (work@top.gi.gi.lo), line:43:10, endln:43:12
             |vpiParent:
-            \_hier_path: (work@top.gi.pair.lo), line:34:5, endln:34:12
+            \_hier_path: (work@top.gi.pair.lo), line:43:5, endln:43:12
             |vpiName:lo
             |vpiFullName:work@top.gi.gi.lo
             |vpiActual:
@@ -129845,243 +130221,362 @@ design: (top)
           |vpiName:pair.lo
           |vpiFullName:work@top.gi.pair.lo
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@top.gc), line:39:8, endln:44:16
+  \_gen_scope_array: (work@top.gc), line:48:8, endln:53:16
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiName:gc
     |vpiFullName:work@top.gc
     |vpiGenScope:
-    \_gen_scope: (work@top.gc), line:39:8, endln:44:16
+    \_gen_scope: (work@top.gc), line:48:8, endln:53:16
       |vpiParent:
-      \_gen_scope_array: (work@top.gc), line:39:8, endln:44:16
+      \_gen_scope_array: (work@top.gc), line:48:8, endln:53:16
       |vpiName:gc
       |vpiFullName:work@top.gc
       |vpiContAssign:
-      \_cont_assign: , line:43:7, endln:43:24
+      \_cont_assign: , line:52:7, endln:52:32
         |vpiParent:
-        \_gen_scope: (work@top.gc), line:39:8, endln:44:16
+        \_gen_scope: (work@top.gc), line:48:8, endln:53:16
         |vpiRhs:
-        \_constant: , line:43:18, endln:43:23
+        \_operation: , line:52:18, endln:52:31
           |vpiParent:
-          \_cont_assign: , line:43:7, endln:43:24
-          |vpiDecompile:x"A5"
-          |vpiSize:8
-          |BIN:10100101
-          |vpiConstType:3
-        |vpiLhs:
-        \_hier_path: (work@top.gc.pair.hi), line:43:7, endln:43:14
-          |vpiParent:
-          \_cont_assign: , line:43:7, endln:43:24
-          |vpiActual:
-          \_ref_obj: (work@top.gc.pair), line:43:7, endln:43:11
+          \_cont_assign: , line:52:7, endln:52:32
+          |vpiOpType:30
+          |vpiOperand:
+          \_ref_obj: (work@top.gc.din), line:52:18, endln:52:21
             |vpiParent:
-            \_hier_path: (work@top.gc.pair.hi), line:43:7, endln:43:14
+            \_operation: , line:52:18, endln:52:31
+            |vpiName:din
+            |vpiFullName:work@top.gc.din
+            |vpiActual:
+            \_logic_net: (work@top.din), line:16:9, endln:16:12
+          |vpiOperand:
+          \_constant: , line:52:26, endln:52:31
+            |vpiParent:
+            \_operation: , line:52:18, endln:52:31
+            |vpiDecompile:x"A5"
+            |vpiSize:8
+            |BIN:10100101
+            |vpiConstType:3
+        |vpiLhs:
+        \_hier_path: (work@top.gc.pair.hi), line:52:7, endln:52:14
+          |vpiParent:
+          \_cont_assign: , line:52:7, endln:52:32
+          |vpiActual:
+          \_ref_obj: (work@top.gc.pair), line:52:7, endln:52:11
+            |vpiParent:
+            \_hier_path: (work@top.gc.pair.hi), line:52:7, endln:52:14
             |vpiName:pair
             |vpiFullName:work@top.gc.pair
             |vpiActual:
-            \_struct_net: (work@top.pair), line:23:10, endln:23:14
+            \_struct_net: (work@top.pair), line:32:10, endln:32:14
           |vpiActual:
-          \_ref_obj: (work@top.gc.gc.hi), line:43:12, endln:43:14
+          \_ref_obj: (work@top.gc.gc.hi), line:52:12, endln:52:14
             |vpiParent:
-            \_hier_path: (work@top.gc.pair.hi), line:43:7, endln:43:14
+            \_hier_path: (work@top.gc.pair.hi), line:52:7, endln:52:14
             |vpiName:hi
             |vpiFullName:work@top.gc.gc.hi
             |vpiActual:
             \_typespec_member: (hi), line:11:5, endln:11:7
           |vpiName:pair.hi
           |vpiFullName:work@top.gc.pair.hi
-  |vpiRefModule:
-  \_ref_module: work@counter (u), line:27:9, endln:30:76
+  |vpiContAssign:
+  \_cont_assign: , line:67:3, endln:67:39
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiRhs:
+    \_bit_select: (work@top.mem), line:67:8, endln:67:38
+      |vpiParent:
+      \_cont_assign: , line:67:3, endln:67:39
+      |vpiName:mem
+      |vpiFullName:work@top.mem
+      |vpiActual:
+      \_array_net: (work@top.mem), line:33:10, endln:33:13
+      |vpiIndex:
+      \_func_call: (to_integer), line:67:12, endln:67:37
+        |vpiParent:
+        \_bit_select: (work@top.mem), line:67:8, endln:67:38
+        |vpiArgument:
+        \_operation: , line:67:23, endln:67:36
+          |vpiParent:
+          \_func_call: (to_integer), line:67:12, endln:67:37
+          |vpiTypespec:
+          \_ref_typespec: (work@top.mem.unsigned)
+            |vpiParent:
+            \_operation: , line:67:23, endln:67:36
+            |vpiName:unsigned
+            |vpiFullName:work@top.mem.unsigned
+            |vpiActual:
+            \_logic_typespec: (unsigned)
+          |vpiOpType:67
+          |vpiOperand:
+          \_ref_obj: (work@top.sel), line:67:32, endln:67:35
+            |vpiParent:
+            \_operation: , line:67:23, endln:67:36
+            |vpiName:sel
+            |vpiFullName:work@top.sel
+            |vpiActual:
+            \_logic_net: (work@top.sel), line:17:9, endln:17:12
+        |vpiName:to_integer
+        |vpiFunction:
+        \_function: (ieee@numeric_std.to_integer), line:3022:3, endln:3048:27
+    |vpiLhs:
+    \_ref_obj: (work@top.m), line:67:3, endln:67:4
+      |vpiParent:
+      \_cont_assign: , line:67:3, endln:67:39
+      |vpiName:m
+      |vpiFullName:work@top.m
+      |vpiActual:
+      \_logic_net: (work@top.m), line:22:9, endln:22:10
+  |vpiRefModule:
+  \_ref_module: work@counter (u), line:36:9, endln:39:76
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiName:u
     |vpiDefName:work@counter
     |vpiPort:
-    \_port: (clk), line:27:9, endln:30:76
+    \_port: (clk), line:36:9, endln:39:76
       |vpiParent:
-      \_ref_module: work@counter (u), line:27:9, endln:30:76
+      \_ref_module: work@counter (u), line:36:9, endln:39:76
       |vpiName:clk
       |vpiHighConn:
-      \_ref_obj: (work@top.g[0].clk), line:29:24, endln:29:27
+      \_ref_obj: (work@top.g[0].clk), line:38:24, endln:38:27
         |vpiParent:
-        \_port: (clk), line:27:9, endln:30:76
+        \_port: (clk), line:36:9, endln:39:76
         |vpiName:clk
         |vpiFullName:work@top.g[0].clk
         |vpiActual:
-        \_logic_net: (work@top.clk), line:10:9, endln:10:12
+        \_logic_net: (work@top.clk), line:14:9, endln:14:12
     |vpiPort:
-    \_port: (rst), line:27:9, endln:30:76
+    \_port: (rst), line:36:9, endln:39:76
       |vpiParent:
-      \_ref_module: work@counter (u), line:27:9, endln:30:76
+      \_ref_module: work@counter (u), line:36:9, endln:39:76
       |vpiName:rst
       |vpiHighConn:
-      \_ref_obj: (work@top.g[0].rst), line:29:36, endln:29:39
+      \_ref_obj: (work@top.g[0].rst), line:38:36, endln:38:39
         |vpiParent:
-        \_port: (rst), line:27:9, endln:30:76
+        \_port: (rst), line:36:9, endln:39:76
         |vpiName:rst
         |vpiFullName:work@top.g[0].rst
         |vpiActual:
-        \_logic_net: (work@top.rst), line:10:14, endln:10:17
+        \_logic_net: (work@top.rst), line:14:14, endln:14:17
     |vpiPort:
-    \_port: (en), line:27:9, endln:30:76
+    \_port: (en), line:36:9, endln:39:76
       |vpiParent:
-      \_ref_module: work@counter (u), line:27:9, endln:30:76
+      \_ref_module: work@counter (u), line:36:9, endln:39:76
       |vpiName:en
       |vpiHighConn:
-      \_constant: , line:29:47, endln:29:50
+      \_bit_select: (work@top.g[0].en), line:38:47, endln:38:52
         |vpiParent:
-        \_port: (en), line:27:9, endln:30:76
-        |vpiDecompile:'1'
-        |vpiSize:1
-        |BIN:1
-        |vpiConstType:3
+        \_port: (en), line:36:9, endln:39:76
+        |vpiName:en
+        |vpiFullName:work@top.g[0].en
+        |vpiActual:
+        \_logic_net: (work@top.en), line:15:9, endln:15:11
+        |vpiIndex:
+        \_ref_obj: (work@top.g[0].i), line:38:50, endln:38:51
+          |vpiParent:
+          \_bit_select: (work@top.g[0].en), line:38:47, endln:38:52
+          |vpiName:i
+          |vpiFullName:work@top.g[0].i
+          |vpiActual:
+          \_parameter: (work@top.g[0].i), line:35:11, endln:35:12
     |vpiPort:
-    \_port: (q), line:27:9, endln:30:76
+    \_port: (q), line:36:9, endln:39:76
       |vpiParent:
-      \_ref_module: work@counter (u), line:27:9, endln:30:76
+      \_ref_module: work@counter (u), line:36:9, endln:39:76
       |vpiName:q
       |vpiHighConn:
-      \_part_select: (work@top.g[0].o), line:30:22, endln:30:47
+      \_part_select: (work@top.g[0].o), line:39:22, endln:39:47
         |vpiParent:
-        \_port: (q), line:27:9, endln:30:76
+        \_port: (q), line:36:9, endln:39:76
         |vpiName:o
         |vpiFullName:work@top.g[0].o
         |vpiActual:
-        \_logic_net: (work@top.o), line:11:9, endln:11:10
+        \_logic_net: (work@top.o), line:18:9, endln:18:10
         |vpiConstantSelect:1
         |vpiLeftRange:
-        \_constant: , line:30:24, endln:30:33
+        \_constant: , line:39:24, endln:39:33
           |vpiParent:
-          \_part_select: (work@top.g[0].o), line:30:22, endln:30:47
+          \_part_select: (work@top.g[0].o), line:39:22, endln:39:47
           |vpiDecompile:7
           |vpiSize:32
           |UINT:7
           |vpiConstType:9
         |vpiRightRange:
-        \_constant: , line:30:41, endln:30:46
+        \_constant: , line:39:41, endln:39:46
           |vpiParent:
-          \_part_select: (work@top.g[0].o), line:30:22, endln:30:47
+          \_part_select: (work@top.g[0].o), line:39:22, endln:39:47
           |vpiDecompile:0
           |vpiSize:32
           |UINT:0
           |vpiConstType:9
     |vpiPort:
-    \_port: (busy), line:27:9, endln:30:76
+    \_port: (busy), line:36:9, endln:39:76
       |vpiParent:
-      \_ref_module: work@counter (u), line:27:9, endln:30:76
+      \_ref_module: work@counter (u), line:36:9, endln:39:76
       |vpiName:busy
       |vpiHighConn:
-      \_bit_select: (work@top.g[0].b), line:30:57, endln:30:61
+      \_bit_select: (work@top.g[0].b), line:39:57, endln:39:61
         |vpiParent:
-        \_port: (busy), line:27:9, endln:30:76
+        \_port: (busy), line:36:9, endln:39:76
         |vpiName:b
         |vpiFullName:work@top.g[0].b
         |vpiActual:
-        \_logic_net: (work@top.b), line:12:9, endln:12:10
+        \_logic_net: (work@top.b), line:19:9, endln:19:10
         |vpiIndex:
-        \_ref_obj: (work@top.g[0].i), line:30:59, endln:30:60
+        \_ref_obj: (work@top.g[0].i), line:39:59, endln:39:60
           |vpiParent:
-          \_bit_select: (work@top.g[0].b), line:30:57, endln:30:61
+          \_bit_select: (work@top.g[0].b), line:39:57, endln:39:61
           |vpiName:i
           |vpiFullName:work@top.g[0].i
           |vpiActual:
-          \_parameter: (work@top.g[0].i), line:26:11, endln:26:12
+          \_parameter: (work@top.g[0].i), line:35:11, endln:35:12
+    |vpiPort:
+    \_port: (par), line:36:9, endln:39:76
+      |vpiParent:
+      \_ref_module: work@counter (u), line:36:9, endln:39:76
+      |vpiName:par
+      |vpiHighConn:
+      \_bit_select: (work@top.g[0].p), line:39:70, endln:39:74
+        |vpiParent:
+        \_port: (par), line:36:9, endln:39:76
+        |vpiName:p
+        |vpiFullName:work@top.g[0].p
+        |vpiActual:
+        \_logic_net: (work@top.p), line:20:9, endln:20:10
+        |vpiIndex:
+        \_ref_obj: (work@top.g[0].i), line:39:72, endln:39:73
+          |vpiParent:
+          \_bit_select: (work@top.g[0].p), line:39:70, endln:39:74
+          |vpiName:i
+          |vpiFullName:work@top.g[0].i
+          |vpiActual:
+          \_parameter: (work@top.g[0].i), line:35:11, endln:35:12
   |vpiRefModule:
-  \_ref_module: work@counter (u), line:27:9, endln:30:76
+  \_ref_module: work@counter (u), line:36:9, endln:39:76
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiName:u
     |vpiDefName:work@counter
     |vpiPort:
-    \_port: (clk), line:27:9, endln:30:76
+    \_port: (clk), line:36:9, endln:39:76
       |vpiParent:
-      \_ref_module: work@counter (u), line:27:9, endln:30:76
+      \_ref_module: work@counter (u), line:36:9, endln:39:76
       |vpiName:clk
       |vpiHighConn:
-      \_ref_obj: (work@top.g[1].clk), line:29:24, endln:29:27
+      \_ref_obj: (work@top.g[1].clk), line:38:24, endln:38:27
         |vpiParent:
-        \_port: (clk), line:27:9, endln:30:76
+        \_port: (clk), line:36:9, endln:39:76
         |vpiName:clk
         |vpiFullName:work@top.g[1].clk
         |vpiActual:
-        \_logic_net: (work@top.clk), line:10:9, endln:10:12
+        \_logic_net: (work@top.clk), line:14:9, endln:14:12
     |vpiPort:
-    \_port: (rst), line:27:9, endln:30:76
+    \_port: (rst), line:36:9, endln:39:76
       |vpiParent:
-      \_ref_module: work@counter (u), line:27:9, endln:30:76
+      \_ref_module: work@counter (u), line:36:9, endln:39:76
       |vpiName:rst
       |vpiHighConn:
-      \_ref_obj: (work@top.g[1].rst), line:29:36, endln:29:39
+      \_ref_obj: (work@top.g[1].rst), line:38:36, endln:38:39
         |vpiParent:
-        \_port: (rst), line:27:9, endln:30:76
+        \_port: (rst), line:36:9, endln:39:76
         |vpiName:rst
         |vpiFullName:work@top.g[1].rst
         |vpiActual:
-        \_logic_net: (work@top.rst), line:10:14, endln:10:17
+        \_logic_net: (work@top.rst), line:14:14, endln:14:17
     |vpiPort:
-    \_port: (en), line:27:9, endln:30:76
+    \_port: (en), line:36:9, endln:39:76
       |vpiParent:
-      \_ref_module: work@counter (u), line:27:9, endln:30:76
+      \_ref_module: work@counter (u), line:36:9, endln:39:76
       |vpiName:en
       |vpiHighConn:
-      \_constant: , line:29:47, endln:29:50
+      \_bit_select: (work@top.g[1].en), line:38:47, endln:38:52
         |vpiParent:
-        \_port: (en), line:27:9, endln:30:76
-        |vpiDecompile:'1'
-        |vpiSize:1
-        |BIN:1
-        |vpiConstType:3
+        \_port: (en), line:36:9, endln:39:76
+        |vpiName:en
+        |vpiFullName:work@top.g[1].en
+        |vpiActual:
+        \_logic_net: (work@top.en), line:15:9, endln:15:11
+        |vpiIndex:
+        \_ref_obj: (work@top.g[1].i), line:38:50, endln:38:51
+          |vpiParent:
+          \_bit_select: (work@top.g[1].en), line:38:47, endln:38:52
+          |vpiName:i
+          |vpiFullName:work@top.g[1].i
+          |vpiActual:
+          \_parameter: (work@top.g[1].i), line:35:11, endln:35:12
     |vpiPort:
-    \_port: (q), line:27:9, endln:30:76
+    \_port: (q), line:36:9, endln:39:76
       |vpiParent:
-      \_ref_module: work@counter (u), line:27:9, endln:30:76
+      \_ref_module: work@counter (u), line:36:9, endln:39:76
       |vpiName:q
       |vpiHighConn:
-      \_part_select: (work@top.g[1].o), line:30:22, endln:30:47
+      \_part_select: (work@top.g[1].o), line:39:22, endln:39:47
         |vpiParent:
-        \_port: (q), line:27:9, endln:30:76
+        \_port: (q), line:36:9, endln:39:76
         |vpiName:o
         |vpiFullName:work@top.g[1].o
         |vpiActual:
-        \_logic_net: (work@top.o), line:11:9, endln:11:10
+        \_logic_net: (work@top.o), line:18:9, endln:18:10
         |vpiConstantSelect:1
         |vpiLeftRange:
-        \_constant: , line:30:24, endln:30:33
+        \_constant: , line:39:24, endln:39:33
           |vpiParent:
-          \_part_select: (work@top.g[1].o), line:30:22, endln:30:47
+          \_part_select: (work@top.g[1].o), line:39:22, endln:39:47
           |vpiDecompile:15
           |vpiSize:32
           |UINT:15
           |vpiConstType:9
         |vpiRightRange:
-        \_constant: , line:30:41, endln:30:46
+        \_constant: , line:39:41, endln:39:46
           |vpiParent:
-          \_part_select: (work@top.g[1].o), line:30:22, endln:30:47
+          \_part_select: (work@top.g[1].o), line:39:22, endln:39:47
           |vpiDecompile:8
           |vpiSize:32
           |UINT:8
           |vpiConstType:9
     |vpiPort:
-    \_port: (busy), line:27:9, endln:30:76
+    \_port: (busy), line:36:9, endln:39:76
       |vpiParent:
-      \_ref_module: work@counter (u), line:27:9, endln:30:76
+      \_ref_module: work@counter (u), line:36:9, endln:39:76
       |vpiName:busy
       |vpiHighConn:
-      \_bit_select: (work@top.g[1].b), line:30:57, endln:30:61
+      \_bit_select: (work@top.g[1].b), line:39:57, endln:39:61
         |vpiParent:
-        \_port: (busy), line:27:9, endln:30:76
+        \_port: (busy), line:36:9, endln:39:76
         |vpiName:b
         |vpiFullName:work@top.g[1].b
         |vpiActual:
-        \_logic_net: (work@top.b), line:12:9, endln:12:10
+        \_logic_net: (work@top.b), line:19:9, endln:19:10
         |vpiIndex:
-        \_ref_obj: (work@top.g[1].i), line:30:59, endln:30:60
+        \_ref_obj: (work@top.g[1].i), line:39:59, endln:39:60
           |vpiParent:
-          \_bit_select: (work@top.g[1].b), line:30:57, endln:30:61
+          \_bit_select: (work@top.g[1].b), line:39:57, endln:39:61
           |vpiName:i
           |vpiFullName:work@top.g[1].i
           |vpiActual:
-          \_parameter: (work@top.g[1].i), line:26:11, endln:26:12
+          \_parameter: (work@top.g[1].i), line:35:11, endln:35:12
+    |vpiPort:
+    \_port: (par), line:36:9, endln:39:76
+      |vpiParent:
+      \_ref_module: work@counter (u), line:36:9, endln:39:76
+      |vpiName:par
+      |vpiHighConn:
+      \_bit_select: (work@top.g[1].p), line:39:70, endln:39:74
+        |vpiParent:
+        \_port: (par), line:36:9, endln:39:76
+        |vpiName:p
+        |vpiFullName:work@top.g[1].p
+        |vpiActual:
+        \_logic_net: (work@top.p), line:20:9, endln:20:10
+        |vpiIndex:
+        \_ref_obj: (work@top.g[1].i), line:39:72, endln:39:73
+          |vpiParent:
+          \_bit_select: (work@top.g[1].p), line:39:70, endln:39:74
+          |vpiName:i
+          |vpiFullName:work@top.g[1].i
+          |vpiActual:
+          \_parameter: (work@top.g[1].i), line:35:11, endln:35:12
   |vpiArchitectureName:rtl
 |vpiTypedef:
 \_string_typespec: (string)
@@ -130287,18 +130782,18 @@ design: (top)
   |vpiName:unsigned
   |vpiVector:1
 |uhdmtopModules:
-\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
   |vpiParent:
   \_design: (top)
   |vpiName:work@top
   |vpiParameter:
-  \_parameter: (work@top.n), line:9:12, endln:9:13
+  \_parameter: (work@top.n), line:13:12, endln:13:13
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiTypespec:
     \_ref_typespec: (work@top.n.natural)
       |vpiParent:
-      \_parameter: (work@top.n), line:9:12, endln:9:13
+      \_parameter: (work@top.n), line:13:12, endln:13:13
       |vpiName:natural
       |vpiFullName:work@top.n.natural
       |vpiActual:
@@ -130306,13 +130801,13 @@ design: (top)
     |vpiName:n
     |vpiFullName:work@top.n
   |vpiParameter:
-  \_parameter: (work@top.mode), line:9:30, endln:9:34
+  \_parameter: (work@top.mode), line:13:30, endln:13:34
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiTypespec:
     \_ref_typespec: (work@top.mode.natural)
       |vpiParent:
-      \_parameter: (work@top.mode), line:9:30, endln:9:34
+      \_parameter: (work@top.mode), line:13:30, endln:13:34
       |vpiName:natural
       |vpiFullName:work@top.mode.natural
       |vpiActual:
@@ -130320,81 +130815,159 @@ design: (top)
     |vpiName:mode
     |vpiFullName:work@top.mode
   |vpiParamAssign:
-  \_param_assign: , line:9:12, endln:9:13
+  \_param_assign: , line:13:12, endln:13:13
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiRhs:
-    \_constant: , line:9:27, endln:9:28
+    \_constant: , line:13:27, endln:13:28
       |vpiParent:
-      \_param_assign: , line:9:12, endln:9:13
+      \_param_assign: , line:13:12, endln:13:13
       |vpiDecompile:2
       |vpiSize:32
       |UINT:2
       |vpiConstType:9
     |vpiLhs:
-    \_parameter: (work@top.n), line:9:12, endln:9:13
+    \_parameter: (work@top.n), line:13:12, endln:13:13
   |vpiParamAssign:
-  \_param_assign: , line:9:30, endln:9:34
+  \_param_assign: , line:13:30, endln:13:34
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiRhs:
-    \_constant: , line:9:48, endln:9:49
+    \_constant: , line:13:48, endln:13:49
       |vpiParent:
-      \_param_assign: , line:9:30, endln:9:34
+      \_param_assign: , line:13:30, endln:13:34
       |vpiDecompile:1
       |vpiSize:32
       |UINT:1
       |vpiConstType:9
     |vpiLhs:
-    \_parameter: (work@top.mode), line:9:30, endln:9:34
+    \_parameter: (work@top.mode), line:13:30, endln:13:34
   |vpiTypedef:
-  \_logic_typespec: (std_logic_vector), line:11:24, endln:11:60
+  \_logic_typespec: (std_logic_vector), line:15:24, endln:15:56
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiName:std_logic_vector
     |vpiVector:1
     |vpiRange:
-    \_range: , line:11:41, endln:11:59
+    \_range: , line:15:41, endln:15:55
       |vpiParent:
-      \_logic_typespec: (std_logic_vector), line:11:24, endln:11:60
+      \_logic_typespec: (std_logic_vector), line:15:24, endln:15:56
       |vpiLeftRange:
-      \_constant: , line:11:41, endln:11:50
+      \_constant: , line:15:41, endln:15:46
         |vpiParent:
-        \_range: , line:11:41, endln:11:59
-        |vpiDecompile:15
-        |vpiSize:32
-        |UINT:15
-        |vpiConstType:9
-      |vpiRightRange:
-      \_constant: , line:11:58, endln:11:59
-        |vpiParent:
-        \_range: , line:11:41, endln:11:59
-        |vpiDecompile:0
-        |vpiSize:32
-        |UINT:0
-        |vpiConstType:9
-  |vpiTypedef:
-  \_logic_typespec: (std_logic_vector), line:12:24, endln:12:56
-    |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
-    |vpiName:std_logic_vector
-    |vpiVector:1
-    |vpiRange:
-    \_range: , line:12:41, endln:12:55
-      |vpiParent:
-      \_logic_typespec: (std_logic_vector), line:12:24, endln:12:56
-      |vpiLeftRange:
-      \_constant: , line:12:41, endln:12:46
-        |vpiParent:
-        \_range: , line:12:41, endln:12:55
+        \_range: , line:15:41, endln:15:55
         |vpiDecompile:1
         |vpiSize:32
         |UINT:1
         |vpiConstType:9
       |vpiRightRange:
-      \_constant: , line:12:54, endln:12:55
+      \_constant: , line:15:54, endln:15:55
         |vpiParent:
-        \_range: , line:12:41, endln:12:55
+        \_range: , line:15:41, endln:15:55
+        |vpiDecompile:0
+        |vpiSize:32
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_logic_typespec: (std_logic_vector), line:17:24, endln:17:52
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiName:std_logic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:17:41, endln:17:51
+      |vpiParent:
+      \_logic_typespec: (std_logic_vector), line:17:24, endln:17:52
+      |vpiLeftRange:
+      \_constant: , line:17:41, endln:17:42
+        |vpiParent:
+        \_range: , line:17:41, endln:17:51
+        |vpiDecompile:1
+        |vpiSize:32
+        |UINT:1
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:17:50, endln:17:51
+        |vpiParent:
+        \_range: , line:17:41, endln:17:51
+        |vpiDecompile:0
+        |vpiSize:32
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_logic_typespec: (std_logic_vector), line:18:24, endln:18:60
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiName:std_logic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:18:41, endln:18:59
+      |vpiParent:
+      \_logic_typespec: (std_logic_vector), line:18:24, endln:18:60
+      |vpiLeftRange:
+      \_constant: , line:18:41, endln:18:50
+        |vpiParent:
+        \_range: , line:18:41, endln:18:59
+        |vpiDecompile:15
+        |vpiSize:32
+        |UINT:15
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:18:58, endln:18:59
+        |vpiParent:
+        \_range: , line:18:41, endln:18:59
+        |vpiDecompile:0
+        |vpiSize:32
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_logic_typespec: (std_logic_vector), line:19:24, endln:19:56
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiName:std_logic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:19:41, endln:19:55
+      |vpiParent:
+      \_logic_typespec: (std_logic_vector), line:19:24, endln:19:56
+      |vpiLeftRange:
+      \_constant: , line:19:41, endln:19:46
+        |vpiParent:
+        \_range: , line:19:41, endln:19:55
+        |vpiDecompile:1
+        |vpiSize:32
+        |UINT:1
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:19:54, endln:19:55
+        |vpiParent:
+        \_range: , line:19:41, endln:19:55
+        |vpiDecompile:0
+        |vpiSize:32
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_logic_typespec: (std_logic_vector), line:20:24, endln:20:56
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiName:std_logic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:20:41, endln:20:55
+      |vpiParent:
+      \_logic_typespec: (std_logic_vector), line:20:24, endln:20:56
+      |vpiLeftRange:
+      \_constant: , line:20:41, endln:20:46
+        |vpiParent:
+        \_range: , line:20:41, endln:20:55
+        |vpiDecompile:1
+        |vpiSize:32
+        |UINT:1
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:20:54, endln:20:55
+        |vpiParent:
+        \_range: , line:20:41, endln:20:55
         |vpiDecompile:0
         |vpiSize:32
         |UINT:0
@@ -130403,13 +130976,13 @@ design: (top)
   |vpiLibrary:work
   |vpiTop:1
   |vpiNet:
-  \_logic_net: (work@top.clk), line:10:9, endln:10:12
+  \_logic_net: (work@top.clk), line:14:9, endln:14:12
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiTypespec:
     \_ref_typespec: (work@top.clk.std_logic)
       |vpiParent:
-      \_logic_net: (work@top.clk), line:10:9, endln:10:12
+      \_logic_net: (work@top.clk), line:14:9, endln:14:12
       |vpiName:std_logic
       |vpiFullName:work@top.clk.std_logic
       |vpiActual:
@@ -130418,13 +130991,13 @@ design: (top)
     |vpiFullName:work@top.clk
     |vpiNetType:36
   |vpiNet:
-  \_logic_net: (work@top.rst), line:10:14, endln:10:17
+  \_logic_net: (work@top.rst), line:14:14, endln:14:17
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiTypespec:
     \_ref_typespec: (work@top.rst.std_logic)
       |vpiParent:
-      \_logic_net: (work@top.rst), line:10:14, endln:10:17
+      \_logic_net: (work@top.rst), line:14:14, endln:14:17
       |vpiName:std_logic
       |vpiFullName:work@top.rst.std_logic
       |vpiActual:
@@ -130433,43 +131006,103 @@ design: (top)
     |vpiFullName:work@top.rst
     |vpiNetType:36
   |vpiNet:
-  \_logic_net: (work@top.o), line:11:9, endln:11:10
+  \_logic_net: (work@top.en), line:15:9, endln:15:11
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiTypespec:
+    \_ref_typespec: (work@top.en.std_logic_vector)
+      |vpiParent:
+      \_logic_net: (work@top.en), line:15:9, endln:15:11
+      |vpiName:std_logic_vector
+      |vpiFullName:work@top.en.std_logic_vector
+      |vpiActual:
+      \_logic_typespec: (std_logic_vector), line:15:24, endln:15:56
+    |vpiName:en
+    |vpiFullName:work@top.en
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.din), line:16:9, endln:16:12
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiTypespec:
+    \_ref_typespec: (work@top.din.byte_t)
+      |vpiParent:
+      \_logic_net: (work@top.din), line:16:9, endln:16:12
+      |vpiName:byte_t
+      |vpiFullName:work@top.din.byte_t
+      |vpiActual:
+      \_logic_typespec: (byte_t), line:8:3, endln:8:50
+    |vpiName:din
+    |vpiFullName:work@top.din
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.sel), line:17:9, endln:17:12
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiTypespec:
+    \_ref_typespec: (work@top.sel.std_logic_vector)
+      |vpiParent:
+      \_logic_net: (work@top.sel), line:17:9, endln:17:12
+      |vpiName:std_logic_vector
+      |vpiFullName:work@top.sel.std_logic_vector
+      |vpiActual:
+      \_logic_typespec: (std_logic_vector), line:17:24, endln:17:52
+    |vpiName:sel
+    |vpiFullName:work@top.sel
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.o), line:18:9, endln:18:10
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiTypespec:
     \_ref_typespec: (work@top.o.std_logic_vector)
       |vpiParent:
-      \_logic_net: (work@top.o), line:11:9, endln:11:10
+      \_logic_net: (work@top.o), line:18:9, endln:18:10
       |vpiName:std_logic_vector
       |vpiFullName:work@top.o.std_logic_vector
       |vpiActual:
-      \_logic_typespec: (std_logic_vector), line:11:24, endln:11:60
+      \_logic_typespec: (std_logic_vector), line:18:24, endln:18:60
     |vpiName:o
     |vpiFullName:work@top.o
     |vpiNetType:36
   |vpiNet:
-  \_logic_net: (work@top.b), line:12:9, endln:12:10
+  \_logic_net: (work@top.b), line:19:9, endln:19:10
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiTypespec:
     \_ref_typespec: (work@top.b.std_logic_vector)
       |vpiParent:
-      \_logic_net: (work@top.b), line:12:9, endln:12:10
+      \_logic_net: (work@top.b), line:19:9, endln:19:10
       |vpiName:std_logic_vector
       |vpiFullName:work@top.b.std_logic_vector
       |vpiActual:
-      \_logic_typespec: (std_logic_vector), line:12:24, endln:12:56
+      \_logic_typespec: (std_logic_vector), line:19:24, endln:19:56
     |vpiName:b
     |vpiFullName:work@top.b
     |vpiNetType:36
   |vpiNet:
-  \_logic_net: (work@top.sum), line:13:9, endln:13:12
+  \_logic_net: (work@top.p), line:20:9, endln:20:10
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiTypespec:
+    \_ref_typespec: (work@top.p.std_logic_vector)
+      |vpiParent:
+      \_logic_net: (work@top.p), line:20:9, endln:20:10
+      |vpiName:std_logic_vector
+      |vpiFullName:work@top.p.std_logic_vector
+      |vpiActual:
+      \_logic_typespec: (std_logic_vector), line:20:24, endln:20:56
+    |vpiName:p
+    |vpiFullName:work@top.p
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.sum), line:21:9, endln:21:12
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiTypespec:
     \_ref_typespec: (work@top.sum.byte_t)
       |vpiParent:
-      \_logic_net: (work@top.sum), line:13:9, endln:13:12
+      \_logic_net: (work@top.sum), line:21:9, endln:21:12
       |vpiName:byte_t
       |vpiFullName:work@top.sum.byte_t
       |vpiActual:
@@ -130478,13 +131111,28 @@ design: (top)
     |vpiFullName:work@top.sum
     |vpiNetType:36
   |vpiNet:
-  \_struct_net: (work@top.pair), line:23:10, endln:23:14
+  \_logic_net: (work@top.m), line:22:9, endln:22:10
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiTypespec:
+    \_ref_typespec: (work@top.m.byte_t)
+      |vpiParent:
+      \_logic_net: (work@top.m), line:22:9, endln:22:10
+      |vpiName:byte_t
+      |vpiFullName:work@top.m.byte_t
+      |vpiActual:
+      \_logic_typespec: (byte_t), line:8:3, endln:8:50
+    |vpiName:m
+    |vpiFullName:work@top.m
+    |vpiNetType:36
+  |vpiNet:
+  \_struct_net: (work@top.pair), line:32:10, endln:32:14
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiTypespec:
     \_ref_typespec: (work@top.pair.pair_t)
       |vpiParent:
-      \_struct_net: (work@top.pair), line:23:10, endln:23:14
+      \_struct_net: (work@top.pair), line:32:10, endln:32:14
       |vpiName:pair_t
       |vpiFullName:work@top.pair.pair_t
       |vpiActual:
@@ -130492,13 +131140,13 @@ design: (top)
     |vpiName:pair
     |vpiFullName:work@top.pair
   |vpiArrayNet:
-  \_array_net: (work@top.mem), line:24:10, endln:24:13
+  \_array_net: (work@top.mem), line:33:10, endln:33:13
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiTypespec:
     \_ref_typespec: (work@top.mem.mem_t)
       |vpiParent:
-      \_array_net: (work@top.mem), line:24:10, endln:24:13
+      \_array_net: (work@top.mem), line:33:10, endln:33:13
       |vpiName:mem_t
       |vpiFullName:work@top.mem.mem_t
       |vpiActual:
@@ -130508,13 +131156,13 @@ design: (top)
     |vpiRange:
     \_range: , line:13:24, endln:13:38
     |vpiNet:
-    \_logic_net: (work@top.mem), line:24:10, endln:24:13
+    \_logic_net: (work@top.mem), line:33:10, endln:33:13
       |vpiParent:
-      \_array_net: (work@top.mem), line:24:10, endln:24:13
+      \_array_net: (work@top.mem), line:33:10, endln:33:13
       |vpiTypespec:
       \_ref_typespec: (work@top.mem.mem.byte_t)
         |vpiParent:
-        \_logic_net: (work@top.mem), line:24:10, endln:24:13
+        \_logic_net: (work@top.mem), line:33:10, endln:33:13
         |vpiName:byte_t
         |vpiFullName:work@top.mem.mem.byte_t
         |vpiActual:
@@ -130525,137 +131173,252 @@ design: (top)
   |vhpiLibLogicalNameP:work
   |vpiTopModule:1
   |vpiPort:
-  \_port: (clk), line:10:9, endln:10:12
+  \_port: (clk), line:14:9, endln:14:12
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiName:clk
     |vpiDirection:1
     |vpiLowConn:
-    \_ref_obj: (work@top.clk), line:10:9, endln:10:12
+    \_ref_obj: (work@top.clk), line:14:9, endln:14:12
       |vpiParent:
-      \_port: (clk), line:10:9, endln:10:12
+      \_port: (clk), line:14:9, endln:14:12
       |vpiName:clk
       |vpiFullName:work@top.clk
       |vpiActual:
-      \_logic_net: (work@top.clk), line:10:9, endln:10:12
+      \_logic_net: (work@top.clk), line:14:9, endln:14:12
     |vpiTypedef:
     \_ref_typespec: (work@top.clk.std_logic)
       |vpiParent:
-      \_port: (clk), line:10:9, endln:10:12
+      \_port: (clk), line:14:9, endln:14:12
       |vpiName:std_logic
       |vpiFullName:work@top.clk.std_logic
       |vpiActual:
       \_logic_typespec: (std_logic)
     |vhpiModeP:1001
   |vpiPort:
-  \_port: (rst), line:10:14, endln:10:17
+  \_port: (rst), line:14:14, endln:14:17
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiName:rst
     |vpiDirection:1
     |vpiLowConn:
-    \_ref_obj: (work@top.rst), line:10:14, endln:10:17
+    \_ref_obj: (work@top.rst), line:14:14, endln:14:17
       |vpiParent:
-      \_port: (rst), line:10:14, endln:10:17
+      \_port: (rst), line:14:14, endln:14:17
       |vpiName:rst
       |vpiFullName:work@top.rst
       |vpiActual:
-      \_logic_net: (work@top.rst), line:10:14, endln:10:17
+      \_logic_net: (work@top.rst), line:14:14, endln:14:17
     |vpiTypedef:
     \_ref_typespec: (work@top.rst.std_logic)
       |vpiParent:
-      \_port: (rst), line:10:14, endln:10:17
+      \_port: (rst), line:14:14, endln:14:17
       |vpiName:std_logic
       |vpiFullName:work@top.rst.std_logic
       |vpiActual:
       \_logic_typespec: (std_logic)
     |vhpiModeP:1001
   |vpiPort:
-  \_port: (o), line:11:9, endln:11:10
+  \_port: (en), line:15:9, endln:15:11
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiName:en
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@top.en), line:15:9, endln:15:11
+      |vpiParent:
+      \_port: (en), line:15:9, endln:15:11
+      |vpiName:en
+      |vpiFullName:work@top.en
+      |vpiActual:
+      \_logic_net: (work@top.en), line:15:9, endln:15:11
+    |vpiTypedef:
+    \_ref_typespec: (work@top.en.std_logic_vector)
+      |vpiParent:
+      \_port: (en), line:15:9, endln:15:11
+      |vpiName:std_logic_vector
+      |vpiFullName:work@top.en.std_logic_vector
+      |vpiActual:
+      \_logic_typespec: (std_logic_vector), line:15:24, endln:15:56
+    |vhpiModeP:1001
+  |vpiPort:
+  \_port: (din), line:16:9, endln:16:12
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiName:din
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@top.din), line:16:9, endln:16:12
+      |vpiParent:
+      \_port: (din), line:16:9, endln:16:12
+      |vpiName:din
+      |vpiFullName:work@top.din
+      |vpiActual:
+      \_logic_net: (work@top.din), line:16:9, endln:16:12
+    |vpiTypedef:
+    \_ref_typespec: (work@top.din.byte_t)
+      |vpiParent:
+      \_port: (din), line:16:9, endln:16:12
+      |vpiName:byte_t
+      |vpiFullName:work@top.din.byte_t
+      |vpiActual:
+      \_logic_typespec: (byte_t), line:8:3, endln:8:50
+    |vhpiModeP:1001
+  |vpiPort:
+  \_port: (sel), line:17:9, endln:17:12
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiName:sel
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@top.sel), line:17:9, endln:17:12
+      |vpiParent:
+      \_port: (sel), line:17:9, endln:17:12
+      |vpiName:sel
+      |vpiFullName:work@top.sel
+      |vpiActual:
+      \_logic_net: (work@top.sel), line:17:9, endln:17:12
+    |vpiTypedef:
+    \_ref_typespec: (work@top.sel.std_logic_vector)
+      |vpiParent:
+      \_port: (sel), line:17:9, endln:17:12
+      |vpiName:std_logic_vector
+      |vpiFullName:work@top.sel.std_logic_vector
+      |vpiActual:
+      \_logic_typespec: (std_logic_vector), line:17:24, endln:17:52
+    |vhpiModeP:1001
+  |vpiPort:
+  \_port: (o), line:18:9, endln:18:10
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiName:o
     |vpiDirection:2
     |vpiLowConn:
-    \_ref_obj: (work@top.o), line:11:9, endln:11:10
+    \_ref_obj: (work@top.o), line:18:9, endln:18:10
       |vpiParent:
-      \_port: (o), line:11:9, endln:11:10
+      \_port: (o), line:18:9, endln:18:10
       |vpiName:o
       |vpiFullName:work@top.o
       |vpiActual:
-      \_logic_net: (work@top.o), line:11:9, endln:11:10
+      \_logic_net: (work@top.o), line:18:9, endln:18:10
     |vpiTypedef:
     \_ref_typespec: (work@top.o.std_logic_vector)
       |vpiParent:
-      \_port: (o), line:11:9, endln:11:10
+      \_port: (o), line:18:9, endln:18:10
       |vpiName:std_logic_vector
       |vpiFullName:work@top.o.std_logic_vector
       |vpiActual:
-      \_logic_typespec: (std_logic_vector), line:11:24, endln:11:60
+      \_logic_typespec: (std_logic_vector), line:18:24, endln:18:60
     |vhpiModeP:1002
   |vpiPort:
-  \_port: (b), line:12:9, endln:12:10
+  \_port: (b), line:19:9, endln:19:10
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiName:b
     |vpiDirection:2
     |vpiLowConn:
-    \_ref_obj: (work@top.b), line:12:9, endln:12:10
+    \_ref_obj: (work@top.b), line:19:9, endln:19:10
       |vpiParent:
-      \_port: (b), line:12:9, endln:12:10
+      \_port: (b), line:19:9, endln:19:10
       |vpiName:b
       |vpiFullName:work@top.b
       |vpiActual:
-      \_logic_net: (work@top.b), line:12:9, endln:12:10
+      \_logic_net: (work@top.b), line:19:9, endln:19:10
     |vpiTypedef:
     \_ref_typespec: (work@top.b.std_logic_vector)
       |vpiParent:
-      \_port: (b), line:12:9, endln:12:10
+      \_port: (b), line:19:9, endln:19:10
       |vpiName:std_logic_vector
       |vpiFullName:work@top.b.std_logic_vector
       |vpiActual:
-      \_logic_typespec: (std_logic_vector), line:12:24, endln:12:56
+      \_logic_typespec: (std_logic_vector), line:19:24, endln:19:56
     |vhpiModeP:1002
   |vpiPort:
-  \_port: (sum), line:13:9, endln:13:12
+  \_port: (p), line:20:9, endln:20:10
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiName:p
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.p), line:20:9, endln:20:10
+      |vpiParent:
+      \_port: (p), line:20:9, endln:20:10
+      |vpiName:p
+      |vpiFullName:work@top.p
+      |vpiActual:
+      \_logic_net: (work@top.p), line:20:9, endln:20:10
+    |vpiTypedef:
+    \_ref_typespec: (work@top.p.std_logic_vector)
+      |vpiParent:
+      \_port: (p), line:20:9, endln:20:10
+      |vpiName:std_logic_vector
+      |vpiFullName:work@top.p.std_logic_vector
+      |vpiActual:
+      \_logic_typespec: (std_logic_vector), line:20:24, endln:20:56
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (sum), line:21:9, endln:21:12
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiName:sum
     |vpiDirection:2
     |vpiLowConn:
-    \_ref_obj: (work@top.sum), line:13:9, endln:13:12
+    \_ref_obj: (work@top.sum), line:21:9, endln:21:12
       |vpiParent:
-      \_port: (sum), line:13:9, endln:13:12
+      \_port: (sum), line:21:9, endln:21:12
       |vpiName:sum
       |vpiFullName:work@top.sum
       |vpiActual:
-      \_logic_net: (work@top.sum), line:13:9, endln:13:12
+      \_logic_net: (work@top.sum), line:21:9, endln:21:12
     |vpiTypedef:
     \_ref_typespec: (work@top.sum.byte_t)
       |vpiParent:
-      \_port: (sum), line:13:9, endln:13:12
+      \_port: (sum), line:21:9, endln:21:12
       |vpiName:byte_t
       |vpiFullName:work@top.sum.byte_t
       |vpiActual:
       \_logic_typespec: (byte_t), line:8:3, endln:8:50
     |vhpiModeP:1002
-  |vpiProcess:
-  \_always: , line:46:10, endln:55:15
+  |vpiPort:
+  \_port: (m), line:22:9, endln:22:10
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
-    |vpiStmt:
-    \_begin: (work@top), line:46:10, endln:55:15
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiName:m
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.m), line:22:9, endln:22:10
       |vpiParent:
-      \_always: , line:46:10, endln:55:15
+      \_port: (m), line:22:9, endln:22:10
+      |vpiName:m
+      |vpiFullName:work@top.m
+      |vpiActual:
+      \_logic_net: (work@top.m), line:22:9, endln:22:10
+    |vpiTypedef:
+    \_ref_typespec: (work@top.m.byte_t)
+      |vpiParent:
+      \_port: (m), line:22:9, endln:22:10
+      |vpiName:byte_t
+      |vpiFullName:work@top.m.byte_t
+      |vpiActual:
+      \_logic_typespec: (byte_t), line:8:3, endln:8:50
+    |vhpiModeP:1002
+  |vpiProcess:
+  \_always: , line:55:10, endln:65:15
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiStmt:
+    \_begin: (work@top), line:55:10, endln:65:15
+      |vpiParent:
+      \_always: , line:55:10, endln:65:15
       |vpiFullName:work@top
       |vpiVariables:
-      \_int_var: (work@top.acc), line:47:14, endln:47:17
+      \_int_var: (work@top.acc), line:56:14, endln:56:17
         |vpiParent:
-        \_begin: (work@top), line:46:10, endln:55:15
+        \_begin: (work@top), line:55:10, endln:65:15
         |vpiTypespec:
         \_ref_typespec: (work@top.acc.integer)
           |vpiParent:
-          \_int_var: (work@top.acc), line:47:14, endln:47:17
+          \_int_var: (work@top.acc), line:56:14, endln:56:17
           |vpiName:integer
           |vpiFullName:work@top.acc.integer
           |vpiActual:
@@ -130663,195 +131426,236 @@ design: (top)
         |vpiName:acc
         |vpiFullName:work@top.acc
       |vpiStmt:
-      \_assignment: , line:49:5, endln:49:14
+      \_assignment: , line:58:5, endln:58:14
         |vpiParent:
-        \_begin: (work@top), line:46:10, endln:55:15
+        \_begin: (work@top), line:55:10, endln:65:15
         |vpiOpType:82
         |vpiBlocking:1
         |vpiRhs:
-        \_constant: , line:49:12, endln:49:13
+        \_constant: , line:58:12, endln:58:13
           |vpiParent:
-          \_assignment: , line:49:5, endln:49:14
+          \_assignment: , line:58:5, endln:58:14
           |vpiDecompile:0
           |vpiSize:32
           |UINT:0
           |vpiConstType:9
         |vpiLhs:
-        \_ref_obj: (work@top.acc), line:49:5, endln:49:8
+        \_ref_obj: (work@top.acc), line:58:5, endln:58:8
           |vpiParent:
-          \_assignment: , line:49:5, endln:49:14
+          \_assignment: , line:58:5, endln:58:14
           |vpiName:acc
           |vpiFullName:work@top.acc
           |vpiActual:
-          \_int_var: (work@top.acc), line:47:14, endln:47:17
+          \_int_var: (work@top.acc), line:56:14, endln:56:17
       |vpiStmt:
-      \_for_stmt: (work@top), line:50:5, endln:53:14
+      \_for_stmt: (work@top), line:59:5, endln:62:14
         |vpiParent:
-        \_begin: (work@top), line:46:10, endln:55:15
+        \_begin: (work@top), line:55:10, endln:65:15
         |vpiFullName:work@top
         |vpiForInitStmt:
-        \_assignment: , line:50:9, endln:50:28
+        \_assignment: , line:59:9, endln:59:28
           |vpiParent:
-          \_for_stmt: (work@top), line:50:5, endln:53:14
+          \_for_stmt: (work@top), line:59:5, endln:62:14
           |vpiOpType:82
           |vpiBlocking:1
           |vpiRhs:
-          \_constant: , line:50:14, endln:50:15
+          \_constant: , line:59:14, endln:59:15
             |vpiParent:
-            \_assignment: , line:50:9, endln:50:28
+            \_assignment: , line:59:9, endln:59:28
             |vpiDecompile:0
             |vpiSize:32
             |UINT:0
             |vpiConstType:9
           |vpiLhs:
-          \_ref_obj: (work@top.k), line:50:9, endln:50:10
+          \_ref_obj: (work@top.k), line:59:9, endln:59:10
             |vpiParent:
-            \_assignment: , line:50:9, endln:50:28
+            \_assignment: , line:59:9, endln:59:28
             |vpiName:k
             |vpiFullName:work@top.k
             |vpiActual:
-            \_int_var: (work@top.k), line:50:9, endln:50:10
+            \_int_var: (work@top.k), line:59:9, endln:59:10
         |vpiCondition:
-        \_operation: , line:50:9, endln:50:28
+        \_operation: , line:59:9, endln:59:28
           |vpiParent:
-          \_for_stmt: (work@top), line:50:5, endln:53:14
+          \_for_stmt: (work@top), line:59:5, endln:62:14
           |vpiOpType:21
           |vpiOperand:
-          \_ref_obj: (work@top.k), line:50:9, endln:50:10
+          \_ref_obj: (work@top.k), line:59:9, endln:59:10
             |vpiParent:
-            \_operation: , line:50:9, endln:50:28
+            \_operation: , line:59:9, endln:59:28
             |vpiName:k
             |vpiFullName:work@top.k
             |vpiActual:
-            \_int_var: (work@top.k), line:50:9, endln:50:10
+            \_int_var: (work@top.k), line:59:9, endln:59:10
           |vpiOperand:
-          \_constant: , line:50:19, endln:50:28
+          \_constant: , line:59:19, endln:59:28
             |vpiParent:
-            \_operation: , line:50:9, endln:50:28
+            \_operation: , line:59:9, endln:59:28
             |vpiDecompile:3
             |vpiSize:32
             |UINT:3
             |vpiConstType:9
         |vpiForIncStmt:
-        \_assignment: , line:50:9, endln:50:28
+        \_assignment: , line:59:9, endln:59:28
           |vpiParent:
-          \_for_stmt: (work@top), line:50:5, endln:53:14
+          \_for_stmt: (work@top), line:59:5, endln:62:14
           |vpiOpType:82
           |vpiBlocking:1
           |vpiRhs:
-          \_operation: , line:50:9, endln:50:28
+          \_operation: , line:59:9, endln:59:28
             |vpiParent:
-            \_assignment: , line:50:9, endln:50:28
+            \_assignment: , line:59:9, endln:59:28
             |vpiOpType:24
             |vpiOperand:
-            \_ref_obj: (work@top.k), line:50:9, endln:50:10
+            \_ref_obj: (work@top.k), line:59:9, endln:59:10
               |vpiParent:
-              \_operation: , line:50:9, endln:50:28
+              \_operation: , line:59:9, endln:59:28
               |vpiName:k
               |vpiFullName:work@top.k
               |vpiActual:
-              \_int_var: (work@top.k), line:50:9, endln:50:10
+              \_int_var: (work@top.k), line:59:9, endln:59:10
             |vpiOperand:
-            \_constant: , line:50:9, endln:50:28
+            \_constant: , line:59:9, endln:59:28
               |vpiParent:
-              \_operation: , line:50:9, endln:50:28
+              \_operation: , line:59:9, endln:59:28
               |vpiDecompile:1
               |vpiSize:32
               |UINT:1
               |vpiConstType:9
           |vpiLhs:
-          \_ref_obj: (work@top.k), line:50:9, endln:50:10
+          \_ref_obj: (work@top.k), line:59:9, endln:59:10
             |vpiParent:
-            \_assignment: , line:50:9, endln:50:28
+            \_assignment: , line:59:9, endln:59:28
             |vpiName:k
             |vpiFullName:work@top.k
             |vpiActual:
-            \_int_var: (work@top.k), line:50:9, endln:50:10
+            \_int_var: (work@top.k), line:59:9, endln:59:10
         |vpiStmt:
-        \_begin: (work@top), line:51:7, endln:52:23
+        \_begin: (work@top), line:60:7, endln:61:23
           |vpiParent:
-          \_for_stmt: (work@top), line:50:5, endln:53:14
+          \_for_stmt: (work@top), line:59:5, endln:62:14
           |vpiFullName:work@top
           |vpiStmt:
-          \_assignment: , line:51:7, endln:51:25
+          \_assignment: , line:60:7, endln:60:69
             |vpiParent:
-            \_begin: (work@top), line:51:7, endln:52:23
+            \_begin: (work@top), line:60:7, endln:61:23
             |vpiOpType:82
             |vpiRhs:
-            \_hier_path: (work@top.pair.lo), line:51:17, endln:51:24
+            \_operation: , line:60:17, endln:60:68
               |vpiParent:
-              \_assignment: , line:51:7, endln:51:25
-              |vpiActual:
-              \_ref_obj: (work@top.pair), line:51:17, endln:51:21
+              \_assignment: , line:60:7, endln:60:69
+              |vpiTypespec:
+              \_ref_typespec: (work@top.std_logic_vector)
                 |vpiParent:
-                \_hier_path: (work@top.pair.lo), line:51:17, endln:51:24
-                |vpiName:pair
-                |vpiFullName:work@top.pair
+                \_operation: , line:60:17, endln:60:68
+                |vpiName:std_logic_vector
+                |vpiFullName:work@top.std_logic_vector
                 |vpiActual:
-                \_struct_net: (work@top.pair), line:23:10, endln:23:14
-              |vpiActual:
-              \_ref_obj: (work@top.lo), line:51:22, endln:51:24
+                \_logic_typespec: (std_logic_vector)
+              |vpiOpType:67
+              |vpiOperand:
+              \_func_call: (rotate_left), line:60:34, endln:60:67
                 |vpiParent:
-                \_hier_path: (work@top.pair.lo), line:51:17, endln:51:24
-                |vpiName:lo
-                |vpiFullName:work@top.lo
-                |vpiActual:
-                \_typespec_member: (lo), line:10:5, endln:10:7
-              |vpiName:pair.lo
-              |vpiFullName:work@top.pair.lo
+                \_operation: , line:60:17, endln:60:68
+                |vpiArgument:
+                \_operation: , line:60:46, endln:60:63
+                  |vpiParent:
+                  \_func_call: (rotate_left), line:60:34, endln:60:67
+                  |vpiTypespec:
+                  \_ref_typespec: (work@top.unsigned)
+                    |vpiParent:
+                    \_operation: , line:60:46, endln:60:63
+                    |vpiName:unsigned
+                    |vpiFullName:work@top.unsigned
+                    |vpiActual:
+                    \_logic_typespec: (unsigned)
+                  |vpiOpType:67
+                  |vpiOperand:
+                  \_hier_path: (work@top.pair.lo), line:60:55, endln:60:62
+                    |vpiParent:
+                    \_operation: , line:60:46, endln:60:63
+                    |vpiActual:
+                    \_ref_obj: (work@top.pair), line:60:55, endln:60:59
+                      |vpiParent:
+                      \_hier_path: (work@top.pair.lo), line:60:55, endln:60:62
+                      |vpiName:pair
+                      |vpiFullName:work@top.pair
+                      |vpiActual:
+                      \_struct_net: (work@top.pair), line:32:10, endln:32:14
+                    |vpiActual:
+                    \_ref_obj: (work@top.lo), line:60:60, endln:60:62
+                      |vpiParent:
+                      \_hier_path: (work@top.pair.lo), line:60:55, endln:60:62
+                      |vpiName:lo
+                      |vpiFullName:work@top.lo
+                      |vpiActual:
+                      \_typespec_member: (lo), line:10:5, endln:10:7
+                    |vpiName:pair.lo
+                    |vpiFullName:work@top.pair.lo
+                |vpiArgument:
+                \_ref_obj: (work@top.k), line:60:65, endln:60:66
+                  |vpiParent:
+                  \_func_call: (rotate_left), line:60:34, endln:60:67
+                  |vpiName:k
+                  |vpiFullName:work@top.k
+                  |vpiActual:
+                  \_int_var: (work@top.k), line:59:9, endln:59:10
+                |vpiName:rotate_left
+                |vpiFunction:
+                \_function: (ieee@numeric_std.rotate_left), line:2801:3, endln:2807:28
             |vpiLhs:
-            \_bit_select: (work@top.mem), line:51:7, endln:51:13
+            \_bit_select: (work@top.mem), line:60:7, endln:60:13
               |vpiParent:
-              \_assignment: , line:51:7, endln:51:25
+              \_assignment: , line:60:7, endln:60:69
               |vpiName:mem
               |vpiFullName:work@top.mem
               |vpiActual:
-              \_array_net: (work@top.mem), line:24:10, endln:24:13
+              \_array_net: (work@top.mem), line:33:10, endln:33:13
               |vpiIndex:
-              \_ref_obj: (work@top.k), line:51:11, endln:51:12
+              \_ref_obj: (work@top.k), line:60:11, endln:60:12
                 |vpiParent:
-                \_bit_select: (work@top.mem), line:51:7, endln:51:13
+                \_bit_select: (work@top.mem), line:60:7, endln:60:13
                 |vpiName:k
                 |vpiFullName:work@top.k
                 |vpiActual:
-                \_int_var: (work@top.k), line:50:9, endln:50:10
+                \_int_var: (work@top.k), line:59:9, endln:59:10
           |vpiStmt:
-          \_assignment: , line:52:7, endln:52:23
+          \_assignment: , line:61:7, endln:61:23
             |vpiParent:
-            \_begin: (work@top), line:51:7, endln:52:23
+            \_begin: (work@top), line:60:7, endln:61:23
             |vpiOpType:82
             |vpiBlocking:1
             |vpiRhs:
-            \_func_call: (inc), line:52:14, endln:52:22
+            \_func_call: (inc), line:61:14, endln:61:22
               |vpiParent:
-              \_assignment: , line:52:7, endln:52:23
+              \_assignment: , line:61:7, endln:61:23
               |vpiArgument:
-              \_ref_obj: (work@top.acc), line:52:18, endln:52:21
+              \_ref_obj: (work@top.acc), line:61:18, endln:61:21
                 |vpiParent:
-                \_func_call: (inc), line:52:14, endln:52:22
+                \_func_call: (inc), line:61:14, endln:61:22
                 |vpiName:acc
                 |vpiFullName:work@top.acc
                 |vpiActual:
-                \_int_var: (work@top.acc), line:47:14, endln:47:17
+                \_int_var: (work@top.acc), line:56:14, endln:56:17
               |vpiName:inc
               |vpiFunction:
               \_function: (work@cfg_pkg.inc), line:19:3, endln:22:16
             |vpiLhs:
-            \_ref_obj: (work@top.acc), line:52:7, endln:52:10
+            \_ref_obj: (work@top.acc), line:61:7, endln:61:10
               |vpiParent:
-              \_assignment: , line:52:7, endln:52:23
+              \_assignment: , line:61:7, endln:61:23
               |vpiName:acc
               |vpiFullName:work@top.acc
               |vpiActual:
-              \_int_var: (work@top.acc), line:47:14, endln:47:17
+              \_int_var: (work@top.acc), line:56:14, endln:56:17
         |vpiLoopVars:
-        \_int_var: (work@top.k), line:50:9, endln:50:10
+        \_int_var: (work@top.k), line:59:9, endln:59:10
           |vpiParent:
-          \_for_stmt: (work@top), line:50:5, endln:53:14
+          \_for_stmt: (work@top), line:59:5, endln:62:14
           |vpiTypespec:
           \_ref_typespec: (work@top.k.integer)
             |vpiParent:
-            \_int_var: (work@top.k), line:50:9, endln:50:10
+            \_int_var: (work@top.k), line:59:9, endln:59:10
             |vpiName:integer
             |vpiFullName:work@top.k.integer
             |vpiActual:
@@ -130859,81 +131663,135 @@ design: (top)
           |vpiName:k
           |vpiFullName:work@top.k
         |vpiRange:
-        \_range: , line:50:14, endln:50:28
+        \_range: , line:59:14, endln:59:28
           |vpiParent:
-          \_for_stmt: (work@top), line:50:5, endln:53:14
+          \_for_stmt: (work@top), line:59:5, endln:62:14
           |vpiLeftRange:
-          \_constant: , line:50:14, endln:50:15
+          \_constant: , line:59:14, endln:59:15
             |vpiParent:
-            \_range: , line:50:14, endln:50:28
+            \_range: , line:59:14, endln:59:28
             |vpiDecompile:0
             |vpiSize:32
             |UINT:0
             |vpiConstType:9
           |vpiRightRange:
-          \_constant: , line:50:19, endln:50:28
+          \_constant: , line:59:19, endln:59:28
             |vpiParent:
-            \_range: , line:50:14, endln:50:28
+            \_range: , line:59:14, endln:59:28
             |vpiDecompile:3
             |vpiSize:32
             |UINT:3
             |vpiConstType:9
       |vpiStmt:
-      \_assignment: , line:54:5, endln:54:20
+      \_assignment: , line:64:5, endln:64:70
         |vpiParent:
-        \_begin: (work@top), line:46:10, endln:55:15
+        \_begin: (work@top), line:55:10, endln:65:15
         |vpiOpType:82
         |vpiRhs:
-        \_hier_path: (work@top.pair.hi), line:54:12, endln:54:19
+        \_operation: , line:64:12, endln:64:69
           |vpiParent:
-          \_assignment: , line:54:5, endln:54:20
-          |vpiActual:
-          \_ref_obj: (work@top.pair), line:54:12, endln:54:16
+          \_assignment: , line:64:5, endln:64:70
+          |vpiTypespec:
+          \_ref_typespec: (work@top.std_logic_vector)
             |vpiParent:
-            \_hier_path: (work@top.pair.hi), line:54:12, endln:54:19
-            |vpiName:pair
-            |vpiFullName:work@top.pair
+            \_operation: , line:64:12, endln:64:69
+            |vpiName:std_logic_vector
+            |vpiFullName:work@top.std_logic_vector
             |vpiActual:
-            \_struct_net: (work@top.pair), line:23:10, endln:23:14
-          |vpiActual:
-          \_ref_obj: (work@top.hi), line:54:17, endln:54:19
+            \_logic_typespec: (std_logic_vector)
+          |vpiOpType:67
+          |vpiOperand:
+          \_operation: , line:64:29, endln:64:68
             |vpiParent:
-            \_hier_path: (work@top.pair.hi), line:54:12, endln:54:19
-            |vpiName:hi
-            |vpiFullName:work@top.hi
-            |vpiActual:
-            \_typespec_member: (hi), line:11:5, endln:11:7
-          |vpiName:pair.hi
-          |vpiFullName:work@top.pair.hi
+            \_operation: , line:64:12, endln:64:69
+            |vpiOpType:24
+            |vpiOperand:
+            \_operation: , line:64:29, endln:64:46
+              |vpiParent:
+              \_operation: , line:64:29, endln:64:68
+              |vpiTypespec:
+              \_ref_typespec: (work@top.unsigned)
+                |vpiParent:
+                \_operation: , line:64:29, endln:64:46
+                |vpiName:unsigned
+                |vpiFullName:work@top.unsigned
+                |vpiActual:
+                \_logic_typespec: (unsigned)
+              |vpiOpType:67
+              |vpiOperand:
+              \_hier_path: (work@top.pair.hi), line:64:38, endln:64:45
+                |vpiParent:
+                \_operation: , line:64:29, endln:64:46
+                |vpiActual:
+                \_ref_obj: (work@top.pair), line:64:38, endln:64:42
+                  |vpiParent:
+                  \_hier_path: (work@top.pair.hi), line:64:38, endln:64:45
+                  |vpiName:pair
+                  |vpiFullName:work@top.pair
+                  |vpiActual:
+                  \_struct_net: (work@top.pair), line:32:10, endln:32:14
+                |vpiActual:
+                \_ref_obj: (work@top.hi), line:64:43, endln:64:45
+                  |vpiParent:
+                  \_hier_path: (work@top.pair.hi), line:64:38, endln:64:45
+                  |vpiName:hi
+                  |vpiFullName:work@top.hi
+                  |vpiActual:
+                  \_typespec_member: (hi), line:11:5, endln:11:7
+                |vpiName:pair.hi
+                |vpiFullName:work@top.pair.hi
+            |vpiOperand:
+            \_func_call: (to_unsigned), line:64:49, endln:64:68
+              |vpiParent:
+              \_operation: , line:64:29, endln:64:68
+              |vpiArgument:
+              \_ref_obj: (work@top.acc), line:64:61, endln:64:64
+                |vpiParent:
+                \_func_call: (to_unsigned), line:64:49, endln:64:68
+                |vpiName:acc
+                |vpiFullName:work@top.acc
+                |vpiActual:
+                \_int_var: (work@top.acc), line:56:14, endln:56:17
+              |vpiArgument:
+              \_constant: , line:64:66, endln:64:67
+                |vpiParent:
+                \_func_call: (to_unsigned), line:64:49, endln:64:68
+                |vpiDecompile:8
+                |vpiSize:32
+                |UINT:8
+                |vpiConstType:9
+              |vpiName:to_unsigned
+              |vpiFunction:
+              \_function: (ieee@numeric_std.to_unsigned), line:3075:3, endln:3094:28
         |vpiLhs:
-        \_ref_obj: (work@top.sum), line:54:5, endln:54:8
+        \_ref_obj: (work@top.sum), line:64:5, endln:64:8
           |vpiParent:
-          \_assignment: , line:54:5, endln:54:20
+          \_assignment: , line:64:5, endln:64:70
           |vpiName:sum
           |vpiFullName:work@top.sum
           |vpiActual:
-          \_logic_net: (work@top.sum), line:13:9, endln:13:12
+          \_logic_net: (work@top.sum), line:21:9, endln:21:12
     |vpiAlwaysType:2
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@top.g[0]), line:26:7, endln:31:16
+  \_gen_scope_array: (work@top.g[0]), line:35:7, endln:40:16
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiName:g[0]
     |vpiFullName:work@top.g[0]
     |vpiGenScope:
-    \_gen_scope: (work@top.g[0]), line:26:7, endln:31:16
+    \_gen_scope: (work@top.g[0]), line:35:7, endln:40:16
       |vpiParent:
-      \_gen_scope_array: (work@top.g[0]), line:26:7, endln:31:16
+      \_gen_scope_array: (work@top.g[0]), line:35:7, endln:40:16
       |vpiName:g[0]
       |vpiFullName:work@top.g[0]
       |vpiParameter:
-      \_parameter: (work@top.g[0].i), line:26:11, endln:26:12
+      \_parameter: (work@top.g[0].i), line:35:11, endln:35:12
         |vpiParent:
-        \_gen_scope: (work@top.g[0]), line:26:7, endln:31:16
+        \_gen_scope: (work@top.g[0]), line:35:7, endln:40:16
         |vpiTypespec:
         \_ref_typespec: (work@top.g[0].g[0].i.integer)
           |vpiParent:
-          \_parameter: (work@top.g[0].i), line:26:11, endln:26:12
+          \_parameter: (work@top.g[0].i), line:35:11, endln:35:12
           |vpiName:integer
           |vpiFullName:work@top.g[0].g[0].i.integer
           |vpiActual:
@@ -130942,30 +131800,30 @@ design: (top)
         |vpiName:i
         |vpiFullName:work@top.g[0].i
       |vpiParamAssign:
-      \_param_assign: , line:26:11, endln:26:12
+      \_param_assign: , line:35:11, endln:35:12
         |vpiParent:
-        \_gen_scope: (work@top.g[0]), line:26:7, endln:31:16
+        \_gen_scope: (work@top.g[0]), line:35:7, endln:40:16
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:26:11, endln:26:12
+        \_constant: , line:35:11, endln:35:12
           |vpiParent:
-          \_param_assign: , line:26:11, endln:26:12
+          \_param_assign: , line:35:11, endln:35:12
           |vpiDecompile:0
           |vpiSize:32
           |UINT:0
           |vpiConstType:9
         |vpiLhs:
-        \_parameter: (work@top.g[0].i), line:26:11, endln:26:12
+        \_parameter: (work@top.g[0].i), line:35:11, endln:35:12
       |vpiModule:
-      \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+      \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
         |vpiParent:
-        \_gen_scope: (work@top.g[0]), line:26:7, endln:31:16
+        \_gen_scope: (work@top.g[0]), line:35:7, endln:40:16
         |vpiName:u
         |vpiFullName:work@top.g[0].u
         |vpiParameter:
         \_parameter: (work@top.g[0].u.width), line:9:12, endln:9:17
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiTypespec:
           \_ref_typespec: (work@top.g[0].g[0].u.width.natural)
             |vpiParent:
@@ -130979,7 +131837,7 @@ design: (top)
         |vpiParamAssign:
         \_param_assign: , line:9:12, endln:9:17
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiOverriden:1
           |vpiRhs:
           \_constant: , line:9:12, endln:9:17
@@ -130994,7 +131852,7 @@ design: (top)
         |vpiTypedef:
         \_logic_typespec: (std_logic_vector), line:12:24, endln:12:60
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiName:std_logic_vector
           |vpiVector:1
           |vpiRange:
@@ -131020,7 +131878,7 @@ design: (top)
         |vpiTypedef:
         \_logic_typespec: (unsigned), line:18:16, endln:18:44
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiName:unsigned
           |vpiVector:1
           |vpiRange:
@@ -131048,7 +131906,7 @@ design: (top)
         |vpiNet:
         \_logic_net: (work@top.g[0].u.clk), line:10:9, endln:10:12
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiTypespec:
           \_ref_typespec: (work@top.g[0].g[0].u.clk.std_logic)
             |vpiParent:
@@ -131063,7 +131921,7 @@ design: (top)
         |vpiNet:
         \_logic_net: (work@top.g[0].u.rst), line:10:14, endln:10:17
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiTypespec:
           \_ref_typespec: (work@top.g[0].g[0].u.rst.std_logic)
             |vpiParent:
@@ -131078,7 +131936,7 @@ design: (top)
         |vpiNet:
         \_logic_net: (work@top.g[0].u.en), line:11:9, endln:11:11
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiTypespec:
           \_ref_typespec: (work@top.g[0].g[0].u.en.std_logic)
             |vpiParent:
@@ -131093,7 +131951,7 @@ design: (top)
         |vpiNet:
         \_logic_net: (work@top.g[0].u.q), line:12:9, endln:12:10
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiTypespec:
           \_ref_typespec: (work@top.g[0].g[0].u.q.std_logic_vector)
             |vpiParent:
@@ -131108,7 +131966,7 @@ design: (top)
         |vpiNet:
         \_logic_net: (work@top.g[0].u.busy), line:13:9, endln:13:13
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiTypespec:
           \_ref_typespec: (work@top.g[0].g[0].u.busy.std_logic)
             |vpiParent:
@@ -131123,7 +131981,7 @@ design: (top)
         |vpiNet:
         \_logic_net: (work@top.g[0].u.par), line:14:9, endln:14:12
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiTypespec:
           \_ref_typespec: (work@top.g[0].g[0].u.par.std_logic)
             |vpiParent:
@@ -131138,7 +131996,7 @@ design: (top)
         |vpiNet:
         \_logic_net: (work@top.g[0].u.cnt), line:18:10, endln:18:13
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiTypespec:
           \_ref_typespec: (work@top.g[0].g[0].u.cnt.unsigned)
             |vpiParent:
@@ -131153,7 +132011,7 @@ design: (top)
         |vpiNet:
         \_enum_net: (work@top.g[0].u.st), line:19:10, endln:19:12
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiTypespec:
           \_ref_typespec: (work@top.g[0].g[0].u.st.state_t)
             |vpiParent:
@@ -131169,17 +132027,17 @@ design: (top)
         |vpiPort:
         \_port: (clk), line:10:9, endln:10:12
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiName:clk
           |vpiDirection:1
           |vpiHighConn:
-          \_ref_obj: (work@top.g[0].clk), line:29:24, endln:29:27
+          \_ref_obj: (work@top.g[0].clk), line:38:24, endln:38:27
             |vpiParent:
             \_port: (clk), line:10:9, endln:10:12
             |vpiName:clk
             |vpiFullName:work@top.g[0].clk
             |vpiActual:
-            \_logic_net: (work@top.clk), line:10:9, endln:10:12
+            \_logic_net: (work@top.clk), line:14:9, endln:14:12
           |vpiLowConn:
           \_ref_obj: (work@top.g[0].u.clk), line:10:9, endln:10:12
             |vpiParent:
@@ -131200,17 +132058,17 @@ design: (top)
         |vpiPort:
         \_port: (rst), line:10:14, endln:10:17
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiName:rst
           |vpiDirection:1
           |vpiHighConn:
-          \_ref_obj: (work@top.g[0].rst), line:29:36, endln:29:39
+          \_ref_obj: (work@top.g[0].rst), line:38:36, endln:38:39
             |vpiParent:
             \_port: (rst), line:10:14, endln:10:17
             |vpiName:rst
             |vpiFullName:work@top.g[0].rst
             |vpiActual:
-            \_logic_net: (work@top.rst), line:10:14, endln:10:17
+            \_logic_net: (work@top.rst), line:14:14, endln:14:17
           |vpiLowConn:
           \_ref_obj: (work@top.g[0].u.rst), line:10:14, endln:10:17
             |vpiParent:
@@ -131231,17 +132089,25 @@ design: (top)
         |vpiPort:
         \_port: (en), line:11:9, endln:11:11
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiName:en
           |vpiDirection:1
           |vpiHighConn:
-          \_constant: , line:29:47, endln:29:50
+          \_bit_select: (work@top.g[0].en), line:38:47, endln:38:52
             |vpiParent:
             \_port: (en), line:11:9, endln:11:11
-            |vpiDecompile:'1'
-            |vpiSize:1
-            |BIN:1
-            |vpiConstType:3
+            |vpiName:en
+            |vpiFullName:work@top.g[0].en
+            |vpiActual:
+            \_logic_net: (work@top.en), line:15:9, endln:15:11
+            |vpiIndex:
+            \_ref_obj: (work@top.g[0].i), line:38:50, endln:38:51
+              |vpiParent:
+              \_bit_select: (work@top.g[0].en), line:38:47, endln:38:52
+              |vpiName:i
+              |vpiFullName:work@top.g[0].i
+              |vpiActual:
+              \_parameter: (work@top.g[0].i), line:35:11, endln:35:12
           |vpiLowConn:
           \_ref_obj: (work@top.g[0].u.en), line:11:9, endln:11:11
             |vpiParent:
@@ -131262,30 +132128,30 @@ design: (top)
         |vpiPort:
         \_port: (q), line:12:9, endln:12:10
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiName:q
           |vpiDirection:2
           |vpiHighConn:
-          \_part_select: (work@top.g[0].o), line:30:22, endln:30:47
+          \_part_select: (work@top.g[0].o), line:39:22, endln:39:47
             |vpiParent:
             \_port: (q), line:12:9, endln:12:10
             |vpiName:o
             |vpiFullName:work@top.g[0].o
             |vpiActual:
-            \_logic_net: (work@top.o), line:11:9, endln:11:10
+            \_logic_net: (work@top.o), line:18:9, endln:18:10
             |vpiConstantSelect:1
             |vpiLeftRange:
-            \_constant: , line:30:24, endln:30:33
+            \_constant: , line:39:24, endln:39:33
               |vpiParent:
-              \_part_select: (work@top.g[0].o), line:30:22, endln:30:47
+              \_part_select: (work@top.g[0].o), line:39:22, endln:39:47
               |vpiDecompile:7
               |vpiSize:32
               |UINT:7
               |vpiConstType:9
             |vpiRightRange:
-            \_constant: , line:30:41, endln:30:46
+            \_constant: , line:39:41, endln:39:46
               |vpiParent:
-              \_part_select: (work@top.g[0].o), line:30:22, endln:30:47
+              \_part_select: (work@top.g[0].o), line:39:22, endln:39:47
               |vpiDecompile:0
               |vpiSize:32
               |UINT:0
@@ -131310,25 +132176,25 @@ design: (top)
         |vpiPort:
         \_port: (busy), line:13:9, endln:13:13
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiName:busy
           |vpiDirection:2
           |vpiHighConn:
-          \_bit_select: (work@top.g[0].b), line:30:57, endln:30:61
+          \_bit_select: (work@top.g[0].b), line:39:57, endln:39:61
             |vpiParent:
             \_port: (busy), line:13:9, endln:13:13
             |vpiName:b
             |vpiFullName:work@top.g[0].b
             |vpiActual:
-            \_logic_net: (work@top.b), line:12:9, endln:12:10
+            \_logic_net: (work@top.b), line:19:9, endln:19:10
             |vpiIndex:
-            \_ref_obj: (work@top.g[0].i), line:30:59, endln:30:60
+            \_ref_obj: (work@top.g[0].i), line:39:59, endln:39:60
               |vpiParent:
-              \_bit_select: (work@top.g[0].b), line:30:57, endln:30:61
+              \_bit_select: (work@top.g[0].b), line:39:57, endln:39:61
               |vpiName:i
               |vpiFullName:work@top.g[0].i
               |vpiActual:
-              \_parameter: (work@top.g[0].i), line:26:11, endln:26:12
+              \_parameter: (work@top.g[0].i), line:35:11, endln:35:12
           |vpiLowConn:
           \_ref_obj: (work@top.g[0].u.busy), line:13:9, endln:13:13
             |vpiParent:
@@ -131349,9 +132215,25 @@ design: (top)
         |vpiPort:
         \_port: (par), line:14:9, endln:14:12
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiName:par
           |vpiDirection:2
+          |vpiHighConn:
+          \_bit_select: (work@top.g[0].p), line:39:70, endln:39:74
+            |vpiParent:
+            \_port: (par), line:14:9, endln:14:12
+            |vpiName:p
+            |vpiFullName:work@top.g[0].p
+            |vpiActual:
+            \_logic_net: (work@top.p), line:20:9, endln:20:10
+            |vpiIndex:
+            \_ref_obj: (work@top.g[0].i), line:39:72, endln:39:73
+              |vpiParent:
+              \_bit_select: (work@top.g[0].p), line:39:70, endln:39:74
+              |vpiName:i
+              |vpiFullName:work@top.g[0].i
+              |vpiActual:
+              \_parameter: (work@top.g[0].i), line:35:11, endln:35:12
           |vpiLowConn:
           \_ref_obj: (work@top.g[0].u.par), line:14:9, endln:14:12
             |vpiParent:
@@ -131372,7 +132254,7 @@ design: (top)
         |vpiProcess:
         \_always: , line:21:9, endln:36:15
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiStmt:
           \_event_control: , line:21:17, endln:21:25
             |vpiParent:
@@ -131756,7 +132638,7 @@ design: (top)
         |vpiProcess:
         \_always: , line:39:3, endln:41:29
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiStmt:
           \_case_stmt: , line:39:3, endln:41:29
             |vpiParent:
@@ -131840,7 +132722,7 @@ design: (top)
         |vpiContAssign:
         \_cont_assign: , line:38:3, endln:38:67
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiRhs:
           \_operation: , line:38:8, endln:38:66
             |vpiParent:
@@ -131932,7 +132814,7 @@ design: (top)
         |vpiContAssign:
         \_cont_assign: , line:42:3, endln:42:40
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[0].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiRhs:
           \_func_call: (parity), line:42:10, endln:42:39
             |vpiParent:
@@ -131973,25 +132855,25 @@ design: (top)
         |vhpiCompInstKindP:1
         |vhpiCompNameP:counter
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@top.g[1]), line:26:7, endln:31:16
+  \_gen_scope_array: (work@top.g[1]), line:35:7, endln:40:16
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiName:g[1]
     |vpiFullName:work@top.g[1]
     |vpiGenScope:
-    \_gen_scope: (work@top.g[1]), line:26:7, endln:31:16
+    \_gen_scope: (work@top.g[1]), line:35:7, endln:40:16
       |vpiParent:
-      \_gen_scope_array: (work@top.g[1]), line:26:7, endln:31:16
+      \_gen_scope_array: (work@top.g[1]), line:35:7, endln:40:16
       |vpiName:g[1]
       |vpiFullName:work@top.g[1]
       |vpiParameter:
-      \_parameter: (work@top.g[1].i), line:26:11, endln:26:12
+      \_parameter: (work@top.g[1].i), line:35:11, endln:35:12
         |vpiParent:
-        \_gen_scope: (work@top.g[1]), line:26:7, endln:31:16
+        \_gen_scope: (work@top.g[1]), line:35:7, endln:40:16
         |vpiTypespec:
         \_ref_typespec: (work@top.g[1].g[1].i.integer)
           |vpiParent:
-          \_parameter: (work@top.g[1].i), line:26:11, endln:26:12
+          \_parameter: (work@top.g[1].i), line:35:11, endln:35:12
           |vpiName:integer
           |vpiFullName:work@top.g[1].g[1].i.integer
           |vpiActual:
@@ -132000,30 +132882,30 @@ design: (top)
         |vpiName:i
         |vpiFullName:work@top.g[1].i
       |vpiParamAssign:
-      \_param_assign: , line:26:11, endln:26:12
+      \_param_assign: , line:35:11, endln:35:12
         |vpiParent:
-        \_gen_scope: (work@top.g[1]), line:26:7, endln:31:16
+        \_gen_scope: (work@top.g[1]), line:35:7, endln:40:16
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:26:11, endln:26:12
+        \_constant: , line:35:11, endln:35:12
           |vpiParent:
-          \_param_assign: , line:26:11, endln:26:12
+          \_param_assign: , line:35:11, endln:35:12
           |vpiDecompile:1
           |vpiSize:32
           |UINT:1
           |vpiConstType:9
         |vpiLhs:
-        \_parameter: (work@top.g[1].i), line:26:11, endln:26:12
+        \_parameter: (work@top.g[1].i), line:35:11, endln:35:12
       |vpiModule:
-      \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+      \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
         |vpiParent:
-        \_gen_scope: (work@top.g[1]), line:26:7, endln:31:16
+        \_gen_scope: (work@top.g[1]), line:35:7, endln:40:16
         |vpiName:u
         |vpiFullName:work@top.g[1].u
         |vpiParameter:
         \_parameter: (work@top.g[1].u.width), line:9:12, endln:9:17
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiTypespec:
           \_ref_typespec: (work@top.g[1].g[1].u.width.natural)
             |vpiParent:
@@ -132037,7 +132919,7 @@ design: (top)
         |vpiParamAssign:
         \_param_assign: , line:9:12, endln:9:17
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiOverriden:1
           |vpiRhs:
           \_constant: , line:9:12, endln:9:17
@@ -132052,7 +132934,7 @@ design: (top)
         |vpiTypedef:
         \_logic_typespec: (std_logic_vector), line:12:24, endln:12:60
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiName:std_logic_vector
           |vpiVector:1
           |vpiRange:
@@ -132078,7 +132960,7 @@ design: (top)
         |vpiTypedef:
         \_logic_typespec: (unsigned), line:18:16, endln:18:44
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiName:unsigned
           |vpiVector:1
           |vpiRange:
@@ -132106,7 +132988,7 @@ design: (top)
         |vpiNet:
         \_logic_net: (work@top.g[1].u.clk), line:10:9, endln:10:12
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiTypespec:
           \_ref_typespec: (work@top.g[1].g[1].u.clk.std_logic)
             |vpiParent:
@@ -132121,7 +133003,7 @@ design: (top)
         |vpiNet:
         \_logic_net: (work@top.g[1].u.rst), line:10:14, endln:10:17
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiTypespec:
           \_ref_typespec: (work@top.g[1].g[1].u.rst.std_logic)
             |vpiParent:
@@ -132136,7 +133018,7 @@ design: (top)
         |vpiNet:
         \_logic_net: (work@top.g[1].u.en), line:11:9, endln:11:11
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiTypespec:
           \_ref_typespec: (work@top.g[1].g[1].u.en.std_logic)
             |vpiParent:
@@ -132151,7 +133033,7 @@ design: (top)
         |vpiNet:
         \_logic_net: (work@top.g[1].u.q), line:12:9, endln:12:10
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiTypespec:
           \_ref_typespec: (work@top.g[1].g[1].u.q.std_logic_vector)
             |vpiParent:
@@ -132166,7 +133048,7 @@ design: (top)
         |vpiNet:
         \_logic_net: (work@top.g[1].u.busy), line:13:9, endln:13:13
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiTypespec:
           \_ref_typespec: (work@top.g[1].g[1].u.busy.std_logic)
             |vpiParent:
@@ -132181,7 +133063,7 @@ design: (top)
         |vpiNet:
         \_logic_net: (work@top.g[1].u.par), line:14:9, endln:14:12
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiTypespec:
           \_ref_typespec: (work@top.g[1].g[1].u.par.std_logic)
             |vpiParent:
@@ -132196,7 +133078,7 @@ design: (top)
         |vpiNet:
         \_logic_net: (work@top.g[1].u.cnt), line:18:10, endln:18:13
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiTypespec:
           \_ref_typespec: (work@top.g[1].g[1].u.cnt.unsigned)
             |vpiParent:
@@ -132211,7 +133093,7 @@ design: (top)
         |vpiNet:
         \_enum_net: (work@top.g[1].u.st), line:19:10, endln:19:12
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiTypespec:
           \_ref_typespec: (work@top.g[1].g[1].u.st.state_t)
             |vpiParent:
@@ -132227,17 +133109,17 @@ design: (top)
         |vpiPort:
         \_port: (clk), line:10:9, endln:10:12
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiName:clk
           |vpiDirection:1
           |vpiHighConn:
-          \_ref_obj: (work@top.g[1].clk), line:29:24, endln:29:27
+          \_ref_obj: (work@top.g[1].clk), line:38:24, endln:38:27
             |vpiParent:
             \_port: (clk), line:10:9, endln:10:12
             |vpiName:clk
             |vpiFullName:work@top.g[1].clk
             |vpiActual:
-            \_logic_net: (work@top.clk), line:10:9, endln:10:12
+            \_logic_net: (work@top.clk), line:14:9, endln:14:12
           |vpiLowConn:
           \_ref_obj: (work@top.g[1].u.clk), line:10:9, endln:10:12
             |vpiParent:
@@ -132258,17 +133140,17 @@ design: (top)
         |vpiPort:
         \_port: (rst), line:10:14, endln:10:17
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiName:rst
           |vpiDirection:1
           |vpiHighConn:
-          \_ref_obj: (work@top.g[1].rst), line:29:36, endln:29:39
+          \_ref_obj: (work@top.g[1].rst), line:38:36, endln:38:39
             |vpiParent:
             \_port: (rst), line:10:14, endln:10:17
             |vpiName:rst
             |vpiFullName:work@top.g[1].rst
             |vpiActual:
-            \_logic_net: (work@top.rst), line:10:14, endln:10:17
+            \_logic_net: (work@top.rst), line:14:14, endln:14:17
           |vpiLowConn:
           \_ref_obj: (work@top.g[1].u.rst), line:10:14, endln:10:17
             |vpiParent:
@@ -132289,17 +133171,25 @@ design: (top)
         |vpiPort:
         \_port: (en), line:11:9, endln:11:11
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiName:en
           |vpiDirection:1
           |vpiHighConn:
-          \_constant: , line:29:47, endln:29:50
+          \_bit_select: (work@top.g[1].en), line:38:47, endln:38:52
             |vpiParent:
             \_port: (en), line:11:9, endln:11:11
-            |vpiDecompile:'1'
-            |vpiSize:1
-            |BIN:1
-            |vpiConstType:3
+            |vpiName:en
+            |vpiFullName:work@top.g[1].en
+            |vpiActual:
+            \_logic_net: (work@top.en), line:15:9, endln:15:11
+            |vpiIndex:
+            \_ref_obj: (work@top.g[1].i), line:38:50, endln:38:51
+              |vpiParent:
+              \_bit_select: (work@top.g[1].en), line:38:47, endln:38:52
+              |vpiName:i
+              |vpiFullName:work@top.g[1].i
+              |vpiActual:
+              \_parameter: (work@top.g[1].i), line:35:11, endln:35:12
           |vpiLowConn:
           \_ref_obj: (work@top.g[1].u.en), line:11:9, endln:11:11
             |vpiParent:
@@ -132320,30 +133210,30 @@ design: (top)
         |vpiPort:
         \_port: (q), line:12:9, endln:12:10
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiName:q
           |vpiDirection:2
           |vpiHighConn:
-          \_part_select: (work@top.g[1].o), line:30:22, endln:30:47
+          \_part_select: (work@top.g[1].o), line:39:22, endln:39:47
             |vpiParent:
             \_port: (q), line:12:9, endln:12:10
             |vpiName:o
             |vpiFullName:work@top.g[1].o
             |vpiActual:
-            \_logic_net: (work@top.o), line:11:9, endln:11:10
+            \_logic_net: (work@top.o), line:18:9, endln:18:10
             |vpiConstantSelect:1
             |vpiLeftRange:
-            \_constant: , line:30:24, endln:30:33
+            \_constant: , line:39:24, endln:39:33
               |vpiParent:
-              \_part_select: (work@top.g[1].o), line:30:22, endln:30:47
+              \_part_select: (work@top.g[1].o), line:39:22, endln:39:47
               |vpiDecompile:15
               |vpiSize:32
               |UINT:15
               |vpiConstType:9
             |vpiRightRange:
-            \_constant: , line:30:41, endln:30:46
+            \_constant: , line:39:41, endln:39:46
               |vpiParent:
-              \_part_select: (work@top.g[1].o), line:30:22, endln:30:47
+              \_part_select: (work@top.g[1].o), line:39:22, endln:39:47
               |vpiDecompile:8
               |vpiSize:32
               |UINT:8
@@ -132368,25 +133258,25 @@ design: (top)
         |vpiPort:
         \_port: (busy), line:13:9, endln:13:13
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiName:busy
           |vpiDirection:2
           |vpiHighConn:
-          \_bit_select: (work@top.g[1].b), line:30:57, endln:30:61
+          \_bit_select: (work@top.g[1].b), line:39:57, endln:39:61
             |vpiParent:
             \_port: (busy), line:13:9, endln:13:13
             |vpiName:b
             |vpiFullName:work@top.g[1].b
             |vpiActual:
-            \_logic_net: (work@top.b), line:12:9, endln:12:10
+            \_logic_net: (work@top.b), line:19:9, endln:19:10
             |vpiIndex:
-            \_ref_obj: (work@top.g[1].i), line:30:59, endln:30:60
+            \_ref_obj: (work@top.g[1].i), line:39:59, endln:39:60
               |vpiParent:
-              \_bit_select: (work@top.g[1].b), line:30:57, endln:30:61
+              \_bit_select: (work@top.g[1].b), line:39:57, endln:39:61
               |vpiName:i
               |vpiFullName:work@top.g[1].i
               |vpiActual:
-              \_parameter: (work@top.g[1].i), line:26:11, endln:26:12
+              \_parameter: (work@top.g[1].i), line:35:11, endln:35:12
           |vpiLowConn:
           \_ref_obj: (work@top.g[1].u.busy), line:13:9, endln:13:13
             |vpiParent:
@@ -132407,9 +133297,25 @@ design: (top)
         |vpiPort:
         \_port: (par), line:14:9, endln:14:12
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiName:par
           |vpiDirection:2
+          |vpiHighConn:
+          \_bit_select: (work@top.g[1].p), line:39:70, endln:39:74
+            |vpiParent:
+            \_port: (par), line:14:9, endln:14:12
+            |vpiName:p
+            |vpiFullName:work@top.g[1].p
+            |vpiActual:
+            \_logic_net: (work@top.p), line:20:9, endln:20:10
+            |vpiIndex:
+            \_ref_obj: (work@top.g[1].i), line:39:72, endln:39:73
+              |vpiParent:
+              \_bit_select: (work@top.g[1].p), line:39:70, endln:39:74
+              |vpiName:i
+              |vpiFullName:work@top.g[1].i
+              |vpiActual:
+              \_parameter: (work@top.g[1].i), line:35:11, endln:35:12
           |vpiLowConn:
           \_ref_obj: (work@top.g[1].u.par), line:14:9, endln:14:12
             |vpiParent:
@@ -132430,7 +133336,7 @@ design: (top)
         |vpiProcess:
         \_always: , line:21:9, endln:36:15
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiStmt:
           \_event_control: , line:21:17, endln:21:25
             |vpiParent:
@@ -132814,7 +133720,7 @@ design: (top)
         |vpiProcess:
         \_always: , line:39:3, endln:41:29
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiStmt:
           \_case_stmt: , line:39:3, endln:41:29
             |vpiParent:
@@ -132898,7 +133804,7 @@ design: (top)
         |vpiContAssign:
         \_cont_assign: , line:38:3, endln:38:67
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiRhs:
           \_operation: , line:38:8, endln:38:66
             |vpiParent:
@@ -132990,7 +133896,7 @@ design: (top)
         |vpiContAssign:
         \_cont_assign: , line:42:3, endln:42:40
           |vpiParent:
-          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:27:9, endln:30:76
+          \_module_inst: work@counter (work@top.g[1].u), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:36:9, endln:39:76
           |vpiRhs:
           \_func_call: (parity), line:42:10, endln:42:39
             |vpiParent:
@@ -133031,62 +133937,75 @@ design: (top)
         |vhpiCompInstKindP:1
         |vhpiCompNameP:counter
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@top.gi), line:33:8, endln:37:16
+  \_gen_scope_array: (work@top.gi), line:42:8, endln:46:16
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiName:gi
     |vpiFullName:work@top.gi
     |vpiGenScope:
-    \_gen_scope: (work@top.gi), line:33:8, endln:37:16
+    \_gen_scope: (work@top.gi), line:42:8, endln:46:16
       |vpiParent:
-      \_gen_scope_array: (work@top.gi), line:33:8, endln:37:16
+      \_gen_scope_array: (work@top.gi), line:42:8, endln:46:16
       |vpiName:gi
       |vpiFullName:work@top.gi
       |vpiContAssign:
-      \_cont_assign: , line:34:5, endln:34:30
+      \_cont_assign: , line:43:5, endln:43:38
         |vpiParent:
-        \_gen_scope: (work@top.gi), line:33:8, endln:37:16
+        \_gen_scope: (work@top.gi), line:42:8, endln:46:16
         |vpiRhs:
-        \_part_select: (work@top.gi.o), line:34:16, endln:34:29
+        \_operation: , line:43:16, endln:43:37
           |vpiParent:
-          \_cont_assign: , line:34:5, endln:34:30
-          |vpiName:o
-          |vpiFullName:work@top.gi.o
-          |vpiActual:
-          \_logic_net: (work@top.o), line:11:9, endln:11:10
-          |vpiConstantSelect:1
-          |vpiLeftRange:
-          \_constant: , line:34:18, endln:34:19
+          \_cont_assign: , line:43:5, endln:43:38
+          |vpiOpType:30
+          |vpiOperand:
+          \_part_select: (work@top.gi.o), line:43:16, endln:43:29
             |vpiParent:
-            \_part_select: (work@top.gi.o), line:34:16, endln:34:29
-            |vpiDecompile:7
-            |vpiSize:32
-            |UINT:7
-            |vpiConstType:9
-          |vpiRightRange:
-          \_constant: , line:34:27, endln:34:28
+            \_operation: , line:43:16, endln:43:37
+            |vpiName:o
+            |vpiFullName:work@top.gi.o
+            |vpiActual:
+            \_logic_net: (work@top.o), line:18:9, endln:18:10
+            |vpiConstantSelect:1
+            |vpiLeftRange:
+            \_constant: , line:43:18, endln:43:19
+              |vpiParent:
+              \_part_select: (work@top.gi.o), line:43:16, endln:43:29
+              |vpiDecompile:7
+              |vpiSize:32
+              |UINT:7
+              |vpiConstType:9
+            |vpiRightRange:
+            \_constant: , line:43:27, endln:43:28
+              |vpiParent:
+              \_part_select: (work@top.gi.o), line:43:16, endln:43:29
+              |vpiDecompile:0
+              |vpiSize:32
+              |UINT:0
+              |vpiConstType:9
+          |vpiOperand:
+          \_ref_obj: (work@top.gi.din), line:43:34, endln:43:37
             |vpiParent:
-            \_part_select: (work@top.gi.o), line:34:16, endln:34:29
-            |vpiDecompile:0
-            |vpiSize:32
-            |UINT:0
-            |vpiConstType:9
+            \_operation: , line:43:16, endln:43:37
+            |vpiName:din
+            |vpiFullName:work@top.gi.din
+            |vpiActual:
+            \_logic_net: (work@top.din), line:16:9, endln:16:12
         |vpiLhs:
-        \_hier_path: (work@top.gi.pair.lo), line:34:5, endln:34:12
+        \_hier_path: (work@top.gi.pair.lo), line:43:5, endln:43:12
           |vpiParent:
-          \_cont_assign: , line:34:5, endln:34:30
+          \_cont_assign: , line:43:5, endln:43:38
           |vpiActual:
-          \_ref_obj: (work@top.gi.pair), line:34:5, endln:34:9
+          \_ref_obj: (work@top.gi.pair), line:43:5, endln:43:9
             |vpiParent:
-            \_hier_path: (work@top.gi.pair.lo), line:34:5, endln:34:12
+            \_hier_path: (work@top.gi.pair.lo), line:43:5, endln:43:12
             |vpiName:pair
             |vpiFullName:work@top.gi.pair
             |vpiActual:
-            \_struct_net: (work@top.pair), line:23:10, endln:23:14
+            \_struct_net: (work@top.pair), line:32:10, endln:32:14
           |vpiActual:
-          \_ref_obj: (work@top.gi.gi.lo), line:34:10, endln:34:12
+          \_ref_obj: (work@top.gi.gi.lo), line:43:10, endln:43:12
             |vpiParent:
-            \_hier_path: (work@top.gi.pair.lo), line:34:5, endln:34:12
+            \_hier_path: (work@top.gi.pair.lo), line:43:5, endln:43:12
             |vpiName:lo
             |vpiFullName:work@top.gi.gi.lo
             |vpiActual:
@@ -133094,51 +134013,112 @@ design: (top)
           |vpiName:pair.lo
           |vpiFullName:work@top.gi.pair.lo
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@top.gc), line:39:8, endln:44:16
+  \_gen_scope_array: (work@top.gc), line:48:8, endln:53:16
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:8:1, endln:14:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
     |vpiName:gc
     |vpiFullName:work@top.gc
     |vpiGenScope:
-    \_gen_scope: (work@top.gc), line:39:8, endln:44:16
+    \_gen_scope: (work@top.gc), line:48:8, endln:53:16
       |vpiParent:
-      \_gen_scope_array: (work@top.gc), line:39:8, endln:44:16
+      \_gen_scope_array: (work@top.gc), line:48:8, endln:53:16
       |vpiName:gc
       |vpiFullName:work@top.gc
       |vpiContAssign:
-      \_cont_assign: , line:43:7, endln:43:24
+      \_cont_assign: , line:52:7, endln:52:32
         |vpiParent:
-        \_gen_scope: (work@top.gc), line:39:8, endln:44:16
+        \_gen_scope: (work@top.gc), line:48:8, endln:53:16
         |vpiRhs:
-        \_constant: , line:43:18, endln:43:23
+        \_operation: , line:52:18, endln:52:31
           |vpiParent:
-          \_cont_assign: , line:43:7, endln:43:24
-          |vpiDecompile:x"A5"
-          |vpiSize:8
-          |BIN:10100101
-          |vpiConstType:3
-        |vpiLhs:
-        \_hier_path: (work@top.gc.pair.hi), line:43:7, endln:43:14
-          |vpiParent:
-          \_cont_assign: , line:43:7, endln:43:24
-          |vpiActual:
-          \_ref_obj: (work@top.gc.pair), line:43:7, endln:43:11
+          \_cont_assign: , line:52:7, endln:52:32
+          |vpiOpType:30
+          |vpiOperand:
+          \_ref_obj: (work@top.gc.din), line:52:18, endln:52:21
             |vpiParent:
-            \_hier_path: (work@top.gc.pair.hi), line:43:7, endln:43:14
+            \_operation: , line:52:18, endln:52:31
+            |vpiName:din
+            |vpiFullName:work@top.gc.din
+            |vpiActual:
+            \_logic_net: (work@top.din), line:16:9, endln:16:12
+          |vpiOperand:
+          \_constant: , line:52:26, endln:52:31
+            |vpiParent:
+            \_operation: , line:52:18, endln:52:31
+            |vpiDecompile:x"A5"
+            |vpiSize:8
+            |BIN:10100101
+            |vpiConstType:3
+        |vpiLhs:
+        \_hier_path: (work@top.gc.pair.hi), line:52:7, endln:52:14
+          |vpiParent:
+          \_cont_assign: , line:52:7, endln:52:32
+          |vpiActual:
+          \_ref_obj: (work@top.gc.pair), line:52:7, endln:52:11
+            |vpiParent:
+            \_hier_path: (work@top.gc.pair.hi), line:52:7, endln:52:14
             |vpiName:pair
             |vpiFullName:work@top.gc.pair
             |vpiActual:
-            \_struct_net: (work@top.pair), line:23:10, endln:23:14
+            \_struct_net: (work@top.pair), line:32:10, endln:32:14
           |vpiActual:
-          \_ref_obj: (work@top.gc.gc.hi), line:43:12, endln:43:14
+          \_ref_obj: (work@top.gc.gc.hi), line:52:12, endln:52:14
             |vpiParent:
-            \_hier_path: (work@top.gc.pair.hi), line:43:7, endln:43:14
+            \_hier_path: (work@top.gc.pair.hi), line:52:7, endln:52:14
             |vpiName:hi
             |vpiFullName:work@top.gc.gc.hi
             |vpiActual:
             \_typespec_member: (hi), line:11:5, endln:11:7
           |vpiName:pair.hi
           |vpiFullName:work@top.gc.pair.hi
+  |vpiContAssign:
+  \_cont_assign: , line:67:3, endln:67:39
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlDesign/top.vhd, line:12:1, endln:23:12
+    |vpiRhs:
+    \_bit_select: (work@top.mem), line:67:8, endln:67:38
+      |vpiParent:
+      \_cont_assign: , line:67:3, endln:67:39
+      |vpiName:mem
+      |vpiFullName:work@top.mem
+      |vpiActual:
+      \_array_net: (work@top.mem), line:33:10, endln:33:13
+      |vpiIndex:
+      \_func_call: (to_integer), line:67:12, endln:67:37
+        |vpiParent:
+        \_bit_select: (work@top.mem), line:67:8, endln:67:38
+        |vpiArgument:
+        \_operation: , line:67:23, endln:67:36
+          |vpiParent:
+          \_func_call: (to_integer), line:67:12, endln:67:37
+          |vpiTypespec:
+          \_ref_typespec: (work@top.mem.unsigned)
+            |vpiParent:
+            \_operation: , line:67:23, endln:67:36
+            |vpiName:unsigned
+            |vpiFullName:work@top.mem.unsigned
+            |vpiActual:
+            \_logic_typespec: (unsigned)
+          |vpiOpType:67
+          |vpiOperand:
+          \_ref_obj: (work@top.sel), line:67:32, endln:67:35
+            |vpiParent:
+            \_operation: , line:67:23, endln:67:36
+            |vpiName:sel
+            |vpiFullName:work@top.sel
+            |vpiActual:
+            \_logic_net: (work@top.sel), line:17:9, endln:17:12
+        |vpiName:to_integer
+        |vpiFunction:
+        \_function: (ieee@numeric_std.to_integer), line:3022:3, endln:3048:27
+    |vpiLhs:
+    \_ref_obj: (work@top.m), line:67:3, endln:67:4
+      |vpiParent:
+      \_cont_assign: , line:67:3, endln:67:39
+      |vpiName:m
+      |vpiFullName:work@top.m
+      |vpiActual:
+      \_logic_net: (work@top.m), line:22:9, endln:22:10
   |vpiArchitectureName:rtl
 \_weaklyReferenced:
 \_function: (work@mailbox::new), line:3:5, endln:4:16

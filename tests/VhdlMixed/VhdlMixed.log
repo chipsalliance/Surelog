@@ -24,7 +24,7 @@ array_var                                            213
 assignment                                          1118
 attribute_name                                      1476
 begin                                               2220
-bit_select                                           466
+bit_select                                           471
 bit_typespec                                          42
 bit_var                                              303
 break_stmt                                             4
@@ -34,7 +34,7 @@ case_stmt                                             22
 class_defn                                             8
 class_typespec                                         4
 class_var                                              3
-constant                                            4206
+constant                                            4215
 cont_assign                                            7
 design                                                 1
 enum_const                                            23
@@ -53,6 +53,7 @@ if_stmt                                              618
 immediate_assert                                     248
 int_typespec                                          18
 int_var                                              167
+integer_typespec                                       5
 io_decl                                             1637
 logic_net                                             42
 logic_typespec                                       422
@@ -60,7 +61,7 @@ logic_var                                            592
 module_inst                                           20
 named_begin                                            1
 null_stmt                                              2
-operation                                           4489
+operation                                           4509
 package                                                4
 param_assign                                         457
 parameter                                            459
@@ -71,8 +72,8 @@ range                                                614
 real_typespec                                          1
 real_var                                             100
 ref_module                                             5
-ref_obj                                             8067
-ref_typespec                                        4757
+ref_obj                                             8080
+ref_typespec                                        4762
 return_stmt                                         1512
 string_typespec                                       99
 struct_typespec                                        2
@@ -94,7 +95,7 @@ array_var                                            213
 assignment                                          1430
 attribute_name                                      1644
 begin                                               2554
-bit_select                                           625
+bit_select                                           632
 bit_typespec                                          42
 bit_var                                              319
 break_stmt                                             5
@@ -104,7 +105,7 @@ case_stmt                                             43
 class_defn                                             8
 class_typespec                                         4
 class_var                                              3
-constant                                            4207
+constant                                            4218
 cont_assign                                           10
 design                                                 1
 enum_const                                            28
@@ -123,6 +124,7 @@ if_stmt                                              635
 immediate_assert                                     256
 int_typespec                                          18
 int_var                                              218
+integer_typespec                                       5
 io_decl                                             1794
 logic_net                                             42
 logic_typespec                                       422
@@ -130,7 +132,7 @@ logic_var                                            658
 module_inst                                           22
 named_begin                                            1
 null_stmt                                              4
-operation                                           4794
+operation                                           4820
 package                                                4
 param_assign                                         514
 parameter                                            569
@@ -141,8 +143,8 @@ range                                                650
 real_typespec                                          1
 real_var                                             100
 ref_module                                             5
-ref_obj                                             9093
-ref_typespec                                        5196
+ref_obj                                             9108
+ref_typespec                                        5201
 return_stmt                                         1618
 string_typespec                                       99
 struct_typespec                                        2
@@ -38492,35 +38494,58 @@ design: (work@sv_top)
             |vpiName:clk
             |vpiFullName:work@sv_top.g.u.clk.clk
         |vpiPort:
-        \_port: (d), line:14:33, endln:14:39
+        \_port: (d), line:14:33, endln:14:47
           |vpiParent:
           \_ref_module: work@vreg (u), line:14:19, endln:14:20
           |vpiName:d
           |vpiHighConn:
-          \_ref_obj: (work@sv_top.g.u.d.d4), line:14:36, endln:14:38
+          \_operation: , line:14:36, endln:14:46
             |vpiParent:
-            \_port: (d), line:14:33, endln:14:39
-            |vpiName:d4
-            |vpiFullName:work@sv_top.g.u.d.d4
+            \_port: (d), line:14:33, endln:14:47
+            |vpiOpType:30
+            |vpiOperand:
+            \_ref_obj: (work@sv_top.g.u.d.d4), line:14:36, endln:14:38
+              |vpiParent:
+              \_operation: , line:14:36, endln:14:46
+              |vpiName:d4
+              |vpiFullName:work@sv_top.g.u.d.d4
+            |vpiOperand:
+            \_operation: , line:14:41, endln:14:46
+              |vpiParent:
+              \_operation: , line:14:36, endln:14:46
+              |vpiTypespec:
+              \_ref_typespec: (work@sv_top.g.u.d)
+                |vpiParent:
+                \_operation: , line:14:41, endln:14:46
+                |vpiFullName:work@sv_top.g.u.d
+                |vpiActual:
+                \_integer_typespec: , line:14:41, endln:14:42
+              |vpiOpType:67
+              |vpiOperand:
+              \_ref_obj: (work@sv_top.g.u.d.i), line:14:44, endln:14:45
+                |vpiParent:
+                \_operation: , line:14:41, endln:14:46
+                |vpiName:i
+                |vpiFullName:work@sv_top.g.u.d.i
         |vpiPort:
-        \_port: (q), line:14:41, endln:14:50
+        \_port: (q), line:14:49, endln:14:58
           |vpiParent:
           \_ref_module: work@vreg (u), line:14:19, endln:14:20
           |vpiName:q
           |vpiHighConn:
-          \_bit_select: (work@sv_top.g.u.qg), line:14:47, endln:14:48
+          \_bit_select: (work@sv_top.g.u.qg), line:14:55, endln:14:56
             |vpiParent:
-            \_port: (q), line:14:41, endln:14:50
+            \_port: (q), line:14:49, endln:14:58
             |vpiName:qg
             |vpiFullName:work@sv_top.g.u.qg
             |vpiIndex:
-            \_ref_obj: (work@sv_top.g.u.i), line:14:47, endln:14:48
+            \_ref_obj: (work@sv_top.g.u.i), line:14:55, endln:14:56
               |vpiParent:
-              \_bit_select: (work@sv_top.g.u.qg), line:14:47, endln:14:48
+              \_bit_select: (work@sv_top.g.u.qg), line:14:55, endln:14:56
               |vpiName:i
               |vpiFullName:work@sv_top.g.u.i
         |vpiPort:
-        \_port: , line:14:52, endln:14:56
+        \_port: , line:14:60, endln:14:64
           |vpiParent:
           \_ref_module: work@vreg (u), line:14:19, endln:14:20
 |uhdmallModules:
@@ -38832,21 +38857,55 @@ design: (work@sv_top)
                 \_logic_net: (work@vreg.q), line:10:9, endln:10:10
     |vpiAlwaysType:1
   |vpiContAssign:
-  \_cont_assign: , line:22:3, endln:22:18
+  \_cont_assign: , line:23:3, endln:23:31
     |vpiParent:
     \_module_inst: work@vreg (work@vreg), file:${SURELOG_DIR}/tests/VhdlMixed/vreg.vhd, line:6:1, endln:12:12
     |vpiRhs:
-    \_ref_obj: (work@vreg.reset_val), line:22:8, endln:22:17
+    \_operation: , line:23:8, endln:23:30
       |vpiParent:
-      \_cont_assign: , line:22:3, endln:22:18
-      |vpiName:reset_val
-      |vpiFullName:work@vreg.reset_val
-      |vpiActual:
-      \_parameter: (work@mix_pkg.reset_val), line:5:12, endln:5:21
+      \_cont_assign: , line:23:3, endln:23:31
+      |vpiOpType:30
+      |vpiOperand:
+      \_bit_select: (work@vreg.d), line:23:8, endln:23:16
+        |vpiParent:
+        \_operation: , line:23:8, endln:23:30
+        |vpiName:d
+        |vpiFullName:work@vreg.d
+        |vpiActual:
+        \_logic_net: (work@vreg.d), line:9:9, endln:9:10
+        |vpiIndex:
+        \_operation: , line:23:10, endln:23:15
+          |vpiParent:
+          \_bit_select: (work@vreg.d), line:23:8, endln:23:16
+          |vpiOpType:11
+          |vpiOperand:
+          \_ref_obj: (work@vreg.w), line:23:10, endln:23:11
+            |vpiParent:
+            \_operation: , line:23:10, endln:23:15
+            |vpiName:w
+            |vpiFullName:work@vreg.w
+            |vpiActual:
+            \_parameter: (work@vreg.w), line:7:12, endln:7:13
+          |vpiOperand:
+          \_constant: , line:23:14, endln:23:15
+            |vpiParent:
+            \_operation: , line:23:10, endln:23:15
+            |vpiDecompile:1
+            |vpiSize:32
+            |UINT:1
+            |vpiConstType:9
+      |vpiOperand:
+      \_ref_obj: (work@vreg.reset_val), line:23:21, endln:23:30
+        |vpiParent:
+        \_operation: , line:23:8, endln:23:30
+        |vpiName:reset_val
+        |vpiFullName:work@vreg.reset_val
+        |vpiActual:
+        \_parameter: (work@mix_pkg.reset_val), line:5:12, endln:5:21
     |vpiLhs:
-    \_ref_obj: (work@vreg.z), line:22:3, endln:22:4
+    \_ref_obj: (work@vreg.z), line:23:3, endln:23:4
       |vpiParent:
-      \_cont_assign: , line:22:3, endln:22:18
+      \_cont_assign: , line:23:3, endln:23:31
       |vpiName:z
       |vpiFullName:work@vreg.z
       |vpiActual:
@@ -39681,21 +39740,40 @@ design: (work@sv_top)
                   \_logic_net: (work@sv_top.u_named.q), line:10:9, endln:10:10
       |vpiAlwaysType:1
     |vpiContAssign:
-    \_cont_assign: , line:22:3, endln:22:18
+    \_cont_assign: , line:23:3, endln:23:31
       |vpiParent:
       \_module_inst: work@vreg (work@sv_top.u_named), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:11:3, endln:11:61
       |vpiRhs:
-      \_ref_obj: (work@sv_top.u_named.reset_val), line:22:8, endln:22:17
+      \_operation: , line:23:8, endln:23:30
         |vpiParent:
-        \_cont_assign: , line:22:3, endln:22:18
-        |vpiName:reset_val
-        |vpiFullName:work@sv_top.u_named.reset_val
-        |vpiActual:
-        \_parameter: (work@mix_pkg.reset_val), line:5:12, endln:5:21
+        \_cont_assign: , line:23:3, endln:23:31
+        |vpiOpType:30
+        |vpiOperand:
+        \_bit_select: (work@sv_top.u_named.d), line:23:8, endln:23:16
+          |vpiParent:
+          \_operation: , line:23:8, endln:23:30
+          |vpiName:d
+          |vpiFullName:work@sv_top.u_named.d
+          |vpiActual:
+          \_logic_net: (work@sv_top.u_named.d), line:9:9, endln:9:10
+          |vpiIndex:
+          \_constant: , line:23:10, endln:23:15
+            |vpiDecompile:7
+            |vpiSize:64
+            |INT:7
+            |vpiConstType:7
+        |vpiOperand:
+        \_ref_obj: (work@sv_top.u_named.reset_val), line:23:21, endln:23:30
+          |vpiParent:
+          \_operation: , line:23:8, endln:23:30
+          |vpiName:reset_val
+          |vpiFullName:work@sv_top.u_named.reset_val
+          |vpiActual:
+          \_parameter: (work@mix_pkg.reset_val), line:5:12, endln:5:21
       |vpiLhs:
-      \_ref_obj: (work@sv_top.u_named.z), line:22:3, endln:22:4
+      \_ref_obj: (work@sv_top.u_named.z), line:23:3, endln:23:4
         |vpiParent:
-        \_cont_assign: , line:22:3, endln:22:18
+        \_cont_assign: , line:23:3, endln:23:31
         |vpiName:z
         |vpiFullName:work@sv_top.u_named.z
         |vpiActual:
@@ -40043,21 +40121,40 @@ design: (work@sv_top)
                   \_logic_net: (work@sv_top.u_pos.q), line:10:9, endln:10:10
       |vpiAlwaysType:1
     |vpiContAssign:
-    \_cont_assign: , line:22:3, endln:22:18
+    \_cont_assign: , line:23:3, endln:23:31
       |vpiParent:
       \_module_inst: work@vreg (work@sv_top.u_pos), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:12:3, endln:12:32
       |vpiRhs:
-      \_ref_obj: (work@sv_top.u_pos.reset_val), line:22:8, endln:22:17
+      \_operation: , line:23:8, endln:23:30
         |vpiParent:
-        \_cont_assign: , line:22:3, endln:22:18
-        |vpiName:reset_val
-        |vpiFullName:work@sv_top.u_pos.reset_val
-        |vpiActual:
-        \_parameter: (work@mix_pkg.reset_val), line:5:12, endln:5:21
+        \_cont_assign: , line:23:3, endln:23:31
+        |vpiOpType:30
+        |vpiOperand:
+        \_bit_select: (work@sv_top.u_pos.d), line:23:8, endln:23:16
+          |vpiParent:
+          \_operation: , line:23:8, endln:23:30
+          |vpiName:d
+          |vpiFullName:work@sv_top.u_pos.d
+          |vpiActual:
+          \_logic_net: (work@sv_top.u_pos.d), line:9:9, endln:9:10
+          |vpiIndex:
+          \_constant: , line:23:10, endln:23:15
+            |vpiDecompile:3
+            |vpiSize:64
+            |INT:3
+            |vpiConstType:7
+        |vpiOperand:
+        \_ref_obj: (work@sv_top.u_pos.reset_val), line:23:21, endln:23:30
+          |vpiParent:
+          \_operation: , line:23:8, endln:23:30
+          |vpiName:reset_val
+          |vpiFullName:work@sv_top.u_pos.reset_val
+          |vpiActual:
+          \_parameter: (work@mix_pkg.reset_val), line:5:12, endln:5:21
       |vpiLhs:
-      \_ref_obj: (work@sv_top.u_pos.z), line:22:3, endln:22:4
+      \_ref_obj: (work@sv_top.u_pos.z), line:23:3, endln:23:4
         |vpiParent:
-        \_cont_assign: , line:22:3, endln:22:18
+        \_cont_assign: , line:23:3, endln:23:31
         |vpiName:z
         |vpiFullName:work@sv_top.u_pos.z
         |vpiActual:
@@ -40269,7 +40366,7 @@ design: (work@sv_top)
         |vpiName:i
         |vpiFullName:work@sv_top.g[0].i
       |vpiModule:
-      \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+      \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
         |vpiParent:
         \_gen_scope: (work@sv_top.g[0]), line:13:34, endln:15:6
         |vpiName:u
@@ -40291,7 +40388,7 @@ design: (work@sv_top)
         |vpiParamAssign:
         \_param_assign: , line:7:12, endln:7:13
           |vpiParent:
-          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vpiOverriden:1
           |vpiRhs:
           \_constant: , line:7:12, endln:7:13
@@ -40306,7 +40403,7 @@ design: (work@sv_top)
         |vpiTypedef:
         \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
           |vpiParent:
-          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vpiName:std_logic_vector
           |vpiVector:1
           |vpiRange:
@@ -40332,7 +40429,7 @@ design: (work@sv_top)
         |vpiTypedef:
         \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
           |vpiParent:
-          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vpiName:std_logic_vector
           |vpiVector:1
           |vpiRange:
@@ -40360,7 +40457,7 @@ design: (work@sv_top)
         |vpiNet:
         \_logic_net: (work@sv_top.g[0].u.clk), line:8:9, endln:8:12
           |vpiParent:
-          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vpiTypespec:
           \_ref_typespec: (work@sv_top.g[0].u.clk.std_logic)
             |vpiParent:
@@ -40375,7 +40472,7 @@ design: (work@sv_top)
         |vpiNet:
         \_logic_net: (work@sv_top.g[0].u.d), line:9:9, endln:9:10
           |vpiParent:
-          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vpiTypespec:
           \_ref_typespec: (work@sv_top.g[0].u.d.std_logic_vector)
             |vpiParent:
@@ -40390,7 +40487,7 @@ design: (work@sv_top)
         |vpiNet:
         \_logic_net: (work@sv_top.g[0].u.q), line:10:9, endln:10:10
           |vpiParent:
-          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vpiTypespec:
           \_ref_typespec: (work@sv_top.g[0].u.q.std_logic_vector)
             |vpiParent:
@@ -40405,7 +40502,7 @@ design: (work@sv_top)
         |vpiNet:
         \_logic_net: (work@sv_top.g[0].u.z), line:11:9, endln:11:10
           |vpiParent:
-          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vpiTypespec:
           \_ref_typespec: (work@sv_top.g[0].u.z.std_logic)
             |vpiParent:
@@ -40422,7 +40519,7 @@ design: (work@sv_top)
         |vpiPort:
         \_port: (clk), line:8:9, endln:8:12
           |vpiParent:
-          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vpiName:clk
           |vpiDirection:1
           |vpiHighConn:
@@ -40450,22 +40547,34 @@ design: (work@sv_top)
             |vpiActual:
             \_logic_typespec: (std_logic)
           |vpiInstance:
-          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vhpiModeP:1001
         |vpiPort:
         \_port: (d), line:9:9, endln:9:10
           |vpiParent:
-          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vpiName:d
           |vpiDirection:1
           |vpiHighConn:
-          \_ref_obj: (work@sv_top.g[0].d4), line:14:36, endln:14:38
+          \_operation: , line:14:36, endln:14:46
             |vpiParent:
             \_port: (d), line:9:9, endln:9:10
-            |vpiName:d4
-            |vpiFullName:work@sv_top.g[0].d4
-            |vpiActual:
-            \_logic_net: (work@sv_top.d4), line:7:72, endln:7:74
+            |vpiOpType:30
+            |vpiOperand:
+            \_ref_obj: (work@sv_top.g[0].u.d.d4), line:14:36, endln:14:38
+              |vpiParent:
+              \_operation: , line:14:36, endln:14:46
+              |vpiName:d4
+              |vpiFullName:work@sv_top.g[0].u.d.d4
+              |vpiActual:
+              \_logic_net: (work@sv_top.d4), line:7:72, endln:7:74
+            |vpiOperand:
+            \_constant: , line:14:41, endln:14:46
+              |vpiParent:
+              \_operation: , line:14:36, endln:14:46
+              |vpiSize:4
+              |UINT:0
+              |vpiConstType:9
           |vpiLowConn:
           \_ref_obj: (work@sv_top.g[0].u.d), line:9:9, endln:9:10
             |vpiParent:
@@ -40483,16 +40592,16 @@ design: (work@sv_top)
             |vpiActual:
             \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
           |vpiInstance:
-          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vhpiModeP:1001
         |vpiPort:
         \_port: (q), line:10:9, endln:10:10
           |vpiParent:
-          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vpiName:q
           |vpiDirection:2
           |vpiHighConn:
-          \_bit_select: (work@sv_top.qg), line:14:47, endln:14:48
+          \_bit_select: (work@sv_top.qg), line:14:55, endln:14:56
             |vpiParent:
             \_port: (q), line:10:9, endln:10:10
             |vpiName:qg
@@ -40500,9 +40609,9 @@ design: (work@sv_top)
             |vpiActual:
             \_logic_net: (work@sv_top.qg), line:9:39, endln:9:41
             |vpiIndex:
-            \_constant: , line:14:47, endln:14:48
+            \_constant: , line:14:55, endln:14:56
               |vpiParent:
-              \_bit_select: (work@sv_top.g[0].u.qg), line:14:47, endln:14:48
+              \_bit_select: (work@sv_top.g[0].u.qg), line:14:55, endln:14:56
               |vpiDecompile:0
               |vpiSize:64
               |UINT:0
@@ -40524,16 +40633,16 @@ design: (work@sv_top)
             |vpiActual:
             \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
           |vpiInstance:
-          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vhpiModeP:1002
         |vpiPort:
         \_port: (z), line:11:9, endln:11:10
           |vpiParent:
-          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vpiName:z
           |vpiDirection:2
           |vpiHighConn:
-          \_operation: , line:14:55, endln:14:56
+          \_operation: , line:14:63, endln:14:64
             |vpiParent:
             \_port: (z), line:11:9, endln:11:10
             |vpiOpType:36
@@ -40554,12 +40663,12 @@ design: (work@sv_top)
             |vpiActual:
             \_logic_typespec: (std_logic)
           |vpiInstance:
-          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vhpiModeP:1002
         |vpiProcess:
         \_always: , line:16:3, endln:21:15
           |vpiParent:
-          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vpiStmt:
           \_event_control: , line:16:11, endln:16:14
             |vpiParent:
@@ -40624,21 +40733,40 @@ design: (work@sv_top)
                       \_logic_net: (work@sv_top.g[0].u.q), line:10:9, endln:10:10
           |vpiAlwaysType:1
         |vpiContAssign:
-        \_cont_assign: , line:22:3, endln:22:18
+        \_cont_assign: , line:23:3, endln:23:31
           |vpiParent:
-          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vpiRhs:
-          \_ref_obj: (work@sv_top.g[0].u.reset_val), line:22:8, endln:22:17
+          \_operation: , line:23:8, endln:23:30
             |vpiParent:
-            \_cont_assign: , line:22:3, endln:22:18
-            |vpiName:reset_val
-            |vpiFullName:work@sv_top.g[0].u.reset_val
-            |vpiActual:
-            \_parameter: (work@mix_pkg.reset_val), line:5:12, endln:5:21
+            \_cont_assign: , line:23:3, endln:23:31
+            |vpiOpType:30
+            |vpiOperand:
+            \_bit_select: (work@sv_top.g[0].u.d), line:23:8, endln:23:16
+              |vpiParent:
+              \_operation: , line:23:8, endln:23:30
+              |vpiName:d
+              |vpiFullName:work@sv_top.g[0].u.d
+              |vpiActual:
+              \_logic_net: (work@sv_top.g[0].u.d), line:9:9, endln:9:10
+              |vpiIndex:
+              \_constant: , line:23:10, endln:23:15
+                |vpiDecompile:3
+                |vpiSize:64
+                |INT:3
+                |vpiConstType:7
+            |vpiOperand:
+            \_ref_obj: (work@sv_top.g[0].u.reset_val), line:23:21, endln:23:30
+              |vpiParent:
+              \_operation: , line:23:8, endln:23:30
+              |vpiName:reset_val
+              |vpiFullName:work@sv_top.g[0].u.reset_val
+              |vpiActual:
+              \_parameter: (work@mix_pkg.reset_val), line:5:12, endln:5:21
           |vpiLhs:
-          \_ref_obj: (work@sv_top.g[0].u.z), line:22:3, endln:22:4
+          \_ref_obj: (work@sv_top.g[0].u.z), line:23:3, endln:23:4
             |vpiParent:
-            \_cont_assign: , line:22:3, endln:22:18
+            \_cont_assign: , line:23:3, endln:23:31
             |vpiName:z
             |vpiFullName:work@sv_top.g[0].u.z
             |vpiActual:
@@ -40671,7 +40799,7 @@ design: (work@sv_top)
         |vpiName:i
         |vpiFullName:work@sv_top.g[1].i
       |vpiModule:
-      \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+      \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
         |vpiParent:
         \_gen_scope: (work@sv_top.g[1]), line:13:34, endln:15:6
         |vpiName:u
@@ -40693,7 +40821,7 @@ design: (work@sv_top)
         |vpiParamAssign:
         \_param_assign: , line:7:12, endln:7:13
           |vpiParent:
-          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vpiOverriden:1
           |vpiRhs:
           \_constant: , line:7:12, endln:7:13
@@ -40708,7 +40836,7 @@ design: (work@sv_top)
         |vpiTypedef:
         \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
           |vpiParent:
-          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vpiName:std_logic_vector
           |vpiVector:1
           |vpiRange:
@@ -40734,7 +40862,7 @@ design: (work@sv_top)
         |vpiTypedef:
         \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
           |vpiParent:
-          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vpiName:std_logic_vector
           |vpiVector:1
           |vpiRange:
@@ -40762,7 +40890,7 @@ design: (work@sv_top)
         |vpiNet:
         \_logic_net: (work@sv_top.g[1].u.clk), line:8:9, endln:8:12
           |vpiParent:
-          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vpiTypespec:
           \_ref_typespec: (work@sv_top.g[1].u.clk.std_logic)
             |vpiParent:
@@ -40777,7 +40905,7 @@ design: (work@sv_top)
         |vpiNet:
         \_logic_net: (work@sv_top.g[1].u.d), line:9:9, endln:9:10
           |vpiParent:
-          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vpiTypespec:
           \_ref_typespec: (work@sv_top.g[1].u.d.std_logic_vector)
             |vpiParent:
@@ -40792,7 +40920,7 @@ design: (work@sv_top)
         |vpiNet:
         \_logic_net: (work@sv_top.g[1].u.q), line:10:9, endln:10:10
           |vpiParent:
-          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vpiTypespec:
           \_ref_typespec: (work@sv_top.g[1].u.q.std_logic_vector)
             |vpiParent:
@@ -40807,7 +40935,7 @@ design: (work@sv_top)
         |vpiNet:
         \_logic_net: (work@sv_top.g[1].u.z), line:11:9, endln:11:10
           |vpiParent:
-          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vpiTypespec:
           \_ref_typespec: (work@sv_top.g[1].u.z.std_logic)
             |vpiParent:
@@ -40824,7 +40952,7 @@ design: (work@sv_top)
         |vpiPort:
         \_port: (clk), line:8:9, endln:8:12
           |vpiParent:
-          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vpiName:clk
           |vpiDirection:1
           |vpiHighConn:
@@ -40852,22 +40980,34 @@ design: (work@sv_top)
             |vpiActual:
             \_logic_typespec: (std_logic)
           |vpiInstance:
-          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vhpiModeP:1001
         |vpiPort:
         \_port: (d), line:9:9, endln:9:10
           |vpiParent:
-          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vpiName:d
           |vpiDirection:1
           |vpiHighConn:
-          \_ref_obj: (work@sv_top.g[1].d4), line:14:36, endln:14:38
+          \_operation: , line:14:36, endln:14:46
             |vpiParent:
             \_port: (d), line:9:9, endln:9:10
-            |vpiName:d4
-            |vpiFullName:work@sv_top.g[1].d4
-            |vpiActual:
-            \_logic_net: (work@sv_top.d4), line:7:72, endln:7:74
+            |vpiOpType:30
+            |vpiOperand:
+            \_ref_obj: (work@sv_top.g[1].u.d.d4), line:14:36, endln:14:38
+              |vpiParent:
+              \_operation: , line:14:36, endln:14:46
+              |vpiName:d4
+              |vpiFullName:work@sv_top.g[1].u.d.d4
+              |vpiActual:
+              \_logic_net: (work@sv_top.d4), line:7:72, endln:7:74
+            |vpiOperand:
+            \_constant: , line:14:41, endln:14:46
+              |vpiParent:
+              \_operation: , line:14:36, endln:14:46
+              |vpiSize:4
+              |UINT:1
+              |vpiConstType:9
           |vpiLowConn:
           \_ref_obj: (work@sv_top.g[1].u.d), line:9:9, endln:9:10
             |vpiParent:
@@ -40885,16 +41025,16 @@ design: (work@sv_top)
             |vpiActual:
             \_logic_typespec: (std_logic_vector), line:9:19, endln:9:51
           |vpiInstance:
-          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vhpiModeP:1001
         |vpiPort:
         \_port: (q), line:10:9, endln:10:10
           |vpiParent:
-          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vpiName:q
           |vpiDirection:2
           |vpiHighConn:
-          \_bit_select: (work@sv_top.qg), line:14:47, endln:14:48
+          \_bit_select: (work@sv_top.qg), line:14:55, endln:14:56
             |vpiParent:
             \_port: (q), line:10:9, endln:10:10
             |vpiName:qg
@@ -40902,9 +41042,9 @@ design: (work@sv_top)
             |vpiActual:
             \_logic_net: (work@sv_top.qg), line:9:39, endln:9:41
             |vpiIndex:
-            \_constant: , line:14:47, endln:14:48
+            \_constant: , line:14:55, endln:14:56
               |vpiParent:
-              \_bit_select: (work@sv_top.g[1].u.qg), line:14:47, endln:14:48
+              \_bit_select: (work@sv_top.g[1].u.qg), line:14:55, endln:14:56
               |vpiDecompile:1
               |vpiSize:64
               |UINT:1
@@ -40926,16 +41066,16 @@ design: (work@sv_top)
             |vpiActual:
             \_logic_typespec: (std_logic_vector), line:10:19, endln:10:51
           |vpiInstance:
-          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vhpiModeP:1002
         |vpiPort:
         \_port: (z), line:11:9, endln:11:10
           |vpiParent:
-          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vpiName:z
           |vpiDirection:2
           |vpiHighConn:
-          \_operation: , line:14:55, endln:14:56
+          \_operation: , line:14:63, endln:14:64
             |vpiParent:
             \_port: (z), line:11:9, endln:11:10
             |vpiOpType:36
@@ -40956,12 +41096,12 @@ design: (work@sv_top)
             |vpiActual:
             \_logic_typespec: (std_logic)
           |vpiInstance:
-          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vhpiModeP:1002
         |vpiProcess:
         \_always: , line:16:3, endln:21:15
           |vpiParent:
-          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vpiStmt:
           \_event_control: , line:16:11, endln:16:14
             |vpiParent:
@@ -41026,21 +41166,40 @@ design: (work@sv_top)
                       \_logic_net: (work@sv_top.g[1].u.q), line:10:9, endln:10:10
           |vpiAlwaysType:1
         |vpiContAssign:
-        \_cont_assign: , line:22:3, endln:22:18
+        \_cont_assign: , line:23:3, endln:23:31
           |vpiParent:
-          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+          \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
           |vpiRhs:
-          \_ref_obj: (work@sv_top.g[1].u.reset_val), line:22:8, endln:22:17
+          \_operation: , line:23:8, endln:23:30
             |vpiParent:
-            \_cont_assign: , line:22:3, endln:22:18
-            |vpiName:reset_val
-            |vpiFullName:work@sv_top.g[1].u.reset_val
-            |vpiActual:
-            \_parameter: (work@mix_pkg.reset_val), line:5:12, endln:5:21
+            \_cont_assign: , line:23:3, endln:23:31
+            |vpiOpType:30
+            |vpiOperand:
+            \_bit_select: (work@sv_top.g[1].u.d), line:23:8, endln:23:16
+              |vpiParent:
+              \_operation: , line:23:8, endln:23:30
+              |vpiName:d
+              |vpiFullName:work@sv_top.g[1].u.d
+              |vpiActual:
+              \_logic_net: (work@sv_top.g[1].u.d), line:9:9, endln:9:10
+              |vpiIndex:
+              \_constant: , line:23:10, endln:23:15
+                |vpiDecompile:3
+                |vpiSize:64
+                |INT:3
+                |vpiConstType:7
+            |vpiOperand:
+            \_ref_obj: (work@sv_top.g[1].u.reset_val), line:23:21, endln:23:30
+              |vpiParent:
+              \_operation: , line:23:8, endln:23:30
+              |vpiName:reset_val
+              |vpiFullName:work@sv_top.g[1].u.reset_val
+              |vpiActual:
+              \_parameter: (work@mix_pkg.reset_val), line:5:12, endln:5:21
           |vpiLhs:
-          \_ref_obj: (work@sv_top.g[1].u.z), line:22:3, endln:22:4
+          \_ref_obj: (work@sv_top.g[1].u.z), line:23:3, endln:23:4
             |vpiParent:
-            \_cont_assign: , line:22:3, endln:22:18
+            \_cont_assign: , line:23:3, endln:23:31
             |vpiName:z
             |vpiFullName:work@sv_top.g[1].u.z
             |vpiActual:
@@ -41048,6 +41207,8 @@ design: (work@sv_top)
         |vpiArchitectureName:rtl
 \_weaklyReferenced:
 \_int_typespec: , line:13:15, endln:13:16
+\_integer_typespec: , line:14:41, endln:14:42
+  |INT:4
 \_function: (work@mailbox::new), line:3:5, endln:4:16
   |vpiParent:
   \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/VhdlMixed/builtin.sv, line:1:3, endln:27:11
@@ -41532,20 +41693,44 @@ design: (work@sv_top)
 \_logic_typespec: , line:10:3, endln:10:8
   |vpiParent:
   \_logic_var: (work@sv_top.z1), line:10:13, endln:10:15
-\_bit_select: (work@sv_top.g[0].u.qg), line:14:47, endln:14:48
+\_operation: , line:14:36, endln:14:46
+  |vpiParent:
+  \_port: (d), line:9:9, endln:9:10
+  |vpiOpType:30
+  |vpiOperand:
+  \_ref_obj: (work@sv_top.g[0].u.d.d4), line:14:36, endln:14:38
+    |vpiParent:
+    \_operation: , line:14:36, endln:14:46
+    |vpiName:d4
+    |vpiFullName:work@sv_top.g[0].u.d.d4
+  |vpiOperand:
+  \_constant: , line:14:41, endln:14:46
+\_bit_select: (work@sv_top.g[0].u.qg), line:14:55, endln:14:56
   |vpiParent:
   \_port: (q), line:10:9, endln:10:10
   |vpiName:qg
   |vpiFullName:work@sv_top.g[0].u.qg
   |vpiIndex:
-  \_constant: , line:14:47, endln:14:48
-\_bit_select: (work@sv_top.g[1].u.qg), line:14:47, endln:14:48
+  \_constant: , line:14:55, endln:14:56
+\_operation: , line:14:36, endln:14:46
+  |vpiParent:
+  \_port: (d), line:9:9, endln:9:10
+  |vpiOpType:30
+  |vpiOperand:
+  \_ref_obj: (work@sv_top.g[1].u.d.d4), line:14:36, endln:14:38
+    |vpiParent:
+    \_operation: , line:14:36, endln:14:46
+    |vpiName:d4
+    |vpiFullName:work@sv_top.g[1].u.d.d4
+  |vpiOperand:
+  \_constant: , line:14:41, endln:14:46
+\_bit_select: (work@sv_top.g[1].u.qg), line:14:55, endln:14:56
   |vpiParent:
   \_port: (q), line:10:9, endln:10:10
   |vpiName:qg
   |vpiFullName:work@sv_top.g[1].u.qg
   |vpiIndex:
-  \_constant: , line:14:47, endln:14:48
+  \_constant: , line:14:55, endln:14:56
 \_logic_typespec: , line:3:21, endln:3:26
 \_logic_typespec: , line:3:40, endln:3:45
 \_logic_typespec: , line:3:21, endln:3:26
@@ -64866,7 +65051,7 @@ design: (work@sv_top)
   |vpiParent:
   \_tagged_pattern: (value'range), line:1513:15, endln:1513:26
   |vpiName:value'range
-\_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+\_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
   |vpiParent:
   \_gen_scope: (work@sv_top.g[0]), line:13:34, endln:15:6
   |vpiName:u
@@ -64876,7 +65061,7 @@ design: (work@sv_top)
   |vpiParamAssign:
   \_param_assign: , line:7:12, endln:7:13
     |vpiParent:
-    \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
     |vpiOverriden:1
     |vpiRhs:
     \_constant: , line:7:12, endln:7:13
@@ -64901,7 +65086,7 @@ design: (work@sv_top)
   |vpiPort:
   \_port: (clk), line:8:9, endln:8:12
     |vpiParent:
-    \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
     |vpiName:clk
     |vpiDirection:1
     |vpiHighConn:
@@ -64932,17 +65117,11 @@ design: (work@sv_top)
   |vpiPort:
   \_port: (d), line:9:9, endln:9:10
     |vpiParent:
-    \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
     |vpiName:d
     |vpiDirection:1
     |vpiHighConn:
-    \_ref_obj: (work@sv_top.g[0].d4), line:14:36, endln:14:38
-      |vpiParent:
-      \_port: (d), line:9:9, endln:9:10
-      |vpiName:d4
-      |vpiFullName:work@sv_top.g[0].d4
-      |vpiActual:
-      \_logic_net: (work@sv_top.d4), line:7:72, endln:7:74
+    \_operation: , line:14:36, endln:14:46
     |vpiLowConn:
     \_ref_obj: (work@sv_top.g[0].u.d), line:9:9, endln:9:10
       |vpiParent:
@@ -64963,11 +65142,11 @@ design: (work@sv_top)
   |vpiPort:
   \_port: (q), line:10:9, endln:10:10
     |vpiParent:
-    \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
     |vpiName:q
     |vpiDirection:2
     |vpiHighConn:
-    \_bit_select: (work@sv_top.g[0].u.qg), line:14:47, endln:14:48
+    \_bit_select: (work@sv_top.g[0].u.qg), line:14:55, endln:14:56
     |vpiLowConn:
     \_ref_obj: (work@sv_top.g[0].u.q), line:10:9, endln:10:10
       |vpiParent:
@@ -64988,11 +65167,11 @@ design: (work@sv_top)
   |vpiPort:
   \_port: (z), line:11:9, endln:11:10
     |vpiParent:
-    \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
     |vpiName:z
     |vpiDirection:2
     |vpiHighConn:
-    \_operation: , line:14:55, endln:14:56
+    \_operation: , line:14:63, endln:14:64
       |vpiParent:
       \_port: (z), line:11:9, endln:11:10
       |vpiOpType:36
@@ -65016,7 +65195,7 @@ design: (work@sv_top)
   |vpiProcess:
   \_always: , line:16:3, endln:21:15
     |vpiParent:
-    \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
     |vpiStmt:
     \_event_control: , line:16:11, endln:16:14
       |vpiParent:
@@ -65081,21 +65260,55 @@ design: (work@sv_top)
                 \_logic_net: (work@sv_top.g[0].u.q), line:10:9, endln:10:10
     |vpiAlwaysType:1
   |vpiContAssign:
-  \_cont_assign: , line:22:3, endln:22:18
+  \_cont_assign: , line:23:3, endln:23:31
     |vpiParent:
-    \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
     |vpiRhs:
-    \_ref_obj: (work@sv_top.g[0].u.reset_val), line:22:8, endln:22:17
+    \_operation: , line:23:8, endln:23:30
       |vpiParent:
-      \_cont_assign: , line:22:3, endln:22:18
-      |vpiName:reset_val
-      |vpiFullName:work@sv_top.g[0].u.reset_val
-      |vpiActual:
-      \_parameter: (work@mix_pkg.reset_val), line:5:12, endln:5:21
+      \_cont_assign: , line:23:3, endln:23:31
+      |vpiOpType:30
+      |vpiOperand:
+      \_bit_select: (work@sv_top.g[0].u.d), line:23:8, endln:23:16
+        |vpiParent:
+        \_operation: , line:23:8, endln:23:30
+        |vpiName:d
+        |vpiFullName:work@sv_top.g[0].u.d
+        |vpiActual:
+        \_logic_net: (work@sv_top.g[0].u.d), line:9:9, endln:9:10
+        |vpiIndex:
+        \_operation: , line:23:10, endln:23:15
+          |vpiParent:
+          \_bit_select: (work@sv_top.g[0].u.d), line:23:8, endln:23:16
+          |vpiOpType:11
+          |vpiOperand:
+          \_ref_obj: (work@sv_top.g[0].u.w), line:23:10, endln:23:11
+            |vpiParent:
+            \_operation: , line:23:10, endln:23:15
+            |vpiName:w
+            |vpiFullName:work@sv_top.g[0].u.w
+            |vpiActual:
+            \_parameter: (work@sv_top.g[0].u.w), line:7:12, endln:7:13
+          |vpiOperand:
+          \_constant: , line:23:14, endln:23:15
+            |vpiParent:
+            \_operation: , line:23:10, endln:23:15
+            |vpiDecompile:1
+            |vpiSize:32
+            |UINT:1
+            |vpiConstType:9
+      |vpiOperand:
+      \_ref_obj: (work@sv_top.g[0].u.reset_val), line:23:21, endln:23:30
+        |vpiParent:
+        \_operation: , line:23:8, endln:23:30
+        |vpiName:reset_val
+        |vpiFullName:work@sv_top.g[0].u.reset_val
+        |vpiActual:
+        \_parameter: (work@mix_pkg.reset_val), line:5:12, endln:5:21
     |vpiLhs:
-    \_ref_obj: (work@sv_top.g[0].u.z), line:22:3, endln:22:4
+    \_ref_obj: (work@sv_top.g[0].u.z), line:23:3, endln:23:4
       |vpiParent:
-      \_cont_assign: , line:22:3, endln:22:18
+      \_cont_assign: , line:23:3, endln:23:31
       |vpiName:z
       |vpiFullName:work@sv_top.g[0].u.z
       |vpiActual:
@@ -65108,7 +65321,7 @@ design: (work@sv_top)
   |vpiParameter:
   \_parameter: (work@sv_top.g[0].i), line:13:0
   |vpiModule:
-  \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+  \_module_inst: work@vreg (work@sv_top.g[0].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
 \_gen_scope_array: (work@sv_top.g[0]), line:13:34, endln:15:6
   |vpiParent:
   \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
@@ -65116,7 +65329,7 @@ design: (work@sv_top)
   |vpiFullName:work@sv_top.g[0]
   |vpiGenScope:
   \_gen_scope: (work@sv_top.g[0]), line:13:34, endln:15:6
-\_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+\_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
   |vpiParent:
   \_gen_scope: (work@sv_top.g[1]), line:13:34, endln:15:6
   |vpiName:u
@@ -65126,7 +65339,7 @@ design: (work@sv_top)
   |vpiParamAssign:
   \_param_assign: , line:7:12, endln:7:13
     |vpiParent:
-    \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
     |vpiOverriden:1
     |vpiRhs:
     \_constant: , line:7:12, endln:7:13
@@ -65151,7 +65364,7 @@ design: (work@sv_top)
   |vpiPort:
   \_port: (clk), line:8:9, endln:8:12
     |vpiParent:
-    \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
     |vpiName:clk
     |vpiDirection:1
     |vpiHighConn:
@@ -65182,17 +65395,11 @@ design: (work@sv_top)
   |vpiPort:
   \_port: (d), line:9:9, endln:9:10
     |vpiParent:
-    \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
     |vpiName:d
     |vpiDirection:1
     |vpiHighConn:
-    \_ref_obj: (work@sv_top.g[1].d4), line:14:36, endln:14:38
-      |vpiParent:
-      \_port: (d), line:9:9, endln:9:10
-      |vpiName:d4
-      |vpiFullName:work@sv_top.g[1].d4
-      |vpiActual:
-      \_logic_net: (work@sv_top.d4), line:7:72, endln:7:74
+    \_operation: , line:14:36, endln:14:46
     |vpiLowConn:
     \_ref_obj: (work@sv_top.g[1].u.d), line:9:9, endln:9:10
       |vpiParent:
@@ -65213,11 +65420,11 @@ design: (work@sv_top)
   |vpiPort:
   \_port: (q), line:10:9, endln:10:10
     |vpiParent:
-    \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
     |vpiName:q
     |vpiDirection:2
     |vpiHighConn:
-    \_bit_select: (work@sv_top.g[1].u.qg), line:14:47, endln:14:48
+    \_bit_select: (work@sv_top.g[1].u.qg), line:14:55, endln:14:56
     |vpiLowConn:
     \_ref_obj: (work@sv_top.g[1].u.q), line:10:9, endln:10:10
       |vpiParent:
@@ -65238,11 +65445,11 @@ design: (work@sv_top)
   |vpiPort:
   \_port: (z), line:11:9, endln:11:10
     |vpiParent:
-    \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
     |vpiName:z
     |vpiDirection:2
     |vpiHighConn:
-    \_operation: , line:14:55, endln:14:56
+    \_operation: , line:14:63, endln:14:64
       |vpiParent:
       \_port: (z), line:11:9, endln:11:10
       |vpiOpType:36
@@ -65266,7 +65473,7 @@ design: (work@sv_top)
   |vpiProcess:
   \_always: , line:16:3, endln:21:15
     |vpiParent:
-    \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
     |vpiStmt:
     \_event_control: , line:16:11, endln:16:14
       |vpiParent:
@@ -65331,21 +65538,55 @@ design: (work@sv_top)
                 \_logic_net: (work@sv_top.g[1].u.q), line:10:9, endln:10:10
     |vpiAlwaysType:1
   |vpiContAssign:
-  \_cont_assign: , line:22:3, endln:22:18
+  \_cont_assign: , line:23:3, endln:23:31
     |vpiParent:
-    \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+    \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
     |vpiRhs:
-    \_ref_obj: (work@sv_top.g[1].u.reset_val), line:22:8, endln:22:17
+    \_operation: , line:23:8, endln:23:30
       |vpiParent:
-      \_cont_assign: , line:22:3, endln:22:18
-      |vpiName:reset_val
-      |vpiFullName:work@sv_top.g[1].u.reset_val
-      |vpiActual:
-      \_parameter: (work@mix_pkg.reset_val), line:5:12, endln:5:21
+      \_cont_assign: , line:23:3, endln:23:31
+      |vpiOpType:30
+      |vpiOperand:
+      \_bit_select: (work@sv_top.g[1].u.d), line:23:8, endln:23:16
+        |vpiParent:
+        \_operation: , line:23:8, endln:23:30
+        |vpiName:d
+        |vpiFullName:work@sv_top.g[1].u.d
+        |vpiActual:
+        \_logic_net: (work@sv_top.g[1].u.d), line:9:9, endln:9:10
+        |vpiIndex:
+        \_operation: , line:23:10, endln:23:15
+          |vpiParent:
+          \_bit_select: (work@sv_top.g[1].u.d), line:23:8, endln:23:16
+          |vpiOpType:11
+          |vpiOperand:
+          \_ref_obj: (work@sv_top.g[1].u.w), line:23:10, endln:23:11
+            |vpiParent:
+            \_operation: , line:23:10, endln:23:15
+            |vpiName:w
+            |vpiFullName:work@sv_top.g[1].u.w
+            |vpiActual:
+            \_parameter: (work@sv_top.g[1].u.w), line:7:12, endln:7:13
+          |vpiOperand:
+          \_constant: , line:23:14, endln:23:15
+            |vpiParent:
+            \_operation: , line:23:10, endln:23:15
+            |vpiDecompile:1
+            |vpiSize:32
+            |UINT:1
+            |vpiConstType:9
+      |vpiOperand:
+      \_ref_obj: (work@sv_top.g[1].u.reset_val), line:23:21, endln:23:30
+        |vpiParent:
+        \_operation: , line:23:8, endln:23:30
+        |vpiName:reset_val
+        |vpiFullName:work@sv_top.g[1].u.reset_val
+        |vpiActual:
+        \_parameter: (work@mix_pkg.reset_val), line:5:12, endln:5:21
     |vpiLhs:
-    \_ref_obj: (work@sv_top.g[1].u.z), line:22:3, endln:22:4
+    \_ref_obj: (work@sv_top.g[1].u.z), line:23:3, endln:23:4
       |vpiParent:
-      \_cont_assign: , line:22:3, endln:22:18
+      \_cont_assign: , line:23:3, endln:23:31
       |vpiName:z
       |vpiFullName:work@sv_top.g[1].u.z
       |vpiActual:
@@ -65358,7 +65599,7 @@ design: (work@sv_top)
   |vpiParameter:
   \_parameter: (work@sv_top.g[1].i), line:13:0
   |vpiModule:
-  \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:58
+  \_module_inst: work@vreg (work@sv_top.g[1].u), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:14:5, endln:14:66
 \_gen_scope_array: (work@sv_top.g[1]), line:13:34, endln:15:6
   |vpiParent:
   \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
