@@ -30,6 +30,22 @@ lexer grammar VhdlLexer;
       lastTokenType = t->getType();
     return t;
   }
+  // %abc% (LRM-93 13.10, a percent sign replacing both quotation marks):
+  // the same string as "abc", %% inside being one percent sign.
+  static std::string percentString(const std::string& t) {
+    std::string out = "\"";
+    for (size_t i = 1; i + 1 < t.size(); ++i) {
+      out.push_back(t[i]);
+      if (t[i] == '%') ++i;
+    }
+    out.push_back('"');
+    return out;
+  }
+  static std::string percentBitString(std::string t) {
+    for (char& c : t)
+      if (c == '%') c = '"';
+    return t;
+  }
   bool tickIsCharacter() const {
     switch (lastTokenType) {
       case BASIC_IDENTIFIER:
@@ -270,6 +286,12 @@ CHARACTER_LITERAL: APOSTROPHE { tickIsCharacter() }?
                    APOSTROPHE
 ;
 STRING_LITERAL: DBLQUOTE (GRAPHIC_CHARACTER | DBLQUOTE DBLQUOTE | BACKSLASH )* DBLQUOTE;
+PERCENT_BIT_STRING_LITERAL: ( INTEGER )? BASE_SPECIFIER '%' (
+   GRAPHIC_CHARACTER ( ( UNDERSCORE )? GRAPHIC_CHARACTER )*
+   )? '%'
+    { setText(percentBitString(getText())); } -> type(BIT_STRING_LITERAL);
+PERCENT_STRING_LITERAL: '%' ( ~[%"\r\n\u000B\f] | '%%' )* '%'
+    { setText(percentString(getText())); } -> type(STRING_LITERAL);
 BIT_STRING_LITERAL: ( INTEGER )? BASE_SPECIFIER DBLQUOTE (
    // BIT_VALUE
    GRAPHIC_CHARACTER ( ( UNDERSCORE )? GRAPHIC_CHARACTER )*
