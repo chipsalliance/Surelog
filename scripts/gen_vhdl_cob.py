@@ -860,6 +860,154 @@ def variant(src, top):
   return header + out, exposed
 
 
+
+# ------------------------------------------------------ self-checking cases
+#
+# Most port-less cases are SELF-CHECKS: one-shot processes that compute on
+# constants and variables, assert the results and stop with `wait;`.  Their
+# only effect is the assertion, so a synthesized netlist keeps nothing.  The
+# check variant makes each assertion observable: the process becomes
+# `process (all)` without its final `wait;` (it still runs once, at time 0),
+# and each `assert C` -- or `report ... severity error/failure` -- also
+# drives an `out boolean` port check_<n> that is TRUE when the check passes.
+# A correct netlist therefore has every check port constant TRUE.
+
+
+def _label_start(toks, j):
+  """j, or the start of the label in front of the statement at j."""
+  if toks[j - 1].text == ':' and toks[j - 2].kind == 'id':
+    return j - 2
+  return j
+
+
+def check_variant(src, toks, top, drop=frozenset()):
+  """(new source, {port: 'out'}) of the self-check variant, or None.  The
+  checks named in `drop` are left as they are."""
+  ents = entities(toks)
+  e = ents[top]
+  generic, port, edecl, eend = entity_parts(toks, e)
+  archs = architectures(toks, top)
+  if len(archs) != 1:
+    return None
+  dstart, begin, aend = arch_parts(toks, archs[0])
+  ids = {t.text for t in toks if t.kind == 'id'}
+  counter = [0]
+
+  def fresh():
+    while True:
+      counter[0] += 1
+      n = f'check_{counter[0]}'
+      if n not in ids:
+        return n
+
+  edits, ports = [], []
+
+  def assert_parts(j, semi):
+    rep = skip_to(toks, j + 1, ('report', 'severity'), stop=(';',))
+    cond_end = rep if rep is not None else semi
+    sev = skip_to(toks, j + 1, ('severity',), stop=(';',))
+    severity = toks[sev + 1].text if sev is not None else 'error'
+    return src[toks[j + 1].start:toks[cond_end - 1].end], severity
+
+  j = begin + 1
+  while j < aend:
+    t = toks[j]
+    if t.text == 'process' and opener(toks, j):
+      pend = find_end(toks, j + 1)
+      k = j + 1
+      if toks[k].text == '(':
+        j = pend + 1
+        continue
+      if toks[k].text == 'is':
+        k += 1
+      # the process's own begin, past its declarations
+      pbegin = None
+      while k < pend:
+        if toks[k].text == 'begin':
+          pbegin = k
+          break
+        if opener(toks, k):
+          k = find_end(toks, k + 1)
+        k += 1
+      waits = [x for x in range(j, pend) if toks[x].text == 'wait']
+      if pbegin is None or waits != [pend - 2] or \
+          toks[pend - 1].text != ';' or \
+          toks[pend - 3].text not in (';', 'begin'):
+        j = pend + 1
+        continue
+      mine = []
+      for st in statement_starts(toks, pbegin, pend):
+        w = toks[st].text
+        semi = skip_to(toks, st, (';',), stop=())
+        if w == 'assert':
+          cond, severity = assert_parts(st, semi)
+          if severity == 'note':
+            continue
+          n = fresh()
+          if n in drop:
+            continue
+          edits.append((toks[_label_start(toks, st)].start,
+                        f'if not ({cond}) then {n} <= false; end if; '))
+        elif w == 'report':
+          sev = skip_to(toks, st, ('severity',), stop=(';',))
+          if sev is None or toks[sev + 1].text not in ('error', 'failure'):
+            continue
+          n = fresh()
+          if n in drop:
+            continue
+          edits.append((toks[_label_start(toks, st)].start,
+                        f'{n} <= false; '))
+        else:
+          continue
+        mine.append(n)
+      if mine:
+        edits.append((toks[j].end, ' (all)'))
+        edits.append((toks[pbegin].end, '\n    ' + ' '.join(
+            f'{n} <= true;' for n in mine)))
+        edits.append((toks[pend - 2].start, '-- (wait; removed) ', 
+                      toks[pend - 1].end))
+        ports += mine
+      j = pend + 1
+      continue
+    if t.text == 'assert' and toks[j - 1].text in (';', 'begin', ':',
+                                                     'postponed'):
+      semi = skip_to(toks, j, (';',), stop=())
+      cond, severity = assert_parts(j, semi)
+      if severity != 'note':
+        n = fresh()
+        if n in drop:
+          j = semi + 1
+          continue
+        at = j - 1 if toks[j - 1].text == 'postponed' else j
+        edits.append((toks[_label_start(toks, at)].start,
+                      f'{n} <= true when {cond} else false; '))
+        ports.append(n)
+      j = semi + 1
+      continue
+    if opener(toks, j):
+      j = find_end(toks, j + 1)
+    j += 1
+  if not ports:
+    return None
+  decls = [f'{n} : out boolean' for n in ports]
+  if port is not None:
+    at = toks[port[1] - 1].end
+    edits.append((at, ';\n    ' + ';\n    '.join(decls)))
+  else:
+    at = toks[generic[1] + 1].end if generic is not None else toks[e + 2].end
+    edits.append((at, '\n  port (\n    ' + ';\n    '.join(decls) + ');'))
+  out = src
+  for ed in sorted(edits, key=lambda x: x[0], reverse=True):
+    a, text = ed[0], ed[1]
+    b = ed[2] if len(ed) > 2 else a
+    out = out[:a] + text + out[b:]
+  header = ('-- Generated by scripts/gen_vhdl_cob.py from the upstream file of '
+            'the same name:\n-- each self-check of the top architecture also '
+            'drives an out port check_<n>,\n-- TRUE when the check passes, so '
+            'that a netlist keeps them.  Do not edit.\n')
+  return header + out, {n: 'out' for n in ports}
+
+
 # ------------------------------------------------- users of package-only cases
 #
 # A case that is nothing but a package (a function library, a type or
@@ -1281,20 +1429,52 @@ class Ghdl:
     self.exe = exe
 
   def run(self, workdir, std, *args):
-    r = subprocess.run([self.exe] + list(args[:1]) +
-                       [f'--std={std}', '-frelaxed', f'--workdir={workdir}'] +
-                       list(args[1:]), capture_output=True, cwd=workdir)
+    try:
+      r = subprocess.run([self.exe] + list(args[:1]) +
+                         [f'--std={std}', '-frelaxed',
+                          f'--workdir={workdir}'] + list(args[1:]),
+                         capture_output=True, cwd=workdir, timeout=300)
+    except subprocess.TimeoutExpired:
+      return False
     return r.returncode == 0
 
   def originals(self, workdir, files):
     """The VHDL standard GHDL analyzes the case's files under, or None."""
-    for std in ('08', '93c'):
+    for std in ('08', '19', '93c'):
       for f in os.listdir(workdir):
         if f.endswith('.cf'):
           os.remove(os.path.join(workdir, f))
       if all(self.run(workdir, std, '-a', f) for f in files):
         return std
     return None
+
+  def check_values(self, workdir, std, entity):
+    """{port: bool} of the check ports after a GHDL simulation at time 0,
+    or None when it does not run."""
+    if not self.run(workdir, std, '-e', entity):
+      return None
+    try:
+      subprocess.run([self.exe, '-r', f'--std={std}', '-frelaxed',
+                      f'--workdir={workdir}', entity, '--vcd=checks.vcd',
+                      '--stop-time=1ns', '--assert-level=none'],
+                     capture_output=True, cwd=workdir, timeout=60)
+    except subprocess.TimeoutExpired:
+      return None
+    path = os.path.join(workdir, 'checks.vcd')
+    if not os.path.isfile(path):
+      return None
+    ids, values, depth = {}, {}, 0
+    for line in open(path, errors='replace'):
+      w = line.split()
+      if w[:1] == ['$scope']:
+        depth += 1
+      elif w[:1] == ['$upscope']:
+        depth -= 1
+      elif w[:1] == ['$var'] and depth == 1 and w[4].startswith('check_'):
+        ids[w[3]] = w[4]
+      elif line[:1] in '01' and line[1:].strip() in ids:
+        values[ids[line[1:].strip()]] = line[0] == '1'
+    return values
 
   def synthesizes(self, workdir, std, path, entity):
     return self.run(workdir, std, '-a', path) and \
@@ -1391,7 +1571,7 @@ def is_vhdl(arg):
   return re.search(r'\.vhdl?$', arg, re.I) is not None
 
 
-def top_of(case_dir, args):
+def top_of(case_dir, args, allow_configured=False):
   """(file, entity) of the case's top: the entity no unit of the case
   instantiates, the last one when several are."""
   files = [a for i, a in enumerate(args) if is_vhdl(a) and
@@ -1417,7 +1597,8 @@ def top_of(case_dir, args):
         instantiated.add(toks[i + 1].text)
       if toks[i].text == 'component' and toks[i - 1].text == ':':
         instantiated.add(toks[i + 1].text)
-  if top_configured(case_dir, files, instantiated, found):
+  if not allow_configured and \
+      top_configured(case_dir, files, instantiated, found):
     return None, None
   if '-top' in args:
     t = args[args.index('-top') + 1].lower()
@@ -1500,6 +1681,82 @@ def user_line(args, case_dir, dst_dir, new_name):
   return ' '.join(shlex.quote(a) for a in new_args)
 
 
+def variant_line(args, case_dir, dst_root, cwd, top_file, new, write):
+  """The command line of a variant, written next to its case's copy."""
+  stem, ext = os.path.splitext(os.path.basename(top_file))
+  new_name = f'{stem}.cob{ext}'
+  dst_dir = os.path.join(dst_root, cwd)
+  rel_top_dir = os.path.dirname(top_file)
+  new_args = rewrite_args(args, case_dir, dst_dir, top_file,
+                          os.path.join(rel_top_dir, new_name)
+                          if rel_top_dir else new_name)
+  # the log is named after the variant
+  li = new_args.index('-l')
+  new_args[li + 1] = new_name + '.log'
+  if write:
+    os.makedirs(os.path.join(dst_dir, rel_top_dir), exist_ok=True)
+    with open(os.path.join(dst_dir, rel_top_dir, new_name), 'w',
+              encoding='latin-1') as f:
+      f.write(new)
+  return ' '.join(shlex.quote(a) for a in new_args)
+
+
+def checked_variant(case_dir, files, top_file, new, top, exposed, ghdl,
+                    scratch, what='configured top', simulate=False):
+  """('variant', ...) if GHDL analyzes the case with the variant in place of
+  its top file and synthesizes the top, else a reason."""
+  work = tempfile.mkdtemp(dir=scratch)
+  try:
+    local = [os.path.basename(f) for f in files]
+    if len(set(local)) != len(local):
+      return f'{what}: file names clash'
+    for f in files:
+      if not os.path.isfile(os.path.join(case_dir, f)):
+        return f'{what}: missing file'
+      shutil.copy(os.path.join(case_dir, f), work)
+    std = ghdl.originals(work, local)
+    if std is None:
+      return f'{what}: ghdl rejects the case'
+    with open(os.path.join(work, os.path.basename(top_file)), 'w',
+              encoding='latin-1') as out:
+      out.write(new)
+    for f in os.listdir(work):
+      if f.endswith('.cf'):
+        os.remove(os.path.join(work, f))
+    if not all(ghdl.run(work, std, '-a', f) for f in local):
+      return f'{what}: ghdl rejects the variant'
+    if not ghdl.run(work, std, '--synth', '--out=none', top):
+      return f'{what}: ghdl does not synthesize it'
+    if not simulate:
+      return ('variant', top_file, new, exposed, what)
+    values = ghdl.check_values(work, std, top)
+    if values is None or set(values) != set(exposed):
+      return f'{what}: ghdl does not simulate it'
+    false = frozenset(n for n, v in values.items() if not v)
+    return ('variant', top_file, new, exposed, what, false)
+  finally:
+    shutil.rmtree(work, ignore_errors=True)
+
+
+def self_check_job(case_dir, files, top_file, src, top, ghdl, scratch):
+  """The self-check variant of a case, keeping only the checks that hold
+  in GHDL's simulation (a check that fails there is one the upstream test
+  expects to fail), or a reason."""
+  drop = frozenset()
+  for _ in range(2):
+    chk = check_variant(src, tokenize(src), top, drop)
+    if chk is None:
+      return 'self-check: every check fails in ghdl'
+    res = checked_variant(case_dir, files, top_file, chk[0], top, chk[1],
+                          ghdl, scratch, 'self-check', simulate=True)
+    if isinstance(res, str):
+      return res
+    if not res[5]:
+      return res[:5]
+    drop = drop | res[5]
+  return 'self-check: ghdl results unstable'
+
+
 def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
   src_root = os.path.join(ROOT, suite)
   dst_root = os.path.join(ROOT, suite + SUFFIX)
@@ -1515,7 +1772,25 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
     if top_file is None:
       files = case_files(args)
       if has_entity(case_dir, files):
-        stats['configured top'] += 1
+        # a configuration binds the top: the variant is kept only if GHDL
+        # still analyzes the case with it and synthesizes the top
+        top_file, top = top_of(case_dir, args, allow_configured=True)
+        new = None
+        if top_file is not None and ghdl is not None and not any(
+            a in ('-map', '-L') or a.startswith('-work') for a in args):
+          try:
+            new, exposed = variant(open(os.path.join(case_dir, top_file),
+                                        encoding='latin-1').read(), top)
+          except (Unsure, IndexError, ValueError):
+            new = None
+        if new is None:
+          stats['configured top'] += 1
+          continue
+        users.append((len(lines), args, cwd, pool.submit(
+            checked_variant, case_dir, files, top_file, new, top, exposed,
+            ghdl, scratch)))
+        lines.append(None)
+        continue
       elif ghdl is None or any(a in ('-map', '-L') or a.startswith('-work')
                                for a in args):
         stats['package user: not tried'] += 1
@@ -1537,31 +1812,43 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
       if verbose:
         print(f'{suite}/{cwd}/{top_file}: parse: {e!r}')
       continue
+    if new is None and exposed in ('nosignal', 'nothing') and \
+        ghdl is not None:
+      try:
+        chk = check_variant(src, tokenize(src), top)
+      except (Unsure, IndexError, ValueError):
+        chk = None
+      if chk is not None:
+        users.append((len(lines), args, cwd, pool.submit(
+            self_check_job, case_dir, case_files(args), top_file, src, top,
+            ghdl, scratch)))
+        lines.append(None)
+        continue
     if new is None:
       stats[exposed] += 1
       continue
     stats['variant'] += 1
     stats['in ports'] += sum(m == 'in' for m in exposed.values())
     stats['out ports'] += sum(m == 'out' for m in exposed.values())
-    stem, ext = os.path.splitext(os.path.basename(top_file))
-    new_name = f'{stem}.cob{ext}'
-    dst_dir = os.path.join(dst_root, cwd)
-    rel_top_dir = os.path.dirname(top_file)
-    new_args = rewrite_args(args, case_dir, dst_dir, top_file,
-                            os.path.join(rel_top_dir, new_name)
-                            if rel_top_dir else new_name)
-    # the log is named after the variant
-    li = new_args.index('-l')
-    new_args[li + 1] = new_name + '.log'
-    lines.append(' '.join(shlex.quote(a) for a in new_args))
-    if write:
-      os.makedirs(os.path.join(dst_dir, rel_top_dir), exist_ok=True)
-      with open(os.path.join(dst_dir, rel_top_dir, new_name), 'w',
-                encoding='latin-1') as f:
-        f.write(new)
+    lines.append(variant_line(args, case_dir, dst_root, cwd, top_file, new,
+                              write))
   for pos, args, cwd, fut in users:
     res = fut.result()
     case_dir = os.path.join(src_root, cwd)
+    if isinstance(res, tuple) and res[0] == 'variant':
+      _, top_file, new, exposed, what = res[:5]
+      stats['variant'] += 1
+      stats[f'variant ({what})'] += 1
+      stats['in ports'] += sum(m == 'in' for m in exposed.values())
+      stats['out ports'] += sum(m == 'out' for m in exposed.values())
+      lines[pos] = variant_line(args, case_dir, dst_root, cwd, top_file, new,
+                                write)
+      continue
+    if isinstance(res, str) and res.startswith(('configured', 'self-check')):
+      stats[res] += 1
+      if verbose:
+        print(f'{suite}/{cwd}: {res}')
+      continue
     if isinstance(res, str):
       stats['package user: ' + res] += 1
       if verbose:

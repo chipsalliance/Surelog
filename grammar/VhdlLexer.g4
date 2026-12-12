@@ -260,8 +260,10 @@ fragment BASE: INTEGER;
 fragment BASED_INTEGER:
       EXTENDED_DIGIT ( ( UNDERSCORE )? EXTENDED_DIGIT )*
 ;
+// LRM 15.10: a colon may replace both sharps of a based literal.
 BASED_LITERAL:
       BASE HASHTAG BASED_INTEGER ( DOT BASED_INTEGER )? HASHTAG ( EXPONENT )?
+    | BASE COLON BASED_INTEGER ( DOT BASED_INTEGER )? COLON ( EXPONENT )?
 ;
 CHARACTER_LITERAL: APOSTROPHE { tickIsCharacter() }?
                     (GRAPHIC_CHARACTER | DBLQUOTE | BACKSLASH)
@@ -274,12 +276,14 @@ BIT_STRING_LITERAL: ( INTEGER )? BASE_SPECIFIER DBLQUOTE (
    )? DBLQUOTE;
 // [TODO] tool_directive removed
 
-COMMENT: '--' ( ~'\n' )* -> channel(HIDDEN);
+// A comment ends at any format effector that ends a line (LRM 15.3):
+// a file with CR-only line endings has no LF at all.
+COMMENT: '--' ( ~[\n\r\u000B\f] )* -> channel(HIDDEN);
 BLOCK_COMMENT: '/*' .*? '*/' -> channel(HIDDEN);
 TAB: ( '\t' )+ -> skip;
 SPACE: ( SPACE_CHARACTER )+ -> skip;
 NEWLINE: '\n' -> skip;
-CR: '\r' -> skip;
+CR: [\r\u000B\f] -> skip;
 
 SPACE_CHARACTER: ' ';
 DBLQUOTE: '"';
