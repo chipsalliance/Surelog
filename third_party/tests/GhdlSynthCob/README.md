@@ -7,3 +7,8 @@ In each generated `*.cob.vhd[l]` file the signals of the top architecture are
 ports of the entity: a signal nothing drives is an `in` port, a driven one an
 `out` port.  The case's other files are used where they are, in ../GhdlSynth.
 The upstream license of GhdlSynth applies to the generated files.
+
+A case that is nothing but packages gets a generated `*.use.vhd[l]` instead:
+an entity whose ports drive the packages' functions and procedures and
+observe their results, constants and types, run after the case's own files.
+Each use in it is one GHDL synthesizes.

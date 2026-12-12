@@ -25,6 +25,15 @@ third_party/tests/<Suite>Cob/, with a batch.txt that names the generated file
 in place of the original one and reaches the case's other files where they
 are, so the same Surelog command line runs on them.
 
+A case that is nothing but packages has no design to synthesize at all.  For
+such a case the script writes a USER of its packages, <file>.use.vhd[l], run
+after the case's own files: an entity whose `in` ports drive each function
+and procedure of the packages and whose `out` ports observe their results,
+the packages' constants and a pass-through of each of their types.  Every
+use is analyzed and synthesized on its own with GHDL (`--ghdl`, from PATH by
+default), and only those GHDL synthesizes are kept; without GHDL no user is
+written.
+
   scripts/gen_vhdl_cob.py              # regenerate every <Suite>Cob
   scripts/gen_vhdl_cob.py GhdlSynth    # one suite
   scripts/gen_vhdl_cob.py --stats      # report only, write nothing
@@ -32,11 +41,14 @@ are, so the same Surelog command line runs on them.
 
 import argparse
 import collections
+import concurrent.futures
 import os
 import re
 import shlex
 import shutil
+import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..',
                     'third_party', 'tests')
@@ -62,8 +74,9 @@ def tokenize(src):
     if c.isspace():
       i += 1
     elif src.startswith('--', i):
-      j = src.find('\n', i)
-      i = n if j < 0 else j
+      # a comment ends at the end of the line, CR alone included
+      m = re.compile(r'[\n\r\v\f]').search(src, i)
+      i = n if m is None else m.start()
     elif src.startswith('/*', i):
       j = src.find('*/', i + 2)
       i = n if j < 0 else j + 2
@@ -180,6 +193,8 @@ def opener(toks, i):
   if t == 'component':
     return prev != ':'
   if t in ('function', 'procedure'):
+    if prev == ':':  # the entity class of an attribute specification
+      return False
     j = skip_to(toks, i + 1, ('is',))
     if j is None:
       return False
@@ -845,6 +860,525 @@ def variant(src, top):
   return header + out, exposed
 
 
+# ------------------------------------------------- users of package-only cases
+#
+# A case that is nothing but a package (a function library, a type or
+# constant collection) elaborates to no design at all.  For such a case the
+# script writes a USER of the package: an entity whose ports drive each of
+# the package's functions and procedures and observe their results, and
+# observe its constants and pass its types through.  Every use is checked on
+# its own with GHDL (analysis and synthesis); only the uses GHDL synthesizes
+# are kept.
+
+# scalar types, and how to constrain an unconstrained standard array type
+SCALARS = {'bit', 'boolean', 'std_logic', 'std_ulogic', 'integer', 'natural',
+           'positive', 'character', 'severity_level', 'file_open_kind',
+           'file_open_status'}
+UNCONSTRAINED = {
+    'std_logic_vector': '(7 downto 0)', 'std_ulogic_vector': '(7 downto 0)',
+    'bit_vector': '(7 downto 0)', 'unsigned': '(7 downto 0)',
+    'signed': '(7 downto 0)', 'boolean_vector': '(0 to 7)',
+    'integer_vector': '(0 to 3)', 'string': '(1 to 4)'}
+INDEX_RANGE = {'natural': '(0 to 3)', 'integer': '(0 to 3)',
+               'positive': '(1 to 4)'}
+
+OPERATORS = {
+    '"+"': 'plus', '"-"': 'minus', '"*"': 'mul', '"/"': 'div', '"**"': 'pow',
+    '"&"': 'cat', '"="': 'eq', '"/="': 'ne', '"<"': 'lt', '"<="': 'le',
+    '">"': 'gt', '">="': 'ge', '"?="': 'meq', '"?/="': 'mne', '"?<"': 'mlt',
+    '"?<="': 'mle', '"?>"': 'mgt', '"?>="': 'mge', '"??"': 'cond'}
+WORD_OPERATORS = {'and', 'or', 'nand', 'nor', 'xor', 'xnor', 'not', 'abs',
+                  'mod', 'rem', 'sll', 'srl', 'sla', 'sra', 'rol', 'ror'}
+
+Use = collections.namedtuple('Use', 'what ports body decls')
+
+
+def packages(toks):
+  """[(name, index of `package`, index of its `end`, generic?)] of the
+  package declarations at the top level of a file."""
+  out = []
+  i = 0
+  while i < len(toks) - 3:
+    if (toks[i].text == 'package' and toks[i + 1].kind == 'id' and
+        toks[i + 2].text == 'is' and toks[i + 3].text != 'new' and
+        (i == 0 or toks[i - 1].text not in ('use', '.', ':', 'end'))):
+      end = find_end(toks, i + 3)
+      out.append((toks[i + 1].text, i, end, toks[i + 3].text == 'generic'))
+      i = end
+    elif opener(toks, i):
+      i = find_end(toks, i + 1)
+    i += 1
+  return out
+
+
+def split_depth0(toks, a, b, sep=';'):
+  """Index ranges of toks[a:b] split at depth-0 `sep`."""
+  out, depth, s = [], 0, a
+  for k in range(a, b):
+    t = toks[k].text
+    if t == '(':
+      depth += 1
+    elif t == ')':
+      depth -= 1
+    elif t == sep and depth == 0:
+      out.append((s, k))
+      s = k + 1
+  if s < b:
+    out.append((s, b))
+  return out
+
+
+def interface_list(toks, a, b):
+  """[(class, [names], mode, subtype (first, end), default?)] of an
+  interface list toks[a:b]; None when an element is beyond this script."""
+  out = []
+  for s, e in split_depth0(toks, a, b):
+    cls = None
+    if toks[s].text in ('constant', 'signal', 'variable', 'file'):
+      cls = toks[s].text
+      s += 1
+    colon = skip_to(toks, s, (':',), stop=())
+    if colon is None or colon >= e:
+      return None
+    names = [t.text for t in toks[s:colon] if t.kind == 'id']
+    if any(t.text not in names and t.text != ',' for t in toks[s:colon]):
+      return None
+    k = colon + 1
+    mode = 'in'
+    if toks[k].text in ('in', 'out', 'inout', 'buffer', 'linkage'):
+      mode = toks[k].text
+      k += 1
+    init = skip_to(toks, k, (':=',), stop=())
+    stop = init if init is not None and init < e else e
+    if toks[k].text in ('type', 'function', 'procedure', 'package') or \
+        any(t.text == 'bus' for t in toks[k:stop]):
+      return None
+    out.append((cls, names, mode, (k, stop), stop != e))
+  return out
+
+
+class Types:
+  """The types and subtypes the packages of a case declare, and which of
+  them a port can carry."""
+
+  def __init__(self, toks_by_file):
+    self.decls = {}  # name -> (toks, Item)
+    for toks, items in toks_by_file:
+      for it in items:
+        if it.kind in ('type', 'subtype') and toks[it.first + 2].text == 'is':
+          self.decls[toks[it.first + 1].text] = (toks, it)
+
+  def mark(self, toks, a, b):
+    """(index of the type mark, index after it) in a subtype indication."""
+    k = a
+    while k + 1 < b and toks[k].kind == 'id' and toks[k + 1].kind == 'id' \
+        and toks[k + 1].text != 'range':  # a resolution function
+      k += 1
+    while k + 2 < b and toks[k + 1].text == '.' and toks[k + 2].kind == 'id':
+      k += 2
+    return k, k + 1
+
+  def kind(self, name, depth=0):
+    """'scalar', 'composite' (a constrained array or record), a constraint
+    text for an unconstrained one-dimensional array, or None."""
+    if name in SCALARS:
+      return 'scalar'
+    if name in UNCONSTRAINED:
+      return UNCONSTRAINED[name]
+    if depth > 8 or name not in self.decls:
+      return None
+    toks, it = self.decls[name]
+    body = [t.text for t in toks[it.first:it.last]]
+    if set(body) & {'access', 'file', 'protected', 'units'}:
+      return None
+    is_ = it.first + 2
+    if it.kind == 'subtype':
+      m, after = self.mark(toks, is_ + 1, it.last)
+      base = self.kind(toks[m].text, depth + 1)
+      if base is None:
+        return None
+      if after < it.last and toks[after].text in ('(', 'range'):
+        return 'composite' if base not in ('scalar',) else 'scalar'
+      return base
+    nxt = toks[is_ + 1].text
+    if nxt == '(':
+      return 'scalar'  # an enumeration
+    if nxt == 'range':
+      if any(t.kind == 'num' and '.' in t.text for t in
+             toks[is_:it.last]):
+        return None  # a floating-point type
+      return 'scalar'
+    if nxt == 'record':
+      return 'composite' if self.fields_ok(toks, is_ + 2, it.last, depth) \
+          else None
+    if nxt == 'array':
+      close = match_paren(toks, is_ + 2)
+      of = close + 1
+      if toks[of].text != 'of':
+        return None
+      m, after = self.mark(toks, of + 1, it.last)
+      elem = self.kind(toks[m].text, depth + 1)
+      constrained = after < it.last and toks[after].text in ('(', 'range')
+      if elem is None or (elem not in ('scalar', 'composite') and
+                          not constrained):
+        return None
+      index = toks[is_ + 3:close]
+      boxes = sum(t.text == '<>' for t in index)
+      if boxes == 0:
+        return 'composite'
+      if boxes == 1 and len(index) == 3 and index[1].text == 'range':
+        return INDEX_RANGE.get(index[0].text)
+      return None
+    return None
+
+  def fields_ok(self, toks, a, b, depth):
+    for s, e in split_depth0(toks, a, b):
+      colon = skip_to(toks, s, (':',), stop=())
+      if colon is None or colon >= e:
+        continue
+      if self.port_subtype(toks, colon + 1, e, depth + 1, need_text=False) \
+          is None:
+        return False
+    return True
+
+  def port_subtype(self, toks, a, b, depth=0, need_text=True, src=None):
+    """The subtype indication toks[a:b], completed with a constraint when
+    its type is unconstrained, as port text; None if a port cannot carry
+    it."""
+    m, after = self.mark(toks, a, b)
+    if m >= b or toks[m].kind != 'id':
+      return None
+    k = self.kind(toks[m].text, depth)
+    if k is None:
+      return None
+    constrained = after < b and toks[after].text in ('(', 'range')
+    if after < b and not constrained:
+      return None
+    if k not in ('scalar', 'composite') and constrained:
+      # an unconstrained array given its constraint: the constraint must
+      # not name a parameter of the subprogram
+      if any(t.text in ("'",) for t in toks[after:b]):
+        return None
+      k = 'composite'
+    if not need_text:
+      return k if k in ('scalar', 'composite') else None
+    text = src[toks[a].start:toks[b - 1].end]
+    return text if k in ('scalar', 'composite') else text + k
+
+
+def port_base(designator, toks_text):
+  if designator.startswith('"'):
+    op = designator[1:-1]
+    return OPERATORS.get(designator, op + '_op' if op.isalpha() else None)
+  if designator.startswith('\\'):
+    return None
+  return designator
+
+
+def subprogram_uses(src, toks, it, types, used):
+  """The Use of a function or procedure declaration, or None."""
+  k = it.first
+  if toks[k].text == 'impure':
+    return None
+  if toks[k].text == 'pure':
+    k += 1
+  is_function = toks[k].text == 'function'
+  desig = toks[k + 1]
+  base = port_base(desig.text, None)
+  if base is None:
+    return None
+  k += 2
+  if toks[k].text in ('generic',):
+    return None
+  if toks[k].text == 'parameter':
+    k += 1
+  params = []
+  if toks[k].text == '(':
+    close = match_paren(toks, k)
+    params = interface_list(toks, k + 1, close)
+    if params is None:
+      return None
+    k = close + 1
+  ret = None
+  if is_function:
+    if toks[k].text != 'return':
+      return None
+    stop = skip_to(toks, k + 1, ('is', ';'), stop=())
+    stop = it.last if stop is None or stop > it.last else stop
+    if any(t.text == 'of' for t in toks[k + 1:stop]):
+      return None
+    ret = types.port_subtype(toks, k + 1, stop, src=src)
+    if ret is None:
+      return None
+  elif toks[k].text not in (';', 'is'):
+    return None
+
+  def fresh(name):
+    n = name
+    while n in used:
+      n += '_x'
+    used.add(n)
+    return n
+
+  name = src[desig.start:desig.end]
+  ports, body, decls, args, sens, outs = [], [], [], [], [], []
+  for cls, names, mode, (a, b), _ in params:
+    if cls == 'file':
+      return None
+    sub = types.port_subtype(toks, a, b, src=src)
+    if sub is None:
+      return None
+    for n in names:
+      if mode == 'in':
+        p = fresh(f'{base}_{n}')
+        ports.append(f'{p} : in {sub}')
+        args.append(p)
+        sens.append(p)
+      elif is_function:
+        return None
+      elif mode == 'out' and cls == 'signal':
+        p = fresh(f'{base}_{n}')
+        ports.append(f'{p} : out {sub}')
+        args.append(p)
+        outs.append(p)
+      elif mode in ('out', 'inout') and cls in (None, 'variable'):
+        p = fresh(f'{base}_{n}')
+        v = f'v_{p}'
+        decls.append(f'variable {v} : {sub};')
+        if mode == 'inout':
+          pi = fresh(f'{base}_{n}_in')
+          ports.append(f'{pi} : in {sub}')
+          sens.append(pi)
+          body.append(f'{v} := {pi};')
+        ports.append(f'{p} : out {sub}')
+        args.append(v)
+        outs.append((p, v))
+      else:
+        return None
+  if is_function:
+    r = fresh(f'{base}_result')
+    ports.append(f'{r} : out {ret}')
+    if desig.kind == 'str' and len(args) in (1, 2):
+      op = desig.text[1:-1]
+      call = f'{op} {args[0]}' if len(args) == 1 else \
+          f'{args[0]} {op} {args[1]}'
+    elif desig.kind == 'str':
+      return None
+    else:
+      call = name + (f'({", ".join(args)})' if args else '')
+    return Use(f'function {name}', ports, [f'{r} <= {call};'], [])
+  if not outs or not sens:
+    return None
+  label = fresh(f'{base}_call')
+  lines = [f'{label} : process ({", ".join(sens)})']
+  lines += [f'  {d}' for d in decls]
+  lines.append('begin')
+  lines += [f'  {s}' for s in body]
+  lines.append(f'  {name}({", ".join(args)});')
+  for o in outs:
+    if isinstance(o, tuple):
+      lines.append(f'  {o[0]} <= {o[1]};')
+  lines.append('end process;')
+  return Use(f'procedure {name}', ports, lines, [])
+
+
+def package_uses(src, toks, start, end, types, used):
+  """The Uses of the declarations of a package declaration."""
+  uses = []
+  for it in decl_items(toks, start, end):
+    try:
+      if it.kind in ('function', 'procedure', 'pure', 'impure'):
+        u = subprogram_uses(src, toks, it, types, used)
+      elif it.kind == 'constant':
+        u = constant_use(src, toks, it, types, used)
+      elif it.kind in ('type', 'subtype'):
+        u = type_use(src, toks, it, types, used)
+      else:
+        u = None
+    except (Unsure, IndexError):
+      u = None
+    if u is not None:
+      uses.append(u)
+  return uses
+
+
+def constant_use(src, toks, it, types, used):
+  colon = skip_to(toks, it.first, (':',))
+  if colon is None:
+    return None
+  init = skip_to(toks, colon, (':=',))
+  stop = init if init is not None else it.last
+  names = [toks[k] for k in range(it.first + 1, colon) if toks[k].kind == 'id']
+  sub = types.port_subtype(toks, colon + 1, stop, src=src)
+  if sub is None:
+    return None
+  m, after = types.mark(toks, colon + 1, stop)
+  k = types.kind(toks[m].text)
+  ports, body = [], []
+  for n in names:
+    s = sub
+    if k not in ('scalar', 'composite') and after == stop:
+      # an unconstrained constant takes its value's range
+      s = src[toks[colon + 1].start:toks[stop - 1].end] + \
+          f'({src[n.start:n.end]}\'range)'
+    p = n.text + '_value'
+    while p in used:
+      p += '_x'
+    used.add(p)
+    ports.append(f'{p} : out {s}')
+    body.append(f'{p} <= {src[n.start:n.end]};')
+  return Use(f'constant {", ".join(n.text for n in names)}', ports, body, [])
+
+
+def type_use(src, toks, it, types, used):
+  name = toks[it.first + 1]
+  if types.kind(name.text) is None:
+    return None
+  sub = types.port_subtype(toks, it.first + 1, it.first + 2, src=src)
+  if sub is None:
+    return None
+  pi, po = name.text + '_in', name.text + '_out'
+  while pi in used or po in used:
+    pi += '_x'
+    po += '_x'
+  used.update((pi, po))
+  return Use(f'{it.kind} {name.text}', [f'{pi} : in {sub}',
+                                         f'{po} : out {sub}'],
+             [f'{po} <= {pi};'], [])
+
+
+def user_source(header, contexts, pkgs, entity, uses):
+  lines = [header]
+  seen = set()
+  for c in contexts:
+    for clause in c:
+      if clause.lower() not in seen:
+        seen.add(clause.lower())
+        lines.append(clause)
+  lines += [f'use work.{p}.all;' for p in pkgs]
+  lines += ['', f'entity {entity} is', '  port (']
+  ports = [p for u in uses for p in u.ports]
+  lines += [f'    {p}{";" if i + 1 < len(ports) else ""}'
+            for i, p in enumerate(ports)]
+  lines += ['  );', f'end entity {entity};', '',
+            f'architecture cob of {entity} is', 'begin']
+  lines += [f'  {b}' for u in uses for b in u.body]
+  lines += [f'end architecture cob;', '']
+  return '\n'.join(lines)
+
+
+def context_clauses(src, toks, p):
+  """The library / use / context clauses before toks[p], one per item."""
+  start = context_start(toks, p)
+  return [src[toks[a].start:toks[b].end]
+          for a, b in split_depth0(toks, start, p) if b < p]
+
+
+class Ghdl:
+  """Analysis and synthesis of a case and a candidate user with GHDL."""
+
+  def __init__(self, exe):
+    self.exe = exe
+
+  def run(self, workdir, std, *args):
+    r = subprocess.run([self.exe] + list(args[:1]) +
+                       [f'--std={std}', '-frelaxed', f'--workdir={workdir}'] +
+                       list(args[1:]), capture_output=True, cwd=workdir)
+    return r.returncode == 0
+
+  def originals(self, workdir, files):
+    """The VHDL standard GHDL analyzes the case's files under, or None."""
+    for std in ('08', '93c'):
+      for f in os.listdir(workdir):
+        if f.endswith('.cf'):
+          os.remove(os.path.join(workdir, f))
+      if all(self.run(workdir, std, '-a', f) for f in files):
+        return std
+    return None
+
+  def synthesizes(self, workdir, std, path, entity):
+    return self.run(workdir, std, '-a', path) and \
+        self.run(workdir, std, '--synth', '--out=none', entity)
+
+
+USER_HEADER = ('-- Generated by scripts/gen_vhdl_cob.py: a user of the '
+               'package(s) of this case,\n-- whose ports drive their '
+               'subprograms and observe their results, constants\n-- and '
+               'types, so that the package is synthesized.  Do not edit.')
+
+
+def package_user(case_dir, files, ghdl, scratch):
+  """(source, [Use]) of a user of the case's packages, or a reason."""
+  try:
+    return package_user_(case_dir, files, ghdl, scratch)
+  except (Unsure, IndexError, ValueError) as e:
+    return f'unsure: {e}'
+
+
+def package_user_(case_dir, files, ghdl, scratch):
+  per_file = []
+  pkgs, contexts, all_uses = [], [], []
+  used = set()
+  names = set()
+  for f in files:
+    p = os.path.join(case_dir, f)
+    if not os.path.isfile(p):
+      return 'missing file'
+    src = open(p, encoding='latin-1').read()
+    toks = tokenize(src)
+    found = packages(toks)
+    per_file.append((src, toks, found))
+    for name, _, _, _ in found:
+      names.add(name)
+  types = Types([(toks, decl_items(toks, i + 3, e))
+                 for _, toks, found in per_file for _, i, e, g in found
+                 if not g])
+  used |= names
+  for src, toks, found in per_file:
+    for name, i, e, generic in found:
+      if generic:
+        continue
+      uses = package_uses(src, toks, i + 3, e, types, used)
+      if uses:
+        pkgs.append(name)
+        contexts.append(context_clauses(src, toks, i))
+        all_uses += uses
+  if not all_uses:
+    return 'no usable declaration'
+  entity = f'{pkgs[0]}_use'
+  while entity in names:
+    entity += '_x'
+  if ghdl is None:
+    return 'no ghdl'
+  work = tempfile.mkdtemp(dir=scratch)
+  try:
+    for f in files:
+      shutil.copy(os.path.join(case_dir, f), work)
+    local = [os.path.basename(f) for f in files]
+    if len(set(local)) != len(local):
+      return 'file names clash'
+    std = ghdl.originals(work, local)
+    if std is None:
+      return 'ghdl rejects the case'
+    path = os.path.join(work, 'user.vhd')
+    keep = []
+    for u in all_uses:
+      with open(path, 'w', encoding='latin-1') as out:
+        out.write(user_source('', contexts, pkgs, entity, [u]))
+      if ghdl.synthesizes(work, std, path, entity):
+        keep.append(u)
+    if not keep:
+      return 'nothing ghdl synthesizes'
+    text = user_source(USER_HEADER, contexts, pkgs, entity, keep)
+    with open(path, 'w', encoding='latin-1') as out:
+      out.write(text)
+    if not ghdl.synthesizes(work, std, path, entity):
+      return 'ghdl rejects the combined user'
+    return text, keep
+  finally:
+    shutil.rmtree(work, ignore_errors=True)
+
+
 # ---------------------------------------------------------------- the cases
 
 def parse_line(line):
@@ -941,11 +1475,37 @@ def rewrite_args(args, src_dir, dst_dir, top_file, new_top):
   return out
 
 
-def generate(suite, write, verbose):
+def case_files(args):
+  return [a for i, a in enumerate(args) if is_vhdl(a) and
+          (i == 0 or args[i - 1] != '-l')]
+
+
+def has_entity(case_dir, files):
+  for f in files:
+    p = os.path.join(case_dir, f)
+    if os.path.isfile(p) and entities(
+        tokenize(open(p, encoding='latin-1').read())):
+      return True
+  return False
+
+
+def user_line(args, case_dir, dst_dir, new_name):
+  """The case's command line with the package user after its files."""
+  new_args = rewrite_args(args, case_dir, dst_dir, None, None)
+  last = max(i for i, a in enumerate(new_args) if is_vhdl(a) and
+             (i == 0 or new_args[i - 1] != '-l'))
+  new_args.insert(last + 1, new_name)
+  li = new_args.index('-l')
+  new_args[li + 1] = new_name + '.log'
+  return ' '.join(shlex.quote(a) for a in new_args)
+
+
+def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
   src_root = os.path.join(ROOT, suite)
   dst_root = os.path.join(ROOT, suite + SUFFIX)
   stats = collections.Counter()
   lines = []
+  users = []  # (position in lines, args, cwd, future)
   for line in open(os.path.join(src_root, 'batch.txt')):
     if not line.strip():
       continue
@@ -953,7 +1513,16 @@ def generate(suite, write, verbose):
     case_dir = os.path.join(src_root, cwd)
     top_file, top = top_of(case_dir, args)
     if top_file is None:
-      stats['no entity'] += 1
+      files = case_files(args)
+      if has_entity(case_dir, files):
+        stats['configured top'] += 1
+      elif ghdl is None or any(a in ('-map', '-L') or a.startswith('-work')
+                               for a in args):
+        stats['package user: not tried'] += 1
+      else:
+        users.append((len(lines), args, cwd, pool.submit(
+            package_user, case_dir, files, ghdl, scratch)))
+        lines.append(None)
       continue
     src = open(os.path.join(case_dir, top_file), encoding='latin-1').read()
     try:
@@ -990,6 +1559,28 @@ def generate(suite, write, verbose):
       with open(os.path.join(dst_dir, rel_top_dir, new_name), 'w',
                 encoding='latin-1') as f:
         f.write(new)
+  for pos, args, cwd, fut in users:
+    res = fut.result()
+    case_dir = os.path.join(src_root, cwd)
+    if isinstance(res, str):
+      stats['package user: ' + res] += 1
+      if verbose:
+        print(f'{suite}/{cwd}: package user: {res}')
+      continue
+    text, uses = res
+    stats['package user'] += 1
+    stats['package uses'] += len(uses)
+    files = case_files(args)
+    stem, ext = os.path.splitext(os.path.basename(files[-1]))
+    new_name = f'{stem}.use{ext}'
+    dst_dir = os.path.join(dst_root, cwd)
+    lines[pos] = user_line(args, case_dir, dst_dir, new_name)
+    if write:
+      os.makedirs(dst_dir, exist_ok=True)
+      with open(os.path.join(dst_dir, new_name), 'w',
+                encoding='latin-1') as f:
+        f.write(text)
+  lines = [x for x in lines if x is not None]
   if write and lines:
     with open(os.path.join(dst_root, 'batch.txt'), 'w') as f:
       f.write('\n'.join(lines) + '\n')
@@ -1008,7 +1599,12 @@ def generate(suite, write, verbose):
               f'drives is an `in` port, a driven one an\n`out` port.  The '
               f'case\'s other files are used where they are, in ../{suite}.\n'
               f'The upstream license of {suite} applies to the generated '
-              f'files.\n')
+              f'files.\n\n'
+              f'A case that is nothing but packages gets a generated '
+              f'`*.use.vhd[l]` instead:\nan entity whose ports drive the '
+              f'packages\' functions and procedures and\nobserve their '
+              f'results, constants and types, run after the case\'s own '
+              f'files.\nEach use in it is one GHDL synthesizes.\n')
   return stats
 
 
@@ -1017,15 +1613,26 @@ def main():
   ap.add_argument('suites', nargs='*', default=SUITES)
   ap.add_argument('--stats', action='store_true', help='write nothing')
   ap.add_argument('-v', '--verbose', action='store_true')
+  ap.add_argument('--ghdl', default=shutil.which('ghdl'),
+                  help='GHDL, which checks the users of package-only cases '
+                  '(default: from PATH; without it they are not written)')
+  ap.add_argument('-j', '--jobs', type=int, default=os.cpu_count())
   opt = ap.parse_args()
+  if opt.ghdl is None:
+    print('warning: no ghdl: package-only cases get no user')
+  ghdl = Ghdl(opt.ghdl) if opt.ghdl else None
+  scratch = tempfile.mkdtemp(prefix='gen_vhdl_cob.')
+  pool = concurrent.futures.ThreadPoolExecutor(opt.jobs)
   total = collections.Counter()
   for suite in opt.suites:
     if not opt.stats:
       shutil.rmtree(os.path.join(ROOT, suite + SUFFIX), ignore_errors=True)
-    s = generate(suite, not opt.stats, opt.verbose)
+    s = generate(suite, not opt.stats, opt.verbose, ghdl, pool, scratch)
     total += s
     print(f'{suite}: ' + ', '.join(f'{k} {v}' for k, v in sorted(s.items())))
   print('total: ' + ', '.join(f'{k} {v}' for k, v in sorted(total.items())))
+  pool.shutdown()
+  shutil.rmtree(scratch, ignore_errors=True)
   return 0
 
 
