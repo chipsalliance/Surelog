@@ -37,6 +37,7 @@
 #include <set>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -254,6 +255,8 @@ class SV3_1aParserATNSimulator : public antlr4::atn::ParserATNSimulator {
       }
     }
     if (const size_t alt = predictGroup(input, decision, outerContext))
+      return alt;
+    if (const size_t alt = predictByLookahead(input, decision, outerContext))
       return alt;
     return antlr4::atn::ParserATNSimulator::adaptivePredict(input, decision,
                                                             outerContext);
@@ -689,6 +692,183 @@ class SV3_1aParserATNSimulator : public antlr4::atn::ParserATNSimulator {
       }
       return enclosingRuleTakes(ctx, la2) ? 0 : g.cpCall;
     }
+    return 0;
+  }
+
+  // Two decisions that ANTLR answers slowly although a token or two settle
+  // them (profiled on the bundled UVM, 100k lines: 7 s of a 15 s parse):
+  //
+  // * data_type at `#` after a type name.  Without context (SLL) `#` could
+  //   also be a net delay after the type (`wire T #(5) w;`), and both
+  //   readings then match the rest of the file token for token: at every
+  //   `typedef C #(T) name;` prediction scanned to the end of the file
+  //   (204k tokens on UVM), so a quadratic cost.
+  // * primary at an identifier.  A bare identifier is both a primary_literal
+  //   and a complex_func_call with an empty select: a true ambiguity, which
+  //   LL resolves to the first alternative but only after a full-context
+  //   prediction that is never cached -- at every identifier of every
+  //   expression.
+  //
+  // Both are answered, at any token, by simulating the decision's rule (with
+  // the rules it calls) over the next k tokens, k <= 2.  Each alternative
+  // either consumes all k tokens inside the rule, or ends the rule after j < k
+  // of them, leaving token j+1 to the callers -- which enclosingRuleTakes()
+  // checks on the real invocation stack.  The answer is ANTLR's own:
+  //  - one alternative consumes the tokens and no ending one can go on: it
+  //    is the only viable alternative;
+  //  - none consumes them and the ones that can go on all end after the same
+  //    j tokens: they are at the same state with the same stack and the same
+  //    input, an ambiguity, which ANTLR resolves to the minimum alternative.
+  // Anything else -- a predicate on the way, an alternative that both ends
+  // and consumes, two ending depths, deep recursion -- is left to ANTLR.
+  struct LookaheadAlt {
+    bool consumes = false;            // matches all k tokens inside the rule
+    bool endsAt[2] = {false, false};  // rule ends after j tokens
+    bool uncertain = false;           // a predicate, or too deep: ask ANTLR
+  };
+
+  using Stack = std::vector<const antlr4::atn::ATNState*>;
+
+  // Configurations reachable from (s, stack) without consuming a token that
+  // sit on a token transition; `ended` when the decision's rule can end.
+  void lookaheadClosure(
+      const antlr4::atn::ATNState* s, const Stack& stack,
+      std::vector<std::pair<const antlr4::atn::ATNState*, Stack>>& out,
+      std::set<std::pair<const antlr4::atn::ATNState*, Stack>>& seen,
+      bool& ended, bool& uncertain) {
+    using antlr4::atn::ATNStateType;
+    using antlr4::atn::RuleTransition;
+    using antlr4::atn::TransitionType;
+    if (uncertain) return;
+    if (stack.size() > 32) {
+      uncertain = true;
+      return;
+    }
+    if (!seen.emplace(s, stack).second) return;
+    if (s->getStateType() == ATNStateType::RULE_STOP) {
+      if (stack.empty()) {
+        ended = true;
+      } else {
+        Stack up(stack.begin(), stack.end() - 1);
+        lookaheadClosure(stack.back(), up, out, seen, ended, uncertain);
+      }
+      return;
+    }
+    bool consumer = false;
+    for (const auto& t : s->transitions) {
+      switch (t->getTransitionType()) {
+        case TransitionType::RULE: {
+          Stack down(stack);
+          down.push_back(
+              static_cast<const RuleTransition*>(t.get())->followState);
+          lookaheadClosure(t->target, down, out, seen, ended, uncertain);
+          break;
+        }
+        case TransitionType::PREDICATE:
+        case TransitionType::PRECEDENCE:
+          uncertain = true;
+          return;
+        default:
+          if (t->isEpsilon()) {
+            lookaheadClosure(t->target, stack, out, seen, ended, uncertain);
+          } else {
+            consumer = true;
+          }
+      }
+    }
+    if (consumer) out.emplace_back(s, stack);
+  }
+
+  LookaheadAlt analyzeAlt(const antlr4::atn::ATNState* start,
+                          const size_t* tokens, size_t k) {
+    const antlr4::atn::ATN& atn = parser->getATN();
+    LookaheadAlt r;
+    std::vector<std::pair<const antlr4::atn::ATNState*, Stack>> configs;
+    {
+      std::set<std::pair<const antlr4::atn::ATNState*, Stack>> seen;
+      bool ended = false;
+      lookaheadClosure(start, {}, configs, seen, ended, r.uncertain);
+      r.endsAt[0] = ended;
+    }
+    for (size_t i = 0; i < k && !r.uncertain; ++i) {
+      std::vector<std::pair<const antlr4::atn::ATNState*, Stack>> next;
+      std::set<std::pair<const antlr4::atn::ATNState*, Stack>> seen;
+      bool ended = false;
+      for (const auto& [s, stack] : configs) {
+        for (const auto& t : s->transitions) {
+          if (!t->isEpsilon() &&
+              t->matches(tokens[i], antlr4::Token::MIN_USER_TOKEN_TYPE,
+                         atn.maxTokenType)) {
+            lookaheadClosure(t->target, stack, next, seen, ended, r.uncertain);
+          }
+        }
+      }
+      if (i + 1 < k) r.endsAt[i + 1] = ended;
+      configs.swap(next);
+      if (i + 1 == k) r.consumes = !configs.empty() || ended;
+    }
+    return r;
+  }
+
+  size_t predictByLookahead(antlr4::TokenStream* input, size_t decision,
+                            antlr4::ParserRuleContext* ctx) {
+    const antlr4::atn::ATN& atn = parser->getATN();
+    const antlr4::atn::DecisionState* ds = atn.decisionToState[decision];
+    size_t tokens[2] = {input->LA(1), input->LA(2)};
+    if (ds->ruleIndex != SV3_1aParser::RuleData_type &&
+        ds->ruleIndex != SV3_1aParser::RulePrimary)
+      return 0;
+    if (tokens[0] == antlr4::Token::EOF) return 0;
+    const size_t k = (tokens[1] == antlr4::Token::EOF) ? 1 : 2;
+
+    std::vector<LookaheadAlt> alts;
+    {
+      static std::mutex mutex;
+      static std::map<std::tuple<size_t, size_t, size_t>,
+                      std::vector<LookaheadAlt>>
+          cache;
+      const auto key =
+          std::make_tuple(decision, tokens[0], k == 2 ? tokens[1] : 0);
+      std::scoped_lock<std::mutex> lock(mutex);
+      auto it = cache.find(key);
+      if (it == cache.end()) {
+        std::vector<LookaheadAlt> computed;
+        for (const auto& t : ds->transitions)
+          computed.push_back(analyzeAlt(t->target, tokens, k));
+        it = cache.emplace(key, std::move(computed)).first;
+      }
+      alts = it->second;
+    }
+
+    size_t consumer = 0;
+    size_t consumers = 0;
+    for (size_t a = 0; a < alts.size(); ++a) {
+      if (alts[a].uncertain) return 0;
+      if (alts[a].consumes) {
+        ++consumers;
+        consumer = a + 1;
+      }
+    }
+    // The ending alternatives that the callers can continue, per depth.
+    size_t endDepth = k;  // k: none
+    size_t endMin = 0;
+    for (size_t j = 0; j < k; ++j) {
+      size_t first = 0;
+      bool alsoConsumes = false;
+      for (size_t a = 0; a < alts.size(); ++a) {
+        if (!alts[a].endsAt[j]) continue;
+        if (alts[a].consumes) alsoConsumes = true;
+        if (first == 0) first = a + 1;
+      }
+      // Ending here is dead unless a caller can take the next token.
+      if (first == 0 || !enclosingRuleTakes(ctx, tokens[j])) continue;
+      if (alsoConsumes) return 0;   // ends and consumes: not settled
+      if (endDepth != k) return 0;  // two ending depths
+      endDepth = j;
+      endMin = first;
+    }
+    if (consumers == 1 && endDepth == k) return consumer;
+    if (consumers == 0 && endDepth != k) return endMin;
     return 0;
   }
 
