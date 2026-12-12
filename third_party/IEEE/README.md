@@ -16,7 +16,28 @@ Apache License 2.0: see `LICENSE` and `AUTHORS.md`.
 | `ieee.math_real` | `math_real.vhdl`, `math_real-body.vhdl` |
 | `ieee.math_complex` | `math_complex.vhdl`, `math_complex-body.vhdl` |
 
-Not included: `std_logic_textio`.
+| `ieee.std_logic_textio` | `std_logic_textio.vhdl`: empty since VHDL-2008, whose `std_logic_1164` declares its operations |
+
+## The Synopsys packages (`synopsys/`)
+
+`ieee.std_logic_arith`, `ieee.std_logic_unsigned`, `ieee.std_logic_signed`
+and `ieee.std_logic_misc` are not IEEE standards, but designs have used them
+for thirty years and every VHDL tool puts them in library `ieee`.  The files
+are Synopsys's, copied unmodified from GHDL's `libraries/synopsys`
+(https://github.com/ghdl/ghdl, commit
+`5146242fef9b08d1d7eadd10eacb6de6b6728ea6`).  Their notice permits it:
+
+    Copyright (c) 1990, 1991, 1992 by Synopsys, Inc.  All rights reserved.
+    This source file may be used and distributed without restriction
+    provided that this copyright statement is not removed from the file
+    and that any derivative work contains this copyright notice.
+
+They are compiled into the precompiled `ieee` library with GHDL's VHDL-2008
+filter (`cmake/PrecompileVhdlLibrary.cmake`): the `std_logic_misc`
+declarations marked `--!V08` are homographs of `std_logic_1164`'s from 2008
+on, and are commented out.  As in nvc, and unlike GHDL (`-fsynopsys`), no
+option is needed to use them.  The Synopsys `std_logic_textio` is not
+included: its procedures are in `std_logic_1164` since VHDL-2008.
 
 The fixed and floating point packages are in `ieee/generic/`, from the same
 repository (the copies `third_party/tests/IeeeVhdlPackages` carries),

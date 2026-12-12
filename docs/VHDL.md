@@ -68,10 +68,19 @@ packages the design uses are written to its database.
 
 * Included: `std_logic_1164`, `numeric_std`, `numeric_bit`,
   `numeric_std_unsigned`, `numeric_bit_unsigned`, `math_real`,
-  `math_complex` (the IEEE open-source files, Apache-2.0, in
-  `third_party/IEEE`).
-* Not included yet: `fixed_pkg`, `float_pkg`, `std_logic_textio` and
-  `std.textio`.
+  `math_complex`, `std_logic_textio` (empty since VHDL-2008) (the IEEE
+  open-source files, Apache-2.0, in `third_party/IEEE`).
+* The Synopsys packages `std_logic_arith`, `std_logic_unsigned`,
+  `std_logic_signed` and `std_logic_misc`, compiled into `ieee` as every
+  tool does (`third_party/IEEE/synopsys`, redistributable under Synopsys's
+  notice).  No option is needed, as in nvc; GHDL asks for `-fsynopsys`.
+  Their operators are lowered to operations like the IEEE ones: under
+  `use ieee.std_logic_signed.all` a `std_logic_vector` operand of `+`, `-`,
+  `*`, `abs` or a relational operator is converted to `signed`, and
+  `std_logic_arith`'s `SIGNED` / `UNSIGNED` are the predefined `signed` /
+  `unsigned`.  Their functions (`conv_integer`, `ext`, `sxt`, ...) are
+  bound to their bodies.
+* Not included yet: `fixed_pkg`, `float_pkg` and `std.textio`.
 * `std_ulogic`, `std_logic`, `std_logic_vector`, `signed` and `unsigned` are
   predefined logic types, with or without the cache.
 * Sources given on the command line win over the precompiled package of the

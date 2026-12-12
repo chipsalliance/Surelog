@@ -871,7 +871,8 @@ add_custom_command(
 
 # The IEEE VHDL packages, compiled once: a design that names an ieee package
 # without its sources restores them from pkg/ieee/ieee.uhdm.
-file(GLOB IEEE_VHDL_SOURCES ${PROJECT_SOURCE_DIR}/third_party/IEEE/ieee/*.vhdl)
+file(GLOB IEEE_VHDL_SOURCES ${PROJECT_SOURCE_DIR}/third_party/IEEE/ieee/*.vhdl
+                            ${PROJECT_SOURCE_DIR}/third_party/IEEE/synopsys/*.vhdl)
 # The generic packages of library ieee (fixed_generic_pkg, float_generic_pkg)
 # and what they need: only an instantiation builds one, with its own actuals,
 # so they are not precompiled but analyzed from their source when a design
@@ -913,6 +914,7 @@ add_custom_command(
   COMMAND ${CMAKE_COMMAND}
     -DSURELOG=$<TARGET_FILE:surelog-bin> -DLIBRARY=ieee
     -DSOURCE_DIR=${PROJECT_SOURCE_DIR}/third_party/IEEE/ieee
+    -DV08_SOURCE_DIR=${PROJECT_SOURCE_DIR}/third_party/IEEE/synopsys
     -DWORK_DIR=${CMAKE_BINARY_DIR}/PrecompileIEEE
     -DOUTPUT=${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/ieee/ieee.uhdm
     -P ${PROJECT_SOURCE_DIR}/cmake/PrecompileVhdlLibrary.cmake
