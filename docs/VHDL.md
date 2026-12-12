@@ -33,6 +33,16 @@ surelog -parse -elabuhdm -top neorv32_top rtl/core/*.vhd        # choose the top
   `library ieee ieee/*.vhd;`. A package is looked up in the library its
   `use` clause names, so `ieee.numeric_std` and `work.numeric_std` are
   different packages.
+* **Conditional analysis** (LRM 24.2). `` `if `` / `` `elsif `` / `` `else ``
+  / `` `end `` select the text analyzed; `` `warning "msg" `` and
+  `` `error "msg" `` in that text report `PA0216` / `PA0217`, and an
+  `` `error `` fails the analysis of its file. The standard identifiers are
+  `VHDL_VERSION` = `"2019"`, `TOOL_TYPE` = `"SYNTHESIS"`, `TOOL_VENDOR` =
+  `"chipsalliance"`, `TOOL_NAME` = `"Surelog"`, `TOOL_EDITION` = `""` and
+  `TOOL_VERSION` = the `surelog --version` number. `-vhdlcond NAME=VALUE`
+  (repeatable, the name in any case) defines one more or overrides a
+  standard one: `-vhdlcond TOOL_TYPE=SIMULATION` reads the simulation
+  branches.
 
 ## The IEEE library
 

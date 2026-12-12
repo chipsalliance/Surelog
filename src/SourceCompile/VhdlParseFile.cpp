@@ -33,6 +33,7 @@
 #include <string_view>
 #include <vector>
 
+#include "Surelog/CommandLine/CommandLineParser.h"
 #include "Surelog/Common/FileSystem.h"
 #include "Surelog/Common/SymbolId.h"
 #include "Surelog/ErrorReporting/Error.h"
@@ -153,7 +154,9 @@ namespace {
 // nor and parentheses.
 class DirectiveCondition {
  public:
-  explicit DirectiveCondition(std::string_view text) : m_text(text) {}
+  DirectiveCondition(std::string_view text,
+                     const VhdlParseFile::CondIdentifiers& user)
+      : m_text(text), m_user(user) {}
 
   bool evaluate() {
     const bool v = expression();
@@ -183,14 +186,6 @@ class DirectiveCondition {
     m_pos = saved;
     return w;
   }
-  // The standard conditional analysis identifiers (LRM 24.2).
-  static std::string valueOf(const std::string& name) {
-    if (name == "vhdl_version") return "2019";
-    if (name == "tool_type") return "SYNTHESIS";
-    if (name == "tool_vendor") return "chipsalliance";
-    if (name == "tool_name") return "Surelog";
-    return "";
-  }
   bool relation() {
     skip();
     if (m_pos < m_text.size() && m_text[m_pos] == '(') {
@@ -204,7 +199,7 @@ class DirectiveCondition {
       word();
       return !relation();
     }
-    const std::string lhs = valueOf(word());
+    const std::string lhs = VhdlParseFile::condIdentifierValue(word(), m_user);
     skip();
     std::string op;
     while (m_pos < m_text.size() &&
@@ -260,11 +255,59 @@ class DirectiveCondition {
   }
 
   std::string_view m_text;
+  const VhdlParseFile::CondIdentifiers& m_user;
   size_t m_pos = 0;
 };
+
+// The message of a `warning / `error directive: its string literal, where
+// "" stands for one quote (LRM 15.7).  Without a literal, the rest of the
+// line.
+std::string directiveMessage(std::string_view rest) {
+  const size_t open = rest.find('"');
+  // A comment before any literal ends the line.
+  if (const size_t c = rest.find("--"); c < open) rest = rest.substr(0, c);
+  if (open >= rest.size()) {
+    size_t b = 0;
+    size_t e = rest.size();
+    while (b < e && isspace(static_cast<unsigned char>(rest[b]))) b++;
+    while (e > b && isspace(static_cast<unsigned char>(rest[e - 1]))) e--;
+    return std::string(rest.substr(b, e - b));
+  }
+  std::string msg;
+  for (size_t i = open + 1; i < rest.size(); i++) {
+    if (rest[i] == '"') {
+      if (i + 1 < rest.size() && rest[i + 1] == '"') {
+        msg.push_back('"');
+        i++;
+        continue;
+      }
+      break;
+    }
+    msg.push_back(rest[i]);
+  }
+  return msg;
+}
 }  // namespace
 
-std::string VhdlParseFile::applyToolDirectives(const std::string& text) {
+std::string VhdlParseFile::condIdentifierValue(std::string_view name,
+                                               const CondIdentifiers& user) {
+  std::string key(name);
+  for (char& c : key) c = static_cast<char>(tolower(c));
+  if (auto it = user.find(key); it != user.end()) return it->second;
+  // The standard conditional analysis identifiers (LRM 24.2).
+  if (key == "vhdl_version") return "2019";
+  if (key == "tool_type") return "SYNTHESIS";
+  if (key == "tool_vendor") return "chipsalliance";
+  if (key == "tool_name") return "Surelog";
+  if (key == "tool_edition") return "";
+  if (key == "tool_version")
+    return std::string(CommandLineParser::getVersionNumber());
+  return "";
+}
+
+std::string VhdlParseFile::applyToolDirectives(
+    const std::string& text, const CondIdentifiers& user,
+    std::vector<DirectiveMessage>* messages) {
   if (text.find('`') == std::string::npos) return text;
   // One entry per open `if: whether its text is analyzed, whether a branch
   // was taken already, whether the enclosing text is analyzed.
@@ -277,7 +320,9 @@ std::string VhdlParseFile::applyToolDirectives(const std::string& text) {
   std::string out;
   out.reserve(text.size());
   size_t pos = 0;
+  uint32_t lineNo = 0;
   while (pos < text.size()) {
+    lineNo++;
     size_t eol = text.find('\n', pos);
     if (eol == std::string::npos) eol = text.size();
     const std::string_view line(text.data() + pos, eol - pos);
@@ -304,11 +349,12 @@ std::string VhdlParseFile::applyToolDirectives(const std::string& text) {
         cond.resize(t);
       const bool outer = levels.empty() || levels.back().active;
       if (kw == "if") {
-        const bool v = outer && DirectiveCondition(cond).evaluate();
+        const bool v = outer && DirectiveCondition(cond, user).evaluate();
         levels.push_back({v, v, outer});
       } else if (kw == "elsif" && !levels.empty()) {
         Level& l = levels.back();
-        l.active = l.outer && !l.taken && DirectiveCondition(cond).evaluate();
+        l.active =
+            l.outer && !l.taken && DirectiveCondition(cond, user).evaluate();
         l.taken = l.taken || l.active;
       } else if (kw == "else" && !levels.empty()) {
         Level& l = levels.back();
@@ -316,8 +362,13 @@ std::string VhdlParseFile::applyToolDirectives(const std::string& text) {
         l.taken = true;
       } else if (kw == "end" && !levels.empty()) {
         levels.pop_back();
+      } else if ((kw == "warning" || kw == "error") && outer) {
+        if (messages != nullptr)
+          messages->push_back({lineNo, static_cast<uint16_t>(first),
+                               kw == "error",
+                               directiveMessage(line.substr(p))});
       }
-      // Any other directive (`warning, `error, `protect) is left out.
+      // Any other directive (`protect) is left out.
     }
     if (keep)
       out.append(line);
@@ -339,9 +390,22 @@ bool VhdlParseFile::parse() {
     return false;
   }
 
+  std::vector<DirectiveMessage> messages;
+  std::string text =
+      applyToolDirectives(toUtf8(content), m_condIdentifiers, &messages);
+  bool directiveError = false;
+  for (const DirectiveMessage& m : messages) {
+    Location loc(m_fileId, m.line, m.column,
+                 m_symbolTable->registerSymbol(m.text));
+    Error err(m.error ? ErrorDefinition::PA_VHDL_ERROR_DIRECTIVE
+                      : ErrorDefinition::PA_VHDL_WARNING_DIRECTIVE,
+              loc);
+    m_errors->addError(err);
+    directiveError |= m.error;
+  }
+
   VhdlErrorListener errorListener(this);
-  m_input = std::make_unique<antlr4::ANTLRInputStream>(
-      applyToolDirectives(toUtf8(content)));
+  m_input = std::make_unique<antlr4::ANTLRInputStream>(std::move(text));
   m_lexer = std::make_unique<VhdlLexer>(m_input.get());
   m_lexer->removeErrorListeners();
   m_lexer->addErrorListener(&errorListener);
@@ -353,6 +417,13 @@ bool VhdlParseFile::parse() {
   // The listener lives on this stack frame.
   m_lexer->removeErrorListeners();
   m_parser->removeErrorListeners();
+  // An `error directive fails the analysis of the file (LRM 24.2): its
+  // syntax errors are still reported, but none of its design units is
+  // analyzed.
+  if (directiveError) {
+    m_tree = nullptr;
+    return false;
+  }
   return m_syntaxErrors == 0;
 }
 

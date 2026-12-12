@@ -4170,6 +4170,78 @@ end architecture;
   EXPECT_EQ(nulls.ifs.size(), 2u);
 }
 
+// Conditional analysis identifiers from the command line (-vhdlcond): a
+// user identifier, and an override of the standard TOOL_TYPE, which flips
+// the branch analyzed.  `warning and `error in the text analyzed only.
+TEST(VhdlUhdmBuilder, CondIdentifiersFromCommandLine) {
+  const std::string_view src = R"(
+entity e is
+  port (a : in bit; q : out bit);
+end entity;
+architecture rtl of e is
+`if TOOL_TYPE = "SIMULATION" then
+  `warning "simulation model"
+  signal sim_only : bit;
+`else
+  `warning "synthesis model"
+  signal synth_only : bit;
+`end if
+`if Board = "arty" then
+  signal arty : bit;
+`elsif BOARD /= "" then
+  `error "unknown board"
+`end if
+begin
+  q <= a;
+end architecture;
+)";
+  auto nets = [](const VhdlDesign& d) {
+    std::set<std::string> out;
+    if (d.get() == nullptr || d.get()->TopModules() == nullptr ||
+        d.get()->TopModules()->empty())
+      return out;
+    const module_inst* top = d.get()->TopModules()->at(0);
+    if (top->Nets() == nullptr) return out;
+    for (const net* n : *top->Nets()) out.insert(std::string(n->VpiName()));
+    return out;
+  };
+  {
+    VhdlDesign d(std::vector<std::string_view>{src});
+    ASSERT_NE(d.get(), nullptr);
+    EXPECT_EQ(d.errors(), 0u);
+    const std::set<std::string> n = nets(d);
+    EXPECT_EQ(n.count("synth_only"), 1u);
+    EXPECT_EQ(n.count("sim_only"), 0u);
+    EXPECT_EQ(n.count("arty"), 0u);
+    EXPECT_EQ(d.reports(ErrorDefinition::PA_VHDL_WARNING_DIRECTIVE),
+              std::vector<std::string>{"synthesis model"});
+  }
+  {
+    VhdlDesign::Options options;
+    options.args = {"-vhdlcond", "tool_type=SIMULATION", "-vhdlcond",
+                    "BOARD=arty"};
+    VhdlDesign d({{"f0.vhd", src}}, {}, options);
+    ASSERT_NE(d.get(), nullptr);
+    EXPECT_EQ(d.errors(), 0u);
+    const std::set<std::string> n = nets(d);
+    EXPECT_EQ(n.count("sim_only"), 1u);
+    EXPECT_EQ(n.count("synth_only"), 0u);
+    EXPECT_EQ(n.count("arty"), 1u);
+    EXPECT_EQ(d.reports(ErrorDefinition::PA_VHDL_WARNING_DIRECTIVE),
+              std::vector<std::string>{"simulation model"});
+  }
+  {
+    // The `error: the file is not analyzed, so there is no design unit.
+    VhdlDesign::Options options;
+    options.args = {"-vhdlcond", "board=zed"};
+    VhdlDesign d({{"f0.vhd", src}}, {}, options);
+    EXPECT_EQ(d.errors(), 1u);
+    EXPECT_EQ(d.reports(ErrorDefinition::PA_VHDL_ERROR_DIRECTIVE),
+              std::vector<std::string>{"unknown board"});
+    EXPECT_TRUE(nets(d).empty());
+  }
+}
+
 TEST(VhdlUhdmBuilder, IndexConstraintFromFormalRange) {
   // t(x'range, 3 downto 0): an index constraint of several ranges parses as
   // a constraint, not as a name; the range of an unconstrained formal is

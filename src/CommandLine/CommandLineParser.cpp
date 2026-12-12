@@ -118,6 +118,14 @@ static const std::initializer_list<std::string_view> helpText = {
     "  <file>.v              Verilog File",
     "  <file>.sv             SystemVerilog File",
     "  <file>.vhd, .vhdl     VHDL File (VHDL-2019, Alpha: docs/VHDL.md)",
+    "  -vhdlcond <name>=<value>",
+    "                        Sets a VHDL conditional analysis identifier",
+    "                        (`if <name> = \"<value>\" then), multiple",
+    "                        options supported. The name is case",
+    "                        insensitive. Overrides the standard ones:",
+    "                        VHDL_VERSION, TOOL_TYPE (default SYNTHESIS),",
+    "                        TOOL_VENDOR, TOOL_NAME, TOOL_EDITION,",
+    "                        TOOL_VERSION",
     "  +liborder             Lib Order option (ignored)",
     "  +librescan            Lib Rescan option (ignored)",
     "  +libverbose           Lib Verbose option (ignored)",
@@ -1168,6 +1176,31 @@ bool CommandLineParser::parseCommandLine(int32_t argc, const char** argv) {
     } else if (all_arguments[i] == "-bb_inst") {
       i++;
       m_blackboxInstances.insert(all_arguments[i]);
+    } else if (all_arguments[i] == "-vhdlcond") {
+      if (i + 1 == all_arguments.size()) {
+        Location loc(m_symbolTable->registerSymbol(all_arguments[i]));
+        Error err(ErrorDefinition::CMD_MINUS_ARG_IGNORED, loc);
+        m_errors->addError(err);
+        break;
+      }
+      // A conditional analysis identifier is a basic identifier (LRM 24.2).
+      const std::string& arg = all_arguments[++i];
+      const size_t eq = arg.find('=');
+      std::string name = arg.substr(0, eq);
+      bool valid = !name.empty() && std::isalpha(static_cast<uint8_t>(name[0]));
+      for (char& c : name) {
+        valid &= std::isalnum(static_cast<uint8_t>(c)) || c == '_';
+        c = static_cast<char>(std::tolower(static_cast<uint8_t>(c)));
+      }
+      if (valid) {
+        m_vhdlCondIdentifiers[name] =
+            (eq == std::string::npos) ? "" : arg.substr(eq + 1);
+      } else {
+        Location loc(m_symbolTable->registerSymbol(
+            StrCat(all_arguments[i - 1], " ", arg)));
+        Error err(ErrorDefinition::CMD_MINUS_ARG_IGNORED, loc);
+        m_errors->addError(err);
+      }
     } else if (all_arguments[i] == "-createcache") {
       m_createCache = true;
       m_writeCache = true;

@@ -712,6 +712,7 @@ bool Compiler::parseVhdl_() {
         std::make_unique<VhdlParseFile>(fileId, m_symbolTable, m_errors);
     if (const Library* library = m_librarySet->getLibrary(fileId))
       parser->setLibrary(library->getName());
+    parser->setCondIdentifiers(m_commandLineParser->getVhdlCondIdentifiers());
     ok &= parser->parse();
     for (const std::string& name : parser->entityNames())
       m_vhdlEntities.insert(name);

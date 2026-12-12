@@ -24,11 +24,14 @@
 #include <memory>
 #include <string>
 #include <string_view>
+#include <utility>
+#include <vector>
 
 #include "Surelog/CommandLine/CommandLineParser.h"
 #include "Surelog/Common/FileSystem.h"
 #include "Surelog/Common/PathId.h"
 #include "Surelog/Common/PlatformFileSystem.h"
+#include "Surelog/ErrorReporting/Error.h"
 #include "Surelog/ErrorReporting/ErrorContainer.h"
 #include "Surelog/ErrorReporting/ErrorDefinition.h"
 #include "Surelog/SourceCompile/SymbolTable.h"
@@ -102,6 +105,150 @@ TEST(VhdlParseFile, ToolDirectives) {
                 .find('x'),
             std::string::npos);
   EXPECT_EQ(VhdlParseFile::applyToolDirectives("no directive"), "no directive");
+}
+
+TEST(VhdlParseFile, ToolDirectiveMessages) {
+  // `warning and `error report their string only in text that is analyzed,
+  // at any depth of nesting.
+  const std::string src =
+      "`warning \"top\"\n"                                  // 1
+      "`if TOOL_NAME = \"none\" then\n"                     // 2
+      "  `error \"not taken\"\n"                            // 3
+      "  `if VHDL_VERSION = \"2019\" then\n"                // 4
+      "    `warning \"nested, not taken\"\n"                // 5
+      "  `end if\n"                                         // 6
+      "`elsif TOOL_TYPE = \"SYNTHESIS\" then\n"             // 7
+      "  `if VHDL_VERSION = \"2019\" then\n"                // 8
+      "    `WARNING \"say \"\"hi\"\" -- not a comment\"\n"  // 9
+      "  `else\n"                                           // 10
+      "    `error \"nested else, not taken\"\n"             // 11
+      "  `end if\n"                                         // 12
+      "  `error \"taken\" -- a comment\n"                   // 13
+      "`else\n"                                             // 14
+      "  `warning \"else, not taken\"\n"                    // 15
+      "`end if\n"                                           // 16
+      "x\n";
+  std::vector<VhdlParseFile::DirectiveMessage> messages;
+  const std::string out =
+      VhdlParseFile::applyToolDirectives(src, {}, &messages);
+  ASSERT_EQ(messages.size(), 3u);
+  EXPECT_EQ(messages[0].line, 1u);
+  EXPECT_EQ(messages[0].column, 0u);
+  EXPECT_FALSE(messages[0].error);
+  EXPECT_EQ(messages[0].text, "top");
+  EXPECT_EQ(messages[1].line, 9u);
+  EXPECT_EQ(messages[1].column, 4u);
+  EXPECT_FALSE(messages[1].error);
+  EXPECT_EQ(messages[1].text, "say \"hi\" -- not a comment");
+  EXPECT_EQ(messages[2].line, 13u);
+  EXPECT_EQ(messages[2].column, 2u);
+  EXPECT_TRUE(messages[2].error);
+  EXPECT_EQ(messages[2].text, "taken");
+  // The directives themselves are blanked, line for line.
+  EXPECT_EQ(out.size(), src.size());
+  std::string kept;
+  for (char c : out)
+    if (c != ' ' && c != '\n') kept.push_back(c);
+  EXPECT_EQ(kept, "x");
+}
+
+TEST(VhdlParseFile, CondIdentifiers) {
+  // The standard identifiers, in any case.
+  EXPECT_EQ(VhdlParseFile::condIdentifierValue("TOOL_VERSION"),
+            CommandLineParser::getVersionNumber());
+  EXPECT_FALSE(VhdlParseFile::condIdentifierValue("tool_version").empty());
+  EXPECT_EQ(VhdlParseFile::condIdentifierValue("Tool_Type"), "SYNTHESIS");
+  EXPECT_EQ(VhdlParseFile::condIdentifierValue("TOOL_EDITION"), "");
+  EXPECT_EQ(VhdlParseFile::condIdentifierValue("UNDEFINED_NAME"), "");
+  const std::string version =
+      StrCat("`if TOOL_VERSION = \"", CommandLineParser::getVersionNumber(),
+             "\" then\nv\n`end if\n");
+  EXPECT_NE(VhdlParseFile::applyToolDirectives(version).find('v'),
+            std::string::npos);
+
+  // A user identifier, and an override of a standard one: keys are
+  // lowercase, the names in the text are any case.
+  VhdlParseFile::CondIdentifiers user{{"my_cfg", "fast"},
+                                      {"tool_type", "SIMULATION"}};
+  EXPECT_EQ(VhdlParseFile::condIdentifierValue("MY_CFG", user), "fast");
+  EXPECT_EQ(VhdlParseFile::condIdentifierValue("TOOL_TYPE", user),
+            "SIMULATION");
+  EXPECT_EQ(VhdlParseFile::condIdentifierValue("TOOL_NAME", user), "Surelog");
+  const std::string src =
+      "`if TOOL_TYPE = \"SIMULATION\" then\ns\n`else\ny\n`end if\n"
+      "`if My_Cfg = \"fast\" then\nf\n`end if\n";
+  auto kept = [](const std::string& out) {
+    std::string k;
+    for (char c : out)
+      if (c != ' ' && c != '\n') k.push_back(c);
+    return k;
+  };
+  EXPECT_EQ(kept(VhdlParseFile::applyToolDirectives(src)), "y");
+  EXPECT_EQ(kept(VhdlParseFile::applyToolDirectives(src, user)), "sf");
+  // Values compare as strings, case and all.
+  user["tool_type"] = "simulation";
+  EXPECT_EQ(kept(VhdlParseFile::applyToolDirectives(src, user)), "yf");
+}
+
+TEST(VhdlParseFile, ErrorDirectiveFailsAnalysis) {
+  const fs::path dir = testing::TempDir();
+  std::unique_ptr<TestFileSystem> fileSystem(new TestFileSystem(dir));
+  std::unique_ptr<SymbolTable> symbols(new SymbolTable);
+  std::unique_ptr<ErrorContainer> errors(new ErrorContainer(symbols.get()));
+  std::unique_ptr<CommandLineParser> clp(
+      new CommandLineParser(errors.get(), symbols.get()));
+  errors->registerCmdLine(clp.get());
+  ErrorDefinition::init();
+  auto parse = [&](std::string_view text,
+                   const VhdlParseFile::CondIdentifiers& user) {
+    const fs::path file =
+        dir /
+        StrCat("ErrorDirective-",
+               std::chrono::steady_clock::now().time_since_epoch().count(),
+               ".vhd");
+    const PathId fileId = fileSystem->toPathId(file.string(), symbols.get());
+    EXPECT_TRUE(fileSystem->writeContent(fileId, text));
+    VhdlParseFile parser(fileId, symbols.get(), errors.get());
+    parser.setCondIdentifiers(user);
+    const bool ok = parser.parse();
+    const bool analyzed = parser.getTree() != nullptr;
+    fileSystem->remove(fileId);
+    return std::make_pair(ok, analyzed);
+  };
+  const std::string_view text =
+      "`if TOOL_TYPE = \"SIMULATION\" then\n"
+      "`warning \"simulation only\"\n"
+      "`else\n"
+      "`error \"synthesis is not supported\"\n"
+      "`end if\n"
+      "entity e is end entity;\n";
+  // TOOL_TYPE is SYNTHESIS: the `error fails the analysis.
+  EXPECT_EQ(parse(text, {}), std::make_pair(false, false));
+  ErrorContainer::Stats st = errors->getErrorStats();
+  EXPECT_EQ(st.nbError, 1);
+  EXPECT_EQ(st.nbWarning, 0);
+  EXPECT_EQ(st.nbSyntax, 0);
+  // TOOL_TYPE overridden: only the `warning.
+  EXPECT_EQ(parse(text, {{"tool_type", "SIMULATION"}}),
+            std::make_pair(true, true));
+  st = errors->getErrorStats();
+  EXPECT_EQ(st.nbError, 1);
+  EXPECT_EQ(st.nbWarning, 1);
+  bool found = false;
+  for (const Error& e : errors->getErrors())
+    if (e.getType() == ErrorDefinition::PA_VHDL_WARNING_DIRECTIVE) {
+      found = true;
+      EXPECT_EQ(symbols->getSymbol(e.getLocations().front().m_object),
+                "simulation only");
+      EXPECT_EQ(e.getLocations().front().m_line, 2u);
+    }
+  EXPECT_TRUE(found);
+  // The syntax errors of a file an `error fails are still reported.
+  EXPECT_EQ(parse("`error \"stop\"\nentity e is end;;\n", {}),
+            std::make_pair(false, false));
+  st = errors->getErrorStats();
+  EXPECT_EQ(st.nbError, 2);
+  EXPECT_EQ(st.nbSyntax, 1);
 }
 
 TEST(VhdlParseFileTest, Latin1IsConvertedToUtf8) {
