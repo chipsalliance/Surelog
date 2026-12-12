@@ -1,16 +1,13 @@
 # Surelog
 
-SystemVerilog Pre-processor, Parser, Elaborator, UHDM Compiler: IEEE 1800-2017 for simulation, and the synthesizable subset of IEEE 1800-2023. VHDL-2019 (IEEE 1076-2019) and mixed-language designs are in the works (Alpha). Provides IEEE Design/TB C/C++ VPI and Python AST API.
+Mixed HDL (SV-2023, VHDL-2019) Pre-processor, Parser, Elaborator, UHDM Compiler. UHDM C++/Python APIs. 
 
 ## Goal
-This project aims at providing a complete SystemVerilog front-end: a preprocessor, a parser, an elaborator for both design and testbench. We are aiming at supporting all open-source cores.
+This project aims at providing a complete SystemVerilog/VHDL front-end: a preprocessor, a parser, an elaborator for both design and testbench. We are aiming at supporting all open-source cores.
 * Language coverage:
    * Simulation (design and testbench): IEEE 1800-2017.
    * Synthesis: the synthesizable subset of IEEE 1800-2023, including the constructs new in 2023 (soft packed unions, tolerance ranges in `inside`).
    * **VHDL-2019 (Alpha, work in progress)**: VHDL and mixed VHDL / SystemVerilog designs are lowered into the same UHDM model, with a precompiled IEEE library (`std_logic_1164`, `numeric_std`, ...). The synthesizable core is covered; what is not is reported as an error. See [docs/VHDL.md](docs/VHDL.md) for usage, the UHDM mapping and the open gaps.
-* Current status: 
-   * Surelog's elaboration trees for [BlackParrot](https://github.com/black-parrot/black-parrot), [Ariane](https://github.com/lowRISC/ariane) cores are equivalent with Verilator's elaboration tree. 
-   * [Ibex](https://github.com/lowRISC/ibex) and [Earlgrey](https://github.com/lowRISC/opentitan) completely Synthesizes and runs in Hardware with the Surelog/UHDM/Yosys flow. 
 
 ## Supported core IP
 
@@ -297,8 +294,8 @@ target_link_libraries(<your project name> surelog)
 * [https://github.com/siliconcompiler/siliconcompiler](https://github.com/siliconcompiler/siliconcompiler) A modular build system for hardware
 
 ## Sister project:
-* [UHDM](https://github.com/chipsalliance/UHDM/) - Full SystemVerilog (VHDL later) VPI API for interfacing with 3rd party tools
-* [uhdm2rtlil](https://github.com/chipsalliance/uhdm2rtlil) - SystemVerilog frontend for Yosys by the way of Surelog/UHDM/RTLIL
+* [UHDM](https://github.com/chipsalliance/UHDM/) - Mixed HDL SystemVerilog/VHDL VPI API for interfacing with 3rd party tools
+* [uhdm2rtlil](https://github.com/chipsalliance/uhdm2rtlil) - Mixed HDL SystemVerilog/VHDL frontend for Yosys by the way of Surelog/UHDM/RTLIL
 * [synlig](https://github.com/chipsalliance/synlig) - SystemVerilog frontend for Yosys by the way the Yosys AST 
 
 ## Similar projects:
