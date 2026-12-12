@@ -2,19 +2,15 @@
 -- whose ports drive their subprograms and observe their results, constants
 -- and types, so that the package is synthesized.  Do not edit.
 use work.types_pkg.all;
-use work.types_pkg.all;
 use work.const_pkg.all;
 
-entity types_pkg_use is
+entity const_pkg_use is
   port (
-    generic_type_in : in generic_type;
-    generic_type_out : out generic_type;
     c_value : out generic_type
   );
-end entity types_pkg_use;
+end entity const_pkg_use;
 
-architecture cob of types_pkg_use is
+architecture cob of const_pkg_use is
 begin
-  generic_type_out <= generic_type_in;
   c_value <= c;
 end architecture cob;
