@@ -27,6 +27,37 @@ export CTEST_PARALLEL_LEVEL = $(CPU_CORES)
 release: run-cmake-release
 	cmake --build build -j $(CPU_CORES)
 
+# Checkout modes (see INSTALL.md).  `checkout` leaves the regression tests
+# (tests/, third_party/tests/, most of the repository) out of the working
+# tree; `checkout-dev` brings them in, for the test, regression and
+# install-test targets.  Both initialize the submodules as partial clones
+# (nlohmann/json's history alone is over 300 MB; `--filter` on
+# `submodule update` needs git 2.36; older git falls back to full clones).
+# The logic lives here, not in a script under scripts/, because a
+# `git clone --sparse` checks out only the top-level files.  Use git's
+# own sparse-checkout commands, not `git config` and a patterns file:
+# `clone --sparse` keeps the settings in the per-worktree config, which
+# overrides the repository config.  `set --no-cone` needs git 2.35; older
+# git (whose `init` without --cone is non-cone) takes the fallback.
+NO_TESTS = '/*' '!/tests/' '!/third_party/tests/'
+SUBMODULES_UPDATE = git submodule update --init --recursive --filter=blob:none 2>/dev/null \
+	|| git submodule update --init --recursive
+
+checkout:
+	git sparse-checkout set --no-cone $(NO_TESTS) 2>/dev/null \
+	  || { git sparse-checkout init && git sparse-checkout set $(NO_TESTS); }
+	$(SUBMODULES_UPDATE)
+
+checkout-dev:
+	git sparse-checkout disable
+	$(SUBMODULES_UPDATE)
+
+require-tests:
+	@if [ ! -d tests ] || [ ! -d third_party/tests ]; then \
+	  echo "The regression tests are not checked out: run 'make checkout-dev' (see INSTALL.md)." >&2; \
+	  exit 1; \
+	fi
+
 release-shared: run-cmake-release-shared
 	cmake --build build -j $(CPU_CORES)
 
@@ -82,7 +113,7 @@ coverage-build/html: coverage-build/surelog.coverage
 	genhtml --output-directory coverage-build/html $^
 	realpath coverage-build/html/index.html
 
-test-parallel: release test/unittest
+test-parallel: require-tests release test/unittest
 	cmake -E make_directory build/tests
 	cmake -E remove_directory build/test
 	cmake -E make_directory build/test
@@ -91,10 +122,10 @@ test-parallel: release test/unittest
 	pushd build && cmake --build test/build -j $(CPU_CORES) && popd
 	pushd build && tclsh ../tests/regression.tcl diff_mode show_diff && popd
 
-hellodesign: release
+hellodesign: require-tests release
 	pushd build && tclsh ../tests/regression.tcl exe_name=hellodesign test=Inverter && popd
 
-regression: release
+regression: require-tests release
 	cmake -E make_directory build/tests
 	cmake -E remove_directory build/test
 	cmake -E make_directory build/test
@@ -104,7 +135,7 @@ regression: release
 	pushd build && tclsh ../tests/regression.tcl diff_mode show_diff && popd
 
 # Formal equivalence checking of Surelog+UHDM+UHDMYosysPlugin+Yosys and Yosys parsers
-verification: release
+verification: require-tests release
 	cmake -E make_directory build/tests
 	cmake -E remove_directory build/test
 	cmake -E make_directory build/test
@@ -113,16 +144,16 @@ verification: release
 	pushd build && cmake --build test/build -j $(CPU_CORES) && popd
 	pushd build && tclsh ../tests/regression.tcl diff_mode show_diff && popd
 
-test/regression: release
+test/regression: require-tests release
 	python3 scripts/regression.py run --jobs $(CPU_CORES) --show-diffs
 
-test/valgrind: debug
+test/valgrind: require-tests debug
 	python3 scripts/regression.py run --tool valgrind --filters TypeParamElab --build-dirpath ${PWD}/dbuild
 	python3 scripts/regression.py run --tool valgrind --filters ArianeElab --build-dirpath ${PWD}/dbuild
 	python3 scripts/regression.py run --tool valgrind --filters ArianeElab2 --build-dirpath ${PWD}/dbuild
 	python3 scripts/regression.py run --tool valgrind --filters BlackParrotMuteErrors --build-dirpath ${PWD}/dbuild
 
-test: release test/unittest test/regression
+test: require-tests release test/unittest test/regression
 
 clean:
 	$(RM) -r build dbuild coverage-build dist tests/TestInstall/build
@@ -133,14 +164,14 @@ install: release
 install-shared: release-shared
 	cmake --install build
 
-test_install:
+test_install: require-tests
 	cmake -DCMAKE_BUILD_TYPE=Release -DINSTALL_DIR=$(PREFIX) -DCMAKE_PREFIX_PATH=$(PREFIX) $(ADDITIONAL_CMAKE_OPTIONS) -S tests/TestInstall -B tests/TestInstall/build
 	cmake --build tests/TestInstall/build -j $(CPU_CORES)
 
 # Using pkg-config. Its search-path might be set in different ways. Set both.
 # Depends on `install`, but skip dependency allow testing separately. Do:
 #    PREFIX=... make install test_install_pkgconfig
-test_install_pkgconfig:
+test_install_pkgconfig: require-tests
 	PKG_CONFIG_PATH="$(PREFIX)/lib/pkgconfig:${PKG_CONFIG_PATH}" \
 	PKG_CONFIG_PATH_FOR_TARGET="$(PREFIX)/lib/pkgconfig:${PKG_CONFIG_PATH_FOR_TARGET}" \
         $(MAKE) -f tests/TestInstall/Makefile \

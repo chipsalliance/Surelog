@@ -1244,6 +1244,12 @@ def _main():
     for dirpath in args.test_dirpaths
   ]
 
+  missing = [dirpath for dirpath in args.test_dirpaths if not os.path.isdir(dirpath)]
+  if missing:
+    print(f'The regression tests are not checked out ({"; ".join(missing)}): '
+          f'run `make checkout-dev` (see INSTALL.md).', file=sys.stderr)
+    return 1
+
   if args.filters:
     filters = set()
     for filter in args.filters:

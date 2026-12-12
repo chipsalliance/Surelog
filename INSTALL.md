@@ -4,11 +4,36 @@ Executable: `surelog`
 
 ## Clone and Initialize Submodules
 
+To build and use Surelog you do not need the regression tests (`tests/`
+and `third_party/tests/`, most of the repository's size). Clone without
+them:
+
 ```
-git clone https://github.com/alainmarcel/Surelog.git
+git clone --filter=blob:none --sparse https://github.com/chipsalliance/Surelog.git
 cd Surelog
-git submodule update --init --recursive
+make checkout
 ```
+
+`--filter=blob:none` downloads file contents only for the files that are
+checked out, and `make checkout` checks out everything except the
+regression tests and initializes the submodules, also as partial clones.
+The result is about 260 MB, against about 1.7 GB for a full clone with
+its submodules. It needs git 2.35 or newer (2.36 for partial-clone
+submodules; older git clones them in full).
+
+### Developer checkout
+
+To run the tests (`make test`, `make regression`, `scripts/regression.py`,
+the install tests), check out the regression tests too:
+
+```
+make checkout-dev
+```
+
+This can be run in a clone made either way; with a partial clone the test
+files are fetched on demand. `make checkout` switches back. A plain
+`git clone` followed by `git submodule update --init --recursive` is also a
+developer checkout. The CI uses developer checkouts.
 
 ## Build Dependencies
 

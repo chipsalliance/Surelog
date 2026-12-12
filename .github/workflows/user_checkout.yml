@@ -1,0 +1,93 @@
+name: 'user-checkout'
+
+# Checks out Surelog the way INSTALL.md tells a user to (a partial clone
+# without the regression tests), measures it, and builds from it: the
+# build must never depend on tests/ or third_party/tests/.  Every other
+# workflow uses a developer checkout.
+
+concurrency:
+  group: ${{ github.repository }}-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches:
+    - master
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  user-checkout:
+    name: "Linux | User checkout"
+    runs-on: ubuntu-24.04
+
+    steps:
+    - name: Install dependencies
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y build-essential cmake ninja-build pkg-config \
+          python3 python3-orderedmultidict python3-psutil uuid-dev zlib1g-dev \
+          default-jre
+
+    - name: Clone as a user (INSTALL.md)
+      run: |
+        git clone --filter=blob:none --sparse --no-checkout \
+          https://github.com/${{ github.repository }}.git Surelog
+        cd Surelog
+        # The commit under test: the PR merge ref, or the pushed branch.
+        git fetch --filter=blob:none origin '${{ github.ref }}'
+        git checkout --detach FETCH_HEAD
+        make checkout
+
+    - name: Measure the checkout
+      working-directory: Surelog
+      run: |
+        set -e
+        for d in tests third_party/tests; do
+          if [ -e "$d" ]; then
+            echo "::error::$d is checked out in a user checkout"
+            exit 1
+          fi
+        done
+        mib() { echo "$(( $1 / 1048576 )) MiB"; }
+        total=$(du -sb . | cut -f1)
+        git_dir=$(du -sb .git | cut -f1)
+        files=$(find . -path ./.git -prune -o -type f -print | wc -l)
+        {
+          echo "## Surelog user checkout"
+          echo
+          echo "| | size |"
+          echo "|---|---|"
+          echo "| total, with .git and submodules | $(mib "$total") |"
+          echo "| .git (repository and submodule objects) | $(mib "$git_dir") |"
+          echo "| working tree | $(mib $((total - git_dir))) |"
+          echo "| files in the working tree | $files |"
+        } | tee -a "$GITHUB_STEP_SUMMARY"
+
+    - name: Build from the user checkout
+      working-directory: Surelog
+      run: |
+        cmake -G Ninja -DCMAKE_BUILD_TYPE=Release -S . -B build
+        cmake --build build
+
+    - name: Smoke test
+      working-directory: Surelog
+      run: |
+        set -e
+        mkdir -p smoke && cd smoke
+        printf 'module top(input logic a, output logic y); assign y = ~a; endmodule\n' > top.sv
+        ../build/bin/surelog -parse -elabuhdm -d uhdm top.sv > sv.log
+        grep -q 'work@top' sv.log
+        # VHDL through the precompiled IEEE library (built by the default
+        # target from third_party/IEEE, which a user checkout keeps).
+        test -s ../build/bin/pkg/ieee/ieee.uhdm
+        printf 'library ieee; use ieee.std_logic_1164.all;\nentity e is port (a : in std_logic; y : out std_logic); end;\narchitecture r of e is begin y <= not a; end;\n' > e.vhd
+        ../build/bin/surelog -parse -elabuhdm -d uhdm e.vhd > vhdl.log
+        grep -q 'work@e' vhdl.log
+        cd ..
+        # A test target says how to get the tests instead of failing obscurely.
+        if make test/regression > need-tests.log 2>&1; then
+          echo "::error::make test/regression ran without the tests"
+          exit 1
+        fi
+        grep -q 'make checkout-dev' need-tests.log
