@@ -3386,9 +3386,11 @@ Processing: -cd synth/issue1062 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1062 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl tb_ent.vhdl -l tb_ent.vhdl.log
+[ERR:EL0558] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1062/tb_ent.vhdl:10:7: No actual for generic "gen1" of entity "ent".
+[ERR:EL0558] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1062/tb_ent.vhdl:10:7: No actual for generic "gens" of entity "ent".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1064 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl tb_test.vhdl -l tb_test.vhdl.log
@@ -3722,9 +3724,11 @@ Processing: -cd synth/issue1090 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1090 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm simple_ram-orig.vhdl bootrom.vhdl tb_simple_ram.vhdl -l tb_simple_ram.vhdl.log
+[ERR:EL0557] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1090/tb_simple_ram.vhdl:18:40: No formal port "dout" in entity "simple_ram".
+[ERR:EL0557] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1090/tb_simple_ram.vhdl:19:40: No formal port "din" in entity "simple_ram".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue1095 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top.vhdl -l top.vhdl.log
@@ -5965,13 +5969,17 @@ Processing: -cd synth/issue1909 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd synth/issue1911 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm neorv32_package.vhd neorv32_fifo.vhd -l neorv32_fifo.vhd.log
+Processing: -cd synth/issue1911 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue1911.neorv32.map neorv32_package.vhd neorv32_fifo.vhd -l neorv32_fifo.vhd.log
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1911.neorv32.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1911.neorv32.map".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd synth/issue1911 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm neorv32_package.vhd -l neorv32_package.vhd.log
+Processing: -cd synth/issue1911 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue1911.neorv32.map neorv32_package.vhd -l neorv32_package.vhd.log
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1911.neorv32.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue1911.neorv32.map".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -6334,10 +6342,9 @@ Processing: -cd synth/issue2021 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2023 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm delay_bit.vhd delay_vector.vhd abs_square.vhd -l abs_square.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2023/delay_vector.vhd:21:13: Unsupported statement "foriind'lowtod'highgeneratedb:entitywork.delay_bitgeneric...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2023 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm async_dpram.vhd -l async_dpram.vhd.log
@@ -6353,10 +6360,9 @@ Processing: -cd synth/issue2023 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2023 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm delay_bit.vhd delay_vector.vhd -l delay_vector.vhd.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2023/delay_vector.vhd:21:13: Unsupported statement "foriind'lowtod'highgeneratedb:entitywork.delay_bitgeneric...".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2023 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm abs_square.vhd async_dpram.vhd delay_vector.vhd delay_bit.vhd test_comp.vhd -l test_comp.vhd.log
@@ -6413,13 +6419,17 @@ Processing: -cd synth/issue2035 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd synth/issue2037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm crc_pkg.vhd crc_entity_draft.vhd -l crc_entity_draft.vhd.log
+Processing: -cd synth/issue2037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2037.ti.map crc_pkg.vhd crc_entity_draft.vhd -l crc_entity_draft.vhd.log
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2037.ti.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2037.ti.map".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd synth/issue2037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm crc_pkg.vhd -l crc_pkg.vhd.log
+Processing: -cd synth/issue2037 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2037.ti.map crc_pkg.vhd -l crc_pkg.vhd.log
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2037.ti.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2037.ti.map".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -7010,13 +7020,17 @@ Processing: -cd synth/issue2232 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd synth/issue2234 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm neorv32_package.vhd neorv32_icache.vhd -l neorv32_icache.vhd.log
+Processing: -cd synth/issue2234 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2234.neorv32.map neorv32_package.vhd neorv32_icache.vhd -l neorv32_icache.vhd.log
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2234.neorv32.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2234.neorv32.map".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd synth/issue2234 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm neorv32_package.vhd -l neorv32_package.vhd.log
+Processing: -cd synth/issue2234 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2234.neorv32.map neorv32_package.vhd -l neorv32_package.vhd.log
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2234.neorv32.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2234.neorv32.map".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -7469,9 +7483,21 @@ Processing: -cd synth/issue2334 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2334 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl top_ecp5pll.vhd -l top_ecp5pll.vhd.log
+[ERR:EL0557] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2334/top_ecp5pll.vhd:28:8: No formal generic "in_Hz" in entity "ecp5pll".
+[ERR:EL0557] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2334/top_ecp5pll.vhd:29:6: No formal generic "out0_Hz" in entity "ecp5pll".
+[ERR:EL0557] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2334/top_ecp5pll.vhd:29:52: No formal generic "out0_tol_hz" in entity "ecp5pll".
+[ERR:EL0557] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2334/top_ecp5pll.vhd:30:6: No formal generic "out1_Hz" in entity "ecp5pll".
+[ERR:EL0557] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2334/top_ecp5pll.vhd:30:35: No formal generic "out1_deg" in entity "ecp5pll".
+[ERR:EL0557] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2334/top_ecp5pll.vhd:30:52: No formal generic "out1_tol_hz" in entity "ecp5pll".
+[ERR:EL0557] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2334/top_ecp5pll.vhd:31:6: No formal generic "out2_Hz" in entity "ecp5pll".
+[ERR:EL0557] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2334/top_ecp5pll.vhd:31:35: No formal generic "out2_deg" in entity "ecp5pll".
+[ERR:EL0557] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2334/top_ecp5pll.vhd:31:52: No formal generic "out2_tol_hz" in entity "ecp5pll".
+[ERR:EL0557] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2334/top_ecp5pll.vhd:32:6: No formal generic "out3_Hz" in entity "ecp5pll".
+[ERR:EL0557] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2334/top_ecp5pll.vhd:32:35: No formal generic "out3_deg" in entity "ecp5pll".
+[ERR:EL0557] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2334/top_ecp5pll.vhd:32:52: No formal generic "out3_tol_hz" in entity "ecp5pll".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 12
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2339 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ecp5pll.vhd -l ecp5pll.vhd.log
@@ -8017,9 +8043,10 @@ Processing: -cd synth/issue2667 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2667 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bin_to_7seg-orig.vhdl tb_bin_to_7seg.vhdl -l tb_bin_to_7seg.vhdl.log
+[ERR:EL0557] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2667/tb_bin_to_7seg.vhdl:33:3: No formal port "segs_out" in entity "bin_to_7seg".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/issue2675 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top.vhdl -l top.vhdl.log
@@ -8246,31 +8273,41 @@ Processing: -cd synth/issue2755 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [  ERROR] : 0
 [WARNING] : 1
 [   NOTE] : 0
-Processing: -cd synth/issue2766 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ibufds.vhdl demo.vhdl -l demo.vhdl.log
+Processing: -cd synth/issue2766 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2766.unisim.map ibufds.vhdl demo.vhdl -l demo.vhdl.log
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2766.unisim.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2766.unisim.map".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd synth/issue2766 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ibufds.vhdl vcomponents.vhdl demo_comp.vhdl -l demo_comp.vhdl.log
+Processing: -cd synth/issue2766 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2766.unisim.map ibufds.vhdl vcomponents.vhdl demo_comp.vhdl -l demo_comp.vhdl.log
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2766.unisim.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2766.unisim.map".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd synth/issue2766 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ibufds.vhdl demo_direct.vhdl -l demo_direct.vhdl.log
+Processing: -cd synth/issue2766 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2766.unisim.map ibufds.vhdl demo_direct.vhdl -l demo_direct.vhdl.log
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2766.unisim.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2766.unisim.map".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd synth/issue2766 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ibufds.vhdl -l ibufds.vhdl.log
+Processing: -cd synth/issue2766 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2766.unisim.map ibufds.vhdl -l ibufds.vhdl.log
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2766.unisim.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2766.unisim.map".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd synth/issue2766 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ibufds.vhdl vcomponents.vhdl -l vcomponents.vhdl.log
+Processing: -cd synth/issue2766 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue2766.unisim.map ibufds.vhdl vcomponents.vhdl -l vcomponents.vhdl.log
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2766.unisim.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue2766.unisim.map".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -8741,31 +8778,51 @@ Processing: -cd synth/issue3087 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd synth/issue3094 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm entityA.vhdl -l entityA.vhdl.log
+Processing: -cd synth/issue3094 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue3094.lib_a.map -map ../issue3094.lib_b.map entityA.vhdl -l entityA.vhdl.log
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3094.lib_a.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3094.lib_b.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3094.lib_a.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3094.lib_b.map".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd synth/issue3094 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm entityB.vhdl -l entityB.vhdl.log
+Processing: -cd synth/issue3094 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue3094.lib_a.map -map ../issue3094.lib_b.map entityB.vhdl -l entityB.vhdl.log
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3094.lib_a.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3094.lib_b.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3094.lib_a.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3094.lib_b.map".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd synth/issue3094 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm wrapperA.vhdl wrapperB.vhdl entityB.vhdl top.vhdl -l top.vhdl.log
+Processing: -cd synth/issue3094 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue3094.lib_a.map -map ../issue3094.lib_b.map wrapperA.vhdl wrapperB.vhdl entityB.vhdl top.vhdl -l top.vhdl.log
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3094.lib_a.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3094.lib_b.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3094.lib_a.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3094.lib_b.map".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd synth/issue3094 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm entityB.vhdl wrapperA.vhdl -l wrapperA.vhdl.log
+Processing: -cd synth/issue3094 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue3094.lib_a.map -map ../issue3094.lib_b.map entityB.vhdl wrapperA.vhdl -l wrapperA.vhdl.log
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3094.lib_a.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3094.lib_b.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3094.lib_a.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3094.lib_b.map".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd synth/issue3094 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm entityB.vhdl wrapperB.vhdl -l wrapperB.vhdl.log
+Processing: -cd synth/issue3094 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue3094.lib_a.map -map ../issue3094.lib_b.map entityB.vhdl wrapperB.vhdl -l wrapperB.vhdl.log
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3094.lib_a.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3094.lib_b.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3094.lib_a.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3094.lib_b.map".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -8873,19 +8930,25 @@ Processing: -cd synth/issue3121 -parse -nocache -nobuiltin -nonote -noinfo -elab
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd synth/issue3127 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkg.vhd entityA.vhd -l entityA.vhd.log
+Processing: -cd synth/issue3127 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue3127.gaisler.map pkg.vhd entityA.vhd -l entityA.vhd.log
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3127.gaisler.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3127.gaisler.map".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd synth/issue3127 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm entityA.vhd pkg.vhd -l pkg.vhd.log
+Processing: -cd synth/issue3127 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue3127.gaisler.map entityA.vhd pkg.vhd -l pkg.vhd.log
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3127.gaisler.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3127.gaisler.map".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd synth/issue3127 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm entityA.vhd pkg.vhd top.vhd -l top.vhd.log
+Processing: -cd synth/issue3127 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../issue3127.gaisler.map entityA.vhd pkg.vhd top.vhd -l top.vhd.log
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3127.gaisler.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/issue3127.gaisler.map".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -9936,19 +9999,25 @@ Processing: -cd synth/latch02 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd synth/lib01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm and2.vhdl -l and2.vhdl.log
+Processing: -cd synth/lib01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../lib01.mylib.map and2.vhdl -l and2.vhdl.log
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/lib01.mylib.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/lib01.mylib.map".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd synth/lib01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm and2.vhdl and3.vhdl -l and3.vhdl.log
+Processing: -cd synth/lib01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../lib01.mylib.map and2.vhdl and3.vhdl -l and3.vhdl.log
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/lib01.mylib.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/lib01.mylib.map".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd synth/lib01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm and3.vhdl and2.vhdl tb_and3.vhdl -l tb_and3.vhdl.log
+Processing: -cd synth/lib01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../lib01.mylib.map and3.vhdl and2.vhdl tb_and3.vhdl -l tb_and3.vhdl.log
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/lib01.mylib.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/lib01.mylib.map".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -10647,9 +10716,13 @@ Processing: -cd synth/mixed1 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/mixed1 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm comparator1.vhdl comparator2ent.vhdl -l comparator2ent.vhdl.log
+[ERR:EL0557] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/mixed1/comparator2ent.vhdl:16:14: No formal port "a" in entity "comparator1".
+[ERR:EL0557] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/mixed1/comparator2ent.vhdl:16:23: No formal port "b" in entity "comparator1".
+[ERR:EL0557] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/mixed1/comparator2ent.vhdl:18:14: No formal port "a" in entity "comparator1".
+[ERR:EL0557] ${SURELOG_DIR}/third_party/tests/GhdlSynth/synth/mixed1/comparator2ent.vhdl:18:23: No formal port "b" in entity "comparator1".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 4
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd synth/mixed1 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm param1t.vhdl -l param1t.vhdl.log
@@ -13248,6 +13321,6 @@ Processing: -cd synth/warn01 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 Processed 2198 tests.
 [  FATAL] : 0
 [ SYNTAX] : 17
-[  ERROR] : 2
+[  ERROR] : 21
 [WARNING] : 40
 [   NOTE] : 0

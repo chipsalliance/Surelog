@@ -533,6 +533,7 @@ struct ArchInfo {
 
 struct EntityInfo {
   std::string name;
+  std::string library;
   VP::Entity_declarationContext* ctx = nullptr;
   VP::Context_clauseContext* context = nullptr;
   std::string file;
@@ -1030,6 +1031,9 @@ class VhdlUhdmBuilder::Impl {
     return true;
   }
   std::map<std::string, EntityInfo> m_entities;
+  // The names of the entities declared in more than one library: the one
+  // m_entities keeps may not be the one an instance designates.
+  std::set<std::string> m_entitiesInLibraries;
   std::vector<std::string> m_entityOrder;
   VScope m_global;
 
@@ -1046,6 +1050,20 @@ class VhdlUhdmBuilder::Impl {
   // The instance being built names a unit that exists nowhere: its pieces
   // (`bus(0) => a`) are not reported one by one, the unit is.
   bool m_unitMissing = false;
+  // Nonzero while a unit is elaborated under an error already reported on
+  // the instance (a generic without an actual, a generic map naming no
+  // formal) or on the top: the generates its generics or its unconstrained
+  // ports leave undecided are that error, not another one.
+  int m_quietUndecidable = 0;
+  // By entity, the first port that is unconstrained and has no default:
+  // the entity cannot be at the top of a design (LRM 14.2).  Read from the
+  // definitions.
+  struct UnconstrainedPort {
+    VP::IdentifierContext* id = nullptr;
+    std::string file;
+    PathId fileId;
+  };
+  std::map<std::string, UnconstrainedPort> m_unconstrainedPorts;
   std::vector<SvRequest> m_requests;
   const std::multimap<std::string, std::string>* m_svInstances = nullptr;
   // The instances of kSvBindModule not taken yet, by request key, in the
@@ -1239,14 +1257,22 @@ class VhdlUhdmBuilder::Impl {
   // Reported with the text of `c`, or with `why` when it says more.
   void unsupported(Ctx* c, ErrorDefinition::ErrorType type,
                    const std::string& why = std::string()) {
-    if (c == nullptr || m_probe) return;
+    if (c == nullptr) return;
     std::string text = c->getText();
     if (text.size() > 60) text = text.substr(0, 57) + "...";
-    if (!why.empty()) text = why;
+    report(c, type, why.empty() ? text : why);
+  }
+
+  // Reported at `c` with `text`, once per line and per `key` (the name the
+  // report is about, when one line may make several).
+  void report(Ctx* c, ErrorDefinition::ErrorType type, const std::string& text,
+              const std::string& key = std::string()) {
+    if (c == nullptr || m_probe) return;
     const uint32_t line = c->getStart() ? c->getStart()->getLine() : 0;
-    const std::string key =
-        std::to_string((int)type) + m_file + ":" + std::to_string(line);
-    if (!m_reported.insert(key).second) return;
+    const std::string id = std::to_string((int)type) + m_file + ":" +
+                           std::to_string(line) +
+                           (key.empty() ? "" : "|" + key);
+    if (!m_reported.insert(id).second) return;
     SymbolId msg = m_symbols->registerSymbol(text);
     Location l(m_fileId, line,
                c->getStart() ? c->getStart()->getCharPositionInLine() : 0, msg);
@@ -10376,6 +10402,49 @@ class VhdlUhdmBuilder::Impl {
     return false;
   }
 
+  // The generics of a list that nothing but an actual gives a value (LRM
+  // 6.5.6.2): a constant without a default, a type, a subprogram without a
+  // default.  By the name an association gives each, with the name as
+  // declared.  Not a package, whose formal with a generic map of its own
+  // stands for that instance when it has no actual (GHDL elaborates it);
+  // nor a constant of an anonymous type (`g : type is private`, VHDL-2019),
+  // which no implementation checks this for.
+  static std::vector<std::pair<std::string, std::string>>
+  genericsWithoutDefault(VP::Interface_listContext* il) {
+    std::vector<std::pair<std::string, std::string>> out;
+    if (il == nullptr) return out;
+    for (VP::Interface_elementContext* ie : il->interface_element()) {
+      VP::Interface_declarationContext* d = ie->interface_declaration();
+      bool needed = false;
+      if (d->interface_type_declaration()) {
+        needed = true;
+      } else if (VP::Interface_subprogram_declarationContext* sd =
+                     d->interface_subprogram_declaration()) {
+        if (sd->interface_subprogram_default() == nullptr)
+          out.emplace_back(idOf(interfaceDesignator(sd)),
+                           interfaceDesignator(sd)->getText());
+        continue;
+      } else if (VP::Interface_object_declarationContext* o =
+                     d->interface_object_declaration()) {
+        if (auto cd = o->interface_constant_declaration())
+          needed =
+              cd->conditional_expression() == nullptr &&
+              cd->interface_type_indication()->anonymous_type_indication() ==
+                  nullptr;
+        else if (auto sg = o->interface_signal_declaration())
+          needed =
+              sg->mode_view_indication() == nullptr &&
+              sg->conditional_expression() == nullptr &&
+              sg->interface_type_indication()->anonymous_type_indication() ==
+                  nullptr;
+      }
+      if (!needed) continue;
+      for (VP::IdentifierContext* id : interfaceIds(ie))
+        out.emplace_back(idOf(id), id->getText());
+    }
+    return out;
+  }
+
   // The generics of a generic list that are not constants, by the name an
   // association gives them (an operator symbol in its quotes).
   static std::map<std::string, GenericKind> genericKinds(
@@ -13435,12 +13504,15 @@ class VhdlUhdmBuilder::Impl {
   // The configuration specification that binds instance `label` of
   // component `comp`: one naming the label, else an `all` / `others` one,
   // in the nearest declarative region that has one.
+  // `onlyConfig`: a configuration declaration's only.
   static const VScope::Binding* findBinding(const VScope& sc,
                                             const std::string& label,
-                                            const std::string& comp) {
+                                            const std::string& comp,
+                                            bool onlyConfig = false) {
     for (const VScope* p = &sc; p != nullptr; p = p->parent) {
       // The region's own specifications, then a configuration's.
       for (const bool fromConfig : {false, true}) {
+        if (onlyConfig && !fromConfig) continue;
         const VScope::Binding* any = nullptr;
         for (const VScope::Binding& b : p->bindings) {
           if (b.comp != comp || b.fromConfig != fromConfig) continue;
@@ -13739,7 +13811,8 @@ class VhdlUhdmBuilder::Impl {
   // every instance is elaborated with its actuals, decides it there, and
   // reports it there if it still cannot be.  So it is not an error here.
   void undecidable(Ctx* ctx) {
-    if (m_elab) unsupported(ctx, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+    if (m_elab && m_quietUndecidable == 0)
+      unsupported(ctx, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
   }
 
   template <class C>
@@ -15188,6 +15261,103 @@ class VhdlUhdmBuilder::Impl {
     return rs && rs->size() == 1 && rangeBounds(ts, l, r);
   }
 
+  // `entity "e"` or `component "c"`, as declared.
+  static std::string unitDescription(Ctx* decl) {
+    if (auto* e = dynamic_cast<VP::Entity_declarationContext*>(decl))
+      return StrCat("entity \"", e->identifier(0)->getText(), "\"");
+    if (auto* c = dynamic_cast<VP::Component_declarationContext*>(decl))
+      return StrCat("component \"", c->identifier(0)->getText(), "\"");
+    return "";
+  }
+
+  // A report on a binding indication, located in the file it is written
+  // in: a configuration declaration's may be another than the instance's.
+  void reportOnBinding(const VScope::Binding* binding, Ctx* c,
+                       ErrorDefinition::ErrorType type, const std::string& text,
+                       const std::string& key) {
+    const std::string savedFile = m_file;
+    const PathId savedFileId = m_fileId;
+    if (binding && binding->fromConfig && !binding->file.empty()) {
+      m_file = binding->file;
+      m_fileId = binding->fileId;
+    }
+    report(c, type, text, key);
+    m_file = savedFile;
+    m_fileId = savedFileId;
+  }
+
+  // A named association whose formal is none of the generics, or ports, of
+  // the unit declared by `decl` (LRM 6.5.7.1): reported, and true.
+  bool noFormal(VP::Association_elementContext* ae, const std::string& formal,
+                const std::vector<std::string>& formals, bool generic,
+                Ctx* decl, const VScope::Binding* binding) {
+    if (ae->formal_part() == nullptr || formal.empty() || decl == nullptr ||
+        std::find(formals.begin(), formals.end(), formal) != formals.end())
+      return false;
+    reportOnBinding(binding, ae, ErrorDefinition::ELAB_NO_FORMAL,
+                    StrCat(generic ? "generic \"" : "port \"",
+                           ae->formal_part()->name(0)->getText(), "\" in ",
+                           unitDescription(decl)),
+                    formal);
+    return true;
+  }
+
+  // The generics without a default that an instance leaves without an
+  // actual (LRM 6.5.6.2): those of the unit it instantiates, which its
+  // generic map must associate; and, for a component, those of the entity
+  // it is bound to that neither the binding's generic map nor a generic of
+  // the component of the same name gives a value -- unless `rebindings`, a
+  // configuration declaration binding the instance again.  Each reported
+  // once, the entity's at the binding, where GHDL reports them.  True when
+  // there is one.
+  bool noGenericActual(
+      VP::Component_instantiation_statementContext* ci,
+      VP::Component_declarationContext* comp, const EntityInfo& ent,
+      const std::set<std::string>& actualLocals,
+      const std::map<std::string, GenericActual>& generics, bool rebound,
+      const std::multimap<std::string, std::string>& genericOf,
+      const std::vector<
+          std::pair<std::string, VP::Association_elementContext*>>& boundExpr,
+      const VScope::Binding* binding, bool rebindings) {
+    bool missing = false;
+    Ctx* const unitDecl = comp ? static_cast<Ctx*>(comp) : ent.ctx;
+    VP::Interface_listContext* const own =
+        genericList(comp ? comp->generic_clause() : ent.ctx->generic_clause());
+    for (const auto& [key, text] : genericsWithoutDefault(own)) {
+      if (actualLocals.count(key) != 0) continue;
+      report(ci, ErrorDefinition::ELAB_NO_GENERIC_ACTUAL,
+             StrCat("\"", text, "\" of ", unitDescription(unitDecl)), key);
+      missing = true;
+    }
+    if (comp == nullptr || rebindings) return missing;
+    std::vector<std::string> locals;
+    interfaceNames(own, locals);
+    for (const auto& [key, text] :
+         genericsWithoutDefault(genericList(ent.ctx->generic_clause()))) {
+      if (generics.count(key) != 0) continue;
+      bool given = false;
+      if (rebound) {
+        for (const auto& [local, formal] : genericOf)
+          given = given || formal == key;
+        for (const auto& [formal, ae] : boundExpr)
+          given = given || formal == key;
+      } else {
+        // The default binding: the component's generic of that name, which
+        // has a value, or is reported above.
+        given = std::find(locals.begin(), locals.end(), key) != locals.end();
+      }
+      if (given) continue;
+      reportOnBinding(binding,
+                      (binding && binding->bi) ? static_cast<Ctx*>(binding->bi)
+                                               : static_cast<Ctx*>(ci),
+                      ErrorDefinition::ELAB_NO_GENERIC_ACTUAL,
+                      StrCat("\"", text, "\" of ", unitDescription(ent.ctx)),
+                      key);
+      missing = true;
+    }
+    return missing;
+  }
+
   template <class C>
   void buildInstance(VP::Component_instantiation_statementContext* ci,
                      const std::string& label, VScope& sc, C* cont) {
@@ -15295,6 +15465,14 @@ class VhdlUhdmBuilder::Impl {
     // instance gives them.
     std::vector<std::pair<std::string, VP::Association_elementContext*>>
         boundExpr;
+    // A generic map, of the instance or of its binding, names a generic the
+    // unit does not have: reported, and that is the error of the instance.
+    bool badGenericMap = false;
+    // The entity's interface is checked only when it is surely the one the
+    // instance designates: not one of several of that name in as many
+    // libraries.
+    const bool entityKnown =
+        ent != nullptr && m_entitiesInLibraries.count(unitName) == 0;
     if (bindGenerics || bindPorts) {
       bool ok = ent != nullptr && comp != nullptr;
       const Formals ef =
@@ -15308,6 +15486,11 @@ class VhdlUhdmBuilder::Impl {
                          const std::vector<std::string>& locals,
                          std::multimap<std::string, std::string>& out) {
         for (auto& [formal, ae] : associate(al, formals)) {
+          if (entityKnown && noFormal(ae, formal, formals, &out == &genericOf,
+                                      ent->ctx, binding)) {
+            badGenericMap = badGenericMap || &out == &genericOf;
+            continue;
+          }
           VP::Actual_designatorContext* ad =
               ae->actual_part() ? ae->actual_part()->actual_designator()
                                 : nullptr;
@@ -15394,13 +15577,25 @@ class VhdlUhdmBuilder::Impl {
     // expressions of the binding that name them.
     std::map<std::string, GenericActual> localValue;
     std::map<std::string, VP::Association_elementContext*> localActual;
-    // The generics the instance associates, open or not.
+    // The generics the instance associates, open or not; and with an
+    // actual.
     std::set<std::string> associatedLocals;
+    std::set<std::string> actualLocals;
+    Ctx* const unitDecl =
+        comp ? static_cast<Ctx*>(comp) : (entityKnown ? ent->ctx : nullptr);
     if (ci->generic_map_aspect()) {
       for (auto& [local, ae] :
            associate(ci->generic_map_aspect()->association_list(), f.generics,
                      unknownUnit, unknownUnit ? nullptr : &genericPieces)) {
+        if (!unknownUnit &&
+            noFormal(ae, local, f.generics, true, unitDecl, nullptr)) {
+          badGenericMap = true;
+          continue;
+        }
         associatedLocals.insert(local);
+        if (ae->actual_part() && ae->actual_part()->actual_designator() &&
+            !ae->actual_part()->actual_designator()->KW_OPEN())
+          actualLocals.insert(local);
         std::string formal = local;
         if (!boundExpr.empty() && !local.empty() && ae->actual_part() &&
             ae->actual_part()->actual_designator() &&
@@ -15441,8 +15636,10 @@ class VhdlUhdmBuilder::Impl {
       ga.piecesScope = &sc;
       generics[formal] = ga;
     }
-    for (const auto& [local, els] : genericPieces)
+    for (const auto& [local, els] : genericPieces) {
       associatedLocals.insert(local);
+      actualLocals.insert(local);
+    }
     // A generic of the component the instance leaves unassociated has the
     // default the component declares for it, and the entity's generic it
     // is bound to takes that value (LRM 6.5.6.2, 7.3.3): `generic (n :
@@ -15574,6 +15771,9 @@ class VhdlUhdmBuilder::Impl {
                ci->port_map_aspect()->association_list(), f.ports, unknownUnit,
                (ent || (comp && !rebound)) ? &partial : nullptr,
                (unknownUnit || rebound) ? nullptr : &conv)) {
+        if (!unknownUnit &&
+            noFormal(ae, local, f.ports, false, unitDecl, nullptr))
+          continue;
         std::vector<std::string> to{local};
         if (bindPorts) {
           to.clear();  // none: a local the entity lacks
@@ -15895,6 +16095,18 @@ class VhdlUhdmBuilder::Impl {
     }
 
     const std::string defName = "work@" + unitName;
+    // A generic map that names no formal is the error of this instance:
+    // what it leaves without an actual is not reported again.
+    // A configuration declaration that binds the instance again, to give
+    // the generics it leaves open (incremental binding, LRM 7.3.2.1), is not
+    // read: the entity's generics are then not checked.
+    bool quiet = badGenericMap;
+    if (m_elab && entityKnown && !badGenericMap)
+      quiet = noGenericActual(
+          ci, comp, *ent, actualLocals, generics, bindGenerics != nullptr,
+          genericOf, boundExpr, binding,
+          comp && binding && !binding->fromConfig &&
+              findBinding(sc, label, unitNameAsWritten, true) != nullptr);
     if (m_elab && ent != nullptr) {
       const ArchInfo* arch = nullptr;
       for (const ArchInfo& a : ent->archs)
@@ -15926,8 +16138,10 @@ class VhdlUhdmBuilder::Impl {
       std::map<std::string, expr*> pieceDefaults;
       for (const auto& [formal, els] : partial) pieceDefaults[formal] = nullptr;
       m_pieceDefaults = &pieceDefaults;
+      if (quiet) m_quietUndecidable++;
       module_inst* child =
           buildModule(*ent, arch, &generics, label, sc.fullName + "." + label);
+      if (quiet) m_quietUndecidable--;
       m_actualScopes.pop_back();
       m_instDepth--;
       loc(child, ci);
@@ -17963,6 +18177,12 @@ class VhdlUhdmBuilder::Impl {
         }
         typespec* const declTs = ts;
         typespec* const declNts = nts;
+        if (!m_elab && actuals == nullptr && view == nullptr &&
+            sd->conditional_expression == nullptr &&
+            partlyUnconstrained(declTs) &&
+            m_unconstrainedPorts.count(e.name) == 0)
+          m_unconstrainedPorts[e.name] = {sd->identifier_list->identifier(0),
+                                          m_file, m_fileId};
         for (VP::IdentifierContext* id : sd->identifier_list->identifier()) {
           const std::string pname = idOf(id);
           ts = declTs;
@@ -18627,7 +18847,10 @@ class VhdlUhdmBuilder::Impl {
             const std::string name = idOf(ed->identifier(0));
             EntityInfo& e = m_entities[name];
             if (e.ctx == nullptr) m_entityOrder.push_back(name);
+            if (e.ctx != nullptr && e.library != library)
+              m_entitiesInLibraries.insert(name);
             e.name = name;
+            e.library = library;
             e.ctx = ed;
             e.context = cc;
             e.file = file;
@@ -18831,11 +19054,14 @@ class VhdlUhdmBuilder::Impl {
       // An entity with a generic that has no default is no root of a
       // hierarchy (LRM 14.2), as a SystemVerilog module with a parameter
       // without a default is not implicitly instantiated: its definition is
-      // all there is of it until something instantiates it.
+      // all there is of it until something instantiates it.  Nor is one
+      // with a port that is unconstrained and has no default, which cannot
+      // be at the top of a design at all.
       for (const std::string& name : m_entityOrder)
         if (!instantiated.count(name) && !boundFromSv.count(name) &&
             !m_entities[name].archs.empty() &&
-            !hasUnboundGeneric(m_entities[name].ctx->generic_clause()))
+            !hasUnboundGeneric(m_entities[name].ctx->generic_clause()) &&
+            m_unconstrainedPorts.count(name) == 0)
           tops.push_back(name);
     }
     if (!tops.empty() && d->TopModules() == nullptr)
@@ -18843,9 +19069,23 @@ class VhdlUhdmBuilder::Impl {
     m_elab = true;
     for (const std::string& name : tops) {
       EntityInfo& e = m_entities[name];
+      // A top requested by name is elaborated, with the error: its
+      // unconstrained port leaves the generates that read it undecided.
+      const auto up = m_unconstrainedPorts.find(name);
+      const bool illegalTop = up != m_unconstrainedPorts.end();
+      if (illegalTop) {
+        m_file = up->second.file;
+        m_fileId = up->second.fileId;
+        report(up->second.id, ErrorDefinition::ELAB_UNCONSTRAINED_TOP_PORT,
+               StrCat("\"", e.ctx->identifier(0)->getText(),
+                      "\", whose port \"", up->second.id->getText(),
+                      "\" is unconstrained and has no default value"));
+        m_quietUndecidable++;
+      }
       module_inst* m =
           buildModule(e, e.archs.empty() ? nullptr : &e.archs.back(), nullptr,
                       "work@" + name, "work@" + name);
+      if (illegalTop) m_quietUndecidable--;
       m->VpiTop(true);
       m->VpiTopModule(true);
       m->VpiParent(d);

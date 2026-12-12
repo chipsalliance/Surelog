@@ -558,9 +558,10 @@ Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm comp2.
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm comp3.vhd -l comp3.vhd.log
+[ERR:EL0558] ${SURELOG_DIR}/third_party/tests/NvcUnit/elab/comp3.vhd:36:12: No actual for generic "x" of entity "sub1".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd elab -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm comp4.vhd -l comp4.vhd.log
@@ -2945,13 +2946,14 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm impli
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm instance.vhd -l instance.vhd.log
+[ERR:EL0557] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/instance.vhd:55:22: No formal generic "X" in entity "foo".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/instance.vhd:61:22: Unsupported statement "x".
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/instance.vhd:63:7: Cannot find a module definition for "work.p.c".
 [ERR:UH0703] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/instance.vhd:65:7: component name expected: "v(1)".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/instance.vhd:71:7: Unsupported statement "configurationsomething;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 4
 [WARNING] : 1
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm interface.vhd -l interface.vhd.log
@@ -4189,9 +4191,10 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm config.
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm config2.vhd -l config2.vhd.log
+[ERR:EL0558] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/config2.vhd:56:12: No actual for generic "gg" of entity "other".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm const.vhd -l const.vhd.log
@@ -5273,9 +5276,11 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm spec1.v
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm spec2.vhd -l spec2.vhd.log
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/spec2.vhd:88:8: Cannot find a module definition for "comp3".
+[ERR:EL0558] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/spec2.vhd:33:19: No actual for generic "g1" of entity "ent1".
+[ERR:EL0558] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/spec2.vhd:44:19: No actual for generic "g1" of entity "ent1".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 2
 [WARNING] : 1
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm static.vhd -l static.vhd.log
@@ -5297,9 +5302,11 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm subtype
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm supersede.vhd -l supersede.vhd.log
+[ERR:EL0557] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/supersede.vhd:18:12: No formal port "a" in entity "portlisttest".
+[ERR:EL0557] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/supersede.vhd:19:12: No formal port "b" in entity "portlisttest".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc251.vhd -l tc251.vhd.log
@@ -5858,6 +5865,6 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm table.
 Processed 910 tests.
 [  FATAL] : 0
 [ SYNTAX] : 196
-[  ERROR] : 106
+[  ERROR] : 113
 [WARNING] : 93
 [   NOTE] : 0

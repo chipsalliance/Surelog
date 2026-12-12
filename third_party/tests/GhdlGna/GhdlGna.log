@@ -3465,9 +3465,10 @@ Processing: -cd gna/bug15638 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug15702 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm example.vhd -l example.vhd.log
+[ERR:EL0558] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug15702/example.vhd:46:7: No actual for generic "N_BITS_DATA" of entity "a".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug15933 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm crash.vhd -l crash.vhd.log
@@ -3622,9 +3623,10 @@ Processing: -cd gna/bug18360 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug18361 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm cnt.vhdl -l cnt.vhdl.log
+[ERR:EL0558] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug18361/cnt.vhdl:65:9: No actual for generic "clk_divisor" of component "CNT_V".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug18659 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm crash.vhd -l crash.vhd.log
@@ -4862,21 +4864,24 @@ Processing: -cd gna/issue1377 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1379 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bar.vhdl -l bar.vhdl.log
+[ERR:EL0558] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1379/bar.vhdl:32:11: No actual for generic "LENGTH" of entity "foo".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1379 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bar0.vhdl -l bar0.vhdl.log
+[ERR:EL0558] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1379/bar0.vhdl:26:11: No actual for generic "LENGTH" of entity "foo".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1379 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bar1.vhdl -l bar1.vhdl.log
+[ERR:EL0558] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1379/bar1.vhdl:26:11: No actual for generic "LENGTH" of entity "foo".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1379 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bar2.vhdl -l bar2.vhdl.log
@@ -4886,9 +4891,10 @@ Processing: -cd gna/issue1379 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1379 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bar3.vhdl -l bar3.vhdl.log
+[ERR:EL0558] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1379/bar3.vhdl:20:11: No actual for generic "LENGTH" of entity "foo3".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1379 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bar4.vhdl -l bar4.vhdl.log
@@ -5467,11 +5473,9 @@ Processing: -cd gna/issue1500 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue151 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb.vhdl -l tb.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue151/tb.vhdl:13:12: Unsupported statement "in_vec'length<=2".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue151/tb.vhdl:16:12: Unsupported statement "in_vec'length>2".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1514 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
@@ -5854,24 +5858,27 @@ Processing: -cd gna/issue1655 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1655 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm absenc_master.vhdl absenc_pkg.vhdl absenc_utils.vhdl absenc_master_endat.vhdl endat_tb.vhdl -l endat_tb.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1655/absenc_master.vhdl:457:14: Unsupported statement "ENABLE_ENDAT=TRUE".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1655/absenc_master.vhdl:489:13: Unsupported statement "ENABLE_BISS=TRUE".
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1655/absenc_master.vhdl:521:12: Unsupported statement "ENABLE_SSI=TRUE".
+[ERR:EL0558] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1655/endat_tb.vhdl:45:21: No actual for generic "CLK_FREQ" of entity "master".
+[ERR:EL0558] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1655/endat_tb.vhdl:45:21: No actual for generic "ENABLE_ENDAT" of entity "master".
+[ERR:EL0558] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1655/endat_tb.vhdl:45:21: No actual for generic "ENABLE_BISS" of entity "master".
+[ERR:EL0558] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1655/endat_tb.vhdl:45:21: No actual for generic "ENABLE_SSI" of entity "master".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 4
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1655 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
+[ERR:EL0558] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1655/repro.vhdl:21:18: No actual for generic "v" of entity "repro_ch".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1655 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
+[ERR:EL0558] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue1655/repro1.vhdl:24:8: No actual for generic "v" of component "comp".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1657 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
@@ -9050,9 +9057,11 @@ Processing: -cd gna/issue2233 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2233 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm to_string_real-1.vhdl -l to_string_real-1.vhdl.log
+[ERR:EL0557] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2233/to_string_real-1.vhdl:29: No formal port "f" in entity "dut".
+[ERR:EL0557] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2233/to_string_real-1.vhdl:30: No formal port "óig_o" in entity "dut".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2233 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm to_string_real-2.vhdl -l to_string_real-2.vhdl.log
@@ -10662,7 +10671,7 @@ Processing: -cd gna/issue2544 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2544 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm generic_fixed_delay.vhdl tb-crash.vhdl -l tb-crash.vhdl.log
-[ERR:UH0701] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2544/generic_fixed_delay.vhdl:18:30: Unsupported statement "NUM_DELAY_CYCLES=0".
+[ERR:EL0557] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue2544/tb-crash.vhdl:15:6: No formal generic "num_delay_cycle" in entity "generic_fixed_delay".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 1
@@ -12799,9 +12808,10 @@ Processing: -cd gna/issue3020 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3021 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
+[ERR:EL0558] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3021/test.vhdl:32:14: No actual for generic "t_my_type" of component "sub_module".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3028 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
@@ -13160,9 +13170,10 @@ Processing: -cd gna/issue3110 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3117 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
+[ERR:EL0557] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/issue3117/repro2.vhdl:40:17: No formal generic "bit_countx" in entity "repro2_sub".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue312 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.vhdl -l test.vhdl.log
@@ -20555,6 +20566,6 @@ Processing: -cd gna/ticket98 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 Processed 3203 tests.
 [  FATAL] : 0
 [ SYNTAX] : 592
-[  ERROR] : 136
+[  ERROR] : 147
 [WARNING] : 42
 [   NOTE] : 0
