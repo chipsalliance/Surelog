@@ -33,6 +33,12 @@
 -- limitations under the License.
 -- =============================================================================
 
+library	PoC;
+use			PoC.config.all;
+use			PoC.utils.all;
+use			PoC.simulation.all;
+
+
 entity config_tb is
   port (
     SimQuiet : in BOOLEAN := true);

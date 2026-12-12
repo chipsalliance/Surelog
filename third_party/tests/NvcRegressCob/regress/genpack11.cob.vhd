@@ -33,6 +33,8 @@ end package body ;
 
 -------------------------------------------------------------------------------
 
+use work.pack2.all;
+
 entity genpack11 is
   port (
     s : in string(1 to 3) := "bar");

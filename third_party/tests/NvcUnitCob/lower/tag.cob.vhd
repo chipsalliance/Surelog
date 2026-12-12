@@ -15,6 +15,8 @@ begin
     assert i'last_value = '1';
 end architecture;
 
+use work.p.all;
+
 entity tag is
   port (
     p : in bit;

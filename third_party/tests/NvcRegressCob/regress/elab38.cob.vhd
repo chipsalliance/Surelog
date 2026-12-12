@@ -50,6 +50,8 @@ end architecture;
 
 -------------------------------------------------------------------------------
 
+use work.pack.all;
+
 entity elab38 is
   port (
     vec : in int_vec(1 to 4) := (42, 42, 42, 42));

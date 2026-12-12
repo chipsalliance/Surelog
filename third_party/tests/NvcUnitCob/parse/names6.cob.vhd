@@ -11,6 +11,8 @@ end package;
 
 -------------------------------------------------------------------------------
 
+use work.pack.all;
+
 entity test is
   port (
     v : in bit_vector(1 to 8));

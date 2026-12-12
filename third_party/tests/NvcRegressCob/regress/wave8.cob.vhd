@@ -32,6 +32,8 @@ end architecture;
 
 -------------------------------------------------------------------------------
 
+use work.pack.all;
+
 entity wave8 is
   port (
     x : out bit_vector(1 to 4));

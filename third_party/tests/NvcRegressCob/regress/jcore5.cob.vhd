@@ -33,6 +33,8 @@ end package;
 
 -------------------------------------------------------------------------------
 
+use work.cpu2j0_pack.all;
+
 entity jcore5 is
   port (
     x : in datapath_reg_t := DATAPATH_RESET);

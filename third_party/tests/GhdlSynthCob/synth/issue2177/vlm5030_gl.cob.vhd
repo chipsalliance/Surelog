@@ -131,6 +131,9 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
 
+use work.clock_functions_pack.all;
+use work.vlm5030_pack.all;
+
 entity vlm5030_gl is
 
   port (

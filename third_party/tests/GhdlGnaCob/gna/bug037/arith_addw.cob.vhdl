@@ -54,6 +54,12 @@ use			PoC.utils.all;
 use			PoC.arith.all;
 
 
+use std.textio.all;
+
+library	IEEE;
+use			IEEE.numeric_std.all;
+
+
 entity arith_addw is
   generic (
     N : positive;                    -- Operand Width

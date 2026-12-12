@@ -51,6 +51,8 @@ end architecture;
 
 -------------------------------------------------------------------------------
 
+use work.pack.all;
+
 entity elab40 is
   port (
     vec : out bit_vector(1 to 5));

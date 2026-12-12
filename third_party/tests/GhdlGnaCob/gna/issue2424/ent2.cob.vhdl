@@ -23,6 +23,8 @@ begin
 
 end architecture;
 
+use work.pkg2.all;
+
 entity top2 is
   port (
     s : in rec (elem(7 downto 0)));

@@ -52,6 +52,9 @@ package body arithmetic_ops is
 end package body arithmetic_ops;
 
 
+library stimulus;
+use stimulus.stimulus_generators.all;
+
 entity ch_09_04 is
   port (
     a : out bit := '0';

@@ -23,6 +23,8 @@ begin
 
 end architecture;
 
+use work.pkg.all;
+
 entity top is
   port (
     s : in arr (1 to 4)(elem(7 downto 0)));

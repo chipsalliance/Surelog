@@ -68,6 +68,11 @@ end architecture ;
 
 -------------------------------------------------------------------------------
 
+use work.axis32.all;
+
+library ieee;
+use ieee.std_logic_1164.all;
+
 entity issue653 is
   port (
     rx : out axis_t;

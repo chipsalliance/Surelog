@@ -49,6 +49,10 @@ end architecture bool_eqn;
 
 -- end code from book
 
+library ieee;  
+use ieee.std_logic_1164.all;
+library stimulus;
+
 entity fg_07_20 is
   port (
     reg_addr_decoded : out std_ulogic := '0';

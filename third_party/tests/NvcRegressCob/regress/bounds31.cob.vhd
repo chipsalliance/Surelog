@@ -23,6 +23,8 @@ end package body;
 
 -------------------------------------------------------------------------------
 
+use work.types.all;
+
 entity bounds31 is
   port (
     r : in rec);

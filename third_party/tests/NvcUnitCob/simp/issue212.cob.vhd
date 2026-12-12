@@ -27,6 +27,8 @@ end package body;
 
 -------------------------------------------------------------------------------
 
+use work.pack.all;
+
 entity issue212 is
     generic (
         device : string := "StratixHC" );

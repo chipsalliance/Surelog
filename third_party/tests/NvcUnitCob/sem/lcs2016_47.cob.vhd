@@ -26,6 +26,8 @@ end architecture;
 
 -------------------------------------------------------------------------------
 
+use work.pack.all;
+
 entity lcs2016_47 is
   port (
     i : out integer);

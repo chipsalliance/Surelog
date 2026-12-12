@@ -4,6 +4,9 @@
 LIBRARY ieee;
 USE ieee.std_logic_1164.all;
 
+LIBRARY ieee;
+USE ieee.std_logic_arith.all;
+
 entity add03 is
   port (
     a, b : std_logic_vector(8 DOWNTO 0);

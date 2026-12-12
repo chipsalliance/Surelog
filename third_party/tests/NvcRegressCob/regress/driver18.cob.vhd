@@ -37,6 +37,8 @@ end architecture;
 
 -------------------------------------------------------------------------------
 
+use work.pack.all;
+
 entity driver18 is
   port (
     s : out t_rnat);

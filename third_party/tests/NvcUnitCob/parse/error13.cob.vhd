@@ -11,6 +11,8 @@ end package;
 
 -------------------------------------------------------------------------------
 
+use work.components.all;
+
 entity top is
   port (
     xr : in real := 0.0;

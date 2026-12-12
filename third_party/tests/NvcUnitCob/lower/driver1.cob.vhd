@@ -23,6 +23,8 @@ end architecture;
 
 -------------------------------------------------------------------------------
 
+use work.pack.all;
+
 entity driver1 is
   port (
     s : out bit_vector(1 to 3));

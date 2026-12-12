@@ -44,6 +44,9 @@ end architecture simple;
 
 -- end code from book
 
+library stimulus;
+use stimulus.stimulus_generators.all;
+
 entity ch_12_01 is
   port (
     a1 : out bit;

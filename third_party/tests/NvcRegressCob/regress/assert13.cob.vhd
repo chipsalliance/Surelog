@@ -15,6 +15,8 @@ end package body;
 
 -------------------------------------------------------------------------------
 
+use work.pack.all;
+
 entity assert13 is
     generic ( g : integer := -1 );
   port (

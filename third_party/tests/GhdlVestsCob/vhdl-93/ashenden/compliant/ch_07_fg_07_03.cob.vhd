@@ -27,9 +27,13 @@
 --
 -- ---------------------------------------------------------------------
 
+library bv_utilities;
+
 package fg_07_03_cob_pkg is
   subtype word is bit_vector(31 downto 0);
 end package fg_07_03_cob_pkg;
+
+library bv_utilities;
 
 use work.fg_07_03_cob_pkg.all;
 entity fg_07_03 is

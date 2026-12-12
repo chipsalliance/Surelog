@@ -98,6 +98,7 @@ end c09s06b00x00p04n07i01785arch_a;
 
 -----------------------------------------------------------------------
 
+use work.c09s06b00x00p04n07i01785pkg.all;
 ENTITY vests32 IS
   port (
     sig_1 : in Bit := '0';
