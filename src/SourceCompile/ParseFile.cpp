@@ -833,6 +833,7 @@ class SV3_1aParserATNSimulator : public antlr4::atn::ParserATNSimulator {
       auto it = cache.find(key);
       if (it == cache.end()) {
         std::vector<LookaheadAlt> computed;
+        computed.reserve(ds->transitions.size());
         for (const auto& t : ds->transitions)
           computed.push_back(analyzeAlt(t->target, tokens, k));
         it = cache.emplace(key, std::move(computed)).first;
