@@ -1,0 +1,802 @@
+[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/SynthKeepsChecks/slpp_all/surelog.log".
+[INF:CP0300] Compilation...
+[INF:CP0303] ${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv:1:1: Compile module "work@t".
+[INF:EL0526] Design Elaboration...
+[NTE:EL0503] ${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv:1:1: Top level module "work@t".
+[NTE:EL0508] Nb Top level modules: 1.
+[NTE:EL0509] Max instance depth: 1.
+[NTE:EL0510] Nb instances: 1.
+[NTE:EL0511] Nb leaf instances: 0.
+[INF:UH0706] Creating UHDM Model...
+=== UHDM Object Stats Begin (Non-Elaborated Model) ===
+always                                                 2
+assert_stmt                                            1
+assignment                                             1
+begin                                                  1
+constant                                              22
+cover                                                  1
+design                                                 1
+event_control                                          1
+if_stmt                                                1
+immediate_assert                                       1
+initial                                                1
+logic_net                                              6
+logic_typespec                                         9
+module_inst                                            3
+operation                                              5
+port                                                   6
+property_spec                                          2
+range                                                  8
+ref_obj                                               14
+ref_typespec                                           9
+sys_func_call                                          4
+=== UHDM Object Stats End ===
+[INF:UH0707] Elaborating UHDM...
+=== UHDM Object Stats Begin (Elaborated Model) ===
+always                                                 4
+assert_stmt                                            2
+assignment                                             2
+begin                                                  2
+constant                                              22
+cover                                                  2
+design                                                 1
+event_control                                          2
+if_stmt                                                2
+immediate_assert                                       2
+initial                                                2
+logic_net                                              6
+logic_typespec                                         9
+module_inst                                            3
+operation                                             10
+port                                                   9
+property_spec                                          4
+range                                                  8
+ref_obj                                               25
+ref_typespec                                          12
+sys_func_call                                          8
+=== UHDM Object Stats End ===
+[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/SynthKeepsChecks/slpp_all/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/SynthKeepsChecks/slpp_all/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/SynthKeepsChecks/slpp_all/surelog.uhdm ...
+[INF:UH0711] Decompiling UHDM...
+====== UHDM =======
+design: (work@t)
+|vpiElaborated:1
+|vpiName:work@t
+|uhdmallModules:
+\_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+  |vpiParent:
+  \_design: (work@t)
+  |vpiFullName:work@t
+  |vpiDefName:work@t
+  |vpiNet:
+  \_logic_net: (work@t.clk), line:1:22, endln:1:25
+    |vpiParent:
+    \_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+    |vpiName:clk
+    |vpiFullName:work@t.clk
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@t.a), line:1:45, endln:1:46
+    |vpiParent:
+    \_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+    |vpiName:a
+    |vpiFullName:work@t.a
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@t.q), line:1:67, endln:1:68
+    |vpiParent:
+    \_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+    |vpiName:q
+    |vpiFullName:work@t.q
+    |vpiNetType:36
+  |vpiAssertion:
+  \_assert_stmt: (work@t), line:9:3, endln:9:67
+    |vpiParent:
+    \_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+    |vpiFullName:work@t
+    |vpiProperty:
+    \_property_spec: , line:9:20, endln:9:65
+      |vpiParent:
+      \_assert_stmt: (work@t), line:9:3, endln:9:67
+      |vpiPropertyExpr:
+      \_operation: , line:9:22, endln:9:33
+        |vpiParent:
+        \_property_spec: , line:9:20, endln:9:65
+        |vpiOpType:39
+        |vpiOperand:
+        \_ref_obj: (work@t.clk), line:9:30, endln:9:33
+          |vpiParent:
+          \_operation: , line:9:22, endln:9:33
+          |vpiName:clk
+          |vpiFullName:work@t.clk
+          |vpiActual:
+          \_logic_net: (work@t.clk), line:1:22, endln:1:25
+  |vpiAssertion:
+  \_cover: (work@t), line:10:3, endln:10:47
+    |vpiParent:
+    \_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+    |vpiFullName:work@t
+    |vpiProperty:
+    \_property_spec: , line:10:19, endln:10:45
+      |vpiParent:
+      \_cover: (work@t), line:10:3, endln:10:47
+      |vpiPropertyExpr:
+      \_operation: , line:10:21, endln:10:32
+        |vpiParent:
+        \_property_spec: , line:10:19, endln:10:45
+        |vpiOpType:39
+        |vpiOperand:
+        \_ref_obj: (work@t.clk), line:10:29, endln:10:32
+          |vpiParent:
+          \_operation: , line:10:21, endln:10:32
+          |vpiName:clk
+          |vpiFullName:work@t.clk
+          |vpiActual:
+          \_logic_net: (work@t.clk), line:1:22, endln:1:25
+  |vpiPort:
+  \_port: (clk), line:1:22, endln:1:25
+    |vpiParent:
+    \_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+    |vpiName:clk
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@t.clk.clk), line:1:22, endln:1:25
+      |vpiParent:
+      \_port: (clk), line:1:22, endln:1:25
+      |vpiName:clk
+      |vpiFullName:work@t.clk.clk
+      |vpiActual:
+      \_logic_net: (work@t.clk), line:1:22, endln:1:25
+    |vpiTypedef:
+    \_ref_typespec: (work@t.clk)
+      |vpiParent:
+      \_port: (clk), line:1:22, endln:1:25
+      |vpiFullName:work@t.clk
+      |vpiActual:
+      \_logic_typespec: , line:1:16, endln:1:21
+  |vpiPort:
+  \_port: (a), line:1:45, endln:1:46
+    |vpiParent:
+    \_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+    |vpiName:a
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@t.a.a), line:1:45, endln:1:46
+      |vpiParent:
+      \_port: (a), line:1:45, endln:1:46
+      |vpiName:a
+      |vpiFullName:work@t.a.a
+      |vpiActual:
+      \_logic_net: (work@t.a), line:1:45, endln:1:46
+    |vpiTypedef:
+    \_ref_typespec: (work@t.a)
+      |vpiParent:
+      \_port: (a), line:1:45, endln:1:46
+      |vpiFullName:work@t.a
+      |vpiActual:
+      \_logic_typespec: , line:1:33, endln:1:44
+  |vpiPort:
+  \_port: (q), line:1:67, endln:1:68
+    |vpiParent:
+    \_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+    |vpiName:q
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@t.q.q), line:1:67, endln:1:68
+      |vpiParent:
+      \_port: (q), line:1:67, endln:1:68
+      |vpiName:q
+      |vpiFullName:work@t.q.q
+      |vpiActual:
+      \_logic_net: (work@t.q), line:1:67, endln:1:68
+    |vpiTypedef:
+    \_ref_typespec: (work@t.q)
+      |vpiParent:
+      \_port: (q), line:1:67, endln:1:68
+      |vpiFullName:work@t.q
+      |vpiActual:
+      \_logic_typespec: , line:1:55, endln:1:66
+  |vpiProcess:
+  \_initial: , line:2:3, endln:2:29
+    |vpiParent:
+    \_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+    |vpiStmt:
+    \_sys_func_call: ($display), line:2:11, endln:2:28
+      |vpiParent:
+      \_initial: , line:2:3, endln:2:29
+      |vpiArgument:
+      \_constant: , line:2:20, endln:2:27
+        |vpiParent:
+        \_sys_func_call: ($display), line:2:11, endln:2:28
+        |vpiDecompile:"start"
+        |vpiSize:40
+        |STRING:start
+        |vpiConstType:6
+      |vpiName:$display
+  |vpiProcess:
+  \_always: , line:3:3, endln:7:6
+    |vpiParent:
+    \_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+    |vpiStmt:
+    \_event_control: , line:3:13, endln:3:27
+      |vpiParent:
+      \_always: , line:3:3, endln:7:6
+      |vpiCondition:
+      \_operation: , line:3:15, endln:3:26
+        |vpiParent:
+        \_event_control: , line:3:13, endln:3:27
+        |vpiOpType:39
+        |vpiOperand:
+        \_ref_obj: (work@t.clk), line:3:23, endln:3:26
+          |vpiParent:
+          \_operation: , line:3:15, endln:3:26
+          |vpiName:clk
+          |vpiFullName:work@t.clk
+          |vpiActual:
+          \_logic_net: (work@t.clk), line:1:22, endln:1:25
+      |vpiStmt:
+      \_begin: (work@t), line:3:28, endln:7:6
+        |vpiParent:
+        \_event_control: , line:3:13, endln:3:27
+        |vpiFullName:work@t
+        |vpiStmt:
+        \_assignment: , line:4:5, endln:4:11
+          |vpiParent:
+          \_begin: (work@t), line:3:28, endln:7:6
+          |vpiOpType:82
+          |vpiRhs:
+          \_ref_obj: (work@t.a), line:4:10, endln:4:11
+            |vpiParent:
+            \_assignment: , line:4:5, endln:4:11
+            |vpiName:a
+            |vpiFullName:work@t.a
+            |vpiActual:
+            \_logic_net: (work@t.a), line:1:45, endln:1:46
+          |vpiLhs:
+          \_ref_obj: (work@t.q), line:4:5, endln:4:6
+            |vpiParent:
+            \_assignment: , line:4:5, endln:4:11
+            |vpiName:q
+            |vpiFullName:work@t.q
+            |vpiActual:
+            \_logic_net: (work@t.q), line:1:67, endln:1:68
+        |vpiStmt:
+        \_sys_func_call: ($display), line:5:5, endln:5:24
+          |vpiParent:
+          \_begin: (work@t), line:3:28, endln:7:6
+          |vpiArgument:
+          \_constant: , line:5:14, endln:5:20
+            |vpiParent:
+            \_sys_func_call: ($display), line:5:5, endln:5:24
+            |vpiDecompile:"q=%d"
+            |vpiSize:32
+            |STRING:q=%d
+            |vpiConstType:6
+          |vpiArgument:
+          \_ref_obj: (work@t.q), line:5:22, endln:5:23
+            |vpiParent:
+            \_sys_func_call: ($display), line:5:5, endln:5:24
+            |vpiName:q
+            |vpiFullName:work@t.q
+            |vpiActual:
+            \_logic_net: (work@t.q), line:1:67, endln:1:68
+          |vpiName:$display
+        |vpiStmt:
+        \_if_stmt: , line:6:5, endln:6:34
+          |vpiParent:
+          \_begin: (work@t), line:3:28, endln:7:6
+          |vpiCondition:
+          \_operation: , line:6:9, endln:6:18
+            |vpiParent:
+            \_begin: (work@t), line:3:28, endln:7:6
+            |vpiOpType:14
+            |vpiOperand:
+            \_ref_obj: (work@t.a), line:6:9, endln:6:10
+              |vpiParent:
+              \_operation: , line:6:9, endln:6:18
+              |vpiName:a
+              |vpiFullName:work@t.a
+              |vpiActual:
+              \_logic_net: (work@t.a), line:1:45, endln:1:46
+            |vpiOperand:
+            \_constant: , line:6:14, endln:6:18
+              |vpiParent:
+              \_operation: , line:6:9, endln:6:18
+              |vpiDecompile:4'hf
+              |vpiSize:4
+              |HEX:f
+              |vpiConstType:5
+          |vpiStmt:
+          \_sys_func_call: ($error), line:6:20, endln:6:33
+            |vpiParent:
+            \_if_stmt: , line:6:5, endln:6:34
+            |vpiArgument:
+            \_constant: , line:6:27, endln:6:32
+              |vpiParent:
+              \_sys_func_call: ($error), line:6:20, endln:6:33
+              |vpiDecompile:"bad"
+              |vpiSize:24
+              |STRING:bad
+              |vpiConstType:6
+            |vpiName:$error
+    |vpiAlwaysType:3
+  |vpiProcess:
+  \_always: , line:8:3, endln:8:55
+    |vpiParent:
+    \_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+    |vpiStmt:
+    \_immediate_assert: , line:8:15, endln:8:55
+      |vpiParent:
+      \_always: , line:8:3, endln:8:55
+      |vpiExpr:
+      \_operation: , line:8:23, endln:8:32
+        |vpiParent:
+        \_immediate_assert: , line:8:15, endln:8:55
+        |vpiOpType:15
+        |vpiOperand:
+        \_ref_obj: (work@t.a), line:8:23, endln:8:24
+          |vpiParent:
+          \_operation: , line:8:23, endln:8:32
+          |vpiName:a
+          |vpiFullName:work@t.a
+          |vpiActual:
+          \_logic_net: (work@t.a), line:1:45, endln:1:46
+        |vpiOperand:
+        \_constant: , line:8:28, endln:8:32
+          |vpiParent:
+          \_operation: , line:8:23, endln:8:32
+          |vpiDecompile:4'h7
+          |vpiSize:4
+          |HEX:7
+          |vpiConstType:5
+      |vpiElseStmt:
+      \_sys_func_call: ($error), line:8:39, endln:8:54
+        |vpiParent:
+        \_immediate_assert: , line:8:15, endln:8:55
+        |vpiArgument:
+        \_constant: , line:8:46, endln:8:53
+          |vpiParent:
+          \_sys_func_call: ($error), line:8:39, endln:8:54
+          |vpiDecompile:"seven"
+          |vpiSize:40
+          |STRING:seven
+          |vpiConstType:6
+        |vpiName:$error
+    |vpiAlwaysType:2
+|uhdmtopModules:
+\_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+  |vpiParent:
+  \_design: (work@t)
+  |vpiName:work@t
+  |vpiDefName:work@t
+  |vpiTop:1
+  |vpiNet:
+  \_logic_net: (work@t.clk), line:1:22, endln:1:25
+    |vpiParent:
+    \_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+    |vpiTypespec:
+    \_ref_typespec: (work@t.clk)
+      |vpiParent:
+      \_logic_net: (work@t.clk), line:1:22, endln:1:25
+      |vpiFullName:work@t.clk
+      |vpiActual:
+      \_logic_typespec: , line:1:16, endln:1:21
+    |vpiName:clk
+    |vpiFullName:work@t.clk
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@t.a), line:1:45, endln:1:46
+    |vpiParent:
+    \_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+    |vpiTypespec:
+    \_ref_typespec: (work@t.a)
+      |vpiParent:
+      \_logic_net: (work@t.a), line:1:45, endln:1:46
+      |vpiFullName:work@t.a
+      |vpiActual:
+      \_logic_typespec: , line:1:33, endln:1:44
+    |vpiName:a
+    |vpiFullName:work@t.a
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@t.q), line:1:67, endln:1:68
+    |vpiParent:
+    \_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+    |vpiTypespec:
+    \_ref_typespec: (work@t.q)
+      |vpiParent:
+      \_logic_net: (work@t.q), line:1:67, endln:1:68
+      |vpiFullName:work@t.q
+      |vpiActual:
+      \_logic_typespec: , line:1:55, endln:1:66
+    |vpiName:q
+    |vpiFullName:work@t.q
+    |vpiNetType:36
+  |vpiAssertion:
+  \_assert_stmt: (work@t), line:9:3, endln:9:67
+    |vpiParent:
+    \_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+    |vpiFullName:work@t
+    |vpiProperty:
+    \_property_spec: , line:9:20, endln:9:65
+      |vpiParent:
+      \_assert_stmt: (work@t), line:9:3, endln:9:67
+      |vpiPropertyExpr:
+      \_operation: , line:9:22, endln:9:33
+        |vpiParent:
+        \_property_spec: , line:9:20, endln:9:65
+        |vpiOpType:39
+        |vpiOperand:
+        \_ref_obj: (work@t.clk), line:9:30, endln:9:33
+          |vpiParent:
+          \_operation: , line:9:22, endln:9:33
+          |vpiName:clk
+          |vpiFullName:work@t.clk
+          |vpiActual:
+          \_logic_net: (work@t.clk), line:1:22, endln:1:25
+  |vpiAssertion:
+  \_cover: (work@t), line:10:3, endln:10:47
+    |vpiParent:
+    \_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+    |vpiFullName:work@t
+    |vpiProperty:
+    \_property_spec: , line:10:19, endln:10:45
+      |vpiParent:
+      \_cover: (work@t), line:10:3, endln:10:47
+      |vpiPropertyExpr:
+      \_operation: , line:10:21, endln:10:32
+        |vpiParent:
+        \_property_spec: , line:10:19, endln:10:45
+        |vpiOpType:39
+        |vpiOperand:
+        \_ref_obj: (work@t.clk), line:10:29, endln:10:32
+          |vpiParent:
+          \_operation: , line:10:21, endln:10:32
+          |vpiName:clk
+          |vpiFullName:work@t.clk
+          |vpiActual:
+          \_logic_net: (work@t.clk), line:1:22, endln:1:25
+  |vpiTopModule:1
+  |vpiPort:
+  \_port: (clk), line:1:22, endln:1:25
+    |vpiParent:
+    \_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+    |vpiName:clk
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@t.clk), line:1:22, endln:1:25
+      |vpiParent:
+      \_port: (clk), line:1:22, endln:1:25
+      |vpiName:clk
+      |vpiFullName:work@t.clk
+      |vpiActual:
+      \_logic_net: (work@t.clk), line:1:22, endln:1:25
+    |vpiTypedef:
+    \_ref_typespec: (work@t.clk)
+      |vpiParent:
+      \_port: (clk), line:1:22, endln:1:25
+      |vpiFullName:work@t.clk
+      |vpiActual:
+      \_logic_typespec: , line:1:16, endln:1:21
+    |vpiInstance:
+    \_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+  |vpiPort:
+  \_port: (a), line:1:45, endln:1:46
+    |vpiParent:
+    \_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+    |vpiName:a
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@t.a), line:1:45, endln:1:46
+      |vpiParent:
+      \_port: (a), line:1:45, endln:1:46
+      |vpiName:a
+      |vpiFullName:work@t.a
+      |vpiActual:
+      \_logic_net: (work@t.a), line:1:45, endln:1:46
+    |vpiTypedef:
+    \_ref_typespec: (work@t.a)
+      |vpiParent:
+      \_port: (a), line:1:45, endln:1:46
+      |vpiFullName:work@t.a
+      |vpiActual:
+      \_logic_typespec: , line:1:33, endln:1:44
+    |vpiInstance:
+    \_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+  |vpiPort:
+  \_port: (q), line:1:67, endln:1:68
+    |vpiParent:
+    \_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+    |vpiName:q
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@t.q), line:1:67, endln:1:68
+      |vpiParent:
+      \_port: (q), line:1:67, endln:1:68
+      |vpiName:q
+      |vpiFullName:work@t.q
+      |vpiActual:
+      \_logic_net: (work@t.q), line:1:67, endln:1:68
+    |vpiTypedef:
+    \_ref_typespec: (work@t.q)
+      |vpiParent:
+      \_port: (q), line:1:67, endln:1:68
+      |vpiFullName:work@t.q
+      |vpiActual:
+      \_logic_typespec: , line:1:55, endln:1:66
+    |vpiInstance:
+    \_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+  |vpiProcess:
+  \_initial: , line:2:3, endln:2:29
+    |vpiParent:
+    \_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+    |vpiStmt:
+    \_sys_func_call: ($display), line:2:11, endln:2:28
+      |vpiParent:
+      \_initial: , line:2:3, endln:2:29
+      |vpiArgument:
+      \_constant: , line:2:20, endln:2:27
+      |vpiName:$display
+  |vpiProcess:
+  \_always: , line:3:3, endln:7:6
+    |vpiParent:
+    \_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+    |vpiStmt:
+    \_event_control: , line:3:13, endln:3:27
+      |vpiParent:
+      \_always: , line:3:3, endln:7:6
+      |vpiCondition:
+      \_operation: , line:3:15, endln:3:26
+        |vpiParent:
+        \_event_control: , line:3:13, endln:3:27
+        |vpiOpType:39
+        |vpiOperand:
+        \_ref_obj: (work@t.clk), line:3:23, endln:3:26
+          |vpiParent:
+          \_operation: , line:3:15, endln:3:26
+          |vpiName:clk
+          |vpiFullName:work@t.clk
+          |vpiActual:
+          \_logic_net: (work@t.clk), line:1:22, endln:1:25
+      |vpiStmt:
+      \_begin: (work@t), line:3:28, endln:7:6
+        |vpiParent:
+        \_event_control: , line:3:13, endln:3:27
+        |vpiFullName:work@t
+        |vpiStmt:
+        \_assignment: , line:4:5, endln:4:11
+          |vpiParent:
+          \_begin: (work@t), line:3:28, endln:7:6
+          |vpiOpType:82
+          |vpiRhs:
+          \_ref_obj: (work@t.a), line:4:10, endln:4:11
+            |vpiParent:
+            \_assignment: , line:4:5, endln:4:11
+            |vpiName:a
+            |vpiFullName:work@t.a
+            |vpiActual:
+            \_logic_net: (work@t.a), line:1:45, endln:1:46
+          |vpiLhs:
+          \_ref_obj: (work@t.q), line:4:5, endln:4:6
+            |vpiParent:
+            \_assignment: , line:4:5, endln:4:11
+            |vpiName:q
+            |vpiFullName:work@t.q
+            |vpiActual:
+            \_logic_net: (work@t.q), line:1:67, endln:1:68
+        |vpiStmt:
+        \_sys_func_call: ($display), line:5:5, endln:5:24
+          |vpiParent:
+          \_begin: (work@t), line:3:28, endln:7:6
+          |vpiArgument:
+          \_constant: , line:5:14, endln:5:20
+          |vpiArgument:
+          \_ref_obj: (work@t.q), line:5:22, endln:5:23
+            |vpiParent:
+            \_sys_func_call: ($display), line:5:5, endln:5:24
+            |vpiName:q
+            |vpiFullName:work@t.q
+            |vpiActual:
+            \_logic_net: (work@t.q), line:1:67, endln:1:68
+          |vpiName:$display
+        |vpiStmt:
+        \_if_stmt: , line:6:5, endln:6:34
+          |vpiParent:
+          \_begin: (work@t), line:3:28, endln:7:6
+          |vpiCondition:
+          \_operation: , line:6:9, endln:6:18
+            |vpiParent:
+            \_if_stmt: , line:6:5, endln:6:34
+            |vpiOpType:14
+            |vpiOperand:
+            \_ref_obj: (work@t.a), line:6:9, endln:6:10
+              |vpiParent:
+              \_operation: , line:6:9, endln:6:18
+              |vpiName:a
+              |vpiFullName:work@t.a
+              |vpiActual:
+              \_logic_net: (work@t.a), line:1:45, endln:1:46
+            |vpiOperand:
+            \_constant: , line:6:14, endln:6:18
+          |vpiStmt:
+          \_sys_func_call: ($error), line:6:20, endln:6:33
+            |vpiParent:
+            \_if_stmt: , line:6:5, endln:6:34
+            |vpiArgument:
+            \_constant: , line:6:27, endln:6:32
+            |vpiName:$error
+    |vpiAlwaysType:3
+  |vpiProcess:
+  \_always: , line:8:3, endln:8:55
+    |vpiParent:
+    \_module_inst: work@t (work@t), file:${SURELOG_DIR}/tests/SynthKeepsChecks/dut.sv, line:1:1, endln:11:10
+    |vpiStmt:
+    \_immediate_assert: , line:8:15, endln:8:55
+      |vpiParent:
+      \_always: , line:8:3, endln:8:55
+      |vpiExpr:
+      \_operation: , line:8:23, endln:8:32
+        |vpiParent:
+        \_immediate_assert: , line:8:15, endln:8:55
+        |vpiOpType:15
+        |vpiOperand:
+        \_ref_obj: (work@t.a), line:8:23, endln:8:24
+          |vpiParent:
+          \_operation: , line:8:23, endln:8:32
+          |vpiName:a
+          |vpiFullName:work@t.a
+          |vpiActual:
+          \_logic_net: (work@t.a), line:1:45, endln:1:46
+        |vpiOperand:
+        \_constant: , line:8:28, endln:8:32
+      |vpiElseStmt:
+      \_sys_func_call: ($error), line:8:39, endln:8:54
+        |vpiParent:
+        \_immediate_assert: , line:8:15, endln:8:55
+        |vpiArgument:
+        \_constant: , line:8:46, endln:8:53
+        |vpiName:$error
+    |vpiAlwaysType:2
+\_weaklyReferenced:
+\_logic_typespec: , line:1:16, endln:1:21
+\_logic_typespec: , line:1:33, endln:1:44
+  |vpiRange:
+  \_range: , line:1:39, endln:1:44
+    |vpiParent:
+    \_logic_typespec: , line:1:33, endln:1:44
+    |vpiLeftRange:
+    \_constant: , line:1:40, endln:1:41
+      |vpiParent:
+      \_range: , line:1:39, endln:1:44
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:1:42, endln:1:43
+      |vpiParent:
+      \_range: , line:1:39, endln:1:44
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:1:55, endln:1:66
+  |vpiRange:
+  \_range: , line:1:61, endln:1:66
+    |vpiParent:
+    \_logic_typespec: , line:1:55, endln:1:66
+    |vpiLeftRange:
+    \_constant: , line:1:62, endln:1:63
+      |vpiParent:
+      \_range: , line:1:61, endln:1:66
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:1:64, endln:1:65
+      |vpiParent:
+      \_range: , line:1:61, endln:1:66
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:1:16, endln:1:21
+  |vpiParent:
+  \_logic_net: (work@t.clk), line:1:22, endln:1:25
+\_logic_typespec: , line:1:33, endln:1:44
+  |vpiParent:
+  \_logic_net: (work@t.a), line:1:45, endln:1:46
+  |vpiRange:
+  \_range: , line:1:39, endln:1:44
+    |vpiParent:
+    \_logic_typespec: , line:1:33, endln:1:44
+    |vpiLeftRange:
+    \_constant: , line:1:40, endln:1:41
+      |vpiParent:
+      \_range: , line:1:39, endln:1:44
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:1:42, endln:1:43
+      |vpiParent:
+      \_range: , line:1:39, endln:1:44
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:1:55, endln:1:66
+  |vpiParent:
+  \_logic_net: (work@t.q), line:1:67, endln:1:68
+  |vpiRange:
+  \_range: , line:1:61, endln:1:66
+    |vpiParent:
+    \_logic_typespec: , line:1:55, endln:1:66
+    |vpiLeftRange:
+    \_constant: , line:1:62, endln:1:63
+      |vpiParent:
+      \_range: , line:1:61, endln:1:66
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:1:64, endln:1:65
+      |vpiParent:
+      \_range: , line:1:61, endln:1:66
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:1:16, endln:1:21
+\_logic_typespec: , line:1:33, endln:1:44
+  |vpiRange:
+  \_range: , line:1:39, endln:1:44
+    |vpiParent:
+    \_logic_typespec: , line:1:33, endln:1:44
+    |vpiLeftRange:
+    \_constant: , line:1:40, endln:1:41
+      |vpiParent:
+      \_range: , line:1:39, endln:1:44
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:1:42, endln:1:43
+      |vpiParent:
+      \_range: , line:1:39, endln:1:44
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:1:55, endln:1:66
+  |vpiRange:
+  \_range: , line:1:61, endln:1:66
+    |vpiParent:
+    \_logic_typespec: , line:1:55, endln:1:66
+    |vpiLeftRange:
+    \_constant: , line:1:62, endln:1:63
+      |vpiParent:
+      \_range: , line:1:61, endln:1:66
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:1:64, endln:1:65
+      |vpiParent:
+      \_range: , line:1:61, endln:1:66
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+===================
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 0
+[   NOTE] : 5

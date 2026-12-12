@@ -303,10 +303,23 @@ target_link_libraries(<your project name> surelog)
    -noinfo               Filters out INFO messages
    -nonote               Filters out NOTE messages
    -nowarning            Filters out WARNING messages
-   -synth                Reports non-synthesizable constructs
+   -synth                Reports and removes the non-synthesizable constructs, for a synthesis
+                         front end reading the UHDM model.
                          Honors //pragma translate_off  ,  //pragma translate_on
-   -formal               Reports non-synthesizable constructs line -synth
-                         but still allows model checking constructs
+                         Kept: assertions (immediate and concurrent assert, assume, cover,
+                         restrict, properties, sequences, $past, $rose, $fell, $stable, ...)
+                         and the display and severity tasks ($display, $write, $info,
+                         $warning, $error, $fatal, $finish), in initial blocks too.
+                         VHDL: drops (with a warning naming it)
+                           - a process with a `wait for` or a bare `wait;`,
+                           - file and access (TEXTIO `line`) objects, real and time signals
+                             and variables, shared variables,
+                           - every statement or concurrent assignment that uses one of them,
+                             `now` or a non-synthesizable system call.
+                         `after` delays are ignored with or without -synth. A VHDL `report`
+                         is $display (severity note), $warning, $error or $fatal, and an
+                         assertion's report its else action, with or without -synth.
+   -formal               Same as -synth
    -o <path>             Turns on all compilation stages, produces all outputs under that path
    -cd <dir>             Internally change directory to <dir>
    -exe <command>        Post execute a system call <command>, passes it the preprocessor file list.

@@ -10,8 +10,8 @@ LIB: realLib
      ${SURELOG_DIR}/tests/LibraryIntercon/driver.svr
 
 LIB: logicLib
-     ${SURELOG_DIR}/tests/LibraryIntercon/driver.sv
      ${SURELOG_DIR}/tests/LibraryIntercon/cmp.sv
+     ${SURELOG_DIR}/tests/LibraryIntercon/driver.sv
      ${SURELOG_DIR}/tests/LibraryIntercon/top.sv
 
 
@@ -19,14 +19,14 @@ LIB: logicLib
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/tests/LibraryIntercon/lib.map".
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr".
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/tests/LibraryIntercon/driver.svr".
-[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/tests/LibraryIntercon/driver.sv".
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/tests/LibraryIntercon/cmp.sv".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/tests/LibraryIntercon/driver.sv".
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/tests/LibraryIntercon/top.sv".
 [INF:PA0201] Parsing source file "${SURELOG_DIR}/tests/LibraryIntercon/nets.pkg".
 [INF:PA0201] Parsing source file "${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr".
 [INF:PA0201] Parsing source file "${SURELOG_DIR}/tests/LibraryIntercon/driver.svr".
-[INF:PA0201] Parsing source file "${SURELOG_DIR}/tests/LibraryIntercon/driver.sv".
 [INF:PA0201] Parsing source file "${SURELOG_DIR}/tests/LibraryIntercon/cmp.sv".
+[INF:PA0201] Parsing source file "${SURELOG_DIR}/tests/LibraryIntercon/driver.sv".
 [INF:PA0201] Parsing source file "${SURELOG_DIR}/tests/LibraryIntercon/top.sv".
 [WRN:PA0205] ${SURELOG_DIR}/tests/LibraryIntercon/nets.pkg:1:1: No timescale set for "NetsPkg".
 [WRN:PA0205] ${SURELOG_DIR}/tests/LibraryIntercon/cmp.sv:2:1: No timescale set for "cmp".
@@ -151,41 +151,38 @@ task                                                   8
 ============================== Begin Linting Results ==============================
 [LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/nets.pkg:3:9: Non synthesizable construct, NetsPkg::realNet
 [LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/nets.pkg:3:9: Non synthesizable construct, NetsPkg::realNet
-[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.sv:2:24: Non synthesizable construct,
-[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/driver.sv:26:1: Non synthesizable construct,
-[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:8:1: Non synthesizable construct,
-[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:19:1: Non synthesizable construct,
+[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.sv:2:24: Non synthesizable construct, real_typespec
+[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:8:1: Non synthesizable construct, real_typespec
+[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:19:1: Non synthesizable construct, real_typespec
 [LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:12:2: Non synthesizable construct, NetsPkg::realNet
-[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:24:2: Non synthesizable construct,
-[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/driver.svr:7:1: Non synthesizable construct,
+[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/driver.svr:7:1: Non synthesizable construct, real_typespec
 [LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/driver.svr:5:16: Non synthesizable construct, NetsPkg::realNet
-[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/driver.svr:16:7: Non synthesizable construct,
-[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/driver.svr:7:1: Non synthesizable construct,
-[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/driver.svr:7:6: Non synthesizable construct,
+[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/driver.svr:7:1: Non synthesizable construct, real_typespec
+[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/driver.svr:7:6: Non synthesizable construct, real_var
 [LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/driver.svr:5:16: Non synthesizable construct, realNet
-[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/driver.svr:7:1: Non synthesizable construct,
-[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/driver.svr:7:6: Non synthesizable construct,
+[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/driver.svr:7:1: Non synthesizable construct, real_typespec
+[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/driver.svr:7:6: Non synthesizable construct, real_var
 [LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/driver.svr:5:16: Non synthesizable construct, realNet
-[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/driver.svr:7:1: Non synthesizable construct,
-[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/driver.svr:7:6: Non synthesizable construct,
+[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/driver.svr:7:1: Non synthesizable construct, real_typespec
+[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/driver.svr:7:6: Non synthesizable construct, real_var
 [LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/driver.svr:5:16: Non synthesizable construct, realNet
-[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/driver.svr:7:1: Non synthesizable construct,
-[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/driver.svr:7:6: Non synthesizable construct,
+[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/driver.svr:7:1: Non synthesizable construct, real_typespec
+[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/driver.svr:7:6: Non synthesizable construct, real_var
 [LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/driver.svr:5:16: Non synthesizable construct, realNet
-[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:19:1: Non synthesizable construct,
+[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:19:1: Non synthesizable construct, real_typespec
 [LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:20:2: Non synthesizable construct, updatePeriod
-[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:8:1: Non synthesizable construct,
+[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:8:1: Non synthesizable construct, real_typespec
 [LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:12:2: Non synthesizable construct, realNet
-[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:19:1: Non synthesizable construct,
+[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:19:1: Non synthesizable construct, real_typespec
 [LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:20:2: Non synthesizable construct, updatePeriod
-[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:8:1: Non synthesizable construct,
+[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:8:1: Non synthesizable construct, real_typespec
 [LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:12:2: Non synthesizable construct, realNet
-[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:19:1: Non synthesizable construct,
+[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:19:1: Non synthesizable construct, real_typespec
 [LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:20:2: Non synthesizable construct, updatePeriod
-[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:8:1: Non synthesizable construct,
+[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:8:1: Non synthesizable construct, real_typespec
 [LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:12:2: Non synthesizable construct, realNet
-[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:19:1: Non synthesizable construct,
+[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:19:1: Non synthesizable construct, real_typespec
 [LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:20:2: Non synthesizable construct, updatePeriod
-[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:8:1: Non synthesizable construct,
+[LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:8:1: Non synthesizable construct, real_typespec
 [LINT]: ${SURELOG_DIR}/tests/LibraryIntercon/cmp.svr:12:2: Non synthesizable construct, realNet
 ============================== End Linting Results ==============================

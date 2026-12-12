@@ -1,11 +1,11 @@
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 access_typespec                                        2
-always                                               280
+always                                               329
 array_net                                             63
 array_typespec                                       181
 array_var                                            213
 assignment                                          4841
-attribute_name                                      1595
+attribute_name                                      1599
 begin                                               4974
 bit_select                                          3803
 bit_typespec                                          43
@@ -15,7 +15,7 @@ byte_typespec                                          2
 case_item                                            974
 case_stmt                                            137
 chandle_var                                            3
-constant                                           21502
+constant                                           22312
 cont_assign                                         1776
 design                                                 1
 enum_const                                           261
@@ -24,14 +24,14 @@ enum_typespec                                         37
 event_control                                        279
 file_typespec                                          1
 for_stmt                                             136
-func_call                                           1729
+func_call                                           1904
 function                                             835
 gen_scope                                            322
 gen_scope_array                                      322
 hier_path                                           6003
 if_else                                              875
 if_stmt                                             1266
-immediate_assert                                     248
+immediate_assert                                     297
 int_typespec                                         158
 int_var                                              218
 integer_typespec                                     461
@@ -41,24 +41,24 @@ logic_typespec                                      1853
 logic_var                                            719
 module_inst                                           91
 null_stmt                                              7
-operation                                          12513
+operation                                          12812
 package                                                5
 param_assign                                        2575
 parameter                                           2575
-part_select                                         1388
+part_select                                         1404
 port                                                1633
 range                                               2351
 real_typespec                                          1
 real_var                                             100
 ref_module                                            54
-ref_obj                                            33825
-ref_typespec                                       13503
+ref_obj                                            34053
+ref_typespec                                       13519
 return_stmt                                         1785
 string_typespec                                      903
 struct_net                                           466
 struct_typespec                                       81
 struct_var                                           109
-sys_func_call                                          1
+sys_func_call                                        328
 tagged_pattern                                      1362
 task                                                  54
 task_call                                            124
@@ -68,12 +68,12 @@ while_stmt                                            20
 === UHDM Object Stats End ===
 === UHDM Object Stats Begin (Elaborated Model) ===
 access_typespec                                        2
-always                                               280
+always                                               329
 array_net                                             63
 array_typespec                                       181
 array_var                                            213
 assignment                                          5547
-attribute_name                                      2509
+attribute_name                                      2513
 begin                                               6029
 bit_select                                          4178
 bit_typespec                                          43
@@ -83,7 +83,7 @@ byte_typespec                                          2
 case_item                                           1070
 case_stmt                                            158
 chandle_var                                            3
-constant                                           21503
+constant                                           22313
 cont_assign                                         1776
 design                                                 1
 enum_const                                           261
@@ -92,14 +92,14 @@ enum_typespec                                         37
 event_control                                        279
 file_typespec                                          1
 for_stmt                                             229
-func_call                                           2176
+func_call                                           2351
 function                                            1173
 gen_scope                                            322
 gen_scope_array                                      322
 hier_path                                           6003
 if_else                                             1008
 if_stmt                                             1513
-immediate_assert                                     368
+immediate_assert                                     417
 int_typespec                                         158
 int_var                                              329
 integer_typespec                                     461
@@ -109,24 +109,24 @@ logic_typespec                                      1853
 logic_var                                           1009
 module_inst                                           91
 null_stmt                                              9
-operation                                          14230
+operation                                          14529
 package                                                5
 param_assign                                        2856
 parameter                                           3137
-part_select                                         1460
+part_select                                         1476
 port                                                1633
 range                                               2410
 real_typespec                                          1
 real_var                                             100
 ref_module                                            54
-ref_obj                                            37508
-ref_typespec                                       15414
+ref_obj                                            37740
+ref_typespec                                       15430
 return_stmt                                         2428
 string_typespec                                      903
 struct_net                                           466
 struct_typespec                                       81
 struct_var                                           109
-sys_func_call                                          1
+sys_func_call                                        478
 tagged_pattern                                      1362
 task                                                  88
 task_call                                            179
@@ -141,8 +141,53 @@ while_stmt                                            29
 [   NOTE] : 0
 
 ============================== Begin Linting Results ==============================
-[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:786:30: Non synthesizable construct, $fopen
-[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:786:16: Non synthesizable construct, file_v
-[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:787:16: Non synthesizable construct, line_v
-[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_uart.vhd:449:16: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:786:16: Non synthesizable construct, $fopen
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:786:16: Non synthesizable construct, file or access object file_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:787:16: Non synthesizable construct, file or access object line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_uart.vhd:449:16: Non synthesizable construct, file or access object line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:796:11: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:797:11: Non synthesizable construct, file_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:798:11: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:799:11: Non synthesizable construct, file_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:800:11: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:801:11: Non synthesizable construct, file_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:806:11: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:808:11: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:810:11: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:811:11: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:812:11: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:814:11: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:816:13: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:818:13: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:822:13: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:824:13: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:826:13: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:828:13: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:831:11: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:832:11: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:835:13: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:837:13: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:838:13: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:839:13: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:840:13: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:841:13: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:843:11: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:844:11: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:845:11: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:846:11: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:847:11: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:848:11: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:849:11: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:850:11: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:851:11: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:854:13: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:855:13: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:856:13: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:858:13: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:862:13: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:866:13: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:869:13: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_cpu_trace.vhd:872:11: Non synthesizable construct, file_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_uart.vhd:458:13: Non synthesizable construct, line_v
+[LINT]: ${SURELOG_DIR}/third_party/tests/Neorv32/rtl/core/neorv32_uart.vhd:460:13: Non synthesizable construct, line_v
 ============================== End Linting Results ==============================

@@ -1774,6 +1774,13 @@ design: (work@kmac)
   \_logic_net: (work@kmac_core.block_addr_limit), line:23:37, endln:23:53
     |vpiParent:
     \_module_inst: work@kmac_core (work@kmac_core), file:${SURELOG_DIR}/tests/Kmac/kmac_core.sv, line:1:1, endln:36:10
+    |vpiTypespec:
+    \_ref_typespec: (work@kmac_core.block_addr_limit)
+      |vpiParent:
+      \_logic_net: (work@kmac_core.block_addr_limit), line:23:37, endln:23:53
+      |vpiFullName:work@kmac_core.block_addr_limit
+      |vpiActual:
+      \_logic_typespec: , line:23:2, endln:23:36
     |vpiName:block_addr_limit
     |vpiFullName:work@kmac_core.block_addr_limit
     |vpiNetType:36
@@ -3406,6 +3413,39 @@ design: (work@kmac)
       |UINT:0
       |vpiConstType:9
 \_logic_typespec: , line:8:37, endln:8:37
+\_logic_typespec: , line:23:2, endln:23:36
+  |vpiRange:
+  \_range: , line:23:8, endln:23:36
+    |vpiParent:
+    \_logic_typespec: , line:23:2, endln:23:36
+    |vpiLeftRange:
+    \_operation: , line:23:9, endln:23:33
+      |vpiParent:
+      \_range: , line:23:8, endln:23:36
+      |vpiOpType:11
+      |vpiOperand:
+      \_ref_obj: (sha3_pkg::KeccakCountW), line:23:9, endln:23:31
+        |vpiParent:
+        \_operation: , line:23:9, endln:23:33
+        |vpiName:sha3_pkg::KeccakCountW
+        |vpiActual:
+        \_parameter: (sha3_pkg::KeccakCountW), line:30:26, endln:30:38
+      |vpiOperand:
+      \_constant: , line:23:32, endln:23:33
+        |vpiParent:
+        \_operation: , line:23:9, endln:23:33
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:23:34, endln:23:35
+      |vpiParent:
+      \_range: , line:23:8, endln:23:36
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
 \_bit_typespec: , line:4:14, endln:4:17
   |vpiParent:
   \_ref_typespec: (work@kmac.EnMasking)
