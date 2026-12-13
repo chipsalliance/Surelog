@@ -1009,6 +1009,49 @@ end architecture;
   EXPECT_EQ(dm->High_conn()->VpiName(), "u__m");
 }
 
+TEST(VhdlUhdmBuilder, SvPackageUsedFromVhdl) {
+  // A SystemVerilog package named by a VHDL use clause (Questa's
+  // -mixedsvvh): its parameters are VHDL constants of their values, sizing
+  // the entity's ports and read in its declarations.  Before, the use
+  // clause was ignored and the names were left unresolved, unreported.
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"pkg.sv", R"(
+package sv_cfg_pkg;
+  localparam int DW  = 6;
+  localparam int KEY = 37;
+endpackage
+)"},
+                                                            {"top.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+use work.sv_cfg_pkg.all;
+entity top is
+  port (a : in  std_logic_vector(DW - 1 downto 0);
+        y : out std_logic_vector(DW - 1 downto 0));
+end entity;
+architecture rtl of top is
+  constant K2 : integer := work.sv_cfg_pkg.KEY + 1;
+begin
+  y <= a;
+end architecture;
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* top = nullptr;
+  for (const module_inst* m : *d.get()->TopModules())
+    if (m->VpiName() == "work@top") top = m;
+  ASSERT_NE(top, nullptr);
+  EXPECT_EQ(paramValue(top, "k2"), 38);
+  const logic_net* a = findNamed<logic_net>(top->Nets(), "a");
+  ASSERT_NE(a, nullptr);
+  ASSERT_NE(a->Typespec(), nullptr);
+  const logic_typespec* ts =
+      any_cast<const logic_typespec*>(a->Typespec()->Actual_typespec());
+  ASSERT_NE(ts, nullptr);
+  ASSERT_NE(ts->Ranges(), nullptr);
+  EXPECT_EQ(constValue(ts->Ranges()->at(0)->Left_expr()), 5);
+}
+
 TEST(VhdlUhdmBuilder, SlicesAndRangeChoices) {
   // A slice of a record field and of an indexed element, and an aggregate
   // with a range choice.

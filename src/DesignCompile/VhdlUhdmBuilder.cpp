@@ -650,7 +650,8 @@ class VhdlUhdmBuilder::Impl {
         it = m_packages.find(packageKey(library, name));
       if (it == m_packages.end() && loadStdSource(library, name))
         it = m_packages.find(packageKey(library, name));
-      if (it == m_packages.end()) return nullptr;
+      if (it == m_packages.end())
+        return library == "work" ? svPackage(name) : nullptr;
       adopt(it->second);
       return &it->second;
     }
@@ -658,7 +659,36 @@ class VhdlUhdmBuilder::Impl {
     if (it != m_packages.end()) return &it->second;
     for (auto& [key, p] : m_packages)
       if (p.name == name) return &p;
-    return nullptr;
+    return svPackage(name);
+  }
+
+  // A SystemVerilog package of the design, named from VHDL (`use
+  // work.pkg.all`, as Questa's -mixedsvvh allows): its declarations --
+  // parameters with their values, types, subprograms -- are visible as a
+  // VHDL package's, read from its UHDM as a precompiled package's are.  The
+  // package is in the design already.  SystemVerilog names are
+  // case-sensitive: a name two packages spell alike but for case is
+  // ambiguous, and not taken.
+  PackageInfo* svPackage(const std::string& name) {
+    if (m_design == nullptr || m_design->AllPackages() == nullptr)
+      return nullptr;
+    package* found = nullptr;
+    for (package* pk : *m_design->AllPackages()) {
+      if (pk->VpiLanguage() == vpiVhdlLanguage ||
+          lower(pk->VpiName()) != name || pk->VpiName() == "builtin")
+        continue;
+      if (found) return nullptr;
+      found = pk;
+    }
+    if (found == nullptr) return nullptr;
+    PackageInfo& p = m_packages[packageKey("work", name)];
+    p.name = name;
+    p.uhdm = found;
+    p.built = true;
+    p.scope.parent = &m_global;
+    p.scope.fullName = std::string(found->VpiName());
+    scopeFromUhdm(found, p.scope);
+    return &p;
   }
   bool isLibrary(const std::string& name) const {
     return m_libraries.count(name) != 0;
