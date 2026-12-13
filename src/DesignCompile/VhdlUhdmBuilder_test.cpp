@@ -673,6 +673,62 @@ endmodule
   EXPECT_EQ(paramValue(sv, "W"), 4);
 }
 
+TEST(VhdlUhdmBuilder, SvPositionalOverrideOfVhdlGenerics) {
+  // A SystemVerilog instance of a VHDL entity with a POSITIONAL parameter
+  // list: the values go to the entity's generics in declaration order, as
+  // the named form gives them by name, and a defparam still overrides them.
+  // They were dropped: the entity has no SystemVerilog definition to take
+  // the order from.
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"core.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity core is
+  generic (W : natural := 3; K : natural := 1);
+  port (a : in std_logic_vector(W - 1 downto 0);
+        y : out std_logic_vector(W - 1 downto 0));
+end entity;
+architecture rtl of core is
+begin
+  y <= a;
+end architecture;
+)"},
+                                                            {"top.sv", R"(
+module top (input logic [4:0] a, output logic [3:0] y1, y2, y3, y5,
+            output logic [4:0] y4);
+  core #(.W(4))     u1 (.a(a[3:0]), .y(y1));
+  core #(4, 2)      u2 (a[3:0], y2);
+  core #(4)         u3 (a[3:0], y3);
+  core #(4)         u4 (a, y4);
+  defparam u4.W = 5;  // a defparam beats a positional value
+  core #(4, 2)      u5 (a[3:0], y5);
+  defparam u5.K = 7;
+endmodule
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  auto param = [&](std::string_view inst, std::string_view name) {
+    const module_inst* m = findNamed<module_inst>(top->Modules(), inst);
+    if (m == nullptr || m->Param_assigns() == nullptr) return int64_t{-1};
+    for (const param_assign* pa : *m->Param_assigns())
+      if (pa->Lhs() && lower(pa->Lhs()->VpiName()) == name)
+        return constValue(pa->Rhs());
+    return int64_t{-1};
+  };
+  EXPECT_EQ(param("u1", "w"), 4);
+  EXPECT_EQ(param("u1", "k"), 1);
+  EXPECT_EQ(param("u2", "w"), 4);
+  EXPECT_EQ(param("u2", "k"), 2);
+  EXPECT_EQ(param("u3", "w"), 4);
+  EXPECT_EQ(param("u3", "k"), 1);
+  EXPECT_EQ(param("u4", "w"), 5);
+  EXPECT_EQ(param("u4", "k"), 1);
+  EXPECT_EQ(param("u5", "w"), 4);
+  EXPECT_EQ(param("u5", "k"), 7);
+}
+
 TEST(VhdlUhdmBuilder, MixedVhdlInstantiatesUdp) {
   // A Verilog UDP instantiated from VHDL: by component with positional
   // ports, and by direct entity instantiation with named ports out of order.
