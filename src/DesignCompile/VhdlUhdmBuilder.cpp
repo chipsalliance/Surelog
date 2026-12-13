@@ -15692,18 +15692,39 @@ class VhdlUhdmBuilder::Impl {
     if (!viaComponent && sv->Ports())
       for (const port* p : *sv->Ports()) formals.push_back(lower(p->VpiName()));
     if (ci->port_map_aspect()) {
-      for (auto& [formal, ae] :
-           associate(ci->port_map_aspect()->association_list(), formals)) {
-        port* p = nullptr;
+      auto portNamed = [&](const std::string& formal) -> port* {
         if (sv->Ports())
           for (port* q : *sv->Ports())
-            if (lower(q->VpiName()) == formal) p = q;
+            if (lower(q->VpiName()) == formal) return q;
+        return nullptr;
+      };
+      // Ports associated piece by piece (LRM 6.5.7.1): `d(15 downto 8) =>
+      // hi, d(7 downto 0) => lo` connects d to {hi, lo}, in the order of
+      // the port's own range, as for a VHDL entity.
+      Partials partial;
+      for (auto& [formal, ae] :
+           associate(ci->port_map_aspect()->association_list(), formals, false,
+                     &partial)) {
+        port* p = portNamed(formal);
         if (p == nullptr) {
           unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
           continue;
         }
         expr* x = buildActual(ae->actual_part(), sc);
         if (x == nullptr) continue;  // open
+        x->VpiParent(p);
+        p->High_conn(x);
+      }
+      for (const auto& [formal, els] : partial) {
+        port* p = portNamed(formal);
+        const typespec* ts =
+            (p && p->Typespec()) ? p->Typespec()->Actual_typespec() : nullptr;
+        if (p == nullptr || ts == nullptr || p->High_conn()) {
+          unsupported(els.front(), ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+          continue;
+        }
+        expr* x = partialHighConn(ts, els, sc);
+        if (x == nullptr) continue;  // reported
         x->VpiParent(p);
         p->High_conn(x);
       }
@@ -16465,7 +16486,9 @@ class VhdlUhdmBuilder::Impl {
     if (ci->port_map_aspect()) {
       for (auto& [local, ae] : associate(
                ci->port_map_aspect()->association_list(), f.ports, unknownUnit,
-               (ent || (comp && !rebound)) ? &partial : nullptr,
+               (ent || (comp && !rebound) || (unknownUnit && !m_unitMissing))
+                   ? &partial
+                   : nullptr,
                (unknownUnit || rebound) ? nullptr : &conv)) {
         if (!unknownUnit &&
             noFormal(ae, local, f.ports, false, unitDecl, nullptr))

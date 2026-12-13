@@ -833,6 +833,89 @@ end configuration;
   EXPECT_EQ(paramValue(ms, "W"), 7);
 }
 
+TEST(VhdlUhdmBuilder, IndividualAssociationOfSvPorts) {
+  // Ports of a SystemVerilog module associated piece by piece (LRM 6.5.7.1)
+  // from VHDL, by component and by direct entity instantiation: each port
+  // is connected to the concatenation of its pieces' actuals, in the order
+  // of the port's own range -- descending, ascending, or bit by bit.
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"core.sv", R"(
+module mul_sv (input logic [15:0] d, output logic [15:0] y);
+  assign y = d[15:8] * d[7:0];
+endmodule
+module asc_sv (input logic [0:3] d, output logic [0:3] y);
+  assign y = ~d;
+endmodule
+)"},
+                                                            {"top.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity top is
+  port (d : in std_logic_vector(15 downto 0);
+        y : out std_logic_vector(15 downto 0);
+        e : in std_logic_vector(3 downto 0);
+        z : out std_logic_vector(3 downto 0));
+end entity;
+architecture rtl of top is
+  component mul_sv is
+    port (d : in std_logic_vector(15 downto 0);
+          y : out std_logic_vector(15 downto 0));
+  end component;
+  signal hi, lo, yh, yl : std_logic_vector(7 downto 0);
+begin
+  hi <= d(15 downto 8);
+  lo <= d(7 downto 0);
+  u : mul_sv port map (d(7 downto 0) => lo, d(15 downto 8) => hi,
+                       y(15 downto 8) => yh, y(7 downto 0) => yl);
+  y <= yh & yl;
+  v : entity work.asc_sv port map (d(2 to 3) => e(1 downto 0),
+                                   d(0) => e(3), d(1) => e(2),
+                                   y(0 to 1) => z(3 downto 2),
+                                   y(2 to 3) => z(1 downto 0));
+end architecture;
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = nullptr;
+  for (const module_inst* m : *d.get()->TopModules())
+    if (m->VpiName() == "work@top") top = m;
+  ASSERT_NE(top, nullptr);
+  // The operands of the concatenation a port is connected to, as text.
+  auto pieces = [](const module_inst* m, std::string_view name) {
+    std::vector<std::string> out;
+    const port* p = findNamed<port>(m->Ports(), name);
+    if (p == nullptr) return out;
+    const operation* op = any_cast<const operation*>(p->High_conn());
+    if (op == nullptr || op->VpiOpType() != vpiConcatOp || !op->Operands())
+      return out;
+    for (const any* x : *op->Operands()) {
+      std::string t(x->VpiName());
+      if (const bit_select* bs = any_cast<const bit_select*>(x)) {
+        int64_t i = 0;
+        if (const constant* k = any_cast<const constant*>(bs->VpiIndex()))
+          i = std::stoll(
+              std::string(k->VpiValue().substr(k->VpiValue().find(':') + 1)));
+        t += StrCat("(", i, ")");
+      } else if (any_cast<const part_select*>(x)) {
+        t += "()";
+      }
+      out.push_back(t);
+    }
+    return out;
+  };
+  const module_inst* u = findNamed<module_inst>(top->Modules(), "u");
+  ASSERT_NE(u, nullptr);
+  EXPECT_EQ(u->VpiDefName(), "work@mul_sv");
+  EXPECT_EQ(pieces(u, "d"), (std::vector<std::string>{"hi", "lo"}));
+  EXPECT_EQ(pieces(u, "y"), (std::vector<std::string>{"yh", "yl"}));
+  const module_inst* v = findNamed<module_inst>(top->Modules(), "v");
+  ASSERT_NE(v, nullptr);
+  EXPECT_EQ(v->VpiDefName(), "work@asc_sv");
+  EXPECT_EQ(pieces(v, "d"), (std::vector<std::string>{"e(3)", "e(2)", "e()"}));
+  EXPECT_EQ(pieces(v, "y"), (std::vector<std::string>{"z()", "z()"}));
+}
+
 TEST(VhdlUhdmBuilder, SlicesAndRangeChoices) {
   // A slice of a record field and of an indexed element, and an aggregate
   // with a range choice.
