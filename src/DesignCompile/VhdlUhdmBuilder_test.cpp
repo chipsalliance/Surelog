@@ -1630,6 +1630,99 @@ end architecture;
   }
 }
 
+TEST(VhdlUhdmBuilder, BindingPortMapToSvModule) {
+  // A binding indication with a port map to a SystemVerilog module (LRM
+  // 7.3.2.2): the map associates the module's ports with the component's,
+  // which the instance associates with its actuals.  A module port given a
+  // value takes it; one left out, or open, is unconnected, and so is a
+  // component port the map does not name.  It was reported unsupported.
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"sv.sv", R"(
+module sv_mod #(parameter int W = 4)
+  (input logic [W-1:0] x, input logic [W-1:0] k, input logic en,
+   output logic [W-1:0] y, output logic [W-1:0] z);
+  assign y = en ? x + k : x;
+  assign z = ~x;
+endmodule
+)"},
+                                                            {"top.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity top is
+  port (a : in std_logic_vector(7 downto 0);
+        b, c : out std_logic_vector(7 downto 0);
+        e : out std_logic_vector(3 downto 0));
+end entity;
+architecture rtl of top is
+  component comp is
+    generic (n : integer := 8);
+    port (i : in std_logic_vector(7 downto 0);
+          o, o2 : out std_logic_vector(7 downto 0));
+  end component;
+  component comp2 is
+    port (i : in std_logic_vector(3 downto 0);
+          o : out std_logic_vector(3 downto 0));
+  end component;
+  for w : comp2 use entity work.sv_mod port map (x => i, z => o);
+begin
+  u : comp port map (i => a, o => b, o2 => c);
+  v : comp port map (a, c, open);
+  w : comp2 port map (i => a(3 downto 0), o => e);
+end architecture;
+configuration cfg of top is
+  for rtl
+    for u : comp use entity work.sv_mod generic map (W => n)
+      port map (x => i, y => o, k => x"05", en => '1', z => open);
+    end for;
+    for v : comp use entity work.sv_mod generic map (W => n)
+      port map (y => o, x => i, en => '0');
+    end for;
+  end for;
+end configuration;
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  EXPECT_TRUE(d.reports(ErrorDefinition::UHDM_UNSUPPORTED_STMT).empty());
+  const module_inst* top = nullptr;
+  for (const module_inst* m : *d.get()->TopModules())
+    if (m->VpiName() == "work@top") top = m;
+  ASSERT_NE(top, nullptr);
+  // Each port's high connection: the actual's name, its constant value, or
+  // "-" for none.  (The port map of w's binding is a configuration
+  // specification's, and with no generic map of its own.)
+  auto conns = [&](std::string_view inst) {
+    std::map<std::string, std::string> out;
+    const module_inst* m = findNamed<module_inst>(top->Modules(), inst);
+    if (m == nullptr || m->Ports() == nullptr) return out;
+    for (const port* p : *m->Ports()) {
+      const any* hc = p->High_conn();
+      std::string v = "-";
+      if (const ref_obj* r = any_cast<const ref_obj*>(hc))
+        v = std::string(r->VpiName());
+      else if (const constant* c = any_cast<const constant*>(hc))
+        v = std::string(c->VpiValue());
+      else if (hc != nullptr)
+        v = "?";
+      out[std::string(p->VpiName())] = v;
+    }
+    return out;
+  };
+  using M = std::map<std::string, std::string>;
+  EXPECT_EQ(conns("u"), (M{{"x", "a"},
+                           {"k", "BIN:00000101"},
+                           {"en", "BIN:1"},
+                           {"y", "b"},
+                           {"z", "-"}}));
+  EXPECT_EQ(
+      conns("v"),
+      (M{{"x", "a"}, {"k", "-"}, {"en", "BIN:0"}, {"y", "c"}, {"z", "-"}}));
+  EXPECT_EQ(conns("w"),
+            (M{{"x", "a"}, {"k", "-"}, {"en", "-"}, {"y", "-"}, {"z", "e"}}));
+  EXPECT_EQ(paramValue(findNamed<module_inst>(top->Modules(), "u"), "W"), 8);
+  EXPECT_EQ(paramValue(findNamed<module_inst>(top->Modules(), "v"), "W"), 8);
+  EXPECT_EQ(paramValue(findNamed<module_inst>(top->Modules(), "w"), "W"), 4);
+}
+
 TEST(VhdlUhdmBuilder, MixedExtendedIdentifiers) {
   // VHDL names SystemVerilog modules, ports and parameters by extended
   // identifiers, which designate them exactly: a mixed-case name, an

@@ -15864,7 +15864,8 @@ class VhdlUhdmBuilder::Impl {
                      const std::string& unitName,
                      VP::Component_declarationContext* comp, const Formals& f,
                      const std::string& label, VScope& sc, C* cont,
-                     VP::Generic_map_aspectContext* bindGenerics = nullptr) {
+                     VP::Generic_map_aspectContext* bindGenerics = nullptr,
+                     VP::Port_map_aspectContext* bindPorts = nullptr) {
     const bool viaComponent = comp != nullptr;
     SvRequest r;
     if (!svRequest(ci, unitName, comp, sc, r, bindGenerics)) return false;
@@ -15913,13 +15914,73 @@ class VhdlUhdmBuilder::Impl {
     std::vector<std::string> formals = f.ports;
     if (!viaComponent && sv->Ports())
       for (const port* p : *sv->Ports()) formals.push_back(lower(p->VpiName()));
+    auto portNamed = [&](const std::string& formal) -> port* {
+      if (sv->Ports())
+        for (port* q : *sv->Ports())
+          if (svNameIs(q->VpiName(), formal)) return q;
+      return nullptr;
+    };
+    // A binding's port map associates the module's ports with the
+    // component's (LRM 7.3.2.2): each module port named there takes the
+    // instance's actual of the component port it is given, or the value it
+    // is given; a module port it leaves out, or open, is unconnected, and so
+    // is a component port it does not name.
+    std::multimap<std::string, port*> boundTo;
+    if (bindPorts && viaComponent) {
+      std::vector<std::string> svFormals;
+      if (sv->Ports())
+        for (const port* p : *sv->Ports())
+          svFormals.push_back(lower(p->VpiName()));
+      Partials pieces;
+      for (auto& [formal, ae] : associate(bindPorts->association_list(),
+                                          svFormals, false, &pieces)) {
+        port* p = portNamed(formal);
+        VP::Actual_designatorContext* ad =
+            ae->actual_part() ? ae->actual_part()->actual_designator()
+                              : nullptr;
+        if (p == nullptr || ad == nullptr) {
+          unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+          continue;
+        }
+        if (ad->KW_OPEN()) continue;
+        VP::NameContext* nm =
+            (ad->expression() && ae->actual_part()->name() == nullptr)
+                ? bareName(ad->expression())
+                : nullptr;
+        const std::string local =
+            (nm && nm->name_literal() && nm->name_literal()->identifier())
+                ? idOf(nm)
+                : "";
+        if (!local.empty() &&
+            std::find(f.ports.begin(), f.ports.end(), local) != f.ports.end()) {
+          boundTo.emplace(local, p);
+        } else if (ad->expression() && ae->actual_part()->name() == nullptr &&
+                   namesNoneOf(ad->expression(), f.ports)) {
+          // A value of its own (a constant, a generic of the component).
+          if (expr* x = buildActual(ae->actual_part(), sc)) {
+            x->VpiParent(p);
+            p->High_conn(x);
+          }
+        } else {
+          unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+        }
+      }
+      for (const auto& [formal, els] : pieces)
+        unsupported(els.front(), ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+    }
+    // The module ports an association of the instance's formal `formal`
+    // connects: the port of that name, or the ones the binding gives it.
+    auto targets = [&](const std::string& formal) {
+      std::vector<port*> out;
+      if (bindPorts && viaComponent) {
+        auto [b, e] = boundTo.equal_range(formal);
+        for (auto it = b; it != e; ++it) out.push_back(it->second);
+      } else if (port* p = portNamed(formal)) {
+        out.push_back(p);
+      }
+      return out;
+    };
     if (ci->port_map_aspect()) {
-      auto portNamed = [&](const std::string& formal) -> port* {
-        if (sv->Ports())
-          for (port* q : *sv->Ports())
-            if (svNameIs(q->VpiName(), formal)) return q;
-        return nullptr;
-      };
       // Ports associated piece by piece (LRM 6.5.7.1): `d(15 downto 8) =>
       // hi, d(7 downto 0) => lo` connects d to {hi, lo}, in the order of
       // the port's own range, as for a VHDL entity.
@@ -15927,40 +15988,46 @@ class VhdlUhdmBuilder::Impl {
       for (auto& [formal, ae] :
            associate(ci->port_map_aspect()->association_list(), formals, false,
                      &partial)) {
-        port* p = portNamed(formal);
-        if (p == nullptr) {
+        const std::vector<port*> ps = targets(formal);
+        if (ps.empty() && !(bindPorts && viaComponent)) {
           unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
           continue;
         }
-        expr* x = buildActual(ae->actual_part(), sc);
-        if (x == nullptr) continue;  // open
-        x->VpiParent(p);
-        p->High_conn(x);
+        for (port* p : ps) {
+          expr* x = buildActual(ae->actual_part(), sc);
+          if (x == nullptr) break;  // open
+          x->VpiParent(p);
+          p->High_conn(x);
+        }
       }
       for (const auto& [formal, els] : partial) {
-        port* p = portNamed(formal);
-        const typespec* ts =
-            (p && p->Typespec()) ? p->Typespec()->Actual_typespec() : nullptr;
-        if (p == nullptr || ts == nullptr || p->High_conn()) {
-          unsupported(els.front(), ErrorDefinition::UHDM_UNSUPPORTED_STMT);
-          continue;
+        std::vector<port*> ps = targets(formal);
+        if (ps.empty() && !(bindPorts && viaComponent)) ps.push_back(nullptr);
+        for (port* p : ps) {
+          const typespec* ts =
+              (p && p->Typespec()) ? p->Typespec()->Actual_typespec() : nullptr;
+          if (p == nullptr || ts == nullptr || p->High_conn()) {
+            unsupported(els.front(), ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+            continue;
+          }
+          // An interface port, member by member: connected to an instance
+          // like the one SystemVerilog made for the port left unconnected.
+          const ref_obj* lc = any_cast<const ref_obj*>(p->Low_conn());
+          const interface_inst* proto =
+              lc ? any_cast<const interface_inst*>(lc->Actual_group())
+                 : nullptr;
+          expr* x = any_cast<const interface_typespec*>(ts)
+                        ? (proto ? interfaceMemberConn(sv, p, proto, label, els,
+                                                       sc, cont)
+                                 : nullptr)
+                        : partialHighConn(ts, els, sc);
+          if (x == nullptr && proto == nullptr &&
+              any_cast<const interface_typespec*>(ts))
+            unsupported(els.front(), ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+          if (x == nullptr) continue;  // reported
+          x->VpiParent(p);
+          p->High_conn(x);
         }
-        // An interface port, member by member: connected to an instance
-        // like the one SystemVerilog made for the port left unconnected.
-        const ref_obj* lc = any_cast<const ref_obj*>(p->Low_conn());
-        const interface_inst* proto =
-            lc ? any_cast<const interface_inst*>(lc->Actual_group()) : nullptr;
-        expr* x = any_cast<const interface_typespec*>(ts)
-                      ? (proto ? interfaceMemberConn(sv, p, proto, label, els,
-                                                     sc, cont)
-                               : nullptr)
-                      : partialHighConn(ts, els, sc);
-        if (x == nullptr && proto == nullptr &&
-            any_cast<const interface_typespec*>(ts))
-          unsupported(els.front(), ErrorDefinition::UHDM_UNSUPPORTED_STMT);
-        if (x == nullptr) continue;  // reported
-        x->VpiParent(p);
-        p->High_conn(x);
       }
     }
     loc(sv, ci);
@@ -16839,7 +16906,7 @@ class VhdlUhdmBuilder::Impl {
     // A binding to a SystemVerilog module: its generic map gives the
     // module's parameters (see svRequest).  (The probe has no SystemVerilog
     // design to look the module up in, and reports nothing.)
-    const bool svBound = ent == nullptr && bindGenerics && !bindPorts &&
+    const bool svBound = ent == nullptr && (bindGenerics || bindPorts) &&
                          (m_probe || svUnitExists(unitName));
     if ((bindGenerics || bindPorts) && !svBound) {
       bool ok = ent != nullptr && comp != nullptr;
@@ -16915,7 +16982,8 @@ class VhdlUhdmBuilder::Impl {
                             : Formals());
     if (m_elab && ent == nullptr &&
         instantiateSv(ci, unitName, comp, f, label, sc, cont,
-                      svBound ? bindGenerics : nullptr))
+                      svBound ? bindGenerics : nullptr,
+                      svBound ? bindPorts : nullptr))
       return;
     // A unit that is neither a VHDL entity nor a SystemVerilog module or
     // primitive: reported once, as SystemVerilog reports an undefined
