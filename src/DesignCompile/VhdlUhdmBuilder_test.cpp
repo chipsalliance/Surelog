@@ -1303,6 +1303,74 @@ endmodule
   }
 }
 
+TEST(VhdlUhdmBuilder, MixedExtendedIdentifiers) {
+  // VHDL names SystemVerilog modules, ports and parameters by extended
+  // identifiers, which designate them exactly: a mixed-case name, an
+  // escaped SV name, and VHDL reserved words.
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"sv.sv", R"(
+module AluMid #(parameter int Width = 2)
+              (input logic [1:0] OpCode, input logic [7:0] DataA,
+               output logic [7:0] Result);
+  assign Result = DataA + 8'(OpCode) + 8'(Width);
+endmodule
+module \alu.mid (input logic [1:0] bus, input logic [7:0] in,
+                 output logic [7:0] \signal );
+  assign \signal = in + 8'(bus);
+endmodule
+)"},
+                                                            {"top.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity top is
+  port (op : in std_logic_vector(1 downto 0);
+        a : in std_logic_vector(7 downto 0);
+        y, z : out std_logic_vector(7 downto 0));
+end entity;
+architecture rtl of top is
+  component \AluMid\ is
+    generic (\Width\ : integer := 2);
+    port (\OpCode\ : in std_logic_vector(1 downto 0);
+          \DataA\ : in std_logic_vector(7 downto 0);
+          \Result\ : out std_logic_vector(7 downto 0));
+  end component;
+  component \alu.mid\ is
+    port (\bus\ : in std_logic_vector(1 downto 0);
+          \in\ : in std_logic_vector(7 downto 0);
+          \signal\ : out std_logic_vector(7 downto 0));
+  end component;
+begin
+  u1 : \AluMid\ generic map (\Width\ => 5)
+                port map (\OpCode\ => op, \DataA\ => a, \Result\ => y);
+  u2 : \alu.mid\ port map (\bus\ => op, \in\ => a, \signal\ => z);
+end architecture;
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  EXPECT_TRUE(d.reports(ErrorDefinition::ELAB_NO_MODULE_DEFINITION).empty());
+  ASSERT_EQ(d.get()->TopModules()->size(), 1);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const module_inst* u1 = findNamed<module_inst>(top->Modules(), "u1");
+  ASSERT_NE(u1, nullptr);
+  EXPECT_EQ(u1->VpiDefName(), "work@AluMid");
+  EXPECT_EQ(paramValue(u1, "Width"), 5);
+  const module_inst* u2 = findNamed<module_inst>(top->Modules(), "u2");
+  ASSERT_NE(u2, nullptr);
+  EXPECT_EQ(u2->VpiDefName(), "work@alu.mid");
+  const std::map<std::string, std::string> actuals{
+      {"OpCode", "op"}, {"DataA", "a"}, {"Result", "y"},
+      {"bus", "op"},    {"in", "a"},    {"signal", "z"}};
+  for (const module_inst* u : {u1, u2}) {
+    ASSERT_NE(u->Ports(), nullptr);
+    ASSERT_EQ(u->Ports()->size(), 3);
+    for (const port* p : *u->Ports()) {
+      ASSERT_NE(p->High_conn(), nullptr) << p->VpiName();
+      EXPECT_EQ(p->High_conn()->VpiName(),
+                actuals.at(std::string(p->VpiName())));
+    }
+  }
+}
+
 TEST(VhdlUhdmBuilder, SlicesAndRangeChoices) {
   // A slice of a record field and of an indexed element, and an aggregate
   // with a range choice.

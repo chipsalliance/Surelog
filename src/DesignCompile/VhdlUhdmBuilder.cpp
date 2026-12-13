@@ -180,6 +180,31 @@ std::string idOf(antlr4::tree::ParseTree* t) {
   return lower(text);
 }
 
+// Whether `id` is an extended identifier (\Foo\).
+bool isExtendedId(std::string_view id) {
+  return id.size() >= 2 && id.front() == '\\' && id.back() == '\\';
+}
+
+// The name a VHDL identifier designates in SystemVerilog: an extended
+// identifier its characters, case kept (\\ is one backslash), a basic one
+// as it is spelled.
+std::string svNameOf(std::string_view id) {
+  if (!isExtendedId(id)) return std::string(id);
+  std::string out;
+  for (size_t k = 1; k + 1 < id.size(); k++) {
+    out.push_back(id[k]);
+    if (id[k] == '\\' && k + 2 < id.size() && id[k + 1] == '\\') k++;
+  }
+  return out;
+}
+
+// Whether the SystemVerilog name `sv` is the one the VHDL identifier `id`
+// (as idOf spells it) designates: exactly for an extended identifier,
+// without case for a basic one.
+bool svNameIs(std::string_view sv, std::string_view id) {
+  return isExtendedId(id) ? sv == svNameOf(id) : lower(sv) == id;
+}
+
 struct PackageInfo;
 struct GenericSubprogram;
 
@@ -1478,18 +1503,15 @@ class VhdlUhdmBuilder::Impl {
   }
 
   // A SystemVerilog module or user-defined primitive of the name `name`
-  // (VHDL's, so of any case) is defined.
+  // (VHDL's, so of any case) is defined.  // An extended identifier names it
+  // exactly.
   bool svUnitExists(const std::string& name) const {
     if (m_design == nullptr) return false;
     auto named = [&name](std::string_view def) {
       if (const size_t at = def.find('@'); at != std::string_view::npos)
         def.remove_prefix(at + 1);  // the library
       if (def.find("::") != std::string_view::npos) return false;
-      return def.size() == name.size() &&
-             std::equal(def.begin(), def.end(), name.begin(),
-                        [](unsigned char a, unsigned char b) {
-                          return std::tolower(a) == std::tolower(b);
-                        });
+      return svNameIs(def, name);
     };
     if (const VectorOfmodule_inst* v = m_design->AllModules())
       for (const module_inst* m : *v)
@@ -1510,7 +1532,7 @@ class VhdlUhdmBuilder::Impl {
       std::string_view def = m->VpiDefName();
       if (const size_t at = def.find('@'); at != std::string_view::npos)
         def.remove_prefix(at + 1);
-      if (def.find("::") == std::string_view::npos && lower(def) == name)
+      if (def.find("::") == std::string_view::npos && svNameIs(def, name))
         return m;
     }
     return nullptr;
@@ -15803,7 +15825,7 @@ class VhdlUhdmBuilder::Impl {
       auto portNamed = [&](const std::string& formal) -> port* {
         if (sv->Ports())
           for (port* q : *sv->Ports())
-            if (lower(q->VpiName()) == formal) return q;
+            if (svNameIs(q->VpiName(), formal)) return q;
         return nullptr;
       };
       // Ports associated piece by piece (LRM 6.5.7.1): `d(15 downto 8) =>
@@ -17300,12 +17322,13 @@ class VhdlUhdmBuilder::Impl {
     // interface port is associated member by member: the instance of the
     // interface and the members' assignments, by name.
     if (!m_elab && unknownUnit && !m_unitMissing && !partial.empty())
-      if (const module_inst* def = svDefinition(lower(unitName)))
+      if (const module_inst* def =
+              svDefinition(isExtendedId(unitName) ? unitName : lower(unitName)))
         for (auto it = partial.begin(); it != partial.end();) {
           const port* p = nullptr;
           if (def->Ports())
             for (const port* q : *def->Ports())
-              if (lower(q->VpiName()) == it->first) p = q;
+              if (svNameIs(q->VpiName(), it->first)) p = q;
           if (p == nullptr || interfaceOfPort(p) == nullptr) {
             ++it;
             continue;
@@ -20474,7 +20497,12 @@ std::string VhdlUhdmBuilder::svBindSource(
   for (const SvRequest& r : requests) {
     const std::string inst = StrCat("u", n++);
     instances.emplace(r.key(), inst);
-    StrAppend(&src, "  ", r.module);
+    // An extended identifier names a SystemVerilog name exactly, which an
+    // escaped identifier spells whatever its characters.
+    auto svId = [](const std::string& id) {
+      return isExtendedId(id) ? StrCat("\\", svNameOf(id), " ") : id;
+    };
+    StrAppend(&src, "  ", svId(r.module));
     if (!r.params.empty()) {
       src += " #(";
       for (size_t i = 0; i < r.params.size(); i++) {
@@ -20483,7 +20511,7 @@ std::string VhdlUhdmBuilder::svBindSource(
         if (formal.empty())
           src += value;
         else
-          StrAppend(&src, ".", formal, "(", value, ")");
+          StrAppend(&src, ".", svId(formal), "(", value, ")");
       }
       src += ")";
     }
