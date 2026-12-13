@@ -1175,6 +1175,49 @@ class VhdlUhdmBuilder::Impl {
     return out;
   }
 
+  // A defparam's value as the actual of a generic.
+  bool genericOfValue(const SvDefparam& d, GenericActual& ga) {
+    const std::string_view v = d.value;
+    const size_t colon = v.find(':');
+    if (colon == std::string_view::npos) return false;
+    const std::string_view kind = v.substr(0, colon);
+    int type = 0;
+    if (kind == "INT")
+      type = vpiIntConst;
+    else if (kind == "UINT")
+      type = vpiUIntConst;
+    else if (kind == "DEC")
+      type = vpiDecConst;
+    else if (kind == "REAL")
+      type = vpiRealConst;
+    else if (kind == "BIN")
+      type = vpiBinaryConst;
+    else if (kind == "HEX")
+      type = vpiHexConst;
+    else if (kind == "OCT")
+      type = vpiOctConst;
+    else if (kind == "STRING")
+      type = vpiStringConst;
+    else
+      return false;
+    constant* k = s.MakeConstant();
+    k->VpiValue(d.value);
+    k->VpiDecompile(std::string(v.substr(colon + 1)));
+    k->VpiConstType(type);
+    k->VpiSize(d.size);
+    k->VpiFile(d.file);
+    k->VpiLineNo(d.line);
+    k->VpiColumnNo(d.column);
+    ga.ex = k;
+    if (type == vpiStringConst) {
+      ga.hasStr = true;
+      ga.str = std::string(v.substr(colon + 1));
+    } else if (type != vpiRealConst && constValue(k, ga.value)) {
+      ga.hasValue = true;
+    }
+    return true;
+  }
+
   // A defparam no instance took names nothing.
   void reportUnusedDefparams() {
     if (m_probe) return;
@@ -19189,6 +19232,27 @@ class VhdlUhdmBuilder::Impl {
                            const std::map<std::string, GenericActual>* actuals,
                            const std::string& name,
                            const std::string& fullName) {
+    // A defparam onto a generic of the instance overrides its actual.
+    std::map<std::string, GenericActual> overridden;
+    if (m_elab && !m_svDefparams.empty()) {
+      std::vector<std::pair<std::string, SvDefparamUse*>> dps =
+          defparamsOf(fullName);
+      if (!dps.empty()) {
+        if (actuals) overridden = *actuals;
+        const Formals f = formalsOf(e.ctx->generic_clause(), nullptr);
+        for (auto& [name, dp] : dps) {
+          const std::string generic = lower(name);
+          GenericActual ga;
+          if (std::find(f.generics.begin(), f.generics.end(), generic) ==
+                  f.generics.end() ||
+              !genericOfValue(dp->d, ga))
+            continue;
+          dp->used = true;
+          overridden[generic] = ga;
+        }
+        actuals = &overridden;
+      }
+    }
     const VConfig* const config = m_instConfig;
     m_instConfig = nullptr;
     const std::string savedFile = m_file;

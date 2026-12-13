@@ -1127,8 +1127,9 @@ endmodule
 TEST(VhdlUhdmBuilder, MixedDefparamThroughVhdl) {
   // SystemVerilog defparams that name an object at or below a VHDL
   // instance: the parameter of an SV module under a VHDL level (in a
-  // for-generate iteration too, spelled g[1]), next to an instance of the
-  // same module SystemVerilog makes itself.
+  // for-generate iteration too, spelled g[2]), next to an instance of the
+  // same module SystemVerilog makes itself, and the generic of a VHDL
+  // entity, directly and one SystemVerilog level down.
   VhdlDesign d(
       std::vector<std::pair<std::string, std::string_view>>{{"leaf.sv", R"(
 module lf_sv #(parameter int W = 4) (input logic [7:0] a,
@@ -1183,6 +1184,8 @@ module top (input logic [7:0] a, output logic [7:0] y, w, k1, k2,
   kmid u_m (.a(a), .y(k2));
   defparam u_v.u_s.W = 6;
   defparam u_v.g[1].u_g.W = 9;
+  defparam u_k.K = 5;
+  defparam u_m.u_k.K = 3;
 endmodule
 )"}});
   ASSERT_NE(d.get(), nullptr);
@@ -1202,6 +1205,10 @@ endmodule
     EXPECT_EQ(paramValue(gs->Modules()->at(0), "W"), i == 1 ? 9 : 4)
         << gs->VpiFullName();
   }
+  EXPECT_EQ(paramValue(findNamed<module_inst>(top->Modules(), "u_k"), "k"), 5);
+  const module_inst* m = findNamed<module_inst>(top->Modules(), "u_m");
+  ASSERT_NE(m, nullptr);
+  EXPECT_EQ(paramValue(findNamed<module_inst>(m->Modules(), "u_k"), "k"), 3);
 }
 
 TEST(VhdlUhdmBuilder, MixedDefparamNamingNothingInVhdl) {
