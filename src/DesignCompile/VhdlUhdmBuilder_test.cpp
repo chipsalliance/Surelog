@@ -14191,4 +14191,98 @@ end architecture;
   EXPECT_EQ(top->Cont_assigns()->size(), 1);
 }
 
+TEST(VhdlUhdmBuilder, CharacterLiteralOfCharacterType) {
+  // A character literal has the type its context requires (LRM 9.3.2):
+  // where that is CHARACTER, '0' is the character, code 48 on 8 bits, not
+  // the std_ulogic value; where it is std_ulogic it stays one bit.
+  VhdlDesign d({R"(library ieee;
+use ieee.std_logic_1164.all;
+entity t is
+  port (x : in character; s : out std_logic; o : out integer;
+        b : out boolean);
+end entity;
+architecture rtl of t is
+  constant k : character := 'W';
+  function f return character is
+    variable c : character;
+  begin
+    c := '0';
+    if c = '1' then
+      return 'Z';
+    end if;
+    return c;
+  end function;
+  function g (c : character) return integer is
+  begin
+    return character'pos(c);
+  end function;
+  signal y : character;
+  signal u : std_ulogic;
+  constant s1 : string(1 to 3) := "a" & 'H' & 'b';
+  constant s2 : string(1 to 3) := ('x', '0', 'y');
+  constant v : std_ulogic_vector(1 to 2) := ('Z', 'W');
+begin
+  process (x)
+  begin
+    s <= '1';
+    b <= x = 'X';
+    case x is
+      when 'U' => o <= g('L');
+      when others => o <= character'pos(f) + character'pos(k);
+    end case;
+  end process;
+  y <= 'H';
+  u <= '-';
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  // Every constant written as a character literal, by its spelling.
+  struct Chars : public UhdmListener {
+    std::map<std::string, std::set<std::string>> values;
+    void enterConstant(const constant* c) override {
+      const std::string_view text = c->VpiDecompile();
+      if (text.size() == 3 && text.front() == '\'')
+        values[std::string(text)].insert(
+            StrCat(c->VpiValue(), "/", c->VpiSize()));
+    }
+  } chars;
+  chars.listenAny(d.get());
+  const std::map<std::string, std::string> want{
+      // character: a constant's value, a variable assignment, a comparison
+      // with a character, a return of a function returning character, a
+      // case choice on a character, an actual of a character formal, a
+      // concurrent assignment to a character signal.
+      {"'0'", "UINT:48/8"},
+      {"'1'", ""},  // both: '1' compared with c, and s <= '1'
+      {"'Z'", ""},  // both: returned as a character, an element of v
+      {"'X'", "UINT:88/8"},
+      {"'U'", "UINT:85/8"},
+      {"'L'", "UINT:76/8"},
+      {"'H'", "UINT:72/8"},   // also an operand of a string concatenation
+      {"'x'", "UINT:120/8"},  // an element of a string aggregate
+      // std_ulogic: one bit, also as an element of a std_ulogic_vector.
+      {"'-'", "BIN:x/1"},
+      {"'W'", ""},  // both: the character k and an element of v
+  };
+  for (const auto& [text, value] : want) {
+    SCOPED_TRACE(text);
+    auto it = chars.values.find(text);
+    ASSERT_NE(it, chars.values.end());
+    if (text == "'Z'") {
+      EXPECT_EQ(it->second, (std::set<std::string>{"BIN:z/1", "UINT:90/8"}));
+      continue;
+    }
+    if (text == "'W'") {
+      EXPECT_EQ(it->second, (std::set<std::string>{"BIN:x/1", "UINT:87/8"}));
+      continue;
+    }
+    if (text == "'1'") {
+      EXPECT_EQ(it->second, (std::set<std::string>{"BIN:1/1", "UINT:49/8"}));
+      continue;
+    }
+    EXPECT_EQ(it->second, std::set<std::string>{value});
+  }
+}
+
 }  // namespace SURELOG

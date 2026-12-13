@@ -1478,6 +1478,63 @@ class VhdlUhdmBuilder::Impl {
                      vpiUIntConst, text, c);
   }
 
+  // `x` where the context requires a value of type family `family` (LRM
+  // 9.3.2: the type of a literal is that of its context).  charLiteral()
+  // reads '0' as the std_ulogic value BIN:0; where a CHARACTER is required
+  // the literal is that character, UINT:48 on 8 bits as any other, and so
+  // is one where a STRING is: an operand of its concatenations, an element
+  // of its aggregates.  Through the arms of a conditional value; anything
+  // else is left as it is, and so is every literal where the type is
+  // another or not known here.  (A string literal of std_ulogic values,
+  // "01", stays bits: a generic's actual is not typed here, and its
+  // default and its comparisons must keep reading as it does.)
+  expr* asContextType(expr* x, const std::string& family) {
+    if (x == nullptr || (family != "character" && family != "string")) return x;
+    if (constant* k = any_cast<constant*>(x)) {
+      const std::string_view d = k->VpiDecompile();
+      if (k->VpiConstType() != vpiBinaryConst || d.size() < 2 ||
+          d.front() != d.back())
+        return x;
+      if (d.front() == '\'' && d.size() == 3 && k->VpiSize() == 1) {
+        k->VpiValue("UINT:" + std::to_string((unsigned char)d[1]));
+        k->VpiSize(8);
+        k->VpiConstType(vpiUIntConst);
+      }
+      return x;
+    }
+    operation* op = any_cast<operation*>(x);
+    if (op == nullptr || op->Operands() == nullptr) return x;
+    VectorOfany& xs = *op->Operands();
+    switch (op->VpiOpType()) {
+      case vpiConditionOp:
+        if (xs.size() == 3) {
+          asContextType(any_cast<expr*>(xs[1]), family);
+          asContextType(any_cast<expr*>(xs[2]), family);
+        }
+        break;
+      case vpiConcatOp:
+        if (family == "string")
+          for (any* o : xs) asContextType(any_cast<expr*>(o), family);
+        break;
+      case vpiMultiConcatOp:  // (others => c): {n{c}}
+        if (family == "string" && xs.size() == 2)
+          asContextType(any_cast<expr*>(xs[1]), family);
+        break;
+      case vpiAssignmentPatternOp:
+        if (family == "string")
+          for (any* o : xs) {
+            if (tagged_pattern* tp = any_cast<tagged_pattern*>(o))
+              asContextType(any_cast<expr*>(tp->Pattern()), "character");
+            else
+              asContextType(any_cast<expr*>(o), "character");
+          }
+        break;
+      default:
+        break;
+    }
+    return x;
+  }
+
   expr* stringLiteral(const std::string& text, Ctx* c) {
     // "0101": a bit string when every character is a std_ulogic value.
     const std::string body = text.substr(1, text.size() - 2);
@@ -3677,6 +3734,12 @@ class VhdlUhdmBuilder::Impl {
   // "and" [bit, bit return bit]`, LRM 6.6.3), which makes it that operation.
   expr* applyOperator(const std::string& symbol, int type, expr* a, expr* b,
                       Ctx* c, VScope& sc) {
+    if (b && (type == vpiEqOp || type == vpiNeqOp || type == vpiLtOp ||
+              type == vpiLeOp || type == vpiGtOp || type == vpiGeOp)) {
+      // c = '1': a character literal compared with a character is one.
+      asContextType(a, exprFamily(b));
+      asContextType(b, exprFamily(a));
+    }
     if (m_operatorAliases.count(symbol) != 0) {
       const size_t arity = b ? 2 : 1;
       for (const std::vector<Sym>* set : sc.findVisible(symbol))
@@ -7700,7 +7763,7 @@ class VhdlUhdmBuilder::Impl {
     m_wanted = {x->getStart(), x->getStop(), family};
     expr* r = buildExpr(x, sc);
     m_wanted = saved;
-    return r;
+    return asContextType(r, family);
   }
 
   // The result type family required of the call written `c`, else "".
@@ -8245,6 +8308,11 @@ class VhdlUhdmBuilder::Impl {
     for (size_t k = 0; k < byPos.size() && p < positional.size(); k++)
       if (byPos[k] == nullptr) byPos[k] = positional[p++];
     for (; p < positional.size(); p++) byPos.push_back(positional[p]);
+    // An actual is a value of its formal's type: a character literal bound
+    // to a character formal is a character.
+    if (callee && callee->formalTypes.size() == formalNames.size())
+      for (size_t k = 0; k < formalNames.size() && k < byPos.size(); k++)
+        asContextType(byPos[k], family(callee->formalTypes[k]));
     for (expr* x : byPos)
       if (x) args->push_back(x);
     return args;
@@ -10312,7 +10380,7 @@ class VhdlUhdmBuilder::Impl {
           sy.initScope = &sc;
           sy.cell = computed;
         }
-        rhs = buildConditionalExpr(init, sc);
+        rhs = asContextType(buildConditionalExpr(init, sc), tsFamily(ts));
       }
     } else {
       rhs = value;
@@ -11293,7 +11361,8 @@ class VhdlUhdmBuilder::Impl {
             sy.init = init->expression(0);
             sy.initScope = &sc;
           }
-          rhs = buildConditionalExpr(init, sc);
+          rhs = asContextType(buildConditionalExpr(init, sc),
+                              tsFamily(typeOf(p->Typespec())));
         }
         if (rhs) {
           rhs->VpiParent(pa);
@@ -11319,7 +11388,7 @@ class VhdlUhdmBuilder::Impl {
       } else if (variable) {
         variables* v = makeVar(name, ts, id, sc);
         if (init) {
-          expr* x = buildConditionalExpr(init, sc);
+          expr* x = asContextType(buildConditionalExpr(init, sc), tsFamily(ts));
           x->VpiParent(v);
           v->Expr(x);
         }
@@ -12168,6 +12237,7 @@ class VhdlUhdmBuilder::Impl {
   }
 
   assignment* assign(expr* lhs, expr* rhs, bool blocking, Ctx* c) {
+    if (lhs && rhs) asContextType(rhs, exprFamily(lhs));
     assignment* a = loc(s.MakeAssignment(), c);
     a->VpiOpType(vpiAssignmentOp);
     a->VpiBlocking(blocking);
@@ -12363,10 +12433,26 @@ class VhdlUhdmBuilder::Impl {
     sel->VpiParent(cs);
     cs->VpiCondition(sel);
     VectorOfcase_item* cis = s.MakeCase_itemVec();
+    // The choices are values of the selector's type: on a character, a
+    // character literal is a character (through the bounds of a range).
+    const std::string selFamily = exprFamily(sel);
+    std::function<void(any*)> choiceType = [&](any* x) {
+      operation* op = any_cast<operation*>(x);
+      if (op &&
+          (op->VpiOpType() == vpiInsideOp || op->VpiOpType() == vpiListOp) &&
+          op->Operands()) {
+        for (any* o : *op->Operands()) choiceType(o);
+        return;
+      }
+      asContextType(any_cast<expr*>(x), selFamily);
+    };
     for (const auto& [chs, body] : items) {
       case_item* ci = loc(s.MakeCase_item(), chs);
       VectorOfany* xs = buildChoices(chs, sc);
-      for (any* x : *xs) x->VpiParent(ci);
+      for (any* x : *xs) {
+        x->VpiParent(ci);
+        choiceType(x);
+      }
       if (!xs->empty()) ci->VpiExprs(xs);
       body->VpiParent(ci);
       ci->Stmt(body);
@@ -12973,6 +13059,7 @@ class VhdlUhdmBuilder::Impl {
   }
   template <class C>
   void addContAssign(C* c, cont_assign* ca) {
+    if (ca->Lhs() && ca->Rhs()) asContextType(ca->Rhs(), exprFamily(ca->Lhs()));
     ca->VpiParent(c);
     if (c->Cont_assigns() == nullptr) c->Cont_assigns(s.MakeCont_assignVec());
     c->Cont_assigns()->push_back(ca);
