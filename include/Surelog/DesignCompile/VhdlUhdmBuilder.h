@@ -127,6 +127,34 @@ class VhdlUhdmBuilder final {
   // Applied by build(); one no instance takes is reported.
   void setSvDefparams(std::vector<SvDefparam> defparams);
 
+  // A SystemVerilog bind directive whose target is a VHDL entity:
+  // `bind <target> <module> #(<params>) <name> (<ports>);`.  The bound
+  // instance is added to every elaborated instance of the entity, its
+  // connections resolved in the entity's scope.  Questa-style.
+  struct SvBind {
+    std::string target;  // the entity, as written
+    std::string module;  // the bound SystemVerilog module
+    std::string name;    // its instance name
+    // (formal, SystemVerilog literal), as in SvRequest.
+    std::vector<std::pair<std::string, std::string>> params;
+    // (formal, actual name): an empty formal is positional, "*" stands for
+    // `.*`, an empty actual leaves the port open.
+    std::vector<std::pair<std::string, std::string>> ports;
+    // A connection that is not a name, which is not supported.
+    bool unsupportedPort = false;
+    std::string file;  // where the bind is
+    uint32_t line = 0;
+    uint16_t column = 0;
+    uint32_t endLine = 0;
+    uint16_t endColumn = 0;
+  };
+  void setSvBinds(std::vector<SvBind> binds);
+
+  // A value as UHDM spells it (UINT:6, STRING:abc, ...) as a SystemVerilog
+  // literal of `size` bits; false when it has no such spelling.
+  static bool svLiteralOf(std::string_view value, int64_t size,
+                          std::string& out);
+
   // The requests build() made, in order, whether the generated source had an
   // instance for each or not.  A probe sees no SystemVerilog, so the generics
   // SystemVerilog gives a VHDL instance are not its own: a compilation of the

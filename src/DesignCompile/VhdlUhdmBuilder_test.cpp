@@ -1239,6 +1239,70 @@ endmodule
             std::vector<std::string>{"work@top.u_k.J"});
 }
 
+TEST(VhdlUhdmBuilder, MixedBindOntoVhdl) {
+  // A SystemVerilog bind onto a VHDL entity: the checker is added to every
+  // instance of the entity, at any depth, with its parameter value and its
+  // ports connected in the entity's scope -- to a port, to an internal
+  // signal, and by .*.
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"vleaf.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity vleaf is
+  port (a : in std_logic_vector(7 downto 0);
+        y : out std_logic_vector(7 downto 0));
+end entity;
+architecture rtl of vleaf is
+  signal t : std_logic_vector(7 downto 0);
+begin
+  t <= not a;
+  y <= t;
+end architecture;
+)"},
+                                                            {"top.sv", R"(
+module t_chk #(parameter int N = 1) (input logic [7:0] a, t, y);
+  always_comb assert (t == ~a);
+endmodule
+bind vleaf t_chk #(.N(3)) chk (.a(a), .t(t), .*);
+module smid (input logic [7:0] a, output logic [7:0] y);
+  vleaf u_l (.a(a), .y(y));
+endmodule
+module top (input logic [7:0] a, output logic [7:0] y, z);
+  vleaf u_v (.a(a), .y(y));
+  smid u_m (.a(a), .y(z));
+endmodule
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  EXPECT_EQ(top->VpiName(), "work@top");
+  const module_inst* m = findNamed<module_inst>(top->Modules(), "u_m");
+  ASSERT_NE(m, nullptr);
+  for (const module_inst* v : {findNamed<module_inst>(top->Modules(), "u_v"),
+                               findNamed<module_inst>(m->Modules(), "u_l")}) {
+    ASSERT_NE(v, nullptr);
+    EXPECT_EQ(v->VpiLanguage(), vpiVhdlLanguage);
+    const module_inst* chk = findNamed<module_inst>(v->Modules(), "chk");
+    ASSERT_NE(chk, nullptr) << v->VpiFullName();
+    EXPECT_EQ(chk->VpiDefName(), "work@t_chk");
+    EXPECT_EQ(chk->VpiFullName(), StrCat(v->VpiFullName(), ".chk"));
+    EXPECT_EQ(chk->VpiParent(), v);
+    EXPECT_EQ(paramValue(chk, "N"), 3);
+    ASSERT_NE(chk->Ports(), nullptr);
+    ASSERT_EQ(chk->Ports()->size(), 3);
+    for (const port* p : *chk->Ports()) {
+      const ref_obj* hc = any_cast<const ref_obj*>(p->High_conn());
+      ASSERT_NE(hc, nullptr) << p->VpiName();
+      ASSERT_NE(hc->Actual_group(), nullptr) << p->VpiName();
+      // The object of the entity's instance: a port, or the signal t.
+      EXPECT_EQ(hc->Actual_group()->VpiName(), p->VpiName());
+      EXPECT_EQ(any_cast<const nets*>(hc->Actual_group())->VpiFullName(),
+                StrCat(v->VpiFullName(), ".", p->VpiName()));
+    }
+  }
+}
+
 TEST(VhdlUhdmBuilder, SlicesAndRangeChoices) {
   // A slice of a record field and of an indexed element, and an aggregate
   // with a range choice.
