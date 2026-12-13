@@ -15898,6 +15898,12 @@ class VhdlUhdmBuilder::Impl {
     // An undefined module is elaborated as work@<parent>::<name>.
     if (sv == nullptr || sv->VpiDefName().find("::") != std::string::npos)
       return false;
+    // SystemVerilog found the module without case (the generated source
+    // cannot spell an extended identifier apart from a basic one): an
+    // extended identifier designates only the module of exactly its name.
+    if (std::string_view def = sv->VpiDefName();
+        !svNameIs(def.substr(def.find('@') + 1), unitName))
+      return false;
     const std::string fullName = sc.fullName + "." + label;
     moveSvModule(sv, pos, label, fullName);
     sv->VhpiCompInstKindP(viaComponent ? vhpiComp : vhpiDirect);

@@ -1578,6 +1578,58 @@ endmodule
   EXPECT_EQ(objectOf(conn("c")), "c");
 }
 
+TEST(VhdlUhdmBuilder, DirectInstanceOfSvModuleByExtendedId) {
+  // `entity work.\AluMid\` designates the SystemVerilog module of exactly
+  // that name, as the component form does: never another module of the
+  // same name in another case, which SystemVerilog elaboration found for
+  // the request without case.
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"sv.sv", R"(
+module AluMid #(parameter int W = 4) (input logic [W-1:0] a,
+                                      output logic [W-1:0] y);
+  assign y = ~a;
+endmodule
+module alumid (input logic [5:0] a, output logic [5:0] y);
+  assign y = a;
+endmodule
+)"},
+                                                            {"top.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity top is
+  port (a : in std_logic_vector(5 downto 0);
+        y1, y2, y3 : out std_logic_vector(5 downto 0));
+end entity;
+architecture rtl of top is
+begin
+  u1 : entity work.\AluMid\ generic map (W => 6) port map (a => a, y => y1);
+  u2 : entity work.\alumid\ port map (a => a, y => y2);
+  u3 : entity work.\ALUMID\ port map (a => a, y => y3);
+end architecture;
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.reports(ErrorDefinition::ELAB_NO_MODULE_DEFINITION),
+            std::vector<std::string>{"work.\\ALUMID\\"});
+  const module_inst* top = nullptr;
+  for (const module_inst* m : *d.get()->TopModules())
+    if (m->VpiName() == "work@top") top = m;
+  ASSERT_NE(top, nullptr);
+  const module_inst* u1 = findNamed<module_inst>(top->Modules(), "u1");
+  ASSERT_NE(u1, nullptr);
+  EXPECT_EQ(u1->VpiDefName(), "work@AluMid");
+  EXPECT_EQ(paramValue(u1, "W"), 6);
+  ASSERT_NE(u1->Ports(), nullptr);
+  EXPECT_EQ(u1->Ports()->size(), 2);
+  const module_inst* u2 = findNamed<module_inst>(top->Modules(), "u2");
+  ASSERT_NE(u2, nullptr);
+  EXPECT_EQ(u2->VpiDefName(), "work@alumid");
+  const module_inst* u3 = findNamed<module_inst>(top->Modules(), "u3");
+  if (u3 != nullptr) {
+    EXPECT_NE(u3->VpiDefName(), "work@AluMid");
+    EXPECT_NE(u3->VpiDefName(), "work@alumid");
+  }
+}
+
 TEST(VhdlUhdmBuilder, MixedExtendedIdentifiers) {
   // VHDL names SystemVerilog modules, ports and parameters by extended
   // identifiers, which designate them exactly: a mixed-case name, an
