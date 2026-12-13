@@ -40,6 +40,7 @@
 #define SURELOG_VHDLUHDMBUILDER_H
 #pragma once
 
+#include <cstdint>
 #include <filesystem>
 #include <map>
 #include <string>
@@ -109,6 +110,22 @@ class VhdlUhdmBuilder final {
 
   // The instances svBindSource() named, for build() to bind.
   void setSvInstances(const std::multimap<std::string, std::string>* instances);
+
+  // A SystemVerilog defparam that names an object at or below a VHDL
+  // instance (Design::collectExternalDefParams): the parameter of a
+  // SystemVerilog module VHDL instantiates, or a generic of a VHDL entity.
+  // Not standard -- Questa refuses a defparam across the boundary -- but
+  // applied as Quartus does.
+  struct SvDefparam {
+    std::string path;   // as SystemVerilog spells it: work@top.u_v.g[2].u_s.W
+    std::string value;  // as UHDM spells a value: UINT:6, STRING:abc, ...
+    int32_t size = 0;
+    std::string file;  // where the defparam is
+    uint32_t line = 0;
+    uint16_t column = 0;
+  };
+  // Applied by build(); one no instance takes is reported.
+  void setSvDefparams(std::vector<SvDefparam> defparams);
 
   // The requests build() made, in order, whether the generated source had an
   // instance for each or not.  A probe sees no SystemVerilog, so the generics

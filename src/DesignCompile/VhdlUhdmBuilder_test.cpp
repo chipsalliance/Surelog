@@ -1124,6 +1124,114 @@ endmodule
   EXPECT_EQ(op->Gen_scope_arrays()->at(0)->VpiName(), "g_sub");
 }
 
+TEST(VhdlUhdmBuilder, MixedDefparamThroughVhdl) {
+  // SystemVerilog defparams that name an object at or below a VHDL
+  // instance: the parameter of an SV module under a VHDL level (in a
+  // for-generate iteration too, spelled g[1]), next to an instance of the
+  // same module SystemVerilog makes itself.
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"leaf.sv", R"(
+module lf_sv #(parameter int W = 4) (input logic [7:0] a,
+                                     output logic [7:0] y);
+  assign y = a + 8'(W);
+endmodule
+)"},
+                                                            {"vmid.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity vmid is
+  port (a : in std_logic_vector(7 downto 0);
+        y : out std_logic_vector(7 downto 0);
+        b : in std_logic_vector(15 downto 0);
+        z : out std_logic_vector(15 downto 0));
+end entity;
+architecture rtl of vmid is
+  component lf_sv is
+    port (a : in std_logic_vector(7 downto 0);
+          y : out std_logic_vector(7 downto 0));
+  end component;
+begin
+  u_s : lf_sv port map (a => a, y => y);
+  g : for i in 0 to 1 generate
+    u_g : lf_sv port map (a => b(8*i + 7 downto 8*i),
+                          y => z(8*i + 7 downto 8*i));
+  end generate;
+end architecture;
+)"},
+                                                            {"kmul.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity kmul is
+  generic (K : natural := 1);
+  port (a : in std_logic_vector(7 downto 0);
+        y : out std_logic_vector(7 downto 0));
+end entity;
+architecture rtl of kmul is
+begin
+  y <= a when K = 1 else not a;
+end architecture;
+)"},
+                                                            {"top.sv", R"(
+module kmid (input logic [7:0] a, output logic [7:0] y);
+  kmul u_k (.a(a), .y(y));
+endmodule
+module top (input logic [7:0] a, output logic [7:0] y, w, k1, k2,
+            input logic [15:0] b, output logic [15:0] z);
+  lf_sv u_s (.a(a), .y(w));
+  vmid u_v (.a(a), .y(y), .b(b), .z(z));
+  kmul u_k (.a(a), .y(k1));
+  kmid u_m (.a(a), .y(k2));
+  defparam u_v.u_s.W = 6;
+  defparam u_v.g[1].u_g.W = 9;
+endmodule
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  EXPECT_TRUE(d.reports(ErrorDefinition::ELAB_UNMATCHED_DEFPARAM).empty());
+  ASSERT_EQ(d.get()->TopModules()->size(), 1);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  EXPECT_EQ(paramValue(findNamed<module_inst>(top->Modules(), "u_s"), "W"), 4);
+  const module_inst* v = findNamed<module_inst>(top->Modules(), "u_v");
+  ASSERT_NE(v, nullptr);
+  EXPECT_EQ(paramValue(findNamed<module_inst>(v->Modules(), "u_s"), "W"), 6);
+  ASSERT_NE(v->Gen_scope_arrays(), nullptr);
+  ASSERT_EQ(v->Gen_scope_arrays()->size(), 2);
+  for (int i = 0; i < 2; i++) {
+    const gen_scope* gs = v->Gen_scope_arrays()->at(i)->Gen_scopes()->at(0);
+    ASSERT_NE(gs->Modules(), nullptr);
+    EXPECT_EQ(paramValue(gs->Modules()->at(0), "W"), i == 1 ? 9 : 4)
+        << gs->VpiFullName();
+  }
+}
+
+TEST(VhdlUhdmBuilder, MixedDefparamNamingNothingInVhdl) {
+  // A defparam into a VHDL instance that names no parameter there.
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"kmul.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity kmul is
+  generic (K : natural := 1);
+  port (a : in std_logic_vector(7 downto 0);
+        y : out std_logic_vector(7 downto 0));
+end entity;
+architecture rtl of kmul is
+begin
+  y <= a when K = 1 else not a;
+end architecture;
+)"},
+                                                            {"top.sv", R"(
+module top (input logic [7:0] a, output logic [7:0] y);
+  kmul u_k (.a(a), .y(y));
+  defparam u_k.J = 5;
+endmodule
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  EXPECT_EQ(d.reports(ErrorDefinition::ELAB_UNMATCHED_DEFPARAM),
+            std::vector<std::string>{"work@top.u_k.J"});
+}
+
 TEST(VhdlUhdmBuilder, SlicesAndRangeChoices) {
   // A slice of a record field and of an indexed element, and an aggregate
   // with a range choice.

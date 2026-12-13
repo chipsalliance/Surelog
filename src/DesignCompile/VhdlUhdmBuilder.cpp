@@ -1150,6 +1150,44 @@ class VhdlUhdmBuilder::Impl {
   // order of m_svInstances; filled the first time a key is asked for.
   std::unordered_map<std::string, std::deque<const std::string*>> m_svFree;
   module_inst* m_svBind = nullptr;
+  struct SvDefparamUse {
+    SvDefparam d;
+    std::string lowerPath;
+    bool used = false;
+  };
+  std::vector<SvDefparamUse> m_svDefparams;
+
+  // The defparams naming a parameter or generic of the instance `fullName`:
+  // the name as the defparam spells it.  Instance names compare as VHDL
+  // compares them, without case.
+  std::vector<std::pair<std::string, SvDefparamUse*>> defparamsOf(
+      std::string_view fullName) {
+    std::vector<std::pair<std::string, SvDefparamUse*>> out;
+    if (m_svDefparams.empty() || m_probe) return out;
+    const std::string prefix = lower(fullName) + ".";
+    for (SvDefparamUse& dp : m_svDefparams) {
+      if (dp.lowerPath.rfind(prefix, 0) != 0) continue;
+      std::string_view rest = std::string_view(dp.d.path).substr(prefix.size());
+      if (rest.empty() || rest.find_first_of(".[") != std::string_view::npos)
+        continue;
+      out.emplace_back(std::string(rest), &dp);
+    }
+    return out;
+  }
+
+  // A defparam no instance took names nothing.
+  void reportUnusedDefparams() {
+    if (m_probe) return;
+    for (const SvDefparamUse& dp : m_svDefparams) {
+      if (dp.used) continue;
+      const PathId fileId =
+          FileSystem::getInstance()->toPathId(dp.d.file, m_symbols);
+      Location l(fileId, dp.d.line, dp.d.column,
+                 m_symbols->registerSymbol(dp.d.path));
+      Error err(ErrorDefinition::ELAB_UNMATCHED_DEFPARAM, l);
+      m_errors->addError(err);
+    }
+  }
   // Where the objects of a vector of kSvBindModule are, by name: a design
   // with thousands of instances would otherwise scan the vector once per
   // instance.  The last one of a name is the one a scan from the front
@@ -15505,7 +15543,11 @@ class VhdlUhdmBuilder::Impl {
   static bool svLiteral(const any* e, std::string& out) {
     const constant* k = any_cast<const constant*>(e);
     if (k == nullptr) return false;
-    std::string_view v = k->VpiValue();
+    return svLiteralOf(k->VpiValue(), k->VpiSize(), out);
+  }
+
+  // A value as UHDM spells it (UINT:6) as a SystemVerilog literal.
+  static bool svLiteralOf(std::string_view v, int64_t size, std::string& out) {
     const size_t colon = v.find(':');
     if (colon == std::string_view::npos) return false;
     const std::string_view kind = v.substr(0, colon);
@@ -15515,8 +15557,7 @@ class VhdlUhdmBuilder::Impl {
     } else if (kind == "BIN" || kind == "HEX" || kind == "OCT") {
       if (body.empty()) return false;
       const char base = kind == "BIN" ? 'b' : (kind == "HEX" ? 'h' : 'o');
-      out = (k->VpiSize() > 0 ? std::to_string(k->VpiSize()) : "") + "'" +
-            base + body;
+      out = (size > 0 ? std::to_string(size) : "") + "'" + base + body;
     } else if (kind == "STRING") {
       out = svString(body);
     } else {
@@ -15695,6 +15736,20 @@ class VhdlUhdmBuilder::Impl {
     const bool viaComponent = comp != nullptr;
     SvRequest r;
     if (!svRequest(ci, unitName, comp, sc, r, bindGenerics)) return false;
+    // A defparam onto a parameter of the instance overrides its actual.
+    for (auto& [name, dp] : defparamsOf(sc.fullName + "." + label)) {
+      std::string lit;
+      if (!svLiteralOf(dp->d.value, dp->d.size, lit)) continue;
+      dp->used = true;
+      auto it = std::find_if(r.params.begin(), r.params.end(),
+                             [&name = name](const auto& p) {
+                               return lower(p.first) == lower(name);
+                             });
+      if (it != r.params.end())
+        it->second = lit;
+      else
+        r.params.emplace_back(name, lit);
+    }
     if (m_probe) {
       m_requests.push_back(std::move(r));
       return true;
@@ -20183,6 +20238,7 @@ class VhdlUhdmBuilder::Impl {
       for (VectorOfmodule_inst* v : {d->TopModules(), d->AllModules()})
         if (v) v->erase(std::remove_if(v->begin(), v->end(), isBind), v->end());
     }
+    reportUnusedDefparams();
     dropUnusedPrecompiled();
     return tops.empty() ? std::string() : m_entities[tops.front()].name;
   }
@@ -20207,6 +20263,16 @@ class VhdlUhdmBuilder::Impl {
   }
 
   const std::vector<SvRequest>& askedSvRequests() const { return m_requests; }
+
+  void setSvDefparams(std::vector<SvDefparam> defparams) {
+    m_svDefparams.clear();
+    for (SvDefparam& d : defparams) {
+      SvDefparamUse u;
+      u.lowerPath = lower(d.path);
+      u.d = std::move(d);
+      m_svDefparams.push_back(std::move(u));
+    }
+  }
 };
 
 std::string VhdlUhdmBuilder::SvRequest::key() const {
@@ -20265,6 +20331,10 @@ void VhdlUhdmBuilder::setPrecompiledDir(const std::filesystem::path& dir,
 void VhdlUhdmBuilder::setSvInstances(
     const std::multimap<std::string, std::string>* instances) {
   m_impl->setSvInstances(instances);
+}
+
+void VhdlUhdmBuilder::setSvDefparams(std::vector<SvDefparam> defparams) {
+  m_impl->setSvDefparams(std::move(defparams));
 }
 
 const std::vector<VhdlUhdmBuilder::SvRequest>&

@@ -48,6 +48,7 @@
 #include "Surelog/Common/SymbolId.h"
 #include "Surelog/Design/ClockingBlock.h"
 #include "Surelog/Design/DataType.h"
+#include "Surelog/Design/DefParam.h"
 #include "Surelog/Design/DesignElement.h"
 #include "Surelog/Design/FileContent.h"
 #include "Surelog/Design/ModPort.h"
@@ -5384,6 +5385,27 @@ vpiHandle UhdmWriter::write(PathId uhdmFileId) {
       VhdlUhdmBuilder vhdl(s, compiler->getSymbolTable(),
                            compiler->getErrorContainer());
       vhdl.setSvInstances(&compiler->getVhdlSvInstances());
+      {
+        std::vector<DefParam*> external;
+        m_design->collectExternalDefParams(
+            external, [compiler](std::string_view name) {
+              return compiler->isVhdlEntity(name);
+            });
+        std::vector<VhdlUhdmBuilder::SvDefparam> defparams;
+        for (DefParam* dp : external) {
+          VhdlUhdmBuilder::SvDefparam d;
+          d.path = dp->getFullName();
+          d.value = dp->getValue()->uhdmValue();
+          d.size = dp->getValue()->getSize();
+          if (const FileContent* fC = dp->getLocation()) {
+            d.file = fileSystem->toPath(fC->getFileId(dp->getNodeId()));
+            d.line = fC->Line(dp->getNodeId());
+            d.column = fC->Column(dp->getNodeId());
+          }
+          defparams.push_back(std::move(d));
+        }
+        vhdl.setSvDefparams(std::move(defparams));
+      }
       const CommandLineParser* clp = compiler->getCommandLineParser();
       // No directory: nothing is restored, and the builder still knows
       // whether the database is collected.
