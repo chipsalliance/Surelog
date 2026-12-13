@@ -43,6 +43,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <map>
+#include <set>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -88,10 +89,28 @@ class VhdlUhdmBuilder final {
   };
   static constexpr std::string_view kSvBindModule = "surelog_vhdl_sv_bind";
 
-  // Runs the VHDL elaboration without building a model or reporting.
+  // VHDL packages SystemVerilog imports (Questa's -mixedsvvh): each is
+  // mirrored as a SystemVerilog package of the same name, its constants as
+  // localparams and its record types as packed structs, so that
+  // SystemVerilog compiles against it.  The VHDL package itself is the one
+  // the model keeps.  `packages`: the names SystemVerilog writes before
+  // `::`; `words`: its identifiers, whose spelling a VHDL name -- which has
+  // no case -- takes.
+  // `declared`: the packages SystemVerilog declares itself, which are not
+  // mirrored.
+  struct SvMirror {
+    std::set<std::string> packages;
+    std::set<std::string> words;
+    std::set<std::string> declared;
+  };
+
+  // Runs the VHDL elaboration without building a model or reporting.  With
+  // `mirror`, `mirrorSource` receives the SystemVerilog source of the
+  // packages it names that are VHDL ones.
   static std::vector<SvRequest> probe(
       const std::vector<VhdlParseFile*>& files,
-      const std::vector<std::string>& requestedTops);
+      const std::vector<std::string>& requestedTops,
+      const SvMirror* mirror = nullptr, std::string* mirrorSource = nullptr);
 
   // The SystemVerilog source of kSvBindModule; `instances` receives, for
   // each request key, the names of the instances standing for it.

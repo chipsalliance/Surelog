@@ -160,8 +160,10 @@ class Compiler {
   void addVhdlFile_(PathId fileId);
   bool parseVhdl_();
   bool addVhdlSvBind_();
+  void scanSvSources_(VhdlUhdmBuilder::SvMirror& scan) const;
   bool vhdlSvBindNeedsPreRun_(
-      const std::vector<VhdlUhdmBuilder::SvRequest>& requests) const;
+      const std::vector<VhdlUhdmBuilder::SvRequest>& requests,
+      const VhdlUhdmBuilder::SvMirror& scan) const;
   bool preRunVhdlSvBind_(
       const std::vector<VhdlUhdmBuilder::SvRequest>& requests,
       std::vector<VhdlUhdmBuilder::SvRequest>& asked);
@@ -169,6 +171,9 @@ class Compiler {
   // source from, instead of probing.
   const std::vector<VhdlUhdmBuilder::SvRequest>* m_vhdlForcedSvRequests =
       nullptr;
+  // The SystemVerilog mirror of the VHDL packages SystemVerilog imports
+  // (VhdlUhdmBuilder::SvMirror), at the head of the generated source.
+  std::string m_vhdlForcedMirror;
   std::vector<VhdlUhdmBuilder::SvRequest> m_vhdlAskedSvRequests;
   bool m_vhdlAskedSvRequestsSet = false;
   void addSourceFile_(PathId sourceFileId, CompilationUnit*& comp_unit);

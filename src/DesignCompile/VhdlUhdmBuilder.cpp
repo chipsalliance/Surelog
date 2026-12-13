@@ -20004,6 +20004,121 @@ class VhdlUhdmBuilder::Impl {
     }
   }
 
+  // ------------------------------------------- VHDL packages mirrored to SV
+ public:
+  // The spellings SystemVerilog gives the VHDL name `name` (which has no
+  // case): those of its identifiers that are `name` without case, else the
+  // name itself.
+  static std::vector<std::string> svSpellings(
+      const std::string& name, const std::set<std::string>& words) {
+    std::vector<std::string> out;
+    for (const std::string& w : words)
+      if (lower(w) == name) out.push_back(w);
+    if (out.empty()) out.push_back(name);
+    return out;
+  }
+
+  // A typespec as a SystemVerilog data type; empty when it has none here.
+  static std::string svTypeOf(const typespec* ts,
+                              const std::set<std::string>& words) {
+    if (ts == nullptr) return "";
+    auto ranges = [](const VectorOfrange* rs, std::string& out) {
+      if (rs == nullptr) return true;
+      for (const range* r : *rs) {
+        int64_t l = 0, h = 0;
+        if (!constValue(r->Left_expr(), l) || !constValue(r->Right_expr(), h))
+          return false;
+        StrAppend(&out, " [", l, ":", h, "]");
+      }
+      return true;
+    };
+    std::string out;
+    if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts)) {
+      if (lt->Elem_typespec()) return "";
+      out = "logic";
+      if (!ranges(lt->Ranges(), out)) return "";
+    } else if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts)) {
+      out = "bit";
+      if (!ranges(bt->Ranges(), out)) return "";
+    } else if (any_cast<const int_typespec*>(ts) ||
+               any_cast<const integer_typespec*>(ts)) {
+      out = "int";
+    } else if (const struct_typespec* st =
+                   any_cast<const struct_typespec*>(ts)) {
+      if (st->Members() == nullptr) return "";
+      out = "struct packed {";
+      for (const typespec_member* m : *st->Members()) {
+        const std::string t = svTypeOf(
+            m->Typespec() ? m->Typespec()->Actual_typespec() : nullptr, words);
+        if (t.empty()) return "";
+        const std::vector<std::string> names =
+            svSpellings(std::string(m->VpiName()), words);
+        // A field has one name: the one SystemVerilog spells, if only one.
+        StrAppend(&out, " ", t, " ",
+                  names.size() == 1 ? names[0] : std::string(m->VpiName()),
+                  ";");
+      }
+      out += " }";
+    } else {
+      return "";
+    }
+    return out;
+  }
+
+  // The SystemVerilog source of the VHDL packages of `d` that `mirror`
+  // names.
+  static std::string svMirrorSource(const design* d, const SvMirror& mirror) {
+    std::string src;
+    if (d->AllPackages() == nullptr) return src;
+    for (const std::string& svName : mirror.packages) {
+      if (mirror.declared.count(svName) != 0) continue;
+      const package* pkg = nullptr;
+      for (const package* p : *d->AllPackages())
+        if (p->VpiLanguage() == vpiVhdlLanguage &&
+            p->VpiDefName() == StrCat("work@", lower(svName)))
+          pkg = p;
+      if (pkg == nullptr) continue;
+      StrAppend(&src, "package ", svName, ";\n");
+      if (pkg->Typespecs())
+        for (const typespec* ts : *pkg->Typespecs()) {
+          if (ts->VpiName().empty() ||
+              any_cast<const struct_typespec*>(ts) == nullptr)
+            continue;
+          const std::string t = svTypeOf(ts, mirror.words);
+          if (t.empty()) continue;
+          for (const std::string& n :
+               svSpellings(std::string(ts->VpiName()), mirror.words))
+            StrAppend(&src, "  typedef ", t, " ", n, ";\n");
+        }
+      if (pkg->Param_assigns())
+        for (const param_assign* pa : *pkg->Param_assigns()) {
+          const parameter* p = any_cast<const parameter*>(pa->Lhs());
+          const constant* k = any_cast<const constant*>(pa->Rhs());
+          if (p == nullptr || k == nullptr) continue;
+          std::string lit;
+          if (!VhdlUhdmBuilder::svLiteralOf(k->VpiValue(), k->VpiSize(), lit))
+            continue;
+          const typespec* pts =
+              p->Typespec() ? p->Typespec()->Actual_typespec() : nullptr;
+          std::string t;
+          if (k->VpiValue().rfind("STRING:", 0) == 0)
+            t = "string";
+          else if (pts == nullptr || any_cast<const int_typespec*>(pts) ||
+                   any_cast<const integer_typespec*>(pts))
+            t = "int";
+          else
+            t = svTypeOf(pts, mirror.words);
+          if (t.empty()) continue;
+          for (const std::string& n :
+               svSpellings(std::string(p->VpiName()), mirror.words))
+            StrAppend(&src, "  localparam ", t, " ", n, " = ", lit, ";\n");
+        }
+      src += "endpackage\n";
+    }
+    return src;
+  }
+
+ private:
   // ------------------------------------------------- mixed-language binding
   // The VHDL entity a SystemVerilog instance designates, when SystemVerilog
   // elaboration left the instance without a definition of its own.
@@ -20477,13 +20592,17 @@ std::string VhdlUhdmBuilder::SvRequest::key() const {
 
 std::vector<VhdlUhdmBuilder::SvRequest> VhdlUhdmBuilder::probe(
     const std::vector<VhdlParseFile*>& files,
-    const std::vector<std::string>& requestedTops) {
+    const std::vector<std::string>& requestedTops, const SvMirror* mirror,
+    std::string* mirrorSource) {
   // A model and reports of its own, both discarded.
   Serializer scratch;
   SymbolTable symbols;
   ErrorContainer errors(&symbols);
   Impl impl(scratch, &symbols, &errors);
-  return impl.probe(scratch.MakeDesign(), files, requestedTops);
+  design* d = scratch.MakeDesign();
+  std::vector<SvRequest> requests = impl.probe(d, files, requestedTops);
+  if (mirror && mirrorSource) *mirrorSource = Impl::svMirrorSource(d, *mirror);
+  return requests;
 }
 
 std::string VhdlUhdmBuilder::svBindSource(

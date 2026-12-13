@@ -1371,6 +1371,69 @@ end architecture;
   }
 }
 
+TEST(VhdlUhdmBuilder, MixedSvImportsVhdlPackage) {
+  // SystemVerilog imports a VHDL package (Questa's -mixedsvvh): its
+  // constants size SystemVerilog ports, in the case SystemVerilog spells
+  // them, and its record type is a packed struct there.
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"vpkg.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+package cfg_pkg is
+  constant DW : natural := 6;
+  constant KEY : natural := 37;
+  type req_rec is record
+    op : std_logic_vector(1 downto 0);
+    a : std_logic_vector(7 downto 0);
+  end record;
+end package;
+)"},
+                                                            {"top.sv", R"(
+import cfg_pkg::*;
+module top (input logic [DW-1:0] a, output logic [DW-1:0] y,
+            input logic [1:0] op, output logic [1:0] z);
+  req_rec r;
+  assign r.op = op;
+  assign r.a = 8'(a);
+  assign z = r.op;
+  assign y = a + cfg_pkg::KEY;
+endmodule
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  // The VHDL package stays in the model.
+  bool vhdlPackage = false;
+  for (const package* p : *d.get()->AllPackages())
+    vhdlPackage |= p->VpiDefName() == "work@cfg_pkg" &&
+                   p->VpiLanguage() == vpiVhdlLanguage;
+  EXPECT_TRUE(vhdlPackage);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const port* a = findNamed<port>(top->Ports(), "a");
+  ASSERT_NE(a, nullptr);
+  const logic_typespec* lt =
+      any_cast<const logic_typespec*>(a->Typespec()->Actual_typespec());
+  ASSERT_NE(lt, nullptr);
+  ASSERT_NE(lt->Ranges(), nullptr);
+  EXPECT_EQ(constValue(lt->Ranges()->at(0)->Left_expr()), 5);
+  // r: a variable or a net, by how the model declares it.
+  const ref_typespec* rts = nullptr;
+  if (top->Variables())
+    for (const variables* v : *top->Variables())
+      if (v->VpiName() == "r") rts = v->Typespec();
+  if (top->Nets())
+    for (const nets* n : *top->Nets())
+      if (n->VpiName() == "r") rts = n->Typespec();
+  ASSERT_NE(rts, nullptr);
+  const struct_typespec* st =
+      any_cast<const struct_typespec*>(rts->Actual_typespec());
+  ASSERT_NE(st, nullptr);
+  ASSERT_NE(st->Members(), nullptr);
+  ASSERT_EQ(st->Members()->size(), 2);
+  EXPECT_EQ(st->Members()->at(0)->VpiName(), "op");
+  EXPECT_EQ(st->Members()->at(1)->VpiName(), "a");
+}
+
 TEST(VhdlUhdmBuilder, SlicesAndRangeChoices) {
   // A slice of a record field and of an indexed element, and an aggregate
   // with a range choice.
