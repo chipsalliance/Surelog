@@ -729,6 +729,70 @@ endmodule
   EXPECT_EQ(param("u5", "k"), 7);
 }
 
+TEST(VhdlUhdmBuilder, ComponentDefaultsGiveSvModuleParameters) {
+  // A component bound to a SystemVerilog module by default binding: a
+  // generic the instance leaves unassociated has the component's default
+  // (LRM 6.5.6.2, 7.3.3), an explicit actual beats it, and a generic with no
+  // default in the component leaves the module's own.  Also through a
+  // configuration's map that reads the component's generic left at its
+  // default.
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"core.sv", R"(
+module add_sv #(parameter int W = 4, parameter int K = 1)
+               (input logic [W-1:0] a, output logic [W-1:0] y);
+  assign y = a + W'(K);
+endmodule
+module bnd_sv #(parameter int W = 4) (input logic [7:0] a,
+                                      output logic [7:0] y);
+  assign y = a + 8'(W);
+endmodule
+)"},
+                                                            {"top.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity top is
+  port (a : in std_logic_vector(6 downto 0);
+        y1, y2 : out std_logic_vector(6 downto 0);
+        y3 : out std_logic_vector(4 downto 0);
+        b : in std_logic_vector(7 downto 0);
+        y4 : out std_logic_vector(7 downto 0));
+end entity;
+architecture rtl of top is
+  component add_sv is
+    generic (W : integer := 7; K : integer);
+    port (a : in std_logic_vector(W - 1 downto 0);
+          y : out std_logic_vector(W - 1 downto 0));
+  end component;
+  component leaf_c is
+    generic (n : integer := 9);
+    port (a : in std_logic_vector(7 downto 0);
+          y : out std_logic_vector(7 downto 0));
+  end component;
+  for u4 : leaf_c use entity work.bnd_sv generic map (W => n);
+begin
+  u1 : add_sv port map (a => a, y => y1);
+  u2 : add_sv generic map (K => 3) port map (a => a, y => y2);
+  u3 : add_sv generic map (W => 5) port map (a => a(4 downto 0), y => y3);
+  u4 : leaf_c port map (a => b, y => y4);
+end architecture;
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* top = nullptr;
+  for (const module_inst* m : *d.get()->TopModules())
+    if (m->VpiName() == "work@top") top = m;
+  ASSERT_NE(top, nullptr);
+  auto param = [&](std::string_view inst, std::string_view name) {
+    return paramValue(findNamed<module_inst>(top->Modules(), inst), name);
+  };
+  EXPECT_EQ(param("u1", "W"), 7);  // the component's default
+  EXPECT_EQ(param("u1", "K"), 1);  // no default there: the module's own
+  EXPECT_EQ(param("u2", "W"), 7);
+  EXPECT_EQ(param("u2", "K"), 3);
+  EXPECT_EQ(param("u3", "W"), 5);  // the actual beats the default
+  EXPECT_EQ(param("u4", "W"), 9);  // the binding reads the default
+}
+
 TEST(VhdlUhdmBuilder, MixedVhdlInstantiatesUdp) {
   // A Verilog UDP instantiated from VHDL: by component with positional
   // ports, and by direct entity instantiation with named ports out of order.

@@ -15685,9 +15685,47 @@ class VhdlUhdmBuilder::Impl {
       }
       return true;
     };
-    if (bindGenerics == nullptr)
-      return ci->generic_map_aspect() == nullptr ||
-             params(ci->generic_map_aspect(), generics, sc, nullptr, r.params);
+    if (bindGenerics == nullptr) {
+      if (ci->generic_map_aspect() &&
+          !params(ci->generic_map_aspect(), generics, sc, nullptr, r.params))
+        return false;
+      // A generic of the component the instance leaves unassociated, or
+      // open, has the component's default, which the default binding gives
+      // the module's parameter of that name (LRM 6.5.6.2, 7.3.3); one with
+      // no default leaves the module's own.
+      if (comp && comp->generic_clause())
+        for (VP::Interface_elementContext* ie : comp->generic_clause()
+                                                    ->generic_list()
+                                                    ->interface_list()
+                                                    ->interface_element()) {
+          VP::Interface_object_declarationContext* o =
+              ie->interface_declaration()->interface_object_declaration();
+          // (A generic with no class is a constant, whatever rule parses
+          // it.)
+          VP::Conditional_expressionContext* init = nullptr;
+          if (o && o->interface_constant_declaration())
+            init =
+                o->interface_constant_declaration()->conditional_expression();
+          else if (o && o->interface_signal_declaration())
+            init = o->interface_signal_declaration()->conditional_expression();
+          if (init == nullptr || init->expression().size() != 1) continue;
+          for (VP::IdentifierContext* id : interfaceIds(ie)) {
+            const std::string name = id->getText();
+            bool given = false;
+            for (const auto& [formal, lit] : r.params)
+              given = given || lower(formal) == lower(name);
+            if (given) continue;
+            std::string lit;
+            int64_t v = 0;
+            if (evalStatic(init->expression(0), sc, v))
+              lit = std::to_string(v);
+            else if (!svLiteral(buildExpr(init->expression(0), sc), lit))
+              continue;
+            r.params.emplace_back(name, lit);
+          }
+        }
+      return true;
+    }
     // The values of the component's generics: the instance's actuals, else
     // the component's static defaults.  The binding's actuals are read where
     // they are constants of those values.
@@ -15705,10 +15743,11 @@ class VhdlUhdmBuilder::Impl {
                                                   ->interface_element()) {
         VP::Interface_object_declarationContext* o =
             ie->interface_declaration()->interface_object_declaration();
-        VP::Conditional_expressionContext* init =
-            (o && o->interface_constant_declaration())
-                ? o->interface_constant_declaration()->conditional_expression()
-                : nullptr;
+        VP::Conditional_expressionContext* init = nullptr;
+        if (o && o->interface_constant_declaration())
+          init = o->interface_constant_declaration()->conditional_expression();
+        else if (o && o->interface_signal_declaration())
+          init = o->interface_signal_declaration()->conditional_expression();
         int64_t v = 0;
         if (init == nullptr || init->expression().size() != 1 ||
             !evalStatic(init->expression(0), sc, v))
