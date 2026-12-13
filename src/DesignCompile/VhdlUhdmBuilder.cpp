@@ -11531,6 +11531,73 @@ class VhdlUhdmBuilder::Impl {
     return vpiInput;
   }
 
+  // The units of the IEEE and std libraries (IEEE 1076, 1076.4 VITAL, 1801
+  // UPF, and the Synopsys packages tools put in ieee), whether or not
+  // their packages are precompiled: a use clause of one is never reported.
+  static bool standardLibraryUnit(const std::string& library,
+                                  const std::string& unit) {
+    static const std::set<std::string> kStd = {"standard", "textio", "env",
+                                               "reflection"};
+    static const std::set<std::string> kIeee = {"std_logic_1164",
+                                                "std_logic_textio",
+                                                "numeric_std",
+                                                "numeric_std_unsigned",
+                                                "numeric_bit",
+                                                "numeric_bit_unsigned",
+                                                "math_real",
+                                                "math_complex",
+                                                "fixed_float_types",
+                                                "fixed_generic_pkg",
+                                                "fixed_pkg",
+                                                "float_generic_pkg",
+                                                "float_pkg",
+                                                "ieee_bit_context",
+                                                "ieee_std_context",
+                                                "vital_timing",
+                                                "vital_primitives",
+                                                "vital_memory",
+                                                "std_logic_arith",
+                                                "std_logic_unsigned",
+                                                "std_logic_signed",
+                                                "std_logic_misc",
+                                                "upf"};
+    if (library == "std") return kStd.count(unit) != 0;
+    if (library == "ieee") return kIeee.count(unit) != 0;
+    return false;
+  }
+
+  // A use clause whose prefix denotes no library unit (LRM 12.4): `use
+  // lib.p.all` or `use lib.p.x` with no package p anywhere, or `use lib.u`
+  // with no unit u of the design.  `use lib.all`, and a prefix that is a
+  // name of the scope (a generic package, an alias), are not checked.  An
+  // error, but a warning in a library no source provides a unit of: its
+  // sources are not on the command line.
+  void reportUnknownUse(VP::Selected_nameContext* sn,
+                        const std::vector<std::string>& parts,
+                        const VScope& sc) {
+    if (m_probe || parts.size() < 2 || sc.find(parts[0]) != nullptr) return;
+    const std::string& library = parts[0];
+    const std::string& unit = parts[1];
+    if (standardLibraryUnit(library, unit)) return;
+    const std::string lib = library == "work" ? currentLibrary() : library;
+    if (parts.size() == 2) {
+      if (unit == "all" || !isLibrary(library)) return;
+      if (findEntity(unit, lib) || m_configs.count(unit) ||
+          m_contexts.count(packageKey(lib, unit)) || svUnitExists(unit))
+        return;
+    }
+    bool provided = library == "work" || loadPrecompiled(lib);
+    const std::string prefix = lib + ".";
+    for (const auto& [key, p] : m_packages)
+      provided = provided || key.compare(0, prefix.size(), prefix) == 0;
+    for (const auto& [key, e] : m_entities)
+      provided = provided || e.library == lib;
+    report(sn,
+           provided ? ErrorDefinition::ELAB_UNDEFINED_PACKAGE
+                    : ErrorDefinition::ELAB_UNDEFINED_LIBRARY_PACKAGE,
+           library + "." + unit, unit);
+  }
+
   void applyUse(VP::Use_clauseContext* u, VScope& sc) {
     for (VP::Selected_nameContext* sn : u->selected_name()) {
       // lib.pkg.all, lib.pkg.item or pkg.all
@@ -11547,7 +11614,10 @@ class VhdlUhdmBuilder::Impl {
         pkg = findPackage(parts[0], parts[1]);
       for (size_t k = 0; pkg == nullptr && k < parts.size(); k++)
         pkg = findPackage("", parts[k]);
-      if (pkg == nullptr) continue;
+      if (pkg == nullptr) {
+        reportUnknownUse(sn, parts, sc);
+        continue;
+      }
       ensurePackage(*pkg);
       if (std::find(sc.used.begin(), sc.used.end(), pkg) == sc.used.end())
         sc.used.push_back(pkg);

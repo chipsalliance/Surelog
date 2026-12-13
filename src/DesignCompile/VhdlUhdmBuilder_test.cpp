@@ -1723,6 +1723,86 @@ end configuration;
   EXPECT_EQ(paramValue(findNamed<module_inst>(top->Modules(), "w"), "W"), 4);
 }
 
+TEST(VhdlUhdmBuilder, UseClauseOfUnknownPackage) {
+  // A use clause whose prefix denotes no library unit is an error (LRM
+  // 12.4): it was ignored, and a name the package was meant to supply
+  // failed later or bound to something else.  A VHDL package, a
+  // SystemVerilog package, an IEEE or std package, an instance of a generic
+  // package, `use lib.all`, and `use work.u` of an entity, a configuration
+  // or a context are all units; so is a standard unit of ieee or std that
+  // is not precompiled.
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"mylib/q.vhd", R"(
+package q is
+  constant D : integer := 2;
+end package;
+)"},
+                                                            {"svp.sv", R"(
+package svp;
+  parameter int K = 3;
+endpackage
+)"},
+                                                            {"top.vhd", R"(
+package p is
+  constant C : integer := 1;
+end package;
+package gen is
+  generic (width : natural);
+  constant W : natural := width;
+end package;
+package gi is new work.gen generic map (width => 4);
+context ctx is
+  library ieee;
+  use ieee.std_logic_1164.all;
+end context;
+entity leaf is
+  port (a : in bit; y : out bit);
+end entity;
+architecture rtl of leaf is begin y <= a; end architecture;
+configuration leaf_cfg of leaf is
+  for rtl end for;
+end configuration;
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use std.textio.all;
+use std.env.all;
+use ieee.vital_timing.all;
+use work.all;
+use work.p.all;
+use work.p.C;
+use work.gi.all;
+use work.svp.all;
+use work.leaf;
+use work.leaf_cfg;
+use work.ctx;
+use work.no_such_pkg.all;
+use work.nothing;
+use ieee.no_pkg.all;
+library mylib;
+use mylib.q.all;
+use mylib.nope.all;
+library vendor;
+use vendor.vcomponents.all;
+entity top is
+  port (a : in std_logic; y : out std_logic);
+end entity;
+architecture rtl of top is
+begin
+  y <= a;
+end architecture;
+)"}},
+      "library mylib mylib/*.vhd;\n");
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.reports(ErrorDefinition::ELAB_UNDEFINED_PACKAGE),
+            (std::vector<std::string>{"work.no_such_pkg", "work.nothing",
+                                      "mylib.nope"}));
+  // A library no source provides a unit of: its sources are elsewhere.
+  // (ieee is not precompiled here.)
+  EXPECT_EQ(d.reports(ErrorDefinition::ELAB_UNDEFINED_LIBRARY_PACKAGE),
+            (std::vector<std::string>{"ieee.no_pkg", "vendor.vcomponents"}));
+}
+
 TEST(VhdlUhdmBuilder, MixedExtendedIdentifiers) {
   // VHDL names SystemVerilog modules, ports and parameters by extended
   // identifiers, which designate them exactly: a mixed-case name, an
