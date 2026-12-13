@@ -1181,6 +1181,10 @@ architecture a of lits is
   constant huge  : integer := 99999999999999999999;
   constant wide  : bit_vector(3 downto 0) := 32222222222sb"1";
   constant empty : string := d"";
+  -- NvcRegress issue731: a decimal bit string wider than 64 bits.
+  constant big   : bit_vector(186 downto 0) :=
+    d"98234789237429847239487234982347239487239487238947492783";
+  constant dzero : bit_vector(3 downto 0) := 4d"0";
 begin
 end architecture;
 )"});
@@ -1197,6 +1201,16 @@ end architecture;
   EXPECT_EQ(constValue(rhs["based"]), 0xFF * 16);
   EXPECT_NE(any_cast<const unsupported_expr*>(rhs["huge"]), nullptr);
   EXPECT_NE(any_cast<const unsupported_expr*>(rhs["wide"]), nullptr);
+  const constant* big = any_cast<const constant*>(rhs["big"]);
+  ASSERT_NE(big, nullptr);
+  EXPECT_EQ(big->VpiSize(), 187);
+  EXPECT_EQ(big->VpiValue(),
+            "BIN:1000000000110011110011110100101110010110101110101110010010011"
+            "1110010010000001110100100011011011011000101111111100111011101011"
+            "01011111100001110111010010110111101111010100000101001110101111");
+  const constant* dz = any_cast<const constant*>(rhs["dzero"]);
+  ASSERT_NE(dz, nullptr);
+  EXPECT_EQ(dz->VpiValue(), "BIN:0000");
 }
 
 // A design unit is analyzed into the library of its file (the -map library

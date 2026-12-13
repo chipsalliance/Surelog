@@ -1586,15 +1586,29 @@ class VhdlUhdmBuilder::Impl {
     if (!base.empty() && (base[0] == 's' || base[0] == 'u')) base.erase(0, 1);
     std::string bits;
     if (base == "d") {
-      // d"" is the empty string (LRM 15.8).
-      uint64_t v = 0;
-      if (!digits.empty() && !parseUnsigned(std::string_view(digits), v))
+      // d"" is the empty string (LRM 15.8).  Any number of digits: the
+      // value is converted exactly (NvcRegress issue731 has 56 of them).
+      if (digits.size() > 4096 ||
+          !std::all_of(digits.begin(), digits.end(),
+                       [](char ch) { return std::isdigit((unsigned char)ch); }))
         return unsupportedExpr(c);
-      while (v) {
-        bits.insert(bits.begin(), (v & 1) ? '1' : '0');
-        v >>= 1;
+      std::string dec = digits;
+      while (!dec.empty()) {
+        // dec /= 2, the remainder is the next bit (LSB first).
+        std::string q;
+        int rem = 0;
+        for (char ch : dec) {
+          const int cur = rem * 10 + (ch - '0');
+          if (!q.empty() || cur / 2) q.push_back(char('0' + cur / 2));
+          rem = cur % 2;
+        }
+        bits.insert(bits.begin(), rem ? '1' : '0');
+        dec = q;
       }
-      if (bits.empty() && !digits.empty()) bits = "0";
+      // A run of zeros is the value 0 (d"0", d"00").
+      const size_t one = bits.find('1');
+      bits = one == std::string::npos ? std::string(digits.empty() ? "" : "0")
+                                      : bits.substr(one);
     } else {
       const int per = base == "x" ? 4 : (base == "o" ? 3 : 1);
       for (char ch : digits) {
