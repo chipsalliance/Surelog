@@ -1052,6 +1052,78 @@ end architecture;
   EXPECT_EQ(constValue(ts->Ranges()->at(0)->Left_expr()), 5);
 }
 
+TEST(VhdlUhdmBuilder, MixedGenericsRelayedFromSv) {
+  // SystemVerilog gives a VHDL entity its generics, which the entity relays
+  // to the SystemVerilog modules it instantiates: an integer from an
+  // expression over a localparam, and a string.  Elaborated alone, the VHDL
+  // design would request the leaves with the generic defaults.
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"leaf.sv", R"(
+module add_sv #(parameter int W = 4)
+               (input logic [W-1:0] a, b, output logic [W-1:0] s);
+  assign s = a + b;
+endmodule
+module op_sv #(parameter string OP = "ADD")
+              (input logic [7:0] a, b, output logic [7:0] y);
+  if (OP == "SUB") begin : g_sub
+    assign y = a - b;
+  end else begin : g_add
+    assign y = a + b;
+  end
+endmodule
+)"},
+                                                            {"vmid.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity vmid is
+  generic (N : natural := 2; MODE : string := "ADD");
+  port (a, b : in std_logic_vector(N downto 0);
+        s : out std_logic_vector(N downto 0);
+        c, d : in std_logic_vector(7 downto 0);
+        y : out std_logic_vector(7 downto 0));
+end entity;
+architecture rtl of vmid is
+  component add_sv is
+    generic (W : integer := 4);
+    port (a, b : in std_logic_vector(W - 1 downto 0);
+          s : out std_logic_vector(W - 1 downto 0));
+  end component;
+  component op_sv is
+    generic (OP : string := "ADD");
+    port (a, b : in std_logic_vector(7 downto 0);
+          y : out std_logic_vector(7 downto 0));
+  end component;
+begin
+  u_add : add_sv generic map (W => N + 1) port map (a => a, b => b, s => s);
+  u_op : op_sv generic map (OP => MODE) port map (a => c, b => d, y => y);
+end architecture;
+)"},
+                                                            {"top.sv", R"(
+module top (input logic [6:0] a, b, output logic [6:0] s,
+            input logic [7:0] c, d, output logic [7:0] y);
+  localparam int P = 3;
+  vmid #(.N(2 * P), .MODE("SUB")) u_v (.*);
+endmodule
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const module_inst* v = findNamed<module_inst>(top->Modules(), "u_v");
+  ASSERT_NE(v, nullptr);
+  EXPECT_EQ(paramValue(v, "n"), 6);
+  const module_inst* add = findNamed<module_inst>(v->Modules(), "u_add");
+  ASSERT_NE(add, nullptr);
+  EXPECT_EQ(add->VpiDefName(), "work@add_sv");
+  EXPECT_EQ(paramValue(add, "W"), 7);
+  const module_inst* op = findNamed<module_inst>(v->Modules(), "u_op");
+  ASSERT_NE(op, nullptr);
+  EXPECT_EQ(op->VpiDefName(), "work@op_sv");
+  ASSERT_NE(op->Gen_scope_arrays(), nullptr);
+  ASSERT_EQ(op->Gen_scope_arrays()->size(), 1);
+  EXPECT_EQ(op->Gen_scope_arrays()->at(0)->VpiName(), "g_sub");
+}
+
 TEST(VhdlUhdmBuilder, SlicesAndRangeChoices) {
   // A slice of a record field and of an indexed element, and an aggregate
   // with a range choice.

@@ -15490,6 +15490,17 @@ class VhdlUhdmBuilder::Impl {
     return true;
   }
 
+  // A string as a SystemVerilog string literal.
+  static std::string svString(std::string_view body) {
+    std::string out = "\"";
+    for (char ch : body) {
+      if (ch == '"' || ch == '\\') out.push_back('\\');
+      out.push_back(ch);
+    }
+    out.push_back('"');
+    return out;
+  }
+
   // A folded VHDL constant as a SystemVerilog literal.
   static bool svLiteral(const any* e, std::string& out) {
     const constant* k = any_cast<const constant*>(e);
@@ -15507,12 +15518,7 @@ class VhdlUhdmBuilder::Impl {
       out = (k->VpiSize() > 0 ? std::to_string(k->VpiSize()) : "") + "'" +
             base + body;
     } else if (kind == "STRING") {
-      out = "\"";
-      for (char ch : body) {
-        if (ch == '"' || ch == '\\') out.push_back('\\');
-        out.push_back(ch);
-      }
-      out.push_back('"');
+      out = svString(body);
     } else {
       return false;
     }
@@ -15574,10 +15580,16 @@ class VhdlUhdmBuilder::Impl {
         const bool simple = nm && nm->name_literal() && nm->name() == nullptr;
         std::string lit;
         int64_t v = 0;
+        std::string str;
         if (simple && locals && locals->count(idOf(nm)) != 0) {
           lit = locals->at(idOf(nm));
         } else if (value && evalExpr(ad->expression(), esc, v)) {
           lit = std::to_string(v);
+        } else if (simple && nm->name_literal()->identifier() &&
+                   evalString(nm, esc, str)) {
+          // A string generic or constant: its value, which a reference to
+          // it in the generated source could not name.
+          lit = svString(str);
         } else if (!svLiteral(buildActual(ae->actual_part(), esc), lit)) {
           if (formal.empty()) return false;
           continue;
@@ -15687,8 +15699,9 @@ class VhdlUhdmBuilder::Impl {
       m_requests.push_back(std::move(r));
       return true;
     }
-    if (m_svInstances == nullptr || m_svBind == nullptr) return false;
     const std::string key = r.key();
+    m_requests.push_back(std::move(r));
+    if (m_svInstances == nullptr || m_svBind == nullptr) return false;
     module_inst* sv = nullptr;
     udp* prim = nullptr;
     size_t pos = kNoSvObject;
@@ -19808,10 +19821,17 @@ class VhdlUhdmBuilder::Impl {
       for (param_assign* pa : *sv->Param_assigns()) {
         if (pa->Lhs() == nullptr) continue;
         GenericActual ga;
-        if (constValue(pa->Rhs(), ga.value))
+        if (constValue(pa->Rhs(), ga.value)) {
           ga.hasValue = true;
-        else
+        } else {
           ga.ex = dynamic_cast<expr*>(pa->Rhs());
+          // A string: its characters, for what is folded from it.
+          if (const constant* k = any_cast<const constant*>(pa->Rhs());
+              k && k->VpiValue().rfind("STRING:", 0) == 0) {
+            ga.hasStr = true;
+            ga.str = std::string(k->VpiValue().substr(7));
+          }
+        }
         generics[lower(pa->Lhs()->VpiName())] = ga;
       }
     }
@@ -20185,6 +20205,8 @@ class VhdlUhdmBuilder::Impl {
     m_svInstances = inst;
     m_svFree.clear();
   }
+
+  const std::vector<SvRequest>& askedSvRequests() const { return m_requests; }
 };
 
 std::string VhdlUhdmBuilder::SvRequest::key() const {
@@ -20243,6 +20265,11 @@ void VhdlUhdmBuilder::setPrecompiledDir(const std::filesystem::path& dir,
 void VhdlUhdmBuilder::setSvInstances(
     const std::multimap<std::string, std::string>* instances) {
   m_impl->setSvInstances(instances);
+}
+
+const std::vector<VhdlUhdmBuilder::SvRequest>&
+VhdlUhdmBuilder::askedSvRequests() const {
+  return m_impl->askedSvRequests();
 }
 
 VhdlUhdmBuilder::VhdlUhdmBuilder(Serializer& serializer, SymbolTable* symbols,

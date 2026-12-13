@@ -110,6 +110,12 @@ class VhdlUhdmBuilder final {
   // The instances svBindSource() named, for build() to bind.
   void setSvInstances(const std::multimap<std::string, std::string>* instances);
 
+  // The requests build() made, in order, whether the generated source had an
+  // instance for each or not.  A probe sees no SystemVerilog, so the generics
+  // SystemVerilog gives a VHDL instance are not its own: a compilation of the
+  // design with the probed source tells what the design actually asks for.
+  const std::vector<SvRequest>& askedSvRequests() const;
+
  private:
   class Impl;
   Impl* m_impl;

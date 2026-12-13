@@ -5398,6 +5398,7 @@ vpiHandle UhdmWriter::write(PathId uhdmFileId) {
           d, vhdlFiles,
           std::vector<std::string>(requested.begin(), requested.end()));
       if (d->VpiName() == "unnamed" && !vhdlTop.empty()) d->VpiName(vhdlTop);
+      compiler->setVhdlAskedSvRequests(vhdl.askedSvRequests());
     }
   }
 
