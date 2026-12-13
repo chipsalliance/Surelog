@@ -15478,12 +15478,17 @@ class VhdlUhdmBuilder::Impl {
   // of its generics cannot be expressed (an unfolded positional actual).
   // SystemVerilog names are case-sensitive: a generic keeps the spelling of
   // its declaration in the component, or of its formal in the map.
+  // `bindGenerics`: the generic map of the binding indication that binds the
+  // component instance to the module (`for u : c use entity work.m generic
+  // map (W => 6);`, LRM 7.3.2.2).  It alone associates the module's
+  // parameters; the instance's own map associates the component's generics,
+  // whose values an actual of the binding naming one of them reads.
   bool svRequest(VP::Component_instantiation_statementContext* ci,
                  const std::string& unitName,
                  VP::Component_declarationContext* comp, VScope& sc,
-                 SvRequest& r) {
+                 SvRequest& r,
+                 VP::Generic_map_aspectContext* bindGenerics = nullptr) {
     r.module = unitName;
-    if (ci->generic_map_aspect() == nullptr) return true;
     std::vector<std::string> generics;
     if (comp && comp->generic_clause())
       for (VP::Interface_elementContext* ie : comp->generic_clause()
@@ -15492,36 +15497,95 @@ class VhdlUhdmBuilder::Impl {
                                                   ->interface_element())
         for (VP::IdentifierContext* id : interfaceIds(ie))
           generics.push_back(id->getText());
-    size_t pos = 0;
-    for (VP::Association_elementContext* ae :
-         ci->generic_map_aspect()->association_list()->association_element()) {
-      std::string formal;
-      if (VP::Formal_partContext* fp = ae->formal_part()) {
-        if (fp->name().size() != 1 || fp->LPAREN() ||
-            fp->name(0)->name() != nullptr)
-          return false;
-        formal = fp->name(0)->getText();
-      } else if (pos < generics.size()) {
-        formal = generics[pos++];
+    // (formal, literal) of a generic map, positional formals in `names`, its
+    // actuals read in `esc`.  `locals`: the literals of the component's
+    // generics, by name, for an actual that is one of them.
+    auto params = [&](VP::Generic_map_aspectContext* gm,
+                      const std::vector<std::string>& names, VScope& esc,
+                      const std::map<std::string, std::string>* locals,
+                      std::vector<std::pair<std::string, std::string>>& out) {
+      size_t pos = 0;
+      for (VP::Association_elementContext* ae :
+           gm->association_list()->association_element()) {
+        std::string formal;
+        if (VP::Formal_partContext* fp = ae->formal_part()) {
+          if (fp->name().size() != 1 || fp->LPAREN() ||
+              fp->name(0)->name() != nullptr)
+            return false;
+          formal = fp->name(0)->getText();
+        } else if (pos < names.size()) {
+          formal = names[pos++];
+        }
+        VP::Actual_designatorContext* ad =
+            ae->actual_part() ? ae->actual_part()->actual_designator()
+                              : nullptr;
+        if (ad == nullptr || ad->KW_OPEN()) {
+          if (formal.empty()) return false;
+          continue;  // the SystemVerilog default
+        }
+        const bool value =
+            ad->expression() && ae->actual_part()->name() == nullptr;
+        VP::NameContext* nm = value ? bareName(ad->expression()) : nullptr;
+        const bool simple = nm && nm->name_literal() && nm->name() == nullptr;
+        std::string lit;
+        int64_t v = 0;
+        if (simple && locals && locals->count(idOf(nm)) != 0) {
+          lit = locals->at(idOf(nm));
+        } else if (value && evalExpr(ad->expression(), esc, v)) {
+          lit = std::to_string(v);
+        } else if (!svLiteral(buildActual(ae->actual_part(), esc), lit)) {
+          if (formal.empty()) return false;
+          continue;
+        }
+        out.emplace_back(formal, lit);
       }
-      VP::Actual_designatorContext* ad =
-          ae->actual_part() ? ae->actual_part()->actual_designator() : nullptr;
-      if (ad == nullptr || ad->KW_OPEN()) {
-        if (formal.empty()) return false;
-        continue;  // the SystemVerilog default
-      }
-      std::string lit;
-      int64_t v = 0;
-      if (ad->expression() && ae->actual_part()->name() == nullptr &&
-          evalExpr(ad->expression(), sc, v)) {
-        lit = std::to_string(v);
-      } else if (!svLiteral(buildActual(ae->actual_part(), sc), lit)) {
-        if (formal.empty()) return false;
-        continue;
-      }
-      r.params.emplace_back(formal, lit);
+      return true;
+    };
+    if (bindGenerics == nullptr)
+      return ci->generic_map_aspect() == nullptr ||
+             params(ci->generic_map_aspect(), generics, sc, nullptr, r.params);
+    // The values of the component's generics: the instance's actuals, else
+    // the component's static defaults.  The binding's actuals are read where
+    // they are constants of those values.
+    std::map<std::string, std::string> locals;
+    if (ci->generic_map_aspect()) {
+      std::vector<std::pair<std::string, std::string>> given;
+      if (!params(ci->generic_map_aspect(), generics, sc, nullptr, given))
+        return false;
+      for (const auto& [formal, lit] : given) locals[lower(formal)] = lit;
     }
-    return true;
+    if (comp && comp->generic_clause())
+      for (VP::Interface_elementContext* ie : comp->generic_clause()
+                                                  ->generic_list()
+                                                  ->interface_list()
+                                                  ->interface_element()) {
+        VP::Interface_object_declarationContext* o =
+            ie->interface_declaration()->interface_object_declaration();
+        VP::Conditional_expressionContext* init =
+            (o && o->interface_constant_declaration())
+                ? o->interface_constant_declaration()->conditional_expression()
+                : nullptr;
+        int64_t v = 0;
+        if (init == nullptr || init->expression().size() != 1 ||
+            !evalStatic(init->expression(0), sc, v))
+          continue;
+        for (VP::IdentifierContext* id : interfaceIds(ie))
+          locals.emplace(idOf(id), std::to_string(v));
+      }
+    VScope csc;
+    csc.parent = &sc;
+    csc.fullName = sc.fullName;
+    for (const auto& [name, lit] : locals) {
+      Sym sy;
+      char* end = nullptr;
+      const long long v = std::strtoll(lit.c_str(), &end, 10);
+      sy.hasValue = !lit.empty() && end && *end == '\0';
+      sy.value = v;
+      csc.add(name, sy);
+    }
+    // A positional actual of the binding stays positional: the module's
+    // parameter order.
+    return params(bindGenerics, {}, csc, &locals, r.params);
   }
 
   // Renames every full name under `from` (the instance in kSvBindModule) to
@@ -15569,10 +15633,11 @@ class VhdlUhdmBuilder::Impl {
   bool instantiateSv(VP::Component_instantiation_statementContext* ci,
                      const std::string& unitName,
                      VP::Component_declarationContext* comp, const Formals& f,
-                     const std::string& label, VScope& sc, C* cont) {
+                     const std::string& label, VScope& sc, C* cont,
+                     VP::Generic_map_aspectContext* bindGenerics = nullptr) {
     const bool viaComponent = comp != nullptr;
     SvRequest r;
-    if (!svRequest(ci, unitName, comp, sc, r)) return false;
+    if (!svRequest(ci, unitName, comp, sc, r, bindGenerics)) return false;
     if (m_probe) {
       m_requests.push_back(std::move(r));
       return true;
@@ -16098,7 +16163,12 @@ class VhdlUhdmBuilder::Impl {
     // instance designates: not one of several of that name in as many
     // libraries.
     const bool entityKnown = ent != nullptr;
-    if (bindGenerics || bindPorts) {
+    // A binding to a SystemVerilog module: its generic map gives the
+    // module's parameters (see svRequest).  (The probe has no SystemVerilog
+    // design to look the module up in, and reports nothing.)
+    const bool svBound = ent == nullptr && bindGenerics && !bindPorts &&
+                         (m_probe || svUnitExists(unitName));
+    if ((bindGenerics || bindPorts) && !svBound) {
       bool ok = ent != nullptr && comp != nullptr;
       const Formals ef =
           ok ? formalsOf(ent->ctx->generic_clause(), ent->ctx->port_clause())
@@ -16171,7 +16241,8 @@ class VhdlUhdmBuilder::Impl {
                                         ent->ctx->port_clause())
                             : Formals());
     if (m_elab && ent == nullptr &&
-        instantiateSv(ci, unitName, comp, f, label, sc, cont))
+        instantiateSv(ci, unitName, comp, f, label, sc, cont,
+                      svBound ? bindGenerics : nullptr))
       return;
     // A unit that is neither a VHDL entity nor a SystemVerilog module or
     // primitive: reported once, as SystemVerilog reports an undefined

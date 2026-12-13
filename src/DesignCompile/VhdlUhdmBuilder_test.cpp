@@ -735,6 +735,104 @@ end architecture;
   }
 }
 
+TEST(VhdlUhdmBuilder, ConfigurationGivesSvModuleParameters) {
+  // A configuration binds component instances to a SystemVerilog module
+  // with a generic map of its own (LRM 7.3.2.2): a literal, an actual that
+  // reads the component's generic, and, through a nested block
+  // configuration, an instance one level down.  The binding's map alone
+  // gives the module's parameters.
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"leaf.sv", R"(
+module lf_sv #(parameter int W = 4) (input logic [7:0] a,
+                                     output logic [7:0] y);
+  assign y = a + 8'(W);
+endmodule
+)"},
+                                                            {"top.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity cmid is
+  port (a : in std_logic_vector(7 downto 0);
+        y : out std_logic_vector(7 downto 0));
+end entity;
+architecture rtl of cmid is
+  component leaf_c is
+    port (a : in std_logic_vector(7 downto 0);
+          y : out std_logic_vector(7 downto 0));
+  end component;
+begin
+  u_s : leaf_c port map (a => a, y => y);
+end architecture;
+
+library ieee;
+use ieee.std_logic_1164.all;
+entity top is
+  port (a : in std_logic_vector(7 downto 0);
+        y1, y2, y3 : out std_logic_vector(7 downto 0));
+end entity;
+architecture rtl of top is
+  component leaf_c is
+    port (a : in std_logic_vector(7 downto 0);
+          y : out std_logic_vector(7 downto 0));
+  end component;
+  component leaf_g is
+    generic (n : integer := 2);
+    port (a : in std_logic_vector(7 downto 0);
+          y : out std_logic_vector(7 downto 0));
+  end component;
+  component mid_c is
+    port (a : in std_logic_vector(7 downto 0);
+          y : out std_logic_vector(7 downto 0));
+  end component;
+begin
+  u_s : leaf_c port map (a => a, y => y1);
+  u_g : leaf_g generic map (n => 3) port map (a => a, y => y2);
+  u_m : mid_c port map (a => a, y => y3);
+end architecture;
+
+configuration top_cfg of top is
+  for rtl
+    for u_s : leaf_c
+      use entity work.lf_sv generic map (W => 6);
+    end for;
+    for u_g : leaf_g
+      use entity work.lf_sv generic map (W => n + 0);
+    end for;
+    for u_m : mid_c
+      use entity work.cmid;
+      for rtl
+        for u_s : leaf_c
+          use entity work.lf_sv generic map (W => 7);
+        end for;
+      end for;
+    end for;
+  end for;
+end configuration;
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = nullptr;
+  for (const module_inst* m : *d.get()->TopModules())
+    if (m->VpiName() == "work@top") top = m;
+  ASSERT_NE(top, nullptr);
+  const module_inst* s = findNamed<module_inst>(top->Modules(), "u_s");
+  ASSERT_NE(s, nullptr);
+  EXPECT_EQ(s->VpiDefName(), "work@lf_sv");
+  EXPECT_EQ(paramValue(s, "W"), 6);
+  const module_inst* g = findNamed<module_inst>(top->Modules(), "u_g");
+  ASSERT_NE(g, nullptr);
+  EXPECT_EQ(g->VpiDefName(), "work@lf_sv");
+  EXPECT_EQ(paramValue(g, "W"), 3);
+  const module_inst* m = findNamed<module_inst>(top->Modules(), "u_m");
+  ASSERT_NE(m, nullptr);
+  const module_inst* ms = findNamed<module_inst>(m->Modules(), "u_s");
+  ASSERT_NE(ms, nullptr);
+  EXPECT_EQ(ms->VpiDefName(), "work@lf_sv");
+  EXPECT_EQ(ms->VpiFullName(), "work@top.u_m.u_s");
+  EXPECT_EQ(paramValue(ms, "W"), 7);
+}
+
 TEST(VhdlUhdmBuilder, SlicesAndRangeChoices) {
   // A slice of a record field and of an indexed element, and an aggregate
   // with a range choice.
