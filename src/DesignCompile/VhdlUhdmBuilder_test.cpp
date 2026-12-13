@@ -893,6 +893,49 @@ end architecture;
   EXPECT_EQ(paramValue(t, "h"), 3);
 }
 
+TEST(VhdlUhdmBuilder, InitialValuesOnNets) {
+  // A signal's `:= v` and a port's default, of any mode, are the net's
+  // initial value (vpiExpr), not a driver (uhdm2rtlil #2041).
+  VhdlDesign d({R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity t is
+  port (a : in    std_logic := '0';
+        o : out   std_logic := '1';
+        b : inout std_logic_vector(3 downto 0) := (others => '0');
+        n : out   std_logic);
+end entity;
+architecture rtl of t is
+  signal s : std_logic := '1';
+  signal u : std_logic;
+begin
+  n <= a and s and u;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  for (const module_inst* t : {d.get()->TopModules()->at(0)}) {
+    for (const char* name : {"a", "o", "b", "s"}) {
+      const nets* nt = findNamed<logic_net>(t->Nets(), name);
+      ASSERT_NE(nt, nullptr) << name;
+      ASSERT_NE(nt->Expr(), nullptr) << name;
+      EXPECT_EQ(nt->Expr()->VpiParent(), nt) << name;
+    }
+    for (const char* name : {"n", "u"}) {
+      const nets* nt = findNamed<logic_net>(t->Nets(), name);
+      ASSERT_NE(nt, nullptr) << name;
+      EXPECT_EQ(nt->Expr(), nullptr) << name;
+    }
+    const logic_net* o = findNamed<logic_net>(t->Nets(), "o");
+    const constant* c = any_cast<const constant*>(o->Expr());
+    ASSERT_NE(c, nullptr);
+    EXPECT_EQ(c->VpiValue(), "BIN:1");
+    // No driver was added for the defaults: the only cont_assign is n's.
+    size_t assigns = t->Cont_assigns() ? t->Cont_assigns()->size() : 0;
+    EXPECT_LE(assigns, 1u);
+  }
+}
+
 TEST(VhdlUhdmBuilder, OverloadAcrossScopes) {
   // An architecture's from_slv(x) overloads the package's from_slv(x, w)
   // instead of hiding it: its call of the two-argument form is bound to

@@ -13836,6 +13836,27 @@ class VhdlUhdmBuilder::Impl {
   }
 
   // --------------------------------------------------------- declarations
+  // `signal s : t := v` / a port's `:= v`: the value the object has before
+  // anything drives it (LRM 6.4.2.3, 14.7.3.4), on the net's (or a
+  // variable-modelled object's) vpiExpr.  Not a driver.
+  void setInitialValue(any* n, VP::Conditional_expressionContext* init,
+                       VScope& sc) {
+    if (init == nullptr || n == nullptr) return;
+    if (nets* nt = any_cast<nets*>(n)) {
+      if (nt->Expr() != nullptr) return;
+      expr* x = buildConditionalExpr(init, sc);
+      if (x == nullptr) return;
+      x->VpiParent(nt);
+      nt->Expr(x);
+    } else if (variables* v = any_cast<variables*>(n)) {
+      if (v->Expr() != nullptr) return;
+      expr* x = buildConditionalExpr(init, sc);
+      if (x == nullptr) return;
+      x->VpiParent(v);
+      v->Expr(x);
+    }
+  }
+
   // signal a, b : t;  -- in an entity, an architecture, a block or a package
   // (LRM 6.4.2.3; a package's signals are visible wherever it is used).
   template <class C>
@@ -13850,6 +13871,7 @@ class VhdlUhdmBuilder::Impl {
           nt->VhpiSigKindP(sk->KW_BUS() ? vhpiBus : vhpiRegister);
         if (sk->KW_BUS()) m_busSignals.insert(n);
       }
+      setInitialValue(n, sd->conditional_expression(), sc);
       addNet(cont, n);
       Sym sy;
       sy.obj = n;
@@ -18707,6 +18729,9 @@ class VhdlUhdmBuilder::Impl {
           sy.ts = ts;
           sy.portDir = dir;
           sc.add(pname, sy);
+          // A port's default is its initial value, whatever its mode
+          // (uhdm2rtlil #2041: an undriven out / inout port keeps it).
+          setInitialValue(n, sd->conditional_expression, sc);
           port* pt = loc(s.MakePort(), id);
           pt->VpiName(pname);
           pt->VpiDirection(dir);
