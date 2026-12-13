@@ -21,6 +21,7 @@
 #include "Surelog/DesignCompile/VhdlUhdmBuilder.h"
 
 #include <antlr4-runtime.h>
+#include <parser/VhdlLexer.h>
 #include <parser/VhdlParser.h>
 #include <uhdm/UhdmListener.h>
 #include <uhdm/uhdm.h>
@@ -1182,6 +1183,37 @@ class VhdlUhdmBuilder::Impl {
   };
   std::vector<SvDefparamUse> m_svDefparams;
   std::vector<SvBind> m_svBinds;
+  // The target instances of m_svBinds[i] some instance of the entity took.
+  std::vector<std::set<std::string>> m_svBindHits;
+
+  // A VHDL expression parsed from `text`, its tokens at `line`:`column`;
+  // null when it is not one.  The parse lives as long as the builder.
+  struct Snippet {
+    std::unique_ptr<antlr4::ANTLRInputStream> input;
+    std::unique_ptr<VhdlLexer> lexer;
+    std::unique_ptr<antlr4::CommonTokenStream> tokens;
+    std::unique_ptr<VhdlParser> parser;
+  };
+  std::vector<std::unique_ptr<Snippet>> m_snippets;
+  VP::ExpressionContext* parseExpression(const std::string& text, uint32_t line,
+                                         uint16_t column) {
+    std::string padded(line > 1 ? line - 1 : 0, '\n');
+    padded.append(column > 1 ? column - 1 : 0, ' ');
+    padded += text;
+    auto sn = std::make_unique<Snippet>();
+    sn->input = std::make_unique<antlr4::ANTLRInputStream>(padded);
+    sn->lexer = std::make_unique<VhdlLexer>(sn->input.get());
+    sn->lexer->removeErrorListeners();
+    sn->tokens = std::make_unique<antlr4::CommonTokenStream>(sn->lexer.get());
+    sn->parser = std::make_unique<VhdlParser>(sn->tokens.get());
+    sn->parser->removeErrorListeners();
+    VP::ExpressionContext* x = sn->parser->expression();
+    if (x == nullptr || sn->parser->getNumberOfSyntaxErrors() != 0 ||
+        sn->tokens->LA(1) != antlr4::Token::EOF)
+      return nullptr;
+    m_snippets.push_back(std::move(sn));
+    return x;
+  }
 
   // The defparams naming a parameter or generic of the instance `fullName`:
   // the name as the defparam spells it.  Instance names compare as VHDL
@@ -1242,6 +1274,21 @@ class VhdlUhdmBuilder::Impl {
       ga.hasValue = true;
     }
     return true;
+  }
+
+  // A target instance of a bind no instance of its entity took.
+  void reportUnmatchedBindInstances() {
+    if (m_probe) return;
+    for (size_t i = 0; i < m_svBinds.size(); i++)
+      for (const std::string& inst : m_svBinds[i].instances) {
+        if (m_svBindHits[i].count(lower(inst))) continue;
+        const SvBind& b = m_svBinds[i];
+        Location l(FileSystem::getInstance()->toPathId(b.file, m_symbols),
+                   b.line, b.column,
+                   m_symbols->registerSymbol(StrCat(b.target, ":", inst)));
+        Error err(ErrorDefinition::ELAB_UNMATCHED_BIND_INSTANCE, l);
+        m_errors->addError(err);
+      }
   }
 
   // A defparam no instance took names nothing.
@@ -16195,12 +16242,31 @@ class VhdlUhdmBuilder::Impl {
     sv->Instance(m_curModule);
   }
 
-  // The SystemVerilog binds onto the entity `e`, added to its instance `m`:
-  // each bound module is requested as an instance VHDL makes, and its ports
-  // are connected to the objects of the entity its actuals name.
+  // The SystemVerilog binds onto the entity `e`, added to its instance `m`
+  // when the bind names no instance or names this one (by its label, or a
+  // trailing part of its path): each bound module is requested as an
+  // instance VHDL makes, and its actuals are read in the entity's scope.
   void buildSvBinds(const EntityInfo& e, VScope& sc, module_inst* m) {
-    for (const SvBind& b : m_svBinds) {
+    for (size_t bi = 0; bi < m_svBinds.size(); bi++) {
+      const SvBind& b = m_svBinds[bi];
       if (lower(b.target) != e.name) continue;
+      if (!b.instances.empty()) {
+        const std::string full = lower(sc.fullName);
+        auto names = [&](const std::string& inst) {
+          const std::string want = lower(inst);
+          return full == want || (full.size() > want.size() &&
+                                  full.compare(full.size() - want.size(),
+                                               want.size(), want) == 0 &&
+                                  full[full.size() - want.size() - 1] == '.');
+        };
+        bool hit = false;
+        for (const std::string& inst : b.instances)
+          if (names(inst)) {
+            m_svBindHits[bi].insert(lower(inst));
+            hit = true;
+          }
+        if (!hit) continue;
+      }
       SvRequest r;
       r.module = b.module;
       r.params = b.params;
@@ -16210,8 +16276,10 @@ class VhdlUhdmBuilder::Impl {
       const PathId fileId =
           FileSystem::getInstance()->toPathId(b.file, m_symbols);
       auto reportBind = [&](ErrorDefinition::ErrorType type,
-                            const std::string& text) {
-        Location l(fileId, b.line, b.column, m_symbols->registerSymbol(text));
+                            const std::string& text, uint32_t line = 0,
+                            uint16_t column = 0) {
+        Location l(fileId, line ? line : b.line, line ? column : b.column,
+                   m_symbols->registerSymbol(text));
         Error err(type, l);
         m_errors->addError(err);
       };
@@ -16230,48 +16298,82 @@ class VhdlUhdmBuilder::Impl {
       sv->VpiColumnNo(b.column);
       sv->VpiEndLineNo(b.endLine);
       sv->VpiEndColumnNo(b.endColumn);
-      auto connect = [&](port* p, const std::string& actual) {
-        const std::vector<Sym>* syms = sc.findAll(lower(actual));
-        if (syms == nullptr || syms->empty() || syms->front().obj == nullptr) {
-          reportBind(ErrorDefinition::UHDM_UNDECLARED_IDENTIFIER, actual);
-          return;
+      auto plainName = [](const std::string& x) {
+        if (x.empty() || !std::isalpha(static_cast<unsigned char>(x[0])))
+          return false;
+        for (char ch : x)
+          if (!std::isalnum(static_cast<unsigned char>(ch)) && ch != '_')
+            return false;
+        return true;
+      };
+      auto connect = [&](port* p, const SvBindPort& bp) {
+        expr* x = nullptr;
+        if (plainName(bp.actual)) {
+          const std::vector<Sym>* syms = sc.findAll(lower(bp.actual));
+          if (syms == nullptr || syms->empty() ||
+              syms->front().obj == nullptr) {
+            reportBind(ErrorDefinition::UHDM_UNDECLARED_IDENTIFIER, bp.actual,
+                       bp.line, bp.column);
+            return;
+          }
+          ref_obj* r = refTo(lower(bp.actual), &syms->front(), nullptr, sc);
+          if (syms->front().ts) r->Typespec(refTs(syms->front().ts, r));
+          r->VpiFile(b.file);
+          r->VpiLineNo(bp.line ? bp.line : b.line);
+          r->VpiColumnNo(bp.line ? bp.column : b.column);
+          x = r;
+        } else {
+          // A select, a field, a concatenation or a constant: VHDL text,
+          // read as an expression of the entity where the bind writes it.
+          VP::ExpressionContext* e =
+              parseExpression(bp.actual, bp.line, bp.column);
+          if (e == nullptr) {
+            reportBind(ErrorDefinition::UHDM_UNSUPPORTED_EXPR, bp.actual,
+                       bp.line, bp.column);
+            return;
+          }
+          const std::string savedFile = m_file;
+          m_file = b.file;
+          x = buildExpr(e, sc);
+          m_file = savedFile;
+          if (x == nullptr) return;
         }
-        ref_obj* x = refTo(lower(actual), &syms->front(), nullptr, sc);
-        if (syms->front().ts) x->Typespec(refTs(syms->front().ts, x));
-        x->VpiFile(b.file);
-        x->VpiLineNo(b.line);
-        x->VpiColumnNo(b.column);
         x->VpiParent(p);
         p->High_conn(x);
       };
       if (sv->Ports()) {
         size_t index = 0;
-        for (const auto& [formal, actual] : b.ports) {
-          if (formal == "*") {
+        for (const SvBindPort& bp : b.ports) {
+          if (bp.formal == "*") {
             // .*: each port not connected otherwise, to the object of its
             // name.
             for (port* p : *sv->Ports()) {
               if (p->High_conn()) continue;
               const std::vector<Sym>* syms = sc.findAll(lower(p->VpiName()));
-              if (syms && !syms->empty() && syms->front().obj)
-                connect(p, std::string(p->VpiName()));
+              if (syms && !syms->empty() && syms->front().obj) {
+                SvBindPort implicit;
+                implicit.actual = std::string(p->VpiName());
+                implicit.line = bp.line;
+                implicit.column = bp.column;
+                connect(p, implicit);
+              }
             }
             continue;
           }
           port* p = nullptr;
-          if (formal.empty()) {
+          if (bp.formal.empty()) {
             if (index < sv->Ports()->size()) p = sv->Ports()->at(index);
             ++index;
           } else {
             for (port* q : *sv->Ports())
-              if (q->VpiName() == formal) p = q;
+              if (q->VpiName() == bp.formal) p = q;
           }
           if (p == nullptr) {
             reportBind(ErrorDefinition::ELAB_UNKNOWN_PORT,
-                       StrCat(b.module, ".", formal));
+                       StrCat(b.module, ".", bp.formal), bp.line, bp.column);
             continue;
           }
-          if (!actual.empty()) connect(p, actual);
+          if (!bp.actual.empty()) connect(p, bp);
         }
       }
       addModule(m, sv);
@@ -20599,6 +20701,7 @@ class VhdlUhdmBuilder::Impl {
         if (v) v->erase(std::remove_if(v->begin(), v->end(), isBind), v->end());
     }
     reportUnusedDefparams();
+    reportUnmatchedBindInstances();
     dropUnusedPrecompiled();
     return tops.empty() ? std::string() : m_entities[tops.front()].name;
   }
@@ -20624,7 +20727,10 @@ class VhdlUhdmBuilder::Impl {
 
   const std::vector<SvRequest>& askedSvRequests() const { return m_requests; }
 
-  void setSvBinds(std::vector<SvBind> binds) { m_svBinds = std::move(binds); }
+  void setSvBinds(std::vector<SvBind> binds) {
+    m_svBinds = std::move(binds);
+    m_svBindHits.assign(m_svBinds.size(), {});
+  }
 
   void setSvDefparams(std::vector<SvDefparam> defparams) {
     m_svDefparams.clear();

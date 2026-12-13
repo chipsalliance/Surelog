@@ -1423,6 +1423,161 @@ endmodule
   }
 }
 
+TEST(VhdlUhdmBuilder, MixedBindOntoVhdlInstances) {
+  // bind <entity>: <instances> (IEEE 1800 23.11): the checker is added to
+  // the named instances of the entity only, at any depth; a name no
+  // instance has is reported.
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"vleaf.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity vleaf is
+  port (a : in std_logic_vector(7 downto 0);
+        y : out std_logic_vector(7 downto 0));
+end entity;
+architecture rtl of vleaf is
+begin
+  y <= not a;
+end architecture;
+)"},
+                                                            {"top.sv", R"(
+module a_chk (input logic [7:0] a, y);
+endmodule
+bind vleaf: u_v, u_l, u_none a_chk chk (.a(a), .y(y));
+module smid (input logic [7:0] a, output logic [7:0] y, z);
+  vleaf u_l (.a(a), .y(y));
+  vleaf u_k (.a(a), .y(z));
+endmodule
+module top (input logic [7:0] a, output logic [7:0] y, z, w, x);
+  vleaf u_v (.a(a), .y(y));
+  vleaf u_w (.a(a), .y(z));
+  smid u_m (.a(a), .y(w), .z(x));
+endmodule
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const std::vector<std::string> unmatched =
+      d.reports(ErrorDefinition::ELAB_UNMATCHED_BIND_INSTANCE);
+  ASSERT_EQ(unmatched.size(), 1);
+  EXPECT_NE(unmatched[0].find("vleaf:u_none"), std::string::npos);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const module_inst* m = findNamed<module_inst>(top->Modules(), "u_m");
+  ASSERT_NE(m, nullptr);
+  // Bound into u_v and u_m.u_l, not into u_w nor u_m.u_k.
+  for (const auto& [v, bound] :
+       std::vector<std::pair<const module_inst*, bool>>{
+           {findNamed<module_inst>(top->Modules(), "u_v"), true},
+           {findNamed<module_inst>(top->Modules(), "u_w"), false},
+           {findNamed<module_inst>(m->Modules(), "u_l"), true},
+           {findNamed<module_inst>(m->Modules(), "u_k"), false}}) {
+    ASSERT_NE(v, nullptr);
+    const module_inst* chk = findNamed<module_inst>(v->Modules(), "chk");
+    EXPECT_EQ(chk != nullptr, bound) << v->VpiFullName();
+    if (chk == nullptr) continue;
+    EXPECT_EQ(chk->VpiDefName(), "work@a_chk");
+    EXPECT_EQ(chk->VpiFullName(), StrCat(v->VpiFullName(), ".chk"));
+  }
+}
+
+TEST(VhdlUhdmBuilder, MixedBindActualsInEntityScope) {
+  // The actuals of a bind onto a VHDL entity that are not names, read in
+  // the entity's scope: a bit and a part select of a signal, a field of a
+  // record, a bit of that field, a concatenation, literals and a constant.
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"vleaf.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity vleaf is
+  port (a : in std_logic_vector(7 downto 0);
+        y : out std_logic_vector(7 downto 0));
+end entity;
+architecture rtl of vleaf is
+  type rec_t is record
+    f : std_logic_vector(3 downto 0);
+    g : std_logic;
+  end record;
+  constant C : std_logic_vector(3 downto 0) := "1010";
+  signal t : std_logic_vector(7 downto 0);
+  signal r : rec_t;
+begin
+  t <= not a;
+  r.f <= a(3 downto 0);
+  r.g <= a(7);
+  y <= t;
+end architecture;
+)"},
+                                                            {"top.sv", R"(
+module e_chk (input logic b, input logic [3:0] lo, f, input logic fb,
+              input logic [8:0] cat, input logic [3:0] k, input logic one,
+              input logic [3:0] c);
+endmodule
+bind vleaf e_chk chk (.b(t[3]), .lo(a[3:0]), .f(r.f), .fb(r.f[1]),
+                      .cat({t, r.g}), .k(4'h5), .one(1'b1), .c(C));
+module top (input logic [7:0] a, output logic [7:0] y);
+  vleaf u_v (.a(a), .y(y));
+endmodule
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1);
+  const module_inst* v =
+      findNamed<module_inst>(d.get()->TopModules()->at(0)->Modules(), "u_v");
+  ASSERT_NE(v, nullptr);
+  const module_inst* chk = findNamed<module_inst>(v->Modules(), "chk");
+  ASSERT_NE(chk, nullptr);
+  ASSERT_NE(chk->Ports(), nullptr);
+  auto conn = [&](std::string_view name) -> const any* {
+    for (const port* p : *chk->Ports())
+      if (p->VpiName() == name) return p->High_conn();
+    return nullptr;
+  };
+  auto objectOf = [&](const any* x) -> std::string {
+    const ref_obj* r = any_cast<const ref_obj*>(x);
+    return (r && r->Actual_group()) ? std::string(r->Actual_group()->VpiName())
+                                    : std::string();
+  };
+  const bit_select* b = any_cast<const bit_select*>(conn("b"));
+  ASSERT_NE(b, nullptr);
+  EXPECT_EQ(b->VpiName(), "t");
+  ASSERT_NE(b->Actual_group(), nullptr);
+  EXPECT_EQ(any_cast<const nets*>(b->Actual_group())->VpiFullName(),
+            "work@top.u_v.t");
+  EXPECT_EQ(constValue(b->VpiIndex()), 3);
+  const part_select* lo = any_cast<const part_select*>(conn("lo"));
+  ASSERT_NE(lo, nullptr);
+  EXPECT_EQ(lo->VpiName(), "a");
+  EXPECT_EQ(constValue(lo->Left_range()), 3);
+  EXPECT_EQ(constValue(lo->Right_range()), 0);
+  const hier_path* f = any_cast<const hier_path*>(conn("f"));
+  ASSERT_NE(f, nullptr);
+  ASSERT_EQ(f->Path_elems()->size(), 2);
+  EXPECT_EQ(objectOf(f->Path_elems()->at(0)), "r");
+  EXPECT_EQ(f->Path_elems()->at(1)->VpiName(), "f");
+  const hier_path* fb = any_cast<const hier_path*>(conn("fb"));
+  ASSERT_NE(fb, nullptr);
+  ASSERT_EQ(fb->Path_elems()->size(), 2);
+  const bit_select* fbs = any_cast<const bit_select*>(fb->Path_elems()->at(1));
+  ASSERT_NE(fbs, nullptr);
+  EXPECT_EQ(fbs->VpiName(), "f");
+  EXPECT_EQ(constValue(fbs->VpiIndex()), 1);
+  const operation* cat = any_cast<const operation*>(conn("cat"));
+  ASSERT_NE(cat, nullptr);
+  EXPECT_EQ(cat->VpiOpType(), vpiConcatOp);
+  ASSERT_EQ(cat->Operands()->size(), 2);
+  EXPECT_EQ(objectOf(cat->Operands()->at(0)), "t");
+  EXPECT_EQ(any_cast<const hier_path*>(cat->Operands()->at(1))->VpiName(),
+            "r.g");
+  const constant* k = any_cast<const constant*>(conn("k"));
+  ASSERT_NE(k, nullptr);
+  EXPECT_EQ(k->VpiValue(), "BIN:0101");
+  EXPECT_EQ(k->VpiSize(), 4);
+  const constant* one = any_cast<const constant*>(conn("one"));
+  ASSERT_NE(one, nullptr);
+  EXPECT_EQ(one->VpiValue(), "BIN:1");
+  EXPECT_EQ(objectOf(conn("c")), "c");
+}
+
 TEST(VhdlUhdmBuilder, MixedExtendedIdentifiers) {
   // VHDL names SystemVerilog modules, ports and parameters by extended
   // identifiers, which designate them exactly: a mixed-case name, an
