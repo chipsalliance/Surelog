@@ -20210,6 +20210,24 @@ class VhdlUhdmBuilder::Impl {
         generics[lower(pa->Lhs()->VpiName())] = ga;
       }
     }
+    // An unconstrained port has the index range of its actual (LRM
+    // 6.5.6.3): of the SystemVerilog object, or part-select, connected to
+    // it, by name or by position.
+    PortBounds portBounds;
+    if (sv->Ports()) {
+      const Formals f = formalsOf(nullptr, e.ctx->port_clause());
+      for (size_t i = 0; i < sv->Ports()->size(); i++) {
+        const port* svp = sv->Ports()->at(i);
+        const std::string formal =
+            !svp->VpiName().empty()
+                ? lower(svp->VpiName())
+                : (i < f.ports.size() ? f.ports[i] : std::string());
+        int64_t l = 0, r = 0;
+        if (!formal.empty() && svActualBounds(svp->High_conn(), l, r))
+          portBounds[formal] = {l, r};
+      }
+    }
+    m_portBounds = &portBounds;
     module_inst* m =
         buildModule(e, e.archs.empty() ? nullptr : &e.archs.back(), &generics,
                     std::string(sv->VpiName()), std::string(sv->VpiFullName()));
@@ -20242,6 +20260,28 @@ class VhdlUhdmBuilder::Impl {
       }
     }
     return m;
+  }
+
+  // The index range of a SystemVerilog actual of one packed dimension with
+  // static bounds: a vector object, or a part-select of one.
+  static bool svActualBounds(const any* x, int64_t& l, int64_t& r) {
+    if (x == nullptr) return false;
+    if (const part_select* ps = any_cast<const part_select*>(x))
+      return constValue(ps->Left_range(), l) &&
+             constValue(ps->Right_range(), r);
+    const ref_obj* ro = any_cast<const ref_obj*>(x);
+    const any* obj = ro ? ro->Actual_group() : nullptr;
+    const ref_typespec* rt = nullptr;
+    if (const nets* n = any_cast<const nets*>(obj))
+      rt = n->Typespec();
+    else if (const variables* v = any_cast<const variables*>(obj))
+      rt = v->Typespec();
+    const typespec* ts = rt ? rt->Actual_typespec() : nullptr;
+    const VectorOfrange* rs = rangesOf(ts);
+    return rs && rs->size() == 1 &&
+           (any_cast<const logic_typespec*>(ts) ||
+            any_cast<const bit_typespec*>(ts)) &&
+           rangeBounds(ts, l, r);
   }
 
   static port* findPort(module_inst* m, const std::string& name) {

@@ -15202,4 +15202,73 @@ end architecture;
   }
 }
 
+TEST(VhdlUhdmBuilder, SvActualsConstrainUnconstrainedPorts) {
+  // A VHDL entity with unconstrained ports instantiated from SystemVerilog
+  // at two widths: each instance's ports take the index range of their
+  // actual (LRM 6.5.6.3) -- a vector, a part-select, by name or by
+  // position -- so 'length, 'high and 'range fold in it.  They were left
+  // rangeless, and a'length did not fold.
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"core.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity leaf is
+  generic (W : natural; H : natural);
+  port (a : in std_logic_vector(W - 1 downto 0);
+        y : out std_logic_vector(W - 1 downto 0));
+end entity;
+architecture rtl of leaf is
+begin
+  y <= a;
+end architecture;
+library ieee;
+use ieee.std_logic_1164.all;
+entity uadd is
+  port (a : in std_logic_vector;
+        s : out std_logic_vector);
+end entity;
+architecture rtl of uadd is
+  signal t : std_logic_vector(a'range);
+begin
+  u : entity work.leaf generic map (W => a'length, H => a'high)
+    port map (a => a, y => t);
+  s <= t;
+end architecture;
+)"},
+                                                            {"top.sv", R"(
+module top (input logic [3:0] a4, input logic [11:0] a12,
+            input logic [15:0] w,
+            output logic [3:0] s4, output logic [11:0] s12,
+            output logic [5:2] s6);
+  uadd u4  (.a(a4), .s(s4));
+  uadd u12 (a12, s12);
+  uadd u6  (.a(w[9:6]), .s(s6));
+endmodule
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  auto inst = [&](std::string_view name) {
+    return findNamed<module_inst>(top->Modules(), name);
+  };
+  EXPECT_EQ(firstBounds(netTypeOf(inst("u4"), "a")), "3:0");
+  EXPECT_EQ(firstBounds(netTypeOf(inst("u4"), "s")), "3:0");
+  EXPECT_EQ(firstBounds(netTypeOf(inst("u4"), "t")), "3:0");
+  EXPECT_EQ(firstBounds(netTypeOf(inst("u12"), "a")), "11:0");
+  EXPECT_EQ(firstBounds(netTypeOf(inst("u12"), "s")), "11:0");
+  EXPECT_EQ(firstBounds(netTypeOf(inst("u12"), "t")), "11:0");
+  EXPECT_EQ(firstBounds(netTypeOf(inst("u6"), "a")), "9:6");
+  EXPECT_EQ(firstBounds(netTypeOf(inst("u6"), "s")), "5:2");
+  auto leaf = [&](std::string_view name) {
+    const module_inst* m = inst(name);
+    return m ? findNamed<module_inst>(m->Modules(), "u") : nullptr;
+  };
+  EXPECT_EQ(paramValue(leaf("u4"), "w"), 4);
+  EXPECT_EQ(paramValue(leaf("u4"), "h"), 3);
+  EXPECT_EQ(paramValue(leaf("u12"), "w"), 12);
+  EXPECT_EQ(paramValue(leaf("u12"), "h"), 11);
+  EXPECT_EQ(paramValue(leaf("u6"), "w"), 4);
+  EXPECT_EQ(paramValue(leaf("u6"), "h"), 9);
+}
+
 }  // namespace SURELOG
