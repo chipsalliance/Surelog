@@ -916,6 +916,99 @@ end architecture;
   EXPECT_EQ(pieces(v, "y"), (std::vector<std::string>{"z()", "z()"}));
 }
 
+TEST(VhdlUhdmBuilder, IndividualAssociationOfSvInterfacePort) {
+  // The interface port of a SystemVerilog module associated member by
+  // member from VHDL (`m.op => op`, the members of an interface being the
+  // elements of a record): the architecture gets an instance of the
+  // interface, connected to the port, and an assignment per member, from
+  // the actual to a member the module reads and to the actual from one it
+  // writes.
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"core.sv", R"(
+interface alu_if;
+  logic [1:0] op;
+  logic [7:0] a, b, y;
+endinterface
+module alu_ifc (alu_if m);
+  always_comb
+    case (m.op)
+      2'd0: m.y = m.a + m.b;
+      default: m.y = m.a ^ m.b;
+    endcase
+endmodule
+)"},
+                                                            {"top.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity top is
+  port (op   : in  std_logic_vector(1 downto 0);
+        a, b : in  std_logic_vector(7 downto 0);
+        y    : out std_logic_vector(7 downto 0));
+end entity;
+architecture rtl of top is
+begin
+  u : entity work.alu_ifc
+    port map (m.op => op, m.a => a, m.b => b, m.y => y);
+end architecture;
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  // Each view: the assignments, as "<lhs> <- <rhs>".
+  auto assigns = [](const module_inst* m) {
+    std::set<std::string> out;
+    if (m->Cont_assigns())
+      for (const cont_assign* ca : *m->Cont_assigns())
+        out.insert(StrCat(ca->Lhs()->VpiName(), " <- ", ca->Rhs()->VpiName()));
+    return out;
+  };
+  const std::set<std::string> want{"u__m.op <- op", "u__m.a <- a",
+                                   "u__m.b <- b", "y <- u__m.y"};
+  const module_inst* top = nullptr;
+  for (const module_inst* m : *d.get()->TopModules())
+    if (m->VpiName() == "work@top") top = m;
+  ASSERT_NE(top, nullptr);
+  EXPECT_EQ(assigns(top), want);
+  ASSERT_NE(top->Interfaces(), nullptr);
+  ASSERT_EQ(top->Interfaces()->size(), 1);
+  const interface_inst* inst = top->Interfaces()->at(0);
+  EXPECT_EQ(inst->VpiName(), "u__m");
+  EXPECT_EQ(inst->VpiFullName(), "work@top.u__m");
+  EXPECT_EQ(inst->VpiDefName(), "work@alu_if");
+  ASSERT_NE(inst->Variables(), nullptr);
+  EXPECT_EQ(inst->Variables()->size(), 4);
+  const module_inst* u = findNamed<module_inst>(top->Modules(), "u");
+  ASSERT_NE(u, nullptr);
+  const port* m = findNamed<port>(u->Ports(), "m");
+  ASSERT_NE(m, nullptr);
+  const ref_obj* hc = any_cast<const ref_obj*>(m->High_conn());
+  ASSERT_NE(hc, nullptr);
+  EXPECT_EQ(hc->Actual_group(), inst);
+  // The members' references are bound to the instance's members.
+  for (const cont_assign* ca : *top->Cont_assigns())
+    for (const expr* x : {ca->Lhs(), ca->Rhs()})
+      if (const hier_path* hp = any_cast<const hier_path*>(x)) {
+        ASSERT_EQ(hp->Path_elems()->size(), 2);
+        const ref_obj* tail = any_cast<const ref_obj*>(hp->Path_elems()->at(1));
+        ASSERT_NE(tail, nullptr);
+        ASSERT_NE(tail->Actual_group(), nullptr);
+        EXPECT_EQ(tail->Actual_group()->VpiParent(), inst);
+      }
+
+  // The definition: the same assignments, and the reference to the
+  // instance, by name.
+  const module_inst* def = nullptr;
+  for (const module_inst* x : *d.get()->AllModules())
+    if (x->VpiDefName() == "work@top") def = x;
+  ASSERT_NE(def, nullptr);
+  EXPECT_EQ(assigns(def), want);
+  ASSERT_NE(def->Ref_modules(), nullptr);
+  const ref_module* rm = def->Ref_modules()->at(0);
+  const port* dm = findNamed<port>(rm->Ports(), "m");
+  ASSERT_NE(dm, nullptr);
+  ASSERT_NE(dm->High_conn(), nullptr);
+  EXPECT_EQ(dm->High_conn()->VpiName(), "u__m");
+}
+
 TEST(VhdlUhdmBuilder, SlicesAndRangeChoices) {
   // A slice of a record field and of an indexed element, and an aggregate
   // with a range choice.
