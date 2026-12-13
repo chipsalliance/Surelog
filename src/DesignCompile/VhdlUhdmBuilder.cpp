@@ -13927,18 +13927,21 @@ class VhdlUhdmBuilder::Impl {
   // anything drives it (LRM 6.4.2.3, 14.7.3.4), on the net's (or a
   // variable-modelled object's) vpiExpr.  Not a driver.
   void setInitialValue(any* n, VP::Conditional_expressionContext* init,
-                       VScope& sc) {
+                       VScope& sc, const typespec* ts) {
     if (init == nullptr || n == nullptr) return;
+    const std::string fam = tsFamily(ts);
     if (nets* nt = any_cast<nets*>(n)) {
       if (nt->Expr() != nullptr) return;
       expr* x = buildConditionalExpr(init, sc);
       if (x == nullptr) return;
+      x = asContextType(x, fam);
       x->VpiParent(nt);
       nt->Expr(x);
     } else if (variables* v = any_cast<variables*>(n)) {
       if (v->Expr() != nullptr) return;
       expr* x = buildConditionalExpr(init, sc);
       if (x == nullptr) return;
+      x = asContextType(x, fam);
       x->VpiParent(v);
       v->Expr(x);
     }
@@ -13958,7 +13961,7 @@ class VhdlUhdmBuilder::Impl {
           nt->VhpiSigKindP(sk->KW_BUS() ? vhpiBus : vhpiRegister);
         if (sk->KW_BUS()) m_busSignals.insert(n);
       }
-      setInitialValue(n, sd->conditional_expression(), sc);
+      setInitialValue(n, sd->conditional_expression(), sc, ts);
       addNet(cont, n);
       Sym sy;
       sy.obj = n;
@@ -18818,7 +18821,7 @@ class VhdlUhdmBuilder::Impl {
           sc.add(pname, sy);
           // A port's default is its initial value, whatever its mode
           // (uhdm2rtlil #2041: an undriven out / inout port keeps it).
-          setInitialValue(n, sd->conditional_expression, sc);
+          setInitialValue(n, sd->conditional_expression, sc, ts);
           port* pt = loc(s.MakePort(), id);
           pt->VpiName(pname);
           pt->VpiDirection(dir);

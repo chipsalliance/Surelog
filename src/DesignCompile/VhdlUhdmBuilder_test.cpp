@@ -908,8 +908,9 @@ end entity;
 architecture rtl of t is
   signal s : std_logic := '1';
   signal u : std_logic;
+  signal ch : character := '0';
 begin
-  n <= a and s and u;
+  n <= a and s and u and (ch ?= '0');
 end architecture;
 )"});
   ASSERT_NE(d.get(), nullptr);
@@ -930,6 +931,14 @@ end architecture;
     const constant* c = any_cast<const constant*>(o->Expr());
     ASSERT_NE(c, nullptr);
     EXPECT_EQ(c->VpiValue(), "BIN:1");
+    // A character signal's initial value is the character's code.
+    const nets* ch = nullptr;
+    for (const nets* x : *t->Nets())
+      if (x->VpiName() == "ch") ch = x;
+    ASSERT_NE(ch, nullptr);
+    const constant* cc = any_cast<const constant*>(ch->Expr());
+    ASSERT_NE(cc, nullptr);
+    EXPECT_EQ(cc->VpiValue(), "UINT:48");
     // No driver was added for the defaults: the only cont_assign is n's.
     size_t assigns = t->Cont_assigns() ? t->Cont_assigns()->size() : 0;
     EXPECT_LE(assigns, 1u);
