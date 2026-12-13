@@ -1709,6 +1709,176 @@ endmodule
   EXPECT_EQ(st->Members()->at(1)->VpiName(), "a");
 }
 
+TEST(VhdlUhdmBuilder, MixedSvImportsVhdlPackageTypes) {
+  // The VHDL package SystemVerilog imports mirrors an enumeration, arrays of
+  // vectors and of records (unpacked), a ranged subtype, boolean, natural
+  // and positive constants, and constants whose values elaboration folds: a
+  // call of a function of the package, and aggregates.
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"vpkg.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+package cfg_pkg is
+  type state_t is (IDLE, RUN, DONE);
+  subtype byte_t is std_logic_vector(7 downto 0);
+  type bytes_t is array (0 to 3) of byte_t;
+  type rec_t is record
+    a : std_logic_vector(3 downto 0);
+    b : std_logic;
+  end record;
+  type recs_t is array (0 to 1) of rec_t;
+  subtype small_t is integer range 0 to 15;
+  constant EN : boolean := true;
+  constant N : natural := 5;
+  constant P : positive := 3;
+  constant S : small_t := 9;
+  constant ST : state_t := DONE;
+  function f(x : integer) return integer;
+  constant FW : integer := f(4);
+  constant AG : std_logic_vector(7 downto 0) := (7 => '1', 0 => '1',
+                                                 others => '0');
+  constant TB : bytes_t := (x"01", x"02", x"03", x"04");
+  constant TR : recs_t := ((x"5", '1'), (x"a", '0'));
+end package;
+package body cfg_pkg is
+  function f(x : integer) return integer is
+  begin
+    return x * 3;
+  end function;
+end package body;
+)"},
+                                                            {"top.sv", R"(
+import cfg_pkg::*;
+module top (input logic [7:0] a, output logic [7:0] y);
+  state_t s;
+  bytes_t b;
+  recs_t r;
+  small_t k;
+  localparam int VEN = EN;
+  localparam int VN = N;
+  localparam int VP = P;
+  localparam int VS = S;
+  localparam int VST = ST;
+  localparam int VDONE = DONE;
+  localparam int VFW = FW;
+  localparam int VAG = AG;
+  localparam int VTB = TB[1];
+  localparam int VTR = TR[1].a;
+  assign s = RUN;
+  assign y = a;
+endmodule
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  EXPECT_EQ(paramValue(top, "VEN"), 1);
+  EXPECT_EQ(paramValue(top, "VN"), 5);
+  EXPECT_EQ(paramValue(top, "VP"), 3);
+  EXPECT_EQ(paramValue(top, "VS"), 9);
+  EXPECT_EQ(paramValue(top, "VST"), 2);
+  EXPECT_EQ(paramValue(top, "VDONE"), 2);
+  EXPECT_EQ(paramValue(top, "VFW"), 12);
+  // Vectors are binary constants.
+  auto bits = [&](std::string_view name) -> std::string {
+    for (const param_assign* pa : *top->Param_assigns())
+      if (pa->Lhs()->VpiName() == name)
+        if (const constant* c = any_cast<const constant*>(pa->Rhs()))
+          return std::string(c->VpiValue());
+    return "";
+  };
+  EXPECT_EQ(bits("VAG"), "BIN:10000001");
+  EXPECT_EQ(bits("VTB"), "BIN:00000010");
+  EXPECT_EQ(bits("VTR"), "BIN:1010");
+  // The type of a variable or a net, by how the model declares it.
+  auto typeOf = [&](std::string_view name) -> const typespec* {
+    const ref_typespec* rts = nullptr;
+    if (top->Variables())
+      for (const variables* v : *top->Variables())
+        if (v->VpiName() == name) rts = v->Typespec();
+    if (top->Nets())
+      for (const nets* n : *top->Nets())
+        if (n->VpiName() == name) rts = n->Typespec();
+    if (top->Array_nets())
+      for (const array_net* n : *top->Array_nets())
+        if (n->VpiName() == name) rts = n->Typespec();
+    return rts ? rts->Actual_typespec() : nullptr;
+  };
+  const enum_typespec* et = any_cast<const enum_typespec*>(typeOf("s"));
+  ASSERT_NE(et, nullptr);
+  ASSERT_NE(et->Enum_consts(), nullptr);
+  ASSERT_EQ(et->Enum_consts()->size(), 3);
+  // Spelled as SystemVerilog spells them; IDLE, which it does not name,
+  // as VHDL does.
+  EXPECT_EQ(et->Enum_consts()->at(0)->VpiName(), "idle");
+  EXPECT_EQ(et->Enum_consts()->at(1)->VpiName(), "RUN");
+  EXPECT_EQ(et->Enum_consts()->at(2)->VpiName(), "DONE");
+  // Unpacked arrays of a vector and of a packed struct.
+  for (const auto& [name, elem] :
+       std::vector<std::pair<std::string_view, UHDM_OBJECT_TYPE>>{
+           {"b", uhdmlogic_typespec}, {"r", uhdmstruct_typespec}}) {
+    const array_typespec* at = any_cast<const array_typespec*>(typeOf(name));
+    ASSERT_NE(at, nullptr) << name;
+    ASSERT_NE(at->Ranges(), nullptr) << name;
+    ASSERT_EQ(at->Ranges()->size(), 1) << name;
+    EXPECT_EQ(constValue(at->Ranges()->at(0)->Left_expr()), 0) << name;
+    ASSERT_NE(at->Elem_typespec(), nullptr) << name;
+    EXPECT_EQ(at->Elem_typespec()->Actual_typespec()->UhdmType(), elem) << name;
+  }
+  EXPECT_NE(any_cast<const int_typespec*>(typeOf("k")), nullptr);
+}
+
+TEST(VhdlUhdmBuilder, MixedSvImportsVhdlPackagePrecompiledCall) {
+  // A constant of a VHDL package SystemVerilog imports, whose value is a
+  // call of ieee.numeric_std's to_unsigned, restored from the precompiled
+  // library: the mirror folds it as elaboration does.
+  constexpr std::string_view kLibrary = R"(
+package numeric_std is
+  type unsigned is array (natural range <>) of bit;
+  function to_unsigned (arg, size : natural) return unsigned;
+end package;
+package body numeric_std is
+  function to_unsigned (arg, size : natural) return unsigned is
+    variable r : unsigned(size - 1 downto 0);
+  begin
+    return r;
+  end function;
+end package body;
+)";
+  VhdlDesign lib({{"ieee/numeric_std.vhd", kLibrary}},
+                 "library ieee ieee/*.vhd;\n");
+  ASSERT_NE(lib.get(), nullptr);
+  ASSERT_TRUE(fs::exists(lib.uhdm()));
+  VhdlDesign::Options options;
+  options.precompiledLibrary = "ieee";
+  options.precompiledUhdm = lib.uhdm();
+  VhdlDesign d({{"vpkg.vhd", R"(
+library ieee;
+use ieee.numeric_std.all;
+package cfg_pkg is
+  constant U : unsigned(7 downto 0) := to_unsigned(200, 8);
+end package;
+)"},
+                {"top.sv", R"(
+import cfg_pkg::*;
+module top (input logic [7:0] a, output logic [7:0] y);
+  localparam logic [7:0] VU = U;
+  assign y = a;
+endmodule
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Param_assigns(), nullptr);
+  const constant* vu = nullptr;
+  for (const param_assign* pa : *top->Param_assigns())
+    if (pa->Lhs()->VpiName() == "VU") vu = any_cast<const constant*>(pa->Rhs());
+  ASSERT_NE(vu, nullptr);
+  EXPECT_EQ(vu->VpiValue(), "BIN:11001000");
+}
+
 TEST(VhdlUhdmBuilder, SlicesAndRangeChoices) {
   // A slice of a record field and of an indexed element, and an aggregate
   // with a range choice.

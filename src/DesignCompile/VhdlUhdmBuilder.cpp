@@ -20159,10 +20159,25 @@ class VhdlUhdmBuilder::Impl {
     return out;
   }
 
-  // A typespec as a SystemVerilog data type; empty when it has none here.
-  static std::string svTypeOf(const typespec* ts,
-                              const std::set<std::string>& words) {
-    if (ts == nullptr) return "";
+  // A typespec as a SystemVerilog data type: `base` precedes the name,
+  // `unpacked` (its unpacked dimensions) follows it; an empty base when it
+  // has none here.  `names`: the types already declared, by their SV name.
+  // An array of a scalar logic or bit is packed; an array of anything else
+  // (vectors, records, enumerations) is unpacked.
+  struct SvType {
+    std::string base;
+    std::string unpacked;
+  };
+  using SvNames = std::map<const typespec*, std::string>;
+  static SvType svTypeOf(const typespec* ts, const std::set<std::string>& words,
+                         const SvNames* names = nullptr) {
+    SvType out;
+    if (ts == nullptr) return out;
+    if (names)
+      if (auto it = names->find(ts); it != names->end()) {
+        out.base = it->second;
+        return out;
+      }
     auto ranges = [](const VectorOfrange* rs, std::string& out) {
       if (rs == nullptr) return true;
       for (const range* r : *rs) {
@@ -20173,42 +20188,149 @@ class VhdlUhdmBuilder::Impl {
       }
       return true;
     };
-    std::string out;
     if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts)) {
-      if (lt->Elem_typespec()) return "";
-      out = "logic";
-      if (!ranges(lt->Ranges(), out)) return "";
+      if (lt->Elem_typespec()) return out;
+      std::string b = lt->VpiSigned() ? "logic signed" : "logic";
+      if (!ranges(lt->Ranges(), b)) return out;
+      out.base = b;
     } else if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts)) {
-      out = "bit";
-      if (!ranges(bt->Ranges(), out)) return "";
+      std::string b = "bit";
+      if (!ranges(bt->Ranges(), b)) return out;
+      out.base = b;
     } else if (any_cast<const int_typespec*>(ts) ||
                any_cast<const integer_typespec*>(ts)) {
-      out = "int";
+      out.base = "int";
+    } else if (const enum_typespec* et = any_cast<const enum_typespec*>(ts)) {
+      // Literals in order, each at its position (LRM 5.2.2.1); a character
+      // literal has no SystemVerilog name.
+      if (et->Enum_consts() == nullptr || et->Enum_consts()->empty())
+        return out;
+      const size_t n = et->Enum_consts()->size();
+      int64_t w = 1;
+      while ((int64_t{1} << w) < static_cast<int64_t>(n)) w++;
+      std::string b = StrCat("enum logic [", w - 1, ":0] {");
+      for (size_t i = 0; i < n; i++) {
+        const std::string lit(et->Enum_consts()->at(i)->VpiName());
+        if (lit.empty() || lit[0] == '\'') return out;
+        const std::vector<std::string> sp = svSpellings(lit, words);
+        StrAppend(&b, i ? ", " : "", sp.front());
+      }
+      out.base = b + "}";
     } else if (const struct_typespec* st =
                    any_cast<const struct_typespec*>(ts)) {
-      if (st->Members() == nullptr) return "";
-      out = "struct packed {";
+      if (st->Members() == nullptr) return out;
+      std::string b = "struct packed {";
       for (const typespec_member* m : *st->Members()) {
-        const std::string t = svTypeOf(
-            m->Typespec() ? m->Typespec()->Actual_typespec() : nullptr, words);
-        if (t.empty()) return "";
-        const std::vector<std::string> names =
+        const SvType t =
+            svTypeOf(m->Typespec() ? m->Typespec()->Actual_typespec() : nullptr,
+                     words, names);
+        // A packed struct has no unpacked member.
+        if (t.base.empty() || !t.unpacked.empty()) return out;
+        const std::vector<std::string> sp =
             svSpellings(std::string(m->VpiName()), words);
         // A field has one name: the one SystemVerilog spells, if only one.
-        StrAppend(&out, " ", t, " ",
-                  names.size() == 1 ? names[0] : std::string(m->VpiName()),
-                  ";");
+        StrAppend(&b, " ", t.base, " ",
+                  sp.size() == 1 ? sp[0] : std::string(m->VpiName()), ";");
       }
-      out += " }";
-    } else {
-      return "";
+      out.base = b + " }";
+    } else if (const array_typespec* at = any_cast<const array_typespec*>(ts)) {
+      // Constrained only: an unconstrained array type has no SV type.
+      if (at->Ranges() == nullptr || at->Ranges()->empty()) return out;
+      const typespec* ets = at->Elem_typespec()
+                                ? at->Elem_typespec()->Actual_typespec()
+                                : nullptr;
+      std::string dims;
+      if (!ranges(at->Ranges(), dims)) return out;
+      const SvType e = svTypeOf(ets, words, names);
+      if (e.base.empty()) return out;
+      const bool scalar = (e.base == "logic" || e.base == "bit") &&
+                          e.unpacked.empty() &&
+                          !any_cast<const enum_typespec*>(ets);
+      if (scalar) {
+        out.base = e.base + dims;
+      } else {
+        out.base = e.base;
+        out.unpacked = dims + e.unpacked;
+      }
     }
     return out;
   }
 
+  // A value of the interpreter as a SystemVerilog constant of type `ts`;
+  // empty when it has no spelling.
+  static std::string svValueOf(const Val& v, const typespec* ts,
+                               const std::set<std::string>& words) {
+    if (v.kind == Val::Int) {
+      if (const enum_typespec* et = any_cast<const enum_typespec*>(ts)) {
+        if (et->Enum_consts() == nullptr || v.i < 0 ||
+            v.i >= static_cast<int64_t>(et->Enum_consts()->size()))
+          return "";
+        return svSpellings(std::string(et->Enum_consts()->at(v.i)->VpiName()),
+                           words)
+            .front();
+      }
+      if (v.boolean) return v.i ? "1'b1" : "1'b0";
+      return std::to_string(v.i);
+    }
+    if (v.kind == Val::Char && (v.cls == Val::Bit || v.cls == Val::Logic)) {
+      const char c = static_cast<char>(v.i);
+      return StrCat("1'b", c == '0' || c == 'L'   ? "0"
+                           : c == '1' || c == 'H' ? "1"
+                           : c == 'Z'             ? "z"
+                                                  : "x");
+    }
+    if (v.kind == Val::Record) {
+      const struct_typespec* st = any_cast<const struct_typespec*>(ts);
+      if (st == nullptr || st->Members() == nullptr ||
+          st->Members()->size() != v.elems.size())
+        return "";
+      std::string out = "'{";
+      for (size_t i = 0; i < v.elems.size(); i++) {
+        const typespec_member* m = st->Members()->at(i);
+        const std::string e = svValueOf(
+            v.elems[i],
+            m->Typespec() ? m->Typespec()->Actual_typespec() : nullptr, words);
+        if (e.empty()) return "";
+        StrAppend(&out, i ? ", " : "", e);
+      }
+      return out + "}";
+    }
+    if (v.kind != Val::Array || v.elems.empty()) return "";
+    // A vector: its bits, leftmost first.
+    bool bits = true;
+    for (const Val& e : v.elems)
+      bits = bits && e.kind == Val::Char &&
+             (e.cls == Val::Bit || e.cls == Val::Logic);
+    if (bits) {
+      std::string b;
+      for (const Val& e : v.elems) {
+        const char c = static_cast<char>(e.i);
+        b += c == '0' || c == 'L'   ? '0'
+             : c == '1' || c == 'H' ? '1'
+             : c == 'Z'             ? 'z'
+                                    : 'x';
+      }
+      return StrCat(b.size(), "'b", b);
+    }
+    // An array of composites: an assignment pattern, leftmost first.
+    const array_typespec* at = any_cast<const array_typespec*>(ts);
+    const typespec* ets = (at && at->Elem_typespec())
+                              ? at->Elem_typespec()->Actual_typespec()
+                              : nullptr;
+    if (ets == nullptr) return "";
+    std::string out = "'{";
+    for (size_t i = 0; i < v.elems.size(); i++) {
+      const std::string e = svValueOf(v.elems[i], ets, words);
+      if (e.empty()) return "";
+      StrAppend(&out, i ? ", " : "", e);
+    }
+    return out + "}";
+  }
+
   // The SystemVerilog source of the VHDL packages of `d` that `mirror`
-  // names.
-  static std::string svMirrorSource(const design* d, const SvMirror& mirror) {
+  // names: their types, and their constants with the values elaboration
+  // folds -- a call, an aggregate.
+  std::string svMirrorSource(const design* d, const SvMirror& mirror) {
     std::string src;
     if (d->AllPackages() == nullptr) return src;
     for (const std::string& svName : mirror.packages) {
@@ -20219,40 +20341,76 @@ class VhdlUhdmBuilder::Impl {
             p->VpiDefName() == StrCat("work@", lower(svName)))
           pkg = p;
       if (pkg == nullptr) continue;
+      auto pit = m_packages.find(packageKey("work", lower(svName)));
+      VScope* psc = pit != m_packages.end() ? &pit->second.scope : nullptr;
+      // The symbol `name` declares in the package itself, of `kind`.
+      auto local = [&](const std::string& name, Sym::Kind kind,
+                       const any* obj) -> const Sym* {
+        if (psc == nullptr) return nullptr;
+        auto it = psc->syms.find(lower(name));
+        if (it == psc->syms.end()) return nullptr;
+        for (const Sym& sy : it->second)
+          if (sy.kind == kind &&
+              (obj == nullptr || sy.obj == obj || sy.ts == obj))
+            return &sy;
+        return nullptr;
+      };
       StrAppend(&src, "package ", svName, ";\n");
+      SvNames names;
+      std::set<std::string> enumLits;  // an SV enum literal is declared once
       if (pkg->Typespecs())
         for (const typespec* ts : *pkg->Typespecs()) {
-          if (ts->VpiName().empty() ||
-              any_cast<const struct_typespec*>(ts) == nullptr)
+          const std::string name(ts->VpiName());
+          // Only a type the package declares; once.
+          if (name.empty() || names.count(ts) ||
+              local(name, Sym::Type, ts) == nullptr)
             continue;
-          const std::string t = svTypeOf(ts, mirror.words);
-          if (t.empty()) continue;
-          for (const std::string& n :
-               svSpellings(std::string(ts->VpiName()), mirror.words))
-            StrAppend(&src, "  typedef ", t, " ", n, ";\n");
+          const SvType t = svTypeOf(ts, mirror.words, &names);
+          if (t.base.empty()) continue;
+          if (const enum_typespec* et = any_cast<const enum_typespec*>(ts)) {
+            bool clash = false;
+            for (const enum_const* c : *et->Enum_consts())
+              clash = clash || enumLits.count(std::string(c->VpiName()));
+            if (clash) continue;
+            for (const enum_const* c : *et->Enum_consts())
+              enumLits.insert(std::string(c->VpiName()));
+          }
+          const std::vector<std::string> sp = svSpellings(name, mirror.words);
+          for (const std::string& n : sp)
+            StrAppend(&src, "  typedef ", t.base, " ", n, t.unpacked, ";\n");
+          names.emplace(ts, sp.front());
         }
       if (pkg->Param_assigns())
         for (const param_assign* pa : *pkg->Param_assigns()) {
           const parameter* p = any_cast<const parameter*>(pa->Lhs());
-          const constant* k = any_cast<const constant*>(pa->Rhs());
-          if (p == nullptr || k == nullptr) continue;
-          std::string lit;
-          if (!VhdlUhdmBuilder::svLiteralOf(k->VpiValue(), k->VpiSize(), lit))
-            continue;
+          if (p == nullptr) continue;
           const typespec* pts =
               p->Typespec() ? p->Typespec()->Actual_typespec() : nullptr;
-          std::string t;
-          if (k->VpiValue().rfind("STRING:", 0) == 0)
-            t = "string";
-          else if (pts == nullptr || any_cast<const int_typespec*>(pts) ||
-                   any_cast<const integer_typespec*>(pts))
-            t = "int";
-          else
-            t = svTypeOf(pts, mirror.words);
-          if (t.empty()) continue;
+          std::string lit;
+          SvType t;
+          const constant* k = any_cast<const constant*>(pa->Rhs());
+          if (k && k->VpiValue().rfind("STRING:", 0) == 0) {
+            if (!VhdlUhdmBuilder::svLiteralOf(k->VpiValue(), k->VpiSize(), lit))
+              continue;
+            t.base = "string";
+          } else {
+            if (pts == nullptr || any_cast<const integer_typespec*>(pts))
+              t.base = "int";
+            else
+              t = svTypeOf(pts, mirror.words, &names);
+            if (t.base.empty()) continue;
+            Val v;
+            const Sym* sy = local(std::string(p->VpiName()), Sym::Object, p);
+            if (sy && psc && symVal(*sy, *psc, v))
+              lit = svValueOf(v, pts, mirror.words);
+            else if (k && !any_cast<const enum_typespec*>(pts))
+              VhdlUhdmBuilder::svLiteralOf(k->VpiValue(), k->VpiSize(), lit);
+          }
+          if (lit.empty()) continue;
           for (const std::string& n :
                svSpellings(std::string(p->VpiName()), mirror.words))
-            StrAppend(&src, "  localparam ", t, " ", n, " = ", lit, ";\n");
+            StrAppend(&src, "  localparam ", t.base, " ", n, t.unpacked, " = ",
+                      lit, ";\n");
         }
       src += "endpackage\n";
     }
@@ -20778,15 +20936,17 @@ std::string VhdlUhdmBuilder::SvRequest::key() const {
 std::vector<VhdlUhdmBuilder::SvRequest> VhdlUhdmBuilder::probe(
     const std::vector<VhdlParseFile*>& files,
     const std::vector<std::string>& requestedTops, const SvMirror* mirror,
-    std::string* mirrorSource) {
+    std::string* mirrorSource, const std::filesystem::path& precompiledDir,
+    bool garbageCollected) {
   // A model and reports of its own, both discarded.
   Serializer scratch;
   SymbolTable symbols;
   ErrorContainer errors(&symbols);
   Impl impl(scratch, &symbols, &errors);
+  impl.setPrecompiledDir(precompiledDir, garbageCollected);
   design* d = scratch.MakeDesign();
   std::vector<SvRequest> requests = impl.probe(d, files, requestedTops);
-  if (mirror && mirrorSource) *mirrorSource = Impl::svMirrorSource(d, *mirror);
+  if (mirror && mirrorSource) *mirrorSource = impl.svMirrorSource(d, *mirror);
   return requests;
 }
 

@@ -106,11 +106,15 @@ class VhdlUhdmBuilder final {
 
   // Runs the VHDL elaboration without building a model or reporting.  With
   // `mirror`, `mirrorSource` receives the SystemVerilog source of the
-  // packages it names that are VHDL ones.
+  // packages it names that are VHDL ones.  `precompiledDir`, as for
+  // setPrecompiledDir: the libraries whose subprograms fold the values of
+  // the constants mirrored (to_unsigned, ...).
   static std::vector<SvRequest> probe(
       const std::vector<VhdlParseFile*>& files,
       const std::vector<std::string>& requestedTops,
-      const SvMirror* mirror = nullptr, std::string* mirrorSource = nullptr);
+      const SvMirror* mirror = nullptr, std::string* mirrorSource = nullptr,
+      const std::filesystem::path& precompiledDir = {},
+      bool garbageCollected = false);
 
   // The SystemVerilog source of kSvBindModule; `instances` receives, for
   // each request key, the names of the instances standing for it.
