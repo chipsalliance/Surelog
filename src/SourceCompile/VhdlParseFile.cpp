@@ -540,14 +540,14 @@ bool VhdlParseFile::parse() {
         m_rdParser = std::move(rdParser);
         parsed = true;
         if (std::getenv("SURELOG_RDPARSER_LOG") != nullptr) {
-          rd::rdLog(StrCat("RDPARSE OK ", fileSystem->toPath(m_fileId), " ",
+          rd::rdLog(StrCat("RDPARSE OK ", fileSystem->toPath(m_fileId), " rd=",
                            rdTmr.elapsed()));
         }
       } else {
         antlr4::Token* t = rdParser->failureToken();
         rd::rdLog(StrCat("RDPARSE ", rdParser->tooDeep() ? "DEEP " : "FALLBACK ",
                          fileSystem->toPath(m_fileId), ":",
-                         t ? t->getLine() : 0));
+                         t ? t->getLine() : 0, " rd=", rdTmr.elapsed()));
         if (rdParser->tooDeep()) {
           // Nested deeper than the stack allows: ANTLR would overflow it.
           Location loc(m_fileId, t ? static_cast<uint32_t>(t->getLine()) : 0,
@@ -573,6 +573,10 @@ bool VhdlParseFile::parse() {
     m_parser->addErrorListener(&errorListener);
     m_tree = m_parser->design_file();
     const double antlrSeconds = antlrTmr.elapsed();
+    if (rdMode == 1 && std::getenv("SURELOG_RDPARSER_LOG") != nullptr) {
+      rd::rdLog(StrCat("RDPARSE ANTLR ", fileSystem->toPath(m_fileId),
+                       " antlr=", antlrSeconds));
+    }
     if (rdMode == 2) {
       Timer rdTmr;
       rd::VhdlRdParser rdParser(m_tokens.get());
@@ -595,7 +599,7 @@ bool VhdlParseFile::parse() {
       }
       rd::rdLog(StrCat("RDCHECK ", status, " ", fileSystem->toPath(m_fileId),
                        ":", where ? where->getLine() : 0, " vhdl antlr=",
-                       antlrSeconds, " rd=", rdSeconds,
+                       antlrSeconds, " rd=", rdSeconds, " retries=", rdParser.retries(),
                        detail.empty() ? "" : " : ", detail));
     }
   }

@@ -59,12 +59,21 @@ uintptr_t stackLowLimit(size_t overrideBudget) {
   if (overrideBudget != 0) return here - overrideBudget;
   size_t available = 1024 * 1024;  // conservative default
 #if defined(__linux__)
+  // The stack of a thread does not move: its bounds are read once (on the
+  // main thread pthread_getattr_np parses /proc/self/maps).
+  thread_local uintptr_t stackLow = 0;
+  if (stackLow != 0) {
+    if (here > stackLow) available = here - stackLow;
+    if (available <= 2 * kMargin) return here - available / 2;
+    return here - (available - kMargin);
+  }
   pthread_attr_t attr;
   if (pthread_getattr_np(pthread_self(), &attr) == 0) {
     void* addr = nullptr;
     size_t size = 0;
     if (pthread_attr_getstack(&attr, &addr, &size) == 0 && addr != nullptr) {
       const uintptr_t low = reinterpret_cast<uintptr_t>(addr);
+      stackLow = low;
       if (here > low) available = here - low;
     }
     pthread_attr_destroy(&attr);
@@ -75,6 +84,13 @@ uintptr_t stackLowLimit(size_t overrideBudget) {
 }
 }  // namespace
 
+RdParserBase::Shared* RdParserBase::sharedFor(const void* grammar) {
+  thread_local std::map<const void*, std::unique_ptr<Shared>> shared;
+  std::unique_ptr<Shared>& p = shared[grammar];
+  if (!p) p = std::make_unique<Shared>();
+  return p.get();
+}
+
 RdParserBase::RdParserBase(antlr4::TokenStream* tokens,
                            const std::vector<std::vector<size_t>>& sets,
                            const std::vector<RdSite>& sites,
@@ -82,13 +98,14 @@ RdParserBase::RdParserBase(antlr4::TokenStream* tokens,
     : m_tokens(tokens),
       m_sites(sites),
       m_capacity(tokenCapacity),
-      m_words((tokenCapacity + 63) / 64) {
-  m_setWords = setWords(sets, m_words);
+      m_words((tokenCapacity + 63) / 64),
+      m_sh(sharedFor(&sets)) {
+  m_setWords = setWords(sets, m_words).data();
 }
 
 RdParserBase::~RdParserBase() = default;
 
-bool RdParserBase::beginParse() {
+bool RdParserBase::beginParse(bool retry) {
   m_toks.clear();
   m_types.clear();
   const size_t n = m_tokens->size();
@@ -103,12 +120,42 @@ bool RdParserBase::beginParse() {
   m_pos = 0;
   m_build = true;
   m_abort = false;
+  m_stop = false;
+  m_ll2 = std::getenv("SURELOG_RDPARSER_NOLL2") == nullptr;
   m_tooDeep = false;
   m_matchedEOF = false;
   m_failPos = ~size_t{0};
   m_horizonHits = 0;
+  m_buildHits = 0;
+  m_checkDepth = 0;
   m_root = nullptr;
-  m_memo.clear();
+  if (retry) {
+    // Rule entries carry the hit flag in bit 63, probe entries in bit 4
+    // (16), check entries in bit 2 (4); the second half of a key says
+    // which: bit 61 a check, bit 60 or 59 a probe, else a rule.
+    m_memo.filter([](const FlatMemo::Key& key, int64_t value) {
+      const uint64_t k2 = key.second;
+      const uint64_t v = static_cast<uint64_t>(value);
+      bool hit;
+      if ((k2 >> 61) == 1)
+        hit = (v & 4) != 0;
+      else if ((k2 >> 59) != 0 && (k2 >> 61) == 0)
+        hit = (v & 16) != 0;
+      else
+        hit = (v >> 63) != 0;
+      return !hit;
+    });
+  } else {
+    m_memo.clear();
+  }
+  // The cache keeps what earlier files taught it, up to a bound.
+  if (m_sh->predTypes.size() > (size_t{1} << 22)) {
+    m_sh->pred.clear();
+    m_sh->predTypes.clear();
+  }
+  m_predOn = std::getenv("SURELOG_RDPARSER_NOPREDCACHE") == nullptr;
+  m_look = 0;
+  m_textPreds = 0;
   m_frames.clear();
   m_horizon = ~size_t{0};
   m_truncations = 0;
@@ -117,7 +164,7 @@ bool RdParserBase::beginParse() {
   m_horizonTokens = 32;
   if (const char* h = std::getenv("SURELOG_RDPARSER_HORIZON"))
     m_horizonTokens = std::strtoul(h, nullptr, 10);
-  if (m_dynWords.empty()) {
+  if (m_sh->dynWords.empty()) {
     const std::vector<uint64_t> empty(m_words, 0);
     internDynSet(empty.data());  // id 0: what follows the start rule
   }
@@ -161,11 +208,11 @@ antlr4::Token* RdParserBase::failureToken() const {
 
 uint32_t RdParserBase::internDynSet(const uint64_t* words) {
   std::vector<uint64_t> key(words, words + m_words);
-  auto it = m_dynIds.find(key);
-  if (it != m_dynIds.end()) return it->second;
-  const uint32_t id = static_cast<uint32_t>(m_dynWords.size() / m_words);
-  m_dynWords.insert(m_dynWords.end(), key.begin(), key.end());
-  m_dynIds.emplace(std::move(key), id);
+  auto it = m_sh->dynIds.find(key);
+  if (it != m_sh->dynIds.end()) return it->second;
+  const uint32_t id = static_cast<uint32_t>(m_sh->dynWords.size() / m_words);
+  m_sh->dynWords.insert(m_sh->dynWords.end(), key.begin(), key.end());
+  m_sh->dynIds.emplace(std::move(key), id);
   return id;
 }
 
@@ -173,16 +220,16 @@ uint32_t RdParserBase::followOfCall(uint32_t site, uint32_t callerFollow) {
   const RdSite& s = m_sites[site];
   const uint64_t key =
       (uint64_t{site} << 32) | (s.reachesEnd ? callerFollow : 0xFFFFFFFFU);
-  auto it = m_callFollow.find(key);
-  if (it != m_callFollow.end()) return it->second;
-  std::vector<uint64_t> words(m_setWords.begin() + s.follow * m_words,
-                              m_setWords.begin() + (s.follow + 1) * m_words);
+  auto it = m_sh->callFollow.find(key);
+  if (it != m_sh->callFollow.end()) return it->second;
+  std::vector<uint64_t> words(m_setWords + s.follow * m_words,
+                              m_setWords + (s.follow + 1) * m_words);
   if (s.reachesEnd) {
     for (size_t i = 0; i < m_words; ++i)
-      words[i] |= m_dynWords[callerFollow * m_words + i];
+      words[i] |= m_sh->dynWords[callerFollow * m_words + i];
   }
   const uint32_t id = internDynSet(words.data());
-  m_callFollow.emplace(key, id);
+  m_sh->callFollow.emplace(key, id);
   return id;
 }
 
@@ -194,8 +241,11 @@ bool RdParserBase::fail() {
 }
 
 bool RdParserBase::match(size_t type, antlr4::ParserRuleContext* ctx) {
-  if (m_abort) return false;
-  if (m_pos >= m_horizon) throw HorizonReached{};
+  if (m_abort || m_stop) return false;
+  if (m_pos >= m_horizon) {
+    m_stop = true;
+    return false;
+  }
   if (LA(1) != type) return fail();
   if (m_build) {
     auto* node = new antlr4::tree::TerminalNodeImpl(m_toks[m_pos]);
@@ -210,7 +260,31 @@ bool RdParserBase::match(size_t type, antlr4::ParserRuleContext* ctx) {
   return true;
 }
 
+bool RdParserBase::predFind(uint64_t key, int* result) const {
+  auto it = m_sh->pred.find(key);
+  if (it == m_sh->pred.end()) return false;
+  for (const PredEntry& e : it->second) {
+    if (m_pos + e.len > m_types.size()) continue;
+    if (std::memcmp(&m_sh->predTypes[e.off], &m_types[m_pos],
+                    e.len * sizeof(size_t)) != 0)
+      continue;
+    if (m_pos + e.len - 1 > m_look) m_look = m_pos + e.len - 1;
+    *result = e.result;
+    return true;
+  }
+  return false;
+}
+
+void RdParserBase::predStore(uint64_t key, size_t len, int result) {
+  std::vector<PredEntry>& v = m_sh->pred[key];
+  if (v.size() >= 16) return;
+  v.push_back(PredEntry{static_cast<uint32_t>(len), result, m_sh->predTypes.size()});
+  m_sh->predTypes.insert(m_sh->predTypes.end(), m_types.begin() + m_pos,
+                     m_types.begin() + m_pos + len);
+}
+
 bool RdParserBase::isTimeUnit() const {
+  ++m_textPreds;
   const antlr4::Token* prev = prevTok();
   const antlr4::Token* cur = tokAt(m_pos);
   if (prev == nullptr || cur == nullptr) return false;
@@ -280,7 +354,7 @@ bool RdParserBase::stackExhausted() const {
 RdParserBase::RuleFrame::RuleFrame(RdParserBase* parser, size_t rule, int prec,
                                    uint32_t site)
     : m_parser(parser), m_start(parser->m_pos) {
-  if (parser->m_abort) {
+  if (parser->m_abort || parser->m_stop) {
     m_done = true;
     return;
   }
@@ -297,18 +371,35 @@ RdParserBase::RuleFrame::RuleFrame(RdParserBase* parser, size_t rule, int prec,
   if (!parser->m_build) {
     m_key = (uint64_t{rule} << 40) | (uint64_t(prec & 0xff) << 32) | follow;
     m_key2 = m_start;
-    auto it = parser->m_memo.find({m_key, m_key2});
-    if (it == parser->m_memo.end())
-      it = parser->m_memo.find({ctx ^ uint64_t{rule}, m_start | (uint64_t{1} << 63)});
-    if (it == parser->m_memo.end() && parser->m_horizon != ~size_t{0}) {
+    // An entry is (end + 1, 0 for a failure) and, above bit 32, the lowest
+    // stack size a continuation check inside reached: replayed on a hit, as
+    // is a truncation by the horizon of an enclosing check.
+    bool truncated = false;
+    bool byContext = false;
+    uint64_t look = 0;
+    const int64_t* it = parser->m_memo.find({m_key, m_key2}, &look);
+    if (it == nullptr) {
+      it = parser->m_memo.find({ctx ^ uint64_t{rule}, m_start | (uint64_t{1} << 63)}, &look);
+      byContext = true;
+    }
+    if (it == nullptr && parser->m_horizon != ~size_t{0}) {
       it = parser->m_memo.find(
           {ctx ^ uint64_t{rule} ^ (parser->m_horizon * 0xD6E8FEB86659FD93ULL),
-           m_start | (uint64_t{3} << 62)});
+           m_start | (uint64_t{3} << 62)}, &look);
+      truncated = it != nullptr;
+      byContext = true;
     }
-    if (it != parser->m_memo.end()) {
+    if (it != nullptr) {
       m_done = true;
-      if (it->second >= 0) {
-        parser->m_pos = static_cast<size_t>(it->second);
+      parser->mergeLook(look);
+      const uint64_t v = static_cast<uint64_t>(*it);
+      const uint64_t end1 = v & 0xffffffffULL;
+      const size_t low = static_cast<size_t>((v >> 32) & 0x7fffffffULL);
+      if (byContext && low < parser->m_lowWater) parser->m_lowWater = low;
+      if (truncated) ++parser->m_truncations;
+      if (v >> 63) ++parser->m_horizonHits;
+      if (end1 != 0) {
+        parser->m_pos = static_cast<size_t>(end1 - 1);
         m_result = true;
       }
       return;
@@ -323,13 +414,16 @@ RdParserBase::RuleFrame::RuleFrame(RdParserBase* parser, size_t rule, int prec,
   parser->m_frames.push_back(Frame{site, follow, prec, ctx});
   m_pushed = true;
   m_truncations = parser->m_truncations;
+  m_hits = parser->m_horizonHits;
   m_index = parser->m_frames.size() - 1;
   m_savedLowWater = parser->m_lowWater;
   parser->m_lowWater = ~size_t{0};
+  m_look = parser->beginLook();
 }
 
 RdParserBase::RuleFrame::~RuleFrame() {
   if (m_pushed) {
+    m_parser->endLook(m_look);
     m_parser->m_frames.pop_back();
     if (m_savedLowWater < m_parser->m_lowWater)
       m_parser->m_lowWater = m_savedLowWater;
@@ -337,7 +431,7 @@ RdParserBase::RuleFrame::~RuleFrame() {
 }
 
 bool RdParserBase::RuleFrame::finish(bool ok) {
-  if (m_parser->m_abort) return false;
+  if (m_parser->m_abort || m_parser->m_stop) return false;
   // Memoised by (rule, position, precedence, follow set) -- all the parse
   // depends on -- unless a decision inside was resolved by a continuation
   // check that went on past the end of this rule into its callers, or this
@@ -345,20 +439,27 @@ bool RdParserBase::RuleFrame::finish(bool ok) {
   // context being the whole invocation stack.  When a check inside was cut
   // short by an enclosing check's horizon, the horizon is part of the key.
   if (!m_parser->m_build) {
-    const int64_t end = ok ? static_cast<int64_t>(m_parser->m_pos) : int64_t{-1};
+    const uint64_t low = m_parser->m_lowWater < 0x7fffffffULL
+                             ? m_parser->m_lowWater
+                             : 0x7fffffffULL;
+    const int64_t end = static_cast<int64_t>(
+        (ok ? static_cast<uint64_t>(m_parser->m_pos) + 1 : 0) | (low << 32) |
+        (m_parser->m_horizonHits != m_hits ? uint64_t{1} << 63 : 0));
     const uint64_t rule = m_key >> 40;
+    const uint64_t look = m_parser->regionLook(m_look);
     if (m_parser->m_truncations != m_truncations) {
       m_parser->m_memo.emplace(
           std::make_pair(m_ctx ^ rule ^
                              (m_parser->m_horizon * 0xD6E8FEB86659FD93ULL),
                          m_start | (uint64_t{3} << 62)),
-          end);
+          end, look);
     } else if (m_parser->m_lowWater > m_index &&
-               m_parser->m_horizon == ~size_t{0}) {
-      m_parser->m_memo.emplace(std::make_pair(m_key, m_key2), end);
+               m_parser->m_checkDepth == 0) {
+      m_parser->m_memo.emplace(std::make_pair(m_key, m_key2), end, look);
     } else {
       m_parser->m_memo.emplace(
-          std::make_pair(m_ctx ^ rule, m_start | (uint64_t{1} << 63)), end);
+          std::make_pair(m_ctx ^ rule, m_start | (uint64_t{1} << 63)), end,
+          look);
     }
   }
   return ok;

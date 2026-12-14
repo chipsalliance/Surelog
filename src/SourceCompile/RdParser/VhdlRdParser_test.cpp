@@ -21,6 +21,8 @@
 
 #include <chrono>
 #include <cstdlib>
+#include <fstream>
+#include <sstream>
 #include <iostream>
 #include <string>
 
@@ -128,8 +130,51 @@ TEST(VhdlRdParserTest, DeepNestingIsAnErrorNotACrash) {
 }
 
 TEST(VhdlRdParserTest, Probe) {
+  // SURELOG_RDPROBE=<text>, or SURELOG_RDPROBE_FILE=<path>; with
+  // SURELOG_RDPROBE_STATS, the parse time (SURELOG_RDPROBE_REPEAT times)
+  // instead of the comparison with ANTLR.
+  std::string fileText;
   const char* text = std::getenv("SURELOG_RDPROBE");
+  if (const char* file = std::getenv("SURELOG_RDPROBE_FILE")) {
+    std::ifstream in(file);
+    std::stringstream ss;
+    ss << in.rdbuf();
+    fileText = ss.str();
+    text = fileText.c_str();
+  }
   if (text == nullptr) GTEST_SKIP();
+  if (std::getenv("SURELOG_RDPROBE_STATS") != nullptr) {
+    Lexed lexed(text);
+    long repeat = 1;
+    if (const char* r = std::getenv("SURELOG_RDPROBE_REPEAT"))
+      repeat = std::strtol(r, nullptr, 10);
+    const auto start = std::chrono::steady_clock::now();
+    bool ok = false;
+    for (long i = 0; i < repeat; ++i) {
+      rd::VhdlRdParser rdParser(&lexed.tokens);
+      ok = rdParser.parse() != nullptr;
+      if (i + 1 == repeat)
+        std::cout << "STATS: ok=" << ok << " spec=" << rdParser.speculations()
+                  << " cont=" << rdParser.continuations()
+                  << " probes=" << rdParser.probes()
+                  << " memo=" << rdParser.memoSize();
+    }
+    const double rd = std::chrono::duration<double>(
+                          std::chrono::steady_clock::now() - start)
+                          .count();
+    const auto astart = std::chrono::steady_clock::now();
+    for (long i = 0; i < repeat; ++i) {
+      lexed.tokens.seek(0);
+      VhdlParser antlrParser(&lexed.tokens);
+      antlrParser.removeErrorListeners();
+      antlrParser.design_file();
+    }
+    std::cout << " s=" << rd << " antlr=" << std::chrono::duration<double>(
+                                                std::chrono::steady_clock::now() - astart)
+                                                .count()
+              << std::endl;
+    return;
+  }
   std::cout << "PROBE: " << compareWithAntlr(text) << std::endl;
   if (std::getenv("SURELOG_RDPROBE_TREES") != nullptr) {
     Lexed lexed(text);

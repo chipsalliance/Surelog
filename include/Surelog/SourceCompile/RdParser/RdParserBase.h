@@ -83,6 +83,7 @@ class RdParserBase {
   uint64_t continuations() const { return m_continuations; }
   // Parses redone with a longer continuation horizon.
   uint64_t retries() const { return m_retries; }
+  uint64_t probes() const { return m_probes; }
   size_t memoSize() const { return m_memo.size(); }
 
   // Overrides the stack budget, in bytes (tests).
@@ -94,16 +95,22 @@ class RdParserBase {
                const std::vector<RdSite>& sites, size_t tokenCapacity);
 
   // Resets the state; false if there are no tokens.
-  bool beginParse();
+  // A retry keeps the memo entries no horizon hit went into: they are the
+  // same whatever the horizon.
+  bool beginParse(bool retry = false);
   // Drops every token but the final EOF.
   void keepOnlyEof();
 
   // ---- tokens (on the default channel only)
+  // Every token type read is recorded in m_look (the furthest one): what a
+  // prediction depends on, for the prediction cache.
   size_t LA(size_t k) const {
     const size_t i = m_pos + k - 1;
+    if (i > m_look) m_look = i;
     return i < m_types.size() ? m_types[i] : m_types.back();
   }
   size_t typeAt(size_t pos) const {
+    if (pos > m_look) m_look = pos;
     return pos < m_types.size() ? m_types[pos] : m_types.back();
   }
   antlr4::Token* tokAt(size_t pos) const {
@@ -159,6 +166,11 @@ class RdParserBase {
   // One rule invocation: its follow set on the invocation stack, the memo
   // lookup while speculating (keyed by rule, position, precedence and that
   // follow set, which is all a rule's parse depends on), the stack check.
+  // What a computation read (see m_look).
+  struct LookMark {
+    size_t look;
+    uint64_t textPreds;
+  };
   class RuleFrame {
    public:
     RuleFrame(RdParserBase* parser, size_t rule, int prec, uint32_t site);
@@ -176,6 +188,8 @@ class RdParserBase {
     bool m_result = false;
     bool m_pushed = false;
     uint64_t m_truncations = 0;
+    uint64_t m_hits = 0;
+    LookMark m_look{0, 0};
     size_t m_index = 0;
     size_t m_savedLowWater = 0;
     uint64_t m_ctx = 0;
@@ -204,12 +218,19 @@ class RdParserBase {
   };
   std::vector<Frame> m_frames;
   // While checking a continuation: the token index where the check stops
-  // with success (match() throws HorizonReached there).
-  struct HorizonReached {};
+  // with success (match() fails there and sets m_stop, which makes every
+  // rule up to the check fail without being memoised).
+  bool m_stop = false;
+  // Decisions of the tree being built that a horizon hit went into.
+  uint64_t m_buildHits = 0;
+  // Two-token static prediction (SURELOG_RDPARSER_NOLL2 turns it off).
+  bool m_ll2 = true;
   size_t m_horizon = ~size_t{0};
   size_t m_horizonTokens = 32;
   uint64_t m_continuations = 0;
   uint64_t m_retries = 0;
+  uint64_t m_probes = 0;  // bounded-lookahead predictions
+  int m_checkDepth = 0;   // continuation checks in progress
   uint64_t m_horizonHits = 0;  // continuation checks that reached the horizon
   // Continuation checks cut short by an enclosing check's horizon.
   uint64_t m_truncations = 0;
@@ -223,15 +244,55 @@ class RdParserBase {
              bool ok) const;
 
   // The memo table, for the continuation checks of the generated parser.
+  // A hit replays what the entry read.
   bool memoFind(const std::pair<uint64_t, uint64_t>& key, int64_t* value) const {
-    auto it = m_memo.find(key);
-    if (it == m_memo.end()) return false;
-    *value = it->second;
+    uint64_t look = 0;
+    const int64_t* v = m_memo.find(key, &look);
+    if (v == nullptr) return false;
+    *value = *v;
+    mergeLook(look);
     return true;
   }
-  void memoStore(const std::pair<uint64_t, uint64_t>& key, int64_t value) {
-    m_memo.emplace(key, value);
+  // `look` from beginLook().
+  void memoStore(const std::pair<uint64_t, uint64_t>& key, int64_t value,
+                 uint64_t look) {
+    m_memo.emplace(key, value, look);
   }
+
+  // ---- what a computation read: the furthest token, and (bit 63) whether
+  // a predicate read more than token types.  A region is opened by
+  // beginLook() at the current position and closed by endLook(), which
+  // returns it and folds it into the enclosing one.
+  LookMark beginLook() const {
+    LookMark m{m_look, m_textPreds};
+    m_look = m_pos;
+    return m;
+  }
+  uint64_t regionLook(const LookMark& m) const {
+    return uint64_t{m_look} | (m_textPreds != m.textPreds ? uint64_t{1} << 63 : 0);
+  }
+  void endLook(const LookMark& m) const {
+    if (m.look > m_look) m_look = m.look;
+  }
+  void mergeLook(uint64_t look) const {
+    if (look >> 63) ++m_textPreds;
+    const size_t l = static_cast<size_t>(look & ~(uint64_t{1} << 63));
+    if (l > m_look) m_look = l;
+  }
+  mutable size_t m_look = 0;
+  mutable uint64_t m_textPreds = 0;
+
+  // ---- the prediction cache: a decision that depended on nothing but the
+  // token types it read (and the follow / precedence of the invocation) is
+  // the same wherever those types recur -- ANTLR's DFA, in effect.
+  struct PredEntry {
+    uint32_t len;
+    int32_t result;
+    size_t off;
+  };
+  bool predFind(uint64_t key, int* result) const;
+  void predStore(uint64_t key, size_t len, int result);
+  bool m_predOn = true;
 
  private:
   void own(antlr4::tree::ParseTree* node);
@@ -241,17 +302,89 @@ class RdParserBase {
   bool inDynSet(uint32_t id, size_t type) const {
     const size_t bit = type == kEofType ? 0 : type;
     if (bit >= m_capacity) return false;
-    return (m_dynWords[id * m_words + bit / 64] >> (bit % 64)) & 1U;
+    return (m_sh->dynWords[id * m_words + bit / 64] >> (bit % 64)) & 1U;
   }
   // The follow set of an invocation at `site` from a caller whose follow
   // set is `callerFollow`.
   uint32_t followOfCall(uint32_t site, uint32_t callerFollow);
   uint32_t internDynSet(const uint64_t* words);
 
-  struct MemoKeyHash {
-    size_t operator()(const std::pair<uint64_t, uint64_t>& k) const {
-      return std::hash<uint64_t>()(k.first * 0x9E3779B97F4A7C15ULL ^ k.second);
+  // The memo table: open addressing with linear probing over one flat
+  // array (no allocation per entry).  An entry is never overwritten (the
+  // first result stored for a key is kept), as with unordered_map::emplace.
+  class FlatMemo {
+   public:
+    using Key = std::pair<uint64_t, uint64_t>;
+    // The value, and in *look what the entry's computation read (see
+    // RdParserBase::m_look).
+    const int64_t* find(const Key& k, uint64_t* look) const {
+      if (m_slots.empty()) return nullptr;
+      for (size_t i = index(k);; i = (i + 1) & m_mask) {
+        const Slot& s = m_slots[i];
+        if (s.k2 == kEmpty) return nullptr;
+        if (s.k1 == k.first && s.k2 == k.second) {
+          *look = s.look;
+          return &s.v;
+        }
+      }
     }
+    void emplace(const Key& k, int64_t v, uint64_t look) {
+      if ((m_size + 1) * 2 > m_slots.size()) grow();
+      for (size_t i = index(k);; i = (i + 1) & m_mask) {
+        Slot& s = m_slots[i];
+        if (s.k2 == kEmpty) {
+          s = Slot{k.first, k.second, v, look};
+          ++m_size;
+          return;
+        }
+        if (s.k1 == k.first && s.k2 == k.second) return;
+      }
+    }
+    size_t size() const { return m_size; }
+    void clear() {
+      m_slots.clear();
+      m_mask = 0;
+      m_size = 0;
+    }
+    // Keeps the entries for which keep(key, value) is true.
+    template <class F>
+    void filter(F keep) {
+      std::vector<Slot> old;
+      old.swap(m_slots);
+      m_size = 0;
+      m_slots.assign(old.size(), Slot{0, kEmpty, 0, 0});
+      for (const Slot& s : old) {
+        if (s.k2 != kEmpty && keep(Key{s.k1, s.k2}, s.v))
+          emplace(Key{s.k1, s.k2}, s.v, s.look);
+      }
+    }
+
+   private:
+    static constexpr uint64_t kEmpty = ~uint64_t{0};
+    struct Slot {
+      uint64_t k1;
+      uint64_t k2;
+      int64_t v;
+      uint64_t look;
+    };
+    size_t index(const Key& k) const {
+      uint64_t h = (k.first ^ (k.second * 0x9E3779B97F4A7C15ULL)) * 0xBF58476D1CE4E5B9ULL;
+      return static_cast<size_t>(h ^ (h >> 31)) & m_mask;
+    }
+    void grow() {
+      std::vector<Slot> old;
+      old.swap(m_slots);
+      const size_t n = old.empty() ? 512 : old.size() * 2;
+      m_slots.assign(n, Slot{0, kEmpty, 0, 0});
+      m_mask = n - 1;
+      m_size = 0;
+      for (const Slot& s : old) {
+        if (s.k2 != kEmpty) emplace(Key{s.k1, s.k2}, s.v, s.look);
+      }
+    }
+    std::vector<Slot> m_slots;
+    size_t m_mask = 0;
+    size_t m_size = 0;
   };
   struct SetKeyHash {
     size_t operator()(const std::vector<uint64_t>& k) const {
@@ -265,12 +398,20 @@ class RdParserBase {
   const std::vector<RdSite>& m_sites;
   const size_t m_capacity;
   const size_t m_words;
-  std::vector<uint64_t> m_setWords;
-  std::unordered_map<std::pair<uint64_t, uint64_t>, int64_t, MemoKeyHash>
-      m_memo;
-  std::vector<uint64_t> m_dynWords;  // dynamic follow sets, m_words each
-  std::unordered_map<std::vector<uint64_t>, uint32_t, SetKeyHash> m_dynIds;
-  std::unordered_map<uint64_t, uint32_t> m_callFollow;  // (site, caller)
+  const uint64_t* m_setWords = nullptr;  // shared, per grammar
+  FlatMemo m_memo;
+  // Shared by the parsers of one grammar on one thread, file after file:
+  // the dynamic follow sets (so that their ids are stable) and the
+  // prediction cache, keyed by them.
+  struct Shared {
+    std::vector<uint64_t> dynWords;  // dynamic follow sets, m_words each
+    std::unordered_map<std::vector<uint64_t>, uint32_t, SetKeyHash> dynIds;
+    std::unordered_map<uint64_t, uint32_t> callFollow;  // (site, caller)
+    std::unordered_map<uint64_t, std::vector<PredEntry>> pred;
+    std::vector<size_t> predTypes;
+  };
+  static Shared* sharedFor(const void* grammar);
+  Shared* const m_sh;
   std::vector<std::unique_ptr<antlr4::tree::ParseTree>> m_arena;
   uintptr_t m_stackLow = 0;  // lowest usable stack address
   size_t m_stackBudgetOverride = 0;

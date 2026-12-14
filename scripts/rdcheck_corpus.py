@@ -33,7 +33,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import regression  # noqa: E402
 
 
-def run_one(name, filepath, binary, out_dir, mode, timeout):
+def run_one(name, filepath, binary, out_dir, mode, timeout, extra=()):
   dirpath = os.path.dirname(filepath)
   ws = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
   uvm = os.path.relpath(os.path.join(ws, 'third_party', 'UVM'), dirpath)
@@ -43,7 +43,7 @@ def run_one(name, filepath, binary, out_dir, mode, timeout):
                                      None, None, None, test_out)
   if args[0] == 'sh':
     return name, 'SKIP(sh)'
-  args += ['-parseonly', '-nocache']
+  args += ['-parseonly', '-nocache'] + list(extra)
   log = os.path.join(test_out, 'rd.log')
   if os.path.exists(log):
     os.remove(log)
@@ -65,6 +65,8 @@ def main():
   ap.add_argument('--timeout', type=int, default=1800)
   ap.add_argument('--filters', nargs='*', default=[])
   ap.add_argument('--exclude', nargs='*', default=[])
+  ap.add_argument('--extra', nargs='*', default=[],
+                  help='more surelog options, e.g. -writepp')
   args = ap.parse_args()
   ws = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
   binary = os.path.abspath(args.binary)
@@ -79,7 +81,7 @@ def main():
   results = {}
   with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
     futs = [pool.submit(run_one, n, p, binary, out_dir, args.mode,
-                        args.timeout) for n, p in tests.items()]
+                        args.timeout, args.extra) for n, p in tests.items()]
     for f in concurrent.futures.as_completed(futs):
       name, status = f.result()
       results[name] = status

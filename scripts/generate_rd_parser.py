@@ -366,6 +366,115 @@ class Analysis:
     return first, True, guard
 
 
+class First2:
+  """Two-token lookahead, ignoring predicates (a superset, which is safe:
+  an alternative is ruled out only when no string of it can start with the
+  two next tokens).  A set of strings is (nullable, singles, pairs): the
+  strings of one token, and for each first token the possible second ones;
+  token sets are int bitsets over self.index."""
+
+  def __init__(self, rules):
+    self.index = {}
+    self.names = []
+    self.info = {r.name: (False, 0, {}) for r in rules}
+    changed = True
+    while changed:
+      changed = False
+      for r in rules:
+        new = self.alts(rule_alts(r))
+        if self.grow(r.name, new):
+          changed = True
+
+  def bit(self, name):
+    if name not in self.index:
+      self.index[name] = len(self.names)
+      self.names.append(name)
+    return 1 << self.index[name]
+
+  def grow(self, name, new):
+    nl0, s0, p0 = self.info[name]
+    nl, s1, p1 = new
+    changed = (nl and not nl0) or (s1 | s0) != s0
+    pairs = dict(p0)
+    for t, b in p1.items():
+      old = pairs.get(t, 0)
+      if (old | b) != old:
+        pairs[t] = old | b
+        changed = True
+    if changed:
+      self.info[name] = (nl0 or nl, s0 | s1, pairs)
+    return changed
+
+  @staticmethod
+  def first1(x):
+    nl, singles, pairs = x
+    f = singles
+    for t in pairs:
+      f |= t
+    return f
+
+  @staticmethod
+  def union(a, b):
+    pairs = dict(a[2])
+    for t, v in b[2].items():
+      pairs[t] = pairs.get(t, 0) | v
+    return (a[0] or b[0], a[1] | b[1], pairs)
+
+  def concat(self, a, b):
+    if not a[0] and not a[1] and not a[2]:
+      return a  # the empty language
+    nl = a[0] and b[0]
+    singles = (a[1] if b[0] else 0) | (b[1] if a[0] else 0)
+    pairs = dict(a[2])
+    fb = self.first1(b)
+    if fb:
+      s = a[1]
+      while s:
+        low = s & -s
+        pairs[low] = pairs.get(low, 0) | fb
+        s ^= low
+    if a[0]:
+      for t, v in b[2].items():
+        pairs[t] = pairs.get(t, 0) | v
+    return (nl, singles, pairs)
+
+  def elem(self, e):
+    if isinstance(e, Tok):
+      return (False, self.bit(e.name), {})
+    if isinstance(e, Ref):
+      return self.info[e.name]
+    if isinstance(e, Pred):
+      return (True, 0, {})
+    x = self.alts(e.alts)
+    if e.kind in ('*', '+'):
+      x = self.union(x, self.concat(x, x))
+    if e.kind in ('?', '*'):
+      x = (True, x[1], x[2])
+    return x
+
+  def alts(self, alts):
+    x = (False, 0, {})
+    for a in alts:
+      x = self.union(x, self.seq(a.elems))
+    return x
+
+  def seq(self, elems):
+    x = (True, 0, {})
+    for e in elems:
+      x = self.concat(x, self.elem(e))
+    return x
+
+
+def has_ref(alts):
+  for a in alts:
+    for e in a.elems:
+      if isinstance(e, Ref):
+        return True
+      if isinstance(e, Block) and has_ref(e.alts):
+        return True
+  return False
+
+
 def rule_alts(r):
   """The alternatives of a rule as a single sequence for the analysis."""
   if r.lr:
@@ -402,6 +511,10 @@ class Gen:
     self.guards = {}    # predicate code -> guard function name
     self.ndec = 0
     self.global_follow = {r.name: set() for r in rules}
+    self.F2 = First2(rules)
+    self.nonstatic_rules = set()  # rules with a decision that speculates
+    self.l2fns = []     # (name, code) of the two-token filters
+    self.nl2 = 0
     self.compute_global_follow()
 
   # ---- sets
@@ -754,6 +867,8 @@ class Gen:
     fo_id = self.set_id(fo[0])
     lines = [f'int {self.C}::{d}({"int prec" if precs else ""}) {{',
              '  const size_t la = LA(1);']
+    if not static:
+      self.nonstatic_rules.add(rule.name)
     if static:
       nullable_alt = None
       for k, (f, nl, ng) in enumerate(infos):
@@ -790,11 +905,78 @@ class Gen:
       k_table = ', '.join(f'&{self.C}::{k}' for k in conts)
       lines.append(f'  static constexpr AltFn kAlts[] = {{{fn_table}}};')
       lines.append(f'  static constexpr KFn kConts[] = {{{k_table}}};')
+      lines += self.gen_ll2_filter(alts, after, gfollow)
       lines.append(f'  return resolve(cand, nc, kAlts, kConts, {n}, {after_id}, '
                    f'{str(after[1]).lower()});')
     lines += ['}', '']
     self.decisions.append((d, bool(precs), lines))
     return d
+
+  def gen_ll2_filter(self, alts, after, gfollow):
+    """Drops the candidates that cannot start with the next two tokens."""
+    F2 = self.F2
+    checks = []
+    for k, a in enumerate(alts):
+      nl, singles, pairs = F2.seq(a.elems)
+      if nl:
+        continue  # its second token may be anything after the decision
+      # (second tokens, whether the alternative may end after the first)
+      table = {t1: (t2, False) for t1, t2 in pairs.items()}
+      t = singles
+      while t:
+        low = t & -t
+        table[low] = (table.get(low, (0, False))[0], True)
+        t ^= low
+      name = f'l{self.nl2}'
+      self.nl2 += 1
+      by_set = {}
+      for t1, v in table.items():
+        by_set.setdefault(v, []).append(F2.names[t1.bit_length() - 1])
+      after_id = self.set_id(after[0])
+      code = [f'bool {self.C}::{name}(size_t la, size_t la2) {{',
+              '  switch (la) {']
+      for (t2, single), t1s in sorted(by_set.items(), key=lambda x: sorted(x[1])):
+        for t1 in sorted(t1s):
+          code.append(f'    case {self.tok(t1)}:')
+        names = []
+        b = t2
+        while b:
+          low = b & -b
+          names.append(F2.names[low.bit_length() - 1])
+          b ^= low
+        conds = []
+        if names:
+          conds.append(f'inSet({self.set_id(names)}, la2)')
+        if single:
+          # what follows the decision, exactly (the invocation stack's)
+          conds.append(f'followOk(la2, {after_id}, {str(after[1]).lower()})')
+        code.append(f'      return {" || ".join(conds) if conds else "false"};')
+      code += ['    default:', '      return false;', '  }', '}', '']
+      self.l2fns.append((name, code))
+      checks.append((k + 1, name))
+    if not checks:
+      return []
+    lines = ['  if (nc > 1 && m_ll2) {',
+             '    const size_t la2 = LA(2);',
+             '    int kept = 0;',
+             '    int last = 0;',
+             '    for (int i = 0; i < nc; ++i) {',
+             '      bool ok = true;',
+             '      switch (cand[i]) {']
+    for alt, name in checks:
+      lines.append(f'        case {alt}: ok = {name}(la, la2); break;')
+    lines += ['        default: break;',
+              '      }',
+              '      if (ok) {',
+              '        last = cand[i];',
+              '        cand[kept++] = last;',
+              '      }',
+              '    }',
+              '    nc = kept;',
+              '    if (kept == 0) return 0;',
+              '    if (kept == 1) return last;',
+              '  }']
+    return lines
 
   # ---- rules
   def gen_rule(self, r):
@@ -862,6 +1044,12 @@ class Gen:
     prec_arg = 'prec' if lr else '0'
     lines.append(f'bool {C}::r_{r.name}(antlr4::ParserRuleContext* p, '
                  f'uint32_t site{sig_extra}) {{')
+    if not lr and r.name not in self.nonstatic_rules and not has_ref(r.alts):
+      # A leaf (tokens only, LL(1) decisions): cheaper to parse again than
+      # to memoise, and with no decision that looks at its follow, it needs
+      # no frame while speculating.
+      lines.append(f'  if (!m_build) return !m_abort && !m_stop && '
+                   f'b_{r.name}(p, p, site);')
     lines.append(f'  RuleFrame frame(this, {P}::{rule_const(r.name)}, '
                  f'{prec_arg}, site);')
     lines.append('  if (frame.done()) return frame.result();')
@@ -924,10 +1112,44 @@ class Gen:
     h.append(' private:')
     h.append(f'  using AltFn = bool ({C}::*)(antlr4::ParserRuleContext*);')
     h.append(f'  using KFn = bool ({C}::*)(int);')
+    h.append('  // A decision of the parse being built that a horizon hit went into')
+    h.append('  // is counted: only then can a longer horizon change the outcome.')
     h.append('  int resolve(const int* cand, int nc, const AltFn* fns,')
     h.append('              const KFn* conts, int nalts, uint32_t afterSet,')
-    h.append('              bool afterEnd);')
+    h.append('              bool afterEnd) {')
+    h.append('    if (nc < 2) return nc == 1 ? cand[0] : 0;')
+    h.append('    const Frame& top = m_frames.back();')
+    h.append('    uint64_t fbits[2] = {0, 0};')
+    h.append('    std::memcpy(fbits, &fns, sizeof(fns));')
+    h.append('    uint64_t key = fbits[0] * 0x9E3779B97F4A7C15ULL ^')
+    h.append('                   (uint64_t{top.follow} << 8 | uint64_t(top.prec & 0xff)) * 0xC2B2AE3D27D4EB4FULL ^')
+    h.append('                   (uint64_t{afterSet} << 1 | (afterEnd ? 1 : 0)) * 0x94D049BB133111EBULL;')
+    h.append('    for (int i = 0; i < nc; ++i) key = (key ^ uint64_t(cand[i])) * 0xBF58476D1CE4E5B9ULL;')
+    h.append('    int cached = 0;')
+    h.append('    if (m_predOn && predFind(key, &cached)) return cached;')
+    h.append('    const LookMark lm = beginLook();')
+    h.append('    const uint64_t hits = m_horizonHits;')
+    h.append('    const uint64_t truncations = m_truncations;')
+    h.append('    const size_t savedLow = m_lowWater;')
+    h.append('    m_lowWater = ~size_t{0};')
+    h.append('    const int r = resolveInner(cand, nc, fns, conts, nalts, afterSet, afterEnd);')
+    h.append('    if (m_horizonHits != hits && m_build) ++m_buildHits;')
+    h.append('    // Cached when it read token types only, within the invocation: no')
+    h.append('    // horizon, no text predicate, no continuation past this rule.')
+    h.append('    if (m_predOn && !m_abort && !m_stop && m_horizonHits == hits &&')
+    h.append('        m_truncations == truncations && m_lowWater >= m_frames.size() &&')
+    h.append('        m_textPreds == lm.textPreds && m_look + 1 < m_types.size())')
+    h.append('      predStore(key, m_look - m_pos + 1, r);')
+    h.append('    if (savedLow < m_lowWater) m_lowWater = savedLow;')
+    h.append('    endLook(lm);')
+    h.append('    return r;')
+    h.append('  }')
+    h.append('  int resolveInner(const int* cand, int nc, const AltFn* fns,')
+    h.append('                   const KFn* conts, int nalts, uint32_t afterSet,')
+    h.append('                   bool afterEnd);')
     h.append('  bool continuationOk(KFn k, size_t from);')
+    h.append('  int probe(AltFn fn, size_t window, uint32_t afterSet, bool afterEnd,')
+    h.append('            size_t* end, bool* exact);')
     h.append('  bool kEnd(int prec) { (void)prec; return true; }')
     for r in self.rules:
       extra = ', int prec' if r.lr else ''
@@ -938,6 +1160,8 @@ class Gen:
       h.append(f'  bool {name}(antlr4::ParserRuleContext* c);')
     for d, has_prec, _ in self.decisions:
       h.append(f'  int {d}({"int prec" if has_prec else ""});')
+    for name, _ in self.l2fns:
+      h.append(f'  bool {name}(size_t la, size_t la2);')
     for name, _ in self.kcode:
       h.append(f'  bool {name}(int prec);')
     h.append('};')
@@ -952,6 +1176,7 @@ class Gen:
     s.append('// NOLINTBEGIN')
     s.append(f'#include "{header_rel}"')
     s.append('')
+    s.append('#include <cstdlib>')
     s.append('#include <cstring>')
     s.append('#include <utility>')
     s.append('')
@@ -981,15 +1206,20 @@ class Gen:
     s.append('')
     s.append(f'{P}::{ctx_class(self.start)}* {C}::parse() {{')
     s.append('  // A continuation check cut short by its horizon succeeds; when that')
-    s.append('  // optimism leads the parse astray, it is redone with a horizon four')
-    s.append('  // times as long (twice) before declining.')
-    s.append('  for (int attempt = 0; attempt < 3; ++attempt) {')
-    s.append('    if (!beginParse()) return nullptr;')
+    s.append('  // optimism leads the parse astray, it can be redone with a horizon')
+    s.append('  // four times as long, SURELOG_RDPARSER_RETRIES times (default none:')
+    s.append('  // the caller falls back to ANTLR, which costs what a retry would,')
+    s.append('  // and no file of the regression corpus needs one).')
+    s.append('  int attempts = 1;')
+    s.append('  if (const char* r = std::getenv("SURELOG_RDPARSER_RETRIES"))')
+    s.append('    attempts += static_cast<int>(std::strtol(r, nullptr, 10));')
+    s.append('  for (int attempt = 0; attempt < attempts; ++attempt) {')
+    s.append('    if (!beginParse(attempt > 0)) return nullptr;')
     s.append('    for (int k = 0; k < attempt; ++k) m_horizonTokens *= 4;')
     s.append(f'    const bool ok = r_{self.start}(nullptr, kNoSite);')
     s.append('    if (ok && m_root != nullptr)')
     s.append(f'      return static_cast<{P}::{ctx_class(self.start)}*>(m_root);')
-    s.append('    if (m_tooDeep || m_horizonHits == 0) return nullptr;')
+    s.append('    if (m_tooDeep || m_buildHits == 0) return nullptr;')
     s.append('    ++m_retries;')
     s.append('  }')
     s.append('  return nullptr;')
@@ -1003,18 +1233,78 @@ class Gen:
     s.append(f'  return static_cast<{P}::{ctx_class(self.start)}*>(m_root);')
     s.append('}')
     s.append('')
-    s.append(f'int {C}::resolve(const int* cand, int nc, const AltFn* fns,')
+    s.append(f'int {C}::resolveInner(const int* cand, int nc, const AltFn* fns,')
     s.append('                   const KFn* conts, int nalts, uint32_t afterSet,')
     s.append('                   bool afterEnd) {')
     s.append('  if (nc == 0) return 0;')
     s.append('  if (nc == 1) return cand[0];')
+    s.append('  // Prediction, as ANTLR does it: look k tokens ahead (k = 8, 16, 32;')
+    s.append('  // the two-token filter has run already, and a shorter window costs')
+    s.append('  // more probes than it saves) and drop the candidates that fail')
+    s.append('  // within them; one left is the choice, with no full parse of any')
+    s.append('  // alternative.')
+    s.append('  int alive[64];')
+    s.append('  int na = 0;')
+    s.append('  for (int k = 0; k < nc && k < 64; ++k) alive[na++] = cand[k];')
+    s.append('  bool open = false;')
+    s.append('  bool capped = false;')
+    s.append('  // Per alive candidate, from its last probe: where it ended (when it')
+    s.append('  // parsed) and whether nothing inside was cut short by the window.')
+    s.append('  size_t pend[64];')
+    s.append('  bool pdone[64];')
+    s.append('  for (size_t window = 8; na > 1 && window <= 32; window *= 2) {')
+    s.append('    int nn = 0;')
+    s.append('    open = false;')
+    s.append('    // An enclosing horizon limits the window: a longer one sees no more.')
+    s.append('    capped = m_horizon <= m_pos + window;')
+    s.append('    for (int k = 0; k < na; ++k) {')
+    s.append('      const int alt = alive[k];')
+    s.append('      if (alt > nalts) {')
+    s.append('        pend[nn] = m_pos;')
+    s.append('        pdone[nn] = true;')
+    s.append('        alive[nn++] = alt;')
+    s.append('        continue;')
+    s.append('      }')
+    s.append('      size_t end = 0;')
+    s.append('      bool exact = false;')
+    s.append('      const int r = probe(fns[alt - 1], window, afterSet, afterEnd, &end, &exact);')
+    s.append('      if (m_abort || m_stop) return 0;')
+    s.append('      if (r != 0) {')
+    s.append('        pend[nn] = end;')
+    s.append('        pdone[nn] = r == 1 && exact;')
+    s.append('        alive[nn++] = alt;')
+    s.append('      }')
+    s.append('      if (r == 2) open = true;')
+    s.append('    }')
+    s.append('    na = nn;')
+    s.append('    if (!open || capped) break;')
+    s.append('  }')
+    s.append('  if (na == 1) return alive[0];')
+    s.append('  if (na == 0) return 0;')
+    s.append('  // Undecided up to the enclosing horizon: so is what encloses it.')
+    s.append('  if (open && capped) {')
+    s.append('    m_stop = true;')
+    s.append('    return 0;')
+    s.append('  }')
+    s.append('  cand = alive;')
+    s.append('  nc = na;')
     s.append('  // The candidates that parse and can be followed by the next token on')
     s.append('  // the real invocation stack.  The exit, last, consumes nothing (its')
     s.append('  // follow was checked).')
     s.append('  int viable[64];')
     s.append('  size_t ends[64];')
     s.append('  int nv = 0;')
-    s.append('  for (int k = 0; k < nc && nv < 64; ++k) {')
+    s.append('  // When every probe ran its alternative to the end, untouched by its')
+    s.append('  // window, the probes said all a full speculation would.')
+    s.append('  bool known = !open;')
+    s.append('  for (int k = 0; k < nc && known; ++k) known = pdone[k];')
+    s.append('  if (known) {')
+    s.append('    for (int k = 0; k < nc; ++k) {')
+    s.append('      viable[nv] = cand[k];')
+    s.append('      ends[nv++] = pend[k];')
+    s.append('    }')
+    s.append('  }')
+    s.append('  for (int k = 0; k < nc && nv < 64 && !known; ++k) {')
     s.append('    const int alt = cand[k];')
     s.append('    if (alt > nalts) {')
     s.append('      viable[nv] = alt;')
@@ -1029,7 +1319,7 @@ class Gen:
     s.append('    m_build = build;')
     s.append('    const size_t end = m_pos;')
     s.append('    m_pos = mark;')
-    s.append('    if (m_abort) return 0;')
+    s.append('    if (m_abort || m_stop) return 0;')
     s.append('    if (ok && followOk(typeAt(end), afterSet, afterEnd)) {')
     s.append('      viable[nv] = alt;')
     s.append('      ends[nv++] = end;')
@@ -1055,9 +1345,82 @@ class Gen:
     s.append('    const bool cok = continuationOk(conts[viable[k] - 1], ends[k]);')
     s.append('    if (m_trace) trace(m_pos, nv, viable, ends, k, cok);')
     s.append('    if (cok) return viable[k];')
-    s.append('    if (m_abort) return 0;')
+    s.append('    if (m_abort || m_stop) return 0;')
     s.append('  }')
     s.append('  return viable[nv - 1];')
+    s.append('}')
+    s.append('')
+    s.append(f'int {C}::probe(AltFn fn, size_t window, uint32_t afterSet,')
+    s.append('                 bool afterEnd, size_t* end, bool* exact) {')
+    s.append('  // 0: fails within the window; 1: parses and is followed by a token of')
+    s.append('  // the follow set; 2: still parsing at the end of the window.')
+    s.append('  const size_t savedPos = m_pos;')
+    s.append('  const bool savedBuild = m_build;')
+    s.append('  const size_t savedHorizon = m_horizon;')
+    s.append('  if (m_pos + window < m_horizon) m_horizon = m_pos + window;')
+    s.append('  // Memoised by (alternative, position, horizon) and the follow set and')
+    s.append('  // precedence of the rule invocation -- all it depends on, unless a')
+    s.append('  // continuation check inside went past the rule: then by the context.')
+    s.append('  uint64_t fbits[2] = {0, 0};')
+    s.append('  std::memcpy(fbits, &fn, sizeof(fn) < sizeof(fbits) ? sizeof(fn) : sizeof(fbits));')
+    s.append('  const uint64_t base =')
+    s.append('      (fbits[0] * 0x9E3779B97F4A7C15ULL) ^ (fbits[1] * 0xC2B2AE3D27D4EB4FULL) ^')
+    s.append('      (m_horizon * 0xD6E8FEB86659FD93ULL) ^ 0x5851F42D4C957F2DULL ^')
+    s.append('      ((uint64_t{afterSet} << 1 | (afterEnd ? 1 : 0)) * 0xA0761D6478BD642FULL);')
+    s.append('  const Frame& top = m_frames.back();')
+    s.append('  const std::pair<uint64_t, uint64_t> fkey{')
+    s.append('      base ^ ((uint64_t{top.follow} << 8 | uint64_t(top.prec & 0xff)) * 0x94D049BB133111EBULL),')
+    s.append('      m_pos | (uint64_t{1} << 60)};')
+    s.append('  const std::pair<uint64_t, uint64_t> ckey{')
+    s.append('      base ^ (top.ctx * 0xBF58476D1CE4E5B9ULL), m_pos | (uint64_t{1} << 59)};')
+    s.append('  if (int64_t v = 0; memoFind(fkey, &v) || memoFind(ckey, &v)) {')
+    s.append('    m_horizon = savedHorizon;')
+    s.append('    if (v & 4) m_lowWater = 0;')
+    s.append('    if ((v & 8) && savedHorizon < savedPos + window) ++m_truncations;')
+    s.append('    if (v & 16) ++m_horizonHits;')
+    s.append('    *end = static_cast<size_t>(static_cast<uint64_t>(v) >> 8);')
+    s.append('    *exact = (v & 40) == 0;')
+    s.append('    return static_cast<int>(v & 3);')
+    s.append('  }')
+    s.append('  const uint64_t savedTruncations = m_truncations;')
+    s.append('  const uint64_t savedHits = m_horizonHits;')
+    s.append('  const size_t savedLow = m_lowWater;')
+    s.append('  m_lowWater = ~size_t{0};')
+    s.append('  m_build = false;')
+    s.append('  ++m_probes;')
+    s.append('  const LookMark lm = beginLook();')
+    s.append('  int r = 0;')
+    s.append('  const bool ok = (this->*fn)(nullptr);')
+    s.append('  if (m_stop) {')
+    s.append('    m_stop = false;')
+    s.append('    r = 2;')
+    s.append('  } else if (ok) {')
+    s.append('    r = followOk(typeAt(m_pos), afterSet, afterEnd) ? 1 : 0;')
+    s.append('  }')
+    s.append('  // Cut short by the window of this probe, not by an enclosing horizon:')
+    s.append('  // the decision is made with the window in mind, which taints nothing')
+    s.append('  // outside.')
+    s.append('  const bool cut = m_truncations != savedTruncations;')
+    s.append('  if (savedHorizon >= savedPos + window) m_truncations = savedTruncations;')
+    s.append('  *end = m_pos;')
+    s.append('  *exact = !cut;')
+    s.append('  if (!m_abort) {')
+    s.append('    const int64_t flags = (m_truncations != savedTruncations ? 8 : 0) |')
+    s.append('                          (m_horizonHits != savedHits ? 16 : 0) |')
+    s.append('                          (cut ? 32 : 0) |')
+    s.append('                          static_cast<int64_t>(uint64_t{m_pos} << 8);')
+    s.append('    if (m_lowWater >= m_frames.size()) {')
+    s.append('      memoStore(fkey, r | flags, regionLook(lm));')
+    s.append('    } else {')
+    s.append('      memoStore(ckey, r | 4 | flags, regionLook(lm));')
+    s.append('    }')
+    s.append('  }')
+    s.append('  endLook(lm);')
+    s.append('  if (savedLow < m_lowWater) m_lowWater = savedLow;')
+    s.append('  m_pos = savedPos;')
+    s.append('  m_build = savedBuild;')
+    s.append('  m_horizon = savedHorizon;')
+    s.append('  return r;')
     s.append('}')
     s.append('')
     s.append(f'bool {C}::continuationOk(KFn k, size_t from) {{')
@@ -1072,7 +1435,7 @@ class Gen:
     s.append('  m_pos = from;')
     s.append('  if (from + m_horizonTokens < m_horizon) m_horizon = from + m_horizonTokens;')
     s.append('  // The check is cut short by an enclosing check\'s horizon, not its own.')
-    s.append('  const bool inherited = savedHorizon <= from + m_horizonTokens;')
+    s.append('  const bool inherited = savedHorizon < from + m_horizonTokens;')
     s.append('  // Memoised by (continuation, position, context, horizon): a check')
     s.append('  // runs decisions that check their own continuations, which would')
     s.append('  // otherwise be exponential in the horizon.')
@@ -1084,7 +1447,7 @@ class Gen:
     s.append('          (m_horizon * 0xD6E8FEB86659FD93ULL),')
     s.append('      from | (uint64_t{1} << 61)};')
     s.append('  if (int64_t v = 0; memoFind(key, &v)) {')
-    s.append('    if (v & 2) ++m_truncations;')
+    s.append('    if ((v & 2) && inherited) ++m_truncations;')
     s.append('    if (v & 4) ++m_horizonHits;')
     s.append('    const size_t low = static_cast<size_t>(v >> 3);')
     s.append('    if (low < m_lowWater) m_lowWater = low;')
@@ -1095,18 +1458,20 @@ class Gen:
     s.append('  }')
     s.append('  const uint64_t savedTruncations = m_truncations;')
     s.append('  const uint64_t savedHits = m_horizonHits;')
+    s.append('  ++m_checkDepth;')
     s.append('  const size_t savedLow = m_lowWater;')
     s.append('  m_lowWater = ~size_t{0};')
     s.append('  std::vector<Frame> popped;')
+    s.append('  const LookMark lm = beginLook();')
     s.append('  bool ok = false;')
-    s.append('  try {')
-    s.append('    ok = (this->*k)(m_frames.back().prec);')
-    s.append('    while (ok && m_frames.back().site != kNoSite) {')
-    s.append('      const uint32_t site = m_frames.back().site;')
-    s.append('      popped.push_back(popFrameForContinuation());')
-    s.append('      ok = (this->*kSiteConts[site])(m_frames.back().prec);')
-    s.append('    }')
-    s.append('  } catch (const HorizonReached&) {')
+    s.append('  ok = (this->*k)(m_frames.back().prec);')
+    s.append('  while (ok && m_frames.back().site != kNoSite) {')
+    s.append('    const uint32_t site = m_frames.back().site;')
+    s.append('    popped.push_back(popFrameForContinuation());')
+    s.append('    ok = (this->*kSiteConts[site])(m_frames.back().prec);')
+    s.append('  }')
+    s.append('  if (m_stop) {')
+    s.append('    m_stop = false;')
     s.append('    ok = true;')
     s.append('    ++m_horizonHits;')
     s.append('    // Cut short by an enclosing check\'s horizon: not what this check')
@@ -1115,13 +1480,16 @@ class Gen:
     s.append('  }')
     s.append('  // With its own horizon, the check is a function of its context,')
     s.append('  // whatever was cut short inside it: that taints nothing outside.')
+    s.append('  --m_checkDepth;')
     s.append('  if (!inherited) m_truncations = savedTruncations;')
     s.append('  const size_t low = m_lowWater < (size_t{1} << 40) ? m_lowWater : (size_t{1} << 40);')
     s.append('  if (!m_abort) {')
     s.append('    memoStore(key, static_cast<int64_t>(')
     s.append('                            (ok ? 1 : 0) | (m_truncations != savedTruncations ? 2 : 0) |')
-    s.append('                            (m_horizonHits != savedHits ? 4 : 0) | (low << 3)));')
+    s.append('                            (m_horizonHits != savedHits ? 4 : 0) | (low << 3)),')
+    s.append('              regionLook(lm));')
     s.append('  }')
+    s.append('  endLook(lm);')
     s.append('  if (savedLow < m_lowWater) m_lowWater = savedLow;')
     s.append('  while (!popped.empty()) {')
     s.append('    m_frames.push_back(popped.back());')
@@ -1137,6 +1505,8 @@ class Gen:
     for _, code in self.alt_fns:
       s += code
     for _, _, code in self.decisions:
+      s += code
+    for _, code in self.l2fns:
       s += code
     for _, code in self.kcode:
       s += code

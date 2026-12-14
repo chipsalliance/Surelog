@@ -28,8 +28,12 @@
 #include <parser/SV3_1aParser.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cctype>
 #include <cstdint>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <map>
 #include <memory>
@@ -1225,6 +1229,11 @@ bool ParseFile::parseOneFile_(PathId fileId, uint32_t lineOffset) {
   }
 
   const CommandLineParser::RdParserMode rdMode = rdParserMode(clp);
+  // Set when the recursive-descent parser declined the file: a syntax
+  // error, almost always, so ANTLR goes straight to the LL pass that
+  // reports it (its SLL pass would only fail first).
+  bool rdDeclined = false;
+  double rdSeconds = 0;
   if (rdMode == CommandLineParser::RdParserMode::On) {
     // The recursive-descent parser; on a syntax error it declines and the
     // file is parsed again below by ANTLR, which reports the errors.
@@ -1235,10 +1244,12 @@ bool ParseFile::parseOneFile_(PathId fileId, uint32_t lineOffset) {
       m_antlrParserHandler->m_tree = tree;
       if (std::getenv("SURELOG_RDPARSER_LOG") != nullptr) {
         rd::rdLog(StrCat("RDPARSE OK ", rdLocation_(fileId, lineOffset, nullptr),
-                         " ", rdTmr.elapsed()));
+                         " rd=", rdTmr.elapsed()));
       }
       return true;
     }
+    rdSeconds = rdTmr.elapsed();
+    rdDeclined = true;
     rd::rdLog(StrCat("RDPARSE ", rdParser->tooDeep() ? "DEEP " : "FALLBACK ",
                      rdLocation_(fileId, lineOffset, rdParser->failureToken())));
     if (rdParser->tooDeep()) {
@@ -1287,6 +1298,23 @@ bool ParseFile::parseOneFile_(PathId fileId, uint32_t lineOffset) {
 
   if (getCompileSourceFile()->getCommandLineParser()->profile()) {
     m_antlrParserHandler->m_parser->setProfile(true);
+  }
+  if (rdDeclined) {
+    m_antlrParserHandler->m_parser->removeErrorListeners();
+    m_antlrParserHandler->m_parser->setErrorHandler(
+        std::make_shared<antlr4::DefaultErrorStrategy>());
+    m_antlrParserHandler->m_parser->addErrorListener(
+        m_antlrParserHandler->m_errorListener);
+    m_antlrParserHandler->m_parser
+        ->getInterpreter<antlr4::atn::ParserATNSimulator>()
+        ->setPredictionMode(antlr4::atn::PredictionMode::LL);
+    m_antlrParserHandler->m_tree =
+        m_antlrParserHandler->m_parser->top_level_rule();
+    if (std::getenv("SURELOG_RDPARSER_LOG") != nullptr) {
+      rd::rdLog(StrCat("RDPARSE ANTLR ", rdLocation_(fileId, lineOffset, nullptr),
+                       " rd=", rdSeconds, " antlr=", antlrTmr.elapsed()));
+    }
+    return true;
   }
   m_antlrParserHandler->m_parser
       ->getInterpreter<antlr4::atn::ParserATNSimulator>()
@@ -1364,8 +1392,23 @@ void ParseFile::checkRdParser_(PathId fileId, uint32_t lineOffset,
     status = detail.empty() ? "SAME" : "DIFF";
   }
   rd::rdLog(StrCat("RDCHECK ", status, " ", rdLocation_(fileId, lineOffset, where),
-                   " antlr=", antlrSeconds, " rd=", rdSeconds,
+                   " antlr=", antlrSeconds, " rd=", rdSeconds, " retries=", rdParser.retries(),
                    detail.empty() ? "" : " : ", detail));
+  // SURELOG_RDPARSER_DUMP=<dir>: the text of each DIFF / DECLINE file (or
+  // of every file with SURELOG_RDPARSER_DUMPALL), for the unit-test probe.
+  if (const char* dir = std::getenv("SURELOG_RDPARSER_DUMP")) {
+    FileSystem* const fileSystem = FileSystem::getInstance();
+    if (status == "DIFF" || status == "DECLINE" ||
+        std::getenv("SURELOG_RDPARSER_DUMPALL") != nullptr) {
+      static std::atomic<int> counter{0};
+      const std::string name = StrCat(
+          dir, "/", counter++, "_",
+          std::filesystem::path(fileSystem->toPath(fileId)).filename().string(),
+          ".", status);
+      std::ofstream out(name);
+      out << m_antlrParserHandler->m_inputStream->toString();
+    }
+  }
 }
 
 void ParseFile::profileParser() {

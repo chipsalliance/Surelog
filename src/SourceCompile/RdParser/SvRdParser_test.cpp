@@ -19,6 +19,11 @@
 #include <parser/SV3_1aLexer.h>
 #include <parser/SV3_1aParser.h>
 
+#include <dlfcn.h>
+#include <execinfo.h>
+#include <signal.h>
+#include <sys/time.h>
+
 #include <chrono>
 #include <fstream>
 #include <sstream>
@@ -64,8 +69,12 @@ std::string compareWithAntlr(const std::string& text) {
               : std::string("?"));
   }
   antlr4::Token* where = nullptr;
-  return rd::compareParseTrees(expected, actual, antlrParser.getRuleNames(),
-                               &where);
+  std::string d = rd::compareParseTrees(expected, actual,
+                                        antlrParser.getRuleNames(), &where);
+  if (!d.empty() && where != nullptr)
+    d += " at " + std::to_string(where->getLine()) + ":" +
+         std::to_string(where->getCharPositionInLine());
+  return d;
 }
 
 double secondsToParse(const std::string& text, bool* parsed,
@@ -215,6 +224,37 @@ TEST(SvRdParserTest, LongArgumentListIsFast) {
   EXPECT_TRUE(parsed);
 }
 
+// The prediction cache reuses a decision wherever the same token types
+// recur; a time unit is told apart by the token TEXT positions (`#10ns` vs
+// `#10 ns`), which the cache must not reuse across.
+TEST(SvRdParserTest, PredictionCacheRespectsTimeUnits) {
+  std::string text = "module m;\n";
+  for (int i = 0; i < 8; ++i) {
+    text += "  initial #10ns a" + std::to_string(i) + " = 1;\n";
+    text += "  initial #10 ns = " + std::to_string(i) + ";\n";
+  }
+  text += "endmodule\n";
+  EXPECT_EQ(compareWithAntlr(text), "");
+}
+
+// One decision repeated 20000 times: answered by the prediction cache after
+// the first, so linear and fast.
+TEST(SvRdParserTest, ManyInstancesAreFast) {
+  std::string small = "module top;\n";
+  for (int i = 0; i < 50; ++i)
+    small += "  bb u" + std::to_string(i) + " ();\n  wire w" + std::to_string(i) +
+             ";\n  bb #(" + std::to_string(i) + ") v" + std::to_string(i) +
+             " (.a(w" + std::to_string(i) + "));\n";
+  small += "endmodule\n";
+  EXPECT_EQ(compareWithAntlr(small), "");
+  std::string text = "module top;\n";
+  for (int i = 0; i < 20000; ++i) text += "  bb u" + std::to_string(i) + " ();\n";
+  text += "endmodule\n";
+  bool parsed = false;
+  EXPECT_LT(secondsToParse(text, &parsed), 2.0);
+  EXPECT_TRUE(parsed);
+}
+
 TEST(SvRdParserTest, GarbageDoesNotCrash) {
   const char* inputs[] = {"", ")", "module", "module m; assign = ; endmodule",
                           "class", "endmodule endmodule", "(((((", "#(#(#("};
@@ -234,6 +274,33 @@ namespace SURELOG {
 namespace {
 // Development probe: SURELOG_RDPROBE="<sv text>" bin/SvRdParser_test
 // --gtest_filter=*Probe* prints the first difference with ANTLR.
+// SURELOG_RDPROBE_PROF=<file>: a sampling profile of the RD parse, as raw
+// backtraces (offsets into this binary), for scripts/rdprof.py.
+constexpr int kMaxSamples = 200000;
+constexpr int kDepth = 48;
+void* g_samples[kMaxSamples][kDepth];
+int g_sampleDepth[kMaxSamples];
+volatile int g_nsamples = 0;
+void onProf(int) {
+  const int n = g_nsamples;
+  if (n >= kMaxSamples) return;
+  g_sampleDepth[n] = backtrace(g_samples[n], kDepth);
+  g_nsamples = n + 1;
+}
+
+void writeProfile(const char* path) {
+  Dl_info info;
+  dladdr(reinterpret_cast<void*>(&onProf), &info);
+  const uintptr_t base = reinterpret_cast<uintptr_t>(info.dli_fbase);
+  std::ofstream out(path);
+  for (int i = 0; i < g_nsamples; ++i) {
+    for (int d = 2; d < g_sampleDepth[i]; ++d)
+      out << std::hex << (reinterpret_cast<uintptr_t>(g_samples[i][d]) - base)
+          << ' ';
+    out << '\n';
+  }
+}
+
 TEST(SvRdParserTest, Probe) {
   std::string fileText;
   if (const char* f = std::getenv("SURELOG_RDPROBE_FILE")) {
@@ -248,11 +315,31 @@ TEST(SvRdParserTest, Probe) {
   if (std::getenv("SURELOG_RDPROBE_STATS") != nullptr) {
     Lexed lexed(text);
     rd::SvRdParser rdParser(&lexed.tokens);
+    const char* prof = std::getenv("SURELOG_RDPROBE_PROF");
+    if (prof != nullptr) {
+      signal(SIGPROF, onProf);
+      itimerval tv{{0, 500}, {0, 500}};
+      setitimer(ITIMER_PROF, &tv, nullptr);
+    }
     const auto start = std::chrono::steady_clock::now();
-    const bool ok = rdParser.parse() != nullptr;
+    bool ok = rdParser.parse() != nullptr;
+    if (const char* rep = std::getenv("SURELOG_RDPROBE_REPEAT")) {
+      for (long i = 1; i < std::strtol(rep, nullptr, 10); ++i) {
+        rd::SvRdParser again(&lexed.tokens);
+        ok = again.parse() != nullptr;
+      }
+    }
+    if (prof != nullptr) {
+      itimerval off{{0, 0}, {0, 0}};
+      setitimer(ITIMER_PROF, &off, nullptr);
+      writeProfile(prof);
+    }
     std::cout << "STATS: ok=" << ok << " spec=" << rdParser.speculations()
               << " cont=" << rdParser.continuations()
-              << " memo=" << rdParser.memoSize() << " s="
+              << " probes=" << rdParser.probes() << " retries=" << rdParser.retries()
+              << " memo=" << rdParser.memoSize()
+              << " fail=" << (rdParser.failureToken() ? rdParser.failureToken()->getLine() : 0)
+              << "/" << lexed.tokens.get(lexed.tokens.size() - 1)->getLine() << " s="
               << std::chrono::duration<double>(
                      std::chrono::steady_clock::now() - start)
                      .count()
