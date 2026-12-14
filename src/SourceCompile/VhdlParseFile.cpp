@@ -47,7 +47,7 @@
 #include "Surelog/SourceCompile/SymbolTable.h"
 #include "Surelog/Utils/StringUtils.h"
 #include "Surelog/Utils/Timer.h"
-#include "RdParser/VhdlRdParser.h"
+#include "SourceCompile/RdParser/VhdlRdParser.h"
 
 namespace SURELOG {
 

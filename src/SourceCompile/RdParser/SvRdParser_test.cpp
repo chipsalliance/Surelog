@@ -32,7 +32,7 @@
 #include <memory>
 #include <string>
 
-#include "SvRdParser.h"
+#include "SourceCompile/RdParser/SvRdParser.h"
 #include "Surelog/SourceCompile/RdParser/RdTreeCompare.h"
 
 namespace SURELOG {

@@ -27,7 +27,7 @@
 #include <string>
 
 #include "Surelog/SourceCompile/RdParser/RdTreeCompare.h"
-#include "VhdlRdParser.h"
+#include "SourceCompile/RdParser/VhdlRdParser.h"
 
 namespace SURELOG {
 namespace {

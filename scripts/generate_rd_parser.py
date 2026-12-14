@@ -32,13 +32,15 @@ Left-recursive rules are rewritten the way ANTLR rewrites them (primary
 alternatives, then a precedence-climbing loop over the binary and suffix
 alternatives), which yields ANTLR's tree shape.
 
-The output is deterministic and committed (src/SourceCompile/RdParser/); rerun
-this script when the grammar changes:
+The parsers are generated at build time (CMakeLists.txt, target
+GenerateRdParsers) into <build>/generated/src/SourceCompile/RdParser/, from
+the parser grammar alone; a change to the grammar or to this script reruns
+it.  By hand:
 
   scripts/generate_rd_parser.py --grammar grammar/SV3_1aParser.g4 \
       --parser SV3_1aParser --class SvRdParser --start top_level_rule \
-      --out-dir src/SourceCompile/RdParser --header-dir \
-      include/Surelog/SourceCompile/RdParser
+      --token-capacity 512 --out-cpp SvRdParser.cpp --out-h SvRdParser.h \
+      --header-include SvRdParser.h
 """
 
 import argparse
