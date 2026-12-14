@@ -172,6 +172,21 @@ TEST(SvRdParserTest, LongConditionalChainIsLinear) {
   EXPECT_LT(seconds, 2.0);
 }
 
+TEST(SvRdParserTest, NestedParenthesesAreLinear) {
+  // `(((w0[2:0] | w1[2:0]) | w2[2:0]) ...)`: each '(' may open a cast, and
+  // each `[2:0]` is one more bit select or a part select.  Memo entries
+  // keyed by the whole stack recomputed the inner levels for every
+  // combination of the outer ones (YosysOpenSparc t2.v: 15 levels, 15 GB).
+  std::string e = "w0[2:0]";
+  for (int i = 1; i <= 30; ++i)
+    e = "(" + e + " | w" + std::to_string(i) + "[2:0])";
+  const std::string text = "module m; assign e = (|" + e + "); endmodule";
+  bool parsed = false;
+  const double seconds = secondsToParse(text, &parsed);
+  EXPECT_TRUE(parsed);
+  EXPECT_LT(seconds, 2.0);
+}
+
 TEST(SvRdParserTest, DanglingElseChainIsLinear) {
   std::string text = "module m; always_comb begin\n";
   for (int i = 0; i < 1000; ++i) text += "if (c" + std::to_string(i) + ") ";

@@ -49,10 +49,15 @@ def run_one(name, filepath, binary, out_dir, mode, timeout, extra=()):
     os.remove(log)
   env = dict(os.environ, SURELOG_RDPARSER=mode, SURELOG_RDPARSER_LOG=log)
   try:
-    subprocess.run(args, cwd=dirpath, env=env, stdout=subprocess.DEVNULL,
-                   stderr=subprocess.DEVNULL, timeout=timeout)
+    proc = subprocess.run(args, cwd=dirpath, env=env,
+                          stdout=subprocess.DEVNULL,
+                          stderr=subprocess.DEVNULL, timeout=timeout)
   except subprocess.TimeoutExpired:
     return name, 'TIMEOUT'
+  # Killed by a signal (an abort on bad_alloc, a segfault): its files may
+  # never have been logged, so it must not pass for a clean run.
+  if proc.returncode < 0:
+    return name, f'CRASH({-proc.returncode})'
   return name, 'RAN'
 
 
@@ -105,6 +110,8 @@ def main():
         details[key] += 1
         examples.setdefault(key, f'{name}: {parts[2]} {parts[3] if len(parts) > 3 else ""}')
   print('tests:', len(tests), dict(collections.Counter(results.values())))
+  for name in sorted(n for n, r in results.items() if r != 'RAN' and r != 'SKIP(sh)'):
+    print(f'  {results[name]} {name}')
   print('files:', dict(counts))
   for key, n in details.most_common(60):
     print(f'{n:6d} {key}\n         e.g. {examples[key]}')

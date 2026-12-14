@@ -352,6 +352,31 @@ bool RdParserBase::stackExhausted() const {
   return reinterpret_cast<uintptr_t>(&probe) < m_stackLow;
 }
 
+uint64_t RdParserBase::localContext(size_t k, uint32_t site, int prec,
+                                    bool pending) const {
+  // Frames top - k + 1 .. top; with `pending`, top is the frame about to be
+  // pushed, (site, prec), and the others are the last k - 1 of the stack.
+  const size_t n = m_frames.size() + (pending ? 1 : 0);
+  const size_t first = n - k;  // index of the first frame of the region
+  uint64_t h = 0x8CB92BA72F3D8DD7ULL;
+  if (first > 0) {
+    const Frame& below = m_frames[first - 1];
+    h ^= (uint64_t{below.follow} << 1 | (below.site == kNoSite ? 1 : 0)) *
+             0x9E3779B97F4A7C15ULL ^
+         (uint64_t(below.prec & 0xff) * 0xC2B2AE3D27D4EB4FULL);
+  }
+  for (size_t i = first; i < n; ++i) {
+    const bool own = pending && i == n - 1;
+    const uint32_t s = own ? site : m_frames[i].site;
+    const int p = own ? prec : m_frames[i].prec;
+    h = (h ^ (uint64_t{s} * 0x9E3779B97F4A7C15ULL) ^
+         (uint64_t(p & 0xff) << 56)) *
+            0xBF58476D1CE4E5B9ULL +
+        0x94D049BB133111EBULL;
+  }
+  return h ^ (uint64_t{k} * 0xD6E8FEB86659FD93ULL);
+}
+
 void RdParserBase::trimMemo() {
   // The build-mode parse never goes back: an entry for a position behind it
   // is never looked up again (but by a retry, which recomputes it).  Every
@@ -392,10 +417,29 @@ RdParserBase::RuleFrame::RuleFrame(RdParserBase* parser, size_t rule, int prec,
     // is a truncation by the horizon of an enclosing check.
     bool truncated = false;
     bool byContext = false;
+    size_t localLow = ~size_t{0};  // the low water of a local-context hit
     uint64_t look = 0;
     const int64_t* it = parser->m_memo.find({m_key, m_key2}, &look);
     if (it == nullptr) {
-      it = parser->m_memo.find({ctx ^ uint64_t{rule}, m_start | (uint64_t{1} << 63)}, &look);
+      // Entries that depended on the frames below this one: under the
+      // context of as many frames as they reached (see localContext()).
+      uint64_t mlook = 0;
+      localLow = ~size_t{0};
+      if (const int64_t* mask = parser->m_memo.find(
+              {m_key, m_key2 | (uint64_t{1} << 58)}, &mlook)) {
+        for (uint64_t bits = static_cast<uint64_t>(*mask); bits != 0 && it == nullptr;
+             bits &= bits - 1) {
+          const size_t k = static_cast<size_t>(__builtin_ctzll(bits));
+          if (k > parser->m_frames.size() + 1) break;
+          it = parser->m_memo.find(
+              {parser->localContext(k, site, prec, true) ^ uint64_t{rule},
+               m_start | (uint64_t{1} << 63) | (uint64_t{1} << 58)},
+              &look);
+          if (it != nullptr) localLow = parser->m_frames.size() + 1 - k;
+        }
+      }
+      if (it == nullptr)
+        it = parser->m_memo.find({ctx ^ uint64_t{rule}, m_start | (uint64_t{1} << 63)}, &look);
       byContext = true;
     }
     if (it == nullptr && parser->m_horizon != ~size_t{0}) {
@@ -410,7 +454,9 @@ RdParserBase::RuleFrame::RuleFrame(RdParserBase* parser, size_t rule, int prec,
       parser->mergeLook(look);
       const uint64_t v = static_cast<uint64_t>(*it);
       const uint64_t end1 = v & 0xffffffffULL;
-      const size_t low = static_cast<size_t>((v >> 32) & 0x7fffffffULL);
+      const size_t low = localLow != ~size_t{0}
+                             ? localLow
+                             : static_cast<size_t>((v >> 32) & 0x7fffffffULL);
       if (byContext && low < parser->m_lowWater) parser->m_lowWater = low;
       if (truncated) ++parser->m_truncations;
       if (v >> 63) ++parser->m_horizonHits;
@@ -472,6 +518,23 @@ bool RdParserBase::RuleFrame::finish(bool ok) {
     } else if (m_parser->m_lowWater > m_index &&
                m_parser->m_checkDepth == 0) {
       m_parser->m_memo.emplace(std::make_pair(m_key, m_key2), end, look);
+    } else if (m_parser->m_lowWater <= m_index &&
+               m_index + 1 - m_parser->m_lowWater < 63) {
+      // Under the context of the frames the computation went down to.
+      const size_t k = m_index + 1 - m_parser->m_lowWater;
+      m_parser->m_memo.emplace(
+          std::make_pair(m_parser->localContext(k, 0, 0, false) ^ rule,
+                         m_start | (uint64_t{1} << 63) | (uint64_t{1} << 58)),
+          end, look);
+      const std::pair<uint64_t, uint64_t> mkey{m_key,
+                                               m_key2 | (uint64_t{1} << 58)};
+      uint64_t mlook = 0;
+      const int64_t* mask = m_parser->m_memo.find(mkey, &mlook);
+      const int64_t bits = (mask ? *mask : 0) | (int64_t{1} << k);
+      if (mask == nullptr)
+        m_parser->m_memo.emplace(mkey, bits, 0);
+      else
+        const_cast<int64_t&>(*mask) = bits;
     } else {
       m_parser->m_memo.emplace(
           std::make_pair(m_ctx ^ rule, m_start | (uint64_t{1} << 63)), end,

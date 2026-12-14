@@ -217,6 +217,15 @@ class RdParserBase {
     uint64_t ctx;  // hash of the sites and precedences of the stack
   };
   std::vector<Frame> m_frames;
+  // The context of a computation that went down to (and continued past)
+  // the frames at indices top - k + 1 .. top, `top` being a frame not on
+  // the stack yet when (site, prec) are given: those frames' call sites and
+  // precedences, and what the frame below them gives a continuation (its
+  // follow set, precedence, and whether it is the bottom).  All such a
+  // computation reads of the stack, so the key of its memo entry: a rule
+  // inside nested parentheses would otherwise be keyed by the WHOLE stack,
+  // and recomputed for every combination of the alternatives around it.
+  uint64_t localContext(size_t k, uint32_t site, int prec, bool pending) const;
   // While checking a continuation: the token index where the check stops
   // with success (match() fails there and sets m_stop, which makes every
   // rule up to the check fail without being memoised).
@@ -242,6 +251,48 @@ class RdParserBase {
   bool m_trace = false;
   void trace(size_t pos, int nv, const int* viable, const size_t* ends, int k,
              bool ok) const;
+
+  // Memo entries keyed by the local context of the frames their
+  // computation popped (see localContext()): the region is the top k frames
+  // of the stack.  A mask entry at (base, k2 | bit 58) lists the k stored.
+  bool memoFindLocal(uint64_t base, uint64_t k2, int64_t* value,
+                     size_t* k) const {
+    uint64_t look = 0;
+    const int64_t* mask = m_memo.find({base, k2 | (uint64_t{1} << 58)}, &look);
+    if (mask == nullptr) return false;
+    for (uint64_t bits = static_cast<uint64_t>(*mask); bits != 0;
+         bits &= bits - 1) {
+      const size_t kk = static_cast<size_t>(__builtin_ctzll(bits));
+      if (kk > m_frames.size()) break;
+      const int64_t* v = m_memo.find(
+          {base ^ localContext(kk, 0, 0, false), k2 | (uint64_t{1} << 57)},
+          &look);
+      if (v != nullptr) {
+        *value = *v;
+        *k = kk;
+        mergeLook(look);
+        return true;
+      }
+    }
+    return false;
+  }
+  // False when k is too large for the mask: the caller keys by the whole
+  // context instead.
+  bool memoStoreLocal(uint64_t base, uint64_t k2, size_t k, int64_t value,
+                      uint64_t look) {
+    if (k >= 63) return false;
+    m_memo.emplace(
+        {base ^ localContext(k, 0, 0, false), k2 | (uint64_t{1} << 57)}, value,
+        look);
+    const std::pair<uint64_t, uint64_t> mkey{base, k2 | (uint64_t{1} << 58)};
+    uint64_t mlook = 0;
+    const int64_t* mask = m_memo.find(mkey, &mlook);
+    if (mask == nullptr)
+      m_memo.emplace(mkey, int64_t{1} << k, 0);
+    else
+      const_cast<int64_t&>(*mask) |= int64_t{1} << k;
+    return true;
+  }
 
   // The memo table, for the continuation checks of the generated parser.
   // A hit replays what the entry read.

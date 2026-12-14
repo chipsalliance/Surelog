@@ -1413,9 +1413,18 @@ int VhdlRdParser::probe(AltFn fn, KFn cont, size_t window, uint32_t afterSet,
       m_pos | (uint64_t{1} << 60)};
   const std::pair<uint64_t, uint64_t> ckey{
       base ^ (top.ctx * 0xBF58476D1CE4E5B9ULL), m_pos | (uint64_t{1} << 59)};
-  if (int64_t v = 0; memoFind(fkey, &v) || memoFind(ckey, &v)) {
+  // An entry that went below the rule: by the frames it went down to.
+  size_t lk = ~size_t{0};
+  if (int64_t v = 0; memoFind(fkey, &v) ||
+                     memoFindLocal(base, savedPos | (uint64_t{1} << 59), &v, &lk) ||
+                     memoFind(ckey, &v)) {
     m_horizon = savedHorizon;
-    if (v & 4) m_lowWater = 0;
+    if (lk != ~size_t{0}) {
+      const size_t low = m_frames.size() - lk;
+      if (low < m_lowWater) m_lowWater = low;
+    } else if (v & 4) {
+      m_lowWater = 0;
+    }
     if ((v & 8) && savedHorizon < savedPos + window) ++m_truncations;
     if (v & 16) ++m_horizonHits;
     *end = static_cast<size_t>(static_cast<uint64_t>(v) >> 8);
@@ -1453,7 +1462,9 @@ int VhdlRdParser::probe(AltFn fn, KFn cont, size_t window, uint32_t afterSet,
                           static_cast<int64_t>(uint64_t{m_pos} << 8);
     if (m_lowWater >= m_frames.size()) {
       memoStore(fkey, r | flags, regionLook(lm));
-    } else {
+    } else if (!memoStoreLocal(base, savedPos | (uint64_t{1} << 59),
+                               m_frames.size() - m_lowWater, r | 4 | flags,
+                               regionLook(lm))) {
       memoStore(ckey, r | 4 | flags, regionLook(lm));
     }
   }
@@ -2257,15 +2268,22 @@ bool VhdlRdParser::continuationOk(KFn k, size_t from, size_t tokens) {
   // otherwise be exponential in the horizon.
   uint64_t kbits[2] = {0, 0};
   std::memcpy(kbits, &k, sizeof(k) < sizeof(kbits) ? sizeof(k) : sizeof(kbits));
-  const std::pair<uint64_t, uint64_t> key{
+  const uint64_t cbase =
       (kbits[0] * 0x9E3779B97F4A7C15ULL) ^ (kbits[1] * 0xC2B2AE3D27D4EB4FULL) ^
-          (m_frames.back().ctx * 0xBF58476D1CE4E5B9ULL) ^
-          (m_horizon * 0xD6E8FEB86659FD93ULL),
+      (m_horizon * 0xD6E8FEB86659FD93ULL);
+  const std::pair<uint64_t, uint64_t> key{
+      cbase ^ (m_frames.back().ctx * 0xBF58476D1CE4E5B9ULL),
       from | (uint64_t{1} << 61)};
-  if (int64_t v = 0; memoFind(key, &v)) {
+  // Keyed by the frames it popped (see localContext()), else by the
+  // whole stack.
+  size_t lk = ~size_t{0};
+  if (int64_t v = 0; memoFindLocal(cbase, from | (uint64_t{1} << 61), &v, &lk) ||
+                     memoFind(key, &v)) {
     if ((v & 2) && inherited) ++m_truncations;
     if (v & 4) ++m_horizonHits;
-    const size_t low = static_cast<size_t>(v >> 3);
+    const size_t low = lk == ~size_t{0} ? static_cast<size_t>(v >> 3)
+                       : lk == 0       ? (size_t{1} << 40)
+                                       : m_frames.size() - lk;
     if (low < m_lowWater) m_lowWater = low;
     m_pos = savedPos;
     m_build = savedBuild;
@@ -2299,18 +2317,23 @@ bool VhdlRdParser::continuationOk(KFn k, size_t from, size_t tokens) {
   --m_checkDepth;
   if (!inherited) m_truncations = savedTruncations;
   const size_t low = m_lowWater < (size_t{1} << 40) ? m_lowWater : (size_t{1} << 40);
-  if (!m_abort) {
-    memoStore(key, static_cast<int64_t>(
-                            (ok ? 1 : 0) | (m_truncations != savedTruncations ? 2 : 0) |
-                            (m_horizonHits != savedHits ? 4 : 0) | (low << 3)),
-              regionLook(lm));
-  }
-  endLook(lm);
-  if (savedLow < m_lowWater) m_lowWater = savedLow;
   while (!popped.empty()) {
     m_frames.push_back(popped.back());
     popped.pop_back();
   }
+  if (!m_abort) {
+    const int64_t value = static_cast<int64_t>(
+        (ok ? 1 : 0) | (m_truncations != savedTruncations ? 2 : 0) |
+        (m_horizonHits != savedHits ? 4 : 0) | (low << 3));
+    // The region it depends on: the top (size - low) frames, none when
+    // it popped none.
+    const size_t depth = m_frames.size();
+    const size_t k = low >= depth ? 0 : depth - low;
+    if (!memoStoreLocal(cbase, from | (uint64_t{1} << 61), k, value, regionLook(lm)))
+      memoStore(key, value, regionLook(lm));
+  }
+  endLook(lm);
+  if (savedLow < m_lowWater) m_lowWater = savedLow;
   m_pos = savedPos;
   m_build = savedBuild;
   m_horizon = savedHorizon;
