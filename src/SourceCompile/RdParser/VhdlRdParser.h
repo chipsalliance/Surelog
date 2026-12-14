@@ -59,7 +59,7 @@ class VhdlRdParser final : public RdParserBase {
                    const KFn* conts, int nalts, uint32_t afterSet,
                    bool afterEnd);
   bool continuationOk(KFn k, size_t from);
-  int probe(AltFn fn, size_t window, uint32_t afterSet, bool afterEnd,
+  int probe(AltFn fn, KFn cont, size_t window, uint32_t afterSet, bool afterEnd,
             size_t* end, bool* exact);
   bool kEnd(int prec) { (void)prec; return true; }
   bool r_any_keyword(antlr4::ParserRuleContext* p, uint32_t site);

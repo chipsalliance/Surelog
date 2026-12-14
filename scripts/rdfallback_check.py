@@ -11,9 +11,11 @@ import re
 import sys
 
 
-def path_of(field):
-  # "<path>:<line>" with the path possibly followed by " (<path>:<line>)"
-  return re.sub(r':\d+$', '', field)
+def path_of(field, out_dir):
+  # "<path>:<line>"; a preprocessed file lives under the run's own output
+  # directory, which differs between the two runs.
+  p = re.sub(r':\d+$', '', field)
+  return p.replace(os.path.abspath(out_dir), '<out>')
 
 
 def main():
@@ -30,14 +32,14 @@ def main():
       for line in open(check_log, errors='replace'):
         parts = line.split()
         if len(parts) >= 3 and parts[0] == 'RDCHECK':
-          status[path_of(parts[2])].add(parts[1])
+          status[path_of(parts[2], check_dir)].add(parts[1])
     for line in open(on_log, errors='replace'):
       parts = line.split()
       if len(parts) < 3 or parts[0] != 'RDPARSE':
         continue
       if parts[1] not in ('FALLBACK', 'DEEP'):
         continue
-      p = path_of(parts[2])
+      p = path_of(parts[2], on_dir)
       st = status.get(p, {'UNKNOWN'})
       rejected = st <= {'BOTH_REJECT', 'ANTLR_REJECT', 'DEEP'}
       counts['rejected by ANTLR too' if rejected else 'NOT rejected by ANTLR'] += 1

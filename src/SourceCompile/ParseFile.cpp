@@ -1229,9 +1229,9 @@ bool ParseFile::parseOneFile_(PathId fileId, uint32_t lineOffset) {
   }
 
   const CommandLineParser::RdParserMode rdMode = rdParserMode(clp);
-  // Set when the recursive-descent parser declined the file: a syntax
-  // error, almost always, so ANTLR goes straight to the LL pass that
-  // reports it (its SLL pass would only fail first).
+  // Set when the recursive-descent parser declined the file (a syntax
+  // error, almost always); ANTLR then parses it as usual, SLL first: going
+  // straight to its LL pass measured slower, the SLL pass warming its DFA.
   bool rdDeclined = false;
   double rdSeconds = 0;
   if (rdMode == CommandLineParser::RdParserMode::On) {
@@ -1299,23 +1299,6 @@ bool ParseFile::parseOneFile_(PathId fileId, uint32_t lineOffset) {
   if (getCompileSourceFile()->getCommandLineParser()->profile()) {
     m_antlrParserHandler->m_parser->setProfile(true);
   }
-  if (rdDeclined) {
-    m_antlrParserHandler->m_parser->removeErrorListeners();
-    m_antlrParserHandler->m_parser->setErrorHandler(
-        std::make_shared<antlr4::DefaultErrorStrategy>());
-    m_antlrParserHandler->m_parser->addErrorListener(
-        m_antlrParserHandler->m_errorListener);
-    m_antlrParserHandler->m_parser
-        ->getInterpreter<antlr4::atn::ParserATNSimulator>()
-        ->setPredictionMode(antlr4::atn::PredictionMode::LL);
-    m_antlrParserHandler->m_tree =
-        m_antlrParserHandler->m_parser->top_level_rule();
-    if (std::getenv("SURELOG_RDPARSER_LOG") != nullptr) {
-      rd::rdLog(StrCat("RDPARSE ANTLR ", rdLocation_(fileId, lineOffset, nullptr),
-                       " rd=", rdSeconds, " antlr=", antlrTmr.elapsed()));
-    }
-    return true;
-  }
   m_antlrParserHandler->m_parser
       ->getInterpreter<antlr4::atn::ParserATNSimulator>()
       ->setPredictionMode(antlr4::atn::PredictionMode::SLL);
@@ -1361,6 +1344,10 @@ bool ParseFile::parseOneFile_(PathId fileId, uint32_t lineOffset) {
   }
   if (rdMode == CommandLineParser::RdParserMode::Check) {
     checkRdParser_(fileId, lineOffset, antlrTmr.elapsed());
+  }
+  if (rdDeclined && std::getenv("SURELOG_RDPARSER_LOG") != nullptr) {
+    rd::rdLog(StrCat("RDPARSE ANTLR ", rdLocation_(fileId, lineOffset, nullptr),
+                     " rd=", rdSeconds, " antlr=", antlrTmr.elapsed()));
   }
   /* Failed attempt to minimize memory usage:
      m_antlrParserHandler->m_parser->getInterpreter<antlr4::atn::ParserATNSimulator>()->clearDFA();

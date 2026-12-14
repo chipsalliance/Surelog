@@ -294,16 +294,17 @@ class RdParserBase {
   void predStore(uint64_t key, size_t len, int result);
   bool m_predOn = true;
 
- private:
-  void own(antlr4::tree::ParseTree* node);
-  void replaceLastChild(antlr4::ParserRuleContext* parent,
-                        antlr4::ParserRuleContext* ctx);
-  bool stackExhausted() const;
   bool inDynSet(uint32_t id, size_t type) const {
     const size_t bit = type == kEofType ? 0 : type;
     if (bit >= m_capacity) return false;
     return (m_sh->dynWords[id * m_words + bit / 64] >> (bit % 64)) & 1U;
   }
+
+ private:
+  void own(antlr4::tree::ParseTree* node);
+  void replaceLastChild(antlr4::ParserRuleContext* parent,
+                        antlr4::ParserRuleContext* ctx);
+  bool stackExhausted() const;
   // The follow set of an invocation at `site` from a caller whose follow
   // set is `callerFollow`.
   uint32_t followOfCall(uint32_t site, uint32_t callerFollow);

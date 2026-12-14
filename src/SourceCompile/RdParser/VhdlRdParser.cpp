@@ -1257,6 +1257,17 @@ int VhdlRdParser::resolveInner(const int* cand, int nc, const AltFn* fns,
     for (int k = 0; k < na; ++k) {
       const int alt = alive[k];
       if (alt > nalts) {
+        // The exit consumes nothing: what may follow it is the rest of
+        // the rule, probed like an alternative (to the end of the rule,
+        // then the follow of the invocation).
+        if (conts[alt - 1] != &VhdlRdParser::kEnd) {
+          size_t end = 0;
+          bool exact = false;
+          const int r = probe(nullptr, conts[alt - 1], window, afterSet, afterEnd, &end, &exact);
+          if (m_abort || m_stop) return 0;
+          if (r == 0) continue;
+          if (r == 2) open = true;
+        }
         pend[nn] = m_pos;
         pdone[nn] = true;
         alive[nn++] = alt;
@@ -1264,7 +1275,7 @@ int VhdlRdParser::resolveInner(const int* cand, int nc, const AltFn* fns,
       }
       size_t end = 0;
       bool exact = false;
-      const int r = probe(fns[alt - 1], window, afterSet, afterEnd, &end, &exact);
+      const int r = probe(fns[alt - 1], nullptr, window, afterSet, afterEnd, &end, &exact);
       if (m_abort || m_stop) return 0;
       if (r != 0) {
         pend[nn] = end;
@@ -1347,7 +1358,7 @@ int VhdlRdParser::resolveInner(const int* cand, int nc, const AltFn* fns,
   return viable[nv - 1];
 }
 
-int VhdlRdParser::probe(AltFn fn, size_t window, uint32_t afterSet,
+int VhdlRdParser::probe(AltFn fn, KFn cont, size_t window, uint32_t afterSet,
                  bool afterEnd, size_t* end, bool* exact) {
   // 0: fails within the window; 1: parses and is followed by a token of
   // the follow set; 2: still parsing at the end of the window.
@@ -1358,8 +1369,13 @@ int VhdlRdParser::probe(AltFn fn, size_t window, uint32_t afterSet,
   // Memoised by (alternative, position, horizon) and the follow set and
   // precedence of the rule invocation -- all it depends on, unless a
   // continuation check inside went past the rule: then by the context.
+  // An exit is probed through its continuation `cont` (fn is null).
   uint64_t fbits[2] = {0, 0};
-  std::memcpy(fbits, &fn, sizeof(fn) < sizeof(fbits) ? sizeof(fn) : sizeof(fbits));
+  if (fn != nullptr)
+    std::memcpy(fbits, &fn, sizeof(fn) < sizeof(fbits) ? sizeof(fn) : sizeof(fbits));
+  else
+    std::memcpy(fbits, &cont, sizeof(cont) < sizeof(fbits) ? sizeof(cont) : sizeof(fbits));
+  if (fn == nullptr) fbits[1] ^= 0x2545F4914F6CDD1DULL;
   const uint64_t base =
       (fbits[0] * 0x9E3779B97F4A7C15ULL) ^ (fbits[1] * 0xC2B2AE3D27D4EB4FULL) ^
       (m_horizon * 0xD6E8FEB86659FD93ULL) ^ 0x5851F42D4C957F2DULL ^
@@ -1387,12 +1403,14 @@ int VhdlRdParser::probe(AltFn fn, size_t window, uint32_t afterSet,
   ++m_probes;
   const LookMark lm = beginLook();
   int r = 0;
-  const bool ok = (this->*fn)(nullptr);
+  const bool ok = fn != nullptr ? (this->*fn)(nullptr)
+                                : (this->*cont)(m_frames.back().prec);
   if (m_stop) {
     m_stop = false;
     r = 2;
   } else if (ok) {
-    r = followOk(typeAt(m_pos), afterSet, afterEnd) ? 1 : 0;
+    r = (fn != nullptr ? followOk(typeAt(m_pos), afterSet, afterEnd)
+                       : inDynSet(m_frames.back().follow, typeAt(m_pos))) ? 1 : 0;
   }
   // Cut short by the window of this probe, not by an enclosing horizon:
   // the decision is made with the window in mind, which taints nothing
