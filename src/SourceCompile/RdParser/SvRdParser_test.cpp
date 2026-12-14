@@ -19,17 +19,21 @@
 #include <parser/SV3_1aLexer.h>
 #include <parser/SV3_1aParser.h>
 
+// The probe's sampling profiler (SURELOG_RDPROBE_PROF) is a Linux tool.
+#if defined(__linux__)
+#define SURELOG_RDPROBE_PROFILER 1
 #include <dlfcn.h>
 #include <execinfo.h>
 #include <signal.h>
 #include <sys/time.h>
+#endif
 
 #include <chrono>
-#include <fstream>
-#include <sstream>
 #include <cstdlib>
+#include <fstream>
 #include <iostream>
 #include <memory>
+#include <sstream>
 #include <string>
 
 #include "SourceCompile/RdParser/SvRdParser.h"
@@ -84,8 +88,7 @@ double secondsToParse(const std::string& text, bool* parsed,
   rd::SvRdParser rdParser(&lexed.tokens);
   *parsed = rdParser.parse() != nullptr;
   if (tooDeep != nullptr) *tooDeep = rdParser.tooDeep();
-  return std::chrono::duration<double>(std::chrono::steady_clock::now() -
-                                       start)
+  return std::chrono::duration<double>(std::chrono::steady_clock::now() - start)
       .count();
 }
 
@@ -138,11 +141,11 @@ TEST(SvRdParserTest, Expressions) {
 TEST(SvRdParserTest, ClassesAndPackages) {
   EXPECT_EQ(compareWithAntlr("package p; typedef logic [3:0] t; endpackage"),
             "");
-  EXPECT_EQ(compareWithAntlr(
-                "class C #(type T = int); T x; function new(); x = 0; "
-                "endfunction endclass\n"
-                "class D; typedef C #(int) ci_t; endclass"),
-            "");
+  EXPECT_EQ(
+      compareWithAntlr("class C #(type T = int); T x; function new(); x = 0; "
+                       "endfunction endclass\n"
+                       "class D; typedef C #(int) ci_t; endclass"),
+      "");
 }
 
 TEST(SvRdParserTest, DeepNestingIsAnErrorNotACrash) {
@@ -178,8 +181,10 @@ TEST(SvRdParserTest, NestedParenthesesAreLinear) {
   // keyed by the whole stack recomputed the inner levels for every
   // combination of the outer ones (YosysOpenSparc t2.v: 15 levels, 15 GB).
   std::string e = "w0[2:0]";
-  for (int i = 1; i <= 30; ++i)
-    e = "(" + e + " | w" + std::to_string(i) + "[2:0])";
+  for (int i = 1; i <= 30; ++i) {
+    e.insert(0, "(");
+    e.append(" | w").append(std::to_string(i)).append("[2:0])");
+  }
   const std::string text = "module m; assign e = (|" + e + "); endmodule";
   bool parsed = false;
   const double seconds = secondsToParse(text, &parsed);
@@ -257,13 +262,14 @@ TEST(SvRdParserTest, PredictionCacheRespectsTimeUnits) {
 TEST(SvRdParserTest, ManyInstancesAreFast) {
   std::string small = "module top;\n";
   for (int i = 0; i < 50; ++i)
-    small += "  bb u" + std::to_string(i) + " ();\n  wire w" + std::to_string(i) +
-             ";\n  bb #(" + std::to_string(i) + ") v" + std::to_string(i) +
-             " (.a(w" + std::to_string(i) + "));\n";
+    small += "  bb u" + std::to_string(i) + " ();\n  wire w" +
+             std::to_string(i) + ";\n  bb #(" + std::to_string(i) + ") v" +
+             std::to_string(i) + " (.a(w" + std::to_string(i) + "));\n";
   small += "endmodule\n";
   EXPECT_EQ(compareWithAntlr(small), "");
   std::string text = "module top;\n";
-  for (int i = 0; i < 20000; ++i) text += "  bb u" + std::to_string(i) + " ();\n";
+  for (int i = 0; i < 20000; ++i)
+    text += "  bb u" + std::to_string(i) + " ();\n";
   text += "endmodule\n";
   bool parsed = false;
   EXPECT_LT(secondsToParse(text, &parsed), 2.0);
@@ -271,8 +277,10 @@ TEST(SvRdParserTest, ManyInstancesAreFast) {
 }
 
 TEST(SvRdParserTest, GarbageDoesNotCrash) {
-  const char* inputs[] = {"", ")", "module", "module m; assign = ; endmodule",
-                          "class", "endmodule endmodule", "(((((", "#(#(#("};
+  const char* inputs[] = {"",       ")",
+                          "module", "module m; assign = ; endmodule",
+                          "class",  "endmodule endmodule",
+                          "(((((",  "#(#(#("};
   for (const char* in : inputs) {
     bool parsed = false;
     secondsToParse(in, &parsed);
@@ -291,6 +299,7 @@ namespace {
 // --gtest_filter=*Probe* prints the first difference with ANTLR.
 // SURELOG_RDPROBE_PROF=<file>: a sampling profile of the RD parse, as raw
 // backtraces (offsets into this binary), for scripts/rdprof.py.
+#if SURELOG_RDPROBE_PROFILER
 constexpr int kMaxSamples = 200000;
 constexpr int kDepth = 48;
 void* g_samples[kMaxSamples][kDepth];
@@ -315,6 +324,7 @@ void writeProfile(const char* path) {
     out << '\n';
   }
 }
+#endif
 
 TEST(SvRdParserTest, Probe) {
   std::string fileText;
@@ -330,11 +340,17 @@ TEST(SvRdParserTest, Probe) {
   if (std::getenv("SURELOG_RDPROBE_STATS") != nullptr) {
     Lexed lexed(text);
     rd::SvRdParser rdParser(&lexed.tokens);
+#if SURELOG_RDPROBE_PROFILER
     const char* prof = std::getenv("SURELOG_RDPROBE_PROF");
+#else
+    const char* prof = nullptr;
+#endif
     if (prof != nullptr) {
+#if SURELOG_RDPROBE_PROFILER
       signal(SIGPROF, onProf);
       itimerval tv{{0, 500}, {0, 500}};
       setitimer(ITIMER_PROF, &tv, nullptr);
+#endif
     }
     const auto start = std::chrono::steady_clock::now();
     bool ok = rdParser.parse() != nullptr;
@@ -344,17 +360,22 @@ TEST(SvRdParserTest, Probe) {
         ok = again.parse() != nullptr;
       }
     }
+#if SURELOG_RDPROBE_PROFILER
     if (prof != nullptr) {
       itimerval off{{0, 0}, {0, 0}};
       setitimer(ITIMER_PROF, &off, nullptr);
       writeProfile(prof);
     }
+#endif
     std::cout << "STATS: ok=" << ok << " spec=" << rdParser.speculations()
               << " cont=" << rdParser.continuations()
-              << " probes=" << rdParser.probes() << " retries=" << rdParser.retries()
-              << " memo=" << rdParser.memoSize()
-              << " fail=" << (rdParser.failureToken() ? rdParser.failureToken()->getLine() : 0)
-              << "/" << lexed.tokens.get(lexed.tokens.size() - 1)->getLine() << " s="
+              << " probes=" << rdParser.probes()
+              << " retries=" << rdParser.retries()
+              << " memo=" << rdParser.memoSize() << " fail="
+              << (rdParser.failureToken() ? rdParser.failureToken()->getLine()
+                                          : 0)
+              << "/" << lexed.tokens.get(lexed.tokens.size() - 1)->getLine()
+              << " s="
               << std::chrono::duration<double>(
                      std::chrono::steady_clock::now() - start)
                      .count()

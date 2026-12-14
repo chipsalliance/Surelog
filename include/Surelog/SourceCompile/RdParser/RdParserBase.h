@@ -41,11 +41,15 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <memory>
 #include <functional>
+#include <memory>
 #include <unordered_map>
 #include <utility>
 #include <vector>
+
+#if defined(_MSC_VER)
+#include <intrin.h>
+#endif
 
 namespace antlr4 {
 class ParserRuleContext;
@@ -57,6 +61,17 @@ class ParseTree;
 }  // namespace antlr4
 
 namespace SURELOG::rd {
+
+// Index of the lowest set bit of a non-zero value.
+inline size_t lowestBit(uint64_t bits) {
+#if defined(_MSC_VER)
+  unsigned long index = 0;
+  _BitScanForward64(&index, bits);
+  return static_cast<size_t>(index);
+#else
+  return static_cast<size_t>(__builtin_ctzll(bits));
+#endif
+}
 
 // What may follow a rule invocation inside the calling rule: a token set,
 // and whether the rest of the calling rule can be empty (then whatever
@@ -238,8 +253,8 @@ class RdParserBase {
   size_t m_horizonTokens = 32;
   uint64_t m_continuations = 0;
   uint64_t m_retries = 0;
-  uint64_t m_probes = 0;  // bounded-lookahead predictions
-  int m_checkDepth = 0;   // continuation checks in progress
+  uint64_t m_probes = 0;       // bounded-lookahead predictions
+  int m_checkDepth = 0;        // continuation checks in progress
   uint64_t m_horizonHits = 0;  // continuation checks that reached the horizon
   // Continuation checks cut short by an enclosing check's horizon.
   uint64_t m_truncations = 0;
@@ -262,7 +277,7 @@ class RdParserBase {
     if (mask == nullptr) return false;
     for (uint64_t bits = static_cast<uint64_t>(*mask); bits != 0;
          bits &= bits - 1) {
-      const size_t kk = static_cast<size_t>(__builtin_ctzll(bits));
+      const size_t kk = lowestBit(bits);
       if (kk > m_frames.size()) break;
       const int64_t* v = m_memo.find(
           {base ^ localContext(kk, 0, 0, false), k2 | (uint64_t{1} << 57)},
@@ -296,7 +311,8 @@ class RdParserBase {
 
   // The memo table, for the continuation checks of the generated parser.
   // A hit replays what the entry read.
-  bool memoFind(const std::pair<uint64_t, uint64_t>& key, int64_t* value) const {
+  bool memoFind(const std::pair<uint64_t, uint64_t>& key,
+                int64_t* value) const {
     uint64_t look = 0;
     const int64_t* v = m_memo.find(key, &look);
     if (v == nullptr) return false;
@@ -320,7 +336,8 @@ class RdParserBase {
     return m;
   }
   uint64_t regionLook(const LookMark& m) const {
-    return uint64_t{m_look} | (m_textPreds != m.textPreds ? uint64_t{1} << 63 : 0);
+    return uint64_t{m_look} |
+           (m_textPreds != m.textPreds ? uint64_t{1} << 63 : 0);
   }
   void endLook(const LookMark& m) const {
     if (m.look > m_look) m_look = m.look;
@@ -429,7 +446,8 @@ class RdParserBase {
       uint64_t look;
     };
     size_t index(const Key& k) const {
-      uint64_t h = (k.first ^ (k.second * 0x9E3779B97F4A7C15ULL)) * 0xBF58476D1CE4E5B9ULL;
+      uint64_t h = (k.first ^ (k.second * 0x9E3779B97F4A7C15ULL)) *
+                   0xBF58476D1CE4E5B9ULL;
       return static_cast<size_t>(h ^ (h >> 31)) & m_mask;
     }
     void grow() {

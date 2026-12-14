@@ -67,8 +67,7 @@ namespace {
 std::string compareImpl(antlr4::tree::ParseTree* expected,
                         antlr4::tree::ParseTree* actual,
                         const std::vector<std::string>& ruleNames,
-                        antlr4::Token** where,
-                        antlr4::tree::ParseTree** at) {
+                        antlr4::Token** where, antlr4::tree::ParseTree** at) {
   std::vector<std::pair<antlr4::tree::ParseTree*, antlr4::tree::ParseTree*>>
       stack{{expected, actual}};
   *where = nullptr;
@@ -84,8 +83,8 @@ std::string compareImpl(antlr4::tree::ParseTree* expected,
     auto* at = dynamic_cast<antlr4::tree::TerminalNode*>(a);
     if (et != nullptr || at != nullptr) {
       if (et == nullptr || at == nullptr) {
-        auto* ctx = dynamic_cast<antlr4::ParserRuleContext*>(
-            et == nullptr ? e : a);
+        auto* ctx =
+            dynamic_cast<antlr4::ParserRuleContext*>(et == nullptr ? e : a);
         *where = et != nullptr ? et->getSymbol() : at->getSymbol();
         return std::string("terminal vs rule ") +
                (ctx ? ruleName(ctx, ruleNames) : "?") +
@@ -131,8 +130,14 @@ std::string compareImpl(antlr4::tree::ParseTree* expected,
           kids += " '" + c->getText() + "'";
         }
       }
-      return "rule " + en + " children " + std::to_string(ec->children.size()) +
-             " vs " + std::to_string(ac->children.size()) + ":" + kids;
+      std::string msg = "rule " + en;
+      msg.append(" children ")
+          .append(std::to_string(ec->children.size()))
+          .append(" vs ")
+          .append(std::to_string(ac->children.size()))
+          .append(":")
+          .append(kids);
+      return msg;
     }
     if (ec->parent != nullptr && ac->parent != nullptr) {
       auto* ep = dynamic_cast<antlr4::ParserRuleContext*>(ec->parent);
@@ -143,7 +148,8 @@ std::string compareImpl(antlr4::tree::ParseTree* expected,
       }
     }
     for (size_t i = ec->children.size(); i-- > 0;) {
-      if (ac->children[i]->parent != ac) return "rule " + en + " child parent link";
+      if (ac->children[i]->parent != ac)
+        return "rule " + en + " child parent link";
       stack.emplace_back(ec->children[i], ac->children[i]);
     }
   }

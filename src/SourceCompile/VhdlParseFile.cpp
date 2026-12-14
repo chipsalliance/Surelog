@@ -35,6 +35,7 @@
 #include <string_view>
 #include <vector>
 
+#include "SourceCompile/RdParser/VhdlRdParser.h"
 #include "Surelog/CommandLine/CommandLineParser.h"
 #include "Surelog/Common/FileSystem.h"
 #include "Surelog/Common/SymbolId.h"
@@ -47,7 +48,6 @@
 #include "Surelog/SourceCompile/SymbolTable.h"
 #include "Surelog/Utils/StringUtils.h"
 #include "Surelog/Utils/Timer.h"
-#include "SourceCompile/RdParser/VhdlRdParser.h"
 
 namespace SURELOG {
 
@@ -540,20 +540,21 @@ bool VhdlParseFile::parse() {
         m_rdParser = std::move(rdParser);
         parsed = true;
         if (std::getenv("SURELOG_RDPARSER_LOG") != nullptr) {
-          rd::rdLog(StrCat("RDPARSE OK ", fileSystem->toPath(m_fileId), " rd=",
-                           rdTmr.elapsed()));
+          rd::rdLog(StrCat("RDPARSE OK ", fileSystem->toPath(m_fileId),
+                           " rd=", rdTmr.elapsed()));
         }
       } else {
         antlr4::Token* t = rdParser->failureToken();
-        rd::rdLog(StrCat("RDPARSE ", rdParser->tooDeep() ? "DEEP " : "FALLBACK ",
+        rd::rdLog(StrCat("RDPARSE ",
+                         rdParser->tooDeep() ? "DEEP " : "FALLBACK ",
                          fileSystem->toPath(m_fileId), ":",
                          t ? t->getLine() : 0, " rd=", rdTmr.elapsed()));
         if (rdParser->tooDeep()) {
           // Nested deeper than the stack allows: ANTLR would overflow it.
-          Location loc(m_fileId, t ? static_cast<uint32_t>(t->getLine()) : 0,
-                       t ? static_cast<uint16_t>(t->getCharPositionInLine()) : 0,
-                       m_symbolTable->registerSymbol(
-                           "nesting too deep for the parser"));
+          Location loc(
+              m_fileId, t ? static_cast<uint32_t>(t->getLine()) : 0,
+              t ? static_cast<uint16_t>(t->getCharPositionInLine()) : 0,
+              m_symbolTable->registerSymbol("nesting too deep for the parser"));
           Error err(ErrorDefinition::PA_SYNTAX_ERROR, loc);
           m_errors->addError(err);
           ++m_syntaxErrors;
@@ -598,8 +599,9 @@ bool VhdlParseFile::parse() {
         status = detail.empty() ? "SAME" : "DIFF";
       }
       rd::rdLog(StrCat("RDCHECK ", status, " ", fileSystem->toPath(m_fileId),
-                       ":", where ? where->getLine() : 0, " vhdl antlr=",
-                       antlrSeconds, " rd=", rdSeconds, " retries=", rdParser.retries(),
+                       ":", where ? where->getLine() : 0,
+                       " vhdl antlr=", antlrSeconds, " rd=", rdSeconds,
+                       " retries=", rdParser.retries(),
                        detail.empty() ? "" : " : ", detail));
     }
   }

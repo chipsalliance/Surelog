@@ -18,11 +18,13 @@
 
 #include <antlr4-runtime.h>
 
-#include <cstdlib>
+#include <algorithm>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <map>
-#include <string>
 #include <mutex>
+#include <string>
 
 #if defined(__linux__)
 #include <pthread.h>
@@ -183,8 +185,8 @@ void RdParserBase::trace(size_t pos, int nv, const int* viable,
                      " build=" + std::to_string(m_build) +
                      " horizon=" + std::to_string(m_horizon) + " viable:";
   for (int i = 0; i < nv; ++i) {
-    line += " " + std::to_string(viable[i]) + "->'" + tokAt(ends[i])->getText() +
-            "'";
+    line += " " + std::to_string(viable[i]) + "->'" +
+            tokAt(ends[i])->getText() + "'";
   }
   line += " checked " + std::to_string(viable[k]) + (ok ? " ok" : " FAILED");
   fprintf(stderr, "%s\n", line.c_str());
@@ -264,24 +266,26 @@ bool RdParserBase::match(size_t type, antlr4::ParserRuleContext* ctx) {
 bool RdParserBase::predFind(uint64_t key, int* result) const {
   auto it = m_sh->pred.find(key);
   if (it == m_sh->pred.end()) return false;
-  for (const PredEntry& e : it->second) {
-    if (m_pos + e.len > m_types.size()) continue;
-    if (std::memcmp(&m_sh->predTypes[e.off], &m_types[m_pos],
-                    e.len * sizeof(size_t)) != 0)
-      continue;
-    if (m_pos + e.len - 1 > m_look) m_look = m_pos + e.len - 1;
-    *result = e.result;
-    return true;
-  }
-  return false;
+  const std::vector<PredEntry>& entries = it->second;
+  const auto hit =
+      std::find_if(entries.begin(), entries.end(), [this](const PredEntry& e) {
+        return m_pos + e.len <= m_types.size() &&
+               std::memcmp(&m_sh->predTypes[e.off], &m_types[m_pos],
+                           e.len * sizeof(size_t)) == 0;
+      });
+  if (hit == entries.end()) return false;
+  if (m_pos + hit->len - 1 > m_look) m_look = m_pos + hit->len - 1;
+  *result = hit->result;
+  return true;
 }
 
 void RdParserBase::predStore(uint64_t key, size_t len, int result) {
   std::vector<PredEntry>& v = m_sh->pred[key];
   if (v.size() >= 16) return;
-  v.push_back(PredEntry{static_cast<uint32_t>(len), result, m_sh->predTypes.size()});
+  v.push_back(
+      PredEntry{static_cast<uint32_t>(len), result, m_sh->predTypes.size()});
   m_sh->predTypes.insert(m_sh->predTypes.end(), m_types.begin() + m_pos,
-                     m_types.begin() + m_pos + len);
+                         m_types.begin() + m_pos + len);
 }
 
 bool RdParserBase::isTimeUnit() const {
@@ -398,8 +402,9 @@ RdParserBase::RuleFrame::RuleFrame(RdParserBase* parser, size_t rule, int prec,
     return;
   }
   const uint32_t follow =
-      site == kNoSite ? 0
-                      : parser->followOfCall(site, parser->m_frames.back().follow);
+      site == kNoSite
+          ? 0
+          : parser->followOfCall(site, parser->m_frames.back().follow);
   // The invocation's context: the call sites and precedences on the stack.
   const uint64_t ctx =
       (parser->m_frames.back().ctx ^ (uint64_t{site} * 0x9E3779B97F4A7C15ULL) ^
@@ -427,9 +432,9 @@ RdParserBase::RuleFrame::RuleFrame(RdParserBase* parser, size_t rule, int prec,
       localLow = ~size_t{0};
       if (const int64_t* mask = parser->m_memo.find(
               {m_key, m_key2 | (uint64_t{1} << 58)}, &mlook)) {
-        for (uint64_t bits = static_cast<uint64_t>(*mask); bits != 0 && it == nullptr;
-             bits &= bits - 1) {
-          const size_t k = static_cast<size_t>(__builtin_ctzll(bits));
+        for (uint64_t bits = static_cast<uint64_t>(*mask);
+             bits != 0 && it == nullptr; bits &= bits - 1) {
+          const size_t k = lowestBit(bits);
           if (k > parser->m_frames.size() + 1) break;
           it = parser->m_memo.find(
               {parser->localContext(k, site, prec, true) ^ uint64_t{rule},
@@ -439,13 +444,15 @@ RdParserBase::RuleFrame::RuleFrame(RdParserBase* parser, size_t rule, int prec,
         }
       }
       if (it == nullptr)
-        it = parser->m_memo.find({ctx ^ uint64_t{rule}, m_start | (uint64_t{1} << 63)}, &look);
+        it = parser->m_memo.find(
+            {ctx ^ uint64_t{rule}, m_start | (uint64_t{1} << 63)}, &look);
       byContext = true;
     }
     if (it == nullptr && parser->m_horizon != ~size_t{0}) {
       it = parser->m_memo.find(
           {ctx ^ uint64_t{rule} ^ (parser->m_horizon * 0xD6E8FEB86659FD93ULL),
-           m_start | (uint64_t{3} << 62)}, &look);
+           m_start | (uint64_t{3} << 62)},
+          &look);
       truncated = it != nullptr;
       byContext = true;
     }
@@ -511,12 +518,11 @@ bool RdParserBase::RuleFrame::finish(bool ok) {
     const uint64_t look = m_parser->regionLook(m_look);
     if (m_parser->m_truncations != m_truncations) {
       m_parser->m_memo.emplace(
-          std::make_pair(m_ctx ^ rule ^
-                             (m_parser->m_horizon * 0xD6E8FEB86659FD93ULL),
-                         m_start | (uint64_t{3} << 62)),
+          std::make_pair(
+              m_ctx ^ rule ^ (m_parser->m_horizon * 0xD6E8FEB86659FD93ULL),
+              m_start | (uint64_t{3} << 62)),
           end, look);
-    } else if (m_parser->m_lowWater > m_index &&
-               m_parser->m_checkDepth == 0) {
+    } else if (m_parser->m_lowWater > m_index && m_parser->m_checkDepth == 0) {
       m_parser->m_memo.emplace(std::make_pair(m_key, m_key2), end, look);
     } else if (m_parser->m_lowWater <= m_index &&
                m_index + 1 - m_parser->m_lowWater < 63) {

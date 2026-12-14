@@ -14,6 +14,8 @@
  limitations under the License.
 */
 
+#include "SourceCompile/RdParser/VhdlRdParser.h"
+
 #include <antlr4-runtime.h>
 #include <gtest/gtest.h>
 #include <parser/VhdlLexer.h>
@@ -22,12 +24,11 @@
 #include <chrono>
 #include <cstdlib>
 #include <fstream>
-#include <sstream>
 #include <iostream>
+#include <sstream>
 #include <string>
 
 #include "Surelog/SourceCompile/RdParser/RdTreeCompare.h"
-#include "SourceCompile/RdParser/VhdlRdParser.h"
 
 namespace SURELOG {
 namespace {
@@ -65,37 +66,36 @@ std::string compareWithAntlr(const std::string& text) {
 }
 
 TEST(VhdlRdParserTest, EntityArchitecture) {
-  EXPECT_EQ(compareWithAntlr(
-                "library ieee;\nuse ieee.std_logic_1164.all;\n"
-                "entity counter is\n"
-                "  generic (W : natural := 8);\n"
-                "  port (clk, rst : in std_logic;\n"
-                "        q : out std_logic_vector(W - 1 downto 0));\n"
-                "end entity;\n"
-                "architecture rtl of counter is\n"
-                "  signal r : unsigned(W - 1 downto 0);\n"
-                "begin\n"
-                "  process (clk) begin\n"
-                "    if rising_edge(clk) then\n"
-                "      if rst = '1' then r <= (others => '0');\n"
-                "      else r <= r + 1; end if;\n"
-                "    end if;\n"
-                "  end process;\n"
-                "  q <= std_logic_vector(r);\n"
-                "end architecture;\n"),
-            "");
+  EXPECT_EQ(
+      compareWithAntlr("library ieee;\nuse ieee.std_logic_1164.all;\n"
+                       "entity counter is\n"
+                       "  generic (W : natural := 8);\n"
+                       "  port (clk, rst : in std_logic;\n"
+                       "        q : out std_logic_vector(W - 1 downto 0));\n"
+                       "end entity;\n"
+                       "architecture rtl of counter is\n"
+                       "  signal r : unsigned(W - 1 downto 0);\n"
+                       "begin\n"
+                       "  process (clk) begin\n"
+                       "    if rising_edge(clk) then\n"
+                       "      if rst = '1' then r <= (others => '0');\n"
+                       "      else r <= r + 1; end if;\n"
+                       "    end if;\n"
+                       "  end process;\n"
+                       "  q <= std_logic_vector(r);\n"
+                       "end architecture;\n"),
+      "");
 }
 
 TEST(VhdlRdParserTest, PackagesAndSubprograms) {
-  EXPECT_EQ(compareWithAntlr(
-                "package p is\n"
-                "  type state_t is (idle, run, done);\n"
-                "  function f(x : integer) return integer;\n"
-                "end package;\n"
-                "package body p is\n"
-                "  function f(x : integer) return integer is\n"
-                "  begin return x * 2 + 1; end function;\n"
-                "end package body;\n"),
+  EXPECT_EQ(compareWithAntlr("package p is\n"
+                             "  type state_t is (idle, run, done);\n"
+                             "  function f(x : integer) return integer;\n"
+                             "end package;\n"
+                             "package body p is\n"
+                             "  function f(x : integer) return integer is\n"
+                             "  begin return x * 2 + 1; end function;\n"
+                             "end package body;\n"),
             "");
 }
 
@@ -123,10 +123,10 @@ TEST(VhdlRdParserTest, DeepNestingIsAnErrorNotACrash) {
   EXPECT_EQ(rdParser.parse(), nullptr);
   EXPECT_TRUE(rdParser.tooDeep());
   EXPECT_NE(rdParser.parseEmpty(), nullptr);
-  EXPECT_LT(std::chrono::duration<double>(std::chrono::steady_clock::now() -
-                                          start)
-                .count(),
-            10.0);
+  EXPECT_LT(
+      std::chrono::duration<double>(std::chrono::steady_clock::now() - start)
+          .count(),
+      10.0);
 }
 
 TEST(VhdlRdParserTest, Probe) {
@@ -159,9 +159,9 @@ TEST(VhdlRdParserTest, Probe) {
                   << " probes=" << rdParser.probes()
                   << " memo=" << rdParser.memoSize();
     }
-    const double rd = std::chrono::duration<double>(
-                          std::chrono::steady_clock::now() - start)
-                          .count();
+    const double rd =
+        std::chrono::duration<double>(std::chrono::steady_clock::now() - start)
+            .count();
     const auto astart = std::chrono::steady_clock::now();
     for (long i = 0; i < repeat; ++i) {
       lexed.tokens.seek(0);
@@ -169,9 +169,10 @@ TEST(VhdlRdParserTest, Probe) {
       antlrParser.removeErrorListeners();
       antlrParser.design_file();
     }
-    std::cout << " s=" << rd << " antlr=" << std::chrono::duration<double>(
-                                                std::chrono::steady_clock::now() - astart)
-                                                .count()
+    std::cout << " s=" << rd << " antlr="
+              << std::chrono::duration<double>(
+                     std::chrono::steady_clock::now() - astart)
+                     .count()
               << std::endl;
     return;
   }
@@ -180,7 +181,8 @@ TEST(VhdlRdParserTest, Probe) {
     Lexed lexed(text);
     VhdlParser antlrParser(&lexed.tokens);
     antlrParser.removeErrorListeners();
-    std::cout << "ANTLR: " << antlrParser.design_file()->toStringTree(&antlrParser)
+    std::cout << "ANTLR: "
+              << antlrParser.design_file()->toStringTree(&antlrParser)
               << std::endl;
     rd::VhdlRdParser rdParser(&lexed.tokens);
     if (auto* t = rdParser.parse())

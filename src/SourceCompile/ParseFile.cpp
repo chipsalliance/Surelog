@@ -45,6 +45,7 @@
 #include <utility>
 #include <vector>
 
+#include "SourceCompile/RdParser/SvRdParser.h"
 #include "Surelog/Cache/ParseCache.h"
 #include "Surelog/CommandLine/CommandLineParser.h"
 #include "Surelog/Common/FileSystem.h"
@@ -66,7 +67,6 @@
 #include "Surelog/SourceCompile/SymbolTable.h"
 #include "Surelog/Utils/StringUtils.h"
 #include "Surelog/Utils/Timer.h"
-#include "SourceCompile/RdParser/SvRdParser.h"
 
 namespace SURELOG {
 namespace {
@@ -1234,15 +1234,17 @@ bool ParseFile::parseOneFile_(PathId fileId, uint32_t lineOffset) {
       m_antlrParserHandler->m_rdParser = rdParser;
       m_antlrParserHandler->m_tree = tree;
       if (std::getenv("SURELOG_RDPARSER_LOG") != nullptr) {
-        rd::rdLog(StrCat("RDPARSE OK ", rdLocation_(fileId, lineOffset, nullptr),
+        rd::rdLog(StrCat("RDPARSE OK ",
+                         rdLocation_(fileId, lineOffset, nullptr),
                          " rd=", rdTmr.elapsed()));
       }
       return true;
     }
     rdSeconds = rdTmr.elapsed();
     rdDeclined = true;
-    rd::rdLog(StrCat("RDPARSE ", rdParser->tooDeep() ? "DEEP " : "FALLBACK ",
-                     rdLocation_(fileId, lineOffset, rdParser->failureToken())));
+    rd::rdLog(
+        StrCat("RDPARSE ", rdParser->tooDeep() ? "DEEP " : "FALLBACK ",
+               rdLocation_(fileId, lineOffset, rdParser->failureToken())));
     if (rdParser->tooDeep()) {
       // Nested deeper than the stack allows: ANTLR would overflow it.  A
       // syntax error, and the file stands as empty.
@@ -1360,18 +1362,20 @@ void ParseFile::checkRdParser_(PathId fileId, uint32_t lineOffset,
   antlr4::Token* where = nullptr;
   if (tree == nullptr) {
     where = rdParser.failureToken();
-    status = antlrErrors ? "BOTH_REJECT" : (rdParser.tooDeep() ? "DEEP" : "DECLINE");
+    status =
+        antlrErrors ? "BOTH_REJECT" : (rdParser.tooDeep() ? "DEEP" : "DECLINE");
   } else if (antlrErrors) {
     status = "ANTLR_REJECT";
   } else {
-    detail = rd::compareParseTrees(m_antlrParserHandler->m_tree, tree,
-                                   m_antlrParserHandler->m_parser->getRuleNames(),
-                                   &where);
+    detail = rd::compareParseTrees(
+        m_antlrParserHandler->m_tree, tree,
+        m_antlrParserHandler->m_parser->getRuleNames(), &where);
     status = detail.empty() ? "SAME" : "DIFF";
   }
-  rd::rdLog(StrCat("RDCHECK ", status, " ", rdLocation_(fileId, lineOffset, where),
-                   " antlr=", antlrSeconds, " rd=", rdSeconds, " retries=", rdParser.retries(),
-                   detail.empty() ? "" : " : ", detail));
+  rd::rdLog(StrCat(
+      "RDCHECK ", status, " ", rdLocation_(fileId, lineOffset, where),
+      " antlr=", antlrSeconds, " rd=", rdSeconds,
+      " retries=", rdParser.retries(), detail.empty() ? "" : " : ", detail));
   // SURELOG_RDPARSER_DUMP=<dir>: the text of each DIFF / DECLINE file (or
   // of every file with SURELOG_RDPARSER_DUMPALL), for the unit-test probe.
   if (const char* dir = std::getenv("SURELOG_RDPARSER_DUMP")) {
