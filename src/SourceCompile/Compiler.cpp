@@ -800,6 +800,7 @@ bool Compiler::parseVhdl_() {
         parser->setRdParserMode(2);
         break;
     }
+    parser->setRdParserErrors(m_commandLineParser->rdParserErrors());
     ok &= parser->parse();
     for (const std::string& name : parser->entityNames()) {
       m_vhdlEntities.insert(name);

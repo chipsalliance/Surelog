@@ -305,6 +305,9 @@ target_link_libraries(<your project name> surelog)
    -nordparser           Parses with the ANTLR parsers only
    -rdparser-check       Parses with both and reports the first difference between their parse trees
                          Without any of the three, SURELOG_RDPARSER=off|on|check selects the parser
+   -rdparser-errors      The recursive-descent parsers report syntax errors themselves, at the token
+                         where the parse failed, and recover by dropping the failing statement;
+                         ANTLR's parsers never run (also SURELOG_RDPARSER_ERRORS=1)
    -outputlineinfo       Outputs SLline directives in pre-processor's output
    -pploc                Output message location in terms of post preprocessor location
    -noinfo               Filters out INFO messages

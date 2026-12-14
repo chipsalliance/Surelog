@@ -291,6 +291,11 @@ static const std::initializer_list<std::string_view> helpText = {
     "                        difference between their parse trees",
     "                        Without any of the three, SURELOG_RDPARSER=",
     "                        off|on|check selects the parser",
+    "  -rdparser-errors      The recursive-descent parsers report syntax",
+    "                        errors themselves (the token where the parse",
+    "                        failed) and recover by dropping the failing",
+    "                        statement; ANTLR's parsers never run",
+    "                        (also SURELOG_RDPARSER_ERRORS=1)",
     "  -outputlineinfo       Outputs SLline directives in pre-processor's",
     "                        output",
     "  -pploc                Output message location in terms of post",
@@ -1484,6 +1489,8 @@ bool CommandLineParser::parseCommandLine(int32_t argc, const char** argv) {
       setRdParserMode(RdParserMode::Off);
     } else if (all_arguments[i] == "-rdparser-check") {
       setRdParserMode(RdParserMode::Check);
+    } else if (all_arguments[i] == "-rdparser-errors") {
+      m_rdParserErrors = true;
     } else if (all_arguments[i] == "-filtercomments") {
       m_filterComments = true;
     } else if (all_arguments[i] == "-parse") {
@@ -1829,6 +1836,16 @@ CommandLineParser::RdParserMode CommandLineParser::rdParserMode() const {
     if (v == "off" || v == "0") return RdParserMode::Off;
     if (v == "check") return RdParserMode::Check;
     return RdParserMode::On;
+  }();
+  return fromEnv;
+}
+
+bool CommandLineParser::rdParserErrors() const {
+  if (m_rdParserErrors) return true;
+  static const bool fromEnv = []() {
+    const char* env = std::getenv("SURELOG_RDPARSER_ERRORS");
+    const std::string_view v(env == nullptr ? "" : env);
+    return v == "1" || v == "on";
   }();
   return fromEnv;
 }

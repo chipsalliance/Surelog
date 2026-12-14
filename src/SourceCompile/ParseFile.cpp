@@ -1230,7 +1230,37 @@ bool ParseFile::parseOneFile_(PathId fileId, uint32_t lineOffset) {
     // file is parsed again below by ANTLR, which reports the errors.
     Timer rdTmr;
     auto* rdParser = new rd::SvRdParser(m_antlrParserHandler->m_tokens);
-    if (antlr4::tree::ParseTree* tree = rdParser->parse()) {
+    // -rdparser-errors: the parser reports the errors and recovers itself,
+    // and ANTLR's parser never runs.
+    const bool rdErrors = clp->rdParserErrors();
+    antlr4::tree::ParseTree* rdTree = nullptr;
+    if (rdErrors) {
+      rdParser->setRecoveryTokens(
+          {SV3_1aParser::SEMICOLON},
+          {SV3_1aParser::BEGIN,        SV3_1aParser::END,
+           SV3_1aParser::ENDMODULE,    SV3_1aParser::ENDINTERFACE,
+           SV3_1aParser::ENDPROGRAM,   SV3_1aParser::ENDCLASS,
+           SV3_1aParser::ENDPACKAGE,   SV3_1aParser::ENDCHECKER,
+           SV3_1aParser::ENDCONFIG,    SV3_1aParser::ENDFUNCTION,
+           SV3_1aParser::ENDTASK,      SV3_1aParser::ENDPROPERTY,
+           SV3_1aParser::ENDSEQUENCE,  SV3_1aParser::ENDGROUP,
+           SV3_1aParser::ENDGENERATE,  SV3_1aParser::ENDCASE,
+           SV3_1aParser::ENDPRIMITIVE, SV3_1aParser::ENDTABLE,
+           SV3_1aParser::ENDCLOCKING,  SV3_1aParser::ENDSPECIFY,
+           SV3_1aParser::JOIN,         SV3_1aParser::JOIN_ANY,
+           SV3_1aParser::JOIN_NONE});
+      rdTree = rdParser->parseRecovering();
+      for (antlr4::Token* t : rdParser->syntaxErrors()) {
+        const std::string msg = t->getType() == antlr4::Token::EOF
+                                    ? std::string("unexpected end of file")
+                                    : StrCat("unexpected '", t->getText(), "'");
+        m_antlrParserHandler->m_errorListener->syntaxError(
+            nullptr, t, t->getLine(), t->getCharPositionInLine(), msg, nullptr);
+      }
+    } else {
+      rdTree = rdParser->parse();
+    }
+    if (antlr4::tree::ParseTree* tree = rdTree) {
       m_antlrParserHandler->m_rdParser = rdParser;
       m_antlrParserHandler->m_tree = tree;
       if (std::getenv("SURELOG_RDPARSER_LOG") != nullptr) {
@@ -1256,6 +1286,15 @@ bool ParseFile::parseOneFile_(PathId fileId, uint32_t lineOffset) {
         Error err(ErrorDefinition::PA_SYNTAX_ERROR, loc);
         addError(err);
       }
+      if (antlr4::tree::ParseTree* tree = rdParser->parseEmpty()) {
+        m_antlrParserHandler->m_rdParser = rdParser;
+        m_antlrParserHandler->m_tree = tree;
+        return true;
+      }
+    }
+    if (rdErrors) {
+      // No deletion made the input valid: the errors are reported, and the
+      // file stands as empty.
       if (antlr4::tree::ParseTree* tree = rdParser->parseEmpty()) {
         m_antlrParserHandler->m_rdParser = rdParser;
         m_antlrParserHandler->m_tree = tree;

@@ -532,10 +532,29 @@ bool VhdlParseFile::parse() {
     // The recursive-descent parser; on a syntax error (or a lexer error) it
     // declines and ANTLR parses the file, reporting the errors.
     m_tokens->fill();
-    if (m_syntaxErrors == 0) {
+    // -rdparser-errors: the parser reports the errors and recovers itself,
+    // even after a lexer error (the lexer reported it already).
+    if (m_syntaxErrors == 0 || m_rdParserErrors) {
       Timer rdTmr;
       auto rdParser = std::make_unique<rd::VhdlRdParser>(m_tokens.get());
-      if (antlr4::tree::ParseTree* tree = rdParser->parse()) {
+      antlr4::tree::ParseTree* rdTree = nullptr;
+      if (m_rdParserErrors) {
+        rdParser->setRecoveryTokens(
+            {VhdlParser::SEMI},
+            {VhdlParser::KW_BEGIN, VhdlParser::KW_END, VhdlParser::KW_IS});
+        rdTree = rdParser->parseRecovering();
+        for (antlr4::Token* t : rdParser->syntaxErrors()) {
+          const std::string msg =
+              t->getType() == antlr4::Token::EOF
+                  ? std::string("unexpected end of file")
+                  : StrCat("unexpected '", t->getText(), "'");
+          errorListener.syntaxError(nullptr, t, t->getLine(),
+                                    t->getCharPositionInLine(), msg, nullptr);
+        }
+      } else {
+        rdTree = rdParser->parse();
+      }
+      if (antlr4::tree::ParseTree* tree = rdTree) {
         m_tree = tree;
         m_rdParser = std::move(rdParser);
         parsed = true;
@@ -558,6 +577,14 @@ bool VhdlParseFile::parse() {
           Error err(ErrorDefinition::PA_SYNTAX_ERROR, loc);
           m_errors->addError(err);
           ++m_syntaxErrors;
+          if (antlr4::tree::ParseTree* tree = rdParser->parseEmpty()) {
+            m_tree = tree;
+            m_rdParser = std::move(rdParser);
+            parsed = true;
+          }
+        } else if (m_rdParserErrors) {
+          // No deletion made the input valid: the errors are reported, and
+          // the file stands as empty.
           if (antlr4::tree::ParseTree* tree = rdParser->parseEmpty()) {
             m_tree = tree;
             m_rdParser = std::move(rdParser);
