@@ -57,10 +57,12 @@
 #include "Surelog/SourceCompile/CompileSourceFile.h"
 #include "Surelog/SourceCompile/IncludeFileInfo.h"
 #include "Surelog/SourceCompile/PreprocessFile.h"
+#include "Surelog/SourceCompile/RdParser/RdTreeCompare.h"
 #include "Surelog/SourceCompile/SV3_1aTreeShapeListener.h"
 #include "Surelog/SourceCompile/SymbolTable.h"
 #include "Surelog/Utils/StringUtils.h"
 #include "Surelog/Utils/Timer.h"
+#include "RdParser/SvRdParser.h"
 
 namespace SURELOG {
 namespace {
@@ -1104,6 +1106,36 @@ uint32_t ParseFile::getLineNb(uint32_t line) {
   }
 }
 
+namespace {
+// -rdparser / -rdparser-check, or SURELOG_RDPARSER=on|check.
+CommandLineParser::RdParserMode rdParserMode(const CommandLineParser* clp) {
+  if (clp->rdParserMode() != CommandLineParser::RdParserMode::Off)
+    return clp->rdParserMode();
+  static const CommandLineParser::RdParserMode fromEnv = []() {
+    const char* env = std::getenv("SURELOG_RDPARSER");
+    if (env == nullptr) return CommandLineParser::RdParserMode::Off;
+    const std::string_view v(env);
+    if (v == "on" || v == "1") return CommandLineParser::RdParserMode::On;
+    if (v == "check") return CommandLineParser::RdParserMode::Check;
+    return CommandLineParser::RdParserMode::Off;
+  }();
+  return fromEnv;
+}
+}  // namespace
+
+std::string ParseFile::rdLocation_(PathId fileId, uint32_t lineOffset,
+                                   const antlr4::Token* token) {
+  FileSystem* const fileSystem = FileSystem::getInstance();
+  std::string where(fileSystem->toPath(fileId));
+  if (token == nullptr) return where;
+  const uint32_t line = static_cast<uint32_t>(token->getLine()) + lineOffset;
+  PathId orig = getFileId(line);
+  StrAppend(&where, ":", line, " (",
+            orig ? fileSystem->toPath(orig) : std::string("?"), ":",
+            getLineNb(line), ")");
+  return where;
+}
+
 bool ParseFile::parseOneFile_(PathId fileId, uint32_t lineOffset) {
   FileSystem* const fileSystem = FileSystem::getInstance();
   CommandLineParser* clp = getCompileSourceFile()->getCommandLineParser();
@@ -1192,6 +1224,27 @@ bool ParseFile::parseOneFile_(PathId fileId, uint32_t lineOffset) {
     tmr.reset();
   }
 
+  const CommandLineParser::RdParserMode rdMode = rdParserMode(clp);
+  if (rdMode == CommandLineParser::RdParserMode::On) {
+    // The recursive-descent parser; on a syntax error it declines and the
+    // file is parsed again below by ANTLR, which reports the errors.
+    Timer rdTmr;
+    auto* rdParser = new rd::SvRdParser(m_antlrParserHandler->m_tokens);
+    if (antlr4::tree::ParseTree* tree = rdParser->parse()) {
+      m_antlrParserHandler->m_rdParser = rdParser;
+      m_antlrParserHandler->m_tree = tree;
+      if (std::getenv("SURELOG_RDPARSER_LOG") != nullptr) {
+        rd::rdLog(StrCat("RDPARSE OK ", rdLocation_(fileId, lineOffset, nullptr),
+                         " ", rdTmr.elapsed()));
+      }
+      return true;
+    }
+    rd::rdLog(StrCat("RDPARSE ", rdParser->tooDeep() ? "DEEP " : "FALLBACK ",
+                     rdLocation_(fileId, lineOffset, rdParser->failureToken())));
+    delete rdParser;
+  }
+
+  Timer antlrTmr;
   // Simulator options showed up in Antlr when also ANTLRCPP_VERSION was
   // first defined, so testing with ifdef helps us to decide to use options.
 #ifdef ANTLRCPP_VERSION
@@ -1261,11 +1314,41 @@ bool ParseFile::parseOneFile_(PathId fileId, uint32_t lineOffset) {
       profileParser();
     }
   }
+  if (rdMode == CommandLineParser::RdParserMode::Check) {
+    checkRdParser_(fileId, lineOffset, antlrTmr.elapsed());
+  }
   /* Failed attempt to minimize memory usage:
      m_antlrParserHandler->m_parser->getInterpreter<antlr4::atn::ParserATNSimulator>()->clearDFA();
      SV3_1aParser::_sharedContextCache.clear();
   */
   return true;
+}
+
+void ParseFile::checkRdParser_(PathId fileId, uint32_t lineOffset,
+                               double antlrSeconds) {
+  Timer rdTmr;
+  rd::SvRdParser rdParser(m_antlrParserHandler->m_tokens);
+  antlr4::tree::ParseTree* tree = rdParser.parse();
+  const double rdSeconds = rdTmr.elapsed();
+  const bool antlrErrors =
+      m_antlrParserHandler->m_parser->getNumberOfSyntaxErrors() > 0;
+  std::string status;
+  std::string detail;
+  antlr4::Token* where = nullptr;
+  if (tree == nullptr) {
+    where = rdParser.failureToken();
+    status = antlrErrors ? "BOTH_REJECT" : (rdParser.tooDeep() ? "DEEP" : "DECLINE");
+  } else if (antlrErrors) {
+    status = "ANTLR_REJECT";
+  } else {
+    detail = rd::compareParseTrees(m_antlrParserHandler->m_tree, tree,
+                                   m_antlrParserHandler->m_parser->getRuleNames(),
+                                   &where);
+    status = detail.empty() ? "SAME" : "DIFF";
+  }
+  rd::rdLog(StrCat("RDCHECK ", status, " ", rdLocation_(fileId, lineOffset, where),
+                   " antlr=", antlrSeconds, " rd=", rdSeconds,
+                   detail.empty() ? "" : " : ", detail));
 }
 
 void ParseFile::profileParser() {

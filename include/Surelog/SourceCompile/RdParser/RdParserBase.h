@@ -1,0 +1,204 @@
+/*
+ Copyright 2026 Alain Dargelas
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+ http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ */
+
+/*
+ * File:   RdParserBase.h
+ *
+ * Runtime of the generated recursive-descent parsers (SvRdParser,
+ * VhdlRdParser).  They read the token stream of the ANTLR lexer and build
+ * the parse tree the ANTLR-generated parser would build -- the same
+ * `<Grammar>::<Rule>Context` classes, children, start/stop tokens and
+ * parent links -- so every listener and tree walker runs unchanged.
+ *
+ * The parser only has to be right on VALID input: at the first syntax
+ * error it gives up (parse() returns nullptr) and the caller re-parses the
+ * file with ANTLR, which owns error messages and recovery.
+ *
+ * Hardening: no ANTLR prediction.  A decision is LL(1) or, when the
+ * alternatives share a first token, a bounded speculation over the
+ * candidates in order, with rule invocations memoised (packrat), so a parse
+ * is linear in the input.  The recursion depth is bounded by the stack
+ * actually available: past it the parse stops with tooDeep() set instead of
+ * overflowing the stack.
+ */
+
+#ifndef SURELOG_RDPARSERBASE_H
+#define SURELOG_RDPARSERBASE_H
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <unordered_map>
+#include <vector>
+
+namespace antlr4 {
+class ParserRuleContext;
+class Token;
+class TokenStream;
+namespace tree {
+class ParseTree;
+}
+}  // namespace antlr4
+
+namespace SURELOG::rd {
+
+// What may follow a rule invocation inside the calling rule: a token set,
+// and whether the rest of the calling rule can be empty (then whatever
+// follows the caller may follow too).
+struct RdSite {
+  uint32_t follow;
+  bool reachesEnd;
+};
+
+class RdParserBase {
+ public:
+  static constexpr uint32_t kNoSite = ~uint32_t{0};
+
+  virtual ~RdParserBase();
+  RdParserBase(const RdParserBase&) = delete;
+  RdParserBase& operator=(const RdParserBase&) = delete;
+
+  // The parse stopped because the input nests deeper than the stack allows.
+  bool tooDeep() const { return m_tooDeep; }
+  // The token where the (non-speculative) parse failed, or nullptr.
+  antlr4::Token* failureToken() const;
+  // Statistics: speculations run, memo entries.
+  uint64_t speculations() const { return m_speculations; }
+  size_t memoSize() const { return m_memo.size(); }
+
+  // Overrides the stack budget, in bytes (tests).
+  void setStackBudget(size_t bytes) { m_stackBudgetOverride = bytes; }
+
+ protected:
+  RdParserBase(antlr4::TokenStream* tokens,
+               const std::vector<std::vector<size_t>>& sets,
+               const std::vector<RdSite>& sites, size_t tokenCapacity);
+
+  // Resets the state; false if there are no tokens.
+  bool beginParse();
+
+  // ---- tokens (on the default channel only)
+  size_t LA(size_t k) const {
+    const size_t i = m_pos + k - 1;
+    return i < m_types.size() ? m_types[i] : m_types.back();
+  }
+  size_t typeAt(size_t pos) const {
+    return pos < m_types.size() ? m_types[pos] : m_types.back();
+  }
+  antlr4::Token* tokAt(size_t pos) const {
+    return pos < m_toks.size() ? m_toks[pos] : m_toks.back();
+  }
+  antlr4::Token* prevTok() const {
+    return m_pos == 0 ? nullptr : m_toks[m_pos - 1];
+  }
+
+  // ---- token sets
+  bool inSet(uint32_t set, size_t type) const {
+    const size_t bit = type == kEofType ? 0 : type;
+    if (bit >= m_capacity) return false;
+    return (m_setWords[set * m_words + bit / 64] >> (bit % 64)) & 1U;
+  }
+  // Can `la` follow the current decision?  `localSet` is what follows it in
+  // the rule; when the rest of the rule may be empty, what follows the rule:
+  // the real invocation stack when building, the rule's global FOLLOW set
+  // (`ruleFollow`) while speculating (so memoised results do not depend on
+  // the caller).
+  bool followOk(size_t la, uint32_t localSet, bool reachesEnd,
+                uint32_t ruleFollow) const;
+
+  // ---- matching
+  bool match(size_t type, antlr4::ParserRuleContext* ctx);
+  bool fail();
+  bool isTimeUnit() const;
+
+  // ---- tree building (build mode only)
+  template <class Ctx>
+  Ctx* newCtx(antlr4::ParserRuleContext* parent, uint32_t site) {
+    Ctx* ctx = new Ctx(parent, site == kNoSite ? ~size_t{0} : size_t{site});
+    own(ctx);
+    return ctx;
+  }
+  template <class Label, class Base>
+  Label* relabel(Base* base, antlr4::ParserRuleContext* parent) {
+    Label* ctx = new Label(base);
+    own(ctx);
+    replaceLastChild(parent, ctx);
+    return ctx;
+  }
+  antlr4::ParserRuleContext* startRule(antlr4::ParserRuleContext* ctx,
+                                       antlr4::ParserRuleContext* parent);
+  void endRule(antlr4::ParserRuleContext* ctx);
+  antlr4::ParserRuleContext* startRecursion(antlr4::ParserRuleContext* ctx);
+  antlr4::ParserRuleContext* pushRecursion(antlr4::ParserRuleContext* prev,
+                                           antlr4::ParserRuleContext* ctx);
+  void endRecursion(antlr4::ParserRuleContext* ctx,
+                    antlr4::ParserRuleContext* parent);
+
+  // One rule invocation: memo lookup while speculating, the stack check,
+  // the invocation stack while building.
+  class RuleFrame {
+   public:
+    RuleFrame(RdParserBase* parser, size_t rule, int prec, uint32_t site);
+    ~RuleFrame();
+    bool done() const { return m_done; }
+    bool result() const { return m_result; }
+    bool finish(bool ok);
+
+   private:
+    RdParserBase* const m_parser;
+    uint64_t m_key = 0;
+    size_t m_start = 0;
+    bool m_done = false;
+    bool m_result = false;
+    bool m_pushed = false;
+  };
+
+  static constexpr size_t kEofType = ~size_t{0};
+
+  std::vector<antlr4::Token*> m_toks;
+  std::vector<size_t> m_types;
+  size_t m_pos = 0;
+  bool m_build = true;
+  bool m_abort = false;
+  bool m_tooDeep = false;
+  bool m_matchedEOF = false;
+  int m_specDepth = 0;
+  uint64_t m_speculations = 0;
+  size_t m_failPos = ~size_t{0};
+  antlr4::ParserRuleContext* m_root = nullptr;
+  std::vector<uint32_t> m_siteStack;
+
+ private:
+  void own(antlr4::tree::ParseTree* node);
+  void replaceLastChild(antlr4::ParserRuleContext* parent,
+                        antlr4::ParserRuleContext* ctx);
+  bool stackExhausted() const;
+
+  antlr4::TokenStream* const m_tokens;
+  const std::vector<RdSite>& m_sites;
+  const size_t m_capacity;
+  const size_t m_words;
+  std::vector<uint64_t> m_setWords;
+  std::unordered_map<uint64_t, int64_t> m_memo;
+  std::vector<std::unique_ptr<antlr4::tree::ParseTree>> m_arena;
+  uintptr_t m_stackLow = 0;  // lowest usable stack address
+  size_t m_stackBudgetOverride = 0;
+};
+
+}  // namespace SURELOG::rd
+
+#endif  // SURELOG_RDPARSERBASE_H

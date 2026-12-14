@@ -282,6 +282,10 @@ static const std::initializer_list<std::string_view> helpText = {
     "  -filterprotected      Filters out protected regions in pre-processor's",
     "                        output",
     "  -filtercomments       Filters out comments in pre-processor's output",
+    "  -rdparser             Parses SystemVerilog with the recursive-descent",
+    "                        parser (falls back to ANTLR on a syntax error)",
+    "  -rdparser-check       Parses with both parsers and reports the first",
+    "                        difference between their parse trees",
     "  -outputlineinfo       Outputs SLline directives in pre-processor's",
     "                        output",
     "  -pploc                Output message location in terms of post",
@@ -1469,6 +1473,10 @@ bool CommandLineParser::parseCommandLine(int32_t argc, const char** argv) {
       m_filterSimpleDirectives = true;
     } else if (all_arguments[i] == "-filterprotected") {
       m_filterProtectedRegions = true;
+    } else if (all_arguments[i] == "-rdparser") {
+      m_rdParserMode = RdParserMode::On;
+    } else if (all_arguments[i] == "-rdparser-check") {
+      m_rdParserMode = RdParserMode::Check;
     } else if (all_arguments[i] == "-filtercomments") {
       m_filterComments = true;
     } else if (all_arguments[i] == "-parse") {

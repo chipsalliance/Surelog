@@ -1,0 +1,210 @@
+/*
+ Copyright 2026 Alain Dargelas
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+ http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+*/
+
+#include <antlr4-runtime.h>
+#include <gtest/gtest.h>
+#include <parser/SV3_1aLexer.h>
+#include <parser/SV3_1aParser.h>
+
+#include <chrono>
+#include <cstdlib>
+#include <iostream>
+#include <memory>
+#include <string>
+
+#include "SvRdParser.h"
+#include "Surelog/SourceCompile/RdParser/RdTreeCompare.h"
+
+namespace SURELOG {
+namespace {
+
+struct Lexed {
+  explicit Lexed(const std::string& text)
+      : input(text), lexer(&input), tokens(&lexer) {
+    lexer.sverilog = true;
+    lexer.removeErrorListeners();
+    tokens.fill();
+  }
+  antlr4::ANTLRInputStream input;
+  SV3_1aLexer lexer;
+  antlr4::CommonTokenStream tokens;
+};
+
+// Parses `text` with both parsers and returns the first difference ("" when
+// the trees are the same).
+std::string compareWithAntlr(const std::string& text) {
+  Lexed lexed(text);
+  SV3_1aParser antlrParser(&lexed.tokens);
+  antlrParser.removeErrorListeners();
+  antlr4::tree::ParseTree* expected = antlrParser.top_level_rule();
+  if (antlrParser.getNumberOfSyntaxErrors() > 0) return "antlr: syntax error";
+  rd::SvRdParser rdParser(&lexed.tokens);
+  antlr4::tree::ParseTree* actual = rdParser.parse();
+  if (actual == nullptr) {
+    antlr4::Token* t = rdParser.failureToken();
+    return "rd: declined at " +
+           (t ? std::to_string(t->getLine()) + ":" +
+                    std::to_string(t->getCharPositionInLine()) + " '" +
+                    t->getText() + "'"
+              : std::string("?"));
+  }
+  antlr4::Token* where = nullptr;
+  return rd::compareParseTrees(expected, actual, antlrParser.getRuleNames(),
+                               &where);
+}
+
+double secondsToParse(const std::string& text, bool* parsed,
+                      bool* tooDeep = nullptr) {
+  Lexed lexed(text);
+  const auto start = std::chrono::steady_clock::now();
+  rd::SvRdParser rdParser(&lexed.tokens);
+  *parsed = rdParser.parse() != nullptr;
+  if (tooDeep != nullptr) *tooDeep = rdParser.tooDeep();
+  return std::chrono::duration<double>(std::chrono::steady_clock::now() -
+                                       start)
+      .count();
+}
+
+TEST(SvRdParserTest, ModulesPortsAssigns) {
+  EXPECT_EQ(compareWithAntlr("module top(); endmodule"), "");
+  EXPECT_EQ(compareWithAntlr("module top(input a, output b); assign b = a; "
+                             "endmodule"),
+            "");
+  EXPECT_EQ(compareWithAntlr("module m #(parameter W = 8) (input logic [W-1:0] "
+                             "a, output logic [W-1:0] y); assign y = ~a; "
+                             "endmodule"),
+            "");
+  EXPECT_EQ(compareWithAntlr("module top(); wire w; sub u(.a(w), .b()); "
+                             "endmodule"),
+            "");
+}
+
+TEST(SvRdParserTest, AlwaysBlocks) {
+  EXPECT_EQ(compareWithAntlr(
+                "module m(input clk, rst, d, output reg q);\n"
+                "always @(posedge clk or posedge rst)\n"
+                "  if (rst) q <= 0; else q <= d;\n"
+                "always_comb begin case (d) 1'b0: q = 1; default: q = 0; "
+                "endcase end\n"
+                "endmodule"),
+            "");
+}
+
+TEST(SvRdParserTest, Expressions) {
+  EXPECT_EQ(compareWithAntlr("module m; assign a = b + c * d - e; endmodule"),
+            "");
+  EXPECT_EQ(compareWithAntlr("module m; assign a = b ? c : d ? e : f; "
+                             "endmodule"),
+            "");
+  EXPECT_EQ(compareWithAntlr("module m; assign a = !b && (c || d) & ~e; "
+                             "endmodule"),
+            "");
+  EXPECT_EQ(compareWithAntlr("module m; assign a = {b, c[3:0], {2{d}}}; "
+                             "endmodule"),
+            "");
+  EXPECT_EQ(compareWithAntlr("module m; assign a = f(b, c) + $clog2(W); "
+                             "endmodule"),
+            "");
+  EXPECT_EQ(compareWithAntlr("module m; assign a = W'(b) + logic'(c); "
+                             "endmodule"),
+            "");
+  EXPECT_EQ(compareWithAntlr("module m; initial x <= #1 y - 1; endmodule"), "");
+}
+
+TEST(SvRdParserTest, ClassesAndPackages) {
+  EXPECT_EQ(compareWithAntlr("package p; typedef logic [3:0] t; endpackage"),
+            "");
+  EXPECT_EQ(compareWithAntlr(
+                "class C #(type T = int); T x; function new(); x = 0; "
+                "endfunction endclass\n"
+                "class D; typedef C #(int) ci_t; endclass"),
+            "");
+}
+
+TEST(SvRdParserTest, DeepNestingIsAnErrorNotACrash) {
+  // 200k nested parentheses: far deeper than the stack allows.
+  const int depth = 200000;
+  std::string text = "module m; assign a = ";
+  text.append(depth, '(');
+  text += "b";
+  text.append(depth, ')');
+  text += "; endmodule";
+  bool parsed = true;
+  bool tooDeep = false;
+  const double seconds = secondsToParse(text, &parsed, &tooDeep);
+  EXPECT_FALSE(parsed);
+  EXPECT_TRUE(tooDeep);
+  EXPECT_LT(seconds, 10.0);
+}
+
+TEST(SvRdParserTest, LongConditionalChainIsLinear) {
+  std::string text = "module m; assign a = ";
+  for (int i = 0; i < 2000; ++i)
+    text += "s" + std::to_string(i) + " ? v" + std::to_string(i) + " : ";
+  text += "z; endmodule";
+  bool parsed = false;
+  const double seconds = secondsToParse(text, &parsed);
+  EXPECT_TRUE(parsed);
+  EXPECT_LT(seconds, 2.0);
+}
+
+TEST(SvRdParserTest, DanglingElseChainIsLinear) {
+  std::string text = "module m; always_comb begin\n";
+  for (int i = 0; i < 1000; ++i) text += "if (c" + std::to_string(i) + ") ";
+  text += "x = 1; else x = 0;\nend endmodule";
+  bool parsed = false;
+  const double seconds = secondsToParse(text, &parsed);
+  EXPECT_TRUE(parsed);
+  EXPECT_LT(seconds, 2.0);
+}
+
+TEST(SvRdParserTest, ManyParameterizedTypedefsAreLinear) {
+  // UVM's `typedef C #(T) name;` used to make ANTLR scan to end of file.
+  std::string text = "class C #(type T = int); endclass\n";
+  for (int i = 0; i < 5000; ++i)
+    text += "typedef C #(int) t" + std::to_string(i) + ";\n";
+  bool parsed = false;
+  const double seconds = secondsToParse(text, &parsed);
+  EXPECT_TRUE(parsed);
+  EXPECT_LT(seconds, 2.0);
+}
+
+TEST(SvRdParserTest, GarbageDoesNotCrash) {
+  const char* inputs[] = {"", ")", "module", "module m; assign = ; endmodule",
+                          "class", "endmodule endmodule", "(((((", "#(#(#("};
+  for (const char* in : inputs) {
+    bool parsed = false;
+    secondsToParse(in, &parsed);
+  }
+  bool parsed = false;
+  secondsToParse("", &parsed);
+  EXPECT_TRUE(parsed);  // an empty file is a valid source_text
+}
+
+}  // namespace
+}  // namespace SURELOG
+
+namespace SURELOG {
+namespace {
+// Development probe: SURELOG_RDPROBE="<sv text>" bin/SvRdParser_test
+// --gtest_filter=*Probe* prints the first difference with ANTLR.
+TEST(SvRdParserTest, Probe) {
+  const char* text = std::getenv("SURELOG_RDPROBE");
+  if (text == nullptr) GTEST_SKIP();
+  std::cout << "PROBE: " << compareWithAntlr(text) << std::endl;
+}
+}  // namespace
+}  // namespace SURELOG

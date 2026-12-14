@@ -1,0 +1,270 @@
+/*
+ Copyright 2026 Alain Dargelas
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+ http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ */
+
+#include "Surelog/SourceCompile/RdParser/RdParserBase.h"
+
+#include <antlr4-runtime.h>
+
+#include <map>
+#include <mutex>
+
+#if defined(__linux__)
+#include <pthread.h>
+#endif
+
+namespace SURELOG::rd {
+
+namespace {
+// The bit words of a grammar's token sets, computed once per grammar.
+const std::vector<uint64_t>& setWords(
+    const std::vector<std::vector<size_t>>& sets, size_t words) {
+  static std::mutex mutex;
+  static std::map<const void*, std::vector<uint64_t>> cache;
+  std::scoped_lock<std::mutex> lock(mutex);
+  auto it = cache.find(&sets);
+  if (it != cache.end()) return it->second;
+  std::vector<uint64_t> bits(sets.size() * words, 0);
+  for (size_t s = 0; s < sets.size(); ++s) {
+    for (size_t type : sets[s]) {
+      const size_t bit = (type == antlr4::Token::EOF) ? 0 : type;
+      bits[s * words + bit / 64] |= uint64_t{1} << (bit % 64);
+    }
+  }
+  return cache.emplace(&sets, std::move(bits)).first->second;
+}
+
+// Address below which the current thread's stack must not grow, keeping a
+// safety margin for the frames the parse does not count (listeners called
+// later run on a fresh stack; this is only the parse itself).
+uintptr_t stackLowLimit(size_t overrideBudget) {
+  char probe = 0;
+  const uintptr_t here = reinterpret_cast<uintptr_t>(&probe);
+  constexpr size_t kMargin = 256 * 1024;
+  if (overrideBudget != 0) return here - overrideBudget;
+  size_t available = 1024 * 1024;  // conservative default
+#if defined(__linux__)
+  pthread_attr_t attr;
+  if (pthread_getattr_np(pthread_self(), &attr) == 0) {
+    void* addr = nullptr;
+    size_t size = 0;
+    if (pthread_attr_getstack(&attr, &addr, &size) == 0 && addr != nullptr) {
+      const uintptr_t low = reinterpret_cast<uintptr_t>(addr);
+      if (here > low) available = here - low;
+    }
+    pthread_attr_destroy(&attr);
+  }
+#endif
+  if (available <= 2 * kMargin) return here - available / 2;
+  return here - (available - kMargin);
+}
+}  // namespace
+
+RdParserBase::RdParserBase(antlr4::TokenStream* tokens,
+                           const std::vector<std::vector<size_t>>& sets,
+                           const std::vector<RdSite>& sites,
+                           size_t tokenCapacity)
+    : m_tokens(tokens),
+      m_sites(sites),
+      m_capacity(tokenCapacity),
+      m_words((tokenCapacity + 63) / 64) {
+  m_setWords = setWords(sets, m_words);
+}
+
+RdParserBase::~RdParserBase() = default;
+
+bool RdParserBase::beginParse() {
+  m_toks.clear();
+  m_types.clear();
+  const size_t n = m_tokens->size();
+  for (size_t i = 0; i < n; ++i) {
+    antlr4::Token* t = m_tokens->get(i);
+    if (t->getChannel() != antlr4::Token::DEFAULT_CHANNEL) continue;
+    m_toks.push_back(t);
+    m_types.push_back(t->getType());
+    if (t->getType() == antlr4::Token::EOF) break;
+  }
+  if (m_toks.empty() || m_types.back() != antlr4::Token::EOF) return false;
+  m_pos = 0;
+  m_build = true;
+  m_abort = false;
+  m_tooDeep = false;
+  m_matchedEOF = false;
+  m_specDepth = 0;
+  m_failPos = ~size_t{0};
+  m_root = nullptr;
+  m_siteStack.clear();
+  m_memo.clear();
+  m_arena.clear();
+  m_stackLow = stackLowLimit(m_stackBudgetOverride);
+  return true;
+}
+
+antlr4::Token* RdParserBase::failureToken() const {
+  if (m_failPos == ~size_t{0} || m_toks.empty()) return nullptr;
+  return tokAt(m_failPos);
+}
+
+bool RdParserBase::followOk(size_t la, uint32_t localSet, bool reachesEnd,
+                            uint32_t ruleFollow) const {
+  if (inSet(localSet, la)) return true;
+  if (!reachesEnd) return false;
+  if (!m_build) return inSet(ruleFollow, la);
+  for (size_t i = m_siteStack.size(); i-- > 0;) {
+    const uint32_t s = m_siteStack[i];
+    if (s == kNoSite) return false;
+    const RdSite& site = m_sites[s];
+    if (inSet(site.follow, la)) return true;
+    if (!site.reachesEnd) return false;
+  }
+  return false;
+}
+
+bool RdParserBase::fail() {
+  // The furthest position any attempt failed at, speculative or not: where
+  // the input stops making sense.
+  if (m_failPos == ~size_t{0} || m_pos > m_failPos) m_failPos = m_pos;
+  return false;
+}
+
+bool RdParserBase::match(size_t type, antlr4::ParserRuleContext* ctx) {
+  if (m_abort) return false;
+  if (LA(1) != type) return fail();
+  if (m_build) {
+    auto* node = new antlr4::tree::TerminalNodeImpl(m_toks[m_pos]);
+    own(node);
+    ctx->addChild(node);
+  }
+  if (type == antlr4::Token::EOF) {
+    if (m_build) m_matchedEOF = true;
+  } else {
+    ++m_pos;
+  }
+  return true;
+}
+
+bool RdParserBase::isTimeUnit() const {
+  const antlr4::Token* prev = prevTok();
+  const antlr4::Token* cur = tokAt(m_pos);
+  if (prev == nullptr || cur == nullptr) return false;
+  return cur->getStartIndex() == prev->getStopIndex() + 1;
+}
+
+void RdParserBase::own(antlr4::tree::ParseTree* node) {
+  m_arena.emplace_back(node);
+}
+
+void RdParserBase::replaceLastChild(antlr4::ParserRuleContext* parent,
+                                    antlr4::ParserRuleContext* ctx) {
+  if (parent == nullptr) {
+    m_root = ctx;
+    return;
+  }
+  parent->removeLastChild();
+  parent->addChild(ctx);
+}
+
+antlr4::ParserRuleContext* RdParserBase::startRule(
+    antlr4::ParserRuleContext* ctx, antlr4::ParserRuleContext* parent) {
+  ctx->start = tokAt(m_pos);
+  if (parent != nullptr) {
+    parent->addChild(ctx);
+  } else {
+    m_root = ctx;
+  }
+  return ctx;
+}
+
+void RdParserBase::endRule(antlr4::ParserRuleContext* ctx) {
+  ctx->stop = m_matchedEOF ? tokAt(m_pos) : prevTok();
+}
+
+antlr4::ParserRuleContext* RdParserBase::startRecursion(
+    antlr4::ParserRuleContext* ctx) {
+  ctx->start = tokAt(m_pos);
+  return ctx;
+}
+
+antlr4::ParserRuleContext* RdParserBase::pushRecursion(
+    antlr4::ParserRuleContext* prev, antlr4::ParserRuleContext* ctx) {
+  prev->parent = ctx;
+  prev->stop = prevTok();
+  ctx->start = prev->start;
+  ctx->addChild(prev);
+  return ctx;
+}
+
+void RdParserBase::endRecursion(antlr4::ParserRuleContext* ctx,
+                                antlr4::ParserRuleContext* parent) {
+  ctx->stop = prevTok();
+  ctx->parent = parent;
+  if (parent != nullptr) {
+    parent->addChild(ctx);
+  } else {
+    m_root = ctx;
+  }
+}
+
+bool RdParserBase::stackExhausted() const {
+  char probe = 0;
+  return reinterpret_cast<uintptr_t>(&probe) < m_stackLow;
+}
+
+RdParserBase::RuleFrame::RuleFrame(RdParserBase* parser, size_t rule, int prec,
+                                   uint32_t site)
+    : m_parser(parser), m_start(parser->m_pos) {
+  if (parser->m_abort) {
+    m_done = true;
+    return;
+  }
+  if (!parser->m_build) {
+    m_key = (uint64_t{rule} << 48) | (uint64_t(prec & 0xff) << 40) |
+            uint64_t{m_start};
+    auto it = parser->m_memo.find(m_key);
+    if (it != parser->m_memo.end()) {
+      m_done = true;
+      if (it->second >= 0) {
+        parser->m_pos = static_cast<size_t>(it->second);
+        m_result = true;
+      }
+      return;
+    }
+  }
+  if (parser->stackExhausted()) {
+    parser->m_abort = true;
+    parser->m_tooDeep = true;
+    m_done = true;
+    return;
+  }
+  if (parser->m_build) {
+    parser->m_siteStack.push_back(site);
+    m_pushed = true;
+  }
+}
+
+RdParserBase::RuleFrame::~RuleFrame() {
+  if (m_pushed) m_parser->m_siteStack.pop_back();
+}
+
+bool RdParserBase::RuleFrame::finish(bool ok) {
+  if (m_parser->m_abort) return false;
+  if (!m_parser->m_build) {
+    m_parser->m_memo.emplace(
+        m_key, ok ? static_cast<int64_t>(m_parser->m_pos) : int64_t{-1});
+  }
+  return ok;
+}
+
+}  // namespace SURELOG::rd
