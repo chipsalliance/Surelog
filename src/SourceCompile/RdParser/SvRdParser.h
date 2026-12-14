@@ -22,7 +22,7 @@ class SvRdParser final : public RdParserBase {
  private:
   using AltFn = bool (SvRdParser::*)(antlr4::ParserRuleContext*);
   int resolve(const int* cand, int nc, const AltFn* fns, int nalts,
-              uint32_t afterSet, bool afterEnd, uint32_t ruleFollow);
+              uint32_t afterSet, bool afterEnd);
   bool r_top_level_rule(antlr4::ParserRuleContext* p, uint32_t site);
   bool b_top_level_rule(antlr4::ParserRuleContext*& c, antlr4::ParserRuleContext* p, uint32_t site);
   bool r_top_level_library_rule(antlr4::ParserRuleContext* p, uint32_t site);

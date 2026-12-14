@@ -105,8 +105,13 @@ bool RdParserBase::beginParse() {
   m_specDepth = 0;
   m_failPos = ~size_t{0};
   m_root = nullptr;
-  m_siteStack.clear();
   m_memo.clear();
+  m_followStack.clear();
+  if (m_dynWords.empty()) {
+    const std::vector<uint64_t> empty(m_words, 0);
+    internDynSet(empty.data());  // id 0: what follows the start rule
+  }
+  m_followStack.push_back(0);
   m_arena.clear();
   m_stackLow = stackLowLimit(m_stackBudgetOverride);
   return true;
@@ -117,19 +122,31 @@ antlr4::Token* RdParserBase::failureToken() const {
   return tokAt(m_failPos);
 }
 
-bool RdParserBase::followOk(size_t la, uint32_t localSet, bool reachesEnd,
-                            uint32_t ruleFollow) const {
-  if (inSet(localSet, la)) return true;
-  if (!reachesEnd) return false;
-  if (!m_build) return inSet(ruleFollow, la);
-  for (size_t i = m_siteStack.size(); i-- > 0;) {
-    const uint32_t s = m_siteStack[i];
-    if (s == kNoSite) return false;
-    const RdSite& site = m_sites[s];
-    if (inSet(site.follow, la)) return true;
-    if (!site.reachesEnd) return false;
+uint32_t RdParserBase::internDynSet(const uint64_t* words) {
+  std::vector<uint64_t> key(words, words + m_words);
+  auto it = m_dynIds.find(key);
+  if (it != m_dynIds.end()) return it->second;
+  const uint32_t id = static_cast<uint32_t>(m_dynWords.size() / m_words);
+  m_dynWords.insert(m_dynWords.end(), key.begin(), key.end());
+  m_dynIds.emplace(std::move(key), id);
+  return id;
+}
+
+uint32_t RdParserBase::followOfCall(uint32_t site, uint32_t callerFollow) {
+  const RdSite& s = m_sites[site];
+  const uint64_t key =
+      (uint64_t{site} << 32) | (s.reachesEnd ? callerFollow : 0xFFFFFFFFU);
+  auto it = m_callFollow.find(key);
+  if (it != m_callFollow.end()) return it->second;
+  std::vector<uint64_t> words(m_setWords.begin() + s.follow * m_words,
+                              m_setWords.begin() + (s.follow + 1) * m_words);
+  if (s.reachesEnd) {
+    for (size_t i = 0; i < m_words; ++i)
+      words[i] |= m_dynWords[callerFollow * m_words + i];
   }
-  return false;
+  const uint32_t id = internDynSet(words.data());
+  m_callFollow.emplace(key, id);
+  return id;
 }
 
 bool RdParserBase::fail() {
@@ -229,10 +246,13 @@ RdParserBase::RuleFrame::RuleFrame(RdParserBase* parser, size_t rule, int prec,
     m_done = true;
     return;
   }
+  const uint32_t follow =
+      site == kNoSite ? 0
+                      : parser->followOfCall(site, parser->m_followStack.back());
   if (!parser->m_build) {
-    m_key = (uint64_t{rule} << 48) | (uint64_t(prec & 0xff) << 40) |
-            uint64_t{m_start};
-    auto it = parser->m_memo.find(m_key);
+    m_key = (uint64_t{rule} << 40) | (uint64_t(prec & 0xff) << 32) | follow;
+    m_key2 = m_start;
+    auto it = parser->m_memo.find({m_key, m_key2});
     if (it != parser->m_memo.end()) {
       m_done = true;
       if (it->second >= 0) {
@@ -248,21 +268,20 @@ RdParserBase::RuleFrame::RuleFrame(RdParserBase* parser, size_t rule, int prec,
     m_done = true;
     return;
   }
-  if (parser->m_build) {
-    parser->m_siteStack.push_back(site);
-    m_pushed = true;
-  }
+  parser->m_followStack.push_back(follow);
+  m_pushed = true;
 }
 
 RdParserBase::RuleFrame::~RuleFrame() {
-  if (m_pushed) m_parser->m_siteStack.pop_back();
+  if (m_pushed) m_parser->m_followStack.pop_back();
 }
 
 bool RdParserBase::RuleFrame::finish(bool ok) {
   if (m_parser->m_abort) return false;
   if (!m_parser->m_build) {
     m_parser->m_memo.emplace(
-        m_key, ok ? static_cast<int64_t>(m_parser->m_pos) : int64_t{-1});
+        std::make_pair(m_key, m_key2),
+        ok ? static_cast<int64_t>(m_parser->m_pos) : int64_t{-1});
   }
   return ok;
 }

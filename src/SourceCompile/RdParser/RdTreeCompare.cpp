@@ -18,6 +18,7 @@
 
 #include <antlr4-runtime.h>
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <mutex>
@@ -44,18 +45,37 @@ std::string ruleName(const antlr4::ParserRuleContext* ctx,
   std::string name = r < names.size() ? names[r] : std::to_string(r);
   return name;
 }
+// The rule path from the root to `node`: the last few levels.
+std::string pathOf(antlr4::tree::ParseTree* node,
+                   const std::vector<std::string>& names) {
+  std::vector<std::string> path;
+  for (antlr4::tree::ParseTree* n = node; n != nullptr; n = n->parent) {
+    if (auto* ctx = dynamic_cast<antlr4::ParserRuleContext*>(n))
+      path.push_back(ruleName(ctx, names));
+  }
+  std::string out;
+  const size_t keep = 8;
+  for (size_t i = std::min(path.size(), keep); i-- > 0;) {
+    out += path[i];
+    if (i) out += ">";
+  }
+  return out;
+}
 }  // namespace
 
-std::string compareParseTrees(antlr4::tree::ParseTree* expected,
-                              antlr4::tree::ParseTree* actual,
-                              const std::vector<std::string>& ruleNames,
-                              antlr4::Token** where) {
+namespace {
+std::string compareImpl(antlr4::tree::ParseTree* expected,
+                        antlr4::tree::ParseTree* actual,
+                        const std::vector<std::string>& ruleNames,
+                        antlr4::Token** where,
+                        antlr4::tree::ParseTree** at) {
   std::vector<std::pair<antlr4::tree::ParseTree*, antlr4::tree::ParseTree*>>
       stack{{expected, actual}};
   *where = nullptr;
   while (!stack.empty()) {
     auto [e, a] = stack.back();
     stack.pop_back();
+    *at = e;
     if (e == nullptr || a == nullptr) {
       if (e != a) return "one tree is empty";
       continue;
@@ -128,6 +148,18 @@ std::string compareParseTrees(antlr4::tree::ParseTree* expected,
     }
   }
   return "";
+}
+}  // namespace
+
+std::string compareParseTrees(antlr4::tree::ParseTree* expected,
+                              antlr4::tree::ParseTree* actual,
+                              const std::vector<std::string>& ruleNames,
+                              antlr4::Token** where) {
+  antlr4::tree::ParseTree* at = nullptr;
+  std::string diff = compareImpl(expected, actual, ruleNames, where, &at);
+  if (!diff.empty() && at != nullptr && at->parent != nullptr)
+    diff += " [in " + pathOf(at->parent, ruleNames) + "]";
+  return diff;
 }
 
 void rdLog(std::string_view line) {

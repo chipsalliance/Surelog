@@ -635,7 +635,7 @@ class Gen:
       for k, (f, nl, ng) in enumerate(infos):
         extra = None
         if nl:
-          extra = f'followOk(la, {after_id}, {str(after[1]).lower()}, {gid})'
+          extra = f'followOk(la, {after_id}, {str(after[1]).lower()})'
           if ng is not None:
             extra = f'(({self.guard_expr(ng)}) && {extra})'
         cond = self.cand_test(f, extra)
@@ -643,12 +643,12 @@ class Gen:
           cond = f'{precs[k]} >= prec && ({cond})'
         lines.append(f'  if ({cond}) cand[nc++] = {k + 1};')
       if exit_opt:
-        lines.append(f'  if (followOk(la, {fo_id}, {str(fo[1]).lower()}, '
-                     f'{gid})) cand[nc++] = {n + 1};')
+        lines.append(f'  if (followOk(la, {fo_id}, {str(fo[1]).lower()})) '
+                     f'cand[nc++] = {n + 1};')
       fn_table = ', '.join(f'&{self.C}::{fn}' for fn in fns)
       lines.append(f'  static constexpr AltFn kAlts[] = {{{fn_table}}};')
       lines.append(f'  return resolve(cand, nc, kAlts, {n}, {after_id}, '
-                   f'{str(after[1]).lower()}, {gid});')
+                   f'{str(after[1]).lower()});')
     lines += ['}', '']
     self.decisions.append((d, bool(precs), lines))
     return d
@@ -772,7 +772,7 @@ class Gen:
     h.append(' private:')
     h.append(f'  using AltFn = bool ({C}::*)(antlr4::ParserRuleContext*);')
     h.append('  int resolve(const int* cand, int nc, const AltFn* fns, int nalts,')
-    h.append('              uint32_t afterSet, bool afterEnd, uint32_t ruleFollow);')
+    h.append('              uint32_t afterSet, bool afterEnd);')
     for r in self.rules:
       extra = ', int prec' if r.lr else ''
       h.append(f'  bool r_{r.name}(antlr4::ParserRuleContext* p, uint32_t site{extra});')
@@ -828,38 +828,28 @@ class Gen:
     s.append('}')
     s.append('')
     s.append(f'int {C}::resolve(const int* cand, int nc, const AltFn* fns, int nalts,')
-    s.append('                   uint32_t afterSet, bool afterEnd, uint32_t ruleFollow) {')
+    s.append('                   uint32_t afterSet, bool afterEnd) {')
     s.append('  if (nc == 0) return 0;')
     s.append('  if (nc == 1) return cand[0];')
-    s.append('  // The candidate that parses, can be followed by the next token, and')
-    s.append('  // gets furthest; the first one on a tie.  The exit consumes nothing.')
-    s.append('  int best = 0;')
-    s.append('  size_t bestEnd = 0;')
+    s.append('  // The first candidate that parses and can be followed by the next')
+    s.append('  // token (on the real invocation stack): ANTLR resolves an ambiguity to')
+    s.append('  // the minimum alternative.  The exit, last, consumes nothing; its')
+    s.append('  // follow was checked.')
     s.append('  for (int k = 0; k < nc; ++k) {')
     s.append('    const int alt = cand[k];')
-    s.append('    if (alt > nalts) {  // the exit: its follow was checked')
-    s.append('      if (best == 0) best = alt;')
-    s.append('      continue;')
-    s.append('    }')
+    s.append('    if (alt > nalts) return alt;')
     s.append('    const size_t mark = m_pos;')
     s.append('    const bool build = m_build;')
     s.append('    m_build = false;')
-    s.append('    ++m_specDepth;')
     s.append('    ++m_speculations;')
-    s.append('    bool ok = (this->*fns[alt - 1])(nullptr);')
-    s.append('    --m_specDepth;')
+    s.append('    const bool ok = (this->*fns[alt - 1])(nullptr);')
     s.append('    m_build = build;')
     s.append('    const size_t end = m_pos;')
     s.append('    m_pos = mark;')
     s.append('    if (m_abort) return 0;')
-    s.append('    if (!ok || !followOk(typeAt(end), afterSet, afterEnd, ruleFollow))')
-    s.append('      continue;')
-    s.append('    if (best == 0 || end > bestEnd) {')
-    s.append('      best = alt;')
-    s.append('      bestEnd = end;')
-    s.append('    }')
+    s.append('    if (ok && followOk(typeAt(end), afterSet, afterEnd)) return alt;')
     s.append('  }')
-    s.append('  return best;')
+    s.append('  return 0;')
     s.append('}')
     s.append('')
     s += rule_code

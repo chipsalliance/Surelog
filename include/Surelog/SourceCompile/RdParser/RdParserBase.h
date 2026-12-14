@@ -42,7 +42,9 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <functional>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace antlr4 {
@@ -113,12 +115,13 @@ class RdParserBase {
     return (m_setWords[set * m_words + bit / 64] >> (bit % 64)) & 1U;
   }
   // Can `la` follow the current decision?  `localSet` is what follows it in
-  // the rule; when the rest of the rule may be empty, what follows the rule:
-  // the real invocation stack when building, the rule's global FOLLOW set
-  // (`ruleFollow`) while speculating (so memoised results do not depend on
-  // the caller).
-  bool followOk(size_t la, uint32_t localSet, bool reachesEnd,
-                uint32_t ruleFollow) const;
+  // the rule; when the rest of the rule may be empty, what may follow this
+  // invocation of the rule: the follow set of the real invocation stack
+  // (exact LL(1) follow), speculating or not.
+  bool followOk(size_t la, uint32_t localSet, bool reachesEnd) const {
+    if (inSet(localSet, la)) return true;
+    return reachesEnd && inDynSet(m_followStack.back(), la);
+  }
 
   // ---- matching
   bool match(size_t type, antlr4::ParserRuleContext* ctx);
@@ -148,8 +151,9 @@ class RdParserBase {
   void endRecursion(antlr4::ParserRuleContext* ctx,
                     antlr4::ParserRuleContext* parent);
 
-  // One rule invocation: memo lookup while speculating, the stack check,
-  // the invocation stack while building.
+  // One rule invocation: its follow set on the invocation stack, the memo
+  // lookup while speculating (keyed by rule, position, precedence and that
+  // follow set, which is all a rule's parse depends on), the stack check.
   class RuleFrame {
    public:
     RuleFrame(RdParserBase* parser, size_t rule, int prec, uint32_t site);
@@ -161,6 +165,7 @@ class RdParserBase {
    private:
     RdParserBase* const m_parser;
     uint64_t m_key = 0;
+    uint64_t m_key2 = 0;
     size_t m_start = 0;
     bool m_done = false;
     bool m_result = false;
@@ -180,20 +185,48 @@ class RdParserBase {
   uint64_t m_speculations = 0;
   size_t m_failPos = ~size_t{0};
   antlr4::ParserRuleContext* m_root = nullptr;
-  std::vector<uint32_t> m_siteStack;
+  // Dynamic follow sets of the rule invocations on the stack (ids into
+  // m_dynSets); the bottom one is the empty set of the start rule.
+  std::vector<uint32_t> m_followStack;
 
  private:
   void own(antlr4::tree::ParseTree* node);
   void replaceLastChild(antlr4::ParserRuleContext* parent,
                         antlr4::ParserRuleContext* ctx);
   bool stackExhausted() const;
+  bool inDynSet(uint32_t id, size_t type) const {
+    const size_t bit = type == kEofType ? 0 : type;
+    if (bit >= m_capacity) return false;
+    return (m_dynWords[id * m_words + bit / 64] >> (bit % 64)) & 1U;
+  }
+  // The follow set of an invocation at `site` from a caller whose follow
+  // set is `callerFollow`.
+  uint32_t followOfCall(uint32_t site, uint32_t callerFollow);
+  uint32_t internDynSet(const uint64_t* words);
+
+  struct MemoKeyHash {
+    size_t operator()(const std::pair<uint64_t, uint64_t>& k) const {
+      return std::hash<uint64_t>()(k.first * 0x9E3779B97F4A7C15ULL ^ k.second);
+    }
+  };
+  struct SetKeyHash {
+    size_t operator()(const std::vector<uint64_t>& k) const {
+      uint64_t h = 1469598103934665603ULL;
+      for (uint64_t w : k) h = (h ^ w) * 1099511628211ULL;
+      return static_cast<size_t>(h);
+    }
+  };
 
   antlr4::TokenStream* const m_tokens;
   const std::vector<RdSite>& m_sites;
   const size_t m_capacity;
   const size_t m_words;
   std::vector<uint64_t> m_setWords;
-  std::unordered_map<uint64_t, int64_t> m_memo;
+  std::unordered_map<std::pair<uint64_t, uint64_t>, int64_t, MemoKeyHash>
+      m_memo;
+  std::vector<uint64_t> m_dynWords;  // dynamic follow sets, m_words each
+  std::unordered_map<std::vector<uint64_t>, uint32_t, SetKeyHash> m_dynIds;
+  std::unordered_map<uint64_t, uint32_t> m_callFollow;  // (site, caller)
   std::vector<std::unique_ptr<antlr4::tree::ParseTree>> m_arena;
   uintptr_t m_stackLow = 0;  // lowest usable stack address
   size_t m_stackBudgetOverride = 0;

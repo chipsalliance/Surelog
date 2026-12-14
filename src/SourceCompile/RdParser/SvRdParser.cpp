@@ -3396,38 +3396,28 @@ SV3_1aParser::Top_level_ruleContext* SvRdParser::parse() {
 }
 
 int SvRdParser::resolve(const int* cand, int nc, const AltFn* fns, int nalts,
-                   uint32_t afterSet, bool afterEnd, uint32_t ruleFollow) {
+                   uint32_t afterSet, bool afterEnd) {
   if (nc == 0) return 0;
   if (nc == 1) return cand[0];
-  // The candidate that parses, can be followed by the next token, and
-  // gets furthest; the first one on a tie.  The exit consumes nothing.
-  int best = 0;
-  size_t bestEnd = 0;
+  // The first candidate that parses and can be followed by the next
+  // token (on the real invocation stack): ANTLR resolves an ambiguity to
+  // the minimum alternative.  The exit, last, consumes nothing; its
+  // follow was checked.
   for (int k = 0; k < nc; ++k) {
     const int alt = cand[k];
-    if (alt > nalts) {  // the exit: its follow was checked
-      if (best == 0) best = alt;
-      continue;
-    }
+    if (alt > nalts) return alt;
     const size_t mark = m_pos;
     const bool build = m_build;
     m_build = false;
-    ++m_specDepth;
     ++m_speculations;
-    bool ok = (this->*fns[alt - 1])(nullptr);
-    --m_specDepth;
+    const bool ok = (this->*fns[alt - 1])(nullptr);
     m_build = build;
     const size_t end = m_pos;
     m_pos = mark;
     if (m_abort) return 0;
-    if (!ok || !followOk(typeAt(end), afterSet, afterEnd, ruleFollow))
-      continue;
-    if (best == 0 || end > bestEnd) {
-      best = alt;
-      bestEnd = end;
-    }
+    if (ok && followOk(typeAt(end), afterSet, afterEnd)) return alt;
   }
-  return best;
+  return 0;
 }
 
 bool SvRdParser::b_top_level_rule(antlr4::ParserRuleContext*& c, antlr4::ParserRuleContext* p, uint32_t site) {
@@ -38635,9 +38625,9 @@ int SvRdParser::d7() {
   int cand[2];
   int nc = 0;
   if (inSet(22, la)) cand[nc++] = 1;
-  if (followOk(la, 21, true, 1)) cand[nc++] = 2;
+  if (followOk(la, 21, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a14};
-  return resolve(cand, nc, kAlts, 1, 21, true, 1);
+  return resolve(cand, nc, kAlts, 1, 21, true);
 }
 
 int SvRdParser::d8() {
@@ -38659,7 +38649,7 @@ int SvRdParser::d10() {
   if (inSet(24, la)) cand[nc++] = 1;
   if (inSet(26, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a24, &SvRdParser::a25};
-  return resolve(cand, nc, kAlts, 2, 4, true, 0);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d11() {
@@ -38676,7 +38666,7 @@ int SvRdParser::d11() {
   if (inSet(7, la)) cand[nc++] = 8;
   if (inSet(33, la)) cand[nc++] = 9;
   static constexpr AltFn kAlts[] = {&SvRdParser::a16, &SvRdParser::a17, &SvRdParser::a18, &SvRdParser::a19, &SvRdParser::a20, &SvRdParser::a21, &SvRdParser::a22, &SvRdParser::a26, &SvRdParser::a27};
-  return resolve(cand, nc, kAlts, 9, 4, true, 0);
+  return resolve(cand, nc, kAlts, 9, 4, true);
 }
 
 int SvRdParser::d12() {
@@ -38738,9 +38728,9 @@ int SvRdParser::d21() {
   int cand[2];
   int nc = 0;
   if (inSet(22, la)) cand[nc++] = 1;
-  if (followOk(la, 48, false, 36)) cand[nc++] = 2;
+  if (followOk(la, 48, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a38};
-  return resolve(cand, nc, kAlts, 1, 48, false, 36);
+  return resolve(cand, nc, kAlts, 1, 48, false);
 }
 
 int SvRdParser::d22() {
@@ -38760,9 +38750,9 @@ int SvRdParser::d24() {
   int cand[2];
   int nc = 0;
   if (inSet(22, la)) cand[nc++] = 1;
-  if (followOk(la, 52, false, 36)) cand[nc++] = 2;
+  if (followOk(la, 52, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a42};
-  return resolve(cand, nc, kAlts, 1, 52, false, 36);
+  return resolve(cand, nc, kAlts, 1, 52, false);
 }
 
 int SvRdParser::d25() {
@@ -38794,9 +38784,9 @@ int SvRdParser::d29() {
   int cand[2];
   int nc = 0;
   if (inSet(22, la)) cand[nc++] = 1;
-  if (followOk(la, 48, false, 36)) cand[nc++] = 2;
+  if (followOk(la, 48, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a48};
-  return resolve(cand, nc, kAlts, 1, 48, false, 36);
+  return resolve(cand, nc, kAlts, 1, 48, false);
 }
 
 int SvRdParser::d30() {
@@ -38821,7 +38811,7 @@ int SvRdParser::d32() {
   if (inSet(54, la)) cand[nc++] = 4;
   if (inSet(54, la)) cand[nc++] = 5;
   static constexpr AltFn kAlts[] = {&SvRdParser::a37, &SvRdParser::a41, &SvRdParser::a45, &SvRdParser::a51, &SvRdParser::a52};
-  return resolve(cand, nc, kAlts, 5, 4, true, 36);
+  return resolve(cand, nc, kAlts, 5, 4, true);
 }
 
 int SvRdParser::d33() {
@@ -38890,9 +38880,9 @@ int SvRdParser::d43() {
   int cand[2];
   int nc = 0;
   if (inSet(22, la)) cand[nc++] = 1;
-  if (followOk(la, 61, false, 59)) cand[nc++] = 2;
+  if (followOk(la, 61, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a65};
-  return resolve(cand, nc, kAlts, 1, 61, false, 59);
+  return resolve(cand, nc, kAlts, 1, 61, false);
 }
 
 int SvRdParser::d44() {
@@ -38912,9 +38902,9 @@ int SvRdParser::d46() {
   int cand[2];
   int nc = 0;
   if (inSet(22, la)) cand[nc++] = 1;
-  if (followOk(la, 64, false, 59)) cand[nc++] = 2;
+  if (followOk(la, 64, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a69};
-  return resolve(cand, nc, kAlts, 1, 64, false, 59);
+  return resolve(cand, nc, kAlts, 1, 64, false);
 }
 
 int SvRdParser::d47() {
@@ -38940,9 +38930,9 @@ int SvRdParser::d50() {
   int cand[2];
   int nc = 0;
   if (inSet(22, la)) cand[nc++] = 1;
-  if (followOk(la, 61, false, 59)) cand[nc++] = 2;
+  if (followOk(la, 61, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a74};
-  return resolve(cand, nc, kAlts, 1, 61, false, 59);
+  return resolve(cand, nc, kAlts, 1, 61, false);
 }
 
 int SvRdParser::d51() {
@@ -38967,7 +38957,7 @@ int SvRdParser::d53() {
   if (inSet(54, la)) cand[nc++] = 4;
   if (inSet(54, la)) cand[nc++] = 5;
   static constexpr AltFn kAlts[] = {&SvRdParser::a64, &SvRdParser::a68, &SvRdParser::a72, &SvRdParser::a77, &SvRdParser::a78};
-  return resolve(cand, nc, kAlts, 5, 4, true, 59);
+  return resolve(cand, nc, kAlts, 5, 4, true);
 }
 
 int SvRdParser::d54() {
@@ -39053,9 +39043,9 @@ int SvRdParser::d67() {
   int cand[2];
   int nc = 0;
   if (inSet(22, la)) cand[nc++] = 1;
-  if (followOk(la, 76, false, 77)) cand[nc++] = 2;
+  if (followOk(la, 76, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a93};
-  return resolve(cand, nc, kAlts, 1, 76, false, 77);
+  return resolve(cand, nc, kAlts, 1, 76, false);
 }
 
 int SvRdParser::d68() {
@@ -39075,9 +39065,9 @@ int SvRdParser::d70() {
   int cand[2];
   int nc = 0;
   if (inSet(22, la)) cand[nc++] = 1;
-  if (followOk(la, 80, false, 77)) cand[nc++] = 2;
+  if (followOk(la, 80, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a97};
-  return resolve(cand, nc, kAlts, 1, 80, false, 77);
+  return resolve(cand, nc, kAlts, 1, 80, false);
 }
 
 int SvRdParser::d71() {
@@ -39103,9 +39093,9 @@ int SvRdParser::d74() {
   int cand[2];
   int nc = 0;
   if (inSet(22, la)) cand[nc++] = 1;
-  if (followOk(la, 76, false, 77)) cand[nc++] = 2;
+  if (followOk(la, 76, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a102};
-  return resolve(cand, nc, kAlts, 1, 76, false, 77);
+  return resolve(cand, nc, kAlts, 1, 76, false);
 }
 
 int SvRdParser::d75() {
@@ -39130,7 +39120,7 @@ int SvRdParser::d77() {
   if (inSet(54, la)) cand[nc++] = 4;
   if (inSet(54, la)) cand[nc++] = 5;
   static constexpr AltFn kAlts[] = {&SvRdParser::a92, &SvRdParser::a96, &SvRdParser::a100, &SvRdParser::a105, &SvRdParser::a106};
-  return resolve(cand, nc, kAlts, 5, 4, true, 77);
+  return resolve(cand, nc, kAlts, 5, 4, true);
 }
 
 int SvRdParser::d78() {
@@ -39250,9 +39240,9 @@ int SvRdParser::d96() {
   int cand[2];
   int nc = 0;
   if (inSet(22, la)) cand[nc++] = 1;
-  if (followOk(la, 105, false, 0)) cand[nc++] = 2;
+  if (followOk(la, 105, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a129};
-  return resolve(cand, nc, kAlts, 1, 105, false, 0);
+  return resolve(cand, nc, kAlts, 1, 105, false);
 }
 
 int SvRdParser::d97() {
@@ -39283,7 +39273,7 @@ int SvRdParser::d100() {
   if (inSet(108, la)) cand[nc++] = 4;
   if (inSet(109, la)) cand[nc++] = 5;
   static constexpr AltFn kAlts[] = {&SvRdParser::a133, &SvRdParser::a134, &SvRdParser::a135, &SvRdParser::a136, &SvRdParser::a137};
-  return resolve(cand, nc, kAlts, 5, 4, true, 107);
+  return resolve(cand, nc, kAlts, 5, 4, true);
 }
 
 int SvRdParser::d101() {
@@ -39306,7 +39296,7 @@ int SvRdParser::d103() {
   if (inSet(44, la)) cand[nc++] = 2;
   if (inSet(44, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a138, &SvRdParser::a140, &SvRdParser::a142};
-  return resolve(cand, nc, kAlts, 3, 4, true, 111);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d104() {
@@ -39318,7 +39308,7 @@ int SvRdParser::d104() {
   if (inSet(112, la)) cand[nc++] = 3;
   if (inSet(113, la)) cand[nc++] = 4;
   static constexpr AltFn kAlts[] = {&SvRdParser::a143, &SvRdParser::a144, &SvRdParser::a145, &SvRdParser::a146};
-  return resolve(cand, nc, kAlts, 4, 4, true, 110);
+  return resolve(cand, nc, kAlts, 4, 4, true);
 }
 
 int SvRdParser::d105() {
@@ -39443,10 +39433,10 @@ int SvRdParser::d123() {
   const size_t la = LA(1);
   int cand[3];
   int nc = 0;
-  if (inSet(132, la) || followOk(la, 38, false, 110)) cand[nc++] = 1;
+  if (inSet(132, la) || followOk(la, 38, false)) cand[nc++] = 1;
   if (inSet(133, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a176, &SvRdParser::a177};
-  return resolve(cand, nc, kAlts, 2, 38, false, 110);
+  return resolve(cand, nc, kAlts, 2, 38, false);
 }
 
 int SvRdParser::d124() {
@@ -39466,9 +39456,9 @@ int SvRdParser::d126() {
   int cand[2];
   int nc = 0;
   if (inSet(137, la)) cand[nc++] = 1;
-  if (followOk(la, 38, false, 110)) cand[nc++] = 2;
+  if (followOk(la, 38, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a181};
-  return resolve(cand, nc, kAlts, 1, 38, false, 110);
+  return resolve(cand, nc, kAlts, 1, 38, false);
 }
 
 int SvRdParser::d127() {
@@ -39487,10 +39477,10 @@ int SvRdParser::d129() {
   const size_t la = LA(1);
   int cand[3];
   int nc = 0;
-  if (inSet(132, la) || followOk(la, 17, false, 110)) cand[nc++] = 1;
+  if (inSet(132, la) || followOk(la, 17, false)) cand[nc++] = 1;
   if (inSet(137, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a185, &SvRdParser::a186};
-  return resolve(cand, nc, kAlts, 2, 17, false, 110);
+  return resolve(cand, nc, kAlts, 2, 17, false);
 }
 
 int SvRdParser::d130() {
@@ -39507,7 +39497,7 @@ int SvRdParser::d131() {
   if (inSet(137, la)) cand[nc++] = 2;
   if (inSet(142, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a175, &SvRdParser::a180, &SvRdParser::a184};
-  return resolve(cand, nc, kAlts, 3, 4, true, 110);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d132() {
@@ -39535,7 +39525,7 @@ int SvRdParser::d135() {
   if (inSet(47, la)) cand[nc++] = 1;
   if (inSet(47, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a188, &SvRdParser::a191};
-  return resolve(cand, nc, kAlts, 2, 4, true, 143);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d136() {
@@ -39556,7 +39546,7 @@ int SvRdParser::d136() {
   if (inSet(153, la)) cand[nc++] = 12;
   if (inSet(153, la)) cand[nc++] = 13;
   static constexpr AltFn kAlts[] = {&SvRdParser::a193, &SvRdParser::a194, &SvRdParser::a195, &SvRdParser::a196, &SvRdParser::a197, &SvRdParser::a198, &SvRdParser::a199, &SvRdParser::a200, &SvRdParser::a201, &SvRdParser::a202, &SvRdParser::a203, &SvRdParser::a204, &SvRdParser::a205};
-  return resolve(cand, nc, kAlts, 13, 4, true, 143);
+  return resolve(cand, nc, kAlts, 13, 4, true);
 }
 
 int SvRdParser::d137() {
@@ -39566,7 +39556,7 @@ int SvRdParser::d137() {
   if (inSet(116, la)) cand[nc++] = 1;
   if (inSet(53, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a206, &SvRdParser::a207};
-  return resolve(cand, nc, kAlts, 2, 4, true, 48);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d138() {
@@ -39585,7 +39575,7 @@ int SvRdParser::d139() {
   if (inSet(38, la)) cand[nc++] = 4;
   if (inSet(158, la)) cand[nc++] = 5;
   static constexpr AltFn kAlts[] = {&SvRdParser::a209, &SvRdParser::a210, &SvRdParser::a211, &SvRdParser::a212, &SvRdParser::a213};
-  return resolve(cand, nc, kAlts, 5, 4, true, 143);
+  return resolve(cand, nc, kAlts, 5, 4, true);
 }
 
 int SvRdParser::d140() {
@@ -39598,7 +39588,7 @@ int SvRdParser::d140() {
   if (inSet(162, la)) cand[nc++] = 4;
   if (inSet(162, la)) cand[nc++] = 5;
   static constexpr AltFn kAlts[] = {&SvRdParser::a214, &SvRdParser::a215, &SvRdParser::a216, &SvRdParser::a217, &SvRdParser::a218};
-  return resolve(cand, nc, kAlts, 5, 4, true, 143);
+  return resolve(cand, nc, kAlts, 5, 4, true);
 }
 
 int SvRdParser::d141() {
@@ -39622,7 +39612,7 @@ int SvRdParser::d142() {
   if (inSet(32, la)) cand[nc++] = 9;
   if (inSet(167, la)) cand[nc++] = 10;
   static constexpr AltFn kAlts[] = {&SvRdParser::a219, &SvRdParser::a220, &SvRdParser::a221, &SvRdParser::a222, &SvRdParser::a224, &SvRdParser::a225, &SvRdParser::a226, &SvRdParser::a227, &SvRdParser::a228, &SvRdParser::a229};
-  return resolve(cand, nc, kAlts, 10, 4, true, 48);
+  return resolve(cand, nc, kAlts, 10, 4, true);
 }
 
 int SvRdParser::d143() {
@@ -39644,7 +39634,7 @@ int SvRdParser::d145() {
   if (inSet(60, la)) cand[nc++] = 1;
   if (inSet(38, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a230, &SvRdParser::a231};
-  return resolve(cand, nc, kAlts, 2, 168, false, 172);
+  return resolve(cand, nc, kAlts, 2, 168, false);
 }
 
 int SvRdParser::d146() {
@@ -39654,7 +39644,7 @@ int SvRdParser::d146() {
   if (inSet(38, la)) cand[nc++] = 1;
   if (inSet(168, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a234, &SvRdParser::a235};
-  return resolve(cand, nc, kAlts, 2, 4, true, 172);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d147() {
@@ -39684,7 +39674,7 @@ int SvRdParser::d150() {
   if (inSet(54, la)) cand[nc++] = 1;
   if (inSet(54, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a241, &SvRdParser::a242};
-  return resolve(cand, nc, kAlts, 2, 4, true, 143);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d151() {
@@ -39694,7 +39684,7 @@ int SvRdParser::d151() {
   if (inSet(116, la)) cand[nc++] = 1;
   if (inSet(65, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a243, &SvRdParser::a244};
-  return resolve(cand, nc, kAlts, 2, 4, true, 61);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d152() {
@@ -39715,7 +39705,7 @@ int SvRdParser::d153() {
   if (inSet(22, la)) cand[nc++] = 6;
   if (inSet(32, la)) cand[nc++] = 7;
   static constexpr AltFn kAlts[] = {&SvRdParser::a245, &SvRdParser::a246, &SvRdParser::a248, &SvRdParser::a249, &SvRdParser::a250, &SvRdParser::a251, &SvRdParser::a252};
-  return resolve(cand, nc, kAlts, 7, 4, true, 61);
+  return resolve(cand, nc, kAlts, 7, 4, true);
 }
 
 int SvRdParser::d154() {
@@ -39725,7 +39715,7 @@ int SvRdParser::d154() {
   if (inSet(116, la)) cand[nc++] = 1;
   if (inSet(81, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a253, &SvRdParser::a254};
-  return resolve(cand, nc, kAlts, 2, 4, true, 76);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d155() {
@@ -39745,7 +39735,7 @@ int SvRdParser::d156() {
   if (inSet(149, la)) cand[nc++] = 5;
   if (inSet(145, la)) cand[nc++] = 6;
   static constexpr AltFn kAlts[] = {&SvRdParser::a257, &SvRdParser::a258, &SvRdParser::a259, &SvRdParser::a260, &SvRdParser::a261, &SvRdParser::a262};
-  return resolve(cand, nc, kAlts, 6, 4, true, 76);
+  return resolve(cand, nc, kAlts, 6, 4, true);
 }
 
 int SvRdParser::d157() {
@@ -39809,7 +39799,7 @@ int SvRdParser::d164() {
   if (inSet(146, la)) cand[nc++] = 6;
   if (inSet(179, la)) cand[nc++] = 7;
   static constexpr AltFn kAlts[] = {&SvRdParser::a276, &SvRdParser::a277, &SvRdParser::a278, &SvRdParser::a279, &SvRdParser::a280, &SvRdParser::a281, &SvRdParser::a282};
-  return resolve(cand, nc, kAlts, 7, 4, true, 74);
+  return resolve(cand, nc, kAlts, 7, 4, true);
 }
 
 int SvRdParser::d165() {
@@ -39835,7 +39825,7 @@ int SvRdParser::d166() {
   if (inSet(8, la)) cand[nc++] = 11;
   if (inSet(32, la)) cand[nc++] = 12;
   static constexpr AltFn kAlts[] = {&SvRdParser::a283, &SvRdParser::a285, &SvRdParser::a286, &SvRdParser::a287, &SvRdParser::a288, &SvRdParser::a289, &SvRdParser::a290, &SvRdParser::a291, &SvRdParser::a292, &SvRdParser::a293, &SvRdParser::a294, &SvRdParser::a295};
-  return resolve(cand, nc, kAlts, 12, 4, true, 143);
+  return resolve(cand, nc, kAlts, 12, 4, true);
 }
 
 int SvRdParser::d167() {
@@ -39864,7 +39854,7 @@ int SvRdParser::d169() {
   if (inSet(195, la)) cand[nc++] = 5;
   if (inSet(189, la)) cand[nc++] = 6;
   static constexpr AltFn kAlts[] = {&SvRdParser::a302, &SvRdParser::a303, &SvRdParser::a304, &SvRdParser::a305, &SvRdParser::a306, &SvRdParser::a307};
-  return resolve(cand, nc, kAlts, 6, 4, true, 91);
+  return resolve(cand, nc, kAlts, 6, 4, true);
 }
 
 int SvRdParser::d170() {
@@ -39882,9 +39872,9 @@ int SvRdParser::d171() {
   int cand[2];
   int nc = 0;
   if (inSet(196, la)) cand[nc++] = 1;
-  if (followOk(la, 192, false, 91)) cand[nc++] = 2;
+  if (followOk(la, 192, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a313};
-  return resolve(cand, nc, kAlts, 1, 192, false, 91);
+  return resolve(cand, nc, kAlts, 1, 192, false);
 }
 
 int SvRdParser::d172() {
@@ -39892,9 +39882,9 @@ int SvRdParser::d172() {
   int cand[2];
   int nc = 0;
   if (inSet(197, la)) cand[nc++] = 1;
-  if (followOk(la, 184, false, 91)) cand[nc++] = 2;
+  if (followOk(la, 184, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a314};
-  return resolve(cand, nc, kAlts, 1, 192, false, 91);
+  return resolve(cand, nc, kAlts, 1, 192, false);
 }
 
 int SvRdParser::d173() {
@@ -39916,7 +39906,7 @@ int SvRdParser::d175() {
   if (inSet(192, la)) cand[nc++] = 1;
   if (inSet(196, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a312, &SvRdParser::a315};
-  return resolve(cand, nc, kAlts, 2, 4, true, 91);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d176() {
@@ -39933,7 +39923,7 @@ int SvRdParser::d177() {
   if (inSet(186, la)) cand[nc++] = 2;
   if (inSet(186, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a320, &SvRdParser::a321, &SvRdParser::a322};
-  return resolve(cand, nc, kAlts, 3, 4, true, 91);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d178() {
@@ -39955,7 +39945,7 @@ int SvRdParser::d180() {
   if (inSet(202, la)) cand[nc++] = 1;
   if (inSet(186, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a327, &SvRdParser::a328};
-  return resolve(cand, nc, kAlts, 2, 4, true, 91);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d181() {
@@ -39977,9 +39967,9 @@ int SvRdParser::d183() {
   int cand[2];
   int nc = 0;
   if (inSet(43, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 91)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a329};
-  return resolve(cand, nc, kAlts, 1, 4, true, 91);
+  return resolve(cand, nc, kAlts, 1, 4, true);
 }
 
 int SvRdParser::d184() {
@@ -39989,7 +39979,7 @@ int SvRdParser::d184() {
   if (inSet(194, la)) cand[nc++] = 1;
   if (inSet(207, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a331, &SvRdParser::a332};
-  return resolve(cand, nc, kAlts, 2, 4, true, 91);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d185() {
@@ -40045,9 +40035,9 @@ int SvRdParser::d192() {
   int cand[2];
   int nc = 0;
   if (inSet(217, la)) cand[nc++] = 1;
-  if (followOk(la, 216, false, 83)) cand[nc++] = 2;
+  if (followOk(la, 216, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a346};
-  return resolve(cand, nc, kAlts, 1, 215, false, 83);
+  return resolve(cand, nc, kAlts, 1, 215, false);
 }
 
 int SvRdParser::d193() {
@@ -40061,9 +40051,9 @@ int SvRdParser::d194() {
   int cand[2];
   int nc = 0;
   if (inSet(218, la)) cand[nc++] = 1;
-  if (followOk(la, 216, false, 83)) cand[nc++] = 2;
+  if (followOk(la, 216, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a347};
-  return resolve(cand, nc, kAlts, 1, 216, false, 83);
+  return resolve(cand, nc, kAlts, 1, 216, false);
 }
 
 int SvRdParser::d195() {
@@ -40109,9 +40099,9 @@ int SvRdParser::d201() {
   int nc = 0;
   if (inSet(230, la)) cand[nc++] = 1;
   if (inSet(168, la)) cand[nc++] = 2;
-  if (followOk(la, 60, false, 229)) cand[nc++] = 3;
+  if (followOk(la, 60, false)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a356, &SvRdParser::a357};
-  return resolve(cand, nc, kAlts, 2, 60, false, 229);
+  return resolve(cand, nc, kAlts, 2, 60, false);
 }
 
 int SvRdParser::d202() {
@@ -40131,9 +40121,9 @@ int SvRdParser::d204() {
   int cand[2];
   int nc = 0;
   if (inSet(126, la)) cand[nc++] = 1;
-  if (followOk(la, 126, true, 229)) cand[nc++] = 2;
+  if (followOk(la, 126, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a359};
-  return resolve(cand, nc, kAlts, 1, 126, true, 229);
+  return resolve(cand, nc, kAlts, 1, 126, true);
 }
 
 int SvRdParser::d205() {
@@ -40147,9 +40137,9 @@ int SvRdParser::d206() {
   int cand[2];
   int nc = 0;
   if (inSet(236, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 233)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a366};
-  return resolve(cand, nc, kAlts, 1, 4, true, 233);
+  return resolve(cand, nc, kAlts, 1, 4, true);
 }
 
 int SvRdParser::d207() {
@@ -40163,7 +40153,7 @@ int SvRdParser::d207() {
   if (inSet(240, la)) cand[nc++] = 5;
   if (inSet(241, la)) cand[nc++] = 6;
   static constexpr AltFn kAlts[] = {&SvRdParser::a361, &SvRdParser::a363, &SvRdParser::a364, &SvRdParser::a365, &SvRdParser::a367, &SvRdParser::a368};
-  return resolve(cand, nc, kAlts, 6, 4, true, 233);
+  return resolve(cand, nc, kAlts, 6, 4, true);
 }
 
 int SvRdParser::d208() {
@@ -40179,7 +40169,7 @@ int SvRdParser::d209() {
   if (inSet(227, la)) cand[nc++] = 1;
   if (inSet(125, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a369, &SvRdParser::a370};
-  return resolve(cand, nc, kAlts, 2, 4, true, 233);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d210() {
@@ -40225,9 +40215,9 @@ int SvRdParser::d216() {
   int cand[2];
   int nc = 0;
   if (inSet(12, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 213)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a380};
-  return resolve(cand, nc, kAlts, 1, 12, true, 213);
+  return resolve(cand, nc, kAlts, 1, 12, true);
 }
 
 int SvRdParser::d217() {
@@ -40240,7 +40230,7 @@ int SvRdParser::d217() {
   if (inSet(246, la)) cand[nc++] = 4;
   if (inSet(22, la)) cand[nc++] = 5;
   static constexpr AltFn kAlts[] = {&SvRdParser::a381, &SvRdParser::a382, &SvRdParser::a383, &SvRdParser::a384, &SvRdParser::a385};
-  return resolve(cand, nc, kAlts, 5, 4, true, 245);
+  return resolve(cand, nc, kAlts, 5, 4, true);
 }
 
 int SvRdParser::d218() {
@@ -40264,7 +40254,7 @@ int SvRdParser::d218() {
   if (inSet(188, la)) cand[nc++] = 15;
   if (inSet(8, la)) cand[nc++] = 16;
   static constexpr AltFn kAlts[] = {&SvRdParser::a386, &SvRdParser::a387, &SvRdParser::a388, &SvRdParser::a389, &SvRdParser::a390, &SvRdParser::a391, &SvRdParser::a392, &SvRdParser::a393, &SvRdParser::a394, &SvRdParser::a395, &SvRdParser::a396, &SvRdParser::a397, &SvRdParser::a398, &SvRdParser::a399, &SvRdParser::a400, &SvRdParser::a401};
-  return resolve(cand, nc, kAlts, 16, 4, true, 70);
+  return resolve(cand, nc, kAlts, 16, 4, true);
 }
 
 int SvRdParser::d219() {
@@ -40285,27 +40275,27 @@ int SvRdParser::d220() {
   if (inSet(8, la)) cand[nc++] = 6;
   if (inSet(32, la)) cand[nc++] = 7;
   static constexpr AltFn kAlts[] = {&SvRdParser::a403, &SvRdParser::a404, &SvRdParser::a405, &SvRdParser::a406, &SvRdParser::a407, &SvRdParser::a408, &SvRdParser::a409};
-  return resolve(cand, nc, kAlts, 7, 4, true, 249);
+  return resolve(cand, nc, kAlts, 7, 4, true);
 }
 
 int SvRdParser::d221() {
   const size_t la = LA(1);
   int cand[3];
   int nc = 0;
-  if (inSet(251, la) || followOk(la, 38, false, 213)) cand[nc++] = 1;
+  if (inSet(251, la) || followOk(la, 38, false)) cand[nc++] = 1;
   if (inSet(113, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a410, &SvRdParser::a411};
-  return resolve(cand, nc, kAlts, 2, 38, false, 213);
+  return resolve(cand, nc, kAlts, 2, 38, false);
 }
 
 int SvRdParser::d222() {
   const size_t la = LA(1);
   int cand[3];
   int nc = 0;
-  if (inSet(251, la) || followOk(la, 38, false, 213)) cand[nc++] = 1;
+  if (inSet(251, la) || followOk(la, 38, false)) cand[nc++] = 1;
   if (inSet(113, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a412, &SvRdParser::a413};
-  return resolve(cand, nc, kAlts, 2, 38, false, 213);
+  return resolve(cand, nc, kAlts, 2, 38, false);
 }
 
 int SvRdParser::d223() {
@@ -40319,9 +40309,9 @@ int SvRdParser::d224() {
   int cand[2];
   int nc = 0;
   if (inSet(131, la)) cand[nc++] = 1;
-  if (followOk(la, 38, false, 8)) cand[nc++] = 2;
+  if (followOk(la, 38, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a417};
-  return resolve(cand, nc, kAlts, 1, 38, false, 8);
+  return resolve(cand, nc, kAlts, 1, 38, false);
 }
 
 int SvRdParser::d225() {
@@ -40331,7 +40321,7 @@ int SvRdParser::d225() {
   if (inSet(128, la)) cand[nc++] = 1;
   if (inSet(131, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a415, &SvRdParser::a416};
-  return resolve(cand, nc, kAlts, 2, 4, true, 8);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d226() {
@@ -40339,9 +40329,9 @@ int SvRdParser::d226() {
   int cand[2];
   int nc = 0;
   if (inSet(131, la)) cand[nc++] = 1;
-  if (followOk(la, 38, false, 8)) cand[nc++] = 2;
+  if (followOk(la, 38, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a420};
-  return resolve(cand, nc, kAlts, 1, 38, false, 8);
+  return resolve(cand, nc, kAlts, 1, 38, false);
 }
 
 int SvRdParser::d227() {
@@ -40351,7 +40341,7 @@ int SvRdParser::d227() {
   if (inSet(128, la)) cand[nc++] = 1;
   if (inSet(131, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a418, &SvRdParser::a419};
-  return resolve(cand, nc, kAlts, 2, 4, true, 8);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d228() {
@@ -40361,7 +40351,7 @@ int SvRdParser::d228() {
   if (inSet(60, la)) cand[nc++] = 1;
   if (inSet(60, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a421, &SvRdParser::a422};
-  return resolve(cand, nc, kAlts, 2, 4, true, 8);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d229() {
@@ -40420,11 +40410,11 @@ int SvRdParser::d237() {
   const size_t la = LA(1);
   int cand[4];
   int nc = 0;
-  if (inSet(251, la) || followOk(la, 38, false, 255)) cand[nc++] = 1;
+  if (inSet(251, la) || followOk(la, 38, false)) cand[nc++] = 1;
   if (inSet(263, la)) cand[nc++] = 2;
   if (inSet(136, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a432, &SvRdParser::a433, &SvRdParser::a435};
-  return resolve(cand, nc, kAlts, 3, 38, false, 255);
+  return resolve(cand, nc, kAlts, 3, 38, false);
 }
 
 int SvRdParser::d238() {
@@ -40480,7 +40470,7 @@ int SvRdParser::d245() {
   if (inSet(246, la)) cand[nc++] = 1;
   if (inSet(246, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a446, &SvRdParser::a447};
-  return resolve(cand, nc, kAlts, 2, 4, true, 245);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d246() {
@@ -40572,7 +40562,7 @@ int SvRdParser::d258() {
   if (inSet(38, la)) cand[nc++] = 2;
   if (inSet(282, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a462, &SvRdParser::a466, &SvRdParser::a467};
-  return resolve(cand, nc, kAlts, 3, 8, false, 255);
+  return resolve(cand, nc, kAlts, 3, 8, false);
 }
 
 int SvRdParser::d259() {
@@ -40581,9 +40571,9 @@ int SvRdParser::d259() {
   int nc = 0;
   if (inSet(168, la)) cand[nc++] = 1;
   if (inSet(168, la)) cand[nc++] = 2;
-  if (followOk(la, 38, false, 255)) cand[nc++] = 3;
+  if (followOk(la, 38, false)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a475, &SvRdParser::a476};
-  return resolve(cand, nc, kAlts, 2, 38, false, 255);
+  return resolve(cand, nc, kAlts, 2, 38, false);
 }
 
 int SvRdParser::d260() {
@@ -40598,9 +40588,9 @@ int SvRdParser::d261() {
   int nc = 0;
   if (inSet(168, la)) cand[nc++] = 1;
   if (inSet(168, la)) cand[nc++] = 2;
-  if (followOk(la, 38, false, 255)) cand[nc++] = 3;
+  if (followOk(la, 38, false)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a478, &SvRdParser::a479};
-  return resolve(cand, nc, kAlts, 2, 38, false, 255);
+  return resolve(cand, nc, kAlts, 2, 38, false);
 }
 
 int SvRdParser::d262() {
@@ -40610,7 +40600,7 @@ int SvRdParser::d262() {
   if (inSet(112, la)) cand[nc++] = 1;
   if (inSet(168, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a473, &SvRdParser::a477};
-  return resolve(cand, nc, kAlts, 2, 8, false, 255);
+  return resolve(cand, nc, kAlts, 2, 8, false);
 }
 
 int SvRdParser::d263() {
@@ -40626,9 +40616,9 @@ int SvRdParser::d264() {
   int nc = 0;
   if (inSet(168, la)) cand[nc++] = 1;
   if (inSet(168, la)) cand[nc++] = 2;
-  if (followOk(la, 38, false, 287)) cand[nc++] = 3;
+  if (followOk(la, 38, false)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a485, &SvRdParser::a486};
-  return resolve(cand, nc, kAlts, 2, 38, false, 287);
+  return resolve(cand, nc, kAlts, 2, 38, false);
 }
 
 int SvRdParser::d265() {
@@ -40650,7 +40640,7 @@ int SvRdParser::d266() {
   if (inSet(196, la)) cand[nc++] = 7;
   if (inSet(153, la)) cand[nc++] = 8;
   static constexpr AltFn kAlts[] = {&SvRdParser::a482, &SvRdParser::a483, &SvRdParser::a484, &SvRdParser::a488, &SvRdParser::a489, &SvRdParser::a490, &SvRdParser::a491, &SvRdParser::a492};
-  return resolve(cand, nc, kAlts, 8, 4, true, 287);
+  return resolve(cand, nc, kAlts, 8, 4, true);
 }
 
 int SvRdParser::d267() {
@@ -40724,9 +40714,9 @@ int SvRdParser::d278() {
   int cand[2];
   int nc = 0;
   if (inSet(94, la)) cand[nc++] = 1;
-  if (followOk(la, 17, true, 292)) cand[nc++] = 2;
+  if (followOk(la, 17, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a512};
-  return resolve(cand, nc, kAlts, 1, 17, true, 292);
+  return resolve(cand, nc, kAlts, 1, 17, true);
 }
 
 int SvRdParser::d279() {
@@ -40734,9 +40724,9 @@ int SvRdParser::d279() {
   int cand[2];
   int nc = 0;
   if (inSet(17, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 292)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a513};
-  return resolve(cand, nc, kAlts, 1, 4, true, 292);
+  return resolve(cand, nc, kAlts, 1, 4, true);
 }
 
 int SvRdParser::d280() {
@@ -40745,9 +40735,9 @@ int SvRdParser::d280() {
   int nc = 0;
   if (inSet(168, la)) cand[nc++] = 1;
   if (inSet(168, la)) cand[nc++] = 2;
-  if (followOk(la, 38, false, 292)) cand[nc++] = 3;
+  if (followOk(la, 38, false)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a515, &SvRdParser::a516};
-  return resolve(cand, nc, kAlts, 2, 38, false, 292);
+  return resolve(cand, nc, kAlts, 2, 38, false);
 }
 
 int SvRdParser::d281() {
@@ -40767,9 +40757,9 @@ int SvRdParser::d283() {
   int cand[2];
   int nc = 0;
   if (inSet(94, la)) cand[nc++] = 1;
-  if (followOk(la, 264, true, 292)) cand[nc++] = 2;
+  if (followOk(la, 264, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a520};
-  return resolve(cand, nc, kAlts, 1, 264, true, 292);
+  return resolve(cand, nc, kAlts, 1, 264, true);
 }
 
 int SvRdParser::d284() {
@@ -40777,9 +40767,9 @@ int SvRdParser::d284() {
   int cand[2];
   int nc = 0;
   if (inSet(94, la)) cand[nc++] = 1;
-  if (followOk(la, 264, true, 292)) cand[nc++] = 2;
+  if (followOk(la, 264, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a522};
-  return resolve(cand, nc, kAlts, 1, 264, true, 292);
+  return resolve(cand, nc, kAlts, 1, 264, true);
 }
 
 int SvRdParser::d285() {
@@ -40828,9 +40818,9 @@ int SvRdParser::d290() {
   int cand[3];
   int nc = 0;
   if (inSet(112, la)) cand[nc++] = 1;
-  if (inSet(291, la) || followOk(la, 4, true, 308)) cand[nc++] = 2;
+  if (inSet(291, la) || followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a525, &SvRdParser::a526};
-  return resolve(cand, nc, kAlts, 2, 4, true, 308);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d291() {
@@ -40923,9 +40913,9 @@ int SvRdParser::d304() {
   int cand[2];
   int nc = 0;
   if (inSet(264, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 309)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a548};
-  return resolve(cand, nc, kAlts, 1, 264, true, 309);
+  return resolve(cand, nc, kAlts, 1, 264, true);
 }
 
 int SvRdParser::d305() {
@@ -40989,11 +40979,11 @@ int SvRdParser::d311() {
   const size_t la = LA(1);
   int cand[4];
   int nc = 0;
-  if (inSet(344, la) || followOk(la, 4, true, 129)) cand[nc++] = 1;
+  if (inSet(344, la) || followOk(la, 4, true)) cand[nc++] = 1;
   if (inSet(38, la)) cand[nc++] = 2;
   if (inSet(276, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a576, &SvRdParser::a578, &SvRdParser::a579};
-  return resolve(cand, nc, kAlts, 3, 4, true, 129);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d312() {
@@ -41072,7 +41062,7 @@ int SvRdParser::d322() {
   if (inSet(140, la)) cand[nc++] = 1;
   if (inSet(112, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a599, &SvRdParser::a600};
-  return resolve(cand, nc, kAlts, 2, 69, false, 357);
+  return resolve(cand, nc, kAlts, 2, 69, false);
 }
 
 int SvRdParser::d323() {
@@ -41141,7 +41131,7 @@ int SvRdParser::d329() {
   if (inSet(43, la)) cand[nc++] = 3;
   if (inSet(43, la)) cand[nc++] = 4;
   static constexpr AltFn kAlts[] = {&SvRdParser::a601, &SvRdParser::a611, &SvRdParser::a622, &SvRdParser::a627};
-  return resolve(cand, nc, kAlts, 4, 4, true, 358);
+  return resolve(cand, nc, kAlts, 4, 4, true);
 }
 
 int SvRdParser::d330() {
@@ -41189,7 +41179,7 @@ int SvRdParser::d335() {
   if (inSet(272, la)) cand[nc++] = 1;
   if (inSet(44, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a643, &SvRdParser::a644};
-  return resolve(cand, nc, kAlts, 2, 4, true, 370);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d336() {
@@ -41205,7 +41195,7 @@ int SvRdParser::d337() {
   if (inSet(272, la)) cand[nc++] = 1;
   if (inSet(44, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a647, &SvRdParser::a648};
-  return resolve(cand, nc, kAlts, 2, 4, true, 371);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d338() {
@@ -41213,9 +41203,9 @@ int SvRdParser::d338() {
   int cand[2];
   int nc = 0;
   if ((la == SV3_1aParser::Simple_identifier && (isTimeUnit()))) cand[nc++] = 1;
-  if (followOk(la, 4, true, 372)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a651};
-  return resolve(cand, nc, kAlts, 1, 4, true, 372);
+  return resolve(cand, nc, kAlts, 1, 4, true);
 }
 
 int SvRdParser::d339() {
@@ -41223,9 +41213,9 @@ int SvRdParser::d339() {
   int cand[2];
   int nc = 0;
   if ((la == SV3_1aParser::Simple_identifier && (isTimeUnit()))) cand[nc++] = 1;
-  if (followOk(la, 4, true, 372)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a653};
-  return resolve(cand, nc, kAlts, 1, 4, true, 372);
+  return resolve(cand, nc, kAlts, 1, 4, true);
 }
 
 int SvRdParser::d340() {
@@ -41247,7 +41237,7 @@ int SvRdParser::d341() {
   if (inSet(378, la)) cand[nc++] = 5;
   if (inSet(379, la)) cand[nc++] = 6;
   static constexpr AltFn kAlts[] = {&SvRdParser::a655, &SvRdParser::a656, &SvRdParser::a657, &SvRdParser::a658, &SvRdParser::a659, &SvRdParser::a660};
-  return resolve(cand, nc, kAlts, 6, 4, true, 372);
+  return resolve(cand, nc, kAlts, 6, 4, true);
 }
 
 int SvRdParser::d342() {
@@ -41285,9 +41275,9 @@ int SvRdParser::d347() {
   int cand[2];
   int nc = 0;
   if (inSet(12, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 213)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a666};
-  return resolve(cand, nc, kAlts, 1, 12, true, 213);
+  return resolve(cand, nc, kAlts, 1, 12, true);
 }
 
 int SvRdParser::d348() {
@@ -41361,9 +41351,9 @@ int SvRdParser::d359() {
   int cand[2];
   int nc = 0;
   if (inSet(12, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 110)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a677};
-  return resolve(cand, nc, kAlts, 1, 12, true, 110);
+  return resolve(cand, nc, kAlts, 1, 12, true);
 }
 
 int SvRdParser::d360() {
@@ -41445,7 +41435,7 @@ int SvRdParser::d372() {
   if (inSet(38, la)) cand[nc++] = 1;
   if (inSet(60, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a691, &SvRdParser::a692};
-  return resolve(cand, nc, kAlts, 2, 135, false, 13);
+  return resolve(cand, nc, kAlts, 2, 135, false);
 }
 
 int SvRdParser::d373() {
@@ -41498,7 +41488,7 @@ int SvRdParser::d380() {
   if (inSet(384, la)) cand[nc++] = 1;
   if (inSet(384, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a699, &SvRdParser::a701};
-  return resolve(cand, nc, kAlts, 2, 4, true, 13);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d381() {
@@ -41538,9 +41528,9 @@ int SvRdParser::d386() {
   if (inSet(135, la)) cand[nc++] = 1;
   if (inSet(136, la)) cand[nc++] = 2;
   if (inSet(135, la)) cand[nc++] = 3;
-  if (inSet(138, la) || followOk(la, 4, true, 13)) cand[nc++] = 4;
+  if (inSet(138, la) || followOk(la, 4, true)) cand[nc++] = 4;
   static constexpr AltFn kAlts[] = {&SvRdParser::a703, &SvRdParser::a704, &SvRdParser::a707, &SvRdParser::a709};
-  return resolve(cand, nc, kAlts, 4, 4, true, 13);
+  return resolve(cand, nc, kAlts, 4, 4, true);
 }
 
 int SvRdParser::d387() {
@@ -41555,9 +41545,9 @@ int SvRdParser::d388() {
   int nc = 0;
   if (inSet(43, la)) cand[nc++] = 1;
   if (inSet(140, la)) cand[nc++] = 2;
-  if (followOk(la, 4, true, 13)) cand[nc++] = 3;
+  if (followOk(la, 4, true)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a713, &SvRdParser::a714};
-  return resolve(cand, nc, kAlts, 2, 4, true, 13);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d389() {
@@ -41574,7 +41564,7 @@ int SvRdParser::d390() {
   if (inSet(136, la)) cand[nc++] = 2;
   if (inSet(136, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a716, &SvRdParser::a717, &SvRdParser::a718};
-  return resolve(cand, nc, kAlts, 3, 4, true, 385);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d391() {
@@ -41584,7 +41574,7 @@ int SvRdParser::d391() {
   if (inSet(136, la)) cand[nc++] = 1;
   if (inSet(136, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a719, &SvRdParser::a720};
-  return resolve(cand, nc, kAlts, 2, 4, true, 386);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d392() {
@@ -41603,7 +41593,7 @@ int SvRdParser::d393() {
   if (inSet(139, la)) cand[nc++] = 3;
   if (inSet(136, la)) cand[nc++] = 4;
   static constexpr AltFn kAlts[] = {&SvRdParser::a723, &SvRdParser::a724, &SvRdParser::a725, &SvRdParser::a726};
-  return resolve(cand, nc, kAlts, 4, 4, true, 387);
+  return resolve(cand, nc, kAlts, 4, 4, true);
 }
 
 int SvRdParser::d394() {
@@ -41636,9 +41626,9 @@ int SvRdParser::d398() {
   int cand[3];
   int nc = 0;
   if (inSet(351, la)) cand[nc++] = 1;
-  if (inSet(291, la) || followOk(la, 4, true, 379)) cand[nc++] = 2;
+  if (inSet(291, la) || followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a730, &SvRdParser::a731};
-  return resolve(cand, nc, kAlts, 2, 4, true, 379);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d399() {
@@ -41653,9 +41643,9 @@ int SvRdParser::d400() {
   int nc = 0;
   if (inSet(60, la)) cand[nc++] = 1;
   if (inSet(168, la)) cand[nc++] = 2;
-  if (followOk(la, 38, false, 390)) cand[nc++] = 3;
+  if (followOk(la, 38, false)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a736, &SvRdParser::a737};
-  return resolve(cand, nc, kAlts, 2, 38, false, 390);
+  return resolve(cand, nc, kAlts, 2, 38, false);
 }
 
 int SvRdParser::d401() {
@@ -41663,9 +41653,9 @@ int SvRdParser::d401() {
   int cand[2];
   int nc = 0;
   if (inSet(392, la)) cand[nc++] = 1;
-  if (followOk(la, 216, false, 390)) cand[nc++] = 2;
+  if (followOk(la, 216, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a738};
-  return resolve(cand, nc, kAlts, 1, 391, false, 390);
+  return resolve(cand, nc, kAlts, 1, 391, false);
 }
 
 int SvRdParser::d402() {
@@ -41686,9 +41676,9 @@ int SvRdParser::d404() {
   int nc = 0;
   if (inSet(60, la)) cand[nc++] = 1;
   if (inSet(168, la)) cand[nc++] = 2;
-  if (followOk(la, 38, false, 390)) cand[nc++] = 3;
+  if (followOk(la, 38, false)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a742, &SvRdParser::a743};
-  return resolve(cand, nc, kAlts, 2, 38, false, 390);
+  return resolve(cand, nc, kAlts, 2, 38, false);
 }
 
 int SvRdParser::d405() {
@@ -41702,9 +41692,9 @@ int SvRdParser::d406() {
   int cand[2];
   int nc = 0;
   if (inSet(217, la)) cand[nc++] = 1;
-  if (followOk(la, 216, false, 390)) cand[nc++] = 2;
+  if (followOk(la, 216, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a745};
-  return resolve(cand, nc, kAlts, 1, 215, false, 390);
+  return resolve(cand, nc, kAlts, 1, 215, false);
 }
 
 int SvRdParser::d407() {
@@ -41726,7 +41716,7 @@ int SvRdParser::d409() {
   if (inSet(389, la)) cand[nc++] = 1;
   if (inSet(389, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a735, &SvRdParser::a741};
-  return resolve(cand, nc, kAlts, 2, 4, true, 390);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d410() {
@@ -41787,7 +41777,7 @@ int SvRdParser::d418() {
   if (inSet(42, la)) cand[nc++] = 2;
   if (inSet(246, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a750, &SvRdParser::a754, &SvRdParser::a757};
-  return resolve(cand, nc, kAlts, 3, 4, true, 70);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d419() {
@@ -41802,9 +41792,9 @@ int SvRdParser::d420() {
   int nc = 0;
   if (inSet(60, la)) cand[nc++] = 1;
   if (inSet(168, la)) cand[nc++] = 2;
-  if (followOk(la, 38, false, 83)) cand[nc++] = 3;
+  if (followOk(la, 38, false)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a763, &SvRdParser::a764};
-  return resolve(cand, nc, kAlts, 2, 38, false, 83);
+  return resolve(cand, nc, kAlts, 2, 38, false);
 }
 
 int SvRdParser::d421() {
@@ -41812,9 +41802,9 @@ int SvRdParser::d421() {
   int cand[2];
   int nc = 0;
   if (inSet(392, la)) cand[nc++] = 1;
-  if (followOk(la, 400, false, 83)) cand[nc++] = 2;
+  if (followOk(la, 400, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a765};
-  return resolve(cand, nc, kAlts, 1, 399, false, 83);
+  return resolve(cand, nc, kAlts, 1, 399, false);
 }
 
 int SvRdParser::d422() {
@@ -41835,9 +41825,9 @@ int SvRdParser::d424() {
   int nc = 0;
   if (inSet(60, la)) cand[nc++] = 1;
   if (inSet(168, la)) cand[nc++] = 2;
-  if (followOk(la, 38, false, 83)) cand[nc++] = 3;
+  if (followOk(la, 38, false)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a769, &SvRdParser::a770};
-  return resolve(cand, nc, kAlts, 2, 38, false, 83);
+  return resolve(cand, nc, kAlts, 2, 38, false);
 }
 
 int SvRdParser::d425() {
@@ -41851,9 +41841,9 @@ int SvRdParser::d426() {
   int cand[2];
   int nc = 0;
   if (inSet(217, la)) cand[nc++] = 1;
-  if (followOk(la, 400, false, 83)) cand[nc++] = 2;
+  if (followOk(la, 400, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a772};
-  return resolve(cand, nc, kAlts, 1, 402, false, 83);
+  return resolve(cand, nc, kAlts, 1, 402, false);
 }
 
 int SvRdParser::d427() {
@@ -41875,7 +41865,7 @@ int SvRdParser::d429() {
   if (inSet(379, la)) cand[nc++] = 1;
   if (inSet(379, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a762, &SvRdParser::a768};
-  return resolve(cand, nc, kAlts, 2, 4, true, 83);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d430() {
@@ -41885,7 +41875,7 @@ int SvRdParser::d430() {
   if (inSet(217, la)) cand[nc++] = 1;
   if (inSet(404, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a775, &SvRdParser::a776};
-  return resolve(cand, nc, kAlts, 2, 4, true, 403);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d431() {
@@ -42032,9 +42022,9 @@ int SvRdParser::d450() {
   int cand[2];
   int nc = 0;
   if (inSet(12, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 110)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a821};
-  return resolve(cand, nc, kAlts, 1, 12, true, 110);
+  return resolve(cand, nc, kAlts, 1, 12, true);
 }
 
 int SvRdParser::d451() {
@@ -42068,9 +42058,9 @@ int SvRdParser::d455() {
   int cand[2];
   int nc = 0;
   if (inSet(12, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 110)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a828};
-  return resolve(cand, nc, kAlts, 1, 12, true, 110);
+  return resolve(cand, nc, kAlts, 1, 12, true);
 }
 
 int SvRdParser::d456() {
@@ -42093,7 +42083,7 @@ int SvRdParser::d458() {
   if (inSet(429, la)) cand[nc++] = 1;
   if (inSet(168, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a831, &SvRdParser::a833};
-  return resolve(cand, nc, kAlts, 2, 4, true, 143);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d459() {
@@ -42106,7 +42096,7 @@ int SvRdParser::d459() {
   if (inSet(433, la)) cand[nc++] = 4;
   if (inSet(434, la)) cand[nc++] = 5;
   static constexpr AltFn kAlts[] = {&SvRdParser::a834, &SvRdParser::a835, &SvRdParser::a836, &SvRdParser::a837, &SvRdParser::a838};
-  return resolve(cand, nc, kAlts, 5, 4, true, 430);
+  return resolve(cand, nc, kAlts, 5, 4, true);
 }
 
 int SvRdParser::d460() {
@@ -42114,9 +42104,9 @@ int SvRdParser::d460() {
   int cand[2];
   int nc = 0;
   if (inSet(436, la)) cand[nc++] = 1;
-  if (followOk(la, 435, false, 430)) cand[nc++] = 2;
+  if (followOk(la, 435, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a839};
-  return resolve(cand, nc, kAlts, 1, 435, false, 430);
+  return resolve(cand, nc, kAlts, 1, 435, false);
 }
 
 int SvRdParser::d461() {
@@ -42136,9 +42126,9 @@ int SvRdParser::d463() {
   int cand[2];
   int nc = 0;
   if (inSet(43, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 438)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a841};
-  return resolve(cand, nc, kAlts, 1, 4, true, 438);
+  return resolve(cand, nc, kAlts, 1, 4, true);
 }
 
 int SvRdParser::d464() {
@@ -42148,7 +42138,7 @@ int SvRdParser::d464() {
   if (inSet(440, la)) cand[nc++] = 1;
   if (inSet(441, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a843, &SvRdParser::a844};
-  return resolve(cand, nc, kAlts, 2, 4, true, 110);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d465() {
@@ -42183,9 +42173,9 @@ int SvRdParser::d469() {
   int cand[2];
   int nc = 0;
   if (inSet(112, la)) cand[nc++] = 1;
-  if (followOk(la, 448, false, 445)) cand[nc++] = 2;
+  if (followOk(la, 448, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a852};
-  return resolve(cand, nc, kAlts, 1, 447, false, 445);
+  return resolve(cand, nc, kAlts, 1, 447, false);
 }
 
 int SvRdParser::d470() {
@@ -42248,9 +42238,9 @@ int SvRdParser::d479() {
   int cand[2];
   int nc = 0;
   if (inSet(436, la)) cand[nc++] = 1;
-  if (followOk(la, 448, false, 453)) cand[nc++] = 2;
+  if (followOk(la, 448, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a863};
-  return resolve(cand, nc, kAlts, 1, 448, false, 453);
+  return resolve(cand, nc, kAlts, 1, 448, false);
 }
 
 int SvRdParser::d480() {
@@ -42264,9 +42254,9 @@ int SvRdParser::d481() {
   int cand[2];
   int nc = 0;
   if (inSet(236, la)) cand[nc++] = 1;
-  if (followOk(la, 454, true, 438)) cand[nc++] = 2;
+  if (followOk(la, 454, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a873};
-  return resolve(cand, nc, kAlts, 1, 454, true, 438);
+  return resolve(cand, nc, kAlts, 1, 454, true);
 }
 
 int SvRdParser::d482() {
@@ -42307,7 +42297,7 @@ int SvRdParser::d483() {
   if (inSet(477, la)) cand[nc++] = 26;
   if (inSet(436, la)) cand[nc++] = 27;
   static constexpr AltFn kAlts[] = {&SvRdParser::a865, &SvRdParser::a866, &SvRdParser::a867, &SvRdParser::a868, &SvRdParser::a869, &SvRdParser::a870, &SvRdParser::a871, &SvRdParser::a872, &SvRdParser::a874, &SvRdParser::a876, &SvRdParser::a877, &SvRdParser::a878, &SvRdParser::a879, &SvRdParser::a880, &SvRdParser::a881, &SvRdParser::a882, &SvRdParser::a883, &SvRdParser::a884, &SvRdParser::a885, &SvRdParser::a886, &SvRdParser::a887, &SvRdParser::a888, &SvRdParser::a889, &SvRdParser::a890, &SvRdParser::a891, &SvRdParser::a892, &SvRdParser::a893};
-  return resolve(cand, nc, kAlts, 27, 454, true, 438);
+  return resolve(cand, nc, kAlts, 27, 454, true);
 }
 
 int SvRdParser::d484(int prec) {
@@ -42322,9 +42312,9 @@ int SvRdParser::d484(int prec) {
   if (9 >= prec && (inSet(483, la))) cand[nc++] = 6;
   if (8 >= prec && (inSet(484, la))) cand[nc++] = 7;
   if (7 >= prec && (inSet(485, la))) cand[nc++] = 8;
-  if (followOk(la, 4, true, 438)) cand[nc++] = 9;
+  if (followOk(la, 4, true)) cand[nc++] = 9;
   static constexpr AltFn kAlts[] = {&SvRdParser::a894, &SvRdParser::a895, &SvRdParser::a896, &SvRdParser::a897, &SvRdParser::a898, &SvRdParser::a899, &SvRdParser::a900, &SvRdParser::a901};
-  return resolve(cand, nc, kAlts, 8, 454, true, 438);
+  return resolve(cand, nc, kAlts, 8, 454, true);
 }
 
 int SvRdParser::d485() {
@@ -42375,9 +42365,9 @@ int SvRdParser::d492() {
   int cand[2];
   int nc = 0;
   if (inSet(112, la)) cand[nc++] = 1;
-  if (followOk(la, 437, false, 445)) cand[nc++] = 2;
+  if (followOk(la, 437, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a910};
-  return resolve(cand, nc, kAlts, 1, 488, false, 445);
+  return resolve(cand, nc, kAlts, 1, 488, false);
 }
 
 int SvRdParser::d493() {
@@ -42397,9 +42387,9 @@ int SvRdParser::d495() {
   int cand[2];
   int nc = 0;
   if (inSet(493, la)) cand[nc++] = 1;
-  if (followOk(la, 491, true, 492)) cand[nc++] = 2;
+  if (followOk(la, 491, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a914};
-  return resolve(cand, nc, kAlts, 1, 491, true, 492);
+  return resolve(cand, nc, kAlts, 1, 491, true);
 }
 
 int SvRdParser::d496() {
@@ -42457,7 +42447,7 @@ int SvRdParser::d503() {
   if (inSet(140, la)) cand[nc++] = 7;
   if (inSet(436, la)) cand[nc++] = 8;
   static constexpr AltFn kAlts[] = {&SvRdParser::a913, &SvRdParser::a915, &SvRdParser::a917, &SvRdParser::a920, &SvRdParser::a922, &SvRdParser::a925, &SvRdParser::a927, &SvRdParser::a928};
-  return resolve(cand, nc, kAlts, 8, 491, true, 492);
+  return resolve(cand, nc, kAlts, 8, 491, true);
 }
 
 int SvRdParser::d504() {
@@ -42465,9 +42455,9 @@ int SvRdParser::d504() {
   int cand[2];
   int nc = 0;
   if (inSet(493, la)) cand[nc++] = 1;
-  if (followOk(la, 491, true, 492)) cand[nc++] = 2;
+  if (followOk(la, 491, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a934};
-  return resolve(cand, nc, kAlts, 1, 491, true, 492);
+  return resolve(cand, nc, kAlts, 1, 491, true);
 }
 
 int SvRdParser::d505(int prec) {
@@ -42479,9 +42469,9 @@ int SvRdParser::d505(int prec) {
   if (5 >= prec && (inSet(478, la))) cand[nc++] = 3;
   if (2 >= prec && (inSet(501, la))) cand[nc++] = 4;
   if (12 >= prec && (inSet(493, la))) cand[nc++] = 5;
-  if (followOk(la, 4, true, 492)) cand[nc++] = 6;
+  if (followOk(la, 4, true)) cand[nc++] = 6;
   static constexpr AltFn kAlts[] = {&SvRdParser::a929, &SvRdParser::a930, &SvRdParser::a931, &SvRdParser::a932, &SvRdParser::a933};
-  return resolve(cand, nc, kAlts, 5, 491, true, 492);
+  return resolve(cand, nc, kAlts, 5, 491, true);
 }
 
 int SvRdParser::d506() {
@@ -42494,7 +42484,7 @@ int SvRdParser::d506() {
   if (inSet(502, la)) cand[nc++] = 4;
   if (inSet(502, la)) cand[nc++] = 5;
   static constexpr AltFn kAlts[] = {&SvRdParser::a935, &SvRdParser::a936, &SvRdParser::a937, &SvRdParser::a938, &SvRdParser::a939};
-  return resolve(cand, nc, kAlts, 5, 4, true, 437);
+  return resolve(cand, nc, kAlts, 5, 4, true);
 }
 
 int SvRdParser::d507() {
@@ -42505,7 +42495,7 @@ int SvRdParser::d507() {
   if (inSet(504, la)) cand[nc++] = 2;
   if (inSet(505, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a940, &SvRdParser::a941, &SvRdParser::a942};
-  return resolve(cand, nc, kAlts, 3, 4, true, 110);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d508() {
@@ -42565,9 +42555,9 @@ int SvRdParser::d516() {
   int cand[2];
   int nc = 0;
   if (inSet(43, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 509)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a955};
-  return resolve(cand, nc, kAlts, 1, 4, true, 509);
+  return resolve(cand, nc, kAlts, 1, 4, true);
 }
 
 int SvRdParser::d517() {
@@ -42587,9 +42577,9 @@ int SvRdParser::d519() {
   int cand[2];
   int nc = 0;
   if (inSet(12, la)) cand[nc++] = 1;
-  if (followOk(la, 12, true, 69)) cand[nc++] = 2;
+  if (followOk(la, 12, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a959};
-  return resolve(cand, nc, kAlts, 1, 12, true, 69);
+  return resolve(cand, nc, kAlts, 1, 12, true);
 }
 
 int SvRdParser::d520() {
@@ -42636,7 +42626,7 @@ int SvRdParser::d526() {
   if (inSet(511, la)) cand[nc++] = 1;
   if (inSet(437, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a966, &SvRdParser::a967};
-  return resolve(cand, nc, kAlts, 2, 4, true, 110);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d527() {
@@ -42665,7 +42655,7 @@ int SvRdParser::d530() {
   if (inSet(511, la)) cand[nc++] = 1;
   if (inSet(153, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a972, &SvRdParser::a973};
-  return resolve(cand, nc, kAlts, 2, 4, true, 110);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d531() {
@@ -42691,7 +42681,7 @@ int SvRdParser::d533() {
   if (inSet(515, la)) cand[nc++] = 1;
   if (inSet(515, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a980, &SvRdParser::a981};
-  return resolve(cand, nc, kAlts, 2, 4, true, 232);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d534() {
@@ -42701,7 +42691,7 @@ int SvRdParser::d534() {
   if (inSet(515, la)) cand[nc++] = 1;
   if (inSet(515, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a982, &SvRdParser::a983};
-  return resolve(cand, nc, kAlts, 2, 4, true, 232);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d535() {
@@ -42810,7 +42800,7 @@ int SvRdParser::d551() {
   if (inSet(533, la)) cand[nc++] = 1;
   if (inSet(534, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1003, &SvRdParser::a1004};
-  return resolve(cand, nc, kAlts, 2, 4, true, 525);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d552() {
@@ -42839,9 +42829,9 @@ int SvRdParser::d555(int prec) {
   int cand[2];
   int nc = 0;
   if (3 >= prec && (inSet(478, la))) cand[nc++] = 1;
-  if (followOk(la, 4, true, 536)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1011};
-  return resolve(cand, nc, kAlts, 1, 478, true, 536);
+  return resolve(cand, nc, kAlts, 1, 478, true);
 }
 
 int SvRdParser::d556() {
@@ -42867,9 +42857,9 @@ int SvRdParser::d559() {
   int cand[2];
   int nc = 0;
   if (inSet(168, la)) cand[nc++] = 1;
-  if (followOk(la, 38, false, 536)) cand[nc++] = 2;
+  if (followOk(la, 38, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1017};
-  return resolve(cand, nc, kAlts, 1, 38, false, 536);
+  return resolve(cand, nc, kAlts, 1, 38, false);
 }
 
 int SvRdParser::d560() {
@@ -42879,7 +42869,7 @@ int SvRdParser::d560() {
   if (inSet(60, la)) cand[nc++] = 1;
   if (inSet(60, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1012, &SvRdParser::a1013};
-  return resolve(cand, nc, kAlts, 2, 4, true, 536);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d561() {
@@ -43051,7 +43041,7 @@ int SvRdParser::d587() {
   if (inSet(546, la)) cand[nc++] = 6;
   if (inSet(546, la)) cand[nc++] = 7;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1024, &SvRdParser::a1025, &SvRdParser::a1031, &SvRdParser::a1037, &SvRdParser::a1042, &SvRdParser::a1046, &SvRdParser::a1050};
-  return resolve(cand, nc, kAlts, 7, 4, true, 8);
+  return resolve(cand, nc, kAlts, 7, 4, true);
 }
 
 int SvRdParser::d588() {
@@ -43089,7 +43079,7 @@ int SvRdParser::d592() {
   if (inSet(557, la)) cand[nc++] = 3;
   if (inSet(557, la)) cand[nc++] = 4;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1058, &SvRdParser::a1059, &SvRdParser::a1060, &SvRdParser::a1061};
-  return resolve(cand, nc, kAlts, 4, 4, true, 556);
+  return resolve(cand, nc, kAlts, 4, 4, true);
 }
 
 int SvRdParser::d593() {
@@ -43099,7 +43089,7 @@ int SvRdParser::d593() {
   if (inSet(140, la)) cand[nc++] = 1;
   if (inSet(140, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1062, &SvRdParser::a1063};
-  return resolve(cand, nc, kAlts, 2, 4, true, 232);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d594() {
@@ -43175,7 +43165,7 @@ int SvRdParser::d604() {
   if (inSet(38, la)) cand[nc++] = 4;
   if (inSet(140, la)) cand[nc++] = 5;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1076, &SvRdParser::a1077, &SvRdParser::a1078, &SvRdParser::a1079, &SvRdParser::a1080};
-  return resolve(cand, nc, kAlts, 5, 563, true, 565);
+  return resolve(cand, nc, kAlts, 5, 563, true);
 }
 
 int SvRdParser::d605() {
@@ -43197,9 +43187,9 @@ int SvRdParser::d607(int prec) {
   int nc = 0;
   if (5 >= prec && (inSet(572, la))) cand[nc++] = 1;
   if (3 >= prec && (inSet(284, la))) cand[nc++] = 2;
-  if (followOk(la, 4, true, 565)) cand[nc++] = 3;
+  if (followOk(la, 4, true)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1082, &SvRdParser::a1085};
-  return resolve(cand, nc, kAlts, 2, 563, true, 565);
+  return resolve(cand, nc, kAlts, 2, 563, true);
 }
 
 int SvRdParser::d608() {
@@ -43237,9 +43227,9 @@ int SvRdParser::d613() {
   int cand[2];
   int nc = 0;
   if (inSet(43, la)) cand[nc++] = 1;
-  if (followOk(la, 574, false, 143)) cand[nc++] = 2;
+  if (followOk(la, 574, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1094};
-  return resolve(cand, nc, kAlts, 1, 574, false, 143);
+  return resolve(cand, nc, kAlts, 1, 574, false);
 }
 
 int SvRdParser::d614() {
@@ -43271,9 +43261,9 @@ int SvRdParser::d618() {
   int cand[2];
   int nc = 0;
   if (inSet(43, la)) cand[nc++] = 1;
-  if (followOk(la, 574, false, 143)) cand[nc++] = 2;
+  if (followOk(la, 574, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1101};
-  return resolve(cand, nc, kAlts, 1, 574, false, 143);
+  return resolve(cand, nc, kAlts, 1, 574, false);
 }
 
 int SvRdParser::d619() {
@@ -43293,9 +43283,9 @@ int SvRdParser::d621() {
   int cand[2];
   int nc = 0;
   if (inSet(43, la)) cand[nc++] = 1;
-  if (followOk(la, 574, false, 143)) cand[nc++] = 2;
+  if (followOk(la, 574, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1105};
-  return resolve(cand, nc, kAlts, 1, 574, false, 143);
+  return resolve(cand, nc, kAlts, 1, 574, false);
 }
 
 int SvRdParser::d622() {
@@ -43333,9 +43323,9 @@ int SvRdParser::d627() {
   int cand[2];
   int nc = 0;
   if (inSet(43, la)) cand[nc++] = 1;
-  if (followOk(la, 371, false, 143)) cand[nc++] = 2;
+  if (followOk(la, 371, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1114};
-  return resolve(cand, nc, kAlts, 1, 371, false, 143);
+  return resolve(cand, nc, kAlts, 1, 371, false);
 }
 
 int SvRdParser::d628() {
@@ -43349,9 +43339,9 @@ int SvRdParser::d629() {
   int cand[2];
   int nc = 0;
   if (inSet(43, la)) cand[nc++] = 1;
-  if (followOk(la, 371, false, 143)) cand[nc++] = 2;
+  if (followOk(la, 371, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1117};
-  return resolve(cand, nc, kAlts, 1, 371, false, 143);
+  return resolve(cand, nc, kAlts, 1, 371, false);
 }
 
 int SvRdParser::d630() {
@@ -43415,9 +43405,9 @@ int SvRdParser::d638() {
   int cand[2];
   int nc = 0;
   if (inSet(12, la)) cand[nc++] = 1;
-  if (followOk(la, 12, false, 13)) cand[nc++] = 2;
+  if (followOk(la, 12, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1125};
-  return resolve(cand, nc, kAlts, 1, 12, false, 13);
+  return resolve(cand, nc, kAlts, 1, 12, false);
 }
 
 int SvRdParser::d639() {
@@ -43446,7 +43436,7 @@ int SvRdParser::d642() {
   if (inSet(43, la)) cand[nc++] = 2;
   if (inSet(43, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1129, &SvRdParser::a1130, &SvRdParser::a1131};
-  return resolve(cand, nc, kAlts, 3, 4, true, 371);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d643() {
@@ -43457,7 +43447,7 @@ int SvRdParser::d643() {
   if (inSet(43, la)) cand[nc++] = 2;
   if (inSet(43, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1132, &SvRdParser::a1133, &SvRdParser::a1134};
-  return resolve(cand, nc, kAlts, 3, 4, true, 371);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d644() {
@@ -43545,7 +43535,7 @@ int SvRdParser::d654() {
   if (inSet(374, la)) cand[nc++] = 2;
   if (inSet(44, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1161, &SvRdParser::a1163, &SvRdParser::a1164};
-  return resolve(cand, nc, kAlts, 3, 4, true, 606);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d655() {
@@ -43595,10 +43585,10 @@ int SvRdParser::d662() {
   const size_t la = LA(1);
   int cand[3];
   int nc = 0;
-  if (inSet(610, la) || followOk(la, 4, true, 69)) cand[nc++] = 1;
+  if (inSet(610, la) || followOk(la, 4, true)) cand[nc++] = 1;
   if (inSet(611, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1171, &SvRdParser::a1173};
-  return resolve(cand, nc, kAlts, 2, 4, true, 69);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d663() {
@@ -43654,10 +43644,10 @@ int SvRdParser::d671() {
   const size_t la = LA(1);
   int cand[3];
   int nc = 0;
-  if (inSet(614, la) || followOk(la, 4, true, 69)) cand[nc++] = 1;
+  if (inSet(614, la) || followOk(la, 4, true)) cand[nc++] = 1;
   if (inSet(611, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1182, &SvRdParser::a1184};
-  return resolve(cand, nc, kAlts, 2, 4, true, 69);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d672() {
@@ -43719,7 +43709,7 @@ int SvRdParser::d680() {
   if (inSet(621, la)) cand[nc++] = 4;
   if (inSet(154, la)) cand[nc++] = 5;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1194, &SvRdParser::a1195, &SvRdParser::a1196, &SvRdParser::a1197, &SvRdParser::a1199};
-  return resolve(cand, nc, kAlts, 5, 4, true, 620);
+  return resolve(cand, nc, kAlts, 5, 4, true);
 }
 
 int SvRdParser::d681() {
@@ -43727,9 +43717,9 @@ int SvRdParser::d681() {
   int cand[2];
   int nc = 0;
   if (inSet(236, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 620)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1200};
-  return resolve(cand, nc, kAlts, 1, 4, true, 620);
+  return resolve(cand, nc, kAlts, 1, 4, true);
 }
 
 int SvRdParser::d682() {
@@ -43765,7 +43755,7 @@ int SvRdParser::d686() {
   if (inSet(625, la)) cand[nc++] = 2;
   if (inSet(38, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1206, &SvRdParser::a1207, &SvRdParser::a1208};
-  return resolve(cand, nc, kAlts, 3, 4, true, 69);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d687() {
@@ -43827,7 +43817,7 @@ int SvRdParser::d695() {
   if (inSet(38, la)) cand[nc++] = 4;
   if (inSet(173, la)) cand[nc++] = 5;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1218, &SvRdParser::a1219, &SvRdParser::a1220, &SvRdParser::a1221, &SvRdParser::a1222};
-  return resolve(cand, nc, kAlts, 5, 4, true, 628);
+  return resolve(cand, nc, kAlts, 5, 4, true);
 }
 
 int SvRdParser::d696() {
@@ -43835,9 +43825,9 @@ int SvRdParser::d696() {
   int cand[2];
   int nc = 0;
   if (inSet(236, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 628)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1223};
-  return resolve(cand, nc, kAlts, 1, 4, true, 628);
+  return resolve(cand, nc, kAlts, 1, 4, true);
 }
 
 int SvRdParser::d697() {
@@ -43922,7 +43912,7 @@ int SvRdParser::d709() {
   if (inSet(625, la)) cand[nc++] = 2;
   if (inSet(38, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1238, &SvRdParser::a1239, &SvRdParser::a1240};
-  return resolve(cand, nc, kAlts, 3, 4, true, 69);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d710() {
@@ -43937,9 +43927,9 @@ int SvRdParser::d711() {
   int cand[3];
   int nc = 0;
   if (inSet(236, la)) cand[nc++] = 1;
-  if (((LA(1) != SV3_1aParser::ELSE) && followOk(la, 4, true, 143))) cand[nc++] = 2;
+  if (((LA(1) != SV3_1aParser::ELSE) && followOk(la, 4, true))) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1243, &SvRdParser::a1244};
-  return resolve(cand, nc, kAlts, 2, 4, true, 143);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d712() {
@@ -43984,9 +43974,9 @@ int SvRdParser::d718() {
   int cand[3];
   int nc = 0;
   if (inSet(51, la)) cand[nc++] = 1;
-  if (((LA(1) != SV3_1aParser::COLON) && followOk(la, 632, false, 143))) cand[nc++] = 2;
+  if (((LA(1) != SV3_1aParser::COLON) && followOk(la, 632, false))) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1251, &SvRdParser::a1252};
-  return resolve(cand, nc, kAlts, 2, 632, false, 143);
+  return resolve(cand, nc, kAlts, 2, 632, false);
 }
 
 int SvRdParser::d719() {
@@ -44000,9 +43990,9 @@ int SvRdParser::d720() {
   int cand[3];
   int nc = 0;
   if (inSet(51, la)) cand[nc++] = 1;
-  if (((LA(1) != SV3_1aParser::COLON) && followOk(la, 4, true, 143))) cand[nc++] = 2;
+  if (((LA(1) != SV3_1aParser::COLON) && followOk(la, 4, true))) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1254, &SvRdParser::a1255};
-  return resolve(cand, nc, kAlts, 2, 4, true, 143);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d721() {
@@ -44034,7 +44024,7 @@ int SvRdParser::d724() {
   if (inSet(165, la)) cand[nc++] = 4;
   if (inSet(621, la)) cand[nc++] = 5;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1256, &SvRdParser::a1257, &SvRdParser::a1262, &SvRdParser::a1263, &SvRdParser::a1264};
-  return resolve(cand, nc, kAlts, 5, 4, true, 143);
+  return resolve(cand, nc, kAlts, 5, 4, true);
 }
 
 int SvRdParser::d725() {
@@ -44095,7 +44085,7 @@ int SvRdParser::d733() {
   if (inSet(54, la)) cand[nc++] = 4;
   if (inSet(635, la)) cand[nc++] = 5;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1267, &SvRdParser::a1270, &SvRdParser::a1272, &SvRdParser::a1273, &SvRdParser::a1274};
-  return resolve(cand, nc, kAlts, 5, 4, true, 0);
+  return resolve(cand, nc, kAlts, 5, 4, true);
 }
 
 int SvRdParser::d734() {
@@ -44118,7 +44108,7 @@ int SvRdParser::d736() {
   if (inSet(644, la)) cand[nc++] = 2;
   if (inSet(645, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1280, &SvRdParser::a1281, &SvRdParser::a1282};
-  return resolve(cand, nc, kAlts, 3, 4, true, 640);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d737() {
@@ -44140,7 +44130,7 @@ int SvRdParser::d739() {
   if (inSet(120, la)) cand[nc++] = 1;
   if (inSet(120, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1284, &SvRdParser::a1285};
-  return resolve(cand, nc, kAlts, 2, 4, true, 13);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d740() {
@@ -44162,7 +44152,7 @@ int SvRdParser::d742() {
   if (inSet(646, la)) cand[nc++] = 1;
   if (inSet(641, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1289, &SvRdParser::a1290};
-  return resolve(cand, nc, kAlts, 2, 4, true, 642);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d743() {
@@ -44204,7 +44194,7 @@ int SvRdParser::d747() {
   if (inSet(649, la)) cand[nc++] = 1;
   if (inSet(651, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1303, &SvRdParser::a1304};
-  return resolve(cand, nc, kAlts, 2, 4, true, 51);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d748() {
@@ -44218,9 +44208,9 @@ int SvRdParser::d749() {
   int cand[2];
   int nc = 0;
   if (inSet(649, la)) cand[nc++] = 1;
-  if (followOk(la, 660, false, 51)) cand[nc++] = 2;
+  if (followOk(la, 660, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1306};
-  return resolve(cand, nc, kAlts, 1, 651, false, 51);
+  return resolve(cand, nc, kAlts, 1, 651, false);
 }
 
 int SvRdParser::d750() {
@@ -44282,9 +44272,9 @@ int SvRdParser::d758() {
   int cand[2];
   int nc = 0;
   if (inSet(43, la)) cand[nc++] = 1;
-  if (followOk(la, 574, false, 143)) cand[nc++] = 2;
+  if (followOk(la, 574, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1320};
-  return resolve(cand, nc, kAlts, 1, 574, false, 143);
+  return resolve(cand, nc, kAlts, 1, 574, false);
 }
 
 int SvRdParser::d759() {
@@ -44376,9 +44366,9 @@ int SvRdParser::d772() {
   if (inSet(230, la)) cand[nc++] = 1;
   if (inSet(168, la)) cand[nc++] = 2;
   if (inSet(168, la)) cand[nc++] = 3;
-  if (followOk(la, 60, false, 8)) cand[nc++] = 4;
+  if (followOk(la, 60, false)) cand[nc++] = 4;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1340, &SvRdParser::a1341, &SvRdParser::a1342};
-  return resolve(cand, nc, kAlts, 3, 60, false, 8);
+  return resolve(cand, nc, kAlts, 3, 60, false);
 }
 
 int SvRdParser::d773() {
@@ -44388,7 +44378,7 @@ int SvRdParser::d773() {
   if (inSet(38, la)) cand[nc++] = 1;
   if (inSet(60, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1343, &SvRdParser::a1344};
-  return resolve(cand, nc, kAlts, 2, 673, false, 8);
+  return resolve(cand, nc, kAlts, 2, 673, false);
 }
 
 int SvRdParser::d774() {
@@ -44400,7 +44390,7 @@ int SvRdParser::d774() {
   if (inSet(477, la)) cand[nc++] = 3;
   if (inSet(503, la)) cand[nc++] = 4;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1337, &SvRdParser::a1338, &SvRdParser::a1339, &SvRdParser::a1345};
-  return resolve(cand, nc, kAlts, 4, 4, true, 8);
+  return resolve(cand, nc, kAlts, 4, 4, true);
 }
 
 int SvRdParser::d775() {
@@ -44434,7 +44424,7 @@ int SvRdParser::d777() {
   if (inSet(503, la)) cand[nc++] = 1;
   if (inSet(667, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1363, &SvRdParser::a1364};
-  return resolve(cand, nc, kAlts, 2, 4, true, 8);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d778() {
@@ -44444,7 +44434,7 @@ int SvRdParser::d778() {
   if (inSet(503, la)) cand[nc++] = 1;
   if (inSet(667, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1366, &SvRdParser::a1367};
-  return resolve(cand, nc, kAlts, 2, 4, true, 8);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d779() {
@@ -44469,7 +44459,7 @@ int SvRdParser::d781() {
   if (inSet(220, la)) cand[nc++] = 1;
   if (inSet(690, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1368, &SvRdParser::a1369};
-  return resolve(cand, nc, kAlts, 2, 4, true, 430);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d782() {
@@ -44483,9 +44473,9 @@ int SvRdParser::d783() {
   int cand[2];
   int nc = 0;
   if (inSet(217, la)) cand[nc++] = 1;
-  if (followOk(la, 692, false, 430)) cand[nc++] = 2;
+  if (followOk(la, 692, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1372};
-  return resolve(cand, nc, kAlts, 1, 691, false, 430);
+  return resolve(cand, nc, kAlts, 1, 691, false);
 }
 
 int SvRdParser::d784() {
@@ -44511,9 +44501,9 @@ int SvRdParser::d787() {
   int cand[2];
   int nc = 0;
   if (inSet(217, la)) cand[nc++] = 1;
-  if (followOk(la, 694, false, 430)) cand[nc++] = 2;
+  if (followOk(la, 694, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1376};
-  return resolve(cand, nc, kAlts, 1, 693, false, 430);
+  return resolve(cand, nc, kAlts, 1, 693, false);
 }
 
 int SvRdParser::d788() {
@@ -44549,7 +44539,7 @@ int SvRdParser::d792() {
   if (inSet(669, la)) cand[nc++] = 1;
   if (inSet(699, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1382, &SvRdParser::a1383};
-  return resolve(cand, nc, kAlts, 2, 4, true, 430);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d793() {
@@ -44557,9 +44547,9 @@ int SvRdParser::d793() {
   int cand[2];
   int nc = 0;
   if (inSet(38, la)) cand[nc++] = 1;
-  if (followOk(la, 669, false, 430)) cand[nc++] = 2;
+  if (followOk(la, 669, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1385};
-  return resolve(cand, nc, kAlts, 1, 669, false, 430);
+  return resolve(cand, nc, kAlts, 1, 669, false);
 }
 
 int SvRdParser::d794() {
@@ -44594,7 +44584,7 @@ int SvRdParser::d795() {
   if (inSet(153, la)) cand[nc++] = 20;
   if (inSet(32, la)) cand[nc++] = 21;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1387, &SvRdParser::a1388, &SvRdParser::a1389, &SvRdParser::a1390, &SvRdParser::a1391, &SvRdParser::a1392, &SvRdParser::a1393, &SvRdParser::a1394, &SvRdParser::a1395, &SvRdParser::a1396, &SvRdParser::a1397, &SvRdParser::a1398, &SvRdParser::a1399, &SvRdParser::a1400, &SvRdParser::a1401, &SvRdParser::a1402, &SvRdParser::a1403, &SvRdParser::a1404, &SvRdParser::a1405, &SvRdParser::a1406, &SvRdParser::a1407};
-  return resolve(cand, nc, kAlts, 21, 4, true, 430);
+  return resolve(cand, nc, kAlts, 21, 4, true);
 }
 
 int SvRdParser::d796() {
@@ -44610,7 +44600,7 @@ int SvRdParser::d797() {
   if (inSet(669, la)) cand[nc++] = 1;
   if (inSet(699, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1408, &SvRdParser::a1409};
-  return resolve(cand, nc, kAlts, 2, 4, true, 216);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d798() {
@@ -44628,7 +44618,7 @@ int SvRdParser::d799() {
   if (inSet(272, la)) cand[nc++] = 1;
   if (inSet(44, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1414, &SvRdParser::a1415};
-  return resolve(cand, nc, kAlts, 2, 4, true, 372);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d800() {
@@ -44640,7 +44630,7 @@ int SvRdParser::d800() {
   if (inSet(718, la)) cand[nc++] = 3;
   if (inSet(436, la)) cand[nc++] = 4;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1416, &SvRdParser::a1417, &SvRdParser::a1418, &SvRdParser::a1419};
-  return resolve(cand, nc, kAlts, 4, 4, true, 716);
+  return resolve(cand, nc, kAlts, 4, 4, true);
 }
 
 int SvRdParser::d801() {
@@ -44669,7 +44659,7 @@ int SvRdParser::d804() {
   if (inSet(477, la)) cand[nc++] = 2;
   if (inSet(43, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1420, &SvRdParser::a1423, &SvRdParser::a1425};
-  return resolve(cand, nc, kAlts, 3, 722, true, 719);
+  return resolve(cand, nc, kAlts, 3, 722, true);
 }
 
 int SvRdParser::d805() {
@@ -44684,9 +44674,9 @@ int SvRdParser::d806(int prec) {
   int cand[2];
   int nc = 0;
   if (2 >= prec && (inSet(722, la))) cand[nc++] = 1;
-  if (followOk(la, 4, true, 719)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1426};
-  return resolve(cand, nc, kAlts, 1, 722, true, 719);
+  return resolve(cand, nc, kAlts, 1, 722, true);
 }
 
 int SvRdParser::d807() {
@@ -44697,7 +44687,7 @@ int SvRdParser::d807() {
   if (inSet(714, la)) cand[nc++] = 2;
   if (inSet(493, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1429, &SvRdParser::a1430, &SvRdParser::a1431};
-  return resolve(cand, nc, kAlts, 3, 4, true, 220);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d808() {
@@ -44728,7 +44718,7 @@ int SvRdParser::d811() {
   if (inSet(38, la)) cand[nc++] = 1;
   if (inSet(60, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1440, &SvRdParser::a1441};
-  return resolve(cand, nc, kAlts, 2, 110, false, 430);
+  return resolve(cand, nc, kAlts, 2, 110, false);
 }
 
 int SvRdParser::d812() {
@@ -44738,7 +44728,7 @@ int SvRdParser::d812() {
   if (inSet(38, la)) cand[nc++] = 1;
   if (inSet(60, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1443, &SvRdParser::a1444};
-  return resolve(cand, nc, kAlts, 2, 110, false, 430);
+  return resolve(cand, nc, kAlts, 2, 110, false);
 }
 
 int SvRdParser::d813() {
@@ -44761,7 +44751,7 @@ int SvRdParser::d815() {
   if (inSet(38, la)) cand[nc++] = 1;
   if (inSet(60, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1446, &SvRdParser::a1447};
-  return resolve(cand, nc, kAlts, 2, 8, false, 430);
+  return resolve(cand, nc, kAlts, 2, 8, false);
 }
 
 int SvRdParser::d816() {
@@ -44777,7 +44767,7 @@ int SvRdParser::d817() {
   if (inSet(38, la)) cand[nc++] = 1;
   if (inSet(60, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1450, &SvRdParser::a1451};
-  return resolve(cand, nc, kAlts, 2, 8, false, 430);
+  return resolve(cand, nc, kAlts, 2, 8, false);
 }
 
 int SvRdParser::d818() {
@@ -44795,7 +44785,7 @@ int SvRdParser::d819() {
   if (inSet(60, la)) cand[nc++] = 2;
   if (inSet(708, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1452, &SvRdParser::a1453, &SvRdParser::a1454};
-  return resolve(cand, nc, kAlts, 3, 8, false, 430);
+  return resolve(cand, nc, kAlts, 3, 8, false);
 }
 
 int SvRdParser::d820() {
@@ -44809,9 +44799,9 @@ int SvRdParser::d821() {
   int cand[3];
   int nc = 0;
   if (inSet(236, la)) cand[nc++] = 1;
-  if (((LA(1) != SV3_1aParser::ELSE) && followOk(la, 4, true, 430))) cand[nc++] = 2;
+  if (((LA(1) != SV3_1aParser::ELSE) && followOk(la, 4, true))) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1456, &SvRdParser::a1457};
-  return resolve(cand, nc, kAlts, 2, 4, true, 430);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d822() {
@@ -44960,7 +44950,7 @@ int SvRdParser::d843() {
   if (inSet(287, la)) cand[nc++] = 5;
   if (inSet(287, la)) cand[nc++] = 6;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1485, &SvRdParser::a1486, &SvRdParser::a1487, &SvRdParser::a1488, &SvRdParser::a1490, &SvRdParser::a1492};
-  return resolve(cand, nc, kAlts, 6, 4, true, 746);
+  return resolve(cand, nc, kAlts, 6, 4, true);
 }
 
 int SvRdParser::d844() {
@@ -45000,7 +44990,7 @@ int SvRdParser::d849() {
   if (inSet(124, la)) cand[nc++] = 1;
   if (inSet(123, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1501, &SvRdParser::a1503};
-  return resolve(cand, nc, kAlts, 2, 124, false, 747);
+  return resolve(cand, nc, kAlts, 2, 124, false);
 }
 
 int SvRdParser::d850() {
@@ -45013,7 +45003,7 @@ int SvRdParser::d850() {
   if (inSet(287, la)) cand[nc++] = 4;
   if (inSet(287, la)) cand[nc++] = 5;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1494, &SvRdParser::a1496, &SvRdParser::a1498, &SvRdParser::a1500, &SvRdParser::a1505};
-  return resolve(cand, nc, kAlts, 5, 4, true, 747);
+  return resolve(cand, nc, kAlts, 5, 4, true);
 }
 
 int SvRdParser::d851() {
@@ -45023,7 +45013,7 @@ int SvRdParser::d851() {
   if (inSet(38, la)) cand[nc++] = 1;
   if (inSet(748, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1506, &SvRdParser::a1507};
-  return resolve(cand, nc, kAlts, 2, 4, true, 51);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d852() {
@@ -45033,7 +45023,7 @@ int SvRdParser::d852() {
   if (inSet(515, la)) cand[nc++] = 1;
   if (inSet(748, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1508, &SvRdParser::a1509};
-  return resolve(cand, nc, kAlts, 2, 4, true, 51);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d853() {
@@ -45058,7 +45048,7 @@ int SvRdParser::d855() {
   if (inSet(303, la)) cand[nc++] = 3;
   if (inSet(113, la)) cand[nc++] = 4;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1513, &SvRdParser::a1514, &SvRdParser::a1515, &SvRdParser::a1516};
-  return resolve(cand, nc, kAlts, 4, 4, true, 287);
+  return resolve(cand, nc, kAlts, 4, 4, true);
 }
 
 int SvRdParser::d856() {
@@ -45127,7 +45117,7 @@ int SvRdParser::d865() {
   if (inSet(503, la)) cand[nc++] = 1;
   if (inSet(345, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1530, &SvRdParser::a1531};
-  return resolve(cand, nc, kAlts, 2, 4, true, 8);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d866() {
@@ -45141,9 +45131,9 @@ int SvRdParser::d867() {
   int cand[2];
   int nc = 0;
   if (inSet(12, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 13)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1534};
-  return resolve(cand, nc, kAlts, 1, 12, true, 13);
+  return resolve(cand, nc, kAlts, 1, 12, true);
 }
 
 int SvRdParser::d868() {
@@ -45160,7 +45150,7 @@ int SvRdParser::d869() {
   if (inSet(504, la)) cand[nc++] = 2;
   if (inSet(505, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1536, &SvRdParser::a1537, &SvRdParser::a1538};
-  return resolve(cand, nc, kAlts, 3, 4, true, 110);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d870() {
@@ -45195,7 +45185,7 @@ int SvRdParser::d874() {
   if (inSet(145, la)) cand[nc++] = 1;
   if (inSet(759, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1544, &SvRdParser::a1545};
-  return resolve(cand, nc, kAlts, 2, 4, true, 143);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d875() {
@@ -45212,7 +45202,7 @@ int SvRdParser::d876() {
   if (inSet(760, la)) cand[nc++] = 2;
   if (inSet(168, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1547, &SvRdParser::a1548, &SvRdParser::a1549};
-  return resolve(cand, nc, kAlts, 3, 4, true, 430);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d877() {
@@ -45222,7 +45212,7 @@ int SvRdParser::d877() {
   if (inSet(760, la)) cand[nc++] = 1;
   if (inSet(760, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1550, &SvRdParser::a1551};
-  return resolve(cand, nc, kAlts, 2, 4, true, 430);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d878() {
@@ -45255,7 +45245,7 @@ int SvRdParser::d881() {
   if (inSet(431, la)) cand[nc++] = 1;
   if (inSet(431, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1558, &SvRdParser::a1561};
-  return resolve(cand, nc, kAlts, 2, 4, true, 430);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d882() {
@@ -45272,7 +45262,7 @@ int SvRdParser::d883() {
   if (inSet(432, la)) cand[nc++] = 1;
   if (inSet(432, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1562, &SvRdParser::a1565};
-  return resolve(cand, nc, kAlts, 2, 4, true, 430);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d884() {
@@ -45289,7 +45279,7 @@ int SvRdParser::d885() {
   if (inSet(433, la)) cand[nc++] = 1;
   if (inSet(433, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1566, &SvRdParser::a1569};
-  return resolve(cand, nc, kAlts, 2, 4, true, 430);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d886() {
@@ -45342,7 +45332,7 @@ int SvRdParser::d893() {
   if (inSet(436, la)) cand[nc++] = 1;
   if (inSet(436, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1578, &SvRdParser::a1579};
-  return resolve(cand, nc, kAlts, 2, 4, true, 766);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d894() {
@@ -45367,7 +45357,7 @@ int SvRdParser::d896() {
   if (inSet(120, la)) cand[nc++] = 2;
   if (inSet(119, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1584, &SvRdParser::a1585, &SvRdParser::a1586};
-  return resolve(cand, nc, kAlts, 3, 4, true, 8);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d897() {
@@ -45403,7 +45393,7 @@ int SvRdParser::d901() {
   if (inSet(119, la)) cand[nc++] = 3;
   if (inSet(118, la)) cand[nc++] = 4;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1587, &SvRdParser::a1589, &SvRdParser::a1591, &SvRdParser::a1594};
-  return resolve(cand, nc, kAlts, 4, 4, true, 38);
+  return resolve(cand, nc, kAlts, 4, 4, true);
 }
 
 int SvRdParser::d902() {
@@ -45461,7 +45451,7 @@ int SvRdParser::d909() {
   if (inSet(502, la)) cand[nc++] = 3;
   if (inSet(502, la)) cand[nc++] = 4;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1606, &SvRdParser::a1607, &SvRdParser::a1608, &SvRdParser::a1609};
-  return resolve(cand, nc, kAlts, 4, 4, true, 716);
+  return resolve(cand, nc, kAlts, 4, 4, true);
 }
 
 int SvRdParser::d910() {
@@ -45481,9 +45471,9 @@ int SvRdParser::d912() {
   int cand[2];
   int nc = 0;
   if (inSet(126, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 775)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1611};
-  return resolve(cand, nc, kAlts, 1, 126, true, 775);
+  return resolve(cand, nc, kAlts, 1, 126, true);
 }
 
 int SvRdParser::d913() {
@@ -45503,9 +45493,9 @@ int SvRdParser::d915() {
   int cand[2];
   int nc = 0;
   if (inSet(351, la)) cand[nc++] = 1;
-  if (followOk(la, 38, false, 776)) cand[nc++] = 2;
+  if (followOk(la, 38, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1615};
-  return resolve(cand, nc, kAlts, 1, 38, false, 776);
+  return resolve(cand, nc, kAlts, 1, 38, false);
 }
 
 int SvRdParser::d916() {
@@ -45562,9 +45552,9 @@ int SvRdParser::d924() {
   int cand[2];
   int nc = 0;
   if (inSet(184, la)) cand[nc++] = 1;
-  if (followOk(la, 783, false, 784)) cand[nc++] = 2;
+  if (followOk(la, 783, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1625};
-  return resolve(cand, nc, kAlts, 1, 782, false, 784);
+  return resolve(cand, nc, kAlts, 1, 782, false);
 }
 
 int SvRdParser::d925() {
@@ -45658,7 +45648,7 @@ int SvRdParser::d937() {
   if (inSet(43, la)) cand[nc++] = 2;
   if (inSet(796, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1649, &SvRdParser::a1650, &SvRdParser::a1651};
-  return resolve(cand, nc, kAlts, 3, 4, true, 786);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d938() {
@@ -45668,7 +45658,7 @@ int SvRdParser::d938() {
   if (inSet(43, la)) cand[nc++] = 1;
   if (inSet(43, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1652, &SvRdParser::a1653};
-  return resolve(cand, nc, kAlts, 2, 4, true, 8);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d939() {
@@ -45730,7 +45720,7 @@ int SvRdParser::d947() {
   if (inSet(38, la)) cand[nc++] = 1;
   if (inSet(60, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1666, &SvRdParser::a1667};
-  return resolve(cand, nc, kAlts, 2, 136, true, 803);
+  return resolve(cand, nc, kAlts, 2, 136, true);
 }
 
 int SvRdParser::d948() {
@@ -45746,7 +45736,7 @@ int SvRdParser::d949() {
   if (inSet(38, la)) cand[nc++] = 1;
   if (inSet(60, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1669, &SvRdParser::a1670};
-  return resolve(cand, nc, kAlts, 2, 136, true, 804);
+  return resolve(cand, nc, kAlts, 2, 136, true);
 }
 
 int SvRdParser::d950() {
@@ -45762,7 +45752,7 @@ int SvRdParser::d951() {
   if (inSet(515, la)) cand[nc++] = 1;
   if (inSet(43, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1672, &SvRdParser::a1673};
-  return resolve(cand, nc, kAlts, 2, 4, true, 8);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d952() {
@@ -45775,7 +45765,7 @@ int SvRdParser::d952() {
   if (inSet(515, la)) cand[nc++] = 4;
   if (inSet(515, la)) cand[nc++] = 5;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1674, &SvRdParser::a1675, &SvRdParser::a1676, &SvRdParser::a1677, &SvRdParser::a1678};
-  return resolve(cand, nc, kAlts, 5, 4, true, 805);
+  return resolve(cand, nc, kAlts, 5, 4, true);
 }
 
 int SvRdParser::d953() {
@@ -45785,7 +45775,7 @@ int SvRdParser::d953() {
   if (inSet(43, la)) cand[nc++] = 1;
   if (inSet(43, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1679, &SvRdParser::a1680};
-  return resolve(cand, nc, kAlts, 2, 4, true, 8);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d954() {
@@ -45808,7 +45798,7 @@ int SvRdParser::d956() {
   if (inSet(239, la)) cand[nc++] = 2;
   if (inSet(807, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1683, &SvRdParser::a1684, &SvRdParser::a1685};
-  return resolve(cand, nc, kAlts, 3, 4, true, 8);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d957() {
@@ -45828,7 +45818,7 @@ int SvRdParser::d957() {
   if (inSet(153, la)) cand[nc++] = 11;
   if (inSet(153, la)) cand[nc++] = 12;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1686, &SvRdParser::a1687, &SvRdParser::a1688, &SvRdParser::a1689, &SvRdParser::a1690, &SvRdParser::a1691, &SvRdParser::a1692, &SvRdParser::a1693, &SvRdParser::a1694, &SvRdParser::a1695, &SvRdParser::a1696, &SvRdParser::a1697};
-  return resolve(cand, nc, kAlts, 12, 4, true, 786);
+  return resolve(cand, nc, kAlts, 12, 4, true);
 }
 
 int SvRdParser::d958() {
@@ -46164,7 +46154,7 @@ int SvRdParser::d1012() {
   if (inSet(60, la)) cand[nc++] = 1;
   if (inSet(60, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1754, &SvRdParser::a1755};
-  return resolve(cand, nc, kAlts, 2, 4, true, 808);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d1013() {
@@ -46182,7 +46172,7 @@ int SvRdParser::d1014() {
   if (inSet(375, la)) cand[nc++] = 3;
   if (inSet(15, la)) cand[nc++] = 4;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1757, &SvRdParser::a1758, &SvRdParser::a1759, &SvRdParser::a1760};
-  return resolve(cand, nc, kAlts, 4, 4, true, 809);
+  return resolve(cand, nc, kAlts, 4, 4, true);
 }
 
 int SvRdParser::d1015() {
@@ -46192,7 +46182,7 @@ int SvRdParser::d1015() {
   if (inSet(140, la)) cand[nc++] = 1;
   if (inSet(43, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1761, &SvRdParser::a1762};
-  return resolve(cand, nc, kAlts, 2, 4, true, 12);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d1016() {
@@ -46206,7 +46196,7 @@ int SvRdParser::d1016() {
   if (inSet(140, la)) cand[nc++] = 5;
   if (inSet(140, la)) cand[nc++] = 6;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1763, &SvRdParser::a1764, &SvRdParser::a1765, &SvRdParser::a1766, &SvRdParser::a1767, &SvRdParser::a1768};
-  return resolve(cand, nc, kAlts, 6, 4, true, 110);
+  return resolve(cand, nc, kAlts, 6, 4, true);
 }
 
 int SvRdParser::d1017() {
@@ -46242,7 +46232,7 @@ int SvRdParser::d1020() {
   if (inSet(125, la)) cand[nc++] = 1;
   if (inSet(125, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1778, &SvRdParser::a1780};
-  return resolve(cand, nc, kAlts, 2, 4, true, 817);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d1021() {
@@ -46264,7 +46254,7 @@ int SvRdParser::d1023() {
   if (inSet(125, la)) cand[nc++] = 1;
   if (inSet(125, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1782, &SvRdParser::a1784};
-  return resolve(cand, nc, kAlts, 2, 4, true, 818);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d1024() {
@@ -46275,7 +46265,7 @@ int SvRdParser::d1024() {
   if (inSet(38, la)) cand[nc++] = 2;
   if (inSet(515, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1786, &SvRdParser::a1787, &SvRdParser::a1788};
-  return resolve(cand, nc, kAlts, 3, 4, true, 51);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d1025() {
@@ -46289,9 +46279,9 @@ int SvRdParser::d1026() {
   int cand[2];
   int nc = 0;
   if (inSet(515, la)) cand[nc++] = 1;
-  if (followOk(la, 125, false, 751)) cand[nc++] = 2;
+  if (followOk(la, 125, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1790};
-  return resolve(cand, nc, kAlts, 1, 125, false, 751);
+  return resolve(cand, nc, kAlts, 1, 125, false);
 }
 
 int SvRdParser::d1027() {
@@ -46308,7 +46298,7 @@ int SvRdParser::d1028() {
   if (inSet(288, la)) cand[nc++] = 1;
   if (inSet(515, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1793, &SvRdParser::a1794};
-  return resolve(cand, nc, kAlts, 2, 4, true, 125);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d1029() {
@@ -46330,7 +46320,7 @@ int SvRdParser::d1031() {
   if (inSet(140, la)) cand[nc++] = 1;
   if (inSet(140, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1797, &SvRdParser::a1798};
-  return resolve(cand, nc, kAlts, 2, 4, true, 232);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d1032() {
@@ -46341,9 +46331,9 @@ int SvRdParser::d1032() {
   if (inSet(168, la)) cand[nc++] = 2;
   if (inSet(168, la)) cand[nc++] = 3;
   if (inSet(153, la)) cand[nc++] = 4;
-  if (followOk(la, 60, false, 822)) cand[nc++] = 5;
+  if (followOk(la, 60, false)) cand[nc++] = 5;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1800, &SvRdParser::a1801, &SvRdParser::a1802, &SvRdParser::a1803};
-  return resolve(cand, nc, kAlts, 4, 60, false, 822);
+  return resolve(cand, nc, kAlts, 4, 60, false);
 }
 
 int SvRdParser::d1033() {
@@ -46357,9 +46347,9 @@ int SvRdParser::d1034() {
   int cand[2];
   int nc = 0;
   if (inSet(126, la)) cand[nc++] = 1;
-  if (followOk(la, 823, true, 822)) cand[nc++] = 2;
+  if (followOk(la, 823, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1805};
-  return resolve(cand, nc, kAlts, 1, 823, true, 822);
+  return resolve(cand, nc, kAlts, 1, 823, true);
 }
 
 int SvRdParser::d1035() {
@@ -46373,9 +46363,9 @@ int SvRdParser::d1036() {
   int cand[3];
   int nc = 0;
   if (inSet(43, la)) cand[nc++] = 1;
-  if (inSet(126, la) || followOk(la, 17, true, 822)) cand[nc++] = 2;
+  if (inSet(126, la) || followOk(la, 17, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1807, &SvRdParser::a1808};
-  return resolve(cand, nc, kAlts, 2, 17, true, 822);
+  return resolve(cand, nc, kAlts, 2, 17, true);
 }
 
 int SvRdParser::d1037() {
@@ -46391,7 +46381,7 @@ int SvRdParser::d1038() {
   if (inSet(505, la)) cand[nc++] = 1;
   if (inSet(312, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1799, &SvRdParser::a1810};
-  return resolve(cand, nc, kAlts, 2, 4, true, 822);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d1039() {
@@ -46411,9 +46401,9 @@ int SvRdParser::d1041() {
   int cand[2];
   int nc = 0;
   if (inSet(12, la)) cand[nc++] = 1;
-  if (followOk(la, 12, true, 110)) cand[nc++] = 2;
+  if (followOk(la, 12, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1814};
-  return resolve(cand, nc, kAlts, 1, 12, true, 110);
+  return resolve(cand, nc, kAlts, 1, 12, true);
 }
 
 int SvRdParser::d1042() {
@@ -46427,9 +46417,9 @@ int SvRdParser::d1043() {
   int cand[2];
   int nc = 0;
   if (inSet(12, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 110)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1815};
-  return resolve(cand, nc, kAlts, 1, 12, true, 110);
+  return resolve(cand, nc, kAlts, 1, 12, true);
 }
 
 int SvRdParser::d1044() {
@@ -46449,9 +46439,9 @@ int SvRdParser::d1046() {
   int cand[2];
   int nc = 0;
   if (inSet(12, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 110)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1819};
-  return resolve(cand, nc, kAlts, 1, 12, true, 110);
+  return resolve(cand, nc, kAlts, 1, 12, true);
 }
 
 int SvRdParser::d1047() {
@@ -46468,7 +46458,7 @@ int SvRdParser::d1048() {
   if (inSet(477, la)) cand[nc++] = 1;
   if (inSet(168, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1821, &SvRdParser::a1822};
-  return resolve(cand, nc, kAlts, 2, 4, true, 4);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d1049() {
@@ -46476,9 +46466,9 @@ int SvRdParser::d1049() {
   int cand[2];
   int nc = 0;
   if (inSet(25, la)) cand[nc++] = 1;
-  if (followOk(la, 43, true, 747)) cand[nc++] = 2;
+  if (followOk(la, 43, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1824};
-  return resolve(cand, nc, kAlts, 1, 826, true, 747);
+  return resolve(cand, nc, kAlts, 1, 826, true);
 }
 
 int SvRdParser::d1050() {
@@ -46486,9 +46476,9 @@ int SvRdParser::d1050() {
   int cand[2];
   int nc = 0;
   if (inSet(43, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 747)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1825};
-  return resolve(cand, nc, kAlts, 1, 4, true, 747);
+  return resolve(cand, nc, kAlts, 1, 4, true);
 }
 
 int SvRdParser::d1051() {
@@ -46498,7 +46488,7 @@ int SvRdParser::d1051() {
   if (inSet(38, la)) cand[nc++] = 1;
   if (inSet(827, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1823, &SvRdParser::a1826};
-  return resolve(cand, nc, kAlts, 2, 4, true, 747);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d1052() {
@@ -46508,7 +46498,7 @@ int SvRdParser::d1052() {
   if (inSet(827, la)) cand[nc++] = 1;
   if (inSet(312, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1827, &SvRdParser::a1828};
-  return resolve(cand, nc, kAlts, 2, 4, true, 747);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d1053() {
@@ -46516,9 +46506,9 @@ int SvRdParser::d1053() {
   int cand[2];
   int nc = 0;
   if (inSet(25, la)) cand[nc++] = 1;
-  if (followOk(la, 829, true, 747)) cand[nc++] = 2;
+  if (followOk(la, 829, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1829};
-  return resolve(cand, nc, kAlts, 1, 828, true, 747);
+  return resolve(cand, nc, kAlts, 1, 828, true);
 }
 
 int SvRdParser::d1054() {
@@ -46526,9 +46516,9 @@ int SvRdParser::d1054() {
   int cand[2];
   int nc = 0;
   if (inSet(43, la)) cand[nc++] = 1;
-  if (followOk(la, 284, true, 747)) cand[nc++] = 2;
+  if (followOk(la, 284, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1830};
-  return resolve(cand, nc, kAlts, 1, 284, true, 747);
+  return resolve(cand, nc, kAlts, 1, 284, true);
 }
 
 int SvRdParser::d1055() {
@@ -46536,9 +46526,9 @@ int SvRdParser::d1055() {
   int cand[2];
   int nc = 0;
   if (inSet(284, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 747)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1831};
-  return resolve(cand, nc, kAlts, 1, 4, true, 747);
+  return resolve(cand, nc, kAlts, 1, 4, true);
 }
 
 int SvRdParser::d1056() {
@@ -46546,9 +46536,9 @@ int SvRdParser::d1056() {
   int cand[2];
   int nc = 0;
   if (inSet(25, la)) cand[nc++] = 1;
-  if (followOk(la, 829, true, 747)) cand[nc++] = 2;
+  if (followOk(la, 829, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1832};
-  return resolve(cand, nc, kAlts, 1, 828, true, 747);
+  return resolve(cand, nc, kAlts, 1, 828, true);
 }
 
 int SvRdParser::d1057() {
@@ -46563,9 +46553,9 @@ int SvRdParser::d1058() {
   int cand[2];
   int nc = 0;
   if (inSet(43, la)) cand[nc++] = 1;
-  if (followOk(la, 284, true, 747)) cand[nc++] = 2;
+  if (followOk(la, 284, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1833};
-  return resolve(cand, nc, kAlts, 1, 284, true, 747);
+  return resolve(cand, nc, kAlts, 1, 284, true);
 }
 
 int SvRdParser::d1059() {
@@ -46585,9 +46575,9 @@ int SvRdParser::d1061() {
   int cand[2];
   int nc = 0;
   if (inSet(284, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 747)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1836};
-  return resolve(cand, nc, kAlts, 1, 4, true, 747);
+  return resolve(cand, nc, kAlts, 1, 4, true);
 }
 
 int SvRdParser::d1062() {
@@ -46596,9 +46586,9 @@ int SvRdParser::d1062() {
   int nc = 0;
   if (inSet(168, la)) cand[nc++] = 1;
   if (inSet(168, la)) cand[nc++] = 2;
-  if (followOk(la, 60, false, 17)) cand[nc++] = 3;
+  if (followOk(la, 60, false)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1841, &SvRdParser::a1842};
-  return resolve(cand, nc, kAlts, 2, 60, false, 17);
+  return resolve(cand, nc, kAlts, 2, 60, false);
 }
 
 int SvRdParser::d1063() {
@@ -46618,9 +46608,9 @@ int SvRdParser::d1065() {
   int cand[2];
   int nc = 0;
   if (inSet(126, la)) cand[nc++] = 1;
-  if (followOk(la, 126, true, 17)) cand[nc++] = 2;
+  if (followOk(la, 126, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1844};
-  return resolve(cand, nc, kAlts, 1, 126, true, 17);
+  return resolve(cand, nc, kAlts, 1, 126, true);
 }
 
 int SvRdParser::d1066() {
@@ -46630,7 +46620,7 @@ int SvRdParser::d1066() {
   if (inSet(230, la)) cand[nc++] = 1;
   if (inSet(379, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1839, &SvRdParser::a1840};
-  return resolve(cand, nc, kAlts, 2, 4, true, 17);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d1067() {
@@ -46692,7 +46682,7 @@ int SvRdParser::d1073() {
   if (inSet(843, la)) cand[nc++] = 2;
   if (inSet(153, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1855, &SvRdParser::a1856, &SvRdParser::a1869};
-  return resolve(cand, nc, kAlts, 3, 833, true, 835);
+  return resolve(cand, nc, kAlts, 3, 833, true);
 }
 
 int SvRdParser::d1074() {
@@ -46854,9 +46844,9 @@ int SvRdParser::d1094(int prec) {
   if (4 >= prec && (inSet(571, la))) cand[nc++] = 11;
   if (3 >= prec && (inSet(20, la))) cand[nc++] = 12;
   if (2 >= prec && (inSet(858, la))) cand[nc++] = 13;
-  if (followOk(la, 4, true, 835)) cand[nc++] = 14;
+  if (followOk(la, 4, true)) cand[nc++] = 14;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1870, &SvRdParser::a1872, &SvRdParser::a1877, &SvRdParser::a1881, &SvRdParser::a1887, &SvRdParser::a1894, &SvRdParser::a1904, &SvRdParser::a1906, &SvRdParser::a1913, &SvRdParser::a1915, &SvRdParser::a1917, &SvRdParser::a1919, &SvRdParser::a1921};
-  return resolve(cand, nc, kAlts, 13, 833, true, 835);
+  return resolve(cand, nc, kAlts, 13, 833, true);
 }
 
 int SvRdParser::d1095() {
@@ -46873,7 +46863,7 @@ int SvRdParser::d1096() {
   if (inSet(112, la)) cand[nc++] = 2;
   if (inSet(153, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1926, &SvRdParser::a1927, &SvRdParser::a1928};
-  return resolve(cand, nc, kAlts, 3, 4, true, 213);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d1097() {
@@ -46884,7 +46874,7 @@ int SvRdParser::d1097() {
   if (inSet(112, la)) cand[nc++] = 2;
   if (inSet(153, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1929, &SvRdParser::a1930, &SvRdParser::a1931};
-  return resolve(cand, nc, kAlts, 3, 4, true, 110);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d1098() {
@@ -46894,7 +46884,7 @@ int SvRdParser::d1098() {
   if (inSet(515, la)) cand[nc++] = 1;
   if (inSet(515, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1932, &SvRdParser::a1933};
-  return resolve(cand, nc, kAlts, 2, 4, true, 232);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d1099() {
@@ -46904,7 +46894,7 @@ int SvRdParser::d1099() {
   if (inSet(515, la)) cand[nc++] = 1;
   if (inSet(515, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1934, &SvRdParser::a1935};
-  return resolve(cand, nc, kAlts, 2, 4, true, 232);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d1100() {
@@ -46990,9 +46980,9 @@ int SvRdParser::d1109() {
   int cand[2];
   int nc = 0;
   if (inSet(140, la)) cand[nc++] = 1;
-  if (followOk(la, 861, true, 817)) cand[nc++] = 2;
+  if (followOk(la, 861, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1977};
-  return resolve(cand, nc, kAlts, 1, 861, true, 817);
+  return resolve(cand, nc, kAlts, 1, 861, true);
 }
 
 int SvRdParser::d1110() {
@@ -47008,7 +46998,7 @@ int SvRdParser::d1110() {
   if (inSet(43, la)) cand[nc++] = 7;
   if (inSet(356, la)) cand[nc++] = 8;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1936, &SvRdParser::a1937, &SvRdParser::a1938, &SvRdParser::a1951, &SvRdParser::a1955, &SvRdParser::a1959, &SvRdParser::a1973, &SvRdParser::a1976};
-  return resolve(cand, nc, kAlts, 8, 861, true, 817);
+  return resolve(cand, nc, kAlts, 8, 861, true);
 }
 
 int SvRdParser::d1111() {
@@ -47203,9 +47193,9 @@ int SvRdParser::d1136(int prec) {
   if (2 >= prec && (inSet(858, la))) cand[nc++] = 14;
   if (1 >= prec && (inSet(566, la))) cand[nc++] = 15;
   if (11 >= prec && (inSet(741, la))) cand[nc++] = 16;
-  if (followOk(la, 4, true, 817)) cand[nc++] = 17;
+  if (followOk(la, 4, true)) cand[nc++] = 17;
   static constexpr AltFn kAlts[] = {&SvRdParser::a1978, &SvRdParser::a1980, &SvRdParser::a1985, &SvRdParser::a1989, &SvRdParser::a1995, &SvRdParser::a2002, &SvRdParser::a2012, &SvRdParser::a2014, &SvRdParser::a2021, &SvRdParser::a2023, &SvRdParser::a2025, &SvRdParser::a2027, &SvRdParser::a2029, &SvRdParser::a2032, &SvRdParser::a2036, &SvRdParser::a2039};
-  return resolve(cand, nc, kAlts, 16, 861, true, 817);
+  return resolve(cand, nc, kAlts, 16, 861, true);
 }
 
 int SvRdParser::d1137() {
@@ -47223,7 +47213,7 @@ int SvRdParser::d1138() {
   if (inSet(136, la)) cand[nc++] = 2;
   if (inSet(136, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2040, &SvRdParser::a2041, &SvRdParser::a2042};
-  return resolve(cand, nc, kAlts, 3, 4, true, 866);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d1139() {
@@ -47263,9 +47253,9 @@ int SvRdParser::d1144(int prec) {
   int nc = 0;
   if (2 >= prec && (inSet(875, la))) cand[nc++] = 1;
   if (1 >= prec && (inSet(20, la))) cand[nc++] = 2;
-  if (followOk(la, 4, true, 819)) cand[nc++] = 3;
+  if (followOk(la, 4, true)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2049, &SvRdParser::a2051};
-  return resolve(cand, nc, kAlts, 2, 869, true, 819);
+  return resolve(cand, nc, kAlts, 2, 869, true);
 }
 
 int SvRdParser::d1145() {
@@ -47281,7 +47271,7 @@ int SvRdParser::d1146() {
   if (inSet(140, la)) cand[nc++] = 1;
   if (inSet(140, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2054, &SvRdParser::a2055};
-  return resolve(cand, nc, kAlts, 2, 4, true, 232);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d1147() {
@@ -47291,7 +47281,7 @@ int SvRdParser::d1147() {
   if (inSet(515, la)) cand[nc++] = 1;
   if (inSet(140, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2056, &SvRdParser::a2057};
-  return resolve(cand, nc, kAlts, 2, 4, true, 232);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d1148() {
@@ -47315,9 +47305,9 @@ int SvRdParser::d1150() {
   int nc = 0;
   if (inSet(168, la)) cand[nc++] = 1;
   if (inSet(168, la)) cand[nc++] = 2;
-  if (followOk(la, 38, false, 822)) cand[nc++] = 3;
+  if (followOk(la, 38, false)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2065, &SvRdParser::a2066};
-  return resolve(cand, nc, kAlts, 2, 38, false, 822);
+  return resolve(cand, nc, kAlts, 2, 38, false);
 }
 
 int SvRdParser::d1151() {
@@ -47359,7 +47349,7 @@ int SvRdParser::d1155() {
   if (inSet(153, la)) cand[nc++] = 9;
   if (inSet(43, la)) cand[nc++] = 10;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2063, &SvRdParser::a2064, &SvRdParser::a2068, &SvRdParser::a2070, &SvRdParser::a2072, &SvRdParser::a2073, &SvRdParser::a2074, &SvRdParser::a2075, &SvRdParser::a2076, &SvRdParser::a2077};
-  return resolve(cand, nc, kAlts, 10, 4, true, 822);
+  return resolve(cand, nc, kAlts, 10, 4, true);
 }
 
 int SvRdParser::d1156() {
@@ -47373,7 +47363,7 @@ int SvRdParser::d1156() {
   if (inSet(505, la)) cand[nc++] = 5;
   if (inSet(43, la)) cand[nc++] = 6;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2079, &SvRdParser::a2080, &SvRdParser::a2081, &SvRdParser::a2082, &SvRdParser::a2083, &SvRdParser::a2084};
-  return resolve(cand, nc, kAlts, 6, 4, true, 819);
+  return resolve(cand, nc, kAlts, 6, 4, true);
 }
 
 int SvRdParser::d1157() {
@@ -47385,9 +47375,9 @@ int SvRdParser::d1157() {
   if (inSet(168, la)) cand[nc++] = 3;
   if (inSet(153, la)) cand[nc++] = 4;
   if (inSet(211, la)) cand[nc++] = 5;
-  if (followOk(la, 60, false, 817)) cand[nc++] = 6;
+  if (followOk(la, 60, false)) cand[nc++] = 6;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2085, &SvRdParser::a2086, &SvRdParser::a2087, &SvRdParser::a2088, &SvRdParser::a2089};
-  return resolve(cand, nc, kAlts, 5, 60, false, 817);
+  return resolve(cand, nc, kAlts, 5, 60, false);
 }
 
 int SvRdParser::d1158() {
@@ -47407,9 +47397,9 @@ int SvRdParser::d1160() {
   int cand[2];
   int nc = 0;
   if (inSet(126, la)) cand[nc++] = 1;
-  if (followOk(la, 823, true, 817)) cand[nc++] = 2;
+  if (followOk(la, 823, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2091};
-  return resolve(cand, nc, kAlts, 1, 823, true, 817);
+  return resolve(cand, nc, kAlts, 1, 823, true);
 }
 
 int SvRdParser::d1161() {
@@ -47417,9 +47407,9 @@ int SvRdParser::d1161() {
   int cand[2];
   int nc = 0;
   if (inSet(25, la)) cand[nc++] = 1;
-  if (followOk(la, 824, true, 817)) cand[nc++] = 2;
+  if (followOk(la, 824, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2093};
-  return resolve(cand, nc, kAlts, 1, 823, true, 817);
+  return resolve(cand, nc, kAlts, 1, 823, true);
 }
 
 int SvRdParser::d1162() {
@@ -47427,9 +47417,9 @@ int SvRdParser::d1162() {
   int cand[3];
   int nc = 0;
   if (inSet(43, la)) cand[nc++] = 1;
-  if (inSet(126, la) || followOk(la, 17, true, 817)) cand[nc++] = 2;
+  if (inSet(126, la) || followOk(la, 17, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2094, &SvRdParser::a2095};
-  return resolve(cand, nc, kAlts, 2, 17, true, 817);
+  return resolve(cand, nc, kAlts, 2, 17, true);
 }
 
 int SvRdParser::d1163() {
@@ -47445,7 +47435,7 @@ int SvRdParser::d1164() {
   if (inSet(125, la)) cand[nc++] = 1;
   if (inSet(125, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2100, &SvRdParser::a2101};
-  return resolve(cand, nc, kAlts, 2, 136, true, 817);
+  return resolve(cand, nc, kAlts, 2, 136, true);
 }
 
 int SvRdParser::d1165() {
@@ -47453,9 +47443,9 @@ int SvRdParser::d1165() {
   int cand[2];
   int nc = 0;
   if (inSet(136, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 817)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2102};
-  return resolve(cand, nc, kAlts, 1, 4, true, 817);
+  return resolve(cand, nc, kAlts, 1, 4, true);
 }
 
 int SvRdParser::d1166() {
@@ -47479,7 +47469,7 @@ int SvRdParser::d1166() {
   if (inSet(231, la)) cand[nc++] = 15;
   if (inSet(43, la)) cand[nc++] = 16;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2097, &SvRdParser::a2098, &SvRdParser::a2099, &SvRdParser::a2103, &SvRdParser::a2104, &SvRdParser::a2105, &SvRdParser::a2106, &SvRdParser::a2107, &SvRdParser::a2108, &SvRdParser::a2109, &SvRdParser::a2110, &SvRdParser::a2111, &SvRdParser::a2112, &SvRdParser::a2113, &SvRdParser::a2114, &SvRdParser::a2115};
-  return resolve(cand, nc, kAlts, 16, 4, true, 817);
+  return resolve(cand, nc, kAlts, 16, 4, true);
 }
 
 int SvRdParser::d1167() {
@@ -47497,7 +47487,7 @@ int SvRdParser::d1168() {
   if (inSet(218, la)) cand[nc++] = 2;
   if (inSet(311, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2118, &SvRdParser::a2119, &SvRdParser::a2120};
-  return resolve(cand, nc, kAlts, 3, 4, true, 17);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d1169() {
@@ -47505,9 +47495,9 @@ int SvRdParser::d1169() {
   int cand[2];
   int nc = 0;
   if (inSet(136, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 884)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2121};
-  return resolve(cand, nc, kAlts, 1, 136, true, 884);
+  return resolve(cand, nc, kAlts, 1, 136, true);
 }
 
 int SvRdParser::d1170() {
@@ -47515,9 +47505,9 @@ int SvRdParser::d1170() {
   int cand[2];
   int nc = 0;
   if (inSet(17, la)) cand[nc++] = 1;
-  if (followOk(la, 17, false, 884)) cand[nc++] = 2;
+  if (followOk(la, 17, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2123};
-  return resolve(cand, nc, kAlts, 1, 17, false, 884);
+  return resolve(cand, nc, kAlts, 1, 17, false);
 }
 
 int SvRdParser::d1171() {
@@ -47525,9 +47515,9 @@ int SvRdParser::d1171() {
   int cand[2];
   int nc = 0;
   if (inSet(17, la)) cand[nc++] = 1;
-  if (followOk(la, 136, true, 884)) cand[nc++] = 2;
+  if (followOk(la, 136, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2122};
-  return resolve(cand, nc, kAlts, 1, 136, true, 884);
+  return resolve(cand, nc, kAlts, 1, 136, true);
 }
 
 int SvRdParser::d1172() {
@@ -47535,9 +47525,9 @@ int SvRdParser::d1172() {
   int cand[2];
   int nc = 0;
   if (inSet(136, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 884)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2124};
-  return resolve(cand, nc, kAlts, 1, 4, true, 884);
+  return resolve(cand, nc, kAlts, 1, 4, true);
 }
 
 int SvRdParser::d1173() {
@@ -47545,9 +47535,9 @@ int SvRdParser::d1173() {
   int cand[2];
   int nc = 0;
   if (inSet(17, la)) cand[nc++] = 1;
-  if (followOk(la, 17, false, 135)) cand[nc++] = 2;
+  if (followOk(la, 17, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2126};
-  return resolve(cand, nc, kAlts, 1, 17, false, 135);
+  return resolve(cand, nc, kAlts, 1, 17, false);
 }
 
 int SvRdParser::d1174() {
@@ -47561,9 +47551,9 @@ int SvRdParser::d1175() {
   int cand[2];
   int nc = 0;
   if (inSet(136, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 885)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2127};
-  return resolve(cand, nc, kAlts, 1, 136, true, 885);
+  return resolve(cand, nc, kAlts, 1, 136, true);
 }
 
 int SvRdParser::d1176() {
@@ -47571,9 +47561,9 @@ int SvRdParser::d1176() {
   int cand[2];
   int nc = 0;
   if (inSet(17, la)) cand[nc++] = 1;
-  if (followOk(la, 17, false, 886)) cand[nc++] = 2;
+  if (followOk(la, 17, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2129};
-  return resolve(cand, nc, kAlts, 1, 17, false, 886);
+  return resolve(cand, nc, kAlts, 1, 17, false);
 }
 
 int SvRdParser::d1177() {
@@ -47587,9 +47577,9 @@ int SvRdParser::d1178() {
   int cand[2];
   int nc = 0;
   if (inSet(136, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 886)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2130};
-  return resolve(cand, nc, kAlts, 1, 4, true, 886);
+  return resolve(cand, nc, kAlts, 1, 4, true);
 }
 
 int SvRdParser::d1179() {
@@ -47602,7 +47592,7 @@ int SvRdParser::d1179() {
   if (inSet(887, la)) cand[nc++] = 4;
   if (inSet(38, la)) cand[nc++] = 5;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2131, &SvRdParser::a2132, &SvRdParser::a2133, &SvRdParser::a2134, &SvRdParser::a2135};
-  return resolve(cand, nc, kAlts, 5, 4, true, 747);
+  return resolve(cand, nc, kAlts, 5, 4, true);
 }
 
 int SvRdParser::d1180() {
@@ -47613,7 +47603,7 @@ int SvRdParser::d1180() {
   if (inSet(125, la)) cand[nc++] = 2;
   if (inSet(125, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2136, &SvRdParser::a2137, &SvRdParser::a2138};
-  return resolve(cand, nc, kAlts, 3, 4, true, 822);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d1181() {
@@ -47624,7 +47614,7 @@ int SvRdParser::d1181() {
   if (inSet(125, la)) cand[nc++] = 2;
   if (inSet(125, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2139, &SvRdParser::a2140, &SvRdParser::a2141};
-  return resolve(cand, nc, kAlts, 3, 4, true, 817);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d1182() {
@@ -47647,7 +47637,7 @@ int SvRdParser::d1184() {
   if (inSet(125, la)) cand[nc++] = 2;
   if (inSet(880, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2142, &SvRdParser::a2143, &SvRdParser::a2145};
-  return resolve(cand, nc, kAlts, 3, 4, true, 750);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d1185() {
@@ -47656,9 +47646,9 @@ int SvRdParser::d1185() {
   int nc = 0;
   if (inSet(230, la)) cand[nc++] = 1;
   if (inSet(168, la)) cand[nc++] = 2;
-  if (followOk(la, 379, false, 751)) cand[nc++] = 3;
+  if (followOk(la, 379, false)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2148, &SvRdParser::a2149};
-  return resolve(cand, nc, kAlts, 2, 379, false, 751);
+  return resolve(cand, nc, kAlts, 2, 379, false);
 }
 
 int SvRdParser::d1186() {
@@ -47682,7 +47672,7 @@ int SvRdParser::d1188() {
   if (inSet(880, la)) cand[nc++] = 3;
   if (inSet(125, la)) cand[nc++] = 4;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2147, &SvRdParser::a2150, &SvRdParser::a2152, &SvRdParser::a2154};
-  return resolve(cand, nc, kAlts, 4, 4, true, 751);
+  return resolve(cand, nc, kAlts, 4, 4, true);
 }
 
 int SvRdParser::d1189() {
@@ -47691,9 +47681,9 @@ int SvRdParser::d1189() {
   int nc = 0;
   if (inSet(230, la)) cand[nc++] = 1;
   if (inSet(168, la)) cand[nc++] = 2;
-  if (followOk(la, 60, false, 135)) cand[nc++] = 3;
+  if (followOk(la, 60, false)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2155, &SvRdParser::a2156};
-  return resolve(cand, nc, kAlts, 2, 60, false, 135);
+  return resolve(cand, nc, kAlts, 2, 60, false);
 }
 
 int SvRdParser::d1190() {
@@ -47703,7 +47693,7 @@ int SvRdParser::d1190() {
   if (inSet(38, la)) cand[nc++] = 1;
   if (inSet(60, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2157, &SvRdParser::a2158};
-  return resolve(cand, nc, kAlts, 2, 126, true, 135);
+  return resolve(cand, nc, kAlts, 2, 126, true);
 }
 
 int SvRdParser::d1191() {
@@ -47797,9 +47787,9 @@ int SvRdParser::d1200() {
   int cand[2];
   int nc = 0;
   if (inSet(126, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 895)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2198};
-  return resolve(cand, nc, kAlts, 1, 126, true, 895);
+  return resolve(cand, nc, kAlts, 1, 126, true);
 }
 
 int SvRdParser::d1201() {
@@ -47829,9 +47819,9 @@ int SvRdParser::d1204() {
   int cand[2];
   int nc = 0;
   if (inSet(126, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 897)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2206};
-  return resolve(cand, nc, kAlts, 1, 126, true, 897);
+  return resolve(cand, nc, kAlts, 1, 126, true);
 }
 
 int SvRdParser::d1205() {
@@ -47877,9 +47867,9 @@ int SvRdParser::d1209() {
   int cand[2];
   int nc = 0;
   if (inSet(168, la)) cand[nc++] = 1;
-  if (followOk(la, 38, false, 895)) cand[nc++] = 2;
+  if (followOk(la, 38, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2227};
-  return resolve(cand, nc, kAlts, 1, 38, false, 895);
+  return resolve(cand, nc, kAlts, 1, 38, false);
 }
 
 int SvRdParser::d1210() {
@@ -47889,7 +47879,7 @@ int SvRdParser::d1210() {
   if (inSet(168, la)) cand[nc++] = 1;
   if (inSet(60, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2226, &SvRdParser::a2228};
-  return resolve(cand, nc, kAlts, 2, 4, true, 895);
+  return resolve(cand, nc, kAlts, 2, 4, true);
 }
 
 int SvRdParser::d1211() {
@@ -47899,9 +47889,9 @@ int SvRdParser::d1211() {
   if (inSet(230, la)) cand[nc++] = 1;
   if (inSet(168, la)) cand[nc++] = 2;
   if (inSet(168, la)) cand[nc++] = 3;
-  if (followOk(la, 60, false, 509)) cand[nc++] = 4;
+  if (followOk(la, 60, false)) cand[nc++] = 4;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2229, &SvRdParser::a2230, &SvRdParser::a2231};
-  return resolve(cand, nc, kAlts, 3, 60, false, 509);
+  return resolve(cand, nc, kAlts, 3, 60, false);
 }
 
 int SvRdParser::d1212() {
@@ -47921,9 +47911,9 @@ int SvRdParser::d1214() {
   int cand[2];
   int nc = 0;
   if (inSet(126, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 509)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2233};
-  return resolve(cand, nc, kAlts, 1, 126, true, 509);
+  return resolve(cand, nc, kAlts, 1, 126, true);
 }
 
 int SvRdParser::d1215() {
@@ -47932,9 +47922,9 @@ int SvRdParser::d1215() {
   int nc = 0;
   if (inSet(211, la)) cand[nc++] = 1;
   if (inSet(168, la)) cand[nc++] = 2;
-  if (followOk(la, 38, false, 315)) cand[nc++] = 3;
+  if (followOk(la, 38, false)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2235, &SvRdParser::a2236};
-  return resolve(cand, nc, kAlts, 2, 38, false, 315);
+  return resolve(cand, nc, kAlts, 2, 38, false);
 }
 
 int SvRdParser::d1216() {
@@ -47947,10 +47937,10 @@ int SvRdParser::d1217() {
   const size_t la = LA(1);
   int cand[3];
   int nc = 0;
-  if (inSet(900, la) || followOk(la, 69, false, 899)) cand[nc++] = 1;
+  if (inSet(900, la) || followOk(la, 69, false)) cand[nc++] = 1;
   if (inSet(112, la)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2238, &SvRdParser::a2240};
-  return resolve(cand, nc, kAlts, 2, 69, false, 899);
+  return resolve(cand, nc, kAlts, 2, 69, false);
 }
 
 int SvRdParser::d1218() {
@@ -47958,9 +47948,9 @@ int SvRdParser::d1218() {
   int cand[2];
   int nc = 0;
   if (inSet(43, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 899)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2237};
-  return resolve(cand, nc, kAlts, 1, 4, true, 899);
+  return resolve(cand, nc, kAlts, 1, 4, true);
 }
 
 int SvRdParser::d1219() {
@@ -47968,9 +47958,9 @@ int SvRdParser::d1219() {
   int cand[2];
   int nc = 0;
   if (inSet(153, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 899)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2242};
-  return resolve(cand, nc, kAlts, 1, 153, true, 899);
+  return resolve(cand, nc, kAlts, 1, 153, true);
 }
 
 int SvRdParser::d1220() {
@@ -47984,7 +47974,7 @@ int SvRdParser::d1220() {
   if (inSet(153, la)) cand[nc++] = 5;
   if (inSet(153, la)) cand[nc++] = 6;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2241, &SvRdParser::a2243, &SvRdParser::a2244, &SvRdParser::a2245, &SvRdParser::a2246, &SvRdParser::a2247};
-  return resolve(cand, nc, kAlts, 6, 4, true, 899);
+  return resolve(cand, nc, kAlts, 6, 4, true);
 }
 
 int SvRdParser::d1221() {
@@ -47994,9 +47984,9 @@ int SvRdParser::d1221() {
   if (inSet(881, la)) cand[nc++] = 1;
   if (inSet(15, la)) cand[nc++] = 2;
   if (inSet(376, la)) cand[nc++] = 3;
-  if (followOk(la, 4, true, 0)) cand[nc++] = 4;
+  if (followOk(la, 4, true)) cand[nc++] = 4;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2251, &SvRdParser::a2252, &SvRdParser::a2253};
-  return resolve(cand, nc, kAlts, 3, 4, true, 0);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d1222() {
@@ -48051,9 +48041,9 @@ int SvRdParser::d1224() {
   int cand[2];
   int nc = 0;
   if (inSet(936, la)) cand[nc++] = 1;
-  if (followOk(la, 4, true, 36)) cand[nc++] = 2;
+  if (followOk(la, 4, true)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2287};
-  return resolve(cand, nc, kAlts, 1, 4, true, 36);
+  return resolve(cand, nc, kAlts, 1, 4, true);
 }
 
 int SvRdParser::d1225() {
@@ -48066,7 +48056,7 @@ int SvRdParser::d1225() {
   if (inSet(537, la)) cand[nc++] = 4;
   if (inSet(538, la)) cand[nc++] = 5;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2289, &SvRdParser::a2290, &SvRdParser::a2291, &SvRdParser::a2292, &SvRdParser::a2293};
-  return resolve(cand, nc, kAlts, 5, 4, true, 937);
+  return resolve(cand, nc, kAlts, 5, 4, true);
 }
 
 int SvRdParser::d1226() {
@@ -48129,9 +48119,9 @@ int SvRdParser::d1234() {
   int cand[2];
   int nc = 0;
   if (inSet(38, la)) cand[nc++] = 1;
-  if (followOk(la, 38, false, 942)) cand[nc++] = 2;
+  if (followOk(la, 38, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2310};
-  return resolve(cand, nc, kAlts, 1, 38, false, 942);
+  return resolve(cand, nc, kAlts, 1, 38, false);
 }
 
 int SvRdParser::d1235() {
@@ -48152,7 +48142,7 @@ int SvRdParser::d1236() {
   if (inSet(949, la)) cand[nc++] = 6;
   if (inSet(949, la)) cand[nc++] = 7;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2311, &SvRdParser::a2312, &SvRdParser::a2313, &SvRdParser::a2314, &SvRdParser::a2315, &SvRdParser::a2316, &SvRdParser::a2317};
-  return resolve(cand, nc, kAlts, 7, 4, true, 942);
+  return resolve(cand, nc, kAlts, 7, 4, true);
 }
 
 int SvRdParser::d1237() {
@@ -48166,9 +48156,9 @@ int SvRdParser::d1238() {
   int cand[2];
   int nc = 0;
   if (inSet(38, la)) cand[nc++] = 1;
-  if (followOk(la, 38, false, 950)) cand[nc++] = 2;
+  if (followOk(la, 38, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2319};
-  return resolve(cand, nc, kAlts, 1, 38, false, 950);
+  return resolve(cand, nc, kAlts, 1, 38, false);
 }
 
 int SvRdParser::d1239() {
@@ -48182,9 +48172,9 @@ int SvRdParser::d1240() {
   int cand[2];
   int nc = 0;
   if (inSet(38, la)) cand[nc++] = 1;
-  if (followOk(la, 38, false, 8)) cand[nc++] = 2;
+  if (followOk(la, 38, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2322};
-  return resolve(cand, nc, kAlts, 1, 38, false, 8);
+  return resolve(cand, nc, kAlts, 1, 38, false);
 }
 
 int SvRdParser::d1241() {
@@ -48198,9 +48188,9 @@ int SvRdParser::d1242() {
   int cand[2];
   int nc = 0;
   if (inSet(38, la)) cand[nc++] = 1;
-  if (followOk(la, 38, false, 8)) cand[nc++] = 2;
+  if (followOk(la, 38, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2326};
-  return resolve(cand, nc, kAlts, 1, 38, false, 8);
+  return resolve(cand, nc, kAlts, 1, 38, false);
 }
 
 int SvRdParser::d1243() {
@@ -48217,7 +48207,7 @@ int SvRdParser::d1244() {
   if (inSet(947, la)) cand[nc++] = 2;
   if (inSet(947, la)) cand[nc++] = 3;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2321, &SvRdParser::a2323, &SvRdParser::a2325};
-  return resolve(cand, nc, kAlts, 3, 4, true, 8);
+  return resolve(cand, nc, kAlts, 3, 4, true);
 }
 
 int SvRdParser::d1245() {
@@ -48225,9 +48215,9 @@ int SvRdParser::d1245() {
   int cand[2];
   int nc = 0;
   if (inSet(38, la)) cand[nc++] = 1;
-  if (followOk(la, 38, false, 8)) cand[nc++] = 2;
+  if (followOk(la, 38, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2329};
-  return resolve(cand, nc, kAlts, 1, 38, false, 8);
+  return resolve(cand, nc, kAlts, 1, 38, false);
 }
 
 int SvRdParser::d1246() {
@@ -48241,9 +48231,9 @@ int SvRdParser::d1247() {
   int cand[2];
   int nc = 0;
   if (inSet(38, la)) cand[nc++] = 1;
-  if (followOk(la, 38, false, 8)) cand[nc++] = 2;
+  if (followOk(la, 38, false)) cand[nc++] = 2;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2333};
-  return resolve(cand, nc, kAlts, 1, 38, false, 8);
+  return resolve(cand, nc, kAlts, 1, 38, false);
 }
 
 int SvRdParser::d1248() {
@@ -48261,7 +48251,7 @@ int SvRdParser::d1249() {
   if (inSet(947, la)) cand[nc++] = 3;
   if (inSet(947, la)) cand[nc++] = 4;
   static constexpr AltFn kAlts[] = {&SvRdParser::a2328, &SvRdParser::a2330, &SvRdParser::a2332, &SvRdParser::a2335};
-  return resolve(cand, nc, kAlts, 4, 4, true, 8);
+  return resolve(cand, nc, kAlts, 4, 4, true);
 }
 
 }  // namespace SURELOG::rd

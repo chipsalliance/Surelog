@@ -205,6 +205,17 @@ TEST(SvRdParserTest, Probe) {
   const char* text = std::getenv("SURELOG_RDPROBE");
   if (text == nullptr) GTEST_SKIP();
   std::cout << "PROBE: " << compareWithAntlr(text) << std::endl;
+  if (std::getenv("SURELOG_RDPROBE_TREES") != nullptr) {
+    Lexed lexed(text);
+    SV3_1aParser antlrParser(&lexed.tokens);
+    antlrParser.removeErrorListeners();
+    std::cout << "ANTLR: "
+              << antlrParser.top_level_rule()->toStringTree(&antlrParser)
+              << std::endl;
+    rd::SvRdParser rdParser(&lexed.tokens);
+    if (auto* t = rdParser.parse())
+      std::cout << "RD:    " << t->toStringTree(&antlrParser) << std::endl;
+  }
 }
 }  // namespace
 }  // namespace SURELOG
