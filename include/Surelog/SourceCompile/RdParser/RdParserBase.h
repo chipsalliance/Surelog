@@ -222,6 +222,17 @@ class RdParserBase {
   void trace(size_t pos, int nv, const int* viable, const size_t* ends, int k,
              bool ok) const;
 
+  // The memo table, for the continuation checks of the generated parser.
+  bool memoFind(const std::pair<uint64_t, uint64_t>& key, int64_t* value) const {
+    auto it = m_memo.find(key);
+    if (it == m_memo.end()) return false;
+    *value = it->second;
+    return true;
+  }
+  void memoStore(const std::pair<uint64_t, uint64_t>& key, int64_t value) {
+    m_memo.emplace(key, value);
+  }
+
  private:
   void own(antlr4::tree::ParseTree* node);
   void replaceLastChild(antlr4::ParserRuleContext* parent,

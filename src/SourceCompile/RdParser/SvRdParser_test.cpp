@@ -20,6 +20,8 @@
 #include <parser/SV3_1aParser.h>
 
 #include <chrono>
+#include <fstream>
+#include <sstream>
 #include <cstdlib>
 #include <iostream>
 #include <memory>
@@ -200,6 +202,19 @@ TEST(SvRdParserTest, LongConcatenationIsLinear) {
   EXPECT_LT(large, 30 * small + 0.5);
 }
 
+// Each comma of the argument list is a decision whose continuation check
+// runs the later commas' decisions: exponential in the horizon unless the
+// checks are memoised.
+TEST(SvRdParserTest, LongArgumentListIsFast) {
+  std::string text = "module m; initial n = $sscanf(l, \"%s\"";
+  for (int i = 0; i < 300; ++i) text += ", a" + std::to_string(i);
+  text += "); endmodule";
+  EXPECT_EQ(compareWithAntlr(text), "");
+  bool parsed = false;
+  EXPECT_LT(secondsToParse(text, &parsed), 2.0);
+  EXPECT_TRUE(parsed);
+}
+
 TEST(SvRdParserTest, GarbageDoesNotCrash) {
   const char* inputs[] = {"", ")", "module", "module m; assign = ; endmodule",
                           "class", "endmodule endmodule", "(((((", "#(#(#("};
@@ -220,7 +235,15 @@ namespace {
 // Development probe: SURELOG_RDPROBE="<sv text>" bin/SvRdParser_test
 // --gtest_filter=*Probe* prints the first difference with ANTLR.
 TEST(SvRdParserTest, Probe) {
-  const char* text = std::getenv("SURELOG_RDPROBE");
+  std::string fileText;
+  if (const char* f = std::getenv("SURELOG_RDPROBE_FILE")) {
+    std::ifstream in(f);
+    std::stringstream ss;
+    ss << in.rdbuf();
+    fileText = ss.str();
+  }
+  const char* text =
+      fileText.empty() ? std::getenv("SURELOG_RDPROBE") : fileText.c_str();
   if (text == nullptr) GTEST_SKIP();
   if (std::getenv("SURELOG_RDPROBE_STATS") != nullptr) {
     Lexed lexed(text);

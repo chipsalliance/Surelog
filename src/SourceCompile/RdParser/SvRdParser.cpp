@@ -2,6 +2,7 @@
 // NOLINTBEGIN
 #include "SvRdParser.h"
 
+#include <cstring>
 #include <utility>
 
 namespace SURELOG::rd {
@@ -5790,7 +5791,30 @@ bool SvRdParser::continuationOk(KFn k, size_t from) {
   if (from + m_horizonTokens < m_horizon) m_horizon = from + m_horizonTokens;
   // The check is cut short by an enclosing check's horizon, not its own.
   const bool inherited = savedHorizon <= from + m_horizonTokens;
+  // Memoised by (continuation, position, context, horizon): a check
+  // runs decisions that check their own continuations, which would
+  // otherwise be exponential in the horizon.
+  uint64_t kbits[2] = {0, 0};
+  std::memcpy(kbits, &k, sizeof(k) < sizeof(kbits) ? sizeof(k) : sizeof(kbits));
+  const std::pair<uint64_t, uint64_t> key{
+      (kbits[0] * 0x9E3779B97F4A7C15ULL) ^ (kbits[1] * 0xC2B2AE3D27D4EB4FULL) ^
+          (m_frames.back().ctx * 0xBF58476D1CE4E5B9ULL) ^
+          (m_horizon * 0xD6E8FEB86659FD93ULL),
+      from | (uint64_t{1} << 61)};
+  if (int64_t v = 0; memoFind(key, &v)) {
+    if (v & 2) ++m_truncations;
+    if (v & 4) ++m_horizonHits;
+    const size_t low = static_cast<size_t>(v >> 3);
+    if (low < m_lowWater) m_lowWater = low;
+    m_pos = savedPos;
+    m_build = savedBuild;
+    m_horizon = savedHorizon;
+    return (v & 1) != 0;
+  }
   const uint64_t savedTruncations = m_truncations;
+  const uint64_t savedHits = m_horizonHits;
+  const size_t savedLow = m_lowWater;
+  m_lowWater = ~size_t{0};
   std::vector<Frame> popped;
   bool ok = false;
   try {
@@ -5810,6 +5834,13 @@ bool SvRdParser::continuationOk(KFn k, size_t from) {
   // With its own horizon, the check is a function of its context,
   // whatever was cut short inside it: that taints nothing outside.
   if (!inherited) m_truncations = savedTruncations;
+  const size_t low = m_lowWater < (size_t{1} << 40) ? m_lowWater : (size_t{1} << 40);
+  if (!m_abort) {
+    memoStore(key, static_cast<int64_t>(
+                            (ok ? 1 : 0) | (m_truncations != savedTruncations ? 2 : 0) |
+                            (m_horizonHits != savedHits ? 4 : 0) | (low << 3)));
+  }
+  if (savedLow < m_lowWater) m_lowWater = savedLow;
   while (!popped.empty()) {
     m_frames.push_back(popped.back());
     popped.pop_back();
