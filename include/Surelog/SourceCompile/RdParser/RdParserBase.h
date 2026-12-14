@@ -80,6 +80,7 @@ class RdParserBase {
   antlr4::Token* failureToken() const;
   // Statistics: speculations run, memo entries.
   uint64_t speculations() const { return m_speculations; }
+  uint64_t continuations() const { return m_continuations; }
   size_t memoSize() const { return m_memo.size(); }
 
   // Overrides the stack budget, in bytes (tests).
@@ -92,6 +93,8 @@ class RdParserBase {
 
   // Resets the state; false if there are no tokens.
   bool beginParse();
+  // Drops every token but the final EOF.
+  void keepOnlyEof();
 
   // ---- tokens (on the default channel only)
   size_t LA(size_t k) const {
@@ -120,7 +123,7 @@ class RdParserBase {
   // (exact LL(1) follow), speculating or not.
   bool followOk(size_t la, uint32_t localSet, bool reachesEnd) const {
     if (inSet(localSet, la)) return true;
-    return reachesEnd && inDynSet(m_followStack.back(), la);
+    return reachesEnd && inDynSet(m_frames.back().follow, la);
   }
 
   // ---- matching
@@ -170,6 +173,10 @@ class RdParserBase {
     bool m_done = false;
     bool m_result = false;
     bool m_pushed = false;
+    uint64_t m_truncations = 0;
+    size_t m_index = 0;
+    size_t m_savedLowWater = 0;
+    uint64_t m_ctx = 0;
   };
 
   static constexpr size_t kEofType = ~size_t{0};
@@ -181,13 +188,35 @@ class RdParserBase {
   bool m_abort = false;
   bool m_tooDeep = false;
   bool m_matchedEOF = false;
-  int m_specDepth = 0;
   uint64_t m_speculations = 0;
   size_t m_failPos = ~size_t{0};
   antlr4::ParserRuleContext* m_root = nullptr;
-  // Dynamic follow sets of the rule invocations on the stack (ids into
-  // m_dynSets); the bottom one is the empty set of the start rule.
-  std::vector<uint32_t> m_followStack;
+  // The rule invocations on the stack: call site, dynamic follow set (an
+  // id into m_dynWords) and precedence.  The bottom one is the start rule's
+  // (no site, the empty follow set).
+  struct Frame {
+    uint32_t site;
+    uint32_t follow;
+    int prec;
+    uint64_t ctx;  // hash of the sites and precedences of the stack
+  };
+  std::vector<Frame> m_frames;
+  // While checking a continuation: the token index where the check stops
+  // with success (match() throws HorizonReached there).
+  struct HorizonReached {};
+  size_t m_horizon = ~size_t{0};
+  size_t m_horizonTokens = 12;
+  uint64_t m_continuations = 0;
+  // Continuation checks cut short by an enclosing check's horizon.
+  uint64_t m_truncations = 0;
+  // The lowest stack size a continuation check popped down to, since the
+  // innermost rule invocation started.
+  size_t m_lowWater = ~size_t{0};
+  Frame popFrameForContinuation();
+  // SURELOG_RDPARSER_TRACE: logs the continuation checks to stderr.
+  bool m_trace = false;
+  void trace(size_t pos, int nv, const int* viable, const size_t* ends, int k,
+             bool ok) const;
 
  private:
   void own(antlr4::tree::ParseTree* node);

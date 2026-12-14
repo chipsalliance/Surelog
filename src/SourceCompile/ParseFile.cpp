@@ -1241,6 +1241,23 @@ bool ParseFile::parseOneFile_(PathId fileId, uint32_t lineOffset) {
     }
     rd::rdLog(StrCat("RDPARSE ", rdParser->tooDeep() ? "DEEP " : "FALLBACK ",
                      rdLocation_(fileId, lineOffset, rdParser->failureToken())));
+    if (rdParser->tooDeep()) {
+      // Nested deeper than the stack allows: ANTLR would overflow it.  A
+      // syntax error, and the file stands as empty.
+      if (antlr4::Token* t = rdParser->failureToken()) {
+        const uint32_t line = static_cast<uint32_t>(t->getLine()) + lineOffset;
+        Location loc(getFileId(line), getLineNb(line),
+                     static_cast<uint16_t>(t->getCharPositionInLine()),
+                     registerSymbol("nesting too deep for the parser"));
+        Error err(ErrorDefinition::PA_SYNTAX_ERROR, loc);
+        addError(err);
+      }
+      if (antlr4::tree::ParseTree* tree = rdParser->parseEmpty()) {
+        m_antlrParserHandler->m_rdParser = rdParser;
+        m_antlrParserHandler->m_tree = tree;
+        return true;
+      }
+    }
     delete rdParser;
   }
 

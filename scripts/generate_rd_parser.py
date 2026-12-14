@@ -495,23 +495,175 @@ class Gen:
       return 'antlr4::Token::EOF'
     return f'{self.P}::{name}'
 
+  # ---- structure: element follows, alternative containers
+  def prepare(self):
+    """Follow sets of every element and the container of every alternative
+    (what comes after it): ('end',), ('block', alt, j), ('loop', alt, j, B)
+    or ('lrloop', rule)."""
+    self.follow_of = {}
+    self.container = {}
+    self.rule_of_alt = {}
+
+    def visit(e, fo):
+      self.follow_of[id(e)] = fo
+
+    def walk(alt, rule):
+      self.rule_of_alt[id(alt)] = rule
+      for j, e in enumerate(alt.elems):
+        if isinstance(e, Block):
+          for a in e.alts:
+            if e.kind in ('', '?'):
+              self.container[id(a)] = ('block', alt, j)
+            else:
+              self.container[id(a)] = ('loop', alt, j, e)
+            walk(a, rule)
+
+    for r in self.rules:
+      self.rule_walk(r, visit)
+      if r.lr:
+        primary, loop = r.lr
+        r.pblock = Block(primary)
+        lf, _, _ = self.A.alts_info([a for _, a in loop])
+        self.follow_of[id(r.pblock)] = (set(lf), True)
+        for a in primary + [a for _, a in loop]:
+          self.container[id(a)] = ('lrloop', r)
+          walk(a, r)
+      else:
+        for a in r.alts:
+          self.container[id(a)] = ('end',)
+          walk(a, r)
+
+  # ---- continuations: parse the rest of a rule from a position
+  def kname(self, alt, i):
+    key = ('k', id(alt), i)
+    if key not in self.kfns:
+      name = f'k{len(self.kfns)}'
+      self.kfns[key] = name
+      self.kwork.append((name, 'seq', alt, i))
+    return self.kfns[key]
+
+  def kloop_name(self, block, palt, j):
+    key = ('loop', id(block))
+    if key not in self.kfns:
+      name = f'k{len(self.kfns)}'
+      self.kfns[key] = name
+      self.kwork.append((name, 'loop', block, (palt, j)))
+    return self.kfns[key]
+
+  def klr_name(self, r):
+    key = ('lr', r.name)
+    if key not in self.kfns:
+      name = f'k{len(self.kfns)}'
+      self.kfns[key] = name
+      self.kwork.append((name, 'lr', r, None))
+    return self.kfns[key]
+
+  def cont_of(self, alt):
+    """The continuation after the end of `alt`."""
+    c = self.container[id(alt)]
+    if c[0] == 'end':
+      return 'kEnd'
+    if c[0] == 'block':
+      return self.kname(c[1], c[2] + 1)
+    if c[0] == 'loop':
+      return self.kloop_name(c[3], c[1], c[2])
+    return self.klr_name(c[1])
+
+  def gen_k(self, name, kind, obj, extra):
+    C = self.C
+    body = []
+    if kind == 'seq':
+      alt, i = obj, extra
+      rule = self.rule_of_alt[id(alt)]
+      for j in range(i, len(alt.elems)):
+        body += self.gen_elem(alt.elems[j], rule, 2, alt, j)
+      tail = self.cont_of(alt)
+    elif kind == 'loop':
+      block, (palt, j) = obj, extra
+      info = self.block_info[id(block)]
+      body += self.loop_code(info['dloop'], info['fns'], '  ')
+      tail = self.kname(palt, j + 1)
+    else:
+      r = obj
+      fns, d = r.lr_info
+      n = len(fns)
+      body.append('  for (;;) {')
+      body.append(f'    const int alt = {d}(prec);')
+      body.append(f'    if (alt == {n + 1}) break;')
+      body.append('    if (alt == 0) return fail();')
+      body.append('    switch (alt) {')
+      for k, fn in enumerate(fns):
+        body.append(f'      case {k + 1}: if (!{fn}(c)) return false; break;')
+      body.append('    }')
+      body.append('  }')
+      tail = 'kEnd'
+    code = [f'bool {C}::{name}(int prec) {{',
+            '  (void)prec;',
+            '  antlr4::ParserRuleContext* c = nullptr;',
+            '  (void)c;'] + body + [f'  return {tail}(prec);', '}', '']
+    self.kcode.append((name, code))
+
   # ---- code for a sequence
-  def gen_seq(self, elems, rule, ind, follow_of):
+  def gen_seq(self, alt, rule, ind):
     out = []
-    for e in elems:
-      out += self.gen_elem(e, rule, ind, follow_of)
+    for j, e in enumerate(alt.elems):
+      out += self.gen_elem(e, rule, ind, alt, j)
     return out
 
-  def gen_elem(self, e, rule, ind, follow_of):
+  def loop_code(self, d, fns, sp):
+    n = len(fns)
+    lines = [f'{sp}for (;;) {{',
+             f'{sp}  const int alt = {d}();',
+             f'{sp}  if (alt == {n + 1}) break;',
+             f'{sp}  switch (alt) {{']
+    lines += [f'{sp}    case {k + 1}: if (!{fn}(c)) return false; break;'
+              for k, fn in enumerate(fns)]
+    lines += [f'{sp}    default: return fail();', f'{sp}  }}', f'{sp}}}']
+    return lines
+
+  def site_of(self, e, rule, owner, j):
+    if id(e) not in self.site_ids:
+      fo = self.follow_of[id(e)]
+      self.site_ids[id(e)] = len(self.sites)
+      self.sites.append((self.set_id(fo[0]), fo[1], e.name, rule.name,
+                         self.kname(owner, j + 1)))
+    return self.site_ids[id(e)]
+
+  def block_decisions(self, e, rule, owner, j):
+    """The alternative functions and decisions of a block, made once."""
+    if id(e) in self.block_info:
+      return self.block_info[id(e)]
+    info = {}
+    self.block_info[id(e)] = info
+    fo = self.follow_of[id(e)]
+    after_block = self.kname(owner, j + 1)
+    info['fns'] = [self.gen_alt_fn(a, rule) for a in e.alts]
+    fns = info['fns']
+    if e.kind == '':
+      info['d'] = self.gen_decision(rule, e.alts, fns, fo, False, False,
+                                    after_block, None)
+    elif e.kind == '?':
+      info['d'] = self.gen_decision(rule, e.alts, fns, fo, True, False,
+                                    after_block, after_block)
+    else:
+      f, _, _ = self.A.elem_info(e)
+      inner = (fo[0] | set(f), fo[1])
+      kl = self.kloop_name(e, owner, j)
+      if e.kind == '+':
+        info['d0'] = self.gen_decision(rule, e.alts, fns, inner, False, False,
+                                       kl, None)
+      info['dloop'] = self.gen_decision(rule, e.alts, fns, fo, True, True,
+                                        kl, after_block)
+    return info
+
+  def gen_elem(self, e, rule, ind, owner, j):
     sp = ' ' * ind
     if isinstance(e, Tok):
       return [f'{sp}if (!match({self.tok(e.name)}, c)) return false;']
     if isinstance(e, Pred):
       return [f'{sp}if (!({self.guard_expr(e.code)})) return fail();']
     if isinstance(e, Ref):
-      fo = follow_of[id(e)]
-      site = len(self.sites)
-      self.sites.append((self.set_id(fo[0]), fo[1], e.name, rule.name))
+      site = self.site_of(e, rule, owner, j)
       callee = self.rmap[e.name]
       if callee.lr:
         prec = e.prec if e.prec is not None else 0
@@ -519,60 +671,49 @@ class Gen:
       return [f'{sp}if (!r_{e.name}(c, {site})) return false;']
     # Block
     if e.kind == '' and len(e.alts) == 1:
-      return self.gen_seq(e.alts[0].elems, rule, ind, follow_of)
-    fo = follow_of[id(e)]
-    fns = [self.gen_alt_fn(a, rule, follow_of) for a in e.alts]
+      return self.gen_seq(e.alts[0], rule, ind)
+    info = self.block_decisions(e, rule, owner, j)
+    fns = info['fns']
     n = len(fns)
     lines = []
     calls = [f'{sp}    case {k + 1}: if (!{fn}(c)) return false; break;'
              for k, fn in enumerate(fns)]
     if e.kind == '':
-      d = self.gen_decision(rule, e.alts, fns, fo, exit_opt=False, loop=False)
-      lines.append(f'{sp}switch ({d}()) {{')
+      lines.append(f'{sp}switch ({info["d"]}()) {{')
       lines += calls
       lines.append(f'{sp}    default: return fail();')
       lines.append(f'{sp}}}')
     elif e.kind == '?':
-      d = self.gen_decision(rule, e.alts, fns, fo, exit_opt=True, loop=False)
-      lines.append(f'{sp}switch ({d}()) {{')
+      lines.append(f'{sp}switch ({info["d"]}()) {{')
       lines += calls
       lines.append(f'{sp}    case {n + 1}: break;')
       lines.append(f'{sp}    default: return fail();')
       lines.append(f'{sp}}}')
     else:
-      f, _, _ = self.A.elem_info(e)
-      inner = (fo[0] | set(f), fo[1])
       if e.kind == '+':
-        d0 = self.gen_decision(rule, e.alts, fns, inner, exit_opt=False,
-                               loop=False)
-        lines.append(f'{sp}switch ({d0}()) {{')
+        lines.append(f'{sp}switch ({info["d0"]}()) {{')
         lines += calls
         lines.append(f'{sp}    default: return fail();')
         lines.append(f'{sp}}}')
-      d = self.gen_decision(rule, e.alts, fns, fo, exit_opt=True, loop=True)
-      lines.append(f'{sp}for (;;) {{')
-      lines.append(f'{sp}  const int alt = {d}();')
-      lines.append(f'{sp}  if (alt == {n + 1}) break;')
-      lines.append(f'{sp}  switch (alt) {{')
-      lines += ['  ' + l for l in calls]
-      lines.append(f'{sp}      default: return fail();')
-      lines.append(f'{sp}  }}')
-      lines.append(f'{sp}}}')
+      lines += self.loop_code(info['dloop'], fns, sp)
     return lines
 
-  def gen_alt_fn(self, alt, rule, follow_of):
+  def gen_alt_fn(self, alt, rule):
     name = f'a{len(self.alt_fns)}'
     self.alt_fns.append(None)
     idx = len(self.alt_fns) - 1
-    body = self.gen_seq(alt.elems, rule, 2, follow_of)
+    body = self.gen_seq(alt, rule, 2)
     code = [f'bool {self.C}::{name}(antlr4::ParserRuleContext* c) {{',
             '  (void)c;'] + body + ['  return true;', '}', '']
     self.alt_fns[idx] = (name, code)
     return name
 
-  def gen_decision(self, rule, alts, fns, fo, exit_opt, loop, precs=None):
+  def gen_decision(self, rule, alts, fns, fo, exit_opt, loop, alt_cont,
+                   exit_cont, precs=None):
     """A predictor: returns 1..len(alts) for an alternative, len(alts)+1 for
-    the exit (when exit_opt), 0 when no alternative fits."""
+    the exit (when exit_opt), 0 when no alternative fits.  `alt_cont` /
+    `exit_cont` parse what comes after an alternative / the exit, for the
+    ambiguous cases."""
     d = f'd{self.ndec}'
     self.ndec += 1
     infos = [self.A.seq_info(a.elems) for a in alts]
@@ -611,7 +752,6 @@ class Gen:
     n = len(alts)
     after_id = self.set_id(after[0])
     fo_id = self.set_id(fo[0])
-    gid = self.set_id(gfollow)
     lines = [f'int {self.C}::{d}({"int prec" if precs else ""}) {{',
              '  const size_t la = LA(1);']
     if static:
@@ -646,8 +786,11 @@ class Gen:
         lines.append(f'  if (followOk(la, {fo_id}, {str(fo[1]).lower()})) '
                      f'cand[nc++] = {n + 1};')
       fn_table = ', '.join(f'&{self.C}::{fn}' for fn in fns)
+      conts = [alt_cont] * n + ([exit_cont] if exit_opt else [])
+      k_table = ', '.join(f'&{self.C}::{k}' for k in conts)
       lines.append(f'  static constexpr AltFn kAlts[] = {{{fn_table}}};')
-      lines.append(f'  return resolve(cand, nc, kAlts, {n}, {after_id}, '
+      lines.append(f'  static constexpr KFn kConts[] = {{{k_table}}};')
+      lines.append(f'  return resolve(cand, nc, kAlts, kConts, {n}, {after_id}, '
                    f'{str(after[1]).lower()});')
     lines += ['}', '']
     self.decisions.append((d, bool(precs), lines))
@@ -655,11 +798,6 @@ class Gen:
 
   # ---- rules
   def gen_rule(self, r):
-    follow_of = {}
-
-    def visit(e, fo):
-      follow_of[id(e)] = fo
-    self.rule_walk(r, visit)
     P, C = self.P, self.C
     cls = f'{P}::{ctx_class(r.name)}'
     lines = []
@@ -670,16 +808,21 @@ class Gen:
     body = []
     if lr:
       primary, loop = r.lr
-      pblock = Block(primary)
-      lf, _, _ = self.A.alts_info([a for _, a in loop])
-      pfo = (set(lf), True)
-      follow_of[id(pblock)] = pfo
-      body += self.gen_elem(pblock, r, 2, follow_of)
-      fns = [self.gen_alt_fn(a, r, follow_of) for _, a in loop]
+      pblock = r.pblock
+      kl = self.klr_name(r)
+      pfns = [self.gen_alt_fn(a, r) for a in primary]
+      pd = self.gen_decision(r, primary, pfns, self.follow_of[id(pblock)],
+                             False, False, kl, None)
+      fns = [self.gen_alt_fn(a, r) for _, a in loop]
       d = self.gen_decision(r, [a for _, a in loop], fns, (set(), True),
-                            exit_opt=True, loop=True,
-                            precs=[p for p, _ in loop])
+                            True, True, kl, 'kEnd', precs=[p for p, _ in loop])
+      r.lr_info = (fns, d)
       n = len(loop)
+      body.append(f'  switch ({pd}()) {{')
+      for k, fn in enumerate(pfns):
+        body.append(f'    case {k + 1}: if (!{fn}(c)) return false; break;')
+      body.append('    default: return fail();')
+      body.append('  }')
       body.append('  for (;;) {')
       body.append(f'    const int alt = {d}(prec);')
       body.append(f'    if (alt == {n + 1}) break;')
@@ -691,11 +834,11 @@ class Gen:
       body.append('    }')
       body.append('  }')
     elif len(r.alts) == 1:
-      body += self.gen_seq(r.alts[0].elems, r, 2, follow_of)
+      body += self.gen_seq(r.alts[0], r, 2)
     else:
-      fns = [self.gen_alt_fn(a, r, follow_of) for a in r.alts]
-      d = self.gen_decision(r, r.alts, fns, (set(), True), exit_opt=False,
-                            loop=False)
+      fns = [self.gen_alt_fn(a, r) for a in r.alts]
+      d = self.gen_decision(r, r.alts, fns, (set(), True), False, False,
+                            'kEnd', None)
       body.append(f'  switch ({d}()) {{')
       for k, (a, fn) in enumerate(zip(r.alts, fns)):
         if labeled:
@@ -738,11 +881,19 @@ class Gen:
     return lines
 
   def generate(self, out_cpp, out_h, header_rel):
+    self.kfns = {}
+    self.kwork = []
+    self.kcode = []
+    self.block_info = {}
+    self.site_ids = {}
+    self.prepare()
     rule_code = []
     for r in self.rules:
       rule_code += self.gen_rule(r)
+    while self.kwork:
+      name, kind, obj, extra = self.kwork.pop(0)
+      self.gen_k(name, kind, obj, extra)
     P, C = self.P, self.C
-    start = self.rmap[self.start]
     # ---- header
     h = []
     guard = f'SURELOG_{C.upper()}_H'
@@ -766,13 +917,18 @@ class Gen:
     h.append(f'  // Parses `{self.start}`; nullptr when the input is not '
              'valid (or too deep).')
     h.append(f'  {P}::{ctx_class(self.start)}* parse();')
-    h.append('')
-    h.append(f'  static constexpr size_t kTokenCapacity = {self.token_cap};')
+    h.append('  // The tree of an empty input, over the EOF token of the stream: what')
+    h.append('  // stands for the file when tooDeep() stopped the parse.')
+    h.append(f'  {P}::{ctx_class(self.start)}* parseEmpty();')
     h.append('')
     h.append(' private:')
     h.append(f'  using AltFn = bool ({C}::*)(antlr4::ParserRuleContext*);')
-    h.append('  int resolve(const int* cand, int nc, const AltFn* fns, int nalts,')
-    h.append('              uint32_t afterSet, bool afterEnd);')
+    h.append(f'  using KFn = bool ({C}::*)(int);')
+    h.append('  int resolve(const int* cand, int nc, const AltFn* fns,')
+    h.append('              const KFn* conts, int nalts, uint32_t afterSet,')
+    h.append('              bool afterEnd);')
+    h.append('  bool continuationOk(KFn k, size_t from);')
+    h.append('  bool kEnd(int prec) { (void)prec; return true; }')
     for r in self.rules:
       extra = ', int prec' if r.lr else ''
       h.append(f'  bool r_{r.name}(antlr4::ParserRuleContext* p, uint32_t site{extra});')
@@ -782,6 +938,8 @@ class Gen:
       h.append(f'  bool {name}(antlr4::ParserRuleContext* c);')
     for d, has_prec, _ in self.decisions:
       h.append(f'  int {d}({"int prec" if has_prec else ""});')
+    for name, _ in self.kcode:
+      h.append(f'  bool {name}(int prec);')
     h.append('};')
     h.append('')
     h.append('}  // namespace SURELOG::rd')
@@ -793,6 +951,8 @@ class Gen:
              'DO NOT EDIT.')
     s.append('// NOLINTBEGIN')
     s.append(f'#include "{header_rel}"')
+    s.append('')
+    s.append('#include <utility>')
     s.append('')
     s.append('namespace SURELOG::rd {')
     s.append('')
@@ -808,7 +968,7 @@ class Gen:
     s.append('}')
     s.append('const std::vector<RdSite>& siteTable() {')
     s.append('  static const std::vector<RdSite> sites = {')
-    for set_id, end, callee, caller in self.sites:
+    for set_id, end, callee, caller, _ in self.sites:
       s.append(f'      {{{set_id}, {str(end).lower()}}},  // {caller} -> {callee}')
     s.append('  };')
     s.append('  return sites;')
@@ -820,24 +980,37 @@ class Gen:
     s.append('')
     s.append(f'{P}::{ctx_class(self.start)}* {C}::parse() {{')
     s.append('  if (!beginParse()) return nullptr;')
-    s.append('  antlr4::ParserRuleContext* root = nullptr;')
     s.append(f'  const bool ok = r_{self.start}(nullptr, kNoSite);')
-    s.append('  root = m_root;')
-    s.append('  if (!ok || root == nullptr) return nullptr;')
-    s.append(f'  return static_cast<{P}::{ctx_class(self.start)}*>(root);')
+    s.append('  if (!ok || m_root == nullptr) return nullptr;')
+    s.append(f'  return static_cast<{P}::{ctx_class(self.start)}*>(m_root);')
     s.append('}')
     s.append('')
-    s.append(f'int {C}::resolve(const int* cand, int nc, const AltFn* fns, int nalts,')
-    s.append('                   uint32_t afterSet, bool afterEnd) {')
+    s.append(f'{P}::{ctx_class(self.start)}* {C}::parseEmpty() {{')
+    s.append('  if (!beginParse()) return nullptr;')
+    s.append('  keepOnlyEof();')
+    s.append(f'  const bool ok = r_{self.start}(nullptr, kNoSite);')
+    s.append('  if (!ok || m_root == nullptr) return nullptr;')
+    s.append(f'  return static_cast<{P}::{ctx_class(self.start)}*>(m_root);')
+    s.append('}')
+    s.append('')
+    s.append(f'int {C}::resolve(const int* cand, int nc, const AltFn* fns,')
+    s.append('                   const KFn* conts, int nalts, uint32_t afterSet,')
+    s.append('                   bool afterEnd) {')
     s.append('  if (nc == 0) return 0;')
     s.append('  if (nc == 1) return cand[0];')
-    s.append('  // The first candidate that parses and can be followed by the next')
-    s.append('  // token (on the real invocation stack): ANTLR resolves an ambiguity to')
-    s.append('  // the minimum alternative.  The exit, last, consumes nothing; its')
-    s.append('  // follow was checked.')
-    s.append('  for (int k = 0; k < nc; ++k) {')
+    s.append('  // The candidates that parse and can be followed by the next token on')
+    s.append('  // the real invocation stack.  The exit, last, consumes nothing (its')
+    s.append('  // follow was checked).')
+    s.append('  int viable[64];')
+    s.append('  size_t ends[64];')
+    s.append('  int nv = 0;')
+    s.append('  for (int k = 0; k < nc && nv < 64; ++k) {')
     s.append('    const int alt = cand[k];')
-    s.append('    if (alt > nalts) return alt;')
+    s.append('    if (alt > nalts) {')
+    s.append('      viable[nv] = alt;')
+    s.append('      ends[nv++] = m_pos;')
+    s.append('      continue;')
+    s.append('    }')
     s.append('    const size_t mark = m_pos;')
     s.append('    const bool build = m_build;')
     s.append('    m_build = false;')
@@ -847,15 +1020,78 @@ class Gen:
     s.append('    const size_t end = m_pos;')
     s.append('    m_pos = mark;')
     s.append('    if (m_abort) return 0;')
-    s.append('    if (ok && followOk(typeAt(end), afterSet, afterEnd)) return alt;')
+    s.append('    if (ok && followOk(typeAt(end), afterSet, afterEnd)) {')
+    s.append('      viable[nv] = alt;')
+    s.append('      ends[nv++] = end;')
+    s.append('    }')
     s.append('  }')
-    s.append('  return 0;')
+    s.append('  if (nv == 0) return 0;')
+    s.append('  if (nv == 1) return viable[0];')
+    s.append('  // Still ambiguous: the first one whose continuation -- the rest of')
+    s.append('  // the rule, then of each caller on the invocation stack -- parses up')
+    s.append('  // to the horizon (ANTLR resolves a true ambiguity to the minimum')
+    s.append('  // alternative).')
+    s.append('  // Candidates that end at the same token with the same continuation')
+    s.append('  // (all the alternatives of a block share theirs) are a true')
+    s.append('  // ambiguity: the first one, without looking further.')
+    s.append('  for (int k = 0; k + 1 < nv; ++k) {')
+    s.append('    bool same = true;')
+    s.append('    for (int j = k + 1; j < nv && same; ++j) {')
+    s.append('      same = ends[j] == ends[k] &&')
+    s.append('             conts[viable[j] - 1] == conts[viable[k] - 1];')
+    s.append('    }')
+    s.append('    if (same) return viable[k];')
+    s.append('    ++m_continuations;')
+    s.append('    const bool cok = continuationOk(conts[viable[k] - 1], ends[k]);')
+    s.append('    if (m_trace) trace(m_pos, nv, viable, ends, k, cok);')
+    s.append('    if (cok) return viable[k];')
+    s.append('    if (m_abort) return 0;')
+    s.append('  }')
+    s.append('  return viable[nv - 1];')
+    s.append('}')
+    s.append('')
+    s.append(f'bool {C}::continuationOk(KFn k, size_t from) {{')
+    s.append('  static const KFn kSiteConts[] = {')
+    for _, _, _, _, kn in self.sites:
+      s.append(f'      &{C}::{kn},')
+    s.append('  };')
+    s.append('  const size_t savedPos = m_pos;')
+    s.append('  const bool savedBuild = m_build;')
+    s.append('  const size_t savedHorizon = m_horizon;')
+    s.append('  m_build = false;')
+    s.append('  m_pos = from;')
+    s.append('  if (from + m_horizonTokens < m_horizon) m_horizon = from + m_horizonTokens;')
+    s.append('  std::vector<Frame> popped;')
+    s.append('  bool ok = false;')
+    s.append('  try {')
+    s.append('    ok = (this->*k)(m_frames.back().prec);')
+    s.append('    while (ok && m_frames.back().site != kNoSite) {')
+    s.append('      const uint32_t site = m_frames.back().site;')
+    s.append('      popped.push_back(popFrameForContinuation());')
+    s.append('      ok = (this->*kSiteConts[site])(m_frames.back().prec);')
+    s.append('    }')
+    s.append('  } catch (const HorizonReached&) {')
+    s.append('    ok = true;')
+    s.append('    // Cut short by an enclosing check\'s horizon: not what this check')
+    s.append('    // would say on its own, so what contains it is not memoised.')
+    s.append('    if (m_horizon < from + m_horizonTokens) ++m_truncations;')
+    s.append('  }')
+    s.append('  while (!popped.empty()) {')
+    s.append('    m_frames.push_back(popped.back());')
+    s.append('    popped.pop_back();')
+    s.append('  }')
+    s.append('  m_pos = savedPos;')
+    s.append('  m_build = savedBuild;')
+    s.append('  m_horizon = savedHorizon;')
+    s.append('  return ok;')
     s.append('}')
     s.append('')
     s += rule_code
     for _, code in self.alt_fns:
       s += code
     for _, _, code in self.decisions:
+      s += code
+    for _, code in self.kcode:
       s += code
     s.append('}  // namespace SURELOG::rd')
     s.append('// NOLINTEND')
@@ -886,8 +1122,8 @@ def main():
   gen.token_cap = args.token_capacity
   gen.generate(args.out_cpp, args.out_h, args.header_include)
   print(f'{len(rules)} rules, {gen.ndec} decisions, {len(gen.alt_fns)} '
-        f'alternative functions, {len(gen.set_list)} token sets, '
-        f'{len(gen.sites)} call sites')
+        f'alternative functions, {len(gen.kcode)} continuations, '
+        f'{len(gen.set_list)} token sets, {len(gen.sites)} call sites')
 
 
 if __name__ == '__main__':

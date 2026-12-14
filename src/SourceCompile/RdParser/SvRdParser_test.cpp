@@ -204,6 +204,20 @@ namespace {
 TEST(SvRdParserTest, Probe) {
   const char* text = std::getenv("SURELOG_RDPROBE");
   if (text == nullptr) GTEST_SKIP();
+  if (std::getenv("SURELOG_RDPROBE_STATS") != nullptr) {
+    Lexed lexed(text);
+    rd::SvRdParser rdParser(&lexed.tokens);
+    const auto start = std::chrono::steady_clock::now();
+    const bool ok = rdParser.parse() != nullptr;
+    std::cout << "STATS: ok=" << ok << " spec=" << rdParser.speculations()
+              << " cont=" << rdParser.continuations()
+              << " memo=" << rdParser.memoSize() << " s="
+              << std::chrono::duration<double>(
+                     std::chrono::steady_clock::now() - start)
+                     .count()
+              << std::endl;
+    return;
+  }
   std::cout << "PROBE: " << compareWithAntlr(text) << std::endl;
   if (std::getenv("SURELOG_RDPROBE_TREES") != nullptr) {
     Lexed lexed(text);

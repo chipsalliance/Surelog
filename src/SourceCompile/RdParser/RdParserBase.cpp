@@ -18,7 +18,10 @@
 
 #include <antlr4-runtime.h>
 
+#include <cstdlib>
+#include <cstdio>
 #include <map>
+#include <string>
 #include <mutex>
 
 #if defined(__linux__)
@@ -102,19 +105,51 @@ bool RdParserBase::beginParse() {
   m_abort = false;
   m_tooDeep = false;
   m_matchedEOF = false;
-  m_specDepth = 0;
   m_failPos = ~size_t{0};
   m_root = nullptr;
   m_memo.clear();
-  m_followStack.clear();
+  m_frames.clear();
+  m_horizon = ~size_t{0};
+  m_truncations = 0;
+  m_lowWater = ~size_t{0};
+  m_trace = std::getenv("SURELOG_RDPARSER_TRACE") != nullptr;
+  if (const char* h = std::getenv("SURELOG_RDPARSER_HORIZON"))
+    m_horizonTokens = std::strtoul(h, nullptr, 10);
   if (m_dynWords.empty()) {
     const std::vector<uint64_t> empty(m_words, 0);
     internDynSet(empty.data());  // id 0: what follows the start rule
   }
-  m_followStack.push_back(0);
+  m_frames.push_back(Frame{kNoSite, 0, 0, 0});
   m_arena.clear();
   m_stackLow = stackLowLimit(m_stackBudgetOverride);
   return true;
+}
+
+void RdParserBase::trace(size_t pos, int nv, const int* viable,
+                         const size_t* ends, int k, bool ok) const {
+  std::string line = "RDTRACE at '" + tokAt(pos)->getText() + "'@" +
+                     std::to_string(tokAt(pos)->getLine()) + ":" +
+                     std::to_string(tokAt(pos)->getCharPositionInLine()) +
+                     " build=" + std::to_string(m_build) +
+                     " horizon=" + std::to_string(m_horizon) + " viable:";
+  for (int i = 0; i < nv; ++i) {
+    line += " " + std::to_string(viable[i]) + "->'" + tokAt(ends[i])->getText() +
+            "'";
+  }
+  line += " checked " + std::to_string(viable[k]) + (ok ? " ok" : " FAILED");
+  fprintf(stderr, "%s\n", line.c_str());
+}
+
+RdParserBase::Frame RdParserBase::popFrameForContinuation() {
+  Frame f = m_frames.back();
+  m_frames.pop_back();
+  if (m_frames.size() < m_lowWater) m_lowWater = m_frames.size();
+  return f;
+}
+
+void RdParserBase::keepOnlyEof() {
+  m_toks.erase(m_toks.begin(), m_toks.end() - 1);
+  m_types.erase(m_types.begin(), m_types.end() - 1);
 }
 
 antlr4::Token* RdParserBase::failureToken() const {
@@ -158,6 +193,7 @@ bool RdParserBase::fail() {
 
 bool RdParserBase::match(size_t type, antlr4::ParserRuleContext* ctx) {
   if (m_abort) return false;
+  if (m_pos >= m_horizon) throw HorizonReached{};
   if (LA(1) != type) return fail();
   if (m_build) {
     auto* node = new antlr4::tree::TerminalNodeImpl(m_toks[m_pos]);
@@ -248,11 +284,20 @@ RdParserBase::RuleFrame::RuleFrame(RdParserBase* parser, size_t rule, int prec,
   }
   const uint32_t follow =
       site == kNoSite ? 0
-                      : parser->followOfCall(site, parser->m_followStack.back());
+                      : parser->followOfCall(site, parser->m_frames.back().follow);
+  // The invocation's context: the call sites and precedences on the stack.
+  const uint64_t ctx =
+      (parser->m_frames.back().ctx ^ (uint64_t{site} * 0x9E3779B97F4A7C15ULL) ^
+       (uint64_t(prec & 0xff) << 56)) *
+          0xBF58476D1CE4E5B9ULL +
+      0x94D049BB133111EBULL;
+  m_ctx = ctx;
   if (!parser->m_build) {
     m_key = (uint64_t{rule} << 40) | (uint64_t(prec & 0xff) << 32) | follow;
     m_key2 = m_start;
     auto it = parser->m_memo.find({m_key, m_key2});
+    if (it == parser->m_memo.end())
+      it = parser->m_memo.find({ctx ^ uint64_t{rule}, m_start | (uint64_t{1} << 63)});
     if (it != parser->m_memo.end()) {
       m_done = true;
       if (it->second >= 0) {
@@ -268,20 +313,39 @@ RdParserBase::RuleFrame::RuleFrame(RdParserBase* parser, size_t rule, int prec,
     m_done = true;
     return;
   }
-  parser->m_followStack.push_back(follow);
+  parser->m_frames.push_back(Frame{site, follow, prec, ctx});
   m_pushed = true;
+  m_truncations = parser->m_truncations;
+  m_index = parser->m_frames.size() - 1;
+  m_savedLowWater = parser->m_lowWater;
+  parser->m_lowWater = ~size_t{0};
 }
 
 RdParserBase::RuleFrame::~RuleFrame() {
-  if (m_pushed) m_parser->m_followStack.pop_back();
+  if (m_pushed) {
+    m_parser->m_frames.pop_back();
+    if (m_savedLowWater < m_parser->m_lowWater)
+      m_parser->m_lowWater = m_savedLowWater;
+  }
 }
 
 bool RdParserBase::RuleFrame::finish(bool ok) {
   if (m_parser->m_abort) return false;
-  if (!m_parser->m_build) {
-    m_parser->m_memo.emplace(
-        std::make_pair(m_key, m_key2),
-        ok ? static_cast<int64_t>(m_parser->m_pos) : int64_t{-1});
+  // Memoised by (rule, position, precedence, follow set) -- all the parse
+  // depends on -- unless a decision inside was resolved by a continuation
+  // check that went on past the end of this rule into its callers: then by
+  // (rule, position, context), the context being the whole invocation
+  // stack.  Not memoised at all when such a check was cut short by an
+  // enclosing check's horizon.
+  if (!m_parser->m_build && m_parser->m_truncations == m_truncations) {
+    const int64_t end = ok ? static_cast<int64_t>(m_parser->m_pos) : int64_t{-1};
+    if (m_parser->m_lowWater > m_index) {
+      m_parser->m_memo.emplace(std::make_pair(m_key, m_key2), end);
+    } else {
+      m_parser->m_memo.emplace(
+          std::make_pair(m_ctx ^ (m_key >> 40), m_start | (uint64_t{1} << 63)),
+          end);
+    }
   }
   return ok;
 }

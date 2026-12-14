@@ -568,6 +568,7 @@ set(surelog_SRC
   ${PROJECT_SOURCE_DIR}/src/SourceCompile/RdParser/RdParserBase.cpp
   ${PROJECT_SOURCE_DIR}/src/SourceCompile/RdParser/RdTreeCompare.cpp
   ${PROJECT_SOURCE_DIR}/src/SourceCompile/RdParser/SvRdParser.cpp
+  ${PROJECT_SOURCE_DIR}/src/SourceCompile/RdParser/VhdlRdParser.cpp
   ${PROJECT_SOURCE_DIR}/src/SourceCompile/VhdlParseFile.cpp
   ${PROJECT_SOURCE_DIR}/src/SourceCompile/ParserHarness.cpp
   ${PROJECT_SOURCE_DIR}/src/SourceCompile/PreprocessFile.cpp
@@ -797,6 +798,7 @@ if (SURELOG_BUILD_TESTS)
     src/SourceCompile/ParseFile_test.cpp
     src/SourceCompile/PreprocessFile_test.cpp
     src/SourceCompile/RdParser/SvRdParser_test.cpp
+    src/SourceCompile/RdParser/VhdlRdParser_test.cpp
     src/SourceCompile/SymbolTable_test.cpp
     src/SourceCompile/VhdlParseFile_test.cpp
     src/Utils/StringUtils_test.cpp
