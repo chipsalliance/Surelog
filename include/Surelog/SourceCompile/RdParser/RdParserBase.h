@@ -81,6 +81,8 @@ class RdParserBase {
   // Statistics: speculations run, memo entries.
   uint64_t speculations() const { return m_speculations; }
   uint64_t continuations() const { return m_continuations; }
+  // Parses redone with a longer continuation horizon.
+  uint64_t retries() const { return m_retries; }
   size_t memoSize() const { return m_memo.size(); }
 
   // Overrides the stack budget, in bytes (tests).
@@ -205,8 +207,10 @@ class RdParserBase {
   // with success (match() throws HorizonReached there).
   struct HorizonReached {};
   size_t m_horizon = ~size_t{0};
-  size_t m_horizonTokens = 12;
+  size_t m_horizonTokens = 32;
   uint64_t m_continuations = 0;
+  uint64_t m_retries = 0;
+  uint64_t m_horizonHits = 0;  // continuation checks that reached the horizon
   // Continuation checks cut short by an enclosing check's horizon.
   uint64_t m_truncations = 0;
   // The lowest stack size a continuation check popped down to, since the

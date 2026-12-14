@@ -106,6 +106,7 @@ bool RdParserBase::beginParse() {
   m_tooDeep = false;
   m_matchedEOF = false;
   m_failPos = ~size_t{0};
+  m_horizonHits = 0;
   m_root = nullptr;
   m_memo.clear();
   m_frames.clear();
@@ -113,6 +114,7 @@ bool RdParserBase::beginParse() {
   m_truncations = 0;
   m_lowWater = ~size_t{0};
   m_trace = std::getenv("SURELOG_RDPARSER_TRACE") != nullptr;
+  m_horizonTokens = 32;
   if (const char* h = std::getenv("SURELOG_RDPARSER_HORIZON"))
     m_horizonTokens = std::strtoul(h, nullptr, 10);
   if (m_dynWords.empty()) {
@@ -298,6 +300,11 @@ RdParserBase::RuleFrame::RuleFrame(RdParserBase* parser, size_t rule, int prec,
     auto it = parser->m_memo.find({m_key, m_key2});
     if (it == parser->m_memo.end())
       it = parser->m_memo.find({ctx ^ uint64_t{rule}, m_start | (uint64_t{1} << 63)});
+    if (it == parser->m_memo.end() && parser->m_horizon != ~size_t{0}) {
+      it = parser->m_memo.find(
+          {ctx ^ uint64_t{rule} ^ (parser->m_horizon * 0xD6E8FEB86659FD93ULL),
+           m_start | (uint64_t{3} << 62)});
+    }
     if (it != parser->m_memo.end()) {
       m_done = true;
       if (it->second >= 0) {
@@ -333,18 +340,25 @@ bool RdParserBase::RuleFrame::finish(bool ok) {
   if (m_parser->m_abort) return false;
   // Memoised by (rule, position, precedence, follow set) -- all the parse
   // depends on -- unless a decision inside was resolved by a continuation
-  // check that went on past the end of this rule into its callers: then by
-  // (rule, position, context), the context being the whole invocation
-  // stack.  Not memoised at all when such a check was cut short by an
-  // enclosing check's horizon.
-  if (!m_parser->m_build && m_parser->m_truncations == m_truncations) {
+  // check that went on past the end of this rule into its callers, or this
+  // runs inside a continuation check: then by (rule, position, context), the
+  // context being the whole invocation stack.  When a check inside was cut
+  // short by an enclosing check's horizon, the horizon is part of the key.
+  if (!m_parser->m_build) {
     const int64_t end = ok ? static_cast<int64_t>(m_parser->m_pos) : int64_t{-1};
-    if (m_parser->m_lowWater > m_index) {
+    const uint64_t rule = m_key >> 40;
+    if (m_parser->m_truncations != m_truncations) {
+      m_parser->m_memo.emplace(
+          std::make_pair(m_ctx ^ rule ^
+                             (m_parser->m_horizon * 0xD6E8FEB86659FD93ULL),
+                         m_start | (uint64_t{3} << 62)),
+          end);
+    } else if (m_parser->m_lowWater > m_index &&
+               m_parser->m_horizon == ~size_t{0}) {
       m_parser->m_memo.emplace(std::make_pair(m_key, m_key2), end);
     } else {
       m_parser->m_memo.emplace(
-          std::make_pair(m_ctx ^ (m_key >> 40), m_start | (uint64_t{1} << 63)),
-          end);
+          std::make_pair(m_ctx ^ rule, m_start | (uint64_t{1} << 63)), end);
     }
   }
   return ok;

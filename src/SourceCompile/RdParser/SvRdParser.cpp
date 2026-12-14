@@ -3285,10 +3285,19 @@ SvRdParser::SvRdParser(antlr4::TokenStream* tokens)
     : RdParserBase(tokens, setTable(), siteTable(), 512) {}
 
 SV3_1aParser::Top_level_ruleContext* SvRdParser::parse() {
-  if (!beginParse()) return nullptr;
-  const bool ok = r_top_level_rule(nullptr, kNoSite);
-  if (!ok || m_root == nullptr) return nullptr;
-  return static_cast<SV3_1aParser::Top_level_ruleContext*>(m_root);
+  // A continuation check cut short by its horizon succeeds; when that
+  // optimism leads the parse astray, it is redone with a horizon four
+  // times as long (twice) before declining.
+  for (int attempt = 0; attempt < 3; ++attempt) {
+    if (!beginParse()) return nullptr;
+    for (int k = 0; k < attempt; ++k) m_horizonTokens *= 4;
+    const bool ok = r_top_level_rule(nullptr, kNoSite);
+    if (ok && m_root != nullptr)
+      return static_cast<SV3_1aParser::Top_level_ruleContext*>(m_root);
+    if (m_tooDeep || m_horizonHits == 0) return nullptr;
+    ++m_retries;
+  }
+  return nullptr;
 }
 
 SV3_1aParser::Top_level_ruleContext* SvRdParser::parseEmpty() {
@@ -5779,6 +5788,9 @@ bool SvRdParser::continuationOk(KFn k, size_t from) {
   m_build = false;
   m_pos = from;
   if (from + m_horizonTokens < m_horizon) m_horizon = from + m_horizonTokens;
+  // The check is cut short by an enclosing check's horizon, not its own.
+  const bool inherited = savedHorizon <= from + m_horizonTokens;
+  const uint64_t savedTruncations = m_truncations;
   std::vector<Frame> popped;
   bool ok = false;
   try {
@@ -5790,10 +5802,14 @@ bool SvRdParser::continuationOk(KFn k, size_t from) {
     }
   } catch (const HorizonReached&) {
     ok = true;
+    ++m_horizonHits;
     // Cut short by an enclosing check's horizon: not what this check
     // would say on its own, so what contains it is not memoised.
-    if (m_horizon < from + m_horizonTokens) ++m_truncations;
+    if (inherited) ++m_truncations;
   }
+  // With its own horizon, the check is a function of its context,
+  // whatever was cut short inside it: that taints nothing outside.
+  if (!inherited) m_truncations = savedTruncations;
   while (!popped.empty()) {
     m_frames.push_back(popped.back());
     popped.pop_back();

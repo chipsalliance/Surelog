@@ -182,6 +182,24 @@ TEST(SvRdParserTest, ManyParameterizedTypedefsAreLinear) {
   EXPECT_LT(seconds, 2.0);
 }
 
+// Every element of the concatenation is an ambiguity (a bare identifier
+// then a select, or a hierarchical identifier) resolved by a continuation
+// check; checks must not make the enclosing rules unmemoisable.
+TEST(SvRdParserTest, LongConcatenationIsLinear) {
+  auto text = [](int n) {
+    std::string t = "module m; x u(.p({";
+    for (int i = 0; i < n; ++i) t += "a[" + std::to_string(i) + "], ";
+    return t + "b})); endmodule";
+  };
+  EXPECT_EQ(compareWithAntlr(text(50)), "");
+  bool parsed = false;
+  const double small = secondsToParse(text(200), &parsed);
+  EXPECT_TRUE(parsed);
+  const double large = secondsToParse(text(2000), &parsed);
+  EXPECT_TRUE(parsed);
+  EXPECT_LT(large, 30 * small + 0.5);
+}
+
 TEST(SvRdParserTest, GarbageDoesNotCrash) {
   const char* inputs[] = {"", ")", "module", "module m; assign = ; endmodule",
                           "class", "endmodule endmodule", "(((((", "#(#(#("};
