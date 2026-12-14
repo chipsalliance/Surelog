@@ -26,7 +26,15 @@
 #include <mutex>
 #include <string>
 
-#if defined(__linux__)
+#if defined(_WIN32)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#elif defined(__linux__) || defined(__APPLE__) || defined(__CYGWIN__)
 #include <pthread.h>
 #endif
 
@@ -54,33 +62,49 @@ const std::vector<uint64_t>& setWords(
 // Address below which the current thread's stack must not grow, keeping a
 // safety margin for the frames the parse does not count (listeners called
 // later run on a fresh stack; this is only the parse itself).
+// The lowest address of the calling thread's stack, 0 when the platform
+// does not say.  A thread's stack does not move, so it is read once per
+// thread (on the Linux main thread pthread_getattr_np parses
+// /proc/self/maps).
+uintptr_t threadStackLow() {
+  thread_local uintptr_t low = 0;
+  thread_local bool known = false;
+  if (known) return low;
+  known = true;
+#if defined(_WIN32)
+  // The whole reserve (the executables link with a 64MB stack); the guard
+  // pages at its bottom are inside the margin kept below.
+  ULONG_PTR lowLimit = 0;
+  ULONG_PTR highLimit = 0;
+  GetCurrentThreadStackLimits(&lowLimit, &highLimit);
+  low = static_cast<uintptr_t>(lowLimit);
+#elif defined(__APPLE__)
+  const pthread_t self = pthread_self();
+  const uintptr_t top =
+      reinterpret_cast<uintptr_t>(pthread_get_stackaddr_np(self));
+  const size_t size = pthread_get_stacksize_np(self);
+  if (top > size) low = top - size;
+#elif defined(__linux__) || defined(__CYGWIN__)
+  pthread_attr_t attr;
+  if (pthread_getattr_np(pthread_self(), &attr) == 0) {
+    void* addr = nullptr;
+    size_t size = 0;
+    if (pthread_attr_getstack(&attr, &addr, &size) == 0 && addr != nullptr)
+      low = reinterpret_cast<uintptr_t>(addr);
+    pthread_attr_destroy(&attr);
+  }
+#endif
+  return low;
+}
+
 uintptr_t stackLowLimit(size_t overrideBudget) {
   char probe = 0;
   const uintptr_t here = reinterpret_cast<uintptr_t>(&probe);
   constexpr size_t kMargin = 256 * 1024;
   if (overrideBudget != 0) return here - overrideBudget;
   size_t available = 1024 * 1024;  // conservative default
-#if defined(__linux__)
-  // The stack of a thread does not move: its bounds are read once (on the
-  // main thread pthread_getattr_np parses /proc/self/maps).
-  thread_local uintptr_t stackLow = 0;
-  if (stackLow != 0) {
-    if (here > stackLow) available = here - stackLow;
-    if (available <= 2 * kMargin) return here - available / 2;
-    return here - (available - kMargin);
-  }
-  pthread_attr_t attr;
-  if (pthread_getattr_np(pthread_self(), &attr) == 0) {
-    void* addr = nullptr;
-    size_t size = 0;
-    if (pthread_attr_getstack(&attr, &addr, &size) == 0 && addr != nullptr) {
-      const uintptr_t low = reinterpret_cast<uintptr_t>(addr);
-      stackLow = low;
-      if (here > low) available = here - low;
-    }
-    pthread_attr_destroy(&attr);
-  }
-#endif
+  const uintptr_t low = threadStackLow();
+  if (low != 0 && here > low) available = here - low;
   if (available <= 2 * kMargin) return here - available / 2;
   return here - (available - kMargin);
 }
