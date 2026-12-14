@@ -117,12 +117,17 @@ class CommandLineParser final {
   bool filterSimpleDirectives() const { return m_filterSimpleDirectives; }
   bool filterProtectedRegions() const { return m_filterProtectedRegions; }
   bool filterComments() const { return m_filterComments; }
-  /* Parser selection: the hand-written recursive-descent parser instead of
-     the ANTLR one (-rdparser), or both, reporting where their trees differ
-     (-rdparser-check).  Also set by SURELOG_RDPARSER=on|check. */
+  /* Parser selection.  By default the generated recursive-descent parser
+     parses each file and ANTLR parses only a file it declines (a syntax
+     error, which ANTLR then reports).  -nordparser parses with ANTLR alone;
+     -rdparser-check parses with both and reports where their trees differ.
+     Without either option, SURELOG_RDPARSER=off|on|check selects the mode. */
   enum class RdParserMode { Off, On, Check };
-  RdParserMode rdParserMode() const { return m_rdParserMode; }
-  void setRdParserMode(RdParserMode mode) { m_rdParserMode = mode; }
+  RdParserMode rdParserMode() const;
+  void setRdParserMode(RdParserMode mode) {
+    m_rdParserMode = mode;
+    m_rdParserModeSet = true;
+  }
   /* error reporting options */
   bool filterInfo() const { return !m_info; }
   bool filterNote() const { return !m_note; }
@@ -345,7 +350,8 @@ class CommandLineParser final {
   bool m_filterSimpleDirectives;
   bool m_filterProtectedRegions;
   bool m_filterComments;
-  RdParserMode m_rdParserMode = RdParserMode::Off;
+  RdParserMode m_rdParserMode = RdParserMode::On;
+  bool m_rdParserModeSet = false;
   bool m_parse;
   bool m_parseOnly;
   bool m_compile;

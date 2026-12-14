@@ -789,12 +789,16 @@ bool Compiler::parseVhdl_() {
     parser->setFilterTranslateOff(
         m_commandLineParser->reportNonSynthesizable() ||
         m_commandLineParser->filterProtectedRegions());
-    if (m_commandLineParser->rdParserMode() !=
-        CommandLineParser::RdParserMode::Off) {
-      parser->setRdParserMode(m_commandLineParser->rdParserMode() ==
-                                      CommandLineParser::RdParserMode::On
-                                  ? 1
-                                  : 2);
+    switch (m_commandLineParser->rdParserMode()) {
+      case CommandLineParser::RdParserMode::Off:
+        parser->setRdParserMode(0);
+        break;
+      case CommandLineParser::RdParserMode::On:
+        parser->setRdParserMode(1);
+        break;
+      case CommandLineParser::RdParserMode::Check:
+        parser->setRdParserMode(2);
+        break;
     }
     ok &= parser->parse();
     for (const std::string& name : parser->entityNames()) {

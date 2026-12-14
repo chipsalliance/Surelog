@@ -282,8 +282,9 @@ static const std::initializer_list<std::string_view> helpText = {
     "  -filterprotected      Filters out protected regions in pre-processor's",
     "                        output",
     "  -filtercomments       Filters out comments in pre-processor's output",
-    "  -rdparser             Parses SystemVerilog with the recursive-descent",
-    "                        parser (falls back to ANTLR on a syntax error)",
+    "  -rdparser             Parses with the recursive-descent parser, falling",
+    "                        back to ANTLR on a syntax error (the default)",
+    "  -nordparser           Parses with the ANTLR parser only",
     "  -rdparser-check       Parses with both parsers and reports the first",
     "                        difference between their parse trees",
     "  -outputlineinfo       Outputs SLline directives in pre-processor's",
@@ -1474,9 +1475,11 @@ bool CommandLineParser::parseCommandLine(int32_t argc, const char** argv) {
     } else if (all_arguments[i] == "-filterprotected") {
       m_filterProtectedRegions = true;
     } else if (all_arguments[i] == "-rdparser") {
-      m_rdParserMode = RdParserMode::On;
+      setRdParserMode(RdParserMode::On);
+    } else if (all_arguments[i] == "-nordparser") {
+      setRdParserMode(RdParserMode::Off);
     } else if (all_arguments[i] == "-rdparser-check") {
-      m_rdParserMode = RdParserMode::Check;
+      setRdParserMode(RdParserMode::Check);
     } else if (all_arguments[i] == "-filtercomments") {
       m_filterComments = true;
     } else if (all_arguments[i] == "-parse") {
@@ -1814,4 +1817,16 @@ bool CommandLineParser::cleanCache() {
 
   return noError;
 }
+CommandLineParser::RdParserMode CommandLineParser::rdParserMode() const {
+  if (m_rdParserModeSet) return m_rdParserMode;
+  static const RdParserMode fromEnv = []() {
+    const char* env = std::getenv("SURELOG_RDPARSER");
+    const std::string_view v(env == nullptr ? "" : env);
+    if (v == "off" || v == "0") return RdParserMode::Off;
+    if (v == "check") return RdParserMode::Check;
+    return RdParserMode::On;
+  }();
+  return fromEnv;
+}
+
 }  // namespace SURELOG

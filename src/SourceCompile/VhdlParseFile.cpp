@@ -525,7 +525,7 @@ bool VhdlParseFile::parse() {
   if (rdMode < 0) {
     const char* env = std::getenv("SURELOG_RDPARSER");
     const std::string_view v(env == nullptr ? "" : env);
-    rdMode = (v == "on" || v == "1") ? 1 : (v == "check") ? 2 : 0;
+    rdMode = (v == "off" || v == "0") ? 0 : (v == "check") ? 2 : 1;
   }
   bool parsed = false;
   if (rdMode == 1) {

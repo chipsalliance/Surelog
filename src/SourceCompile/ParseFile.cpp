@@ -1111,19 +1111,10 @@ uint32_t ParseFile::getLineNb(uint32_t line) {
 }
 
 namespace {
-// -rdparser / -rdparser-check, or SURELOG_RDPARSER=on|check.
+// The recursive-descent parser by default; -nordparser / -rdparser-check, or
+// SURELOG_RDPARSER=off|check (see CommandLineParser::rdParserMode()).
 CommandLineParser::RdParserMode rdParserMode(const CommandLineParser* clp) {
-  if (clp->rdParserMode() != CommandLineParser::RdParserMode::Off)
-    return clp->rdParserMode();
-  static const CommandLineParser::RdParserMode fromEnv = []() {
-    const char* env = std::getenv("SURELOG_RDPARSER");
-    if (env == nullptr) return CommandLineParser::RdParserMode::Off;
-    const std::string_view v(env);
-    if (v == "on" || v == "1") return CommandLineParser::RdParserMode::On;
-    if (v == "check") return CommandLineParser::RdParserMode::Check;
-    return CommandLineParser::RdParserMode::Off;
-  }();
-  return fromEnv;
+  return clp->rdParserMode();
 }
 }  // namespace
 
