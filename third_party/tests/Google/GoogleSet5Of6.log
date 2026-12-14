@@ -1,25 +1,10 @@
-Processing: -cd . -I../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns sanity.sv -l sanity.sv.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/sanity.sv:14:1: Syntax error: no viable alternative at input 'syntaxerror\n\twire',
-	wire clk;
- ^--.
-[  FATAL] : 0
-[ SYNTAX] : 1
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
 Processing: -cd chapter-5 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 5.13-builtin-methods-strings.sv -l 5.13-builtin-methods-strings.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-5 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 5.4--coments.sv -l 5.4--coments.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-5 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 5.7.2-real-constants.sv -l 5.7.2-real-constants.sv.log
+Processing: -cd chapter-5 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 5.12-attributes-case.sv -l 5.12-attributes-case.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -31,13 +16,7 @@ Processing: -cd chapter-5 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -n
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-5 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 5.9-string-basics.sv -l 5.9-string-basics.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-5 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 5.8-time-literals.sv -l 5.8-time-literals.sv.log
+Processing: -cd chapter-5 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 5.7.1--integers-unsized.sv -l 5.7.1--integers-unsized.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -49,15 +28,27 @@ Processing: -cd chapter-5 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -n
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-5 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 5.7.1--integers-left-padding.sv -l 5.7.1--integers-left-padding.sv.log
+Processing: -cd chapter-5 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 5.6--wrong-identifiers.sv -l 5.6--wrong-identifiers.sv.log
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-5/5.6--wrong-identifiers.sv:17:6: Syntax error: no viable alternative at input 'module identifiers();\n  reg $',
+  reg $dollar;
+      ^--.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-5/5.6--wrong-identifiers.sv:16:19: Syntax error: mismatched input ')' expecting {'virtual', 'type', 'enum', 'struct', 'union', 'string', 'chandle', 'event', 'byte', 'shortint', 'int', 'longint', 'integer', 'time', 'bit', 'logic', 'reg', 'shortreal', 'real', 'realtime', DOLLAR_UNIT, 'this', 'randomize', 'sample', Escaped_identifier, Simple_identifier},
+module identifiers();
+                   ^--.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-5/5.6--wrong-identifiers.sv:16:20: Syntax error: missing {'this', 'randomize', 'sample', Escaped_identifier, Simple_identifier} at ';',
+module identifiers();
+                    ^--.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-5/5.6--wrong-identifiers.sv:17:6: Syntax error: extraneous input '$' expecting {'this', 'randomize', 'sample', Escaped_identifier, Simple_identifier},
+  reg $dollar;
+      ^--.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-5/5.6--wrong-identifiers.sv:18:6: Syntax error: extraneous input '0' expecting {'this', 'randomize', 'sample', Escaped_identifier, Simple_identifier},
+  reg 0number;
+      ^--.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-5/5.6--wrong-identifiers.sv:19: Syntax error: extraneous input 'endmodule' expecting <EOF>,
+endmodule
+^--.
 [  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-5 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 5.11-arrays.sv -l 5.11-arrays.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
+[ SYNTAX] : 6
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -67,16 +58,28 @@ Processing: -cd chapter-5 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -n
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-5 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 5.10-structures.sv -l 5.10-structures.sv.log
+Processing: -cd chapter-5 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 5.6.4--compiler-directives-preprocessor-macro_1.sv -l 5.6.4--compiler-directives-preprocessor-macro_1.sv.log
+[ERR:PP0102] ${SURELOG_DIR}/third_party/tests/Google/chapter-5/5.6.4--compiler-directives-preprocessor-macro_1.sv:18:9: Unknown macro "VAR_1".
+[ERR:PP0102] ${SURELOG_DIR}/third_party/tests/Google/chapter-5/5.6.4--compiler-directives-preprocessor-macro_1.sv:18:18: Unknown macro "VAR_2".
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-5/5.6.4--compiler-directives-preprocessor-macro_1.sv:18:8: Syntax error: no viable alternative at input 'module top();\nint a = SURELOG_MACRO_NOT_DEFINED:VAR_1!!!',
+int a = SURELOG_MACRO_NOT_DEFINED:VAR_1!!!  + SURELOG_MACRO_NOT_DEFINED:VAR_2!!! ;
+        ^--.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-5/5.6.4--compiler-directives-preprocessor-macro_1.sv:17:11: Syntax error: mismatched input ')' expecting {'virtual', 'type', 'enum', 'struct', 'union', 'string', 'chandle', 'event', 'byte', 'shortint', 'int', 'longint', 'integer', 'time', 'bit', 'logic', 'reg', 'shortreal', 'real', 'realtime', DOLLAR_UNIT, 'this', 'randomize', 'sample', Escaped_identifier, Simple_identifier},
+module top();
+           ^--.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-5/5.6.4--compiler-directives-preprocessor-macro_1.sv:17:12: Syntax error: missing {'this', 'randomize', 'sample', Escaped_identifier, Simple_identifier} at ';',
+module top();
+            ^--.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-5/5.6.4--compiler-directives-preprocessor-macro_1.sv:18:8: Syntax error: no viable alternative at input '= SURELOG_MACRO_NOT_DEFINED:VAR_1!!!',
+int a = SURELOG_MACRO_NOT_DEFINED:VAR_1!!!  + SURELOG_MACRO_NOT_DEFINED:VAR_2!!! ;
+        ^--.
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-5/5.6.4--compiler-directives-preprocessor-macro_1.sv:18:44: Syntax error: mismatched input '+' expecting <EOF>,
+int a = SURELOG_MACRO_NOT_DEFINED:VAR_1!!!  + SURELOG_MACRO_NOT_DEFINED:VAR_2!!! ;
+                                            ^--.
+[ERR:PA0203] ${SURELOG_DIR}/third_party/tests/Google/chapter-5/5.6.4--compiler-directives-preprocessor-macro_1.sv:18: Unknown macro "VAR_1".
 [  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-5 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 5.9-string-assignment.sv -l 5.9-string-assignment.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
+[ SYNTAX] : 5
+[  ERROR] : 3
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd testbenches -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns uvm_agent_active.sv -l uvm_agent_active.sv.log
@@ -103,31 +106,7 @@ Processing: -cd testbenches -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/180
 [  ERROR] : 0
 [WARNING] : 18
 [   NOTE] : 0
-Processing: -cd testbenches -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns uvm_driver_sequencer_env.sv -l uvm_driver_sequencer_env.sv.log
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:704:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:708:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:712:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:736:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:744:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_recorder_defines.svh:91:13: Unused macro argument "TR_HANDLE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:535:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:562:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:589:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:797:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:822:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:834:9: Unused macro argument "OP".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "OPER".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OBJ".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OPER".
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 18
-[   NOTE] : 0
-Processing: -cd testbenches -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns uvm_agent_env.sv -l uvm_agent_env.sv.log
+Processing: -cd testbenches -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns uvm_scoreboard_monitor_agent_env.sv -l uvm_scoreboard_monitor_agent_env.sv.log
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:704:9: Unused macro argument "FLAG".
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:708:9: Unused macro argument "FLAG".
@@ -172,16 +151,11 @@ initial begin
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.4.14.3--unpack_stream-sim.sv -l 11.4.14.3--unpack_stream-sim.sv.log
+Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.4.14.3--unpack_stream_inv.sv -l 11.4.14.3--unpack_stream_inv.sv.log
+[ERR:UH0764] ${SURELOG_DIR}/third_party/tests/Google/chapter-11/11.4.14.3--unpack_stream_inv.sv:24:13: Streaming operator source is wider than its target: 96 bits into 32.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.4.14.3--unpack_stream_pad-sim.sv -l 11.4.14.3--unpack_stream_pad-sim.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.4.14.2--reorder_stream.sv -l 11.4.14.2--reorder_stream.sv.log
@@ -190,13 +164,7 @@ Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.3.6--assign_in_expr-sim.sv -l 11.3.6--assign_in_expr-sim.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.4.2--unary_op_dec.sv -l 11.4.2--unary_op_dec.sv.log
+Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.4.14.1--stream_concat-sim.sv -l 11.4.14.1--stream_concat-sim.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -208,13 +176,7 @@ Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.4.2--unary_op_inc.sv -l 11.4.2--unary_op_inc.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.4.12.2--string_repl_op.sv -l 11.4.12.2--string_repl_op.sv.log
+Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.5.1--non_idx_part_select.sv -l 11.5.1--non_idx_part_select.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -226,13 +188,7 @@ Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.9--tagged_union_member_access_inv.sv -l 11.9--tagged_union_member_access_inv.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.5.1--idx_select.sv -l 11.5.1--idx_select.sv.log
+Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.3.6--two_assign_in_expr-sim.sv -l 11.3.6--two_assign_in_expr-sim.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -244,13 +200,7 @@ Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.10.1--string_copy.sv -l 11.10.1--string_copy.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.5.2--multi_dim_array_addressing.sv -l 11.5.2--multi_dim_array_addressing.sv.log
+Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.4.12.1--repl_op-sim.sv -l 11.4.12.1--repl_op-sim.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -262,13 +212,7 @@ Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.5.1--non_idx_part_select-sim.sv -l 11.5.1--non_idx_part_select-sim.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.3.6--assignment_in_expression.sv -l 11.3.6--assignment_in_expression.sv.log
+Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.4.12.1--nested_repl_op-sim.sv -l 11.4.12.1--nested_repl_op-sim.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -280,13 +224,7 @@ Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.4.10--arith-shift-assignment-unsigned.sv -l 11.4.10--arith-shift-assignment-unsigned.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.3.5--expr_short_circuit.sv -l 11.3.5--expr_short_circuit.sv.log
+Processing: -cd chapter-11 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.9--tagged_union_member_access.sv -l 11.9--tagged_union_member_access.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -298,13 +236,7 @@ Processing: -cd chapter-11/simple -I../../../../UVM/1800.2-2020.3.1/src/  -parse
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-11/simple -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.5.1--simple_idx_pos_part_select-sim.sv -l 11.5.1--simple_idx_pos_part_select-sim.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-9 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 9.3.4--block_names_par.sv -l 9.3.4--block_names_par.sv.log
+Processing: -cd chapter-11/simple -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.5.1--simple_non_idx_part_select-sim.sv -l 11.5.1--simple_non_idx_part_select-sim.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -316,13 +248,7 @@ Processing: -cd chapter-9 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -n
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-9 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 9.4.1--delay_control.sv -l 9.4.1--delay_control.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-9 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 9.4.5--event_nonblocking_assignment_delay.sv -l 9.4.5--event_nonblocking_assignment_delay.sv.log
+Processing: -cd chapter-9 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 9.4.5--event_blocking_assignment_delay.sv -l 9.4.5--event_blocking_assignment_delay.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -334,13 +260,7 @@ Processing: -cd chapter-9 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -n
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-9 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 9.4.5--event_nonblocking_assignment_event.sv -l 9.4.5--event_nonblocking_assignment_event.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-9 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 9.4.2--event_control_posedge.sv -l 9.4.2--event_control_posedge.sv.log
+Processing: -cd chapter-9 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 9.7--process_cls_await.sv -l 9.7--process_cls_await.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -352,13 +272,7 @@ Processing: -cd chapter-9 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -n
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-9 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 9.3.2--parallel_block_join_any.sv -l 9.3.2--parallel_block_join_any.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-9 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 9.2.2.1--always.sv -l 9.2.2.1--always.sv.log
+Processing: -cd chapter-9 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 9.4.5--event_nonblocking_assignment_repeat_int.sv -l 9.4.5--event_nonblocking_assignment_repeat_int.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -370,13 +284,7 @@ Processing: -cd chapter-9 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -n
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-9 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 9.4.2--event_control_sim.sv -l 9.4.2--event_control_sim.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-20 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 20.3--time.sv -l 20.3--time.sv.log
+Processing: -cd chapter-20 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 20.9--onehot.sv -l 20.9--onehot.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -388,13 +296,7 @@ Processing: -cd chapter-20 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-20 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 20.8--hypot.sv -l 20.8--hypot.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-20 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 20.15--dist_uniform.sv -l 20.15--dist_uniform.sv.log
+Processing: -cd chapter-20 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 20.15--dist_erlang.sv -l 20.15--dist_erlang.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -406,13 +308,7 @@ Processing: -cd chapter-20 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-20 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 20.4--printtimescale-hier.sv -l 20.4--printtimescale-hier.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-20 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 20.8--clog2.sv -l 20.8--clog2.sv.log
+Processing: -cd chapter-20 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 20.3--realtime.sv -l 20.3--realtime.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -424,13 +320,7 @@ Processing: -cd chapter-20 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-20 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 20.6--bits.sv -l 20.6--bits.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-20 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 20.5--shortreal-bits-conv.sv -l 20.5--shortreal-bits-conv.sv.log
+Processing: -cd chapter-20 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 20.2--exit.sv -l 20.2--exit.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -442,13 +332,7 @@ Processing: -cd chapter-20 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-23 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 23.2--macromodule-definition.sv -l 23.2--macromodule-definition.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-10 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 10.3.2--cont-assignment.sv -l 10.3.2--cont-assignment.sv.log
+Processing: -cd chapter-10 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 10.4.2--non-blocking-assignment.sv -l 10.4.2--non-blocking-assignment.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -460,13 +344,7 @@ Processing: -cd chapter-10 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-12 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 12.5.4--case_set.sv -l 12.5.4--case_set.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-12 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 12.5.2--case_const.sv -l 12.5.2--case_const.sv.log
+Processing: -cd chapter-12 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 12.8--return_val.sv -l 12.8--return_val.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -478,13 +356,7 @@ Processing: -cd chapter-12 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-12 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 12.7.4--while.sv -l 12.7.4--while.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-12 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 12.6.1--case_pattern.sv -l 12.6.1--case_pattern.sv.log
+Processing: -cd chapter-12 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 12.4--if_else.sv -l 12.4--if_else.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -496,18 +368,9 @@ Processing: -cd chapter-12 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-12 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 12.8--return.sv -l 12.8--return.sv.log
+Processing: -cd chapter-22 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 22.5.2--undef-basic.sv -l 22.5.2--undef-basic.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-22 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 22.12--line-illegal-5.sv -l 22.12--line-illegal-5.sv.log
-[SNT:PP0106] ${SURELOG_DIR}/third_party/tests/Google/chapter-22/22.12--line-illegal-5.sv:17:7: Syntax error: mismatched input '\n' expecting STRING,
-`line 1
-       ^-- ${SURELOG_DIR}/third_party/tests/Google/chapter-22/22.12--line-illegal-5.sv:17:7:.
-[  FATAL] : 0
-[ SYNTAX] : 1
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -518,13 +381,7 @@ Processing: -cd chapter-22 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -
 [  ERROR] : 0
 [WARNING] : 1
 [   NOTE] : 0
-Processing: -cd chapter-22 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 22.4--check_included_definitions.sv -l 22.4--check_included_definitions.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-22 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 22.4--include_basic.sv -l 22.4--include_basic.sv.log
+Processing: -cd chapter-22 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 22.5.1--define-expansion_20.sv -l 22.5.1--define-expansion_20.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -536,21 +393,9 @@ Processing: -cd chapter-22 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-22 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 22.7--timescale-module.sv -l 22.7--timescale-module.sv.log
+Processing: -cd chapter-22 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 22.5.1--define-expansion_25.sv -l 22.5.1--define-expansion_25.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-22 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 22.9--unconnected_drive-invalid-3.sv -l 22.9--unconnected_drive-invalid-3.sv.log
-[SNT:PP0106] ${SURELOG_DIR}/third_party/tests/Google/chapter-22/22.9--unconnected_drive-invalid-3.sv:18:21: Syntax error: extraneous input 'pull0' expecting {Spaces, CR},
-`nounconnected_drive pull0
-                     ^-- ${SURELOG_DIR}/third_party/tests/Google/chapter-22/22.9--unconnected_drive-invalid-3.sv:18:21:.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-22/22.9--unconnected_drive-invalid-3.sv:18:21: Syntax error: extraneous input 'pull0' expecting <EOF>,
-`nounconnected_drive pull0
-                     ^--.
-[  FATAL] : 0
-[ SYNTAX] : 2
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -560,17 +405,10 @@ Processing: -cd chapter-22 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-22 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 22.12--line-complex.sv -l 22.12--line-complex.sv.log
+Processing: -cd chapter-22 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 22.5.1--define-expansion_9.sv -l 22.5.1--define-expansion_9.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-22 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 22.12--line-illegal-1.sv -l 22.12--line-illegal-1.sv.log
-[ERR:PP0127] ${SURELOG_DIR}/third_party/tests/Google/chapter-22/22.12--line-illegal-1.sv:17:1: Illegal type value for `line directive: 3, legal values are 0, 1, 2.
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-22 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 22.11--pragma-number-multi.sv -l 22.11--pragma-number-multi.sv.log
@@ -579,14 +417,7 @@ Processing: -cd chapter-22 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-22 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 22.5.1--define-expansion_23.sv -l 22.5.1--define-expansion_23.sv.log
-[ERR:PP0111] ${SURELOG_DIR}/third_party/tests/Google/chapter-22/22.5.1--define-expansion_23.sv:17: Illegally redefining compiler directive "`define" as a macro name.
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 1
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-22 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns dummy_include.sv -l dummy_include.sv.log
+Processing: -cd chapter-22 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 22.10--celldefine-basic-2.sv -l 22.10--celldefine-basic-2.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -598,13 +429,7 @@ Processing: -cd chapter-22 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-22 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 22.10--celldefine-basic-1.sv -l 22.10--celldefine-basic-1.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-22 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 22.4--include_via_define.sv -l 22.4--include_via_define.sv.log
+Processing: -cd chapter-22 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 22.5.1--define-expansion_14.sv -l 22.5.1--define-expansion_14.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -620,23 +445,10 @@ ${SURELOG_DIR}/third_party/tests/Google/chapter-22/22.5.1--define-expansion_7.sv
 [  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-22 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 22.11--pragma-complex.sv -l 22.11--pragma-complex.sv.log
+Processing: -cd chapter-22 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 22.4--include_basic_rpath.sv -l 22.4--include_basic_rpath.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-22 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 22.5.1--define-expansion_21.sv -l 22.5.1--define-expansion_21.sv.log
-[ERR:PP0116] ${SURELOG_DIR}/third_party/tests/Google/chapter-22/22.5.1--define-expansion_21.sv:17:20: Illegal unterminated string: >>"start of string
-<<.
-[ERR:PP0116] ${SURELOG_DIR}/third_party/tests/Google/chapter-22/22.5.1--define-expansion_21.sv:19:43: Illegal unterminated string: >>");
-<<.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-22/22.5.1--define-expansion_21.sv:19: Syntax error: mismatched input '"' expecting <EOF>,
-"start of string
-^--.
-[  FATAL] : 0
-[ SYNTAX] : 1
-[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-16 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 16.12--property-prec-uvm.sv -l 16.12--property-prec-uvm.sv.log
@@ -663,35 +475,11 @@ Processing: -cd chapter-16 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800
 [  ERROR] : 0
 [WARNING] : 18
 [   NOTE] : 0
-Processing: -cd chapter-16 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 16.2--assert.sv -l 16.2--assert.sv.log
+Processing: -cd chapter-16 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 16.2--cover.sv -l 16.2--cover.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-16 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 16.15--property-iff-uvm-fail.sv -l 16.15--property-iff-uvm-fail.sv.log
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:704:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:708:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:712:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:736:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:744:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_recorder_defines.svh:91:13: Unused macro argument "TR_HANDLE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:535:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:562:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:589:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:797:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:822:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:834:9: Unused macro argument "OP".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "OPER".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OBJ".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OPER".
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 18
 [   NOTE] : 0
 Processing: -cd chapter-16 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 16.7--sequence-and-range-uvm.sv -l 16.7--sequence-and-range-uvm.sv.log
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
@@ -717,25 +505,7 @@ Processing: -cd chapter-16 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800
 [  ERROR] : 0
 [WARNING] : 18
 [   NOTE] : 0
-Processing: -cd chapter-16 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 16.12--property-disable-iff.sv -l 16.12--property-disable-iff.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-16 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 16.7--sequence.sv -l 16.7--sequence.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-16 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 16.2--assert0.sv -l 16.2--assert0.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-16 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 16.9--sequence-stable-uvm.sv -l 16.9--sequence-stable-uvm.sv.log
+Processing: -cd chapter-16 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 16.2--assert-final-uvm.sv -l 16.2--assert-final-uvm.sv.log
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:704:9: Unused macro argument "FLAG".
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:708:9: Unused macro argument "FLAG".
@@ -759,7 +529,13 @@ Processing: -cd chapter-16 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800
 [  ERROR] : 0
 [WARNING] : 18
 [   NOTE] : 0
-Processing: -cd chapter-16 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 16.15--property-disable-iff-fail.sv -l 16.15--property-disable-iff-fail.sv.log
+Processing: -cd chapter-16 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 16.2--assert0.sv -l 16.2--assert0.sv.log
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 0
+[   NOTE] : 0
+Processing: -cd chapter-16 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 16.17--expect.sv -l 16.17--expect.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -789,31 +565,7 @@ Processing: -cd chapter-16 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800
 [  ERROR] : 0
 [WARNING] : 18
 [   NOTE] : 0
-Processing: -cd chapter-16 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 16.7--sequence-intersect-uvm.sv -l 16.7--sequence-intersect-uvm.sv.log
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:704:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:708:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:712:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:736:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:744:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_recorder_defines.svh:91:13: Unused macro argument "TR_HANDLE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:535:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:562:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:589:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:797:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:822:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:834:9: Unused macro argument "OP".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "OPER".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OBJ".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OPER".
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 18
-[   NOTE] : 0
-Processing: -cd chapter-16 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 16.7--sequence-throughout-uvm-fail.sv -l 16.7--sequence-throughout-uvm-fail.sv.log
+Processing: -cd chapter-16 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 16.9--sequence-past-uvm.sv -l 16.9--sequence-past-uvm.sv.log
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:704:9: Unused macro argument "FLAG".
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:708:9: Unused macro argument "FLAG".
@@ -861,35 +613,11 @@ Processing: -cd chapter-16 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800
 [  ERROR] : 0
 [WARNING] : 18
 [   NOTE] : 0
-Processing: -cd chapter-16 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 16.2--assume.sv -l 16.2--assume.sv.log
+Processing: -cd chapter-16 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 16.2--cover0.sv -l 16.2--cover0.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-16 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 16.7--sequence-intersect-uvm-fail.sv -l 16.7--sequence-intersect-uvm-fail.sv.log
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:704:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:708:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:712:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:736:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:744:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_recorder_defines.svh:91:13: Unused macro argument "TR_HANDLE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:535:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:562:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:589:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:797:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:822:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:834:9: Unused macro argument "OP".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "OPER".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OBJ".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OPER".
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 18
 [   NOTE] : 0
 Processing: -cd chapter-16 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 16.12--property-interface-prec-uvm.sv -l 16.12--property-interface-prec-uvm.sv.log
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
@@ -915,13 +643,7 @@ Processing: -cd chapter-16 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800
 [  ERROR] : 0
 [WARNING] : 18
 [   NOTE] : 0
-Processing: -cd chapter-21 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 21.2--write.sv -l 21.2--write.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-21 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 21.3--feof.sv -l 21.3--feof.sv.log
+Processing: -cd chapter-21 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 21.3--fgetc.sv -l 21.3--fgetc.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -933,13 +655,7 @@ Processing: -cd chapter-21 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-21 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 21.3--file.sv -l 21.3--file.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-21 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 21.6--value.sv -l 21.6--value.sv.log
+Processing: -cd chapter-21 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 21.3--fdisplay.sv -l 21.3--fdisplay.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -951,17 +667,10 @@ Processing: -cd chapter-21 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-21 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 21.3--fstrobe.sv -l 21.3--fstrobe.sv.log
+Processing: -cd chapter-21 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 21.2--strobe.sv -l 21.2--strobe.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-13 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 13.4.1--function-void-return.sv -l 13.4.1--function-void-return.sv.log
-[ERR:UH0715] ${SURELOG_DIR}/third_party/tests/Google/chapter-13/13.4.1--function-void-return.sv:21:9: Void function "add" returns a value.
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-13 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 13.3.1--task-static.sv -l 13.3.1--task-static.sv.log
@@ -970,13 +679,7 @@ Processing: -cd chapter-13 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-13 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 13.4.1--function-return-assignment.sv -l 13.4.1--function-return-assignment.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd generated/swerv -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns swerv.sv -l swerv.sv.log
+Processing: -cd chapter-13 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 13.4.2--function-static.sv -l 13.4.2--function-static.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -988,13 +691,7 @@ Processing: -cd generated/assignment_op -I../../../../UVM/1800.2-2020.3.1/src/  
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd generated/assignment_op -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.4.1--log_shr_assignment.sv -l 11.4.1--log_shr_assignment.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd generated/assignment_op -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.4.1--xor_assignment.sv -l 11.4.1--xor_assignment.sv.log
+Processing: -cd generated/assignment_op -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 11.4.1--minus_assignment.sv -l 11.4.1--minus_assignment.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1007,14 +704,7 @@ Processing: -cd chapter-7/unions/packed -I../../../../UVM/1800.2-2020.3.1/src/  
 [  ERROR] : 0
 [WARNING] : 1
 [   NOTE] : 0
-Processing: -cd chapter-7/arrays/multidimensional -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns basic.sv -l basic.sv.log
-[WRN:CM0005] Include path "${SURELOG_DIR}/third_party/tests/UVM/1800.2-2020.3.1/src" does not exist.
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 1
-[   NOTE] : 0
-Processing: -cd chapter-7/arrays/dynamic -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns op-new.sv -l op-new.sv.log
+Processing: -cd chapter-7/arrays/multidimensional -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns subarrays.sv -l subarrays.sv.log
 [WRN:CM0005] Include path "${SURELOG_DIR}/third_party/tests/UVM/1800.2-2020.3.1/src" does not exist.
 [  FATAL] : 0
 [ SYNTAX] : 0
@@ -1028,14 +718,7 @@ Processing: -cd chapter-7/arrays/unpacked -I../../../../UVM/1800.2-2020.3.1/src/
 [  ERROR] : 0
 [WARNING] : 1
 [   NOTE] : 0
-Processing: -cd chapter-7/arrays/unpacked -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns operations.sv -l operations.sv.log
-[WRN:CM0005] Include path "${SURELOG_DIR}/third_party/tests/UVM/1800.2-2020.3.1/src" does not exist.
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 1
-[   NOTE] : 0
-Processing: -cd chapter-7/arrays/unpacked -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns slice-equality.sv -l slice-equality.sv.log
+Processing: -cd chapter-7/arrays/unpacked -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns subroutines.sv -l subroutines.sv.log
 [WRN:CM0005] Include path "${SURELOG_DIR}/third_party/tests/UVM/1800.2-2020.3.1/src" does not exist.
 [  FATAL] : 0
 [ SYNTAX] : 0
@@ -1049,14 +732,7 @@ Processing: -cd chapter-7/arrays/unpacked/ordering-methods -I../../../../UVM/180
 [  ERROR] : 0
 [WARNING] : 1
 [   NOTE] : 0
-Processing: -cd chapter-7/arrays/unpacked/reduction-methods -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns product.sv -l product.sv.log
-[WRN:CM0005] Include path "${SURELOG_DIR}/third_party/tests/Google/UVM/1800.2-2020.3.1/src" does not exist.
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 1
-[   NOTE] : 0
-Processing: -cd chapter-7/arrays/packed -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns variable-slice-zero.sv -l variable-slice-zero.sv.log
+Processing: -cd chapter-7/arrays/packed -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns treat-as-integer.sv -l treat-as-integer.sv.log
 [WRN:CM0005] Include path "${SURELOG_DIR}/third_party/tests/UVM/1800.2-2020.3.1/src" does not exist.
 [  FATAL] : 0
 [ SYNTAX] : 0
@@ -1070,14 +746,7 @@ Processing: -cd chapter-7/arrays/packed -I../../../../UVM/1800.2-2020.3.1/src/  
 [  ERROR] : 0
 [WARNING] : 1
 [   NOTE] : 0
-Processing: -cd chapter-7/arrays/packed/querying-functions -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns high.sv -l high.sv.log
-[WRN:CM0005] Include path "${SURELOG_DIR}/third_party/tests/Google/UVM/1800.2-2020.3.1/src" does not exist.
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 1
-[   NOTE] : 0
-Processing: -cd chapter-7/arrays/packed/querying-functions -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns unpacked-dimensions.sv -l unpacked-dimensions.sv.log
+Processing: -cd chapter-7/arrays/packed/querying-functions -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns dimensions.sv -l dimensions.sv.log
 [WRN:CM0005] Include path "${SURELOG_DIR}/third_party/tests/Google/UVM/1800.2-2020.3.1/src" does not exist.
 [  FATAL] : 0
 [ SYNTAX] : 0
@@ -1091,14 +760,7 @@ Processing: -cd chapter-7/arrays/associative -I../../../../UVM/1800.2-2020.3.1/s
 [  ERROR] : 0
 [WARNING] : 1
 [   NOTE] : 0
-Processing: -cd chapter-7/arrays/associative -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns alloc.sv -l alloc.sv.log
-[WRN:CM0005] Include path "${SURELOG_DIR}/third_party/tests/UVM/1800.2-2020.3.1/src" does not exist.
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 1
-[   NOTE] : 0
-Processing: -cd chapter-7/arrays/associative -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns other.sv -l other.sv.log
+Processing: -cd chapter-7/arrays/associative -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns nonexistent.sv -l nonexistent.sv.log
 [WRN:CM0005] Include path "${SURELOG_DIR}/third_party/tests/UVM/1800.2-2020.3.1/src" does not exist.
 [  FATAL] : 0
 [ SYNTAX] : 0
@@ -1112,14 +774,7 @@ Processing: -cd chapter-7/arrays/associative/methods -I../../../../UVM/1800.2-20
 [  ERROR] : 0
 [WARNING] : 1
 [   NOTE] : 0
-Processing: -cd chapter-7/arrays/associative/methods -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns delete.sv -l delete.sv.log
-[WRN:CM0005] Include path "${SURELOG_DIR}/third_party/tests/Google/UVM/1800.2-2020.3.1/src" does not exist.
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 1
-[   NOTE] : 0
-Processing: -cd chapter-7/arrays/associative/locator-methods -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns find.sv -l find.sv.log
+Processing: -cd chapter-7/arrays/associative/locator-methods -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns find-last-index.sv -l find-last-index.sv.log
 [WRN:CM0005] Include path "${SURELOG_DIR}/third_party/tests/Google/UVM/1800.2-2020.3.1/src" does not exist.
 [  FATAL] : 0
 [ SYNTAX] : 0
@@ -1133,19 +788,11 @@ Processing: -cd chapter-7/arrays/associative/locator-methods -I../../../../UVM/1
 [  ERROR] : 0
 [WARNING] : 1
 [   NOTE] : 0
-Processing: -cd chapter-7/structures/unpacked -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns basic.sv -l basic.sv.log
+Processing: -cd chapter-7/structures/packed -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns basic.sv -l basic.sv.log
 [WRN:CM0005] Include path "${SURELOG_DIR}/third_party/tests/UVM/1800.2-2020.3.1/src" does not exist.
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 1
-[   NOTE] : 0
-Processing: -cd chapter-7/structures/packed -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns default-value.sv -l default-value.sv.log
-[WRN:CM0005] Include path "${SURELOG_DIR}/third_party/tests/UVM/1800.2-2020.3.1/src" does not exist.
-[ERR:UH0716] ${SURELOG_DIR}/third_party/tests/Google/chapter-7/structures/packed/default-value.sv:26:17: Illegal default value.
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 1
 [WARNING] : 1
 [   NOTE] : 0
 Processing: -cd chapter-7/queues -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns basic.sv -l basic.sv.log
@@ -1154,13 +801,7 @@ Processing: -cd chapter-7/queues -I../../../../UVM/1800.2-2020.3.1/src/  -parse 
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-7/queues -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns persistence.sv -l persistence.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-7/queues -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns bounded.sv -l bounded.sv.log
+Processing: -cd chapter-7/queues -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns pop_front_assign.sv -l pop_front_assign.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1172,13 +813,7 @@ Processing: -cd chapter-7/queues -I../../../../UVM/1800.2-2020.3.1/src/  -parse 
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-7/memories -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns basic.sv -l basic.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 6.19.3--enum_type_checking.sv -l 6.19.3--enum_type_checking.sv.log
+Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 6.16.5--string_tolower.sv -l 6.16.5--string_tolower.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1192,14 +827,7 @@ Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -n
 [  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 6.19.3--enum_type_checking_inv.sv -l 6.19.3--enum_type_checking_inv.sv.log
-[ERR:UH0739] ${SURELOG_DIR}/third_party/tests/Google/chapter-6/6.19.3--enum_type_checking_inv.sv:22:9: Value assigned to enum "e" is not of that enum type (missing a cast?).
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 1
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 6.24.1--cast_op.sv -l 6.24.1--cast_op.sv.log
+Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 6.12--real_bit_select_idx.sv -l 6.12--real_bit_select_idx.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1211,17 +839,10 @@ Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -n
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 6.17--event.sv -l 6.17--event.sv.log
+Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 6.5--variable_assignment.sv -l 6.5--variable_assignment.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 6.19.4--enum_numerical_expr_no_cast.sv -l 6.19.4--enum_numerical_expr_no_cast.sv.log
-[ERR:UH0739] ${SURELOG_DIR}/third_party/tests/Google/chapter-6/6.19.4--enum_numerical_expr_no_cast.sv:23:3: Value assigned to enum "e" is not of that enum type (missing a cast?).
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 6.16.3--string_getc.sv -l 6.16.3--string_getc.sv.log
@@ -1230,13 +851,7 @@ Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -n
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 6.20.2--parameter_port_list.sv -l 6.20.2--parameter_port_list.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 6.16.8--string_substr.sv -l 6.16.8--string_substr.sv.log
+Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 6.16.7--string_icompare.sv -l 6.16.7--string_icompare.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1248,13 +863,7 @@ Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -n
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 6.16.2--string_putc.sv -l 6.16.2--string_putc.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 6.20.4--localparam_string.sv -l 6.20.4--localparam_string.sv.log
+Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 6.19.5.6--enum_name.sv -l 6.19.5.6--enum_name.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1266,13 +875,7 @@ Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -n
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 6.9.1--logic_vector.sv -l 6.9.1--logic_vector.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 6.16.6--string_compare.sv -l 6.16.6--string_compare.sv.log
+Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 6.9.2--vector_scalared.sv -l 6.9.2--vector_scalared.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1284,31 +887,7 @@ Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -n
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 6.9.2--vector_vectored_inv.sv -l 6.9.2--vector_vectored_inv.sv.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-6/6.9.2--vector_vectored_inv.sv:17:7: Syntax error: no viable alternative at input 'module top();\n\tlogic vectored',
-	logic vectored [15:0] a = 0;
-       ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-6/6.9.2--vector_vectored_inv.sv:16:11: Syntax error: mismatched input ')' expecting {'virtual', 'type', 'enum', 'struct', 'union', 'string', 'chandle', 'event', 'byte', 'shortint', 'int', 'longint', 'integer', 'time', 'bit', 'logic', 'reg', 'shortreal', 'real', 'realtime', DOLLAR_UNIT, 'this', 'randomize', 'sample', Escaped_identifier, Simple_identifier},
-module top();
-           ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-6/6.9.2--vector_vectored_inv.sv:16:12: Syntax error: missing {'this', 'randomize', 'sample', Escaped_identifier, Simple_identifier} at ';',
-module top();
-            ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-6/6.9.2--vector_vectored_inv.sv:17:7: Syntax error: mismatched input 'vectored' expecting {'this', 'randomize', 'sample', Escaped_identifier, Simple_identifier},
-	logic vectored [15:0] a = 0;
-       ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-6/6.9.2--vector_vectored_inv.sv:17:23: Syntax error: missing ';' at 'a',
-	logic vectored [15:0] a = 0;
-                       ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/chapter-6/6.9.2--vector_vectored_inv.sv:19:1: Syntax error: mismatched input 'assign' expecting <EOF>,
-	assign a[1] = 1;
- ^--.
-[  FATAL] : 0
-[ SYNTAX] : 6
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 6.19--enum_anon.sv -l 6.19--enum_anon.sv.log
+Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 6.19.2--enum_sequence_range.sv -l 6.19.2--enum_sequence_range.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1320,13 +899,7 @@ Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -n
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-6 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 6.20.3--parameter_type.sv -l 6.20.3--parameter_type.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd generic/empty -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns empty_test_2.sv -l empty_test_2.sv.log
+Processing: -cd chapter-26 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 26.2--package-decl.sv -l 26.2--package-decl.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1338,18 +911,9 @@ Processing: -cd generic/empty -I../../../../UVM/1800.2-2020.3.1/src/  -parse -no
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd generic/preproc -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns preproc_test_1.sv -l preproc_test_1.sv.log
+Processing: -cd generic/preproc -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns preproc_test_2.sv -l preproc_test_2.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd generic/preproc -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns preproc_test_11.sv -l preproc_test_11.sv.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Google/generic/preproc/preproc_test_11.sv:8:1: Syntax error: no viable alternative at input 'a,',
-a,
- ^--.
-[  FATAL] : 0
-[ SYNTAX] : 1
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -1359,13 +923,7 @@ Processing: -cd generic/preproc -I../../../../UVM/1800.2-2020.3.1/src/  -parse -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd generic/iface -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns iface_class_test_0.sv -l iface_class_test_0.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd generic/iface -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns iface_class_test_9.sv -l iface_class_test_9.sv.log
+Processing: -cd generic/iface -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns iface_class_test_10.sv -l iface_class_test_10.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1378,13 +936,7 @@ Processing: -cd generic/iface -I../../../../UVM/1800.2-2020.3.1/src/  -parse -no
 [  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd generic/number -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns number_test_44.sv -l number_test_44.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd generic/number -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns number_test_1.sv -l number_test_1.sv.log
+Processing: -cd generic/number -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns number_test_3.sv -l number_test_3.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1396,13 +948,7 @@ Processing: -cd generic/number -I../../../../UVM/1800.2-2020.3.1/src/  -parse -n
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd generic/number -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns number_test_46.sv -l number_test_46.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd generic/number -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns number_test_6.sv -l number_test_6.sv.log
+Processing: -cd generic/number -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns number_test_27.sv -l number_test_27.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1414,13 +960,7 @@ Processing: -cd generic/number -I../../../../UVM/1800.2-2020.3.1/src/  -parse -n
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd generic/number -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns number_test_59.sv -l number_test_59.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd generic/number -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns number_test_60.sv -l number_test_60.sv.log
+Processing: -cd generic/number -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns number_test_24.sv -l number_test_24.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1432,13 +972,7 @@ Processing: -cd generic/number -I../../../../UVM/1800.2-2020.3.1/src/  -parse -n
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd generic/number -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns number_test_8.sv -l number_test_8.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd generic/number -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns number_test_15.sv -l number_test_15.sv.log
+Processing: -cd generic/number -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns number_test_14.sv -l number_test_14.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1450,13 +984,7 @@ Processing: -cd generic/number -I../../../../UVM/1800.2-2020.3.1/src/  -parse -n
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd generic/number -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns number_test_43.sv -l number_test_43.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd generic/number -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns number_test_45.sv -l number_test_45.sv.log
+Processing: -cd generic/number -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns number_test_72.sv -l number_test_72.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1468,17 +996,32 @@ Processing: -cd generic/class -I../../../../UVM/1800.2-2020.3.1/src/  -parse -no
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd generic/class -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_test_22.sv -l class_test_22.sv.log
-[ERR:CP0328] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_22.sv:6:28: Undefined base class "Package::Bar" extended by "work@Foo".
+Processing: -cd generic/class -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_test_44.sv -l class_test_44.sv.log
+[ERR:PP0102] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_44.sv:7:2: Unknown macro "uvm_field_utils_begin".
+[ERR:PP0102] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_44.sv:8:4: Unknown macro "uvm_field_int".
+[ERR:PP0102] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_44.sv:9:4: Unknown macro "uvm_field_real".
+[ERR:PP0102] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_44.sv:10:4: Unknown macro "uvm_field_enum".
+[ERR:PP0102] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_44.sv:11:4: Unknown macro "uvm_field_object".
+[ERR:PP0102] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_44.sv:12:4: Unknown macro "uvm_field_event".
+[ERR:PP0102] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_44.sv:13:4: Unknown macro "uvm_field_string".
+[ERR:PP0102] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_44.sv:14:4: Unknown macro "uvm_field_array_int".
+[ERR:PP0102] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_44.sv:15:4: Unknown macro "uvm_field_sarray_int".
+[ERR:PP0102] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_44.sv:16:4: Unknown macro "uvm_field_aa_int_string".
+[ERR:PP0102] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_44.sv:17:2: Unknown macro "uvm_field_utils_end".
+[ERR:PA0203] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_44.sv:7: Unknown macro "uvm_field_utils_begin".
+[ERR:PA0203] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_44.sv:8: Unknown macro "uvm_field_int".
+[ERR:PA0203] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_44.sv:9: Unknown macro "uvm_field_real".
+[ERR:PA0203] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_44.sv:10: Unknown macro "uvm_field_enum".
+[ERR:PA0203] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_44.sv:11: Unknown macro "uvm_field_object".
+[ERR:PA0203] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_44.sv:12: Unknown macro "uvm_field_event".
+[ERR:PA0203] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_44.sv:13: Unknown macro "uvm_field_string".
+[ERR:PA0203] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_44.sv:14: Unknown macro "uvm_field_array_int".
+[ERR:PA0203] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_44.sv:15: Unknown macro "uvm_field_sarray_int".
+[ERR:PA0203] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_44.sv:16: Unknown macro "uvm_field_aa_int_string".
+[ERR:PA0203] ${SURELOG_DIR}/third_party/tests/Google/generic/class/class_test_44.sv:17: Unknown macro "uvm_field_utils_end".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd generic/class -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_test_33.sv -l class_test_33.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 22
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd generic/class -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_test_49.sv -l class_test_49.sv.log
@@ -1487,13 +1030,7 @@ Processing: -cd generic/class -I../../../../UVM/1800.2-2020.3.1/src/  -parse -no
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd generic/class -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_test_2.sv -l class_test_2.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd generic/class -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_test_57.sv -l class_test_57.sv.log
+Processing: -cd generic/class -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_test_3.sv -l class_test_3.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1505,13 +1042,7 @@ Processing: -cd generic/class -I../../../../UVM/1800.2-2020.3.1/src/  -parse -no
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd generic/class -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_test_14.sv -l class_test_14.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd generic/class -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_test_4.sv -l class_test_4.sv.log
+Processing: -cd generic/class -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_test_59.sv -l class_test_59.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1526,13 +1057,7 @@ Processing: -cd generic/class -I../../../../UVM/1800.2-2020.3.1/src/  -parse -no
 [  ERROR] : 3
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd generic/class -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_test_26.sv -l class_test_26.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd generic/class -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_test_27.sv -l class_test_27.sv.log
+Processing: -cd generic/class -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_test_13.sv -l class_test_13.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1546,13 +1071,7 @@ Processing: -cd generic/class -I../../../../UVM/1800.2-2020.3.1/src/  -parse -no
 [  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd generic/class -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_test_51.sv -l class_test_51.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd generic/class -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_test_11.sv -l class_test_11.sv.log
+Processing: -cd generic/class -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_test_66.sv -l class_test_66.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1564,13 +1083,7 @@ Processing: -cd generic/class -I../../../../UVM/1800.2-2020.3.1/src/  -parse -no
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd generic/member -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_member_test_42.sv -l class_member_test_42.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd generic/member -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_member_test_44.sv -l class_member_test_44.sv.log
+Processing: -cd generic/member -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_member_test_19.sv -l class_member_test_19.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1583,13 +1096,7 @@ Processing: -cd generic/member -I../../../../UVM/1800.2-2020.3.1/src/  -parse -n
 [  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd generic/member -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_member_test_29.sv -l class_member_test_29.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd generic/member -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_member_test_23.sv -l class_member_test_23.sv.log
+Processing: -cd generic/member -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_member_test_30.sv -l class_member_test_30.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1601,13 +1108,7 @@ Processing: -cd generic/member -I../../../../UVM/1800.2-2020.3.1/src/  -parse -n
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd generic/member -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_member_test_15.sv -l class_member_test_15.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd generic/member -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_member_test_43.sv -l class_member_test_43.sv.log
+Processing: -cd generic/member -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_member_test_35.sv -l class_member_test_35.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1619,13 +1120,7 @@ Processing: -cd generic/member -I../../../../UVM/1800.2-2020.3.1/src/  -parse -n
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd generic/member -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_member_test_48.sv -l class_member_test_48.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd generic/member -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_member_test_34.sv -l class_member_test_34.sv.log
+Processing: -cd generic/member -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_member_test_17.sv -l class_member_test_17.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1637,13 +1132,7 @@ Processing: -cd generic/member -I../../../../UVM/1800.2-2020.3.1/src/  -parse -n
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd generic/member -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_member_test_18.sv -l class_member_test_18.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd generic/member -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_member_test_49.sv -l class_member_test_49.sv.log
+Processing: -cd generic/member -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns class_member_test_26.sv -l class_member_test_26.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1655,13 +1144,7 @@ Processing: -cd generic/member -I../../../../UVM/1800.2-2020.3.1/src/  -parse -n
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd generic/desc -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns desc_test_2.sv -l desc_test_2.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd generic/desc -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns desc_test_0.sv -l desc_test_0.sv.log
+Processing: -cd generic/desc -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns desc_test_4.sv -l desc_test_4.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1673,13 +1156,7 @@ Processing: -cd generic/desc -I../../../../UVM/1800.2-2020.3.1/src/  -parse -non
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd generic/desc -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns desc_test_11.sv -l desc_test_11.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd generic/desc -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns desc_test_16.sv -l desc_test_16.sv.log
+Processing: -cd generic/desc -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns desc_test_17.sv -l desc_test_17.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1691,13 +1168,7 @@ Processing: -cd generic/typedef -I../../../../UVM/1800.2-2020.3.1/src/  -parse -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd generic/typedef -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns typedef_test_3.sv -l typedef_test_3.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd generic/typedef -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns typedef_test_20.sv -l typedef_test_20.sv.log
+Processing: -cd generic/typedef -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns typedef_test_26.sv -l typedef_test_26.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1709,13 +1180,7 @@ Processing: -cd generic/typedef -I../../../../UVM/1800.2-2020.3.1/src/  -parse -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd generic/typedef -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns typedef_test_2.sv -l typedef_test_2.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd generic/typedef -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns typedef_test_25.sv -l typedef_test_25.sv.log
+Processing: -cd generic/typedef -I../../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns typedef_test_14.sv -l typedef_test_14.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -1727,53 +1192,11 @@ Processing: -cd generic/typedef -I../../../../UVM/1800.2-2020.3.1/src/  -parse -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.15--manually-seeding-randomize_1.sv -l 18.15--manually-seeding-randomize_1.sv.log
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:704:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:708:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:712:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:736:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:744:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_recorder_defines.svh:91:13: Unused macro argument "TR_HANDLE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:535:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:562:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:589:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:797:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:822:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:834:9: Unused macro argument "OP".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "OPER".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OBJ".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OPER".
+Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.7--in-line-constraints--randomize_1.sv -l 18.7--in-line-constraints--randomize_1.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 18
-[   NOTE] : 0
-Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.5.14--soft-constraints_1.sv -l 18.5.14--soft-constraints_1.sv.log
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:704:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:708:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:712:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:736:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:744:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_recorder_defines.svh:91:13: Unused macro argument "TR_HANDLE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:535:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:562:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:589:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:797:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:822:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:834:9: Unused macro argument "OP".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "OPER".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OBJ".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OPER".
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 18
+[WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.13.2--urandom_range_1.sv -l 18.13.2--urandom_range_1.sv.log
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
@@ -1799,7 +1222,7 @@ Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800
 [  ERROR] : 0
 [WARNING] : 18
 [   NOTE] : 0
-Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.17.5--interleaving-productions-rand-join_1.sv -l 18.17.5--interleaving-productions-rand-join_1.sv.log
+Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.14.2--thread-stability_1.sv -l 18.14.2--thread-stability_1.sv.log
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:704:9: Unused macro argument "FLAG".
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:708:9: Unused macro argument "FLAG".
@@ -1822,12 +1245,6 @@ Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 18
-[   NOTE] : 0
-Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.5.14.2--discarding-soft-constraints_2.sv -l 18.5.14.2--discarding-soft-constraints_2.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.7--in-line-constraints--randomize_4.sv -l 18.7--in-line-constraints--randomize_4.sv.log
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
@@ -1853,13 +1270,7 @@ Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800
 [  ERROR] : 0
 [WARNING] : 18
 [   NOTE] : 0
-Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.5.7--if-else-constraints_1.sv -l 18.5.7--if-else-constraints_1.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.5.9--global-constraints_1.sv -l 18.5.9--global-constraints_1.sv.log
+Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.5.14.2--discarding-soft-constraints_3.sv -l 18.5.14.2--discarding-soft-constraints_3.sv.log
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:704:9: Unused macro argument "FLAG".
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:708:9: Unused macro argument "FLAG".
@@ -1907,7 +1318,7 @@ Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800
 [  ERROR] : 0
 [WARNING] : 18
 [   NOTE] : 0
-Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.8--disabling-random-variables-with-rand_mode_3.sv -l 18.8--disabling-random-variables-with-rand_mode_3.sv.log
+Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.5--constraint-blocks_1.sv -l 18.5--constraint-blocks_1.sv.log
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:704:9: Unused macro argument "FLAG".
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:708:9: Unused macro argument "FLAG".
@@ -1930,12 +1341,6 @@ Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 18
-[   NOTE] : 0
-Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.15--manually-seeding-randomize_0.sv -l 18.15--manually-seeding-randomize_0.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.13.5--set_randstate_0.sv -l 18.13.5--set_randstate_0.sv.log
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
@@ -1961,53 +1366,11 @@ Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800
 [  ERROR] : 0
 [WARNING] : 18
 [   NOTE] : 0
-Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.17.7--value-passing-between-productions_1.sv -l 18.17.7--value-passing-between-productions_1.sv.log
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:704:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:708:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:712:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:736:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:744:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_recorder_defines.svh:91:13: Unused macro argument "TR_HANDLE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:535:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:562:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:589:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:797:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:822:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:834:9: Unused macro argument "OP".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "OPER".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OBJ".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OPER".
+Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.16--random-weighted-case-randcase_0.sv -l 18.16--random-weighted-case-randcase_0.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 18
-[   NOTE] : 0
-Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.6.3--behavior-of-randomization-methods_3.sv -l 18.6.3--behavior-of-randomization-methods_3.sv.log
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:704:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:708:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:712:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:736:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:744:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_recorder_defines.svh:91:13: Unused macro argument "TR_HANDLE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:535:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:562:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:589:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:797:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:822:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:834:9: Unused macro argument "OP".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "OPER".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OBJ".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OPER".
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 18
+[WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.5.14--soft-constraints_0.sv -l 18.5.14--soft-constraints_0.sv.log
 [  FATAL] : 0
@@ -2015,31 +1378,7 @@ Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.5.14.1--soft-constraint-priorities_3.sv -l 18.5.14.1--soft-constraint-priorities_3.sv.log
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:704:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:708:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:712:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:736:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:744:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_recorder_defines.svh:91:13: Unused macro argument "TR_HANDLE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:535:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:562:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:589:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:797:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:822:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:834:9: Unused macro argument "OP".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "OPER".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OBJ".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OPER".
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 18
-[   NOTE] : 0
-Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.17.4--repeat-production-statements_0.sv -l 18.17.4--repeat-production-statements_0.sv.log
+Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.12.1--adding-constraints-to-scope-variables_0.sv -l 18.12.1--adding-constraints-to-scope-variables_0.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -2052,53 +1391,11 @@ Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -
 [  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.17--random-sequence-generation-randsequence_3.sv -l 18.17--random-sequence-generation-randsequence_3.sv.log
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:704:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:708:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:712:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:736:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:744:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_recorder_defines.svh:91:13: Unused macro argument "TR_HANDLE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:535:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:562:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:589:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:797:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:822:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:834:9: Unused macro argument "OP".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "OPER".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OBJ".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OPER".
+Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.13.1--urandom_0.sv -l 18.13.1--urandom_0.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 18
-[   NOTE] : 0
-Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.5.14.1--soft-constraint-priorities_1.sv -l 18.5.14.1--soft-constraint-priorities_1.sv.log
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:704:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:708:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:712:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:736:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:744:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_recorder_defines.svh:91:13: Unused macro argument "TR_HANDLE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:535:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:562:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:589:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:797:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:822:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:834:9: Unused macro argument "OP".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "OPER".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OBJ".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OPER".
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 18
+[WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.14.2--thread-stability_0.sv -l 18.14.2--thread-stability_0.sv.log
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
@@ -2124,31 +1421,7 @@ Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800
 [  ERROR] : 0
 [WARNING] : 18
 [   NOTE] : 0
-Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.14--random-stability_3.sv -l 18.14--random-stability_3.sv.log
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:704:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:708:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:712:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:736:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:744:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_recorder_defines.svh:91:13: Unused macro argument "TR_HANDLE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:535:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:562:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:589:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:797:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:822:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:834:9: Unused macro argument "OP".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "OPER".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OBJ".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OPER".
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 18
-[   NOTE] : 0
-Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.13.2--urandom_range_2.sv -l 18.13.2--urandom_range_2.sv.log
+Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.17.6--aborting-productions-break-and-return_3.sv -l 18.17.6--aborting-productions-break-and-return_3.sv.log
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:704:9: Unused macro argument "FLAG".
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:708:9: Unused macro argument "FLAG".
@@ -2196,7 +1469,7 @@ Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800
 [  ERROR] : 0
 [WARNING] : 18
 [   NOTE] : 0
-Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.14.3--object-stability_0.sv -l 18.14.3--object-stability_0.sv.log
+Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.11.1--in-line-constraint-checker_0.sv -l 18.11.1--in-line-constraint-checker_0.sv.log
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:704:9: Unused macro argument "FLAG".
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:708:9: Unused macro argument "FLAG".
@@ -2219,14 +1492,6 @@ Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 18
-[   NOTE] : 0
-Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.5.14--soft-constraints_2.sv -l 18.5.14--soft-constraints_2.sv.log
-[ERR:CP0374] ${SURELOG_DIR}/third_party/tests/Google/chapter-18/18.5.14--soft-constraints_2.sv:23:14: randc variable "b" cannot be used here (dist, soft or solve-before).
-[ERR:CP0374] ${SURELOG_DIR}/third_party/tests/Google/chapter-18/18.5.14--soft-constraints_2.sv:24:14: randc variable "b" cannot be used here (dist, soft or solve-before).
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 2
-[WARNING] : 0
 [   NOTE] : 0
 Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.4.2--randc-modifier.sv -l 18.4.2--randc-modifier.sv.log
 [  FATAL] : 0
@@ -2234,35 +1499,11 @@ Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.5.4--distribution_0.sv -l 18.5.4--distribution_0.sv.log
+Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.5--constraint-blocks_0.sv -l 18.5--constraint-blocks_0.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.11--in-line-random-variable-control_0.sv -l 18.11--in-line-random-variable-control_0.sv.log
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:704:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:708:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:712:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:736:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:744:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_recorder_defines.svh:91:13: Unused macro argument "TR_HANDLE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:535:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:562:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:589:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:797:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:822:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:834:9: Unused macro argument "OP".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "OPER".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OBJ".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OPER".
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 18
 [   NOTE] : 0
 Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.5.6--implication_1.sv -l 18.5.6--implication_1.sv.log
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
@@ -2288,31 +1529,7 @@ Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800
 [  ERROR] : 0
 [WARNING] : 18
 [   NOTE] : 0
-Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.5.2--constraint-inheritance_1.sv -l 18.5.2--constraint-inheritance_1.sv.log
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:704:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:708:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:712:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:736:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:744:9: Unused macro argument "FLAG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_recorder_defines.svh:91:13: Unused macro argument "TR_HANDLE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:535:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:562:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:589:9: Unused macro argument "TYPE".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:797:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:822:9: Unused macro argument "ARG".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:834:9: Unused macro argument "OP".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "OPER".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "CB".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OBJ".
-[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OPER".
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 18
-[   NOTE] : 0
-Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.7--in-line-constraints--randomize_6.sv -l 18.7--in-line-constraints--randomize_6.sv.log
+Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.17.3--case-production-statements_1.sv -l 18.17.3--case-production-statements_1.sv.log
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:704:9: Unused macro argument "FLAG".
 [WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:708:9: Unused macro argument "FLAG".
@@ -2360,17 +1577,29 @@ Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800
 [  ERROR] : 0
 [WARNING] : 18
 [   NOTE] : 0
-Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.5.10--variable-ordering_0.sv -l 18.5.10--variable-ordering_0.sv.log
+Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/ ../../../UVM/1800.2-2020.3.1/src//uvm_pkg.sv -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.7--in-line-constraints--randomize_2.sv -l 18.7--in-line-constraints--randomize_2.sv.log
+[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:700:9: Unused macro argument "FLAG".
+[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:704:9: Unused macro argument "FLAG".
+[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:708:9: Unused macro argument "FLAG".
+[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:712:9: Unused macro argument "FLAG".
+[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:736:9: Unused macro argument "FLAG".
+[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_printer_defines.svh:744:9: Unused macro argument "FLAG".
+[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_recorder_defines.svh:91:13: Unused macro argument "TR_HANDLE".
+[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:535:9: Unused macro argument "TYPE".
+[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:562:9: Unused macro argument "TYPE".
+[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_packer_defines.svh:589:9: Unused macro argument "TYPE".
+[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:797:9: Unused macro argument "ARG".
+[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:822:9: Unused macro argument "ARG".
+[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_object_defines.svh:834:9: Unused macro argument "OP".
+[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "CB".
+[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:311:9: Unused macro argument "OPER".
+[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "CB".
+[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OBJ".
+[WRN:PP0113] ${SURELOG_DIR}/third_party/UVM/1800.2-2020.3.1/src/macros/uvm_callback_defines.svh:312:9: Unused macro argument "OPER".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.5.9--global-constraints_0.sv -l 18.5.9--global-constraints_0.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 18
 [   NOTE] : 0
 Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 18.17.6--aborting-productions-break-and-return_2.sv -l 18.17.6--aborting-productions-break-and-return_2.sv.log
 [ERR:CP0376] ${SURELOG_DIR}/third_party/tests/Google/chapter-18/18.17.6--aborting-productions-break-and-return_2.sv:20:20: Undefined randsequence production "secondi".
@@ -2379,15 +1608,7 @@ Processing: -cd chapter-18 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -
 [  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-8 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.26.6.3--diamond_relationship_parametrized.sv -l 8.26.6.3--diamond_relationship_parametrized.sv.log
-[ERR:CP0379] ${SURELOG_DIR}/third_party/tests/Google/chapter-8/8.26.6.3--diamond_relationship_parametrized.sv:30:18: Method "fn" is inherited from interface classes with conflicting prototypes.
-[ERR:CP0380] ${SURELOG_DIR}/third_party/tests/Google/chapter-8/8.26.6.3--diamond_relationship_parametrized.sv:30:18: Parameter or type "T" is inherited from more than one interface class and must be redeclared.
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 2
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-8 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.7--constructor_param.sv -l 8.7--constructor_param.sv.log
+Processing: -cd chapter-8 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.26.2--implements_multiple.sv -l 8.26.2--implements_multiple.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -2399,13 +1620,7 @@ Processing: -cd chapter-8 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -n
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-8 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.5--properties.sv -l 8.5--properties.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-8 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.18--var_local.sv -l 8.18--var_local.sv.log
+Processing: -cd chapter-8 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.17--constructor_const_arg.sv -l 8.17--constructor_const_arg.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -2417,13 +1632,7 @@ Processing: -cd chapter-8 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -n
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-8 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.26.3--type_access_implements.sv -l 8.26.3--type_access_implements.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-8 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.8--typed_constructor_param.sv -l 8.8--typed_constructor_param.sv.log
+Processing: -cd chapter-8 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.27--forward_declaration.sv -l 8.27--forward_declaration.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -2436,13 +1645,7 @@ Processing: -cd chapter-8 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -n
 [  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-8 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.15--super-default-new.sv -l 8.15--super-default-new.sv.log
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-8 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.4--instantiation.sv -l 8.4--instantiation.sv.log
+Processing: -cd chapter-8 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.26.2--implements.sv -l 8.26.2--implements.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -2454,14 +1657,7 @@ Processing: -cd chapter-8 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -n
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processing: -cd chapter-8 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.26.6.2--parameter_type_conflict_unresolved.sv -l 8.26.6.2--parameter_type_conflict_unresolved.sv.log
-[ERR:CP0380] ${SURELOG_DIR}/third_party/tests/Google/chapter-8/8.26.6.2--parameter_type_conflict_unresolved.sv:26:18: Parameter or type "T" is inherited from more than one interface class and must be redeclared.
-[  FATAL] : 0
-[ SYNTAX] : 0
-[  ERROR] : 1
-[WARNING] : 0
-[   NOTE] : 0
-Processing: -cd chapter-14 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 14.3--global-clocking-block.sv -l 14.3--global-clocking-block.sv.log
+Processing: -cd chapter-8 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -noinfo -nouhdm -timescale=1ns/1ns 8.18--var_protected.sv -l 8.18--var_protected.sv.log
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -2473,9 +1669,9 @@ Processing: -cd chapter-14 -I../../../UVM/1800.2-2020.3.1/src/  -parse -nonote -
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
-Processed 284 tests.
+Processed 189 tests.
 [  FATAL] : 0
-[ SYNTAX] : 17
-[  ERROR] : 27
-[WARNING] : 688
+[ SYNTAX] : 16
+[  ERROR] : 39
+[WARNING] : 447
 [   NOTE] : 0
