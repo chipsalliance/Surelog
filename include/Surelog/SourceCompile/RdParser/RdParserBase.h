@@ -347,13 +347,22 @@ class RdParserBase {
       m_mask = 0;
       m_size = 0;
     }
-    // Keeps the entries for which keep(key, value) is true.
+    // Keeps the entries for which keep(key, value) is true, in a table
+    // sized for them (a sparse large table would keep missing in cache).
     template <class F>
     void filter(F keep) {
       std::vector<Slot> old;
       old.swap(m_slots);
+      size_t kept = 0;
+      for (const Slot& s : old) {
+        if (s.k2 != kEmpty && keep(Key{s.k1, s.k2}, s.v)) ++kept;
+      }
+      size_t n = 512;
+      while (n < kept * 4) n *= 2;
+      if (n > old.size() && !old.empty()) n = old.size();
       m_size = 0;
-      m_slots.assign(old.size(), Slot{0, kEmpty, 0, 0});
+      m_mask = n - 1;
+      m_slots.assign(n, Slot{0, kEmpty, 0, 0});
       for (const Slot& s : old) {
         if (s.k2 != kEmpty && keep(Key{s.k1, s.k2}, s.v))
           emplace(Key{s.k1, s.k2}, s.v, s.look);
@@ -401,6 +410,10 @@ class RdParserBase {
   const size_t m_words;
   const uint64_t* m_setWords = nullptr;  // shared, per grammar
   FlatMemo m_memo;
+  // Above this many entries, a build-mode rule entry drops the entries for
+  // the positions the parse has passed (see trimMemo()).
+  size_t m_memoLimit = size_t{1} << 15;
+  void trimMemo();
   // Shared by the parsers of one grammar on one thread, file after file:
   // the dynamic follow sets (so that their ids are stable) and the
   // prediction cache, keyed by them.

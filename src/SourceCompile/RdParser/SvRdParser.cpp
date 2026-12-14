@@ -3699,6 +3699,10 @@ int SvRdParser::resolveInner(const int* cand, int nc, const AltFn* fns,
       ends[nv++] = m_pos;
       continue;
     }
+    // The last candidate when all the others failed: the choice, without
+    // parsing it twice (it may be the whole module).  Were it to fail too,
+    // so would the parse with no alternative.
+    if (nv == 0 && k == nc - 1) return alt;
     const size_t mark = m_pos;
     const bool build = m_build;
     m_build = false;
@@ -3719,6 +3723,29 @@ int SvRdParser::resolveInner(const int* cand, int nc, const AltFn* fns,
   // the rule, then of each caller on the invocation stack -- parses up
   // to the horizon (ANTLR resolves a true ambiguity to the minimum
   // alternative).
+  // A candidate after the first whose continuation fails within a few
+  // tokens is out, when nothing that short check did was cut by its
+  // horizon: the full check would have done the same and failed.  With
+  // all the others out, the first is the choice -- were its own check
+  // to fail, every choice would.  (A list of selects, `{a[0], a[1],
+  // ...}`, otherwise checks each element 32 tokens ahead, and every
+  // element inside that check again.)
+  {
+    bool same = true;
+    for (int j = 1; j < nv && same; ++j)
+      same = ends[j] == ends[0] && conts[viable[j] - 1] == conts[viable[0] - 1];
+    if (same) return viable[0];
+    int nk = 1;
+    for (int k = 1; k < nv; ++k) {
+      if (!quickFails(conts[viable[k] - 1], ends[k])) {
+        viable[nk] = viable[k];
+        ends[nk++] = ends[k];
+      }
+      if (m_abort) return 0;
+    }
+    nv = nk;
+    if (nv == 1) return viable[0];
+  }
   // Candidates that end at the same token with the same continuation
   // (all the alternatives of a block share theirs) are a true
   // ambiguity: the first one, without looking further.
@@ -3818,7 +3845,29 @@ int SvRdParser::probe(AltFn fn, KFn cont, size_t window, uint32_t afterSet,
   return r;
 }
 
-bool SvRdParser::continuationOk(KFn k, size_t from) {
+bool SvRdParser::quickFails(KFn k, size_t from) {
+  // Whether the continuation `k` from `from` fails, as the full check
+  // would say, from a check with a short horizon; false when unsure.
+  constexpr size_t kQuick = 8;
+  // Not inside many checks: a chain of them (the exits of nested
+  // expressions, each checking its caller's) would only deepen the stack.
+  if (m_horizonTokens <= kQuick || m_checkDepth > 8) return false;
+  const uint64_t savedTruncations = m_truncations;
+  const uint64_t savedHits = m_horizonHits;
+  const size_t limit = std::min(m_horizon, from + kQuick);
+  const LookMark lm = beginLook();
+  const bool ok = continuationOk(k, from, kQuick);
+  const size_t look = static_cast<size_t>(regionLook(lm) & ~(uint64_t{1} << 63));
+  endLook(lm);
+  // Nothing reached the short horizon: the check ran as the full one.
+  if (!ok && look + 1 < limit) return true;
+  m_truncations = savedTruncations;
+  m_horizonHits = savedHits;
+  return false;
+}
+
+bool SvRdParser::continuationOk(KFn k, size_t from, size_t tokens) {
+  if (tokens == 0) tokens = m_horizonTokens;
   static const KFn kSiteConts[] = {
       &SvRdParser::k0,
       &SvRdParser::k1,
@@ -6240,9 +6289,9 @@ bool SvRdParser::continuationOk(KFn k, size_t from) {
   const size_t savedHorizon = m_horizon;
   m_build = false;
   m_pos = from;
-  if (from + m_horizonTokens < m_horizon) m_horizon = from + m_horizonTokens;
+  if (from + tokens < m_horizon) m_horizon = from + tokens;
   // The check is cut short by an enclosing check's horizon, not its own.
-  const bool inherited = savedHorizon < from + m_horizonTokens;
+  const bool inherited = savedHorizon < from + tokens;
   // Memoised by (continuation, position, context, horizon): a check
   // runs decisions that check their own continuations, which would
   // otherwise be exponential in the horizon.

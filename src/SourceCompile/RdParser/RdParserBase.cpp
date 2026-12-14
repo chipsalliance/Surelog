@@ -148,6 +148,7 @@ bool RdParserBase::beginParse(bool retry) {
   } else {
     m_memo.clear();
   }
+  m_memoLimit = size_t{1} << 15;
   // The cache keeps what earlier files taught it, up to a bound.
   if (m_sh->predTypes.size() > (size_t{1} << 22)) {
     m_sh->pred.clear();
@@ -351,6 +352,19 @@ bool RdParserBase::stackExhausted() const {
   return reinterpret_cast<uintptr_t>(&probe) < m_stackLow;
 }
 
+void RdParserBase::trimMemo() {
+  // The build-mode parse never goes back: an entry for a position behind it
+  // is never looked up again (but by a retry, which recomputes it).  Every
+  // key holds its position in the low 40 bits of its second word.  Keeping
+  // the table small keeps it in cache: a large file otherwise spends most
+  // of its time missing in a table of a million entries.
+  const uint64_t pos = m_pos;
+  m_memo.filter([pos](const FlatMemo::Key& key, int64_t) {
+    return (key.second & ((uint64_t{1} << 40) - 1)) >= pos;
+  });
+  if (m_memo.size() * 2 > m_memoLimit) m_memoLimit = m_memo.size() * 2;
+}
+
 RdParserBase::RuleFrame::RuleFrame(RdParserBase* parser, size_t rule, int prec,
                                    uint32_t site)
     : m_parser(parser), m_start(parser->m_pos) {
@@ -368,6 +382,8 @@ RdParserBase::RuleFrame::RuleFrame(RdParserBase* parser, size_t rule, int prec,
           0xBF58476D1CE4E5B9ULL +
       0x94D049BB133111EBULL;
   m_ctx = ctx;
+  if (parser->m_build && parser->m_memo.size() > parser->m_memoLimit)
+    parser->trimMemo();
   if (!parser->m_build) {
     m_key = (uint64_t{rule} << 40) | (uint64_t(prec & 0xff) << 32) | follow;
     m_key2 = m_start;
