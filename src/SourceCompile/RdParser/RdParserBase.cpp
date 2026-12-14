@@ -14,6 +14,13 @@
  limitations under the License.
  */
 
+// Cygwin (MSYS2's runtime) declares pthread_getattr_np only for
+// _GNU_SOURCE, which strict -std=c++NN leaves undefined; it must precede
+// every system header.
+#if defined(__CYGWIN__) && !defined(_GNU_SOURCE)
+#define _GNU_SOURCE
+#endif
+
 #include "Surelog/SourceCompile/RdParser/RdParserBase.h"
 
 #include <antlr4-runtime.h>
