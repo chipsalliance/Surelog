@@ -15875,4 +15875,174 @@ end architecture;
   EXPECT_DOUBLE_EQ(gain("u3"), 0.5);
 }
 
+TEST(VhdlUhdmBuilder, MixedSvTypeToVhdlTypeGeneric) {
+  // A SystemVerilog type passed to a VHDL-2008 generic type, the entity
+  // relaying its ports to a SystemVerilog leaf: the generic is bound to the
+  // type, and the leaf the entity instantiates is elaborated (the probe
+  // alone never sees it, the entity being no root with an unbound generic).
+  VhdlDesign d(std::vector<std::pair<std::string, std::string_view>>{
+      {"leaf.sv",
+       R"(module add6_sv (input logic [5:0] a, b, output logic [5:0] y);
+  assign y = a + b;
+endmodule
+)"},
+      {"vmid.vhd", R"(library ieee;
+use ieee.std_logic_1164.all;
+entity vtyp is
+  generic (type T);
+  port (a, b : in T; y : out T);
+end entity;
+architecture rtl of vtyp is
+  component add6_sv is
+    port (a, b : in std_logic_vector(5 downto 0);
+          y    : out std_logic_vector(5 downto 0));
+  end component;
+begin
+  u_s : add6_sv port map (a => a, b => b, y => y);
+end architecture;
+)"},
+      {"top.sv",
+       R"(module top (input logic [5:0] a, b, output logic [5:0] y);
+  vtyp #(.T(logic [5:0])) u_v (.a(a), .b(b), .y(y));
+endmodule
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const module_inst* v = findNamed<module_inst>(top->Modules(), "u_v");
+  ASSERT_NE(v, nullptr);
+  const type_parameter* t = nullptr;
+  if (v->Parameters())
+    for (const any* p : *v->Parameters())
+      if (const type_parameter* tp = any_cast<const type_parameter*>(p))
+        if (lower(tp->VpiName()) == "t") t = tp;
+  ASSERT_NE(t, nullptr);
+  ASSERT_NE(t->Typespec(), nullptr);
+  EXPECT_NE(t->Typespec()->Actual_typespec(), nullptr);
+  EXPECT_NE(findNamed<module_inst>(v->Modules(), "u_s"), nullptr);
+}
+
+TEST(VhdlUhdmBuilder, CallBeforeOverloadBody) {
+  // A call of an overload whose body comes later in the package body binds
+  // to that overload.  It used to be left unbound (the declaration had no
+  // function yet) and the UHDM elaborator bound it by name to another one.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+library ieee;
+use ieee.std_logic_1164.all;
+package p is
+  function sel(c : boolean; t : integer; f : integer) return integer;
+  function sel(c : boolean; t : std_logic_vector; f : std_logic_vector)
+    return std_logic_vector;
+  function sel(c : boolean; t : std_logic; f : std_logic) return std_logic;
+  function sel(c : boolean; t : string; f : string) return string;
+  function div_ceil(a : integer; b : integer) return integer;
+end package;
+package body p is
+  function sel(c : boolean; t : std_logic; f : std_logic) return std_logic is
+  begin
+    if c then return t; end if;
+    return f;
+  end function;
+  function sel(c : boolean; t : string; f : string) return string is
+  begin
+    if c then return t; else return f; end if;
+  end function;
+  function div_ceil(a : integer; b : integer) return integer is
+  begin
+    return a / b + sel(a mod b /= 0, 1, 0);
+  end function;
+  function sel(c : boolean; t : integer; f : integer) return integer is
+  begin
+    if c then return t; else return f; end if;
+  end function;
+  function sel(c : boolean; t : std_logic_vector; f : std_logic_vector)
+    return std_logic_vector is
+  begin
+    if c then return t; else return f; end if;
+  end function;
+end package body;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  const package* p = findNamed<package>(d.get()->AllPackages(), "p");
+  ASSERT_NE(p, nullptr);
+  ASSERT_NE(p->Task_funcs(), nullptr);
+  const function* divCeil = nullptr;
+  const function* selInt = nullptr;
+  for (const task_func* tf : *p->Task_funcs()) {
+    const function* f = any_cast<const function*>(tf);
+    if (f == nullptr) continue;
+    if (f->VpiName() == "div_ceil") divCeil = f;
+    if (f->VpiName() == "sel" && f->Io_decls() && f->Io_decls()->size() == 3) {
+      const io_decl* t = f->Io_decls()->at(1);
+      if (t->Typespec() && t->Typespec()->Actual_typespec() &&
+          lower(t->Typespec()->Actual_typespec()->VpiName()) == "integer")
+        selInt = f;
+    }
+  }
+  ASSERT_NE(divCeil, nullptr);
+  ASSERT_NE(selInt, nullptr);
+  const func_call* call = nullptr;
+  std::function<void(const any*)> find = [&](const any* a) {
+    if (a == nullptr || call) return;
+    if (const func_call* fc = any_cast<const func_call*>(a)) {
+      if (fc->VpiName() == "sel") call = fc;
+      return;
+    }
+    if (const operation* op = any_cast<const operation*>(a)) {
+      if (op->Operands())
+        for (const any* o : *op->Operands()) find(o);
+    } else if (const return_stmt* r = any_cast<const return_stmt*>(a)) {
+      find(r->VpiCondition());
+    } else if (const begin* b = any_cast<const begin*>(a)) {
+      if (b->Stmts())
+        for (const any* st : *b->Stmts()) find(st);
+    }
+  };
+  find(divCeil->Stmt());
+  ASSERT_NE(call, nullptr);
+  EXPECT_EQ(call->Function(), selInt);
+}
+
+TEST(VhdlUhdmBuilder, PredefinedMaximumOfLengths) {
+  // MAXIMUM(L'length, R'length) inside numeric_std's MAXIMUM(L, R :
+  // UNSIGNED) is the predefined maximum of integers (LRM 5.2.6), not the
+  // vector overload itself: bound to itself, its evaluation recursed until
+  // the stack ran out.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+library ieee;
+use ieee.std_logic_1164.all;
+package p is
+  function maximum(l, r : std_logic_vector) return std_logic_vector;
+end package;
+package body p is
+  function maximum(l, r : std_logic_vector) return std_logic_vector is
+    constant n : natural := maximum(l'length, r'length);
+    constant h : integer := minimum(l'high, r'high);
+    variable lv : std_logic_vector(n - 1 downto 0);
+  begin
+    lv := l;
+    if l < r then return r; end if;
+    return lv;
+  end function;
+end package body;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  const package* p = findNamed<package>(d.get()->AllPackages(), "p");
+  ASSERT_NE(p, nullptr);
+  ASSERT_NE(p->Task_funcs(), nullptr);
+  const function* mx = nullptr;
+  for (const task_func* tf : *p->Task_funcs())
+    if (const function* f = any_cast<const function*>(tf))
+      if (f->VpiName() == "maximum") mx = f;
+  ASSERT_NE(mx, nullptr);
+  ASSERT_NE(mx->Param_assigns(), nullptr);
+  int calls = 0;
+  for (const param_assign* pa : *mx->Param_assigns())
+    if (const func_call* fc = any_cast<const func_call*>(pa->Rhs())) {
+      calls++;
+      EXPECT_EQ(fc->Function(), nullptr) << fc->VpiName();
+    }
+  EXPECT_EQ(calls, 2);
+}
+
 }  // namespace SURELOG
