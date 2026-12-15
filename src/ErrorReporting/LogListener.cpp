@@ -33,7 +33,36 @@
 
 namespace SURELOG {
 
+LogListener::~LogListener() { closeStream(); }
+
+std::ostream *LogListener::openStream() {
+  // NOTE: not guarded, the callers hold the mutex.
+  FileSystem *const fileSystem = FileSystem::getInstance();
+  if (stream != nullptr && streamFileSystem != fileSystem) closeStream();
+  if (stream == nullptr) {
+    std::ostream &strm =
+        fileSystem->openOutput(fileId, std::ios_base::out | std::ios_base::app);
+    if (!strm.good()) {
+      fileSystem->close(strm);
+      return nullptr;
+    }
+    stream = &strm;
+    streamFileSystem = fileSystem;
+  }
+  return stream;
+}
+
+void LogListener::closeStream() {
+  if (stream != nullptr) streamFileSystem->close(*stream);
+  stream = nullptr;
+  streamFileSystem = nullptr;
+}
+
 LogListener::LogResult LogListener::initialize(PathId fileId) {
+  {
+    std::scoped_lock<std::mutex> lock(mutex);
+    closeStream();
+  }
   FileSystem *const fileSystem = FileSystem::getInstance();
   std::ostream &strm = fileSystem->openForWrite(fileId);
   if (!strm.good()) {
@@ -101,16 +130,9 @@ LogListener::LogResult LogListener::flush() {
     return LogResult::Ok;  // Nothing to flush!
   }
 
-  FileSystem *const fileSystem = FileSystem::getInstance();
-  std::ostream &strm =
-      fileSystem->openOutput(fileId, std::ios_base::out | std::ios_base::app);
-  if (!strm.good()) {
-    fileSystem->close(strm);
-    return LogResult::FailedToOpenFileForWrite;
-  }
-
-  flush(strm);
-  fileSystem->close(strm);
+  std::ostream *const strm = openStream();
+  if (strm == nullptr) return LogResult::FailedToOpenFileForWrite;
+  flush(*strm);
   return LogResult::Ok;
 }
 
@@ -122,21 +144,18 @@ LogListener::LogResult LogListener::log(std::string_view message) {
     return LogResult::Enqueued;
   }
 
-  FileSystem *const fileSystem = FileSystem::getInstance();
-  std::ostream &strm =
-      fileSystem->openOutput(fileId, std::ios_base::out | std::ios_base::app);
-  if (!strm.good()) {
+  std::ostream *const strm = openStream();
+  if (strm == nullptr) {
     enqueue(message);
-    fileSystem->close(strm);
     return LogResult::FailedToOpenFileForWrite;
   }
 
   if (!queued.empty()) {
-    flush(strm);
+    flush(*strm);
   }
 
-  strm << message << std::flush;
-  fileSystem->close(strm);
+  *strm << message << std::flush;
+  if (!strm->good()) closeStream();  // reopened, as before, by the next one
   return LogResult::Ok;
 }
 
