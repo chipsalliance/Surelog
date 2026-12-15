@@ -12,9 +12,9 @@ pkgs.mkShell {
       jdk11       # to run antlr jar
 
       # For generating code and make test/regression
-      python310
-      python310Packages.orderedmultidict
-      python310Packages.psutil
+      python3
+      python3Packages.orderedmultidict
+      python3Packages.psutil
 
       # Run regression scripts.
       tcl
@@ -32,7 +32,7 @@ pkgs.mkShell {
 
       # Ease development
       ccache
-      clang-tools_19 # for clang-tidy
+      llvmPackages_21.clang-tools
       git cacert
       lcov          # generate coverage
       ninja
@@ -43,10 +43,7 @@ pkgs.mkShell {
     export ADDITIONAL_CMAKE_OPTIONS="-DSURELOG_USE_HOST_GTEST=On -DSURELOG_USE_HOST_CAPNP=On -DSURELOG_USE_HOST_JSON=On -DSURELOG_USE_HOST_ANTLR=On -DANTLR_JAR_LOCATION=${pkgs.antlr4.jarLocation}"
 
     # Use latest clang-tidy
-    export CLANG_TIDY=${pkgs.clang-tools_19}/bin/clang-tidy
-
-    # There is too much volatility between even micro-versions of
-    # clang-format 18. Let's use 17 for now.
-    export CLANG_FORMAT=${pkgs.clang-tools_17}/bin/clang-format
+    export CLANG_TIDY=${pkgs.llvmPackages_21.clang-tools}/bin/clang-tidy
+    export CLANG_FORMAT=${pkgs.llvmPackages_21.clang-tools}/bin/clang-format
   '';
 }
