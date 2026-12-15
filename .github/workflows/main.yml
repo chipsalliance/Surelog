@@ -1038,7 +1038,7 @@ jobs:
 
 # Code formatting
   CodeFormatting:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
 
     steps:
     - name: Checkout code
@@ -1048,13 +1048,11 @@ jobs:
 
     - name: Install Dependencies
       run: |
-        # clang-format 18 seems to still settle and has different
-        # outcome with minor versions. So using stable 17 for now.
-        sudo apt-get install clang-format-17
+        sudo apt-get install clang-format-20
 
     - name: Run formatting style check
       run: |
-        export CLANG_FORMAT=clang-format-17
+        export CLANG_FORMAT=clang-format-20
         "${CLANG_FORMAT}" --version
         ./.github/bin/run-clang-format.sh
 
