@@ -22,8 +22,11 @@
 #include <cstdio>
 #include <cstdlib>
 #include <mutex>
+#include <string>
+#include <string_view>
 #include <typeinfo>
 #include <utility>
+#include <vector>
 
 namespace SURELOG::rd {
 

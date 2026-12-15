@@ -23,6 +23,7 @@
 #include <antlr4-runtime.h>
 #include <parser/VhdlLexer.h>
 #include <parser/VhdlParser.h>
+#include <uhdm/BaseClass.h>
 #include <uhdm/UhdmListener.h>
 #include <uhdm/uhdm.h>
 #include <uhdm/vhpi_user.h>
@@ -32,6 +33,7 @@
 #include <cctype>
 #include <charconv>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>

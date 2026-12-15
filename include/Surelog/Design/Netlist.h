@@ -28,6 +28,8 @@
 // UHDM
 #include <uhdm/uhdm_forward_decl.h>
 
+#include <cstddef>
+#include <cstdint>
 #include <functional>
 #include <map>
 #include <string>

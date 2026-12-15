@@ -23,6 +23,7 @@
 
 #include "Surelog/Package/Precompiled.h"
 
+#include <mutex>
 #include <string>
 
 #include "Surelog/Common/FileSystem.h"

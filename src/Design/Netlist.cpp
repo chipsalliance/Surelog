@@ -26,6 +26,12 @@
 #include <uhdm/param_assign.h>
 #include <uhdm/variables.h>
 
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <string_view>
+#include <vector>
+
 namespace SURELOG {
 
 Netlist::~Netlist() {  // NOLINT(modernize-use-equals-default)

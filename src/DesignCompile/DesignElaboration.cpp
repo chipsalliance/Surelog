@@ -70,6 +70,7 @@
 #include <uhdm/vpi_visitor.h>
 
 #include <algorithm>
+#include <cctype>
 #include <cstdint>
 #include <cstring>
 #include <functional>
