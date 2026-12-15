@@ -5715,7 +5715,7 @@ vpiHandle UhdmWriter::write(PathId uhdmFileId) {
   }
 
   if (m_compileDesign->getCompiler()->getCommandLineParser()->getUhdmStats()) {
-    s.PrintStats(std::cerr, "Non-Elaborated Model");
+    s.PrintStats(std::cerr, "Non-Elaborated Model", /*reachableOnly=*/true);
   }
 
   m_helper.setElabMode(true);
@@ -5738,7 +5738,7 @@ vpiHandle UhdmWriter::write(PathId uhdmFileId) {
     if (m_compileDesign->getCompiler()
             ->getCommandLineParser()
             ->getUhdmStats()) {
-      s.PrintStats(std::cerr, "Elaborated Model");
+      s.PrintStats(std::cerr, "Elaborated Model", /*reachableOnly=*/true);
     }
 
     if (UhdmAdjuster* adjuster = new UhdmAdjuster(&s, d)) {
