@@ -17,12 +17,17 @@
 #include "Surelog/DesignCompile/VhdlUhdmBuilder.h"
 
 #include <gtest/gtest.h>
+#include <uhdm/BaseClass.h>
 #include <uhdm/UhdmListener.h>
 #include <uhdm/uhdm.h>
 #include <uhdm/vpi_user.h>
 
+#include <algorithm>
 #include <cctype>
 #include <chrono>
+#include <cstddef>
+#include <cstdint>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <functional>

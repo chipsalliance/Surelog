@@ -33,7 +33,9 @@ limitations under the License.
 #include <Surelog/SourceCompile/PreprocessFile.h>
 #include <uhdm/vpi_user.h>
 
+#include <functional>
 #include <string_view>
+#include <utility>
 
 #ifdef USETBB
 #include <tbb/task.h>

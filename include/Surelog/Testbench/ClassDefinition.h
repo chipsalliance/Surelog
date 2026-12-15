@@ -37,6 +37,8 @@
 #include <map>
 #include <string>
 #include <string_view>
+#include <utility>
+#include <vector>
 
 // UHDM
 #include <uhdm/containers.h>

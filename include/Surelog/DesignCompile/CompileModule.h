@@ -28,6 +28,9 @@
 #include <Surelog/DesignCompile/CompileHelper.h>
 
 #include <cstdint>
+#include <functional>
+#include <set>
+#include <string>
 
 // UHDM
 #include <uhdm/containers.h>

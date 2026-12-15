@@ -64,6 +64,7 @@
 #include <uhdm/uhdm_types.h>
 #include <uhdm/vpi_user.h>
 
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <map>
