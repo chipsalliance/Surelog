@@ -115,6 +115,10 @@ class Netlist {
   // caller still checks the name of the element it reads.
   const std::vector<uint32_t>* paramAssignsNamed(std::string_view name);
   const std::vector<uint32_t>* variablesNamed(std::string_view name);
+  // The param_assigns whose Lhs is named `name`, in vector order, appended
+  // to `out`: the index when it can answer, else a scan.
+  void collectParamAssignsNamed(std::string_view name,
+                                std::vector<UHDM::param_assign*>& out);
 
   std::vector<UHDM::port*>& actualPorts() { return m_actualPorts; }
   SymbolTable& getSymbolTable() { return m_symbolTable; }

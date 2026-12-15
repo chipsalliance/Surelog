@@ -80,18 +80,10 @@ UHDM::expr* ModuleInstance::getComplexValue(std::string_view name) const {
     }
 
     if (instance->m_netlist) {
-      UHDM::VectorOfparam_assign* param_assigns =
-          instance->m_netlist->param_assigns();
-      if (param_assigns) {
-        for (param_assign* param : *param_assigns) {
-          if (param && param->Lhs()) {
-            const std::string_view param_name = param->Lhs()->VpiName();
-            if (param_name == name) {
-              const any* exp = param->Rhs();
-              if (exp) return (UHDM::expr*)exp;
-            }
-          }
-        }
+      std::vector<param_assign*> named;
+      instance->m_netlist->collectParamAssignsNamed(name, named);
+      for (param_assign* param : named) {
+        if (const any* exp = param->Rhs()) return (UHDM::expr*)exp;
       }
     }
 
