@@ -217,7 +217,7 @@ jobs:
 
 # Code formatting
   CodeFormatting:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
 
     steps:
     - name: Checkout code
@@ -227,11 +227,14 @@ jobs:
 
     - name: Install Dependencies
       run: |
-        sudo apt-get install clang-format-18
+        sudo apt-get install clang-format-20
         clang-format --version
 
     - name: Run formatting style check
-      run: ./.github/bin/run-clang-format.sh
+      run: |
+        export CLANG_FORMAT=clang-format-20
+        "${CLANG_FORMAT}" --version
+        ./.github/bin/run-clang-format.sh
 
 
 # Code Tideness
