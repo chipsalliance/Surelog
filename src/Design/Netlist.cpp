@@ -87,6 +87,29 @@ const std::vector<uint32_t>* Netlist::paramAssignsNamed(std::string_view name) {
                      });
 }
 
+void Netlist::collectParamAssignsNamed(std::string_view name,
+                                       std::vector<UHDM::param_assign*>& out) {
+  if (m_param_assigns == nullptr) return;
+  const size_t start = out.size();
+  if (const std::vector<uint32_t>* at = paramAssignsNamed(name)) {
+    bool stale = false;
+    for (uint32_t i : *at) {
+      UHDM::param_assign* pa =
+          (i < m_param_assigns->size()) ? (*m_param_assigns)[i] : nullptr;
+      if (!pa || !pa->Lhs() || pa->Lhs()->VpiName() != name) {
+        stale = true;
+        break;
+      }
+      out.push_back(pa);
+    }
+    if (!stale) return;
+    out.resize(start);
+  }
+  for (UHDM::param_assign* pa : *m_param_assigns) {
+    if (pa && pa->Lhs() && pa->Lhs()->VpiName() == name) out.push_back(pa);
+  }
+}
+
 const std::vector<uint32_t>* Netlist::variablesNamed(std::string_view name) {
   return lookupNamed(m_variableIndex, m_variables, name,
                      [](const UHDM::variables* v) { return v->VpiName(); });

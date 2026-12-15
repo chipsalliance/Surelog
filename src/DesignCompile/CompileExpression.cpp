@@ -900,15 +900,13 @@ any *CompileHelper::decodeHierPath(hier_path *path, bool &invalidValue,
             valuedcomponenti_cast<ModuleInstance *>(instance)) {
       while (mi) {
         if (Netlist *nl = mi->getNetlist()) {
-          if (nl->param_assigns()) {
-            for (auto pa : *nl->param_assigns()) {
-              if (pa->Lhs() && pa->Lhs()->VpiName() == name) {
-                if (const UHDM::parameter *p =
-                        any_cast<const UHDM::parameter *>(pa->Lhs())) {
-                  if (const UHDM::ref_typespec *rt = p->Typespec())
-                    return (UHDM::any *)rt->Actual_typespec();
-                }
-              }
+          std::vector<param_assign *> named;
+          nl->collectParamAssignsNamed(name, named);
+          for (auto pa : named) {
+            if (const UHDM::parameter *p =
+                    any_cast<const UHDM::parameter *>(pa->Lhs())) {
+              if (const UHDM::ref_typespec *rt = p->Typespec())
+                return (UHDM::any *)rt->Actual_typespec();
             }
           }
         }
@@ -1000,15 +998,13 @@ expr *CompileHelper::reduceExpr(any *result, bool &invalidValue,
             valuedcomponenti_cast<ModuleInstance *>(instance)) {
       while (mi) {
         if (Netlist *nl = mi->getNetlist()) {
-          if (nl->param_assigns()) {
-            for (auto pa : *nl->param_assigns()) {
-              if (pa->Lhs() && pa->Lhs()->VpiName() == name) {
-                if (const UHDM::parameter *p =
-                        any_cast<const UHDM::parameter *>(pa->Lhs())) {
-                  if (const UHDM::ref_typespec *rt = p->Typespec())
-                    return (UHDM::any *)rt->Actual_typespec();
-                }
-              }
+          std::vector<param_assign *> named;
+          nl->collectParamAssignsNamed(name, named);
+          for (auto pa : named) {
+            if (const UHDM::parameter *p =
+                    any_cast<const UHDM::parameter *>(pa->Lhs())) {
+              if (const UHDM::ref_typespec *rt = p->Typespec())
+                return (UHDM::any *)rt->Actual_typespec();
             }
           }
         }
@@ -5661,15 +5657,13 @@ uint64_t CompileHelper::Bits(const UHDM::any *typespec, bool &invalidValue,
             valuedcomponenti_cast<ModuleInstance *>(instance)) {
       while (mi) {
         if (Netlist *nl = mi->getNetlist()) {
-          if (nl->param_assigns()) {
-            for (auto pa : *nl->param_assigns()) {
-              if (pa->Lhs() && pa->Lhs()->VpiName() == name) {
-                if (const UHDM::parameter *p =
-                        any_cast<const UHDM::parameter *>(pa->Lhs())) {
-                  if (const UHDM::ref_typespec *rt = p->Typespec())
-                    return (UHDM::any *)rt->Actual_typespec();
-                }
-              }
+          std::vector<param_assign *> named;
+          nl->collectParamAssignsNamed(name, named);
+          for (auto pa : named) {
+            if (const UHDM::parameter *p =
+                    any_cast<const UHDM::parameter *>(pa->Lhs())) {
+              if (const UHDM::ref_typespec *rt = p->Typespec())
+                return (UHDM::any *)rt->Actual_typespec();
             }
           }
         }
