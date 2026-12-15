@@ -143,10 +143,10 @@ class Netlist {
   std::vector<UHDM::process_stmt*>* m_process_stmts = nullptr;
   // Helpers
   struct NameIndex {
-    const void* vec = nullptr;      // the vector indexed
-    size_t size = 0;                // how many of its elements
-    const void* last = nullptr;     // the last element indexed
-    bool complete = true;           // every indexed element had a name
+    const void* vec = nullptr;   // the vector indexed
+    size_t size = 0;             // how many of its elements
+    const void* last = nullptr;  // the last element indexed
+    bool complete = true;        // every indexed element had a name
     std::unordered_map<std::string, std::vector<uint32_t>> pos;
   };
   template <typename T, typename NameOf>

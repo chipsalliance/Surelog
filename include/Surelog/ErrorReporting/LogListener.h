@@ -84,6 +84,7 @@ class LogListener {
   // generate block).  Each message is still flushed as it is written.
   std::ostream* openStream();
   void closeStream();
+  void releaseStream();  // closeStream() on Windows only
 
  protected:
   PathId fileId;

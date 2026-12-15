@@ -52,6 +52,16 @@ std::ostream *LogListener::openStream() {
   return stream;
 }
 
+void LogListener::releaseStream() {
+#if defined(_WIN32)
+  // Windows cannot delete or move a file that is open, and callers (the
+  // CommandLineParser and PlatformFileSystem tests among them) remove the
+  // log's directory while the listener is alive: keep the old
+  // open-per-message behaviour there.
+  closeStream();
+#endif
+}
+
 void LogListener::closeStream() {
   if (stream != nullptr) streamFileSystem->close(*stream);
   stream = nullptr;
@@ -133,6 +143,7 @@ LogListener::LogResult LogListener::flush() {
   std::ostream *const strm = openStream();
   if (strm == nullptr) return LogResult::FailedToOpenFileForWrite;
   flush(*strm);
+  releaseStream();
   return LogResult::Ok;
 }
 
@@ -156,6 +167,7 @@ LogListener::LogResult LogListener::log(std::string_view message) {
 
   *strm << message << std::flush;
   if (!strm->good()) closeStream();  // reopened, as before, by the next one
+  releaseStream();
   return LogResult::Ok;
 }
 
