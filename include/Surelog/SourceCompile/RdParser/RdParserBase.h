@@ -121,6 +121,9 @@ class RdParserBase {
   const std::vector<antlr4::Token*>& syntaxErrors() const {
     return m_syntaxErrors;
   }
+  // The tokens the recovery deleted, in source order: what they would
+  // have reported from the tree (an undefined macro) is reported from here.
+  std::vector<antlr4::Token*> deletedTokens() const;
 
  protected:
   RdParserBase(antlr4::TokenStream* tokens,

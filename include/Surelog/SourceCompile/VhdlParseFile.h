@@ -114,9 +114,6 @@ class VhdlParseFile final {
   // The recursive-descent parser (-rdparser / -rdparser-check, or
   // SURELOG_RDPARSER=on|check when not set): 0 off, 1 on, 2 check.
   void setRdParserMode(int mode) { m_rdParserMode = mode; }
-  // The recursive-descent parser reports syntax errors and recovers itself
-  // (-rdparser-errors): ANTLR's parser never runs.
-  void setRdParserErrors(bool on) { m_rdParserErrors = on; }
 
   PathId getFileId() const { return m_fileId; }
   SymbolTable* getSymbolTable() const { return m_symbolTable; }
@@ -163,7 +160,6 @@ class VhdlParseFile final {
   // Owns m_tree when the recursive-descent parser built it.
   std::unique_ptr<rd::RdParserBase> m_rdParser;
   int m_rdParserMode = -1;
-  bool m_rdParserErrors = false;
   antlr4::tree::ParseTree* m_tree = nullptr;
 };
 

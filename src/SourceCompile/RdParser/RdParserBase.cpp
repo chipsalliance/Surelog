@@ -250,6 +250,15 @@ antlr4::Token* RdParserBase::failureToken() const {
   return tokAt(pos);
 }
 
+std::vector<antlr4::Token*> RdParserBase::deletedTokens() const {
+  std::vector<size_t> indices(m_deleted.begin(), m_deleted.end());
+  std::sort(indices.begin(), indices.end());
+  std::vector<antlr4::Token*> tokens;
+  tokens.reserve(indices.size());
+  for (size_t i : indices) tokens.push_back(m_tokens->get(i));
+  return tokens;
+}
+
 bool RdParserBase::recordSyntaxError() {
   antlr4::Token* t = failureToken();
   if (t == nullptr) return false;
