@@ -75,7 +75,8 @@ constexpr std::string_view output_folder_opt = "-o";
 
 uint32_t executeCompilation(
     int32_t argc, const char** argv, bool diffCompMode, bool fileUnit,
-    SURELOG::ErrorContainer::Stats* overallStats = nullptr) {
+    SURELOG::ErrorContainer::Stats* overallStats = nullptr,
+    bool freeCompiler = true) {
   SURELOG::FileSystem* const fileSystem = SURELOG::FileSystem::getInstance();
   bool success = true;
   bool noFatalErrors = true;
@@ -103,7 +104,11 @@ uint32_t executeCompilation(
 
     SURELOG::scompiler* compiler = SURELOG::start_compiler(clp);
     if (!compiler) codedReturn |= 1;
-    SURELOG::shutdown_compiler(compiler);
+    // A single compilation is followed by the process exit, which returns
+    // the memory at once: freeing the design object by object first was 5%
+    // of a large run (OpenTitan top_earlgrey).  Batch and diff modes, which
+    // compile again in this process, still free it.
+    if (freeCompiler) SURELOG::shutdown_compiler(compiler);
   }
   SURELOG::ErrorContainer::Stats stats;
   if (!clp->help()) {
@@ -310,7 +315,8 @@ int main(int argc, const char** argv) {
       break;
     }
     case NORMAL:
-      codedReturn = executeCompilation(argc, argv, false, false);
+      codedReturn =
+          executeCompilation(argc, argv, false, false, nullptr, false);
       break;
     case BATCH:
       codedReturn = batchCompilation(argv[0], batchFile, outputDir, nostdout);

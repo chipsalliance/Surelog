@@ -619,6 +619,9 @@ void ElaborationStep::swapTypespecPointersInTypedef(
 void ElaborationStep::swapTypespecPointersInUhdm(
     UHDM::Serializer& s,
     std::map<const UHDM::typespec*, const UHDM::typespec*>& typespecSwapMap) {
+  // Nothing to swap: the walk below over every object would change nothing
+  // (replace() only rewrites a pointer found in the map).
+  if (typespecSwapMap.empty()) return;
   // Replace all references of obsolete typespecs
   for (auto o : s.AllObjects()) {
     any* var = (any*)o.first;
