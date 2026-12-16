@@ -133,6 +133,7 @@ entity OISC_SUBLEQ is
 		oACT   : out std_logic;
 		oPC    : out integer range 0 to 2**log2PADDR-1;
 		oLEQ   : out std_logic;
+    g : out t;
     r : out t := c
 	);
 begin
@@ -165,7 +166,7 @@ architecture TP of OISC_SUBLEQ is
 
 	-- moved to package oisc_subleq_cob_pkg
 	-- moved to package oisc_subleq_cob_pkg
-	signal g : t;
+	-- moved to the port clause
 	-- moved to the port clause
 
 begin

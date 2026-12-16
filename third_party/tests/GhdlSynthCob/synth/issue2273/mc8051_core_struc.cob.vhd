@@ -85,27 +85,27 @@ architecture struc of mc8051_core is
   
   -- signals to and from the SIUs
   
-  signal s_all_trans    : std_logic_vector(C_IMPL_N_SIU-1 downto 0);
-  signal s_all_scon     : std_logic_vector(6*C_IMPL_N_SIU-1 downto 0);
-  signal s_all_sbuf     : std_logic_vector(8*C_IMPL_N_SIU-1 downto 0);
-  signal s_all_smod     : std_logic_vector(C_IMPL_N_SIU-1 downto 0);
-  signal s_all_scon_out : std_logic_vector(3*C_IMPL_N_SIU-1 downto 0);
-  signal s_all_sbuf_out : std_logic_vector(8*C_IMPL_N_SIU-1 downto 0);
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
         
   -- signals to and from the timer/counters
   
-  signal s_all_tcon_tr0 : std_logic_vector(C_IMPL_N_TMR-1 downto 0);
-  signal s_all_tcon_tr1 : std_logic_vector(C_IMPL_N_TMR-1 downto 0);
-  signal s_all_tmod     : std_logic_vector(8*C_IMPL_N_TMR-1 downto 0);
-  signal s_all_reload   : std_logic_vector(8*C_IMPL_N_TMR-1 downto 0);
-  signal s_all_wt       : std_logic_vector(2*C_IMPL_N_TMR-1 downto 0);
-  signal s_all_wt_en    : std_logic_vector(C_IMPL_N_TMR-1 downto 0);
-  signal s_all_tf0      : std_logic_vector(C_IMPL_N_TMR-1 downto 0);
-  signal s_all_tf1      : std_logic_vector(C_IMPL_N_TMR-1 downto 0);
-  signal s_all_tl0      : std_logic_vector(8*C_IMPL_N_TMR-1 downto 0);
-  signal s_all_th0      : std_logic_vector(8*C_IMPL_N_TMR-1 downto 0);
-  signal s_all_tl1      : std_logic_vector(8*C_IMPL_N_TMR-1 downto 0);
-  signal s_all_th1      : std_logic_vector(8*C_IMPL_N_TMR-1 downto 0);
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
    
 begin                 -- architecture structural
 

@@ -620,7 +620,8 @@ def classify(toks, begin, end, sigs, units, skip=(), why=None, procs=None):
     if toks[k].text == ':=':
       continue
     # an instance: [entity|component|configuration] name ... port map (..)
-    pm = skip_to(toks, s, ('port',))
+    # (not the header of a generate whose body holds one)
+    pm = skip_to(toks, s, ('port',), stop=(';', 'generate', 'begin'))
     if pm is not None and toks[pm + 1].text == 'map':
       unit = None
       for k2 in range(s, pm):
@@ -739,6 +740,24 @@ def procedure_formals(toks):
     else:
       out[name] = formals
   return out
+
+
+# std.textio's (and ieee.std_logic_textio's) procedures: the line is an
+# inout variable, the value of a write is read, the value of a read is an
+# out variable (a signal cannot be one: such a call stays unsure).  The
+# overloads differ only in their trailing `in` formals.
+_WRITE = [('l', 'inout', 'variable'), ('value', 'in', 'constant'),
+          ('justified', 'in', 'constant'), ('field', 'in', 'constant'),
+          ('digits', 'in', 'constant')]
+_READ = [('l', 'inout', 'variable'), ('value', 'out', 'variable'),
+         ('good', 'out', 'variable')]
+TEXTIO_FORMALS = {n: _WRITE for n in ('write', 'hwrite', 'owrite', 'bwrite',
+                                      'swrite')}
+TEXTIO_FORMALS.update({n: _READ for n in ('read', 'hread', 'oread', 'bread',
+                                          'sread')})
+TEXTIO_FORMALS['writeline'] = [('f', 'inout', 'file'),
+                               ('l', 'inout', 'variable')]
+TEXTIO_FORMALS['readline'] = [('f', 'in', 'file'), ('l', 'inout', 'variable')]
 
 
 def merge_formals(*maps):
@@ -1299,6 +1318,9 @@ def variant(src, top, why=None, other_units=None, other_procs=None,
       t.text == 'ieee' for t in toks) else set())
   mode_why = {}
   procs = merge_formals(other_procs or {}, procedure_formals(toks))
+  if any(t.text == 'textio' for t in toks):
+    # unless the case declares a procedure of the same name
+    procs = dict(TEXTIO_FORMALS, **procs)
   aliases = signal_aliases(toks, dstart, aend, set(all_names))
   modes = classify(toks, begin, aend, all_names + list(aliases), units, skip,
                    mode_why, procs)
@@ -1868,19 +1890,38 @@ def result_variant(src, toks, top, reinit=False, once=False,
     if j in in_block:
       return None
     used = refs(toks, colon + 1, tend)
-    local = set()
-    for it in decl_items(toks, j + 1 + (toks[j + 1].text == 'is'), pbegin):
-      local |= it.names
-    # only an indication that names a local declaration (any other is
-    # result_subtype_text's), none of the process's own, and no real or
-    # time (-synth drops those)
-    if used & local or used & {'real', 'time', 'delay_length'} or \
+    pitems = decl_items(toks, j + 1 + (toks[j + 1].text == 'is'), pbegin)
+    local = set().union(*(it.names for it in pitems)) if pitems else set()
+    # only an indication that names a declaration of the design (any other
+    # is result_subtype_text's), and no real or time (-synth drops those)
+    if used & {'real', 'time', 'delay_length'} or not used & local and \
         not any(used & it.names for it in items):
       return None
     sig = Signal((), None, tend, colon, None)
-    need = hoist(toks, sig, items, generics, arch_uses, None, predefined,
-                 generic_consts)
-    if need is None or any(it.names & attributed for it in need):
+    # the process's own declarations come first: there they hide the
+    # architecture's
+    need = hoist(toks, sig, pitems + items, generics, arch_uses, None,
+                 predefined, generic_consts)
+    if need is None:
+      return None
+    # a declaration of the process moves only when nothing of the design
+    # has its name: in the process it hid that, through the package's use
+    # clause it would not
+    outer = set().union(*(it.names for it in items)) if items else set()
+    # nor a real, time or physical type anywhere in what moves
+    for it in need:
+      if it.kind == 'generic':
+        continue
+      body = toks[it.first:it.last]
+      if refs(toks, it.first, it.last) & {'real', 'time', 'delay_length'} or \
+          any(t.text == 'units' or t.kind == 'num' and '.' in t.text
+              for t in body):
+        return None
+    mine = [it for it in need if it in pitems]
+    if any(it.names & (outer | generics) for it in mine) or mine and any(
+        it.kind == 'attribute' for it in pitems):
+      return None
+    if any(it.names & attributed for it in need):
       return None
     for it in need:
       if it not in moved:

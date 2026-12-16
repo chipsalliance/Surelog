@@ -42,6 +42,7 @@ use qsim.qsim_types.all, random.random.all;
 use work.disk_system_cob_pkg.all;
 entity disk_system is
   port (
+    info_detail_control : in info_detail_type := none;
     new_job : out arc_type;
     cpu_queue_in : out arc_type;
     cpu_in : out arc_type;
@@ -51,6 +52,7 @@ entity disk_system is
     requesting_disk : out arc_type;
     disk_cache_hit : out arc_type;
     request_done : out arc_type;
+    disk_cache_miss : out arc_vector(1 to num_disks);
     disk_done : out arc_vector(1 to num_disks);
     cpu_ready : out boolean);
 

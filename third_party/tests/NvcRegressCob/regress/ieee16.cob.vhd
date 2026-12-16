@@ -4,6 +4,7 @@
 -- keeps the computation.  Do not edit.
 -- nvc-gated: GHDL does not take this case, so nvc (not GHDL) analyzed,
 -- elaborated and ran this variant to its end; no tool synthesized it.
+-- The declarations a port type needs moved to package ieee16_cob_pkg.
 ------------------------------------------------------------------------
 -- Copyright 1996 by VHDL International. All rights reserved.
 --
@@ -84,18 +85,55 @@
 library ieee;
 use ieee.math_real.all;
 use std.textio.all;
+package ieee16_cob_pkg is
+  type INT_VECTOR is array(POSITIVE range <>) of INTEGER;
+  constant SEED1 : INT_VECTOR := (
+
+      1,
+      1,
+      2147483562,
+      2147483562,
+      100,
+      1000
+
+      );
+  constant ARG1 : INT_VECTOR := (
+
+      1,
+      -1,
+      0,
+      1,
+      0,
+      -2,
+      25,
+      256,
+      5,
+      4,
+      4,
+      4,
+      1
+      );
+end package ieee16_cob_pkg;
+
+library ieee;
+use ieee.math_real.all;
+use std.textio.all;
+use work.ieee16_cob_pkg.all;
 entity IEEE16 is
   generic (
     quiet : BOOLEAN := false;          -- run quietly
     FULL_RESULTS : BOOLEAN := false);
   port (
     S1_result : out POSITIVE;
-    S2_result : out POSITIVE);   -- verbose output
+    S2_result : out POSITIVE;
+    NEW_SEED1_result : out INT_VECTOR(1 to SEED1'length);
+    NEW_SEED2_result : out INT_VECTOR(1 to SEED1'length);
+    ACCURACY_result : out INT_VECTOR(1 to ARG1'length));   -- verbose output
 end entity IEEE16;
 architecture ARCH of IEEE16 is
 
   type REALX_VECTOR is array(POSITIVE range <>) of REAL;
-  type INT_VECTOR is array(POSITIVE range <>) of INTEGER;
+  -- moved to package ieee16_cob_pkg
 --  constant FULL_RESULTS : BOOLEAN := false;  -- TRUE for full results, FALSE for summary
   constant MAX_DIGITS   : INTEGER := 60;  -- large value to represent exact agreement
   constant NEAR_ZERO    : REAL    := 1.0E-07;  -- values less than this are considered zero
@@ -791,16 +829,7 @@ begin
 --      The positive seed values produced should agree exactly, even if the
 --      real random numbers are not exact.
 
-    constant SEED1 : INT_VECTOR := (
-
-      1,
-      1,
-      2147483562,
-      2147483562,
-      100,
-      1000
-
-      );
+    -- moved to package ieee16_cob_pkg
 
     constant SEED2 : INT_VECTOR(1 to SEED1'length) := (
       1,
@@ -873,7 +902,7 @@ begin
     PRINT_RESULTS(SEED1, SEED2, NEW_SEED1, NEW_SEED2, RESULTS,
                   EXPECTED_SEED1, EXPECTED_SEED2, EXPECTED_RESULTS, FULL_RESULTS);
 
-    S1_result <= S1; S2_result <= S2; -- (wait; removed) 
+    S1_result <= S1; S2_result <= S2; NEW_SEED1_result <= NEW_SEED1; NEW_SEED2_result <= NEW_SEED2; -- (wait; removed) 
 
   end process UNIFORM_TEST;
 
@@ -1071,24 +1100,9 @@ begin
 
   end process CBRT_TEST;
 
-  POWER_TEST1 : process
+  POWER_TEST1 : process (all)
 
-    constant ARG1 : INT_VECTOR := (
-
-      1,
-      -1,
-      0,
-      1,
-      0,
-      -2,
-      25,
-      256,
-      5,
-      4,
-      4,
-      4,
-      1
-      );
+    -- moved to package ieee16_cob_pkg
 
     constant ARG2 : REALX_VECTOR(1 to ARG1'length) := (
 
@@ -1129,7 +1143,7 @@ begin
     variable REAL_ARG1 : REALX_VECTOR(1 to ARG1'length);
   begin
 
-    wait for 12 ns;
+    -- (wait for removed) 
 
 --      compute results
 
@@ -1153,7 +1167,7 @@ begin
 
     PRINT_RESULTS("**[int,real]", REAL_ARG1, ARG2, RESULTS, CORRECT_ANSWERS, ACCURACY, FULL_RESULTS);
 
-    wait;
+    ACCURACY_result <= ACCURACY; -- (wait; removed) 
 
   end process POWER_TEST1;
 

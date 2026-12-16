@@ -39,7 +39,9 @@ entity UART_RX is
         FRAME_ERROR  : out std_logic; -- when FRAME_ERROR = 1, stop bit was invalid (is assert only for one clock cycle)
         PARITY_ERROR : out std_logic;
     rx_clk_en : out std_logic;
+    rx_data : out std_logic_vector(7 downto 0);
     rx_bit_count : out unsigned(2 downto 0);
+    rx_parity_bit : out std_logic;
     rx_parity_error : out std_logic;
     rx_done : out std_logic;
     fsm_idle : out std_logic;
@@ -53,9 +55,9 @@ end entity;
 architecture RTL of UART_RX is
 
     -- moved to the port clause
-    signal rx_data            : std_logic_vector(7 downto 0);
     -- moved to the port clause
-    signal rx_parity_bit      : std_logic;
+    -- moved to the port clause
+    -- moved to the port clause
     -- moved to the port clause
     signal rx_parity_check_en : std_logic;
     -- moved to the port clause

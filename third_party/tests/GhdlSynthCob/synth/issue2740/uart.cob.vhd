@@ -44,6 +44,8 @@ entity UART is
         PARITY_ERROR : out std_logic;
     os_clk_en : out std_logic;
     uart_rxd_meta_n : out std_logic;
+    uart_rxd_synced_n : out std_logic;
+    uart_rxd_debounced_n : out std_logic;
     uart_rxd_debounced : out std_logic  -- when PARITY_ERROR = 1, parity bit was invalid (is assert only for one clock cycle)
     );
 end entity;
@@ -55,8 +57,8 @@ architecture RTL of UART is
 
     -- moved to the port clause
     -- moved to the port clause
-    signal uart_rxd_synced_n    : std_logic;
-    signal uart_rxd_debounced_n : std_logic;
+    -- moved to the port clause
+    -- moved to the port clause
     -- moved to the port clause
 
 begin

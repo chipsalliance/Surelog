@@ -39,9 +39,11 @@ entity UART_TX is
         DIN_RDY     : out std_logic;
     tx_clk_en : out std_logic;
     tx_clk_div_clr : out std_logic;
+    tx_data : out std_logic_vector(7 downto 0);
     tx_bit_count : out unsigned(2 downto 0);
     tx_bit_count_en : out std_logic;
     tx_ready : out std_logic;
+    tx_parity_bit : out std_logic;
     tx_data_out_sel : out std_logic_vector(1 downto 0);
     tx_pstate : out state;
     tx_nstate : out state  -- when DIN_RDY = 1, transmitter is ready and valid input data will be accepted for transmiting
@@ -52,11 +54,11 @@ architecture RTL of UART_TX is
 
     -- moved to the port clause
     -- moved to the port clause
-    signal tx_data         : std_logic_vector(7 downto 0);
     -- moved to the port clause
     -- moved to the port clause
     -- moved to the port clause
-    signal tx_parity_bit   : std_logic;
+    -- moved to the port clause
+    -- moved to the port clause
     -- moved to the port clause
 
     -- moved to package uart_tx_cob_pkg

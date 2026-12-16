@@ -51,6 +51,8 @@ library stimulus;
 
 entity ch_05_24 is
   port (
+    s1 : out bit;
+    s2 : out bit;
     ctrl1_a : out bit;
     ctrl1_b : out bit;
     test_input : out bit_vector(1 to 2));
@@ -61,7 +63,7 @@ library stimulus;
 
 architecture test of ch_05_24 is
 
-  signal s1, s2 : bit;
+  -- moved to the port clause
   -- moved to the port clause
 
   use stimulus.stimulus_generators.all;

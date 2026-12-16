@@ -72,12 +72,36 @@ entity dec_viterbi_top is
 	s_axis_ctrl_tdata  : in std_logic_vector(31 downto 0);
 	s_axis_ctrl_tlast  : in std_logic;
 	s_axis_ctrl_tready : out std_logic;
+    rst : out std_logic;
+    input : out t_input_block;
     buffer_tdata : out std_logic_vector(31 downto 0);
+    buffer_tvalid : out std_logic;
+    buffer_tlast : out std_logic;
+    branch_tvalid : out std_logic_vector(NUMBER_BRANCH_UNITS - 1 downto 0);
+    branch_tdata : out t_branch;
+    branch_tlast : out std_logic_vector(NUMBER_BRANCH_UNITS - 1 downto 0);
+    branch_tready : out std_logic_vector(NUMBER_BRANCH_UNITS - 1 downto 0);
     acs_tvalid : out std_logic_vector(NUMBER_TRELLIS_STATES - 1 downto 0);
     acs_tlast : out std_logic_vector(NUMBER_TRELLIS_STATES - 1 downto 0);
+    acs_tready : out std_logic_vector(NUMBER_TRELLIS_STATES - 1 downto 0);
     acs_dec_tdata : out std_logic_vector(NUMBER_TRELLIS_STATES - 1 downto 0);
     acs_prob_tdata : out t_node;
     ram_tready : out std_logic;
+    ram_tvalid : out std_logic_vector(1 downto 0);
+    ram_tlast : out std_logic_vector(1 downto 0);
+    ram_window_tuser : out std_logic_vector(1 downto 0);
+    ram_last_tuser : out std_logic_vector(1 downto 0);
+    ram_tdata : out t_ram_rd_data;
+    traceback_tvalid : out std_logic_vector(1 downto 0);
+    traceback_tdata : out std_logic_vector(1 downto 0);
+    traceback_tready : out std_logic_vector(1 downto 0);
+    traceback_tlast : out std_logic_vector(1 downto 0);
+    traceback_last_tuser : out std_logic_vector(1 downto 0);
+    reorder_tready : out std_logic_vector(1 downto 0);
+    reorder_tvalid : out std_logic_vector(1 downto 0);
+    reorder_tlast : out std_logic_vector(1 downto 0);
+    reorder_last_tuser : out std_logic_vector(1 downto 0);
+    output_tready : out std_logic_vector(1 downto 0);
     current_active : out integer range 1 downto 0
 );
 end entity dec_viterbi_top;
@@ -86,46 +110,46 @@ end entity dec_viterbi_top;
 architecture rtl of dec_viterbi_top is
 
 	alias clk is aclk;
-	signal rst : std_logic;
+	-- moved to the port clause
 
 	-- split tdata into input array
-	signal input : t_input_block;
+	-- moved to the port clause
 
 	-- buffer signals
 	-- moved to the port clause
-	signal buffer_tvalid : std_logic;
-	signal buffer_tlast  : std_logic;
+	-- moved to the port clause
+	-- moved to the port clause
 
 	-- branch signals
-	signal branch_tvalid  : std_logic_vector(NUMBER_BRANCH_UNITS - 1 downto 0);
-	signal branch_tdata   : t_branch;
-	signal branch_tlast   : std_logic_vector(NUMBER_BRANCH_UNITS - 1 downto 0);
-	signal branch_tready  : std_logic_vector(NUMBER_BRANCH_UNITS - 1 downto 0);
+	-- moved to the port clause
+	-- moved to the port clause
+	-- moved to the port clause
+	-- moved to the port clause
 
 	-- acs signals
 	-- moved to the port clause
 	-- moved to the port clause
-	signal acs_tready     : std_logic_vector(NUMBER_TRELLIS_STATES - 1 downto 0);
+	-- moved to the port clause
 	-- moved to the port clause
 	-- moved to the port clause
 
 	-- ram signals
 	-- moved to the port clause
-	signal ram_tvalid, ram_tlast, ram_window_tuser, ram_last_tuser : std_logic_vector(1 downto 0);
-	signal ram_tdata                                               : t_ram_rd_data;
+	-- moved to the port clause
+	-- moved to the port clause
 
 	-- traceback signals
-	signal traceback_tvalid, traceback_tdata : std_logic_vector(1 downto 0);
-	signal traceback_tready, traceback_tlast : std_logic_vector(1 downto 0);
-	signal traceback_last_tuser              : std_logic_vector(1 downto 0);
+	-- moved to the port clause
+	-- moved to the port clause
+	-- moved to the port clause
 
 	-- reorder signals
-	signal reorder_tready, reorder_tvalid : std_logic_vector(1 downto 0);
-	signal reorder_tdata, reorder_tlast   : std_logic_vector(1 downto 0);
-	signal reorder_last_tuser             : std_logic_vector(1 downto 0);
+	-- moved to the port clause
+	signal reorder_tdata : std_logic_vector(1 downto 0);
+	-- moved to the port clause
 
 	-- output signals
-	signal output_tready : std_logic_vector(1 downto 0);
+	-- moved to the port clause
 	-- moved to the port clause
 
 begin

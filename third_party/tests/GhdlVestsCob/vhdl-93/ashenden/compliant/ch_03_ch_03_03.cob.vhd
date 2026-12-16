@@ -2,6 +2,7 @@
 -- each variable of a one-shot process of the top architecture is copied,
 -- when the process ends, onto an out port <var>_result, so that a netlist
 -- keeps the computation.  Do not edit.
+-- The declarations a port type needs moved to package ch_03_03_cob_pkg.
 
 -- Copyright (C) 1996 Morgan Kaufmann Publishers, Inc
 
@@ -28,8 +29,16 @@
 --
 -- ---------------------------------------------------------------------
 
+package ch_03_03_cob_pkg is
+  type mode_type is (immediate, other_mode);
+  type opcode_type is (load, add, subtract, other_opcode);
+end package ch_03_03_cob_pkg;
+
+use work.ch_03_03_cob_pkg.all;
 entity ch_03_03 is
   port (
+    mode_result : out mode_type;
+    opcode_result : out opcode_type;
     operand_result : out integer);
 end entity ch_03_03;
 
@@ -38,8 +47,8 @@ begin
 
   process_3_1_c : process (all) is
 
-                            type mode_type is (immediate, other_mode);
-                          type opcode_type is (load, add, subtract, other_opcode);
+                            -- moved to package ch_03_03_cob_pkg
+                          -- moved to package ch_03_03_cob_pkg
 
                           variable mode : mode_type;
                           variable opcode : opcode_type;
@@ -82,7 +91,7 @@ begin
     opcode := other_opcode;
     procedure_3_1_c;
 
-    operand_result <= operand; -- (wait; removed) 
+    mode_result <= mode; opcode_result <= opcode; operand_result <= operand; -- (wait; removed) 
   end process process_3_1_c;
 
 end architecture test;
