@@ -302,7 +302,10 @@ def port_modes(toks, clause):
       names = [t.text for t in toks[j:colon] if t.kind == 'id' and
                t.text != 'signal']
       mode = toks[colon + 1].text
-      if mode not in ('in', 'out', 'inout', 'buffer', 'linkage'):
+      if mode == 'view':
+        # a mode view (VHDL-2019) gives each element its own mode
+        mode = None
+      elif mode not in ('in', 'out', 'inout', 'buffer', 'linkage'):
         mode = 'in'
       for n in names:
         modes[n] = mode
