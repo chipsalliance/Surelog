@@ -1681,7 +1681,7 @@ def check_variant(src, toks, top, drop=frozenset(), reinit=False):
 
 RESULT_TYPES = {'integer', 'natural', 'positive', 'boolean', 'bit',
                 'character'}
-RESULT_VECTORS = {'bit_vector'}
+RESULT_VECTORS = {'bit_vector', 'string'}
 IEEE_RESULT_TYPES = {'std_logic_1164': ({'std_logic', 'std_ulogic'},
                                         {'std_logic_vector',
                                          'std_ulogic_vector'}),
@@ -1720,6 +1720,29 @@ def result_subtype_ok(toks, a, b, scalars, vectors):
   if mark in scalars:
     return literal and (not rest or rest[0].text == 'range')
   return mark in vectors and bool(rest) and rest[0].text == '(' and literal
+
+
+def result_subtype_text(src, toks, a, b, scalars, vectors):
+  """The port subtype of a variable or constant of subtype indication
+  toks[a:b], or None: the indication itself when result_subtype_ok, or the
+  indication of a subtype the file declares once (`subtype word is
+  bit_vector(31 downto 0);`, in a process or an architecture the port
+  clause does not see) when that one is."""
+  if result_subtype_ok(toks, a, b, scalars, vectors):
+    return src[toks[a].start:toks[b - 1].end]
+  if b != a + 1 or toks[a].kind != 'id':
+    return None
+  mark = toks[a].text
+  decls = [k for k in range(len(toks) - 2)
+           if toks[k].text in ('type', 'subtype') and toks[k + 1].text == mark]
+  if len(decls) != 1 or toks[decls[0]].text != 'subtype' or \
+      toks[decls[0] + 2].text != 'is':
+    return None
+  semi = skip_to(toks, decls[0] + 3, (';',), stop=())
+  if semi is None or not result_subtype_ok(toks, decls[0] + 3, semi, scalars,
+                                           vectors):
+    return None
+  return src[toks[decls[0] + 3].start:toks[semi - 1].end]
 
 
 def result_variant(src, toks, top, reinit=False):
@@ -1809,8 +1832,9 @@ def result_variant(src, toks, top, reinit=False):
         return None
       init = skip_to(toks, k, (':=',))
       tend = init if init is not None and init < semi else semi
-      if result_subtype_ok(toks, colon + 1, tend, scalars, vectors):
-        subtype = src[toks[colon + 1].start:toks[tend - 1].end]
+      subtype = result_subtype_text(src, toks, colon + 1, tend, scalars,
+                                    vectors)
+      if subtype is not None:
         for n in range(k + 1, colon):
           if toks[n].kind != 'id' or toks[n].text.startswith('\\'):
             continue
@@ -1903,9 +1927,10 @@ def constant_variant(src, toks, top):
     if len(value) == 1 and (value[0].kind in ('num', 'str', 'chr') or
                             value[0].text in ('true', 'false')):
       continue
-    if not result_subtype_ok(toks, colon + 1, init, scalars, vectors):
+    subtype = result_subtype_text(src, toks, colon + 1, init, scalars,
+                                  vectors)
+    if subtype is None:
       continue
-    subtype = src[toks[colon + 1].start:toks[init - 1].end]
     for n in range(it.first + 1, colon):
       if toks[n].kind != 'id' or toks[n].text.startswith('\\'):
         continue
