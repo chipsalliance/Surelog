@@ -16050,4 +16050,44 @@ end package body;
   EXPECT_EQ(calls, 2);
 }
 
+TEST(VhdlUhdmBuilder, FormalDefaultIsIoDeclExpr) {
+  // `k : natural := 1`: a call that omits k uses the default (LRM 4.2.2.1),
+  // carried like SystemVerilog's in the io_decl's vpiExpr.  It was dropped,
+  // so the omitted formal read nothing.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  function addk(x : integer; k : natural := 1) return integer;
+  procedure bump(x : integer; variable t : out integer; constant step : natural := 2);
+end package;
+package body p is
+  function addk(x : integer; k : natural := 1) return integer is
+  begin
+    return x + k;
+  end function;
+  procedure bump(x : integer; variable t : out integer; constant step : natural := 2) is
+  begin
+    t := x + step;
+  end procedure;
+end package body;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  const package* p = findNamed<package>(d.get()->AllPackages(), "p");
+  ASSERT_NE(p, nullptr);
+  ASSERT_NE(p->Task_funcs(), nullptr);
+  std::map<std::string, std::string> dflt;
+  for (const task_func* tf : *p->Task_funcs()) {
+    if (tf->Io_decls() == nullptr) continue;
+    for (const io_decl* io : *tf->Io_decls()) {
+      std::string key =
+          std::string(tf->VpiName()) + "." + std::string(io->VpiName());
+      const constant* c = any_cast<const constant*>(io->Expr());
+      dflt[key] = c ? std::string(c->VpiValue()) : (io->Expr() ? "?" : "");
+    }
+  }
+  EXPECT_EQ(dflt["addk.x"], "");
+  EXPECT_EQ(dflt["addk.k"], "UINT:1");
+  EXPECT_EQ(dflt["bump.t"], "");
+  EXPECT_EQ(dflt["bump.step"], "UINT:2");
+}
+
 }  // namespace SURELOG
