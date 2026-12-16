@@ -52,13 +52,14 @@ entity BlackboxTest is
     io_data_out : out std_logic_vector(15 downto 0);
     io_gain2 : in std_logic_vector(31 downto 0);
     inst1_nasreset : out std_logic;
+    inst1_data_out : out signed(15 downto 0);
     zz_io_data_out : out signed(15 downto 0)
   );
 end BlackboxTest;
 
 architecture arch of BlackboxTest is
   -- moved to the port clause
-  signal inst1_data_out : signed(15 downto 0);
+  -- moved to the port clause
 
   component BlackboxExample is
     port( 

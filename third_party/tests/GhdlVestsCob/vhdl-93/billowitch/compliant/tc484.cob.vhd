@@ -103,6 +103,7 @@ end package body c03s02b01x01p19n01i00484ent_cob_pkg;
 use work.c03s02b01x01p19n01i00484ent_cob_pkg.all;
 ENTITY c03s02b01x01p19n01i00484ent IS
   port (
+    S1 : out array_rec_cons_state;
     S3 : in array_rec_cons_state := C66);
 END c03s02b01x01p19n01i00484ent;
 
@@ -163,7 +164,7 @@ ARCHITECTURE c03s02b01x01p19n01i00484arch OF c03s02b01x01p19n01i00484ent IS
   end component;
   for T1 : c03s02b01x01p19n01i00484ent_a1 use entity work.c03s02b01x01p19n01i00484ent_a(c03s02b01x01p19n01i00484arch_a);
 
-  signal S1 : array_rec_cons_state;
+  -- moved to the port clause
   signal S2 : array_rec_cons_state;
   -- moved to the port clause
 BEGIN

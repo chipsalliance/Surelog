@@ -93,6 +93,7 @@ end package c03s02b01x01p19n01i00472ent_cob_pkg;
 use work.c03s02b01x01p19n01i00472ent_cob_pkg.all;
 ENTITY c03s02b01x01p19n01i00472ent IS
   port (
+    S1 : out array_rec_cons(0 to 7);
     S3 : in array_rec_cons(0 to 7) := C66);
 END c03s02b01x01p19n01i00472ent;
 
@@ -148,7 +149,7 @@ ARCHITECTURE c03s02b01x01p19n01i00472arch OF c03s02b01x01p19n01i00472ent IS
   end component;
   for T1 : model1 use entity work.model(model);
 
-  signal S1 : array_rec_cons(0 to 7);
+  -- moved to the port clause
   signal S2 : array_rec_cons(0 to 7);
   -- moved to the port clause
 BEGIN

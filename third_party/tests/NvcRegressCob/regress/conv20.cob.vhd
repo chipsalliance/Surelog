@@ -3,7 +3,8 @@
 -- the design is controllable (in) and observable (out).  Do not edit.
 entity conv20 is
   port (
-    si : in integer_vector(1 to 30) := (others => 0));
+    si : in integer_vector(1 to 30) := (others => 0);
+    so : out integer_vector(1 to 30) := (others => 0));
 end entity;
 
 architecture test of conv20 is
@@ -36,7 +37,7 @@ architecture test of conv20 is
         return r;
     end function;
 
-    signal so : integer_vector(1 to 30) := (others => 0);
+    -- moved to the port clause
 begin
 
     b: block is

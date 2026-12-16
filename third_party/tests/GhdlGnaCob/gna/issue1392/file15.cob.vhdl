@@ -4,6 +4,7 @@
 -- keeps the computation.  Do not edit.
 -- nvc-gated: GHDL does not take this case, so nvc (not GHDL) analyzed,
 -- elaborated and ran this variant to its end; no tool synthesized it.
+-- The declarations a port type needs moved to package file15_cob_pkg.
 -- Code your testbench here
 library IEEE;
 use IEEE.std_logic_1164.all;
@@ -11,8 +12,21 @@ use IEEE.std_logic_1164.all;
 --use work.proc_pkg.all;
 
 
+package file15_cob_pkg is
+  type char_array_t is array(natural range <>) of character;
+end package file15_cob_pkg;
+
+library IEEE;
+use IEEE.std_logic_1164.all;
+--use std.textio.all;
+--use work.proc_pkg.all;
+
+
+use work.file15_cob_pkg.all;
 entity file15 is
   port (
+    mcrr_result : out char_array_t(12 downto 0);
+    small_mcrr_result : out char_array_t(2 downto 0);
     c_result : out character;
     len_result : out natural);
 
@@ -20,7 +34,7 @@ end entity file15;
 
 architecture rtl of file15 is
 
-  type char_array_t is array(natural range <>) of character;
+  -- moved to package file15_cob_pkg
   type char_arr_file is file of char_array_t;
   
 begin
@@ -53,7 +67,7 @@ begin
     file_close(cr);
     
     
-    c_result <= c; len_result <= len; -- (wait; removed) 
+    mcrr_result <= mcrr; small_mcrr_result <= small_mcrr; c_result <= c; len_result <= len; -- (wait; removed) 
   end process;
     
 end rtl;

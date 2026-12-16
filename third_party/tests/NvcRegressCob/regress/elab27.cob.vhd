@@ -17,6 +17,7 @@ entity elab27 is
   port (
     x : in integer := 0;
     y1 : out integer := 0;
+    y2 : out integer := 0;
     z : in integer := 0);
 end entity;
 
@@ -28,7 +29,7 @@ architecture test of elab27 is
                a : in integer );
     end component;
 
-    signal y2 : integer := 0;
+    -- moved to the port clause
 
     for all : comp use entity work.sub;
 

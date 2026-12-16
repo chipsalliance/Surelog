@@ -73,6 +73,7 @@ end package c03s02b01x01p19n01i00459ent_cob_pkg;
 use work.c03s02b01x01p19n01i00459ent_cob_pkg.all;
 ENTITY c03s02b01x01p19n01i00459ent IS
   port (
+    S1 : out primary_memory_module;
     S3 : in primary_memory_module := C65);
 END c03s02b01x01p19n01i00459ent;
 
@@ -108,7 +109,7 @@ ARCHITECTURE c03s02b01x01p19n01i00459arch OF c03s02b01x01p19n01i00459ent IS
   end component;
   for T1 : model1 use entity work.model(model);
 
-  signal S1 : primary_memory_module;
+  -- moved to the port clause
   signal S2 : primary_memory_module;
   -- moved to the port clause
 BEGIN

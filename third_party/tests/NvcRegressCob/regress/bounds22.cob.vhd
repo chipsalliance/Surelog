@@ -53,6 +53,7 @@ use work.pack.all;
 
 entity bounds22 is
   port (
+    x : out integer;
     y : in int_vector(1 to 5);
     q : in natural);
 end entity;
@@ -60,7 +61,7 @@ end entity;
 use work.pack.all;
 
 architecture test of bounds22 is
-    signal x : integer;
+    -- moved to the port clause
     -- moved to the port clause
     -- moved to the port clause
 

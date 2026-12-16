@@ -63,6 +63,7 @@ end package c03s02b01x01p19n01i00453ent_cob_pkg;
 use work.c03s02b01x01p19n01i00453ent_cob_pkg.all;
 ENTITY c03s02b01x01p19n01i00453ent IS
   port (
+    S1 : out four_value_vector(0 to 3);
     S3 : in four_value_vector(0 to 3) := C77);
 END c03s02b01x01p19n01i00453ent;
 
@@ -91,7 +92,7 @@ ARCHITECTURE c03s02b01x01p19n01i00453arch OF c03s02b01x01p19n01i00453ent IS
   end component;
   for T1 : model1 use entity work.model(model);
 
-  signal S1 : four_value_vector(0 to 3);
+  -- moved to the port clause
   signal S2 : four_value_vector(0 to 3);
   -- moved to the port clause
 BEGIN

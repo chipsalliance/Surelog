@@ -2,8 +2,7 @@
 -- each variable of a one-shot process of the top architecture is copied,
 -- when the process ends, onto an out port <var>_result, so that a netlist
 -- keeps the computation.  Do not edit.
--- nvc-gated: GHDL does not take this case, so nvc (not GHDL) analyzed,
--- elaborated and ran this variant to its end; no tool synthesized it.
+-- The declarations a port type needs moved to package ch_04_10_cob_pkg.
 
 -- Copyright (C) 1996 Morgan Kaufmann Publishers, Inc
 
@@ -30,9 +29,21 @@
 --
 -- ---------------------------------------------------------------------
 
+package ch_04_10_cob_pkg is
+  type time_stamp is record
+                       seconds : integer range 0 to 59;
+                       minutes : integer range 0 to 59;
+                       hours : integer range 0 to 23;
+                     end record time_stamp;
+end package ch_04_10_cob_pkg;
+
+use work.ch_04_10_cob_pkg.all;
 entity ch_04_10 is
   port (
-    sample_hour_result : out integer);
+    sample_time_result : out time_stamp;
+    current_time_result : out time_stamp;
+    sample_hour_result : out integer;
+    latest_event_result : out time_stamp);
 
 end entity ch_04_10;
 
@@ -44,11 +55,7 @@ architecture test of ch_04_10 is
 
   -- code from book:
 
-  type time_stamp is record
-                       seconds : integer range 0 to 59;
-                       minutes : integer range 0 to 59;
-                       hours : integer range 0 to 23;
-                     end record time_stamp;
+  -- moved to package ch_04_10_cob_pkg
 
   -- end of code from book
 
@@ -84,11 +91,11 @@ begin
 
     -- end of code from book
 
-    sample_hour_result <= sample_hour; -- (wait; removed) 
+    sample_time_result <= sample_time; current_time_result <= current_time; sample_hour_result <= sample_hour; -- (wait; removed) 
   end process process_04_4_a;
 
 
-  process_04_4_b : process is
+  process_04_4_b : process (all) is
 
                              type opcodes is (add, sub, addu, subu, jmp, breq, brne, ld, st, nop);
                            type reg_number is range 0 to 31;
@@ -115,7 +122,7 @@ begin
                            -- end of code from book
 
   begin
-    wait;
+    latest_event_result <= latest_event; -- (wait; removed) 
   end process process_04_4_b;
 
 end architecture test;

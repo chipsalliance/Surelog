@@ -42,14 +42,16 @@ use work.pack.all;
 
 entity conv5 is
   port (
+    x1 : out integer;
+    x2 : out integer;
     y : in int_vector(1 to 5));
 end entity;
 
 use work.pack.all;
 
 architecture test of conv5 is
-    signal x1 : integer;
-    signal x2 : integer;
+    -- moved to the port clause
+    -- moved to the port clause
     -- moved to the port clause
 
     function sum_ints(v : in int_vector) return integer is

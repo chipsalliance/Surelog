@@ -642,6 +642,12 @@ def classify(toks, begin, end, sigs, units, skip=(), why=None, procs=None):
         arrow = skip_to(toks, j, ('=>',), stop=(',',))
         if arrow is not None and arrow < k3:
           formal = toks[j].text
+          # a conversion function or a type conversion of the formal,
+          # `to_bit(o) => s`: the formal is its argument
+          if modes and formal not in modes and arrow == j + 4 and \
+              toks[j + 1].text == '(' and toks[j + 2].text in modes and \
+              toks[j + 3].text == ')':
+            formal = toks[j + 2].text
           actual = (arrow + 1, k3)
         else:
           formal = formals[position] if position < len(formals) else None
@@ -988,6 +994,52 @@ def hoist(toks, sig, items, generics, arch_uses, why=None,
       if specs and specs != len(bodies):
         return fail('subprogram declarations and bodies do not pair')
   return moved
+
+
+def package_edits(src, toks, top, e, moved, extra=''):
+  """The edits (start, end, text) that move the declarations `moved` (hoist)
+  into a package <top>_cob_pkg written before the top entity, which uses
+  it.  `extra` is a context clause to repeat in front of each unit."""
+  def text(a, b):
+    return src[toks[a].start:toks[b].end]
+
+  edits = []
+  pkg = f'{top}_cob_pkg'
+  moved.sort(key=lambda it: it.first)
+  for it in moved:
+    if it.kind == 'generic':
+      continue
+    edits.append((toks[it.first].start, toks[it.last].end,
+                   f'-- moved to package {pkg}'))
+  ctx = context_start(toks, e)
+  context = src[toks[ctx].start:toks[e].start] if ctx < e else ''
+  spec, bodies = [], []
+  has_decl = {n for it in moved if it.kind in SUBPROGRAMS and
+              subprogram_is(toks, it) is None for n in it.names}
+  for it in moved:
+    if it.kind == 'generic':
+      spec.append('  ' + it.text)
+      continue
+    is_ = subprogram_is(toks, it) if it.kind in SUBPROGRAMS else None
+    if is_ is None:
+      spec.append('  ' + text(it.first, it.last))
+      continue
+    if not it.names & has_decl:
+      spec.append('  ' + text(it.first, is_ - 1) + ';')
+    bodies.append('  ' + text(it.first, it.last))
+  body = '\n'.join(spec)
+  package = (f'{extra}{context}package {pkg} is\n{body}\n'
+             f'end package {pkg};\n\n')
+  if bodies:
+    package += (f'{extra}{context}package body {pkg} is\n' +
+                '\n'.join(bodies) + f'\nend package body {pkg};\n\n')
+  use = f'{extra}use work.{pkg}.all;\n'
+  if ctx == e:  # one insertion, in this order
+    edits.append((toks[e].start, toks[e].start, package + use))
+  else:
+    edits.append((toks[ctx].start, toks[ctx].start, package))
+    edits.append((toks[e].start, toks[e].start, use))
+  return edits
 
 
 GenericConst = collections.namedtuple('GenericConst',
@@ -1364,41 +1416,7 @@ def variant(src, top, why=None, other_units=None, other_procs=None,
   extra = src[toks[actx].start:toks[archs[-1]].start] \
       if eend < actx < archs[-1] else ''
   if moved:
-    pkg = f'{top}_cob_pkg'
-    moved.sort(key=lambda it: it.first)
-    for it in moved:
-      if it.kind == 'generic':
-        continue
-      edits.append((toks[it.first].start, toks[it.last].end,
-                     f'-- moved to package {pkg}'))
-    ctx = context_start(toks, e)
-    context = src[toks[ctx].start:toks[e].start] if ctx < e else ''
-    spec, bodies = [], []
-    has_decl = {n for it in moved if it.kind in SUBPROGRAMS and
-                subprogram_is(toks, it) is None for n in it.names}
-    for it in moved:
-      if it.kind == 'generic':
-        spec.append('  ' + it.text)
-        continue
-      is_ = subprogram_is(toks, it) if it.kind in SUBPROGRAMS else None
-      if is_ is None:
-        spec.append('  ' + text(it.first, it.last))
-        continue
-      if not it.names & has_decl:
-        spec.append('  ' + text(it.first, is_ - 1) + ';')
-      bodies.append('  ' + text(it.first, it.last))
-    body = '\n'.join(spec)
-    package = (f'{extra}{context}package {pkg} is\n{body}\n'
-               f'end package {pkg};\n\n')
-    if bodies:
-      package += (f'{extra}{context}package body {pkg} is\n' +
-                  '\n'.join(bodies) + f'\nend package body {pkg};\n\n')
-    use = f'{extra}use work.{pkg}.all;\n'
-    if ctx == e:  # one insertion, in this order
-      edits.append((toks[e].start, toks[e].start, package + use))
-    else:
-      edits.append((toks[ctx].start, toks[ctx].start, package))
-      edits.append((toks[e].start, toks[e].start, use))
+    edits += package_edits(src, toks, top, e, moved, extra)
   elif extra:
     edits.append((toks[e].start, toks[e].start, extra))
   for it in sorted(specs, key=lambda it: it.first):
@@ -1778,7 +1796,8 @@ def result_subtype_text(src, toks, a, b, scalars, vectors):
   return src[toks[decls[0] + 3].start:toks[semi - 1].end]
 
 
-def result_variant(src, toks, top, reinit=False, once=False):
+def result_variant(src, toks, top, reinit=False, once=False,
+                   hoist_types=True):
   """(new source, {port: 'out'}) of the result variant, or None.  With
   `reinit`, as in check_variant."""
   ents = entities(toks)
@@ -1811,6 +1830,63 @@ def result_variant(src, toks, top, reinit=False, once=False):
     sensitivity = 'cob_once'
     while sensitivity in ids:
       sensitivity += '_x'
+  # A variable of a type the entity or the architecture declares (a
+  # record, an enumeration, an array) gets a port of that type: the
+  # declarations it needs move to a package the entity uses, as in the
+  # classic variant (hoist).
+  moved = []
+  _, arch_uses = declared_names(toks, dstart, begin)
+  ebegin = edecl
+  while ebegin < eend and toks[ebegin].text != 'begin':
+    if opener(toks, ebegin):
+      ebegin = find_end(toks, ebegin + 1)
+    ebegin += 1
+  items = decl_items(toks, edecl, ebegin) + decl_items(toks, dstart, begin)
+  generics = set(port_modes(toks, generic)) if generic is not None else set()
+  generic_consts = top_generic_consts(src, toks, generic)
+  if generic is not None:
+    generics |= {toks[k + 1].text for k in range(generic[0], generic[1])
+                 if toks[k].text == 'type'}
+  predefined = PREDEFINED | (IEEE_PREDEFINED if any(
+      t.text == 'ieee' for t in toks) else set())
+  attributed = set()
+  for it in items:
+    if it.kind == 'attribute':
+      of = skip_to(toks, it.first, ('of',))
+      if of is not None and of < it.last:
+        attributed.add(toks[of + 1].text)
+  # the processes of a block see the block's declarations too: no hoist
+  in_block = set()
+  for b in range(begin + 1, aend):
+    if toks[b].text == 'block' and opener(toks, b):
+      in_block.update(range(b, find_end(toks, b + 1)))
+
+  def hoisted(j, pbegin, colon, tend):
+    """The port subtype of a variable of subtype indication
+    toks[colon + 1:tend] in the process at j, its declarations moved, or
+    None."""
+    if j in in_block:
+      return None
+    used = refs(toks, colon + 1, tend)
+    local = set()
+    for it in decl_items(toks, j + 1 + (toks[j + 1].text == 'is'), pbegin):
+      local |= it.names
+    # only an indication that names a local declaration (any other is
+    # result_subtype_text's), none of the process's own, and no real or
+    # time (-synth drops those)
+    if used & local or used & {'real', 'time', 'delay_length'} or \
+        not any(used & it.names for it in items):
+      return None
+    sig = Signal((), None, tend, colon, None)
+    need = hoist(toks, sig, items, generics, arch_uses, None, predefined,
+                 generic_consts)
+    if need is None or any(it.names & attributed for it in need):
+      return None
+    for it in need:
+      if it not in moved:
+        moved.append(it)
+    return src[toks[colon + 1].start:toks[tend - 1].end]
+
   j = begin + 1
   while j < aend:
     if not (toks[j].text == 'process' and opener(toks, j)):
@@ -1870,6 +1946,8 @@ def result_variant(src, toks, top, reinit=False, once=False):
       tend = init if init is not None and init < semi else semi
       subtype = result_subtype_text(src, toks, colon + 1, tend, scalars,
                                     vectors)
+      if subtype is None and hoist_types:
+        subtype = hoisted(j, pbegin, colon, tend)
       if subtype is not None:
         for n in range(k + 1, colon):
           if toks[n].kind != 'id' or toks[n].text.startswith('\\'):
@@ -1904,6 +1982,13 @@ def result_variant(src, toks, top, reinit=False, once=False):
   decls = [f'{pn} : out {st}' for pn, st in ports]
   at = toks[generic[1] + 1].end if generic is not None else toks[e + 2].end
   edits.append((at, '\n  port (\n    ' + ';\n    '.join(decls) + ');'))
+  if moved:
+    # a context clause of the architecture's own is the package's too
+    actx = context_start(toks, archs[0])
+    extra = src[toks[actx].start:toks[archs[0]].start] \
+        if eend < actx < archs[0] else ''
+    edits += [(a, t, b) for a, b, t in
+              package_edits(src, toks, top, e, moved, extra)]
   out = src
   for ed in sorted(edits, key=lambda x: x[0], reverse=True):
     a, text = ed[0], ed[1]
@@ -1914,6 +1999,9 @@ def result_variant(src, toks, top, reinit=False, once=False):
             'top architecture is copied,\n-- when the process ends, onto an '
             'out port <var>_result, so that a netlist\n-- keeps the '
             'computation.  Do not edit.\n')
+  if moved:
+    header += ('-- The declarations a port type needs moved to package '
+               f'{top}_cob_pkg.\n')
   if reinit:
     header += ('-- Each variable of such a process is also assigned its '
                'initial value first\n-- thing (the process runs once): '
