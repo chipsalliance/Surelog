@@ -2165,7 +2165,8 @@ class Ghdl:
   def run(self, workdir, std, *args):
     try:
       r = subprocess.run([self.exe] + list(args[:1]) +
-                         [f'--std={std}', '-frelaxed',
+                         [f'--std={std.split()[0]}', '-frelaxed'] +
+                         std.split()[1:] + [
                           f'--workdir={workdir}', '-P.'] + list(args[1:]),
                          capture_output=True, cwd=workdir, timeout=300)
     except subprocess.TimeoutExpired:
@@ -2178,7 +2179,10 @@ class Ghdl:
     libraries, analyzed as needed (in as many passes as their order
     takes) but not required."""
     files = [f if isinstance(f, tuple) else (f, 'work') for f in files]
-    for std in ('08', '19', '93c'):
+    # a case on the Synopsys packages (std_logic_arith, ...) needs
+    # -fsynopsys, which GHDL then needs for every later step too: it travels
+    # in the `std` string
+    for std in ('08', '19', '93c', '08 -fsynopsys', '93c -fsynopsys'):
       for f in os.listdir(workdir):
         if f.endswith('.cf'):
           os.remove(os.path.join(workdir, f))
@@ -2204,7 +2208,8 @@ class Ghdl:
     if not self.run(workdir, std, '-e', entity):
       return None
     try:
-      subprocess.run([self.exe, '-r', f'--std={std}', '-frelaxed',
+      subprocess.run([self.exe, '-r', f'--std={std.split()[0]}', '-frelaxed']
+                     + std.split()[1:] + [
                       f'--workdir={workdir}', entity, '--vcd=checks.vcd',
                       '--stop-time=1ns', '--assert-level=none'],
                      capture_output=True, cwd=workdir, timeout=60)
