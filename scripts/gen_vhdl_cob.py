@@ -1890,19 +1890,38 @@ def result_variant(src, toks, top, reinit=False, once=False,
     if j in in_block:
       return None
     used = refs(toks, colon + 1, tend)
-    local = set()
-    for it in decl_items(toks, j + 1 + (toks[j + 1].text == 'is'), pbegin):
-      local |= it.names
-    # only an indication that names a local declaration (any other is
-    # result_subtype_text's), none of the process's own, and no real or
-    # time (-synth drops those)
-    if used & local or used & {'real', 'time', 'delay_length'} or \
+    pitems = decl_items(toks, j + 1 + (toks[j + 1].text == 'is'), pbegin)
+    local = set().union(*(it.names for it in pitems)) if pitems else set()
+    # only an indication that names a declaration of the design (any other
+    # is result_subtype_text's), and no real or time (-synth drops those)
+    if used & {'real', 'time', 'delay_length'} or not used & local and \
         not any(used & it.names for it in items):
       return None
     sig = Signal((), None, tend, colon, None)
-    need = hoist(toks, sig, items, generics, arch_uses, None, predefined,
-                 generic_consts)
-    if need is None or any(it.names & attributed for it in need):
+    # the process's own declarations come first: there they hide the
+    # architecture's
+    need = hoist(toks, sig, pitems + items, generics, arch_uses, None,
+                 predefined, generic_consts)
+    if need is None:
+      return None
+    # a declaration of the process moves only when nothing of the design
+    # has its name: in the process it hid that, through the package's use
+    # clause it would not
+    outer = set().union(*(it.names for it in items)) if items else set()
+    # nor a real, time or physical type anywhere in what moves
+    for it in need:
+      if it.kind == 'generic':
+        continue
+      body = toks[it.first:it.last]
+      if refs(toks, it.first, it.last) & {'real', 'time', 'delay_length'} or \
+          any(t.text == 'units' or t.kind == 'num' and '.' in t.text
+              for t in body):
+        return None
+    mine = [it for it in need if it in pitems]
+    if any(it.names & (outer | generics) for it in mine) or mine and any(
+        it.kind == 'attribute' for it in pitems):
+      return None
+    if any(it.names & attributed for it in need):
       return None
     for it in need:
       if it not in moved:
