@@ -9,8 +9,7 @@ entity tb_view02 is
   port (
     inp_ctrl : in std_logic;
     inp_data_a : in std_logic;
-    inp_data_b : in std_logic;
-    bus_s : in outer_t);
+    inp_data_b : in std_logic);
 end tb_view02;
 
 library ieee;
@@ -21,7 +20,7 @@ architecture behav of tb_view02 is
   -- moved to the port clause
   -- moved to the port clause
   -- moved to the port clause
-  -- moved to the port clause
+  signal bus_s      : outer_t;
 begin
   dut: entity work.view02
     port map (

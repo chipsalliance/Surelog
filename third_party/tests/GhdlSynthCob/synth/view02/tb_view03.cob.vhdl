@@ -7,13 +7,12 @@ use work.view03_pkg.all;
 
 entity tb_view03 is
   port (
-    s : in bidir_t;
     clk : in std_logic;
     rst : in std_logic);
 end;
 
 architecture rtl of tb_view03 is
-  -- moved to the port clause
+  signal s : bidir_t;
   -- moved to the port clause
 begin
   dut : entity work.view03
