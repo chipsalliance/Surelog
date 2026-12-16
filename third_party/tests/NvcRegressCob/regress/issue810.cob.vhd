@@ -512,6 +512,7 @@ use work.types.all ;
 use work.issue810_cob_pkg.all;
 entity issue810 is
   port (
+    clock : in std_ulogic := '1';
     reset : out std_ulogic := '1';
     in_sample : out complex(re(SC16Q12), im(SC16Q12));
     in_valid : out std_ulogic := '0';
@@ -734,7 +735,7 @@ architecture test of issue810 is
     ) ;
 
 
-    signal clock : std_ulogic := '1' ;
+    -- moved to the port clause
     -- moved to the port clause
 
     -- moved to the port clause

@@ -34,7 +34,7 @@ architecture test of tcl4 is
     signal int : integer := 1;
 begin
 
-    -- removed: not synthesizable (simulation stimulus)ble (simulation stimulus)
+    -- removed: not synthesizable (simulation stimulus)
 
     p2: process (clk) is
     begin

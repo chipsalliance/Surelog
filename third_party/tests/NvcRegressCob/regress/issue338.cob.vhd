@@ -3,11 +3,12 @@
 -- the design is controllable (in) and observable (out).  Do not edit.
 entity issue338 is
   port (
+    pos : in natural := 4;
     divisor : in natural := 0);
 end entity;
 
 architecture a of issue338 is
-  signal pos : natural := 4;
+  -- moved to the port clause
   -- moved to the port clause
 begin
   pure_function : process

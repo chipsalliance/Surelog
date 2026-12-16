@@ -34,7 +34,7 @@ begin
         q <= result;
     end process;
 
-    -- removed: not synthesizable (simulation stimulus)on stimulus)
+    -- removed: not synthesizable (simulation stimulus)
 
     -- removed: not synthesizable (simulation stimulus)
 

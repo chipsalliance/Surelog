@@ -27,7 +27,7 @@ begin
     uut: component dff
 	port map ( q, cp, d );
 
-    -- removed: not synthesizable (simulation stimulus)tion stimulus)
+    -- removed: not synthesizable (simulation stimulus)
 
     -- removed: not synthesizable (simulation stimulus)
 

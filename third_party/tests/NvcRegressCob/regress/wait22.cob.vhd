@@ -5,6 +5,8 @@
 --
 entity wait22 is
   port (
+    clock_enable : in boolean := false;
+    clock : out bit := '0';
     reset : in bit := '1'); end entity ;
 
 architecture arch of wait22 is
@@ -27,8 +29,8 @@ architecture arch of wait22 is
         end loop ;
     end procedure ;
 
-    signal clock_enable :   boolean := false ;
-    signal clock    :   bit := '0' ;
+    -- moved to the port clause
+    -- moved to the port clause
     -- moved to the port clause
 
 begin

@@ -6,13 +6,12 @@ use ieee.std_logic_1164.all;
 
 entity issue829 is
   port (
-    a : out std_logic bus;
     b : in boolean;
     c : in std_logic := '1');
 end entity;
 
 architecture sim of issue829 is
-    -- moved to the port clause
+    signal a : std_logic bus;
     disconnect a : std_logic after 5 ns;
     -- moved to the port clause
     -- moved to the port clause

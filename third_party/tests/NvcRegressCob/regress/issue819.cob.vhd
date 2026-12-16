@@ -26,13 +26,14 @@ use work.my_logic.all;
 
 entity issue819 is
   port (
+    rom_data : in code_word;
     alu_arg : in unsigned_byte;
     alu_res : out unsigned_byte;
     alu_c : out logic);
 end entity;
 
 architecture test of issue819 is
-    signal rom_data : code_word;
+    -- moved to the port clause
     alias op      : unsigned(2 downto 0) is rom_data(11 downto 9);  -- opcode
 
     -- moved to the port clause
