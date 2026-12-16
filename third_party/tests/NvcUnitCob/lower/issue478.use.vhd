@@ -5,12 +5,17 @@ use work.test_pkg.all;
 
 entity test_pkg_use is
   port (
+    t_slv_array_in : in t_slv_array(0 to 3)(7 downto 0);
+    t_slv_array_out : out t_slv_array(0 to 3)(7 downto 0);
     t_word_in : in t_word;
-    t_word_out : out t_word
+    t_word_out : out t_word;
+    c_null_data_value : out t_word_array(0 to -1)
   );
 end entity test_pkg_use;
 
 architecture cob of test_pkg_use is
 begin
+  t_slv_array_out <= t_slv_array_in;
   t_word_out <= t_word_in;
+  c_null_data_value <= C_NULL_DATA;
 end architecture cob;

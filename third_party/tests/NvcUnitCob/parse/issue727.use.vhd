@@ -5,15 +5,21 @@ use work.types_pkg.all;
 
 entity types_pkg_use is
   port (
+    t_slv_array_in : in t_slv_array(0 to 3)(7 downto 0);
+    t_slv_array_out : out t_slv_array(0 to 3)(7 downto 0);
     t_word_in : in t_word;
     t_word_out : out t_word;
     t_addr_in : in t_addr;
-    t_addr_out : out t_addr
+    t_addr_out : out t_addr;
+    t_data_in : in t_data;
+    t_data_out : out t_data
   );
 end entity types_pkg_use;
 
 architecture cob of types_pkg_use is
 begin
+  t_slv_array_out <= t_slv_array_in;
   t_word_out <= t_word_in;
   t_addr_out <= t_addr_in;
+  t_data_out <= t_data_in;
 end architecture cob;

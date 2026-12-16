@@ -13,7 +13,9 @@ entity layout_use is
     t_byte_vector_out : out t_byte_vector(0 to 3);
     c1_value : out t_byte_vector(1 to 3);
     t_bit_vector_in : in t_bit_vector(0 to 3);
-    t_bit_vector_out : out t_bit_vector(0 to 3)
+    t_bit_vector_out : out t_bit_vector(0 to 3);
+    t_bit_matrix_in : in t_bit_matrix(0 to 3)(0 to 3);
+    t_bit_matrix_out : out t_bit_matrix(0 to 3)(0 to 3)
   );
 end entity layout_use;
 
@@ -24,4 +26,5 @@ begin
   t_byte_vector_out <= t_byte_vector_in;
   c1_value <= c1;
   t_bit_vector_out <= t_bit_vector_in;
+  t_bit_matrix_out <= t_bit_matrix_in;
 end architecture cob;
