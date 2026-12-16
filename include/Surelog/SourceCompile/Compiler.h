@@ -61,6 +61,7 @@ class ErrorContainer;
 class FileContent;
 class LibrarySet;
 class PreprocessFile;
+class SourceStore;
 class SymbolTable;
 
 class Compiler {
@@ -81,6 +82,8 @@ class Compiler {
   }
   // That generated source, BadPathId when there is none.
   PathId getVhdlSvBindFileId() const { return m_vhdlSvBindFileId; }
+  // The source view (-sourceview), else nullptr.
+  SourceStore* getSourceStore() const { return m_sourceStore.get(); }
   // What the VHDL builder asked of that source (VhdlUhdmBuilder::
   // askedSvRequests), recorded by the UHDM writer.
   void setVhdlAskedSvRequests(std::vector<VhdlUhdmBuilder::SvRequest> asked) {
@@ -165,6 +168,7 @@ class Compiler {
       m_vhdlEntityGenerics;
   std::multimap<std::string, std::string> m_vhdlSvInstances;
   PathId m_vhdlSvBindFileId;
+  std::unique_ptr<SourceStore> m_sourceStore;
   void addVhdlFile_(PathId fileId);
   bool parseVhdl_();
   bool addVhdlSvBind_();

@@ -95,6 +95,8 @@ class CommandLineParser final {
   bool writePpOutput() const { return m_writePpOutput; }
   void setwritePpOutput(bool value) { m_writePpOutput = value; }
   bool cacheAllowed() const { return m_cacheAllowed; }
+  // -sourceview: the source view is written into the UHDM database.
+  bool sourceView() const { return m_sourceView; }
   bool writeCache() const { return m_writeCache; }
   bool precompiledCacheAllowed() const { return m_precompiledCacheAllowed; }
   bool debugCache() const { return m_debugCache; }
@@ -361,6 +363,7 @@ class CommandLineParser final {
   bool m_diffCompMode;
   bool m_help;
   bool m_cacheAllowed;
+  bool m_sourceView;
   bool m_writeCache;
   bool m_precompiledCacheAllowed;
   bool m_debugCache;

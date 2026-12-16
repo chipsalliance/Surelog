@@ -1,8 +1,9 @@
 // Prints every reachable-from-restore UHDM object as one line:
 // type | name | fullname-or-parent | file | line:col-endline:endcol
 // Optional filter: substring that must appear in the line.
-#include <uhdm/uhdm.h>
 #include <uhdm/Serializer.h>
+#include <uhdm/uhdm.h>
+
 #include <iostream>
 #include <sstream>
 using namespace UHDM;

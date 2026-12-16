@@ -56,6 +56,7 @@
 #include "Surelog/ErrorReporting/ErrorDefinition.h"
 #include "Surelog/ErrorReporting/Location.h"
 #include "Surelog/ErrorReporting/Waiver.h"
+#include "Surelog/Library/Library.h"
 #include "Surelog/Package/Precompiled.h"
 #include "Surelog/SourceCompile/CompilationUnit.h"
 #include "Surelog/SourceCompile/CompileSourceFile.h"
@@ -65,6 +66,7 @@
 #include "Surelog/SourceCompile/MacroInfo.h"
 #include "Surelog/SourceCompile/RdParser/RdTreeCompare.h"
 #include "Surelog/SourceCompile/SV3_1aPpTreeShapeListener.h"
+#include "Surelog/SourceCompile/SourceStore.h"
 #include "Surelog/SourceCompile/SymbolTable.h"
 #include "Surelog/Utils/StringUtils.h"
 #include "Surelog/Utils/Timer.h"
@@ -641,12 +643,39 @@ bool PreprocessFile::preprocess() {
   }
   m_result.clear();
   m_lineCount = 0;
+  SourceStore* const sourceStore =
+      m_macroBody.empty() && getCompileSourceFile()->getCompiler()
+          ? getCompileSourceFile()->getCompiler()->getSourceStore()
+          : nullptr;
+  if (sourceStore != nullptr) {
+    const int32_t file = sourceStore->addFile(
+        m_fileId,
+        m_includer ? SourceStore::Language::SVHeader
+                   : SourceStore::Language::SV,
+        m_library ? m_library->getName() : std::string_view());
+    m_sourcePass.reset(
+        file < 0 ? nullptr
+                 : new SourcePpPass(sourceStore, file, m_sourceOccurrence));
+  }
   delete m_listener;
   m_listener = new SV3_1aPpTreeShapeListener(
       this, m_antlrParserHandler->m_pptokens, m_instructions);
   // TODO: this leaks
   antlr4::tree::ParseTreeWalker::DEFAULT.walk(m_listener,
                                               m_antlrParserHandler->m_pptree);
+  if (m_sourcePass) {
+    // The rule names come from an ANTLR parser, made for them alone when
+    // the recursive-descent parser parsed.
+    std::unique_ptr<SV3_1aPpParser> namer;
+    SV3_1aPpParser* parser = m_antlrParserHandler->m_ppparser;
+    if (parser == nullptr) {
+      namer =
+          std::make_unique<SV3_1aPpParser>(m_antlrParserHandler->m_pptokens);
+      parser = namer.get();
+    }
+    m_sourcePass->finish(m_antlrParserHandler->m_pptree,
+                         parser->getRuleNames());
+  }
   if (m_debugAstModel && !precompiled)
     std::cout << m_fileContent->printObjects();
   m_lineCount = LinesCount(m_result);
