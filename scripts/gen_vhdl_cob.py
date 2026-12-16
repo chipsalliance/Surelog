@@ -23,9 +23,13 @@ files outside its stimulus is left out (`timed`).
 
 Everything else in the file is copied verbatim.  A signal is left internal
 whenever the script cannot be sure: its type uses a name declared in the
-architecture or the entity (not visible from the port clause), it is passed
-to a procedure, aliased, or connected to an instance whose port modes are
-not in the case's own files.
+architecture or the entity that cannot move to a package the port clause
+sees (one reading a generic, a signal, an access or file type), it is
+passed to a procedure whose formals are not in the case's own files (or is
+overloaded), aliased, or connected to an instance -- or a block -- whose
+port modes are not in the case's own files.  The declarations a port's type
+needs (types, subtypes, constants, and the subprograms they use, bodies
+in a package body) move to a package <top>_cob_pkg in front of the entity.
 
 The upstream suites are never modified.  The variants form sibling suites,
 third_party/tests/<Suite>Cob/, with a batch.txt that names the generated file
@@ -823,6 +827,7 @@ STD_NAMES = {
 Item = collections.namedtuple('Item', 'kind names first last movable')
 
 MOVABLE = ('type', 'subtype', 'constant')
+SUBPROGRAMS = ('function', 'procedure', 'pure', 'impure')
 
 
 def decl_items(toks, start, end, limit=None):
@@ -863,7 +868,8 @@ def decl_items(toks, start, end, limit=None):
       close = match_paren(toks, stop + 1)
       names.update(t.text for t in toks[stop + 1:close] if t.kind == 'id')
     body = {t.text for t in toks[first:last]}
-    movable = kind in MOVABLE and not body & {'access', 'file', 'protected'}
+    movable = kind in MOVABLE + SUBPROGRAMS and \
+        not body & {'access', 'file', 'protected', 'generic', 'new'}
     if kind == 'use':
       names = set()
     items.append(Item(kind, names, first, last, movable))
@@ -877,10 +883,11 @@ def refs(toks, a, b):
           toks[k - 1].text not in ('.', "'")}
 
 
-def hoist(toks, sig, items, generics, arch_uses, why=None):
+def hoist(toks, sig, items, generics, arch_uses, why=None,
+          predefined=frozenset()):
   """The declarations to move into a package so that the signal's subtype and
   initial value can be written in the port clause, or None when they cannot
-  all move (the reason appended to `why` when it is a list)."""
+  all move (the reason in why[0] when `why` is a list)."""
   def fail(reason):
     if why is not None:
       why.append(reason)
@@ -889,10 +896,11 @@ def hoist(toks, sig, items, generics, arch_uses, why=None):
   by_name = {}
   for it in items:
     for n in it.names:
-      by_name.setdefault(n, it)
+      by_name.setdefault(n, []).append(it)
   # (name, referenced from a declaration that moves): the port clause sees
   # the generics, a package does not
-  need = [(n, False) for n in refs(toks, sig.colon + 1, sig.semi)]
+  need = [(n, False) for n in sorted(refs(toks, sig.colon + 1, sig.semi),
+                                     reverse=True)]
   moved = []
   seen = set()
   while need:
@@ -904,18 +912,92 @@ def hoist(toks, sig, items, generics, arch_uses, why=None):
       if in_pkg:
         return fail('type reads a generic')
       continue
-    it = by_name.get(n)
-    if it is None:
+    its = by_name.get(n)
+    if its is None:
       if arch_uses and n not in STD_NAMES:
         return fail('name from an architecture use clause')
       continue
-    if not it.movable:
-      return fail(f'needs a {it.kind} declaration that cannot move')
-    if it not in moved:
-      moved.append(it)
-      need.extend((r, True)
-                  for r in refs(toks, it.first + 1, it.last) - it.names)
+    # a subprogram moves with every overload and its separate declaration;
+    # any other name is the first declaration of it (as before)
+    if its[0].kind not in SUBPROGRAMS:
+      its = its[:1]
+    elif any(it.kind not in SUBPROGRAMS for it in its):
+      return fail('subprogram name also declares something else')
+    for it in its:
+      if not it.movable:
+        return fail(f'needs a {it.kind} declaration that cannot move')
+      if it.names & predefined:
+        # declared locally it hides std.standard's; made visible by a use
+        # clause it would conflict with it (VHDL-2008 boolean_vector, ...)
+        return fail('declaration of a predefined name')
+      if it not in moved:
+        moved.append(it)
+        r = refs(toks, it.first + 1, it.last) - it.names
+        if it.kind in SUBPROGRAMS:
+          r -= subprogram_locals(toks, it.first, it.last)
+        need.extend((x, True) for x in sorted(r, reverse=True))
+  subs = [it for it in moved if it.kind in SUBPROGRAMS]
+  if subs:
+    sub_names = set().union(*(it.names for it in subs))
+    # a package declaration that CALLS one of its own subprograms is
+    # elaborated before the subprogram's body: an elaboration error.  A
+    # resolution function in a subtype indication is not a call.
+    for it in moved:
+      if it.kind in SUBPROGRAMS:
+        continue
+      for k in range(it.first + 1, it.last):
+        if toks[k].kind == 'id' and toks[k].text in sub_names and \
+            toks[k - 1].text not in ('.', "'") and \
+            toks[k + 1].kind != 'id':
+          return fail('a moved declaration calls a moved subprogram')
+    for n in sub_names:
+      grp = [it for it in subs if n in it.names]
+      bodies = [it for it in grp if subprogram_is(toks, it) is not None]
+      specs = len(grp) - len(bodies)
+      if specs and specs != len(bodies):
+        return fail('subprogram declarations and bodies do not pair')
   return moved
+
+
+def subprogram_is(toks, it):
+  """Index of the `is` that opens a subprogram item's body, or None for a
+  declaration alone."""
+  j = skip_to(toks, it.first, ('is',))
+  return j if j is not None and j < it.last else None
+
+
+def subprogram_locals(toks, a, b):
+  """Names declared inside a subprogram toks[a:b]: its parameters, its
+  declarations and its loop parameters.  They shadow the enclosing names."""
+  out = set()
+  for k in range(a + 1, b):
+    t = toks[k].text
+    if t == ':' and toks[k - 1].kind == 'id':
+      j = k - 1
+      while j > a and toks[j].kind == 'id':
+        out.add(toks[j].text)
+        if toks[j - 1].text != ',':
+          break
+        j -= 2
+    elif t in ('type', 'subtype', 'alias', 'function', 'procedure') and \
+        toks[k + 1].kind == 'id':
+      out.add(toks[k + 1].text)
+    elif t == 'for' and toks[k + 1].kind == 'id' and \
+        toks[k + 2].text == 'in':
+      out.add(toks[k + 1].text)
+  return out
+
+
+# the types of std.standard (VHDL-2008), always visible, and those of the
+# IEEE packages, visible where the file uses them
+PREDEFINED = {
+    'boolean', 'bit', 'character', 'severity_level', 'integer', 'real',
+    'time', 'delay_length', 'natural', 'positive', 'string',
+    'boolean_vector', 'bit_vector', 'integer_vector', 'real_vector',
+    'time_vector', 'file_open_kind', 'file_open_status', 'file_open_state',
+    'file_origin_kind'}
+IEEE_PREDEFINED = {'std_logic', 'std_ulogic', 'std_logic_vector',
+                   'std_ulogic_vector', 'signed', 'unsigned'}
 
 
 VECTORS = {'std_logic_vector', 'std_ulogic_vector', 'bit_vector', 'unsigned',
@@ -1042,6 +1124,8 @@ def variant(src, top, why=None, other_units=None, other_procs=None):
   units = dict(other_units or {})
   units.update(unit_port_modes(toks))
   all_names = [n for s in sigs for n in s.names]
+  predefined = PREDEFINED | (IEEE_PREDEFINED if any(
+      t.text == 'ieee' for t in toks) else set())
   mode_why = {}
   procs = merge_formals(other_procs or {}, procedure_formals(toks))
   aliases = signal_aliases(toks, dstart, aend, set(all_names))
@@ -1082,7 +1166,8 @@ def variant(src, top, why=None, other_units=None, other_procs=None):
       why['memory'] += len(s.names)
       continue
     reason = []
-    need = hoist(toks, s, items, generics | blocked, arch_uses, reason)
+    need = hoist(toks, s, items, generics | blocked, arch_uses, reason,
+                 predefined)
     if need is None:
       why['hoist: ' + reason[0]] += len(s.names)
       continue
@@ -1144,9 +1229,23 @@ def variant(src, top, why=None, other_units=None, other_procs=None):
                      f'-- moved to package {pkg}'))
     ctx = context_start(toks, e)
     context = src[toks[ctx].start:toks[e].start] if ctx < e else ''
-    body = '\n'.join('  ' + text(it.first, it.last) for it in moved)
+    spec, bodies = [], []
+    has_decl = {n for it in moved if it.kind in SUBPROGRAMS and
+                subprogram_is(toks, it) is None for n in it.names}
+    for it in moved:
+      is_ = subprogram_is(toks, it) if it.kind in SUBPROGRAMS else None
+      if is_ is None:
+        spec.append('  ' + text(it.first, it.last))
+        continue
+      if not it.names & has_decl:
+        spec.append('  ' + text(it.first, is_ - 1) + ';')
+      bodies.append('  ' + text(it.first, it.last))
+    body = '\n'.join(spec)
     package = (f'{extra}{context}package {pkg} is\n{body}\n'
                f'end package {pkg};\n\n')
+    if bodies:
+      package += (f'{extra}{context}package body {pkg} is\n' +
+                  '\n'.join(bodies) + f'\nend package body {pkg};\n\n')
     use = f'{extra}use work.{pkg}.all;\n'
     if ctx == e:  # one insertion, in this order
       edits.append((toks[e].start, toks[e].start, package + use))
