@@ -4383,7 +4383,7 @@ end architecture;
   EXPECT_EQ(netShape("c1"), "7:0");
   EXPECT_EQ(netShape("c2"), "0:3");
   EXPECT_EQ(netShape("c3"), "3:0");
-  EXPECT_EQ(typeShape("t4"), "0:2147483647");
+  EXPECT_EQ(typeShape("t4"), "0:9223372036854775807");
   EXPECT_EQ(typeShape("t5"), "7:0");
 }
 
@@ -11329,8 +11329,8 @@ end package;
   ASSERT_NE(ar1, nullptr);
   ASSERT_NE(ar1->Ranges(), nullptr);
   ASSERT_EQ(ar1->Ranges()->size(), 2u);
-  EXPECT_EQ(constValue(ar1->Ranges()->at(0)->Left_expr()), INT32_MIN);
-  EXPECT_EQ(constValue(ar1->Ranges()->at(0)->Right_expr()), INT32_MAX);
+  EXPECT_EQ(constValue(ar1->Ranges()->at(0)->Left_expr()), INT64_MIN);
+  EXPECT_EQ(constValue(ar1->Ranges()->at(0)->Right_expr()), INT64_MAX);
   EXPECT_EQ(constValue(ar1->Ranges()->at(1)->Left_expr()), 0);
   const array_typespec* ar2 = findNamed<array_typespec>(p->Typespecs(), "ar2");
   ASSERT_NE(ar2, nullptr);
@@ -12941,7 +12941,7 @@ package body pk is
     return 4 / z;
   end function;
   function ovf return natural is
-    variable z : integer := 2147483647;
+    variable z : integer := 9223372036854775807;  -- INTEGER is 64 bits
   begin
     z := z + 1;
     return 3;

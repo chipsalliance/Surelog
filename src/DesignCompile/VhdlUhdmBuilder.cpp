@@ -1636,11 +1636,13 @@ class VhdlUhdmBuilder::Impl {
     return k;
   }
 
+  // INTEGER is 64 bits in VHDL-2019 (LRM 5.2.3.2: at least -2**63 to
+  // 2**63-1), so an integer literal is sized 64.
   constant* intConst(int64_t v, Ctx* c) {
     if (v < 0)
-      return makeConst("INT:" + std::to_string(v), 32, vpiIntConst,
+      return makeConst("INT:" + std::to_string(v), 64, vpiIntConst,
                        std::to_string(v), c);
-    return makeConst("UINT:" + std::to_string(v), 32, vpiUIntConst,
+    return makeConst("UINT:" + std::to_string(v), 64, vpiUIntConst,
                      std::to_string(v), c);
   }
 
@@ -2740,10 +2742,10 @@ class VhdlUhdmBuilder::Impl {
         ts == builtinType(name) && any_cast<int_typespec*>(ts)) {
       // integer'range, natural'range, positive'range (LRM 16.2.2).
       const int64_t lo =
-          name == "natural" ? 0 : (name == "positive" ? 1 : INT32_MIN);
+          name == "natural" ? 0 : (name == "positive" ? 1 : INT64_MIN);
       out.push_back(
-          reverse ? makeRange(intConst(INT32_MAX, c), intConst(lo, c), c)
-                  : makeRange(intConst(lo, c), intConst(INT32_MAX, c), c));
+          reverse ? makeRange(intConst(INT64_MAX, c), intConst(lo, c), c)
+                  : makeRange(intConst(lo, c), intConst(INT64_MAX, c), c));
       return true;
     }
     if ((rs == nullptr || rs->empty()) && dim == 1 && !selected && sy &&
@@ -2864,8 +2866,8 @@ class VhdlUhdmBuilder::Impl {
     if (any_cast<int_typespec*>(ts) && ts == builtinType(mark)) {
       // array (integer), array (natural): every value of the type.
       const int64_t lo =
-          mark == "natural" ? 0 : (mark == "positive" ? 1 : INT32_MIN);
-      out.push_back(makeRange(intConst(lo, c), intConst(INT32_MAX, c), c));
+          mark == "natural" ? 0 : (mark == "positive" ? 1 : INT64_MIN);
+      out.push_back(makeRange(intConst(lo, c), intConst(INT64_MAX, c), c));
       return true;
     }
     int64_t last = -1;
@@ -4580,14 +4582,14 @@ class VhdlUhdmBuilder::Impl {
         r = (int64_t)et->Enum_consts()->size() - 1;
       } else if (any_cast<const int_typespec*>(ts) &&
                  ts->VpiName() == "integer") {
-        l = INT32_MIN;
-        r = INT32_MAX;
+        l = INT64_MIN;
+        r = INT64_MAX;
       } else if (ts && ts->VpiName() == "natural") {
         l = 0;
-        r = INT32_MAX;
+        r = INT64_MAX;
       } else if (ts && ts->VpiName() == "positive") {
         l = 1;
-        r = INT32_MAX;
+        r = INT64_MAX;
       } else {
         return false;
       }
@@ -5138,9 +5140,10 @@ class VhdlUhdmBuilder::Impl {
 
   // Whether `v` is a value of the predefined integer type `mark` names.
   static bool evalTypeHolds(const std::string& mark, int64_t v) {
-    if (mark == "integer") return v >= INT32_MIN && v <= INT32_MAX;
-    if (mark == "natural") return v >= 0 && v <= INT32_MAX;
-    if (mark == "positive") return v >= 1 && v <= INT32_MAX;
+    // VHDL-2019 INTEGER: 64 bits (`v` is an int64_t, so any value fits).
+    if (mark == "integer") return true;
+    if (mark == "natural") return v >= 0;
+    if (mark == "positive") return v >= 1;
     if (mark == "boolean") return v == 0 || v == 1;
     return false;
   }
@@ -5303,9 +5306,12 @@ class VhdlUhdmBuilder::Impl {
     int64_t l = 0;
     int64_t r = -1;
     bool down = false;
+    // Saturating: with 64-bit INTEGER bounds `r - l + 1` can overflow.
     int64_t length() const {
-      const int64_t n = down ? l - r + 1 : r - l + 1;
-      return n < 0 ? 0 : n;
+      const Wide n =
+          down ? Wide(l) - Wide(r) + Wide(1) : Wide(r) - Wide(l) + Wide(1);
+      if (n < Wide(0)) return 0;
+      return n > Wide(INT64_MAX) ? INT64_MAX : static_cast<int64_t>(n);
     }
   };
 
@@ -5680,9 +5686,9 @@ class VhdlUhdmBuilder::Impl {
         any_cast<const integer_typespec*>(ts)) {
       const VectorOfrange* rs = rangesOf(ts);
       int64_t l, r;
-      p = vInt(INT32_MIN);
-      p.lo = INT32_MIN;
-      p.hi = INT32_MAX;
+      p = vInt(INT64_MIN);
+      p.lo = INT64_MIN;
+      p.hi = INT64_MAX;
       if (rs && !rs->empty()) {
         if (!rangeBounds(ts, l, r)) return false;
         p.lo = std::min(l, r);
@@ -5714,7 +5720,7 @@ class VhdlUhdmBuilder::Impl {
           idxLeft = iname == "natural" ? 0 : 1;
         } else if (iname == "integer" && rangesOf(idx) == nullptr) {
           hasIdx = true;
-          idxLeft = INT32_MIN;
+          idxLeft = INT64_MIN;
         }
       }
       std::vector<VRange> dims;
@@ -7396,7 +7402,7 @@ class VhdlUhdmBuilder::Impl {
       if (id == "to_integer" && n == 1) {
         Wide v = 0;
         if (!isNumeric(a[0]) || !bitsToInt(a[0], a[0].num == 2, v) ||
-            v > INT32_MAX || v < INT32_MIN)
+            v > INT64_MAX || v < INT64_MIN)
           return false;
         out = vInt(static_cast<int64_t>(v));
         return true;
