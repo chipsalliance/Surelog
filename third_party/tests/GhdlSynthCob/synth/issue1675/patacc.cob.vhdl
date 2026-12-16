@@ -12,11 +12,12 @@ entity patacc is
     clk : std_logic;
     rst : std_logic;
     res : out std_logic_vector(15 downto 0);
+    bo : out bus_rec_out_t;
     acc : out unsigned(15 downto 0));
 end patacc;
 
 architecture behav of patacc is
-  signal bo : bus_rec_out_t;
+  -- moved to the port clause
   -- moved to the port clause
 begin
   inst: entity work.patgen

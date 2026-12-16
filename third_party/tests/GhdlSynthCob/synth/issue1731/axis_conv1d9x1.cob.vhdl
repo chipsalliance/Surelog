@@ -24,7 +24,14 @@ entity axis_conv1d9x1 is
     m_axis_rdy   : in  std_logic;
     m_axis_strb  : out std_logic_vector(3 downto 0);
     m_axis_last  : out std_logic;
+    r : out std_logic;
+    e : out std_logic;
+    f : out std_logic;
+    wr : out std_logic;
+    rd : out std_logic;
     valid : out std_logic;
+    d : out std_logic_vector(31 downto 0);
+    q : out std_logic_vector(31 downto 0);
     acca : out signed(31 downto 0);
     accb : out signed(31 downto 0);
     acca_n : out signed(31 downto 0);
@@ -37,8 +44,8 @@ architecture arch of axis_conv1d9x1 is
 
   constant data_width : integer := 32;
 
-  signal r, e, f, wr, rd : std_logic;
-  signal d, q : std_logic_vector(31 downto 0);
+  -- moved to the port clause
+  -- moved to the port clause
 
   -- moved to the port clause
   -- moved to the port clause

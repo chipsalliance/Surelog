@@ -37,6 +37,8 @@ entity UART_TX is
         DIN         : in  std_logic_vector(7 downto 0); -- input data to be transmitted over UART
         DIN_VLD     : in  std_logic; -- when DIN_VLD = 1, input data (DIN) are valid
         DIN_RDY     : out std_logic;
+    tx_clk_en : out std_logic;
+    tx_clk_div_clr : out std_logic;
     tx_bit_count : out unsigned(2 downto 0);
     tx_bit_count_en : out std_logic;
     tx_ready : out std_logic;
@@ -48,8 +50,8 @@ end entity;
 
 architecture RTL of UART_TX is
 
-    signal tx_clk_en       : std_logic;
-    signal tx_clk_div_clr  : std_logic;
+    -- moved to the port clause
+    -- moved to the port clause
     signal tx_data         : std_logic_vector(7 downto 0);
     -- moved to the port clause
     -- moved to the port clause

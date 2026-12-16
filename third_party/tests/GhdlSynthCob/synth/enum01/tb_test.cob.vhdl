@@ -8,6 +8,14 @@ use work.test_pkg.all;
 
 entity tb_test is
   port (
+    x : in number_t;
+    y : in number_t;
+    eq : out boolean;
+    neq : out boolean;
+    lt : out boolean;
+    lte : out boolean;
+    gt : out boolean;
+    gte : out boolean;
     result : out std_logic_vector(1 to 6));
 end entity;
 
@@ -15,8 +23,8 @@ architecture a of tb_test is
 	type reference_arr_t is array(number_t, number_t) of std_logic_vector(1 to 6);
 	signal reference_arr : reference_arr_t;
 
-	signal x, y : number_t;
-	signal eq, neq, lt, lte, gt, gte : boolean;
+	-- moved to the port clause
+	-- moved to the port clause
 	-- moved to the port clause
 begin
 	reference_arr(ONE,   ONE)   <= "100101";
