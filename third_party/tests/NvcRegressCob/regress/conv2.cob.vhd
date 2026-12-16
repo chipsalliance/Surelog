@@ -32,6 +32,8 @@ end package conv2_cob_pkg;
 use work.conv2_cob_pkg.all;
 entity conv2 is
   port (
+    y : out bit;
+    z : out integer := 0;
     r : in t);
 end entity;
 
@@ -39,8 +41,8 @@ architecture test of conv2 is
     -- moved to package conv2_cob_pkg
 
     signal x : real;
-    signal y : bit;
-    signal z : integer := 0;
+    -- moved to the port clause
+    -- moved to the port clause
     signal p : real;
     signal q : real := 0.0;
     -- moved to the port clause

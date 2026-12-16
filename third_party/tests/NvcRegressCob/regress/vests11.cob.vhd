@@ -113,6 +113,7 @@ end package body vests11_cob_pkg;
 use work.vests11_cob_pkg.all;
 ENTITY vests11 IS
   port (
+    S1 : out array_rec_2cons_state;
     S3 : in array_rec_2cons_state := C66);
 END vests11;
 
@@ -179,7 +180,7 @@ ARCHITECTURE c03s02b01x01p19n01i00485arch OF vests11 IS
   end component;
   for T1 : c03s02b01x01p19n01i00485ent_a1 use entity work.c03s02b01x01p19n01i00485ent_a(c03s02b01x01p19n01i00485ent_a);
 
-  signal S1 : array_rec_2cons_state;
+  -- moved to the port clause
   signal S2 : array_rec_2cons_state;
   -- moved to the port clause
 BEGIN

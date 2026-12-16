@@ -2,14 +2,22 @@
 -- each variable of a one-shot process of the top architecture is copied,
 -- when the process ends, onto an out port <var>_result, so that a netlist
 -- keeps the computation.  Do not edit.
+-- The declarations a port type needs moved to package alias2_cob_pkg.
+package alias2_cob_pkg is
+  type int_array is array (integer range <>) of integer;
+end package alias2_cob_pkg;
+
+use work.alias2_cob_pkg.all;
 entity alias2 is
   port (
+    x_result : out int_array(7 downto 4);
     dummy_result : out integer;
+    x_result2 : out int_array(4 to 7);
     dummy_result2 : out integer);
 end entity;
 
 architecture test of alias2 is
-    type int_array is array (integer range <>) of integer;
+    -- moved to package alias2_cob_pkg
 
     function print(x : int_array) return integer is
         alias y : int_array(1 to x'length) is x;
@@ -36,7 +44,7 @@ begin
         variable dummy : integer;
     begin
         dummy := print(x);
-        dummy_result <= dummy; -- (wait; removed) 
+        x_result <= x; dummy_result <= dummy; -- (wait; removed) 
     end process;
 
     process (all) is
@@ -45,7 +53,7 @@ begin
     begin
         -- (wait for removed) 
         dummy := print(x);
-        dummy_result2 <= dummy; -- (wait; removed) 
+        x_result2 <= x; dummy_result2 <= dummy; -- (wait; removed) 
     end process;
     
 end architecture;

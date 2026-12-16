@@ -2,6 +2,9 @@
 -- the signals of the top architecture are ports of the entity, so that
 -- the design is controllable (in) and observable (out).  Do not edit.
 package conv11_cob_pkg is
+  type t_int is record
+        x, y : integer;
+    end record;
   type t_real is record
         x, y : real;
     end record;
@@ -10,13 +13,12 @@ end package conv11_cob_pkg;
 use work.conv11_cob_pkg.all;
 entity conv11 is
   port (
+    si : out t_int := (0, 0);
     sr : in t_real := (0.0, 0.0));
 end entity;
 
 architecture test of conv11 is
-    type t_int is record
-        x, y : integer;
-    end record;
+    -- moved to package conv11_cob_pkg
 
     -- moved to package conv11_cob_pkg
 
@@ -26,7 +28,7 @@ architecture test of conv11 is
         return (integer(r.x), integer(r.y));
     end function;
 
-    signal si : t_int := (0, 0);
+    -- moved to the port clause
     -- moved to the port clause
 begin
 

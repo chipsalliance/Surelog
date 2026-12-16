@@ -4,9 +4,20 @@
 -- keeps the computation.  Do not edit.
 -- nvc-gated: GHDL does not take this case, so nvc (not GHDL) analyzed,
 -- elaborated and ran this variant to its end; no tool synthesized it.
+-- The declarations a port type needs moved to package alias5_cob_pkg.
+package alias5_cob_pkg is
+  type footype is ( tr01, tr10, tr0z, trz1, tr1z, trz0,
+                                  tr0x, trx1, tr1x, trx0, trxz, trzx);
+  type bartype01   is array (footype range tr01 to tr10)
+         of time;
+  type yahtype01   is array (natural range <>) of bartype01;
+end package alias5_cob_pkg;
+
+use work.alias5_cob_pkg.all;
 entity alias5 is
   port (
-    data_result : out bit_vector(3 downto 0));
+    data_result : out bit_vector(3 downto 0);
+    yah_result : out yahtype01(5 downto 2));
 end entity;
 
 architecture test of alias5 is
@@ -14,14 +25,12 @@ architecture test of alias5 is
 
     subtype bit_vector4 is bit_vector(3 downto 0);
 
-    type footype is ( tr01, tr10, tr0z, trz1, tr1z, trz0,
-                                  tr0x, trx1, tr1x, trx0, trxz, trzx);
+    -- moved to package alias5_cob_pkg
 
 
-    type bartype01   is array (footype range tr01 to tr10)
-         of time;
+    -- moved to package alias5_cob_pkg
 
-    type yahtype01   is array (natural range <>) of bartype01;
+    -- moved to package alias5_cob_pkg
 
     procedure bufpath (
             constant  tpd : in    yahtype01
@@ -50,7 +59,7 @@ begin
         data := X"1";
         yah := (others => (others => 1 ns ) );
         vitalmux4(data, yah);
-        data_result <= data; -- (wait; removed) 
+        data_result <= data; yah_result <= yah; -- (wait; removed) 
     end process;
 
 end architecture;
