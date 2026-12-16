@@ -4,6 +4,7 @@
 -- keeps the computation.  Do not edit.
 -- nvc-gated: GHDL does not take this case, so nvc (not GHDL) analyzed,
 -- elaborated and ran this variant to its end; no tool synthesized it.
+-- The declarations a port type needs moved to package demo_tb_cob_pkg.
 
 
 library ieee;
@@ -11,15 +12,28 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
 --HDLRegression:TB
+package demo_tb_cob_pkg is
+  type t_unsigned_vector is array (natural range <>) of unsigned;
+  type t_unsigned_array is array (natural range <>) of t_unsigned_vector;
+end package demo_tb_cob_pkg;
+
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+--HDLRegression:TB
+use work.demo_tb_cob_pkg.all;
 entity demo_tb is
   port (
-    v_unsigned_result : out unsigned(3 downto 0));
+    v_unsigned_result : out unsigned(3 downto 0);
+    C_UNSIGNED_VECTOR_result : out t_unsigned_vector(0 to 1)(3 downto 0);
+    C_UNSIGNED_ARRAY_result : out t_unsigned_array(0 to 1)(0 to 1)(3 downto 0));
 end entity;
 
 architecture tb of demo_tb is
 
-  type t_unsigned_vector is array (natural range <>) of unsigned;
-  type t_unsigned_array is array (natural range <>) of t_unsigned_vector;
+  -- moved to package demo_tb_cob_pkg
+  -- moved to package demo_tb_cob_pkg
 
   procedure test_procedure_1(
     constant value     : in unsigned;
@@ -57,7 +71,7 @@ begin
 
     report "END TB";
     std.env.stop;
-    v_unsigned_result <= v_unsigned; -- (wait; removed) 
+    v_unsigned_result <= v_unsigned; C_UNSIGNED_VECTOR_result <= C_UNSIGNED_VECTOR; C_UNSIGNED_ARRAY_result <= C_UNSIGNED_ARRAY; -- (wait; removed) 
   end process p_main;
 
 end architecture tb;
