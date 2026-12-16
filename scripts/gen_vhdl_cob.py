@@ -189,10 +189,21 @@ def opener(toks, i):
   """Is toks[i] a keyword that opens a construct closed by `end`?"""
   t = toks[i].text
   prev = toks[i - 1].text if i > 0 else ''
-  if toks[i].kind != 'id' or prev == 'end':
+  if toks[i].kind != 'id' or prev == 'end' or \
+      (prev == 'postponed' and i > 1 and toks[i - 2].text == 'end'):
     return False
   nxt = toks[i + 1].text if i + 1 < len(toks) else ''
-  if t in ('process', 'block', 'generate', 'record', 'units', 'loop'):
+  if t == 'generate':
+    # the `generate` of an `elsif` / `else` alternative of an if-generate
+    # (VHDL-2008) opens nothing: the `end generate` closes the whole
+    k = i - 1
+    while k >= 0 and toks[k].text not in (';', 'begin', 'generate', 'is',
+                                          'then', '=>', 'end'):
+      if toks[k].text in ('elsif', 'else'):
+        return False
+      k -= 1
+    return True
+  if t in ('process', 'block', 'record', 'units', 'loop'):
     return True
   if t == 'protected':
     return True
@@ -473,7 +484,8 @@ def signal_decls(toks, start, end):
     if toks[j].text == '(':  # a subprogram's parameter list
       j = match_paren(toks, j) + 1
       continue
-    if toks[j].text == 'signal' and toks[j - 1].text != '<<':  # not <<signal
+    if toks[j].text == 'signal' and toks[j - 1].text not in ('<<', ':'):
+      # not <<signal, nor the entity class of an attribute specification
       semi = skip_to(toks, j, (';',), stop=())
       colon = skip_to(toks, j, (':',))
       if colon is None or semi is None:
@@ -884,10 +896,13 @@ def refs(toks, a, b):
 
 
 def hoist(toks, sig, items, generics, arch_uses, why=None,
-          predefined=frozenset()):
+          predefined=frozenset(), generic_consts=None):
   """The declarations to move into a package so that the signal's subtype and
   initial value can be written in the port clause, or None when they cannot
-  all move (the reason in why[0] when `why` is a list)."""
+  all move (the reason in why[0] when `why` is a list).  A generic a moved
+  declaration reads moves as a constant of its default value when it is in
+  `generic_consts` ({name: Item of kind 'generic'}): the top's generics
+  keep their defaults."""
   def fail(reason):
     if why is not None:
       why.append(reason)
@@ -910,7 +925,17 @@ def hoist(toks, sig, items, generics, arch_uses, why=None,
     seen.add((n, in_pkg))
     if n in generics:
       if in_pkg:
-        return fail('type reads a generic')
+        it = (generic_consts or {}).get(n)
+        if it is None:
+          return fail('type reads a generic')
+        if it not in moved:
+          moved.append(it)
+          # a generic's subtype and default name only std names and other
+          # generics: it is written first in the package
+          for x in sorted(it.reads, reverse=True):
+            if x in by_name:
+              return fail('type reads a generic')
+            need.append((x, True))
       continue
     its = by_name.get(n)
     if its is None:
@@ -933,7 +958,10 @@ def hoist(toks, sig, items, generics, arch_uses, why=None,
       if it not in moved:
         moved.append(it)
         r = refs(toks, it.first + 1, it.last) - it.names
-        if it.kind in SUBPROGRAMS:
+        if it.kind in SUBPROGRAMS or (it.kind == 'type' and any(
+            toks[k].text == 'record' for k in range(it.first, it.last))):
+          # its parameters and locals, or a record's element names, are
+          # declarations, not references
           r -= subprogram_locals(toks, it.first, it.last)
         need.extend((x, True) for x in sorted(r, reverse=True))
   subs = [it for it in moved if it.kind in SUBPROGRAMS]
@@ -957,6 +985,42 @@ def hoist(toks, sig, items, generics, arch_uses, why=None,
       if specs and specs != len(bodies):
         return fail('subprogram declarations and bodies do not pair')
   return moved
+
+
+GenericConst = collections.namedtuple('GenericConst',
+                                      'kind names first last movable text '
+                                      'reads')
+
+
+def top_generic_consts(src, toks, generic):
+  """{generic: GenericConst} of the top's constant generics with a default:
+  `constant N : integer := 8;`, to declare in the generated package."""
+  out = {}
+  if generic is None:
+    return out
+  for pos, (a, b) in enumerate(split_depth0(toks, generic[0] + 2,
+                                            generic[1])):
+    k = a + 1 if toks[a].text == 'constant' else a
+    colon = skip_to(toks, k, (':',), stop=())
+    init = skip_to(toks, k, (':=',), stop=())
+    if colon is None or init is None or not colon < init < b:
+      continue
+    st = colon + 1 + (toks[colon + 1].text == 'in')
+    if toks[st].text in ('type', 'function', 'procedure', 'package') or \
+        any(t.kind != 'id' and t.text != ',' for t in toks[k:colon]):
+      continue
+    subtype = src[toks[st].start:toks[init - 1].end]
+    default = src[toks[init + 1].start:toks[b - 1].end]
+    reads = refs(toks, st, b)
+    for n in range(k, colon):
+      if toks[n].kind != 'id':
+        continue
+      name = src[toks[n].start:toks[n].end]
+      out[toks[n].text] = GenericConst(
+          'generic', {toks[n].text}, -100000 + pos, -100000 + pos, True,
+          f'constant {name} : {subtype} := {default};  -- the generic\'s '
+          'default', reads - {toks[n].text})
+  return out
 
 
 def subprogram_is(toks, it):
@@ -1066,7 +1130,8 @@ def context_start(toks, e):
   return start
 
 
-def variant(src, top, why=None, other_units=None, other_procs=None):
+def variant(src, top, why=None, other_units=None, other_procs=None,
+            last_arch=False):
   """(new source, {signal: mode}) or raise Unsure / return None when the
   case has nothing to expose.  `why`, a Counter, collects the reason each
   signal is left internal.  `other_units` are the port modes of the units
@@ -1079,14 +1144,20 @@ def variant(src, top, why=None, other_units=None, other_procs=None):
     raise Unsure('top entity not found')
   e = ents[top]
   generic, port, edecl, eend = entity_parts(toks, e)
-  if any(opener(toks, j) for j in range(edecl, eend)):
-    raise Unsure('entity has a nested construct')
   archs = architectures(toks, top)
   if not archs:
     raise Unsure('no architecture in the same file')
-  if len(archs) > 1:
+  # with `last_arch` (no other file of the case has an architecture of the
+  # top), the top binds the LAST one of the file, the most recently analyzed
+  # (GHDL and Surelog alike); the others stay and must not name a signal
+  # that becomes a port
+  if len(archs) > 1 and not last_arch:
     raise Unsure('several architectures')
   dstart, begin, aend = arch_parts(toks, archs[-1])
+  other_arch_ids = set()
+  for a in archs[:-1]:
+    other_arch_ids |= {t.text for t in toks[a:find_end(toks, a + 1)]
+                       if t.kind == 'id'}
   # A case that needs simulation time runs under -synth (variant_line):
   # the processes it drops neither drive nor read, so what only a stimulus
   # drives is controllable.  What it keeps must not need time itself.
@@ -1099,10 +1170,15 @@ def variant(src, top, why=None, other_units=None, other_procs=None):
   if not sigs:
     return None, 'nosignal'
   _, arch_uses = declared_names(toks, dstart, begin)
-  ebegin = skip_to(toks, edecl, ('begin',), stop=())
-  ebegin = eend if ebegin is None or ebegin > eend else ebegin
+  # the entity's statement part, past the bodies of its declarations
+  ebegin = edecl
+  while ebegin < eend and toks[ebegin].text != 'begin':
+    if opener(toks, ebegin):
+      ebegin = find_end(toks, ebegin + 1)
+    ebegin += 1
   items = decl_items(toks, edecl, ebegin) + decl_items(toks, dstart, begin)
   generics = set(port_modes(toks, generic)) if generic is not None else set()
+  generic_consts = top_generic_consts(src, toks, generic)
   # Surelog does not take a port whose subtype names a generic TYPE or reads
   # another port (`std_logic_vector(d'range)`): those signals stay inside
   blocked = set(port_modes(toks, port)) if port is not None else set()
@@ -1116,6 +1192,46 @@ def variant(src, top, why=None, other_units=None, other_procs=None):
       of = skip_to(toks, it.first, ('of',))
       if of is not None and of < it.last:
         attributed.add(toks[of + 1].text)
+        colon = skip_to(toks, of, (':',))
+        if colon is not None and colon < it.last:
+          attributed |= {toks[k].text for k in range(of + 1, colon)
+                         if toks[k].kind == 'id'}
+  # `attribute a of s : signal is V;` can follow s to the entity when V
+  # reads only standard names and a's declaration can move to the package
+  # (or is not the architecture's)
+  local = {}
+  for it in items:  # declarations, not attribute specifications
+    if not (it.kind == 'attribute' and toks[it.first + 2].text == 'of'):
+      for n in it.names:
+        local.setdefault(n, it)
+  sig_specs = {}
+  all_sig_names = {n for sg in signal_decls(toks, dstart, begin)
+                   for n in sg.names}
+  for it in decl_items(toks, dstart, begin):
+    of = skip_to(toks, it.first, ('of',))
+    if it.kind != 'attribute' or of is None or of > it.last:
+      continue
+    colon = skip_to(toks, of, (':',))
+    is_ = skip_to(toks, of, ('is',))
+    if colon is None or is_ is None or not colon < is_ < it.last:
+      continue
+    names = {toks[k].text for k in range(of + 1, colon)
+             if toks[k].kind == 'id'}
+    adecl = local.get(toks[it.first + 1].text)
+    if adecl is not None and adecl.first < eend:
+      adecl = None  # the entity's own: visible there already
+    ok = toks[colon + 1].text == 'signal' and colon + 2 == is_ and \
+        not refs(toks, is_ + 1, it.last) - STD_NAMES - {'true', 'false'} and \
+        (adecl is None and not arch_uses or adecl is not None and
+         adecl.kind == 'attribute' and
+         not refs(toks, adecl.first + 2, adecl.last) - STD_NAMES -
+         adecl.names)
+    if names & {'others', 'all'} and toks[colon + 1].text == 'signal':
+      # it names every signal not named before: a port moves out of it
+      for n in all_sig_names:
+        sig_specs.setdefault(n, []).append((it, names, False))
+    for n in names:
+      sig_specs.setdefault(n, []).append((it, names, adecl if ok else False))
   # every type of the file, packages included (`local_pkg.memory`)
   file_types = list(items)
   for j in range(len(toks) - 2):
@@ -1167,7 +1283,7 @@ def variant(src, top, why=None, other_units=None, other_procs=None):
       continue
     reason = []
     need = hoist(toks, s, items, generics | blocked, arch_uses, reason,
-                 predefined)
+                 predefined, generic_consts)
     if need is None:
       why['hoist: ' + reason[0]] += len(s.names)
       continue
@@ -1178,8 +1294,31 @@ def variant(src, top, why=None, other_units=None, other_procs=None):
       if it not in moved:
         moved.append(it)
     for n in s.names:
-      if modes.get(n):
+      if modes.get(n) and n in other_arch_ids:
+        why['named in another architecture'] += 1
+      elif modes.get(n) and (n in attributed or n in sig_specs) and (
+          n not in sig_specs or any(
+          a is False for _, _, a in sig_specs[n])):
+        # an attribute specification of a port belongs to the entity
+        why['attribute specification'] += 1
+      elif modes.get(n):
         exposed[n] = modes[n]
+  # a specification moves only with every signal it names
+  changed = True
+  while changed:
+    changed = False
+    for n in list(exposed):
+      if any(names - set(exposed) for _, names, _ in sig_specs.get(n, ())):
+        del exposed[n]
+        why['attribute specification'] += 1
+        changed = True
+  specs = []
+  for n in exposed:
+    for it, _, adecl in sig_specs.get(n, ()):
+      if it not in specs:
+        specs.append(it)
+      if adecl is not None and adecl not in moved:
+        moved.append(adecl)
   if not exposed:
     return None, 'nothing'
 
@@ -1225,6 +1364,8 @@ def variant(src, top, why=None, other_units=None, other_procs=None):
     pkg = f'{top}_cob_pkg'
     moved.sort(key=lambda it: it.first)
     for it in moved:
+      if it.kind == 'generic':
+        continue
       edits.append((toks[it.first].start, toks[it.last].end,
                      f'-- moved to package {pkg}'))
     ctx = context_start(toks, e)
@@ -1233,6 +1374,9 @@ def variant(src, top, why=None, other_units=None, other_procs=None):
     has_decl = {n for it in moved if it.kind in SUBPROGRAMS and
                 subprogram_is(toks, it) is None for n in it.names}
     for it in moved:
+      if it.kind == 'generic':
+        spec.append('  ' + it.text)
+        continue
       is_ = subprogram_is(toks, it) if it.kind in SUBPROGRAMS else None
       if is_ is None:
         spec.append('  ' + text(it.first, it.last))
@@ -1254,6 +1398,12 @@ def variant(src, top, why=None, other_units=None, other_procs=None):
       edits.append((toks[e].start, toks[e].start, use))
   elif extra:
     edits.append((toks[e].start, toks[e].start, extra))
+  for it in sorted(specs, key=lambda it: it.first):
+    edits.append((toks[it.first].start, toks[it.last].end,
+                   '-- moved to the entity'))
+    # at the end of the entity's declarative part, after what it declares
+    edits.append((toks[ebegin].start, toks[ebegin].start,
+                  '  ' + text(it.first, it.last) + '\n'))
   if port is not None:
     last = toks[port[1] - 1].end
     edits.append((last, last, ';\n    ' + ';\n    '.join(decls)))
@@ -1491,6 +1641,186 @@ def check_variant(src, toks, top, drop=frozenset(), reinit=False):
                'initial value first\n-- thing (the process runs once): '
                'synthesis then sees no latch.\n')
   return header + out, {n: 'out' for n in ports}
+
+
+# ------------------------------------------------------------ result cases
+#
+# A port-less case with no signal and no check often still computes: a
+# one-shot process (it ends with its only `wait;`) runs loops, calls and
+# assignments on its variables, and a synthesized netlist keeps nothing of
+# it.  The result variant makes the computation observable: the process
+# becomes `process (all)` without its final `wait;`, exactly as in the
+# self-check variant, and copies each of its variables of a standard scalar
+# or constrained vector type, just before that `wait;`, onto an out port
+# <var>_result of the same subtype.  Only a process that reads and writes
+# no signal is changed: `process (all)` then runs it once, at time 0, as
+# the `wait;` did.
+
+RESULT_TYPES = {'integer', 'natural', 'positive', 'boolean', 'bit',
+                'character'}
+RESULT_VECTORS = {'bit_vector'}
+IEEE_RESULT_TYPES = {'std_logic_1164': ({'std_logic', 'std_ulogic'},
+                                        {'std_logic_vector',
+                                         'std_ulogic_vector'}),
+                     'numeric_std': (set(), {'unsigned', 'signed'}),
+                     'numeric_bit': (set(), {'unsigned', 'signed'})}
+RESULT_CONSTRAINT = {'(', ')', 'to', 'downto', 'range', '-', '+'}
+
+
+def result_variant(src, toks, top, reinit=False):
+  """(new source, {port: 'out'}) of the result variant, or None.  With
+  `reinit`, as in check_variant."""
+  ents = entities(toks)
+  if top not in ents:
+    return None
+  e = ents[top]
+  generic, port, edecl, eend = entity_parts(toks, e)
+  if port is not None:
+    return None
+  archs = architectures(toks, top)
+  if len(archs) != 1:
+    return None
+  dstart, begin, aend = arch_parts(toks, archs[0])
+  # the types visible at the entity: std.standard and what its context
+  # clause makes visible (not the use clauses of the architecture)
+  scalars, vectors = set(RESULT_TYPES), set(RESULT_VECTORS)
+  ctx = {t.text for t in toks[context_start(toks, e):e]}
+  for pkg, (sc, vec) in IEEE_RESULT_TYPES.items():
+    if pkg in ctx:
+      scalars |= sc
+      vectors |= vec
+  if 'numeric_std' in ctx and 'numeric_bit' in ctx:
+    vectors -= {'unsigned', 'signed'}
+  ids = {t.text for t in toks if t.kind == 'id'}
+  # a type mark the file declares again (a local `bit_vector`) is not the
+  # standard one
+  redeclared = {toks[k + 1].text for k in range(len(toks) - 1)
+                if toks[k].text in ('type', 'subtype')}
+  scalars -= redeclared
+  vectors -= redeclared
+  # a procedure that waits cannot be called from a process with a
+  # sensitivity list
+  waiting = set()
+  for k in range(1, len(toks) - 1):
+    if toks[k].text == 'procedure' and opener(toks, k):
+      pe = find_end(toks, k + 1)
+      if any(toks[x].text == 'wait' for x in range(k, pe)):
+        waiting.add(toks[k + 1].text)
+  sig_names = {n for sg in signal_decls(toks, dstart, begin) for n in sg.names}
+  sig_names |= waiting
+  edits, ports = [], []
+  j = begin + 1
+  while j < aend:
+    if not (toks[j].text == 'process' and opener(toks, j)):
+      if opener(toks, j):
+        j = find_end(toks, j + 1)
+      j += 1
+      continue
+    pend = find_end(toks, j + 1)
+    k = j + 1
+    if toks[k].text == '(':
+      j = pend + 1
+      continue
+    if toks[k].text == 'is':
+      k += 1
+    pbegin = None
+    while k < pend:
+      if toks[k].text == 'begin':
+        pbegin = k
+        break
+      if opener(toks, k):
+        k = find_end(toks, k + 1)
+      k += 1
+    waits = [x for x in range(j, pend) if toks[x].text == 'wait']
+    # a top-level `wait for T;` is invisible to a process that touches no
+    # signal and not `now` (as in check_variant; the test below excludes
+    # signals and `now` for every process changed here)
+    delay = None
+    if len(waits) == 2 and pbegin is not None and \
+        toks[waits[0] + 1].text == 'for' and \
+        toks[waits[0] - 1].text in (';', 'begin'):
+      semi = skip_to(toks, waits[0], (';',), stop=())
+      if semi is not None and not {t.text for t in toks[waits[0]:semi]} & \
+          {'on', 'until'} and statement_depth0(toks, pbegin, pend, waits[0]):
+        delay = (waits[0], semi)
+        waits = waits[1:]
+    if pbegin is None or waits != [pend - 2] or \
+        toks[pend - 1].text != ';' or \
+        toks[pend - 3].text not in (';', 'begin') or \
+        any(toks[x].text in sig_names or toks[x].text in ('now', 'postponed')
+            for x in range(j, pend)):
+      j = pend + 1
+      continue
+    mine = []
+    k = j + 1
+    while k < pbegin:
+      if opener(toks, k):
+        k = find_end(toks, k + 1) + 1
+        continue
+      if toks[k].text != 'variable' or toks[k - 1].text == 'shared':
+        k += 1
+        continue
+      semi = skip_to(toks, k, (';',), stop=())
+      colon = skip_to(toks, k, (':',))
+      if semi is None or colon is None or colon > semi:
+        return None
+      init = skip_to(toks, k, (':=',))
+      tend = init if init is not None and init < semi else semi
+      mark = toks[colon + 1].text
+      rest = toks[colon + 2:tend]
+      ok = (mark in scalars and all(
+          t.kind == 'num' or t.text in RESULT_CONSTRAINT for t in rest)) or \
+          (mark in vectors and rest and rest[0].text == '(' and all(
+              t.kind == 'num' or t.text in RESULT_CONSTRAINT for t in rest))
+      if mark in scalars and rest and rest[0].text != 'range':
+        ok = False
+      if ok:
+        subtype = src[toks[colon + 1].start:toks[tend - 1].end]
+        for n in range(k + 1, colon):
+          if toks[n].kind != 'id' or toks[n].text.startswith('\\'):
+            continue
+          name = src[toks[n].start:toks[n].end]
+          pn = f'{name}_result'
+          i = 1
+          while pn.lower() in ids or pn.lower() in {p.lower() for p, _ in
+                                                    ports}:
+            i += 1
+            pn = f'{name}_result{i}'
+          mine.append((pn, name))
+          ports.append((pn, subtype))
+      k = semi + 1
+    if mine:
+      edits.append((toks[j].end, ' (all)'))
+      if reinit:
+        edits.append((toks[pbegin].end,
+                      variable_reinit(src, toks, j, pbegin)))
+      edits.append((toks[pend - 2].start, ' '.join(
+          f'{pn} <= {n};' for pn, n in mine) + ' -- (wait; removed) ',
+          toks[pend - 1].end))
+      if delay is not None:
+        edits.append((toks[delay[0]].start, '-- (wait for removed) ',
+                      toks[delay[1]].end))
+    j = pend + 1
+  if not ports:
+    return None
+  decls = [f'{pn} : out {st}' for pn, st in ports]
+  at = toks[generic[1] + 1].end if generic is not None else toks[e + 2].end
+  edits.append((at, '\n  port (\n    ' + ';\n    '.join(decls) + ');'))
+  out = src
+  for ed in sorted(edits, key=lambda x: x[0], reverse=True):
+    a, text = ed[0], ed[1]
+    b = ed[2] if len(ed) > 2 else a
+    out = out[:a] + text + out[b:]
+  header = ('-- Generated by scripts/gen_vhdl_cob.py from the upstream file of '
+            'the same name:\n-- each variable of a one-shot process of the '
+            'top architecture is copied,\n-- when the process ends, onto an '
+            'out port <var>_result, so that a netlist\n-- keeps the '
+            'computation.  Do not edit.\n')
+  if reinit:
+    header += ('-- Each variable of such a process is also assigned its '
+               'initial value first\n-- thing (the process runs once): '
+               'synthesis then sees no latch.\n')
+  return header + out, {pn: 'out' for pn, _ in ports}
 
 
 # ------------------------------------------------- users of package-only cases
@@ -1921,7 +2251,8 @@ class Ghdl:
   def run(self, workdir, std, *args):
     try:
       r = subprocess.run([self.exe] + list(args[:1]) +
-                         [f'--std={std}', '-frelaxed',
+                         [f'--std={std.split()[0]}', '-frelaxed'] +
+                         std.split()[1:] + [
                           f'--workdir={workdir}', '-P.'] + list(args[1:]),
                          capture_output=True, cwd=workdir, timeout=300)
     except subprocess.TimeoutExpired:
@@ -1934,7 +2265,10 @@ class Ghdl:
     libraries, analyzed as needed (in as many passes as their order
     takes) but not required."""
     files = [f if isinstance(f, tuple) else (f, 'work') for f in files]
-    for std in ('08', '19', '93c'):
+    # a case on the Synopsys packages (std_logic_arith, ...) needs
+    # -fsynopsys, which GHDL then needs for every later step too: it travels
+    # in the `std` string
+    for std in ('08', '19', '93c', '08 -fsynopsys', '93c -fsynopsys'):
       for f in os.listdir(workdir):
         if f.endswith('.cf'):
           os.remove(os.path.join(workdir, f))
@@ -1954,17 +2288,22 @@ class Ghdl:
         return std
     return None
 
-  def check_values(self, workdir, std, entity):
+  def check_values(self, workdir, std, entity, strict=False):
     """{port: bool} of the check ports after a GHDL simulation at time 0,
-    or None when it does not run."""
+    or None when it does not run -- with `strict`, also when it ends in an
+    error (a bound check failure, ...): --assert-level=none silences only
+    assertions, and the VCD is written up to the failure."""
     if not self.run(workdir, std, '-e', entity):
       return None
     try:
-      subprocess.run([self.exe, '-r', f'--std={std}', '-frelaxed',
+      r = subprocess.run([self.exe, '-r', f'--std={std.split()[0]}', '-frelaxed']
+                     + std.split()[1:] + [
                       f'--workdir={workdir}', entity, '--vcd=checks.vcd',
                       '--stop-time=1ns', '--assert-level=none'],
                      capture_output=True, cwd=workdir, timeout=60)
     except subprocess.TimeoutExpired:
+      return None
+    if strict and r.returncode != 0:
       return None
     path = os.path.join(workdir, 'checks.vcd')
     if not os.path.isfile(path):
@@ -2157,7 +2496,9 @@ def top_configured(case_dir, files, instantiated, found):
 
 def rewrite_args(args, src_dir, dst_dir, top_file, new_top):
   """The case's command line, run from dst_dir, on the originals in src_dir
-  except the top file."""
+  except the top file (or the files new_top, a dict, maps)."""
+  if not isinstance(new_top, dict):
+    new_top = {top_file: new_top}
   out = []
 
   def rel(path):
@@ -2171,8 +2512,8 @@ def rewrite_args(args, src_dir, dst_dir, top_file, new_top):
       out += [a, args[i + 1]]
       i += 2
       continue
-    if a == top_file:
-      out.append(new_top)
+    if a in new_top:
+      out.append(new_top[a])
     elif a.startswith('+incdir+'):
       out.append('+incdir+' + '+'.join(rel(x) for x in a[8:].split('+')))
     elif a.startswith('-I') and len(a) > 2:
@@ -2222,6 +2563,73 @@ def case_procs(case_dir, files, top_file):
   return merge_formals(*maps)
 
 
+# An architecture in another file than its entity (`reg4` in one file, its
+# `struct` architecture in the next) is rewritten as one source: the two
+# files are joined around a marker naming the second, the variant is made
+# from the joined text, and it is split back into one variant per file.
+# Every edit stays on its own side: the port clause and the package go with
+# the entity, the signal declarations and processes with the architecture.
+SPLIT = '\n-- gen_vhdl_cob: the next file is {}\n'
+SPLIT_RE = re.compile(r'\n-- gen_vhdl_cob: the next file is (\S+)\n')
+SPLIT_HEADER = ('-- Generated by scripts/gen_vhdl_cob.py from the upstream '
+                'file of the same name:\n-- the signals of the top '
+                'architecture are ports of its entity, written\n-- in {}.  '
+                'Do not edit.\n')
+
+
+def arch_file_of(case_dir, files, top_file, top):
+  """(file, joined source) when the top's only architecture is in another
+  file of the case, else None."""
+  found = []
+  for f in files:
+    p = os.path.join(case_dir, f)
+    if not os.path.isfile(p):
+      continue
+    try:
+      n = len(architectures(tokenize(open(p, encoding='latin-1').read()),
+                            top))
+    except (Unsure, IndexError, ValueError):
+      return None
+    found += [f] * n
+  if len(found) != 1 or found[0] == top_file or \
+      files.count(found[0]) != 1 or files.count(top_file) != 1:
+    return None
+  a = open(os.path.join(case_dir, top_file), encoding='latin-1').read()
+  b = open(os.path.join(case_dir, found[0]), encoding='latin-1').read()
+  if SPLIT_RE.search(a) or SPLIT_RE.search(b):
+    return None
+  return found[0], a + SPLIT.format(found[0]) + b
+
+
+def arch_elsewhere(case_dir, files, top_file, top):
+  """Does a file of the case other than top_file (or top_file twice) hold
+  an architecture of the top?"""
+  if files.count(top_file) != 1:
+    return True
+  for f in files:
+    p = os.path.join(case_dir, f)
+    if f == top_file or not os.path.isfile(p):
+      continue
+    try:
+      if architectures(tokenize(open(p, encoding='latin-1').read()), top):
+        return True
+    except (Unsure, IndexError, ValueError):
+      return True
+  return False
+
+
+def variant_files(top_file, new):
+  """[(case file, its variant)]: a joined variant is split back."""
+  m = SPLIT_RE.search(new)
+  if m is None:
+    return [(top_file, new)]
+  name = os.path.basename(top_file)
+  stem, ext = os.path.splitext(name)
+  return [(top_file, new[:m.start()] + '\n'),
+          (m.group(1), SPLIT_HEADER.format(f'{stem}.cob{ext}') +
+           new[m.end():])]
+
+
 def top_has_ports(src, top):
   """Does the top entity already have ports (the case is synthesizable as it
   is)?"""
@@ -2261,24 +2669,23 @@ def variant_line(args, case_dir, dst_root, cwd, top_file, new, write,
                  top=None):
   """The command line of a variant, written next to its case's copy.  A
   variant whose top needs simulation time runs under -synth."""
-  stem, ext = os.path.splitext(os.path.basename(top_file))
-  new_name = f'{stem}.cob{ext}'
   dst_dir = os.path.join(dst_root, cwd)
-  rel_top_dir = os.path.dirname(top_file)
-  new_args = rewrite_args(args, case_dir, dst_dir, top_file,
-                          os.path.join(rel_top_dir, new_name)
-                          if rel_top_dir else new_name)
+  names = {}
+  for f, text in variant_files(top_file, new):
+    stem, ext = os.path.splitext(os.path.basename(f))
+    names[f] = os.path.join(os.path.dirname(f), f'{stem}.cob{ext}')
+    if write:
+      os.makedirs(os.path.join(dst_dir, os.path.dirname(f)), exist_ok=True)
+      with open(os.path.join(dst_dir, names[f]), 'w',
+                encoding='latin-1') as out:
+        out.write(text)
+  new_args = rewrite_args(args, case_dir, dst_dir, top_file, names)
   # the log is named after the variant
   li = new_args.index('-l')
-  new_args[li + 1] = new_name + '.log'
+  new_args[li + 1] = os.path.basename(names[top_file]) + '.log'
   if top is not None and '-synth' not in new_args and needs_synth(new, top):
     new_args.insert(new_args.index('-parse') + 1
                     if '-parse' in new_args else 0, '-synth')
-  if write:
-    os.makedirs(os.path.join(dst_dir, rel_top_dir), exist_ok=True)
-    with open(os.path.join(dst_dir, rel_top_dir, new_name), 'w',
-              encoding='latin-1') as f:
-      f.write(new)
   return ' '.join(shlex.quote(a) for a in new_args)
 
 
@@ -2302,9 +2709,10 @@ def checked_variant(case_dir, files, top_file, new, top, exposed, ghdl,
     std = ghdl.originals(work, local)
     if std is None:
       return kept if analyze_only else f'{what}: ghdl rejects the case'
-    with open(os.path.join(work, os.path.basename(top_file)), 'w',
-              encoding='latin-1') as out:
-      out.write(new)
+    for f, text in variant_files(top_file, new):
+      with open(os.path.join(work, os.path.basename(f)), 'w',
+                encoding='latin-1') as out:
+        out.write(text)
     for f in os.listdir(work):
       if f.endswith('.cf'):
         os.remove(os.path.join(work, f))
@@ -2316,7 +2724,11 @@ def checked_variant(case_dir, files, top_file, new, top, exposed, ghdl,
       return f'{what}: ghdl does not synthesize it'
     if not simulate:
       return ('variant', top_file, new, exposed, what, top)
-    values = ghdl.check_values(work, std, top)
+    values = ghdl.check_values(work, std, top, strict=simulate == 'run')
+    if simulate == 'run':  # it must run to its end; its values are not checks
+      if values is None:
+        return f'{what}: ghdl does not simulate it'
+      return ('variant', top_file, new, exposed, what, top)
     if values is None or set(values) != set(exposed):
       return f'{what}: ghdl does not simulate it'
     false = frozenset(n for n, v in values.items() if not v)
@@ -2337,6 +2749,24 @@ def self_check_job(case_dir, files, top_file, src, top, ghdl, scratch):
   again = self_check_job_(case_dir, files, top_file, src, top, ghdl, scratch,
                           True)
   return again if not isinstance(again, str) else res
+
+
+def result_job(case_dir, files, top_file, src, top, ghdl, scratch):
+  """The result variant of a case, checked as a self-check is (GHDL
+  analyzes, synthesizes and runs it), or a reason; one GHDL does not
+  synthesize is tried again with its variables reinitialized."""
+  res = None
+  for reinit in (False, True):
+    new = result_variant(src, tokenize(src), top, reinit)
+    if new is None:
+      return res or 'result: none'
+    again = checked_variant(case_dir, files, top_file, new[0], top, new[1],
+                            ghdl, scratch, 'result', simulate='run')
+    if not isinstance(again, str) or \
+        again != 'result: ghdl does not synthesize it':
+      return again
+    res = res or again
+  return res
 
 
 def self_check_job_(case_dir, files, top_file, src, top, ghdl, scratch,
@@ -2407,10 +2837,17 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
       continue
     src = open(os.path.join(case_dir, top_file), encoding='latin-1').read()
     why = collections.Counter()
+    others = case_files(args)
+    joined = arch_file_of(case_dir, others, top_file, top)
+    if joined is not None:
+      others = [f for f in others if f != joined[0]]
+      src = joined[1]
     try:
       new, exposed = variant(src, top, why,
-                             case_units(case_dir, case_files(args), top_file),
-                             case_procs(case_dir, case_files(args), top_file))
+                             case_units(case_dir, others, top_file),
+                             case_procs(case_dir, others, top_file),
+                             joined is None and not arch_elsewhere(
+                                 case_dir, others, top_file, top))
     except Unsure as e:
       new, exposed = None, 'unsure: ' + str(e)
       if verbose:
@@ -2439,6 +2876,16 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
       if chk is not None:
         users.append((len(lines), args, cwd, pool.submit(
             self_check_job, case_dir, case_files(args), top_file, src, top,
+            ghdl, scratch)))
+        lines.append(None)
+        continue
+      try:
+        res = result_variant(src, tokenize(src), top)
+      except (Unsure, IndexError, ValueError, KeyError):
+        res = None
+      if res is not None:
+        users.append((len(lines), args, cwd, pool.submit(
+            result_job, case_dir, case_files(args), top_file, src, top,
             ghdl, scratch)))
         lines.append(None)
         continue
@@ -2474,7 +2921,7 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
                                 write, vtop)
       continue
     if isinstance(res, str) and res.startswith(('configured', 'self-check',
-                                                'classic')):
+                                                'classic', 'result')):
       stats[res] += 1
       if verbose:
         print(f'{suite}/{cwd}/{args[args.index("-l") + 1]}: {res}')

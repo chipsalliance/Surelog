@@ -51,6 +51,28 @@ use			PoC.components.all;
 use			PoC.uart.all;
 
 
+package uart_bclk_cob_pkg is
+  constant CLOCK_FREQ : FREQ := 100 MHz;  -- the generic's default
+  constant BAUDRATE : BAUD := 115200 Bd;  -- the generic's default
+  constant UART_OVERSAMPLING_RATE		: POSITIVE					:= 8;
+  constant TIME_UNIT_INTERVAL				: TIME							:= 1 sec / (to_real(BAUDRATE, 1 Bd) * real(UART_OVERSAMPLING_RATE));
+  constant BAUDRATE_COUNTER_MAX			: POSITIVE					:= TimingToCycles(TIME_UNIT_INTERVAL, CLOCK_FREQ);
+  constant BAUDRATE_COUNTER_BITS		: POSITIVE					:= log2ceilnz(BAUDRATE_COUNTER_MAX + 1);
+end package uart_bclk_cob_pkg;
+
+library	IEEE;
+use			IEEE.std_logic_1164.all;
+use			IEEE.numeric_std.all;
+
+library PoC;
+use			PoC.utils.all;
+use			PoC.strings.all;
+use			PoC.physical.all;
+use			PoC.components.all;
+use			PoC.uart.all;
+
+
+use work.uart_bclk_cob_pkg.all;
 entity uart_bclk is
 	generic (
 		CLOCK_FREQ		: FREQ			:= 100 MHz;
@@ -61,6 +83,7 @@ entity uart_bclk is
 		rst				: in	std_logic;
 		bclk			: out	std_logic;
 		bclk_x8		: out	std_logic;
+    x8_cnt : out unsigned(BAUDRATE_COUNTER_BITS - 1 downto 0) := (others => '0');
     x1_cnt : out unsigned(2 downto 0) := (others => '0');
     x8_cnt_done : out std_logic;
     x1_cnt_done : out std_logic;
@@ -71,13 +94,13 @@ end entity;
 
 
 architecture rtl of uart_bclk is
-	constant UART_OVERSAMPLING_RATE		: POSITIVE					:= 8;
-	constant TIME_UNIT_INTERVAL				: TIME							:= 1 sec / (to_real(BAUDRATE, 1 Bd) * real(UART_OVERSAMPLING_RATE));
-	constant BAUDRATE_COUNTER_MAX			: POSITIVE					:= TimingToCycles(TIME_UNIT_INTERVAL, CLOCK_FREQ);
-	constant BAUDRATE_COUNTER_BITS		: POSITIVE					:= log2ceilnz(BAUDRATE_COUNTER_MAX + 1);
+	-- moved to package uart_bclk_cob_pkg
+	-- moved to package uart_bclk_cob_pkg
+	-- moved to package uart_bclk_cob_pkg
+	-- moved to package uart_bclk_cob_pkg
 
   -- registers
-  signal x8_cnt : unsigned(BAUDRATE_COUNTER_BITS - 1 downto 0)	:= (others => '0');
+  -- moved to the port clause
   -- moved to the port clause
 
   -- control signals

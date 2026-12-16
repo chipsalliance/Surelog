@@ -5,6 +5,14 @@ library ieee;
 use ieee.std_logic_1164.all;
 
 package record_bug4_cob_pkg is
+  constant NEL1 : natural := 3;  -- the generic's default
+  constant NEL2 : natural := 4;  -- the generic's default
+  type array_type is array (0 to NEL1-1) of std_logic_vector(7 downto 0);
+  type record_type is record
+    x   : std_logic_vector(7 downto 0);
+    a   : array_type;
+end record;
+  type record_array_type is array (0 to NEL2 - 1) of record_type;
   type state_type is (STATE0, STATE1, STATE2);
 end package record_bug4_cob_pkg;
 
@@ -20,7 +28,10 @@ entity record_bug4 is
         clk_i       : in  std_logic;
         rst_i       : in  std_logic;
         test_o      : out std_logic_vector(7 downto 0);
-    state : out state_type
+    state : out state_type;
+    i : out integer range record_array_type'range;
+    j : out integer range array_type'range;
+    v : out record_array_type
     );
 end;
 
@@ -28,21 +39,18 @@ architecture arch of record_bug4 is
 
 constant ZERO       : std_logic_vector(7 downto 0) := (others => '0');
 
-type array_type is array (0 to NEL1-1) of std_logic_vector(7 downto 0);
+-- moved to package record_bug4_cob_pkg
 
-type record_type is record
-    x   : std_logic_vector(7 downto 0);
-    a   : array_type;
-end record;
+-- moved to package record_bug4_cob_pkg
 
-type record_array_type is array (0 to NEL2 - 1) of record_type;   
+-- moved to package record_bug4_cob_pkg   
 
 -- moved to package record_bug4_cob_pkg
 
 -- moved to the port clause
-signal i        : integer range record_array_type'range;
-signal j        : integer range array_type'range;
-signal v        : record_array_type;
+-- moved to the port clause
+-- moved to the port clause
+-- moved to the port clause
 
 begin
 

@@ -12,6 +12,19 @@ USE IEEE.NUMERIC_STD.ALL;
 -----------------------------------------------------------------------------------
 -- * Entity
 -----------------------------------------------------------------------------------
+package sr_synchronizer_cob_pkg is
+  constant G_STAGES : natural := 2;  -- the generic's default
+  type shift_regsiter_t is array (G_STAGES-1 downto 0) of std_logic;
+end package sr_synchronizer_cob_pkg;
+
+LIBRARY IEEE;
+USE IEEE.STD_LOGIC_1164.ALL;
+USE IEEE.NUMERIC_STD.ALL;
+
+-----------------------------------------------------------------------------------
+-- * Entity
+-----------------------------------------------------------------------------------
+use work.sr_synchronizer_cob_pkg.all;
 ENTITY sr_synchronizer IS
   GENERIC (
     G_INIT       : std_logic := '0';   -- Reset value
@@ -24,6 +37,7 @@ ENTITY sr_synchronizer IS
      X_I         : in   std_logic;
      X_SYNC_O    : out  std_logic;
     r_rst_cnt : out natural range 0 to G_STAGES;
+    r_x_sync_o : out shift_regsiter_t;
     s_x_i : out std_logic
   );
 END sr_synchronizer;
@@ -35,13 +49,13 @@ ARCHITECTURE synthetizable OF sr_synchronizer IS
   -----------------------------------------------------------------------------------
   -- * Types
   -----------------------------------------------------------------------------------
-  type shift_regsiter_t is array (G_STAGES-1 downto 0) of std_logic;
+  -- moved to package sr_synchronizer_cob_pkg
 
   -----------------------------------------------------------------------------------
   -- * Signals
   -----------------------------------------------------------------------------------
   -- moved to the port clause  -- To reset the shift-register stages
-  signal r_x_sync_o   : shift_regsiter_t;             -- Shift register
+  -- moved to the port clause             -- Shift register
   -- moved to the port clause
 
 -----------------------------------------------------------------------------------

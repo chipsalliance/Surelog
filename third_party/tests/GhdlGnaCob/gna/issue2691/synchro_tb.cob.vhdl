@@ -30,6 +30,27 @@ library osvvm;
 
 ----------------------------------------------------------------------------------------------------
 
+package synchro_tb_cob_pkg is
+  constant g_DWIDTH : positive := 32;  -- the generic's default
+  subtype data_t is std_logic_vector(g_DWIDTH - 1 downto 0);
+  constant c_INIT_VALUE : data_t := (others => '1');
+end package synchro_tb_cob_pkg;
+
+library ieee;
+  use ieee.std_logic_1164.all;
+  use ieee.numeric_std.all;
+
+library colibri;
+
+library vunit_lib;
+  context vunit_lib.vunit_context;
+
+library osvvm;
+  context osvvm.osvvmcontext;
+
+----------------------------------------------------------------------------------------------------
+
+use work.synchro_tb_cob_pkg.all;
 entity synchro_tb is
   generic (
     g_CLK_PERIOD : time     := 10 ns;
@@ -38,23 +59,25 @@ entity synchro_tb is
     RUNNER_CFG   : string
   );
   port (
-    reset_i : in std_logic := '0');
+    reset_i : in std_logic := '0';
+    data_i : in data_t := not c_INIT_VALUE;
+    data_o : out data_t);
 end entity synchro_tb;
 
 ----------------------------------------------------------------------------------------------------
 
 architecture behavioural of synchro_tb is
 
-  subtype data_t is std_logic_vector(g_DWIDTH - 1 downto 0);
+  -- moved to package synchro_tb_cob_pkg
 
   -- UUT generics
-  constant c_INIT_VALUE : data_t := (others => '1');
+  -- moved to package synchro_tb_cob_pkg
 
   -- UUT signals
   signal clk_i   : std_logic := '1';
   -- moved to the port clause
-  signal data_i  : data_t    := not c_INIT_VALUE;
-  signal data_o  : data_t;
+  -- moved to the port clause
+  -- moved to the port clause
 
 begin
 

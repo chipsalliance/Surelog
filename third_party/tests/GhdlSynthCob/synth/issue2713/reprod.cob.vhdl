@@ -5,6 +5,42 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
+package reprod_cob_pkg is
+  constant ncpu : integer range 1 to 16 := 1;  -- the generic's default
+  constant ncnt : integer range 1 to 32 := 4;  -- the generic's default
+  constant cnt_width : integer range 1 to 64 := 32;  -- the generic's default
+  constant reg_width : integer range 1 to 128 := 32;  -- the generic's default
+  constant cmax_width : integer range 1 to 64 := 16;
+  type counter_array is array (0 to ncnt-1) of std_logic_vector( cnt_width-1 downto 0);
+  type cmax_array is array (0 to ncnt-1) of std_logic_vector( cmax_width-1 downto 0);
+  type conf_array is array (0 to ncnt-1) of std_logic_vector( reg_width-1 downto 0);
+  type cpu_type is record
+    conf  : conf_array; 
+    count :counter_array; 
+    ml  : conf_array; 
+    ts  : conf_array; 
+    ov  : std_logic_vector(reg_width-1 downto 0); 
+    cmax  : cmax_array; 
+    icmax : cmax_array; 
+  end record;
+  type cpu_array is array( 0 to ncpu-1) of cpu_type;
+  type reg_bank is record
+    cpu : cpu_array;   
+  end record;
+  type ce_type is record 
+    count : std_logic_vector (ncnt-1 downto 0); 
+  end record;
+  type ev_array is array( 0 to ncpu-1) of ce_type;
+  type ev_bank is record
+    cpu_ev : ev_array;
+  end record;
+end package reprod_cob_pkg;
+
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+use work.reprod_cob_pkg.all;
 entity reprod is
   generic (
     abits : integer := 16;
@@ -26,6 +62,8 @@ entity reprod is
     enable  : in  std_logic_vector (dbits/8-1 downto 0);
     write   : in  std_logic_vector (dbits/8-1 downto 0);
     read    : in  std_logic_vector (dbits/8-1 downto 0);
+    rb : out reg_bank;
+    le : out ev_bank;
     la : out std_logic_vector (abits-1 downto 0);
     la2 : out std_logic_vector (abits-1 downto 0)
     );
@@ -33,7 +71,7 @@ end;
 
 architecture rtl of reprod is
 
-  constant cmax_width : integer range 1 to 64 := 16; 
+  -- moved to package reprod_cob_pkg 
   constant n_type : integer := 4; 
 
   type reg_type is record
@@ -41,31 +79,17 @@ architecture rtl of reprod is
     do  : std_logic_vector(127 downto 0); 
   end record;
 
-  type counter_array is array (0 to ncnt-1) of std_logic_vector( cnt_width-1 downto 0);
-  type cmax_array is array (0 to ncnt-1) of std_logic_vector( cmax_width-1 downto 0);
-  type conf_array is array (0 to ncnt-1) of std_logic_vector( reg_width-1 downto 0);
-  type cpu_type is record
-    conf  : conf_array; 
-    count :counter_array; 
-    ml  : conf_array; 
-    ts  : conf_array; 
-    ov  : std_logic_vector(reg_width-1 downto 0); 
-    cmax  : cmax_array; 
-    icmax : cmax_array; 
-  end record;
+  -- moved to package reprod_cob_pkg
+  -- moved to package reprod_cob_pkg
+  -- moved to package reprod_cob_pkg
+  -- moved to package reprod_cob_pkg
 
-  type cpu_array is array( 0 to ncpu-1) of cpu_type;
-  type reg_bank is record
-    cpu : cpu_array;   
-  end record;
+  -- moved to package reprod_cob_pkg
+  -- moved to package reprod_cob_pkg
 
-  type ce_type is record 
-    count : std_logic_vector (ncnt-1 downto 0); 
-  end record;
-  type ev_array is array( 0 to ncpu-1) of ce_type;
-  type ev_bank is record
-    cpu_ev : ev_array;
-  end record;
+  -- moved to package reprod_cob_pkg
+  -- moved to package reprod_cob_pkg
+  -- moved to package reprod_cob_pkg
 
   constant cnt_pad0 : std_logic_vector(reg_width-cnt_width-1 downto 0) := (others => '0');
   constant cmax_pad0 : std_logic_vector(reg_width-cmax_width-1 downto 0) := (others => '0');
@@ -204,8 +228,8 @@ architecture rtl of reprod is
     return ret;
   end;
 
-  signal rb : reg_bank; 
-  signal le : ev_bank; 
+  -- moved to the port clause 
+  -- moved to the port clause 
   -- moved to the port clause 
 
 begin

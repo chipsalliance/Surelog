@@ -14,6 +14,17 @@ use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
 use IEEE.MATH_REAL.ALL;
 
+package uart_clk_div_cob_pkg is
+  constant DIV_MAX_VAL : integer := 16;  -- the generic's default
+  constant CLK_DIV_WIDTH  : integer := integer(ceil(log2(real(DIV_MAX_VAL))));
+end package uart_clk_div_cob_pkg;
+
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+use IEEE.MATH_REAL.ALL;
+
+use work.uart_clk_div_cob_pkg.all;
 entity UART_CLK_DIV is
     Generic (
         DIV_MAX_VAL  : integer := 16;
@@ -26,15 +37,16 @@ entity UART_CLK_DIV is
         CLEAR    : in  std_logic; -- clock divider counter clear
         ENABLE   : in  std_logic; -- clock divider counter enable
         DIV_MARK : out std_logic;
+    clk_div_cnt : out unsigned(CLK_DIV_WIDTH-1 downto 0);
     clk_div_cnt_mark : out std_logic  -- output divider mark (divided clock enable)
     );
 end entity;
 
 architecture RTL of UART_CLK_DIV is
 
-    constant CLK_DIV_WIDTH  : integer := integer(ceil(log2(real(DIV_MAX_VAL))));
+    -- moved to package uart_clk_div_cob_pkg
 
-    signal clk_div_cnt      : unsigned(CLK_DIV_WIDTH-1 downto 0);
+    -- moved to the port clause
     -- moved to the port clause
 
 begin

@@ -4,28 +4,40 @@
 library ieee;
 use ieee.std_logic_1164.all;
 
+package arr05_cob_pkg is
+  type pipe_el is record
+    val : std_logic_vector(7 downto 0);
+    odd : std_logic;
+  end record;
+  type pipe_arr is array (0 to 4) of pipe_el;
+  type pipe_type is record
+    p : pipe_arr;
+  end record;
+end package arr05_cob_pkg;
+
+library ieee;
+use ieee.std_logic_1164.all;
+
+use work.arr05_cob_pkg.all;
 entity arr05 is
   port (clk : in std_logic;
         val : std_logic_vector(7 downto 0);
         res : out std_logic_vector(7 downto 0);
         par : out std_logic;
+    mem : out pipe_type;
+    n_mem : out pipe_type;
     tick : out std_logic := '0');
 end arr05;
 
 architecture behav of arr05 is
-  type pipe_el is record
-    val : std_logic_vector(7 downto 0);
-    odd : std_logic;
-  end record;
+  -- moved to package arr05_cob_pkg
 
-  type pipe_arr is array (0 to 4) of pipe_el;
+  -- moved to package arr05_cob_pkg
 
-  type pipe_type is record
-    p : pipe_arr;
-  end record;
+  -- moved to package arr05_cob_pkg
 
-  signal mem : pipe_type;
-  signal n_mem : pipe_type;
+  -- moved to the port clause
+  -- moved to the port clause
   -- moved to the port clause
 begin
   process(clk)

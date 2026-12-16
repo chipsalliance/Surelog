@@ -40,6 +40,21 @@ use ieee.numeric_std.all;
 use work.int_arr.all;
 use work.slv_arr.all;
 
+package window_splitter_1d_tb_cob_pkg is
+  constant WINDOW_SIZE : integer := 3;  -- the generic's default
+  constant WINDOW_STRIDE : integer := 1;  -- the generic's default
+  constant IN_SIZE : integer := 6;  -- the generic's default
+  constant WINDOW_COUNT : integer := 1 + (IN_SIZE - WINDOW_SIZE)/WINDOW_STRIDE;
+end package window_splitter_1d_tb_cob_pkg;
+
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+use work.int_arr.all;
+use work.slv_arr.all;
+
+use work.window_splitter_1d_tb_cob_pkg.all;
 entity window_splitter_1D_tb is
 	generic (
 		WINDOW_SIZE 	: integer := 3;
@@ -48,9 +63,10 @@ entity window_splitter_1D_tb is
 		BIT_WIDTH : positive := 16
 	);
   port (
-    s_in : in slv_array_t(0 to IN_SIZE-1)(BIT_WIDTH-1 downto 0) := (others => (others => '1')));
+    s_in : in slv_array_t(0 to IN_SIZE-1)(BIT_WIDTH-1 downto 0) := (others => (others => '1'));
+    s_windows : out slv_array_t(0 to WINDOW_COUNT*WINDOW_SIZE-1)(BIT_WIDTH-1 downto 0) := (others => (others => '0')));
 
-	constant WINDOW_COUNT : integer := 1 + (IN_SIZE - WINDOW_SIZE)/WINDOW_STRIDE;
+	-- moved to package window_splitter_1d_tb_cob_pkg
 
 	--function rand return integer is
 	--begin assert false report "VHPIDIRECT rand" severity failure; end;
@@ -60,7 +76,7 @@ end entity;
 
 architecture behav of window_splitter_1D_tb is
 	-- moved to the port clause
-	signal s_windows : slv_array_t(0 to WINDOW_COUNT*WINDOW_SIZE-1)(BIT_WIDTH-1 downto 0) := (others => (others => '0'));
+	-- moved to the port clause
 begin
 	s : entity work.window_splitter_1D
 		generic map (	

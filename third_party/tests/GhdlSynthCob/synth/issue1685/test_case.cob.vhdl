@@ -4,6 +4,15 @@
 library ieee;
 use ieee.std_logic_1164.all;
 
+package test_case_cob_pkg is
+  constant data_width_c : integer := 4;  -- the generic's default
+  subtype word_t is std_ulogic_vector(data_width_c-1 downto 0);
+end package test_case_cob_pkg;
+
+library ieee;
+use ieee.std_logic_1164.all;
+
+use work.test_case_cob_pkg.all;
 entity test_case is
   generic(
     stable_count_c : natural := 0;
@@ -13,14 +22,16 @@ entity test_case is
     clock_i    : in std_ulogic;
     data_i     : in std_ulogic_vector(data_width_c-1 downto 0);
     data_o    : out std_ulogic_vector(data_width_c-1 downto 0);
-    cycles_to_go_s : out natural range 0 to stable_count_c
+    cycles_to_go_s : out natural range 0 to stable_count_c;
+    stable_d : out word_t;
+    last_val : out word_t
     );
 end test_case;
 
 architecture rtl of test_case is
-  subtype word_t is std_ulogic_vector(data_width_c-1 downto 0);
+  -- moved to package test_case_cob_pkg
   -- moved to the port clause
-  signal stable_d, last_val : word_t;
+  -- moved to the port clause
 begin
   clock: process (clock_i)
   begin

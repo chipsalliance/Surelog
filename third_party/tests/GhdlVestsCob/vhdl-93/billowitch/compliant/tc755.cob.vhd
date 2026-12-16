@@ -32,9 +32,68 @@
 -- ---------------------------------------------------------------------
 
 package c01s01b01x01p05n02i00755ent_cob_pkg is
+  constant zero : integer := 0;  -- the generic's default
+  constant one : integer := 1;  -- the generic's default
+  constant three : integer := 3;  -- the generic's default
+  constant seven : integer := 7;  -- the generic's default
+  constant fifteen : integer := 15;  -- the generic's default
+  subtype hi_to_low_range is integer range zero to seven;
   type severity_level_vector is array (natural range <>) of severity_level;
   type natural_vector is array (natural range <>) of natural;
   type positive_vector is array (natural range <>) of positive;
+  subtype severity_level_vector_st is  severity_level_vector(zero to fifteen);
+  subtype natural_vector_st is  natural_vector(zero to fifteen);
+  subtype positive_vector_st is  positive_vector(zero to fifteen);
+  type boolean_cons_vector is array (fifteen downto zero) of boolean;
+  type severity_level_cons_vector is array (fifteen downto zero) of severity_level;
+  type integer_cons_vector is array (fifteen downto zero) of integer;
+  type real_cons_vector is array (fifteen downto zero) of real;
+  type time_cons_vector is array (fifteen downto zero) of time;
+  type natural_cons_vector is array (fifteen downto zero) of natural;
+  type positive_cons_vector is array (fifteen downto zero) of positive;
+  type boolean_cons_vectorofvector is array (zero to fifteen) of boolean_cons_vector;
+  type severity_level_cons_vectorofvector is array (zero to fifteen) of severity_level_cons_vector;
+  type integer_cons_vectorofvector is array (zero to fifteen) of integer_cons_vector ;
+  type real_cons_vectorofvector is array (zero to fifteen) of real_cons_vector;
+  type time_cons_vectorofvector is array (zero to fifteen) of time_cons_vector;
+  type natural_cons_vectorofvector is array (zero to fifteen) of natural_cons_vector;
+  type positive_cons_vectorofvector is array (zero to fifteen) of positive_cons_vector;
+  type record_std_package is record
+                               a: boolean;
+                               b: bit;
+                               c:character;
+                               d:severity_level;
+                               e:integer;
+                               f:real;
+                               g:time;
+                               h:natural;
+                               i:positive;
+                               j:string(one to seven);
+                               k:bit_vector(zero to three);
+                             end record;
+  type record_cons_array is record
+                              a:boolean_cons_vector;
+                              b:severity_level_cons_vector;
+                              c:integer_cons_vector;
+                              d:real_cons_vector;
+                              e:time_cons_vector;
+                              f:natural_cons_vector;
+                              g:positive_cons_vector;
+                            end record;
+  type record_cons_arrayofarray is record
+                                     a:boolean_cons_vectorofvector;
+                                     b:severity_level_cons_vectorofvector;
+                                     c:integer_cons_vectorofvector;
+                                     d:real_cons_vectorofvector;
+                                     e:time_cons_vectorofvector;
+                                     f:natural_cons_vectorofvector;
+                                     g:positive_cons_vectorofvector;
+                                   end record;
+  subtype severity_level_vector_range is severity_level_vector(hi_to_low_range);
+  subtype natural_vector_range is natural_vector(hi_to_low_range);
+  subtype positive_vector_range is positive_vector(hi_to_low_range);
+  type array_rec_std is array (integer range <>) of record_std_package;
+  type array_rec_cons is array (integer range <>) of record_cons_array;
   type current is range -2147483647 to +2147483647
     units
       nA;
@@ -51,6 +110,8 @@ package c01s01b01x01p05n02i00755ent_cob_pkg is
       KOhm  = 1000 Ohm;
     end units;
   type resistance_vector is array (natural range <>) of resistance;
+  type byte is array(zero to seven) of bit;
+  subtype word is bit_vector(zero to fifteen);
 end package c01s01b01x01p05n02i00755ent_cob_pkg;
 
 use work.c01s01b01x01p05n02i00755ent_cob_pkg.all;
@@ -83,12 +144,32 @@ ENTITY c01s01b01x01p05n02i00755ent IS
     S2 : in severity_level_vector(zero to fifteen);
     S6 : in natural_vector(zero to fifteen);
     S7 : in positive_vector(zero to fifteen);
+    S8 : in boolean_cons_vector;
+    S9 : in severity_level_cons_vector;
+    S10 : in integer_cons_vector;
+    S11 : in real_cons_vector;
+    S12 : in time_cons_vector;
+    S13 : in natural_cons_vector;
+    S14 : in positive_cons_vector;
+    S22 : in record_std_package;
+    S23 : in record_cons_array;
+    S24 : in record_cons_arrayofarray;
+    S26 : in severity_level_vector_st;
+    S30 : in natural_vector_st;
+    S31 : in positive_vector_st;
+    S36 : in byte;
+    S37 : in word;
     S38 : in current_vector(zero to three);
-    S39 : in resistance_vector(zero to three));
+    S39 : in resistance_vector(zero to three);
+    S42 : in severity_level_vector_range;
+    S46 : in natural_vector_range;
+    S47 : in positive_vector_range;
+    S48 : in array_rec_std(zero to seven);
+    S49 : in array_rec_cons(zero to seven));
 END c01s01b01x01p05n02i00755ent;
 
 ARCHITECTURE c01s01b01x01p05n02i00755arch OF c01s01b01x01p05n02i00755ent IS
-  subtype hi_to_low_range is integer range zero to seven;
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
   type boolean_vector is array (natural range <>) of boolean;
   -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
   type integer_vector is array (natural range <>) of integer;
@@ -98,41 +179,29 @@ ARCHITECTURE c01s01b01x01p05n02i00755arch OF c01s01b01x01p05n02i00755ent IS
   -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
 
   subtype boolean_vector_st is boolean_vector(zero to fifteen);
-  subtype severity_level_vector_st is  severity_level_vector(zero to fifteen);
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
   subtype integer_vector_st is  integer_vector(zero to fifteen);
   subtype real_vector_st is  real_vector(zero to fifteen);
   subtype time_vector_st is  time_vector(zero to fifteen);
-  subtype natural_vector_st is  natural_vector(zero to fifteen);
-  subtype positive_vector_st is  positive_vector(zero to fifteen);
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
 
-  type boolean_cons_vector is array (fifteen downto zero) of boolean;
-  type severity_level_cons_vector is array (fifteen downto zero) of severity_level;
-  type integer_cons_vector is array (fifteen downto zero) of integer;
-  type real_cons_vector is array (fifteen downto zero) of real;
-  type time_cons_vector is array (fifteen downto zero) of time;
-  type natural_cons_vector is array (fifteen downto zero) of natural;
-  type positive_cons_vector is array (fifteen downto zero) of positive;
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
   
-  type boolean_cons_vectorofvector is array (zero to fifteen) of boolean_cons_vector;
-  type severity_level_cons_vectorofvector is array (zero to fifteen) of severity_level_cons_vector;
-  type integer_cons_vectorofvector is array (zero to fifteen) of integer_cons_vector ;
-  type real_cons_vectorofvector is array (zero to fifteen) of real_cons_vector;
-  type time_cons_vectorofvector is array (zero to fifteen) of time_cons_vector;
-  type natural_cons_vectorofvector is array (zero to fifteen) of natural_cons_vector;
-  type positive_cons_vectorofvector is array (zero to fifteen) of positive_cons_vector; 
-  type record_std_package is record
-                               a: boolean;
-                               b: bit;
-                               c:character;
-                               d:severity_level;
-                               e:integer;
-                               f:real;
-                               g:time;
-                               h:natural;
-                               i:positive;
-                               j:string(one to seven);
-                               k:bit_vector(zero to three);
-                             end record;
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg 
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
   
   type record_array_st is record
                             a:boolean_vector_st;
@@ -144,25 +213,9 @@ ARCHITECTURE c01s01b01x01p05n02i00755arch OF c01s01b01x01p05n02i00755ent IS
                             g:positive_vector_st;
                           end record;
 
-  type record_cons_array is record
-                              a:boolean_cons_vector;
-                              b:severity_level_cons_vector;
-                              c:integer_cons_vector;
-                              d:real_cons_vector;
-                              e:time_cons_vector;
-                              f:natural_cons_vector;
-                              g:positive_cons_vector;
-                            end record;
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
   
-  type record_cons_arrayofarray is record
-                                     a:boolean_cons_vectorofvector;
-                                     b:severity_level_cons_vectorofvector;
-                                     c:integer_cons_vectorofvector;
-                                     d:real_cons_vectorofvector;
-                                     e:time_cons_vectorofvector;
-                                     f:natural_cons_vectorofvector;
-                                     g:positive_cons_vectorofvector;
-                                   end record;
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
   
   type record_array_new is record
                              a:boolean_vector(zero to fifteen);
@@ -183,15 +236,15 @@ ARCHITECTURE c01s01b01x01p05n02i00755arch OF c01s01b01x01p05n02i00755ent IS
                             end record;
   
   subtype boolean_vector_range is boolean_vector(hi_to_low_range);
-  subtype severity_level_vector_range is severity_level_vector(hi_to_low_range);
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
   subtype integer_vector_range is integer_vector(hi_to_low_range);
   subtype real_vector_range is real_vector(hi_to_low_range);
   subtype time_vector_range is time_vector(hi_to_low_range);
-  subtype natural_vector_range is natural_vector(hi_to_low_range);
-  subtype positive_vector_range is positive_vector(hi_to_low_range);
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
   
-  type array_rec_std is array (integer range <>) of record_std_package;
-  type array_rec_cons is array (integer range <>) of record_cons_array;
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
   type array_rec_rec is array (integer range <>) of record_of_records;
   
   subtype array_rec_std_st is array_rec_std (hi_to_low_range);
@@ -217,9 +270,9 @@ ARCHITECTURE c01s01b01x01p05n02i00755arch OF c01s01b01x01p05n02i00755ent IS
   
   subtype resistance_vector_range is resistance_vector(hi_to_low_range);
   
-  type byte is array(zero to seven) of bit;
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg
   
-  subtype word is bit_vector(zero to fifteen);                                 --constrained array
+  -- moved to package c01s01b01x01p05n02i00755ent_cob_pkg                                 --constrained array
   
   constant size :integer := seven;
   
@@ -295,13 +348,13 @@ ARCHITECTURE c01s01b01x01p05n02i00755arch OF c01s01b01x01p05n02i00755ent IS
   signal S5    : time_vector (zero to fifteen);
   -- moved to the port clause
   -- moved to the port clause
-  signal S8    : boolean_cons_vector;
-  signal S9    : severity_level_cons_vector ;
-  signal S10    : integer_cons_vector;
-  signal S11    : real_cons_vector;
-  signal S12    : time_cons_vector ;
-  signal S13    : natural_cons_vector ;
-  signal S14    : positive_cons_vector ;
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
   signal S15    : boolean_cons_vectorofvector;
   signal S16    : severity_level_cons_vectorofvector;
   signal S17    : integer_cons_vectorofvector;
@@ -309,34 +362,34 @@ ARCHITECTURE c01s01b01x01p05n02i00755arch OF c01s01b01x01p05n02i00755ent IS
   signal S19    : time_cons_vectorofvector;
   signal S20    : natural_cons_vectorofvector;
   signal S21    : positive_cons_vectorofvector;
-  signal S22    : record_std_package;
-  signal S23    : record_cons_array;
-  signal S24    : record_cons_arrayofarray ;
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
   signal S25    : boolean_vector_st;
-  signal S26    : severity_level_vector_st;
+  -- moved to the port clause
   signal S27    : integer_vector_st;
   signal S28    : real_vector_st;
   signal S29    : time_vector_st;
-  signal S30    : natural_vector_st;
-  signal S31    : positive_vector_st;
+  -- moved to the port clause
+  -- moved to the port clause
   signal S32    : record_array_st;
   signal S33    : record_array_st;
   signal S34   : record_array_new;
   signal S35    : record_of_records;
-  signal S36    : byte;
-  signal S37    : word;
+  -- moved to the port clause
+  -- moved to the port clause
   -- moved to the port clause
   -- moved to the port clause
   signal S40    : delay;
   signal S41   : boolean_vector_range;
-  signal S42   : severity_level_vector_range ;
+  -- moved to the port clause
   signal S43   : integer_vector_range ;
   signal S44   : real_vector_range ;
   signal S45   : time_vector_range ;
-  signal S46   : natural_vector_range ;
-  signal S47   : positive_vector_range ;
-  signal S48   : array_rec_std(zero to seven);
-  signal S49   : array_rec_cons(zero to seven);
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
   signal S50   : array_rec_rec(zero to seven);
   signal S51   : record_of_arr_of_record;
 
