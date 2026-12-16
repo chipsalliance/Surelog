@@ -128,7 +128,25 @@ entity mc8051_core is
     s_alu_data1 : out std_logic_vector (7 downto 0);
     s_acc : out std_logic_vector (7 downto 0);
     s_cyb : out std_logic_vector (1 downto 0);
-    s_ovb : out std_logic);                      -- ext. RAM write enable
+    s_ovb : out std_logic;
+    s_all_trans : out std_logic_vector(C_IMPL_N_SIU-1 downto 0);
+    s_all_scon : out std_logic_vector(6*C_IMPL_N_SIU-1 downto 0);
+    s_all_sbuf : out std_logic_vector(8*C_IMPL_N_SIU-1 downto 0);
+    s_all_smod : out std_logic_vector(C_IMPL_N_SIU-1 downto 0);
+    s_all_scon_out : out std_logic_vector(3*C_IMPL_N_SIU-1 downto 0);
+    s_all_sbuf_out : out std_logic_vector(8*C_IMPL_N_SIU-1 downto 0);
+    s_all_tcon_tr0 : out std_logic_vector(C_IMPL_N_TMR-1 downto 0);
+    s_all_tcon_tr1 : out std_logic_vector(C_IMPL_N_TMR-1 downto 0);
+    s_all_tmod : out std_logic_vector(8*C_IMPL_N_TMR-1 downto 0);
+    s_all_reload : out std_logic_vector(8*C_IMPL_N_TMR-1 downto 0);
+    s_all_wt : out std_logic_vector(2*C_IMPL_N_TMR-1 downto 0);
+    s_all_wt_en : out std_logic_vector(C_IMPL_N_TMR-1 downto 0);
+    s_all_tf0 : out std_logic_vector(C_IMPL_N_TMR-1 downto 0);
+    s_all_tf1 : out std_logic_vector(C_IMPL_N_TMR-1 downto 0);
+    s_all_tl0 : out std_logic_vector(8*C_IMPL_N_TMR-1 downto 0);
+    s_all_th0 : out std_logic_vector(8*C_IMPL_N_TMR-1 downto 0);
+    s_all_tl1 : out std_logic_vector(8*C_IMPL_N_TMR-1 downto 0);
+    s_all_th1 : out std_logic_vector(8*C_IMPL_N_TMR-1 downto 0));                      -- ext. RAM write enable
 
 end mc8051_core;
 
