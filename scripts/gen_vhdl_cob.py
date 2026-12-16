@@ -2288,18 +2288,22 @@ class Ghdl:
         return std
     return None
 
-  def check_values(self, workdir, std, entity):
+  def check_values(self, workdir, std, entity, strict=False):
     """{port: bool} of the check ports after a GHDL simulation at time 0,
-    or None when it does not run."""
+    or None when it does not run -- with `strict`, also when it ends in an
+    error (a bound check failure, ...): --assert-level=none silences only
+    assertions, and the VCD is written up to the failure."""
     if not self.run(workdir, std, '-e', entity):
       return None
     try:
-      subprocess.run([self.exe, '-r', f'--std={std.split()[0]}', '-frelaxed']
+      r = subprocess.run([self.exe, '-r', f'--std={std.split()[0]}', '-frelaxed']
                      + std.split()[1:] + [
                       f'--workdir={workdir}', entity, '--vcd=checks.vcd',
                       '--stop-time=1ns', '--assert-level=none'],
                      capture_output=True, cwd=workdir, timeout=60)
     except subprocess.TimeoutExpired:
+      return None
+    if strict and r.returncode != 0:
       return None
     path = os.path.join(workdir, 'checks.vcd')
     if not os.path.isfile(path):
@@ -2720,8 +2724,8 @@ def checked_variant(case_dir, files, top_file, new, top, exposed, ghdl,
       return f'{what}: ghdl does not synthesize it'
     if not simulate:
       return ('variant', top_file, new, exposed, what, top)
-    values = ghdl.check_values(work, std, top)
-    if simulate == 'run':  # it must run; its values are not checks
+    values = ghdl.check_values(work, std, top, strict=simulate == 'run')
+    if simulate == 'run':  # it must run to its end; its values are not checks
       if values is None:
         return f'{what}: ghdl does not simulate it'
       return ('variant', top_file, new, exposed, what, top)
