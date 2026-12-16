@@ -2769,6 +2769,18 @@ def result_job(case_dir, files, top_file, src, top, ghdl, scratch):
   return res
 
 
+def chained_job(jobs, *args):
+  """The variant of the first of `jobs` GHDL accepts, or the reason the
+  first one was refused."""
+  first = None
+  for job in jobs:
+    res = job(*args)
+    if not isinstance(res, str):
+      return res
+    first = first or res
+  return first
+
+
 def self_check_job_(case_dir, files, top_file, src, top, ghdl, scratch,
                     reinit):
   drop = frozenset()
@@ -2873,20 +2885,18 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
         chk = check_variant(src, tokenize(src), top)
       except (Unsure, IndexError, ValueError, KeyError):
         chk = None
-      if chk is not None:
-        users.append((len(lines), args, cwd, pool.submit(
-            self_check_job, case_dir, case_files(args), top_file, src, top,
-            ghdl, scratch)))
-        lines.append(None)
-        continue
       try:
         res = result_variant(src, tokenize(src), top)
       except (Unsure, IndexError, ValueError, KeyError):
         res = None
-      if res is not None:
+      # the kinds are tried in this order, the next one only when GHDL
+      # refuses the previous
+      jobs = [j for j, v in ((self_check_job, chk), (result_job, res))
+              if v is not None]
+      if jobs:
         users.append((len(lines), args, cwd, pool.submit(
-            result_job, case_dir, case_files(args), top_file, src, top,
-            ghdl, scratch)))
+            chained_job, jobs, case_dir, case_files(args), top_file, src,
+            top, ghdl, scratch)))
         lines.append(None)
         continue
     if new is None:
