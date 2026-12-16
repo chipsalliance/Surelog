@@ -1661,6 +1661,18 @@ def result_variant(src, toks, top, reinit=False):
         k = find_end(toks, k + 1)
       k += 1
     waits = [x for x in range(j, pend) if toks[x].text == 'wait']
+    # a top-level `wait for T;` is invisible to a process that touches no
+    # signal and not `now` (as in check_variant; the test below excludes
+    # signals and `now` for every process changed here)
+    delay = None
+    if len(waits) == 2 and pbegin is not None and \
+        toks[waits[0] + 1].text == 'for' and \
+        toks[waits[0] - 1].text in (';', 'begin'):
+      semi = skip_to(toks, waits[0], (';',), stop=())
+      if semi is not None and not {t.text for t in toks[waits[0]:semi]} & \
+          {'on', 'until'} and statement_depth0(toks, pbegin, pend, waits[0]):
+        delay = (waits[0], semi)
+        waits = waits[1:]
     if pbegin is None or waits != [pend - 2] or \
         toks[pend - 1].text != ';' or \
         toks[pend - 3].text not in (';', 'begin') or \
@@ -1714,6 +1726,9 @@ def result_variant(src, toks, top, reinit=False):
       edits.append((toks[pend - 2].start, ' '.join(
           f'{pn} <= {n};' for pn, n in mine) + ' -- (wait; removed) ',
           toks[pend - 1].end))
+      if delay is not None:
+        edits.append((toks[delay[0]].start, '-- (wait for removed) ',
+                      toks[delay[1]].end))
     j = pend + 1
   if not ports:
     return None
