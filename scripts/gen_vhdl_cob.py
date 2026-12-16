@@ -620,7 +620,8 @@ def classify(toks, begin, end, sigs, units, skip=(), why=None, procs=None):
     if toks[k].text == ':=':
       continue
     # an instance: [entity|component|configuration] name ... port map (..)
-    pm = skip_to(toks, s, ('port',))
+    # (not the header of a generate whose body holds one)
+    pm = skip_to(toks, s, ('port',), stop=(';', 'generate', 'begin'))
     if pm is not None and toks[pm + 1].text == 'map':
       unit = None
       for k2 in range(s, pm):
