@@ -15,6 +15,8 @@ use work.pack.all;
 
 entity test is
   port (
+    x : out integer;
+    r : out real;
     v : in bit_vector(1 to 8));
 end entity;
 
@@ -25,8 +27,8 @@ architecture test of test is
         port (x : integer);
     end component;
 
-    signal x : integer;
-    signal r : real;
+    -- moved to the port clause
+    -- moved to the port clause
     -- moved to the port clause
 
     type t_rec1 is record
