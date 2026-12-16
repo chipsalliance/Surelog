@@ -1484,6 +1484,28 @@ def variable_reinit(src, toks, j, pbegin):
   return ' ' + ' '.join(out) if out else ''
 
 
+def block_signal_names(toks, begin, end):
+  """The signals the blocks of a statement part toks[begin:end] declare,
+  their ports included.  The self-check and result variants also rewrite
+  the processes and assertions of a block (never of a generate: a for
+  generate would drive one port from each of its copies), and must know
+  what is a signal there."""
+  names = set()
+  for j in range(begin + 1, end):
+    if toks[j].text != 'block' or not opener(toks, j):
+      continue
+    bend = find_end(toks, j + 1)
+    k = j + 1
+    while k < bend and toks[k].text != 'begin':
+      if toks[k].text == 'port' and toks[k + 1].text == '(':
+        names |= set(port_modes(toks, (k, match_paren(toks, k + 1))))
+      if opener(toks, k):
+        k = find_end(toks, k + 1)
+      k += 1
+    names |= {n for sg in signal_decls(toks, j + 1, k) for n in sg.names}
+  return names
+
+
 def check_variant(src, toks, top, drop=frozenset(), reinit=False):
   """(new source, {port: 'out'}) of the self-check variant, or None.  The
   checks named in `drop` are left as they are.  With `reinit`, each
@@ -1500,6 +1522,7 @@ def check_variant(src, toks, top, drop=frozenset(), reinit=False):
   dstart, begin, aend = arch_parts(toks, archs[0])
   ids = {t.text for t in toks if t.kind == 'id'}
   sig_names = {n for sg in signal_decls(toks, dstart, begin) for n in sg.names}
+  sig_names |= block_signal_names(toks, begin, aend)
   if port is not None:
     sig_names |= set(port_modes(toks, port))
   counter = [0]
@@ -1615,7 +1638,7 @@ def check_variant(src, toks, top, drop=frozenset(), reinit=False):
         ports.append(n)
       j = semi + 1
       continue
-    if opener(toks, j):
+    if opener(toks, j) and toks[j].text != 'block':
       j = find_end(toks, j + 1)
     j += 1
   if not ports:
@@ -1726,12 +1749,13 @@ def result_variant(src, toks, top, reinit=False):
       if any(toks[x].text == 'wait' for x in range(k, pe)):
         waiting.add(toks[k + 1].text)
   sig_names = {n for sg in signal_decls(toks, dstart, begin) for n in sg.names}
+  sig_names |= block_signal_names(toks, begin, aend)
   sig_names |= waiting
   edits, ports = [], []
   j = begin + 1
   while j < aend:
     if not (toks[j].text == 'process' and opener(toks, j)):
-      if opener(toks, j):
+      if opener(toks, j) and toks[j].text != 'block':
         j = find_end(toks, j + 1)
       j += 1
       continue
