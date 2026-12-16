@@ -742,6 +742,24 @@ def procedure_formals(toks):
   return out
 
 
+# std.textio's (and ieee.std_logic_textio's) procedures: the line is an
+# inout variable, the value of a write is read, the value of a read is an
+# out variable (a signal cannot be one: such a call stays unsure).  The
+# overloads differ only in their trailing `in` formals.
+_WRITE = [('l', 'inout', 'variable'), ('value', 'in', 'constant'),
+          ('justified', 'in', 'constant'), ('field', 'in', 'constant'),
+          ('digits', 'in', 'constant')]
+_READ = [('l', 'inout', 'variable'), ('value', 'out', 'variable'),
+         ('good', 'out', 'variable')]
+TEXTIO_FORMALS = {n: _WRITE for n in ('write', 'hwrite', 'owrite', 'bwrite',
+                                      'swrite')}
+TEXTIO_FORMALS.update({n: _READ for n in ('read', 'hread', 'oread', 'bread',
+                                          'sread')})
+TEXTIO_FORMALS['writeline'] = [('f', 'inout', 'file'),
+                               ('l', 'inout', 'variable')]
+TEXTIO_FORMALS['readline'] = [('f', 'in', 'file'), ('l', 'inout', 'variable')]
+
+
 def merge_formals(*maps):
   out = {}
   for m in maps:
@@ -1300,6 +1318,9 @@ def variant(src, top, why=None, other_units=None, other_procs=None,
       t.text == 'ieee' for t in toks) else set())
   mode_why = {}
   procs = merge_formals(other_procs or {}, procedure_formals(toks))
+  if any(t.text == 'textio' for t in toks):
+    # unless the case declares a procedure of the same name
+    procs = dict(TEXTIO_FORMALS, **procs)
   aliases = signal_aliases(toks, dstart, aend, set(all_names))
   modes = classify(toks, begin, aend, all_names + list(aliases), units, skip,
                    mode_why, procs)
