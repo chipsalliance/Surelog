@@ -38,6 +38,10 @@ entity sdcard_cmd_logger is
       uart_valid_o   : out std_logic;
       uart_ready_i   : in  std_logic;
       uart_data_o    : out std_logic_vector(7 downto 0);
+    cmd_valid_cmd : out std_logic;
+    cmd_ready_cmd : out std_logic;
+    cmd_valid_ser : out std_logic;
+    cmd_ready_ser : out std_logic;
     resp_valid_cmd : out std_logic;
     resp_ready_cmd : out std_logic;
     resp_valid_ser : out std_logic;
@@ -58,10 +62,10 @@ end entity sdcard_cmd_logger;
 architecture synthesis of sdcard_cmd_logger is
 
    -- Duplicated command
-   signal cmd_valid_cmd   : std_logic;
-   signal cmd_ready_cmd   : std_logic;
-   signal cmd_valid_ser   : std_logic;
-   signal cmd_ready_ser   : std_logic;
+   -- moved to the port clause
+   -- moved to the port clause
+   -- moved to the port clause
+   -- moved to the port clause
 
    -- Duplicated response
    -- moved to the port clause

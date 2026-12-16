@@ -72,7 +72,9 @@ port
     next_state : out conv_state_t;
     gray_to_bin_en : out std_logic;
     lsb_to_msb_en : out std_logic;
+    tm_match : out std_logic;
     count_rst : out std_logic;
+    count_match : out std_logic;
     sipo_latch_redge : out std_logic;
     sipo_latch_pre : out std_logic;
     sipo_latch : out std_logic;
@@ -80,6 +82,8 @@ port
     ma_clk_rst_val : out std_logic;
     ma_clk_val : out std_logic;
     ma_half_match : out std_logic;
+    ma_clk_redge : out std_logic;
+    ma_clk_fedge : out std_logic;
     ma_clk_edge : out std_logic
 );
 
@@ -127,7 +131,7 @@ constant DEFAULT_TM_TOP: integer := work.absenc_pkg.us_to_count
 
 signal tm_val: unsigned(TM_LEN - 1 downto 0);
 signal tm_top: unsigned(tm_val'range);
-signal tm_match: std_logic;
+-- moved to the port clause
 
 --
 -- general counter
@@ -137,7 +141,7 @@ signal count_val:
 signal count_top: unsigned(count_val'range);
 signal count_top_latched: unsigned(count_val'range);
 -- moved to the port clause
-signal count_match: std_logic;
+-- moved to the port clause
 
 --
 -- serial in, parallel out (SIPO) register
@@ -162,8 +166,8 @@ signal ma_half_count: unsigned(ma_half_fdiv'length - 1 downto 0);
 --
 -- master clock rising falling edges
 
-signal ma_clk_redge: std_logic;
-signal ma_clk_fedge: std_logic;
+-- moved to the port clause
+-- moved to the port clause
 -- moved to the port clause
 
 --

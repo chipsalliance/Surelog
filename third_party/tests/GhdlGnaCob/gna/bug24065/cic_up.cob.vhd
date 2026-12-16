@@ -5,6 +5,16 @@ library ieee;
     use ieee.std_logic_1164.all;
     use ieee.numeric_std.all;
 
+package cic_up_cob_pkg is
+  constant num_bits : natural := 16;  -- the generic's default
+  subtype comb_sum_range is natural range num_bits          downto 0;
+end package cic_up_cob_pkg;
+
+library ieee;
+    use ieee.std_logic_1164.all;
+    use ieee.numeric_std.all;
+
+use work.cic_up_cob_pkg.all;
 entity cic_up is
    generic(
       num_bits   : natural := 16;   -- How many bits in our incoming data?
@@ -22,6 +32,8 @@ entity cic_up is
       -- Output samples
       data_o  : out std_logic_vector;
       valid_o : out std_logic;
+    comb_sum : out std_logic_vector(comb_sum_range) := (others => '0');
+    int_en : out std_logic;
     c_dly : out std_logic);
 end entity cic_up;
 
@@ -83,7 +95,7 @@ architecture behavior of cic_up is
    constant direction     : string    := "up";
    subtype int_i_range    is natural range  input_bits-1     downto 0;
    subtype int_o_range    is natural range output_bits-1     downto 0;
-   subtype comb_sum_range is natural range num_bits          downto 0;
+   -- moved to package cic_up_cob_pkg
    subtype count_range    is natural range log(2,out_rate)-1 downto 0;
    -- Array type for differential delay
    subtype word      is std_logic_vector(num_bits-1 downto 0);
@@ -92,10 +104,10 @@ architecture behavior of cic_up is
    -- Signals
    -----------------------------------------------------------------------------
    signal comb_reg : comb_reg_type(0 to diff_dly-1)  := (others => (others => '0'));
-   signal comb_sum : std_logic_vector(comb_sum_range):= (others => '0');
+   -- moved to the port clause
    signal int_in   : std_logic_vector(int_i_range);
    signal int_sum  : signed          (int_o_range)   := (others => '0');
-   signal int_en   : std_logic;
+   -- moved to the port clause
    signal count    : unsigned(count_range)           := (others => '0');
    -- moved to the port clause
 begin

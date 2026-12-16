@@ -42,6 +42,7 @@ use work.repro1_pkg.all;
 
 entity repro1 is
   port (
+    clk : in bit := '0';
     q0 : out bit_vector (3 downto 0);
     mirror : out bit;
     nevents : out natural := 0);
@@ -53,7 +54,7 @@ architecture tb of repro1 is
     port (clk : in bit; q : out bit_vector (W - 1 downto 0));
   end component;
 
-  signal clk : bit := '0';
+  -- moved to the port clause
   -- moved to the port clause
   type qarr is array (0 to 2) of bit_vector (7 downto 0);
   signal qs : qarr;
