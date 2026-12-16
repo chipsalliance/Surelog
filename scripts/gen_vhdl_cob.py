@@ -1130,7 +1130,8 @@ def context_start(toks, e):
   return start
 
 
-def variant(src, top, why=None, other_units=None, other_procs=None):
+def variant(src, top, why=None, other_units=None, other_procs=None,
+            last_arch=False):
   """(new source, {signal: mode}) or raise Unsure / return None when the
   case has nothing to expose.  `why`, a Counter, collects the reason each
   signal is left internal.  `other_units` are the port modes of the units
@@ -1146,9 +1147,17 @@ def variant(src, top, why=None, other_units=None, other_procs=None):
   archs = architectures(toks, top)
   if not archs:
     raise Unsure('no architecture in the same file')
-  if len(archs) > 1:
+  # with `last_arch` (no other file of the case has an architecture of the
+  # top), the top binds the LAST one of the file, the most recently analyzed
+  # (GHDL and Surelog alike); the others stay and must not name a signal
+  # that becomes a port
+  if len(archs) > 1 and not last_arch:
     raise Unsure('several architectures')
   dstart, begin, aend = arch_parts(toks, archs[-1])
+  other_arch_ids = set()
+  for a in archs[:-1]:
+    other_arch_ids |= {t.text for t in toks[a:find_end(toks, a + 1)]
+                       if t.kind == 'id'}
   # A case that needs simulation time runs under -synth (variant_line):
   # the processes it drops neither drive nor read, so what only a stimulus
   # drives is controllable.  What it keeps must not need time itself.
@@ -1285,7 +1294,9 @@ def variant(src, top, why=None, other_units=None, other_procs=None):
       if it not in moved:
         moved.append(it)
     for n in s.names:
-      if modes.get(n) and (n in attributed or n in sig_specs) and (
+      if modes.get(n) and n in other_arch_ids:
+        why['named in another architecture'] += 1
+      elif modes.get(n) and (n in attributed or n in sig_specs) and (
           n not in sig_specs or any(
           a is False for _, _, a in sig_specs[n])):
         # an attribute specification of a port belongs to the entity
@@ -2586,6 +2597,23 @@ def arch_file_of(case_dir, files, top_file, top):
   return found[0], a + SPLIT.format(found[0]) + b
 
 
+def arch_elsewhere(case_dir, files, top_file, top):
+  """Does a file of the case other than top_file (or top_file twice) hold
+  an architecture of the top?"""
+  if files.count(top_file) != 1:
+    return True
+  for f in files:
+    p = os.path.join(case_dir, f)
+    if f == top_file or not os.path.isfile(p):
+      continue
+    try:
+      if architectures(tokenize(open(p, encoding='latin-1').read()), top):
+        return True
+    except (Unsure, IndexError, ValueError):
+      return True
+  return False
+
+
 def variant_files(top_file, new):
   """[(case file, its variant)]: a joined variant is split back."""
   m = SPLIT_RE.search(new)
@@ -2813,7 +2841,9 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
     try:
       new, exposed = variant(src, top, why,
                              case_units(case_dir, others, top_file),
-                             case_procs(case_dir, others, top_file))
+                             case_procs(case_dir, others, top_file),
+                             joined is None and not arch_elsewhere(
+                                 case_dir, others, top_file, top))
     except Unsure as e:
       new, exposed = None, 'unsure: ' + str(e)
       if verbose:
