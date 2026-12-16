@@ -473,7 +473,8 @@ def signal_decls(toks, start, end):
     if toks[j].text == '(':  # a subprogram's parameter list
       j = match_paren(toks, j) + 1
       continue
-    if toks[j].text == 'signal' and toks[j - 1].text != '<<':  # not <<signal
+    if toks[j].text == 'signal' and toks[j - 1].text not in ('<<', ':'):
+      # not <<signal, nor the entity class of an attribute specification
       semi = skip_to(toks, j, (';',), stop=())
       colon = skip_to(toks, j, (':',))
       if colon is None or semi is None:
@@ -1169,6 +1170,10 @@ def variant(src, top, why=None, other_units=None, other_procs=None):
       of = skip_to(toks, it.first, ('of',))
       if of is not None and of < it.last:
         attributed.add(toks[of + 1].text)
+        colon = skip_to(toks, of, (':',))
+        if colon is not None and colon < it.last:
+          attributed |= {toks[k].text for k in range(of + 1, colon)
+                         if toks[k].kind == 'id'}
   # every type of the file, packages included (`local_pkg.memory`)
   file_types = list(items)
   for j in range(len(toks) - 2):
@@ -1231,7 +1236,10 @@ def variant(src, top, why=None, other_units=None, other_procs=None):
       if it not in moved:
         moved.append(it)
     for n in s.names:
-      if modes.get(n):
+      if modes.get(n) and n in attributed:
+        # an attribute specification of a port belongs to the entity
+        why['attribute specification'] += 1
+      elif modes.get(n):
         exposed[n] = modes[n]
   if not exposed:
     return None, 'nothing'
