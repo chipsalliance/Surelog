@@ -302,7 +302,10 @@ def port_modes(toks, clause):
       names = [t.text for t in toks[j:colon] if t.kind == 'id' and
                t.text != 'signal']
       mode = toks[colon + 1].text
-      if mode not in ('in', 'out', 'inout', 'buffer', 'linkage'):
+      if mode == 'view':
+        # a mode view (VHDL-2019) gives each element its own mode
+        mode = None
+      elif mode not in ('in', 'out', 'inout', 'buffer', 'linkage'):
         mode = 'in'
       for n in names:
         modes[n] = mode
@@ -1506,7 +1509,20 @@ def block_signal_names(toks, begin, end):
   return names
 
 
-def check_variant(src, toks, top, drop=frozenset(), reinit=False):
+def waiting_procedures(toks):
+  """The procedures of the file that wait: a process with a sensitivity
+  list cannot call them."""
+  waiting = set()
+  for k in range(1, len(toks) - 1):
+    if toks[k].text == 'procedure' and opener(toks, k):
+      pe = find_end(toks, k + 1)
+      if any(toks[x].text == 'wait' for x in range(k, pe)):
+        waiting.add(toks[k + 1].text)
+  return waiting
+
+
+def check_variant(src, toks, top, drop=frozenset(), reinit=False,
+                  once=False):
   """(new source, {port: 'out'}) of the self-check variant, or None.  The
   checks named in `drop` are left as they are.  With `reinit`, each
   variable of a check process with an initial value is also assigned it
@@ -1525,6 +1541,7 @@ def check_variant(src, toks, top, drop=frozenset(), reinit=False):
   sig_names |= block_signal_names(toks, begin, aend)
   if port is not None:
     sig_names |= set(port_modes(toks, port))
+  waiting = waiting_procedures(toks)
   counter = [0]
 
   def fresh():
@@ -1535,6 +1552,14 @@ def check_variant(src, toks, top, drop=frozenset(), reinit=False):
         return n
 
   edits, ports = [], []
+  # VHDL-93 has no `process (all)`: with `once`, the process is sensitive
+  # to a signal of its own nothing drives, which runs it once at time 0
+  # as the removed `wait;` did
+  sensitivity = 'all'
+  if once:
+    sensitivity = 'cob_once'
+    while sensitivity in ids:
+      sensitivity += '_x'
 
   def assert_parts(j, semi):
     rep = skip_to(toks, j + 1, ('report', 'severity'), stop=(';',))
@@ -1582,7 +1607,8 @@ def check_variant(src, toks, top, drop=frozenset(), reinit=False):
           waits = waits[1:]
       if pbegin is None or waits != [pend - 2] or \
           toks[pend - 1].text != ';' or \
-          toks[pend - 3].text not in (';', 'begin'):
+          toks[pend - 3].text not in (';', 'begin') or \
+          any(toks[x].text in waiting for x in range(pbegin, pend)):
         j = pend + 1
         continue
       mine = []
@@ -1611,7 +1637,7 @@ def check_variant(src, toks, top, drop=frozenset(), reinit=False):
           continue
         mine.append(n)
       if mine:
-        edits.append((toks[j].end, ' (all)'))
+        edits.append((toks[j].end, f' ({sensitivity})'))
         edits.append((toks[pbegin].end, '\n    ' + ' '.join(
             f'{n} <= true;' for n in mine) + (
                 variable_reinit(src, toks, j, pbegin) if reinit else '')))
@@ -1643,6 +1669,9 @@ def check_variant(src, toks, top, drop=frozenset(), reinit=False):
     j += 1
   if not ports:
     return None
+  if once:
+    edits.append((toks[begin].start,
+                  f'signal {sensitivity} : boolean := true;\n'))
   decls = [f'{n} : out boolean' for n in ports]
   if port is not None:
     at = toks[port[1] - 1].end
@@ -1663,6 +1692,10 @@ def check_variant(src, toks, top, drop=frozenset(), reinit=False):
     header += ('-- Each variable of a check process is also assigned its '
                'initial value first\n-- thing (the process runs once): '
                'synthesis then sees no latch.\n')
+  if once:
+    header += ('-- Its processes are sensitive to {0}, a signal nothing '
+               'drives\n-- (VHDL-93 has no process (all)), so they run '
+               'once.\n'.format(sensitivity))
   return header + out, {n: 'out' for n in ports}
 
 
@@ -1745,7 +1778,7 @@ def result_subtype_text(src, toks, a, b, scalars, vectors):
   return src[toks[decls[0] + 3].start:toks[semi - 1].end]
 
 
-def result_variant(src, toks, top, reinit=False):
+def result_variant(src, toks, top, reinit=False, once=False):
   """(new source, {port: 'out'}) of the result variant, or None.  With
   `reinit`, as in check_variant."""
   ents = entities(toks)
@@ -1765,16 +1798,19 @@ def result_variant(src, toks, top, reinit=False):
   ids = {t.text for t in toks if t.kind == 'id'}
   # a procedure that waits cannot be called from a process with a
   # sensitivity list
-  waiting = set()
-  for k in range(1, len(toks) - 1):
-    if toks[k].text == 'procedure' and opener(toks, k):
-      pe = find_end(toks, k + 1)
-      if any(toks[x].text == 'wait' for x in range(k, pe)):
-        waiting.add(toks[k + 1].text)
+  waiting = waiting_procedures(toks)
   sig_names = {n for sg in signal_decls(toks, dstart, begin) for n in sg.names}
   sig_names |= block_signal_names(toks, begin, aend)
   sig_names |= waiting
   edits, ports = [], []
+  # VHDL-93 has no `process (all)`: with `once`, the process is sensitive
+  # to a signal of its own nothing drives, which runs it once at time 0
+  # as the removed `wait;` did
+  sensitivity = 'all'
+  if once:
+    sensitivity = 'cob_once'
+    while sensitivity in ids:
+      sensitivity += '_x'
   j = begin + 1
   while j < aend:
     if not (toks[j].text == 'process' and opener(toks, j)):
@@ -1849,7 +1885,7 @@ def result_variant(src, toks, top, reinit=False):
           ports.append((pn, subtype))
       k = semi + 1
     if mine:
-      edits.append((toks[j].end, ' (all)'))
+      edits.append((toks[j].end, f' ({sensitivity})'))
       if reinit:
         edits.append((toks[pbegin].end,
                       variable_reinit(src, toks, j, pbegin)))
@@ -1862,6 +1898,9 @@ def result_variant(src, toks, top, reinit=False):
     j = pend + 1
   if not ports:
     return None
+  if once:
+    edits.append((toks[begin].start,
+                  f'signal {sensitivity} : boolean := true;\n'))
   decls = [f'{pn} : out {st}' for pn, st in ports]
   at = toks[generic[1] + 1].end if generic is not None else toks[e + 2].end
   edits.append((at, '\n  port (\n    ' + ';\n    '.join(decls) + ');'))
@@ -1879,6 +1918,10 @@ def result_variant(src, toks, top, reinit=False):
     header += ('-- Each variable of such a process is also assigned its '
                'initial value first\n-- thing (the process runs once): '
                'synthesis then sees no latch.\n')
+  if once:
+    header += ('-- Its processes are sensitive to {0}, a signal nothing '
+               'drives\n-- (VHDL-93 has no process (all)), so they run '
+               'once.\n'.format(sensitivity))
   return header + out, {pn: 'out' for pn, _ in ports}
 
 
@@ -3005,31 +3048,49 @@ def self_check_job(case_dir, files, top_file, src, top, ghdl, scratch):
   in GHDL's simulation (a check that fails there is one the upstream test
   expects to fail), or a reason.  One GHDL does not synthesize is tried
   again with its variables reinitialized (check_variant)."""
-  res = self_check_job_(case_dir, files, top_file, src, top, ghdl, scratch,
-                        False)
-  if res != 'self-check: ghdl does not synthesize it':
-    return res
-  again = self_check_job_(case_dir, files, top_file, src, top, ghdl, scratch,
-                          True)
-  return again if not isinstance(again, str) else res
+  first = None
+  # a variant GHDL rejects is tried again in the VHDL-93 form (once)
+  for once in (False, True):
+    res = self_check_job_(case_dir, files, top_file, src, top, ghdl,
+                          scratch, False, once)
+    if res == 'self-check: ghdl does not synthesize it':
+      again = self_check_job_(case_dir, files, top_file, src, top, ghdl,
+                              scratch, True, once)
+      res = again if not isinstance(again, str) else res
+    first = first or res
+    if not isinstance(res, str):
+      return res
+    if res != 'self-check: ghdl rejects the variant':
+      break
+  return first
 
 
 def result_job(case_dir, files, top_file, src, top, ghdl, scratch):
   """The result variant of a case, checked as a self-check is (GHDL
   analyzes, synthesizes and runs it), or a reason; one GHDL does not
   synthesize is tried again with its variables reinitialized."""
-  res = None
-  for reinit in (False, True):
-    new = result_variant(src, tokenize(src), top, reinit)
-    if new is None:
-      return res or 'result: none'
-    again = checker(ghdl)(case_dir, files, top_file, new[0], top, new[1],
-                          ghdl, scratch, 'result', simulate='run')
-    if not isinstance(again, str) or \
-        again != 'result: ghdl does not synthesize it':
-      return again
-    res = res or again
-  return res
+  first = None
+  # a variant GHDL rejects is tried again in the VHDL-93 form (once)
+  for once in (False, True):
+    res = None
+    for reinit in (False, True):
+      new = result_variant(src, tokenize(src), top, reinit, once)
+      if new is None:
+        res = res or 'result: none'
+        break
+      again = checker(ghdl)(case_dir, files, top_file, new[0], top, new[1],
+                            ghdl, scratch, 'result', simulate='run')
+      if not isinstance(again, str) or \
+          again != 'result: ghdl does not synthesize it':
+        res = again
+        break
+      res = res or again
+    if not isinstance(res, str):
+      return res
+    first = first or res
+    if res != 'result: ghdl rejects the variant':
+      break
+  return first
 
 
 def constant_job(case_dir, files, top_file, src, top, ghdl, scratch):
@@ -3066,11 +3127,11 @@ def chained_job(jobs, *args):
 
 
 def self_check_job_(case_dir, files, top_file, src, top, ghdl, scratch,
-                    reinit):
+                    reinit, once=False):
   drop = frozenset()
   for _ in range(2):
     try:
-      chk = check_variant(src, tokenize(src), top, drop, reinit)
+      chk = check_variant(src, tokenize(src), top, drop, reinit, once)
     except (Unsure, IndexError, ValueError, KeyError):
       return 'self-check: parse'
     if chk is None:

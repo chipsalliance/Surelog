@@ -28,13 +28,12 @@ use work.pkg.all;
 
 entity tb is
   port (
-    source : in st_t;
     valid : in std_logic;
     ready : out std_logic);
 begin end;
 
 architecture behav of tb is
-  -- moved to the port clause
+  signal source : st_t;
   -- moved to the port clause
   -- moved to the port clause
 begin
