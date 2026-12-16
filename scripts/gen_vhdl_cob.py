@@ -1551,6 +1551,171 @@ def check_variant(src, toks, top, drop=frozenset(), reinit=False):
   return header + out, {n: 'out' for n in ports}
 
 
+# ------------------------------------------------------------ result cases
+#
+# A port-less case with no signal and no check often still computes: a
+# one-shot process (it ends with its only `wait;`) runs loops, calls and
+# assignments on its variables, and a synthesized netlist keeps nothing of
+# it.  The result variant makes the computation observable: the process
+# becomes `process (all)` without its final `wait;`, exactly as in the
+# self-check variant, and copies each of its variables of a standard scalar
+# or constrained vector type, just before that `wait;`, onto an out port
+# <var>_result of the same subtype.  Only a process that reads and writes
+# no signal is changed: `process (all)` then runs it once, at time 0, as
+# the `wait;` did.
+
+RESULT_TYPES = {'integer', 'natural', 'positive', 'boolean', 'bit',
+                'character'}
+RESULT_VECTORS = {'bit_vector'}
+IEEE_RESULT_TYPES = {'std_logic_1164': ({'std_logic', 'std_ulogic'},
+                                        {'std_logic_vector',
+                                         'std_ulogic_vector'}),
+                     'numeric_std': (set(), {'unsigned', 'signed'}),
+                     'numeric_bit': (set(), {'unsigned', 'signed'})}
+RESULT_CONSTRAINT = {'(', ')', 'to', 'downto', 'range', '-', '+'}
+
+
+def result_variant(src, toks, top, reinit=False):
+  """(new source, {port: 'out'}) of the result variant, or None.  With
+  `reinit`, as in check_variant."""
+  ents = entities(toks)
+  if top not in ents:
+    return None
+  e = ents[top]
+  generic, port, edecl, eend = entity_parts(toks, e)
+  if port is not None:
+    return None
+  archs = architectures(toks, top)
+  if len(archs) != 1:
+    return None
+  dstart, begin, aend = arch_parts(toks, archs[0])
+  # the types visible at the entity: std.standard and what its context
+  # clause makes visible (not the use clauses of the architecture)
+  scalars, vectors = set(RESULT_TYPES), set(RESULT_VECTORS)
+  ctx = {t.text for t in toks[context_start(toks, e):e]}
+  for pkg, (sc, vec) in IEEE_RESULT_TYPES.items():
+    if pkg in ctx:
+      scalars |= sc
+      vectors |= vec
+  if 'numeric_std' in ctx and 'numeric_bit' in ctx:
+    vectors -= {'unsigned', 'signed'}
+  ids = {t.text for t in toks if t.kind == 'id'}
+  # a type mark the file declares again (a local `bit_vector`) is not the
+  # standard one
+  redeclared = {toks[k + 1].text for k in range(len(toks) - 1)
+                if toks[k].text in ('type', 'subtype')}
+  scalars -= redeclared
+  vectors -= redeclared
+  # a procedure that waits cannot be called from a process with a
+  # sensitivity list
+  waiting = set()
+  for k in range(1, len(toks) - 1):
+    if toks[k].text == 'procedure' and opener(toks, k):
+      pe = find_end(toks, k + 1)
+      if any(toks[x].text == 'wait' for x in range(k, pe)):
+        waiting.add(toks[k + 1].text)
+  sig_names = {n for sg in signal_decls(toks, dstart, begin) for n in sg.names}
+  sig_names |= waiting
+  edits, ports = [], []
+  j = begin + 1
+  while j < aend:
+    if not (toks[j].text == 'process' and opener(toks, j)):
+      if opener(toks, j):
+        j = find_end(toks, j + 1)
+      j += 1
+      continue
+    pend = find_end(toks, j + 1)
+    k = j + 1
+    if toks[k].text == '(':
+      j = pend + 1
+      continue
+    if toks[k].text == 'is':
+      k += 1
+    pbegin = None
+    while k < pend:
+      if toks[k].text == 'begin':
+        pbegin = k
+        break
+      if opener(toks, k):
+        k = find_end(toks, k + 1)
+      k += 1
+    waits = [x for x in range(j, pend) if toks[x].text == 'wait']
+    if pbegin is None or waits != [pend - 2] or \
+        toks[pend - 1].text != ';' or \
+        toks[pend - 3].text not in (';', 'begin') or \
+        any(toks[x].text in sig_names or toks[x].text in ('now', 'postponed')
+            for x in range(j, pend)):
+      j = pend + 1
+      continue
+    mine = []
+    k = j + 1
+    while k < pbegin:
+      if opener(toks, k):
+        k = find_end(toks, k + 1) + 1
+        continue
+      if toks[k].text != 'variable' or toks[k - 1].text == 'shared':
+        k += 1
+        continue
+      semi = skip_to(toks, k, (';',), stop=())
+      colon = skip_to(toks, k, (':',))
+      if semi is None or colon is None or colon > semi:
+        return None
+      init = skip_to(toks, k, (':=',))
+      tend = init if init is not None and init < semi else semi
+      mark = toks[colon + 1].text
+      rest = toks[colon + 2:tend]
+      ok = (mark in scalars and all(
+          t.kind == 'num' or t.text in RESULT_CONSTRAINT for t in rest)) or \
+          (mark in vectors and rest and rest[0].text == '(' and all(
+              t.kind == 'num' or t.text in RESULT_CONSTRAINT for t in rest))
+      if mark in scalars and rest and rest[0].text != 'range':
+        ok = False
+      if ok:
+        subtype = src[toks[colon + 1].start:toks[tend - 1].end]
+        for n in range(k + 1, colon):
+          if toks[n].kind != 'id' or toks[n].text.startswith('\\'):
+            continue
+          name = src[toks[n].start:toks[n].end]
+          pn = f'{name}_result'
+          i = 1
+          while pn.lower() in ids or pn.lower() in {p.lower() for p, _ in
+                                                    ports}:
+            i += 1
+            pn = f'{name}_result{i}'
+          mine.append((pn, name))
+          ports.append((pn, subtype))
+      k = semi + 1
+    if mine:
+      edits.append((toks[j].end, ' (all)'))
+      if reinit:
+        edits.append((toks[pbegin].end,
+                      variable_reinit(src, toks, j, pbegin)))
+      edits.append((toks[pend - 2].start, ' '.join(
+          f'{pn} <= {n};' for pn, n in mine) + ' -- (wait; removed) ',
+          toks[pend - 1].end))
+    j = pend + 1
+  if not ports:
+    return None
+  decls = [f'{pn} : out {st}' for pn, st in ports]
+  at = toks[generic[1] + 1].end if generic is not None else toks[e + 2].end
+  edits.append((at, '\n  port (\n    ' + ';\n    '.join(decls) + ');'))
+  out = src
+  for ed in sorted(edits, key=lambda x: x[0], reverse=True):
+    a, text = ed[0], ed[1]
+    b = ed[2] if len(ed) > 2 else a
+    out = out[:a] + text + out[b:]
+  header = ('-- Generated by scripts/gen_vhdl_cob.py from the upstream file of '
+            'the same name:\n-- each variable of a one-shot process of the '
+            'top architecture is copied,\n-- when the process ends, onto an '
+            'out port <var>_result, so that a netlist\n-- keeps the '
+            'computation.  Do not edit.\n')
+  if reinit:
+    header += ('-- Each variable of such a process is also assigned its '
+               'initial value first\n-- thing (the process runs once): '
+               'synthesis then sees no latch.\n')
+  return header + out, {pn: 'out' for pn, _ in ports}
+
+
 # ------------------------------------------------- users of package-only cases
 #
 # A case that is nothing but a package (a function library, a type or
@@ -2427,6 +2592,10 @@ def checked_variant(case_dir, files, top_file, new, top, exposed, ghdl,
     if not simulate:
       return ('variant', top_file, new, exposed, what, top)
     values = ghdl.check_values(work, std, top)
+    if simulate == 'run':  # it must run; its values are not checks
+      if values is None:
+        return f'{what}: ghdl does not simulate it'
+      return ('variant', top_file, new, exposed, what, top)
     if values is None or set(values) != set(exposed):
       return f'{what}: ghdl does not simulate it'
     false = frozenset(n for n, v in values.items() if not v)
@@ -2447,6 +2616,24 @@ def self_check_job(case_dir, files, top_file, src, top, ghdl, scratch):
   again = self_check_job_(case_dir, files, top_file, src, top, ghdl, scratch,
                           True)
   return again if not isinstance(again, str) else res
+
+
+def result_job(case_dir, files, top_file, src, top, ghdl, scratch):
+  """The result variant of a case, checked as a self-check is (GHDL
+  analyzes, synthesizes and runs it), or a reason; one GHDL does not
+  synthesize is tried again with its variables reinitialized."""
+  res = None
+  for reinit in (False, True):
+    new = result_variant(src, tokenize(src), top, reinit)
+    if new is None:
+      return res or 'result: none'
+    again = checked_variant(case_dir, files, top_file, new[0], top, new[1],
+                            ghdl, scratch, 'result', simulate='run')
+    if not isinstance(again, str) or \
+        again != 'result: ghdl does not synthesize it':
+      return again
+    res = res or again
+  return res
 
 
 def self_check_job_(case_dir, files, top_file, src, top, ghdl, scratch,
@@ -2557,6 +2744,16 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
             ghdl, scratch)))
         lines.append(None)
         continue
+      try:
+        res = result_variant(src, tokenize(src), top)
+      except (Unsure, IndexError, ValueError, KeyError):
+        res = None
+      if res is not None:
+        users.append((len(lines), args, cwd, pool.submit(
+            result_job, case_dir, case_files(args), top_file, src, top,
+            ghdl, scratch)))
+        lines.append(None)
+        continue
     if new is None:
       stats[exposed] += 1
       if exposed in ('nosignal', 'nothing') and top_has_ports(src, top):
@@ -2589,7 +2786,7 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
                                 write, vtop)
       continue
     if isinstance(res, str) and res.startswith(('configured', 'self-check',
-                                                'classic')):
+                                                'classic', 'result')):
       stats[res] += 1
       if verbose:
         print(f'{suite}/{cwd}/{args[args.index("-l") + 1]}: {res}')
