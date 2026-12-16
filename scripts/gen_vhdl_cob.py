@@ -322,7 +322,9 @@ def declared_names(toks, start, end):
   j = start
   while j < end:
     t = toks[j].text
-    if t == 'use':
+    if t == 'use' and toks[j - 1].text in (';', 'is'):
+      # a use clause (not the `use` of a configuration specification,
+      # `for u : comp use entity work.e;`)
       uses = True
     elif t in ('type', 'subtype', 'constant', 'alias', 'attribute', 'file',
                'component', 'function', 'procedure', 'variable', 'shared',
@@ -417,7 +419,14 @@ def dropped_processes(toks, begin, end):
     rhs = {t.text for t in toks[arrow + 1:semi]}
     if 'after' in rhs and toks[k].text in rhs:
       spans.append((st, semi))
-  return spans
+  # a labelled statement starts twice (at its label and after it): one span
+  merged = []
+  for a, b in sorted(spans):
+    if merged and a <= merged[-1][1]:
+      merged[-1] = (merged[-1][0], max(b, merged[-1][1]))
+    else:
+      merged.append((a, b))
+  return merged
 
 
 # What -synth keeps must not need simulation time or files: a statement
@@ -526,10 +535,29 @@ def skip_back(toks, j):
   return k
 
 
-def classify(toks, begin, end, sigs, units, skip=(), why=None):
+def block_port_modes(toks, pm):
+  """{port: mode} of the block header whose `port map` is at pm: the port
+  clause right before it, or None."""
+  if toks[pm - 1].text != ';' or toks[pm - 2].text != ')':
+    return None
+  depth = 0
+  for o in range(pm - 2, 0, -1):
+    if toks[o].text == ')':
+      depth += 1
+    elif toks[o].text == '(':
+      depth -= 1
+      if depth == 0:
+        if toks[o - 1].text != 'port':
+          return None
+        return port_modes(toks, (o - 1, pm - 2))
+  return None
+
+
+def classify(toks, begin, end, sigs, units, skip=(), why=None, procs=None):
   """{signal: 'out' | 'in' | None (leave internal)}.  What is in a span of
   skip (a process -synth drops) neither drives nor reads.  `why`, a dict,
-  gets the reason of each None."""
+  gets the reason of each None.  `procs` are the known procedures
+  (procedure_formals)."""
   names = set(sigs)
   driven, read, unsure = set(), set(), set()
   targets = set()  # token indices that are assignment targets
@@ -583,6 +611,8 @@ def classify(toks, begin, end, sigs, units, skip=(), why=None):
           if toks[k2 + 1].text != '.':
             break
       modes = units.get(unit)
+      if unit is None and pm == s:
+        modes = block_port_modes(toks, s)
       close = match_paren(toks, pm + 2)
       j = pm + 3
       position = 0
@@ -617,12 +647,16 @@ def classify(toks, begin, end, sigs, units, skip=(), why=None):
                              'actual')
         j = k3 + 1
       continue
-    # a procedure call: anything passed may be driven
+    # a procedure call: anything passed may be driven, unless the
+    # procedure's formals are known
     if toks[k].text in ('(', ';') and t.text not in (
         'if', 'case', 'for', 'while', 'loop', 'with', 'assert', 'report',
         'return', 'null', 'exit', 'next', 'wait', 'process', 'block',
         'end', 'elsif', 'else', 'when', 'begin'):
       semi = skip_to(toks, s, (';',), stop=())
+      if procs and procedure_call(toks, s, semi, names, procs, read, driven,
+                                  targets):
+        continue
       for k5 in range(s, semi or end):
         if toks[k5].text in names:
           unsure.add(toks[k5].text)
@@ -648,6 +682,109 @@ def classify(toks, begin, end, sigs, units, skip=(), why=None):
       out[n] = None
       if why is not None:
         why[n] = 'unused'
+  return out
+
+
+def procedure_formals(toks):
+  """{procedure: [(formal, mode, class)]} of the procedures declared in the
+  tokens.  A name declared with two different lists of formals (overloaded)
+  maps to None: which one a call binds is not known here."""
+  out = {}
+  for i in range(1, len(toks) - 2):
+    if toks[i].text != 'procedure' or toks[i - 1].text == 'end' or \
+        toks[i + 1].kind != 'id':
+      continue
+    name = toks[i + 1].text
+    if toks[i + 2].text != '(':
+      formals = []
+    else:
+      try:
+        close = match_paren(toks, i + 2)
+      except Unsure:
+        out[name] = None
+        continue
+      lst = interface_list(toks, i + 3, close)
+      if lst is None:
+        out[name] = None
+        continue
+      formals = [(n, mode, cls) for cls, names, mode, _, _ in lst
+                 for n in names]
+    if name in out and out[name] != formals:
+      out[name] = None
+    else:
+      out[name] = formals
+  return out
+
+
+def merge_formals(*maps):
+  out = {}
+  for m in maps:
+    for n, f in m.items():
+      out[n] = f if n not in out or out[n] == f else None
+  return out
+
+
+def procedure_call(toks, s, semi, names, procs, read, driven, targets):
+  """Classify the signals passed to the procedure call toks[s:semi] by the
+  modes of its formals: False when the procedure or a formal is not known."""
+  if semi is None:
+    return False
+  k = s
+  while toks[k + 1].text == '.' and toks[k + 2].kind == 'id':
+    k += 2
+  formals = procs.get(toks[k].text)
+  if formals is None:
+    return False
+  if toks[k + 1].text == ';':
+    return True
+  if toks[k + 1].text != '(' or match_paren(toks, k + 1) != semi - 1:
+    return False
+  by_name = {f[0]: f for f in formals}
+  r, d, tg = set(), set(), set()
+  for pos, (a, b) in enumerate(split_depth0(toks, k + 2, semi - 1, ',')):
+    arrow = skip_to(toks, a, ('=>',), stop=())
+    if arrow is not None and arrow < b:
+      if arrow != a + 1:
+        return False  # a formal part with a conversion or a selection
+      f = by_name.get(toks[a].text)
+      a = arrow + 1
+    else:
+      f = formals[pos] if pos < len(formals) else None
+    if f is None:
+      return False
+    _, mode, cls = f
+    for k4 in range(a, b):
+      n = toks[k4].text
+      if n not in names or toks[k4 - 1].text in ('.', "'"):
+        continue
+      if mode == 'in':
+        r.add(n)
+      elif mode in ('out', 'inout') and cls == 'signal' and k4 == a:
+        d.add(n)
+        tg.add(k4)
+      else:
+        return False
+  read |= r
+  driven |= d
+  targets |= tg
+  return True
+
+
+def signal_aliases(toks, a, b, names):
+  """{alias: signals of `names` its aliased name reads} of the alias
+  declarations in toks[a:b]."""
+  out = {}
+  for k in range(a, b):
+    if toks[k].text != 'alias' or toks[k + 1].kind != 'id':
+      continue
+    semi = skip_to(toks, k, (';',), stop=())
+    is_ = skip_to(toks, k, ('is',))
+    if semi is None or is_ is None or is_ > semi:
+      continue
+    hit = {toks[j].text for j in range(is_ + 1, semi)
+           if toks[j].text in names and toks[j - 1].text not in ('.', "'")}
+    if hit:
+      out[toks[k + 1].text] = hit
   return out
 
 
@@ -847,10 +984,12 @@ def context_start(toks, e):
   return start
 
 
-def variant(src, top, why=None):
+def variant(src, top, why=None, other_units=None, other_procs=None):
   """(new source, {signal: mode}) or raise Unsure / return None when the
   case has nothing to expose.  `why`, a Counter, collects the reason each
-  signal is left internal."""
+  signal is left internal.  `other_units` are the port modes of the units
+  of the case's other files (case_units), `other_procs` the formals of
+  their procedures."""
   why = collections.Counter() if why is None else why
   toks = tokenize(src)
   ents = entities(toks)
@@ -900,16 +1039,36 @@ def variant(src, top, why=None):
   for j in range(len(toks) - 2):
     if toks[j].text in ('type', 'subtype') and toks[j + 2].text == 'is':
       file_types += decl_items(toks, j, len(toks), limit=1)
-  units = unit_port_modes(toks)
+  units = dict(other_units or {})
+  units.update(unit_port_modes(toks))
   all_names = [n for s in sigs for n in s.names]
   mode_why = {}
-  modes = classify(toks, begin, aend, all_names, units, skip, mode_why)
+  procs = merge_formals(other_procs or {}, procedure_formals(toks))
+  aliases = signal_aliases(toks, dstart, aend, set(all_names))
+  modes = classify(toks, begin, aend, all_names + list(aliases), units, skip,
+                   mode_why, procs)
+  # what is done through an alias is done to the signals it names
+  for a, targets in aliases.items():
+    for n in targets:
+      if modes[a] == 'out' and modes[n] is not None:
+        modes[n] = 'out'
+      elif modes[a] is None and mode_why.get(a) != 'unused':
+        modes[n] = None
+        mode_why[n] = 'aliased'
+      elif modes[a] == 'in' and modes[n] is None and \
+          mode_why.get(n) == 'unused':
+        modes[n] = 'in'
+        del mode_why[n]
   exposed = {}
   moved = []
   for s in sigs:
     if not any(modes.get(n) for n in s.names):
       for n in s.names:
         why[mode_why.get(n, 'unused')] += 1
+      continue
+    # a guarded signal (`register`, `bus`): a port cannot be a register
+    if refs(toks, s.colon + 1, s.semi) & {'register', 'bus'}:
+      why['guarded signal'] += len(s.names)
       continue
     # -synth drops a real or time object: it cannot be a port
     if skip and refs(toks, s.colon + 1, s.semi) & {'real', 'time',
@@ -1853,6 +2012,43 @@ def rewrite_args(args, src_dir, dst_dir, top_file, new_top):
   return out
 
 
+def case_units(case_dir, files, top_file):
+  """{unit: {port: mode}} of the entities and components of the case's files
+  other than top_file.  A unit declared twice with different ports is left
+  out: which one an instance binds is not known here."""
+  units, clash = {}, set()
+  for f in files:
+    p = os.path.join(case_dir, f)
+    if f == top_file or not os.path.isfile(p):
+      continue
+    try:
+      found = unit_port_modes(tokenize(open(p, encoding='latin-1').read()))
+    except (Unsure, IndexError, ValueError):
+      continue
+    for name, modes in found.items():
+      if name in units and units[name] != modes:
+        clash.add(name)
+      units[name] = modes
+  for name in clash:
+    del units[name]
+  return units
+
+
+def case_procs(case_dir, files, top_file):
+  """{procedure: formals} of the case's files other than top_file."""
+  maps = []
+  for f in files:
+    p = os.path.join(case_dir, f)
+    if f == top_file or not os.path.isfile(p):
+      continue
+    try:
+      maps.append(procedure_formals(
+          tokenize(open(p, encoding='latin-1').read())))
+    except (Unsure, IndexError, ValueError):
+      continue
+  return merge_formals(*maps)
+
+
 def top_has_ports(src, top):
   """Does the top entity already have ports (the case is synthesizable as it
   is)?"""
@@ -1997,8 +2193,11 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
         if top_file is not None and ghdl is not None and not any(
             a in ('-map', '-L') or a.startswith('-work') for a in args):
           try:
-            new, exposed = variant(open(os.path.join(case_dir, top_file),
-                                        encoding='latin-1').read(), top)
+            new, exposed = variant(
+                open(os.path.join(case_dir, top_file),
+                     encoding='latin-1').read(), top, None,
+                case_units(case_dir, files, top_file),
+                case_procs(case_dir, files, top_file))
           except (Unsure, IndexError, ValueError):
             new = None
         if new is None:
@@ -2021,7 +2220,9 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
     src = open(os.path.join(case_dir, top_file), encoding='latin-1').read()
     why = collections.Counter()
     try:
-      new, exposed = variant(src, top, why)
+      new, exposed = variant(src, top, why,
+                             case_units(case_dir, case_files(args), top_file),
+                             case_procs(case_dir, case_files(args), top_file))
     except Unsure as e:
       stats['unsure: ' + str(e)] += 1
       if verbose:
