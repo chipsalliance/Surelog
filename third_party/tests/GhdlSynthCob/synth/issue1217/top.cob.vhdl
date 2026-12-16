@@ -10,6 +10,11 @@ package top_cob_pkg is
 		c : std_logic;
 		d : std_logic;
 	end record;
+  type record_r is record
+		s : subrecord_r;
+		a : std_logic;
+		b : std_logic;
+	end record;
 end package top_cob_pkg;
 
 library IEEE;
@@ -19,18 +24,15 @@ use ieee.numeric_std.all;
 use work.top_cob_pkg.all;
 entity top is
 port (p, q : out std_logic;
-    s : out subrecord_r);
+    s : out subrecord_r;
+    r : out record_r);
 end entity;
 
 architecture arch of top is
 	-- moved to package top_cob_pkg
-	type record_r is record
-		s : subrecord_r;
-		a : std_logic;
-		b : std_logic;
-	end record;
+	-- moved to package top_cob_pkg
 	-- moved to the port clause
-	signal r : record_r;
+	-- moved to the port clause
 begin
 	s <= ('0', '0');
 	r <= (s, '0', '1');

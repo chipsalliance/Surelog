@@ -13,6 +13,16 @@ library IEEE;
 use IEEE.STD_LOGIC_1164.ALL;
 use IEEE.NUMERIC_STD.ALL;
 
+package uart_debouncer_cob_pkg is
+  constant LATENCY : natural := 4;  -- the generic's default
+  constant SHREG_DEPTH : natural := LATENCY-1;
+end package uart_debouncer_cob_pkg;
+
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.NUMERIC_STD.ALL;
+
+use work.uart_debouncer_cob_pkg.all;
 entity UART_DEBOUNCER is
     Generic (
         -- latency of debouncer in clock cycles, minimum value is 2,
@@ -23,6 +33,7 @@ entity UART_DEBOUNCER is
         CLK     : in  std_logic; -- system clock
         DEB_IN  : in  std_logic; -- input of signal from outside FPGA
         DEB_OUT : out std_logic;
+    input_shreg : out std_logic_vector(SHREG_DEPTH-1 downto 0);
     output_reg_rst : out std_logic;
     output_reg_set : out std_logic  -- output of debounced (filtered) signal
     );
@@ -30,9 +41,9 @@ end entity;
 
 architecture RTL of UART_DEBOUNCER is
 
-    constant SHREG_DEPTH : natural := LATENCY-1;
+    -- moved to package uart_debouncer_cob_pkg
 
-    signal input_shreg    : std_logic_vector(SHREG_DEPTH-1 downto 0);
+    -- moved to the port clause
     -- moved to the port clause
     -- moved to the port clause
 

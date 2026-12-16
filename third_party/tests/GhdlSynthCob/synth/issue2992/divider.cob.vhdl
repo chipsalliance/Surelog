@@ -8,6 +8,25 @@ use ieee.math_real.all;
 use ieee.fixed_pkg.all;
 use ieee.fixed_float_types.all;
 
+package divider_nrd_pipe_cob_pkg is
+  constant q_scale_dividend : integer := 12;  -- the generic's default
+  constant q_scale_divisor : integer := 12;  -- the generic's default
+  constant width_dividend : integer := 16;  -- the generic's default
+  constant width_divisor : integer := 16;  -- the generic's default
+  subtype dividend_t is sfixed(width_dividend - q_scale_dividend - 1 downto -q_scale_dividend);
+  subtype divisor_t is sfixed(width_divisor - q_scale_divisor - 1 downto -q_scale_divisor);
+  subtype quotient_t is sfixed(width_dividend - q_scale_dividend - 1 downto -q_scale_dividend);
+  subtype remainder_t is sfixed(width_dividend - q_scale_dividend - 1 downto -q_scale_dividend);
+end package divider_nrd_pipe_cob_pkg;
+
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use ieee.math_real.all;
+use ieee.fixed_pkg.all;
+use ieee.fixed_float_types.all;
+
+use work.divider_nrd_pipe_cob_pkg.all;
 entity divider_nrd_pipe is
   generic (
     q_scale_dividend   : integer := 12;
@@ -26,40 +45,45 @@ entity divider_nrd_pipe is
     dividend     : in    std_logic_vector(width_dividend - 1 downto 0); -- Dividend signal
     divisor      : in    std_logic_vector(width_divisor - 1 downto 0); -- Divisor signal
     div_result   : out   std_logic_vector(width_div_result - 1 downto 0);
+    dividend_sign : out dividend_t;
+    divisor_sign : out divisor_t;
     sign_swap : out std_logic;
     input_valid_sign : out std_logic;
     input_valid_pipe : out std_logic_vector(width_dividend - 1 downto 0);
     divisor_z : out sfixed(width_divisor - q_scale_divisor - 1 downto -q_scale_divisor);
     dividend_z : out sfixed(width_dividend - q_scale_dividend - 1 downto -q_scale_dividend);
+    quotient : out quotient_t;
+    remainder : out remainder_t;
     remainder_slv : out std_logic_vector(width_dividend - 1 downto 0);
     sign_swap_pipe : out std_logic_vector(width_dividend - 1 downto 0);
     div_result_tmp : out sfixed(width_div_result - q_scale_div_result - 1 downto -q_scale_div_result);
     input_valid_final : out std_logic;
-    sign_swap_final : out std_logic -- Division result signal
+    sign_swap_final : out std_logic;
+    quotient_rnd : out quotient_t -- Division result signal
   );
 end entity divider_nrd_pipe;
 
 architecture behavioral of divider_nrd_pipe is
-  subtype dividend_t is sfixed(width_dividend - q_scale_dividend - 1 downto -q_scale_dividend);
-  subtype divisor_t is sfixed(width_divisor - q_scale_divisor - 1 downto -q_scale_divisor);
-  subtype quotient_t is sfixed(width_dividend - q_scale_dividend - 1 downto -q_scale_dividend);
-  subtype remainder_t is sfixed(width_dividend - q_scale_dividend - 1 downto -q_scale_dividend);
+  -- moved to package divider_nrd_pipe_cob_pkg
+  -- moved to package divider_nrd_pipe_cob_pkg
+  -- moved to package divider_nrd_pipe_cob_pkg
+  -- moved to package divider_nrd_pipe_cob_pkg
 
-  signal dividend_sign     : dividend_t;
-  signal divisor_sign      : divisor_t;
   -- moved to the port clause
   -- moved to the port clause
   -- moved to the port clause
   -- moved to the port clause
   -- moved to the port clause
-  signal quotient          : quotient_t;
-  signal remainder         : remainder_t;
   -- moved to the port clause
   -- moved to the port clause
   -- moved to the port clause
   -- moved to the port clause
   -- moved to the port clause
-  signal quotient_rnd      : quotient_t;
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
 
 begin
   process_label : process (clk, rst)

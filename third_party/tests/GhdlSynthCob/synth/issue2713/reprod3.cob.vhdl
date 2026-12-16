@@ -5,6 +5,19 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
+package reprod_cob_pkg is
+  constant width : integer range 1 to 128 := 32;  -- the generic's default
+  type reg_bank is record
+    conf  : std_logic_vector( width-1 downto 0);
+    count :std_logic_vector( width-1 downto 0);
+  end record;
+end package reprod_cob_pkg;
+
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+use work.reprod_cob_pkg.all;
 entity reprod is
   generic (
     abits : integer := 16;
@@ -19,15 +32,13 @@ entity reprod is
     write   : in  std_logic_vector (dbits/8-1 downto 0);
     read    : in  std_logic_vector (dbits/8-1 downto 0);
     do : out std_logic_vector(width - 1 downto 0);
+    rb : out reg_bank;
     la : out std_logic_vector (abits-1 downto 0)
     );
 end;
 
 architecture rtl of reprod is
-  type reg_bank is record
-    conf  : std_logic_vector( width-1 downto 0);
-    count :std_logic_vector( width-1 downto 0);
-  end record;
+  -- moved to package reprod_cob_pkg
   
   constant reg_bank_NONE : reg_bank :=
     (conf => (others => '0'), count => (others => '0'));
@@ -59,7 +70,7 @@ architecture rtl of reprod is
     return ret;
     end;
 
-  signal rb : reg_bank; 
+  -- moved to the port clause 
   -- moved to the port clause 
 
 begin

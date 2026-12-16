@@ -5,6 +5,16 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
+package debounce_cob_pkg is
+  constant NUM_PINS : integer := 1;  -- the generic's default
+  type count_t is array (NUM_PINS-1 downto 0) of integer;
+end package debounce_cob_pkg;
+
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+use work.debounce_cob_pkg.all;
 entity Debounce is
    generic (
       DEBOUNCE_COUNT : integer := 33300;
@@ -14,14 +24,15 @@ entity Debounce is
       i_clk : in  std_logic;
       i_ins : in  std_logic_vector(NUM_PINS-1 downto 0);
       o_out : out std_logic_vector(NUM_PINS-1 downto 0);
+    counter : out count_t := (others => 0);
     state : out std_logic_vector(NUM_PINS-1 downto 0) := (others => '0')
    );
 end entity Debounce;
 
 architecture Rtl of Debounce is
 
-   type count_t is array (NUM_PINS-1 downto 0) of integer;
-   signal counter : count_t := (others => 0);
+   -- moved to package debounce_cob_pkg
+   -- moved to the port clause
    -- moved to the port clause
 
 begin
