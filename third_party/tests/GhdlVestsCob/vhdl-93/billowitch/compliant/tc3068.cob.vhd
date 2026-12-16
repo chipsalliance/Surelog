@@ -80,6 +80,7 @@ END c12s06b02x00p06n01i03068arch_a;
 use work.c12s06b02x00p06n01i03068pkg.all;
 ENTITY c12s06b02x00p06n01i03068ent IS
   port (
+    S1 : out severity_level_cons_vector;
     S3 : in integer;
     SS : out integer := 0);
 END c12s06b02x00p06n01i03068ent;
@@ -98,7 +99,7 @@ ARCHITECTURE c12s06b02x00p06n01i03068arch OF c12s06b02x00p06n01i03068ent IS
         );
   end component;
   for T1 : model use entity work.c12s06b02x00p06n01i03068ent_a(c12s06b02x00p06n01i03068arch_a);
-  signal S1 : severity_level_cons_vector;
+  -- moved to the port clause
   -- moved to the port clause
   -- moved to the port clause
 BEGIN

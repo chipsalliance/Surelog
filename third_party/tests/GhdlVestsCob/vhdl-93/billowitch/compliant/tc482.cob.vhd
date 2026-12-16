@@ -72,6 +72,7 @@ end package body c03s02b01x01p19n01i00482ent_cob_pkg;
 use work.c03s02b01x01p19n01i00482ent_cob_pkg.all;
 ENTITY c03s02b01x01p19n01i00482ent IS
   port (
+    S1 : out positive_state;
     S3 : in positive_state := C66);
 END c03s02b01x01p19n01i00482ent;
 
@@ -100,7 +101,7 @@ ARCHITECTURE c03s02b01x01p19n01i00482arch OF c03s02b01x01p19n01i00482ent IS
   end component;
   for T1 : model1 use entity work.model(model);
 
-  signal S1 : positive_state;
+  -- moved to the port clause
   signal S2 : positive_state;
   -- moved to the port clause
 BEGIN

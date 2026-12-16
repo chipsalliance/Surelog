@@ -62,6 +62,7 @@ end package c03s02b01x01p19n01i00454ent_cob_pkg;
 use work.c03s02b01x01p19n01i00454ent_cob_pkg.all;
 ENTITY c03s02b01x01p19n01i00454ent IS
   port (
+    S1 : out byte;
     S3 : in byte := C77);
 END c03s02b01x01p19n01i00454ent;
 
@@ -89,7 +90,7 @@ ARCHITECTURE c03s02b01x01p19n01i00454arch OF c03s02b01x01p19n01i00454ent IS
   end component;
   for T1 : model1 use entity work.model(model);
 
-  signal S1 : byte;
+  -- moved to the port clause
   signal S2 : byte;
   -- moved to the port clause
 BEGIN

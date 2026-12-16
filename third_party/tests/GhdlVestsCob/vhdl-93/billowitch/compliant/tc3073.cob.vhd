@@ -80,6 +80,7 @@ END c12s06b02x00p06n01i03073arch_a;
 use work.c12s06b02x00p06n01i03073pkg.all;
 ENTITY c12s06b02x00p06n01i03073ent IS
   port (
+    S1 : out positive_cons_vector;
     S3 : in integer;
     SS : out integer := 0);
 END c12s06b02x00p06n01i03073ent;
@@ -98,7 +99,7 @@ ARCHITECTURE c12s06b02x00p06n01i03073arch OF c12s06b02x00p06n01i03073ent IS
         );
   end component;
   for T1 : model use entity work.c12s06b02x00p06n01i03073ent_a(c12s06b02x00p06n01i03073arch_a);
-  signal S1 : positive_cons_vector;
+  -- moved to the port clause
   -- moved to the port clause
   -- moved to the port clause
 BEGIN

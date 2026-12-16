@@ -38,6 +38,8 @@ library ieee;  use ieee.std_logic_1164.all;
                use work.processor_cob_pkg.all;
 entity processor is
   port (
+    source1 : out std_logic_word;
+    source2 : out std_logic_word;
     destination : in std_logic_word);
                end entity processor;
 
@@ -65,7 +67,7 @@ entity processor is
 
                  -- moved to package processor_cob_pkg
 
-                 signal source1, source2 : std_logic_word;
+                 -- moved to the port clause
                  -- . . .
 
                begin
