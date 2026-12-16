@@ -108,6 +108,6 @@ begin
   dut : entity work.count2(buffered_outputs)
     port map ( clk => clk, q0 => q0, q1 => q1 );
 
-  -- removed: not synthesizable (simulation stimulus)le (simulation stimulus)
+  -- removed: not synthesizable (simulation stimulus)
 
 end architecture test;

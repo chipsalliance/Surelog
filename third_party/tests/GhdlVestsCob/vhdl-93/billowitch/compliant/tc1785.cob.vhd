@@ -98,33 +98,47 @@ end c09s06b00x00p04n07i01785arch_a;
 -----------------------------------------------------------------------
 
 use work.c09s06b00x00p04n07i01785pkg.all;
+package c09s06b00x00p04n07i01785ent_cob_pkg is
+  subtype reg32    is Bit_vector ( 31 downto 0 );
+  subtype string16    is String ( 1 to 16 );
+end package c09s06b00x00p04n07i01785ent_cob_pkg;
+
+use work.c09s06b00x00p04n07i01785pkg.all;
+use work.c09s06b00x00p04n07i01785ent_cob_pkg.all;
 ENTITY c09s06b00x00p04n07i01785ent IS
   port (
+    sig_0 : in Boolean := TRUE;
     sig_1 : in Bit := '0';
     sig_2 : in Character := '@';
+    sig_3 : in SEVERITY_LEVEL := NOTE;
     sig_4 : in Integer := 123456789;
+    sig_5 : in Real := 987654321.5;
+    sig_6 : in TIME := 110 NS;
     sig_7 : in Natural := 12312;
-    sig_8 : in Positive := 3423);
+    sig_8 : in Positive := 3423;
+    sig_9 : in String16 := "16 characters OK";
+    sig_A : in REG32 := B"0101_0010_1001_0101_0010_1010_0101_0100";
+    sig_B : in stuff := (( 123, 456.7 ), ( 890, 135.7 )));
 END c09s06b00x00p04n07i01785ent;
 
 
 use work.c09s06b00x00p04n07i01785pkg.all;
 ARCHITECTURE c09s06b00x00p04n07i01785arch OF c09s06b00x00p04n07i01785ent IS
-  subtype reg32    is Bit_vector ( 31 downto 0 );
-  subtype string16    is String ( 1 to 16 );
+  -- moved to package c09s06b00x00p04n07i01785ent_cob_pkg
+  -- moved to package c09s06b00x00p04n07i01785ent_cob_pkg
   
-  signal sig_0  :   Boolean        := TRUE;
   -- moved to the port clause
   -- moved to the port clause
-  signal sig_3  :   SEVERITY_LEVEL := NOTE;
-  -- moved to the port clause
-  signal sig_5  :   Real           := 987654321.5;
-  signal sig_6  :   TIME           := 110 NS;
   -- moved to the port clause
   -- moved to the port clause
-  signal sig_9  :   String16       := "16 characters OK";
-  signal sig_A  :   REG32          := B"0101_0010_1001_0101_0010_1010_0101_0100";
-  signal sig_B  :   stuff          := (( 123, 456.7 ), ( 890, 135.7 ));
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
 
   component MultiType
     port    (

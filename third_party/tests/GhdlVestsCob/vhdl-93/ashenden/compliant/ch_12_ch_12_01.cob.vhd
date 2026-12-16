@@ -53,7 +53,8 @@ entity ch_12_01 is
     b1 : out bit;
     sig1 : out bit;
     sig2 : out bit;
-    sig_out : out bit);
+    sig_out : out bit;
+    test_vector : out bit_vector(1 to 3));
 
 end entity ch_12_01;
 
@@ -63,7 +64,7 @@ use stimulus.stimulus_generators.all;
 architecture test of ch_12_01 is
 
   -- moved to the port clause
-  signal test_vector : bit_vector(1 to 3);
+  -- moved to the port clause
 
 begin
 

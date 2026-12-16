@@ -104,7 +104,9 @@ begin
 
   -- end code from book
 
-  -- removed: not synthesizable (simulation stimulus)reset_gen : reset <= '1' after 80 ns, '0' after 105 ns;
+  -- removed: not synthesizable (simulation stimulus)
+
+  reset_gen : reset <= '1' after 80 ns, '0' after 105 ns;
 
   stimulus_word : word_in <= X"11111111" after 25 ns,
                              X"22222222" after 65 ns,

@@ -27,11 +27,19 @@
 --
 -- ---------------------------------------------------------------------
 
+package processor_cob_pkg is
+  subtype word is bit_vector(0 to 31);
+  type alu_op_type is (pass1, pass2, add, subtract);
+end package processor_cob_pkg;
+
+use work.processor_cob_pkg.all;
 entity processor is
   port (
     phase1 : in bit;
     source1_reg_out_en : in bit;
-    other_signal : in bit);
+    other_signal : in bit;
+    alu_opcode : in alu_op_type;
+    destination : out word);
 end entity processor;
 
 
@@ -40,7 +48,7 @@ end entity processor;
 
 architecture rtl of processor is
 
-  subtype word is bit_vector(0 to 31);
+  -- moved to package processor_cob_pkg
   type word_vector is array (natural range <>) of word;
 
   function resolve_unique ( drivers : word_vector ) return word is
@@ -53,7 +61,7 @@ architecture rtl of processor is
 
   -- not in book
 
-  type alu_op_type is (pass1, pass2, add, subtract);
+  -- moved to package processor_cob_pkg
 
   procedure perform_alu_op ( signal alu_opcode : in alu_op_type;
 			     signal source1, source2 : in word;
@@ -64,8 +72,8 @@ architecture rtl of processor is
   end procedure perform_alu_op;
 
   -- moved to the port clause
-  signal alu_opcode : alu_op_type;
-  signal destination : word;
+  -- moved to the port clause
+  -- moved to the port clause
 
   -- end not in book
 

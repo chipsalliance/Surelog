@@ -38,7 +38,9 @@ entity fg_05_20 is
   port (
     alu_function : in alu_function_type := alu_pass_a;
     a : in bit_vector(15 downto 0);
-    b : in bit_vector(15 downto 0));
+    b : in bit_vector(15 downto 0);
+    functional_result : out bit_vector(15 downto 0);
+    equivalent_result : out bit_vector(15 downto 0));
 end entity fg_05_20;
 
 
@@ -88,7 +90,7 @@ architecture test of fg_05_20 is
 
   -- moved to the port clause
   -- moved to the port clause
-  signal functional_result, equivalent_result : bit_vector(15 downto 0);
+  -- moved to the port clause
 
 begin
 

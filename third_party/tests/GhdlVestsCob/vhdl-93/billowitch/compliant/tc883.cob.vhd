@@ -33,14 +33,16 @@
 
 ENTITY c10s01b00x00p08n01i00883ent IS
   port (
+    S1 : out INTEGER;
+    S2 : out INTEGER;
     GS1 : in INTEGER;
     GS2 : in INTEGER);
 END c10s01b00x00p08n01i00883ent;
 
 ARCHITECTURE c10s01b00x00p08n01i00883arch OF c10s01b00x00p08n01i00883ent IS
 
-  signal S1   : INTEGER;
-  signal S2   : INTEGER;
+  -- moved to the port clause
+  -- moved to the port clause
   -- moved to the port clause
   -- moved to the port clause
   signal PS1   : INTEGER;

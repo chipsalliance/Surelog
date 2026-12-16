@@ -75,14 +75,23 @@ begin
   portA <= gA after 11 ns;
 end c09s06b00x00p04n05i01787arch_a;
 
+package c09s06b00x00p04n05i01787ent_cob_pkg is
+  subtype reg32    is Bit_vector ( 31 downto 0 );
+  subtype string16    is String ( 1 to 16 );
+end package c09s06b00x00p04n05i01787ent_cob_pkg;
+
+use work.c09s06b00x00p04n05i01787ent_cob_pkg.all;
 ENTITY c09s06b00x00p04n05i01787ent IS
   port (
     signal0 : out Boolean;
     signal1 : out Bit;
     signal2 : out Character;
+    signal3 : out SEVERITY_LEVEL;
     signal4 : out Integer;
     signal7 : out Natural;
-    signal8 : out Positive);
+    signal8 : out Positive;
+    signal9 : out String16;
+    signalA : out Reg32);
 END c09s06b00x00p04n05i01787ent;
 
 ARCHITECTURE c09s06b00x00p04n05i01787arch OF c09s06b00x00p04n05i01787ent IS
@@ -116,20 +125,20 @@ ARCHITECTURE c09s06b00x00p04n05i01787arch OF c09s06b00x00p04n05i01787ent IS
   end component;
   for u1 : MultiType use entity work.c09s06b00x00p04n05i01787ent_a(c09s06b00x00p04n05i01787arch_a);
 
-  subtype reg32    is Bit_vector ( 31 downto 0 );
-  subtype string16    is String ( 1 to 16 );
+  -- moved to package c09s06b00x00p04n05i01787ent_cob_pkg
+  -- moved to package c09s06b00x00p04n05i01787ent_cob_pkg
   
   -- moved to the port clause
   -- moved to the port clause
   -- moved to the port clause
-  signal signal3  :   SEVERITY_LEVEL ;
+  -- moved to the port clause
   -- moved to the port clause
   signal signal5  :   Real           ;
   signal signal6  :   TIME           ;
   -- moved to the port clause
   -- moved to the port clause
-  signal signal9  :   String16       ;
-  signal signalA  :   Reg32          ;
+  -- moved to the port clause
+  -- moved to the port clause
   
 
 BEGIN

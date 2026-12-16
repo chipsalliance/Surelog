@@ -57,7 +57,8 @@ entity fg_05_21 is
     b : out bit;
     c_in : out bit;
     s : out bit;
-    c_out : out bit);
+    c_out : out bit;
+    test_vector : out bit_vector(1 to 3));
 end entity fg_05_21;
 
 library stimulus;
@@ -66,7 +67,7 @@ use stimulus.stimulus_generators.all;
 architecture test of fg_05_21 is
 
   -- moved to the port clause
-  signal test_vector : bit_vector(1 to 3);
+  -- moved to the port clause
 
 begin
 

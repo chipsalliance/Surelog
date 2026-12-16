@@ -58,7 +58,8 @@ entity ch_05_21 is
     serial_select : out bit;
     write_en : out bit;
     bus_clk : out bit;
-    serial_wr : out bit);
+    serial_wr : out bit;
+    test_input : out bit_vector(2 downto 0));
 
 end entity ch_05_21;
 
@@ -74,7 +75,7 @@ architecture test of ch_05_21 is
 
   use stimulus.stimulus_generators.all;
 
-  signal test_input : bit_vector(2 downto 0);
+  -- moved to the port clause
 
 begin
 
