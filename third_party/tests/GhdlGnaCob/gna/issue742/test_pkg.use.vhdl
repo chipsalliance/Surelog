@@ -10,11 +10,14 @@ use work.test_pkg.all;
 entity test_pkg_use is
   port (
     t_sl_array_in : in t_sl_array(0 to 3);
-    t_sl_array_out : out t_sl_array(0 to 3)
+    t_sl_array_out : out t_sl_array(0 to 3);
+    t_slv_array_in : in t_slv_array(0 to 3)(7 downto 0);
+    t_slv_array_out : out t_slv_array(0 to 3)(7 downto 0)
   );
 end entity test_pkg_use;
 
 architecture cob of test_pkg_use is
 begin
   t_sl_array_out <= t_sl_array_in;
+  t_slv_array_out <= t_slv_array_in;
 end architecture cob;
