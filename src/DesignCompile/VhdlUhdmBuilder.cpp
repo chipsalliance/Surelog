@@ -11521,8 +11521,12 @@ class VhdlUhdmBuilder::Impl {
         int dir = vpiInput;
         int cls = vpiConstantClass;
         mode_view* view = nullptr;
+        // `k : natural := 1`: the default a call that omits the formal uses
+        // (LRM 4.2.2.1), as SystemVerilog's io_decl carries it in vpiExpr.
+        VP::Conditional_expressionContext* dflt = nullptr;
         if (auto cd = o->interface_constant_declaration()) {
           ts = buildInterfaceType(cd->interface_type_indication(), sc);
+          dflt = cd->conditional_expression();
         } else if (o->interface_signal_declaration() &&
                    o->interface_signal_declaration()->mode_view_indication()) {
           // signal p : view v: a signal of the record, each element in its
@@ -11538,6 +11542,7 @@ class VhdlUhdmBuilder::Impl {
           cls = vpiSignalClass;
         } else if (auto sd = o->interface_signal_declaration()) {
           ts = buildInterfaceType(sd->interface_type_indication(), sc);
+          dflt = sd->conditional_expression();
           if (sd->signal_mode()) dir = modeDirection(sd->signal_mode());
           // A formal without a class is a signal only when declared so.
           cls = sd->KW_SIGNAL() ? vpiSignalClass : vpiConstantClass;
@@ -11545,6 +11550,7 @@ class VhdlUhdmBuilder::Impl {
             cls = vpiVariableClass;
         } else if (auto vd = o->interface_variable_declaration()) {
           ts = buildInterfaceType(vd->interface_type_indication(), sc);
+          dflt = vd->conditional_expression();
           if (vd->signal_mode()) dir = modeDirection(vd->signal_mode());
           cls = vpiVariableClass;
         } else if (auto fd = o->interface_file_declaration()) {
@@ -11560,6 +11566,13 @@ class VhdlUhdmBuilder::Impl {
           io->VpiObjectClass(cls);
           if (view) io->Mode_view(view);
           if (ts) io->Typespec(refTs(ts, io));
+          if (dflt && dir == vpiInput) {
+            if (expr* x = asContextType(buildConditionalExpr(dflt, sc),
+                                        tsFamily(ts))) {
+              x->VpiParent(io);
+              io->Expr(x);
+            }
+          }
           io->VpiParent(tf);
           ios->push_back(io);
           Sym sy;
