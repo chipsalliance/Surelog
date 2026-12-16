@@ -3,15 +3,17 @@
 -- the design is controllable (in) and observable (out).  Do not edit.
 entity ee is
   port (
+    x : out bit;
     a : out bit;
     b : out bit;
     foo : in boolean;
     bar : in boolean;
+    y : in integer;
     v : in bit_vector(1 to 2)); end entity;
 architecture aa of ee is
-    signal x, c : bit;
+    signal c : bit;
     -- moved to the port clause
-    signal y          : integer;
+    -- moved to the port clause
     -- moved to the port clause
 
     procedure pcall(x : in bit; y : in integer);

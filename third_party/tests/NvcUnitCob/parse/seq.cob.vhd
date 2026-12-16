@@ -3,11 +3,13 @@
 -- the design is controllable (in) and observable (out).  Do not edit.
 entity bb is
   port (
+    x : out integer;
+    y : out integer;
     z : out integer);
 end entity;
 
 architecture aa of bb is
-    signal x, y : integer;
+    -- moved to the port clause
     signal w : bit_vector(1 to 3);
 begin
 

@@ -78,12 +78,13 @@ end package;
 entity static is
     generic ( X : integer );
   port (
+    s : in bit_vector(1 to 3);
     s2 : in integer);
 end entity;
 
 architecture a of static is
     constant k : integer := X + 1;
-    signal s : bit_vector(1 to 3);
+    -- moved to the port clause
     -- moved to the port clause
     alias sx : bit is s(X);
     alias sx1 : bit is s(X + 1);

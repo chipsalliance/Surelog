@@ -3,12 +3,13 @@
 -- the design is controllable (in) and observable (out).  Do not edit.
 entity force1 is
   port (
-    s : out integer);
+    s : out integer;
+    b : in bit);
 end entity;
 
 architecture test of force1 is
     -- moved to the port clause
-    signal b : bit;
+    -- moved to the port clause
 begin
 
     p1: process is

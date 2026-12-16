@@ -4,12 +4,13 @@
 entity sanity1 is
   port (
     x : out bit;
-    y : out bit);
+    y : out bit;
+    z : out bit_vector(1 to 3));
 end entity;
 
 architecture test of sanity1 is
     -- moved to the port clause
-    signal z : bit_vector(1 to 3);
+    -- moved to the port clause
 
     type t_rec is record
         x, y : integer;
