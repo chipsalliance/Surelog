@@ -80,7 +80,9 @@ begin
 
   -- not in book
 
-  -- removed: not synthesizable (simulation stimulus)mulus : hold_req <= '1' after 40 ns, '0' after 80 ns;
+  -- removed: not synthesizable (simulation stimulus)
+
+  stimulus : hold_req <= '1' after 40 ns, '0' after 80 ns;
 
   -- removed: not synthesizable (simulation stimulus)
 

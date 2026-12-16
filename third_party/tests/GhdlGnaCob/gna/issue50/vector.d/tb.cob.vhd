@@ -10,17 +10,21 @@ use work.pkg_tb.all;
 
 entity tb is
   port (
-    clock_next : out std_logic := '0');
+    clock : out std_logic := '0';
+    clock_next : out std_logic := '0';
+    reset : in std_logic := '0';
+    n_error : out std_logic;
+    stopped : out std_logic);
 end tb;
 
 architecture behavior of tb is
 
-	signal clock      : std_logic  := '0';
 	-- moved to the port clause
-	signal reset      : std_logic  := '0';
+	-- moved to the port clause
+	-- moved to the port clause
 	--TOP signals
-	signal n_error    : std_logic;
-	signal stopped    : std_logic;
+	-- moved to the port clause
+	-- moved to the port clause
 
 begin
 

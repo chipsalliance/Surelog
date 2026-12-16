@@ -60,5 +60,7 @@ begin
             b   => b,
             y   => y );
 
-    -- removed: not synthesizable (simulation stimulus)  -- removed: not synthesizable (simulation stimulus)
+    -- removed: not synthesizable (simulation stimulus)
+
+    -- removed: not synthesizable (simulation stimulus)
 end architecture;

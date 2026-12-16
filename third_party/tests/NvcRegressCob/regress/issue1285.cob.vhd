@@ -8,6 +8,7 @@ use ieee.numeric_std.all;
 
 entity issue1285 is
   port (
+    clk : out std_logic := '0';
     rst : in std_logic := '0';
     dout : out std_logic_vector(31 downto 0);
     ctr : out unsigned(15 downto 0) := X"0000");
@@ -41,7 +42,7 @@ architecture tb of issue1285 is
   end procedure f_gen_clk;
 
   constant  c_clk_freq  : natural   := 100e3; -- Clk Freq
-  signal clk : std_logic := '0';
+  -- moved to the port clause
   -- moved to the port clause
   -- moved to the port clause
 

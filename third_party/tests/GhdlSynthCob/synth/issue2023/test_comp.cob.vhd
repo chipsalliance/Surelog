@@ -32,12 +32,24 @@ entity test_comp is
     reg_en        : in  std_logic;
     reg_rd_data   : out std_logic_vector(15 downto 0);
     reg_rd_ack    : out std_logic;
+    din_i_r : out std_logic_vector(7 downto 0);
+    din_q_r : out std_logic_vector(7 downto 0);
+    din_valid_r : out std_logic;
+    din_pps_r : out std_logic;
+    abs_i : out std_logic_vector(7 downto 0);
+    abs_q : out std_logic_vector(7 downto 0);
+    abs_pow : out std_logic_vector(15 downto 0);
+    abs_valid : out std_logic;
+    abs_pps : out std_logic;
+    ram_wr_addr : out std_logic_vector(8 downto 0);
+    ram_wr_en : out std_logic;
     ram_rd_valid : out std_logic;
     ram_rd_valid_r : out std_logic;
     ram_out_i : out std_logic_vector(7 downto 0);
     ram_out_q : out std_logic_vector(7 downto 0);
     ram_out_pow : out std_logic_vector(15 downto 0);
     ram_out_pps : out std_logic;
+    abs_pow_delayed : out std_logic_vector(15 downto 0);
     ram_out_i_r : out std_logic_vector(7 downto 0);
     ram_out_q_r : out std_logic_vector(7 downto 0);
     ram_out_pow_r : out std_logic_vector(15 downto 0);
@@ -56,20 +68,20 @@ end test_comp;
 
 architecture rtl_bob of test_comp is
 
-  signal din_i_r          : std_logic_vector(7 downto 0);
-  signal din_q_r          : std_logic_vector(7 downto 0);
-  signal din_valid_r      : std_logic;
-  signal din_pps_r        : std_logic;
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
 
-  signal abs_i            : std_logic_vector(7 downto 0);
-  signal abs_q            : std_logic_vector(7 downto 0);
-  signal abs_pow          : std_logic_vector(15 downto 0);
-  signal abs_valid        : std_logic;
-  signal abs_pps          : std_logic;
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
 
-  signal ram_wr_addr      : std_logic_vector(8 downto 0);
+  -- moved to the port clause
   signal ram_wr_data      : std_logic_vector(abs_i'length + abs_q'length + abs_pow'length + 1 - 1 downto 0);
-  signal ram_wr_en        : std_logic;
+  -- moved to the port clause
 
   signal ram_rd_addr      : std_logic_vector(ram_wr_addr'range);
   signal ram_rd_data      : std_logic_vector(ram_wr_data'range);
@@ -81,7 +93,7 @@ architecture rtl_bob of test_comp is
   -- moved to the port clause
   -- moved to the port clause
   -- moved to the port clause
-  signal abs_pow_delayed  : std_logic_vector(15 downto 0);
+  -- moved to the port clause
 
   -- moved to the port clause
   -- moved to the port clause

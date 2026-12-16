@@ -14,7 +14,53 @@ use work.polyamplib.all;
 
 entity master_testbench3 is
   port (
-    fifo_half_full : out std_logic := '0');
+    fastclk : in std_logic := '0';
+    resync : out std_logic := '0';
+    adc_data_0 : out std_logic_vector(23 downto 0);
+    adc_data_1 : out std_logic_vector(23 downto 0);
+    fifo_write : out std_logic;
+    fifo_input : out std_logic_vector(31 downto 0);
+    fifo_output : out std_logic_vector(31 downto 0);
+    id_code : out unsigned(3 downto 0);
+    fifo_isempty : out std_logic;
+    fifo_meter : out unsigned(7 downto 0);
+    fifo_half_full : out std_logic := '0';
+    enable_adcvalues : out std_logic := '0';
+    not_enable_adcvalues : out std_logic;
+    clk24M : in std_logic := '0';
+    clk4M : in std_logic := '0';
+    clk2M : in std_logic := '0';
+    advalue_0 : in signed(23 downto 0) := to_signed(192, 24);
+    adclk_0 : out std_logic;
+    ad_ser_data_0 : out std_logic;
+    n_drdy_0 : out std_logic;
+    n_sync_0 : out std_logic;
+    adi_busy_0 : out std_logic;
+    advalue_1 : in signed(23 downto 0) := to_signed(193, 24);
+    adclk_1 : out std_logic;
+    ad_ser_data_1 : out std_logic;
+    n_drdy_1 : out std_logic;
+    n_sync_1 : out std_logic;
+    adi_busy_1 : out std_logic;
+    addr_data : out std_logic_vector(31 downto 0);
+    exec_cmd : out std_logic := '0';
+    fifo_read : out std_logic := '0';
+    start_adcs : out std_logic := '0';
+    stop_adcs : out std_logic := '0';
+    mosi : out std_logic := '0';
+    miso : out std_logic;
+    sck : out std_logic := '1';
+    en_adc : out std_logic := '1';
+    en_incl : out std_logic := '1';
+    incl_miso : in std_logic := '0';
+    incl_mosi : out std_logic;
+    incl_sck : out std_logic;
+    incl_ena : out std_logic;
+    data_to_spi : in std_logic_vector(31 downto 0);
+    data_from_spi : out std_logic_vector(31 downto 0);
+    start : in std_logic := '0';
+    spim_busy : out std_logic := '0';
+    signal_running : in std_logic := '1');
   -- Nada !
 end master_testbench3;
 
@@ -26,65 +72,65 @@ architecture master_testbench3_arch of master_testbench3 is
   shared variable running : boolean := true;  -- Run testbench when true
 
   -- Global signals
-  signal fastclk              : std_logic := '0';
-  signal resync               : std_logic := '0';
-  signal adc_data_0           : std_logic_vector(23 downto 0);  -- Bus from AD-interface
-  signal adc_data_1           : std_logic_vector(23 downto 0);  -- to mux
-  signal fifo_write           : std_logic;
-  signal fifo_input           : std_logic_vector(31 downto 0);
-  signal fifo_output          : std_logic_vector(31 downto 0);
-  signal id_code              : unsigned(3 downto 0);
-  signal id_code_i            : unsigned(3 downto 0);
-  signal fifo_isempty         : std_logic;
-  signal fifo_meter           : unsigned(7 downto 0);
   -- moved to the port clause
-  signal enable_adcvalues     : std_logic := '0';  -- Enable automatic emission of values
-  signal not_enable_adcvalues : std_logic;
+  -- moved to the port clause
+  -- moved to the port clause  -- Bus from AD-interface
+  -- moved to the port clause  -- to mux
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  signal id_code_i            : unsigned(3 downto 0);
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause  -- Enable automatic emission of values
+  -- moved to the port clause
 
   -- Clocks
-  signal clk24M : std_logic := '0';
-  signal clk4M  : std_logic := '0';
-  signal clk2M  : std_logic := '0';
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
 
 
   -- Channel 0
-  signal advalue_0     : signed(23 downto 0) := to_signed(192, 24);  --Input to ADC
-  signal adclk_0       : std_logic;
-  signal ad_ser_data_0 : std_logic;
-  signal n_drdy_0      : std_logic;
-  signal n_sync_0      : std_logic;
-  signal adi_busy_0    : std_logic;
+  -- moved to the port clause  --Input to ADC
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
 
   -- Channel 1
-  signal advalue_1     : signed(23 downto 0) := to_signed(193, 24);
-  signal adclk_1       : std_logic;
-  signal ad_ser_data_1 : std_logic;
-  signal n_drdy_1      : std_logic;
-  signal n_sync_1      : std_logic;
-  signal adi_busy_1    : std_logic;
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
 
   -- Spi interface
-  signal addr_data  : std_logic_vector(31 downto 0);  -- Received command/data
-  signal exec_cmd   : std_logic := '0';
-  signal fifo_read  : std_logic := '0';
-  signal start_adcs : std_logic := '0';
-  signal stop_adcs  : std_logic := '0';
-  signal mosi       : std_logic := '0';
-  signal miso       : std_logic;
-  signal sck        : std_logic := '1';
-  signal en_adc     : std_logic := '1';               -- Active low
-  signal en_incl    : std_logic := '1';               -- Active low
-  signal incl_miso  : std_logic := '0';
-  signal incl_mosi  : std_logic;
-  signal incl_sck   : std_logic;
-  signal incl_ena   : std_logic;
+  -- moved to the port clause  -- Received command/data
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause               -- Active low
+  -- moved to the port clause               -- Active low
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
 
   -- Simulation
-  signal data_to_spi    : std_logic_vector(31 downto 0);
-  signal data_from_spi  : std_logic_vector(31 downto 0);
-  signal start          : std_logic := '0';
-  signal spim_busy      : std_logic := '0';
-  signal signal_running : std_logic := '1';
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
 
   
 begin  -- master_testbench3_arch

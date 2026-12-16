@@ -195,6 +195,10 @@ entity Function_Z3fooi is
 		output : out signed(31 downto 0);
 		ready : out std_logic;
     stackPointer : out unsigned(7 downto 0);
+    ramAddress : out unsigned(7 downto 0);
+    ramWriteEnable : out std_logic;
+    ramDataIn : out std_logic_vector(31 downto 0);
+    ramDataOut : out std_logic_vector(31 downto 0);
     ramAddress0 : out unsigned(7 downto 0);
     ramWriteEnable0 : out std_logic;
     ramDataIn0 : out std_logic_vector(31 downto 0);
@@ -213,10 +217,10 @@ end Function_Z3fooi;
 architecture behavioral of Function_Z3fooi is
 	-- moved to the port clause
 
-	signal ramAddress : unsigned(7 downto 0);
-	signal ramWriteEnable : std_logic;
-	signal ramDataIn : std_logic_vector(31 downto 0);
-	signal ramDataOut : std_logic_vector(31 downto 0);
+	-- moved to the port clause
+	-- moved to the port clause
+	-- moved to the port clause
+	-- moved to the port clause
 	-- signals for Ram0
 	-- moved to the port clause
 	-- moved to the port clause

@@ -23,9 +23,13 @@ files outside its stimulus is left out (`timed`).
 
 Everything else in the file is copied verbatim.  A signal is left internal
 whenever the script cannot be sure: its type uses a name declared in the
-architecture or the entity (not visible from the port clause), it is passed
-to a procedure, aliased, or connected to an instance whose port modes are
-not in the case's own files.
+architecture or the entity that cannot move to a package the port clause
+sees (one reading a generic, a signal, an access or file type), it is
+passed to a procedure whose formals are not in the case's own files (or is
+overloaded), aliased, or connected to an instance -- or a block -- whose
+port modes are not in the case's own files.  The declarations a port's type
+needs (types, subtypes, constants, and the subprograms they use, bodies
+in a package body) move to a package <top>_cob_pkg in front of the entity.
 
 The upstream suites are never modified.  The variants form sibling suites,
 third_party/tests/<Suite>Cob/, with a batch.txt that names the generated file
@@ -322,7 +326,9 @@ def declared_names(toks, start, end):
   j = start
   while j < end:
     t = toks[j].text
-    if t == 'use':
+    if t == 'use' and toks[j - 1].text in (';', 'is'):
+      # a use clause (not the `use` of a configuration specification,
+      # `for u : comp use entity work.e;`)
       uses = True
     elif t in ('type', 'subtype', 'constant', 'alias', 'attribute', 'file',
                'component', 'function', 'procedure', 'variable', 'shared',
@@ -417,7 +423,14 @@ def dropped_processes(toks, begin, end):
     rhs = {t.text for t in toks[arrow + 1:semi]}
     if 'after' in rhs and toks[k].text in rhs:
       spans.append((st, semi))
-  return spans
+  # a labelled statement starts twice (at its label and after it): one span
+  merged = []
+  for a, b in sorted(spans):
+    if merged and a <= merged[-1][1]:
+      merged[-1] = (merged[-1][0], max(b, merged[-1][1]))
+    else:
+      merged.append((a, b))
+  return merged
 
 
 # What -synth keeps must not need simulation time or files: a statement
@@ -526,9 +539,29 @@ def skip_back(toks, j):
   return k
 
 
-def classify(toks, begin, end, sigs, units, skip=()):
+def block_port_modes(toks, pm):
+  """{port: mode} of the block header whose `port map` is at pm: the port
+  clause right before it, or None."""
+  if toks[pm - 1].text != ';' or toks[pm - 2].text != ')':
+    return None
+  depth = 0
+  for o in range(pm - 2, 0, -1):
+    if toks[o].text == ')':
+      depth += 1
+    elif toks[o].text == '(':
+      depth -= 1
+      if depth == 0:
+        if toks[o - 1].text != 'port':
+          return None
+        return port_modes(toks, (o - 1, pm - 2))
+  return None
+
+
+def classify(toks, begin, end, sigs, units, skip=(), why=None, procs=None):
   """{signal: 'out' | 'in' | None (leave internal)}.  What is in a span of
-  skip (a process -synth drops) neither drives nor reads."""
+  skip (a process -synth drops) neither drives nor reads.  `why`, a dict,
+  gets the reason of each None.  `procs` are the known procedures
+  (procedure_formals)."""
   names = set(sigs)
   driven, read, unsure = set(), set(), set()
   targets = set()  # token indices that are assignment targets
@@ -582,6 +615,8 @@ def classify(toks, begin, end, sigs, units, skip=()):
           if toks[k2 + 1].text != '.':
             break
       modes = units.get(unit)
+      if unit is None and pm == s:
+        modes = block_port_modes(toks, s)
       close = match_paren(toks, pm + 2)
       j = pm + 3
       position = 0
@@ -610,17 +645,27 @@ def classify(toks, begin, end, sigs, units, skip=()):
             targets.add(k4)
           else:
             unsure.add(n)
+            if why is not None:
+              why.setdefault(n, 'instance port of unknown mode'
+                             if mode is None else 'instance: not a simple '
+                             'actual')
         j = k3 + 1
       continue
-    # a procedure call: anything passed may be driven
+    # a procedure call: anything passed may be driven, unless the
+    # procedure's formals are known
     if toks[k].text in ('(', ';') and t.text not in (
         'if', 'case', 'for', 'while', 'loop', 'with', 'assert', 'report',
         'return', 'null', 'exit', 'next', 'wait', 'process', 'block',
         'end', 'elsif', 'else', 'when', 'begin'):
       semi = skip_to(toks, s, (';',), stop=())
+      if procs and procedure_call(toks, s, semi, names, procs, read, driven,
+                                  targets):
+        continue
       for k5 in range(s, semi or end):
         if toks[k5].text in names:
           unsure.add(toks[k5].text)
+          if why is not None:
+            why.setdefault(toks[k5].text, 'passed to a procedure')
   for j in range(begin + 1, end):
     if skipped(j):
       continue
@@ -639,6 +684,111 @@ def classify(toks, begin, end, sigs, units, skip=()):
       out[n] = 'in'
     else:
       out[n] = None
+      if why is not None:
+        why[n] = 'unused'
+  return out
+
+
+def procedure_formals(toks):
+  """{procedure: [(formal, mode, class)]} of the procedures declared in the
+  tokens.  A name declared with two different lists of formals (overloaded)
+  maps to None: which one a call binds is not known here."""
+  out = {}
+  for i in range(1, len(toks) - 2):
+    if toks[i].text != 'procedure' or toks[i - 1].text == 'end' or \
+        toks[i + 1].kind != 'id':
+      continue
+    name = toks[i + 1].text
+    if toks[i + 2].text != '(':
+      formals = []
+    else:
+      try:
+        close = match_paren(toks, i + 2)
+      except Unsure:
+        out[name] = None
+        continue
+      lst = interface_list(toks, i + 3, close)
+      if lst is None:
+        out[name] = None
+        continue
+      formals = [(n, mode, cls) for cls, names, mode, _, _ in lst
+                 for n in names]
+    if name in out and out[name] != formals:
+      out[name] = None
+    else:
+      out[name] = formals
+  return out
+
+
+def merge_formals(*maps):
+  out = {}
+  for m in maps:
+    for n, f in m.items():
+      out[n] = f if n not in out or out[n] == f else None
+  return out
+
+
+def procedure_call(toks, s, semi, names, procs, read, driven, targets):
+  """Classify the signals passed to the procedure call toks[s:semi] by the
+  modes of its formals: False when the procedure or a formal is not known."""
+  if semi is None:
+    return False
+  k = s
+  while toks[k + 1].text == '.' and toks[k + 2].kind == 'id':
+    k += 2
+  formals = procs.get(toks[k].text)
+  if formals is None:
+    return False
+  if toks[k + 1].text == ';':
+    return True
+  if toks[k + 1].text != '(' or match_paren(toks, k + 1) != semi - 1:
+    return False
+  by_name = {f[0]: f for f in formals}
+  r, d, tg = set(), set(), set()
+  for pos, (a, b) in enumerate(split_depth0(toks, k + 2, semi - 1, ',')):
+    arrow = skip_to(toks, a, ('=>',), stop=())
+    if arrow is not None and arrow < b:
+      if arrow != a + 1:
+        return False  # a formal part with a conversion or a selection
+      f = by_name.get(toks[a].text)
+      a = arrow + 1
+    else:
+      f = formals[pos] if pos < len(formals) else None
+    if f is None:
+      return False
+    _, mode, cls = f
+    for k4 in range(a, b):
+      n = toks[k4].text
+      if n not in names or toks[k4 - 1].text in ('.', "'"):
+        continue
+      if mode == 'in':
+        r.add(n)
+      elif mode in ('out', 'inout') and cls == 'signal' and k4 == a:
+        d.add(n)
+        tg.add(k4)
+      else:
+        return False
+  read |= r
+  driven |= d
+  targets |= tg
+  return True
+
+
+def signal_aliases(toks, a, b, names):
+  """{alias: signals of `names` its aliased name reads} of the alias
+  declarations in toks[a:b]."""
+  out = {}
+  for k in range(a, b):
+    if toks[k].text != 'alias' or toks[k + 1].kind != 'id':
+      continue
+    semi = skip_to(toks, k, (';',), stop=())
+    is_ = skip_to(toks, k, ('is',))
+    if semi is None or is_ is None or is_ > semi:
+      continue
+    hit = {toks[j].text for j in range(is_ + 1, semi)
+           if toks[j].text in names and toks[j - 1].text not in ('.', "'")}
+    if hit:
+      out[toks[k + 1].text] = hit
   return out
 
 
@@ -677,6 +827,7 @@ STD_NAMES = {
 Item = collections.namedtuple('Item', 'kind names first last movable')
 
 MOVABLE = ('type', 'subtype', 'constant')
+SUBPROGRAMS = ('function', 'procedure', 'pure', 'impure')
 
 
 def decl_items(toks, start, end, limit=None):
@@ -717,7 +868,8 @@ def decl_items(toks, start, end, limit=None):
       close = match_paren(toks, stop + 1)
       names.update(t.text for t in toks[stop + 1:close] if t.kind == 'id')
     body = {t.text for t in toks[first:last]}
-    movable = kind in MOVABLE and not body & {'access', 'file', 'protected'}
+    movable = kind in MOVABLE + SUBPROGRAMS and \
+        not body & {'access', 'file', 'protected', 'generic', 'new'}
     if kind == 'use':
       names = set()
     items.append(Item(kind, names, first, last, movable))
@@ -731,17 +883,24 @@ def refs(toks, a, b):
           toks[k - 1].text not in ('.', "'")}
 
 
-def hoist(toks, sig, items, generics, arch_uses):
+def hoist(toks, sig, items, generics, arch_uses, why=None,
+          predefined=frozenset()):
   """The declarations to move into a package so that the signal's subtype and
   initial value can be written in the port clause, or None when they cannot
-  all move."""
+  all move (the reason in why[0] when `why` is a list)."""
+  def fail(reason):
+    if why is not None:
+      why.append(reason)
+    return None
+
   by_name = {}
   for it in items:
     for n in it.names:
-      by_name.setdefault(n, it)
+      by_name.setdefault(n, []).append(it)
   # (name, referenced from a declaration that moves): the port clause sees
   # the generics, a package does not
-  need = [(n, False) for n in refs(toks, sig.colon + 1, sig.semi)]
+  need = [(n, False) for n in sorted(refs(toks, sig.colon + 1, sig.semi),
+                                     reverse=True)]
   moved = []
   seen = set()
   while need:
@@ -751,20 +910,94 @@ def hoist(toks, sig, items, generics, arch_uses):
     seen.add((n, in_pkg))
     if n in generics:
       if in_pkg:
-        return None
+        return fail('type reads a generic')
       continue
-    it = by_name.get(n)
-    if it is None:
+    its = by_name.get(n)
+    if its is None:
       if arch_uses and n not in STD_NAMES:
-        return None
+        return fail('name from an architecture use clause')
       continue
-    if not it.movable:
-      return None
-    if it not in moved:
-      moved.append(it)
-      need.extend((r, True)
-                  for r in refs(toks, it.first + 1, it.last) - it.names)
+    # a subprogram moves with every overload and its separate declaration;
+    # any other name is the first declaration of it (as before)
+    if its[0].kind not in SUBPROGRAMS:
+      its = its[:1]
+    elif any(it.kind not in SUBPROGRAMS for it in its):
+      return fail('subprogram name also declares something else')
+    for it in its:
+      if not it.movable:
+        return fail(f'needs a {it.kind} declaration that cannot move')
+      if it.names & predefined:
+        # declared locally it hides std.standard's; made visible by a use
+        # clause it would conflict with it (VHDL-2008 boolean_vector, ...)
+        return fail('declaration of a predefined name')
+      if it not in moved:
+        moved.append(it)
+        r = refs(toks, it.first + 1, it.last) - it.names
+        if it.kind in SUBPROGRAMS:
+          r -= subprogram_locals(toks, it.first, it.last)
+        need.extend((x, True) for x in sorted(r, reverse=True))
+  subs = [it for it in moved if it.kind in SUBPROGRAMS]
+  if subs:
+    sub_names = set().union(*(it.names for it in subs))
+    # a package declaration that CALLS one of its own subprograms is
+    # elaborated before the subprogram's body: an elaboration error.  A
+    # resolution function in a subtype indication is not a call.
+    for it in moved:
+      if it.kind in SUBPROGRAMS:
+        continue
+      for k in range(it.first + 1, it.last):
+        if toks[k].kind == 'id' and toks[k].text in sub_names and \
+            toks[k - 1].text not in ('.', "'") and \
+            toks[k + 1].kind != 'id':
+          return fail('a moved declaration calls a moved subprogram')
+    for n in sub_names:
+      grp = [it for it in subs if n in it.names]
+      bodies = [it for it in grp if subprogram_is(toks, it) is not None]
+      specs = len(grp) - len(bodies)
+      if specs and specs != len(bodies):
+        return fail('subprogram declarations and bodies do not pair')
   return moved
+
+
+def subprogram_is(toks, it):
+  """Index of the `is` that opens a subprogram item's body, or None for a
+  declaration alone."""
+  j = skip_to(toks, it.first, ('is',))
+  return j if j is not None and j < it.last else None
+
+
+def subprogram_locals(toks, a, b):
+  """Names declared inside a subprogram toks[a:b]: its parameters, its
+  declarations and its loop parameters.  They shadow the enclosing names."""
+  out = set()
+  for k in range(a + 1, b):
+    t = toks[k].text
+    if t == ':' and toks[k - 1].kind == 'id':
+      j = k - 1
+      while j > a and toks[j].kind == 'id':
+        out.add(toks[j].text)
+        if toks[j - 1].text != ',':
+          break
+        j -= 2
+    elif t in ('type', 'subtype', 'alias', 'function', 'procedure') and \
+        toks[k + 1].kind == 'id':
+      out.add(toks[k + 1].text)
+    elif t == 'for' and toks[k + 1].kind == 'id' and \
+        toks[k + 2].text == 'in':
+      out.add(toks[k + 1].text)
+  return out
+
+
+# the types of std.standard (VHDL-2008), always visible, and those of the
+# IEEE packages, visible where the file uses them
+PREDEFINED = {
+    'boolean', 'bit', 'character', 'severity_level', 'integer', 'real',
+    'time', 'delay_length', 'natural', 'positive', 'string',
+    'boolean_vector', 'bit_vector', 'integer_vector', 'real_vector',
+    'time_vector', 'file_open_kind', 'file_open_status', 'file_open_state',
+    'file_origin_kind'}
+IEEE_PREDEFINED = {'std_logic', 'std_ulogic', 'std_logic_vector',
+                   'std_ulogic_vector', 'signed', 'unsigned'}
 
 
 VECTORS = {'std_logic_vector', 'std_ulogic_vector', 'bit_vector', 'unsigned',
@@ -833,9 +1066,13 @@ def context_start(toks, e):
   return start
 
 
-def variant(src, top):
+def variant(src, top, why=None, other_units=None, other_procs=None):
   """(new source, {signal: mode}) or raise Unsure / return None when the
-  case has nothing to expose."""
+  case has nothing to expose.  `why`, a Counter, collects the reason each
+  signal is left internal.  `other_units` are the port modes of the units
+  of the case's other files (case_units), `other_procs` the formals of
+  their procedures."""
+  why = collections.Counter() if why is None else why
   toks = tokenize(src)
   ents = entities(toks)
   if top not in ents:
@@ -884,24 +1121,58 @@ def variant(src, top):
   for j in range(len(toks) - 2):
     if toks[j].text in ('type', 'subtype') and toks[j + 2].text == 'is':
       file_types += decl_items(toks, j, len(toks), limit=1)
-  units = unit_port_modes(toks)
+  units = dict(other_units or {})
+  units.update(unit_port_modes(toks))
   all_names = [n for s in sigs for n in s.names]
-  modes = classify(toks, begin, aend, all_names, units, skip)
+  predefined = PREDEFINED | (IEEE_PREDEFINED if any(
+      t.text == 'ieee' for t in toks) else set())
+  mode_why = {}
+  procs = merge_formals(other_procs or {}, procedure_formals(toks))
+  aliases = signal_aliases(toks, dstart, aend, set(all_names))
+  modes = classify(toks, begin, aend, all_names + list(aliases), units, skip,
+                   mode_why, procs)
+  # what is done through an alias is done to the signals it names
+  for a, targets in aliases.items():
+    for n in targets:
+      if modes[a] == 'out' and modes[n] is not None:
+        modes[n] = 'out'
+      elif modes[a] is None and mode_why.get(a) != 'unused':
+        modes[n] = None
+        mode_why[n] = 'aliased'
+      elif modes[a] == 'in' and modes[n] is None and \
+          mode_why.get(n) == 'unused':
+        modes[n] = 'in'
+        del mode_why[n]
   exposed = {}
   moved = []
   for s in sigs:
     if not any(modes.get(n) for n in s.names):
+      for n in s.names:
+        why[mode_why.get(n, 'unused')] += 1
+      continue
+    # a guarded signal (`register`, `bus`): a port cannot be a register
+    if refs(toks, s.colon + 1, s.semi) & {'register', 'bus'}:
+      why['guarded signal'] += len(s.names)
       continue
     # -synth drops a real or time object: it cannot be a port
     if skip and refs(toks, s.colon + 1, s.semi) & {'real', 'time',
                                                     'delay_length'}:
+      why['real / time under -synth'] += len(s.names)
       continue
     if refs(toks, s.colon + 1, s.semi) & blocked:
+      why['type reads a port or a generic type'] += len(s.names)
       continue
     if is_memory(toks, s, file_types):
+      why['memory'] += len(s.names)
       continue
-    need = hoist(toks, s, items, generics | blocked, arch_uses)
-    if need is None or any(it.names & attributed for it in need):
+    reason = []
+    need = hoist(toks, s, items, generics | blocked, arch_uses, reason,
+                 predefined)
+    if need is None:
+      why['hoist: ' + reason[0]] += len(s.names)
+      continue
+    if any(it.names & attributed for it in need):
+      why['type has an attribute'] += len(s.names)
       continue
     for it in need:
       if it not in moved:
@@ -958,9 +1229,23 @@ def variant(src, top):
                      f'-- moved to package {pkg}'))
     ctx = context_start(toks, e)
     context = src[toks[ctx].start:toks[e].start] if ctx < e else ''
-    body = '\n'.join('  ' + text(it.first, it.last) for it in moved)
+    spec, bodies = [], []
+    has_decl = {n for it in moved if it.kind in SUBPROGRAMS and
+                subprogram_is(toks, it) is None for n in it.names}
+    for it in moved:
+      is_ = subprogram_is(toks, it) if it.kind in SUBPROGRAMS else None
+      if is_ is None:
+        spec.append('  ' + text(it.first, it.last))
+        continue
+      if not it.names & has_decl:
+        spec.append('  ' + text(it.first, is_ - 1) + ';')
+      bodies.append('  ' + text(it.first, it.last))
+    body = '\n'.join(spec)
     package = (f'{extra}{context}package {pkg} is\n{body}\n'
                f'end package {pkg};\n\n')
+    if bodies:
+      package += (f'{extra}{context}package body {pkg} is\n' +
+                  '\n'.join(bodies) + f'\nend package body {pkg};\n\n')
     use = f'{extra}use work.{pkg}.all;\n'
     if ctx == e:  # one insertion, in this order
       edits.append((toks[e].start, toks[e].start, package + use))
@@ -996,7 +1281,13 @@ def variant(src, top):
 # `process (all)` without its final `wait;` (it still runs once, at time 0),
 # and each `assert C` -- or `report ... severity error/failure` -- also
 # drives an `out boolean` port check_<n> that is TRUE when the check passes.
-# A correct netlist therefore has every check port constant TRUE.
+# A correct netlist therefore has every check port constant TRUE.  A single
+# top-level `wait for T;` in a process that touches no signal (nor `now`)
+# is removed too: nothing it could observe changes across it.  When GHDL
+# does not synthesize the variant, it is tried again with each variable of
+# the check processes assigned its initial value first thing in the body
+# (the process runs once either way; synthesis then infers no latch).  A
+# case whose signals cannot be exposed (unsure) is still tried as one.
 
 
 def _label_start(toks, j):
@@ -1006,9 +1297,50 @@ def _label_start(toks, j):
   return j
 
 
-def check_variant(src, toks, top, drop=frozenset()):
+def statement_depth0(toks, pbegin, pend, w):
+  """Is the statement at w one of the top-level statements of the process
+  body toks[pbegin:pend] (not inside an if, a case or a loop)?"""
+  k = pbegin + 1
+  while k < w:
+    if opener(toks, k):
+      e = find_end(toks, k + 1)
+      if e > w:
+        return False
+      k = e
+    k += 1
+  return True
+
+
+def variable_reinit(src, toks, j, pbegin):
+  """`v := init;` for each variable of the process at j declared with an
+  initial value, in declaration order."""
+  out = []
+  k = j + 1
+  while k < pbegin:
+    if opener(toks, k):
+      k = find_end(toks, k + 1) + 1
+      continue
+    if toks[k].text == 'variable' and toks[k - 1].text != 'shared':
+      semi = skip_to(toks, k, (';',), stop=())
+      colon = skip_to(toks, k, (':',))
+      init = skip_to(toks, k, (':=',))
+      if semi is not None and colon is not None and init is not None and \
+          colon < init < semi:
+        val = src[toks[init + 1].start:toks[semi - 1].end]
+        out += [f'{src[toks[n].start:toks[n].end]} := {val};'
+                for n in range(k + 1, colon) if toks[n].kind == 'id']
+      k = semi if semi is not None else k
+    k += 1
+  return ' ' + ' '.join(out) if out else ''
+
+
+def check_variant(src, toks, top, drop=frozenset(), reinit=False):
   """(new source, {port: 'out'}) of the self-check variant, or None.  The
-  checks named in `drop` are left as they are."""
+  checks named in `drop` are left as they are.  With `reinit`, each
+  variable of a check process with an initial value is also assigned it
+  first thing in the body: the process runs once either way, and synthesis
+  then sees no state (a variable conditionally assigned after its
+  declaration's value is otherwise a latch)."""
   ents = entities(toks)
   e = ents[top]
   generic, port, edecl, eend = entity_parts(toks, e)
@@ -1017,6 +1349,9 @@ def check_variant(src, toks, top, drop=frozenset()):
     return None
   dstart, begin, aend = arch_parts(toks, archs[0])
   ids = {t.text for t in toks if t.kind == 'id'}
+  sig_names = {n for sg in signal_decls(toks, dstart, begin) for n in sg.names}
+  if port is not None:
+    sig_names |= set(port_modes(toks, port))
   counter = [0]
 
   def fresh():
@@ -1056,6 +1391,22 @@ def check_variant(src, toks, top, drop=frozenset()):
           k = find_end(toks, k + 1)
         k += 1
       waits = [x for x in range(j, pend) if toks[x].text == 'wait']
+      # a `wait for T;` among the top-level statements of a process that
+      # touches no signal and not `now` is invisible to it: the variables
+      # hold their values across it (VESTs: checks, `wait for 5 ns;`, the
+      # final report, `wait;`)
+      delay = None
+      if len(waits) == 2 and pbegin is not None and \
+          toks[waits[0] + 1].text == 'for' and \
+          toks[waits[0] - 1].text in (';', 'begin') and \
+          not any(toks[x].text in sig_names or toks[x].text == 'now'
+                  for x in range(j, pend)):
+        semi = skip_to(toks, waits[0], (';',), stop=())
+        if semi is not None and not {t.text for t in toks[waits[0]:semi]} & \
+            {'on', 'until'} and statement_depth0(toks, pbegin, pend,
+                                                 waits[0]):
+          delay = (waits[0], semi)
+          waits = waits[1:]
       if pbegin is None or waits != [pend - 2] or \
           toks[pend - 1].text != ';' or \
           toks[pend - 3].text not in (';', 'begin'):
@@ -1089,9 +1440,13 @@ def check_variant(src, toks, top, drop=frozenset()):
       if mine:
         edits.append((toks[j].end, ' (all)'))
         edits.append((toks[pbegin].end, '\n    ' + ' '.join(
-            f'{n} <= true;' for n in mine)))
+            f'{n} <= true;' for n in mine) + (
+                variable_reinit(src, toks, j, pbegin) if reinit else '')))
         edits.append((toks[pend - 2].start, '-- (wait; removed) ', 
                       toks[pend - 1].end))
+        if delay is not None:
+          edits.append((toks[delay[0]].start, '-- (wait for removed) ',
+                        toks[delay[1]].end))
         ports += mine
       j = pend + 1
       continue
@@ -1131,6 +1486,10 @@ def check_variant(src, toks, top, drop=frozenset()):
             'the same name:\n-- each self-check of the top architecture also '
             'drives an out port check_<n>,\n-- TRUE when the check passes, so '
             'that a netlist keeps them.  Do not edit.\n')
+  if reinit:
+    header += ('-- Each variable of a check process is also assigned its '
+               'initial value first\n-- thing (the process runs once): '
+               'synthesis then sees no latch.\n')
   return header + out, {n: 'out' for n in ports}
 
 
@@ -1826,6 +2185,53 @@ def rewrite_args(args, src_dir, dst_dir, top_file, new_top):
   return out
 
 
+def case_units(case_dir, files, top_file):
+  """{unit: {port: mode}} of the entities and components of the case's files
+  other than top_file.  A unit declared twice with different ports is left
+  out: which one an instance binds is not known here."""
+  units, clash = {}, set()
+  for f in files:
+    p = os.path.join(case_dir, f)
+    if f == top_file or not os.path.isfile(p):
+      continue
+    try:
+      found = unit_port_modes(tokenize(open(p, encoding='latin-1').read()))
+    except (Unsure, IndexError, ValueError):
+      continue
+    for name, modes in found.items():
+      if name in units and units[name] != modes:
+        clash.add(name)
+      units[name] = modes
+  for name in clash:
+    del units[name]
+  return units
+
+
+def case_procs(case_dir, files, top_file):
+  """{procedure: formals} of the case's files other than top_file."""
+  maps = []
+  for f in files:
+    p = os.path.join(case_dir, f)
+    if f == top_file or not os.path.isfile(p):
+      continue
+    try:
+      maps.append(procedure_formals(
+          tokenize(open(p, encoding='latin-1').read())))
+    except (Unsure, IndexError, ValueError):
+      continue
+  return merge_formals(*maps)
+
+
+def top_has_ports(src, top):
+  """Does the top entity already have ports (the case is synthesizable as it
+  is)?"""
+  try:
+    toks = tokenize(src)
+    return entity_parts(toks, entities(toks)[top])[1] is not None
+  except (Unsure, IndexError, ValueError, KeyError):
+    return False
+
+
 def case_files(args):
   return [a for i, a in enumerate(args) if is_vhdl(a) and
           (i == 0 or args[i - 1] != '-l')]
@@ -1922,10 +2328,25 @@ def checked_variant(case_dir, files, top_file, new, top, exposed, ghdl,
 def self_check_job(case_dir, files, top_file, src, top, ghdl, scratch):
   """The self-check variant of a case, keeping only the checks that hold
   in GHDL's simulation (a check that fails there is one the upstream test
-  expects to fail), or a reason."""
+  expects to fail), or a reason.  One GHDL does not synthesize is tried
+  again with its variables reinitialized (check_variant)."""
+  res = self_check_job_(case_dir, files, top_file, src, top, ghdl, scratch,
+                        False)
+  if res != 'self-check: ghdl does not synthesize it':
+    return res
+  again = self_check_job_(case_dir, files, top_file, src, top, ghdl, scratch,
+                          True)
+  return again if not isinstance(again, str) else res
+
+
+def self_check_job_(case_dir, files, top_file, src, top, ghdl, scratch,
+                    reinit):
   drop = frozenset()
   for _ in range(2):
-    chk = check_variant(src, tokenize(src), top, drop)
+    try:
+      chk = check_variant(src, tokenize(src), top, drop, reinit)
+    except (Unsure, IndexError, ValueError, KeyError):
+      return 'self-check: parse'
     if chk is None:
       return 'self-check: every check fails in ghdl'
     res = checked_variant(case_dir, files, top_file, chk[0], top, chk[1],
@@ -1960,8 +2381,11 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
         if top_file is not None and ghdl is not None and not any(
             a in ('-map', '-L') or a.startswith('-work') for a in args):
           try:
-            new, exposed = variant(open(os.path.join(case_dir, top_file),
-                                        encoding='latin-1').read(), top)
+            new, exposed = variant(
+                open(os.path.join(case_dir, top_file),
+                     encoding='latin-1').read(), top, None,
+                case_units(case_dir, files, top_file),
+                case_procs(case_dir, files, top_file))
           except (Unsure, IndexError, ValueError):
             new = None
         if new is None:
@@ -1982,23 +2406,35 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
         lines.append(None)
       continue
     src = open(os.path.join(case_dir, top_file), encoding='latin-1').read()
+    why = collections.Counter()
     try:
-      new, exposed = variant(src, top)
+      new, exposed = variant(src, top, why,
+                             case_units(case_dir, case_files(args), top_file),
+                             case_procs(case_dir, case_files(args), top_file))
     except Unsure as e:
-      stats['unsure: ' + str(e)] += 1
+      new, exposed = None, 'unsure: ' + str(e)
       if verbose:
         print(f'{suite}/{cwd}/{top_file}: unsure: {e}')
-      continue
     except (IndexError, ValueError) as e:
-      stats['unsure: parse'] += 1
+      new, exposed = None, 'unsure: parse'
       if verbose:
         print(f'{suite}/{cwd}/{top_file}: parse: {e!r}')
-      continue
-    if new is None and exposed in ('nosignal', 'nothing') and \
+    for r, c in why.items():
+      stats['internal: ' + r] += c
+    if new is None and exposed == 'nothing':
+      reasons = sorted(set(why) - {'unused'})
+      stats['nothing because: ' + (' + '.join(reasons) or 'unused')] += 1
+      if verbose:
+        print(f'{suite}/{cwd}/{top_file}: nothing: {dict(why)}')
+    # what cannot have its signals exposed may still be a self-check (the
+    # check variant only adds ports and rewrites the check processes; GHDL
+    # judges it)
+    if new is None and (exposed in ('nosignal', 'nothing') or
+                        exposed.startswith('unsure')) and \
         ghdl is not None:
       try:
         chk = check_variant(src, tokenize(src), top)
-      except (Unsure, IndexError, ValueError):
+      except (Unsure, IndexError, ValueError, KeyError):
         chk = None
       if chk is not None:
         users.append((len(lines), args, cwd, pool.submit(
@@ -2008,6 +2444,8 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
         continue
     if new is None:
       stats[exposed] += 1
+      if exposed in ('nosignal', 'nothing') and top_has_ports(src, top):
+        stats[exposed + ' (top has ports)'] += 1
       continue
     if ghdl is not None and not any(a in ('-map', '-L') for a in args):
       # GHDL judges the rewrite: a variant it rejects where it accepts the
@@ -2039,12 +2477,12 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
                                                 'classic')):
       stats[res] += 1
       if verbose:
-        print(f'{suite}/{cwd}: {res}')
+        print(f'{suite}/{cwd}/{args[args.index("-l") + 1]}: {res}')
       continue
     if isinstance(res, str):
       stats['package user: ' + res] += 1
       if verbose:
-        print(f'{suite}/{cwd}: package user: {res}')
+        print(f'{suite}/{cwd}/{args[args.index("-l") + 1]}: package user: {res}')
       continue
     text, uses = res
     stats['package user'] += 1
@@ -2108,7 +2546,8 @@ def main():
       shutil.rmtree(os.path.join(ROOT, suite + SUFFIX), ignore_errors=True)
     s = generate(suite, not opt.stats, opt.verbose, ghdl, pool, scratch)
     total += s
-    print(f'{suite}: ' + ', '.join(f'{k} {v}' for k, v in sorted(s.items())))
+    print(f'{suite}:\n  ' + '\n  '.join(f'{k}: {v}'
+                                          for k, v in sorted(s.items())))
   print('total: ' + ', '.join(f'{k} {v}' for k, v in sorted(total.items())))
   pool.shutdown()
   shutil.rmtree(scratch, ignore_errors=True)

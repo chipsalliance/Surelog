@@ -7,6 +7,15 @@ use ieee.std_logic_1164.all, ieee.fixed_pkg.all,
 
 entity mac_test is
   port (
+    clk : in std_ulogic := '0';
+    reset : in std_ulogic := '0';
+    ovf : out std_ulogic := '0';
+    x_real : out u_sfixed(0 downto -15);
+    x_imag : out u_sfixed(0 downto -15);
+    y_real : out u_sfixed(0 downto -15);
+    y_imag : out u_sfixed(0 downto -15);
+    s_real : out u_sfixed(0 downto -15);
+    s_imag : out u_sfixed(0 downto -15);
     x : in complex := (0.0, 0.0);
     y : in complex := (0.0, 0.0);
     s : out complex := (0.0, 0.0));
@@ -18,10 +27,8 @@ use ieee.std_logic_1164.all, ieee.fixed_pkg.all,
 
 architecture bench_behavioral of mac_test is
 
-  signal clk, reset, ovf : std_ulogic := '0';
-  signal x_real, x_imag,
-         y_real, y_imag,
-         s_real, s_imag : u_sfixed(0 downto -15);
+  -- moved to the port clause
+  -- moved to the port clause
 
   -- moved to the port clause
 

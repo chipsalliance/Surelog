@@ -264,7 +264,13 @@ USE WORK.c04s03b02x00p01n01i00091pkg.ALL;
 ENTITY c04s03b02x00p01n01i00091ent IS
   port (
     STRING_prt : in STRING (1 TO 7);
-    BIT_VECTOR_prt : in BIT_VECTOR (0 TO 7));
+    BIT_VECTOR_prt : in BIT_VECTOR (0 TO 7);
+    ut_chary_prt : in ut_chary (NUL TO ENQ);
+    ct_word_prt : in ct_word;
+    cst_str10_prt : in cst_str10;
+    cst_digit_prt : in cst_digit;
+    rt_date_prt : in rt_date;
+    rst_date_prt : in rst_date);
 END c04s03b02x00p01n01i00091ent;
 
 ARCHITECTURE c04s03b02x00p01n01i00091arch OF c04s03b02x00p01n01i00091ent IS
@@ -284,12 +290,12 @@ ARCHITECTURE c04s03b02x00p01n01i00091arch OF c04s03b02x00p01n01i00091ent IS
   
   -- moved to the port clause
   -- moved to the port clause
-  SIGNAL   ut_chary_prt :   ut_chary (NUL TO ENQ);
-  SIGNAL    ct_word_prt :    ct_word;
-  SIGNAL  cst_str10_prt :  cst_str10;
-  SIGNAL  cst_digit_prt :  cst_digit;
-  SIGNAL    rt_date_prt :    rt_date;
-  SIGNAL   rst_date_prt :   rst_date;
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
   
 BEGIN
   C : c04s03b02x00p01n01i00091ent_a

@@ -22,8 +22,15 @@ entity argmin is
     iniciar : out bit := '0';
     finaliza : out bit := '0';
     deve_inserir : out bit := '0';
+    inicia_insercao : out bit := '0';
     inserindo : out bit := '0';
-    elementos : out vec_s_fixo(gen_n_elementos - 1 downto 0)
+    elementos : out vec_s_fixo(gen_n_elementos - 1 downto 0);
+    indices : out vec_inteiro(gen_k downto 0) := (others => gen_n_elementos - 1);
+    c_elemento : out integer := 0;
+    c_indices : out integer := 0;
+    reset_insere : in bit := '0';
+    insere_ocupado : out bit;
+    resultado_insere : out vec_inteiro(gen_k downto 0)
     );
 end argmin;
 
@@ -31,17 +38,17 @@ architecture insercao of argmin is
     -- moved to the port clause
     -- moved to the port clause
     -- moved to the port clause
-    signal inicia_insercao : bit := '0';
+    -- moved to the port clause
     -- moved to the port clause
     -- moved to the port clause                       -- vetor de entradas
-    signal indices         : vec_inteiro(gen_k downto 0) := (others => gen_n_elementos - 1); -- resultado
-    signal c_elemento      : integer                     := 0;
-    signal c_indices       : integer                     := 0;
+    -- moved to the port clause -- resultado
+    -- moved to the port clause
+    -- moved to the port clause
 
     -- Sinais do insersor
-    signal reset_insere     : bit := '0';
-    signal insere_ocupado   : bit;
-    signal resultado_insere : vec_inteiro(gen_k downto 0);
+    -- moved to the port clause
+    -- moved to the port clause
+    -- moved to the port clause
 begin
 
     insersor : entity work.insere

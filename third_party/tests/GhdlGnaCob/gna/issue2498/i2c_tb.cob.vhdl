@@ -34,7 +34,7 @@ architecture str_tb of i2c_tb is
 
 BEGIN
 
--- removed: not synthesizable (simulation stimulus)n stimulus)
+-- removed: not synthesizable (simulation stimulus)
 
 rst_gen:
     s_rstn <= '1' after 1 us;

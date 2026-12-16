@@ -129,6 +129,8 @@ ENTITY comp3 IS
     T_CE0Neg : in std_logic := 'X';
     T_SDRASNeg : in std_logic := 'X';
     T_SDWENeg : in std_logic := 'X';
+    T_EA : in std_logic_vector(21 downto 2) := (others => 'Z');
+    T_ED : out std_logic_vector(31 downto 0) := (others => 'Z');
     T_ROM8 : in std_logic := '0'); END;
 
 ARCHITECTURE test_1 of comp3 IS
@@ -238,8 +240,8 @@ ARCHITECTURE test_1 of comp3 IS
     -- moved to the port clause
     -- moved to the port clause
     SIGNAL T_ARDY           : std_logic := '1';
-    SIGNAL T_EA             : std_logic_vector(21 downto 2) := (others => 'Z');
-    SIGNAL T_ED             : std_logic_vector(31 downto 0) := (others => 'Z');
+    -- moved to the port clause
+    -- moved to the port clause
     -- moved to the port clause
 
 BEGIN

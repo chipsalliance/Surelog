@@ -31,23 +31,35 @@
 --
 -- ---------------------------------------------------------------------
 
+package c04s03b01x02p12n01i00080ent_cob_pkg is
+  type arrbit    is array (1 to 3) of bit;
+  type comp_vect    is array (positive range <>) of arrbit;
+  function F(BB: comp_vect) return arrbit;
+end package c04s03b01x02p12n01i00080ent_cob_pkg;
+
+package body c04s03b01x02p12n01i00080ent_cob_pkg is
+  function F(BB: comp_vect) return arrbit is
+  begin
+    return "111";
+  end;
+end package body c04s03b01x02p12n01i00080ent_cob_pkg;
+
+use work.c04s03b01x02p12n01i00080ent_cob_pkg.all;
 ENTITY c04s03b01x02p12n01i00080ent IS
   port (
+    X : out F arrbit;
     P : in bit := '1';
     Q : in bit := '1';
     R : in bit := '1');
 END c04s03b01x02p12n01i00080ent;
 
 ARCHITECTURE c04s03b01x02p12n01i00080arch OF c04s03b01x02p12n01i00080ent IS
-  type arrbit    is array (1 to 3) of bit;
-  type comp_vect    is array (positive range <>) of arrbit;
+  -- moved to package c04s03b01x02p12n01i00080ent_cob_pkg
+  -- moved to package c04s03b01x02p12n01i00080ent_cob_pkg
   
-  function F(BB: comp_vect) return arrbit is
-  begin
-    return "111";
-  end;
+  -- moved to package c04s03b01x02p12n01i00080ent_cob_pkg
   
-  signal X : F arrbit ;
+  -- moved to the port clause
   -- moved to the port clause
   -- moved to the port clause
   -- moved to the port clause

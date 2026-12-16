@@ -6,12 +6,18 @@ use ieee.std_logic_1164.all;
 
 entity tb_and6 is
   port (
-    i3 : in std_logic);
+    i0 : in std_logic;
+    i1 : in std_logic;
+    i2 : in std_logic;
+    i3 : in std_logic;
+    i4 : in std_logic;
+    i5 : in std_logic;
+    o : out std_logic);
 end tb_and6;
 
 architecture behav of tb_and6 is
-  signal i0, i1, i2, i4, i5 : std_logic;
-  signal o : std_logic;
+  -- moved to the port clause
+  -- moved to the port clause
 
 begin
   dut : entity work.and6

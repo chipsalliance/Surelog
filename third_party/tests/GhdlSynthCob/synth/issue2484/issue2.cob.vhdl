@@ -16,7 +16,8 @@ entity issue is
   port (
     din  : in t_in;
     dout : out bit;
-    f : out bit_vector(3 downto 0)
+    f : out bit_vector(3 downto 0);
+    p : out bit_vector(3 downto 0)
   );
 end entity issue;
 
@@ -40,7 +41,7 @@ architecture rtl of issue is
     b <= a;
   end procedure prod;
 
-  signal p : bit_vector(3 downto 0);
+  -- moved to the port clause
 
 begin
 

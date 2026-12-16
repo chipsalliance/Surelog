@@ -15,8 +15,34 @@ entity cp3_test is
 				n_error : out std_logic;
 				stopped : out std_logic;
     reset_top : out std_logic := '0';
+    stdin_data : out stdin_vector;
+    stdin_rdy : out std_logic;
+    stdin_ack : out std_logic;
+    stdout_data : out stdout_vector;
+    stdout_rdy : out std_logic;
+    stdout_ack : out std_logic;
+    context_uut : out context_t;
+    en_feed : out std_logic;
+    en_check : out std_logic;
+    n_error_s : out std_logic;
+    vecs_found : out std_logic;
+    vec_read : out std_logic;
+    instr_next : out instruction;
+    step : out std_logic;
+    start : out std_logic;
+    reset_fsm : out std_logic;
+    stopped_s : out std_logic;
+    cp_en : out std_logic := '0';
+    cp_rest : out std_logic := '0';
+    cp_ok : out std_logic;
     cp_din : out cp_vector := (others => '0');
-    cp_dout : out cp_vector
+    cp_dout : out cp_vector;
+    ram_1 : out ram_instruction;
+    ram_2 : out ram_instruction;
+    address1 : out std_logic_vector(12 downto 0) := (others => '0');
+    address2 : out std_logic_vector(12 downto 0) := (others => '0');
+    datain : out cp_vector := (others => '0');
+    dout2 : out cp_vector
 			);
 end cp3_test;
 
@@ -24,46 +50,46 @@ architecture rtl of cp3_test is
 
 	--TOP signals
 	-- moved to the port clause
-	signal stdin_data  : stdin_vector;
-	signal stdin_rdy   : std_logic;
-	signal stdin_ack   : std_logic;
-	signal stdout_data : stdout_vector;
-	signal stdout_rdy  : std_logic;
-	signal stdout_ack  : std_logic;
+	-- moved to the port clause
+	-- moved to the port clause
+	-- moved to the port clause
+	-- moved to the port clause
+	-- moved to the port clause
+	-- moved to the port clause
 	--ASSERT_UNIT signals
-	signal context_uut : context_t;
-	signal en_feed     : std_logic;
-	signal en_check    : std_logic;
-	signal n_error_s   : std_logic;
-	signal vecs_found  : std_logic;
-	signal vec_read    : std_logic;
+	-- moved to the port clause
+	-- moved to the port clause
+	-- moved to the port clause
+	-- moved to the port clause
+	-- moved to the port clause
+	-- moved to the port clause
 	--PROG unit signals
-	signal instr_next  : instruction;
+	-- moved to the port clause
 	-- FSM unit signals
-	signal step        : std_logic;
-	signal start       : std_logic;
+	-- moved to the port clause
+	-- moved to the port clause
 	-- FSM signals
-	signal reset_fsm   : std_logic;
-	signal stopped_s   : std_logic;
+	-- moved to the port clause
+	-- moved to the port clause
 
 
 --------------------------------------
 --   PART OF ARCHITECTURE WITH CP3  --
 
 	--TOP signals
-	signal cp_en       : std_logic := '0';
-	signal cp_rest     : std_logic := '0';
-	signal cp_ok       : std_logic;
+	-- moved to the port clause
+	-- moved to the port clause
+	-- moved to the port clause
 	-- moved to the port clause
 	-- moved to the port clause
 	--RAM signals
-	signal ram_1       : ram_instruction;
-	signal ram_2       : ram_instruction;
-	signal address1    : std_logic_vector(12 downto 0) := (others => '0');
-	signal address2    : std_logic_vector(12 downto 0) := (others => '0');
-	signal datain      : cp_vector := (others => '0');
+	-- moved to the port clause
+	-- moved to the port clause
+	-- moved to the port clause
+	-- moved to the port clause
+	-- moved to the port clause
 	signal dout1       : cp_vector;
-	signal dout2       : cp_vector;
+	-- moved to the port clause
 
 	--dut component declaration
 	component top is

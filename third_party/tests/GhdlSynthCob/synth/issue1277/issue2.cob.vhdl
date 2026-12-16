@@ -7,7 +7,18 @@ use ieee.std_logic_1164.all;
 package issue2_cob_pkg is
   type my_int is range 127 downto 0;
   type my_slv is array(my_int range <>) of std_logic;
+  function fun (arg : my_int) return my_int;
 end package issue2_cob_pkg;
+
+library ieee;
+use ieee.std_logic_1164.all;
+
+package body issue2_cob_pkg is
+  function fun (arg : my_int) return my_int is
+    begin
+        return arg - 1;
+    end function;
+end package body issue2_cob_pkg;
 
 library ieee;
 use ieee.std_logic_1164.all;
@@ -17,7 +28,9 @@ entity issue2 is
     port (d : std_logic;
           q : out std_logic;
     hi_c : out my_slv (15-1 downto 1);
+    hi_f : out my_slv (fun(15) downto 1);
     foobar_c : in my_slv (15 downto 0) := (others => '0');
+    foobar_f : out my_slv (fun(16) downto 0) := (others=>'0');
     loa : out my_slv(1 downto 0);
     lob : out my_slv(1 downto 0));
 end entity issue2;
@@ -26,16 +39,13 @@ architecture beh of issue2 is
   -- moved to package issue2_cob_pkg
   -- moved to package issue2_cob_pkg
   
-    function fun (arg : my_int) return my_int is
-    begin
-        return arg - 1;
-    end function;
+    -- moved to package issue2_cob_pkg
 
     -- moved to the port clause
-    signal hi_f : my_slv (fun(15) downto 1);
+    -- moved to the port clause
 
     -- moved to the port clause
-    signal foobar_f : my_slv (fun(16) downto 0) := (others=>'0');
+    -- moved to the port clause
   -- moved to the port clause
 begin
   foobar_f(0) <= d;

@@ -29,7 +29,9 @@
 
 entity ch_05_14 is
   port (
-    PC : in integer := 0);
+    PC : in integer := 0;
+    functional_next_PC : out integer := 0;
+    equivalent_next_PC : out integer := 0);
 
 end entity ch_05_14;
 
@@ -39,7 +41,7 @@ end entity ch_05_14;
 
 architecture test of ch_05_14 is
 
-  signal functional_next_PC, equivalent_next_PC : integer := 0;
+  -- moved to the port clause
 
 begin
 

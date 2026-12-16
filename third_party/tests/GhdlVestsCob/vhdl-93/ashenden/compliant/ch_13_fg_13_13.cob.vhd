@@ -36,6 +36,7 @@ use stimulus.stimulus_generators.all;
 
 entity computer_system is
   port (
+    addr : out bit_vector(5 downto 4);
     interface_a_select : out bit;
     interface_b_select : out bit;
     interface_c_select : out bit;
@@ -60,7 +61,7 @@ architecture structure of computer_system is
 
   -- not in book
 
-  signal addr : bit_vector(5 downto 4);
+  -- moved to the port clause
   -- moved to the port clause
   -- end not in book
 

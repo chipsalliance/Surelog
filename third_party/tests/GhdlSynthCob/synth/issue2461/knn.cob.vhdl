@@ -23,15 +23,39 @@ entity knn is
         i_infere    : in vec_s_fixo(gen_n_caracteristicas - 1 downto 0);
         o_resultado : out integer;
         o_ocupado   : out bit;
+    norm_init : out bit := '0';
+    norm_reset : in bit := '0';
+    norm_entrada : out vec_s_fixo(gen_n_caracteristicas - 1 downto 0);
+    norm_resultado : out vec_s_fixo(gen_n_caracteristicas - 1 downto 0);
+    norm_ocupado : out bit;
     norm_comecou : out bit := '0';
     norm_terminou : out bit := '0';
     finaliza_norm : out bit := '0';
+    menores : in vec_s_fixo(gen_n_caracteristicas - 1 downto 0) := menor_por_caracteristica;
+    maiores : in vec_s_fixo(gen_n_caracteristicas - 1 downto 0) := maior_por_caracteristica;
+    dist_init : out bit := '0';
+    dist_reset : in bit := '0';
+    dist_treino : out mat_s_fixo(gen_n_amostras - 1 downto 0, gen_n_caracteristicas - 1 downto 0);
+    dist_infere : out vec_s_fixo(gen_n_caracteristicas - 1 downto 0);
+    dist_resultado : out vec_s_fixo(gen_n_amostras - 1 downto 0);
+    dist_amostra : out integer;
+    dist_ocupado : out bit;
     dist_comecou : out bit := '0';
     dist_terminou : out bit := '0';
     finaliza_dist : out bit := '0';
+    argmin_init : out bit := '0';
+    argmin_reset : in bit := '0';
+    argmin_entrada : out vec_s_fixo(gen_n_amostras - 1 downto 0);
+    argmin_resultado : out vec_inteiro(gen_k - 1 downto 0);
+    argmin_ocupado : out bit;
     argmin_comecou : out bit := '0';
     argmin_terminou : out bit := '0';
     finaliza_argmin : out bit := '0';
+    moda_init : out bit := '0';
+    moda_reset : in bit := '0';
+    moda_entrada : out vec_inteiro(gen_k - 1 downto 0);
+    moda_resultado : out integer;
+    moda_ocupado : out bit;
     moda_comecou : out bit := '0';
     contador_moda : out integer := 0;
     moda_terminou : out bit := '0';
@@ -46,45 +70,45 @@ end knn;
 architecture insercao of knn is
 
     -- sinais do módulo de normalização
-    signal norm_init      : bit := '0';
-    signal norm_reset     : bit := '0';
-    signal norm_entrada   : vec_s_fixo(gen_n_caracteristicas - 1 downto 0);
-    signal norm_resultado : vec_s_fixo(gen_n_caracteristicas - 1 downto 0);
-    signal norm_ocupado   : bit;
     -- moved to the port clause
     -- moved to the port clause
     -- moved to the port clause
-    signal menores        : vec_s_fixo(gen_n_caracteristicas - 1 downto 0) := menor_por_caracteristica;
-    signal maiores        : vec_s_fixo(gen_n_caracteristicas - 1 downto 0) := maior_por_caracteristica;
+    -- moved to the port clause
+    -- moved to the port clause
+    -- moved to the port clause
+    -- moved to the port clause
+    -- moved to the port clause
+    -- moved to the port clause
+    -- moved to the port clause
 
     -- sinais do módulo de distancia
-    signal dist_init      : bit := '0';
-    signal dist_reset     : bit := '0';
-    signal dist_treino    : mat_s_fixo(gen_n_amostras - 1 downto 0, gen_n_caracteristicas - 1 downto 0);
-    signal dist_infere    : vec_s_fixo(gen_n_caracteristicas - 1 downto 0);
-    signal dist_resultado : vec_s_fixo(gen_n_amostras - 1 downto 0);
-    signal dist_amostra   : integer;
-    signal dist_ocupado   : bit;
+    -- moved to the port clause
+    -- moved to the port clause
+    -- moved to the port clause
+    -- moved to the port clause
+    -- moved to the port clause
+    -- moved to the port clause
+    -- moved to the port clause
     -- moved to the port clause
     -- moved to the port clause
     -- moved to the port clause
 
     --sinais do módulo de argmin
-    signal argmin_init      : bit := '0';
-    signal argmin_reset     : bit := '0';
-    signal argmin_entrada   : vec_s_fixo(gen_n_amostras - 1 downto 0);
-    signal argmin_resultado : vec_inteiro(gen_k - 1 downto 0);
-    signal argmin_ocupado   : bit;
+    -- moved to the port clause
+    -- moved to the port clause
+    -- moved to the port clause
+    -- moved to the port clause
+    -- moved to the port clause
     -- moved to the port clause
     -- moved to the port clause
     -- moved to the port clause
 
     -- sinais do módulo de moda
-    signal moda_init      : bit := '0';
-    signal moda_reset     : bit := '0';
-    signal moda_entrada   : vec_inteiro(gen_k - 1 downto 0);
-    signal moda_resultado : integer;
-    signal moda_ocupado   : bit;
+    -- moved to the port clause
+    -- moved to the port clause
+    -- moved to the port clause
+    -- moved to the port clause
+    -- moved to the port clause
     -- moved to the port clause
     -- moved to the port clause
     -- moved to the port clause

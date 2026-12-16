@@ -10,12 +10,13 @@ generic (
   W : integer := 1
 );
   port (
+    write : out std_logic;
     wen : out std_logic_vector(W-1 downto 0));
 end entity top;
 
 architecture rtl of top is
 
-  signal write : std_logic;
+  -- moved to the port clause
   -- workaround
   -- moved to the port clause
 

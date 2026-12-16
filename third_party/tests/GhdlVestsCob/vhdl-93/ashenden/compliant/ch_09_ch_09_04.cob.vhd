@@ -60,7 +60,8 @@ entity ch_09_04 is
     a : out bit := '0';
     b : out bit := '0';
     c : out bit := '0';
-    s : out bit := '0');
+    s : out bit := '0';
+    test_vector : out bit_vector(1 to 3));
 
 end entity ch_09_04;
 
@@ -96,7 +97,7 @@ architecture test of ch_09_04 is
   -- end code from book
 
   -- moved to the port clause
-  signal test_vector : bit_vector(1 to 3);
+  -- moved to the port clause
   signal test_high : bit := high;
 
 begin

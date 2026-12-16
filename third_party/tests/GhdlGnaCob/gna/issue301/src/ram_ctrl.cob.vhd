@@ -91,6 +91,7 @@ entity ram_ctrl is
     config : out trec_runtime_param;
     write_ram_fsm : out t_write_ram_fsm;
     read_ram_fsm : out t_read_ram_fsm_array;
+    wen_ram : out std_logic_vector(3 downto 0);
     write_ram_ptr : out unsigned(1 downto 0);
     write_addr_ptr : out unsigned(BW_MAX_WINDOW_LENGTH - 1 downto 0);
     m_axis_output_tvalid_int : out std_logic_vector(1 downto 0);
@@ -146,7 +147,7 @@ architecture rtl of ram_ctrl is
 	-- moved to the port clause
 	-- moved to the port clause
 	-- moved to the port clause
-	signal wen_ram         : std_logic_vector(3 downto 0);
+	-- moved to the port clause
 	signal addr            : t_ram_addr;
 	signal q_reg           : t_ram_data;
 

@@ -38,6 +38,8 @@ entity fg_05_19 is
     first_priority_request : in request_type := 0;
     first_normal_request : in request_type := 0;
     reset_request : in request_type := 0;
+    functional_request : out request_type;
+    equivalent_request : out request_type;
     priority_waiting : in boolean := false;
     server_status : in server_status_type := busy);
 end entity fg_05_19;
@@ -51,7 +53,7 @@ architecture test of fg_05_19 is
   -- moved to package fg_05_19_cob_pkg
 
   -- moved to the port clause
-  signal functional_request, equivalent_request : request_type;
+  -- moved to the port clause
   -- moved to the port clause
   -- moved to the port clause
 

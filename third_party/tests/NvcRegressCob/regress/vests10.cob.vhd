@@ -31,23 +31,35 @@
 --
 -- ---------------------------------------------------------------------
 
+package vests10_cob_pkg is
+  type arrbit    is array (1 to 3) of bit;
+  type comp_vect    is array (positive range <>) of arrbit;
+  function F(BB: comp_vect) return arrbit;
+end package vests10_cob_pkg;
+
+package body vests10_cob_pkg is
+  function F(BB: comp_vect) return arrbit is
+  begin
+    return "111";
+  end;
+end package body vests10_cob_pkg;
+
+use work.vests10_cob_pkg.all;
 ENTITY vests10 IS
   port (
+    X : out F arrbit;
     P : in bit := '1';
     Q : in bit := '1';
     R : in bit := '1');
 END vests10;
 
 ARCHITECTURE c04s03b01x02p12n01i00080arch OF vests10 IS
-  type arrbit    is array (1 to 3) of bit;
-  type comp_vect    is array (positive range <>) of arrbit;
+  -- moved to package vests10_cob_pkg
+  -- moved to package vests10_cob_pkg
 
-  function F(BB: comp_vect) return arrbit is
-  begin
-    return "111";
-  end;
+  -- moved to package vests10_cob_pkg
 
-  signal X : F arrbit ;
+  -- moved to the port clause
   -- moved to the port clause
   -- moved to the port clause
   -- moved to the port clause

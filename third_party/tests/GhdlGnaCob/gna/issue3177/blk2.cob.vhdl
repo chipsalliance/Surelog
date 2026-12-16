@@ -4,18 +4,34 @@
 library ieee;
 use ieee.std_logic_1164.all;
 
-entity blk2 is
-  port (
-    clk : out std_logic := '1');
-end;
+package blk2_cob_pkg is
+  function w return integer;
+end package blk2_cob_pkg;
 
-architecture sim of blk2 is
-  -- moved to the port clause
+library ieee;
+use ieee.std_logic_1164.all;
+
+package body blk2_cob_pkg is
   function w return integer is
   begin
     return 5;
   end;
-  signal s1 : std_logic_vector (w downto 0);
+end package body blk2_cob_pkg;
+
+library ieee;
+use ieee.std_logic_1164.all;
+
+use work.blk2_cob_pkg.all;
+entity blk2 is
+  port (
+    clk : out std_logic := '1';
+    s1 : in std_logic_vector (w downto 0));
+end;
+
+architecture sim of blk2 is
+  -- moved to the port clause
+  -- moved to package blk2_cob_pkg
+  -- moved to the port clause
 begin
   b1: block
     port (s : in std_logic_vector (3 downto 0));

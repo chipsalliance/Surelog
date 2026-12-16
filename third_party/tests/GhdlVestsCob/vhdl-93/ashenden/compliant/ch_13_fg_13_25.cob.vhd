@@ -47,7 +47,8 @@ entity misc_logic is
     sig1 : out bit;
     sig2 : out bit;
     sig3 : out bit;
-    out_sig : out bit);
+    out_sig : out bit;
+    test_vector : out bit_vector(1 to 3));
 end entity misc_logic;
 
 -- code from book
@@ -66,7 +67,7 @@ architecture gate_level of misc_logic is
 
   -- not in book
   -- moved to the port clause
-  signal test_vector : bit_vector(1 to 3);
+  -- moved to the port clause
   -- end not in book
 
 begin

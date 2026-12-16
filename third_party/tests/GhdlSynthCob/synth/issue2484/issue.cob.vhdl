@@ -21,7 +21,8 @@ entity issue is
   port (
     din  : in t_in;
     dout : out std_logic;
-    f : out std_logic_vector(3 downto 0)
+    f : out std_logic_vector(3 downto 0);
+    p : out std_logic_vector(3 downto 0)
   );
 end entity issue;
 
@@ -45,7 +46,7 @@ architecture rtl of issue is
     b <= a;
   end procedure prod;
 
-  signal p : std_logic_vector(3 downto 0);
+  -- moved to the port clause
 
 begin
 

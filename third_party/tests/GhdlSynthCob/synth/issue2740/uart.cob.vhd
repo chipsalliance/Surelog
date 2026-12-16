@@ -42,7 +42,9 @@ entity UART is
         DOUT_VLD     : out std_logic; -- when DOUT_VLD = 1, output data (DOUT) are valid (is assert only for one clock cycle)
         FRAME_ERROR  : out std_logic; -- when FRAME_ERROR = 1, stop bit was invalid (is assert only for one clock cycle)
         PARITY_ERROR : out std_logic;
-    uart_rxd_meta_n : out std_logic  -- when PARITY_ERROR = 1, parity bit was invalid (is assert only for one clock cycle)
+    os_clk_en : out std_logic;
+    uart_rxd_meta_n : out std_logic;
+    uart_rxd_debounced : out std_logic  -- when PARITY_ERROR = 1, parity bit was invalid (is assert only for one clock cycle)
     );
 end entity;
 
@@ -51,11 +53,11 @@ architecture RTL of UART is
     constant OS_CLK_DIV_VAL   : integer := integer(real(CLK_FREQ)/real(16*BAUD_RATE));
     constant UART_CLK_DIV_VAL : integer := integer(real(CLK_FREQ)/real(OS_CLK_DIV_VAL*BAUD_RATE));
 
-    signal os_clk_en            : std_logic;
+    -- moved to the port clause
     -- moved to the port clause
     signal uart_rxd_synced_n    : std_logic;
     signal uart_rxd_debounced_n : std_logic;
-    signal uart_rxd_debounced   : std_logic;
+    -- moved to the port clause
 
 begin
 

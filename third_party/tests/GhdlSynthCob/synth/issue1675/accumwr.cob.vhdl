@@ -13,12 +13,13 @@ entity accumwr is
     rst : std_logic;
     en : std_logic;
     res : out std_logic_vector(15 downto 0);
-    cnt : out unsigned(1 downto 0));
+    cnt : out unsigned(1 downto 0);
+    bo : out bus_rec_out_t);
 end accumwr;
 
 architecture behav of accumwr is
   -- moved to the port clause
-  signal bo : bus_rec_out_t;
+  -- moved to the port clause
 begin
   with cnt select
     bo.dat <= x"01" when "00",

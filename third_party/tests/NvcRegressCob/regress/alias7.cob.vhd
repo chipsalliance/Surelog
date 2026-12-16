@@ -3,11 +3,12 @@
 -- the design is controllable (in) and observable (out).  Do not edit.
 entity alias7 is
   port (
+    x : in bit_vector(7 downto 0);
     ctr : out integer := 0);
 end entity;
 
 architecture test of alias7 is
-    signal x   : bit_vector(7 downto 0);
+    -- moved to the port clause
     alias top is x(7);
     -- moved to the port clause
 begin

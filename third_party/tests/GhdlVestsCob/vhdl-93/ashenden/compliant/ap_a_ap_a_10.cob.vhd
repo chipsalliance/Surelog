@@ -38,7 +38,8 @@ entity ap_a_10 is
     a : out std_ulogic;
     b : out std_ulogic;
     c : out std_ulogic;
-    d : out std_ulogic);
+    d : out std_ulogic;
+    test_vector : out std_ulogic_vector(1 to 4));
 end entity ap_a_10;
 
 library ieee;  
@@ -50,7 +51,7 @@ use stimulus.stimulus_generators.all;
 architecture test of ap_a_10 is
 
   -- moved to the port clause
-  signal test_vector : std_ulogic_vector(1 to 4);
+  -- moved to the port clause
 
 begin
 

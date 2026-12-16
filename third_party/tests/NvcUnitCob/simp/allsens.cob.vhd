@@ -4,12 +4,13 @@
 entity allsens is
   port (
     x : out bit;
+    y : out bit;
     v : out bit_vector(1 to 3));
 end entity;
 
 architecture test of allsens is
     type bv_array is array (natural range <>) of bit_vector(1 to 3);
-    signal y : bit;
+    -- moved to the port clause
     -- moved to the port clause
     signal z    : bv_array(1 to 3);
     signal n    : integer range v'range := 3;

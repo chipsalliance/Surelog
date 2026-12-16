@@ -78,7 +78,7 @@ begin
 
         -- clock generate
         --------------------------------------------------------
-        -- removed: not synthesizable (simulation stimulus)stimulus)
+        -- removed: not synthesizable (simulation stimulus)
 
 
         -- watchdog

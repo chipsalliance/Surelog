@@ -32,7 +32,8 @@ library stimulus;
 entity ch_05_08 is
   port (
     a : out bit := '0';
-    b : out bit := '0');
+    b : out bit := '0';
+    test_inputs : out bit_vector(1 to 2));
 
 end entity ch_05_08;
 
@@ -43,7 +44,7 @@ architecture test of ch_05_08 is
   constant T_pd : delay_length := 5 ns;
 
   -- moved to the port clause
-  signal test_inputs : bit_vector(1 to 2);
+  -- moved to the port clause
 
   use stimulus.stimulus_generators.all;
 

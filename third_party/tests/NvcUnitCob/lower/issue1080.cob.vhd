@@ -8,7 +8,8 @@ end package issue1080_cob_pkg;
 use work.issue1080_cob_pkg.all;
 entity issue1080 is
   port (
-    s2 : in t_other(3 downto 0));
+    s2 : in t_other(3 downto 0);
+    s3 : out bit_vector(5 downto 0));
 end entity;
 
 architecture test of issue1080 is
@@ -17,7 +18,7 @@ architecture test of issue1080 is
 
     subtype t_nat_sub is natural range 3 downto 0;
     -- moved to the port clause
-    signal s3 : bit_vector(5 downto 0);
+    -- moved to the port clause
 begin
 
     u: block is

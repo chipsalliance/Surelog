@@ -158,6 +158,7 @@ entity vlm5030_gl is
 
     -- o_audio: signed audio, sample rate ~8136Hz
     o_audio  : out std_logic_vector(9 downto 0);
+    osc : out r_clk;
     clk2 : out r_clk := z_clk;
     nclk2 : out r_clk;
     rst : out std_logic;
@@ -172,12 +173,18 @@ entity vlm5030_gl is
     tstenctrl2A : out std_logic;
     tstenIE2DAC : out std_logic;
     clk2divq : out std_logic_vector(10 downto 0) := (others => '0');
+    c2d0 : out r_clk;
     c2d1 : out r_clk;
     c2d3 : out r_clk;
     c2d4 : out r_clk;
+    c2d5 : out r_clk;
     c2d6 : out r_clk;
+    c2d7 : out r_clk;
     c2d8 : out r_clk;
+    c2d9 : out r_clk;
     c2d10 : out r_clk;
+    c2d5fin : out r_clk;
+    c2d7fin : out r_clk;
     nc2d7fin : out r_clk;
     clk2gd5 : out r_clk;
     nc2d1 : out r_clk;
@@ -194,6 +201,8 @@ entity vlm5030_gl is
     cen3 : out std_logic;
     eaoen : out std_logic;
     xromdo7nq : out std_logic := '0';
+    xromdo7q : out std_logic;
+    xromdo : out std_logic_vector(36 downto 0);
     yromdo : out std_logic_vector( 4 downto 0);
     c2d3gate : out std_logic;
     cntdn0 : out std_logic;
@@ -235,9 +244,11 @@ entity vlm5030_gl is
     enmem22IE : out std_logic;
     ieregload : out r_clk;
     enieregfa2IE : out std_logic;
+    c2d10xr9 : out r_clk;
     enIE2A : out std_logic;
     pitchmod : out std_logic;
-    random : out std_logic
+    random : out std_logic;
+    pwmsr : out std_logic
   );
 
 end;
@@ -247,23 +258,23 @@ use work.vlm5030_pack.all;
 
 architecture gl of vlm5030_gl is
 
-  signal osc   : r_clk;
   -- moved to the port clause
   -- moved to the port clause
-
   -- moved to the port clause
 
+  -- moved to the port clause
 
-  -- moved to the port clause
-  -- moved to the port clause
 
   -- moved to the port clause
   -- moved to the port clause
 
   -- moved to the port clause
-  signal c2d0, c2d5, c2d7, c2d9 : r_clk;
-  signal c2d5fin           : r_clk;
-  signal c2d7fin : r_clk;
+  -- moved to the port clause
+
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
+  -- moved to the port clause
   signal c2d9fin, nc2d9fin : r_clk;
   -- moved to the port clause
   -- moved to the port clause
@@ -278,8 +289,8 @@ architecture gl of vlm5030_gl is
   -- moved to the port clause
   -- moved to the port clause
   -- moved to the port clause
-  signal xromdo7q    : std_logic;
-  signal xromdo      : std_logic_vector(36 downto 0);
+  -- moved to the port clause
+  -- moved to the port clause
   -- moved to the port clause
   -- moved to the port clause
 
@@ -358,7 +369,7 @@ architecture gl of vlm5030_gl is
 
   -- moved to the port clause
 
-  signal c2d10xr9  : r_clk;
+  -- moved to the port clause
   -- moved to the port clause
   signal ieaddrreg : std_logic_vector(nIE'range);
 
@@ -366,7 +377,7 @@ architecture gl of vlm5030_gl is
 
   -- moved to the port clause
 
-  signal pwmsr : std_logic;
+  -- moved to the port clause
 
 begin
 

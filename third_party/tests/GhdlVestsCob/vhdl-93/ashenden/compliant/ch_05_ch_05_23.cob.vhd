@@ -50,7 +50,8 @@ entity ch_05_23 is
     A : out bit;
     B : out bit;
     C : out bit;
-    F : out bit);
+    F : out bit;
+    test_input : out bit_vector(2 downto 0));
 
 end entity ch_05_23;
 
@@ -59,7 +60,7 @@ library stimulus;
 architecture test of ch_05_23 is
 
   -- moved to the port clause
-  signal test_input : bit_vector(2 downto 0);
+  -- moved to the port clause
 
   use stimulus.stimulus_generators.all;
 

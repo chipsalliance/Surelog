@@ -61,7 +61,8 @@ entity fg_07_20 is
     io_en : out std_ulogic := '0';
     cpu_clk : out std_ulogic := '0';
     reg_rd : out std_ulogic := '0';
-    reg_wr : out std_ulogic := '0');
+    reg_wr : out std_ulogic := '0';
+    test_vector : out std_ulogic_vector(1 to 5));
 
 end entity fg_07_20;
 
@@ -72,7 +73,7 @@ library stimulus;
 architecture test of fg_07_20 is
 
   -- moved to the port clause
-  signal test_vector : std_ulogic_vector(1 to 5);
+  -- moved to the port clause
 
   use stimulus.stimulus_generators.all;
 

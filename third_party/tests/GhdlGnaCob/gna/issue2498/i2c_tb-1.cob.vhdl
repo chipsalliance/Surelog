@@ -74,7 +74,7 @@ BEGIN
   -----------------------------------------------------------------------------------
   -- * Clock and Reset generation
   -----------------------------------------------------------------------------------
-  -- removed: not synthesizable (simulation stimulus)n stimulus)
+  -- removed: not synthesizable (simulation stimulus)
 
   rst_gen :
       s_rstn <=

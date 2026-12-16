@@ -6,13 +6,14 @@ use IEEE.std_logic_1164.all;
 
 entity repro1 is
   port (tready : inout std_logic;
+    cnt : in natural;
     cnt_next : out natural);
 end;
 
 architecture RTL of repro1 is
 
 --  signal tready   : std_logic;
-  signal cnt      : natural;
+  -- moved to the port clause
   -- moved to the port clause
 begin
 

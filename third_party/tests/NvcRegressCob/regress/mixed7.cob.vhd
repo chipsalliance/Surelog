@@ -27,7 +27,7 @@ architecture test of mixed7 is
     -- moved to the port clause
 begin
 
-    -- removed: not synthesizable (simulation stimulus)ble (simulation stimulus)
+    -- removed: not synthesizable (simulation stimulus)
 
     uut: component sub
         port map (clk, din, dout);

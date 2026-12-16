@@ -77,7 +77,9 @@ begin
 
   -- not in book
 
-  -- removed: not synthesizable (simulation stimulus)emoved: not synthesizable (simulation stimulus)
+  -- removed: not synthesizable (simulation stimulus)
+
+  -- removed: not synthesizable (simulation stimulus)
 
   -- end not in book
 

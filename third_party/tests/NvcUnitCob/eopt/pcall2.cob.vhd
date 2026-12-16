@@ -4,11 +4,13 @@
 entity pcall2 is
   port (
     x : out bit_vector(1 to 3);
-    z : out bit_vector(1 to 3));
+    y : out bit_vector(1 to 3);
+    z : out bit_vector(1 to 3);
+    s : out bit_vector(1 to 3));
 end entity;
 
 architecture test of pcall2 is
-    signal y, s : bit_vector(1 to 3);
+    -- moved to the port clause
 
     procedure proc2(signal x : out bit_vector) is
     begin

@@ -11,6 +11,7 @@ entity signal34 is
     width : integer := 8
          );
   port (
+    index : out unsigned(32-1 downto 0) := (others => '0');
     clk : in std_logic := '1';
     rst : out std_logic := '1');
 end;
@@ -22,7 +23,7 @@ architecture test of signal34 is
   signal mem : bank
   (2**16-1 downto 0)
   (2**16-1 downto 0);
-  signal index : unsigned(32-1 downto 0) := (others => '0');
+  -- moved to the port clause
 
   function read(memx : bank; indexx : unsigned) return byte is
   begin

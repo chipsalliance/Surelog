@@ -31,14 +31,11 @@
 --
 -- ---------------------------------------------------------------------
 
-ENTITY c04s03b01x02p10n04i00076ent IS
-  port (
-    P : in bit := '1';
-    Q : in bit := '1');
-END c04s03b01x02p10n04i00076ent;
-
-ARCHITECTURE c04s03b01x02p10n04i00076arch OF c04s03b01x02p10n04i00076ent IS
+package c04s03b01x02p10n04i00076ent_cob_pkg is
   function F (constant S : BIT_VECTOR) return bit;
+end package c04s03b01x02p10n04i00076ent_cob_pkg;
+
+package body c04s03b01x02p10n04i00076ent_cob_pkg is
   function F (constant S : BIT_VECTOR) return bit is
     variable res_bit : bit := bit'('0');
   begin
@@ -50,7 +47,20 @@ ARCHITECTURE c04s03b01x02p10n04i00076arch OF c04s03b01x02p10n04i00076ent IS
     end loop;
     return res_bit;
   end;
-  signal X : F bit;       -- X is a resolved signal.
+end package body c04s03b01x02p10n04i00076ent_cob_pkg;
+
+use work.c04s03b01x02p10n04i00076ent_cob_pkg.all;
+ENTITY c04s03b01x02p10n04i00076ent IS
+  port (
+    X : out F bit;
+    P : in bit := '1';
+    Q : in bit := '1');
+END c04s03b01x02p10n04i00076ent;
+
+ARCHITECTURE c04s03b01x02p10n04i00076arch OF c04s03b01x02p10n04i00076ent IS
+  -- moved to package c04s03b01x02p10n04i00076ent_cob_pkg
+  -- moved to package c04s03b01x02p10n04i00076ent_cob_pkg
+  -- moved to the port clause       -- X is a resolved signal.
   -- moved to the port clause
 BEGIN
   TESTING: PROCESS(P)
