@@ -7,14 +7,19 @@ use work.pkg.all;
 
 entity pkg_use is
   port (
+    sulv_vector_in : in sulv_vector(0 to 3)(7 downto 0);
+    sulv_vector_out : out sulv_vector(0 to 3)(7 downto 0);
     null_range_in : in NULL_RANGE;
     null_range_out : out NULL_RANGE;
-    null_sulv_value : out std_ulogic_vector(NULL_RANGE)
+    null_sulv_value : out std_ulogic_vector(NULL_RANGE);
+    null_sulv_vector_value : out sulv_vector(NULL_RANGE)(NULL_RANGE)
   );
 end entity pkg_use;
 
 architecture cob of pkg_use is
 begin
+  sulv_vector_out <= sulv_vector_in;
   null_range_out <= null_range_in;
   null_sulv_value <= NULL_SULV;
+  null_sulv_vector_value <= NULL_SULV_VECTOR;
 end architecture cob;

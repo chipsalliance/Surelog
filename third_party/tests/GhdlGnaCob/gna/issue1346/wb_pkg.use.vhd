@@ -10,6 +10,8 @@ use work.wb_pkg.all;
 entity wb_pkg_use is
   port (
     wb_no_c_value : out std_ulogic;
+    array_t_in : in array_t(0 to 3)(7 downto 0);
+    array_t_out : out array_t(0 to 3)(7 downto 0);
     dmn_t_in : in dmn_t;
     dmn_t_out : out dmn_t
   );
@@ -18,5 +20,6 @@ end entity wb_pkg_use;
 architecture cob of wb_pkg_use is
 begin
   wb_no_c_value <= wb_no_c;
+  array_t_out <= array_t_in;
   dmn_t_out <= dmn_t_in;
 end architecture cob;

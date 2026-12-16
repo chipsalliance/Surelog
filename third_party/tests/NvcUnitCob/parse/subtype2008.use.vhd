@@ -8,7 +8,19 @@ entity subtype2008_use is
     sub1_in : in sub1(0 to 3);
     sub1_out : out sub1(0 to 3);
     sub3_in : in sub3(0 to 3);
-    sub3_out : out sub3(0 to 3)
+    sub3_out : out sub3(0 to 3);
+    int2d_in : in int2d(0 to 3)(0 to 3);
+    int2d_out : out int2d(0 to 3)(0 to 3);
+    sub4_in : in sub4(0 to 3)(0 to 3);
+    sub4_out : out sub4(0 to 3)(0 to 3);
+    sub6_in : in sub6;
+    sub6_out : out sub6;
+    sub7_in : in sub7;
+    sub7_out : out sub7;
+    arrayofsigned_in : in ArrayOfSigned(0 to 3)(7 downto 0);
+    arrayofsigned_out : out ArrayOfSigned(0 to 3)(7 downto 0);
+    sub14_in : in sub14;
+    sub14_out : out sub14
   );
 end entity subtype2008_use;
 
@@ -16,4 +28,10 @@ architecture cob of subtype2008_use is
 begin
   sub1_out <= sub1_in;
   sub3_out <= sub3_in;
+  int2d_out <= int2d_in;
+  sub4_out <= sub4_in;
+  sub6_out <= sub6_in;
+  sub7_out <= sub7_in;
+  arrayofsigned_out <= arrayofsigned_in;
+  sub14_out <= sub14_in;
 end architecture cob;

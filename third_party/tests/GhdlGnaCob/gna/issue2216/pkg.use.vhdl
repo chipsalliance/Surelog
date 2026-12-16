@@ -6,11 +6,14 @@ use work.memorysupportpkg.all;
 entity memorysupportpkg_use is
   port (
     memorybasetype_in : in MemoryBaseType(0 to 3);
-    memorybasetype_out : out MemoryBaseType(0 to 3)
+    memorybasetype_out : out MemoryBaseType(0 to 3);
+    memblocktype_in : in MemBlockType(0 to 3)(0 to 3);
+    memblocktype_out : out MemBlockType(0 to 3)(0 to 3)
   );
 end entity memorysupportpkg_use;
 
 architecture cob of memorysupportpkg_use is
 begin
   memorybasetype_out <= memorybasetype_in;
+  memblocktype_out <= memblocktype_in;
 end architecture cob;

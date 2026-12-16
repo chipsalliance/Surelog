@@ -8,11 +8,14 @@ use work.abc.all;
 entity abc_use is
   port (
     parameters_t_in : in Parameters_t;
-    parameters_t_out : out Parameters_t
+    parameters_t_out : out Parameters_t;
+    indices_t_in : in Indices_t(0 to 3)(7 downto 0);
+    indices_t_out : out Indices_t(0 to 3)(7 downto 0)
   );
 end entity abc_use;
 
 architecture cob of abc_use is
 begin
   parameters_t_out <= parameters_t_in;
+  indices_t_out <= indices_t_in;
 end architecture cob;

@@ -2291,15 +2291,19 @@ class Types:
       m, after = self.mark(toks, of + 1, it.last)
       elem = self.kind(toks[m].text, depth + 1)
       constrained = after < it.last and toks[after].text in ('(', 'range')
-      if elem is None or (elem not in ('scalar', 'composite') and
-                          not constrained):
+      if elem is None:
         return None
+      # an unconstrained element (`array (...) of std_logic_vector`) takes
+      # its constraint after the array's own (VHDL-2008)
+      elem_c = '' if elem in ('scalar', 'composite') or constrained \
+          else elem
       index = toks[is_ + 3:close]
       boxes = sum(t.text == '<>' for t in index)
       if boxes == 0:
-        return 'composite'
+        return '(open)' + elem_c if elem_c else 'composite'
       if boxes == 1 and len(index) == 3 and index[1].text == 'range':
-        return INDEX_RANGE.get(index[0].text)
+        r = INDEX_RANGE.get(index[0].text)
+        return r + elem_c if r else None
       return None
     return None
 
@@ -2519,8 +2523,14 @@ def type_use(src, toks, it, types, used):
              [f'{po} <= {pi};'], [])
 
 
-def user_source(header, contexts, pkgs, entity, uses):
-  lines = [header]
+def user_source(header, contexts, pkgs, entity, uses, prelude=()):
+  """The user's source; `prelude` (the instances of generic packages,
+  each with its context clause) comes first."""
+  if header and prelude:
+    header += ('\n-- A generic package is used through an instance of it, '
+               'each generic\n-- without a default given a value of its '
+               'type.')
+  lines = [header] + list(prelude)
   seen = set()
   for c in contexts:
     for clause in c:
@@ -2784,6 +2794,47 @@ def map_libraries(case_dir, args):
   return libs
 
 
+# a value for a generic constant without a default, by its type mark
+GENERIC_VALUES = {'integer': '4', 'natural': '4', 'positive': '4',
+                  'boolean': 'false', 'bit': "'0'", 'std_logic': "'0'",
+                  'std_ulogic': "'0'"}
+
+
+def generic_instance(src, toks, i, lib, inst):
+  """(start of the package's declarations, `package inst is new
+  lib.name ...;`) of the generic package at toks[i], or None when a
+  generic is not a constant, or has no default and no GENERIC_VALUES
+  type."""
+  k = i + 3
+  close = match_paren(toks, k + 1)
+  assoc = []
+  for a, b in split_depth0(toks, k + 2, close):
+    if toks[a].text in ('type', 'package', 'function', 'procedure', 'pure',
+                        'impure'):
+      return None
+    if toks[a].text == 'constant':
+      a += 1
+    colon = skip_to(toks, a, (':',), stop=())
+    if colon is None or colon >= b:
+      return None
+    names = [t.text for t in toks[a:colon] if t.kind == 'id']
+    if any(t.kind != 'id' and t.text != ',' for t in toks[a:colon]):
+      return None
+    m = colon + 1 + (toks[colon + 1].text == 'in')
+    if skip_to(toks, m, (':=',), stop=()) is not None and \
+        skip_to(toks, m, (':=',), stop=()) < b:
+      continue
+    value = GENERIC_VALUES.get(toks[m].text) if m + 1 == b else None
+    if value is None:
+      return None
+    assoc += [f'{n} => {value}' for n in names]
+  if toks[close + 1].text != ';':
+    return None
+  gmap = f' generic map ({", ".join(assoc)})' if assoc else ''
+  return close + 2, (f'package {inst} is new {lib}.{toks[i + 1].text}'
+                     f'{gmap};')
+
+
 def package_user(case_dir, files, ghdl, scratch, libs=None):
   """(source, [Use]) of a user of the case's packages, or a reason."""
   try:
@@ -2809,20 +2860,44 @@ def package_user_(case_dir, files, ghdl, scratch, libs):
     lib_of[id(toks)] = libs.get(os.path.normpath(p), 'work')
     for name, _, _, _ in found:
       names.add(name)
-  types = Types([(toks, decl_items(toks, i + 3, e))
+  # a generic package is used through an instance of it (generic_instance)
+  starts, instances = {}, []
+  for src, toks, found in per_file:
+    for name, i, e, generic in found:
+      if not generic:
+        starts[(id(toks), i)] = i + 3
+        continue
+      inst = f'{name}_cob_inst'
+      while inst in names:
+        inst += '_x'
+      got = generic_instance(src, toks, i, lib_of[id(toks)], inst)
+      if got is not None:
+        starts[(id(toks), i)] = got[0]
+        instances.append(((id(toks), i), inst, got[1]))
+  types = Types([(toks, decl_items(toks, starts[(id(toks), i)], e))
                  for _, toks, found in per_file for _, i, e, g in found
-                 if not g])
+                 if (id(toks), i) in starts])
   used |= names
+  prelude = []
   # the case's subject is its last file (its log is named after it); the
   # others are dependencies, each the subject of a case of its own
   for src, toks, found in per_file[-1:]:
     for name, i, e, generic in found:
-      if generic:
+      if (id(toks), i) not in starts:
         continue
-      uses = package_uses(src, toks, i + 3, e, types, used)
+      uses = package_uses(src, toks, starts[(id(toks), i)], e, types, used)
       if uses:
-        pkgs.append((lib_of[id(toks)], name))
-        contexts.append(context_clauses(src, toks, i))
+        ctx = context_clauses(src, toks, i)
+        if generic:
+          inst = next((n, t) for key, n, t in instances
+                      if key == (id(toks), i))
+          lib = lib_of[id(toks)]
+          prelude += ctx + ([f'library {lib};'] if lib != 'work' else []) \
+              + [inst[1], '']
+          pkgs.append(('work', inst[0]))
+        else:
+          pkgs.append((lib_of[id(toks)], name))
+        contexts.append(ctx)
         all_uses += uses
   if not all_uses:
     return 'no usable declaration'
@@ -2847,12 +2922,12 @@ def package_user_(case_dir, files, ghdl, scratch, libs):
     keep = []
     for u in all_uses:
       with open(path, 'w', encoding='latin-1') as out:
-        out.write(user_source('', contexts, pkgs, entity, [u]))
+        out.write(user_source('', contexts, pkgs, entity, [u], prelude))
       if ghdl.synthesizes(work, std, path, entity):
         keep.append(u)
     if not keep:
       return 'nothing ghdl synthesizes'
-    text = user_source(USER_HEADER, contexts, pkgs, entity, keep)
+    text = user_source(USER_HEADER, contexts, pkgs, entity, keep, prelude)
     with open(path, 'w', encoding='latin-1') as out:
       out.write(text)
     if not ghdl.synthesizes(work, std, path, entity):
