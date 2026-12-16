@@ -4,13 +4,25 @@
 library ieee;
 use ieee.std_logic_1164.all;
 
+package synth1_cob_pkg is
+  type t_rec is record
+        x : bit;
+        y : bit_vector(1 to 3);
+    end record;
+end package synth1_cob_pkg;
+
+library ieee;
+use ieee.std_logic_1164.all;
+
+use work.synth1_cob_pkg.all;
 entity synth1 is
   port (
     clk : in std_logic;
     reset : in bit;
     x : in bit;
     y : out bit;
-    z : in bit_vector(1 to 3));
+    z : in bit_vector(1 to 3);
+    r : in t_rec);
 end entity;
 
 library ieee;
@@ -21,12 +33,9 @@ architecture test of synth1 is
     -- moved to the port clause
     -- moved to the port clause
 
-    type t_rec is record
-        x : bit;
-        y : bit_vector(1 to 3);
-    end record;
+    -- moved to package synth1_cob_pkg
 
-    signal r : t_rec;
+    -- moved to the port clause
 begin
 
     p1: process (x) is                  -- Warning
