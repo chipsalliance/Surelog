@@ -1187,6 +1187,42 @@ def variant(src, top, why=None, other_units=None, other_procs=None):
         if colon is not None and colon < it.last:
           attributed |= {toks[k].text for k in range(of + 1, colon)
                          if toks[k].kind == 'id'}
+  # `attribute a of s : signal is V;` can follow s to the entity when V
+  # reads only standard names and a's declaration can move to the package
+  # (or is not the architecture's)
+  local = {}
+  for it in items:  # declarations, not attribute specifications
+    if not (it.kind == 'attribute' and toks[it.first + 2].text == 'of'):
+      for n in it.names:
+        local.setdefault(n, it)
+  sig_specs = {}
+  all_sig_names = {n for sg in signal_decls(toks, dstart, begin)
+                   for n in sg.names}
+  for it in decl_items(toks, dstart, begin):
+    of = skip_to(toks, it.first, ('of',))
+    if it.kind != 'attribute' or of is None or of > it.last:
+      continue
+    colon = skip_to(toks, of, (':',))
+    is_ = skip_to(toks, of, ('is',))
+    if colon is None or is_ is None or not colon < is_ < it.last:
+      continue
+    names = {toks[k].text for k in range(of + 1, colon)
+             if toks[k].kind == 'id'}
+    adecl = local.get(toks[it.first + 1].text)
+    if adecl is not None and adecl.first < eend:
+      adecl = None  # the entity's own: visible there already
+    ok = toks[colon + 1].text == 'signal' and colon + 2 == is_ and \
+        not refs(toks, is_ + 1, it.last) - STD_NAMES - {'true', 'false'} and \
+        (adecl is None and not arch_uses or adecl is not None and
+         adecl.kind == 'attribute' and
+         not refs(toks, adecl.first + 2, adecl.last) - STD_NAMES -
+         adecl.names)
+    if names & {'others', 'all'} and toks[colon + 1].text == 'signal':
+      # it names every signal not named before: a port moves out of it
+      for n in all_sig_names:
+        sig_specs.setdefault(n, []).append((it, names, False))
+    for n in names:
+      sig_specs.setdefault(n, []).append((it, names, adecl if ok else False))
   # every type of the file, packages included (`local_pkg.memory`)
   file_types = list(items)
   for j in range(len(toks) - 2):
@@ -1249,11 +1285,29 @@ def variant(src, top, why=None, other_units=None, other_procs=None):
       if it not in moved:
         moved.append(it)
     for n in s.names:
-      if modes.get(n) and n in attributed:
+      if modes.get(n) and (n in attributed or n in sig_specs) and (
+          n not in sig_specs or any(
+          a is False for _, _, a in sig_specs[n])):
         # an attribute specification of a port belongs to the entity
         why['attribute specification'] += 1
       elif modes.get(n):
         exposed[n] = modes[n]
+  # a specification moves only with every signal it names
+  changed = True
+  while changed:
+    changed = False
+    for n in list(exposed):
+      if any(names - set(exposed) for _, names, _ in sig_specs.get(n, ())):
+        del exposed[n]
+        why['attribute specification'] += 1
+        changed = True
+  specs = []
+  for n in exposed:
+    for it, _, adecl in sig_specs.get(n, ()):
+      if it not in specs:
+        specs.append(it)
+      if adecl is not None and adecl not in moved:
+        moved.append(adecl)
   if not exposed:
     return None, 'nothing'
 
@@ -1333,6 +1387,12 @@ def variant(src, top, why=None, other_units=None, other_procs=None):
       edits.append((toks[e].start, toks[e].start, use))
   elif extra:
     edits.append((toks[e].start, toks[e].start, extra))
+  for it in sorted(specs, key=lambda it: it.first):
+    edits.append((toks[it.first].start, toks[it.last].end,
+                   '-- moved to the entity'))
+    # at the end of the entity's declarative part, after what it declares
+    edits.append((toks[ebegin].start, toks[ebegin].start,
+                  '  ' + text(it.first, it.last) + '\n'))
   if port is not None:
     last = toks[port[1] - 1].end
     edits.append((last, last, ';\n    ' + ';\n    '.join(decls)))
