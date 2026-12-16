@@ -5,6 +5,16 @@ library IEEE;
 use IEEE.std_logic_1164.all;
 use IEEE.numeric_std.all;
 
+package fifo_cob_pkg is
+  constant Depth : integer := 3;  -- the generic's default
+  constant DMSB	: integer := Depth - 1;
+end package fifo_cob_pkg;
+
+library IEEE;
+use IEEE.std_logic_1164.all;
+use IEEE.numeric_std.all;
+
+use work.fifo_cob_pkg.all;
 entity FIFO is
 
 	generic(Depth : integer := 3);
@@ -21,6 +31,8 @@ entity FIFO is
 		oData		: out std_logic_vector(7 downto 0);
 		oHasData	: out std_logic;
     free : out unsigned(Depth downto 0) := (others => '0');
+    rIdx : out unsigned(DMSB downto 0) := (others => '0');
+    wIdx : out unsigned(DMSB downto 0) := (others => '0');
     rdEn : out std_logic;
     wrEn : out std_logic;
     hasData : out std_logic;
@@ -30,13 +42,13 @@ end FIFO;
 
 architecture behaviour of FIFO is
 
-	constant DMSB	: integer := Depth - 1;
+	-- moved to package fifo_cob_pkg
 	constant Size	: integer := 2 ** DEPTH;
 
 	type regArrayT is array(0 to Size-1) of std_logic_vector(7 downto 0);
 	
 	-- moved to the port clause
-	signal rIdx, wIdx			: unsigned(DMSB downto 0) := (others => '0');
+	-- moved to the port clause
 	signal regArray				: regArrayT;
 	-- moved to the port clause
 	-- moved to the port clause

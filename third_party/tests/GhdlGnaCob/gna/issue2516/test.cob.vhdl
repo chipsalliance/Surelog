@@ -4,6 +4,16 @@
 LIBRARY ieee;
 USE ieee.std_logic_1164.ALL;
 
+package test_cob_pkg is
+  constant MASTER_ID_WIDTH : positive := 4;  -- the generic's default
+  constant ID_EXTENSION_WIDTH : positive := 4;  -- the generic's default
+  CONSTANT SLAVE_ID_WIDTH : positive := MASTER_ID_WIDTH + ID_EXTENSION_WIDTH;
+end package test_cob_pkg;
+
+LIBRARY ieee;
+USE ieee.std_logic_1164.ALL;
+
+use work.test_cob_pkg.all;
 ENTITY test IS
   GENERIC(
     MASTER_ID_WIDTH          : positive :=  4;
@@ -13,18 +23,20 @@ ENTITY test IS
     bid_extension  : OUT std_logic_vector(ID_EXTENSION_WIDTH-1 DOWNTO 0);
     rid_extension  : OUT std_logic_vector(ID_EXTENSION_WIDTH-1 DOWNTO 0);
     master_bid : out std_logic_vector(MASTER_ID_WIDTH-1 DOWNTO 0);
-    master_rid : out std_logic_vector(MASTER_ID_WIDTH-1 DOWNTO 0)
+    master_rid : out std_logic_vector(MASTER_ID_WIDTH-1 DOWNTO 0);
+    master_bid_extended : in std_logic_vector(SLAVE_ID_WIDTH-1 DOWNTO 0);
+    master_rid_extended : in std_logic_vector(SLAVE_ID_WIDTH-1 DOWNTO 0)
   );
 END ENTITY;
 
 ARCHITECTURE rtl OF test IS
 
-  CONSTANT SLAVE_ID_WIDTH : positive := MASTER_ID_WIDTH + ID_EXTENSION_WIDTH;
+  -- moved to package test_cob_pkg
 
   -- moved to the port clause
   -- moved to the port clause
-  SIGNAL master_bid_extended  : std_logic_vector(SLAVE_ID_WIDTH-1 DOWNTO 0);
-  SIGNAL master_rid_extended  : std_logic_vector(SLAVE_ID_WIDTH-1 DOWNTO 0);
+  -- moved to the port clause
+  -- moved to the port clause
 
 BEGIN
 

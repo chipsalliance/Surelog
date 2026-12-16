@@ -5,9 +5,11 @@ library IEEE;
 use IEEE.std_logic_1164.all;
 
 package bug_from_2417_fix_cob_pkg is
+  constant ID_WIDTH : integer := 16;  -- the generic's default
   type bypass_data_type is record
     resp : std_logic_vector(1 downto 0);
   end record;
+  constant LAST_IDX : natural := ID_WIDTH+2;
 end package bug_from_2417_fix_cob_pkg;
 
 library IEEE;
@@ -17,7 +19,8 @@ use work.bug_from_2417_fix_cob_pkg.all;
 entity bug_from_2417_fix is
   generic (ID_WIDTH : integer := 16);
   port (
-    wbyp_in : in bypass_data_type);
+    wbyp_in : in bypass_data_type;
+    data_in : out std_logic_vector(LAST_IDX downto 0));
 end entity;
 
 architecture rtl of bug_from_2417_fix is
@@ -26,8 +29,8 @@ architecture rtl of bug_from_2417_fix is
   -- moved to the port clause
 
   subtype RESP_RANGE is natural range ID_WIDTH+1 downto ID_WIDTH;
-  constant LAST_IDX : natural := ID_WIDTH+2;
-  signal data_in  : std_logic_vector(LAST_IDX downto 0);
+  -- moved to package bug_from_2417_fix_cob_pkg
+  -- moved to the port clause
 begin
   data_in(RESP_RANGE) <= wbyp_in.resp;
 end architecture;

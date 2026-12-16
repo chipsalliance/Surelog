@@ -46,6 +46,25 @@ use			PoC.vectors.all;
 use			PoC.components.all;
 
 
+package sortnet_bitonicsort_cob_pkg is
+  constant META_BITS : natural := 2;  -- the generic's default
+  constant META_VECTOR_BITS	: positive		:= META_BITS + 2;
+  subtype T_META				is std_logic_vector(META_VECTOR_BITS - 1 downto 0);
+end package sortnet_bitonicsort_cob_pkg;
+
+library IEEE;
+use			IEEE.std_logic_1164.all;
+use			IEEE.numeric_std.all;
+
+library PoC;
+use			PoC.config.all;
+use			PoC.utils.all;
+use			PoC.math.all;
+use			PoC.vectors.all;
+use			PoC.components.all;
+
+
+use work.sortnet_bitonicsort_cob_pkg.all;
 entity sortnet_BitonicSort is
 	generic (
 		INPUTS								: positive	:= 32;			-- input count
@@ -75,6 +94,7 @@ entity sortnet_BitonicSort is
     In_IsKey_d : out std_logic := '0';
     In_Data_d : out T_SLM(INPUTS - 1 downto 0, DATA_BITS - 1 downto 0) := (others => (others => '0'));
     In_Meta_d : out std_logic_vector(META_BITS - 1 downto 0) := (others => '0');
+    MetaOutputs_d : out T_META := (others => '0');
     DataOutputs_d : out T_SLM(INPUTS - 1 downto 0, DATA_BITS - 1 downto 0) := (others => (others => '0'))
 	);
 end entity;
@@ -89,9 +109,9 @@ architecture rtl of sortnet_BitonicSort is
 
 	constant META_VALID_BIT		: natural			:= 0;
 	constant META_ISKEY_BIT		: natural			:= 1;
-	constant META_VECTOR_BITS	: positive		:= META_BITS + 2;
+	-- moved to package sortnet_bitonicsort_cob_pkg
 
-	subtype T_META				is std_logic_vector(META_VECTOR_BITS - 1 downto 0);
+	-- moved to package sortnet_bitonicsort_cob_pkg
 	type		T_META_VECTOR	is array(natural range <>) of T_META;
 
 	subtype	T_DATA				is std_logic_vector(DATA_BITS - 1 downto 0);
@@ -128,7 +148,7 @@ architecture rtl of sortnet_BitonicSort is
 	signal MetaVector			: T_META_VECTOR(STAGES downto 0)											:= (others => (others => '0'));
 	signal DataMatrix			: T_DATA_MATRIX(STAGES downto 0)											:= (others => (others => (others => '0')));
 
-	signal MetaOutputs_d	: T_META																							:= (others => '0');
+	-- moved to the port clause
 	-- moved to the port clause
 
 begin

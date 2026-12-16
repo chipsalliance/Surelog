@@ -6,9 +6,21 @@ library ieee;
     use ieee.numeric_std.all;
 
 package recordofrecord_tb_cob_pkg is
+  constant NB_CHAN_G : positive := 2;  -- the generic's default
+  constant W_ADR_G : positive := 11;  -- the generic's default
+  constant W_DAT_G : positive := 16;  -- the generic's default
   type dmn_t is record
     clk: std_ulogic;
     rst: std_ulogic;
+  end record;
+  type fifo_i_t is record
+    rx_cyc   : std_ulogic;
+    rx_stb   : std_ulogic;
+    rx_tga   : std_ulogic_vector;
+    rx_cti   : std_ulogic_vector( 1 downto 0 );
+    rx_dat   : std_ulogic_vector;
+    tx_ack   : std_ulogic;
+    tx_stall : std_ulogic;
   end record;
   type fifo_o_t is record
     rx_ack   : std_ulogic;
@@ -19,7 +31,17 @@ package recordofrecord_tb_cob_pkg is
     tx_cti   : std_ulogic_vector( 1 downto 0 );
     tx_dat   : std_ulogic_vector;
   end record;
+  type fifo_array_i_t is array ( natural range <> ) of fifo_i_t;
   type fifo_array_o_t is array ( natural range <> ) of fifo_o_t;
+  type reg_t is record
+
+    arr_fifo_i
+    : fifo_array_i_t( 0 to NB_CHAN_G - 1 )
+     (   rx_tga( W_ADR_G - 1 downto 0 )
+     ,   rx_dat( W_DAT_G - 1 downto 0 )
+    );
+
+  end record;
 end package recordofrecord_tb_cob_pkg;
 
 library ieee;
@@ -38,7 +60,9 @@ entity recordOfRecord_tb is
     arr_fifo_o : in fifo_array_o_t( 0 to NB_CHAN_G - 1 )
    (   tx_tga( W_ADR_G - 1 downto 0 )
    ,   tx_dat( W_DAT_G - 1 downto 0 )
-  ));
+  );
+    a : out reg_t;
+    r : out reg_t);
 end recordOfRecord_tb;
 architecture tb of recordOfRecord_tb  is
   -- moved to package recordofrecord_tb_cob_pkg
@@ -46,36 +70,18 @@ architecture tb of recordOfRecord_tb  is
   -- moved to the port clause
   signal stop_s : std_logic := '0';
 
-  type fifo_i_t is record
-    rx_cyc   : std_ulogic;
-    rx_stb   : std_ulogic;
-    rx_tga   : std_ulogic_vector;
-    rx_cti   : std_ulogic_vector( 1 downto 0 );
-    rx_dat   : std_ulogic_vector;
-    tx_ack   : std_ulogic;
-    tx_stall : std_ulogic;
-  end record;
+  -- moved to package recordofrecord_tb_cob_pkg
 
   -- moved to package recordofrecord_tb_cob_pkg
 
-  type fifo_array_i_t is array ( natural range <> ) of fifo_i_t;
+  -- moved to package recordofrecord_tb_cob_pkg
   -- moved to package recordofrecord_tb_cob_pkg
 
   -- moved to the port clause
 
-  type reg_t is record
+  -- moved to package recordofrecord_tb_cob_pkg
 
-    arr_fifo_i
-    : fifo_array_i_t( 0 to NB_CHAN_G - 1 )
-     (   rx_tga( W_ADR_G - 1 downto 0 )
-     ,   rx_dat( W_DAT_G - 1 downto 0 )
-    );
-
-  end record;
-
-  signal a
-  ,      r
-  : reg_t;
+  -- moved to the port clause
 begin
 
   -- removed: not synthesizable (simulation stimulus)
