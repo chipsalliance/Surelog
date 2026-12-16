@@ -189,10 +189,21 @@ def opener(toks, i):
   """Is toks[i] a keyword that opens a construct closed by `end`?"""
   t = toks[i].text
   prev = toks[i - 1].text if i > 0 else ''
-  if toks[i].kind != 'id' or prev == 'end':
+  if toks[i].kind != 'id' or prev == 'end' or \
+      (prev == 'postponed' and i > 1 and toks[i - 2].text == 'end'):
     return False
   nxt = toks[i + 1].text if i + 1 < len(toks) else ''
-  if t in ('process', 'block', 'generate', 'record', 'units', 'loop'):
+  if t == 'generate':
+    # the `generate` of an `elsif` / `else` alternative of an if-generate
+    # (VHDL-2008) opens nothing: the `end generate` closes the whole
+    k = i - 1
+    while k >= 0 and toks[k].text not in (';', 'begin', 'generate', 'is',
+                                          'then', '=>', 'end'):
+      if toks[k].text in ('elsif', 'else'):
+        return False
+      k -= 1
+    return True
+  if t in ('process', 'block', 'record', 'units', 'loop'):
     return True
   if t == 'protected':
     return True
@@ -1132,8 +1143,6 @@ def variant(src, top, why=None, other_units=None, other_procs=None):
     raise Unsure('top entity not found')
   e = ents[top]
   generic, port, edecl, eend = entity_parts(toks, e)
-  if any(opener(toks, j) for j in range(edecl, eend)):
-    raise Unsure('entity has a nested construct')
   archs = architectures(toks, top)
   if not archs:
     raise Unsure('no architecture in the same file')
@@ -1152,8 +1161,12 @@ def variant(src, top, why=None, other_units=None, other_procs=None):
   if not sigs:
     return None, 'nosignal'
   _, arch_uses = declared_names(toks, dstart, begin)
-  ebegin = skip_to(toks, edecl, ('begin',), stop=())
-  ebegin = eend if ebegin is None or ebegin > eend else ebegin
+  # the entity's statement part, past the bodies of its declarations
+  ebegin = edecl
+  while ebegin < eend and toks[ebegin].text != 'begin':
+    if opener(toks, ebegin):
+      ebegin = find_end(toks, ebegin + 1)
+    ebegin += 1
   items = decl_items(toks, edecl, ebegin) + decl_items(toks, dstart, begin)
   generics = set(port_modes(toks, generic)) if generic is not None else set()
   generic_consts = top_generic_consts(src, toks, generic)
