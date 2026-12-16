@@ -642,6 +642,12 @@ def classify(toks, begin, end, sigs, units, skip=(), why=None, procs=None):
         arrow = skip_to(toks, j, ('=>',), stop=(',',))
         if arrow is not None and arrow < k3:
           formal = toks[j].text
+          # a conversion function or a type conversion of the formal,
+          # `to_bit(o) => s`: the formal is its argument
+          if modes and formal not in modes and arrow == j + 4 and \
+              toks[j + 1].text == '(' and toks[j + 2].text in modes and \
+              toks[j + 3].text == ')':
+            formal = toks[j + 2].text
           actual = (arrow + 1, k3)
         else:
           formal = formals[position] if position < len(formals) else None
