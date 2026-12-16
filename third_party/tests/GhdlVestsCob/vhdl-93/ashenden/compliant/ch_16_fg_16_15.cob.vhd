@@ -30,7 +30,10 @@
 entity circuit is
   generic ( inpad_delay, outpad_delay : delay_length );
   port ( in1, in2, in3 : in bit;  out1, out2 : out bit;
+    delayed_in1 : out bit;
+    delayed_in2 : out bit;
     delayed_in3 : out bit;
+    undelayed_out1 : out bit;
     undelayed_out2 : out bit );
 end entity circuit;
 
@@ -42,8 +45,8 @@ architecture with_pad_delays of circuit is
                          port ( a, b : in bit;  y1, y2 : out bit );
   end component subcircuit;
 
-  signal delayed_in1, delayed_in2 : bit;
-  signal undelayed_out1 : bit;
+  -- moved to the port clause
+  -- moved to the port clause
 
 begin
 

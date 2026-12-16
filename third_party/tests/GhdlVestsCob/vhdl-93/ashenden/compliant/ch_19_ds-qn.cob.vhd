@@ -39,9 +39,9 @@ architecture queue_net of disk_system is
   constant disk_cache_fork_probabilities : probability_vector(1 to num_disks)
     := ( others => disk_cache_miss_rate / real(num_disks) );
 
-  signal info_detail_control : info_detail_type := none;
   -- moved to the port clause
-  signal disk_cache_miss : arc_vector(1 to num_disks);
+  -- moved to the port clause
+  -- moved to the port clause
   -- moved to the port clause
 
 begin

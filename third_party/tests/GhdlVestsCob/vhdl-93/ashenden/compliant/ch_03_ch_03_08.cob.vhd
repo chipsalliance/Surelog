@@ -2,6 +2,7 @@
 -- each variable of a one-shot process of the top architecture is copied,
 -- when the process ends, onto an out port <var>_result, so that a netlist
 -- keeps the computation.  Do not edit.
+-- The declarations a port type needs moved to package ch_03_08_cob_pkg.
 
 -- Copyright (C) 1996 Morgan Kaufmann Publishers, Inc
 
@@ -28,8 +29,15 @@
 --
 -- ---------------------------------------------------------------------
 
+package ch_03_08_cob_pkg is
+  type opcodes is
+                           (nop, add, subtract, load, store, jump, jumpsub, branch, halt);
+end package ch_03_08_cob_pkg;
+
+use work.ch_03_08_cob_pkg.all;
 entity ch_03_08 is
   port (
+    opcode_result : out opcodes;
     operand_result : out integer);
 end entity ch_03_08;
 
@@ -40,8 +48,7 @@ begin
 
                              -- code from book:
 
-                             type opcodes is
-                           (nop, add, subtract, load, store, jump, jumpsub, branch, halt);
+                             -- moved to package ch_03_08_cob_pkg
 
                            subtype control_transfer_opcodes is opcodes range jump to branch;
 
@@ -94,7 +101,7 @@ begin
 
     end loop;
 
-    operand_result <= operand; -- (wait; removed) 
+    opcode_result <= opcode; operand_result <= operand; -- (wait; removed) 
   end process process_03_2_c;
 
 

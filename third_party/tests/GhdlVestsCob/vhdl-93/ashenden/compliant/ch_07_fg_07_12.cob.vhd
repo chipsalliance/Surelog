@@ -2,6 +2,7 @@
 -- each variable of a one-shot process of the top architecture is copied,
 -- when the process ends, onto an out port <var>_result, so that a netlist
 -- keeps the computation.  Do not edit.
+-- The declarations a port type needs moved to package fg_07_12_cob_pkg.
 
 -- Copyright (C) 1996 Morgan Kaufmann Publishers, Inc
 
@@ -28,11 +29,17 @@
 --
 -- ---------------------------------------------------------------------
 
+package fg_07_12_cob_pkg is
+  constant block_count : natural := 16;
+end package fg_07_12_cob_pkg;
+
+use work.fg_07_12_cob_pkg.all;
 entity fg_07_12 is
   port (
     int_req_result : out bit_vector (7 downto 0);
     top_priority_result : out natural;
     int_pending_result : out boolean;
+    free_block_map_result : out bit_vector(0 to block_count-1);
     first_free_block_result : out natural;
     free_block_found_result : out boolean);
 end entity fg_07_12;
@@ -72,7 +79,7 @@ begin
 
                      -- end code from book
 
-                     constant block_count : natural := 16;
+                     -- moved to package fg_07_12_cob_pkg
 
                      -- code from book (in text)
 
@@ -100,7 +107,7 @@ begin
 
     -- end code from book
 
-    int_req_result <= int_req; top_priority_result <= top_priority; int_pending_result <= int_pending; first_free_block_result <= first_free_block; free_block_found_result <= free_block_found; -- (wait; removed) 
+    int_req_result <= int_req; top_priority_result <= top_priority; int_pending_result <= int_pending; free_block_map_result <= free_block_map; first_free_block_result <= first_free_block; free_block_found_result <= free_block_found; -- (wait; removed) 
   end process stimulus;
 
 end architecture test;
