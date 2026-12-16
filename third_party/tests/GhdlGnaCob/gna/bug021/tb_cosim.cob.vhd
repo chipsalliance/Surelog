@@ -21,6 +21,7 @@ use work.sim_pkg.all;
 
 entity tb_cosim is
   port (
+    random : out std_logic_vector ( 31 downto 0) := X"00000000";
     board_clk : in std_logic);
 end tb_cosim;
 
@@ -36,7 +37,7 @@ architecture behavior of tb_cosim is
     return crc_out;
   end crc;
 
-  signal random : std_logic_vector ( 31 downto 0):=X"00000000";
+  -- moved to the port clause
   -- Clock period definitions
 
   constant board_clk_period : time := 20 ns;

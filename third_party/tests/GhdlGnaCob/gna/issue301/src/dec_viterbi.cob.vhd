@@ -72,6 +72,12 @@ entity dec_viterbi_top is
 	s_axis_ctrl_tdata  : in std_logic_vector(31 downto 0);
 	s_axis_ctrl_tlast  : in std_logic;
 	s_axis_ctrl_tready : out std_logic;
+    buffer_tdata : out std_logic_vector(31 downto 0);
+    acs_tvalid : out std_logic_vector(NUMBER_TRELLIS_STATES - 1 downto 0);
+    acs_tlast : out std_logic_vector(NUMBER_TRELLIS_STATES - 1 downto 0);
+    acs_dec_tdata : out std_logic_vector(NUMBER_TRELLIS_STATES - 1 downto 0);
+    acs_prob_tdata : out t_node;
+    ram_tready : out std_logic;
     current_active : out integer range 1 downto 0
 );
 end entity dec_viterbi_top;
@@ -86,7 +92,7 @@ architecture rtl of dec_viterbi_top is
 	signal input : t_input_block;
 
 	-- buffer signals
-	signal buffer_tdata  : std_logic_vector(31 downto 0);
+	-- moved to the port clause
 	signal buffer_tvalid : std_logic;
 	signal buffer_tlast  : std_logic;
 
@@ -97,14 +103,14 @@ architecture rtl of dec_viterbi_top is
 	signal branch_tready  : std_logic_vector(NUMBER_BRANCH_UNITS - 1 downto 0);
 
 	-- acs signals
-	signal acs_tvalid     : std_logic_vector(NUMBER_TRELLIS_STATES - 1 downto 0);
-	signal acs_tlast      : std_logic_vector(NUMBER_TRELLIS_STATES - 1 downto 0);
+	-- moved to the port clause
+	-- moved to the port clause
 	signal acs_tready     : std_logic_vector(NUMBER_TRELLIS_STATES - 1 downto 0);
-	signal acs_dec_tdata  : std_logic_vector(NUMBER_TRELLIS_STATES - 1 downto 0);
-	signal acs_prob_tdata : t_node;
+	-- moved to the port clause
+	-- moved to the port clause
 
 	-- ram signals
-	signal ram_tready                             : std_logic;
+	-- moved to the port clause
 	signal ram_tvalid, ram_tlast, ram_window_tuser, ram_last_tuser : std_logic_vector(1 downto 0);
 	signal ram_tdata                                               : t_ram_rd_data;
 

@@ -21,6 +21,7 @@ library work;
 entity tb_irqc is
   port (
     arst_sig : in std_logic;
+    clk_sig : out std_logic;
     cs_sig : in std_logic;
     addr_sig : in unsigned(2 DOWNTO 0);
     wr_sig : in std_logic;
@@ -28,14 +29,14 @@ entity tb_irqc is
     din_sig : in std_logic_vector(7 DOWNTO 0);
     dout_sig : out std_logic_vector(7 DOWNTO 0);
     p2c_sig : out t_p2c;
-    c2p_sig : in t_c2p);
+    c2p_sig : in t_c2p;
+    run_sig : in std_logic);
 end entity tb_irqc;
 
 architecture tb of tb_irqc is
 
 -- Signal declarations
 -- moved to the port clause
-SIGNAL clk_sig: 	std_logic;
 -- moved to the port clause
 -- moved to the port clause
 -- moved to the port clause
@@ -44,7 +45,8 @@ SIGNAL clk_sig: 	std_logic;
 -- moved to the port clause
 -- moved to the port clause
 -- moved to the port clause
-SIGNAL run_sig:		std_logic;
+-- moved to the port clause
+-- moved to the port clause
 
 signal sbi_if : t_sbi_if(addr(2 downto 0), wdata(7 downto 0), rdata(7 downto 0)) := init_sbi_if_signals(3, 8);
  

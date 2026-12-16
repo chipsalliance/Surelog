@@ -96,7 +96,7 @@ ARCHITECTURE str_tb OF test_2_tb IS
 
 BEGIN
 
-  -- removed: not synthesizable (simulation stimulus)ation stimulus)
+  -- removed: not synthesizable (simulation stimulus)
 
   rstGen :
       rstn <=

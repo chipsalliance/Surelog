@@ -70,7 +70,10 @@ begin
 
         -- clock generate
         --------------------------------------------------------
-        -- removed: not synthesizable (simulation stimulus) under test
+        -- removed: not synthesizable (simulation stimulus)
+
+
+    -- device under test
     --------------------------------------------------------
     device_under_test : debouncer
         generic map(

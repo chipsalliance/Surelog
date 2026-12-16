@@ -22,7 +22,20 @@ ENTITY test_9_tb IS
   port (
     s_b_sync : out ini_t;
     s_a_sync : out ini_t;
-    s_rstn : out std_logic := '0');
+    s_clk : in std_logic := '1';
+    s_rstn : out std_logic := '0';
+    s_a_val_of_0 : out std_logic;
+    s_a_val_of_1 : out std_logic;
+    s_a_val_of_2 : out std_logic;
+    s_a_val_of_3 : out std_logic;
+    s_a_val_of_4 : out std_logic;
+    s_a_val_of_5 : out std_logic;
+    s_b_val_of_0 : out std_logic;
+    s_b_val_of_1 : out std_logic;
+    s_b_val_of_2 : out std_logic;
+    s_b_val_of_3 : out std_logic;
+    s_b_val_of_4 : out std_logic;
+    s_b_val_of_5 : out std_logic);
 END test_9_tb;
 
 -----------------------------------------------------------------------------------
@@ -72,22 +85,22 @@ ARCHITECTURE str_tb OF test_9_tb IS
 
     -- ** Stimulus
     -----------------------------------------------------------------------------------
-    signal s_clk   : std_logic := '1';
+    -- moved to the port clause
     -- moved to the port clause
 
-    signal s_a_val_of_0    : std_logic ;
-    signal s_a_val_of_1    : std_logic ;
-    signal s_a_val_of_2    : std_logic ;
-    signal s_a_val_of_3    : std_logic ;
-    signal s_a_val_of_4    : std_logic ;
-    signal s_a_val_of_5    : std_logic ;
+    -- moved to the port clause
+    -- moved to the port clause
+    -- moved to the port clause
+    -- moved to the port clause
+    -- moved to the port clause
+    -- moved to the port clause
 
-    signal s_b_val_of_0    : std_logic ;
-    signal s_b_val_of_1    : std_logic ;
-    signal s_b_val_of_2    : std_logic ;
-    signal s_b_val_of_3    : std_logic ;
-    signal s_b_val_of_4    : std_logic ;
-    signal s_b_val_of_5    : std_logic ;
+    -- moved to the port clause
+    -- moved to the port clause
+    -- moved to the port clause
+    -- moved to the port clause
+    -- moved to the port clause
+    -- moved to the port clause
 
   -----------------------------------------------------------------------------------
   -- * Procedures
@@ -153,7 +166,7 @@ BEGIN
   -----------------------------------------------------------------------------------
   -- * Clock and Reset generation
   -----------------------------------------------------------------------------------
-  -- removed: not synthesizable (simulation stimulus)n stimulus)
+  -- removed: not synthesizable (simulation stimulus)
 
   rst_gen :
       s_rstn <=

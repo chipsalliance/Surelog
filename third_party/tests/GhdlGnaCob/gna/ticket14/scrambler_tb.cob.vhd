@@ -6,16 +6,21 @@ use ieee.std_logic_1164.all;
  
 entity scrambler_tb is
   port (
-    d_in : in std_logic);
+    clk : in std_logic;
+    reset : in std_logic;
+    en : in std_logic;
+    seed : in std_logic;
+    d_in : in std_logic;
+    d_out : out std_logic);
 end entity scrambler_tb;
  
 architecture behaviour of scrambler_tb is
 
     constant clk_period : time := 10 ns;
     
-    signal clk, reset : std_logic;
-    signal en, seed : std_logic;
-    signal d_out : std_logic;
+    -- moved to the port clause
+    -- moved to the port clause
+    -- moved to the port clause
 
 begin 
 

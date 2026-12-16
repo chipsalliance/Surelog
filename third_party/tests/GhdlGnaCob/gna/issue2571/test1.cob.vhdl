@@ -11,13 +11,12 @@ use IEEE.std_logic_1164.all;
 
 entity test1 is
   port (
-    g : out std_logic;
-    s : out std_logic bus);
+    g : out std_logic);
 end entity;
 
 architecture beh of test1 is
   -- moved to the port clause
-  -- moved to the port clause
+  signal s : std_logic bus;
   
 begin
 

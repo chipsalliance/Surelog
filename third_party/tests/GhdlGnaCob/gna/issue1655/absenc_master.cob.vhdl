@@ -70,6 +70,8 @@ port
  ssi_delay_fdiv: in unsigned;
     curr_state : out conv_state_t;
     next_state : out conv_state_t;
+    gray_to_bin_en : out std_logic;
+    lsb_to_msb_en : out std_logic;
     count_rst : out std_logic;
     sipo_latch_redge : out std_logic;
     sipo_latch_pre : out std_logic;
@@ -108,8 +110,8 @@ signal len_mask: std_logic_vector(data'range);
 --
 -- enable conversion stages
 
-signal gray_to_bin_en: std_logic;
-signal lsb_to_msb_en: std_logic;
+-- moved to the port clause
+-- moved to the port clause
 
 --
 -- timeout counter

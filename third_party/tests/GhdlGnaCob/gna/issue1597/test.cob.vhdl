@@ -24,7 +24,10 @@ entity pf7 is
     tclk : in std_logic := '0';
     u1_in : out std_logic_vector(7 downto 0);
     u2_in : out std_logic_vector(7 downto 0);
-    gen_out : out std_logic_vector(15 downto 0));
+    gen_out : out std_logic_vector(15 downto 0);
+    mem_if_in : in ctl_if_t;
+    mem_if_out : in rsp_if_t;
+    sig_act : out boolean);
 end entity;
 
 architecture tb of pf7 is
@@ -42,13 +45,13 @@ architecture tb of pf7 is
   
   signal mems : arr_marr_t;
   
-  signal mem_if_in : ctl_if_t;
-  signal mem_if_out : rsp_if_t;
+  -- moved to the port clause
+  -- moved to the port clause
   signal mon_if_in : ctl_if_t;
   signal mon_if_out : rsp_if_t;
   signal ackm : std_logic;
   
-  signal sig_act : boolean;
+  -- moved to the port clause
 
 begin
 

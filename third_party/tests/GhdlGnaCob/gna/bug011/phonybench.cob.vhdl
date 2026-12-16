@@ -5,24 +5,9 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
-entity phonybench is
-	generic (
-		GENSTR   : string := "adrien";
-		GENSTDLV : std_logic_vector(5 downto 0) := "111000";
-		GENSTDL  : std_logic := '1';
-		GENNAT   : natural := 22
-	);
-  port (
-    sigvec2 : out std_logic_vector(5 downto 0) := GENSTDLV;
-    siglog : out std_logic := GENSTDL;
-    signat : out natural := GENNAT);
-end phonybench;
-
-architecture bench of phonybench is
-
-	type char2std_t is array(character) of std_ulogic;
-
-	constant char2std_c : char2std_t := (
+package phonybench_cob_pkg is
+  type char2std_t is array(character) of std_ulogic;
+  constant char2std_c : char2std_t := (
 		'U' => 'U',
 		'X' => 'X',
 		'0' => '0',
@@ -34,8 +19,15 @@ architecture bench of phonybench is
 		'-' => '-',
 		others => 'X'
 	);
+  function str2std(arg : string) return std_logic_vector;
+end package phonybench_cob_pkg;
 
-	function str2std(arg : string) return std_logic_vector is
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+package body phonybench_cob_pkg is
+  function str2std(arg : string) return std_logic_vector is
 		variable result : std_logic_vector(arg'length - 1 downto 0);
 		variable j : integer;
 	begin
@@ -46,8 +38,36 @@ architecture bench of phonybench is
 		end loop;
 		return result;
 	end function;
+end package body phonybench_cob_pkg;
 
-	signal sigvec1  : std_logic_vector(5 downto 0) := str2std(GENSTR);
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+use work.phonybench_cob_pkg.all;
+entity phonybench is
+	generic (
+		GENSTR   : string := "adrien";
+		GENSTDLV : std_logic_vector(5 downto 0) := "111000";
+		GENSTDL  : std_logic := '1';
+		GENNAT   : natural := 22
+	);
+  port (
+    sigvec1 : out std_logic_vector(5 downto 0) := str2std(GENSTR);
+    sigvec2 : out std_logic_vector(5 downto 0) := GENSTDLV;
+    siglog : out std_logic := GENSTDL;
+    signat : out natural := GENNAT);
+end phonybench;
+
+architecture bench of phonybench is
+
+	-- moved to package phonybench_cob_pkg
+
+	-- moved to package phonybench_cob_pkg
+
+	-- moved to package phonybench_cob_pkg
+
+	-- moved to the port clause
 	-- moved to the port clause
 	-- moved to the port clause
 	-- moved to the port clause
