@@ -884,10 +884,13 @@ def refs(toks, a, b):
 
 
 def hoist(toks, sig, items, generics, arch_uses, why=None,
-          predefined=frozenset()):
+          predefined=frozenset(), generic_consts=None):
   """The declarations to move into a package so that the signal's subtype and
   initial value can be written in the port clause, or None when they cannot
-  all move (the reason in why[0] when `why` is a list)."""
+  all move (the reason in why[0] when `why` is a list).  A generic a moved
+  declaration reads moves as a constant of its default value when it is in
+  `generic_consts` ({name: Item of kind 'generic'}): the top's generics
+  keep their defaults."""
   def fail(reason):
     if why is not None:
       why.append(reason)
@@ -910,7 +913,17 @@ def hoist(toks, sig, items, generics, arch_uses, why=None,
     seen.add((n, in_pkg))
     if n in generics:
       if in_pkg:
-        return fail('type reads a generic')
+        it = (generic_consts or {}).get(n)
+        if it is None:
+          return fail('type reads a generic')
+        if it not in moved:
+          moved.append(it)
+          # a generic's subtype and default name only std names and other
+          # generics: it is written first in the package
+          for x in sorted(it.reads, reverse=True):
+            if x in by_name:
+              return fail('type reads a generic')
+            need.append((x, True))
       continue
     its = by_name.get(n)
     if its is None:
@@ -960,6 +973,42 @@ def hoist(toks, sig, items, generics, arch_uses, why=None,
       if specs and specs != len(bodies):
         return fail('subprogram declarations and bodies do not pair')
   return moved
+
+
+GenericConst = collections.namedtuple('GenericConst',
+                                      'kind names first last movable text '
+                                      'reads')
+
+
+def top_generic_consts(src, toks, generic):
+  """{generic: GenericConst} of the top's constant generics with a default:
+  `constant N : integer := 8;`, to declare in the generated package."""
+  out = {}
+  if generic is None:
+    return out
+  for pos, (a, b) in enumerate(split_depth0(toks, generic[0] + 2,
+                                            generic[1])):
+    k = a + 1 if toks[a].text == 'constant' else a
+    colon = skip_to(toks, k, (':',), stop=())
+    init = skip_to(toks, k, (':=',), stop=())
+    if colon is None or init is None or not colon < init < b:
+      continue
+    st = colon + 1 + (toks[colon + 1].text == 'in')
+    if toks[st].text in ('type', 'function', 'procedure', 'package') or \
+        any(t.kind != 'id' and t.text != ',' for t in toks[k:colon]):
+      continue
+    subtype = src[toks[st].start:toks[init - 1].end]
+    default = src[toks[init + 1].start:toks[b - 1].end]
+    reads = refs(toks, st, b)
+    for n in range(k, colon):
+      if toks[n].kind != 'id':
+        continue
+      name = src[toks[n].start:toks[n].end]
+      out[toks[n].text] = GenericConst(
+          'generic', {toks[n].text}, -100000 + pos, -100000 + pos, True,
+          f'constant {name} : {subtype} := {default};  -- the generic\'s '
+          'default', reads - {toks[n].text})
+  return out
 
 
 def subprogram_is(toks, it):
@@ -1106,6 +1155,7 @@ def variant(src, top, why=None, other_units=None, other_procs=None):
   ebegin = eend if ebegin is None or ebegin > eend else ebegin
   items = decl_items(toks, edecl, ebegin) + decl_items(toks, dstart, begin)
   generics = set(port_modes(toks, generic)) if generic is not None else set()
+  generic_consts = top_generic_consts(src, toks, generic)
   # Surelog does not take a port whose subtype names a generic TYPE or reads
   # another port (`std_logic_vector(d'range)`): those signals stay inside
   blocked = set(port_modes(toks, port)) if port is not None else set()
@@ -1170,7 +1220,7 @@ def variant(src, top, why=None, other_units=None, other_procs=None):
       continue
     reason = []
     need = hoist(toks, s, items, generics | blocked, arch_uses, reason,
-                 predefined)
+                 predefined, generic_consts)
     if need is None:
       why['hoist: ' + reason[0]] += len(s.names)
       continue
@@ -1228,6 +1278,8 @@ def variant(src, top, why=None, other_units=None, other_procs=None):
     pkg = f'{top}_cob_pkg'
     moved.sort(key=lambda it: it.first)
     for it in moved:
+      if it.kind == 'generic':
+        continue
       edits.append((toks[it.first].start, toks[it.last].end,
                      f'-- moved to package {pkg}'))
     ctx = context_start(toks, e)
@@ -1236,6 +1288,9 @@ def variant(src, top, why=None, other_units=None, other_procs=None):
     has_decl = {n for it in moved if it.kind in SUBPROGRAMS and
                 subprogram_is(toks, it) is None for n in it.names}
     for it in moved:
+      if it.kind == 'generic':
+        spec.append('  ' + it.text)
+        continue
       is_ = subprogram_is(toks, it) if it.kind in SUBPROGRAMS else None
       if is_ is None:
         spec.append('  ' + text(it.first, it.last))
