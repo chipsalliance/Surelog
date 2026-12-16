@@ -933,7 +933,10 @@ def hoist(toks, sig, items, generics, arch_uses, why=None,
       if it not in moved:
         moved.append(it)
         r = refs(toks, it.first + 1, it.last) - it.names
-        if it.kind in SUBPROGRAMS:
+        if it.kind in SUBPROGRAMS or (it.kind == 'type' and any(
+            toks[k].text == 'record' for k in range(it.first, it.last))):
+          # its parameters and locals, or a record's element names, are
+          # declarations, not references
           r -= subprogram_locals(toks, it.first, it.last)
         need.extend((x, True) for x in sorted(r, reverse=True))
   subs = [it for it in moved if it.kind in SUBPROGRAMS]
