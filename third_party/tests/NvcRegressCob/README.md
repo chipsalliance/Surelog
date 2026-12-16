@@ -12,3 +12,8 @@ A case that is nothing but packages gets a generated `*.use.vhd[l]` instead:
 an entity whose ports drive the packages' functions and procedures and
 observe their results, constants and types, run after the case's own files.
 Each use in it is one GHDL synthesizes.
+
+A variant whose header says `nvc-gated` is of a case GHDL does not take
+(it rejects the case, cannot synthesize the variant or does not run it):
+nvc analyzed, elaborated and ran it to its end instead, and no tool
+synthesized it.

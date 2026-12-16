@@ -2463,6 +2463,132 @@ class Ghdl:
         self.run(workdir, std, '--synth', '--out=none', entity)
 
 
+class Nvc:
+  """Analysis, elaboration and simulation of a case with nvc: the gate of a
+  self-check, result or constant variant of a case GHDL cannot take (it
+  rejects the case, cannot synthesize the variant, or does not run it).
+  nvc has no synthesis, so such a variant is only known to be legal VHDL
+  that elaborates and runs to its end."""
+
+  def __init__(self, exe):
+    self.exe = exe
+
+  def run(self, workdir, std, *args, timeout=300):
+    try:
+      r = subprocess.run([self.exe, f'--std={std}', '--work=work'] +
+                         list(args), capture_output=True, cwd=workdir,
+                         timeout=timeout)
+    except subprocess.TimeoutExpired:
+      return False
+    return r.returncode == 0
+
+  def analyze(self, workdir, std, files):
+    shutil.rmtree(os.path.join(workdir, 'work'), ignore_errors=True)
+    return all(self.run(workdir, std, '-a', '--relaxed', f) for f in files)
+
+  def originals(self, workdir, files):
+    """The VHDL standard nvc analyzes the case's files under, or None."""
+    for std in ('2008', '2019', '1993'):
+      if self.analyze(workdir, std, files):
+        return std
+    return None
+
+  def check_values(self, workdir, std, entity):
+    """{port: bool} of the check ports at the end of a 1 ns run, or None
+    when it does not elaborate or does not run to its end (any non-zero
+    exit, a failed `severity failure` assertion included)."""
+    if not self.run(workdir, std, '-e', entity, '-r', '--stop-time=1ns',
+                    '--exit-severity=failure', '--wave=checks.vcd',
+                    '--format=vcd'):
+      return None
+    path = os.path.join(workdir, 'checks.vcd')
+    if not os.path.isfile(path):
+      return None
+    ids, values, depth = {}, {}, 0
+    for line in open(path, errors='replace'):
+      w = line.split()
+      if w[:1] == ['$scope']:
+        depth += 1
+      elif w[:1] == ['$upscope']:
+        depth -= 1
+      elif w[:1] == ['$var'] and depth == 1 and w[4].startswith('check_'):
+        ids[w[3]] = w[4]
+      elif line[:1] == 's' and len(w) == 2 and w[1] in ids:
+        values[ids[w[1]]] = w[0][1:].lower() == 'true'
+    return values
+
+
+NVC_HEADER = ('-- nvc-gated: GHDL does not take this case, so nvc (not GHDL) '
+              'analyzed,\n-- elaborated and ran this variant to its end; no '
+              'tool synthesized it.\n')
+# the GHDL refusals after which a variant is tried again with nvc
+NVC_FALLBACK = ('ghdl rejects the case', 'ghdl does not synthesize it',
+                'ghdl does not simulate it')
+NVC = None  # the Nvc of --nvc, set by main()
+# a case named as an error test (VESTs non_compliant and disputed, GHDL's
+# err_* synthesis tests): GHDL refusing it is the point, and nvc taking it
+# does not make it a design
+NEGATIVE = re.compile(r'non_compliant|disputed|(^|/)err|error|fail|bad|crash',
+                      re.I)
+
+
+def nvc_marked(new):
+  """The variant text with NVC_HEADER after its generated header."""
+  k = new.find('Do not edit.\n')
+  k = 0 if k < 0 else k + len('Do not edit.\n')
+  return new[:k] + NVC_HEADER + new[k:]
+
+
+def checked_variant_nvc(case_dir, files, top_file, new, top, exposed, nvc,
+                        scratch, what, simulate='run'):
+  """checked_variant with nvc as the gate: nvc analyzes the case and the
+  variant in its place, elaborates the top and runs it to its end (any
+  non-zero exit refuses it); for a self-check, its check values."""
+  what = f'{what} (nvc)'
+  if NEGATIVE.search(os.path.relpath(os.path.join(case_dir, top_file),
+                                     ROOT)):
+    return f'{what}: an error test'
+  new = nvc_marked(new)
+  work = tempfile.mkdtemp(dir=scratch)
+  try:
+    local = [os.path.basename(f) for f in files]
+    if len(set(local)) != len(local):
+      return f'{what}: file names clash'
+    for f in files:
+      if not os.path.isfile(os.path.join(case_dir, f)):
+        return f'{what}: missing file'
+      shutil.copy(os.path.join(case_dir, f), work)
+    std = nvc.originals(work, local)
+    if std is None:
+      return f'{what}: nvc rejects the case'
+    # the upstream case itself must run to its end without an error: an
+    # error test (an assertion of severity error, a bound check, nvc's
+    # `fail` regressions) is not a design
+    if not nvc.run(work, std, '-e', top, '-r', timeout=60):
+      return f'{what}: nvc does not run the case'
+    for f, text in variant_files(top_file, new):
+      with open(os.path.join(work, os.path.basename(f)), 'w',
+                encoding='latin-1') as out:
+        out.write(text)
+    if not nvc.analyze(work, std, local):
+      return f'{what}: nvc rejects the variant'
+    values = nvc.check_values(work, std, top)
+    if values is None:
+      return f'{what}: nvc does not run it'
+    if simulate == 'run':
+      return ('variant', top_file, new, exposed, what, top)
+    if set(values) != set(exposed):
+      return f'{what}: nvc does not run it'
+    false = frozenset(n for n, v in values.items() if not v)
+    return ('variant', top_file, new, exposed, what, top, false)
+  finally:
+    shutil.rmtree(work, ignore_errors=True)
+
+
+def checker(tool):
+  return checked_variant_nvc if isinstance(tool, Nvc) else checked_variant
+
+
 USER_HEADER = ('-- Generated by scripts/gen_vhdl_cob.py: a user of the '
                'package(s) of this case,\n-- whose ports drive their '
                'subprograms and observe their results, constants\n-- and '
@@ -2897,8 +3023,8 @@ def result_job(case_dir, files, top_file, src, top, ghdl, scratch):
     new = result_variant(src, tokenize(src), top, reinit)
     if new is None:
       return res or 'result: none'
-    again = checked_variant(case_dir, files, top_file, new[0], top, new[1],
-                            ghdl, scratch, 'result', simulate='run')
+    again = checker(ghdl)(case_dir, files, top_file, new[0], top, new[1],
+                          ghdl, scratch, 'result', simulate='run')
     if not isinstance(again, str) or \
         again != 'result: ghdl does not synthesize it':
       return again
@@ -2912,19 +3038,30 @@ def constant_job(case_dir, files, top_file, src, top, ghdl, scratch):
   new = constant_variant(src, tokenize(src), top)
   if new is None:
     return 'constant: none'
-  return checked_variant(case_dir, files, top_file, new[0], top, new[1],
-                         ghdl, scratch, 'constant', simulate='run')
+  return checker(ghdl)(case_dir, files, top_file, new[0], top, new[1],
+                       ghdl, scratch, 'constant', simulate='run')
 
 
 def chained_job(jobs, *args):
   """The variant of the first of `jobs` GHDL accepts, or the reason the
-  first one was refused."""
+  first one was refused.  When GHDL accepts none, the kinds it refused for
+  a reason of NVC_FALLBACK are tried again, in the same order, with nvc
+  (NVC) as the gate."""
   first = None
+  again = []
   for job in jobs:
     res = job(*args)
     if not isinstance(res, str):
       return res
     first = first or res
+    if res.endswith(NVC_FALLBACK):
+      again.append(job)
+  if NVC is not None:
+    case_dir, files, top_file, src, top, _, scratch = args
+    for job in again:
+      res = job(case_dir, files, top_file, src, top, NVC, scratch)
+      if not isinstance(res, str):
+        return res
   return first
 
 
@@ -2938,8 +3075,8 @@ def self_check_job_(case_dir, files, top_file, src, top, ghdl, scratch,
       return 'self-check: parse'
     if chk is None:
       return 'self-check: every check fails in ghdl'
-    res = checked_variant(case_dir, files, top_file, chk[0], top, chk[1],
-                          ghdl, scratch, 'self-check', simulate=True)
+    res = checker(ghdl)(case_dir, files, top_file, chk[0], top, chk[1],
+                        ghdl, scratch, 'self-check', simulate=True)
     if isinstance(res, str):
       return res
     if not res[6]:
@@ -3074,6 +3211,8 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
     case_dir = os.path.join(src_root, cwd)
     if isinstance(res, tuple) and res[0] == 'variant':
       _, top_file, new, exposed, what, vtop = res[:6]
+      if verbose and what.endswith('(nvc)'):
+        print(f'{suite}/{cwd}/{args[args.index("-l") + 1]}: variant ({what})')
       stats['variant'] += 1
       stats[f'variant ({what})'] += 1
       stats['in ports'] += sum(m == 'in' for m in exposed.values())
@@ -3131,6 +3270,11 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
               f'packages\' functions and procedures and\nobserve their '
               f'results, constants and types, run after the case\'s own '
               f'files.\nEach use in it is one GHDL synthesizes.\n')
+      if any('(nvc)' in k for k in stats):
+        f.write('\nA variant whose header says `nvc-gated` is of a case GHDL '
+                'does not take\n(it rejects the case, cannot synthesize the '
+                'variant or does not run it):\nnvc analyzed, elaborated and '
+                'ran it to its end instead, and no tool\nsynthesized it.\n')
   return stats
 
 
@@ -3142,8 +3286,14 @@ def main():
   ap.add_argument('--ghdl', default=shutil.which('ghdl'),
                   help='GHDL, which checks the users of package-only cases '
                   '(default: from PATH; without it they are not written)')
+  ap.add_argument('--nvc', default=shutil.which('nvc'),
+                  help='nvc, the gate of a self-check, result or constant '
+                  'variant GHDL cannot take (default: from PATH; without it '
+                  'there is no such variant)')
   ap.add_argument('-j', '--jobs', type=int, default=os.cpu_count())
   opt = ap.parse_args()
+  global NVC
+  NVC = Nvc(opt.nvc) if opt.nvc and opt.ghdl else None
   if opt.ghdl is None:
     print('warning: no ghdl: package-only cases get no user')
   ghdl = Ghdl(opt.ghdl) if opt.ghdl else None
