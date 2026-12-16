@@ -30,6 +30,8 @@
 
 entity fg_07_07 is
   port (
+    PC_result : out bit_vector(31 downto 0);
+    next_PC_result : out bit_vector(31 downto 0);
     overflow_flag_result : out boolean);
 end entity fg_07_07;
 
@@ -79,7 +81,7 @@ begin
     PC := X"FFFF_FFFC";
     addu ( PC, X"0000_0004", next_PC, overflow_flag);
 
-    overflow_flag_result <= overflow_flag; -- (wait; removed) 
+    PC_result <= PC; next_PC_result <= next_PC; overflow_flag_result <= overflow_flag; -- (wait; removed) 
   end process stimulus;
 
 end architecture test;

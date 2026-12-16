@@ -1484,6 +1484,28 @@ def variable_reinit(src, toks, j, pbegin):
   return ' ' + ' '.join(out) if out else ''
 
 
+def block_signal_names(toks, begin, end):
+  """The signals the blocks of a statement part toks[begin:end] declare,
+  their ports included.  The self-check and result variants also rewrite
+  the processes and assertions of a block (never of a generate: a for
+  generate would drive one port from each of its copies), and must know
+  what is a signal there."""
+  names = set()
+  for j in range(begin + 1, end):
+    if toks[j].text != 'block' or not opener(toks, j):
+      continue
+    bend = find_end(toks, j + 1)
+    k = j + 1
+    while k < bend and toks[k].text != 'begin':
+      if toks[k].text == 'port' and toks[k + 1].text == '(':
+        names |= set(port_modes(toks, (k, match_paren(toks, k + 1))))
+      if opener(toks, k):
+        k = find_end(toks, k + 1)
+      k += 1
+    names |= {n for sg in signal_decls(toks, j + 1, k) for n in sg.names}
+  return names
+
+
 def check_variant(src, toks, top, drop=frozenset(), reinit=False):
   """(new source, {port: 'out'}) of the self-check variant, or None.  The
   checks named in `drop` are left as they are.  With `reinit`, each
@@ -1500,6 +1522,7 @@ def check_variant(src, toks, top, drop=frozenset(), reinit=False):
   dstart, begin, aend = arch_parts(toks, archs[0])
   ids = {t.text for t in toks if t.kind == 'id'}
   sig_names = {n for sg in signal_decls(toks, dstart, begin) for n in sg.names}
+  sig_names |= block_signal_names(toks, begin, aend)
   if port is not None:
     sig_names |= set(port_modes(toks, port))
   counter = [0]
@@ -1615,7 +1638,7 @@ def check_variant(src, toks, top, drop=frozenset(), reinit=False):
         ports.append(n)
       j = semi + 1
       continue
-    if opener(toks, j):
+    if opener(toks, j) and toks[j].text != 'block':
       j = find_end(toks, j + 1)
     j += 1
   if not ports:
@@ -1658,13 +1681,68 @@ def check_variant(src, toks, top, drop=frozenset(), reinit=False):
 
 RESULT_TYPES = {'integer', 'natural', 'positive', 'boolean', 'bit',
                 'character'}
-RESULT_VECTORS = {'bit_vector'}
+RESULT_VECTORS = {'bit_vector', 'string'}
 IEEE_RESULT_TYPES = {'std_logic_1164': ({'std_logic', 'std_ulogic'},
                                         {'std_logic_vector',
                                          'std_ulogic_vector'}),
                      'numeric_std': (set(), {'unsigned', 'signed'}),
                      'numeric_bit': (set(), {'unsigned', 'signed'})}
 RESULT_CONSTRAINT = {'(', ')', 'to', 'downto', 'range', '-', '+'}
+
+
+def result_types(toks, e):
+  """(scalar type marks, vector type marks) a port of the entity at e can
+  carry: std.standard's and what its context clause makes visible (not the
+  use clauses of the architecture), less any the file declares again (a
+  local `bit_vector` is not the standard one)."""
+  scalars, vectors = set(RESULT_TYPES), set(RESULT_VECTORS)
+  ctx = {t.text for t in toks[context_start(toks, e):e]}
+  for pkg, (sc, vec) in IEEE_RESULT_TYPES.items():
+    if pkg in ctx:
+      scalars |= sc
+      vectors |= vec
+  if 'numeric_std' in ctx and 'numeric_bit' in ctx:
+    vectors -= {'unsigned', 'signed'}
+  redeclared = {toks[k + 1].text for k in range(len(toks) - 1)
+                if toks[k].text in ('type', 'subtype')}
+  return scalars - redeclared, vectors - redeclared
+
+
+def result_subtype_ok(toks, a, b, scalars, vectors):
+  """Is the subtype indication toks[a:b] one of the standard scalars,
+  optionally with a literal range, or a standard vector with a literal
+  index constraint?"""
+  if a >= b:
+    return False
+  mark = toks[a].text
+  rest = toks[a + 1:b]
+  literal = all(t.kind == 'num' or t.text in RESULT_CONSTRAINT for t in rest)
+  if mark in scalars:
+    return literal and (not rest or rest[0].text == 'range')
+  return mark in vectors and bool(rest) and rest[0].text == '(' and literal
+
+
+def result_subtype_text(src, toks, a, b, scalars, vectors):
+  """The port subtype of a variable or constant of subtype indication
+  toks[a:b], or None: the indication itself when result_subtype_ok, or the
+  indication of a subtype the file declares once (`subtype word is
+  bit_vector(31 downto 0);`, in a process or an architecture the port
+  clause does not see) when that one is."""
+  if result_subtype_ok(toks, a, b, scalars, vectors):
+    return src[toks[a].start:toks[b - 1].end]
+  if b != a + 1 or toks[a].kind != 'id':
+    return None
+  mark = toks[a].text
+  decls = [k for k in range(len(toks) - 2)
+           if toks[k].text in ('type', 'subtype') and toks[k + 1].text == mark]
+  if len(decls) != 1 or toks[decls[0]].text != 'subtype' or \
+      toks[decls[0] + 2].text != 'is':
+    return None
+  semi = skip_to(toks, decls[0] + 3, (';',), stop=())
+  if semi is None or not result_subtype_ok(toks, decls[0] + 3, semi, scalars,
+                                           vectors):
+    return None
+  return src[toks[decls[0] + 3].start:toks[semi - 1].end]
 
 
 def result_variant(src, toks, top, reinit=False):
@@ -1683,21 +1761,8 @@ def result_variant(src, toks, top, reinit=False):
   dstart, begin, aend = arch_parts(toks, archs[0])
   # the types visible at the entity: std.standard and what its context
   # clause makes visible (not the use clauses of the architecture)
-  scalars, vectors = set(RESULT_TYPES), set(RESULT_VECTORS)
-  ctx = {t.text for t in toks[context_start(toks, e):e]}
-  for pkg, (sc, vec) in IEEE_RESULT_TYPES.items():
-    if pkg in ctx:
-      scalars |= sc
-      vectors |= vec
-  if 'numeric_std' in ctx and 'numeric_bit' in ctx:
-    vectors -= {'unsigned', 'signed'}
+  scalars, vectors = result_types(toks, e)
   ids = {t.text for t in toks if t.kind == 'id'}
-  # a type mark the file declares again (a local `bit_vector`) is not the
-  # standard one
-  redeclared = {toks[k + 1].text for k in range(len(toks) - 1)
-                if toks[k].text in ('type', 'subtype')}
-  scalars -= redeclared
-  vectors -= redeclared
   # a procedure that waits cannot be called from a process with a
   # sensitivity list
   waiting = set()
@@ -1707,12 +1772,13 @@ def result_variant(src, toks, top, reinit=False):
       if any(toks[x].text == 'wait' for x in range(k, pe)):
         waiting.add(toks[k + 1].text)
   sig_names = {n for sg in signal_decls(toks, dstart, begin) for n in sg.names}
+  sig_names |= block_signal_names(toks, begin, aend)
   sig_names |= waiting
   edits, ports = [], []
   j = begin + 1
   while j < aend:
     if not (toks[j].text == 'process' and opener(toks, j)):
-      if opener(toks, j):
+      if opener(toks, j) and toks[j].text != 'block':
         j = find_end(toks, j + 1)
       j += 1
       continue
@@ -1766,16 +1832,9 @@ def result_variant(src, toks, top, reinit=False):
         return None
       init = skip_to(toks, k, (':=',))
       tend = init if init is not None and init < semi else semi
-      mark = toks[colon + 1].text
-      rest = toks[colon + 2:tend]
-      ok = (mark in scalars and all(
-          t.kind == 'num' or t.text in RESULT_CONSTRAINT for t in rest)) or \
-          (mark in vectors and rest and rest[0].text == '(' and all(
-              t.kind == 'num' or t.text in RESULT_CONSTRAINT for t in rest))
-      if mark in scalars and rest and rest[0].text != 'range':
-        ok = False
-      if ok:
-        subtype = src[toks[colon + 1].start:toks[tend - 1].end]
+      subtype = result_subtype_text(src, toks, colon + 1, tend, scalars,
+                                    vectors)
+      if subtype is not None:
         for n in range(k + 1, colon):
           if toks[n].kind != 'id' or toks[n].text.startswith('\\'):
             continue
@@ -1821,6 +1880,84 @@ def result_variant(src, toks, top, reinit=False):
                'initial value first\n-- thing (the process runs once): '
                'synthesis then sees no latch.\n')
   return header + out, {pn: 'out' for pn, _ in ports}
+
+
+# ---------------------------------------------------------- constant cases
+#
+# A port-less case with no signal, no check and no one-shot computation may
+# still compute its CONSTANTS: an architecture constant is evaluated at
+# elaboration (a function call, an aggregate, an attribute), and a netlist
+# keeps none of it.  The constant variant copies each constant of the
+# architecture's declarative part of a standard scalar or literally
+# constrained vector type whose value is not a lone literal onto an out
+# port <name>_value of the same subtype, by a concurrent assignment;
+# nothing else changes.  As for the
+# package users' constants, the value is the test: GHDL must analyze,
+# synthesize and run the variant.
+
+
+def constant_variant(src, toks, top):
+  """(new source, {port: 'out'}) of the constant variant, or None."""
+  ents = entities(toks)
+  if top not in ents:
+    return None
+  e = ents[top]
+  generic, port, edecl, eend = entity_parts(toks, e)
+  if port is not None:
+    return None
+  archs = architectures(toks, top)
+  if len(archs) != 1:
+    return None
+  dstart, begin, aend = arch_parts(toks, archs[0])
+  scalars, vectors = result_types(toks, e)
+  ids = {t.text for t in toks if t.kind == 'id'}
+  ports = []  # (port, subtype text, constant)
+  for it in decl_items(toks, dstart, begin):
+    if it.kind != 'constant':
+      continue
+    colon = skip_to(toks, it.first, (':',))
+    init = skip_to(toks, it.first, (':=',))
+    if colon is None or init is None or not it.first < colon < init <= \
+        it.last:
+      continue
+    # a literal value is no computation: nothing to observe
+    value = toks[init + 1:it.last]
+    if value and value[0].text in ('-', '+'):
+      value = value[1:]
+    if len(value) == 1 and (value[0].kind in ('num', 'str', 'chr') or
+                            value[0].text in ('true', 'false')):
+      continue
+    subtype = result_subtype_text(src, toks, colon + 1, init, scalars,
+                                  vectors)
+    if subtype is None:
+      continue
+    for n in range(it.first + 1, colon):
+      if toks[n].kind != 'id' or toks[n].text.startswith('\\'):
+        continue
+      name = src[toks[n].start:toks[n].end]
+      pn = f'{name}_value'
+      i = 1
+      while pn.lower() in ids or pn.lower() in {q.lower() for q, _, _ in
+                                                ports}:
+        i += 1
+        pn = f'{name}_value{i}'
+      ports.append((pn, subtype, name))
+  if not ports:
+    return None
+  edits = []
+  decls = [f'{pn} : out {st}' for pn, st, _ in ports]
+  at = toks[generic[1] + 1].end if generic is not None else toks[e + 2].end
+  edits.append((at, '\n  port (\n    ' + ';\n    '.join(decls) + ');'))
+  edits.append((toks[begin].end, '\n  ' + ' '.join(
+      f'{pn} <= {n};' for pn, _, n in ports)))
+  out = src
+  for a, text in sorted(edits, key=lambda x: x[0], reverse=True):
+    out = out[:a] + text + out[a:]
+  header = ('-- Generated by scripts/gen_vhdl_cob.py from the upstream file of '
+            'the same name:\n-- each constant of the top architecture is '
+            'copied onto an out port\n-- <name>_value, so that a netlist '
+            'keeps its value.  Do not edit.\n')
+  return header + out, {pn: 'out' for pn, _, _ in ports}
 
 
 # ------------------------------------------------- users of package-only cases
@@ -2769,6 +2906,28 @@ def result_job(case_dir, files, top_file, src, top, ghdl, scratch):
   return res
 
 
+def constant_job(case_dir, files, top_file, src, top, ghdl, scratch):
+  """The constant variant of a case, checked as a result variant is (GHDL
+  analyzes, synthesizes and runs it), or a reason."""
+  new = constant_variant(src, tokenize(src), top)
+  if new is None:
+    return 'constant: none'
+  return checked_variant(case_dir, files, top_file, new[0], top, new[1],
+                         ghdl, scratch, 'constant', simulate='run')
+
+
+def chained_job(jobs, *args):
+  """The variant of the first of `jobs` GHDL accepts, or the reason the
+  first one was refused."""
+  first = None
+  for job in jobs:
+    res = job(*args)
+    if not isinstance(res, str):
+      return res
+    first = first or res
+  return first
+
+
 def self_check_job_(case_dir, files, top_file, src, top, ghdl, scratch,
                     reinit):
   drop = frozenset()
@@ -2873,20 +3032,22 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
         chk = check_variant(src, tokenize(src), top)
       except (Unsure, IndexError, ValueError, KeyError):
         chk = None
-      if chk is not None:
-        users.append((len(lines), args, cwd, pool.submit(
-            self_check_job, case_dir, case_files(args), top_file, src, top,
-            ghdl, scratch)))
-        lines.append(None)
-        continue
       try:
         res = result_variant(src, tokenize(src), top)
       except (Unsure, IndexError, ValueError, KeyError):
         res = None
-      if res is not None:
+      try:
+        cst = constant_variant(src, tokenize(src), top)
+      except (Unsure, IndexError, ValueError, KeyError):
+        cst = None
+      # the kinds are tried in this order, the next one only when GHDL
+      # refuses the previous
+      jobs = [j for j, v in ((self_check_job, chk), (result_job, res),
+                             (constant_job, cst)) if v is not None]
+      if jobs:
         users.append((len(lines), args, cwd, pool.submit(
-            result_job, case_dir, case_files(args), top_file, src, top,
-            ghdl, scratch)))
+            chained_job, jobs, case_dir, case_files(args), top_file, src,
+            top, ghdl, scratch)))
         lines.append(None)
         continue
     if new is None:
@@ -2921,7 +3082,8 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
                                 write, vtop)
       continue
     if isinstance(res, str) and res.startswith(('configured', 'self-check',
-                                                'classic', 'result')):
+                                                'classic', 'result',
+                                                'constant')):
       stats[res] += 1
       if verbose:
         print(f'{suite}/{cwd}/{args[args.index("-l") + 1]}: {res}')
