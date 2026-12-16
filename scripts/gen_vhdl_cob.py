@@ -1281,7 +1281,13 @@ def variant(src, top, why=None, other_units=None, other_procs=None):
 # `process (all)` without its final `wait;` (it still runs once, at time 0),
 # and each `assert C` -- or `report ... severity error/failure` -- also
 # drives an `out boolean` port check_<n> that is TRUE when the check passes.
-# A correct netlist therefore has every check port constant TRUE.
+# A correct netlist therefore has every check port constant TRUE.  A single
+# top-level `wait for T;` in a process that touches no signal (nor `now`)
+# is removed too: nothing it could observe changes across it.  When GHDL
+# does not synthesize the variant, it is tried again with each variable of
+# the check processes assigned its initial value first thing in the body
+# (the process runs once either way; synthesis then infers no latch).  A
+# case whose signals cannot be exposed (unsure) is still tried as one.
 
 
 def _label_start(toks, j):
@@ -1291,9 +1297,50 @@ def _label_start(toks, j):
   return j
 
 
-def check_variant(src, toks, top, drop=frozenset()):
+def statement_depth0(toks, pbegin, pend, w):
+  """Is the statement at w one of the top-level statements of the process
+  body toks[pbegin:pend] (not inside an if, a case or a loop)?"""
+  k = pbegin + 1
+  while k < w:
+    if opener(toks, k):
+      e = find_end(toks, k + 1)
+      if e > w:
+        return False
+      k = e
+    k += 1
+  return True
+
+
+def variable_reinit(src, toks, j, pbegin):
+  """`v := init;` for each variable of the process at j declared with an
+  initial value, in declaration order."""
+  out = []
+  k = j + 1
+  while k < pbegin:
+    if opener(toks, k):
+      k = find_end(toks, k + 1) + 1
+      continue
+    if toks[k].text == 'variable' and toks[k - 1].text != 'shared':
+      semi = skip_to(toks, k, (';',), stop=())
+      colon = skip_to(toks, k, (':',))
+      init = skip_to(toks, k, (':=',))
+      if semi is not None and colon is not None and init is not None and \
+          colon < init < semi:
+        val = src[toks[init + 1].start:toks[semi - 1].end]
+        out += [f'{src[toks[n].start:toks[n].end]} := {val};'
+                for n in range(k + 1, colon) if toks[n].kind == 'id']
+      k = semi if semi is not None else k
+    k += 1
+  return ' ' + ' '.join(out) if out else ''
+
+
+def check_variant(src, toks, top, drop=frozenset(), reinit=False):
   """(new source, {port: 'out'}) of the self-check variant, or None.  The
-  checks named in `drop` are left as they are."""
+  checks named in `drop` are left as they are.  With `reinit`, each
+  variable of a check process with an initial value is also assigned it
+  first thing in the body: the process runs once either way, and synthesis
+  then sees no state (a variable conditionally assigned after its
+  declaration's value is otherwise a latch)."""
   ents = entities(toks)
   e = ents[top]
   generic, port, edecl, eend = entity_parts(toks, e)
@@ -1302,6 +1349,9 @@ def check_variant(src, toks, top, drop=frozenset()):
     return None
   dstart, begin, aend = arch_parts(toks, archs[0])
   ids = {t.text for t in toks if t.kind == 'id'}
+  sig_names = {n for sg in signal_decls(toks, dstart, begin) for n in sg.names}
+  if port is not None:
+    sig_names |= set(port_modes(toks, port))
   counter = [0]
 
   def fresh():
@@ -1341,6 +1391,22 @@ def check_variant(src, toks, top, drop=frozenset()):
           k = find_end(toks, k + 1)
         k += 1
       waits = [x for x in range(j, pend) if toks[x].text == 'wait']
+      # a `wait for T;` among the top-level statements of a process that
+      # touches no signal and not `now` is invisible to it: the variables
+      # hold their values across it (VESTs: checks, `wait for 5 ns;`, the
+      # final report, `wait;`)
+      delay = None
+      if len(waits) == 2 and pbegin is not None and \
+          toks[waits[0] + 1].text == 'for' and \
+          toks[waits[0] - 1].text in (';', 'begin') and \
+          not any(toks[x].text in sig_names or toks[x].text == 'now'
+                  for x in range(j, pend)):
+        semi = skip_to(toks, waits[0], (';',), stop=())
+        if semi is not None and not {t.text for t in toks[waits[0]:semi]} & \
+            {'on', 'until'} and statement_depth0(toks, pbegin, pend,
+                                                 waits[0]):
+          delay = (waits[0], semi)
+          waits = waits[1:]
       if pbegin is None or waits != [pend - 2] or \
           toks[pend - 1].text != ';' or \
           toks[pend - 3].text not in (';', 'begin'):
@@ -1374,9 +1440,13 @@ def check_variant(src, toks, top, drop=frozenset()):
       if mine:
         edits.append((toks[j].end, ' (all)'))
         edits.append((toks[pbegin].end, '\n    ' + ' '.join(
-            f'{n} <= true;' for n in mine)))
+            f'{n} <= true;' for n in mine) + (
+                variable_reinit(src, toks, j, pbegin) if reinit else '')))
         edits.append((toks[pend - 2].start, '-- (wait; removed) ', 
                       toks[pend - 1].end))
+        if delay is not None:
+          edits.append((toks[delay[0]].start, '-- (wait for removed) ',
+                        toks[delay[1]].end))
         ports += mine
       j = pend + 1
       continue
@@ -1416,6 +1486,10 @@ def check_variant(src, toks, top, drop=frozenset()):
             'the same name:\n-- each self-check of the top architecture also '
             'drives an out port check_<n>,\n-- TRUE when the check passes, so '
             'that a netlist keeps them.  Do not edit.\n')
+  if reinit:
+    header += ('-- Each variable of a check process is also assigned its '
+               'initial value first\n-- thing (the process runs once): '
+               'synthesis then sees no latch.\n')
   return header + out, {n: 'out' for n in ports}
 
 
@@ -2254,10 +2328,25 @@ def checked_variant(case_dir, files, top_file, new, top, exposed, ghdl,
 def self_check_job(case_dir, files, top_file, src, top, ghdl, scratch):
   """The self-check variant of a case, keeping only the checks that hold
   in GHDL's simulation (a check that fails there is one the upstream test
-  expects to fail), or a reason."""
+  expects to fail), or a reason.  One GHDL does not synthesize is tried
+  again with its variables reinitialized (check_variant)."""
+  res = self_check_job_(case_dir, files, top_file, src, top, ghdl, scratch,
+                        False)
+  if res != 'self-check: ghdl does not synthesize it':
+    return res
+  again = self_check_job_(case_dir, files, top_file, src, top, ghdl, scratch,
+                          True)
+  return again if not isinstance(again, str) else res
+
+
+def self_check_job_(case_dir, files, top_file, src, top, ghdl, scratch,
+                    reinit):
   drop = frozenset()
   for _ in range(2):
-    chk = check_variant(src, tokenize(src), top, drop)
+    try:
+      chk = check_variant(src, tokenize(src), top, drop, reinit)
+    except (Unsure, IndexError, ValueError, KeyError):
+      return 'self-check: parse'
     if chk is None:
       return 'self-check: every check fails in ghdl'
     res = checked_variant(case_dir, files, top_file, chk[0], top, chk[1],
@@ -2323,15 +2412,13 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
                              case_units(case_dir, case_files(args), top_file),
                              case_procs(case_dir, case_files(args), top_file))
     except Unsure as e:
-      stats['unsure: ' + str(e)] += 1
+      new, exposed = None, 'unsure: ' + str(e)
       if verbose:
         print(f'{suite}/{cwd}/{top_file}: unsure: {e}')
-      continue
     except (IndexError, ValueError) as e:
-      stats['unsure: parse'] += 1
+      new, exposed = None, 'unsure: parse'
       if verbose:
         print(f'{suite}/{cwd}/{top_file}: parse: {e!r}')
-      continue
     for r, c in why.items():
       stats['internal: ' + r] += c
     if new is None and exposed == 'nothing':
@@ -2339,11 +2426,15 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
       stats['nothing because: ' + (' + '.join(reasons) or 'unused')] += 1
       if verbose:
         print(f'{suite}/{cwd}/{top_file}: nothing: {dict(why)}')
-    if new is None and exposed in ('nosignal', 'nothing') and \
+    # what cannot have its signals exposed may still be a self-check (the
+    # check variant only adds ports and rewrites the check processes; GHDL
+    # judges it)
+    if new is None and (exposed in ('nosignal', 'nothing') or
+                        exposed.startswith('unsure')) and \
         ghdl is not None:
       try:
         chk = check_variant(src, tokenize(src), top)
-      except (Unsure, IndexError, ValueError):
+      except (Unsure, IndexError, ValueError, KeyError):
         chk = None
       if chk is not None:
         users.append((len(lines), args, cwd, pool.submit(
@@ -2386,12 +2477,12 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
                                                 'classic')):
       stats[res] += 1
       if verbose:
-        print(f'{suite}/{cwd}: {res}')
+        print(f'{suite}/{cwd}/{args[args.index("-l") + 1]}: {res}')
       continue
     if isinstance(res, str):
       stats['package user: ' + res] += 1
       if verbose:
-        print(f'{suite}/{cwd}: package user: {res}')
+        print(f'{suite}/{cwd}/{args[args.index("-l") + 1]}: package user: {res}')
       continue
     text, uses = res
     stats['package user'] += 1
