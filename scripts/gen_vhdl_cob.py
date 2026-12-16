@@ -2291,15 +2291,19 @@ class Types:
       m, after = self.mark(toks, of + 1, it.last)
       elem = self.kind(toks[m].text, depth + 1)
       constrained = after < it.last and toks[after].text in ('(', 'range')
-      if elem is None or (elem not in ('scalar', 'composite') and
-                          not constrained):
+      if elem is None:
         return None
+      # an unconstrained element (`array (...) of std_logic_vector`) takes
+      # its constraint after the array's own (VHDL-2008)
+      elem_c = '' if elem in ('scalar', 'composite') or constrained \
+          else elem
       index = toks[is_ + 3:close]
       boxes = sum(t.text == '<>' for t in index)
       if boxes == 0:
-        return 'composite'
+        return '(open)' + elem_c if elem_c else 'composite'
       if boxes == 1 and len(index) == 3 and index[1].text == 'range':
-        return INDEX_RANGE.get(index[0].text)
+        r = INDEX_RANGE.get(index[0].text)
+        return r + elem_c if r else None
       return None
     return None
 
