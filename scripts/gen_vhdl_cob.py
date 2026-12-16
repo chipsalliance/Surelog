@@ -526,9 +526,10 @@ def skip_back(toks, j):
   return k
 
 
-def classify(toks, begin, end, sigs, units, skip=()):
+def classify(toks, begin, end, sigs, units, skip=(), why=None):
   """{signal: 'out' | 'in' | None (leave internal)}.  What is in a span of
-  skip (a process -synth drops) neither drives nor reads."""
+  skip (a process -synth drops) neither drives nor reads.  `why`, a dict,
+  gets the reason of each None."""
   names = set(sigs)
   driven, read, unsure = set(), set(), set()
   targets = set()  # token indices that are assignment targets
@@ -610,6 +611,10 @@ def classify(toks, begin, end, sigs, units, skip=()):
             targets.add(k4)
           else:
             unsure.add(n)
+            if why is not None:
+              why.setdefault(n, 'instance port of unknown mode'
+                             if mode is None else 'instance: not a simple '
+                             'actual')
         j = k3 + 1
       continue
     # a procedure call: anything passed may be driven
@@ -621,6 +626,8 @@ def classify(toks, begin, end, sigs, units, skip=()):
       for k5 in range(s, semi or end):
         if toks[k5].text in names:
           unsure.add(toks[k5].text)
+          if why is not None:
+            why.setdefault(toks[k5].text, 'passed to a procedure')
   for j in range(begin + 1, end):
     if skipped(j):
       continue
@@ -639,6 +646,8 @@ def classify(toks, begin, end, sigs, units, skip=()):
       out[n] = 'in'
     else:
       out[n] = None
+      if why is not None:
+        why[n] = 'unused'
   return out
 
 
@@ -731,10 +740,15 @@ def refs(toks, a, b):
           toks[k - 1].text not in ('.', "'")}
 
 
-def hoist(toks, sig, items, generics, arch_uses):
+def hoist(toks, sig, items, generics, arch_uses, why=None):
   """The declarations to move into a package so that the signal's subtype and
   initial value can be written in the port clause, or None when they cannot
-  all move."""
+  all move (the reason appended to `why` when it is a list)."""
+  def fail(reason):
+    if why is not None:
+      why.append(reason)
+    return None
+
   by_name = {}
   for it in items:
     for n in it.names:
@@ -751,15 +765,15 @@ def hoist(toks, sig, items, generics, arch_uses):
     seen.add((n, in_pkg))
     if n in generics:
       if in_pkg:
-        return None
+        return fail('type reads a generic')
       continue
     it = by_name.get(n)
     if it is None:
       if arch_uses and n not in STD_NAMES:
-        return None
+        return fail('name from an architecture use clause')
       continue
     if not it.movable:
-      return None
+      return fail(f'needs a {it.kind} declaration that cannot move')
     if it not in moved:
       moved.append(it)
       need.extend((r, True)
@@ -833,9 +847,11 @@ def context_start(toks, e):
   return start
 
 
-def variant(src, top):
+def variant(src, top, why=None):
   """(new source, {signal: mode}) or raise Unsure / return None when the
-  case has nothing to expose."""
+  case has nothing to expose.  `why`, a Counter, collects the reason each
+  signal is left internal."""
+  why = collections.Counter() if why is None else why
   toks = tokenize(src)
   ents = entities(toks)
   if top not in ents:
@@ -886,22 +902,33 @@ def variant(src, top):
       file_types += decl_items(toks, j, len(toks), limit=1)
   units = unit_port_modes(toks)
   all_names = [n for s in sigs for n in s.names]
-  modes = classify(toks, begin, aend, all_names, units, skip)
+  mode_why = {}
+  modes = classify(toks, begin, aend, all_names, units, skip, mode_why)
   exposed = {}
   moved = []
   for s in sigs:
     if not any(modes.get(n) for n in s.names):
+      for n in s.names:
+        why[mode_why.get(n, 'unused')] += 1
       continue
     # -synth drops a real or time object: it cannot be a port
     if skip and refs(toks, s.colon + 1, s.semi) & {'real', 'time',
                                                     'delay_length'}:
+      why['real / time under -synth'] += len(s.names)
       continue
     if refs(toks, s.colon + 1, s.semi) & blocked:
+      why['type reads a port or a generic type'] += len(s.names)
       continue
     if is_memory(toks, s, file_types):
+      why['memory'] += len(s.names)
       continue
-    need = hoist(toks, s, items, generics | blocked, arch_uses)
-    if need is None or any(it.names & attributed for it in need):
+    reason = []
+    need = hoist(toks, s, items, generics | blocked, arch_uses, reason)
+    if need is None:
+      why['hoist: ' + reason[0]] += len(s.names)
+      continue
+    if any(it.names & attributed for it in need):
+      why['type has an attribute'] += len(s.names)
       continue
     for it in need:
       if it not in moved:
@@ -1826,6 +1853,16 @@ def rewrite_args(args, src_dir, dst_dir, top_file, new_top):
   return out
 
 
+def top_has_ports(src, top):
+  """Does the top entity already have ports (the case is synthesizable as it
+  is)?"""
+  try:
+    toks = tokenize(src)
+    return entity_parts(toks, entities(toks)[top])[1] is not None
+  except (Unsure, IndexError, ValueError, KeyError):
+    return False
+
+
 def case_files(args):
   return [a for i, a in enumerate(args) if is_vhdl(a) and
           (i == 0 or args[i - 1] != '-l')]
@@ -1982,8 +2019,9 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
         lines.append(None)
       continue
     src = open(os.path.join(case_dir, top_file), encoding='latin-1').read()
+    why = collections.Counter()
     try:
-      new, exposed = variant(src, top)
+      new, exposed = variant(src, top, why)
     except Unsure as e:
       stats['unsure: ' + str(e)] += 1
       if verbose:
@@ -1994,6 +2032,13 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
       if verbose:
         print(f'{suite}/{cwd}/{top_file}: parse: {e!r}')
       continue
+    for r, c in why.items():
+      stats['internal: ' + r] += c
+    if new is None and exposed == 'nothing':
+      reasons = sorted(set(why) - {'unused'})
+      stats['nothing because: ' + (' + '.join(reasons) or 'unused')] += 1
+      if verbose:
+        print(f'{suite}/{cwd}/{top_file}: nothing: {dict(why)}')
     if new is None and exposed in ('nosignal', 'nothing') and \
         ghdl is not None:
       try:
@@ -2008,6 +2053,8 @@ def generate(suite, write, verbose, ghdl=None, pool=None, scratch=None):
         continue
     if new is None:
       stats[exposed] += 1
+      if exposed in ('nosignal', 'nothing') and top_has_ports(src, top):
+        stats[exposed + ' (top has ports)'] += 1
       continue
     if ghdl is not None and not any(a in ('-map', '-L') for a in args):
       # GHDL judges the rewrite: a variant it rejects where it accepts the
@@ -2108,7 +2155,8 @@ def main():
       shutil.rmtree(os.path.join(ROOT, suite + SUFFIX), ignore_errors=True)
     s = generate(suite, not opt.stats, opt.verbose, ghdl, pool, scratch)
     total += s
-    print(f'{suite}: ' + ', '.join(f'{k} {v}' for k, v in sorted(s.items())))
+    print(f'{suite}:\n  ' + '\n  '.join(f'{k}: {v}'
+                                          for k, v in sorted(s.items())))
   print('total: ' + ', '.join(f'{k} {v}' for k, v in sorted(total.items())))
   pool.shutdown()
   shutil.rmtree(scratch, ignore_errors=True)
