@@ -15,7 +15,7 @@ B=${0%%.cc}; [ "$B" -nt "$0" ] || c++ -std=c++17 -o"$B" "$0" && exec "$B" "$@";
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Location: https://github.com/hzeller/dev-tools (2024-11-09)
+// Location: https://github.com/hzeller/dev-tools (2026-12-16)
 
 // Script to run clang-tidy on files in a bazel project while caching the
 // results as clang-tidy can be pretty slow. The clang-tidy output messages
@@ -31,6 +31,7 @@ B=${0%%.cc}; [ "$B" -nt "$0" ] || c++ -std=c++17 -o"$B" "$0" && exec "$B" "$@";
 //  CLANG_TIDY         = binary to run; default would just be clang-tidy.
 //  CLANG_TIDY_CONFIG  = override configuration file in kConfig.clang_tidy_file
 //  CACHE_DIR          = where to put the cached content; default ~/.cache
+//  CLANG_TIDY_JOBS    = Number of tasks to run in parallel.
 
 // This file shall be c++17 self-contained; not using any re2 or absl niceties.
 #include <unistd.h>
@@ -52,10 +53,12 @@ B=${0%%.cc}; [ "$B" -nt "$0" ] || c++ -std=c++17 -o"$B" "$0" && exec "$B" "$@";
 #include <map>
 #include <mutex>
 #include <regex>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <system_error>
 #include <thread>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -127,7 +130,8 @@ static constexpr ConfigValues kConfig = {
 
 // More clang-tidy config.
 static constexpr std::string_view kExtraArgs[] = {
-    "-Wno-unknown-pragmas", "-Wno-unknown-warning-option"};
+    "-Wno-unknown-pragmas", "-Wno-unknown-warning-option",
+    "-Wno-pragma-once-outside-header"};
 
 // All the extensions we consider
 inline bool IsOneOf(std::string_view s,
@@ -138,12 +142,12 @@ inline bool IsOneOf(std::string_view s,
 
 // Files that look like relevant include files.
 inline bool IsIncludeExtension(std::string_view extension) {
-  return IsOneOf(extension, {".h", ".hpp", ".hxx", ".inl"});
+  return IsOneOf(extension, {".h", ".hh", ".hpp", ".hxx", ".inl"});
 }
 
 // Filter for source files to be considered.
 inline bool ConsiderExtension(const std::string_view ext) {
-  return IsOneOf(ext, {".cc", ".cpp", ".cxx"}) || IsIncludeExtension(ext);
+  return IsOneOf(ext, {".c", ".cc", ".cpp", ".cxx"}) || IsIncludeExtension(ext);
 }
 
 namespace {
@@ -257,8 +261,12 @@ class ClangTidyRunner {
     if (work_queue->empty()) {
       return;
     }
-    const int kJobs = std::thread::hardware_concurrency();
-    std::cerr << work_queue->size() << " files to process...";
+    const char *jobs_env_str = getenv("CLANG_TIDY_JOBS");
+    const int jobs_env_num = jobs_env_str ? atoi(jobs_env_str) : -1;
+    const int kJobs =
+        (jobs_env_num > 0 ? jobs_env_num : std::thread::hardware_concurrency());
+    std::cerr << work_queue->size() << " files to process (w/ " << kJobs
+              << " jobs)...";
 
     const bool print_progress = isatty(STDERR_FILENO);
     if (!print_progress) {
@@ -267,6 +275,11 @@ class ClangTidyRunner {
 
     std::mutex queue_access_lock;
     auto clang_tidy_runner = [&]() {
+      std::error_code ignored_error;
+      // Per-thread unique filenames, so that different instances and same
+      // filenames in multiples threads don't interfere
+      const std::string uniquifier =
+          "." + std::to_string(getpid()) + "-" + std::to_string(gettid());
       for (;;) {
         filepath_contenthash_t work;
         {
@@ -281,7 +294,7 @@ class ClangTidyRunner {
           work_queue->pop_front();
         }
         const fs::path final_out = output_store.PathFor(work);
-        const std::string tmp_out = final_out.string() + ".tmp";
+        const std::string tmp_out = final_out.string() + uniquifier + ".tmp";
         // Putting the file to clang-tidy early in the command line so that
         // it is easy to find with `ps` or `top`.
         const std::string command = clang_tidy_ + " '" + work.first.string() +
@@ -292,12 +305,14 @@ class ClangTidyRunner {
         // NOLINTBEGIN
         if (WIFSIGNALED(r) &&
             (WTERMSIG(r) == SIGINT || WTERMSIG(r) == SIGQUIT)) {
+          fs::remove(tmp_out, ignored_error);
           break;  // got Ctrl-C
         }
         // NOLINTEND
 #endif
-        RepairFilenameOccurences(tmp_out, tmp_out);
-        fs::rename(tmp_out, final_out);  // atomic replacement
+        const std::string filter_filename = work.first.filename().string();
+        RepairFilenameOccurences(filter_filename, tmp_out, tmp_out);
+        fs::rename(tmp_out, final_out, ignored_error);  // atomic replacement
       }
     };
 
@@ -327,10 +342,8 @@ class ClangTidyRunner {
   }
 
   static std::string AssembleArgs(int argc, char **argv) {
-    std::string result = " --quiet";
-    result.append(" '--config-file=")
-      .append(GetClangTidyConfig())
-        .append("'");
+    std::string result = " --quiet --header-filter=''";
+    result.append(" '--config-file=").append(GetClangTidyConfig()).append("'");
     for (const std::string_view arg : kExtraArgs) {
       result.append(" --extra-arg='").append(arg).append("'");
     }
@@ -363,10 +376,39 @@ class ClangTidyRunner {
                                 ToHex(cache_unique_id, 8));
   }
 
+  // Filter clang-tidy output and write only lines that are reported for
+  // the 'interesting_file'. Clang-tidy tends to also report warnings for
+  // some included files, but we're not interested in them.
+  // (maybe not needed anymore with -header-filter)
+  static void FilterCheckLines(std::string_view interesting_file,
+                               const std::string &in, std::ostream &out) {
+    // Extract basename of lines that have a clang-tidy check at end.
+    static const std::regex file_with_tidy(
+        ".*(?:^|/)([^/]+):[0-9]+:[0-9]+:.*"
+        "\\[[a-zA-Z.]+-[a-zA-Z.-]+\\]$");
+
+    // Simple 'awk' - go through each line and output depending on state.
+    bool do_print_line = true;
+    // std::regex is pretty terrible as it does not operate on string-views.
+    // So no point in carefully extracting lines. Might as well use sstream.
+    std::istringstream line_reader(in);
+    std::string line;
+    std::smatch match;
+    while (std::getline(line_reader, line)) {
+      if (std::regex_match(line, match, file_with_tidy)) {
+        do_print_line = (match[1].str() == interesting_file);
+      }
+      if (do_print_line) {
+        out << line << "\n";
+      }
+    }
+  }
+
   // Fix filename paths found in logfiles that are not emitted relative to
   // project root in the log - remove that prefix.
   // (bazel has its own, so if this is bazel, also bazel-specific fix up that).
-  static void RepairFilenameOccurences(const fs::path &infile,
+  static void RepairFilenameOccurences(std::string_view interesting_file,
+                                       const fs::path &infile,
                                        const fs::path &outfile) {
     static const std::regex sFixPathsRe = []() {
       std::string canonicalize_expr = "(^|\\n)(";  // fix names at start of line
@@ -383,9 +425,10 @@ class ClangTidyRunner {
       return std::regex{canonicalize_expr};
     }();
 
-    const auto in_content = GetContent(infile);
+    const std::string in_content = GetContent(infile);
+    const std::string canon = std::regex_replace(in_content, sFixPathsRe, "$1");
     std::fstream out_stream(outfile, std::ios::out);
-    out_stream << std::regex_replace(in_content, sFixPathsRe, "$1");
+    FilterCheckLines(interesting_file, canon, out_stream);
   }
 
   const std::string clang_tidy_;
@@ -476,17 +519,21 @@ class FileGatherer {
     const fs::path tidy_outfile = cache_dir / ("tidy.out-" + suffix);
     const fs::path tidy_summary = cache_dir / ("tidy-summary.out-" + suffix);
 
-    // Assemble the separate outputs into a single file. Tally up per-check
-    const std::regex check_re("(\\[[a-zA-Z.-]+\\])\n");
+    // Assemble the separate outputs into a single file. Tally up per-check.
+    // The names have at least one dash in them.
+    const std::regex check_re("(?:^|\n).*(\\[[a-zA-Z.]+-[a-zA-Z.-]+\\])\n");
     std::map<std::string, int> checks_seen;
+    std::unordered_set<std::string> line_already_seen;  // de-dup
     std::ofstream tidy_collect(tidy_outfile);
     for (const filepath_contenthash_t &f : files_of_interest_) {
-      const auto tidy = store_.GetContentFor(f);
+      const std::string tidy = store_.GetContentFor(f);
       if (!tidy.empty()) {
         tidy_collect << f.first.string() << ":\n" << tidy;
       }
       for (ReIt it(tidy.begin(), tidy.end(), check_re); it != ReIt(); ++it) {
-        checks_seen[(*it)[1].str()]++;
+        if (line_already_seen.insert((*it)[0]).second) {
+          checks_seen[(*it)[1].str()]++;
+        }
       }
     }
     tidy_collect.close();
