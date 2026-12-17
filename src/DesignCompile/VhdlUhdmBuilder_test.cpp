@@ -16341,4 +16341,48 @@ end configuration;
   EXPECT_EQ(constValue(pa->Rhs()), 1);
 }
 
+TEST(VhdlUhdmBuilder, RangeDirection) {
+  // vhpiIsUpP records the written direction: left and right alone cannot
+  // order a null range, and a range copied through 'range keeps it.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity top is
+  port (d_down : in  std_logic_vector(7 downto 0);
+        d_up   : in  std_logic_vector(0 to 7);
+        q      : out std_logic_vector(0 to 7));
+end entity;
+architecture rtl of top is
+  signal null_down : std_logic_vector(0 downto 7);
+  signal null_up   : std_logic_vector(7 to 0);
+  signal r         : std_logic_vector(d_up'range);
+begin
+  r <= d_up;
+  q <= r;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* top = nullptr;
+  for (const module_inst* m : *d.get()->TopModules())
+    if (m->VpiName() == "work@top") top = m;
+  ASSERT_NE(top, nullptr);
+  auto rangeOf = [&](std::string_view name) -> const range* {
+    const logic_net* n = findNamed<logic_net>(top->Nets(), name);
+    if (n == nullptr || n->Typespec() == nullptr) return nullptr;
+    const logic_typespec* ts =
+        any_cast<const logic_typespec*>(n->Typespec()->Actual_typespec());
+    if (ts == nullptr || ts->Ranges() == nullptr || ts->Ranges()->empty())
+      return nullptr;
+    return ts->Ranges()->at(0);
+  };
+  for (auto [name, up] : {std::pair{"d_down", false}, std::pair{"d_up", true},
+                          std::pair{"null_down", false},
+                          std::pair{"null_up", true}, std::pair{"r", true}}) {
+    const range* rg = rangeOf(name);
+    ASSERT_NE(rg, nullptr) << name;
+    EXPECT_EQ(rg->VhpiIsUpP(), up) << name;
+  }
+}
+
 }  // namespace SURELOG
