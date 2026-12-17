@@ -37,7 +37,6 @@ gate. Its checks are not proven on a synthesis reader's netlist
 | `nvc/func22` | read_uhdm: a function returning a local `integer_vector` reads as zeros (uhdm2rtlil #2205) |
 | `nvc/func23` | read_uhdm: bit writes to a field of a function-local record (uhdm2rtlil #2207) |
 | `nvc/issue932` | read_uhdm: `'length` of an unconstrained formal (uhdm2rtlil #2196) |
-| `nvc/value2` | Surelog #4660 (`'value` of an array of a character enumeration is not folded) |
 | `nvc/issue1388` | read_uhdm: a function-local ascending vector written through a stepped index |
 | `nvc/gentype7` | read_uhdm: `bit_vector(s)` keeps one bit; a block's generic-package array signal |
 | `nvc/conv9` | read_uhdm: a record conversion copies elements by position, not by name |

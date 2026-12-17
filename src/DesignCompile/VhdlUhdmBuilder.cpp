@@ -9397,10 +9397,12 @@ class VhdlUhdmBuilder::Impl {
     if (v.kind == Val::Int && v.et == nullptr) return intConst(v.i, c);
     if ((v.kind != Val::Array && v.kind != Val::Record) || v.elems.empty())
       return nullptr;
+    // An array of characters, of CHARACTER, BIT, STD_ULOGIC or a
+    // character enumeration of the design ('a', 'b'): a string literal, as
+    // "abc" is written.
     if (v.kind == Val::Array &&
-        std::all_of(v.elems.begin(), v.elems.end(), [](const Val& e) {
-          return e.kind == Val::Char && e.et == nullptr;
-        })) {
+        std::all_of(v.elems.begin(), v.elems.end(),
+                    [](const Val& e) { return e.kind == Val::Char; })) {
       std::string body;
       for (const Val& e : v.elems) body.push_back(static_cast<char>(e.i));
       return stringLiteral("\"" + body + "\"", c);

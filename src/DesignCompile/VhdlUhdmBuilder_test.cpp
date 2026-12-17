@@ -17011,4 +17011,28 @@ end architecture;
   EXPECT_EQ(constValue(any_cast<const expr*>(contRhs(top, "r"))), 5);
 }
 
+TEST(VhdlUhdmBuilder, ValueAttributeOfCharacterEnumArray) {
+  // T'value of an array of a character enumeration folds to the string
+  // literal, as "abc" is written (#4660).
+  VhdlDesign d(std::vector<std::string_view>{R"V(
+entity t is
+  port (b : out boolean);
+end entity;
+architecture a of t is
+  type t_abc is ('a', 'b', 'c');
+  type t_abc_vec is array (natural range <>) of t_abc;
+begin
+  b <= t_abc_vec'value(" bbc  ") = "bbc";
+end architecture;
+)V"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const operation* eq = any_cast<const operation*>(contRhs(top, "b"));
+  ASSERT_NE(eq, nullptr);
+  const constant* k = any_cast<const constant*>(eq->Operands()->at(0));
+  ASSERT_NE(k, nullptr);
+  EXPECT_EQ(k->VpiValue(), "STRING:bbc");
+}
+
 }  // namespace SURELOG
