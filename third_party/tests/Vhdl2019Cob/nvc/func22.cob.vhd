@@ -8,8 +8,7 @@
 -- every input.
 -- EXPECTED TO FAIL: check_1 to check_3 are not proven on read_uhdm's
 -- netlist: iota returns integer_vector, and a function returning a local
--- integer_vector reads as zeros (uhdm2rtlil #2205); check_4's constant
--- initializer is not bound to a sized copy of iota (#4655).
+-- integer_vector reads as zeros (uhdm2rtlil #2205).
 entity func22 is
     port ( sel1 : in integer range 1 to 5 := 1;
            sel2 : in integer range 7 to 12 := 7;

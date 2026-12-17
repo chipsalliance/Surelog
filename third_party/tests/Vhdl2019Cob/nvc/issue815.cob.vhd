@@ -7,8 +7,6 @@
 -- from a sized bit-string literal (10D"500").  The signal the test wrote
 -- is driven from an `in` port, and each upstream assertion is a
 -- check_<n> port that is TRUE for every input value.
--- EXPECTED TO FAIL: check_2 is not proven on read_uhdm's netlist: 'value
--- of a bit-string literal is not folded (#4654).
 package bar is
 	function gen_baz(l: positive) return bit_vector;
 end;
