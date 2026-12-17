@@ -380,6 +380,7 @@ std::unique_ptr<Revision> DesignSession::compile(double* seconds) {
     argv.emplace_back(a);
   argv.push_back(m_outDir.string());
   std::vector<const char*> cargv;
+  cargv.reserve(argv.size());
   for (const std::string& a : argv) cargv.push_back(a.c_str());
 
   const auto t0 = std::chrono::steady_clock::now();
@@ -2228,8 +2229,10 @@ std::vector<Edit> DesignSession::parseEdits(
       continue;
     }
     if (want != hash) {
-      conflict("stale: " + relName(physical) + " has content hash " + hash +
-               ", the edit expects " + want);
+      std::string why = "stale: " + relName(physical);
+      why += " has content hash " + hash;
+      why += ", the edit expects " + want;
+      conflict(why);
       continue;
     }
     if (!e.contains("text") || !e["text"].is_string()) {
