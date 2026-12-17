@@ -16240,4 +16240,106 @@ end architecture;
   EXPECT_EQ(w.assigns["u"]->Reject_time(), nullptr);
 }
 
+TEST(VhdlUhdmBuilder, BooleanOperatorsAreLogical) {
+  // and / or / not / nand / nor / xor on BOOLEAN operands are the logical
+  // operations: a bitwise one folds to a 64-bit value whose `not` is
+  // non-zero, and `not (g = 4 and g = 4)` read true.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+  generic (g : integer := 4);
+  port (a, b : in boolean; v : in bit; y1, y2, y3, y4, y5, y6 : out boolean;
+        bv : out bit);
+end entity;
+architecture rtl of top is
+begin
+  y1 <= not (g = 4 and g = 4);
+  y2 <= a or b;
+  y3 <= a nand b;
+  y4 <= a nor b;
+  y5 <= a xor b;
+  y6 <= a xnor b;
+  bv <= not v;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  // Operations of distinct source positions: a concurrent assignment's
+  // expression is in the model more than once.
+  struct Ops : public UhdmListener {
+    std::map<int32_t, int> ops;
+    std::set<std::tuple<int32_t, uint32_t, uint16_t>> seen;
+    void enterOperation(const operation* o) override {
+      if (seen.emplace(o->VpiOpType(), o->VpiLineNo(), o->VpiColumnNo())
+              .second)
+        ops[o->VpiOpType()]++;
+    }
+  } ops;
+  ops.listenAny(m);
+  EXPECT_GE(ops.ops[vpiLogAndOp], 2);  // y1, y3
+  EXPECT_GE(ops.ops[vpiLogOrOp], 2);   // y2, y4
+  EXPECT_GE(ops.ops[vpiNotOp], 3);     // y1, y3, y4
+  EXPECT_GE(ops.ops[vpiNeqOp], 1);     // y5
+  EXPECT_EQ(ops.ops[vpiBitAndOp], 0);
+  EXPECT_EQ(ops.ops[vpiBitOrOp], 0);
+  EXPECT_EQ(ops.ops[vpiBitXorOp], 0);
+  // A BIT operand keeps the bitwise operation.
+  EXPECT_EQ(ops.ops[vpiBitNegOp], 1);  // bv
+}
+
+TEST(VhdlUhdmBuilder, ConfigurationGenericMapSeesItsUseClause) {
+  // `use work.pack.all; configuration cfg of top is ... generic map (x =>
+  // B)`: B is a literal the configuration declaration's own use clause
+  // makes visible, not the architecture's; it was left unresolved.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package pack is
+  type my_enum is (A, B, C);
+end package;
+use work.pack.all;
+entity sub is
+  generic (x : my_enum := A);
+  port (ok : out boolean);
+end entity;
+architecture a of sub is
+begin
+  ok <= x = B;
+end architecture;
+entity top is
+  port (ok : out boolean);
+end entity;
+architecture a of top is
+  component comp is
+    port (ok : out boolean);
+  end component;
+begin
+  u : comp port map (ok => ok);
+end architecture;
+use work.pack.all;
+configuration cfg of top is
+  for a
+    for u : comp
+      use entity work.sub(a) generic map (x => B);
+    end for;
+  end for;
+end configuration;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = nullptr;
+  for (const module_inst* t : *d.get()->TopModules())
+    if (t->VpiName() == "work@top") top = t;
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Modules(), nullptr);
+  ASSERT_EQ(top->Modules()->size(), 1u);
+  const module_inst* u = top->Modules()->at(0);
+  ASSERT_NE(u->Param_assigns(), nullptr);
+  const param_assign* pa = nullptr;
+  for (const param_assign* p : *u->Param_assigns())
+    if (p->Lhs() && p->Lhs()->VpiName() == "x") pa = p;
+  ASSERT_NE(pa, nullptr);
+  // B, the second literal: position 1.
+  EXPECT_EQ(constValue(pa->Rhs()), 1);
+}
+
 }  // namespace SURELOG

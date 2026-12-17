@@ -400,6 +400,10 @@ struct VScope {
     // architecture of the entity it binds (`for u : c use entity work.e(a);
     // for a ... end for; end for;`).
     const VConfig* config = nullptr;
+    // The context clause of the configuration declaration the binding is
+    // in: its actuals name what that clause makes visible (a literal of an
+    // enumeration type of a package the declaration uses).
+    VhdlParser::Context_clauseContext* context = nullptr;
   };
   std::vector<Binding> bindings;
   std::vector<PackageInfo*> used;  // use <pkg>.all
@@ -1175,6 +1179,8 @@ class VhdlUhdmBuilder::Impl {
   std::map<std::string, UnconstrainedPort> m_unconstrainedPorts;
   std::vector<SvRequest> m_requests;
   std::vector<std::string> m_topNames;
+  // The context clause of the configuration declaration being registered.
+  VP::Context_clauseContext* m_configContext = nullptr;
   // Calls of a subprogram declared but whose body comes later in the
   // region: by the declaration (its formal list, one per declaration), bound
   // when the body completes it.
@@ -4012,6 +4018,30 @@ class VhdlUhdmBuilder::Impl {
     if (synopsysSigned(symbol, sc)) {
       a = asSigned(a, c);
       if (b) b = asSigned(b, c);
+    }
+    // On BOOLEAN operands the logical operators are the logical operations
+    // (LRM 9.2.2): a bitwise one folds to a 64-bit value, whose `not` is
+    // non-zero -- `not (g = 4 and g = 4)` read true.
+    if (exprFamily(a) == "boolean" && (!b || exprFamily(b) == "boolean")) {
+      switch (type) {
+        case vpiBitNegOp:
+          if (!b) return unOp(vpiNotOp, a, c);
+          break;
+        case vpiBitAndOp:
+          return binOp(vpiLogAndOp, a, b, c);
+        case vpiBitOrOp:
+          return binOp(vpiLogOrOp, a, b, c);
+        case vpiBitNandOp:
+          return unOp(vpiNotOp, binOp(vpiLogAndOp, a, b, c), c);
+        case vpiBitNorOp:
+          return unOp(vpiNotOp, binOp(vpiLogOrOp, a, b, c), c);
+        case vpiBitXorOp:
+          return binOp(vpiNeqOp, a, b, c);
+        case vpiBitXnorOp:
+          return binOp(vpiEqOp, a, b, c);
+        default:
+          break;
+      }
     }
     return b ? binOp(type, a, b, c) : unOp(type, a, c);
   }
@@ -17133,6 +17163,13 @@ class VhdlUhdmBuilder::Impl {
     std::multimap<std::string, std::string> genericOf, portOf;
     // Entity generics and ports the binding sets to a value of its own.
     std::map<std::string, GenericActual> boundValue;
+    // Where the binding's actuals are read: the instance's region, and what
+    // the context clause of the configuration declaration binding it makes
+    // visible.
+    VScope bindScope;
+    bindScope.parent = &sc;
+    bindScope.fullName = sc.fullName;
+    if (binding && binding->context) applyContext(binding->context, bindScope);
     std::vector<std::pair<std::string, VP::Association_elementContext*>>
         boundPort;
     // Entity generics the binding sets to an expression over the
@@ -17194,7 +17231,8 @@ class VhdlUhdmBuilder::Impl {
             // A value that names no local: the entity's generic, or port, is
             // that.
             if (isGeneric)
-              boundValue[formal] = genericActual(GenericKind::Constant, ae, sc);
+              boundValue[formal] =
+                  genericActual(GenericKind::Constant, ae, bindScope);
             else
               boundPort.emplace_back(formal, ae);
           } else if (isGeneric && !formal.empty() && ad && ad->expression() &&
@@ -17377,7 +17415,7 @@ class VhdlUhdmBuilder::Impl {
       // The component's generics, as constants of the value the instance
       // gives each, or of its default.
       VScope csc;
-      csc.parent = &sc;
+      csc.parent = &bindScope;
       csc.fullName = sc.fullName + "." + label;
       if (VP::Interface_listContext* gl =
               comp ? genericList(comp->generic_clause()) : nullptr)
@@ -20340,6 +20378,7 @@ class VhdlUhdmBuilder::Impl {
       if (cc->binding_indication() == nullptr && nested == nullptr) continue;
       VScope::Binding b;
       b.fromConfig = true;
+      b.context = m_configContext;
       b.file = m_file;
       b.fileId = m_fileId;
       b.bi = cc->binding_indication();
@@ -20374,7 +20413,9 @@ class VhdlUhdmBuilder::Impl {
   // architecture -- and, through the block configurations nested in its
   // component configurations, those of the architectures bound there.
   void registerConfiguration(VP::Configuration_declarationContext* cd,
-                             const std::string& library) {
+                             const std::string& library,
+                             VP::Context_clauseContext* context) {
+    m_configContext = context;
     VP::Block_configurationContext* bc = cd->block_configuration();
     VConfig ci;
     ci.entity = typeMarkName(cd->name());
@@ -20966,7 +21007,7 @@ class VhdlUhdmBuilder::Impl {
                          pu->configuration_declaration()) {
             m_file = file;
             m_fileId = f->getFileId();
-            registerConfiguration(cd, library);
+            registerConfiguration(cd, library, cc);
           } else if (VP::Context_declarationContext* cx =
                          pu->context_declaration()) {
             m_contexts[packageKey(library, idOf(cx->identifier(0)))] =
