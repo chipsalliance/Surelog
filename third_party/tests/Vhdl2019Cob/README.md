@@ -35,3 +35,13 @@ gate. Its checks are not proven on a synthesis reader's netlist
 | `nvc/issue815` | Surelog #4626 (`'value` is not evaluated) |
 | `nvc/view3`, `ghdl/issue3173`, `ghdl/issue3215` | read_uhdm: an unconstrained record element of a port |
 | `nvc/issue856` | read_uhdm: `p(i).f(j).x` through an array-view block port |
+| `nvc/func22`, `nvc/func23`, `nvc/func24` | Surelog #4631 (the return identifier of `return rv of T` is dropped) |
+| `nvc/issue932` | Surelog #4624 (inferred element constraint of an array object) |
+| `nvc/value2` | Surelog #4626 (`'value` is not evaluated) |
+| `nvc/issue1388` | read_uhdm: a function-local ascending vector written through a stepped index |
+| `nvc/gentype7` | read_uhdm: `bit_vector(s)` keeps one bit; a block's generic-package array signal |
+| `nvc/conv9` | read_uhdm: a record conversion copies elements by position, not by name |
+| `nvc/issue1366` | read_uhdm: `'length` of an unconstrained record element of an array |
+| `nvc/image2` | read_uhdm: `'image` of a non-static value, implicit `to_string` of a composite |
+| `ghdl/issue3172` | read_uhdm: an unconstrained record element of a port |
+| `ghdl/view01_top` | read_uhdm: array-view element writes are not rebased on the index range |

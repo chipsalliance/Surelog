@@ -13,13 +13,23 @@ covers one cross-language construct:
 | `sv_gen_vhdl_instances` | SV | VHDL entities in SV for / if / case generates, generics from the genvar |
 | `vhdl_gen_sv_instances` | VHDL | SV modules in VHDL for / if generates, by entity and by component |
 | `vhdl_uses_sv_package` | SV | a VHDL entity using an SV package's parameter and function |
+| `vhdl_library_sv_top` | SV | a VHDL entity analyzed into the library `alu_lib` (`--work=alu_lib`), instantiated as `entity alu_lib.alu` |
+| `sv_top_vhdl_lib_map` | SV | the same with the library given by a library map (`-map lib.map`) |
+| `sv_vhdl_sv_vhdl_chain` | SV | SV -> VHDL -> SV -> VHDL, a parameter passed through every crossing |
+| `vhdl_top_sv_typed_ports` | VHDL | VHDL integer / bit actuals on SV 2-state `int` / `bit` / `byte` ports, SV default parameters (no generic map), a positional port map |
+| `vhdl_top_sv_struct_port` | VHDL | an SV package's packed struct used for a VHDL signal bound to an SV struct port |
 
 nvc cannot simulate SystemVerilog. The oracle of each test is therefore
 `golden.vhd`: the SystemVerilog side written in VHDL around the same VHDL
-units (its `-- nvc:` line lists what to analyze). nvc (`--std=2019`) runs
+units (its `-- nvc:` line lists what to analyze; `--work=<lib>` analyzes the
+files after it into `<lib>`). nvc (`--std=2019`) runs
 `<test>_golden` with every check TRUE, under
 `scripts/check_vhdl_cob_hand.py`. `golden.vhd` is not on the test's
 command line.
 
-`sv_top_vhdl_generics` is EXPECTED TO FAIL on uhdm2rtlil's `read_uhdm`:
-`S'length` of a string generic is not evaluated there (see its header).
+Two tests are EXPECTED TO FAIL (see their headers):
+
+| test | reason |
+|---|---|
+| `sv_top_vhdl_generics` | uhdm2rtlil's `read_uhdm`: `S'length` of a string generic is not evaluated |
+| `vhdl_top_sv_struct_port` | Surelog #4629: a VHDL signal typed by an SV package typedef is UH0705 |

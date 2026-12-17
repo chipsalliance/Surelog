@@ -1,7 +1,12 @@
 -cd sv_gen_vhdl_instances -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm add_k.vhd top.sv -l sv_gen_vhdl_instances.log
 -cd sv_top_vhdl_generics -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gen_ent.vhd top.sv -l sv_top_vhdl_generics.log
+-cd sv_top_vhdl_lib_map -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map lib.map wrap.vhd top.sv -l sv_top_vhdl_lib_map.log
 -cd sv_top_vhdl_record_enum -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkt_pkg.vhd rec_ent.vhd top.sv -l sv_top_vhdl_record_enum.log
 -cd sv_top_vhdl_unconstrained -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm uc_ent.vhd top.sv -l sv_top_vhdl_unconstrained.log
+-cd sv_vhdl_sv_vhdl_chain -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm leaf.vhd mid_sv.sv mid_vhd.vhd top.sv -l sv_vhdl_sv_vhdl_chain.log
 -cd vhdl_gen_sv_instances -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sv_mods.sv top.vhd -l vhdl_gen_sv_instances.log
+-cd vhdl_library_sv_top -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm --work=alu_lib alu.vhd --work=work wrap.vhd top.sv -l vhdl_library_sv_top.log
 -cd vhdl_top_sv_params -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sv_gen.sv top.vhd -l vhdl_top_sv_params.log
+-cd vhdl_top_sv_struct_port -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sv_side.sv top.vhd -l vhdl_top_sv_struct_port.log
+-cd vhdl_top_sv_typed_ports -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sv_calc.sv top.vhd -l vhdl_top_sv_typed_ports.log
 -cd vhdl_uses_sv_package -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sv_pkg.sv par_ent.vhd top.sv -l vhdl_uses_sv_package.log

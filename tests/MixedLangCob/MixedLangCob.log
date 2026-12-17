@@ -12,6 +12,15 @@ Processing: -cd sv_top_vhdl_generics -parse -nocache -nobuiltin -nonote -noinfo 
 [  ERROR] : 0
 [WARNING] : 1
 [   NOTE] : 0
+Processing: -cd sv_top_vhdl_lib_map -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map lib.map wrap.vhd top.sv -l sv_top_vhdl_lib_map.log
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/tests/MixedLangCob/sv_top_vhdl_lib_map/lib.map".
+[INF:PP0122] Preprocessing source file "${SURELOG_DIR}/tests/MixedLangCob/sv_top_vhdl_lib_map/lib.map".
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_top_vhdl_lib_map/top.sv:7:1: No timescale set for "sv_top_vhdl_lib_map".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 1
+[   NOTE] : 0
 Processing: -cd sv_top_vhdl_record_enum -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkt_pkg.vhd rec_ent.vhd top.sv -l sv_top_vhdl_record_enum.log
 [WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_top_vhdl_record_enum/top.sv:7:1: No timescale set for "sv_top_vhdl_record_enum".
 [  FATAL] : 0
@@ -26,6 +35,14 @@ Processing: -cd sv_top_vhdl_unconstrained -parse -nocache -nobuiltin -nonote -no
 [  ERROR] : 0
 [WARNING] : 1
 [   NOTE] : 0
+Processing: -cd sv_vhdl_sv_vhdl_chain -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm leaf.vhd mid_sv.sv mid_vhd.vhd top.sv -l sv_vhdl_sv_vhdl_chain.log
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_vhdl_sv_vhdl_chain/mid_sv.sv:3:1: No timescale set for "mid_sv".
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_vhdl_sv_vhdl_chain/top.sv:6:1: No timescale set for "sv_vhdl_sv_vhdl_chain".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 2
+[   NOTE] : 0
 Processing: -cd vhdl_gen_sv_instances -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sv_mods.sv top.vhd -l vhdl_gen_sv_instances.log
 [WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/vhdl_gen_sv_instances/sv_mods.sv:4:1: No timescale set for "sv_add".
 [WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/vhdl_gen_sv_instances/sv_mods.sv:8:1: No timescale set for "sv_rot".
@@ -34,8 +51,31 @@ Processing: -cd vhdl_gen_sv_instances -parse -nocache -nobuiltin -nonote -noinfo
 [  ERROR] : 0
 [WARNING] : 2
 [   NOTE] : 0
+Processing: -cd vhdl_library_sv_top -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm --work=alu_lib alu.vhd --work=work wrap.vhd top.sv -l vhdl_library_sv_top.log
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/vhdl_library_sv_top/top.sv:7:1: No timescale set for "vhdl_library_sv_top".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 1
+[   NOTE] : 0
 Processing: -cd vhdl_top_sv_params -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sv_gen.sv top.vhd -l vhdl_top_sv_params.log
 [WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/vhdl_top_sv_params/sv_gen.sv:4:1: No timescale set for "sv_gen".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 1
+[   NOTE] : 0
+Processing: -cd vhdl_top_sv_struct_port -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sv_side.sv top.vhd -l vhdl_top_sv_struct_port.log
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/vhdl_top_sv_struct_port/sv_side.sv:4:1: No timescale set for "bus_pkg".
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/vhdl_top_sv_struct_port/sv_side.sv:12:1: No timescale set for "sv_mem_if".
+[ERR:UH0705] ${SURELOG_DIR}/tests/MixedLangCob/vhdl_top_sv_struct_port/top.vhd:28:15: Unsupported data type "req_t".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 1
+[WARNING] : 2
+[   NOTE] : 0
+Processing: -cd vhdl_top_sv_typed_ports -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sv_calc.sv top.vhd -l vhdl_top_sv_typed_ports.log
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/vhdl_top_sv_typed_ports/sv_calc.sv:4:1: No timescale set for "sv_calc".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -49,9 +89,9 @@ Processing: -cd vhdl_uses_sv_package -parse -nocache -nobuiltin -nonote -noinfo 
 [  ERROR] : 0
 [WARNING] : 2
 [   NOTE] : 0
-Processed 7 tests.
+Processed 12 tests.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
-[WARNING] : 9
+[  ERROR] : 1
+[WARNING] : 16
 [   NOTE] : 0
