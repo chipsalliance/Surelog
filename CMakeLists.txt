@@ -852,6 +852,7 @@ if (SURELOG_BUILD_TESTS)
     src/SourceCompile/RdParser/SvPpRdParser_test.cpp
     src/SourceCompile/RdParser/SvRdParser_test.cpp
     src/SourceCompile/RdParser/VhdlRdParser_test.cpp
+    src/SourceCompile/SourceInfoFlows_test.cpp
     src/SourceCompile/SourceStore_test.cpp
     src/SourceCompile/SourceTransform_test.cpp
     src/SourceCompile/SourceViewBytes_test.cpp
@@ -872,6 +873,15 @@ if (SURELOG_BUILD_TESTS)
     target_compile_definitions(${test_bin} PRIVATE
       SURELOG_UHDM_SOURCE_EMIT="$<TARGET_FILE:uhdm-source-emit>")
   endforeach()
+  # The flow tests run the surelog executable (-lowmem and -mp start it
+  # again) against the precompiled packages, and list the views with
+  # uhdm-source-emit.
+  add_dependencies(SourceInfoFlows_test surelog-bin uhdm-source-emit
+                   PrecompileIEEE PrecompileUVM)
+  target_compile_definitions(SourceInfoFlows_test PRIVATE
+    SURELOG_BINARY="$<TARGET_FILE:surelog-bin>"
+    SURELOG_SOURCE_DIR="${PROJECT_SOURCE_DIR}"
+    SURELOG_UHDM_SOURCE_EMIT="$<TARGET_FILE:uhdm-source-emit>")
   # Compiled against the generated headers.
   add_dependencies(SvRdParser_test GenerateRdParsers)
   add_dependencies(SvPpRdParser_test GenerateRdParsers)
