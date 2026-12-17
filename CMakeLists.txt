@@ -1086,6 +1086,17 @@ if (SURELOG_WITH_PYTHON)
 endif()
 
 install(DIRECTORY ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg DESTINATION share/surelog)
+# The UVM sources, and the precompiled package rebuilt against them: the
+# one built in the build tree is used only for the build tree's files.
+install(DIRECTORY ${PROJECT_SOURCE_DIR}/third_party/UVM/1800.2-2020.3.1/src
+        DESTINATION share/surelog/1800.2-2020.3.1)
+install(FILES ${PROJECT_SOURCE_DIR}/third_party/UVM/1800.2-2020.3.1/LICENSE.txt
+              ${PROJECT_SOURCE_DIR}/third_party/UVM/1800.2-2020.3.1/NOTICE.txt
+        DESTINATION share/surelog/1800.2-2020.3.1)
+install(CODE "
+  set(SURELOG_BINARY \"\${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR}/surelog${CMAKE_EXECUTABLE_SUFFIX}\")
+  set(SURELOG_SHARE \"\${CMAKE_INSTALL_PREFIX}/share/surelog\")
+  include(\"${PROJECT_SOURCE_DIR}/cmake/PrecompileInstalledUVM.cmake\")")
 install(
   FILES ${GENDIR}/include/Surelog/config.h
         ${GENDIR}/include/Surelog/surelog-version.h
