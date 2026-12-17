@@ -1092,6 +1092,28 @@ bool CompileModule::collectUdpObjects_() {
   return true;
 }
 
+void CompileModule::addInstantiation_(const FileContent* fC, NodeId id) {
+  std::pair<std::vector<UHDM::module_array*>, std::vector<UHDM::ref_module*>>
+      result = m_helper.compileInstantiation(m_module, fC, m_compileDesign,
+                                             id, m_instance);
+  if (!result.first.empty()) {
+    auto subModuleArrays = m_module->getModuleArrays();
+    if (subModuleArrays == nullptr) {
+      subModuleArrays = m_compileDesign->getSerializer().MakeModule_arrayVec();
+      m_module->setModuleArrays(subModuleArrays);
+    }
+    for (auto mod : result.first) subModuleArrays->push_back(mod);
+  }
+  if (!result.second.empty()) {
+    auto subModules = m_module->getRefModules();
+    if (subModules == nullptr) {
+      subModules = m_compileDesign->getSerializer().MakeRef_moduleVec();
+      m_module->setRefModules(subModules);
+    }
+    for (auto mod : result.second) subModules->push_back(mod);
+  }
+}
+
 bool CompileModule::collectModuleObjects_(CollectType collectType) {
   std::vector<VObjectType> stopPoints = {
       VObjectType::paConditional_generate_construct,
@@ -1470,6 +1492,16 @@ bool CompileModule::collectModuleObjects_(CollectType collectType) {
         }
         case VObjectType::paUdp_instantiation: {
           if (collectType != CollectType::OTHER) break;
+          // A positional instance of a VHDL entity: not a primitive.
+          if (NodeId defName = fC->Child(id);
+              defName && fC->Type(defName) == VObjectType::slStringConst &&
+              m_compileDesign->getCompiler()->isVhdlEntity(
+                  fC->SymName(defName))) {
+            addInstantiation_(fC, id);
+            FileCNodeId fnid(fC, id);
+            m_module->addObject(type, fnid);
+            break;
+          }
           FileCNodeId fnid(fC, id);
           m_module->addObject(type, fnid);
           m_helper.compileUdpInstantiation(m_module, fC, m_compileDesign, id,
@@ -1489,31 +1521,7 @@ bool CompileModule::collectModuleObjects_(CollectType collectType) {
         case VObjectType::paModule_instantiation:
         case VObjectType::paProgram_instantiation: {
           if (collectType != CollectType::OTHER) break;
-          std::pair<std::vector<UHDM::module_array*>,
-                    std::vector<UHDM::ref_module*>>
-              result = m_helper.compileInstantiation(
-                  m_module, fC, m_compileDesign, id, m_instance);
-          if (!result.first.empty()) {
-            auto subModuleArrays = m_module->getModuleArrays();
-            if (subModuleArrays == nullptr) {
-              subModuleArrays =
-                  m_compileDesign->getSerializer().MakeModule_arrayVec();
-              m_module->setModuleArrays(subModuleArrays);
-            }
-            for (auto mod : result.first) {
-              subModuleArrays->push_back(mod);
-            }
-          }
-          if (!result.second.empty()) {
-            auto subModules = m_module->getRefModules();
-            if (subModules == nullptr) {
-              subModules = m_compileDesign->getSerializer().MakeRef_moduleVec();
-              m_module->setRefModules(subModules);
-            }
-            for (auto mod : result.second) {
-              subModules->push_back(mod);
-            }
-          }
+          addInstantiation_(fC, id);
           FileCNodeId fnid(fC, id);
           m_module->addObject(type, fnid);
           break;
