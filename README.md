@@ -53,6 +53,7 @@ We started maintaining a list of ideas for contribution under [Help Wanted](http
     * Waive messages
  * Surelog creates a [UHDM](https://github.com/chipsalliance/UHDM/) compiled database of the design that can be read by 3rd party tools (Synthesis, Simulator, Linter, Formal...) using the Standard VPI API.
  * With `-sourceview`, the UHDM database also holds the exact bytes of every source file, their syntax nodes and preprocessor regions, and links from the design objects to their text, so a tool can edit the design at the source (rename, transform, preprocessor-aware edits). See [docs/source_view.md](docs/source_view.md).
+ * `surelog-mcp` is a [Model Context Protocol](https://modelcontextprotocol.io) server for LLM clients: it compiles an SV, VHDL or mixed design, keeps it loaded, and answers navigation queries (hierarchy, declarations, references, drivers and loads, source spans), previews and applies source edits, and recompiles with a per-instance diff. Not built on Windows. See [docs/mcp.md](docs/mcp.md).
 
 ## Recursive-descent parsers
 
