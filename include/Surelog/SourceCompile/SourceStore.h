@@ -85,8 +85,10 @@ class SourceStore final {
     int32_t file = -1;  // where the directive / invocation is written
     uint32_t start = 0;
     uint32_t end = 0;
-    PathId target;        // an include's file
-    int32_t parent = -1;  // enclosing include occurrence
+    PathId target;  // an include's file
+    // The enclosing include occurrence; for a macro call written in the
+    // arguments of another, that call.
+    int32_t parent = -1;
     // A macro expansion: the length of the text it expands to, when that
     // text is on one line (columns after it on its line count it).
     int64_t expandedLength = -1;
@@ -135,6 +137,11 @@ class SourceStore final {
   // the character at `index` of that text.
   uint32_t ppOffset(int32_t file, size_t index) const;
   int32_t addOccurrence(const Occurrence& o);
+  // [start, end) of `file` without the white space at both ends.
+  void trimSpan(int32_t file, uint32_t& start, uint32_t& end) const;
+  // [start, end) of `file` was rewritten to `length` columns of its line.
+  void addColumnAdjustment(int32_t file, uint32_t start, uint32_t end,
+                           uint32_t length);
   void addRegions(int32_t file, std::vector<Region>&& regions);
   uint32_t newGroup();
 
@@ -173,6 +180,13 @@ class SourceStore final {
   std::vector<File> m_files;
   std::map<PathId, int32_t, PathIdLessThanComparer> m_index;
   std::vector<Occurrence> m_occurrences;
+  // Text the preprocessor rewrote in place on one line (an escaped
+  // identifier): its parse columns count the rewritten text.
+  struct Adjustment {
+    int32_t file;
+    Expansion expansion;
+  };
+  std::vector<Adjustment> m_adjustments;
   uint32_t m_groups = 0;
 };
 
@@ -189,6 +203,12 @@ class SourcePpPass final {
   void conditional(Cond what, antlr4::ParserRuleContext* ctx, bool activeAfter);
   // A macro invocation of the pass and the text it expanded to.
   void expansion(antlr4::ParserRuleContext* ctx, std::string_view text);
+  // An escaped identifier (`\a+b `) the preprocessor rewrote to
+  // `appended` characters on the same line.
+  void escaped(antlr4::ParserRuleContext* ctx, size_t appended);
+  // A `translate_off` (off) or `translate_on` pragma comment the
+  // preprocessor filters by: the text between them is a filtered region.
+  void translate(antlr4::ParserRuleContext* ctx, bool off);
   // An `include read: the occurrence the included file's pass runs under.
   int32_t include(antlr4::ParserRuleContext* ctx, std::string_view name,
                   PathId target);
@@ -210,6 +230,9 @@ class SourcePpPass final {
   void span(antlr4::ParserRuleContext* ctx, uint32_t& start,
             uint32_t& end) const;
   bool inactive(uint32_t offset) const;
+  // A macro call and the calls in its arguments, nested in it.
+  void macroInstance(antlr4::ParserRuleContext* ctx, int32_t parent,
+                     bool outermost);
   void walk(antlr4::tree::ParseTree* t,
             const std::vector<std::string>& ruleNames);
   SourceStore* const m_store;
@@ -218,6 +241,7 @@ class SourcePpPass final {
   std::vector<Group> m_open;
   std::vector<SourceStore::Region> m_regions;
   std::map<uint32_t, int64_t> m_expanded;  // start -> one-line length
+  int64_t m_translateOff = -1;  // where the open translate_off text starts
 };
 
 }  // namespace SURELOG

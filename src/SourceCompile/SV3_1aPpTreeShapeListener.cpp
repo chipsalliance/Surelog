@@ -101,6 +101,9 @@ void SV3_1aPpTreeShapeListener::enterComment(
       if (std::regex_match(text, reg1) || std::regex_match(text, reg2) ||
           std::regex_match(text, reg3)) {
         m_filterProtectedRegions = true;
+        if (!m_inProtectedRegion && m_inActiveBranch)
+          if (SourcePpPass *pass = m_pp->getSourcePass())
+            pass->translate(ctx, /*off=*/true);
         m_inProtectedRegion = true;
       }
     }
@@ -136,6 +139,9 @@ void SV3_1aPpTreeShapeListener::enterComment(
                  ->filterProtectedRegions()) {
           m_filterProtectedRegions = false;
         }
+        if (m_inProtectedRegion)
+          if (SourcePpPass *pass = m_pp->getSourcePass())
+            pass->translate(ctx, /*off=*/false);
         m_inProtectedRegion = false;
         addLineFiller(ctx);
       }
@@ -1066,6 +1072,8 @@ void SV3_1aPpTreeShapeListener::enterEscaped_identifier(
       std::string trunc;
       for (uint32_t i = 1; i < text.size() - 1; i++) trunc += text[i];
       m_pp->append(EscapeSequence + trunc + EscapeSequence);
+      if (SourcePpPass *pass = m_pp->getSourcePass())
+        pass->escaped(ctx, trunc.size() + 2 * (sizeof(EscapeSequence) - 1));
       // The terminating white space is part of the token: a newline must
       // survive, or every following line number would shift by one.
       if (!text.empty() && (text.back() == '\n' || text.back() == '\r'))

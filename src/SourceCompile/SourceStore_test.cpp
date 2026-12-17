@@ -249,8 +249,8 @@ TEST(SourceStore, SystemVerilogBytesRecordsAndLinks) {
   ASSERT_NE(expansion->Definition(), nullptr);
   EXPECT_EQ(expansion->Definition()->VpiName(), "W8");
 
-  // Links: the definition is the design unit, the elaborated instances
-  // share the instantiation's text.
+  // Links: the definition is the design unit, an elaborated instance is
+  // its instance text.
   ASSERT_NE(c.view()->Source_links(), nullptr);
   bool designUnit = false;
   bool sharedInstance = false;
@@ -263,7 +263,8 @@ TEST(SourceStore, SystemVerilogBytesRecordsAndLinks) {
     if (o->UhdmType() == uhdmmodule_inst &&
         l->VpiOriginKind() == vpiOriginShared &&
         l->VpiInstancePath() == "work@top.u_named" &&
-        l->Source_node()->VpiSourceKind() == vpiSrcSvInstantiation)
+        l->Source_node()->VpiSourceKind() == vpiSrcSvInstance &&
+        l->Source_node()->VpiName() == "u_named")
       sharedInstance = true;
   }
   EXPECT_TRUE(designUnit);
