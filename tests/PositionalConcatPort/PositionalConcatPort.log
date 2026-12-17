@@ -300,12 +300,12 @@ design                                                 1
 logic_net                                             16
 logic_typespec                                        24
 module_inst                                            6
-operation                                              3
+operation                                              4
 part_select                                            2
-port                                                  18
+port                                                  20
 range                                                 24
-ref_module                                             1
-ref_obj                                               27
+ref_module                                             2
+ref_obj                                               30
 ref_typespec                                          24
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
@@ -316,12 +316,12 @@ design                                                 1
 logic_net                                             16
 logic_typespec                                        24
 module_inst                                            6
-operation                                              3
+operation                                              4
 part_select                                            4
-port                                                  18
+port                                                  20
 range                                                 24
-ref_module                                             1
-ref_obj                                               29
+ref_module                                             2
+ref_obj                                               32
 ref_typespec                                          24
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/PositionalConcatPort/slpp_all/surelog.uhdm ...
@@ -450,6 +450,51 @@ design: (work@dut)
       |vpiFullName:work@dut.y_named
       |vpiActual:
       \_logic_typespec: , line:31:45, endln:31:56
+  |vpiRefModule:
+  \_ref_module: work@inner (u_pos), line:32:13, endln:32:18
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/PositionalConcatPort/dut.sv, line:30:1, endln:34:10
+    |vpiName:u_pos
+    |vpiDefName:work@inner
+    |vpiActual:
+    \_module_inst: work@inner (work@inner), file:${SURELOG_DIR}/tests/PositionalConcatPort/dut.sv, line:22:1, endln:24:10
+    |vpiPort:
+    \_port: , line:32:19, endln:32:27
+      |vpiParent:
+      \_ref_module: work@inner (u_pos), line:32:13, endln:32:18
+      |vpiHighConn:
+      \_operation: , line:32:20, endln:32:22
+        |vpiParent:
+        \_port: , line:32:19, endln:32:27
+        |vpiOpType:33
+        |vpiOperand:
+        \_ref_obj: (work@dut.u_pos.r2), line:32:20, endln:32:22
+          |vpiParent:
+          \_operation: , line:32:20, endln:32:22
+          |vpiName:r2
+          |vpiFullName:work@dut.u_pos.r2
+          |vpiActual:
+          \_logic_net: (work@dut.r2), line:30:52, endln:30:54
+        |vpiOperand:
+        \_ref_obj: (work@dut.u_pos.r1), line:32:24, endln:32:26
+          |vpiParent:
+          \_operation: , line:32:20, endln:32:22
+          |vpiName:r1
+          |vpiFullName:work@dut.u_pos.r1
+          |vpiActual:
+          \_logic_net: (work@dut.r1), line:30:30, endln:30:32
+    |vpiPort:
+    \_port: , line:32:29, endln:32:34
+      |vpiParent:
+      \_ref_module: work@inner (u_pos), line:32:13, endln:32:18
+      |vpiHighConn:
+      \_ref_obj: (work@dut.u_pos.y_pos), line:32:29, endln:32:34
+        |vpiParent:
+        \_port: , line:32:29, endln:32:34
+        |vpiName:y_pos
+        |vpiFullName:work@dut.u_pos.y_pos
+        |vpiActual:
+        \_logic_net: (work@dut.y_pos), line:31:31, endln:31:36
   |vpiRefModule:
   \_ref_module: work@named_ref (u_named), line:33:13, endln:33:20
     |vpiParent:

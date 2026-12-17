@@ -1780,9 +1780,10 @@ operation                                             33
 param_assign                                          13
 parameter                                            301
 part_select                                            1
-port                                                  22
+port                                                  38
 range                                                 36
-ref_obj                                              128
+ref_module                                             4
+ref_obj                                              144
 ref_typespec                                         396
 ref_var                                                1
 string_typespec                                        8
@@ -1821,9 +1822,10 @@ operation                                             73
 param_assign                                          13
 parameter                                            301
 part_select                                            5
-port                                                  22
+port                                                  38
 range                                                 34
-ref_obj                                              204
+ref_module                                             4
+ref_obj                                              220
 ref_typespec                                         399
 ref_var                                                5
 string_typespec                                        8
@@ -3687,6 +3689,230 @@ design: (work@top)
       |vpiFullName:work@top.out
       |vpiActual:
       \_logic_net: (work@top.out), line:39:12, endln:39:15
+  |vpiRefModule:
+  \_ref_module: work@Example (e1), line:44:22, endln:44:24
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/StringRange/dut.sv, line:39:1, endln:86:10
+    |vpiName:e1
+    |vpiDefName:work@Example
+    |vpiActual:
+    \_module_inst: work@Example (work@Example), file:${SURELOG_DIR}/tests/StringRange/dut.sv, line:1:1, endln:37:10
+    |vpiPort:
+    \_port: , line:44:25, endln:44:27
+      |vpiParent:
+      \_ref_module: work@Example (e1), line:44:22, endln:44:24
+      |vpiHighConn:
+      \_ref_obj: (work@top.e1.a1), line:44:25, endln:44:27
+        |vpiParent:
+        \_port: , line:44:25, endln:44:27
+        |vpiName:a1
+        |vpiFullName:work@top.e1.a1
+        |vpiActual:
+        \_logic_net: (work@top.a1), line:40:17, endln:40:19
+    |vpiPort:
+    \_port: , line:44:29, endln:44:31
+      |vpiParent:
+      \_ref_module: work@Example (e1), line:44:22, endln:44:24
+      |vpiHighConn:
+      \_ref_obj: (work@top.e1.b1), line:44:29, endln:44:31
+        |vpiParent:
+        \_port: , line:44:29, endln:44:31
+        |vpiName:b1
+        |vpiFullName:work@top.e1.b1
+        |vpiActual:
+        \_logic_net: (work@top.b1), line:41:17, endln:41:19
+    |vpiPort:
+    \_port: , line:44:33, endln:44:35
+      |vpiParent:
+      \_ref_module: work@Example (e1), line:44:22, endln:44:24
+      |vpiHighConn:
+      \_ref_obj: (work@top.e1.c1), line:44:33, endln:44:35
+        |vpiParent:
+        \_port: , line:44:33, endln:44:35
+        |vpiName:c1
+        |vpiFullName:work@top.e1.c1
+        |vpiActual:
+        \_logic_net: (work@top.c1), line:42:17, endln:42:19
+    |vpiPort:
+    \_port: , line:44:37, endln:44:39
+      |vpiParent:
+      \_ref_module: work@Example (e1), line:44:22, endln:44:24
+      |vpiHighConn:
+      \_ref_obj: (work@top.e1.d1), line:44:37, endln:44:39
+        |vpiParent:
+        \_port: , line:44:37, endln:44:39
+        |vpiName:d1
+        |vpiFullName:work@top.e1.d1
+        |vpiActual:
+        \_logic_net: (work@top.d1), line:43:17, endln:43:19
+  |vpiRefModule:
+  \_ref_module: work@Example (e2), line:45:22, endln:45:24
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/StringRange/dut.sv, line:39:1, endln:86:10
+    |vpiName:e2
+    |vpiDefName:work@Example
+    |vpiActual:
+    \_module_inst: work@Example (work@Example), file:${SURELOG_DIR}/tests/StringRange/dut.sv, line:1:1, endln:37:10
+    |vpiPort:
+    \_port: , line:45:25, endln:45:27
+      |vpiParent:
+      \_ref_module: work@Example (e2), line:45:22, endln:45:24
+      |vpiHighConn:
+      \_ref_obj: (work@top.e2.a2), line:45:25, endln:45:27
+        |vpiParent:
+        \_port: , line:45:25, endln:45:27
+        |vpiName:a2
+        |vpiFullName:work@top.e2.a2
+        |vpiActual:
+        \_logic_net: (work@top.a2), line:40:21, endln:40:23
+    |vpiPort:
+    \_port: , line:45:29, endln:45:31
+      |vpiParent:
+      \_ref_module: work@Example (e2), line:45:22, endln:45:24
+      |vpiHighConn:
+      \_ref_obj: (work@top.e2.b2), line:45:29, endln:45:31
+        |vpiParent:
+        \_port: , line:45:29, endln:45:31
+        |vpiName:b2
+        |vpiFullName:work@top.e2.b2
+        |vpiActual:
+        \_logic_net: (work@top.b2), line:41:21, endln:41:23
+    |vpiPort:
+    \_port: , line:45:33, endln:45:35
+      |vpiParent:
+      \_ref_module: work@Example (e2), line:45:22, endln:45:24
+      |vpiHighConn:
+      \_ref_obj: (work@top.e2.c2), line:45:33, endln:45:35
+        |vpiParent:
+        \_port: , line:45:33, endln:45:35
+        |vpiName:c2
+        |vpiFullName:work@top.e2.c2
+        |vpiActual:
+        \_logic_net: (work@top.c2), line:42:21, endln:42:23
+    |vpiPort:
+    \_port: , line:45:37, endln:45:39
+      |vpiParent:
+      \_ref_module: work@Example (e2), line:45:22, endln:45:24
+      |vpiHighConn:
+      \_ref_obj: (work@top.e2.d2), line:45:37, endln:45:39
+        |vpiParent:
+        \_port: , line:45:37, endln:45:39
+        |vpiName:d2
+        |vpiFullName:work@top.e2.d2
+        |vpiActual:
+        \_logic_net: (work@top.d2), line:43:21, endln:43:23
+  |vpiRefModule:
+  \_ref_module: work@Example (e3), line:46:22, endln:46:24
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/StringRange/dut.sv, line:39:1, endln:86:10
+    |vpiName:e3
+    |vpiDefName:work@Example
+    |vpiActual:
+    \_module_inst: work@Example (work@Example), file:${SURELOG_DIR}/tests/StringRange/dut.sv, line:1:1, endln:37:10
+    |vpiPort:
+    \_port: , line:46:25, endln:46:27
+      |vpiParent:
+      \_ref_module: work@Example (e3), line:46:22, endln:46:24
+      |vpiHighConn:
+      \_ref_obj: (work@top.e3.a3), line:46:25, endln:46:27
+        |vpiParent:
+        \_port: , line:46:25, endln:46:27
+        |vpiName:a3
+        |vpiFullName:work@top.e3.a3
+        |vpiActual:
+        \_logic_net: (work@top.a3), line:40:25, endln:40:27
+    |vpiPort:
+    \_port: , line:46:29, endln:46:31
+      |vpiParent:
+      \_ref_module: work@Example (e3), line:46:22, endln:46:24
+      |vpiHighConn:
+      \_ref_obj: (work@top.e3.b3), line:46:29, endln:46:31
+        |vpiParent:
+        \_port: , line:46:29, endln:46:31
+        |vpiName:b3
+        |vpiFullName:work@top.e3.b3
+        |vpiActual:
+        \_logic_net: (work@top.b3), line:41:25, endln:41:27
+    |vpiPort:
+    \_port: , line:46:33, endln:46:35
+      |vpiParent:
+      \_ref_module: work@Example (e3), line:46:22, endln:46:24
+      |vpiHighConn:
+      \_ref_obj: (work@top.e3.c3), line:46:33, endln:46:35
+        |vpiParent:
+        \_port: , line:46:33, endln:46:35
+        |vpiName:c3
+        |vpiFullName:work@top.e3.c3
+        |vpiActual:
+        \_logic_net: (work@top.c3), line:42:25, endln:42:27
+    |vpiPort:
+    \_port: , line:46:37, endln:46:39
+      |vpiParent:
+      \_ref_module: work@Example (e3), line:46:22, endln:46:24
+      |vpiHighConn:
+      \_ref_obj: (work@top.e3.d3), line:46:37, endln:46:39
+        |vpiParent:
+        \_port: , line:46:37, endln:46:39
+        |vpiName:d3
+        |vpiFullName:work@top.e3.d3
+        |vpiActual:
+        \_logic_net: (work@top.d3), line:43:25, endln:43:27
+  |vpiRefModule:
+  \_ref_module: work@Example (e4), line:47:22, endln:47:24
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/StringRange/dut.sv, line:39:1, endln:86:10
+    |vpiName:e4
+    |vpiDefName:work@Example
+    |vpiActual:
+    \_module_inst: work@Example (work@Example), file:${SURELOG_DIR}/tests/StringRange/dut.sv, line:1:1, endln:37:10
+    |vpiPort:
+    \_port: , line:47:25, endln:47:27
+      |vpiParent:
+      \_ref_module: work@Example (e4), line:47:22, endln:47:24
+      |vpiHighConn:
+      \_ref_obj: (work@top.e4.a4), line:47:25, endln:47:27
+        |vpiParent:
+        \_port: , line:47:25, endln:47:27
+        |vpiName:a4
+        |vpiFullName:work@top.e4.a4
+        |vpiActual:
+        \_logic_net: (work@top.a4), line:40:29, endln:40:31
+    |vpiPort:
+    \_port: , line:47:29, endln:47:31
+      |vpiParent:
+      \_ref_module: work@Example (e4), line:47:22, endln:47:24
+      |vpiHighConn:
+      \_ref_obj: (work@top.e4.b4), line:47:29, endln:47:31
+        |vpiParent:
+        \_port: , line:47:29, endln:47:31
+        |vpiName:b4
+        |vpiFullName:work@top.e4.b4
+        |vpiActual:
+        \_logic_net: (work@top.b4), line:41:29, endln:41:31
+    |vpiPort:
+    \_port: , line:47:33, endln:47:35
+      |vpiParent:
+      \_ref_module: work@Example (e4), line:47:22, endln:47:24
+      |vpiHighConn:
+      \_ref_obj: (work@top.e4.c4), line:47:33, endln:47:35
+        |vpiParent:
+        \_port: , line:47:33, endln:47:35
+        |vpiName:c4
+        |vpiFullName:work@top.e4.c4
+        |vpiActual:
+        \_logic_net: (work@top.c4), line:42:29, endln:42:31
+    |vpiPort:
+    \_port: , line:47:37, endln:47:39
+      |vpiParent:
+      \_ref_module: work@Example (e4), line:47:22, endln:47:24
+      |vpiHighConn:
+      \_ref_obj: (work@top.e4.d4), line:47:37, endln:47:39
+        |vpiParent:
+        \_port: , line:47:37, endln:47:39
+        |vpiName:d4
+        |vpiFullName:work@top.e4.d4
+        |vpiActual:
+        \_logic_net: (work@top.d4), line:43:29, endln:43:31
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/StringRange/dut.sv, line:39:1, endln:86:10
   |vpiParent:

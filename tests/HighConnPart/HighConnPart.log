@@ -251,34 +251,34 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 2.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                              50
+constant                                              54
 cont_assign                                            3
 design                                                 1
 logic_net                                             15
 logic_typespec                                        19
 module_inst                                            5
 operation                                              3
-part_select                                            6
-port                                                  16
+part_select                                            8
+port                                                  19
 range                                                 19
-ref_module                                             1
-ref_obj                                               25
+ref_module                                             2
+ref_obj                                               26
 ref_typespec                                          23
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                              50
+constant                                              54
 cont_assign                                            3
 design                                                 1
 logic_net                                             15
 logic_typespec                                        19
 module_inst                                            5
 operation                                              3
-part_select                                            6
-port                                                  16
+part_select                                            8
+port                                                  19
 range                                                 19
-ref_module                                             1
-ref_obj                                               25
+ref_module                                             2
+ref_obj                                               26
 ref_typespec                                          23
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/HighConnPart/slpp_all/surelog.uhdm ...
@@ -365,6 +365,74 @@ design: (work@Device)
       |vpiFullName:work@Device.sum
       |vpiActual:
       \_logic_typespec: , line:5:12, endln:5:22
+  |vpiRefModule:
+  \_ref_module: work@Helper (instance1), line:9:12, endln:9:21
+    |vpiParent:
+    \_module_inst: work@Device (work@Device), file:${SURELOG_DIR}/tests/HighConnPart/dut.sv, line:3:1, endln:19:10
+    |vpiName:instance1
+    |vpiDefName:work@Helper
+    |vpiActual:
+    \_module_inst: work@Helper (work@Helper), file:${SURELOG_DIR}/tests/HighConnPart/dut.sv, line:21:1, endln:28:10
+    |vpiPort:
+    \_port: , line:9:22, endln:9:39
+      |vpiParent:
+      \_ref_module: work@Helper (instance1), line:9:12, endln:9:21
+      |vpiHighConn:
+      \_part_select: doubleNibble (work@Device.instance1.doubleNibble), line:9:22, endln:9:39
+        |vpiParent:
+        \_port: , line:9:22, endln:9:39
+        |vpiName:doubleNibble
+        |vpiFullName:work@Device.instance1.doubleNibble
+        |vpiDefName:doubleNibble
+        |vpiConstantSelect:1
+        |vpiLeftRange:
+        \_constant: , line:9:35, endln:9:36
+          |vpiDecompile:7
+          |vpiSize:64
+          |UINT:7
+          |vpiConstType:9
+        |vpiRightRange:
+        \_constant: , line:9:37, endln:9:38
+          |vpiDecompile:4
+          |vpiSize:64
+          |UINT:4
+          |vpiConstType:9
+    |vpiPort:
+    \_port: , line:9:41, endln:9:58
+      |vpiParent:
+      \_ref_module: work@Helper (instance1), line:9:12, endln:9:21
+      |vpiHighConn:
+      \_part_select: doubleNibble (work@Device.instance1.doubleNibble), line:9:41, endln:9:58
+        |vpiParent:
+        \_port: , line:9:41, endln:9:58
+        |vpiName:doubleNibble
+        |vpiFullName:work@Device.instance1.doubleNibble
+        |vpiDefName:doubleNibble
+        |vpiConstantSelect:1
+        |vpiLeftRange:
+        \_constant: , line:9:54, endln:9:55
+          |vpiDecompile:3
+          |vpiSize:64
+          |UINT:3
+          |vpiConstType:9
+        |vpiRightRange:
+        \_constant: , line:9:56, endln:9:57
+          |vpiDecompile:0
+          |vpiSize:64
+          |UINT:0
+          |vpiConstType:9
+    |vpiPort:
+    \_port: , line:9:60, endln:9:63
+      |vpiParent:
+      \_ref_module: work@Helper (instance1), line:9:12, endln:9:21
+      |vpiHighConn:
+      \_ref_obj: (work@Device.instance1.sum), line:9:60, endln:9:63
+        |vpiParent:
+        \_port: , line:9:60, endln:9:63
+        |vpiName:sum
+        |vpiFullName:work@Device.instance1.sum
+        |vpiActual:
+        \_logic_net: (work@Device.sum), line:5:23, endln:5:26
   |vpiRefModule:
   \_ref_module: work@Helper (instance2), line:12:12, endln:12:21
     |vpiParent:

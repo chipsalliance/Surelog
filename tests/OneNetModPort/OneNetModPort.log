@@ -28,7 +28,7 @@ constant                                              10
 cont_assign                                            3
 delay_control                                          4
 design                                                 1
-hier_path                                             16
+hier_path                                             18
 immediate_assert                                       2
 initial                                                1
 interface_inst                                         6
@@ -40,10 +40,10 @@ logic_var                                              6
 modport                                               11
 module_inst                                            8
 operation                                              2
-port                                                  16
+port                                                  18
 program                                                2
-ref_module                                             5
-ref_obj                                               52
+ref_module                                             6
+ref_obj                                               56
 ref_typespec                                          24
 sys_func_call                                          9
 === UHDM Object Stats End ===
@@ -556,6 +556,53 @@ design: (work@TOP)
     |vpiDefName:work@ConnectTB
     |vpiActual:
     \_interface_inst: work@ConnectTB (work@ConnectTB), file:${SURELOG_DIR}/tests/OneNetModPort/dut.v, line:9:1, endln:20:13
+  |vpiRefModule:
+  \_ref_module: work@dut (dut1), line:17:7, endln:17:11
+    |vpiParent:
+    \_module_inst: work@TOP (work@TOP), file:${SURELOG_DIR}/tests/OneNetModPort/tb.v, line:15:1, endln:19:10
+    |vpiName:dut1
+    |vpiDefName:work@dut
+    |vpiActual:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/OneNetModPort/dut.v, line:2:1, endln:7:10
+    |vpiPort:
+    \_port: , line:17:12, endln:17:24
+      |vpiParent:
+      \_ref_module: work@dut (dut1), line:17:7, endln:17:11
+      |vpiHighConn:
+      \_hier_path: (conntb.drive), line:17:12, endln:17:24
+        |vpiParent:
+        \_port: , line:17:12, endln:17:24
+        |vpiActual:
+        \_ref_obj: (conntb), line:17:19, endln:17:24
+          |vpiParent:
+          \_hier_path: (conntb.drive), line:17:12, endln:17:24
+          |vpiName:conntb
+        |vpiActual:
+        \_ref_obj: (drive), line:17:19, endln:17:24
+          |vpiParent:
+          \_hier_path: (conntb.drive), line:17:12, endln:17:24
+          |vpiName:drive
+        |vpiName:conntb.drive
+    |vpiPort:
+    \_port: , line:17:26, endln:17:40
+      |vpiParent:
+      \_ref_module: work@dut (dut1), line:17:7, endln:17:11
+      |vpiHighConn:
+      \_hier_path: (conntb.observe), line:17:26, endln:17:40
+        |vpiParent:
+        \_port: , line:17:26, endln:17:40
+        |vpiActual:
+        \_ref_obj: (conntb), line:17:26, endln:17:32
+          |vpiParent:
+          \_hier_path: (conntb.observe), line:17:26, endln:17:40
+          |vpiName:conntb
+        |vpiActual:
+        \_ref_obj: (work@TOP.dut1.observe), line:17:33, endln:17:40
+          |vpiParent:
+          \_hier_path: (conntb.observe), line:17:26, endln:17:40
+          |vpiName:observe
+          |vpiFullName:work@TOP.dut1.observe
+        |vpiName:conntb.observe
   |vpiRefModule:
   \_ref_module: work@TESTBENCH (tb), line:18:13, endln:18:15
     |vpiParent:

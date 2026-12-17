@@ -25,8 +25,9 @@ logic_net                                              8
 logic_typespec                                         7
 module_inst                                            4
 operation                                              2
-port                                                   4
-ref_obj                                               16
+port                                                   6
+ref_module                                             1
+ref_obj                                               18
 ref_typespec                                           8
 sys_func_call                                          9
 === UHDM Object Stats End ===
@@ -388,6 +389,38 @@ design: (work@tb)
               |STRING:i != o!
               |vpiConstType:6
             |vpiName:$fatal
+  |vpiRefModule:
+  \_ref_module: work@dut (dut1), line:19:7, endln:19:11
+    |vpiParent:
+    \_module_inst: work@tb (work@tb), file:${SURELOG_DIR}/tests/OneNetNonAnsi/tb.v, line:1:1, endln:21:10
+    |vpiName:dut1
+    |vpiDefName:work@dut
+    |vpiActual:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/OneNetNonAnsi/dut.v, line:1:1, endln:7:10
+    |vpiPort:
+    \_port: , line:19:12, endln:19:13
+      |vpiParent:
+      \_ref_module: work@dut (dut1), line:19:7, endln:19:11
+      |vpiHighConn:
+      \_ref_obj: (work@tb.dut1.i), line:19:12, endln:19:13
+        |vpiParent:
+        \_port: , line:19:12, endln:19:13
+        |vpiName:i
+        |vpiFullName:work@tb.dut1.i
+        |vpiActual:
+        \_logic_net: (work@tb.i), line:2:9, endln:2:10
+    |vpiPort:
+    \_port: , line:19:14, endln:19:15
+      |vpiParent:
+      \_ref_module: work@dut (dut1), line:19:7, endln:19:11
+      |vpiHighConn:
+      \_ref_obj: (work@tb.dut1.o), line:19:14, endln:19:15
+        |vpiParent:
+        \_port: , line:19:14, endln:19:15
+        |vpiName:o
+        |vpiFullName:work@tb.dut1.o
+        |vpiActual:
+        \_logic_net: (work@tb.o), line:2:12, endln:2:13
 |uhdmtopModules:
 \_module_inst: work@tb (work@tb), file:${SURELOG_DIR}/tests/OneNetNonAnsi/tb.v, line:1:1, endln:21:10
   |vpiParent:

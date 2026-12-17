@@ -97,11 +97,11 @@ package                                                2
 param_assign                                          14
 parameter                                             14
 part_select                                            9
-port                                                 142
+port                                                 152
 prim_term                                             48
 range                                                112
-ref_module                                             1
-ref_obj                                              578
+ref_module                                             2
+ref_obj                                              588
 ref_typespec                                         329
 ref_var                                               11
 repeat                                                 8
@@ -10298,6 +10298,134 @@ design: (work@dff_async_reset)
           |vpiParent:
           \_delay_control: , line:47:3, endln:47:6
           |vpiName:$finish
+  |vpiRefModule:
+  \_ref_module: work@arbiter (U), line:51:9, endln:51:10
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/third_party/tests/SimpleParserTest/arbiter_tb.v, line:3:1, endln:64:10
+    |vpiName:U
+    |vpiDefName:work@arbiter
+    |vpiActual:
+    \_module_inst: work@arbiter (work@arbiter), file:${SURELOG_DIR}/third_party/tests/SimpleParserTest/another_arbiter.v, line:2:1, endln:121:10
+    |vpiPort:
+    \_port: , line:52:2, endln:52:5
+      |vpiParent:
+      \_ref_module: work@arbiter (U), line:51:9, endln:51:10
+      |vpiHighConn:
+      \_ref_obj: (work@top.U.clk), line:52:2, endln:52:5
+        |vpiParent:
+        \_port: , line:52:2, endln:52:5
+        |vpiName:clk
+        |vpiFullName:work@top.U.clk
+        |vpiActual:
+        \_logic_net: (work@top.clk), line:5:17, endln:5:20
+    |vpiPort:
+    \_port: , line:53:2, endln:53:5
+      |vpiParent:
+      \_ref_module: work@arbiter (U), line:51:9, endln:51:10
+      |vpiHighConn:
+      \_ref_obj: (work@top.U.rst), line:53:2, endln:53:5
+        |vpiParent:
+        \_port: , line:53:2, endln:53:5
+        |vpiName:rst
+        |vpiFullName:work@top.U.rst
+        |vpiActual:
+        \_logic_net: (work@top.rst), line:6:17, endln:6:20
+    |vpiPort:
+    \_port: , line:54:2, endln:54:6
+      |vpiParent:
+      \_ref_module: work@arbiter (U), line:51:9, endln:51:10
+      |vpiHighConn:
+      \_ref_obj: (work@top.U.req3), line:54:2, endln:54:6
+        |vpiParent:
+        \_port: , line:54:2, endln:54:6
+        |vpiName:req3
+        |vpiFullName:work@top.U.req3
+        |vpiActual:
+        \_logic_net: (work@top.req3), line:7:17, endln:7:21
+    |vpiPort:
+    \_port: , line:55:2, endln:55:6
+      |vpiParent:
+      \_ref_module: work@arbiter (U), line:51:9, endln:51:10
+      |vpiHighConn:
+      \_ref_obj: (work@top.U.req2), line:55:2, endln:55:6
+        |vpiParent:
+        \_port: , line:55:2, endln:55:6
+        |vpiName:req2
+        |vpiFullName:work@top.U.req2
+        |vpiActual:
+        \_logic_net: (work@top.req2), line:8:17, endln:8:21
+    |vpiPort:
+    \_port: , line:56:2, endln:56:6
+      |vpiParent:
+      \_ref_module: work@arbiter (U), line:51:9, endln:51:10
+      |vpiHighConn:
+      \_ref_obj: (work@top.U.req1), line:56:2, endln:56:6
+        |vpiParent:
+        \_port: , line:56:2, endln:56:6
+        |vpiName:req1
+        |vpiFullName:work@top.U.req1
+        |vpiActual:
+        \_logic_net: (work@top.req1), line:9:17, endln:9:21
+    |vpiPort:
+    \_port: , line:57:2, endln:57:6
+      |vpiParent:
+      \_ref_module: work@arbiter (U), line:51:9, endln:51:10
+      |vpiHighConn:
+      \_ref_obj: (work@top.U.req0), line:57:2, endln:57:6
+        |vpiParent:
+        \_port: , line:57:2, endln:57:6
+        |vpiName:req0
+        |vpiFullName:work@top.U.req0
+        |vpiActual:
+        \_logic_net: (work@top.req0), line:10:17, endln:10:21
+    |vpiPort:
+    \_port: , line:58:2, endln:58:6
+      |vpiParent:
+      \_ref_module: work@arbiter (U), line:51:9, endln:51:10
+      |vpiHighConn:
+      \_ref_obj: (work@top.U.gnt3), line:58:2, endln:58:6
+        |vpiParent:
+        \_port: , line:58:2, endln:58:6
+        |vpiName:gnt3
+        |vpiFullName:work@top.U.gnt3
+        |vpiActual:
+        \_logic_net: (work@top.gnt3), line:11:17, endln:11:21
+    |vpiPort:
+    \_port: , line:59:2, endln:59:6
+      |vpiParent:
+      \_ref_module: work@arbiter (U), line:51:9, endln:51:10
+      |vpiHighConn:
+      \_ref_obj: (work@top.U.gnt2), line:59:2, endln:59:6
+        |vpiParent:
+        \_port: , line:59:2, endln:59:6
+        |vpiName:gnt2
+        |vpiFullName:work@top.U.gnt2
+        |vpiActual:
+        \_logic_net: (work@top.gnt2), line:12:17, endln:12:21
+    |vpiPort:
+    \_port: , line:60:2, endln:60:6
+      |vpiParent:
+      \_ref_module: work@arbiter (U), line:51:9, endln:51:10
+      |vpiHighConn:
+      \_ref_obj: (work@top.U.gnt1), line:60:2, endln:60:6
+        |vpiParent:
+        \_port: , line:60:2, endln:60:6
+        |vpiName:gnt1
+        |vpiFullName:work@top.U.gnt1
+        |vpiActual:
+        \_logic_net: (work@top.gnt1), line:13:17, endln:13:21
+    |vpiPort:
+    \_port: , line:61:2, endln:61:6
+      |vpiParent:
+      \_ref_module: work@arbiter (U), line:51:9, endln:51:10
+      |vpiHighConn:
+      \_ref_obj: (work@top.U.gnt0), line:61:2, endln:61:6
+        |vpiParent:
+        \_port: , line:61:2, endln:61:6
+        |vpiName:gnt0
+        |vpiFullName:work@top.U.gnt0
+        |vpiActual:
+        \_logic_net: (work@top.gnt0), line:14:17, endln:14:21
 |uhdmallModules:
 \_module_inst: work@uart (work@uart), file:${SURELOG_DIR}/third_party/tests/SimpleParserTest/uart.v, line:8:1, endln:155:10
   |vpiParent:

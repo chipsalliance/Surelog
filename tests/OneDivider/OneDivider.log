@@ -30,11 +30,12 @@ logic_typespec                                        15
 logic_var                                              2
 module_inst                                            4
 operation                                             13
-port                                                   6
+port                                                   9
 prop_formal_decl                                       2
 property_decl                                          1
 property_spec                                          2
-ref_obj                                               28
+ref_module                                             1
+ref_obj                                               31
 ref_typespec                                          17
 sys_func_call                                          8
 === UHDM Object Stats End ===
@@ -635,6 +636,50 @@ design: (work@tb)
           |vpiActual:
           \_logic_net: (work@tb.clk), line:2:7, endln:2:10
     |vpiAlwaysType:1
+  |vpiRefModule:
+  \_ref_module: work@dut (dut1), line:22:7, endln:22:11
+    |vpiParent:
+    \_module_inst: work@tb (work@tb), file:${SURELOG_DIR}/tests/OneDivider/tb.v, line:1:1, endln:30:10
+    |vpiName:dut1
+    |vpiDefName:work@dut
+    |vpiActual:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/OneDivider/dut.v, line:1:1, endln:10:10
+    |vpiPort:
+    \_port: , line:22:12, endln:22:16
+      |vpiParent:
+      \_ref_module: work@dut (dut1), line:22:7, endln:22:11
+      |vpiHighConn:
+      \_ref_obj: (work@tb.dut1.rstn), line:22:12, endln:22:16
+        |vpiParent:
+        \_port: , line:22:12, endln:22:16
+        |vpiName:rstn
+        |vpiFullName:work@tb.dut1.rstn
+        |vpiActual:
+        \_logic_net: (work@tb.rstn), line:4:9, endln:4:13
+    |vpiPort:
+    \_port: , line:22:18, endln:22:21
+      |vpiParent:
+      \_ref_module: work@dut (dut1), line:22:7, endln:22:11
+      |vpiHighConn:
+      \_ref_obj: (work@tb.dut1.clk), line:22:18, endln:22:21
+        |vpiParent:
+        \_port: , line:22:18, endln:22:21
+        |vpiName:clk
+        |vpiFullName:work@tb.dut1.clk
+        |vpiActual:
+        \_logic_net: (work@tb.clk), line:2:7, endln:2:10
+    |vpiPort:
+    \_port: , line:22:23, endln:22:26
+      |vpiParent:
+      \_ref_module: work@dut (dut1), line:22:7, endln:22:11
+      |vpiHighConn:
+      \_ref_obj: (work@tb.dut1.div), line:22:23, endln:22:26
+        |vpiParent:
+        \_port: , line:22:23, endln:22:26
+        |vpiName:div
+        |vpiFullName:work@tb.dut1.div
+        |vpiActual:
+        \_logic_net: (work@tb.div), line:3:9, endln:3:12
 |uhdmtopModules:
 \_module_inst: work@tb (work@tb), file:${SURELOG_DIR}/tests/OneDivider/tb.v, line:1:1, endln:30:10
   |vpiParent:

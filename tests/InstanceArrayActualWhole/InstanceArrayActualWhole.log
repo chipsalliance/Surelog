@@ -182,9 +182,10 @@ logic_typespec                                        60
 module_array                                           1
 module_inst                                           11
 module_typespec                                        1
-port                                                  33
+port                                                  36
 range                                                 44
-ref_obj                                               59
+ref_module                                             1
+ref_obj                                               62
 ref_typespec                                          61
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
@@ -198,9 +199,10 @@ logic_typespec                                        60
 module_array                                           1
 module_inst                                           11
 module_typespec                                        1
-port                                                  33
+port                                                  36
 range                                                 44
-ref_obj                                               75
+ref_module                                             1
+ref_obj                                               78
 ref_typespec                                          61
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/InstanceArrayActualWhole/slpp_all/surelog.uhdm ...
@@ -411,6 +413,50 @@ design: (work@top)
       |vpiFullName:work@top.bitout
       |vpiActual:
       \_logic_typespec: , line:11:61, endln:11:68
+  |vpiRefModule:
+  \_ref_module: work@r15sub (sub), line:12:10, endln:12:13
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/InstanceArrayActualWhole/dut.sv, line:11:1, endln:13:10
+    |vpiName:sub
+    |vpiDefName:work@r15sub
+    |vpiActual:
+    \_module_inst: work@r15sub (work@r15sub), file:${SURELOG_DIR}/tests/InstanceArrayActualWhole/dut.sv, line:7:1, endln:9:10
+    |vpiPort:
+    \_port: , line:12:21, endln:12:28
+      |vpiParent:
+      \_ref_module: work@r15sub (sub), line:12:10, endln:12:13
+      |vpiHighConn:
+      \_ref_obj: (work@top.sub.allbits), line:12:21, endln:12:28
+        |vpiParent:
+        \_port: , line:12:21, endln:12:28
+        |vpiName:allbits
+        |vpiFullName:work@top.sub.allbits
+        |vpiActual:
+        \_logic_net: (work@top.allbits), line:11:24, endln:11:31
+    |vpiPort:
+    \_port: , line:12:30, endln:12:36
+      |vpiParent:
+      \_ref_module: work@r15sub (sub), line:12:10, endln:12:13
+      |vpiHighConn:
+      \_ref_obj: (work@top.sub.onebit), line:12:30, endln:12:36
+        |vpiParent:
+        \_port: , line:12:30, endln:12:36
+        |vpiName:onebit
+        |vpiFullName:work@top.sub.onebit
+        |vpiActual:
+        \_logic_net: (work@top.onebit), line:11:46, endln:11:52
+    |vpiPort:
+    \_port: , line:12:38, endln:12:44
+      |vpiParent:
+      \_ref_module: work@r15sub (sub), line:12:10, endln:12:13
+      |vpiHighConn:
+      \_ref_obj: (work@top.sub.bitout), line:12:38, endln:12:44
+        |vpiParent:
+        \_port: , line:12:38, endln:12:44
+        |vpiName:bitout
+        |vpiFullName:work@top.sub.bitout
+        |vpiActual:
+        \_logic_net: (work@top.bitout), line:11:69, endln:11:75
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/InstanceArrayActualWhole/dut.sv, line:11:1, endln:13:10
   |vpiParent:
