@@ -52,6 +52,7 @@ We started maintaining a list of ideas for contribution under [Help Wanted](http
     * Customize the message formats
     * Waive messages
  * Surelog creates a [UHDM](https://github.com/chipsalliance/UHDM/) compiled database of the design that can be read by 3rd party tools (Synthesis, Simulator, Linter, Formal...) using the Standard VPI API.
+ * With `-sourceview`, the UHDM database also holds the exact bytes of every source file, their syntax nodes and preprocessor regions, and links from the design objects to their text, so a tool can edit the design at the source (rename, transform, preprocessor-aware edits). See [docs/source_view.md](docs/source_view.md).
 
 ## Recursive-descent parsers
 
