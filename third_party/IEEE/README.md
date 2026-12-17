@@ -57,6 +57,11 @@ package without providing its sources gets it from there (unless
 the constants.  The logic types themselves (std_ulogic, std_logic, their
 vectors, signed, unsigned) stay Surelog's predefined types.
 
+The sources it is compiled from ship beside it, in `bin/pkg/ieee/src`
+(`share/surelog/pkg/ieee/src` once installed), and the restored objects
+name them there: the reader re-roots their paths on the directory the
+library is restored from.
+
 ## Library `std`
 
 `std/reflection.vhdl` is the declaration of `std.reflection` (VHDL-2019),

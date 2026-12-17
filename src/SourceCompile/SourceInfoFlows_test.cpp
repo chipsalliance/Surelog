@@ -316,6 +316,12 @@ size_t checkPositions(const UHDM::design* d, const fs::path& dir) {
     if (l.object->UhdmType() == UHDM::UHDM_OBJECT_TYPE::uhdmlogic_var &&
         isVhdlFile(l.file) && iequals(written.substr(0, 9), "function "))
       continue;
+    // A VHDL one spans its association, `clk => s`.
+    if (l.object->UhdmType() == UHDM::UHDM_OBJECT_TYPE::uhdmport &&
+        isVhdlFile(l.file) && written.size() > name.size() &&
+        iequals(written.substr(0, name.size()), name) &&
+        written.substr(name.size()).find("=>") != std::string_view::npos)
+      continue;
     if (isVhdlFile(l.file)) {
       EXPECT_TRUE(iequals(written, name))
           << what << " spans '" << written << "'";
@@ -782,10 +788,9 @@ TEST_F(SourceInfoFlows, VhdlSeparateCompilation) {
   RESTORED(a);
   EXPECT_GT(checkPositions(a.design(), a.dir()), 50u);
   // The instance, its port map, and the definition in the other library.
-  // #4627: the instance starts after its label, its name.  Once fixed:
-  // "top.vhd:13:3-15:43".
+  // The instance starts at its label, its name (#4627).
   EXPECT_EQ(where(a.design(), a.dir(), "module_inst", "u1"),
-            (std::set<std::string>{"top.vhd:13:8-15:43"}));
+            (std::set<std::string>{"top.vhd:13:3-15:43"}));
   EXPECT_EQ(
       where(a.design(), a.dir(), "ref_obj", "s"),
       (std::set<std::string>{"top.vhd:15:40-15:41", "top.vhd:16:13-16:14"}));
@@ -821,9 +826,43 @@ TEST_F(SourceInfoFlows, VhdlSeparateCompilation) {
   EXPECT_TRUE(sameText(cv.viewList(), av.viewList()));
 }
 
-// #4619: the objects restored from ieee.uhdm name the build's scratch copies
-// (build/PrecompileIEEE/src, renamed '-' -> '_').  Their lines and columns
-// are those of the original sources.
+// A labelled concurrent statement starts at its label: an entity or a
+// component instance, whose name the label is, and a process.  They started
+// after it (#4627).
+TEST_F(SourceInfoFlows, VhdlLabelledStatements) {
+  Flow a("single",
+         {{"t.vhd",
+           "entity c is port (a : in bit; y : out bit); end;\n"
+           "architecture r of c is begin y <= a; end;\n"
+           "entity t is port (a : in bit; y, z : out bit); end;\n"
+           "architecture r of t is\n"
+           "  component c is port (a : in bit; y : out bit); end component;\n"
+           "begin\n"
+           "  U1 : entity work.c port map (a => a, y => y);\n"
+           "  U2 : c port map (a => a, y => z);\n"
+           "  P1 : process (a) begin end process;\n"
+           "end;\n"}});
+  ASSERT_EQ(a.run("-parse -nocache -nobuiltin t.vhd -top t"), 0) << a.log();
+  RESTORED(a);
+  EXPECT_EQ(where(a.design(), a.dir(), "module_inst", "u1"),
+            (std::set<std::string>{"t.vhd:7:3-7:48"}));
+  EXPECT_EQ(where(a.design(), a.dir(), "module_inst", "u2"),
+            (std::set<std::string>{"t.vhd:8:3-8:36"}));
+  std::set<std::string> processes;
+  for (const Located& l : located(a.design()))
+    if (l.object->UhdmType() == UHDM::UHDM_OBJECT_TYPE::uhdmalways)
+      processes.insert(std::to_string(l.line) + ":" + std::to_string(l.column) +
+                       "-" + std::to_string(l.endLine) + ":" +
+                       std::to_string(l.endColumn));
+  EXPECT_EQ(processes, (std::set<std::string>{"9:3-9:38"}));
+  EXPECT_GT(checkPositions(a.design(), a.dir()), 10u);
+}
+
+// The objects restored from ieee.uhdm name its sources, which ship beside it
+// in <pkg>/ieee/src under their own names, re-rooted on the precompiled
+// directory of the surelog that restores them.  Their lines and columns are
+// those of the shipped and of the original sources.  They named the build's
+// scratch copies (build/PrecompileIEEE/src, renamed '-' -> '_'), #4619.
 TEST_F(SourceInfoFlows, VhdlPrecompiledIeee) {
   Flow a("single", kVhdl);
   ASSERT_EQ(a.run("-parse -elabuhdm -nocache pkg.vhd --work=mylib leaf.vhd "
@@ -832,17 +871,16 @@ TEST_F(SourceInfoFlows, VhdlPrecompiledIeee) {
       << a.log();
   RESTORED(a);
   const fs::path ieee = fs::path(SURELOG_SOURCE_DIR) / "third_party" / "IEEE";
+  const fs::path shipped =
+      fs::path(SURELOG_BINARY).parent_path() / "pkg" / "ieee" / "src";
   std::set<std::string> dirs;
   size_t checked = 0;
   for (const Located& l : located(a.design())) {
     const fs::path p(l.file);
     if (p.parent_path() == a.dir() || p.filename() == "builtin.sv") continue;
-    dirs.insert(p.parent_path().filename().string() + "/" +
-                p.parent_path().parent_path().filename().string());
-    // The original: the scratch copy renames numeric_std-body.vhdl.
-    std::string name = p.filename().string();
-    const size_t body = name.rfind("_body.vhdl");
-    if (body != std::string::npos) name.replace(body, 1, "-");
+    dirs.insert(p.parent_path().string());
+    ASSERT_TRUE(fs::exists(p)) << l.file;
+    const std::string name = p.filename().string();
     fs::path original = ieee / "ieee" / name;
     if (!fs::exists(original)) original = ieee / "synopsys" / name;
     ASSERT_TRUE(fs::exists(original)) << l.file;
@@ -851,26 +889,26 @@ TEST_F(SourceInfoFlows, VhdlPrecompiledIeee) {
     if (n.empty() || n.find_first_of(".[@:\\") != std::string_view::npos)
       continue;
     static std::map<std::string, std::vector<std::string>> cache;
-    auto it = cache.find(original.string());
-    if (it == cache.end())
-      it = cache.emplace(original.string(), lines(readFile(original))).first;
-    ASSERT_LE(l.line, static_cast<int>(it->second.size())) << l.file;
-    const std::string& text = it->second[l.line - 1];
-    ASSERT_LE(l.endColumn, static_cast<int>(text.size()) + 1) << l.file;
-    // The span holds the name (a declaration spans more than its name:
-    // `alias lv : ... is l;`, `function "and" (...)`).
-    std::string span = text.substr(l.column - 1, l.endColumn - l.column);
-    std::string lower(n);
-    for (char& ch : span) ch = static_cast<char>(std::tolower(ch));
-    for (char& ch : lower) ch = static_cast<char>(std::tolower(ch));
-    EXPECT_NE(span.find(lower), std::string::npos)
-        << l.file << ":" << l.line << " " << n << " spans '" << span << "'";
+    for (const fs::path& f : {p, original}) {
+      auto it = cache.find(f.string());
+      if (it == cache.end())
+        it = cache.emplace(f.string(), lines(readFile(f))).first;
+      ASSERT_LE(l.line, static_cast<int>(it->second.size())) << f;
+      const std::string& text = it->second[l.line - 1];
+      ASSERT_LE(l.endColumn, static_cast<int>(text.size()) + 1) << f;
+      // The span holds the name (a declaration spans more than its name:
+      // `alias lv : ... is l;`, `function "and" (...)`).
+      std::string span = text.substr(l.column - 1, l.endColumn - l.column);
+      std::string lower(n);
+      for (char& ch : span) ch = static_cast<char>(std::tolower(ch));
+      for (char& ch : lower) ch = static_cast<char>(std::tolower(ch));
+      EXPECT_NE(span.find(lower), std::string::npos)
+          << f << ":" << l.line << " " << n << " spans '" << span << "'";
+    }
     ++checked;
   }
   EXPECT_GT(checked, 100u);
-  // Once fixed: the files are the shipped or original sources.
-  EXPECT_EQ(dirs, (std::set<std::string>{"src/PrecompileIEEE"}))
-      << "#4619 fixed: check the files are the original sources";
+  EXPECT_EQ(dirs, (std::set<std::string>{shipped.string()}));
 }
 
 // ---------------------------------------------------------------------------
@@ -1175,9 +1213,9 @@ TEST_F(SourceInfoFlows, MixedVhdlTopSvModule) {
   RESTORED(a);
   EXPECT_GT(checkPositions(a.design(), a.dir()), 10u);
   // The VHDL side, after the removed arm: the instance and its port map.
-  // #4627: the instance starts after its label.  Once fixed: 12:3.
+  // The instance starts at its label, its name (#4627).
   EXPECT_EQ(where(a.design(), a.dir(), "module_inst", "u_sub"),
-            (std::set<std::string>{"vtop.vhd:12:11-15:23"}));
+            (std::set<std::string>{"vtop.vhd:12:3-15:23"}));
   EXPECT_EQ(
       where(a.design(), a.dir(), "ref_obj", "a").count("vtop.vhd:14:20-14:21"),
       1u);

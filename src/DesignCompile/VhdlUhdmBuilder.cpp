@@ -52,6 +52,8 @@
 #include <utility>
 #include <vector>
 
+#include "PrecompiledPaths.h"
+
 #if !defined(_WIN32)
 #include <sys/resource.h>
 #endif
@@ -891,6 +893,8 @@ class VhdlUhdmBuilder::Impl {
     for (vpiHandle h : s.RestoreAppend(file)) {
       design* cd = static_cast<design*>(
           const_cast<void*>(reinterpret_cast<const uhdm_handle*>(h)->object));
+      // Its objects name its sources where they are installed (#4619).
+      relocatePrecompiledFiles(cd, m_precompiledDir / library / "src");
       if (cd->AllPackages())
         for (package* pk : *cd->AllPackages()) {
           if (lower(pk->VpiLibrary()) != library) continue;
@@ -1498,6 +1502,15 @@ class VhdlUhdmBuilder::Impl {
     o->VpiFile(m_file);
     antlr4::Token* st = c->getStart();
     antlr4::Token* sp = c->getStop();
+    // A labelled concurrent statement starts at its label, which is an
+    // instance's name: as in SystemVerilog, an object includes its name
+    // (#4627).
+    antlr4::tree::ParseTree* up = c->parent;
+    if (dynamic_cast<VP::Concurrent_statement_with_optional_labelContext*>(up))
+      up = up->parent;
+    if (auto* cs = dynamic_cast<VP::Concurrent_statementContext*>(up);
+        cs != nullptr && cs->label() != nullptr && cs->getStart() != nullptr)
+      st = cs->getStart();
     if (st) {
       o->VpiLineNo(st->getLine());
       o->VpiColumnNo(st->getCharPositionInLine() + 1);
@@ -18097,6 +18110,8 @@ class VhdlUhdmBuilder::Impl {
     // In association order; a positional actual of an unknown unit has an
     // empty formal.
     std::vector<std::pair<std::string, expr*>> conns;
+    // The association element of an actual, where its port is located.
+    std::map<const expr*, Ctx*> connElement;
     // Ports associated piece by piece: assembled once the instance, and
     // with it the port's range, is elaborated.  The definition's view of the
     // instance leaves them out.
@@ -18128,6 +18143,7 @@ class VhdlUhdmBuilder::Impl {
           if (x == nullptr) continue;  // open
           if (!formal.empty()) highConns[formal] = x;
           conns.emplace_back(formal, x);
+          connElement[x] = ae;
           int64_t bl = 0, br = 0;
           if (m_elab && ent && !formal.empty()) {
             VRange d;
@@ -18177,6 +18193,7 @@ class VhdlUhdmBuilder::Impl {
       if (x == nullptr) continue;
       highConns[formal] = x;
       conns.emplace_back(formal, x);
+      connElement[x] = ae;
     }
     // An input of the component left unassociated or open has the default
     // the component declares for it, read where the component is visible.
@@ -18631,7 +18648,12 @@ class VhdlUhdmBuilder::Impl {
     rm->VpiDefName(defName);
     VectorOfport* ports = s.MakePortVec();
     for (const auto& [formal, x] : conns) {
-      port* p = loc(s.MakePort(), ci);
+      // At its association, `a => s`, as a SystemVerilog port is at
+      // `.a(s)`; a default at the instance.
+      auto el = connElement.find(x);
+      port* p =
+          loc(s.MakePort(),
+              el != connElement.end() ? el->second : static_cast<Ctx*>(ci));
       p->VpiName(formal);
       x->VpiParent(p);
       p->High_conn(x);
