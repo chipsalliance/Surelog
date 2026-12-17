@@ -319,7 +319,9 @@ target_link_libraries(<your project name> surelog)
    -nocache              Default allows to create a cache for include files, this option prevents it
    -cache <dir>          Specifies the cache directory, default is slpp_all/cache or slpp_unit/cache
    -nohash               Don't use hash mechanism for cache file path, always treat cache as valid (no timestamp/dependency check)
-   -createcache          Create cache for precompiled packages
+   -createcache          Create cache for precompiled packages (uvm_pkg.sv, ovm_pkg.sv); it is used
+                         only for the very files it was created from (an install rebuilds the UVM
+                         one against <prefix>/share/surelog/1800.2-2020.3.1)
    -filterdirectives     Filters out simple directives like default_nettype in pre-processor's output
    -filterprotected      Filters out protected regions in pre-processor's output
    -filtercomments       Filters out comments in pre-processor's output

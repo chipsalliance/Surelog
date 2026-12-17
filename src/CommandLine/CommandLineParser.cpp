@@ -283,6 +283,8 @@ static const std::initializer_list<std::string_view> helpText = {
     "  -nohash               Treat cache as always valid (no",
     "                        timestamp/dependancy check)",
     "  -createcache          Create cache for precompiled packages",
+    "                        (uvm_pkg.sv, ovm_pkg.sv); it is used only for",
+    "                        the very files it was created from",
     "  -filterdirectives     Filters out simple directives like",
     "                        `default_nettype in pre-processor's output",
     "  -filterprotected      Filters out protected regions in pre-processor's",
