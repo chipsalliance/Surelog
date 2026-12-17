@@ -1007,7 +1007,7 @@ bool Compiler::addVhdlSvBind_() {
         precompiled ? FileSystem::getInstance()->toPlatformAbsPath(
                           m_commandLineParser->getPrecompiledDirId())
                     : std::filesystem::path(),
-        m_commandLineParser->gc());
+        m_commandLineParser->gc(), &m_vhdlTops);
     m_vhdlForcedMirror = mirror;
     dropKeywordRequests(requests);
     if (vhdlSvBindNeedsPreRun_(requests, scan)) {

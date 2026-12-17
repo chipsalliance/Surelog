@@ -16090,4 +16090,154 @@ end package body;
   EXPECT_EQ(dflt["bump.step"], "UINT:2");
 }
 
+TEST(VhdlUhdmBuilder, ConfiguredComponentKeepsItsName) {
+  // `for u0 : my_comp use entity work.inv(rtl);`: vhpiCompNameP names the
+  // COMPONENT, not the entity bound to it (#4591).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity inv is
+  port (a : in bit; y : out bit);
+end entity;
+architecture rtl of inv is begin y <= not a; end architecture;
+entity top is
+  port (a : in bit; y : out bit);
+end entity;
+architecture rtl of top is
+  component my_comp is
+    port (a : in bit; y : out bit);
+  end component;
+  for u0 : my_comp use entity work.inv(rtl);
+begin
+  u0 : my_comp port map (a => a, y => y);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = nullptr;
+  for (const module_inst* m : *d.get()->TopModules())
+    if (m->VpiName() == "work@top") top = m;
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Modules(), nullptr);
+  ASSERT_EQ(top->Modules()->size(), 1u);
+  const module_inst* u0 = top->Modules()->at(0);
+  EXPECT_EQ(u0->VpiDefName(), "work@inv");
+  EXPECT_EQ(u0->VhpiCompNameP(), "my_comp");
+}
+
+TEST(VhdlUhdmBuilder, WaveformUseClauseAndLoopLabels) {
+  // A sequential assignment keeps its waveform when it is more than one
+  // value -- delays, several elements -- and its reject time (#4590); a
+  // use clause is an import_typespec on its unit (#4592); a loop carries
+  // its label, which next / exit name (uhdm2rtlil #2151).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  constant c : bit := '1';
+end package;
+use work.p.all;
+use work.p.c;
+entity wav is
+  port (clk, d : in bit; q, r, t, u : out bit);
+end entity;
+architecture rtl of wav is
+begin
+  process (clk)
+    variable acc : integer;
+  begin
+    if clk = '1' then
+      q <= d after 1 ns;
+      r <= reject 2 ns inertial d after 3 ns;
+      t <= d, not d after 5 ns;
+      u <= d;
+      acc := 0;
+      rows : for i in 0 to 1 loop
+        cols : while acc < 3 loop
+          acc := acc + 1;
+          next rows when d = '1';
+        end loop;
+      end loop;
+      plain : loop exit plain; end loop;
+      loop exit; end loop;
+    end if;
+  end process;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* m = nullptr;
+  for (const module_inst* t : *d.get()->TopModules())
+    if (t->VpiName() == "work@wav") m = t;
+  ASSERT_NE(m, nullptr);
+  struct Walk : public UhdmListener {
+    std::map<std::string, const assignment*> assigns;
+    std::vector<std::string> imports;
+    std::vector<std::string> loops;
+    void enterAssignment(const assignment* a) override {
+      if (const ref_obj* r = any_cast<const ref_obj*>(a->Lhs()))
+        assigns[std::string(r->VpiName())] = a;
+    }
+    void enterImport_typespec(const import_typespec* it) override {
+      const constant* c = any_cast<const constant*>(it->Item());
+      imports.push_back(std::string(it->VpiName()) + ":" +
+                        (c ? std::string(c->VpiValue()) : "-"));
+    }
+    void enterFor_stmt(const for_stmt* f) override {
+      loops.push_back("for:" + std::string(f->VpiName()));
+    }
+    void enterWhile_stmt(const while_stmt* w) override {
+      loops.push_back("while:" + std::string(w->VpiName()));
+    }
+    void enterForever_stmt(const forever_stmt* f) override {
+      loops.push_back("loop:" + std::string(f->VpiName()));
+    }
+  } w;
+  w.listenAny(m);
+
+  std::sort(w.imports.begin(), w.imports.end());
+  w.imports.erase(std::unique(w.imports.begin(), w.imports.end()),
+                  w.imports.end());
+  EXPECT_EQ(w.imports, (std::vector<std::string>{"work.p:STRING:all",
+                                                 "work.p:STRING:c"}));
+  // And through a save / restore of the database.
+  {
+    Serializer r;
+    const std::vector<vpiHandle> restored = r.Restore(d.uhdm());
+    ASSERT_FALSE(restored.empty());
+    const design* rd = UhdmDesignFromVpiHandle(restored[0]);
+    ASSERT_NE(rd, nullptr);
+    ASSERT_NE(rd->TopModules(), nullptr);
+    Walk rw;
+    for (const module_inst* t : *rd->TopModules())
+      if (t->VpiName() == "work@wav") rw.listenAny(t);
+    std::sort(rw.imports.begin(), rw.imports.end());
+    rw.imports.erase(std::unique(rw.imports.begin(), rw.imports.end()),
+                     rw.imports.end());
+    EXPECT_EQ(rw.imports, w.imports);
+  }
+  // (The listener reaches a loop again through its statements' parents.)
+  const std::set<std::string> loops(w.loops.begin(), w.loops.end());
+  EXPECT_EQ(loops, (std::set<std::string>{"for:rows", "while:cols",
+                                          "loop:plain", "loop:"}));
+
+  auto elems = [&](const char* n) -> const VectorOfwaveform_elem* {
+    auto it = w.assigns.find(n);
+    return it == w.assigns.end() ? nullptr : it->second->Waveform_elems();
+  };
+  ASSERT_NE(w.assigns["q"], nullptr);
+  ASSERT_NE(elems("q"), nullptr);
+  ASSERT_EQ(elems("q")->size(), 1u);
+  EXPECT_NE(elems("q")->at(0)->Time(), nullptr);
+  EXPECT_EQ(elems("q")->at(0)->Value(), w.assigns["q"]->Rhs());
+  ASSERT_NE(w.assigns["r"], nullptr);
+  EXPECT_NE(w.assigns["r"]->Reject_time(), nullptr);
+  ASSERT_NE(w.assigns["t"], nullptr);
+  ASSERT_NE(elems("t"), nullptr);
+  ASSERT_EQ(elems("t")->size(), 2u);
+  EXPECT_EQ(elems("t")->at(0)->Time(), nullptr);
+  EXPECT_NE(elems("t")->at(1)->Value(), nullptr);
+  EXPECT_NE(elems("t")->at(1)->Time(), nullptr);
+  // A plain value keeps the plain shape.
+  ASSERT_NE(w.assigns["u"], nullptr);
+  EXPECT_EQ(elems("u"), nullptr);
+  EXPECT_EQ(w.assigns["u"]->Reject_time(), nullptr);
+}
+
 }  // namespace SURELOG
