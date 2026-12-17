@@ -13,7 +13,7 @@ the text, and edit exactly those bytes.
 ## Running it
 
 `surelog-mcp` is built with Surelog (CMake option `SURELOG_BUILD_MCP`, on by
-default; not built with MSVC). It lands next to the `surelog` binary, in
+default; not built on Windows). It lands next to the `surelog` binary, in
 `build/bin`, and it finds the precompiled IEEE library the same way.
 
 It speaks MCP over stdio: JSON-RPC 2.0, one message per line. Surelog's own

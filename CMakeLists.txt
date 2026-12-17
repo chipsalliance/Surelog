@@ -745,7 +745,7 @@ target_link_libraries(surelog-bin PUBLIC surelog)
 # surelog-mcp: a Model Context Protocol server (docs/mcp.md).  No dependency
 # beyond Surelog's own (the vendored nlohmann json).
 option(SURELOG_BUILD_MCP "Build the surelog-mcp server" ON)
-if (SURELOG_BUILD_MCP AND NOT MSVC)
+if (SURELOG_BUILD_MCP AND NOT WIN32)
   add_executable(surelog-mcp
     ${PROJECT_SOURCE_DIR}/src/mcp/surelog_mcp.cpp
     ${PROJECT_SOURCE_DIR}/src/mcp/DesignSession.cpp)
