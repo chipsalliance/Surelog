@@ -6,8 +6,6 @@
 -- overload of `get`; each call of f1 in the block is resolved by its
 -- target type.  Values come from `in` ports, and each check_<n> port is
 -- TRUE for every input.
--- EXPECTED TO FAIL: Surelog rejects the signature on the generic map
--- formal (Surelog #4679).
 entity lcs2016_i03 is
   port ( a : in integer range -1000 to 1000 := 0;
          yi_o : out integer;
