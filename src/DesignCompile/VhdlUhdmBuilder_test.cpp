@@ -17404,6 +17404,8 @@ end architecture;
   ASSERT_NE(div, nullptr);
   EXPECT_EQ(constValue(div->Operands()->at(0)), 1500);
   EXPECT_EQ(constValue(operand("b", 0)), 1000000);
+}
+
 TEST(VhdlUhdmBuilder, ConditionalExpressionAsActual) {
   // A VHDL-2019 conditional expression as the actual of a generic map and
   // of a call (LCS-2016-006) parses, and folds where its conditions are
