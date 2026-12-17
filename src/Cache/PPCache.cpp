@@ -189,7 +189,9 @@ bool PPCache::checkCacheIsValid(PathId cacheFileId,
   }
 
   CommandLineParser* clp = m_pp->getCompileSourceFile()->getCommandLineParser();
-  if (clp->parseOnly() || clp->lowMem()) return true;
+  // A step's own output, preprocessed under the step's defines and include
+  // directories, not the ones of this command line.
+  if (clp->parseOnly() || clp->readsStepCaches()) return true;
 
   const ::capnp::List<::capnp::Text, ::capnp::Kind::BLOB>::Reader&
       sourceSymbols = root.getSymbols();
@@ -318,7 +320,7 @@ bool PPCache::checkCacheIsValid(PathId cacheFileId) const {
   if (m_pp->isMacroBody()) return false;
 
   CommandLineParser* clp = m_pp->getCompileSourceFile()->getCommandLineParser();
-  if (clp->parseOnly() || clp->lowMem()) return true;
+  if (clp->parseOnly() || clp->readsStepCaches()) return true;
   if (m_pp->isMacroBody()) return false;
 
   FileSystem* const fileSystem = FileSystem::getInstance();
@@ -761,7 +763,7 @@ bool PPCache::restore(bool errorsOnly) {
     // -createcache rebuilds the precompiled package: never read it back.
     if (!clp->precompiledCacheAllowed() || clp->createCache()) return false;
   } else {
-    if (!clp->cacheAllowed()) return false;
+    if (!clp->cacheAllowed() && !clp->readsStepCaches()) return false;
   }
 
   PathId cacheFileId = getCacheFileId(BadPathId);

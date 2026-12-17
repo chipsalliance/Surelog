@@ -366,7 +366,7 @@ bool ParseCache::restore() {
             m_parse->getCompileSourceFile()->getSymbolTable()))))
       return false;
   } else {
-    if (!clp->cacheAllowed()) return false;
+    if (!clp->cacheAllowed() && !clp->readsStepCaches()) return false;
   }
 
   PathId cacheFileId = getCacheFileId(BadPathId);

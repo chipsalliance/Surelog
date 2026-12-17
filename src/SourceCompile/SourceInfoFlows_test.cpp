@@ -351,25 +351,6 @@ std::set<std::string> where(const UHDM::design* d, const fs::path& dir,
   return out;
 }
 
-// `text` without the include records (#4613): the lines of every
-// |vpiIncludeFileInfo: block.
-std::string withoutIncludeInfo(const std::string& text) {
-  std::string out;
-  bool in = false;
-  for (const std::string& l : lines(text)) {
-    if (l == "|vpiIncludeFileInfo:") {
-      in = true;
-      continue;
-    }
-    if (in && (l.rfind("\\_include_file_info", 0) == 0 || l.rfind(" ", 0) == 0))
-      continue;
-    in = false;
-    out += l;
-    out += '\n';
-  }
-  return out;
-}
-
 size_t count(const std::string& text, std::string_view what) {
   size_t n = 0;
   for (size_t p = 0; (p = text.find(what, p)) != std::string::npos;
@@ -510,12 +491,9 @@ TEST_F(SourceInfoFlows, SvSeparateCompilation) {
     ASSERT_EQ(c.run(std::string("-sepcomp -nobuiltin ") + f), 0) << c.log();
   ASSERT_EQ(c.run("-link -elabuhdm -nobuiltin"), 0) << c.log();
   RESTORED(c);
-  // #4613: -link loses the include records.  Once fixed:
-  //   EXPECT_TRUE(sameText(c.dump(), a.dump()));
-  EXPECT_EQ(count(c.dump(), "|vpiIncludeFileInfo:"), 0u)
-      << "#4613 fixed: compare the whole dump";
-  EXPECT_TRUE(
-      sameText(withoutIncludeInfo(c.dump()), withoutIncludeInfo(a.dump())));
+  // The include records included (#4613).
+  EXPECT_TRUE(sameText(c.dump(), a.dump()));
+  EXPECT_EQ(count(c.dump(), "|vpiIncludedFile:<DIR>/defs.svh"), 2u);
   checkPositions(c.design(), c.dir());
 }
 
@@ -526,12 +504,9 @@ TEST_F(SourceInfoFlows, SvLowMem) {
   Flow c("lowmem", kSv);
   singleShot(c, kSvFiles, "-lowmem");
   RESTORED(c);
-  // #4613: -lowmem loses the include records.  Once fixed:
-  //   EXPECT_TRUE(sameText(c.dump(), a.dump()));
-  EXPECT_EQ(count(c.dump(), "|vpiIncludeFileInfo:"), 0u)
-      << "#4613 fixed: compare the whole dump";
-  EXPECT_TRUE(
-      sameText(withoutIncludeInfo(c.dump()), withoutIncludeInfo(a.dump())));
+  // The include records included (#4613).
+  EXPECT_TRUE(sameText(c.dump(), a.dump()));
+  EXPECT_EQ(count(c.dump(), "|vpiIncludedFile:<DIR>/defs.svh"), 2u);
 }
 
 TEST_F(SourceInfoFlows, SvParallelAndFileUnit) {
@@ -589,10 +564,11 @@ TEST_F(SourceInfoFlows, SvSeparateCompilationSourceView) {
   EXPECT_TRUE(noFile(l.view())) << "#4615 fixed: compare the views";
 }
 
-// #4614: without the cache (-nocache, or -sourceview which implies it) the
-// link step does not preprocess, and positions after a preprocessor
-// directive are garbage (or it crashes).  Undefined behaviour: disabled.
-TEST_F(SourceInfoFlows, DISABLED_SvLinkWithoutCache) {
+// -nocache (and -sourceview, which implies it) on the link step: the link
+// still reads its steps' caches.  It used to delete them and parse the
+// steps' preprocessed text with no line records: positions after a
+// preprocessor directive were garbage, or it crashed (#4614).
+TEST_F(SourceInfoFlows, SvLinkWithoutCache) {
   const std::vector<File> files = {{"top.sv",
                                     "module top (input logic clk,\n"
                                     "            input logic [7:0] a,\n"
@@ -612,8 +588,17 @@ TEST_F(SourceInfoFlows, DISABLED_SvLinkWithoutCache) {
   ASSERT_EQ(c.run("-sepcomp top.sv"), 0) << c.log();
   ASSERT_EQ(c.run("-link -nocache"), 0) << c.log();
   RESTORED(c);
+  // Not checkPositions: the single-shot design has #4642 (the u_leaf #(.N(8))
+  // value at 7:0), OverriddenParameterValue.
   EXPECT_TRUE(sameText(c.dump(), a.dump()));
-  checkPositions(c.design(), c.dir());
+  // Again, now that a -nocache link has run in this directory, and with
+  // -sourceview.
+  for (const char* link : {"-link -nocache", "-link -sourceview"}) {
+    SCOPED_TRACE(link);
+    ASSERT_EQ(c.run(link), 0) << c.log();
+    RESTORED(c);
+    EXPECT_TRUE(sameText(c.dump(), a.dump()));
+  }
   // And the crash.
   Flow s("include", {{"inc.svh",
                       "`ifndef DEFS_SVH\n`define DEFS_SVH\n`define WIDTH 8\n"
@@ -625,6 +610,41 @@ TEST_F(SourceInfoFlows, DISABLED_SvLinkWithoutCache) {
   ASSERT_EQ(s.run("-init"), 0);
   ASSERT_EQ(s.run("-sepcomp t.sv"), 0) << s.log();
   EXPECT_EQ(s.run("-link -nocache"), 0) << s.log();
+}
+
+// #4642: the elaborated value of an overridden parameter is located at the
+// module's default value, or at column 0 when the module is undefined, not at
+// the override (u.sv:2:14-2:15).  The same in every flow.
+TEST_F(SourceInfoFlows, OverriddenParameterValue) {
+  const File top = {"u.sv",
+                    "module top (input logic a, output logic y);\n"
+                    "  Leaf #(.N(8)) u (.D(a), .Q(y));\n"
+                    "endmodule\n"};
+  const File leaf = {"leaf.sv",
+                     "module Leaf #(parameter int N = 1) (input logic D, "
+                     "output logic Q);\n  assign Q = D;\nendmodule\n"};
+  const auto values = [](const Flow& f) {
+    std::set<std::string> out;
+    for (const Located& l : located(f.design()))
+      if (const auto* c = dynamic_cast<const UHDM::constant*>(l.object);
+          c != nullptr && c->VpiDecompile() == "8")
+        out.insert(fs::path(l.file).filename().string() + ":" +
+                   std::to_string(l.line) + ":" + std::to_string(l.column) +
+                   "-" + std::to_string(l.endLine) + ":" +
+                   std::to_string(l.endColumn));
+    return out;
+  };
+  Flow d("defined", {top, leaf});
+  ASSERT_EQ(d.run("-parse -nocache -nobuiltin u.sv leaf.sv"), 0) << d.log();
+  RESTORED(d);
+  // Once fixed: {"u.sv:2:14-2:15"}.
+  EXPECT_EQ(values(d), std::set<std::string>({"leaf.sv:1:33-1:34"}))
+      << "#4642 fixed: expect u.sv:2:14-2:15";
+  Flow u("undefined", {top});
+  ASSERT_EQ(u.run("-parse -nocache -nobuiltin u.sv"), 0) << u.log();
+  RESTORED(u);
+  EXPECT_EQ(values(u), std::set<std::string>({"u.sv:2:0-2:0"}))
+      << "#4642 fixed: expect u.sv:2:14-2:15";
 }
 
 // #4620: a precompiled package is picked by file NAME, and its objects then
@@ -1111,9 +1131,8 @@ TEST_F(SourceInfoFlows, MixedSvTopVhdlLibrary) {
   RESTORED(c);
   EXPECT_TRUE(sameText(c.dump(), a.dump()));
   checkMixedSvTop(c.design(), c.dir());
-  // The linked view is not checked here: -link -sourceview implies -nocache,
-  // which corrupts the SV side of this link (#4614), and records no SV file
-  // (#4615, SvSeparateCompilationSourceView).
+  // The linked view is not checked here: -link -sourceview records no SV
+  // file (#4615, SvSeparateCompilationSourceView).
 }
 
 const std::vector<File> kMixedVhdlTop = {
