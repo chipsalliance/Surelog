@@ -1094,8 +1094,8 @@ bool CompileModule::collectUdpObjects_() {
 
 void CompileModule::addInstantiation_(const FileContent* fC, NodeId id) {
   std::pair<std::vector<UHDM::module_array*>, std::vector<UHDM::ref_module*>>
-      result = m_helper.compileInstantiation(m_module, fC, m_compileDesign,
-                                             id, m_instance);
+      result = m_helper.compileInstantiation(m_module, fC, m_compileDesign, id,
+                                             m_instance);
   if (!result.first.empty()) {
     auto subModuleArrays = m_module->getModuleArrays();
     if (subModuleArrays == nullptr) {
