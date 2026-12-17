@@ -7,9 +7,6 @@
 -- subtype declaration.  ('designated_subtype of an access type is not
 -- synthesizable and is dropped.)  Values come from `in` ports, and each
 -- check_<n> port is TRUE for every input.
--- EXPECTED TO FAIL: check_2 is not proven: v2'index(1) folds to the type's
--- index subtype -1000 to 1000 (Surelog #4675), and small_map'index'low is
--- not folded (Surelog #4676).
 entity lcs2016_18 is
   port ( a : in integer range -1000 to 1000 := 0;
          b : in boolean := false;

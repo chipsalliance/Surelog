@@ -2486,6 +2486,13 @@ class VhdlUhdmBuilder::Impl {
     return nullptr;
   }
 
+  // The number of indices of the array type `at`: its ranges, or the index
+  // subtypes of an unconstrained one (a formal `set : recs_t`).
+  static size_t arrayDims(const array_typespec* at) {
+    if (at->Ranges() && !at->Ranges()->empty()) return at->Ranges()->size();
+    return at->Index_typespecs() ? at->Index_typespecs()->size() : 0;
+  }
+
   static bool rangeBounds(const typespec* ts, int64_t& l, int64_t& r) {
     const VectorOfrange* rs = rangesOf(ts);
     if (rs == nullptr || rs->empty()) return false;
@@ -2705,7 +2712,23 @@ class VhdlUhdmBuilder::Impl {
         elem = ft->Elem_typespec();
       return elem ? const_cast<typespec*>(elem->Actual_typespec()) : nullptr;
     }
-    if (attr == "index") return indexSubtype(ts, dim);
+    if (attr == "index") {
+      typespec* it = indexSubtype(ts, dim);
+      // v'index(n) of an OBJECT: the index range of that object, a
+      // subtype of the type's index subtype (LRM 16.2.2).
+      const VectorOfrange* rs = object ? rangesOf(ts) : nullptr;
+      int64_t l = 0, r = 0;
+      if (it && rs && rs->size() >= static_cast<size_t>(dim) &&
+          any_cast<const int_typespec*>(it)) {
+        const range* rg = rs->at(dim - 1);
+        if (constValue(rg->Left_expr(), l) && constValue(rg->Right_expr(), r))
+          return constrain(
+              it,
+              {makeRange(intConst(l, n), intConst(r, n), n, rg->VhpiIsUpP())},
+              n);
+      }
+      return it;
+    }
     if (attr == "subtype") {
       const VectorOfrange* rs = rangesOf(ts);
       const logic_typespec* lt = any_cast<const logic_typespec*>(ts);
@@ -4857,6 +4880,11 @@ class VhdlUhdmBuilder::Impl {
       } else if (ts && ts->VpiName() == "positive") {
         l = 1;
         r = INT64_MAX;
+      } else if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts);
+                 bt && !bt->VpiVector()) {
+        // bit, boolean: the positions 0 to 1.
+        l = 0;
+        r = 1;
       } else {
         return false;
       }
@@ -4884,12 +4912,42 @@ class VhdlUhdmBuilder::Impl {
     return true;
   }
 
+  // The subtype a name that is an attribute denotes: X'index, X'index(d),
+  // X'subtype, X'element.  Null for any other name.
+  typespec* subtypeAttribute(VP::NameContext* p, VScope& sc) {
+    if (p == nullptr) return nullptr;
+    int64_t dim = 1;
+    VP::NameContext* m = p;
+    if (p->association_list() && p->name() &&
+        p->name()->name_attribute_part()) {
+      // X'index(d)
+      std::vector<VP::Association_elementContext*> els =
+          p->association_list()->association_element();
+      if (els.size() != 1 || els[0]->formal_part() ||
+          !evalActualPart(els[0]->actual_part(), sc, dim))
+        return nullptr;
+      m = p->name();
+    }
+    if (m->name_attribute_part() == nullptr) return nullptr;
+    return attributeType(m, sc, dim);
+  }
+
   bool evalName(VP::NameContext* n, VScope& sc, int64_t& v) {
     std::vector<VP::NameContext*> chain;
     nameChain(n, chain);
     if (chain[0]->name_literal() == nullptr ||
         chain[0]->name_literal()->identifier() == nullptr)
       return false;
+    // T'index'low, A'index(2)'high: an attribute of the subtype an
+    // attribute denotes (VHDL-2019 LCS-2016-018).
+    if (chain.size() >= 3 && chain.back()->name_attribute_part() &&
+        chain.back()->name())
+      if (typespec* ats = subtypeAttribute(chain.back()->name(), sc))
+        if (foldAttribute(idOf(chain.back()
+                                   ->name_attribute_part()
+                                   ->attribute_designator()),
+                          ats, v))
+          return true;
     std::string id;
     const std::vector<Sym>* syms = nullptr;
     size_t i = resolveBase(chain, sc, id, syms);
@@ -6225,8 +6283,15 @@ class VhdlUhdmBuilder::Impl {
     std::string id;
     const std::vector<Sym>* syms = nullptr;
     if (resolveBase(chain, sc, id, syms) != chain.size() || syms == nullptr ||
-        syms->empty())
-      return false;
+        syms->empty()) {
+      // A predefined scalar type that no scope declares
+      // (range_direction'range).
+      Val p;
+      const typespec* bts =
+          (chain.size() == 1 && dim == 1) ? builtinType(id) : nullptr;
+      return bts && any_cast<const enum_typespec*>(bts) &&
+             protoOfType(nullptr, bts, p) && valScalarRange(p, d);
+    }
     const Sym& sy = syms->front();
     if ((sy.kind != Sym::Object && sy.kind != Sym::Type) || sy.val)
       return false;
@@ -9995,8 +10060,75 @@ class VhdlUhdmBuilder::Impl {
     if (n == nullptr) return nullptr;
     std::vector<VP::NameContext*> chain;
     nameChain(n, chain);
+    // T'index'low, A'index(2)'high: an attribute of the subtype an
+    // attribute denotes, folded (VHDL-2019 LCS-2016-018).
+    if (chain.size() >= 3 && chain.back()->name_attribute_part() &&
+        chain.back()->name())
+      if (typespec* ats = subtypeAttribute(chain.back()->name(), sc))
+        if (int64_t v; foldAttribute(idOf(chain.back()
+                                              ->name_attribute_part()
+                                              ->attribute_designator()),
+                                     ats, v))
+          return intConst(v, n);
+    // X'range'value, X'range(d)'value of a static range: the range record
+    // (left => l, right => r, direction => ascending | descending)
+    // (VHDL-2019 LCS-2016-099).
+    if (chain.size() >= 3 && chain.back()->name_attribute_part() &&
+        idOf(chain.back()->name_attribute_part()->attribute_designator()) ==
+            "value")
+      if (expr* x = rangeRecordValue(n, sc)) return x;
     const std::vector<VScope*> scopes(chain.size(), &sc);
     return buildChain(chain, scopes, n);
+  }
+
+  // The aggregate of the range record `n` (X'range'value) denotes, typed by
+  // X'range'record; null when it is not static here.
+  expr* rangeRecordValue(VP::NameContext* n, VScope& sc) {
+    typespec* rec = rangeRecordType(n, sc);
+    Val v;
+    VRange d;
+    if (rec == nullptr || !valName(n, sc, nullptr, v) || !valRecordRange(v, d))
+      return nullptr;
+    const Sym* dir = builtinEnumLit(d.down ? "descending" : "ascending");
+    if (dir == nullptr) return nullptr;
+    // The bounds: integers, or the literals of an enumeration type.
+    const struct_typespec* st = any_cast<const struct_typespec*>(rec);
+    const typespec* scalar = (st && st->Members() && !st->Members()->empty())
+                                 ? typeOf(st->Members()->front()->Typespec())
+                                 : nullptr;
+    const enum_typespec* et = any_cast<const enum_typespec*>(scalar);
+    auto bound = [&](int64_t pos) -> expr* {
+      if (et == nullptr) return intConst(pos, n);
+      if (et->Enum_consts() == nullptr || pos < 0 ||
+          pos >= static_cast<int64_t>(et->Enum_consts()->size()))
+        return nullptr;
+      const std::string lit(et->Enum_consts()->at(pos)->VpiName());
+      const Sym* sy = sc.find(lower(lit));
+      if (sy == nullptr || sy->kind != Sym::EnumLit)
+        sy = builtinEnumLit(lower(lit));
+      return sy ? enumRef(lit, *sy, n, sc) : nullptr;
+    };
+    expr* left = bound(d.l);
+    expr* right = bound(d.r);
+    if (left == nullptr || right == nullptr) return nullptr;
+    operation* op = makeOp(vpiAssignmentPatternOp, n);
+    op->Typespec(refTs(rec, op));
+    auto element = [&](const char* name, expr* value) {
+      tagged_pattern* tp = loc(s.MakeTagged_pattern(), n);
+      value->VpiParent(tp);
+      tp->Pattern(value);
+      tp->VpiName(name);
+      string_typespec* st = loc(s.MakeString_typespec(), n);
+      st->VpiParent(tp);
+      st->VpiName(name);
+      tp->Typespec(refTs(st, tp));
+      addOperand(op, tp);
+    };
+    element("left", left);
+    element("right", right);
+    element("direction",
+            enumRef(d.down ? "descending" : "ascending", *dir, n, sc));
+    return op;
   }
 
   // What an index of an alias becomes as an index of the object it names.
@@ -10584,8 +10716,7 @@ class VhdlUhdmBuilder::Impl {
         }
         if (i == mapAt && map && idx.size() == 1) idx[0] = (*map)(idx[0]);
         if (const array_typespec* at = any_cast<const array_typespec*>(hadTs))
-          if (at->Elem_typespec() && at->Ranges() &&
-              at->Ranges()->size() == idx.size())
+          if (at->Elem_typespec() && arrayDims(at) == idx.size())
             selTs = at->Elem_typespec()->Actual_typespec();
         if (idx.size() == 1 && !indexed) {
           bit_select* bs = loc(s.MakeBit_select(), part);
@@ -10836,8 +10967,7 @@ class VhdlUhdmBuilder::Impl {
         if (i == mapAt && map && idx.size() == 1 && idx[0])
           idx[0] = (*map)(idx[0]);
         if (const array_typespec* at = any_cast<const array_typespec*>(hadTs))
-          if (at->Elem_typespec() && at->Ranges() &&
-              at->Ranges()->size() == idx.size())
+          if (at->Elem_typespec() && arrayDims(at) == idx.size())
             selTs = at->Elem_typespec()->Actual_typespec();
         hier_path* fhp = any_cast<hier_path*>(cur);
         // What the path selects last: a record element, or an index or a
@@ -14335,31 +14465,39 @@ class VhdlUhdmBuilder::Impl {
     if (auto rs = st->return_statement()) {
       return_stmt* r = loc(s.MakeReturn_stmt(), rs);
       if (auto ce = rs->conditional_or_unaffected_expression()) {
-        if (ce->condition().size() >= ce->expression_or_unaffected().size()) {
-          // return a when c [else b when d];  (VHDL-2019) the function
-          // returns the value of the first condition that holds, and goes on
-          // when none does: if c then return a; elsif d then return b; end if.
-          bool values = true;
-          for (VP::Expression_or_unaffectedContext* eu :
-               ce->expression_or_unaffected())
-            values = values && eu->expression() != nullptr;
-          if (!values) {
-            unsupported(rs, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
-            return r;
-          }
+        bool unaffected = false;
+        for (VP::Expression_or_unaffectedContext* eu :
+             ce->expression_or_unaffected())
+          unaffected = unaffected || eu->expression() == nullptr;
+        if (unaffected ||
+            ce->condition().size() >= ce->expression_or_unaffected().size()) {
+          // return a when c [else b when d] [else unaffected];  (VHDL-2019)
+          // the function returns the value of the first condition that
+          // holds, and goes on when none does, or when the alternative
+          // taken is `unaffected`: if c then return a; elsif d then return
+          // b; end if.  An unaffected alternative is a null statement; a
+          // last value without a condition, the else.
           std::vector<expr*> conds;
           std::vector<any*> bodies;
-          for (size_t k = 0; k < ce->condition().size(); k++) {
-            conds.push_back(buildExpr(ce->condition(k)->expression(), sc));
-            return_stmt* rk = k == 0 ? r : loc(s.MakeReturn_stmt(), rs);
-            expr* value =
-                buildExprAs(ce->expression_or_unaffected(k)->expression(),
-                            m_returnFamily, sc);
+          bool first = true;
+          auto returnOf = [&](VP::Expression_or_unaffectedContext* eu) -> any* {
+            if (eu->expression() == nullptr) return loc(s.MakeNull_stmt(), eu);
+            return_stmt* rk = first ? r : loc(s.MakeReturn_stmt(), rs);
+            first = false;
+            expr* value = buildExprAs(eu->expression(), m_returnFamily, sc);
             value->VpiParent(rk);
             rk->VpiCondition(value);
-            bodies.push_back(rk);
+            return rk;
+          };
+          for (size_t k = 0; k < ce->condition().size(); k++) {
+            conds.push_back(buildExpr(ce->condition(k)->expression(), sc));
+            bodies.push_back(returnOf(ce->expression_or_unaffected(k)));
           }
-          return ifChain(conds, bodies, nullptr, rs);
+          any* els = nullptr;
+          if (ce->expression_or_unaffected().size() > ce->condition().size() &&
+              ce->expression_or_unaffected().back()->expression())
+            els = returnOf(ce->expression_or_unaffected().back());
+          return ifChain(conds, bodies, els, rs);
         }
         expr* result =
             buildExprAs(ce->expression_or_unaffected().back()->expression(),

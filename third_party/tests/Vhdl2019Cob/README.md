@@ -46,7 +46,7 @@ gate. Its checks are not proven on a synthesis reader's netlist
 | `ghdl/issue3172` | read_uhdm: an unconstrained record element of a port |
 | `ghdl/view01_top` | read_uhdm: array-view element writes are not rebased on the index range |
 | `nvc/reflect6` | Surelog #4636 (`'reflect` of a type is dropped under `-synth`) |
-| `nvc/range4` | Surelog #4637 (`T'range'value` is not folded) |
+| `nvc/range4` | read_uhdm: a field of an element of a record-array function formal (uhdm2rtlil #2228) |
 | `nvc/issue1274` | read_uhdm: a function building a local nested array (uhdm2rtlil #2205); a signal initialised from a slice of a constant (uhdm2rtlil #2193) |
 | `nvc/issue1393` | read_uhdm: an empty record's signals become 1-bit wires |
 | `nvc/cond5`, `nvc/view6`, `nvc/issue1460` | read_uhdm: aggregate elements from a narrow integer-range value are not extended to the element width |
@@ -68,11 +68,10 @@ gate. Its checks are not proven on a synthesis reader's netlist
 | `ghdl/issue3223` | read_uhdm: an unconstrained array view port measures one element (uhdm2rtlil #2212) |
 | `ghdl/issue3271` | read_uhdm: a `'Z'` driven onto a std_logic port is connected as a constant (uhdm2rtlil #2211) |
 | `ghdl/issue3464` | read_uhdm: a case over a bit select of a procedure parameter (uhdm2rtlil #2225) |
-| `nvc/condexpr` | Surelog #4674 (`return e when c else unaffected` becomes a two-operand conditional); read_uhdm: a procedure's second conditional return is not taken (uhdm2rtlil #2220) |
-| `nvc/gtype1` | Surelog #4676 (`A'index'low` of a generic array type is not folded) |
+| `nvc/condexpr` | read_uhdm: a procedure's second conditional return is not taken (uhdm2rtlil #2220) |
+| `nvc/gtype1` | read_uhdm: function-local arrays sized and initialised from the function's parameters (uhdm2rtlil #2226) |
 | `nvc/issue1017`, `nvc/issue1201` | read_uhdm: an ascending array port reads its actual reversed (a top-level port, an association in pieces; uhdm2rtlil #2221) |
 | `nvc/lcs2016_07` | read_uhdm: a sequential-block variable that hides a process variable (uhdm2rtlil #2216), and its initial value on each entry (uhdm2rtlil #2217) |
-| `nvc/lcs2016_18` | Surelog #4675 (`v'index(1)` of an object folds to the type's index subtype), #4676 (`T'index'low` is not folded) |
 | `nvc/lcs2016_19` | read_uhdm: a bit_vector signal's initial value (uhdm2rtlil #2218); an integer_vector element compared with a narrow port (uhdm2rtlil #2219); #2191 |
 | `nvc/lcs2016_72b` | read_uhdm: a function returning a local integer_vector (uhdm2rtlil #2205); `'length` of an unconstrained formal (uhdm2rtlil #2196) |
 | `ghdl/issue3203` | read_uhdm: an unconstrained array view port measures one element (uhdm2rtlil #2212) |

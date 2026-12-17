@@ -11433,8 +11433,18 @@ end architecture;
   const net* c1 = findNamed<net>(top->Nets(), "c1");
   ASSERT_NE(c1, nullptr);
   ASSERT_NE(c1->Typespec(), nullptr);
-  EXPECT_NE(any_cast<const int_typespec*>(c1->Typespec()->Actual_typespec()),
-            nullptr);
+  // v2'index(1) of the object v2 is its index range, integer range 1 to 3
+  // (#4675): a signal of it is the 2-bit vector of that subtype (#4406).
+  const logic_typespec* lt =
+      any_cast<const logic_typespec*>(c1->Typespec()->Actual_typespec());
+  ASSERT_NE(lt, nullptr);
+  ASSERT_NE(lt->Typedef_alias(), nullptr);
+  const int_typespec* it =
+      any_cast<const int_typespec*>(lt->Typedef_alias()->Actual_typespec());
+  ASSERT_NE(it, nullptr);
+  ASSERT_NE(it->Ranges(), nullptr);
+  EXPECT_EQ(constValue(it->Ranges()->at(0)->Left_expr()), 1);
+  EXPECT_EQ(constValue(it->Ranges()->at(0)->Right_expr()), 3);
   const net* c2 = findNamed<net>(top->Nets(), "c2");
   ASSERT_NE(c2, nullptr);
   ASSERT_NE(c2->Typespec(), nullptr);
@@ -17585,6 +17595,164 @@ end architecture;
               nullptr)
         << ga->VpiName();
   }
+}
+
+TEST(VhdlUhdmBuilder, ConditionalReturnUnaffected) {
+  // `return e when c else unaffected;` (VHDL-2019) returns e when c holds
+  // and goes on otherwise: an if statement around the return, never a
+  // condition operation of two operands (#4674).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is
+  port ( x : in integer; f_o : out integer );
+end entity;
+architecture a of t is
+  function foo (x : integer) return integer is
+  begin
+    return 2 when x > 1 else unaffected;
+    return unaffected when x = 0 else 4 when x > 0 else unaffected;
+    return 5 when x < -3 else 7;
+  end function;
+begin
+  f_o <= foo(x);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* t =
+      findNamed<module_inst>(d.get()->TopModules(), "work@t");
+  ASSERT_NE(t, nullptr);
+  ASSERT_NE(t->Task_funcs(), nullptr);
+  const function* foo = findNamed<function>(t->Task_funcs(), "foo");
+  ASSERT_NE(foo, nullptr);
+  const begin* b = any_cast<const begin*>(foo->Stmt());
+  ASSERT_NE(b, nullptr);
+  ASSERT_NE(b->Stmts(), nullptr);
+  ASSERT_EQ(b->Stmts()->size(), 3u);
+  // if x > 1 then return 2; end if;
+  const if_stmt* i1 = any_cast<const if_stmt*>(b->Stmts()->at(0));
+  ASSERT_NE(i1, nullptr);
+  const return_stmt* r1 = any_cast<const return_stmt*>(i1->VpiStmt());
+  ASSERT_NE(r1, nullptr);
+  EXPECT_EQ(constValue(r1->VpiCondition()), 2);
+  // if x = 0 then null; elsif x > 0 then return 4; end if;
+  const if_else* i2 = any_cast<const if_else*>(b->Stmts()->at(1));
+  ASSERT_NE(i2, nullptr);
+  EXPECT_NE(any_cast<const null_stmt*>(i2->VpiStmt()), nullptr);
+  const if_stmt* i3 = any_cast<const if_stmt*>(i2->VpiElseStmt());
+  ASSERT_NE(i3, nullptr);
+  const return_stmt* r3 = any_cast<const return_stmt*>(i3->VpiStmt());
+  ASSERT_NE(r3, nullptr);
+  EXPECT_EQ(constValue(r3->VpiCondition()), 4);
+  // return (x < -3) ? 5 : 7;
+  const return_stmt* r4 = any_cast<const return_stmt*>(b->Stmts()->at(2));
+  ASSERT_NE(r4, nullptr);
+  const operation* op = any_cast<const operation*>(r4->VpiCondition());
+  ASSERT_NE(op, nullptr);
+  EXPECT_EQ(op->VpiOpType(), vpiConditionOp);
+  ASSERT_NE(op->Operands(), nullptr);
+  EXPECT_EQ(op->Operands()->size(), 3u);
+}
+
+TEST(VhdlUhdmBuilder, IndexAttributeSubtypes) {
+  // v'index(n) of an OBJECT is its index range, not the type's index
+  // subtype (#4675); an attribute of an 'index subtype, T'index'low and
+  // T'index(2)'high, is folded (#4676) (VHDL-2019 LCS-2016-018).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is
+  port ( lo, hi, tlo, thi : out integer; tb : out boolean );
+end entity;
+architecture a of t is
+  subtype small is integer range -1000 to 1000;
+  type small_map is array (small range <>, boolean range <>) of bit;
+  signal v2 : small_map(1 to 3, false to true);
+  subtype s1 is v2'index(1);
+begin
+  lo <= s1'low;
+  hi <= s1'high;
+  tlo <= small_map'index'low;
+  thi <= small_map'index(1)'high;
+  tb <= small_map'index(2)'high;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* t =
+      findNamed<module_inst>(d.get()->TopModules(), "work@t");
+  ASSERT_NE(t, nullptr);
+  EXPECT_EQ(constValue(contRhs(t, "lo")), 1);
+  EXPECT_EQ(constValue(contRhs(t, "hi")), 3);
+  EXPECT_EQ(constValue(contRhs(t, "tlo")), -1000);
+  EXPECT_EQ(constValue(contRhs(t, "thi")), 1000);
+  EXPECT_EQ(constValue(contRhs(t, "tb")), 1);
+}
+
+TEST(VhdlUhdmBuilder, RangeValueOfStaticRange) {
+  // T'range'value of a static range is the range record constant (left,
+  // right, direction), for an integer and an enumeration type (VHDL-2019)
+  // (#4637); and an element field of a record-array formal is bound to
+  // its member.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is
+  port ( x : in integer; ok : out boolean );
+end entity;
+architecture a of t is
+  subtype b is integer range 100 downto 3;
+  type ranges_t is array (natural range <>) of integer'range'record;
+  constant bv : integer'range'record := b'range'value;
+  constant dv : range_direction'range'record := range_direction'range'value;
+  constant set : ranges_t := (0 => b'range'value);
+  function inside (x : integer; s : ranges_t) return boolean is
+  begin
+    return x <= s(0).left;
+  end function;
+begin
+  ok <= inside(x, set);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* t =
+      findNamed<module_inst>(d.get()->TopModules(), "work@t");
+  ASSERT_NE(t, nullptr);
+  ASSERT_NE(t->Param_assigns(), nullptr);
+  auto fields = [&](std::string_view name) {
+    std::map<std::string, std::string> out;
+    const param_assign* pa = findNamedLhs(t->Param_assigns(), name);
+    const operation* op = pa ? any_cast<const operation*>(pa->Rhs()) : nullptr;
+    if (op == nullptr || op->Operands() == nullptr) return out;
+    EXPECT_NE(op->Typespec(), nullptr) << name;
+    for (const any* o : *op->Operands()) {
+      const tagged_pattern* tp = any_cast<const tagged_pattern*>(o);
+      if (tp == nullptr) continue;
+      const any* v = tp->Pattern();
+      out[std::string(tp->VpiName())] =
+          any_cast<const constant*>(v) ? std::to_string(constValue(v))
+                                       : std::string(v ? v->VpiName() : "?");
+    }
+    return out;
+  };
+  EXPECT_EQ(fields("bv"),
+            (std::map<std::string, std::string>{
+                {"left", "100"}, {"right", "3"}, {"direction", "descending"}}));
+  EXPECT_EQ(fields("dv"),
+            (std::map<std::string, std::string>{{"left", "ascending"},
+                                                {"right", "descending"},
+                                                {"direction", "ascending"}}));
+  ASSERT_NE(t->Task_funcs(), nullptr);
+  const function* f = findNamed<function>(t->Task_funcs(), "inside");
+  ASSERT_NE(f, nullptr);
+  const begin* blk = any_cast<const begin*>(f->Stmt());
+  const return_stmt* r =
+      blk && blk->Stmts() ? any_cast<const return_stmt*>(blk->Stmts()->back())
+                          : any_cast<const return_stmt*>(f->Stmt());
+  ASSERT_NE(r, nullptr);
+  const operation* le = any_cast<const operation*>(r->VpiCondition());
+  ASSERT_NE(le, nullptr);
+  const hier_path* hp = any_cast<const hier_path*>(le->Operands()->at(1));
+  ASSERT_NE(hp, nullptr);
+  const ref_obj* field = any_cast<const ref_obj*>(hp->Path_elems()->back());
+  ASSERT_NE(field, nullptr);
+  EXPECT_NE(any_cast<const typespec_member*>(field->Actual_group()), nullptr);
 }
 
 }  // namespace SURELOG

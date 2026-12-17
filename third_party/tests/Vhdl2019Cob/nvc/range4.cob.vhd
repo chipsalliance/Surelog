@@ -7,8 +7,9 @@
 -- from an `in` port (the upstream tested 100), and each upstream
 -- assertion is a check_<n> port, TRUE for every input.  The procedures
 -- that took the range of a parameter-dependent subtype are dropped.
--- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist:
--- T'range'value is not folded (#4637).
+-- EXPECTED TO FAIL: check_1 and check_2 are not proven on read_uhdm's
+-- netlist: set(idx).left of the record-array formal of in_range is not
+-- resolved (uhdm2rtlil #2228).
 package p1 is
     type a is range -10 to 0 ;
 end package;
