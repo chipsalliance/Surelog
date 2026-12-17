@@ -5,8 +5,6 @@
 -- Oracle: golden.vhd, the SystemVerilog package and module written in
 -- VHDL (the struct as a record), run under nvc (--std=2019) with every
 -- check TRUE.
--- EXPECTED TO FAIL: Surelog reports UH0705 on `signal req : req_t`, a
--- VHDL object typed by a SystemVerilog package typedef (#4629).
 library ieee;
 use ieee.std_logic_1164.all;
 use work.bus_pkg.all;

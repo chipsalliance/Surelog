@@ -5,8 +5,9 @@
 -- integer_vector -- takes its constraint from its initial value.  The
 -- element the test wrote is driven from an `in` port, and each upstream
 -- assertion is a check_<n> port that is TRUE for every input value.
--- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist,
--- because of Surelog #4624 (no inferred constraint for the record's element).
+-- EXPECTED TO FAIL: check_2 to check_4 are not proven on read_uhdm's
+-- netlist: get_rec's record aggregate evaluates to 0 when the call is
+-- constant-folded (uhdm2rtlil #2206).
 entity signal32 is
     port ( d : in integer range 0 to 1023 := 5;
            x1 : in integer range 0 to 1023 := 9;

@@ -5,8 +5,9 @@
 -- (c := a + 1) and then hides it with a variable of its own.  The loop
 -- bound is an `in` port, and each upstream assertion is a check_<n> port
 -- that is TRUE for every input value.
--- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist,
--- because of Surelog #4625 (c's initial value binds to the block's own a).
+-- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist: the
+-- block constant c, initialised from the process variable a, reads X
+-- (uhdm2rtlil #2186).
 entity seqblock1 is
     port ( n : in natural range 1 to 100 := 100;
            c_o, a_o : out integer;

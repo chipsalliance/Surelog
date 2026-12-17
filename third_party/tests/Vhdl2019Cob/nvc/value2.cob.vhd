@@ -6,7 +6,7 @@
 -- dropped.  An `in` port selects one of two strings for each type, and
 -- each upstream assertion is a check_<n> port, TRUE for every input.
 -- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist:
--- T'value of a static string is not evaluated (#4626).
+-- T'value of a composite type is not folded (#4654).
 entity value2 is
     port ( sel : in boolean := true;
            check_1, check_2, check_3, check_4, check_5 : out boolean );

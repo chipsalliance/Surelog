@@ -9,10 +9,10 @@
 -- it.  The upstream bad index read (arr12(0)(3), "out of range") is
 -- dropped.  An `in` port picks the element read, and each upstream
 -- assertion is a check_<n> port, TRUE for every input.
--- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist:
--- 'left / 'right of a record element and of 'element are not evaluated,
--- and a signal initialised from a slice of a constant loses its value
--- (read_uhdm defects, not Surelog's).
+-- EXPECTED TO FAIL: check_1 and check_4 are not proven on read_uhdm's
+-- netlist: a signal initialised from a slice of a constant loses its value
+-- (uhdm2rtlil #2193), and arr13's (open) index range is not taken from
+-- its initial value (#4656).
 entity issue1274 is
     port ( i : in natural range 0 to 24 := 0;
            j : in natural range 0 to 3 := 3;
