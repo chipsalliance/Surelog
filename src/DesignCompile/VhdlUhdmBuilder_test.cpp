@@ -17755,4 +17755,139 @@ end architecture;
   EXPECT_NE(any_cast<const typespec_member*>(field->Actual_group()), nullptr);
 }
 
+TEST(VhdlUhdmBuilder, SvCallOfImportedVhdlPackageFunction) {
+  // A SystemVerilog call of a function of a VHDL package the module
+  // imports is bound to the VHDL function (#4666): the package's
+  // SystemVerilog mirror declares only its constants and types.  A call of
+  // a function no imported package declares stays unbound.
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"vpkg.vhd", R"(
+package vpkg is
+  constant W : natural := 4;
+  function inv(x : bit_vector(W - 1 downto 0)) return bit_vector;
+end package;
+package body vpkg is
+  function inv(x : bit_vector(W - 1 downto 0)) return bit_vector is
+  begin
+    return not x;
+  end function;
+end package body;
+package other is
+  function twice(x : integer) return integer;
+end package;
+package body other is
+  function twice(x : integer) return integer is
+  begin
+    return 2 * x;
+  end function;
+end package body;
+)"},
+                                                            {"top.sv", R"(
+module top import vpkg::*; (input logic [W-1:0] d, output logic [W-1:0] q,
+                            output int k);
+  assign q = inv(d);
+  assign k = twice(3);
+endmodule
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const func_call* inv = any_cast<const func_call*>(rhsOf(top, "q"));
+  ASSERT_NE(inv, nullptr);
+  ASSERT_NE(inv->Function(), nullptr);
+  EXPECT_EQ(inv->Function()->VpiFullName(), "work@vpkg.inv");
+  const func_call* twice = any_cast<const func_call*>(rhsOf(top, "k"));
+  ASSERT_NE(twice, nullptr);
+  EXPECT_EQ(twice->Function(), nullptr);
+}
+
+TEST(VhdlUhdmBuilder, SvPatternOverrideOfVhdlRecordGeneric) {
+  // A SystemVerilog assignment pattern overriding a VHDL record generic
+  // (#4648): the SystemVerilog elaboration dropped the override of an
+  // instance with no SystemVerilog definition (only simple values were
+  // kept), and the entity kept the generic's default.  Its value is the
+  // pattern's, as an aggregate.
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"x.vhd", R"(
+package cfg_pkg is
+  type cfg_t is record
+    sh  : natural range 0 to 7;
+    inv : boolean;
+  end record;
+end package;
+use work.cfg_pkg.all;
+entity xform is
+  generic (CFG : cfg_t := (sh => 0, inv => false));
+  port (y : out natural; b : out boolean);
+end entity;
+architecture rtl of xform is
+begin
+  y <= CFG.sh;
+  b <= CFG.inv;
+end architecture;
+)"},
+                                                            {"top.sv", R"(
+module top import cfg_pkg::*; (output int y1, y2, y3, output bit b1, b2, b3);
+  xform #(.CFG('{sh: 3, inv: 1'b1})) u1 (.y(y1), .b(b1));
+  xform #(.CFG('{5, 1'b0})) u2 (.y(y2), .b(b2));
+  xform u3 (.y(y3), .b(b3));
+endmodule
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  for (auto [inst, sh, inv] :
+       {std::tuple{"u1", 3, 1}, std::tuple{"u2", 5, 0}}) {
+    SCOPED_TRACE(inst);
+    const module_inst* m = findNamed<module_inst>(top->Modules(), inst);
+    ASSERT_NE(m, nullptr);
+    const operation* v = nullptr;
+    for (const param_assign* pa : *m->Param_assigns())
+      if (lower(pa->Lhs()->VpiName()) == "cfg")
+        v = any_cast<const operation*>(pa->Rhs());
+    ASSERT_NE(v, nullptr);
+    ASSERT_NE(v->Operands(), nullptr);
+    ASSERT_EQ(v->Operands()->size(), 2u);
+    EXPECT_EQ(constValue(v->Operands()->at(0)), sh);
+    EXPECT_EQ(constValue(v->Operands()->at(1)), inv);
+  }
+  const module_inst* u3 = findNamed<module_inst>(top->Modules(), "u3");
+  ASSERT_NE(u3, nullptr);
+  for (const param_assign* pa : *u3->Param_assigns())
+    if (lower(pa->Lhs()->VpiName()) == "cfg") EXPECT_FALSE(pa->VpiOverriden());
+}
+
+TEST(VhdlUhdmBuilder, RecordConstraintOfReturnedLocalVariable) {
+  // A record signal initialized by a function returning a local variable
+  // declared with a record constraint takes that constraint (#4667), as it
+  // does from a returned aggregate: the interpretation of the call reads
+  // the record constraint of the local's subtype, here from the formals.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is
+  port (n, m : out integer);
+end entity;
+architecture a of t is
+  type rec_t is record
+    x : bit_vector;
+    y : bit_vector;
+  end record;
+  function init2(w : natural) return rec_t is
+    variable r : rec_t(x(4 downto 0), y(0 to w - 1));
+  begin
+    return r;
+  end function;
+  signal s2 : rec_t := init2(3);
+begin
+  n <= s2.x'length;
+  m <= s2.y'length;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  EXPECT_EQ(constValue(any_cast<const expr*>(contRhs(top, "n"))), 5);
+  EXPECT_EQ(constValue(any_cast<const expr*>(contRhs(top, "m"))), 3);
+}
+
 }  // namespace SURELOG

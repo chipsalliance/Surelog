@@ -9,12 +9,9 @@
 -- The upstream drove two memory elements with constants after a delay;
 -- here they come from `in` ports, a third port selects an element to
 -- read, and check_<n> ports are TRUE for every input value.
--- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist:
--- Surelog leaves the signal's record type unconstrained (a function
--- returning a constrained local variable, Surelog #4667), so
--- mc.memory'length and mc.prefix'length are not folded; and a record
--- signal loses its initial value once one of its elements is written
--- (uhdm2rtlil #2210).
+-- EXPECTED TO FAIL: check_2, check_3 and check_4 are not proven on
+-- read_uhdm's netlist: a record signal loses its initial value once one
+-- of its elements is written (uhdm2rtlil #2210).
 entity issue852 is
     port ( d4, d7 : in bit_vector(31 downto 0) := (others => '0');
            sel : in natural range 0 to 7 := 0;

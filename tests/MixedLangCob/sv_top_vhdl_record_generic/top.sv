@@ -4,8 +4,6 @@
 // check_1 is 1 for every input.
 // Oracle: golden.vhd, top.sv written in VHDL, run under nvc (--std=2019)
 // with every check TRUE.
-// EXPECTED TO FAIL: Surelog keeps the VHDL default of the record generic
-// CFG instead of the SV assignment-pattern override (#4648).
 module sv_top_vhdl_record_generic
   import cfg_pkg::*;
   (input  logic [7:0] a,

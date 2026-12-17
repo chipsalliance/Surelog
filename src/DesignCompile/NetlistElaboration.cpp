@@ -221,6 +221,31 @@ bool NetlistElaboration::elab_parameters_(ModuleInstance* instance,
         assigns->push_back(inst_assign);
       }
     }
+    // A value override that is no simple value (an assignment pattern for
+    // a VHDL entity's record generic, `#(.CFG('{sh: 3, inv: 1'b1}))`): the
+    // expression, as written.
+    for (const auto& [paramName, cv] : instance->getComplexValues()) {
+      const operation* op = any_cast<const operation*>(cv);
+      if (op == nullptr || instance->getMappedValues().count(paramName) ||
+          (op->VpiOpType() != vpiAssignmentPatternOp &&
+           op->VpiOpType() != vpiMultiAssignmentPatternOp))
+        continue;
+      if (assigns == nullptr) {
+        netlist->param_assigns(s.MakeParam_assignVec());
+        assigns = netlist->param_assigns();
+      }
+      ElaboratorContext elaboratorContext(&s, false, true);
+      param_assign* inst_assign = s.MakeParam_assign();
+      inst_assign->VpiOverriden(instance->isOverridenParam(paramName));
+      parameter* p = s.MakeParameter();
+      p->VpiName(paramName);
+      p->VpiParent(inst_assign);
+      any* rhs = UHDM::clone_tree(cv, &elaboratorContext);
+      rhs->VpiParent(inst_assign);
+      inst_assign->Lhs(p);
+      inst_assign->Rhs(rhs);
+      assigns->push_back(inst_assign);
+    }
     // A type override of an instance with no definition here (a VHDL
     // entity's generic type, `#(.T(logic [5:0]))`): the type, compiled where
     // it is written, as the right-hand side.

@@ -5,8 +5,6 @@
 // value.
 // Oracle: golden.vhd, the same top in VHDL, run under nvc (--std=2019)
 // with every check TRUE.
-// EXPECTED TO FAIL: Surelog leaves the SV calls of the VHDL package's
-// functions unbound (Surelog #4666), so read_uhdm finds no definition.
 module sv_uses_vhdl_package_function
   import util_pkg::*;
   (input  logic [W-1:0] d,
