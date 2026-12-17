@@ -1,0 +1,1508 @@
+[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/OpenPortName/slpp_all/surelog.log".
+[WRN:PA0205] ${SURELOG_DIR}/tests/OpenPortName/dut.sv:3:1: No timescale set for "leaf".
+[WRN:PA0205] ${SURELOG_DIR}/tests/OpenPortName/dut.sv:8:1: No timescale set for "top".
+[INF:CP0300] Compilation...
+[INF:CP0303] ${SURELOG_DIR}/tests/OpenPortName/dut.sv:3:1: Compile module "work@leaf".
+[INF:CP0303] ${SURELOG_DIR}/tests/OpenPortName/dut.sv:8:1: Compile module "work@top".
+[INF:CP0302] Compile class "work@mailbox".
+[INF:CP0302] Compile class "work@process".
+[INF:CP0302] Compile class "work@semaphore".
+[INF:EL0526] Design Elaboration...
+[NTE:EL0503] ${SURELOG_DIR}/tests/OpenPortName/dut.sv:8:1: Top level module "work@top".
+[NTE:EL0508] Nb Top level modules: 1.
+[NTE:EL0509] Max instance depth: 2.
+[NTE:EL0510] Nb instances: 2.
+[NTE:EL0511] Nb leaf instances: 1.
+[INF:UH0706] Creating UHDM Model...
+=== UHDM Object Stats Begin (Non-Elaborated Model) ===
+always                                                 1
+assignment                                             1
+class_defn                                             8
+class_typespec                                         3
+class_var                                              3
+constant                                               5
+design                                                 1
+enum_const                                             5
+enum_typespec                                          1
+enum_var                                               1
+event_control                                          1
+function                                              10
+if_stmt                                                1
+int_typespec                                           9
+int_var                                                4
+io_decl                                               11
+logic_net                                             14
+logic_typespec                                        21
+logic_var                                              1
+module_inst                                            4
+operation                                              3
+package                                                2
+port                                                  18
+ref_module                                             1
+ref_obj                                               24
+ref_typespec                                          34
+task                                                   8
+=== UHDM Object Stats End ===
+[INF:UH0707] Elaborating UHDM...
+=== UHDM Object Stats Begin (Elaborated Model) ===
+always                                                 2
+assignment                                             2
+class_defn                                             8
+class_typespec                                         3
+class_var                                              3
+constant                                               5
+design                                                 1
+enum_const                                            10
+enum_typespec                                          2
+enum_var                                               1
+event_control                                          2
+function                                              19
+if_stmt                                                2
+int_typespec                                           9
+int_var                                                4
+io_decl                                               17
+logic_net                                             14
+logic_typespec                                        21
+logic_var                                              1
+module_inst                                            4
+operation                                              5
+package                                                2
+port                                                  18
+ref_module                                             1
+ref_obj                                               28
+ref_typespec                                          37
+task                                                   8
+=== UHDM Object Stats End ===
+[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/OpenPortName/slpp_all/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/OpenPortName/slpp_all/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/OpenPortName/slpp_all/surelog.uhdm ...
+[INF:UH0711] Decompiling UHDM...
+====== UHDM =======
+design: (work@top)
+|vpiElaborated:1
+|vpiName:work@top
+|uhdmallPackages:
+\_package: builtin (builtin::)
+  |vpiParent:
+  \_design: (work@top)
+  |vpiName:builtin
+  |vpiFullName:builtin::
+  |vpiDefName:builtin
+|uhdmtopPackages:
+\_package: builtin (builtin::)
+  |vpiParent:
+  \_design: (work@top)
+  |vpiName:builtin
+  |vpiFullName:builtin::
+  |vpiDefName:builtin
+  |vpiTop:1
+  |vpiClassDefn:
+  \_class_defn: (builtin::any_sverilog_class)
+    |vpiParent:
+    \_package: builtin (builtin::)
+    |vpiName:any_sverilog_class
+    |vpiFullName:builtin::any_sverilog_class
+  |vpiClassDefn:
+  \_class_defn: (builtin::array)
+    |vpiParent:
+    \_package: builtin (builtin::)
+    |vpiName:array
+    |vpiFullName:builtin::array
+  |vpiClassDefn:
+  \_class_defn: (builtin::queue)
+    |vpiParent:
+    \_package: builtin (builtin::)
+    |vpiName:queue
+    |vpiFullName:builtin::queue
+  |vpiClassDefn:
+  \_class_defn: (builtin::string)
+    |vpiParent:
+    \_package: builtin (builtin::)
+    |vpiName:string
+    |vpiFullName:builtin::string
+  |vpiClassDefn:
+  \_class_defn: (builtin::system)
+    |vpiParent:
+    \_package: builtin (builtin::)
+    |vpiName:system
+    |vpiFullName:builtin::system
+|uhdmallClasses:
+\_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:1:3, endln:27:11
+  |vpiParent:
+  \_design: (work@top)
+  |vpiName:work@mailbox
+  |vpiMethod:
+  \_function: (work@mailbox::new), line:3:5, endln:4:16
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:1:3, endln:27:11
+    |vpiName:new
+    |vpiFullName:work@mailbox::new
+    |vpiMethod:1
+    |vpiReturn:
+    \_class_var: (work@mailbox::new), line:3:23, endln:3:28
+      |vpiParent:
+      \_function: (work@mailbox::new), line:3:5, endln:4:16
+      |vpiTypespec:
+      \_ref_typespec: (work@mailbox::new)
+        |vpiParent:
+        \_class_var: (work@mailbox::new), line:3:23, endln:3:28
+        |vpiFullName:work@mailbox::new
+        |vpiActual:
+        \_class_typespec: 
+      |vpiFullName:work@mailbox::new
+    |vpiIODecl:
+    \_io_decl: (bound), line:3:23, endln:3:28
+      |vpiParent:
+      \_function: (work@mailbox::new), line:3:5, endln:4:16
+      |vpiDirection:1
+      |vpiName:bound
+      |vpiExpr:
+      \_constant: , line:3:31, endln:3:32
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (work@mailbox::new::bound)
+        |vpiParent:
+        \_io_decl: (bound), line:3:23, endln:3:28
+        |vpiFullName:work@mailbox::new::bound
+        |vpiActual:
+        \_int_typespec: , line:3:19, endln:3:22
+  |vpiMethod:
+  \_function: (work@mailbox::num), line:6:5, endln:7:16
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:1:3, endln:27:11
+    |vpiName:num
+    |vpiFullName:work@mailbox::num
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_int_var: (work@mailbox::num), line:6:14, endln:6:17
+      |vpiParent:
+      \_function: (work@mailbox::num), line:6:5, endln:7:16
+      |vpiTypespec:
+      \_ref_typespec: (work@mailbox::num)
+        |vpiParent:
+        \_int_var: (work@mailbox::num), line:6:14, endln:6:17
+        |vpiFullName:work@mailbox::num
+        |vpiActual:
+        \_int_typespec: , line:6:14, endln:6:17
+      |vpiFullName:work@mailbox::num
+      |vpiSigned:1
+  |vpiMethod:
+  \_task: (work@mailbox::put), line:9:5, endln:10:12
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:1:3, endln:27:11
+    |vpiName:put
+    |vpiFullName:work@mailbox::put
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiIODecl:
+    \_io_decl: (message), line:9:15, endln:9:22
+      |vpiParent:
+      \_task: (work@mailbox::put), line:9:5, endln:10:12
+      |vpiDirection:1
+      |vpiName:message
+  |vpiMethod:
+  \_function: (work@mailbox::try_put), line:12:5, endln:13:16
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:1:3, endln:27:11
+    |vpiName:try_put
+    |vpiFullName:work@mailbox::try_put
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_logic_var: (work@mailbox::try_put)
+      |vpiParent:
+      \_function: (work@mailbox::try_put), line:12:5, endln:13:16
+      |vpiFullName:work@mailbox::try_put
+    |vpiIODecl:
+    \_io_decl: (message), line:12:23, endln:12:30
+      |vpiParent:
+      \_function: (work@mailbox::try_put), line:12:5, endln:13:16
+      |vpiDirection:1
+      |vpiName:message
+  |vpiMethod:
+  \_task: (work@mailbox::get), line:15:5, endln:16:12
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:1:3, endln:27:11
+    |vpiName:get
+    |vpiFullName:work@mailbox::get
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiIODecl:
+    \_io_decl: (message), line:15:19, endln:15:26
+      |vpiParent:
+      \_task: (work@mailbox::get), line:15:5, endln:16:12
+      |vpiDirection:6
+      |vpiName:message
+  |vpiMethod:
+  \_function: (work@mailbox::try_get), line:18:5, endln:19:16
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:1:3, endln:27:11
+    |vpiName:try_get
+    |vpiFullName:work@mailbox::try_get
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_int_var: (work@mailbox::try_get), line:18:14, endln:18:17
+      |vpiParent:
+      \_function: (work@mailbox::try_get), line:18:5, endln:19:16
+      |vpiTypespec:
+      \_ref_typespec: (work@mailbox::try_get)
+        |vpiParent:
+        \_int_var: (work@mailbox::try_get), line:18:14, endln:18:17
+        |vpiFullName:work@mailbox::try_get
+        |vpiActual:
+        \_int_typespec: , line:18:14, endln:18:17
+      |vpiFullName:work@mailbox::try_get
+      |vpiSigned:1
+    |vpiIODecl:
+    \_io_decl: (message), line:18:31, endln:18:38
+      |vpiParent:
+      \_function: (work@mailbox::try_get), line:18:5, endln:19:16
+      |vpiDirection:6
+      |vpiName:message
+  |vpiMethod:
+  \_task: (work@mailbox::peek), line:21:5, endln:22:12
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:1:3, endln:27:11
+    |vpiName:peek
+    |vpiFullName:work@mailbox::peek
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiIODecl:
+    \_io_decl: (message), line:21:20, endln:21:27
+      |vpiParent:
+      \_task: (work@mailbox::peek), line:21:5, endln:22:12
+      |vpiDirection:6
+      |vpiName:message
+  |vpiMethod:
+  \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:1:3, endln:27:11
+    |vpiName:try_peek
+    |vpiFullName:work@mailbox::try_peek
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_int_var: (work@mailbox::try_peek), line:24:14, endln:24:17
+      |vpiParent:
+      \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
+      |vpiTypespec:
+      \_ref_typespec: (work@mailbox::try_peek)
+        |vpiParent:
+        \_int_var: (work@mailbox::try_peek), line:24:14, endln:24:17
+        |vpiFullName:work@mailbox::try_peek
+        |vpiActual:
+        \_int_typespec: , line:24:14, endln:24:17
+      |vpiFullName:work@mailbox::try_peek
+      |vpiSigned:1
+    |vpiIODecl:
+    \_io_decl: (message), line:24:31, endln:24:38
+      |vpiParent:
+      \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
+      |vpiDirection:6
+      |vpiName:message
+|uhdmallClasses:
+\_class_defn: (work@process), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:30:3, endln:52:11
+  |vpiParent:
+  \_design: (work@top)
+  |vpiName:work@process
+  |vpiTypedef:
+  \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:30:3, endln:52:11
+    |vpiName:state
+    |vpiEnumConst:
+    \_enum_const: (FINISHED), line:32:20, endln:32:28
+      |vpiParent:
+      \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiName:FINISHED
+      |INT:0
+      |vpiDecompile:0
+      |vpiSize:64
+    |vpiEnumConst:
+    \_enum_const: (RUNNING), line:32:30, endln:32:37
+      |vpiParent:
+      \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiName:RUNNING
+      |INT:1
+      |vpiDecompile:1
+      |vpiSize:64
+    |vpiEnumConst:
+    \_enum_const: (WAITING), line:32:39, endln:32:46
+      |vpiParent:
+      \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiName:WAITING
+      |INT:2
+      |vpiDecompile:2
+      |vpiSize:64
+    |vpiEnumConst:
+    \_enum_const: (SUSPENDED), line:32:48, endln:32:57
+      |vpiParent:
+      \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiName:SUSPENDED
+      |INT:3
+      |vpiDecompile:3
+      |vpiSize:64
+    |vpiEnumConst:
+    \_enum_const: (KILLED), line:32:59, endln:32:65
+      |vpiParent:
+      \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiName:KILLED
+      |INT:4
+      |vpiDecompile:4
+      |vpiSize:64
+  |vpiMethod:
+  \_function: (work@process::self), line:34:5, endln:34:11
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:30:3, endln:52:11
+    |vpiName:self
+    |vpiFullName:work@process::self
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_class_var: (work@process::self), line:34:21, endln:34:28
+      |vpiParent:
+      \_function: (work@process::self), line:34:5, endln:34:11
+      |vpiTypespec:
+      \_ref_typespec: (work@process::self)
+        |vpiParent:
+        \_class_var: (work@process::self), line:34:21, endln:34:28
+        |vpiFullName:work@process::self
+        |vpiActual:
+        \_class_typespec: , line:34:21, endln:34:28
+      |vpiFullName:work@process::self
+  |vpiMethod:
+  \_function: (work@process::status), line:37:5, endln:38:16
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:30:3, endln:52:11
+    |vpiName:status
+    |vpiFullName:work@process::status
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_enum_var: (work@process::status), line:37:14, endln:37:19
+      |vpiParent:
+      \_function: (work@process::status), line:37:5, endln:38:16
+      |vpiTypespec:
+      \_ref_typespec: (work@process::status)
+        |vpiParent:
+        \_enum_var: (work@process::status), line:37:14, endln:37:19
+        |vpiFullName:work@process::status
+        |vpiActual:
+        \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiFullName:work@process::status
+  |vpiMethod:
+  \_task: (work@process::kill), line:40:5, endln:41:12
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:30:3, endln:52:11
+    |vpiName:kill
+    |vpiFullName:work@process::kill
+    |vpiMethod:1
+    |vpiVisibility:1
+  |vpiMethod:
+  \_task: (work@process::await), line:43:5, endln:44:12
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:30:3, endln:52:11
+    |vpiName:await
+    |vpiFullName:work@process::await
+    |vpiMethod:1
+    |vpiVisibility:1
+  |vpiMethod:
+  \_task: (work@process::suspend), line:46:5, endln:47:12
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:30:3, endln:52:11
+    |vpiName:suspend
+    |vpiFullName:work@process::suspend
+    |vpiMethod:1
+    |vpiVisibility:1
+  |vpiMethod:
+  \_task: (work@process::resume), line:49:5, endln:50:12
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:30:3, endln:52:11
+    |vpiName:resume
+    |vpiFullName:work@process::resume
+    |vpiMethod:1
+    |vpiVisibility:1
+|uhdmallClasses:
+\_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:55:3, endln:69:11
+  |vpiParent:
+  \_design: (work@top)
+  |vpiName:work@semaphore
+  |vpiMethod:
+  \_function: (work@semaphore::new), line:57:5, endln:58:16
+    |vpiParent:
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:55:3, endln:69:11
+    |vpiName:new
+    |vpiFullName:work@semaphore::new
+    |vpiMethod:1
+    |vpiReturn:
+    \_class_var: (work@semaphore::new), line:57:22, endln:57:30
+      |vpiParent:
+      \_function: (work@semaphore::new), line:57:5, endln:58:16
+      |vpiTypespec:
+      \_ref_typespec: (work@semaphore::new)
+        |vpiParent:
+        \_class_var: (work@semaphore::new), line:57:22, endln:57:30
+        |vpiFullName:work@semaphore::new
+        |vpiActual:
+        \_class_typespec: 
+      |vpiFullName:work@semaphore::new
+    |vpiIODecl:
+    \_io_decl: (keyCount), line:57:22, endln:57:30
+      |vpiParent:
+      \_function: (work@semaphore::new), line:57:5, endln:58:16
+      |vpiDirection:1
+      |vpiName:keyCount
+      |vpiExpr:
+      \_constant: , line:57:33, endln:57:34
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (work@semaphore::new::keyCount)
+        |vpiParent:
+        \_io_decl: (keyCount), line:57:22, endln:57:30
+        |vpiFullName:work@semaphore::new::keyCount
+        |vpiActual:
+        \_int_typespec: , line:57:18, endln:57:21
+  |vpiMethod:
+  \_function: (work@semaphore::put), line:60:5, endln:61:16
+    |vpiParent:
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:55:3, endln:69:11
+    |vpiName:put
+    |vpiFullName:work@semaphore::put
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiIODecl:
+    \_io_decl: (keyCount), line:60:27, endln:60:35
+      |vpiParent:
+      \_function: (work@semaphore::put), line:60:5, endln:61:16
+      |vpiDirection:1
+      |vpiName:keyCount
+      |vpiExpr:
+      \_constant: , line:60:38, endln:60:39
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (work@semaphore::put::keyCount)
+        |vpiParent:
+        \_io_decl: (keyCount), line:60:27, endln:60:35
+        |vpiFullName:work@semaphore::put::keyCount
+        |vpiActual:
+        \_int_typespec: , line:60:23, endln:60:26
+  |vpiMethod:
+  \_task: (work@semaphore::get), line:63:5, endln:64:12
+    |vpiParent:
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:55:3, endln:69:11
+    |vpiName:get
+    |vpiFullName:work@semaphore::get
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiIODecl:
+    \_io_decl: (keyCount), line:63:18, endln:63:26
+      |vpiParent:
+      \_task: (work@semaphore::get), line:63:5, endln:64:12
+      |vpiDirection:1
+      |vpiName:keyCount
+      |vpiExpr:
+      \_constant: , line:63:29, endln:63:30
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (work@semaphore::get::keyCount)
+        |vpiParent:
+        \_io_decl: (keyCount), line:63:18, endln:63:26
+        |vpiFullName:work@semaphore::get::keyCount
+        |vpiActual:
+        \_int_typespec: , line:63:14, endln:63:17
+  |vpiMethod:
+  \_function: (work@semaphore::try_get), line:66:5, endln:67:16
+    |vpiParent:
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:55:3, endln:69:11
+    |vpiName:try_get
+    |vpiFullName:work@semaphore::try_get
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_int_var: (work@semaphore::try_get), line:66:14, endln:66:17
+      |vpiParent:
+      \_function: (work@semaphore::try_get), line:66:5, endln:67:16
+      |vpiTypespec:
+      \_ref_typespec: (work@semaphore::try_get)
+        |vpiParent:
+        \_int_var: (work@semaphore::try_get), line:66:14, endln:66:17
+        |vpiFullName:work@semaphore::try_get
+        |vpiActual:
+        \_int_typespec: , line:66:14, endln:66:17
+      |vpiFullName:work@semaphore::try_get
+      |vpiSigned:1
+    |vpiIODecl:
+    \_io_decl: (keyCount), line:66:30, endln:66:38
+      |vpiParent:
+      \_function: (work@semaphore::try_get), line:66:5, endln:67:16
+      |vpiDirection:1
+      |vpiName:keyCount
+      |vpiExpr:
+      \_constant: , line:66:41, endln:66:42
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (work@semaphore::try_get::keyCount)
+        |vpiParent:
+        \_io_decl: (keyCount), line:66:30, endln:66:38
+        |vpiFullName:work@semaphore::try_get::keyCount
+        |vpiActual:
+        \_int_typespec: , line:66:26, endln:66:29
+|uhdmallModules:
+\_module_inst: work@leaf (work@leaf), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:3:1, endln:6:10
+  |vpiParent:
+  \_design: (work@top)
+  |vpiFullName:work@leaf
+  |vpiDefName:work@leaf
+  |vpiNet:
+  \_logic_net: (work@leaf.clk), line:3:26, endln:3:29
+    |vpiParent:
+    \_module_inst: work@leaf (work@leaf), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:3:1, endln:6:10
+    |vpiName:clk
+    |vpiFullName:work@leaf.clk
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@leaf.en_n), line:3:43, endln:3:47
+    |vpiParent:
+    \_module_inst: work@leaf (work@leaf), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:3:1, endln:6:10
+    |vpiName:en_n
+    |vpiFullName:work@leaf.en_n
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@leaf.d), line:3:61, endln:3:62
+    |vpiParent:
+    \_module_inst: work@leaf (work@leaf), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:3:1, endln:6:10
+    |vpiName:d
+    |vpiFullName:work@leaf.d
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@leaf.q), line:4:27, endln:4:28
+    |vpiParent:
+    \_module_inst: work@leaf (work@leaf), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:3:1, endln:6:10
+    |vpiName:q
+    |vpiFullName:work@leaf.q
+    |vpiNetType:36
+  |vpiPort:
+  \_port: (clk), line:3:26, endln:3:29
+    |vpiParent:
+    \_module_inst: work@leaf (work@leaf), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:3:1, endln:6:10
+    |vpiName:clk
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@leaf.clk.clk), line:3:26, endln:3:29
+      |vpiParent:
+      \_port: (clk), line:3:26, endln:3:29
+      |vpiName:clk
+      |vpiFullName:work@leaf.clk.clk
+      |vpiActual:
+      \_logic_net: (work@leaf.clk), line:3:26, endln:3:29
+    |vpiTypedef:
+    \_ref_typespec: (work@leaf.clk)
+      |vpiParent:
+      \_port: (clk), line:3:26, endln:3:29
+      |vpiFullName:work@leaf.clk
+      |vpiActual:
+      \_logic_typespec: , line:3:20, endln:3:25
+  |vpiPort:
+  \_port: (en_n), line:3:43, endln:3:47
+    |vpiParent:
+    \_module_inst: work@leaf (work@leaf), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:3:1, endln:6:10
+    |vpiName:en_n
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@leaf.en_n.en_n), line:3:43, endln:3:47
+      |vpiParent:
+      \_port: (en_n), line:3:43, endln:3:47
+      |vpiName:en_n
+      |vpiFullName:work@leaf.en_n.en_n
+      |vpiActual:
+      \_logic_net: (work@leaf.en_n), line:3:43, endln:3:47
+    |vpiTypedef:
+    \_ref_typespec: (work@leaf.en_n)
+      |vpiParent:
+      \_port: (en_n), line:3:43, endln:3:47
+      |vpiFullName:work@leaf.en_n
+      |vpiActual:
+      \_logic_typespec: , line:3:37, endln:3:42
+  |vpiPort:
+  \_port: (d), line:3:61, endln:3:62
+    |vpiParent:
+    \_module_inst: work@leaf (work@leaf), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:3:1, endln:6:10
+    |vpiName:d
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@leaf.d.d), line:3:61, endln:3:62
+      |vpiParent:
+      \_port: (d), line:3:61, endln:3:62
+      |vpiName:d
+      |vpiFullName:work@leaf.d.d
+      |vpiActual:
+      \_logic_net: (work@leaf.d), line:3:61, endln:3:62
+    |vpiTypedef:
+    \_ref_typespec: (work@leaf.d)
+      |vpiParent:
+      \_port: (d), line:3:61, endln:3:62
+      |vpiFullName:work@leaf.d
+      |vpiActual:
+      \_logic_typespec: , line:3:55, endln:3:60
+  |vpiPort:
+  \_port: (q), line:4:27, endln:4:28
+    |vpiParent:
+    \_module_inst: work@leaf (work@leaf), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:3:1, endln:6:10
+    |vpiName:q
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@leaf.q.q), line:4:27, endln:4:28
+      |vpiParent:
+      \_port: (q), line:4:27, endln:4:28
+      |vpiName:q
+      |vpiFullName:work@leaf.q.q
+      |vpiActual:
+      \_logic_net: (work@leaf.q), line:4:27, endln:4:28
+    |vpiTypedef:
+    \_ref_typespec: (work@leaf.q)
+      |vpiParent:
+      \_port: (q), line:4:27, endln:4:28
+      |vpiFullName:work@leaf.q
+      |vpiActual:
+      \_logic_typespec: , line:4:21, endln:4:26
+  |vpiProcess:
+  \_always: , line:5:3, endln:5:46
+    |vpiParent:
+    \_module_inst: work@leaf (work@leaf), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:3:1, endln:6:10
+    |vpiStmt:
+    \_event_control: , line:5:13, endln:5:27
+      |vpiParent:
+      \_always: , line:5:3, endln:5:46
+      |vpiCondition:
+      \_operation: , line:5:15, endln:5:26
+        |vpiParent:
+        \_event_control: , line:5:13, endln:5:27
+        |vpiOpType:39
+        |vpiOperand:
+        \_ref_obj: (work@leaf.clk), line:5:23, endln:5:26
+          |vpiParent:
+          \_operation: , line:5:15, endln:5:26
+          |vpiName:clk
+          |vpiFullName:work@leaf.clk
+          |vpiActual:
+          \_logic_net: (work@leaf.clk), line:3:26, endln:3:29
+      |vpiStmt:
+      \_if_stmt: , line:5:28, endln:5:46
+        |vpiParent:
+        \_event_control: , line:5:13, endln:5:27
+        |vpiCondition:
+        \_operation: , line:5:32, endln:5:37
+          |vpiParent:
+          \_event_control: , line:5:13, endln:5:27
+          |vpiOpType:3
+          |vpiOperand:
+          \_ref_obj: (work@leaf.en_n), line:5:33, endln:5:37
+            |vpiParent:
+            \_operation: , line:5:32, endln:5:37
+            |vpiName:en_n
+            |vpiFullName:work@leaf.en_n
+            |vpiActual:
+            \_logic_net: (work@leaf.en_n), line:3:43, endln:3:47
+        |vpiStmt:
+        \_assignment: , line:5:39, endln:5:45
+          |vpiParent:
+          \_if_stmt: , line:5:28, endln:5:46
+          |vpiOpType:82
+          |vpiRhs:
+          \_ref_obj: (work@leaf.d), line:5:44, endln:5:45
+            |vpiParent:
+            \_assignment: , line:5:39, endln:5:45
+            |vpiName:d
+            |vpiFullName:work@leaf.d
+            |vpiActual:
+            \_logic_net: (work@leaf.d), line:3:61, endln:3:62
+          |vpiLhs:
+          \_ref_obj: (work@leaf.q), line:5:39, endln:5:40
+            |vpiParent:
+            \_assignment: , line:5:39, endln:5:45
+            |vpiName:q
+            |vpiFullName:work@leaf.q
+            |vpiActual:
+            \_logic_net: (work@leaf.q), line:4:27, endln:4:28
+    |vpiAlwaysType:3
+|uhdmallModules:
+\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:8:1, endln:10:10
+  |vpiParent:
+  \_design: (work@top)
+  |vpiFullName:work@top
+  |vpiDefName:work@top
+  |vpiNet:
+  \_logic_net: (work@top.clk), line:8:25, endln:8:28
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:8:1, endln:10:10
+    |vpiName:clk
+    |vpiFullName:work@top.clk
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.d), line:8:42, endln:8:43
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:8:1, endln:10:10
+    |vpiName:d
+    |vpiFullName:work@top.d
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.q), line:8:58, endln:8:59
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:8:1, endln:10:10
+    |vpiName:q
+    |vpiFullName:work@top.q
+    |vpiNetType:36
+  |vpiPort:
+  \_port: (clk), line:8:25, endln:8:28
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:8:1, endln:10:10
+    |vpiName:clk
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@top.clk.clk), line:8:25, endln:8:28
+      |vpiParent:
+      \_port: (clk), line:8:25, endln:8:28
+      |vpiName:clk
+      |vpiFullName:work@top.clk.clk
+      |vpiActual:
+      \_logic_net: (work@top.clk), line:8:25, endln:8:28
+    |vpiTypedef:
+    \_ref_typespec: (work@top.clk)
+      |vpiParent:
+      \_port: (clk), line:8:25, endln:8:28
+      |vpiFullName:work@top.clk
+      |vpiActual:
+      \_logic_typespec: , line:8:19, endln:8:24
+  |vpiPort:
+  \_port: (d), line:8:42, endln:8:43
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:8:1, endln:10:10
+    |vpiName:d
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@top.d.d), line:8:42, endln:8:43
+      |vpiParent:
+      \_port: (d), line:8:42, endln:8:43
+      |vpiName:d
+      |vpiFullName:work@top.d.d
+      |vpiActual:
+      \_logic_net: (work@top.d), line:8:42, endln:8:43
+    |vpiTypedef:
+    \_ref_typespec: (work@top.d)
+      |vpiParent:
+      \_port: (d), line:8:42, endln:8:43
+      |vpiFullName:work@top.d
+      |vpiActual:
+      \_logic_typespec: , line:8:36, endln:8:41
+  |vpiPort:
+  \_port: (q), line:8:58, endln:8:59
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:8:1, endln:10:10
+    |vpiName:q
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.q.q), line:8:58, endln:8:59
+      |vpiParent:
+      \_port: (q), line:8:58, endln:8:59
+      |vpiName:q
+      |vpiFullName:work@top.q.q
+      |vpiActual:
+      \_logic_net: (work@top.q), line:8:58, endln:8:59
+    |vpiTypedef:
+    \_ref_typespec: (work@top.q)
+      |vpiParent:
+      \_port: (q), line:8:58, endln:8:59
+      |vpiFullName:work@top.q
+      |vpiActual:
+      \_logic_typespec: , line:8:52, endln:8:57
+  |vpiRefModule:
+  \_ref_module: work@leaf (u_open), line:9:8, endln:9:14
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:8:1, endln:10:10
+    |vpiName:u_open
+    |vpiDefName:work@leaf
+    |vpiActual:
+    \_module_inst: work@leaf (work@leaf), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:3:1, endln:6:10
+    |vpiPort:
+    \_port: (clk), line:9:16, endln:9:25
+      |vpiParent:
+      \_ref_module: work@leaf (u_open), line:9:8, endln:9:14
+      |vpiName:clk
+      |vpiHighConn:
+      \_ref_obj: (work@top.u_open.clk.clk), line:9:21, endln:9:24
+        |vpiParent:
+        \_port: (clk), line:9:16, endln:9:25
+        |vpiName:clk
+        |vpiFullName:work@top.u_open.clk.clk
+        |vpiActual:
+        \_logic_net: (work@top.clk), line:8:25, endln:8:28
+    |vpiPort:
+    \_port: (en_n), line:9:27, endln:9:34
+      |vpiParent:
+      \_ref_module: work@leaf (u_open), line:9:8, endln:9:14
+      |vpiName:en_n
+    |vpiPort:
+    \_port: (d), line:9:36, endln:9:41
+      |vpiParent:
+      \_ref_module: work@leaf (u_open), line:9:8, endln:9:14
+      |vpiName:d
+      |vpiHighConn:
+      \_ref_obj: (work@top.u_open.d.d), line:9:39, endln:9:40
+        |vpiParent:
+        \_port: (d), line:9:36, endln:9:41
+        |vpiName:d
+        |vpiFullName:work@top.u_open.d.d
+        |vpiActual:
+        \_logic_net: (work@top.d), line:8:42, endln:8:43
+    |vpiPort:
+    \_port: (q), line:9:43, endln:9:48
+      |vpiParent:
+      \_ref_module: work@leaf (u_open), line:9:8, endln:9:14
+      |vpiName:q
+      |vpiHighConn:
+      \_ref_obj: (work@top.u_open.q.q), line:9:46, endln:9:47
+        |vpiParent:
+        \_port: (q), line:9:43, endln:9:48
+        |vpiName:q
+        |vpiFullName:work@top.u_open.q.q
+        |vpiActual:
+        \_logic_net: (work@top.q), line:8:58, endln:8:59
+|uhdmtopModules:
+\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:8:1, endln:10:10
+  |vpiParent:
+  \_design: (work@top)
+  |vpiName:work@top
+  |vpiDefName:work@top
+  |vpiTop:1
+  |vpiNet:
+  \_logic_net: (work@top.clk), line:8:25, endln:8:28
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:8:1, endln:10:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.clk)
+      |vpiParent:
+      \_logic_net: (work@top.clk), line:8:25, endln:8:28
+      |vpiFullName:work@top.clk
+      |vpiActual:
+      \_logic_typespec: , line:8:19, endln:8:24
+    |vpiName:clk
+    |vpiFullName:work@top.clk
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.d), line:8:42, endln:8:43
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:8:1, endln:10:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.d)
+      |vpiParent:
+      \_logic_net: (work@top.d), line:8:42, endln:8:43
+      |vpiFullName:work@top.d
+      |vpiActual:
+      \_logic_typespec: , line:8:36, endln:8:41
+    |vpiName:d
+    |vpiFullName:work@top.d
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.q), line:8:58, endln:8:59
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:8:1, endln:10:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.q)
+      |vpiParent:
+      \_logic_net: (work@top.q), line:8:58, endln:8:59
+      |vpiFullName:work@top.q
+      |vpiActual:
+      \_logic_typespec: , line:8:52, endln:8:57
+    |vpiName:q
+    |vpiFullName:work@top.q
+    |vpiNetType:36
+  |vpiTopModule:1
+  |vpiPort:
+  \_port: (clk), line:8:25, endln:8:28
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:8:1, endln:10:10
+    |vpiName:clk
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@top.clk), line:8:25, endln:8:28
+      |vpiParent:
+      \_port: (clk), line:8:25, endln:8:28
+      |vpiName:clk
+      |vpiFullName:work@top.clk
+      |vpiActual:
+      \_logic_net: (work@top.clk), line:8:25, endln:8:28
+    |vpiTypedef:
+    \_ref_typespec: (work@top.clk)
+      |vpiParent:
+      \_port: (clk), line:8:25, endln:8:28
+      |vpiFullName:work@top.clk
+      |vpiActual:
+      \_logic_typespec: , line:8:19, endln:8:24
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:8:1, endln:10:10
+  |vpiPort:
+  \_port: (d), line:8:42, endln:8:43
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:8:1, endln:10:10
+    |vpiName:d
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@top.d), line:8:42, endln:8:43
+      |vpiParent:
+      \_port: (d), line:8:42, endln:8:43
+      |vpiName:d
+      |vpiFullName:work@top.d
+      |vpiActual:
+      \_logic_net: (work@top.d), line:8:42, endln:8:43
+    |vpiTypedef:
+    \_ref_typespec: (work@top.d)
+      |vpiParent:
+      \_port: (d), line:8:42, endln:8:43
+      |vpiFullName:work@top.d
+      |vpiActual:
+      \_logic_typespec: , line:8:36, endln:8:41
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:8:1, endln:10:10
+  |vpiPort:
+  \_port: (q), line:8:58, endln:8:59
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:8:1, endln:10:10
+    |vpiName:q
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.q), line:8:58, endln:8:59
+      |vpiParent:
+      \_port: (q), line:8:58, endln:8:59
+      |vpiName:q
+      |vpiFullName:work@top.q
+      |vpiActual:
+      \_logic_net: (work@top.q), line:8:58, endln:8:59
+    |vpiTypedef:
+    \_ref_typespec: (work@top.q)
+      |vpiParent:
+      \_port: (q), line:8:58, endln:8:59
+      |vpiFullName:work@top.q
+      |vpiActual:
+      \_logic_typespec: , line:8:52, endln:8:57
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:8:1, endln:10:10
+  |vpiModule:
+  \_module_inst: work@leaf (work@top.u_open), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:9:3, endln:9:50
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:8:1, endln:10:10
+    |vpiName:u_open
+    |vpiFullName:work@top.u_open
+    |vpiDefName:work@leaf
+    |vpiDefFile:${SURELOG_DIR}/tests/OpenPortName/dut.sv
+    |vpiDefLineNo:3
+    |vpiNet:
+    \_logic_net: (work@top.u_open.clk), line:3:26, endln:3:29
+      |vpiParent:
+      \_module_inst: work@leaf (work@top.u_open), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:9:3, endln:9:50
+      |vpiTypespec:
+      \_ref_typespec: (work@top.u_open.clk)
+        |vpiParent:
+        \_logic_net: (work@top.u_open.clk), line:3:26, endln:3:29
+        |vpiFullName:work@top.u_open.clk
+        |vpiActual:
+        \_logic_typespec: , line:3:20, endln:3:25
+      |vpiName:clk
+      |vpiFullName:work@top.u_open.clk
+      |vpiNetType:36
+    |vpiNet:
+    \_logic_net: (work@top.u_open.en_n), line:3:43, endln:3:47
+      |vpiParent:
+      \_module_inst: work@leaf (work@top.u_open), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:9:3, endln:9:50
+      |vpiTypespec:
+      \_ref_typespec: (work@top.u_open.en_n)
+        |vpiParent:
+        \_logic_net: (work@top.u_open.en_n), line:3:43, endln:3:47
+        |vpiFullName:work@top.u_open.en_n
+        |vpiActual:
+        \_logic_typespec: , line:3:37, endln:3:42
+      |vpiName:en_n
+      |vpiFullName:work@top.u_open.en_n
+      |vpiNetType:36
+    |vpiNet:
+    \_logic_net: (work@top.u_open.d), line:3:61, endln:3:62
+      |vpiParent:
+      \_module_inst: work@leaf (work@top.u_open), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:9:3, endln:9:50
+      |vpiTypespec:
+      \_ref_typespec: (work@top.u_open.d)
+        |vpiParent:
+        \_logic_net: (work@top.u_open.d), line:3:61, endln:3:62
+        |vpiFullName:work@top.u_open.d
+        |vpiActual:
+        \_logic_typespec: , line:3:55, endln:3:60
+      |vpiName:d
+      |vpiFullName:work@top.u_open.d
+      |vpiNetType:36
+    |vpiNet:
+    \_logic_net: (work@top.u_open.q), line:4:27, endln:4:28
+      |vpiParent:
+      \_module_inst: work@leaf (work@top.u_open), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:9:3, endln:9:50
+      |vpiTypespec:
+      \_ref_typespec: (work@top.u_open.q)
+        |vpiParent:
+        \_logic_net: (work@top.u_open.q), line:4:27, endln:4:28
+        |vpiFullName:work@top.u_open.q
+        |vpiActual:
+        \_logic_typespec: , line:4:21, endln:4:26
+      |vpiName:q
+      |vpiFullName:work@top.u_open.q
+      |vpiNetType:36
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:8:1, endln:10:10
+    |vpiPort:
+    \_port: (clk), line:3:26, endln:3:29
+      |vpiParent:
+      \_module_inst: work@leaf (work@top.u_open), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:9:3, endln:9:50
+      |vpiName:clk
+      |vpiDirection:1
+      |vpiHighConn:
+      \_ref_obj: (work@top.clk), line:9:21, endln:9:24
+        |vpiParent:
+        \_port: (clk), line:3:26, endln:3:29
+        |vpiName:clk
+        |vpiFullName:work@top.clk
+        |vpiActual:
+        \_logic_net: (work@top.clk), line:8:25, endln:8:28
+      |vpiLowConn:
+      \_ref_obj: (work@top.u_open.clk), line:9:17, endln:9:20
+        |vpiParent:
+        \_port: (clk), line:3:26, endln:3:29
+        |vpiName:clk
+        |vpiFullName:work@top.u_open.clk
+        |vpiActual:
+        \_logic_net: (work@top.u_open.clk), line:3:26, endln:3:29
+      |vpiTypedef:
+      \_ref_typespec: (work@top.u_open.clk)
+        |vpiParent:
+        \_port: (clk), line:3:26, endln:3:29
+        |vpiFullName:work@top.u_open.clk
+        |vpiActual:
+        \_logic_typespec: , line:3:20, endln:3:25
+      |vpiInstance:
+      \_module_inst: work@leaf (work@top.u_open), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:9:3, endln:9:50
+    |vpiPort:
+    \_port: (en_n), line:3:43, endln:3:47
+      |vpiParent:
+      \_module_inst: work@leaf (work@top.u_open), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:9:3, endln:9:50
+      |vpiName:en_n
+      |vpiDirection:1
+      |vpiHighConn:
+      \_operation: , line:9:33, endln:9:34
+        |vpiParent:
+        \_port: (en_n), line:3:43, endln:3:47
+        |vpiOpType:36
+      |vpiLowConn:
+      \_ref_obj: (work@top.u_open.en_n), line:3:43, endln:3:47
+        |vpiParent:
+        \_port: (en_n), line:3:43, endln:3:47
+        |vpiName:en_n
+        |vpiFullName:work@top.u_open.en_n
+        |vpiActual:
+        \_logic_net: (work@top.u_open.en_n), line:3:43, endln:3:47
+      |vpiTypedef:
+      \_ref_typespec: (work@top.u_open.en_n)
+        |vpiParent:
+        \_port: (en_n), line:3:43, endln:3:47
+        |vpiFullName:work@top.u_open.en_n
+        |vpiActual:
+        \_logic_typespec: , line:3:37, endln:3:42
+      |vpiInstance:
+      \_module_inst: work@leaf (work@top.u_open), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:9:3, endln:9:50
+    |vpiPort:
+    \_port: (d), line:3:61, endln:3:62
+      |vpiParent:
+      \_module_inst: work@leaf (work@top.u_open), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:9:3, endln:9:50
+      |vpiName:d
+      |vpiDirection:1
+      |vpiHighConn:
+      \_ref_obj: (work@top.d), line:9:39, endln:9:40
+        |vpiParent:
+        \_port: (d), line:3:61, endln:3:62
+        |vpiName:d
+        |vpiFullName:work@top.d
+        |vpiActual:
+        \_logic_net: (work@top.d), line:8:42, endln:8:43
+      |vpiLowConn:
+      \_ref_obj: (work@top.u_open.d), line:9:37, endln:9:38
+        |vpiParent:
+        \_port: (d), line:3:61, endln:3:62
+        |vpiName:d
+        |vpiFullName:work@top.u_open.d
+        |vpiActual:
+        \_logic_net: (work@top.u_open.d), line:3:61, endln:3:62
+      |vpiTypedef:
+      \_ref_typespec: (work@top.u_open.d)
+        |vpiParent:
+        \_port: (d), line:3:61, endln:3:62
+        |vpiFullName:work@top.u_open.d
+        |vpiActual:
+        \_logic_typespec: , line:3:55, endln:3:60
+      |vpiInstance:
+      \_module_inst: work@leaf (work@top.u_open), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:9:3, endln:9:50
+    |vpiPort:
+    \_port: (q), line:4:27, endln:4:28
+      |vpiParent:
+      \_module_inst: work@leaf (work@top.u_open), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:9:3, endln:9:50
+      |vpiName:q
+      |vpiDirection:2
+      |vpiHighConn:
+      \_ref_obj: (work@top.q), line:9:46, endln:9:47
+        |vpiParent:
+        \_port: (q), line:4:27, endln:4:28
+        |vpiName:q
+        |vpiFullName:work@top.q
+        |vpiActual:
+        \_logic_net: (work@top.q), line:8:58, endln:8:59
+      |vpiLowConn:
+      \_ref_obj: (work@top.u_open.q), line:9:44, endln:9:45
+        |vpiParent:
+        \_port: (q), line:4:27, endln:4:28
+        |vpiName:q
+        |vpiFullName:work@top.u_open.q
+        |vpiActual:
+        \_logic_net: (work@top.u_open.q), line:4:27, endln:4:28
+      |vpiTypedef:
+      \_ref_typespec: (work@top.u_open.q)
+        |vpiParent:
+        \_port: (q), line:4:27, endln:4:28
+        |vpiFullName:work@top.u_open.q
+        |vpiActual:
+        \_logic_typespec: , line:4:21, endln:4:26
+      |vpiInstance:
+      \_module_inst: work@leaf (work@top.u_open), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:9:3, endln:9:50
+    |vpiProcess:
+    \_always: , line:5:3, endln:5:46
+      |vpiParent:
+      \_module_inst: work@leaf (work@top.u_open), file:${SURELOG_DIR}/tests/OpenPortName/dut.sv, line:9:3, endln:9:50
+      |vpiStmt:
+      \_event_control: , line:5:13, endln:5:27
+        |vpiParent:
+        \_always: , line:5:3, endln:5:46
+        |vpiCondition:
+        \_operation: , line:5:15, endln:5:26
+          |vpiParent:
+          \_event_control: , line:5:13, endln:5:27
+          |vpiOpType:39
+          |vpiOperand:
+          \_ref_obj: (work@top.u_open.clk), line:5:23, endln:5:26
+            |vpiParent:
+            \_operation: , line:5:15, endln:5:26
+            |vpiName:clk
+            |vpiFullName:work@top.u_open.clk
+            |vpiActual:
+            \_logic_net: (work@top.u_open.clk), line:3:26, endln:3:29
+        |vpiStmt:
+        \_if_stmt: , line:5:28, endln:5:46
+          |vpiParent:
+          \_event_control: , line:5:13, endln:5:27
+          |vpiCondition:
+          \_operation: , line:5:32, endln:5:37
+            |vpiParent:
+            \_if_stmt: , line:5:28, endln:5:46
+            |vpiOpType:3
+            |vpiOperand:
+            \_ref_obj: (work@top.u_open.en_n), line:5:33, endln:5:37
+              |vpiParent:
+              \_operation: , line:5:32, endln:5:37
+              |vpiName:en_n
+              |vpiFullName:work@top.u_open.en_n
+              |vpiActual:
+              \_logic_net: (work@top.u_open.en_n), line:3:43, endln:3:47
+          |vpiStmt:
+          \_assignment: , line:5:39, endln:5:45
+            |vpiParent:
+            \_if_stmt: , line:5:28, endln:5:46
+            |vpiOpType:82
+            |vpiRhs:
+            \_ref_obj: (work@top.u_open.d), line:5:44, endln:5:45
+              |vpiParent:
+              \_assignment: , line:5:39, endln:5:45
+              |vpiName:d
+              |vpiFullName:work@top.u_open.d
+              |vpiActual:
+              \_logic_net: (work@top.u_open.d), line:3:61, endln:3:62
+            |vpiLhs:
+            \_ref_obj: (work@top.u_open.q), line:5:39, endln:5:40
+              |vpiParent:
+              \_assignment: , line:5:39, endln:5:45
+              |vpiName:q
+              |vpiFullName:work@top.u_open.q
+              |vpiActual:
+              \_logic_net: (work@top.u_open.q), line:4:27, endln:4:28
+      |vpiAlwaysType:3
+\_weaklyReferenced:
+\_function: (work@mailbox::new), line:3:5, endln:4:16
+  |vpiParent:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:1:3, endln:27:11
+  |vpiName:new
+  |vpiFullName:work@mailbox::new
+  |vpiMethod:1
+  |vpiReturn:
+  \_class_var: (work@mailbox::new), line:3:23, endln:3:28
+  |vpiIODecl:
+  \_io_decl: (bound), line:3:23, endln:3:28
+    |vpiParent:
+    \_function: (work@mailbox::new), line:3:5, endln:4:16
+    |vpiDirection:1
+    |vpiName:bound
+    |vpiExpr:
+    \_constant: , line:3:31, endln:3:32
+    |vpiTypedef:
+    \_ref_typespec: (work@mailbox::new::bound)
+      |vpiParent:
+      \_io_decl: (bound), line:3:23, endln:3:28
+      |vpiFullName:work@mailbox::new::bound
+      |vpiActual:
+      \_int_typespec: , line:3:19, endln:3:22
+\_class_typespec: 
+  |vpiClassDefn:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:1:3, endln:27:11
+\_int_typespec: , line:3:19, endln:3:22
+  |vpiSigned:1
+\_function: (work@mailbox::num), line:6:5, endln:7:16
+  |vpiParent:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:1:3, endln:27:11
+  |vpiName:num
+  |vpiFullName:work@mailbox::num
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_int_var: (work@mailbox::num), line:6:14, endln:6:17
+\_int_typespec: , line:6:14, endln:6:17
+  |vpiSigned:1
+\_function: (work@mailbox::try_put), line:12:5, endln:13:16
+  |vpiParent:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:1:3, endln:27:11
+  |vpiName:try_put
+  |vpiFullName:work@mailbox::try_put
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_logic_var: (work@mailbox::try_put)
+  |vpiIODecl:
+  \_io_decl: (message), line:12:23, endln:12:30
+    |vpiParent:
+    \_function: (work@mailbox::try_put), line:12:5, endln:13:16
+    |vpiDirection:1
+    |vpiName:message
+\_function: (work@mailbox::try_get), line:18:5, endln:19:16
+  |vpiParent:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:1:3, endln:27:11
+  |vpiName:try_get
+  |vpiFullName:work@mailbox::try_get
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_int_var: (work@mailbox::try_get), line:18:14, endln:18:17
+  |vpiIODecl:
+  \_io_decl: (message), line:18:31, endln:18:38
+    |vpiParent:
+    \_function: (work@mailbox::try_get), line:18:5, endln:19:16
+    |vpiDirection:6
+    |vpiName:message
+\_int_typespec: , line:18:14, endln:18:17
+  |vpiSigned:1
+\_function: (work@mailbox::try_peek), line:24:5, endln:25:16
+  |vpiParent:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:1:3, endln:27:11
+  |vpiName:try_peek
+  |vpiFullName:work@mailbox::try_peek
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_int_var: (work@mailbox::try_peek), line:24:14, endln:24:17
+  |vpiIODecl:
+  \_io_decl: (message), line:24:31, endln:24:38
+    |vpiParent:
+    \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
+    |vpiDirection:6
+    |vpiName:message
+\_int_typespec: , line:24:14, endln:24:17
+  |vpiSigned:1
+\_enum_typespec: (state), line:32:5, endln:32:74
+  |vpiParent:
+  \_class_defn: (work@process), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:30:3, endln:52:11
+  |vpiName:state
+  |vpiEnumConst:
+  \_enum_const: (FINISHED), line:32:20, endln:32:28
+    |vpiParent:
+    \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiName:FINISHED
+    |INT:0
+    |vpiDecompile:0
+    |vpiSize:64
+  |vpiEnumConst:
+  \_enum_const: (RUNNING), line:32:30, endln:32:37
+    |vpiParent:
+    \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiName:RUNNING
+    |INT:1
+    |vpiDecompile:1
+    |vpiSize:64
+  |vpiEnumConst:
+  \_enum_const: (WAITING), line:32:39, endln:32:46
+    |vpiParent:
+    \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiName:WAITING
+    |INT:2
+    |vpiDecompile:2
+    |vpiSize:64
+  |vpiEnumConst:
+  \_enum_const: (SUSPENDED), line:32:48, endln:32:57
+    |vpiParent:
+    \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiName:SUSPENDED
+    |INT:3
+    |vpiDecompile:3
+    |vpiSize:64
+  |vpiEnumConst:
+  \_enum_const: (KILLED), line:32:59, endln:32:65
+    |vpiParent:
+    \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiName:KILLED
+    |INT:4
+    |vpiDecompile:4
+    |vpiSize:64
+\_function: (work@process::self), line:34:5, endln:34:11
+  |vpiParent:
+  \_class_defn: (work@process), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:30:3, endln:52:11
+  |vpiName:self
+  |vpiFullName:work@process::self
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_class_var: (work@process::self), line:34:21, endln:34:28
+\_class_typespec: , line:34:21, endln:34:28
+  |vpiClassDefn:
+  \_class_defn: (work@process), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:30:3, endln:52:11
+\_function: (work@process::status), line:37:5, endln:38:16
+  |vpiParent:
+  \_class_defn: (work@process), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:30:3, endln:52:11
+  |vpiName:status
+  |vpiFullName:work@process::status
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_enum_var: (work@process::status), line:37:14, endln:37:19
+\_function: (work@semaphore::new), line:57:5, endln:58:16
+  |vpiParent:
+  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:55:3, endln:69:11
+  |vpiName:new
+  |vpiFullName:work@semaphore::new
+  |vpiMethod:1
+  |vpiReturn:
+  \_class_var: (work@semaphore::new), line:57:22, endln:57:30
+  |vpiIODecl:
+  \_io_decl: (keyCount), line:57:22, endln:57:30
+    |vpiParent:
+    \_function: (work@semaphore::new), line:57:5, endln:58:16
+    |vpiDirection:1
+    |vpiName:keyCount
+    |vpiExpr:
+    \_constant: , line:57:33, endln:57:34
+    |vpiTypedef:
+    \_ref_typespec: (work@semaphore::new::keyCount)
+      |vpiParent:
+      \_io_decl: (keyCount), line:57:22, endln:57:30
+      |vpiFullName:work@semaphore::new::keyCount
+      |vpiActual:
+      \_int_typespec: , line:57:18, endln:57:21
+\_class_typespec: 
+  |vpiClassDefn:
+  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:55:3, endln:69:11
+\_int_typespec: , line:57:18, endln:57:21
+  |vpiSigned:1
+\_int_typespec: , line:60:23, endln:60:26
+  |vpiSigned:1
+\_int_typespec: , line:63:14, endln:63:17
+  |vpiSigned:1
+\_function: (work@semaphore::try_get), line:66:5, endln:67:16
+  |vpiParent:
+  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/OpenPortName/builtin.sv, line:55:3, endln:69:11
+  |vpiName:try_get
+  |vpiFullName:work@semaphore::try_get
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_int_var: (work@semaphore::try_get), line:66:14, endln:66:17
+  |vpiIODecl:
+  \_io_decl: (keyCount), line:66:30, endln:66:38
+    |vpiParent:
+    \_function: (work@semaphore::try_get), line:66:5, endln:67:16
+    |vpiDirection:1
+    |vpiName:keyCount
+    |vpiExpr:
+    \_constant: , line:66:41, endln:66:42
+    |vpiTypedef:
+    \_ref_typespec: (work@semaphore::try_get::keyCount)
+      |vpiParent:
+      \_io_decl: (keyCount), line:66:30, endln:66:38
+      |vpiFullName:work@semaphore::try_get::keyCount
+      |vpiActual:
+      \_int_typespec: , line:66:26, endln:66:29
+\_int_typespec: , line:66:14, endln:66:17
+  |vpiSigned:1
+\_int_typespec: , line:66:26, endln:66:29
+  |vpiSigned:1
+\_logic_typespec: , line:8:19, endln:8:24
+\_logic_typespec: , line:8:36, endln:8:41
+\_logic_typespec: , line:8:52, endln:8:57
+\_logic_typespec: , line:8:19, endln:8:24
+  |vpiParent:
+  \_logic_net: (work@top.clk), line:8:25, endln:8:28
+\_logic_typespec: , line:8:36, endln:8:41
+  |vpiParent:
+  \_logic_net: (work@top.d), line:8:42, endln:8:43
+\_logic_typespec: , line:8:52, endln:8:57
+  |vpiParent:
+  \_logic_net: (work@top.q), line:8:58, endln:8:59
+\_logic_typespec: , line:3:20, endln:3:25
+\_logic_typespec: , line:3:37, endln:3:42
+\_logic_typespec: , line:3:55, endln:3:60
+\_logic_typespec: , line:4:21, endln:4:26
+\_logic_typespec: , line:3:20, endln:3:25
+  |vpiParent:
+  \_logic_net: (work@top.u_open.clk), line:3:26, endln:3:29
+\_logic_typespec: , line:3:37, endln:3:42
+  |vpiParent:
+  \_logic_net: (work@top.u_open.en_n), line:3:43, endln:3:47
+\_logic_typespec: , line:3:55, endln:3:60
+  |vpiParent:
+  \_logic_net: (work@top.u_open.d), line:3:61, endln:3:62
+\_logic_typespec: , line:4:21, endln:4:26
+  |vpiParent:
+  \_logic_net: (work@top.u_open.q), line:4:27, endln:4:28
+\_logic_typespec: , line:3:20, endln:3:25
+\_logic_typespec: , line:3:37, endln:3:42
+\_logic_typespec: , line:3:55, endln:3:60
+\_logic_typespec: , line:4:21, endln:4:26
+\_logic_typespec: , line:8:19, endln:8:24
+\_logic_typespec: , line:8:36, endln:8:41
+\_logic_typespec: , line:8:52, endln:8:57
+===================
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 2
+[   NOTE] : 5
