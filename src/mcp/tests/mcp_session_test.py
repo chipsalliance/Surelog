@@ -170,7 +170,8 @@ def test_protocol(c):
     names = {t["name"] for t in c.request("tools/list")["result"]["tools"]}
     for t in ["load_design", "list_tops", "hierarchy", "instance", "find",
               "declaration", "references", "drivers", "loads", "source",
-              "object_at", "diagnostics", "files"]:
+              "object_at", "diagnostics", "files", "preview_edit",
+              "apply_edit", "recompile"]:
         expect(t in names, f"tools/list has {t}")
     expect("no design loaded" in c.error_of("list_tops"),
            "a query before load_design is refused")
@@ -460,12 +461,256 @@ def test_diagnostics(c):
             expect(hit, f"{args}: a diagnostic about {word}: {ds}")
             eq(hit[0]["line"], line, f"{args}: its line")
             eq(hit[0]["severity"], sev, f"{args}: its severity")
+        # A clean design whose source view has internal errors (Surelog
+        # #4632, a VHDL record aggregate) reads as clean.
+        with open(os.path.join(tmp, "agg.vhd"), "w") as f:
+            f.write("entity agg is port (q : out bit_vector(3 downto 0));\n"
+                    "end;\narchitecture rtl of agg is\n"
+                    "  type rec_t is record a : bit_vector(3 downto 0);\n"
+                    "  end record;\n"
+                    "  constant c : rec_t := (a => (others => '0'));\n"
+                    "begin\n  q <= c.a;\nend;\n")
+        r = c.call("load_design", args=["agg.vhd", "-top", "agg"], cwd=tmp)
+        eq(r["diagnostics"]["error"], 0, "no design error")
+        n = r["diagnostics"].get("source_view_internal", 0)
+        eq(c.call("diagnostics", severity="error")["total"], 0,
+           "internal errors are not listed by default")
+        eq(c.call("diagnostics", severity="error",
+                  source_view_internal=True)["total"], n,
+           "listed on request")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+# ------------------------------------------------------- edit / recompile
+
+def file_hash(c, name):
+    return c.call("source", file=name, max_bytes=1)["content_hash"]
+
+
+def hashes(c):
+    return {f["file"]: f["content_hash"] for f in c.call("files")["files"]}
+
+
+def replace_span(c, span, text):
+    return {"file": span["file"], "start": span["bytes"][0],
+            "end": span["bytes"][1], "text": text,
+            "expected_hash": file_hash(c, span["file"])}
+
+
+def changed(rc):
+    return {c["path"]: c for c in rc["changes"]["instances_changed"]}
+
+
+def reconnect_d(c, fixture, parent, child_lang):
+    """The representative edit: reconnect u_fast.d from data to backup.
+    Only the parent's actual changes; the child's file, the second instance
+    and both widths stay."""
+    d = os.path.join(HERE, fixture)
+    before = hashes(c)
+    fast = c.call("instance", path=f"{parent}.u_fast")
+    span = port(fast, "d")["connection"]["actual_span"]
+    eq(text_at(os.path.join(d, span["file"]), span), "data", "the actual")
+    edit = replace_span(c, span, "backup")
+    pv = c.call("preview_edit", edits=[edit])
+    expect(pv["ok"], "the preview is clean")
+    eq(len(pv["files"]), 1, "one file changes")
+    diff = pv["files"][0]["diff"]
+    eq(sum(1 for l in diff.splitlines() if l.startswith("-") and
+           not l.startswith("---")), 1, "one line removed")
+    expect("backup" in [l for l in diff.splitlines()
+                        if l.startswith("+") and not l.startswith("+++")][0],
+           "the new line reads backup")
+    imp = pv["edits"][0]["impact"]
+    eq(imp["instantiation_of"], [f"{parent}.u_fast"],
+       "the edit is u_fast's instantiation, not u_slow's")
+    expect("warning" not in imp, "no shared-text warning")
+    eq(pv["unchanged_files"], len(before) - 1, "every other file untouched")
+    # The child's declaration is the same object for both instances.
+    eq(port(fast, "d")["decl_span"],
+       port(c.call("instance", path=f"{parent}.u_slow"), "d")["decl_span"],
+       "both instances use one declaration")
+    ap = c.call("apply_edit", edits=[edit])
+    eq(ap["applied"], 1, "applied")
+    eq(ap["pending_edits"], [span["file"]], "pending until recompiled")
+    # The same edit again is stale now.
+    expect("stale" in c.error_of("apply_edit", edits=[edit]),
+           "a second apply with the old hash is refused")
+    rc = c.call("recompile")
+    eq(rc["revision"], "r2", "a new revision")
+    eq(rc["previous_revision"], "r1", "the old one")
+    ch = changed(rc)
+    eq(list(ch), [f"{parent}.u_fast"], "only u_fast changed")
+    eq(ch[f"{parent}.u_fast"]["ports"]["d"]["actual"], ["data", "backup"],
+       "the new binding")
+    eq(rc["changes"]["instances_removed"], [], "nothing removed")
+    expect("seconds" in rc["timing"], "timed")
+    after = hashes(c)
+    for f, h in before.items():
+        if f != span["file"]:
+            eq(after[f], h, f"{f} is byte-identical")
+    expect(after[span["file"]] != before[span["file"]], "the parent changed")
+    fast2 = c.call("instance", path=f"{parent}.u_fast", revision="r2")
+    eq(port(fast2, "d")["connection"]["actual"], "backup", "now backup")
+    eq(port(fast2, "d")["bounds"]["width"], 8, "u_fast.d still 8 bits")
+    eq(fast2["language"], child_lang, "the child keeps its language")
+    slow2 = c.call("instance", path=f"{parent}.u_slow")
+    eq(port(slow2, "d")["connection"]["actual"], "data4", "u_slow intact")
+    eq(port(slow2, "d")["bounds"]["width"], 4, "u_slow.d still 4 bits")
+    expect("stale" in c.error_of("instance", path=f"{parent}.u_fast",
+                                 revision="r1"),
+           "r1 handles are stale")
+    expect("pending_edits" not in fast2, "nothing pending after recompile")
+    r = c.call("references", path=f"{parent}.backup")
+    expect(any(l.get("instance") == f"{parent}.u_fast" for l in r["loads"]),
+           "backup now feeds u_fast")
+
+
+def test_edit_mx_sv_vhdl(c):
+    load(c, "mx_sv_vhdl")
+    reconnect_d(c, "mx_sv_vhdl", "top", "VHDL")
+
+
+def test_edit_mx_vhdl_sv(c):
+    load(c, "mx_vhdl_sv")
+    reconnect_d(c, "mx_vhdl_sv", "vtop", "SV")
+    # The SV parameter and its relayed generic are intact.
+    w = param(c.call("instance", path="vtop.u_fast"), "W")
+    eq((w["status"], w["value"]), ("relayed", "8"), "W still relays 2*N")
+
+
+def test_edit_sv(c):
+    load(c, "sv")
+    reconnect_d(c, "sv", "top", "SV")
+    # A parameter override: u_fast W 8 -> 6.
+    w = param(c.call("instance", path="top.u_fast"), "W")
+    c.call("apply_edit", edits=[replace_span(c, w["override_span"], "6")])
+    ch = changed(c.call("recompile"))
+    eq(ch["top.u_fast"]["parameters"]["W"], ["8", "6"], "W changed")
+    eq(ch["top.u_fast"]["ports"]["d"]["bounds"], ["[7:0]", "[5:0]"],
+       "d narrowed")
+    # Text shared by generate siblings, and a shared definition.
+    g = c.call("instance", path="top.g[0].u")
+    pv = c.call("preview_edit", edits=[replace_span(
+        c, port(g, "q")["connection"]["actual_span"], "qg[1-i]")])
+    eq(sorted(pv["edits"][0]["impact"]["instantiation_of"]),
+       ["top.g[0].u", "top.g[1].u"], "both generated instances")
+    expect("shared by 2" in pv["edits"][0]["impact"]["warning"],
+           "the generate-sibling warning")
+    leaf = c.call("declaration", path="top.u_fast.d")
+    pv = c.call("preview_edit", edits=[replace_span(c, leaf["name_span"],
+                                                    "d")])
+    eq(pv["edits"][0]["impact"]["definition_instance_count"], 4,
+       "the definition has four instances")
+    expect("definition of leaf" in pv["edits"][0]["impact"]["warning"],
+           "the shared-definition warning")
+
+
+def test_edit_vhdl(c):
+    load(c, "vhdl")
+    reconnect_d(c, "vhdl", "top", "VHDL")
+    w = param(c.call("instance", path="top.u_fast"), "W")
+    c.call("apply_edit", edits=[replace_span(c, w["override_span"], "6")])
+    ch = changed(c.call("recompile"))
+    eq(ch["top.u_fast"]["parameters"]["w"], ["8", "6"], "W changed")
+    eq(ch["top.u_fast"]["ports"]["d"]["bounds"], ["7 downto 0",
+                                                  "5 downto 0"], "d narrowed")
+
+
+def relay_edit(c, fixture, top, lo, hi):
+    """Change the top's value: the widths refresh through both crossings."""
+    load(c, fixture)
+    tw = param(c.call("instance", path=top), "TW")
+    eq(tw["default_text"], "6", "the written default")
+    c.call("apply_edit", edits=[replace_span(c, tw["default_span"], "10")])
+    ch = changed(c.call("recompile"))
+    for path in [top, f"{top}.u_mid", f"{top}.u_mid.u_leaf"]:
+        expect(path in ch, f"{path} changed")
+        vals = list(ch[path]["parameters"].values())
+        eq(vals, [["6", "10"]], f"{path}: the relayed value")
+    eq(ch[f"{top}.u_mid.u_leaf"]["ports"]["a"]["bounds"], lo,
+       "the leaf's width across two boundaries")
+    eq(ch[f"{top}.u_mid"]["ports"]["a"]["bounds"], hi,
+       "the middle's width across one")
+
+
+def test_edit_relay_svs(c):
+    relay_edit(c, "mx_relay_svs", "top", ["[5:0]", "[9:0]"],
+               ["5 downto 0", "9 downto 0"])
+
+
+def test_edit_relay_vsv(c):
+    relay_edit(c, "mx_relay_vsv", "vtop", ["5 downto 0", "9 downto 0"],
+               ["[5:0]", "[9:0]"])
+
+
+def test_edit_conflicts(c):
+    """A bad set of edits changes nothing, in any language."""
+    load(c, "mx_vhdl_sv")
+    before = hashes(c)
+    h_v, h_s = file_hash(c, "vtop.vhd"), file_hash(c, "sreg.sv")
+    good = {"file": "vtop.vhd", "start": 0, "end": 0, "text": "-- x\n",
+            "expected_hash": h_v}
+    for bad, why in [
+            ({"file": "sreg.sv", "start": 0, "end": 1, "text": "",
+              "expected_hash": "fnv1a64:0000000000000000"}, "stale"),
+            ({"file": "sreg.sv", "start": 5, "end": 999999, "text": "",
+              "expected_hash": h_s}, "outside"),
+            ({"file": "nosuch.sv", "start": 0, "end": 0, "text": "",
+              "expected_hash": h_s}, "no file"),
+            ({"file": "sreg.sv", "start": 0, "end": 0, "text": ""},
+             "expected_hash"),
+            ({"file": "vtop.vhd", "start": 0, "end": 0, "text": "-- y\n",
+              "expected_hash": h_v}, "overlapping")]:
+        msg = c.error_of("apply_edit", edits=[good, bad])
+        expect(why in msg and "nothing was changed" in msg,
+               f"rejected for {why}: {msg}")
+        expect(not c.call("preview_edit", edits=[good, bad])["ok"],
+               f"the preview flags {why}")
+    eq(hashes(c), before, "no file changed")
+    expect("pending_edits" not in c.call("list_tops"), "nothing pending")
+    # Overlapping ranges inside one file.
+    msg = c.error_of("apply_edit", edits=[
+        {"file": "sreg.sv", "start": 10, "end": 20, "text": "a",
+         "expected_hash": h_s},
+        {"file": "sreg.sv", "start": 15, "end": 25, "text": "b",
+         "expected_hash": h_s}])
+    expect("overlapping" in msg, "overlapping ranges")
+
+
+def test_edit_write(c):
+    """write: true writes the edited file, and only it."""
+    tmp = tempfile.mkdtemp(prefix="mcp_write_")
+    try:
+        d = os.path.join(tmp, "mx_vhdl_sv")
+        shutil.copytree(os.path.join(HERE, "mx_vhdl_sv"), d)
+        orig = {f: open(os.path.join(d, f), "rb").read()
+                for f in os.listdir(d)}
+        load(c, "mx_vhdl_sv", cwd=d)
+        fast = c.call("instance", path="vtop.u_fast")
+        span = port(fast, "d")["connection"]["actual_span"]
+        c.call("apply_edit", edits=[replace_span(c, span, "backup")],
+               write=True)
+        new = open(os.path.join(d, "vtop.vhd"), "rb").read()
+        a, b = span["bytes"]
+        eq(new, orig["vtop.vhd"][:a] + b"backup" + orig["vtop.vhd"][b:],
+           "the written file is the original with one span replaced")
+        eq(open(os.path.join(d, "sreg.sv"), "rb").read(), orig["sreg.sv"],
+           "the SV child is untouched")
+        expect(not any(f.endswith(".tmp") for f in os.listdir(d)),
+               "no temporary left")
+        rc = c.call("recompile", measure_cold=True)
+        eq(rc["timing"]["cold_process_status"], 0, "the cold reference runs")
+        expect("cold_note" not in rc["timing"], "the edit was on disk")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
 TESTS = [test_protocol, test_sv, test_vhdl, test_mx_sv_vhdl, test_mx_vhdl_sv,
-         test_mx_relay_svs, test_mx_relay_vsv, test_diagnostics]
+         test_mx_relay_svs, test_mx_relay_vsv, test_diagnostics,
+         test_edit_sv, test_edit_vhdl, test_edit_mx_sv_vhdl,
+         test_edit_mx_vhdl_sv, test_edit_relay_svs, test_edit_relay_vsv,
+         test_edit_conflicts, test_edit_write]
 
 
 def main():

@@ -509,6 +509,13 @@ json DesignSession::withRevision(json result) const {
   json out;
   out["revision"] = m_rev ? "r" + std::to_string(m_rev->id) : "";
   for (auto& [k, v] : result.items()) out[k] = std::move(v);
+  if (!m_dirty.empty()) {
+    // Edits applied since this revision was compiled: the answers above
+    // describe the design before them.
+    json files = json::array();
+    for (const std::string& f : m_dirty) files.push_back(relName(f));
+    out["pending_edits"] = std::move(files);
+  }
   return out;
 }
 
@@ -793,9 +800,11 @@ json DesignSession::loadDesign(const json& args) {
     fs::create_directories(m_outDir, ec);
   }
   m_overlay.clear();
+  m_dirty.clear();
   m_rev.reset();  // shut the previous compiler down first
   double seconds = 0;
   m_rev = compile(&seconds);
+  m_firstSeconds = seconds;
   json out;
   out["compile_seconds"] = seconds;
   json tops = json::array();
@@ -803,11 +812,7 @@ json DesignSession::loadDesign(const json& args) {
   out["tops"] = std::move(tops);
   out["instances"] = m_rev->nodes.size();
   out["files"] = m_rev->files.size();
-  const ErrorContainer::Stats st = m_rev->errors->getErrorStats();
-  out["diagnostics"] = {{"fatal", st.nbFatal},
-                        {"syntax", st.nbSyntax},
-                        {"error", st.nbError},
-                        {"warning", st.nbWarning}};
+  out["diagnostics"] = diagnosticCounts();
   if (m_rev->design == nullptr)
     out["note"] = "no design was produced: see the diagnostics tool";
   else if (m_rev->view == nullptr)
@@ -1059,8 +1064,14 @@ json DesignSession::paramsOf(const InstNode* n) const {
           eq = rest.find('=');
           skip = 1;
         }
-        if (eq != std::string_view::npos)
-          p["default_text"] = std::string(trim(rest.substr(eq + skip)));
+        if (eq != std::string_view::npos) {
+          const std::string_view def = trim(rest.substr(eq + skip));
+          p["default_text"] = std::string(def);
+          const uint32_t at = decl->VpiStartOffset() +
+                              static_cast<uint32_t>(def.data() - text.data());
+          p["default_span"] = spanJson(decl->Source_file(), at,
+                                       at + static_cast<uint32_t>(def.size()));
+        }
       }
     }
     // The override written at the instance, by name or by position.
@@ -1797,6 +1808,8 @@ json DesignSession::source(const json& args) {
   const std::string name = args.value("file", "");
   const source_file* f = fileByName(name);
   if (f == nullptr) throw ToolError{"no file '" + name + "' in the design"};
+  if (m_dirty.count(physicalOf(f)) != 0)
+    return editedSource(args, physicalOf(f));
   const std::string_view bytes = f->VpiSourceContent();
   int64_t start = 0, end = static_cast<int64_t>(bytes.size());
   if (args.contains("start")) start = args["start"].get<int64_t>();
@@ -1875,6 +1888,49 @@ json DesignSession::objectAt(const json& args) {
   return withRevision(std::move(out));
 }
 
+namespace {
+// An internal error of the source view itself, not of the design: the
+// source view tried to link an object its model does not allow (Surelog
+// #4632, VHDL record aggregates).  Reported apart, so a clean design does
+// not read as a broken one.
+bool isSourceViewInternal(const Error& e, const std::string& msg) {
+  return e.getType() == ErrorDefinition::UHDM_WRONG_OBJECT_TYPE &&
+         msg.find("source_linked_group") != std::string::npos;
+}
+
+std::string formatError(ErrorContainer* errors, const Error& e) {
+  // A fresh copy: the original is marked reported once printed (even with
+  // -nostdout), and a reported message formats to nothing.
+  const Error fresh(e.getType(), e.getLocations());
+  auto [msg, reported, fatal] = errors->createErrorMessage(fresh, false);
+  (void)reported;
+  (void)fatal;
+  while (!msg.empty() && (msg.back() == '\n' || msg.back() == '\r'))
+    msg.pop_back();
+  return msg;
+}
+}  // namespace
+
+json DesignSession::diagnosticCounts() const {
+  const ErrorContainer::Stats st = m_rev->errors->getErrorStats();
+  int internal = 0;
+  for (const Error& e : m_rev->errors->getErrors())
+    if (e.getType() == ErrorDefinition::UHDM_WRONG_OBJECT_TYPE &&
+        isSourceViewInternal(e, formatError(m_rev->errors.get(), e)))
+      ++internal;
+  json out{{"fatal", st.nbFatal},
+           {"syntax", st.nbSyntax},
+           {"error", st.nbError - internal},
+           {"warning", st.nbWarning}};
+  if (internal != 0) {
+    out["source_view_internal"] = internal;
+    out["source_view_note"] =
+        "internal source-view errors (Surelog #4632): the objects involved "
+        "have no source link; the design itself is not affected";
+  }
+  return out;
+}
+
 json DesignSession::diagnostics(const json& args) {
   checkRevision(args);
   const Revision& r = rev();
@@ -1900,6 +1956,7 @@ json DesignSession::diagnostics(const json& args) {
                       : minSev == "warning" ? 3
                       : minSev == "note"    ? 4
                                             : 5;
+  const bool wantInternal = args.value("source_view_internal", false);
   const auto& info = ErrorDefinition::getErrorInfoMap();
   json list = json::array();
   size_t total = 0;
@@ -1908,17 +1965,13 @@ json DesignSession::diagnostics(const json& args) {
     const ErrorDefinition::ErrorSeverity sev =
         it == info.end() ? ErrorDefinition::INFO : it->second.m_severity;
     if (rank(sev) > maxRank) continue;
+    const std::string msg = formatError(r.errors.get(), e);
+    const bool internal = isSourceViewInternal(e, msg);
+    if (internal && !wantInternal) continue;
     ++total;
     if (list.size() >= limit) continue;
-    // A fresh copy: the original is marked reported once printed (even with
-    // -nostdout), and a reported message formats to nothing.
-    const Error fresh(e.getType(), e.getLocations());
-    auto [msg, reported, fatal] = r.errors->createErrorMessage(fresh, false);
-    (void)reported;
-    (void)fatal;
-    while (!msg.empty() && (msg.back() == '\n' || msg.back() == '\r'))
-      msg.pop_back();
-    json d{{"severity", rank(sev) == 0   ? "fatal"
+    json d{{"severity", internal         ? "source_view_internal"
+                        : rank(sev) == 0 ? "fatal"
                         : rank(sev) == 1 ? "syntax"
                         : rank(sev) == 2 ? "error"
                         : rank(sev) == 3 ? "warning"
@@ -1965,6 +2018,718 @@ json DesignSession::files(const json& args) {
     return a["order"].get<int>() < b["order"].get<int>();
   });
   return withRevision({{"files", std::move(list)}});
+}
+
+// ------------------------------------------------------------------ edits
+
+namespace {
+
+std::string fnv1a64(std::string_view s) {
+  uint64_t h = 0xcbf29ce484222325ULL;
+  for (const char c : s) {
+    h ^= static_cast<unsigned char>(c);
+    h *= 0x100000001b3ULL;
+  }
+  char buf[32];
+  std::snprintf(buf, sizeof(buf), "fnv1a64:%016llx",
+                static_cast<unsigned long long>(h));
+  return buf;
+}
+
+std::vector<uint32_t> lineStarts(std::string_view b) {
+  std::vector<uint32_t> starts{0};
+  for (uint32_t i = 0; i < b.size(); ++i)
+    if (b[i] == '\n') starts.push_back(i + 1);
+  return starts;
+}
+
+std::string lineColText(const std::vector<uint32_t>& starts, uint32_t off) {
+  const auto it = std::upper_bound(starts.begin(), starts.end(), off);
+  const uint32_t line = static_cast<uint32_t>(it - starts.begin());
+  return std::to_string(line) + ":" +
+         std::to_string(off - starts[line - 1] + 1);
+}
+
+// The lines of `b`, each with its line ending.
+std::vector<std::string_view> splitLines(std::string_view b) {
+  std::vector<std::string_view> out;
+  size_t at = 0;
+  while (at < b.size()) {
+    const size_t nl = b.find('\n', at);
+    const size_t end = nl == std::string_view::npos ? b.size() : nl + 1;
+    out.push_back(b.substr(at, end - at));
+    at = end;
+  }
+  return out;
+}
+
+// A unified diff of `before` -> `after`, where the edits changed the bytes
+// [s_i, e_i) of `before`: one hunk per group of nearby edits, 3 lines of
+// context.
+std::string unifiedDiff(const std::string& name, const std::string& before,
+                        const std::string& after,
+                        const std::vector<Edit>& edits) {
+  const std::vector<std::string_view> a = splitLines(before);
+  const std::vector<std::string_view> b = splitLines(after);
+  const std::vector<uint32_t> sa = lineStarts(before);
+  auto lineOf = [](const std::vector<uint32_t>& st, uint32_t off) {
+    return static_cast<int64_t>(std::upper_bound(st.begin(), st.end(), off) -
+                                st.begin()) -
+           1;  // 0-based
+  };
+  // Old line range [a0, a1) each edit touches, and its line delta.
+  struct Range {
+    int64_t a0, a1, delta;
+  };
+  std::vector<Range> ranges;
+  for (const Edit& e : edits) {
+    const int64_t a0 = lineOf(sa, e.start);
+    int64_t a1 = lineOf(sa, e.end > e.start ? e.end - 1 : e.start) + 1;
+    a1 = std::max(a1, a0 + 1);
+    int64_t oldNl = 0, newNl = 0;
+    for (uint32_t i = e.start; i < e.end; ++i) oldNl += before[i] == '\n';
+    for (char c : e.text) newNl += c == '\n';
+    ranges.push_back({a0, std::min<int64_t>(a1, a.size()), newNl - oldNl});
+  }
+  std::string out = "--- a/" + name + "\n+++ b/" + name + "\n";
+  constexpr int64_t kContext = 3;
+  int64_t shift = 0;  // new line index - old line index before a group
+  for (size_t i = 0; i < ranges.size();) {
+    size_t j = i;
+    int64_t a0 = std::max<int64_t>(0, ranges[i].a0 - kContext);
+    int64_t a1 = ranges[i].a1;
+    int64_t delta = ranges[i].delta;
+    while (j + 1 < ranges.size() &&
+           ranges[j + 1].a0 - kContext <= a1 + kContext) {
+      ++j;
+      a1 = std::max(a1, ranges[j].a1);
+      delta += ranges[j].delta;
+    }
+    a1 = std::min<int64_t>(static_cast<int64_t>(a.size()), a1 + kContext);
+    const int64_t b0 = a0 + shift;
+    const int64_t b1 =
+        std::min<int64_t>(static_cast<int64_t>(b.size()), a1 + shift + delta);
+    out += "@@ -" + std::to_string(a0 + 1) + "," + std::to_string(a1 - a0) +
+           " +" + std::to_string(b0 + 1) + "," + std::to_string(b1 - b0) +
+           " @@\n";
+    // The unchanged prefix and suffix of the window are context; the rest
+    // is removed / added.
+    int64_t pre = 0;
+    while (a0 + pre < a1 && b0 + pre < b1 && a[a0 + pre] == b[b0 + pre]) ++pre;
+    int64_t suf = 0;
+    while (a1 - suf - 1 >= a0 + pre && b1 - suf - 1 >= b0 + pre &&
+           a[a1 - suf - 1] == b[b1 - suf - 1])
+      ++suf;
+    auto emit = [&](char tag, std::string_view line) {
+      out += tag;
+      out += line;
+      if (line.empty() || line.back() != '\n')
+        out += "\n\\ No newline at end of file\n";
+    };
+    for (int64_t k = a0; k < a0 + pre; ++k) emit(' ', a[k]);
+    for (int64_t k = a0 + pre; k < a1 - suf; ++k) emit('-', a[k]);
+    for (int64_t k = b0 + pre; k < b1 - suf; ++k) emit('+', b[k]);
+    for (int64_t k = a1 - suf; k < a1; ++k) emit(' ', a[k]);
+    shift += delta;
+    i = j + 1;
+  }
+  return out;
+}
+
+}  // namespace
+
+std::string DesignSession::physicalOf(const source_file* f) const {
+  return fs::path(f->VpiPhysicalPath()).lexically_normal().string();
+}
+
+std::string DesignSession::currentContent(const std::string& physical) const {
+  auto it = m_overlay.find(physical);
+  if (it != m_overlay.end()) return it->second;
+  auto ft = rev().files.find(physical);
+  if (ft != rev().files.end())
+    return std::string(ft->second->VpiSourceContent());
+  std::ifstream in(physical, std::ios::binary);
+  std::ostringstream ss;
+  ss << in.rdbuf();
+  return ss.str();
+}
+
+// The source tool on a file edited since the revision was compiled: its
+// current bytes, not the revision's.
+json DesignSession::editedSource(const json& args,
+                                 const std::string& physical) const {
+  const std::string bytes = currentContent(physical);
+  const std::vector<uint32_t> starts = lineStarts(bytes);
+  int64_t start = args.value("start", int64_t{0});
+  int64_t end = args.value("end", static_cast<int64_t>(bytes.size()));
+  if (args.contains("line")) {
+    const int64_t l0 = args["line"].get<int64_t>();
+    const int64_t l1 = args.value("end_line", l0);
+    if (l0 < 1 || l0 > static_cast<int64_t>(starts.size()))
+      throw ToolError{"line out of the file"};
+    start = starts[l0 - 1];
+    end = l1 < static_cast<int64_t>(starts.size())
+              ? starts[l1]
+              : static_cast<int64_t>(bytes.size());
+  }
+  if (start < 0 || end < start || end > static_cast<int64_t>(bytes.size()))
+    throw ToolError{"range out of the file"};
+  json out;
+  out["file"] = relName(physical);
+  out["at"] = lineColText(starts, static_cast<uint32_t>(start)) + "-" +
+              lineColText(starts, static_cast<uint32_t>(end));
+  out["bytes"] = {start, end};
+  out["edited"] = true;
+  out["content_hash"] = fnv1a64(bytes);
+  const size_t max = args.value("max_bytes", 16384);
+  std::string text = bytes.substr(start, end - start);
+  if (text.size() > max) {
+    text.resize(max);
+    out["truncated"] = true;
+  }
+  out["text"] = std::move(text);
+  return withRevision(std::move(out));
+}
+
+std::vector<Edit> DesignSession::parseEdits(
+    const json& args, json& conflicts,
+    std::map<std::string, std::string>& after) const {
+  if (!args.contains("edits") || !args["edits"].is_array() ||
+      args["edits"].empty())
+    throw ToolError{
+        "'edits' is required: [{file, start, end | line, col, end_line, "
+        "end_col, text, expected_hash}]"};
+  std::vector<Edit> edits;
+  std::map<std::string, std::string> before;
+  int index = 0;
+  for (const json& e : args["edits"]) {
+    const int i = index++;
+    auto conflict = [&](const std::string& why) {
+      conflicts.push_back({{"edit", i}, {"error", why}});
+    };
+    const std::string name = e.value("file", "");
+    const source_file* f = fileByName(name);
+    if (f == nullptr) {
+      conflict("no file '" + name + "' in the design");
+      continue;
+    }
+    if (f->VpiSynthetic()) {
+      conflict(name + " is generated by Surelog, not a source file");
+      continue;
+    }
+    const std::string physical = physicalOf(f);
+    if (before.count(physical) == 0)
+      before[physical] = currentContent(physical);
+    const std::string& bytes = before[physical];
+    const std::string hash = fnv1a64(bytes);
+    const std::string want = e.value("expected_hash", "");
+    if (want.empty()) {
+      conflict("'expected_hash' is required (the file's content_hash)");
+      continue;
+    }
+    if (want != hash) {
+      conflict("stale: " + relName(physical) + " has content hash " + hash +
+               ", the edit expects " + want);
+      continue;
+    }
+    if (!e.contains("text") || !e["text"].is_string()) {
+      conflict("'text' (the replacement) is required");
+      continue;
+    }
+    Edit ed;
+    ed.file = physical;
+    ed.text = e["text"].get<std::string>();
+    int64_t s = -1, t = -1;
+    if (e.contains("start")) {
+      s = e["start"].get<int64_t>();
+      t = e.value("end", s);
+    } else if (e.contains("line")) {
+      const std::vector<uint32_t> st = lineStarts(bytes);
+      auto at = [&](int64_t line, int64_t col) -> int64_t {
+        if (line < 1 || line > static_cast<int64_t>(st.size())) return -1;
+        return st[line - 1] + std::max<int64_t>(col, 1) - 1;
+      };
+      s = at(e["line"].get<int64_t>(), e.value("col", 1));
+      t = at(e.value("end_line", e["line"].get<int64_t>()),
+             e.value("end_col", e.value("col", 1)));
+    } else {
+      conflict("give a range: start / end bytes, or line / col");
+      continue;
+    }
+    if (s < 0 || t < s || t > static_cast<int64_t>(bytes.size())) {
+      conflict("range [" + std::to_string(s) + ", " + std::to_string(t) +
+               ") is outside " + relName(physical) + " (" +
+               std::to_string(bytes.size()) + " bytes)");
+      continue;
+    }
+    ed.start = static_cast<uint32_t>(s);
+    ed.end = static_cast<uint32_t>(t);
+    edits.push_back(std::move(ed));
+  }
+  std::stable_sort(
+      edits.begin(), edits.end(), [](const Edit& a, const Edit& b) {
+        return a.file != b.file ? a.file < b.file : a.start < b.start;
+      });
+  for (size_t i = 1; i < edits.size(); ++i) {
+    const Edit& a = edits[i - 1];
+    const Edit& b = edits[i];
+    if (a.file != b.file) continue;
+    if (b.start < a.end || (a.start == b.start && a.start == a.end))
+      conflicts.push_back({{"error", "overlapping edits in " + relName(a.file) +
+                                         ": [" + std::to_string(a.start) +
+                                         ", " + std::to_string(a.end) +
+                                         ") and [" + std::to_string(b.start) +
+                                         ", " + std::to_string(b.end) + ")"}});
+  }
+  if (!conflicts.empty()) return edits;
+  for (const auto& [file, bytes] : before) {
+    std::string out = bytes;
+    for (auto it = edits.rbegin(); it != edits.rend(); ++it)
+      if (it->file == file)
+        out.replace(it->start, it->end - it->start, it->text);
+    after[file] = std::move(out);
+  }
+  return edits;
+}
+
+// What an edit touches: the constructs around it, the definition it is in
+// and every instance of it, the instantiation it is in, preprocessor
+// regions, and the units that depend on it.
+json DesignSession::impactOf(const Edit& e) const {
+  json j;
+  const Revision& r = rev();
+  auto ft = r.files.find(e.file);
+  if (ft == r.files.end()) return j;
+  const source_file* f = ft->second;
+  if (m_dirty.count(e.file) != 0) {
+    j["note"] =
+        "the file has edits not yet recompiled: impact is not analyzed; "
+        "recompile first";
+    return j;
+  }
+  const bool vhdl = f->VpiLanguage() == vpiVhdlLanguage;
+  // The nodes containing the whole edit, outermost first.
+  std::vector<const source_node*> chain;
+  std::function<void(const VectorOfsource_node*)> walk =
+      [&](const VectorOfsource_node* v) {
+        if (v == nullptr) return;
+        for (const source_node* n : *v) {
+          const bool inside = n->VpiStartOffset() <= e.start &&
+                              e.end <= n->VpiEndOffset() &&
+                              (e.start < n->VpiEndOffset() ||
+                               n->VpiStartOffset() == n->VpiEndOffset());
+          if (inside) {
+            chain.push_back(n);
+            walk(n->Source_nodes());
+            return;
+          }
+        }
+      };
+  walk(f->Source_nodes());
+  json context = json::array();
+  for (auto it = chain.rbegin(); it != chain.rend(); ++it)
+    context.push_back(
+        nodeKindName((*it)->VpiSourceKind()) +
+        ((*it)->VpiName().empty() ? "" : " " + std::string((*it)->VpiName())));
+  j["context"] = std::move(context);
+  const source_node* unit = chain.empty() ? nullptr : chain.front();
+  if (unit == nullptr) {
+    j["unit"] = nullptr;
+    j["note"] =
+        "outside every design unit (comments, directives, context "
+        "clauses)";
+  } else {
+    // The definition the edited text belongs to.
+    std::string def(unit->VpiName());
+    const int k = unit->VpiSourceKind();
+    if (k == vpiSrcVhdlArchitecture)
+      forEach<source_node>(unit->Source_nodes(), [&](source_node* c) {
+        if (c->VpiSourceKind() == vpiSrcReference && def == unit->VpiName())
+          def = std::string(c->VpiName());
+      });
+    j["unit"] = {{"kind", nodeKindName(k)},
+                 {"name", std::string(unit->VpiName())},
+                 {"language", vhdl ? "VHDL" : "SV"}};
+    if (k == vpiSrcVhdlArchitecture) j["unit"]["entity"] = def;
+    // Instances of that definition (with that architecture for VHDL).
+    json insts = json::array();
+    size_t count = 0;
+    for (const InstNode& n : r.nodes) {
+      const auto* i = any_cast<const UHDM::instance*>(n.obj);
+      if (i == nullptr || lower(stripLib(i->VpiDefName())) != lower(def))
+        continue;
+      if (k == vpiSrcVhdlArchitecture) {
+        const auto* m = any_cast<const module_inst*>(n.obj);
+        if (m == nullptr ||
+            lower(m->VpiArchitectureName()) != lower(unit->VpiName()))
+          continue;
+      }
+      if (count++ < 20) insts.push_back(n.path);
+    }
+    j["definition_instances"] = std::move(insts);
+    j["definition_instance_count"] = count;
+    // Inside an instantiation: the instances written by this text.
+    const source_node* instNode = nullptr;
+    for (const source_node* n : chain)
+      if (n->VpiSourceKind() == vpiSrcSvInstance ||
+          n->VpiSourceKind() == vpiSrcSvInstantiation ||
+          n->VpiSourceKind() == vpiSrcVhdlInstance)
+        instNode = n;
+    bool inInstantiation = false;
+    if (instNode != nullptr) {
+      inInstantiation = true;
+      if (r.byInstanceNode.empty())
+        for (const InstNode& x : r.nodes)
+          if (const source_node* sn = instanceNode(&x))
+            r.byInstanceNode[sn].push_back(&x);
+      json written = json::array();
+      for (const auto& [sn, list] : r.byInstanceNode) {
+        // The instance node itself, or one inside the instantiation.
+        if (sn->Source_file() != f ||
+            sn->VpiStartOffset() < instNode->VpiStartOffset() ||
+            sn->VpiEndOffset() > instNode->VpiEndOffset())
+          continue;
+        for (const InstNode* x : list) written.push_back(x->path);
+      }
+      j["instantiation_of"] = written;
+      if (written.size() > 1)
+        j["warning"] =
+            "this instantiation text is shared by " +
+            std::to_string(written.size()) +
+            " instances (a generate loop or a multi-instance statement): "
+            "the edit changes all of them";
+    }
+    if (!inInstantiation && count > 1)
+      j["warning"] = "the edit is in the definition of " + def +
+                     ", shared by " + std::to_string(count) + " instances";
+    // Units that depend on a package.
+    if (k == vpiSrcVhdlPackage || k == vpiSrcVhdlPackageBody ||
+        k == vpiSrcSvPackage) {
+      json users = json::array();
+      const std::string pkg = lower(unit->VpiName());
+      for (const auto& [path, uf] : r.files) {
+        forEach<source_node>(uf->Source_nodes(), [&](source_node* top) {
+          bool uses = false;
+          std::function<void(const source_node*)> scan =
+              [&](const source_node* n) {
+                if ((n->VpiSourceKind() == vpiSrcVhdlUseClause ||
+                     n->VpiSourceKind() == vpiSrcSvImport) &&
+                    lower(n->VpiName()).find(pkg) != std::string::npos)
+                  uses = true;
+                forEach<source_node>(n->Source_nodes(), scan);
+              };
+          scan(top);
+          if (uses && top != unit)
+            users.push_back({{"unit", std::string(top->VpiName())},
+                             {"file", relName(path)}});
+        });
+      }
+      j["dependent_units"] = std::move(users);
+    }
+  }
+  // Preprocessor regions the edit overlaps.
+  json regions = json::array();
+  forEach<source_region>(f->Source_regions(), [&](source_region* g) {
+    if (g->VpiEndOffset() <= e.start || g->VpiStartOffset() >= e.end) {
+      if (!(e.start == e.end && g->VpiStartOffset() < e.start &&
+            e.start < g->VpiEndOffset()))
+        return;
+    }
+    json x{{"kind", g->VpiSourceKind() == vpiSrcInactive ? "inactive"
+                    : g->VpiSourceKind() == vpiSrcMacroDefinition
+                        ? "macro_definition"
+                    : g->VpiSourceKind() == vpiSrcFiltered ? "filtered"
+                                                           : "directive"},
+           {"name", std::string(g->VpiName())}};
+    if (g->VpiSourceKind() == vpiSrcMacroDefinition) {
+      size_t uses = 0;
+      for (const auto& [p, uf] : r.files)
+        forEach<source_occurrence>(uf->Source_occurrences(),
+                                   [&](source_occurrence* o) {
+                                     if (o->Definition() == g) ++uses;
+                                   });
+      x["expansions"] = uses;
+    }
+    if (g->VpiSourceKind() == vpiSrcInactive)
+      x["note"] = "not compiled in this configuration: no semantic effect";
+    regions.push_back(std::move(x));
+  });
+  if (!regions.empty()) j["regions"] = std::move(regions);
+  // A header: the files that include it.
+  json includers = json::array();
+  for (const auto& [p, uf] : r.files)
+    forEach<source_occurrence>(uf->Source_occurrences(),
+                               [&](source_occurrence* o) {
+                                 if (o->Target_file() == f)
+                                   includers.push_back(relName(p));
+                               });
+  if (!includers.empty()) j["included_by"] = std::move(includers);
+  return j;
+}
+
+json DesignSession::previewEdit(const json& args) {
+  checkRevision(args);
+  json conflicts = json::array();
+  std::map<std::string, std::string> after;
+  const std::vector<Edit> edits = parseEdits(args, conflicts, after);
+  json out;
+  out["ok"] = conflicts.empty();
+  if (!conflicts.empty()) {
+    out["conflicts"] = std::move(conflicts);
+    return withRevision(std::move(out));
+  }
+  json files = json::array();
+  for (const auto& [file, bytes] : after) {
+    std::vector<Edit> mine;
+    for (const Edit& e : edits)
+      if (e.file == file) mine.push_back(e);
+    const std::string before = currentContent(file);
+    files.push_back(
+        {{"file", relName(file)},
+         {"old_hash", fnv1a64(before)},
+         {"new_hash", fnv1a64(bytes)},
+         {"diff", unifiedDiff(relName(file), before, bytes, mine)}});
+  }
+  out["files"] = std::move(files);
+  json list = json::array();
+  for (const Edit& e : edits) {
+    const std::string before = currentContent(e.file);
+    const std::vector<uint32_t> st = lineStarts(before);
+    json x{
+        {"file", relName(e.file)},
+        {"at", lineColText(st, e.start) + "-" + lineColText(st, e.end)},
+        {"bytes", {e.start, e.end}},
+        {"old_text",
+         clip(std::string_view(before).substr(e.start, e.end - e.start), 400)},
+        {"new_text", clip(e.text, 400)}};
+    x["impact"] = impactOf(e);
+    list.push_back(std::move(x));
+  }
+  out["edits"] = std::move(list);
+  // Every other design file is left byte for byte.
+  out["unchanged_files"] = rev().files.size() - after.size();
+  return withRevision(std::move(out));
+}
+
+json DesignSession::applyEdit(const json& args) {
+  checkRevision(args);
+  json conflicts = json::array();
+  std::map<std::string, std::string> after;
+  const std::vector<Edit> edits = parseEdits(args, conflicts, after);
+  if (!conflicts.empty())
+    throw ToolError{"rejected, nothing was changed: " + conflicts.dump()};
+  const bool write = args.value("write", false);
+  if (write) {
+    // All or nothing: every file goes to a temporary first.
+    std::vector<std::pair<fs::path, fs::path>> moves;
+    std::string failure;
+    for (const auto& [file, bytes] : after) {
+      const fs::path tmp = fs::path(file + ".surelog-mcp.tmp");
+      std::ofstream o(tmp, std::ios::binary);
+      o.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
+      o.close();
+      if (!o) {
+        failure = "cannot write " + tmp.string();
+        break;
+      }
+      moves.emplace_back(tmp, fs::path(file));
+    }
+    if (!failure.empty()) {
+      std::error_code ec;
+      for (const auto& [tmp, dst] : moves) fs::remove(tmp, ec);
+      throw ToolError{"rejected, nothing was changed: " + failure};
+    }
+    for (const auto& [tmp, dst] : moves) {
+      std::error_code ec;
+      fs::rename(tmp, dst, ec);
+      if (ec)
+        throw ToolError{"writing " + dst.string() + " failed after " +
+                        "the edit was accepted: " + ec.message()};
+    }
+  }
+  json files = json::array();
+  for (auto& [file, bytes] : after) {
+    files.push_back({{"file", relName(file)},
+                     {"new_hash", fnv1a64(bytes)},
+                     {"written", write}});
+    m_overlay[file] = std::move(bytes);
+    m_dirty.insert(file);
+  }
+  json out;
+  out["applied"] = edits.size();
+  out["files"] = std::move(files);
+  out["next"] =
+      "call recompile to analyze the edited design; until then, queries "
+      "answer from revision r" +
+      std::to_string(rev().id);
+  return withRevision(std::move(out));
+}
+
+Snapshot DesignSession::snapshot() const {
+  Snapshot s;
+  for (const InstNode& n : rev().nodes) {
+    InstSnapshot x;
+    const json sum = nodeSummary(&n, false);
+    x.definition = sum.value("definition", n.kind);
+    x.language = sum.value("language", "");
+    x.library = sum.value("library", "");
+    x.architecture = sum.value("architecture", "");
+    for (const json& p : paramsOf(&n))
+      x.params[p["name"].get<std::string>()] = p.value("value", "");
+    for (const json& p : portsOf(&n, 100000)) {
+      json q;
+      if (p.contains("bounds")) q["bounds"] = p["bounds"].value("text", "");
+      if (p.contains("connection")) {
+        q["actual"] = p["connection"].value("actual", "");
+        q["bound_to"] = p["connection"].value("bound_to", "");
+      }
+      x.ports[p["name"].get<std::string>()] = std::move(q);
+    }
+    s.emplace(n.path, std::move(x));
+  }
+  return s;
+}
+
+json DesignSession::diffSnapshots(const Snapshot& before,
+                                  const Snapshot& after) const {
+  json added = json::array(), removed = json::array(), changed = json::array();
+  size_t unchanged = 0;
+  for (const auto& [path, b] : before)
+    if (after.count(path) == 0) removed.push_back(path);
+  for (const auto& [path, a] : after) {
+    auto it = before.find(path);
+    if (it == before.end()) {
+      added.push_back(path);
+      continue;
+    }
+    const InstSnapshot& b = it->second;
+    json c;
+    c["path"] = path;
+    auto field = [&](const char* name, const std::string& x,
+                     const std::string& y) {
+      if (x != y) c[name] = {x, y};
+    };
+    field("definition", b.definition, a.definition);
+    field("language", b.language, a.language);
+    field("library", b.library, a.library);
+    field("architecture", b.architecture, a.architecture);
+    json params;
+    for (const auto& [k, v] : a.params) {
+      auto pt = b.params.find(k);
+      if (pt == b.params.end())
+        params[k] = {nullptr, v};
+      else if (pt->second != v)
+        params[k] = {pt->second, v};
+    }
+    for (const auto& [k, v] : b.params)
+      if (a.params.count(k) == 0) params[k] = {v, nullptr};
+    if (!params.is_null()) c["parameters"] = std::move(params);
+    json ports;
+    for (const auto& [k, v] : a.ports) {
+      auto pt = b.ports.find(k);
+      if (pt == b.ports.end()) {
+        ports[k] = {{"added", v}};
+        continue;
+      }
+      json d;
+      for (const char* f : {"bounds", "actual", "bound_to"}) {
+        const std::string x = pt->second.value(f, "");
+        const std::string y = v.value(f, "");
+        if (x != y) d[f] = {x, y};
+      }
+      if (!d.is_null()) ports[k] = std::move(d);
+    }
+    for (const auto& [k, v] : b.ports)
+      if (a.ports.count(k) == 0) ports[k] = {{"removed", v}};
+    if (!ports.is_null()) c["ports"] = std::move(ports);
+    if (c.size() == 1)
+      ++unchanged;
+    else
+      changed.push_back(std::move(c));
+  }
+  return {{"instances_added", std::move(added)},
+          {"instances_removed", std::move(removed)},
+          {"instances_changed", std::move(changed)},
+          {"instances_unchanged", unchanged}};
+}
+
+json DesignSession::recompile(const json& args) {
+  checkRevision(args);
+  const int oldId = rev().id;
+  const double oldSeconds = rev().seconds;
+  const Snapshot before = snapshot();
+  const std::set<std::string> edited = m_dirty;
+  // The old compiler goes first: two live compilations would double the
+  // memory, and nothing of the old one is used past the snapshot.
+  m_rev.reset();
+  double seconds = 0;
+  m_rev = compile(&seconds);
+  m_dirty.clear();
+  json out;
+  out["previous_revision"] = "r" + std::to_string(oldId);
+  out["stale"] = "paths, spans and hashes from r" + std::to_string(oldId) +
+                 " are stale: query again";
+  json files = json::array();
+  for (const std::string& f : edited) files.push_back(relName(f));
+  out["edited_files"] = std::move(files);
+  out["diagnostics"] = diagnosticCounts();
+  if (m_rev->design == nullptr)
+    out["note"] = "no design was produced: see the diagnostics tool";
+  out["changes"] = diffSnapshots(before, snapshot());
+  json timing;
+  timing["seconds"] = seconds;
+  timing["previous_compile_seconds"] = oldSeconds;
+  timing["first_compile_seconds"] = m_firstSeconds;
+  timing["mode"] = "full";
+  timing["reused"] = {"the server process (no start-up)",
+                      "edited files are read from memory"};
+  timing["not_reused"] =
+      "everything else: -sourceview records the source while files are "
+      "preprocessed and parsed, so it turns Surelog's parse cache off; every "
+      "file is parsed again, the precompiled IEEE library is restored "
+      "again, and the design is elaborated whole";
+  if (args.value("measure_cold", false)) {
+    // A cold reference: a fresh surelog process on the same command line.
+    // It reads the files on disk, so edits held only in memory are not in
+    // it (the result says so).
+    auto quote = [](const std::string& a) {
+      std::string q = "'";
+      for (const char c : a)
+        q += c == '\'' ? std::string("'\\''") : std::string(1, c);
+      return q + "'";
+    };
+    std::error_code ec;
+    const fs::path self = fs::read_symlink("/proc/self/exe", ec);
+    const fs::path exe = ec ? fs::path() : self.parent_path() / "surelog";
+    if (!exe.empty() && fs::exists(exe, ec)) {
+      std::string cmd =
+          "cd " + quote(m_cwd.string()) + " && " + quote(exe.string());
+      for (const std::string& a : m_args) cmd += " " + quote(a);
+      cmd += " -parse -elabuhdm -sourceview -nouhdm -nostdout -o " +
+             quote((m_outDir / "cold").string()) + " > /dev/null 2>&1";
+      bool unwritten = false;
+      for (const auto& [f, bytes] : m_overlay) {
+        std::ifstream in(f, std::ios::binary);
+        std::ostringstream ss;
+        ss << in.rdbuf();
+        if (ss.str() != bytes) unwritten = true;
+      }
+      const auto t0 = std::chrono::steady_clock::now();
+      const int rc = std::system(cmd.c_str());
+      const auto t1 = std::chrono::steady_clock::now();
+      timing["cold_process_seconds"] =
+          std::chrono::duration<double>(t1 - t0).count();
+      timing["cold_process_status"] = rc;
+      if (unwritten)
+        timing["cold_note"] =
+            "edits held in memory only: the cold process compiled the files "
+            "on disk, the same work on the pre-edit bytes";
+    } else {
+      timing["cold_note"] = "no surelog binary next to surelog-mcp";
+    }
+  }
+  out["timing"] = std::move(timing);
+  return withRevision(std::move(out));
 }
 
 }  // namespace SURELOG::mcp

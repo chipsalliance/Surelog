@@ -66,6 +66,23 @@ struct InstNode {
   std::vector<InstNode*> children;
 };
 
+// What a revision looked like, kept after it is shut down so a recompile can
+// say what changed.
+struct InstSnapshot {
+  std::string definition, language, library, architecture;
+  std::map<std::string, std::string> params;  // name -> value
+  std::map<std::string, json> ports;          // name -> {bounds, actual, ...}
+};
+using Snapshot = std::map<std::string, InstSnapshot>;
+
+// One edit to one file: replace [start, end) by `text`.
+struct Edit {
+  std::string file;  // physical path
+  uint32_t start = 0;
+  uint32_t end = 0;
+  std::string text;
+};
+
 // One compilation: Surelog's state, the UHDM design and its indexes.
 struct Revision {
   int id = 0;
@@ -115,6 +132,11 @@ class DesignSession {
   json objectAt(const json& args);
   json diagnostics(const json& args);
   json files(const json& args);
+
+  // Milestone 2: edit and recompile.
+  json previewEdit(const json& args);
+  json applyEdit(const json& args);
+  json recompile(const json& args);
 
  private:
   // Compilation.
@@ -167,6 +189,20 @@ class DesignSession {
   // Edited files, held in memory: physical path -> bytes.  Compiles read
   // them through the overlay file system instead of the disk.
   std::map<std::string, std::string> m_overlay;
+  // Files edited since the current revision was compiled.
+  std::set<std::string> m_dirty;
+  double m_firstSeconds = 0;  // the load_design compile
+
+  // Edits.
+  std::string physicalOf(const UHDM::source_file* f) const;
+  std::string currentContent(const std::string& physical) const;
+  std::vector<Edit> parseEdits(const json& args, json& conflicts,
+                               std::map<std::string, std::string>& after) const;
+  json impactOf(const Edit& e) const;
+  json diagnosticCounts() const;
+  json editedSource(const json& args, const std::string& physical) const;
+  Snapshot snapshot() const;
+  json diffSnapshots(const Snapshot& before, const Snapshot& after) const;
 };
 
 }  // namespace SURELOG::mcp
