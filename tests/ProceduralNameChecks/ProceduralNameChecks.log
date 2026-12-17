@@ -664,10 +664,11 @@ module_inst                                            4
 operation                                              7
 param_assign                                           2
 parameter                                              2
-port                                                   4
+port                                                   6
 prim_term                                              6
 range                                                  5
-ref_obj                                               26
+ref_module                                             1
+ref_obj                                               28
 ref_typespec                                          30
 return_stmt                                            2
 sequence_decl                                          1
@@ -706,10 +707,11 @@ module_inst                                            4
 operation                                              9
 param_assign                                           2
 parameter                                              2
-port                                                   4
+port                                                   6
 prim_term                                              6
 range                                                  5
-ref_obj                                               35
+ref_module                                             1
+ref_obj                                               37
 ref_typespec                                          39
 return_stmt                                            3
 sequence_decl                                          2
@@ -1332,6 +1334,38 @@ design: (work@top)
         \_udp: inv_u (work@top.ok_u), file:${SURELOG_DIR}/tests/ProceduralNameChecks/dut.sv, line:39:3, endln:39:30
         |vpiName:i
         |vpiFullName:work@top.ok_u.i
+        |vpiActual:
+        \_logic_net: (work@top.i), line:47:7, endln:47:8
+  |vpiRefModule:
+  \_ref_module: work@lwr (dut), line:49:7, endln:49:10
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ProceduralNameChecks/dut.sv, line:36:1, endln:62:10
+    |vpiName:dut
+    |vpiDefName:work@lwr
+    |vpiActual:
+    \_module_inst: work@lwr (work@lwr), file:${SURELOG_DIR}/tests/ProceduralNameChecks/dut.sv, line:26:1, endln:31:10
+    |vpiPort:
+    \_port: , line:49:11, endln:49:12
+      |vpiParent:
+      \_ref_module: work@lwr (dut), line:49:7, endln:49:10
+      |vpiHighConn:
+      \_ref_obj: (work@top.dut.o), line:49:11, endln:49:12
+        |vpiParent:
+        \_port: , line:49:11, endln:49:12
+        |vpiName:o
+        |vpiFullName:work@top.dut.o
+        |vpiActual:
+        \_logic_net: (work@top.o), line:46:14, endln:46:15
+    |vpiPort:
+    \_port: , line:49:14, endln:49:15
+      |vpiParent:
+      \_ref_module: work@lwr (dut), line:49:7, endln:49:10
+      |vpiHighConn:
+      \_ref_obj: (work@top.dut.i), line:49:14, endln:49:15
+        |vpiParent:
+        \_port: , line:49:14, endln:49:15
+        |vpiName:i
+        |vpiFullName:work@top.dut.i
         |vpiActual:
         \_logic_net: (work@top.i), line:47:7, endln:47:8
 |vpiTaskFunc:

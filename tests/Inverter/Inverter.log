@@ -113,24 +113,26 @@ AST_DEBUG_END
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 cont_assign                                            3
 design                                                 1
-logic_net                                             11
+logic_net                                             12
 logic_typespec                                        16
 module_inst                                            5
 operation                                              3
-port                                                  10
-ref_obj                                               20
+port                                                  14
+ref_module                                             2
+ref_obj                                               24
 ref_typespec                                          16
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 cont_assign                                            3
 design                                                 1
-logic_net                                             11
+logic_net                                             12
 logic_typespec                                        16
 module_inst                                            5
 operation                                              3
-port                                                  10
-ref_obj                                               20
+port                                                  14
+ref_module                                             2
+ref_obj                                               24
 ref_typespec                                          16
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/Inverter/slpp_all/surelog.uhdm ...
@@ -248,6 +250,13 @@ design: (work@top)
     |vpiName:b
     |vpiFullName:work@top.b
     |vpiNetType:1
+  |vpiNet:
+  \_logic_net: (work@top.tmp), line:3:17, endln:3:20
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/Inverter/dut.sv, line:1:1, endln:5:10
+    |vpiName:tmp
+    |vpiFullName:work@top.tmp
+    |vpiNetType:1
   |vpiPort:
   \_port: (a), line:1:23, endln:1:24
     |vpiParent:
@@ -290,6 +299,70 @@ design: (work@top)
       |vpiFullName:work@top.b
       |vpiActual:
       \_logic_typespec: , line:2:9, endln:2:13
+  |vpiRefModule:
+  \_ref_module: work@inverter (i1), line:3:12, endln:3:14
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/Inverter/dut.sv, line:1:1, endln:5:10
+    |vpiName:i1
+    |vpiDefName:work@inverter
+    |vpiActual:
+    \_module_inst: work@inverter (work@inverter), file:${SURELOG_DIR}/tests/Inverter/dut.sv, line:7:1, endln:12:10
+    |vpiPort:
+    \_port: , line:3:15, endln:3:16
+      |vpiParent:
+      \_ref_module: work@inverter (i1), line:3:12, endln:3:14
+      |vpiHighConn:
+      \_ref_obj: (work@top.i1.a), line:3:15, endln:3:16
+        |vpiParent:
+        \_port: , line:3:15, endln:3:16
+        |vpiName:a
+        |vpiFullName:work@top.i1.a
+        |vpiActual:
+        \_logic_net: (work@top.a), line:1:23, endln:1:24
+    |vpiPort:
+    \_port: , line:3:17, endln:3:20
+      |vpiParent:
+      \_ref_module: work@inverter (i1), line:3:12, endln:3:14
+      |vpiHighConn:
+      \_ref_obj: (work@top.i1.tmp), line:3:17, endln:3:20
+        |vpiParent:
+        \_port: , line:3:17, endln:3:20
+        |vpiName:tmp
+        |vpiFullName:work@top.i1.tmp
+        |vpiActual:
+        \_logic_net: (work@top.tmp), line:3:17, endln:3:20
+  |vpiRefModule:
+  \_ref_module: work@inverter (i2), line:4:12, endln:4:14
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/Inverter/dut.sv, line:1:1, endln:5:10
+    |vpiName:i2
+    |vpiDefName:work@inverter
+    |vpiActual:
+    \_module_inst: work@inverter (work@inverter), file:${SURELOG_DIR}/tests/Inverter/dut.sv, line:7:1, endln:12:10
+    |vpiPort:
+    \_port: , line:4:15, endln:4:18
+      |vpiParent:
+      \_ref_module: work@inverter (i2), line:4:12, endln:4:14
+      |vpiHighConn:
+      \_ref_obj: (work@top.i2.tmp), line:4:15, endln:4:18
+        |vpiParent:
+        \_port: , line:4:15, endln:4:18
+        |vpiName:tmp
+        |vpiFullName:work@top.i2.tmp
+        |vpiActual:
+        \_logic_net: (work@top.tmp), line:3:17, endln:3:20
+    |vpiPort:
+    \_port: , line:4:19, endln:4:20
+      |vpiParent:
+      \_ref_module: work@inverter (i2), line:4:12, endln:4:14
+      |vpiHighConn:
+      \_ref_obj: (work@top.i2.b), line:4:19, endln:4:20
+        |vpiParent:
+        \_port: , line:4:19, endln:4:20
+        |vpiName:b
+        |vpiFullName:work@top.i2.b
+        |vpiActual:
+        \_logic_net: (work@top.b), line:2:14, endln:2:15
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/Inverter/dut.sv, line:1:1, endln:5:10
   |vpiParent:

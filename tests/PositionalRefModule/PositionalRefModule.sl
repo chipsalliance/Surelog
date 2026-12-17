@@ -1,0 +1,1 @@
+-parse -d uhdm -d coveruhdm -elabuhdm top.sv leaf.sv

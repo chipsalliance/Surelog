@@ -64,11 +64,11 @@ package                                                4
 param_assign                                          73
 parameter                                             75
 part_select                                           26
-port                                                  51
+port                                                  55
 range                                                171
 real_typespec                                          1
-ref_module                                             3
-ref_obj                                             1151
+ref_module                                             4
+ref_obj                                             1155
 ref_typespec                                         609
 return_stmt                                          106
 string_typespec                                       35
@@ -129,11 +129,11 @@ package                                                4
 param_assign                                         130
 parameter                                            185
 part_select                                           52
-port                                                  59
+port                                                  63
 range                                                207
 real_typespec                                          1
-ref_module                                             3
-ref_obj                                             2171
+ref_module                                             4
+ref_obj                                             2175
 ref_typespec                                        1034
 return_stmt                                          212
 string_typespec                                       35
@@ -38866,6 +38866,60 @@ design: (work@sv_top)
         |vpiFullName:work@sv_top.u_named.z.z0
         |vpiActual:
         \_logic_net: (work@sv_top.z0), line:10:9, endln:10:11
+  |vpiRefModule:
+  \_ref_module: work@vreg (u_pos), line:12:8, endln:12:13
+    |vpiParent:
+    \_module_inst: work@sv_top (work@sv_top), file:${SURELOG_DIR}/tests/VhdlMixed/top.sv, line:7:1, endln:17:10
+    |vpiName:u_pos
+    |vpiDefName:work@vreg
+    |vpiPort:
+    \_port: , line:12:15, endln:12:18
+      |vpiParent:
+      \_ref_module: work@vreg (u_pos), line:12:8, endln:12:13
+      |vpiHighConn:
+      \_ref_obj: (work@sv_top.u_pos.clk), line:12:15, endln:12:18
+        |vpiParent:
+        \_port: , line:12:15, endln:12:18
+        |vpiName:clk
+        |vpiFullName:work@sv_top.u_pos.clk
+        |vpiActual:
+        \_logic_net: (work@sv_top.clk), line:7:27, endln:7:30
+    |vpiPort:
+    \_port: , line:12:20, endln:12:22
+      |vpiParent:
+      \_ref_module: work@vreg (u_pos), line:12:8, endln:12:13
+      |vpiHighConn:
+      \_ref_obj: (work@sv_top.u_pos.d4), line:12:20, endln:12:22
+        |vpiParent:
+        \_port: , line:12:20, endln:12:22
+        |vpiName:d4
+        |vpiFullName:work@sv_top.u_pos.d4
+        |vpiActual:
+        \_logic_net: (work@sv_top.d4), line:7:72, endln:7:74
+    |vpiPort:
+    \_port: , line:12:24, endln:12:26
+      |vpiParent:
+      \_ref_module: work@vreg (u_pos), line:12:8, endln:12:13
+      |vpiHighConn:
+      \_ref_obj: (work@sv_top.u_pos.q4), line:12:24, endln:12:26
+        |vpiParent:
+        \_port: , line:12:24, endln:12:26
+        |vpiName:q4
+        |vpiFullName:work@sv_top.u_pos.q4
+        |vpiActual:
+        \_logic_net: (work@sv_top.q4), line:8:57, endln:8:59
+    |vpiPort:
+    \_port: , line:12:28, endln:12:30
+      |vpiParent:
+      \_ref_module: work@vreg (u_pos), line:12:8, endln:12:13
+      |vpiHighConn:
+      \_ref_obj: (work@sv_top.u_pos.z1), line:12:28, endln:12:30
+        |vpiParent:
+        \_port: , line:12:28, endln:12:30
+        |vpiName:z1
+        |vpiFullName:work@sv_top.u_pos.z1
+        |vpiActual:
+        \_logic_net: (work@sv_top.z1), line:10:13, endln:10:15
   |vpiRefModule:
   \_ref_module: work@sv_and (u_and), line:16:10, endln:16:15
     |vpiParent:

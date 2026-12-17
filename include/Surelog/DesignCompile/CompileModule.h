@@ -86,6 +86,8 @@ class CompileModule final {
  private:
   enum CollectType { FUNCTION, DEFINITION, GENERATE_REGIONS, OTHER };
   bool collectModuleObjects_(CollectType collectType);
+  // The ref_modules / module_arrays of an instantiation statement.
+  void addInstantiation_(const FileContent* fC, NodeId id);
   bool checkModule_();
   void importUnitScopeSignals_();
   void checkDuplicateSignals_();

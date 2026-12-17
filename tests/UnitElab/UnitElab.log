@@ -8694,11 +8694,11 @@ operation                                             31
 package                                                2
 param_assign                                          10
 parameter                                           1210
-port                                                 106
+port                                                 118
 prim_term                                             17
 range                                                 14
-ref_module                                             1
-ref_obj                                              286
+ref_module                                             6
+ref_obj                                              298
 ref_typespec                                        1420
 task                                                   8
 udp                                                    1
@@ -9288,6 +9288,38 @@ design: (work@bottom1)
         |vpiFullName:work@bottom1.u2.b
         |vpiActual:
         \_logic_net: (work@bottom1.b), line:1:32, endln:1:33
+  |vpiRefModule:
+  \_ref_module: work@bottom2 (u1), line:2:10, endln:2:12
+    |vpiParent:
+    \_module_inst: work@bottom1 (work@bottom1), file:${SURELOG_DIR}/tests/UnitElab/top.v, line:1:1, endln:4:10
+    |vpiName:u1
+    |vpiDefName:work@bottom2
+    |vpiActual:
+    \_module_inst: work@bottom2 (work@bottom2), file:${SURELOG_DIR}/tests/UnitElab/top.v, line:6:1, endln:8:10
+    |vpiPort:
+    \_port: , line:2:14, endln:2:15
+      |vpiParent:
+      \_ref_module: work@bottom2 (u1), line:2:10, endln:2:12
+      |vpiHighConn:
+      \_ref_obj: (work@bottom1.u1.a), line:2:14, endln:2:15
+        |vpiParent:
+        \_port: , line:2:14, endln:2:15
+        |vpiName:a
+        |vpiFullName:work@bottom1.u1.a
+        |vpiActual:
+        \_logic_net: (work@bottom1.a), line:1:23, endln:1:24
+    |vpiPort:
+    \_port: , line:2:17, endln:2:18
+      |vpiParent:
+      \_ref_module: work@bottom2 (u1), line:2:10, endln:2:12
+      |vpiHighConn:
+      \_ref_obj: (work@bottom1.u1.b), line:2:17, endln:2:18
+        |vpiParent:
+        \_port: , line:2:17, endln:2:18
+        |vpiName:b
+        |vpiFullName:work@bottom1.u1.b
+        |vpiActual:
+        \_logic_net: (work@bottom1.b), line:1:32, endln:1:33
 |uhdmallModules:
 \_module_inst: work@bottom2 (work@bottom2), file:${SURELOG_DIR}/tests/UnitElab/top.v, line:6:1, endln:8:10
   |vpiParent:
@@ -9348,6 +9380,38 @@ design: (work@bottom1)
       |vpiFullName:work@bottom2.b
       |vpiActual:
       \_logic_typespec: , line:6:32, endln:6:32
+  |vpiRefModule:
+  \_ref_module: work@bottom4 (u2), line:7:10, endln:7:12
+    |vpiParent:
+    \_module_inst: work@bottom2 (work@bottom2), file:${SURELOG_DIR}/tests/UnitElab/top.v, line:6:1, endln:8:10
+    |vpiName:u2
+    |vpiDefName:work@bottom4
+    |vpiActual:
+    \_module_inst: work@bottom4 (work@bottom4), file:${SURELOG_DIR}/tests/UnitElab/top.v, line:11:1, endln:13:10
+    |vpiPort:
+    \_port: , line:7:14, endln:7:15
+      |vpiParent:
+      \_ref_module: work@bottom4 (u2), line:7:10, endln:7:12
+      |vpiHighConn:
+      \_ref_obj: (work@bottom2.u2.a), line:7:14, endln:7:15
+        |vpiParent:
+        \_port: , line:7:14, endln:7:15
+        |vpiName:a
+        |vpiFullName:work@bottom2.u2.a
+        |vpiActual:
+        \_logic_net: (work@bottom2.a), line:6:23, endln:6:24
+    |vpiPort:
+    \_port: , line:7:17, endln:7:18
+      |vpiParent:
+      \_ref_module: work@bottom4 (u2), line:7:10, endln:7:12
+      |vpiHighConn:
+      \_ref_obj: (work@bottom2.u2.b), line:7:17, endln:7:18
+        |vpiParent:
+        \_port: , line:7:17, endln:7:18
+        |vpiName:b
+        |vpiFullName:work@bottom2.u2.b
+        |vpiActual:
+        \_logic_net: (work@bottom2.b), line:6:32, endln:6:33
 |uhdmallModules:
 \_module_inst: work@bottom4 (work@bottom4), file:${SURELOG_DIR}/tests/UnitElab/top.v, line:11:1, endln:13:10
   |vpiParent:
@@ -9408,6 +9472,38 @@ design: (work@bottom1)
       |vpiFullName:work@bottom4.b
       |vpiActual:
       \_logic_typespec: , line:11:32, endln:11:32
+  |vpiRefModule:
+  \_ref_module: work@bottom2 (u2), line:12:9, endln:12:11
+    |vpiParent:
+    \_module_inst: work@bottom4 (work@bottom4), file:${SURELOG_DIR}/tests/UnitElab/top.v, line:11:1, endln:13:10
+    |vpiName:u2
+    |vpiDefName:work@bottom2
+    |vpiActual:
+    \_module_inst: work@bottom2 (work@bottom2), file:${SURELOG_DIR}/tests/UnitElab/top.v, line:6:1, endln:8:10
+    |vpiPort:
+    \_port: , line:12:13, endln:12:14
+      |vpiParent:
+      \_ref_module: work@bottom2 (u2), line:12:9, endln:12:11
+      |vpiHighConn:
+      \_ref_obj: (work@bottom4.u2.a), line:12:13, endln:12:14
+        |vpiParent:
+        \_port: , line:12:13, endln:12:14
+        |vpiName:a
+        |vpiFullName:work@bottom4.u2.a
+        |vpiActual:
+        \_logic_net: (work@bottom4.a), line:11:23, endln:11:24
+    |vpiPort:
+    \_port: , line:12:16, endln:12:17
+      |vpiParent:
+      \_ref_module: work@bottom2 (u2), line:12:9, endln:12:11
+      |vpiHighConn:
+      \_ref_obj: (work@bottom4.u2.b), line:12:16, endln:12:17
+        |vpiParent:
+        \_port: , line:12:16, endln:12:17
+        |vpiName:b
+        |vpiFullName:work@bottom4.u2.b
+        |vpiActual:
+        \_logic_net: (work@bottom4.b), line:11:32, endln:11:33
 |uhdmallModules:
 \_module_inst: work@bottom5 (work@bottom5), file:${SURELOG_DIR}/tests/UnitElab/top.v, line:16:1, endln:17:10
   |vpiParent:
@@ -10214,6 +10310,94 @@ design: (work@bottom1)
       |vpiFullName:work@top.c
       |vpiActual:
       \_logic_typespec: , line:28:8, endln:28:13
+  |vpiRefModule:
+  \_ref_module: work@my_module (inst), line:29:13, endln:29:17
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/UnitElab/top.v, line:26:1, endln:31:10
+    |vpiName:inst
+    |vpiDefName:work@my_module
+    |vpiActual:
+    \_module_inst: work@my_module (work@my_module), file:${SURELOG_DIR}/tests/UnitElab/top.v, line:20:1, endln:24:10
+    |vpiPort:
+    \_port: , line:29:35, endln:29:36
+      |vpiParent:
+      \_ref_module: work@my_module (inst), line:29:13, endln:29:17
+      |vpiHighConn:
+      \_ref_obj: (work@top.inst.a), line:29:35, endln:29:36
+        |vpiParent:
+        \_port: , line:29:35, endln:29:36
+        |vpiName:a
+        |vpiFullName:work@top.inst.a
+        |vpiActual:
+        \_logic_net: (work@top.a), line:26:13, endln:26:14
+    |vpiPort:
+    \_port: , line:29:38, endln:29:39
+      |vpiParent:
+      \_ref_module: work@my_module (inst), line:29:13, endln:29:17
+      |vpiHighConn:
+      \_ref_obj: (work@top.inst.b), line:29:38, endln:29:39
+        |vpiParent:
+        \_port: , line:29:38, endln:29:39
+        |vpiName:b
+        |vpiFullName:work@top.inst.b
+        |vpiActual:
+        \_logic_net: (work@top.b), line:26:16, endln:26:17
+    |vpiPort:
+    \_port: , line:29:41, endln:29:42
+      |vpiParent:
+      \_ref_module: work@my_module (inst), line:29:13, endln:29:17
+      |vpiHighConn:
+      \_ref_obj: (work@top.inst.c), line:29:41, endln:29:42
+        |vpiParent:
+        \_port: , line:29:41, endln:29:42
+        |vpiName:c
+        |vpiFullName:work@top.inst.c
+        |vpiActual:
+        \_logic_net: (work@top.c), line:26:19, endln:26:20
+  |vpiRefModule:
+  \_ref_module: work@my_module (inst1), line:30:13, endln:30:18
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/UnitElab/top.v, line:26:1, endln:31:10
+    |vpiName:inst1
+    |vpiDefName:work@my_module
+    |vpiActual:
+    \_module_inst: work@my_module (work@my_module), file:${SURELOG_DIR}/tests/UnitElab/top.v, line:20:1, endln:24:10
+    |vpiPort:
+    \_port: , line:30:21, endln:30:22
+      |vpiParent:
+      \_ref_module: work@my_module (inst1), line:30:13, endln:30:18
+      |vpiHighConn:
+      \_ref_obj: (work@top.inst1.a), line:30:21, endln:30:22
+        |vpiParent:
+        \_port: , line:30:21, endln:30:22
+        |vpiName:a
+        |vpiFullName:work@top.inst1.a
+        |vpiActual:
+        \_logic_net: (work@top.a), line:26:13, endln:26:14
+    |vpiPort:
+    \_port: , line:30:24, endln:30:25
+      |vpiParent:
+      \_ref_module: work@my_module (inst1), line:30:13, endln:30:18
+      |vpiHighConn:
+      \_ref_obj: (work@top.inst1.b), line:30:24, endln:30:25
+        |vpiParent:
+        \_port: , line:30:24, endln:30:25
+        |vpiName:b
+        |vpiFullName:work@top.inst1.b
+        |vpiActual:
+        \_logic_net: (work@top.b), line:26:16, endln:26:17
+    |vpiPort:
+    \_port: , line:30:27, endln:30:28
+      |vpiParent:
+      \_ref_module: work@my_module (inst1), line:30:13, endln:30:18
+      |vpiHighConn:
+      \_ref_obj: (work@top.inst1.c), line:30:27, endln:30:28
+        |vpiParent:
+        \_port: , line:30:27, endln:30:28
+        |vpiName:c
+        |vpiFullName:work@top.inst1.c
+        |vpiActual:
+        \_logic_net: (work@top.c), line:26:19, endln:26:20
 |uhdmtopModules:
 \_module_inst: work@bottom1 (work@bottom1), file:${SURELOG_DIR}/tests/UnitElab/top.v, line:1:1, endln:4:10
   |vpiParent:

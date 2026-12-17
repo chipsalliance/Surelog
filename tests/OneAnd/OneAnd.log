@@ -592,8 +592,9 @@ logic_typespec                                        15
 logic_var                                              2
 module_inst                                            4
 operation                                             10
-port                                                   8
-ref_obj                                               40
+port                                                  11
+ref_module                                             1
+ref_obj                                               43
 ref_typespec                                          16
 sys_func_call                                         11
 === UHDM Object Stats End ===
@@ -612,8 +613,9 @@ logic_typespec                                        15
 logic_var                                              2
 module_inst                                            4
 operation                                             18
-port                                                   8
-ref_obj                                               63
+port                                                  11
+ref_module                                             1
+ref_obj                                               66
 ref_typespec                                          16
 sys_func_call                                         22
 === UHDM Object Stats End ===
@@ -1240,6 +1242,50 @@ design: (work@and_tb)
               |STRING:o != (a & b)!
               |vpiConstType:6
             |vpiName:$fatal
+  |vpiRefModule:
+  \_ref_module: work@dut (dut1), line:28:7, endln:28:11
+    |vpiParent:
+    \_module_inst: work@and_tb (work@and_tb), file:${SURELOG_DIR}/tests/OneAnd/tb.v, line:1:1, endln:30:10
+    |vpiName:dut1
+    |vpiDefName:work@dut
+    |vpiActual:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/OneAnd/dut.v, line:1:1, endln:5:10
+    |vpiPort:
+    \_port: , line:28:12, endln:28:13
+      |vpiParent:
+      \_ref_module: work@dut (dut1), line:28:7, endln:28:11
+      |vpiHighConn:
+      \_ref_obj: (work@and_tb.dut1.a), line:28:12, endln:28:13
+        |vpiParent:
+        \_port: , line:28:12, endln:28:13
+        |vpiName:a
+        |vpiFullName:work@and_tb.dut1.a
+        |vpiActual:
+        \_logic_net: (work@and_tb.a), line:2:9, endln:2:10
+    |vpiPort:
+    \_port: , line:28:14, endln:28:15
+      |vpiParent:
+      \_ref_module: work@dut (dut1), line:28:7, endln:28:11
+      |vpiHighConn:
+      \_ref_obj: (work@and_tb.dut1.b), line:28:14, endln:28:15
+        |vpiParent:
+        \_port: , line:28:14, endln:28:15
+        |vpiName:b
+        |vpiFullName:work@and_tb.dut1.b
+        |vpiActual:
+        \_logic_net: (work@and_tb.b), line:2:12, endln:2:13
+    |vpiPort:
+    \_port: , line:28:16, endln:28:17
+      |vpiParent:
+      \_ref_module: work@dut (dut1), line:28:7, endln:28:11
+      |vpiHighConn:
+      \_ref_obj: (work@and_tb.dut1.o), line:28:16, endln:28:17
+        |vpiParent:
+        \_port: , line:28:16, endln:28:17
+        |vpiName:o
+        |vpiFullName:work@and_tb.dut1.o
+        |vpiActual:
+        \_logic_net: (work@and_tb.o), line:1:28, endln:1:29
 |uhdmallModules:
 \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/OneAnd/dut.v, line:1:1, endln:5:10
   |vpiParent:

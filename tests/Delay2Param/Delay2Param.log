@@ -416,16 +416,17 @@ constant                                              29
 design                                                 1
 int_typespec                                          10
 io_decl                                                2
-logic_net                                             22
+logic_net                                             24
 logic_typespec                                         6
 module_inst                                            6
 operation                                              6
 param_assign                                          16
 parameter                                             16
-port                                                   8
+port                                                  12
 prim_term                                              4
 range                                                  6
-ref_obj                                               22
+ref_module                                             2
+ref_obj                                               26
 ref_typespec                                          26
 sys_func_call                                          3
 table_entry                                            2
@@ -438,16 +439,17 @@ constant                                              29
 design                                                 1
 int_typespec                                          10
 io_decl                                                2
-logic_net                                             22
+logic_net                                             24
 logic_typespec                                         6
 module_inst                                            6
 operation                                              6
 param_assign                                          16
 parameter                                             16
-port                                                   8
+port                                                  12
 prim_term                                              4
 range                                                  6
-ref_obj                                               22
+ref_module                                             2
+ref_obj                                               26
 ref_typespec                                          26
 sys_func_call                                          3
 table_entry                                            2
@@ -930,6 +932,20 @@ design: (work@iNToRecFN)
     \_parameter: (work@iNToRecFN.intWidth2), line:23:55, endln:23:64
   |vpiDefName:work@iNToRecFN
   |vpiNet:
+  \_logic_net: (work@iNToRecFN.signedIn), line:24:33, endln:24:41
+    |vpiParent:
+    \_module_inst: work@iNToRecFN (work@iNToRecFN), file:${SURELOG_DIR}/tests/Delay2Param/dut.sv, line:23:1, endln:29:10
+    |vpiName:signedIn
+    |vpiFullName:work@iNToRecFN.signedIn
+    |vpiNetType:1
+  |vpiNet:
+  \_logic_net: (work@iNToRecFN.sExp), line:24:43, endln:24:47
+    |vpiParent:
+    \_module_inst: work@iNToRecFN (work@iNToRecFN), file:${SURELOG_DIR}/tests/Delay2Param/dut.sv, line:23:1, endln:29:10
+    |vpiName:sExp
+    |vpiFullName:work@iNToRecFN.sExp
+    |vpiNetType:1
+  |vpiNet:
   \_logic_net: (work@iNToRecFN.out), line:27:12, endln:27:15
     |vpiParent:
     \_module_inst: work@iNToRecFN (work@iNToRecFN), file:${SURELOG_DIR}/tests/Delay2Param/dut.sv, line:23:1, endln:29:10
@@ -977,6 +993,70 @@ design: (work@iNToRecFN)
         |vpiFullName:work@iNToRecFN.bg.in
         |vpiActual:
         \_logic_net: (work@iNToRecFN.in), line:27:17, endln:27:19
+  |vpiRefModule:
+  \_ref_module: work@iNToRawFN (iNToRawFN), line:24:23, endln:24:32
+    |vpiParent:
+    \_module_inst: work@iNToRecFN (work@iNToRecFN), file:${SURELOG_DIR}/tests/Delay2Param/dut.sv, line:23:1, endln:29:10
+    |vpiName:iNToRawFN
+    |vpiDefName:work@iNToRawFN
+    |vpiActual:
+    \_module_inst: work@iNToRawFN (work@iNToRawFN), file:${SURELOG_DIR}/tests/Delay2Param/dut.sv, line:1:1, endln:4:10
+    |vpiPort:
+    \_port: , line:24:33, endln:24:41
+      |vpiParent:
+      \_ref_module: work@iNToRawFN (iNToRawFN), line:24:23, endln:24:32
+      |vpiHighConn:
+      \_ref_obj: (work@iNToRecFN.iNToRawFN.signedIn), line:24:33, endln:24:41
+        |vpiParent:
+        \_port: , line:24:33, endln:24:41
+        |vpiName:signedIn
+        |vpiFullName:work@iNToRecFN.iNToRawFN.signedIn
+        |vpiActual:
+        \_logic_net: (work@iNToRecFN.signedIn), line:24:33, endln:24:41
+    |vpiPort:
+    \_port: , line:24:43, endln:24:47
+      |vpiParent:
+      \_ref_module: work@iNToRawFN (iNToRawFN), line:24:23, endln:24:32
+      |vpiHighConn:
+      \_ref_obj: (work@iNToRecFN.iNToRawFN.sExp), line:24:43, endln:24:47
+        |vpiParent:
+        \_port: , line:24:43, endln:24:47
+        |vpiName:sExp
+        |vpiFullName:work@iNToRecFN.iNToRawFN.sExp
+        |vpiActual:
+        \_logic_net: (work@iNToRecFN.sExp), line:24:43, endln:24:47
+  |vpiRefModule:
+  \_ref_module: work@iNToRawFN3 (iNToRawFN3), line:25:35, endln:25:45
+    |vpiParent:
+    \_module_inst: work@iNToRecFN (work@iNToRecFN), file:${SURELOG_DIR}/tests/Delay2Param/dut.sv, line:23:1, endln:29:10
+    |vpiName:iNToRawFN3
+    |vpiDefName:work@iNToRawFN3
+    |vpiActual:
+    \_module_inst: work@iNToRawFN3 (work@iNToRawFN3), file:${SURELOG_DIR}/tests/Delay2Param/dut.sv, line:6:1, endln:11:10
+    |vpiPort:
+    \_port: , line:25:46, endln:25:54
+      |vpiParent:
+      \_ref_module: work@iNToRawFN3 (iNToRawFN3), line:25:35, endln:25:45
+      |vpiHighConn:
+      \_ref_obj: (work@iNToRecFN.iNToRawFN3.signedIn), line:25:46, endln:25:54
+        |vpiParent:
+        \_port: , line:25:46, endln:25:54
+        |vpiName:signedIn
+        |vpiFullName:work@iNToRecFN.iNToRawFN3.signedIn
+        |vpiActual:
+        \_logic_net: (work@iNToRecFN.signedIn), line:24:33, endln:24:41
+    |vpiPort:
+    \_port: , line:25:56, endln:25:60
+      |vpiParent:
+      \_ref_module: work@iNToRawFN3 (iNToRawFN3), line:25:35, endln:25:45
+      |vpiHighConn:
+      \_ref_obj: (work@iNToRecFN.iNToRawFN3.sExp), line:25:56, endln:25:60
+        |vpiParent:
+        \_port: , line:25:56, endln:25:60
+        |vpiName:sExp
+        |vpiFullName:work@iNToRecFN.iNToRawFN3.sExp
+        |vpiActual:
+        \_logic_net: (work@iNToRecFN.sExp), line:24:43, endln:24:47
 |uhdmtopModules:
 \_module_inst: work@iNToRecFN (work@iNToRecFN), file:${SURELOG_DIR}/tests/Delay2Param/dut.sv, line:23:1, endln:29:10
   |vpiParent:

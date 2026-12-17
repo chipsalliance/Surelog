@@ -3005,6 +3005,37 @@ CompileHelper::compileInstantiation(ModuleDefinition* mod,
     }
     hierInstId = fC->Sibling(hierInstId);
   }
+  // A positional instance of a module whose definition the parser did not
+  // know yet parses as a primitive's: Udp_instance children, with the
+  // connections as bare expressions after the instance's name.
+  for (NodeId udpInstId = fC->Child(id); udpInstId;
+       udpInstId = fC->Sibling(udpInstId)) {
+    if (fC->Type(udpInstId) != VObjectType::paUdp_instance) continue;
+    NodeId instId = fC->Child(udpInstId);
+    if (fC->Type(instId) != VObjectType::paName_of_instance) continue;
+    NodeId identifierId = fC->Child(instId);
+    UHDM::ref_module* m = s.MakeRef_module();
+    m->VpiName(fC->SymName(identifierId));
+    m->VpiDefName(modName);
+    fC->populateCoreMembers(identifierId, identifierId, m);
+    VectorOfport* ports = s.MakePortVec();
+    m->Ports(ports);
+    for (NodeId conn = fC->Sibling(instId); conn; conn = fC->Sibling(conn)) {
+      port* p = s.MakePort();
+      p->VpiParent(m);
+      fC->populateCoreMembers(conn, conn, p);
+      ports->push_back(p);
+      checkForLoops(true);
+      // As writePrimTerms: the expression under the Net_lvalue /
+      // Expression node.
+      if (any* exp = compileExpression(mod, fC, fC->Child(conn), compileDesign,
+                                       Reduce::No, p, nullptr)) {
+        p->High_conn(exp);
+      }
+      checkForLoops(false);
+    }
+    results.second.push_back(m);
+  }
   return results;
 }
 
