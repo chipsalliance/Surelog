@@ -5246,6 +5246,72 @@ end architecture;
   EXPECT_EQ(cd->Task_funcs()->size(), 4u);
 }
 
+// -synth (#4647): a variable of a protected type declared in a protected
+// body is a member of the enclosing object, not a shared variable: it is
+// kept, with the method calls on it, and nothing is reported.
+TEST(VhdlUhdmBuilder, SynthKeepsProtectedBodyMember) {
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"t.vhd", R"(
+entity t is
+  port (clk, e : in bit; q : out natural);
+end entity;
+architecture a of t is
+  type t_counter is protected
+    procedure increment;
+    impure function get return natural;
+  end protected;
+  type t_counter is protected body
+    variable count : natural range 0 to 255 := 0;
+    procedure increment is begin count := (count + 1) mod 256; end procedure;
+    impure function get return natural is begin return count; end function;
+  end protected body;
+  type t_outer is protected
+    procedure inc;
+    impure function get return natural;
+  end protected;
+  type t_outer is protected body
+    variable c : t_counter;
+    procedure inc is begin c.increment; end procedure;
+    impure function get return natural is begin return c.get; end function;
+  end protected body;
+begin
+  process (clk) is
+    variable v : t_outer;
+  begin
+    if clk'event and clk = '1' then
+      if e = '1' then v.inc; end if;
+      q <= v.get;
+    end if;
+  end process;
+end architecture;
+)"}},
+      {}, {{}, {}, {}, {"-synth"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  EXPECT_TRUE(d.reports(ErrorDefinition::UHDM_NON_SYNTHESIZABLE).empty());
+  struct Members : public UhdmListener {
+    std::set<std::string> vars;
+    std::set<std::string> calls;
+    void enterClass_var(const class_var* v) override {
+      vars.insert(std::string(v->VpiName()));
+    }
+    void enterMethod_func_call(const method_func_call* c) override {
+      if (c->Prefix())
+        calls.insert(StrCat(c->Prefix()->VpiName(), ".", c->VpiName()));
+    }
+    void enterMethod_task_call(const method_task_call* c) override {
+      if (c->Prefix())
+        calls.insert(StrCat(c->Prefix()->VpiName(), ".", c->VpiName()));
+    }
+  } members;
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1u);
+  members.listenAny(d.get()->TopModules()->at(0));
+  EXPECT_EQ(members.vars, (std::set<std::string>{"c", "v"}));
+  EXPECT_EQ(members.calls,
+            (std::set<std::string>{"c.increment", "c.get", "v.inc", "v.get"}));
+}
+
 TEST(VhdlUhdmBuilder, ModeView) {
   // A mode view (VHDL-2019, LRM 6.5.2): the mode of each element of a
   // record.  A port of a view is one port of the record, inout when its
