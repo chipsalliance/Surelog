@@ -49,13 +49,11 @@ files after it into `<lib>`). nvc (`--std=2019`) runs
 `scripts/check_vhdl_cob_hand.py`. `golden.vhd` is not on the test's
 command line.
 
-Six tests are EXPECTED TO FAIL (see their headers):
+Four tests are EXPECTED TO FAIL (see their headers):
 
 | test | reason |
 |---|---|
 | `sv_top_vhdl_generics` | uhdm2rtlil's `read_uhdm`: `S'length` of a string generic is not evaluated |
 | `sv_top_vhdl_scalar_types` | read_uhdm: the ascending array of records crosses the port in opposite element order |
 | `vhdl_top_sv_array_port` | read_uhdm: the SV port of `typedef byte_t word_arr [0:3]` is one element wide |
-| `sv_top_vhdl_record_generic` | Surelog #4648 (the SV override of a record generic is dropped) |
-| `sv_uses_vhdl_package_function` | Surelog #4666 (an SV call to a function of an imported VHDL package is unbound) |
 | `sv_top_vhdl_port_defaults` | read_uhdm: an unassociated VHDL `in` port does not take its default value (uhdm2rtlil #2214) |

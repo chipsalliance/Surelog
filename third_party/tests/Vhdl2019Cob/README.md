@@ -61,7 +61,7 @@ gate. Its checks are not proven on a synthesis reader's netlist
 | `nvc/protected12` | Surelog #4647 (`-synth` drops a protected body's protected variables as shared); read_uhdm refuses a protected variable inside a protected type |
 | `ghdl/issue3020` | read_uhdm: a generic procedure instance does not call its box-defaulted generic function |
 | `nvc/real5` | read_uhdm: array ordering operators compare the packed bits (uhdm2rtlil #2208); `maximum` / `minimum` of an array are unbound (uhdm2rtlil #2209) |
-| `nvc/issue852` | Surelog #4667 (a record signal initialised by a function returning a constrained local variable stays unconstrained); read_uhdm: a record signal loses its initial value once an element is written (uhdm2rtlil #2210) |
+| `nvc/issue852` | read_uhdm: a record signal loses its initial value once an element is written (uhdm2rtlil #2210) |
 | `nvc/value4` | read_uhdm: a string literal of an array of a character enumeration is read as ASCII (uhdm2rtlil #2215) |
 | `nvc/arith6` | read_uhdm: a variable's implicit initial value (`integer'left`) is not applied (uhdm2rtlil #2170) |
 | `ghdl/issue3033` | read_uhdm: a loop over `'range` of an unconstrained formal does not run (uhdm2rtlil #2213), `'image` (uhdm2rtlil #2190) |

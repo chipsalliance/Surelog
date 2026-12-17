@@ -6157,6 +6157,40 @@ class VhdlUhdmBuilder::Impl {
       return false;
     std::vector<VRange> dims;
     for (; i < chain.size(); i++) {
+      // A record constraint (LRM 6.3): rec(a(7 downto 0), b(0 to 3)), each
+      // element of an unconstrained array type given its index ranges.
+      if (p.kind == Val::Record && dims.empty() &&
+          chain[i]->association_list()) {
+        for (VP::Association_elementContext* ae :
+             chain[i]->association_list()->association_element()) {
+          VP::Actual_partContext* ap = ae->actual_part();
+          VP::Actual_designatorContext* ad =
+              ap && ap->name() == nullptr ? ap->actual_designator() : nullptr;
+          VP::NameContext* en =
+              ad && ad->expression() ? bareName(ad->expression()) : nullptr;
+          if (ae->formal_part() || en == nullptr) return false;
+          std::vector<VP::NameContext*> ec;
+          nameChain(en, ec);
+          if (ec.size() < 2 || ec[0]->name_literal() == nullptr ||
+              ec[0]->name_literal()->identifier() == nullptr)
+            return false;
+          std::vector<VRange> fd;
+          for (size_t j = 1; j < ec.size(); j++) {
+            VRange d;
+            if (ec[j]->name_slice_part() == nullptr ||
+                !valExplicitRange(ec[j]->name_slice_part()->explicit_range(),
+                                  sc, d))
+              return false;
+            fd.push_back(d);
+          }
+          const std::string field = idOf(ec[0]->name_literal()->identifier());
+          size_t k = 0;
+          while (k < p.names.size() && lower(p.names[k]) != field) k++;
+          if (k >= p.elems.size() || !valConstrain(p.elems[k], fd, 0))
+            return false;
+        }
+        continue;
+      }
       if (VP::Name_slice_partContext* sl = chain[i]->name_slice_part()) {
         VRange d;
         if (!valExplicitRange(sl->explicit_range(), sc, d)) return false;
@@ -11448,6 +11482,51 @@ class VhdlUhdmBuilder::Impl {
     return recordWith(rec, changed, c);
   }
 
+  // The value of a SystemVerilog assignment pattern of scalars (`'{sh: 3,
+  // inv: 1'b1}`, or positional) for the record type `ts`.
+  bool svPatternVal(const any* x, const typespec* ts, Val& out) {
+    const operation* op = any_cast<const operation*>(x);
+    const struct_typespec* rec = any_cast<const struct_typespec*>(ts);
+    if (op == nullptr || rec == nullptr || rec->Members() == nullptr ||
+        op->VpiOpType() != vpiAssignmentPatternOp || op->Operands() == nullptr)
+      return false;
+    Val proto;
+    if (!protoFromTs(ts, proto) || proto.kind != Val::Record ||
+        proto.elems.size() != rec->Members()->size())
+      return false;
+    std::vector<bool> set(proto.elems.size(), false);
+    size_t pos = 0;
+    for (const any* o : *op->Operands()) {
+      size_t k = pos++;
+      const any* v = o;
+      if (const tagged_pattern* tp = any_cast<const tagged_pattern*>(o)) {
+        std::string_view name;
+        if (const ref_typespec* rt = tp->Typespec())
+          name = rt->Actual_typespec() ? rt->Actual_typespec()->VpiName()
+                                       : rt->VpiName();
+        k = proto.elems.size();
+        for (size_t j = 0; j < rec->Members()->size(); j++)
+          if (lower(rec->Members()->at(j)->VpiName()) == lower(name)) k = j;
+        v = tp->Pattern();
+      }
+      int64_t iv = 0;
+      if (k >= proto.elems.size() || set[k] ||
+          proto.elems[k].kind != Val::Int || !constValue(v, iv))
+        return false;
+      if (proto.elems[k].et) {
+        Val e;
+        if (!valAtPos(proto.elems[k], iv, e)) return false;
+        proto.elems[k] = std::move(e);
+      } else {
+        proto.elems[k].i = iv;
+      }
+      set[k] = true;
+    }
+    if (std::find(set.begin(), set.end(), false) != set.end()) return false;
+    out = std::move(proto);
+    return true;
+  }
+
   parameter* makeParameter(const std::string& name, typespec* ts,
                            VP::Conditional_expressionContext* init,
                            const GenericActual* actual, bool local, Ctx* c,
@@ -11501,6 +11580,17 @@ class VhdlUhdmBuilder::Impl {
       sy.init = actual->init;
       sy.initScope = actual->initScope;
       rhs = actual->hasValue ? intConst(actual->value, c) : actual->ex;
+      // A SystemVerilog assignment pattern for a record generic
+      // (`#(.CFG('{sh: 3, inv: 1'b1}))`): its value, as a VHDL aggregate.
+      Val rv;
+      if (!actual->hasValue && actual->init == nullptr &&
+          svPatternVal(actual->ex, ts, rv)) {
+        sy.val = std::make_shared<Val>(rv);
+        if (expr* x = valToExpr(rv, c)) {
+          if (x->Typespec() == nullptr) x->Typespec(refTs(ts, x));
+          rhs = x;
+        }
+      }
       pa->VpiOverriden(true);
     } else if (init) {
       int64_t v;
@@ -22085,6 +22175,66 @@ class VhdlUhdmBuilder::Impl {
     return nullptr;
   }
 
+  // A SystemVerilog call of a function of a VHDL package the module imports
+  // (`import vpkg::*;`): the package's SystemVerilog mirror declares its
+  // constants and types only, so SystemVerilog leaves the call unbound.  It
+  // is bound to the VHDL function, as a VHDL caller's is (#4666): the one of
+  // that name, among the functions of the imported packages, with as many
+  // formals as the call has actuals.
+  void bindSvCallsToVhdlPackages(design* d) {
+    std::map<std::string, std::vector<function*>> byName;
+    if (d->TopPackages())
+      for (package* pk : *d->TopPackages()) {
+        if (pk->VpiLanguage() != vpiVhdlLanguage || pk->Task_funcs() == nullptr)
+          continue;
+        std::string_view pn = pk->VpiName();
+        if (size_t at = pn.find('@'); at != std::string_view::npos)
+          pn.remove_prefix(at + 1);
+        for (task_func* tf : *pk->Task_funcs())
+          if (function* f = any_cast<function*>(tf))
+            byName[StrCat(lower(pn), "::", lower(f->VpiName()))].push_back(f);
+      }
+    if (byName.empty()) return;
+    struct Calls final : public UhdmListener {
+      std::vector<func_call*> unbound;
+      void enterFunc_call(const func_call* const object) final {
+        if (object->Function() == nullptr)
+          unbound.push_back(const_cast<func_call*>(object));
+      }
+    } calls;
+    for (VectorOfmodule_inst* v : {d->TopModules(), d->AllModules()})
+      if (v)
+        for (module_inst* m : *v)
+          if (m->VpiLanguage() != vpiVhdlLanguage) calls.listenAny(m);
+    for (func_call* fc : calls.unbound) {
+      // The packages the enclosing SystemVerilog module imports.
+      const module_inst* m = nullptr;
+      for (const any* p = fc->VpiParent(); p && m == nullptr;
+           p = p->VpiParent())
+        m = any_cast<const module_inst*>(p);
+      if (m == nullptr || m->VpiLanguage() == vpiVhdlLanguage ||
+          m->Typespecs() == nullptr)
+        continue;
+      const size_t nargs = fc->Tf_call_args() ? fc->Tf_call_args()->size() : 0;
+      function* target = nullptr;
+      bool ambiguous = false;
+      for (const typespec* ts : *m->Typespecs()) {
+        const import_typespec* it = any_cast<const import_typespec*>(ts);
+        if (it == nullptr) continue;
+        auto found = byName.find(
+            StrCat(lower(it->VpiName()), "::", lower(fc->VpiName())));
+        if (found == byName.end()) continue;
+        for (function* f : found->second) {
+          const size_t nformals = f->Io_decls() ? f->Io_decls()->size() : 0;
+          if (nformals < nargs || f == target) continue;
+          ambiguous = ambiguous || target != nullptr;
+          target = f;
+        }
+      }
+      if (target && !ambiguous) fc->Function(target);
+    }
+  }
+
   // Replaces, under `modules`, every SystemVerilog instance of a VHDL entity
   // by the entity's elaboration; recurses into the SystemVerilog hierarchy.
   void bindSvModules(VectorOfmodule_inst* modules,
@@ -22394,6 +22544,7 @@ class VhdlUhdmBuilder::Impl {
       for (VectorOfmodule_inst* v : {d->TopModules(), d->AllModules()})
         if (v) v->erase(std::remove_if(v->begin(), v->end(), isBind), v->end());
     }
+    bindSvCallsToVhdlPackages(d);
     reportUnusedDefparams();
     reportUnmatchedBindInstances();
     dropUnusedPrecompiled();
