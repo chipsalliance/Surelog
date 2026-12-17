@@ -42,6 +42,20 @@ Processing: -cd sv_top_vhdl_mode_view -parse -nocache -nobuiltin -nonote -noinfo
 [  ERROR] : 0
 [WARNING] : 1
 [   NOTE] : 0
+Processing: -cd sv_top_vhdl_nested_record -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm hdr_pkg.vhd hdr_ent.vhd top.sv -l sv_top_vhdl_nested_record.log
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_top_vhdl_nested_record/top.sv:7:1: No timescale set for "sv_top_vhdl_nested_record".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 1
+[   NOTE] : 0
+Processing: -cd sv_top_vhdl_port_defaults -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm def_ent.vhd top.sv -l sv_top_vhdl_port_defaults.log
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_top_vhdl_port_defaults/top.sv:12:1: No timescale set for "sv_top_vhdl_port_defaults".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 1
+[   NOTE] : 0
 Processing: -cd sv_top_vhdl_positional -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mac.vhd top.sv -l sv_top_vhdl_positional.log
 [WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_top_vhdl_positional/top.sv:10:1: No timescale set for "sv_top_vhdl_positional".
 [ERR:UH0701] ${SURELOG_DIR}/tests/MixedLangCob/sv_top_vhdl_positional/top.sv:15:31: Unsupported statement "mac.y2".
@@ -84,6 +98,21 @@ Processing: -cd sv_top_vhdl_unconstrained -parse -nocache -nobuiltin -nonote -no
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 1
+[   NOTE] : 0
+Processing: -cd sv_uses_vhdl_package_function -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm util_pkg.vhd top.sv -l sv_uses_vhdl_package_function.log
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_uses_vhdl_package_function/top.sv:10:1: No timescale set for "sv_uses_vhdl_package_function".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 1
+[   NOTE] : 0
+Processing: -cd sv_vhdl_sv_gen_nested -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm leaf.vhd mid_sv.sv mid_vhd.vhd top.sv -l sv_vhdl_sv_gen_nested.log
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_vhdl_sv_gen_nested/mid_sv.sv:4:1: No timescale set for "mid_sv".
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_vhdl_sv_gen_nested/top.sv:9:1: No timescale set for "sv_vhdl_sv_gen_nested".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 2
 [   NOTE] : 0
 Processing: -cd sv_vhdl_sv_vhdl_chain -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm leaf.vhd mid_sv.sv mid_vhd.vhd top.sv -l sv_vhdl_sv_vhdl_chain.log
 [WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_vhdl_sv_vhdl_chain/mid_sv.sv:3:1: No timescale set for "mid_sv".
@@ -143,6 +172,18 @@ Processing: -cd vhdl_top_sv_params -parse -nocache -nobuiltin -nonote -noinfo -e
 [  ERROR] : 0
 [WARNING] : 1
 [   NOTE] : 0
+Processing: -cd vhdl_top_sv_signed_ports -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sv_sat.sv top.vhd -l vhdl_top_sv_signed_ports.log
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/vhdl_top_sv_signed_ports/sv_sat.sv:4:1: No timescale set for "sv_sat".
+[WRN:UH0732] ${SURELOG_DIR}/tests/MixedLangCob/vhdl_top_sv_signed_ports/top.vhd:28:29: Critical: Signed vs Unsigned port connection "a".
+[WRN:UH0732] ${SURELOG_DIR}/tests/MixedLangCob/vhdl_top_sv_signed_ports/top.vhd:28:37: Critical: Signed vs Unsigned port connection "b".
+[WRN:UH0732] ${SURELOG_DIR}/tests/MixedLangCob/vhdl_top_sv_signed_ports/top.vhd:28:46: Critical: Signed vs Unsigned port connection "mx".
+[WRN:UH0732] ${SURELOG_DIR}/tests/MixedLangCob/vhdl_top_sv_signed_ports/top.vhd:28:58: Critical: Signed vs Unsigned port connection "half".
+[WRN:UH0732] ${SURELOG_DIR}/tests/MixedLangCob/vhdl_top_sv_signed_ports/top.vhd:28:71: Critical: Signed vs Unsigned port connection "sum".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 6
+[   NOTE] : 0
 Processing: -cd vhdl_top_sv_struct_port -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sv_side.sv top.vhd -l vhdl_top_sv_struct_port.log
 [WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/vhdl_top_sv_struct_port/sv_side.sv:4:1: No timescale set for "bus_pkg".
 [WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/vhdl_top_sv_struct_port/sv_side.sv:12:1: No timescale set for "sv_mem_if".
@@ -173,9 +214,9 @@ Processing: -cd vhdl_uses_sv_package -parse -nocache -nobuiltin -nonote -noinfo 
 [  ERROR] : 0
 [WARNING] : 2
 [   NOTE] : 0
-Processed 24 tests.
+Processed 29 tests.
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 1
-[WARNING] : 28
+[WARNING] : 39
 [   NOTE] : 0

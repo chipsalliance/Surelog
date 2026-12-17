@@ -5,9 +5,6 @@
 -- element by element (s_axis(0) => ..., s_axis(1) => ...), written inside
 -- the block.  The values written come from `in` ports, and each upstream
 -- assertion is a check_<n> port, TRUE for every input.
--- EXPECTED TO FAIL: check_2 is not proven on read_uhdm's netlist:
--- s_axis(1).data'length of an unconstrained record element is not
--- evaluated (a read_uhdm defect, not Surelog's).
 entity issue1366 is
   port ( d0, d1 : in bit_vector(1 downto 0) := "01";
          o0, o1 : out bit_vector(1 downto 0);
