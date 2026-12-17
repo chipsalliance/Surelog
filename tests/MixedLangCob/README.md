@@ -30,6 +30,11 @@ covers one cross-language construct:
 | `vhdl_top_sv_desc_array` | VHDL | a VHDL `array (3 downto 0)` at an SV module's input and output ports |
 | `vhdl_top_sv_clog2_param` | VHDL | an SV parameter set from a VHDL for generate, the SV port width `$clog2` of it |
 | `sv_top_vhdl_record_generic` | SV | a VHDL record generic set from SV assignment patterns, and left at its default |
+| `sv_top_vhdl_nested_record` | SV | a VHDL package record nesting a record and an array, as packed structs at a VHDL entity's ports, nested fields read back in SV |
+| `sv_vhdl_sv_gen_nested` | SV | generates nested both ways: SV generate -> VHDL for / if generate -> SV -> VHDL leaf, generics from each generate index |
+| `vhdl_top_sv_signed_ports` | VHDL | numeric_std `signed` signals at an SV module's `logic signed` input and output ports |
+| `sv_uses_vhdl_package_function` | SV | an SV top calling the functions of an imported VHDL package, its ports sized by the package's constant |
+| `sv_top_vhdl_port_defaults` | SV | VHDL `in` ports with defaults left unconnected from SV (omitted, `.b()`), beside an implicit `.a` connection; generics defaulted or overridden |
 
 nvc cannot simulate SystemVerilog. The oracle of each test is therefore
 `golden.vhd`: the SystemVerilog side written in VHDL around the same VHDL
@@ -39,7 +44,7 @@ files after it into `<lib>`). nvc (`--std=2019`) runs
 `scripts/check_vhdl_cob_hand.py`. `golden.vhd` is not on the test's
 command line.
 
-Five tests are EXPECTED TO FAIL (see their headers):
+Seven tests are EXPECTED TO FAIL (see their headers):
 
 | test | reason |
 |---|---|
@@ -48,3 +53,5 @@ Five tests are EXPECTED TO FAIL (see their headers):
 | `sv_top_vhdl_scalar_types` | read_uhdm: the ascending array of records crosses the port in opposite element order |
 | `vhdl_top_sv_array_port` | read_uhdm: the SV port of `typedef byte_t word_arr [0:3]` is one element wide |
 | `sv_top_vhdl_record_generic` | Surelog #4648 (the SV override of a record generic is dropped) |
+| `sv_uses_vhdl_package_function` | Surelog #4666 (an SV call to a function of an imported VHDL package is unbound) |
+| `sv_top_vhdl_port_defaults` | read_uhdm: an unassociated VHDL `in` port does not take its default value (uhdm2rtlil #2214) |
