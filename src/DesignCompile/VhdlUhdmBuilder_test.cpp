@@ -17178,4 +17178,117 @@ end architecture;
   }
 }
 
+// A subprogram's variable or formal hides an architecture constant of the
+// same name (LRM 12.3).  The elaborated `return v` read the constant `v`
+// instead: its value, or the call `f(3)` that initialises it, so that f
+// called itself (GHDL issue2334's F_ecp5pll, #4682).
+TEST(VhdlUhdmBuilder, SubprogramLocalHidesOuterConstant) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"top.vhd", R"(
+entity top is
+  port (o1, o2 : out integer);
+end entity;
+architecture rtl of top is
+  function f(x : integer) return integer is
+    variable v : integer;
+  begin
+    v := x + 1;
+    return v;
+  end function;
+  function g(c : integer) return integer is
+  begin
+    return c;
+  end function;
+  constant v : integer := f(3);
+  constant c : integer := g(5);
+begin
+  o1 <= v;
+  o2 <= c;
+end architecture;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  // As the database a reader loads has it.
+  Serializer r;
+  const std::vector<vpiHandle> restored = r.Restore(d.uhdm());
+  ASSERT_FALSE(restored.empty());
+  const design* rd = UhdmDesignFromVpiHandle(restored[0]);
+  ASSERT_NE(rd, nullptr);
+  const module_inst* top = findNamed<module_inst>(rd->TopModules(), "work@top");
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Task_funcs(), nullptr);
+  // The return statements, by their line: the function's and its
+  // elaborated copy's.
+  struct Returns : public UhdmListener {
+    std::multimap<int, const return_stmt*> found;
+    void enterReturn_stmt(const return_stmt* r) override {
+      found.emplace(r->VpiLineNo(), r);
+    }
+  } returns;
+  returns.listenAny(top);
+  for (auto [name, line] : {std::pair{"v", 10}, std::pair{"c", 14}}) {
+    auto [first, last] = returns.found.equal_range(line);
+    ASSERT_NE(first, last) << name;
+    for (auto it = first; it != last; ++it) {
+      const ref_obj* ref = any_cast<const ref_obj*>(it->second->VpiCondition());
+      ASSERT_NE(ref, nullptr) << name;
+      EXPECT_EQ(ref->VpiName(), name);
+      ASSERT_NE(ref->Actual_group(), nullptr) << name;
+      EXPECT_NE(ref->Actual_group()->UhdmType(), uhdmparameter) << name;
+    }
+  }
+}
+
+// A nested subprogram overloads the one it is declared in, and a call
+// keeps the overload the builder chose in the elaborated package: rebound
+// by name, every `get` call went to the last `get`, and VUnit's
+// get_logger(id) -> get_logger(lineage, parent) chain never ended.
+TEST(VhdlUhdmBuilder, ElaboratedCallKeepsOverload) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"top.vhd", R"(
+package p is
+  function get(id : integer) return integer;
+  function get(name : string; d : integer := 0) return integer;
+end package;
+package body p is
+  function get(id : integer) return integer is
+    function get(l : integer_vector; acc : integer) return integer is
+    begin
+      if l'length > 1 then
+        return get(l(l'left + 1 to l'right), acc + l(l'left));
+      end if;
+      return acc + l(l'left);
+    end function;
+    constant l : integer_vector(0 to 2) := (id, id, id);
+  begin
+    return get(l, 0);
+  end function;
+  function get(name : string; d : integer := 0) return integer is
+  begin
+    return get(name'length + d);
+  end function;
+end package body;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  // The line of each call -> the line of the subprogram it calls.
+  struct Calls : public UhdmListener {
+    std::map<int, std::set<int>> target;
+    void enterFunc_call(const func_call* c) override {
+      if (c->VpiName() == "get")
+        target[c->VpiLineNo()].insert(c->Function() ? c->Function()->VpiLineNo()
+                                                    : 0);
+    }
+  } calls;
+  ASSERT_NE(d.get()->TopPackages(), nullptr);
+  for (const package* pk : *d.get()->TopPackages()) calls.listenAny(pk);
+  EXPECT_EQ(calls.target[11], std::set<int>{8});
+  EXPECT_EQ(calls.target[17], std::set<int>{8});
+  EXPECT_EQ(calls.target[21], std::set<int>{7});
+}
+
 }  // namespace SURELOG
