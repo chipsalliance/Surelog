@@ -1,13 +1,12 @@
 -- Vhdl2019Cob: hand-written self-checking variant of
 -- nvc test/parse/issue1607.vhd (nvc, GPL-3.0-or-later).
 -- VHDL-2019 (LCS-2016-006): CONDITIONAL EXPRESSIONS as the actuals of a
--- generic map -- `A => 2 when B = 7 else 1` and a positional `V(C + 1)
--- when B = 2 else '1'` -- and as a constant's initial value, under three
--- values of the outer generic.  The inner entity, empty upstream, adds
--- its generics to an `in` port here; each check_<n> port is TRUE for every
--- input.
--- EXPECTED TO FAIL: Surelog rejects a conditional expression as a generic
--- map actual (Surelog #4677).
+-- generic map -- `A => 2 when B = 7 else 1` and `B => V(C + 1) when B = 2
+-- else '1'` -- and as a constant's initial value, under three values of
+-- the outer generic.  Upstream gives the second actual by position after a
+-- named one, which LRM 6.5.7.1 forbids; it is named here.  The inner
+-- entity, empty upstream, adds its generics to an `in` port here; each
+-- check_<n> port is TRUE for every input.
 entity X is
   generic ( A : integer; B : bit );
   port ( d : in integer; q : out integer; b_o : out bit );
@@ -27,7 +26,7 @@ architecture rtl of Y is
   constant V : bit_vector(1 to 4) := X"1";
 begin
   I: entity work.x generic map ( A => 2 when B = 7 else 1,
-                                 V(C + 1) when B = 2 else '1' )
+                                 B => V(C + 1) when B = 2 else '1' )
                    port map ( d => d, q => q, b_o => b_o );
 end architecture;
 

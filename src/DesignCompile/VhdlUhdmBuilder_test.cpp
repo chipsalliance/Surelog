@@ -17404,6 +17404,181 @@ end architecture;
   ASSERT_NE(div, nullptr);
   EXPECT_EQ(constValue(div->Operands()->at(0)), 1500);
   EXPECT_EQ(constValue(operand("b", 0)), 1000000);
+TEST(VhdlUhdmBuilder, ConditionalExpressionAsActual) {
+  // A VHDL-2019 conditional expression as the actual of a generic map and
+  // of a call (LCS-2016-006) parses, and folds where its conditions are
+  // static; so does one as a constant's initial value, and a bit actual
+  // read from a constant (#4677).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity x is
+  generic ( A : integer; B : bit );
+  port ( q : out integer; b_o : out bit );
+end entity;
+architecture rtl of x is
+begin
+  q <= A;
+  b_o <= B;
+end architecture;
+entity t is
+  generic ( G : integer := 7 );
+  port ( q : out integer; b_o : out bit; r : out integer );
+end entity;
+architecture rtl of t is
+  function f (x : integer) return integer is begin return x + 1; end function;
+  constant C : integer := 2 when G = 7 else 1;
+  constant V : bit_vector(1 to 4) := X"1";
+begin
+  i: entity work.x generic map ( A => 3 when G = 2 else C + 5 when G = 7 else 1,
+                                 B => V(C + 2) when G = 7 else '0' )
+                   port map ( q => q, b_o => b_o );
+  r <= f(2 when G = 7 else 1);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* t = findNamed<module_inst>(d.get()->TopModules(), "work@t");
+  ASSERT_NE(t, nullptr);
+  EXPECT_EQ(paramValue(t, "c"), 2);
+  ASSERT_NE(t->Modules(), nullptr);
+  const module_inst* i = findNamed<module_inst>(t->Modules(), "i");
+  ASSERT_NE(i, nullptr);
+  EXPECT_EQ(paramValue(i, "a"), 7);
+  // V(4) = '1', a literal: the instance does not name t's constant.
+  EXPECT_EQ(paramValue(i, "b"), 1);
+  const func_call* fc = any_cast<const func_call*>(contRhs(t, "r"));
+  ASSERT_NE(fc, nullptr);
+  ASSERT_NE(fc->Tf_call_args(), nullptr);
+  ASSERT_EQ(fc->Tf_call_args()->size(), 1u);
+  EXPECT_EQ(constValue(fc->Tf_call_args()->at(0)), 2);
+}
+
+TEST(VhdlUhdmBuilder, GenericSubprogramCallParameterMap) {
+  // `parameter map` before the actuals of a call, and a generic PROCEDURE
+  // called with an inline generic map, bound to the instance that map
+  // makes (VHDL-2019 LCS-2016-049) (#4678).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is
+  port ( b : in bit; r2 : out bit; r1 : out integer );
+end entity;
+architecture a of t is
+  function func1 generic (type t) (x, y : t) return t is
+  begin
+    return x;
+  end function;
+  procedure proc1 generic (type t) (x : t; signal o : out t) is
+  begin
+    o <= x;
+  end procedure;
+begin
+  proc1 generic map (bit) parameter map (b, r2);
+  r1 <= func1 generic map (integer) parameter map (3, 4);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* t = findNamed<module_inst>(d.get()->TopModules(), "work@t");
+  ASSERT_NE(t, nullptr);
+  const func_call* fc = any_cast<const func_call*>(contRhs(t, "r1"));
+  ASSERT_NE(fc, nullptr);
+  EXPECT_NE(fc->Function(), nullptr);
+  ASSERT_NE(t->Process(), nullptr);
+  ASSERT_EQ(t->Process()->size(), 1u);
+  const always* a = any_cast<const always*>(t->Process()->at(0));
+  ASSERT_NE(a, nullptr);
+  const event_control* ec = any_cast<const event_control*>(a->Stmt());
+  ASSERT_NE(ec, nullptr);
+  const task_call* tc = any_cast<const task_call*>(ec->Stmt());
+  ASSERT_NE(tc, nullptr);
+  ASSERT_NE(tc->Task(), nullptr);
+  ASSERT_NE(tc->Task()->Io_decls(), nullptr);
+  ASSERT_EQ(tc->Task()->Io_decls()->size(), 2u);
+}
+
+TEST(VhdlUhdmBuilder, GenericMapFormalSignature) {
+  // A signature on a generic map formal (`f1 [integer return integer] =>
+  // geti`, VHDL-2019 LCS-2016-i03) tells apart two overloaded generic
+  // functions; each call of f1 is bound by its target's type (#4679).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is
+  port ( a : in integer; yi : out integer; yb : out boolean );
+end entity;
+architecture x of t is
+  function geti (x : integer) return integer is begin return x + 42; end function;
+  function getb (x : integer) return boolean is begin return x > 0; end function;
+begin
+  b1: block is
+    generic ( function f1 (x : integer) return integer;
+              function f1 (x : integer) return boolean );
+    generic map ( f1 [integer return integer] => geti,
+                  f1 [integer return boolean] => getb );
+  begin
+    yi <= f1(a);
+    yb <= f1(a);
+  end block;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* t = findNamed<module_inst>(d.get()->TopModules(), "work@t");
+  ASSERT_NE(t, nullptr);
+  ASSERT_NE(t->Gen_scope_arrays(), nullptr);
+  const gen_scope* b1 = t->Gen_scope_arrays()->at(0)->Gen_scopes()->at(0);
+  ASSERT_NE(b1->Cont_assigns(), nullptr);
+  std::map<std::string, std::string> called;
+  for (const cont_assign* ca : *b1->Cont_assigns()) {
+    const ref_obj* l = any_cast<const ref_obj*>(ca->Lhs());
+    const func_call* fc = any_cast<const func_call*>(ca->Rhs());
+    if (l && fc && fc->Function())
+      called[std::string(l->VpiName())] = fc->Function()->VpiName();
+  }
+  EXPECT_EQ(called["yi"], "geti");
+  EXPECT_EQ(called["yb"], "getb");
+}
+
+TEST(VhdlUhdmBuilder, CaseGenerateOverCharacterLiterals) {
+  // A case generate whose choices are character literals -- of a bit, a
+  // character, an enumeration with one -- elaborates the arm of the
+  // selector's value, alternative labels included (#4664).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is
+  port (a : in bit; y1, y2, y3 : out bit);
+end entity;
+architecture arch of t is
+  type e_t is (A0, B0, 'x');
+  constant k1 : bit := '1';
+  constant k2 : character := 'q';
+  constant k3 : e_t := 'x';
+begin
+  g1 : case k1 generate
+    when '0' => y1 <= '0';
+    when others => y1 <= a;
+  end generate;
+  g2 : case k2 generate
+    when c0 : 'a' => y2 <= '0';
+    when c1 : 'q' => y2 <= a;
+    when others => y2 <= '1';
+  end generate;
+  g3 : case k3 generate
+    when A0 | B0 => y3 <= '0';
+    when 'x' => y3 <= a;
+  end generate;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* t = findNamed<module_inst>(d.get()->TopModules(), "work@t");
+  ASSERT_NE(t, nullptr);
+  ASSERT_NE(t->Gen_scope_arrays(), nullptr);
+  ASSERT_EQ(t->Gen_scope_arrays()->size(), 3u);
+  for (const gen_scope_array* ga : *t->Gen_scope_arrays()) {
+    const gen_scope* gs = ga->Gen_scopes()->at(0);
+    ASSERT_NE(gs->Cont_assigns(), nullptr) << ga->VpiName();
+    ASSERT_EQ(gs->Cont_assigns()->size(), 1u) << ga->VpiName();
+    // The arm `<= a`, not a constant.
+    EXPECT_NE(any_cast<const ref_obj*>(gs->Cont_assigns()->at(0)->Rhs()),
+              nullptr)
+        << ga->VpiName();
+  }
 }
 
 }  // namespace SURELOG

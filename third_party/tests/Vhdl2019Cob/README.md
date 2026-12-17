@@ -67,15 +67,12 @@ gate. Its checks are not proven on a synthesis reader's netlist
 | `ghdl/issue3033` | read_uhdm: a loop over `'range` of an unconstrained formal does not run (uhdm2rtlil #2213), `'image` (uhdm2rtlil #2190) |
 | `ghdl/issue3223` | read_uhdm: an unconstrained array view port measures one element (uhdm2rtlil #2212) |
 | `ghdl/issue3271` | read_uhdm: a `'Z'` driven onto a std_logic port is connected as a constant (uhdm2rtlil #2211) |
-| `ghdl/issue3464` | Surelog #4664 (a case generate over character-literal choices is UH0701) |
+| `ghdl/issue3464` | read_uhdm: a case over a bit select of a procedure parameter (uhdm2rtlil #2225) |
 | `nvc/condexpr` | Surelog #4674 (`return e when c else unaffected` becomes a two-operand conditional); read_uhdm: a procedure's second conditional return is not taken (uhdm2rtlil #2220) |
 | `nvc/gtype1` | Surelog #4676 (`A'index'low` of a generic array type is not folded) |
 | `nvc/issue1017`, `nvc/issue1201` | read_uhdm: an ascending array port reads its actual reversed (a top-level port, an association in pieces; uhdm2rtlil #2221) |
-| `nvc/issue1607` | Surelog #4677 (a conditional expression as a generic map actual is a syntax error) |
 | `nvc/lcs2016_07` | read_uhdm: a sequential-block variable that hides a process variable (uhdm2rtlil #2216), and its initial value on each entry (uhdm2rtlil #2217) |
 | `nvc/lcs2016_18` | Surelog #4675 (`v'index(1)` of an object folds to the type's index subtype), #4676 (`T'index'low` is not folded) |
 | `nvc/lcs2016_19` | read_uhdm: a bit_vector signal's initial value (uhdm2rtlil #2218); an integer_vector element compared with a narrow port (uhdm2rtlil #2219); #2191 |
-| `nvc/lcs2016_49` | Surelog #4678 (`parameter map` is a syntax error; a generic procedure called with an inline generic map is unbound) |
 | `nvc/lcs2016_72b` | read_uhdm: a function returning a local integer_vector (uhdm2rtlil #2205); `'length` of an unconstrained formal (uhdm2rtlil #2196) |
-| `nvc/lcs2016_i03` | Surelog #4679 (a signature on a generic map formal is a syntax error) |
 | `ghdl/issue3203` | read_uhdm: an unconstrained array view port measures one element (uhdm2rtlil #2212) |

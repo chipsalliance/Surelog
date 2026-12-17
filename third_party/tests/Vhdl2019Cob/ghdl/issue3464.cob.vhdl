@@ -12,9 +12,8 @@
 -- The upstream checked GHDL's printing of the source; here every
 -- statement computes something from `in` ports, and check_<n> ports are
 -- TRUE for every input value.
--- EXPECTED TO FAIL: Surelog rejects the case generate over the bit
--- constant k (UH0701, Surelog #4664: a case generate over
--- character-literal choices).
+-- EXPECTED TO FAIL: read_uhdm aborts on the case over sv(j), a bit
+-- select of a procedure parameter (uhdm2rtlil #2225).
 entity e is
   port (a : in bit; y : out bit);
 begin  -- line of 'begin' of e

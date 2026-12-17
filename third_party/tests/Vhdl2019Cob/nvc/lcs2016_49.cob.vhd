@@ -5,8 +5,6 @@
 -- `func1 generic map (integer) parameter map (a, b)`.  A generic function
 -- and a generic procedure, each called with three type actuals.  Values
 -- come from `in` ports, and each check_<n> port is TRUE for every input.
--- EXPECTED TO FAIL: Surelog rejects `parameter map`, and leaves a generic
--- procedure called with an inline generic map unbound (Surelog #4678).
 entity lcs2016_49 is
   port ( a : in integer range -1000 to 1000 := 0;
          b : in bit := '0';

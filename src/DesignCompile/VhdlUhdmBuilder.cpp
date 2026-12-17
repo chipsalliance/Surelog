@@ -5462,11 +5462,31 @@ class VhdlUhdmBuilder::Impl {
     if (ap == nullptr || ap->name() != nullptr) return false;
     VP::Actual_designatorContext* ad = ap->actual_designator();
     if (ad == nullptr || ad->KW_OPEN() || ad->KW_INERTIAL()) return false;
-    if (ad->expression()) return evalExpr(ad->expression(), sc, v);
+    if (VP::ExpressionContext* x = actualExpr(ad, sc))
+      return evalExpr(x, sc, v);
     if (VP::Subtype_indicationContext* si = ad->subtype_indication())
       if (si->constraint() == nullptr && si->resolution_indication() == nullptr)
         return evalName(si->type_mark()->name(), sc, v);
     return false;
+  }
+
+  // The expression an actual designator gives: its one expression, or the
+  // alternative of a VHDL-2019 conditional actual (`2 when b = 7 else 1`)
+  // its conditions select when they are static here; null otherwise.
+  VP::ExpressionContext* actualExpr(VP::Actual_designatorContext* ad,
+                                    VScope& sc) {
+    if (ad == nullptr) return nullptr;
+    if (ad->expression()) return ad->expression();
+    VP::Conditional_actualContext* ca = ad->conditional_actual();
+    if (ca == nullptr) return nullptr;
+    std::vector<VP::ExpressionContext*> xs = ca->expression();
+    std::vector<VP::ConditionContext*> cs = ca->condition();
+    for (size_t k = 0; k < cs.size(); k++) {
+      int64_t v = 0;
+      if (!evalCondition(cs[k]->expression(), sc, v)) return nullptr;
+      if (v) return xs[k];
+    }
+    return xs.back();
   }
 
   // f(args) of a discrete type.
@@ -6614,8 +6634,8 @@ class VhdlUhdmBuilder::Impl {
     if (ad == nullptr || ad->KW_OPEN() || ad->KW_INERTIAL()) return false;
     const Val* hint = ap->name() ? nullptr : like;
     Val inner;
-    if (ad->expression()) {
-      if (!valExpr(ad->expression(), sc, hint, inner)) return false;
+    if (VP::ExpressionContext* x = actualExpr(ad, sc)) {
+      if (!valExpr(x, sc, hint, inner)) return false;
     } else if (VP::Subtype_indicationContext* si = ad->subtype_indication()) {
       if (si->constraint() || si->resolution_indication() ||
           !valName(si->type_mark()->name(), sc, hint, inner))
@@ -9164,7 +9184,10 @@ class VhdlUhdmBuilder::Impl {
 
   expr* buildDesignator(VP::Actual_designatorContext* ad, VScope& sc) {
     if (ad == nullptr || ad->KW_OPEN()) return nullptr;
-    if (ad->expression()) return buildExpr(ad->expression(), sc);
+    if (VP::ExpressionContext* x = actualExpr(ad, sc))
+      return buildExpr(x, sc);
+    if (ad->conditional_actual())
+      return buildConditionalExpr(ad->conditional_actual(), sc);
     if (ad->subtype_indication()) {
       // A bare name parsed as a subtype indication.
       VP::Subtype_indicationContext* si = ad->subtype_indication();
@@ -11301,11 +11324,14 @@ class VhdlUhdmBuilder::Impl {
                            const GenericActual* actual, bool local, Ctx* c,
                            VScope& sc, scope* target, expr* value = nullptr) {
     std::shared_ptr<ValCell> computed;
-    if (actual == nullptr && init && init->expression().size() == 1) {
-      ts = constrainedByValue(ts, init->expression(0), c);
-      ts = recordConstrainedByValue(ts, init->expression(0), c, sc);
-      ts = elementConstrainedByValue(ts, init->expression(0), c, sc);
-      ts = constrainedByComputed(ts, init->expression(0), c, sc, computed);
+    // The initial value: its one expression, or the alternative of a
+    // conditional one (`2 when g = 7 else 1`) its static conditions select.
+    VP::ExpressionContext* ie = actual ? nullptr : initExpr(init, sc);
+    if (ie) {
+      ts = constrainedByValue(ts, ie, c);
+      ts = recordConstrainedByValue(ts, ie, c, sc);
+      ts = elementConstrainedByValue(ts, ie, c, sc);
+      ts = constrainedByComputed(ts, ie, c, sc, computed);
     } else if (actual && actual->init) {
       // A generic of an unconstrained type has the bounds of its actual
       // (LRM 6.5.6.2): those of an object of the type, or the ones a string
@@ -11349,27 +11375,24 @@ class VhdlUhdmBuilder::Impl {
       pa->VpiOverriden(true);
     } else if (init) {
       int64_t v;
-      auto folded = init->expression().size() == 1
-                        ? m_elabFolded.find(init->expression(0))
-                        : m_elabFolded.end();
+      auto folded = ie ? m_elabFolded.find(ie) : m_elabFolded.end();
       if (folded != m_elabFolded.end()) {
         // The value of its impure call where the declaration is elaborated.
         sy.hasValue = true;
         sy.value = folded->second;
         rhs = intConst(folded->second, init);
-      } else if (init->expression().size() == 1 &&
-                 evalStatic(init->expression(0), sc, v)) {
+      } else if (ie && evalStatic(ie, sc, v)) {
         sy.hasValue = true;
         sy.value = v;
         rhs = intConst(v, init);
       } else {
-        if (init->expression().size() == 1) {
-          sy.hasStr = evalString(init->expression(0), sc, sy.str);
-          sy.init = init->expression(0);
+        if (ie) {
+          sy.hasStr = evalString(ie, sc, sy.str);
+          sy.init = ie;
           sy.initScope = &sc;
           sy.cell = computed;
         }
-        rhs = buildConditionalExpr(init, sc);
+        rhs = ie ? buildExpr(ie, sc) : buildConditionalExpr(init, sc);
         specializeReturnTo(rhs, ts);
         rhs = asContextType(rhs, tsFamily(ts));
       }
@@ -11385,8 +11408,26 @@ class VhdlUhdmBuilder::Impl {
     return p;
   }
 
-  expr* buildConditionalExpr(VP::Conditional_expressionContext* ce,
-                             VScope& sc) {
+  // The expression of an initial value: its one expression, or the
+  // alternative of a conditional one its conditions select when they are
+  // static here; null otherwise.
+  VP::ExpressionContext* initExpr(VP::Conditional_expressionContext* init,
+                                  VScope& sc) {
+    if (init == nullptr) return nullptr;
+    std::vector<VP::ExpressionContext*> xs = init->expression();
+    std::vector<VP::ConditionContext*> cs = init->condition();
+    for (size_t k = 0; k < cs.size(); k++) {
+      int64_t v = 0;
+      if (!evalCondition(cs[k]->expression(), sc, v)) return nullptr;
+      if (v) return xs[k];
+    }
+    return xs.back();
+  }
+
+  // `x when c else y ...`: an initial value (conditional_expression) or an
+  // actual (conditional_actual), as nested condition operations.
+  template <typename CondCtx>
+  expr* buildConditionalExpr(CondCtx* ce, VScope& sc) {
     if (ce == nullptr) return nullptr;
     std::vector<VP::ExpressionContext*> xs = ce->expression();
     std::vector<VP::ConditionContext*> cs = ce->condition();
@@ -11780,27 +11821,53 @@ class VhdlUhdmBuilder::Impl {
       case GenericKind::Package:
         ga.pkg = packageActual(ae, sc);
         break;
-      case GenericKind::Constant:
-        if (ad->expression() && ae->actual_part()->name() == nullptr &&
-            evalStatic(ad->expression(), sc, ga.value))
+      case GenericKind::Constant: {
+        VP::ExpressionContext* x =
+            ae->actual_part()->name() ? nullptr : actualExpr(ad, sc);
+        if (x && evalStatic(x, sc, ga.value))
           ga.hasValue = true;
         else {
-          if (ad->expression() && ae->actual_part()->name() == nullptr)
-            ga.hasStr = evalString(ad->expression(), sc, ga.str);
+          if (x) ga.hasStr = evalString(x, sc, ga.str);
           std::string path;
-          if (ad->expression() && ae->actual_part()->name() == nullptr &&
-              evalPathAttribute(bareName(ad->expression()), sc, path)) {
+          if (x && evalPathAttribute(bareName(x), sc, path)) {
             // x'instance_name, ...: fixed at elaboration, a string constant.
-            ga.ex =
-                makeConst("STRING:" + path, (int32_t)path.size() * 8,
-                          vpiStringConst, "\"" + path + "\"", ad->expression());
+            ga.ex = makeConst("STRING:" + path, (int32_t)path.size() * 8,
+                              vpiStringConst, "\"" + path + "\"", x);
+            break;
+          }
+          // A static bit or std_ulogic value (`v(c + 1)`): its literal, as
+          // the instance is elaborated away from the objects it names.
+          if (Val bv; valActual(ae->actual_part(), sc, nullptr, bv) &&
+                      bv.kind == Val::Char && bv.et == nullptr &&
+                      (bv.cls == Val::Bit || bv.cls == Val::Logic)) {
+            ga.ex = charLiteral(
+                std::string("'") + static_cast<char>(bv.i) + "'", ae, sc);
             break;
           }
           ga.ex = buildActual(ae->actual_part(), sc);
         }
         break;
+      }
     }
     return ga;
+  }
+
+  // Records `ga` as the actual of `formal`.  Overloaded generic subprograms
+  // of one name, told apart by a signature on their formals (`f1 [integer
+  // return integer] => get`, VHDL-2019 LCS-2016-i03), share the entry: it
+  // gathers the subprograms of every actual, and each generic is bound to
+  // the one of its own profile (buildGenericSubprogram).
+  static void setGenericActual(std::map<std::string, GenericActual>& actuals,
+                               const std::string& formal, GenericActual ga) {
+    auto it = actuals.find(formal);
+    if (it != actuals.end() && !ga.subprograms.empty() &&
+        !it->second.subprograms.empty()) {
+      it->second.subprograms.insert(it->second.subprograms.end(),
+                                    ga.subprograms.begin(),
+                                    ga.subprograms.end());
+      return;
+    }
+    actuals[formal] = std::move(ga);
   }
 
   // The actuals of a generic map, by formal.  A generic subprogram left
@@ -11821,8 +11888,10 @@ class VhdlUhdmBuilder::Impl {
                               : nullptr;
         if (ad == nullptr || ad->KW_OPEN()) continue;
         auto k = kinds.find(formal);
-        actuals[formal] = genericActual(
-            k == kinds.end() ? GenericKind::Constant : k->second, ae, sc);
+        setGenericActual(
+            actuals, formal,
+            genericActual(k == kinds.end() ? GenericKind::Constant : k->second,
+                          ae, sc));
       }
     }
     defaultSubprogramActuals(il, sc, actuals);
@@ -12033,10 +12102,12 @@ class VhdlUhdmBuilder::Impl {
     m_fileId = savedFileId;
   }
 
-  // The generic function `id` names in `sc`, when one generic function and
-  // no other subprogram has that name.
+  // The generic function (a generic procedure when `!isFunction`) `id`
+  // names in `sc`, when one generic subprogram of that kind and no other
+  // subprogram has that name.
   const Sym* genericFunctionOf(const std::vector<Sym>* syms,
-                               const std::string& id, const VScope& sc) const {
+                               const std::string& id, const VScope& sc,
+                               bool isFunction = true) const {
     std::vector<const std::vector<Sym>*> sets;
     if (syms) sets.push_back(syms);
     for (const std::vector<Sym>* set : sc.findVisible(id))
@@ -12044,14 +12115,15 @@ class VhdlUhdmBuilder::Impl {
     const Sym* found = nullptr;
     for (const std::vector<Sym>* set : sets)
       for (const Sym& sy : *set) {
-        if (sy.kind != Sym::GenericSub || !sy.generic->isFunction) continue;
+        if (sy.kind != Sym::GenericSub || sy.generic->isFunction != isFunction)
+          continue;
         if (found && found->generic != sy.generic) return nullptr;
         found = &sy;
       }
     return found;
   }
 
-  // The instance of the generic function `gs` that the generic map `gm` of
+  // The instance of the generic subprogram `gs` that the generic map `gm` of
   // a call makes, declared in `sc` under a name of its own, f(L:C) after
   // where the call is: one per call and scope (the definition and each
   // elaborated instance of a unit have theirs).  Empty when it cannot be
@@ -13534,16 +13606,28 @@ class VhdlUhdmBuilder::Impl {
     return op;
   }
 
-  // The value of a waveform: its first element; nullptr for unaffected.
-  expr* waveformValue(VP::WaveformContext* w, VScope& sc) {
+  // Whether a waveform has no value: unaffected, or a null transaction.
+  static bool waveformIsNull(VP::WaveformContext* w) {
     if (w == nullptr || w->KW_UNAFFECTED() || w->waveform_element().empty())
-      return nullptr;
+      return true;
     VP::Waveform_elementContext* el = w->waveform_element(0);
-    if (el->KW_NULL() || el->expression().empty()) return nullptr;
-    if (w->waveform_element().size() > 1 || el->expression().size() > 1) {
-      // Delays and multi-element waveforms only matter to simulation.
-    }
-    return buildExpr(el->expression(0), sc);
+    return el->KW_NULL() || el->expression().empty();
+  }
+
+  // The value of a waveform: its first element; nullptr for unaffected.
+  // `target`, the family of the target's type: it tells apart the
+  // overloads of a call that differ only in their result type.
+  // Delays and multi-element waveforms only matter to simulation.
+  expr* waveformValue(VP::WaveformContext* w, VScope& sc,
+                      const std::string& target = "") {
+    if (waveformIsNull(w)) return nullptr;
+    VP::ExpressionContext* x = w->waveform_element(0)->expression(0);
+    if (target.empty() || target.front() == '#') return buildExpr(x, sc);
+    const WantedResult saved = m_wanted;
+    m_wanted = {x->getStart(), x->getStop(), target};
+    expr* r = buildExpr(x, sc);
+    m_wanted = saved;
+    return r;
   }
 
   // The delay of a waveform's first element (`x after d`), else nullptr.
@@ -13566,9 +13650,11 @@ class VhdlUhdmBuilder::Impl {
 
   any* waveformAssign(VP::TargetContext* t, VP::WaveformContext* w,
                       VP::Delay_mechanismContext* dm, Ctx* c, VScope& sc) {
-    expr* rhs = waveformValue(w, sc);
+    if (waveformIsNull(w)) return loc(s.MakeNull_stmt(), c);
+    expr* lhs = buildTarget(t, sc);
+    expr* rhs = waveformValue(w, sc, exprFamily(lhs));
     if (rhs == nullptr) return loc(s.MakeNull_stmt(), c);
-    assignment* a = assign(buildTarget(t, sc), rhs, false, c);
+    assignment* a = assign(lhs, rhs, false, c);
     if (dm && lower(dm->getStart()->getText()) == "transport")
       a->VhpiIsTransportP(true);
     // `reject t inertial` (#4590).
@@ -14178,6 +14264,18 @@ class VhdlUhdmBuilder::Impl {
           return call;
     VP::Association_listContext* al =
         i < chain.size() ? chain[i]->association_list() : nullptr;
+    // p generic map (...) (args), VHDL-2019 (LCS-2016-049): a call of the
+    // instance of the generic procedure p those generics make.
+    if (al && chain[i]->generic_map_aspect())
+      if (const Sym* gs = genericFunctionOf(syms, id, sc, false)) {
+        const std::string inst =
+            inlineInstance(*gs, id, chain[i]->generic_map_aspect(), chain[i],
+                           sc);
+        if (!inst.empty()) {
+          id = inst;
+          syms = sc.findAll(inst);
+        }
+      }
     task_call* tc = loc(s.MakeTask_call(), pc);
     tc->VpiName(id);
     const std::vector<Actual> actuals = buildActuals(al, sc, tc);
@@ -15172,10 +15270,11 @@ class VhdlUhdmBuilder::Impl {
       return;
     }
     if (VP::WaveformContext* w = ca->waveform()) {
-      expr* rhs = waveformValue(w, sc);
+      if (waveformIsNull(w)) return;
+      expr* lhs = buildTarget(ca->target(), sc);
+      expr* rhs = waveformValue(w, sc, exprFamily(lhs));
       if (rhs == nullptr) return;
       cont_assign* a = loc(s.MakeCont_assign(), ca);
-      expr* lhs = buildTarget(ca->target(), sc);
       lhs->VpiParent(a);
       rhs->VpiParent(a);
       a->Lhs(lhs);
@@ -15629,26 +15728,60 @@ class VhdlUhdmBuilder::Impl {
     return gs;
   }
 
+  // Whether the choice value `c` is the selector value `v`: a character
+  // literal of an enumeration (`'x'` of `(A0, B0, 'x')`) is read as the
+  // character, and compared by its position in `v`'s type.
+  static bool sameChoiceValue(const Val& c, const Val& v) {
+    if (c.kind == v.kind) return c.i == v.i;
+    if (c.kind != Val::Char || v.kind != Val::Int || v.et == nullptr ||
+        v.et->Enum_consts() == nullptr)
+      return false;
+    const std::string lit = {'\'', static_cast<char>(c.i), '\''};
+    int64_t pos = 0;
+    for (const enum_const* ec : *v.et->Enum_consts()) {
+      if (ec->VpiName() == lit) return pos == v.i;
+      pos++;
+    }
+    return false;
+  }
+
+  // `like`, the value of the selector: a choice that does not fold as an
+  // integer is evaluated as a value of its type -- a character literal
+  // ('0' of a bit, 'x' of an enumeration) -- and compared with it.
   bool choiceMatches(VP::ChoicesContext* chs, int64_t v, VScope& sc,
-                     bool& folded) {
+                     bool& folded, const Val* like = nullptr) {
     for (VP::ChoiceContext* ch : chs->choice()) {
       if (ch->KW_OTHERS()) return true;
       if (ch->simple_expression() || ch->expression()) {
         int64_t c;
+        Val cv;
         if (ch->simple_expression()
-                ? !evalSimple(ch->simple_expression(), sc, c)
-                : !evalExpr(ch->expression(), sc, c)) {
+                ? evalSimple(ch->simple_expression(), sc, c)
+                : evalExpr(ch->expression(), sc, c)) {
+        } else if (like &&
+                   (ch->simple_expression()
+                        ? valSimple(ch->simple_expression(), sc, like, cv)
+                        : valExpr(ch->expression(), sc, like, cv)) &&
+                   (cv.kind == Val::Int || cv.kind == Val::Char)) {
+          if (sameChoiceValue(cv, *like)) return true;
+          continue;
+        } else {
           folded = false;
           return false;
         }
         if (c == v) return true;
       } else if (VP::NameContext* n = choiceName(ch, sc)) {
         int64_t c;
-        if (!evalName(n, sc, c)) {
+        Val cv;
+        if (evalName(n, sc, c)) {
+          if (c == v) return true;
+        } else if (like && valName(n, sc, like, cv) &&
+                   (cv.kind == Val::Int || cv.kind == Val::Char)) {
+          if (sameChoiceValue(cv, *like)) return true;
+        } else {
           folded = false;
           return false;
         }
-        if (c == v) return true;
       } else if (ch->discrete_range()) {
         std::vector<range*> rs;
         int64_t l, r;
@@ -15771,7 +15904,16 @@ class VhdlUhdmBuilder::Impl {
     if (VP::Case_generate_statementContext* cg = g->case_generate_statement()) {
       int64_t v = 0;
       std::string str;
-      const bool isInt = evalStatic(cg->expression(), sc, v);
+      // The selector's value, for the choices that are character literals
+      // (a bit or character selector, an enumeration with one).
+      Val sel;
+      bool isInt = evalStatic(cg->expression(), sc, v);
+      const bool hasSel = valExpr(cg->expression(), sc, nullptr, sel) &&
+                          (sel.kind == Val::Int || sel.kind == Val::Char);
+      if (!isInt && hasSel && sel.kind == Val::Char) {
+        isInt = true;
+        v = sel.i;
+      }
       if (!isInt && !evalStaticString(cg->expression(), sc, str)) {
         undecidable(cg);
         return;
@@ -15779,8 +15921,10 @@ class VhdlUhdmBuilder::Impl {
       for (VP::Case_generate_alternativeContext* alt :
            cg->case_generate_alternative()) {
         bool folded = true;
-        const bool hit = isInt ? choiceMatches(alt->choices(), v, sc, folded)
-                               : choiceMatches(alt->choices(), str, sc, folded);
+        const bool hit =
+            isInt ? choiceMatches(alt->choices(), v, sc, folded,
+                                  hasSel ? &sel : nullptr)
+                  : choiceMatches(alt->choices(), str, sc, folded);
         if (!folded) {
           undecidable(alt);
           return;
@@ -18164,12 +18308,12 @@ class VhdlUhdmBuilder::Impl {
         GenericActual ga = genericActual(
             k == kinds.end() ? GenericKind::Constant : k->second, ae, sc);
         if ((k == kinds.end() || k->second == GenericKind::Constant) &&
-            !ga.hasValue && ad->expression() &&
+            !ga.hasValue && actualExpr(ad, sc) &&
             ae->actual_part()->name() == nullptr) {
-          ga.init = ad->expression();
+          ga.init = actualExpr(ad, sc);
           ga.initScope = &sc;
         }
-        if (!formal.empty()) generics[formal] = ga;
+        if (!formal.empty()) setGenericActual(generics, formal, ga);
       }
     }
     for (auto& [local, els] : genericPieces) {
@@ -18282,9 +18426,9 @@ class VhdlUhdmBuilder::Impl {
           GenericActual ga =
               genericActual(GenericKind::Constant, la->second, sc);
           VP::Actual_partContext* ap = la->second->actual_part();
-          if (!ga.hasValue && ap->actual_designator()->expression() &&
+          if (!ga.hasValue && actualExpr(ap->actual_designator(), sc) &&
               ap->name() == nullptr) {
-            ga.init = ap->actual_designator()->expression();
+            ga.init = actualExpr(ap->actual_designator(), sc);
             ga.initScope = &sc;
           }
           generics[formal] = ga;
@@ -19035,16 +19179,17 @@ class VhdlUhdmBuilder::Impl {
           if (auto k = kinds.find(formal);
               k != kinds.end() && (k->second == GenericKind::Subprogram ||
                                    k->second == GenericKind::Package)) {
-            actuals[formal] = genericActual(k->second, ae, sc);
+            setGenericActual(actuals, formal, genericActual(k->second, ae, sc));
             continue;
           }
-          if (ad->expression() && ae->actual_part()->name() == nullptr &&
-              evalStatic(ad->expression(), sc, ga.value)) {
+          VP::ExpressionContext* x =
+              ae->actual_part()->name() ? nullptr : actualExpr(ad, sc);
+          if (x && evalStatic(x, sc, ga.value)) {
             ga.hasValue = true;
           } else {
             ga.ex = buildActual(ae->actual_part(), sc);
-            if (ad->expression() && ae->actual_part()->name() == nullptr) {
-              ga.init = ad->expression();
+            if (x) {
+              ga.init = x;
               ga.initScope = &sc;
             }
           }

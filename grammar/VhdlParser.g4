@@ -141,7 +141,8 @@ name:
             name_slice_part // name_index was removed as it is same as call
             | name_attribute_part
             | association_list // call args
-            | generic_map_aspect association_list // VHDL-2019 LCS-2016-049
+            | KW_PARAMETER KW_MAP association_list // VHDL-2019 LCS-2016-049
+            | generic_map_aspect ( KW_PARAMETER KW_MAP )? association_list // VHDL-2019 LCS-2016-049
             | DOT suffix
         )
       | external_name
@@ -577,6 +578,7 @@ association_element:
 ;
 formal_part:
       name (LPAREN name RPAREN)?
+      | name signature // VHDL-2019 LCS-2016-i03: a generic subprogram's formal
 ;
 // [todo] performance problem, actual_designator can become just name, but name(name) is part of name
 actual_part:
@@ -585,8 +587,15 @@ actual_part:
 ;
 actual_designator:
       ( KW_INERTIAL )? expression
+      | conditional_actual // VHDL-2019 LCS-2016-006
       | subtype_indication
       | KW_OPEN
+;
+// VHDL-2019 LCS-2016-006: a conditional expression as an actual.  A rule of
+// its own, so that `expression()` of an actual designator stays the one
+// expression of an unconditional actual.
+conditional_actual:
+      expression ( KW_WHEN condition KW_ELSE expression )+
 ;
 generic_map_aspect:
       KW_GENERIC KW_MAP association_list
