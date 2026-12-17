@@ -193,11 +193,11 @@ void PreprocessFile::DescriptiveErrorListener::syntaxError(
     std::string lineText(m_pp->getMacroBody());
     for (uint32_t i = 0; i < charPositionInLine; i++) lineText += " ";
     lineText += "^-- " + m_macroContext + ":" + std::to_string(line) + ":" +
-                std::to_string(charPositionInLine) + ":";
+                std::to_string(charPositionInLine + 1) + ":";
     msgId = m_pp->registerSymbol(msg + "," + lineText);
     Location loc(m_pp->getMacroInfo()->m_fileId,
                  m_pp->getMacroInfo()->m_startLine + line - 1,
-                 charPositionInLine, msgId);
+                 charPositionInLine + 1, msgId);
     Location extraLoc(m_pp->getIncluderFileId(m_pp->getIncluderLine()),
                       m_pp->getIncluderLine(), 0);
     Error err(ErrorDefinition::PP_MACRO_SYNTAX_ERROR, loc, extraLoc);
@@ -217,13 +217,14 @@ void PreprocessFile::DescriptiveErrorListener::syntaxError(
         }
         lineText.append(charPositionInLine, ' ');
         StrAppend(&lineText, "^-- ", fileSystem->toPath(m_fileId), ":", line,
-                  ":", charPositionInLine, ":");
+                  ":", charPositionInLine + 1, ":");
       }
     }
 
     Location loc2(m_pp->registerSymbol(lineText));
 
-    Location loc(m_pp->getFileId(line), line, charPositionInLine, msgId);
+    // ANTLR's column is 0-based; messages are 1-based.
+    Location loc(m_pp->getFileId(line), line, charPositionInLine + 1, msgId);
     Error err(ErrorDefinition::PP_SYNTAX_ERROR, loc, loc2);
     m_pp->addError(err);
   }

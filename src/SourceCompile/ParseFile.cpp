@@ -1296,7 +1296,7 @@ bool ParseFile::parseOneFile_(PathId fileId, uint32_t lineOffset) {
       if (antlr4::Token* t = rdParser->failureToken()) {
         const uint32_t line = static_cast<uint32_t>(t->getLine()) + lineOffset;
         Location loc(getFileId(line), getLineNb(line),
-                     static_cast<uint32_t>(t->getCharPositionInLine()),
+                     static_cast<uint32_t>(t->getCharPositionInLine() + 1),
                      registerSymbol("nesting too deep for the parser"));
         Error err(ErrorDefinition::PA_SYNTAX_ERROR, loc);
         addError(err);

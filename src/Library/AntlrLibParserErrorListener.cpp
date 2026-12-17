@@ -43,7 +43,7 @@ void AntlrLibParserErrorListener::syntaxError(
     antlr4::Recognizer *recognizer, antlr4::Token *offendingSymbol, size_t line,
     size_t charPositionInLine, const std::string &msg, std::exception_ptr e) {
   SymbolId msgId = m_parser->getSymbolTable()->registerSymbol(msg);
-  Location loc(m_parser->getFileId(), line, charPositionInLine, msgId);
+  Location loc(m_parser->getFileId(), line, charPositionInLine + 1, msgId);
   Error err(ErrorDefinition::PA_SYNTAX_ERROR, loc);
   m_parser->getErrorContainer()->addError(err);
 }

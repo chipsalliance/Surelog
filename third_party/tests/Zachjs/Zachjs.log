@@ -1,5 +1,5 @@
 Processing: -cd resolve +incdir+.+../basic/+../lex/+../lib/+../relong/+../resolve/ -parse -nocache -nobuiltin -nonote -noinfo -sverilog -timescale=1ns/1ns reference.v -l reference.v.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/resolve/reference.v:4:4: Syntax error: unexpected 'input',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/resolve/reference.v:4:5: Syntax error: unexpected 'input',
     input [width-1:0] i;
     ^--.
 [  FATAL] : 0
@@ -98,34 +98,34 @@ Processing: -cd basic +incdir+.+../basic/+../lex/+../lib/+../relong/+../resolve/
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd basic +incdir+.+../basic/+../lex/+../lib/+../relong/+../resolve/ -parse -nocache -nobuiltin -nonote -noinfo -sverilog -timescale=1ns/1ns flatten.v -l flatten.v.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:24: Syntax error: unexpected '`',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:25: Syntax error: unexpected '`',
         $display($time, `" A1 @+ ", out[1+a][1+b+:1]); 
                         ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:24: Syntax error: unexpected '`',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:25: Syntax error: unexpected '`',
         $display($time, `" A2 @+ ", out[1+a][1+b+:1]); 
                         ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:24: Syntax error: unexpected '`',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:25: Syntax error: unexpected '`',
         $display($time, `" A3 @+ ", out[1+a][1+b+:1]); 
                         ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:24: Syntax error: unexpected '`',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:25: Syntax error: unexpected '`',
         $display($time, `" A4 @+ ", out[1+a][1+b+:1]); 
                         ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:24: Syntax error: unexpected '`',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:25: Syntax error: unexpected '`',
         $display($time, `" B1 @+ ", out[1+a][1+b+:1]); 
                         ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:24: Syntax error: unexpected '`',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:25: Syntax error: unexpected '`',
         $display($time, `" B2 @+ ", out[1+a][1+b+:1]); 
                         ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:24: Syntax error: unexpected '`',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:25: Syntax error: unexpected '`',
         $display($time, `" B3 @+ ", out[1+a][1+b+:1]); 
                         ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:24: Syntax error: unexpected '`',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:25: Syntax error: unexpected '`',
         $display($time, `" B4 @+ ", out[1+a][1+b+:1]); 
                         ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:24: Syntax error: unexpected '`',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:25: Syntax error: unexpected '`',
         $display($time, `" C1 @+ ", out[1+a][1+b+:1]); 
                         ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:24: Syntax error: unexpected '`',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:25: Syntax error: unexpected '`',
         $display($time, `" C2 @+ ", out[1+a][1+b+:1]); 
                         ^--.
 [  FATAL] : 0
@@ -294,7 +294,7 @@ Processing: -cd lex +incdir+.+../basic/+../lex/+../lib/+../relong/+../resolve/ -
 ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro_whitespace.sv:1:9: No default value for argument 1 (a) in macro definition.
 [ERR:PP0109] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro_whitespace.sv:5: Macro instantiation omits argument 2 (b) for "FOO",
 ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro_whitespace.sv:1:9: No default value for argument 2 (b) in macro definition.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro_whitespace.sv:5:17: Syntax error: unexpected '`',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro_whitespace.sv:5:18: Syntax error: unexpected '`',
         $display(`FOO
                  ^--.
 [  FATAL] : 0
@@ -320,10 +320,10 @@ Processing: -cd lex +incdir+.+../basic/+../lex/+../lib/+../relong/+../resolve/ -
 [WRN:PP0113] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro_iv.sv:59:9: Unused macro argument "str".
 [ERR:PP0116] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro_iv.sv:119:46: Illegal unterminated string: >>");
 <<.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro_iv.sv:121: Syntax error: unexpected '"',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro_iv.sv:121:1: Syntax error: unexpected '"',
 ");
 ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro_iv.sv:154:5: Syntax error: unexpected '"display"',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro_iv.sv:154:6: Syntax error: unexpected '"display"',
     $"display"("display");;
      ^--.
 [  FATAL] : 0
@@ -334,10 +334,10 @@ Processing: -cd lex +incdir+.+../basic/+../lex/+../lib/+../relong/+../resolve/ -
 Processing: -cd lib +incdir+.+../basic/+../lex/+../lib/+../relong/+../resolve/ -parse -nocache -nobuiltin -nonote -noinfo -sverilog -timescale=1ns/1ns tb_dumper.v -l tb_dumper.v.log
 [ERR:PP0102] ${SURELOG_DIR}/third_party/tests/Zachjs/lib/tb_dumper.v:3:19: Unknown macro "TEST_VCD".
 [ERR:PP0102] ${SURELOG_DIR}/third_party/tests/Zachjs/lib/tb_dumper.v:4:22: Unknown macro "TEST_TOP".
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lib/tb_dumper.v:3:18: Syntax error: unexpected 'SURELOG_MACRO_NOT_DEFINED:TEST_VCD!!!',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lib/tb_dumper.v:3:19: Syntax error: unexpected 'SURELOG_MACRO_NOT_DEFINED:TEST_VCD!!!',
         $dumpfile(SURELOG_MACRO_NOT_DEFINED:TEST_VCD!!! );
                   ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lib/tb_dumper.v:4:21: Syntax error: unexpected 'SURELOG_MACRO_NOT_DEFINED:TEST_TOP!!!',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lib/tb_dumper.v:4:22: Syntax error: unexpected 'SURELOG_MACRO_NOT_DEFINED:TEST_TOP!!!',
         $dumpvars(1, SURELOG_MACRO_NOT_DEFINED:TEST_TOP!!! );
                      ^--.
 [ERR:PA0203] ${SURELOG_DIR}/third_party/tests/Zachjs/lib/tb_dumper.v:3: Unknown macro "TEST_VCD".
@@ -626,7 +626,7 @@ Processing: -cd relong +incdir+.+../basic/+../lex/+../lib/+../relong/+../resolve
 [   NOTE] : 0
 Processing: -cd resolve +incdir+.+../basic/+../lex/+../lib/+../relong/+../resolve/ -parse -nocache -nobuiltin -nonote -noinfo -sverilog -timescale=1ns/1ns module.sv -l module.sv.log
 [ERR:PP0102] ${SURELOG_DIR}/third_party/tests/Zachjs/resolve/module.sv:8:18: Unknown macro "FANCY_SEEING_YOU".
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/resolve/module.sv:8:17: Syntax error: unexpected 'SURELOG_MACRO_NOT_DEFINED:FANCY_SEEING_YOU!!!',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/resolve/module.sv:8:18: Syntax error: unexpected 'SURELOG_MACRO_NOT_DEFINED:FANCY_SEEING_YOU!!!',
         $display(SURELOG_MACRO_NOT_DEFINED:FANCY_SEEING_YOU!!! );
                  ^--.
 [ERR:PA0203] ${SURELOG_DIR}/third_party/tests/Zachjs/resolve/module.sv:8: Unknown macro "FANCY_SEEING_YOU".
@@ -648,34 +648,34 @@ Processing: -cd basic +incdir+.+../basic/+../lex/+../lib/+../relong/+../resolve/
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd basic +incdir+.+../basic/+../lex/+../lib/+../relong/+../resolve/ -parse -nocache -nobuiltin -nonote -noinfo -sverilog -timescale=1ns/1ns flatten.sv -l flatten.sv.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:24: Syntax error: unexpected '`',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:25: Syntax error: unexpected '`',
         $display($time, `" A1 @+ ", out[1+a][1+b+:1]); 
                         ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:24: Syntax error: unexpected '`',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:25: Syntax error: unexpected '`',
         $display($time, `" A2 @+ ", out[1+a][1+b+:1]); 
                         ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:24: Syntax error: unexpected '`',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:25: Syntax error: unexpected '`',
         $display($time, `" A3 @+ ", out[1+a][1+b+:1]); 
                         ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:24: Syntax error: unexpected '`',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:25: Syntax error: unexpected '`',
         $display($time, `" A4 @+ ", out[1+a][1+b+:1]); 
                         ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:24: Syntax error: unexpected '`',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:25: Syntax error: unexpected '`',
         $display($time, `" B1 @+ ", out[1+a][1+b+:1]); 
                         ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:24: Syntax error: unexpected '`',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:25: Syntax error: unexpected '`',
         $display($time, `" B2 @+ ", out[1+a][1+b+:1]); 
                         ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:24: Syntax error: unexpected '`',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:25: Syntax error: unexpected '`',
         $display($time, `" B3 @+ ", out[1+a][1+b+:1]); 
                         ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:24: Syntax error: unexpected '`',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:25: Syntax error: unexpected '`',
         $display($time, `" B4 @+ ", out[1+a][1+b+:1]); 
                         ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:24: Syntax error: unexpected '`',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:25: Syntax error: unexpected '`',
         $display($time, `" C1 @+ ", out[1+a][1+b+:1]); 
                         ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:24: Syntax error: unexpected '`',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/flatten.sv:10:25: Syntax error: unexpected '`',
         $display($time, `" C2 @+ ", out[1+a][1+b+:1]); 
                         ^--.
 [  FATAL] : 0
@@ -696,7 +696,7 @@ Processing: -cd basic +incdir+.+../basic/+../lex/+../lib/+../relong/+../resolve/
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd basic +incdir+.+../basic/+../lex/+../lib/+../relong/+../resolve/ -parse -nocache -nobuiltin -nonote -noinfo -sverilog -timescale=1ns/1ns enum.sv -l enum.sv.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/enum.sv:25:13: Syntax error: unexpected '[',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/basic/enum.sv:25:14: Syntax error: unexpected '[',
 typedef enum [0:0] {
              ^--.
 [  FATAL] : 0
@@ -826,7 +826,7 @@ Processing: -cd lex +incdir+.+../basic/+../lex/+../lib/+../relong/+../resolve/ -
 ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro_whitespace.sv:1:9: No default value for argument 1 (a) in macro definition.
 [ERR:PP0109] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro_whitespace.sv:5: Macro instantiation omits argument 2 (b) for "FOO",
 ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro_whitespace.sv:1:9: No default value for argument 2 (b) in macro definition.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro_whitespace.sv:5:17: Syntax error: unexpected '`',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro_whitespace.sv:5:18: Syntax error: unexpected '`',
         $display(`FOO
                  ^--.
 [  FATAL] : 0
@@ -839,10 +839,10 @@ Processing: -cd lex +incdir+.+../basic/+../lex/+../lib/+../relong/+../resolve/ -
 [WRN:PP0113] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro_iv.sv:59:9: Unused macro argument "str".
 [ERR:PP0116] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro_iv.sv:119:46: Illegal unterminated string: >>");
 <<.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro_iv.sv:121: Syntax error: unexpected '"',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro_iv.sv:121:1: Syntax error: unexpected '"',
 ");
 ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro_iv.sv:154:5: Syntax error: unexpected '"display"',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro_iv.sv:154:6: Syntax error: unexpected '"display"',
     $"display"("display");;
      ^--.
 [  FATAL] : 0
@@ -861,34 +861,34 @@ Processing: -cd lex +incdir+.+../basic/+../lex/+../lib/+../relong/+../resolve/ -
 <<.
 [ERR:PP0116] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro.sv:102:46: Illegal unterminated string: >>");
 <<.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro.sv:41: Syntax error: unexpected '=',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro.sv:41:1: Syntax error: unexpected '=',
 = "bar" ) str, str
 ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro.sv:51:19: Syntax error: unexpected ';',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro.sv:51:20: Syntax error: unexpected ';',
     $display(( str);
                    ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro.sv:52:1: Syntax error: unexpected ';',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro.sv:52:2: Syntax error: unexpected ';',
 );
  ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro.sv:58:19: Syntax error: unexpected ';',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro.sv:58:20: Syntax error: unexpected ';',
     $display(( str);
                    ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro.sv:59:1: Syntax error: unexpected ';',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro.sv:59:2: Syntax error: unexpected ';',
 );
  ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro.sv:65:19: Syntax error: unexpected ';',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro.sv:65:20: Syntax error: unexpected ';',
     $display(( str);
                    ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro.sv:66:1: Syntax error: unexpected ';',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro.sv:66:2: Syntax error: unexpected ';',
 );
  ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro.sv:72:19: Syntax error: unexpected ';',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro.sv:72:20: Syntax error: unexpected ';',
     $display(( str);
                    ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro.sv:73:1: Syntax error: unexpected ';',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro.sv:73:2: Syntax error: unexpected ';',
 );
  ^--.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro.sv:91:1: Syntax error: unexpected ';',
+[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/Zachjs/lex/macro.sv:91:2: Syntax error: unexpected ';',
 );
  ^--.
 [  FATAL] : 0
