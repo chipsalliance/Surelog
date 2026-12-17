@@ -1707,6 +1707,22 @@ void SourceStore::writeUhdm(UHDM::Serializer& s, UHDM::design* d,
   // Links.
   auto* links = s.MakeSource_linkVec();
   view->Source_links(links);
+  // Only the semantic objects of the source_linked_group are linked: a VHDL
+  // record aggregate's named association (a tagged_pattern) or a case item
+  // is not, its expressions are linked on their own. The group check reports
+  // the objects it refuses: it runs with the reports off.
+  {
+    const UHDM::ErrorHandler handler = s.GetErrorHandler();
+    s.SetErrorHandler([](UHDM::ErrorType, const std::string&, const UHDM::any*,
+                         const UHDM::any*) {});
+    all.erase(
+        std::remove_if(all.begin(), all.end(),
+                       [](const UHDM::any* o) {
+                         return !UHDM::source_linked_groupGroupCompliant(o);
+                       }),
+        all.end());
+    s.SetErrorHandler(handler);
+  }
   for (const UHDM::any* o : all) {
     const std::string_view file = o->VpiFile();
     if (file.empty() || o->VpiLineNo() == 0) continue;

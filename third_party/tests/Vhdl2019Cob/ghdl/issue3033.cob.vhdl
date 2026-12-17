@@ -10,9 +10,8 @@
 -- value.
 -- EXPECTED TO FAIL: check_1 and check_4 are not proven on read_uhdm's
 -- netlist: a loop over 'range of an unconstrained bit_vector formal does
--- not run (uhdm2rtlil #2213); a physical literal carries its abstract
--- literal, not its value in the primary unit (Surelog #4665), and
--- freq'image(5 Hz) is not evaluated (uhdm2rtlil #2190).
+-- not run (uhdm2rtlil #2213), and freq'image(5 Hz) is not evaluated
+-- (uhdm2rtlil #2190).
 entity issue3033 is
     port ( s : in bit_vector(7 downto 0) := x"00";
            f : in bit := '0';

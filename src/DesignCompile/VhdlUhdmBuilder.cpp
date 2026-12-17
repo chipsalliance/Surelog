@@ -1673,6 +1673,51 @@ class VhdlUhdmBuilder::Impl {
                      std::to_string(v), c);
   }
 
+  // The unit of a user physical type `nm` names: its value in the primary
+  // unit (LRM 5.2.4.1), else null.  TIME is predefined: its units are not
+  // declared, its literals keep their unit.
+  static const Sym* physicalUnit(VP::NameContext* nm, VScope& sc) {
+    if (nm == nullptr || nm->name() || nm->name_literal() == nullptr ||
+        nm->name_literal()->identifier() == nullptr)
+      return nullptr;
+    const std::vector<Sym>* syms =
+        sc.findAll(idOf(nm->name_literal()->identifier()));
+    if (syms == nullptr) return nullptr;
+    for (const Sym& sy : *syms)
+      if (sy.kind == Sym::EnumLit && any_cast<const physical_typespec*>(sy.ts))
+        return &sy;
+    return nullptr;
+  }
+
+  // The position number of a physical literal of a user physical type
+  // (`1 kHz`, `2.5 kHz`, `kHz`): its abstract literal (1 when none) times
+  // its unit's value in the primary unit, rounded (LRM 5.2.4.1).
+  static bool physicalValue(antlr4::tree::TerminalNode* decimal,
+                            antlr4::tree::TerminalNode* based,
+                            VP::NameContext* unit, VScope& sc, int64_t& v) {
+    const Sym* u = physicalUnit(unit, sc);
+    if (u == nullptr) return false;
+    if (decimal == nullptr && based == nullptr) {
+      v = u->value;
+      return true;
+    }
+    int64_t a = 0;
+    bool isReal = false;
+    if (decimal ? parseDecimal(decimal->getText(), a, isReal)
+                : parseBased(based->getText(), a, isReal))
+      return !__builtin_mul_overflow(a, u->value, &v);
+    if (!isReal || decimal == nullptr) return false;
+    std::string text = decimal->getText();
+    text.erase(std::remove(text.begin(), text.end(), '_'), text.end());
+    char* end = nullptr;
+    const double d = std::strtod(text.c_str(), &end) * double(u->value);
+    if (end == nullptr || *end != 0 || !std::isfinite(d) ||
+        std::fabs(d) >= 9.2e18)
+      return false;
+    v = static_cast<int64_t>(std::llround(d));
+    return true;
+  }
+
   // std_ulogic value of a CHARACTER or STRING literal's character, or 0 when
   // it is not one.  Character literals are case-sensitive (LRM 15.6): only
   // 'U' 'X' '0' '1' 'Z' 'W' 'L' 'H' '-' are std_ulogic values, never 'x'.
@@ -3770,8 +3815,58 @@ class VhdlUhdmBuilder::Impl {
         }
       } else if (sd->floating_type_definition()) {
         ts = s.MakeReal_typespec();
-      } else if (sd->physical_type_definition()) {
+      } else if (VP::Physical_type_definitionContext* pd =
+                     sd->physical_type_definition()) {
+        // Its range, and its units: each an enumeration constant whose
+        // value is its position number, in the primary unit (LRM 5.2.4.1).
         physical_typespec* pt = s.MakePhysical_typespec();
+        std::vector<range*> ranges;
+        buildRangeCtx(pd->range_constraint()->range(), sc, ranges);
+        if (!ranges.empty()) {
+          VectorOfrange* rs = s.MakeRangeVec();
+          for (range* r : ranges) {
+            r->VpiParent(pt);
+            rs->push_back(r);
+          }
+          pt->Ranges(rs);
+        }
+        VectorOfenum_const* units = s.MakeEnum_constVec();
+        pt->Units(units);
+        auto addUnit = [&](VP::IdentifierContext* id, int64_t v) {
+          enum_const* ec = loc(s.MakeEnum_const(), id);
+          ec->VpiName(idOf(id));
+          ec->VpiValue((v < 0 ? "INT:" : "UINT:") + std::to_string(v));
+          ec->VpiDecompile(std::to_string(v));
+          ec->VpiSize(64);
+          ec->VpiParent(pt);
+          units->push_back(ec);
+          Sym sy;
+          sy.kind = Sym::EnumLit;
+          sy.obj = ec;
+          sy.ts = pt;
+          sy.hasValue = true;
+          sy.value = v;
+          sc.add(idOf(id), sy);
+        };
+        addUnit(pd->primary_unit_declaration()->identifier(), 1);
+        // A unit defined by one already reported is not reported again.
+        std::set<std::string> failed;
+        for (VP::Secondary_unit_declarationContext* su :
+             pd->secondary_unit_declaration()) {
+          VP::Physical_literalContext* pl = su->physical_literal();
+          int64_t v = 0;
+          if (!physicalValue(pl->DECIMAL_LITERAL(), pl->BASED_LITERAL(),
+                             pl->name(), sc, v)) {
+            VP::NameContext* nm = pl->name();
+            if (nm->name() || nm->name_literal() == nullptr ||
+                nm->name_literal()->identifier() == nullptr ||
+                failed.count(idOf(nm->name_literal()->identifier())) == 0)
+              unsupported(su, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+            failed.insert(idOf(su->identifier()));
+            continue;
+          }
+          addUnit(su->identifier(), v);
+        }
         ts = pt;
       }
     } else if (VP::Composite_type_definitionContext* cd =
@@ -4423,12 +4518,15 @@ class VhdlUhdmBuilder::Impl {
   bool evalPrimary(VP::PrimaryContext* p, VScope& sc, int64_t& v) {
     if (VP::Numeric_literalContext* n = p->numeric_literal()) {
       if (n->DECIMAL_LITERAL()) {
-        if (n->name()) return false;  // a physical literal
+        // A physical literal: of a user physical type, its position number.
+        if (n->name())
+          return physicalValue(n->DECIMAL_LITERAL(), nullptr, n->name(), sc, v);
         bool isReal = false;
         return parseDecimal(n->DECIMAL_LITERAL()->getText(), v, isReal);
       }
       if (n->BASED_LITERAL()) {
-        if (n->name()) return false;
+        if (n->name())
+          return physicalValue(nullptr, n->BASED_LITERAL(), n->name(), sc, v);
         bool isReal = false;
         return parseBased(n->BASED_LITERAL()->getText(), v, isReal);
       }
@@ -6293,8 +6391,16 @@ class VhdlUhdmBuilder::Impl {
   bool valPrimary(VP::PrimaryContext* p, VScope& sc, const Val* like,
                   Val& out) {
     if (VP::Numeric_literalContext* n = p->numeric_literal()) {
+      if (n->name() && (n->DECIMAL_LITERAL() || n->BASED_LITERAL())) {
+        // A physical literal: of a user physical type, its position number.
+        int64_t v = 0;
+        if (!physicalValue(n->DECIMAL_LITERAL(), n->BASED_LITERAL(), n->name(),
+                           sc, v))
+          return false;
+        out = vInt(v);
+        return true;
+      }
       if (n->DECIMAL_LITERAL()) {
-        if (n->name()) return false;  // a physical literal
         int64_t v = 0;
         bool isReal = false;
         std::string text = n->DECIMAL_LITERAL()->getText();
@@ -8341,6 +8447,12 @@ class VhdlUhdmBuilder::Impl {
   }
 
   expr* enumRef(const std::string& name, const Sym& sy, Ctx* c, VScope& sc) {
+    // A unit of a physical type alone (`kHz`) is the literal `1 kHz`.
+    if (any_cast<const physical_typespec*>(sy.ts)) {
+      constant* k = intConst(sy.value, c);
+      k->VpiDecompile(name);
+      return k;
+    }
     ref_obj* r = refTo(name, &sy, c, sc);
     if (sy.ts) r->Typespec(refTs(sy.ts, r));
     return r;
@@ -8516,7 +8628,16 @@ class VhdlUhdmBuilder::Impl {
     bool ok = n->DECIMAL_LITERAL() ? parseDecimal(text, v, isReal)
                                    : parseBased(text, v, isReal);
     if (n->name()) {
-      // A physical literal (10 ns): kept with its unit.
+      // A literal of a user physical type is its position number: its value
+      // in the primary unit (1 kHz is 1000 when kHz = 1000 Hz).
+      int64_t pv = 0;
+      if (physicalValue(n->DECIMAL_LITERAL(), n->BASED_LITERAL(), n->name(), sc,
+                        pv)) {
+        constant* k = intConst(pv, n);
+        k->VpiDecompile(n->getText());
+        return k;
+      }
+      // A TIME literal (10 ns): kept with its unit.
       constant* k = makeConst((isReal ? "REAL:" : "UINT:") + text, 64,
                               vpiTimeConst, n->getText(), n);
       return k;
