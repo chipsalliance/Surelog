@@ -741,6 +741,19 @@ if (MSVC OR WIN32)
 endif()
 
 target_link_libraries(surelog-bin PUBLIC surelog)
+
+# surelog-mcp: a Model Context Protocol server (docs/mcp.md).  No dependency
+# beyond Surelog's own (the vendored nlohmann json).
+option(SURELOG_BUILD_MCP "Build the surelog-mcp server" ON)
+if (SURELOG_BUILD_MCP AND NOT MSVC)
+  add_executable(surelog-mcp
+    ${PROJECT_SOURCE_DIR}/src/mcp/surelog_mcp.cpp
+    ${PROJECT_SOURCE_DIR}/src/mcp/DesignSession.cpp)
+  target_link_libraries(surelog-mcp PUBLIC surelog)
+  # The fixtures and most VHDL designs use the precompiled IEEE library.
+  add_dependencies(surelog-mcp PrecompileIEEE)
+  install(TARGETS surelog-mcp RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+endif()
 target_link_libraries(surelog PUBLIC ${ANTLR_LIBRARY})
 target_link_libraries(surelog PUBLIC ${UHDM_LIBRARY})
 
@@ -882,6 +895,14 @@ if (SURELOG_BUILD_TESTS)
     SURELOG_BINARY="$<TARGET_FILE:surelog-bin>"
     SURELOG_SOURCE_DIR="${PROJECT_SOURCE_DIR}"
     SURELOG_UHDM_SOURCE_EMIT="$<TARGET_FILE:uhdm-source-emit>")
+  # surelog-mcp: scripted MCP sessions on SV, VHDL and mixed fixtures.  The
+  # server is built by `all`; the IEEE library is precompiled with it.
+  if (TARGET surelog-mcp)
+    add_test(NAME mcp/session
+      COMMAND ${Python3_EXECUTABLE}
+        ${PROJECT_SOURCE_DIR}/src/mcp/tests/mcp_session_test.py
+        --server $<TARGET_FILE:surelog-mcp>)
+  endif()
   # Compiled against the generated headers.
   add_dependencies(SvRdParser_test GenerateRdParsers)
   add_dependencies(SvPpRdParser_test GenerateRdParsers)
