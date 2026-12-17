@@ -55,3 +55,8 @@ gate. Its checks are not proven on a synthesis reader's netlist
 | `nvc/integer2` | read_uhdm: `'length` of an unconstrained formal; an element at an index near `integer'left` |
 | `nvc/seqblock2` | read_uhdm: a sequential block's constant from the loop parameter is not folded per iteration |
 | `ghdl/issue3206` | read_uhdm: an unconstrained record element of a port |
+| `nvc/gensub2`, `nvc/gensub3`, `nvc/gensub4` | read_uhdm: a generic subprogram instance called with constant arguments reads its value generics as 0 |
+| `nvc/gensub5`, `nvc/issue924` | read_uhdm: `'image` is not evaluated; the implicit `to_string` of numeric_std `signed` is unbound |
+| `nvc/gensub7` | read_uhdm: a local variable declared `x'subtype` of an unconstrained formal gets no width |
+| `nvc/protected12` | Surelog #4647 (`-synth` drops a protected body's protected variables as shared); read_uhdm refuses a protected variable inside a protected type |
+| `ghdl/issue3020` | read_uhdm: a generic procedure instance does not call its box-defaulted generic function |
