@@ -1,4 +1,4 @@
-[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/RangeDirection/slpp_all/surelog.log".
+[INF:CM0023] Creating log file "/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/surelog.log".
 [INF:CP0300] Compilation...
 [INF:CP0302] Compile class "work@mailbox".
 [INF:CP0302] Compile class "work@process".
@@ -14,7 +14,7 @@
 access_typespec                                        1
 array_typespec                                         8
 assignment                                           310
-attribute_name                                       191
+attribute_name                                       192
 begin                                                330
 bit_select                                           157
 bit_typespec                                          10
@@ -26,7 +26,7 @@ case_stmt                                             21
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            1101
+constant                                            1104
 cont_assign                                            8
 design                                                 1
 enum_const                                            21
@@ -53,12 +53,12 @@ param_assign                                          69
 parameter                                             69
 part_select                                           26
 port                                                   8
-range                                                159
+range                                                162
 real_typespec                                          1
-ref_obj                                             1066
+ref_obj                                             1069
 ref_typespec                                         551
 return_stmt                                          106
-string_typespec                                       35
+string_typespec                                       38
 sys_func_call                                         22
 tagged_pattern                                        34
 task                                                  23
@@ -72,7 +72,7 @@ while_stmt                                             7
 access_typespec                                        1
 array_typespec                                         8
 assignment                                           620
-attribute_name                                       359
+attribute_name                                       360
 begin                                                660
 bit_select                                           314
 bit_typespec                                          10
@@ -84,7 +84,7 @@ case_stmt                                             42
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            1101
+constant                                            1104
 cont_assign                                            8
 design                                                 1
 enum_const                                            26
@@ -111,12 +111,12 @@ param_assign                                         124
 parameter                                            179
 part_select                                           52
 port                                                   8
-range                                                195
+range                                                198
 real_typespec                                          1
-ref_obj                                             2060
+ref_obj                                             2063
 ref_typespec                                         968
 return_stmt                                          212
-string_typespec                                       35
+string_typespec                                       38
 sys_func_call                                         44
 tagged_pattern                                        34
 task                                                  38
@@ -125,9 +125,9 @@ time_typespec                                          1
 var_select                                            62
 while_stmt                                            14
 === UHDM Object Stats End ===
-[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/RangeDirection/slpp_all/surelog.uhdm ...
-[INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/RangeDirection/slpp_all/checker/surelog.chk.html ...
-[INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/RangeDirection/slpp_all/surelog.uhdm ...
+[INF:UH0708] Writing UHDM DB: /home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: /home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: /home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/surelog.uhdm ...
 [INF:UH0711] Decompiling UHDM...
 ====== UHDM =======
 design: (range_dir)
@@ -7285,6 +7285,32 @@ design: (range_dir)
           |vpiConstType:9
       |vhpiIsUpP:1
   |vpiTypedef:
+  \_string_typespec: (string), line:1025:30, endln:1025:56
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/PrecompileIEEE/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:string
+    |vpiRange:
+    \_range: , line:1025:37, endln:1025:55
+      |vpiParent:
+      \_string_typespec: (string), line:1025:30, endln:1025:56
+      |vpiLeftRange:
+      \_constant: , line:1025:37, endln:1025:38
+        |vpiParent:
+        \_range: , line:1025:37, endln:1025:55
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiRightRange:
+      \_ref_obj: (ieee@std_logic_1164.to_ostring.result_length), line:1025:42, endln:1025:55
+        |vpiParent:
+        \_range: , line:1025:37, endln:1025:55
+        |vpiName:result_length
+        |vpiFullName:ieee@std_logic_1164.to_ostring.result_length
+        |vpiActual:
+        \_parameter: (ieee@std_logic_1164.to_ostring.result_length), line:1022:14, endln:1022:27
+      |vhpiIsUpP:1
+  |vpiTypedef:
   \_logic_typespec: (std_ulogic_vector), line:1026:30, endln:1026:55
     |vpiParent:
     \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/PrecompileIEEE/src/std_logic_1164.vhdl, line:56:1, endln:309:28
@@ -7408,6 +7434,32 @@ design: (range_dir)
           |vpiSize:64
           |UINT:4
           |vpiConstType:9
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_string_typespec: (string), line:1056:30, endln:1056:56
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/PrecompileIEEE/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:string
+    |vpiRange:
+    \_range: , line:1056:37, endln:1056:55
+      |vpiParent:
+      \_string_typespec: (string), line:1056:30, endln:1056:56
+      |vpiLeftRange:
+      \_constant: , line:1056:37, endln:1056:38
+        |vpiParent:
+        \_range: , line:1056:37, endln:1056:55
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiRightRange:
+      \_ref_obj: (ieee@std_logic_1164.to_hstring.result_length), line:1056:42, endln:1056:55
+        |vpiParent:
+        \_range: , line:1056:37, endln:1056:55
+        |vpiName:result_length
+        |vpiFullName:ieee@std_logic_1164.to_hstring.result_length
+        |vpiActual:
+        \_parameter: (ieee@std_logic_1164.to_hstring.result_length), line:1053:14, endln:1053:27
       |vhpiIsUpP:1
   |vpiTypedef:
   \_logic_typespec: (std_ulogic_vector), line:1057:30, endln:1057:55
@@ -7722,6 +7774,37 @@ design: (range_dir)
           |vpiSize:64
           |UINT:1
           |vpiConstType:9
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_string_typespec: (string), line:1272:18, endln:1272:43
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/PrecompileIEEE/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:string
+    |vpiRange:
+    \_range: , line:1272:25, endln:1272:42
+      |vpiParent:
+      \_string_typespec: (string), line:1272:18, endln:1272:43
+      |vpiLeftRange:
+      \_constant: , line:1272:25, endln:1272:26
+        |vpiParent:
+        \_range: , line:1272:25, endln:1272:42
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiRightRange:
+      \_attribute_name: (length), line:1272:30, endln:1272:42
+        |vpiParent:
+        \_range: , line:1272:25, endln:1272:42
+        |vpiName:length
+        |vpiPrefix:
+        \_ref_obj: (ieee@std_logic_1164.write.value), line:1272:30, endln:1272:35
+          |vpiParent:
+          \_attribute_name: (length), line:1272:30, endln:1272:42
+          |vpiName:value
+          |vpiFullName:ieee@std_logic_1164.write.value
+          |vpiActual:
+          \_io_decl: (value), line:1270:44, endln:1270:49
       |vhpiIsUpP:1
   |vpiTypedef:
   \_logic_typespec: (std_ulogic_vector), line:1273:18, endln:1273:54
@@ -25964,7 +26047,7 @@ design: (range_dir)
         |vpiName:string
         |vpiFullName:std_logic_1164::to_ostring::result::string
         |vpiActual:
-        \_string_typespec: (string)
+        \_string_typespec: (string), line:1025:30, endln:1025:56
       |vpiName:result
       |vpiFullName:ieee@std_logic_1164.to_ostring.result
     |vpiVariables:
@@ -26991,7 +27074,7 @@ design: (range_dir)
         |vpiName:string
         |vpiFullName:std_logic_1164::to_hstring::result::string
         |vpiActual:
-        \_string_typespec: (string)
+        \_string_typespec: (string), line:1056:30, endln:1056:56
       |vpiName:result
       |vpiFullName:ieee@std_logic_1164.to_hstring.result
     |vpiVariables:
@@ -31014,7 +31097,7 @@ design: (range_dir)
         |vpiName:string
         |vpiFullName:std_logic_1164::write::s::string
         |vpiActual:
-        \_string_typespec: (string)
+        \_string_typespec: (string), line:1272:18, endln:1272:43
       |vpiName:s
       |vpiFullName:ieee@std_logic_1164.write.s
     |vpiParameter:
@@ -38075,14 +38158,14 @@ design: (range_dir)
     |vpiName:system
     |vpiFullName:builtin::system
 |uhdmallClasses:
-\_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:1:3, endln:27:11
+\_class_defn: (work@mailbox), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiParent:
   \_design: (range_dir)
   |vpiName:work@mailbox
   |vpiMethod:
   \_function: (work@mailbox::new), line:3:5, endln:4:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:new
     |vpiFullName:work@mailbox::new
     |vpiMethod:1
@@ -38120,7 +38203,7 @@ design: (range_dir)
   |vpiMethod:
   \_function: (work@mailbox::num), line:6:5, endln:7:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:num
     |vpiFullName:work@mailbox::num
     |vpiMethod:1
@@ -38141,7 +38224,7 @@ design: (range_dir)
   |vpiMethod:
   \_task: (work@mailbox::put), line:9:5, endln:10:12
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:put
     |vpiFullName:work@mailbox::put
     |vpiMethod:1
@@ -38155,7 +38238,7 @@ design: (range_dir)
   |vpiMethod:
   \_function: (work@mailbox::try_put), line:12:5, endln:13:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:try_put
     |vpiFullName:work@mailbox::try_put
     |vpiMethod:1
@@ -38174,7 +38257,7 @@ design: (range_dir)
   |vpiMethod:
   \_task: (work@mailbox::get), line:15:5, endln:16:12
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:get
     |vpiFullName:work@mailbox::get
     |vpiMethod:1
@@ -38188,7 +38271,7 @@ design: (range_dir)
   |vpiMethod:
   \_function: (work@mailbox::try_get), line:18:5, endln:19:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:try_get
     |vpiFullName:work@mailbox::try_get
     |vpiMethod:1
@@ -38215,7 +38298,7 @@ design: (range_dir)
   |vpiMethod:
   \_task: (work@mailbox::peek), line:21:5, endln:22:12
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:peek
     |vpiFullName:work@mailbox::peek
     |vpiMethod:1
@@ -38229,7 +38312,7 @@ design: (range_dir)
   |vpiMethod:
   \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:try_peek
     |vpiFullName:work@mailbox::try_peek
     |vpiMethod:1
@@ -38254,14 +38337,14 @@ design: (range_dir)
       |vpiDirection:6
       |vpiName:message
 |uhdmallClasses:
-\_class_defn: (work@process), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:30:3, endln:52:11
+\_class_defn: (work@process), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:30:3, endln:52:11
   |vpiParent:
   \_design: (range_dir)
   |vpiName:work@process
   |vpiTypedef:
   \_enum_typespec: (state), line:32:5, endln:32:74
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:state
     |vpiEnumConst:
     \_enum_const: (FINISHED), line:32:20, endln:32:28
@@ -38306,7 +38389,7 @@ design: (range_dir)
   |vpiMethod:
   \_function: (work@process::self), line:34:5, endln:34:11
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:self
     |vpiFullName:work@process::self
     |vpiMethod:1
@@ -38326,7 +38409,7 @@ design: (range_dir)
   |vpiMethod:
   \_function: (work@process::status), line:37:5, endln:38:16
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:status
     |vpiFullName:work@process::status
     |vpiMethod:1
@@ -38346,7 +38429,7 @@ design: (range_dir)
   |vpiMethod:
   \_task: (work@process::kill), line:40:5, endln:41:12
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:kill
     |vpiFullName:work@process::kill
     |vpiMethod:1
@@ -38354,7 +38437,7 @@ design: (range_dir)
   |vpiMethod:
   \_task: (work@process::await), line:43:5, endln:44:12
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:await
     |vpiFullName:work@process::await
     |vpiMethod:1
@@ -38362,7 +38445,7 @@ design: (range_dir)
   |vpiMethod:
   \_task: (work@process::suspend), line:46:5, endln:47:12
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:suspend
     |vpiFullName:work@process::suspend
     |vpiMethod:1
@@ -38370,20 +38453,20 @@ design: (range_dir)
   |vpiMethod:
   \_task: (work@process::resume), line:49:5, endln:50:12
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:resume
     |vpiFullName:work@process::resume
     |vpiMethod:1
     |vpiVisibility:1
 |uhdmallClasses:
-\_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:55:3, endln:69:11
+\_class_defn: (work@semaphore), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:55:3, endln:69:11
   |vpiParent:
   \_design: (range_dir)
   |vpiName:work@semaphore
   |vpiMethod:
   \_function: (work@semaphore::new), line:57:5, endln:58:16
     |vpiParent:
-    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:55:3, endln:69:11
+    \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:55:3, endln:69:11
     |vpiName:new
     |vpiFullName:work@semaphore::new
     |vpiMethod:1
@@ -38421,7 +38504,7 @@ design: (range_dir)
   |vpiMethod:
   \_function: (work@semaphore::put), line:60:5, endln:61:16
     |vpiParent:
-    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:55:3, endln:69:11
+    \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:55:3, endln:69:11
     |vpiName:put
     |vpiFullName:work@semaphore::put
     |vpiMethod:1
@@ -38448,7 +38531,7 @@ design: (range_dir)
   |vpiMethod:
   \_task: (work@semaphore::get), line:63:5, endln:64:12
     |vpiParent:
-    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:55:3, endln:69:11
+    \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:55:3, endln:69:11
     |vpiName:get
     |vpiFullName:work@semaphore::get
     |vpiMethod:1
@@ -38475,7 +38558,7 @@ design: (range_dir)
   |vpiMethod:
   \_function: (work@semaphore::try_get), line:66:5, endln:67:16
     |vpiParent:
-    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:55:3, endln:69:11
+    \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:55:3, endln:69:11
     |vpiName:try_get
     |vpiFullName:work@semaphore::try_get
     |vpiMethod:1
@@ -39800,7 +39883,7 @@ design: (range_dir)
 \_weaklyReferenced:
 \_function: (work@mailbox::new), line:3:5, endln:4:16
   |vpiParent:
-  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiName:new
   |vpiFullName:work@mailbox::new
   |vpiMethod:1
@@ -39823,12 +39906,12 @@ design: (range_dir)
       \_int_typespec: , line:3:19, endln:3:22
 \_class_typespec: 
   |vpiClassDefn:
-  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:1:3, endln:27:11
 \_int_typespec: , line:3:19, endln:3:22
   |vpiSigned:1
 \_function: (work@mailbox::num), line:6:5, endln:7:16
   |vpiParent:
-  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiName:num
   |vpiFullName:work@mailbox::num
   |vpiMethod:1
@@ -39839,7 +39922,7 @@ design: (range_dir)
   |vpiSigned:1
 \_function: (work@mailbox::try_put), line:12:5, endln:13:16
   |vpiParent:
-  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiName:try_put
   |vpiFullName:work@mailbox::try_put
   |vpiMethod:1
@@ -39854,7 +39937,7 @@ design: (range_dir)
     |vpiName:message
 \_function: (work@mailbox::try_get), line:18:5, endln:19:16
   |vpiParent:
-  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiName:try_get
   |vpiFullName:work@mailbox::try_get
   |vpiMethod:1
@@ -39871,7 +39954,7 @@ design: (range_dir)
   |vpiSigned:1
 \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
   |vpiParent:
-  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiName:try_peek
   |vpiFullName:work@mailbox::try_peek
   |vpiMethod:1
@@ -39888,7 +39971,7 @@ design: (range_dir)
   |vpiSigned:1
 \_enum_typespec: (state), line:32:5, endln:32:74
   |vpiParent:
-  \_class_defn: (work@process), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:30:3, endln:52:11
+  \_class_defn: (work@process), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:30:3, endln:52:11
   |vpiName:state
   |vpiEnumConst:
   \_enum_const: (FINISHED), line:32:20, endln:32:28
@@ -39932,7 +40015,7 @@ design: (range_dir)
     |vpiSize:64
 \_function: (work@process::self), line:34:5, endln:34:11
   |vpiParent:
-  \_class_defn: (work@process), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:30:3, endln:52:11
+  \_class_defn: (work@process), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:30:3, endln:52:11
   |vpiName:self
   |vpiFullName:work@process::self
   |vpiMethod:1
@@ -39941,10 +40024,10 @@ design: (range_dir)
   \_class_var: (work@process::self), line:34:21, endln:34:28
 \_class_typespec: , line:34:21, endln:34:28
   |vpiClassDefn:
-  \_class_defn: (work@process), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:30:3, endln:52:11
+  \_class_defn: (work@process), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:30:3, endln:52:11
 \_function: (work@process::status), line:37:5, endln:38:16
   |vpiParent:
-  \_class_defn: (work@process), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:30:3, endln:52:11
+  \_class_defn: (work@process), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:30:3, endln:52:11
   |vpiName:status
   |vpiFullName:work@process::status
   |vpiMethod:1
@@ -39953,7 +40036,7 @@ design: (range_dir)
   \_enum_var: (work@process::status), line:37:14, endln:37:19
 \_function: (work@semaphore::new), line:57:5, endln:58:16
   |vpiParent:
-  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:55:3, endln:69:11
+  \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:55:3, endln:69:11
   |vpiName:new
   |vpiFullName:work@semaphore::new
   |vpiMethod:1
@@ -39976,7 +40059,7 @@ design: (range_dir)
       \_int_typespec: , line:57:18, endln:57:21
 \_class_typespec: 
   |vpiClassDefn:
-  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:55:3, endln:69:11
+  \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:55:3, endln:69:11
 \_int_typespec: , line:57:18, endln:57:21
   |vpiSigned:1
 \_int_typespec: , line:60:23, endln:60:26
@@ -39985,7 +40068,7 @@ design: (range_dir)
   |vpiSigned:1
 \_function: (work@semaphore::try_get), line:66:5, endln:67:16
   |vpiParent:
-  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/RangeDirection/builtin.sv, line:55:3, endln:69:11
+  \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/slv-reg2/RangeDirection/slpp_all/builtin.sv, line:55:3, endln:69:11
   |vpiName:try_get
   |vpiFullName:work@semaphore::try_get
   |vpiMethod:1
@@ -53994,7 +54077,7 @@ design: (range_dir)
       |vpiName:string
       |vpiFullName:std_logic_1164::to_ostring::result::string
       |vpiActual:
-      \_string_typespec: (string)
+      \_string_typespec: (string), line:1025:30, endln:1025:56
     |vpiName:result
     |vpiFullName:ieee@std_logic_1164.to_ostring.result
   |vpiVariables:
@@ -54791,7 +54874,7 @@ design: (range_dir)
       |vpiName:string
       |vpiFullName:std_logic_1164::to_hstring::result::string
       |vpiActual:
-      \_string_typespec: (string)
+      \_string_typespec: (string), line:1056:30, endln:1056:56
     |vpiName:result
     |vpiFullName:ieee@std_logic_1164.to_hstring.result
   |vpiVariables:
@@ -58334,7 +58417,7 @@ design: (range_dir)
       |vpiName:string
       |vpiFullName:std_logic_1164::write::s::string
       |vpiActual:
-      \_string_typespec: (string)
+      \_string_typespec: (string), line:1272:18, endln:1272:43
     |vpiName:s
     |vpiFullName:ieee@std_logic_1164.write.s
   |vpiParameter:
