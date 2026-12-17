@@ -380,7 +380,8 @@ bool PreprocessFile::preprocess() {
       // -link does not preprocess again either: the include records it
       // just restored are the only ones it will have (#4613).
       if (!clp->parseOnly() && !clp->lowMem() &&
-          !getCompileSourceFile()->restoredFromStep()) {
+          (!getCompileSourceFile()->restoredFromStep() ||
+           getCompileSourceFile()->preprocessedAgain())) {
         resetIncludeFileInfo();
       }
     }
@@ -389,7 +390,8 @@ bool PreprocessFile::preprocess() {
     macroSignatureId = getMacroSignature();
   }
   if (clp->parseOnly() || clp->lowMem() ||
-      getCompileSourceFile()->restoredFromStep())
+      (getCompileSourceFile()->restoredFromStep() &&
+       !getCompileSourceFile()->preprocessedAgain()))
     return true;
 
   m_antlrParserHandler =
@@ -1377,8 +1379,7 @@ std::string PreprocessFile::getMacro(
   std::string result;
   bool found = false;
   // Try CommandLine overrides
-  const auto& defines =
-      m_compileSourceFile->m_commandLineParser->getDefineList();
+  const auto& defines = m_compileSourceFile->getDefineList();
   auto itMap = defines.find(macroId);
   if (itMap != defines.end()) {
     result = (*itMap).second;

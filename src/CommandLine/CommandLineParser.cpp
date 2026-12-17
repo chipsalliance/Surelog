@@ -273,7 +273,8 @@ static const std::initializer_list<std::string_view> helpText = {
     "  -sourceview           Writes the exact bytes of every source file, the",
     "                        source records found in them and their links to",
     "                        the design into the UHDM database (source_view).",
-    "                        Implies -nocache",
+    "                        Implies -nocache, and preprocesses in this",
+    "                        process (no -lowmem / -mp preprocessing child)",
     "  -noprecompiledcache   Default allows to read precompiled cache, this",
     "                        option prevents it",
     "  -nowritecache         Default allows writing cache, this option",
@@ -815,6 +816,22 @@ void CommandLineParser::processArgs_(const std::vector<std::string>& args,
           const bool vhdl = lib != entry.end() && lib->is_string();
           if (vhdl) container.emplace_back("--work=" + lib->get<std::string>());
           container.emplace_back(absFilepath.string());
+          if (!vhdl && (entry.contains("sv_defines") ||
+                        entry.contains("sv_include_paths"))) {
+            SvFileSettings& settings = m_linkSvSettings[absFilepath.string()];
+            const auto d = entry.find("sv_defines");
+            if (d != entry.end() && d->is_object())
+              for (const auto& [name, value] : d->items())
+                if (value.is_string())
+                  settings.defines[m_symbolTable->registerSymbol(name)] =
+                      value.get<std::string>();
+            const auto ip = entry.find("sv_include_paths");
+            if (ip != entry.end() && ip->is_array())
+              for (const auto& p : *ip)
+                if (p.is_string())
+                  settings.includePaths.emplace_back(fileSystem->toPathId(
+                      p.get<std::string>(), m_symbolTable));
+          }
           if (vhdl) {
             container.emplace_back("--work=work");
             auto& conds = m_linkVhdlConditions[absFilepath.string()];
@@ -1673,6 +1690,9 @@ bool CommandLineParser::parseCommandLine(int32_t argc, const char** argv) {
       if (auto it = m_linkVhdlConditions.find(all_arguments[i]);
           it != m_linkVhdlConditions.end())
         m_vhdlFileConditions[fileId] = it->second;
+      if (auto it = m_linkSvSettings.find(all_arguments[i]);
+          it != m_linkSvSettings.end())
+        m_svFileSettings[fileId] = it->second;
       if (m_sourceFileSet.find(fileId) == m_sourceFileSet.end()) {
         m_sourceFiles.emplace_back(fileId);
         m_sourceFileSet.emplace(fileId);
@@ -1683,6 +1703,14 @@ bool CommandLineParser::parseCommandLine(int32_t argc, const char** argv) {
         }
       }
     }
+  }
+
+  // The source view is recorded while preprocessing, so this process
+  // preprocesses: the children of -lowmem and -mp would leave it nothing
+  // to record (#4615).
+  if (m_sourceView) {
+    m_nbMaxProcesses = 0;
+    m_lowMem = false;
   }
 
   if (m_debugFSConfig) {

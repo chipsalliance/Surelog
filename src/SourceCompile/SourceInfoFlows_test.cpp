@@ -49,6 +49,7 @@
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <regex>
 #include <set>
 #include <sstream>
 #include <string>
@@ -542,8 +543,9 @@ TEST_F(SourceInfoFlows, SvSourceViewParallel) {
   }
 }
 
-// #4615: -link -sourceview and -lowmem -sourceview record no SV file.  On a
-// design whose link step is not hit by #4614.
+// -link -sourceview and -lowmem -sourceview record the SV files: -link
+// preprocesses them again, -lowmem in this process.  They recorded none
+// (#4615).
 TEST_F(SourceInfoFlows, SvSeparateCompilationSourceView) {
   const std::vector<File> files = {{"m.sv",
                                     "module m (input logic a, output logic "
@@ -557,16 +559,86 @@ TEST_F(SourceInfoFlows, SvSeparateCompilationSourceView) {
   ASSERT_EQ(c.run("-sepcomp m.sv"), 0) << c.log();
   ASSERT_EQ(c.run("-link -sourceview"), 0) << c.log();
   RESTORED(c);
-  // Once fixed: EXPECT_TRUE(sameText(c.viewList(), a.viewList()));
-  const auto noFile = [](const UHDM::source_view* v) {
-    return v == nullptr || v->Source_files() == nullptr ||
-           v->Source_files()->empty();
-  };
-  EXPECT_TRUE(noFile(c.view())) << "#4615 fixed: compare the views";
+  ASSERT_NE(c.view(), nullptr);
+  EXPECT_TRUE(sameText(c.viewList(), a.viewList()));
   Flow l("lowmem", files);
   ASSERT_EQ(l.run("-parse -sourceview -lowmem m.sv"), 0) << l.log();
   RESTORED(l);
-  EXPECT_TRUE(noFile(l.view())) << "#4615 fixed: compare the views";
+  ASSERT_NE(l.view(), nullptr);
+  EXPECT_TRUE(sameText(l.viewList(), a.viewList()));
+}
+
+// -link -sourceview preprocesses each SV file again with the defines and
+// include directories of its own -sepcomp step, and lists them as build
+// settings of that file: d.sv's step has FAST and inc/, n.sv's has neither.
+// Each file's view is that of a single shot with its step's settings.
+TEST_F(SourceInfoFlows, SvSeparateCompilationStepSettings) {
+  const std::vector<File> files = {
+      {"inc/defs.svh", "`define W 4\n"},
+      {"d.sv",
+       "`include \"defs.svh\"\n"
+       "module m (input logic [`W-1:0] a, output logic [`W-1:0] y);\n"
+       "`ifdef FAST\n  assign y = a;\n`else\n  assign y = ~a;\n`endif\n"
+       "endmodule\n"},
+      {"n.sv",
+       "module n (input logic a, output logic y);\n"
+       "`ifdef FAST\n  assign y = a;\n`else\n  assign y = ~a;\n`endif\n"
+       "endmodule\n"}};
+  Flow c("sepcomp", files);
+  ASSERT_EQ(c.run("-init"), 0);
+  ASSERT_EQ(c.run("-sepcomp -DFAST +incdir+inc d.sv"), 0) << c.log();
+  ASSERT_EQ(c.run("-sepcomp n.sv"), 0) << c.log();
+  ASSERT_EQ(c.run("-link -sourceview"), 0) << c.log();
+  RESTORED(c);
+  ASSERT_NE(c.view(), nullptr);
+  const std::string linked = c.viewList();
+  // The view of one file: its lines from `file <name>` to the next file or
+  // the links, without its order or its region groups, which count across
+  // the files of the view (n.sv's come after d.sv's).
+  const auto fileView = [](const std::string& list, const std::string& name) {
+    const size_t b = list.find("file <DIR>/" + name);
+    if (b == std::string::npos) return std::string();
+    const size_t e =
+        std::min(list.find("\nfile ", b + 1), list.find("\nlink ", b + 1));
+    std::string v =
+        list.substr(b, e == std::string::npos ? std::string::npos : e - b);
+    const size_t o = v.find(" order ");
+    if (o != std::string::npos) v.erase(o, v.find(" library", o) - o);
+    return std::regex_replace(v, std::regex(" group [0-9]+"), " group");
+  };
+  Flow d("d", files);
+  ASSERT_EQ(d.run("-parse -sourceview -DFAST +incdir+inc d.sv"), 0) << d.log();
+  RESTORED(d);
+  Flow n("n", files);
+  ASSERT_EQ(n.run("-parse -sourceview n.sv"), 0) << n.log();
+  RESTORED(n);
+  for (const char* f : {"d.sv", "inc/defs.svh"}) {
+    SCOPED_TRACE(f);
+    ASSERT_FALSE(fileView(linked, f).empty()) << linked;
+    EXPECT_TRUE(sameText(fileView(linked, f), fileView(d.viewList(), f)));
+  }
+  ASSERT_FALSE(fileView(linked, "n.sv").empty()) << linked;
+  EXPECT_TRUE(
+      sameText(fileView(linked, "n.sv"), fileView(n.viewList(), "n.sv")));
+  // The settings, each on the file of its step.
+  std::set<std::string> perFile;
+  for (const UHDM::build_setting* b : *c.view()->Build_settings())
+    if (b->Source_file() != nullptr &&
+        b->VpiSourceKind() != vpiSrcSettingLibrary)
+      perFile.insert(
+          replaceAll(fs::path(b->Source_file()->VpiName()).filename().string() +
+                         " " + std::to_string(b->VpiSourceKind()) + " '" +
+                         std::string(b->VpiName()) + "' '" +
+                         std::string(b->VpiSettingValue()) + "'",
+                     c.dir().string(), "<DIR>"));
+  const std::string define = std::to_string(vpiSrcSettingDefine);
+  const std::string incdir = std::to_string(vpiSrcSettingIncdir);
+  EXPECT_EQ(perFile, (std::set<std::string>{
+                         "d.sv " + define + " 'FAST' ''",
+                         "d.sv " + incdir + " '' '<DIR>/inc'",
+                         "d.sv " + incdir + " '' '<DIR>'",
+                         "n.sv " + incdir + " '' '<DIR>'",
+                     }));
 }
 
 // -nocache (and -sourceview, which implies it) on the link step: the link
@@ -1051,15 +1123,19 @@ TEST_F(SourceInfoFlows, VhdlConditionalAnalysisSeparateCompilation) {
             std::string::npos)
       << single;
   EXPECT_TRUE(sameText(cv.viewList(), single));
-  // #4616: the step's -vhdlcond is not a build setting of the linked view.
-  // Once fixed: EXPECT_EQ(settings(cv.view(), cv.dir()),
-  //                       settings(av.view(), av.dir()));
-  const std::string myflag = "602 'myflag' 'on' command line";
-  std::set<std::string> expected = settings(av.view(), av.dir());
-  EXPECT_EQ(expected.count(myflag), 1u);
-  expected.erase(myflag);
-  EXPECT_EQ(settings(cv.view(), cv.dir()), expected)
-      << "#4616 fixed: compare the whole settings";
+  // The step's -vhdlcond is a build setting of the linked view, on the file
+  // it was analyzed under; it was missing (#4616).
+  EXPECT_EQ(
+      settings(av.view(), av.dir()).count("602 'myflag' 'on' command line"),
+      1u);
+  EXPECT_EQ(settings(cv.view(), cv.dir()), settings(av.view(), av.dir()));
+  bool onFile = false;
+  for (const UHDM::build_setting* b : *cv.view()->Build_settings())
+    if (b->VpiSourceKind() == vpiSrcSettingVhdlCond &&
+        b->Source_file() != nullptr &&
+        fs::path(b->Source_file()->VpiName()).filename() == "ca.vhd")
+      onFile = true;
+  EXPECT_TRUE(onFile);
 }
 
 // An `if around a whole port clause: the kept clause's ports where they are
@@ -1176,8 +1252,25 @@ TEST_F(SourceInfoFlows, MixedSvTopVhdlLibrary) {
   RESTORED(c);
   EXPECT_TRUE(sameText(c.dump(), a.dump()));
   checkMixedSvTop(c.design(), c.dir());
-  // The linked view is not checked here: -link -sourceview records no SV
-  // file (#4615, SvSeparateCompilationSourceView).
+  // The views: -link -sourceview records the SV top as well as the VHDL
+  // leaf; it recorded the VHDL file only (#4615).
+  Flow av("singleview", kMixedSvTop);
+  ASSERT_EQ(av.run(single + " -sourceview"), 0) << av.log();
+  RESTORED(av);
+  Flow cv("sepcompview", kMixedSvTop);
+  ASSERT_EQ(cv.run("-init"), 0);
+  ASSERT_EQ(cv.run("-sepcomp --work=vlib leaf.vhd"), 0) << cv.log();
+  ASSERT_EQ(cv.run("-sepcomp svtop.sv"), 0) << cv.log();
+  ASSERT_EQ(cv.run("-link -elabuhdm -L vlib -top svtop -sourceview"), 0)
+      << cv.log();
+  RESTORED(cv);
+  const std::string view = av.viewList();
+  ASSERT_NE(view.find("file <DIR>/svtop.sv"), std::string::npos) << view;
+  // The order of the files is the order of the steps.
+  const auto unordered = [](const std::string& v) {
+    return std::regex_replace(v, std::regex(" order [0-9]+"), "");
+  };
+  EXPECT_TRUE(sameText(unordered(cv.viewList()), unordered(view)));
 }
 
 const std::vector<File> kMixedVhdlTop = {

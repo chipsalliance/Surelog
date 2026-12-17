@@ -299,6 +299,25 @@ bool CompileSourceFile::postPreprocess_() {
   return true;
 }
 
+bool CompileSourceFile::preprocessedAgain() const {
+  return restoredFromStep() && m_commandLineParser->sourceView();
+}
+
+const std::map<SymbolId, std::string, SymbolIdLessThanComparer>&
+CompileSourceFile::getDefineList() const {
+  if (const CommandLineParser::SvFileSettings* s =
+          m_commandLineParser->getSvFileSettings(m_fileId))
+    return s->defines;
+  return m_commandLineParser->getDefineList();
+}
+
+const PathIdVector& CompileSourceFile::getIncludePaths() const {
+  if (const CommandLineParser::SvFileSettings* s =
+          m_commandLineParser->getSvFileSettings(m_fileId))
+    return s->includePaths;
+  return m_commandLineParser->getIncludePaths();
+}
+
 bool CompileSourceFile::restoredFromStep() const {
   return m_commandLineParser->link() &&
          !(m_compiler != nullptr &&

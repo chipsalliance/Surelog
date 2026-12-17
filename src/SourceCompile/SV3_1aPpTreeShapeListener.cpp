@@ -304,8 +304,7 @@ void SV3_1aPpTreeShapeListener::enterInclude_directive(
       std::cout << "PP INCLUDE DIRECTIVE " << fileName << std::endl;
 
     PathId fileId = fileSystem->locate(
-        fileName,
-        m_pp->getCompileSourceFile()->getCommandLineParser()->getIncludePaths(),
+        fileName, m_pp->getCompileSourceFile()->getIncludePaths(),
         getSymbolTable());
     if (!fileId) {
       // If failed to locate, then assume the same folder as the includer file
@@ -909,8 +908,7 @@ void SV3_1aPpTreeShapeListener::enterLine_directive(
   if (ctx->STRING()) {
     std::string fileName(StringUtils::unquoted(ctx->STRING()->getText()));
     newFileId = fileSystem->locate(
-        fileName,
-        m_pp->getCompileSourceFile()->getCommandLineParser()->getIncludePaths(),
+        fileName, m_pp->getCompileSourceFile()->getIncludePaths(),
         getSymbolTable());
     if (!newFileId) {
       // If failed to locate, then assume the same folder as the includer file
