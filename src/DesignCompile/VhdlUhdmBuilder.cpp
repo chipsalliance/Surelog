@@ -9184,8 +9184,7 @@ class VhdlUhdmBuilder::Impl {
 
   expr* buildDesignator(VP::Actual_designatorContext* ad, VScope& sc) {
     if (ad == nullptr || ad->KW_OPEN()) return nullptr;
-    if (VP::ExpressionContext* x = actualExpr(ad, sc))
-      return buildExpr(x, sc);
+    if (VP::ExpressionContext* x = actualExpr(ad, sc)) return buildExpr(x, sc);
     if (ad->conditional_actual())
       return buildConditionalExpr(ad->conditional_actual(), sc);
     if (ad->subtype_indication()) {
@@ -14268,9 +14267,8 @@ class VhdlUhdmBuilder::Impl {
     // instance of the generic procedure p those generics make.
     if (al && chain[i]->generic_map_aspect())
       if (const Sym* gs = genericFunctionOf(syms, id, sc, false)) {
-        const std::string inst =
-            inlineInstance(*gs, id, chain[i]->generic_map_aspect(), chain[i],
-                           sc);
+        const std::string inst = inlineInstance(
+            *gs, id, chain[i]->generic_map_aspect(), chain[i], sc);
         if (!inst.empty()) {
           id = inst;
           syms = sc.findAll(inst);
@@ -15755,9 +15753,8 @@ class VhdlUhdmBuilder::Impl {
       if (ch->simple_expression() || ch->expression()) {
         int64_t c;
         Val cv;
-        if (ch->simple_expression()
-                ? evalSimple(ch->simple_expression(), sc, c)
-                : evalExpr(ch->expression(), sc, c)) {
+        if (ch->simple_expression() ? evalSimple(ch->simple_expression(), sc, c)
+                                    : evalExpr(ch->expression(), sc, c)) {
         } else if (like &&
                    (ch->simple_expression()
                         ? valSimple(ch->simple_expression(), sc, like, cv)
@@ -15921,10 +15918,9 @@ class VhdlUhdmBuilder::Impl {
       for (VP::Case_generate_alternativeContext* alt :
            cg->case_generate_alternative()) {
         bool folded = true;
-        const bool hit =
-            isInt ? choiceMatches(alt->choices(), v, sc, folded,
-                                  hasSel ? &sel : nullptr)
-                  : choiceMatches(alt->choices(), str, sc, folded);
+        const bool hit = isInt ? choiceMatches(alt->choices(), v, sc, folded,
+                                               hasSel ? &sel : nullptr)
+                               : choiceMatches(alt->choices(), str, sc, folded);
         if (!folded) {
           undecidable(alt);
           return;

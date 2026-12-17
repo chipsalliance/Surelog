@@ -17436,7 +17436,8 @@ end architecture;
 )"});
   ASSERT_NE(d.get(), nullptr);
   EXPECT_EQ(d.errors(), 0u);
-  const module_inst* t = findNamed<module_inst>(d.get()->TopModules(), "work@t");
+  const module_inst* t =
+      findNamed<module_inst>(d.get()->TopModules(), "work@t");
   ASSERT_NE(t, nullptr);
   EXPECT_EQ(paramValue(t, "c"), 2);
   ASSERT_NE(t->Modules(), nullptr);
@@ -17476,7 +17477,8 @@ end architecture;
 )"});
   ASSERT_NE(d.get(), nullptr);
   EXPECT_EQ(d.errors(), 0u);
-  const module_inst* t = findNamed<module_inst>(d.get()->TopModules(), "work@t");
+  const module_inst* t =
+      findNamed<module_inst>(d.get()->TopModules(), "work@t");
   ASSERT_NE(t, nullptr);
   const func_call* fc = any_cast<const func_call*>(contRhs(t, "r1"));
   ASSERT_NE(fc, nullptr);
@@ -17519,7 +17521,8 @@ end architecture;
 )"});
   ASSERT_NE(d.get(), nullptr);
   EXPECT_EQ(d.errors(), 0u);
-  const module_inst* t = findNamed<module_inst>(d.get()->TopModules(), "work@t");
+  const module_inst* t =
+      findNamed<module_inst>(d.get()->TopModules(), "work@t");
   ASSERT_NE(t, nullptr);
   ASSERT_NE(t->Gen_scope_arrays(), nullptr);
   const gen_scope* b1 = t->Gen_scope_arrays()->at(0)->Gen_scopes()->at(0);
@@ -17566,7 +17569,8 @@ end architecture;
 )"});
   ASSERT_NE(d.get(), nullptr);
   EXPECT_EQ(d.errors(), 0u);
-  const module_inst* t = findNamed<module_inst>(d.get()->TopModules(), "work@t");
+  const module_inst* t =
+      findNamed<module_inst>(d.get()->TopModules(), "work@t");
   ASSERT_NE(t, nullptr);
   ASSERT_NE(t->Gen_scope_arrays(), nullptr);
   ASSERT_EQ(t->Gen_scope_arrays()->size(), 3u);
