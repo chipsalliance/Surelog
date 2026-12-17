@@ -1,0 +1,38 @@
+-- Oracle of vhdl_top_sv_array_port: sv_sum.sv written in VHDL (as the
+-- entity sv_sum), with top.vhd's architecture, run under nvc.
+-- nvc: arr_pkg.vhd golden.vhd
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use work.arr_pkg.all;
+entity sv_sum is
+  port (w : in word_arr; first, last : out std_logic_vector(7 downto 0);
+        sum : out std_logic_vector(9 downto 0));
+end entity;
+architecture rtl of sv_sum is
+begin
+  first <= w(0);
+  last <= w(3);
+  sum <= std_logic_vector(resize(unsigned(w(0)), 10) + unsigned(w(1)) + unsigned(w(2)) + unsigned(w(3)));
+end architecture;
+
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use work.arr_pkg.all;
+entity vhdl_top_sv_array_port_golden is
+  port (b0, b1, b2, b3 : in std_logic_vector(7 downto 0) := x"00";
+        sum : out std_logic_vector(9 downto 0);
+        check_1 : out boolean);
+end entity;
+architecture rtl of vhdl_top_sv_array_port_golden is
+  signal w : word_arr;
+  signal f, l : std_logic_vector(7 downto 0);
+  signal s : std_logic_vector(9 downto 0);
+begin
+  w <= (b0, b1, b2, b3);
+  u : entity work.sv_sum port map (w => w, first => f, last => l, sum => s);
+  sum <= s;
+  check_1 <= f = b0 and l = b3
+             and unsigned(s) = resize(unsigned(b0), 10) + unsigned(b1) + unsigned(b2) + unsigned(b3);
+end architecture;

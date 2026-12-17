@@ -23,6 +23,13 @@ covers one cross-language construct:
 | `sv_top_vhdl_two_libraries` | SV | two different entities named `core` in the libraries `liba` and `libb`, instantiated by qualified names |
 | `sv_top_vhdl_scalar_types` | SV | VHDL boolean / natural / positive / bit / std_ulogic ports and an array-of-records output read through the imported package |
 | `sv_top_vhdl_positional` | SV | positional parameter overrides and positional port connections of a VHDL entity |
+| `vhdl_top_sv_vhdl_pkg_ports` | VHDL | a VHDL package's enumeration and record at an SV module's ports, imported in SV, with an enum coming back |
+| `sv_top_vhdl_generic_type` | SV | a VHDL type generic (`generic (type t)`) set to two SV vector types |
+| `sv_top_vhdl_mode_view` | SV | SV signals of a VHDL record type bound to VHDL-2019 mode-view ports (a view and its `'converse`) |
+| `vhdl_top_sv_array_port` | VHDL | a VHDL `array (0 to 3)` of a byte subtype at an SV module's input port |
+| `vhdl_top_sv_desc_array` | VHDL | a VHDL `array (3 downto 0)` at an SV module's input and output ports |
+| `vhdl_top_sv_clog2_param` | VHDL | an SV parameter set from a VHDL for generate, the SV port width `$clog2` of it |
+| `sv_top_vhdl_record_generic` | SV | a VHDL record generic set from SV assignment patterns, and left at its default |
 
 nvc cannot simulate SystemVerilog. The oracle of each test is therefore
 `golden.vhd`: the SystemVerilog side written in VHDL around the same VHDL
@@ -32,7 +39,7 @@ files after it into `<lib>`). nvc (`--std=2019`) runs
 `scripts/check_vhdl_cob_hand.py`. `golden.vhd` is not on the test's
 command line.
 
-Four tests are EXPECTED TO FAIL (see their headers):
+Six tests are EXPECTED TO FAIL (see their headers):
 
 | test | reason |
 |---|---|
@@ -40,3 +47,5 @@ Four tests are EXPECTED TO FAIL (see their headers):
 | `vhdl_top_sv_struct_port` | Surelog #4629: a VHDL signal typed by an SV package typedef is UH0705 |
 | `sv_top_vhdl_positional` | Surelog #4639: positional ports fail (UH0701) when every generic is overridden |
 | `sv_top_vhdl_scalar_types` | read_uhdm: the ascending array of records crosses the port in opposite element order |
+| `vhdl_top_sv_array_port` | read_uhdm: the SV port of `typedef byte_t word_arr [0:3]` is one element wide |
+| `sv_top_vhdl_record_generic` | Surelog #4648 (the SV override of a record generic is dropped) |
