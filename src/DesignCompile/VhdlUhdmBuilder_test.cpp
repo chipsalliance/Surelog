@@ -16499,4 +16499,50 @@ end architecture;
   EXPECT_EQ(constValue(rs->at(0)->Right_expr()), 0);
 }
 
+TEST(VhdlUhdmBuilder, ConstrainedStringHasItsRange) {
+  // A string subtype keeps its index range on the string_typespec: a
+  // declared string(1 to 5), and an unconstrained string port that takes
+  // the bounds of its actual, here a string generic (#4605).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity sub is
+  port (p : string; ok : out boolean);
+end entity;
+architecture a of sub is
+begin
+  ok <= p = "hello";
+end architecture;
+entity top is
+  generic (g : string := "hello");
+  port (ok : out boolean);
+end entity;
+architecture a of top is
+  signal s : string(1 to 5) := "hello";
+begin
+  u : entity work.sub port map (p => g, ok => ok);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  auto bounds = [](const logic_net* n, int64_t& l, int64_t& r) {
+    if (n == nullptr || n->Typespec() == nullptr) return false;
+    const string_typespec* st =
+        any_cast<const string_typespec*>(n->Typespec()->Actual_typespec());
+    if (st == nullptr || st->Ranges() == nullptr || st->Ranges()->size() != 1)
+      return false;
+    l = constValue(st->Ranges()->at(0)->Left_expr());
+    r = constValue(st->Ranges()->at(0)->Right_expr());
+    return true;
+  };
+  int64_t l = 0, r = 0;
+  ASSERT_TRUE(bounds(findNamed<logic_net>(top->Nets(), "s"), l, r));
+  EXPECT_EQ(l, 1);
+  EXPECT_EQ(r, 5);
+  ASSERT_NE(top->Modules(), nullptr);
+  const module_inst* u = top->Modules()->at(0);
+  ASSERT_TRUE(bounds(findNamed<logic_net>(u->Nets(), "p"), l, r));
+  EXPECT_EQ(l, 1);
+  EXPECT_EQ(r, 5);
+}
+
 }  // namespace SURELOG
