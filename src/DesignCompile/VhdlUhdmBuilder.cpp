@@ -11762,9 +11762,8 @@ class VhdlUhdmBuilder::Impl {
     while (k < parts.size() && parts[k] != pkg.name) k++;
     if (k + 1 < parts.size()) {
       const std::string& item = parts[k + 1];
-      constant* c = makeConst(StrCat("STRING:", item),
-                              (int32_t)item.size() * 8, vpiStringConst, item,
-                              sn->suffix().back());
+      constant* c = makeConst(StrCat("STRING:", item), (int32_t)item.size() * 8,
+                              vpiStringConst, item, sn->suffix().back());
       c->VpiParent(it);
       it->Item(c);
     }
@@ -12796,8 +12795,9 @@ class VhdlUhdmBuilder::Impl {
         we->VpiParent(a);
         const size_t nv = el->KW_NULL() ? 0 : 1;
         if (nv && !el->expression().empty()) {
-          expr* v = el == w->waveform_element(0) ? rhs
-                                                 : buildExpr(el->expression(0), sc);
+          expr* v = el == w->waveform_element(0)
+                        ? rhs
+                        : buildExpr(el->expression(0), sc);
           if (v != rhs) v->VpiParent(we);
           we->Value(v);
         }

@@ -4,7 +4,10 @@
 [INF:CP0302] Compile class "work@process".
 [INF:CP0302] Compile class "work@semaphore".
 [INF:EL0526] Design Elaboration...
-[NTE:EL0508] Nb Top level modules: 0.
+[NTE:EL0503] Top level module "work@arith_u".
+[NTE:EL0503] Top level module "work@arith_s".
+[NTE:EL0503] Top level module "work@arith_sg".
+[NTE:EL0508] Nb Top level modules: 3.
 [NTE:EL0509] Max instance depth: 0.
 [NTE:EL0510] Nb instances: 0.
 [NTE:EL0511] Nb leaf instances: 0.
@@ -25,7 +28,7 @@ case_stmt                                             24
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            2511
+constant                                            2545
 cont_assign                                           16
 design                                                 1
 enum_const                                            31
@@ -37,6 +40,7 @@ function                                             328
 if_else                                               93
 if_stmt                                               60
 immediate_assert                                      36
+import_typespec                                       34
 int_typespec                                          19
 int_var                                              104
 io_decl                                              655
@@ -82,7 +86,7 @@ case_stmt                                             48
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            2511
+constant                                            2545
 cont_assign                                           16
 design                                                 1
 enum_const                                            36
@@ -94,6 +98,7 @@ function                                             655
 if_else                                              186
 if_stmt                                              120
 immediate_assert                                      72
+import_typespec                                       34
 int_typespec                                          19
 int_var                                              194
 io_decl                                             1305
@@ -25019,7 +25024,7 @@ design: (arith_u)
         \_operation: , line:976:12, endln:976:30
           |vpiParent:
           \_return_stmt: , line:976:5, endln:976:31
-          |vpiOpType:29
+          |vpiOpType:27
           |vpiOperand:
           \_operation: , line:976:12, endln:976:19
             |vpiParent:
@@ -25113,7 +25118,7 @@ design: (arith_u)
         \_operation: , line:984:13, endln:985:41
           |vpiParent:
           \_return_stmt: , line:984:5, endln:985:43
-          |vpiOpType:28
+          |vpiOpType:26
           |vpiOperand:
           \_operation: , line:984:13, endln:984:42
             |vpiParent:
@@ -25244,7 +25249,7 @@ design: (arith_u)
         \_operation: , line:990:13, endln:991:41
           |vpiParent:
           \_return_stmt: , line:990:5, endln:991:43
-          |vpiOpType:28
+          |vpiOpType:26
           |vpiOperand:
           \_operation: , line:990:13, endln:990:42
             |vpiParent:
@@ -28292,7 +28297,7 @@ design: (arith_u)
         \_operation: , line:1113:11, endln:1113:42
           |vpiParent:
           \_while_stmt: , line:1113:5, endln:1121:14
-          |vpiOpType:28
+          |vpiOpType:26
           |vpiOperand:
           \_operation: , line:1113:11, endln:1113:20
             |vpiParent:
@@ -28409,12 +28414,12 @@ design: (arith_u)
             \_operation: , line:1116:11, endln:1116:40
               |vpiParent:
               \_if_else: , line:1116:7, endln:1120:14
-              |vpiOpType:29
+              |vpiOpType:27
               |vpiOperand:
               \_operation: , line:1116:11, endln:1116:30
                 |vpiParent:
                 \_operation: , line:1116:11, endln:1116:40
-                |vpiOpType:29
+                |vpiOpType:27
                 |vpiOperand:
                 \_operation: , line:1116:11, endln:1116:18
                   |vpiParent:
@@ -28683,7 +28688,7 @@ design: (arith_u)
         \_operation: , line:1132:8, endln:1132:18
           |vpiParent:
           \_if_else: , line:1132:5, endln:1141:12
-          |vpiOpType:4
+          |vpiOpType:3
           |vpiOperand:
           \_ref_obj: (ieee@std_logic_1164.read.readok), line:1132:12, endln:1132:18
             |vpiParent:
@@ -29201,7 +29206,7 @@ design: (arith_u)
                 \_operation: , line:1159:12, endln:1159:22
                   |vpiParent:
                   \_if_else: , line:1159:9, endln:1183:16
-                  |vpiOpType:4
+                  |vpiOpType:3
                   |vpiOperand:
                   \_ref_obj: (ieee@std_logic_1164.read.readok), line:1159:16, endln:1159:22
                     |vpiParent:
@@ -29843,7 +29848,7 @@ design: (arith_u)
         \_operation: , line:1198:8, endln:1198:18
           |vpiParent:
           \_if_else: , line:1198:5, endln:1210:12
-          |vpiOpType:4
+          |vpiOpType:3
           |vpiOperand:
           \_ref_obj: (ieee@std_logic_1164.read.readok), line:1198:12, endln:1198:18
             |vpiParent:
@@ -31991,7 +31996,7 @@ design: (arith_u)
               \_operation: , line:1298:16, endln:1298:31
                 |vpiParent:
                 \_immediate_assert: , line:1298:9, endln:1302:25
-                |vpiOpType:4
+                |vpiOpType:3
                 |vpiOperand:
                 \_ref_obj: (ieee@std_logic_1164.char2tribits.issue_error), line:1298:20, endln:1298:31
                   |vpiParent:
@@ -32514,7 +32519,7 @@ design: (arith_u)
                 \_operation: , line:1324:12, endln:1324:18
                   |vpiParent:
                   \_if_else: , line:1324:9, endln:1345:16
-                  |vpiOpType:4
+                  |vpiOpType:3
                   |vpiOperand:
                   \_ref_obj: (ieee@std_logic_1164.oread.ok), line:1324:16, endln:1324:18
                     |vpiParent:
@@ -32817,7 +32822,7 @@ design: (arith_u)
                       \_operation: , line:1339:14, endln:1339:20
                         |vpiParent:
                         \_if_stmt: , line:1339:11, endln:1342:18
-                        |vpiOpType:4
+                        |vpiOpType:3
                         |vpiOperand:
                         \_ref_obj: (ieee@std_logic_1164.oread.ok), line:1339:18, endln:1339:20
                           |vpiParent:
@@ -33622,7 +33627,7 @@ design: (arith_u)
                 \_operation: , line:1377:12, endln:1377:18
                   |vpiParent:
                   \_if_else: , line:1377:9, endln:1402:16
-                  |vpiOpType:4
+                  |vpiOpType:3
                   |vpiOperand:
                   \_ref_obj: (ieee@std_logic_1164.oread.ok), line:1377:16, endln:1377:18
                     |vpiParent:
@@ -33898,7 +33903,7 @@ design: (arith_u)
                       \_operation: , line:1397:14, endln:1397:20
                         |vpiParent:
                         \_if_stmt: , line:1397:11, endln:1399:18
-                        |vpiOpType:4
+                        |vpiOpType:3
                         |vpiOperand:
                         \_ref_obj: (ieee@std_logic_1164.oread.ok), line:1397:18, endln:1397:20
                           |vpiParent:
@@ -35449,7 +35454,7 @@ design: (arith_u)
               \_operation: , line:1441:16, endln:1441:31
                 |vpiParent:
                 \_immediate_assert: , line:1441:9, endln:1445:25
-                |vpiOpType:4
+                |vpiOpType:3
                 |vpiOperand:
                 \_ref_obj: (ieee@std_logic_1164.char2quadbits.issue_error), line:1441:20, endln:1441:31
                   |vpiParent:
@@ -35972,7 +35977,7 @@ design: (arith_u)
                 \_operation: , line:1467:12, endln:1467:18
                   |vpiParent:
                   \_if_else: , line:1467:9, endln:1488:16
-                  |vpiOpType:4
+                  |vpiOpType:3
                   |vpiOperand:
                   \_ref_obj: (ieee@std_logic_1164.hread.ok), line:1467:16, endln:1467:18
                     |vpiParent:
@@ -36275,7 +36280,7 @@ design: (arith_u)
                       \_operation: , line:1482:14, endln:1482:20
                         |vpiParent:
                         \_if_stmt: , line:1482:11, endln:1485:18
-                        |vpiOpType:4
+                        |vpiOpType:3
                         |vpiOperand:
                         \_ref_obj: (ieee@std_logic_1164.hread.ok), line:1482:18, endln:1482:20
                           |vpiParent:
@@ -37080,7 +37085,7 @@ design: (arith_u)
                 \_operation: , line:1520:12, endln:1520:18
                   |vpiParent:
                   \_if_stmt: , line:1520:9, endln:1525:16
-                  |vpiOpType:4
+                  |vpiOpType:3
                   |vpiOperand:
                   \_ref_obj: (ieee@std_logic_1164.hread.ok), line:1520:16, endln:1520:18
                     |vpiParent:
@@ -37356,7 +37361,7 @@ design: (arith_u)
                     \_operation: , line:1541:14, endln:1541:20
                       |vpiParent:
                       \_if_stmt: , line:1541:11, endln:1543:18
-                      |vpiOpType:4
+                      |vpiOpType:3
                       |vpiOperand:
                       \_ref_obj: (ieee@std_logic_1164.hread.ok), line:1541:18, endln:1541:20
                         |vpiParent:
@@ -38120,6 +38125,8 @@ design: (arith_u)
     |vpiLhs:
     \_parameter: (ieee@std_logic_arith.is_x), line:227:14, endln:227:18
   |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_1164), line:19:5, endln:19:28
+  |vpiTypedef:
   \_int_typespec: (small_int), line:25:5, endln:25:47
     |vpiParent:
     \_package: ieee@std_logic_arith (ieee@std_logic_arith), file:${SURELOG_DIR}/build/PrecompileIEEE/src/std_logic_arith.vhdl, line:21:1, endln:191:21
@@ -38147,6 +38154,8 @@ design: (arith_u)
         |vpiConstType:9
   |vpiTypedef:
   \_int_typespec: (small_int), line:25:5, endln:25:47
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_1164), line:196:5, endln:196:28
   |vpiTypedef:
   \_array_typespec: (tbl_type), line:220:5, endln:220:55
     |vpiParent:
@@ -44284,7 +44293,7 @@ design: (arith_u)
         \_operation: , line:440:6, endln:440:40
           |vpiParent:
           \_if_stmt: , line:440:2, endln:443:9
-          |vpiOpType:29
+          |vpiOpType:27
           |vpiOperand:
           \_operation: , line:440:6, endln:440:21
             |vpiParent:
@@ -45084,7 +45093,7 @@ design: (arith_u)
         \_operation: , line:472:6, endln:472:40
           |vpiParent:
           \_if_stmt: , line:472:2, endln:475:9
-          |vpiOpType:29
+          |vpiOpType:27
           |vpiOperand:
           \_operation: , line:472:6, endln:472:21
             |vpiParent:
@@ -45685,7 +45694,7 @@ design: (arith_u)
         \_operation: , line:500:6, endln:500:40
           |vpiParent:
           \_if_stmt: , line:500:2, endln:503:9
-          |vpiOpType:29
+          |vpiOpType:27
           |vpiOperand:
           \_operation: , line:500:6, endln:500:21
             |vpiParent:
@@ -46316,7 +46325,7 @@ design: (arith_u)
         \_operation: , line:527:6, endln:527:40
           |vpiParent:
           \_if_stmt: , line:527:2, endln:530:9
-          |vpiOpType:29
+          |vpiOpType:27
           |vpiOperand:
           \_operation: , line:527:6, endln:527:21
             |vpiParent:
@@ -46929,7 +46938,7 @@ design: (arith_u)
         \_operation: , line:556:6, endln:556:40
           |vpiParent:
           \_if_stmt: , line:556:2, endln:559:9
-          |vpiOpType:29
+          |vpiOpType:27
           |vpiOperand:
           \_operation: , line:556:6, endln:556:21
             |vpiParent:
@@ -47560,7 +47569,7 @@ design: (arith_u)
         \_operation: , line:583:6, endln:583:40
           |vpiParent:
           \_if_stmt: , line:583:2, endln:586:9
-          |vpiOpType:29
+          |vpiOpType:27
           |vpiOperand:
           \_operation: , line:583:6, endln:583:21
             |vpiParent:
@@ -58401,7 +58410,7 @@ design: (arith_u)
         \_operation: , line:1212:6, endln:1212:40
           |vpiParent:
           \_if_else: , line:1212:2, endln:1216:9
-          |vpiOpType:29
+          |vpiOpType:27
           |vpiOperand:
           \_operation: , line:1212:6, endln:1212:21
             |vpiParent:
@@ -58835,7 +58844,7 @@ design: (arith_u)
         \_operation: , line:1248:6, endln:1248:40
           |vpiParent:
           \_if_else: , line:1248:2, endln:1253:9
-          |vpiOpType:29
+          |vpiOpType:27
           |vpiOperand:
           \_operation: , line:1248:6, endln:1248:21
             |vpiParent:
@@ -59630,17 +59639,17 @@ design: (arith_u)
                 \_operation: , line:1292:13, endln:1294:25
                   |vpiParent:
                   \_assignment: , line:1292:3, endln:1294:26
-                  |vpiOpType:29
+                  |vpiOpType:27
                   |vpiOperand:
                   \_operation: , line:1292:13, endln:1293:25
                     |vpiParent:
                     \_operation: , line:1292:13, endln:1294:25
-                    |vpiOpType:29
+                    |vpiOpType:27
                     |vpiOperand:
                     \_operation: , line:1292:14, endln:1292:31
                       |vpiParent:
                       \_operation: , line:1292:13, endln:1293:25
-                      |vpiOpType:28
+                      |vpiOpType:26
                       |vpiOperand:
                       \_ref_obj: (ieee@std_logic_arith.is_less.a_is_0), line:1292:14, endln:1292:20
                         |vpiParent:
@@ -59661,7 +59670,7 @@ design: (arith_u)
                     \_operation: , line:1293:7, endln:1293:24
                       |vpiParent:
                       \_operation: , line:1292:13, endln:1293:25
-                      |vpiOpType:28
+                      |vpiOpType:26
                       |vpiOperand:
                       \_ref_obj: (ieee@std_logic_arith.is_less.a_is_0), line:1293:7, endln:1293:13
                         |vpiParent:
@@ -59682,7 +59691,7 @@ design: (arith_u)
                   \_operation: , line:1294:7, endln:1294:24
                     |vpiParent:
                     \_operation: , line:1292:13, endln:1294:25
-                    |vpiOpType:28
+                    |vpiOpType:26
                     |vpiOperand:
                     \_ref_obj: (ieee@std_logic_arith.is_less.b_is_1), line:1294:7, endln:1294:13
                       |vpiParent:
@@ -60221,17 +60230,17 @@ design: (arith_u)
                 \_operation: , line:1319:13, endln:1321:25
                   |vpiParent:
                   \_assignment: , line:1319:3, endln:1321:26
-                  |vpiOpType:29
+                  |vpiOpType:27
                   |vpiOperand:
                   \_operation: , line:1319:13, endln:1320:25
                     |vpiParent:
                     \_operation: , line:1319:13, endln:1321:25
-                    |vpiOpType:29
+                    |vpiOpType:27
                     |vpiOperand:
                     \_operation: , line:1319:14, endln:1319:31
                       |vpiParent:
                       \_operation: , line:1319:13, endln:1320:25
-                      |vpiOpType:28
+                      |vpiOpType:26
                       |vpiOperand:
                       \_ref_obj: (ieee@std_logic_arith.is_less_or_equal.a_is_0), line:1319:14, endln:1319:20
                         |vpiParent:
@@ -60252,7 +60261,7 @@ design: (arith_u)
                     \_operation: , line:1320:7, endln:1320:24
                       |vpiParent:
                       \_operation: , line:1319:13, endln:1320:25
-                      |vpiOpType:28
+                      |vpiOpType:26
                       |vpiOperand:
                       \_ref_obj: (ieee@std_logic_arith.is_less_or_equal.a_is_0), line:1320:7, endln:1320:13
                         |vpiParent:
@@ -60273,7 +60282,7 @@ design: (arith_u)
                   \_operation: , line:1321:7, endln:1321:24
                     |vpiParent:
                     \_operation: , line:1319:13, endln:1321:25
-                    |vpiOpType:28
+                    |vpiOpType:26
                     |vpiOperand:
                     \_ref_obj: (ieee@std_logic_arith.is_less_or_equal.b_is_1), line:1321:7, endln:1321:13
                       |vpiParent:
@@ -60705,17 +60714,17 @@ design: (arith_u)
             \_operation: , line:1344:16, endln:1346:28
               |vpiParent:
               \_assignment: , line:1344:6, endln:1346:29
-              |vpiOpType:29
+              |vpiOpType:27
               |vpiOperand:
               \_operation: , line:1344:16, endln:1345:28
                 |vpiParent:
                 \_operation: , line:1344:16, endln:1346:28
-                |vpiOpType:29
+                |vpiOpType:27
                 |vpiOperand:
                 \_operation: , line:1344:17, endln:1344:34
                   |vpiParent:
                   \_operation: , line:1344:16, endln:1345:28
-                  |vpiOpType:28
+                  |vpiOpType:26
                   |vpiOperand:
                   \_ref_obj: (ieee@std_logic_arith.unsigned_is_less.a_is_0), line:1344:17, endln:1344:23
                     |vpiParent:
@@ -60736,7 +60745,7 @@ design: (arith_u)
                 \_operation: , line:1345:10, endln:1345:27
                   |vpiParent:
                   \_operation: , line:1344:16, endln:1345:28
-                  |vpiOpType:28
+                  |vpiOpType:26
                   |vpiOperand:
                   \_ref_obj: (ieee@std_logic_arith.unsigned_is_less.a_is_0), line:1345:10, endln:1345:16
                     |vpiParent:
@@ -60757,7 +60766,7 @@ design: (arith_u)
               \_operation: , line:1346:10, endln:1346:27
                 |vpiParent:
                 \_operation: , line:1344:16, endln:1346:28
-                |vpiOpType:28
+                |vpiOpType:26
                 |vpiOperand:
                 \_ref_obj: (ieee@std_logic_arith.unsigned_is_less.b_is_1), line:1346:10, endln:1346:16
                   |vpiParent:
@@ -61182,17 +61191,17 @@ design: (arith_u)
             \_operation: , line:1367:16, endln:1369:28
               |vpiParent:
               \_assignment: , line:1367:6, endln:1369:29
-              |vpiOpType:29
+              |vpiOpType:27
               |vpiOperand:
               \_operation: , line:1367:16, endln:1368:28
                 |vpiParent:
                 \_operation: , line:1367:16, endln:1369:28
-                |vpiOpType:29
+                |vpiOpType:27
                 |vpiOperand:
                 \_operation: , line:1367:17, endln:1367:34
                   |vpiParent:
                   \_operation: , line:1367:16, endln:1368:28
-                  |vpiOpType:28
+                  |vpiOpType:26
                   |vpiOperand:
                   \_ref_obj: (ieee@std_logic_arith.unsigned_is_less_or_equal.a_is_0), line:1367:17, endln:1367:23
                     |vpiParent:
@@ -61213,7 +61222,7 @@ design: (arith_u)
                 \_operation: , line:1368:10, endln:1368:27
                   |vpiParent:
                   \_operation: , line:1367:16, endln:1368:28
-                  |vpiOpType:28
+                  |vpiOpType:26
                   |vpiOperand:
                   \_ref_obj: (ieee@std_logic_arith.unsigned_is_less_or_equal.a_is_0), line:1368:10, endln:1368:16
                     |vpiParent:
@@ -61234,7 +61243,7 @@ design: (arith_u)
               \_operation: , line:1369:10, endln:1369:27
                 |vpiParent:
                 \_operation: , line:1367:16, endln:1369:28
-                |vpiOpType:28
+                |vpiOpType:26
                 |vpiOperand:
                 \_ref_obj: (ieee@std_logic_arith.unsigned_is_less_or_equal.b_is_1), line:1369:10, endln:1369:16
                   |vpiParent:
@@ -82974,6 +82983,8 @@ design: (arith_u)
     |vpiLhs:
     \_parameter: (ieee@std_logic_misc.tbl_strn_std_ulogic_z), line:54:14, endln:54:35
   |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_1164), line:19:5, endln:19:28
+  |vpiTypedef:
   \_enum_typespec: (strength), line:28:5, endln:29:59
     |vpiParent:
     \_package: ieee@std_logic_misc (ieee@std_logic_misc), file:${SURELOG_DIR}/build/PrecompileIEEE/src/std_logic_misc.vhdl, line:24:1, endln:176:5
@@ -95164,6 +95175,8 @@ design: (arith_u)
   \_design: (arith_u)
   |vpiName:std_logic_textio
   |vpiFullName:ieee@std_logic_textio
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_1164), line:43:5, endln:43:28
   |vpiDefName:ieee@std_logic_textio
   |vpiLibrary:ieee
   |vpiLanguage:1
@@ -95174,6 +95187,14 @@ design: (arith_u)
   \_design: (arith_u)
   |vpiName:std_logic_unsigned
   |vpiFullName:ieee@std_logic_unsigned
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_1164), line:27:5, endln:27:28
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_arith), line:28:5, endln:28:29
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_1164), line:84:5, endln:84:28
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_arith), line:85:5, endln:85:29
   |vpiTypedef:
   \_logic_typespec: (std_logic_vector), line:103:28, endln:103:64
     |vpiParent:
@@ -99991,6 +100012,14 @@ design: (arith_u)
   \_design: (arith_u)
   |vpiName:std_logic_signed
   |vpiFullName:ieee@std_logic_signed
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_1164), line:28:5, endln:28:28
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_arith), line:29:5, endln:29:29
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_1164), line:88:5, endln:88:28
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_arith), line:89:5, endln:89:29
   |vpiTypedef:
   \_logic_typespec: (std_logic_vector), line:107:28, endln:107:64
     |vpiParent:
@@ -105601,6 +105630,20 @@ design: (arith_u)
   \_design: (arith_u)
   |vpiName:work@arith_u
   |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_1164), line:4:5, endln:4:28
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_arith), line:5:5, endln:5:29
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_misc), line:6:5, endln:6:28
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_textio), line:7:5, endln:7:30
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_1164), line:18:5, endln:18:28
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_unsigned), line:19:5, endln:19:32
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_misc), line:20:5, endln:20:28
+  |vpiTypedef:
   \_logic_typespec: (std_logic_vector), line:10:20, endln:10:48
     |vpiParent:
     \_module_inst: work@arith_u (work@arith_u), file:${SURELOG_DIR}/tests/VhdlSynopsysPackages/dut.vhd, line:9:1, endln:15:5
@@ -106036,6 +106079,10 @@ design: (arith_u)
   |vpiParent:
   \_design: (arith_u)
   |vpiName:work@arith_s
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_1164), line:31:5, endln:31:28
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_arith), line:32:5, endln:32:29
   |vpiTypedef:
   \_logic_typespec: (signed), line:35:20, endln:35:38
     |vpiParent:
@@ -106515,6 +106562,10 @@ design: (arith_u)
   |vpiParent:
   \_design: (arith_u)
   |vpiName:work@arith_sg
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_1164), line:50:5, endln:50:28
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_signed), line:51:5, endln:51:30
   |vpiTypedef:
   \_logic_typespec: (std_logic_vector), line:54:20, endln:54:48
     |vpiParent:
@@ -106939,6 +106990,20 @@ design: (arith_u)
   \_design: (arith_u)
   |vpiName:work@arith_u
   |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_1164), line:4:5, endln:4:28
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_arith), line:5:5, endln:5:29
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_misc), line:6:5, endln:6:28
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_textio), line:7:5, endln:7:30
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_1164), line:18:5, endln:18:28
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_unsigned), line:19:5, endln:19:32
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_misc), line:20:5, endln:20:28
+  |vpiTypedef:
   \_logic_typespec: (std_logic_vector), line:10:20, endln:10:48
     |vpiParent:
     \_module_inst: work@arith_u (work@arith_u), file:${SURELOG_DIR}/tests/VhdlSynopsysPackages/dut.vhd, line:9:1, endln:15:5
@@ -107376,6 +107441,10 @@ design: (arith_u)
   |vpiParent:
   \_design: (arith_u)
   |vpiName:work@arith_s
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_1164), line:31:5, endln:31:28
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_arith), line:32:5, endln:32:29
   |vpiTypedef:
   \_logic_typespec: (signed), line:35:20, endln:35:38
     |vpiParent:
@@ -107857,6 +107926,10 @@ design: (arith_u)
   |vpiParent:
   \_design: (arith_u)
   |vpiName:work@arith_sg
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_1164), line:50:5, endln:50:28
+  |vpiTypedef:
+  \_import_typespec: (ieee.std_logic_signed), line:51:5, endln:51:30
   |vpiTypedef:
   \_logic_typespec: (std_logic_vector), line:54:20, endln:54:48
     |vpiParent:
@@ -121603,7 +121676,7 @@ design: (arith_u)
       \_operation: , line:976:12, endln:976:30
         |vpiParent:
         \_return_stmt: , line:976:5, endln:976:31
-        |vpiOpType:29
+        |vpiOpType:27
         |vpiOperand:
         \_operation: , line:976:12, endln:976:19
           |vpiParent:
@@ -121670,7 +121743,7 @@ design: (arith_u)
       \_operation: , line:984:13, endln:985:41
         |vpiParent:
         \_return_stmt: , line:984:5, endln:985:43
-        |vpiOpType:28
+        |vpiOpType:26
         |vpiOperand:
         \_operation: , line:984:13, endln:984:42
           |vpiParent:
@@ -121774,7 +121847,7 @@ design: (arith_u)
       \_operation: , line:990:13, endln:991:41
         |vpiParent:
         \_return_stmt: , line:990:5, endln:991:43
-        |vpiOpType:28
+        |vpiOpType:26
         |vpiOperand:
         \_operation: , line:990:13, endln:990:42
           |vpiParent:
@@ -124242,7 +124315,7 @@ design: (arith_u)
       \_operation: , line:1113:11, endln:1113:42
         |vpiParent:
         \_while_stmt: , line:1113:5, endln:1121:14
-        |vpiOpType:28
+        |vpiOpType:26
         |vpiOperand:
         \_operation: , line:1113:11, endln:1113:20
         |vpiOperand:
@@ -124335,12 +124408,12 @@ design: (arith_u)
           \_operation: , line:1116:11, endln:1116:40
             |vpiParent:
             \_if_else: , line:1116:7, endln:1120:14
-            |vpiOpType:29
+            |vpiOpType:27
             |vpiOperand:
             \_operation: , line:1116:11, endln:1116:30
               |vpiParent:
               \_operation: , line:1116:11, endln:1116:40
-              |vpiOpType:29
+              |vpiOpType:27
               |vpiOperand:
               \_operation: , line:1116:11, endln:1116:18
                 |vpiParent:
@@ -124614,7 +124687,7 @@ design: (arith_u)
       \_operation: , line:1132:8, endln:1132:18
         |vpiParent:
         \_if_else: , line:1132:5, endln:1141:12
-        |vpiOpType:4
+        |vpiOpType:3
         |vpiOperand:
         \_ref_obj: (ieee@std_logic_1164.read.readok), line:1132:12, endln:1132:18
           |vpiParent:
@@ -125047,7 +125120,7 @@ design: (arith_u)
               \_operation: , line:1159:12, endln:1159:22
                 |vpiParent:
                 \_if_else: , line:1159:9, endln:1183:16
-                |vpiOpType:4
+                |vpiOpType:3
                 |vpiOperand:
                 \_ref_obj: (ieee@std_logic_1164.read.readok), line:1159:16, endln:1159:22
                   |vpiParent:
@@ -125661,7 +125734,7 @@ design: (arith_u)
       \_operation: , line:1198:8, endln:1198:18
         |vpiParent:
         \_if_else: , line:1198:5, endln:1210:12
-        |vpiOpType:4
+        |vpiOpType:3
         |vpiOperand:
         \_ref_obj: (ieee@std_logic_1164.read.readok), line:1198:12, endln:1198:18
           |vpiParent:
@@ -127452,7 +127525,7 @@ design: (arith_u)
             \_operation: , line:1298:16, endln:1298:31
               |vpiParent:
               \_immediate_assert: , line:1298:9, endln:1302:25
-              |vpiOpType:4
+              |vpiOpType:3
               |vpiOperand:
               \_ref_obj: (ieee@std_logic_1164.char2tribits.issue_error), line:1298:20, endln:1298:31
                 |vpiParent:
@@ -127872,7 +127945,7 @@ design: (arith_u)
               \_operation: , line:1324:12, endln:1324:18
                 |vpiParent:
                 \_if_else: , line:1324:9, endln:1345:16
-                |vpiOpType:4
+                |vpiOpType:3
                 |vpiOperand:
                 \_ref_obj: (ieee@std_logic_1164.oread.ok), line:1324:16, endln:1324:18
                   |vpiParent:
@@ -128115,7 +128188,7 @@ design: (arith_u)
                     \_operation: , line:1339:14, endln:1339:20
                       |vpiParent:
                       \_if_stmt: , line:1339:11, endln:1342:18
-                      |vpiOpType:4
+                      |vpiOpType:3
                       |vpiOperand:
                       \_ref_obj: (ieee@std_logic_1164.oread.ok), line:1339:18, endln:1339:20
                         |vpiParent:
@@ -128785,7 +128858,7 @@ design: (arith_u)
               \_operation: , line:1377:12, endln:1377:18
                 |vpiParent:
                 \_if_else: , line:1377:9, endln:1402:16
-                |vpiOpType:4
+                |vpiOpType:3
                 |vpiOperand:
                 \_ref_obj: (ieee@std_logic_1164.oread.ok), line:1377:16, endln:1377:18
                   |vpiParent:
@@ -129001,7 +129074,7 @@ design: (arith_u)
                     \_operation: , line:1397:14, endln:1397:20
                       |vpiParent:
                       \_if_stmt: , line:1397:11, endln:1399:18
-                      |vpiOpType:4
+                      |vpiOpType:3
                       |vpiOperand:
                       \_ref_obj: (ieee@std_logic_1164.oread.ok), line:1397:18, endln:1397:20
                         |vpiParent:
@@ -130189,7 +130262,7 @@ design: (arith_u)
             \_operation: , line:1441:16, endln:1441:31
               |vpiParent:
               \_immediate_assert: , line:1441:9, endln:1445:25
-              |vpiOpType:4
+              |vpiOpType:3
               |vpiOperand:
               \_ref_obj: (ieee@std_logic_1164.char2quadbits.issue_error), line:1441:20, endln:1441:31
                 |vpiParent:
@@ -130609,7 +130682,7 @@ design: (arith_u)
               \_operation: , line:1467:12, endln:1467:18
                 |vpiParent:
                 \_if_else: , line:1467:9, endln:1488:16
-                |vpiOpType:4
+                |vpiOpType:3
                 |vpiOperand:
                 \_ref_obj: (ieee@std_logic_1164.hread.ok), line:1467:16, endln:1467:18
                   |vpiParent:
@@ -130852,7 +130925,7 @@ design: (arith_u)
                     \_operation: , line:1482:14, endln:1482:20
                       |vpiParent:
                       \_if_stmt: , line:1482:11, endln:1485:18
-                      |vpiOpType:4
+                      |vpiOpType:3
                       |vpiOperand:
                       \_ref_obj: (ieee@std_logic_1164.hread.ok), line:1482:18, endln:1482:20
                         |vpiParent:
@@ -131522,7 +131595,7 @@ design: (arith_u)
               \_operation: , line:1520:12, endln:1520:18
                 |vpiParent:
                 \_if_stmt: , line:1520:9, endln:1525:16
-                |vpiOpType:4
+                |vpiOpType:3
                 |vpiOperand:
                 \_ref_obj: (ieee@std_logic_1164.hread.ok), line:1520:16, endln:1520:18
                   |vpiParent:
@@ -131738,7 +131811,7 @@ design: (arith_u)
                   \_operation: , line:1541:14, endln:1541:20
                     |vpiParent:
                     \_if_stmt: , line:1541:11, endln:1543:18
-                    |vpiOpType:4
+                    |vpiOpType:3
                     |vpiOperand:
                     \_ref_obj: (ieee@std_logic_1164.hread.ok), line:1541:18, endln:1541:20
                       |vpiParent:
@@ -135536,7 +135609,7 @@ design: (arith_u)
       \_operation: , line:440:6, endln:440:40
         |vpiParent:
         \_if_stmt: , line:440:2, endln:443:9
-        |vpiOpType:29
+        |vpiOpType:27
         |vpiOperand:
         \_operation: , line:440:6, endln:440:21
           |vpiParent:
@@ -136184,7 +136257,7 @@ design: (arith_u)
       \_operation: , line:472:6, endln:472:40
         |vpiParent:
         \_if_stmt: , line:472:2, endln:475:9
-        |vpiOpType:29
+        |vpiOpType:27
         |vpiOperand:
         \_operation: , line:472:6, endln:472:21
           |vpiParent:
@@ -136670,7 +136743,7 @@ design: (arith_u)
       \_operation: , line:500:6, endln:500:40
         |vpiParent:
         \_if_stmt: , line:500:2, endln:503:9
-        |vpiOpType:29
+        |vpiOpType:27
         |vpiOperand:
         \_operation: , line:500:6, endln:500:21
           |vpiParent:
@@ -137225,7 +137298,7 @@ design: (arith_u)
       \_operation: , line:527:6, endln:527:40
         |vpiParent:
         \_if_stmt: , line:527:2, endln:530:9
-        |vpiOpType:29
+        |vpiOpType:27
         |vpiOperand:
         \_operation: , line:527:6, endln:527:21
           |vpiParent:
@@ -137762,7 +137835,7 @@ design: (arith_u)
       \_operation: , line:556:6, endln:556:40
         |vpiParent:
         \_if_stmt: , line:556:2, endln:559:9
-        |vpiOpType:29
+        |vpiOpType:27
         |vpiOperand:
         \_operation: , line:556:6, endln:556:21
           |vpiParent:
@@ -138317,7 +138390,7 @@ design: (arith_u)
       \_operation: , line:583:6, endln:583:40
         |vpiParent:
         \_if_stmt: , line:583:2, endln:586:9
-        |vpiOpType:29
+        |vpiOpType:27
         |vpiOperand:
         \_operation: , line:583:6, endln:583:21
           |vpiParent:
@@ -147351,7 +147424,7 @@ design: (arith_u)
       \_operation: , line:1212:6, endln:1212:40
         |vpiParent:
         \_if_else: , line:1212:2, endln:1216:9
-        |vpiOpType:29
+        |vpiOpType:27
         |vpiOperand:
         \_operation: , line:1212:6, endln:1212:21
           |vpiParent:
@@ -147701,7 +147774,7 @@ design: (arith_u)
       \_operation: , line:1248:6, endln:1248:40
         |vpiParent:
         \_if_else: , line:1248:2, endln:1253:9
-        |vpiOpType:29
+        |vpiOpType:27
         |vpiOperand:
         \_operation: , line:1248:6, endln:1248:21
           |vpiParent:
@@ -148378,17 +148451,17 @@ design: (arith_u)
               \_operation: , line:1292:13, endln:1294:25
                 |vpiParent:
                 \_assignment: , line:1292:3, endln:1294:26
-                |vpiOpType:29
+                |vpiOpType:27
                 |vpiOperand:
                 \_operation: , line:1292:13, endln:1293:25
                   |vpiParent:
                   \_operation: , line:1292:13, endln:1294:25
-                  |vpiOpType:29
+                  |vpiOpType:27
                   |vpiOperand:
                   \_operation: , line:1292:14, endln:1292:31
                     |vpiParent:
                     \_operation: , line:1292:13, endln:1293:25
-                    |vpiOpType:28
+                    |vpiOpType:26
                     |vpiOperand:
                     \_ref_obj: (ieee@std_logic_arith.is_less.a_is_0), line:1292:14, endln:1292:20
                       |vpiParent:
@@ -148409,7 +148482,7 @@ design: (arith_u)
                   \_operation: , line:1293:7, endln:1293:24
                     |vpiParent:
                     \_operation: , line:1292:13, endln:1293:25
-                    |vpiOpType:28
+                    |vpiOpType:26
                     |vpiOperand:
                     \_ref_obj: (ieee@std_logic_arith.is_less.a_is_0), line:1293:7, endln:1293:13
                       |vpiParent:
@@ -148430,7 +148503,7 @@ design: (arith_u)
                 \_operation: , line:1294:7, endln:1294:24
                   |vpiParent:
                   \_operation: , line:1292:13, endln:1294:25
-                  |vpiOpType:28
+                  |vpiOpType:26
                   |vpiOperand:
                   \_ref_obj: (ieee@std_logic_arith.is_less.b_is_1), line:1294:7, endln:1294:13
                     |vpiParent:
@@ -148880,17 +148953,17 @@ design: (arith_u)
               \_operation: , line:1319:13, endln:1321:25
                 |vpiParent:
                 \_assignment: , line:1319:3, endln:1321:26
-                |vpiOpType:29
+                |vpiOpType:27
                 |vpiOperand:
                 \_operation: , line:1319:13, endln:1320:25
                   |vpiParent:
                   \_operation: , line:1319:13, endln:1321:25
-                  |vpiOpType:29
+                  |vpiOpType:27
                   |vpiOperand:
                   \_operation: , line:1319:14, endln:1319:31
                     |vpiParent:
                     \_operation: , line:1319:13, endln:1320:25
-                    |vpiOpType:28
+                    |vpiOpType:26
                     |vpiOperand:
                     \_ref_obj: (ieee@std_logic_arith.is_less_or_equal.a_is_0), line:1319:14, endln:1319:20
                       |vpiParent:
@@ -148911,7 +148984,7 @@ design: (arith_u)
                   \_operation: , line:1320:7, endln:1320:24
                     |vpiParent:
                     \_operation: , line:1319:13, endln:1320:25
-                    |vpiOpType:28
+                    |vpiOpType:26
                     |vpiOperand:
                     \_ref_obj: (ieee@std_logic_arith.is_less_or_equal.a_is_0), line:1320:7, endln:1320:13
                       |vpiParent:
@@ -148932,7 +149005,7 @@ design: (arith_u)
                 \_operation: , line:1321:7, endln:1321:24
                   |vpiParent:
                   \_operation: , line:1319:13, endln:1321:25
-                  |vpiOpType:28
+                  |vpiOpType:26
                   |vpiOperand:
                   \_ref_obj: (ieee@std_logic_arith.is_less_or_equal.b_is_1), line:1321:7, endln:1321:13
                     |vpiParent:
@@ -149287,17 +149360,17 @@ design: (arith_u)
           \_operation: , line:1344:16, endln:1346:28
             |vpiParent:
             \_assignment: , line:1344:6, endln:1346:29
-            |vpiOpType:29
+            |vpiOpType:27
             |vpiOperand:
             \_operation: , line:1344:16, endln:1345:28
               |vpiParent:
               \_operation: , line:1344:16, endln:1346:28
-              |vpiOpType:29
+              |vpiOpType:27
               |vpiOperand:
               \_operation: , line:1344:17, endln:1344:34
                 |vpiParent:
                 \_operation: , line:1344:16, endln:1345:28
-                |vpiOpType:28
+                |vpiOpType:26
                 |vpiOperand:
                 \_ref_obj: (ieee@std_logic_arith.unsigned_is_less.a_is_0), line:1344:17, endln:1344:23
                   |vpiParent:
@@ -149318,7 +149391,7 @@ design: (arith_u)
               \_operation: , line:1345:10, endln:1345:27
                 |vpiParent:
                 \_operation: , line:1344:16, endln:1345:28
-                |vpiOpType:28
+                |vpiOpType:26
                 |vpiOperand:
                 \_ref_obj: (ieee@std_logic_arith.unsigned_is_less.a_is_0), line:1345:10, endln:1345:16
                   |vpiParent:
@@ -149339,7 +149412,7 @@ design: (arith_u)
             \_operation: , line:1346:10, endln:1346:27
               |vpiParent:
               \_operation: , line:1344:16, endln:1346:28
-              |vpiOpType:28
+              |vpiOpType:26
               |vpiOperand:
               \_ref_obj: (ieee@std_logic_arith.unsigned_is_less.b_is_1), line:1346:10, endln:1346:16
                 |vpiParent:
@@ -149694,17 +149767,17 @@ design: (arith_u)
           \_operation: , line:1367:16, endln:1369:28
             |vpiParent:
             \_assignment: , line:1367:6, endln:1369:29
-            |vpiOpType:29
+            |vpiOpType:27
             |vpiOperand:
             \_operation: , line:1367:16, endln:1368:28
               |vpiParent:
               \_operation: , line:1367:16, endln:1369:28
-              |vpiOpType:29
+              |vpiOpType:27
               |vpiOperand:
               \_operation: , line:1367:17, endln:1367:34
                 |vpiParent:
                 \_operation: , line:1367:16, endln:1368:28
-                |vpiOpType:28
+                |vpiOpType:26
                 |vpiOperand:
                 \_ref_obj: (ieee@std_logic_arith.unsigned_is_less_or_equal.a_is_0), line:1367:17, endln:1367:23
                   |vpiParent:
@@ -149725,7 +149798,7 @@ design: (arith_u)
               \_operation: , line:1368:10, endln:1368:27
                 |vpiParent:
                 \_operation: , line:1367:16, endln:1368:28
-                |vpiOpType:28
+                |vpiOpType:26
                 |vpiOperand:
                 \_ref_obj: (ieee@std_logic_arith.unsigned_is_less_or_equal.a_is_0), line:1368:10, endln:1368:16
                   |vpiParent:
@@ -149746,7 +149819,7 @@ design: (arith_u)
             \_operation: , line:1369:10, endln:1369:27
               |vpiParent:
               \_operation: , line:1367:16, endln:1369:28
-              |vpiOpType:28
+              |vpiOpType:26
               |vpiOperand:
               \_ref_obj: (ieee@std_logic_arith.unsigned_is_less_or_equal.b_is_1), line:1369:10, endln:1369:16
                 |vpiParent:
@@ -180856,4 +180929,4 @@ design: (arith_u)
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
-[   NOTE] : 4
+[   NOTE] : 7

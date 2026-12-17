@@ -16194,8 +16194,8 @@ end architecture;
   std::sort(w.imports.begin(), w.imports.end());
   w.imports.erase(std::unique(w.imports.begin(), w.imports.end()),
                   w.imports.end());
-  EXPECT_EQ(w.imports, (std::vector<std::string>{"work.p:STRING:all",
-                                                 "work.p:STRING:c"}));
+  EXPECT_EQ(w.imports,
+            (std::vector<std::string>{"work.p:STRING:all", "work.p:STRING:c"}));
   // And through a save / restore of the database.
   {
     Serializer r;
@@ -16271,8 +16271,7 @@ end architecture;
     std::map<int32_t, int> ops;
     std::set<std::tuple<int32_t, uint32_t, uint16_t>> seen;
     void enterOperation(const operation* o) override {
-      if (seen.emplace(o->VpiOpType(), o->VpiLineNo(), o->VpiColumnNo())
-              .second)
+      if (seen.emplace(o->VpiOpType(), o->VpiLineNo(), o->VpiColumnNo()).second)
         ops[o->VpiOpType()]++;
     }
   } ops;
