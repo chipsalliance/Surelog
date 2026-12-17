@@ -16385,4 +16385,118 @@ end architecture;
   }
 }
 
+TEST(VhdlUhdmBuilder, PathAttributesAsGenericActuals) {
+  // x'instance_name and x'path_name are fixed at elaboration (LRM 16.2.5):
+  // as a generic actual they are a string constant, the path through the
+  // instances, generates and blocks (#4606).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity a2 is
+  generic (s, p : string);
+  port (ok : out boolean);
+end entity;
+architecture rtl of a2 is
+begin
+  ok <= s = p;
+end architecture;
+entity mid is
+  port (ok : out boolean);
+end entity;
+architecture rtl of mid is
+begin
+  g : for i in 1 to 1 generate
+    b : block begin
+      dut : entity work.a2
+        generic map (s => dut'instance_name, p => dut'path_name)
+        port map (ok => ok);
+    end block;
+  end generate;
+end architecture;
+entity top is
+  port (ok : out boolean);
+end entity;
+architecture sim of top is
+begin
+  m : entity work.mid port map (ok => ok);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  std::map<std::string, std::string> values;
+  std::function<void(const any*)> walk = [&](const any* o) {
+    if (const module_inst* m = any_cast<const module_inst*>(o)) {
+      if (m->Param_assigns())
+        for (const param_assign* pa : *m->Param_assigns())
+          if (const constant* k = any_cast<const constant*>(pa->Rhs()))
+            values[std::string(pa->Lhs()->VpiName())] =
+                std::string(k->VpiValue());
+      if (m->Modules())
+        for (const module_inst* c : *m->Modules()) walk(c);
+      if (m->Gen_scope_arrays())
+        for (const gen_scope_array* ga : *m->Gen_scope_arrays()) walk(ga);
+    } else if (const gen_scope_array* ga =
+                   any_cast<const gen_scope_array*>(o)) {
+      for (const gen_scope* gs : *ga->Gen_scopes()) walk(gs);
+    } else if (const gen_scope* gs = any_cast<const gen_scope*>(o)) {
+      if (gs->Modules())
+        for (const module_inst* c : *gs->Modules()) walk(c);
+      if (gs->Gen_scope_arrays())
+        for (const gen_scope_array* g2 : *gs->Gen_scope_arrays()) walk(g2);
+    }
+  };
+  for (const module_inst* m : *d.get()->TopModules()) walk(m);
+  EXPECT_EQ(values["s"], "STRING::top(sim):m@mid(rtl):g(1):b:dut:");
+  EXPECT_EQ(values["p"], "STRING::top:m:g(1):b:dut:");
+}
+
+TEST(VhdlUhdmBuilder, UnconstrainedPortTakesCallBounds) {
+  // An unconstrained port has the index range of its actual, here the
+  // value of a call: the bounds of its return subtype (#4605).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  subtype word is bit_vector(3 downto 0);
+  function four return word;
+end package;
+package body p is
+  function four return word is
+  begin
+    return "0100";
+  end function;
+end package body;
+entity sub is
+  port (sig : in bit_vector; ok : out boolean);
+end entity;
+architecture a of sub is
+begin
+  ok <= sig = "0100";
+end architecture;
+use work.p.all;
+entity top is
+  port (ok : out boolean);
+end entity;
+architecture a of top is
+begin
+  u : entity work.sub port map (sig => four, ok => ok);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Modules(), nullptr);
+  const module_inst* u = top->Modules()->at(0);
+  const logic_net* n = findNamed<logic_net>(u->Nets(), "sig");
+  ASSERT_NE(n, nullptr);
+  ASSERT_NE(n->Typespec(), nullptr);
+  const VectorOfrange* rs = nullptr;
+  if (auto* bt =
+          any_cast<const bit_typespec*>(n->Typespec()->Actual_typespec()))
+    rs = bt->Ranges();
+  else if (auto* lt = any_cast<const logic_typespec*>(
+               n->Typespec()->Actual_typespec()))
+    rs = lt->Ranges();
+  ASSERT_NE(rs, nullptr);
+  ASSERT_EQ(rs->size(), 1);
+  EXPECT_EQ(constValue(rs->at(0)->Left_expr()), 3);
+  EXPECT_EQ(constValue(rs->at(0)->Right_expr()), 0);
+}
+
 }  // namespace SURELOG

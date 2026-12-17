@@ -4207,7 +4207,90 @@ class VhdlUhdmBuilder::Impl {
     return evalString(bareName(e), sc, v);
   }
 
+  // x'simple_name, x'path_name, x'instance_name (LRM 16.2.5), fixed at
+  // elaboration: the path of the scope, from the root instance down, then
+  // x.  An instance_name element is `label@entity(arch)`, a
+  // path_name element the label; the root is `entity(arch)` / `entity`.  An
+  // object ends the path; a label or a design unit ends it with ':'.
+  bool evalPathAttribute(VP::NameContext* n, VScope& sc, std::string& v) {
+    if (n == nullptr || n->name_attribute_part() == nullptr ||
+        n->name() == nullptr || n->name()->name_literal() == nullptr ||
+        n->name()->name_literal()->identifier() == nullptr)
+      return false;
+    const std::string attr =
+        lower(idOf(n->name_attribute_part()->attribute_designator()));
+    if (attr != "simple_name" && attr != "path_name" && attr != "instance_name")
+      return false;
+    const std::string id = lower(idOf(n->name()->name_literal()->identifier()));
+    if (attr == "simple_name") {
+      v = id;
+      return true;
+    }
+    if (m_instStack.empty() || sc.fullName.empty()) return false;
+    // The instances being elaborated, by full name: their parents are not
+    // linked yet.  Only through VHDL design entities.
+    std::map<std::string, const module_inst*> insts;
+    for (const module_inst* m : m_instStack) {
+      if (m->VpiArchitectureName().empty()) return false;
+      insts[std::string(m->VpiFullName())] = m;
+    }
+    const bool instance = attr == "instance_name";
+    auto unit = [&](const module_inst* m) {
+      std::string entity = lower(m->VpiDefName());
+      if (size_t at = entity.find('@'); at != std::string::npos)
+        entity = entity.substr(at + 1);
+      return instance ? entity + "(" + lower(m->VpiArchitectureName()) + ")"
+                      : entity;
+    };
+    // sc.fullName, element by element: the root entity, then each
+    // instance label (label@entity(arch)), generate or block label (g(3)).
+    std::string path, prefix;
+    const module_inst* last = nullptr;
+    size_t start = 0;
+    const std::string& full = sc.fullName;
+    while (start <= full.size()) {
+      size_t dot = full.find('.', start);
+      if (dot == std::string::npos) dot = full.size();
+      const std::string elem = full.substr(start, dot - start);
+      prefix = prefix.empty() ? elem : prefix + "." + elem;
+      auto it = insts.find(prefix);
+      if (it != insts.end()) {
+        last = it->second;
+        if (path.empty())
+          path = ":" + unit(last);
+        else
+          path +=
+              ":" + (instance ? lower(elem) + "@" + unit(last) : lower(elem));
+      } else {
+        if (path.empty()) return false;  // not under the root instance
+        std::string label = lower(elem);
+        for (char& ch : label) {
+          if (ch == '[') ch = '(';
+          if (ch == ']') ch = ')';
+        }
+        path += ":" + label;
+      }
+      start = dot + 1;
+    }
+    if (last == nullptr) return false;
+    path += ":";
+    std::string entity = lower(last->VpiDefName());
+    if (size_t at = entity.find('@'); at != std::string::npos)
+      entity = entity.substr(at + 1);
+    if (id == entity || id == lower(last->VpiArchitectureName())) {
+      // The design unit itself: the path of its instance.
+      v = path;
+      return true;
+    }
+    const Sym* sy = sc.find(id);
+    if (sy && sy->kind != Sym::Object) return false;
+    // An object ends the path; a statement label is a path element.
+    v = path + id + (sy ? "" : ":");
+    return true;
+  }
+
   bool evalString(VP::NameContext* n, VScope& sc, std::string& v) {
+    if (evalPathAttribute(n, sc, v)) return true;
     if (n == nullptr || n->name_literal() == nullptr) return false;
     VP::Name_literalContext* lit = n->name_literal();
     if (lit->operator_symbol()) {
@@ -11163,6 +11246,15 @@ class VhdlUhdmBuilder::Impl {
         else {
           if (ad->expression() && ae->actual_part()->name() == nullptr)
             ga.hasStr = evalString(ad->expression(), sc, ga.str);
+          std::string path;
+          if (ad->expression() && ae->actual_part()->name() == nullptr &&
+              evalPathAttribute(bareName(ad->expression()), sc, path)) {
+            // x'instance_name, ...: fixed at elaboration, a string constant.
+            ga.ex =
+                makeConst("STRING:" + path, (int32_t)path.size() * 8,
+                          vpiStringConst, "\"" + path + "\"", ad->expression());
+            break;
+          }
           ga.ex = buildActual(ae->actual_part(), sc);
         }
         break;
@@ -13565,6 +13657,8 @@ class VhdlUhdmBuilder::Impl {
   }
   // ------------------------------------------------------------- containers
   module_inst* m_curModule = nullptr;
+  // The instances being elaborated, root first.
+  std::vector<module_inst*> m_instStack;
 
   template <class C>
   void addNet(C* c, any* n) {
@@ -16975,6 +17069,14 @@ class VhdlUhdmBuilder::Impl {
       const Sym* sy = sc.find(idOf(chain[0]->name_literal()->identifier()));
       if (sy == nullptr || sy->kind != Sym::Object) return false;
       ts = sy->ts;
+      const VectorOfrange* rs = rangesOf(ts);
+      if ((rs == nullptr || rs->empty()) && sy->hasStr && !sy->str.empty()) {
+        // A string constant of an unconstrained type (a string generic):
+        // its value's bounds, `string(1 to length)` (LRM 9.3.2).
+        l = 1;
+        r = (int64_t)sy->str.size();
+        return true;
+      }
     } else {
       ts = selectedType(n, sc);
     }
@@ -17528,9 +17630,15 @@ class VhdlUhdmBuilder::Impl {
           if (!formal.empty()) highConns[formal] = x;
           conns.emplace_back(formal, x);
           int64_t bl = 0, br = 0;
-          if (m_elab && ent && !formal.empty() &&
-              actualBounds(ae->actual_part(), sc, bl, br))
-            portBounds[formal] = {bl, br};
+          if (m_elab && ent && !formal.empty()) {
+            VRange d;
+            if (actualBounds(ae->actual_part(), sc, bl, br))
+              portBounds[formal] = {bl, br};
+            else if (ae->actual_part()->name() == nullptr &&
+                     exprBounds(x, sc, d) && d.length() > 0)
+              // A value: a call (to_unsigned(4, 4)), a conversion.
+              portBounds[formal] = {d.l, d.r};
+          }
         }
       }
       // f(p(1)) => a: a converted piece of the port p, which the pieces of
@@ -19907,6 +20015,7 @@ class VhdlUhdmBuilder::Impl {
     m->VpiLanguage(vpiVhdlLanguage);
     if (a) m->VpiArchitectureName(a->name);
     m_curModule = m;
+    m_instStack.push_back(m);
     m_unitObj = m;
     m_unitTaskFuncs = s.MakeTask_funcVec();
 
@@ -20158,6 +20267,7 @@ class VhdlUhdmBuilder::Impl {
     m_unitTaskFuncs = savedTf;
     m_unitObj = savedObj;
     m_curModule = savedModule;
+    m_instStack.pop_back();
     m_unitLibrary = savedLibrary;
     return m;
   }
