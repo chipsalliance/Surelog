@@ -320,16 +320,160 @@ Surelog's messages, with `severity` (`fatal`, `syntax`, `error`, `warning`,
 `note`), the formatted message, and the file and position. `severity` sets
 the minimum level reported (default `warning`).
 
+Errors of the source view itself are counted apart, as
+`source_view_internal`, and listed only with `"source_view_internal": true`.
+An example is a VHDL record aggregate (Surelog #4632). They mean that some
+objects have no source link; they are not errors in the design.
+
 ### files
 
 The design's files, in build order, with their language, library, size and
 content hash.
 
+### preview_edit
+
+Checks a set of edits without applying them. An edit replaces a byte range
+of one file. Give the range as `start` / `end`, or as `line` / `col` /
+`end_line` / `end_col`. `expected_hash` is the file's `content_hash`, from
+`source` or `files`; it is required.
+
+```json
+{"edits": [{"file": "top.sv", "start": 315, "end": 319, "text": "backup",
+            "expected_hash": "fnv1a64:0b1d00b2e91b5b83"}]}
+```
+```json
+{"ok": true,
+ "files": [{"file": "top.sv", "old_hash": "fnv1a64:0b1d00b2e91b5b83",
+            "new_hash": "fnv1a64:43aa6568081e2a41",
+            "diff": "--- a/top.sv\n+++ b/top.sv\n@@ -3,6 +3,6 @@\n ...\n-  vreg #(.W(8)) u_fast (.clk(clk), .d(data), .q(q8));\n+  vreg #(.W(8)) u_fast (.clk(clk), .d(backup), .q(q8));\n ..."}],
+ "edits": [{"file": "top.sv", "at": "6:39-6:43", "bytes": [315, 319],
+            "old_text": "data", "new_text": "backup",
+            "impact": {"context": ["reference data", "sv_named_conn d",
+                                   "sv_instance u_fast",
+                                   "sv_instantiation vreg", "sv_module top"],
+                       "unit": {"kind": "sv_module", "name": "top",
+                                "language": "SV"},
+                       "definition_instances": ["top"],
+                       "definition_instance_count": 1,
+                       "instantiation_of": ["top.u_fast"]}}],
+ "unchanged_files": 1}
+```
+
+A set with a problem gives `"ok": false` and `conflicts`: a stale hash, a
+range outside the file, a missing hash or text, an unknown or generated
+file, or overlapping ranges. Two insertions at the same point count as
+overlapping.
+
+`impact` describes each edit:
+
+- `context`: the constructs that contain it, innermost first;
+- `unit`: the design unit it is in;
+- `definition_instances`: every instance of that unit, and their count;
+- `instantiation_of`: the instances the edited instantiation text writes.
+  More than one (generate siblings, `leaf a(), b();`) gives a `warning`;
+- an edit inside a definition with several instances also gives a
+  `warning`;
+- `regions`: preprocessor regions the edit overlaps. An inactive `ifdef`
+  arm has no semantic effect. A macro definition gives its number of
+  expansions;
+- `included_by`: for a header, the files that include it;
+- `dependent_units`: for a package, the units that import or `use` it.
+
+### apply_edit
+
+Applies a set of edits, atomically: one conflict rejects the whole set and
+changes nothing. The edited files are held in memory. `"write": true` also
+writes them, through a temporary file and a rename for each. Until
+`recompile`, every result carries `"pending_edits"`, and `source` reads the
+edited text. Other tools still answer from the compiled revision.
+
+```json
+{"applied": 1,
+ "files": [{"file": "top.sv", "new_hash": "fnv1a64:43aa6568081e2a41",
+            "written": false}],
+ "next": "call recompile to analyze the edited design; ...",
+ "pending_edits": ["top.sv"]}
+```
+
+Several `apply_edit` calls can be stacked before one `recompile`. Each call
+checks its hashes against the edited text.
+
+### recompile
+
+Compiles the edited design. The result has a new revision and its
+diagnostic counts. `changes` lists what changed against the previous
+revision, instance by instance:
+
+- instances added and removed;
+- a change of definition, language, library or architecture;
+- each parameter / generic value that changed;
+- each port whose bounds, actual text or bound signal changed.
+
+```json
+{"revision": "r2", "previous_revision": "r1",
+ "stale": "paths, spans and hashes from r1 are stale: query again",
+ "edited_files": ["top.sv"],
+ "diagnostics": {"fatal": 0, "syntax": 0, "error": 0, "warning": 1},
+ "changes": {"instances_added": [], "instances_removed": [],
+             "instances_changed": [
+               {"path": "top.u_fast",
+                "ports": {"d": {"actual": ["data", "backup"],
+                                "bound_to": ["top.data", "top.backup"]}}}],
+             "instances_unchanged": 2},
+ "timing": {"seconds": 0.063, "previous_compile_seconds": 0.075,
+            "first_compile_seconds": 0.075, "mode": "full", ...}}
+```
+
+A relayed value is followed through every level. In `mx_relay_svs`,
+changing `TW` from 6 to 10 changes `top`, `top.u_mid` (VHDL) and
+`top.u_mid.u_leaf` (SV). The middle's port goes from `5 downto 0` to
+`9 downto 0`, and the leaf's from `[5:0]` to `[9:0]`.
+
+After a `recompile`, a call that names the old revision is refused as
+stale.
+
+**What is reused.** Nothing of the compilation itself.
+`-sourceview` records the source while files are preprocessed and
+parsed, so it turns off Surelog's parse cache. Every file is parsed again,
+the precompiled IEEE library is restored again, and the design is
+elaborated whole (`"mode": "full"`). What the server saves is the process:
+
+- no process start;
+- the command line is already parsed;
+- the edited files are read from memory, and the others usually from the
+  OS file cache.
+
+`"measure_cold": true` also runs a fresh `surelog` process on the same
+command line and reports `cold_process_seconds`. If the edits are held
+only in memory, that process compiles the files on disk instead; it says
+so.
+
+Measured with an edit that adds one space to the top file, taking the
+median of 5 runs:
+
+| design | language | instances | files | `recompile` compile | whole `recompile` call | cold `surelog` process |
+|---|---|---|---|---|---|---|
+| Scr1 (`scr1_top_axi`) | SV | 48 | 42 | 0.56 s | 0.60 s | 0.57 s |
+| Neorv32 (`neorv32_top`) | VHDL | 153 | 54 | 0.75 s | 0.83 s | 0.70 s |
+| SV top over Neorv32 | MX | 154 | 55 | 1.46 s | 1.57 s | 1.27 s |
+
+A `recompile` costs about as much as a cold run, and on the VHDL designs it
+is a little slower. The whole call also takes the snapshots that it diffs.
+What the server gives is that the design stays loaded between questions,
+not a faster compile.
+
+True incremental compilation needs a parse cache that keeps the source
+view. Surelog does not have one: see the limits below.
+
 ## Support matrix
 
 Every tool works on SystemVerilog, VHDL and mixed designs, across the
 boundary in both directions. The tests (`src/mcp/tests`, run by `ctest` as
-`mcp/session`) check every tool on six designs:
+`mcp/session`) check every tool on six designs. The edit tests apply the
+representative edit (reconnect `u_fast.d` from `data` to `backup`) in SV,
+VHDL and both mixed directions. They check that only that binding changes,
+and that every other file is byte-identical. They also change the relayed
+value of both nested relays.
 
 | fixture | design |
 |---|---|
@@ -349,14 +493,22 @@ boundary in both directions. The tests (`src/mcp/tests`, run by `ctest` as
 | `declaration` | yes | yes | yes | |
 | `references` / `drivers` / `loads` | yes | yes | yes | one scope at a time; hierarchical references from other scopes are not searched; a task argument makes the result incomplete |
 | `source`, `object_at` | yes | yes | yes | |
+| `preview_edit`, `apply_edit` | yes | yes | yes | impact needs a compiled revision: a file with edits not yet recompiled gets only a note |
+| `recompile` | yes | yes | yes | a full recompile (see above) |
 
 Known limits:
 
-- **One design at a time.** `load_design` replaces it.
+- **One design at a time.** `load_design` replaces it, and drops edits
+  that are only in memory.
+- **No incremental compilation.** `-sourceview` implies `-nocache`, so a
+  `recompile` parses and elaborates everything again.
 - **Spans need the source view.** A construct Surelog does not link has no
   span; see the known gaps in [source_view.md](source_view.md). A port's
   formal in a VHDL port map has no link of its own: the connection's span
   comes from the instance's association nodes.
+- **Undeclared VHDL names.** Surelog does not diagnose a VHDL reference to
+  an undeclared name (#4633). `diagnostics` cannot report it, and the name
+  can then look like a signal.
 - **Text-shared instances.** A generate loop's instances share one text;
   `instance` says so (`text_shared_with`).
 

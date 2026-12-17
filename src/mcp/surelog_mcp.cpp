@@ -178,6 +178,11 @@ std::vector<Tool> tools() {
               {"enum", {"error", "warning", "note", "all"}},
               {"description", "minimum severity (default warning)"}}},
             {"limit", num("maximum entries (default 50)")},
+            {"source_view_internal",
+             {{"type", "boolean"},
+              {"description",
+               "also list the source view's own internal errors (not the "
+               "design's)"}}},
             {"revision", kRevision}}),
        [](DesignSession& s, const json& a) { return s.diagnostics(a); }});
   t.push_back(
@@ -186,6 +191,57 @@ std::vector<Tool> tools() {
        "hash.",
        obj({{"revision", kRevision}}),
        [](DesignSession& s, const json& a) { return s.files(a); }});
+  const json editItem = {
+      {"type", "object"},
+      {"properties",
+       {{"file", str("file name or path (a design file)")},
+        {"start", num("first byte to replace")},
+        {"end", num("byte after the last one replaced ([start, end))")},
+        {"line", num("instead of start: 1-based line")},
+        {"col", num("1-based column (bytes)")},
+        {"end_line", num("instead of end: line")},
+        {"end_col", num("instead of end: column (exclusive)")},
+        {"text", str("the replacement")},
+        {"expected_hash",
+         str("the file's content_hash (from source / files / an earlier "
+             "apply_edit): a stale file is refused")}}},
+      {"required", {"file", "text", "expected_hash"}}};
+  const json edits = {{"type", "array"},
+                      {"items", editItem},
+                      {"description", "byte-range replacements"}};
+  t.push_back(
+      {"preview_edit",
+       "Check a set of edits without applying them: conflicts (stale hash, "
+       "overlap, range), a unified diff per file, and each edit's impact: "
+       "the constructs around it, the definition and every instance of it, "
+       "the instances an instantiation text writes (generate siblings), "
+       "preprocessor regions, includers and dependent units.",
+       obj({{"edits", edits}, {"revision", kRevision}}, {"edits"}),
+       [](DesignSession& s, const json& a) { return s.previewEdit(a); }});
+  t.push_back(
+      {"apply_edit",
+       "Apply a set of edits atomically (all or none; a stale hash or "
+       "overlapping ranges reject the whole set). Edits are held in memory "
+       "and compiled by recompile; write: true also writes the files.",
+       obj({{"edits", edits},
+            {"write",
+             {{"type", "boolean"},
+              {"description", "also write the edited files"}}},
+            {"revision", kRevision}},
+           {"edits"}),
+       [](DesignSession& s, const json& a) { return s.applyEdit(a); }});
+  t.push_back(
+      {"recompile",
+       "Compile the edited design: a new revision, its diagnostics, and "
+       "what changed against the previous one (instances added / removed, "
+       "definition, parameter, port width and binding changes), with "
+       "timings. Handles from the previous revision become stale.",
+       obj({{"measure_cold",
+             {{"type", "boolean"},
+              {"description",
+               "also time a fresh surelog process on the same sources"}}},
+            {"revision", kRevision}}),
+       [](DesignSession& s, const json& a) { return s.recompile(a); }});
   return t;
 }
 
