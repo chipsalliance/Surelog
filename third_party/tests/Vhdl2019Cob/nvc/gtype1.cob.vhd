@@ -8,8 +8,9 @@
 -- through a conditional return, and a recursion through the generic "&").
 -- Instantiated for two array types; the element value comes from an `in`
 -- port, and each check_<n> port is TRUE for every input.
--- EXPECTED TO FAIL: check_1 to check_3 are not proven: A'index'low and
--- A'index'high of the generic array type are not folded (Surelog #4676).
+-- EXPECTED TO FAIL: check_1 to check_3 are not proven on read_uhdm's
+-- netlist: the function-local arrays sized and initialised from the
+-- function's parameters read unknown signals (uhdm2rtlil #2226).
 package test_pkg is
   generic (
     type A is array (type is range <>) of type is private ;
