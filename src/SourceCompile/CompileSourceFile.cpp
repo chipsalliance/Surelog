@@ -276,7 +276,7 @@ bool CompileSourceFile::postPreprocess_() {
         m_commandLineParser->fileunit(), m_fileId, libraryName, m_symbolTable);
   }
 
-  if (m_commandLineParser->lowMem() || m_commandLineParser->link()) {
+  if (m_commandLineParser->lowMem() || restoredFromStep()) {
     return true;
   }
 
@@ -297,6 +297,12 @@ bool CompileSourceFile::postPreprocess_() {
     }
   }
   return true;
+}
+
+bool CompileSourceFile::restoredFromStep() const {
+  return m_commandLineParser->link() &&
+         !(m_compiler != nullptr &&
+           m_fileId == m_compiler->getVhdlSvBindFileId());
 }
 
 void CompileSourceFile::registerAntlrPpHandlerForId(
