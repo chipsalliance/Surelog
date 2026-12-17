@@ -1,5 +1,7 @@
 -cd sv_gen_vhdl_instances -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm add_k.vhd top.sv -l sv_gen_vhdl_instances.log
 -cd sv_top_vhdl_case_generate -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sel_ent.vhd top.sv -l sv_top_vhdl_case_generate.log
+-cd sv_top_vhdl_clocked -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm acc.vhd top.sv -l sv_top_vhdl_clocked.log
+-cd sv_top_vhdl_function_width -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm enc_pkg.vhd top.sv -l sv_top_vhdl_function_width.log
 -cd sv_top_vhdl_generic_type -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sel_ent.vhd top.sv -l sv_top_vhdl_generic_type.log
 -cd sv_top_vhdl_generics -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gen_ent.vhd top.sv -l sv_top_vhdl_generics.log
 -cd sv_top_vhdl_lib_map -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map lib.map wrap.vhd top.sv -l sv_top_vhdl_lib_map.log
@@ -18,10 +20,13 @@
 -cd vhdl_gen_sv_instances -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sv_mods.sv top.vhd -l vhdl_gen_sv_instances.log
 -cd vhdl_library_sv_top -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm --work=alu_lib alu.vhd --work=work wrap.vhd top.sv -l vhdl_library_sv_top.log
 -cd vhdl_top_sv_array_port -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm arr_pkg.vhd sv_sum.sv top.vhd -l vhdl_top_sv_array_port.log
+-cd vhdl_top_sv_ascending_vector -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sv_swap.sv top.vhd -l vhdl_top_sv_ascending_vector.log
 -cd vhdl_top_sv_clog2_param -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sv_enc.sv top.vhd -l vhdl_top_sv_clog2_param.log
+-cd vhdl_top_sv_component_config -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sv_arith.sv top.vhd -l vhdl_top_sv_component_config.log
 -cd vhdl_top_sv_desc_array -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm lane_pkg.vhd sv_swap.sv top.vhd -l vhdl_top_sv_desc_array.log
 -cd vhdl_top_sv_paramod_reuse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sv_shift.sv top.vhd -l vhdl_top_sv_paramod_reuse.log
 -cd vhdl_top_sv_params -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sv_gen.sv top.vhd -l vhdl_top_sv_params.log
+-cd vhdl_top_sv_real_param -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sv_scale.sv top.vhd -l vhdl_top_sv_real_param.log
 -cd vhdl_top_sv_signed_ports -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sv_sat.sv top.vhd -l vhdl_top_sv_signed_ports.log
 -cd vhdl_top_sv_struct_port -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sv_side.sv top.vhd -l vhdl_top_sv_struct_port.log
 -cd vhdl_top_sv_typed_ports -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sv_calc.sv top.vhd -l vhdl_top_sv_typed_ports.log
