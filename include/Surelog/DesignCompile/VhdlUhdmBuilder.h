@@ -114,7 +114,7 @@ class VhdlUhdmBuilder final {
       const std::vector<std::string>& requestedTops,
       const SvMirror* mirror = nullptr, std::string* mirrorSource = nullptr,
       const std::filesystem::path& precompiledDir = {},
-      bool garbageCollected = false);
+      bool garbageCollected = false, std::vector<std::string>* tops = nullptr);
 
   // The SystemVerilog source of kSvBindModule; `instances` receives, for
   // each request key, the names of the instances standing for it.

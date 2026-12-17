@@ -80,6 +80,9 @@ class Compiler {
   const std::multimap<std::string, std::string>& getVhdlSvInstances() const {
     return m_vhdlSvInstances;
   }
+  // The VHDL tops the VHDL elaboration chose (`lib@entity`), for the
+  // elaboration report: the SystemVerilog elaborator never sees them.
+  const std::vector<std::string>& getVhdlTops() const { return m_vhdlTops; }
   // That generated source, BadPathId when there is none.
   PathId getVhdlSvBindFileId() const { return m_vhdlSvBindFileId; }
   // The source view (-sourceview), else nullptr.
@@ -186,6 +189,7 @@ class Compiler {
   // The SystemVerilog mirror of the VHDL packages SystemVerilog imports
   // (VhdlUhdmBuilder::SvMirror), at the head of the generated source.
   std::string m_vhdlForcedMirror;
+  std::vector<std::string> m_vhdlTops;
   std::vector<VhdlUhdmBuilder::SvRequest> m_vhdlAskedSvRequests;
   bool m_vhdlAskedSvRequestsSet = false;
   void addSourceFile_(PathId sourceFileId, CompilationUnit*& comp_unit);

@@ -400,6 +400,10 @@ struct VScope {
     // architecture of the entity it binds (`for u : c use entity work.e(a);
     // for a ... end for; end for;`).
     const VConfig* config = nullptr;
+    // The context clause of the configuration declaration the binding is
+    // in: its actuals name what that clause makes visible (a literal of an
+    // enumeration type of a package the declaration uses).
+    VhdlParser::Context_clauseContext* context = nullptr;
   };
   std::vector<Binding> bindings;
   std::vector<PackageInfo*> used;  // use <pkg>.all
@@ -1174,6 +1178,9 @@ class VhdlUhdmBuilder::Impl {
   };
   std::map<std::string, UnconstrainedPort> m_unconstrainedPorts;
   std::vector<SvRequest> m_requests;
+  std::vector<std::string> m_topNames;
+  // The context clause of the configuration declaration being registered.
+  VP::Context_clauseContext* m_configContext = nullptr;
   // Calls of a subprogram declared but whose body comes later in the
   // region: by the declaration (its formal list, one per declaration), bound
   // when the body completes it.
@@ -4011,6 +4018,30 @@ class VhdlUhdmBuilder::Impl {
     if (synopsysSigned(symbol, sc)) {
       a = asSigned(a, c);
       if (b) b = asSigned(b, c);
+    }
+    // On BOOLEAN operands the logical operators are the logical operations
+    // (LRM 9.2.2): a bitwise one folds to a 64-bit value, whose `not` is
+    // non-zero -- `not (g = 4 and g = 4)` read true.
+    if (exprFamily(a) == "boolean" && (!b || exprFamily(b) == "boolean")) {
+      switch (type) {
+        case vpiBitNegOp:
+          if (!b) return unOp(vpiNotOp, a, c);
+          break;
+        case vpiBitAndOp:
+          return binOp(vpiLogAndOp, a, b, c);
+        case vpiBitOrOp:
+          return binOp(vpiLogOrOp, a, b, c);
+        case vpiBitNandOp:
+          return unOp(vpiNotOp, binOp(vpiLogAndOp, a, b, c), c);
+        case vpiBitNorOp:
+          return unOp(vpiNotOp, binOp(vpiLogOrOp, a, b, c), c);
+        case vpiBitXorOp:
+          return binOp(vpiNeqOp, a, b, c);
+        case vpiBitXnorOp:
+          return binOp(vpiEqOp, a, b, c);
+        default:
+          break;
+      }
     }
     return b ? binOp(type, a, b, c) : unOp(type, a, c);
   }
@@ -11711,7 +11742,32 @@ class VhdlUhdmBuilder::Impl {
       ensurePackage(*pkg);
       if (std::find(sc.used.begin(), sc.used.end(), pkg) == sc.used.end())
         sc.used.push_back(pkg);
+      recordUse(sn, parts, *pkg);
     }
+  }
+
+  // The use clause in the model (docs/vhdl.md, #4592): an import_typespec
+  // named `lib.pkg` on the unit that has the clause, whose item is `all` or
+  // the name made visible; none for `use lib.pkg;`, which names the package
+  // alone.
+  void recordUse(VP::Selected_nameContext* sn,
+                 const std::vector<std::string>& parts,
+                 const PackageInfo& pkg) {
+    scope* unit = dynamic_cast<scope*>(m_unitObj);
+    if (unit == nullptr) return;
+    import_typespec* it = loc(s.MakeImport_typespec(), sn);
+    it->VpiName(StrCat(pkg.library, ".", pkg.name));
+    // The suffix after the package's own name, if there is one.
+    size_t k = 0;
+    while (k < parts.size() && parts[k] != pkg.name) k++;
+    if (k + 1 < parts.size()) {
+      const std::string& item = parts[k + 1];
+      constant* c = makeConst(StrCat("STRING:", item), (int32_t)item.size() * 8,
+                              vpiStringConst, item, sn->suffix().back());
+      c->VpiParent(it);
+      it->Item(c);
+    }
+    addToScope(s, unit, it);
   }
 
   // file f : text [[open kind] is "name"];  a handle, opened by $fopen.
@@ -12720,6 +12776,40 @@ class VhdlUhdmBuilder::Impl {
     assignment* a = assign(buildTarget(t, sc), rhs, false, c);
     if (dm && lower(dm->getStart()->getText()) == "transport")
       a->VhpiIsTransportP(true);
+    // `reject t inertial` (#4590).
+    if (dm && dm->KW_REJECT() && dm->expression()) {
+      expr* r = buildExpr(dm->expression(), sc);
+      r->VpiParent(a);
+      a->Reject_time(r);
+    }
+    // The waveform itself whenever it is more than its first value: a delay
+    // or several elements (docs/vhdl.md), never silently dropped (#4590).
+    // vpiRhs stays the first element's value, which is what synthesis reads.
+    bool timed = w->waveform_element().size() > 1;
+    for (VP::Waveform_elementContext* el : w->waveform_element())
+      if (el->KW_AFTER()) timed = true;
+    if (timed) {
+      VectorOfwaveform_elem* elems = s.MakeWaveform_elemVec();
+      for (VP::Waveform_elementContext* el : w->waveform_element()) {
+        waveform_elem* we = loc(s.MakeWaveform_elem(), el);
+        we->VpiParent(a);
+        const size_t nv = el->KW_NULL() ? 0 : 1;
+        if (nv && !el->expression().empty()) {
+          expr* v = el == w->waveform_element(0)
+                        ? rhs
+                        : buildExpr(el->expression(0), sc);
+          if (v != rhs) v->VpiParent(we);
+          we->Value(v);
+        }
+        if (el->KW_AFTER() && el->expression().size() > nv) {
+          expr* d = buildExpr(el->expression(nv), sc);
+          d->VpiParent(we);
+          we->Time(d);
+        }
+        elems->push_back(we);
+      }
+      a->Waveform_elems(elems);
+    }
     return a;
   }
 
@@ -13118,6 +13208,8 @@ class VhdlUhdmBuilder::Impl {
     VP::Iteration_schemeContext* is = lp->iteration_scheme();
     if (is == nullptr) {
       forever_stmt* f = loc(s.MakeForever_stmt(), lp);
+      // The loop's label, which `next l` / `exit l` name (#2151).
+      if (!label.empty()) f->VpiName(label);
       any* body = buildSeq(lp->sequence_of_statements(), sc);
       body->VpiParent(f);
       f->VpiStmt(body);
@@ -13125,6 +13217,7 @@ class VhdlUhdmBuilder::Impl {
     }
     if (is->condition()) {
       while_stmt* w = loc(s.MakeWhile_stmt(), lp);
+      if (!label.empty()) w->VpiName(label);
       expr* c = buildExpr(is->condition()->expression(), sc);
       c->VpiParent(w);
       w->VpiCondition(c);
@@ -13135,7 +13228,11 @@ class VhdlUhdmBuilder::Impl {
     }
     VP::Parameter_specificationContext* ps = is->parameter_specification();
     const std::string var = idOf(ps->identifier());
-    if (any* l = buildAttributeRangeLoop(ps, lp, sc)) return l;
+    if (any* l = buildAttributeRangeLoop(ps, lp, sc)) {
+      if (!label.empty())
+        if (for_stmt* f = any_cast<for_stmt*>(l)) f->VpiName(label);
+      return l;
+    }
     std::vector<range*> rs;
     if (!buildDiscreteRange(ps->discrete_range(), sc, rs) || rs.empty())
       return nullptr;
@@ -13195,7 +13292,7 @@ class VhdlUhdmBuilder::Impl {
     any* body = buildSeq(lp->sequence_of_statements(), ls);
     body->VpiParent(f);
     f->VpiStmt(body);
-    (void)label;
+    if (!label.empty()) f->VpiName(label);
     return f;
   }
 
@@ -16086,7 +16183,8 @@ class VhdlUhdmBuilder::Impl {
     const std::string fullName = sc.fullName + "." + label;
     moveSvModule(sv, pos, label, fullName);
     sv->VhpiCompInstKindP(viaComponent ? vhpiComp : vhpiDirect);
-    if (viaComponent) sv->VhpiCompNameP(unitName);
+    // The component's own name: a binding may name another module (#4591).
+    if (viaComponent) sv->VhpiCompNameP(idOf(comp->identifier(0)));
 
     // Ports: by the component's names, else by the module's port order.
     std::vector<std::string> formals = f.ports;
@@ -17065,6 +17163,13 @@ class VhdlUhdmBuilder::Impl {
     std::multimap<std::string, std::string> genericOf, portOf;
     // Entity generics and ports the binding sets to a value of its own.
     std::map<std::string, GenericActual> boundValue;
+    // Where the binding's actuals are read: the instance's region, and what
+    // the context clause of the configuration declaration binding it makes
+    // visible.
+    VScope bindScope;
+    bindScope.parent = &sc;
+    bindScope.fullName = sc.fullName;
+    if (binding && binding->context) applyContext(binding->context, bindScope);
     std::vector<std::pair<std::string, VP::Association_elementContext*>>
         boundPort;
     // Entity generics the binding sets to an expression over the
@@ -17126,7 +17231,8 @@ class VhdlUhdmBuilder::Impl {
             // A value that names no local: the entity's generic, or port, is
             // that.
             if (isGeneric)
-              boundValue[formal] = genericActual(GenericKind::Constant, ae, sc);
+              boundValue[formal] =
+                  genericActual(GenericKind::Constant, ae, bindScope);
             else
               boundPort.emplace_back(formal, ae);
           } else if (isGeneric && !formal.empty() && ad && ad->expression() &&
@@ -17309,7 +17415,7 @@ class VhdlUhdmBuilder::Impl {
       // The component's generics, as constants of the value the instance
       // gives each, or of its default.
       VScope csc;
-      csc.parent = &sc;
+      csc.parent = &bindScope;
       csc.fullName = sc.fullName + "." + label;
       if (VP::Interface_listContext* gl =
               comp ? genericList(comp->generic_clause()) : nullptr)
@@ -17786,7 +17892,9 @@ class VhdlUhdmBuilder::Impl {
       m_instDepth--;
       loc(child, ci);
       child->VhpiCompInstKindP(iu->KW_ENTITY() ? vhpiDirect : vhpiComp);
-      if (!iu->KW_ENTITY()) child->VhpiCompNameP(unitName);
+      // The COMPONENT's name, not the entity a configuration bound it to
+      // (#4591): unitName was replaced by the binding above.
+      if (!iu->KW_ENTITY()) child->VhpiCompNameP(unitNameAsWritten);
       std::set<std::string> usedPieces;
       if (child->Ports()) {
         for (port* p : *child->Ports()) {
@@ -20270,6 +20378,7 @@ class VhdlUhdmBuilder::Impl {
       if (cc->binding_indication() == nullptr && nested == nullptr) continue;
       VScope::Binding b;
       b.fromConfig = true;
+      b.context = m_configContext;
       b.file = m_file;
       b.fileId = m_fileId;
       b.bi = cc->binding_indication();
@@ -20304,7 +20413,9 @@ class VhdlUhdmBuilder::Impl {
   // architecture -- and, through the block configurations nested in its
   // component configurations, those of the architectures bound there.
   void registerConfiguration(VP::Configuration_declarationContext* cd,
-                             const std::string& library) {
+                             const std::string& library,
+                             VP::Context_clauseContext* context) {
+    m_configContext = context;
     VP::Block_configurationContext* bc = cd->block_configuration();
     VConfig ci;
     ci.entity = typeMarkName(cd->name());
@@ -20896,7 +21007,7 @@ class VhdlUhdmBuilder::Impl {
                          pu->configuration_declaration()) {
             m_file = file;
             m_fileId = f->getFileId();
-            registerConfiguration(cd, library);
+            registerConfiguration(cd, library, cc);
           } else if (VP::Context_declarationContext* cx =
                          pu->context_declaration()) {
             m_contexts[packageKey(library, idOf(cx->identifier(0)))] =
@@ -21115,6 +21226,7 @@ class VhdlUhdmBuilder::Impl {
       m->VpiTopModule(true);
       m->VpiParent(d);
       d->TopModules()->push_back(m);
+      m_topNames.push_back(key);
     }
     // kSvBindModule only carried the instances VHDL took.
     if (m_svBind) {
@@ -21151,6 +21263,9 @@ class VhdlUhdmBuilder::Impl {
   }
 
   const std::vector<SvRequest>& askedSvRequests() const { return m_requests; }
+
+  // The VHDL tops the last build elaborated (`lib@entity`).
+  const std::vector<std::string>& topNames() const { return m_topNames; }
 
   void setSvBinds(std::vector<SvBind> binds) {
     m_svBinds = std::move(binds);
@@ -21204,7 +21319,7 @@ std::vector<VhdlUhdmBuilder::SvRequest> VhdlUhdmBuilder::probe(
     const std::vector<VhdlParseFile*>& files,
     const std::vector<std::string>& requestedTops, const SvMirror* mirror,
     std::string* mirrorSource, const std::filesystem::path& precompiledDir,
-    bool garbageCollected) {
+    bool garbageCollected, std::vector<std::string>* tops) {
   // A model and reports of its own, both discarded.
   Serializer scratch;
   SymbolTable symbols;
@@ -21214,6 +21329,7 @@ std::vector<VhdlUhdmBuilder::SvRequest> VhdlUhdmBuilder::probe(
   design* d = scratch.MakeDesign();
   std::vector<SvRequest> requests = impl.probe(d, files, requestedTops);
   if (mirror && mirrorSource) *mirrorSource = impl.svMirrorSource(d, *mirror);
+  if (tops) *tops = impl.topNames();
   return requests;
 }
 

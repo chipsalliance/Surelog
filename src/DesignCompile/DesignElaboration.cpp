@@ -2223,6 +2223,14 @@ void DesignElaboration::reportElaboration_() {
 
   SymbolTable* symtable = m_compileDesign->getCompiler()->getSymbolTable();
 
+  // The VHDL tops: the VHDL elaboration builds them, never this one (#4589).
+  for (const std::string& top : compiler->getVhdlTops()) {
+    Location loc(symtable->registerSymbol(top));
+    Error err(ErrorDefinition::ELAB_TOP_LEVEL_MODULE, loc);
+    compiler->getErrorContainer()->addError(err);
+    nbTopLevelModules++;
+  }
+
   Location loc1(symtable->registerSymbol(std::to_string(nbTopLevelModules)));
   Error err1(ErrorDefinition::ELAB_NB_TOP_LEVEL_MODULES, loc1);
   m_compileDesign->getCompiler()->getErrorContainer()->addError(err1);
