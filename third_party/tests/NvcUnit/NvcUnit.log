@@ -2690,8 +2690,8 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm conca
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm cond1.vhd -l cond1.vhd.log
-[WRN:PA0216] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/cond1.vhd:10:4: `warning directive: this is a warning.
-[ERR:PA0217] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/cond1.vhd:17:4: `error directive: Should not be here.
+[WRN:PA0216] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/cond1.vhd:10:5: `warning directive: this is a warning.
+[ERR:PA0217] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/cond1.vhd:17:5: `error directive: Should not be here.
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/cond1.vhd:38:1: Syntax error: unexpected end of file.
 [  FATAL] : 0
 [ SYNTAX] : 1
@@ -3097,9 +3097,8 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1607.vhd -l issue1607.vhd.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1607.vhd:15:41: Syntax error: unexpected 'when'.
 [  FATAL] : 0
-[ SYNTAX] : 1
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -3266,7 +3265,7 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue604.vhd -l issue604.vhd.log
-[ERR:PA0217] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue604.vhd:15:4: `error directive: Should not reach here.
+[ERR:PA0217] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue604.vhd:15:5: `error directive: Should not reach here.
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 1
@@ -3493,12 +3492,8 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm lcs2016_i03.vhd -l lcs2016_i03.vhd.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/lcs2016_i03.vhd:20:33: Syntax error: unexpected '=>'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/lcs2016_i03.vhd:27:39: Syntax error: unexpected '=>'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/lcs2016_i03.vhd:33:43: Syntax error: unexpected '=>'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/lcs2016_i03.vhd:39:42: Syntax error: unexpected '=>'.
 [  FATAL] : 0
-[ SYNTAX] : 4
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -3676,9 +3671,8 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm slow1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm alias6.vhd issue1607.vhd spec.vhd -l spec.vhd.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1607.vhd:15:41: Syntax error: unexpected 'when'.
 [  FATAL] : 0
-[ SYNTAX] : 1
+[ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 0
 [   NOTE] : 0
@@ -5007,11 +5001,10 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm lcs2016
 [WARNING] : 1
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm lcs2016_49.vhd -l lcs2016_49.vhd.log
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_49.vhd:17:44: Syntax error: unexpected 'parameter'.
-[SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_49.vhd:19:37: Syntax error: unexpected 'parameter'.
+[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_49.vhd:22:27: Unsupported data type "func1".
 [  FATAL] : 0
-[ SYNTAX] : 2
-[  ERROR] : 0
+[ SYNTAX] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm lcs2016_59.vhd -l lcs2016_59.vhd.log
@@ -5822,7 +5815,7 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm table.
 [   NOTE] : 0
 Processed 910 tests.
 [  FATAL] : 0
-[ SYNTAX] : 138
-[  ERROR] : 125
+[ SYNTAX] : 130
+[  ERROR] : 126
 [WARNING] : 97
 [   NOTE] : 0
