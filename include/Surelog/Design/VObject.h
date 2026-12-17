@@ -42,21 +42,21 @@ class SymbolTable;
 class VObject final {
  public:
   VObject(SymbolId name, PathId fileId, VObjectType type, uint32_t line,
-          uint16_t column, uint32_t endLine, uint16_t endColumn,
+          uint32_t column, uint32_t endLine, uint32_t endColumn,
           NodeId parent = InvalidNodeId)
       : VObject(name, fileId, type, line, column, endLine, endColumn, parent,
                 InvalidNodeId /* definition */, InvalidNodeId /* child */,
                 InvalidNodeId /* sibling */) {}
 
   VObject(SymbolId name, PathId fileId, VObjectType type, uint32_t line,
-          uint16_t column, uint32_t endLine, uint16_t endColumn, NodeId parent,
+          uint32_t column, uint32_t endLine, uint32_t endColumn, NodeId parent,
           NodeId definition, NodeId child, NodeId sibling)
       : m_name(name),
+        m_line(line),
         m_fileId(fileId),
         m_type(type),
         m_column(column),
         m_endColumn(endColumn),
-        m_line(line),
         m_endLine(endLine),
         m_parent(parent),
         m_definition(definition),
@@ -69,11 +69,13 @@ class VObject final {
                     PathId definitionFile, PathId printedFile) const;
 
   SymbolId m_name;
+  // m_line fills the padding before m_fileId, which keeps the object at its
+  // size now that the columns are 32 bits.
+  uint32_t m_line = 0;
   PathId m_fileId;
   VObjectType m_type;
-  uint16_t m_column = 0;
-  uint16_t m_endColumn = 0;
-  uint32_t m_line = 0;
+  uint32_t m_column = 0;
+  uint32_t m_endColumn = 0;
   uint32_t m_endLine = 0;
   NodeId m_parent;
   NodeId m_definition;

@@ -721,8 +721,8 @@ void PreprocessFile::append(std::string_view s) {
 }
 
 void PreprocessFile::recordMacro(std::string_view name, uint32_t startLine,
-                                 uint16_t startColumn, uint32_t endLine,
-                                 uint16_t endColumn, std::string_view arguments,
+                                 uint32_t startColumn, uint32_t endLine,
+                                 uint32_t endColumn, std::string_view arguments,
                                  const std::vector<std::string>& tokens) {
   // *** Argument processing
   std::string arguments_short(arguments);
@@ -783,8 +783,8 @@ std::string PreprocessFile::reportIncludeInfo() const {
 }
 
 void PreprocessFile::recordMacro(std::string_view name, PathId fileId,
-                                 uint32_t startLine, uint16_t startColumn,
-                                 uint32_t endLine, uint16_t endColumn,
+                                 uint32_t startLine, uint32_t startColumn,
+                                 uint32_t endLine, uint32_t endColumn,
                                  const std::vector<std::string>& arguments,
                                  const std::vector<std::string>& tokens) {
   MacroInfo* macroInfo = new MacroInfo(
@@ -799,7 +799,7 @@ void PreprocessFile::recordMacro(std::string_view name, PathId fileId,
 }
 
 void PreprocessFile::checkMacroArguments_(
-    std::string_view name, uint32_t line, uint16_t column,
+    std::string_view name, uint32_t line, uint32_t column,
     const std::vector<std::string>& arguments,
     const std::vector<std::string>& tokens) {
   std::set<std::string_view, std::less<>> argSet;

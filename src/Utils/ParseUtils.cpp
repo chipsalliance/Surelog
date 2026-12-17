@@ -34,14 +34,14 @@ namespace SURELOG {
 
 ParseUtils::LineColumn ParseUtils::getLineColumn(antlr4::Token* token) {
   const uint32_t lineNb = static_cast<uint32_t>(token->getLine());
-  const uint16_t columnNb =
-      static_cast<uint16_t>(token->getCharPositionInLine() + 1);
+  const uint32_t columnNb =
+      static_cast<uint32_t>(token->getCharPositionInLine() + 1);
   return std::make_pair(lineNb, columnNb);
 }
 
 ParseUtils::LineColumn ParseUtils::getEndLineColumn(antlr4::Token* token) {
   const uint32_t lineNb = static_cast<uint32_t>(token->getLine());
-  const uint16_t columnNb = static_cast<uint16_t>(
+  const uint32_t columnNb = static_cast<uint32_t>(
       token->getCharPositionInLine() + token->getStopIndex() -
       token->getStartIndex() + 1 + 1);
   return std::make_pair(lineNb, columnNb);

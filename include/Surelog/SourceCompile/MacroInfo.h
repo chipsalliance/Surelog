@@ -37,8 +37,8 @@ namespace SURELOG {
 class MacroInfo {
  public:
   MacroInfo(std::string_view name, int32_t type, PathId fileId,
-            uint32_t startLine, uint16_t startColumn, uint32_t endLine,
-            uint16_t endColumn, const std::vector<std::string>& arguments,
+            uint32_t startLine, uint32_t startColumn, uint32_t endLine,
+            uint32_t endColumn, const std::vector<std::string>& arguments,
             const std::vector<std::string>& tokens);
   enum Type {
     NO_ARGS,
@@ -49,9 +49,9 @@ class MacroInfo {
   const int32_t m_type;
   const PathId m_fileId;
   const uint32_t m_startLine;
-  const uint16_t m_startColumn;
+  const uint32_t m_startColumn;
   const uint32_t m_endLine;
-  const uint16_t m_endColumn;
+  const uint32_t m_endColumn;
   const std::vector<std::string> m_arguments;
   const std::vector<std::string> m_tokens;
 };

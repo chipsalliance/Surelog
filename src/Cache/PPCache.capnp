@@ -49,6 +49,7 @@ struct IncludeFileInfo {
   indexOpening        @9  :Int32;
   indexClosing        @10 :Int32;
   contentHash         @11 :UInt64;  # precompiled caches only, 0 = unknown
+  directiveColumn     @12 :UInt32;  # INCLUDE PUSH: column of the `include
 }
 
 struct LineTranslationInfo {

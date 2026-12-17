@@ -1210,7 +1210,7 @@ class VhdlUhdmBuilder::Impl {
   };
   std::vector<std::unique_ptr<Snippet>> m_snippets;
   VP::ExpressionContext* parseExpression(const std::string& text, uint32_t line,
-                                         uint16_t column) {
+                                         uint32_t column) {
     std::string padded(line > 1 ? line - 1 : 0, '\n');
     padded.append(column > 1 ? column - 1 : 0, ' ');
     padded += text;
@@ -16646,7 +16646,7 @@ class VhdlUhdmBuilder::Impl {
           FileSystem::getInstance()->toPathId(b.file, m_symbols);
       auto reportBind = [&](ErrorDefinition::ErrorType type,
                             const std::string& text, uint32_t line = 0,
-                            uint16_t column = 0) {
+                            uint32_t column = 0) {
         Location l(fileId, line ? line : b.line, line ? column : b.column,
                    m_symbols->registerSymbol(text));
         Error err(type, l);

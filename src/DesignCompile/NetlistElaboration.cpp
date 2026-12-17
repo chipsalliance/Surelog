@@ -1496,7 +1496,7 @@ bool NetlistElaboration::high_conn_(ModuleInstance* instance) {
       bool wildcard = false;
       NodeId MemNamed_port_connection = Named_port_connection;
       uint32_t wildcardLineNumber = 0;
-      uint16_t wildcardColumnNumber = 0;
+      uint32_t wildcardColumnNumber = 0;
       while (Named_port_connection) {
         NodeId formalId = fC->Child(Named_port_connection);
         if (fC->Type(formalId) == VObjectType::paDOTSTAR) {

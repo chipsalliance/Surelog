@@ -5105,7 +5105,7 @@ bool CompileHelper::errorOnNegativeConstant(DesignComponent *component,
                                             CompileDesign *compileDesign,
                                             ValuedComponentI *instance,
                                             PathId fileId, uint32_t lineNo,
-                                            uint16_t columnNo) {
+                                            uint32_t columnNo) {
   FileSystem *const fileSystem = FileSystem::getInstance();
   if (val[4] == '-') {
     std::string instanceName;

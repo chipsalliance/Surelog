@@ -52,16 +52,16 @@ SymbolId SV3_1aPpTreeListenerHelper::registerSymbol(std::string_view symbol) {
   return m_pp->getCompileSourceFile()->getSymbolTable()->registerSymbol(symbol);
 }
 
-std::tuple<PathId, uint32_t, uint16_t, uint32_t, uint16_t>
+std::tuple<PathId, uint32_t, uint32_t, uint32_t, uint32_t>
 SV3_1aPpTreeListenerHelper::getFileLine(antlr4::ParserRuleContext* ctx,
                                         antlr4::Token* token) const {
   ParseUtils::LineColumn lineCol = ParseUtils::getLineColumn(m_tokens, ctx);
   ParseUtils::LineColumn endLineCol =
       ParseUtils::getEndLineColumn(m_tokens, ctx);
   uint32_t line = m_pp->getLineNb(lineCol.first);
-  uint16_t column = lineCol.second;
+  uint32_t column = lineCol.second;
   uint32_t endLine = m_pp->getLineNb(endLineCol.first);
-  uint16_t endColumn = endLineCol.second;
+  uint32_t endColumn = endLineCol.second;
   PathId fileId = m_pp->getFileId(lineCol.first);
   return std::make_tuple(fileId, line, column, endLine, endColumn);
 }

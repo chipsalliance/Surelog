@@ -185,6 +185,11 @@ void Cache::cacheVObjects(
     targetVObject.setField2(field2);
     targetVObject.setField3(field3);
     targetVObject.setField4(field4);
+    // A column past 4095 does not fit its 12 bits (long generated lines).
+    if ((object.m_column > 0xFFF) || (object.m_endColumn > 0xFFF)) {
+      targetVObject.setColumns(((uint64_t)object.m_endColumn << 32) |
+                               (uint64_t)object.m_column);
+    }
   }
 }
 
@@ -255,7 +260,7 @@ void Cache::restoreVObjects(
     // clang-format off
     RawSymbolId name =      (field1 & 0x0000000000FFFFFF);
     uint16_t type =         (field1 & 0x0000000FFF000000) >> (24);
-    uint16_t column =       (field1 & 0x0000FFF000000000) >> (24 + 12);
+    uint32_t column =       (field1 & 0x0000FFF000000000) >> (24 + 12);
     RawNodeId parent =      (field1 & 0xFFFF000000000000) >> (24 + 12 + 12);
     parent |=               (field2 & 0x0000000000000FFF) << (16);
     RawNodeId definition =  (field2 & 0x000000FFFFFFF000) >> (12);
@@ -266,8 +271,12 @@ void Cache::restoreVObjects(
     uint32_t line =         (field3 & 0xFF00000000000000) >> (4 + 28 + 24);
     line |=                 (field4 & 0x000000000000FFFF) << (8);
     uint32_t endLine =      (field4 & 0x000000FFFFFF0000) >> (16);
-    uint16_t endColumn =    (field4 & 0x000FFF0000000000) >> (16 + 24);
+    uint32_t endColumn =    (field4 & 0x000FFF0000000000) >> (16 + 24);
     // clang-format on
+    if (const uint64_t columns = sourceVObject.getColumns()) {
+      column = (uint32_t)(columns & 0xFFFFFFFF);
+      endColumn = (uint32_t)(columns >> 32);
+    }
 
     targetVObjects.emplace_back(
         targetSymbols.copyFrom(SymbolId(name, UnknownRawPath), &sourceSymbols),

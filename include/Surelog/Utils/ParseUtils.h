@@ -35,7 +35,7 @@
 
 namespace SURELOG::ParseUtils {
 using ParseTree = antlr4::tree::ParseTree;
-using LineColumn = std::pair<uint32_t, uint16_t>;
+using LineColumn = std::pair<uint32_t, uint32_t>;
 
 LineColumn getLineColumn(antlr4::CommonTokenStream* stream,
                          antlr4::ParserRuleContext* context);

@@ -76,6 +76,9 @@ class IncludeFileInfo {
   Action m_action = Action::NONE;  // 1 or 2, push or pop
   int32_t m_indexOpening = 0;
   int32_t m_indexClosing = 0;
+  // INCLUDE PUSH: the column of the `include directive itself.  What precedes
+  // it on its line stays in front of the included file's first line.
+  uint32_t m_directiveColumn = 0;
 };
 
 }  // namespace SURELOG

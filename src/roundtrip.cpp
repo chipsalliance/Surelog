@@ -302,7 +302,7 @@ class RoundTripTracer final : public UHDM::UhdmListener {
   }
 
   void insert(const std::filesystem::path &filepath, size_t line,
-              uint16_t column, std::string_view data) {
+              uint32_t column, std::string_view data) {
     if (filepath.empty() || (line < 1) || (column < 1) || data.empty()) {
       return;
     }
@@ -3218,7 +3218,7 @@ class RoundTripTracer final : public UHDM::UhdmListener {
     const std::string name = formatName(object->VpiName());
     insert(filepath, object->VpiLineNo(), object->VpiColumnNo(), name);
 
-    if (static_cast<uint16_t>(object->VpiColumnNo() + name.length()) <
+    if (static_cast<uint32_t>(object->VpiColumnNo() + name.length()) <
         object->VpiEndColumnNo()) {
       std::string text;
       text.append("=").append(object->VpiDecompile());

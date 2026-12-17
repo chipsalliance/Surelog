@@ -227,8 +227,8 @@ PathId FileContent::GetDefinitionFile(NodeId index) const {
 }
 
 NodeId FileContent::addObject(SymbolId name, PathId fileId, VObjectType type,
-                              uint32_t line, uint16_t column, uint32_t endLine,
-                              uint16_t endColumn,
+                              uint32_t line, uint32_t column, uint32_t endLine,
+                              uint32_t endColumn,
                               NodeId parent /* = InvalidNodeId */,
                               NodeId definition /* = InvalidNodeId */,
                               NodeId child /* = InvalidNodeId */,
@@ -359,7 +359,7 @@ uint32_t FileContent::Line(NodeId index) const {
   return m_objects[index].m_line;
 }
 
-uint16_t FileContent::Column(NodeId index) const {
+uint32_t FileContent::Column(NodeId index) const {
   if (!index) return 0;
   if (index >= m_objects.size()) {
     Location loc(m_fileId);
@@ -383,7 +383,7 @@ uint32_t FileContent::EndLine(NodeId index) const {
   return m_objects[index].m_endLine;
 }
 
-uint16_t FileContent::EndColumn(NodeId index) const {
+uint32_t FileContent::EndColumn(NodeId index) const {
   if (!index) return 0;
   if (index >= m_objects.size()) {
     Location loc(m_fileId);

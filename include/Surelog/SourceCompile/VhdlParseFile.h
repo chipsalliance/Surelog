@@ -80,7 +80,7 @@ class VhdlParseFile final {
   // A `warning or `error tool directive met in text that is analyzed.
   struct DirectiveMessage {
     uint32_t line = 0;    // 1-based
-    uint16_t column = 0;  // 0-based, of the '`'
+    uint32_t column = 0;  // 0-based, of the '`'
     bool error = false;
     std::string text;  // the string literal, without its quotes
   };

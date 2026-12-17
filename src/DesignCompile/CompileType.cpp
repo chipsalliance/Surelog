@@ -1140,8 +1140,8 @@ typespec* CompileHelper::compileDatastructureTypespec(
 
 UHDM::typespec_member* CompileHelper::buildTypespecMember(
     CompileDesign* compileDesign, PathId fileId, std::string_view name,
-    std::string_view value, uint32_t line, uint16_t column, uint32_t eline,
-    uint16_t ecolumn) {
+    std::string_view value, uint32_t line, uint32_t column, uint32_t eline,
+    uint32_t ecolumn) {
   FileSystem* const fileSystem = FileSystem::getInstance();
   /*
   std::string hash = fileName + ":" + name + ":" + value + ":" +
@@ -1169,8 +1169,8 @@ UHDM::typespec_member* CompileHelper::buildTypespecMember(
 
 int_typespec* CompileHelper::buildIntTypespec(
     CompileDesign* compileDesign, PathId fileId, std::string_view name,
-    std::string_view value, uint32_t line, uint16_t column, uint32_t eline,
-    uint16_t ecolumn) {
+    std::string_view value, uint32_t line, uint32_t column, uint32_t eline,
+    uint32_t ecolumn) {
   FileSystem* const fileSystem = FileSystem::getInstance();
   /*
   std::string hash = fileName + ":" + name + ":" + value + ":" +
