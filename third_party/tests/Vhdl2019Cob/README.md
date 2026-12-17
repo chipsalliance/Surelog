@@ -1,0 +1,37 @@
+# Vhdl2019Cob
+
+Hand-written self-checking variants of the VHDL-2019 cases of
+[NvcRegress](../NvcRegress) (`nvc/`, from nvc's regression tests, GPL-3.0;
+see `nvc/COPYING`) and of [GhdlGna](../GhdlGna) / [GhdlSynth](../GhdlSynth)
+(`ghdl/`, from the GHDL testsuite, GPL-2.0; see `ghdl/COPYING.md`).
+`scripts/gen_vhdl_cob.py` writes the other `*Cob` suites; it cannot rewrite these cases.
+Most of them are testbenches around mode views, sequential blocks,
+conditional analysis or generic subprograms, with `wait for` stimulus. So
+each one is rewritten by hand, and the header of each variant names its
+upstream case and the VHDL-2019 feature it exercises.
+
+In every variant:
+
+* the top entity has the upstream case's name;
+* what the test drove is an `in` port, and what it observed is an `out` port;
+* each upstream assertion is a `check_<n> : out boolean` port that is TRUE for
+  every value of the `in` ports. Where a check generalizes an assertion
+  over the inputs, the upstream values are kept as one more check.
+
+The gate is nvc (`--std=2019`): `scripts/check_vhdl_cob_hand.py` runs each top
+for 1 ns with every check TRUE, then runs its testbench `tb/<top>_tb.vhd[l]`,
+which drives the `in` ports with several values and asserts the checks. The
+testbenches are not in `batch.txt`.
+
+A variant whose header says `EXPECTED TO FAIL` is legal and passes the nvc
+gate. Its checks are not proven on a synthesis reader's netlist
+(uhdm2rtlil's `read_uhdm`), and the header gives the reason:
+
+| variant | reason |
+|---|---|
+| `nvc/issue970` | Surelog #4622 (a call with an inline generic map); `x'index` as a subtype is #4623 |
+| `nvc/signal32` | Surelog #4624 (inferred constraint of a record element) |
+| `nvc/seqblock1` | Surelog #4625 (declaration scope in a sequential block) |
+| `nvc/issue815` | Surelog #4626 (`'value` is not evaluated) |
+| `nvc/view3`, `ghdl/issue3173`, `ghdl/issue3215` | read_uhdm: an unconstrained record element of a port |
+| `nvc/issue856` | read_uhdm: `p(i).f(j).x` through an array-view block port |
