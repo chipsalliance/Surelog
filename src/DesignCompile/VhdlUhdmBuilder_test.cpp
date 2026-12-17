@@ -9328,11 +9328,11 @@ end architecture;
     EXPECT_EQ(bs->VpiName(), "f");
     EXPECT_EQ(constValue(bs->VpiIndex()), k == 0 ? 2 : 1);
   }
-  const attribute_name* len =
-      any_cast<const attribute_name*>(m->Cont_assigns()->at(2)->Rhs());
-  ASSERT_NE(len, nullptr);
-  EXPECT_EQ(len->VpiName(), "length");
-  EXPECT_NE(any_cast<const hier_path*>(len->Prefix()), nullptr);
+  // rf'length: of the record element r.f, whose subtype is constrained, so
+  // it folds.
+  const any* len = m->Cont_assigns()->at(2)->Rhs();
+  ASSERT_NE(any_cast<const constant*>(len), nullptr);
+  EXPECT_EQ(constValue(len), 4);
 }
 
 // alias "*" is std.standard."and" [bit, bit return bit]: an operator symbol
@@ -16543,6 +16543,370 @@ end architecture;
   ASSERT_TRUE(bounds(findNamed<logic_net>(u->Nets(), "p"), l, r));
   EXPECT_EQ(l, 1);
   EXPECT_EQ(r, 5);
+}
+
+// The right-hand side of the continuous assignment to `lhs` in `m`.
+static const any* contRhs(const module_inst* m, std::string_view lhs) {
+  if (m == nullptr || m->Cont_assigns() == nullptr) return nullptr;
+  for (const cont_assign* ca : *m->Cont_assigns())
+    if (const ref_obj* l = any_cast<const ref_obj*>(ca->Lhs());
+        l && l->VpiName() == lhs)
+      return ca->Rhs();
+  return nullptr;
+}
+
+TEST(VhdlUhdmBuilder, ValueAttributeOfStaticString) {
+  // T'value(s) with a static string folds to the constant it denotes, for
+  // a scalar and a composite type (VHDL-2019) (#4626).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is
+  port (v : out bit_vector(3 downto 0); n : out integer; b : out boolean);
+end entity;
+architecture a of t is
+  subtype nib_t is bit_vector(3 downto 0);
+begin
+  v <= nib_t'value("1010");
+  n <= integer'value(" 1_2 ");
+  b <= boolean'value("TRUE");
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const constant* v = any_cast<const constant*>(contRhs(top, "v"));
+  ASSERT_NE(v, nullptr);
+  EXPECT_EQ(v->VpiValue(), "BIN:1010");
+  const any* n = contRhs(top, "n");
+  ASSERT_NE(any_cast<const constant*>(n), nullptr);
+  EXPECT_EQ(constValue(n), 12);
+  const constant* b = any_cast<const constant*>(contRhs(top, "b"));
+  ASSERT_NE(b, nullptr);
+  EXPECT_EQ(b->VpiValue(), "BIN:1");
+}
+
+TEST(VhdlUhdmBuilder, IndexAttributeOfGenericArrayFormal) {
+  // x'index as a subtype, x being a formal of a generic array type that
+  // an instance maps to bit_vector(0 to 3): natural (#4623).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is
+  port (x : in bit_vector(0 to 3); y : out bit_vector(0 to 3));
+end entity;
+architecture a of t is
+  function rev generic (type t is array (type is (<>)) of type is private)
+    parameter (x : t) return t is
+    subtype idx is x'index;
+    variable r : x'subtype;
+    variable j : idx := x'right;
+  begin
+    for i in x'range loop
+      r(j) := x(i);
+      if j /= x'left then
+        j := j - 1;
+      end if;
+    end loop;
+    return r;
+  end function;
+  function rev_bv is new rev generic map (t => bit_vector(0 to 3));
+begin
+  y <= rev_bv(x);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+}
+
+TEST(VhdlUhdmBuilder, CallWithInlineGenericMap) {
+  // f generic map (...) (x), VHDL-2019: a call of an instance of the
+  // generic function f, one in the definition and one in the elaborated
+  // instance (#4622).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is
+  port (x : in bit_vector(0 to 3); y : out bit_vector(0 to 3));
+end entity;
+architecture a of t is
+  function inv generic (type t is array (natural range <>) of bit)
+    parameter (x : t) return t is
+  begin
+    return not x;
+  end function;
+begin
+  y <= inv generic map (t => bit_vector) (x);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const func_call* fc = any_cast<const func_call*>(contRhs(top, "y"));
+  ASSERT_NE(fc, nullptr);
+  ASSERT_NE(fc->Function(), nullptr);
+  EXPECT_EQ(fc->Function()->VpiName().rfind("inv(", 0), 0u);
+  ASSERT_NE(top->Task_funcs(), nullptr);
+  EXPECT_NE(std::find(top->Task_funcs()->begin(), top->Task_funcs()->end(),
+                      fc->Function()),
+            top->Task_funcs()->end());
+}
+
+TEST(VhdlUhdmBuilder, RecordConstraintInferredFromInitialValue) {
+  // A signal of a record type with an unconstrained element takes that
+  // element's constraint from its initial value (VHDL-2019), so
+  // s.x'length folds (#4624).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is
+  port (n : out integer);
+end entity;
+architecture a of t is
+  type rec_t is record
+    x : integer_vector;
+  end record;
+  signal s : rec_t := (x => (5, 6));
+begin
+  n <= s.x'length;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const any* n = contRhs(top, "n");
+  ASSERT_NE(any_cast<const constant*>(n), nullptr);
+  EXPECT_EQ(constValue(n), 2);
+}
+
+TEST(VhdlUhdmBuilder, BlockDeclarationNotVisibleBeforeIt) {
+  // In a sequential block, an initial value names the PROCESS's `a`: the
+  // block's own `a`, declared after it, is not visible there yet (LRM
+  // 12.2), in the elaborated design too (#4625).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is
+  port (c_o, a_o : out integer);
+end entity;
+architecture a of t is
+begin
+  process is
+    variable a : integer := 7;
+  begin
+    block is
+      constant c : integer := a + 1;
+      variable a : integer := 99;
+    begin
+      c_o <= c;
+      a_o <= a;
+    end block;
+    wait;
+  end process;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const ref_obj* found = nullptr;
+  std::function<void(const any*)> walk = [&](const any* x) {
+    if (x == nullptr || found) return;
+    if (const begin* b = any_cast<const begin*>(x)) {
+      if (b->Param_assigns())
+        for (const param_assign* pa : *b->Param_assigns())
+          if (const operation* op = any_cast<const operation*>(pa->Rhs()))
+            found = any_cast<const ref_obj*>(op->Operands()->at(0));
+      if (b->Stmts())
+        for (const any* st : *b->Stmts()) walk(st);
+    }
+  };
+  ASSERT_NE(top->Process(), nullptr);
+  for (const process_stmt* p : *top->Process())
+    if (const initial* in = any_cast<const initial*>(p)) walk(in->Stmt());
+  ASSERT_NE(found, nullptr);
+  ASSERT_NE(found->Actual_group(), nullptr);
+  EXPECT_EQ(found->Actual_group()->VpiLineNo(), 8);
+}
+
+TEST(VhdlUhdmBuilder, VhdlSignalOfSvPackageType) {
+  // A VHDL signal declared with a SystemVerilog package's typedef has that
+  // type: a vector and a packed struct (#4629).
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"pkg.sv", R"(
+package bus_pkg;
+  typedef logic [3:0] nib_t;
+  typedef struct packed { logic [3:0] addr; logic we; } req_t;
+endpackage
+)"},
+                                                            {"m.vhd", R"(
+use work.bus_pkg.all;
+entity m is
+  port (i : in nib_t; o : out bit_vector(3 downto 0));
+end entity;
+architecture rtl of m is
+  signal n : nib_t;
+  signal r : req_t;
+begin
+  n <= i;
+  r.addr <= n;
+end architecture;
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* top = nullptr;
+  for (const module_inst* m : *d.get()->TopModules())
+    if (m->VpiName() == "work@m" || m->VpiDefName() == "work@m") top = m;
+  ASSERT_NE(top, nullptr);
+  const logic_net* n = findNamed<logic_net>(top->Nets(), "n");
+  ASSERT_NE(n, nullptr);
+  ASSERT_NE(n->Typespec(), nullptr);
+  EXPECT_EQ(n->Typespec()->Actual_typespec()->VpiName(), "bus_pkg::nib_t");
+  const struct_net* r = findNamed<struct_net>(top->Nets(), "r");
+  ASSERT_NE(r, nullptr);
+  ASSERT_NE(r->Typespec(), nullptr);
+  EXPECT_NE(any_cast<const struct_typespec*>(r->Typespec()->Actual_typespec()),
+            nullptr);
+}
+
+TEST(VhdlUhdmBuilder, FormalTypedByEarlierFormal) {
+  // b : a'subtype and return a'subtype name a formal declared before them
+  // (VHDL-2019, LCS-2016-049), here in an instance a call's generic map
+  // makes.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is
+  port (s : in natural range 0 to 1; a, b : in bit_vector(7 downto 0);
+        y : out bit_vector(7 downto 0));
+end entity;
+architecture rtl of t is
+  function mux2 generic (type pt) parameter (sel : natural; a : pt;
+                                             b : a'subtype)
+    return a'subtype is
+  begin
+    if sel = 0 then return a; else return b; end if;
+  end function;
+begin
+  y <= mux2 generic map (y'subtype) (s, a, b);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+}
+
+TEST(VhdlUhdmBuilder, ReturnIdentifierTakesTargetSubtype) {
+  // return rv of bit_vector (VHDL-2019): each call binds to a copy of the
+  // function whose rv is its target's subtype, so rv'length folds to 8 in
+  // one and to 4 in the other (#4631).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity f is
+  port (y8 : out bit_vector(7 downto 0); y4 : out bit_vector(3 downto 0));
+end entity;
+architecture rtl of f is
+  function ones return rv of bit_vector is
+    variable r : rv;
+  begin
+    for i in r'range loop
+      r(i) := '1';
+    end loop;
+    return r;
+  end function;
+begin
+  y8 <= ones;
+  y4 <= ones;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const func_call* c8 = any_cast<const func_call*>(contRhs(top, "y8"));
+  const func_call* c4 = any_cast<const func_call*>(contRhs(top, "y4"));
+  ASSERT_NE(c8, nullptr);
+  ASSERT_NE(c4, nullptr);
+  EXPECT_EQ(c8->VpiName(), "ones(7_downto_0)");
+  EXPECT_EQ(c4->VpiName(), "ones(3_downto_0)");
+  for (const func_call* c : {c8, c4}) {
+    const function* g = any_cast<const function*>(c->Function());
+    ASSERT_NE(g, nullptr);
+    ASSERT_NE(g->Return(), nullptr);
+    ASSERT_NE(g->Return()->Typespec(), nullptr);
+    const VectorOfrange* rs = nullptr;
+    const typespec* ts = g->Return()->Typespec()->Actual_typespec();
+    if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts))
+      rs = bt->Ranges();
+    ASSERT_NE(rs, nullptr);
+    ASSERT_EQ(rs->size(), 1u);
+    EXPECT_EQ(constValue(rs->at(0)->Left_expr()), c == c8 ? 7 : 3);
+  }
+}
+
+TEST(VhdlUhdmBuilder, ElementConstraintInferredFromInitialValue) {
+  // An array whose element type is unconstrained takes the element's
+  // constraint from its initial value (VHDL-2019; #4624, NvcRegress
+  // issue932).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity e is
+  port (o : out bit_vector(7 downto 0));
+end entity;
+architecture a of e is
+  type t_arr is array (natural range <>) of bit_vector;
+  constant c : t_arr(0 to 3)(7 downto 0) := (others => (others => '0'));
+  signal s : t_arr(0 to 3) := c;
+begin
+  o <= s(0);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const array_net* s = findNamed<array_net>(top->Array_nets(), "s");
+  ASSERT_NE(s, nullptr);
+  ASSERT_NE(s->Typespec(), nullptr);
+  const array_typespec* at =
+      any_cast<const array_typespec*>(s->Typespec()->Actual_typespec());
+  ASSERT_NE(at, nullptr);
+  ASSERT_NE(at->Elem_typespec(), nullptr);
+  const bit_typespec* et =
+      any_cast<const bit_typespec*>(at->Elem_typespec()->Actual_typespec());
+  ASSERT_NE(et, nullptr);
+  ASSERT_NE(et->Ranges(), nullptr);
+  ASSERT_EQ(et->Ranges()->size(), 1u);
+  EXPECT_EQ(constValue(et->Ranges()->at(0)->Left_expr()), 7);
+  EXPECT_EQ(constValue(et->Ranges()->at(0)->Right_expr()), 0);
+}
+
+TEST(VhdlUhdmBuilder, ElementAttributeOfObjectFolds) {
+  // s'element'left / 'right: of the subtype of s's elements.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is
+  port (l, r : out integer);
+end entity;
+architecture a of t is
+  type arr_t is array (natural range <>) of integer;
+  type arr2_t is array (natural range <>) of arr_t;
+  signal s : arr2_t(0 to 4)(2 to 5);
+begin
+  l <= s'element'left;
+  r <= s'element'right;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  EXPECT_EQ(constValue(any_cast<const expr*>(contRhs(top, "l"))), 2);
+  EXPECT_EQ(constValue(any_cast<const expr*>(contRhs(top, "r"))), 5);
+}
+
+TEST(VhdlUhdmBuilder, NonStaticSliceOfReindexedAlias) {
+  // ra(n downto 0), ra being a static alias of rv under other bounds, is
+  // the slice of rv at the same positions, whatever n is.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is
+  port (x : in bit_vector(1 to 2); y : out bit_vector(1 to 3));
+end entity;
+architecture a of t is
+  function f(x : bit_vector) return bit_vector is
+    alias xa : bit_vector(x'length - 1 downto 0) is x;
+    variable rv : bit_vector(1 to 3) := (others => '0');
+    alias ra : bit_vector(2 downto 0) is rv;
+  begin
+    ra(xa'left downto 0) := x;
+    return rv;
+  end function;
+begin
+  y <= f(x);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
 }
 
 }  // namespace SURELOG

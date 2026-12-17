@@ -628,10 +628,13 @@ struct GenericSubprogram {
 // An instantiation being built: the name it declares, the scope of its
 // generics and the region it is declared in.
 struct SubprogramInstance {
-  GenericSubprogram* generic = nullptr;
+  GenericSubprogram* generic = nullptr;  // null: a specialization below
   std::string name;
   VScope* into = nullptr;
   std::map<std::string, GenericActual> actuals;
+  // `return rv of T` (VHDL-2019): the subtype `rv` names in this copy, that
+  // of the target of the calls bound to it.
+  const typespec* returnSubtype = nullptr;
 };
 
 }  // namespace
@@ -987,7 +990,11 @@ class VhdlUhdmBuilder::Impl {
   void scopeFromUhdm(package* pk, VScope& sc) {
     if (pk->Typespecs())
       for (typespec* ts : *pk->Typespecs()) {
-        const std::string name = lower(ts->VpiName());
+        // A SystemVerilog package's typedef is named `pkg::name`.
+        std::string_view tn = ts->VpiName();
+        if (const size_t q = tn.rfind("::"); q != std::string_view::npos)
+          tn.remove_prefix(q + 2);
+        const std::string name = lower(tn);
         if (name.empty()) continue;
         sc.inBody = declaredInBody(pk, ts);
         Sym sy;
@@ -2545,11 +2552,19 @@ class VhdlUhdmBuilder::Impl {
         return nullptr;
       return idx->at(dim - 1)->Actual_typespec();
     }
+    if (dim == 1)
+      if (const typespec* it = indexTypeOf(ts))
+        return const_cast<typespec*>(it);
     const logic_typespec* lt = any_cast<const logic_typespec*>(ts);
     const bit_typespec* bt = any_cast<const bit_typespec*>(ts);
-    // The predefined vectors are indexed by natural.
+    // The predefined vectors are indexed by natural, and so is a subtype
+    // constrained from one (bit_vector(0 to 3), the actual of a generic
+    // type): constrain() keeps the name of the type it constrains.
+    const typespec* named = (lt || bt) && !ts->VpiName().empty()
+                                ? builtinType(lower(ts->VpiName()))
+                                : nullptr;
     if (dim == 1 && ((lt && lt->VpiVector()) || (bt && bt->VpiVector())) &&
-        ts == builtinType(lower(ts->VpiName())) &&
+        named && named->UhdmType() == ts->UhdmType() &&
         !isFixedOrFloat(lower(ts->VpiName())))
       return builtinType("natural");
     return nullptr;
@@ -5187,6 +5202,8 @@ class VhdlUhdmBuilder::Impl {
     VP::Subprogram_bodyContext* body = nullptr;
     VP::Interface_listContext* formals = nullptr;
     VScope* decl = nullptr;  // the region that declares the function
+    std::string file;
+    PathId fileId;
   };
   std::map<const any*, FuncBody> m_funcBodies;
   // The bounds of the interpreter.  A step is a statement, a loop
@@ -6771,8 +6788,10 @@ class VhdlUhdmBuilder::Impl {
     if (i < chain.size() && chain[i]->association_list()) {
       const std::vector<VP::Association_elementContext*> els =
           chain[i]->association_list()->association_element();
+      // T'value takes a string, not a value of T.
+      const Val* like = isAttr && attr != "value" ? &p : nullptr;
       if (els.size() != 1 || els[0]->formal_part() ||
-          !valActual(els[0]->actual_part(), sc, isAttr ? &p : nullptr, arg))
+          !valActual(els[0]->actual_part(), sc, like, arg))
         return false;
       argp = &arg;
       i++;
@@ -6814,6 +6833,17 @@ class VhdlUhdmBuilder::Impl {
       }
       return true;
     }
+    if (attr == "value") {
+      // T'value(s): the value whose textual representation is s, in the
+      // form T'image gives it (LRM 16.2.2; for a composite type, VHDL-2019).
+      if (!valIsString(*argp)) return false;
+      std::string text;
+      for (const Val& c : argp->elems) text.push_back(static_cast<char>(c.i));
+      size_t k = 0;
+      if (!valParse(p, text, k, hold)) return false;
+      valSkipSpace(text, k);
+      return k == text.size();
+    }
     if (attr == "pos") {
       int64_t pos = 0;
       Val x = p;
@@ -6829,6 +6859,175 @@ class VhdlUhdmBuilder::Impl {
       Val x = p;
       if (!valAssign(x, *argp) || !valPos(x, &p, pos)) return false;
       return valAtPos(p, pos + (attr == "succ" ? 1 : -1), hold);
+    }
+    return false;
+  }
+
+  static void valSkipSpace(std::string_view s, size_t& k) {
+    while (k < s.size() && std::isspace(static_cast<unsigned char>(s[k]))) k++;
+  }
+
+  // The value of the type `p` written at s[k], in the textual form of
+  // T'image: an abstract literal, an identifier or a character literal of an
+  // enumeration, the characters of an array of characters (quoted or not), or
+  // a parenthesised list of the elements of an array or a record.  `k`
+  // advances past it.
+  bool valParse(const Val& p, std::string_view s, size_t& k, Val& out) {
+    if (!valStep(1)) return false;
+    valSkipSpace(s, k);
+    if (k >= s.size()) return false;
+    switch (p.kind) {
+      case Val::Int: {
+        if (p.boolean || p.et != nullptr) {
+          if (s[k] == '\'') {
+            if (p.et == nullptr || k + 2 >= s.size() || s[k + 2] != '\'')
+              return false;
+            const Val c =
+                vChar(static_cast<unsigned char>(s[k + 1]), Val::Enum, p.et);
+            k += 3;
+            out = p;
+            return valAssign(out, c);
+          }
+          std::string id;
+          while (
+              k < s.size() &&
+              (std::isalnum(static_cast<unsigned char>(s[k])) || s[k] == '_'))
+            id.push_back(static_cast<char>(
+                std::tolower(static_cast<unsigned char>(s[k++]))));
+          if (id.empty()) return false;
+          if (p.boolean) {
+            if (id != "true" && id != "false") return false;
+            out = p;
+            out.i = id == "true";
+            return true;
+          }
+          if (p.et->Enum_consts() == nullptr) return false;
+          for (size_t e = 0; e < p.et->Enum_consts()->size(); e++)
+            if (lower(p.et->Enum_consts()->at(e)->VpiName()) == id)
+              return valAtPos(p, static_cast<int64_t>(e), out);
+          return false;
+        }
+        bool neg = false;
+        if (s[k] == '-' || s[k] == '+') neg = s[k++] == '-';
+        // An integer literal, decimal or based (16#FF#), with underscores.
+        auto digits = [&](int64_t base, int64_t& v) {
+          size_t n = 0;
+          v = 0;
+          while (k < s.size()) {
+            const char c = static_cast<char>(
+                std::tolower(static_cast<unsigned char>(s[k])));
+            if (c == '_' && n > 0) {
+              k++;
+              continue;
+            }
+            int64_t d = -1;
+            if (c >= '0' && c <= '9') d = c - '0';
+            if (c >= 'a' && c <= 'f') d = c - 'a' + 10;
+            if (d < 0 || d >= base) break;
+            if (v > (INT64_MAX - d) / base) return false;
+            v = v * base + d;
+            k++;
+            n++;
+          }
+          return n > 0;
+        };
+        int64_t v = 0;
+        if (!digits(10, v)) return false;
+        if (k < s.size() && (s[k] == '#' || s[k] == ':')) {
+          const char mark = s[k++];
+          if (v < 2 || v > 16 || !digits(v, v) || k >= s.size() || s[k] != mark)
+            return false;
+          k++;
+        }
+        out = p;
+        return valAssign(out, vInt(neg ? -v : v));
+      }
+      case Val::Real: {
+        std::string t;
+        while (k < s.size() &&
+               (std::isalnum(static_cast<unsigned char>(s[k])) || s[k] == '.' ||
+                s[k] == '_' || s[k] == '-' || s[k] == '+'))
+          if (s[k++] != '_') t.push_back(s[k - 1]);
+        char* end = nullptr;
+        const double d = std::strtod(t.c_str(), &end);
+        if (t.empty() || end != t.c_str() + t.size()) return false;
+        out = p;
+        return valAssign(out, vReal(d));
+      }
+      case Val::Char: {
+        if (s[k] != '\'' || k + 2 >= s.size() || s[k + 2] != '\'') return false;
+        const Val c = vChar(static_cast<unsigned char>(s[k + 1]), Val::Unknown);
+        k += 3;
+        out = p;
+        return valAssign(out, c);
+      }
+      case Val::Array: {
+        if (p.elem == nullptr) return false;
+        Val src;
+        src.kind = Val::Array;
+        src.norm = true;
+        if (p.elem->kind == Val::Char) {
+          // The characters of an array of characters, "1010" or 1010.
+          const bool quoted = s[k] == '"';
+          if (quoted) k++;
+          while (k < s.size() &&
+                 (quoted ? s[k] != '"'
+                         : !std::isspace(static_cast<unsigned char>(s[k])) &&
+                               s[k] != ',' && s[k] != ')')) {
+            if (src.elems.size() >= kMaxValElems) return false;
+            src.elems.push_back(
+                vChar(static_cast<unsigned char>(s[k++]), Val::Unknown));
+          }
+          if (quoted) {
+            if (k >= s.size()) return false;
+            k++;
+          }
+        } else {
+          if (s[k] != '(') return false;
+          k++;
+          valSkipSpace(s, k);
+          if (k < s.size() && s[k] == ')') {
+            k++;
+          } else {
+            for (;;) {
+              Val e;
+              if (src.elems.size() >= kMaxValElems ||
+                  !valParse(*p.elem, s, k, e))
+                return false;
+              src.elems.push_back(std::move(e));
+              valSkipSpace(s, k);
+              if (k < s.size() && s[k] == ',') {
+                k++;
+                continue;
+              }
+              if (k < s.size() && s[k] == ')') {
+                k++;
+                break;
+              }
+              return false;
+            }
+          }
+        }
+        out = p;
+        return valAssign(out, src);
+      }
+      case Val::Record: {
+        if (s[k] != '(') return false;
+        k++;
+        out = p;
+        for (size_t f = 0; f < p.elems.size(); f++) {
+          if (f > 0) {
+            valSkipSpace(s, k);
+            if (k >= s.size() || s[k] != ',') return false;
+            k++;
+          }
+          if (!valParse(p.elems[f], s, k, out.elems[f])) return false;
+        }
+        valSkipSpace(s, k);
+        if (k >= s.size() || s[k] != ')') return false;
+        k++;
+        return true;
+      }
     }
     return false;
   }
@@ -9151,11 +9350,47 @@ class VhdlUhdmBuilder::Impl {
     return fc;
   }
 
+  // T'value(s) with a static string s: the constant it denotes, when it is
+  // an integer, a boolean or an array of characters; nullptr otherwise.
+  expr* foldValueAttribute(const typespec* ts,
+                           VP::Association_listContext* args,
+                           VP::NameContext* part, VScope& sc) {
+    const std::vector<VP::Association_elementContext*> els =
+        args->association_element();
+    Val p, arg, out;
+    if (els.size() != 1 || els[0]->formal_part() ||
+        !protoOfType(nullptr, ts, p) ||
+        !valActual(els[0]->actual_part(), sc, nullptr, arg) ||
+        !valIsString(arg))
+      return nullptr;
+    std::string text;
+    for (const Val& c : arg.elems) text.push_back(static_cast<char>(c.i));
+    size_t k = 0;
+    if (!valParse(p, text, k, out)) return nullptr;
+    valSkipSpace(text, k);
+    if (k != text.size()) return nullptr;
+    if (out.kind == Val::Int && out.boolean)
+      return makeConst(out.i ? "BIN:1" : "BIN:0", 1, vpiBinaryConst,
+                       out.i ? "true" : "false", part);
+    if (out.kind == Val::Int && out.et == nullptr) return intConst(out.i, part);
+    if (out.kind == Val::Array && !out.elems.empty() &&
+        std::all_of(out.elems.begin(), out.elems.end(), [](const Val& e) {
+          return e.kind == Val::Char && e.et == nullptr;
+        })) {
+      std::string body;
+      for (const Val& e : out.elems) body.push_back(static_cast<char>(e.i));
+      return stringLiteral("\"" + body + "\"", part);
+    }
+    return nullptr;
+  }
+
   expr* buildAttribute(const std::string& attr, any* prefix, const typespec* ts,
                        VP::NameContext* part, VP::Association_listContext* args,
                        VScope& sc) {
     int64_t v;
     if (args == nullptr && foldAttribute(attr, ts, v)) return intConst(v, part);
+    if (attr == "value" && args && ts)
+      if (expr* k = foldValueAttribute(ts, args, part, sc)) return k;
     attribute_name* a = loc(s.MakeAttribute_name(), part);
     a->VpiName(attr);
     if (prefix) {
@@ -9217,8 +9452,11 @@ class VhdlUhdmBuilder::Impl {
     if (VP::Name_slice_partContext* sl = part->name_slice_part()) {
       expr* l = foldedSimple(sl->explicit_range()->simple_expression(0), sc);
       expr* r = foldedSimple(sl->explicit_range()->simple_expression(1), sc);
+      if (l == nullptr || r == nullptr) return nullptr;
+      // A bound that is not static maps as an index does: the slice is of
+      // the same positions, counted from each one's left bound.
       int64_t dl, dr;
-      if (!constValue(l, dl) || !constValue(r, dr)) return nullptr;
+      const bool isConst = constValue(l, dl) && constValue(r, dr);
       part_select* ps = loc(s.MakePart_select(), part);
       ps->VpiName(sy.aliasBase);
       ps->VpiFullName(sy.aliasScope->fullName + "." + sy.aliasBase);
@@ -9229,7 +9467,7 @@ class VhdlUhdmBuilder::Impl {
       r->VpiParent(ps);
       ps->Left_range(l);
       ps->Right_range(r);
-      ps->VpiConstantSelect(true);
+      ps->VpiConstantSelect(isConst);
       return ps;
     }
     return nullptr;
@@ -10330,6 +10568,18 @@ class VhdlUhdmBuilder::Impl {
 
     if (sy && sy->kind == Sym::EnumLit && next == nullptr)
       return enumRef(id, *sy, n, sc);
+    // f generic map (...) (args), VHDL-2019 (LCS-2016-049): a call of the
+    // instance of the generic function f those generics make, as
+    // `function g is new f generic map (...);` then `g(args)` is.
+    if (sy && next && next->generic_map_aspect() && next->association_list())
+      if (const Sym* gs = genericFunctionOf(syms, id, sc)) {
+        const std::string inst =
+            inlineInstance(*gs, id, next->generic_map_aspect(), next, sc);
+        if (!inst.empty())
+          return selected(buildCall(inst, sc.findAll(inst),
+                                    next->association_list(), next, scopeAt(i)),
+                          i + 1);
+      }
     if (sy && sy->kind == Sym::Subprogram) {
       // f(2), f being a function without parameters, is an index of its
       // result; and what follows a call is selected of the result.
@@ -10605,7 +10855,33 @@ class VhdlUhdmBuilder::Impl {
             idOf(part->name_attribute_part()->attribute_designator());
         VP::Association_listContext* args =
             (i + 1 < chain.size()) ? chain[i + 1]->association_list() : nullptr;
-        cur = buildAttribute(attr, cur, curTs, part, args, psc);
+        // r.f'length: of the subtype of the element f, which the record's
+        // subtype constrains (an inferred constraint, VHDL-2019, included).
+        const typespec* ats = curTs;
+        if (ats == nullptr && i > 0 && chain[i - 1]->suffix() &&
+            !chain[i - 1]->suffix()->KW_ALL() && hadTs) {
+          const VectorOfrange* rs = rangesOf(hadTs);
+          if (rs && !rs->empty()) ats = hadTs;
+        }
+        // s'element'left: of the subtype of s's elements (LRM 16.2.3).
+        const typespec* ots = ats;
+        for (const any* o = cur; ots == nullptr && o != nullptr;) {
+          const expr* e = any_cast<const expr*>(o);
+          if (e && e->Typespec()) ots = e->Typespec()->Actual_typespec();
+          const ref_obj* r = any_cast<const ref_obj*>(o);
+          o = r && r->Actual_group() != o ? r->Actual_group() : nullptr;
+        }
+        if (const array_typespec* at = any_cast<const array_typespec*>(ots);
+            at && attr == "element" && args == nullptr &&
+            i + 2 == chain.size() && chain[i + 1]->name_attribute_part()) {
+          int64_t v;
+          if (foldAttribute(idOf(chain[i + 1]
+                                     ->name_attribute_part()
+                                     ->attribute_designator()),
+                            typeOf(at->Elem_typespec()), v))
+            return intConst(v, chain[i + 1]);
+        }
+        cur = buildAttribute(attr, cur, ats, part, args, psc);
         if (args) i++;
         // x'image(2), s'delayed(t)(3): no longer the object, a value.
         return selected(cur, i + 1);
@@ -10764,8 +11040,91 @@ class VhdlUhdmBuilder::Impl {
     if (init == nullptr || init->expression().size() != 1) return ts;
     VP::ExpressionContext* e = init->expression(0);
     if (typespec* t = constrainedByValue(ts, e, c, true); t != ts) return t;
+    if (typespec* t = recordConstrainedByValue(ts, e, c, sc); t != ts) return t;
+    if (typespec* t = elementConstrainedByValue(ts, e, c, sc); t != ts)
+      return t;
     std::shared_ptr<ValCell> unused;
     return constrainedByComputed(ts, e, c, sc, unused);
+  }
+
+  // signal s : t_slv_array(0 to 3) := c; with `t_slv_array` an array of
+  // std_logic_vector: the index is constrained, the element takes its
+  // constraint from the initial value (VHDL-2019 inferred constraints).
+  // One-dimensional arrays of one-dimensional elements; `ts` otherwise.
+  typespec* elementConstrainedByValue(typespec* ts, VP::ExpressionContext* e,
+                                      Ctx* c, VScope& sc) {
+    array_typespec* at = any_cast<array_typespec*>(ts);
+    if (at == nullptr || e == nullptr || at->Elem_typespec() == nullptr)
+      return ts;
+    const VectorOfrange* rs = rangesOf(ts);
+    if (rs == nullptr || rs->size() != 1) return ts;
+    const typespec* ets = at->Elem_typespec()->Actual_typespec();
+    if (ets == nullptr) return ts;
+    if (const VectorOfrange* ers = rangesOf(ets); ers && !ers->empty())
+      return ts;
+    const array_typespec* eat = any_cast<const array_typespec*>(ets);
+    if (!(unconstrainedVector(ets) || unconstrainedString(ets) ||
+          (eat && eat->VhpiIsUnconstrainedP() && eat->Index_typespecs() &&
+           eat->Index_typespecs()->size() == 1)))
+      return ts;
+    Val proto, v;
+    if (!protoFromTs(ts, proto) || proto.kind != Val::Array ||
+        !valExpr(e, sc, &proto, v) || !valAssign(proto, v) ||
+        proto.elems.empty())
+      return ts;
+    const Val& first = proto.elems.front();
+    if (first.kind != Val::Array || !first.bounded || first.elems.empty())
+      return ts;
+    return constrainLevels(
+        ts,
+        {{},
+         {makeRange(intConst(first.left, c), intConst(first.right(), c), c,
+                    !first.down)}},
+        0, c);
+  }
+
+  // signal s : rec_t := (x => (5, 6)); with `x : integer_vector`: an object
+  // of a record type with unconstrained elements takes their constraints
+  // from its initial value (VHDL-2019 inferred constraints, LCS-2016-019),
+  // one-dimensional arrays here.  `ts` when nothing is inferred.
+  typespec* recordConstrainedByValue(typespec* ts, VP::ExpressionContext* e,
+                                     Ctx* c, VScope& sc) {
+    struct_typespec* rec = any_cast<struct_typespec*>(ts);
+    if (rec == nullptr || rec->Members() == nullptr || e == nullptr) return ts;
+    auto unconstrained = [&](const typespec* mts) {
+      if (mts == nullptr) return false;
+      if (const VectorOfrange* rs = rangesOf(mts); rs && !rs->empty())
+        return false;
+      const array_typespec* at = any_cast<const array_typespec*>(mts);
+      if (at)
+        return at->VhpiIsUnconstrainedP() && at->Index_typespecs() &&
+               at->Index_typespecs()->size() == 1;
+      return unconstrainedVector(mts) || unconstrainedString(mts);
+    };
+    bool any = false;
+    for (typespec_member* m : *rec->Members())
+      any = any ||
+            (m->Typespec() && unconstrained(m->Typespec()->Actual_typespec()));
+    if (!any) return ts;
+    Val proto, v;
+    if (!protoFromTs(ts, proto) || proto.kind != Val::Record ||
+        proto.elems.size() != rec->Members()->size() ||
+        !valExpr(e, sc, &proto, v) || !valAssign(proto, v))
+      return ts;
+    std::map<std::string, typespec*> changed;
+    for (size_t k = 0; k < rec->Members()->size(); k++) {
+      typespec_member* m = rec->Members()->at(k);
+      typespec* mts =
+          m->Typespec() ? m->Typespec()->Actual_typespec() : nullptr;
+      if (!unconstrained(mts)) continue;
+      const Val& f = proto.elems[k];
+      if (f.kind != Val::Array || !f.bounded || f.elems.empty()) return ts;
+      changed[lower(m->VpiName())] = constrain(
+          mts,
+          {makeRange(intConst(f.left, c), intConst(f.right(), c), c, !f.down)},
+          c);
+    }
+    return recordWith(rec, changed, c);
   }
 
   parameter* makeParameter(const std::string& name, typespec* ts,
@@ -10775,6 +11134,8 @@ class VhdlUhdmBuilder::Impl {
     std::shared_ptr<ValCell> computed;
     if (actual == nullptr && init && init->expression().size() == 1) {
       ts = constrainedByValue(ts, init->expression(0), c);
+      ts = recordConstrainedByValue(ts, init->expression(0), c, sc);
+      ts = elementConstrainedByValue(ts, init->expression(0), c, sc);
       ts = constrainedByComputed(ts, init->expression(0), c, sc, computed);
     } else if (actual && actual->init) {
       // A generic of an unconstrained type has the bounds of its actual
@@ -11497,6 +11858,120 @@ class VhdlUhdmBuilder::Impl {
     m_fileId = savedFileId;
   }
 
+  // The generic function `id` names in `sc`, when one generic function and
+  // no other subprogram has that name.
+  const Sym* genericFunctionOf(const std::vector<Sym>* syms,
+                               const std::string& id, const VScope& sc) const {
+    std::vector<const std::vector<Sym>*> sets;
+    if (syms) sets.push_back(syms);
+    for (const std::vector<Sym>* set : sc.findVisible(id))
+      if (set != syms) sets.push_back(set);
+    const Sym* found = nullptr;
+    for (const std::vector<Sym>* set : sets)
+      for (const Sym& sy : *set) {
+        if (sy.kind != Sym::GenericSub || !sy.generic->isFunction) continue;
+        if (found && found->generic != sy.generic) return nullptr;
+        found = &sy;
+      }
+    return found;
+  }
+
+  // The instance of the generic function `gs` that the generic map `gm` of
+  // a call makes, declared in `sc` under a name of its own, f(L:C) after
+  // where the call is: one per call and scope (the definition and each
+  // elaborated instance of a unit have theirs).  Empty when it cannot be
+  // made.
+  std::string inlineInstance(const Sym& gs, const std::string& id,
+                             VP::Generic_map_aspectContext* gm, Ctx* c,
+                             VScope& sc) {
+    GenericSubprogram* g = gs.generic;
+    const std::string name =
+        id + "(" + std::to_string(c->getStart()->getLine()) + ":" +
+        std::to_string(c->getStart()->getCharPositionInLine() + 1) + ")";
+    if (sc.own(name)) return name;
+    SubprogramInstance inst;
+    inst.generic = g;
+    inst.name = name;
+    inst.into = &sc;
+    inst.actuals = genericActuals(
+        headerOf(g->spec)->generic_list()->interface_list(), gm, sc);
+    const std::string savedFile = m_file;
+    const PathId savedFileId = m_fileId;
+    m_file = g->body ? g->bodyFile : g->file;
+    m_fileId = g->body ? g->bodyFileId : g->fileId;
+    buildSubprogram(g->spec, g->body, *g->scope, &inst);
+    m_file = savedFile;
+    m_fileId = savedFileId;
+    return sc.own(name) ? name : "";
+  }
+
+  // The subtype of the object `lhs` names, when it is constrained.
+  static const typespec* targetSubtype(const any* lhs) {
+    const ref_obj* r = any_cast<const ref_obj*>(lhs);
+    if (r == nullptr || any_cast<const hier_path*>(lhs) ||
+        r->UhdmType() != uhdmref_obj)
+      return nullptr;
+    const expr* obj = any_cast<const expr*>(r->Actual_group());
+    const ref_typespec* rt = obj ? obj->Typespec() : nullptr;
+    if (const io_decl* io = any_cast<const io_decl*>(r->Actual_group()))
+      rt = io->Typespec();
+    if (const port* pt = any_cast<const port*>(r->Actual_group()))
+      rt = pt->Typespec();
+    const typespec* ts = rt ? rt->Actual_typespec() : nullptr;
+    int64_t l = 0, rr = 0;
+    return ts && rangeBounds(ts, l, rr) ? ts : nullptr;
+  }
+
+  // x := f(a), f being declared `return rv of T` (VHDL-2019, LCS-2016-072b):
+  // inside f, rv is the subtype of the call's target.  The call binds to a
+  // copy of f built with rv that subtype, f(7_downto_0), one per target
+  // subtype and region, so rv'length and an object of subtype rv have the
+  // target's bounds.  (No space in the name: readers make identifiers of it.)
+  void specializeReturn(expr* rhs, const any* lhs) {
+    func_call* fc = any_cast<func_call*>(rhs);
+    function* f = fc ? any_cast<function*>(fc->Function()) : nullptr;
+    if (f == nullptr) return;
+    auto it = m_funcBodies.find(f);
+    if (it == m_funcBodies.end() || it->second.body == nullptr ||
+        it->second.decl == nullptr)
+      return;
+    VP::Subprogram_specificationContext* spec =
+        it->second.body->subprogram_specification();
+    if (spec == nullptr || spec->function_specification() == nullptr ||
+        spec->function_specification()->identifier() == nullptr)
+      return;
+    const typespec* target = targetSubtype(lhs);
+    int64_t l = 0, r = 0;
+    if (target == nullptr || !rangeBounds(target, l, r)) return;
+    const VectorOfrange* rs = rangesOf(target);
+    const bool down =
+        rs && rs->size() == 1 && rs->front()->Left_expr() && l > r;
+    const std::string name = std::string(f->VpiName()) + "(" +
+                             std::to_string(l) + (down ? "_downto_" : "_to_") +
+                             std::to_string(r) + ")";
+    VScope& into = *it->second.decl;
+    if (!into.own(name)) {
+      SubprogramInstance inst;
+      inst.name = name;
+      inst.into = &into;
+      inst.returnSubtype = target;
+      const FuncBody fb = it->second;
+      const std::string savedFile = m_file;
+      const PathId savedFileId = m_fileId;
+      m_file = fb.file;
+      m_fileId = fb.fileId;
+      buildSubprogram(spec, fb.body, into, &inst);
+      m_file = savedFile;
+      m_fileId = savedFileId;
+    }
+    const std::vector<Sym>* syms = into.own(name);
+    if (syms == nullptr || syms->empty()) return;
+    if (function* g = any_cast<function*>(syms->front().obj)) {
+      fc->Function(g);
+      fc->VpiName(name);
+    }
+  }
+
   // The declarations and statements of a subprogram's body, read in the
   // scope of its formals.
   void buildSubprogramBody(task_func* tf, VP::Subprogram_bodyContext* body,
@@ -11611,8 +12086,9 @@ class VhdlUhdmBuilder::Impl {
     if (!inst && (existing ? existingInBody : sc.inBody))
       tf->VpiVisibility(vpiLocalVis);
     if (inst) {
-      buildGenericList(headerOf(spec)->generic_list()->interface_list(),
-                       &inst->actuals, sc, tf);
+      if (headerOf(spec))
+        buildGenericList(headerOf(spec)->generic_list()->interface_list(),
+                         &inst->actuals, sc, tf);
       // A formal of a generic type has the type of its actual.
       for (std::string& mark : signature.formalTypes)
         mark = genericMarkFamily(mark, sc);
@@ -11651,7 +12127,8 @@ class VhdlUhdmBuilder::Impl {
     VScope& fs = inst ? m_instanceScopes.emplace_back() : ownFs;
     fs.parent = &sc;
     fs.fullName = into.fullName + "." + name;
-    // Formals.
+    // Formals, whose types are read in the scope of the formals declared
+    // before them: `b : a'subtype` (VHDL-2019, LCS-2016-049).
     VectorOfio_decl* ios = s.MakeIo_declVec();
     if (formals) {
       for (VP::Interface_elementContext* ie : formals->interface_element()) {
@@ -11669,7 +12146,7 @@ class VhdlUhdmBuilder::Impl {
         // (LRM 4.2.2.1), as SystemVerilog's io_decl carries it in vpiExpr.
         VP::Conditional_expressionContext* dflt = nullptr;
         if (auto cd = o->interface_constant_declaration()) {
-          ts = buildInterfaceType(cd->interface_type_indication(), sc);
+          ts = buildInterfaceType(cd->interface_type_indication(), fs);
           dflt = cd->conditional_expression();
         } else if (o->interface_signal_declaration() &&
                    o->interface_signal_declaration()->mode_view_indication()) {
@@ -11685,7 +12162,7 @@ class VhdlUhdmBuilder::Impl {
           dir = viewDirection(view);
           cls = vpiSignalClass;
         } else if (auto sd = o->interface_signal_declaration()) {
-          ts = buildInterfaceType(sd->interface_type_indication(), sc);
+          ts = buildInterfaceType(sd->interface_type_indication(), fs);
           dflt = sd->conditional_expression();
           if (sd->signal_mode()) dir = modeDirection(sd->signal_mode());
           // A formal without a class is a signal only when declared so.
@@ -11693,7 +12170,7 @@ class VhdlUhdmBuilder::Impl {
           if (dir != vpiInput && cls == vpiConstantClass)
             cls = vpiVariableClass;
         } else if (auto vd = o->interface_variable_declaration()) {
-          ts = buildInterfaceType(vd->interface_type_indication(), sc);
+          ts = buildInterfaceType(vd->interface_type_indication(), fs);
           dflt = vd->conditional_expression();
           if (vd->signal_mode()) dir = modeDirection(vd->signal_mode());
           cls = vpiVariableClass;
@@ -11729,8 +12206,13 @@ class VhdlUhdmBuilder::Impl {
     }
     tf->Io_decls(ios);
     if (isFunction) {
+      // In the scope of the formals: `return a'subtype` names one.
       typespec* rts =
-          resolveType(spec->function_specification()->type_mark()->name(), sc);
+          resolveType(spec->function_specification()->type_mark()->name(), fs);
+      // return rv of T in a copy for one target: rv is the target's subtype.
+      if (inst && inst->returnSubtype &&
+          spec->function_specification()->identifier())
+        rts = const_cast<typespec*>(inst->returnSubtype);
       variables* ret = makeVar(name, rts, spec, fs);
       ret->VpiParent(tf);
       tf->Return(ret);
@@ -11748,7 +12230,7 @@ class VhdlUhdmBuilder::Impl {
       }
     }
     if (body && inst == nullptr && isFunction) {
-      m_funcBodies[tf] = {body, formals, &sc};
+      m_funcBodies[tf] = {body, formals, &sc, m_file, m_fileId};
       m_valEpoch++;
     }
     if (body)
@@ -12820,7 +13302,10 @@ class VhdlUhdmBuilder::Impl {
   }
 
   assignment* assign(expr* lhs, expr* rhs, bool blocking, Ctx* c) {
-    if (lhs && rhs) asContextType(rhs, exprFamily(lhs));
+    if (lhs && rhs) {
+      specializeReturn(rhs, lhs);
+      asContextType(rhs, exprFamily(lhs));
+    }
     assignment* a = loc(s.MakeAssignment(), c);
     a->VpiOpType(vpiAssignmentOp);
     a->VpiBlocking(blocking);
@@ -13685,7 +14170,10 @@ class VhdlUhdmBuilder::Impl {
   }
   template <class C>
   void addContAssign(C* c, cont_assign* ca) {
-    if (ca->Lhs() && ca->Rhs()) asContextType(ca->Rhs(), exprFamily(ca->Lhs()));
+    if (ca->Lhs() && ca->Rhs()) {
+      specializeReturn(ca->Rhs(), ca->Lhs());
+      asContextType(ca->Rhs(), exprFamily(ca->Lhs()));
+    }
     ca->VpiParent(c);
     if (c->Cont_assigns() == nullptr) c->Cont_assigns(s.MakeCont_assignVec());
     c->Cont_assigns()->push_back(ca);
