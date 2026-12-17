@@ -96,9 +96,9 @@ class VhdlErrorListener final : public antlr4::BaseErrorListener {
     m_file->incrementSyntaxErrors();
     SymbolId msgId =
         m_file->getSymbolTable()->registerSymbol(withoutPslWords(msg));
-    // Columns as AntlrParserErrorListener reports them for SystemVerilog.
+    // ANTLR's column is 0-based; messages are 1-based.
     Location loc(m_file->getFileId(), static_cast<uint32_t>(line),
-                 static_cast<uint32_t>(charPositionInLine), msgId);
+                 static_cast<uint32_t>(charPositionInLine + 1), msgId);
     Error err(ErrorDefinition::PA_SYNTAX_ERROR, loc);
     m_file->getErrorContainer()->addError(err);
   }
@@ -599,7 +599,7 @@ bool VhdlParseFile::parse() {
       // Nested deeper than the stack allows: ANTLR would overflow it.
       Location loc(
           m_fileId, t ? static_cast<uint32_t>(t->getLine()) : 0,
-          t ? static_cast<uint32_t>(t->getCharPositionInLine()) : 0,
+          t ? static_cast<uint32_t>(t->getCharPositionInLine() + 1) : 0,
           m_symbolTable->registerSymbol("nesting too deep for the parser"));
       Error err(ErrorDefinition::PA_SYNTAX_ERROR, loc);
       m_errors->addError(err);

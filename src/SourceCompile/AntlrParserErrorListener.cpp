@@ -61,7 +61,7 @@ void AntlrParserErrorListener::syntaxError(
       lineText.append(charPositionInLine, ' ');
       if (m_printExtraPpLineInfo)
         StrAppend(&lineText, "^-- ", fileSystem->toPath(m_fileId), ":", line,
-                  ":", charPositionInLine, ":");
+                  ":", charPositionInLine + 1, ":");
       else
         StrAppend(&lineText, "^--");
     }
@@ -69,8 +69,9 @@ void AntlrParserErrorListener::syntaxError(
   if (m_reportedSyntaxError < 10) {
     SymbolId msgId = m_parser->registerSymbol(msg);
     int32_t adjustedLine = m_parser->getLineNb(line + m_lineOffset);
+    // ANTLR's column is 0-based; messages are 1-based.
     Location loc1(m_parser->getFileId(line + m_lineOffset), adjustedLine,
-                  charPositionInLine, msgId);
+                  charPositionInLine + 1, msgId);
     Location loc2(m_parser->registerSymbol(lineText));
     Location loc3(m_parser->getCompileSourceFile()->getFileId(), 0, 0);
     Error err(ErrorDefinition::PA_SYNTAX_ERROR, {loc1, loc2, loc3});
