@@ -35,6 +35,11 @@ covers one cross-language construct:
 | `vhdl_top_sv_signed_ports` | VHDL | numeric_std `signed` signals at an SV module's `logic signed` input and output ports |
 | `sv_uses_vhdl_package_function` | SV | an SV top calling the functions of an imported VHDL package, its ports sized by the package's constant |
 | `sv_top_vhdl_port_defaults` | SV | VHDL `in` ports with defaults left unconnected from SV (omitted, `.b()`), beside an implicit `.a` connection; generics defaulted or overridden |
+| `sv_top_vhdl_clocked` | SV | a clocked VHDL entity (rising_edge process, synchronous reset, enable) at two widths, against an SV always_ff model, proven over cycles |
+| `vhdl_top_sv_ascending_vector` | VHDL | ascending `std_logic_vector(0 to 7)` signals at an SV module's descending `logic [7:0]` ports, by component and by entity: `a(0)` is `a[7]` |
+| `vhdl_top_sv_component_config` | VHDL | one VHDL component bound to two SV modules by configuration specifications (`for u_add : arith use entity work.sv_add generic map (...) port map (...)`, `for others`) that rename ports and map generics |
+| `vhdl_top_sv_real_param` | VHDL | SV `real` parameters set from VHDL real generics (a literal, a real expression, the default) |
+| `sv_top_vhdl_function_width` | SV | a VHDL entity's port sized by a VHDL package function of its generic (`log2ceil(N)`), at three generics, wired to SV `$clog2` widths |
 
 nvc cannot simulate SystemVerilog. The oracle of each test is therefore
 `golden.vhd`: the SystemVerilog side written in VHDL around the same VHDL
