@@ -379,7 +379,8 @@ bool PreprocessFile::preprocess() {
       }
       // -link does not preprocess again either: the include records it
       // just restored are the only ones it will have (#4613).
-      if (!clp->parseOnly() && !clp->lowMem() && !clp->link()) {
+      if (!clp->parseOnly() && !clp->lowMem() &&
+          !getCompileSourceFile()->restoredFromStep()) {
         resetIncludeFileInfo();
       }
     }
@@ -387,7 +388,9 @@ bool PreprocessFile::preprocess() {
     macroName = getSymbol(m_macroId);
     macroSignatureId = getMacroSignature();
   }
-  if (clp->parseOnly() || clp->lowMem() || clp->link()) return true;
+  if (clp->parseOnly() || clp->lowMem() ||
+      getCompileSourceFile()->restoredFromStep())
+    return true;
 
   m_antlrParserHandler =
       m_macroBody.empty()

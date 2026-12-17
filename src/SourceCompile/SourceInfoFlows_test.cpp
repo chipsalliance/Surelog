@@ -275,8 +275,7 @@ size_t checkPositions(const UHDM::design* d, const fs::path& dir) {
   size_t checked = 0;
   for (const Located& l : located(d)) {
     const fs::path p(l.file);
-    // builtin.sv: #4621, BuiltinClassesFile.
-    if (p.parent_path() != dir || p.filename() == "builtin.sv") continue;
+    if (p.parent_path() != dir) continue;
     auto it = files.find(l.file);
     if (it == files.end()) {
       EXPECT_TRUE(fs::exists(p)) << l.file;
@@ -693,17 +692,22 @@ TEST_F(SourceInfoFlows, SvPrecompiledPackage) {
       << "#4620 fixed: compare the dumps";
 }
 
-// #4621: the builtin classes name <cwd>/builtin.sv, which does not exist.
+// The builtin classes are compiled from builtin.sv, written in the compile
+// directory: every object names a file that exists, and is where the file
+// says.  It was <cwd>/builtin.sv, which did not exist (#4621).
 TEST_F(SourceInfoFlows, BuiltinClassesFile) {
   Flow a("single", {{"m.sv", "module m; endmodule\n"}});
   ASSERT_EQ(a.run("-parse -nocache m.sv"), 0) << a.log();
   RESTORED(a);
   std::set<std::string> files;
   for (const Located& l : located(a.design())) files.insert(l.file);
-  const std::string builtin = (a.dir() / "builtin.sv").string();
-  // Once fixed: no object names a file that does not exist.
-  EXPECT_EQ(files.count(builtin), 1u) << "#4621 fixed: no such file";
-  EXPECT_FALSE(fs::exists(builtin));
+  const fs::path compileDir = a.dir() / "out" / "slpp_all";
+  EXPECT_EQ(files.count((compileDir / "builtin.sv").string()), 1u);
+  EXPECT_EQ(files.count((a.dir() / "builtin.sv").string()), 0u);
+  for (const std::string& f : files) EXPECT_TRUE(fs::exists(f)) << f;
+  EXPECT_GT(checkPositions(a.design(), compileDir), 20u);
+  EXPECT_EQ(where(a.design(), compileDir, "class_defn", "work@mailbox"),
+            std::set<std::string>({"builtin.sv:1:3-27:11"}));
 }
 
 // ---------------------------------------------------------------------------
@@ -969,12 +973,11 @@ TEST_F(SourceInfoFlows, VhdlConditionalAnalysis) {
       << a.log();
   RESTORED(a);
   checkConditionalAnalysis(a.design(), a.dir());
-  // #4617: the `warning's column is 0-based (1-based everywhere else); the
-  // directive at column 1 prints none.  Once fixed: "ca.vhd:48:1:".
+  // The `warning's column is 1-based, as every position in the model; it
+  // was 0-based, and none printed for the directive at column 1 (#4617).
   const std::string log = a.log();
-  EXPECT_NE(log.find("ca.vhd:48: `warning directive: a warning here."),
+  EXPECT_NE(log.find("ca.vhd:48:1: `warning directive: a warning here."),
             std::string::npos)
-      << "#4617 fixed: expect ca.vhd:48:1:\n"
       << log;
 }
 
@@ -1179,15 +1182,17 @@ TEST_F(SourceInfoFlows, MixedVhdlTopSvModule) {
             (std::set<std::string>{"sub.sv:1:28-1:29"}));
   EXPECT_EQ(where(a.design(), a.dir(), "port", "i").count("sub.sv:2:24-2:25"),
             1u);
-  // #4618: -link cannot open the synthetic vhdl_sv_bind.sv.  Once fixed:
-  // the linked dump equals the single-shot one.
+  // Separate compilation: -link preprocesses the vhdl_sv_bind.sv it
+  // generates, which no step saw.  It looked for that step's output and
+  // stopped (#4618).
   Flow c("sepcomp", kMixedVhdlTop);
   ASSERT_EQ(c.run("-init"), 0);
   ASSERT_EQ(c.run("-sepcomp sub.sv"), 0) << c.log();
   ASSERT_EQ(c.run("-sepcomp vtop.vhd"), 0) << c.log();
-  EXPECT_NE(c.run("-link -elabuhdm -top VTop"), 0)
-      << "#4618 fixed: compare the dumps";
-  EXPECT_NE(c.log().find("vhdl_sv_bind.sv\""), std::string::npos) << c.log();
+  ASSERT_EQ(c.run("-link -elabuhdm -top VTop"), 0) << c.log();
+  RESTORED(c);
+  EXPECT_TRUE(sameText(c.dump(), a.dump()));
+  EXPECT_GT(checkPositions(c.design(), c.dir()), 10u);
 }
 
 }  // namespace

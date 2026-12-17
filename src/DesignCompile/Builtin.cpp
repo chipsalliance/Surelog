@@ -23,6 +23,7 @@
 
 #include "Surelog/DesignCompile/Builtin.h"
 
+#include "Surelog/CommandLine/CommandLineParser.h"
 #include "Surelog/Common/FileSystem.h"
 #include "Surelog/Common/NodeId.h"
 #include "Surelog/Common/PathId.h"
@@ -294,19 +295,10 @@ void Builtin::addBuiltinMacros(CompilationUnit* compUnit) {
                        compUnit);
 }
 
-void Builtin::addBuiltinClasses() {
-  // builtin.sv compilation
-  FileSystem* const fileSystem = FileSystem::getInstance();
-  UHDM::Serializer& s = m_compiler->getSerializer();
-  // A fake path to keep the API simple!
-  SymbolTable* const symbolTable = m_compiler->getCompiler()->getSymbolTable();
-  PathId fileId = fileSystem->getChild(fileSystem->getWorkingDir(symbolTable),
-                                       "builtin.sv", symbolTable);
-  CompileHelper helper;
-  ParserHarness pharness;
-  CompilerHarness charness;
-  FileContent* fC1 = pharness.parse(
-      R"(  class mailbox;
+namespace {
+// The built-in classes (mailbox, process, semaphore, ...), as compiled.
+constexpr std::string_view kBuiltinClasses =
+    R"(  class mailbox;
 
     function new (int bound = 0);
     endfunction
@@ -376,8 +368,28 @@ void Builtin::addBuiltinClasses() {
 
   endclass
 
-        )",
-      m_compiler->getCompiler(), fileId);
+        )";
+}  // namespace
+
+void Builtin::addBuiltinClasses() {
+  // builtin.sv compilation
+  FileSystem* const fileSystem = FileSystem::getInstance();
+  UHDM::Serializer& s = m_compiler->getSerializer();
+  // The classes are compiled from the text above, written out as
+  // builtin.sv in the compile directory (next to vhdl_sv_bind.sv) so that
+  // their objects point to a file that exists, whatever the working
+  // directory.  It was <cwd>/builtin.sv, which did not (#4621).
+  SymbolTable* const symbolTable = m_compiler->getCompiler()->getSymbolTable();
+  const PathId dirId =
+      m_compiler->getCompiler()->getCommandLineParser()->getCompileDirId();
+  PathId fileId = fileSystem->getChild(dirId, "builtin.sv", symbolTable);
+  if (fileSystem->mkdirs(dirId))
+    fileSystem->writeContent(fileId, kBuiltinClasses);
+  CompileHelper helper;
+  ParserHarness pharness;
+  CompilerHarness charness;
+  FileContent* fC1 =
+      pharness.parse(kBuiltinClasses, m_compiler->getCompiler(), fileId);
 
   std::vector<NodeId> classes =
       fC1->sl_collect_all(fC1->getRootNode(), VObjectType::paClass_declaration);

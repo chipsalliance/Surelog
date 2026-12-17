@@ -106,6 +106,11 @@ class CompileSourceFile final {
   uint64_t getJobSize(Action action) const;
 
   PathId getFileId() const { return m_fileId; }
+  // -link: this file was preprocessed and parsed by a -sepcomp step, and is
+  // restored from that step's caches.  Not the SystemVerilog source -link
+  // generates itself for the modules VHDL instantiates (vhdl_sv_bind.sv):
+  // no step ever saw it (#4618).
+  bool restoredFromStep() const;
   PathId getPpOutputFileId() const { return m_ppResultFileId; }
 
   void setFileAnalyzer(AnalyzeFile* analyzer) { m_fileAnalyzer = analyzer; }

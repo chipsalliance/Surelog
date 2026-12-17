@@ -544,7 +544,8 @@ bool VhdlParseFile::parse() {
   if (sourceFile >= 0) analyzed = text;
   bool directiveError = false;
   for (const DirectiveMessage& m : messages) {
-    Location loc(m_fileId, m.line, m.column,
+    // 1-based, as every position in the model (#4617).
+    Location loc(m_fileId, m.line, m.column + 1,
                  m_symbolTable->registerSymbol(m.text));
     Error err(m.error ? ErrorDefinition::PA_VHDL_ERROR_DIRECTIVE
                       : ErrorDefinition::PA_VHDL_WARNING_DIRECTIVE,
