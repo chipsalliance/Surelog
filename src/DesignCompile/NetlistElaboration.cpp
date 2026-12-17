@@ -1751,12 +1751,17 @@ bool NetlistElaboration::high_conn_(ModuleInstance* instance) {
           } else {
             p = s.MakePort();
             ports->push_back(p);
+            // An ordered connection names no formal: the port of a module
+            // that declares none there (undefined, or a VHDL entity bound
+            // later) is unnamed, not named after its actual.
+            if (orderedConnection) formalName = "";
           }
         } else {
           ports = s.MakePortVec();
           netlist->ports(ports);
           p = s.MakePort();
           ports->push_back(p);
+          if (orderedConnection) formalName = "";
         }
         any* net = nullptr;
         if (!sigName.empty()) {

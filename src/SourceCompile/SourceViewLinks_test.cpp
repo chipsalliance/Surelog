@@ -563,6 +563,35 @@ TEST(SourceViewLinks, VhdlSharedEntity) {
   EXPECT_TRUE(children(two->Source_node(), vpiSrcVhdlGenericMap).empty());
 }
 
+// A named association of a record aggregate (a tagged_pattern) and a case
+// item are not in the source_linked_group: they get no link, and no error
+// (#4632). Their expressions are linked.
+TEST(SourceViewLinks, VhdlAggregateAssociationNotLinked) {
+  const std::string vhdl =
+      "entity Tp is port (S : in bit; Q : out bit_vector(3 downto 0)); end;\n"
+      "architecture R of Tp is\n"
+      "  type Rec_T is record A : bit_vector(3 downto 0); end record;\n"
+      "  constant C : Rec_T := (A => (others => '1'));\n"
+      "begin\n"
+      "  process (S) begin\n"
+      "    case S is\n"
+      "      when '1' => Q <= C.A;\n"
+      "      when others => Q <= (others => '0');\n"
+      "    end case;\n"
+      "  end process;\n"
+      "end;\n";
+  Compiled c({{"tp.vhd", vhdl}}, {"-elabuhdm", "-top", "Tp"});
+  ASSERT_TRUE(c.ok());
+  for (const Error& e : c.errors()->getErrors())
+    EXPECT_NE(e.getType(), ErrorDefinition::UHDM_WRONG_OBJECT_TYPE);
+  checkInvariants(c);
+  for (const source_link* l : c.links()) {
+    EXPECT_NE(l->Linked_object()->UhdmType(), T::uhdmtagged_pattern);
+    EXPECT_NE(l->Linked_object()->UhdmType(), T::uhdmcase_item);
+  }
+  EXPECT_NE(linkTo(c, T::uhdmparameter, "c", vpiOriginExact), nullptr);
+}
+
 TEST(SourceViewLinks, VhdlInstanceOfSvModule) {
   const std::string leaf =
       "module sv_leaf (input logic a, output logic y);\n  assign y = a;\n"

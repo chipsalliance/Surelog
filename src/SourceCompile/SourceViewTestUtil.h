@@ -166,6 +166,7 @@ class Compiled {
   Compiled& operator=(const Compiled&) = delete;
 
   bool ok() const { return m_parsed && m_design != nullptr; }
+  const ErrorContainer* errors() const { return m_errors.get(); }
   const fs::path& dir() const { return m_dir; }
   const fs::path& uhdm() const { return m_uhdm; }
   const Sources& sources() const { return m_sources; }

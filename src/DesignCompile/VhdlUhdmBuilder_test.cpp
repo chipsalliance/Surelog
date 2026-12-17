@@ -734,6 +734,55 @@ endmodule
   EXPECT_EQ(param("u5", "k"), 7);
 }
 
+TEST(VhdlUhdmBuilder, SvPositionalPortsOfVhdlEntityAllGenericsSet) {
+  // Positional port actuals of a SystemVerilog instance of a VHDL entity
+  // bind in the entity's port order, whatever the parameter overrides
+  // (#4639). With every generic overridden (`#(5, 6, 7)` parses as a module
+  // instantiation, not as a UDP's delay), the SystemVerilog elaboration
+  // named each port after its actual and the last one (`q2`, no port of
+  // the entity) was reported unsupported.
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"e.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity e is
+  generic (A : natural := 1; B : natural := 2; C : natural := 3);
+  port (x, y, z : in std_logic; q : out std_logic);
+end entity;
+architecture rtl of e is
+begin
+  q <= (x and y) or z;
+end architecture;
+)"},
+                                                            {"top.sv", R"(
+module top (input logic x, y, z, output logic q1, q2);
+  e #(5, 6)    u1 (x, y, z, q1);
+  e #(5, 6, 7) u2 (x, y, z, q2);
+endmodule
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  EXPECT_TRUE(d.reports(ErrorDefinition::UHDM_UNSUPPORTED_STMT).empty());
+  ASSERT_EQ(d.get()->TopModules()->size(), 1);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  for (std::string_view inst : {"u1", "u2"}) {
+    SCOPED_TRACE(std::string(inst));
+    const module_inst* m = findNamed<module_inst>(top->Modules(), inst);
+    ASSERT_NE(m, nullptr);
+    ASSERT_NE(m->Ports(), nullptr);
+    ASSERT_EQ(m->Ports()->size(), 4u);
+    const char* const formals[] = {"x", "y", "z", "q"};
+    const std::string last = StrCat("q", inst.substr(1));
+    const char* const actuals[] = {"x", "y", "z", last.c_str()};
+    for (size_t i = 0; i < 4; ++i) {
+      const port* p = m->Ports()->at(i);
+      EXPECT_EQ(p->VpiName(), formals[i]);
+      ASSERT_NE(p->High_conn(), nullptr) << formals[i];
+      EXPECT_EQ(p->High_conn()->VpiName(), actuals[i]);
+    }
+  }
+}
+
 TEST(VhdlUhdmBuilder, ComponentDefaultsGiveSvModuleParameters) {
   // A component bound to a SystemVerilog module by default binding: a
   // generic the instance leaves unassociated has the component's default
@@ -17289,6 +17338,72 @@ end package body;
   EXPECT_EQ(calls.target[11], std::set<int>{8});
   EXPECT_EQ(calls.target[17], std::set<int>{8});
   EXPECT_EQ(calls.target[21], std::set<int>{7});
+}
+
+// A literal of a user physical type is its position number, its value in
+// the primary unit (LRM 5.2.4.1): `1 kHz` is 1000 when kHz = 1000 Hz, and
+// a unit alone is the literal of 1 of it (#4665).  The type keeps its range
+// and its units; a constant folds through them.  A TIME literal keeps its
+// unit.
+TEST(VhdlUhdmBuilder, PhysicalLiteralIsItsPositionNumber) {
+  VhdlDesign d({R"(
+entity t is
+  port (n : in integer range 0 to 1000; m, k : out integer;
+        b : out boolean);
+end entity;
+architecture a of t is
+  type freq is range 0 to 2000000000 units
+    Hz;
+    kHz = 1000 Hz;
+    MHz = 1000 kHz;
+    hkHz = 0.5 kHz;
+  end units;
+  constant c : integer := 3 MHz / 1 kHz;
+  signal f : freq;
+begin
+  f <= n * 1 kHz;
+  m <= f / Hz;
+  k <= c + 2#11# hkHz / 1 Hz;
+  b <= 1 MHz > f after 1 ns;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const physical_typespec* pt = nullptr;
+  for (const typespec* ts : *top->Typespecs())
+    if (ts->VpiName() == "freq") pt = any_cast<const physical_typespec*>(ts);
+  ASSERT_NE(pt, nullptr);
+  ASSERT_NE(pt->Ranges(), nullptr);
+  EXPECT_EQ(constValue(pt->Ranges()->at(0)->Right_expr()), 2000000000);
+  ASSERT_NE(pt->Units(), nullptr);
+  std::vector<std::string> units;
+  for (const enum_const* u : *pt->Units())
+    units.push_back(StrCat(u->VpiName(), "=", u->VpiValue()));
+  EXPECT_EQ(units,
+            (std::vector<std::string>{"hz=UINT:1", "khz=UINT:1000",
+                                      "mhz=UINT:1000000", "hkhz=UINT:500"}));
+  auto operand = [&](std::string_view lhs, size_t i) -> const any* {
+    const operation* op = any_cast<const operation*>(rhsOf(top, lhs));
+    if (op == nullptr || op->Operands() == nullptr ||
+        op->Operands()->size() <= i)
+      return nullptr;
+    return op->Operands()->at(i);
+  };
+  const constant* khz = any_cast<const constant*>(operand("f", 1));
+  ASSERT_NE(khz, nullptr);
+  EXPECT_EQ(khz->VpiValue(), "UINT:1000");
+  EXPECT_EQ(khz->VpiDecompile(), "1kHz");
+  EXPECT_EQ(constValue(operand("m", 1)), 1);
+  // c = 3000000 / 1000, folded; 2#11# hkHz is 3 * 500.
+  int64_t c = -1;
+  for (const param_assign* pa : *top->Param_assigns())
+    if (pa->Lhs()->VpiName() == "c") c = constValue(pa->Rhs());
+  EXPECT_EQ(c, 3000);
+  const operation* div = any_cast<const operation*>(operand("k", 1));
+  ASSERT_NE(div, nullptr);
+  EXPECT_EQ(constValue(div->Operands()->at(0)), 1500);
+  EXPECT_EQ(constValue(operand("b", 0)), 1000000);
 }
 
 }  // namespace SURELOG

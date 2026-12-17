@@ -5,8 +5,6 @@
 // input value.
 // Oracle: golden.vhd, top.sv written in VHDL, run under nvc (--std=2019)
 // with every check TRUE.
-// EXPECTED TO FAIL: Surelog reports UH0701 on u2's last positional port
-// when every generic is overridden (#4639).
 module sv_top_vhdl_positional (
   input  logic [5:0] a, b, c,
   output logic [5:0] y1, y2,

@@ -8,8 +8,6 @@
 -- configuration specification, and a block.  (The access and protected
 -- types are dropped.)  The values come from `in` ports, and each
 -- check_<n> port is TRUE for every input.
--- EXPECTED TO FAIL: check_4 is not proven: a physical literal keeps its
--- abstract literal (Surelog #4665).
 package gather_gen is
   generic (
     --  Comment for the generic type

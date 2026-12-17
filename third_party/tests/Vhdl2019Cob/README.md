@@ -64,7 +64,7 @@ gate. Its checks are not proven on a synthesis reader's netlist
 | `nvc/issue852` | Surelog #4667 (a record signal initialised by a function returning a constrained local variable stays unconstrained); read_uhdm: a record signal loses its initial value once an element is written (uhdm2rtlil #2210) |
 | `nvc/value4` | read_uhdm: a string literal of an array of a character enumeration is read as ASCII (uhdm2rtlil #2215) |
 | `nvc/arith6` | read_uhdm: a variable's implicit initial value (`integer'left`) is not applied (uhdm2rtlil #2170) |
-| `ghdl/issue3033` | Surelog #4665 (a physical literal keeps its abstract literal); read_uhdm: a loop over `'range` of an unconstrained formal does not run (uhdm2rtlil #2213), `'image` (uhdm2rtlil #2190) |
+| `ghdl/issue3033` | read_uhdm: a loop over `'range` of an unconstrained formal does not run (uhdm2rtlil #2213), `'image` (uhdm2rtlil #2190) |
 | `ghdl/issue3223` | read_uhdm: an unconstrained array view port measures one element (uhdm2rtlil #2212) |
 | `ghdl/issue3271` | read_uhdm: a `'Z'` driven onto a std_logic port is connected as a constant (uhdm2rtlil #2211) |
 | `ghdl/issue3464` | Surelog #4664 (a case generate over character-literal choices is UH0701) |
@@ -79,4 +79,3 @@ gate. Its checks are not proven on a synthesis reader's netlist
 | `nvc/lcs2016_72b` | read_uhdm: a function returning a local integer_vector (uhdm2rtlil #2205); `'length` of an unconstrained formal (uhdm2rtlil #2196) |
 | `nvc/lcs2016_i03` | Surelog #4679 (a signature on a generic map formal is a syntax error) |
 | `ghdl/issue3203` | read_uhdm: an unconstrained array view port measures one element (uhdm2rtlil #2212) |
-| `ghdl/issue3447` | Surelog #4665 (a physical literal keeps its abstract literal) |
