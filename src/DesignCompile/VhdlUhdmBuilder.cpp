@@ -8696,17 +8696,24 @@ class VhdlUhdmBuilder::Impl {
     // A range (`lo to hi`, `x'range`), or the name of a scalar subtype,
     // which stands for its range (LRM 9.3.3.3).  The name of any other type
     // is no index set: it is the element of a record that bears it.
+    std::vector<range*> rs;
     if (dr->range() == nullptr) {
       VP::NameContext* prefix = nullptr;
       std::string attr;
       Ctx* at = nullptr;
       int64_t dim = 1;
-      if (!rangeAttribute(dr, sc, prefix, attr, at, dim) &&
-          !scalarTypeMark(dr, sc))
+      if (rangeAttribute(dr, sc, prefix, attr, at, dim)) {
+        // x'range: a range only where x's folds (not that of an
+        // unconstrained formal); no report when it does not.
+        if (!rangesFromPrefix(prefix, attr == "reverse_range", sc, rs, dr,
+                              false, dim))
+          return false;
+      } else if (!scalarTypeMark(dr, sc)) {
         return false;
+      }
     }
-    std::vector<range*> rs;
-    if (!buildDiscreteRange(dr, sc, rs) || rs.size() != 1) return false;
+    if (rs.empty() && !buildDiscreteRange(dr, sc, rs)) return false;
+    if (rs.size() != 1) return false;
     if (!constValue(rs[0]->Left_expr(), left) ||
         !constValue(rs[0]->Right_expr(), right))
       return false;
@@ -8844,7 +8851,15 @@ class VhdlUhdmBuilder::Impl {
           if (!constantChoiceRange(ch->discrete_range(), sc, from, to)) {
             // `cbv => v` where cbv is also the name of a type that is no
             // index set: the element cbv of a record.
-            if (bareIdChoice(ch) && !scalarTypeMark(ch->discrete_range(), sc))
+            // `v'range => x` of an object whose range does not fold here
+            // (an unconstrained formal): the choice as written.
+            VP::NameContext* prefix = nullptr;
+            std::string attr;
+            Ctx* at = nullptr;
+            int64_t dim = 1;
+            if ((bareIdChoice(ch) &&
+                 !scalarTypeMark(ch->discrete_range(), sc)) ||
+                rangeAttribute(ch->discrete_range(), sc, prefix, attr, at, dim))
               addOperand(
                   op, taggedPattern(ch, buildExpr(el->expression(), sc), sc));
             else
@@ -11274,7 +11289,10 @@ class VhdlUhdmBuilder::Impl {
   // synthesis tool gives it (#4406).  Unconstrained integer, natural and
   // positive, and a range with a bound that does not fold, stay 32-bit.
   // Only the object is resized: its symbol keeps the integer subtype,
-  // whose range the 'high / 'low / 'range attributes read.
+  // whose range the 'high / 'low / 'range attributes read, and the vector
+  // names that subtype as its vpiTypedefAlias, so that a reader of the
+  // UHDM has its bounds too (`range 3 to 9`: 'left, the implicit initial
+  // value, is 3).
   typespec* intRangeAsVector(typespec* ts, Ctx* c) {
     if (any_cast<int_typespec*>(ts) == nullptr) return ts;
     int64_t l = 0, r = 0;
@@ -11298,6 +11316,7 @@ class VhdlUhdmBuilder::Impl {
     VectorOfrange* rs = s.MakeRangeVec();
     rs->push_back(rg);
     t->Ranges(rs);
+    t->Typedef_alias(refTs(ts, t));
     m_tsFamily[t] = "integer";
     return t;
   }
@@ -13509,6 +13528,8 @@ class VhdlUhdmBuilder::Impl {
       const std::string attr =
           idOf(chain.back()->name_attribute_part()->attribute_designator());
       if (attr != "range" && attr != "reverse_range") return n;
+      // x'range, x'reverse_range of an object as of a type: a range.
+      return nullptr;
     }
     // t'pos(x), t'val(n), t'succ(x): a value too.
     if (chain.size() > 2 && chain.back()->association_list() &&
@@ -13517,6 +13538,7 @@ class VhdlUhdmBuilder::Impl {
                                         ->name_attribute_part()
                                         ->attribute_designator());
       if (attr != "range" && attr != "reverse_range") return n;
+      return nullptr;
     }
     // t(x): a conversion, a call or an element.  A discrete subtype, which
     // is what a choice that is a range names, has no index constraint.
@@ -17466,6 +17488,11 @@ class VhdlUhdmBuilder::Impl {
   // instantiated, by port.
   using PortBounds = std::map<std::string, std::pair<int64_t, int64_t>>;
   const PortBounds* m_portBounds = nullptr;
+  // ...and the length of each actual that is a value without bounds of its
+  // own -- a string or bit string literal, a positional aggregate: the
+  // port's index range starts at the left bound of its index subtype.
+  using PortLengths = std::map<std::string, int64_t>;
+  const PortLengths* m_portLengths = nullptr;
 
   // A one-dimensional array of bits or std_ulogic with no index range.
   // string, without an index range of its own.
@@ -18168,6 +18195,7 @@ class VhdlUhdmBuilder::Impl {
     // The index range of each actual that has a static one: an
     // unconstrained port takes it (LRM 6.5.6.3).
     PortBounds portBounds;
+    PortLengths portLengths;
     if (ci->port_map_aspect()) {
       for (auto& [local, ae] : associate(
                ci->port_map_aspect()->association_list(), f.ports, unknownUnit,
@@ -18199,6 +18227,17 @@ class VhdlUhdmBuilder::Impl {
                      exprBounds(x, sc, d) && d.length() > 0)
               // A value: a call (to_unsigned(4, 4)), a conversion.
               portBounds[formal] = {d.l, d.r};
+            else if (ae->actual_part()->name() == nullptr &&
+                     ae->actual_part()->actual_designator() &&
+                     ae->actual_part()->actual_designator()->expression()) {
+              // "10101", X"F", ('1', '0'): no bounds of its own.
+              Val v;
+              if (valExpr(ae->actual_part()->actual_designator()->expression(),
+                          sc, nullptr, v) &&
+                  v.kind == Val::Array && !v.bounded && v.norm &&
+                  !v.elems.empty())
+                portLengths[formal] = (int64_t)v.elems.size();
+            }
           }
         }
       }
@@ -18556,6 +18595,7 @@ class VhdlUhdmBuilder::Impl {
       m_instDepth++;
       m_actualScopes.push_back(&sc);
       m_portBounds = &portBounds;
+      m_portLengths = &portLengths;
       m_portPieceTypes = &pieceTypes;
       const PortTypes portTypes =
           (ci->port_map_aspect() && !bindPorts)
@@ -20565,6 +20605,8 @@ class VhdlUhdmBuilder::Impl {
     // For this unit only: not for the instances inside it.
     const PortBounds* const portBounds = m_portBounds;
     m_portBounds = nullptr;
+    const PortLengths* const portLengths = m_portLengths;
+    m_portLengths = nullptr;
     const PortPieceTypes* const pieceTypes = m_portPieceTypes;
     m_portPieceTypes = nullptr;
     const PortTypes* const portTypes = m_portTypes;
@@ -20664,6 +20706,21 @@ class VhdlUhdmBuilder::Impl {
               (unconstrainedVector(ts) || unconstrainedString(ts))) {
             // An unconstrained port has the index range of its actual.
             auto b = portBounds->find(pname);
+            int64_t left = 0;
+            if (b == portBounds->end() && portLengths &&
+                indexLeftOf(ts, left)) {
+              // A literal: from the left bound of the index subtype,
+              // ascending (LRM 9.2.5, 9.3.2).
+              auto n = portLengths->find(pname);
+              if (n != portLengths->end()) {
+                ts = constrain(
+                    ts,
+                    {makeRange(intConst(left, id),
+                               intConst(left + n->second - 1, id), id, true)},
+                    id);
+                if (declNts == declTs) nts = ts;
+              }
+            }
             if (b != portBounds->end()) {
               ts = constrain(ts,
                              {makeRange(intConst(b->second.first, id),

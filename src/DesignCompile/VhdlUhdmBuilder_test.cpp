@@ -17035,4 +17035,147 @@ end architecture;
   EXPECT_EQ(k->VpiValue(), "STRING:bbc");
 }
 
+TEST(VhdlUhdmBuilder, IntegerRangeVectorKeepsBounds) {
+  // The vector a signal of a range-constrained integer is given names the
+  // integer subtype as its vpiTypedefAlias: its bounds, and with them
+  // 'left (the implicit initial value), stay in the UHDM (#4670).
+  VhdlDesign d({R"(
+entity t is
+  port (i : in natural range 0 to 3; o : out integer);
+end entity;
+architecture rtl of t is
+  signal c : integer range 3 to 9;
+  signal x : integer range 7 downto -2;
+begin
+  o <= c + x + i;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* t = d.get()->TopModules()->at(0);
+  struct Want {
+    const char* name;
+    int64_t width;
+    int64_t left;
+    int64_t right;
+  };
+  for (const Want& w :
+       {Want{"c", 4, 3, 9}, Want{"x", 4, 7, -2}, Want{"i", 2, 0, 3}}) {
+    const logic_net* n = findNamed<logic_net>(t->Nets(), w.name);
+    ASSERT_NE(n, nullptr) << w.name;
+    const logic_typespec* lt =
+        any_cast<const logic_typespec*>(n->Typespec()->Actual_typespec());
+    ASSERT_NE(lt, nullptr) << w.name;
+    // Still the vector of the fewest bits (#4406)...
+    ASSERT_NE(lt->Ranges(), nullptr) << w.name;
+    EXPECT_EQ(constValue(lt->Ranges()->at(0)->Left_expr()), w.width - 1)
+        << w.name;
+    // ...whose alias is the integer subtype, with its range.
+    ASSERT_NE(lt->Typedef_alias(), nullptr) << w.name;
+    const int_typespec* it =
+        any_cast<const int_typespec*>(lt->Typedef_alias()->Actual_typespec());
+    ASSERT_NE(it, nullptr) << w.name;
+    ASSERT_NE(it->Ranges(), nullptr) << w.name;
+    ASSERT_EQ(it->Ranges()->size(), 1) << w.name;
+    EXPECT_EQ(constValue(it->Ranges()->at(0)->Left_expr()), w.left) << w.name;
+    EXPECT_EQ(constValue(it->Ranges()->at(0)->Right_expr()), w.right) << w.name;
+  }
+}
+
+TEST(VhdlUhdmBuilder, AggregateChoiceObjectRange) {
+  // (a'range => v), (a'reverse_range => v): the object's index range, one
+  // indexed element per position, as (3 downto 0 => v) is (#4671).
+  VhdlDesign d({R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity t is
+  port (o : out std_logic_vector(3 downto 0);
+        p : out std_logic_vector(0 to 2));
+end entity;
+architecture rtl of t is
+  signal a : std_logic_vector(3 downto 0);
+  signal b : std_logic_vector(0 to 2);
+begin
+  a <= (a'range => '1');
+  b <= (b'reverse_range => '0');
+  o <= a;
+  p <= b;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* t = d.get()->TopModules()->at(0);
+  auto tags = [&](std::string_view lhs) {
+    std::vector<std::string> out;
+    const operation* op = any_cast<const operation*>(contRhs(t, lhs));
+    if (op == nullptr || op->Operands() == nullptr) return out;
+    for (const any* o : *op->Operands()) {
+      const tagged_pattern* tp = any_cast<const tagged_pattern*>(o);
+      out.emplace_back(tp ? std::string(tp->VpiName()) : "?");
+    }
+    return out;
+  };
+  EXPECT_EQ(tags("a"), (std::vector<std::string>{"0", "1", "2", "3"}));
+  EXPECT_EQ(tags("b"), (std::vector<std::string>{"0", "1", "2"}));
+}
+
+TEST(VhdlUhdmBuilder, UnconstrainedPortTakesLiteralBounds) {
+  // An unconstrained port associated with a literal has the literal's
+  // range: from the left bound of the index subtype, ascending -- natural
+  // for std_logic_vector (0 to 4), positive for string (1 to 3) (#4672).
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"top.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity sub is
+  port (p : in std_logic_vector; h : in std_logic_vector;
+        s : in string; o : out std_logic_vector);
+end entity;
+architecture rtl of sub is
+begin
+  o <= p;
+end architecture;
+library ieee;
+use ieee.std_logic_1164.all;
+entity top is
+  port (o : out std_logic_vector(4 downto 0));
+end entity;
+architecture rtl of top is
+begin
+  u : entity work.sub port map (p => "10101", h => X"A5", s => "abc",
+                                o => o);
+end architecture;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* top =
+      findNamed<module_inst>(d.get()->TopModules(), "work@top");
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Modules(), nullptr);
+  const module_inst* u = findNamed<module_inst>(top->Modules(), "u");
+  ASSERT_NE(u, nullptr);
+  struct Want {
+    const char* name;
+    int64_t left;
+    int64_t right;
+  };
+  for (const Want& w : {Want{"p", 0, 4}, Want{"h", 0, 7}, Want{"s", 1, 3}}) {
+    const port* pt = findNamed<port>(u->Ports(), w.name);
+    ASSERT_NE(pt, nullptr) << w.name;
+    ASSERT_NE(pt->Typespec(), nullptr) << w.name;
+    const typespec* ts = pt->Typespec()->Actual_typespec();
+    const VectorOfrange* rs = nullptr;
+    if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts))
+      rs = lt->Ranges();
+    else if (const string_typespec* st = any_cast<const string_typespec*>(ts))
+      rs = st->Ranges();
+    ASSERT_NE(rs, nullptr) << w.name;
+    ASSERT_EQ(rs->size(), 1) << w.name;
+    EXPECT_EQ(constValue(rs->at(0)->Left_expr()), w.left) << w.name;
+    EXPECT_EQ(constValue(rs->at(0)->Right_expr()), w.right) << w.name;
+  }
+}
+
 }  // namespace SURELOG
