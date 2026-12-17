@@ -1822,7 +1822,9 @@ class VhdlUhdmBuilder::Impl {
   // reported, not expanded (`32222222222sb"1"` would need 32 GB).
   static constexpr int64_t kMaxLiteralBits = int64_t(1) << 20;
 
-  expr* bitStringLiteral(const std::string& text, Ctx* c) {
+  // The bits of a bit string literal, [length] base "digits" with base in
+  // B O X D UB UO UX SB SO SX (VHDL-2008); false when it is not modelled.
+  static bool bitStringBits(const std::string& text, std::string& bits) {
     // [length] base "digits", base in B O X D UB UO UX SB SO SX (2008).
     const size_t q = text.find('"');
     std::string prefix = lower(text.substr(0, q));
@@ -1833,18 +1835,18 @@ class VhdlUhdmBuilder::Impl {
     int64_t len = -1;
     if (i && (!parseUnsigned(std::string_view(prefix).substr(0, i), len) ||
               len > kMaxLiteralBits))
-      return unsupportedExpr(c);
+      return false;
     std::string base = prefix.substr(i);
     const bool isSigned = !base.empty() && base[0] == 's';
     if (!base.empty() && (base[0] == 's' || base[0] == 'u')) base.erase(0, 1);
-    std::string bits;
+    bits.clear();
     if (base == "d") {
       // d"" is the empty string (LRM 15.8).  Any number of digits: the
       // value is converted exactly (NvcRegress issue731 has 56 of them).
       if (digits.size() > 4096 ||
           !std::all_of(digits.begin(), digits.end(),
                        [](char ch) { return std::isdigit((unsigned char)ch); }))
-        return unsupportedExpr(c);
+        return false;
       std::string dec = digits;
       while (!dec.empty()) {
         // dec /= 2, the remainder is the next bit (LSB first).
@@ -1889,6 +1891,12 @@ class VhdlUhdmBuilder::Impl {
         bits.insert(bits.begin(), len - bits.size(), fill);
       }
     }
+    return true;
+  }
+
+  expr* bitStringLiteral(const std::string& text, Ctx* c) {
+    std::string bits;
+    if (!bitStringBits(text, bits)) return unsupportedExpr(c);
     return makeConst("BIN:" + bits, (int32_t)bits.size(), vpiBinaryConst, text,
                      c);
   }
@@ -6341,31 +6349,14 @@ class VhdlUhdmBuilder::Impl {
   }
 
   // B"0101", X"1F", O"17": one character an element.
-  static bool valBitString(std::string text, Val& out) {
-    text = lower(text);
-    const size_t q = text.find('"');
-    if (q != 1 || text.size() < 3 || text.back() != '"') return false;
-    const int bits =
-        text[0] == 'b' ? 1 : (text[0] == 'o' ? 3 : (text[0] == 'x' ? 4 : 0));
-    if (bits == 0) return false;
+  static bool valBitString(const std::string& text, Val& out) {
+    std::string bits;
+    if (!bitStringBits(text, bits)) return false;
     out = Val();
     out.kind = Val::Array;
     out.norm = true;
     out.elem = std::make_shared<Val>(vChar('0', Val::Unknown));
-    for (size_t k = 2; k + 1 < text.size(); k++) {
-      const char c = text[k];
-      if (c == '_') continue;
-      int v = 0;
-      if (c >= '0' && c <= '9')
-        v = c - '0';
-      else if (c >= 'a' && c <= 'f')
-        v = c - 'a' + 10;
-      else
-        return false;
-      if (v >= (1 << bits)) return false;
-      for (int b = bits; b-- > 0;)
-        out.elems.push_back(vChar(((v >> b) & 1) ? '1' : '0', Val::Unknown));
-    }
+    for (char b : bits) out.elems.push_back(vChar(b, Val::Unknown));
     return true;
   }
 
@@ -9371,10 +9362,17 @@ class VhdlUhdmBuilder::Impl {
     const std::vector<VP::Association_elementContext*> els =
         args->association_element();
     Val p, arg, out;
+    // A bit-string literal (10D"500") is a string actual too: its
+    // characters are bit literals.
+    auto isText = [](const Val& v) {
+      return v.kind == Val::Array &&
+             std::all_of(v.elems.begin(), v.elems.end(), [](const Val& c) {
+               return c.kind == Val::Char && c.et == nullptr;
+             });
+    };
     if (els.size() != 1 || els[0]->formal_part() ||
         !protoOfType(nullptr, ts, p) ||
-        !valActual(els[0]->actual_part(), sc, nullptr, arg) ||
-        !valIsString(arg))
+        !valActual(els[0]->actual_part(), sc, nullptr, arg) || !isText(arg))
       return nullptr;
     std::string text;
     for (const Val& c : arg.elems) text.push_back(static_cast<char>(c.i));
@@ -9382,19 +9380,39 @@ class VhdlUhdmBuilder::Impl {
     if (!valParse(p, text, k, out)) return nullptr;
     valSkipSpace(text, k);
     if (k != text.size()) return nullptr;
-    if (out.kind == Val::Int && out.boolean)
-      return makeConst(out.i ? "BIN:1" : "BIN:0", 1, vpiBinaryConst,
-                       out.i ? "true" : "false", part);
-    if (out.kind == Val::Int && out.et == nullptr) return intConst(out.i, part);
-    if (out.kind == Val::Array && !out.elems.empty() &&
-        std::all_of(out.elems.begin(), out.elems.end(), [](const Val& e) {
+    expr* x = valToExpr(out, part);
+    // An aggregate takes the type of the attribute's prefix.
+    if (any_cast<operation*>(x) && x->Typespec() == nullptr)
+      x->Typespec(refTs(const_cast<typespec*>(ts), x));
+    return x;
+  }
+
+  // The expression of a computed value: a literal, or a positional
+  // aggregate of the values of its elements.  Null for what has no
+  // literal here (a real, an enumeration literal, a null array).
+  expr* valToExpr(const Val& v, Ctx* c) {
+    if (v.kind == Val::Int && v.boolean)
+      return makeConst(v.i ? "BIN:1" : "BIN:0", 1, vpiBinaryConst,
+                       v.i ? "true" : "false", c);
+    if (v.kind == Val::Int && v.et == nullptr) return intConst(v.i, c);
+    if ((v.kind != Val::Array && v.kind != Val::Record) || v.elems.empty())
+      return nullptr;
+    if (v.kind == Val::Array &&
+        std::all_of(v.elems.begin(), v.elems.end(), [](const Val& e) {
           return e.kind == Val::Char && e.et == nullptr;
         })) {
       std::string body;
-      for (const Val& e : out.elems) body.push_back(static_cast<char>(e.i));
-      return stringLiteral("\"" + body + "\"", part);
+      for (const Val& e : v.elems) body.push_back(static_cast<char>(e.i));
+      return stringLiteral("\"" + body + "\"", c);
     }
-    return nullptr;
+    operation* op = makeOp(vpiAssignmentPatternOp, c);
+    for (const Val& e : v.elems) {
+      expr* x = valToExpr(e, c);
+      if (x == nullptr) return nullptr;
+      addOperand(op, x);
+    }
+    op->VpiFlattened(true);
+    return op;
   }
 
   expr* buildAttribute(const std::string& attr, any* prefix, const typespec* ts,
@@ -11005,9 +11023,9 @@ class VhdlUhdmBuilder::Impl {
     if (ts == nullptr || e == nullptr) return ts;
     if (const VectorOfrange* rs = rangesOf(ts); rs && !rs->empty()) return ts;
     const array_typespec* at = any_cast<const array_typespec*>(ts);
-    if (!unconstrainedVector(ts) &&
-        (at == nullptr || !at->VhpiIsUnconstrainedP()))
-      return ts;
+    // (An array whose index is `(open)` has no range either: LRM 6.4.2.2
+    // constrains it from the initial value too.)
+    if (!unconstrainedVector(ts) && at == nullptr) return ts;
     if (VP::Simple_expressionContext* se = e->simple_expression();
         se && se->primary().size() == 1 && !se->DOUBLESTAR()) {
       if (se->primary(0)->aggregate() || se->primary(0)->BIT_STRING_LITERAL())
@@ -11213,7 +11231,9 @@ class VhdlUhdmBuilder::Impl {
           sy.initScope = &sc;
           sy.cell = computed;
         }
-        rhs = asContextType(buildConditionalExpr(init, sc), tsFamily(ts));
+        rhs = buildConditionalExpr(init, sc);
+        specializeReturnTo(rhs, ts);
+        rhs = asContextType(rhs, tsFamily(ts));
       }
     } else {
       rhs = value;
@@ -11918,7 +11938,7 @@ class VhdlUhdmBuilder::Impl {
     return sc.own(name) ? name : "";
   }
 
-  // The subtype of the object `lhs` names, when it is constrained.
+  // The subtype of the object `lhs` names.
   static const typespec* targetSubtype(const any* lhs) {
     const ref_obj* r = any_cast<const ref_obj*>(lhs);
     if (r == nullptr || any_cast<const hier_path*>(lhs) ||
@@ -11930,17 +11950,43 @@ class VhdlUhdmBuilder::Impl {
       rt = io->Typespec();
     if (const port* pt = any_cast<const port*>(r->Actual_group()))
       rt = pt->Typespec();
-    const typespec* ts = rt ? rt->Actual_typespec() : nullptr;
-    int64_t l = 0, rr = 0;
-    return ts && rangeBounds(ts, l, rr) ? ts : nullptr;
+    return rt ? rt->Actual_typespec() : nullptr;
+  }
+
+  // A name for the constraints of `ts`, a constrained one-dimensional
+  // array (7_downto_0) or a record whose elements are (f_3_downto_0); empty
+  // otherwise.  No space in it: readers make identifiers of it.
+  static std::string subtypeKey(const typespec* ts) {
+    if (ts == nullptr) return {};
+    if (const struct_typespec* st = any_cast<const struct_typespec*>(ts)) {
+      std::string key;
+      if (st->Members())
+        for (const typespec_member* m : *st->Members()) {
+          const std::string k = subtypeKey(
+              m->Typespec() ? m->Typespec()->Actual_typespec() : nullptr);
+          if (k.empty()) continue;
+          if (!key.empty()) key += "_";
+          key += std::string(m->VpiName()) + "_" + k;
+        }
+      return key;
+    }
+    const VectorOfrange* rs = rangesOf(ts);
+    int64_t l = 0, r = 0;
+    if (rs == nullptr || rs->size() != 1 || !rangeBounds(ts, l, r)) return {};
+    const bool down = rs->front()->Left_expr() && l > r;
+    return std::to_string(l) + (down ? "_downto_" : "_to_") + std::to_string(r);
+  }
+
+  void specializeReturn(expr* rhs, const any* lhs) {
+    specializeReturnTo(rhs, targetSubtype(lhs));
   }
 
   // x := f(a), f being declared `return rv of T` (VHDL-2019, LCS-2016-072b):
-  // inside f, rv is the subtype of the call's target.  The call binds to a
-  // copy of f built with rv that subtype, f(7_downto_0), one per target
-  // subtype and region, so rv'length and an object of subtype rv have the
-  // target's bounds.  (No space in the name: readers make identifiers of it.)
-  void specializeReturn(expr* rhs, const any* lhs) {
+  // inside f, rv is the subtype of the call's target, here `target`.  The
+  // call binds to a copy of f built with rv that subtype, f(7_downto_0),
+  // one per target subtype and region, so rv'length and an object of
+  // subtype rv have the target's bounds.
+  void specializeReturnTo(expr* rhs, const typespec* target) {
     func_call* fc = any_cast<func_call*>(rhs);
     function* f = fc ? any_cast<function*>(fc->Function()) : nullptr;
     if (f == nullptr) return;
@@ -11953,15 +11999,9 @@ class VhdlUhdmBuilder::Impl {
     if (spec == nullptr || spec->function_specification() == nullptr ||
         spec->function_specification()->identifier() == nullptr)
       return;
-    const typespec* target = targetSubtype(lhs);
-    int64_t l = 0, r = 0;
-    if (target == nullptr || !rangeBounds(target, l, r)) return;
-    const VectorOfrange* rs = rangesOf(target);
-    const bool down =
-        rs && rs->size() == 1 && rs->front()->Left_expr() && l > r;
-    const std::string name = std::string(f->VpiName()) + "(" +
-                             std::to_string(l) + (down ? "_downto_" : "_to_") +
-                             std::to_string(r) + ")";
+    const std::string key = subtypeKey(target);
+    if (key.empty()) return;
+    const std::string name = std::string(f->VpiName()) + "(" + key + ")";
     VScope& into = *it->second.decl;
     if (!into.own(name)) {
       SubprogramInstance inst;
@@ -12466,7 +12506,9 @@ class VhdlUhdmBuilder::Impl {
         typespec* vts = constrainedByInit(ts, init, c, sc);
         variables* v = makeVar(name, vts, id, sc);
         if (init) {
-          expr* x = asContextType(buildConditionalExpr(init, sc), tsFamily(ts));
+          expr* x = buildConditionalExpr(init, sc);
+          specializeReturnTo(x, vts);
+          x = asContextType(x, tsFamily(ts));
           x->VpiParent(v);
           v->Expr(x);
         }
@@ -15061,6 +15103,7 @@ class VhdlUhdmBuilder::Impl {
       if (nt->Expr() != nullptr) return;
       expr* x = buildConditionalExpr(init, sc);
       if (x == nullptr) return;
+      specializeReturnTo(x, ts);
       x = asContextType(x, fam);
       x->VpiParent(nt);
       nt->Expr(x);
@@ -15068,6 +15111,7 @@ class VhdlUhdmBuilder::Impl {
       if (v->Expr() != nullptr) return;
       expr* x = buildConditionalExpr(init, sc);
       if (x == nullptr) return;
+      specializeReturnTo(x, ts);
       x = asContextType(x, fam);
       x->VpiParent(v);
       v->Expr(x);
