@@ -404,6 +404,23 @@ void ModuleInstance::setOverridenParam(std::string_view name) {
   m_overridenParams.emplace(name);
 }
 
+void ModuleInstance::setOverridenParam(std::string_view name,
+                                       const FileContent* fC, NodeId node) {
+  m_overridenParams.emplace(name);
+  if (fC != nullptr && node) {
+    m_overrides.insert_or_assign(std::string(name), std::make_pair(fC, node));
+  }
+}
+
+bool ModuleInstance::getOverride(std::string_view name, const FileContent*& fC,
+                                 NodeId& node) const {
+  auto it = m_overrides.find(name);
+  if (it == m_overrides.end()) return false;
+  fC = it->second.first;
+  node = it->second.second;
+  return true;
+}
+
 bool ModuleInstance::isOverridenParam(std::string_view name) const {
   if (m_overridenParams.find(name) == m_overridenParams.end()) return false;
   return true;

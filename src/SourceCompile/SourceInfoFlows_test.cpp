@@ -665,9 +665,8 @@ TEST_F(SourceInfoFlows, SvLinkWithoutCache) {
   ASSERT_EQ(c.run("-sepcomp top.sv"), 0) << c.log();
   ASSERT_EQ(c.run("-link -nocache"), 0) << c.log();
   RESTORED(c);
-  // Not checkPositions: the single-shot design has #4642 (the u_leaf #(.N(8))
-  // value at 7:0), OverriddenParameterValue.
   EXPECT_TRUE(sameText(c.dump(), a.dump()));
+  EXPECT_GT(checkPositions(c.design(), c.dir()), 10u);
   // Again, now that a -nocache link has run in this directory, and with
   // -sourceview.
   for (const char* link : {"-link -nocache", "-link -sourceview"}) {
@@ -689,9 +688,10 @@ TEST_F(SourceInfoFlows, SvLinkWithoutCache) {
   EXPECT_EQ(s.run("-link -nocache"), 0) << s.log();
 }
 
-// #4642: the elaborated value of an overridden parameter is located at the
-// module's default value, or at column 0 when the module is undefined, not at
-// the override (u.sv:2:14-2:15).  The same in every flow.
+// The elaborated value of an overridden parameter is located at the
+// override, `8` (u.sv:2:13-2:14), whether the module is defined or not.  It
+// was located at the module's default value, or at column 0 when the module
+// is undefined (#4642).
 TEST_F(SourceInfoFlows, OverriddenParameterValue) {
   const File top = {"u.sv",
                     "module top (input logic a, output logic y);\n"
@@ -714,14 +714,12 @@ TEST_F(SourceInfoFlows, OverriddenParameterValue) {
   Flow d("defined", {top, leaf});
   ASSERT_EQ(d.run("-parse -nocache -nobuiltin u.sv leaf.sv"), 0) << d.log();
   RESTORED(d);
-  // Once fixed: {"u.sv:2:14-2:15"}.
-  EXPECT_EQ(values(d), std::set<std::string>({"leaf.sv:1:33-1:34"}))
-      << "#4642 fixed: expect u.sv:2:14-2:15";
+  EXPECT_EQ(values(d), std::set<std::string>({"u.sv:2:13-2:14"}));
+  EXPECT_GT(checkPositions(d.design(), d.dir()), 5u);
   Flow u("undefined", {top});
   ASSERT_EQ(u.run("-parse -nocache -nobuiltin u.sv"), 0) << u.log();
   RESTORED(u);
-  EXPECT_EQ(values(u), std::set<std::string>({"u.sv:2:0-2:0"}))
-      << "#4642 fixed: expect u.sv:2:14-2:15";
+  EXPECT_EQ(values(u), std::set<std::string>({"u.sv:2:13-2:14"}));
 }
 
 // A precompiled package is picked by file NAME, but used only for the very
