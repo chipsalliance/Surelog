@@ -9,9 +9,8 @@
 -- static), the increments are enabled by `in` ports and a plain counter
 -- pair is kept beside it as the reference.  check_<n> ports are TRUE on
 -- every cycle.
--- EXPECTED TO FAIL: under -synth Surelog drops the private protected
--- variables as shared variables (#4647), and read_uhdm refuses a
--- protected-type variable inside a protected type (uhdm2rtlil #2200).
+-- EXPECTED TO FAIL: read_uhdm refuses a protected-type variable inside a
+-- protected type (uhdm2rtlil #2200).
 entity protected12 is
     port ( clk : in bit := '0';
            e1, e2 : in bit := '0';
