@@ -6,8 +6,8 @@
 -- an element of each result, and the upstream assertions are check_<n>
 -- ports, TRUE for every input.
 -- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist:
--- Surelog drops the return identifier and leaves the unconstrained type
--- in its place, so nothing sizes the result (#4631).
+-- no call of the record-typed `return result_t of rec_t` is bound to a
+-- sized copy of iota (#4655).
 entity func23 is
     port ( sel1 : in integer range 1 to 5 := 1;
            sel2 : in integer range 7 to 12 := 7;

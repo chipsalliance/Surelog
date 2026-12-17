@@ -4,9 +4,6 @@
 -- ATTRIBUTE prefix (return_value'length) to size a numeric_std
 -- conversion.  The value converted comes from an `in` port; the upstream
 -- 42 is kept as one check.  check_<n> is TRUE for every input.
--- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist:
--- Surelog drops the return identifier and leaves the unconstrained type
--- in its place, so nothing sizes the result (#4631).
 library ieee;
 use ieee.numeric_std.all;
 

@@ -6,9 +6,10 @@
 -- constant, of several index ranges).  An `in` port selects an element of
 -- each result, and the upstream assertions are check_<n> ports, TRUE for
 -- every input.
--- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist:
--- Surelog drops the return identifier and leaves the unconstrained type
--- in its place, so nothing sizes the result (#4631).
+-- EXPECTED TO FAIL: check_1 to check_3 are not proven on read_uhdm's
+-- netlist: iota returns integer_vector, and a function returning a local
+-- integer_vector reads as zeros (uhdm2rtlil #2205); check_4's constant
+-- initializer is not bound to a sized copy of iota (#4655).
 entity func22 is
     port ( sel1 : in integer range 1 to 5 := 1;
            sel2 : in integer range 7 to 12 := 7;

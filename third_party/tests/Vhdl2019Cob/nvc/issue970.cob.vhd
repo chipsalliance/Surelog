@@ -7,9 +7,9 @@
 -- inline `generic map (x'subtype)`.  The vectors the test reversed are
 -- `in` ports (the textio display procedure is dropped), and each
 -- upstream result is a check_<n> port that is TRUE for every input.
--- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist,
--- because of Surelog #4622 (the inline generic map call becomes a bit_select;
--- `x'index` as a subtype is #4623).
+-- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist:
+-- idx'pred / idx'succ with a variable argument are not supported
+-- (uhdm2rtlil #2185).
 library ieee ;
     use ieee.std_logic_1164.all ;
 
