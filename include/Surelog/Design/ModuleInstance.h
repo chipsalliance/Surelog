@@ -124,7 +124,14 @@ class ModuleInstance final : public ValuedComponentI {
   void setElaborated() { m_elaborated = true; }
 
   void setOverridenParam(std::string_view name);
+  // Overridden by the expression `node` of `fC`, where its elaborated value
+  // is located (#4642).
+  void setOverridenParam(std::string_view name, const FileContent* fC,
+                         NodeId node);
   bool isOverridenParam(std::string_view name) const;
+  // The expression overriding `name`: false if it has none.
+  bool getOverride(std::string_view name, const FileContent*& fC,
+                   NodeId& node) const;
 
   // DO NOT change the signature of this method, it is used in gdb for debug.
   std::string decompile(char* valueName) final;
@@ -144,6 +151,9 @@ class ModuleInstance final : public ValuedComponentI {
   ModuleInstance* m_boundInstance = nullptr;
   bool m_elaborated = false;
   std::set<std::string, StringViewCompare> m_overridenParams;
+  std::map<std::string, std::pair<const FileContent*, NodeId>,
+           StringViewCompare>
+      m_overrides;
   ModuleArrayModuleInstancesMap m_moduleArrayModuleInstancesMap;
   InterfaceArrayInstancesMap m_interfaceArrayInstancesMap;
 };

@@ -2530,7 +2530,7 @@ std::vector<std::string_view> DesignElaboration::collectParams_(
               complex = true;
               if (m_helper.substituteAssignedValue(complexV, m_compileDesign)) {
                 instance->setComplexValue(name, complexV);
-                instance->setOverridenParam(name);
+                instance->setOverridenParam(name, parentFile, expr);
               } else {
                 m_helper.checkForLoops(true);
                 complexV = (UHDM::expr*)m_helper.compileExpression(
@@ -2546,7 +2546,7 @@ std::vector<std::string_view> DesignElaboration::collectParams_(
                   }
                 }
                 instance->setComplexValue(name, complexV);
-                instance->setOverridenParam(name);
+                instance->setOverridenParam(name, parentFile, expr);
               }
             }
           } else if (exprtype == UHDM::uhdmref_obj) {
@@ -2564,7 +2564,7 @@ std::vector<std::string_view> DesignElaboration::collectParams_(
                     m_compileDesign, true));
               }
               instance->setComplexValue(name, complexV);
-              instance->setOverridenParam(name);
+              instance->setOverridenParam(name, parentFile, expr);
             }
           } else if (exprtype == UHDM::uhdmparameter) {
             UHDM::parameter* param = (UHDM::parameter*)complexV;
@@ -2580,13 +2580,13 @@ std::vector<std::string_view> DesignElaboration::collectParams_(
                 if ((complexV = pack->getComplexValue(pname))) {
                   complex = true;
                   instance->setComplexValue(name, complexV);
-                  instance->setOverridenParam(name);
+                  instance->setOverridenParam(name, parentFile, expr);
                 }
                 if (complexV == nullptr) {
                   if ((value = pack->getValue(pname))) {
                     instance->setValue(name, value, m_exprBuilder,
                                        parentFile->Line(expr));
-                    instance->setOverridenParam(name);
+                    instance->setOverridenParam(name, parentFile, expr);
                   }
                 }
               }
@@ -2595,11 +2595,11 @@ std::vector<std::string_view> DesignElaboration::collectParams_(
               if (complexV) {
                 complex = true;
                 instance->setComplexValue(name, complexV);
-                instance->setOverridenParam(name);
+                instance->setOverridenParam(name, parentFile, expr);
               } else if ((value = parent->getValue(pname, m_exprBuilder))) {
                 instance->setValue(name, value, m_exprBuilder,
                                    parentFile->Line(expr));
-                instance->setOverridenParam(name);
+                instance->setOverridenParam(name, parentFile, expr);
               }
             }
           }
@@ -2643,11 +2643,11 @@ std::vector<std::string_view> DesignElaboration::collectParams_(
             // Set the invalid value as a marker for netlist elaboration
             instance->setValue(name, value, m_exprBuilder,
                                parentFile->Line(expr));
-            instance->setOverridenParam(name);
+            instance->setOverridenParam(name, parentFile, expr);
           } else {
             instance->setValue(name, value, m_exprBuilder,
                                parentFile->Line(expr));
-            instance->setOverridenParam(name);
+            instance->setOverridenParam(name, parentFile, expr);
           }
         }
       } else if (module) {
@@ -2697,7 +2697,7 @@ std::vector<std::string_view> DesignElaboration::collectParams_(
           instance->getTypeParams().push_back(param);
           instance->setValue(pname, tvalue, m_exprBuilder,
                              parentFile->Line(expr));
-          instance->setOverridenParam(pname);
+          instance->setOverridenParam(pname, parentFile, expr);
           index++;
           continue;
         }
@@ -2756,7 +2756,7 @@ std::vector<std::string_view> DesignElaboration::collectParams_(
             if (instance) {
               complex = true;
               instance->setComplexValue(name, complexV);
-              instance->setOverridenParam(name);
+              instance->setOverridenParam(name, parentFile, expr);
               // An out-of-range positional override leaves p null (no declared
               // parameter to reorder against); the out-of-range error is
               // already reported above. Guard the reorder as the sibling call
@@ -2778,7 +2778,7 @@ std::vector<std::string_view> DesignElaboration::collectParams_(
         if ((complex == false) && value && value->isValid()) {
           instance->setValue(name, value, m_exprBuilder,
                              parentFile->Line(expr));
-          instance->setOverridenParam(name);
+          instance->setOverridenParam(name, parentFile, expr);
         }
 
         index++;
@@ -2807,10 +2807,10 @@ std::vector<std::string_view> DesignElaboration::collectParams_(
           if (value && value->isValid()) {
             instance->setValue(name, value, m_exprBuilder,
                                parentFile->Line(expr));
-            instance->setOverridenParam(name);
+            instance->setOverridenParam(name, parentFile, expr);
           } else if (complexV) {
             instance->setComplexValue(name, complexV);
-            instance->setOverridenParam(name);
+            instance->setOverridenParam(name, parentFile, expr);
           }
         }
         index++;

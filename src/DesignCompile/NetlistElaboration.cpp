@@ -162,6 +162,22 @@ bool NetlistElaboration::elaborate() {
       [this](ModuleInstance* inst) { return elaborate_(inst, true); });
 }
 
+// The elaborated value of the parameter `name` of `instance` is located at
+// the expression that overrides it, where the instance is written; else at
+// the default, the expression `node` of `fC` (#4642).
+static void locateParamValue(const ModuleInstance* instance,
+                             std::string_view name, const FileContent* fC,
+                             NodeId node, any* value) {
+  const FileContent* oFC = nullptr;
+  NodeId oNode;
+  if (instance->isOverridenParam(name) &&
+      instance->getOverride(name, oFC, oNode)) {
+    oFC->populateCoreMembers(oNode, oNode, value);
+  } else if (fC != nullptr && node) {
+    fC->populateCoreMembers(node, node, value);
+  }
+}
+
 bool NetlistElaboration::elab_parameters_(ModuleInstance* instance,
                                           bool param_port) {
   FileSystem* const fileSystem = FileSystem::getInstance();
@@ -199,6 +215,7 @@ bool NetlistElaboration::elab_parameters_(ModuleInstance* instance,
         c->VpiConstType(value->vpiValType());
         c->VpiLineNo(line);
         c->VpiEndLineNo(line);
+        locateParamValue(instance, paramName, nullptr, InvalidNodeId, c);
         inst_assign->Lhs(p);
         inst_assign->Rhs(c);
         assigns->push_back(inst_assign);
@@ -604,8 +621,8 @@ bool NetlistElaboration::elab_parameters_(ModuleInstance* instance,
           }
           c->Typespec()->Actual_typespec((typespec*)ts);
         }
-        assign->getFileContent()->populateCoreMembers(assign->getAssignId(),
-                                                      assign->getAssignId(), c);
+        locateParamValue(instance, paramName, assign->getFileContent(),
+                         assign->getAssignId(), c);
         inst_assign->Rhs(c);
         const UHDM::typespec* tps = nullptr;
         if (const UHDM::ref_typespec* rt = c->Typespec()) {
@@ -698,8 +715,8 @@ bool NetlistElaboration::elab_parameters_(ModuleInstance* instance,
           c->VpiDecompile(value->decompiledValue());
           c->VpiSize(value->getSize());
           c->VpiConstType(value->vpiValType());
-          assign->getFileContent()->populateCoreMembers(
-              assign->getAssignId(), assign->getAssignId(), c);
+          locateParamValue(instance, paramName, assign->getFileContent(),
+                           assign->getAssignId(), c);
           inst_assign->Rhs(c);
           overriden = true;
         }
