@@ -646,11 +646,12 @@ TEST_F(SourceInfoFlows, OverriddenParameterValue) {
       << "#4642 fixed: expect u.sv:2:14-2:15";
 }
 
-// #4620: a precompiled package is picked by file NAME, and its objects then
-// name the files the cache was built from.  The shipped uvm_pkg.sv cache was
-// built from build/bin/1800.2-2020.3.1; compiled from that very file it
-// gives the same design as the source, compiled from another copy (Surelog's
-// third_party/UVM) the build tree's paths and __FILE__ values.
+// A precompiled package is picked by file NAME, but used only for the very
+// files it was built from: the shipped uvm_pkg.sv cache was built from
+// build/bin/1800.2-2020.3.1, and compiled from that file it gives the same
+// design as the source.  Another copy (Surelog's third_party/UVM, the same
+// bytes through another path) is compiled from source: the cache would
+// replay the build tree's paths and `__FILE__` values (#4620).
 TEST_F(SourceInfoFlows, SvPrecompiledPackage) {
   const fs::path bin = fs::path(SURELOG_BINARY).parent_path();
   const fs::path built = bin / "1800.2-2020.3.1" / "src";
@@ -677,19 +678,22 @@ TEST_F(SourceInfoFlows, SvPrecompiledPackage) {
     EXPECT_TRUE(f->restore()) << f->log();
     return f;
   };
+  // The cache restores the package without its preprocessor warnings: how
+  // a log tells that it was used.
+  const std::string warning = "[WRN:PP0113]";
   {
     auto pre = compile(built, "");
     auto src = compile(built, "-noprecompiledcache");
+    EXPECT_EQ(count(pre->log(), warning), 0u) << "the cache was not used";
+    EXPECT_GT(count(src->log(), warning), 0u);
     EXPECT_TRUE(sameText(pre->dump(), src->dump()));
   }
   auto pre = compile(copy, "");
   auto src = compile(copy, "-noprecompiledcache");
+  EXPECT_GT(count(pre->log(), warning), 0u) << "the cache was used";
   const std::string p = pre->dump();
-  const std::string s = src->dump();
-  // Once fixed: EXPECT_TRUE(sameText(p, s));
-  EXPECT_EQ(count(s, built.string()), 0u);
-  EXPECT_GT(count(p, built.string()), 10000u)
-      << "#4620 fixed: compare the dumps";
+  EXPECT_TRUE(sameText(p, src->dump()));
+  EXPECT_EQ(count(p, built.string()), 0u);
 }
 
 // The builtin classes are compiled from builtin.sv, written in the compile

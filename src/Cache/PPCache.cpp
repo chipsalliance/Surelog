@@ -173,7 +173,7 @@ bool PPCache::checkCacheIsValid(PathId cacheFileId,
     // UVM release (e.g. 1.2) would silently be compiled as the bundled IEEE
     // 1800.2 one, whose deprecated API is gone (set_config_int,
     // remove_sequence, ... reported as undefined).
-    if (!precompiledIncludesMatch(root)) {
+    if (!precompiledFilesMatch(root)) {
       prec->rejectFile(std::get<1>(
           fileSystem->getLeaf(m_pp->getFileId(LINE1), targetSymbols)));
       return false;
@@ -269,50 +269,65 @@ static uint64_t contentHash(std::string_view content) {
   return h;
 }
 
-// Every file the precompiled cache included must, where the design's include
-// paths (or the package's own directory) resolve the same include name, have
-// the content that was precompiled.  An include that resolves nowhere, or a
-// cache built before hashes were recorded, cannot be compared and does not
-// invalidate the cache.
-bool PPCache::precompiledIncludesMatch(const ::PPCache::Reader& root) const {
+// The precompiled cache is used only for the very files it was built from:
+// the package file the design names, and every file it includes, must be
+// at the path the cache recorded and have the content it recorded.  The
+// cache replays those paths -- in every object, and in the `__FILE__`
+// strings already expanded in its text -- so another copy of the same
+// release, even byte for byte, would get the build tree's paths (#4620),
+// and another release would be compiled as the bundled one.  Anything that
+// cannot be verified (a cache that records no hashes) does not match.
+bool PPCache::precompiledFilesMatch(const ::PPCache::Reader& root) const {
   FileSystem* const fileSystem = FileSystem::getInstance();
   CommandLineParser* clp = m_pp->getCompileSourceFile()->getCommandLineParser();
   SymbolTable* const symbolTable =
       m_pp->getCompileSourceFile()->getSymbolTable();
   const ::capnp::List<::capnp::Text, ::capnp::Kind::BLOB>::Reader&
       sourceSymbols = root.getSymbols();
+  const PathId fileId = m_pp->getFileId(LINE1);
 
   PathIdVector searchDirs = clp->getIncludePaths();
-  const PathId pkgDirId =
-      fileSystem->getParent(m_pp->getFileId(LINE1), symbolTable);
+  const PathId pkgDirId = fileSystem->getParent(fileId, symbolTable);
   if (pkgDirId) searchDirs.emplace_back(pkgDirId);
 
+  const auto sameFile = [&](PathId sessionFileId, uint32_t cachedPath,
+                            uint64_t cachedHash) {
+    if (!sessionFileId || (cachedHash == 0) ||
+        (cachedPath >= sourceSymbols.size()))
+      return false;
+    if (fileSystem->toPath(sessionFileId) != sourceSymbols[cachedPath].cStr())
+      return false;
+    std::string sessionContent;
+    return fileSystem->readContent(sessionFileId, sessionContent) &&
+           (contentHash(sessionContent) == cachedHash);
+  };
+
   std::set<std::string> checked;
-  int32_t hashed = 0;
+  bool package = false;
   for (const ::IncludeFileInfo::Reader& info : root.getIncludeFileInfos()) {
-    if ((static_cast<IncludeFileInfo::Context>(info.getContext()) !=
-         IncludeFileInfo::Context::INCLUDE) ||
-        (static_cast<IncludeFileInfo::Action>(info.getAction()) !=
-         IncludeFileInfo::Action::PUSH) ||
-        (info.getContentHash() == 0) ||
-        (info.getSectionSymbolId() >= sourceSymbols.size())) {
+    const auto context =
+        static_cast<IncludeFileInfo::Context>(info.getContext());
+    const auto action = static_cast<IncludeFileInfo::Action>(info.getAction());
+    if (context == IncludeFileInfo::Context::NONE) {
+      // The package file itself (resetIncludeFileInfo's first record).
+      if (package || (info.getContentHash() == 0)) continue;
+      if (!sameFile(fileId, info.getSectionFileId(), info.getContentHash()))
+        return false;
+      package = true;
       continue;
     }
+    if ((context != IncludeFileInfo::Context::INCLUDE) ||
+        (action != IncludeFileInfo::Action::PUSH))
+      continue;
+    if (info.getSectionSymbolId() >= sourceSymbols.size()) return false;
     const std::string includeName =
         sourceSymbols[info.getSectionSymbolId()].cStr();
     if (!checked.emplace(includeName).second) continue;
-
-    const PathId sessionFileId =
-        fileSystem->locate(includeName, searchDirs, symbolTable);
-    if (!sessionFileId) continue;
-    std::string sessionContent;
-    if (!fileSystem->readContent(sessionFileId, sessionContent)) continue;
-    if (contentHash(sessionContent) != info.getContentHash()) return false;
-    ++hashed;
+    if (!sameFile(fileSystem->locate(includeName, searchDirs, symbolTable),
+                  info.getSectionFileId(), info.getContentHash()))
+      return false;
   }
-  // No include was verified: the cache was not written by -createcache (it
-  // records no hashes), so nothing says it is the bundled package.
-  return hashed > 0;
+  return package;
 }
 
 bool PPCache::checkCacheIsValid(PathId cacheFileId) const {
@@ -501,9 +516,9 @@ void PPCache::cacheLineTranslationInfos(::PPCache::Builder builder,
 void PPCache::cacheIncludeFileInfos(::PPCache::Builder builder,
                                     SymbolTable& targetSymbols,
                                     const SymbolTable& sourceSymbols) {
-  // A precompiled package is later matched by file NAME only; record what
-  // each of its includes contained, so a design shipping another release of
-  // the same package can be told apart (precompiledIncludesMatch).
+  // A precompiled package is picked by file NAME; record what the package
+  // file and each of its includes contained, so that it is used only for
+  // those very files (precompiledFilesMatch).
   const bool recordHashes =
       m_pp->getCompileSourceFile()->getCommandLineParser()->createCache();
   FileSystem* const fileSystem = FileSystem::getInstance();
@@ -531,9 +546,11 @@ void PPCache::cacheIncludeFileInfos(::PPCache::Builder builder,
     targetIncludeFileInfo.setSectionSymbolId((RawSymbolId)sectionSymbolId);
     targetIncludeFileInfo.setSectionFileId((RawPathId)sectionFileId);
     if (recordHashes &&
-        (sourceIncludeFileInfo.m_context ==
-         IncludeFileInfo::Context::INCLUDE) &&
-        (sourceIncludeFileInfo.m_action == IncludeFileInfo::Action::PUSH)) {
+        (((sourceIncludeFileInfo.m_context ==
+           IncludeFileInfo::Context::INCLUDE) &&
+          (sourceIncludeFileInfo.m_action == IncludeFileInfo::Action::PUSH)) ||
+         ((sourceIncludeFileInfo.m_context == IncludeFileInfo::Context::NONE) &&
+          (sourceIncludeFileInfo.m_sectionFileId == m_pp->getFileId(LINE1))))) {
       std::string content;
       if (fileSystem->readContent(sourceIncludeFileInfo.m_sectionFileId,
                                   content)) {
