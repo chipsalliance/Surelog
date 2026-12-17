@@ -29,6 +29,7 @@
 #include <uhdm/uhdm_vpi_user.h>
 
 #include <algorithm>
+#include <cctype>
 #include <cstdint>
 #include <cstdio>
 #include <filesystem>
@@ -181,6 +182,14 @@ void SourceStore::indexExpansionsLocked() {
     f.lineExpansions[line].push_back(
         {o.start, o.end, static_cast<uint32_t>(o.expandedLength)});
   }
+  for (const Adjustment& a : m_adjustments) {
+    if (a.file < 0 || a.file >= static_cast<int32_t>(m_files.size())) continue;
+    File& f = m_files[a.file];
+    auto it = std::upper_bound(f.lineStarts.begin(), f.lineStarts.end(),
+                               a.expansion.start);
+    const uint32_t line = static_cast<uint32_t>(it - f.lineStarts.begin());
+    f.lineExpansions[line].push_back(a.expansion);
+  }
   for (File& f : m_files)
     for (auto& [line, v] : f.lineExpansions)
       std::sort(v.begin(), v.end(), [](const Expansion& a, const Expansion& b) {
@@ -225,7 +234,28 @@ uint32_t SourceStore::offsetLocked(const File& f, uint32_t line,
     pos += codePoints ? static_cast<uint32_t>(utf8Len(b)) : 1;
     ++c;
   }
+  // A start does not begin on bytes that take no column (the white space
+  // that ends an escaped identifier).
+  if (!isEnd && expansions != nullptr) {
+    for (const Expansion& e : *expansions)
+      if (e.start == pos && e.length == 0) pos = e.end;
+  }
   return std::min(pos, lineEnd);
+}
+
+void SourceStore::trimSpan(int32_t file, uint32_t& start, uint32_t& end) const {
+  std::lock_guard<std::mutex> lock(m_mutex);
+  if (file < 0 || file >= static_cast<int32_t>(m_files.size())) return;
+  const std::string& b = m_files[file].bytes;
+  end = std::min<uint32_t>(end, static_cast<uint32_t>(b.size()));
+  while (start < end && isspace(static_cast<unsigned char>(b[start]))) ++start;
+  while (end > start && isspace(static_cast<unsigned char>(b[end - 1]))) --end;
+}
+
+void SourceStore::addColumnAdjustment(int32_t file, uint32_t start,
+                                      uint32_t end, uint32_t length) {
+  std::lock_guard<std::mutex> lock(m_mutex);
+  m_adjustments.push_back({file, {start, end, length}});
 }
 
 int32_t SourceStore::addOccurrence(const Occurrence& o) {
@@ -321,6 +351,42 @@ void SourcePpPass::expansion(antlr4::ParserRuleContext* ctx,
                           : -1;
 }
 
+void SourcePpPass::escaped(antlr4::ParserRuleContext* ctx, size_t appended) {
+  uint32_t start, end;
+  span(ctx, start, end);
+  if (end <= start) return;
+  // `\name` takes the rewritten columns; the white space that ends it is
+  // consumed (no column), unless it is a newline, which is kept.
+  const std::string text = ctx->getText();
+  uint32_t nameEnd = end;
+  if (!text.empty() && (text.back() == ' ' || text.back() == '\t'))
+    nameEnd = end - 1;
+  else if (!text.empty() && (text.back() == '\n' || text.back() == '\r'))
+    nameEnd = end - 1;
+  m_store->addColumnAdjustment(m_file, start, nameEnd,
+                               static_cast<uint32_t>(appended));
+  if (nameEnd < end && text.back() != '\n' && text.back() != '\r')
+    m_store->addColumnAdjustment(m_file, nameEnd, end, 0);
+}
+
+void SourcePpPass::translate(antlr4::ParserRuleContext* ctx, bool off) {
+  uint32_t start, end;
+  span(ctx, start, end);
+  if (off) {
+    if (m_translateOff < 0) m_translateOff = end;
+    return;
+  }
+  if (m_translateOff < 0) return;
+  SourceStore::Region r;
+  r.kind = vpiSrcFiltered;
+  r.name = "translate_off";
+  r.start = static_cast<uint32_t>(m_translateOff);
+  r.end = start;
+  m_translateOff = -1;
+  m_store->trimSpan(m_file, r.start, r.end);
+  if (r.start < r.end) m_regions.push_back(r);
+}
+
 int32_t SourcePpPass::include(antlr4::ParserRuleContext* ctx,
                               std::string_view name, PathId target) {
   SourceStore::Occurrence o;
@@ -338,6 +404,38 @@ bool SourcePpPass::inactive(uint32_t offset) const {
     if (r.kind == vpiSrcInactive && r.start <= offset && offset < r.end)
       return true;
   return false;
+}
+
+void SourcePpPass::macroInstance(antlr4::ParserRuleContext* ctx, int32_t parent,
+                                 bool outermost) {
+  SourceStore::Occurrence o;
+  o.kind = vpiSrcMacroExpansion;
+  o.file = m_file;
+  span(ctx, o.start, o.end);
+  o.parent = parent;
+  // Only the outermost call's text is replaced by its expansion; a call in
+  // its arguments is expanded inside it.
+  if (auto it = m_expanded.find(o.start); outermost && it != m_expanded.end())
+    o.expandedLength = it->second;
+  if (!ctx->children.empty()) {
+    o.name = trim(ctx->children.front()->getText());
+    if (!o.name.empty() && o.name[0] == '`') o.name.erase(0, 1);
+    if (!o.name.empty() && o.name[0] == '\\') o.name.erase(0, 1);
+  }
+  const int32_t self = m_store->addOccurrence(o);
+  // The calls written in the arguments, nested in this one.
+  std::vector<antlr4::tree::ParseTree*> stack(ctx->children.rbegin(),
+                                              ctx->children.rend());
+  while (!stack.empty()) {
+    auto* c = dynamic_cast<antlr4::ParserRuleContext*>(stack.back());
+    stack.pop_back();
+    if (c == nullptr) continue;
+    if (c->getRuleIndex() == SV3_1aPpParser::RuleMacro_instance) {
+      macroInstance(c, self, false);
+      continue;
+    }
+    stack.insert(stack.end(), c->children.rbegin(), c->children.rend());
+  }
 }
 
 void SourcePpPass::walk(antlr4::tree::ParseTree* t,
@@ -376,22 +474,7 @@ void SourcePpPass::walk(antlr4::tree::ParseTree* t,
   if (rule == SV3_1aPpParser::RuleMacro_instance) {
     uint32_t start, end;
     span(ctx, start, end);
-    if (!inactive(start)) {
-      SourceStore::Occurrence o;
-      o.kind = vpiSrcMacroExpansion;
-      o.file = m_file;
-      o.start = start;
-      o.end = end;
-      o.parent = m_occurrence;
-      if (auto it = m_expanded.find(start); it != m_expanded.end())
-        o.expandedLength = it->second;
-      if (!ctx->children.empty()) {
-        o.name = trim(ctx->children.front()->getText());
-        if (!o.name.empty() && o.name[0] == '`') o.name.erase(0, 1);
-        if (!o.name.empty() && o.name[0] == '\\') o.name.erase(0, 1);
-      }
-      m_store->addOccurrence(o);
-    }
+    if (!inactive(start)) macroInstance(ctx, m_occurrence, true);
     return;  // a macro in the arguments is part of this expansion
   }
   const bool conditional = rule == SV3_1aPpParser::RuleIfdef_directive ||
@@ -477,10 +560,12 @@ int32_t vhdlKind(size_t rule) {
     case VhdlParser::RuleBlock_statement:
       return vpiSrcVhdlBlock;
     case VhdlParser::RuleSubprogram_body:
+    case VhdlParser::RuleSubprogram_declaration:
       return vpiSrcVhdlSubprogram;
     case VhdlParser::RuleExplicit_range:
       return vpiSrcVhdlRange;
     case VhdlParser::RuleConfiguration_specification:
+    case VhdlParser::RuleComponent_configuration:
       return vpiSrcVhdlConfigSpec;
     case VhdlParser::RuleInterface_element:
       return vpiSrcVhdlPortDecl;  // generic: decided by the caller
@@ -527,10 +612,33 @@ struct VhdlWalker {
     return cpToByte[std::min(cp, cpToByte.size() - 1)];
   }
 
+  // The identifier is a label: a `:` (not `:=`) follows it.
+  bool labels(antlr4::ParserRuleContext* id) const {
+    if (id->getStop() == nullptr) return false;
+    const std::string_view b(*bytes);
+    size_t p = at(id->getStop()->getStopIndex() + 1);
+    while (p < b.size() && isspace(static_cast<unsigned char>(b[p]))) ++p;
+    return p < b.size() && b[p] == ':' &&
+           (p + 1 >= b.size() || b[p + 1] != '=');
+  }
+
   void walk(antlr4::tree::ParseTree* t) {
     auto* ctx = dynamic_cast<antlr4::ParserRuleContext*>(t);
     if (ctx == nullptr) return;
     const size_t rule = ctx->getRuleIndex();
+    // Every identifier as written, a reference's as much as a
+    // declaration's: what a rename edits.
+    if (rule == VhdlParser::RuleIdentifier && ctx->getStart() != nullptr &&
+        ctx->getStop() != nullptr &&
+        ctx->getStop()->getStopIndex() != INVALID_INDEX) {
+      SourceStore::Node nn;
+      nn.kind = vpiSrcReference;  // a declaration's own is its name node
+      nn.name = ctx->getText();
+      nn.start = at(ctx->getStart()->getStartIndex());
+      nn.end = at(ctx->getStop()->getStopIndex() + 1);
+      if (nn.start < nn.end) nodes->push_back(std::move(nn));
+      return;
+    }
     int32_t kind = vhdlKind(rule);
     if (kind != 0 && ctx->getStart() != nullptr) {
       antlr4::ParserRuleContext* spanCtx = ctx;
@@ -593,6 +701,12 @@ struct VhdlWalker {
           kind != vpiSrcVhdlRange && kind != vpiSrcVhdlPositionalAssoc &&
           kind != 0) {
         nameCtx = firstIdentifier(ctx);
+        // A statement is named only by its label (`L : ...`): an unlabeled
+        // one's first identifier is its target or its sensitivity.
+        if (nameCtx != nullptr &&
+            (kind == vpiSrcVhdlConcurrentAssign || kind == vpiSrcVhdlProcess) &&
+            !labels(nameCtx))
+          nameCtx = nullptr;
         if (nameCtx != nullptr) name = nameCtx->getText();
       }
 
@@ -833,6 +947,100 @@ NodeId firstName(const FileContent* fC, NodeId id) {
   return InvalidNodeId;
 }
 
+// The descendants of `id` of one of `types` (breadth first, `depth`
+// levels), not looking inside them.
+std::vector<NodeId> descendants(const FileContent* fC, NodeId id,
+                                std::initializer_list<VObjectType> types,
+                                int depth) {
+  std::vector<NodeId> out;
+  std::vector<NodeId> level{id};
+  for (int d = 0; d < depth && !level.empty(); ++d) {
+    std::vector<NodeId> next;
+    for (NodeId n : level) {
+      for (NodeId c = fC->Child(n); c; c = fC->Sibling(c)) {
+        if (std::find(types.begin(), types.end(), fC->Type(c)) != types.end())
+          out.push_back(c);
+        else
+          next.push_back(c);
+      }
+    }
+    level = std::move(next);
+  }
+  return out;
+}
+
+// The names a construct declares, as written: the first is the node's.
+// A declaration list declares one per element (`logic a, b;`), a type
+// declaration its type and its enumeration literals, a generate block its
+// label.
+std::vector<NodeId> declaredNames(const FileContent* fC, NodeId id) {
+  std::vector<NodeId> out;
+  auto firstChildName = [&](NodeId n) {
+    NodeId c = fC->Child(n);
+    if (c && fC->Type(c) == VObjectType::slStringConst) out.push_back(c);
+  };
+  switch (fC->Type(id)) {
+    case VObjectType::paNet_declaration:
+    case VObjectType::paData_declaration:
+      for (NodeId a : descendants(fC, id,
+                                  {VObjectType::paNet_decl_assignment,
+                                   VObjectType::paVariable_decl_assignment},
+                                  4))
+        firstChildName(a);
+      return out;
+    case VObjectType::paParameter_declaration:
+    case VObjectType::paLocal_parameter_declaration:
+      for (NodeId a : descendants(fC, id,
+                                  {VObjectType::paParam_assignment,
+                                   VObjectType::paList_of_type_assignments},
+                                  3)) {
+        if (fC->Type(a) == VObjectType::paParam_assignment) {
+          firstChildName(a);
+          continue;
+        }
+        // `parameter type T = int, U = bit`: the names are its children.
+        for (NodeId c = fC->Child(a); c; c = fC->Sibling(c))
+          if (fC->Type(c) == VObjectType::slStringConst) out.push_back(c);
+      }
+      return out;
+    case VObjectType::paPort_declaration:
+      for (NodeId l :
+           descendants(fC, id,
+                       {VObjectType::paList_of_port_identifiers,
+                        VObjectType::paList_of_variable_identifiers,
+                        VObjectType::paList_of_variable_port_identifiers},
+                       3))
+        for (NodeId c = fC->Child(l); c; c = fC->Sibling(c))
+          if (fC->Type(c) == VObjectType::slStringConst) out.push_back(c);
+      if (out.empty())
+        if (NodeId n = firstName(fC, id)) out.push_back(n);
+      return out;
+    case VObjectType::paType_declaration: {
+      // The type's own name is a direct child (after its data type).
+      for (NodeId c = fC->Child(id); c; c = fC->Sibling(c))
+        if (fC->Type(c) == VObjectType::slStringConst) {
+          out.push_back(c);
+          break;
+        }
+      for (NodeId e :
+           descendants(fC, id, {VObjectType::paEnum_name_declaration}, 4))
+        firstChildName(e);
+      return out;
+    }
+    case VObjectType::paLoop_generate_construct:
+    case VObjectType::paConditional_generate_construct:
+      for (NodeId b :
+           descendants(fC, id, {VObjectType::paGenerate_begin_end_block}, 5)) {
+        firstChildName(b);
+        break;
+      }
+      return out;
+    default:
+      if (NodeId n = firstName(fC, id)) out.push_back(n);
+      return out;
+  }
+}
+
 }  // namespace
 
 void SourceStore::recordSvParse(Design* design) {
@@ -858,12 +1066,43 @@ void SourceStore::recordSvFileContent(const FileContent* fC) {
     NodeId parent = fC->Parent(id);
     const VObjectType ptype =
         parent ? fC->Type(parent) : VObjectType::sl_INVALID_;
-    if (kind == 0 && ptype == VObjectType::paUdp_instantiation &&
-        type == VObjectType::paDelay2)
+    // Each value of the delay is one parameter (the instantiation is
+    // retyped to the definition's kind once it is bound).
+    if (kind == 0 && ptype == VObjectType::paDelay2 &&
+        (type == VObjectType::paMintypmax_expression ||
+         type == VObjectType::paDelay_value) &&
+        fC->Parent(parent) &&
+        svKind(fC->Type(fC->Parent(parent))) == vpiSrcSvInstantiation)
       kind = vpiSrcSvOrderedParam;
     if (kind == 0 && ptype == VObjectType::paUdp_instance &&
         type != VObjectType::paName_of_instance)
       kind = vpiSrcSvOrderedConn;
+    if (kind == vpiSrcSvVarDecl && fC->Child(id) &&
+        (fC->Type(fC->Child(id)) == VObjectType::paType_declaration ||
+         fC->Type(fC->Child(id)) == VObjectType::paPackage_import_declaration))
+      kind = 0;  // the type declaration or the import is the node
+    // Every identifier as written, a reference's as much as a
+    // declaration's: what a rename edits.
+    if (type == VObjectType::slStringConst) {
+      const int32_t file = fileIndexLocked(fC->getFileId(id));
+      if (file < 0 || m_files[file].language == Language::VHDL) continue;
+      File& f = m_files[file];
+      Node nn;
+      nn.kind = vpiSrcReference;  // a declaration's own is its name node
+      nn.start = offsetLocked(f, fC->Line(id), fC->Column(id));
+      nn.end = offsetLocked(f, fC->EndLine(id), fC->EndColumn(id), true);
+      if (nn.start >= nn.end || nn.end > f.bytes.size()) continue;
+      const std::string_view written(f.bytes.data() + nn.start,
+                                     nn.end - nn.start);
+      const std::string_view sym = fC->SymName(id);
+      if (written != sym && !(written.size() == sym.size() + 1 &&
+                              written[0] == '\\' && written.substr(1) == sym))
+        continue;
+      nn.name = written;
+      f.nodes.push_back(std::move(nn));
+      seen.insert(file);
+      continue;
+    }
     if (kind == 0) continue;
     const int32_t file = fileIndexLocked(fC->getFileId(id));
     if (file < 0) continue;
@@ -873,7 +1112,17 @@ void SourceStore::recordSvFileContent(const FileContent* fC) {
     Node n;
     n.kind = kind;
     n.start = offsetLocked(f, fC->Line(id), fC->Column(id));
-    n.end = offsetLocked(f, fC->EndLine(id), fC->EndColumn(id), true);
+    // A parameter declaration's semicolon is its parent's: the node is the
+    // whole declaration, like a net's or a variable's.
+    // So is a non-ANSI port declaration's.
+    const NodeId last =
+        (kind == vpiSrcSvParamDecl &&
+         ptype == VObjectType::paPackage_or_generate_item_declaration) ||
+                (kind == vpiSrcSvPortDecl &&
+                 ptype == VObjectType::paModule_item)
+            ? parent
+            : id;
+    n.end = offsetLocked(f, fC->EndLine(last), fC->EndColumn(last), true);
     if (n.end < n.start) continue;
     std::string_view text(f.bytes.data() + n.start, n.end - n.start);
     if (kind == vpiSrcSvNamedConn) {
@@ -882,28 +1131,35 @@ void SourceStore::recordSvFileContent(const FileContent* fC) {
       else if (text.find('(') == std::string_view::npos)
         kind = n.kind = vpiSrcSvDotNameConn;
     }
-    NodeId nameId;
+    std::vector<NodeId> names;
     if (kind != vpiSrcSvOrderedConn && kind != vpiSrcSvOrderedParam &&
         kind != vpiSrcSvRange && kind != vpiSrcSvContAssign &&
         kind != vpiSrcSvAlways && kind != vpiSrcSvInitial &&
         kind != vpiSrcSvImport)
-      nameId = firstName(fC, id);
-    if (nameId) n.name = fC->SymName(nameId);
+      names = declaredNames(fC, id);
+    if (!names.empty()) n.name = fC->SymName(names.front());
+    const uint32_t nodeStart = n.start, nodeEnd = n.end;
     f.nodes.push_back(std::move(n));
-    // The name, for a rename: its own node (an instantiation's is the
-    // module's, part of no instance).
-    if (nameId && fC->getFileId(nameId) == fC->getFileId(id)) {
+    // Each name, for a rename: its own node (an instantiation's is the
+    // module's, part of no instance).  An escaped identifier is written
+    // with its backslash.
+    for (NodeId nameId : names) {
+      if (fC->getFileId(nameId) != fC->getFileId(id)) continue;
       Node nn;
       nn.kind = vpiSrcName;
-      nn.name = fC->SymName(nameId);
       nn.start = offsetLocked(f, fC->Line(nameId), fC->Column(nameId));
       nn.end =
           offsetLocked(f, fC->EndLine(nameId), fC->EndColumn(nameId), true);
-      if (f.nodes.back().start <= nn.start && nn.start < nn.end &&
-          nn.end <= f.nodes.back().end &&
-          std::string_view(f.bytes).substr(nn.start, nn.end - nn.start) ==
-              nn.name)
-        f.nodes.push_back(std::move(nn));
+      if (nn.start >= nn.end || nn.start < nodeStart || nn.end > nodeEnd)
+        continue;
+      const std::string_view written(f.bytes.data() + nn.start,
+                                     nn.end - nn.start);
+      const std::string_view sym = fC->SymName(nameId);
+      if (written != sym && !(written.size() == sym.size() + 1 &&
+                              written[0] == '\\' && written.substr(1) == sym))
+        continue;
+      nn.name = written;
+      f.nodes.push_back(std::move(nn));
     }
     seen.insert(file);
   }
@@ -935,9 +1191,10 @@ int32_t roleOf(const UHDM::any* o, bool designUnit) {
     case UHDM::UHDM_OBJECT_TYPE::uhdminterface_inst:
     case UHDM::UHDM_OBJECT_TYPE::uhdmprogram:
     case UHDM::UHDM_OBJECT_TYPE::uhdmudp_defn:
-    case UHDM::UHDM_OBJECT_TYPE::uhdmpackage:
     case UHDM::UHDM_OBJECT_TYPE::uhdmclass_defn:
       return designUnit ? vpiRoleDesignUnit : vpiRoleInstance;
+    case UHDM::UHDM_OBJECT_TYPE::uhdmpackage:
+      return vpiRoleDesignUnit;  // never instantiated
     case UHDM::UHDM_OBJECT_TYPE::uhdmref_module:
     case UHDM::UHDM_OBJECT_TYPE::uhdmgen_scope_array:
       return vpiRoleInstance;
@@ -960,8 +1217,15 @@ int32_t roleOf(const UHDM::any* o, bool designUnit) {
     case UHDM::UHDM_OBJECT_TYPE::uhdmtask:
     case UHDM::UHDM_OBJECT_TYPE::uhdmfunction:
     case UHDM::UHDM_OBJECT_TYPE::uhdmtype_parameter:
+    case UHDM::UHDM_OBJECT_TYPE::uhdmenum_const:
+    case UHDM::UHDM_OBJECT_TYPE::uhdmtypespec_member:
+    case UHDM::UHDM_OBJECT_TYPE::uhdmmodport:
       return vpiRoleDeclaration;
     default:
+      // Every kind of net or variable is declared.
+      if (::any_cast<const UHDM::nets*>(o) != nullptr ||
+          ::any_cast<const UHDM::variables*>(o) != nullptr)
+        return vpiRoleDeclaration;
       return vpiRoleExpression;
   }
 }
@@ -988,15 +1252,134 @@ bool linkContaining(const UHDM::any* o) {
   }
 }
 
-// The instance an elaborated object belongs to.
+// An instance of a module, an interface or a program.
+bool isInstanceObject(const UHDM::any* o) {
+  switch (o->UhdmType()) {
+    case UHDM::UHDM_OBJECT_TYPE::uhdmmodule_inst:
+    case UHDM::UHDM_OBJECT_TYPE::uhdminterface_inst:
+    case UHDM::UHDM_OBJECT_TYPE::uhdmprogram:
+      return !o->VpiName().empty();
+    default:
+      return false;
+  }
+}
+
+// The comment next to filtered text at `at` that turns the filter on
+// (`before`: the last comment before it, which must name translate_off) or
+// off (the first one after it, naming translate_on): [start, end) without
+// its newline.
+bool pragmaComment(const SourceStore::File& f, uint32_t at, bool before,
+                   uint32_t& start, uint32_t& end) {
+  const std::string& b = f.bytes;
+  const bool vhdl = f.language == SourceStore::Language::VHDL;
+  const std::string_view lead = vhdl ? "--" : "//";
+  if (at > b.size()) return false;
+  if (before) {
+    // The line before the text, without its line ending.
+    size_t e = at;
+    while (e > 0 && isspace(static_cast<unsigned char>(b[e - 1]))) --e;
+    size_t s0 = e;
+    while (s0 > 0 && b[s0 - 1] != '\n' && b[s0 - 1] != '\r') --s0;
+    const size_t c = b.find(lead, s0);
+    if (c == std::string::npos || c >= e) return false;
+    if (b.substr(c, e - c).find("translate_off") == std::string::npos)
+      return false;
+    start = static_cast<uint32_t>(c);
+    end = static_cast<uint32_t>(e);
+    return true;
+  }
+  size_t s0 = at;
+  while (s0 < b.size() && isspace(static_cast<unsigned char>(b[s0]))) ++s0;
+  if (b.compare(s0, lead.size(), lead) != 0) return false;
+  size_t e = b.find_first_of("\r\n", s0);
+  if (e == std::string::npos) e = b.size();
+  while (e > s0 && isspace(static_cast<unsigned char>(b[e - 1]))) --e;
+  if (b.substr(s0, e - s0).find("translate_on") == std::string::npos)
+    return false;
+  start = static_cast<uint32_t>(s0);
+  end = static_cast<uint32_t>(e);
+  return true;
+}
+
+// `word` appears in `text` as a whole identifier.
+bool containsWord(std::string_view text, std::string_view word) {
+  auto isId = [](char ch) {
+    return std::isalnum(static_cast<unsigned char>(ch)) || ch == '_' ||
+           ch == '$';
+  };
+  for (size_t p = text.find(word); p != std::string_view::npos;
+       p = text.find(word, p + 1))
+    if ((p == 0 || !isId(text[p - 1])) &&
+        (p + word.size() == text.size() || !isId(text[p + word.size()])))
+      return true;
+  return false;
+}
+
+// A use of a named object whose text starts with the name: a select of
+// it, a call of it, an import of a package.
+bool isSelect(const UHDM::any* o) {
+  switch (o->UhdmType()) {
+    case UHDM::UHDM_OBJECT_TYPE::uhdmbit_select:
+    case UHDM::UHDM_OBJECT_TYPE::uhdmpart_select:
+    case UHDM::UHDM_OBJECT_TYPE::uhdmindexed_part_select:
+    case UHDM::UHDM_OBJECT_TYPE::uhdmvar_select:
+    case UHDM::UHDM_OBJECT_TYPE::uhdmfunc_call:
+    case UHDM::UHDM_OBJECT_TYPE::uhdmtask_call:
+    case UHDM::UHDM_OBJECT_TYPE::uhdmimport_typespec:
+      return !o->VpiName().empty();
+    default:
+      return false;
+  }
+}
+
+// VHDL text without its case, white space and comments: two spellings of
+// one specification are the same.
+std::string vhdlCanonical(std::string_view text) {
+  std::string out;
+  for (size_t i = 0; i < text.size(); ++i) {
+    if (text.compare(i, 2, "--") == 0) {
+      while (i < text.size() && text[i] != '\n') ++i;
+      continue;
+    }
+    const unsigned char ch = static_cast<unsigned char>(text[i]);
+    if (!isspace(ch)) out += static_cast<char>(std::tolower(ch));
+  }
+  return out;
+}
+
+// A name without its scope (`pkg::name` -> `name`).
+std::string_view unqualified(std::string_view name) {
+  const size_t p = name.rfind("::");
+  return p == std::string_view::npos ? name : name.substr(p + 2);
+}
+
+// Two names are the same; VHDL's in any case.
+bool sameName(std::string_view a, std::string_view b, bool anyCase) {
+  if (a.size() != b.size()) return false;
+  for (size_t i = 0; i < a.size(); ++i) {
+    const unsigned char x = static_cast<unsigned char>(a[i]);
+    const unsigned char y = static_cast<unsigned char>(b[i]);
+    if (x != y && !(anyCase && std::tolower(x) == std::tolower(y)))
+      return false;
+  }
+  return true;
+}
+
+// The instance an elaborated object belongs to (a package's object: the
+// package).
 std::string_view instancePath(const UHDM::any* o) {
   for (const UHDM::any* p = o; p != nullptr; p = p->VpiParent()) {
     if (p->UhdmType() == UHDM::UHDM_OBJECT_TYPE::uhdmmodule_inst ||
         p->UhdmType() == UHDM::UHDM_OBJECT_TYPE::uhdminterface_inst ||
-        p->UhdmType() == UHDM::UHDM_OBJECT_TYPE::uhdmprogram) {
-      const std::string_view full =
-          static_cast<const UHDM::instance*>(p)->VpiFullName();
-      if (!full.empty()) return full;
+        p->UhdmType() == UHDM::UHDM_OBJECT_TYPE::uhdmprogram ||
+        p->UhdmType() == UHDM::UHDM_OBJECT_TYPE::uhdmpackage) {
+      const UHDM::instance* inst = static_cast<const UHDM::instance*>(p);
+      // A package's full name is `pk::`: its path is its name.
+      if (p->UhdmType() == UHDM::UHDM_OBJECT_TYPE::uhdmpackage &&
+          !inst->VpiName().empty())
+        return inst->VpiName();
+      if (!inst->VpiFullName().empty()) return inst->VpiFullName();
+      if (!inst->VpiName().empty()) return inst->VpiName();
     }
   }
   return {};
@@ -1079,7 +1462,10 @@ void SourceStore::writeUhdm(UHDM::Serializer& s, UHDM::design* d,
     sf->VpiName(name);
     const std::string physical = fs->toPlatformAbsPath(f.id).string();
     sf->VpiPhysicalPath(physical);
-    sf->VpiLanguage(static_cast<int32_t>(f.language));
+    // A header is SystemVerilog too (its include occurrences say where it
+    // is read).
+    sf->VpiLanguage(f.language == Language::VHDL ? vpiVhdlLanguage
+                                                 : vpiSystemVerilogLanguage);
     sf->VhpiLibLogicalNameP(f.library);
     sf->VpiSourceContent(f.bytes);
     sf->VpiContentHash(fnv1a64(f.bytes));
@@ -1091,12 +1477,64 @@ void SourceStore::writeUhdm(UHDM::Serializer& s, UHDM::design* d,
     files->push_back(sf);
     uFiles.push_back(sf);
 
+    // A declaration built by a macro body is located in the body, but its
+    // end column counts the EXPANDED text (`m_``x` is written, `m_2` read):
+    // it ends at its `;` in the body.  The name it declares is not written
+    // there, so the node has none, and every expansion shares it.
+    for (Node& n : f.nodes) {
+      if (n.kind != vpiSrcSvNetDecl && n.kind != vpiSrcSvVarDecl &&
+          n.kind != vpiSrcSvParamDecl && n.kind != vpiSrcSvContAssign &&
+          n.kind != vpiSrcSvTypedef)
+        continue;
+      for (const Region& r : f.regions) {
+        if (r.kind != vpiSrcMacroDefinition || n.start < r.start ||
+            n.end > r.end)
+          continue;
+        if (n.end > n.start && f.bytes[n.end - 1] != ';') {
+          const size_t semi = f.bytes.find(';', n.end);
+          if (semi != std::string::npos && semi < r.end)
+            n.end = static_cast<uint32_t>(semi + 1);
+        }
+        const std::string_view text(f.bytes.data() + n.start, n.end - n.start);
+        if (!n.name.empty() && !containsWord(text, n.name)) n.name.clear();
+        break;
+      }
+    }
     // Nodes: each under the innermost node that contains it.
     std::stable_sort(f.nodes.begin(), f.nodes.end(),
                      [](const Node& a, const Node& b) {
                        if (a.start != b.start) return a.start < b.start;
                        return a.end > b.end;
                      });
+    // One copy of a node recorded twice; an identifier that is a
+    // declaration's name is that name, not a reference.  The order of the
+    // other nodes on the same text is kept.
+    {
+      auto isName = [](int32_t k) {
+        return k == vpiSrcName || k == vpiSrcReference;
+      };
+      std::vector<Node> kept;
+      kept.reserve(f.nodes.size());
+      size_t group = 0;
+      for (Node& n : f.nodes) {
+        if (group < kept.size() &&
+            (kept[group].start != n.start || kept[group].end != n.end))
+          group = kept.size();
+        bool duplicate = false;
+        for (size_t g = group; g < kept.size() && !duplicate; ++g) {
+          Node& k = kept[g];
+          if (k.name != n.name) continue;
+          if (k.kind == n.kind) {
+            duplicate = true;
+          } else if (isName(k.kind) && isName(n.kind)) {
+            duplicate = true;
+            k.kind = vpiSrcName;
+          }
+        }
+        if (!duplicate) kept.push_back(std::move(n));
+      }
+      f.nodes = std::move(kept);
+    }
     std::vector<std::pair<uint32_t, int32_t>> stack;
     parents[i].reserve(f.nodes.size());
     for (const Node& n : f.nodes) {
@@ -1151,6 +1589,23 @@ void SourceStore::writeUhdm(UHDM::Serializer& s, UHDM::design* d,
     const int32_t p = m_occurrences[k].parent;
     if (p >= 0 && p < static_cast<int32_t>(uOcc.size()))
       uOcc[k]->Parent_occurrence(uOcc[p]);
+  }
+  // The pragma comments around filtered text are directives: an edit that
+  // unwraps the text removes them.
+  for (File& f : m_files) {
+    std::vector<Region> pragmas;
+    for (const Region& r : f.regions)
+      if (r.kind == vpiSrcFiltered)
+        for (const bool off : {true, false}) {
+          Region d;
+          if (pragmaComment(f, off ? r.start : r.end, off, d.start, d.end)) {
+            d.kind = vpiSrcDirective;
+            d.name = off ? "translate_off" : "translate_on";
+            d.selected = true;
+            pragmas.push_back(d);
+          }
+        }
+    f.regions.insert(f.regions.end(), pragmas.begin(), pragmas.end());
   }
   // Macro definitions by name: the last one read, else any.
   std::unordered_map<std::string, UHDM::source_region*> macroDefs;
@@ -1245,8 +1700,11 @@ void SourceStore::writeUhdm(UHDM::Serializer& s, UHDM::design* d,
     const uint32_t start0 = start;
     const uint32_t end0 = end;
     widen(fi, start, end);
-    // A location in an expansion: the object is the macro's.
-    const bool inMacro = start != start0 || end != end0;
+    // A location in an expansion: the object is the macro's (an expansion
+    // on one line maps every column of its text onto the whole call).
+    bool inMacro = start != start0 || end != end0;
+    for (const auto& [s0, e0] : expansions[fi])
+      if (s0 <= start && end <= e0 && s0 < e0) inMacro = true;
     // The node that is exactly the object's text, else the innermost one
     // that contains it.
     int32_t exact = -1;
@@ -1272,19 +1730,134 @@ void SourceStore::writeUhdm(UHDM::Serializer& s, UHDM::design* d,
         break;
       }
     }
+    // A named reference or select is exactly an identifier only when it is
+    // its own name: a select located at its index (`v[gi]` in a generate
+    // scope is located at `gi`) is merely contained there.
+    if (exact >= 0 &&
+        (f.nodes[exact].kind == vpiSrcName ||
+         f.nodes[exact].kind == vpiSrcReference) &&
+        !o->VpiName().empty() &&
+        (o->UhdmType() == UHDM::UHDM_OBJECT_TYPE::uhdmref_obj || isSelect(o)) &&
+        !sameName(f.nodes[exact].name, unqualified(o->VpiName()),
+                  f.language == Language::VHDL) &&
+        !sameName(f.nodes[exact].name, "\\" + std::string(o->VpiName()),
+                  false)) {
+      containing = parents[fi][exact];
+      exact = -1;
+    }
+    // A select or a call located at its whole text (`v[3:0]`, `f(a)`) is
+    // linked to the identifier it starts with.
+    if (exact < 0 && isSelect(o) && containing >= 0) {
+      const bool vhdl = f.language == Language::VHDL;
+      for (int32_t j = containing; j < static_cast<int32_t>(f.nodes.size()) &&
+                                   f.nodes[j].start <= start;
+           ++j)
+        if (f.nodes[j].start == start &&
+            (f.nodes[j].kind == vpiSrcReference ||
+             f.nodes[j].kind == vpiSrcName) &&
+            sameName(f.nodes[j].name, unqualified(o->VpiName()), vhdl)) {
+          exact = j;
+          break;
+        }
+      // Located at its index (`v[gi]` at `gi`): the base is the identifier
+      // of its name just before the `[`.
+      if (exact < 0 && !vhdl) {
+        uint32_t b = start;
+        while (b > 0 && isspace(static_cast<unsigned char>(f.bytes[b - 1])))
+          --b;
+        if (b > 0 && f.bytes[b - 1] == '[') {
+          --b;
+          while (b > 0 && isspace(static_cast<unsigned char>(f.bytes[b - 1])))
+            --b;
+          for (int32_t j = containing;
+               j < static_cast<int32_t>(f.nodes.size()) && f.nodes[j].start < b;
+               ++j)
+            if (f.nodes[j].end == b && f.nodes[j].kind == vpiSrcReference &&
+                sameName(f.nodes[j].name, o->VpiName(), false))
+              exact = j;
+        }
+      }
+    }
     const bool isElaborated = isElaboratedObject(o);
+    // A location in a macro's definition: the object comes from the body
+    // of a multi-line macro (its tokens keep their definition's place).
+    bool inDefinition = false;
+    for (const Region& r : f.regions)
+      if (r.kind == vpiSrcMacroDefinition && r.start <= start && end <= r.end) {
+        inDefinition = true;
+        break;
+      }
+    // A type declared by a typedef is located at its data type: the
+    // typedef of that name is its text.
+    bool typedefOf = false;
+    if (containing >= 0 && f.nodes[containing].kind == vpiSrcSvTypedef &&
+        ::any_cast<const UHDM::typespec*>(o) != nullptr) {
+      std::string_view name = o->VpiName();
+      if (size_t p = name.rfind("::"); p != std::string_view::npos)
+        name.remove_prefix(p + 2);
+      typedefOf = !name.empty() && name == f.nodes[containing].name;
+    }
+    // A VHDL constant folded from an expression (`Width - 1` in a slice's
+    // bounds) has no node of its own: it is linked to each reference it was
+    // folded from, as a SystemVerilog constant folded from a parameter is
+    // linked to that parameter's reference.
+    if (exact < 0 && containing >= 0 && f.language == Language::VHDL &&
+        o->UhdmType() == UHDM::UHDM_OBJECT_TYPE::uhdmconstant && !inMacro &&
+        !inDefinition) {
+      bool linked = false;
+      for (size_t j = static_cast<size_t>(containing) + 1;
+           j < f.nodes.size() && f.nodes[j].start < end; ++j) {
+        const Node& n = f.nodes[j];
+        if (n.kind != vpiSrcReference || n.start < start || n.end > end)
+          continue;
+        UHDM::source_link* rl = s.MakeSource_link();
+        if (!rl->Linked_object(const_cast<UHDM::any*>(o))) {
+          s.Erase(rl);
+          break;
+        }
+        rl->VpiParent(view);
+        rl->Source_node(uNodes[fi][j]);
+        rl->VpiOriginKind(isElaborated ? vpiOriginShared : vpiOriginExact);
+        rl->VpiLinkRole(vpiRoleExpression);
+        if (isElaborated) rl->VpiInstancePath(instancePath(o));
+        links->push_back(rl);
+        linked = true;
+      }
+      if (linked) continue;
+    }
     int32_t origin = 0;
     int32_t k = -1;
     if (exact >= 0) {
       k = exact;
       origin = isElaborated ? vpiOriginShared : vpiOriginExact;
-    } else if (containing >= 0 && linkContaining(o)) {
+    } else if (containing >= 0 &&
+               (linkContaining(o) || inDefinition || typedefOf)) {
       k = containing;
       origin = vpiOriginContaining;
     } else {
       continue;
     }
-    if (inMacro) origin = vpiOriginMacro;
+    // An instance is its own instance text: located at its whole
+    // instantiation (or at the statement that holds it), it is the
+    // instance node of its name there.
+    if (isInstanceObject(o)) {
+      const bool vhdl = f.language == Language::VHDL;
+      auto named = [&](const Node& n) {
+        return (n.kind == vpiSrcSvInstance || n.kind == vpiSrcVhdlInstance) &&
+               sameName(n.name, o->VpiName(), vhdl);
+      };
+      int32_t inst = named(f.nodes[k]) ? k : -1;
+      for (int32_t j = k + 1;
+           inst < 0 && j < static_cast<int32_t>(f.nodes.size()) &&
+           f.nodes[j].start < f.nodes[k].end;
+           ++j)
+        if (parents[fi][j] == k && named(f.nodes[j])) inst = j;
+      if (inst >= 0) {
+        k = inst;
+        origin = isElaborated ? vpiOriginShared : vpiOriginExact;
+      }
+    }
+    if (inMacro || inDefinition) origin = vpiOriginMacro;
     if (uFiles[fi]->VpiSynthetic()) origin = vpiOriginSynthetic;
     UHDM::source_link* l = s.MakeSource_link();
     if (!l->Linked_object(const_cast<UHDM::any*>(o))) {
@@ -1298,9 +1871,44 @@ void SourceStore::writeUhdm(UHDM::Serializer& s, UHDM::design* d,
         !isElaborated && (f.nodes[k].kind < vpiSrcSvInstantiation ||
                           (f.nodes[k].kind >= vpiSrcVhdlEntity &&
                            f.nodes[k].kind <= vpiSrcVhdlContext));
-    l->VpiLinkRole(roleOf(o, designUnit));
+    l->VpiLinkRole(f.nodes[k].kind == vpiSrcSvTypedef &&
+                           ::any_cast<const UHDM::typespec*>(o) != nullptr
+                       ? vpiRoleDeclaration
+                       : roleOf(o, designUnit));
     if (isElaborated) l->VpiInstancePath(instancePath(o));
     links->push_back(l);
+    // A VHDL subprogram is located at its body; the declaration of the same
+    // specification (a package's, for a package body's subprogram) is its
+    // text too.
+    if (f.language == Language::VHDL &&
+        f.nodes[k].kind == vpiSrcVhdlSubprogram &&
+        (o->UhdmType() == UHDM::UHDM_OBJECT_TYPE::uhdmfunction ||
+         o->UhdmType() == UHDM::UHDM_OBJECT_TYPE::uhdmtask)) {
+      const std::string body =
+          vhdlCanonical(std::string_view(f.bytes.data() + f.nodes[k].start,
+                                         f.nodes[k].end - f.nodes[k].start));
+      for (size_t j = 0; j < f.nodes.size(); ++j) {
+        const Node& n = f.nodes[j];
+        if (static_cast<int32_t>(j) == k || n.kind != vpiSrcVhdlSubprogram ||
+            n.end <= n.start || f.bytes[n.end - 1] != ';' ||
+            !sameName(n.name, o->VpiName(), true))
+          continue;
+        // `spec;` declares the body `spec is ...`.
+        const std::string spec = vhdlCanonical(
+            std::string_view(f.bytes.data() + n.start, n.end - n.start - 1));
+        if (body.compare(0, spec.size(), spec) != 0 ||
+            body.compare(spec.size(), 2, "is") != 0)
+          continue;
+        UHDM::source_link* dl = s.MakeSource_link();
+        dl->Linked_object(const_cast<UHDM::any*>(o));
+        dl->VpiParent(view);
+        dl->Source_node(uNodes[fi][j]);
+        dl->VpiOriginKind(origin);
+        dl->VpiLinkRole(vpiRoleDeclaration);
+        if (isElaborated) dl->VpiInstancePath(instancePath(o));
+        links->push_back(dl);
+      }
+    }
   }
   d->Source_view(view);
 }

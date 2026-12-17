@@ -853,11 +853,25 @@ if (SURELOG_BUILD_TESTS)
     src/SourceCompile/RdParser/SvRdParser_test.cpp
     src/SourceCompile/RdParser/VhdlRdParser_test.cpp
     src/SourceCompile/SourceStore_test.cpp
+    src/SourceCompile/SourceTransform_test.cpp
+    src/SourceCompile/SourceViewBytes_test.cpp
+    src/SourceCompile/SourceViewEdit_test.cpp
+    src/SourceCompile/SourceViewLinks_test.cpp
+    src/SourceCompile/SourceViewNodes_test.cpp
+    src/SourceCompile/SourceViewPp_test.cpp
     src/SourceCompile/SymbolTable_test.cpp
     src/SourceCompile/VhdlParseFile_test.cpp
     src/Utils/StringUtils_test.cpp
     src/Utils/NumUtils_test.cpp
   )
+
+  # The source-view tests round-trip every design through uhdm-source-emit.
+  foreach(test_bin SourceTransform_test SourceViewBytes_test SourceViewEdit_test
+          SourceViewLinks_test SourceViewNodes_test SourceViewPp_test)
+    add_dependencies(${test_bin} uhdm-source-emit)
+    target_compile_definitions(${test_bin} PRIVATE
+      SURELOG_UHDM_SOURCE_EMIT="$<TARGET_FILE:uhdm-source-emit>")
+  endforeach()
   # Compiled against the generated headers.
   add_dependencies(SvRdParser_test GenerateRdParsers)
   add_dependencies(SvPpRdParser_test GenerateRdParsers)
