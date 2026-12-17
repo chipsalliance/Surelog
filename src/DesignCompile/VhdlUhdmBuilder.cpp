@@ -2038,8 +2038,8 @@ class VhdlUhdmBuilder::Impl {
     int_typespec* t = s.MakeInt_typespec();
     t->VpiSigned(true);
     t->VpiName("integer");
-    range* rg =
-        makeRange(intConst(lo, nullptr), intConst(hi, nullptr), nullptr);
+    range* rg = makeRange(intConst(lo, nullptr), intConst(hi, nullptr), nullptr,
+                          /*up=*/true);
     rg->VpiParent(t);
     VectorOfrange* rs = s.MakeRangeVec();
     rs->push_back(rg);
@@ -2142,7 +2142,8 @@ class VhdlUhdmBuilder::Impl {
       array_typespec* at = s.MakeArray_typespec();
       at->VpiArrayType(vpiStaticArray);
       range* rg =
-          makeRange(intConst(0, nullptr), intConst(last, nullptr), nullptr);
+          makeRange(intConst(0, nullptr), intConst(last, nullptr), nullptr,
+                    /*up=*/true);
       rg->VpiParent(at);
       VectorOfrange* rs = s.MakeRangeVec();
       rs->push_back(rg);
@@ -2436,10 +2437,13 @@ class VhdlUhdmBuilder::Impl {
     return const_cast<expr*>(e);
   }
 
-  range* makeRange(expr* left, expr* right, Ctx* c) {
+  // `up`: the range is written `to` (vhpiIsUpP), else `downto`.  Left and
+  // right alone cannot order a null range, nor bounds that are not static.
+  range* makeRange(expr* left, expr* right, Ctx* c, bool up = false) {
     range* rg = loc(s.MakeRange(), c);
     rg->Left_expr(left);
     rg->Right_expr(right);
+    if (up) rg->VhpiIsUpP(true);
     if (left) left->VpiParent(rg);
     if (right) right->VpiParent(rg);
     return rg;
@@ -2453,7 +2457,8 @@ class VhdlUhdmBuilder::Impl {
 
   range* buildExplicitRange(VP::Explicit_rangeContext* r, VScope& sc) {
     return makeRange(foldedSimple(r->simple_expression(0), sc),
-                     foldedSimple(r->simple_expression(1), sc), r);
+                     foldedSimple(r->simple_expression(1), sc), r,
+                     r->direction()->KW_TO() != nullptr);
   }
 
   // X'attr or X'attr(N): the attribute, its prefix and the index N it names
@@ -2750,9 +2755,10 @@ class VhdlUhdmBuilder::Impl {
       // integer'range, natural'range, positive'range (LRM 16.2.2).
       const int64_t lo =
           name == "natural" ? 0 : (name == "positive" ? 1 : INT64_MIN);
-      out.push_back(
-          reverse ? makeRange(intConst(INT64_MAX, c), intConst(lo, c), c)
-                  : makeRange(intConst(lo, c), intConst(INT64_MAX, c), c));
+      out.push_back(reverse
+                        ? makeRange(intConst(INT64_MAX, c), intConst(lo, c), c)
+                        : makeRange(intConst(lo, c), intConst(INT64_MAX, c), c,
+                                    /*up=*/true));
       return true;
     }
     if ((rs == nullptr || rs->empty()) && dim == 1 && !selected && sy &&
@@ -2761,7 +2767,8 @@ class VhdlUhdmBuilder::Impl {
       // A string whose value is known: 1 to its length.
       const int64_t n = static_cast<int64_t>(sy->str.size());
       out.push_back(reverse ? makeRange(intConst(n, c), intConst(1, c), c)
-                            : makeRange(intConst(1, c), intConst(n, c), c));
+                            : makeRange(intConst(1, c), intConst(n, c), c,
+                                        /*up=*/true));
       return true;
     }
     if ((rs == nullptr || rs->empty()) && unconstrained &&
@@ -2776,9 +2783,11 @@ class VhdlUhdmBuilder::Impl {
     }
     if (rs == nullptr || dim < 1 || rs->size() < (size_t)dim) return false;
     const range* rg = rs->at(dim - 1);
-    out.push_back(
-        reverse ? makeRange(dup(rg->Right_expr()), dup(rg->Left_expr()), c)
-                : makeRange(dup(rg->Left_expr()), dup(rg->Right_expr()), c));
+    out.push_back(reverse
+                      ? makeRange(dup(rg->Right_expr()), dup(rg->Left_expr()),
+                                  c, !rg->VhpiIsUpP())
+                      : makeRange(dup(rg->Left_expr()), dup(rg->Right_expr()),
+                                  c, rg->VhpiIsUpP()));
     return true;
   }
 
@@ -2859,7 +2868,8 @@ class VhdlUhdmBuilder::Impl {
       for (const Sym& sy : *syms) {
         if (sy.kind != Sym::Type || sy.subRange == nullptr) continue;
         out.push_back(makeRange(dup(sy.subRange->Left_expr()),
-                                dup(sy.subRange->Right_expr()), c));
+                                dup(sy.subRange->Right_expr()), c,
+                                sy.subRange->VhpiIsUpP()));
         return true;
       }
     }
@@ -2867,14 +2877,16 @@ class VhdlUhdmBuilder::Impl {
     const VectorOfrange* rs = rangesOf(ts);
     if (rs && !rs->empty()) {
       const range* rg = rs->front();
-      out.push_back(makeRange(dup(rg->Left_expr()), dup(rg->Right_expr()), c));
+      out.push_back(makeRange(dup(rg->Left_expr()), dup(rg->Right_expr()), c,
+                              rg->VhpiIsUpP()));
       return true;
     }
     if (any_cast<int_typespec*>(ts) && ts == builtinType(mark)) {
       // array (integer), array (natural): every value of the type.
       const int64_t lo =
           mark == "natural" ? 0 : (mark == "positive" ? 1 : INT64_MIN);
-      out.push_back(makeRange(intConst(lo, c), intConst(INT64_MAX, c), c));
+      out.push_back(
+          makeRange(intConst(lo, c), intConst(INT64_MAX, c), c, /*up=*/true));
       return true;
     }
     int64_t last = -1;
@@ -2889,7 +2901,7 @@ class VhdlUhdmBuilder::Impl {
       last = 255;  // character
     }
     if (last < 0) return false;
-    out.push_back(makeRange(intConst(0, c), intConst(last, c), c));
+    out.push_back(makeRange(intConst(0, c), intConst(last, c), c, /*up=*/true));
     return true;
   }
 
@@ -2912,7 +2924,8 @@ class VhdlUhdmBuilder::Impl {
       if (sy.kind != Sym::Type) continue;
       if (sy.subRange) {
         out.push_back(makeRange(dup(sy.subRange->Left_expr()),
-                                dup(sy.subRange->Right_expr()), c));
+                                dup(sy.subRange->Right_expr()), c,
+                                sy.subRange->VhpiIsUpP()));
         return true;
       }
       return sy.ts != nullptr && typeMarkRange(id, sy.ts, sc, c, out);
@@ -2956,7 +2969,8 @@ class VhdlUhdmBuilder::Impl {
           isRangeRecordObject(si->type_mark()->name(), sc)) {
         VRange d;
         if (valNameRange(si->type_mark()->name(), sc, d)) {
-          out.push_back(makeRange(intConst(d.l, dr), intConst(d.r, dr), dr));
+          out.push_back(
+              makeRange(intConst(d.l, dr), intConst(d.r, dr), dr, !d.down));
           return true;
         }
         unsupported(dr, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
@@ -3162,8 +3176,8 @@ class VhdlUhdmBuilder::Impl {
               if (an && !isAttr && isRangeRecordObject(an, sc)) {
                 VRange d;
                 if (valNameRange(an, sc, d))
-                  ranges.push_back(
-                      makeRange(intConst(d.l, ae), intConst(d.r, ae), ae));
+                  ranges.push_back(makeRange(intConst(d.l, ae),
+                                             intConst(d.r, ae), ae, !d.down));
                 else
                   unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
                 continue;
@@ -3448,8 +3462,8 @@ class VhdlUhdmBuilder::Impl {
       if (newElem == elem) return base;
       if (arr->Ranges())
         for (const range* r : *arr->Ranges())
-          own.push_back(
-              makeRange(dup(r->Left_expr()), dup(r->Right_expr()), c));
+          own.push_back(makeRange(dup(r->Left_expr()), dup(r->Right_expr()), c,
+                                  r->VhpiIsUpP()));
     }
     array_typespec* t = any_cast<array_typespec*>(
         own.empty() ? constrain(base, {makeRange(nullptr, nullptr, c)}, c)
@@ -9845,7 +9859,7 @@ class VhdlUhdmBuilder::Impl {
 
   // The typespec of an array of the type `ts` with the index range `d`.
   typespec* boundedType(const typespec* ts, const VRange& d, Ctx* c) {
-    range* rg = makeRange(intConst(d.l, c), intConst(d.r, c), c);
+    range* rg = makeRange(intConst(d.l, c), intConst(d.r, c), c, !d.down);
     if (!any_cast<const string_typespec*>(ts))
       return constrain(const_cast<typespec*>(ts), {rg}, c);
     // A string has no typespec of its own with a range: an array of
@@ -10598,7 +10612,9 @@ class VhdlUhdmBuilder::Impl {
       return ts;
     }
     return constrain(
-        ts, {makeRange(intConst(left, c), intConst(left + count - 1, c), c)},
+        ts,
+        {makeRange(intConst(left, c), intConst(left + count - 1, c), c,
+                   /*up=*/true)},
         c);
   }
 
@@ -10635,8 +10651,8 @@ class VhdlUhdmBuilder::Impl {
     for (size_t k = 0; k < nd; k++) {
       // (Two folded bounds do not tell the direction of a null range.)
       if (a->kind != Val::Array || !a->bounded || a->elems.empty()) return ts;
-      ranges.push_back(
-          makeRange(intConst(a->left, c), intConst(a->right(), c), c));
+      ranges.push_back(makeRange(intConst(a->left, c), intConst(a->right(), c),
+                                 c, !a->down));
       a = &a->elems.front();
     }
     typespec* constrained = constrain(ts, ranges, c);
@@ -15372,10 +15388,10 @@ class VhdlUhdmBuilder::Impl {
         VP::Association_elementContext* ae = pc.items.front().ae;
         const typespec* pts =
             pc.slice
-                ? constrain(
-                      const_cast<typespec*>(ts),
-                      {makeRange(intConst(pc.l, ae), intConst(pc.r, ae), ae)},
-                      ae)
+                ? constrain(const_cast<typespec*>(ts),
+                            {makeRange(intConst(pc.l, ae), intConst(pc.r, ae),
+                                       ae, pc.l <= pc.r)},
+                            ae)
                 : builtinType(any_cast<const logic_typespec*>(ts) ? "std_ulogic"
                                                                   : "bit");
         expr* x = convertedPieceNet(pts, ae);
@@ -15400,7 +15416,8 @@ class VhdlUhdmBuilder::Impl {
         } else if (m_openPiece && vector) {
           x = m_openPiece(
               constrain(const_cast<typespec*>(ts),
-                        {makeRange(intConst(pc.l, ae), intConst(pc.r, ae), ae)},
+                        {makeRange(intConst(pc.l, ae), intConst(pc.r, ae), ae,
+                                   pc.l <= pc.r)},
                         ae),
               ae);
         }
@@ -15824,15 +15841,18 @@ class VhdlUhdmBuilder::Impl {
       }
     }
     int64_t l = pt.l, r = pt.r;
+    // piecesBounds orders them: ascending unless a slice descends.
+    bool up = l <= r;
     if (!open) {
       // Bounded already: only an element to constrain, in a copy.
       if (elem == nullptr || rs->size() != 1 || !rangeBounds(decl, l, r))
         return decl;
+      up = rs->front()->VhpiIsUpP();
     } else if (!pt.bounded) {
       return decl;
     }
     typespec* ts =
-        constrain(decl, {makeRange(intConst(l, c), intConst(r, c), c)}, c);
+        constrain(decl, {makeRange(intConst(l, c), intConst(r, c), c, up)}, c);
     if (elem)
       if (array_typespec* nat = any_cast<array_typespec*>(ts);
           nat && nat != decl && nat->Elem_typespec())
@@ -19970,7 +19990,9 @@ class VhdlUhdmBuilder::Impl {
             if (b != portBounds->end()) {
               ts = constrain(ts,
                              {makeRange(intConst(b->second.first, id),
-                                        intConst(b->second.second, id), id)},
+                                        intConst(b->second.second, id), id,
+                                        // SV [l:r]: ascending when l < r.
+                                        b->second.first < b->second.second)},
                              id);
               if (declNts == declTs) nts = ts;
             }
