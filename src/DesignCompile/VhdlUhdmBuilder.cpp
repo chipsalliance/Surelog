@@ -2409,6 +2409,7 @@ class VhdlUhdmBuilder::Impl {
     if (auto t = any_cast<const array_typespec*>(ts)) return t->Ranges();
     if (auto t = any_cast<const int_typespec*>(ts)) return t->Ranges();
     if (auto t = any_cast<const physical_typespec*>(ts)) return t->Ranges();
+    if (auto t = any_cast<const string_typespec*>(ts)) return t->Ranges();
     return nullptr;
   }
 
@@ -3053,6 +3054,10 @@ class VhdlUhdmBuilder::Impl {
       if (b->Elem_typespec())
         t->Elem_typespec(refTs(b->Elem_typespec()->Actual_typespec(), t));
       return t;
+    }
+    if (any_cast<string_typespec*>(base)) {
+      // string(1 to 5): a constrained string keeps its range.
+      return fill(s.MakeString_typespec());
     }
     if (auto b = any_cast<physical_typespec*>(base)) {
       physical_typespec* t = fill(s.MakePhysical_typespec());
@@ -16916,6 +16921,12 @@ class VhdlUhdmBuilder::Impl {
   const PortBounds* m_portBounds = nullptr;
 
   // A one-dimensional array of bits or std_ulogic with no index range.
+  // string, without an index range of its own.
+  static bool unconstrainedString(const typespec* ts) {
+    const string_typespec* st = any_cast<const string_typespec*>(ts);
+    return st && (st->Ranges() == nullptr || st->Ranges()->empty());
+  }
+
   static bool unconstrainedVector(const typespec* ts) {
     if (ts == nullptr) return false;
     if (any_cast<const logic_typespec*>(ts) == nullptr &&
@@ -20093,7 +20104,8 @@ class VhdlUhdmBuilder::Impl {
           const std::string pname = idOf(id);
           ts = declTs;
           nts = declNts;
-          if (portBounds && view == nullptr && unconstrainedVector(ts)) {
+          if (portBounds && view == nullptr &&
+              (unconstrainedVector(ts) || unconstrainedString(ts))) {
             // An unconstrained port has the index range of its actual.
             auto b = portBounds->find(pname);
             if (b != portBounds->end()) {
