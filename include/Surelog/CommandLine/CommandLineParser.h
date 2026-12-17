@@ -299,6 +299,17 @@ class CommandLineParser final {
     auto it = m_vhdlFileConditions.find(fileId);
     return it == m_vhdlFileConditions.end() ? nullptr : &it->second;
   }
+  // The defines and include directories an SV file was preprocessed with
+  // in its -sepcomp step; nullptr for a file given on this command line.
+  // -link -sourceview preprocesses it again with them (#4615).
+  struct SvFileSettings {
+    std::map<SymbolId, std::string, SymbolIdLessThanComparer> defines;
+    PathIdVector includePaths;
+  };
+  const SvFileSettings* getSvFileSettings(PathId fileId) const {
+    auto it = m_svFileSettings.find(fileId);
+    return it == m_svFileSettings.end() ? nullptr : &it->second;
+  }
   bool cleanCache();
 
  private:
@@ -418,6 +429,9 @@ class CommandLineParser final {
   // -link: the conditions of a VHDL file, by the argument that names it.
   std::map<std::string, std::map<std::string, std::string, std::less<>>>
       m_linkVhdlConditions;
+  std::map<PathId, SvFileSettings, PathIdLessThanComparer> m_svFileSettings;
+  // -link: the settings of an SV file, by the argument that names it.
+  std::map<std::string, SvFileSettings> m_linkSvSettings;
   bool m_sverilog;
   bool m_dumpUhdm;
   bool m_elabUhdm;

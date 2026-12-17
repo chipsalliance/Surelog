@@ -111,6 +111,15 @@ class CompileSourceFile final {
   // generates itself for the modules VHDL instantiates (vhdl_sv_bind.sv):
   // no step ever saw it (#4618).
   bool restoredFromStep() const;
+  // -link -sourceview preprocesses a restored file again, to record its
+  // source view, with the defines and include directories of its step
+  // (#4615).
+  bool preprocessedAgain() const;
+  // The defines and include directories this file is preprocessed with:
+  // its step's under -link, else the command line's.
+  const std::map<SymbolId, std::string, SymbolIdLessThanComparer>&
+  getDefineList() const;
+  const PathIdVector& getIncludePaths() const;
   PathId getPpOutputFileId() const { return m_ppResultFileId; }
 
   void setFileAnalyzer(AnalyzeFile* analyzer) { m_fileAnalyzer = analyzer; }

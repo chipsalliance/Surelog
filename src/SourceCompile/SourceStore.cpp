@@ -1681,6 +1681,28 @@ void SourceStore::writeUhdm(UHDM::Serializer& s, UHDM::design* d,
         addSetting(vpiSrcSettingLibrary, "", m_files[i].library, "library");
     b->Source_file(uFiles[i]);
   }
+  // -link: the settings of the -sepcomp step each file was analyzed or
+  // preprocessed in, which -link applies to that file only (#4615, #4616).
+  if (m_clp != nullptr) {
+    for (size_t i = 0; i < m_files.size(); ++i) {
+      const PathId id = m_files[i].id;
+      if (const auto* conds = m_clp->getVhdlFileConditions(id))
+        for (const auto& [name, value] : *conds)
+          addSetting(vpiSrcSettingVhdlCond, name, value, "command line")
+              ->Source_file(uFiles[i]);
+      const CommandLineParser::SvFileSettings* sv =
+          m_clp->getSvFileSettings(id);
+      if (sv == nullptr) continue;
+      if (symbols != nullptr)
+        for (const auto& [sym, value] : sv->defines)
+          addSetting(vpiSrcSettingDefine, symbols->getSymbol(sym), value,
+                     "command line")
+              ->Source_file(uFiles[i]);
+      for (const PathId& p : sv->includePaths)
+        addSetting(vpiSrcSettingIncdir, "", fs->toPath(p), "command line")
+            ->Source_file(uFiles[i]);
+    }
+  }
 
   // Links.
   auto* links = s.MakeSource_linkVec();

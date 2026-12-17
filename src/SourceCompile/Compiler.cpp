@@ -456,6 +456,16 @@ bool Compiler::createFileList_() {
           nlohmann::json entry;
           entry["base_directory"] = prefix;
           entry["relative_filepath"] = suffix;
+          // What -link -sourceview preprocesses it with again (#4615).
+          nlohmann::json defines = nlohmann::json::object();
+          for (const auto& [id, value] : m_commandLineParser->getDefineList())
+            defines[std::string(
+                m_commandLineParser->getSymbolTable()->getSymbol(id))] = value;
+          entry["sv_defines"] = defines;
+          nlohmann::json includePaths = nlohmann::json::array();
+          for (const PathId& id : m_commandLineParser->getIncludePaths())
+            includePaths.emplace_back(fileSystem->toPath(id));
+          entry["sv_include_paths"] = includePaths;
           sources.emplace_back(entry);
         }
         for (const PathId& vhdlFileId : m_vhdlFiles) {
