@@ -3335,10 +3335,9 @@ void CompileHelper::compileHighConn(ModuleDefinition* component,
         port* p = s.MakePort();
         ports->push_back(p);
         fC->populateCoreMembers(Port_connection, Port_connection, p);
-        if (fC->Type(expId) == VObjectType::paCLOSE_PARENS) {
-          // (.p())
-        } else {
-          p->VpiName(fC->SymName(formalName));
+        // An open connection (.p()) still names its formal.
+        p->VpiName(fC->SymName(formalName));
+        if (fC->Type(expId) != VObjectType::paCLOSE_PARENS) {
           if (expId) {  // (.p, ...)
             checkForLoops(true);
             if (any* exp =
