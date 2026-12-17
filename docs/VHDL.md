@@ -89,6 +89,10 @@ packages the design uses are written to its database.
 
 ## How VHDL appears in UHDM
 
+The complete mapping, with every class and property VHDL added to UHDM, is
+UHDM's [docs/vhdl.md](https://github.com/chipsalliance/UHDM/blob/master/docs/vhdl.md).
+The main shapes:
+
 | VHDL | UHDM |
 |---|---|
 | entity + architecture | `module_inst` (`vpiArchitectureName`, `vpiLanguage` = VHDL) |
@@ -103,6 +107,19 @@ packages the design uses are written to its database.
 | component / entity instantiation | `module_inst` with `port` high connections |
 | enumeration, record, array types | `enum_typespec`, `struct_typespec`, `array_typespec` / packed ranges |
 | type conversion `unsigned(x)` | `vpiCastOp` operation |
+| configuration declaration | resolved: each bound instance has the chosen entity and architecture; `vhpiCompInstKindP`, `vhpiCompNameP` keep how it was instantiated |
+| block statement | `gen_scope_array` of one `gen_scope` |
+| `use` clause | `import_typespec` on the unit (`lib.pkg`, item `all` or the name) |
+| protected type | `class_defn`; a variable of it is a `class_var`, a method call a `method_task_call` / `method_func_call` |
+| access / file type | `access_typespec` / `file_typespec`; `new` and `.all` are `vpiVhdlNewOp` / `vpiVhdlDerefOp` |
+| physical type, `time` | `physical_typespec`, the units as `enum_const` |
+| mode view (2019) | `mode_view` on the `port` |
+| external name (2008) | `hier_path` with `vpiExternalName` |
+| `force` / `release` | `force` / `release` |
+| `and` / `or` / `not` / `xor` ... on `boolean` | logical operations (`vpiLogAndOp`, `vpiLogOrOp`, `vpiNotOp`, `vpiNeqOp`, `vpiEqOp`); on bits and vectors they are bitwise |
+| waveform `a after t1, b after t2`, `reject` | `assignment` with `waveform_elems` and `reject_time` |
+| loop label | the `vpiName` of the `for_stmt` / `while_stmt` / `forever_stmt` |
+| range `l to r` / `l downto r` | `range`; `vhpiIsUpP` is true for `to` |
 
 Two things a reader of the database should know:
 
@@ -124,32 +141,63 @@ A VHDL design unit can also `use` a SystemVerilog package of the design
 (`use work.pkg.all;`, as Questa's `-mixedsvvh` allows): its parameters,
 types and subprograms are visible as those of a VHDL package.
 
+## Supported
+
+The lowering covers VHDL-2019 as the corpora below exercise it, including:
+
+* configurations (component, entity and configuration instantiation, generic
+  and port maps in a configuration, a configuration's own `use` clauses),
+  `block` statements, for / if / case generate;
+* generic packages and subprograms and their instantiation, so
+  `fixed_pkg` / `float_pkg`; generic types; a generic package of a generic
+  package (`generic map (<>)`);
+* protected types, access types and allocators, file objects and
+  `std.textio`; physical types and `time`;
+* external names, `force` / `release` (including `force out`), mode views;
+* embedded PSL (VHDL-2008): `assert always a -> next b;` is an
+  `assert_stmt` over a `property_spec`;
+* attribute names as a range or subtype (`x'range`, `x'subtype`), element
+  constraints (`matrix(0 to 3)(7 downto 0)`, a record's
+  `rec(x(1 to 3), p(1 to 4))`), individual association of a sliced, indexed
+  or record-element formal, aliases of types and objects;
+* simulation constructs: `wait`, `after` waveforms, `report`, assertions.
+  `-synth` drops what a netlist cannot hold (time, file and access objects,
+  shared variables, `wait for`) and keeps assertions.
+
 ## Not supported yet
 
-Each of these is reported at the construct and tracked by an issue:
+* **Guarded signals.** A guarded assignment to a signal of kind `bus` or
+  `register`, and the `disconnect` specification of such a signal, are
+  reported as unsupported statements (`UH0701`). A guarded assignment to an
+  ordinary signal is supported.
+* **PSL in comments.** PSL written in `-- psl` comments is ignored as a
+  comment; write it as VHDL-2008 embedded PSL instead.
+* Lowering defects found by the test corpora are tracked as
+  [issues titled `VHDL: ...`](https://github.com/chipsalliance/Surelog/issues?q=is%3Aissue+is%3Aopen+VHDL+in%3Atitle),
+  for example #4605 (an unconstrained port takes its actual's subtype) and
+  #4606 (`'instance_name` as a generic actual).
 
-* PSL, external names, `force` / `release`, mode views.
-* Protected types, access types and allocators, file objects and `std.textio`.
-* Generic packages and subprograms and their instantiation (hence
-  `fixed_pkg` / `float_pkg`).
-* Physical types and time, `block` statements, configurations.
-* An attribute name as a range or subtype (`x'range`, `x'subtype`), element
-  constraints (`matrix(0 to 3)(7 downto 0)`), individual association of a
-  sliced formal, aliases of non-objects.
-
-Simulation-only constructs (`wait`, `after`, assertions with reports) are
-parsed; they are outside what the lowering targets first.
+In the third-party corpora below, about 170 of their 11,400 VHDL files
+still report a `UH07xx` error; some are tests written to be rejected (the
+`non_compliant` directories, GHDL's error tests). Each test's reference log
+lists them.
 
 ## Tests
 
 * Unit tests: `src/DesignCompile/VhdlUhdmBuilder_test.cpp`.
 * Regression designs: `tests/VhdlDesign`, `tests/VhdlMixed`,
-  `tests/VhdlInstantiatesSv`, `tests/VhdlPackageSameNameCall`.
+  `tests/VhdlInstantiatesSv`, `tests/VhdlPackageSameNameCall`,
+  `tests/RangeDirection`, and the other `tests/Vhdl*`.
 * Third-party corpora under `third_party/tests`: `Neorv32` (a RISC-V SoC),
   `GhdlSynth`, `GhdlGna`, `GhdlVests`, `GhdlSanity`, `NvcRegress`,
-  `NvcUnit`, `IeeeVhdlPackages`, `VhdlCompliance` (about 11,700 files). Their
-  reference logs record the errors still reported, so a fix shows up as a
-  drop in a test's error count.
+  `NvcUnit`, `IeeeVhdlPackages`, `VhdlCompliance` (about 11,400 cases).
+  Their reference logs record the errors still reported, so a fix shows up
+  as a drop in a test's error count.
+* `*Cob` variants of those corpora (`GhdlGnaCob`, `NvcRegressCob`, ...,
+  about 5,100 cases, made by `scripts/gen_vhdl_cob.py`): each copies the
+  top's constants and self-checks onto output ports, so a netlist keeps
+  them. A self-check becomes a port `check_<n>`, TRUE when the check passes,
+  and is proven by Yosys on GHDL's synthesis.
 * End to end: [uhdm2rtlil](https://github.com/chipsalliance/uhdm2rtlil)
   reads every one of those cases into Yosys (`test/VHDL`) and proves its own
   VHDL tests against GHDL's synthesis.
