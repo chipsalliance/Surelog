@@ -270,6 +270,10 @@ static const std::initializer_list<std::string_view> helpText = {
     "                        as opposed as parser directives",
     "  -nocache              Default allows to read cache for include files,",
     "                        this option prevents it",
+    "  -sourceview           Writes the exact bytes of every source file, the",
+    "                        source records found in them and their links to",
+    "                        the design into the UHDM database (source_view).",
+    "                        Implies -nocache",
     "  -noprecompiledcache   Default allows to read precompiled cache, this",
     "                        option prevents it",
     "  -nowritecache         Default allows writing cache, this option",
@@ -445,6 +449,7 @@ CommandLineParser::CommandLineParser(ErrorContainer* errors,
       m_diffCompMode(diffCompMode),
       m_help(false),
       m_cacheAllowed(true),
+      m_sourceView(false),
       m_writeCache(true),
       m_precompiledCacheAllowed(true),
       m_debugCache(false),
@@ -1600,6 +1605,11 @@ bool CommandLineParser::parseCommandLine(int32_t argc, const char** argv) {
       else
         std::cerr << "ERROR: No Python allowed, check your arguments!\n";
     } else if (all_arguments[i] == "-nocache") {
+      m_cacheAllowed = false;
+    } else if (all_arguments[i] == "-sourceview") {
+      // The source records are taken while preprocessing and parsing: a
+      // cached file is neither.
+      m_sourceView = true;
       m_cacheAllowed = false;
     } else if (all_arguments[i] == "-nowritecache") {
       m_writeCache = false;

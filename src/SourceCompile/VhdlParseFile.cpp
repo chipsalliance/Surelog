@@ -315,7 +315,8 @@ std::string VhdlParseFile::condIdentifierValue(std::string_view name,
 
 std::string VhdlParseFile::applyToolDirectives(
     const std::string& text, const CondIdentifiers& user,
-    std::vector<DirectiveMessage>* messages) {
+    std::vector<DirectiveMessage>* messages,
+    std::vector<SourceStore::VhdlDirectiveLine>* lines) {
   if (text.find('`') == std::string::npos) return text;
   // One entry per open `if: whether its text is analyzed, whether a branch
   // was taken already, whether the enclosing text is analyzed.
@@ -377,6 +378,32 @@ std::string VhdlParseFile::applyToolDirectives(
                                directiveMessage(line.substr(p))});
       }
       // Any other directive (`protect) is left out.
+    }
+    if (lines != nullptr && (directive || !keep)) {
+      SourceStore::VhdlDirectiveLine l;
+      l.start = static_cast<uint32_t>(pos + (directive ? first : 0));
+      size_t end = eol;
+      if (end > pos && text[end - 1] == '\r') --end;
+      l.end = static_cast<uint32_t>(end);
+      l.directive = directive;
+      if (directive) {
+        size_t p = first + 1;
+        while (p < line.size() && (line[p] == ' ' || line[p] == '\t')) p++;
+        const size_t b = p;
+        while (p < line.size() && isalpha(line[p])) p++;
+        l.keyword = std::string(line.substr(b, p - b));
+        for (char& c : l.keyword) c = static_cast<char>(tolower(c));
+        std::string cond(line.substr(p));
+        if (const size_t c = cond.find("--"); c != std::string::npos)
+          cond.resize(c);
+        std::string lowered = cond;
+        for (char& c : lowered) c = static_cast<char>(tolower(c));
+        if (const size_t t = lowered.rfind("then"); t != std::string::npos)
+          cond.resize(t);
+        if (l.keyword == "if" || l.keyword == "elsif") l.condition = cond;
+        l.activeAfter = levels.empty() || levels.back().active;
+      }
+      lines->push_back(std::move(l));
     }
     if (keep)
       out.append(line);
@@ -502,9 +529,19 @@ bool VhdlParseFile::parse() {
   }
 
   std::vector<DirectiveMessage> messages;
+  std::vector<SourceStore::VhdlDirectiveLine> sourceLines;
+  int32_t sourceFile = -1;
+  if (m_sourceStore != nullptr)
+    sourceFile = m_sourceStore->addFile(m_fileId, SourceStore::Language::VHDL,
+                                        m_library, content);
   std::string text =
-      applyToolDirectives(toUtf8(content), m_condIdentifiers, &messages);
+      applyToolDirectives(toUtf8(content), m_condIdentifiers, &messages,
+                          sourceFile >= 0 ? &sourceLines : nullptr);
+  std::string unfiltered;
+  if (sourceFile >= 0) unfiltered = text;
   if (m_filterTranslateOff) text = applyTranslateOff(text);
+  std::string analyzed;
+  if (sourceFile >= 0) analyzed = text;
   bool directiveError = false;
   for (const DirectiveMessage& m : messages) {
     Location loc(m_fileId, m.line, m.column,
@@ -614,6 +651,11 @@ bool VhdlParseFile::parse() {
   // The listener lives on this stack frame.
   m_lexer->removeErrorListeners();
   if (m_parser) m_parser->removeErrorListeners();
+  // -sourceview: the records of the file, a tree with syntax errors
+  // included (what was recovered).
+  if (sourceFile >= 0)
+    m_sourceStore->recordVhdl(sourceFile, m_tree, analyzed, unfiltered,
+                              sourceLines);
   // An `error directive fails the analysis of the file (LRM 24.2): its
   // syntax errors are still reported, but none of its design units is
   // analyzed.

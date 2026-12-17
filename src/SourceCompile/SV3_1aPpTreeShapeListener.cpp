@@ -45,6 +45,7 @@
 #include "Surelog/SourceCompile/MacroInfo.h"
 #include "Surelog/SourceCompile/PreprocessFile.h"
 #include "Surelog/SourceCompile/SV3_1aPpTreeListenerHelper.h"
+#include "Surelog/SourceCompile/SourceStore.h"
 #include "Surelog/SourceCompile/SymbolTable.h"
 #include "Surelog/SourceCompile/VObjectTypes.h"
 #include "Surelog/Utils/ParseUtils.h"
@@ -350,6 +351,8 @@ void SV3_1aPpTreeShapeListener::enterInclude_directive(
         new PreprocessFile(fileId, m_pp->getCompileSourceFile(), m_instructions,
                            m_pp->getCompilationUnit(), m_pp->getLibrary(), m_pp,
                            startLineCol.first);
+    if (SourcePpPass *pass = m_pp->getSourcePass())
+      pp->setSourceOccurrence(pass->include(ctx, fileName, fileId));
     m_pp->getCompileSourceFile()->registerPP(pp);
     if (!pp->preprocess()) {
       return;
@@ -613,6 +616,8 @@ void SV3_1aPpTreeShapeListener::enterMacroInstanceWithArgs(
     }
 
     m_pp->append(pre + macroBody + post);
+    if (SourcePpPass *pass = m_pp->getSourcePass())
+      pass->expansion(ctx, pre + macroBody + post);
 
     if (m_append_paused_context == nullptr) {
       m_append_paused_context = ctx;
@@ -778,6 +783,8 @@ void SV3_1aPpTreeShapeListener::enterMacroInstanceNoArgs(
       }
     }
     m_pp->append(pre + macroBody + post);
+    if (SourcePpPass *pass = m_pp->getSourcePass())
+      pass->expansion(ctx, pre + macroBody + post);
 
     if (openingIndex >= 0) {
       PathId fileId;
@@ -1199,6 +1206,8 @@ void SV3_1aPpTreeShapeListener::enterIfdef_directive(
   item.m_previousActiveState = m_inActiveBranch;
   m_pp->getStack().push_back(item);
   setCurrentBranchActivity(lineCol.first);
+  if (SourcePpPass *pass = m_pp->getSourcePass())
+    pass->conditional(SourcePpPass::Cond::Open, ctx, m_inActiveBranch);
 }
 
 void SV3_1aPpTreeShapeListener::enterIfndef_directive(
@@ -1238,6 +1247,8 @@ void SV3_1aPpTreeShapeListener::enterIfndef_directive(
   item.m_previousActiveState = m_inActiveBranch;
   m_pp->getStack().push_back(item);
   setCurrentBranchActivity(lineCol.first);
+  if (SourcePpPass *pass = m_pp->getSourcePass())
+    pass->conditional(SourcePpPass::Cond::Open, ctx, m_inActiveBranch);
 }
 
 void SV3_1aPpTreeShapeListener::enterElsif_directive(
@@ -1278,6 +1289,8 @@ void SV3_1aPpTreeShapeListener::enterElsif_directive(
   item.m_type = PreprocessFile::IfElseItem::ELSIF;
   m_pp->getStack().push_back(item);
   setCurrentBranchActivity(lineCol.first);
+  if (SourcePpPass *pass = m_pp->getSourcePass())
+    pass->conditional(SourcePpPass::Cond::Next, ctx, m_inActiveBranch);
 }
 
 void SV3_1aPpTreeShapeListener::enterElse_directive(
@@ -1290,6 +1303,8 @@ void SV3_1aPpTreeShapeListener::enterElse_directive(
   item.m_type = PreprocessFile::IfElseItem::ELSE;
   m_pp->getStack().push_back(item);
   setCurrentBranchActivity(lineCol.first);
+  if (SourcePpPass *pass = m_pp->getSourcePass())
+    pass->conditional(SourcePpPass::Cond::Next, ctx, m_inActiveBranch);
 }
 
 void SV3_1aPpTreeShapeListener::enterEndif_directive(
@@ -1322,6 +1337,8 @@ void SV3_1aPpTreeShapeListener::enterEndif_directive(
     }
   }
   setCurrentBranchActivity(lineCol.first);
+  if (SourcePpPass *pass = m_pp->getSourcePass())
+    pass->conditional(SourcePpPass::Cond::Close, ctx, m_inActiveBranch);
 }
 
 void SV3_1aPpTreeShapeListener::enterResetall_directive(

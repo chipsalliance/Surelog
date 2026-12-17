@@ -36,6 +36,8 @@
 #include <string_view>
 #include <vector>
 
+#include "Surelog/SourceCompile/SourceStore.h"
+
 namespace antlr4 {
 class ANTLRInputStream;
 class CommonTokenStream;
@@ -93,9 +95,11 @@ class VhdlParseFile final {
   // lines themselves, are blanked, so that every line keeps its number.  The
   // `warning and `error directives of the text analyzed are appended to
   // `messages`, if given.
+  // `lines` (-sourceview): every directive line and every line left out.
   static std::string applyToolDirectives(
       const std::string& text, const CondIdentifiers& user = {},
-      std::vector<DirectiveMessage>* messages = nullptr);
+      std::vector<DirectiveMessage>* messages = nullptr,
+      std::vector<SourceStore::VhdlDirectiveLine>* lines = nullptr);
 
   void setCondIdentifiers(const CondIdentifiers& user) {
     m_condIdentifiers = user;
@@ -114,6 +118,8 @@ class VhdlParseFile final {
   // The recursive-descent parser (-rdparser / -rdparser-check, or
   // SURELOG_RDPARSER=on|check when not set): 0 off, 1 on, 2 check.
   void setRdParserMode(int mode) { m_rdParserMode = mode; }
+  // -sourceview: the file's bytes and records go there.
+  void setSourceStore(SourceStore* store) { m_sourceStore = store; }
 
   PathId getFileId() const { return m_fileId; }
   SymbolTable* getSymbolTable() const { return m_symbolTable; }
@@ -160,6 +166,7 @@ class VhdlParseFile final {
   // Owns m_tree when the recursive-descent parser built it.
   std::unique_ptr<rd::RdParserBase> m_rdParser;
   int m_rdParserMode = -1;
+  SourceStore* m_sourceStore = nullptr;
   antlr4::tree::ParseTree* m_tree = nullptr;
 };
 

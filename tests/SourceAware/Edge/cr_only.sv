@@ -1,0 +1,1 @@
+module cr_only (input logic a, output logic y);  assign y = a;endmodule

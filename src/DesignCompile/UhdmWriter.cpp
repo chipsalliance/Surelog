@@ -70,6 +70,7 @@
 #include "Surelog/Expression/Value.h"
 #include "Surelog/Package/Package.h"
 #include "Surelog/SourceCompile/Compiler.h"
+#include "Surelog/SourceCompile/SourceStore.h"
 #include "Surelog/SourceCompile/SymbolTable.h"
 #include "Surelog/SourceCompile/VObjectTypes.h"
 #include "Surelog/SourceCompile/VhdlParseFile.h"
@@ -5775,6 +5776,15 @@ vpiHandle UhdmWriter::write(PathId uhdmFileId) {
     const typespec* orig = o.first;
     const typespec* tps = o.second;
     if (tps != orig) s.Erase(orig);
+  }
+
+  // -sourceview: the source records and their links, once the design is
+  // complete.
+  if (SourceStore* store = m_compileDesign->getCompiler()->getSourceStore();
+      store != nullptr && d != nullptr) {
+    store->recordSvParse(m_design);
+    store->writeUhdm(s, d, m_compileDesign->getCompiler()->getSymbolTable(),
+                     m_compileDesign->getCompiler()->getVhdlSvBindFileId());
   }
 
   const fs::path uhdmFile = fileSystem->toPlatformAbsPath(uhdmFileId);

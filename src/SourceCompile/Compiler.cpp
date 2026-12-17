@@ -70,6 +70,7 @@
 #include "Surelog/SourceCompile/CompilationUnit.h"
 #include "Surelog/SourceCompile/CompileSourceFile.h"
 #include "Surelog/SourceCompile/ParseFile.h"
+#include "Surelog/SourceCompile/SourceStore.h"
 #include "Surelog/SourceCompile/SymbolTable.h"
 #include "Surelog/SourceCompile/VhdlParseFile.h"
 #include "Surelog/Utils/ContainerUtils.h"
@@ -96,6 +97,8 @@ Compiler::Compiler(CommandLineParser* commandLineParser, ErrorContainer* errors,
       m_design(new Design(getErrorContainer(), m_librarySet, m_configSet)),
       m_uhdmDesign(nullptr),
       m_compileDesign(nullptr) {
+  if (m_commandLineParser->sourceView())
+    m_sourceStore = std::make_unique<SourceStore>(m_commandLineParser);
 #ifdef USETBB
   if (getCommandLineParser()->useTbb() &&
       (getCommandLineParser()->getNbMaxTreads() > 0))
@@ -114,7 +117,10 @@ Compiler::Compiler(CommandLineParser* commandLineParser, ErrorContainer* errors,
       m_design(new Design(getErrorContainer(), m_librarySet, m_configSet)),
       m_uhdmDesign(nullptr),
       m_text(text),
-      m_compileDesign(nullptr) {}
+      m_compileDesign(nullptr) {
+  if (m_commandLineParser->sourceView())
+    m_sourceStore = std::make_unique<SourceStore>(m_commandLineParser);
+}
 
 Compiler::~Compiler() {
   for (auto& entry : m_antlrPpMap) {
@@ -802,6 +808,7 @@ bool Compiler::parseVhdl_() {
         parser->setRdParserMode(2);
         break;
     }
+    parser->setSourceStore(m_sourceStore.get());
     ok &= parser->parse();
     for (const std::string& name : parser->entityNames()) {
       m_vhdlEntities.insert(name);

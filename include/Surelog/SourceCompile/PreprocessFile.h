@@ -33,6 +33,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <set>
 #include <string>
 #include <string_view>
@@ -56,6 +57,7 @@ class FileContent;
 class Library;
 class MacroInfo;
 class SV3_1aPpLexer;
+class SourcePpPass;
 class SV3_1aPpParser;
 class SV3_1aPpParserBaseListener;
 namespace rd {
@@ -140,6 +142,13 @@ class PreprocessFile final {
   PathId getRawFileId() const { return m_fileId; }
   uint32_t getLineNb(uint32_t line);
   PreprocessFile* getIncluder() const { return m_includer; }
+  // -sourceview: the records of this preprocessing pass (nullptr for a
+  // macro body, or without -sourceview), and the include occurrence it runs
+  // under.
+  SourcePpPass* getSourcePass() const { return m_sourcePass.get(); }
+  void setSourceOccurrence(int32_t occurrence) {
+    m_sourceOccurrence = occurrence;
+  }
   uint32_t getIncluderLine() const { return m_includerLine; }
   size_t getLineCount() const { return m_lineCount; }
   void setLineCount(size_t count) { m_lineCount = count; }
@@ -356,6 +365,8 @@ class PreprocessFile final {
   std::string m_profileInfo;
   FileContent* m_fileContent = nullptr;
   VerilogVersion m_verilogVersion = VerilogVersion::NoVersion;
+  std::unique_ptr<SourcePpPass> m_sourcePass;
+  int32_t m_sourceOccurrence = -1;
 };
 
 };  // namespace SURELOG
