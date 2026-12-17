@@ -18,6 +18,11 @@ covers one cross-language construct:
 | `sv_vhdl_sv_vhdl_chain` | SV | SV -> VHDL -> SV -> VHDL, a parameter passed through every crossing |
 | `vhdl_top_sv_typed_ports` | VHDL | VHDL integer / bit actuals on SV 2-state `int` / `bit` / `byte` ports, SV default parameters (no generic map), a positional port map |
 | `vhdl_top_sv_struct_port` | VHDL | an SV package's packed struct used for a VHDL signal bound to an SV struct port |
+| `sv_top_vhdl_case_generate` | SV | natural / boolean generics selecting the arms of a VHDL case generate and an if / else generate |
+| `vhdl_top_sv_paramod_reuse` | VHDL | one SV module under five parameter sets, two identical, one in a for generate |
+| `sv_top_vhdl_two_libraries` | SV | two different entities named `core` in the libraries `liba` and `libb`, instantiated by qualified names |
+| `sv_top_vhdl_scalar_types` | SV | VHDL boolean / natural / positive / bit / std_ulogic ports and an array-of-records output read through the imported package |
+| `sv_top_vhdl_positional` | SV | positional parameter overrides and positional port connections of a VHDL entity |
 
 nvc cannot simulate SystemVerilog. The oracle of each test is therefore
 `golden.vhd`: the SystemVerilog side written in VHDL around the same VHDL
@@ -27,9 +32,11 @@ files after it into `<lib>`). nvc (`--std=2019`) runs
 `scripts/check_vhdl_cob_hand.py`. `golden.vhd` is not on the test's
 command line.
 
-Two tests are EXPECTED TO FAIL (see their headers):
+Four tests are EXPECTED TO FAIL (see their headers):
 
 | test | reason |
 |---|---|
 | `sv_top_vhdl_generics` | uhdm2rtlil's `read_uhdm`: `S'length` of a string generic is not evaluated |
 | `vhdl_top_sv_struct_port` | Surelog #4629: a VHDL signal typed by an SV package typedef is UH0705 |
+| `sv_top_vhdl_positional` | Surelog #4639: positional ports fail (UH0701) when every generic is overridden |
+| `sv_top_vhdl_scalar_types` | read_uhdm: the ascending array of records crosses the port in opposite element order |

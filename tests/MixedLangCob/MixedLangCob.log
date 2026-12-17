@@ -5,6 +5,13 @@ Processing: -cd sv_gen_vhdl_instances -parse -nocache -nobuiltin -nonote -noinfo
 [  ERROR] : 0
 [WARNING] : 1
 [   NOTE] : 0
+Processing: -cd sv_top_vhdl_case_generate -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sel_ent.vhd top.sv -l sv_top_vhdl_case_generate.log
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_top_vhdl_case_generate/top.sv:7:1: No timescale set for "sv_top_vhdl_case_generate".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 1
+[   NOTE] : 0
 Processing: -cd sv_top_vhdl_generics -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gen_ent.vhd top.sv -l sv_top_vhdl_generics.log
 [WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_top_vhdl_generics/top.sv:10:1: No timescale set for "sv_top_vhdl_generics".
 [  FATAL] : 0
@@ -21,8 +28,30 @@ Processing: -cd sv_top_vhdl_lib_map -parse -nocache -nobuiltin -nonote -noinfo -
 [  ERROR] : 0
 [WARNING] : 1
 [   NOTE] : 0
+Processing: -cd sv_top_vhdl_positional -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mac.vhd top.sv -l sv_top_vhdl_positional.log
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_top_vhdl_positional/top.sv:10:1: No timescale set for "sv_top_vhdl_positional".
+[ERR:UH0701] ${SURELOG_DIR}/tests/MixedLangCob/sv_top_vhdl_positional/top.sv:15:31: Unsupported statement "mac.y2".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 1
+[WARNING] : 1
+[   NOTE] : 0
 Processing: -cd sv_top_vhdl_record_enum -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pkt_pkg.vhd rec_ent.vhd top.sv -l sv_top_vhdl_record_enum.log
 [WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_top_vhdl_record_enum/top.sv:7:1: No timescale set for "sv_top_vhdl_record_enum".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 1
+[   NOTE] : 0
+Processing: -cd sv_top_vhdl_scalar_types -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm typ_ent.vhd top.sv -l sv_top_vhdl_scalar_types.log
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_top_vhdl_scalar_types/top.sv:10:1: No timescale set for "sv_top_vhdl_scalar_types".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 1
+[   NOTE] : 0
+Processing: -cd sv_top_vhdl_two_libraries -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm --work=liba core_a.vhd --work=libb core_b.vhd --work=work pair.vhd top.sv -l sv_top_vhdl_two_libraries.log
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_top_vhdl_two_libraries/top.sv:7:1: No timescale set for "sv_top_vhdl_two_libraries".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -53,6 +82,13 @@ Processing: -cd vhdl_gen_sv_instances -parse -nocache -nobuiltin -nonote -noinfo
 [   NOTE] : 0
 Processing: -cd vhdl_library_sv_top -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm --work=alu_lib alu.vhd --work=work wrap.vhd top.sv -l vhdl_library_sv_top.log
 [WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/vhdl_library_sv_top/top.sv:7:1: No timescale set for "vhdl_library_sv_top".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 1
+[   NOTE] : 0
+Processing: -cd vhdl_top_sv_paramod_reuse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sv_shift.sv top.vhd -l vhdl_top_sv_paramod_reuse.log
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/vhdl_top_sv_paramod_reuse/sv_shift.sv:3:1: No timescale set for "sv_shift".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -89,9 +125,9 @@ Processing: -cd vhdl_uses_sv_package -parse -nocache -nobuiltin -nonote -noinfo 
 [  ERROR] : 0
 [WARNING] : 2
 [   NOTE] : 0
-Processed 12 tests.
+Processed 17 tests.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
-[WARNING] : 16
+[  ERROR] : 2
+[WARNING] : 21
 [   NOTE] : 0
