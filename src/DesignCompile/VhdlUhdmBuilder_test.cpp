@@ -16909,4 +16909,106 @@ end architecture;
   EXPECT_EQ(d.errors(), 0);
 }
 
+TEST(VhdlUhdmBuilder, ValueAttributeOfCompositeAndBitString) {
+  // T'value of a record, an array, and of a bit string literal argument
+  // fold (#4654).
+  VhdlDesign d(std::vector<std::string_view>{R"V(
+entity t is
+  port (p : out boolean; v : out boolean; b : out bit_vector(9 downto 0));
+end entity;
+architecture a of t is
+  type t_pair is record x, y : integer; end record;
+  subtype t3 is integer_vector(0 to 2);
+  subtype b10 is bit_vector(9 downto 0);
+begin
+  p <= t_pair'value("(1,2)") = (1, 2);
+  v <= t3'value("(1,2,3)") = (1, 2, 3);
+  b <= b10'value(10D"500");
+end architecture;
+)V"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  for (const char* port : {"p", "v"}) {
+    const operation* eq = any_cast<const operation*>(contRhs(top, port));
+    ASSERT_NE(eq, nullptr) << port;
+    const operation* pat = any_cast<const operation*>(eq->Operands()->at(0));
+    ASSERT_NE(pat, nullptr) << port;
+    EXPECT_EQ(pat->VpiOpType(), vpiAssignmentPatternOp) << port;
+    EXPECT_EQ(pat->Operands()->size(), std::string(port) == "p" ? 2u : 3u);
+  }
+  const constant* k = any_cast<const constant*>(contRhs(top, "b"));
+  ASSERT_NE(k, nullptr);
+  EXPECT_EQ(k->VpiValue(), "BIN:0111110100");
+}
+
+TEST(VhdlUhdmBuilder, ReturnIdentifierOfInitialValueAndRecord) {
+  // A constant's initial value and a record target get their own copy of
+  // a `return rv of T` function (#4655).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is
+  port (y : out bit_vector(1 downto 0); z : out bit_vector(3 downto 0));
+end entity;
+architecture a of t is
+  type rec_t is record f : bit_vector; end record;
+  function ones return rv of bit_vector is
+    variable r : rv;
+  begin
+    for i in r'range loop r(i) := '1'; end loop;
+    return r;
+  end function;
+  function rones return rr of rec_t is
+    variable r : rr;
+  begin
+    for i in r.f'range loop r.f(i) := '1'; end loop;
+    return r;
+  end function;
+  constant c : bit_vector(1 downto 0) := ones;
+  signal s : rec_t(f(3 downto 0));
+begin
+  y <= c;
+  s <= rones;
+  z <= s.f;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  bool sawConst = false;
+  if (top->Param_assigns())
+    for (const param_assign* pa : *top->Param_assigns())
+      if (const func_call* fc = any_cast<const func_call*>(pa->Rhs())) {
+        EXPECT_EQ(fc->VpiName(), "ones(1_downto_0)");
+        sawConst = true;
+      }
+  EXPECT_TRUE(sawConst);
+  const func_call* rc = any_cast<const func_call*>(contRhs(top, "s"));
+  ASSERT_NE(rc, nullptr);
+  EXPECT_EQ(rc->VpiName(), "rones(f_3_downto_0)");
+}
+
+TEST(VhdlUhdmBuilder, OpenIndexRangeFromInitialValue) {
+  // s : arr2_t(open)(10 to 13) := c(2 to 5): the index range is that of
+  // the initial value (LRM 6.4.2.2; #4656).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is
+  port (l, r : out integer);
+end entity;
+architecture a of t is
+  type arr_t is array (natural range <>) of integer;
+  type arr2_t is array (natural range <>) of arr_t;
+  constant c : arr2_t(0 to 9)(0 to 3) := (others => (others => 0));
+  signal s : arr2_t(open)(10 to 13) := c(2 to 5);
+begin
+  l <= s'left;
+  r <= s'right;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  EXPECT_EQ(constValue(any_cast<const expr*>(contRhs(top, "l"))), 2);
+  EXPECT_EQ(constValue(any_cast<const expr*>(contRhs(top, "r"))), 5);
+}
+
 }  // namespace SURELOG
