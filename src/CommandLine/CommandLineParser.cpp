@@ -1826,7 +1826,9 @@ bool CommandLineParser::cleanCache() {
     m_cacheDirId = fileSystem->getCacheDir(m_fileUnit, m_symbolTable);
   }
 
-  if (!m_cacheAllowed && !fileSystem->rmtree(m_cacheDirId)) {
+  // The cache of a -link holds its -sepcomp steps' output: -nocache does
+  // not delete it (#4614).
+  if (!m_cacheAllowed && !m_link && !fileSystem->rmtree(m_cacheDirId)) {
     std::cerr << "ERROR: Cannot delete cache directory: "
               << PathIdPP(m_cacheDirId) << std::endl;
     noError = false;

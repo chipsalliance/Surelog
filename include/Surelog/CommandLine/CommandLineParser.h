@@ -95,6 +95,13 @@ class CommandLineParser final {
   bool writePpOutput() const { return m_writePpOutput; }
   void setwritePpOutput(bool value) { m_writePpOutput = value; }
   bool cacheAllowed() const { return m_cacheAllowed; }
+  // The caches a -link reads are the output of its -sepcomp steps, and the
+  // ones a -lowmem run reads are the output of its child process: neither is
+  // an incremental cache, and -nocache (or -sourceview, which implies it)
+  // must not delete or refuse them.  Without them the link parsed the
+  // steps' preprocessed text with no line or include records (#4614), and
+  // both flows lost the include records (#4613).
+  bool readsStepCaches() const { return m_link || m_lowMem; }
   // -sourceview: the source view is written into the UHDM database.
   bool sourceView() const { return m_sourceView; }
   bool writeCache() const { return m_writeCache; }

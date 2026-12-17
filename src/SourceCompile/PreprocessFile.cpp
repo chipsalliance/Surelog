@@ -377,7 +377,9 @@ bool PreprocessFile::preprocess() {
         }
         return true;
       }
-      if (!clp->parseOnly() && !clp->lowMem()) {
+      // -link does not preprocess again either: the include records it
+      // just restored are the only ones it will have (#4613).
+      if (!clp->parseOnly() && !clp->lowMem() && !clp->link()) {
         resetIncludeFileInfo();
       }
     }
