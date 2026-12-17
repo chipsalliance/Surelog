@@ -11,7 +11,7 @@ its end.
 
 tests/MixedLangCob: nvc cannot simulate SystemVerilog, so each test has a
 VHDL-only oracle, golden.vhd, whose `-- nvc: <files>` line lists what to
-analyze.  Its top, <test>_golden, must run with every `check_<n>` port TRUE.
+analyze (a `--work=<lib>` token analyzes the files after it into <lib>).  Its top, <test>_golden, must run with every `check_<n>` port TRUE.
 
   scripts/check_vhdl_cob_hand.py [--nvc nvc] [name ...]
 """
@@ -30,9 +30,10 @@ VHDL2019 = os.path.join(ROOT, 'third_party', 'tests', 'Vhdl2019Cob')
 MIXED = os.path.join(ROOT, 'tests', 'MixedLangCob')
 
 
-def nvc(exe, work, *args, timeout=300):
+def nvc(exe, work, *args, timeout=300, lib='work'):
   try:
-    r = subprocess.run([exe, '--std=2019', '--work=work'] + list(args),
+    r = subprocess.run([exe, '--std=2019', '-L', '.', f'--work={lib}'] +
+                       list(args),
                        cwd=work, capture_output=True, text=True,
                        errors='replace', timeout=timeout)
   except subprocess.TimeoutExpired:
@@ -60,8 +61,12 @@ def gate(exe, files, top, defines=(), tb=None):
   """None when the gate passes, else why it does not."""
   work = tempfile.mkdtemp()
   try:
+    lib = 'work'
     for f in files + ([tb] if tb else []):
-      ok, out = nvc(exe, work, '-a', '--relaxed', *defines, f)
+      if f.startswith('--work='):
+        lib = f[len('--work='):]
+        continue
+      ok, out = nvc(exe, work, '-a', '--relaxed', *defines, f, lib=lib)
       if not ok:
         return f'nvc does not analyze {os.path.basename(f)}: ' + \
             out.strip()[-300:]
@@ -110,7 +115,8 @@ def cases():
     if not os.path.isfile(golden):
       continue
     m = re.search(r'^-- nvc: (.*)$', open(golden).read(), re.M)
-    files = [os.path.join(MIXED, d, f) for f in m.group(1).split()]
+    files = [f if f.startswith('--') else os.path.join(MIXED, d, f)
+             for f in m.group(1).split()]
     yield f'MixedLangCob/{d}', files, d + '_golden', [], None
 
 
