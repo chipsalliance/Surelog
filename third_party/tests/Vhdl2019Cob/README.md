@@ -45,3 +45,13 @@ gate. Its checks are not proven on a synthesis reader's netlist
 | `nvc/image2` | read_uhdm: `'image` of a non-static value, implicit `to_string` of a composite |
 | `ghdl/issue3172` | read_uhdm: an unconstrained record element of a port |
 | `ghdl/view01_top` | read_uhdm: array-view element writes are not rebased on the index range |
+| `nvc/reflect6` | Surelog #4636 (`'reflect` of a type is dropped under `-synth`) |
+| `nvc/range4` | Surelog #4637 (`T'range'value` is not folded) |
+| `nvc/issue1274` | read_uhdm: `'left` / `'right` of a record element and of `'element`; a signal initialised from a slice of a constant |
+| `nvc/issue1393` | read_uhdm: an empty record's signals become 1-bit wires |
+| `nvc/cond5`, `nvc/view6`, `nvc/issue1460` | read_uhdm: aggregate elements from a narrow integer-range value are not extended to the element width |
+| `nvc/attr18` | read_uhdm: `'image` of a non-static value; `x'leftof(n)` of a narrow integer-range port loses its sign |
+| `nvc/cover16` | read_uhdm: the scalar of `b and d` (std_logic and std_logic_vector) is zero-extended |
+| `nvc/integer2` | read_uhdm: `'length` of an unconstrained formal; an element at an index near `integer'left` |
+| `nvc/seqblock2` | read_uhdm: a sequential block's constant from the loop parameter is not folded per iteration |
+| `ghdl/issue3206` | read_uhdm: an unconstrained record element of a port |
