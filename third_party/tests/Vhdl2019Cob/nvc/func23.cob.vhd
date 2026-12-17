@@ -5,9 +5,9 @@
 -- element's range taken from each call's target).  An `in` port selects
 -- an element of each result, and the upstream assertions are check_<n>
 -- ports, TRUE for every input.
--- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist:
--- no call of the record-typed `return result_t of rec_t` is bound to a
--- sized copy of iota (#4655).
+-- EXPECTED TO FAIL: check_1 to check_3 are not proven on read_uhdm's
+-- netlist: bit writes to a field of a function-local record are lost
+-- (uhdm2rtlil #2207).
 entity func23 is
     port ( sel1 : in integer range 1 to 5 := 1;
            sel2 : in integer range 7 to 12 := 7;

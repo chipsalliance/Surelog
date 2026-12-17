@@ -32,13 +32,12 @@ gate. Its checks are not proven on a synthesis reader's netlist
 | `nvc/issue970` | read_uhdm: `idx'pred` / `idx'succ` with a variable argument (uhdm2rtlil #2185) |
 | `nvc/signal32` | read_uhdm: a record aggregate in a constant-folded function evaluates to 0 (uhdm2rtlil #2206) |
 | `nvc/seqblock1` | read_uhdm: a block constant initialised from a process variable reads X (uhdm2rtlil #2186) |
-| `nvc/issue815` | Surelog #4654 (`'value` of a bit-string literal is not folded) |
 | `nvc/view3`, `ghdl/issue3173`, `ghdl/issue3215` | read_uhdm: an unconstrained record element of a port |
 | `nvc/issue856` | read_uhdm: `p(i).f(j).x` through an array-view block port |
-| `nvc/func22` | read_uhdm: a function returning a local `integer_vector` reads as zeros (uhdm2rtlil #2205); Surelog #4655 (a constant initializer gets no sized copy) |
-| `nvc/func23` | Surelog #4655 (a record-typed return identifier gets no sized copy) |
+| `nvc/func22` | read_uhdm: a function returning a local `integer_vector` reads as zeros (uhdm2rtlil #2205) |
+| `nvc/func23` | read_uhdm: bit writes to a field of a function-local record (uhdm2rtlil #2207) |
 | `nvc/issue932` | read_uhdm: `'length` of an unconstrained formal (uhdm2rtlil #2196) |
-| `nvc/value2` | Surelog #4654 (`'value` of a composite type is not folded) |
+| `nvc/value2` | Surelog #4660 (`'value` of an array of a character enumeration is not folded) |
 | `nvc/issue1388` | read_uhdm: a function-local ascending vector written through a stepped index |
 | `nvc/gentype7` | read_uhdm: `bit_vector(s)` keeps one bit; a block's generic-package array signal |
 | `nvc/conv9` | read_uhdm: a record conversion copies elements by position, not by name |
@@ -48,7 +47,7 @@ gate. Its checks are not proven on a synthesis reader's netlist
 | `ghdl/view01_top` | read_uhdm: array-view element writes are not rebased on the index range |
 | `nvc/reflect6` | Surelog #4636 (`'reflect` of a type is dropped under `-synth`) |
 | `nvc/range4` | Surelog #4637 (`T'range'value` is not folded) |
-| `nvc/issue1274` | read_uhdm: a signal initialised from a slice of a constant (uhdm2rtlil #2193); Surelog #4656 (an `(open)` index range is not taken from the initial value) |
+| `nvc/issue1274` | read_uhdm: a function building a local nested array (uhdm2rtlil #2205); a signal initialised from a slice of a constant (uhdm2rtlil #2193) |
 | `nvc/issue1393` | read_uhdm: an empty record's signals become 1-bit wires |
 | `nvc/cond5`, `nvc/view6`, `nvc/issue1460` | read_uhdm: aggregate elements from a narrow integer-range value are not extended to the element width |
 | `nvc/attr18` | read_uhdm: `'image` of a non-static value; `x'leftof(n)` of a narrow integer-range port loses its sign |

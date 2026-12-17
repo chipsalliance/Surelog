@@ -10,9 +10,8 @@
 -- dropped.  An `in` port picks the element read, and each upstream
 -- assertion is a check_<n> port, TRUE for every input.
 -- EXPECTED TO FAIL: check_1 and check_4 are not proven on read_uhdm's
--- netlist: a signal initialised from a slice of a constant loses its value
--- (uhdm2rtlil #2193), and arr13's (open) index range is not taken from
--- its initial value (#4656).
+-- netlist: carr2, built by init into a local nested array, and the signals
+-- initialised from its slices read wrong values (uhdm2rtlil #2205, #2193).
 entity issue1274 is
     port ( i : in natural range 0 to 24 := 0;
            j : in natural range 0 to 3 := 3;
