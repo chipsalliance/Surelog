@@ -270,6 +270,7 @@ void SV3_1aPpTreeShapeListener::enterInclude_directive(
         ParseUtils::getLineColumn(m_pp->getTokenStream(), ctx);
     ParseUtils::LineColumn endLineCol =
         ParseUtils::getEndLineColumn(m_pp->getTokenStream(), ctx);
+    const uint32_t directiveColumn = startLineCol.second;
     int32_t openingIndex = -1;
     std::string fileName;
     if (ctx->STRING()) {
@@ -346,6 +347,8 @@ void SV3_1aPpTreeShapeListener::enterInclude_directive(
         /* originalEndLine */ lineSum + (endLineCol.first - startLineCol.first),
         /* originalEndColumn */ endLineCol.second,
         /* action */ IncludeFileInfo::Action::PUSH);
+    m_pp->getSourceFile()->getIncludeFileInfo(openingIndex).m_directiveColumn =
+        directiveColumn;
 
     PreprocessFile *pp =
         new PreprocessFile(fileId, m_pp->getCompileSourceFile(), m_instructions,

@@ -95,9 +95,9 @@ class ModuleInstance final : public ValuedComponentI {
   PathId getFileId() const;
   NodeId getNodeId() const { return m_nodeId; }
   uint32_t getLineNb() const;
-  uint16_t getColumnNb() const;
+  uint32_t getColumnNb() const;
   uint32_t getEndLineNb() const;
-  uint16_t getEndColumnNb() const;
+  uint32_t getEndColumnNb() const;
   VObjectType getType() const;
   VObjectType getModuleType() const;
   SymbolId getFullPathId(SymbolTable* symbols) const;

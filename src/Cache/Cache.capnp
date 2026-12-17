@@ -74,4 +74,7 @@ struct VObject {
   field2  @1 :UInt64;
   field3  @2 :UInt64;
   field4  @3 :UInt64;
+  # column | endColumn << 32, set only when either does not fit the 12 bits
+  # of field1 / field4 (0 = use those).
+  columns @4 :UInt64;
 }

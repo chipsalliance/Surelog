@@ -185,8 +185,8 @@ bool UhdmChecker::registerFile(const FileContent* fC,
     {
       RangesMap::iterator lineItr = uhdmCover.find(current.m_line);
       if (skipModule == false) {
-        uint16_t from = fC->Column(id);
-        uint16_t to = fC->EndColumn(id);
+        uint32_t from = fC->Column(id);
+        uint32_t to = fC->EndColumn(id);
         if (lineItr != uhdmCover.end()) {
           bool found = false;
           for (ColRange& crange : (*lineItr).second) {
@@ -221,8 +221,8 @@ bool UhdmChecker::registerFile(const FileContent* fC,
     if (current.m_sibling) stack.push(current.m_sibling);
     if (current.m_child) stack.push(current.m_child);
     if (skip == false && skipModule == false) {
-      uint16_t from = fC->Column(id);
-      uint16_t to = fC->EndColumn(id);
+      uint32_t from = fC->Column(id);
+      uint32_t to = fC->EndColumn(id);
       RangesMap::iterator lineItr = uhdmCover.find(current.m_line);
       if (lineItr != uhdmCover.end()) {
         bool found = false;
@@ -567,8 +567,8 @@ void UhdmChecker::annotate() {
       if (fileItr != fileNodeCoverMap.end()) {
         RangesMap& uhdmCover = (*fileItr).second;
         RangesMap::iterator cItr = uhdmCover.find(bc->VpiLineNo());
-        // uint16_t from = bc->VpiColumnNo();
-        // uint16_t to = bc->VpiEndColumnNo();
+        // uint32_t from = bc->VpiColumnNo();
+        // uint32_t to = bc->VpiEndColumnNo();
 
         if (cItr != uhdmCover.end()) {
           // bool found = false;

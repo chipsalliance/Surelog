@@ -38,7 +38,7 @@ class Location final {
   explicit Location(SymbolId object)
       : m_fileId(BadPathId), m_line(0), m_column(0), m_object(object) {}
   explicit Location(PathId fileId) : Location((SymbolId)fileId) {}
-  Location(PathId fileId, uint32_t line, uint16_t column,
+  Location(PathId fileId, uint32_t line, uint32_t column,
            SymbolId object = BadSymbolId)
       : m_fileId(fileId), m_line(line), m_column(column), m_object(object) {}
 
@@ -51,7 +51,7 @@ class Location final {
 
   PathId m_fileId;
   uint32_t m_line;
-  uint16_t m_column;
+  uint32_t m_column;
   SymbolId m_object;
 };
 

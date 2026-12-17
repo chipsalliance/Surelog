@@ -77,7 +77,7 @@ class SV3_1aPpTreeListenerHelper : public CommonListenerHelper {
   SymbolTable* getSymbolTable() const;
   SymbolId registerSymbol(std::string_view symbol) final;
 
-  std::tuple<PathId, uint32_t, uint16_t, uint32_t, uint16_t> getFileLine(
+  std::tuple<PathId, uint32_t, uint32_t, uint32_t, uint32_t> getFileLine(
       antlr4::ParserRuleContext* ctx, antlr4::Token* token) const final;
 
  protected:

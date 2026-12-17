@@ -87,6 +87,9 @@ class ParseFile final {
   PathId getRawFileId() const { return m_fileId; }
   PathId getPpFileId() const { return m_ppFileId; }
   uint32_t getLineNb(uint32_t line);
+  // Columns to subtract on preprocessed line `line`: the first line of an
+  // included file carries the indentation of its `include directive.
+  uint32_t getColumnShift(uint32_t line);
 
   class LineTranslationInfo {
    public:
@@ -150,6 +153,7 @@ class ParseFile final {
   std::string m_profileInfo;
   std::string m_sourceText;  // For Unit tests
   std::vector<uint32_t> lineInfoCache;
+  std::vector<uint32_t> columnShiftCache;
   std::vector<PathId> fileInfoCache;
 };
 

@@ -145,7 +145,7 @@ class VhdlUhdmBuilder final {
     int32_t size = 0;
     std::string file;  // where the defparam is
     uint32_t line = 0;
-    uint16_t column = 0;
+    uint32_t column = 0;
   };
   // Applied by build(); one no instance takes is reported.
   void setSvDefparams(std::vector<SvDefparam> defparams);
@@ -162,7 +162,7 @@ class VhdlUhdmBuilder final {
     // `(a & b)`, `b"0011"`); empty leaves the port open.
     std::string actual;
     uint32_t line = 0;  // where the actual is
-    uint16_t column = 0;
+    uint32_t column = 0;
   };
   struct SvBind {
     std::string target;  // the entity, as written
@@ -178,9 +178,9 @@ class VhdlUhdmBuilder final {
     bool unsupportedPort = false;
     std::string file;  // where the bind is
     uint32_t line = 0;
-    uint16_t column = 0;
+    uint32_t column = 0;
     uint32_t endLine = 0;
-    uint16_t endColumn = 0;
+    uint32_t endColumn = 0;
   };
   void setSvBinds(std::vector<SvBind> binds);
 

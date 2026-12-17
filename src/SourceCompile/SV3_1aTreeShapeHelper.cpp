@@ -165,7 +165,7 @@ void SV3_1aTreeShapeHelper::addDesignElement(antlr4::ParserRuleContext* ctx,
   m_currentElement = m_fileContent->getDesignElements().back();
 }
 
-std::tuple<PathId, uint32_t, uint16_t, uint32_t, uint16_t>
+std::tuple<PathId, uint32_t, uint32_t, uint32_t, uint32_t>
 SV3_1aTreeShapeHelper::getFileLine(antlr4::ParserRuleContext* ctx,
                                    antlr4::Token* token) const {
   ParseUtils::LineColumn lineCol =
@@ -175,9 +175,9 @@ SV3_1aTreeShapeHelper::getFileLine(antlr4::ParserRuleContext* ctx,
       (token == nullptr) ? ParseUtils::getEndLineColumn(m_tokens, ctx)
                          : ParseUtils::getEndLineColumn(token);
   uint32_t line = 0;
-  uint16_t column = 0;
+  uint32_t column = 0;
   uint32_t endLine = 0;
-  uint16_t endColumn = 0;
+  uint32_t endColumn = 0;
   PathId fileId;
   if (m_ppOutputFileLocation || !m_pf->getPpFileId()) {
     fileId = m_pf->getFileId(0);
@@ -191,6 +191,12 @@ SV3_1aTreeShapeHelper::getFileLine(antlr4::ParserRuleContext* ctx,
     column = lineCol.second;
     endLine = m_pf->getLineNb(endLineCol.first + m_lineOffset);
     endColumn = endLineCol.second;
+    // Columns on the first line of an indented `include's file.
+    const uint32_t shift = m_pf->getColumnShift(lineCol.first + m_lineOffset);
+    if (shift && column > shift) column -= shift;
+    const uint32_t endShift =
+        m_pf->getColumnShift(endLineCol.first + m_lineOffset);
+    if (endShift && endColumn > endShift) endColumn -= endShift;
   }
   return std::make_tuple(fileId, line, column, endLine, endColumn);
 }

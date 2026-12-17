@@ -62,8 +62,8 @@ class UhdmChecker final {
   enum Status { EXIST, COVERED, UNSUPPORTED };
   class ColRange {
    public:
-    uint16_t from;
-    uint16_t to;
+    uint32_t from;
+    uint32_t to;
     Status covered;
   };
   using Ranges = std::vector<ColRange>;

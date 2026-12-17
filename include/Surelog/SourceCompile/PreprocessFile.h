@@ -103,11 +103,11 @@ class PreprocessFile final {
 
   /* Macro manipulations */
   void recordMacro(std::string_view name, uint32_t startLine,
-                   uint16_t startColumn, uint32_t endLine, uint16_t endColumn,
+                   uint32_t startColumn, uint32_t endLine, uint32_t endColumn,
                    std::string_view formal_arguments,
                    const std::vector<std::string>& body);
   void recordMacro(std::string_view name, PathId fileId, uint32_t startLine,
-                   uint16_t startColumn, uint32_t endLine, uint16_t endColumn,
+                   uint32_t startColumn, uint32_t endLine, uint32_t endColumn,
                    const std::vector<std::string>& formal_arguments,
                    const std::vector<std::string>& body);
   std::string getMacro(std::string_view name,
@@ -345,7 +345,7 @@ class PreprocessFile final {
       uint32_t embeddedMacroCallLine, PathId embeddedMacroCallFile);
 
   void checkMacroArguments_(std::string_view name, uint32_t line,
-                            uint16_t column,
+                            uint32_t column,
                             const std::vector<std::string>& arguments,
                             const std::vector<std::string>& tokens);
   void forgetPreprocessor_(PreprocessFile*, PreprocessFile* pp);

@@ -130,8 +130,8 @@ class FileContent final : public DesignComponent {
   const DesignElement* getDesignElement(std::string_view name) const;
   using DesignComponent::addObject;
   NodeId addObject(SymbolId name, PathId fileId, VObjectType type,
-                   uint32_t line, uint16_t column, uint32_t endLine,
-                   uint16_t endColumn, NodeId parent = InvalidNodeId,
+                   uint32_t line, uint32_t column, uint32_t endLine,
+                   uint32_t endColumn, NodeId parent = InvalidNodeId,
                    NodeId definition = InvalidNodeId,
                    NodeId child = InvalidNodeId,
                    NodeId sibling = InvalidNodeId);
@@ -166,11 +166,11 @@ class FileContent final : public DesignComponent {
 
   uint32_t Line(NodeId index) const;
 
-  uint16_t Column(NodeId index) const;
+  uint32_t Column(NodeId index) const;
 
   uint32_t EndLine(NodeId index) const;
 
-  uint16_t EndColumn(NodeId index) const;
+  uint32_t EndColumn(NodeId index) const;
 
   std::string_view SymName(NodeId index) const;
 

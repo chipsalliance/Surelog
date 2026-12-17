@@ -550,6 +550,8 @@ void PPCache::cacheIncludeFileInfos(::PPCache::Builder builder,
         static_cast<uint32_t>(sourceIncludeFileInfo.m_action));
     targetIncludeFileInfo.setIndexOpening(sourceIncludeFileInfo.m_indexOpening);
     targetIncludeFileInfo.setIndexClosing(sourceIncludeFileInfo.m_indexClosing);
+    targetIncludeFileInfo.setDirectiveColumn(
+        sourceIncludeFileInfo.m_directiveColumn);
   }
 }
 
@@ -652,7 +654,7 @@ void PPCache::restoreIncludeFileInfos(
     // std::cout << "read sectionFile: " << sectionFileName << " s:" <<
     // incinfo->m_sectionStartLine() << " o:" << incinfo->m_originalLine() <<
     // " t:" << incinfo->m_type() << "\n";
-    m_pp->addIncludeFileInfo(
+    const int32_t index = m_pp->addIncludeFileInfo(
         static_cast<IncludeFileInfo::Context>(
             sourceIncludeFileInfo.getContext()),
         sourceIncludeFileInfo.getSectionStartLine(), sectionSymbolId,
@@ -663,6 +665,8 @@ void PPCache::restoreIncludeFileInfos(
         static_cast<IncludeFileInfo::Action>(sourceIncludeFileInfo.getAction()),
         sourceIncludeFileInfo.getIndexClosing(),
         sourceIncludeFileInfo.getIndexClosing());
+    m_pp->getIncludeFileInfo(index).m_directiveColumn =
+        sourceIncludeFileInfo.getDirectiveColumn();
   }
 }
 

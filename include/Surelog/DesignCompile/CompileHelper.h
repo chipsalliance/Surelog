@@ -712,7 +712,7 @@ class CompileHelper final {
                                std::string_view value,
                                CompileDesign* compileDesign,
                                ValuedComponentI* instance, PathId fileId,
-                               uint32_t lineNo, uint16_t columnNo);
+                               uint32_t lineNo, uint32_t columnNo);
 
   UHDM::any* decodeHierPath(UHDM::hier_path* path, bool& invalidValue,
                             DesignComponent* component,
@@ -762,14 +762,14 @@ class CompileHelper final {
   UHDM::int_typespec* buildIntTypespec(CompileDesign* compileDesign,
                                        PathId fileId, std::string_view name,
                                        std::string_view value, uint32_t line,
-                                       uint16_t column, uint32_t eline,
-                                       uint16_t ecolumn);
+                                       uint32_t column, uint32_t eline,
+                                       uint32_t ecolumn);
   UHDM::typespec_member* buildTypespecMember(CompileDesign* compileDesign,
                                              PathId fileId,
                                              std::string_view name,
                                              std::string_view value,
-                                             uint32_t line, uint16_t column,
-                                             uint32_t eline, uint16_t ecolumn);
+                                             uint32_t line, uint32_t column,
+                                             uint32_t eline, uint32_t ecolumn);
   std::unordered_map<std::string, UHDM::int_typespec*> m_cache_int_typespec;
   std::unordered_map<std::string, UHDM::typespec_member*>
       m_cache_typespec_member;

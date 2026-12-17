@@ -254,7 +254,7 @@ uint32_t ModuleInstance::getLineNb() const {
   return m_fileContent->Line(m_nodeId);
 }
 
-uint16_t ModuleInstance::getColumnNb() const {
+uint32_t ModuleInstance::getColumnNb() const {
   return m_fileContent->Column(m_nodeId);
 }
 
@@ -262,7 +262,7 @@ uint32_t ModuleInstance::getEndLineNb() const {
   return m_fileContent->EndLine(m_nodeId);
 }
 
-uint16_t ModuleInstance::getEndColumnNb() const {
+uint32_t ModuleInstance::getEndColumnNb() const {
   return m_fileContent->EndColumn(m_nodeId);
 }
 

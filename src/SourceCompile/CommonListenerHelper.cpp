@@ -84,7 +84,7 @@ VObjectType CommonListenerHelper::Type(NodeId index) const {
   return m_fileContent->Type(index);
 }
 
-uint16_t CommonListenerHelper::Column(NodeId index) const {
+uint32_t CommonListenerHelper::Column(NodeId index) const {
   return m_fileContent->Column(index);
 }
 

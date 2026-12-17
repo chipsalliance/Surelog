@@ -1045,7 +1045,27 @@ void ParseFile::buildLineInfoCache_() {
         index--;
       }
     }
+    // The first line of an included file follows whatever preceded its
+    // `include on the directive's line (its indentation): the included
+    // file's own columns start that many characters to the left.
+    columnShiftCache.assign(lineInfoCache.size(), 0);
+    for (const IncludeFileInfo& info : infos) {
+      if (info.m_context != IncludeFileInfo::Context::INCLUDE ||
+          info.m_action != IncludeFileInfo::Action::PUSH ||
+          info.m_directiveColumn <= 1 ||
+          info.m_originalStartLine >= columnShiftCache.size())
+        continue;
+      columnShiftCache[info.m_originalStartLine] = info.m_directiveColumn - 1;
+    }
   }
+}
+
+uint32_t ParseFile::getColumnShift(uint32_t line) {
+  if (!getCompileSourceFile()) return 0;
+  PreprocessFile* pp = getCompileSourceFile()->getPreprocessor();
+  if (!pp || pp->getIncludeFileInfo().empty()) return 0;
+  if (lineInfoCache.empty()) buildLineInfoCache_();
+  return line < columnShiftCache.size() ? columnShiftCache[line] : 0;
 }
 
 PathId ParseFile::getFileId(uint32_t line) {
@@ -1276,7 +1296,7 @@ bool ParseFile::parseOneFile_(PathId fileId, uint32_t lineOffset) {
       if (antlr4::Token* t = rdParser->failureToken()) {
         const uint32_t line = static_cast<uint32_t>(t->getLine()) + lineOffset;
         Location loc(getFileId(line), getLineNb(line),
-                     static_cast<uint16_t>(t->getCharPositionInLine()),
+                     static_cast<uint32_t>(t->getCharPositionInLine()),
                      registerSymbol("nesting too deep for the parser"));
         Error err(ErrorDefinition::PA_SYNTAX_ERROR, loc);
         addError(err);
