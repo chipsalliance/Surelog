@@ -1309,7 +1309,6 @@ Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabu
 [WARNING] : 8
 [   NOTE] : 0
 Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabuhdm file7.cob.vhd -l file7.cob.vhd.log
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file7.cob.vhd:23:14: Non-synthesizable construct "$fopen".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file7.cob.vhd:22:5: Non-synthesizable construct "process with wait".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file7.cob.vhd:23:14: Non-synthesizable construct "file or access object filein".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file7.cob.vhd:33:14: Non-synthesizable construct "file or access object filein, kept: it drives signal check_1".
@@ -1318,7 +1317,7 @@ Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabu
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 6
+[WARNING] : 5
 [   NOTE] : 0
 Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm for1.cob.vhd -l for1.cob.vhd.log
 [  FATAL] : 0
@@ -1579,11 +1578,12 @@ Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gen
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabuhdm gentype1.cob.vhd -l gentype1.cob.vhd.log
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/gentype1.cob.vhd:78:5: Non-synthesizable construct "wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/gentype1.cob.vhd:81:9: Non-synthesizable construct "wait for, kept: it drives signal clk".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/gentype1.cob.vhd:83:9: Non-synthesizable construct "wait for, kept: it drives signal clk".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 1
+[WARNING] : 2
 [   NOTE] : 0
 Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gentype2.cob.vhd -l gentype2.cob.vhd.log
 [  FATAL] : 0
@@ -1592,11 +1592,12 @@ Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gen
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabuhdm gentype3.cob.vhd -l gentype3.cob.vhd.log
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/gentype3.cob.vhd:78:5: Non-synthesizable construct "wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/gentype3.cob.vhd:81:9: Non-synthesizable construct "wait for, kept: it drives signal clk".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/gentype3.cob.vhd:83:9: Non-synthesizable construct "wait for, kept: it drives signal clk".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 1
+[WARNING] : 2
 [   NOTE] : 0
 Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm gentype4.cob.vhd -l gentype4.cob.vhd.log
 [  FATAL] : 0
@@ -2153,7 +2154,7 @@ Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm iss
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1285.cob.vhd ../../NvcRegress/regress/issue1285.v -l issue1285.cob.vhd.log
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/issue1285.cob.vhd:35:3: Non-synthesizable construct "wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/issue1285.cob.vhd:39:7: Non-synthesizable construct "wait for, kept: it drives signal clk".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -2943,7 +2944,7 @@ Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm iss
 [   NOTE] : 0
 Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabuhdm issue609.cob.vhd -l issue609.cob.vhd.log
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/issue609.cob.vhd:17:5: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/issue609.cob.vhd:41:5: Non-synthesizable construct "wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/issue609.cob.vhd:44:9: Non-synthesizable construct "wait for, kept: it drives signal x".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -3811,7 +3812,7 @@ Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm pro
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabuhdm proc5.cob.vhd -l proc5.cob.vhd.log
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/proc5.cob.vhd:18:5: Non-synthesizable construct "wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/proc5.cob.vhd:22:13: Non-synthesizable construct "wait for, kept: it drives variable i".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -4064,7 +4065,7 @@ Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sha
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabuhdm shared2.cob.vhd -l shared2.cob.vhd.log
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/shared2.cob.vhd:25:5: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/shared2.cob.vhd:25:5: Non-synthesizable construct "process with wait for, kept: it drives variable ram".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -4576,12 +4577,13 @@ Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm wai
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabuhdm wait22.cob.vhd -l wait22.cob.vhd.log
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/wait22.cob.vhd:14:5: Non-synthesizable construct "wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/wait22.cob.vhd:26:13: Non-synthesizable construct "wait for, kept: it drives signal clock".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/wait22.cob.vhd:28:13: Non-synthesizable construct "wait for, kept: it drives signal clock".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/wait22.cob.vhd:19:17: Non-synthesizable construct "now".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 2
+[WARNING] : 3
 [   NOTE] : 0
 Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm wait25.cob.vhd -l wait25.cob.vhd.log
 [  FATAL] : 0
@@ -4664,5 +4666,5 @@ Processed 689 tests.
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 3
-[WARNING] : 525
+[WARNING] : 527
 [   NOTE] : 0

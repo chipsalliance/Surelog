@@ -419,12 +419,13 @@ Processing: -cd gna/bug018 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm 
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug019 -parse -synth -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.cob.vhdl -l repro1.cob.vhdl.log
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/bug019/repro1.cob.vhdl:29:3: Non-synthesizable construct "wait for".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/bug019/repro1.cob.vhdl:19:14: Non-synthesizable construct "real or time object t, kept: it drives variable res".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/bug019/repro1.cob.vhdl:33:7: Non-synthesizable construct "wait for, kept: it drives signal s".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/bug019/repro1.cob.vhdl:36:5: Non-synthesizable construct "wait, kept: it drives signal s".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 2
+[WARNING] : 3
 [   NOTE] : 0
 Processing: -cd gna/bug019/PoC/src/common -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../../../../GhdlGna/gna/bug019.poc.map -map ../../../../../../GhdlGna/gna/bug019.test.map ../../../../../../GhdlGna/gna/bug019/PoC/src/common/utils.vhdl ../../../../../../GhdlGna/gna/bug019/PoC/tb/common/my_config_ML505.vhdl ../../../../../../GhdlGna/gna/bug019/PoC/src/common/components.vhdl components.use.vhdl -l components.use.vhdl.log
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug019.poc.map".
@@ -1694,7 +1695,7 @@ Processing: -cd gna/bug17309 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug17309 -parse -synth -nocache -nobuiltin -nonote -noinfo -elabuhdm polyamplib.cob.vhdl -l polyamplib.cob.vhdl.log
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/bug17309/polyamplib.cob.vhdl:1784:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/bug17309/polyamplib.cob.vhdl:1784:3: Non-synthesizable construct "process with wait for, kept: it drives port sck".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -2769,11 +2770,13 @@ Processing: -cd gna/issue1762 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1762 -parse -synth -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../../GhdlGna/gna/issue1762/test.vhd tb.cob.vhd -l tb.cob.vhd.log
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue1762/tb.cob.vhd:28:3: Non-synthesizable construct "wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue1762/tb.cob.vhd:30:16: Non-synthesizable construct "wait for, kept: it drives signal cl".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue1762/tb.cob.vhd:30:43: Non-synthesizable construct "wait for, kept: it drives signal cl".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue1762/tb.cob.vhd:30:70: Non-synthesizable construct "wait for, kept: it drives signal cl".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 1
+[WARNING] : 3
 [   NOTE] : 0
 Processing: -cd gna/issue1762 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test.cob.vhd -l test.cob.vhd.log
 [  FATAL] : 0
@@ -3466,37 +3469,6 @@ Processing: -cd gna/issue2166 -parse -synth -nocache -nobuiltin -nonote -noinfo 
 [WRN:UH0720] ${SURELOG_DIR}/build/PrecompileIEEE/src/math_real_body.vhdl:1860:5: Non-synthesizable construct "arcsinh".
 [WRN:UH0720] ${SURELOG_DIR}/build/PrecompileIEEE/src/math_real_body.vhdl:1878:4: Non-synthesizable construct "arccosh".
 [WRN:UH0720] ${SURELOG_DIR}/build/PrecompileIEEE/src/math_real_body.vhdl:1903:5: Non-synthesizable construct "arctanh".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:517:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:545:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:581:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:609:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:630:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:679:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:713:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:738:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:746:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:796:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:839:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:874:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:918:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:934:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:945:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:973:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:989:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:1000:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:1012:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:1026:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:1046:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:1099:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:1106:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:1130:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:1137:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:145:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:171:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:204:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:244:3: Non-synthesizable construct "wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:270:3: Non-synthesizable construct "wait".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:317:3: Non-synthesizable construct "wait for".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/IfElsePkg.vhd:116:3: Non-synthesizable construct "real or time object ifelse".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/IfElsePkg.vhd:127:3: Non-synthesizable construct "real or time object ifelse".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/NamePkg.vhd:73:14: Non-synthesizable construct "file or access object nameptr, kept: it drives the result of function get".
@@ -3816,14 +3788,14 @@ Processing: -cd gna/issue2166 -parse -synth -nocache -nobuiltin -nonote -noinfo 
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/deprecated/LanguageSupport2019Pkg_c.vhd:108:7: Non-synthesizable construct "buf".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/deprecated/LanguageSupport2019Pkg_c.vhd:110:5: Non-synthesizable construct "buf".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/deprecated/LanguageSupport2019Pkg_c.vhd:111:5: Non-synthesizable construct "buf".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:527:5: Non-synthesizable construct "now".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:536:5: Non-synthesizable construct "now".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:591:5: Non-synthesizable construct "now".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:600:5: Non-synthesizable construct "now".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:692:5: Non-synthesizable construct "now".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:700:5: Non-synthesizable construct "now".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:722:5: Non-synthesizable construct "now".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:731:5: Non-synthesizable construct "now".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:527:5: Non-synthesizable construct "acktime".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:536:5: Non-synthesizable construct "acktime".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:591:5: Non-synthesizable construct "acktime".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:600:5: Non-synthesizable construct "acktime".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:692:5: Non-synthesizable construct "acktime".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:700:5: Non-synthesizable construct "acktime".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:722:5: Non-synthesizable construct "acktime".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:731:5: Non-synthesizable construct "acktime".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:826:7: Non-synthesizable construct "idelayval".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:828:7: Non-synthesizable construct "idelayval".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:861:7: Non-synthesizable construct "idelayval".
@@ -3957,10 +3929,10 @@ Processing: -cd gna/issue2166 -parse -synth -nocache -nobuiltin -nonote -noinfo 
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TranscriptPkg.vhd:399:7: Non-synthesizable construct "buf".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:235:7: Non-synthesizable construct "randclkperiod".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:238:9: Non-synthesizable construct "randclkperiod".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:283:5: Non-synthesizable construct "now".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:287:7: Non-synthesizable construct "now".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:283:5: Non-synthesizable construct "lastlogtime".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:287:7: Non-synthesizable construct "lastlogtime".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:288:7: Non-synthesizable construct "observedperiod".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:291:7: Non-synthesizable construct "now".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:291:7: Non-synthesizable construct "lastlogtime".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/CoveragePtPkg.vhd:549:9: Non-synthesizable construct "writebinfilename".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/CoveragePtPkg.vhd:564:7: Non-synthesizable construct "writebinfilename".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/CoveragePtPkg.vhd:574:9: Non-synthesizable construct "wfile".
@@ -4017,10 +3989,61 @@ Processing: -cd gna/issue2166 -parse -synth -nocache -nobuiltin -nonote -noinfo 
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ReportPkg.vhd:124:5: Non-synthesizable construct "osvvmyamlfile".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ReportPkg.vhd:125:5: Non-synthesizable construct "osvvmyamlfile".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/NamePkg.vhd:118:7: Non-synthesizable construct "nameptr".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:529:5: Non-synthesizable construct "wait for, kept: it drives signal ack".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:533:7: Non-synthesizable construct "wait for, kept: it drives signal ack".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:541:5: Non-synthesizable construct "wait for, kept: it drives signal ack".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:553:5: Non-synthesizable construct "wait for, kept: it drives signal ack".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:559:5: Non-synthesizable construct "wait for, kept: it drives signal ack".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:593:5: Non-synthesizable construct "wait for, kept: it drives signal ack".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:597:7: Non-synthesizable construct "wait for, kept: it drives signal ack".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:605:5: Non-synthesizable construct "wait for, kept: it drives signal ack".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:617:5: Non-synthesizable construct "wait for, kept: it drives signal ack".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:623:5: Non-synthesizable construct "wait for, kept: it drives signal ack".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:637:5: Non-synthesizable construct "wait for, kept: it drives signal rdy".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:694:5: Non-synthesizable construct "wait for, kept: it drives signal ack".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:706:7: Non-synthesizable construct "wait for, kept: it drives signal ack".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:713:3: Non-synthesizable construct "wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:741:5: Non-synthesizable construct "wait for, kept: it drives signal ack".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:750:5: Non-synthesizable construct "wait for, kept: it drives signal ack".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:800:5: Non-synthesizable construct "wait for, kept: it drives signal ack".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:842:5: Non-synthesizable construct "wait for, kept: it drives signal sig".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:843:5: Non-synthesizable construct "wait for, kept: it drives signal sig".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:877:5: Non-synthesizable construct "wait for, kept: it drives signal sig".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:878:5: Non-synthesizable construct "wait for, kept: it drives signal sig".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:926:5: Non-synthesizable construct "wait for, kept: it drives signal sig".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:942:5: Non-synthesizable construct "wait for, kept: it drives signal sig".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:950:5: Non-synthesizable construct "wait for, kept: it drives signal sig".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:953:5: Non-synthesizable construct "wait for, kept: it drives signal sig".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:981:5: Non-synthesizable construct "wait for, kept: it drives signal sig".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:997:5: Non-synthesizable construct "wait for, kept: it drives signal sig".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:1005:5: Non-synthesizable construct "wait for, kept: it drives signal sig".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:1008:5: Non-synthesizable construct "wait for, kept: it drives signal sig".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:1017:5: Non-synthesizable construct "wait for, kept: it drives signal syncout".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:1032:5: Non-synthesizable construct "wait for, kept: it drives signal syncout".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:1046:3: Non-synthesizable construct "wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:1099:3: Non-synthesizable construct "wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:1106:3: Non-synthesizable construct "wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:1130:3: Non-synthesizable construct "wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:1141:5: Non-synthesizable construct "wait for, kept: it drives signal ack".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/TbUtilPkg.vhd:1143:5: Non-synthesizable construct "wait for, kept: it drives signal ack".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:160:7: Non-synthesizable construct "wait for, kept: it drives signal clk".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:163:5: Non-synthesizable construct "wait for, kept: it drives signal clk".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:166:7: Non-synthesizable construct "wait for, kept: it drives signal clk".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:187:7: Non-synthesizable construct "wait for, kept: it drives signal clk".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:193:5: Non-synthesizable construct "wait for, kept: it drives signal clk".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:199:7: Non-synthesizable construct "wait for, kept: it drives signal clk".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:229:7: Non-synthesizable construct "wait for, kept: it drives variable intcoverid".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:232:5: Non-synthesizable construct "wait for, kept: it drives variable intcoverid".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:238:9: Non-synthesizable construct "wait for, kept: it drives variable intcoverid".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:261:7: Non-synthesizable construct "wait for, kept: it drives signal clk".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:264:9: Non-synthesizable construct "wait for, kept: it drives signal clk".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:293:6: Non-synthesizable construct "wait, kept: it drives variable i".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:329:5: Non-synthesizable construct "wait for, kept: it drives signal reset".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/ClockResetPkg.vhd:332:5: Non-synthesizable construct "wait, kept: it drives signal reset".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 631
+[WARNING] : 651
 [   NOTE] : 0
 Processing: -cd gna/issue2166 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm taggr.cob.vhdl -l taggr.cob.vhdl.log
 [  FATAL] : 0
@@ -6072,8 +6095,8 @@ Processing: -cd gna/issue3079 -parse -synth -nocache -nobuiltin -nonote -noinfo 
 [WRN:UH0720] ${SURELOG_DIR}/build/PrecompileIEEE/src/math_real_body.vhdl:1860:5: Non-synthesizable construct "arcsinh".
 [WRN:UH0720] ${SURELOG_DIR}/build/PrecompileIEEE/src/math_real_body.vhdl:1878:4: Non-synthesizable construct "arccosh".
 [WRN:UH0720] ${SURELOG_DIR}/build/PrecompileIEEE/src/math_real_body.vhdl:1903:5: Non-synthesizable construct "arctanh".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue3079/a.cob.vhdl:27:5: Non-synthesizable construct "wait for".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue3079/a.cob.vhdl:26:3: Non-synthesizable construct "process with wait".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue3079/a.cob.vhdl:31:9: Non-synthesizable construct "wait for, kept: it drives variable i".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -6173,8 +6196,8 @@ Processing: -cd gna/issue3079 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue3079 -parse -synth -nocache -nobuiltin -nonote -noinfo -elabuhdm d.cob.vhdl -l d.cob.vhdl.log
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue3079/d.cob.vhdl:27:5: Non-synthesizable construct "wait for".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue3079/d.cob.vhdl:26:3: Non-synthesizable construct "process with wait".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue3079/d.cob.vhdl:35:9: Non-synthesizable construct "wait for, kept: it drives variable i".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -9171,11 +9194,14 @@ Processing: -cd gna/issue672 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue672 -parse -synth -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../../GhdlGna/gna/issue672/SQR.vhd SQRTb.cob.vhd -l SQRTb.cob.vhd.log
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue672/SQRTb.cob.vhd:50:4: Non-synthesizable construct "wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue672/SQRTb.cob.vhd:58:7: Non-synthesizable construct "wait for, kept: it drives signal di".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue672/SQRTb.cob.vhd:59:7: Non-synthesizable construct "wait for, kept: it drives signal di".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue672/SQRTb.cob.vhd:60:7: Non-synthesizable construct "wait for, kept: it drives signal di".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue672/SQRTb.cob.vhd:61:7: Non-synthesizable construct "wait for, kept: it drives signal di".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 1
+[WARNING] : 4
 [   NOTE] : 0
 Processing: -cd gna/issue683 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro64.cob.vhdl -l repro64.cob.vhdl.log
 [  FATAL] : 0
@@ -9349,14 +9375,15 @@ Processing: -cd gna/issue736 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue736 -parse -synth -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../../GhdlGna/gna/issue736/simple_fsm.vhdl tb_simple_fsm.cob.vhdl -l tb_simple_fsm.cob.vhdl.log
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue736/tb_simple_fsm.cob.vhdl:34:3: Non-synthesizable construct "wait for".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue736/tb_simple_fsm.cob.vhdl:39:14: Non-synthesizable construct "real or time object v_first_half_clk_period".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue736/tb_simple_fsm.cob.vhdl:45:7: Non-synthesizable construct "v_first_half_clk_period".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue736/tb_simple_fsm.cob.vhdl:47:7: Non-synthesizable construct "v_first_half_clk_period".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue736/tb_simple_fsm.cob.vhdl:45:7: Non-synthesizable construct "wait for, kept: it drives signal clock_signal".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue736/tb_simple_fsm.cob.vhdl:47:7: Non-synthesizable construct "wait for, kept: it drives signal clock_signal".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 4
+[WARNING] : 5
 [   NOTE] : 0
 Processing: -cd gna/issue742 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../../GhdlGna/gna/issue742/test_pkg.vhdl test_pkg.use.vhdl -l test_pkg.use.vhdl.log
 [  FATAL] : 0
@@ -10249,5 +10276,5 @@ Processed 1480 tests.
 [  FATAL] : 0
 [ SYNTAX] : 25
 [  ERROR] : 29
-[WARNING] : 1021
+[WARNING] : 1048
 [   NOTE] : 0
