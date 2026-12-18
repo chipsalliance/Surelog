@@ -58,8 +58,7 @@
 #include "Surelog/SourceCompile/SymbolTable.h"
 #include "Surelog/Utils/StringUtils.h"
 
-namespace SURELOG {
-namespace srcview {
+namespace SURELOG::srcview {
 
 namespace fs = std::filesystem;
 
@@ -144,6 +143,7 @@ class Compiled {
       if (f.onCommandLine) argv.push_back(p.string());
     }
     std::vector<const char*> cargv;
+    cargv.reserve(argv.size());
     for (const std::string& a : argv) cargv.push_back(a.c_str());
     m_parsed = m_clp->parseCommandLine(cargv.size(), cargv.data());
     scompiler* compiler = start_compiler(m_clp.get());
@@ -783,7 +783,8 @@ inline std::map<std::string, std::string> instanceBlocks(
 // objects owned by one (whose parent does), wherever the dump lists them.
 inline std::function<bool(std::string_view, std::string_view)> ownedBy(
     std::string name) {
-  return [name](std::string_view head, std::string_view block) {
+  return [name = std::move(name)](std::string_view head,
+                                  std::string_view block) {
     if (head.find(name) != std::string_view::npos) return true;
     const size_t p = block.find("|vpiParent:\n");
     if (p == std::string_view::npos) return false;
@@ -1084,6 +1085,7 @@ inline std::vector<Splice> splicesFor(
     const Compiled& c, const std::vector<const UHDM::source_node*>& nodes,
     const std::string& text) {
   std::vector<Splice> out;
+  out.reserve(nodes.size());
   for (const UHDM::source_node* n : nodes) out.push_back(spliceAt(c, n, text));
   return out;
 }
@@ -1108,7 +1110,6 @@ inline void checkBytes(const Compiled& before, const Compiled& after,
   }
 }
 
-}  // namespace srcview
-}  // namespace SURELOG
+}  // namespace SURELOG::srcview
 
 #endif  // SURELOG_SOURCEVIEWTESTUTIL_H

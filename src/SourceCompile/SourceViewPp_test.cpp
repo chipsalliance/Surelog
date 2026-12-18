@@ -29,8 +29,7 @@
 
 #include "SourceViewTestUtil.h"
 
-namespace SURELOG {
-namespace srcview {
+namespace SURELOG::srcview {
 namespace {
 
 using UHDM::source_file;
@@ -47,7 +46,8 @@ std::vector<std::string> regionTexts(const source_file* f, int32_t kind) {
     v.emplace_back(r->VpiStartOffset(), std::string(textOf(f, r)));
   std::sort(v.begin(), v.end());
   std::vector<std::string> out;
-  for (auto& [s, t] : v) out.push_back(t);
+  out.reserve(v.size());
+  for (auto& [s, t] : v) out.push_back(std::move(t));
   return out;
 }
 
@@ -62,7 +62,8 @@ std::vector<std::string> armsOf(const source_file* f, uint32_t group) {
                                r->VpiSelected() ? 1 : 0));
   std::sort(arms.begin(), arms.end());
   std::vector<std::string> out;
-  for (auto& [s, a] : arms) out.push_back(a);
+  out.reserve(arms.size());
+  for (auto& [s, a] : arms) out.push_back(std::move(a));
   return out;
 }
 
@@ -76,9 +77,10 @@ uint32_t groupAt(const source_file* f, size_t offset) {
 
 // Whether the design has a link to an object named `name`.
 bool declared(const Compiled& c, std::string_view name) {
-  for (const source_link* l : c.links())
-    if (l->Linked_object()->VpiName() == name) return true;
-  return false;
+  const auto links = c.links();
+  return std::any_of(links.begin(), links.end(), [&](const source_link* l) {
+    return l->Linked_object()->VpiName() == name;
+  });
 }
 
 const char* const kIfdef =
@@ -677,5 +679,4 @@ TEST(SourceViewPp, VhdlCaseAsWritten) {
 }
 
 }  // namespace
-}  // namespace srcview
-}  // namespace SURELOG
+}  // namespace SURELOG::srcview

@@ -25,12 +25,12 @@
 #include <cctype>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "SourceViewTestUtil.h"
 
-namespace SURELOG {
-namespace srcview {
+namespace SURELOG::srcview {
 namespace {
 
 using UHDM::source_link;
@@ -88,6 +88,7 @@ void checkRename(const Rename& r) {
   const auto nodes = renameNodes(c, decls);
   // The spans are every spelling of the name in the code, and only those.
   std::vector<uint32_t> starts;
+  starts.reserve(nodes.size());
   for (const source_node* n : nodes) starts.push_back(n->VpiStartOffset());
   std::sort(starts.begin(), starts.end());
   EXPECT_EQ(starts, codeWordOffsets(r.text, r.from, r.vhdl));
@@ -141,7 +142,10 @@ const char* const kSv =
     "endmodule\n";
 
 Rename sv(std::initializer_list<T> types, std::string from, std::string to) {
-  return {"d.sv", kSv, {"-elabuhdm", "-top", "top"}, types, from, to};
+  Rename r{"d.sv", kSv, {"-elabuhdm", "-top", "top"}, types};
+  r.from = std::move(from);
+  r.to = std::move(to);
+  return r;
 }
 
 TEST(SourceViewEdit, SvVariable) {
@@ -257,7 +261,9 @@ const char* const kVhdl =
     "end;\n";
 
 Rename vhdl(std::initializer_list<T> types, std::string from, std::string to) {
-  Rename r{"d.vhd", kVhdl, {"-elabuhdm", "-top", "Top"}, types, from, to};
+  Rename r{"d.vhd", kVhdl, {"-elabuhdm", "-top", "Top"}, types};
+  r.from = std::move(from);
+  r.to = std::move(to);
   r.vhdl = true;
   return r;
 }
@@ -338,5 +344,4 @@ TEST(SourceViewEdit, VhdlInstance) {
 }
 
 }  // namespace
-}  // namespace srcview
-}  // namespace SURELOG
+}  // namespace SURELOG::srcview

@@ -400,10 +400,11 @@ int32_t SourcePpPass::include(antlr4::ParserRuleContext* ctx,
 }
 
 bool SourcePpPass::inactive(uint32_t offset) const {
-  for (const SourceStore::Region& r : m_regions)
-    if (r.kind == vpiSrcInactive && r.start <= offset && offset < r.end)
-      return true;
-  return false;
+  return std::any_of(m_regions.begin(), m_regions.end(),
+                     [offset](const SourceStore::Region& r) {
+                       return r.kind == vpiSrcInactive && r.start <= offset &&
+                              offset < r.end;
+                     });
 }
 
 void SourcePpPass::macroInstance(antlr4::ParserRuleContext* ctx, int32_t parent,

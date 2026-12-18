@@ -6437,8 +6437,7 @@ const typespec *CompileHelper::getTypespec(DesignComponent *component,
   }
 
   if (result == nullptr) {
-    if (ModuleInstance *inst =
-            valuedcomponenti_cast<ModuleInstance *>(instance)) {
+    if (valuedcomponenti_cast<ModuleInstance *>(instance) != nullptr) {
       // A bare TYPE PARAMETER name (`$bits(id_t)` written as a child's
       // parameter override actual, PULP axi_burst_splitter ->
       // common_cells id_queue): the instantiating instance's binding lives
