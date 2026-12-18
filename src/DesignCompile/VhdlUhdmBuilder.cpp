@@ -10202,6 +10202,10 @@ class VhdlUhdmBuilder::Impl {
 
   expr* buildName(VP::NameContext* n, VScope& sc) {
     if (n == nullptr) return nullptr;
+    // E'simple_name, E'path_name, E'instance_name (-synth): static, fixed
+    // at elaboration, so the string constant they denote.
+    if (std::string path; m_synth && evalPathAttribute(n, sc, path))
+      return stringLiteral("\"" + path + "\"", n);
     std::vector<VP::NameContext*> chain;
     nameChain(n, chain);
     // T'index'low, A'index(2)'high: an attribute of the subtype an

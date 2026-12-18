@@ -48,7 +48,7 @@ gate. Its checks are not proven on a synthesis reader's netlist
 | `nvc/range4` | read_uhdm: a field of an element of a record-array function formal (uhdm2rtlil #2228) |
 | `nvc/issue1274` | read_uhdm: a function building a local nested array (uhdm2rtlil #2205); a signal initialised from a slice of a constant (uhdm2rtlil #2193) |
 | `nvc/issue1393` | read_uhdm: an empty record's signals become 1-bit wires |
-| `nvc/cond5`, `nvc/issue1460` | read_uhdm: aggregate elements from a narrow integer-range value are not extended to the element width |
+| `nvc/issue1460` | read_uhdm: aggregate elements from a narrow integer-range value are not extended to the element width |
 | `nvc/attr18` | read_uhdm: `'image` of a non-static value; `x'leftof(n)` of a narrow integer-range port loses its sign |
 | `nvc/integer2` | read_uhdm: `'length` of an unconstrained formal; an element at an index near `integer'left` |
 | `nvc/seqblock2` | read_uhdm: a sequential block's constant from the loop parameter is not folded per iteration |
