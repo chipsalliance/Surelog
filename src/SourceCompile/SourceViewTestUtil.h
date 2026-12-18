@@ -182,12 +182,14 @@ class Compiled {
                  view()->Source_files()->end());
     return out;
   }
-  // The file whose name ends with `suffix`.
+  // The file whose name ends with `suffix` ('/'-separated, whatever the
+  // platform's separator in the name).
   const UHDM::source_file* file(std::string_view suffix) const {
     for (const UHDM::source_file* f : files()) {
-      const std::string_view n = f->VpiName();
+      const std::string n =
+          fs::path(std::string(f->VpiName())).generic_string();
       if (n.size() >= suffix.size() &&
-          n.substr(n.size() - suffix.size()) == suffix)
+          std::string_view(n).substr(n.size() - suffix.size()) == suffix)
         return f;
     }
     return nullptr;
@@ -561,8 +563,15 @@ inline void checkInvariants(const Compiled& c) {
 
 #ifdef SURELOG_UHDM_SOURCE_EMIT
 inline int runEmit(const std::string& args) {
+#ifdef _WIN32
+  // cmd.exe has no /dev/null, and `cmd /c` drops the first and the last
+  // quote of a line that has more than two: quote the whole line once more.
+  const std::string cmd =
+      StrCat("\"\"", SURELOG_UHDM_SOURCE_EMIT, "\" ", args, " > NUL 2>&1\"");
+#else
   const std::string cmd =
       StrCat("\"", SURELOG_UHDM_SOURCE_EMIT, "\" ", args, " > /dev/null 2>&1");
+#endif
   const int rc = std::system(cmd.c_str());
   return rc;
 }

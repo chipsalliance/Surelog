@@ -41,6 +41,7 @@
 #include <filesystem>
 #include <functional>
 #include <iterator>
+#include <limits>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -1703,6 +1704,20 @@ class VhdlUhdmBuilder::Impl {
     return nullptr;
   }
 
+  // `r = a * b`, unless the product overflows int64_t (portable: MSVC has no
+  // __builtin_mul_overflow).
+  static bool mulNoOverflow(int64_t a, int64_t b, int64_t& r) {
+    constexpr int64_t kMax = std::numeric_limits<int64_t>::max();
+    constexpr int64_t kMin = std::numeric_limits<int64_t>::min();
+    if (a != 0 && b != 0) {
+      const bool overflows = a > 0 ? (b > 0 ? a > kMax / b : b < kMin / a)
+                                   : (b > 0 ? a < kMin / b : a < kMax / b);
+      if (overflows) return false;
+    }
+    r = a * b;
+    return true;
+  }
+
   // The position number of a physical literal of a user physical type
   // (`1 kHz`, `2.5 kHz`, `kHz`): its abstract literal (1 when none) times
   // its unit's value in the primary unit, rounded (LRM 5.2.4.1).
@@ -1719,7 +1734,7 @@ class VhdlUhdmBuilder::Impl {
     bool isReal = false;
     if (decimal ? parseDecimal(decimal->getText(), a, isReal)
                 : parseBased(based->getText(), a, isReal))
-      return !__builtin_mul_overflow(a, u->value, &v);
+      return mulNoOverflow(a, u->value, v);
     if (!isReal || decimal == nullptr) return false;
     std::string text = decimal->getText();
     text.erase(std::remove(text.begin(), text.end(), '_'), text.end());

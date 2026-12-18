@@ -156,7 +156,9 @@ bool FileSystem::readContent(PathId fileId, std::string &content) {
   bool result = false;
   std::streamsize length = 0;
   if (filesize(fileId, &length)) {
-    std::istream &strm = openForRead(fileId);
+    // Binary on every platform: the content is the file's bytes, '\r'
+    // included, so that offsets into it are the same everywhere.
+    std::istream &strm = openForLoad(fileId);
     if (strm.good()) {
       content.resize(length);
 
@@ -165,12 +167,7 @@ bool FileSystem::readContent(PathId fileId, std::string &content) {
         strm.read(content.data() + offset, length - offset);
         offset += strm.gcount();
       }
-      // Can't compare the offset to length for identifying success
-      // Based on platform, filesize returns number of bytes when
-      // the file is loaded in binary mode. But when reading the file
-      // as text (as here is the case), the underlying stream automatically
-      // strips '\r' (at least in the case of Windows) and thus the number
-      // of actual bytes loaded are less than the number of bytes on disk.
+      // The file may have shrunk since filesize() was taken.
       if (offset != length) content.resize(offset);
       result = (offset == length) || strm.eof();
     }
@@ -190,8 +187,10 @@ bool FileSystem::writeContent(PathId fileId, std::string_view content,
     }
   }
 
+  // Binary, as readContent() is: the file gets exactly these bytes, so that
+  // reading it back compares equal and no '\r' is added on Windows.
   bool result = false;
-  std::ostream &strm = openForWrite(fileId);
+  std::ostream &strm = openForSave(fileId);
   if (strm.good()) {
     strm << content;
     strm.flush();
@@ -245,8 +244,9 @@ bool FileSystem::writeLines(PathId fileId,
     }
   }
 
+  // Binary, as writeContent() is: the lines end with '\n' on every platform.
   bool result = false;
-  std::ostream &strm = openForWrite(fileId);
+  std::ostream &strm = openForSave(fileId);
   if (strm.good()) {
     for (const std::string &line : lines) {
       strm << line << std::endl;
