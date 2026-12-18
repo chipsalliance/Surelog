@@ -648,16 +648,12 @@ Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm con
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabuhdm conv17.cob.vhd -l conv17.cob.vhd.log
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/conv17.cob.vhd:31:15: Non-synthesizable construct "real or time object p".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/conv17.cob.vhd:38:15: Non-synthesizable construct "real or time object p".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/conv17.cob.vhd:32:19: Non-synthesizable construct "p".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/conv17.cob.vhd:34:9: Non-synthesizable construct "p".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/conv17.cob.vhd:39:19: Non-synthesizable construct "p".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/conv17.cob.vhd:41:9: Non-synthesizable construct "p".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/conv17.cob.vhd:31:15: Non-synthesizable construct "real or time object p, kept: it drives signal s".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/conv17.cob.vhd:38:15: Non-synthesizable construct "real or time object p, kept: it drives signal s".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 6
+[WARNING] : 2
 [   NOTE] : 0
 Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm conv18.cob.vhd -l conv18.cob.vhd.log
 [  FATAL] : 0
@@ -1189,21 +1185,9 @@ Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm fac
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabuhdm file1.cob.vhd -l file1.cob.vhd.log
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file1.cob.vhd:24:10: Non-synthesizable construct "file or access object f1".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file1.cob.vhd:24:10: Non-synthesizable construct "file or access object f1, kept: it drives signal check_4".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file1.cob.vhd:28:10: Non-synthesizable construct "file or access object f2".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file1.cob.vhd:30:10: Non-synthesizable construct "file or access object f3".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file1.cob.vhd:41:9: Non-synthesizable construct "f1".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file1.cob.vhd:42:9: Non-synthesizable construct "f1".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file1.cob.vhd:43:9: Non-synthesizable construct "f1".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file1.cob.vhd:44:9: Non-synthesizable construct "f1".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file1.cob.vhd:45:9: Non-synthesizable construct "f1".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file1.cob.vhd:47:9: Non-synthesizable construct "f1".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file1.cob.vhd:48:9: Non-synthesizable construct "f1".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file1.cob.vhd:50:9: Non-synthesizable construct "f1".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file1.cob.vhd:52:9: Non-synthesizable construct "f1".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file1.cob.vhd:54:9: Non-synthesizable construct "f1".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file1.cob.vhd:54:61: Non-synthesizable construct "f1".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file1.cob.vhd:55:9: Non-synthesizable construct "f1".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file1.cob.vhd:57:9: Non-synthesizable construct "f2".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file1.cob.vhd:58:9: Non-synthesizable construct "f2".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file1.cob.vhd:61:9: Non-synthesizable construct "f2".
@@ -1216,7 +1200,7 @@ Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabu
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 24
+[WARNING] : 12
 [   NOTE] : 0
 Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabuhdm file10.cob.vhd -l file10.cob.vhd.log
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file10.cob.vhd:23:14: Non-synthesizable construct "file or access object f".
@@ -1245,66 +1229,11 @@ Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabu
 [WARNING] : 7
 [   NOTE] : 0
 Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabuhdm file12.cob.vhd -l file12.cob.vhd.log
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:35:10: Non-synthesizable construct "file or access object f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:42:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:43:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:43:75: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:44:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:44:66: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:45:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:46:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:47:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:48:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:48:70: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:49:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:49:91: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:50:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:50:87: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:51:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:51:66: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:52:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:54:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:54:78: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:56:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:56:101: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:57:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:59:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:60:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:61:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:62:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:62:88: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:63:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:65:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:65:61: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:67:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:69:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:71:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:74:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:75:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:75:67: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:76:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:78:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:80:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:80:61: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:82:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:83:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:84:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:85:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:87:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:88:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:90:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:92:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:92:61: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:94:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:94:77: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:95:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:95:81: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:97:9: Non-synthesizable construct "f".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:97:66: Non-synthesizable construct "f".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file12.cob.vhd:35:10: Non-synthesizable construct "file or access object f, kept: it drives signal check_1".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 56
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabuhdm file15.cob.vhd -l file15.cob.vhd.log
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file15.cob.vhd:29:14: Non-synthesizable construct "file or access object f".
@@ -1333,19 +1262,11 @@ Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabu
 [WARNING] : 7
 [   NOTE] : 0
 Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabuhdm file3.cob.vhd -l file3.cob.vhd.log
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file3.cob.vhd:19:10: Non-synthesizable construct "file or access object fptr".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file3.cob.vhd:27:5: Non-synthesizable construct "fptr".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file3.cob.vhd:30:7: Non-synthesizable construct "fptr".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file3.cob.vhd:32:5: Non-synthesizable construct "fptr".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file3.cob.vhd:34:5: Non-synthesizable construct "fptr".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file3.cob.vhd:38:7: Non-synthesizable construct "fptr".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file3.cob.vhd:41:5: Non-synthesizable construct "fptr".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file3.cob.vhd:41:59: Non-synthesizable construct "fptr".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file3.cob.vhd:42:5: Non-synthesizable construct "fptr".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file3.cob.vhd:19:10: Non-synthesizable construct "file or access object fptr, kept: it drives signal check_6".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 9
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabuhdm file4.cob.vhd -l file4.cob.vhd.log
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file4.cob.vhd:18:14: Non-synthesizable construct "file or access object f".
@@ -1389,19 +1310,15 @@ Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabu
 [   NOTE] : 0
 Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabuhdm file7.cob.vhd -l file7.cob.vhd.log
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file7.cob.vhd:23:14: Non-synthesizable construct "$fopen".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file7.cob.vhd:22:13: Non-synthesizable construct "process with wait".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file7.cob.vhd:22:5: Non-synthesizable construct "process with wait".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file7.cob.vhd:23:14: Non-synthesizable construct "file or access object filein".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file7.cob.vhd:33:14: Non-synthesizable construct "file or access object filein".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file7.cob.vhd:33:14: Non-synthesizable construct "file or access object filein, kept: it drives signal check_1".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file7.cob.vhd:26:13: Non-synthesizable construct "filein".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file7.cob.vhd:28:9: Non-synthesizable construct "filein".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file7.cob.vhd:38:9: Non-synthesizable construct "filein".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file7.cob.vhd:40:13: Non-synthesizable construct "filein".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file7.cob.vhd:40:73: Non-synthesizable construct "filein".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/file7.cob.vhd:41:13: Non-synthesizable construct "filein".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 10
+[WARNING] : 6
 [   NOTE] : 0
 Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm for1.cob.vhd -l for1.cob.vhd.log
 [  FATAL] : 0
@@ -1828,51 +1745,42 @@ Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabu
 [WRN:UH0720] ${SURELOG_DIR}/build/PrecompileIEEE/src/math_real_body.vhdl:1860:5: Non-synthesizable construct "arcsinh".
 [WRN:UH0720] ${SURELOG_DIR}/build/PrecompileIEEE/src/math_real_body.vhdl:1878:4: Non-synthesizable construct "arccosh".
 [WRN:UH0720] ${SURELOG_DIR}/build/PrecompileIEEE/src/math_real_body.vhdl:1903:5: Non-synthesizable construct "arctanh".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:336:15: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:398:15: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:460:16: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:525:16: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:587:16: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:649:14: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:708:18: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:767:18: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:909:15: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:1004:15: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:1174:17: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:1257:14: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:1348:13: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:1450:15: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:1498:16: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:1601:14: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:1763:14: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:1874:14: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:1986:14: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:2073:17: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:2156:17: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:2240:17: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:2356:18: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:3792:15: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:3949:15: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:4105:15: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:4276:18: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:4433:18: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:4541:18: Non-synthesizable construct "process with wait for".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:143:14: Non-synthesizable construct "real or time object denominator".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:144:14: Non-synthesizable construct "real or time object temp1".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:145:14: Non-synthesizable construct "real or time object expected1".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:336:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:398:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:460:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:525:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:587:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:649:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:708:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:767:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:909:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:1004:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:1174:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:1257:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:1348:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:1450:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:1498:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:1601:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:1763:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:1874:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:1986:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:2073:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:2156:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:2240:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:2356:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:3792:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:3949:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:4105:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:4276:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:4433:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:4541:3: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:143:14: Non-synthesizable construct "real or time object denominator, kept: it drives the result of function compare".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:144:14: Non-synthesizable construct "real or time object temp1, kept: it drives the result of function compare".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:145:14: Non-synthesizable construct "real or time object expected1, kept: it drives the result of function compare".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:176:14: Non-synthesizable construct "file or access object outline".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:226:14: Non-synthesizable construct "file or access object outline".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:281:14: Non-synthesizable construct "file or access object outline".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:878:14: Non-synthesizable construct "real or time object rslt".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:148:5: Non-synthesizable construct "expected1".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:154:5: Non-synthesizable construct "expected1".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:155:10: Non-synthesizable construct "expected1".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:158:5: Non-synthesizable construct "expected1".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:159:10: Non-synthesizable construct "denominator".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:160:10: Non-synthesizable construct "expected1".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:163:5: Non-synthesizable construct "expected1".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:165:5: Non-synthesizable construct "temp1".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:167:5: Non-synthesizable construct "temp1".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:878:14: Non-synthesizable construct "real or time object rslt, kept: it drives variable s1".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:182:7: Non-synthesizable construct "outline".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:183:7: Non-synthesizable construct "outline".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:184:7: Non-synthesizable construct "outline".
@@ -1936,12 +1844,10 @@ Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabu
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:324:7: Non-synthesizable construct "outline".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:325:7: Non-synthesizable construct "outline".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:327:7: Non-synthesizable construct "outline".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:893:7: Non-synthesizable construct "rslt".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/ieee16.cob.vhd:896:7: Non-synthesizable construct "rslt".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 190
+[WARNING] : 179
 [   NOTE] : 0
 Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ieee17.cob.vhd -l ieee17.cob.vhd.log
 [  FATAL] : 0
@@ -2120,7 +2026,7 @@ Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm iss
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1094.cob.vhd -l issue1094.cob.vhd.log
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/issue1094.cob.vhd:10:12: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/issue1094.cob.vhd:10:5: Non-synthesizable construct "process with wait for".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -2950,14 +2856,12 @@ Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabu
 [WRN:UH0720] ${SURELOG_DIR}/build/PrecompileIEEE/src/math_real_body.vhdl:1860:5: Non-synthesizable construct "arcsinh".
 [WRN:UH0720] ${SURELOG_DIR}/build/PrecompileIEEE/src/math_real_body.vhdl:1878:4: Non-synthesizable construct "arccosh".
 [WRN:UH0720] ${SURELOG_DIR}/build/PrecompileIEEE/src/math_real_body.vhdl:1903:5: Non-synthesizable construct "arctanh".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/issue527.cob.vhd:20:22: Non-synthesizable construct "real or time object r".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/issue527.cob.vhd:20:22: Non-synthesizable construct "real or time object r, kept: it drives variable s1".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/issue527.cob.vhd:19:9: Non-synthesizable construct "real or time object random".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/issue527.cob.vhd:22:13: Non-synthesizable construct "r".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/issue527.cob.vhd:23:13: Non-synthesizable construct "r".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 84
+[WARNING] : 82
 [   NOTE] : 0
 Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue539.cob.vhd -l issue539.cob.vhd.log
 [  FATAL] : 0
@@ -3038,7 +2942,7 @@ Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm iss
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabuhdm issue609.cob.vhd -l issue609.cob.vhd.log
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/issue609.cob.vhd:17:9: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/issue609.cob.vhd:17:5: Non-synthesizable construct "process with wait for".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/issue609.cob.vhd:41:5: Non-synthesizable construct "wait for".
 [  FATAL] : 0
 [ SYNTAX] : 0
@@ -4160,7 +4064,7 @@ Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sha
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabuhdm shared2.cob.vhd -l shared2.cob.vhd.log
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/shared2.cob.vhd:25:13: Non-synthesizable construct "process with wait for".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/shared2.cob.vhd:25:5: Non-synthesizable construct "process with wait for".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -4313,19 +4217,15 @@ Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sli
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd regress -parse -synth -nocache -nobuiltin -nonote -noinfo -elabuhdm stdenv4.cob.vhd -l stdenv4.cob.vhd.log
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/stdenv4.cob.vhd:25:18: Non-synthesizable construct "real or time object r".
+[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/stdenv4.cob.vhd:25:18: Non-synthesizable construct "real or time object r, kept: it drives signal check_1".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/stdenv4.cob.vhd:28:9: Non-synthesizable construct "now".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/stdenv4.cob.vhd:29:9: Non-synthesizable construct "now".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/stdenv4.cob.vhd:30:9: Non-synthesizable construct "now".
 [WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/stdenv4.cob.vhd:31:9: Non-synthesizable construct "now".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/stdenv4.cob.vhd:32:9: Non-synthesizable construct "r".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/stdenv4.cob.vhd:32:76: Non-synthesizable construct "r".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/stdenv4.cob.vhd:33:9: Non-synthesizable construct "r".
-[WRN:UH0720] ${SURELOG_DIR}/third_party/tests/NvcRegressCob/regress/stdenv4.cob.vhd:33:83: Non-synthesizable construct "r".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 9
+[WARNING] : 5
 [   NOTE] : 0
 Processing: -cd regress -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm stdenv5.cob.vhd -l stdenv5.cob.vhd.log
 [  FATAL] : 0
@@ -4764,5 +4664,5 @@ Processed 689 tests.
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 3
-[WARNING] : 625
+[WARNING] : 525
 [   NOTE] : 0
