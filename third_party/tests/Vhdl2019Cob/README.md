@@ -45,7 +45,6 @@ gate. Its checks are not proven on a synthesis reader's netlist
 | `nvc/image2` | read_uhdm: `'image` of a non-static value, implicit `to_string` of a composite |
 | `ghdl/issue3172` | read_uhdm: an unconstrained record element of a port |
 | `ghdl/view01_top` | read_uhdm: array-view element writes are not rebased on the index range |
-| `nvc/reflect6` | Surelog #4636 (`'reflect` of a type is dropped under `-synth`) |
 | `nvc/range4` | read_uhdm: a field of an element of a record-array function formal (uhdm2rtlil #2228) |
 | `nvc/issue1274` | read_uhdm: a function building a local nested array (uhdm2rtlil #2205); a signal initialised from a slice of a constant (uhdm2rtlil #2193) |
 | `nvc/issue1393` | read_uhdm: an empty record's signals become 1-bit wires |
