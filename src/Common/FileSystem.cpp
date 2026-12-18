@@ -244,8 +244,9 @@ bool FileSystem::writeLines(PathId fileId,
     }
   }
 
+  // Binary, as writeContent() is: the lines end with '\n' on every platform.
   bool result = false;
-  std::ostream &strm = openForWrite(fileId);
+  std::ostream &strm = openForSave(fileId);
   if (strm.good()) {
     for (const std::string &line : lines) {
       strm << line << std::endl;

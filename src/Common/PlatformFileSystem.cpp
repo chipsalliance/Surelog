@@ -1052,7 +1052,6 @@ PathIdVector &PlatformFileSystem::matching(PathId dirId,
   // Identical to / * Paths that do not begin with / are relative to the
   // directory in which the current lib.map file is located.
 
-  std::error_code ec;
   std::filesystem::path prefix = toPath(dirId);
   if (prefix.empty()) return container;
 
@@ -1074,8 +1073,11 @@ PathIdVector &PlatformFileSystem::matching(PathId dirId,
                    container);
   }
 
-  prefix = std::filesystem::weakly_canonical(prefix, ec);
-  if (ec) return container;
+  // Lexically, as toPathId() does: the matched files must get the PathIds
+  // the same files get from the command line. weakly_canonical() resolved
+  // symlinks and, on Windows, 8.3 short names (C:\Users\RUNNER~1), so a
+  // mapped file and the same file on the command line were two files.
+  prefix = normalize(prefix);
 
   const std::string separator(1, std::filesystem::path::preferred_separator);
   const std::string escaped = "\\" + separator;
