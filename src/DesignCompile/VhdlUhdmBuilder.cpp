@@ -3291,12 +3291,22 @@ class VhdlUhdmBuilder::Impl {
   }
 
   // A subtype indication's typespec; a constrained one keeps the family of
-  // the type mark it constrains.
+  // the type mark it constrains.  A mark that is no other type than that
+  // typespec gives it no family of its own, the typespec being shared: a
+  // generic type, whose typespec is its actual's -- `t` recorded as the
+  // family of integer made the second instance of a generic package find
+  // no subprogram actual of profile `(a : T) return integer` -- and
+  // X'subtype of an object, whose mark reads as the object's name -- `w`
+  // recorded as the family of positive (`K : W'subtype`) made
+  // resize(unsigned(a), N) of a positive N bind to the SIGNED resize.
   typespec* buildSubtype(VP::Subtype_indicationContext* si, VScope& sc) {
     typespec* ts = buildSubtypeTs(si, sc);
     if (ts && si) {
       const std::string mark = typeMarkName(si->type_mark()->name());
-      if (lower(ts->VpiName()) != mark && m_tsFamily.count(ts) == 0)
+      const Sym* sy = sc.find(mark);
+      const bool same = sy && ((sy->kind == Sym::Type && sy->ts == ts) ||
+                               sy->kind == Sym::Object);
+      if (lower(ts->VpiName()) != mark && m_tsFamily.count(ts) == 0 && !same)
         m_tsFamily.emplace(ts, family(mark));
     }
     return ts;
