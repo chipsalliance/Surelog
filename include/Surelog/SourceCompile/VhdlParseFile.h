@@ -32,6 +32,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -114,6 +115,14 @@ class VhdlParseFile final {
   // SystemVerilog preprocessor does.
   static std::string applyTranslateOff(const std::string& text);
   void setFilterTranslateOff(bool filter) { m_filterTranslateOff = filter; }
+  // The identifiers of the text translate_off blanked, lowercase: a name
+  // declared there is declared for the simulator, only not analyzed here.
+  const std::set<std::string>& getFilteredNames() const {
+    return m_filteredNames;
+  }
+  // The identifiers of `original` that `filtered` blanked, lowercase.
+  static std::set<std::string> blankedIdentifiers(const std::string& original,
+                                                  const std::string& filtered);
 
   // The recursive-descent parser (-rdparser / -rdparser-check, or
   // SURELOG_RDPARSER=on|check when not set): 0 off, 1 on, 2 check.
@@ -158,6 +167,7 @@ class VhdlParseFile final {
   bool m_libraryCell = false;
   bool m_filterTranslateOff = false;
   CondIdentifiers m_condIdentifiers;
+  std::set<std::string> m_filteredNames;
 
   std::unique_ptr<antlr4::ANTLRInputStream> m_input;
   std::unique_ptr<VhdlLexer> m_lexer;

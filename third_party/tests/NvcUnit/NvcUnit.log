@@ -2916,9 +2916,11 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm homog
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm implicit.vhd -l implicit.vhd.log
+[ERR:EL0562] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/implicit.vhd:24:25: No declaration of "undefined".
+[ERR:EL0562] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/implicit.vhd:25:25: No declaration of "undefined".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm instance.vhd -l instance.vhd.log
@@ -3709,9 +3711,11 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm types
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm typo.vhd -l typo.vhd.log
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/typo.vhd:6:17: Unsupported data type "bolean".
+[ERR:EL0562] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/typo.vhd:23:11: No declaration of "rset".
+[ERR:EL0562] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/typo.vhd:31:15: No declaration of "noew".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 3
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm universal.vhd -l universal.vhd.log
@@ -3828,10 +3832,12 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm visib
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm visibility13.vhd -l visibility13.vhd.log
+[ERR:EL0562] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/visibility13.vhd:16:28: No declaration of "g".
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/visibility13.vhd:20:7: Cannot find a module definition for "c".
+[ERR:EL0562] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/visibility13.vhd:22:28: No declaration of "g".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 2
 [WARNING] : 1
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm visibility2.vhd -l visibility2.vhd.log
@@ -4284,9 +4290,11 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm func.vh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm generics2008.vhd -l generics2008.vhd.log
+[ERR:EL0562] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/generics2008.vhd:5:23: No declaration of "d".
+[ERR:EL0562] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/generics2008.vhd:7:26: No declaration of "e".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm func.vhd genpack.vhd -l genpack.vhd.log
@@ -4927,9 +4935,10 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm lcs2016
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm lcs2016_07.vhd -l lcs2016_07.vhd.log
+[ERR:EL0562] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_07.vhd:16:15: No declaration of "c".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm lcs2016_14a.vhd -l lcs2016_14a.vhd.log
@@ -5172,13 +5181,17 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm real.vh
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm record.vhd -l record.vhd.log
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/record.vhd:13:12: Unsupported data type "r3".
+[ERR:EL0562] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/record.vhd:167:19: No declaration of "y".
+[ERR:EL0562] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/record.vhd:167:14: No declaration of "x".
+[ERR:EL0562] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/record.vhd:168:19: No declaration of "z".
+[ERR:EL0562] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/record.vhd:168:14: No declaration of "x".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/record.vhd:172:21: Unsupported data type "foo".
 [ERR:UH0725] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/record.vhd:70:9: Unresolved hierarchical reference "a2.f".
 [ERR:UH0725] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/record.vhd:80:9: Unresolved hierarchical reference "a.z".
 [ERR:UH0725] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/record.vhd:174:9: Unresolved hierarchical reference "r.baz".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 5
+[  ERROR] : 9
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm record2008.vhd -l record2008.vhd.log
@@ -5816,6 +5829,6 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm table.
 Processed 910 tests.
 [  FATAL] : 0
 [ SYNTAX] : 130
-[  ERROR] : 126
+[  ERROR] : 139
 [WARNING] : 97
 [   NOTE] : 0
