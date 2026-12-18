@@ -4504,7 +4504,8 @@ class VhdlUhdmBuilder::Impl {
       size_t dot = full.find('.', start);
       if (dot == std::string::npos) dot = full.size();
       const std::string elem = full.substr(start, dot - start);
-      prefix = prefix.empty() ? elem : prefix + "." + elem;
+      if (!prefix.empty()) prefix += '.';
+      prefix += elem;
       auto it = insts.find(prefix);
       if (it != insts.end()) {
         last = it->second;

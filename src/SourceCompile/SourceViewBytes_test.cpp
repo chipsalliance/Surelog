@@ -24,8 +24,7 @@
 
 #include "SourceViewTestUtil.h"
 
-namespace SURELOG {
-namespace srcview {
+namespace SURELOG::srcview {
 namespace {
 
 using UHDM::source_file;
@@ -292,5 +291,4 @@ TEST(SourceViewBytes, NoViewWithoutOption) {
 }
 
 }  // namespace
-}  // namespace srcview
-}  // namespace SURELOG
+}  // namespace SURELOG::srcview

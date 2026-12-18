@@ -5912,13 +5912,7 @@ UHDM::expr* CompileHelper::expandPatternAssignment(const typespec* tps,
   Serializer& s = compileDesign->getSerializer();
 
   expr* result = rhs;
-  VectorOfany* vars = nullptr;
   if (tps == nullptr) return result;
-  if (tps->UhdmType() == uhdmpacked_array_typespec ||
-      tps->UhdmType() == uhdmlogic_typespec ||
-      tps->UhdmType() == uhdmstruct_typespec) {
-    vars = s.MakeAnyVec();
-  }
 
   bool invalidValue = false;
   uint64_t size =

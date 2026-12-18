@@ -88,6 +88,7 @@ class Compiled {
       argv.push_back((m_dir / name).string());
     }
     std::vector<const char*> cargv;
+    cargv.reserve(argv.size());
     for (const std::string& a : argv) cargv.push_back(a.c_str());
     EXPECT_TRUE(m_clp->parseCommandLine(cargv.size(), cargv.data()));
     scompiler* compiler = start_compiler(m_clp.get());

@@ -30,8 +30,7 @@
 
 #include "SourceViewTestUtil.h"
 
-namespace SURELOG {
-namespace srcview {
+namespace SURELOG::srcview {
 namespace {
 
 using UHDM::source_file;
@@ -55,9 +54,9 @@ bool namesIt(const source_link* l, std::string_view name, bool vhdl = false) {
   };
   if (n->VpiSourceKind() == vpiSrcName) return same(textOf(n));
   if (!same(n->VpiName())) return false;
-  for (const source_node* k : nameNodes(n))
-    if (same(textOf(k))) return true;
-  return false;
+  const auto names = nameNodes(n);
+  return std::any_of(names.begin(), names.end(),
+                     [&](const source_node* k) { return same(textOf(k)); });
 }
 
 // The one link to an object of `type` named `name` from the definition
@@ -633,5 +632,4 @@ TEST(SourceViewLinks, VhdlInstanceOfSvModule) {
 }
 
 }  // namespace
-}  // namespace srcview
-}  // namespace SURELOG
+}  // namespace SURELOG::srcview

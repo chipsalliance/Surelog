@@ -24,12 +24,12 @@
 #include <algorithm>
 #include <cctype>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "SourceViewTestUtil.h"
 
-namespace SURELOG {
-namespace srcview {
+namespace SURELOG::srcview {
 namespace {
 
 using UHDM::source_file;
@@ -483,7 +483,8 @@ std::vector<std::pair<int32_t, std::string>> identifiers(const source_file* f) {
           {n->VpiStartOffset(), {n->VpiSourceKind(), std::string(textOf(n))}});
   std::sort(all.begin(), all.end());
   std::vector<std::pair<int32_t, std::string>> out;
-  for (auto& [at, id] : all) out.push_back(id);
+  out.reserve(all.size());
+  for (auto& [at, id] : all) out.push_back(std::move(id));
   return out;
 }
 
@@ -567,5 +568,4 @@ TEST(SourceViewNodes, SvReferencesInMacroArePlaced) {
 }
 
 }  // namespace
-}  // namespace srcview
-}  // namespace SURELOG
+}  // namespace SURELOG::srcview
