@@ -8655,6 +8655,7 @@ class VhdlUhdmBuilder::Impl {
     r->VpiName(name);
     r->VpiFullName(sc.fullName + "." + name);
     if (sy) r->Actual_group(sy->obj);
+    if (sy && !m_mirrorFrames.empty()) mirrorUse(sy->obj);
     return r;
   }
 
@@ -10936,6 +10937,9 @@ class VhdlUhdmBuilder::Impl {
     const Sym* sy = (syms && !syms->empty()) ? &syms->front() : nullptr;
     VP::NameContext* next = i < chain.size() ? chain[i] : nullptr;
     if (sy == nullptr && next == nullptr) sy = builtinEnumLit(id);
+    // A query of a std.reflection mirror (-synth): its value.
+    if (m_synth && next)
+      if (expr* x = foldedMirrorQuery(chain, sc, n)) return x;
     if (sy && sy->kind == Sym::Object && !sy->alias.empty()) id = sy->alias;
     if (sy && sy->aliasOf != nullptr) {
       if (next == nullptr) return buildName(sy->aliasOf, *sy->aliasScope);
@@ -12562,6 +12566,7 @@ class VhdlUhdmBuilder::Impl {
   // scope of its formals.
   void buildSubprogramBody(task_func* tf, VP::Subprogram_bodyContext* body,
                            VScope& fs) {
+    pushMirrorFrame();
     for (VP::Process_declarative_itemContext* it :
          body->process_declarative_item())
       buildProcessDeclItem(it, fs, tf);
@@ -12573,6 +12578,7 @@ class VhdlUhdmBuilder::Impl {
     if (const function* f = any_cast<const function*>(tf); f && f->Return())
       m_returnFamily = tsFamily(typeOf(f->Return()->Typespec()));
     b->Stmts(buildStmtList(body->sequential_statement(), fs, b));
+    popMirrorFrame();
     m_returnFamily = savedReturn;
     b->VpiParent(tf);
     tf->Stmt(b);
@@ -13047,6 +13053,7 @@ class VhdlUhdmBuilder::Impl {
           v->Expr(x);
         }
         addToScope(s, target, v);
+        if (init == nullptr) noteMirrorVar(v, vts, target);
         Sym sy;
         sy.obj = v;
         sy.ts = vts;
@@ -14350,6 +14357,7 @@ class VhdlUhdmBuilder::Impl {
   any* buildVariableAssign(VP::Variable_assignment_statementContext* va,
                            VScope& sc) {
     if (auto sv = va->simple_variable_assignment()) {
+      if (m_synth && foldedMirrorAssign(sv, sc)) return nullptr;
       expr* lhs = buildTarget(sv->target(), sc);
       return assign(lhs, buildExprAs(sv->expression(), exprFamily(lhs), sc),
                     true, sv);
@@ -14542,6 +14550,682 @@ class VhdlUhdmBuilder::Impl {
     return f;
   }
 
+  // ------------------------------------------------ std.reflection mirrors
+  // Under -synth (setSynth), the mirrors of TYPES (T'reflect, VHDL-2019
+  // LRM 16.2.2, 16.3) a process or a subprogram keeps in its variables are
+  // folded: the package declares them without a body -- the tool
+  // implements them -- and nothing synthesizes an access value.  A mirror
+  // variable stands for the subtype it reflects while it is built,
+  // statement after statement; a query of a known one (stm.get_type_class,
+  // astm.length(2), istm.left.value) is the constant it returns, and an
+  // assignment of a mirror is no statement.  A variable all of whose uses
+  // fold is not declared.  Any other use -- an actual, a comparison of
+  // mirrors, a mirror of a value (v'reflect) -- is built as written and is
+  // reported as before: the variable stays, and is not known from there on.
+  bool m_synth = false;
+  struct Mirror {
+    // The protected type the access value designates.
+    enum Cls {
+      Subtype,
+      Enumeration,
+      Integer,
+      Floating,
+      Physical,
+      Record,
+      Array,
+      Access,
+      File,
+      ProtectedT,
+      EnumerationValue,
+      IntegerValue,
+      PhysicalValue
+    };
+    Cls cls = Subtype;
+    const typespec* ts = nullptr;
+    // A scalar subtype's bounds when they are not those of `ts` (a subtype
+    // of an enumeration type is its base type here); `opaque`: not known.
+    bool bounded = false;
+    bool opaque = false;
+    int64_t l = 0, r = 0;
+    bool up = true;
+    int64_t v = 0;  // the position or value of a value mirror
+    bool operator==(const Mirror& o) const {
+      return cls == o.cls && ts == o.ts && bounded == o.bounded &&
+             opaque == o.opaque && l == o.l && r == o.r && up == o.up &&
+             v == o.v;
+    }
+  };
+  // The mirror variables of the process or subprogram being built.
+  struct MirrorFrame {
+    std::map<const any*, scope*> vars;  // and the scope that declares each
+    std::set<const any*> unfolded;      // used where no query folds
+    std::map<const any*, Mirror> state;
+  };
+  // A deque: a frame stays where it is while one is pushed for a
+  // subprogram declared in a block of the statements being built.
+  std::deque<MirrorFrame> m_mirrorFrames;
+
+  void pushMirrorFrame() {
+    if (m_synth) m_mirrorFrames.emplace_back();
+  }
+
+  // The end of a process or a subprogram: its mirror variables whose uses
+  // all folded are not declared.
+  void popMirrorFrame() {
+    if (!m_synth || m_mirrorFrames.empty()) return;
+    MirrorFrame f = std::move(m_mirrorFrames.back());
+    m_mirrorFrames.pop_back();
+    for (const auto& [v, sp] : f.vars) {
+      if (f.unfolded.count(v) != 0 || sp == nullptr || !sp->Variables())
+        continue;
+      VectorOfvariables* vs = sp->Variables();
+      vs->erase(std::remove(vs->begin(), vs->end(), v), vs->end());
+    }
+  }
+
+  // A variable of a mirror type of std.reflection, declared by the process
+  // or the subprogram being built.
+  void noteMirrorVar(variables* v, const typespec* ts, scope* target) {
+    if (m_mirrorFrames.empty() || !isMirrorType(ts)) return;
+    m_mirrorFrames.back().vars.emplace(v, target);
+  }
+
+  // An access type of std.reflection: one designating a protected type the
+  // package declares.
+  static bool isMirrorType(const typespec* ts) {
+    const access_typespec* at = any_cast<const access_typespec*>(ts);
+    const class_typespec* ct = (at && at->Elem_typespec())
+                                   ? any_cast<const class_typespec*>(
+                                         at->Elem_typespec()->Actual_typespec())
+                                   : nullptr;
+    const class_defn* cd = ct ? ct->Class_defn() : nullptr;
+    return cd && cd->VpiParent() &&
+           cd->VpiParent()->UhdmType() == uhdmpackage &&
+           (lower(static_cast<const package*>(cd->VpiParent())->VpiDefName()) ==
+                "std@reflection" ||
+            lower(cd->VpiParent()->VpiName()) == "std@reflection");
+  }
+
+  // A use of `obj` that is not folded: a mirror variable that stays, and
+  // whose value is not known any more (an actual of mode out, ...).
+  void mirrorUse(const any* obj) {
+    for (MirrorFrame& f : m_mirrorFrames)
+      if (f.vars.count(obj) != 0) {
+        f.unfolded.insert(obj);
+        f.state.erase(obj);
+      }
+  }
+
+  // The known mirrors, around the statements of a branch: what each branch
+  // leaves known, and the same in all of them, is known after.
+  using MirrorState = std::map<const any*, Mirror>;
+  MirrorState* mirrorState() {
+    return m_mirrorFrames.empty() ? nullptr : &m_mirrorFrames.back().state;
+  }
+  static void meetMirrors(MirrorState& acc, const MirrorState& other) {
+    for (auto it = acc.begin(); it != acc.end();) {
+      auto o = other.find(it->first);
+      if (o == other.end() || !(o->second == it->second))
+        it = acc.erase(it);
+      else
+        ++it;
+    }
+  }
+
+  // A loop: what its statements assign is not known in it, nor after it.
+  void forgetMirrorsAssignedIn(antlr4::tree::ParseTree* t) {
+    MirrorState* st = mirrorState();
+    if (st == nullptr || st->empty() || t == nullptr) return;
+    if (auto* va = dynamic_cast<VP::Variable_assignment_statementContext*>(t)) {
+      VP::TargetContext* tg = nullptr;
+      if (va->simple_variable_assignment())
+        tg = va->simple_variable_assignment()->target();
+      else if (va->conditional_variable_assignment())
+        tg = va->conditional_variable_assignment()->target();
+      else if (va->selected_variable_assignment())
+        tg = va->selected_variable_assignment()->target();
+      VP::NameContext* nm = tg ? tg->name() : nullptr;
+      if (nm && nm->name() == nullptr && nm->name_literal() &&
+          nm->name_literal()->identifier()) {
+        const std::string id = idOf(nm->name_literal()->identifier());
+        for (auto it = st->begin(); it != st->end();)
+          if (lower(it->first->VpiName()) == id)
+            it = st->erase(it);
+          else
+            ++it;
+      }
+    }
+    for (antlr4::tree::ParseTree* ch : t->children) forgetMirrorsAssignedIn(ch);
+  }
+
+  // The position of the class of `ts` in std.reflection.TYPE_CLASS; -1
+  // when it is not known.
+  static int typeClassOf(const typespec* ts) {
+    if (ts == nullptr) return -1;
+    if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts))
+      return bt->VpiVector() ? 5 : 0;
+    if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts))
+      return lt->VpiVector() ? 5 : 0;
+    switch (ts->UhdmType()) {
+      case uhdmenum_typespec:
+      case uhdmbyte_typespec:
+        return 0;
+      case uhdmint_typespec:
+      case uhdminteger_typespec:
+        return 1;
+      case uhdmreal_typespec:
+      case uhdmshort_real_typespec:
+        return 2;
+      case uhdmphysical_typespec:
+      case uhdmtime_typespec:
+        return 3;
+      case uhdmstruct_typespec:
+        return 4;
+      case uhdmarray_typespec:
+      case uhdmstring_typespec:
+        return 5;
+      case uhdmaccess_typespec:
+        return 6;
+      case uhdmfile_typespec:
+        return 7;
+      case uhdmclass_typespec:
+        return 8;
+      default:
+        return -1;
+    }
+  }
+
+  // The bounds of the scalar subtype a mirror reflects.
+  static bool mirrorBounds(const Mirror& m, int64_t& l, int64_t& r, bool& up) {
+    if (m.opaque) return false;
+    if (m.bounded) {
+      l = m.l;
+      r = m.r;
+      up = m.up;
+      return true;
+    }
+    const typespec* ts = m.ts;
+    up = true;
+    l = 0;
+    if (const enum_typespec* et = any_cast<const enum_typespec*>(ts)) {
+      if (et->Enum_consts() == nullptr || et->Enum_consts()->empty())
+        return false;
+      r = static_cast<int64_t>(et->Enum_consts()->size()) - 1;
+      return true;
+    }
+    if (any_cast<const byte_typespec*>(ts)) {
+      r = 255;
+      return true;
+    }
+    if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts);
+        bt && !bt->VpiVector()) {
+      r = 1;
+      return true;
+    }
+    if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts);
+        lt && !lt->VpiVector()) {
+      r = 8;
+      return true;
+    }
+    if (!any_cast<const int_typespec*>(ts) &&
+        !any_cast<const physical_typespec*>(ts))
+      return false;
+    const VectorOfrange* rs = rangesOf(ts);
+    if (rs == nullptr || rs->size() != 1) return false;
+    const range* rg = rs->front();
+    if (!constValue(rg->Left_expr(), l) || !constValue(rg->Right_expr(), r))
+      return false;
+    up = rg->VhpiIsUpP() || l < r;
+    return true;
+  }
+
+  // The length of the range l to/downto r.
+  static int64_t rangeLength(int64_t l, int64_t r, bool up) {
+    const int64_t n = up ? r - l + 1 : l - r + 1;
+    return n < 0 ? 0 : n;
+  }
+
+  // The image of the literal at position `pos` of an enumeration type.
+  static bool enumImage(const typespec* ts, int64_t pos, std::string& img) {
+    if (const enum_typespec* et = any_cast<const enum_typespec*>(ts)) {
+      if (et->Enum_consts() == nullptr || pos < 0 ||
+          pos >= static_cast<int64_t>(et->Enum_consts()->size()))
+        return false;
+      const std::string name(et->Enum_consts()->at(pos)->VpiName());
+      img = (!name.empty() && name.front() == '\'') ? name : lower(name);
+      return true;
+    }
+    if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts);
+        bt && !bt->VpiVector() && (pos == 0 || pos == 1)) {
+      const std::string name = lower(bt->VpiName());
+      if (name == "boolean")
+        img = pos ? "true" : "false";
+      else if (name == "bit")
+        img = pos ? "'1'" : "'0'";
+      else
+        return false;
+      return true;
+    }
+    if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts);
+        lt && !lt->VpiVector() && pos >= 0 && pos < 9) {
+      img = StrCat("'", std::string(1, "UX01ZWLH-"[pos]), "'");
+      return true;
+    }
+    if (any_cast<const byte_typespec*>(ts) && pos >= 32 && pos < 127) {
+      img = StrCat("'", std::string(1, static_cast<char>(pos)), "'");
+      return true;
+    }
+    return false;
+  }
+
+  // What a name that starts with a mirror gives: a mirror, or the value of
+  // a query of one.
+  struct MirrorResult {
+    enum Kind { None, IsMirror, Int, Bool, Class, Str };
+    Kind kind = None;
+    Mirror m;
+    int64_t v = 0;
+    std::string str;
+  };
+
+  // The `k`th argument of a call, an integer known here.
+  bool mirrorIntArg(VP::Association_listContext* al, size_t k, VScope& sc,
+                    int64_t& v) {
+    if (al == nullptr) return false;
+    const std::vector<VP::Association_elementContext*> els =
+        al->association_element();
+    return k < els.size() && els.size() == 1 &&
+           evalActualPart(els[k]->actual_part(), sc, v);
+  }
+  bool mirrorStrArg(VP::Association_listContext* al, VScope& sc,
+                    std::string& v) {
+    if (al == nullptr || al->association_element().size() != 1) return false;
+    VP::Actual_partContext* ap = al->association_element(0)->actual_part();
+    VP::Actual_designatorContext* ad =
+        (ap && ap->name() == nullptr) ? ap->actual_designator() : nullptr;
+    VP::ExpressionContext* x = ad ? ad->expression() : nullptr;
+    return x && evalString(x, sc, v);
+  }
+
+  // The subtype mirror of `ts`.
+  static Mirror subtypeMirror(const typespec* ts) {
+    Mirror m;
+    m.ts = ts;
+    // A subtype of an enumeration type is its base type here: the bounds
+    // of an element or an index subtype are not known.
+    m.opaque = typeClassOf(ts) == 0 && !any_cast<const bit_typespec*>(ts) &&
+               !any_cast<const logic_typespec*>(ts) &&
+               !any_cast<const byte_typespec*>(ts);
+    return m;
+  }
+
+  // `method`(al) of the mirror `m`: false when it does not fold.
+  bool mirrorQuery(const Mirror& m, const std::string& method,
+                   VP::Association_listContext* al, VScope& sc,
+                   MirrorResult& res) {
+    auto mirror = [&](Mirror x) {
+      res.kind = MirrorResult::IsMirror;
+      res.m = x;
+      return true;
+    };
+    auto integer = [&](int64_t v) {
+      res.kind = MirrorResult::Int;
+      res.v = v;
+      return true;
+    };
+    auto boolean = [&](bool b) {
+      res.kind = MirrorResult::Bool;
+      res.v = b;
+      return true;
+    };
+    auto str = [&](std::string s) {
+      res.kind = MirrorResult::Str;
+      res.str = std::move(s);
+      return true;
+    };
+    const int cls = typeClassOf(m.ts);
+    if (m.cls == Mirror::Subtype) {
+      if (al) return false;
+      if (method == "get_type_class") {
+        if (cls < 0) return false;
+        res.kind = MirrorResult::Class;
+        res.v = cls;
+        return true;
+      }
+      static const std::pair<const char*, Mirror::Cls> kTo[] = {
+          {"to_enumeration", Mirror::Enumeration},
+          {"to_integer", Mirror::Integer},
+          {"to_floating", Mirror::Floating},
+          {"to_physical", Mirror::Physical},
+          {"to_record", Mirror::Record},
+          {"to_array", Mirror::Array},
+          {"to_access", Mirror::Access},
+          {"to_file", Mirror::File},
+          {"to_protected", Mirror::ProtectedT}};
+      for (const auto& [name, to] : kTo)
+        if (method == name) {
+          // Of another class: an error when it runs.
+          if (cls != static_cast<int>(to) - 1) return false;
+          Mirror x = m;
+          x.cls = to;
+          return mirror(x);
+        }
+      return false;
+    }
+    if (method == "to_subtype_mirror" && m.cls < Mirror::EnumerationValue) {
+      if (al) return false;
+      Mirror x = m;
+      x.cls = Mirror::Subtype;
+      return mirror(x);
+    }
+    int64_t l = 0, r = 0;
+    bool up = true;
+    switch (m.cls) {
+      case Mirror::Enumeration:
+      case Mirror::Integer:
+      case Mirror::Physical: {
+        if (method == "units_length" && m.cls == Mirror::Physical) {
+          const physical_typespec* pt =
+              any_cast<const physical_typespec*>(m.ts);
+          if (al || pt == nullptr || pt->Units() == nullptr) return false;
+          return integer(static_cast<int64_t>(pt->Units()->size()));
+        }
+        if (m.cls == Mirror::Enumeration && method == "enumeration_literal") {
+          // The literals of the type itself, by position or by image.
+          if (m.bounded || !mirrorBounds(m, l, r, up)) return false;
+          int64_t pos = -1;
+          std::string name;
+          if (mirrorStrArg(al, sc, name)) {
+            if (name.empty() || name.front() != '\'') name = lower(name);
+            std::string img;
+            for (int64_t k = l; k <= r && pos < 0; k++)
+              if (enumImage(m.ts, k, img) && img == name) pos = k;
+          } else if (!mirrorIntArg(al, 0, sc, pos)) {
+            return false;
+          }
+          if (pos < l || pos > r) return false;
+          Mirror x;
+          x.cls = Mirror::EnumerationValue;
+          x.ts = m.ts;
+          x.v = pos;
+          return mirror(x);
+        }
+        if (al || !mirrorBounds(m, l, r, up)) return false;
+        if (method == "length") return integer(rangeLength(l, r, up));
+        if (method == "ascending") return boolean(up);
+        int64_t b = 0;
+        if (method == "left")
+          b = l;
+        else if (method == "right")
+          b = r;
+        else if (method == "low")
+          b = up ? l : r;
+        else if (method == "high")
+          b = up ? r : l;
+        else
+          return false;
+        Mirror x;
+        x.cls = m.cls == Mirror::Enumeration ? Mirror::EnumerationValue
+                : m.cls == Mirror::Integer   ? Mirror::IntegerValue
+                                             : Mirror::PhysicalValue;
+        x.ts = m.ts;
+        x.v = b;
+        return mirror(x);
+      }
+      case Mirror::EnumerationValue:
+        if (al) return false;
+        if (method == "pos") return integer(m.v);
+        if (method == "image") {
+          std::string img;
+          return enumImage(m.ts, m.v, img) && str(img);
+        }
+        return false;
+      case Mirror::IntegerValue:
+        if (al) return false;
+        if (method == "value") return integer(m.v);
+        if (method == "image") return str(std::to_string(m.v));
+        return false;
+      case Mirror::PhysicalValue:
+        if (al) return false;
+        // In the primary unit.
+        if (method == "value") return integer(m.v);
+        return false;
+      case Mirror::Record: {
+        const struct_typespec* st = any_cast<const struct_typespec*>(m.ts);
+        if (st == nullptr || st->Members() == nullptr) return false;
+        const VectorOftypespec_member* ms = st->Members();
+        if (method == "length")
+          return al == nullptr && integer(static_cast<int64_t>(ms->size()));
+        // An element by its position, from 0, or by its name.
+        auto element = [&](int64_t& k) {
+          std::string name;
+          if (mirrorStrArg(al, sc, name)) {
+            for (k = 0; k < static_cast<int64_t>(ms->size()); k++)
+              if (lower(ms->at(k)->VpiName()) == lower(name)) return true;
+            return false;
+          }
+          return mirrorIntArg(al, 0, sc, k) && k >= 0 &&
+                 k < static_cast<int64_t>(ms->size());
+        };
+        int64_t k = 0;
+        if (method == "element_index") {
+          std::string name;
+          return mirrorStrArg(al, sc, name) && element(k) && integer(k);
+        }
+        if (method == "element_subtype") {
+          if (!element(k) || ms->at(k)->Typespec() == nullptr) return false;
+          const typespec* ets = ms->at(k)->Typespec()->Actual_typespec();
+          return ets && mirror(subtypeMirror(ets));
+        }
+        return false;
+      }
+      case Mirror::Array: {
+        const VectorOfrange* rs = rangesOf(m.ts);
+        if (rs == nullptr || rs->empty()) return false;
+        if (method == "dimensions")
+          return al == nullptr && integer(static_cast<int64_t>(rs->size()));
+        if (method == "element_subtype") {
+          if (al) return false;
+          const typespec* ets = nullptr;
+          if (const array_typespec* at =
+                  any_cast<const array_typespec*>(m.ts)) {
+            // A multidimensional array of arrays: one typespec each.
+            if (at->Elem_typespec())
+              ets = at->Elem_typespec()->Actual_typespec();
+          } else if (any_cast<const string_typespec*>(m.ts)) {
+            ets = builtinType("character");
+          } else if (any_cast<const logic_typespec*>(m.ts)) {
+            ets = builtinType("std_ulogic");
+          } else if (any_cast<const bit_typespec*>(m.ts)) {
+            ets = nullptr;  // bit or boolean: not told apart here
+          }
+          return ets && mirror(subtypeMirror(ets));
+        }
+        int64_t dim = 1;
+        if (al && !mirrorIntArg(al, 0, sc, dim)) return false;
+        if (dim < 1 || dim > static_cast<int64_t>(rs->size())) return false;
+        if (method == "index_subtype") {
+          const typespec* its = indexSubtype(m.ts, dim);
+          if (its == nullptr) return false;
+          Mirror x = subtypeMirror(its);
+          // Its bounds: those of the type, or of the range that constrains
+          // the array (LRM 5.3.2.2)?  Only its class is told.
+          x.opaque = true;
+          return mirror(x);
+        }
+        const range* rg = rs->at(dim - 1);
+        if (!constValue(rg->Left_expr(), l) || !constValue(rg->Right_expr(), r))
+          return false;
+        up = rg->VhpiIsUpP() || l < r;
+        if (method == "left") return integer(l);
+        if (method == "right") return integer(r);
+        if (method == "low") return integer(up ? l : r);
+        if (method == "high") return integer(up ? r : l);
+        if (method == "length") return integer(rangeLength(l, r, up));
+        if (method == "ascending") return boolean(up);
+        return false;
+      }
+      default:
+        return false;
+    }
+  }
+
+  // The mirror, or the folded query of one, that the whole of `chain`
+  // denotes: T'reflect or a known mirror variable, then its methods.
+  bool evalMirror(const std::vector<VP::NameContext*>& chain, VScope& sc,
+                  MirrorResult& res) {
+    if (!m_synth || chain.empty() || chain[0]->name_literal() == nullptr ||
+        chain[0]->name_literal()->identifier() == nullptr)
+      return false;
+    Mirror m;
+    size_t pos = 0;
+    size_t attr = 0;
+    while (attr < chain.size() && chain[attr]->name_attribute_part() == nullptr)
+      attr++;
+    if (attr < chain.size()) {
+      // T'reflect of a type T: its subtype mirror.
+      VP::NameContext* an = chain[attr];
+      if (idOf(an->name_attribute_part()->attribute_designator()) !=
+              "reflect" ||
+          an->name() == nullptr)
+        return false;
+      bool object = false;
+      typespec* ts = attributePrefixType(an->name(), sc, object);
+      if (ts == nullptr || object) return false;
+      m = subtypeMirror(ts);
+      VP::NameContext* p = an->name();
+      if (p->name_literal() && p->name_literal()->identifier())
+        if (const Sym* sy = sc.find(idOf(p->name_literal()));
+            sy && sy->kind == Sym::Type && sy->subRange) {
+          if (!constValue(sy->subRange->Left_expr(), m.l) ||
+              !constValue(sy->subRange->Right_expr(), m.r))
+            return false;
+          m.up = sy->subRange->VhpiIsUpP() || m.l < m.r;
+          m.bounded = true;
+        }
+      // A declared enumeration type: its literals are its bounds.
+      if (m.opaque && any_cast<const enum_typespec*>(ts)) m.opaque = false;
+      pos = attr + 1;
+    } else {
+      const MirrorState* st = mirrorState();
+      if (st == nullptr || st->empty()) return false;
+      std::string id;
+      const std::vector<Sym>* syms = nullptr;
+      pos = resolveBase(chain, sc, id, syms);
+      const Sym* sy = (syms && !syms->empty()) ? &syms->front() : nullptr;
+      if (sy == nullptr || sy->kind != Sym::Object) return false;
+      auto it = st->find(sy->obj);
+      if (it == st->end()) return false;
+      m = it->second;
+    }
+    while (pos < chain.size()) {
+      VP::NameContext* part = chain[pos];
+      if (part->suffix() && part->suffix()->KW_ALL()) {
+        pos++;  // m.all.f is m.f
+        continue;
+      }
+      if (part->suffix() == nullptr ||
+          part->suffix()->name_literal() == nullptr)
+        return false;
+      const std::string method = idOf(part->suffix());
+      VP::Association_listContext* al =
+          pos + 1 < chain.size() ? chain[pos + 1]->association_list() : nullptr;
+      pos += al ? 2 : 1;
+      MirrorResult q;
+      if (!mirrorQuery(m, method, al, sc, q)) return false;
+      if (q.kind != MirrorResult::IsMirror) {
+        if (pos != chain.size()) return false;
+        res = q;
+        return true;
+      }
+      m = q.m;
+    }
+    res.kind = MirrorResult::IsMirror;
+    res.m = m;
+    return true;
+  }
+
+  // The constant a query of a mirror folds to; null when `chain` is none.
+  expr* foldedMirrorQuery(const std::vector<VP::NameContext*>& chain,
+                          VScope& sc, VP::NameContext* n) {
+    MirrorResult r;
+    if (!evalMirror(chain, sc, r)) return nullptr;
+    switch (r.kind) {
+      case MirrorResult::Int:
+        return intConst(r.v, n);
+      case MirrorResult::Bool:
+        return makeConst(r.v ? "BIN:1" : "BIN:0", 1, vpiBinaryConst,
+                         r.v ? "true" : "false", n);
+      case MirrorResult::Str:
+        return stringLiteral(StrCat("\"", r.str, "\""), n);
+      case MirrorResult::Class: {
+        static const char* kClasses[] = {
+            "class_enumeration", "class_integer", "class_floating",
+            "class_physical",    "class_record",  "class_array",
+            "class_access",      "class_file",    "class_protected"};
+        PackageInfo* p = findPackage("std", "reflection");
+        if (p == nullptr) return nullptr;
+        ensurePackage(*p);
+        auto it = p->scope.syms.find(kClasses[r.v]);
+        if (it == p->scope.syms.end()) return nullptr;
+        for (const Sym& sy : it->second)
+          if (sy.kind == Sym::EnumLit) return enumRef(kClasses[r.v], sy, n, sc);
+        return nullptr;
+      }
+      default:
+        return nullptr;
+    }
+  }
+
+  // v := <mirror>; of a mirror variable of the process or subprogram being
+  // built: no statement, v stands for that mirror from here on.  False
+  // when the assignment is built as written.
+  bool foldedMirrorAssign(VP::Simple_variable_assignmentContext* sv,
+                          VScope& sc) {
+    if (m_mirrorFrames.empty()) return false;
+    VP::NameContext* t = sv->target()->name();
+    if (t == nullptr || t->name() || t->name_literal() == nullptr ||
+        t->name_literal()->identifier() == nullptr)
+      return false;
+    const Sym* sy = sc.find(idOf(t->name_literal()->identifier()));
+    MirrorFrame& f = m_mirrorFrames.back();
+    if (sy == nullptr || sy->kind != Sym::Object ||
+        f.vars.count(sy->obj) == 0 || f.unfolded.count(sy->obj) != 0)
+      return false;
+    VP::NameContext* x = bareName(sv->expression());
+    MirrorResult r;
+    std::vector<VP::NameContext*> chain;
+    if (x) nameChain(x, chain);
+    if (x == nullptr || !evalMirror(chain, sc, r) ||
+        r.kind != MirrorResult::IsMirror || !sameMirrorClass(sy->ts, r.m))
+      return false;
+    f.state[sy->obj] = r.m;
+    return true;
+  }
+
+  // The mirror type `ts` is the one of the mirror `m`.
+  static bool sameMirrorClass(const typespec* ts, const Mirror& m) {
+    static const char* kNames[] = {
+        "subtype_mirror_pt",           "enumeration_subtype_mirror_pt",
+        "integer_subtype_mirror_pt",   "floating_subtype_mirror_pt",
+        "physical_subtype_mirror_pt",  "record_subtype_mirror_pt",
+        "array_subtype_mirror_pt",     "access_subtype_mirror_pt",
+        "file_subtype_mirror_pt",      "protected_subtype_mirror_pt",
+        "enumeration_value_mirror_pt", "integer_value_mirror_pt",
+        "physical_value_mirror_pt"};
+    const access_typespec* at = any_cast<const access_typespec*>(ts);
+    const class_typespec* ct = (at && at->Elem_typespec())
+                                   ? any_cast<const class_typespec*>(
+                                         at->Elem_typespec()->Actual_typespec())
+                                   : nullptr;
+    const class_defn* cd = ct ? ct->Class_defn() : nullptr;
+    if (cd == nullptr) return false;
+    std::string name = lower(cd->VpiName());
+    if (const size_t dot = name.rfind('.'); dot != std::string::npos)
+      name = name.substr(dot + 1);
+    return name == kNames[m.cls];
+  }
+
   // The protected type an object's type is, if it is one.
   Protected* protectedOf(const typespec* ts) {
     auto it = m_protected.find(ts);
@@ -14653,28 +15337,60 @@ class VhdlUhdmBuilder::Impl {
       return buildSignalAssign(sa, sc);
     if (auto va = st->variable_assignment_statement())
       return buildVariableAssign(va, sc);
+    // The mirrors known after a branch are those all its alternatives
+    // leave known (std.reflection mirrors, -synth).
+    MirrorState* known = mirrorState();
+    const MirrorState before = known ? *known : MirrorState();
+    std::optional<MirrorState> after;
+    auto alternative = [&](auto build) {
+      if (known) *known = before;
+      auto x = build();
+      if (known) {
+        if (after)
+          meetMirrors(*after, *known);
+        else
+          after = *known;
+      }
+      return x;
+    };
     if (auto is = st->if_statement()) {
       std::vector<expr*> conds;
       std::vector<any*> bodies;
       for (size_t k = 0; k < is->condition().size(); k++) {
+        if (known) *known = before;
         conds.push_back(buildExpr(is->condition(k)->expression(), sc));
-        bodies.push_back(buildSeq(is->sequence_of_statements(k), sc));
+        bodies.push_back(alternative(
+            [&] { return buildSeq(is->sequence_of_statements(k), sc); }));
       }
       any* els = nullptr;
       if (is->sequence_of_statements().size() > is->condition().size())
-        els = buildSeq(is->sequence_of_statements().back(), sc);
+        els = alternative(
+            [&] { return buildSeq(is->sequence_of_statements().back(), sc); });
+      else
+        alternative([] { return 0; });  // no branch taken
+      if (known) *known = *after;
       return ifChain(conds, bodies, els, is);
     }
     if (auto cs = st->case_statement()) {
       std::vector<std::pair<VP::ChoicesContext*, any*>> items;
       for (VP::Case_statement_alternativeContext* alt :
            cs->case_statement_alternative())
-        items.emplace_back(alt->choices(),
-                           buildSeq(alt->sequence_of_statements(), sc));
-      return buildCase(buildExpr(cs->expression(), sc), items,
-                       !cs->QUESTIONMARK().empty(), cs, sc);
+        items.emplace_back(alt->choices(), alternative([&] {
+                             return buildSeq(alt->sequence_of_statements(), sc);
+                           }));
+      if (known) *known = before;
+      expr* sel = buildExpr(cs->expression(), sc);
+      if (known && after) *known = *after;
+      return buildCase(sel, items, !cs->QUESTIONMARK().empty(), cs, sc);
     }
-    if (auto lp = st->loop_statement()) return buildLoop(lp, label, sc);
+    if (auto lp = st->loop_statement()) {
+      // What the loop assigns is known neither in it nor after it.
+      forgetMirrorsAssignedIn(lp);
+      const MirrorState entry = known ? *known : MirrorState();
+      any* l = buildLoop(lp, label, sc);
+      if (known) *known = entry;
+      return l;
+    }
     if (auto ns = st->next_statement()) {
       continue_stmt* c = loc(s.MakeContinue_stmt(), ns);
       if (ns->label()) c->VhpiLoopLabelNameP(idOf(ns->label()));
@@ -15213,10 +15929,12 @@ class VhdlUhdmBuilder::Impl {
     ps.fullName = sc.fullName;
     begin* b = loc(s.MakeBegin(), p);
     b->VpiFullName(sc.fullName);
+    pushMirrorFrame();
     for (VP::Process_declarative_itemContext* it :
          p->process_declarative_item())
       buildProcessDeclItem(it, ps, b);
     b->Stmts(buildStmtList(p->sequential_statement(), ps, b));
+    popMirrorFrame();
     VP::Process_sensitivity_listContext* sl = p->process_sensitivity_list();
     if (sl == nullptr) {
       if (initial* in = runOnceProcess(p, b)) return in;
@@ -22734,6 +23452,8 @@ class VhdlUhdmBuilder::Impl {
     m_garbageCollected = garbageCollected;
   }
 
+  void setSynth(bool synth) { m_synth = synth; }
+
   void setSvInstances(const std::multimap<std::string, std::string>* inst) {
     m_svInstances = inst;
     m_svFree.clear();
@@ -22849,6 +23569,8 @@ void VhdlUhdmBuilder::setPrecompiledDir(const std::filesystem::path& dir,
                                         bool garbageCollected) {
   m_impl->setPrecompiledDir(dir, garbageCollected);
 }
+
+void VhdlUhdmBuilder::setSynth(bool synth) { m_impl->setSynth(synth); }
 
 void VhdlUhdmBuilder::setSvInstances(
     const std::multimap<std::string, std::string>* instances) {

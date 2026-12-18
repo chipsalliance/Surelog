@@ -5708,6 +5708,7 @@ vpiHandle UhdmWriter::write(PathId uhdmFileId) {
                                        clp->getPrecompiledDirId())
                                  : std::filesystem::path(),
                              clp->gc());
+      vhdl.setSynth(compiler->getCommandLineParser()->reportNonSynthesizable());
       const std::string vhdlTop = vhdl.build(
           d, vhdlFiles,
           std::vector<std::string>(requested.begin(), requested.end()));

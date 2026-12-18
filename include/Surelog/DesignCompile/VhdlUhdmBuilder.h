@@ -131,6 +131,11 @@ class VhdlUhdmBuilder final {
   void setPrecompiledDir(const std::filesystem::path& dir,
                          bool garbageCollected);
 
+  // -synth: the std.reflection mirrors of types are folded (T'reflect and
+  // the queries of the variables that hold one), not kept for the synthesis
+  // subset to drop.
+  void setSynth(bool synth);
+
   // The instances svBindSource() named, for build() to bind.
   void setSvInstances(const std::multimap<std::string, std::string>* instances);
 

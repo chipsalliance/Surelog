@@ -5,9 +5,6 @@
 -- user integer type, by a range of it and by integer.  A new `in` port
 -- indexes one array of each type and is passed through; each upstream
 -- assertion is a check_<n> port, TRUE for every input.
--- EXPECTED TO FAIL: check_1 to check_3 are not proven on read_uhdm's
--- netlist: under -synth the reflection mirrors are dropped instead of
--- folded (#4636).
 use std.reflection.all ;
 
 entity reflect6 is
