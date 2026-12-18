@@ -18139,4 +18139,104 @@ end architecture;
             std::vector<std::string>{"gone"});
 }
 
+// A name in an instantiated entity never binds to a declaration of the
+// architecture that instantiates it.  The elaborator walked up the
+// instance hierarchy: in the copies of `child` under `gen: for i`, every
+// ref to a function's (or a process's) loop index `i` was bound to the
+// generate parameter `top.gen[k].i` (#4692), and a process variable or a
+// function variable could bind to a signal of `top` of the same name.
+TEST(VhdlUhdmBuilder, LoopIndexHidesInstantiatorGenerateParameter) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"top.vhd", R"(
+entity child is
+  generic (K : positive := 2);
+  port (o, p : out integer);
+end entity;
+architecture rtl of child is
+  type int_vec is array (natural range <>) of integer;
+  function compute return int_vec is
+    variable res : int_vec(K-1 downto 0);
+    variable v : integer := 3;
+  begin
+    for i in res'range loop
+      res(i) := i + v;
+    end loop;
+    return res;
+  end function;
+  constant BLOCKS : int_vec(K-1 downto 0) := compute;
+begin
+  process (all)
+    variable acc : integer;
+  begin
+    acc := 0;
+    for i in 0 to K loop
+      acc := acc + i;
+    end loop;
+    p <= acc;
+  end process;
+  o <= BLOCKS(0);
+end architecture;
+
+entity top is
+  port (o0, o1, p0, p1 : out integer);
+end entity;
+architecture rtl of top is
+  type int_arr is array (0 to 1) of integer;
+  signal os, ps : int_arr;
+  signal v, acc : integer := 100;
+begin
+  gen : for i in 0 to 1 generate
+    u : entity work.child generic map (K => i + 2)
+      port map (o => os(i), p => ps(i));
+  end generate;
+  o0 <= os(0);
+  o1 <= os(1);
+  p0 <= ps(0);
+  p1 <= ps(1);
+end architecture;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  // As the database a reader loads has it.
+  Serializer r;
+  const std::vector<vpiHandle> restored = r.Restore(d.uhdm());
+  ASSERT_FALSE(restored.empty());
+  const design* rd = UhdmDesignFromVpiHandle(restored[0]);
+  ASSERT_NE(rd, nullptr);
+  const module_inst* top = findNamed<module_inst>(rd->TopModules(), "work@top");
+  ASSERT_NE(top, nullptr);
+  struct Refs : public UhdmListener {
+    std::vector<const for_stmt*> loops;
+    // Each ref, with the loop it is in (null outside a loop).
+    std::vector<std::pair<const ref_obj*, const for_stmt*>> refs;
+    void enterFor_stmt(const for_stmt* f) override { loops.push_back(f); }
+    void leaveFor_stmt(const for_stmt*) override { loops.pop_back(); }
+    void enterRef_obj(const ref_obj* ro) override {
+      refs.emplace_back(ro, loops.empty() ? nullptr : loops.back());
+    }
+  } w;
+  w.listenAny(top);
+  int indexRefs = 0;
+  for (auto [ro, loop] : w.refs) {
+    const std::string_view full = ro->VpiFullName();
+    if (full.find(".u.") == std::string_view::npos) continue;  // in top
+    const any* actual = ro->Actual_group();
+    ASSERT_NE(actual, nullptr) << full;
+    // Nothing in a copy of `child` binds to a declaration of `top`.
+    const module_inst* unit = nullptr;
+    for (const any* p = actual; p && !unit; p = p->VpiParent())
+      unit = any_cast<const module_inst*>(p);
+    ASSERT_NE(unit, nullptr) << full;
+    EXPECT_EQ(unit->VpiDefName(), "work@child") << full;
+    if (loop == nullptr || ro->VpiName() != "i") continue;
+    ASSERT_NE(loop->Loop_var(), nullptr) << full;
+    EXPECT_EQ(actual, loop->Loop_var()) << full;
+    ++indexRefs;
+  }
+  // The loop of `compute` and of the process, in two copies of `child`.
+  EXPECT_GE(indexRefs, 4 * 4);
+}
+
 }  // namespace SURELOG
