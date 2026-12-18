@@ -406,6 +406,10 @@ struct VScope {
     // in: its actuals name what that clause makes visible (a literal of an
     // enumeration type of a package the declaration uses).
     VhdlParser::Context_clauseContext* context = nullptr;
+    // The use clauses of the configuration declaration's declarative part
+    // and of the block configurations around the binding (LRM 3.4.1,
+    // 3.4.2), outermost first: its actuals name what they make visible.
+    std::vector<VhdlParser::Use_clauseContext*> uses;
   };
   std::vector<Binding> bindings;
   std::vector<PackageInfo*> used;  // use <pkg>.all
@@ -13348,6 +13352,47 @@ class VhdlUhdmBuilder::Impl {
   }
 
   // alias a [: subtype] is name [signature];
+  // An alias of an enumeration type or of a physical type, or of a subtype
+  // of one, declares an implicit alias of each of its literals or units
+  // (LRM 6.6.3): `alias st is work.pkg.status;` makes `idle` visible where
+  // the alias is.
+  void aliasLiterals(const typespec* ts, VScope& sc) {
+    const VectorOfenum_const* lits = nullptr;
+    if (const enum_typespec* et = any_cast<const enum_typespec*>(ts))
+      lits = et->Enum_consts();
+    else if (const physical_typespec* pt =
+                 any_cast<const physical_typespec*>(ts))
+      lits = pt->Units();
+    if (lits == nullptr) return;
+    int64_t pos = 0;
+    for (enum_const* ec : *lits) {
+      Sym sy;
+      sy.kind = Sym::EnumLit;
+      sy.obj = ec;
+      sy.ts = const_cast<typespec*>(ts);
+      sy.hasValue = true;
+      sy.value = pos++;
+      if (const physical_typespec* pt = any_cast<const physical_typespec*>(ts);
+          pt != nullptr) {
+        // A unit's value is its position in the primary unit.
+        sy.ts = const_cast<physical_typespec*>(pt);
+        std::string_view v = ec->VpiValue();
+        const size_t colon = v.find(':');
+        if (colon == std::string_view::npos ||
+            !parseUnsigned(v.substr(colon + 1), sy.value))
+          continue;
+      }
+      const std::string ln(ec->VpiName());
+      const std::string key = ln.empty() || ln[0] == '\'' ? ln : lower(ln);
+      if (key.empty()) continue;
+      bool seen = false;
+      if (const std::vector<Sym>* own = sc.own(key))
+        for (const Sym& o : *own)
+          if (o.obj == ec) seen = true;
+      if (!seen) sc.add(key, sy);
+    }
+  }
+
   void buildAlias(VP::Alias_declarationContext* ad, VScope& sc, scope* target) {
     VP::Alias_designatorContext* des = ad->alias_designator();
     std::vector<VP::NameContext*> chain;
@@ -13630,6 +13675,7 @@ class VhdlUhdmBuilder::Impl {
       if (t.kind == Sym::Type) m_subtypeFamily[name] = family(id);
       const std::vector<Sym> copy = *syms;
       for (const Sym& sy : copy) sc.add(name, sy);
+      if (t.kind == Sym::Type) aliasLiterals(t.ts, sc);
       return;
     }
     typespec* ts = ad->subtype_indication()
@@ -18366,6 +18412,8 @@ class VhdlUhdmBuilder::Impl {
     bindScope.parent = &sc;
     bindScope.fullName = sc.fullName;
     if (binding && binding->context) applyContext(binding->context, bindScope);
+    if (binding)
+      for (VP::Use_clauseContext* u : binding->uses) applyUse(u, bindScope);
     std::vector<std::pair<std::string, VP::Association_elementContext*>>
         boundPort;
     // Entity generics the binding sets to an expression over the
@@ -21610,10 +21658,12 @@ class VhdlUhdmBuilder::Impl {
   // nested blocks and generates included: the bindings of one architecture.
   // False when an item is not read.
   bool configBindings(VP::Block_configurationContext* bc,
-                      std::vector<VScope::Binding>& out) {
+                      std::vector<VScope::Binding>& out,
+                      std::vector<VP::Use_clauseContext*> uses) {
+    for (VP::Use_clauseContext* u : bc->use_clause()) uses.push_back(u);
     for (VP::Configuration_itemContext* it : bc->configuration_item()) {
       if (VP::Block_configurationContext* nb = it->block_configuration()) {
-        if (!configBindings(nb, out)) return false;
+        if (!configBindings(nb, out, uses)) return false;
         continue;
       }
       VP::Component_configurationContext* cc = it->component_configuration();
@@ -21626,6 +21676,7 @@ class VhdlUhdmBuilder::Impl {
       VScope::Binding b;
       b.fromConfig = true;
       b.context = m_configContext;
+      b.uses = uses;
       b.file = m_file;
       b.fileId = m_fileId;
       b.bi = cc->binding_indication();
@@ -21646,13 +21697,23 @@ class VhdlUhdmBuilder::Impl {
         const std::string bound =
             ea ? architectureOf(ea->name(), ea->identifier()) : "";
         if (!bound.empty() && bound != sub.arch) return false;
-        if (!configBindings(nested, sub.bindings)) return false;
+        if (!configBindings(nested, sub.bindings, uses)) return false;
         m_nestedConfigs.push_back(std::move(sub));
         b.config = &m_nestedConfigs.back();
       }
       out.push_back(b);
     }
     return true;
+  }
+
+  // The use clauses of a configuration declaration's declarative part.
+  static std::vector<VP::Use_clauseContext*> configUses(
+      VP::Configuration_declarationContext* cd) {
+    std::vector<VP::Use_clauseContext*> uses;
+    for (VP::Configuration_declarative_itemContext* d :
+         cd->configuration_declarative_item())
+      if (VP::Use_clauseContext* u = d->use_clause()) uses.push_back(u);
+    return uses;
   }
 
   // configuration c of e is for a ... end for; end;  names an entity and
@@ -21670,7 +21731,7 @@ class VhdlUhdmBuilder::Impl {
     ci.arch = lower(bc->block_specification()->label()->getText());
     if (!cd->verification_unit_binding_indication().empty() ||
         bc->block_specification()->generate_specification() ||
-        !configBindings(bc, ci.bindings)) {
+        !configBindings(bc, ci.bindings, configUses(cd))) {
       unsupported(cd, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
       return;
     }

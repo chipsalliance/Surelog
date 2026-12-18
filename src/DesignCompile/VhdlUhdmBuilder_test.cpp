@@ -17956,4 +17956,107 @@ end architecture;
   EXPECT_EQ(constValue(any_cast<const expr*>(contRhs(top, "m"))), 3);
 }
 
+TEST(VhdlUhdmBuilder, AliasOfEnumerationTypeAliasesItsLiterals) {
+  // `alias st is work.pkg.status;` declares an implicit alias of each
+  // literal of the type, and an alias of a physical type one of each unit
+  // (LRM 6.6.3): `fail`, `busy` and `tock` are visible through the aliases
+  // alone.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package system_types is
+  type system_status is (idle, busy, fail);
+  subtype small_status is system_status range idle to busy;
+  type dur is range 0 to 1000 units tick; tock = 10 tick; end units;
+end package;
+package p2 is
+  alias status_type is work.system_types.system_status;
+  alias sm is work.system_types.small_status;
+  alias d is work.system_types.dur;
+end package;
+use work.p2.all;
+entity t is
+  port (y : out status_type; z : out sm; w : out integer);
+end entity;
+architecture rtl of t is
+begin
+  y <= fail;
+  z <= busy;
+  w <= tock / tick;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* t =
+      findNamed<module_inst>(d.get()->TopModules(), "work@t");
+  ASSERT_NE(t, nullptr);
+  for (auto [lhs, lit] : {std::pair{"y", "fail"}, std::pair{"z", "busy"}}) {
+    const ref_obj* r = any_cast<const ref_obj*>(contRhs(t, lhs));
+    ASSERT_NE(r, nullptr) << lhs;
+    const enum_const* ec = any_cast<const enum_const*>(r->Actual_group());
+    ASSERT_NE(ec, nullptr) << lhs;
+    EXPECT_EQ(ec->VpiName(), lit);
+  }
+  // tock / tick: two units, each a constant of its value.
+  const operation* op = any_cast<const operation*>(contRhs(t, "w"));
+  ASSERT_NE(op, nullptr);
+  ASSERT_NE(op->Operands(), nullptr);
+  ASSERT_EQ(op->Operands()->size(), 2u);
+  EXPECT_EQ(constValue(op->Operands()->at(0)), 10);
+  EXPECT_EQ(constValue(op->Operands()->at(1)), 1);
+}
+
+TEST(VhdlUhdmBuilder, ConfigurationGenericMapSeesBlockUseClause) {
+  // `for a  use work.pack_a.x;  for u : comp use ... generic map (g => x)`:
+  // the use clause of a block configuration, and one of the configuration
+  // declaration's declarative part, make names visible to the bindings
+  // inside it (LRM 3.4.1, 3.4.2); x was left unresolved.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package pack_a is
+  constant x : integer := 5;
+end package;
+package pack_b is
+  constant k : integer := 7;
+end package;
+entity sub is
+  generic (g, h : integer := 0);
+  port (o : out integer);
+end entity;
+architecture a of sub is
+begin
+  o <= g + h;
+end architecture;
+entity top is
+  port (o : out integer);
+end entity;
+architecture a of top is
+  component comp is
+    port (o : out integer);
+  end component;
+begin
+  u : comp port map (o => o);
+end architecture;
+configuration cfg of top is
+  use work.pack_b.k;
+  for a
+    use work.pack_a.x;
+    for u : comp
+      use entity work.sub(a) generic map (g => x, h => k);
+    end for;
+  end for;
+end configuration;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  const module_inst* top =
+      findNamed<module_inst>(d.get()->TopModules(), "work@top");
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Modules(), nullptr);
+  ASSERT_EQ(top->Modules()->size(), 1u);
+  const module_inst* u = top->Modules()->at(0);
+  ASSERT_NE(u->Param_assigns(), nullptr);
+  std::map<std::string, int64_t> v;
+  for (const param_assign* p : *u->Param_assigns())
+    if (p->Lhs()) v[std::string(p->Lhs()->VpiName())] = constValue(p->Rhs());
+  EXPECT_EQ(v["g"], 5);
+  EXPECT_EQ(v["h"], 7);
+}
+
 }  // namespace SURELOG
