@@ -441,6 +441,30 @@ static int translatePragma(std::string_view comment) {
   return 0;
 }
 
+std::set<std::string> VhdlParseFile::blankedIdentifiers(
+    const std::string& original, const std::string& filtered) {
+  std::set<std::string> out;
+  auto isId = [](char c) {
+    return std::isalnum(static_cast<unsigned char>(c)) || c == '_';
+  };
+  const size_t n = std::min(original.size(), filtered.size());
+  for (size_t i = 0; i < n;) {
+    if (original[i] == filtered[i] ||
+        !std::isalpha(static_cast<unsigned char>(original[i])) ||
+        (i > 0 && isId(original[i - 1]))) {
+      ++i;
+      continue;
+    }
+    size_t e = i;
+    while (e < n && isId(original[e])) ++e;
+    std::string id = original.substr(i, e - i);
+    for (char& c : id) c = static_cast<char>(std::tolower(c));
+    out.insert(std::move(id));
+    i = e;
+  }
+  return out;
+}
+
 std::string VhdlParseFile::applyTranslateOff(const std::string& text) {
   if (text.find("translate_o") == std::string::npos &&
       text.find("rtl_synthesis") == std::string::npos) {
@@ -539,7 +563,11 @@ bool VhdlParseFile::parse() {
                           sourceFile >= 0 ? &sourceLines : nullptr);
   std::string unfiltered;
   if (sourceFile >= 0) unfiltered = text;
-  if (m_filterTranslateOff) text = applyTranslateOff(text);
+  if (m_filterTranslateOff) {
+    std::string filtered = applyTranslateOff(text);
+    if (filtered != text) m_filteredNames = blankedIdentifiers(text, filtered);
+    text = std::move(filtered);
+  }
   std::string analyzed;
   if (sourceFile >= 0) analyzed = text;
   bool directiveError = false;

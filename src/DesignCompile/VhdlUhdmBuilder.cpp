@@ -44,11 +44,13 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <set>
 #include <string>
 #include <string_view>
 #include <system_error>
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -379,6 +381,9 @@ struct VConfig;
 struct VScope {
   VScope* parent = nullptr;
   std::string fullName;
+  // A use clause of this region names a unit that was not analyzed: the
+  // names it makes visible are not known here.
+  bool opaqueUse = false;
   std::unordered_map<std::string, std::vector<Sym>> syms;
   // A package body's own declarations (LRM 4.8): visible inside the package,
   // never through `use pkg.all` or `pkg.item`.  std_logic_1164's body
@@ -1497,6 +1502,11 @@ class VhdlUhdmBuilder::Impl {
   static constexpr int kMaxInstDepth = 256;
   int m_instDepth = 0;
   std::set<std::string> m_incompleteTypes;
+  // The files analyzed, and the names they declare that are no declaration
+  // of a region (labels, design units) or that synthesis filtering removed:
+  // built on first use, by declaredOutOfScope.
+  const std::vector<VhdlParseFile*>* m_files = nullptr;
+  std::optional<std::unordered_set<std::string>> m_outOfScopeNames;
   std::map<std::string, std::vector<access_typespec*>> m_pendingAccess;
 
   // ---------------------------------------------------------------- helpers
@@ -2045,6 +2055,85 @@ class VhdlUhdmBuilder::Impl {
         "unresolved_float64",  "u_float64",  "float64",
         "unresolved_float128", "u_float128", "float128"};
     return kNames.count(n) != 0;
+  }
+
+  // Whether a use clause visible from `sc` names a unit that was not
+  // analyzed: a name may then be declared there.
+  static bool opaqueUses(const VScope& sc) {
+    for (const VScope* p = &sc; p != nullptr; p = p->parent)
+      if (p->opaqueUse) return true;
+    return false;
+  }
+
+  // Whether `id` is declared, though by nothing a scope holds: a label, a
+  // design unit or a library -- a name an expression may not use, which is
+  // not reported as undeclared -- an incomplete type, or a name in text that
+  // synthesis filtering (translate_off) removed.
+  bool declaredOutOfScope(const std::string& id) {
+    if (m_incompleteTypes.count(id) != 0 || isLibrary(id)) return true;
+    if (!m_outOfScopeNames) {
+      m_outOfScopeNames.emplace();
+      std::unordered_set<std::string>& names = *m_outOfScopeNames;
+      std::function<void(antlr4::tree::ParseTree*)> walk =
+          [&](antlr4::tree::ParseTree* t) {
+            if (auto* l = dynamic_cast<VP::LabelContext*>(t)) {
+              names.insert(idOf(l->identifier()));
+              return;
+            }
+            VP::IdentifierContext* unit = nullptr;
+            if (auto* e = dynamic_cast<VP::Entity_declarationContext*>(t))
+              unit = e->identifier(0);
+            else if (auto* a = dynamic_cast<VP::Architecture_bodyContext*>(t))
+              unit = a->identifier(0);
+            else if (auto* p = dynamic_cast<VP::Package_declarationContext*>(t))
+              unit = p->identifier(0);
+            else if (auto* c =
+                         dynamic_cast<VP::Configuration_declarationContext*>(t))
+              unit = c->identifier(0);
+            else if (auto* x = dynamic_cast<VP::Context_declarationContext*>(t))
+              unit = x->identifier(0);
+            if (unit) names.insert(idOf(unit));
+            for (antlr4::tree::ParseTree* c : t->children) walk(c);
+          };
+      if (m_files)
+        for (VhdlParseFile* f : *m_files) {
+          if (f->getTree()) walk(f->getTree());
+          names.insert(f->getFilteredNames().begin(),
+                       f->getFilteredNames().end());
+        }
+    }
+    return m_outOfScopeNames->count(id) != 0;
+  }
+
+  // A name of the predefined environment that is no declaration of a
+  // scope here (std.standard's NOW and the names of CHARACTER's
+  // non-graphic values, std.textio's INPUT and OUTPUT).
+  bool predefinedName(const std::string& id) {
+    if (builtinType(id) != nullptr) return true;
+    // TIME's units, and the literals of the predefined enumeration types
+    // of std.standard and std.env (some built only when named).
+    static const std::set<std::string> kNames = [] {
+      constexpr std::string_view kList =
+          "fs ps ns us ms sec min hr note warning error failure read_mode "
+          "write_mode append_mode read_write_mode open_ok status_error "
+          "name_error mode_error state_open state_closed file_origin_begin "
+          "file_origin_current file_origin_end left right ascending "
+          "descending now input output nul soh stx etx eot enq ack bel bs "
+          "ht lf vt ff cr so si dle dc1 dc2 dc3 dc4 nak syn etb can em sub "
+          "esc fsp gsp rsp usp del";
+      std::set<std::string> out;
+      for (size_t i = 0; i < kList.size();) {
+        size_t e = kList.find(' ', i);
+        if (e == std::string_view::npos) e = kList.size();
+        out.emplace(kList.substr(i, e - i));
+        i = e + 1;
+      }
+      return out;
+    }();
+    if (kNames.count(id)) return true;
+    int64_t v = 0;
+    return id.size() == 4 && id[0] == 'c' && parseUnsigned(id.substr(1), v) &&
+           v >= 128 && v <= 159;
   }
 
   // A literal of a predefined enumeration type other than boolean, whose
@@ -10922,6 +11011,13 @@ class VhdlUhdmBuilder::Impl {
         // An IEEE subprogram without arguments, or an undeclared name.
         // Declared in a library unit that was not analyzed (an IEEE
         // package): left unbound, like an unresolved SystemVerilog name.
+        // A simple name that no region makes visible, where every use
+        // clause names a unit analyzed here, is declared nowhere (LRM 12.3):
+        // reported.
+        if (chain.size() == 1 && !opaqueUses(sc) && !predefinedName(id) &&
+            !declaredOutOfScope(id))
+          report(lit, ErrorDefinition::ELAB_UNDECLARED_NAME, id,
+                 StrCat(id, "@", lit->getStart()->getCharPositionInLine()));
         return refTo(id, nullptr, n, sc);
       }
     }
@@ -12822,6 +12918,7 @@ class VhdlUhdmBuilder::Impl {
         pkg = findPackage("", parts[k]);
       if (pkg == nullptr) {
         reportUnknownUse(sn, parts, sc);
+        sc.opaqueUse = true;
         continue;
       }
       ensurePackage(*pkg);
@@ -14774,7 +14871,10 @@ class VhdlUhdmBuilder::Impl {
       VP::Context_referenceContext* cr = ci->context_reference();
       if (cr == nullptr) continue;
       for (VP::Selected_nameContext* sn : cr->selected_name()) {
-        if (sn->suffix().size() != 1) continue;
+        if (sn->suffix().size() != 1) {
+          sc.opaqueUse = true;
+          continue;
+        }
         std::string library = idOf(sn->identifier());
         const std::string name = idOf(sn->suffix(0));
         if (library == "work" && !m_unitLibrary.empty())
@@ -14803,11 +14903,18 @@ class VhdlUhdmBuilder::Impl {
                   : std::vector<std::string>{"numeric_bit"};
           for (const std::string& pn : pkgs) {
             PackageInfo* pkg = findPackage("ieee", pn);
-            if (pkg == nullptr) continue;
+            if (pkg == nullptr) {
+              sc.opaqueUse = true;
+              continue;
+            }
             ensurePackage(*pkg);
             if (std::find(sc.used.begin(), sc.used.end(), pkg) == sc.used.end())
               sc.used.push_back(pkg);
           }
+        } else {
+          // A context that was not analyzed: what it makes visible is not
+          // known.
+          sc.opaqueUse = true;
         }
       }
     }
@@ -22322,6 +22429,7 @@ class VhdlUhdmBuilder::Impl {
   std::string build(design* d, const std::vector<VhdlParseFile*>& files,
                     const std::vector<std::string>& requestedTops) {
     m_design = d;
+    m_files = &files;
     struct PendingArch {
       std::string entity;
       std::string library;  // an architecture is of its library's entity

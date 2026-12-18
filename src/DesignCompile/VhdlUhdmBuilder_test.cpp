@@ -18059,4 +18059,84 @@ end configuration;
   EXPECT_EQ(v["h"], 7);
 }
 
+TEST(VhdlUhdmBuilder, UndeclaredNameIsReported) {
+  // A simple name that no region makes visible is declared nowhere (LRM
+  // 12.3): reported, once (#4633).  Not where a use clause names a unit
+  // that was not analyzed, which may declare it; nor the predefined names
+  // of std.standard (NOW, CHARACTER's non-graphic names); nor a name that
+  // is declared but by no region a name is looked up in: a label, a design
+  // unit, a library (an error of another kind) or an incomplete type.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity und is
+  port (a : in bit; y, z : out bit; c : out character; t : out time;
+        i : out integer);
+end entity;
+architecture rtl of und is
+  constant k : bit := '1';
+  type incomplete;
+begin
+  y <= a and nosuch and k;
+  c <= nul;
+  t <= now;
+  lbl : z <= a;
+  process
+    variable v : integer;
+  begin
+    v := lbl;
+    v := und;
+    v := work;
+    wait;
+  end process;
+end architecture;
+)",
+                                             R"(
+library nolib;
+use nolib.nopkg.all;
+entity opq is
+  port (a : in bit; y : out bit);
+end entity;
+architecture rtl of opq is
+begin
+  y <= a and from_nopkg;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.reports(ErrorDefinition::ELAB_UNDECLARED_NAME),
+            std::vector<std::string>{"nosuch"});
+}
+
+TEST(VhdlUhdmBuilder, UndeclaredNameInTranslateOffIsNotReported) {
+  // Under -synth, a declaration between translate_off and translate_on is
+  // not analyzed (osvvm's AlertLogPkg): a reference to it from text that
+  // is analyzed is not reported as undeclared.
+  VhdlDesign::Options options;
+  options.args.push_back("-synth");
+  VhdlDesign d({{"t.vhd", R"(
+package pk is
+  -- synthesis translate_off
+  impure function sim_only return time;
+  -- synthesis translate_on
+  constant kept : integer := 1;
+end package;
+use work.pk.all;
+entity t is
+  port (y : out integer);
+end entity;
+architecture rtl of t is
+begin
+  process
+    variable d : time;
+  begin
+    d := sim_only;
+    wait;
+  end process;
+  y <= kept + gone;
+end architecture;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.reports(ErrorDefinition::ELAB_UNDECLARED_NAME),
+            std::vector<std::string>{"gone"});
+}
+
 }  // namespace SURELOG

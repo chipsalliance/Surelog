@@ -23,6 +23,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <memory>
+#include <set>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -106,6 +107,22 @@ TEST(VhdlParseFile, ToolDirectives) {
                 .find('x'),
             std::string::npos);
   EXPECT_EQ(VhdlParseFile::applyToolDirectives("no directive"), "no directive");
+}
+
+TEST(VhdlParseFile, BlankedIdentifiers) {
+  // The identifiers a translate_off region removed, lowercase: only whole
+  // identifiers that were blanked, not the text kept around them.
+  const std::string src =
+      "constant keep1 : integer := 1;\n"
+      "-- pragma translate_off\n"
+      "impure function Sim_Only return time; -- x2\n"
+      "-- pragma translate_on\n"
+      "constant keep2 : integer := 2;\n";
+  const std::string out = VhdlParseFile::applyTranslateOff(src);
+  const std::set<std::string> ids = VhdlParseFile::blankedIdentifiers(src, out);
+  EXPECT_EQ(ids, (std::set<std::string>{"function", "impure", "return",
+                                        "sim_only", "time", "x2"}));
+  EXPECT_TRUE(VhdlParseFile::blankedIdentifiers(src, src).empty());
 }
 
 TEST(VhdlParseFile, TranslateOff) {
