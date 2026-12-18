@@ -7,8 +7,6 @@
 -- a conditional variable assignment ending in `else unaffected`.  The
 -- tested value comes from an `in` port, and each check_<n> port is TRUE
 -- for every input.
--- EXPECTED TO FAIL: check_3 is not proven on read_uhdm's netlist: the
--- procedure's second conditional return is not taken (uhdm2rtlil #2220).
 entity condexpr is
   port ( x : in integer range -10 to 10 := 0;
          y_o : out integer;

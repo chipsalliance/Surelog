@@ -5,9 +5,6 @@
 -- writes the out elements of both records.  The constants written by the
 -- upstream update2 come from `in` ports, and each upstream assertion is a
 -- check_<n> port, TRUE for every input.
--- EXPECTED TO FAIL: check_1 is not proven on read_uhdm's netlist: the
--- record aggregates (a, b + 5) are not extended to the field width (a
--- read_uhdm defect, not Surelog's).
 package pack is
     type rec_t is record
         x, y : natural;

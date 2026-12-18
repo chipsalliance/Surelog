@@ -40,6 +40,11 @@ covers one cross-language construct:
 | `vhdl_top_sv_component_config` | VHDL | one VHDL component bound to two SV modules by configuration specifications (`for u_add : arith use entity work.sv_add generic map (...) port map (...)`, `for others`) that rename ports and map generics |
 | `vhdl_top_sv_real_param` | VHDL | SV `real` parameters set from VHDL real generics (a literal, a real expression, the default) |
 | `sv_top_vhdl_function_width` | SV | a VHDL entity's port sized by a VHDL package function of its generic (`log2ceil(N)`), at three generics, wired to SV `$clog2` widths |
+| `sv_top_vhdl_expr_actuals` | SV | expressions at a VHDL entity's ports: a concatenation, a replication, part-selects, an xor, a reduction and a sized literal on the inputs; a part-select and a concatenation of part-selects as the output nets |
+| `vhdl_top_sv_expr_actuals` | VHDL | expressions and pieces at an SV module's ports: an xor, a concatenation, a named-choice aggregate, a bit and a literal as actuals; an output associated in slices, into a slice, and open |
+| `sv_top_vhdl_integer_range_ports` | SV | SV `int` signals at a VHDL entity's narrow integer-range ports (`integer range -8 to 7`, `natural range 0 to 15`, signed-range outputs) and an int parameter at an integer-range generic |
+| `sv_top_vhdl_interface_refs` | SV | a VHDL-2019 entity whose interface lists refer to their own earlier declarations (`W2 := 2 * W`, `K : W'subtype`, `b : std_logic_vector(a'range)`, `c : a'subtype`), defaulted and overridden from SV |
+| `sv_top_vhdl_generic_function` | SV | a VHDL entity with a generic function defaulted to a package function (`function f (...) return ... is rev`), left at its default from SV, beside a value generic set and defaulted |
 
 nvc cannot simulate SystemVerilog. The oracle of each test is therefore
 `golden.vhd`: the SystemVerilog side written in VHDL around the same VHDL
@@ -49,11 +54,13 @@ files after it into `<lib>`). nvc (`--std=2019`) runs
 `scripts/check_vhdl_cob_hand.py`. `golden.vhd` is not on the test's
 command line.
 
-Four tests are EXPECTED TO FAIL (see their headers):
+Six tests are EXPECTED TO FAIL (see their headers):
 
 | test | reason |
 |---|---|
-| `sv_top_vhdl_generics` | uhdm2rtlil's `read_uhdm`: `S'length` of a string generic is not evaluated |
 | `sv_top_vhdl_scalar_types` | read_uhdm: the ascending array of records crosses the port in opposite element order |
 | `vhdl_top_sv_array_port` | read_uhdm: the SV port of `typedef byte_t word_arr [0:3]` is one element wide |
 | `sv_top_vhdl_port_defaults` | read_uhdm: an unassociated VHDL `in` port does not take its default value (uhdm2rtlil #2214) |
+| `vhdl_top_sv_expr_actuals` | read_uhdm: a named-choice aggregate port actual is sized by its choices, not by the formal (uhdm2rtlil #2268) |
+| `sv_top_vhdl_integer_range_ports` | read_uhdm: sums and differences of narrow integer-range ports are taken at the ports' width and signedness (uhdm2rtlil #2265) |
+| `sv_top_vhdl_interface_refs` | Surelog binds resize of a positive size to the SIGNED resize when a generic is declared `W'subtype` (Surelog #4703) |
