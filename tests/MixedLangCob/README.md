@@ -54,7 +54,7 @@ files after it into `<lib>`). nvc (`--std=2019`) runs
 `scripts/check_vhdl_cob_hand.py`. `golden.vhd` is not on the test's
 command line.
 
-Six tests are EXPECTED TO FAIL (see their headers):
+Five tests are EXPECTED TO FAIL (see their headers):
 
 | test | reason |
 |---|---|
@@ -63,4 +63,3 @@ Six tests are EXPECTED TO FAIL (see their headers):
 | `sv_top_vhdl_port_defaults` | read_uhdm: an unassociated VHDL `in` port does not take its default value (uhdm2rtlil #2214) |
 | `vhdl_top_sv_expr_actuals` | read_uhdm: a named-choice aggregate port actual is sized by its choices, not by the formal (uhdm2rtlil #2268) |
 | `sv_top_vhdl_integer_range_ports` | read_uhdm: sums and differences of narrow integer-range ports are taken at the ports' width and signedness (uhdm2rtlil #2265) |
-| `sv_top_vhdl_interface_refs` | Surelog binds resize of a positive size to the SIGNED resize when a generic is declared `W'subtype` (Surelog #4703) |

@@ -9,9 +9,6 @@
 -- instantiated twice with explicit actuals: for bit_vector against
 -- integer, and for integer against integer with a tolerance.  The values
 -- come from `in` ports, and each check_<n> port is TRUE for every input.
--- EXPECTED TO FAIL: check_3 is not proven on read_uhdm's netlist: in the
--- second instance of the generic package, sb_int, Surelog leaves the calls
--- of the generic functions unbound (Surelog #4703).
 package ScoreboardGenericPkg is
   generic (
     type ExpectedType ;

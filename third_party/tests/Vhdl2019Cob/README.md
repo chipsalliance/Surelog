@@ -71,4 +71,3 @@ gate. Its checks are not proven on a synthesis reader's netlist
 | `nvc/lcs2016_45a` | read_uhdm: writes to an array mode-view port's elements are not rebased on its index range (uhdm2rtlil #2184) |
 | `nvc/cond2`, `nvc/issue760` | read_uhdm: attributes of an unconstrained formal -- a loop over its range that returns, a slice or aggregate actual (uhdm2rtlil #2196) |
 | `nvc/initial` | read_uhdm aborts on an array signal with an initial value whose elements are all driven from one port (uhdm2rtlil #2267) |
-| `nvc/issue708` | Surelog leaves the generic function calls of a generic package's second instance unbound (Surelog #4703) |
