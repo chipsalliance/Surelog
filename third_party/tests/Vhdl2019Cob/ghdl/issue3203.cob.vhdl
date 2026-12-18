@@ -8,9 +8,6 @@
 -- back.  The record's data element is constrained here (upstream:
 -- std_logic_vector).  The values come from `in` ports, and each check_<n>
 -- port is TRUE for every input.
--- EXPECTED TO FAIL: check_1 and check_3 are not proven on read_uhdm's
--- netlist: the unconstrained array view port measures one element
--- (uhdm2rtlil #2212).
 library ieee;
 use ieee.std_logic_1164.all;
 

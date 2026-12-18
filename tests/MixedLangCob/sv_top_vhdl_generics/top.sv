@@ -4,9 +4,6 @@
 // Each check_<n> output is 1 for every input value.
 // Oracle: golden.vhd, the same top in VHDL, run under nvc (--std=2019)
 // with every check TRUE and proven by yosys on GHDL's synthesis of it.
-// EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist,
-// because of a read_uhdm defect (S'length and S(S'left) of a string generic are not
-// evaluated).
 module sv_top_vhdl_generics (
   input  logic [7:0] x,
   output logic [7:0] y1, y2,

@@ -6,9 +6,6 @@
 -- initialised from a constant of the fully constrained type.  The array is
 -- an `in` port, and each upstream assertion is a check_<n> port, TRUE for
 -- every input.
--- EXPECTED TO FAIL: check_1 to check_3 are not proven on read_uhdm's
--- netlist: 'length of an unconstrained formal is not evaluated
--- (uhdm2rtlil #2196).
 library ieee;
 use ieee.std_logic_1164.all;
 

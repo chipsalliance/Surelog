@@ -5,9 +5,6 @@
 -- upstream process applied them one per nanosecond to constants; here
 -- every form is evaluated on `in` ports, and check_<n> ports compare
 -- each with its bitwise definition: TRUE for every input.
--- EXPECTED TO FAIL: check_1 is not proven on read_uhdm's netlist: the
--- scalar of `b and d` is zero-extended instead of applied to every
--- element (a read_uhdm defect, not Surelog's).
 library ieee;
 use ieee.std_logic_1164.all;
 

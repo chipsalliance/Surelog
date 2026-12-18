@@ -7,9 +7,6 @@
 -- `input(1 to 2) =>`).  The entity, empty upstream, is a priority
 -- multiplexer here; the selector and the data come from `in` ports, and
 -- each check_<n> port is TRUE for every input.
--- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist: the
--- array port associated in pieces reads its actual reversed (uhdm2rtlil
--- #2221).
 entity Foo is
     generic (
         type DATA_TYPE;

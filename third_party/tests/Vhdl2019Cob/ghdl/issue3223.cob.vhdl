@@ -10,9 +10,6 @@
 -- element, the record's data element is constrained (8 bits;
 -- unconstrained upstream) so that this case does not repeat issue3173's,
 -- and check_<n> ports are TRUE for every input value.
--- EXPECTED TO FAIL: check_1 and check_3 are not proven on read_uhdm's
--- netlist: the unconstrained array view port measures one element in the
--- sub-entity (uhdm2rtlil #2212).
 library ieee;
 use ieee.std_logic_1164.all;
 

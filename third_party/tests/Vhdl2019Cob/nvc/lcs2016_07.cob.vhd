@@ -6,10 +6,6 @@
 -- every entry.  The upstream case only checked visibility; here the
 -- values come from `in` ports, and each check_<n> port is TRUE for every
 -- input.
--- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist: the
--- block's v is read and written as the process's v (uhdm2rtlil #2216),
--- and the block variable does not restart at its initial value
--- (uhdm2rtlil #2217).
 entity lcs2016_07 is
   port ( a : in integer range -100 to 100 := 0;
          b : in bit := '0';

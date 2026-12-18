@@ -6,9 +6,6 @@
 -- and ports of t'element.  Instantiated with integer_vector and with
 -- bit_vector; the data comes from `in` ports, and each check_<n> port is
 -- TRUE for every input.
--- EXPECTED TO FAIL: check_1 and check_2 are not proven on read_uhdm's
--- netlist: the integer_vector top-level port reads reversed in the
--- sub-entity (uhdm2rtlil #2221).
 entity sub is
     generic (type t is array (natural range <>) of type is private);
     port ( d : in t(0 to 3);

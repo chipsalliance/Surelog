@@ -2,7 +2,8 @@
 
 Hand-written self-checking variants of the VHDL-2019 cases of
 [NvcRegress](../NvcRegress) (`nvc/`, from nvc's regression tests and, for the VHDL-2019 cases of its
-unit tests -- test/sem, test/parse, test/elab, test/simp, test/bounds --
+unit tests -- test/sem, test/parse, test/elab, test/simp, test/bounds,
+test/lower --
 from those, GPL-3.0;
 see `nvc/COPYING`) and of [GhdlGna](../GhdlGna) / [GhdlSynth](../GhdlSynth)
 (`ghdl/`, from the GHDL testsuite, GPL-2.0; see `ghdl/COPYING.md`).
@@ -38,7 +39,6 @@ gate. Its checks are not proven on a synthesis reader's netlist
 | `nvc/issue856` | read_uhdm: `p(i).f(j).x` through an array-view block port |
 | `nvc/func22` | read_uhdm: a function returning a local `integer_vector` reads as zeros (uhdm2rtlil #2205) |
 | `nvc/func23` | read_uhdm: bit writes to a field of a function-local record (uhdm2rtlil #2207) |
-| `nvc/issue932` | read_uhdm: `'length` of an unconstrained formal (uhdm2rtlil #2196) |
 | `nvc/issue1388` | read_uhdm: a function-local ascending vector written through a stepped index |
 | `nvc/gentype7` | read_uhdm: `bit_vector(s)` keeps one bit; a block's generic-package array signal |
 | `nvc/conv9` | read_uhdm: a record conversion copies elements by position, not by name |
@@ -48,9 +48,8 @@ gate. Its checks are not proven on a synthesis reader's netlist
 | `nvc/range4` | read_uhdm: a field of an element of a record-array function formal (uhdm2rtlil #2228) |
 | `nvc/issue1274` | read_uhdm: a function building a local nested array (uhdm2rtlil #2205); a signal initialised from a slice of a constant (uhdm2rtlil #2193) |
 | `nvc/issue1393` | read_uhdm: an empty record's signals become 1-bit wires |
-| `nvc/cond5`, `nvc/view6`, `nvc/issue1460` | read_uhdm: aggregate elements from a narrow integer-range value are not extended to the element width |
+| `nvc/cond5`, `nvc/issue1460` | read_uhdm: aggregate elements from a narrow integer-range value are not extended to the element width |
 | `nvc/attr18` | read_uhdm: `'image` of a non-static value; `x'leftof(n)` of a narrow integer-range port loses its sign |
-| `nvc/cover16` | read_uhdm: the scalar of `b and d` (std_logic and std_logic_vector) is zero-extended |
 | `nvc/integer2` | read_uhdm: `'length` of an unconstrained formal; an element at an index near `integer'left` |
 | `nvc/seqblock2` | read_uhdm: a sequential block's constant from the loop parameter is not folded per iteration |
 | `ghdl/issue3206` | read_uhdm: an unconstrained record element of a port |
@@ -64,13 +63,12 @@ gate. Its checks are not proven on a synthesis reader's netlist
 | `nvc/value4` | read_uhdm: a string literal of an array of a character enumeration is read as ASCII (uhdm2rtlil #2215) |
 | `nvc/arith6` | read_uhdm: a variable's implicit initial value (`integer'left`) is not applied (uhdm2rtlil #2170) |
 | `ghdl/issue3033` | read_uhdm: a loop over `'range` of an unconstrained formal does not run (uhdm2rtlil #2213), `'image` (uhdm2rtlil #2190) |
-| `ghdl/issue3223` | read_uhdm: an unconstrained array view port measures one element (uhdm2rtlil #2212) |
 | `ghdl/issue3271` | read_uhdm: a `'Z'` driven onto a std_logic port is connected as a constant (uhdm2rtlil #2211) |
-| `ghdl/issue3464` | read_uhdm: a case over a bit select of a procedure parameter (uhdm2rtlil #2225) |
-| `nvc/condexpr` | read_uhdm: a procedure's second conditional return is not taken (uhdm2rtlil #2220) |
 | `nvc/gtype1` | read_uhdm: function-local arrays sized and initialised from the function's parameters (uhdm2rtlil #2226) |
-| `nvc/issue1017`, `nvc/issue1201` | read_uhdm: an ascending array port reads its actual reversed (a top-level port, an association in pieces; uhdm2rtlil #2221) |
-| `nvc/lcs2016_07` | read_uhdm: a sequential-block variable that hides a process variable (uhdm2rtlil #2216), and its initial value on each entry (uhdm2rtlil #2217) |
 | `nvc/lcs2016_19` | read_uhdm: a bit_vector signal's initial value (uhdm2rtlil #2218); an integer_vector element compared with a narrow port (uhdm2rtlil #2219); #2191 |
 | `nvc/lcs2016_72b` | read_uhdm: a function returning a local integer_vector (uhdm2rtlil #2205); `'length` of an unconstrained formal (uhdm2rtlil #2196) |
-| `ghdl/issue3203` | read_uhdm: an unconstrained array view port measures one element (uhdm2rtlil #2212) |
+| `nvc/lcs2016_59` | read_uhdm: minimum / maximum of characters compare signed (uhdm2rtlil #2266); abs of a narrow integer-range value (uhdm2rtlil #2265) |
+| `nvc/lcs2016_45a` | read_uhdm: writes to an array mode-view port's elements are not rebased on its index range (uhdm2rtlil #2184) |
+| `nvc/cond2`, `nvc/issue760` | read_uhdm: attributes of an unconstrained formal -- a loop over its range that returns, a slice or aggregate actual (uhdm2rtlil #2196) |
+| `nvc/initial` | read_uhdm aborts on an array signal with an initial value whose elements are all driven from one port (uhdm2rtlil #2267) |
+| `nvc/issue708` | Surelog leaves the generic function calls of a generic package's second instance unbound (Surelog #4703) |
