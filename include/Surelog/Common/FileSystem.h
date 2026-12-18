@@ -167,8 +167,9 @@ class FileSystem {
   virtual bool close(std::ostream &strm) = 0;
 
   // Read/Write content i.e. blob of text as string from file represented by
-  // input PathId. onlyIfModified defaults to true if using the overloaded
-  // variation.
+  // input PathId, in binary mode on every platform: the bytes are exactly
+  // the file's, '\r' included. onlyIfModified defaults to true if using the
+  // overloaded variation.
   virtual bool readContent(PathId fileId, std::string &content);
   virtual bool writeContent(PathId fileId, std::string_view content,
                             bool onlyIfModified);

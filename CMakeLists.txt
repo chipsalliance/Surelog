@@ -880,22 +880,33 @@ if (SURELOG_BUILD_TESTS)
     src/Utils/NumUtils_test.cpp
   )
 
-  # The source-view tests round-trip every design through uhdm-source-emit.
+  # The source-view tests round-trip every design through uhdm-source-emit:
+  # the one built with the vendored UHDM, or the one a host UHDM installed.
+  if(TARGET uhdm-source-emit)
+    set(SURELOG_UHDM_SOURCE_EMIT_EXE "$<TARGET_FILE:uhdm-source-emit>")
+    set(SURELOG_UHDM_SOURCE_EMIT_TARGET uhdm-source-emit)
+  else()
+    find_program(SURELOG_UHDM_SOURCE_EMIT_EXE uhdm-source-emit REQUIRED)
+    set(SURELOG_UHDM_SOURCE_EMIT_TARGET)
+  endif()
   foreach(test_bin SourceTransform_test SourceViewBytes_test SourceViewEdit_test
           SourceViewLinks_test SourceViewNodes_test SourceViewPp_test)
-    add_dependencies(${test_bin} uhdm-source-emit)
+    if(SURELOG_UHDM_SOURCE_EMIT_TARGET)
+      add_dependencies(${test_bin} ${SURELOG_UHDM_SOURCE_EMIT_TARGET})
+    endif()
     target_compile_definitions(${test_bin} PRIVATE
-      SURELOG_UHDM_SOURCE_EMIT="$<TARGET_FILE:uhdm-source-emit>")
+      SURELOG_UHDM_SOURCE_EMIT="${SURELOG_UHDM_SOURCE_EMIT_EXE}")
   endforeach()
   # The flow tests run the surelog executable (-lowmem and -mp start it
   # again) against the precompiled packages, and list the views with
   # uhdm-source-emit.
-  add_dependencies(SourceInfoFlows_test surelog-bin uhdm-source-emit
+  add_dependencies(SourceInfoFlows_test surelog-bin
+                   ${SURELOG_UHDM_SOURCE_EMIT_TARGET}
                    PrecompileIEEE PrecompileUVM)
   target_compile_definitions(SourceInfoFlows_test PRIVATE
     SURELOG_BINARY="$<TARGET_FILE:surelog-bin>"
     SURELOG_SOURCE_DIR="${PROJECT_SOURCE_DIR}"
-    SURELOG_UHDM_SOURCE_EMIT="$<TARGET_FILE:uhdm-source-emit>")
+    SURELOG_UHDM_SOURCE_EMIT="${SURELOG_UHDM_SOURCE_EMIT_EXE}")
   # surelog-mcp: scripted MCP sessions on SV, VHDL and mixed fixtures.  The
   # server is built by `all`; the IEEE library is precompiled with it.
   if (TARGET surelog-mcp)
