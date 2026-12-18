@@ -21,12 +21,16 @@
 #include <uhdm/uhdm_vpi_user.h>
 #include <uhdm/vpi_uhdm.h>
 #include <unistd.h>
+#if defined(__CYGWIN__) || defined(__MSYS__)
+#include <sys/cygwin.h>
+#endif
 
 #include <algorithm>
 #include <cctype>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <fstream>
 #include <functional>
 #include <iostream>
@@ -49,6 +53,31 @@ namespace fs = std::filesystem;
 using namespace UHDM;  // NOLINT
 
 namespace {
+
+// A path the client sent, as this runtime names it. A Cygwin/MSYS2 build
+// runs under a POSIX layer, but its clients are Windows programs that send
+// Windows paths (D:\work\rtl): convert those to the POSIX form
+// (/d/work/rtl) the runtime can open. Elsewhere the path is used as given.
+fs::path clientPath(const std::string& path) {
+#if defined(__CYGWIN__) || defined(__MSYS__)
+  const bool drive = path.size() >= 2 &&
+                     std::isalpha(static_cast<unsigned char>(path[0])) &&
+                     path[1] == ':';
+  if (drive || path.find('\\') != std::string::npos) {
+    const cygwin_conv_path_t how = CCP_WIN_A_TO_POSIX | CCP_RELATIVE;
+    const ssize_t size = cygwin_conv_path(how, path.c_str(), nullptr, 0);
+    if (size > 0) {
+      std::string posix(static_cast<size_t>(size), '\0');
+      if (cygwin_conv_path(how, path.c_str(), posix.data(), posix.size()) ==
+          0) {
+        posix.resize(std::strlen(posix.c_str()));
+        return fs::path(posix);
+      }
+    }
+  }
+#endif
+  return fs::path(path);
+}
 
 // The file system Surelog reads through: the disk, except for the files the
 // client edited in memory, which are read from the overlay.
@@ -584,7 +613,7 @@ std::string DesignSession::clip(std::string_view text, size_t max) const {
 
 const source_file* DesignSession::fileByName(std::string_view name) const {
   const Revision& r = rev();
-  fs::path p(name);
+  fs::path p = clientPath(std::string(name));
   if (p.is_relative()) p = m_cwd / p;
   auto it = r.files.find(p.lexically_normal().string());
   if (it != r.files.end()) return it->second;
@@ -783,12 +812,14 @@ json DesignSession::loadDesign(const json& args) {
   }
   if (args.contains("file_list"))
     for (const std::string& f :
-         {std::string("-f"), args["file_list"].get<std::string>()})
+         {std::string("-f"),
+          clientPath(args["file_list"].get<std::string>()).string()})
       argv.push_back(f);
   if (argv.empty())
     throw ToolError{"give 'args' (a Surelog command line) or 'file_list'"};
-  fs::path cwd = args.contains("cwd") ? fs::path(args["cwd"].get<std::string>())
-                                      : fs::current_path();
+  fs::path cwd = args.contains("cwd")
+                     ? clientPath(args["cwd"].get<std::string>())
+                     : fs::current_path();
   std::error_code ec;
   cwd = fs::canonical(cwd, ec);
   if (ec) throw ToolError{"cwd: " + ec.message()};
