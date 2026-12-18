@@ -1,4 +1,4 @@
-[INF:CM0023] Creating log file "/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/surelog.log".
+[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/surelog.log".
 [INF:CP0300] Compilation...
 [INF:CP0302] Compile class "work@mailbox".
 [INF:CP0302] Compile class "work@process".
@@ -113,18 +113,13 @@ task_call                                              2
 time_typespec                                          1
 typespec_member                                        4
 === UHDM Object Stats End ===
-[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlReflectFold/dut.vhd:135:14: Non-synthesizable construct "file or access object stm".
-[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlReflectFold/dut.vhd:136:14: Non-synthesizable construct "file or access object stm2".
-[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlReflectFold/dut.vhd:137:14: Non-synthesizable construct "file or access object vm".
-[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlReflectFold/dut.vhd:138:14: Non-synthesizable construct "file or access object astm".
-[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlReflectFold/dut.vhd:146:5: Non-synthesizable construct "stm".
-[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlReflectFold/dut.vhd:149:5: Non-synthesizable construct "stm2".
-[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlReflectFold/dut.vhd:153:5: Non-synthesizable construct "vm".
-[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlReflectFold/dut.vhd:154:5: Non-synthesizable construct "vm".
-[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlReflectFold/dut.vhd:159:5: Non-synthesizable construct "astm".
-[INF:UH0708] Writing UHDM DB: /home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/surelog.uhdm ...
-[INF:UH0709] Writing UHDM Html Coverage: /home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/checker/surelog.chk.html ...
-[INF:UH0710] Loading UHDM DB: /home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/surelog.uhdm ...
+[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlReflectFold/dut.vhd:135:14: Non-synthesizable construct "file or access object stm, kept: it drives signal u_1".
+[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlReflectFold/dut.vhd:136:14: Non-synthesizable construct "file or access object stm2, kept: it drives variable b".
+[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlReflectFold/dut.vhd:137:14: Non-synthesizable construct "file or access object vm, kept: it drives signal u_3".
+[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlReflectFold/dut.vhd:138:14: Non-synthesizable construct "file or access object astm, kept: it drives signal u_4".
+[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/surelog.uhdm ...
 [INF:UH0711] Decompiling UHDM...
 ====== UHDM =======
 design: (reflect_fold)
@@ -931,14 +926,14 @@ design: (reflect_fold)
 |uhdmtopPackages:
 \_package: std@reflection (std@reflection), file:${SURELOG_DIR}/build/bin/pkg/std/reflection.vhdl, line:20:1, endln:302:24
 |uhdmallClasses:
-\_class_defn: (work@mailbox), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
+\_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiParent:
   \_design: (reflect_fold)
   |vpiName:work@mailbox
   |vpiMethod:
   \_function: (work@mailbox::new), line:3:5, endln:4:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:new
     |vpiFullName:work@mailbox::new
     |vpiMethod:1
@@ -976,7 +971,7 @@ design: (reflect_fold)
   |vpiMethod:
   \_function: (work@mailbox::num), line:6:5, endln:7:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:num
     |vpiFullName:work@mailbox::num
     |vpiMethod:1
@@ -997,7 +992,7 @@ design: (reflect_fold)
   |vpiMethod:
   \_task: (work@mailbox::put), line:9:5, endln:10:12
     |vpiParent:
-    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:put
     |vpiFullName:work@mailbox::put
     |vpiMethod:1
@@ -1011,7 +1006,7 @@ design: (reflect_fold)
   |vpiMethod:
   \_function: (work@mailbox::try_put), line:12:5, endln:13:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:try_put
     |vpiFullName:work@mailbox::try_put
     |vpiMethod:1
@@ -1030,7 +1025,7 @@ design: (reflect_fold)
   |vpiMethod:
   \_task: (work@mailbox::get), line:15:5, endln:16:12
     |vpiParent:
-    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:get
     |vpiFullName:work@mailbox::get
     |vpiMethod:1
@@ -1044,7 +1039,7 @@ design: (reflect_fold)
   |vpiMethod:
   \_function: (work@mailbox::try_get), line:18:5, endln:19:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:try_get
     |vpiFullName:work@mailbox::try_get
     |vpiMethod:1
@@ -1071,7 +1066,7 @@ design: (reflect_fold)
   |vpiMethod:
   \_task: (work@mailbox::peek), line:21:5, endln:22:12
     |vpiParent:
-    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:peek
     |vpiFullName:work@mailbox::peek
     |vpiMethod:1
@@ -1085,7 +1080,7 @@ design: (reflect_fold)
   |vpiMethod:
   \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:try_peek
     |vpiFullName:work@mailbox::try_peek
     |vpiMethod:1
@@ -1110,14 +1105,14 @@ design: (reflect_fold)
       |vpiDirection:6
       |vpiName:message
 |uhdmallClasses:
-\_class_defn: (work@process), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:30:3, endln:52:11
+\_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:30:3, endln:52:11
   |vpiParent:
   \_design: (reflect_fold)
   |vpiName:work@process
   |vpiTypedef:
   \_enum_typespec: (state), line:32:5, endln:32:74
     |vpiParent:
-    \_class_defn: (work@process), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:state
     |vpiEnumConst:
     \_enum_const: (FINISHED), line:32:20, endln:32:28
@@ -1162,7 +1157,7 @@ design: (reflect_fold)
   |vpiMethod:
   \_function: (work@process::self), line:34:5, endln:34:11
     |vpiParent:
-    \_class_defn: (work@process), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:self
     |vpiFullName:work@process::self
     |vpiMethod:1
@@ -1182,7 +1177,7 @@ design: (reflect_fold)
   |vpiMethod:
   \_function: (work@process::status), line:37:5, endln:38:16
     |vpiParent:
-    \_class_defn: (work@process), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:status
     |vpiFullName:work@process::status
     |vpiMethod:1
@@ -1202,7 +1197,7 @@ design: (reflect_fold)
   |vpiMethod:
   \_task: (work@process::kill), line:40:5, endln:41:12
     |vpiParent:
-    \_class_defn: (work@process), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:kill
     |vpiFullName:work@process::kill
     |vpiMethod:1
@@ -1210,7 +1205,7 @@ design: (reflect_fold)
   |vpiMethod:
   \_task: (work@process::await), line:43:5, endln:44:12
     |vpiParent:
-    \_class_defn: (work@process), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:await
     |vpiFullName:work@process::await
     |vpiMethod:1
@@ -1218,7 +1213,7 @@ design: (reflect_fold)
   |vpiMethod:
   \_task: (work@process::suspend), line:46:5, endln:47:12
     |vpiParent:
-    \_class_defn: (work@process), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:suspend
     |vpiFullName:work@process::suspend
     |vpiMethod:1
@@ -1226,20 +1221,20 @@ design: (reflect_fold)
   |vpiMethod:
   \_task: (work@process::resume), line:49:5, endln:50:12
     |vpiParent:
-    \_class_defn: (work@process), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:resume
     |vpiFullName:work@process::resume
     |vpiMethod:1
     |vpiVisibility:1
 |uhdmallClasses:
-\_class_defn: (work@semaphore), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:55:3, endln:69:11
+\_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:55:3, endln:69:11
   |vpiParent:
   \_design: (reflect_fold)
   |vpiName:work@semaphore
   |vpiMethod:
   \_function: (work@semaphore::new), line:57:5, endln:58:16
     |vpiParent:
-    \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:55:3, endln:69:11
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:55:3, endln:69:11
     |vpiName:new
     |vpiFullName:work@semaphore::new
     |vpiMethod:1
@@ -1277,7 +1272,7 @@ design: (reflect_fold)
   |vpiMethod:
   \_function: (work@semaphore::put), line:60:5, endln:61:16
     |vpiParent:
-    \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:55:3, endln:69:11
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:55:3, endln:69:11
     |vpiName:put
     |vpiFullName:work@semaphore::put
     |vpiMethod:1
@@ -1304,7 +1299,7 @@ design: (reflect_fold)
   |vpiMethod:
   \_task: (work@semaphore::get), line:63:5, endln:64:12
     |vpiParent:
-    \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:55:3, endln:69:11
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:55:3, endln:69:11
     |vpiName:get
     |vpiFullName:work@semaphore::get
     |vpiMethod:1
@@ -1331,7 +1326,7 @@ design: (reflect_fold)
   |vpiMethod:
   \_function: (work@semaphore::try_get), line:66:5, endln:67:16
     |vpiParent:
-    \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:55:3, endln:69:11
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:55:3, endln:69:11
     |vpiName:try_get
     |vpiFullName:work@semaphore::try_get
     |vpiMethod:1
@@ -4217,6 +4212,62 @@ design: (reflect_fold)
             \_int_typespec: (integer)
           |vpiName:n
           |vpiFullName:work@reflect_fold.n
+        |vpiVariables:
+        \_chandle_var: (work@reflect_fold.stm), line:135:14, endln:135:17
+          |vpiParent:
+          \_begin: (work@reflect_fold), line:127:3, endln:160:15
+          |vpiTypespec:
+          \_ref_typespec: (work@reflect_fold.stm.subtype_mirror)
+            |vpiParent:
+            \_chandle_var: (work@reflect_fold.stm), line:135:14, endln:135:17
+            |vpiName:subtype_mirror
+            |vpiFullName:work@reflect_fold.stm.subtype_mirror
+            |vpiActual:
+            \_access_typespec: (subtype_mirror), line:284:3, endln:284:51
+          |vpiName:stm
+          |vpiFullName:work@reflect_fold.stm
+        |vpiVariables:
+        \_chandle_var: (work@reflect_fold.stm2), line:136:14, endln:136:18
+          |vpiParent:
+          \_begin: (work@reflect_fold), line:127:3, endln:160:15
+          |vpiTypespec:
+          \_ref_typespec: (work@reflect_fold.stm2.subtype_mirror)
+            |vpiParent:
+            \_chandle_var: (work@reflect_fold.stm2), line:136:14, endln:136:18
+            |vpiName:subtype_mirror
+            |vpiFullName:work@reflect_fold.stm2.subtype_mirror
+            |vpiActual:
+            \_access_typespec: (subtype_mirror), line:284:3, endln:284:51
+          |vpiName:stm2
+          |vpiFullName:work@reflect_fold.stm2
+        |vpiVariables:
+        \_chandle_var: (work@reflect_fold.vm), line:137:14, endln:137:16
+          |vpiParent:
+          \_begin: (work@reflect_fold), line:127:3, endln:160:15
+          |vpiTypespec:
+          \_ref_typespec: (work@reflect_fold.vm.value_mirror)
+            |vpiParent:
+            \_chandle_var: (work@reflect_fold.vm), line:137:14, endln:137:16
+            |vpiName:value_mirror
+            |vpiFullName:work@reflect_fold.vm.value_mirror
+            |vpiActual:
+            \_access_typespec: (value_mirror), line:301:3, endln:301:47
+          |vpiName:vm
+          |vpiFullName:work@reflect_fold.vm
+        |vpiVariables:
+        \_chandle_var: (work@reflect_fold.astm), line:138:14, endln:138:18
+          |vpiParent:
+          \_begin: (work@reflect_fold), line:127:3, endln:160:15
+          |vpiTypespec:
+          \_ref_typespec: (work@reflect_fold.astm.array_subtype_mirror)
+            |vpiParent:
+            \_chandle_var: (work@reflect_fold.astm), line:138:14, endln:138:18
+            |vpiName:array_subtype_mirror
+            |vpiFullName:work@reflect_fold.astm.array_subtype_mirror
+            |vpiActual:
+            \_access_typespec: (array_subtype_mirror), line:192:3, endln:192:63
+          |vpiName:astm
+          |vpiFullName:work@reflect_fold.astm
         |vpiStmt:
         \_if_else: , line:141:5, endln:145:12
           |vpiParent:
@@ -4252,6 +4303,76 @@ design: (reflect_fold)
             |vpiParent:
             \_if_else: , line:141:5, endln:145:12
             |vpiFullName:work@reflect_fold
+        |vpiStmt:
+        \_assignment: , line:146:5, endln:146:51
+          |vpiParent:
+          \_begin: (work@reflect_fold), line:127:3, endln:160:15
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:146:12, endln:146:50
+            |vpiParent:
+            \_assignment: , line:146:5, endln:146:51
+            |vpiOpType:14
+            |vpiOperand:
+            \_method_func_call: (get_type_class), line:146:12, endln:146:30
+              |vpiParent:
+              \_operation: , line:146:12, endln:146:50
+              |vpiName:get_type_class
+              |vpiPrefix:
+              \_ref_obj: (work@reflect_fold.stm), line:146:12, endln:146:15
+                |vpiParent:
+                \_method_func_call: (get_type_class), line:146:12, endln:146:30
+                |vpiName:stm
+                |vpiFullName:work@reflect_fold.stm
+                |vpiActual:
+                \_chandle_var: (work@reflect_fold.stm), line:135:14, endln:135:17
+            |vpiOperand:
+            \_ref_obj: (work@reflect_fold.class_enumeration), line:146:33, endln:146:50
+              |vpiParent:
+              \_operation: , line:146:12, endln:146:50
+              |vpiTypespec:
+              \_ref_typespec: (work@reflect_fold.class_enumeration)
+                |vpiParent:
+                \_ref_obj: (work@reflect_fold.class_enumeration), line:146:33, endln:146:50
+                |vpiName:type_class
+                |vpiFullName:work@reflect_fold.class_enumeration
+                |vpiActual:
+                \_enum_typespec: (type_class), line:253:3, endln:263:5
+              |vpiName:class_enumeration
+              |vpiFullName:work@reflect_fold.class_enumeration
+              |vpiActual:
+              \_enum_const: (class_enumeration), line:254:5, endln:254:22
+          |vpiLhs:
+          \_ref_obj: (work@reflect_fold.u_1), line:146:5, endln:146:8
+            |vpiParent:
+            \_assignment: , line:146:5, endln:146:51
+            |vpiName:u_1
+            |vpiFullName:work@reflect_fold.u_1
+            |vpiActual:
+            \_logic_net: (work@reflect_fold.u_1), line:15:9, endln:15:12
+        |vpiStmt:
+        \_task_call: (is_array), line:149:5, endln:149:23
+          |vpiParent:
+          \_begin: (work@reflect_fold), line:127:3, endln:160:15
+          |vpiArgument:
+          \_ref_obj: (work@reflect_fold.stm2), line:149:14, endln:149:18
+            |vpiParent:
+            \_task_call: (is_array), line:149:5, endln:149:23
+            |vpiName:stm2
+            |vpiFullName:work@reflect_fold.stm2
+            |vpiActual:
+            \_chandle_var: (work@reflect_fold.stm2), line:136:14, endln:136:18
+          |vpiArgument:
+          \_ref_obj: (work@reflect_fold.b), line:149:20, endln:149:21
+            |vpiParent:
+            \_task_call: (is_array), line:149:5, endln:149:23
+            |vpiName:b
+            |vpiFullName:work@reflect_fold.b
+            |vpiActual:
+            \_bit_var: (work@reflect_fold.b), line:133:14, endln:133:15
+          |vpiName:is_array
+          |vpiTask:
+          \_task: (work@reflect_fold.is_array), line:128:5, endln:132:19
         |vpiStmt:
         \_assignment: , line:150:5, endln:150:14
           |vpiParent:
@@ -4295,6 +4416,80 @@ design: (reflect_fold)
             |vpiFullName:work@reflect_fold.n
             |vpiActual:
             \_int_var: (work@reflect_fold.n), line:134:14, endln:134:15
+        |vpiStmt:
+        \_assignment: , line:153:5, endln:153:21
+          |vpiParent:
+          \_begin: (work@reflect_fold), line:127:3, endln:160:15
+          |vpiOpType:82
+          |vpiBlocking:1
+          |vpiRhs:
+          \_attribute_name: (reflect), line:153:11, endln:153:20
+            |vpiParent:
+            \_assignment: , line:153:5, endln:153:21
+            |vpiName:reflect
+            |vpiPrefix:
+            \_ref_obj: (work@reflect_fold.n), line:153:11, endln:153:12
+              |vpiParent:
+              \_attribute_name: (reflect), line:153:11, endln:153:20
+              |vpiName:n
+              |vpiFullName:work@reflect_fold.n
+              |vpiActual:
+              \_int_var: (work@reflect_fold.n), line:134:14, endln:134:15
+          |vpiLhs:
+          \_ref_obj: (work@reflect_fold.vm), line:153:5, endln:153:7
+            |vpiParent:
+            \_assignment: , line:153:5, endln:153:21
+            |vpiName:vm
+            |vpiFullName:work@reflect_fold.vm
+            |vpiActual:
+            \_chandle_var: (work@reflect_fold.vm), line:137:14, endln:137:16
+        |vpiStmt:
+        \_assignment: , line:154:5, endln:154:47
+          |vpiParent:
+          \_begin: (work@reflect_fold), line:127:3, endln:160:15
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:154:12, endln:154:46
+            |vpiParent:
+            \_assignment: , line:154:5, endln:154:47
+            |vpiOpType:14
+            |vpiOperand:
+            \_method_func_call: (get_value_class), line:154:12, endln:154:30
+              |vpiParent:
+              \_operation: , line:154:12, endln:154:46
+              |vpiName:get_value_class
+              |vpiPrefix:
+              \_ref_obj: (work@reflect_fold.vm), line:154:12, endln:154:14
+                |vpiParent:
+                \_method_func_call: (get_value_class), line:154:12, endln:154:30
+                |vpiName:vm
+                |vpiFullName:work@reflect_fold.vm
+                |vpiActual:
+                \_chandle_var: (work@reflect_fold.vm), line:137:14, endln:137:16
+            |vpiOperand:
+            \_ref_obj: (work@reflect_fold.class_integer), line:154:33, endln:154:46
+              |vpiParent:
+              \_operation: , line:154:12, endln:154:46
+              |vpiTypespec:
+              \_ref_typespec: (work@reflect_fold.class_integer)
+                |vpiParent:
+                \_ref_obj: (work@reflect_fold.class_integer), line:154:33, endln:154:46
+                |vpiName:type_class
+                |vpiFullName:work@reflect_fold.class_integer
+                |vpiActual:
+                \_enum_typespec: (type_class), line:253:3, endln:263:5
+              |vpiName:class_integer
+              |vpiFullName:work@reflect_fold.class_integer
+              |vpiActual:
+              \_enum_const: (class_integer), line:255:5, endln:255:18
+          |vpiLhs:
+          \_ref_obj: (work@reflect_fold.u_3), line:154:5, endln:154:8
+            |vpiParent:
+            \_assignment: , line:154:5, endln:154:47
+            |vpiName:u_3
+            |vpiFullName:work@reflect_fold.u_3
+            |vpiActual:
+            \_logic_net: (work@reflect_fold.u_3), line:15:19, endln:15:22
         |vpiStmt:
         \_for_stmt: (work@reflect_fold), line:156:5, endln:158:14
           |vpiParent:
@@ -4418,6 +4613,45 @@ design: (reflect_fold)
               |UINT:2
               |vpiConstType:9
             |vhpiIsUpP:1
+        |vpiStmt:
+        \_assignment: , line:159:5, endln:159:32
+          |vpiParent:
+          \_begin: (work@reflect_fold), line:127:3, endln:160:15
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:159:12, endln:159:31
+            |vpiParent:
+            \_assignment: , line:159:5, endln:159:32
+            |vpiOpType:14
+            |vpiOperand:
+            \_method_func_call: (dimensions), line:159:12, endln:159:27
+              |vpiParent:
+              \_operation: , line:159:12, endln:159:31
+              |vpiName:dimensions
+              |vpiPrefix:
+              \_ref_obj: (work@reflect_fold.astm), line:159:12, endln:159:16
+                |vpiParent:
+                \_method_func_call: (dimensions), line:159:12, endln:159:27
+                |vpiName:astm
+                |vpiFullName:work@reflect_fold.astm
+                |vpiActual:
+                \_chandle_var: (work@reflect_fold.astm), line:138:14, endln:138:18
+            |vpiOperand:
+            \_constant: , line:159:30, endln:159:31
+              |vpiParent:
+              \_operation: , line:159:12, endln:159:31
+              |vpiDecompile:2
+              |vpiSize:64
+              |UINT:2
+              |vpiConstType:9
+          |vpiLhs:
+          \_ref_obj: (work@reflect_fold.u_4), line:159:5, endln:159:8
+            |vpiParent:
+            \_assignment: , line:159:5, endln:159:32
+            |vpiName:u_4
+            |vpiFullName:work@reflect_fold.u_4
+            |vpiActual:
+            \_logic_net: (work@reflect_fold.u_4), line:15:24, endln:15:27
     |vpiAlwaysType:1
   |vpiContAssign:
   \_cont_assign: , line:42:3, endln:42:10
@@ -6853,6 +7087,62 @@ design: (reflect_fold)
             \_int_typespec: (integer)
           |vpiName:n
           |vpiFullName:work@reflect_fold.n
+        |vpiVariables:
+        \_chandle_var: (work@reflect_fold.stm), line:135:14, endln:135:17
+          |vpiParent:
+          \_begin: (work@reflect_fold), line:127:3, endln:160:15
+          |vpiTypespec:
+          \_ref_typespec: (work@reflect_fold.stm.subtype_mirror)
+            |vpiParent:
+            \_chandle_var: (work@reflect_fold.stm), line:135:14, endln:135:17
+            |vpiName:subtype_mirror
+            |vpiFullName:work@reflect_fold.stm.subtype_mirror
+            |vpiActual:
+            \_access_typespec: (subtype_mirror), line:284:3, endln:284:51
+          |vpiName:stm
+          |vpiFullName:work@reflect_fold.stm
+        |vpiVariables:
+        \_chandle_var: (work@reflect_fold.stm2), line:136:14, endln:136:18
+          |vpiParent:
+          \_begin: (work@reflect_fold), line:127:3, endln:160:15
+          |vpiTypespec:
+          \_ref_typespec: (work@reflect_fold.stm2.subtype_mirror)
+            |vpiParent:
+            \_chandle_var: (work@reflect_fold.stm2), line:136:14, endln:136:18
+            |vpiName:subtype_mirror
+            |vpiFullName:work@reflect_fold.stm2.subtype_mirror
+            |vpiActual:
+            \_access_typespec: (subtype_mirror), line:284:3, endln:284:51
+          |vpiName:stm2
+          |vpiFullName:work@reflect_fold.stm2
+        |vpiVariables:
+        \_chandle_var: (work@reflect_fold.vm), line:137:14, endln:137:16
+          |vpiParent:
+          \_begin: (work@reflect_fold), line:127:3, endln:160:15
+          |vpiTypespec:
+          \_ref_typespec: (work@reflect_fold.vm.value_mirror)
+            |vpiParent:
+            \_chandle_var: (work@reflect_fold.vm), line:137:14, endln:137:16
+            |vpiName:value_mirror
+            |vpiFullName:work@reflect_fold.vm.value_mirror
+            |vpiActual:
+            \_access_typespec: (value_mirror), line:301:3, endln:301:47
+          |vpiName:vm
+          |vpiFullName:work@reflect_fold.vm
+        |vpiVariables:
+        \_chandle_var: (work@reflect_fold.astm), line:138:14, endln:138:18
+          |vpiParent:
+          \_begin: (work@reflect_fold), line:127:3, endln:160:15
+          |vpiTypespec:
+          \_ref_typespec: (work@reflect_fold.astm.array_subtype_mirror)
+            |vpiParent:
+            \_chandle_var: (work@reflect_fold.astm), line:138:14, endln:138:18
+            |vpiName:array_subtype_mirror
+            |vpiFullName:work@reflect_fold.astm.array_subtype_mirror
+            |vpiActual:
+            \_access_typespec: (array_subtype_mirror), line:192:3, endln:192:63
+          |vpiName:astm
+          |vpiFullName:work@reflect_fold.astm
         |vpiStmt:
         \_if_else: , line:141:5, endln:145:12
           |vpiParent:
@@ -6888,6 +7178,76 @@ design: (reflect_fold)
             |vpiParent:
             \_if_else: , line:141:5, endln:145:12
             |vpiFullName:work@reflect_fold
+        |vpiStmt:
+        \_assignment: , line:146:5, endln:146:51
+          |vpiParent:
+          \_begin: (work@reflect_fold), line:127:3, endln:160:15
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:146:12, endln:146:50
+            |vpiParent:
+            \_assignment: , line:146:5, endln:146:51
+            |vpiOpType:14
+            |vpiOperand:
+            \_method_func_call: (get_type_class), line:146:12, endln:146:30
+              |vpiParent:
+              \_operation: , line:146:12, endln:146:50
+              |vpiName:get_type_class
+              |vpiPrefix:
+              \_ref_obj: (work@reflect_fold.stm), line:146:12, endln:146:15
+                |vpiParent:
+                \_method_func_call: (get_type_class), line:146:12, endln:146:30
+                |vpiName:stm
+                |vpiFullName:work@reflect_fold.stm
+                |vpiActual:
+                \_chandle_var: (work@reflect_fold.stm), line:135:14, endln:135:17
+            |vpiOperand:
+            \_ref_obj: (work@reflect_fold.class_enumeration), line:146:33, endln:146:50
+              |vpiParent:
+              \_operation: , line:146:12, endln:146:50
+              |vpiTypespec:
+              \_ref_typespec: (work@reflect_fold.class_enumeration)
+                |vpiParent:
+                \_ref_obj: (work@reflect_fold.class_enumeration), line:146:33, endln:146:50
+                |vpiName:type_class
+                |vpiFullName:work@reflect_fold.class_enumeration
+                |vpiActual:
+                \_enum_typespec: (type_class), line:253:3, endln:263:5
+              |vpiName:class_enumeration
+              |vpiFullName:work@reflect_fold.class_enumeration
+              |vpiActual:
+              \_enum_const: (class_enumeration), line:254:5, endln:254:22
+          |vpiLhs:
+          \_ref_obj: (work@reflect_fold.u_1), line:146:5, endln:146:8
+            |vpiParent:
+            \_assignment: , line:146:5, endln:146:51
+            |vpiName:u_1
+            |vpiFullName:work@reflect_fold.u_1
+            |vpiActual:
+            \_logic_net: (work@reflect_fold.u_1), line:15:9, endln:15:12
+        |vpiStmt:
+        \_task_call: (is_array), line:149:5, endln:149:23
+          |vpiParent:
+          \_begin: (work@reflect_fold), line:127:3, endln:160:15
+          |vpiArgument:
+          \_ref_obj: (work@reflect_fold.stm2), line:149:14, endln:149:18
+            |vpiParent:
+            \_task_call: (is_array), line:149:5, endln:149:23
+            |vpiName:stm2
+            |vpiFullName:work@reflect_fold.stm2
+            |vpiActual:
+            \_chandle_var: (work@reflect_fold.stm2), line:136:14, endln:136:18
+          |vpiArgument:
+          \_ref_obj: (work@reflect_fold.b), line:149:20, endln:149:21
+            |vpiParent:
+            \_task_call: (is_array), line:149:5, endln:149:23
+            |vpiName:b
+            |vpiFullName:work@reflect_fold.b
+            |vpiActual:
+            \_bit_var: (work@reflect_fold.b), line:133:14, endln:133:15
+          |vpiName:is_array
+          |vpiTask:
+          \_task: (work@reflect_fold.is_array), line:128:5, endln:132:19
         |vpiStmt:
         \_assignment: , line:150:5, endln:150:14
           |vpiParent:
@@ -6931,6 +7291,80 @@ design: (reflect_fold)
             |vpiFullName:work@reflect_fold.n
             |vpiActual:
             \_int_var: (work@reflect_fold.n), line:134:14, endln:134:15
+        |vpiStmt:
+        \_assignment: , line:153:5, endln:153:21
+          |vpiParent:
+          \_begin: (work@reflect_fold), line:127:3, endln:160:15
+          |vpiOpType:82
+          |vpiBlocking:1
+          |vpiRhs:
+          \_attribute_name: (reflect), line:153:11, endln:153:20
+            |vpiParent:
+            \_assignment: , line:153:5, endln:153:21
+            |vpiName:reflect
+            |vpiPrefix:
+            \_ref_obj: (work@reflect_fold.n), line:153:11, endln:153:12
+              |vpiParent:
+              \_attribute_name: (reflect), line:153:11, endln:153:20
+              |vpiName:n
+              |vpiFullName:work@reflect_fold.n
+              |vpiActual:
+              \_int_var: (work@reflect_fold.n), line:134:14, endln:134:15
+          |vpiLhs:
+          \_ref_obj: (work@reflect_fold.vm), line:153:5, endln:153:7
+            |vpiParent:
+            \_assignment: , line:153:5, endln:153:21
+            |vpiName:vm
+            |vpiFullName:work@reflect_fold.vm
+            |vpiActual:
+            \_chandle_var: (work@reflect_fold.vm), line:137:14, endln:137:16
+        |vpiStmt:
+        \_assignment: , line:154:5, endln:154:47
+          |vpiParent:
+          \_begin: (work@reflect_fold), line:127:3, endln:160:15
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:154:12, endln:154:46
+            |vpiParent:
+            \_assignment: , line:154:5, endln:154:47
+            |vpiOpType:14
+            |vpiOperand:
+            \_method_func_call: (get_value_class), line:154:12, endln:154:30
+              |vpiParent:
+              \_operation: , line:154:12, endln:154:46
+              |vpiName:get_value_class
+              |vpiPrefix:
+              \_ref_obj: (work@reflect_fold.vm), line:154:12, endln:154:14
+                |vpiParent:
+                \_method_func_call: (get_value_class), line:154:12, endln:154:30
+                |vpiName:vm
+                |vpiFullName:work@reflect_fold.vm
+                |vpiActual:
+                \_chandle_var: (work@reflect_fold.vm), line:137:14, endln:137:16
+            |vpiOperand:
+            \_ref_obj: (work@reflect_fold.class_integer), line:154:33, endln:154:46
+              |vpiParent:
+              \_operation: , line:154:12, endln:154:46
+              |vpiTypespec:
+              \_ref_typespec: (work@reflect_fold.class_integer)
+                |vpiParent:
+                \_ref_obj: (work@reflect_fold.class_integer), line:154:33, endln:154:46
+                |vpiName:type_class
+                |vpiFullName:work@reflect_fold.class_integer
+                |vpiActual:
+                \_enum_typespec: (type_class), line:253:3, endln:263:5
+              |vpiName:class_integer
+              |vpiFullName:work@reflect_fold.class_integer
+              |vpiActual:
+              \_enum_const: (class_integer), line:255:5, endln:255:18
+          |vpiLhs:
+          \_ref_obj: (work@reflect_fold.u_3), line:154:5, endln:154:8
+            |vpiParent:
+            \_assignment: , line:154:5, endln:154:47
+            |vpiName:u_3
+            |vpiFullName:work@reflect_fold.u_3
+            |vpiActual:
+            \_logic_net: (work@reflect_fold.u_3), line:15:19, endln:15:22
         |vpiStmt:
         \_for_stmt: (work@reflect_fold), line:156:5, endln:158:14
           |vpiParent:
@@ -7054,6 +7488,45 @@ design: (reflect_fold)
               |UINT:2
               |vpiConstType:9
             |vhpiIsUpP:1
+        |vpiStmt:
+        \_assignment: , line:159:5, endln:159:32
+          |vpiParent:
+          \_begin: (work@reflect_fold), line:127:3, endln:160:15
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:159:12, endln:159:31
+            |vpiParent:
+            \_assignment: , line:159:5, endln:159:32
+            |vpiOpType:14
+            |vpiOperand:
+            \_method_func_call: (dimensions), line:159:12, endln:159:27
+              |vpiParent:
+              \_operation: , line:159:12, endln:159:31
+              |vpiName:dimensions
+              |vpiPrefix:
+              \_ref_obj: (work@reflect_fold.astm), line:159:12, endln:159:16
+                |vpiParent:
+                \_method_func_call: (dimensions), line:159:12, endln:159:27
+                |vpiName:astm
+                |vpiFullName:work@reflect_fold.astm
+                |vpiActual:
+                \_chandle_var: (work@reflect_fold.astm), line:138:14, endln:138:18
+            |vpiOperand:
+            \_constant: , line:159:30, endln:159:31
+              |vpiParent:
+              \_operation: , line:159:12, endln:159:31
+              |vpiDecompile:2
+              |vpiSize:64
+              |UINT:2
+              |vpiConstType:9
+          |vpiLhs:
+          \_ref_obj: (work@reflect_fold.u_4), line:159:5, endln:159:8
+            |vpiParent:
+            \_assignment: , line:159:5, endln:159:32
+            |vpiName:u_4
+            |vpiFullName:work@reflect_fold.u_4
+            |vpiActual:
+            \_logic_net: (work@reflect_fold.u_4), line:15:24, endln:15:27
     |vpiAlwaysType:1
   |vpiContAssign:
   \_cont_assign: , line:42:3, endln:42:10
@@ -7079,7 +7552,7 @@ design: (reflect_fold)
 \_weaklyReferenced:
 \_function: (work@mailbox::new), line:3:5, endln:4:16
   |vpiParent:
-  \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiName:new
   |vpiFullName:work@mailbox::new
   |vpiMethod:1
@@ -7102,12 +7575,12 @@ design: (reflect_fold)
       \_int_typespec: , line:3:19, endln:3:22
 \_class_typespec: 
   |vpiClassDefn:
-  \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
 \_int_typespec: , line:3:19, endln:3:22
   |vpiSigned:1
 \_function: (work@mailbox::num), line:6:5, endln:7:16
   |vpiParent:
-  \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiName:num
   |vpiFullName:work@mailbox::num
   |vpiMethod:1
@@ -7118,7 +7591,7 @@ design: (reflect_fold)
   |vpiSigned:1
 \_function: (work@mailbox::try_put), line:12:5, endln:13:16
   |vpiParent:
-  \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiName:try_put
   |vpiFullName:work@mailbox::try_put
   |vpiMethod:1
@@ -7133,7 +7606,7 @@ design: (reflect_fold)
     |vpiName:message
 \_function: (work@mailbox::try_get), line:18:5, endln:19:16
   |vpiParent:
-  \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiName:try_get
   |vpiFullName:work@mailbox::try_get
   |vpiMethod:1
@@ -7150,7 +7623,7 @@ design: (reflect_fold)
   |vpiSigned:1
 \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
   |vpiParent:
-  \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiName:try_peek
   |vpiFullName:work@mailbox::try_peek
   |vpiMethod:1
@@ -7167,7 +7640,7 @@ design: (reflect_fold)
   |vpiSigned:1
 \_enum_typespec: (state), line:32:5, endln:32:74
   |vpiParent:
-  \_class_defn: (work@process), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:30:3, endln:52:11
+  \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:30:3, endln:52:11
   |vpiName:state
   |vpiEnumConst:
   \_enum_const: (FINISHED), line:32:20, endln:32:28
@@ -7211,7 +7684,7 @@ design: (reflect_fold)
     |vpiSize:64
 \_function: (work@process::self), line:34:5, endln:34:11
   |vpiParent:
-  \_class_defn: (work@process), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:30:3, endln:52:11
+  \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:30:3, endln:52:11
   |vpiName:self
   |vpiFullName:work@process::self
   |vpiMethod:1
@@ -7220,10 +7693,10 @@ design: (reflect_fold)
   \_class_var: (work@process::self), line:34:21, endln:34:28
 \_class_typespec: , line:34:21, endln:34:28
   |vpiClassDefn:
-  \_class_defn: (work@process), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:30:3, endln:52:11
+  \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:30:3, endln:52:11
 \_function: (work@process::status), line:37:5, endln:38:16
   |vpiParent:
-  \_class_defn: (work@process), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:30:3, endln:52:11
+  \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:30:3, endln:52:11
   |vpiName:status
   |vpiFullName:work@process::status
   |vpiMethod:1
@@ -7232,7 +7705,7 @@ design: (reflect_fold)
   \_enum_var: (work@process::status), line:37:14, endln:37:19
 \_function: (work@semaphore::new), line:57:5, endln:58:16
   |vpiParent:
-  \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:55:3, endln:69:11
+  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:55:3, endln:69:11
   |vpiName:new
   |vpiFullName:work@semaphore::new
   |vpiMethod:1
@@ -7255,7 +7728,7 @@ design: (reflect_fold)
       \_int_typespec: , line:57:18, endln:57:21
 \_class_typespec: 
   |vpiClassDefn:
-  \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:55:3, endln:69:11
+  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:55:3, endln:69:11
 \_int_typespec: , line:57:18, endln:57:21
   |vpiSigned:1
 \_int_typespec: , line:60:23, endln:60:26
@@ -7264,7 +7737,7 @@ design: (reflect_fold)
   |vpiSigned:1
 \_function: (work@semaphore::try_get), line:66:5, endln:67:16
   |vpiParent:
-  \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/reflect/reg1/VhdlReflectFold/slpp_all/builtin.sv, line:55:3, endln:69:11
+  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/VhdlReflectFold/slpp_all/builtin.sv, line:55:3, endln:69:11
   |vpiName:try_get
   |vpiFullName:work@semaphore::try_get
   |vpiMethod:1
@@ -7422,5 +7895,12 @@ design: (reflect_fold)
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 9
+[WARNING] : 4
 [   NOTE] : 5
+
+============================== Begin Linting Results ==============================
+[LINT]: ${SURELOG_DIR}/tests/VhdlReflectFold/dut.vhd:135:14: Non synthesizable construct, file or access object stm, kept: it drives signal u_1
+[LINT]: ${SURELOG_DIR}/tests/VhdlReflectFold/dut.vhd:136:14: Non synthesizable construct, file or access object stm2, kept: it drives variable b
+[LINT]: ${SURELOG_DIR}/tests/VhdlReflectFold/dut.vhd:137:14: Non synthesizable construct, file or access object vm, kept: it drives signal u_3
+[LINT]: ${SURELOG_DIR}/tests/VhdlReflectFold/dut.vhd:138:14: Non synthesizable construct, file or access object astm, kept: it drives signal u_4
+============================== End Linting Results ==============================

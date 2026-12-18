@@ -1,0 +1,1 @@
+-parse -d uhdm -synth dut.vhd
