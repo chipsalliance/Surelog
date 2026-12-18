@@ -4,11 +4,6 @@
 -- type takes its index range from its initial value (integer_vector :=
 -- (1, 2, 3) is 0 to 2).  Values come from `in` ports, and each check_<n>
 -- port is TRUE for every input.
--- EXPECTED TO FAIL: check_2 to check_4 are not proven on read_uhdm's
--- netlist: the bit_vector signal's initial value is lost (uhdm2rtlil
--- #2218), an integer_vector element compared with the narrow port a
--- zero-extends a (uhdm2rtlil #2219), and the aggregate (a, -a) is not
--- extended to the element width (uhdm2rtlil #2191).
 entity lcs2016_19 is
   port ( a : in integer range -100 to 100 := 0;
          i : in natural range 0 to 2 := 0;

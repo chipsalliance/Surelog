@@ -4,10 +4,8 @@
 -- y'length on a variable of an enumeration type) beside t_abc'length and
 -- t_small'length.  The variables take their values from `in` ports, and
 -- each upstream assertion is a check_<n> port, TRUE for every input.
--- EXPECTED TO FAIL: check_1 and check_2 are not proven on read_uhdm's
--- netlist: 'image of a non-static value is not evaluated, and
--- x'leftof(n) of a narrow integer-range port is widened without its sign
--- (read_uhdm defects, not Surelog's).
+-- EXPECTED TO FAIL: check_1 is not proven on read_uhdm's netlist: 'image
+-- of a non-static value is not evaluated (uhdm2rtlil #2190).
 entity attr18 is
     port ( xi : in integer range -1000 to 1000 := 42;
            n  : in integer range -1000 to 1000 := 5;
