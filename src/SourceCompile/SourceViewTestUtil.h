@@ -585,9 +585,13 @@ inline void checkRoundTrip(const Compiled& c) {
                            "\"")),
             0);
   for (const UHDM::source_file* f : c.files()) {
-    std::string name(f->VpiName());
-    while (!name.empty() && name.front() == '/') name.erase(0, 1);
-    const fs::path p = out / name;
+    // DIR/<name without its root>, as uhdm-source-emit writes it: never the
+    // source file itself (C:\... on Windows), never outside DIR.
+    const fs::path p =
+        out /
+        fs::path(std::string(f->VpiName())).relative_path().lexically_normal();
+    const fs::path rel = p.lexically_normal().lexically_relative(out);
+    ASSERT_TRUE(!rel.empty() && *rel.begin() != "..") << p;
     ASSERT_TRUE(fs::exists(p)) << p;
     EXPECT_EQ(readFile(p), f->VpiSourceContent()) << p;
     if (!f->VpiSynthetic()) {
