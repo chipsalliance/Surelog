@@ -5,6 +5,9 @@
 -- user integer type, by a range of it and by integer.  A new `in` port
 -- indexes one array of each type and is passed through; each upstream
 -- assertion is a check_<n> port, TRUE for every input.
+-- EXPECTED TO FAIL: check_4 is not proven on read_uhdm's netlist: the
+-- element select c(k) by the signed index k into the -1 to 1 array misses
+-- the negative index (uhdm2rtlil #2283).
 use std.reflection.all ;
 
 entity reflect6 is

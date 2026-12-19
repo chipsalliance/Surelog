@@ -11,9 +11,6 @@
 -- on their signal parameters, as concurrent procedure calls; here they
 -- return the result through an `out` parameter, are called from a
 -- process on `in` ports, and check_<n> ports are TRUE for every input.
--- EXPECTED TO FAIL: check_2 and check_3 are not proven on read_uhdm's
--- netlist: a generic procedure instance does not call its box-defaulted
--- generic function (uhdm2rtlil #2201, a reader defect, not Surelog's).
 library ieee;
 use ieee.std_logic_1164.all;
 

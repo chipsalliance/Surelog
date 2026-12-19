@@ -8,9 +8,6 @@
 -- not synthesizable), and each upstream assertion is a check_<n> port
 -- that is TRUE for every input value.  The upstream values are kept as
 -- one more check.
--- EXPECTED TO FAIL: check_6 is not proven on read_uhdm's netlist: the
--- array ordering operators compare the packed bits, not element by element
--- (uhdm2rtlil #2208).
 entity real5 is
     port ( a, b, c : in integer range -100 to 100 := 0;
            mx, mn : out integer;

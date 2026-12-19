@@ -6,11 +6,6 @@
 -- constant, of several index ranges).  An `in` port selects an element of
 -- each result, and the upstream assertions are check_<n> ports, TRUE for
 -- every input.
--- EXPECTED TO FAIL: check_1 to check_4 are not proven on read_uhdm's
--- netlist: iota, specialised to a constrained ascending result_t and
--- evaluated at compile time, returns its elements reversed (uhdm2rtlil
--- #2277), and the constant c1 compared with an aggregate is false
--- (uhdm2rtlil #2275).
 entity func22 is
     port ( sel1 : in integer range 1 to 5 := 1;
            sel2 : in integer range 7 to 12 := 7;

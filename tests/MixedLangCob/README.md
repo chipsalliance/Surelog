@@ -45,6 +45,11 @@ covers one cross-language construct:
 | `sv_top_vhdl_integer_range_ports` | SV | SV `int` signals at a VHDL entity's narrow integer-range ports (`integer range -8 to 7`, `natural range 0 to 15`, signed-range outputs) and an int parameter at an integer-range generic |
 | `sv_top_vhdl_interface_refs` | SV | a VHDL-2019 entity whose interface lists refer to their own earlier declarations (`W2 := 2 * W`, `K : W'subtype`, `b : std_logic_vector(a'range)`, `c : a'subtype`), defaulted and overridden from SV |
 | `sv_top_vhdl_generic_function` | SV | a VHDL entity with a generic function defaulted to a package function (`function f (...) return ... is rev`), left at its default from SV, beside a value generic set and defaulted |
+| `sv_top_vhdl_enum_generic` | SV | a VHDL generic of an enumeration type from a VHDL package, set from SV to the imported enumeration's literals and left at its default |
+| `sv_top_vhdl_view_array` | SV | an SV signal of a VHDL array-of-records type at a VHDL-2019 ARRAY mode-view port (`view (lane_master) of lane_arr`), each lane driven both ways |
+| `sv_top_vhdl_cond_analysis` | SV | a VHDL-2019 entity whose generics, ports and architecture come from conditional-analysis branches (VHDL_VERSION, TOOL_TYPE), with trailing semicolons in its lists |
+| `sv_top_vhdl_generic_package` | SV | a VHDL entity instantiating a generic package with its own generics (set from SV), beside a library-level instance of the package |
+| `sv_top_vhdl_integer_vector` | SV | SV `int` unpacked arrays at a VHDL entity's INTEGER_VECTOR input and output ports |
 
 nvc cannot simulate SystemVerilog. The oracle of each test is therefore
 `golden.vhd`: the SystemVerilog side written in VHDL around the same VHDL
@@ -54,12 +59,10 @@ files after it into `<lib>`). nvc (`--std=2019`) runs
 `scripts/check_vhdl_cob_hand.py`. `golden.vhd` is not on the test's
 command line.
 
-Five tests are EXPECTED TO FAIL (see their headers):
+Three tests are EXPECTED TO FAIL (see their headers):
 
 | test | reason |
 |---|---|
-| `sv_top_vhdl_scalar_types` | read_uhdm: the ascending array of records crosses the port in opposite element order |
-| `vhdl_top_sv_array_port` | read_uhdm: the SV port of `typedef byte_t word_arr [0:3]` is one element wide |
 | `sv_top_vhdl_port_defaults` | read_uhdm: an unassociated VHDL `in` port does not take its default value (uhdm2rtlil #2214) |
 | `vhdl_top_sv_expr_actuals` | read_uhdm: a named-choice aggregate port actual is sized by its choices, not by the formal (uhdm2rtlil #2268) |
-| `sv_top_vhdl_integer_range_ports` | read_uhdm: sums and differences of narrow integer-range ports are taken at the ports' width and signedness (uhdm2rtlil #2265) |
+| `sv_top_vhdl_integer_vector` | read_uhdm: the SV int array is resized to the VHDL integer_vector port as one vector, not per element (uhdm2rtlil #2312) |

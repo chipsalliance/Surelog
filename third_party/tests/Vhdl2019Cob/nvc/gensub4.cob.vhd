@@ -9,9 +9,6 @@
 -- it is only ever called with a constant: the `in` port selects one of
 -- the six constant calls through a for loop.
 -- Each upstream assertion is a check_<n> port, TRUE for every input.
--- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist: the
--- constant calls read the value generic `one` as 0, so the recursion
--- never ends (uhdm2rtlil #2198, a reader defect, not Surelog's).
 library ieee;
 use ieee.numeric_std.all;
 

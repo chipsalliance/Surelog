@@ -5,9 +5,6 @@
 -- through a second entity whose ports use the same views.  The signals
 -- the test drove are `in` ports and each upstream assertion is a
 -- check_<n> port that is TRUE for every input value.
--- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist,
--- because of a read_uhdm defect (the unconstrained element of a record port measures one
--- bit in the sub-entity).
 package pack is
     type rec_t is record
         x, y : natural;

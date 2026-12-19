@@ -5,9 +5,6 @@
 -- input.
 -- Oracle: golden.vhd, sv_sum.sv written in VHDL, run under nvc
 -- (--std=2019) with every check TRUE.
--- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist: the
--- SV port of the generated `typedef byte_t word_arr [0:3]` is imported one
--- element wide (uhdm2rtlil #2202, a reader defect, not Surelog's).
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

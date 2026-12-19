@@ -6,9 +6,6 @@
 -- and constrained at the object.  The upstream case reported each
 -- object's 'image; here the objects are driven from `in` ports and
 -- check_<n> ports compare what each element holds, TRUE for every input.
--- EXPECTED TO FAIL: check_2 is not proven on read_uhdm's netlist: an empty
--- record's signals become 1-bit undriven wires (a read_uhdm defect, not
--- Surelog's).
 entity issue1393 is
     port ( x : in bit_vector(3 downto 0) := "0000";
            z : in bit_vector(1 downto 0) := "00";

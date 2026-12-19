@@ -7,9 +7,9 @@
 -- to an array of strings inside a protected type; here the table is a
 -- constant array of bit_vectors in a package body, the key comes from
 -- an `in` port, and each check_<n> port is TRUE for every input.
--- EXPECTED TO FAIL: check_2 and check_3 are not proven on read_uhdm's
--- netlist: a loop over x'range of an unconstrained formal that returns, and
--- the attributes of a slice actual, are not evaluated (uhdm2rtlil #2196).
+-- EXPECTED TO FAIL: check_3 is not proven on read_uhdm's netlist: the
+-- attributes of a slice actual of an unconstrained formal are not
+-- evaluated (uhdm2rtlil #2196).
 package cond2_pkg is
     type nib_array is array (natural range <>) of bit_vector(3 downto 0);
     function get_idx (s : bit_vector(3 downto 0)) return natural;

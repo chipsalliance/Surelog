@@ -6,10 +6,6 @@
 -- under ONE overloaded name for two types (integer and numeric_std
 -- unsigned instead of the upstream real).  The stimulus is an `in`
 -- port; each upstream assertion is a check_<n> port, TRUE for every input.
--- EXPECTED TO FAIL: check_1 and check_2 are not proven on read_uhdm's
--- netlist: a call of a generic subprogram instance with constant
--- arguments reads its value generic n as 0 (uhdm2rtlil #2198, a reader
--- defect, not Surelog's).
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

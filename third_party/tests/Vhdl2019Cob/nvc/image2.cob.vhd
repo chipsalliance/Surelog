@@ -6,9 +6,9 @@
 -- dropped.  An `in` port selects one of two values of each object, and
 -- each upstream assertion is a check_<n> port comparing the image with the
 -- expected string for that value: TRUE for every input.
--- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist:
--- 'image of a non-static value, and the implicit to_string of a
--- composite, are not evaluated (read_uhdm defects, not Surelog's).
+-- EXPECTED TO FAIL: read_uhdm refusal (uhdm2rtlil #2190): 'image of a
+-- non-static value and the implicit to_string of a composite are
+-- simulation-only state, and the check ports read them.
 entity image2 is
     port ( sel : in boolean := true;
            check_1, check_2, check_3, check_4, check_5 : out boolean );
