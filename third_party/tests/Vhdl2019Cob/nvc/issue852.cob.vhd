@@ -9,9 +9,11 @@
 -- The upstream drove two memory elements with constants after a delay;
 -- here they come from `in` ports, a third port selects an element to
 -- read, and check_<n> ports are TRUE for every input value.
--- EXPECTED TO FAIL: check_2, check_3 and check_4 are not proven on
--- read_uhdm's netlist: a record signal loses its initial value once one
--- of its elements is written (uhdm2rtlil #2210).
+-- EXPECTED TO FAIL: check_3 is not proven on read_uhdm's netlist: init,
+-- evaluated at compile time, sizes mc.prefix by prefix'length of its
+-- defaulted string formal, which measures one character (uhdm2rtlil
+-- #2278), and its (others => ...) aggregate is not evaluated (uhdm2rtlil
+-- #2269).
 entity issue852 is
     port ( d4, d7 : in bit_vector(31 downto 0) := (others => '0');
            sel : in natural range 0 to 7 := 0;

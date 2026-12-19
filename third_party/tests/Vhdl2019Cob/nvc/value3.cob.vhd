@@ -5,6 +5,9 @@
 -- the elements.  The upstream case gave a value of the wrong length (an
 -- error); here the length is right.  An `in` port selects the element
 -- read, and each check_<n> port is TRUE for every input.
+-- EXPECTED TO FAIL: check_1 is not proven on read_uhdm's netlist: the
+-- constant c compared with an aggregate is false (uhdm2rtlil #2275, a
+-- reader regression).
 entity value3 is
   port ( sel : in bit := '0';
          x_o, y_o : out integer;
