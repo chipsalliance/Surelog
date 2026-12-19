@@ -923,6 +923,7 @@ bool NetlistElaboration::elaborate_(ModuleInstance* instance, bool recurse) {
       for (cont_assign* assign : *cassigns) {
         assigns->push_back(assign);
       }
+      checkInputDrivers_(component, cassigns);
     }
 
     UHDM::VectorOfprocess_stmt* processes = netlist->process_stmts();
@@ -1194,6 +1195,66 @@ ModuleInstance* NetlistElaboration::getInterfaceInstance(
     }
   }
   return nullptr;
+}
+
+// LRM 6.5 / 23.3.3.2: an input variable (`input var logic rx`) is driven by
+// its port connection only; a continuous assignment to it in the module is
+// illegal (an error).  An input net may legally have an internal driver (a
+// warning).  Only the module's own scope is checked: a generate block that
+// declares the same name declares a new object.
+void NetlistElaboration::checkInputDrivers_(
+    DesignComponent* component, const UHDM::VectorOfcont_assign* cassigns) {
+  // The module's input ports, by name.  Ports inherit the direction of the
+  // previous one (`input var logic a, b`).
+  std::map<std::string_view, Signal*, std::less<>> inputs;
+  uint32_t direction = vpiInout;
+  for (Signal* signal : component->getPorts()) {
+    if (signal->getDirection() != VObjectType::slNoType)
+      direction = UhdmWriter::getVpiDirection(signal->getDirection());
+    if (direction == vpiInput && !signal->isInterface() &&
+        !signal->isExplicitlyNamed())
+      inputs.emplace(signal->getName(), signal);
+  }
+  if (inputs.empty()) return;
+  Compiler* compiler = m_compileDesign->getCompiler();
+  SymbolTable* symbols = compiler->getSymbolTable();
+  FileSystem* const fileSystem = FileSystem::getInstance();
+  // Only the lvalues: index and range expressions are reads.
+  auto check = [&](auto&& self, const any* lhs) -> void {
+    if (lhs == nullptr) return;
+    if (const operation* op = any_cast<const operation*>(lhs)) {
+      if (op->VpiOpType() == vpiConcatOp && op->Operands())
+        for (const any* item : *op->Operands()) self(self, item);
+      return;
+    }
+    switch (lhs->UhdmType()) {
+      case uhdmref_obj:
+      case uhdmbit_select:
+      case uhdmpart_select:
+      case uhdmindexed_part_select:
+      case uhdmvar_select:
+        break;
+      default:
+        return;
+    }
+    const auto it = inputs.find(lhs->VpiName());
+    if (it == inputs.end()) return;
+    const Signal* signal = it->second;
+    const bool variable = signal->isVar() || (signal->getLowConn() &&
+                                              signal->getLowConn()->isVar());
+    // An input net with an internal driver is legal but usually a mistake
+    // (LRM 23.3.3.2: it may be coerced to inout): a warning.  `input logic`
+    // with no `var` is a net too (LRM 23.2.2.3).
+    const ErrorDefinition::ErrorType code =
+        variable ? ErrorDefinition::ELAB_INPUT_VARIABLE_ASSIGN
+                 : ErrorDefinition::ELAB_INPUT_NET_DRIVER;
+    Location loc(fileSystem->toPathId(lhs->VpiFile(), symbols),
+                 lhs->VpiLineNo(), lhs->VpiColumnNo(),
+                 symbols->registerSymbol(lhs->VpiName()));
+    Error err(code, loc);
+    compiler->getErrorContainer()->addError(err);
+  };
+  for (const cont_assign* assign : *cassigns) check(check, assign->Lhs());
 }
 
 bool NetlistElaboration::high_conn_(ModuleInstance* instance) {
@@ -1551,6 +1612,10 @@ bool NetlistElaboration::high_conn_(ModuleInstance* instance) {
         Named_port_connection = fC->Sibling(Named_port_connection);
       }
 
+      // LRM 23.3.2.2/4: a port is connected at most once by name.  `.*`
+      // only connects the ports left over, and ordered connections have no
+      // names.
+      std::map<std::string_view, NodeId, std::less<>> namedPorts;
       Named_port_connection = MemNamed_port_connection;
       while (Named_port_connection) {
         NodeId formalId = fC->Child(Named_port_connection);
@@ -1575,6 +1640,27 @@ bool NetlistElaboration::high_conn_(ModuleInstance* instance) {
 
         NodeId sigId = formalId;
         std::string_view formalName = fC->SymName(formalId);
+        if (!orderedConnection && !formalName.empty()) {
+          const auto [first, inserted] =
+              namedPorts.emplace(formalName, formalId);
+          if (!inserted) {
+            // Reported once; the first connection is the one bound.
+            SymbolTable* symbols =
+                m_compileDesign->getCompiler()->getSymbolTable();
+            const SymbolId name = symbols->registerSymbol(formalName);
+            Location loc(fC->getFileId(formalId), fC->Line(formalId),
+                         fC->Column(formalId), name);
+            Location firstLoc(fC->getFileId(first->second),
+                              fC->Line(first->second),
+                              fC->Column(first->second), name);
+            Error err(ErrorDefinition::ELAB_DUPLICATE_PORT_CONNECTION, loc,
+                      firstLoc);
+            m_compileDesign->getCompiler()->getErrorContainer()->addError(err);
+            Named_port_connection = fC->Sibling(Named_port_connection);
+            index++;
+            continue;
+          }
+        }
         NodeId Expression = fC->Sibling(formalId);
         if (orderedConnection) {
           Expression = formalId;

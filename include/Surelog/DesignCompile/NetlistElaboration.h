@@ -70,6 +70,8 @@ class NetlistElaboration final : public TestbenchElaboration {
  private:
   bool elaborate_(ModuleInstance* instance, bool recurse);
   bool high_conn_(ModuleInstance* instance);
+  void checkInputDrivers_(DesignComponent* component,
+                          const UHDM::VectorOfcont_assign* cassigns);
   bool elab_parameters_(ModuleInstance* instance, bool port_params);
   bool elab_interfaces_(ModuleInstance* instance);
   bool elab_generates_(ModuleInstance* instance);

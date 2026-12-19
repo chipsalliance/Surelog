@@ -553,6 +553,12 @@ bool ErrorDefinition::init() {
   rec(ELAB_UNDEFINED_LIBRARY_PACKAGE, WARNING, ELAB,
       "Undefined imported package of a library no source provides: \"%s\"");
   rec(ELAB_UNDECLARED_NAME, ERROR, ELAB, "No declaration of \"%s\"");
+  rec(ELAB_DUPLICATE_PORT_CONNECTION, ERROR, ELAB,
+      "Port \"%s\" is connected more than once", "%exloc first connection");
+  rec(ELAB_INPUT_VARIABLE_ASSIGN, ERROR, ELAB,
+      "Continuous assignment to input variable \"%s\"");
+  rec(ELAB_INPUT_NET_DRIVER, WARNING, ELAB,
+      "Continuous assignment drives input net \"%s\"");
   rec(ELAB_SYSTEM_FATAL, FATAL, ELAB, "Fatal elaboration %s");
   rec(ELAB_SYSTEM_ERROR, ERROR, ELAB, "Elaboration error %s");
   rec(ELAB_SYSTEM_WARNING, WARNING, ELAB, "Elaboration warning %s");
