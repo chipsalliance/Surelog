@@ -5,9 +5,6 @@
 -- conditions on 'path_name.  New: the same form as the value of a
 -- record signal, selected by an `in` port.  Each
 -- upstream assertion is a check_<n> port, TRUE for every input.
--- EXPECTED TO FAIL: check_3 is not proven on read_uhdm's netlist: a
--- record aggregate zero-extends the signed integer port v (a read_uhdm
--- defect, not Surelog's).
 entity cond5 is
     port ( sel : in natural range 0 to 3 := 0;
            v   : in integer range -100 to 100 := 0;
