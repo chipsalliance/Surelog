@@ -345,6 +345,7 @@ struct Sym {
   std::string aliasBase;
   any* aliasBaseObj = nullptr;
   int64_t aliasTl = 0, aliasTr = 0, aliasAl = 0, aliasAr = 0;
+  bool aliasUp = false;  // the alias's own range is written `to`
   // An alias that keeps the indices of what it names (no subtype of its
   // own, or the range of the name itself): a selection of the alias is the
   // same selection of that name.
@@ -2616,6 +2617,21 @@ class VhdlUhdmBuilder::Impl {
     const range* rg = rs->front();
     return constValue(rg->Left_expr(), l) && constValue(rg->Right_expr(), r);
   }
+
+  // The same with the direction of the range: the `to` or `downto` it is
+  // written with (vhpiIsUpP), never what its bounds say.  `40 to 25` is an
+  // ascending null range, `2 downto 5` a descending one (LRM 5.2.1).
+  static bool rangeBounds(const typespec* ts, int64_t& l, int64_t& r,
+                          bool& up) {
+    if (!rangeBounds(ts, l, r)) return false;
+    up = rangesOf(ts)->front()->VhpiIsUpP();
+    return true;
+  }
+
+  // The low and the high bound of the range l to / downto r: of a null
+  // range, low is greater than high (LRM 16.2.2: T'low, T'high).
+  static int64_t lowBound(int64_t l, int64_t r, bool up) { return up ? l : r; }
+  static int64_t highBound(int64_t l, int64_t r, bool up) { return up ? r : l; }
 
   // A copy of a range bound for a second parent: constants are duplicated.
   expr* dup(const expr* e) {
@@ -5152,7 +5168,8 @@ class VhdlUhdmBuilder::Impl {
 
   bool foldAttribute(const std::string& attr, const typespec* ts, int64_t& v) {
     int64_t l, r;
-    if (!rangeBounds(ts, l, r)) {
+    bool up = true;  // the predefined types below are ascending
+    if (!rangeBounds(ts, l, r, up)) {
       if (auto et = any_cast<const enum_typespec*>(ts)) {
         if (et->Enum_consts() == nullptr) return false;
         l = 0;
@@ -5176,24 +5193,25 @@ class VhdlUhdmBuilder::Impl {
         return false;
       }
     }
-    return foldBounds(attr, l, r, v);
+    return foldBounds(attr, l, r, up, v);
   }
 
-  // An attribute of the range l to/downto r.
-  static bool foldBounds(const std::string& attr, int64_t l, int64_t r,
+  // An attribute of the range l to r (`up`) or l downto r, which is null
+  // when its bounds are the other way round.
+  static bool foldBounds(const std::string& attr, int64_t l, int64_t r, bool up,
                          int64_t& v) {
     if (attr == "length")
-      v = (l > r ? l - r : r - l) + 1;
+      v = rangeLength(l, r, up);
     else if (attr == "high")
-      v = std::max(l, r);
+      v = highBound(l, r, up);
     else if (attr == "low")
-      v = std::min(l, r);
+      v = lowBound(l, r, up);
     else if (attr == "left")
       v = l;
     else if (attr == "right")
       v = r;
     else if (attr == "ascending")
-      v = l < r;
+      v = up;
     else
       return false;
     return true;
@@ -5263,7 +5281,7 @@ class VhdlUhdmBuilder::Impl {
         int64_t l, r;
         return constValue(sy->subRange->Left_expr(), l) &&
                constValue(sy->subRange->Right_expr(), r) &&
-               foldBounds(attr, l, r, v);
+               foldBounds(attr, l, r, sy->subRange->VhpiIsUpP(), v);
       }
       if (foldAttribute(attr, ts, v)) return true;
       // A constant or generic of type string whose value is known: its
@@ -5604,14 +5622,16 @@ class VhdlUhdmBuilder::Impl {
       if (idx.size() != 1 || idx[0]->formal_part() ||
           !evalActualPart(idx[0]->actual_part(), sc, k))
         return false;
-      const bool bounded = rangeBounds(ts, l, r);
-      if (bounded && (k < std::min(l, r) || k > std::max(l, r))) return false;
+      bool up = true;
+      const bool bounded = rangeBounds(ts, l, r, up);
+      if (bounded && (k < lowBound(l, r, up) || k > highBound(l, r, up)))
+        return false;
       int64_t pos = 0;
       for (VP::Element_associationContext* el : els) {
         if (el->choices() == nullptr) {
           // Positional: from the left bound, in the direction of the range.
           if (!bounded) return false;
-          if (k == (l <= r ? l + pos : l - pos)) found = el;
+          if (k == (up ? l + pos : l - pos)) found = el;
           pos++;
         } else {
           bool folded = true;
@@ -6211,9 +6231,8 @@ class VhdlUhdmBuilder::Impl {
   }
 
   // ----------------------------------------------------- type prototypes
-  // The index ranges of a constrained typespec.  `natural`: its index is
-  // not negative, so a negative bound is that of a null range, whose
-  // direction two folded bounds do not tell.
+  // The index ranges of a constrained typespec, each in the direction it is
+  // written in.  `natural`: its index is not negative.
   static bool tsDims(const typespec* ts, bool natural,
                      std::vector<VRange>& dims) {
     const VectorOfrange* rs = rangesOf(ts);
@@ -6224,7 +6243,7 @@ class VhdlUhdmBuilder::Impl {
           !constValue(rg->Right_expr(), d.r))
         return false;
       if (natural && (d.l < 0 || d.r < 0)) return false;
-      d.down = d.l > d.r;
+      d.down = !rg->VhpiIsUpP();
       dims.push_back(d);
     }
     return true;
@@ -6324,9 +6343,10 @@ class VhdlUhdmBuilder::Impl {
       p.lo = INT64_MIN;
       p.hi = INT64_MAX;
       if (rs && !rs->empty()) {
-        if (!rangeBounds(ts, l, r)) return false;
-        p.lo = std::min(l, r);
-        p.hi = std::max(l, r);
+        bool up = true;
+        if (!rangeBounds(ts, l, r, up)) return false;
+        p.lo = lowBound(l, r, up);
+        p.hi = highBound(l, r, up);
         p.i = l;
       } else if (name == "natural" || name == "positive") {
         p.lo = p.i = name == "natural" ? 0 : 1;
@@ -6392,8 +6412,9 @@ class VhdlUhdmBuilder::Impl {
       if (p.kind != Val::Int || !constValue(sy->subRange->Left_expr(), l) ||
           !constValue(sy->subRange->Right_expr(), r))
         return false;
-      p.lo = std::min(l, r);
-      p.hi = std::max(l, r);
+      const bool up = sy->subRange->VhpiIsUpP();
+      p.lo = lowBound(l, r, up);
+      p.hi = highBound(l, r, up);
       p.i = l;
     }
     return true;
@@ -7272,10 +7293,8 @@ class VhdlUhdmBuilder::Impl {
         v = static_cast<int64_t>(cur->elems.size());
       } else if (d.length() == 0) {
         if (attr != "length") return false;
-      } else if (!foldBounds(attr, d.l, d.r, v)) {
+      } else if (!foldBounds(attr, d.l, d.r, !d.down, v)) {
         return false;
-      } else if (attr == "ascending") {
-        v = !d.down;
       }
       hold = attr == "ascending" ? vBool(v != 0) : vInt(v);
       cur = &hold;
@@ -7322,8 +7341,8 @@ class VhdlUhdmBuilder::Impl {
       if (p.kind == Val::Array ? !valDimRange(p, 1, d) : !valScalarRange(p, d))
         return false;
       if (p.kind != Val::Array && attr == "length") return false;
-      if (d.length() == 0 || !foldBounds(attr, d.l, d.r, v)) return false;
-      if (attr == "ascending") v = !d.down;
+      if (d.length() == 0 || !foldBounds(attr, d.l, d.r, !d.down, v))
+        return false;
       hold = vInt(v);
       return true;
     }
@@ -10252,7 +10271,7 @@ class VhdlUhdmBuilder::Impl {
       const bool last = i + (args ? 2 : 1) == chain.size();
       int64_t v;
       if (sy.aliasSlice && last && args == nullptr &&
-          foldBounds(attr, sy.aliasAl, sy.aliasAr, v))
+          foldBounds(attr, sy.aliasAl, sy.aliasAr, sy.aliasUp, v))
         return intConst(v, next);
       static const std::set<std::string> kBounds{
           "left",   "right",     "high",  "low",
@@ -10716,9 +10735,10 @@ class VhdlUhdmBuilder::Impl {
   // The folded index range of a one-dimensional typespec.
   static bool tsBounds(const typespec* ts, VRange& d) {
     const VectorOfrange* rs = rangesOf(ts);
-    if (rs == nullptr || rs->size() != 1 || !rangeBounds(ts, d.l, d.r))
+    bool up = true;
+    if (rs == nullptr || rs->size() != 1 || !rangeBounds(ts, d.l, d.r, up))
       return false;
-    d.down = d.l > d.r;
+    d.down = !up;
     return true;
   }
 
@@ -12891,8 +12911,10 @@ class VhdlUhdmBuilder::Impl {
     }
     const VectorOfrange* rs = rangesOf(ts);
     int64_t l = 0, r = 0;
-    if (rs == nullptr || rs->size() != 1 || !rangeBounds(ts, l, r)) return {};
-    const bool down = rs->front()->Left_expr() && l > r;
+    bool up = true;
+    if (rs == nullptr || rs->size() != 1 || !rangeBounds(ts, l, r, up))
+      return {};
+    const bool down = !up;
     return std::to_string(l) + (down ? "_downto_" : "_to_") + std::to_string(r);
   }
 
@@ -13569,8 +13591,9 @@ class VhdlUhdmBuilder::Impl {
 
   static bool sameRange(const typespec* a, const typespec* b) {
     int64_t al, ar, bl, br;
-    return a && b && rangeBounds(a, al, ar) && rangeBounds(b, bl, br) &&
-           al == bl && ar == br;
+    bool aup = true, bup = true;
+    return a && b && rangeBounds(a, al, ar, aup) &&
+           rangeBounds(b, bl, br, bup) && al == bl && ar == br && aup == bup;
   }
 
   // --------------------------------------------------------- mode views
@@ -14072,12 +14095,15 @@ class VhdlUhdmBuilder::Impl {
               constValue(rg->Right_expr(), sy.aliasTr)) {
             sy.aliasAl = sy.aliasTl;
             sy.aliasAr = sy.aliasTr;
+            sy.aliasUp = rg->VhpiIsUpP();
             // The alias's own bounds, when it declares the same number of
             // elements under other indices.
             int64_t l = 0, r = 0;
-            const bool own = sy.ts && rangeBounds(sy.ts, l, r);
-            if (!own || std::abs(l - r) == std::abs(sy.aliasTl - sy.aliasTr)) {
-              if (own) sy.aliasAl = l, sy.aliasAr = r;
+            bool up = true;
+            const bool own = sy.ts && rangeBounds(sy.ts, l, r, up);
+            if (!own || rangeLength(l, r, up) ==
+                            rangeLength(sy.aliasTl, sy.aliasTr, sy.aliasUp)) {
+              if (own) sy.aliasAl = l, sy.aliasAr = r, sy.aliasUp = up;
               sy.aliasSlice = true;
               sy.aliasBase = id;
               sy.aliasBaseObj = base.obj;
@@ -14177,11 +14203,13 @@ class VhdlUhdmBuilder::Impl {
     }
     // The object under other bounds (LRM 6.6.2): an element of the alias
     // is the element at the same position, counted from the left.
+    bool aup = true, tup = true;
     if (int64_t tl, tr, al, ar;
         t.alias.empty() && t.aliasOf == nullptr && chain.size() == 1 &&
         rangesOf(ts)->size() == 1 && rangesOf(t.ts) &&
-        rangesOf(t.ts)->size() == 1 && rangeBounds(ts, al, ar) &&
-        rangeBounds(t.ts, tl, tr) && std::abs(al - ar) == std::abs(tl - tr)) {
+        rangesOf(t.ts)->size() == 1 && rangeBounds(ts, al, ar, aup) &&
+        rangeBounds(t.ts, tl, tr, tup) &&
+        rangeLength(al, ar, aup) == rangeLength(tl, tr, tup)) {
       Sym sy;
       sy.kind = Sym::Object;
       sy.ts = ts;
@@ -14194,6 +14222,7 @@ class VhdlUhdmBuilder::Impl {
       sy.aliasTr = tr;
       sy.aliasAl = al;
       sy.aliasAr = ar;
+      sy.aliasUp = aup;
       sc.add(name, sy);
       return;
     }
@@ -14885,7 +14914,9 @@ class VhdlUhdmBuilder::Impl {
       Ctx* at = nullptr;
       int64_t dim = 1;
       if (constValue(rg->Left_expr(), l) && constValue(rg->Right_expr(), rr)) {
-        ascending = l <= rr;
+        // In the direction the range is written in, which its bounds do not
+        // tell when it is null: over x'range, x being (40 to 25), none.
+        ascending = rg->VhpiIsUpP();
       } else if (rangeAttribute(ps->discrete_range(), sc, prefix, attr, at,
                                 dim) &&
                  prefix && prefix->name() == nullptr &&
@@ -15158,7 +15189,7 @@ class VhdlUhdmBuilder::Impl {
     const range* rg = rs->front();
     if (!constValue(rg->Left_expr(), l) || !constValue(rg->Right_expr(), r))
       return false;
-    up = rg->VhpiIsUpP() || l < r;
+    up = rg->VhpiIsUpP();
     return true;
   }
 
@@ -15439,7 +15470,7 @@ class VhdlUhdmBuilder::Impl {
         const range* rg = rs->at(dim - 1);
         if (!constValue(rg->Left_expr(), l) || !constValue(rg->Right_expr(), r))
           return false;
-        up = rg->VhpiIsUpP() || l < r;
+        up = rg->VhpiIsUpP();
         if (method == "left") return integer(l);
         if (method == "right") return integer(r);
         if (method == "low") return integer(up ? l : r);
@@ -15483,7 +15514,7 @@ class VhdlUhdmBuilder::Impl {
           if (!constValue(sy->subRange->Left_expr(), m.l) ||
               !constValue(sy->subRange->Right_expr(), m.r))
             return false;
-          m.up = sy->subRange->VhpiIsUpP() || m.l < m.r;
+          m.up = sy->subRange->VhpiIsUpP();
           m.bounded = true;
         }
       // A declared enumeration type: its literals are its bounds.
@@ -17270,7 +17301,9 @@ class VhdlUhdmBuilder::Impl {
           folded = false;
           return false;
         }
-        if (v >= std::min(l, r) && v <= std::max(l, r)) return true;
+        // A null range chooses nothing.
+        const bool up = rs[0]->VhpiIsUpP();
+        if (v >= lowBound(l, r, up) && v <= highBound(l, r, up)) return true;
       }
     }
     return false;
@@ -17335,7 +17368,9 @@ class VhdlUhdmBuilder::Impl {
         unsupported(fg, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
         return;
       }
-      bool ascending = l <= r;
+      // In the direction the range is written in: over x'range, x being
+      // (40 to 25), nothing is generated.
+      bool ascending = overCharacters ? l <= r : rs[0]->VhpiIsUpP();
       if (VP::RangeContext* rg = ps->discrete_range()->range())
         if (rg->explicit_range())
           ascending = rg->explicit_range()->direction()->KW_DOWNTO() == nullptr;
@@ -19228,8 +19263,12 @@ class VhdlUhdmBuilder::Impl {
   }
 
   // The index ranges the actuals give the ports of the unit being
-  // instantiated, by port.
-  using PortBounds = std::map<std::string, std::pair<int64_t, int64_t>>;
+  // instantiated, by port: l to r when `up`, else l downto r.
+  struct PortRange {
+    int64_t l = 0, r = 0;
+    bool up = false;
+  };
+  using PortBounds = std::map<std::string, PortRange>;
   const PortBounds* m_portBounds = nullptr;
   // ...and the length of each actual that is a value without bounds of its
   // own -- a string or bit string literal, a positional aggregate: the
@@ -19376,6 +19415,13 @@ class VhdlUhdmBuilder::Impl {
   // one, or a slice with static bounds.
   bool actualBounds(VP::Actual_partContext* ap, VScope& sc, int64_t& l,
                     int64_t& r) {
+    bool up = true;
+    return actualBounds(ap, sc, l, r, up);
+  }
+
+  // ...and its direction, `up` when it is written `to`.
+  bool actualBounds(VP::Actual_partContext* ap, VScope& sc, int64_t& l,
+                    int64_t& r, bool& up) {
     if (ap == nullptr || ap->name() != nullptr) return false;
     VP::Actual_designatorContext* ad = ap->actual_designator();
     VP::NameContext* n =
@@ -19389,8 +19435,9 @@ class VhdlUhdmBuilder::Impl {
     if (VP::Name_slice_partContext* sl = chain.back()->name_slice_part()) {
       if (sl->explicit_range() == nullptr) return false;
       const range* rg = buildExplicitRange(sl->explicit_range(), sc);
-      return rg && constValue(rg->Left_expr(), l) &&
-             constValue(rg->Right_expr(), r);
+      if (rg == nullptr) return false;
+      up = rg->VhpiIsUpP();
+      return constValue(rg->Left_expr(), l) && constValue(rg->Right_expr(), r);
     }
     const typespec* ts = nullptr;
     if (chain.size() == 1) {
@@ -19403,13 +19450,14 @@ class VhdlUhdmBuilder::Impl {
         // its value's bounds, `string(1 to length)` (LRM 9.3.2).
         l = 1;
         r = (int64_t)sy->str.size();
+        up = true;
         return true;
       }
     } else {
       ts = selectedType(n, sc);
     }
     const VectorOfrange* rs = rangesOf(ts);
-    return rs && rs->size() == 1 && rangeBounds(ts, l, r);
+    return rs && rs->size() == 1 && rangeBounds(ts, l, r, up);
   }
 
   // `entity "e"` or `component "c"`, as declared.
@@ -19964,14 +20012,15 @@ class VhdlUhdmBuilder::Impl {
           conns.emplace_back(formal, x);
           connElement[x] = ae;
           int64_t bl = 0, br = 0;
+          bool bup = true;
           if (m_elab && ent && !formal.empty()) {
             VRange d;
-            if (actualBounds(ae->actual_part(), sc, bl, br))
-              portBounds[formal] = {bl, br};
+            if (actualBounds(ae->actual_part(), sc, bl, br, bup))
+              portBounds[formal] = {bl, br, bup};
             else if (ae->actual_part()->name() == nullptr &&
                      exprBounds(x, sc, d) && d.length() > 0)
               // A value: a call (to_unsigned(4, 4)), a conversion.
-              portBounds[formal] = {d.l, d.r};
+              portBounds[formal] = {d.l, d.r, !d.down};
             else if (ae->actual_part()->name() == nullptr &&
                      ae->actual_part()->actual_designator() &&
                      ae->actual_part()->actual_designator()->expression()) {
@@ -20081,7 +20130,9 @@ class VhdlUhdmBuilder::Impl {
     if (m_elab && ent && !bindPorts)
       for (const auto& [formal, els] : partial) {
         int64_t bl = 0, br = 0;
-        if (piecesBounds(els, sc, bl, br)) portBounds[formal] = {bl, br};
+        // Ascending unless a slice descends (piecesBounds).
+        if (piecesBounds(els, sc, bl, br))
+          portBounds[formal] = {bl, br, bl < br};
         pieceTypes[formal] = piecesTypes(els, sc);
       }
     // For an inout port both parts are converted (LRM 6.5.7.1): in
@@ -22468,12 +22519,11 @@ class VhdlUhdmBuilder::Impl {
               }
             }
             if (b != portBounds->end()) {
-              ts = constrain(ts,
-                             {makeRange(intConst(b->second.first, id),
-                                        intConst(b->second.second, id), id,
-                                        // SV [l:r]: ascending when l < r.
-                                        b->second.first < b->second.second)},
-                             id);
+              ts = constrain(
+                  ts,
+                  {makeRange(intConst(b->second.l, id),
+                             intConst(b->second.r, id), id, b->second.up)},
+                  id);
               if (declNts == declTs) nts = ts;
             }
           }
@@ -23378,7 +23428,8 @@ class VhdlUhdmBuilder::Impl {
                 : (i < f.ports.size() ? f.ports[i] : std::string());
         int64_t l = 0, r = 0;
         if (!formal.empty() && svActualBounds(svp->High_conn(), l, r))
-          portBounds[formal] = {l, r};
+          // SV [l:r]: ascending when l < r.
+          portBounds[formal] = {l, r, l < r};
       }
     }
     m_portBounds = &portBounds;
