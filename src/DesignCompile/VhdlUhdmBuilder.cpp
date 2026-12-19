@@ -4282,18 +4282,25 @@ class VhdlUhdmBuilder::Impl {
   // whose formal types the operands fit is the only interpretation -- `r =
   // '1'` with `function "=" (x : r; y : std_logic) return boolean` -- or
   // hides the predefined homograph (LRM 12.3: `"=" (x, y : r)` declared with
-  // r).  The declarations of library ieee are left out: their operators are
-  // emitted as the operations (numeric_std's "+", std_logic_1164's "and").
-  // Every operand's type must be known here, one of them other than a
-  // literal's: an operand of unknown type fits any formal.  Innermost first,
-  // as findVisible(); of the fitting ones, the first that returns the type
-  // the context requires.
+  // r).  The declarations of libraries ieee and std are left out, but on a
+  // record (recordFormal()): their operators are emitted as the operations
+  // (numeric_std's "+", std_logic_1164's "and").  Every operand's type must be
+  // known here, one of them other than a literal's: an operand of unknown type
+  // fits any formal.  Innermost first, as findVisible(); of the fitting ones,
+  // the first that returns the type the context requires.
   const Sym* userOperatorFor(const std::string& symbol, const expr* a,
                              const expr* b, const Ctx* c,
                              const VScope& sc) const {
     if (a == nullptr) return nullptr;
-    std::vector<std::string> types{exprFamily(a)};
-    if (b) types.push_back(exprFamily(b));
+    // "#real": a real literal, which fits a formal of type real here
+    // (math_complex's `"*" (l : complex; r : real)` in `a * 2.0`).
+    auto operandFamily = [&](const expr* x) {
+      const constant* k = any_cast<const constant*>(x);
+      if (k && k->VpiConstType() == vpiRealConst) return std::string("#real");
+      return exprFamily(x);
+    };
+    std::vector<std::string> types{operandFamily(a)};
+    if (b) types.push_back(operandFamily(b));
     bool typed = false;
     for (const std::string& t : types) {
       if (t.empty()) return nullptr;
@@ -4310,10 +4317,14 @@ class VhdlUhdmBuilder::Impl {
             sy.formalTypes.size() != types.size())
           continue;
         const function* f = any_cast<const function*>(sy.obj);
-        if (f == nullptr || f->VpiFullName().rfind("ieee@", 0) == 0) continue;
+        if (f == nullptr) continue;
+        if ((f->VpiFullName().rfind("ieee@", 0) == 0 ||
+             f->VpiFullName().rfind("std@", 0) == 0) &&
+            !recordFormal(f) && !noPredefined(symbol, types))
+          continue;
         bool fits = true;
         for (size_t k = 0; fits && k < types.size(); k++)
-          fits = typeFits(family(sy.formalTypes[k]), types[k]);
+          fits = operandFits(family(sy.formalTypes[k]), types[k]);
         if (!fits) continue;
         if ((wanted.empty() || family(sy.returnType) == wanted) &&
             sameElementKinds(sy, operands, wantedLikeOf(c)))
@@ -4329,13 +4340,84 @@ class VhdlUhdmBuilder::Impl {
           if (const Sym* sy = consider(it->second)) return sy;
       }
       for (const PackageInfo* u : p->used) {
-        if (u->library == "ieee") continue;
         auto it = u->scope.syms.find(symbol);
         if (it != u->scope.syms.end())
           if (const Sym* sy = consider(it->second)) return sy;
       }
     }
+    // No overload returns the type the context requires, and the predefined
+    // operator does: that one is called (LRM 12.5).  `if L = R` in the body
+    // of `"=" (L, R : bit) return bit` compares with the predefined "=",
+    // which returns boolean; bound to the overload, the function called
+    // itself without end (#4717).
+    if (fitting && !wanted.empty() && predefinedResult(symbol, types) == wanted)
+      return nullptr;
     return fitting;
+  }
+
+  // typeFits(), and a real literal ("#real") fits a formal of type real.
+  static bool operandFits(const std::string& formal,
+                          const std::string& actual) {
+    if (actual == "#real") return formal == "real";
+    return typeFits(formal, actual);
+  }
+
+  // Whether no operator `symbol` is predefined for operands of families
+  // `types`, which is certain for: "mod" and "rem" of a real, "**" with a
+  // real exponent (LRM 9.2.7, 9.2.8).  math_real's `"MOD"(x, y)` and
+  // `"**"(x, y)` of two reals are calls of its functions.
+  static bool noPredefined(const std::string& symbol,
+                           const std::vector<std::string>& types) {
+    auto isReal = [](const std::string& t) {
+      return t == "real" || t == "#real";
+    };
+    if ((symbol == "mod" || symbol == "rem") &&
+        std::any_of(types.begin(), types.end(), isReal))
+      return true;
+    return symbol == "**" && types.size() == 2 && isReal(types[1]);
+  }
+
+  // Whether a formal of `f` is a record.  The operators libraries ieee and
+  // std declare on other types (numeric_std's "+", std_logic_1164's "and")
+  // are emitted as the operations; those on a record (math_complex's "+"
+  // on complex, std.env's on time_record), for which no operator is
+  // predefined, are calls of the library's functions (#4716).
+  static bool recordFormal(const function* f) {
+    if (f->Io_decls() == nullptr) return false;
+    return std::any_of(
+        f->Io_decls()->begin(), f->Io_decls()->end(), [](const io_decl* io) {
+          return any_cast<const struct_typespec*>(typeOf(io->Typespec())) !=
+                 nullptr;
+        });
+  }
+
+  // The type family of the result of the predefined operator `symbol` for
+  // operands of families `types` (exprFamily()), else "": none, or not
+  // known here.  Its operands are of one type, which a literal fits: a
+  // relational operator returns boolean, an arithmetic or logical one that
+  // type.
+  static std::string predefinedResult(const std::string& symbol,
+                                      const std::vector<std::string>& types) {
+    std::string t;
+    for (const std::string& x : types) {
+      if (x.empty()) return "";
+      if (x.front() == '#') continue;
+      if (t.empty())
+        t = x;
+      else if (t != x)
+        return "";
+    }
+    if (t.empty()) return "";
+    for (const std::string& x : types)
+      if (x.front() == '#' && !operandFits(t, x)) return "";
+    if (symbol == "=" || symbol == "/=" || symbol == "<" || symbol == "<=" ||
+        symbol == ">" || symbol == ">=")
+      return "boolean";
+    if (logicalOp(symbol) || symbol == "not" || symbol == "+" ||
+        symbol == "-" || symbol == "*" || symbol == "/" || symbol == "mod" ||
+        symbol == "rem" || symbol == "abs")
+      return t;
+    return "";
   }
 
   // `a op b`, `op a`: a call of the function of the design that overloads
@@ -8810,6 +8892,26 @@ class VhdlUhdmBuilder::Impl {
     return asContextType(r, family);
   }
 
+  // `build()` of the expression written `x`, where a value of type family
+  // `family` is required (an operand of an operator whose context requires
+  // that type, a condition).  Unlike buildExprAs(), the value is left as
+  // built.
+  template <typename X, typename F>
+  expr* withWanted(X* x, const std::string& family, F&& build) {
+    if (x == nullptr || family.empty() || family.front() == '#') return build();
+    const WantedResult saved = m_wanted;
+    m_wanted = {x->getStart(), x->getStop(), family};
+    expr* r = build();
+    m_wanted = saved;
+    return r;
+  }
+
+  // A condition: an expression of type boolean (LRM 10.2), where an
+  // overload of "=" returning another type is not the one called (#4717).
+  expr* buildCondition(VP::ExpressionContext* x, VScope& sc) {
+    return withWanted(x, "boolean", [&] { return buildExpr(x, sc); });
+  }
+
   // An object of the result type required of the call written `c`, else
   // null.
   const any* wantedLikeOf(const Ctx* c) const {
@@ -8832,8 +8934,14 @@ class VhdlUhdmBuilder::Impl {
                            buildPrimary(e->primary(), sc), nullptr, e, sc);
     }
     if (e->expression().size() == 2) {
-      expr* a = buildExpr(e->expression(0), sc);
-      expr* b = buildExpr(e->expression(1), sc);
+      // The predefined logical operators return the type of their operands:
+      // the type the context requires of `a and b` is that of a and of b.
+      const std::string w =
+          e->logical_operator() ? wantedResultOf(e) : std::string();
+      expr* a = withWanted(e->expression(0), w,
+                           [&] { return buildExpr(e->expression(0), sc); });
+      expr* b = withWanted(e->expression(1), w,
+                           [&] { return buildExpr(e->expression(1), sc); });
       int type = 0;
       std::string symbol;
       if (e->relational_operator()) {
@@ -8916,18 +9024,34 @@ class VhdlUhdmBuilder::Impl {
 
   expr* buildSimple(VP::Simple_expressionContext* e, VScope& sc) {
     if (e == nullptr) return nullptr;
+    // The predefined arithmetic and logical operators return the type of
+    // their (left) operand: the type the context requires of `a + b` is
+    // required of a and of b, of `a ** n` of a, of `-a`, `abs a`, `not a`
+    // of a.  `d := a + b + c` with `"+" (a, b : integer) return bit`
+    // visible adds integers (#4717).
+    const std::string w = wantedResultOf(e);
     if (!e->primary().empty()) {
-      expr* a = buildPrimary(e->primary(0), sc);
-      if (e->primary().size() == 2)
+      if (e->primary().size() == 2) {
+        expr* a = withWanted(e->primary(0), w,
+                             [&] { return buildPrimary(e->primary(0), sc); });
         return applyOperator("**", vpiPowerOp, a,
                              buildPrimary(e->primary(1), sc), e, sc);
-      return a;
+      }
+      VP::PrimaryContext* p0 = e->primary(0);
+      return withWanted(p0, w, [&] { return buildPrimary(p0, sc); });
     }
     if (e->simple_expression().size() == 2) {
       if (concatenation(e) && (m_garbageCollected || m_probe))
         return buildConcatChain(e, sc);
-      expr* a = buildSimple(e->simple_expression(0), sc);
-      expr* b = buildSimple(e->simple_expression(1), sc);
+      const std::string wo =
+          (e->multiplying_operator() ||
+           (e->adding_operator() && e->adding_operator()->getText() != "&"))
+              ? w
+              : std::string();
+      VP::Simple_expressionContext* x0 = e->simple_expression(0);
+      VP::Simple_expressionContext* x1 = e->simple_expression(1);
+      expr* a = withWanted(x0, wo, [&] { return buildSimple(x0, sc); });
+      expr* b = withWanted(x1, wo, [&] { return buildSimple(x1, sc); });
       int type = 0;
       std::string symbol;
       if (e->multiplying_operator()) {
@@ -8939,7 +9063,10 @@ class VhdlUhdmBuilder::Impl {
       }
       return applyOperator(symbol, type, a, b, e, sc);
     }
-    expr* a = buildSimple(e->simple_expression(0), sc);
+    VP::Simple_expressionContext* x0 = e->simple_expression(0);
+    expr* a = (e->sign() || e->KW_ABS() || e->KW_NOT())
+                  ? withWanted(x0, w, [&] { return buildSimple(x0, sc); })
+                  : buildSimple(x0, sc);
     if (e->sign())
       return applyOperator(e->sign()->getText(),
                            e->sign()->getText() == "-" ? vpiMinusOp : vpiPlusOp,
@@ -9274,9 +9401,12 @@ class VhdlUhdmBuilder::Impl {
     const bool charIndexed =
         m_aggIndexType != nullptr && m_aggIndexType == builtinType("character");
     m_aggIndexType = nullptr;
-    // (x): a parenthesized expression.
-    if (els.size() == 1 && els[0]->choices() == nullptr)
-      return buildExpr(els[0]->expression(), sc);
+    // (x): a parenthesized expression, of the type the context requires of
+    // (x).
+    if (els.size() == 1 && els[0]->choices() == nullptr) {
+      VP::ExpressionContext* x = els[0]->expression();
+      return withWanted(x, wantedResultOf(a), [&] { return buildExpr(x, sc); });
+    }
     if (expr* rep = replication(els, sc)) return rep;
     operation* op = makeOp(vpiAssignmentPatternOp, a);
     // A positional aggregate is in the order of its type already: of the
@@ -9742,6 +9872,20 @@ class VhdlUhdmBuilder::Impl {
     return r ? r->Actual_typespec() : nullptr;
   }
 
+  // The type of the object `a` a name denotes: a formal, a constant, a
+  // signal or a variable, a field; else null.
+  static const typespec* objectType(const any* a) {
+    if (a == nullptr) return nullptr;
+    if (const io_decl* io = any_cast<const io_decl*>(a))
+      return typeOf(io->Typespec());
+    if (const parameter* pm = any_cast<const parameter*>(a))
+      return typeOf(pm->Typespec());
+    if (const expr* e = any_cast<const expr*>(a)) return typeOf(e->Typespec());
+    if (const typespec_member* m = any_cast<const typespec_member*>(a))
+      return typeOf(m->Typespec());
+    return nullptr;
+  }
+
   // The type family of an expression, as far as it is known here.
   std::string exprFamily(const any* x) const {
     if (x == nullptr) return "";
@@ -9768,15 +9912,7 @@ class VhdlUhdmBuilder::Impl {
           return a->VpiParent() && any_cast<const typespec*>(a->VpiParent())
                      ? tsFamily(any_cast<const typespec*>(a->VpiParent()))
                      : "";
-        if (const io_decl* io = any_cast<const io_decl*>(a))
-          return tsFamily(typeOf(io->Typespec()));
-        if (const parameter* pm = any_cast<const parameter*>(a))
-          return tsFamily(typeOf(pm->Typespec()));
-        if (const expr* e = any_cast<const expr*>(a))
-          return tsFamily(typeOf(e->Typespec()));
-        if (const typespec_member* m = any_cast<const typespec_member*>(a))
-          return tsFamily(typeOf(m->Typespec()));
-        return "";
+        return tsFamily(objectType(a));
       }
       case uhdmhier_path: {
         // r.f: the type of its last element.
@@ -9792,9 +9928,19 @@ class VhdlUhdmBuilder::Impl {
         return "";
       }
       case uhdmbit_select: {
+        // An element of an array: the array's element type (`prods(i)` of
+        // a complex_vector is a complex, #4715).
         const any* a = static_cast<const bit_select*>(x)->Actual_group();
-        const std::string base =
-            a ? exprFamily(a) : std::string();  // never a select of a select
+        const typespec* ats = a ? objectType(a) : nullptr;
+        if (const array_typespec* at = any_cast<const array_typespec*>(ats))
+          if (at->Ranges() && at->Ranges()->size() == 1)
+            if (const typespec* et = typeOf(at->Elem_typespec()))
+              return tsFamily(et);
+        std::string base;
+        if (ats)
+          base = tsFamily(ats);
+        else if (a)
+          base = exprFamily(a);  // never a select of a select
         if (base == "std_ulogic_vector" || base == "unsigned" ||
             base == "signed")
           return "std_ulogic";
@@ -9825,12 +9971,20 @@ class VhdlUhdmBuilder::Impl {
           default:
             break;
         }
+        // The type of its operands; with an integer (or real) one, the
+        // other's (`u + 1`, `t * n`).  Of two other types, not known: the
+        // predefined `std_logic or r_clk` is no operation of r_clk (#4715).
+        std::string fam;
         if (op->Operands())
           for (const any* o : *op->Operands()) {
             const std::string f = exprFamily(o);
-            if (!f.empty() && f.front() != '#') return f;
+            if (f.empty() || f.front() == '#' || f == fam) continue;
+            if (fam.empty() || fam == "integer" || fam == "real")
+              fam = f;
+            else if (f != "integer" && f != "real")
+              return "";
           }
-        return "";
+        return fam;
       }
       case uhdmattribute_name: {
         // x'length and x'pos(v) are integers; so are the bounds of an
@@ -9899,7 +10053,8 @@ class VhdlUhdmBuilder::Impl {
       const Sym* ieee = nullptr;
       if (sy && sy->obj && any_cast<const function*>(sy->obj) &&
           any_cast<const function*>(sy->obj)->VpiFullName().rfind("ieee@", 0) ==
-              0)
+              0 &&
+          !noPredefined(lower(name), types))
         std::swap(sy, ieee);
       // No operator function of these operands is declared: the predefined
       // operator, which nothing declares -- what `a op b` builds.
@@ -11978,7 +12133,7 @@ class VhdlUhdmBuilder::Impl {
     expr* result = buildExpr(xs.back(), sc);
     for (int k = (int)cs.size() - 1; k >= 0; k--) {
       operation* op = makeOp(vpiConditionOp, ce);
-      addOperand(op, buildExpr(cs[k]->expression(), sc));
+      addOperand(op, buildCondition(cs[k]->expression(), sc));
       addOperand(op, buildExpr(xs[k], sc));
       addOperand(op, result);
       result = op;
@@ -14527,7 +14682,7 @@ class VhdlUhdmBuilder::Impl {
       const std::vector<VP::Expression_or_unaffectedContext*> values =
           ce->expression_or_unaffected();
       for (size_t k = 0; k < ce->condition().size(); k++) {
-        conds.push_back(buildExpr(ce->condition(k)->expression(), sc));
+        conds.push_back(buildCondition(ce->condition(k)->expression(), sc));
         bodies.push_back(arm(values[k]));
       }
       any* els = nullptr;
@@ -14553,7 +14708,7 @@ class VhdlUhdmBuilder::Impl {
         std::vector<expr*> conds;
         std::vector<any*> bodies;
         for (size_t k = 0; k < cw->condition().size(); k++) {
-          conds.push_back(buildExpr(cw->condition(k)->expression(), sc));
+          conds.push_back(buildCondition(cw->condition(k)->expression(), sc));
           bodies.push_back(waveformAssign(w->target(), cw->waveform(k),
                                           w->delay_mechanism(), cw->waveform(k),
                                           sc));
@@ -14604,7 +14759,7 @@ class VhdlUhdmBuilder::Impl {
       const std::vector<VP::Expression_or_unaffectedContext*> values =
           ce->expression_or_unaffected();
       for (size_t k = 0; k < ce->condition().size(); k++) {
-        conds.push_back(buildExpr(ce->condition(k)->expression(), sc));
+        conds.push_back(buildCondition(ce->condition(k)->expression(), sc));
         bodies.push_back(arm(values[k]));
       }
       any* els = nullptr;
@@ -14700,7 +14855,7 @@ class VhdlUhdmBuilder::Impl {
     if (is->condition()) {
       while_stmt* w = loc(s.MakeWhile_stmt(), lp);
       if (!label.empty()) w->VpiName(label);
-      expr* c = buildExpr(is->condition()->expression(), sc);
+      expr* c = buildCondition(is->condition()->expression(), sc);
       c->VpiParent(w);
       w->VpiCondition(c);
       any* body = buildSeq(lp->sequence_of_statements(), sc);
@@ -15586,7 +15741,7 @@ class VhdlUhdmBuilder::Impl {
       std::vector<any*> bodies;
       for (size_t k = 0; k < is->condition().size(); k++) {
         if (known) *known = before;
-        conds.push_back(buildExpr(is->condition(k)->expression(), sc));
+        conds.push_back(buildCondition(is->condition(k)->expression(), sc));
         bodies.push_back(alternative(
             [&] { return buildSeq(is->sequence_of_statements(k), sc); }));
       }
@@ -15623,7 +15778,7 @@ class VhdlUhdmBuilder::Impl {
       continue_stmt* c = loc(s.MakeContinue_stmt(), ns);
       if (ns->label()) c->VhpiLoopLabelNameP(idOf(ns->label()));
       if (ns->condition()) {
-        expr* x = buildExpr(ns->condition()->expression(), sc);
+        expr* x = buildCondition(ns->condition()->expression(), sc);
         x->VpiParent(c);
         c->Condition(x);
       }
@@ -15633,7 +15788,7 @@ class VhdlUhdmBuilder::Impl {
       break_stmt* b = loc(s.MakeBreak_stmt(), es);
       if (es->label()) b->VhpiLoopLabelNameP(idOf(es->label()));
       if (es->condition()) {
-        expr* x = buildExpr(es->condition()->expression(), sc);
+        expr* x = buildCondition(es->condition()->expression(), sc);
         x->VpiParent(b);
         b->Condition(x);
       }
@@ -15667,7 +15822,7 @@ class VhdlUhdmBuilder::Impl {
             return rk;
           };
           for (size_t k = 0; k < ce->condition().size(); k++) {
-            conds.push_back(buildExpr(ce->condition(k)->expression(), sc));
+            conds.push_back(buildCondition(ce->condition(k)->expression(), sc));
             bodies.push_back(returnOf(ce->expression_or_unaffected(k)));
           }
           any* els = nullptr;
@@ -15681,7 +15836,7 @@ class VhdlUhdmBuilder::Impl {
                         m_returnFamily, sc);
         for (int k = (int)ce->condition().size() - 1; k >= 0; k--) {
           operation* op = makeOp(vpiConditionOp, ce);
-          addOperand(op, buildExpr(ce->condition(k)->expression(), sc));
+          addOperand(op, buildCondition(ce->condition(k)->expression(), sc));
           addOperand(op,
                      buildExprAs(ce->expression_or_unaffected(k)->expression(),
                                  m_returnFamily, sc));
@@ -15695,7 +15850,7 @@ class VhdlUhdmBuilder::Impl {
       if (rs->condition()) {
         // return when c;
         if_stmt* i = loc(s.MakeIf_stmt(), rs);
-        expr* c = buildExpr(rs->condition()->expression(), sc);
+        expr* c = buildCondition(rs->condition()->expression(), sc);
         c->VpiParent(i);
         i->VpiCondition(c);
         r->VpiParent(i);
@@ -15718,8 +15873,8 @@ class VhdlUhdmBuilder::Impl {
         w->Sensitivities(xs);
       }
       if (ws->condition_clause()) {
-        expr* c =
-            buildExpr(ws->condition_clause()->condition()->expression(), sc);
+        expr* c = buildCondition(
+            ws->condition_clause()->condition()->expression(), sc);
         c->VpiParent(w);
         w->VpiCondition(c);
       }
@@ -15888,7 +16043,7 @@ class VhdlUhdmBuilder::Impl {
   // by default).
   immediate_assert* buildAssertion(VP::AssertionContext* as, VScope& sc) {
     immediate_assert* a = loc(s.MakeImmediate_assert(), as);
-    expr* c = buildExpr(as->condition()->expression(), sc);
+    expr* c = buildCondition(as->condition()->expression(), sc);
     c->VpiParent(a);
     a->Expr(c);
     VP::ExpressionContext* msg = nullptr;
@@ -16547,7 +16702,7 @@ class VhdlUhdmBuilder::Impl {
         std::vector<expr*> conds;
         std::vector<any*> bodies;
         for (size_t k = 0; k < nc; k++) {
-          conds.push_back(buildExpr(cw->condition(k)->expression(), sc));
+          conds.push_back(buildCondition(cw->condition(k)->expression(), sc));
           bodies.push_back(waveformAssign(t, cw->waveform(k),
                                           gany->delay_mechanism(),
                                           cw->waveform(k), sc));
@@ -16629,7 +16784,7 @@ class VhdlUhdmBuilder::Impl {
       expr* result = values.back();
       for (int k = (int)nc - 1; k >= 0; k--) {
         operation* op = makeOp(vpiConditionOp, cw);
-        addOperand(op, buildExpr(cw->condition(k)->expression(), sc));
+        addOperand(op, buildCondition(cw->condition(k)->expression(), sc));
         addOperand(op, values[k]);
         addOperand(op, result);
         result = op;
@@ -16648,7 +16803,7 @@ class VhdlUhdmBuilder::Impl {
     std::vector<expr*> conds;
     std::vector<any*> bodies;
     for (size_t k = 0; k < nc; k++) {
-      conds.push_back(buildExpr(cw->condition(k)->expression(), sc));
+      conds.push_back(buildCondition(cw->condition(k)->expression(), sc));
       bodies.push_back(waveformAssign(ca->target(), cw->waveform(k),
                                       ca->delay_mechanism(), cw->waveform(k),
                                       sc));

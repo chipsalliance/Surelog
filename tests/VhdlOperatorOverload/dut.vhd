@@ -118,3 +118,87 @@ begin
   p_and <= a and s;
   p_not <= not s;
 end architecture;
+
+-- An overload whose result type is not the one the context requires does
+-- not hide the predefined operator (LRM 12.5, #4717): a condition requires
+-- boolean, an assignment its target's type, an operand of a predefined
+-- arithmetic or logical operator the type that operator returns.  In the
+-- bodies below, `L = R` and `a + b` are the predefined operators; bound to
+-- the overloads, the functions called themselves without end.
+-- Oracle: nvc 1.23.1, with x = y = '1', n = 2, m = 3, a = '1', b = s = '0':
+-- r_eq = r_cond = '1', r_add = '0', r_eqb = r_neb = true, r_int = 6,
+-- r_ne = '1', r_nen = '0'; with av = "0010", q.a = '1': r_or1 = '0',
+-- r_or2 = '0'.
+library ieee;
+use ieee.std_logic_1164.all;
+package pc is
+  type rc is record a : std_logic; end record;
+  function "or" (x : std_logic; y : rc) return std_logic;
+  function "=" (L : bit; R : bit) return bit;
+  function "+" (a, b : integer) return bit;
+  function "/=" (L, R : std_logic) return std_logic;
+end package;
+package body pc is
+  function "or" (x : std_logic; y : rc) return std_logic is
+  begin
+    return x xor y.a;
+  end function;
+  function "=" (L : bit; R : bit) return bit is
+  begin
+    if L = R then
+      return '1';
+    else
+      return '0';
+    end if;
+  end function;
+  function "+" (a, b : integer) return bit is
+    variable d : integer := 0;
+  begin
+    d := a + b + d;
+    if (d > 0) then
+      return '0';
+    end if;
+    return '1';
+  end function;
+  function "/=" (L, R : std_logic) return std_logic is
+  begin
+    if (L /= R) then
+      return '1';
+    end if;
+    return '0';
+  end function;
+end package body;
+
+library ieee;
+use ieee.std_logic_1164.all;
+use work.pc.all;
+entity opres is
+  port (x, y : in bit;
+        n, m : in integer;
+        a, b, s : in std_logic;
+        r_eq, r_cond, r_add : out bit;
+        r_eqb : out boolean;
+        r_int : out integer;
+        r_ne, r_nen : out std_logic;
+        r_neb : out boolean;
+        av : in std_logic_vector(3 downto 0);
+        q : in rc;
+        r_or1, r_or2 : out std_logic);
+end entity;
+architecture rtl of opres is
+begin
+  -- the overloads
+  r_eq <= x = y;
+  r_add <= n + m;
+  r_ne <= (s /= '1') and (a /= b);
+  r_nen <= not ((not a) /= '1');
+  -- an element of a std_logic_vector is a std_logic (#4715): the overload
+  -- of "or" with a record, and the predefined "not" of what it returns
+  r_or1 <= av(1) or q;
+  r_or2 <= not ((not av(1)) or q);
+  -- the predefined operators
+  r_eqb <= x = y;
+  r_cond <= '1' when x = y else '0';
+  r_int <= n + m + 1;
+  r_neb <= s /= '1';
+end architecture;
