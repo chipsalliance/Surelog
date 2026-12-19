@@ -4,9 +4,6 @@
 // through the VHDL package imported in SV.  check_1 is 1 for every input.
 // Oracle: golden.vhd, top.sv written in VHDL, run under nvc (--std=2019)
 // with every check TRUE.
-// EXPECTED TO FAIL on uhdm2rtlil's read_uhdm: the ascending array of
-// records crosses the port with its elements in opposite order on the two
-// sides (a read_uhdm defect, not Surelog's).
 module sv_top_vhdl_scalar_types
   import typ_pkg::*;
   (input  logic       en,

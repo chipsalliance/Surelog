@@ -13,9 +13,6 @@
 -- rec_t`.  The upstream entities were empty or only asserted; here the
 -- master sides compute each record's c from its a, the data comes from
 -- `in` ports, and each check_<n> port is TRUE for every input.
--- EXPECTED TO FAIL: check_2 is not proven on read_uhdm's netlist: writes
--- to the elements of an array mode-view port are not rebased on its index
--- range 1 to 3 (uhdm2rtlil #2184).
 package pack is
     type rec_t is record
         a : bit_vector(3 downto 0);

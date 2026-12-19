@@ -12,10 +12,6 @@
 -- ports, and each check_<n> port is TRUE for every input.  (Physical,
 -- floating, access and file generic types are not synthesizable and are
 -- dropped.)
--- EXPECTED TO FAIL: check_2 and check_4 are not proven on read_uhdm's
--- netlist: minimum / maximum of characters compare signed (uhdm2rtlil
--- #2266), and abs of a narrow integer-range value is taken at its width
--- (uhdm2rtlil #2265).
 entity c1 is
     generic ( type t is <> );
     port ( x, y : in t; lo, hi : out t; lt, eq : out boolean );

@@ -6,9 +6,6 @@
 -- (m_axis.data'range).  A new top constrains the record, drives the
 -- view's `in` element from an `in` port, and a check_<n> port observes
 -- what the instance drives.
--- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist,
--- because of a read_uhdm defect (the unconstrained element of a record port measures
--- one bit in the sub-entity).
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;

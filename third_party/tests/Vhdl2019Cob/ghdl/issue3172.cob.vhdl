@@ -7,9 +7,6 @@
 -- top drives the views' `in` elements from `in` ports, and check_<n>
 -- compares the stage, cycle by cycle, with a reference model written
 -- without views: TRUE in every cycle (both start uninitialized).
--- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist: the
--- unconstrained record element of a view port measures one bit in the
--- sub-entity (a read_uhdm defect, not Surelog's; as view3 / issue3173).
 library ieee;
   use ieee.std_logic_1164.all;
   use ieee.numeric_std.all;

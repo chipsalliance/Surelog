@@ -8,9 +8,6 @@
 -- the body calls minimum and gets the body's; outside the package the
 -- predefined minimum is still the one visible.  The values come from
 -- `in` ports, and each check_<n> port is TRUE for every input.
--- EXPECTED TO FAIL: check_3 is not proven on read_uhdm's netlist: x'left
--- of an unconstrained formal whose actual is an aggregate is not evaluated
--- (uhdm2rtlil #2196).
 package issue760_pkg is
     type t_array is array (natural range <>) of integer;
     function leftmost (x : t_array) return integer;

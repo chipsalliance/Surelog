@@ -6,9 +6,6 @@
 -- declares a local of ArrayType(1 to Size).  Instantiated for
 -- integer_vector.  The fill value comes from an `in` port, and the
 -- upstream assertion is a check_<n> port, TRUE for every input.
--- EXPECTED TO FAIL: check_2 is not proven on read_uhdm's netlist: the
--- compile-time call of a function returning an (others => x) aggregate
--- evaluates to 0 (uhdm2rtlil #2269).
 package ArrayGenericUsagePkg is
   generic (type ArrayType is array (type is range <>) of type is private ) ;
 

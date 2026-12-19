@@ -6,11 +6,8 @@
 -- result_t (a signal initial value, a constant and variables of three
 -- widths).  The base value comes from an `in` port, and each check_<n> port
 -- is TRUE for every input.
--- EXPECTED TO FAIL: check_2, check_3 and check_4 are not proven on
--- read_uhdm's netlist: iota's descending result comes back reversed
--- (uhdm2rtlil #2277), the constant c1 compared with an aggregate and s1
--- initialised from iota(5) are wrong (uhdm2rtlil #2275), and x'length of
--- resize's unconstrained formal is not evaluated (uhdm2rtlil #2196).
+-- EXPECTED TO FAIL: check_4 is not proven on read_uhdm's netlist: x'length
+-- of resize's unconstrained formal is not evaluated (uhdm2rtlil #2196).
 entity lcs2016_72b is
   port ( a : in integer range -1000 to 1000 := 0;
          y_o : out integer;

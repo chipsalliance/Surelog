@@ -6,9 +6,6 @@
 -- 'converse alias view port, wired straight through.  The upstream tb
 -- drove constants; here `in` ports drive the views' in elements, and
 -- check_<n> ports are TRUE for every input.
--- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist: the
--- unconstrained record element of a view port measures one bit in the
--- sub-entity (a read_uhdm defect, not Surelog's; as view3 / issue3173).
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

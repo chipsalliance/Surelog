@@ -7,9 +7,9 @@
 -- package declares a constant of the generic type and a function that
 -- concatenates two images.  The operands are `in` ports; each upstream
 -- assertion is a check_<n> port, TRUE for every input.
--- EXPECTED TO FAIL: check_1, check_3 and check_4 are not proven on
--- read_uhdm's netlist: the implicit to_string of numeric_std signed is not
--- bound (uhdm2rtlil #2190).
+-- EXPECTED TO FAIL: read_uhdm refusal (uhdm2rtlil #2190): the implicit
+-- to_string of a numeric_std signed value known only at run time is
+-- simulation-only state, and the check ports read it.
 package testpkg is
     generic (
         type A;

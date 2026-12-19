@@ -7,10 +7,6 @@
 // output is 1 for every input value.
 // Oracle: golden.vhd, the same top in VHDL, run under nvc (--std=2019)
 // with every check TRUE.
-// EXPECTED TO FAIL: check_1, check_2 and check_4 are not proven on
-// read_uhdm's netlist: the VHDL entity's sums and differences of its
-// narrow integer-range ports are taken at the ports' width and
-// signedness (uhdm2rtlil #2265).
 module sv_top_vhdl_integer_range_ports
   (input  logic signed [3:0] sa,
    input  logic [3:0] ub,

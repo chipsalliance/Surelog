@@ -6,9 +6,6 @@
 -- element written by its index.  A new top instantiates the three
 -- entities, and check_<n> ports observe what each one drives through its
 -- view: TRUE for every input value.
--- EXPECTED TO FAIL: check_2 and check_3 are not proven on read_uhdm's
--- netlist: an array view port's element writes are not rebased on the
--- array's index range (a read_uhdm defect, not Surelog's).
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

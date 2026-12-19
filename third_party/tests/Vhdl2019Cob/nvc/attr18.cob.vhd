@@ -4,8 +4,9 @@
 -- y'length on a variable of an enumeration type) beside t_abc'length and
 -- t_small'length.  The variables take their values from `in` ports, and
 -- each upstream assertion is a check_<n> port, TRUE for every input.
--- EXPECTED TO FAIL: check_1 is not proven on read_uhdm's netlist: 'image
--- of a non-static value is not evaluated (uhdm2rtlil #2190).
+-- EXPECTED TO FAIL: read_uhdm refusal (uhdm2rtlil #2190): 'image of a
+-- value known only at run time is simulation-only state, and a check port
+-- reads it.
 entity attr18 is
     port ( xi : in integer range -1000 to 1000 := 42;
            n  : in integer range -1000 to 1000 := 5;
