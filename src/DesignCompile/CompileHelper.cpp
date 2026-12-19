@@ -2453,6 +2453,7 @@ bool CompileHelper::compileNetDeclaration(DesignComponent* component,
   bool isSigned = false;
   VObjectType nettype = VObjectType::slNoType;
   VObjectType subnettype = VObjectType::slNoType;
+  NodeId strength;
   NodeId NetTypeOrTrireg_Net = fC->Child(id);
   NodeId NetType = fC->Child(NetTypeOrTrireg_Net);
   if (!NetType) {
@@ -2464,6 +2465,15 @@ bool CompileHelper::compileNetDeclaration(DesignComponent* component,
       }
     }
     NodeId Data_type_or_implicit = fC->Sibling(NetType);
+    // `net_type [drive_strength | charge_strength] ...` (LRM 6.7):
+    // `wire (strong0, weak1) w = x;`, `trireg (small) t;`.  The strength
+    // node precedes the data type; it was read as the data type and the
+    // declaration was dropped (#4727).
+    if (fC->Type(Data_type_or_implicit) == VObjectType::paDrive_strength ||
+        fC->Type(Data_type_or_implicit) == VObjectType::paCharge_strength) {
+      strength = Data_type_or_implicit;
+      Data_type_or_implicit = fC->Sibling(Data_type_or_implicit);
+    }
     Packed_dimension = fC->Child(Data_type_or_implicit);
     if (fC->Type(Packed_dimension) == VObjectType::paSigning_Signed) {
       isSigned = true;
@@ -2525,6 +2535,7 @@ bool CompileHelper::compileNetDeclaration(DesignComponent* component,
                                Unpacked_dimension, false);
       if (portRef) portRef->setLowConn(sig);
       sig->setDelay(delay);
+      sig->setDriveStrength(strength);
       sig->setStatic();
       sig->setTypespecId(NetType);
       sig->attributes(attributes);
@@ -2539,6 +2550,7 @@ bool CompileHelper::compileNetDeclaration(DesignComponent* component,
                      VObjectType::slNoType, NetType, Unpacked_dimension, false);
       if (portRef) portRef->setLowConn(sig);
       sig->setDelay(delay);
+      sig->setDriveStrength(strength);
       sig->setStatic();
       sig->attributes(attributes);
       if (isSigned) sig->setSigned();
@@ -2760,6 +2772,25 @@ bool CompileHelper::compileDataDeclaration(
   return true;
 }
 
+void CompileHelper::setDriveStrength(const FileContent* fC,
+                                     NodeId Drive_strength,
+                                     UHDM::cont_assign* cassign) {
+  if (!Drive_strength) return;
+  // `(strength0, strength1)` in either order: each strength sets the
+  // property of its own value.
+  for (NodeId strength = fC->Child(Drive_strength); strength;
+       strength = fC->Sibling(strength)) {
+    const VObjectType st = fC->Type(strength);
+    if (st == VObjectType::paSUPPLY0 || st == VObjectType::paSTRONG0 ||
+        st == VObjectType::paPULL0 || st == VObjectType::paWEAK0 ||
+        st == VObjectType::paHIGHZ0) {
+      cassign->VpiStrength0(UhdmWriter::getStrengthType(st));
+    } else {
+      cassign->VpiStrength1(UhdmWriter::getStrengthType(st));
+    }
+  }
+}
+
 std::vector<cont_assign*> CompileHelper::compileContinuousAssignment(
     DesignComponent* component, const FileContent* fC,
     NodeId List_of_net_assignments, CompileDesign* compileDesign,
@@ -2780,14 +2811,11 @@ n<> u<15> t<Net_assignment> p<16> c<10> l<4>
 n<> u<16> t<List_of_net_assignments> p<17> c<15> l<4>
 n<> u<17> t<Continuous_assign> p<18> c<16> l<4>
 */
-  NodeId Strength0;
-  NodeId Strength1;
+  NodeId Drive_strength;
   expr* delay_expr = nullptr;
   // NodeId List_of_net_assignments = fC->Child(id);
   if (fC->Type(List_of_net_assignments) == VObjectType::paDrive_strength) {
-    NodeId Drive_strength = List_of_net_assignments;
-    Strength0 = fC->Child(Drive_strength);
-    Strength1 = fC->Sibling(Strength0);
+    Drive_strength = List_of_net_assignments;
     List_of_net_assignments = fC->Sibling(List_of_net_assignments);
   }
   // `assign [drive_strength] [delay3] list_of_net_assignments`: the delay
@@ -2847,30 +2875,7 @@ n<> u<17> t<Continuous_assign> p<18> c<16> l<4>
           compileExpression(component, fC, Expression, compileDesign,
                             Reduce::No, cassign, instance);
 
-      if (Strength0) {
-        VObjectType st0 = fC->Type(Strength0);
-        if (st0 == VObjectType::paSUPPLY0 || st0 == VObjectType::paSTRONG0 ||
-            st0 == VObjectType::paPULL0 || st0 == VObjectType::paWEAK0 ||
-            st0 == VObjectType::paHIGHZ0) {
-          cassign->VpiStrength0(
-              UhdmWriter::getStrengthType(fC->Type(Strength0)));
-        } else {
-          cassign->VpiStrength1(
-              UhdmWriter::getStrengthType(fC->Type(Strength0)));
-        }
-      }
-      if (Strength1) {
-        VObjectType st1 = fC->Type(Strength1);
-        if (st1 == VObjectType::paSUPPLY0 || st1 == VObjectType::paSTRONG0 ||
-            st1 == VObjectType::paPULL0 || st1 == VObjectType::paWEAK0 ||
-            st1 == VObjectType::paHIGHZ0) {
-          cassign->VpiStrength0(
-              UhdmWriter::getStrengthType(fC->Type(Strength1)));
-        } else {
-          cassign->VpiStrength1(
-              UhdmWriter::getStrengthType(fC->Type(Strength1)));
-        }
-      }
+      setDriveStrength(fC, Drive_strength, cassign);
       if (delay_expr != nullptr) {
         delay_expr->VpiParent(cassign);
         cassign->Delay(delay_expr);

@@ -188,6 +188,11 @@ class CompileHelper final {
       DesignComponent* component, const FileContent* fC, NodeId id,
       CompileDesign* compileDesign, ValuedComponentI* instance);
 
+  // Sets the strengths of a Drive_strength node (`(strong0, weak1)`) on a
+  // continuous assignment; nothing if the node is invalid.
+  static void setDriveStrength(const FileContent* fC, NodeId Drive_strength,
+                               UHDM::cont_assign* cassign);
+
   UHDM::always* compileAlwaysBlock(DesignComponent* component,
                                    const FileContent* fC, NodeId id,
                                    CompileDesign* compileDesign,
