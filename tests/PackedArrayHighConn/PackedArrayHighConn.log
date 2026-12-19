@@ -188,13 +188,13 @@ AST_DEBUG_END
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 bit_select                                             3
-constant                                              34
+constant                                              36
 design                                                 1
 enum_const                                             2
 enum_typespec                                          2
 import_typespec                                        2
 logic_net                                              3
-logic_typespec                                        11
+logic_typespec                                        12
 logic_var                                              1
 module_inst                                            4
 package                                                2
@@ -202,21 +202,21 @@ packed_array_var                                       1
 param_assign                                           2
 parameter                                              2
 port                                                   3
-range                                                 14
+range                                                 15
 ref_module                                             1
 ref_obj                                                2
-ref_typespec                                          14
+ref_typespec                                          15
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 bit_select                                             4
-constant                                              34
+constant                                              36
 design                                                 1
 enum_const                                             2
 enum_typespec                                          2
 import_typespec                                        2
 logic_net                                              3
-logic_typespec                                        11
+logic_typespec                                        12
 logic_var                                              1
 module_inst                                            4
 package                                                2
@@ -224,10 +224,10 @@ packed_array_var                                       1
 param_assign                                           2
 parameter                                              2
 port                                                   4
-range                                                 14
+range                                                 15
 ref_module                                             1
 ref_obj                                                3
-ref_typespec                                          15
+ref_typespec                                          16
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/PackedArrayHighConn/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/PackedArrayHighConn/slpp_all/checker/surelog.chk.html ...
@@ -613,12 +613,19 @@ design: (work@dut)
         |vpiActual:
         \_packed_array_var: (work@dut.pad_pok), line:14:19, endln:14:26
         |vpiIndex:
-        \_constant: , line:13:77, endln:13:78
+        \_constant: , line:16:27, endln:16:40
           |vpiParent:
           \_bit_select: (work@dut.u_dio_pad.pad_pok), line:16:27, endln:16:40
-          |vpiDecompile:1'b0
-          |vpiSize:1
-          |BIN:0
+          |vpiDecompile:00
+          |vpiSize:2
+          |BIN:00
+          |vpiTypespec:
+          \_ref_typespec: (work@dut.u_dio_pad.pad_pok)
+            |vpiParent:
+            \_constant: , line:16:27, endln:16:40
+            |vpiFullName:work@dut.u_dio_pad.pad_pok
+            |vpiActual:
+            \_logic_typespec: , line:13:47, endln:13:63
           |vpiConstType:3
       |vpiLowConn:
       \_ref_obj: (work@dut.u_dio_pad.pok_i), line:16:6, endln:16:11
@@ -782,13 +789,34 @@ design: (work@dut)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_logic_typespec: , line:13:47, endln:13:63
+  |vpiRange:
+  \_range: , line:13:58, endln:13:63
+    |vpiParent:
+    \_logic_typespec: , line:13:47, endln:13:63
+    |vpiLeftRange:
+    \_constant: , line:13:59, endln:13:60
+      |vpiParent:
+      \_range: , line:13:58, endln:13:63
+      |vpiDecompile:1
+      |vpiSize:64
+      |UINT:1
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:13:61, endln:13:62
+      |vpiParent:
+      \_range: , line:13:58, endln:13:63
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
 \_bit_select: (work@dut.u_dio_pad.pad_pok), line:16:27, endln:16:40
   |vpiParent:
   \_port: (pok_i), line:9:52, endln:9:57
   |vpiName:pad_pok
   |vpiFullName:work@dut.u_dio_pad.pad_pok
   |vpiIndex:
-  \_constant: , line:13:77, endln:13:78
+  \_constant: , line:16:27, endln:16:40
 \_port: (pok_i), line:9:52, endln:9:57
   |vpiParent:
   \_module_inst: work@prim_pad_wrapper (work@dut.u_dio_pad), file:${SURELOG_DIR}/tests/PackedArrayHighConn/dut.sv, line:15:3, endln:17:5

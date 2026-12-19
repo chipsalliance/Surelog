@@ -15,9 +15,9 @@
 assignment                                            17
 begin                                                  5
 bit_select                                            17
-bit_typespec                                          11
+bit_typespec                                          12
 bit_var                                                6
-constant                                             105
+constant                                             107
 cont_assign                                           14
 design                                                 1
 for_stmt                                               2
@@ -40,9 +40,9 @@ operation                                             28
 param_assign                                           8
 parameter                                              8
 port                                                  14
-range                                                 33
+range                                                 34
 ref_obj                                               76
-ref_typespec                                          58
+ref_typespec                                          61
 return_stmt                                            3
 while_stmt                                             1
 === UHDM Object Stats End ===
@@ -51,9 +51,9 @@ while_stmt                                             1
 assignment                                            32
 begin                                                 10
 bit_select                                            29
-bit_typespec                                          11
+bit_typespec                                          12
 bit_var                                               14
-constant                                             106
+constant                                             108
 cont_assign                                           22
 design                                                 1
 for_stmt                                               4
@@ -76,9 +76,9 @@ operation                                             45
 param_assign                                           8
 parameter                                              8
 port                                                  14
-range                                                 33
+range                                                 34
 ref_obj                                              118
-ref_typespec                                          78
+ref_typespec                                          81
 return_stmt                                            6
 while_stmt                                             2
 === UHDM Object Stats End ===
@@ -3095,9 +3095,16 @@ design: (work@top)
     \_constant: 
       |vpiParent:
       \_cont_assign: , line:31:10, endln:31:21
-      |vpiDecompile:16'b0000000000000010
+      |vpiDecompile:0000000000000010
       |vpiSize:16
       |BIN:0000000000000010
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_constant: 
+        |vpiFullName:work@top
+        |vpiActual:
+        \_bit_typespec: , line:4:5, endln:4:22
       |vpiConstType:3
     |vpiLhs:
     \_ref_obj: (work@top.s0), line:31:10, endln:31:12
@@ -3115,9 +3122,16 @@ design: (work@top)
     \_constant: 
       |vpiParent:
       \_cont_assign: , line:31:30, endln:31:41
-      |vpiDecompile:16'b0000000000000011
+      |vpiDecompile:0000000000000011
       |vpiSize:16
       |BIN:0000000000000011
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_constant: 
+        |vpiFullName:work@top
+        |vpiActual:
+        \_bit_typespec: , line:4:5, endln:4:22
       |vpiConstType:3
     |vpiLhs:
     \_ref_obj: (work@top.s1), line:31:30, endln:31:32
@@ -3135,9 +3149,16 @@ design: (work@top)
     \_constant: 
       |vpiParent:
       \_cont_assign: , line:31:50, endln:31:61
-      |vpiDecompile:16'b0000000000000000
+      |vpiDecompile:0000000000000000
       |vpiSize:16
       |BIN:0000000000000000
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_constant: 
+        |vpiFullName:work@top
+        |vpiActual:
+        \_bit_typespec: , line:4:5, endln:4:22
       |vpiConstType:3
     |vpiLhs:
     \_ref_obj: (work@top.s2), line:31:50, endln:31:52
@@ -3717,6 +3738,27 @@ design: (work@top)
       |UINT:0
       |vpiConstType:9
 \_logic_typespec: , line:41:5, endln:41:10
+\_bit_typespec: , line:4:5, endln:4:22
+  |vpiRange:
+  \_range: , line:4:16, endln:4:22
+    |vpiParent:
+    \_bit_typespec: , line:4:5, endln:4:22
+    |vpiLeftRange:
+    \_constant: , line:4:17, endln:4:19
+      |vpiParent:
+      \_range: , line:4:16, endln:4:22
+      |vpiDecompile:15
+      |vpiSize:64
+      |UINT:15
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:20, endln:4:21
+      |vpiParent:
+      \_range: , line:4:16, endln:4:22
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
 \_logic_typespec: , line:1:20, endln:1:32
   |vpiRange:
   \_range: , line:1:26, endln:1:32
