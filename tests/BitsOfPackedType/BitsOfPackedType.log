@@ -447,45 +447,41 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                              60
+constant                                              62
 cont_assign                                            6
 design                                                 1
 int_typespec                                          10
 logic_net                                              8
-logic_typespec                                        13
+logic_typespec                                        14
 module_inst                                            2
 operation                                             15
 param_assign                                          10
 parameter                                             10
 part_select                                           10
 port                                                   8
-range                                                 13
+range                                                 14
 ref_obj                                               20
-ref_typespec                                          32
+ref_typespec                                          33
 sys_func_call                                          1
-unsupported_expr                                       2
 === UHDM Object Stats End ===
-[ERR:UH0700] ${SURELOG_DIR}/tests/BitsOfPackedType/dut.sv:4:23: Unsupported expression "<n<> u<44> t<IntVec_TypeLogic> p<55> s<54> l<4:23> el<4:28>>   output logic [$bits(logic [15:0])-1:0] p,".
-[ERR:UH0700] ${SURELOG_DIR}/tests/BitsOfPackedType/dut.sv:4:30: Unsupported expression "<n<> u<53> t<Constant_range> p<54> c<48> l<4:30> el<4:34>>   output logic [$bits(logic [15:0])-1:0] p,".
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                              60
+constant                                              62
 cont_assign                                            9
 design                                                 1
 int_typespec                                          10
 logic_net                                              8
-logic_typespec                                        13
+logic_typespec                                        14
 module_inst                                            2
 operation                                             22
 param_assign                                          10
 parameter                                             10
 part_select                                           15
 port                                                   8
-range                                                 13
+range                                                 14
 ref_obj                                               26
-ref_typespec                                          32
+ref_typespec                                          33
 sys_func_call                                          1
-unsupported_expr                                       2
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/BitsOfPackedType/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/BitsOfPackedType/slpp_all/checker/surelog.chk.html ...
@@ -1864,15 +1860,11 @@ design: (work@dut)
         |vpiParent:
         \_operation: , line:4:17, endln:4:38
         |vpiArgument:
-        \_unsupported_expr: , line:4:23, endln:4:28
+        \_ref_typespec: , line:4:23, endln:4:35
           |vpiParent:
           \_sys_func_call: ($bits), line:4:17, endln:4:22
-          |STRING:  output logic [$bits(logic [15:0])-1:0] p,
-        |vpiArgument:
-        \_unsupported_expr: , line:4:30, endln:4:34
-          |vpiParent:
-          \_sys_func_call: ($bits), line:4:17, endln:4:22
-          |STRING:  output logic [$bits(logic [15:0])-1:0] p,
+          |vpiActual:
+          \_logic_typespec: , line:4:23, endln:4:35
         |vpiName:$bits
       |vpiOperand:
       \_constant: , line:4:37, endln:4:38
@@ -1886,6 +1878,27 @@ design: (work@dut)
     \_constant: , line:4:39, endln:4:40
       |vpiParent:
       \_range: , line:4:16, endln:4:41
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:4:23, endln:4:35
+  |vpiRange:
+  \_range: , line:4:29, endln:4:35
+    |vpiParent:
+    \_logic_typespec: , line:4:23, endln:4:35
+    |vpiLeftRange:
+    \_constant: , line:4:30, endln:4:32
+      |vpiParent:
+      \_range: , line:4:29, endln:4:35
+      |vpiDecompile:15
+      |vpiSize:64
+      |UINT:15
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:33, endln:4:34
+      |vpiParent:
+      \_range: , line:4:29, endln:4:35
       |vpiDecompile:0
       |vpiSize:64
       |UINT:0
@@ -2096,7 +2109,7 @@ design: (work@dut)
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 2
+[  ERROR] : 0
 [WARNING] : 1
 [   NOTE] : 5
 

@@ -5088,6 +5088,22 @@ VectorOfany* CompileHelper::compileTfCallArguments(
     // Task or func call with no argument, not even ()
     return nullptr;
   }
+  if (fC->Type(Arg_list_node) == VObjectType::paData_type) {
+    // A data type argument (`$bits(logic [N-1:0])`, `$high(bit [W:0])`) is
+    // one operand, a typespec: its keyword and packed dimensions are not
+    // expressions.
+    UHDM::typespec* ts = compileTypespec(component, fC, Arg_list_node,
+                                         compileDesign, reduce, call, instance,
+                                         /*isVariable=*/false);
+    if (ts == nullptr) return nullptr;
+    UHDM::ref_typespec* operand = s.MakeRef_typespec();
+    operand->VpiParent(call);
+    operand->Actual_typespec(ts);
+    fC->populateCoreMembers(Arg_list_node, Arg_list_node, operand);
+    VectorOfany* arguments = s.MakeAnyVec();
+    arguments->push_back(operand);
+    return arguments;
+  }
   NodeId argumentNode = fC->Child(Arg_list_node);
   if (!argumentNode) return nullptr;
   VectorOfio_decl* io_decls = nullptr;
