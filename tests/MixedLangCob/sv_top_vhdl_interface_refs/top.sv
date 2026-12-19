@@ -8,9 +8,6 @@
 // value.
 // Oracle: golden.vhd, the same top in VHDL, run under nvc (--std=2019)
 // with every check TRUE.
-// EXPECTED TO FAIL: check_3 is not proven on read_uhdm's netlist: with
-// the generic `K : W'subtype`, Surelog binds resize(..., W2) to the
-// SIGNED resize of numeric_std (Surelog #4703).
 module sv_top_vhdl_interface_refs
   (input  logic [7:0] x, y,
    output logic [15:0] p8,
