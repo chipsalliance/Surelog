@@ -9,8 +9,8 @@
 -- second, parameterised generic function adds 3 to an `in` port value
 -- the same way.  Each upstream assertion is a check_<n> port, TRUE for
 -- every input.
--- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist: a
--- local variable declared x'subtype of an unconstrained formal gets no
+-- EXPECTED TO FAIL: check_1 and check_2 are not proven on read_uhdm's
+-- netlist: `rv : init'subtype` of an unconstrained value generic gets no
 -- width (uhdm2rtlil #2199, a reader defect, not Surelog's).
 library ieee;
 use ieee.std_logic_1164.all;

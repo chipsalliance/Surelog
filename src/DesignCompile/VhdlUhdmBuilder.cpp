@@ -2545,10 +2545,19 @@ class VhdlUhdmBuilder::Impl {
           chain[0]->name_literal()->identifier()) {
         std::string id;
         const std::vector<Sym>* syms = nullptr;
-        resolveBase(chain, sc, id, syms);
+        const size_t resolved = resolveBase(chain, sc, id, syms);
         if (syms && id == name)
           for (const Sym& sy : *syms)
             if (sy.kind == Sym::Type) return sy.ts;
+        // ieee.numeric_std.unsigned: a type of a package that its scope
+        // does not declare is the builtin one of that name.  Looked up by
+        // its simple name, it was the one another package in use declares
+        // (numeric_bit's UNSIGNED, an array of BIT).
+        size_t selected = 1;
+        while (selected < chain.size() && chain[selected]->suffix()) selected++;
+        if (syms == nullptr && id == name && resolved == selected &&
+            selected >= 2)
+          if (typespec* ts = builtinType(name)) return ts;
       }
     }
     if (const std::vector<Sym>* syms = sc.findAll(name)) {
@@ -4292,6 +4301,8 @@ class VhdlUhdmBuilder::Impl {
     }
     if (!typed) return nullptr;
     const std::string wanted = wantedResultOf(c);
+    std::vector<const any*> operands{a};
+    if (b) operands.push_back(b);
     const Sym* fitting = nullptr;
     auto consider = [&](const std::vector<Sym>& set) {
       for (const Sym& sy : set) {
@@ -4304,7 +4315,9 @@ class VhdlUhdmBuilder::Impl {
         for (size_t k = 0; fits && k < types.size(); k++)
           fits = typeFits(family(sy.formalTypes[k]), types[k]);
         if (!fits) continue;
-        if (wanted.empty() || family(sy.returnType) == wanted) return &sy;
+        if ((wanted.empty() || family(sy.returnType) == wanted) &&
+            sameElementKinds(sy, operands, wantedLikeOf(c)))
+          return &sy;
         if (fitting == nullptr) fitting = &sy;
       }
       return static_cast<const Sym*>(nullptr);
@@ -8775,23 +8788,34 @@ class VhdlUhdmBuilder::Impl {
   // expression's type mark.  It tells apart the overloads of a call that
   // differ only in their result type, and is read by the call that is the
   // whole expression -- the same tokens -- and by nothing inside it.
+  // `like`, when known, is an object of that type (the target): its
+  // typespec tells apart types of one family (elementKind()).
   struct WantedResult {
     const antlr4::Token* start = nullptr;
     const antlr4::Token* stop = nullptr;
     std::string family;
+    const any* like = nullptr;
   };
   WantedResult m_wanted;
 
   // `x` built where a value of type family `family` is required.
   expr* buildExprAs(VP::ExpressionContext* x, const std::string& family,
-                    VScope& sc) {
+                    VScope& sc, const any* like = nullptr) {
     if (x == nullptr || family.empty() || family.front() == '#')
       return buildExpr(x, sc);
     const WantedResult saved = m_wanted;
-    m_wanted = {x->getStart(), x->getStop(), family};
+    m_wanted = {x->getStart(), x->getStop(), family, like};
     expr* r = buildExpr(x, sc);
     m_wanted = saved;
     return asContextType(r, family);
+  }
+
+  // An object of the result type required of the call written `c`, else
+  // null.
+  const any* wantedLikeOf(const Ctx* c) const {
+    if (c && m_wanted.start == c->getStart() && m_wanted.stop == c->getStop())
+      return m_wanted.like;
+    return nullptr;
   }
 
   // The result type family required of the call written `c`, else "".
@@ -9488,6 +9512,84 @@ class VhdlUhdmBuilder::Impl {
     return unsupportedExpr(ad);
   }
 
+  // What family() cannot tell apart: whether an array type's elements are
+  // BIT (1) or STD_ULOGIC (2) -- numeric_bit's UNSIGNED from numeric_std's,
+  // one family "unsigned".  0 when it is neither or is not known.
+  static inline const std::set<std::string> kStdUlogicArrays = {
+      "unsigned",
+      "signed",
+      "std_ulogic_vector",
+      "std_logic_vector",
+      "unresolved_unsigned",
+      "unresolved_signed",
+      "u_unsigned",
+      "u_signed"};
+  static int elementKind(const typespec* ts) {
+    if (ts == nullptr) return 0;
+    if (const array_typespec* at = any_cast<const array_typespec*>(ts))
+      ts = typeOf(at->Elem_typespec());
+    else if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts))
+      return bt->Ranges() && !bt->Ranges()->empty() ? 1 : 0;
+    else if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts))
+      // An unconstrained array of STD_ULOGIC has no range: its name says.
+      return (lt->Ranges() && !lt->Ranges()->empty()) ||
+                     lt->Elem_typespec() != nullptr ||
+                     kStdUlogicArrays.count(lower(lt->VpiName())) != 0
+                 ? 2
+                 : 0;
+    else
+      return 0;
+    if (ts == nullptr) return 0;
+    if (ts->UhdmType() == uhdmbit_typespec) return 1;
+    if (ts->UhdmType() == uhdmlogic_typespec) return 2;
+    return 0;
+  }
+
+  // The type of the object `x` is, or denotes, when known here.
+  static const typespec* objectTypespec(const any* x) {
+    if (x == nullptr) return nullptr;
+    if (const ref_obj* r = any_cast<const ref_obj*>(x)) {
+      if (const typespec* t = typeOf(r->Typespec())) return t;
+      return objectTypespec(r->Actual_group());
+    }
+    if (const func_call* fc = any_cast<const func_call*>(x)) {
+      const function* f = fc->Function();
+      return f && f->Return() ? typeOf(f->Return()->Typespec()) : nullptr;
+    }
+    if (const expr* e = any_cast<const expr*>(x)) return typeOf(e->Typespec());
+    if (const variables* v = any_cast<const variables*>(x))
+      return typeOf(v->Typespec());
+    if (const nets* n = any_cast<const nets*>(x)) return typeOf(n->Typespec());
+    if (const io_decl* io = any_cast<const io_decl*>(x))
+      return typeOf(io->Typespec());
+    return nullptr;
+  }
+
+  // Whether the subprogram `sy`, whose formal type families the actuals
+  // `xs` (positional, in order) fit, also has their element kinds, and
+  // returns that of `like` (the target): of homographs of one family
+  // profile -- the instances of a generic subprogram for numeric_bit's and
+  // numeric_std's UNSIGNED -- the one the operands' types are (LRM 12.5).
+  // A kind not known on either side matches.
+  bool sameElementKinds(const Sym& sy, const std::vector<const any*>& xs,
+                        const any* like) const {
+    const function* f = any_cast<const function*>(sy.obj);
+    if (f == nullptr) return true;
+    auto agree = [](const typespec* a, const typespec* b) {
+      const int ka = elementKind(a), kb = elementKind(b);
+      return ka == 0 || kb == 0 || ka == kb;
+    };
+    if (like && f->Return() &&
+        !agree(typeOf(f->Return()->Typespec()), objectTypespec(like)))
+      return false;
+    if (f->Io_decls())
+      for (size_t k = 0; k < xs.size() && k < f->Io_decls()->size(); k++)
+        if (!agree(typeOf(f->Io_decls()->at(k)->Typespec()),
+                   objectTypespec(xs[k])))
+          return false;
+    return true;
+  }
+
   // The overload a call designates (LRM 12.5): among the visible
   // subprograms of that name, the first whose formal types the actuals fit,
   // else the first of the right arity, else the first.  A subprogram
@@ -9518,7 +9620,8 @@ class VhdlUhdmBuilder::Impl {
   const Sym* pickSubprogram(const std::vector<Sym>* syms,
                             const std::vector<Actual>& actuals,
                             const std::string& name, const VScope& sc,
-                            const std::string& wanted = "") {
+                            const std::string& wanted = "",
+                            const any* like = nullptr) {
     if (syms == nullptr) return nullptr;
     std::vector<const std::vector<Sym>*> sets{syms};
     if (syms == sc.findAll(name))
@@ -9527,9 +9630,19 @@ class VhdlUhdmBuilder::Impl {
     std::vector<std::string> actualTypes;
     actualTypes.reserve(actuals.size());
     for (const Actual& a : actuals) actualTypes.push_back(exprFamily(a.x));
+    // Positional actuals, for sameElementKinds().
+    std::vector<const any*> xs;
+    for (const Actual& a : actuals) {
+      if (!a.formal.empty()) {
+        xs.clear();
+        break;
+      }
+      xs.push_back(a.x);
+    }
     const Sym* first = nullptr;
     const Sym* byArity = nullptr;
     const Sym* fitting = nullptr;
+    const Sym* wantedFit = nullptr;
     for (const std::vector<Sym>* set : sets) {
       for (const Sym& sy : *set) {
         if (sy.kind != Sym::Subprogram) continue;
@@ -9537,14 +9650,18 @@ class VhdlUhdmBuilder::Impl {
         if (sy.formalNames.size() != actuals.size()) continue;
         if (fits(sy, actuals, actualTypes)) {
           if (wanted.empty() ||
-              (sy.isFunction && family(sy.returnType) == wanted))
-            return &sy;
+              (sy.isFunction && family(sy.returnType) == wanted)) {
+            if (sameElementKinds(sy, xs, like)) return &sy;
+            if (wantedFit == nullptr) wantedFit = &sy;
+            continue;
+          }
           if (fitting == nullptr) fitting = &sy;
           continue;
         }
         if (byArity == nullptr) byArity = &sy;
       }
     }
+    if (wantedFit) return wantedFit;
     if (fitting) return fitting;
     // maximum / minimum are predefined for every scalar type (LRM 5.2.6):
     // with no declared overload the actuals fit, the call is that one.
@@ -9765,7 +9882,8 @@ class VhdlUhdmBuilder::Impl {
     fc->VpiName(name);
     const std::string wanted = wantedResultOf(c);
     const std::vector<Actual> actuals = buildActuals(al, sc, fc);
-    const Sym* sy = pickSubprogram(syms, actuals, name, sc, wanted);
+    const Sym* sy =
+        pickSubprogram(syms, actuals, name, sc, wanted, wantedLikeOf(c));
     if (exact) {
       std::vector<std::string> types;
       types.reserve(actuals.size());
@@ -12523,9 +12641,15 @@ class VhdlUhdmBuilder::Impl {
     const PathId savedFileId = m_fileId;
     m_file = g->body ? g->bodyFile : g->file;
     m_fileId = g->body ? g->bodyFileId : g->fileId;
-    buildSubprogram(g->spec, g->body, *g->scope, &inst);
+    task_func* tf = buildSubprogram(g->spec, g->body, *g->scope, &inst);
     m_file = savedFile;
     m_fileId = savedFileId;
+    // The instance is declared where it is instantiated: located at the
+    // generic's body, two instances of one name (`add1 is new adder
+    // generic map (t => integer ...)` and `(t => unsigned ...)`) were one
+    // declaration to the elaborator, which rebound every call of either to
+    // the first (#4713).  Its statements stay at the generic's body.
+    if (tf) loc(tf, si);
   }
 
   // The generic function (a generic procedure when `!isFunction`) `id`
@@ -14462,7 +14586,8 @@ class VhdlUhdmBuilder::Impl {
     if (auto sv = va->simple_variable_assignment()) {
       if (m_synth && foldedMirrorAssign(sv, sc)) return nullptr;
       expr* lhs = buildTarget(sv->target(), sc);
-      return assign(lhs, buildExprAs(sv->expression(), exprFamily(lhs), sc),
+      return assign(lhs,
+                    buildExprAs(sv->expression(), exprFamily(lhs), sc, lhs),
                     true, sv);
     }
     if (auto cv = va->conditional_variable_assignment()) {
