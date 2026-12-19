@@ -28,7 +28,8 @@ testbenches are not in `batch.txt`.
 
 A variant whose header says `EXPECTED TO FAIL` is legal and passes the nvc
 gate. Its checks are not proven on a synthesis reader's netlist
-(uhdm2rtlil's `read_uhdm`), and the header gives the reason:
+(uhdm2rtlil's `read_uhdm`) for inputs inside their declared ranges, and the
+header gives the reason:
 
 | variant | reason |
 |---|---|
@@ -48,9 +49,8 @@ gate. Its checks are not proven on a synthesis reader's netlist
 | `nvc/range4` | read_uhdm: a field of an element of a record-array function formal (uhdm2rtlil #2228) |
 | `nvc/issue1274` | read_uhdm: a function building a local nested array (uhdm2rtlil #2205); a signal initialised from a slice of a constant (uhdm2rtlil #2193) |
 | `nvc/issue1393` | read_uhdm: an empty record's signals become 1-bit wires |
-| `nvc/issue1460` | read_uhdm: aggregate elements from a narrow integer-range value are not extended to the element width |
-| `nvc/attr18` | read_uhdm: `'image` of a non-static value; `x'leftof(n)` of a narrow integer-range port loses its sign |
-| `nvc/integer2` | read_uhdm: `'length` of an unconstrained formal; an element at an index near `integer'left` |
+| `nvc/issue1460` | read_uhdm: a compile-time call of a function returning an `(others => x)` aggregate evaluates to 0 (uhdm2rtlil #2269) |
+| `nvc/attr18` | read_uhdm: `'image` of a non-static value (uhdm2rtlil #2190) |
 | `nvc/seqblock2` | read_uhdm: a sequential block's constant from the loop parameter is not folded per iteration |
 | `ghdl/issue3206` | read_uhdm: an unconstrained record element of a port |
 | `nvc/gensub2`, `nvc/gensub3`, `nvc/gensub4` | read_uhdm: a generic subprogram instance called with constant arguments reads its value generics as 0 |
@@ -58,14 +58,13 @@ gate. Its checks are not proven on a synthesis reader's netlist
 | `nvc/gensub7` | read_uhdm: a local variable declared `x'subtype` of an unconstrained formal gets no width |
 | `nvc/protected12` | read_uhdm refuses a protected-type variable inside a protected type (uhdm2rtlil #2200) |
 | `ghdl/issue3020` | read_uhdm: a generic procedure instance does not call its box-defaulted generic function |
-| `nvc/real5` | read_uhdm: array ordering operators compare the packed bits (uhdm2rtlil #2208); `maximum` / `minimum` of an array are unbound (uhdm2rtlil #2209) |
+| `nvc/real5` | read_uhdm: array ordering operators compare the packed bits (uhdm2rtlil #2208) |
 | `nvc/issue852` | read_uhdm: a record signal loses its initial value once an element is written (uhdm2rtlil #2210) |
 | `nvc/value4` | read_uhdm: a string literal of an array of a character enumeration is read as ASCII (uhdm2rtlil #2215) |
 | `nvc/arith6` | read_uhdm: a variable's implicit initial value (`integer'left`) is not applied (uhdm2rtlil #2170) |
 | `ghdl/issue3033` | read_uhdm: a loop over `'range` of an unconstrained formal does not run (uhdm2rtlil #2213), `'image` (uhdm2rtlil #2190) |
 | `ghdl/issue3271` | read_uhdm: a `'Z'` driven onto a std_logic port is connected as a constant (uhdm2rtlil #2211) |
 | `nvc/gtype1` | read_uhdm: function-local arrays sized and initialised from the function's parameters (uhdm2rtlil #2226) |
-| `nvc/lcs2016_19` | read_uhdm: a bit_vector signal's initial value (uhdm2rtlil #2218); an integer_vector element compared with a narrow port (uhdm2rtlil #2219); #2191 |
 | `nvc/lcs2016_72b` | read_uhdm: a function returning a local integer_vector (uhdm2rtlil #2205); `'length` of an unconstrained formal (uhdm2rtlil #2196) |
 | `nvc/lcs2016_59` | read_uhdm: minimum / maximum of characters compare signed (uhdm2rtlil #2266); abs of a narrow integer-range value (uhdm2rtlil #2265) |
 | `nvc/lcs2016_45a` | read_uhdm: writes to an array mode-view port's elements are not rebased on its index range (uhdm2rtlil #2184) |

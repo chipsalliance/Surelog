@@ -7,10 +7,6 @@
 -- went through variables come from `in` ports, and each upstream
 -- assertion is a check_<n> port, TRUE for every input.  The overflow of
 -- integer'high + 1 and the textual 'image / 'value checks are dropped.
--- EXPECTED TO FAIL: check_2 and check_3 are not proven on read_uhdm's
--- netlist: 'length of an unconstrained formal is not evaluated, and an
--- element at an index near integer'left is not found (read_uhdm defects,
--- not Surelog's).
 entity integer2 is
     port ( x, y : in integer range -1000000000000 to 1000000000000 := 1;
            s_o : out integer;
