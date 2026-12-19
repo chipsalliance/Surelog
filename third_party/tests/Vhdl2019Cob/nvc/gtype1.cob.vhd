@@ -8,9 +8,10 @@
 -- through a conditional return, and a recursion through the generic "&").
 -- Instantiated for two array types; the element value comes from an `in`
 -- port, and each check_<n> port is TRUE for every input.
--- EXPECTED TO FAIL: check_1 to check_3 are not proven on read_uhdm's
--- netlist: the function-local arrays sized and initialised from the
--- function's parameters read unknown signals (uhdm2rtlil #2226).
+-- EXPECTED TO FAIL: check_2 and check_3 are not proven on read_uhdm's
+-- netlist: create_recurse returns init & create_recurse(...) directly and
+-- loses the right operand (uhdm2rtlil #2279), and create_rt(1, b)'length,
+-- an attribute of a call's result, is not evaluated (uhdm2rtlil #2280).
 package test_pkg is
   generic (
     type A is array (type is range <>) of type is private ;

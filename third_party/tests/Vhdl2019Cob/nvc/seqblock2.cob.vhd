@@ -6,9 +6,9 @@
 -- two processes (one of them through the block) and observed "X11"; here
 -- one process writes every element through the block, from an `in` port,
 -- and check_<n> ports are TRUE for every input.
--- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist: the
--- block's constant c := i is not folded per loop iteration, so x is
--- never written (a read_uhdm defect, not Surelog's).
+-- EXPECTED TO FAIL: check_1 is not proven on read_uhdm's netlist: the
+-- block's constant c := i is not folded in the last loop iteration, so
+-- x(3) is never written (uhdm2rtlil #2186).
 library ieee;
 use ieee.std_logic_1164.all;
 

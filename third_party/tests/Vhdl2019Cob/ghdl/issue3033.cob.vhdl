@@ -8,10 +8,10 @@
 -- for a character; here the search runs over an `in` port too, and each
 -- upstream assertion is a check_<n> port that is TRUE for every input
 -- value.
--- EXPECTED TO FAIL: check_1 and check_4 are not proven on read_uhdm's
--- netlist: a loop over 'range of an unconstrained bit_vector formal does
--- not run (uhdm2rtlil #2213), and freq'image(5 Hz) is not evaluated
--- (uhdm2rtlil #2190).
+-- EXPECTED TO FAIL: check_4 is not proven on read_uhdm's netlist:
+-- contains("5.0", '.'), a call with a string literal evaluated at compile
+-- time, sees a one-character string (uhdm2rtlil #2278), and freq'image(5 Hz)
+-- is not evaluated (uhdm2rtlil #2190).
 entity issue3033 is
     port ( s : in bit_vector(7 downto 0) := x"00";
            f : in bit := '0';
