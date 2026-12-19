@@ -4267,11 +4267,84 @@ class VhdlUhdmBuilder::Impl {
   // The operator symbols an alias of a predefined operation bears.
   std::set<std::string> m_operatorAliases;
 
-  // `a op b`, `op a`: the operation `type` -- unless an alias of a predefined
-  // operation bears the symbol for operands of these types (`alias "*" is
-  // "and" [bit, bit return bit]`, LRM 6.6.3), which makes it that operation.
+  // A function of the design that overloads the operator `symbol` for
+  // operands `a` (and `b`), visible here: the one `a op b` calls (LRM 9.2,
+  // 12.5).  The predefined operators have no declaration, so an overload
+  // whose formal types the operands fit is the only interpretation -- `r =
+  // '1'` with `function "=" (x : r; y : std_logic) return boolean` -- or
+  // hides the predefined homograph (LRM 12.3: `"=" (x, y : r)` declared with
+  // r).  The declarations of library ieee are left out: their operators are
+  // emitted as the operations (numeric_std's "+", std_logic_1164's "and").
+  // Every operand's type must be known here, one of them other than a
+  // literal's: an operand of unknown type fits any formal.  Innermost first,
+  // as findVisible(); of the fitting ones, the first that returns the type
+  // the context requires.
+  const Sym* userOperatorFor(const std::string& symbol, const expr* a,
+                             const expr* b, const Ctx* c,
+                             const VScope& sc) const {
+    if (a == nullptr) return nullptr;
+    std::vector<std::string> types{exprFamily(a)};
+    if (b) types.push_back(exprFamily(b));
+    bool typed = false;
+    for (const std::string& t : types) {
+      if (t.empty()) return nullptr;
+      if (t.front() != '#') typed = true;
+    }
+    if (!typed) return nullptr;
+    const std::string wanted = wantedResultOf(c);
+    const Sym* fitting = nullptr;
+    auto consider = [&](const std::vector<Sym>& set) {
+      for (const Sym& sy : set) {
+        if (sy.kind != Sym::Subprogram || !sy.isFunction || !sy.alias.empty() ||
+            sy.formalTypes.size() != types.size())
+          continue;
+        const function* f = any_cast<const function*>(sy.obj);
+        if (f == nullptr || f->VpiFullName().rfind("ieee@", 0) == 0) continue;
+        bool fits = true;
+        for (size_t k = 0; fits && k < types.size(); k++)
+          fits = typeFits(family(sy.formalTypes[k]), types[k]);
+        if (!fits) continue;
+        if (wanted.empty() || family(sy.returnType) == wanted) return &sy;
+        if (fitting == nullptr) fitting = &sy;
+      }
+      return static_cast<const Sym*>(nullptr);
+    };
+    for (const VScope* p = &sc; p; p = p->parent) {
+      for (auto* m : {&p->syms, &p->bodySyms}) {
+        auto it = m->find(symbol);
+        if (it != m->end())
+          if (const Sym* sy = consider(it->second)) return sy;
+      }
+      for (const PackageInfo* u : p->used) {
+        if (u->library == "ieee") continue;
+        auto it = u->scope.syms.find(symbol);
+        if (it != u->scope.syms.end())
+          if (const Sym* sy = consider(it->second)) return sy;
+      }
+    }
+    return fitting;
+  }
+
+  // `a op b`, `op a`: a call of the function of the design that overloads
+  // the operator for these operands (userOperatorFor()); else the operation
+  // `type` -- unless an alias of a predefined operation bears the symbol
+  // for operands of these types (`alias "*" is "and" [bit, bit return
+  // bit]`, LRM 6.6.3), which makes it that operation.
   expr* applyOperator(const std::string& symbol, int type, expr* a, expr* b,
                       Ctx* c, VScope& sc) {
+    if (const Sym* sy = userOperatorFor(symbol, a, b, c, sc)) {
+      func_call* fc = loc(s.MakeFunc_call(), c);
+      fc->VpiName(symbol);
+      std::vector<Actual> actuals;
+      for (expr* x : {a, b})
+        if (x) {
+          x->VpiParent(fc);
+          actuals.emplace_back().x = x;
+        }
+      bindFunction(fc, sy);
+      fc->Tf_call_args(orderArgs(actuals, sy));
+      return fc;
+    }
     if (b && (type == vpiEqOp || type == vpiNeqOp || type == vpiLtOp ||
               type == vpiLeOp || type == vpiGtOp || type == vpiGeOp)) {
       // c = '1': a character literal compared with a character is one.
