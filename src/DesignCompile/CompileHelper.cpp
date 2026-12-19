@@ -2789,7 +2789,10 @@ n<> u<17> t<Continuous_assign> p<18> c<16> l<4>
     Strength0 = fC->Child(Drive_strength);
     Strength1 = fC->Sibling(Strength0);
     List_of_net_assignments = fC->Sibling(List_of_net_assignments);
-  } else if (fC->Type(List_of_net_assignments) == VObjectType::paDelay3) {
+  }
+  // `assign [drive_strength] [delay3] list_of_net_assignments`: the delay
+  // may follow the strength (`assign (strong0, weak1) #2 z = x;`).
+  if (fC->Type(List_of_net_assignments) == VObjectType::paDelay3) {
     delay_expr =
         (expr*)compileExpression(component, fC, List_of_net_assignments,
                                  compileDesign, Reduce::No, nullptr, instance);
