@@ -9,9 +9,6 @@
 -- Oracle: golden.vhd, the SystemVerilog package and module written in
 -- VHDL (the structs as records), run under nvc (--std=2019) with every
 -- check TRUE.
--- EXPECTED TO FAIL: Surelog reports the formal conversion `my_rsp_t(rsp)
--- => mrsp` on the SV module's port as UH0701 Unsupported statement and
--- leaves rsp unconnected (Surelog #4760).
 library ieee;
 use ieee.std_logic_1164.all;
 use work.conv_pkg.all;

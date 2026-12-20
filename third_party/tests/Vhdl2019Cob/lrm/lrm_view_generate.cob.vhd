@@ -7,9 +7,6 @@
 -- 'converse, each one driving the inputs of its lane, with an if generate
 -- choosing the drive of the last lane.  The data comes from `in` ports;
 -- each check_<n> port is TRUE for every input.
--- EXPECTED TO FAIL: Surelog reports the blocks' view port map `q =>
--- s(i)`, an element of an array of records, as UH0701 Unsupported
--- statement and leaves the port unbound (Surelog #4757).
 package lrm_view_generate_pkg is
     type lane_t is record
         a   : integer range 0 to 255;
