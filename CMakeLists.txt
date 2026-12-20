@@ -1014,19 +1014,24 @@ foreach(name ${IEEE_VHDL_GENERIC_NAMES})
   list(APPEND IEEE_VHDL_GENERIC_OUTPUTS
     ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/ieee/${name})
 endforeach()
+# The packages of library std that the tool implements, in whole or in part
+# (std.reflection, std.env): their sources, analyzed when a design names one.
+set(STD_VHDL_NAMES reflection.vhdl env.vhdl env-body.vhdl)
+set(STD_VHDL_OUTPUTS)
+foreach(name ${STD_VHDL_NAMES})
+  add_custom_command(
+    OUTPUT  ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/std/${name}
+    DEPENDS ${PROJECT_SOURCE_DIR}/third_party/IEEE/std/${name}
+    COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/std
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+      ${PROJECT_SOURCE_DIR}/third_party/IEEE/std/${name}
+      ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/std/${name})
+  list(APPEND STD_VHDL_OUTPUTS ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/std/${name})
+endforeach()
 add_custom_target(PrecompileIEEE DEPENDS
   ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/ieee/ieee.uhdm
-  ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/std/reflection.vhdl
+  ${STD_VHDL_OUTPUTS}
   ${IEEE_VHDL_GENERIC_OUTPUTS})
-# The packages of library std that have no VHDL body (the tool implements
-# them): their declarations, analyzed when a design names one.
-add_custom_command(
-  OUTPUT  ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/std/reflection.vhdl
-  DEPENDS ${PROJECT_SOURCE_DIR}/third_party/IEEE/std/reflection.vhdl
-  COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/std
-  COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    ${PROJECT_SOURCE_DIR}/third_party/IEEE/std/reflection.vhdl
-    ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/std/reflection.vhdl)
 add_custom_command(
   OUTPUT  ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pkg/ieee/ieee.uhdm
   COMMAND echo "       Creating IEEE precompiled library..."

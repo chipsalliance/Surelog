@@ -4309,8 +4309,17 @@ class VhdlUhdmBuilder::Impl {
                              const VScope& sc) const {
     if (a == nullptr) return nullptr;
     // "#real": a real literal, which fits a formal of type real here
-    // (math_complex's `"*" (l : complex; r : real)` in `a * 2.0`).
+    // (math_complex's `"*" (l : complex; r : real)` in `a * 2.0`), signed
+    // or not (std.env's `-1.0 + tr`).
     auto operandFamily = [&](const expr* x) {
+      while (const operation* op = any_cast<const operation*>(x)) {
+        if ((op->VpiOpType() != vpiMinusOp && op->VpiOpType() != vpiPlusOp) ||
+            op->Operands() == nullptr || op->Operands()->size() != 1)
+          break;
+        const expr* signed_ = any_cast<const expr*>(op->Operands()->front());
+        if (signed_ == nullptr) break;
+        x = signed_;
+      }
       const constant* k = any_cast<const constant*>(x);
       if (k && k->VpiConstType() == vpiRealConst) return std::string("#real");
       return exprFamily(x);
@@ -10579,19 +10588,21 @@ class VhdlUhdmBuilder::Impl {
   // TOOL_VERSION of std.env (VHDL-2019 16.5.7) return the values of the
   // conditional analysis identifiers of the same names (24.2), which are
   // fixed for the tool: a string constant.  `chain[0, i)` named the
-  // function `id`, which no declaration of the design resolves; what may
-  // follow is 'length.  Else nullptr.
+  // function `id`, `syms` the declarations it resolves to, which are
+  // std.env's; what may follow is 'length.  Else nullptr.
   expr* foldedToolInformation(const std::vector<VP::NameContext*>& chain,
                               size_t i, const std::string& id,
+                              const std::vector<Sym>* syms,
                               VP::NameContext* n) {
     static const std::set<std::string> kNames = {
         "vhdl_version", "tool_type",    "tool_vendor",
         "tool_name",    "tool_edition", "tool_version"};
     const std::string name = lower(id);
-    if (kNames.count(name) == 0 || i == 0) return nullptr;
-    // `vhdl_version` (std.env used) or `std.env.vhdl_version`.
-    if (i != 1 && (i != 3 || lower(chain[0]->getText()) != "std" ||
-                   lower(chain[1]->getText()) != "std.env"))
+    if (kNames.count(name) == 0 || i == 0 || syms == nullptr) return nullptr;
+    auto env = m_packages.find(packageKey("std", "env"));
+    if (env == m_packages.end()) return nullptr;
+    auto decl = env->second.scope.syms.find(name);
+    if (decl == env->second.scope.syms.end() || &decl->second != syms)
       return nullptr;
     const std::string value =
         VhdlParseFile::condIdentifierValue(name, m_condIdentifiers);
@@ -11366,8 +11377,8 @@ class VhdlUhdmBuilder::Impl {
       if (expr* x = foldedMirrorQuery(chain, sc, n)) return x;
     // std.env's tool-information functions (-synth): the value of the
     // conditional analysis identifier of the same name (#4739).
-    if (m_synth && sy == nullptr)
-      if (expr* x = foldedToolInformation(chain, i, id, n)) return x;
+    if (m_synth)
+      if (expr* x = foldedToolInformation(chain, i, id, syms, n)) return x;
     if (sy && sy->kind == Sym::Object && !sy->alias.empty()) id = sy->alias;
     if (sy && sy->aliasOf != nullptr) {
       if (next == nullptr) return buildName(sy->aliasOf, *sy->aliasScope);
@@ -13322,8 +13333,10 @@ class VhdlUhdmBuilder::Impl {
     if (m_probe || parts.size() < 2 || sc.find(parts[0]) != nullptr) return;
     const std::string& library = parts[0];
     const std::string& unit = parts[1];
-    if (standardLibraryUnit(library, unit)) return;
+    // `work` is the library of the unit: std in std.env's `use
+    // work.textio.all`.
     const std::string lib = library == "work" ? currentLibrary() : library;
+    if (standardLibraryUnit(lib, unit)) return;
     if (parts.size() == 2) {
       if (unit == "all" || !isLibrary(library)) return;
       if (findEntity(unit, lib) || m_configs.count(unit) ||
