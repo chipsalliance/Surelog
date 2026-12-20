@@ -8,9 +8,6 @@
 -- generic.  (`'reverse_range'value` is dropped: nvc 1.23.1 gives it the
 -- value of 'range'value.)  The bits selected come from `in` ports,
 -- and each check_<n> port is TRUE for every input.
--- EXPECTED TO FAIL: check_1 and check_3 to check_5 are not proven on
--- read_uhdm's netlist: Surelog does not fold 'range'value (Surelog
--- #4736).
 entity lcs2016_99_e is
   generic ( HI, LO : natural );
   port ( x : in bit_vector(HI downto LO);

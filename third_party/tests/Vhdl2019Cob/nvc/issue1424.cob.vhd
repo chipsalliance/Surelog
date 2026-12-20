@@ -6,9 +6,6 @@
 -- 'length of the result and msg'element'length.  The upstream printed the
 -- strings; here the characters are read back at an index taken from an
 -- `in` port, and each check_<n> port is TRUE for every input.
--- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist:
--- Surelog does not fold to_string of a composite constant (Surelog
--- #4737).
 entity issue1424 is
   port ( i : in natural range 1 to 19 := 1;
          c : out character;

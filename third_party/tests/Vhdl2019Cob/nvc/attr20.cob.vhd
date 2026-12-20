@@ -11,9 +11,6 @@
 -- 'instance_name (so the names hold under a testbench too), adds the
 -- result to data from `in` ports, and each check_<n> port is TRUE for
 -- every input.
--- EXPECTED TO FAIL: check_3 is not proven on read_uhdm's netlist: Surelog
--- folds C'path_name to the using entity's path and leaves
--- work.attr20_pkg'path_name unfolded (Surelog #4738).
 package attr20_pkg is
   constant C : integer := 42;
 end package;

@@ -8,9 +8,6 @@
 -- value is outside integer's range; the subtypes here are narrower.)  The
 -- values used come from `in` ports, and each check_<n> port is TRUE for
 -- every input.
--- EXPECTED TO FAIL: check_2 is not proven on read_uhdm's netlist: Surelog
--- folds warm'length to the base type's 5 and leaves character'length
--- unfolded (Surelog #4735).
 entity length_e is
   generic ( N : positive );
   port ( x : in natural range 0 to 255;
