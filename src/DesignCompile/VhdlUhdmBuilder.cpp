@@ -10603,6 +10603,38 @@ class VhdlUhdmBuilder::Impl {
     return nullptr;
   }
 
+  // A slice whose range runs against the index range of its prefix: it is
+  // an error whatever the bounds, a null slice included (LRM 8.5), so
+  // `x(2 downto 5)` of an ascending x is not the null `x(2 to 5)`.  Every
+  // legal slice therefore runs in its prefix's direction, which is all a
+  // reader of the part_select needs.  Reported where the prefix's first
+  // index range is static and not null, as written (vhpiIsUpP): a range of
+  // one element, or one that runs against its direction, may come from a
+  // SystemVerilog declaration, whose ranges carry none.
+  void checkSliceDirection(const typespec* prefix,
+                           VP::Explicit_rangeContext* er, VP::NameContext* at) {
+    if (er == nullptr || er->direction() == nullptr || prefix == nullptr ||
+        any_cast<const int_typespec*>(prefix) ||
+        any_cast<const physical_typespec*>(prefix))
+      return;
+    int64_t l, r;
+    bool up;
+    if (!rangeBounds(prefix, l, r, up) || l == r || (l < r) != up) return;
+    const bool sliceUp = er->direction()->KW_TO() != nullptr;
+    if (sliceUp == up) return;
+    const std::string pre = at->name() ? at->name()->getText() : "";
+    // x(2 downto 5) as written; x(st), a subtype's range, by its name.
+    const std::string text =
+        at->name_slice_part()
+            ? StrCat(pre, "(", er->simple_expression(0)->getText(),
+                     sliceUp ? " to " : " downto ",
+                     er->simple_expression(1)->getText(), ")")
+            : at->getText();
+    report(at, ErrorDefinition::ELAB_SLICE_DIRECTION_MISMATCH,
+           StrCat("\"", text, "\" is ", sliceUp ? "TO" : "DOWNTO", ", \"", pre,
+                  "\" is ", l, up ? " to " : " downto ", r));
+  }
+
   expr* buildName(VP::NameContext* n, VScope& sc) {
     if (n == nullptr) return nullptr;
     // E'simple_name, E'path_name, E'instance_name (-synth): static, fixed
@@ -11199,6 +11231,7 @@ class VhdlUhdmBuilder::Impl {
       }
       VScope* rsc = &psc;
       VP::Explicit_rangeContext* const er = sliceRange(part, psc, rsc);
+      if (er) checkSliceDirection(hadTs, er, part);
       VP::Association_listContext* const al =
           er ? nullptr : part->association_list();
       if (er == nullptr && al == nullptr &&
@@ -11525,6 +11558,7 @@ class VhdlUhdmBuilder::Impl {
       }
       VScope* rsc = &psc;
       VP::Explicit_rangeContext* const er = sliceRange(part, psc, rsc);
+      if (er) checkSliceDirection(hadTs, er, part);
       if (VP::Association_listContext* al =
               er ? nullptr : part->association_list()) {
         std::vector<expr*> idx;

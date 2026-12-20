@@ -468,9 +468,11 @@ Processing: -cd vhdl-93/ashenden/compliant -parse -nocache -nobuiltin -nonote -n
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/ashenden/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ch_04_ch_04_08.vhd -l ch_04_ch_04_08.vhd.log
+[ERR:EL0566] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/ashenden/compliant/ch_04_ch_04_08.vhd:59:4: Range direction of slice does not match its prefix: "a1(10 downto 1)" is DOWNTO, "a1" is 1 to 100.
+[ERR:EL0566] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/ashenden/compliant/ch_04_ch_04_08.vhd:60:4: Range direction of slice does not match its prefix: "a2(1 to 10)" is TO, "a2" is 100 downto 1.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/ashenden/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ch_04_ch_04_10.vhd -l ch_04_ch_04_10.vhd.log
@@ -11671,9 +11673,11 @@ Processing: -cd vhdl-93/billowitch/compliant -parse -nocache -nobuiltin -nonote 
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc711.vhd -l tc711.vhd.log
+[ERR:EL0566] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/compliant/tc711.vhd:80:13: Range direction of slice does not match its prefix: "VAR(1 to length)" is TO, "VAR" is 3 downto 0.
+[ERR:EL0566] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/compliant/tc711.vhd:83:10: Range direction of slice does not match its prefix: "VAR(1 to length)" is TO, "VAR" is 3 downto 0.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/compliant -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc712.vhd -l tc712.vhd.log
@@ -13476,33 +13480,38 @@ Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocach
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1136.vhd -l tc1136.vhd.log
+[ERR:EL0566] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1136.vhd:46:11: Range direction of slice does not match its prefix: "v1(10 downto 1)" is DOWNTO, "v1" is 1 to 10.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1141.vhd -l tc1141.vhd.log
+[ERR:EL0566] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1141.vhd:45:20: Range direction of slice does not match its prefix: "V1(M4 downto M2)" is DOWNTO, "V1" is 0 to 5.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1142.vhd -l tc1142.vhd.log
+[ERR:EL0566] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1142.vhd:45:24: Range direction of slice does not match its prefix: "V2(M2 to M4)" is TO, "V2" is 5 downto 0.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1143.vhd -l tc1143.vhd.log
+[ERR:EL0566] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1143.vhd:44:18: Range direction of slice does not match its prefix: "V3(4 downto 2)" is DOWNTO, "V3" is 1 to 6.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1144.vhd -l tc1144.vhd.log
+[ERR:EL0566] ${SURELOG_DIR}/third_party/tests/GhdlVests/vhdl-93/billowitch/non_compliant/analyzer_failure/tc1144.vhd:42:22: Range direction of slice does not match its prefix: "V4(2 to 4)" is TO, "V4" is 6 downto 1.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd vhdl-93/billowitch/non_compliant/analyzer_failure -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc1146.vhd -l tc1146.vhd.log
@@ -23697,6 +23706,6 @@ Processing: -cd vhdl-93/clifton-labs/compliant/functional/variable -parse -nocac
 Processed 3784 tests.
 [  FATAL] : 0
 [ SYNTAX] : 834
-[  ERROR] : 134
+[  ERROR] : 143
 [WARNING] : 24
 [   NOTE] : 0

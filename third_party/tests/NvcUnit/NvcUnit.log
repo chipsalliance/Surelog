@@ -4074,13 +4074,15 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ambiguo
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm array.vhd -l array.vhd.log
+[ERR:EL0566] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/array.vhd:120:8: Range direction of slice does not match its prefix: "y(1 to 3)" is TO, "y" is 3 downto 0.
+[ERR:EL0566] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/array.vhd:130:8: Range direction of slice does not match its prefix: "x(3 downto 1)" is DOWNTO, "x" is 1 to 4.
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/array.vhd:277:29: Unsupported data type "not_here".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/array.vhd:285:25: Unsupported data type "k".
 [ERR:UH0700] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/array.vhd:404:22: Unsupported expression "2ton".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/array.vhd:446:21: Unsupported data type "foo".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 4
+[  ERROR] : 6
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm assert.vhd -l assert.vhd.log
@@ -5829,6 +5831,6 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm table.
 Processed 910 tests.
 [  FATAL] : 0
 [ SYNTAX] : 130
-[  ERROR] : 139
+[  ERROR] : 141
 [WARNING] : 97
 [   NOTE] : 0
