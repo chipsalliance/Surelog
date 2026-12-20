@@ -7,9 +7,9 @@
 -- of a function, the inner one hiding the outer one's variable.  The data
 -- comes from `in` ports; each check_<n> port is TRUE for every input.
 -- EXPECTED TO FAIL: check_1 and check_3 are not proven on read_uhdm's
--- netlist: the block variable t of scale does not take its initial value
--- (uhdm2rtlil #2328), and tri's loop, bounded by its formal k, is dropped
--- (uhdm2rtlil #2332).
+-- netlist: the block variables of scale and of tri, read but never
+-- written, do not take their initial values (uhdm2rtlil #2328; tri's loop
+-- bounded by its formal k, #2332, is unrolled now).
 entity lrm_seqblock_subprog is
     port ( x : in integer range -50 to 50 := 4;
            n : in natural range 0 to 6 := 3;

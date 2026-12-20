@@ -6,9 +6,9 @@
 -- elements a for-generate inside the block walks.  The values the
 -- procedure wrote are offset by an `in` port, and each upstream
 -- assertion is a check_<n> port that is TRUE for every input value.
--- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist,
--- because of a read_uhdm defect (p(i).f(j).x through the array-view block port does not
--- resolve).
+-- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist:
+-- p(i).f(j).x through the array-view block port does not resolve
+-- (uhdm2rtlil #2180).
 entity issue856 is
     port ( k : in natural range 0 to 15 := 0;
            g_o : out natural;

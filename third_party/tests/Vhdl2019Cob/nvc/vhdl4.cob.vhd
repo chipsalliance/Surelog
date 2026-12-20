@@ -11,10 +11,6 @@
 -- incomplete `<>`, floating `range <> . <>`, access and file classes are
 -- not synthesizable and are dropped.  The values come from `in` ports,
 -- and each check_<n> port is TRUE for every input.
--- EXPECTED TO FAIL: check_1 is not proven on read_uhdm's netlist: the
--- generic C, of the subtype of its actual TAB (bounds red to white), is
--- read with its elements reversed when its actual is the constant's name
--- (uhdm2rtlil #2337).
 entity vhdl4_e is
   generic (
     type t1 is private;

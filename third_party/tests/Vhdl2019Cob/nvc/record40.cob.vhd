@@ -10,10 +10,9 @@
 -- element once after 1 ns; here the element, its 'length and an element
 -- picked by an `in` port are compared, beside the constrained subtype of
 -- upstream.  Each check_<n> port is TRUE for every input.
--- EXPECTED TO FAIL: check_1, check_2 and check_4 are not proven on
--- read_uhdm's netlist: the record element initialised from the folded call
--- init_words(4) holds its elements reversed (uhdm2rtlil #2334), and the
--- variable r is never written (uhdm2rtlil #2328).
+-- EXPECTED TO FAIL: check_4 is not proven on read_uhdm's netlist: the
+-- variable r is read but never written, and does not take its initial
+-- value (uhdm2rtlil #2328).
 entity record40 is
     port ( k : in integer range 0 to 7 := 1;
            check_1, check_2, check_3, check_4 : out boolean );
