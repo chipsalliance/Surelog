@@ -3231,6 +3231,9 @@ class VhdlUhdmBuilder::Impl {
     auto it = m_arrayIndexed.find(at);
     return it == m_arrayIndexed.end() ? nullptr : it->second;
   }
+  // The range of the index subtype of an unconstrained array type whose
+  // index is a subtype of an enumeration (whose typespec is the base's).
+  std::map<const array_typespec*, const range*> m_indexSubRange;
   const typespec* indexTypeOf(const typespec* ts) const {
     if (const array_typespec* at = any_cast<const array_typespec*>(ts))
       if (at->Index_typespecs() && at->Index_typespecs()->size() == 1)
@@ -4081,6 +4084,18 @@ class VhdlUhdmBuilder::Impl {
             idx->push_back(
                 refTs(resolveType(isd->type_mark()->name(), sc), at));
           at->Index_typespecs(idx);
+          // array (s range <>) of t, s a subtype of an enumeration: its
+          // typespec is the base type's, the subtype keeps its range.
+          if (ua->index_subtype_definition().size() == 1) {
+            VP::NameContext* mark =
+                ua->index_subtype_definition(0)->type_mark()->name();
+            if (mark->name() == nullptr && mark->name_literal() &&
+                mark->name_literal()->identifier())
+              if (const Sym* isy =
+                      sc.find(idOf(mark->name_literal()->identifier()));
+                  isy && isy->kind == Sym::Type && isy->subRange)
+                m_indexSubRange[at] = isy->subRange;
+          }
           elem = ua->subtype_indication();
         }
         if (elem) at->Elem_typespec(refTs(buildSubtype(elem, sc), at));
@@ -10160,8 +10175,18 @@ class VhdlUhdmBuilder::Impl {
       }
       case uhdmpart_select:
       case uhdmindexed_part_select: {
-        const any* a = static_cast<const ref_obj*>(x)->Actual_group();
-        return a ? exprFamily(a) : "";
+        // A slice has the type of what it is a slice of: the object's
+        // (a net or a variable is no reference, which exprFamily() reads;
+        // `resize(s(3 downto 0), 8)` of an unsigned s was bound to the
+        // SIGNED overload, the first whose formals an unknown type fits,
+        // #4748), else the type of the expression it selects from.
+        const ref_obj* r = static_cast<const ref_obj*>(x);
+        if (std::string f = tsFamily(typeOf(r->Typespec())); !f.empty())
+          return f;
+        const any* a = r->Actual_group();
+        if (a == nullptr) return "";
+        if (std::string f = tsFamily(objectType(a)); !f.empty()) return f;
+        return exprFamily(a);
       }
       case uhdmoperation: {
         const operation* op = static_cast<const operation*>(x);
@@ -12086,8 +12111,9 @@ class VhdlUhdmBuilder::Impl {
   // aggregate or a string literal of n elements runs from the left bound of
   // the index subtype, ascending (LRM 9.3.3.3).  c'range, c'length and a
   // generate over them then fold.  Any other value, an index subtype other
-  // than natural or positive, and the predefined vectors (whose constants
-  // readers size from the value) leave the type as it is.
+  // than natural, positive or an enumeration (whose positions are the
+  // bounds), and the predefined vectors (whose constants readers size from
+  // the value) leave the type as it is.
   // `predefined`: the predefined vectors too, from index 0 -- a generic,
   // whose instance has the bounds of its actual.
   typespec* constrainedByValue(typespec* ts, VP::ExpressionContext* e, Ctx* c,
@@ -12095,16 +12121,30 @@ class VhdlUhdmBuilder::Impl {
     if (ts == nullptr) return ts;
     if (const VectorOfrange* rs = rangesOf(ts); rs && !rs->empty()) return ts;
     int64_t left = 0;
+    int64_t last = INT64_MAX;  // the highest position of an enumeration
     if (const array_typespec* at = any_cast<const array_typespec*>(ts)) {
       if (!at->VhpiIsUnconstrainedP() || at->Index_typespecs() == nullptr ||
           at->Index_typespecs()->size() != 1)
         return ts;
       const typespec* idx = at->Index_typespecs()->front()->Actual_typespec();
       if (idx == nullptr) return ts;
-      if (idx == builtinType("positive"))
+      if (idx == builtinType("positive")) {
         left = 1;
-      else if (idx != builtinType("natural"))
+      } else if (const enum_typespec* et =
+                     any_cast<const enum_typespec*>(idx)) {
+        // An enumeration index: from the position of its first literal, or
+        // of the subtype's left bound, ascending (#4749).
+        if (et->Enum_consts() == nullptr) return ts;
+        last = static_cast<int64_t>(et->Enum_consts()->size()) - 1;
+        auto sub = m_indexSubRange.find(at);
+        if (sub != m_indexSubRange.end() &&
+            (!sub->second->VhpiIsUpP() ||
+             !constValue(sub->second->Left_expr(), left) ||
+             !constValue(sub->second->Right_expr(), last)))
+          return ts;
+      } else if (idx != builtinType("natural")) {
         return ts;
+      }
     } else if (!predefined || !unconstrainedVector(ts)) {
       return ts;
     }
@@ -12138,6 +12178,8 @@ class VhdlUhdmBuilder::Impl {
     } else {
       return ts;
     }
+    // More elements than the index subtype has positions: an error, left.
+    if (count - 1 > last - left) return ts;
     return constrain(
         ts,
         {makeRange(intConst(left, c), intConst(left + count - 1, c), c,
