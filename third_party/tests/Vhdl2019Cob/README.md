@@ -65,5 +65,5 @@ proof and reports every variant whose failing checks differ from its header:
 | `lrm/lrm_iface_element` | read_uhdm: a record aggregate port actual is packed at its actuals' widths (check_3, check_4; uhdm2rtlil #2331) |
 | `lrm/lrm_seqblock_subprog` | read_uhdm: sequential-block variables in a function, read but never written, do not take their initial values (check_1, check_3; uhdm2rtlil #2328) |
 | `lrm/lrm_empty_record` | read_uhdm: a signed record field passed as a function's integer actual is zero-extended (check_3; uhdm2rtlil #2356) |
-| `lrm/lrm_inferred_constraints` | Surelog: a variable of numeric_bit's `unsigned` takes no constraint from its initial value (check_3, check_4; Surelog #4755) |
-| `lrm/lrm_return_size_targets` | read_uhdm refusal of `r'range`: Surelog binds the calls whose target is a slice or a record element to the unconstrained function (Surelog #4756) |
+| `lrm/lrm_inferred_constraints` | read_uhdm: a process variable loses its initial value for the elements the process does not write (check_4; uhdm2rtlil #2361) |
+| `lrm/lrm_return_size_targets` | read_uhdm: an alias of an unconstrained formal, indexed in a loop, is "Could not find wire" once the function is called with a slice actual (uhdm2rtlil #2362) |
