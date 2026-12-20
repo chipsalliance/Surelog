@@ -19277,7 +19277,7 @@ class VhdlUhdmBuilder::Impl {
         typespec* ts =
             viaComponent ? componentPortType(comp, formal, sc) : nullptr;
         if (ts == nullptr && p && p->Typespec())
-          ts = const_cast<typespec*>(p->Typespec()->Actual_typespec());
+          ts = p->Typespec()->Actual_typespec();
         if (p == nullptr || p->High_conn() || ts == nullptr ||
             p->VpiDirection() != vpiOutput) {
           unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
@@ -19286,7 +19286,7 @@ class VhdlUhdmBuilder::Impl {
         expr* actual = buildActual(ae->actual_part(), sc);
         if (actual == nullptr) continue;  // open
         // A VHDL identifier has no double underscore: the name is free.
-        const std::string name = label + "__" + formal;
+        const std::string name = StrCat(label, "__", formal);
         Sym sy;
         sy.obj = makeNet(name, ts, ae, sc);
         sy.ts = ts;
