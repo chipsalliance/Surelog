@@ -9443,6 +9443,50 @@ end package body;
   }
 }
 
+// (2 downto 0 => not x), (2 to 4 => x and t(0)): each position of a range
+// choice has a value of its own, whose parent is its tagged pattern -- the
+// expression is not one object shared by all of them (#4764).
+TEST(VhdlUhdmBuilder, RangeChoiceValuePerPosition) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity top is
+  port (x : in bit; t : out bit_vector(2 downto 0);
+        u : out bit_vector(1 to 4));
+end entity;
+architecture rtl of top is
+begin
+  t <= (2 downto 0 => not x);
+  u <= (1 => '1', 2 to 4 => x and t(0));
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* t =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(t, nullptr);
+  ASSERT_EQ(t->Cont_assigns()->size(), 2u);
+  const size_t sizes[2] = {3, 4};
+  for (size_t k = 0; k < 2; ++k) {
+    const operation* op =
+        any_cast<const operation*>(t->Cont_assigns()->at(k)->Rhs());
+    ASSERT_NE(op, nullptr);
+    EXPECT_EQ(op->VpiOpType(), vpiAssignmentPatternOp);
+    ASSERT_EQ(op->Operands()->size(), sizes[k]);
+    std::set<const any*> values;
+    for (const any* o : *op->Operands()) {
+      const tagged_pattern* tp = any_cast<const tagged_pattern*>(o);
+      ASSERT_NE(tp, nullptr);
+      const operation* v = any_cast<const operation*>(tp->Pattern());
+      if (k == 1 && v == nullptr) continue;  // 1 => '1'
+      ASSERT_NE(v, nullptr);
+      EXPECT_EQ(v->VpiParent(), tp);
+      EXPECT_TRUE(values.insert(v).second);
+      ASSERT_NE(v->Operands(), nullptr);
+      for (const any* x : *v->Operands()) EXPECT_EQ(x->VpiParent(), v);
+    }
+    EXPECT_EQ(values.size(), 3u);
+  }
+}
+
 // An alias that keeps the indices of its name -- no subtype of its own, or
 // the name's own range -- is that name: a selection of the alias is the
 // same selection of it.
