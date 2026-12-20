@@ -6375,6 +6375,18 @@ class VhdlUhdmBuilder::Impl {
     return true;
   }
 
+  // Whether the array type `at`, or the type it constrains, is declared by
+  // ieee.numeric_bit.
+  bool inNumericBit(const array_typespec* at) const {
+    const std::initializer_list<const array_typespec*> ts = {at,
+                                                             indexedLike(at)};
+    return std::any_of(ts.begin(), ts.end(), [](const array_typespec* t) {
+      const package* p = t ? any_cast<const package*>(t->VpiParent()) : nullptr;
+      return p && lower(p->VpiName()) == "numeric_bit" &&
+             lower(p->VpiDefName()).rfind("ieee@", 0) == 0;
+    });
+  }
+
   // The prototype of a type: its default value (the leftmost of a scalar
   // type, LRM 6.4.2.4) and its constraints.
   bool protoFromTs(const typespec* ts, Val& p, int depth = 0) {
@@ -6485,7 +6497,12 @@ class VhdlUhdmBuilder::Impl {
       if (nd == 0)
         nd = at->Index_typespecs() ? at->Index_typespecs()->size() : 1;
       if (nd == 0) return false;
-      const int num = (fam == "unsigned" || fam == "signed") ? 3 : 0;
+      int num = (fam == "unsigned" || fam == "signed") ? 3 : 0;
+      // ieee.numeric_bit's UNSIGNED and SIGNED, arrays of bit: the
+      // arithmetic of numeric_std's (#4755).
+      if (num == 3 && e.kind == Val::Char && e.cls == Val::Bit &&
+          inNumericBit(at))
+        num = fam == "unsigned" ? 1 : 2;
       return arrayProto(e, num, dims, nd, idxLeft, hasIdx, p);
     }
     if (auto st = any_cast<const struct_typespec*>(ts)) {
@@ -8326,8 +8343,11 @@ class VhdlUhdmBuilder::Impl {
     r.kind = Val::Array;
     r.norm = true;
     if (a.kind == Val::Array && b.kind == Val::Array) {
-      if (a.num != b.num) return false;
-      r.num = a.num;
+      // One operand of an UNSIGNED or SIGNED, the other a literal that has
+      // its type (`unsigned'("11") & "0000"`, #4755): the operands are of
+      // one type, the analysis having accepted them.
+      if (a.num != b.num && a.num != 0 && b.num != 0) return false;
+      r.num = a.num != 0 ? a.num : b.num;
       r.elem = a.elem ? a.elem : b.elem;
       r.elems = a.elems;
       r.elems.insert(r.elems.end(), b.elems.begin(), b.elems.end());
@@ -8477,7 +8497,11 @@ class VhdlUhdmBuilder::Impl {
         return false;
       return v >= 0;
     };
-    if (pkgs.count("numeric_std") != 0) {
+    // ieee.numeric_bit declares the same functions on arrays of bit
+    // (#4755).
+    if (pkgs.count("numeric_std") != 0 || pkgs.count("numeric_bit") != 0) {
+      const Val::Cls numCls =
+          pkgs.count("numeric_std") != 0 ? Val::Logic : Val::Bit;
       if (id == "to_integer" && n == 1) {
         Wide v = 0;
         if (!isNumeric(a[0]) || !bitsToInt(a[0], a[0].num == 2, v) ||
@@ -8497,14 +8521,14 @@ class VhdlUhdmBuilder::Impl {
                                    a[0].i < -(int64_t{1} << (w ? w - 1 : 0)))
                                 : (w < 63 && a[0].i >= (int64_t{1} << w))))
           return false;
-        return intToBits(a[0].i, w, isSigned ? 2 : 1, Val::Logic, out);
+        return intToBits(a[0].i, w, isSigned ? 2 : 1, numCls, out);
       }
       if (id == "resize" && n == 2) {
         int64_t w = 0;
         Wide v = 0;
         if (!isNumeric(a[0]) || !width(a[1], w)) return false;
         const int64_t la = static_cast<int64_t>(a[0].elems.size());
-        if (la == 0) return intToBits(0, w, a[0].num, Val::Logic, out);
+        if (la == 0) return intToBits(0, w, a[0].num, numCls, out);
         if (!bitsToInt(a[0], a[0].num == 2, v)) return false;
         if (a[0].num == 2 && w < la && w > 0) {
           // The sign bit and the w - 1 rightmost ones.
@@ -12176,6 +12200,22 @@ class VhdlUhdmBuilder::Impl {
     c->Param_assigns()->push_back(pa);
   }
 
+  // Whether `idx` is std.standard's `natural` / `positive` (`name`): the
+  // builtin one, or the one a library unit analyzed apart (an IEEE package,
+  // numeric_bit's `unsigned`) refers to, an integer subtype of that name
+  // from 0 / 1 (#4755).
+  bool isStdIndex(const typespec* idx, std::string_view name) {
+    if (idx == nullptr) return false;
+    if (idx == builtinType(std::string(name))) return true;
+    if (any_cast<const int_typespec*>(idx) == nullptr ||
+        lower(idx->VpiName()) != name)
+      return false;
+    int64_t l = 0, r = 0;
+    const VectorOfrange* rs = rangesOf(idx);
+    if (rs == nullptr || rs->empty()) return true;
+    return rangeBounds(idx, l, r) && l == (name == "natural" ? 0 : 1);
+  }
+
   // A generic or constant: parameter + param_assign, folded when possible.
   // constant c : t := (a, b, c);  A constant of an unconstrained array type
   // takes its index range from its initial value (LRM 6.4.2.2): a positional
@@ -12199,7 +12239,7 @@ class VhdlUhdmBuilder::Impl {
         return ts;
       const typespec* idx = at->Index_typespecs()->front()->Actual_typespec();
       if (idx == nullptr) return ts;
-      if (idx == builtinType("positive")) {
+      if (isStdIndex(idx, "positive")) {
         left = 1;
       } else if (const enum_typespec* et =
                      any_cast<const enum_typespec*>(idx)) {
@@ -12213,7 +12253,7 @@ class VhdlUhdmBuilder::Impl {
              !constValue(sub->second->Left_expr(), left) ||
              !constValue(sub->second->Right_expr(), last)))
           return ts;
-      } else if (idx != builtinType("natural")) {
+      } else if (!isStdIndex(idx, "natural")) {
         return ts;
       }
     } else if (!predefined || !unconstrainedVector(ts)) {
@@ -12256,6 +12296,74 @@ class VhdlUhdmBuilder::Impl {
         {makeRange(intConst(left, c), intConst(left + count - 1, c), c,
                    /*up=*/true)},
         c);
+  }
+
+  // signal b : bit_vector := (5 downto 0 => '0');  An object of an
+  // unconstrained array type whose initial value is a named aggregate of
+  // static choices takes the aggregate's bounds: from its lowest choice to
+  // its highest, in the direction of the index subtype, ascending (LRM
+  // 9.3.3.3, #4755).  `others`, a choice that is not static, an index
+  // other than natural, positive or integer leave the type as it is.
+  typespec* constrainedByNamedAggregate(typespec* ts, VP::ExpressionContext* e,
+                                        Ctx* c, VScope& sc) {
+    if (ts == nullptr || e == nullptr) return ts;
+    if (const VectorOfrange* rs = rangesOf(ts); rs && !rs->empty()) return ts;
+    int64_t min = 0;
+    if (const array_typespec* at = any_cast<const array_typespec*>(ts)) {
+      if (!at->VhpiIsUnconstrainedP() || at->Index_typespecs() == nullptr ||
+          at->Index_typespecs()->size() != 1)
+        return ts;
+      const typespec* idx = at->Index_typespecs()->front()->Actual_typespec();
+      if (isStdIndex(idx, "positive"))
+        min = 1;
+      else if (isStdIndex(idx, "integer") || idx == builtinType("integer"))
+        min = INT64_MIN;
+      else if (!isStdIndex(idx, "natural"))
+        return ts;
+    } else if (!unconstrainedVector(ts)) {
+      return ts;
+    }
+    VP::Simple_expressionContext* se = e->simple_expression();
+    if (se == nullptr || se->primary().size() != 1 || se->DOUBLESTAR())
+      return ts;
+    VP::AggregateContext* ag = se->primary(0)->aggregate();
+    if (ag == nullptr) return ts;
+    int64_t lo = INT64_MAX, hi = INT64_MIN;
+    for (VP::Element_associationContext* el : ag->element_association()) {
+      if (el->choices() == nullptr) return ts;
+      for (VP::ChoiceContext* ch : el->choices()->choice()) {
+        int64_t l = 0, r = 0;
+        if (ch->KW_OTHERS()) return ts;
+        if (ch->simple_expression() || ch->expression()) {
+          if (!(ch->simple_expression()
+                    ? evalSimple(ch->simple_expression(), sc, l)
+                    : evalExpr(ch->expression(), sc, l)))
+            return ts;
+          r = l;
+        } else if (VP::NameContext* n = choiceName(ch, sc)) {
+          if (!evalName(n, sc, l)) return ts;
+          r = l;
+        } else if (ch->discrete_range()) {
+          std::vector<range*> rs;
+          if (!buildDiscreteRange(ch->discrete_range(), sc, rs) ||
+              rs.size() != 1 || !constValue(rs[0]->Left_expr(), l) ||
+              !constValue(rs[0]->Right_expr(), r))
+            return ts;
+          const bool up = rs[0]->VhpiIsUpP();
+          const int64_t low = lowBound(l, r, up), high = highBound(l, r, up);
+          if (low > high) continue;  // a null range chooses nothing
+          l = low;
+          r = high;
+        } else {
+          return ts;
+        }
+        lo = std::min(lo, l);
+        hi = std::max(hi, r);
+      }
+    }
+    if (lo > hi || lo < min || hi - lo >= kMaxRangeChoice) return ts;
+    return constrain(
+        ts, {makeRange(intConst(lo, c), intConst(hi, c), c, /*up=*/true)}, c);
   }
 
   // A constant of an unconstrained array type whose value is computed
@@ -12316,6 +12424,8 @@ class VhdlUhdmBuilder::Impl {
     if (init == nullptr || init->expression().size() != 1) return ts;
     VP::ExpressionContext* e = init->expression(0);
     if (typespec* t = constrainedByValue(ts, e, c, true); t != ts) return t;
+    if (typespec* t = constrainedByNamedAggregate(ts, e, c, sc); t != ts)
+      return t;
     if (typespec* t = recordConstrainedByValue(ts, e, c, sc); t != ts) return t;
     if (typespec* t = elementConstrainedByValue(ts, e, c, sc); t != ts)
       return t;
@@ -12458,6 +12568,8 @@ class VhdlUhdmBuilder::Impl {
     VP::ExpressionContext* ie = actual ? nullptr : initExpr(init, sc);
     if (ie) {
       ts = constrainedByValue(ts, ie, c);
+      if (!unconstrainedVector(ts))
+        ts = constrainedByNamedAggregate(ts, ie, c, sc);
       ts = recordConstrainedByValue(ts, ie, c, sc);
       ts = elementConstrainedByValue(ts, ie, c, sc);
       ts = constrainedByComputed(ts, ie, c, sc, computed);
@@ -13308,12 +13420,46 @@ class VhdlUhdmBuilder::Impl {
     return sc.own(name) ? name : "";
   }
 
-  // The subtype of the object `lhs` names.
-  static const typespec* targetSubtype(const any* lhs) {
+  // The subtype of the object `lhs` names: a whole object; a slice of
+  // one, `big(6 downto 2)`, the object's type constrained by the slice's
+  // bounds; an element of a record, `p.lo`, the element's (#4756).
+  const typespec* targetSubtype(const any* lhs) {
+    if (const part_select* ps = any_cast<const part_select*>(lhs)) {
+      // x(l to r) / x(l downto r): the direction of x (LRM 8.5).
+      int64_t l = 0, r = 0;
+      VRange whole;
+      const typespec* base = targetSubtype(ps->Actual_group());
+      if (base == nullptr || ps->VpiName().empty() ||
+          !constValue(ps->Left_range(), l) ||
+          !constValue(ps->Right_range(), r) || !tsBounds(base, whole))
+        return nullptr;
+      const auto key = std::make_tuple(m_unitObj, base, l, r);
+      auto it = m_sliceSubtypes.find(key);
+      if (it != m_sliceSubtypes.end()) return it->second;
+      typespec* ts =
+          constrain(const_cast<typespec*>(base),
+                    {makeRange(intConst(l, nullptr), intConst(r, nullptr),
+                               nullptr, !whole.down)},
+                    nullptr);
+      m_sliceSubtypes.emplace(key, ts);
+      return ts;
+    }
+    if (const hier_path* hp = any_cast<const hier_path*>(lhs)) {
+      if (hp->Path_elems() == nullptr || hp->Path_elems()->size() < 2)
+        return nullptr;
+      const ref_obj* last = any_cast<const ref_obj*>(hp->Path_elems()->back());
+      const typespec_member* m =
+          last ? any_cast<const typespec_member*>(last->Actual_group())
+               : nullptr;
+      return (m && m->Typespec()) ? m->Typespec()->Actual_typespec() : nullptr;
+    }
+    // A slice's prefix: the object itself, a net or a variable.
+    if (const expr* obj = any_cast<const expr*>(lhs);
+        obj && any_cast<const ref_obj*>(lhs) == nullptr && obj->Typespec() &&
+        (any_cast<const nets*>(lhs) || any_cast<const variables*>(lhs)))
+      return obj->Typespec()->Actual_typespec();
     const ref_obj* r = any_cast<const ref_obj*>(lhs);
-    if (r == nullptr || any_cast<const hier_path*>(lhs) ||
-        r->UhdmType() != uhdmref_obj)
-      return nullptr;
+    if (r == nullptr || r->UhdmType() != uhdmref_obj) return nullptr;
     const expr* obj = any_cast<const expr*>(r->Actual_group());
     const ref_typespec* rt = obj ? obj->Typespec() : nullptr;
     if (const io_decl* io = any_cast<const io_decl*>(r->Actual_group()))
@@ -13322,6 +13468,10 @@ class VhdlUhdmBuilder::Impl {
       rt = pt->Typespec();
     return rt ? rt->Actual_typespec() : nullptr;
   }
+  // The subtypes targetSubtype makes for slices, by unit, prefix and
+  // bounds.
+  std::map<std::tuple<const any*, const typespec*, int64_t, int64_t>, typespec*>
+      m_sliceSubtypes;
 
   // A name for the constraints of `ts`, a constrained one-dimensional
   // array (7_downto_0) or a record whose elements are (f_3_downto_0); empty
@@ -13350,7 +13500,29 @@ class VhdlUhdmBuilder::Impl {
   }
 
   void specializeReturn(expr* rhs, const any* lhs) {
+    // Only a call of a function with a return identifier needs the
+    // target's subtype.
+    if (returnIdentifierBody(rhs) == nullptr) return;
     specializeReturnTo(rhs, targetSubtype(lhs));
+  }
+
+  // The body of the function `rhs` calls, when it declares a return
+  // identifier (`return rv of T`); null otherwise.
+  const FuncBody* returnIdentifierBody(const expr* rhs) const {
+    const func_call* fc = any_cast<const func_call*>(rhs);
+    const function* f =
+        fc ? any_cast<const function*>(fc->Function()) : nullptr;
+    if (f == nullptr) return nullptr;
+    auto it = m_funcBodies.find(f);
+    if (it == m_funcBodies.end() || it->second.body == nullptr ||
+        it->second.decl == nullptr)
+      return nullptr;
+    VP::Subprogram_specificationContext* spec =
+        it->second.body->subprogram_specification();
+    if (spec == nullptr || spec->function_specification() == nullptr ||
+        spec->function_specification()->identifier() == nullptr)
+      return nullptr;
+    return &it->second;
   }
 
   // x := f(a), f being declared `return rv of T` (VHDL-2019, LCS-2016-072b):

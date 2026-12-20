@@ -7,9 +7,9 @@
 -- from the ports and read through their inferred ranges ('length, 'left,
 -- 'high, a loop over 'range).  The data comes from `in` ports; each
 -- check_<n> port is TRUE for every input.
--- EXPECTED TO FAIL: check_3 and check_4 are not proven on read_uhdm's
--- netlist: Surelog gives the variable v of numeric_bit's unsigned no
--- constraint from its initial value resize(...) (Surelog #4755).
+-- EXPECTED TO FAIL: check_4 is not proven on read_uhdm's netlist: the
+-- process variable iv loses its initial value for the element the process
+-- does not write, iv(1) (uhdm2rtlil #2361).
 library ieee;
 use ieee.numeric_bit.all;
 

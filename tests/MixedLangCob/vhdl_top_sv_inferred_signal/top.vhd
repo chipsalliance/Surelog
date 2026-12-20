@@ -8,9 +8,6 @@
 -- is TRUE for every input value.
 -- Oracle: golden.vhd, sv_mix written in VHDL, under the same top, run
 -- under nvc (--std=2019) with every check TRUE.
--- EXPECTED TO FAIL: check_1 and check_3 are not proven on read_uhdm's
--- netlist: Surelog gives b, initialised from the named aggregate (5 downto
--- 0 => '0'), no constraint, so u2 keeps W = 4 (Surelog #4755).
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
