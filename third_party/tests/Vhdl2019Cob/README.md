@@ -37,7 +37,6 @@ proof and reports every variant whose failing checks differ from its header:
 | `nvc/issue970` | read_uhdm: aggregate values in a call evaluated at compile time (uhdm2rtlil #2269) |
 | `nvc/signal32` | read_uhdm: a record aggregate in a constant-folded function evaluates to 0 (uhdm2rtlil #2206) |
 | `nvc/seqblock1` | read_uhdm: a block constant initialised from a process variable reads X (uhdm2rtlil #2186) |
-| `ghdl/issue3215` | Surelog: a record port with an unconstrained element keeps the unconstrained type when its actual is an element of an array signal, `c(0)` (check_2; Surelog #4734) |
 | `nvc/issue856` | read_uhdm: `p(i).f(j).x` through an array-view block port |
 | `nvc/func23` | read_uhdm: bit writes to a field of a function-local record (uhdm2rtlil #2207) |
 | `nvc/issue1388` | read_uhdm: a function-local ascending vector written through a stepped index |

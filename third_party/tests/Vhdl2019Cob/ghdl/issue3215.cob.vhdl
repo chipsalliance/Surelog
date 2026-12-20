@@ -8,10 +8,6 @@
 -- (c(0)) bound to a second view port, and a for-generate over the array
 -- port.  The upstream output is kept; check_<n> ports observe what the
 -- instance drives.
--- EXPECTED TO FAIL: check_2 is not proven on read_uhdm's netlist: the
--- port s_axis, whose actual is the array element c(0), keeps the
--- unconstrained record type, so its data element is one bit wide
--- (Surelog #4734).
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
