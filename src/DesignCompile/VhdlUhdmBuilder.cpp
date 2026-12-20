@@ -10575,6 +10575,34 @@ class VhdlUhdmBuilder::Impl {
     return si->constraint()->range_constraint()->range()->explicit_range();
   }
 
+  // VHDL_VERSION, TOOL_TYPE, TOOL_VENDOR, TOOL_NAME, TOOL_EDITION and
+  // TOOL_VERSION of std.env (VHDL-2019 16.5.7) return the values of the
+  // conditional analysis identifiers of the same names (24.2), which are
+  // fixed for the tool: a string constant.  `chain[0, i)` named the
+  // function `id`, which no declaration of the design resolves; what may
+  // follow is 'length.  Else nullptr.
+  expr* foldedToolInformation(const std::vector<VP::NameContext*>& chain,
+                              size_t i, const std::string& id,
+                              VP::NameContext* n) {
+    static const std::set<std::string> kNames = {
+        "vhdl_version", "tool_type",    "tool_vendor",
+        "tool_name",    "tool_edition", "tool_version"};
+    const std::string name = lower(id);
+    if (kNames.count(name) == 0 || i == 0) return nullptr;
+    // `vhdl_version` (std.env used) or `std.env.vhdl_version`.
+    if (i != 1 && (i != 3 || lower(chain[0]->getText()) != "std" ||
+                   lower(chain[1]->getText()) != "std.env"))
+      return nullptr;
+    const std::string value =
+        VhdlParseFile::condIdentifierValue(name, m_condIdentifiers);
+    if (i == chain.size()) return stringLiteral("\"" + value + "\"", n);
+    if (i + 1 == chain.size() && chain[i]->name_attribute_part() &&
+        idOf(chain[i]->name_attribute_part()->attribute_designator()) ==
+            "length")
+      return intConst(static_cast<int64_t>(value.size()), n);
+    return nullptr;
+  }
+
   expr* buildName(VP::NameContext* n, VScope& sc) {
     if (n == nullptr) return nullptr;
     // E'simple_name, E'path_name, E'instance_name (-synth): static, fixed
@@ -11336,6 +11364,10 @@ class VhdlUhdmBuilder::Impl {
     // A query of a std.reflection mirror (-synth): its value.
     if (m_synth && next)
       if (expr* x = foldedMirrorQuery(chain, sc, n)) return x;
+    // std.env's tool-information functions (-synth): the value of the
+    // conditional analysis identifier of the same name (#4739).
+    if (m_synth && sy == nullptr)
+      if (expr* x = foldedToolInformation(chain, i, id, n)) return x;
     if (sy && sy->kind == Sym::Object && !sy->alias.empty()) id = sy->alias;
     if (sy && sy->aliasOf != nullptr) {
       if (next == nullptr) return buildName(sy->aliasOf, *sy->aliasScope);
@@ -14977,6 +15009,8 @@ class VhdlUhdmBuilder::Impl {
   // mirrors, a mirror of a value (v'reflect) -- is built as written and is
   // reported as before: the variable stays, and is not known from there on.
   bool m_synth = false;
+  // The -vhdlcond values (setVhdlCondIdentifiers()).
+  std::map<std::string, std::string, std::less<>> m_condIdentifiers;
   struct Mirror {
     // The protected type the access value designates.
     enum Cls {
@@ -23888,6 +23922,11 @@ class VhdlUhdmBuilder::Impl {
 
   void setSynth(bool synth) { m_synth = synth; }
 
+  void setVhdlCondIdentifiers(
+      const std::map<std::string, std::string, std::less<>>& values) {
+    m_condIdentifiers = values;
+  }
+
   void setSvInstances(const std::multimap<std::string, std::string>* inst) {
     m_svInstances = inst;
     m_svFree.clear();
@@ -24005,6 +24044,11 @@ void VhdlUhdmBuilder::setPrecompiledDir(const std::filesystem::path& dir,
 }
 
 void VhdlUhdmBuilder::setSynth(bool synth) { m_impl->setSynth(synth); }
+
+void VhdlUhdmBuilder::setVhdlCondIdentifiers(
+    const std::map<std::string, std::string, std::less<>>& values) {
+  m_impl->setVhdlCondIdentifiers(values);
+}
 
 void VhdlUhdmBuilder::setSvInstances(
     const std::multimap<std::string, std::string>* instances) {
