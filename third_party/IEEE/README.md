@@ -69,5 +69,21 @@ from the same repository and commit, unmodified.  The package has no VHDL
 body -- the tool implements it -- so there is nothing to precompile: the
 build copies the declaration to `bin/pkg/std/reflection.vhdl`, and a design
 that names `std.reflection` has it analyzed from there (unless
-`-noprecompiledcache` is given).  The types of `std.standard`, `std.textio`
-and `std.env` are Surelog's predefined types.
+`-noprecompiledcache` is given).
+
+`std/env.vhdl` is the declaration of `std.env` (VHDL-2019), from the same
+repository and commit, unmodified.  `std/env-body.vhdl` is not the Working
+Group's: it is written for Surelog from IEEE Std 1076-2019 16.5, under the
+Apache License 2.0, and gives a body only to the subprograms whose result
+follows from their parameters: the UTC calendar arithmetic on `TIME_RECORD`
+(`"+"`, `"-"`, `EPOCH`, `GMTIME` of a `REAL`), `TO_STRING`, and the
+conversions between `TIME` and `REAL`.  The others (`STOP`, `FINISH`, the
+clock, the local time zone, the environment, the file system, the call path,
+the assertion state) are the tool's.  The build copies both to `bin/pkg/std/`,
+and a design that names `std.env` has them analyzed from there.  Under
+`-synth`, a call of the tool-information functions (`TOOL_NAME`, ...) is the
+string constant of the conditional analysis identifier of the same name.
+
+The types of `std.standard` and `std.textio` are Surelog's predefined types,
+and so are `std.env`'s when its source is not analyzed
+(`-noprecompiledcache`).
