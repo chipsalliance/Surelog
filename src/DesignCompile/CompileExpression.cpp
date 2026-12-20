@@ -7149,9 +7149,19 @@ UHDM::any *CompileHelper::compileBound(
   if (fC->Type(Expression) == VObjectType::paList_of_arguments) {
     Expression = fC->Child(Expression);
   }
-  if (expr *operand =
-          (expr *)compileExpression(component, fC, Expression, compileDesign,
-                                    Reduce::No, pexpr, instance, muteErrors)) {
+  // The system task form names the function with its `$`
+  // (`$high(logic [N-1:0])`), the subroutine call form without it.
+  if (!name.empty() && name.front() == '$') name.remove_prefix(1);
+  // A data type argument (`$high(logic [N-1:0])`, #4728) is not an
+  // expression: it is one typespec operand of the call
+  // (compileTfCallArguments), whose bounds ExprEval reads in the instance.
+  expr *operand = nullptr;
+  if (fC->Type(Expression) != VObjectType::paData_type) {
+    operand =
+        (expr *)compileExpression(component, fC, Expression, compileDesign,
+                                  Reduce::No, pexpr, instance, muteErrors);
+  }
+  if (operand != nullptr) {
     const typespec *ts = nullptr;
     if (const UHDM::ref_typespec *rt = operand->Typespec()) {
       ts = rt->Actual_typespec();

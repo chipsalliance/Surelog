@@ -3111,6 +3111,31 @@ bool NetlistElaboration::elabSignal(Signal* sig, ModuleInstance* instance,
       parentNetlist->getSymbolTable().emplace(parentSymbol, obj);
     if (netlist) netlist->getSymbolTable().emplace(signame, obj);
 
+    // `trireg (small) t;`: the charge strength of the net (LRM 6.6.4.2).
+    if (const NodeId strength = sig->getDriveStrength();
+        strength && fC->Type(strength) == VObjectType::paCharge_strength) {
+      int32_t charge = 0;
+      switch (fC->Type(fC->Child(strength))) {
+        case VObjectType::paSMALL:
+          charge = vpiSmallCharge;
+          break;
+        case VObjectType::paMEDIUM:
+          charge = vpiMediumCharge;
+          break;
+        case VObjectType::paLARGE:
+          charge = vpiLargeCharge;
+          break;
+        default:
+          break;
+      }
+      if (net* n = any_cast<net*>(obj)) {
+        n->VpiChargeStrength(charge);
+      } else if (array_net* an = any_cast<array_net*>(obj)) {
+        if (an->Nets())
+          for (net* n : *an->Nets()) n->VpiChargeStrength(charge);
+      }
+    }
+
     if (exp && ((!signalIsPort) ||
                 (signalIsPort &&
                  (sig->getDirection() != VObjectType::paPortDir_Out)))) {
@@ -3122,6 +3147,12 @@ bool NetlistElaboration::elabSignal(Signal* sig, ModuleInstance* instance,
       assign->Rhs(exp);
       m_helper.setParentNoOverride((expr*)obj, assign);
       m_helper.setParentNoOverride(exp, assign);
+      // `wire (strong0, weak1) w = x;`: the drive strength of the net
+      // declaration assignment (LRM 10.3.4).
+      if (const NodeId strength = sig->getDriveStrength();
+          strength && fC->Type(strength) == VObjectType::paDrive_strength) {
+        CompileHelper::setDriveStrength(fC, strength, assign);
+      }
       if (sig->getDelay()) {
         m_helper.checkForLoops(true);
         if (expr* delay_expr = (expr*)m_helper.compileExpression(
