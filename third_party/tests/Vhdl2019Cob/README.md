@@ -40,7 +40,6 @@ proof and reports every variant whose failing checks differ from its header:
 | `nvc/signal32` | read_uhdm: a returned aggregate for a record's unconstrained `integer_vector` element is packed at 32 bits per integer (uhdm2rtlil #2343) |
 | `nvc/seqblock1` | read_uhdm: a block constant's initial value reads the block's later, hiding variable (check_1, uhdm2rtlil #2342) |
 | `nvc/issue856` | read_uhdm: `p(i).f(j).x` through an array-view block port (uhdm2rtlil #2180) |
-| `nvc/func23` | read_uhdm: element writes to an `integer_vector` field of a function-local record (uhdm2rtlil #2338) |
 | `nvc/issue1388` | read_uhdm: a function-local ascending vector written through a stepped index |
 | `nvc/gentype7` | read_uhdm: a block's signal is connected to another block's same-named package signal (uhdm2rtlil #2340) |
 | `nvc/conv9` | read_uhdm: a nested record element is converted by position, not by name, and a conversion to a record with an unconstrained element is wrong (check_2 to check_4; uhdm2rtlil #2357) |
