@@ -21,6 +21,7 @@
 #include <gtest/gtest.h>
 
 #include <string>
+#include <vector>
 
 #include "SourceViewTestUtil.h"
 
@@ -288,6 +289,56 @@ TEST(SourceViewBytes, NoViewWithoutOption) {
              /*sourceView=*/false);
   ASSERT_TRUE(c.ok());
   EXPECT_EQ(c.view(), nullptr);
+}
+
+TEST(SourceViewBytes, IncludedListSeparators) {
+  // An included fragment that holds a list separator while the list is in
+  // the including file (#4720): `.a(x),` closes one connection and opens
+  // the next.  The comma is in no node of the fragment's file -- the list's
+  // node is in top.sv -- and the check must still accept it.
+  struct Case {
+    const char* name;
+    std::string fragment;
+    std::string top;
+  };
+  const std::string pass2 =
+      "module pass(input wire a, input wire b, output wire y);\n"
+      "  assign y = a & b;\nendmodule\n";
+  const std::vector<Case> cases = {
+      {"named", ".a(x), .b(x),\n",
+       pass2 + "module top(input wire x, output wire z);\n  pass u (\n"
+               "`include \"pin.svh\"\n    .y(z));\nendmodule\n"},
+      {"leading", ", .b(x)\n",
+       pass2 + "module top(input wire x, output wire z);\n  pass u (.a(x)\n"
+               "`include \"pin.svh\"\n    , .y(z));\nendmodule\n"},
+      {"ordered", "x, x,\n",
+       pass2 + "module top(input wire x, output wire z);\n  pass u (\n"
+               "`include \"pin.svh\"\n    z);\nendmodule\n"},
+      {"ansi", "input wire a,\n",
+       "module top(\n`include \"pin.svh\"\n  output wire z);\n"
+       "  assign z = a;\nendmodule\n"},
+      {"param_ports", "parameter P = 1,\n",
+       "module top #(\n`include \"pin.svh\"\n  parameter Q = 2)\n"
+       "  (output wire [3:0] z);\n  assign z = P + Q;\nendmodule\n"},
+      {"param_values", ".P(1),\n",
+       "module m #(parameter P = 0, parameter Q = 0)\n"
+       "  (output wire [3:0] z);\n  assign z = P + Q;\nendmodule\n"
+       "module top(output wire [3:0] z);\n  m #(\n`include \"pin.svh\"\n"
+       "    .Q(2)) u (z);\nendmodule\n"},
+      {"concatenation", "x,\n",
+       "module top(input wire x, output wire [1:0] z);\n  assign z = {\n"
+       "`include \"pin.svh\"\n    x};\nendmodule\n"},
+  };
+  for (const Case& k : cases) {
+    SCOPED_TRACE(k.name);
+    Compiled c({{"inc/pin.svh", k.fragment, false}, {"top.sv", k.top}},
+               {"-elabuhdm", "-top", "top", "+incdir+@DIR@/inc"});
+    checkInvariants(c);
+    checkRoundTrip(c);
+    const source_file* f = c.file("pin.svh");
+    ASSERT_NE(f, nullptr);
+    EXPECT_EQ(f->VpiSourceContent(), k.fragment);
+  }
 }
 
 }  // namespace
