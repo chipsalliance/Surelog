@@ -335,6 +335,12 @@ struct Sym {
   VP::Component_declarationContext* comp = nullptr;
   // An object alias: the name of the object it renames, used in its place.
   std::string alias;
+  // An alias of a method of an object of a protected type, declared in
+  // another protected type (`private variable c1 : counter_t; alias inc1
+  // is c1.increment [];`, LCS-2016-014a): the object and the method's own
+  // name.  A call of the alias is a call of that method of that object.
+  std::string methodOf;
+  std::string methodName;
   // An alias of a selection (`alias hi is x(7 downto 4)`): the name it
   // stands for and the scope that name is written in.
   VP::NameContext* aliasOf = nullptr;
@@ -10262,6 +10268,57 @@ class VhdlUhdmBuilder::Impl {
     return true;
   }
 
+  // The object a call of an alias of a method of an object (Sym::methodOf)
+  // calls the method of: that object as `sc` sees it (in the protected
+  // body that declares it), or `outer.obj` when the call is written
+  // `outer.alias`, `outer` an object of the protected type `pt` that
+  // declares the alias.
+  expr* methodAliasPrefix(const Sym& sy, Ctx* c, VScope& sc,
+                          const std::string& outer = "",
+                          const Sym* outerSy = nullptr,
+                          Protected* pt = nullptr) {
+    if (outer.empty()) return refTo(sy.methodOf, sc.find(sy.methodOf), c, sc);
+    hier_path* hp = loc(s.MakeHier_path(), c);
+    hp->VpiName(StrCat(outer, ".", sy.methodOf));
+    hp->VpiFullName(StrCat(sc.fullName, ".", outer, ".", sy.methodOf));
+    hp->Path_elems(s.MakeAnyVec());
+    ref_obj* o = refTo(outer, outerSy, c, sc);
+    ref_obj* m = loc(s.MakeRef_obj(), c);
+    m->VpiName(sy.methodOf);
+    if (const Sym* msy = pt ? pt->scope.find(sy.methodOf) : nullptr)
+      m->Actual_group(msy->obj);
+    for (ref_obj* r : {o, m}) {
+      r->VpiParent(hp);
+      hp->Path_elems()->push_back(r);
+    }
+    return hp;
+  }
+
+  // A call of an alias of a method of an object: a call of that method,
+  // with that object as its prefix.  `actuals` move to the call.
+  any* methodAliasCall(const Sym& sy, const std::vector<Actual>& actuals,
+                       expr* prefix, Ctx* c) {
+    VectorOfany* args = orderArgs(actuals, &sy);
+    if (sy.isFunction) {
+      method_func_call* fc = loc(s.MakeMethod_func_call(), c);
+      fc->VpiName(sy.methodName);
+      prefix->VpiParent(fc);
+      fc->Prefix(prefix);
+      fc->Function(any_cast<function*>(sy.obj));
+      for (any* a : *args) a->VpiParent(fc);
+      fc->Tf_call_args(args);
+      return fc;
+    }
+    method_task_call* tc = loc(s.MakeMethod_task_call(), c);
+    tc->VpiName(sy.methodName);
+    prefix->VpiParent(tc);
+    tc->Prefix(prefix);
+    tc->Task(any_cast<task*>(sy.obj));
+    for (any* a : *args) a->VpiParent(tc);
+    tc->Tf_call_args(args);
+    return tc;
+  }
+
   // `exact`: only a subprogram whose formals the actuals fit -- the name is
   // an operator symbol, which denotes the predefined operator otherwise.
   expr* buildCall(const std::string& name, const std::vector<Sym>* syms,
@@ -10305,6 +10362,9 @@ class VhdlUhdmBuilder::Impl {
       }
       if (sy == nullptr) sy = ieee;
     }
+    if (sy && !sy->methodOf.empty() && sy->isFunction)
+      return any_cast<expr*>(
+          methodAliasCall(*sy, actuals, methodAliasPrefix(*sy, c, sc), c));
     bindFunction(fc, sy);
     // An alias of a predefined operation: a call of that operation.
     if (sy && sy->obj == nullptr && !sy->alias.empty()) fc->VpiName(sy->alias);
@@ -14177,9 +14237,11 @@ class VhdlUhdmBuilder::Impl {
   // `sg`.  When they declare no subprogram at all and `predefined` allows
   // it, `id` is a predefined operation: `name` is then that operation, and
   // a call of it a call of `id` by name.  False when nothing fits.
+  // `methodOf`: the object whose methods `sets` are (methodOf).
   bool aliasSubprograms(const std::string& name, const std::string& id,
                         const std::vector<const std::vector<Sym>*>& sets,
-                        VP::SignatureContext* sg, bool predefined, VScope& sc) {
+                        VP::SignatureContext* sg, bool predefined, VScope& sc,
+                        const std::string& methodOf = "") {
     std::vector<VP::Type_markContext*> marks = sg->type_mark();
     std::string result;
     if (sg->KW_RETURN() && !marks.empty()) {
@@ -14204,7 +14266,13 @@ class VhdlUhdmBuilder::Impl {
         if (same) matches.push_back(cand);
       }
     if (!matches.empty()) {
-      for (const Sym& m : matches) sc.add(name, m);
+      for (Sym& m : matches) {
+        if (!methodOf.empty()) {
+          m.methodOf = methodOf;
+          m.methodName = id;
+        }
+        sc.add(name, m);
+      }
       return true;
     }
     if (other || !predefined) return false;
@@ -14423,6 +14491,22 @@ class VhdlUhdmBuilder::Impl {
       if (aliasSubprograms(name, id, sets, sg, true, sc)) {
         if (opDes) m_operatorAliases.insert(name);
         return;
+      }
+    }
+    if (VP::SignatureContext* sg = ad->signature();
+        sg && syms && !syms->empty() && i + 1 == chain.size() &&
+        syms->front().kind == Sym::Object && chain[i]->suffix() &&
+        chain[i]->suffix()->name_literal() &&
+        ad->subtype_indication() == nullptr) {
+      // alias inc1 is c1.increment [];  a method of an object of a
+      // protected type (LCS-2016-014a): a call of the alias is a call of
+      // that method of c1 (#4751).
+      if (Protected* pt = protectedOfObject(syms->front().ts)) {
+        const std::string method = idOf(chain[i]->suffix());
+        std::vector<const std::vector<Sym>*> sets;
+        if (const std::vector<Sym>* ms = pt->scope.findAll(method))
+          sets.push_back(ms);
+        if (aliasSubprograms(name, method, sets, sg, false, sc, id)) return;
       }
     }
     if (syms && !syms->empty() && i != chain.size() &&
@@ -16048,6 +16132,12 @@ class VhdlUhdmBuilder::Impl {
       fc->Prefix(prefix);
       const std::vector<Actual> actuals = buildActuals(al, sc, fc);
       const Sym* sy = pickSubprogram(syms, actuals, method, sc);
+      // v.a, `a` an alias of a method of an object v's type declares: that
+      // method of v.c1 (#4751).
+      if (sy && !sy->methodOf.empty() && sy->isFunction)
+        return methodAliasCall(
+            *sy, actuals, methodAliasPrefix(*sy, chain[0], sc, obj, osy, &pt),
+            c);
       if (sy) fc->Function(any_cast<function*>(sy->obj));
       fc->Tf_call_args(orderArgs(actuals, sy));
       return fc;
@@ -16059,6 +16149,9 @@ class VhdlUhdmBuilder::Impl {
     tc->Prefix(prefix);
     const std::vector<Actual> actuals = buildActuals(al, sc, tc);
     const Sym* sy = pickSubprogram(syms, actuals, method, sc);
+    if (sy && !sy->methodOf.empty() && !sy->isFunction)
+      return methodAliasCall(
+          *sy, actuals, methodAliasPrefix(*sy, chain[0], sc, obj, osy, &pt), c);
     if (sy) tc->Task(any_cast<task*>(sy->obj));
     tc->Tf_call_args(orderArgs(actuals, sy));
     return tc;
@@ -16103,6 +16196,9 @@ class VhdlUhdmBuilder::Impl {
     tc->VpiName(id);
     const std::vector<Actual> actuals = buildActuals(al, sc, tc);
     const Sym* sy = pickSubprogram(syms, actuals, id, sc);
+    // inc2a;  an alias of a method of an object (#4751).
+    if (sy && !sy->methodOf.empty() && !sy->isFunction)
+      return methodAliasCall(*sy, actuals, methodAliasPrefix(*sy, pc, sc), pc);
     if (sy) tc->Task(any_cast<task*>(sy->obj));
     if (sy && sy->obj == nullptr && !sy->alias.empty()) tc->VpiName(sy->alias);
     tc->Tf_call_args(orderArgs(actuals, sy));

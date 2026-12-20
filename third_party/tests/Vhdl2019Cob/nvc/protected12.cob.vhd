@@ -9,8 +9,8 @@
 -- static), the increments are enabled by `in` ports and a plain counter
 -- pair is kept beside it as the reference.  check_<n> ports are TRUE on
 -- every cycle.
--- EXPECTED TO FAIL: read_uhdm refuses a protected-type variable inside a
--- protected type (uhdm2rtlil #2200).
+-- EXPECTED TO FAIL: read_uhdm does not import a method call whose prefix
+-- is a hier_path: sv.inc1 is c1.increment of sv.c1 (uhdm2rtlil #2348).
 entity protected12 is
     port ( clk : in bit := '0';
            e1, e2 : in bit := '0';
