@@ -7,9 +7,6 @@
 -- declared and instantiated in the declarative part of a FUNCTION, called
 -- from a concurrent assignment.  The data comes from `in` ports; each
 -- check_<n> port is TRUE for every input.
--- EXPECTED TO FAIL: check_3 is not proven on read_uhdm's netlist: twice_xor
--- returns the call swap_bv(...), whose body returns from an if / else, and
--- reads 0 (uhdm2rtlil #2330).
 entity lrm_gensub_local is
     port ( x : in integer range -100 to 100 := 2;
            b : in bit_vector(3 downto 0) := "1010";

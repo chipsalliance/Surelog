@@ -39,16 +39,16 @@ proof and reports every variant whose failing checks differ from its header:
 | `nvc/issue970` | read_uhdm: compile-time `x(i)` of an integer-array formal reads bit i (check_1, uhdm2rtlil #2344); variables read but never written (check_3, uhdm2rtlil #2328) |
 | `nvc/signal32` | read_uhdm: a returned aggregate for a record's unconstrained `integer_vector` element is packed at 32 bits per integer (uhdm2rtlil #2343) |
 | `nvc/seqblock1` | read_uhdm: a block constant's initial value reads the block's later, hiding variable (check_1, uhdm2rtlil #2342) |
-| `nvc/issue856` | read_uhdm: `p(i).f(j).x` through an array-view block port |
+| `nvc/issue856` | read_uhdm: `p(i).f(j).x` through an array-view block port (uhdm2rtlil #2180) |
 | `nvc/func23` | read_uhdm: element writes to an `integer_vector` field of a function-local record (uhdm2rtlil #2338) |
 | `nvc/issue1388` | read_uhdm: a function-local ascending vector written through a stepped index |
 | `nvc/gentype7` | read_uhdm: a block's signal is connected to another block's same-named package signal (uhdm2rtlil #2340) |
-| `nvc/conv9` | read_uhdm: a record conversion copies elements by position, not by name |
+| `nvc/conv9` | read_uhdm: a nested record element is converted by position, not by name, and a conversion to a record with an unconstrained element is wrong (check_2 to check_4; uhdm2rtlil #2357) |
 | `nvc/image2` | read_uhdm refusal: `'image` of a non-static value, implicit `to_string` of a composite (uhdm2rtlil #2190) |
 | `nvc/range4` | read_uhdm: an array of `T'range'value` records is packed with 32-bit fields (uhdm2rtlil #2341) |
-| `nvc/issue1274` | read_uhdm refusal: `arr12(..)(..)`, an element of an element of an array of arrays (uhdm2rtlil #2320) |
+| `nvc/issue1274` | read_uhdm refusal: `r(k)(m) := ...`, a write to an element of an element of a local array of integer arrays in a function evaluated at compile time (uhdm2rtlil #2320) |
 | `nvc/attr18` | read_uhdm refusal: `'image` of a non-static value (uhdm2rtlil #2190) |
-| `nvc/gensub5` | read_uhdm: `'image` is not evaluated; the implicit `to_string` of numeric_std `signed` is unbound |
+| `nvc/gensub5` | read_uhdm: `'image` of an enumeration value, static or not, is not evaluated in the generic function's `to_string` (uhdm2rtlil #2358) |
 | `nvc/issue924` | read_uhdm refusal: the implicit `to_string` of a run-time numeric_std `signed` value (uhdm2rtlil #2190) |
 | `nvc/gensub7` | read_uhdm: an unconstrained value generic of a generic function is read with no width (check_1, check_2; uhdm2rtlil #2339) |
 | `nvc/protected12` | read_uhdm: a method call whose prefix is a hier_path (`sv.inc1`, a call of `sv.c1.increment` through an alias) is not imported (uhdm2rtlil #2348) |
@@ -60,10 +60,13 @@ proof and reports every variant whose failing checks differ from its header:
 | `nvc/cond2` | read_uhdm: the attributes of a slice actual of an unconstrained formal (check_3; uhdm2rtlil #2196) |
 | `nvc/reflect6` | read_uhdm: an element select by a signed index into a `-1 to 1` array misses the negative index (check_4; uhdm2rtlil #2283) |
 | `nvc/initial` | read_uhdm: a process variable whose elements are not all written does not take its initial value (check_3; uhdm2rtlil #2328) |
-| `nvc/vhdl4` | read_uhdm: a generic of a constrained array subtype whose actual is a constant's name is read with its elements reversed (check_1; uhdm2rtlil #2337) |
-| `nvc/record40` | read_uhdm: a record element initialised from a folded call holds its elements reversed (check_1, check_2; uhdm2rtlil #2334); a variable never written loses its initial value (check_4; uhdm2rtlil #2328) |
+| `nvc/record40` | read_uhdm: a variable never written loses its initial value (check_4; uhdm2rtlil #2328) |
 | `lrm/lrm_cond_actuals` | read_uhdm: `a + b + 1` in the else arm of a conditional expression is zero-extended (check_3; uhdm2rtlil #2329) |
 | `lrm/lrm_cond_inits` | read_uhdm: a process variable never written does not take its conditional initial value (check_1; uhdm2rtlil #2328) |
-| `lrm/lrm_gensub_local` | read_uhdm: `return f(...)` of a function that returns from an if / else reads 0 (check_3; uhdm2rtlil #2330) |
 | `lrm/lrm_iface_element` | read_uhdm: a record aggregate port actual is packed at its actuals' widths (check_3, check_4; uhdm2rtlil #2331) |
-| `lrm/lrm_seqblock_subprog` | read_uhdm: a sequential-block variable in a function does not take its initial value (check_1; uhdm2rtlil #2328); a function loop bounded by its formal is dropped (check_3; uhdm2rtlil #2332) |
+| `lrm/lrm_seqblock_subprog` | read_uhdm: sequential-block variables in a function, read but never written, do not take their initial values (check_1, check_3; uhdm2rtlil #2328) |
+| `lrm/lrm_empty_record` | read_uhdm: a signed record field passed as a function's integer actual is zero-extended (check_3; uhdm2rtlil #2356) |
+| `lrm/lrm_inferred_constraints` | Surelog: a variable of numeric_bit's `unsigned` takes no constraint from its initial value (check_3, check_4; Surelog #4755) |
+| `lrm/lrm_return_size_targets` | read_uhdm refusal of `r'range`: Surelog binds the calls whose target is a slice or a record element to the unconstrained function (Surelog #4756) |
+| `lrm/lrm_view_generate` | Surelog: a block's view port bound to `s(i)` is UH0701 Unsupported statement (Surelog #4757) |
+| `lrm/lrm_view_slice` | Surelog: `for i in p'range generate` over an array-of-records port bound to a slice is UH0701 Unsupported statement (Surelog #4758) |

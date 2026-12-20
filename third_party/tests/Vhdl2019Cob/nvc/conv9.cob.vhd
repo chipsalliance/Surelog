@@ -6,9 +6,10 @@
 -- z of t_rec4 is an integer here.  The values converted come from `in`
 -- ports, and each upstream assertion is a check_<n> port, TRUE for every
 -- input (the upstream literal values are the default inputs).
--- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist: the
--- record conversion copies elements by position, not by name (a read_uhdm
--- defect, not Surelog's).
+-- EXPECTED TO FAIL: check_2 to check_4 are not proven on read_uhdm's
+-- netlist: the nested record element x is converted by position, not by
+-- name, and a conversion to t_rec4, whose element y is unconstrained, is
+-- wrong (uhdm2rtlil #2357, after #2189).
 entity conv9 is
     port ( a  : in integer range -1000 to 1000 := 1;
            b  : in integer range -1000 to 1000 := 2;

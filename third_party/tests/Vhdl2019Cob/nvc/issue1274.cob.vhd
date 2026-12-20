@@ -9,8 +9,10 @@
 -- it.  The upstream bad index read (arr12(0)(3), "out of range") is
 -- dropped.  An `in` port picks the element read, and each upstream
 -- assertion is a check_<n> port, TRUE for every input.
--- EXPECTED TO FAIL: read_uhdm refuses arr12(..)(..), an element of an
--- element of an array of arrays (uhdm2rtlil #2320).
+-- EXPECTED TO FAIL: read_uhdm refuses init's r(k)(m) := ..., a write to an
+-- element of an element of a local array of integer arrays in a function
+-- evaluated at compile time (uhdm2rtlil #2320; the s(i)(j) reads are
+-- supported now).
 entity issue1274 is
     port ( i : in natural range 0 to 24 := 0;
            j : in natural range 0 to 3 := 3;

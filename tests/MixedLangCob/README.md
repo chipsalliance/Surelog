@@ -55,6 +55,11 @@ covers one cross-language construct:
 | `sv_top_vhdl_cond_actuals` | SV | a VHDL generic set from an SV parameter selecting, through VHDL-2019 conditional expressions, the actuals of a sub-entity's port map and a constant's value |
 | `sv_top_vhdl_boolean_vector` | SV | SV `logic [0:3]` vectors at a VHDL entity's BOOLEAN_VECTOR(0 to 3) input and output ports |
 | `sv_top_vhdl_wide_integer` | SV | an SV `longint` parameter beyond 32 bits at a VHDL integer generic, and a 40-bit SV vector at VHDL-2019 64-bit integer ports, the entity instantiated with the default and the SV value |
+| `sv_top_vhdl_view_generate` | SV | a VHDL entity with a VHDL-2019 mode-view port (`view ch_v`) instantiated in an SV for generate, each port bound to an element of an SV unpacked array of the imported record, its generic set from the genvar |
+| `sv_top_vhdl_view_slice` | SV | slices of an SV unpacked array of a VHDL record (`s[0:1]`, `s[2:4]`) at a VHDL array mode-view port of an unconstrained array type, the entity generating over `p'range` |
+| `vhdl_top_sv_cond_generics` | VHDL | VHDL-2019 conditional expressions setting an SV module's parameters in a component's generic map (`W => 8 when WIDE else 4`, a three-way `K`) and selecting a port actual |
+| `vhdl_top_sv_inferred_signal` | VHDL | VHDL signals of the unconstrained std_logic_vector taking their constraint from their initial value (VHDL-2019) at an SV module's ports, its width parameter set from their `'length` |
+| `vhdl_top_sv_record_conv` | VHDL | VHDL-2019 conversions between a VHDL record and a closely related SV package struct (elements in another order) as the actual of an SV module's struct input and on the formal side of its struct output |
 
 nvc cannot simulate SystemVerilog. The oracle of each test is therefore
 `golden.vhd`: the SystemVerilog side written in VHDL around the same VHDL
@@ -64,7 +69,7 @@ files after it into `<lib>`). nvc (`--std=2019`) runs
 `scripts/check_vhdl_cob_hand.py`. `golden.vhd` is not on the test's
 command line.
 
-Four tests are EXPECTED TO FAIL (see their headers):
+Seven tests are EXPECTED TO FAIL (see their headers):
 
 | test | reason |
 |---|---|
@@ -72,3 +77,6 @@ Four tests are EXPECTED TO FAIL (see their headers):
 | `sv_top_vhdl_element_ports` | read_uhdm: bit-selects of a module-level ascending SV variable driven by a port select the wrong bits (check_3; uhdm2rtlil #2335) |
 | `sv_top_vhdl_boolean_vector` | read_uhdm: the same, on `logic [0:3] r` (check_2; uhdm2rtlil #2335) |
 | `sv_top_vhdl_wide_integer` | read_uhdm: the `$paramod` key truncates the 2**37 generic to 32 bits, sharing the 2**36 instance's module (check_2; uhdm2rtlil #2336) |
+| `sv_top_vhdl_view_slice` | Surelog: `for i in p'range generate` over an array-of-records port bound to a slice is UH0701 Unsupported statement (Surelog #4758) |
+| `vhdl_top_sv_inferred_signal` | Surelog: a signal initialised from a named aggregate `(5 downto 0 => '0')` takes no constraint (check_1, check_3; Surelog #4755) |
+| `vhdl_top_sv_record_conv` | Surelog: a formal conversion `my_rsp_t(rsp) => mrsp` on an SV module's port is UH0701 Unsupported statement (Surelog #4760) |

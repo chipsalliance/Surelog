@@ -8,8 +8,9 @@
 -- The enumeration value comes from an `in` port; each upstream assertion
 -- is a check_<n> port, TRUE for every input.
 -- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist:
--- state_t'image is not evaluated, nor the 'length of the string result
--- (uhdm2rtlil #2190, a reader defect, not Surelog's).
+-- state_t'image of the enumeration value, static or not, is not evaluated
+-- in the generic function's to_string, nor the 'length of the string
+-- result (uhdm2rtlil #2358, after #2190).
 entity gensub5 is
     port ( k : in natural range 0 to 3 := 0;
            len_o : out natural;
