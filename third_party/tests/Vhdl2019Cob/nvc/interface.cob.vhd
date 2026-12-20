@@ -10,9 +10,6 @@
 -- into the string b and the vector c, the other (the slave side) drives a
 -- from an `in` port and reads b and c back, and each check_<n> port is
 -- TRUE for every input.
--- EXPECTED TO FAIL: check_2 and check_4 are not proven on read_uhdm's
--- netlist: an element select of the record's string element (r.b(2),
--- p.b(1)) reads 0 (uhdm2rtlil #2311).
 package pack045c is
   type rec_t is record
     a : natural;

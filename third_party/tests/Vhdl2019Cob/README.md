@@ -7,6 +7,8 @@ test/lower, test/driver, test/dump --
 from those, GPL-3.0;
 see `nvc/COPYING`) and of [GhdlGna](../GhdlGna) / [GhdlSynth](../GhdlSynth)
 (`ghdl/`, from the GHDL testsuite, GPL-2.0; see `ghdl/COPYING.md`).
+The cases in `lrm/` have no upstream test: each one is written from a
+feature of IEEE Std 1076-2019 (the LRM clause or LCS its header names).
 `scripts/gen_vhdl_cob.py` writes the other `*Cob` suites; it cannot rewrite these cases.
 Most of them are testbenches around mode views, sequential blocks,
 conditional analysis or generic subprograms, with `wait for` stimulus. So
@@ -44,20 +46,24 @@ proof and reports every variant whose failing checks differ from its header:
 | `nvc/conv9` | read_uhdm: a record conversion copies elements by position, not by name |
 | `nvc/image2` | read_uhdm refusal: `'image` of a non-static value, implicit `to_string` of a composite (uhdm2rtlil #2190) |
 | `nvc/range4` | read_uhdm: a field of an element of a record-array function formal (uhdm2rtlil #2228) |
-| `nvc/issue1274` | read_uhdm: a function building a local nested array (uhdm2rtlil #2205); a signal initialised from a slice of a constant (uhdm2rtlil #2193) |
+| `nvc/issue1274` | read_uhdm refusal: `arr12(..)(..)`, an element of an element of an array of arrays (uhdm2rtlil #2320) |
 | `nvc/attr18` | read_uhdm refusal: `'image` of a non-static value (uhdm2rtlil #2190) |
 | `nvc/gensub5` | read_uhdm: `'image` is not evaluated; the implicit `to_string` of numeric_std `signed` is unbound |
 | `nvc/issue924` | read_uhdm refusal: the implicit `to_string` of a run-time numeric_std `signed` value (uhdm2rtlil #2190) |
 | `nvc/gensub7` | read_uhdm: a local variable declared `init'subtype` of an unconstrained value generic gets no width (check_1, check_2) |
 | `nvc/protected12` | read_uhdm refuses a protected-type variable inside a protected type (uhdm2rtlil #2200) |
-| `nvc/issue852` | read_uhdm refusal: a record local of a function constrained by its formals is not evaluated (check_2 to check_4; uhdm2rtlil #2315) |
 | `nvc/value4` | read_uhdm: a string literal of an array of a character enumeration is read as ASCII (check_1; uhdm2rtlil #2215) |
-| `nvc/arith6` | read_uhdm: a variable's implicit initial value (`integer'left`) is not applied (uhdm2rtlil #2170) |
+| `nvc/arith6` | read_uhdm: a variable read but never written does not take its implicit initial value (`integer'left`) (check_1; uhdm2rtlil #2328) |
 | `ghdl/issue3271` | read_uhdm: a `'Z'` driven onto a std_logic port is connected as a constant (uhdm2rtlil #2211) |
-| `nvc/gtype1` | read_uhdm: a returned `element & array` loses its right operand (uhdm2rtlil #2279); `'length` of a call's result (uhdm2rtlil #2280) |
+| `nvc/gtype1` | read_uhdm: with a run-time actual, `element & call` in a conditional return loses its right operand, and `'length` of a call returning a conditional expression is not evaluated (check_2, check_3; uhdm2rtlil #2333, after #2279 / #2280) |
 | `nvc/lcs2016_72b` | read_uhdm: `'length` of an unconstrained formal (check_4; uhdm2rtlil #2196) |
 | `nvc/cond2` | read_uhdm: the attributes of a slice actual of an unconstrained formal (check_3; uhdm2rtlil #2196) |
 | `nvc/reflect6` | read_uhdm: an element select by a signed index into a `-1 to 1` array misses the negative index (check_4; uhdm2rtlil #2283) |
-| `nvc/initial` | read_uhdm aborts on an array signal with an initial value whose elements are all driven from one port (uhdm2rtlil #2267) |
-| `nvc/vhdl4` | read_uhdm: an entity with an unconstrained-array generic is imported from its definition, `C'length` unfolded (check_4; uhdm2rtlil #2310) |
-| `nvc/interface` | read_uhdm: an element select of a record's string element reads 0 (check_2, check_4; uhdm2rtlil #2311) |
+| `nvc/initial` | read_uhdm: a process variable whose elements are not all written does not take its initial value (check_3; uhdm2rtlil #2328) |
+| `nvc/vhdl4` | Surelog: `C'length` of a generic whose array type is indexed by an enumeration is not folded in the elaborated instance (check_4; Surelog #4749, uhdm2rtlil #2310) |
+| `nvc/record40` | read_uhdm: a record element initialised from a folded call holds its elements reversed (check_1, check_2; uhdm2rtlil #2334); a variable never written loses its initial value (check_4; uhdm2rtlil #2328) |
+| `lrm/lrm_cond_actuals` | read_uhdm: `a + b + 1` in the else arm of a conditional expression is zero-extended (check_3; uhdm2rtlil #2329) |
+| `lrm/lrm_cond_inits` | read_uhdm: a process variable never written does not take its conditional initial value (check_1; uhdm2rtlil #2328) |
+| `lrm/lrm_gensub_local` | read_uhdm: `return f(...)` of a function that returns from an if / else reads 0 (check_3; uhdm2rtlil #2330) |
+| `lrm/lrm_iface_element` | read_uhdm: a record aggregate port actual is packed at its actuals' widths (check_3, check_4; uhdm2rtlil #2331) |
+| `lrm/lrm_seqblock_subprog` | read_uhdm: a sequential-block variable in a function does not take its initial value (check_1; uhdm2rtlil #2328); a function loop bounded by its formal is dropped (check_3; uhdm2rtlil #2332) |

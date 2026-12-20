@@ -50,6 +50,11 @@ covers one cross-language construct:
 | `sv_top_vhdl_cond_analysis` | SV | a VHDL-2019 entity whose generics, ports and architecture come from conditional-analysis branches (VHDL_VERSION, TOOL_TYPE), with trailing semicolons in its lists |
 | `sv_top_vhdl_generic_package` | SV | a VHDL entity instantiating a generic package with its own generics (set from SV), beside a library-level instance of the package |
 | `sv_top_vhdl_integer_vector` | SV | SV `int` unpacked arrays at a VHDL entity's INTEGER_VECTOR input and output ports |
+| `sv_top_vhdl_element_ports` | SV | a VHDL-2019 entity whose ports take their subtypes from an earlier port (`i : in a'index`, `e : out a'element`, `b : out a'subtype`, `c : out std_logic_vector(a'reverse_range)`), the ascending one read bit by bit in SV |
+| `sv_top_vhdl_view_buffer` | SV | an SV signal of a VHDL record type at a VHDL-2019 mode-view port whose view has BUFFER elements (`cnt, flag : buffer`), read back by the entity and by SV |
+| `sv_top_vhdl_cond_actuals` | SV | a VHDL generic set from an SV parameter selecting, through VHDL-2019 conditional expressions, the actuals of a sub-entity's port map and a constant's value |
+| `sv_top_vhdl_boolean_vector` | SV | SV `logic [0:3]` vectors at a VHDL entity's BOOLEAN_VECTOR(0 to 3) input and output ports |
+| `sv_top_vhdl_wide_integer` | SV | an SV `longint` parameter beyond 32 bits at a VHDL integer generic, and a 40-bit SV vector at VHDL-2019 64-bit integer ports, the entity instantiated with the default and the SV value |
 
 nvc cannot simulate SystemVerilog. The oracle of each test is therefore
 `golden.vhd`: the SystemVerilog side written in VHDL around the same VHDL
@@ -59,10 +64,12 @@ files after it into `<lib>`). nvc (`--std=2019`) runs
 `scripts/check_vhdl_cob_hand.py`. `golden.vhd` is not on the test's
 command line.
 
-Three tests are EXPECTED TO FAIL (see their headers):
+Five tests are EXPECTED TO FAIL (see their headers):
 
 | test | reason |
 |---|---|
 | `sv_top_vhdl_port_defaults` | read_uhdm: an unassociated VHDL `in` port does not take its default value (uhdm2rtlil #2214) |
-| `vhdl_top_sv_expr_actuals` | read_uhdm: a named-choice aggregate port actual is sized by its choices, not by the formal (uhdm2rtlil #2268) |
-| `sv_top_vhdl_integer_vector` | read_uhdm: the SV int array is resized to the VHDL integer_vector port as one vector, not per element (uhdm2rtlil #2312) |
+| `vhdl_top_sv_expr_actuals` | Surelog: `resize(sum2(3 downto 0), 8)`, an operand of `=`, is bound to numeric_std's SIGNED resize (check_3; Surelog #4748) |
+| `sv_top_vhdl_element_ports` | read_uhdm: bit-selects of a module-level ascending SV variable driven by a port select the wrong bits (check_3; uhdm2rtlil #2335) |
+| `sv_top_vhdl_boolean_vector` | read_uhdm: the same, on `logic [0:3] r` (check_2; uhdm2rtlil #2335) |
+| `sv_top_vhdl_wide_integer` | read_uhdm: the `$paramod` key truncates the 2**37 generic to 32 bits, sharing the 2**36 instance's module (check_2; uhdm2rtlil #2336) |

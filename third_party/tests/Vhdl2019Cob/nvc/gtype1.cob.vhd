@@ -9,9 +9,10 @@
 -- Instantiated for two array types; the element value comes from an `in`
 -- port, and each check_<n> port is TRUE for every input.
 -- EXPECTED TO FAIL: check_2 and check_3 are not proven on read_uhdm's
--- netlist: create_recurse returns init & create_recurse(...) directly and
--- loses the right operand (uhdm2rtlil #2279), and create_rt(1, b)'length,
--- an attribute of a call's result, is not evaluated (uhdm2rtlil #2280).
+-- netlist: with a run-time actual, create_recurse's `init &
+-- create_recurse(...)` in a conditional return loses its right operand, and
+-- create_rt(1, b)'length, of a call returning a conditional expression, is
+-- not evaluated (uhdm2rtlil #2333, after #2279 and #2280).
 package test_pkg is
   generic (
     type A is array (type is range <>) of type is private ;

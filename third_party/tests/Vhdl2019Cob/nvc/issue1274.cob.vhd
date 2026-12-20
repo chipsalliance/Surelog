@@ -9,9 +9,8 @@
 -- it.  The upstream bad index read (arr12(0)(3), "out of range") is
 -- dropped.  An `in` port picks the element read, and each upstream
 -- assertion is a check_<n> port, TRUE for every input.
--- EXPECTED TO FAIL: check_1 and check_4 are not proven on read_uhdm's
--- netlist: carr2, built by init into a local nested array, and the signals
--- initialised from its slices read wrong values (uhdm2rtlil #2205, #2193).
+-- EXPECTED TO FAIL: read_uhdm refuses arr12(..)(..), an element of an
+-- element of an array of arrays (uhdm2rtlil #2320).
 entity issue1274 is
     port ( i : in natural range 0 to 24 := 0;
            j : in natural range 0 to 3 := 3;
