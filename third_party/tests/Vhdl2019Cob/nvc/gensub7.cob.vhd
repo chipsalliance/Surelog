@@ -10,8 +10,8 @@
 -- the same way.  Each upstream assertion is a check_<n> port, TRUE for
 -- every input.
 -- EXPECTED TO FAIL: check_1 and check_2 are not proven on read_uhdm's
--- netlist: `rv : init'subtype` of an unconstrained value generic gets no
--- width (uhdm2rtlil #2199, a reader defect, not Surelog's).
+-- netlist: the unconstrained value generic `init` of each instance gets
+-- no width (uhdm2rtlil #2339, a reader defect, not Surelog's).
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

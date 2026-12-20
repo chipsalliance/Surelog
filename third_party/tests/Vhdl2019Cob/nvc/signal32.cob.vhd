@@ -6,8 +6,8 @@
 -- element the test wrote is driven from an `in` port, and each upstream
 -- assertion is a check_<n> port that is TRUE for every input value.
 -- EXPECTED TO FAIL: check_2 to check_4 are not proven on read_uhdm's
--- netlist: get_rec's record aggregate evaluates to 0 when the call is
--- constant-folded (uhdm2rtlil #2206).
+-- netlist: get_rec's aggregate for the unconstrained integer_vector
+-- element is packed at 32 bits per integer (uhdm2rtlil #2343).
 entity signal32 is
     port ( d : in integer range 0 to 1023 := 5;
            x1 : in integer range 0 to 1023 := 9;

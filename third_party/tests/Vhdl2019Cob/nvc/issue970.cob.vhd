@@ -8,9 +8,9 @@
 -- `in` ports (the textio display procedure is dropped), and each
 -- upstream result is a check_<n> port that is TRUE for every input.
 -- EXPECTED TO FAIL: check_1 and check_3 are not proven on read_uhdm's
--- netlist: reverse called with the constant variables x and c is evaluated
--- at compile time, where their aggregate values are not supported
--- (uhdm2rtlil #2269).
+-- netlist: reverse(x), evaluated at compile time, reads x(i) as bit i
+-- (check_1, uhdm2rtlil #2344), and the variables c and x, read but never
+-- written, do not take their initial values (check_3, uhdm2rtlil #2328).
 library ieee ;
     use ieee.std_logic_1164.all ;
 

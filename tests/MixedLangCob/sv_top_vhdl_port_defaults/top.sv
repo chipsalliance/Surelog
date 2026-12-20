@@ -7,8 +7,8 @@
 // Oracle: golden.vhd, the same top in VHDL (`open` / omitted
 // associations), run under nvc (--std=2019) with every check TRUE.
 // EXPECTED TO FAIL: check_2, check_3 and check_4 are not proven on
-// read_uhdm's netlist: an unassociated VHDL in port does not take its
-// default value (uhdm2rtlil #2214).
+// read_uhdm's netlist: an unconnected in port of a VHDL entity with
+// generics does not take its default value under SV (uhdm2rtlil #2345).
 module sv_top_vhdl_port_defaults
   (input  logic [7:0] a, b,
    input  logic       en,
