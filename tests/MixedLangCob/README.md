@@ -68,7 +68,7 @@ Four tests are EXPECTED TO FAIL (see their headers):
 
 | test | reason |
 |---|---|
-| `sv_top_vhdl_port_defaults` | read_uhdm: an unassociated VHDL `in` port does not take its default value (uhdm2rtlil #2214) |
+| `sv_top_vhdl_port_defaults` | read_uhdm: an unconnected `in` port of a VHDL entity with generics, instantiated from SV, does not take its default value (uhdm2rtlil #2345) |
 | `sv_top_vhdl_element_ports` | read_uhdm: bit-selects of a module-level ascending SV variable driven by a port select the wrong bits (check_3; uhdm2rtlil #2335) |
 | `sv_top_vhdl_boolean_vector` | read_uhdm: the same, on `logic [0:3] r` (check_2; uhdm2rtlil #2335) |
 | `sv_top_vhdl_wide_integer` | read_uhdm: the `$paramod` key truncates the 2**37 generic to 32 bits, sharing the 2**36 instance's module (check_2; uhdm2rtlil #2336) |

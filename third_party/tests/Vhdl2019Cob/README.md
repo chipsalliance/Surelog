@@ -36,21 +36,21 @@ proof and reports every variant whose failing checks differ from its header:
 
 | variant | reason |
 |---|---|
-| `nvc/issue970` | read_uhdm: aggregate values in a call evaluated at compile time (uhdm2rtlil #2269) |
-| `nvc/signal32` | read_uhdm: a record aggregate in a constant-folded function evaluates to 0 (uhdm2rtlil #2206) |
-| `nvc/seqblock1` | read_uhdm: a block constant initialised from a process variable reads X (uhdm2rtlil #2186) |
+| `nvc/issue970` | read_uhdm: compile-time `x(i)` of an integer-array formal reads bit i (check_1, uhdm2rtlil #2344); variables read but never written (check_3, uhdm2rtlil #2328) |
+| `nvc/signal32` | read_uhdm: a returned aggregate for a record's unconstrained `integer_vector` element is packed at 32 bits per integer (uhdm2rtlil #2343) |
+| `nvc/seqblock1` | read_uhdm: a block constant's initial value reads the block's later, hiding variable (check_1, uhdm2rtlil #2342) |
 | `nvc/issue856` | read_uhdm: `p(i).f(j).x` through an array-view block port |
-| `nvc/func23` | read_uhdm: bit writes to a field of a function-local record (uhdm2rtlil #2207) |
+| `nvc/func23` | read_uhdm: element writes to an `integer_vector` field of a function-local record (uhdm2rtlil #2338) |
 | `nvc/issue1388` | read_uhdm: a function-local ascending vector written through a stepped index |
-| `nvc/gentype7` | read_uhdm: a block's generic-package array signal is driven against a constant (uhdm2rtlil #2188) |
+| `nvc/gentype7` | read_uhdm: a block's signal is connected to another block's same-named package signal (uhdm2rtlil #2340) |
 | `nvc/conv9` | read_uhdm: a record conversion copies elements by position, not by name |
 | `nvc/image2` | read_uhdm refusal: `'image` of a non-static value, implicit `to_string` of a composite (uhdm2rtlil #2190) |
-| `nvc/range4` | read_uhdm: a field of an element of a record-array function formal (uhdm2rtlil #2228) |
+| `nvc/range4` | read_uhdm: an array of `T'range'value` records is packed with 32-bit fields (uhdm2rtlil #2341) |
 | `nvc/issue1274` | read_uhdm refusal: `arr12(..)(..)`, an element of an element of an array of arrays (uhdm2rtlil #2320) |
 | `nvc/attr18` | read_uhdm refusal: `'image` of a non-static value (uhdm2rtlil #2190) |
 | `nvc/gensub5` | read_uhdm: `'image` is not evaluated; the implicit `to_string` of numeric_std `signed` is unbound |
 | `nvc/issue924` | read_uhdm refusal: the implicit `to_string` of a run-time numeric_std `signed` value (uhdm2rtlil #2190) |
-| `nvc/gensub7` | read_uhdm: a local variable declared `init'subtype` of an unconstrained value generic gets no width (check_1, check_2) |
+| `nvc/gensub7` | read_uhdm: an unconstrained value generic of a generic function is read with no width (check_1, check_2; uhdm2rtlil #2339) |
 | `nvc/protected12` | read_uhdm: a method call whose prefix is a hier_path (`sv.inc1`, a call of `sv.c1.increment` through an alias) is not imported (uhdm2rtlil #2348) |
 | `nvc/value4` | read_uhdm: a string literal of an array of a character enumeration is read as ASCII (check_1; uhdm2rtlil #2215) |
 | `nvc/arith6` | read_uhdm: a variable read but never written does not take its implicit initial value (`integer'left`) (check_1; uhdm2rtlil #2328) |

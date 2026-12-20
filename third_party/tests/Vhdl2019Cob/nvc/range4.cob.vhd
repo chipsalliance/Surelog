@@ -8,8 +8,8 @@
 -- assertion is a check_<n> port, TRUE for every input.  The procedures
 -- that took the range of a parameter-dependent subtype are dropped.
 -- EXPECTED TO FAIL: check_1 and check_2 are not proven on read_uhdm's
--- netlist: set(idx).left of the record-array formal of in_range is not
--- resolved (uhdm2rtlil #2228).
+-- netlist: set, built from T'range'value elements, is packed with 32-bit
+-- left / right fields (uhdm2rtlil #2341).
 package p1 is
     type a is range -10 to 0 ;
 end package;
