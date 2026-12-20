@@ -6,9 +6,6 @@
 // Each check_<n> output is 1 for every input.
 // Oracle: golden.vhd, top.sv written in VHDL, run under nvc (--std=2019)
 // with every check TRUE.
-// EXPECTED TO FAIL: Surelog reports slot_rot's `for i in p'range
-// generate`, the port's actual a slice of an array of records, as UH0701
-// Unsupported statement and drops it (Surelog #4758).
 module sv_top_vhdl_view_slice
   import slot_pkg::*;
   (input  logic [19:0] x,

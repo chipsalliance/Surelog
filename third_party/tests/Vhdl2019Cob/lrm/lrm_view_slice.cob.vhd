@@ -6,9 +6,6 @@
 -- over p'range reads -- and a block whose port takes the array view's
 -- 'converse (`view (ch_v'converse) of ch_arr`) over the whole array.  The
 -- data comes from `in` ports; each check_<n> port is TRUE for every input.
--- EXPECTED TO FAIL: Surelog reports the core's `for i in p'range generate`,
--- whose port's actual is a slice of an array of records, as UH0701
--- Unsupported statement and drops it (Surelog #4758).
 package lrm_view_slice_pkg is
     type ch_t is record
         v   : integer range 0 to 255;

@@ -67,5 +67,3 @@ proof and reports every variant whose failing checks differ from its header:
 | `lrm/lrm_empty_record` | read_uhdm: a signed record field passed as a function's integer actual is zero-extended (check_3; uhdm2rtlil #2356) |
 | `lrm/lrm_inferred_constraints` | Surelog: a variable of numeric_bit's `unsigned` takes no constraint from its initial value (check_3, check_4; Surelog #4755) |
 | `lrm/lrm_return_size_targets` | read_uhdm refusal of `r'range`: Surelog binds the calls whose target is a slice or a record element to the unconstrained function (Surelog #4756) |
-| `lrm/lrm_view_generate` | Surelog: a block's view port bound to `s(i)` is UH0701 Unsupported statement (Surelog #4757) |
-| `lrm/lrm_view_slice` | Surelog: `for i in p'range generate` over an array-of-records port bound to a slice is UH0701 Unsupported statement (Surelog #4758) |

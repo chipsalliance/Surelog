@@ -19066,6 +19066,29 @@ class VhdlUhdmBuilder::Impl {
     const std::string m_to;
   };
 
+  // The type the component `comp` declares for its port `formal`; null
+  // when it declares none of that name, or one of a mode view.
+  typespec* componentPortType(VP::Component_declarationContext* comp,
+                              const std::string& formal, VScope& sc) {
+    if (comp == nullptr || comp->port_clause() == nullptr) return nullptr;
+    for (VP::Interface_elementContext* ie : comp->port_clause()
+                                                ->port_list()
+                                                ->interface_list()
+                                                ->interface_element()) {
+      VP::Interface_object_declarationContext* o =
+          ie->interface_declaration()->interface_object_declaration();
+      VP::Interface_signal_declarationContext* sd =
+          o ? o->interface_signal_declaration() : nullptr;
+      if (sd == nullptr || sd->mode_view_indication()) continue;
+      for (VP::IdentifierContext* id : sd->identifier_list()->identifier())
+        if (idOf(id) == formal)
+          return intRangeAsVector(
+              buildInterfaceType(sd->interface_type_indication(), sc),
+              sd->interface_type_indication());
+    }
+    return nullptr;
+  }
+
   // A VHDL instance of a unit with no VHDL entity: in a probe, recorded;
   // in a build, replaced by the SystemVerilog instance elaborated for it.
   // False leaves the instance to the reference built for an unknown unit.
@@ -19196,9 +19219,11 @@ class VhdlUhdmBuilder::Impl {
       // hi, d(7 downto 0) => lo` connects d to {hi, lo}, in the order of
       // the port's own range, as for a VHDL entity.
       Partials partial;
+      // Outputs whose formal is converted: `f(o) => sig` (LRM 6.5.7.1).
+      Conversions conv;
       for (auto& [formal, ae] :
            associate(ci->port_map_aspect()->association_list(), formals, false,
-                     &partial)) {
+                     &partial, &conv)) {
         const std::vector<port*> ps = targets(formal);
         if (ps.empty() && !(bindPorts && viaComponent)) {
           unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
@@ -19239,6 +19264,44 @@ class VhdlUhdmBuilder::Impl {
           x->VpiParent(p);
           p->High_conn(x);
         }
+      }
+      // A converted output, `b_t(o) => r` (#4760): the port is connected to
+      // a net of its own type, <label>__<port>, and the actual is driven
+      // with the conversion of that net, as for a VHDL entity's port.  The
+      // net has the type the component declares for the port, else the
+      // module's.
+      for (const auto& [formal, fa] : conv) {
+        const auto& [fn, ae] = fa;
+        const std::vector<port*> ps = targets(formal);
+        port* p = ps.size() == 1 ? ps.front() : nullptr;
+        typespec* ts =
+            viaComponent ? componentPortType(comp, formal, sc) : nullptr;
+        if (ts == nullptr && p && p->Typespec())
+          ts = p->Typespec()->Actual_typespec();
+        if (p == nullptr || p->High_conn() || ts == nullptr ||
+            p->VpiDirection() != vpiOutput) {
+          unsupported(ae, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+          continue;
+        }
+        expr* actual = buildActual(ae->actual_part(), sc);
+        if (actual == nullptr) continue;  // open
+        // A VHDL identifier has no double underscore: the name is free.
+        const std::string name = StrCat(label, "__", formal);
+        Sym sy;
+        sy.obj = makeNet(name, ts, ae, sc);
+        sy.ts = ts;
+        addNet(cont, sy.obj);
+        sc.add(name, sy);
+        cont_assign* a = loc(s.MakeCont_assign(), ae);
+        expr* rhs = convert(fn, refTo(name, &sy, ae, sc), ae, sc);
+        actual->VpiParent(a);
+        rhs->VpiParent(a);
+        a->Lhs(actual);
+        a->Rhs(rhs);
+        addContAssign(cont, a);
+        expr* hc = refTo(name, &sy, ae, sc);
+        hc->VpiParent(p);
+        p->High_conn(hc);
       }
     }
     loc(sv, ci);
@@ -21432,6 +21495,19 @@ class VhdlUhdmBuilder::Impl {
     for (const auto& [formal, ae] : whole) {
       if (connected.count(formal) != 0) continue;  // the actual itself
       auto it = ports.find(formal);
+      if (it != ports.end() && it->second.dir == vpiInout && it->second.view &&
+          !isOpen(ae)) {
+        // A port of a mode view whose elements go both ways, associated
+        // with a name that is no whole signal (`q => s(i)`): each element
+        // is connected in the direction the view gives it (#4757).
+        connected.insert(formal);
+        BlockPort& bp = it->second;
+        connectViewPiece(
+            bp.view, vpiInout, bp.sym.ts,
+            [&]() { return refTo(formal, &bp.sym, bp.id, gsc); },
+            [&]() { return buildActual(ae->actual_part(), sc); }, ae, gs, gsc);
+        continue;
+      }
       if (it == ports.end() || it->second.dir == vpiInout) {
         // An inout port is its actual, not a copy of it: only a signal
         // named as a whole is one.
@@ -23029,6 +23105,21 @@ class VhdlUhdmBuilder::Impl {
             if (t != pieceTypes->end()) {
               ts = withPieces(ts, t->second, id);
               if (ts != declTs && declNts == declTs) nts = ts;
+            }
+          }
+          if (portBounds && ts == declTs && any_cast<array_typespec*>(ts) &&
+              unboundedArray(ts)) {
+            // An unconstrained array of records (or of any other element)
+            // associated with a slice, s(2 to 3): the slice's index range,
+            // which no object's subtype gives (#4758).
+            auto b = portBounds->find(pname);
+            if (b != portBounds->end()) {
+              ts = constrain(
+                  ts,
+                  {makeRange(intConst(b->second.l, id),
+                             intConst(b->second.r, id), id, b->second.up)},
+                  id);
+              if (declNts == declTs) nts = ts;
             }
           }
           any* n = nullptr;

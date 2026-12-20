@@ -1,0 +1,2302 @@
+[INF:CM0023] Creating log file "${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/surelog.log".
+[INF:CP0300] Compilation...
+[INF:CP0301] ${SURELOG_DIR}/tests/VhdlSvFormalConversion/sv.sv:3:1: Compile package "spk".
+[INF:CP0303] ${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/vhdl_sv_bind.sv:2:1: Compile module "work@surelog_vhdl_sv_bind".
+[INF:CP0303] ${SURELOG_DIR}/tests/VhdlSvFormalConversion/sv.sv:6:1: Compile module "work@svsub".
+[INF:CP0302] Compile class "work@mailbox".
+[INF:CP0302] Compile class "work@process".
+[INF:CP0302] Compile class "work@semaphore".
+[INF:EL0526] Design Elaboration...
+[NTE:EL0503] Top level module "work@top2".
+[NTE:EL0508] Nb Top level modules: 1.
+[NTE:EL0509] Max instance depth: 2.
+[NTE:EL0510] Nb instances: 3.
+[NTE:EL0511] Nb leaf instances: 2.
+[INF:UH0706] Creating UHDM Model...
+=== UHDM Object Stats Begin (Non-Elaborated Model) ===
+bit_typespec                                          11
+bit_var                                                2
+class_defn                                             8
+class_typespec                                         3
+class_var                                              3
+constant                                               8
+cont_assign                                            8
+design                                                 1
+enum_const                                             5
+enum_typespec                                          1
+enum_var                                               1
+function                                              10
+hier_path                                             10
+import_typespec                                        3
+int_typespec                                           9
+int_var                                                4
+io_decl                                               11
+logic_net                                              8
+logic_var                                              1
+module_inst                                            6
+operation                                             19
+package                                                4
+port                                                  16
+ref_module                                             2
+ref_obj                                               58
+ref_typespec                                          51
+struct_net                                             6
+struct_typespec                                        4
+struct_var                                             2
+task                                                   8
+typespec_member                                        8
+=== UHDM Object Stats End ===
+[INF:UH0707] Elaborating UHDM...
+=== UHDM Object Stats Begin (Elaborated Model) ===
+bit_typespec                                          11
+bit_var                                                2
+class_defn                                             8
+class_typespec                                         3
+class_var                                              3
+constant                                               8
+cont_assign                                           12
+design                                                 1
+enum_const                                            10
+enum_typespec                                          2
+enum_var                                               1
+function                                              19
+hier_path                                             14
+import_typespec                                        3
+int_typespec                                           9
+int_var                                                4
+io_decl                                               17
+logic_net                                              8
+logic_var                                              1
+module_inst                                            6
+operation                                             21
+package                                                4
+port                                                  16
+ref_module                                             2
+ref_obj                                               70
+ref_typespec                                          54
+struct_net                                             6
+struct_typespec                                        4
+struct_var                                             2
+task                                                   8
+typespec_member                                        8
+=== UHDM Object Stats End ===
+[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/surelog.uhdm ...
+[INF:UH0711] Decompiling UHDM...
+====== UHDM =======
+design: (top2)
+|vpiElaborated:1
+|vpiName:top2
+|uhdmallPackages:
+\_package: builtin (builtin::)
+  |vpiParent:
+  \_design: (top2)
+  |vpiName:builtin
+  |vpiFullName:builtin::
+  |vpiDefName:builtin
+|uhdmallPackages:
+\_package: spk (spk::), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/sv.sv, line:3:1, endln:5:11
+  |vpiParent:
+  \_design: (top2)
+  |vpiName:spk
+  |vpiFullName:spk::
+  |vpiTypedef:
+  \_struct_typespec: (spk::a_t), line:4:11, endln:4:42
+    |vpiParent:
+    \_package: spk (spk::), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/sv.sv, line:3:1, endln:5:11
+    |vpiName:spk::a_t
+    |vpiInstance:
+    \_package: spk (spk::), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/sv.sv, line:3:1, endln:5:11
+    |vpiPacked:1
+    |vpiTypespecMember:
+    \_typespec_member: (x), line:4:31, endln:4:32
+      |vpiParent:
+      \_struct_typespec: (spk::a_t), line:4:11, endln:4:42
+      |vpiName:x
+      |vpiTypespec:
+      \_ref_typespec: (spk::spk::a_t::x)
+        |vpiParent:
+        \_typespec_member: (x), line:4:31, endln:4:32
+        |vpiFullName:spk::spk::a_t::x
+        |vpiActual:
+        \_bit_typespec: , line:4:27, endln:4:30
+      |vpiRefFile:${SURELOG_DIR}/tests/VhdlSvFormalConversion/sv.sv
+      |vpiRefLineNo:4
+      |vpiRefColumnNo:27
+      |vpiRefEndLineNo:4
+      |vpiRefEndColumnNo:30
+    |vpiTypespecMember:
+    \_typespec_member: (y), line:4:38, endln:4:39
+      |vpiParent:
+      \_struct_typespec: (spk::a_t), line:4:11, endln:4:42
+      |vpiName:y
+      |vpiTypespec:
+      \_ref_typespec: (spk::spk::a_t::y)
+        |vpiParent:
+        \_typespec_member: (y), line:4:38, endln:4:39
+        |vpiFullName:spk::spk::a_t::y
+        |vpiActual:
+        \_bit_typespec: , line:4:34, endln:4:37
+      |vpiRefFile:${SURELOG_DIR}/tests/VhdlSvFormalConversion/sv.sv
+      |vpiRefLineNo:4
+      |vpiRefColumnNo:34
+      |vpiRefEndLineNo:4
+      |vpiRefEndColumnNo:37
+  |vpiDefName:spk
+|uhdmtopPackages:
+\_package: builtin (builtin::)
+  |vpiParent:
+  \_design: (top2)
+  |vpiName:builtin
+  |vpiFullName:builtin::
+  |vpiDefName:builtin
+  |vpiTop:1
+  |vpiClassDefn:
+  \_class_defn: (builtin::any_sverilog_class)
+    |vpiParent:
+    \_package: builtin (builtin::)
+    |vpiName:any_sverilog_class
+    |vpiFullName:builtin::any_sverilog_class
+  |vpiClassDefn:
+  \_class_defn: (builtin::array)
+    |vpiParent:
+    \_package: builtin (builtin::)
+    |vpiName:array
+    |vpiFullName:builtin::array
+  |vpiClassDefn:
+  \_class_defn: (builtin::queue)
+    |vpiParent:
+    \_package: builtin (builtin::)
+    |vpiName:queue
+    |vpiFullName:builtin::queue
+  |vpiClassDefn:
+  \_class_defn: (builtin::string)
+    |vpiParent:
+    \_package: builtin (builtin::)
+    |vpiName:string
+    |vpiFullName:builtin::string
+  |vpiClassDefn:
+  \_class_defn: (builtin::system)
+    |vpiParent:
+    \_package: builtin (builtin::)
+    |vpiName:system
+    |vpiFullName:builtin::system
+|uhdmtopPackages:
+\_package: spk (spk::), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/sv.sv, line:3:1, endln:5:11
+  |vpiParent:
+  \_design: (top2)
+  |vpiName:spk
+  |vpiFullName:spk::
+  |vpiTypedef:
+  \_struct_typespec: (spk::a_t), line:4:11, endln:4:42
+    |vpiParent:
+    \_module_inst: work@svsub (work@svsub), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/sv.sv, line:6:1, endln:9:10
+    |vpiName:spk::a_t
+    |vpiInstance:
+    \_package: spk (spk::), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/sv.sv, line:3:1, endln:5:11
+    |vpiPacked:1
+    |vpiTypespecMember:
+    \_typespec_member: (x), line:4:31, endln:4:32
+      |vpiParent:
+      \_struct_typespec: (spk::a_t), line:4:11, endln:4:42
+      |vpiName:x
+      |vpiTypespec:
+      \_ref_typespec: (work@svsub.spk::a_t.x)
+        |vpiParent:
+        \_typespec_member: (x), line:4:31, endln:4:32
+        |vpiFullName:work@svsub.spk::a_t.x
+        |vpiActual:
+        \_bit_typespec: , line:4:27, endln:4:30
+      |vpiRefFile:${SURELOG_DIR}/tests/VhdlSvFormalConversion/sv.sv
+      |vpiRefLineNo:4
+      |vpiRefColumnNo:27
+      |vpiRefEndLineNo:4
+      |vpiRefEndColumnNo:30
+    |vpiTypespecMember:
+    \_typespec_member: (y), line:4:38, endln:4:39
+      |vpiParent:
+      \_struct_typespec: (spk::a_t), line:4:11, endln:4:42
+      |vpiName:y
+      |vpiTypespec:
+      \_ref_typespec: (work@svsub.spk::a_t.y)
+        |vpiParent:
+        \_typespec_member: (y), line:4:38, endln:4:39
+        |vpiFullName:work@svsub.spk::a_t.y
+        |vpiActual:
+        \_bit_typespec: , line:4:34, endln:4:37
+      |vpiRefFile:${SURELOG_DIR}/tests/VhdlSvFormalConversion/sv.sv
+      |vpiRefLineNo:4
+      |vpiRefColumnNo:34
+      |vpiRefEndLineNo:4
+      |vpiRefEndColumnNo:37
+  |vpiDefName:spk
+  |vpiTop:1
+|uhdmallClasses:
+\_class_defn: (work@mailbox), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:1:3, endln:27:11
+  |vpiParent:
+  \_design: (top2)
+  |vpiName:work@mailbox
+  |vpiMethod:
+  \_function: (work@mailbox::new), line:3:5, endln:4:16
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:1:3, endln:27:11
+    |vpiName:new
+    |vpiFullName:work@mailbox::new
+    |vpiMethod:1
+    |vpiReturn:
+    \_class_var: (work@mailbox::new), line:3:23, endln:3:28
+      |vpiParent:
+      \_function: (work@mailbox::new), line:3:5, endln:4:16
+      |vpiTypespec:
+      \_ref_typespec: (work@mailbox::new)
+        |vpiParent:
+        \_class_var: (work@mailbox::new), line:3:23, endln:3:28
+        |vpiFullName:work@mailbox::new
+        |vpiActual:
+        \_class_typespec: 
+      |vpiFullName:work@mailbox::new
+    |vpiIODecl:
+    \_io_decl: (bound), line:3:23, endln:3:28
+      |vpiParent:
+      \_function: (work@mailbox::new), line:3:5, endln:4:16
+      |vpiDirection:1
+      |vpiName:bound
+      |vpiExpr:
+      \_constant: , line:3:31, endln:3:32
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (work@mailbox::new::bound)
+        |vpiParent:
+        \_io_decl: (bound), line:3:23, endln:3:28
+        |vpiFullName:work@mailbox::new::bound
+        |vpiActual:
+        \_int_typespec: , line:3:19, endln:3:22
+  |vpiMethod:
+  \_function: (work@mailbox::num), line:6:5, endln:7:16
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:1:3, endln:27:11
+    |vpiName:num
+    |vpiFullName:work@mailbox::num
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_int_var: (work@mailbox::num), line:6:14, endln:6:17
+      |vpiParent:
+      \_function: (work@mailbox::num), line:6:5, endln:7:16
+      |vpiTypespec:
+      \_ref_typespec: (work@mailbox::num)
+        |vpiParent:
+        \_int_var: (work@mailbox::num), line:6:14, endln:6:17
+        |vpiFullName:work@mailbox::num
+        |vpiActual:
+        \_int_typespec: , line:6:14, endln:6:17
+      |vpiFullName:work@mailbox::num
+      |vpiSigned:1
+  |vpiMethod:
+  \_task: (work@mailbox::put), line:9:5, endln:10:12
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:1:3, endln:27:11
+    |vpiName:put
+    |vpiFullName:work@mailbox::put
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiIODecl:
+    \_io_decl: (message), line:9:15, endln:9:22
+      |vpiParent:
+      \_task: (work@mailbox::put), line:9:5, endln:10:12
+      |vpiDirection:1
+      |vpiName:message
+  |vpiMethod:
+  \_function: (work@mailbox::try_put), line:12:5, endln:13:16
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:1:3, endln:27:11
+    |vpiName:try_put
+    |vpiFullName:work@mailbox::try_put
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_logic_var: (work@mailbox::try_put)
+      |vpiParent:
+      \_function: (work@mailbox::try_put), line:12:5, endln:13:16
+      |vpiFullName:work@mailbox::try_put
+    |vpiIODecl:
+    \_io_decl: (message), line:12:23, endln:12:30
+      |vpiParent:
+      \_function: (work@mailbox::try_put), line:12:5, endln:13:16
+      |vpiDirection:1
+      |vpiName:message
+  |vpiMethod:
+  \_task: (work@mailbox::get), line:15:5, endln:16:12
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:1:3, endln:27:11
+    |vpiName:get
+    |vpiFullName:work@mailbox::get
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiIODecl:
+    \_io_decl: (message), line:15:19, endln:15:26
+      |vpiParent:
+      \_task: (work@mailbox::get), line:15:5, endln:16:12
+      |vpiDirection:6
+      |vpiName:message
+  |vpiMethod:
+  \_function: (work@mailbox::try_get), line:18:5, endln:19:16
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:1:3, endln:27:11
+    |vpiName:try_get
+    |vpiFullName:work@mailbox::try_get
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_int_var: (work@mailbox::try_get), line:18:14, endln:18:17
+      |vpiParent:
+      \_function: (work@mailbox::try_get), line:18:5, endln:19:16
+      |vpiTypespec:
+      \_ref_typespec: (work@mailbox::try_get)
+        |vpiParent:
+        \_int_var: (work@mailbox::try_get), line:18:14, endln:18:17
+        |vpiFullName:work@mailbox::try_get
+        |vpiActual:
+        \_int_typespec: , line:18:14, endln:18:17
+      |vpiFullName:work@mailbox::try_get
+      |vpiSigned:1
+    |vpiIODecl:
+    \_io_decl: (message), line:18:31, endln:18:38
+      |vpiParent:
+      \_function: (work@mailbox::try_get), line:18:5, endln:19:16
+      |vpiDirection:6
+      |vpiName:message
+  |vpiMethod:
+  \_task: (work@mailbox::peek), line:21:5, endln:22:12
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:1:3, endln:27:11
+    |vpiName:peek
+    |vpiFullName:work@mailbox::peek
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiIODecl:
+    \_io_decl: (message), line:21:20, endln:21:27
+      |vpiParent:
+      \_task: (work@mailbox::peek), line:21:5, endln:22:12
+      |vpiDirection:6
+      |vpiName:message
+  |vpiMethod:
+  \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:1:3, endln:27:11
+    |vpiName:try_peek
+    |vpiFullName:work@mailbox::try_peek
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_int_var: (work@mailbox::try_peek), line:24:14, endln:24:17
+      |vpiParent:
+      \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
+      |vpiTypespec:
+      \_ref_typespec: (work@mailbox::try_peek)
+        |vpiParent:
+        \_int_var: (work@mailbox::try_peek), line:24:14, endln:24:17
+        |vpiFullName:work@mailbox::try_peek
+        |vpiActual:
+        \_int_typespec: , line:24:14, endln:24:17
+      |vpiFullName:work@mailbox::try_peek
+      |vpiSigned:1
+    |vpiIODecl:
+    \_io_decl: (message), line:24:31, endln:24:38
+      |vpiParent:
+      \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
+      |vpiDirection:6
+      |vpiName:message
+|uhdmallClasses:
+\_class_defn: (work@process), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:30:3, endln:52:11
+  |vpiParent:
+  \_design: (top2)
+  |vpiName:work@process
+  |vpiTypedef:
+  \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:30:3, endln:52:11
+    |vpiName:state
+    |vpiEnumConst:
+    \_enum_const: (FINISHED), line:32:20, endln:32:28
+      |vpiParent:
+      \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiName:FINISHED
+      |INT:0
+      |vpiDecompile:0
+      |vpiSize:64
+    |vpiEnumConst:
+    \_enum_const: (RUNNING), line:32:30, endln:32:37
+      |vpiParent:
+      \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiName:RUNNING
+      |INT:1
+      |vpiDecompile:1
+      |vpiSize:64
+    |vpiEnumConst:
+    \_enum_const: (WAITING), line:32:39, endln:32:46
+      |vpiParent:
+      \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiName:WAITING
+      |INT:2
+      |vpiDecompile:2
+      |vpiSize:64
+    |vpiEnumConst:
+    \_enum_const: (SUSPENDED), line:32:48, endln:32:57
+      |vpiParent:
+      \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiName:SUSPENDED
+      |INT:3
+      |vpiDecompile:3
+      |vpiSize:64
+    |vpiEnumConst:
+    \_enum_const: (KILLED), line:32:59, endln:32:65
+      |vpiParent:
+      \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiName:KILLED
+      |INT:4
+      |vpiDecompile:4
+      |vpiSize:64
+  |vpiMethod:
+  \_function: (work@process::self), line:34:5, endln:34:11
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:30:3, endln:52:11
+    |vpiName:self
+    |vpiFullName:work@process::self
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_class_var: (work@process::self), line:34:21, endln:34:28
+      |vpiParent:
+      \_function: (work@process::self), line:34:5, endln:34:11
+      |vpiTypespec:
+      \_ref_typespec: (work@process::self)
+        |vpiParent:
+        \_class_var: (work@process::self), line:34:21, endln:34:28
+        |vpiFullName:work@process::self
+        |vpiActual:
+        \_class_typespec: , line:34:21, endln:34:28
+      |vpiFullName:work@process::self
+  |vpiMethod:
+  \_function: (work@process::status), line:37:5, endln:38:16
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:30:3, endln:52:11
+    |vpiName:status
+    |vpiFullName:work@process::status
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_enum_var: (work@process::status), line:37:14, endln:37:19
+      |vpiParent:
+      \_function: (work@process::status), line:37:5, endln:38:16
+      |vpiTypespec:
+      \_ref_typespec: (work@process::status)
+        |vpiParent:
+        \_enum_var: (work@process::status), line:37:14, endln:37:19
+        |vpiFullName:work@process::status
+        |vpiActual:
+        \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiFullName:work@process::status
+  |vpiMethod:
+  \_task: (work@process::kill), line:40:5, endln:41:12
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:30:3, endln:52:11
+    |vpiName:kill
+    |vpiFullName:work@process::kill
+    |vpiMethod:1
+    |vpiVisibility:1
+  |vpiMethod:
+  \_task: (work@process::await), line:43:5, endln:44:12
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:30:3, endln:52:11
+    |vpiName:await
+    |vpiFullName:work@process::await
+    |vpiMethod:1
+    |vpiVisibility:1
+  |vpiMethod:
+  \_task: (work@process::suspend), line:46:5, endln:47:12
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:30:3, endln:52:11
+    |vpiName:suspend
+    |vpiFullName:work@process::suspend
+    |vpiMethod:1
+    |vpiVisibility:1
+  |vpiMethod:
+  \_task: (work@process::resume), line:49:5, endln:50:12
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:30:3, endln:52:11
+    |vpiName:resume
+    |vpiFullName:work@process::resume
+    |vpiMethod:1
+    |vpiVisibility:1
+|uhdmallClasses:
+\_class_defn: (work@semaphore), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:55:3, endln:69:11
+  |vpiParent:
+  \_design: (top2)
+  |vpiName:work@semaphore
+  |vpiMethod:
+  \_function: (work@semaphore::new), line:57:5, endln:58:16
+    |vpiParent:
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:55:3, endln:69:11
+    |vpiName:new
+    |vpiFullName:work@semaphore::new
+    |vpiMethod:1
+    |vpiReturn:
+    \_class_var: (work@semaphore::new), line:57:22, endln:57:30
+      |vpiParent:
+      \_function: (work@semaphore::new), line:57:5, endln:58:16
+      |vpiTypespec:
+      \_ref_typespec: (work@semaphore::new)
+        |vpiParent:
+        \_class_var: (work@semaphore::new), line:57:22, endln:57:30
+        |vpiFullName:work@semaphore::new
+        |vpiActual:
+        \_class_typespec: 
+      |vpiFullName:work@semaphore::new
+    |vpiIODecl:
+    \_io_decl: (keyCount), line:57:22, endln:57:30
+      |vpiParent:
+      \_function: (work@semaphore::new), line:57:5, endln:58:16
+      |vpiDirection:1
+      |vpiName:keyCount
+      |vpiExpr:
+      \_constant: , line:57:33, endln:57:34
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (work@semaphore::new::keyCount)
+        |vpiParent:
+        \_io_decl: (keyCount), line:57:22, endln:57:30
+        |vpiFullName:work@semaphore::new::keyCount
+        |vpiActual:
+        \_int_typespec: , line:57:18, endln:57:21
+  |vpiMethod:
+  \_function: (work@semaphore::put), line:60:5, endln:61:16
+    |vpiParent:
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:55:3, endln:69:11
+    |vpiName:put
+    |vpiFullName:work@semaphore::put
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiIODecl:
+    \_io_decl: (keyCount), line:60:27, endln:60:35
+      |vpiParent:
+      \_function: (work@semaphore::put), line:60:5, endln:61:16
+      |vpiDirection:1
+      |vpiName:keyCount
+      |vpiExpr:
+      \_constant: , line:60:38, endln:60:39
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (work@semaphore::put::keyCount)
+        |vpiParent:
+        \_io_decl: (keyCount), line:60:27, endln:60:35
+        |vpiFullName:work@semaphore::put::keyCount
+        |vpiActual:
+        \_int_typespec: , line:60:23, endln:60:26
+  |vpiMethod:
+  \_task: (work@semaphore::get), line:63:5, endln:64:12
+    |vpiParent:
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:55:3, endln:69:11
+    |vpiName:get
+    |vpiFullName:work@semaphore::get
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiIODecl:
+    \_io_decl: (keyCount), line:63:18, endln:63:26
+      |vpiParent:
+      \_task: (work@semaphore::get), line:63:5, endln:64:12
+      |vpiDirection:1
+      |vpiName:keyCount
+      |vpiExpr:
+      \_constant: , line:63:29, endln:63:30
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (work@semaphore::get::keyCount)
+        |vpiParent:
+        \_io_decl: (keyCount), line:63:18, endln:63:26
+        |vpiFullName:work@semaphore::get::keyCount
+        |vpiActual:
+        \_int_typespec: , line:63:14, endln:63:17
+  |vpiMethod:
+  \_function: (work@semaphore::try_get), line:66:5, endln:67:16
+    |vpiParent:
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:55:3, endln:69:11
+    |vpiName:try_get
+    |vpiFullName:work@semaphore::try_get
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_int_var: (work@semaphore::try_get), line:66:14, endln:66:17
+      |vpiParent:
+      \_function: (work@semaphore::try_get), line:66:5, endln:67:16
+      |vpiTypespec:
+      \_ref_typespec: (work@semaphore::try_get)
+        |vpiParent:
+        \_int_var: (work@semaphore::try_get), line:66:14, endln:66:17
+        |vpiFullName:work@semaphore::try_get
+        |vpiActual:
+        \_int_typespec: , line:66:14, endln:66:17
+      |vpiFullName:work@semaphore::try_get
+      |vpiSigned:1
+    |vpiIODecl:
+    \_io_decl: (keyCount), line:66:30, endln:66:38
+      |vpiParent:
+      \_function: (work@semaphore::try_get), line:66:5, endln:67:16
+      |vpiDirection:1
+      |vpiName:keyCount
+      |vpiExpr:
+      \_constant: , line:66:41, endln:66:42
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (work@semaphore::try_get::keyCount)
+        |vpiParent:
+        \_io_decl: (keyCount), line:66:30, endln:66:38
+        |vpiFullName:work@semaphore::try_get::keyCount
+        |vpiActual:
+        \_int_typespec: , line:66:26, endln:66:29
+|uhdmallModules:
+\_module_inst: work@svsub (work@svsub), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/sv.sv, line:6:1, endln:9:10
+  |vpiParent:
+  \_design: (top2)
+  |vpiFullName:work@svsub
+  |vpiTypedef:
+  \_struct_typespec: (spk::a_t), line:4:11, endln:4:42
+  |vpiTypedef:
+  \_import_typespec: (spk), line:6:21, endln:6:27
+  |vpiDefName:work@svsub
+  |vpiNet:
+  \_logic_net: (work@svsub.i), line:6:40, endln:6:41
+    |vpiParent:
+    \_module_inst: work@svsub (work@svsub), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/sv.sv, line:6:1, endln:9:10
+    |vpiName:i
+    |vpiFullName:work@svsub.i
+  |vpiNet:
+  \_logic_net: (work@svsub.o), line:6:54, endln:6:55
+    |vpiParent:
+    \_module_inst: work@svsub (work@svsub), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/sv.sv, line:6:1, endln:9:10
+    |vpiName:o
+    |vpiFullName:work@svsub.o
+  |vpiPort:
+  \_port: (i), line:6:40, endln:6:41
+    |vpiParent:
+    \_module_inst: work@svsub (work@svsub), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/sv.sv, line:6:1, endln:9:10
+    |vpiName:i
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@svsub.i.i), line:6:40, endln:6:41
+      |vpiParent:
+      \_port: (i), line:6:40, endln:6:41
+      |vpiName:i
+      |vpiFullName:work@svsub.i.i
+      |vpiActual:
+      \_logic_net: (work@svsub.i), line:6:40, endln:6:41
+    |vpiTypedef:
+    \_ref_typespec: (work@svsub.i)
+      |vpiParent:
+      \_port: (i), line:6:40, endln:6:41
+      |vpiFullName:work@svsub.i
+      |vpiActual:
+      \_bit_typespec: , line:6:36, endln:6:39
+  |vpiPort:
+  \_port: (o), line:6:54, endln:6:55
+    |vpiParent:
+    \_module_inst: work@svsub (work@svsub), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/sv.sv, line:6:1, endln:9:10
+    |vpiName:o
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@svsub.o.o), line:6:54, endln:6:55
+      |vpiParent:
+      \_port: (o), line:6:54, endln:6:55
+      |vpiName:o
+      |vpiFullName:work@svsub.o.o
+      |vpiActual:
+      \_logic_net: (work@svsub.o), line:6:54, endln:6:55
+    |vpiTypedef:
+    \_ref_typespec: (work@svsub.o)
+      |vpiParent:
+      \_port: (o), line:6:54, endln:6:55
+      |vpiFullName:work@svsub.o
+      |vpiActual:
+      \_struct_typespec: (spk::a_t), line:4:11, endln:4:42
+  |vpiContAssign:
+  \_cont_assign: , line:7:10, endln:7:17
+    |vpiParent:
+    \_module_inst: work@svsub (work@svsub), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/sv.sv, line:6:1, endln:9:10
+    |vpiRhs:
+    \_ref_obj: (work@svsub.i), line:7:16, endln:7:17
+      |vpiParent:
+      \_cont_assign: , line:7:10, endln:7:17
+      |vpiName:i
+      |vpiFullName:work@svsub.i
+      |vpiActual:
+      \_logic_net: (work@svsub.i), line:6:40, endln:6:41
+    |vpiLhs:
+    \_hier_path: (o.x), line:7:10, endln:7:13
+      |vpiParent:
+      \_cont_assign: , line:7:10, endln:7:17
+      |vpiActual:
+      \_ref_obj: (o), line:7:12, endln:7:13
+        |vpiParent:
+        \_hier_path: (o.x), line:7:10, endln:7:13
+        |vpiName:o
+      |vpiActual:
+      \_ref_obj: (x), line:7:12, endln:7:13
+        |vpiParent:
+        \_hier_path: (o.x), line:7:10, endln:7:13
+        |vpiName:x
+      |vpiName:o.x
+  |vpiContAssign:
+  \_cont_assign: , line:8:10, endln:8:18
+    |vpiParent:
+    \_module_inst: work@svsub (work@svsub), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/sv.sv, line:6:1, endln:9:10
+    |vpiRhs:
+    \_operation: , line:8:16, endln:8:18
+      |vpiParent:
+      \_cont_assign: , line:8:10, endln:8:18
+      |vpiOpType:4
+      |vpiOperand:
+      \_ref_obj: (work@svsub.i), line:8:17, endln:8:18
+        |vpiParent:
+        \_operation: , line:8:16, endln:8:18
+        |vpiName:i
+        |vpiFullName:work@svsub.i
+        |vpiActual:
+        \_logic_net: (work@svsub.i), line:6:40, endln:6:41
+    |vpiLhs:
+    \_hier_path: (o.y), line:8:10, endln:8:13
+      |vpiParent:
+      \_cont_assign: , line:8:10, endln:8:18
+      |vpiActual:
+      \_ref_obj: (o), line:8:12, endln:8:13
+        |vpiParent:
+        \_hier_path: (o.y), line:8:10, endln:8:13
+        |vpiName:o
+      |vpiActual:
+      \_ref_obj: (y), line:8:12, endln:8:13
+        |vpiParent:
+        \_hier_path: (o.y), line:8:10, endln:8:13
+        |vpiName:y
+      |vpiName:o.y
+|uhdmallModules:
+\_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+  |vpiParent:
+  \_design: (top2)
+  |vpiName:work@top2
+  |vpiTypedef:
+  \_import_typespec: (work.spk), line:5:5, endln:5:17
+  |vpiTypedef:
+  \_struct_typespec: (b_t), line:13:3, endln:16:14
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiName:b_t
+    |vpiPacked:1
+    |vpiTypespecMember:
+    \_typespec_member: (y), line:14:5, endln:14:6
+      |vpiParent:
+      \_struct_typespec: (b_t), line:13:3, endln:16:14
+      |vpiName:y
+      |vpiTypespec:
+      \_ref_typespec: (work@top2.b_t.y.bit)
+        |vpiParent:
+        \_typespec_member: (y), line:14:5, endln:14:6
+        |vpiName:bit
+        |vpiFullName:work@top2.b_t.y.bit
+        |vpiActual:
+        \_bit_typespec: (bit)
+    |vpiTypespecMember:
+    \_typespec_member: (x), line:15:5, endln:15:6
+      |vpiParent:
+      \_struct_typespec: (b_t), line:13:3, endln:16:14
+      |vpiName:x
+      |vpiTypespec:
+      \_ref_typespec: (work@top2.b_t.x.bit)
+        |vpiParent:
+        \_typespec_member: (x), line:15:5, endln:15:6
+        |vpiName:bit
+        |vpiFullName:work@top2.b_t.x.bit
+        |vpiActual:
+        \_bit_typespec: (bit)
+  |vpiDefName:work@top2
+  |vpiLibrary:work
+  |vpiNet:
+  \_logic_net: (work@top2.d), line:7:9, endln:7:10
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiTypespec:
+    \_ref_typespec: (work@top2.d.bit)
+      |vpiParent:
+      \_logic_net: (work@top2.d), line:7:9, endln:7:10
+      |vpiName:bit
+      |vpiFullName:work@top2.d.bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+    |vpiName:d
+    |vpiFullName:work@top2.d
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top2.check_1), line:7:21, endln:7:28
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiTypespec:
+    \_ref_typespec: (work@top2.check_1.boolean)
+      |vpiParent:
+      \_logic_net: (work@top2.check_1), line:7:21, endln:7:28
+      |vpiName:boolean
+      |vpiFullName:work@top2.check_1.boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vpiName:check_1
+    |vpiFullName:work@top2.check_1
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top2.check_2), line:7:30, endln:7:37
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiTypespec:
+    \_ref_typespec: (work@top2.check_2.boolean)
+      |vpiParent:
+      \_logic_net: (work@top2.check_2), line:7:30, endln:7:37
+      |vpiName:boolean
+      |vpiFullName:work@top2.check_2.boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vpiName:check_2
+    |vpiFullName:work@top2.check_2
+    |vpiNetType:36
+  |vpiNet:
+  \_struct_net: (work@top2.r1), line:17:10, endln:17:12
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiTypespec:
+    \_ref_typespec: (work@top2.r1.b_t)
+      |vpiParent:
+      \_struct_net: (work@top2.r1), line:17:10, endln:17:12
+      |vpiName:b_t
+      |vpiFullName:work@top2.r1.b_t
+      |vpiActual:
+      \_struct_typespec: (b_t), line:13:3, endln:16:14
+    |vpiName:r1
+    |vpiFullName:work@top2.r1
+  |vpiNet:
+  \_struct_net: (work@top2.r2), line:18:10, endln:18:12
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiTypespec:
+    \_ref_typespec: (work@top2.r2.spk::a_t)
+      |vpiParent:
+      \_struct_net: (work@top2.r2), line:18:10, endln:18:12
+      |vpiName:spk::a_t
+      |vpiFullName:work@top2.r2.spk::a_t
+      |vpiActual:
+      \_struct_typespec: (spk::a_t), line:4:11, endln:4:42
+    |vpiName:r2
+    |vpiFullName:work@top2.r2
+  |vpiNet:
+  \_struct_net: (work@top2.u1__o), line:20:32, endln:20:44
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiTypespec:
+    \_ref_typespec: (work@top2.u1__o.spk::a_t)
+      |vpiParent:
+      \_struct_net: (work@top2.u1__o), line:20:32, endln:20:44
+      |vpiName:spk::a_t
+      |vpiFullName:work@top2.u1__o.spk::a_t
+      |vpiActual:
+      \_struct_typespec: (spk::a_t), line:4:11, endln:4:42
+    |vpiName:u1__o
+    |vpiFullName:work@top2.u1__o
+  |vpiLanguage:1
+  |vhpiLibLogicalNameP:work
+  |vpiPort:
+  \_port: (d), line:7:9, endln:7:10
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiName:d
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@top2.d), line:7:9, endln:7:10
+      |vpiParent:
+      \_port: (d), line:7:9, endln:7:10
+      |vpiName:d
+      |vpiFullName:work@top2.d
+      |vpiActual:
+      \_logic_net: (work@top2.d), line:7:9, endln:7:10
+    |vpiTypedef:
+    \_ref_typespec: (work@top2.d.bit)
+      |vpiParent:
+      \_port: (d), line:7:9, endln:7:10
+      |vpiName:bit
+      |vpiFullName:work@top2.d.bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+    |vhpiModeP:1001
+  |vpiPort:
+  \_port: (check_1), line:7:21, endln:7:28
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiName:check_1
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top2.check_1), line:7:21, endln:7:28
+      |vpiParent:
+      \_port: (check_1), line:7:21, endln:7:28
+      |vpiName:check_1
+      |vpiFullName:work@top2.check_1
+      |vpiActual:
+      \_logic_net: (work@top2.check_1), line:7:21, endln:7:28
+    |vpiTypedef:
+    \_ref_typespec: (work@top2.check_1.boolean)
+      |vpiParent:
+      \_port: (check_1), line:7:21, endln:7:28
+      |vpiName:boolean
+      |vpiFullName:work@top2.check_1.boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (check_2), line:7:30, endln:7:37
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiName:check_2
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top2.check_2), line:7:30, endln:7:37
+      |vpiParent:
+      \_port: (check_2), line:7:30, endln:7:37
+      |vpiName:check_2
+      |vpiFullName:work@top2.check_2
+      |vpiActual:
+      \_logic_net: (work@top2.check_2), line:7:30, endln:7:37
+    |vpiTypedef:
+    \_ref_typespec: (work@top2.check_2.boolean)
+      |vpiParent:
+      \_port: (check_2), line:7:30, endln:7:37
+      |vpiName:boolean
+      |vpiFullName:work@top2.check_2.boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vhpiModeP:1002
+  |vpiContAssign:
+  \_cont_assign: , line:20:32, endln:20:44
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiRhs:
+    \_operation: , line:20:32, endln:20:44
+      |vpiParent:
+      \_cont_assign: , line:20:32, endln:20:44
+      |vpiTypespec:
+      \_ref_typespec: (work@top2.b_t)
+        |vpiParent:
+        \_operation: , line:20:32, endln:20:44
+        |vpiName:b_t
+        |vpiFullName:work@top2.b_t
+        |vpiActual:
+        \_struct_typespec: (b_t), line:13:3, endln:16:14
+      |vpiOpType:67
+      |vpiOperand:
+      \_ref_obj: (work@top2.u1__o), line:20:32, endln:20:44
+        |vpiParent:
+        \_operation: , line:20:32, endln:20:44
+        |vpiName:u1__o
+        |vpiFullName:work@top2.u1__o
+        |vpiActual:
+        \_struct_net: (work@top2.u1__o), line:20:32, endln:20:44
+    |vpiLhs:
+    \_ref_obj: (work@top2.r1), line:20:42, endln:20:44
+      |vpiParent:
+      \_cont_assign: , line:20:32, endln:20:44
+      |vpiName:r1
+      |vpiFullName:work@top2.r1
+      |vpiActual:
+      \_struct_net: (work@top2.r1), line:17:10, endln:17:12
+  |vpiContAssign:
+  \_cont_assign: , line:22:3, endln:22:40
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiRhs:
+    \_operation: , line:22:14, endln:22:39
+      |vpiParent:
+      \_cont_assign: , line:22:3, endln:22:40
+      |vpiOpType:26
+      |vpiOperand:
+      \_operation: , line:22:14, endln:22:22
+        |vpiParent:
+        \_operation: , line:22:14, endln:22:39
+        |vpiOpType:14
+        |vpiOperand:
+        \_hier_path: (work@top2.r1.x), line:22:14, endln:22:18
+          |vpiParent:
+          \_operation: , line:22:14, endln:22:22
+          |vpiActual:
+          \_ref_obj: (work@top2.r1), line:22:14, endln:22:16
+            |vpiParent:
+            \_hier_path: (work@top2.r1.x), line:22:14, endln:22:18
+            |vpiName:r1
+            |vpiFullName:work@top2.r1
+            |vpiActual:
+            \_struct_net: (work@top2.r1), line:17:10, endln:17:12
+          |vpiActual:
+          \_ref_obj: (work@top2.x), line:22:17, endln:22:18
+            |vpiParent:
+            \_hier_path: (work@top2.r1.x), line:22:14, endln:22:18
+            |vpiName:x
+            |vpiFullName:work@top2.x
+            |vpiActual:
+            \_typespec_member: (x), line:15:5, endln:15:6
+          |vpiName:r1.x
+          |vpiFullName:work@top2.r1.x
+        |vpiOperand:
+        \_ref_obj: (work@top2.d), line:22:21, endln:22:22
+          |vpiParent:
+          \_operation: , line:22:14, endln:22:22
+          |vpiName:d
+          |vpiFullName:work@top2.d
+          |vpiActual:
+          \_logic_net: (work@top2.d), line:7:9, endln:7:10
+      |vpiOperand:
+      \_operation: , line:22:27, endln:22:39
+        |vpiParent:
+        \_operation: , line:22:14, endln:22:39
+        |vpiOpType:14
+        |vpiOperand:
+        \_hier_path: (work@top2.r1.y), line:22:27, endln:22:31
+          |vpiParent:
+          \_operation: , line:22:27, endln:22:39
+          |vpiActual:
+          \_ref_obj: (work@top2.r1), line:22:27, endln:22:29
+            |vpiParent:
+            \_hier_path: (work@top2.r1.y), line:22:27, endln:22:31
+            |vpiName:r1
+            |vpiFullName:work@top2.r1
+            |vpiActual:
+            \_struct_net: (work@top2.r1), line:17:10, endln:17:12
+          |vpiActual:
+          \_ref_obj: (work@top2.y), line:22:30, endln:22:31
+            |vpiParent:
+            \_hier_path: (work@top2.r1.y), line:22:27, endln:22:31
+            |vpiName:y
+            |vpiFullName:work@top2.y
+            |vpiActual:
+            \_typespec_member: (y), line:14:5, endln:14:6
+          |vpiName:r1.y
+          |vpiFullName:work@top2.r1.y
+        |vpiOperand:
+        \_operation: , line:22:34, endln:22:39
+          |vpiParent:
+          \_operation: , line:22:27, endln:22:39
+          |vpiOpType:4
+          |vpiOperand:
+          \_ref_obj: (work@top2.d), line:22:38, endln:22:39
+            |vpiParent:
+            \_operation: , line:22:34, endln:22:39
+            |vpiName:d
+            |vpiFullName:work@top2.d
+            |vpiActual:
+            \_logic_net: (work@top2.d), line:7:9, endln:7:10
+    |vpiLhs:
+    \_ref_obj: (work@top2.check_1), line:22:3, endln:22:10
+      |vpiParent:
+      \_cont_assign: , line:22:3, endln:22:40
+      |vpiName:check_1
+      |vpiFullName:work@top2.check_1
+      |vpiActual:
+      \_logic_net: (work@top2.check_1), line:7:21, endln:7:28
+  |vpiContAssign:
+  \_cont_assign: , line:23:3, endln:23:40
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiRhs:
+    \_operation: , line:23:14, endln:23:39
+      |vpiParent:
+      \_cont_assign: , line:23:3, endln:23:40
+      |vpiOpType:26
+      |vpiOperand:
+      \_operation: , line:23:14, endln:23:22
+        |vpiParent:
+        \_operation: , line:23:14, endln:23:39
+        |vpiOpType:14
+        |vpiOperand:
+        \_hier_path: (work@top2.r2.x), line:23:14, endln:23:18
+          |vpiParent:
+          \_operation: , line:23:14, endln:23:22
+          |vpiActual:
+          \_ref_obj: (work@top2.r2), line:23:14, endln:23:16
+            |vpiParent:
+            \_hier_path: (work@top2.r2.x), line:23:14, endln:23:18
+            |vpiName:r2
+            |vpiFullName:work@top2.r2
+            |vpiActual:
+            \_struct_net: (work@top2.r2), line:18:10, endln:18:12
+          |vpiActual:
+          \_ref_obj: (work@top2.x), line:23:17, endln:23:18
+            |vpiParent:
+            \_hier_path: (work@top2.r2.x), line:23:14, endln:23:18
+            |vpiName:x
+            |vpiFullName:work@top2.x
+            |vpiActual:
+            \_typespec_member: (x), line:4:31, endln:4:32
+          |vpiName:r2.x
+          |vpiFullName:work@top2.r2.x
+        |vpiOperand:
+        \_ref_obj: (work@top2.d), line:23:21, endln:23:22
+          |vpiParent:
+          \_operation: , line:23:14, endln:23:22
+          |vpiName:d
+          |vpiFullName:work@top2.d
+          |vpiActual:
+          \_logic_net: (work@top2.d), line:7:9, endln:7:10
+      |vpiOperand:
+      \_operation: , line:23:27, endln:23:39
+        |vpiParent:
+        \_operation: , line:23:14, endln:23:39
+        |vpiOpType:14
+        |vpiOperand:
+        \_hier_path: (work@top2.r2.y), line:23:27, endln:23:31
+          |vpiParent:
+          \_operation: , line:23:27, endln:23:39
+          |vpiActual:
+          \_ref_obj: (work@top2.r2), line:23:27, endln:23:29
+            |vpiParent:
+            \_hier_path: (work@top2.r2.y), line:23:27, endln:23:31
+            |vpiName:r2
+            |vpiFullName:work@top2.r2
+            |vpiActual:
+            \_struct_net: (work@top2.r2), line:18:10, endln:18:12
+          |vpiActual:
+          \_ref_obj: (work@top2.y), line:23:30, endln:23:31
+            |vpiParent:
+            \_hier_path: (work@top2.r2.y), line:23:27, endln:23:31
+            |vpiName:y
+            |vpiFullName:work@top2.y
+            |vpiActual:
+            \_typespec_member: (y), line:4:38, endln:4:39
+          |vpiName:r2.y
+          |vpiFullName:work@top2.r2.y
+        |vpiOperand:
+        \_operation: , line:23:34, endln:23:39
+          |vpiParent:
+          \_operation: , line:23:27, endln:23:39
+          |vpiOpType:4
+          |vpiOperand:
+          \_ref_obj: (work@top2.d), line:23:38, endln:23:39
+            |vpiParent:
+            \_operation: , line:23:34, endln:23:39
+            |vpiName:d
+            |vpiFullName:work@top2.d
+            |vpiActual:
+            \_logic_net: (work@top2.d), line:7:9, endln:7:10
+    |vpiLhs:
+    \_ref_obj: (work@top2.check_2), line:23:3, endln:23:10
+      |vpiParent:
+      \_cont_assign: , line:23:3, endln:23:40
+      |vpiName:check_2
+      |vpiFullName:work@top2.check_2
+      |vpiActual:
+      \_logic_net: (work@top2.check_2), line:7:30, endln:7:37
+  |vpiRefModule:
+  \_ref_module: work@svsub (u1), line:20:3, endln:20:46
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiName:u1
+    |vpiDefName:work@svsub
+    |vpiPort:
+    \_port: (i), line:20:24, endln:20:30
+      |vpiParent:
+      \_ref_module: work@svsub (u1), line:20:3, endln:20:46
+      |vpiName:i
+      |vpiHighConn:
+      \_ref_obj: (work@top2.d), line:20:29, endln:20:30
+        |vpiParent:
+        \_port: (i), line:20:24, endln:20:30
+        |vpiName:d
+        |vpiFullName:work@top2.d
+        |vpiActual:
+        \_logic_net: (work@top2.d), line:7:9, endln:7:10
+    |vpiPort:
+    \_port: (o), line:20:3, endln:20:46
+      |vpiParent:
+      \_ref_module: work@svsub (u1), line:20:3, endln:20:46
+      |vpiName:o
+      |vpiHighConn:
+      \_ref_obj: (work@top2.u1__o), line:20:32, endln:20:44
+        |vpiParent:
+        \_port: (o), line:20:3, endln:20:46
+        |vpiName:u1__o
+        |vpiFullName:work@top2.u1__o
+        |vpiActual:
+        \_struct_net: (work@top2.u1__o), line:20:32, endln:20:44
+  |vpiRefModule:
+  \_ref_module: work@svsub (u2), line:21:3, endln:21:41
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiName:u2
+    |vpiDefName:work@svsub
+    |vpiPort:
+    \_port: (i), line:21:24, endln:21:30
+      |vpiParent:
+      \_ref_module: work@svsub (u2), line:21:3, endln:21:41
+      |vpiName:i
+      |vpiHighConn:
+      \_ref_obj: (work@top2.d), line:21:29, endln:21:30
+        |vpiParent:
+        \_port: (i), line:21:24, endln:21:30
+        |vpiName:d
+        |vpiFullName:work@top2.d
+        |vpiActual:
+        \_logic_net: (work@top2.d), line:7:9, endln:7:10
+    |vpiPort:
+    \_port: (o), line:21:32, endln:21:39
+      |vpiParent:
+      \_ref_module: work@svsub (u2), line:21:3, endln:21:41
+      |vpiName:o
+      |vpiHighConn:
+      \_ref_obj: (work@top2.r2), line:21:37, endln:21:39
+        |vpiParent:
+        \_port: (o), line:21:32, endln:21:39
+        |vpiName:r2
+        |vpiFullName:work@top2.r2
+        |vpiActual:
+        \_struct_net: (work@top2.r2), line:18:10, endln:18:12
+  |vpiArchitectureName:rtl
+|vpiTypedef:
+\_bit_typespec: (bit)
+  |vpiParent:
+  \_design: (top2)
+  |vpiName:bit
+|vpiTypedef:
+\_bit_typespec: (boolean)
+  |vpiParent:
+  \_design: (top2)
+  |vpiName:boolean
+|uhdmtopModules:
+\_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+  |vpiParent:
+  \_design: (top2)
+  |vpiName:work@top2
+  |vpiTypedef:
+  \_import_typespec: (work.spk), line:5:5, endln:5:17
+  |vpiTypedef:
+  \_struct_typespec: (b_t), line:13:3, endln:16:14
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiName:b_t
+    |vpiPacked:1
+    |vpiTypespecMember:
+    \_typespec_member: (y), line:14:5, endln:14:6
+      |vpiParent:
+      \_struct_typespec: (b_t), line:13:3, endln:16:14
+      |vpiName:y
+      |vpiTypespec:
+      \_ref_typespec: (work@top2.b_t.y.bit)
+        |vpiParent:
+        \_typespec_member: (y), line:14:5, endln:14:6
+        |vpiName:bit
+        |vpiFullName:work@top2.b_t.y.bit
+        |vpiActual:
+        \_bit_typespec: (bit)
+    |vpiTypespecMember:
+    \_typespec_member: (x), line:15:5, endln:15:6
+      |vpiParent:
+      \_struct_typespec: (b_t), line:13:3, endln:16:14
+      |vpiName:x
+      |vpiTypespec:
+      \_ref_typespec: (work@top2.b_t.x.bit)
+        |vpiParent:
+        \_typespec_member: (x), line:15:5, endln:15:6
+        |vpiName:bit
+        |vpiFullName:work@top2.b_t.x.bit
+        |vpiActual:
+        \_bit_typespec: (bit)
+  |vpiDefName:work@top2
+  |vpiLibrary:work
+  |vpiTop:1
+  |vpiNet:
+  \_logic_net: (work@top2.d), line:7:9, endln:7:10
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiTypespec:
+    \_ref_typespec: (work@top2.d.bit)
+      |vpiParent:
+      \_logic_net: (work@top2.d), line:7:9, endln:7:10
+      |vpiName:bit
+      |vpiFullName:work@top2.d.bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+    |vpiName:d
+    |vpiFullName:work@top2.d
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top2.check_1), line:7:21, endln:7:28
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiTypespec:
+    \_ref_typespec: (work@top2.check_1.boolean)
+      |vpiParent:
+      \_logic_net: (work@top2.check_1), line:7:21, endln:7:28
+      |vpiName:boolean
+      |vpiFullName:work@top2.check_1.boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vpiName:check_1
+    |vpiFullName:work@top2.check_1
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top2.check_2), line:7:30, endln:7:37
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiTypespec:
+    \_ref_typespec: (work@top2.check_2.boolean)
+      |vpiParent:
+      \_logic_net: (work@top2.check_2), line:7:30, endln:7:37
+      |vpiName:boolean
+      |vpiFullName:work@top2.check_2.boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vpiName:check_2
+    |vpiFullName:work@top2.check_2
+    |vpiNetType:36
+  |vpiNet:
+  \_struct_net: (work@top2.r1), line:17:10, endln:17:12
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiTypespec:
+    \_ref_typespec: (work@top2.r1.b_t)
+      |vpiParent:
+      \_struct_net: (work@top2.r1), line:17:10, endln:17:12
+      |vpiName:b_t
+      |vpiFullName:work@top2.r1.b_t
+      |vpiActual:
+      \_struct_typespec: (b_t), line:13:3, endln:16:14
+    |vpiName:r1
+    |vpiFullName:work@top2.r1
+  |vpiNet:
+  \_struct_net: (work@top2.r2), line:18:10, endln:18:12
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiTypespec:
+    \_ref_typespec: (work@top2.r2.spk::a_t)
+      |vpiParent:
+      \_struct_net: (work@top2.r2), line:18:10, endln:18:12
+      |vpiName:spk::a_t
+      |vpiFullName:work@top2.r2.spk::a_t
+      |vpiActual:
+      \_struct_typespec: (spk::a_t), line:4:11, endln:4:42
+    |vpiName:r2
+    |vpiFullName:work@top2.r2
+  |vpiNet:
+  \_struct_net: (work@top2.u1__o), line:20:32, endln:20:44
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiTypespec:
+    \_ref_typespec: (work@top2.u1__o.spk::a_t)
+      |vpiParent:
+      \_struct_net: (work@top2.u1__o), line:20:32, endln:20:44
+      |vpiName:spk::a_t
+      |vpiFullName:work@top2.u1__o.spk::a_t
+      |vpiActual:
+      \_struct_typespec: (spk::a_t), line:4:11, endln:4:42
+    |vpiName:u1__o
+    |vpiFullName:work@top2.u1__o
+  |vpiLanguage:1
+  |vhpiLibLogicalNameP:work
+  |vpiTopModule:1
+  |vpiPort:
+  \_port: (d), line:7:9, endln:7:10
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiName:d
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@top2.d), line:7:9, endln:7:10
+      |vpiParent:
+      \_port: (d), line:7:9, endln:7:10
+      |vpiName:d
+      |vpiFullName:work@top2.d
+      |vpiActual:
+      \_logic_net: (work@top2.d), line:7:9, endln:7:10
+    |vpiTypedef:
+    \_ref_typespec: (work@top2.d.bit)
+      |vpiParent:
+      \_port: (d), line:7:9, endln:7:10
+      |vpiName:bit
+      |vpiFullName:work@top2.d.bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+    |vhpiModeP:1001
+  |vpiPort:
+  \_port: (check_1), line:7:21, endln:7:28
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiName:check_1
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top2.check_1), line:7:21, endln:7:28
+      |vpiParent:
+      \_port: (check_1), line:7:21, endln:7:28
+      |vpiName:check_1
+      |vpiFullName:work@top2.check_1
+      |vpiActual:
+      \_logic_net: (work@top2.check_1), line:7:21, endln:7:28
+    |vpiTypedef:
+    \_ref_typespec: (work@top2.check_1.boolean)
+      |vpiParent:
+      \_port: (check_1), line:7:21, endln:7:28
+      |vpiName:boolean
+      |vpiFullName:work@top2.check_1.boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (check_2), line:7:30, endln:7:37
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiName:check_2
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top2.check_2), line:7:30, endln:7:37
+      |vpiParent:
+      \_port: (check_2), line:7:30, endln:7:37
+      |vpiName:check_2
+      |vpiFullName:work@top2.check_2
+      |vpiActual:
+      \_logic_net: (work@top2.check_2), line:7:30, endln:7:37
+    |vpiTypedef:
+    \_ref_typespec: (work@top2.check_2.boolean)
+      |vpiParent:
+      \_port: (check_2), line:7:30, endln:7:37
+      |vpiName:boolean
+      |vpiFullName:work@top2.check_2.boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vhpiModeP:1002
+  |vpiModule:
+  \_module_inst: work@svsub (work@top2.u1), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:20:3, endln:20:46
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiName:u1
+    |vpiFullName:work@top2.u1
+    |vpiVariables:
+    \_bit_var: (work@top2.u1.i), line:6:40, endln:6:41
+      |vpiParent:
+      \_module_inst: work@svsub (work@top2.u1), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:20:3, endln:20:46
+      |vpiTypespec:
+      \_ref_typespec: (work@top2.u1.i)
+        |vpiParent:
+        \_bit_var: (work@top2.u1.i), line:6:40, endln:6:41
+        |vpiFullName:work@top2.u1.i
+        |vpiActual:
+        \_bit_typespec: , line:6:36, endln:6:39
+      |vpiName:i
+      |vpiFullName:work@top2.u1.i
+      |vpiVisibility:1
+    |vpiVariables:
+    \_struct_var: (work@top2.u1.o), line:6:54, endln:6:55
+      |vpiParent:
+      \_module_inst: work@svsub (work@top2.u1), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:20:3, endln:20:46
+      |vpiTypespec:
+      \_ref_typespec: (work@top2.u1.o)
+        |vpiParent:
+        \_struct_var: (work@top2.u1.o), line:6:54, endln:6:55
+        |vpiFullName:work@top2.u1.o
+        |vpiActual:
+        \_struct_typespec: (spk::a_t), line:4:11, endln:4:42
+      |vpiName:o
+      |vpiFullName:work@top2.u1.o
+      |vpiVisibility:1
+    |vpiTypedef:
+    \_struct_typespec: (spk::a_t), line:4:11, endln:4:42
+    |vpiTypedef:
+    \_import_typespec: (spk), line:6:21, endln:6:27
+    |vpiDefName:work@svsub
+    |vpiDefFile:${SURELOG_DIR}/tests/VhdlSvFormalConversion/sv.sv
+    |vpiDefLineNo:6
+    |vpiInstance:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiPort:
+    \_port: (i), line:6:40, endln:6:41
+      |vpiParent:
+      \_module_inst: work@svsub (work@top2.u1), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:20:3, endln:20:46
+      |vpiName:i
+      |vpiDirection:1
+      |vpiHighConn:
+      \_ref_obj: (work@top2.d), line:20:29, endln:20:30
+        |vpiParent:
+        \_port: (i), line:6:40, endln:6:41
+        |vpiName:d
+        |vpiFullName:work@top2.d
+        |vpiActual:
+        \_logic_net: (work@top2.d), line:7:9, endln:7:10
+      |vpiLowConn:
+      \_ref_obj: (work@top2.u1.i), line:6:40, endln:6:41
+        |vpiParent:
+        \_port: (i), line:6:40, endln:6:41
+        |vpiName:i
+        |vpiFullName:work@top2.u1.i
+        |vpiActual:
+        \_bit_var: (work@top2.u1.i), line:6:40, endln:6:41
+      |vpiTypedef:
+      \_ref_typespec: (work@top2.u1.i)
+        |vpiParent:
+        \_port: (i), line:6:40, endln:6:41
+        |vpiFullName:work@top2.u1.i
+        |vpiActual:
+        \_bit_typespec: , line:6:36, endln:6:39
+      |vpiInstance:
+      \_module_inst: work@svsub (work@top2.u1), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:20:3, endln:20:46
+    |vpiPort:
+    \_port: (o), line:6:54, endln:6:55
+      |vpiParent:
+      \_module_inst: work@svsub (work@top2.u1), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:20:3, endln:20:46
+      |vpiName:o
+      |vpiDirection:2
+      |vpiHighConn:
+      \_ref_obj: (work@top2.u1__o), line:20:32, endln:20:44
+        |vpiParent:
+        \_port: (o), line:6:54, endln:6:55
+        |vpiName:u1__o
+        |vpiFullName:work@top2.u1__o
+        |vpiActual:
+        \_struct_net: (work@top2.u1__o), line:20:32, endln:20:44
+      |vpiLowConn:
+      \_ref_obj: (work@top2.u1.o), line:6:54, endln:6:55
+        |vpiParent:
+        \_port: (o), line:6:54, endln:6:55
+        |vpiName:o
+        |vpiFullName:work@top2.u1.o
+        |vpiActual:
+        \_struct_var: (work@top2.u1.o), line:6:54, endln:6:55
+      |vpiTypedef:
+      \_ref_typespec: (work@top2.u1.o)
+        |vpiParent:
+        \_port: (o), line:6:54, endln:6:55
+        |vpiFullName:work@top2.u1.o
+        |vpiActual:
+        \_struct_typespec: (spk::a_t), line:4:11, endln:4:42
+      |vpiInstance:
+      \_module_inst: work@svsub (work@top2.u1), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:20:3, endln:20:46
+    |vpiContAssign:
+    \_cont_assign: , line:7:10, endln:7:17
+      |vpiParent:
+      \_module_inst: work@svsub (work@top2.u1), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:20:3, endln:20:46
+      |vpiRhs:
+      \_ref_obj: (work@svsub.i), line:7:16, endln:7:17
+        |vpiParent:
+        \_cont_assign: , line:7:10, endln:7:17
+        |vpiName:i
+        |vpiFullName:work@svsub.i
+        |vpiActual:
+        \_bit_var: (work@top2.u1.i), line:6:40, endln:6:41
+      |vpiLhs:
+      \_hier_path: (o.x), line:7:10, endln:7:13
+        |vpiParent:
+        \_cont_assign: , line:7:10, endln:7:17
+        |vpiActual:
+        \_ref_obj: (o), line:7:12, endln:7:13
+          |vpiParent:
+          \_hier_path: (o.x), line:7:10, endln:7:13
+          |vpiName:o
+          |vpiActual:
+          \_struct_var: (work@top2.u1.o), line:6:54, endln:6:55
+        |vpiActual:
+        \_ref_obj: (x), line:7:12, endln:7:13
+          |vpiParent:
+          \_hier_path: (o.x), line:7:10, endln:7:13
+          |vpiName:x
+          |vpiActual:
+          \_typespec_member: (x), line:4:31, endln:4:32
+        |vpiName:o.x
+    |vpiContAssign:
+    \_cont_assign: , line:8:10, endln:8:18
+      |vpiParent:
+      \_module_inst: work@svsub (work@top2.u1), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:20:3, endln:20:46
+      |vpiRhs:
+      \_operation: , line:8:16, endln:8:18
+        |vpiParent:
+        \_cont_assign: , line:8:10, endln:8:18
+        |vpiOpType:4
+        |vpiOperand:
+        \_ref_obj: (work@svsub.i), line:8:17, endln:8:18
+          |vpiParent:
+          \_operation: , line:8:16, endln:8:18
+          |vpiName:i
+          |vpiFullName:work@svsub.i
+          |vpiActual:
+          \_bit_var: (work@top2.u1.i), line:6:40, endln:6:41
+      |vpiLhs:
+      \_hier_path: (o.y), line:8:10, endln:8:13
+        |vpiParent:
+        \_cont_assign: , line:8:10, endln:8:18
+        |vpiActual:
+        \_ref_obj: (o), line:8:12, endln:8:13
+          |vpiParent:
+          \_hier_path: (o.y), line:8:10, endln:8:13
+          |vpiName:o
+          |vpiActual:
+          \_struct_var: (work@top2.u1.o), line:6:54, endln:6:55
+        |vpiActual:
+        \_ref_obj: (y), line:8:12, endln:8:13
+          |vpiParent:
+          \_hier_path: (o.y), line:8:10, endln:8:13
+          |vpiName:y
+          |vpiActual:
+          \_typespec_member: (y), line:4:38, endln:4:39
+        |vpiName:o.y
+    |vhpiCompInstKindP:1
+    |vhpiCompNameP:svsub
+  |vpiModule:
+  \_module_inst: work@svsub (work@top2.u2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:21:3, endln:21:41
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiName:u2
+    |vpiFullName:work@top2.u2
+    |vpiVariables:
+    \_bit_var: (work@top2.u2.i), line:6:40, endln:6:41
+      |vpiParent:
+      \_module_inst: work@svsub (work@top2.u2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:21:3, endln:21:41
+      |vpiTypespec:
+      \_ref_typespec: (work@top2.u2.i)
+        |vpiParent:
+        \_bit_var: (work@top2.u2.i), line:6:40, endln:6:41
+        |vpiFullName:work@top2.u2.i
+        |vpiActual:
+        \_bit_typespec: , line:6:36, endln:6:39
+      |vpiName:i
+      |vpiFullName:work@top2.u2.i
+      |vpiVisibility:1
+    |vpiVariables:
+    \_struct_var: (work@top2.u2.o), line:6:54, endln:6:55
+      |vpiParent:
+      \_module_inst: work@svsub (work@top2.u2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:21:3, endln:21:41
+      |vpiTypespec:
+      \_ref_typespec: (work@top2.u2.o)
+        |vpiParent:
+        \_struct_var: (work@top2.u2.o), line:6:54, endln:6:55
+        |vpiFullName:work@top2.u2.o
+        |vpiActual:
+        \_struct_typespec: (spk::a_t), line:4:11, endln:4:42
+      |vpiName:o
+      |vpiFullName:work@top2.u2.o
+      |vpiVisibility:1
+    |vpiTypedef:
+    \_struct_typespec: (spk::a_t), line:4:11, endln:4:42
+    |vpiTypedef:
+    \_import_typespec: (spk), line:6:21, endln:6:27
+    |vpiDefName:work@svsub
+    |vpiDefFile:${SURELOG_DIR}/tests/VhdlSvFormalConversion/sv.sv
+    |vpiDefLineNo:6
+    |vpiInstance:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiPort:
+    \_port: (i), line:6:40, endln:6:41
+      |vpiParent:
+      \_module_inst: work@svsub (work@top2.u2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:21:3, endln:21:41
+      |vpiName:i
+      |vpiDirection:1
+      |vpiHighConn:
+      \_ref_obj: (work@top2.d), line:21:29, endln:21:30
+        |vpiParent:
+        \_port: (i), line:6:40, endln:6:41
+        |vpiName:d
+        |vpiFullName:work@top2.d
+        |vpiActual:
+        \_logic_net: (work@top2.d), line:7:9, endln:7:10
+      |vpiLowConn:
+      \_ref_obj: (work@top2.u2.i), line:6:40, endln:6:41
+        |vpiParent:
+        \_port: (i), line:6:40, endln:6:41
+        |vpiName:i
+        |vpiFullName:work@top2.u2.i
+        |vpiActual:
+        \_bit_var: (work@top2.u2.i), line:6:40, endln:6:41
+      |vpiTypedef:
+      \_ref_typespec: (work@top2.u2.i)
+        |vpiParent:
+        \_port: (i), line:6:40, endln:6:41
+        |vpiFullName:work@top2.u2.i
+        |vpiActual:
+        \_bit_typespec: , line:6:36, endln:6:39
+      |vpiInstance:
+      \_module_inst: work@svsub (work@top2.u2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:21:3, endln:21:41
+    |vpiPort:
+    \_port: (o), line:6:54, endln:6:55
+      |vpiParent:
+      \_module_inst: work@svsub (work@top2.u2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:21:3, endln:21:41
+      |vpiName:o
+      |vpiDirection:2
+      |vpiHighConn:
+      \_ref_obj: (work@top2.r2), line:21:37, endln:21:39
+        |vpiParent:
+        \_port: (o), line:6:54, endln:6:55
+        |vpiName:r2
+        |vpiFullName:work@top2.r2
+        |vpiActual:
+        \_struct_net: (work@top2.r2), line:18:10, endln:18:12
+      |vpiLowConn:
+      \_ref_obj: (work@top2.u2.o), line:6:54, endln:6:55
+        |vpiParent:
+        \_port: (o), line:6:54, endln:6:55
+        |vpiName:o
+        |vpiFullName:work@top2.u2.o
+        |vpiActual:
+        \_struct_var: (work@top2.u2.o), line:6:54, endln:6:55
+      |vpiTypedef:
+      \_ref_typespec: (work@top2.u2.o)
+        |vpiParent:
+        \_port: (o), line:6:54, endln:6:55
+        |vpiFullName:work@top2.u2.o
+        |vpiActual:
+        \_struct_typespec: (spk::a_t), line:4:11, endln:4:42
+      |vpiInstance:
+      \_module_inst: work@svsub (work@top2.u2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:21:3, endln:21:41
+    |vpiContAssign:
+    \_cont_assign: , line:7:10, endln:7:17
+      |vpiParent:
+      \_module_inst: work@svsub (work@top2.u2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:21:3, endln:21:41
+      |vpiRhs:
+      \_ref_obj: (work@svsub.i), line:7:16, endln:7:17
+        |vpiParent:
+        \_cont_assign: , line:7:10, endln:7:17
+        |vpiName:i
+        |vpiFullName:work@svsub.i
+        |vpiActual:
+        \_bit_var: (work@top2.u2.i), line:6:40, endln:6:41
+      |vpiLhs:
+      \_hier_path: (o.x), line:7:10, endln:7:13
+        |vpiParent:
+        \_cont_assign: , line:7:10, endln:7:17
+        |vpiActual:
+        \_ref_obj: (o), line:7:12, endln:7:13
+          |vpiParent:
+          \_hier_path: (o.x), line:7:10, endln:7:13
+          |vpiName:o
+          |vpiActual:
+          \_struct_var: (work@top2.u2.o), line:6:54, endln:6:55
+        |vpiActual:
+        \_ref_obj: (x), line:7:12, endln:7:13
+          |vpiParent:
+          \_hier_path: (o.x), line:7:10, endln:7:13
+          |vpiName:x
+          |vpiActual:
+          \_typespec_member: (x), line:4:31, endln:4:32
+        |vpiName:o.x
+    |vpiContAssign:
+    \_cont_assign: , line:8:10, endln:8:18
+      |vpiParent:
+      \_module_inst: work@svsub (work@top2.u2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:21:3, endln:21:41
+      |vpiRhs:
+      \_operation: , line:8:16, endln:8:18
+        |vpiParent:
+        \_cont_assign: , line:8:10, endln:8:18
+        |vpiOpType:4
+        |vpiOperand:
+        \_ref_obj: (work@svsub.i), line:8:17, endln:8:18
+          |vpiParent:
+          \_operation: , line:8:16, endln:8:18
+          |vpiName:i
+          |vpiFullName:work@svsub.i
+          |vpiActual:
+          \_bit_var: (work@top2.u2.i), line:6:40, endln:6:41
+      |vpiLhs:
+      \_hier_path: (o.y), line:8:10, endln:8:13
+        |vpiParent:
+        \_cont_assign: , line:8:10, endln:8:18
+        |vpiActual:
+        \_ref_obj: (o), line:8:12, endln:8:13
+          |vpiParent:
+          \_hier_path: (o.y), line:8:10, endln:8:13
+          |vpiName:o
+          |vpiActual:
+          \_struct_var: (work@top2.u2.o), line:6:54, endln:6:55
+        |vpiActual:
+        \_ref_obj: (y), line:8:12, endln:8:13
+          |vpiParent:
+          \_hier_path: (o.y), line:8:10, endln:8:13
+          |vpiName:y
+          |vpiActual:
+          \_typespec_member: (y), line:4:38, endln:4:39
+        |vpiName:o.y
+    |vhpiCompInstKindP:1
+    |vhpiCompNameP:svsub
+  |vpiContAssign:
+  \_cont_assign: , line:20:32, endln:20:44
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiRhs:
+    \_operation: , line:20:32, endln:20:44
+      |vpiParent:
+      \_cont_assign: , line:20:32, endln:20:44
+      |vpiTypespec:
+      \_ref_typespec: (work@top2.b_t)
+        |vpiParent:
+        \_operation: , line:20:32, endln:20:44
+        |vpiName:b_t
+        |vpiFullName:work@top2.b_t
+        |vpiActual:
+        \_struct_typespec: (b_t), line:13:3, endln:16:14
+      |vpiOpType:67
+      |vpiOperand:
+      \_ref_obj: (work@top2.u1__o), line:20:32, endln:20:44
+        |vpiParent:
+        \_operation: , line:20:32, endln:20:44
+        |vpiName:u1__o
+        |vpiFullName:work@top2.u1__o
+        |vpiActual:
+        \_struct_net: (work@top2.u1__o), line:20:32, endln:20:44
+    |vpiLhs:
+    \_ref_obj: (work@top2.r1), line:20:42, endln:20:44
+      |vpiParent:
+      \_cont_assign: , line:20:32, endln:20:44
+      |vpiName:r1
+      |vpiFullName:work@top2.r1
+      |vpiActual:
+      \_struct_net: (work@top2.r1), line:17:10, endln:17:12
+  |vpiContAssign:
+  \_cont_assign: , line:22:3, endln:22:40
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiRhs:
+    \_operation: , line:22:14, endln:22:39
+      |vpiParent:
+      \_cont_assign: , line:22:3, endln:22:40
+      |vpiOpType:26
+      |vpiOperand:
+      \_operation: , line:22:14, endln:22:22
+        |vpiParent:
+        \_operation: , line:22:14, endln:22:39
+        |vpiOpType:14
+        |vpiOperand:
+        \_hier_path: (work@top2.r1.x), line:22:14, endln:22:18
+          |vpiParent:
+          \_operation: , line:22:14, endln:22:22
+          |vpiActual:
+          \_ref_obj: (work@top2.r1), line:22:14, endln:22:16
+            |vpiParent:
+            \_hier_path: (work@top2.r1.x), line:22:14, endln:22:18
+            |vpiName:r1
+            |vpiFullName:work@top2.r1
+            |vpiActual:
+            \_struct_net: (work@top2.r1), line:17:10, endln:17:12
+          |vpiActual:
+          \_ref_obj: (work@top2.x), line:22:17, endln:22:18
+            |vpiParent:
+            \_hier_path: (work@top2.r1.x), line:22:14, endln:22:18
+            |vpiName:x
+            |vpiFullName:work@top2.x
+            |vpiActual:
+            \_typespec_member: (x), line:15:5, endln:15:6
+          |vpiName:r1.x
+          |vpiFullName:work@top2.r1.x
+        |vpiOperand:
+        \_ref_obj: (work@top2.d), line:22:21, endln:22:22
+          |vpiParent:
+          \_operation: , line:22:14, endln:22:22
+          |vpiName:d
+          |vpiFullName:work@top2.d
+          |vpiActual:
+          \_logic_net: (work@top2.d), line:7:9, endln:7:10
+      |vpiOperand:
+      \_operation: , line:22:27, endln:22:39
+        |vpiParent:
+        \_operation: , line:22:14, endln:22:39
+        |vpiOpType:14
+        |vpiOperand:
+        \_hier_path: (work@top2.r1.y), line:22:27, endln:22:31
+          |vpiParent:
+          \_operation: , line:22:27, endln:22:39
+          |vpiActual:
+          \_ref_obj: (work@top2.r1), line:22:27, endln:22:29
+            |vpiParent:
+            \_hier_path: (work@top2.r1.y), line:22:27, endln:22:31
+            |vpiName:r1
+            |vpiFullName:work@top2.r1
+            |vpiActual:
+            \_struct_net: (work@top2.r1), line:17:10, endln:17:12
+          |vpiActual:
+          \_ref_obj: (work@top2.y), line:22:30, endln:22:31
+            |vpiParent:
+            \_hier_path: (work@top2.r1.y), line:22:27, endln:22:31
+            |vpiName:y
+            |vpiFullName:work@top2.y
+            |vpiActual:
+            \_typespec_member: (y), line:14:5, endln:14:6
+          |vpiName:r1.y
+          |vpiFullName:work@top2.r1.y
+        |vpiOperand:
+        \_operation: , line:22:34, endln:22:39
+          |vpiParent:
+          \_operation: , line:22:27, endln:22:39
+          |vpiOpType:4
+          |vpiOperand:
+          \_ref_obj: (work@top2.d), line:22:38, endln:22:39
+            |vpiParent:
+            \_operation: , line:22:34, endln:22:39
+            |vpiName:d
+            |vpiFullName:work@top2.d
+            |vpiActual:
+            \_logic_net: (work@top2.d), line:7:9, endln:7:10
+    |vpiLhs:
+    \_ref_obj: (work@top2.check_1), line:22:3, endln:22:10
+      |vpiParent:
+      \_cont_assign: , line:22:3, endln:22:40
+      |vpiName:check_1
+      |vpiFullName:work@top2.check_1
+      |vpiActual:
+      \_logic_net: (work@top2.check_1), line:7:21, endln:7:28
+  |vpiContAssign:
+  \_cont_assign: , line:23:3, endln:23:40
+    |vpiParent:
+    \_module_inst: work@top2 (work@top2), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/top.vhd, line:6:1, endln:8:12
+    |vpiRhs:
+    \_operation: , line:23:14, endln:23:39
+      |vpiParent:
+      \_cont_assign: , line:23:3, endln:23:40
+      |vpiOpType:26
+      |vpiOperand:
+      \_operation: , line:23:14, endln:23:22
+        |vpiParent:
+        \_operation: , line:23:14, endln:23:39
+        |vpiOpType:14
+        |vpiOperand:
+        \_hier_path: (work@top2.r2.x), line:23:14, endln:23:18
+          |vpiParent:
+          \_operation: , line:23:14, endln:23:22
+          |vpiActual:
+          \_ref_obj: (work@top2.r2), line:23:14, endln:23:16
+            |vpiParent:
+            \_hier_path: (work@top2.r2.x), line:23:14, endln:23:18
+            |vpiName:r2
+            |vpiFullName:work@top2.r2
+            |vpiActual:
+            \_struct_net: (work@top2.r2), line:18:10, endln:18:12
+          |vpiActual:
+          \_ref_obj: (work@top2.x), line:23:17, endln:23:18
+            |vpiParent:
+            \_hier_path: (work@top2.r2.x), line:23:14, endln:23:18
+            |vpiName:x
+            |vpiFullName:work@top2.x
+            |vpiActual:
+            \_typespec_member: (x), line:4:31, endln:4:32
+          |vpiName:r2.x
+          |vpiFullName:work@top2.r2.x
+        |vpiOperand:
+        \_ref_obj: (work@top2.d), line:23:21, endln:23:22
+          |vpiParent:
+          \_operation: , line:23:14, endln:23:22
+          |vpiName:d
+          |vpiFullName:work@top2.d
+          |vpiActual:
+          \_logic_net: (work@top2.d), line:7:9, endln:7:10
+      |vpiOperand:
+      \_operation: , line:23:27, endln:23:39
+        |vpiParent:
+        \_operation: , line:23:14, endln:23:39
+        |vpiOpType:14
+        |vpiOperand:
+        \_hier_path: (work@top2.r2.y), line:23:27, endln:23:31
+          |vpiParent:
+          \_operation: , line:23:27, endln:23:39
+          |vpiActual:
+          \_ref_obj: (work@top2.r2), line:23:27, endln:23:29
+            |vpiParent:
+            \_hier_path: (work@top2.r2.y), line:23:27, endln:23:31
+            |vpiName:r2
+            |vpiFullName:work@top2.r2
+            |vpiActual:
+            \_struct_net: (work@top2.r2), line:18:10, endln:18:12
+          |vpiActual:
+          \_ref_obj: (work@top2.y), line:23:30, endln:23:31
+            |vpiParent:
+            \_hier_path: (work@top2.r2.y), line:23:27, endln:23:31
+            |vpiName:y
+            |vpiFullName:work@top2.y
+            |vpiActual:
+            \_typespec_member: (y), line:4:38, endln:4:39
+          |vpiName:r2.y
+          |vpiFullName:work@top2.r2.y
+        |vpiOperand:
+        \_operation: , line:23:34, endln:23:39
+          |vpiParent:
+          \_operation: , line:23:27, endln:23:39
+          |vpiOpType:4
+          |vpiOperand:
+          \_ref_obj: (work@top2.d), line:23:38, endln:23:39
+            |vpiParent:
+            \_operation: , line:23:34, endln:23:39
+            |vpiName:d
+            |vpiFullName:work@top2.d
+            |vpiActual:
+            \_logic_net: (work@top2.d), line:7:9, endln:7:10
+    |vpiLhs:
+    \_ref_obj: (work@top2.check_2), line:23:3, endln:23:10
+      |vpiParent:
+      \_cont_assign: , line:23:3, endln:23:40
+      |vpiName:check_2
+      |vpiFullName:work@top2.check_2
+      |vpiActual:
+      \_logic_net: (work@top2.check_2), line:7:30, endln:7:37
+  |vpiArchitectureName:rtl
+\_weaklyReferenced:
+\_bit_typespec: , line:4:27, endln:4:30
+  |vpiParent:
+  \_typespec_member: (x), line:4:31, endln:4:32
+  |vpiInstance:
+  \_package: spk (spk::), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/sv.sv, line:3:1, endln:5:11
+\_bit_typespec: , line:4:34, endln:4:37
+  |vpiParent:
+  \_typespec_member: (y), line:4:38, endln:4:39
+  |vpiInstance:
+  \_package: spk (spk::), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/sv.sv, line:3:1, endln:5:11
+\_bit_typespec: , line:4:27, endln:4:30
+  |vpiParent:
+  \_typespec_member: (x), line:4:31, endln:4:32
+  |vpiInstance:
+  \_package: spk (spk::), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/sv.sv, line:3:1, endln:5:11
+\_bit_typespec: , line:4:34, endln:4:37
+  |vpiParent:
+  \_typespec_member: (y), line:4:38, endln:4:39
+  |vpiInstance:
+  \_package: spk (spk::), file:${SURELOG_DIR}/tests/VhdlSvFormalConversion/sv.sv, line:3:1, endln:5:11
+\_function: (work@mailbox::new), line:3:5, endln:4:16
+  |vpiParent:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:1:3, endln:27:11
+  |vpiName:new
+  |vpiFullName:work@mailbox::new
+  |vpiMethod:1
+  |vpiReturn:
+  \_class_var: (work@mailbox::new), line:3:23, endln:3:28
+  |vpiIODecl:
+  \_io_decl: (bound), line:3:23, endln:3:28
+    |vpiParent:
+    \_function: (work@mailbox::new), line:3:5, endln:4:16
+    |vpiDirection:1
+    |vpiName:bound
+    |vpiExpr:
+    \_constant: , line:3:31, endln:3:32
+    |vpiTypedef:
+    \_ref_typespec: (work@mailbox::new::bound)
+      |vpiParent:
+      \_io_decl: (bound), line:3:23, endln:3:28
+      |vpiFullName:work@mailbox::new::bound
+      |vpiActual:
+      \_int_typespec: , line:3:19, endln:3:22
+\_class_typespec: 
+  |vpiClassDefn:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:1:3, endln:27:11
+\_int_typespec: , line:3:19, endln:3:22
+  |vpiSigned:1
+\_function: (work@mailbox::num), line:6:5, endln:7:16
+  |vpiParent:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:1:3, endln:27:11
+  |vpiName:num
+  |vpiFullName:work@mailbox::num
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_int_var: (work@mailbox::num), line:6:14, endln:6:17
+\_int_typespec: , line:6:14, endln:6:17
+  |vpiSigned:1
+\_function: (work@mailbox::try_put), line:12:5, endln:13:16
+  |vpiParent:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:1:3, endln:27:11
+  |vpiName:try_put
+  |vpiFullName:work@mailbox::try_put
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_logic_var: (work@mailbox::try_put)
+  |vpiIODecl:
+  \_io_decl: (message), line:12:23, endln:12:30
+    |vpiParent:
+    \_function: (work@mailbox::try_put), line:12:5, endln:13:16
+    |vpiDirection:1
+    |vpiName:message
+\_function: (work@mailbox::try_get), line:18:5, endln:19:16
+  |vpiParent:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:1:3, endln:27:11
+  |vpiName:try_get
+  |vpiFullName:work@mailbox::try_get
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_int_var: (work@mailbox::try_get), line:18:14, endln:18:17
+  |vpiIODecl:
+  \_io_decl: (message), line:18:31, endln:18:38
+    |vpiParent:
+    \_function: (work@mailbox::try_get), line:18:5, endln:19:16
+    |vpiDirection:6
+    |vpiName:message
+\_int_typespec: , line:18:14, endln:18:17
+  |vpiSigned:1
+\_function: (work@mailbox::try_peek), line:24:5, endln:25:16
+  |vpiParent:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:1:3, endln:27:11
+  |vpiName:try_peek
+  |vpiFullName:work@mailbox::try_peek
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_int_var: (work@mailbox::try_peek), line:24:14, endln:24:17
+  |vpiIODecl:
+  \_io_decl: (message), line:24:31, endln:24:38
+    |vpiParent:
+    \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
+    |vpiDirection:6
+    |vpiName:message
+\_int_typespec: , line:24:14, endln:24:17
+  |vpiSigned:1
+\_enum_typespec: (state), line:32:5, endln:32:74
+  |vpiParent:
+  \_class_defn: (work@process), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:30:3, endln:52:11
+  |vpiName:state
+  |vpiEnumConst:
+  \_enum_const: (FINISHED), line:32:20, endln:32:28
+    |vpiParent:
+    \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiName:FINISHED
+    |INT:0
+    |vpiDecompile:0
+    |vpiSize:64
+  |vpiEnumConst:
+  \_enum_const: (RUNNING), line:32:30, endln:32:37
+    |vpiParent:
+    \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiName:RUNNING
+    |INT:1
+    |vpiDecompile:1
+    |vpiSize:64
+  |vpiEnumConst:
+  \_enum_const: (WAITING), line:32:39, endln:32:46
+    |vpiParent:
+    \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiName:WAITING
+    |INT:2
+    |vpiDecompile:2
+    |vpiSize:64
+  |vpiEnumConst:
+  \_enum_const: (SUSPENDED), line:32:48, endln:32:57
+    |vpiParent:
+    \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiName:SUSPENDED
+    |INT:3
+    |vpiDecompile:3
+    |vpiSize:64
+  |vpiEnumConst:
+  \_enum_const: (KILLED), line:32:59, endln:32:65
+    |vpiParent:
+    \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiName:KILLED
+    |INT:4
+    |vpiDecompile:4
+    |vpiSize:64
+\_function: (work@process::self), line:34:5, endln:34:11
+  |vpiParent:
+  \_class_defn: (work@process), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:30:3, endln:52:11
+  |vpiName:self
+  |vpiFullName:work@process::self
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_class_var: (work@process::self), line:34:21, endln:34:28
+\_class_typespec: , line:34:21, endln:34:28
+  |vpiClassDefn:
+  \_class_defn: (work@process), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:30:3, endln:52:11
+\_function: (work@process::status), line:37:5, endln:38:16
+  |vpiParent:
+  \_class_defn: (work@process), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:30:3, endln:52:11
+  |vpiName:status
+  |vpiFullName:work@process::status
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_enum_var: (work@process::status), line:37:14, endln:37:19
+\_function: (work@semaphore::new), line:57:5, endln:58:16
+  |vpiParent:
+  \_class_defn: (work@semaphore), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:55:3, endln:69:11
+  |vpiName:new
+  |vpiFullName:work@semaphore::new
+  |vpiMethod:1
+  |vpiReturn:
+  \_class_var: (work@semaphore::new), line:57:22, endln:57:30
+  |vpiIODecl:
+  \_io_decl: (keyCount), line:57:22, endln:57:30
+    |vpiParent:
+    \_function: (work@semaphore::new), line:57:5, endln:58:16
+    |vpiDirection:1
+    |vpiName:keyCount
+    |vpiExpr:
+    \_constant: , line:57:33, endln:57:34
+    |vpiTypedef:
+    \_ref_typespec: (work@semaphore::new::keyCount)
+      |vpiParent:
+      \_io_decl: (keyCount), line:57:22, endln:57:30
+      |vpiFullName:work@semaphore::new::keyCount
+      |vpiActual:
+      \_int_typespec: , line:57:18, endln:57:21
+\_class_typespec: 
+  |vpiClassDefn:
+  \_class_defn: (work@semaphore), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:55:3, endln:69:11
+\_int_typespec: , line:57:18, endln:57:21
+  |vpiSigned:1
+\_int_typespec: , line:60:23, endln:60:26
+  |vpiSigned:1
+\_int_typespec: , line:63:14, endln:63:17
+  |vpiSigned:1
+\_function: (work@semaphore::try_get), line:66:5, endln:67:16
+  |vpiParent:
+  \_class_defn: (work@semaphore), file:${SURELOG_DIR}-reg/new2/VhdlSvFormalConversion/slpp_all/builtin.sv, line:55:3, endln:69:11
+  |vpiName:try_get
+  |vpiFullName:work@semaphore::try_get
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_int_var: (work@semaphore::try_get), line:66:14, endln:66:17
+  |vpiIODecl:
+  \_io_decl: (keyCount), line:66:30, endln:66:38
+    |vpiParent:
+    \_function: (work@semaphore::try_get), line:66:5, endln:67:16
+    |vpiDirection:1
+    |vpiName:keyCount
+    |vpiExpr:
+    \_constant: , line:66:41, endln:66:42
+    |vpiTypedef:
+    \_ref_typespec: (work@semaphore::try_get::keyCount)
+      |vpiParent:
+      \_io_decl: (keyCount), line:66:30, endln:66:38
+      |vpiFullName:work@semaphore::try_get::keyCount
+      |vpiActual:
+      \_int_typespec: , line:66:26, endln:66:29
+\_int_typespec: , line:66:14, endln:66:17
+  |vpiSigned:1
+\_int_typespec: , line:66:26, endln:66:29
+  |vpiSigned:1
+\_bit_typespec: , line:6:36, endln:6:39
+\_bit_typespec: , line:6:36, endln:6:39
+  |vpiParent:
+  \_bit_var: (work@top2.u1.i), line:6:40, endln:6:41
+\_bit_typespec: , line:6:36, endln:6:39
+\_bit_typespec: , line:6:36, endln:6:39
+  |vpiParent:
+  \_bit_var: (work@top2.u2.i), line:6:40, endln:6:41
+\_bit_typespec: , line:6:36, endln:6:39
+===================
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 0
+[   NOTE] : 5
