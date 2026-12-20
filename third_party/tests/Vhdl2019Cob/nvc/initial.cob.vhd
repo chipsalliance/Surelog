@@ -8,9 +8,10 @@
 -- five-element object; here the initial values fit, the reals are
 -- integers, one element of each comes from an `in` port, and each
 -- check_<n> port is TRUE for every input.
--- EXPECTED TO FAIL: read_uhdm aborts ("Conflicting init values"): the
--- elements of s2, which has an initial value, are all driven from the port
--- a (uhdm2rtlil #2267).
+-- EXPECTED TO FAIL: check_3 is not proven on read_uhdm's netlist: the
+-- process variable v1, whose elements other than v1(4) are never written,
+-- does not take its initial value (uhdm2rtlil #2328; it aborted on #2267
+-- before).
 entity initial is
     port ( a : in integer range -100 to 100 := 0;
            s_o : out integer;

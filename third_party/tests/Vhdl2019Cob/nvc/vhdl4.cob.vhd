@@ -11,9 +11,10 @@
 -- incomplete `<>`, floating `range <> . <>`, access and file classes are
 -- not synthesizable and are dropped.  The values come from `in` ports,
 -- and each check_<n> port is TRUE for every input.
--- EXPECTED TO FAIL: check_4 is not proven on read_uhdm's netlist: the
--- entity with the array generic C is imported from its definition, where
--- C'length is not folded (uhdm2rtlil #2310).
+-- EXPECTED TO FAIL: check_4 is not proven on read_uhdm's netlist: C'length,
+-- of a generic whose array type is indexed by an enumeration (t3 => color),
+-- is not folded in Surelog's elaborated instance (Surelog #4749; uhdm2rtlil
+-- #2310).
 entity vhdl4_e is
   generic (
     type t1 is private;

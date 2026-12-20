@@ -5,9 +5,6 @@
 // every input.
 // Oracle: golden.vhd, top.sv written in VHDL, run under nvc (--std=2019)
 // with every check TRUE.
-// EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist: the
-// SV int array (3 x 32 bits) is resized to the VHDL integer_vector port
-// (3 x 64 bits) as one vector, not element by element (uhdm2rtlil #2312).
 module sv_top_vhdl_integer_vector
   (input  logic signed [7:0] a, b, c,
    output int sum,

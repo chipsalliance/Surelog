@@ -9,12 +9,6 @@
 -- The upstream drove two memory elements with constants after a delay;
 -- here they come from `in` ports, a third port selects an element to
 -- read, and check_<n> ports are TRUE for every input value.
--- EXPECTED TO FAIL: check_2 to check_4 are not proven on read_uhdm's
--- netlist: init, evaluated at compile time, declares a record local whose
--- fields its formals constrain (mc : mock_completer_t(prefix(1 to
--- prefix'length), memory(0 to memory_size - 1))), which read_uhdm's
--- evaluator refuses, so the fold is X (uhdm2rtlil #2315; sizing such
--- fields from the formals is a follow-up).
 entity issue852 is
     port ( d4, d7 : in bit_vector(31 downto 0) := (others => '0');
            sel : in natural range 0 to 7 := 0;
