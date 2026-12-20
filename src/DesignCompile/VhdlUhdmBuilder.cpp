@@ -15374,6 +15374,15 @@ class VhdlUhdmBuilder::Impl {
         if (psy && psy->aliasRange)
           ascending = (psy->aliasRange->direction()->KW_TO() != nullptr) !=
                       (attr == "reverse_range");
+        else
+          // x'range, x declared (p'length - 1 downto 0): the direction is
+          // the declared one, which rangesFromPrefix carries (reversed for
+          // 'reverse_range), not the default `to` (#4759).
+          ascending = rg->VhpiIsUpP();
+      } else if (rangeAttribute(ps->discrete_range(), sc, prefix, attr, at,
+                                dim)) {
+        // r.f'range, a(0)'range: likewise.
+        ascending = rg->VhpiIsUpP();
       }
     }
     VScope ls;

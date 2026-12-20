@@ -9401,6 +9401,48 @@ end package body;
   EXPECT_EQ(any_cast<const operation*>(inc->Rhs())->VpiOpType(), vpiSubOp);
 }
 
+// for i in r'range, r declared (p'length - 1 downto 0) from an
+// unconstrained formal p: the loop runs the way r is declared, downward,
+// and over r'reverse_range upward (#4759).
+TEST(VhdlUhdmBuilder, RangeLoopOverNonStaticDescendingRange) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  function cp(v : bit_vector) return bit_vector;
+end package;
+package body p is
+  function cp(v : bit_vector) return bit_vector is
+    variable r : bit_vector(v'length - 1 downto 0);
+  begin
+    for i in r'range loop
+      r(i) := v(i);
+    end loop;
+    for i in r'reverse_range loop
+      r(i) := v(i);
+    end loop;
+    return r;
+  end function;
+end package body;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const package* p = findNamed<package>(d.get()->AllPackages(), "p");
+  ASSERT_NE(p, nullptr);
+  const function* cp = findNamed<function>(p->Task_funcs(), "cp");
+  ASSERT_NE(cp, nullptr);
+  const VectorOfany* stmts = any_cast<const begin*>(cp->Stmt())->Stmts();
+  ASSERT_EQ(stmts->size(), 3u);
+  const int dirs[2][2] = {{vpiGeOp, vpiSubOp}, {vpiLeOp, vpiAddOp}};
+  for (int k = 0; k < 2; k++) {
+    const for_stmt* loop = any_cast<const for_stmt*>(stmts->at(k));
+    ASSERT_NE(loop, nullptr);
+    EXPECT_EQ(any_cast<const operation*>(loop->VpiCondition())->VpiOpType(),
+              dirs[k][0]);
+    const assignment* inc = any_cast<const assignment*>(loop->VpiForIncStmt());
+    ASSERT_NE(inc, nullptr);
+    EXPECT_EQ(any_cast<const operation*>(inc->Rhs())->VpiOpType(), dirs[k][1]);
+  }
+}
+
 // An alias that keeps the indices of its name -- no subtype of its own, or
 // the name's own range -- is that name: a selection of the alias is the
 // same selection of it.
