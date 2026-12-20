@@ -1335,6 +1335,12 @@ UHDM::typespec* CompileHelper::compileTypespec(
       Packed_dimension = InvalidNodeId;
   } else {
     Packed_dimension = fC->Sibling(type);
+    // `wire (pull1, supply0) [3:0] v`: the strength of a net declaration
+    // comes between the net type and its packed dimensions (#4727).
+    if (fC->Type(Packed_dimension) == VObjectType::paDrive_strength ||
+        fC->Type(Packed_dimension) == VObjectType::paCharge_strength) {
+      Packed_dimension = fC->Sibling(Packed_dimension);
+    }
     if (fC->Type(Packed_dimension) == VObjectType::paData_type_or_implicit) {
       Packed_dimension = fC->Child(Packed_dimension);
     }

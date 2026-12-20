@@ -1,4 +1,4 @@
-[INF:CM0023] Creating log file "/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/surelog.log".
+[INF:CM0023] Creating log file "/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/surelog.log".
 [WRN:PA0205] ${SURELOG_DIR}/tests/NetDeclStrength/dut.sv:6:1: No timescale set for "top".
 [INF:CP0300] Compilation...
 [INF:CP0303] ${SURELOG_DIR}/tests/NetDeclStrength/dut.sv:6:1: Compile module "work@top".
@@ -13,11 +13,12 @@
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
+bit_select                                             2
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              12
-cont_assign                                           14
+constant                                              24
+cont_assign                                           17
 design                                                 1
 enum_const                                             5
 enum_typespec                                          1
@@ -26,25 +27,26 @@ function                                              10
 int_typespec                                           9
 int_var                                                4
 io_decl                                               11
-logic_net                                             30
-logic_typespec                                        37
+logic_net                                             34
+logic_typespec                                        42
 logic_var                                              1
 module_inst                                            2
-operation                                             18
+operation                                             22
 package                                                2
-port                                                  16
-range                                                  3
-ref_obj                                               57
-ref_typespec                                          51
+port                                                  18
+range                                                  7
+ref_obj                                               64
+ref_typespec                                          56
 task                                                   8
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
+bit_select                                             3
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              12
-cont_assign                                           15
+constant                                              24
+cont_assign                                           19
 design                                                 1
 enum_const                                            10
 enum_typespec                                          2
@@ -53,21 +55,21 @@ function                                              19
 int_typespec                                           9
 int_var                                                4
 io_decl                                               17
-logic_net                                             28
-logic_typespec                                        35
+logic_net                                             32
+logic_typespec                                        40
 logic_var                                              1
 module_inst                                            2
-operation                                             18
+operation                                             24
 package                                                2
-port                                                  16
-range                                                  3
-ref_obj                                               59
-ref_typespec                                          52
+port                                                  18
+range                                                  7
+ref_obj                                               68
+ref_typespec                                          57
 task                                                   8
 === UHDM Object Stats End ===
-[INF:UH0708] Writing UHDM DB: /home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/surelog.uhdm ...
-[INF:UH0709] Writing UHDM Html Coverage: /home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/checker/surelog.chk.html ...
-[INF:UH0710] Loading UHDM DB: /home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/surelog.uhdm ...
+[INF:UH0708] Writing UHDM DB: /home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: /home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: /home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/surelog.uhdm ...
 [INF:UH0711] Decompiling UHDM...
 ====== UHDM =======
 design: (work@top)
@@ -119,14 +121,14 @@ design: (work@top)
     |vpiName:system
     |vpiFullName:builtin::system
 |uhdmallClasses:
-\_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
+\_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiParent:
   \_design: (work@top)
   |vpiName:work@mailbox
   |vpiMethod:
   \_function: (work@mailbox::new), line:3:5, endln:4:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:new
     |vpiFullName:work@mailbox::new
     |vpiMethod:1
@@ -164,7 +166,7 @@ design: (work@top)
   |vpiMethod:
   \_function: (work@mailbox::num), line:6:5, endln:7:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:num
     |vpiFullName:work@mailbox::num
     |vpiMethod:1
@@ -185,7 +187,7 @@ design: (work@top)
   |vpiMethod:
   \_task: (work@mailbox::put), line:9:5, endln:10:12
     |vpiParent:
-    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:put
     |vpiFullName:work@mailbox::put
     |vpiMethod:1
@@ -199,7 +201,7 @@ design: (work@top)
   |vpiMethod:
   \_function: (work@mailbox::try_put), line:12:5, endln:13:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:try_put
     |vpiFullName:work@mailbox::try_put
     |vpiMethod:1
@@ -218,7 +220,7 @@ design: (work@top)
   |vpiMethod:
   \_task: (work@mailbox::get), line:15:5, endln:16:12
     |vpiParent:
-    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:get
     |vpiFullName:work@mailbox::get
     |vpiMethod:1
@@ -232,7 +234,7 @@ design: (work@top)
   |vpiMethod:
   \_function: (work@mailbox::try_get), line:18:5, endln:19:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:try_get
     |vpiFullName:work@mailbox::try_get
     |vpiMethod:1
@@ -259,7 +261,7 @@ design: (work@top)
   |vpiMethod:
   \_task: (work@mailbox::peek), line:21:5, endln:22:12
     |vpiParent:
-    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:peek
     |vpiFullName:work@mailbox::peek
     |vpiMethod:1
@@ -273,7 +275,7 @@ design: (work@top)
   |vpiMethod:
   \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:try_peek
     |vpiFullName:work@mailbox::try_peek
     |vpiMethod:1
@@ -298,14 +300,14 @@ design: (work@top)
       |vpiDirection:6
       |vpiName:message
 |uhdmallClasses:
-\_class_defn: (work@process), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:30:3, endln:52:11
+\_class_defn: (work@process), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:30:3, endln:52:11
   |vpiParent:
   \_design: (work@top)
   |vpiName:work@process
   |vpiTypedef:
   \_enum_typespec: (state), line:32:5, endln:32:74
     |vpiParent:
-    \_class_defn: (work@process), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:state
     |vpiEnumConst:
     \_enum_const: (FINISHED), line:32:20, endln:32:28
@@ -350,7 +352,7 @@ design: (work@top)
   |vpiMethod:
   \_function: (work@process::self), line:34:5, endln:34:11
     |vpiParent:
-    \_class_defn: (work@process), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:self
     |vpiFullName:work@process::self
     |vpiMethod:1
@@ -370,7 +372,7 @@ design: (work@top)
   |vpiMethod:
   \_function: (work@process::status), line:37:5, endln:38:16
     |vpiParent:
-    \_class_defn: (work@process), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:status
     |vpiFullName:work@process::status
     |vpiMethod:1
@@ -390,7 +392,7 @@ design: (work@top)
   |vpiMethod:
   \_task: (work@process::kill), line:40:5, endln:41:12
     |vpiParent:
-    \_class_defn: (work@process), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:kill
     |vpiFullName:work@process::kill
     |vpiMethod:1
@@ -398,7 +400,7 @@ design: (work@top)
   |vpiMethod:
   \_task: (work@process::await), line:43:5, endln:44:12
     |vpiParent:
-    \_class_defn: (work@process), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:await
     |vpiFullName:work@process::await
     |vpiMethod:1
@@ -406,7 +408,7 @@ design: (work@top)
   |vpiMethod:
   \_task: (work@process::suspend), line:46:5, endln:47:12
     |vpiParent:
-    \_class_defn: (work@process), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:suspend
     |vpiFullName:work@process::suspend
     |vpiMethod:1
@@ -414,20 +416,20 @@ design: (work@top)
   |vpiMethod:
   \_task: (work@process::resume), line:49:5, endln:50:12
     |vpiParent:
-    \_class_defn: (work@process), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:resume
     |vpiFullName:work@process::resume
     |vpiMethod:1
     |vpiVisibility:1
 |uhdmallClasses:
-\_class_defn: (work@semaphore), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:55:3, endln:69:11
+\_class_defn: (work@semaphore), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:55:3, endln:69:11
   |vpiParent:
   \_design: (work@top)
   |vpiName:work@semaphore
   |vpiMethod:
   \_function: (work@semaphore::new), line:57:5, endln:58:16
     |vpiParent:
-    \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:55:3, endln:69:11
+    \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:55:3, endln:69:11
     |vpiName:new
     |vpiFullName:work@semaphore::new
     |vpiMethod:1
@@ -465,7 +467,7 @@ design: (work@top)
   |vpiMethod:
   \_function: (work@semaphore::put), line:60:5, endln:61:16
     |vpiParent:
-    \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:55:3, endln:69:11
+    \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:55:3, endln:69:11
     |vpiName:put
     |vpiFullName:work@semaphore::put
     |vpiMethod:1
@@ -492,7 +494,7 @@ design: (work@top)
   |vpiMethod:
   \_task: (work@semaphore::get), line:63:5, endln:64:12
     |vpiParent:
-    \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:55:3, endln:69:11
+    \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:55:3, endln:69:11
     |vpiName:get
     |vpiFullName:work@semaphore::get
     |vpiMethod:1
@@ -519,7 +521,7 @@ design: (work@top)
   |vpiMethod:
   \_function: (work@semaphore::try_get), line:66:5, endln:67:16
     |vpiParent:
-    \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:55:3, endln:69:11
+    \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:55:3, endln:69:11
     |vpiName:try_get
     |vpiFullName:work@semaphore::try_get
     |vpiMethod:1
@@ -557,7 +559,7 @@ design: (work@top)
         |vpiActual:
         \_int_typespec: , line:66:26, endln:66:29
 |uhdmallModules:
-\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
   |vpiParent:
   \_design: (work@top)
   |vpiFullName:work@top
@@ -565,147 +567,168 @@ design: (work@top)
   |vpiNet:
   \_logic_net: (work@top.x), line:6:23, endln:6:24
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiName:x
     |vpiFullName:work@top.x
     |vpiNetType:1
   |vpiNet:
   \_logic_net: (work@top.y), line:6:37, endln:6:38
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiName:y
     |vpiFullName:work@top.y
     |vpiNetType:1
   |vpiNet:
   \_logic_net: (work@top.a), line:6:57, endln:6:58
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiName:a
     |vpiFullName:work@top.a
     |vpiNetType:1
   |vpiNet:
   \_logic_net: (work@top.z), line:7:24, endln:7:25
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiName:z
     |vpiFullName:work@top.z
     |vpiNetType:1
   |vpiNet:
   \_logic_net: (work@top.check_1), line:7:39, endln:7:46
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiName:check_1
     |vpiFullName:work@top.check_1
     |vpiNetType:1
   |vpiNet:
   \_logic_net: (work@top.check_2), line:7:60, endln:7:67
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiName:check_2
     |vpiFullName:work@top.check_2
     |vpiNetType:1
   |vpiNet:
   \_logic_net: (work@top.check_3), line:8:24, endln:8:31
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiName:check_3
     |vpiFullName:work@top.check_3
     |vpiNetType:1
   |vpiNet:
   \_logic_net: (work@top.check_4), line:8:45, endln:8:52
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiName:check_4
     |vpiFullName:work@top.check_4
     |vpiNetType:1
   |vpiNet:
-  \_logic_net: (work@top.w), line:10:25, endln:10:26
+  \_logic_net: (work@top.check_5), line:9:24, endln:9:31
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
+    |vpiName:check_5
+    |vpiFullName:work@top.check_5
+    |vpiNetType:1
+  |vpiNet:
+  \_logic_net: (work@top.w), line:11:25, endln:11:26
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiTypespec:
     \_ref_typespec: (work@top.w)
       |vpiParent:
-      \_logic_net: (work@top.w), line:10:25, endln:10:26
+      \_logic_net: (work@top.w), line:11:25, endln:11:26
       |vpiFullName:work@top.w
       |vpiActual:
-      \_logic_typespec: , line:10:3, endln:10:7
+      \_logic_typespec: , line:11:3, endln:11:7
     |vpiName:w
     |vpiFullName:work@top.w
     |vpiNetType:1
   |vpiNet:
-  \_logic_net: (work@top.v), line:13:31, endln:13:32
+  \_logic_net: (work@top.v), line:14:31, endln:14:32
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiTypespec:
     \_ref_typespec: (work@top.v)
       |vpiParent:
-      \_logic_net: (work@top.v), line:13:31, endln:13:32
+      \_logic_net: (work@top.v), line:14:31, endln:14:32
       |vpiFullName:work@top.v
       |vpiActual:
-      \_logic_typespec: , line:13:3, endln:13:30
+      \_logic_typespec: , line:14:3, endln:14:30
     |vpiName:v
     |vpiFullName:work@top.v
     |vpiNetType:1
   |vpiNet:
-  \_logic_net: (work@top.d), line:15:26, endln:15:27
+  \_logic_net: (work@top.d), line:16:26, endln:16:27
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiTypespec:
     \_ref_typespec: (work@top.d)
       |vpiParent:
-      \_logic_net: (work@top.d), line:15:26, endln:15:27
+      \_logic_net: (work@top.d), line:16:26, endln:16:27
       |vpiFullName:work@top.d
       |vpiActual:
-      \_logic_typespec: , line:15:3, endln:15:7
+      \_logic_typespec: , line:16:3, endln:16:7
     |vpiName:d
     |vpiFullName:work@top.d
     |vpiNetType:1
   |vpiNet:
-  \_logic_net: (work@top.p), line:17:27, endln:17:28
+  \_logic_net: (work@top.p), line:18:27, endln:18:28
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiTypespec:
     \_ref_typespec: (work@top.p)
       |vpiParent:
-      \_logic_net: (work@top.p), line:17:27, endln:17:28
+      \_logic_net: (work@top.p), line:18:27, endln:18:28
       |vpiFullName:work@top.p
       |vpiActual:
-      \_logic_typespec: , line:17:3, endln:17:7
+      \_logic_typespec: , line:18:3, endln:18:7
     |vpiName:p
     |vpiFullName:work@top.p
     |vpiNetType:1
   |vpiNet:
-  \_logic_net: (work@top.q), line:17:38, endln:17:39
+  \_logic_net: (work@top.q), line:18:38, endln:18:39
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiTypespec:
     \_ref_typespec: (work@top.q)
       |vpiParent:
-      \_logic_net: (work@top.q), line:17:38, endln:17:39
+      \_logic_net: (work@top.q), line:18:38, endln:18:39
       |vpiFullName:work@top.q
       |vpiActual:
-      \_logic_typespec: , line:17:3, endln:17:7
+      \_logic_typespec: , line:18:3, endln:18:7
     |vpiName:q
     |vpiFullName:work@top.q
     |vpiNetType:1
   |vpiNet:
-  \_logic_net: (work@top.t), line:19:19, endln:19:20
+  \_logic_net: (work@top.sg), line:20:40, endln:20:42
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.sg)
+      |vpiParent:
+      \_logic_net: (work@top.sg), line:20:40, endln:20:42
+      |vpiFullName:work@top.sg
+      |vpiActual:
+      \_logic_typespec: , line:20:3, endln:20:33
+    |vpiName:sg
+    |vpiFullName:work@top.sg
+    |vpiNetType:1
+  |vpiNet:
+  \_logic_net: (work@top.t), line:22:19, endln:22:20
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiTypespec:
     \_ref_typespec: (work@top.t)
       |vpiParent:
-      \_logic_net: (work@top.t), line:19:19, endln:19:20
+      \_logic_net: (work@top.t), line:22:19, endln:22:20
       |vpiFullName:work@top.t
       |vpiActual:
-      \_logic_typespec: , line:19:3, endln:19:9
+      \_logic_typespec: , line:22:3, endln:22:9
     |vpiName:t
     |vpiFullName:work@top.t
     |vpiNetType:7
   |vpiPort:
   \_port: (x), line:6:23, endln:6:24
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiName:x
     |vpiDirection:1
     |vpiLowConn:
@@ -726,7 +749,7 @@ design: (work@top)
   |vpiPort:
   \_port: (y), line:6:37, endln:6:38
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiName:y
     |vpiDirection:1
     |vpiLowConn:
@@ -747,7 +770,7 @@ design: (work@top)
   |vpiPort:
   \_port: (a), line:6:57, endln:6:58
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiName:a
     |vpiDirection:1
     |vpiLowConn:
@@ -768,7 +791,7 @@ design: (work@top)
   |vpiPort:
   \_port: (z), line:7:24, endln:7:25
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiName:z
     |vpiDirection:2
     |vpiLowConn:
@@ -789,7 +812,7 @@ design: (work@top)
   |vpiPort:
   \_port: (check_1), line:7:39, endln:7:46
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiName:check_1
     |vpiDirection:2
     |vpiLowConn:
@@ -810,7 +833,7 @@ design: (work@top)
   |vpiPort:
   \_port: (check_2), line:7:60, endln:7:67
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiName:check_2
     |vpiDirection:2
     |vpiLowConn:
@@ -831,7 +854,7 @@ design: (work@top)
   |vpiPort:
   \_port: (check_3), line:8:24, endln:8:31
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiName:check_3
     |vpiDirection:2
     |vpiLowConn:
@@ -852,7 +875,7 @@ design: (work@top)
   |vpiPort:
   \_port: (check_4), line:8:45, endln:8:52
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiName:check_4
     |vpiDirection:2
     |vpiLowConn:
@@ -870,212 +893,285 @@ design: (work@top)
       |vpiFullName:work@top.check_4
       |vpiActual:
       \_logic_typespec: , line:8:40, endln:8:44
-  |vpiContAssign:
-  \_cont_assign: , line:11:10, endln:11:15
+  |vpiPort:
+  \_port: (check_5), line:9:24, endln:9:31
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
-    |vpiRhs:
-    \_ref_obj: (work@top.w), line:11:14, endln:11:15
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
+    |vpiName:check_5
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.check_5.check_5), line:9:24, endln:9:31
       |vpiParent:
-      \_cont_assign: , line:11:10, endln:11:15
+      \_port: (check_5), line:9:24, endln:9:31
+      |vpiName:check_5
+      |vpiFullName:work@top.check_5.check_5
+      |vpiActual:
+      \_logic_net: (work@top.check_5), line:9:24, endln:9:31
+    |vpiTypedef:
+    \_ref_typespec: (work@top.check_5)
+      |vpiParent:
+      \_port: (check_5), line:9:24, endln:9:31
+      |vpiFullName:work@top.check_5
+      |vpiActual:
+      \_logic_typespec: , line:9:19, endln:9:23
+  |vpiContAssign:
+  \_cont_assign: , line:12:10, endln:12:15
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
+    |vpiRhs:
+    \_ref_obj: (work@top.w), line:12:14, endln:12:15
+      |vpiParent:
+      \_cont_assign: , line:12:10, endln:12:15
       |vpiName:w
       |vpiFullName:work@top.w
       |vpiActual:
-      \_logic_net: (work@top.w), line:10:25, endln:10:26
+      \_logic_net: (work@top.w), line:11:25, endln:11:26
     |vpiLhs:
-    \_ref_obj: (work@top.z), line:11:10, endln:11:11
+    \_ref_obj: (work@top.z), line:12:10, endln:12:11
       |vpiParent:
-      \_cont_assign: , line:11:10, endln:11:15
+      \_cont_assign: , line:12:10, endln:12:15
       |vpiName:z
       |vpiFullName:work@top.z
       |vpiActual:
       \_logic_net: (work@top.z), line:7:24, endln:7:25
   |vpiContAssign:
-  \_cont_assign: , line:20:10, endln:20:28
+  \_cont_assign: , line:23:10, endln:23:28
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiRhs:
-    \_operation: , line:20:21, endln:20:27
+    \_operation: , line:23:21, endln:23:27
       |vpiParent:
-      \_cont_assign: , line:20:10, endln:20:28
+      \_cont_assign: , line:23:10, endln:23:28
       |vpiOpType:14
       |vpiOperand:
-      \_ref_obj: (work@top.w), line:20:21, endln:20:22
+      \_ref_obj: (work@top.w), line:23:21, endln:23:22
         |vpiParent:
-        \_operation: , line:20:21, endln:20:27
+        \_operation: , line:23:21, endln:23:27
         |vpiName:w
         |vpiFullName:work@top.w
         |vpiActual:
-        \_logic_net: (work@top.w), line:10:25, endln:10:26
+        \_logic_net: (work@top.w), line:11:25, endln:11:26
       |vpiOperand:
-      \_ref_obj: (work@top.x), line:20:26, endln:20:27
+      \_ref_obj: (work@top.x), line:23:26, endln:23:27
         |vpiParent:
-        \_operation: , line:20:21, endln:20:27
+        \_operation: , line:23:21, endln:23:27
         |vpiName:x
         |vpiFullName:work@top.x
         |vpiActual:
         \_logic_net: (work@top.x), line:6:23, endln:6:24
     |vpiLhs:
-    \_ref_obj: (work@top.check_1), line:20:10, endln:20:17
+    \_ref_obj: (work@top.check_1), line:23:10, endln:23:17
       |vpiParent:
-      \_cont_assign: , line:20:10, endln:20:28
+      \_cont_assign: , line:23:10, endln:23:28
       |vpiName:check_1
       |vpiFullName:work@top.check_1
       |vpiActual:
       \_logic_net: (work@top.check_1), line:7:39, endln:7:46
   |vpiContAssign:
-  \_cont_assign: , line:21:10, endln:21:28
+  \_cont_assign: , line:24:10, endln:24:28
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiRhs:
-    \_operation: , line:21:21, endln:21:27
+    \_operation: , line:24:21, endln:24:27
       |vpiParent:
-      \_cont_assign: , line:21:10, endln:21:28
+      \_cont_assign: , line:24:10, endln:24:28
       |vpiOpType:14
       |vpiOperand:
-      \_ref_obj: (work@top.v), line:21:21, endln:21:22
+      \_ref_obj: (work@top.v), line:24:21, endln:24:22
         |vpiParent:
-        \_operation: , line:21:21, endln:21:27
+        \_operation: , line:24:21, endln:24:27
         |vpiName:v
         |vpiFullName:work@top.v
         |vpiActual:
-        \_logic_net: (work@top.v), line:13:31, endln:13:32
+        \_logic_net: (work@top.v), line:14:31, endln:14:32
       |vpiOperand:
-      \_ref_obj: (work@top.a), line:21:26, endln:21:27
+      \_ref_obj: (work@top.a), line:24:26, endln:24:27
         |vpiParent:
-        \_operation: , line:21:21, endln:21:27
+        \_operation: , line:24:21, endln:24:27
         |vpiName:a
         |vpiFullName:work@top.a
         |vpiActual:
         \_logic_net: (work@top.a), line:6:57, endln:6:58
     |vpiLhs:
-    \_ref_obj: (work@top.check_2), line:21:10, endln:21:17
+    \_ref_obj: (work@top.check_2), line:24:10, endln:24:17
       |vpiParent:
-      \_cont_assign: , line:21:10, endln:21:28
+      \_cont_assign: , line:24:10, endln:24:28
       |vpiName:check_2
       |vpiFullName:work@top.check_2
       |vpiActual:
       \_logic_net: (work@top.check_2), line:7:60, endln:7:67
   |vpiContAssign:
-  \_cont_assign: , line:22:10, endln:22:28
+  \_cont_assign: , line:25:10, endln:25:28
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiRhs:
-    \_operation: , line:22:21, endln:22:27
+    \_operation: , line:25:21, endln:25:27
       |vpiParent:
-      \_cont_assign: , line:22:10, endln:22:28
+      \_cont_assign: , line:25:10, endln:25:28
       |vpiOpType:14
       |vpiOperand:
-      \_ref_obj: (work@top.d), line:22:21, endln:22:22
+      \_ref_obj: (work@top.d), line:25:21, endln:25:22
         |vpiParent:
-        \_operation: , line:22:21, endln:22:27
+        \_operation: , line:25:21, endln:25:27
         |vpiName:d
         |vpiFullName:work@top.d
         |vpiActual:
-        \_logic_net: (work@top.d), line:15:26, endln:15:27
+        \_logic_net: (work@top.d), line:16:26, endln:16:27
       |vpiOperand:
-      \_ref_obj: (work@top.y), line:22:26, endln:22:27
+      \_ref_obj: (work@top.y), line:25:26, endln:25:27
         |vpiParent:
-        \_operation: , line:22:21, endln:22:27
+        \_operation: , line:25:21, endln:25:27
         |vpiName:y
         |vpiFullName:work@top.y
         |vpiActual:
         \_logic_net: (work@top.y), line:6:37, endln:6:38
     |vpiLhs:
-    \_ref_obj: (work@top.check_3), line:22:10, endln:22:17
+    \_ref_obj: (work@top.check_3), line:25:10, endln:25:17
       |vpiParent:
-      \_cont_assign: , line:22:10, endln:22:28
+      \_cont_assign: , line:25:10, endln:25:28
       |vpiName:check_3
       |vpiFullName:work@top.check_3
       |vpiActual:
       \_logic_net: (work@top.check_3), line:8:24, endln:8:31
   |vpiContAssign:
-  \_cont_assign: , line:23:10, endln:23:52
+  \_cont_assign: , line:26:10, endln:26:52
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiRhs:
-    \_operation: , line:23:20, endln:23:52
+    \_operation: , line:26:20, endln:26:52
       |vpiParent:
-      \_cont_assign: , line:23:10, endln:23:52
+      \_cont_assign: , line:26:10, endln:26:52
       |vpiOpType:26
       |vpiOperand:
-      \_operation: , line:23:21, endln:23:33
+      \_operation: , line:26:21, endln:26:33
         |vpiParent:
-        \_operation: , line:23:20, endln:23:52
+        \_operation: , line:26:20, endln:26:52
         |vpiOpType:14
         |vpiOperand:
-        \_ref_obj: (work@top.p), line:23:21, endln:23:22
+        \_ref_obj: (work@top.p), line:26:21, endln:26:22
           |vpiParent:
-          \_operation: , line:23:21, endln:23:33
+          \_operation: , line:26:21, endln:26:33
           |vpiName:p
           |vpiFullName:work@top.p
           |vpiActual:
-          \_logic_net: (work@top.p), line:17:27, endln:17:28
+          \_logic_net: (work@top.p), line:18:27, endln:18:28
         |vpiOperand:
-        \_operation: , line:23:27, endln:23:32
+        \_operation: , line:26:27, endln:26:32
           |vpiParent:
-          \_operation: , line:23:21, endln:23:33
+          \_operation: , line:26:21, endln:26:33
           |vpiOpType:28
           |vpiOperand:
-          \_ref_obj: (work@top.x), line:23:27, endln:23:28
+          \_ref_obj: (work@top.x), line:26:27, endln:26:28
             |vpiParent:
-            \_operation: , line:23:27, endln:23:32
+            \_operation: , line:26:27, endln:26:32
             |vpiName:x
             |vpiFullName:work@top.x
             |vpiActual:
             \_logic_net: (work@top.x), line:6:23, endln:6:24
           |vpiOperand:
-          \_ref_obj: (work@top.y), line:23:31, endln:23:32
+          \_ref_obj: (work@top.y), line:26:31, endln:26:32
             |vpiParent:
-            \_operation: , line:23:27, endln:23:32
+            \_operation: , line:26:27, endln:26:32
             |vpiName:y
             |vpiFullName:work@top.y
             |vpiActual:
             \_logic_net: (work@top.y), line:6:37, endln:6:38
       |vpiOperand:
-      \_operation: , line:23:39, endln:23:51
+      \_operation: , line:26:39, endln:26:51
         |vpiParent:
-        \_operation: , line:23:20, endln:23:52
+        \_operation: , line:26:20, endln:26:52
         |vpiOpType:14
         |vpiOperand:
-        \_ref_obj: (work@top.q), line:23:39, endln:23:40
+        \_ref_obj: (work@top.q), line:26:39, endln:26:40
           |vpiParent:
-          \_operation: , line:23:39, endln:23:51
+          \_operation: , line:26:39, endln:26:51
           |vpiName:q
           |vpiFullName:work@top.q
           |vpiActual:
-          \_logic_net: (work@top.q), line:17:38, endln:17:39
+          \_logic_net: (work@top.q), line:18:38, endln:18:39
         |vpiOperand:
-        \_operation: , line:23:45, endln:23:50
+        \_operation: , line:26:45, endln:26:50
           |vpiParent:
-          \_operation: , line:23:39, endln:23:51
+          \_operation: , line:26:39, endln:26:51
           |vpiOpType:29
           |vpiOperand:
-          \_ref_obj: (work@top.x), line:23:45, endln:23:46
+          \_ref_obj: (work@top.x), line:26:45, endln:26:46
             |vpiParent:
-            \_operation: , line:23:45, endln:23:50
+            \_operation: , line:26:45, endln:26:50
             |vpiName:x
             |vpiFullName:work@top.x
             |vpiActual:
             \_logic_net: (work@top.x), line:6:23, endln:6:24
           |vpiOperand:
-          \_ref_obj: (work@top.y), line:23:49, endln:23:50
+          \_ref_obj: (work@top.y), line:26:49, endln:26:50
             |vpiParent:
-            \_operation: , line:23:45, endln:23:50
+            \_operation: , line:26:45, endln:26:50
             |vpiName:y
             |vpiFullName:work@top.y
             |vpiActual:
             \_logic_net: (work@top.y), line:6:37, endln:6:38
     |vpiLhs:
-    \_ref_obj: (work@top.check_4), line:23:10, endln:23:17
+    \_ref_obj: (work@top.check_4), line:26:10, endln:26:17
       |vpiParent:
-      \_cont_assign: , line:23:10, endln:23:52
+      \_cont_assign: , line:26:10, endln:26:52
       |vpiName:check_4
       |vpiFullName:work@top.check_4
       |vpiActual:
       \_logic_net: (work@top.check_4), line:8:45, endln:8:52
+  |vpiContAssign:
+  \_cont_assign: , line:27:10, endln:27:36
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
+    |vpiRhs:
+    \_operation: , line:27:20, endln:27:36
+      |vpiParent:
+      \_cont_assign: , line:27:10, endln:27:36
+      |vpiOpType:14
+      |vpiOperand:
+      \_operation: , line:27:21, endln:27:27
+        |vpiParent:
+        \_operation: , line:27:20, endln:27:36
+        |vpiOpType:20
+        |vpiOperand:
+        \_ref_obj: (work@top.sg), line:27:21, endln:27:23
+          |vpiParent:
+          \_operation: , line:27:21, endln:27:27
+          |vpiName:sg
+          |vpiFullName:work@top.sg
+          |vpiActual:
+          \_logic_net: (work@top.sg), line:20:40, endln:20:42
+        |vpiOperand:
+        \_constant: , line:27:26, endln:27:27
+          |vpiParent:
+          \_operation: , line:27:21, endln:27:27
+          |vpiDecompile:0
+          |vpiSize:64
+          |UINT:0
+          |vpiConstType:9
+      |vpiOperand:
+      \_bit_select: (work@top.a), line:27:34, endln:27:35
+        |vpiParent:
+        \_operation: , line:27:20, endln:27:36
+        |vpiName:a
+        |vpiFullName:work@top.a
+        |vpiIndex:
+        \_constant: , line:27:34, endln:27:35
+          |vpiParent:
+          \_bit_select: (work@top.a), line:27:34, endln:27:35
+          |vpiDecompile:3
+          |vpiSize:64
+          |UINT:3
+          |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@top.check_5), line:27:10, endln:27:17
+      |vpiParent:
+      \_cont_assign: , line:27:10, endln:27:36
+      |vpiName:check_5
+      |vpiFullName:work@top.check_5
+      |vpiActual:
+      \_logic_net: (work@top.check_5), line:9:24, endln:9:31
 |uhdmtopModules:
-\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
   |vpiParent:
   \_design: (work@top)
   |vpiName:work@top
@@ -1084,7 +1180,7 @@ design: (work@top)
   |vpiNet:
   \_logic_net: (work@top.x), line:6:23, endln:6:24
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiTypespec:
     \_ref_typespec: (work@top.x)
       |vpiParent:
@@ -1098,7 +1194,7 @@ design: (work@top)
   |vpiNet:
   \_logic_net: (work@top.y), line:6:37, endln:6:38
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiTypespec:
     \_ref_typespec: (work@top.y)
       |vpiParent:
@@ -1112,7 +1208,7 @@ design: (work@top)
   |vpiNet:
   \_logic_net: (work@top.a), line:6:57, endln:6:58
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiTypespec:
     \_ref_typespec: (work@top.a)
       |vpiParent:
@@ -1126,7 +1222,7 @@ design: (work@top)
   |vpiNet:
   \_logic_net: (work@top.z), line:7:24, endln:7:25
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiTypespec:
     \_ref_typespec: (work@top.z)
       |vpiParent:
@@ -1140,7 +1236,7 @@ design: (work@top)
   |vpiNet:
   \_logic_net: (work@top.check_1), line:7:39, endln:7:46
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiTypespec:
     \_ref_typespec: (work@top.check_1)
       |vpiParent:
@@ -1154,7 +1250,7 @@ design: (work@top)
   |vpiNet:
   \_logic_net: (work@top.check_2), line:7:60, endln:7:67
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiTypespec:
     \_ref_typespec: (work@top.check_2)
       |vpiParent:
@@ -1168,7 +1264,7 @@ design: (work@top)
   |vpiNet:
   \_logic_net: (work@top.check_3), line:8:24, endln:8:31
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiTypespec:
     \_ref_typespec: (work@top.check_3)
       |vpiParent:
@@ -1182,7 +1278,7 @@ design: (work@top)
   |vpiNet:
   \_logic_net: (work@top.check_4), line:8:45, endln:8:52
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiTypespec:
     \_ref_typespec: (work@top.check_4)
       |vpiParent:
@@ -1194,86 +1290,115 @@ design: (work@top)
     |vpiFullName:work@top.check_4
     |vpiNetType:1
   |vpiNet:
-  \_logic_net: (work@top.w), line:10:25, endln:10:26
+  \_logic_net: (work@top.check_5), line:9:24, endln:9:31
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.check_5)
+      |vpiParent:
+      \_logic_net: (work@top.check_5), line:9:24, endln:9:31
+      |vpiFullName:work@top.check_5
+      |vpiActual:
+      \_logic_typespec: , line:9:19, endln:9:23
+    |vpiName:check_5
+    |vpiFullName:work@top.check_5
+    |vpiNetType:1
+  |vpiNet:
+  \_logic_net: (work@top.w), line:11:25, endln:11:26
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiTypespec:
     \_ref_typespec: (work@top.w)
       |vpiParent:
-      \_logic_net: (work@top.w), line:10:25, endln:10:26
+      \_logic_net: (work@top.w), line:11:25, endln:11:26
       |vpiFullName:work@top.w
       |vpiActual:
-      \_logic_typespec: , line:10:3, endln:10:7
+      \_logic_typespec: , line:11:3, endln:11:7
     |vpiName:w
     |vpiFullName:work@top.w
     |vpiNetType:1
   |vpiNet:
-  \_logic_net: (work@top.v), line:13:31, endln:13:32
+  \_logic_net: (work@top.v), line:14:31, endln:14:32
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiTypespec:
     \_ref_typespec: (work@top.v)
       |vpiParent:
-      \_logic_net: (work@top.v), line:13:31, endln:13:32
+      \_logic_net: (work@top.v), line:14:31, endln:14:32
       |vpiFullName:work@top.v
       |vpiActual:
-      \_logic_typespec: , line:13:3, endln:13:7
+      \_logic_typespec: , line:14:3, endln:14:30
     |vpiName:v
     |vpiFullName:work@top.v
     |vpiNetType:1
   |vpiNet:
-  \_logic_net: (work@top.d), line:15:26, endln:15:27
+  \_logic_net: (work@top.d), line:16:26, endln:16:27
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiTypespec:
     \_ref_typespec: (work@top.d)
       |vpiParent:
-      \_logic_net: (work@top.d), line:15:26, endln:15:27
+      \_logic_net: (work@top.d), line:16:26, endln:16:27
       |vpiFullName:work@top.d
       |vpiActual:
-      \_logic_typespec: , line:15:3, endln:15:7
+      \_logic_typespec: , line:16:3, endln:16:7
     |vpiName:d
     |vpiFullName:work@top.d
     |vpiNetType:1
   |vpiNet:
-  \_logic_net: (work@top.p), line:17:27, endln:17:28
+  \_logic_net: (work@top.p), line:18:27, endln:18:28
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiTypespec:
     \_ref_typespec: (work@top.p)
       |vpiParent:
-      \_logic_net: (work@top.p), line:17:27, endln:17:28
+      \_logic_net: (work@top.p), line:18:27, endln:18:28
       |vpiFullName:work@top.p
       |vpiActual:
-      \_logic_typespec: , line:17:3, endln:17:7
+      \_logic_typespec: , line:18:3, endln:18:7
     |vpiName:p
     |vpiFullName:work@top.p
     |vpiNetType:1
   |vpiNet:
-  \_logic_net: (work@top.q), line:17:38, endln:17:39
+  \_logic_net: (work@top.q), line:18:38, endln:18:39
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiTypespec:
     \_ref_typespec: (work@top.q)
       |vpiParent:
-      \_logic_net: (work@top.q), line:17:38, endln:17:39
+      \_logic_net: (work@top.q), line:18:38, endln:18:39
       |vpiFullName:work@top.q
       |vpiActual:
-      \_logic_typespec: , line:17:3, endln:17:7
+      \_logic_typespec: , line:18:3, endln:18:7
     |vpiName:q
     |vpiFullName:work@top.q
     |vpiNetType:1
   |vpiNet:
-  \_logic_net: (work@top.t), line:19:19, endln:19:20
+  \_logic_net: (work@top.sg), line:20:40, endln:20:42
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.sg)
+      |vpiParent:
+      \_logic_net: (work@top.sg), line:20:40, endln:20:42
+      |vpiFullName:work@top.sg
+      |vpiActual:
+      \_logic_typespec: , line:20:3, endln:20:39
+    |vpiName:sg
+    |vpiFullName:work@top.sg
+    |vpiNetType:1
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.t), line:22:19, endln:22:20
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiTypespec:
     \_ref_typespec: (work@top.t)
       |vpiParent:
-      \_logic_net: (work@top.t), line:19:19, endln:19:20
+      \_logic_net: (work@top.t), line:22:19, endln:22:20
       |vpiFullName:work@top.t
       |vpiActual:
-      \_logic_typespec: , line:19:3, endln:19:9
+      \_logic_typespec: , line:22:3, endln:22:9
     |vpiName:t
     |vpiFullName:work@top.t
     |vpiNetType:7
@@ -1282,7 +1407,7 @@ design: (work@top)
   |vpiPort:
   \_port: (x), line:6:23, endln:6:24
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiName:x
     |vpiDirection:1
     |vpiLowConn:
@@ -1301,11 +1426,11 @@ design: (work@top)
       |vpiActual:
       \_logic_typespec: , line:6:18, endln:6:22
     |vpiInstance:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
   |vpiPort:
   \_port: (y), line:6:37, endln:6:38
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiName:y
     |vpiDirection:1
     |vpiLowConn:
@@ -1324,11 +1449,11 @@ design: (work@top)
       |vpiActual:
       \_logic_typespec: , line:6:32, endln:6:36
     |vpiInstance:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
   |vpiPort:
   \_port: (a), line:6:57, endln:6:58
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiName:a
     |vpiDirection:1
     |vpiLowConn:
@@ -1347,11 +1472,11 @@ design: (work@top)
       |vpiActual:
       \_logic_typespec: , line:6:46, endln:6:56
     |vpiInstance:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
   |vpiPort:
   \_port: (z), line:7:24, endln:7:25
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiName:z
     |vpiDirection:2
     |vpiLowConn:
@@ -1370,11 +1495,11 @@ design: (work@top)
       |vpiActual:
       \_logic_typespec: , line:7:19, endln:7:23
     |vpiInstance:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
   |vpiPort:
   \_port: (check_1), line:7:39, endln:7:46
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiName:check_1
     |vpiDirection:2
     |vpiLowConn:
@@ -1393,11 +1518,11 @@ design: (work@top)
       |vpiActual:
       \_logic_typespec: , line:7:34, endln:7:38
     |vpiInstance:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
   |vpiPort:
   \_port: (check_2), line:7:60, endln:7:67
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiName:check_2
     |vpiDirection:2
     |vpiLowConn:
@@ -1416,11 +1541,11 @@ design: (work@top)
       |vpiActual:
       \_logic_typespec: , line:7:55, endln:7:59
     |vpiInstance:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
   |vpiPort:
   \_port: (check_3), line:8:24, endln:8:31
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiName:check_3
     |vpiDirection:2
     |vpiLowConn:
@@ -1439,11 +1564,11 @@ design: (work@top)
       |vpiActual:
       \_logic_typespec: , line:8:19, endln:8:23
     |vpiInstance:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
   |vpiPort:
   \_port: (check_4), line:8:45, endln:8:52
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiName:check_4
     |vpiDirection:2
     |vpiLowConn:
@@ -1462,332 +1587,426 @@ design: (work@top)
       |vpiActual:
       \_logic_typespec: , line:8:40, endln:8:44
     |vpiInstance:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
-  |vpiContAssign:
-  \_cont_assign: , line:10:25, endln:10:26
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
+  |vpiPort:
+  \_port: (check_5), line:9:24, endln:9:31
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
+    |vpiName:check_5
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.check_5), line:9:24, endln:9:31
+      |vpiParent:
+      \_port: (check_5), line:9:24, endln:9:31
+      |vpiName:check_5
+      |vpiFullName:work@top.check_5
+      |vpiActual:
+      \_logic_net: (work@top.check_5), line:9:24, endln:9:31
+    |vpiTypedef:
+    \_ref_typespec: (work@top.check_5)
+      |vpiParent:
+      \_port: (check_5), line:9:24, endln:9:31
+      |vpiFullName:work@top.check_5
+      |vpiActual:
+      \_logic_typespec: , line:9:19, endln:9:23
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
+  |vpiContAssign:
+  \_cont_assign: , line:11:25, endln:11:26
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiNetDeclAssign:1
     |vpiStrength0:64
     |vpiStrength1:8
     |vpiRhs:
-    \_ref_obj: (work@top.x), line:10:29, endln:10:30
+    \_ref_obj: (work@top.x), line:11:29, endln:11:30
       |vpiParent:
-      \_cont_assign: , line:10:25, endln:10:26
+      \_cont_assign: , line:11:25, endln:11:26
       |vpiName:x
       |vpiFullName:work@top.x
       |vpiActual:
       \_logic_net: (work@top.x), line:6:23, endln:6:24
     |vpiLhs:
-    \_logic_net: (work@top.w), line:10:25, endln:10:26
+    \_logic_net: (work@top.w), line:11:25, endln:11:26
   |vpiContAssign:
-  \_cont_assign: , line:13:31, endln:13:32
+  \_cont_assign: , line:14:31, endln:14:32
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiNetDeclAssign:1
     |vpiStrength0:11
     |vpiStrength1:32
     |vpiRhs:
-    \_ref_obj: (work@top.a), line:13:35, endln:13:36
+    \_ref_obj: (work@top.a), line:14:35, endln:14:36
       |vpiParent:
-      \_cont_assign: , line:13:31, endln:13:32
+      \_cont_assign: , line:14:31, endln:14:32
       |vpiName:a
       |vpiFullName:work@top.a
       |vpiActual:
       \_logic_net: (work@top.a), line:6:57, endln:6:58
     |vpiLhs:
-    \_logic_net: (work@top.v), line:13:31, endln:13:32
+    \_logic_net: (work@top.v), line:14:31, endln:14:32
   |vpiContAssign:
-  \_cont_assign: , line:15:26, endln:15:27
+  \_cont_assign: , line:16:26, endln:16:27
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiNetDeclAssign:1
     |vpiStrength0:8
     |vpiStrength1:8
     |vpiDelay:
-    \_constant: , line:15:23, endln:15:25
+    \_constant: , line:16:23, endln:16:25
       |vpiDecompile:#2
       |vpiSize:64
       |UINT:2
       |vpiConstType:9
     |vpiRhs:
-    \_ref_obj: (work@top.y), line:15:30, endln:15:31
+    \_ref_obj: (work@top.y), line:16:30, endln:16:31
       |vpiParent:
-      \_cont_assign: , line:15:26, endln:15:27
+      \_cont_assign: , line:16:26, endln:16:27
       |vpiName:y
       |vpiFullName:work@top.y
       |vpiActual:
       \_logic_net: (work@top.y), line:6:37, endln:6:38
     |vpiLhs:
-    \_logic_net: (work@top.d), line:15:26, endln:15:27
+    \_logic_net: (work@top.d), line:16:26, endln:16:27
   |vpiContAssign:
-  \_cont_assign: , line:17:27, endln:17:28
+  \_cont_assign: , line:18:27, endln:18:28
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiNetDeclAssign:1
     |vpiStrength0:64
     |vpiStrength1:64
     |vpiRhs:
-    \_operation: , line:17:31, endln:17:36
+    \_operation: , line:18:31, endln:18:36
       |vpiParent:
-      \_cont_assign: , line:17:27, endln:17:28
+      \_cont_assign: , line:18:27, endln:18:28
       |vpiOpType:28
       |vpiOperand:
-      \_ref_obj: (work@top.x), line:17:31, endln:17:32
+      \_ref_obj: (work@top.x), line:18:31, endln:18:32
         |vpiParent:
-        \_operation: , line:17:31, endln:17:36
+        \_operation: , line:18:31, endln:18:36
         |vpiName:x
         |vpiFullName:work@top.x
         |vpiActual:
         \_logic_net: (work@top.x), line:6:23, endln:6:24
       |vpiOperand:
-      \_ref_obj: (work@top.y), line:17:35, endln:17:36
+      \_ref_obj: (work@top.y), line:18:35, endln:18:36
         |vpiParent:
-        \_operation: , line:17:31, endln:17:36
+        \_operation: , line:18:31, endln:18:36
         |vpiName:y
         |vpiFullName:work@top.y
         |vpiActual:
         \_logic_net: (work@top.y), line:6:37, endln:6:38
     |vpiLhs:
-    \_logic_net: (work@top.p), line:17:27, endln:17:28
+    \_logic_net: (work@top.p), line:18:27, endln:18:28
   |vpiContAssign:
-  \_cont_assign: , line:17:38, endln:17:39
+  \_cont_assign: , line:18:38, endln:18:39
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiNetDeclAssign:1
     |vpiStrength0:64
     |vpiStrength1:64
     |vpiRhs:
-    \_operation: , line:17:42, endln:17:47
+    \_operation: , line:18:42, endln:18:47
       |vpiParent:
-      \_cont_assign: , line:17:38, endln:17:39
+      \_cont_assign: , line:18:38, endln:18:39
       |vpiOpType:29
       |vpiOperand:
-      \_ref_obj: (work@top.x), line:17:42, endln:17:43
+      \_ref_obj: (work@top.x), line:18:42, endln:18:43
         |vpiParent:
-        \_operation: , line:17:42, endln:17:47
+        \_operation: , line:18:42, endln:18:47
         |vpiName:x
         |vpiFullName:work@top.x
         |vpiActual:
         \_logic_net: (work@top.x), line:6:23, endln:6:24
       |vpiOperand:
-      \_ref_obj: (work@top.y), line:17:46, endln:17:47
+      \_ref_obj: (work@top.y), line:18:46, endln:18:47
         |vpiParent:
-        \_operation: , line:17:42, endln:17:47
+        \_operation: , line:18:42, endln:18:47
         |vpiName:y
         |vpiFullName:work@top.y
         |vpiActual:
         \_logic_net: (work@top.y), line:6:37, endln:6:38
     |vpiLhs:
-    \_logic_net: (work@top.q), line:17:38, endln:17:39
+    \_logic_net: (work@top.q), line:18:38, endln:18:39
   |vpiContAssign:
-  \_cont_assign: , line:11:10, endln:11:15
+  \_cont_assign: , line:20:40, endln:20:42
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
+    |vpiNetDeclAssign:1
+    |vpiStrength0:64
+    |vpiStrength1:64
     |vpiRhs:
-    \_ref_obj: (work@top.w), line:11:14, endln:11:15
+    \_ref_obj: (work@top.a), line:20:45, endln:20:46
       |vpiParent:
-      \_cont_assign: , line:11:10, endln:11:15
+      \_cont_assign: , line:20:40, endln:20:42
+      |vpiName:a
+      |vpiFullName:work@top.a
+      |vpiActual:
+      \_logic_net: (work@top.a), line:6:57, endln:6:58
+    |vpiLhs:
+    \_logic_net: (work@top.sg), line:20:40, endln:20:42
+  |vpiContAssign:
+  \_cont_assign: , line:12:10, endln:12:15
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
+    |vpiRhs:
+    \_ref_obj: (work@top.w), line:12:14, endln:12:15
+      |vpiParent:
+      \_cont_assign: , line:12:10, endln:12:15
       |vpiName:w
       |vpiFullName:work@top.w
       |vpiActual:
-      \_logic_net: (work@top.w), line:10:25, endln:10:26
+      \_logic_net: (work@top.w), line:11:25, endln:11:26
     |vpiLhs:
-    \_ref_obj: (work@top.z), line:11:10, endln:11:11
+    \_ref_obj: (work@top.z), line:12:10, endln:12:11
       |vpiParent:
-      \_cont_assign: , line:11:10, endln:11:15
+      \_cont_assign: , line:12:10, endln:12:15
       |vpiName:z
       |vpiFullName:work@top.z
       |vpiActual:
       \_logic_net: (work@top.z), line:7:24, endln:7:25
   |vpiContAssign:
-  \_cont_assign: , line:20:10, endln:20:28
+  \_cont_assign: , line:23:10, endln:23:28
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiRhs:
-    \_operation: , line:20:21, endln:20:27
+    \_operation: , line:23:21, endln:23:27
       |vpiParent:
-      \_cont_assign: , line:20:10, endln:20:28
+      \_cont_assign: , line:23:10, endln:23:28
       |vpiOpType:14
       |vpiOperand:
-      \_ref_obj: (work@top.w), line:20:21, endln:20:22
+      \_ref_obj: (work@top.w), line:23:21, endln:23:22
         |vpiParent:
-        \_operation: , line:20:21, endln:20:27
+        \_operation: , line:23:21, endln:23:27
         |vpiName:w
         |vpiFullName:work@top.w
         |vpiActual:
-        \_logic_net: (work@top.w), line:10:25, endln:10:26
+        \_logic_net: (work@top.w), line:11:25, endln:11:26
       |vpiOperand:
-      \_ref_obj: (work@top.x), line:20:26, endln:20:27
+      \_ref_obj: (work@top.x), line:23:26, endln:23:27
         |vpiParent:
-        \_operation: , line:20:21, endln:20:27
+        \_operation: , line:23:21, endln:23:27
         |vpiName:x
         |vpiFullName:work@top.x
         |vpiActual:
         \_logic_net: (work@top.x), line:6:23, endln:6:24
     |vpiLhs:
-    \_ref_obj: (work@top.check_1), line:20:10, endln:20:17
+    \_ref_obj: (work@top.check_1), line:23:10, endln:23:17
       |vpiParent:
-      \_cont_assign: , line:20:10, endln:20:28
+      \_cont_assign: , line:23:10, endln:23:28
       |vpiName:check_1
       |vpiFullName:work@top.check_1
       |vpiActual:
       \_logic_net: (work@top.check_1), line:7:39, endln:7:46
   |vpiContAssign:
-  \_cont_assign: , line:21:10, endln:21:28
+  \_cont_assign: , line:24:10, endln:24:28
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiRhs:
-    \_operation: , line:21:21, endln:21:27
+    \_operation: , line:24:21, endln:24:27
       |vpiParent:
-      \_cont_assign: , line:21:10, endln:21:28
+      \_cont_assign: , line:24:10, endln:24:28
       |vpiOpType:14
       |vpiOperand:
-      \_ref_obj: (work@top.v), line:21:21, endln:21:22
+      \_ref_obj: (work@top.v), line:24:21, endln:24:22
         |vpiParent:
-        \_operation: , line:21:21, endln:21:27
+        \_operation: , line:24:21, endln:24:27
         |vpiName:v
         |vpiFullName:work@top.v
         |vpiActual:
-        \_logic_net: (work@top.v), line:13:31, endln:13:32
+        \_logic_net: (work@top.v), line:14:31, endln:14:32
       |vpiOperand:
-      \_ref_obj: (work@top.a), line:21:26, endln:21:27
+      \_ref_obj: (work@top.a), line:24:26, endln:24:27
         |vpiParent:
-        \_operation: , line:21:21, endln:21:27
+        \_operation: , line:24:21, endln:24:27
         |vpiName:a
         |vpiFullName:work@top.a
         |vpiActual:
         \_logic_net: (work@top.a), line:6:57, endln:6:58
     |vpiLhs:
-    \_ref_obj: (work@top.check_2), line:21:10, endln:21:17
+    \_ref_obj: (work@top.check_2), line:24:10, endln:24:17
       |vpiParent:
-      \_cont_assign: , line:21:10, endln:21:28
+      \_cont_assign: , line:24:10, endln:24:28
       |vpiName:check_2
       |vpiFullName:work@top.check_2
       |vpiActual:
       \_logic_net: (work@top.check_2), line:7:60, endln:7:67
   |vpiContAssign:
-  \_cont_assign: , line:22:10, endln:22:28
+  \_cont_assign: , line:25:10, endln:25:28
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiRhs:
-    \_operation: , line:22:21, endln:22:27
+    \_operation: , line:25:21, endln:25:27
       |vpiParent:
-      \_cont_assign: , line:22:10, endln:22:28
+      \_cont_assign: , line:25:10, endln:25:28
       |vpiOpType:14
       |vpiOperand:
-      \_ref_obj: (work@top.d), line:22:21, endln:22:22
+      \_ref_obj: (work@top.d), line:25:21, endln:25:22
         |vpiParent:
-        \_operation: , line:22:21, endln:22:27
+        \_operation: , line:25:21, endln:25:27
         |vpiName:d
         |vpiFullName:work@top.d
         |vpiActual:
-        \_logic_net: (work@top.d), line:15:26, endln:15:27
+        \_logic_net: (work@top.d), line:16:26, endln:16:27
       |vpiOperand:
-      \_ref_obj: (work@top.y), line:22:26, endln:22:27
+      \_ref_obj: (work@top.y), line:25:26, endln:25:27
         |vpiParent:
-        \_operation: , line:22:21, endln:22:27
+        \_operation: , line:25:21, endln:25:27
         |vpiName:y
         |vpiFullName:work@top.y
         |vpiActual:
         \_logic_net: (work@top.y), line:6:37, endln:6:38
     |vpiLhs:
-    \_ref_obj: (work@top.check_3), line:22:10, endln:22:17
+    \_ref_obj: (work@top.check_3), line:25:10, endln:25:17
       |vpiParent:
-      \_cont_assign: , line:22:10, endln:22:28
+      \_cont_assign: , line:25:10, endln:25:28
       |vpiName:check_3
       |vpiFullName:work@top.check_3
       |vpiActual:
       \_logic_net: (work@top.check_3), line:8:24, endln:8:31
   |vpiContAssign:
-  \_cont_assign: , line:23:10, endln:23:52
+  \_cont_assign: , line:26:10, endln:26:52
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:24:10
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiRhs:
-    \_operation: , line:23:20, endln:23:52
+    \_operation: , line:26:20, endln:26:52
       |vpiParent:
-      \_cont_assign: , line:23:10, endln:23:52
+      \_cont_assign: , line:26:10, endln:26:52
       |vpiOpType:26
       |vpiOperand:
-      \_operation: , line:23:21, endln:23:33
+      \_operation: , line:26:21, endln:26:33
         |vpiParent:
-        \_operation: , line:23:20, endln:23:52
+        \_operation: , line:26:20, endln:26:52
         |vpiOpType:14
         |vpiOperand:
-        \_ref_obj: (work@top.p), line:23:21, endln:23:22
+        \_ref_obj: (work@top.p), line:26:21, endln:26:22
           |vpiParent:
-          \_operation: , line:23:21, endln:23:33
+          \_operation: , line:26:21, endln:26:33
           |vpiName:p
           |vpiFullName:work@top.p
           |vpiActual:
-          \_logic_net: (work@top.p), line:17:27, endln:17:28
+          \_logic_net: (work@top.p), line:18:27, endln:18:28
         |vpiOperand:
-        \_operation: , line:23:27, endln:23:32
+        \_operation: , line:26:27, endln:26:32
           |vpiParent:
-          \_operation: , line:23:21, endln:23:33
+          \_operation: , line:26:21, endln:26:33
           |vpiOpType:28
           |vpiOperand:
-          \_ref_obj: (work@top.x), line:23:27, endln:23:28
+          \_ref_obj: (work@top.x), line:26:27, endln:26:28
             |vpiParent:
-            \_operation: , line:23:27, endln:23:32
+            \_operation: , line:26:27, endln:26:32
             |vpiName:x
             |vpiFullName:work@top.x
             |vpiActual:
             \_logic_net: (work@top.x), line:6:23, endln:6:24
           |vpiOperand:
-          \_ref_obj: (work@top.y), line:23:31, endln:23:32
+          \_ref_obj: (work@top.y), line:26:31, endln:26:32
             |vpiParent:
-            \_operation: , line:23:27, endln:23:32
+            \_operation: , line:26:27, endln:26:32
             |vpiName:y
             |vpiFullName:work@top.y
             |vpiActual:
             \_logic_net: (work@top.y), line:6:37, endln:6:38
       |vpiOperand:
-      \_operation: , line:23:39, endln:23:51
+      \_operation: , line:26:39, endln:26:51
         |vpiParent:
-        \_operation: , line:23:20, endln:23:52
+        \_operation: , line:26:20, endln:26:52
         |vpiOpType:14
         |vpiOperand:
-        \_ref_obj: (work@top.q), line:23:39, endln:23:40
+        \_ref_obj: (work@top.q), line:26:39, endln:26:40
           |vpiParent:
-          \_operation: , line:23:39, endln:23:51
+          \_operation: , line:26:39, endln:26:51
           |vpiName:q
           |vpiFullName:work@top.q
           |vpiActual:
-          \_logic_net: (work@top.q), line:17:38, endln:17:39
+          \_logic_net: (work@top.q), line:18:38, endln:18:39
         |vpiOperand:
-        \_operation: , line:23:45, endln:23:50
+        \_operation: , line:26:45, endln:26:50
           |vpiParent:
-          \_operation: , line:23:39, endln:23:51
+          \_operation: , line:26:39, endln:26:51
           |vpiOpType:29
           |vpiOperand:
-          \_ref_obj: (work@top.x), line:23:45, endln:23:46
+          \_ref_obj: (work@top.x), line:26:45, endln:26:46
             |vpiParent:
-            \_operation: , line:23:45, endln:23:50
+            \_operation: , line:26:45, endln:26:50
             |vpiName:x
             |vpiFullName:work@top.x
             |vpiActual:
             \_logic_net: (work@top.x), line:6:23, endln:6:24
           |vpiOperand:
-          \_ref_obj: (work@top.y), line:23:49, endln:23:50
+          \_ref_obj: (work@top.y), line:26:49, endln:26:50
             |vpiParent:
-            \_operation: , line:23:45, endln:23:50
+            \_operation: , line:26:45, endln:26:50
             |vpiName:y
             |vpiFullName:work@top.y
             |vpiActual:
             \_logic_net: (work@top.y), line:6:37, endln:6:38
     |vpiLhs:
-    \_ref_obj: (work@top.check_4), line:23:10, endln:23:17
+    \_ref_obj: (work@top.check_4), line:26:10, endln:26:17
       |vpiParent:
-      \_cont_assign: , line:23:10, endln:23:52
+      \_cont_assign: , line:26:10, endln:26:52
       |vpiName:check_4
       |vpiFullName:work@top.check_4
       |vpiActual:
       \_logic_net: (work@top.check_4), line:8:45, endln:8:52
+  |vpiContAssign:
+  \_cont_assign: , line:27:10, endln:27:36
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
+    |vpiRhs:
+    \_operation: , line:27:20, endln:27:36
+      |vpiParent:
+      \_cont_assign: , line:27:10, endln:27:36
+      |vpiOpType:14
+      |vpiOperand:
+      \_operation: , line:27:21, endln:27:27
+        |vpiParent:
+        \_operation: , line:27:20, endln:27:36
+        |vpiOpType:20
+        |vpiOperand:
+        \_ref_obj: (work@top.sg), line:27:21, endln:27:23
+          |vpiParent:
+          \_operation: , line:27:21, endln:27:27
+          |vpiName:sg
+          |vpiFullName:work@top.sg
+          |vpiActual:
+          \_logic_net: (work@top.sg), line:20:40, endln:20:42
+        |vpiOperand:
+        \_constant: , line:27:26, endln:27:27
+          |vpiParent:
+          \_operation: , line:27:21, endln:27:27
+          |vpiDecompile:0
+          |vpiSize:64
+          |UINT:0
+          |vpiConstType:9
+      |vpiOperand:
+      \_bit_select: (work@top.a), line:27:34, endln:27:35
+        |vpiParent:
+        \_operation: , line:27:20, endln:27:36
+        |vpiName:a
+        |vpiFullName:work@top.a
+        |vpiActual:
+        \_logic_net: (work@top.a), line:6:57, endln:6:58
+        |vpiIndex:
+        \_constant: , line:27:34, endln:27:35
+          |vpiParent:
+          \_bit_select: (work@top.a), line:27:34, endln:27:35
+          |vpiDecompile:3
+          |vpiSize:64
+          |UINT:3
+          |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@top.check_5), line:27:10, endln:27:17
+      |vpiParent:
+      \_cont_assign: , line:27:10, endln:27:36
+      |vpiName:check_5
+      |vpiFullName:work@top.check_5
+      |vpiActual:
+      \_logic_net: (work@top.check_5), line:9:24, endln:9:31
 \_weaklyReferenced:
 \_function: (work@mailbox::new), line:3:5, endln:4:16
   |vpiParent:
-  \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiName:new
   |vpiFullName:work@mailbox::new
   |vpiMethod:1
@@ -1810,12 +2029,12 @@ design: (work@top)
       \_int_typespec: , line:3:19, endln:3:22
 \_class_typespec: 
   |vpiClassDefn:
-  \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
 \_int_typespec: , line:3:19, endln:3:22
   |vpiSigned:1
 \_function: (work@mailbox::num), line:6:5, endln:7:16
   |vpiParent:
-  \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiName:num
   |vpiFullName:work@mailbox::num
   |vpiMethod:1
@@ -1826,7 +2045,7 @@ design: (work@top)
   |vpiSigned:1
 \_function: (work@mailbox::try_put), line:12:5, endln:13:16
   |vpiParent:
-  \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiName:try_put
   |vpiFullName:work@mailbox::try_put
   |vpiMethod:1
@@ -1841,7 +2060,7 @@ design: (work@top)
     |vpiName:message
 \_function: (work@mailbox::try_get), line:18:5, endln:19:16
   |vpiParent:
-  \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiName:try_get
   |vpiFullName:work@mailbox::try_get
   |vpiMethod:1
@@ -1858,7 +2077,7 @@ design: (work@top)
   |vpiSigned:1
 \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
   |vpiParent:
-  \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiName:try_peek
   |vpiFullName:work@mailbox::try_peek
   |vpiMethod:1
@@ -1875,7 +2094,7 @@ design: (work@top)
   |vpiSigned:1
 \_enum_typespec: (state), line:32:5, endln:32:74
   |vpiParent:
-  \_class_defn: (work@process), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:30:3, endln:52:11
+  \_class_defn: (work@process), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:30:3, endln:52:11
   |vpiName:state
   |vpiEnumConst:
   \_enum_const: (FINISHED), line:32:20, endln:32:28
@@ -1919,7 +2138,7 @@ design: (work@top)
     |vpiSize:64
 \_function: (work@process::self), line:34:5, endln:34:11
   |vpiParent:
-  \_class_defn: (work@process), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:30:3, endln:52:11
+  \_class_defn: (work@process), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:30:3, endln:52:11
   |vpiName:self
   |vpiFullName:work@process::self
   |vpiMethod:1
@@ -1928,10 +2147,10 @@ design: (work@top)
   \_class_var: (work@process::self), line:34:21, endln:34:28
 \_class_typespec: , line:34:21, endln:34:28
   |vpiClassDefn:
-  \_class_defn: (work@process), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:30:3, endln:52:11
+  \_class_defn: (work@process), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:30:3, endln:52:11
 \_function: (work@process::status), line:37:5, endln:38:16
   |vpiParent:
-  \_class_defn: (work@process), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:30:3, endln:52:11
+  \_class_defn: (work@process), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:30:3, endln:52:11
   |vpiName:status
   |vpiFullName:work@process::status
   |vpiMethod:1
@@ -1940,7 +2159,7 @@ design: (work@top)
   \_enum_var: (work@process::status), line:37:14, endln:37:19
 \_function: (work@semaphore::new), line:57:5, endln:58:16
   |vpiParent:
-  \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:55:3, endln:69:11
+  \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:55:3, endln:69:11
   |vpiName:new
   |vpiFullName:work@semaphore::new
   |vpiMethod:1
@@ -1963,7 +2182,7 @@ design: (work@top)
       \_int_typespec: , line:57:18, endln:57:21
 \_class_typespec: 
   |vpiClassDefn:
-  \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:55:3, endln:69:11
+  \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:55:3, endln:69:11
 \_int_typespec: , line:57:18, endln:57:21
   |vpiSigned:1
 \_int_typespec: , line:60:23, endln:60:26
@@ -1972,7 +2191,7 @@ design: (work@top)
   |vpiSigned:1
 \_function: (work@semaphore::try_get), line:66:5, endln:67:16
   |vpiParent:
-  \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/sl47/reg-new1/NetDeclStrength/slpp_all/builtin.sv, line:55:3, endln:69:11
+  \_class_defn: (work@semaphore), file:/home/alain/claude-tmp/sl47/reg-fix2/NetDeclStrength/slpp_all/builtin.sv, line:55:3, endln:69:11
   |vpiName:try_get
   |vpiFullName:work@semaphore::try_get
   |vpiMethod:1
@@ -2026,6 +2245,7 @@ design: (work@top)
 \_logic_typespec: , line:7:55, endln:7:59
 \_logic_typespec: , line:8:19, endln:8:23
 \_logic_typespec: , line:8:40, endln:8:44
+\_logic_typespec: , line:9:19, endln:9:23
 \_logic_typespec: , line:6:18, endln:6:22
   |vpiParent:
   \_logic_net: (work@top.x), line:6:23, endln:6:24
@@ -2060,15 +2280,57 @@ design: (work@top)
 \_logic_typespec: , line:7:55, endln:7:59
 \_logic_typespec: , line:8:19, endln:8:23
 \_logic_typespec: , line:8:40, endln:8:44
-\_logic_typespec: , line:10:3, endln:10:7
-\_logic_typespec: , line:13:3, endln:13:7
-\_logic_typespec: , line:15:3, endln:15:7
-\_logic_typespec: , line:17:3, endln:17:7
+\_logic_typespec: , line:9:19, endln:9:23
+\_logic_typespec: , line:11:3, endln:11:7
+\_logic_typespec: , line:14:3, endln:14:30
+  |vpiRange:
+  \_range: , line:14:25, endln:14:30
+    |vpiParent:
+    \_logic_typespec: , line:14:3, endln:14:30
+    |vpiLeftRange:
+    \_constant: , line:14:26, endln:14:27
+      |vpiParent:
+      \_range: , line:14:25, endln:14:30
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:14:28, endln:14:29
+      |vpiParent:
+      \_range: , line:14:25, endln:14:30
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:16:3, endln:16:7
+\_logic_typespec: , line:18:3, endln:18:7
   |vpiParent:
-  \_logic_net: (work@top.q), line:17:38, endln:17:39
-\_logic_typespec: , line:19:3, endln:19:9
+  \_logic_net: (work@top.q), line:18:38, endln:18:39
+\_logic_typespec: , line:20:3, endln:20:39
+  |vpiRange:
+  \_range: , line:20:34, endln:20:39
+    |vpiParent:
+    \_logic_typespec: , line:20:3, endln:20:39
+    |vpiLeftRange:
+    \_constant: , line:20:35, endln:20:36
+      |vpiParent:
+      \_range: , line:20:34, endln:20:39
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:20:37, endln:20:38
+      |vpiParent:
+      \_range: , line:20:34, endln:20:39
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:22:3, endln:22:9
   |vpiParent:
-  \_logic_net: (work@top.t), line:19:19, endln:19:20
+  \_logic_net: (work@top.t), line:22:19, endln:22:20
 \_logic_typespec: , line:6:18, endln:6:22
 \_logic_typespec: , line:6:32, endln:6:36
 \_logic_typespec: , line:6:46, endln:6:56
@@ -2097,12 +2359,95 @@ design: (work@top)
 \_logic_typespec: , line:7:55, endln:7:59
 \_logic_typespec: , line:8:19, endln:8:23
 \_logic_typespec: , line:8:40, endln:8:44
-\_logic_typespec: , line:10:3, endln:10:7
-\_logic_typespec: , line:13:3, endln:13:30
-\_logic_typespec: , line:15:3, endln:15:7
-\_logic_typespec: , line:17:3, endln:17:7
-\_logic_typespec: , line:17:3, endln:17:7
-\_logic_typespec: , line:19:3, endln:19:9
+\_logic_typespec: , line:9:19, endln:9:23
+\_logic_typespec: , line:11:3, endln:11:7
+\_logic_typespec: , line:14:3, endln:14:30
+  |vpiRange:
+  \_range: , line:14:25, endln:14:30
+    |vpiParent:
+    \_logic_typespec: , line:14:3, endln:14:30
+    |vpiLeftRange:
+    \_constant: , line:14:26, endln:14:27
+      |vpiParent:
+      \_range: , line:14:25, endln:14:30
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:14:28, endln:14:29
+      |vpiParent:
+      \_range: , line:14:25, endln:14:30
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:16:3, endln:16:7
+\_logic_typespec: , line:18:3, endln:18:7
+\_logic_typespec: , line:18:3, endln:18:7
+\_logic_typespec: , line:20:3, endln:20:33
+  |vpiRange:
+  \_range: , line:20:34, endln:20:39
+    |vpiParent:
+    \_logic_typespec: , line:20:3, endln:20:33
+    |vpiLeftRange:
+    \_constant: , line:20:35, endln:20:36
+      |vpiParent:
+      \_range: , line:20:34, endln:20:39
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:20:37, endln:20:38
+      |vpiParent:
+      \_range: , line:20:34, endln:20:39
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:22:3, endln:22:9
+\_operation: , line:27:21, endln:27:27
+  |vpiParent:
+  \_operation: , line:27:20, endln:27:36
+  |vpiOpType:20
+  |vpiOperand:
+  \_ref_obj: (work@top.sg), line:27:21, endln:27:23
+    |vpiParent:
+    \_operation: , line:27:21, endln:27:27
+    |vpiName:sg
+    |vpiFullName:work@top.sg
+    |vpiActual:
+    \_logic_net: (work@top.sg), line:20:40, endln:20:42
+  |vpiOperand:
+  \_constant: , line:27:26, endln:27:27
+\_operation: , line:27:20, endln:27:36
+  |vpiParent:
+  \_cont_assign: , line:27:10, endln:27:36
+  |vpiOpType:14
+  |vpiOperand:
+  \_operation: , line:27:21, endln:27:27
+  |vpiOperand:
+  \_bit_select: (work@top.a), line:27:34, endln:27:35
+    |vpiParent:
+    \_operation: , line:27:20, endln:27:36
+    |vpiName:a
+    |vpiFullName:work@top.a
+    |vpiIndex:
+    \_constant: , line:27:34, endln:27:35
+\_cont_assign: , line:27:10, endln:27:36
+  |vpiParent:
+  \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
+  |vpiRhs:
+  \_operation: , line:27:20, endln:27:36
+  |vpiLhs:
+  \_ref_obj: (work@top.check_5), line:27:10, endln:27:17
+    |vpiParent:
+    \_cont_assign: , line:27:10, endln:27:36
+    |vpiName:check_5
+    |vpiFullName:work@top.check_5
+    |vpiActual:
+    \_logic_net: (work@top.check_5), line:9:24, endln:9:31
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0
