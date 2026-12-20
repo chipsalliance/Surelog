@@ -6378,13 +6378,13 @@ class VhdlUhdmBuilder::Impl {
   // Whether the array type `at`, or the type it constrains, is declared by
   // ieee.numeric_bit.
   bool inNumericBit(const array_typespec* at) const {
-    for (const array_typespec* t : {at, indexedLike(at)}) {
+    const std::initializer_list<const array_typespec*> ts = {at,
+                                                             indexedLike(at)};
+    return std::any_of(ts.begin(), ts.end(), [](const array_typespec* t) {
       const package* p = t ? any_cast<const package*>(t->VpiParent()) : nullptr;
-      if (p && lower(p->VpiName()) == "numeric_bit" &&
-          lower(p->VpiDefName()).rfind("ieee@", 0) == 0)
-        return true;
-    }
-    return false;
+      return p && lower(p->VpiName()) == "numeric_bit" &&
+             lower(p->VpiDefName()).rfind("ieee@", 0) == 0;
+    });
   }
 
   // The prototype of a type: its default value (the leftmost of a scalar
