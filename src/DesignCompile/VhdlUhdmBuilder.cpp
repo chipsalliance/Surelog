@@ -19402,8 +19402,9 @@ class VhdlUhdmBuilder::Impl {
     return actual;
   }
 
-  // The subtypes of the actuals of a port map that are whole objects, by
-  // formal: what a port of an unconstrained type is constrained by.
+  // The subtypes of the actuals of a port map that are whole objects or
+  // elements of one, by formal: what a port of an unconstrained type is
+  // constrained by.
   using PortTypes = std::map<std::string, typespec*>;
   const PortTypes* m_portTypes = nullptr;
   // The ports the instance being elaborated associates, as a whole, piece
@@ -19431,12 +19432,23 @@ class VhdlUhdmBuilder::Impl {
         continue;
       }
       VP::Actual_partContext* ap = ae->actual_part();
-      VP::Actual_designatorContext* ad =
-          (ap && ap->name() == nullptr) ? ap->actual_designator() : nullptr;
+      if (ap && ap->name()) {
+        // c(0), which the grammar reads as a conversion of 0: the element
+        // of c when c is an object, nothing when c converts.
+        if (typespec* ts = selectedType(actualAsName(ap), sc)) out[formal] = ts;
+        continue;
+      }
+      VP::Actual_designatorContext* ad = ap ? ap->actual_designator() : nullptr;
       VP::NameContext* n =
           (ad && ad->expression()) ? bareName(ad->expression()) : nullptr;
-      if (n == nullptr || n->name() != nullptr ||
-          n->name_literal() == nullptr ||
+      if (n == nullptr) continue;
+      if (n->name() != nullptr) {
+        // An element of an object, c(0) or r.f: the subtype of the element
+        // it names (LRM 6.5.6.3).  A slice is not one (selectedType).
+        if (typespec* ts = selectedType(n, sc)) out[formal] = ts;
+        continue;
+      }
+      if (n->name_literal() == nullptr ||
           n->name_literal()->identifier() == nullptr)
         continue;
       const Sym* sy = sc.find(idOf(n));
