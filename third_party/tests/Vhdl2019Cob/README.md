@@ -67,4 +67,3 @@ proof and reports every variant whose failing checks differ from its header:
 | `nvc/lcs2016_99` | Surelog: `'range'value` is not folded (check_1, check_3 to check_5; Surelog #4736) |
 | `nvc/issue1424` | Surelog: `to_string` of a composite constant is not folded (Surelog #4737) |
 | `nvc/attr20` | Surelog: `'path_name` of a package and of its constant (check_3; Surelog #4738) |
-| `nvc/vhdl2019b` | Surelog: the STD.ENV tool-information functions are unbound (check_4; Surelog #4739) |

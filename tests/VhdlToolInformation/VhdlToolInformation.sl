@@ -1,0 +1,1 @@
+-parse -d uhdm -elabuhdm -synth -vhdlcond TOOL_VENDOR=acme dut.vhd

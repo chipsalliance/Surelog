@@ -136,6 +136,12 @@ class VhdlUhdmBuilder final {
   // subset to drop.
   void setSynth(bool synth);
 
+  // The -vhdlcond values: under -synth, std.env's tool-information
+  // functions (VHDL_VERSION, TOOL_NAME, ...) fold to the values of the
+  // conditional analysis identifiers of the same names, these overriding.
+  void setVhdlCondIdentifiers(
+      const std::map<std::string, std::string, std::less<>>& values);
+
   // The instances svBindSource() named, for build() to bind.
   void setSvInstances(const std::multimap<std::string, std::string>* instances);
 

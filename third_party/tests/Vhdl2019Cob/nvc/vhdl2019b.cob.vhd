@@ -13,8 +13,6 @@
 -- values from `in` ports, the strings are compared with what any tool
 -- returns (VHDL_VERSION is "2019"; TOOL_TYPE is SIMULATION or SYNTHESIS),
 -- and each check_<n> port is TRUE for every input.
--- EXPECTED TO FAIL: check_4 is not proven on read_uhdm's netlist: the
--- STD.ENV tool-information functions are left unbound (Surelog #4739).
 entity vhdl2019b is
   generic ( LO : integer := -4; HI : integer := 11 );
   port ( a : in integer range -8 to 15 := 0;
