@@ -13193,8 +13193,9 @@ end architecture;
   ASSERT_NE(d.get(), nullptr);
   ASSERT_NE(d.get()->TopModules(), nullptr);
   const module_inst* top = d.get()->TopModules()->at(0);
-  // One error for each of the 36 generates, and no scope.
-  EXPECT_EQ(d.errors(), 36u);
+  // One error for each of the 36 generates, and no scope; and sl's
+  // a(0 to 3) of a descending a, whose direction is illegal (LRM 8.5).
+  EXPECT_EQ(d.errors(), 37u);
   EXPECT_EQ(top->Gen_scope_arrays(), nullptr);
 }
 
