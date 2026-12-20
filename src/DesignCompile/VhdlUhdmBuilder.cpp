@@ -9536,6 +9536,14 @@ class VhdlUhdmBuilder::Impl {
     return hi - lo < kMaxRangeChoice;
   }
 
+  // A copy of `value`, the expression of the element association `el`, for
+  // another position of the aggregate: a constant is duplicated, anything
+  // else is built again -- one object may have only one parent (#4764).
+  expr* copyOf(expr* value, VP::Element_associationContext* el, VScope& sc) {
+    if (any_cast<const constant*>(value)) return dup(value);
+    return buildExpr(el->expression(), sc);
+  }
+
   tagged_pattern* indexedPattern(Ctx* c, int64_t index, expr* value) {
     tagged_pattern* tp = loc(s.MakeTagged_pattern(), c);
     value->VpiParent(tp);
@@ -9660,7 +9668,8 @@ class VhdlUhdmBuilder::Impl {
           expr* value = buildExpr(el->expression(), sc);
           const int64_t lo = std::min(from, to), hi = std::max(from, to);
           for (int64_t i = lo; i <= hi; ++i)
-            addOperand(op, indexedPattern(ch, i, i == lo ? value : dup(value)));
+            addOperand(op, indexedPattern(
+                               ch, i, i == lo ? value : copyOf(value, el, sc)));
           continue;
         }
         if (ch->discrete_range() && choiceName(ch, sc) == nullptr) {
@@ -9684,11 +9693,13 @@ class VhdlUhdmBuilder::Impl {
               unsupported(ch, ErrorDefinition::UHDM_UNSUPPORTED_EXPR);
             continue;
           }
-          // The value is built once; the other positions get copies.
+          // The value is built once; the other positions get copies, each
+          // an expression of its own (#4764).
           expr* value = buildExpr(el->expression(), sc);
           const int64_t lo = std::min(from, to), hi = std::max(from, to);
           for (int64_t i = lo; i <= hi; ++i)
-            addOperand(op, indexedPattern(ch, i, i == lo ? value : dup(value)));
+            addOperand(op, indexedPattern(
+                               ch, i, i == lo ? value : copyOf(value, el, sc)));
           continue;
         }
         addOperand(op, taggedPattern(ch, buildExpr(el->expression(), sc), sc));
