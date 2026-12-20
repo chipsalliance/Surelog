@@ -4684,12 +4684,17 @@ class VhdlUhdmBuilder::Impl {
   // object ends the path; a label or a design unit ends it with ':'.
   bool evalPathAttribute(VP::NameContext* n, VScope& sc, std::string& v) {
     if (n == nullptr || n->name_attribute_part() == nullptr ||
-        n->name() == nullptr || n->name()->name_literal() == nullptr ||
-        n->name()->name_literal()->identifier() == nullptr)
+        n->name() == nullptr)
       return false;
     const std::string attr =
         lower(idOf(n->name_attribute_part()->attribute_designator()));
     if (attr != "simple_name" && attr != "path_name" && attr != "instance_name")
+      return false;
+    // A package, or an object a package declares: its path in the library,
+    // whatever unit names it (LRM 16.2.5: `:lib:p:c`).
+    if (attr != "simple_name" && packagePath(n->name(), sc, v)) return true;
+    if (n->name()->name_literal() == nullptr ||
+        n->name()->name_literal()->identifier() == nullptr)
       return false;
     const std::string id = lower(idOf(n->name()->name_literal()->identifier()));
     if (attr == "simple_name") {
@@ -4758,6 +4763,61 @@ class VhdlUhdmBuilder::Impl {
     // An object ends the path; a statement label is a path element.
     v = path + id + (sy ? "" : ":");
     return true;
+  }
+
+  // The 'path_name of the package `p` names (`work.pk`, or `pk` made
+  // visible by a use clause), `:lib:pk:`, or of an object declared in a
+  // library package, `:lib:pk:c`.  False for any other name.
+  bool packagePath(VP::NameContext* p, VScope& sc, std::string& v) {
+    std::vector<VP::NameContext*> chain;
+    nameChain(p, chain);
+    if (chain[0]->name_literal() == nullptr ||
+        chain[0]->name_literal()->identifier() == nullptr)
+      return false;
+    for (VP::NameContext* c : chain)
+      if (c != chain[0] && (c->suffix() == nullptr || c->suffix()->KW_ALL()))
+        return false;
+    auto unitPath = [](const PackageInfo& pk) {
+      return ":" + lower(pk.library) + ":" + lower(pk.name) + ":";
+    };
+    // A library package: not one declared in a unit.
+    auto library = [](const PackageInfo* pk) {
+      return pk && pk->declScope == nullptr && pk->instScope == nullptr &&
+             pk->formal == nullptr && !pk->name.empty();
+    };
+    const std::string head = idOf(chain[0]->name_literal()->identifier());
+    if (chain.size() == 2 && sc.findAll(head) == nullptr &&
+        isLibrary(libraryName(head, sc))) {
+      std::string lib = libraryName(head, sc);
+      if (lib == "work" && !m_unitLibrary.empty()) lib = m_unitLibrary;
+      PackageInfo* pk = findPackage(lib, idOf(chain[1]->suffix()));
+      if (!library(pk)) return false;
+      v = unitPath(*pk);
+      return true;
+    }
+    std::string id;
+    const std::vector<Sym>* syms = nullptr;
+    if (resolveBase(chain, sc, id, syms) != chain.size() || syms == nullptr ||
+        syms->empty())
+      return false;
+    const Sym& sy = syms->front();
+    if (sy.kind == Sym::Package) {
+      if (!library(sy.pkg)) return false;
+      v = unitPath(*sy.pkg);
+      return true;
+    }
+    if (sy.kind != Sym::Object || sy.obj == nullptr) return false;
+    for (auto& [key, pk] : m_packages) {
+      if (!library(&pk)) continue;
+      auto it = pk.scope.syms.find(id);
+      if (it == pk.scope.syms.end()) continue;
+      for (const Sym& d : it->second)
+        if (d.obj == sy.obj) {
+          v = unitPath(pk) + id;
+          return true;
+        }
+    }
+    return false;
   }
 
   bool evalString(VP::NameContext* n, VScope& sc, std::string& v) {
@@ -5198,11 +5258,28 @@ class VhdlUhdmBuilder::Impl {
         // bit, boolean: the positions 0 to 1.
         l = 0;
         r = 1;
+      } else if (any_cast<const byte_typespec*>(ts)) {
+        // character: its 256 positions.
+        l = 0;
+        r = 255;
       } else {
         return false;
       }
     }
     return foldBounds(attr, l, r, up, v);
+  }
+
+  // An attribute of a type mark: of the range of a subtype of an
+  // enumeration type (its typespec is the base type's), else of its type.
+  bool foldTypeAttribute(const std::string& attr, const Sym* sy,
+                         const typespec* ts, int64_t& v) {
+    if (sy && sy->kind == Sym::Type && sy->subRange) {
+      int64_t l, r;
+      return constValue(sy->subRange->Left_expr(), l) &&
+             constValue(sy->subRange->Right_expr(), r) &&
+             foldBounds(attr, l, r, sy->subRange->VhpiIsUpP(), v);
+    }
+    return foldAttribute(attr, ts, v);
   }
 
   // An attribute of the range l to r (`up`) or l downto r, which is null
@@ -5285,13 +5362,8 @@ class VhdlUhdmBuilder::Impl {
     if (i + 1 == chain.size() && chain[i]->name_attribute_part()) {
       const std::string attr =
           idOf(chain[i]->name_attribute_part()->attribute_designator());
-      if (sy && sy->kind == Sym::Type && sy->subRange) {
-        // A subtype of an enumeration type: the bounds of its own range.
-        int64_t l, r;
-        return constValue(sy->subRange->Left_expr(), l) &&
-               constValue(sy->subRange->Right_expr(), r) &&
-               foldBounds(attr, l, r, sy->subRange->VhpiIsUpP(), v);
-      }
+      if (sy && sy->kind == Sym::Type && sy->subRange)
+        return foldTypeAttribute(attr, sy, ts, v);
       if (foldAttribute(attr, ts, v)) return true;
       // A constant or generic of type string whose value is known: its
       // index range is 1 to the length of the value.
@@ -6592,6 +6664,45 @@ class VhdlUhdmBuilder::Impl {
     return false;
   }
 
+  // Whether `n` is X'range'value or X'reverse_range'value (VHDL-2019).
+  bool isRangeValue(VP::NameContext* n, VScope& sc) {
+    if (n == nullptr || n->name_attribute_part() == nullptr ||
+        n->name() == nullptr ||
+        idOf(n->name_attribute_part()->attribute_designator()) != "value")
+      return false;
+    VP::NameContext* prefix = nullptr;
+    std::string attr;
+    int64_t dim = 1;
+    return attributeOf(n->name(), sc, prefix, attr, dim) &&
+           (attr == "range" || attr == "reverse_range");
+  }
+
+  // The range X'range'value (`n`) holds: X's, or the range of the
+  // predefined scalar type X names (natural'range'value).
+  bool valRangeValue(VP::NameContext* n, VScope& sc, VRange& d) {
+    VP::NameContext* prefix = nullptr;
+    std::string attr;
+    int64_t dim = 1;
+    if (!attributeOf(n->name(), sc, prefix, attr, dim)) return false;
+    if (valRangeAttr(prefix, attr, dim, sc, d)) return true;
+    if (dim != 1 || prefix == nullptr || prefix->name_literal() == nullptr ||
+        prefix->name_literal()->identifier() == nullptr)
+      return false;
+    const std::string id = idOf(prefix->name_literal()->identifier());
+    if (sc.findAll(id) != nullptr) return false;
+    const typespec* ts = builtinValueType(id);
+    int64_t up = 1;
+    if (ts == nullptr || !foldAttribute("left", ts, d.l) ||
+        !foldAttribute("right", ts, d.r) || !foldAttribute("ascending", ts, up))
+      return false;
+    d.down = up == 0;
+    if (attr == "reverse_range") {
+      std::swap(d.l, d.r);
+      d.down = !d.down;
+    }
+    return true;
+  }
+
   // prefix'range(dim), prefix'reverse_range(dim).
   bool valRangeAttr(VP::NameContext* prefix, const std::string& attr,
                     int64_t dim, VScope& sc, VRange& d) {
@@ -7087,22 +7198,26 @@ class VhdlUhdmBuilder::Impl {
                 const Val* extra, Val& out) {
     if (n == nullptr || m_valDepth > kMaxValDepth || stackSpent()) return false;
     ValEnter enter(*this);
-    if (n->name_attribute_part() && n->name() && extra == nullptr &&
-        idOf(n->name_attribute_part()->attribute_designator()) == "value") {
-      // X'range'value (VHDL-2019): the range record of that range.
-      VP::NameContext* prefix = nullptr;
-      std::string attr;
-      int64_t dim = 1;
-      VRange d;
-      if (attributeOf(n->name(), sc, prefix, attr, dim) &&
-          (attr == "range" || attr == "reverse_range")) {
-        if (!valRangeAttr(prefix, attr, dim, sc, d)) return false;
-        out = vRangeRecord(d);
-        return true;
-      }
-    }
     std::vector<VP::NameContext*> chain;
     nameChain(n, chain);
+    if (extra == nullptr)
+      for (size_t k = 2; k < chain.size(); k++) {
+        // X'range'value (VHDL-2019): the range record of that range, then
+        // its fields (x'range'value.left).
+        if (!isRangeValue(chain[k], sc)) continue;
+        VRange d;
+        if (!valRangeValue(chain[k], sc, d)) return false;
+        Val hold = vRangeRecord(d);
+        const Val* cur = &hold;
+        for (size_t i = k + 1; i < chain.size(); i++)
+          if (!valSelect(chain, i, sc, cur, hold)) return false;
+        if (cur != &hold) {
+          Val t = *cur;
+          hold = std::move(t);
+        }
+        out = std::move(hold);
+        return true;
+      }
     VP::Name_literalContext* head = chain[0]->name_literal();
     if (head == nullptr) return false;
     if (head->operator_symbol()) {
@@ -7205,8 +7320,18 @@ class VhdlUhdmBuilder::Impl {
           out = vBool(iv != 0);
         return true;
       }
-      if ((id == "maximum" || id == "minimum") && i < chain.size() &&
+      if (id == "to_string" && i < chain.size() &&
           chain[i]->association_list()) {
+        // The predefined TO_STRING (LRM 5.7; of a composite, VHDL-2019).
+        std::vector<Val> a;
+        std::string text;
+        if (!valPositional(chain[i]->association_list(), sc, a) ||
+            a.size() != 1 || !valToString(a[0], text))
+          return false;
+        hold = vString(text);
+        i++;
+      } else if ((id == "maximum" || id == "minimum") && i < chain.size() &&
+                 chain[i]->association_list()) {
         std::vector<Val> a;
         if (!valPositional(chain[i]->association_list(), sc, a) ||
             a.size() != 2)
@@ -7405,6 +7530,63 @@ class VhdlUhdmBuilder::Impl {
       return valAtPos(p, pos + (attr == "succ" ? 1 : -1), hold);
     }
     return false;
+  }
+
+  // The text the predefined TO_STRING gives a value (LRM 5.7): the image
+  // of a scalar (a character without its quotes), the characters of a
+  // one-dimensional array of characters, and for any other composite
+  // (VHDL-2019) its elements' texts, between parentheses and separated by
+  // commas.
+  static bool valToString(const Val& v, std::string& out) {
+    switch (v.kind) {
+      case Val::Char:
+        out.push_back(static_cast<char>(v.i));
+        return true;
+      case Val::Int:
+        if (v.boolean) {
+          out += v.i ? "true" : "false";
+        } else if (v.et) {
+          if (v.et->Enum_consts() == nullptr || v.i < 0 ||
+              v.i >= static_cast<int64_t>(v.et->Enum_consts()->size()))
+            return false;
+          const std::string lit(
+              v.et->Enum_consts()->at(static_cast<size_t>(v.i))->VpiName());
+          out += !lit.empty() && lit[0] == '\\' ? lit : lower(lit);
+        } else {
+          out += std::to_string(v.i);
+        }
+        return true;
+      case Val::Array:
+      case Val::Record: {
+        if (v.elems.empty()) return false;
+        if (v.kind == Val::Array &&
+            std::all_of(v.elems.begin(), v.elems.end(),
+                        [](const Val& e) { return e.kind == Val::Char; })) {
+          for (const Val& e : v.elems) out.push_back(static_cast<char>(e.i));
+          return true;
+        }
+        out.push_back('(');
+        for (size_t k = 0; k < v.elems.size(); k++) {
+          if (k) out.push_back(',');
+          if (!valToString(v.elems[k], out)) return false;
+        }
+        out.push_back(')');
+        return true;
+      }
+      default:
+        return false;
+    }
+  }
+
+  // Whether `e` is a call of the predefined TO_STRING: to_string(x), where
+  // no declaration of to_string is visible.
+  bool isToStringCall(VP::ExpressionContext* e, VScope& sc) {
+    VP::NameContext* n = bareName(e);
+    return n && n->association_list() && n->name() &&
+           n->name()->name_literal() &&
+           n->name()->name_literal()->identifier() &&
+           idOf(n->name()->name_literal()->identifier()) == "to_string" &&
+           sc.findAll("to_string") == nullptr;
   }
 
   static void valSkipSpace(std::string_view s, size_t& k) {
@@ -10671,18 +10853,53 @@ class VhdlUhdmBuilder::Impl {
         idOf(chain.back()->name_attribute_part()->attribute_designator()) ==
             "value")
       if (expr* x = rangeRecordValue(n, sc)) return x;
+    // X'range'value.left, .right, .direction: that field.
+    if (chain.size() >= 4 && chain.back()->suffix() &&
+        isRangeValue(chain[chain.size() - 2], sc)) {
+      const std::string field = idOf(chain.back()->suffix());
+      if (expr* x = rangeRecordValue(chain[chain.size() - 2], sc, field))
+        return x;
+      if (expr* x = rangeRecordField(chain[chain.size() - 2], sc, field, n))
+        return x;
+    }
     const std::vector<VScope*> scopes(chain.size(), &sc);
     return buildChain(chain, scopes, n);
   }
 
+  // A field of the range record `n` (X'range'value) whose range is not
+  // static here (an unconstrained formal): X'left, X'right, and for the
+  // direction `ascending when X'ascending else descending`; of
+  // X'reverse_range'value, the other way round.
+  expr* rangeRecordField(VP::NameContext* n, VScope& sc,
+                         const std::string& field, Ctx* c) {
+    VP::NameContext* prefix = nullptr;
+    std::string attr;
+    int64_t dim = 1;
+    if (!attributeOf(n->name(), sc, prefix, attr, dim)) return nullptr;
+    const bool reverse = attr == "reverse_range";
+    if (field == "left" || field == "right")
+      return prefixAttribute((field == "left") != reverse ? "left" : "right",
+                             prefix, dim, c, sc);
+    if (field != "direction") return nullptr;
+    const Sym* asc = builtinEnumLit("ascending");
+    const Sym* desc = builtinEnumLit("descending");
+    if (asc == nullptr || desc == nullptr) return nullptr;
+    operation* op = makeOp(vpiConditionOp, c);
+    addOperand(op, prefixAttribute("ascending", prefix, dim, c, sc));
+    addOperand(op, enumRef(reverse ? "descending" : "ascending",
+                           reverse ? *desc : *asc, c, sc));
+    addOperand(op, enumRef(reverse ? "ascending" : "descending",
+                           reverse ? *asc : *desc, c, sc));
+    return op;
+  }
+
   // The aggregate of the range record `n` (X'range'value) denotes, typed by
-  // X'range'record; null when it is not static here.
-  expr* rangeRecordValue(VP::NameContext* n, VScope& sc) {
+  // X'range'record, or its field `field`; null when it is not static here.
+  expr* rangeRecordValue(VP::NameContext* n, VScope& sc,
+                         const std::string& field = "") {
     typespec* rec = rangeRecordType(n, sc);
-    Val v;
     VRange d;
-    if (rec == nullptr || !valName(n, sc, nullptr, v) || !valRecordRange(v, d))
-      return nullptr;
+    if (rec == nullptr || !valRangeValue(n, sc, d)) return nullptr;
     const Sym* dir = builtinEnumLit(d.down ? "descending" : "ascending");
     if (dir == nullptr) return nullptr;
     // The bounds: integers, or the literals of an enumeration type.
@@ -10702,6 +10919,11 @@ class VhdlUhdmBuilder::Impl {
         sy = builtinEnumLit(lower(lit));
       return sy ? enumRef(lit, *sy, n, sc) : nullptr;
     };
+    if (field == "left") return bound(d.l);
+    if (field == "right") return bound(d.r);
+    if (field == "direction")
+      return enumRef(d.down ? "descending" : "ascending", *dir, n, sc);
+    if (!field.empty()) return nullptr;
     expr* left = bound(d.l);
     expr* right = bound(d.r);
     if (left == nullptr || right == nullptr) return nullptr;
@@ -11479,10 +11701,15 @@ class VhdlUhdmBuilder::Impl {
           return fc;
         }
       }
-      if (next && next->association_list())
+      if (next && next->association_list()) {
+        // to_string(c) of a static value (-synth): its text.
+        if (Val v; m_synth && id == "to_string" && i + 1 == chain.size() &&
+                   valName(n, sc, nullptr, v) && valIsString(v))
+          if (expr* x = valToExpr(v, n)) return x;
         return selected(
             buildCall(id, nullptr, next->association_list(), next, scopeAt(i)),
             i + 1);
+      }
       if (next == nullptr) {
         // An IEEE subprogram without arguments, or an undeclared name.
         // Declared in a library unit that was not analyzed (an IEEE
@@ -11536,6 +11763,10 @@ class VhdlUhdmBuilder::Impl {
             idOf(next->name_attribute_part()->attribute_designator());
         VP::Association_listContext* args =
             (i + 1 < chain.size()) ? chain[i + 1]->association_list() : nullptr;
+        // warm'length of `subtype warm is color range red to blue`.
+        if (int64_t v; args == nullptr && sy->subRange &&
+                       foldTypeAttribute(attr, sy, sy->ts, v))
+          return selected(intConst(v, next), i + 1);
         return selected(buildAttribute(attr, refTs(sy->ts, nullptr), sy->ts,
                                        next, args, scopeAt(i)),
                         i + (args ? 2 : 1));
@@ -12184,6 +12415,16 @@ class VhdlUhdmBuilder::Impl {
       } else {
         if (ie) {
           sy.hasStr = evalString(ie, sc, sy.str);
+          if (!sy.hasStr && m_synth && isToStringCall(ie, sc)) {
+            // to_string(c) of a static value: its text.
+            Val sv;
+            if (valExpr(ie, sc, nullptr, sv) && valIsString(sv)) {
+              sy.str.clear();
+              for (const Val& c : sv.elems)
+                sy.str.push_back(static_cast<char>(c.i));
+              sy.hasStr = true;
+            }
+          }
           sy.init = ie;
           sy.initScope = &sc;
           sy.cell = computed;
