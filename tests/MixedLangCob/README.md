@@ -64,12 +64,11 @@ files after it into `<lib>`). nvc (`--std=2019`) runs
 `scripts/check_vhdl_cob_hand.py`. `golden.vhd` is not on the test's
 command line.
 
-Five tests are EXPECTED TO FAIL (see their headers):
+Four tests are EXPECTED TO FAIL (see their headers):
 
 | test | reason |
 |---|---|
 | `sv_top_vhdl_port_defaults` | read_uhdm: an unassociated VHDL `in` port does not take its default value (uhdm2rtlil #2214) |
-| `vhdl_top_sv_expr_actuals` | Surelog: `resize(sum2(3 downto 0), 8)`, an operand of `=`, is bound to numeric_std's SIGNED resize (check_3; Surelog #4748) |
 | `sv_top_vhdl_element_ports` | read_uhdm: bit-selects of a module-level ascending SV variable driven by a port select the wrong bits (check_3; uhdm2rtlil #2335) |
 | `sv_top_vhdl_boolean_vector` | read_uhdm: the same, on `logic [0:3] r` (check_2; uhdm2rtlil #2335) |
 | `sv_top_vhdl_wide_integer` | read_uhdm: the `$paramod` key truncates the 2**37 generic to 32 bits, sharing the 2**36 instance's module (check_2; uhdm2rtlil #2336) |

@@ -7,10 +7,6 @@
 -- value.
 -- Oracle: golden.vhd, the same top with sv_mix written in VHDL, run
 -- under nvc (--std=2019) with every check TRUE.
--- EXPECTED TO FAIL: check_3 is not proven on read_uhdm's netlist: Surelog
--- binds resize(sum2(3 downto 0), 8), an operand of "=", to numeric_std's
--- SIGNED resize, which sign-extends the slice (Surelog #4748; the aggregate
--- actual of uhdm2rtlil #2268 is now right).
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

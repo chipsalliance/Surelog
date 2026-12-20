@@ -60,7 +60,7 @@ proof and reports every variant whose failing checks differ from its header:
 | `nvc/cond2` | read_uhdm: the attributes of a slice actual of an unconstrained formal (check_3; uhdm2rtlil #2196) |
 | `nvc/reflect6` | read_uhdm: an element select by a signed index into a `-1 to 1` array misses the negative index (check_4; uhdm2rtlil #2283) |
 | `nvc/initial` | read_uhdm: a process variable whose elements are not all written does not take its initial value (check_3; uhdm2rtlil #2328) |
-| `nvc/vhdl4` | Surelog: `C'length` of a generic whose array type is indexed by an enumeration is not folded in the elaborated instance (check_4; Surelog #4749, uhdm2rtlil #2310) |
+| `nvc/vhdl4` | read_uhdm: a generic of a constrained array subtype whose actual is a constant's name is read with its elements reversed (check_1; uhdm2rtlil #2337) |
 | `nvc/record40` | read_uhdm: a record element initialised from a folded call holds its elements reversed (check_1, check_2; uhdm2rtlil #2334); a variable never written loses its initial value (check_4; uhdm2rtlil #2328) |
 | `lrm/lrm_cond_actuals` | read_uhdm: `a + b + 1` in the else arm of a conditional expression is zero-extended (check_3; uhdm2rtlil #2329) |
 | `lrm/lrm_cond_inits` | read_uhdm: a process variable never written does not take its conditional initial value (check_1; uhdm2rtlil #2328) |

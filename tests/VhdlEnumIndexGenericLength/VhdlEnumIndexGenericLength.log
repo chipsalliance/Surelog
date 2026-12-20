@@ -1,0 +1,3399 @@
+[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/surelog.log".
+[INF:CP0300] Compilation...
+[INF:CP0302] Compile class "work@mailbox".
+[INF:CP0302] Compile class "work@process".
+[INF:CP0302] Compile class "work@semaphore".
+[INF:EL0526] Design Elaboration...
+[NTE:EL0503] Top level module "work@dut".
+[NTE:EL0508] Nb Top level modules: 1.
+[NTE:EL0509] Max instance depth: 0.
+[NTE:EL0510] Nb instances: 0.
+[NTE:EL0511] Nb leaf instances: 0.
+[INF:UH0706] Creating UHDM Model...
+=== UHDM Object Stats Begin (Non-Elaborated Model) ===
+array_typespec                                         5
+attribute_name                                         6
+bit_select                                             2
+bit_typespec                                           2
+class_defn                                             8
+class_typespec                                         3
+class_var                                              3
+constant                                              36
+cont_assign                                           26
+design                                                 1
+enum_const                                             9
+enum_typespec                                          2
+enum_var                                               1
+function                                              10
+import_typespec                                        4
+int_typespec                                          11
+int_var                                                4
+integer_net                                           24
+io_decl                                               11
+logic_net                                             12
+logic_typespec                                         2
+logic_var                                              1
+module_inst                                            6
+operation                                             20
+package                                                3
+param_assign                                           6
+parameter                                              6
+port                                                  31
+range                                                  4
+ref_module                                             2
+ref_obj                                               92
+ref_typespec                                          95
+task                                                   8
+type_parameter                                         4
+=== UHDM Object Stats End ===
+[INF:UH0707] Elaborating UHDM...
+=== UHDM Object Stats Begin (Elaborated Model) ===
+array_typespec                                         5
+attribute_name                                         6
+bit_select                                             2
+bit_typespec                                           2
+class_defn                                             8
+class_typespec                                         3
+class_var                                              3
+constant                                              36
+cont_assign                                           26
+design                                                 1
+enum_const                                            14
+enum_typespec                                          3
+enum_var                                               1
+function                                              19
+import_typespec                                        4
+int_typespec                                          11
+int_var                                                4
+integer_net                                           24
+io_decl                                               17
+logic_net                                             12
+logic_typespec                                         2
+logic_var                                              1
+module_inst                                            6
+operation                                             20
+package                                                3
+param_assign                                           6
+parameter                                              6
+port                                                  31
+range                                                  4
+ref_module                                             2
+ref_obj                                               92
+ref_typespec                                          98
+task                                                   8
+type_parameter                                         4
+=== UHDM Object Stats End ===
+[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/surelog.uhdm ...
+[INF:UH0711] Decompiling UHDM...
+====== UHDM =======
+design: (dut)
+|vpiElaborated:1
+|vpiName:dut
+|uhdmallPackages:
+\_package: builtin (builtin::)
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:builtin
+  |vpiFullName:builtin::
+  |vpiDefName:builtin
+|uhdmallPackages:
+\_package: work@enum_len_pkg (work@enum_len_pkg), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:8:1, endln:13:13
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:enum_len_pkg
+  |vpiFullName:work@enum_len_pkg
+  |vpiTypedef:
+  \_enum_typespec: (color), line:9:3, endln:9:43
+    |vpiParent:
+    \_package: work@enum_len_pkg (work@enum_len_pkg), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:8:1, endln:13:13
+    |vpiName:color
+    |vpiBaseTypespec:
+    \_ref_typespec: (enum_len_pkg::color)
+      |vpiParent:
+      \_enum_typespec: (color), line:9:3, endln:9:43
+      |vpiFullName:enum_len_pkg::color
+      |vpiActual:
+      \_logic_typespec: 
+    |vpiEnumConst:
+    \_enum_const: (red), line:9:18, endln:9:21
+      |vpiParent:
+      \_enum_typespec: (color), line:9:3, endln:9:43
+      |vpiName:red
+      |UINT:0
+      |vpiDecompile:0
+      |vpiSize:32
+    |vpiEnumConst:
+    \_enum_const: (green), line:9:23, endln:9:28
+      |vpiParent:
+      \_enum_typespec: (color), line:9:3, endln:9:43
+      |vpiName:green
+      |UINT:1
+      |vpiDecompile:1
+      |vpiSize:32
+    |vpiEnumConst:
+    \_enum_const: (blue), line:9:30, endln:9:34
+      |vpiParent:
+      \_enum_typespec: (color), line:9:3, endln:9:43
+      |vpiName:blue
+      |UINT:2
+      |vpiDecompile:2
+      |vpiSize:32
+    |vpiEnumConst:
+    \_enum_const: (white), line:9:36, endln:9:41
+      |vpiParent:
+      \_enum_typespec: (color), line:9:3, endln:9:43
+      |vpiName:white
+      |UINT:3
+      |vpiDecompile:3
+      |vpiSize:32
+  |vpiTypedef:
+  \_enum_typespec: (color), line:9:3, endln:9:43
+  |vpiTypedef:
+  \_array_typespec: (bvc), line:11:3, endln:11:45
+    |vpiParent:
+    \_package: work@enum_len_pkg (work@enum_len_pkg), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:8:1, endln:13:13
+    |vpiName:bvc
+    |vpiArrayType:1
+    |vpiElemTypespec:
+    \_ref_typespec: (enum_len_pkg::bvc::bit)
+      |vpiParent:
+      \_array_typespec: (bvc), line:11:3, endln:11:45
+      |vpiName:bit
+      |vpiFullName:enum_len_pkg::bvc::bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+    |vhpiIsUnconstrainedP:1
+    |vpiIndexTypespecs:
+    \_ref_typespec: (enum_len_pkg::bvc::color)
+      |vpiParent:
+      \_array_typespec: (bvc), line:11:3, endln:11:45
+      |vpiName:color
+      |vpiFullName:enum_len_pkg::bvc::color
+      |vpiActual:
+      \_enum_typespec: (color), line:9:3, endln:9:43
+  |vpiTypedef:
+  \_array_typespec: (wvc), line:12:3, endln:12:44
+    |vpiParent:
+    \_package: work@enum_len_pkg (work@enum_len_pkg), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:8:1, endln:13:13
+    |vpiName:wvc
+    |vpiArrayType:1
+    |vpiElemTypespec:
+    \_ref_typespec: (enum_len_pkg::wvc::bit)
+      |vpiParent:
+      \_array_typespec: (wvc), line:12:3, endln:12:44
+      |vpiName:bit
+      |vpiFullName:enum_len_pkg::wvc::bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+    |vhpiIsUnconstrainedP:1
+    |vpiIndexTypespecs:
+    \_ref_typespec: (enum_len_pkg::wvc::color)
+      |vpiParent:
+      \_array_typespec: (wvc), line:12:3, endln:12:44
+      |vpiName:color
+      |vpiFullName:enum_len_pkg::wvc::color
+      |vpiActual:
+      \_enum_typespec: (color), line:9:3, endln:9:43
+  |vpiDefName:work@enum_len_pkg
+  |vpiLibrary:work
+  |vpiLanguage:1
+  |vhpiLibLogicalNameP:work
+|uhdmtopPackages:
+\_package: builtin (builtin::)
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:builtin
+  |vpiFullName:builtin::
+  |vpiDefName:builtin
+  |vpiTop:1
+  |vpiClassDefn:
+  \_class_defn: (builtin::any_sverilog_class)
+    |vpiParent:
+    \_package: builtin (builtin::)
+    |vpiName:any_sverilog_class
+    |vpiFullName:builtin::any_sverilog_class
+  |vpiClassDefn:
+  \_class_defn: (builtin::array)
+    |vpiParent:
+    \_package: builtin (builtin::)
+    |vpiName:array
+    |vpiFullName:builtin::array
+  |vpiClassDefn:
+  \_class_defn: (builtin::queue)
+    |vpiParent:
+    \_package: builtin (builtin::)
+    |vpiName:queue
+    |vpiFullName:builtin::queue
+  |vpiClassDefn:
+  \_class_defn: (builtin::string)
+    |vpiParent:
+    \_package: builtin (builtin::)
+    |vpiName:string
+    |vpiFullName:builtin::string
+  |vpiClassDefn:
+  \_class_defn: (builtin::system)
+    |vpiParent:
+    \_package: builtin (builtin::)
+    |vpiName:system
+    |vpiFullName:builtin::system
+|uhdmtopPackages:
+\_package: work@enum_len_pkg (work@enum_len_pkg), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:8:1, endln:13:13
+|uhdmallClasses:
+\_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:1:3, endln:27:11
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:work@mailbox
+  |vpiMethod:
+  \_function: (work@mailbox::new), line:3:5, endln:4:16
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:1:3, endln:27:11
+    |vpiName:new
+    |vpiFullName:work@mailbox::new
+    |vpiMethod:1
+    |vpiReturn:
+    \_class_var: (work@mailbox::new), line:3:23, endln:3:28
+      |vpiParent:
+      \_function: (work@mailbox::new), line:3:5, endln:4:16
+      |vpiTypespec:
+      \_ref_typespec: (work@mailbox::new)
+        |vpiParent:
+        \_class_var: (work@mailbox::new), line:3:23, endln:3:28
+        |vpiFullName:work@mailbox::new
+        |vpiActual:
+        \_class_typespec: 
+      |vpiFullName:work@mailbox::new
+    |vpiIODecl:
+    \_io_decl: (bound), line:3:23, endln:3:28
+      |vpiParent:
+      \_function: (work@mailbox::new), line:3:5, endln:4:16
+      |vpiDirection:1
+      |vpiName:bound
+      |vpiExpr:
+      \_constant: , line:3:31, endln:3:32
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (work@mailbox::new::bound)
+        |vpiParent:
+        \_io_decl: (bound), line:3:23, endln:3:28
+        |vpiFullName:work@mailbox::new::bound
+        |vpiActual:
+        \_int_typespec: , line:3:19, endln:3:22
+  |vpiMethod:
+  \_function: (work@mailbox::num), line:6:5, endln:7:16
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:1:3, endln:27:11
+    |vpiName:num
+    |vpiFullName:work@mailbox::num
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_int_var: (work@mailbox::num), line:6:14, endln:6:17
+      |vpiParent:
+      \_function: (work@mailbox::num), line:6:5, endln:7:16
+      |vpiTypespec:
+      \_ref_typespec: (work@mailbox::num)
+        |vpiParent:
+        \_int_var: (work@mailbox::num), line:6:14, endln:6:17
+        |vpiFullName:work@mailbox::num
+        |vpiActual:
+        \_int_typespec: , line:6:14, endln:6:17
+      |vpiFullName:work@mailbox::num
+      |vpiSigned:1
+  |vpiMethod:
+  \_task: (work@mailbox::put), line:9:5, endln:10:12
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:1:3, endln:27:11
+    |vpiName:put
+    |vpiFullName:work@mailbox::put
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiIODecl:
+    \_io_decl: (message), line:9:15, endln:9:22
+      |vpiParent:
+      \_task: (work@mailbox::put), line:9:5, endln:10:12
+      |vpiDirection:1
+      |vpiName:message
+  |vpiMethod:
+  \_function: (work@mailbox::try_put), line:12:5, endln:13:16
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:1:3, endln:27:11
+    |vpiName:try_put
+    |vpiFullName:work@mailbox::try_put
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_logic_var: (work@mailbox::try_put)
+      |vpiParent:
+      \_function: (work@mailbox::try_put), line:12:5, endln:13:16
+      |vpiFullName:work@mailbox::try_put
+    |vpiIODecl:
+    \_io_decl: (message), line:12:23, endln:12:30
+      |vpiParent:
+      \_function: (work@mailbox::try_put), line:12:5, endln:13:16
+      |vpiDirection:1
+      |vpiName:message
+  |vpiMethod:
+  \_task: (work@mailbox::get), line:15:5, endln:16:12
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:1:3, endln:27:11
+    |vpiName:get
+    |vpiFullName:work@mailbox::get
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiIODecl:
+    \_io_decl: (message), line:15:19, endln:15:26
+      |vpiParent:
+      \_task: (work@mailbox::get), line:15:5, endln:16:12
+      |vpiDirection:6
+      |vpiName:message
+  |vpiMethod:
+  \_function: (work@mailbox::try_get), line:18:5, endln:19:16
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:1:3, endln:27:11
+    |vpiName:try_get
+    |vpiFullName:work@mailbox::try_get
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_int_var: (work@mailbox::try_get), line:18:14, endln:18:17
+      |vpiParent:
+      \_function: (work@mailbox::try_get), line:18:5, endln:19:16
+      |vpiTypespec:
+      \_ref_typespec: (work@mailbox::try_get)
+        |vpiParent:
+        \_int_var: (work@mailbox::try_get), line:18:14, endln:18:17
+        |vpiFullName:work@mailbox::try_get
+        |vpiActual:
+        \_int_typespec: , line:18:14, endln:18:17
+      |vpiFullName:work@mailbox::try_get
+      |vpiSigned:1
+    |vpiIODecl:
+    \_io_decl: (message), line:18:31, endln:18:38
+      |vpiParent:
+      \_function: (work@mailbox::try_get), line:18:5, endln:19:16
+      |vpiDirection:6
+      |vpiName:message
+  |vpiMethod:
+  \_task: (work@mailbox::peek), line:21:5, endln:22:12
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:1:3, endln:27:11
+    |vpiName:peek
+    |vpiFullName:work@mailbox::peek
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiIODecl:
+    \_io_decl: (message), line:21:20, endln:21:27
+      |vpiParent:
+      \_task: (work@mailbox::peek), line:21:5, endln:22:12
+      |vpiDirection:6
+      |vpiName:message
+  |vpiMethod:
+  \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:1:3, endln:27:11
+    |vpiName:try_peek
+    |vpiFullName:work@mailbox::try_peek
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_int_var: (work@mailbox::try_peek), line:24:14, endln:24:17
+      |vpiParent:
+      \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
+      |vpiTypespec:
+      \_ref_typespec: (work@mailbox::try_peek)
+        |vpiParent:
+        \_int_var: (work@mailbox::try_peek), line:24:14, endln:24:17
+        |vpiFullName:work@mailbox::try_peek
+        |vpiActual:
+        \_int_typespec: , line:24:14, endln:24:17
+      |vpiFullName:work@mailbox::try_peek
+      |vpiSigned:1
+    |vpiIODecl:
+    \_io_decl: (message), line:24:31, endln:24:38
+      |vpiParent:
+      \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
+      |vpiDirection:6
+      |vpiName:message
+|uhdmallClasses:
+\_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:30:3, endln:52:11
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:work@process
+  |vpiTypedef:
+  \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:30:3, endln:52:11
+    |vpiName:state
+    |vpiEnumConst:
+    \_enum_const: (FINISHED), line:32:20, endln:32:28
+      |vpiParent:
+      \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiName:FINISHED
+      |INT:0
+      |vpiDecompile:0
+      |vpiSize:64
+    |vpiEnumConst:
+    \_enum_const: (RUNNING), line:32:30, endln:32:37
+      |vpiParent:
+      \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiName:RUNNING
+      |INT:1
+      |vpiDecompile:1
+      |vpiSize:64
+    |vpiEnumConst:
+    \_enum_const: (WAITING), line:32:39, endln:32:46
+      |vpiParent:
+      \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiName:WAITING
+      |INT:2
+      |vpiDecompile:2
+      |vpiSize:64
+    |vpiEnumConst:
+    \_enum_const: (SUSPENDED), line:32:48, endln:32:57
+      |vpiParent:
+      \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiName:SUSPENDED
+      |INT:3
+      |vpiDecompile:3
+      |vpiSize:64
+    |vpiEnumConst:
+    \_enum_const: (KILLED), line:32:59, endln:32:65
+      |vpiParent:
+      \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiName:KILLED
+      |INT:4
+      |vpiDecompile:4
+      |vpiSize:64
+  |vpiMethod:
+  \_function: (work@process::self), line:34:5, endln:34:11
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:30:3, endln:52:11
+    |vpiName:self
+    |vpiFullName:work@process::self
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_class_var: (work@process::self), line:34:21, endln:34:28
+      |vpiParent:
+      \_function: (work@process::self), line:34:5, endln:34:11
+      |vpiTypespec:
+      \_ref_typespec: (work@process::self)
+        |vpiParent:
+        \_class_var: (work@process::self), line:34:21, endln:34:28
+        |vpiFullName:work@process::self
+        |vpiActual:
+        \_class_typespec: , line:34:21, endln:34:28
+      |vpiFullName:work@process::self
+  |vpiMethod:
+  \_function: (work@process::status), line:37:5, endln:38:16
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:30:3, endln:52:11
+    |vpiName:status
+    |vpiFullName:work@process::status
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_enum_var: (work@process::status), line:37:14, endln:37:19
+      |vpiParent:
+      \_function: (work@process::status), line:37:5, endln:38:16
+      |vpiTypespec:
+      \_ref_typespec: (work@process::status)
+        |vpiParent:
+        \_enum_var: (work@process::status), line:37:14, endln:37:19
+        |vpiFullName:work@process::status
+        |vpiActual:
+        \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiFullName:work@process::status
+  |vpiMethod:
+  \_task: (work@process::kill), line:40:5, endln:41:12
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:30:3, endln:52:11
+    |vpiName:kill
+    |vpiFullName:work@process::kill
+    |vpiMethod:1
+    |vpiVisibility:1
+  |vpiMethod:
+  \_task: (work@process::await), line:43:5, endln:44:12
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:30:3, endln:52:11
+    |vpiName:await
+    |vpiFullName:work@process::await
+    |vpiMethod:1
+    |vpiVisibility:1
+  |vpiMethod:
+  \_task: (work@process::suspend), line:46:5, endln:47:12
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:30:3, endln:52:11
+    |vpiName:suspend
+    |vpiFullName:work@process::suspend
+    |vpiMethod:1
+    |vpiVisibility:1
+  |vpiMethod:
+  \_task: (work@process::resume), line:49:5, endln:50:12
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:30:3, endln:52:11
+    |vpiName:resume
+    |vpiFullName:work@process::resume
+    |vpiMethod:1
+    |vpiVisibility:1
+|uhdmallClasses:
+\_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:55:3, endln:69:11
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:work@semaphore
+  |vpiMethod:
+  \_function: (work@semaphore::new), line:57:5, endln:58:16
+    |vpiParent:
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:55:3, endln:69:11
+    |vpiName:new
+    |vpiFullName:work@semaphore::new
+    |vpiMethod:1
+    |vpiReturn:
+    \_class_var: (work@semaphore::new), line:57:22, endln:57:30
+      |vpiParent:
+      \_function: (work@semaphore::new), line:57:5, endln:58:16
+      |vpiTypespec:
+      \_ref_typespec: (work@semaphore::new)
+        |vpiParent:
+        \_class_var: (work@semaphore::new), line:57:22, endln:57:30
+        |vpiFullName:work@semaphore::new
+        |vpiActual:
+        \_class_typespec: 
+      |vpiFullName:work@semaphore::new
+    |vpiIODecl:
+    \_io_decl: (keyCount), line:57:22, endln:57:30
+      |vpiParent:
+      \_function: (work@semaphore::new), line:57:5, endln:58:16
+      |vpiDirection:1
+      |vpiName:keyCount
+      |vpiExpr:
+      \_constant: , line:57:33, endln:57:34
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (work@semaphore::new::keyCount)
+        |vpiParent:
+        \_io_decl: (keyCount), line:57:22, endln:57:30
+        |vpiFullName:work@semaphore::new::keyCount
+        |vpiActual:
+        \_int_typespec: , line:57:18, endln:57:21
+  |vpiMethod:
+  \_function: (work@semaphore::put), line:60:5, endln:61:16
+    |vpiParent:
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:55:3, endln:69:11
+    |vpiName:put
+    |vpiFullName:work@semaphore::put
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiIODecl:
+    \_io_decl: (keyCount), line:60:27, endln:60:35
+      |vpiParent:
+      \_function: (work@semaphore::put), line:60:5, endln:61:16
+      |vpiDirection:1
+      |vpiName:keyCount
+      |vpiExpr:
+      \_constant: , line:60:38, endln:60:39
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (work@semaphore::put::keyCount)
+        |vpiParent:
+        \_io_decl: (keyCount), line:60:27, endln:60:35
+        |vpiFullName:work@semaphore::put::keyCount
+        |vpiActual:
+        \_int_typespec: , line:60:23, endln:60:26
+  |vpiMethod:
+  \_task: (work@semaphore::get), line:63:5, endln:64:12
+    |vpiParent:
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:55:3, endln:69:11
+    |vpiName:get
+    |vpiFullName:work@semaphore::get
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiIODecl:
+    \_io_decl: (keyCount), line:63:18, endln:63:26
+      |vpiParent:
+      \_task: (work@semaphore::get), line:63:5, endln:64:12
+      |vpiDirection:1
+      |vpiName:keyCount
+      |vpiExpr:
+      \_constant: , line:63:29, endln:63:30
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (work@semaphore::get::keyCount)
+        |vpiParent:
+        \_io_decl: (keyCount), line:63:18, endln:63:26
+        |vpiFullName:work@semaphore::get::keyCount
+        |vpiActual:
+        \_int_typespec: , line:63:14, endln:63:17
+  |vpiMethod:
+  \_function: (work@semaphore::try_get), line:66:5, endln:67:16
+    |vpiParent:
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:55:3, endln:69:11
+    |vpiName:try_get
+    |vpiFullName:work@semaphore::try_get
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_int_var: (work@semaphore::try_get), line:66:14, endln:66:17
+      |vpiParent:
+      \_function: (work@semaphore::try_get), line:66:5, endln:67:16
+      |vpiTypespec:
+      \_ref_typespec: (work@semaphore::try_get)
+        |vpiParent:
+        \_int_var: (work@semaphore::try_get), line:66:14, endln:66:17
+        |vpiFullName:work@semaphore::try_get
+        |vpiActual:
+        \_int_typespec: , line:66:14, endln:66:17
+      |vpiFullName:work@semaphore::try_get
+      |vpiSigned:1
+    |vpiIODecl:
+    \_io_decl: (keyCount), line:66:30, endln:66:38
+      |vpiParent:
+      \_function: (work@semaphore::try_get), line:66:5, endln:67:16
+      |vpiDirection:1
+      |vpiName:keyCount
+      |vpiExpr:
+      \_constant: , line:66:41, endln:66:42
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (work@semaphore::try_get::keyCount)
+        |vpiParent:
+        \_io_decl: (keyCount), line:66:30, endln:66:38
+        |vpiFullName:work@semaphore::try_get::keyCount
+        |vpiActual:
+        \_int_typespec: , line:66:26, endln:66:29
+|uhdmallModules:
+\_module_inst: work@enum_len_sub (work@enum_len_sub), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:16:1, endln:19:12
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:work@enum_len_sub
+  |vpiParameter:
+  \_parameter: (work@enum_len_sub.c), line:17:13, endln:17:14
+    |vpiParent:
+    \_module_inst: work@enum_len_sub (work@enum_len_sub), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:16:1, endln:19:12
+    |vpiTypespec:
+    \_ref_typespec: (work@enum_len_sub.c.bvc)
+      |vpiParent:
+      \_parameter: (work@enum_len_sub.c), line:17:13, endln:17:14
+      |vpiName:bvc
+      |vpiFullName:work@enum_len_sub.c.bvc
+      |vpiActual:
+      \_array_typespec: (bvc), line:11:3, endln:11:45
+    |vpiName:c
+    |vpiFullName:work@enum_len_sub.c
+  |vpiParameter:
+  \_parameter: (work@enum_len_sub.w), line:17:22, endln:17:23
+    |vpiParent:
+    \_module_inst: work@enum_len_sub (work@enum_len_sub), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:16:1, endln:19:12
+    |vpiTypespec:
+    \_ref_typespec: (work@enum_len_sub.w.wvc)
+      |vpiParent:
+      \_parameter: (work@enum_len_sub.w), line:17:22, endln:17:23
+      |vpiName:wvc
+      |vpiFullName:work@enum_len_sub.w.wvc
+      |vpiActual:
+      \_array_typespec: (wvc), line:12:3, endln:12:44
+    |vpiName:w
+    |vpiFullName:work@enum_len_sub.w
+  |vpiParamAssign:
+  \_param_assign: , line:17:13, endln:17:14
+    |vpiParent:
+    \_module_inst: work@enum_len_sub (work@enum_len_sub), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:16:1, endln:19:12
+    |vpiLhs:
+    \_parameter: (work@enum_len_sub.c), line:17:13, endln:17:14
+  |vpiParamAssign:
+  \_param_assign: , line:17:22, endln:17:23
+    |vpiParent:
+    \_module_inst: work@enum_len_sub (work@enum_len_sub), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:16:1, endln:19:12
+    |vpiLhs:
+    \_parameter: (work@enum_len_sub.w), line:17:22, endln:17:23
+  |vpiTypedef:
+  \_import_typespec: (work.enum_len_pkg), line:15:5, endln:15:26
+  |vpiDefName:work@enum_len_sub
+  |vpiLibrary:work
+  |vpiNet:
+  \_integer_net: (work@enum_len_sub.len_c), line:18:10, endln:18:15
+    |vpiParent:
+    \_module_inst: work@enum_len_sub (work@enum_len_sub), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:16:1, endln:19:12
+    |vpiTypespec:
+    \_ref_typespec: (work@enum_len_sub.len_c.natural)
+      |vpiParent:
+      \_integer_net: (work@enum_len_sub.len_c), line:18:10, endln:18:15
+      |vpiName:natural
+      |vpiFullName:work@enum_len_sub.len_c.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vpiName:len_c
+    |vpiFullName:work@enum_len_sub.len_c
+  |vpiNet:
+  \_integer_net: (work@enum_len_sub.len_w), line:18:17, endln:18:22
+    |vpiParent:
+    \_module_inst: work@enum_len_sub (work@enum_len_sub), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:16:1, endln:19:12
+    |vpiTypespec:
+    \_ref_typespec: (work@enum_len_sub.len_w.natural)
+      |vpiParent:
+      \_integer_net: (work@enum_len_sub.len_w), line:18:17, endln:18:22
+      |vpiName:natural
+      |vpiFullName:work@enum_len_sub.len_w.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vpiName:len_w
+    |vpiFullName:work@enum_len_sub.len_w
+  |vpiNet:
+  \_integer_net: (work@enum_len_sub.left_w), line:18:24, endln:18:30
+    |vpiParent:
+    \_module_inst: work@enum_len_sub (work@enum_len_sub), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:16:1, endln:19:12
+    |vpiTypespec:
+    \_ref_typespec: (work@enum_len_sub.left_w.natural)
+      |vpiParent:
+      \_integer_net: (work@enum_len_sub.left_w), line:18:24, endln:18:30
+      |vpiName:natural
+      |vpiFullName:work@enum_len_sub.left_w.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vpiName:left_w
+    |vpiFullName:work@enum_len_sub.left_w
+  |vpiNet:
+  \_logic_net: (work@enum_len_sub.w0), line:18:46, endln:18:48
+    |vpiParent:
+    \_module_inst: work@enum_len_sub (work@enum_len_sub), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:16:1, endln:19:12
+    |vpiTypespec:
+    \_ref_typespec: (work@enum_len_sub.w0.bit)
+      |vpiParent:
+      \_logic_net: (work@enum_len_sub.w0), line:18:46, endln:18:48
+      |vpiName:bit
+      |vpiFullName:work@enum_len_sub.w0.bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+    |vpiName:w0
+    |vpiFullName:work@enum_len_sub.w0
+    |vpiNetType:36
+  |vpiLanguage:1
+  |vhpiLibLogicalNameP:work
+  |vpiPort:
+  \_port: (len_c), line:18:10, endln:18:15
+    |vpiParent:
+    \_module_inst: work@enum_len_sub (work@enum_len_sub), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:16:1, endln:19:12
+    |vpiName:len_c
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@enum_len_sub.len_c), line:18:10, endln:18:15
+      |vpiParent:
+      \_port: (len_c), line:18:10, endln:18:15
+      |vpiName:len_c
+      |vpiFullName:work@enum_len_sub.len_c
+      |vpiActual:
+      \_integer_net: (work@enum_len_sub.len_c), line:18:10, endln:18:15
+    |vpiTypedef:
+    \_ref_typespec: (work@enum_len_sub.len_c.natural)
+      |vpiParent:
+      \_port: (len_c), line:18:10, endln:18:15
+      |vpiName:natural
+      |vpiFullName:work@enum_len_sub.len_c.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (len_w), line:18:17, endln:18:22
+    |vpiParent:
+    \_module_inst: work@enum_len_sub (work@enum_len_sub), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:16:1, endln:19:12
+    |vpiName:len_w
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@enum_len_sub.len_w), line:18:17, endln:18:22
+      |vpiParent:
+      \_port: (len_w), line:18:17, endln:18:22
+      |vpiName:len_w
+      |vpiFullName:work@enum_len_sub.len_w
+      |vpiActual:
+      \_integer_net: (work@enum_len_sub.len_w), line:18:17, endln:18:22
+    |vpiTypedef:
+    \_ref_typespec: (work@enum_len_sub.len_w.natural)
+      |vpiParent:
+      \_port: (len_w), line:18:17, endln:18:22
+      |vpiName:natural
+      |vpiFullName:work@enum_len_sub.len_w.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (left_w), line:18:24, endln:18:30
+    |vpiParent:
+    \_module_inst: work@enum_len_sub (work@enum_len_sub), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:16:1, endln:19:12
+    |vpiName:left_w
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@enum_len_sub.left_w), line:18:24, endln:18:30
+      |vpiParent:
+      \_port: (left_w), line:18:24, endln:18:30
+      |vpiName:left_w
+      |vpiFullName:work@enum_len_sub.left_w
+      |vpiActual:
+      \_integer_net: (work@enum_len_sub.left_w), line:18:24, endln:18:30
+    |vpiTypedef:
+    \_ref_typespec: (work@enum_len_sub.left_w.natural)
+      |vpiParent:
+      \_port: (left_w), line:18:24, endln:18:30
+      |vpiName:natural
+      |vpiFullName:work@enum_len_sub.left_w.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (w0), line:18:46, endln:18:48
+    |vpiParent:
+    \_module_inst: work@enum_len_sub (work@enum_len_sub), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:16:1, endln:19:12
+    |vpiName:w0
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@enum_len_sub.w0), line:18:46, endln:18:48
+      |vpiParent:
+      \_port: (w0), line:18:46, endln:18:48
+      |vpiName:w0
+      |vpiFullName:work@enum_len_sub.w0
+      |vpiActual:
+      \_logic_net: (work@enum_len_sub.w0), line:18:46, endln:18:48
+    |vpiTypedef:
+    \_ref_typespec: (work@enum_len_sub.w0.bit)
+      |vpiParent:
+      \_port: (w0), line:18:46, endln:18:48
+      |vpiName:bit
+      |vpiFullName:work@enum_len_sub.w0.bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+    |vhpiModeP:1002
+  |vpiContAssign:
+  \_cont_assign: , line:22:3, endln:22:21
+    |vpiParent:
+    \_module_inst: work@enum_len_sub (work@enum_len_sub), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:16:1, endln:19:12
+    |vpiRhs:
+    \_attribute_name: (length), line:22:12, endln:22:20
+      |vpiParent:
+      \_cont_assign: , line:22:3, endln:22:21
+      |vpiName:length
+      |vpiPrefix:
+      \_ref_obj: (work@enum_len_sub.c), line:22:12, endln:22:13
+        |vpiParent:
+        \_attribute_name: (length), line:22:12, endln:22:20
+        |vpiName:c
+        |vpiFullName:work@enum_len_sub.c
+        |vpiActual:
+        \_parameter: (work@enum_len_sub.c), line:17:13, endln:17:14
+    |vpiLhs:
+    \_ref_obj: (work@enum_len_sub.len_c), line:22:3, endln:22:8
+      |vpiParent:
+      \_cont_assign: , line:22:3, endln:22:21
+      |vpiName:len_c
+      |vpiFullName:work@enum_len_sub.len_c
+      |vpiActual:
+      \_integer_net: (work@enum_len_sub.len_c), line:18:10, endln:18:15
+  |vpiContAssign:
+  \_cont_assign: , line:23:3, endln:23:21
+    |vpiParent:
+    \_module_inst: work@enum_len_sub (work@enum_len_sub), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:16:1, endln:19:12
+    |vpiRhs:
+    \_attribute_name: (length), line:23:12, endln:23:20
+      |vpiParent:
+      \_cont_assign: , line:23:3, endln:23:21
+      |vpiName:length
+      |vpiPrefix:
+      \_ref_obj: (work@enum_len_sub.w), line:23:12, endln:23:13
+        |vpiParent:
+        \_attribute_name: (length), line:23:12, endln:23:20
+        |vpiName:w
+        |vpiFullName:work@enum_len_sub.w
+        |vpiActual:
+        \_parameter: (work@enum_len_sub.w), line:17:22, endln:17:23
+    |vpiLhs:
+    \_ref_obj: (work@enum_len_sub.len_w), line:23:3, endln:23:8
+      |vpiParent:
+      \_cont_assign: , line:23:3, endln:23:21
+      |vpiName:len_w
+      |vpiFullName:work@enum_len_sub.len_w
+      |vpiActual:
+      \_integer_net: (work@enum_len_sub.len_w), line:18:17, endln:18:22
+  |vpiContAssign:
+  \_cont_assign: , line:24:3, endln:24:31
+    |vpiParent:
+    \_module_inst: work@enum_len_sub (work@enum_len_sub), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:16:1, endln:19:12
+    |vpiRhs:
+    \_attribute_name: (pos), line:24:13, endln:24:22
+      |vpiParent:
+      \_cont_assign: , line:24:3, endln:24:31
+      |vpiName:pos
+      |vpiPrefix:
+      \_ref_typespec: (work@enum_len_sub.pos.color)
+        |vpiParent:
+        \_attribute_name: (pos), line:24:13, endln:24:22
+        |vpiName:color
+        |vpiFullName:work@enum_len_sub.pos.color
+        |vpiActual:
+        \_enum_typespec: (color), line:9:3, endln:9:43
+      |vpiArgument:
+      \_attribute_name: (left), line:24:23, endln:24:29
+        |vpiParent:
+        \_attribute_name: (pos), line:24:13, endln:24:22
+        |vpiName:left
+        |vpiPrefix:
+        \_ref_obj: (work@enum_len_sub.w), line:24:23, endln:24:24
+          |vpiParent:
+          \_attribute_name: (left), line:24:23, endln:24:29
+          |vpiName:w
+          |vpiFullName:work@enum_len_sub.w
+          |vpiActual:
+          \_parameter: (work@enum_len_sub.w), line:17:22, endln:17:23
+    |vpiLhs:
+    \_ref_obj: (work@enum_len_sub.left_w), line:24:3, endln:24:9
+      |vpiParent:
+      \_cont_assign: , line:24:3, endln:24:31
+      |vpiName:left_w
+      |vpiFullName:work@enum_len_sub.left_w
+      |vpiActual:
+      \_integer_net: (work@enum_len_sub.left_w), line:18:24, endln:18:30
+  |vpiContAssign:
+  \_cont_assign: , line:25:3, endln:25:18
+    |vpiParent:
+    \_module_inst: work@enum_len_sub (work@enum_len_sub), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:16:1, endln:19:12
+    |vpiRhs:
+    \_bit_select: (work@enum_len_sub.w), line:25:9, endln:25:17
+      |vpiParent:
+      \_cont_assign: , line:25:3, endln:25:18
+      |vpiName:w
+      |vpiFullName:work@enum_len_sub.w
+      |vpiActual:
+      \_parameter: (work@enum_len_sub.w), line:17:22, endln:17:23
+      |vpiIndex:
+      \_ref_obj: (work@enum_len_sub.green), line:25:11, endln:25:16
+        |vpiParent:
+        \_bit_select: (work@enum_len_sub.w), line:25:9, endln:25:17
+        |vpiTypespec:
+        \_ref_typespec: (work@enum_len_sub.green)
+          |vpiParent:
+          \_ref_obj: (work@enum_len_sub.green), line:25:11, endln:25:16
+          |vpiName:color
+          |vpiFullName:work@enum_len_sub.green
+          |vpiActual:
+          \_enum_typespec: (color), line:9:3, endln:9:43
+        |vpiName:green
+        |vpiFullName:work@enum_len_sub.green
+        |vpiActual:
+        \_enum_const: (green), line:9:23, endln:9:28
+    |vpiLhs:
+    \_ref_obj: (work@enum_len_sub.w0), line:25:3, endln:25:5
+      |vpiParent:
+      \_cont_assign: , line:25:3, endln:25:18
+      |vpiName:w0
+      |vpiFullName:work@enum_len_sub.w0
+      |vpiActual:
+      \_logic_net: (work@enum_len_sub.w0), line:18:46, endln:18:48
+  |vpiArchitectureName:a
+|uhdmallModules:
+\_module_inst: work@enum_len_gen (work@enum_len_gen), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:28:1, endln:31:12
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:work@enum_len_gen
+  |vpiParameter:
+  \_type_parameter: (work@enum_len_gen.t3), line:29:18, endln:29:20
+    |vpiParent:
+    \_module_inst: work@enum_len_gen (work@enum_len_gen), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:28:1, endln:31:12
+    |vpiName:t3
+    |vpiFullName:work@enum_len_gen.t3
+  |vpiParameter:
+  \_type_parameter: (work@enum_len_gen.t7), line:29:35, endln:29:37
+    |vpiParent:
+    \_module_inst: work@enum_len_gen (work@enum_len_gen), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:28:1, endln:31:12
+    |vpiName:t7
+    |vpiFullName:work@enum_len_gen.t7
+  |vpiParameter:
+  \_parameter: (work@enum_len_gen.c), line:29:69, endln:29:70
+    |vpiParent:
+    \_module_inst: work@enum_len_gen (work@enum_len_gen), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:28:1, endln:31:12
+    |vpiTypespec:
+    \_ref_typespec: (work@enum_len_gen.c.t7)
+      |vpiParent:
+      \_parameter: (work@enum_len_gen.c), line:29:69, endln:29:70
+      |vpiName:t7
+      |vpiFullName:work@enum_len_gen.c.t7
+      |vpiActual:
+      \_logic_typespec: (t7), line:29:35, endln:29:37
+    |vpiName:c
+    |vpiFullName:work@enum_len_gen.c
+  |vpiParamAssign:
+  \_param_assign: , line:29:69, endln:29:70
+    |vpiParent:
+    \_module_inst: work@enum_len_gen (work@enum_len_gen), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:28:1, endln:31:12
+    |vpiLhs:
+    \_parameter: (work@enum_len_gen.c), line:29:69, endln:29:70
+  |vpiDefName:work@enum_len_gen
+  |vpiLibrary:work
+  |vpiNet:
+  \_integer_net: (work@enum_len_gen.len), line:30:10, endln:30:13
+    |vpiParent:
+    \_module_inst: work@enum_len_gen (work@enum_len_gen), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:28:1, endln:31:12
+    |vpiTypespec:
+    \_ref_typespec: (work@enum_len_gen.len.natural)
+      |vpiParent:
+      \_integer_net: (work@enum_len_gen.len), line:30:10, endln:30:13
+      |vpiName:natural
+      |vpiFullName:work@enum_len_gen.len.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vpiName:len
+    |vpiFullName:work@enum_len_gen.len
+  |vpiLanguage:1
+  |vhpiLibLogicalNameP:work
+  |vpiPort:
+  \_port: (len), line:30:10, endln:30:13
+    |vpiParent:
+    \_module_inst: work@enum_len_gen (work@enum_len_gen), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:28:1, endln:31:12
+    |vpiName:len
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@enum_len_gen.len), line:30:10, endln:30:13
+      |vpiParent:
+      \_port: (len), line:30:10, endln:30:13
+      |vpiName:len
+      |vpiFullName:work@enum_len_gen.len
+      |vpiActual:
+      \_integer_net: (work@enum_len_gen.len), line:30:10, endln:30:13
+    |vpiTypedef:
+    \_ref_typespec: (work@enum_len_gen.len.natural)
+      |vpiParent:
+      \_port: (len), line:30:10, endln:30:13
+      |vpiName:natural
+      |vpiFullName:work@enum_len_gen.len.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vhpiModeP:1002
+  |vpiContAssign:
+  \_cont_assign: , line:34:3, endln:34:19
+    |vpiParent:
+    \_module_inst: work@enum_len_gen (work@enum_len_gen), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:28:1, endln:31:12
+    |vpiRhs:
+    \_attribute_name: (length), line:34:10, endln:34:18
+      |vpiParent:
+      \_cont_assign: , line:34:3, endln:34:19
+      |vpiName:length
+      |vpiPrefix:
+      \_ref_obj: (work@enum_len_gen.c), line:34:10, endln:34:11
+        |vpiParent:
+        \_attribute_name: (length), line:34:10, endln:34:18
+        |vpiName:c
+        |vpiFullName:work@enum_len_gen.c
+        |vpiActual:
+        \_parameter: (work@enum_len_gen.c), line:29:69, endln:29:70
+    |vpiLhs:
+    \_ref_obj: (work@enum_len_gen.len), line:34:3, endln:34:6
+      |vpiParent:
+      \_cont_assign: , line:34:3, endln:34:19
+      |vpiName:len
+      |vpiFullName:work@enum_len_gen.len
+      |vpiActual:
+      \_integer_net: (work@enum_len_gen.len), line:30:10, endln:30:13
+  |vpiArchitectureName:a
+|uhdmallModules:
+\_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:work@dut
+  |vpiTypedef:
+  \_import_typespec: (work.enum_len_pkg), line:37:5, endln:37:26
+  |vpiDefName:work@dut
+  |vpiLibrary:work
+  |vpiNet:
+  \_integer_net: (work@dut.len_1), line:39:10, endln:39:15
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.len_1.natural)
+      |vpiParent:
+      \_integer_net: (work@dut.len_1), line:39:10, endln:39:15
+      |vpiName:natural
+      |vpiFullName:work@dut.len_1.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vpiName:len_1
+    |vpiFullName:work@dut.len_1
+  |vpiNet:
+  \_integer_net: (work@dut.len_2), line:39:17, endln:39:22
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.len_2.natural)
+      |vpiParent:
+      \_integer_net: (work@dut.len_2), line:39:17, endln:39:22
+      |vpiName:natural
+      |vpiFullName:work@dut.len_2.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vpiName:len_2
+    |vpiFullName:work@dut.len_2
+  |vpiNet:
+  \_integer_net: (work@dut.left_2), line:39:24, endln:39:30
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.left_2.natural)
+      |vpiParent:
+      \_integer_net: (work@dut.left_2), line:39:24, endln:39:30
+      |vpiName:natural
+      |vpiFullName:work@dut.left_2.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vpiName:left_2
+    |vpiFullName:work@dut.left_2
+  |vpiNet:
+  \_integer_net: (work@dut.len_3), line:39:32, endln:39:37
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.len_3.natural)
+      |vpiParent:
+      \_integer_net: (work@dut.len_3), line:39:32, endln:39:37
+      |vpiName:natural
+      |vpiFullName:work@dut.len_3.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vpiName:len_3
+    |vpiFullName:work@dut.len_3
+  |vpiNet:
+  \_logic_net: (work@dut.check_1), line:40:10, endln:40:17
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.check_1.boolean)
+      |vpiParent:
+      \_logic_net: (work@dut.check_1), line:40:10, endln:40:17
+      |vpiName:boolean
+      |vpiFullName:work@dut.check_1.boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vpiName:check_1
+    |vpiFullName:work@dut.check_1
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.check_2), line:40:19, endln:40:26
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.check_2.boolean)
+      |vpiParent:
+      \_logic_net: (work@dut.check_2), line:40:19, endln:40:26
+      |vpiName:boolean
+      |vpiFullName:work@dut.check_2.boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vpiName:check_2
+    |vpiFullName:work@dut.check_2
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.check_3), line:40:28, endln:40:35
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.check_3.boolean)
+      |vpiParent:
+      \_logic_net: (work@dut.check_3), line:40:28, endln:40:35
+      |vpiName:boolean
+      |vpiFullName:work@dut.check_3.boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vpiName:check_3
+    |vpiFullName:work@dut.check_3
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.check_4), line:40:37, endln:40:44
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.check_4.boolean)
+      |vpiParent:
+      \_logic_net: (work@dut.check_4), line:40:37, endln:40:44
+      |vpiName:boolean
+      |vpiFullName:work@dut.check_4.boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vpiName:check_4
+    |vpiFullName:work@dut.check_4
+    |vpiNetType:36
+  |vpiNet:
+  \_integer_net: (work@dut.l1), line:43:10, endln:43:12
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.l1.natural)
+      |vpiParent:
+      \_integer_net: (work@dut.l1), line:43:10, endln:43:12
+      |vpiName:natural
+      |vpiFullName:work@dut.l1.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vpiName:l1
+    |vpiFullName:work@dut.l1
+  |vpiNet:
+  \_integer_net: (work@dut.l2), line:43:14, endln:43:16
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.l2.natural)
+      |vpiParent:
+      \_integer_net: (work@dut.l2), line:43:14, endln:43:16
+      |vpiName:natural
+      |vpiFullName:work@dut.l2.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vpiName:l2
+    |vpiFullName:work@dut.l2
+  |vpiNet:
+  \_integer_net: (work@dut.lf2), line:43:18, endln:43:21
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.lf2.natural)
+      |vpiParent:
+      \_integer_net: (work@dut.lf2), line:43:18, endln:43:21
+      |vpiName:natural
+      |vpiFullName:work@dut.lf2.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vpiName:lf2
+    |vpiFullName:work@dut.lf2
+  |vpiNet:
+  \_integer_net: (work@dut.l3), line:43:23, endln:43:25
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.l3.natural)
+      |vpiParent:
+      \_integer_net: (work@dut.l3), line:43:23, endln:43:25
+      |vpiName:natural
+      |vpiFullName:work@dut.l3.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vpiName:l3
+    |vpiFullName:work@dut.l3
+  |vpiNet:
+  \_logic_net: (work@dut.w0), line:44:10, endln:44:12
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.w0.bit)
+      |vpiParent:
+      \_logic_net: (work@dut.w0), line:44:10, endln:44:12
+      |vpiName:bit
+      |vpiFullName:work@dut.w0.bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+    |vpiName:w0
+    |vpiFullName:work@dut.w0
+    |vpiNetType:36
+  |vpiLanguage:1
+  |vhpiLibLogicalNameP:work
+  |vpiPort:
+  \_port: (len_1), line:39:10, endln:39:15
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiName:len_1
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.len_1), line:39:10, endln:39:15
+      |vpiParent:
+      \_port: (len_1), line:39:10, endln:39:15
+      |vpiName:len_1
+      |vpiFullName:work@dut.len_1
+      |vpiActual:
+      \_integer_net: (work@dut.len_1), line:39:10, endln:39:15
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.len_1.natural)
+      |vpiParent:
+      \_port: (len_1), line:39:10, endln:39:15
+      |vpiName:natural
+      |vpiFullName:work@dut.len_1.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (len_2), line:39:17, endln:39:22
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiName:len_2
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.len_2), line:39:17, endln:39:22
+      |vpiParent:
+      \_port: (len_2), line:39:17, endln:39:22
+      |vpiName:len_2
+      |vpiFullName:work@dut.len_2
+      |vpiActual:
+      \_integer_net: (work@dut.len_2), line:39:17, endln:39:22
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.len_2.natural)
+      |vpiParent:
+      \_port: (len_2), line:39:17, endln:39:22
+      |vpiName:natural
+      |vpiFullName:work@dut.len_2.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (left_2), line:39:24, endln:39:30
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiName:left_2
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.left_2), line:39:24, endln:39:30
+      |vpiParent:
+      \_port: (left_2), line:39:24, endln:39:30
+      |vpiName:left_2
+      |vpiFullName:work@dut.left_2
+      |vpiActual:
+      \_integer_net: (work@dut.left_2), line:39:24, endln:39:30
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.left_2.natural)
+      |vpiParent:
+      \_port: (left_2), line:39:24, endln:39:30
+      |vpiName:natural
+      |vpiFullName:work@dut.left_2.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (len_3), line:39:32, endln:39:37
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiName:len_3
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.len_3), line:39:32, endln:39:37
+      |vpiParent:
+      \_port: (len_3), line:39:32, endln:39:37
+      |vpiName:len_3
+      |vpiFullName:work@dut.len_3
+      |vpiActual:
+      \_integer_net: (work@dut.len_3), line:39:32, endln:39:37
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.len_3.natural)
+      |vpiParent:
+      \_port: (len_3), line:39:32, endln:39:37
+      |vpiName:natural
+      |vpiFullName:work@dut.len_3.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (check_1), line:40:10, endln:40:17
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiName:check_1
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.check_1), line:40:10, endln:40:17
+      |vpiParent:
+      \_port: (check_1), line:40:10, endln:40:17
+      |vpiName:check_1
+      |vpiFullName:work@dut.check_1
+      |vpiActual:
+      \_logic_net: (work@dut.check_1), line:40:10, endln:40:17
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.check_1.boolean)
+      |vpiParent:
+      \_port: (check_1), line:40:10, endln:40:17
+      |vpiName:boolean
+      |vpiFullName:work@dut.check_1.boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (check_2), line:40:19, endln:40:26
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiName:check_2
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.check_2), line:40:19, endln:40:26
+      |vpiParent:
+      \_port: (check_2), line:40:19, endln:40:26
+      |vpiName:check_2
+      |vpiFullName:work@dut.check_2
+      |vpiActual:
+      \_logic_net: (work@dut.check_2), line:40:19, endln:40:26
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.check_2.boolean)
+      |vpiParent:
+      \_port: (check_2), line:40:19, endln:40:26
+      |vpiName:boolean
+      |vpiFullName:work@dut.check_2.boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (check_3), line:40:28, endln:40:35
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiName:check_3
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.check_3), line:40:28, endln:40:35
+      |vpiParent:
+      \_port: (check_3), line:40:28, endln:40:35
+      |vpiName:check_3
+      |vpiFullName:work@dut.check_3
+      |vpiActual:
+      \_logic_net: (work@dut.check_3), line:40:28, endln:40:35
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.check_3.boolean)
+      |vpiParent:
+      \_port: (check_3), line:40:28, endln:40:35
+      |vpiName:boolean
+      |vpiFullName:work@dut.check_3.boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (check_4), line:40:37, endln:40:44
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiName:check_4
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.check_4), line:40:37, endln:40:44
+      |vpiParent:
+      \_port: (check_4), line:40:37, endln:40:44
+      |vpiName:check_4
+      |vpiFullName:work@dut.check_4
+      |vpiActual:
+      \_logic_net: (work@dut.check_4), line:40:37, endln:40:44
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.check_4.boolean)
+      |vpiParent:
+      \_port: (check_4), line:40:37, endln:40:44
+      |vpiName:boolean
+      |vpiFullName:work@dut.check_4.boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vhpiModeP:1002
+  |vpiContAssign:
+  \_cont_assign: , line:50:3, endln:50:15
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiRhs:
+    \_ref_obj: (work@dut.l1), line:50:12, endln:50:14
+      |vpiParent:
+      \_cont_assign: , line:50:3, endln:50:15
+      |vpiName:l1
+      |vpiFullName:work@dut.l1
+      |vpiActual:
+      \_integer_net: (work@dut.l1), line:43:10, endln:43:12
+    |vpiLhs:
+    \_ref_obj: (work@dut.len_1), line:50:3, endln:50:8
+      |vpiParent:
+      \_cont_assign: , line:50:3, endln:50:15
+      |vpiName:len_1
+      |vpiFullName:work@dut.len_1
+      |vpiActual:
+      \_integer_net: (work@dut.len_1), line:39:10, endln:39:15
+  |vpiContAssign:
+  \_cont_assign: , line:51:3, endln:51:15
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiRhs:
+    \_ref_obj: (work@dut.l2), line:51:12, endln:51:14
+      |vpiParent:
+      \_cont_assign: , line:51:3, endln:51:15
+      |vpiName:l2
+      |vpiFullName:work@dut.l2
+      |vpiActual:
+      \_integer_net: (work@dut.l2), line:43:14, endln:43:16
+    |vpiLhs:
+    \_ref_obj: (work@dut.len_2), line:51:3, endln:51:8
+      |vpiParent:
+      \_cont_assign: , line:51:3, endln:51:15
+      |vpiName:len_2
+      |vpiFullName:work@dut.len_2
+      |vpiActual:
+      \_integer_net: (work@dut.len_2), line:39:17, endln:39:22
+  |vpiContAssign:
+  \_cont_assign: , line:52:3, endln:52:17
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiRhs:
+    \_ref_obj: (work@dut.lf2), line:52:13, endln:52:16
+      |vpiParent:
+      \_cont_assign: , line:52:3, endln:52:17
+      |vpiName:lf2
+      |vpiFullName:work@dut.lf2
+      |vpiActual:
+      \_integer_net: (work@dut.lf2), line:43:18, endln:43:21
+    |vpiLhs:
+    \_ref_obj: (work@dut.left_2), line:52:3, endln:52:9
+      |vpiParent:
+      \_cont_assign: , line:52:3, endln:52:17
+      |vpiName:left_2
+      |vpiFullName:work@dut.left_2
+      |vpiActual:
+      \_integer_net: (work@dut.left_2), line:39:24, endln:39:30
+  |vpiContAssign:
+  \_cont_assign: , line:53:3, endln:53:15
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiRhs:
+    \_ref_obj: (work@dut.l3), line:53:12, endln:53:14
+      |vpiParent:
+      \_cont_assign: , line:53:3, endln:53:15
+      |vpiName:l3
+      |vpiFullName:work@dut.l3
+      |vpiActual:
+      \_integer_net: (work@dut.l3), line:43:23, endln:43:25
+    |vpiLhs:
+    \_ref_obj: (work@dut.len_3), line:53:3, endln:53:8
+      |vpiParent:
+      \_cont_assign: , line:53:3, endln:53:15
+      |vpiName:len_3
+      |vpiFullName:work@dut.len_3
+      |vpiActual:
+      \_integer_net: (work@dut.len_3), line:39:32, endln:39:37
+  |vpiContAssign:
+  \_cont_assign: , line:54:3, endln:54:21
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiRhs:
+    \_operation: , line:54:14, endln:54:20
+      |vpiParent:
+      \_cont_assign: , line:54:3, endln:54:21
+      |vpiOpType:14
+      |vpiOperand:
+      \_ref_obj: (work@dut.l1), line:54:14, endln:54:16
+        |vpiParent:
+        \_operation: , line:54:14, endln:54:20
+        |vpiName:l1
+        |vpiFullName:work@dut.l1
+        |vpiActual:
+        \_integer_net: (work@dut.l1), line:43:10, endln:43:12
+      |vpiOperand:
+      \_constant: , line:54:19, endln:54:20
+        |vpiParent:
+        \_operation: , line:54:14, endln:54:20
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@dut.check_1), line:54:3, endln:54:10
+      |vpiParent:
+      \_cont_assign: , line:54:3, endln:54:21
+      |vpiName:check_1
+      |vpiFullName:work@dut.check_1
+      |vpiActual:
+      \_logic_net: (work@dut.check_1), line:40:10, endln:40:17
+  |vpiContAssign:
+  \_cont_assign: , line:55:3, endln:55:46
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiRhs:
+    \_operation: , line:55:14, endln:55:45
+      |vpiParent:
+      \_cont_assign: , line:55:3, endln:55:46
+      |vpiOpType:26
+      |vpiOperand:
+      \_operation: , line:55:14, endln:55:32
+        |vpiParent:
+        \_operation: , line:55:14, endln:55:45
+        |vpiOpType:26
+        |vpiOperand:
+        \_operation: , line:55:14, endln:55:20
+          |vpiParent:
+          \_operation: , line:55:14, endln:55:32
+          |vpiOpType:14
+          |vpiOperand:
+          \_ref_obj: (work@dut.l2), line:55:14, endln:55:16
+            |vpiParent:
+            \_operation: , line:55:14, endln:55:20
+            |vpiName:l2
+            |vpiFullName:work@dut.l2
+            |vpiActual:
+            \_integer_net: (work@dut.l2), line:43:14, endln:43:16
+          |vpiOperand:
+          \_constant: , line:55:19, endln:55:20
+            |vpiParent:
+            \_operation: , line:55:14, endln:55:20
+            |vpiDecompile:3
+            |vpiSize:64
+            |UINT:3
+            |vpiConstType:9
+        |vpiOperand:
+        \_operation: , line:55:25, endln:55:32
+          |vpiParent:
+          \_operation: , line:55:14, endln:55:32
+          |vpiOpType:14
+          |vpiOperand:
+          \_ref_obj: (work@dut.lf2), line:55:25, endln:55:28
+            |vpiParent:
+            \_operation: , line:55:25, endln:55:32
+            |vpiName:lf2
+            |vpiFullName:work@dut.lf2
+            |vpiActual:
+            \_integer_net: (work@dut.lf2), line:43:18, endln:43:21
+          |vpiOperand:
+          \_constant: , line:55:31, endln:55:32
+            |vpiParent:
+            \_operation: , line:55:25, endln:55:32
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+      |vpiOperand:
+      \_operation: , line:55:37, endln:55:45
+        |vpiParent:
+        \_operation: , line:55:14, endln:55:45
+        |vpiOpType:14
+        |vpiOperand:
+        \_ref_obj: (work@dut.w0), line:55:37, endln:55:39
+          |vpiParent:
+          \_operation: , line:55:37, endln:55:45
+          |vpiName:w0
+          |vpiFullName:work@dut.w0
+          |vpiActual:
+          \_logic_net: (work@dut.w0), line:44:10, endln:44:12
+        |vpiOperand:
+        \_constant: , line:55:42, endln:55:45
+          |vpiParent:
+          \_operation: , line:55:37, endln:55:45
+          |vpiDecompile:'1'
+          |vpiSize:1
+          |BIN:1
+          |vpiConstType:3
+    |vpiLhs:
+    \_ref_obj: (work@dut.check_2), line:55:3, endln:55:10
+      |vpiParent:
+      \_cont_assign: , line:55:3, endln:55:46
+      |vpiName:check_2
+      |vpiFullName:work@dut.check_2
+      |vpiActual:
+      \_logic_net: (work@dut.check_2), line:40:19, endln:40:26
+  |vpiContAssign:
+  \_cont_assign: , line:56:3, endln:56:21
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiRhs:
+    \_operation: , line:56:14, endln:56:20
+      |vpiParent:
+      \_cont_assign: , line:56:3, endln:56:21
+      |vpiOpType:14
+      |vpiOperand:
+      \_ref_obj: (work@dut.l3), line:56:14, endln:56:16
+        |vpiParent:
+        \_operation: , line:56:14, endln:56:20
+        |vpiName:l3
+        |vpiFullName:work@dut.l3
+        |vpiActual:
+        \_integer_net: (work@dut.l3), line:43:23, endln:43:25
+      |vpiOperand:
+      \_constant: , line:56:19, endln:56:20
+        |vpiParent:
+        \_operation: , line:56:14, endln:56:20
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@dut.check_3), line:56:3, endln:56:10
+      |vpiParent:
+      \_cont_assign: , line:56:3, endln:56:21
+      |vpiName:check_3
+      |vpiFullName:work@dut.check_3
+      |vpiActual:
+      \_logic_net: (work@dut.check_3), line:40:28, endln:40:35
+  |vpiContAssign:
+  \_cont_assign: , line:57:3, endln:57:32
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiRhs:
+    \_operation: , line:57:14, endln:57:31
+      |vpiParent:
+      \_cont_assign: , line:57:3, endln:57:32
+      |vpiOpType:14
+      |vpiOperand:
+      \_operation: , line:57:14, endln:57:26
+        |vpiParent:
+        \_operation: , line:57:14, endln:57:31
+        |vpiOpType:24
+        |vpiOperand:
+        \_operation: , line:57:14, endln:57:21
+          |vpiParent:
+          \_operation: , line:57:14, endln:57:26
+          |vpiOpType:24
+          |vpiOperand:
+          \_ref_obj: (work@dut.l1), line:57:14, endln:57:16
+            |vpiParent:
+            \_operation: , line:57:14, endln:57:21
+            |vpiName:l1
+            |vpiFullName:work@dut.l1
+            |vpiActual:
+            \_integer_net: (work@dut.l1), line:43:10, endln:43:12
+          |vpiOperand:
+          \_ref_obj: (work@dut.l2), line:57:19, endln:57:21
+            |vpiParent:
+            \_operation: , line:57:14, endln:57:21
+            |vpiName:l2
+            |vpiFullName:work@dut.l2
+            |vpiActual:
+            \_integer_net: (work@dut.l2), line:43:14, endln:43:16
+        |vpiOperand:
+        \_ref_obj: (work@dut.l3), line:57:24, endln:57:26
+          |vpiParent:
+          \_operation: , line:57:14, endln:57:26
+          |vpiName:l3
+          |vpiFullName:work@dut.l3
+          |vpiActual:
+          \_integer_net: (work@dut.l3), line:43:23, endln:43:25
+      |vpiOperand:
+      \_constant: , line:57:29, endln:57:31
+        |vpiParent:
+        \_operation: , line:57:14, endln:57:31
+        |vpiDecompile:11
+        |vpiSize:64
+        |UINT:11
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@dut.check_4), line:57:3, endln:57:10
+      |vpiParent:
+      \_cont_assign: , line:57:3, endln:57:32
+      |vpiName:check_4
+      |vpiFullName:work@dut.check_4
+      |vpiActual:
+      \_logic_net: (work@dut.check_4), line:40:37, endln:40:44
+  |vpiRefModule:
+  \_ref_module: work@enum_len_sub (u1), line:46:3, endln:47:66
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiName:u1
+    |vpiDefName:work@enum_len_sub
+    |vpiPort:
+    \_port: (len_c), line:47:15, endln:47:26
+      |vpiParent:
+      \_ref_module: work@enum_len_sub (u1), line:46:3, endln:47:66
+      |vpiName:len_c
+      |vpiHighConn:
+      \_ref_obj: (work@dut.l1), line:47:24, endln:47:26
+        |vpiParent:
+        \_port: (len_c), line:47:15, endln:47:26
+        |vpiName:l1
+        |vpiFullName:work@dut.l1
+        |vpiActual:
+        \_integer_net: (work@dut.l1), line:43:10, endln:43:12
+    |vpiPort:
+    \_port: (len_w), line:47:28, endln:47:39
+      |vpiParent:
+      \_ref_module: work@enum_len_sub (u1), line:46:3, endln:47:66
+      |vpiName:len_w
+      |vpiHighConn:
+      \_ref_obj: (work@dut.l2), line:47:37, endln:47:39
+        |vpiParent:
+        \_port: (len_w), line:47:28, endln:47:39
+        |vpiName:l2
+        |vpiFullName:work@dut.l2
+        |vpiActual:
+        \_integer_net: (work@dut.l2), line:43:14, endln:43:16
+    |vpiPort:
+    \_port: (left_w), line:47:41, endln:47:54
+      |vpiParent:
+      \_ref_module: work@enum_len_sub (u1), line:46:3, endln:47:66
+      |vpiName:left_w
+      |vpiHighConn:
+      \_ref_obj: (work@dut.lf2), line:47:51, endln:47:54
+        |vpiParent:
+        \_port: (left_w), line:47:41, endln:47:54
+        |vpiName:lf2
+        |vpiFullName:work@dut.lf2
+        |vpiActual:
+        \_integer_net: (work@dut.lf2), line:43:18, endln:43:21
+    |vpiPort:
+    \_port: (w0), line:47:56, endln:47:64
+      |vpiParent:
+      \_ref_module: work@enum_len_sub (u1), line:46:3, endln:47:66
+      |vpiName:w0
+      |vpiHighConn:
+      \_ref_obj: (work@dut.w0), line:47:62, endln:47:64
+        |vpiParent:
+        \_port: (w0), line:47:56, endln:47:64
+        |vpiName:w0
+        |vpiFullName:work@dut.w0
+        |vpiActual:
+        \_logic_net: (work@dut.w0), line:44:10, endln:44:12
+  |vpiRefModule:
+  \_ref_module: work@enum_len_gen (u3), line:48:3, endln:49:26
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiName:u3
+    |vpiDefName:work@enum_len_gen
+    |vpiPort:
+    \_port: (len), line:49:15, endln:49:24
+      |vpiParent:
+      \_ref_module: work@enum_len_gen (u3), line:48:3, endln:49:26
+      |vpiName:len
+      |vpiHighConn:
+      \_ref_obj: (work@dut.l3), line:49:22, endln:49:24
+        |vpiParent:
+        \_port: (len), line:49:15, endln:49:24
+        |vpiName:l3
+        |vpiFullName:work@dut.l3
+        |vpiActual:
+        \_integer_net: (work@dut.l3), line:43:23, endln:43:25
+  |vpiArchitectureName:a
+|vpiTypedef:
+\_bit_typespec: (bit)
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:bit
+|vpiTypedef:
+\_int_typespec: (natural)
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:natural
+  |vpiSigned:1
+|vpiTypedef:
+\_bit_typespec: (boolean)
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:boolean
+|vpiTypedef:
+\_int_typespec: (positive)
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:positive
+  |vpiSigned:1
+|uhdmtopModules:
+\_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:work@dut
+  |vpiTypedef:
+  \_import_typespec: (work.enum_len_pkg), line:37:5, endln:37:26
+  |vpiDefName:work@dut
+  |vpiLibrary:work
+  |vpiTop:1
+  |vpiNet:
+  \_integer_net: (work@dut.len_1), line:39:10, endln:39:15
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.len_1.natural)
+      |vpiParent:
+      \_integer_net: (work@dut.len_1), line:39:10, endln:39:15
+      |vpiName:natural
+      |vpiFullName:work@dut.len_1.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vpiName:len_1
+    |vpiFullName:work@dut.len_1
+  |vpiNet:
+  \_integer_net: (work@dut.len_2), line:39:17, endln:39:22
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.len_2.natural)
+      |vpiParent:
+      \_integer_net: (work@dut.len_2), line:39:17, endln:39:22
+      |vpiName:natural
+      |vpiFullName:work@dut.len_2.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vpiName:len_2
+    |vpiFullName:work@dut.len_2
+  |vpiNet:
+  \_integer_net: (work@dut.left_2), line:39:24, endln:39:30
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.left_2.natural)
+      |vpiParent:
+      \_integer_net: (work@dut.left_2), line:39:24, endln:39:30
+      |vpiName:natural
+      |vpiFullName:work@dut.left_2.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vpiName:left_2
+    |vpiFullName:work@dut.left_2
+  |vpiNet:
+  \_integer_net: (work@dut.len_3), line:39:32, endln:39:37
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.len_3.natural)
+      |vpiParent:
+      \_integer_net: (work@dut.len_3), line:39:32, endln:39:37
+      |vpiName:natural
+      |vpiFullName:work@dut.len_3.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vpiName:len_3
+    |vpiFullName:work@dut.len_3
+  |vpiNet:
+  \_logic_net: (work@dut.check_1), line:40:10, endln:40:17
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.check_1.boolean)
+      |vpiParent:
+      \_logic_net: (work@dut.check_1), line:40:10, endln:40:17
+      |vpiName:boolean
+      |vpiFullName:work@dut.check_1.boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vpiName:check_1
+    |vpiFullName:work@dut.check_1
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.check_2), line:40:19, endln:40:26
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.check_2.boolean)
+      |vpiParent:
+      \_logic_net: (work@dut.check_2), line:40:19, endln:40:26
+      |vpiName:boolean
+      |vpiFullName:work@dut.check_2.boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vpiName:check_2
+    |vpiFullName:work@dut.check_2
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.check_3), line:40:28, endln:40:35
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.check_3.boolean)
+      |vpiParent:
+      \_logic_net: (work@dut.check_3), line:40:28, endln:40:35
+      |vpiName:boolean
+      |vpiFullName:work@dut.check_3.boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vpiName:check_3
+    |vpiFullName:work@dut.check_3
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.check_4), line:40:37, endln:40:44
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.check_4.boolean)
+      |vpiParent:
+      \_logic_net: (work@dut.check_4), line:40:37, endln:40:44
+      |vpiName:boolean
+      |vpiFullName:work@dut.check_4.boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vpiName:check_4
+    |vpiFullName:work@dut.check_4
+    |vpiNetType:36
+  |vpiNet:
+  \_integer_net: (work@dut.l1), line:43:10, endln:43:12
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.l1.natural)
+      |vpiParent:
+      \_integer_net: (work@dut.l1), line:43:10, endln:43:12
+      |vpiName:natural
+      |vpiFullName:work@dut.l1.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vpiName:l1
+    |vpiFullName:work@dut.l1
+  |vpiNet:
+  \_integer_net: (work@dut.l2), line:43:14, endln:43:16
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.l2.natural)
+      |vpiParent:
+      \_integer_net: (work@dut.l2), line:43:14, endln:43:16
+      |vpiName:natural
+      |vpiFullName:work@dut.l2.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vpiName:l2
+    |vpiFullName:work@dut.l2
+  |vpiNet:
+  \_integer_net: (work@dut.lf2), line:43:18, endln:43:21
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.lf2.natural)
+      |vpiParent:
+      \_integer_net: (work@dut.lf2), line:43:18, endln:43:21
+      |vpiName:natural
+      |vpiFullName:work@dut.lf2.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vpiName:lf2
+    |vpiFullName:work@dut.lf2
+  |vpiNet:
+  \_integer_net: (work@dut.l3), line:43:23, endln:43:25
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.l3.natural)
+      |vpiParent:
+      \_integer_net: (work@dut.l3), line:43:23, endln:43:25
+      |vpiName:natural
+      |vpiFullName:work@dut.l3.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vpiName:l3
+    |vpiFullName:work@dut.l3
+  |vpiNet:
+  \_logic_net: (work@dut.w0), line:44:10, endln:44:12
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.w0.bit)
+      |vpiParent:
+      \_logic_net: (work@dut.w0), line:44:10, endln:44:12
+      |vpiName:bit
+      |vpiFullName:work@dut.w0.bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+    |vpiName:w0
+    |vpiFullName:work@dut.w0
+    |vpiNetType:36
+  |vpiLanguage:1
+  |vhpiLibLogicalNameP:work
+  |vpiTopModule:1
+  |vpiPort:
+  \_port: (len_1), line:39:10, endln:39:15
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiName:len_1
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.len_1), line:39:10, endln:39:15
+      |vpiParent:
+      \_port: (len_1), line:39:10, endln:39:15
+      |vpiName:len_1
+      |vpiFullName:work@dut.len_1
+      |vpiActual:
+      \_integer_net: (work@dut.len_1), line:39:10, endln:39:15
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.len_1.natural)
+      |vpiParent:
+      \_port: (len_1), line:39:10, endln:39:15
+      |vpiName:natural
+      |vpiFullName:work@dut.len_1.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (len_2), line:39:17, endln:39:22
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiName:len_2
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.len_2), line:39:17, endln:39:22
+      |vpiParent:
+      \_port: (len_2), line:39:17, endln:39:22
+      |vpiName:len_2
+      |vpiFullName:work@dut.len_2
+      |vpiActual:
+      \_integer_net: (work@dut.len_2), line:39:17, endln:39:22
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.len_2.natural)
+      |vpiParent:
+      \_port: (len_2), line:39:17, endln:39:22
+      |vpiName:natural
+      |vpiFullName:work@dut.len_2.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (left_2), line:39:24, endln:39:30
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiName:left_2
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.left_2), line:39:24, endln:39:30
+      |vpiParent:
+      \_port: (left_2), line:39:24, endln:39:30
+      |vpiName:left_2
+      |vpiFullName:work@dut.left_2
+      |vpiActual:
+      \_integer_net: (work@dut.left_2), line:39:24, endln:39:30
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.left_2.natural)
+      |vpiParent:
+      \_port: (left_2), line:39:24, endln:39:30
+      |vpiName:natural
+      |vpiFullName:work@dut.left_2.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (len_3), line:39:32, endln:39:37
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiName:len_3
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.len_3), line:39:32, endln:39:37
+      |vpiParent:
+      \_port: (len_3), line:39:32, endln:39:37
+      |vpiName:len_3
+      |vpiFullName:work@dut.len_3
+      |vpiActual:
+      \_integer_net: (work@dut.len_3), line:39:32, endln:39:37
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.len_3.natural)
+      |vpiParent:
+      \_port: (len_3), line:39:32, endln:39:37
+      |vpiName:natural
+      |vpiFullName:work@dut.len_3.natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (check_1), line:40:10, endln:40:17
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiName:check_1
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.check_1), line:40:10, endln:40:17
+      |vpiParent:
+      \_port: (check_1), line:40:10, endln:40:17
+      |vpiName:check_1
+      |vpiFullName:work@dut.check_1
+      |vpiActual:
+      \_logic_net: (work@dut.check_1), line:40:10, endln:40:17
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.check_1.boolean)
+      |vpiParent:
+      \_port: (check_1), line:40:10, endln:40:17
+      |vpiName:boolean
+      |vpiFullName:work@dut.check_1.boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (check_2), line:40:19, endln:40:26
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiName:check_2
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.check_2), line:40:19, endln:40:26
+      |vpiParent:
+      \_port: (check_2), line:40:19, endln:40:26
+      |vpiName:check_2
+      |vpiFullName:work@dut.check_2
+      |vpiActual:
+      \_logic_net: (work@dut.check_2), line:40:19, endln:40:26
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.check_2.boolean)
+      |vpiParent:
+      \_port: (check_2), line:40:19, endln:40:26
+      |vpiName:boolean
+      |vpiFullName:work@dut.check_2.boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (check_3), line:40:28, endln:40:35
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiName:check_3
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.check_3), line:40:28, endln:40:35
+      |vpiParent:
+      \_port: (check_3), line:40:28, endln:40:35
+      |vpiName:check_3
+      |vpiFullName:work@dut.check_3
+      |vpiActual:
+      \_logic_net: (work@dut.check_3), line:40:28, endln:40:35
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.check_3.boolean)
+      |vpiParent:
+      \_port: (check_3), line:40:28, endln:40:35
+      |vpiName:boolean
+      |vpiFullName:work@dut.check_3.boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (check_4), line:40:37, endln:40:44
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiName:check_4
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.check_4), line:40:37, endln:40:44
+      |vpiParent:
+      \_port: (check_4), line:40:37, endln:40:44
+      |vpiName:check_4
+      |vpiFullName:work@dut.check_4
+      |vpiActual:
+      \_logic_net: (work@dut.check_4), line:40:37, endln:40:44
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.check_4.boolean)
+      |vpiParent:
+      \_port: (check_4), line:40:37, endln:40:44
+      |vpiName:boolean
+      |vpiFullName:work@dut.check_4.boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vhpiModeP:1002
+  |vpiModule:
+  \_module_inst: work@enum_len_sub (work@dut.u1), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:46:3, endln:47:66
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiName:u1
+    |vpiFullName:work@dut.u1
+    |vpiParameter:
+    \_parameter: (work@dut.u1.c), line:17:13, endln:17:14
+      |vpiParent:
+      \_module_inst: work@enum_len_sub (work@dut.u1), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:46:3, endln:47:66
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.u1.c.bvc)
+        |vpiParent:
+        \_parameter: (work@dut.u1.c), line:17:13, endln:17:14
+        |vpiName:bvc
+        |vpiFullName:work@dut.u1.c.bvc
+        |vpiActual:
+        \_array_typespec: (bvc), line:17:13, endln:17:14
+      |vpiName:c
+      |vpiFullName:work@dut.u1.c
+    |vpiParameter:
+    \_parameter: (work@dut.u1.w), line:17:22, endln:17:23
+      |vpiParent:
+      \_module_inst: work@enum_len_sub (work@dut.u1), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:46:3, endln:47:66
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.u1.w.wvc)
+        |vpiParent:
+        \_parameter: (work@dut.u1.w), line:17:22, endln:17:23
+        |vpiName:wvc
+        |vpiFullName:work@dut.u1.w.wvc
+        |vpiActual:
+        \_array_typespec: (wvc), line:17:22, endln:17:23
+      |vpiName:w
+      |vpiFullName:work@dut.u1.w
+    |vpiParamAssign:
+    \_param_assign: , line:17:13, endln:17:14
+      |vpiParent:
+      \_module_inst: work@enum_len_sub (work@dut.u1), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:46:3, endln:47:66
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:46:50, endln:46:56
+        |vpiParent:
+        \_param_assign: , line:17:13, endln:17:14
+        |vpiDecompile:"0101"
+        |vpiSize:4
+        |BIN:0101
+        |vpiConstType:3
+      |vpiLhs:
+      \_parameter: (work@dut.u1.c), line:17:13, endln:17:14
+    |vpiParamAssign:
+    \_param_assign: , line:17:22, endln:17:23
+      |vpiParent:
+      \_module_inst: work@enum_len_sub (work@dut.u1), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:46:3, endln:47:66
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:46:63, endln:46:68
+        |vpiParent:
+        \_param_assign: , line:17:22, endln:17:23
+        |vpiDecompile:"100"
+        |vpiSize:3
+        |BIN:100
+        |vpiConstType:3
+      |vpiLhs:
+      \_parameter: (work@dut.u1.w), line:17:22, endln:17:23
+    |vpiTypedef:
+    \_import_typespec: (work.enum_len_pkg), line:15:5, endln:15:26
+    |vpiTypedef:
+    \_array_typespec: (bvc), line:17:13, endln:17:14
+      |vpiParent:
+      \_module_inst: work@enum_len_sub (work@dut.u1), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:46:3, endln:47:66
+      |vpiName:bvc
+      |vpiArrayType:1
+      |vpiRange:
+      \_range: , line:17:13, endln:17:14
+        |vpiParent:
+        \_array_typespec: (bvc), line:17:13, endln:17:14
+        |vpiLeftRange:
+        \_constant: , line:17:13, endln:17:14
+          |vpiParent:
+          \_range: , line:17:13, endln:17:14
+          |vpiDecompile:0
+          |vpiSize:64
+          |UINT:0
+          |vpiConstType:9
+        |vpiRightRange:
+        \_constant: , line:17:13, endln:17:14
+          |vpiParent:
+          \_range: , line:17:13, endln:17:14
+          |vpiDecompile:3
+          |vpiSize:64
+          |UINT:3
+          |vpiConstType:9
+        |vhpiIsUpP:1
+      |vpiElemTypespec:
+      \_ref_typespec: (work@dut.u1.bvc.bit)
+        |vpiParent:
+        \_array_typespec: (bvc), line:17:13, endln:17:14
+        |vpiName:bit
+        |vpiFullName:work@dut.u1.bvc.bit
+        |vpiActual:
+        \_bit_typespec: (bit)
+    |vpiTypedef:
+    \_array_typespec: (wvc), line:17:22, endln:17:23
+      |vpiParent:
+      \_module_inst: work@enum_len_sub (work@dut.u1), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:46:3, endln:47:66
+      |vpiName:wvc
+      |vpiArrayType:1
+      |vpiRange:
+      \_range: , line:17:22, endln:17:23
+        |vpiParent:
+        \_array_typespec: (wvc), line:17:22, endln:17:23
+        |vpiLeftRange:
+        \_constant: , line:17:22, endln:17:23
+          |vpiParent:
+          \_range: , line:17:22, endln:17:23
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+        |vpiRightRange:
+        \_constant: , line:17:22, endln:17:23
+          |vpiParent:
+          \_range: , line:17:22, endln:17:23
+          |vpiDecompile:3
+          |vpiSize:64
+          |UINT:3
+          |vpiConstType:9
+        |vhpiIsUpP:1
+      |vpiElemTypespec:
+      \_ref_typespec: (work@dut.u1.wvc.bit)
+        |vpiParent:
+        \_array_typespec: (wvc), line:17:22, endln:17:23
+        |vpiName:bit
+        |vpiFullName:work@dut.u1.wvc.bit
+        |vpiActual:
+        \_bit_typespec: (bit)
+    |vpiDefName:work@enum_len_sub
+    |vpiLibrary:work
+    |vpiNet:
+    \_integer_net: (work@dut.u1.len_c), line:18:10, endln:18:15
+      |vpiParent:
+      \_module_inst: work@enum_len_sub (work@dut.u1), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:46:3, endln:47:66
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.u1.len_c.natural)
+        |vpiParent:
+        \_integer_net: (work@dut.u1.len_c), line:18:10, endln:18:15
+        |vpiName:natural
+        |vpiFullName:work@dut.u1.len_c.natural
+        |vpiActual:
+        \_int_typespec: (natural)
+      |vpiName:len_c
+      |vpiFullName:work@dut.u1.len_c
+    |vpiNet:
+    \_integer_net: (work@dut.u1.len_w), line:18:17, endln:18:22
+      |vpiParent:
+      \_module_inst: work@enum_len_sub (work@dut.u1), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:46:3, endln:47:66
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.u1.len_w.natural)
+        |vpiParent:
+        \_integer_net: (work@dut.u1.len_w), line:18:17, endln:18:22
+        |vpiName:natural
+        |vpiFullName:work@dut.u1.len_w.natural
+        |vpiActual:
+        \_int_typespec: (natural)
+      |vpiName:len_w
+      |vpiFullName:work@dut.u1.len_w
+    |vpiNet:
+    \_integer_net: (work@dut.u1.left_w), line:18:24, endln:18:30
+      |vpiParent:
+      \_module_inst: work@enum_len_sub (work@dut.u1), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:46:3, endln:47:66
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.u1.left_w.natural)
+        |vpiParent:
+        \_integer_net: (work@dut.u1.left_w), line:18:24, endln:18:30
+        |vpiName:natural
+        |vpiFullName:work@dut.u1.left_w.natural
+        |vpiActual:
+        \_int_typespec: (natural)
+      |vpiName:left_w
+      |vpiFullName:work@dut.u1.left_w
+    |vpiNet:
+    \_logic_net: (work@dut.u1.w0), line:18:46, endln:18:48
+      |vpiParent:
+      \_module_inst: work@enum_len_sub (work@dut.u1), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:46:3, endln:47:66
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.u1.w0.bit)
+        |vpiParent:
+        \_logic_net: (work@dut.u1.w0), line:18:46, endln:18:48
+        |vpiName:bit
+        |vpiFullName:work@dut.u1.w0.bit
+        |vpiActual:
+        \_bit_typespec: (bit)
+      |vpiName:w0
+      |vpiFullName:work@dut.u1.w0
+      |vpiNetType:36
+    |vpiLanguage:1
+    |vhpiLibLogicalNameP:work
+    |vpiPort:
+    \_port: (len_c), line:18:10, endln:18:15
+      |vpiParent:
+      \_module_inst: work@enum_len_sub (work@dut.u1), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:46:3, endln:47:66
+      |vpiName:len_c
+      |vpiDirection:2
+      |vpiHighConn:
+      \_ref_obj: (work@dut.l1), line:47:24, endln:47:26
+        |vpiParent:
+        \_port: (len_c), line:18:10, endln:18:15
+        |vpiName:l1
+        |vpiFullName:work@dut.l1
+        |vpiActual:
+        \_integer_net: (work@dut.l1), line:43:10, endln:43:12
+      |vpiLowConn:
+      \_ref_obj: (work@dut.u1.len_c), line:18:10, endln:18:15
+        |vpiParent:
+        \_port: (len_c), line:18:10, endln:18:15
+        |vpiName:len_c
+        |vpiFullName:work@dut.u1.len_c
+        |vpiActual:
+        \_integer_net: (work@dut.u1.len_c), line:18:10, endln:18:15
+      |vpiTypedef:
+      \_ref_typespec: (work@dut.u1.len_c.natural)
+        |vpiParent:
+        \_port: (len_c), line:18:10, endln:18:15
+        |vpiName:natural
+        |vpiFullName:work@dut.u1.len_c.natural
+        |vpiActual:
+        \_int_typespec: (natural)
+      |vhpiModeP:1002
+    |vpiPort:
+    \_port: (len_w), line:18:17, endln:18:22
+      |vpiParent:
+      \_module_inst: work@enum_len_sub (work@dut.u1), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:46:3, endln:47:66
+      |vpiName:len_w
+      |vpiDirection:2
+      |vpiHighConn:
+      \_ref_obj: (work@dut.l2), line:47:37, endln:47:39
+        |vpiParent:
+        \_port: (len_w), line:18:17, endln:18:22
+        |vpiName:l2
+        |vpiFullName:work@dut.l2
+        |vpiActual:
+        \_integer_net: (work@dut.l2), line:43:14, endln:43:16
+      |vpiLowConn:
+      \_ref_obj: (work@dut.u1.len_w), line:18:17, endln:18:22
+        |vpiParent:
+        \_port: (len_w), line:18:17, endln:18:22
+        |vpiName:len_w
+        |vpiFullName:work@dut.u1.len_w
+        |vpiActual:
+        \_integer_net: (work@dut.u1.len_w), line:18:17, endln:18:22
+      |vpiTypedef:
+      \_ref_typespec: (work@dut.u1.len_w.natural)
+        |vpiParent:
+        \_port: (len_w), line:18:17, endln:18:22
+        |vpiName:natural
+        |vpiFullName:work@dut.u1.len_w.natural
+        |vpiActual:
+        \_int_typespec: (natural)
+      |vhpiModeP:1002
+    |vpiPort:
+    \_port: (left_w), line:18:24, endln:18:30
+      |vpiParent:
+      \_module_inst: work@enum_len_sub (work@dut.u1), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:46:3, endln:47:66
+      |vpiName:left_w
+      |vpiDirection:2
+      |vpiHighConn:
+      \_ref_obj: (work@dut.lf2), line:47:51, endln:47:54
+        |vpiParent:
+        \_port: (left_w), line:18:24, endln:18:30
+        |vpiName:lf2
+        |vpiFullName:work@dut.lf2
+        |vpiActual:
+        \_integer_net: (work@dut.lf2), line:43:18, endln:43:21
+      |vpiLowConn:
+      \_ref_obj: (work@dut.u1.left_w), line:18:24, endln:18:30
+        |vpiParent:
+        \_port: (left_w), line:18:24, endln:18:30
+        |vpiName:left_w
+        |vpiFullName:work@dut.u1.left_w
+        |vpiActual:
+        \_integer_net: (work@dut.u1.left_w), line:18:24, endln:18:30
+      |vpiTypedef:
+      \_ref_typespec: (work@dut.u1.left_w.natural)
+        |vpiParent:
+        \_port: (left_w), line:18:24, endln:18:30
+        |vpiName:natural
+        |vpiFullName:work@dut.u1.left_w.natural
+        |vpiActual:
+        \_int_typespec: (natural)
+      |vhpiModeP:1002
+    |vpiPort:
+    \_port: (w0), line:18:46, endln:18:48
+      |vpiParent:
+      \_module_inst: work@enum_len_sub (work@dut.u1), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:46:3, endln:47:66
+      |vpiName:w0
+      |vpiDirection:2
+      |vpiHighConn:
+      \_ref_obj: (work@dut.w0), line:47:62, endln:47:64
+        |vpiParent:
+        \_port: (w0), line:18:46, endln:18:48
+        |vpiName:w0
+        |vpiFullName:work@dut.w0
+        |vpiActual:
+        \_logic_net: (work@dut.w0), line:44:10, endln:44:12
+      |vpiLowConn:
+      \_ref_obj: (work@dut.u1.w0), line:18:46, endln:18:48
+        |vpiParent:
+        \_port: (w0), line:18:46, endln:18:48
+        |vpiName:w0
+        |vpiFullName:work@dut.u1.w0
+        |vpiActual:
+        \_logic_net: (work@dut.u1.w0), line:18:46, endln:18:48
+      |vpiTypedef:
+      \_ref_typespec: (work@dut.u1.w0.bit)
+        |vpiParent:
+        \_port: (w0), line:18:46, endln:18:48
+        |vpiName:bit
+        |vpiFullName:work@dut.u1.w0.bit
+        |vpiActual:
+        \_bit_typespec: (bit)
+      |vhpiModeP:1002
+    |vpiContAssign:
+    \_cont_assign: , line:22:3, endln:22:21
+      |vpiParent:
+      \_module_inst: work@enum_len_sub (work@dut.u1), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:46:3, endln:47:66
+      |vpiRhs:
+      \_constant: , line:22:12, endln:22:20
+        |vpiParent:
+        \_cont_assign: , line:22:3, endln:22:21
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+      |vpiLhs:
+      \_ref_obj: (work@dut.u1.len_c), line:22:3, endln:22:8
+        |vpiParent:
+        \_cont_assign: , line:22:3, endln:22:21
+        |vpiName:len_c
+        |vpiFullName:work@dut.u1.len_c
+        |vpiActual:
+        \_integer_net: (work@dut.u1.len_c), line:18:10, endln:18:15
+    |vpiContAssign:
+    \_cont_assign: , line:23:3, endln:23:21
+      |vpiParent:
+      \_module_inst: work@enum_len_sub (work@dut.u1), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:46:3, endln:47:66
+      |vpiRhs:
+      \_constant: , line:23:12, endln:23:20
+        |vpiParent:
+        \_cont_assign: , line:23:3, endln:23:21
+        |vpiDecompile:3
+        |vpiSize:64
+        |UINT:3
+        |vpiConstType:9
+      |vpiLhs:
+      \_ref_obj: (work@dut.u1.len_w), line:23:3, endln:23:8
+        |vpiParent:
+        \_cont_assign: , line:23:3, endln:23:21
+        |vpiName:len_w
+        |vpiFullName:work@dut.u1.len_w
+        |vpiActual:
+        \_integer_net: (work@dut.u1.len_w), line:18:17, endln:18:22
+    |vpiContAssign:
+    \_cont_assign: , line:24:3, endln:24:31
+      |vpiParent:
+      \_module_inst: work@enum_len_sub (work@dut.u1), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:46:3, endln:47:66
+      |vpiRhs:
+      \_attribute_name: (pos), line:24:13, endln:24:22
+        |vpiParent:
+        \_cont_assign: , line:24:3, endln:24:31
+        |vpiName:pos
+        |vpiPrefix:
+        \_ref_typespec: (work@dut.u1.pos.color)
+          |vpiParent:
+          \_attribute_name: (pos), line:24:13, endln:24:22
+          |vpiName:color
+          |vpiFullName:work@dut.u1.pos.color
+          |vpiActual:
+          \_enum_typespec: (color), line:9:3, endln:9:43
+        |vpiArgument:
+        \_constant: , line:24:23, endln:24:29
+          |vpiParent:
+          \_attribute_name: (pos), line:24:13, endln:24:22
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiLhs:
+      \_ref_obj: (work@dut.u1.left_w), line:24:3, endln:24:9
+        |vpiParent:
+        \_cont_assign: , line:24:3, endln:24:31
+        |vpiName:left_w
+        |vpiFullName:work@dut.u1.left_w
+        |vpiActual:
+        \_integer_net: (work@dut.u1.left_w), line:18:24, endln:18:30
+    |vpiContAssign:
+    \_cont_assign: , line:25:3, endln:25:18
+      |vpiParent:
+      \_module_inst: work@enum_len_sub (work@dut.u1), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:46:3, endln:47:66
+      |vpiRhs:
+      \_bit_select: (work@dut.u1.w), line:25:9, endln:25:17
+        |vpiParent:
+        \_cont_assign: , line:25:3, endln:25:18
+        |vpiName:w
+        |vpiFullName:work@dut.u1.w
+        |vpiActual:
+        \_parameter: (work@dut.u1.w), line:17:22, endln:17:23
+        |vpiIndex:
+        \_ref_obj: (work@dut.u1.green), line:25:11, endln:25:16
+          |vpiParent:
+          \_bit_select: (work@dut.u1.w), line:25:9, endln:25:17
+          |vpiTypespec:
+          \_ref_typespec: (work@dut.u1.green)
+            |vpiParent:
+            \_ref_obj: (work@dut.u1.green), line:25:11, endln:25:16
+            |vpiName:color
+            |vpiFullName:work@dut.u1.green
+            |vpiActual:
+            \_enum_typespec: (color), line:9:3, endln:9:43
+          |vpiName:green
+          |vpiFullName:work@dut.u1.green
+          |vpiActual:
+          \_enum_const: (green), line:9:23, endln:9:28
+      |vpiLhs:
+      \_ref_obj: (work@dut.u1.w0), line:25:3, endln:25:5
+        |vpiParent:
+        \_cont_assign: , line:25:3, endln:25:18
+        |vpiName:w0
+        |vpiFullName:work@dut.u1.w0
+        |vpiActual:
+        \_logic_net: (work@dut.u1.w0), line:18:46, endln:18:48
+    |vpiArchitectureName:a
+  |vpiModule:
+  \_module_inst: work@enum_len_gen (work@dut.u3), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:48:3, endln:49:26
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiName:u3
+    |vpiFullName:work@dut.u3
+    |vpiParameter:
+    \_type_parameter: (work@dut.u3.t3), line:29:18, endln:29:20
+      |vpiParent:
+      \_module_inst: work@enum_len_gen (work@dut.u3), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:48:3, endln:49:26
+      |vpiName:t3
+      |vpiFullName:work@dut.u3.t3
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.u3.t3.color)
+        |vpiParent:
+        \_type_parameter: (work@dut.u3.t3), line:29:18, endln:29:20
+        |vpiName:color
+        |vpiFullName:work@dut.u3.t3.color
+        |vpiActual:
+        \_enum_typespec: (color), line:9:3, endln:9:43
+    |vpiParameter:
+    \_type_parameter: (work@dut.u3.t7), line:29:35, endln:29:37
+      |vpiParent:
+      \_module_inst: work@enum_len_gen (work@dut.u3), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:48:3, endln:49:26
+      |vpiName:t7
+      |vpiFullName:work@dut.u3.t7
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.u3.t7.bvc)
+        |vpiParent:
+        \_type_parameter: (work@dut.u3.t7), line:29:35, endln:29:37
+        |vpiName:bvc
+        |vpiFullName:work@dut.u3.t7.bvc
+        |vpiActual:
+        \_array_typespec: (bvc), line:11:3, endln:11:45
+    |vpiParameter:
+    \_parameter: (work@dut.u3.c), line:29:69, endln:29:70
+      |vpiParent:
+      \_module_inst: work@enum_len_gen (work@dut.u3), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:48:3, endln:49:26
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.u3.c.bvc)
+        |vpiParent:
+        \_parameter: (work@dut.u3.c), line:29:69, endln:29:70
+        |vpiName:bvc
+        |vpiFullName:work@dut.u3.c.bvc
+        |vpiActual:
+        \_array_typespec: (bvc), line:29:69, endln:29:70
+      |vpiName:c
+      |vpiFullName:work@dut.u3.c
+    |vpiParamAssign:
+    \_param_assign: , line:29:69, endln:29:70
+      |vpiParent:
+      \_module_inst: work@enum_len_gen (work@dut.u3), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:48:3, endln:49:26
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:48:74, endln:48:80
+        |vpiParent:
+        \_param_assign: , line:29:69, endln:29:70
+        |vpiDecompile:"0110"
+        |vpiSize:4
+        |BIN:0110
+        |vpiConstType:3
+      |vpiLhs:
+      \_parameter: (work@dut.u3.c), line:29:69, endln:29:70
+    |vpiTypedef:
+    \_array_typespec: (bvc), line:29:69, endln:29:70
+      |vpiParent:
+      \_module_inst: work@enum_len_gen (work@dut.u3), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:48:3, endln:49:26
+      |vpiName:bvc
+      |vpiArrayType:1
+      |vpiRange:
+      \_range: , line:29:69, endln:29:70
+        |vpiParent:
+        \_array_typespec: (bvc), line:29:69, endln:29:70
+        |vpiLeftRange:
+        \_constant: , line:29:69, endln:29:70
+          |vpiParent:
+          \_range: , line:29:69, endln:29:70
+          |vpiDecompile:0
+          |vpiSize:64
+          |UINT:0
+          |vpiConstType:9
+        |vpiRightRange:
+        \_constant: , line:29:69, endln:29:70
+          |vpiParent:
+          \_range: , line:29:69, endln:29:70
+          |vpiDecompile:3
+          |vpiSize:64
+          |UINT:3
+          |vpiConstType:9
+        |vhpiIsUpP:1
+      |vpiElemTypespec:
+      \_ref_typespec: (work@dut.u3.bvc.bit)
+        |vpiParent:
+        \_array_typespec: (bvc), line:29:69, endln:29:70
+        |vpiName:bit
+        |vpiFullName:work@dut.u3.bvc.bit
+        |vpiActual:
+        \_bit_typespec: (bit)
+    |vpiDefName:work@enum_len_gen
+    |vpiLibrary:work
+    |vpiNet:
+    \_integer_net: (work@dut.u3.len), line:30:10, endln:30:13
+      |vpiParent:
+      \_module_inst: work@enum_len_gen (work@dut.u3), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:48:3, endln:49:26
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.u3.len.natural)
+        |vpiParent:
+        \_integer_net: (work@dut.u3.len), line:30:10, endln:30:13
+        |vpiName:natural
+        |vpiFullName:work@dut.u3.len.natural
+        |vpiActual:
+        \_int_typespec: (natural)
+      |vpiName:len
+      |vpiFullName:work@dut.u3.len
+    |vpiLanguage:1
+    |vhpiLibLogicalNameP:work
+    |vpiPort:
+    \_port: (len), line:30:10, endln:30:13
+      |vpiParent:
+      \_module_inst: work@enum_len_gen (work@dut.u3), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:48:3, endln:49:26
+      |vpiName:len
+      |vpiDirection:2
+      |vpiHighConn:
+      \_ref_obj: (work@dut.l3), line:49:22, endln:49:24
+        |vpiParent:
+        \_port: (len), line:30:10, endln:30:13
+        |vpiName:l3
+        |vpiFullName:work@dut.l3
+        |vpiActual:
+        \_integer_net: (work@dut.l3), line:43:23, endln:43:25
+      |vpiLowConn:
+      \_ref_obj: (work@dut.u3.len), line:30:10, endln:30:13
+        |vpiParent:
+        \_port: (len), line:30:10, endln:30:13
+        |vpiName:len
+        |vpiFullName:work@dut.u3.len
+        |vpiActual:
+        \_integer_net: (work@dut.u3.len), line:30:10, endln:30:13
+      |vpiTypedef:
+      \_ref_typespec: (work@dut.u3.len.natural)
+        |vpiParent:
+        \_port: (len), line:30:10, endln:30:13
+        |vpiName:natural
+        |vpiFullName:work@dut.u3.len.natural
+        |vpiActual:
+        \_int_typespec: (natural)
+      |vhpiModeP:1002
+    |vpiContAssign:
+    \_cont_assign: , line:34:3, endln:34:19
+      |vpiParent:
+      \_module_inst: work@enum_len_gen (work@dut.u3), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:48:3, endln:49:26
+      |vpiRhs:
+      \_constant: , line:34:10, endln:34:18
+        |vpiParent:
+        \_cont_assign: , line:34:3, endln:34:19
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+      |vpiLhs:
+      \_ref_obj: (work@dut.u3.len), line:34:3, endln:34:6
+        |vpiParent:
+        \_cont_assign: , line:34:3, endln:34:19
+        |vpiName:len
+        |vpiFullName:work@dut.u3.len
+        |vpiActual:
+        \_integer_net: (work@dut.u3.len), line:30:10, endln:30:13
+    |vpiArchitectureName:a
+  |vpiContAssign:
+  \_cont_assign: , line:50:3, endln:50:15
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiRhs:
+    \_ref_obj: (work@dut.l1), line:50:12, endln:50:14
+      |vpiParent:
+      \_cont_assign: , line:50:3, endln:50:15
+      |vpiName:l1
+      |vpiFullName:work@dut.l1
+      |vpiActual:
+      \_integer_net: (work@dut.l1), line:43:10, endln:43:12
+    |vpiLhs:
+    \_ref_obj: (work@dut.len_1), line:50:3, endln:50:8
+      |vpiParent:
+      \_cont_assign: , line:50:3, endln:50:15
+      |vpiName:len_1
+      |vpiFullName:work@dut.len_1
+      |vpiActual:
+      \_integer_net: (work@dut.len_1), line:39:10, endln:39:15
+  |vpiContAssign:
+  \_cont_assign: , line:51:3, endln:51:15
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiRhs:
+    \_ref_obj: (work@dut.l2), line:51:12, endln:51:14
+      |vpiParent:
+      \_cont_assign: , line:51:3, endln:51:15
+      |vpiName:l2
+      |vpiFullName:work@dut.l2
+      |vpiActual:
+      \_integer_net: (work@dut.l2), line:43:14, endln:43:16
+    |vpiLhs:
+    \_ref_obj: (work@dut.len_2), line:51:3, endln:51:8
+      |vpiParent:
+      \_cont_assign: , line:51:3, endln:51:15
+      |vpiName:len_2
+      |vpiFullName:work@dut.len_2
+      |vpiActual:
+      \_integer_net: (work@dut.len_2), line:39:17, endln:39:22
+  |vpiContAssign:
+  \_cont_assign: , line:52:3, endln:52:17
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiRhs:
+    \_ref_obj: (work@dut.lf2), line:52:13, endln:52:16
+      |vpiParent:
+      \_cont_assign: , line:52:3, endln:52:17
+      |vpiName:lf2
+      |vpiFullName:work@dut.lf2
+      |vpiActual:
+      \_integer_net: (work@dut.lf2), line:43:18, endln:43:21
+    |vpiLhs:
+    \_ref_obj: (work@dut.left_2), line:52:3, endln:52:9
+      |vpiParent:
+      \_cont_assign: , line:52:3, endln:52:17
+      |vpiName:left_2
+      |vpiFullName:work@dut.left_2
+      |vpiActual:
+      \_integer_net: (work@dut.left_2), line:39:24, endln:39:30
+  |vpiContAssign:
+  \_cont_assign: , line:53:3, endln:53:15
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiRhs:
+    \_ref_obj: (work@dut.l3), line:53:12, endln:53:14
+      |vpiParent:
+      \_cont_assign: , line:53:3, endln:53:15
+      |vpiName:l3
+      |vpiFullName:work@dut.l3
+      |vpiActual:
+      \_integer_net: (work@dut.l3), line:43:23, endln:43:25
+    |vpiLhs:
+    \_ref_obj: (work@dut.len_3), line:53:3, endln:53:8
+      |vpiParent:
+      \_cont_assign: , line:53:3, endln:53:15
+      |vpiName:len_3
+      |vpiFullName:work@dut.len_3
+      |vpiActual:
+      \_integer_net: (work@dut.len_3), line:39:32, endln:39:37
+  |vpiContAssign:
+  \_cont_assign: , line:54:3, endln:54:21
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiRhs:
+    \_operation: , line:54:14, endln:54:20
+      |vpiParent:
+      \_cont_assign: , line:54:3, endln:54:21
+      |vpiOpType:14
+      |vpiOperand:
+      \_ref_obj: (work@dut.l1), line:54:14, endln:54:16
+        |vpiParent:
+        \_operation: , line:54:14, endln:54:20
+        |vpiName:l1
+        |vpiFullName:work@dut.l1
+        |vpiActual:
+        \_integer_net: (work@dut.l1), line:43:10, endln:43:12
+      |vpiOperand:
+      \_constant: , line:54:19, endln:54:20
+        |vpiParent:
+        \_operation: , line:54:14, endln:54:20
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@dut.check_1), line:54:3, endln:54:10
+      |vpiParent:
+      \_cont_assign: , line:54:3, endln:54:21
+      |vpiName:check_1
+      |vpiFullName:work@dut.check_1
+      |vpiActual:
+      \_logic_net: (work@dut.check_1), line:40:10, endln:40:17
+  |vpiContAssign:
+  \_cont_assign: , line:55:3, endln:55:46
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiRhs:
+    \_operation: , line:55:14, endln:55:45
+      |vpiParent:
+      \_cont_assign: , line:55:3, endln:55:46
+      |vpiOpType:26
+      |vpiOperand:
+      \_operation: , line:55:14, endln:55:32
+        |vpiParent:
+        \_operation: , line:55:14, endln:55:45
+        |vpiOpType:26
+        |vpiOperand:
+        \_operation: , line:55:14, endln:55:20
+          |vpiParent:
+          \_operation: , line:55:14, endln:55:32
+          |vpiOpType:14
+          |vpiOperand:
+          \_ref_obj: (work@dut.l2), line:55:14, endln:55:16
+            |vpiParent:
+            \_operation: , line:55:14, endln:55:20
+            |vpiName:l2
+            |vpiFullName:work@dut.l2
+            |vpiActual:
+            \_integer_net: (work@dut.l2), line:43:14, endln:43:16
+          |vpiOperand:
+          \_constant: , line:55:19, endln:55:20
+            |vpiParent:
+            \_operation: , line:55:14, endln:55:20
+            |vpiDecompile:3
+            |vpiSize:64
+            |UINT:3
+            |vpiConstType:9
+        |vpiOperand:
+        \_operation: , line:55:25, endln:55:32
+          |vpiParent:
+          \_operation: , line:55:14, endln:55:32
+          |vpiOpType:14
+          |vpiOperand:
+          \_ref_obj: (work@dut.lf2), line:55:25, endln:55:28
+            |vpiParent:
+            \_operation: , line:55:25, endln:55:32
+            |vpiName:lf2
+            |vpiFullName:work@dut.lf2
+            |vpiActual:
+            \_integer_net: (work@dut.lf2), line:43:18, endln:43:21
+          |vpiOperand:
+          \_constant: , line:55:31, endln:55:32
+            |vpiParent:
+            \_operation: , line:55:25, endln:55:32
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+      |vpiOperand:
+      \_operation: , line:55:37, endln:55:45
+        |vpiParent:
+        \_operation: , line:55:14, endln:55:45
+        |vpiOpType:14
+        |vpiOperand:
+        \_ref_obj: (work@dut.w0), line:55:37, endln:55:39
+          |vpiParent:
+          \_operation: , line:55:37, endln:55:45
+          |vpiName:w0
+          |vpiFullName:work@dut.w0
+          |vpiActual:
+          \_logic_net: (work@dut.w0), line:44:10, endln:44:12
+        |vpiOperand:
+        \_constant: , line:55:42, endln:55:45
+          |vpiParent:
+          \_operation: , line:55:37, endln:55:45
+          |vpiDecompile:'1'
+          |vpiSize:1
+          |BIN:1
+          |vpiConstType:3
+    |vpiLhs:
+    \_ref_obj: (work@dut.check_2), line:55:3, endln:55:10
+      |vpiParent:
+      \_cont_assign: , line:55:3, endln:55:46
+      |vpiName:check_2
+      |vpiFullName:work@dut.check_2
+      |vpiActual:
+      \_logic_net: (work@dut.check_2), line:40:19, endln:40:26
+  |vpiContAssign:
+  \_cont_assign: , line:56:3, endln:56:21
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiRhs:
+    \_operation: , line:56:14, endln:56:20
+      |vpiParent:
+      \_cont_assign: , line:56:3, endln:56:21
+      |vpiOpType:14
+      |vpiOperand:
+      \_ref_obj: (work@dut.l3), line:56:14, endln:56:16
+        |vpiParent:
+        \_operation: , line:56:14, endln:56:20
+        |vpiName:l3
+        |vpiFullName:work@dut.l3
+        |vpiActual:
+        \_integer_net: (work@dut.l3), line:43:23, endln:43:25
+      |vpiOperand:
+      \_constant: , line:56:19, endln:56:20
+        |vpiParent:
+        \_operation: , line:56:14, endln:56:20
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@dut.check_3), line:56:3, endln:56:10
+      |vpiParent:
+      \_cont_assign: , line:56:3, endln:56:21
+      |vpiName:check_3
+      |vpiFullName:work@dut.check_3
+      |vpiActual:
+      \_logic_net: (work@dut.check_3), line:40:28, endln:40:35
+  |vpiContAssign:
+  \_cont_assign: , line:57:3, endln:57:32
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlEnumIndexGenericLength/dut.vhd, line:38:1, endln:41:12
+    |vpiRhs:
+    \_operation: , line:57:14, endln:57:31
+      |vpiParent:
+      \_cont_assign: , line:57:3, endln:57:32
+      |vpiOpType:14
+      |vpiOperand:
+      \_operation: , line:57:14, endln:57:26
+        |vpiParent:
+        \_operation: , line:57:14, endln:57:31
+        |vpiOpType:24
+        |vpiOperand:
+        \_operation: , line:57:14, endln:57:21
+          |vpiParent:
+          \_operation: , line:57:14, endln:57:26
+          |vpiOpType:24
+          |vpiOperand:
+          \_ref_obj: (work@dut.l1), line:57:14, endln:57:16
+            |vpiParent:
+            \_operation: , line:57:14, endln:57:21
+            |vpiName:l1
+            |vpiFullName:work@dut.l1
+            |vpiActual:
+            \_integer_net: (work@dut.l1), line:43:10, endln:43:12
+          |vpiOperand:
+          \_ref_obj: (work@dut.l2), line:57:19, endln:57:21
+            |vpiParent:
+            \_operation: , line:57:14, endln:57:21
+            |vpiName:l2
+            |vpiFullName:work@dut.l2
+            |vpiActual:
+            \_integer_net: (work@dut.l2), line:43:14, endln:43:16
+        |vpiOperand:
+        \_ref_obj: (work@dut.l3), line:57:24, endln:57:26
+          |vpiParent:
+          \_operation: , line:57:14, endln:57:26
+          |vpiName:l3
+          |vpiFullName:work@dut.l3
+          |vpiActual:
+          \_integer_net: (work@dut.l3), line:43:23, endln:43:25
+      |vpiOperand:
+      \_constant: , line:57:29, endln:57:31
+        |vpiParent:
+        \_operation: , line:57:14, endln:57:31
+        |vpiDecompile:11
+        |vpiSize:64
+        |UINT:11
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@dut.check_4), line:57:3, endln:57:10
+      |vpiParent:
+      \_cont_assign: , line:57:3, endln:57:32
+      |vpiName:check_4
+      |vpiFullName:work@dut.check_4
+      |vpiActual:
+      \_logic_net: (work@dut.check_4), line:40:37, endln:40:44
+  |vpiArchitectureName:a
+\_weaklyReferenced:
+\_function: (work@mailbox::new), line:3:5, endln:4:16
+  |vpiParent:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:1:3, endln:27:11
+  |vpiName:new
+  |vpiFullName:work@mailbox::new
+  |vpiMethod:1
+  |vpiReturn:
+  \_class_var: (work@mailbox::new), line:3:23, endln:3:28
+  |vpiIODecl:
+  \_io_decl: (bound), line:3:23, endln:3:28
+    |vpiParent:
+    \_function: (work@mailbox::new), line:3:5, endln:4:16
+    |vpiDirection:1
+    |vpiName:bound
+    |vpiExpr:
+    \_constant: , line:3:31, endln:3:32
+    |vpiTypedef:
+    \_ref_typespec: (work@mailbox::new::bound)
+      |vpiParent:
+      \_io_decl: (bound), line:3:23, endln:3:28
+      |vpiFullName:work@mailbox::new::bound
+      |vpiActual:
+      \_int_typespec: , line:3:19, endln:3:22
+\_class_typespec: 
+  |vpiClassDefn:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:1:3, endln:27:11
+\_int_typespec: , line:3:19, endln:3:22
+  |vpiSigned:1
+\_function: (work@mailbox::num), line:6:5, endln:7:16
+  |vpiParent:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:1:3, endln:27:11
+  |vpiName:num
+  |vpiFullName:work@mailbox::num
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_int_var: (work@mailbox::num), line:6:14, endln:6:17
+\_int_typespec: , line:6:14, endln:6:17
+  |vpiSigned:1
+\_function: (work@mailbox::try_put), line:12:5, endln:13:16
+  |vpiParent:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:1:3, endln:27:11
+  |vpiName:try_put
+  |vpiFullName:work@mailbox::try_put
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_logic_var: (work@mailbox::try_put)
+  |vpiIODecl:
+  \_io_decl: (message), line:12:23, endln:12:30
+    |vpiParent:
+    \_function: (work@mailbox::try_put), line:12:5, endln:13:16
+    |vpiDirection:1
+    |vpiName:message
+\_function: (work@mailbox::try_get), line:18:5, endln:19:16
+  |vpiParent:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:1:3, endln:27:11
+  |vpiName:try_get
+  |vpiFullName:work@mailbox::try_get
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_int_var: (work@mailbox::try_get), line:18:14, endln:18:17
+  |vpiIODecl:
+  \_io_decl: (message), line:18:31, endln:18:38
+    |vpiParent:
+    \_function: (work@mailbox::try_get), line:18:5, endln:19:16
+    |vpiDirection:6
+    |vpiName:message
+\_int_typespec: , line:18:14, endln:18:17
+  |vpiSigned:1
+\_function: (work@mailbox::try_peek), line:24:5, endln:25:16
+  |vpiParent:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:1:3, endln:27:11
+  |vpiName:try_peek
+  |vpiFullName:work@mailbox::try_peek
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_int_var: (work@mailbox::try_peek), line:24:14, endln:24:17
+  |vpiIODecl:
+  \_io_decl: (message), line:24:31, endln:24:38
+    |vpiParent:
+    \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
+    |vpiDirection:6
+    |vpiName:message
+\_int_typespec: , line:24:14, endln:24:17
+  |vpiSigned:1
+\_enum_typespec: (state), line:32:5, endln:32:74
+  |vpiParent:
+  \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:30:3, endln:52:11
+  |vpiName:state
+  |vpiEnumConst:
+  \_enum_const: (FINISHED), line:32:20, endln:32:28
+    |vpiParent:
+    \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiName:FINISHED
+    |INT:0
+    |vpiDecompile:0
+    |vpiSize:64
+  |vpiEnumConst:
+  \_enum_const: (RUNNING), line:32:30, endln:32:37
+    |vpiParent:
+    \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiName:RUNNING
+    |INT:1
+    |vpiDecompile:1
+    |vpiSize:64
+  |vpiEnumConst:
+  \_enum_const: (WAITING), line:32:39, endln:32:46
+    |vpiParent:
+    \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiName:WAITING
+    |INT:2
+    |vpiDecompile:2
+    |vpiSize:64
+  |vpiEnumConst:
+  \_enum_const: (SUSPENDED), line:32:48, endln:32:57
+    |vpiParent:
+    \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiName:SUSPENDED
+    |INT:3
+    |vpiDecompile:3
+    |vpiSize:64
+  |vpiEnumConst:
+  \_enum_const: (KILLED), line:32:59, endln:32:65
+    |vpiParent:
+    \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiName:KILLED
+    |INT:4
+    |vpiDecompile:4
+    |vpiSize:64
+\_function: (work@process::self), line:34:5, endln:34:11
+  |vpiParent:
+  \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:30:3, endln:52:11
+  |vpiName:self
+  |vpiFullName:work@process::self
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_class_var: (work@process::self), line:34:21, endln:34:28
+\_class_typespec: , line:34:21, endln:34:28
+  |vpiClassDefn:
+  \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:30:3, endln:52:11
+\_function: (work@process::status), line:37:5, endln:38:16
+  |vpiParent:
+  \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:30:3, endln:52:11
+  |vpiName:status
+  |vpiFullName:work@process::status
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_enum_var: (work@process::status), line:37:14, endln:37:19
+\_function: (work@semaphore::new), line:57:5, endln:58:16
+  |vpiParent:
+  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:55:3, endln:69:11
+  |vpiName:new
+  |vpiFullName:work@semaphore::new
+  |vpiMethod:1
+  |vpiReturn:
+  \_class_var: (work@semaphore::new), line:57:22, endln:57:30
+  |vpiIODecl:
+  \_io_decl: (keyCount), line:57:22, endln:57:30
+    |vpiParent:
+    \_function: (work@semaphore::new), line:57:5, endln:58:16
+    |vpiDirection:1
+    |vpiName:keyCount
+    |vpiExpr:
+    \_constant: , line:57:33, endln:57:34
+    |vpiTypedef:
+    \_ref_typespec: (work@semaphore::new::keyCount)
+      |vpiParent:
+      \_io_decl: (keyCount), line:57:22, endln:57:30
+      |vpiFullName:work@semaphore::new::keyCount
+      |vpiActual:
+      \_int_typespec: , line:57:18, endln:57:21
+\_class_typespec: 
+  |vpiClassDefn:
+  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:55:3, endln:69:11
+\_int_typespec: , line:57:18, endln:57:21
+  |vpiSigned:1
+\_int_typespec: , line:60:23, endln:60:26
+  |vpiSigned:1
+\_int_typespec: , line:63:14, endln:63:17
+  |vpiSigned:1
+\_function: (work@semaphore::try_get), line:66:5, endln:67:16
+  |vpiParent:
+  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/VhdlEnumIndexGenericLength/slpp_all/builtin.sv, line:55:3, endln:69:11
+  |vpiName:try_get
+  |vpiFullName:work@semaphore::try_get
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_int_var: (work@semaphore::try_get), line:66:14, endln:66:17
+  |vpiIODecl:
+  \_io_decl: (keyCount), line:66:30, endln:66:38
+    |vpiParent:
+    \_function: (work@semaphore::try_get), line:66:5, endln:67:16
+    |vpiDirection:1
+    |vpiName:keyCount
+    |vpiExpr:
+    \_constant: , line:66:41, endln:66:42
+    |vpiTypedef:
+    \_ref_typespec: (work@semaphore::try_get::keyCount)
+      |vpiParent:
+      \_io_decl: (keyCount), line:66:30, endln:66:38
+      |vpiFullName:work@semaphore::try_get::keyCount
+      |vpiActual:
+      \_int_typespec: , line:66:26, endln:66:29
+\_int_typespec: , line:66:14, endln:66:17
+  |vpiSigned:1
+\_int_typespec: , line:66:26, endln:66:29
+  |vpiSigned:1
+\_logic_typespec: 
+  |vpiVector:1
+  |vpiRange:
+  \_range: 
+    |vpiParent:
+    \_logic_typespec: 
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: 
+      |vpiDecompile:1
+      |vpiSize:64
+      |UINT:1
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: 
+      |vpiParent:
+      \_range: 
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: (t7), line:29:35, endln:29:37
+  |vpiName:t7
+===================
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 0
+[   NOTE] : 5
