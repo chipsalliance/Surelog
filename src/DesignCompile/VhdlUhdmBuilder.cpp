@@ -10428,7 +10428,7 @@ class VhdlUhdmBuilder::Impl {
   bool foldCandidate(VP::Process_statementContext* p, VScope& ps) {
     std::set<std::string> words;
     wordsOf(p, words);
-    for (const std::string& w : words) {
+    return std::any_of(words.begin(), words.end(), [&](const std::string& w) {
       if (w == "new" || w == "file_open" || w == "file_close" ||
           w == "endfile" || w == "deallocate")
         return true;
@@ -10445,8 +10445,8 @@ class VhdlUhdmBuilder::Impl {
           f && f->Return() &&
           any_cast<const access_typespec*>(typeOf(f->Return()->Typespec())))
         return true;
-    }
-    return false;
+      return false;
+    });
   }
 
   // Whether `t` reads a signal: names one other than as the whole target
@@ -10482,9 +10482,10 @@ class VhdlUhdmBuilder::Impl {
 
   static bool declaresName(VP::Identifier_listContext* ids,
                            const std::string& name) {
-    for (VP::IdentifierContext* id : ids->identifier())
-      if (idOf(id) == name) return true;
-    return false;
+    const std::vector<VP::IdentifierContext*> all = ids->identifier();
+    return std::any_of(all.begin(), all.end(), [&](VP::IdentifierContext* id) {
+      return idOf(id) == name;
+    });
   }
 
   // The declaration of the shared variable or file `name` of `arch`.
@@ -10546,9 +10547,12 @@ class VhdlUhdmBuilder::Impl {
         continue;
       if (mentionsAny(d, names)) return false;
     }
-    for (VP::Concurrent_statementContext* cs : arch->concurrent_statement())
-      if (!within(p, cs) && mentionsAny(cs, names)) return false;
-    return true;
+    const std::vector<VP::Concurrent_statementContext*> css =
+        arch->concurrent_statement();
+    return std::none_of(css.begin(), css.end(),
+                        [&](VP::Concurrent_statementContext* cs) {
+                          return !within(p, cs) && mentionsAny(cs, names);
+                        });
   }
 
   // The value at the start of the simulation of the shared variable or
