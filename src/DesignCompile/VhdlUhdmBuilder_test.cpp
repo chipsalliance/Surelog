@@ -18804,4 +18804,405 @@ end architecture;
   }
 }
 
+// A user operator that overloads a predefined one on literal operands is
+// called where it is the interpretation the context requires: `+10` of
+// `"+" (integer) return newt` compared with a newt, and `not '1'` of a
+// `"not" (bit) return bit` that hides the predefined one (#4773).
+TEST(VhdlUhdmBuilder, UserOperatorOnLiterals) {
+  VhdlDesign d({R"(
+entity t is port (check_1, check_2 : out boolean); end;
+architecture a of t is
+  type newt is (one, two, three, four);
+  function "+" (constant c1 : in integer) return newt is
+  begin
+    return four;
+  end;
+  function "not" (i1 : bit) return bit is
+  begin
+    return i1;
+  end;
+begin
+  check_1 <= (+10) = four;
+  check_2 <= not('1') = '1';
+end;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  for (const char* lhs : {"check_1", "check_2"}) {
+    const operation* eq = any_cast<const operation*>(contRhs(top, lhs));
+    ASSERT_NE(eq, nullptr) << lhs;
+    const func_call* fc = any_cast<const func_call*>(eq->Operands()->front());
+    ASSERT_NE(fc, nullptr) << lhs;
+    ASSERT_NE(fc->Function(), nullptr) << lhs;
+    EXPECT_EQ(fc->Function()->VpiLineNo(), lhs[6] == '1' ? 5u : 9u);
+  }
+}
+
+// f(2, 1), f's one parameter defaulted, cannot be a call of two actuals:
+// it is f() indexed by (2, 1).  func1(1), whose result is required to be
+// an element, is func1() indexed (#4778).
+TEST(VhdlUhdmBuilder, DefaultedCallIndexed) {
+  VhdlDesign d({R"(
+entity idx is port (check_1, check_2 : out boolean); end;
+architecture a of idx is
+  type M is array (natural range <>, natural range <>) of integer;
+  subtype M2 is M (1 to 2, 1 to 2);
+  type A is array (natural range <>) of integer;
+  subtype A2 is A (1 to 2);
+  function f (a : integer := 3) return M2 is
+  begin
+    return ((1, 2), (3, 4));
+  end;
+  function g (a : integer := 3) return A2 is
+  begin
+    return (5, 6);
+  end;
+begin
+  check_1 <= f(2, 1) = 3;
+  process (all)
+    variable n : integer;
+  begin
+    n := g(2);
+    check_2 <= n = 6;
+  end process;
+end;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  struct Calls : public UhdmListener {
+    std::map<std::string, const func_call*> calls;
+    void enterFunc_call(const func_call* c) override {
+      calls[std::string(c->VpiName())] = c;
+    }
+  } w;
+  w.listenAny(d.get()->TopModules()->at(0));
+  for (const char* name : {"f", "g"}) {
+    const func_call* fc = w.calls[name];
+    ASSERT_NE(fc, nullptr) << name;
+    EXPECT_TRUE(fc->Tf_call_args() == nullptr || fc->Tf_call_args()->empty())
+        << name;
+    const hier_path* hp = any_cast<const hier_path*>(fc->VpiParent());
+    ASSERT_NE(hp, nullptr) << name;
+    ASSERT_EQ(hp->Path_elems()->size(), 2u) << name;
+    EXPECT_EQ(hp->Path_elems()->front(), fc) << name;
+  }
+}
+
+// Individual association of the subelements of a formal, of an array and
+// of a record: one actual, the aggregate of the subelements (#4779).
+TEST(VhdlUhdmBuilder, IndividualAssociation) {
+  VhdlDesign d({R"(
+entity rep is port (check_1, check_2 : out boolean); end;
+architecture a of rep is
+  type AT1 is array (integer range <>) of integer;
+  subtype ST1 is AT1(1 to 2);
+  type rec is record
+    x, y : integer;
+  end record;
+  procedure p(x : inout ST1) is
+  begin
+    x := (x(2), x(1));
+  end;
+  function func (r : rec) return integer is
+  begin
+    return r.x + 10 * r.y;
+  end function;
+begin
+  process (all)
+    variable v1, v2 : integer;
+  begin
+    v1 := 1; v2 := 2;
+    p(x(1) => v1, x(2) => v2);
+    check_1 <= v1 = 2;
+    check_2 <= func(r.x => 1, r.y => 2) = 21;
+  end process;
+end;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  struct Calls : public UhdmListener {
+    std::set<const tf_call*> calls;
+    void enterTask_call(const task_call* c) override { calls.insert(c); }
+    void enterFunc_call(const func_call* c) override { calls.insert(c); }
+  } w;
+  w.listenAny(d.get()->TopModules()->at(0));
+  std::map<std::string, std::vector<std::string>> elems;
+  for (const tf_call* c : w.calls) {
+    if (elems.count(std::string(c->VpiName()))) continue;  // another copy
+    ASSERT_NE(c->Tf_call_args(), nullptr);
+    ASSERT_EQ(c->Tf_call_args()->size(), 1u) << c->VpiName();
+    const operation* agg =
+        any_cast<const operation*>(c->Tf_call_args()->front());
+    ASSERT_NE(agg, nullptr) << c->VpiName();
+    EXPECT_EQ(agg->VpiOpType(), vpiAssignmentPatternOp);
+    for (const any* o : *agg->Operands())
+      elems[std::string(c->VpiName())].emplace_back(o->VpiName());
+  }
+  using Names = std::vector<std::string>;
+  EXPECT_EQ(elems["p"], (Names{"1", "2"}));
+  EXPECT_EQ(elems["func"], (Names{"x", "y"}));
+}
+
+// p(r => x), the formal before r defaulted: a call of p, whose first
+// actual is that default (#4780).
+TEST(VhdlUhdmBuilder, NamedAfterDefaultedFormal) {
+  VhdlDesign d({R"(
+entity rep is port (check_1 : out boolean); end;
+architecture a of rep is
+  procedure p(a : in integer := 9; r : inout integer) is
+  begin
+    r := a;
+  end;
+begin
+  process (all)
+    variable x : integer := 1;
+  begin
+    p(r => x);
+    check_1 <= x = 9;
+  end process;
+end;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  struct Calls : public UhdmListener {
+    const task_call* call = nullptr;
+    void enterTask_call(const task_call* c) override { call = c; }
+  } w;
+  w.listenAny(d.get()->TopModules()->at(0));
+  ASSERT_NE(w.call, nullptr);
+  ASSERT_NE(w.call->Task(), nullptr);
+  ASSERT_EQ(w.call->Tf_call_args()->size(), 2u);
+  int64_t v = 0;
+  const constant* k = any_cast<const constant*>(w.call->Tf_call_args()->at(0));
+  ASSERT_NE(k, nullptr);
+  EXPECT_EQ(k->VpiValue(), "UINT:9");
+  EXPECT_EQ(w.call->Tf_call_args()->at(1)->VpiName(), "x");
+  (void)v;
+}
+
+// A generic subprogram whose actual is a predefined operator (f => "+"):
+// a call of f is that operation (#4781).
+TEST(VhdlUhdmBuilder, GenericSubprogramPredefinedActual) {
+  VhdlDesign d({R"(
+package p is
+  generic (function f (x, y : integer) return integer);
+  function g (a, b : integer) return integer;
+end package;
+package body p is
+  function g (a, b : integer) return integer is
+  begin
+    return f(a, b);
+  end function;
+end package body;
+entity r is port (check_1 : out boolean); end entity;
+architecture test of r is
+  package q is new work.p generic map (f => "+");
+begin
+  check_1 <= q.g(4, 3) = 7;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  struct Returns : public UhdmListener {
+    std::vector<const any*> values;
+    std::vector<std::string> calls;
+    void enterReturn_stmt(const return_stmt* r) override {
+      values.push_back(r->VpiCondition());
+    }
+    void enterFunc_call(const func_call* c) override {
+      calls.emplace_back(c->VpiName());
+    }
+  } w;
+  w.listenAny(d.get()->TopModules()->at(0));
+  for (const package* pk : *d.get()->TopPackages()) w.listenAny(pk);
+  EXPECT_EQ(std::count(w.calls.begin(), w.calls.end(), "f"), 0);
+  bool add = false;
+  for (const any* v : w.values)
+    if (const operation* op = any_cast<const operation*>(v))
+      add = add || op->VpiOpType() == vpiAddOp;
+  EXPECT_TRUE(add);
+}
+
+// A procedure call is bound to the procedure when a function of the same
+// name is visible (#4782).
+TEST(VhdlUhdmBuilder, ProcedureCallBesideFunction) {
+  VhdlDesign d({R"(
+entity r2 is port (check_1 : out boolean); end;
+architecture a of r2 is
+  function inc (a : integer) return integer is begin return a + 1; end;
+  procedure inc (a : inout integer) is begin a := inc (a); end;
+begin
+  process (all)
+    variable a : integer := 2;
+  begin
+    inc (a);
+    check_1 <= a = 3;
+  end process;
+end;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  CallBindings calls;
+  calls.listenAny(d.get()->TopModules()->at(0));
+  using Names = std::set<std::string>;
+  EXPECT_EQ(calls.bound["inc"], Names{"work@r2.inc"});
+  struct Tasks : public UhdmListener {
+    std::set<const task_call*> calls;
+    void enterTask_call(const task_call* c) override { calls.insert(c); }
+  } w;
+  w.listenAny(d.get()->TopModules()->at(0));
+  ASSERT_FALSE(w.calls.empty());
+  for (const task_call* tc : w.calls) {
+    ASSERT_NE(tc->Task(), nullptr);
+    EXPECT_EQ(tc->Task()->VpiLineNo(), 5u);
+  }
+}
+
+// work.e'DELAY, a user attribute the declarative part of another entity
+// specifies of it, folds to its value -- one of a constant of that
+// entity's too (#4788).
+TEST(VhdlUhdmBuilder, UserAttributeOfAnotherEntity) {
+  VhdlDesign d({R"(
+entity e is
+  constant MIN_DELAY : natural := 42;
+  attribute DELAY : natural;
+  attribute DELAY of e : entity is MIN_DELAY;
+end entity;
+architecture a of e is
+begin
+end architecture;
+entity r is port (check_1 : out boolean); end entity;
+architecture test of r is
+begin
+  check_1 <= work.e'DELAY = 42;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* top = nullptr;
+  for (const module_inst* m : *d.get()->TopModules())
+    if (m->VpiName() == "work@r") top = m;
+  ASSERT_NE(top, nullptr);
+  const operation* eq = any_cast<const operation*>(contRhs(top, "check_1"));
+  ASSERT_NE(eq, nullptr);
+  const ref_obj* a = any_cast<const ref_obj*>(eq->Operands()->front());
+  ASSERT_NE(a, nullptr);
+  const parameter* p = any_cast<const parameter*>(a->Actual_group());
+  ASSERT_NE(p, nullptr);
+  EXPECT_EQ(p->VpiName(), "e'delay");
+  // The specification is in the model: the constant and its value.
+  const module_inst* def =
+      findNamed<module_inst>(d.get()->AllModules(), "work@r");
+  ASSERT_NE(def, nullptr);
+  ASSERT_NE(def->Param_assigns(), nullptr);
+  const param_assign* pa = findNamedLhs(def->Param_assigns(), "e'delay");
+  ASSERT_NE(pa, nullptr);
+  const constant* v = any_cast<const constant*>(pa->Rhs());
+  ASSERT_NE(v, nullptr);
+  EXPECT_EQ(v->VpiValue(), "UINT:42");
+}
+
+// A range choice whose value is of the aggregate's type, a slice of it:
+// each position gets its element, not the whole value (LRM 9.3.3.3,
+// #4789).  The aggregate's only choice is its index range, which the
+// target takes by position.
+TEST(VhdlUhdmBuilder, RangeChoiceOfArrayValue) {
+  VhdlDesign d({R"(
+entity r is port (check_1, check_2 : out boolean); end entity;
+architecture test of r is
+begin
+  process (all) is
+    variable v : bit_vector(7 downto 0);
+    variable x : integer_vector(1 to 4);
+    variable z : integer_vector(1 to 2);
+  begin
+    v := (3 downto 0 => X"C", others => '0');
+    z := (7, 8);
+    x := (1 to 2 => z, 3 to 4 => integer_vector'(1, 2));
+    x := (4 downto 1 => x);
+    check_1 <= v = X"0C";
+    check_2 <= x = (7, 8, 1, 2);
+  end process;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  struct Assigns : public UhdmListener {
+    std::vector<const operation*> aggs;
+    std::set<int> seen;  // by line: each process is there twice
+    void enterAssignment(const assignment* a) override {
+      const operation* op = any_cast<const operation*>(a->Rhs());
+      if (seen.insert(a->VpiLineNo()).second && op &&
+          op->VpiOpType() == vpiAssignmentPatternOp)
+        aggs.push_back(op);
+    }
+  } w;
+  w.listenAny(d.get()->TopModules()->at(0));
+  ASSERT_EQ(w.aggs.size(), 4u);
+  // index => the decompiled value, or the index the element selects.
+  auto elements = [](const operation* agg) {
+    std::map<std::string, std::string> m;
+    for (const any* o : *agg->Operands()) {
+      const tagged_pattern* tp = any_cast<const tagged_pattern*>(o);
+      if (tp == nullptr || tp->VpiName().empty()) continue;
+      const any* x = tp->Pattern();
+      if (const bit_select* bs = any_cast<const bit_select*>(x))
+        m[std::string(tp->VpiName())] =
+            StrCat(bs->VpiName(), "(", bs->VpiIndex()->VpiDecompile(), ")");
+      else if (const constant* k = any_cast<const constant*>(x))
+        m[std::string(tp->VpiName())] = std::string(k->VpiDecompile());
+    }
+    return m;
+  };
+  using Map = std::map<std::string, std::string>;
+  EXPECT_EQ(elements(w.aggs[0]),
+            (Map{{"3", "'1'"}, {"2", "'1'"}, {"1", "'0'"}, {"0", "'0'"}}));
+  EXPECT_EQ(elements(w.aggs[2]),
+            (Map{{"1", "z(1)"}, {"2", "z(2)"}, {"3", "1"}, {"4", "2"}}));
+  EXPECT_EQ(elements(w.aggs[3]),
+            (Map{{"1", "x(1)"}, {"2", "x(2)"}, {"3", "x(3)"}, {"4", "x(4)"}}));
+}
+
+// A block port left open takes its default, and an unconstrained one its
+// constraint: `s : in string := "hello"` is a string(1 to 5) (#4790).
+TEST(VhdlUhdmBuilder, OpenBlockPortTakesDefaultSubtype) {
+  VhdlDesign d({R"(
+entity r is port (check_1 : out boolean); end entity;
+architecture test of r is
+begin
+  b: block is
+    port ( s : in string := "hello" );
+    port map ( open );
+  begin
+    check_1 <= s = "hello";
+  end block;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Gen_scope_arrays(), nullptr);
+  const gen_scope* gs = top->Gen_scope_arrays()->front()->Gen_scopes()->front();
+  ASSERT_NE(gs->Nets(), nullptr);
+  const net* s = findNamed<net>(gs->Nets(), "s");
+  ASSERT_NE(s, nullptr);
+  const string_typespec* st =
+      any_cast<const string_typespec*>(s->Typespec()->Actual_typespec());
+  ASSERT_NE(st, nullptr);
+  ASSERT_NE(st->Ranges(), nullptr);
+  ASSERT_EQ(st->Ranges()->size(), 1u);
+  int64_t l = 0, h = 0;
+  const constant* lc =
+      any_cast<const constant*>(st->Ranges()->front()->Left_expr());
+  const constant* hc =
+      any_cast<const constant*>(st->Ranges()->front()->Right_expr());
+  ASSERT_NE(lc, nullptr);
+  ASSERT_NE(hc, nullptr);
+  EXPECT_EQ(lc->VpiValue(), "UINT:1");
+  EXPECT_EQ(hc->VpiValue(), "UINT:5");
+  (void)l;
+  (void)h;
+}
+
 }  // namespace SURELOG
