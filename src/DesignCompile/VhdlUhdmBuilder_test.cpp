@@ -19699,4 +19699,85 @@ end;
   }
 }
 
+TEST(VhdlUhdmBuilder, OverloadedEnumLiteralByOtherOperandAndDeclaredType) {
+  // `x = g`: g of x's type; `constant s : small := g`: small's g (LRM
+  // 4.5.3, #4774).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is port (o : out boolean); end entity;
+architecture a of t is
+  type big is (a, b, c, d, e, f, g);
+  type small is (f, g, h, i);
+  constant s : small := g;
+begin
+  o <= s = g;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  EXPECT_EQ(constValue(paramRhs(top, "s")), 1);
+  const operation* eq = any_cast<const operation*>(contRhs(top, "o"));
+  ASSERT_NE(eq, nullptr);
+  ASSERT_EQ(eq->Operands()->size(), 2u);
+  const ref_obj* g = any_cast<const ref_obj*>(eq->Operands()->at(1));
+  ASSERT_NE(g, nullptr);
+  const enum_const* ec = any_cast<const enum_const*>(g->Actual_group());
+  ASSERT_NE(ec, nullptr);
+  ASSERT_NE(ec->VpiParent(), nullptr);
+  EXPECT_EQ(ec->VpiParent()->VpiName(), "small");
+}
+
+TEST(VhdlUhdmBuilder, ElementOfUnconstrainedFormalKeepsItsConstraint) {
+  // m'element of a formal of an array of bit_vector: m's element subtype,
+  // m(m'left)'left to m(m'left)'right, not the unconstrained bit_vector
+  // (#4786).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is
+  port (o : out boolean);
+end entity;
+architecture a of t is
+  type mat is array (natural range <>) of bit_vector;
+  function first (m : mat) return bit_vector is
+    variable res : m'element;
+  begin
+    res := m(m'left);
+    return res;
+  end;
+  constant m1 : mat(0 to 1)(7 downto 0) := (x"80", x"10");
+begin
+  o <= first(m1) = x"80";
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Task_funcs(), nullptr);
+  const function* f = nullptr;
+  for (const task_func* tf : *top->Task_funcs())
+    if (tf->VpiName() == "first") f = any_cast<const function*>(tf);
+  ASSERT_NE(f, nullptr);
+  ASSERT_NE(f->Variables(), nullptr);
+  const variables* res = nullptr;
+  for (const variables* v : *f->Variables())
+    if (v->VpiName() == "res") res = v;
+  ASSERT_NE(res, nullptr);
+  ASSERT_NE(res->Typespec(), nullptr);
+  const bit_typespec* bt =
+      any_cast<const bit_typespec*>(res->Typespec()->Actual_typespec());
+  ASSERT_NE(bt, nullptr);
+  ASSERT_NE(bt->Ranges(), nullptr);
+  ASSERT_EQ(bt->Ranges()->size(), 1u);
+  const attribute_name* l =
+      any_cast<const attribute_name*>(bt->Ranges()->at(0)->Left_expr());
+  ASSERT_NE(l, nullptr);
+  EXPECT_EQ(l->VpiName(), "left");
+  const bit_select* bs = any_cast<const bit_select*>(l->Prefix());
+  ASSERT_NE(bs, nullptr);
+  EXPECT_EQ(bs->VpiName(), "m");
+  const attribute_name* r =
+      any_cast<const attribute_name*>(bt->Ranges()->at(0)->Right_expr());
+  ASSERT_NE(r, nullptr);
+  EXPECT_EQ(r->VpiName(), "right");
+}
+
 }  // namespace SURELOG
