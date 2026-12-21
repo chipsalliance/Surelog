@@ -18802,6 +18802,8 @@ end architecture;
   } else {
     EXPECT_EQ(constValue(p), 0);
   }
+}
+
 // A user operator that overloads a predefined one on literal operands is
 // called where it is the interpretation the context requires: `+10` of
 // `"+" (integer) return newt` compared with a newt, and `not '1'` of a
