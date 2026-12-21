@@ -9511,6 +9511,105 @@ end package body;
   }
 }
 
+// The same through a chain of declarations: t2 declared (t1'range), t1
+// (v'range); u2 declared (u1'range), u1 (v'reverse_range); a constant
+// declared (s'range), s v'subtype; a 2-D local over a 2-D local over the
+// formal.  Each loop is the one over v's range, in v's direction.  A chain
+// that starts at (v'length - 1 downto 0) keeps that range's own direction
+// (#4769).
+TEST(VhdlUhdmBuilder, RangeLoopOverChainedPerCallRange) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  type mat is array (integer range <>, integer range <>) of bit;
+  function f(v : bit_vector) return bit_vector;
+  function g(m : mat) return mat;
+end package;
+package body p is
+  function f(v : bit_vector) return bit_vector is
+    variable t1 : bit_vector(v'range);
+    variable t2 : bit_vector(t1'range);
+    variable u1 : bit_vector(v'reverse_range);
+    variable u2 : bit_vector(u1'range);
+    variable s : v'subtype;
+    constant c : bit_vector(s'range) := v;
+    variable n : bit_vector(v'length - 1 downto 0);
+    variable n2 : bit_vector(n'range);
+  begin
+    for i in t2'range loop
+      t2(i) := v(i);
+    end loop;
+    for i in u2'range loop
+      u2(i) := v(i);
+    end loop;
+    for i in c'range loop
+      t1(i) := c(i);
+    end loop;
+    for i in c'reverse_range loop
+      t1(i) := c(i);
+    end loop;
+    for i in n2'range loop
+      n2(i) := '1';
+    end loop;
+    return t2;
+  end function;
+  function g(m : mat) return mat is
+    variable t : mat(m'range(1), m'range(2));
+    variable t2 : mat(t'range(1), t'range(2));
+  begin
+    for j in t2'range(2) loop
+      t2(m'left(1), j) := m(m'left(1), j);
+    end loop;
+    return t2;
+  end function;
+end package body;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const package* p = findNamed<package>(d.get()->AllPackages(), "p");
+  ASSERT_NE(p, nullptr);
+  // The loop over the prefix's range, its first bound `init` of `pre`.
+  auto perCall = [](const any* s, const char* init, const char* pre,
+                    int64_t dim) {
+    const for_stmt* loop = any_cast<const for_stmt*>(s);
+    ASSERT_NE(loop, nullptr);
+    const operation* cond = any_cast<const operation*>(loop->VpiCondition());
+    ASSERT_NE(cond, nullptr);
+    EXPECT_EQ(cond->VpiOpType(), vpiLogAndOp);
+    const assignment* a = any_cast<const assignment*>(loop->VpiForInitStmt());
+    ASSERT_NE(a, nullptr);
+    const attribute_name* an = any_cast<const attribute_name*>(a->Rhs());
+    ASSERT_NE(an, nullptr);
+    EXPECT_EQ(an->VpiName(), init);
+    const ref_obj* r = any_cast<const ref_obj*>(an->Prefix());
+    ASSERT_NE(r, nullptr);
+    EXPECT_EQ(r->VpiName(), pre);
+    // x'left(2) names its index; x'left, the first.
+    const int64_t k = (an->Arguments() && !an->Arguments()->empty())
+                          ? constValue(an->Arguments()->front())
+                          : 1;
+    EXPECT_EQ(k, dim);
+  };
+  const function* f = findNamed<function>(p->Task_funcs(), "f");
+  ASSERT_NE(f, nullptr);
+  const VectorOfany* fs = any_cast<const begin*>(f->Stmt())->Stmts();
+  ASSERT_EQ(fs->size(), 6u);
+  perCall(fs->at(0), "left", "v", 1);
+  perCall(fs->at(1), "right", "v", 1);
+  perCall(fs->at(2), "left", "v", 1);
+  perCall(fs->at(3), "right", "v", 1);
+  // n2 over n, (v'length - 1 downto 0): downward, not over v's range.
+  const for_stmt* down = any_cast<const for_stmt*>(fs->at(4));
+  ASSERT_NE(down, nullptr);
+  const operation* dc = any_cast<const operation*>(down->VpiCondition());
+  ASSERT_NE(dc, nullptr);
+  EXPECT_NE(dc->VpiOpType(), vpiLogAndOp);
+  const function* g = findNamed<function>(p->Task_funcs(), "g");
+  ASSERT_NE(g, nullptr);
+  const VectorOfany* gs = any_cast<const begin*>(g->Stmt())->Stmts();
+  ASSERT_EQ(gs->size(), 2u);
+  perCall(gs->at(0), "left", "m", 2);
+}
+
 // (2 downto 0 => not x), (2 to 4 => x and t(0)): each position of a range
 // choice has a value of its own, whose parent is its tagged pattern -- the
 // expression is not one object shared by all of them (#4764).
