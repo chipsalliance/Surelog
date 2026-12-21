@@ -1005,6 +1005,13 @@ class VhdlUhdmBuilder::Impl {
            o->VpiLineNo() > pk->VpiEndLineNo();
   }
 
+  // An array type std.standard declares (LRM 16.3).
+  static bool isPredefinedArrayType(const std::string& name) {
+    return name == "string" || name == "bit_vector" ||
+           name == "boolean_vector" || name == "integer_vector" ||
+           name == "real_vector" || name == "time_vector";
+  }
+
   // The body's types and constants go to its own table (see
   // VScope::bodySyms), and so do the subprograms only the body declares,
   // which are marked local when the package is built.
@@ -1017,6 +1024,13 @@ class VhdlUhdmBuilder::Impl {
           tn.remove_prefix(q + 2);
         const std::string name = lower(tn);
         if (name.empty()) continue;
+        // The anonymous subtype of a constant of a predefined array type,
+        // `constant c : STRING := "..."` (1 to n), is named after it: it
+        // is not a declaration of STRING (numeric_std's CopyRightNotice
+        // made every STRING of its users 44 characters).
+        if (isPredefinedArrayType(name))
+          if (const VectorOfrange* rs = rangesOf(ts); rs && !rs->empty())
+            continue;
         sc.inBody = declaredInBody(pk, ts);
         Sym sy;
         sy.kind = Sym::Type;
@@ -1882,7 +1896,58 @@ class VhdlUhdmBuilder::Impl {
     return x;
   }
 
-  expr* stringLiteral(const std::string& text, Ctx* c) {
+  // The characters of the string literal written `text`, without its
+  // delimiters: a doubled delimiter inside it stands for one (LRM 15.7,
+  // """" is one quotation mark).
+  static std::string stringLiteralValue(const std::string& text) {
+    std::string v;
+    if (text.size() < 2) return v;
+    const char q = text.front();
+    for (size_t k = 1; k + 1 < text.size(); k++) {
+      v.push_back(text[k]);
+      if (text[k] == q && k + 2 < text.size() && text[k + 1] == q) k++;
+    }
+    return v;
+  }
+
+  // `x` where a value of type `ts` is required: asContextType() of its
+  // family, and in an aggregate of a record type each element as a value of
+  // its element's type: in (7, '1') of a record whose second element is a
+  // CHARACTER, '1' is that character (#4785).
+  expr* asContextTypeOf(expr* x, const typespec* ts, int depth = 0) {
+    const struct_typespec* st = any_cast<const struct_typespec*>(ts);
+    operation* op = any_cast<operation*>(x);
+    if (st == nullptr || st->Members() == nullptr || op == nullptr ||
+        op->VpiOpType() != vpiAssignmentPatternOp ||
+        op->Operands() == nullptr || depth > 16)
+      return asContextType(x, tsFamily(ts));
+    const VectorOftypespec_member& ms = *st->Members();
+    size_t pos = 0;
+    for (any* o : *op->Operands()) {
+      if (tagged_pattern* tp = any_cast<tagged_pattern*>(o)) {
+        // n => v: the element of that name.
+        const std::string name = lower(tp->VpiName());
+        for (typespec_member* m : ms)
+          if (lower(m->VpiName()) == name) {
+            asContextTypeOf(any_cast<expr*>(tp->Pattern()),
+                            typeOf(m->Typespec()), depth + 1);
+            break;
+          }
+        continue;
+      }
+      if (pos < ms.size())
+        asContextTypeOf(any_cast<expr*>(o), typeOf(ms[pos]->Typespec()),
+                        depth + 1);
+      pos++;
+    }
+    return x;
+  }
+
+  // `text`: a string value between quotation marks, as is (no doubled
+  // quotation mark collapsed); `decompile`, when given, how it was written,
+  // else the literal of that value.
+  expr* stringLiteral(const std::string& text, Ctx* c,
+                      const std::string& decompile = "") {
     // "0101": a bit string when every character is a std_ulogic value.
     const std::string body = text.substr(1, text.size() - 2);
     std::string bits;
@@ -1895,11 +1960,21 @@ class VhdlUhdmBuilder::Impl {
       }
       bits.push_back(b);
     }
+    // How the value is written: a quotation mark in it doubled.
+    std::string d = decompile;
+    if (d.empty()) {
+      d.push_back('"');
+      for (char ch : body) {
+        if (ch == '"') d.push_back('"');
+        d.push_back(ch);
+      }
+      d.push_back('"');
+    }
     if (isBits)
-      return makeConst("BIN:" + bits, (int32_t)bits.size(), vpiBinaryConst,
-                       text, c);
+      return makeConst("BIN:" + bits, (int32_t)bits.size(), vpiBinaryConst, d,
+                       c);
     return makeConst("STRING:" + body, (int32_t)body.size() * 8, vpiStringConst,
-                     text, c);
+                     d, c);
   }
 
   // Parses all of `text` as an unsigned decimal; false when it is not one
@@ -2072,6 +2147,63 @@ class VhdlUhdmBuilder::Impl {
     return true;
   }
 
+  // The value of a based literal with a point, base#int.frac#[exponent]
+  // (LRM 15.5.3: 16#F.FF#E+2 is 4095.0); false when it is not one.
+  static bool parseBasedReal(std::string text, double& out) {
+    text.erase(std::remove(text.begin(), text.end(), '_'), text.end());
+    const size_t h1 = text.find_first_of("#:");
+    if (h1 == std::string::npos) return false;
+    const size_t h2 = text.find(text[h1], h1 + 1);
+    if (h2 == std::string::npos) return false;
+    int base = 0;
+    if (!parseUnsigned(std::string_view(text).substr(0, h1), base) ||
+        base < 2 || base > 16)
+      return false;
+    double v = 0;
+    double scale = 1;  // the weight of the next fraction digit
+    bool point = false;
+    bool any = false;
+    for (size_t k = h1 + 1; k < h2; k++) {
+      const char lc = std::tolower((unsigned char)text[k]);
+      if (lc == '.') {
+        if (point) return false;
+        point = true;
+        continue;
+      }
+      if (!std::isxdigit((unsigned char)lc)) return false;
+      const int d = std::isdigit((unsigned char)lc) ? lc - '0' : lc - 'a' + 10;
+      if (d >= base) return false;
+      any = true;
+      if (point) {
+        scale /= base;
+        v += d * scale;
+      } else {
+        v = v * base + d;
+      }
+    }
+    if (!any || !point) return false;
+    if (h2 + 1 < text.size()) {
+      if (h2 + 2 >= text.size()) return false;
+      const std::string es = text.substr(h2 + 2);  // past the 'e'
+      char* end = nullptr;
+      const long ex = std::strtol(es.c_str(), &end, 10);
+      if (end == nullptr || *end != 0) return false;
+      v *= std::pow(static_cast<double>(base), static_cast<double>(ex));
+    }
+    if (!std::isfinite(v)) return false;
+    out = v;
+    return true;
+  }
+
+  // A real value as the text of a REAL: constant, which keeps a point.
+  static std::string realText(double d) {
+    char buf[64];
+    std::snprintf(buf, sizeof(buf), "%.17g", d);
+    std::string t = buf;
+    if (t.find_first_of(".eEni") == std::string::npos) t += ".0";
+    return t;
+  }
+
   // ------------------------------------------------------------------ types
   static bool isLogicVector(const std::string& n) {
     return n == "std_logic_vector" || n == "std_ulogic_vector" ||
@@ -2169,6 +2301,26 @@ class VhdlUhdmBuilder::Impl {
     int64_t v = 0;
     return id.size() == 4 && id[0] == 'c' && parseUnsigned(id.substr(1), v) &&
            v >= 128 && v <= 159;
+  }
+
+  // An enumeration literal `id` overloaded by several types (LRM 4.5.3):
+  // the one the context's type, of family `family`, selects, when `sy`, the
+  // innermost, is of another type.  Null when there is no such context or
+  // no such literal; a literal of boolean, TRUE or FALSE, as `boolean`.
+  const Sym* contextEnumLit(const std::string& id, const Sym* sy,
+                            const std::vector<Sym>* syms,
+                            const std::string& family, bool& boolean) {
+    boolean = false;
+    if (sy == nullptr || sy->kind != Sym::EnumLit || family.empty() ||
+        family.front() == '#' || tsFamily(sy->ts) == family)
+      return nullptr;
+    if (syms)
+      for (const Sym& o : *syms)
+        if (o.kind == Sym::EnumLit && tsFamily(o.ts) == family) return &o;
+    if (const Sym* b = builtinEnumLit(id); b && tsFamily(b->ts) == family)
+      return b;
+    boolean = family == "boolean" && (id == "true" || id == "false");
+    return nullptr;
   }
 
   // A literal of a predefined enumeration type other than boolean, whose
@@ -5389,13 +5541,25 @@ class VhdlUhdmBuilder::Impl {
     size_t i = resolveBase(chain, sc, id, syms);
     const Sym* sy = (syms && !syms->empty()) ? &syms->front() : nullptr;
     if (sy == nullptr && i == chain.size()) sy = builtinEnumLit(id);
+    if (i == chain.size()) {
+      // An overloaded enumeration literal: the one of the context's type.
+      bool boolean = false;
+      if (const Sym* o =
+              contextEnumLit(id, sy, syms, wantedResultOf(n), boolean))
+        sy = o;
+      else if (boolean) {
+        v = id == "true";
+        return true;
+      }
+    }
     typespec* ts = sy ? sy->ts : builtinValueType(id);
     if (sy == nullptr && ts == nullptr) {
       if (i == chain.size() && (id == "true" || id == "false")) {
         v = id == "true";
         return true;
       }
-      return false;
+      // NUL, ACK, ...: a character is its position.
+      return chain.size() == 1 && characterNamePos(id, v);
     }
     if (i == chain.size()) {
       if (sy && sy->hasValue) {
@@ -5440,9 +5604,20 @@ class VhdlUhdmBuilder::Impl {
       VP::Association_elementContext* ae =
           chain[i + 1]->association_list()->association_element(0);
       const int step = attr == "succ" ? 1 : attr == "pred" ? -1 : 0;
+      // The argument of T'pos, T'succ, T'pred is a value of T: an
+      // enumeration literal overloaded by several types is T's (#4774).
+      auto argument = [&] {
+        if (attr == "val" || ae->actual_part() == nullptr)
+          return evalActualPart(ae->actual_part(), sc, v);
+        const WantedResult saved = m_wanted;
+        m_wanted = {ae->actual_part()->getStart(), ae->actual_part()->getStop(),
+                    tsFamily(ts)};
+        const bool ok = evalActualPart(ae->actual_part(), sc, v);
+        m_wanted = saved;
+        return ok;
+      };
       if ((step != 0 || attr == "pos" || attr == "val") &&
-          ae->formal_part() == nullptr &&
-          evalActualPart(ae->actual_part(), sc, v)) {
+          ae->formal_part() == nullptr && argument()) {
         v += step;
         int64_t lo, hi;
         return !foldAttribute("low", ts, lo) ||
@@ -7028,8 +7203,14 @@ class VhdlUhdmBuilder::Impl {
       if (n->BASED_LITERAL()) {
         int64_t v = 0;
         bool isReal = false;
-        if (n->name() || !parseBased(n->BASED_LITERAL()->getText(), v, isReal))
-          return false;
+        if (n->name()) return false;
+        if (!parseBased(n->BASED_LITERAL()->getText(), v, isReal)) {
+          double d = 0;
+          if (!isReal || !parseBasedReal(n->BASED_LITERAL()->getText(), d))
+            return false;
+          out = vReal(d);
+          return true;
+        }
         out = vInt(v);
         return true;
       }
@@ -7743,6 +7924,17 @@ class VhdlUhdmBuilder::Impl {
         return valAssign(out, vReal(d));
       }
       case Val::Char: {
+        if (p.cls == Val::Character && s[k] != '\'') {
+          // NUL, ACK, ...: the characters whose image is a name.
+          std::string id;
+          while (k < s.size() && std::isalnum(static_cast<unsigned char>(s[k])))
+            id.push_back(static_cast<char>(
+                std::tolower(static_cast<unsigned char>(s[k++]))));
+          int64_t pos = 0;
+          if (!characterNamePos(id, pos)) return false;
+          out = p;
+          return valAssign(out, vChar(pos, Val::Unknown));
+        }
         if (s[k] != '\'' || k + 2 >= s.size() || s[k + 2] != '\'') return false;
         const Val c = vChar(static_cast<unsigned char>(s[k + 1]), Val::Unknown);
         k += 3;
@@ -9389,6 +9581,9 @@ class VhdlUhdmBuilder::Impl {
     if (!ok) {
       std::string t = text;
       t.erase(std::remove(t.begin(), t.end(), '_'), t.end());
+      // A based real literal: its value, in decimal.
+      if (double d = 0; n->BASED_LITERAL() && parseBasedReal(text, d))
+        t = realText(d);
       return makeConst("REAL:" + t, 64, vpiRealConst, text, n);
     }
     constant* k = intConst(v, n);
@@ -9446,21 +9641,35 @@ class VhdlUhdmBuilder::Impl {
   // as a choice from an enumeration literal of the same spelling.
   const typespec* m_aggIndexType = nullptr;
 
-  // The position of a value of type character written as a bound or a
-  // choice: a graphic character literal, one of the names of the other
-  // characters (LRM 16.3, package standard), or an expression that folds.
-  bool characterPos(antlr4::ParserRuleContext* c, VScope& sc, int64_t& v) {
-    const std::string text = c->getText();
-    if (text.size() == 3 && text.front() == '\'' && text.back() == '\'') {
-      v = static_cast<unsigned char>(text[1]);
-      return true;
-    }
+  // A unit of the predefined type TIME (LRM 16.3).
+  static bool isTimeUnit(const std::string& name) {
+    return name == "fs" || name == "ps" || name == "ns" || name == "us" ||
+           name == "ms" || name == "sec" || name == "min" || name == "hr";
+  }
+
+  // How the character of code `v` is written: 'c' when it is graphic, else
+  // its name (NUL, C128).
+  static std::string characterImage(int64_t v) {
+    static const char* const kNames[] = {
+        "NUL", "SOH", "STX", "ETX", "EOT", "ENQ", "ACK", "BEL",
+        "BS",  "HT",  "LF",  "VT",  "FF",  "CR",  "SO",  "SI",
+        "DLE", "DC1", "DC2", "DC3", "DC4", "NAK", "SYN", "ETB",
+        "CAN", "EM",  "SUB", "ESC", "FSP", "GSP", "RSP", "USP"};
+    if (v >= 0 && v < 32) return kNames[v];
+    if (v == 127) return "DEL";
+    if (v >= 128 && v <= 159) return "C" + std::to_string(v);
+    return std::string("'") + static_cast<char>(v) + "'";
+  }
+
+  // The position of the character a name denotes: NUL to USP, DEL, C128 to
+  // C159, the enumeration literals of CHARACTER that are identifiers (LRM
+  // 16.3, package standard).  `name` in lower case.
+  static bool characterNamePos(const std::string& name, int64_t& v) {
     static const char* const kNames[] = {
         "nul", "soh", "stx", "etx", "eot", "enq", "ack", "bel",
         "bs",  "ht",  "lf",  "vt",  "ff",  "cr",  "so",  "si",
         "dle", "dc1", "dc2", "dc3", "dc4", "nak", "syn", "etb",
         "can", "em",  "sub", "esc", "fsp", "gsp", "rsp", "usp"};
-    const std::string name = lower(text);
     for (int64_t k = 0; k < 32; k++)
       if (name == kNames[k]) {
         v = k;
@@ -9470,8 +9679,27 @@ class VhdlUhdmBuilder::Impl {
       v = 127;
       return true;
     }
-    if (name.size() == 4 && name[0] == 'c' && parseUnsigned(name.substr(1), v))
-      return v >= 128 && v <= 159;
+    int64_t c = 0;
+    if (name.size() == 4 && name[0] == 'c' &&
+        parseUnsigned(std::string_view(name).substr(1), c) && c >= 128 &&
+        c <= 159) {
+      v = c;
+      return true;
+    }
+    return false;
+  }
+
+  // The position of a value of type character written as a bound or a
+  // choice: a graphic character literal, one of the names of the other
+  // characters (LRM 16.3, package standard), or an expression that folds.
+  bool characterPos(antlr4::ParserRuleContext* c, VScope& sc, int64_t& v) {
+    const std::string text = c->getText();
+    if (text.size() == 3 && text.front() == '\'' && text.back() == '\'') {
+      v = static_cast<unsigned char>(text[1]);
+      return true;
+    }
+    const std::string name = lower(text);
+    if (characterNamePos(name, v)) return true;
     if (name == "character'high" || name == "character'right") {
       v = 255;
       return true;
@@ -9617,7 +9845,12 @@ class VhdlUhdmBuilder::Impl {
     }
     const std::string text = idOf(ch);
     int64_t idx;
-    if (VP::NameContext* n = choiceName(ch, sc)) {
+    // `ack => v`: an undeclared name is an element of a record, not the
+    // CHARACTER ACK (a character-indexed aggregate does not come here).
+    int64_t pos = 0;
+    const bool field =
+        sc.find(lower(text)) == nullptr && characterNamePos(lower(text), pos);
+    if (VP::NameContext* n = field ? nullptr : choiceName(ch, sc)) {
       if (evalName(n, sc, idx)) {
         // An enumeration literal or a constant index.
         integer_typespec* it = loc(s.MakeInteger_typespec(), ch);
@@ -10292,6 +10525,12 @@ class VhdlUhdmBuilder::Impl {
         const attribute_name* at = static_cast<const attribute_name*>(x);
         const std::string a = lower(at->VpiName());
         if (a == "length" || a == "pos") return "integer";
+        // T'val(n), T'succ(x), ...: a value of the type T.
+        if (a == "val" || a == "succ" || a == "pred" || a == "leftof" ||
+            a == "rightof")
+          if (const ref_typespec* rt =
+                  any_cast<const ref_typespec*>(at->Prefix()))
+            return tsFamily(rt->Actual_typespec());
         if (a == "high" || a == "low" || a == "left" || a == "right") {
           const std::string p = exprFamily(at->Prefix());
           if (p == "std_ulogic_vector" || p == "unsigned" || p == "signed" ||
@@ -10472,6 +10711,12 @@ class VhdlUhdmBuilder::Impl {
       return makeConst(v.i ? "BIN:1" : "BIN:0", 1, vpiBinaryConst,
                        v.i ? "true" : "false", c);
     if (v.kind == Val::Int && v.et == nullptr) return intConst(v.i, c);
+    // A CHARACTER: its code, as a character literal is where one is
+    // required (character'value("ack"), #4775).
+    if (v.kind == Val::Char && v.et == nullptr && v.cls == Val::Character &&
+        v.i >= 0 && v.i <= 255)
+      return makeConst("UINT:" + std::to_string(v.i), 8, vpiUIntConst,
+                       characterImage(v.i), c);
     if ((v.kind != Val::Array && v.kind != Val::Record) || v.elems.empty())
       return nullptr;
     // An array of characters, of CHARACTER, BIT, STD_ULOGIC or a
@@ -10494,11 +10739,21 @@ class VhdlUhdmBuilder::Impl {
     return op;
   }
 
+  // The value of an attribute folded here: T'ascending is a BOOLEAN, as
+  // TRUE and FALSE are; the others are integers.
+  constant* attrConst(const std::string& attr, int64_t v, Ctx* c) {
+    if (attr == "ascending")
+      return makeConst(v ? "BIN:1" : "BIN:0", 1, vpiBinaryConst,
+                       v ? "true" : "false", c);
+    return intConst(v, c);
+  }
+
   expr* buildAttribute(const std::string& attr, any* prefix, const typespec* ts,
                        VP::NameContext* part, VP::Association_listContext* args,
                        VScope& sc) {
     int64_t v;
-    if (args == nullptr && foldAttribute(attr, ts, v)) return intConst(v, part);
+    if (args == nullptr && foldAttribute(attr, ts, v))
+      return attrConst(attr, v, part);
     if (attr == "value" && args && ts)
       if (expr* k = foldValueAttribute(ts, args, part, sc)) return k;
     attribute_name* a = loc(s.MakeAttribute_name(), part);
@@ -10508,9 +10763,23 @@ class VhdlUhdmBuilder::Impl {
       a->Prefix(prefix);
     }
     if (args) {
+      // The argument of T'pos, T'image, ... is a value of T: an
+      // enumeration literal overloaded by several types is T's (#4774).
+      // So is a character literal: character'pos('0') is 48 (#4775).
+      const WantedResult saved = m_wanted;
+      const bool ofT =
+          ts && args->association_element().size() == 1 &&
+          (attr == "pos" || attr == "succ" || attr == "pred" ||
+           attr == "leftof" || attr == "rightof" || attr == "image");
+      if (ofT)
+        if (VP::Actual_partContext* ap =
+                args->association_element(0)->actual_part())
+          m_wanted = {ap->getStart(), ap->getStop(), tsFamily(ts)};
       VectorOfexpr* xs = s.MakeExprVec();
       for (any* x : *buildArgs(args, nullptr, sc, a))
-        xs->push_back(static_cast<expr*>(x));
+        xs->push_back(ofT ? asContextType(static_cast<expr*>(x), tsFamily(ts))
+                          : static_cast<expr*>(x));
+      m_wanted = saved;
       a->Arguments(xs);
     }
     return a;
@@ -10607,7 +10876,7 @@ class VhdlUhdmBuilder::Impl {
       int64_t v;
       if (sy.aliasSlice && last && args == nullptr &&
           foldBounds(attr, sy.aliasAl, sy.aliasAr, sy.aliasUp, v))
-        return intConst(v, next);
+        return attrConst(attr, v, next);
       static const std::set<std::string> kBounds{
           "left",   "right",     "high",  "low",
           "length", "ascending", "range", "reverse_range"};
@@ -10800,11 +11069,9 @@ class VhdlUhdmBuilder::Impl {
             k + 2 == chain.size() && chain[k + 1]->name_attribute_part()) {
           const typespec* ets = typeOf(at->Elem_typespec());
           int64_t v;
-          if (foldAttribute(idOf(chain[k + 1]
-                                     ->name_attribute_part()
-                                     ->attribute_designator()),
-                            ets, v))
-            return intConst(v, chain[k + 1]);
+          const std::string ea =
+              idOf(chain[k + 1]->name_attribute_part()->attribute_designator());
+          if (foldAttribute(ea, ets, v)) return attrConst(ea, v, chain[k + 1]);
         }
         const std::vector<VScope*> scopes{&sc};
         return selectValue(buildAttribute(attr, hp, ts, part, args, sc), chain,
@@ -10984,12 +11251,11 @@ class VhdlUhdmBuilder::Impl {
     // attribute denotes, folded (VHDL-2019 LCS-2016-018).
     if (chain.size() >= 3 && chain.back()->name_attribute_part() &&
         chain.back()->name())
-      if (typespec* ats = subtypeAttribute(chain.back()->name(), sc))
-        if (int64_t v; foldAttribute(idOf(chain.back()
-                                              ->name_attribute_part()
-                                              ->attribute_designator()),
-                                     ats, v))
-          return intConst(v, n);
+      if (typespec* ats = subtypeAttribute(chain.back()->name(), sc)) {
+        const std::string sa =
+            idOf(chain.back()->name_attribute_part()->attribute_designator());
+        if (int64_t v; foldAttribute(sa, ats, v)) return attrConst(sa, v, n);
+      }
     // X'range'value, X'range(d)'value of a static range: the range record
     // (left => l, right => r, direction => ascending | descending)
     // (VHDL-2019 LCS-2016-099).
@@ -11760,7 +12026,7 @@ class VhdlUhdmBuilder::Impl {
                       chain[1], scopeAt(1), true),
             2);
       }
-      return stringLiteral(text, lit);
+      return stringLiteral("\"" + stringLiteralValue(text) + "\"", lit, text);
     }
     std::string id;
     const std::vector<Sym>* syms = nullptr;
@@ -11854,6 +12120,15 @@ class VhdlUhdmBuilder::Impl {
             buildCall(id, nullptr, next->association_list(), next, scopeAt(i)),
             i + 1);
       }
+      if (next == nullptr && chain.size() == 1) {
+        // NUL, ACK, ...: a character, as '0' is where one is required.
+        if (int64_t pos = 0; characterNamePos(id, pos))
+          return makeConst("UINT:" + std::to_string(pos), 8, vpiUIntConst, id,
+                           n);
+        // A unit of TIME alone (`ns`) is the literal `1 ns` (LRM 5.2.4.1).
+        if (isTimeUnit(id))
+          return makeConst("UINT:1", 64, vpiTimeConst, "1" + id, n);
+      }
       if (next == nullptr) {
         // An IEEE subprogram without arguments, or an undeclared name.
         // Declared in a library unit that was not analyzed (an IEEE
@@ -11869,8 +12144,17 @@ class VhdlUhdmBuilder::Impl {
       }
     }
 
-    if (sy && sy->kind == Sym::EnumLit && next == nullptr)
+    if (sy && sy->kind == Sym::EnumLit && next == nullptr) {
+      // TRUE where a BOOLEAN is required, with a user type's TRUE visible.
+      bool boolean = false;
+      if (const Sym* o =
+              contextEnumLit(id, sy, syms, wantedResultOf(n), boolean))
+        return enumRef(id, *o, n, sc);
+      if (boolean)
+        return makeConst(id == "true" ? "BIN:1" : "BIN:0", 1, vpiBinaryConst,
+                         id, n);
       return enumRef(id, *sy, n, sc);
+    }
     // f generic map (...) (args), VHDL-2019 (LCS-2016-049): a call of the
     // instance of the generic function f those generics make, as
     // `function g is new f generic map (...);` then `g(args)` is.
@@ -12182,11 +12466,10 @@ class VhdlUhdmBuilder::Impl {
             at && attr == "element" && args == nullptr &&
             i + 2 == chain.size() && chain[i + 1]->name_attribute_part()) {
           int64_t v;
-          if (foldAttribute(idOf(chain[i + 1]
-                                     ->name_attribute_part()
-                                     ->attribute_designator()),
-                            typeOf(at->Elem_typespec()), v))
-            return intConst(v, chain[i + 1]);
+          const std::string ea =
+              idOf(chain[i + 1]->name_attribute_part()->attribute_designator());
+          if (foldAttribute(ea, typeOf(at->Elem_typespec()), v))
+            return attrConst(ea, v, chain[i + 1]);
         }
         cur = buildAttribute(attr, cur, ats, part, args, psc);
         if (args) i++;
@@ -12245,12 +12528,12 @@ class VhdlUhdmBuilder::Impl {
   // takes its index range from its initial value (LRM 6.4.2.2): a positional
   // aggregate or a string literal of n elements runs from the left bound of
   // the index subtype, ascending (LRM 9.3.3.3).  c'range, c'length and a
-  // generate over them then fold.  Any other value, an index subtype other
-  // than natural, positive or an enumeration (whose positions are the
-  // bounds), and the predefined vectors (whose constants readers size from
-  // the value) leave the type as it is.
-  // `predefined`: the predefined vectors too, from index 0 -- a generic,
-  // whose instance has the bounds of its actual.
+  // generate over them then fold.  Any other value, and an index subtype
+  // other than natural, positive or an enumeration (whose positions are the
+  // bounds), leave the type as it is.
+  // `predefined`: the predefined vectors too, from index 0, and STRING, from
+  // 1 -- a constant (#4777) and a generic, whose instance has the bounds of
+  // its actual.
   typespec* constrainedByValue(typespec* ts, VP::ExpressionContext* e, Ctx* c,
                                bool predefined = false) {
     if (ts == nullptr) return ts;
@@ -12280,6 +12563,8 @@ class VhdlUhdmBuilder::Impl {
       } else if (!isStdIndex(idx, "natural")) {
         return ts;
       }
+    } else if (predefined && unconstrainedString(ts)) {
+      left = 1;  // STRING is indexed by POSITIVE
     } else if (!predefined || !unconstrainedVector(ts)) {
       return ts;
     }
@@ -12296,7 +12581,8 @@ class VhdlUhdmBuilder::Impl {
         if (el->choices() != nullptr) return ts;
       count = static_cast<int64_t>(els.size());
     } else if (antlr4::tree::TerminalNode* bs =
-                   se->primary(0)->BIT_STRING_LITERAL()) {
+                   se->primary(0)->BIT_STRING_LITERAL();
+               bs && !unconstrainedString(ts)) {
       // x"a5": one element per bit of the literal.
       Val bits;
       if (!valBitString(bs->getText(), bits) || bits.elems.empty()) return ts;
@@ -12591,7 +12877,10 @@ class VhdlUhdmBuilder::Impl {
     // conditional one (`2 when g = 7 else 1`) its static conditions select.
     VP::ExpressionContext* ie = actual ? nullptr : initExpr(init, sc);
     if (ie) {
-      ts = constrainedByValue(ts, ie, c);
+      // A constant of an unconstrained array type takes the index range of
+      // its value (LRM 5.3.2.2), a predefined one too: BIT_VECTOR := B"110"
+      // is 0 to 2, STRING := "ab" 1 to 2.
+      ts = constrainedByValue(ts, ie, c, true);
       if (!unconstrainedVector(ts))
         ts = constrainedByNamedAggregate(ts, ie, c, sc);
       ts = recordConstrainedByValue(ts, ie, c, sc);
@@ -12680,7 +12969,7 @@ class VhdlUhdmBuilder::Impl {
         }
         rhs = ie ? buildExpr(ie, sc) : buildConditionalExpr(init, sc);
         specializeReturnTo(rhs, ts);
-        rhs = asContextType(rhs, tsFamily(ts));
+        rhs = asContextTypeOf(rhs, ts);
       }
     } else {
       rhs = value;
@@ -14051,8 +14340,8 @@ class VhdlUhdmBuilder::Impl {
             sy.init = init->expression(0);
             sy.initScope = &sc;
           }
-          rhs = asContextType(buildConditionalExpr(init, sc),
-                              tsFamily(typeOf(p->Typespec())));
+          rhs = asContextTypeOf(buildConditionalExpr(init, sc),
+                                typeOf(p->Typespec()));
         }
         if (rhs) {
           rhs->VpiParent(pa);
@@ -14081,7 +14370,7 @@ class VhdlUhdmBuilder::Impl {
         if (init) {
           expr* x = buildConditionalExpr(init, sc);
           specializeReturnTo(x, vts);
-          x = asContextType(x, tsFamily(ts));
+          x = asContextTypeOf(x, ts);
           x->VpiParent(v);
           v->Expr(x);
         }
@@ -15003,10 +15292,21 @@ class VhdlUhdmBuilder::Impl {
     return b;
   }
 
+  // An aggregate assigned to an object of a record type: its elements as
+  // values of the record's element types (asContextTypeOf()).
+  void asRecordContext(expr* rhs, const expr* lhs) {
+    const ref_obj* r = any_cast<const ref_obj*>(lhs);
+    if (r == nullptr || any_cast<const operation*>(rhs) == nullptr) return;
+    const typespec* ts = typeOf(r->Typespec());
+    if (ts == nullptr) ts = objectType(r->Actual_group());
+    if (any_cast<const struct_typespec*>(ts)) asContextTypeOf(rhs, ts);
+  }
+
   assignment* assign(expr* lhs, expr* rhs, bool blocking, Ctx* c) {
     if (lhs && rhs) {
       specializeReturn(rhs, lhs);
       asContextType(rhs, exprFamily(lhs));
+      asRecordContext(rhs, lhs);
     }
     assignment* a = loc(s.MakeAssignment(), c);
     a->VpiOpType(vpiAssignmentOp);
@@ -16672,6 +16972,7 @@ class VhdlUhdmBuilder::Impl {
     if (ca->Lhs() && ca->Rhs()) {
       specializeReturn(ca->Rhs(), ca->Lhs());
       asContextType(ca->Rhs(), exprFamily(ca->Lhs()));
+      asRecordContext(ca->Rhs(), ca->Lhs());
     }
     ca->VpiParent(c);
     if (c->Cont_assigns() == nullptr) c->Cont_assigns(s.MakeCont_assignVec());
@@ -17555,13 +17856,12 @@ class VhdlUhdmBuilder::Impl {
   void setInitialValue(any* n, VP::Conditional_expressionContext* init,
                        VScope& sc, const typespec* ts) {
     if (init == nullptr || n == nullptr) return;
-    const std::string fam = tsFamily(ts);
     if (nets* nt = any_cast<nets*>(n)) {
       if (nt->Expr() != nullptr) return;
       expr* x = buildConditionalExpr(init, sc);
       if (x == nullptr) return;
       specializeReturnTo(x, ts);
-      x = asContextType(x, fam);
+      x = asContextTypeOf(x, ts);
       x->VpiParent(nt);
       nt->Expr(x);
     } else if (variables* v = any_cast<variables*>(n)) {
@@ -17569,7 +17869,7 @@ class VhdlUhdmBuilder::Impl {
       expr* x = buildConditionalExpr(init, sc);
       if (x == nullptr) return;
       specializeReturnTo(x, ts);
-      x = asContextType(x, fam);
+      x = asContextTypeOf(x, ts);
       x->VpiParent(v);
       v->Expr(x);
     }

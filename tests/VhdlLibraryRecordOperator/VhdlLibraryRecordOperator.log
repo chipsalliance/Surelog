@@ -27,7 +27,7 @@ case_stmt                                              1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            1039
+constant                                            1043
 cont_assign                                           10
 design                                                 1
 enum_const                                            13
@@ -53,13 +53,13 @@ package                                                4
 param_assign                                          66
 parameter                                             66
 port                                                   8
-range                                                 12
+range                                                 14
 real_typespec                                          1
 real_var                                             100
 ref_obj                                             2030
 ref_typespec                                         685
 return_stmt                                          344
-string_typespec                                        1
+string_typespec                                        3
 struct_net                                             4
 struct_typespec                                        2
 struct_var                                           105
@@ -87,7 +87,7 @@ case_stmt                                              2
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            1039
+constant                                            1043
 cont_assign                                           10
 design                                                 1
 enum_const                                            18
@@ -113,13 +113,13 @@ package                                                4
 param_assign                                          98
 parameter                                            130
 port                                                   8
-range                                                 16
+range                                                 18
 real_typespec                                          1
 real_var                                             164
 ref_obj                                             4026
 ref_typespec                                        1221
 return_stmt                                          688
-string_typespec                                        1
+string_typespec                                        3
 struct_net                                             4
 struct_typespec                                        2
 struct_var                                           159
@@ -261,7 +261,7 @@ design: (cx)
       |vpiName:string
       |vpiFullName:math_real::copyrightnotice::string
       |vpiActual:
-      \_string_typespec: (string)
+      \_string_typespec: (string), line:52:12, endln:52:27
     |vpiLocalParam:1
     |vpiName:copyrightnotice
     |vpiFullName:ieee@math_real.copyrightnotice
@@ -1334,6 +1334,32 @@ design: (cx)
         |vpiConstType:2
     |vpiLhs:
     \_parameter: (ieee@math_real.epsilon), line:110:14, endln:110:21
+  |vpiTypedef:
+  \_string_typespec: (string), line:52:12, endln:52:27
+    |vpiParent:
+    \_package: ieee@math_real (ieee@math_real), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/math_real.vhdl, line:51:1, endln:625:23
+    |vpiName:string
+    |vpiRange:
+    \_range: , line:52:12, endln:52:27
+      |vpiParent:
+      \_string_typespec: (string), line:52:12, endln:52:27
+      |vpiLeftRange:
+      \_constant: , line:52:12, endln:52:27
+        |vpiParent:
+        \_range: , line:52:12, endln:52:27
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:52:12, endln:52:27
+        |vpiParent:
+        \_range: , line:52:12, endln:52:27
+        |vpiDecompile:44
+        |vpiSize:64
+        |UINT:44
+        |vpiConstType:9
+      |vhpiIsUpP:1
   |vpiTypedef:
   \_array_typespec: (real_vector), line:67:5, endln:67:58
     |vpiParent:
@@ -25557,7 +25583,7 @@ design: (cx)
       |vpiName:string
       |vpiFullName:math_complex::copyrightnotice::string
       |vpiActual:
-      \_string_typespec: (string)
+      \_string_typespec: (string), line:53:12, endln:53:27
     |vpiLocalParam:1
     |vpiName:copyrightnotice
     |vpiFullName:ieee@math_complex.copyrightnotice
@@ -25745,6 +25771,32 @@ design: (cx)
     \_parameter: (ieee@math_complex.math_czero), line:80:12, endln:80:22
   |vpiTypedef:
   \_import_typespec: (ieee.math_real), line:51:5, endln:51:23
+  |vpiTypedef:
+  \_string_typespec: (string), line:53:12, endln:53:27
+    |vpiParent:
+    \_package: ieee@math_complex (ieee@math_complex), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/math_complex.vhdl, line:52:1, endln:1083:26
+    |vpiName:string
+    |vpiRange:
+    \_range: , line:53:12, endln:53:27
+      |vpiParent:
+      \_string_typespec: (string), line:53:12, endln:53:27
+      |vpiLeftRange:
+      \_constant: , line:53:12, endln:53:27
+        |vpiParent:
+        \_range: , line:53:12, endln:53:27
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:53:12, endln:53:27
+        |vpiParent:
+        \_range: , line:53:12, endln:53:27
+        |vpiDecompile:44
+        |vpiSize:64
+        |UINT:44
+        |vpiConstType:9
+      |vhpiIsUpP:1
   |vpiTypedef:
   \_struct_typespec: (complex), line:59:3, endln:63:14
     |vpiParent:
