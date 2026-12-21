@@ -19541,4 +19541,162 @@ end architecture;
   EXPECT_EQ(folded[1], (std::vector<std::string>{"r2=?"}));
 }
 
+// A function declared in a process names the process's constant x, not the
+// architecture's x, in the elaborated model too: bound to it, or folded to
+// its value, in each instance (#4783).
+TEST(VhdlUhdmBuilder, ProcessSubprogramKeepsProcessDeclaration) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"top.vhd", R"(
+entity leaf is
+  generic (g : integer := 1);
+  port (o : out integer);
+end;
+architecture a of leaf is
+  constant x : integer := 5;
+begin
+  process (all)
+    constant x : integer := 10 + g;
+    function f return integer is
+    begin
+      return x;
+    end;
+  begin
+    o <= f;
+  end process;
+end;
+entity two is port (o1, o2 : out integer); end;
+architecture a of two is
+begin
+  u1 : entity work.leaf generic map (g => 1) port map (o => o1);
+  u2 : entity work.leaf generic map (g => 2) port map (o => o2);
+end;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  // `return x` of u1 and of u2: 11 and 12, or x of their process.
+  struct Returns : public UhdmListener {
+    std::vector<const any*> xs;
+    void enterReturn_stmt(const return_stmt* r) override {
+      if (r->VpiLineNo() == 13 && r->VpiCondition())
+        xs.push_back(r->VpiCondition());
+    }
+  } rets;
+  rets.listenAny(d.get()->TopModules()->front());
+  ASSERT_FALSE(rets.xs.empty());
+  std::set<std::string> values;
+  for (const any* x : rets.xs) {
+    if (const constant* c = any_cast<const constant*>(x)) {
+      values.insert(std::string(c->VpiValue()));
+      continue;
+    }
+    const ref_obj* r = any_cast<const ref_obj*>(x);
+    ASSERT_NE(r, nullptr);
+    ASSERT_NE(r->Actual_group(), nullptr);
+    EXPECT_EQ(r->Actual_group()->VpiLineNo(), 10u);
+  }
+  EXPECT_EQ(values.count("UINT:5"), 0u);
+  EXPECT_EQ(values.count("INT:5"), 0u);
+}
+
+// << constant ^.b1.k : natural >>: the leaf is the block's constant, and
+// the name folds to its value (#4787).
+TEST(VhdlUhdmBuilder, ExternalNameLeafIsBound) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"top.vhd", R"(
+entity r5 is port (check_1 : out boolean); end;
+architecture a of r5 is
+begin
+  b1 : block is
+    constant K : natural := 42;
+  begin
+  end block;
+  b2 : block is
+    alias K is << constant ^.b1.K : natural >>;
+  begin
+    check_1 <= K = 42;
+  end block;
+end;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  struct Paths : public UhdmListener {
+    std::vector<const hier_path*> hps;
+    std::vector<const constant*> folded;
+    void enterHier_path(const hier_path* h) override {
+      if (h->VpiExternalName()) hps.push_back(h);
+    }
+    void enterConstant(const constant* c) override {
+      if (c->VpiLineNo() == 10 && c->VpiColumnNo() == 16) folded.push_back(c);
+    }
+  } paths;
+  paths.listenAny(d.get()->TopModules()->front());
+  ASSERT_FALSE(paths.hps.empty() && paths.folded.empty());
+  for (const hier_path* hp : paths.hps) {
+    const ref_obj* leaf = any_cast<const ref_obj*>(hp->Path_elems()->back());
+    ASSERT_NE(leaf, nullptr);
+    const parameter* k = any_cast<const parameter*>(leaf->Actual_group());
+    ASSERT_NE(k, nullptr);
+    EXPECT_EQ(k->VpiLineNo(), 6u);
+  }
+  for (const constant* c : paths.folded) EXPECT_EQ(c->VpiDecompile(), "42");
+}
+
+// bit_vector(f), f a parameterless function returning "0011": folded, it is
+// that 4-bit value, not one bit (#4794).
+TEST(VhdlUhdmBuilder, BitVectorOfCallKeepsWidth) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"top.vhd", R"(
+library ieee; use ieee.numeric_bit.all;
+entity lr is
+  port (a : in bit_vector(3 downto 0); y : out bit_vector(3 downto 0));
+end;
+architecture t of lr is
+  function f return unsigned is
+    variable rv : unsigned(3 downto 0) := "0000";
+  begin
+    rv := "0011";
+    return rv;
+  end;
+begin
+  y <= bit_vector(f) xor a;
+end;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->front();
+  ASSERT_NE(top->Cont_assigns(), nullptr);
+  const operation* x =
+      any_cast<const operation*>(top->Cont_assigns()->front()->Rhs());
+  ASSERT_NE(x, nullptr);
+  const any* conv = x->Operands()->front();
+  // The function body is left as written.
+  struct Consts : public UhdmListener {
+    std::vector<const constant*> cs;
+    void enterConstant(const constant* c) override {
+      if (c->VpiValue() == "BIN:0011") cs.push_back(c);
+    }
+  } consts;
+  consts.listenAny(top->Task_funcs()->front());
+  bool asWritten = false;
+  for (const constant* c : consts.cs) asWritten |= c->VpiLineNo() == 10u;
+  EXPECT_TRUE(asWritten);
+  if (const constant* c = any_cast<const constant*>(conv)) {
+    EXPECT_EQ(c->VpiSize(), 4);
+    EXPECT_EQ(c->VpiValue(), "BIN:0011");
+  } else {
+    const operation* cast = any_cast<const operation*>(conv);
+    ASSERT_NE(cast, nullptr);
+    EXPECT_EQ(cast->VpiOpType(), vpiCastOp);
+  }
+}
+
 }  // namespace SURELOG
