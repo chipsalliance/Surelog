@@ -2344,6 +2344,22 @@ class VhdlUhdmBuilder::Impl {
     return nullptr;
   }
 
+  // Whether `x` is a bare name that denotes enumeration literals of
+  // several types (LRM 4.5.3).
+  bool overloadedEnumLit(VP::ExpressionContext* x, VScope& sc) {
+    if (x == nullptr) return false;
+    const std::string id = lower(x->getText());
+    if (id.empty() || !std::all_of(id.begin(), id.end(), [](char ch) {
+          return std::isalnum(static_cast<unsigned char>(ch)) || ch == '_';
+        }))
+      return false;
+    std::set<std::string> types;
+    for (const std::vector<Sym>* v : sc.findVisible(id))
+      for (const Sym& o : *v)
+        if (o.kind == Sym::EnumLit) types.insert(tsFamily(o.ts));
+    return types.size() > 1;
+  }
+
   // A literal of a predefined enumeration type other than boolean, whose
   // literals are folded where they are used.
   const Sym* builtinEnumLit(const std::string& id) {
@@ -3076,13 +3092,57 @@ class VhdlUhdmBuilder::Impl {
       if (all) return constrain(ts, ranges, n);
       return ts;
     }
-    if (const array_typespec* at = any_cast<const array_typespec*>(ts))
-      return at->Elem_typespec()
-                 ? const_cast<typespec*>(at->Elem_typespec()->Actual_typespec())
-                 : nullptr;
+    if (const array_typespec* at = any_cast<const array_typespec*>(ts)) {
+      typespec* et =
+          at->Elem_typespec()
+              ? const_cast<typespec*>(at->Elem_typespec()->Actual_typespec())
+              : nullptr;
+      if (object)
+        if (typespec* c = elementOfObject(p, et, n, sc)) return c;
+      return et;
+    }
     if (any_cast<const logic_typespec*>(ts)) return builtinType("std_ulogic");
     if (any_cast<const bit_typespec*>(ts)) return builtinType("bit");
     return nullptr;
+  }
+
+  // m'element, m an object of an array type whose element is an
+  // unconstrained vector (array (natural range <>) of bit_vector): the
+  // element subtype of m, which only m knows -- m(m'left)'left to
+  // m(m'left)'right, as `bit_vector(m(m'left)'range)` reads (#4786).  Null
+  // when m is no such object.
+  typespec* elementOfObject(VP::NameContext* p, typespec* et, Ctx* c,
+                            VScope& sc) {
+    if (et == nullptr || p == nullptr || p->name_literal() == nullptr ||
+        p->name_literal()->identifier() == nullptr)
+      return nullptr;
+    const logic_typespec* lt = any_cast<const logic_typespec*>(et);
+    const bit_typespec* bt = any_cast<const bit_typespec*>(et);
+    if (!((lt && lt->VpiVector()) || (bt && bt->VpiVector()))) return nullptr;
+    if (const VectorOfrange* rs = rangesOf(et); rs && !rs->empty())
+      return nullptr;
+    const Sym* sy = sc.find(typeMarkName(p));
+    if (sy == nullptr || sy->kind != Sym::Object) return nullptr;
+    auto bound = [&](const char* which) -> expr* {
+      const ref_obj* m = any_cast<const ref_obj*>(buildName(p, sc));
+      if (m == nullptr) return nullptr;
+      bit_select* bs = loc(s.MakeBit_select(), c);
+      bs->VpiName(m->VpiName());
+      bs->VpiFullName(m->VpiFullName());
+      bs->Actual_group(const_cast<any*>(m->Actual_group()));
+      expr* idx = prefixAttribute("left", p, 1, c, sc);
+      idx->VpiParent(bs);
+      bs->VpiIndex(idx);
+      attribute_name* a = loc(s.MakeAttribute_name(), c);
+      a->VpiName(which);
+      bs->VpiParent(a);
+      a->Prefix(bs);
+      return a;
+    };
+    expr* l = bound("left");
+    expr* r = bound("right");
+    if (l == nullptr || r == nullptr) return nullptr;
+    return constrain(et, {makeRange(l, r, c)}, c);
   }
 
   // The type of a name that selects into an object: r.field, a(i),
@@ -10842,15 +10902,23 @@ class VhdlUhdmBuilder::Impl {
                            [&] { return buildExpr(e->expression(0), sc); });
       expr* b = withWanted(e->expression(1), w,
                            [&] { return buildExpr(e->expression(1), sc); });
-      // `(+10) = four`: the operands of a relation are of one type, which
-      // an operation of literals takes from the other operand -- the
-      // overload of "+" that returns it (#4773).
+      // `(+10) = four`, `s = g`: the operands of a relation are of one
+      // type, which an operation of literals takes from the other operand
+      // -- the overload of "+" that returns it (#4773) -- and so does an
+      // enumeration literal several types declare (LRM 4.5.3, #4774).
       if (e->relational_operator()) {
         const std::string fa = exprFamily(a), fb = exprFamily(b);
-        if (literalOperation(a) && !fb.empty() && fb.front() != '#')
+        const auto retyped = [&](expr* x, VP::ExpressionContext* xe,
+                                 const std::string& fx,
+                                 const std::string& other) {
+          return !other.empty() && other.front() != '#' &&
+                 (literalOperation(x) ||
+                  (other != fx && overloadedEnumLit(xe, sc)));
+        };
+        if (retyped(a, e->expression(0), fa, fb))
           a = withWanted(e->expression(0), fb,
                          [&] { return buildExpr(e->expression(0), sc); });
-        else if (literalOperation(b) && !fa.empty() && fa.front() != '#')
+        else if (retyped(b, e->expression(1), fb, fa))
           b = withWanted(e->expression(1), fa,
                          [&] { return buildExpr(e->expression(1), sc); });
       }
@@ -14770,6 +14838,10 @@ class VhdlUhdmBuilder::Impl {
       }
       pa->VpiOverriden(true);
     } else if (init) {
+      // Its value is of its type: `constant s : small := g` is small's g
+      // where another type declares a g too (#4774).
+      const WantedResult saved = m_wanted;
+      if (ie) m_wanted = {ie->getStart(), ie->getStop(), tsFamily(ts)};
       int64_t v;
       auto folded = ie ? m_elabFolded.find(ie) : m_elabFolded.end();
       if (folded != m_elabFolded.end()) {
@@ -14802,6 +14874,7 @@ class VhdlUhdmBuilder::Impl {
         specializeReturnTo(rhs, ts);
         rhs = asContextTypeOf(rhs, ts);
       }
+      m_wanted = saved;
     } else {
       rhs = value;
     }
