@@ -1394,6 +1394,19 @@ class VhdlUhdmBuilder::Impl {
   std::multiset<const VP::Package_declarationContext*> m_buildingDecls;
   // The range record type of each scalar type (VHDL-2019 X'range'record).
   std::map<const typespec*, struct_typespec*> m_rangeRecords;
+  // The bounds x'left and x'right rangesFromPrefix writes for the range of
+  // an object known only per call (an unconstrained formal), which a local
+  // declared `(x'range)` or `x'subtype`, or an alias `(x'reverse_range)`,
+  // takes as is: the prefix x, its index, which bound it is, and what x
+  // named there.  A loop over such a local's range runs in x's direction,
+  // the actual's (#4767).
+  struct PerCallBound {
+    VP::NameContext* prefix = nullptr;
+    int64_t dim = 1;
+    bool left = true;
+    const any* obj = nullptr;
+  };
+  std::map<const expr*, PerCallBound> m_perCallBounds;
   std::map<std::string, Sym> m_builtinEnumLits;
   // `type t;`: the incomplete types, and the access types waiting for one.
   // The signals of kind `bus`: a guarded assignment disconnects its driver.
@@ -2874,10 +2887,18 @@ class VhdlUhdmBuilder::Impl {
       const bit_typespec* bt = any_cast<const bit_typespec*>(ts);
       const bool array = any_cast<const array_typespec*>(ts) ||
                          (lt && lt->VpiVector()) || (bt && bt->VpiVector());
+      // Every index of the object: x'subtype of an unconstrained 2-D formal
+      // is constrained in both (#4767).
+      int64_t dims = 1;
+      if (const array_typespec* at = any_cast<const array_typespec*>(ts))
+        if (const array_typespec* il = indexedLike(at))
+          if (il->Index_typespecs() && il->Index_typespecs()->size() > 1)
+            dims = static_cast<int64_t>(il->Index_typespecs()->size());
       std::vector<range*> ranges;
-      if (object && array && (rs == nullptr || rs->empty()) &&
-          rangesFromPrefix(p, false, sc, ranges, n, true))
-        return constrain(ts, ranges, n);
+      bool all = object && array && (rs == nullptr || rs->empty());
+      for (int64_t k = 1; all && k <= dims; k++)
+        all = rangesFromPrefix(p, false, sc, ranges, n, true, k);
+      if (all) return constrain(ts, ranges, n);
       return ts;
     }
     if (const array_typespec* at = any_cast<const array_typespec*>(ts))
@@ -3022,6 +3043,9 @@ class VhdlUhdmBuilder::Impl {
                   any_cast<variables*>(sy->obj) != nullptr))))) {
       expr* l = prefixAttribute("left", prefix, dim, prefix, sc);
       expr* r = prefixAttribute("right", prefix, dim, prefix, sc);
+      const any* obj = (!selected && sy) ? sy->obj : nullptr;
+      m_perCallBounds[l] = {prefix, dim, true, obj};
+      m_perCallBounds[r] = {prefix, dim, false, obj};
       out.push_back(reverse ? makeRange(r, l, c) : makeRange(l, r, c));
       return true;
     }
@@ -15451,11 +15475,37 @@ class VhdlUhdmBuilder::Impl {
     int64_t dim = 1;
     if (!rangeAttribute(ps->discrete_range(), sc, prefixName, attr, an, dim))
       return nullptr;
+    bool reverse = attr == "reverse_range";
     std::vector<range*> folded;
-    if (rangesFromPrefix(prefixName, attr == "reverse_range", sc, folded, an,
-                         false, dim))
-      return nullptr;  // a known range: the ordinary path folds it
-    const bool reverse = attr == "reverse_range";
+    if (rangesFromPrefix(prefixName, reverse, sc, folded, an, false, dim)) {
+      // r'range, r declared (x'range) or x'subtype, or an alias declared
+      // (x'reverse_range), x an unconstrained formal: x's bounds, in x's
+      // direction, which only the call knows -- the loop is the one over
+      // x'range (or x'reverse_range) (#4767).  Any other known range, the
+      // ordinary path folds; one declared (x'length - 1 downto 0) has its
+      // own direction (#4759).
+      if (folded.size() != 1) return nullptr;
+      auto lb = m_perCallBounds.find(folded.front()->Left_expr());
+      auto rb = m_perCallBounds.find(folded.front()->Right_expr());
+      if (lb == m_perCallBounds.end() || rb == m_perCallBounds.end() ||
+          lb->second.prefix != rb->second.prefix ||
+          lb->second.dim != rb->second.dim ||
+          lb->second.left == rb->second.left)
+        return nullptr;
+      // x must still name what it named where the range was declared.
+      VP::NameContext* xp = lb->second.prefix;
+      if (lb->second.obj) {
+        if (xp->name() != nullptr) return nullptr;
+        const Sym* xs = sc.find(typeMarkName(xp));
+        if (xs == nullptr || xs->obj != lb->second.obj) return nullptr;
+      } else if (xp->name() == nullptr) {
+        return nullptr;
+      }
+      prefixName = xp;
+      dim = lb->second.dim;
+      // r's left bound is x'right: r runs against x.
+      reverse = !lb->second.left;
+    }
     auto prefixAttr = [&](const char* a) -> expr* {
       return prefixAttribute(a, prefixName, dim, an, sc);
     };

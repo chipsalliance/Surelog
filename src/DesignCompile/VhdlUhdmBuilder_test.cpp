@@ -9443,6 +9443,74 @@ end package body;
   }
 }
 
+// for i in r'range, r's range the one of the unconstrained formal v -- r
+// declared (v'range) or v'subtype, an alias declared (v'reverse_range) --
+// runs in v's direction, which only the call knows: the loop is the one
+// over v'range (or v'reverse_range), whose condition holds for both
+// directions and whose step follows v'ascending (#4767).
+TEST(VhdlUhdmBuilder, RangeLoopOverPerCallRange) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  function f(v : bit_vector) return bit_vector;
+end package;
+package body p is
+  function f(v : bit_vector) return bit_vector is
+    variable r : bit_vector(v'range);
+    variable t : v'subtype;
+    alias a : bit_vector(v'reverse_range) is v;
+  begin
+    for i in r'range loop
+      r(i) := v(i);
+    end loop;
+    for i in t'range loop
+      t(i) := v(i);
+    end loop;
+    for i in a'range loop
+      r(i) := a(i);
+    end loop;
+    for i in r'reverse_range loop
+      r(i) := v(i);
+    end loop;
+    return r;
+  end function;
+end package body;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const package* p = findNamed<package>(d.get()->AllPackages(), "p");
+  ASSERT_NE(p, nullptr);
+  const function* f = findNamed<function>(p->Task_funcs(), "f");
+  ASSERT_NE(f, nullptr);
+  const VectorOfany* stmts = any_cast<const begin*>(f->Stmt())->Stmts();
+  ASSERT_EQ(stmts->size(), 5u);
+  // The bound the loop starts from: v'left over v's direction, v'right
+  // against it.
+  const char* inits[4] = {"left", "left", "right", "right"};
+  for (int k = 0; k < 4; k++) {
+    const for_stmt* loop = any_cast<const for_stmt*>(stmts->at(k));
+    ASSERT_NE(loop, nullptr);
+    EXPECT_EQ(any_cast<const operation*>(loop->VpiCondition())->VpiOpType(),
+              vpiLogAndOp);
+    const assignment* init =
+        any_cast<const assignment*>(loop->VpiForInitStmt());
+    ASSERT_NE(init, nullptr);
+    const attribute_name* an = any_cast<const attribute_name*>(init->Rhs());
+    ASSERT_NE(an, nullptr);
+    EXPECT_EQ(an->VpiName(), inits[k]);
+    const ref_obj* pre = any_cast<const ref_obj*>(an->Prefix());
+    ASSERT_NE(pre, nullptr);
+    EXPECT_EQ(pre->VpiName(), "v");
+    const assignment* inc = any_cast<const assignment*>(loop->VpiForIncStmt());
+    ASSERT_NE(inc, nullptr);
+    const operation* add = any_cast<const operation*>(inc->Rhs());
+    ASSERT_NE(add, nullptr);
+    EXPECT_EQ(add->VpiOpType(), vpiAddOp);
+    const operation* step = any_cast<const operation*>(add->Operands()->at(1));
+    ASSERT_NE(step, nullptr);
+    EXPECT_EQ(step->VpiOpType(), vpiConditionOp);
+  }
+}
+
 // (2 downto 0 => not x), (2 to 4 => x and t(0)): each position of a range
 // choice has a value of its own, whose parent is its tagged pattern -- the
 // expression is not one object shared by all of them (#4764).
