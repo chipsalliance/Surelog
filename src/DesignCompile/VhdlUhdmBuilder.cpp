@@ -9584,9 +9584,9 @@ class VhdlUhdmBuilder::Impl {
       default:
         return false;
     }
-    for (const any* o : *op->Operands())
-      if (any_cast<const constant*>(o) == nullptr) return false;
-    return true;
+    return std::all_of(
+        op->Operands()->begin(), op->Operands()->end(),
+        [](const any* o) { return any_cast<const constant*>(o) != nullptr; });
   }
 
   // `a & b`.
