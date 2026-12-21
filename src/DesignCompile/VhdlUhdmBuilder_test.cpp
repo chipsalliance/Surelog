@@ -18493,4 +18493,315 @@ end architecture;
   EXPECT_GE(indexRefs, 4 * 4);
 }
 
+// The value a constant of the top unit is given: its param_assign's rhs.
+static const any* paramRhs(const module_inst* m, std::string_view name) {
+  if (m == nullptr || m->Param_assigns() == nullptr) return nullptr;
+  for (const param_assign* pa : *m->Param_assigns())
+    if (pa->Lhs() && pa->Lhs()->VpiName() == name) return pa->Rhs();
+  return nullptr;
+}
+
+// The ranges of the typespec of the constant `name` of the top unit.
+static const VectorOfrange* paramRanges(const module_inst* m,
+                                        std::string_view name) {
+  if (m == nullptr || m->Parameters() == nullptr) return nullptr;
+  for (const any* a : *m->Parameters()) {
+    const parameter* p = any_cast<const parameter*>(a);
+    if (p == nullptr || p->VpiName() != name || p->Typespec() == nullptr)
+      continue;
+    const typespec* ts = p->Typespec()->Actual_typespec();
+    if (const string_typespec* st = any_cast<const string_typespec*>(ts))
+      return st->Ranges();
+    if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts))
+      return bt->Ranges();
+    if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts))
+      return lt->Ranges();
+  }
+  return nullptr;
+}
+
+TEST(VhdlUhdmBuilder, StringLiteralDoubledQuote) {
+  // "" inside a string literal is one quotation mark (LRM 15.7, #4771).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is port (n : out integer); end entity;
+architecture a of t is
+  constant a1 : string := """";
+  constant s3 : string (1 to 3) := "A""C";
+begin
+  n <= a1'length;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const constant* a1 = any_cast<const constant*>(paramRhs(top, "a1"));
+  ASSERT_NE(a1, nullptr);
+  EXPECT_EQ(a1->VpiValue(), "STRING:\"");
+  EXPECT_EQ(a1->VpiSize(), 8);
+  const constant* s3 = any_cast<const constant*>(paramRhs(top, "s3"));
+  ASSERT_NE(s3, nullptr);
+  EXPECT_EQ(s3->VpiValue(), "STRING:A\"C");
+  EXPECT_EQ(s3->VpiSize(), 24);
+  // a1 is a STRING of one character: a1'length folds to 1.
+  EXPECT_EQ(constValue(contRhs(top, "n")), 1);
+}
+
+TEST(VhdlUhdmBuilder, BasedRealLiteral) {
+  // A based literal with a point is a real of that value (LRM 15.5.3,
+  // #4772).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is port (r1, r2 : out real); end entity;
+architecture a of t is
+begin
+  r1 <= 16#F.FF#E+2;
+  r2 <= 2#1.1#;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const constant* r1 = any_cast<const constant*>(contRhs(top, "r1"));
+  ASSERT_NE(r1, nullptr);
+  EXPECT_EQ(r1->VpiConstType(), vpiRealConst);
+  EXPECT_EQ(r1->VpiValue(), "REAL:4095.0");
+  const constant* r2 = any_cast<const constant*>(contRhs(top, "r2"));
+  ASSERT_NE(r2, nullptr);
+  EXPECT_EQ(r2->VpiValue(), "REAL:1.5");
+}
+
+TEST(VhdlUhdmBuilder, ControlCharacterLiterals) {
+  // NUL, ACK, DEL, C128: the characters of those codes (LRM 16.3, #4775);
+  // character'pos('0') is 48, and character'value("ack") folds.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is
+  port (c1, c2, c3 : out character; p : out integer; b : out boolean);
+end entity;
+architecture a of t is
+begin
+  c1 <= ACK;
+  c2 <= character'value("del");
+  c3 <= C128;
+  p <= character'pos('0');
+  b <= character'val(48) = '0';
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  auto code = [&](std::string_view port, int64_t v) {
+    const constant* k = any_cast<const constant*>(contRhs(top, port));
+    ASSERT_NE(k, nullptr) << port;
+    EXPECT_EQ(constValue(k), v) << port;
+    EXPECT_EQ(k->VpiSize(), 8) << port;
+  };
+  code("c1", 6);
+  code("c2", 127);
+  code("c3", 128);
+  // The argument of character'pos is a character, not the bit '0'.
+  const attribute_name* pos =
+      any_cast<const attribute_name*>(contRhs(top, "p"));
+  if (pos != nullptr) {
+    ASSERT_NE(pos->Arguments(), nullptr);
+    EXPECT_EQ(constValue(pos->Arguments()->at(0)), 48);
+  } else {
+    EXPECT_EQ(constValue(contRhs(top, "p")), 48);
+  }
+  // '0' compared with character'val(48) is the character '0'.
+  const operation* eq = any_cast<const operation*>(contRhs(top, "b"));
+  ASSERT_NE(eq, nullptr);
+  ASSERT_EQ(eq->Operands()->size(), 2u);
+  const constant* zero = any_cast<const constant*>(eq->Operands()->at(1));
+  ASSERT_NE(zero, nullptr);
+  EXPECT_EQ(zero->VpiValue(), "UINT:48");
+}
+
+TEST(VhdlUhdmBuilder, RecordElementNamedLikeControlCharacter) {
+  // `ack => '1'` in a record aggregate names the element ack, not the
+  // CHARACTER ACK (#4775).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is
+  port (o : out bit);
+end entity;
+architecture a of t is
+  type rsp_t is record
+    ack : bit;
+    err : bit;
+  end record;
+  constant k : rsp_t := (ack => '1', err => '0');
+begin
+  o <= k.ack;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const operation* agg = any_cast<const operation*>(paramRhs(top, "k"));
+  ASSERT_NE(agg, nullptr);
+  ASSERT_NE(agg->Operands(), nullptr);
+  ASSERT_EQ(agg->Operands()->size(), 2u);
+  const tagged_pattern* tp =
+      any_cast<const tagged_pattern*>(agg->Operands()->at(0));
+  ASSERT_NE(tp, nullptr);
+  EXPECT_EQ(tp->VpiName(), "ack");
+}
+
+TEST(VhdlUhdmBuilder, TimeUnitAsValue) {
+  // A unit name alone is one unit: `ns` is `1 ns` (LRM 5.2.4.1, #4776).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is port (t1, t2 : out time); end entity;
+architecture a of t is
+begin
+  t1 <= ns;
+  t2 <= 1 ns;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const constant* t1 = any_cast<const constant*>(contRhs(top, "t1"));
+  const constant* t2 = any_cast<const constant*>(contRhs(top, "t2"));
+  ASSERT_NE(t1, nullptr);
+  ASSERT_NE(t2, nullptr);
+  EXPECT_EQ(t1->VpiConstType(), vpiTimeConst);
+  EXPECT_EQ(t1->VpiValue(), t2->VpiValue());
+  EXPECT_EQ(t1->VpiDecompile(), t2->VpiDecompile());
+}
+
+TEST(VhdlUhdmBuilder, UnconstrainedConstantTakesValueRange) {
+  // A constant of BIT_VECTOR or STRING takes the index range of its value
+  // (LRM 5.3.2.2): 0 to 8, and 1 to 3, ascending (#4777).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is port (b : out bit); end entity;
+architecture a of t is
+  constant S1 : BIT_VECTOR := B"111_111_110";
+  constant S2 : STRING := "abc";
+begin
+  b <= S1(0);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  auto range = [&](std::string_view name, int64_t l, int64_t r) {
+    const VectorOfrange* rs = paramRanges(top, name);
+    ASSERT_NE(rs, nullptr) << name;
+    ASSERT_EQ(rs->size(), 1u) << name;
+    EXPECT_EQ(constValue(rs->at(0)->Left_expr()), l) << name;
+    EXPECT_EQ(constValue(rs->at(0)->Right_expr()), r) << name;
+    EXPECT_TRUE(rs->at(0)->VhpiIsUpP()) << name;
+  };
+  range("s1", 0, 8);
+  range("s2", 1, 3);
+}
+
+TEST(VhdlUhdmBuilder, AscendingIsBoolean) {
+  // T'ascending folds to a BOOLEAN, so `not` of it is FALSE, not ~1
+  // (#4784).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is port (b : out boolean); end entity;
+architecture a of t is
+  type my_type is array (0 to 3) of integer;
+begin
+  b <= not (my_type'ascending);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const any* rhs = contRhs(top, "b");
+  ASSERT_NE(rhs, nullptr);
+  if (const operation* op = any_cast<const operation*>(rhs)) {
+    ASSERT_EQ(op->Operands()->size(), 1u);
+    const constant* k = any_cast<const constant*>(op->Operands()->at(0));
+    ASSERT_NE(k, nullptr);
+    EXPECT_EQ(k->VpiValue(), "BIN:1");
+    EXPECT_EQ(k->VpiSize(), 1);
+  } else {
+    EXPECT_EQ(constValue(rhs), 0);
+  }
+}
+
+TEST(VhdlUhdmBuilder, RecordAggregateCharacterElement) {
+  // '1' as the CHARACTER element of a record aggregate is that character,
+  // not the bit '1' (#4785); by position, by name, and nested.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is port (b : out boolean); end entity;
+architecture a of t is
+  type R is record n : integer; c : character; end record;
+  type R2 is record x : bit; r : R; end record;
+  constant v : R := (7, '1');
+  constant w : R := (c => '0', n => 7);
+  constant x : R2 := ('1', (3, '1'));
+begin
+  b <= v.c = '1';
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  auto elem = [](const any* agg, size_t k) -> const constant* {
+    const operation* op = any_cast<const operation*>(agg);
+    if (op == nullptr || op->Operands() == nullptr ||
+        op->Operands()->size() <= k)
+      return nullptr;
+    const any* o = op->Operands()->at(k);
+    if (const tagged_pattern* tp = any_cast<const tagged_pattern*>(o))
+      o = tp->Pattern();
+    return any_cast<const constant*>(o);
+  };
+  const constant* vc = elem(paramRhs(top, "v"), 1);
+  ASSERT_NE(vc, nullptr);
+  EXPECT_EQ(vc->VpiValue(), "UINT:49");
+  EXPECT_EQ(vc->VpiSize(), 8);
+  const constant* wc = elem(paramRhs(top, "w"), 0);
+  ASSERT_NE(wc, nullptr);
+  EXPECT_EQ(wc->VpiValue(), "UINT:48");
+  // The bit of R2 stays a bit; the character of its R is one.
+  const constant* xb = elem(paramRhs(top, "x"), 0);
+  ASSERT_NE(xb, nullptr);
+  EXPECT_EQ(xb->VpiSize(), 1);
+  const operation* xr = any_cast<const operation*>(
+      any_cast<const operation*>(paramRhs(top, "x"))->Operands()->at(1));
+  const constant* xc = elem(xr, 1);
+  ASSERT_NE(xc, nullptr);
+  EXPECT_EQ(xc->VpiValue(), "UINT:49");
+}
+
+TEST(VhdlUhdmBuilder, OverloadedEnumLiteralByContext) {
+  // An enumeration literal of several types is the one of the type its
+  // context requires (LRM 4.5.3, #4774): TRUE where a BOOLEAN is, with a
+  // user type's TRUE visible; f as the argument of small'pos.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is port (b : out boolean; p : out integer); end entity;
+architecture a of t is
+  type ENUM2 is (TRUE, FALSE);
+  type big is (a, b, c, d, e, f, g);
+  type small is (f, g, h, i);
+begin
+  b <= true;
+  p <= small'pos(f);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const constant* b = any_cast<const constant*>(contRhs(top, "b"));
+  ASSERT_NE(b, nullptr);
+  EXPECT_EQ(b->VpiValue(), "BIN:1");
+  const any* p = contRhs(top, "p");
+  ASSERT_NE(p, nullptr);
+  if (const attribute_name* an = any_cast<const attribute_name*>(p)) {
+    ASSERT_NE(an->Arguments(), nullptr);
+    const ref_obj* f = any_cast<const ref_obj*>(an->Arguments()->at(0));
+    ASSERT_NE(f, nullptr);
+    const enum_const* ec = any_cast<const enum_const*>(f->Actual_group());
+    ASSERT_NE(ec, nullptr);
+    ASSERT_NE(ec->VpiParent(), nullptr);
+    EXPECT_EQ(ec->VpiParent()->VpiName(), "small");
+    EXPECT_EQ(ec->VpiValue(), "UINT:0");
+  } else {
+    EXPECT_EQ(constValue(p), 0);
+  }
+}
+
 }  // namespace SURELOG
