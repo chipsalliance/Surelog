@@ -19205,4 +19205,340 @@ end architecture;
   (void)h;
 }
 
+// -synth (#4792): the statements of the processes of `m`, each assignment
+// as "<target>=<value>" when its value is a constant, "<target>=?" when
+// not, anything else as statementKinds() names it.
+static std::vector<std::vector<std::string>> foldedProcesses(
+    const module_inst* m) {
+  std::vector<std::vector<std::string>> out;
+  if (m->Process() == nullptr) return out;
+  for (const process_stmt* p : *m->Process()) {
+    out.emplace_back();
+    const any* st = nullptr;
+    if (const always* a = any_cast<const always*>(p)) st = a->Stmt();
+    if (const initial* in = any_cast<const initial*>(p)) st = in->Stmt();
+    if (const event_control* ec = any_cast<const event_control*>(st))
+      st = ec->Stmt();
+    const begin* b = any_cast<const begin*>(st);
+    if (b == nullptr || b->Stmts() == nullptr) continue;
+    for (const any* x : *b->Stmts()) {
+      if (const assignment* as = any_cast<const assignment*>(x)) {
+        const constant* k = any_cast<const constant*>(as->Rhs());
+        std::string lhs(as->Lhs() ? as->Lhs()->VpiName() : "");
+        out.back().push_back(
+            StrCat(lhs, "=", k ? std::string(k->VpiDecompile()) : "?"));
+      } else {
+        statementKinds(x, out.back());
+      }
+    }
+  }
+  return out;
+}
+
+// A process that runs once and calls the methods of a shared protected
+// object only it uses: built as the values it leaves on its signals.
+TEST(VhdlUhdmBuilder, SynthFoldsProtectedMethods) {
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"t.vhd", R"(
+entity t is
+  port (ok : out boolean; n : out integer);
+end entity;
+architecture test of t is
+  type counter_t is protected
+    procedure add(x : in integer; total : out integer);
+    procedure twice(x : inout integer);
+    impure function value return natural;
+  end protected;
+  type counter_t is protected body
+    variable val : natural := 0;
+    procedure add(x : in integer; total : out integer) is
+      procedure bump is
+      begin
+        val := val + x;
+      end procedure;
+    begin
+      bump;
+      total := val;
+    end procedure;
+    procedure twice(x : inout integer) is
+    begin
+      x := 2 * x;
+    end procedure;
+    impure function value return natural is
+    begin
+      return val;
+    end function;
+  end protected body;
+  shared variable c : counter_t;
+begin
+  process (all) is
+    variable t, y : integer;
+  begin
+    c.add(3, t);
+    c.add(4, t);
+    y := t;
+    c.twice(y);
+    ok <= true;
+    if not (t = 7 and y = 14) then ok <= false; end if;
+    n <= c.value;
+  end process;
+end architecture;
+)"}},
+      {}, {{}, {}, {}, {"-synth"}});
+  ASSERT_NE(d.get(), nullptr);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const std::vector<std::vector<std::string>> expected{{"ok=true", "n=7"}};
+  EXPECT_EQ(foldedProcesses(d.get()->TopModules()->at(0)), expected);
+}
+
+// Two processes use the shared object: the order they run in at time 0 is
+// not known, and neither is folded.
+TEST(VhdlUhdmBuilder, SynthKeepsSharedProtectedOfTwoProcesses) {
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"t.vhd", R"(
+entity t is
+  port (ok : out boolean);
+end entity;
+architecture test of t is
+  type box_t is protected
+    procedure put(x : in integer);
+    impure function get return integer;
+  end protected;
+  type box_t is protected body
+    variable v : integer := 0;
+    procedure put(x : in integer) is
+    begin
+      v := x;
+    end procedure;
+    impure function get return integer is
+    begin
+      return v;
+    end function;
+  end protected body;
+  shared variable b : box_t;
+begin
+  p0 : process is
+  begin
+    b.put(42);
+    wait;
+  end process;
+  p1 : process (all) is
+  begin
+    ok <= b.get = 42;
+  end process;
+end architecture;
+)"}},
+      {}, {{}, {}, {}, {"-synth"}});
+  ASSERT_NE(d.get(), nullptr);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const std::vector<std::vector<std::string>> expected{{"method_task_call"},
+                                                       {"ok=?"}};
+  EXPECT_EQ(foldedProcesses(d.get()->TopModules()->at(0)), expected);
+  EXPECT_FALSE(d.reports(ErrorDefinition::UHDM_NON_SYNTHESIZABLE).empty());
+}
+
+// Access values: allocated objects, a list through them, a function that
+// returns one, an element of what it designates.
+TEST(VhdlUhdmBuilder, SynthFoldsAccessValues) {
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"t.vhd", R"(
+entity t is
+  port (ok : out boolean; total : out integer; ch : out boolean);
+end entity;
+architecture test of t is
+begin
+  process (all) is
+    type node;
+    type node_ptr is access node;
+    type node is record
+      v : integer;
+      nxt : node_ptr;
+    end record;
+    type str_ptr is access string;
+    function hello return str_ptr is
+    begin
+      return new string'("hello");
+    end function;
+    variable head, p : node_ptr;
+    variable s : integer := 0;
+  begin
+    for i in 1 to 4 loop
+      head := new node'(v => i, nxt => head);
+    end loop;
+    p := head;
+    while p /= null loop
+      s := s + p.v;
+      p := p.nxt;
+    end loop;
+    head.all.v := 10;
+    total <= s;
+    ok <= head.v = 10 and p = null;
+    ch <= hello(2) = 'e';
+  end process;
+end architecture;
+)"}},
+      {}, {{}, {}, {}, {"-synth"}});
+  ASSERT_NE(d.get(), nullptr);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const std::vector<std::vector<std::string>> expected{
+      {"total=10", "ok=true", "ch=true"}};
+  EXPECT_EQ(foldedProcesses(d.get()->TopModules()->at(0)), expected);
+}
+
+// A file written then read back by the process that runs once: the values
+// read are those written.  A file it did not write is not known, and that
+// process is kept.
+TEST(VhdlUhdmBuilder, SynthFoldsFileRoundTrip) {
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"t.vhd", R"(
+entity t is
+  port (ok : out boolean; len_ok : out boolean; other : out integer);
+end entity;
+architecture test of t is
+  type int_vector is array (natural range <>) of integer;
+  type ft is file of int_vector;
+  type it is file of integer;
+begin
+  process (all) is
+    file f : ft;
+    variable v : int_vector(1 to 4) := (others => 0);
+    variable n : natural;
+    variable status : file_open_status;
+  begin
+    file_open(status, f, "data.bin", write_mode);
+    write(f, (7, 8, 9));
+    write(f, (1, 2, 3, 4));
+    file_close(f);
+    file_open(f, "data.bin");
+    read(f, v, n);
+    len_ok <= n = 3;
+    read(f, v);
+    ok <= status = open_ok and v = (1, 2, 3, 4) and endfile(f);
+    file_close(f);
+  end process;
+  process (all) is
+    file g : it;
+    variable x : integer;
+  begin
+    file_open(g, "elsewhere.bin", read_mode);
+    read(g, x);
+    other <= x;
+  end process;
+end architecture;
+)"}},
+      {}, {{}, {}, {}, {"-synth"}});
+  ASSERT_NE(d.get(), nullptr);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const std::vector<std::vector<std::string>> folded =
+      foldedProcesses(d.get()->TopModules()->at(0));
+  ASSERT_EQ(folded.size(), 2);
+  EXPECT_EQ(folded[0], (std::vector<std::string>{"len_ok=true", "ok=true"}));
+  // Not folded: its read is dropped, and x has no value.
+  EXPECT_EQ(folded[1], (std::vector<std::string>{"other=?"}));
+}
+
+// A pure function computed through reals, which the synthesis subset
+// drops: its value.
+TEST(VhdlUhdmBuilder, SynthFoldsRealFunctionCall) {
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"t.vhd", R"(
+entity t is
+  port (ok : out boolean);
+end entity;
+architecture test of t is
+  type real_vector is array (natural range <>) of real;
+  constant results : real_vector := (52.6, 16.7, 1.832);
+  function foo(x : integer) return real is
+  begin
+    return results(x);
+  end function;
+  function get_it return integer is
+  begin
+    return integer(foo(1));
+  end function;
+begin
+  process (all) is
+  begin
+    ok <= get_it = 17;
+  end process;
+end architecture;
+)"}},
+      {}, {{}, {}, {}, {"-synth"}});
+  ASSERT_NE(d.get(), nullptr);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_EQ(foldedProcesses(top).size(), 1);
+  // ok <= (17 = 17): the call is its value.
+  const always* a = any_cast<const always*>(top->Process()->at(0));
+  const begin* b = a ? any_cast<const begin*>(a->Stmt()) : nullptr;
+  ASSERT_NE(b, nullptr);
+  const assignment* as = any_cast<const assignment*>(b->Stmts()->at(0));
+  ASSERT_NE(as, nullptr);
+  const operation* eq = any_cast<const operation*>(as->Rhs());
+  ASSERT_NE(eq, nullptr);
+  const constant* k = any_cast<const constant*>(eq->Operands()->at(0));
+  ASSERT_NE(k, nullptr);
+  EXPECT_EQ(k->VpiDecompile(), "17");
+}
+
+// The bound of a range a process declares with a call of an impure
+// function, computed once at the elaboration of the declaration from the
+// shared object only that process uses; and the bound of one that is not
+// static is not the type's.
+TEST(VhdlUhdmBuilder, SynthFoldsImpureRangeBound) {
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"t.vhd", R"(
+entity t is
+  port (r1 : out integer; r2 : out integer);
+end entity;
+architecture test of t is
+  type counter_t is protected
+    procedure increment;
+  end protected;
+  type counter_t is protected body
+    variable val : natural := 0;
+    procedure increment is
+    begin
+      val := val + 1;
+    end procedure;
+  end protected body;
+  shared variable count, other : counter_t;
+  impure function get_right return integer is
+  begin
+    count.increment;
+    return 42;
+  end function;
+  impure function get_other return integer is
+  begin
+    other.increment;
+    return 7;
+  end function;
+begin
+  process (all) is
+    variable x : integer range 1 to get_right;
+    variable y : x'subtype;
+  begin
+    r1 <= y'subtype'right;
+  end process;
+  process (all) is
+    variable z : integer range 1 to get_other;
+  begin
+    r2 <= z'subtype'right;
+  end process;
+  process (all) is
+  begin
+    other.increment;
+  end process;
+end architecture;
+)"}},
+      {}, {{}, {}, {}, {"-synth"}});
+  ASSERT_NE(d.get(), nullptr);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const std::vector<std::vector<std::string>> folded =
+      foldedProcesses(d.get()->TopModules()->at(0));
+  ASSERT_EQ(folded.size(), 3);
+  EXPECT_EQ(folded[0], (std::vector<std::string>{"r1=42"}));
+  EXPECT_EQ(folded[1], (std::vector<std::string>{"r2=?"}));
+}
+
 }  // namespace SURELOG

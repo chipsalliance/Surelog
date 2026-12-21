@@ -228,10 +228,15 @@ struct GenericSubprogram;
 //           direction of its index range (an array of arrays for more than
 //           one dimension);
 //   Record  its elements, in the order of the declaration.
+// Only while a process that runs once is interpreted (-synth, foldProcess):
+//   Access  a value of an access type: `i` the object it designates, 0 for
+//           null, among those the interpretation allocated;
+//   Prot    an object of a protected type: `i` its index there;
+//   File    a file object: `i` its index there.
 // A Val is also the prototype of a subtype: its default value, with the
 // constraints an assignment checks.
 struct Val {
-  enum Kind { Int, Real, Char, Array, Record };
+  enum Kind { Int, Real, Char, Array, Record, Access, Prot, File };
   enum Cls { Unknown, Bit, Logic, Character, Enum };
   Kind kind = Int;
   int64_t i = 0;  // Int: the value; Char: the character
@@ -261,6 +266,8 @@ struct Val {
   // operators are not known here.
   int num = 0;
   std::shared_ptr<const Val> elem;  // Array: the prototype of an element
+  // Access: the designated type; File: the type of its elements.
+  const UHDM::typespec* desig = nullptr;
 
   int64_t right() const {
     const int64_t n = static_cast<int64_t>(elems.size());
@@ -322,6 +329,9 @@ struct Sym {
   mutable std::shared_ptr<ValCell> cell;
   // A shared variable of the declarative part being elaborated.
   std::shared_ptr<ElabVar> elab;
+  // `val` is a variable of the interpretation of a process (foldProcess),
+  // which an assignment may change; any other `val` is a constant.
+  bool evalVar = false;
   bool isFunction = false;
   VP::Interface_listContext* formals = nullptr;
   // A subprogram's signature (LRM 4.5.3): the names of its formals, the
@@ -1493,6 +1503,8 @@ class VhdlUhdmBuilder::Impl {
   struct Protected {
     VScope scope;
     class_defn* cd = nullptr;
+    // The body, whose declarations an object of the type has (foldProcess).
+    VP::Protected_type_bodyContext* body = nullptr;
   };
   std::map<const typespec*, std::unique_ptr<Protected>> m_protected;
   // The actual parts `n(x)` read as names (actualAsName), and the parse
@@ -2845,6 +2857,8 @@ class VhdlUhdmBuilder::Impl {
 
   expr* foldedSimple(VP::Simple_expressionContext* e, VScope& sc) {
     int64_t v;
+    if (auto it = m_elabBounds.find(e); it != m_elabBounds.end())
+      return intConst(it->second, e);
     if (evalStaticSimple(e, sc, v)) return intConst(v, e);
     return buildSimple(e, sc);
   }
@@ -4039,6 +4053,7 @@ class VhdlUhdmBuilder::Impl {
     // clauses, the declarations before it.  The generics of an instance
     // stay those of its own scope.
     pt.scope.parent = &sc;
+    pt.body = pb;
     VectorOftask_func* savedTf = m_unitTaskFuncs;
     m_unitTaskFuncs = s.MakeTask_funcVec();
     for (VP::Process_declarative_itemContext* it :
@@ -5555,6 +5570,10 @@ class VhdlUhdmBuilder::Impl {
     int64_t l, r;
     bool up = true;  // the predefined types below are ascending
     if (!rangeBounds(ts, l, r, up)) {
+      // A range that is not static is not that of the type it constrains
+      // (`integer range 1 to f`, f impure: not integer'high, #4792).
+      if (const VectorOfrange* rs = rangesOf(ts); rs && !rs->empty())
+        return false;
       if (auto et = any_cast<const enum_typespec*>(ts)) {
         if (et->Enum_consts() == nullptr) return false;
         l = 0;
@@ -6108,6 +6127,9 @@ class VhdlUhdmBuilder::Impl {
     VScope* decl = nullptr;  // the region that declares the function
     std::string file;
     PathId fileId;
+    // -synth: the region of the subprogram itself, which declares its
+    // nested subprograms and types (foldCallFrame).
+    VScope* own = nullptr;
   };
   std::map<const any*, FuncBody> m_funcBodies;
   // The bounds of the interpreter.  A step is a statement, a loop
@@ -6344,7 +6366,10 @@ class VhdlUhdmBuilder::Impl {
     v.i = i;
     return v;
   }
+  // How many reals the evaluator made (foldedRealCall).
+  static inline thread_local int64_t s_realsMade = 0;
   static Val vReal(double d) {
+    s_realsMade++;
     Val v;
     v.kind = Val::Real;
     v.r = d;
@@ -6646,6 +6671,15 @@ class VhdlUhdmBuilder::Impl {
           if (!valAssign(dst.elems[k], src.elems[k])) return false;
         return true;
       }
+      case Val::Access:
+        // null, or an object of the designated type.
+        if (src.kind != Val::Access) return false;
+        dst.i = src.i;
+        return true;
+      case Val::Prot:
+      case Val::File:
+        // No assignment of either (LRM 5.6.2, 5.5.2).
+        return false;
     }
     return false;
   }
@@ -6765,8 +6799,15 @@ class VhdlUhdmBuilder::Impl {
       p = vChar(0, Val::Character);
       return true;
     }
-    if (any_cast<const string_typespec*>(ts))
-      return arrayProto(vChar(0, Val::Character), 0, {}, 1, 1, true, p);
+    if (any_cast<const string_typespec*>(ts)) {
+      // string(1 to 5), while a process is interpreted (foldProcess): of
+      // that range.
+      std::vector<VRange> dims;
+      if (m_fold != nullptr && rangesOf(ts) && !rangesOf(ts)->empty() &&
+          (!tsDims(ts, true, dims) || dims.size() != 1))
+        return false;
+      return arrayProto(vChar(0, Val::Character), 0, dims, 1, 1, true, p);
+    }
     if (any_cast<const int_typespec*>(ts) ||
         any_cast<const integer_typespec*>(ts)) {
       const VectorOfrange* rs = rangesOf(ts);
@@ -6789,6 +6830,14 @@ class VhdlUhdmBuilder::Impl {
     }
     if (any_cast<const real_typespec*>(ts)) {
       p = vReal(-1.7976931348623157e308);
+      return true;
+    }
+    if (const access_typespec* at = any_cast<const access_typespec*>(ts);
+        at && m_fold != nullptr) {
+      // null, while a process is interpreted (foldProcess).
+      p.kind = Val::Access;
+      p.desig = at->Elem_typespec() ? at->Elem_typespec()->Actual_typespec()
+                                    : nullptr;
       return true;
     }
     if (auto at = any_cast<const array_typespec*>(ts)) {
@@ -7000,6 +7049,12 @@ class VhdlUhdmBuilder::Impl {
         !valSimple(er->simple_expression(1), sc, nullptr, b) ||
         a.kind != Val::Int || b.kind != Val::Int)
       return false;
+    if (m_recordBounds) {
+      // foldDeclBounds: a bound that calls an impure function.
+      for (size_t k = 0; k < 2; k++)
+        if (callsImpure(er->simple_expression(k), sc))
+          m_elabBounds[er->simple_expression(k)] = k ? b.i : a.i;
+    }
     d.l = a.i;
     d.r = b.i;
     d.down = er->direction()->KW_DOWNTO() != nullptr;
@@ -7337,6 +7392,14 @@ class VhdlUhdmBuilder::Impl {
     }
     if (p->BIT_STRING_LITERAL())
       return valBitString(p->BIT_STRING_LITERAL()->getText(), out);
+    if (m_fold != nullptr && p->KW_NULL()) {
+      out = Val();
+      out.kind = Val::Access;
+      if (like && like->kind == Val::Access) out.desig = like->desig;
+      return true;
+    }
+    if (m_fold != nullptr && p->allocator())
+      return foldAllocate(p->allocator(), sc, like, out);
     if (VP::AggregateContext* a = p->aggregate()) {
       if (a->element_association().size() == 1 &&
           !a->element_association(0)->choices())
@@ -7632,6 +7695,7 @@ class VhdlUhdmBuilder::Impl {
       if (sy->val) {
         cur = sy->val.get();
       } else {
+        if (m_fold != nullptr && isSignalSym(*sy)) return false;
         if (!extra && evalName(n, sc, iv)) {
           out = vInt(iv);
           return true;
@@ -7658,8 +7722,14 @@ class VhdlUhdmBuilder::Impl {
       std::vector<VP::Association_elementContext*> els;
       const Val* arg = nullptr;
       if (i < chain.size() && chain[i]->association_list()) {
-        els = chain[i]->association_list()->association_element();
-        i++;
+        // a(b) of a function a without parameters, while a process is
+        // interpreted: the element b of what a returns (a.all(b) when it
+        // is an access value).
+        if (m_fold == nullptr ||
+            !withoutParameters(syms, id, sc, chain[i]->association_list())) {
+          els = chain[i]->association_list()->association_element();
+          i++;
+        }
       } else if (i == chain.size() && extra) {
         arg = extra;
         extraUsed = true;
@@ -7674,6 +7744,12 @@ class VhdlUhdmBuilder::Impl {
       if (!valTypeApply(sy, sy->ts, chain, i, sc, extra, extraUsed, hold))
         return false;
       cur = &hold;
+    } else if (sy == nullptr && simple && m_fold != nullptr &&
+               id == "endfile" && i + 1 == chain.size() && !extra &&
+               chain[i]->association_list()) {
+      // ENDFILE(f) of a file object of the process (foldProcess).
+      if (!foldEndfile(chain[i]->association_list(), sc, out)) return false;
+      return true;
     } else if (sy == nullptr && simple) {
       // Not declared: a predefined literal, type or function.
       if (!extra && evalName(n, sc, iv)) {
@@ -7737,6 +7813,17 @@ class VhdlUhdmBuilder::Impl {
   bool valSelect(const std::vector<VP::NameContext*>& chain, size_t& i,
                  VScope& sc, const Val*& cur, Val& hold) {
     VP::NameContext* part = chain[i];
+    if (m_fold != nullptr) {
+      // While a process is interpreted (foldProcess): p.all, and p.f, p(i)
+      // of what p designates; o.m, o.m(args) of a protected object.
+      if (cur->kind == Val::Access) {
+        cur = foldDeref(*cur);
+        if (cur == nullptr) return false;
+        if (part->suffix() && part->suffix()->KW_ALL()) return true;
+      }
+      if (cur->kind == Val::Prot)
+        return part->suffix() && foldMethodFunc(chain, i, sc, cur, hold);
+    }
     if (VP::Association_listContext* al = part->association_list()) {
       const std::vector<VP::Association_elementContext*> els =
           al->association_element();
@@ -8127,6 +8214,10 @@ class VhdlUhdmBuilder::Impl {
         k++;
         return true;
       }
+      case Val::Access:
+      case Val::Prot:
+      case Val::File:
+        return false;
     }
     return false;
   }
@@ -8169,6 +8260,8 @@ class VhdlUhdmBuilder::Impl {
   // The value of a constant or a generic: folded, or computed from its
   // initial value in the region that one is written in.
   bool symVal(const Sym& sy, VScope& sc, Val& out) {
+    // A process interpreted as it runs once reads no signal (foldProcess).
+    if (m_fold != nullptr && isSignalSym(sy)) return false;
     if (sy.elab) {
       if (!m_elabCall || !sy.elab->live) return false;
       out = sy.elab->v;
@@ -8311,6 +8404,13 @@ class VhdlUhdmBuilder::Impl {
         for (size_t k = 0; eq && k < a.elems.size(); k++)
           if (!valEqual(a.elems[k], b.elems[k], eq)) return false;
         return true;
+      case Val::Access:
+        // The same object, or both null.
+        eq = a.i == b.i;
+        return true;
+      case Val::Prot:
+      case Val::File:
+        return false;
     }
     return false;
   }
@@ -8444,6 +8544,15 @@ class VhdlUhdmBuilder::Impl {
 
   bool valBinary(const std::string& op, const Val& a, const Val& b, VScope& sc,
                  Val& out) {
+    if (a.kind >= Val::Access || b.kind >= Val::Access) {
+      // Two values of an access type are equal when they designate the
+      // same object, or are both null (LRM 9.2.3).
+      if (a.kind != Val::Access || b.kind != Val::Access ||
+          (op != "=" && op != "/="))
+        return false;
+      out = vBool((a.i == b.i) == (op == "="));
+      return true;
+    }
     if (op == "&") return valConcat(a, b, sc, out);
     const int type = binaryOpType(op);
     if (type == 0) return false;
@@ -9075,7 +9184,9 @@ class VhdlUhdmBuilder::Impl {
     auto bit = m_funcBodies.find(callee->obj);
     if (bit == m_funcBodies.end()) return false;
     const FuncBody fb = bit->second;
-    if (!scopeAlive(fb.decl, sc)) return false;
+    if (!scopeAlive(fb.decl, sc) &&
+        !(m_fold != nullptr && m_evalFrames.count(fb.decl) != 0))
+      return false;
     bool declares = false;
     if (const std::vector<Sym>* own = fb.decl->own(name))
       for (const Sym& d : *own) declares = declares || d.obj == callee->obj;
@@ -9107,6 +9218,7 @@ class VhdlUhdmBuilder::Impl {
     VScope fs;
     fs.parent = fb.decl;
     fs.fullName = fb.decl->fullName + "." + name;
+    if (m_fold != nullptr) foldCallFrame(fb, fs);
     for (size_t k = 0; k < formals.size(); k++) {
       Val proto, v;
       if (!protoOf(formals[k].si, *fb.decl, proto)) return false;
@@ -9123,6 +9235,9 @@ class VhdlUhdmBuilder::Impl {
       if (!valAssign(proto, v) || !valComplete(proto)) return false;
       addLocal(fs, formals[k].name, std::move(proto));
     }
+    // A subprogram the body declares is called in its frame.
+    std::optional<FrameBind> frame;
+    if (m_fold != nullptr && fb.own) frame.emplace(*this, fb.own, &fs);
     m_evalDepth++;
     const bool savedInImpure = m_elabInImpure;
     m_elabInImpure = m_elabCall && impure;
@@ -9130,6 +9245,11 @@ class VhdlUhdmBuilder::Impl {
     std::set<std::string> vars;
     for (VP::Process_declarative_itemContext* it :
          fb.body->process_declarative_item()) {
+      if (m_fold != nullptr) {
+        ok = foldDeclItem(it, fs, vars);
+        if (!ok) break;
+        continue;
+      }
       VP::Process_or_package_declarative_itemContext* pi =
           it->process_or_package_declarative_item();
       VP::Variable_declarationContext* vd =
@@ -9196,20 +9316,28 @@ class VhdlUhdmBuilder::Impl {
         chain[0]->name_literal()->identifier() == nullptr)
       return false;
     const std::string id = idOf(chain[0]->name_literal()->identifier());
-    // The function's own variable, not a loop parameter of that name.
-    for (const VScope* p = &sc; p != &fs; p = p->parent)
-      if (p->own(id)) return false;
-    std::vector<Sym>* own = fs.own(id);
     Val* dst = nullptr;
     Sym* var = nullptr;
-    if (vars.count(id) != 0 && own != nullptr && own->front().val) {
-      var = &own->front();
+    if (m_fold != nullptr) {
+      // A variable of the process, of a subprogram it calls or of a
+      // protected object: the innermost declaration of that name.
+      var = foldVariable(id, sc);
+      if (var == nullptr) return false;
       dst = var->val.get();
-    } else if (own == nullptr && m_elabInImpure && fs.parent) {
-      // A shared variable of the declarative part being elaborated, by
-      // the impure function it calls.
-      const Sym* g = fs.parent->find(id);
-      if (g && g->elab && g->elab->live) dst = &g->elab->v;
+    } else {
+      // The function's own variable, not a loop parameter of that name.
+      for (const VScope* p = &sc; p != &fs; p = p->parent)
+        if (p->own(id)) return false;
+      std::vector<Sym>* own = fs.own(id);
+      if (vars.count(id) != 0 && own != nullptr && own->front().val) {
+        var = &own->front();
+        dst = var->val.get();
+      } else if (own == nullptr && m_elabInImpure && fs.parent) {
+        // A shared variable of the declarative part being elaborated, by
+        // the impure function it calls.
+        const Sym* g = fs.parent->find(id);
+        if (g && g->elab && g->elab->live) dst = &g->elab->v;
+      }
     }
     if (dst == nullptr) return false;
     VRange slice;
@@ -9217,6 +9345,12 @@ class VhdlUhdmBuilder::Impl {
     for (size_t i = 1; i < chain.size(); i++) {
       VP::NameContext* part = chain[i];
       if (sliced) return false;
+      if (m_fold != nullptr && dst->kind == Val::Access) {
+        // p.all, p.f, p(i): of the object p designates.
+        dst = foldDeref(*dst);
+        if (dst == nullptr) return false;
+        if (part->suffix() && part->suffix()->KW_ALL()) continue;
+      }
       if (VP::Association_listContext* al = part->association_list()) {
         const std::vector<VP::Association_elementContext*> els =
             al->association_element();
@@ -9281,6 +9415,23 @@ class VhdlUhdmBuilder::Impl {
     for (VP::Sequential_statementContext* st : stmts) {
       if (!valStep()) return EvalFlow::Fail;
       if (st->null_statement()) continue;
+      if (m_fold != nullptr) {
+        // A process that runs once (foldProcess): the procedures it calls,
+        // the signals it assigns.
+        if (auto pc = st->procedure_call_statement()) {
+          if (!foldProcCall(pc->procedure_call()->name(), sc))
+            return EvalFlow::Fail;
+          continue;
+        }
+        if (auto sa = st->signal_assignment_statement()) {
+          if (!foldSignalAssign(sa, sc)) return EvalFlow::Fail;
+          continue;
+        }
+        // return;  of a procedure.
+        if (auto rs = st->return_statement();
+            rs && rs->conditional_or_unaffected_expression() == nullptr)
+          return EvalFlow::Return;
+      }
       if (auto rs = st->return_statement()) {
         VP::Conditional_or_unaffected_expressionContext* ce =
             rs->conditional_or_unaffected_expression();
@@ -9431,6 +9582,1160 @@ class VhdlUhdmBuilder::Impl {
       return EvalFlow::Fail;
     }
     return EvalFlow::Next;
+  }
+
+  // ------------------------------------------------ run-once processes
+  // -synth (#4792): a process that runs once -- `process (all)` that reads
+  // no signal, or one without a sensitivity list whose only wait is its
+  // last statement, `wait;` -- computes at time 0, from its declarations
+  // and the objects no other statement touches, the values it leaves on
+  // the signals it drives.  When it does so through what the synthesis
+  // subset drops (a protected object and its methods, a file and its
+  // subprograms, an access value), it is interpreted here and built as the
+  // assignments of those values: what dropping that code lost is kept.  A
+  // process that cannot be interpreted in whole is built as written, and
+  // the synthesis subset reports what it drops, as before.
+
+  // An object of a protected type: its variables, in the region of its
+  // type, whose methods are called in this frame.
+  struct FoldProt {
+    Protected* pt = nullptr;
+    VScope frame;
+  };
+  // A file object (LRM 5.5.2).  Only what the process wrote is known: a
+  // file is a sequence of the values written to it, by external name.
+  struct FoldFile {
+    bool open = false;
+    int64_t mode = 0;  // FILE_OPEN_KIND: READ_MODE, WRITE_MODE, APPEND_MODE
+    std::string name;
+    size_t pos = 0;  // the next element read
+    const typespec* elem = nullptr;
+  };
+  struct FoldState {
+    // The objects allocated (`new`); [0] stands for null.
+    std::vector<std::shared_ptr<Val>> heap{nullptr};
+    std::deque<FoldProt> prots;
+    std::deque<FoldFile> files;
+    std::map<std::string, std::vector<Val>> disk;
+    // A construct the synthesis subset drops was interpreted.
+    bool used = false;
+    // The signals assigned, in the order of their first assignment, with
+    // the last value assigned to each and where.
+    std::vector<const any*> order;
+    std::map<const any*, std::pair<Val, VP::TargetContext*>> drivers;
+  };
+  FoldState* m_fold = nullptr;
+  // The frame of a region while a process is interpreted: the process's,
+  // a call's, a protected object's.  A subprogram that region declares is
+  // called in that frame.
+  std::map<const VScope*, VScope*> m_evalFrames;
+
+  struct FrameBind {
+    Impl& impl;
+    const VScope* key;
+    VScope* prev = nullptr;
+    bool had = false;
+    FrameBind(Impl& i, const VScope* k, VScope* frame) : impl(i), key(k) {
+      auto it = impl.m_evalFrames.find(k);
+      if (it != impl.m_evalFrames.end()) {
+        had = true;
+        prev = it->second;
+      }
+      impl.m_evalFrames[k] = frame;
+    }
+    ~FrameBind() {
+      if (had)
+        impl.m_evalFrames[key] = prev;
+      else
+        impl.m_evalFrames.erase(key);
+    }
+    FrameBind(const FrameBind&) = delete;
+    FrameBind& operator=(const FrameBind&) = delete;
+  };
+
+  // A signal or a port, which a process interpreted as it runs once does
+  // not read: its value is not known here.
+  static bool isSignalSym(const Sym& sy) {
+    if (sy.kind != Sym::Object || sy.val) return false;
+    if (sy.portDir != 0) return true;
+    return sy.obj != nullptr && (any_cast<const nets*>(sy.obj) != nullptr ||
+                                 any_cast<const port*>(sy.obj) != nullptr);
+  }
+
+  VScope* frameOf(VScope* decl) {
+    auto it = m_evalFrames.find(decl);
+    return it == m_evalFrames.end() ? decl : it->second;
+  }
+
+  // The region `fs` of a call of the subprogram of `fb`: in the frame of
+  // the region that declares the subprogram, with what the subprogram's
+  // own region declares that is no object (its nested subprograms, its
+  // types); its objects the call declares itself.
+  void foldCallFrame(const FuncBody& fb, VScope& fs) {
+    fs.parent = frameOf(fb.decl);
+    if (fb.own == nullptr) return;
+    for (const auto* m : {&fb.own->syms, &fb.own->bodySyms})
+      for (const auto& [name, set] : *m)
+        for (const Sym& sy : set)
+          if (sy.kind != Sym::Object) fs.syms[name].push_back(sy);
+  }
+
+  // Declares in the frame `fs` the variable `name`, of value `v`.
+  static void addVar(VScope& fs, const std::string& name, Val v) {
+    addLocal(fs, name, std::move(v));
+    fs.syms[name].back().evalVar = true;
+  }
+
+  // The variable `name` denotes from `sc`, when it is one of the
+  // interpretation.
+  static Sym* foldVariable(const std::string& name, VScope& sc) {
+    for (VScope* p = &sc; p; p = p->parent)
+      if (std::vector<Sym>* own = p->own(name)) {
+        Sym& sy = own->front();
+        return (sy.kind == Sym::Object && sy.val && sy.evalVar) ? &sy : nullptr;
+      }
+    return nullptr;
+  }
+
+  // The object the access value `a` designates; null for null.
+  Val* foldDeref(const Val& a) {
+    if (m_fold == nullptr || a.kind != Val::Access || a.i <= 0 ||
+        a.i >= static_cast<int64_t>(m_fold->heap.size()))
+      return nullptr;
+    m_fold->used = true;
+    return m_fold->heap[static_cast<size_t>(a.i)].get();
+  }
+
+  // The protected type the subtype indication `si` names, if it is one.
+  Protected* protectedOfMark(VP::Subtype_indicationContext* si, VScope& sc) {
+    if (si == nullptr || si->constraint() || si->resolution_indication())
+      return nullptr;
+    std::vector<VP::NameContext*> chain;
+    nameChain(si->type_mark()->name(), chain);
+    size_t i = 0;
+    const Sym* ty = nullptr;
+    typespec* ts = nullptr;
+    if (!typeOfName(chain, sc, i, ty, ts) || i != chain.size()) return nullptr;
+    return protectedOf(ts);
+  }
+
+  // A new object of the protected type `pt` (LRM 5.6.2): the declarations
+  // of its body elaborated in a frame of its own.
+  bool foldNewProt(Protected* pt, Val& out) {
+    if (pt == nullptr || pt->body == nullptr || m_fold->prots.size() >= 4096)
+      return false;
+    const size_t k = m_fold->prots.size();
+    FoldProt& o = m_fold->prots.emplace_back();
+    o.pt = pt;
+    o.frame.parent = &pt->scope;
+    o.frame.fullName = pt->scope.fullName;
+    FrameBind bind(*this, &pt->scope, &o.frame);
+    std::set<std::string> vars;
+    for (VP::Process_declarative_itemContext* it :
+         pt->body->process_declarative_item())
+      if (!foldDeclItem(it, o.frame, vars)) return false;
+    out = Val();
+    out.kind = Val::Prot;
+    out.i = static_cast<int64_t>(k);
+    m_fold->used = true;
+    return true;
+  }
+
+  // The characters of the string `e` denotes.
+  bool foldString(VP::ExpressionContext* e, VScope& sc, std::string& out) {
+    Val v;
+    if (!valExpr(e, sc, nullptr, v) || !valIsString(v)) return false;
+    out.clear();
+    for (const Val& c : v.elems) out.push_back(static_cast<char>(c.i));
+    return true;
+  }
+
+  // FILE_OPEN of the file object `k` (LRM 5.5.2.1): `status` the position
+  // of the FILE_OPEN_STATUS it gives, OPEN_OK or STATUS_ERROR.  False when
+  // what it does is not known here: a file the process did not write is
+  // read or appended to.
+  bool foldOpen(int64_t k, const std::string& name, int64_t mode,
+                int64_t& status) {
+    if (k < 0 || k >= static_cast<int64_t>(m_fold->files.size()) || mode < 0 ||
+        mode > 2)
+      return false;
+    FoldFile& f = m_fold->files[static_cast<size_t>(k)];
+    if (f.open) {
+      status = 1;
+      return true;
+    }
+    if (mode == 1)
+      m_fold->disk[name].clear();  // a new file
+    else if (m_fold->disk.count(name) == 0)
+      return false;
+    f.open = true;
+    f.mode = mode;
+    f.name = name;
+    f.pos = 0;
+    status = 0;
+    m_fold->used = true;
+    return true;
+  }
+
+  // file f : t [open k is name];  one file object, opened when the
+  // declaration says so.
+  bool foldFileObject(VP::File_declarationContext* fd, VScope& sc, Val& out) {
+    VP::Subtype_indicationContext* si = fd->subtype_indication();
+    if (si->constraint() || si->resolution_indication()) return false;
+    std::vector<VP::NameContext*> chain;
+    nameChain(si->type_mark()->name(), chain);
+    size_t i = 0;
+    const Sym* ty = nullptr;
+    typespec* ts = nullptr;
+    if (!typeOfName(chain, sc, i, ty, ts) || i != chain.size()) return false;
+    const file_typespec* ft = any_cast<const file_typespec*>(ts);
+    if (ft == nullptr || ft->Elem_typespec() == nullptr) return false;
+    out = Val();
+    out.kind = Val::File;
+    out.i = static_cast<int64_t>(m_fold->files.size());
+    out.desig = ft->Elem_typespec()->Actual_typespec();
+    m_fold->files.emplace_back().elem = out.desig;
+    m_fold->used = true;
+    if (VP::File_open_informationContext* fo = fd->file_open_information()) {
+      std::string name;
+      Val mode = vInt(0);  // READ_MODE
+      int64_t status = 0;
+      if (fo->KW_IN() || fo->KW_OUT() ||
+          !foldString(fo->file_logical_name()->expression(), sc, name) ||
+          (fo->expression() && (!valExpr(fo->expression(), sc, nullptr, mode) ||
+                                mode.kind != Val::Int)) ||
+          !foldOpen(out.i, name, mode.i, status) || status != 0)
+        return false;
+    }
+    return true;
+  }
+
+  // A declaration of the declarative part of a process, of a subprogram it
+  // calls or of the body of a protected type, elaborated in the frame
+  // `fs`: its variables and constants get their values, its files are
+  // opened.  Its types and subprograms are those built.
+  bool foldDeclItem(VP::Process_declarative_itemContext* it, VScope& fs,
+                    std::set<std::string>& vars) {
+    if (it->subprogram_body()) return true;
+    VP::Process_or_package_declarative_itemContext* pi =
+        it->process_or_package_declarative_item();
+    if (pi == nullptr) return false;
+    if (pi->subprogram_declaration() || pi->type_declaration() ||
+        pi->subtype_declaration() || pi->use_clause() ||
+        pi->attribute_declaration() || pi->attribute_specification())
+      return true;
+    if (VP::File_declarationContext* fd = pi->file_declaration()) {
+      for (VP::IdentifierContext* id : fd->identifier_list()->identifier()) {
+        Val f;
+        if (!foldFileObject(fd, fs, f)) return false;
+        addLocal(fs, idOf(id), f);
+      }
+      return true;
+    }
+    VP::Variable_declarationContext* vd = pi->variable_declaration();
+    VP::Constant_declarationContext* cd = pi->constant_declaration();
+    if (vd == nullptr && cd == nullptr) return false;
+    VP::Subtype_indicationContext* si =
+        vd ? vd->subtype_indication() : cd->subtype_indication();
+    VP::Conditional_expressionContext* init =
+        vd ? vd->conditional_expression() : cd->conditional_expression();
+    const std::vector<VP::IdentifierContext*> ids =
+        (vd ? vd->identifier_list() : cd->identifier_list())->identifier();
+    if ((vd && vd->KW_SHARED()) || (cd && init == nullptr) ||
+        (init && init->expression().size() != 1))
+      return false;
+    if (Protected* pt = vd ? protectedOfMark(si, fs) : nullptr) {
+      // Each variable a new object of the type.
+      for (VP::IdentifierContext* id : ids) {
+        Val o;
+        if (init || !foldNewProt(pt, o)) return false;
+        addLocal(fs, idOf(id), o);
+      }
+      return true;
+    }
+    Val proto, v;
+    if (!protoOf(si, fs, proto) ||
+        (init && (!valExpr(init->expression(0), fs, &proto, v) ||
+                  !valAssign(proto, v))) ||
+        !valComplete(proto))
+      return false;
+    for (VP::IdentifierContext* id : ids) {
+      if (vd) {
+        addVar(fs, idOf(id), proto);
+        vars.insert(idOf(id));
+      } else {
+        addLocal(fs, idOf(id), proto);
+        vars.erase(idOf(id));
+      }
+    }
+    return true;
+  }
+
+  // new T, new T'(x) (LRM 9.3.7): a new object, the access value that
+  // designates it.
+  bool foldAllocate(VP::AllocatorContext* a, VScope& sc, const Val* like,
+                    Val& out) {
+    if (m_fold->heap.size() >= 65536) return false;
+    auto obj = std::make_shared<Val>();
+    if (VP::Qualified_expressionContext* q = a->qualified_expression()) {
+      Val v;
+      VP::AggregateContext* ag = q->aggregate();
+      if (ag == nullptr ||
+          !protoOfName(q->type_mark()->name(), nullptr, sc, *obj))
+        return false;
+      const bool paren = ag->element_association().size() == 1 &&
+                         !ag->element_association(0)->choices();
+      if (!(paren ? valExpr(ag->element_association(0)->expression(), sc,
+                            obj.get(), v)
+                  : valAggregate(ag, sc, obj.get(), v)) ||
+          !valAssign(*obj, v) || !valComplete(*obj))
+        return false;
+    } else if (Protected* pt = protectedOfMark(a->subtype_indication(), sc)) {
+      if (!foldNewProt(pt, *obj)) return false;
+    } else if (!protoOf(a->subtype_indication(), sc, *obj) ||
+               !valComplete(*obj)) {
+      return false;
+    }
+    out = Val();
+    out.kind = Val::Access;
+    out.i = static_cast<int64_t>(m_fold->heap.size());
+    if (like && like->kind == Val::Access) out.desig = like->desig;
+    m_fold->heap.push_back(std::move(obj));
+    m_fold->used = true;
+    return true;
+  }
+
+  // The variable an actual of mode out or inout names, or a part of it.
+  Val* foldLvalue(VP::Actual_partContext* ap, VScope& sc) {
+    if (ap == nullptr || ap->name()) return nullptr;
+    VP::Actual_designatorContext* ad = ap->actual_designator();
+    if (ad == nullptr) return nullptr;
+    VP::NameContext* n = nullptr;
+    if (ad->expression()) {
+      n = bareName(ad->expression());
+    } else if (VP::Subtype_indicationContext* si = ad->subtype_indication();
+               si && !si->constraint() && !si->resolution_indication()) {
+      n = si->type_mark()->name();
+    }
+    if (n == nullptr) return nullptr;
+    std::vector<VP::NameContext*> chain;
+    nameChain(n, chain);
+    if (chain[0]->name_literal() == nullptr ||
+        chain[0]->name_literal()->identifier() == nullptr)
+      return nullptr;
+    Sym* var = foldVariable(idOf(chain[0]->name_literal()->identifier()), sc);
+    if (var == nullptr) return nullptr;
+    Val* dst = var->val.get();
+    for (size_t i = 1; i < chain.size(); i++) {
+      VP::NameContext* part = chain[i];
+      if (dst->kind == Val::Access) {
+        dst = foldDeref(*dst);
+        if (dst == nullptr) return nullptr;
+        if (part->suffix() && part->suffix()->KW_ALL()) continue;
+      }
+      if (VP::Association_listContext* al = part->association_list()) {
+        for (VP::Association_elementContext* ae : al->association_element()) {
+          Val k;
+          if (ae->formal_part() || dst->kind != Val::Array ||
+              !valActual(ae->actual_part(), sc, nullptr, k) ||
+              k.kind != Val::Int)
+            return nullptr;
+          dst = const_cast<Val*>(valIndex(*dst, k.i));
+          if (dst == nullptr) return nullptr;
+        }
+      } else if (part->suffix() && part->suffix()->name_literal() &&
+                 dst->kind == Val::Record) {
+        const auto it = std::find(dst->names.begin(), dst->names.end(),
+                                  idOf(part->suffix()));
+        if (it == dst->names.end()) return nullptr;
+        dst = &dst->elems[static_cast<size_t>(it - dst->names.begin())];
+      } else {
+        return nullptr;
+      }
+    }
+    return dst;
+  }
+
+  // The actuals of a call of a predefined subprogram whose formals are
+  // `formals` (lowercase), each at the position of its formal.
+  static bool foldArgs(const std::vector<VP::Association_elementContext*>& args,
+                       const std::vector<std::string>& formals,
+                       std::vector<VP::Actual_partContext*>& out) {
+    out.assign(formals.size(), nullptr);
+    size_t pos = 0;
+    bool named = false;
+    for (VP::Association_elementContext* ae : args) {
+      if (VP::Formal_partContext* fp = ae->formal_part()) {
+        named = true;
+        if (fp->name().size() != 1) return false;
+        const auto it =
+            std::find(formals.begin(), formals.end(), idOf(fp->name(0)));
+        if (it == formals.end() || out[it - formals.begin()]) return false;
+        out[it - formals.begin()] = ae->actual_part();
+      } else {
+        if (named || pos >= formals.size()) return false;
+        out[pos++] = ae->actual_part();
+      }
+    }
+    return true;
+  }
+
+  // The file object an actual names, and its index.
+  bool foldFileArg(VP::Actual_partContext* ap, VScope& sc, FoldFile*& f,
+                   int64_t* index = nullptr) {
+    Val v;
+    if (ap == nullptr || !valActual(ap, sc, nullptr, v) ||
+        v.kind != Val::File || v.i < 0 ||
+        v.i >= static_cast<int64_t>(m_fold->files.size()))
+      return false;
+    f = &m_fold->files[static_cast<size_t>(v.i)];
+    if (index) *index = v.i;
+    return true;
+  }
+
+  // ENDFILE(f) (LRM 5.5.2.1).
+  bool foldEndfile(VP::Association_listContext* al, VScope& sc, Val& out) {
+    std::vector<VP::Actual_partContext*> a;
+    FoldFile* f = nullptr;
+    if (!foldArgs(al->association_element(), {"f"}, a) ||
+        !foldFileArg(a[0], sc, f) || !f->open || f->mode != 0)
+      return false;
+    auto it = m_fold->disk.find(f->name);
+    if (it == m_fold->disk.end()) return false;
+    out = vBool(f->pos >= it->second.size());
+    m_fold->used = true;
+    return true;
+  }
+
+  // A call of a subprogram implicitly declared for a file type (LRM
+  // 5.5.2.1) on a file object of the interpretation, or of DEALLOCATE:
+  // `handled` when it is one, and the result whether it was done.
+  bool foldNativeProc(const std::string& name,
+                      const std::vector<VP::Association_elementContext*>& args,
+                      VScope& sc, bool& handled) {
+    std::vector<VP::Actual_partContext*> a;
+    FoldFile* f = nullptr;
+    if (name == "deallocate") {
+      // DEALLOCATE(p): p is null after it.
+      if (!foldArgs(args, {"p"}, a)) return false;
+      Val* p = foldLvalue(a[0], sc);
+      if (p == nullptr || p->kind != Val::Access) return false;
+      handled = true;
+      p->i = 0;
+      m_fold->used = true;
+      return true;
+    }
+    if (name == "file_open") {
+      // FILE_OPEN([status,] f, external_name, open_kind).  The literals of
+      // FILE_OPEN_KIND and FILE_OPEN_STATUS are those of std.standard.
+      builtinType("file_open_kind");
+      builtinType("file_open_status");
+      std::vector<VP::Actual_partContext*> b;
+      const bool plain = foldArgs(args, {"f", "external_name", "open_kind"}, a);
+      const bool withStatus =
+          foldArgs(args, {"status", "f", "external_name", "open_kind"}, b);
+      Val* status = nullptr;
+      int64_t index = 0;
+      if (plain && foldFileArg(a[0], sc, f, &index)) {
+      } else if (withStatus && foldFileArg(b[1], sc, f, &index)) {
+        status = foldLvalue(b[0], sc);
+        a.assign(b.begin() + 1, b.end());
+        if (status == nullptr) return false;
+      } else {
+        return false;
+      }
+      handled = true;
+      std::string ext;
+      Val mode = vInt(0);
+      int64_t st = 0;
+      if (a[1] == nullptr || a[1]->name() ||
+          !foldString(actualExpr(a[1]->actual_designator(), sc), sc, ext) ||
+          (a[2] &&
+           (!valActual(a[2], sc, nullptr, mode) || mode.kind != Val::Int)) ||
+          !foldOpen(index, ext, mode.i, st))
+        return false;
+      if (status) return valAssign(*status, vInt(st));
+      return st == 0;
+    }
+    if (name == "file_close" || name == "flush") {
+      if (!foldArgs(args, {"f"}, a) || !foldFileArg(a[0], sc, f)) return false;
+      handled = true;
+      if (name == "flush") return f->open;
+      f->open = false;
+      m_fold->used = true;
+      return true;
+    }
+    if (name == "write") {
+      // WRITE(f, value): the value appended.
+      if (!foldArgs(args, {"f", "value"}, a) || !foldFileArg(a[0], sc, f))
+        return false;
+      handled = true;
+      Val proto, v;
+      if (!f->open || f->mode == 0 || a[1] == nullptr ||
+          !protoFromTs(f->elem, proto) || !valActual(a[1], sc, &proto, v) ||
+          !valAssign(proto, v) || !valComplete(proto))
+        return false;
+      m_fold->disk[f->name].push_back(std::move(proto));
+      m_fold->used = true;
+      return true;
+    }
+    if (name == "read") {
+      // READ(f, value[, length]): the next value.
+      if (!foldArgs(args, {"f", "value", "length"}, a) ||
+          !foldFileArg(a[0], sc, f))
+        return false;
+      handled = true;
+      auto it = m_fold->disk.find(f->name);
+      if (!f->open || f->mode != 0 || it == m_fold->disk.end() ||
+          f->pos >= it->second.size())
+        return false;
+      const Val e = it->second[f->pos++];
+      Val* dst = foldLvalue(a[1], sc);
+      if (dst == nullptr) return false;
+      m_fold->used = true;
+      if (a[2] == nullptr) return valAssign(*dst, e);
+      // Of an array type that is not constrained: the elements read fill
+      // the variable from the left, LENGTH the number of them.  A value
+      // longer than the variable is not followed here.
+      if (e.kind != Val::Array || dst->kind != Val::Array ||
+          e.elems.size() > dst->elems.size())
+        return false;
+      for (size_t k = 0; k < e.elems.size(); k++)
+        if (!valAssign(dst->elems[k], e.elems[k])) return false;
+      Val* len = foldLvalue(a[2], sc);
+      return len && valAssign(*len, vInt(static_cast<int64_t>(e.elems.size())));
+    }
+    return false;
+  }
+
+  // A formal of a procedure the interpretation calls.
+  struct FoldFormal {
+    std::string name;
+    VP::Subtype_indicationContext* si = nullptr;
+    VP::Conditional_expressionContext* def = nullptr;
+    int dir = vpiInput;
+    bool file = false;
+  };
+
+  static bool foldFormals(VP::Interface_listContext* il,
+                          std::vector<FoldFormal>& out) {
+    if (il == nullptr) return true;
+    for (VP::Interface_elementContext* ie : il->interface_element()) {
+      VP::Interface_object_declarationContext* o =
+          ie->interface_declaration()->interface_object_declaration();
+      if (o == nullptr) return false;
+      FoldFormal f;
+      VP::Interface_type_indicationContext* ti = nullptr;
+      if (auto cd = o->interface_constant_declaration()) {
+        ti = cd->interface_type_indication();
+        f.def = cd->conditional_expression();
+      } else if (auto sd = o->interface_signal_declaration()) {
+        if (sd->KW_SIGNAL() || sd->mode_view_indication() || sd->KW_BUS())
+          return false;
+        ti = sd->interface_type_indication();
+        f.def = sd->conditional_expression();
+        if (sd->signal_mode()) f.dir = modeDirection(sd->signal_mode());
+      } else if (auto vd = o->interface_variable_declaration()) {
+        ti = vd->interface_type_indication();
+        f.def = vd->conditional_expression();
+        if (vd->signal_mode()) f.dir = modeDirection(vd->signal_mode());
+      } else if (auto fd = o->interface_file_declaration()) {
+        f.file = true;
+        f.si = fd->subtype_indication();
+      } else {
+        return false;
+      }
+      if (!f.file) {
+        if (ti == nullptr || ti->subtype_indication() == nullptr) return false;
+        f.si = ti->subtype_indication();
+      }
+      for (VP::IdentifierContext* id : interfaceIds(ie)) {
+        f.name = idOf(id);
+        out.push_back(f);
+      }
+    }
+    return true;
+  }
+
+  // A call of the procedure `name` (`syms`, its declarations visible),
+  // interpreted: its actuals of mode out and inout get the values of their
+  // formals when it returns.
+  bool foldCallProcedure(
+      const std::string& name, const std::vector<Sym>* syms, bool simple,
+      const std::vector<VP::Association_elementContext*>& args, VScope& sc) {
+    if (syms == nullptr || m_evalDepth >= kMaxEvalDepth || stackSpent())
+      return false;
+    std::vector<const std::vector<Sym>*> sets{syms};
+    if (simple)
+      for (const std::vector<Sym>* set : sc.findVisible(name))
+        if (set != syms) sets.push_back(set);
+    // The procedure of that name with as many formals as actuals, or with
+    // more formals when it is the only one.
+    std::vector<const Sym*> cands;
+    for (const std::vector<Sym>* set : sets)
+      for (const Sym& cand : *set)
+        if (cand.kind == Sym::Subprogram && !cand.isFunction && cand.obj &&
+            cand.formalNames.size() >= args.size() &&
+            m_funcBodies.count(cand.obj) &&
+            std::none_of(cands.begin(), cands.end(),
+                         [&](const Sym* c) { return c->obj == cand.obj; }))
+          cands.push_back(&cand);
+    if (cands.size() > 1)
+      cands.erase(std::remove_if(cands.begin(), cands.end(),
+                                 [&](const Sym* c) {
+                                   return c->formalNames.size() != args.size();
+                                 }),
+                  cands.end());
+    if (cands.size() != 1) return false;
+    const FuncBody fb = m_funcBodies.at(cands[0]->obj);
+    if (fb.body == nullptr ||
+        (!scopeAlive(fb.decl, sc) && m_evalFrames.count(fb.decl) == 0))
+      return false;
+    std::vector<FoldFormal> formals;
+    if (!foldFormals(fb.formals, formals) || formals.size() < args.size())
+      return false;
+    std::vector<VP::Actual_partContext*> bound(formals.size(), nullptr);
+    {
+      size_t pos = 0;
+      bool named = false;
+      for (VP::Association_elementContext* ae : args) {
+        if (VP::Formal_partContext* fp = ae->formal_part()) {
+          named = true;
+          if (fp->name().size() != 1) return false;
+          const std::string fname = idOf(fp->name(0));
+          size_t k = 0;
+          while (k < formals.size() && formals[k].name != fname) k++;
+          if (k == formals.size() || bound[k] != nullptr) return false;
+          bound[k] = ae->actual_part();
+        } else {
+          if (named || pos >= formals.size()) return false;
+          bound[pos++] = ae->actual_part();
+        }
+      }
+    }
+    VScope fs;
+    fs.fullName = fb.decl->fullName + "." + name;
+    foldCallFrame(fb, fs);
+    std::set<std::string> vars;
+    std::vector<size_t> back;  // the formals of mode out and inout
+    for (size_t k = 0; k < formals.size(); k++) {
+      const FoldFormal& f = formals[k];
+      Val proto, v;
+      if (f.file) {
+        if (!valActual(bound[k], sc, nullptr, v) || v.kind != Val::File)
+          return false;
+        addLocal(fs, f.name, v);
+        continue;
+      }
+      if (!protoOf(f.si, *fb.decl, proto)) return false;
+      if (f.dir == vpiInput) {
+        if (bound[k]) {
+          if (!valActual(bound[k], sc, &proto, v)) return false;
+        } else if (f.def && f.def->expression().size() == 1) {
+          if (!valExpr(f.def->expression(0), *fb.decl, &proto, v)) return false;
+        } else {
+          return false;
+        }
+        if (!valAssign(proto, v) || !valComplete(proto)) return false;
+        addLocal(fs, f.name, proto);
+        continue;
+      }
+      // out, inout: the variable the actual names.  An inout formal, and
+      // one of a composite type, starts from its value.
+      Val* actual = foldLvalue(bound[k], sc);
+      if (actual == nullptr) return false;
+      if ((f.dir == vpiInout || proto.kind == Val::Array ||
+           proto.kind == Val::Record) &&
+          !valAssign(proto, *actual))
+        return false;
+      if (!valComplete(proto)) return false;
+      addVar(fs, f.name, proto);
+      vars.insert(f.name);
+      back.push_back(k);
+    }
+    std::optional<FrameBind> frame;
+    if (fb.own) frame.emplace(*this, fb.own, &fs);
+    m_evalDepth++;
+    bool ok = true;
+    for (VP::Process_declarative_itemContext* it :
+         fb.body->process_declarative_item())
+      if (!(ok = foldDeclItem(it, fs, vars))) break;
+    Val retProto, result;
+    const EvalFlow flow = ok ? evalStmts(fb.body->sequential_statement(), fs,
+                                         fs, vars, retProto, result)
+                             : EvalFlow::Fail;
+    m_evalDepth--;
+    if (flow != EvalFlow::Next && flow != EvalFlow::Return) return false;
+    for (size_t k : back) {
+      Val* actual = foldLvalue(bound[k], sc);
+      const std::vector<Sym>* own = fs.own(formals[k].name);
+      if (actual == nullptr || own == nullptr || !own->front().val ||
+          !valAssign(*actual, *own->front().val))
+        return false;
+    }
+    return true;
+  }
+
+  // A procedure call statement `n`, interpreted.
+  bool foldProcCall(VP::NameContext* n, VScope& sc) {
+    std::vector<VP::NameContext*> chain;
+    nameChain(n, chain);
+    if (chain[0]->name_literal() == nullptr ||
+        chain[0]->name_literal()->identifier() == nullptr)
+      return false;
+    std::string id;
+    const std::vector<Sym>* syms = nullptr;
+    size_t i = resolveBase(chain, sc, id, syms);
+    const Sym* sy = (syms && !syms->empty()) ? &syms->front() : nullptr;
+    if (sy && sy->kind == Sym::Object) {
+      // o.m[(args)]: a method of a protected object, or of the one an
+      // access value designates.
+      if (!sy->val) return false;
+      const Val* obj = sy->val.get();
+      while (i < chain.size() && obj->kind == Val::Access) {
+        obj = foldDeref(*obj);
+        if (obj == nullptr) return false;
+        if (chain[i]->suffix() && chain[i]->suffix()->KW_ALL()) i++;
+      }
+      if (obj->kind != Val::Prot || i >= chain.size() ||
+          chain[i]->suffix() == nullptr ||
+          chain[i]->suffix()->name_literal() == nullptr || obj->i < 0 ||
+          obj->i >= static_cast<int64_t>(m_fold->prots.size()))
+        return false;
+      const std::string method = idOf(chain[i]->suffix());
+      VP::Association_listContext* al =
+          i + 1 < chain.size() ? chain[i + 1]->association_list() : nullptr;
+      if (i + (al ? 2 : 1) != chain.size()) return false;
+      FoldProt& o = m_fold->prots[static_cast<size_t>(obj->i)];
+      m_fold->used = true;
+      FrameBind bind(*this, &o.pt->scope, &o.frame);
+      return foldCallProcedure(
+          method, o.pt->scope.own(method), false,
+          al ? al->association_element()
+             : std::vector<VP::Association_elementContext*>(),
+          sc);
+    }
+    VP::Association_listContext* al =
+        i < chain.size() ? chain[i]->association_list() : nullptr;
+    if (i + (al ? 1 : 0) != chain.size()) return false;
+    const std::vector<VP::Association_elementContext*> args =
+        al ? al->association_element()
+           : std::vector<VP::Association_elementContext*>();
+    bool handled = false;
+    if (i == 1 && foldNativeProc(id, args, sc, handled)) return true;
+    if (handled) return false;
+    return foldCallProcedure(id, syms, i == 1, args, sc);
+  }
+
+  // o.m, o.m(args) of the protected object `*cur`: the value the method
+  // returns.
+  bool foldMethodFunc(const std::vector<VP::NameContext*>& chain, size_t& i,
+                      VScope& sc, const Val*& cur, Val& hold) {
+    VP::NameContext* part = chain[i];
+    if (part->suffix()->name_literal() == nullptr || cur->i < 0 ||
+        cur->i >= static_cast<int64_t>(m_fold->prots.size()))
+      return false;
+    const std::string method = idOf(part->suffix());
+    FoldProt& o = m_fold->prots[static_cast<size_t>(cur->i)];
+    const std::vector<Sym>* syms = o.pt->scope.own(method);
+    if (syms == nullptr) return false;
+    VP::Association_listContext* al =
+        i + 1 < chain.size() ? chain[i + 1]->association_list() : nullptr;
+    if (al && withoutParameters(syms, method, o.pt->scope, al)) al = nullptr;
+    const std::vector<VP::Association_elementContext*> args =
+        al ? al->association_element()
+           : std::vector<VP::Association_elementContext*>();
+    Val out;
+    {
+      FrameBind bind(*this, &o.pt->scope, &o.frame);
+      if (!valCall(method, syms, false, args, nullptr, sc, out)) return false;
+    }
+    if (al) i++;
+    m_fold->used = true;
+    hold = std::move(out);
+    cur = &hold;
+    return true;
+  }
+
+  // s <= v;  of a whole signal, without delay: `v` the value the process
+  // leaves on s, unless it assigns it again.
+  bool foldSignalAssign(VP::Signal_assignment_statementContext* sa,
+                        VScope& sc) {
+    VP::Simple_signal_assignmentContext* ss = sa->simple_signal_assignment();
+    VP::Simple_waveform_assignmentContext* w =
+        ss ? ss->simple_waveform_assignment() : nullptr;
+    if (w == nullptr || w->delay_mechanism() || w->target()->name() == nullptr)
+      return false;
+    VP::NameContext* tn = w->target()->name();
+    if (tn->name() || tn->name_literal() == nullptr ||
+        tn->name_literal()->identifier() == nullptr)
+      return false;
+    const Sym* sy = sc.find(idOf(tn->name_literal()->identifier()));
+    if (sy == nullptr || !isSignalSym(*sy) || sy->obj == nullptr ||
+        !sy->alias.empty() || sy->aliasOf)
+      return false;
+    VP::WaveformContext* wf = w->waveform();
+    if (wf->KW_UNAFFECTED()) return true;
+    if (wf->waveform_element().size() != 1) return false;
+    VP::Waveform_elementContext* el = wf->waveform_element(0);
+    Val proto, v;
+    if (el->KW_AFTER() || el->KW_NULL() || el->expression().size() != 1 ||
+        !protoOfType(nullptr, sy->ts, proto) ||
+        !valExpr(el->expression(0), sc, &proto, v) || !valAssign(proto, v) ||
+        !valComplete(proto))
+      return false;
+    auto [it, fresh] = m_fold->drivers.try_emplace(sy->obj);
+    if (fresh) m_fold->order.push_back(sy->obj);
+    it->second = {std::move(proto), w->target()};
+    return true;
+  }
+
+  // Whether a value has an expression of its own (valToExpr).
+  static bool valHasExpr(const Val& v) {
+    if (v.kind == Val::Int) return v.boolean || v.et == nullptr;
+    if ((v.kind != Val::Array && v.kind != Val::Record) || v.elems.empty())
+      return false;
+    if (v.kind == Val::Array &&
+        std::all_of(v.elems.begin(), v.elems.end(),
+                    [](const Val& e) { return e.kind == Val::Char; }))
+      return true;
+    return std::all_of(v.elems.begin(), v.elems.end(), valHasExpr);
+  }
+
+  // Whether a word of `t` is one of `names`.
+  static bool mentionsAny(antlr4::tree::ParseTree* t,
+                          const std::set<std::string>& names) {
+    if (t->children.empty()) return names.count(lower(t->getText())) != 0;
+    return std::any_of(
+        t->children.begin(), t->children.end(),
+        [&](antlr4::tree::ParseTree* c) { return mentionsAny(c, names); });
+  }
+
+  // The words of `t` that are identifiers.
+  static void wordsOf(antlr4::tree::ParseTree* t, std::set<std::string>& out) {
+    if (t->children.empty()) {
+      const std::string w = lower(t->getText());
+      if (!w.empty() && std::isalpha(static_cast<unsigned char>(w[0])))
+        out.insert(w);
+      return;
+    }
+    for (antlr4::tree::ParseTree* c : t->children) wordsOf(c, out);
+  }
+
+  // Whether the process `p` may use what the synthesis subset drops: it
+  // names a protected object, a file, an access type or value, or the
+  // subprograms of files and access values.
+  bool foldCandidate(VP::Process_statementContext* p, VScope& ps) {
+    std::set<std::string> words;
+    wordsOf(p, words);
+    return std::any_of(words.begin(), words.end(), [&](const std::string& w) {
+      if (w == "new" || w == "file_open" || w == "file_close" ||
+          w == "endfile" || w == "deallocate")
+        return true;
+      const Sym* sy = ps.find(w);
+      if (sy && (sy->kind == Sym::Object || sy->kind == Sym::Type) &&
+          (protectedOfObject(sy->ts) ||
+           any_cast<const file_typespec*>(sy->ts) ||
+           any_cast<const access_typespec*>(sy->ts)))
+        return true;
+      // A function that returns an access value.
+      if (const function* f = sy && sy->kind == Sym::Subprogram
+                                  ? any_cast<const function*>(sy->obj)
+                                  : nullptr;
+          f && f->Return() &&
+          any_cast<const access_typespec*>(typeOf(f->Return()->Typespec())))
+        return true;
+      return false;
+    });
+  }
+
+  // Whether `t` reads a signal: names one other than as the whole target
+  // of an assignment.
+  static bool readsSignal(antlr4::tree::ParseTree* t, VScope& ps) {
+    if (t->children.empty()) {
+      const std::string w = lower(t->getText());
+      if (w.empty() || !std::isalpha(static_cast<unsigned char>(w[0])))
+        return false;
+      const Sym* sy = ps.find(w);
+      if (sy == nullptr || !isSignalSym(*sy)) return false;
+      for (antlr4::tree::ParseTree* p = t->parent; p; p = p->parent)
+        if (auto* tc = dynamic_cast<VP::TargetContext*>(p))
+          return lower(tc->getText()) != w;
+      return true;
+    }
+    return std::any_of(
+        t->children.begin(), t->children.end(),
+        [&](antlr4::tree::ParseTree* c) { return readsSignal(c, ps); });
+  }
+
+  // The architecture whose declarative part is the region of the process
+  // `p`; null when that region is a block's or a generate's.
+  static VP::Architecture_bodyContext* archOf(antlr4::tree::ParseTree* p) {
+    for (antlr4::tree::ParseTree* t = p->parent; t; t = t->parent) {
+      if (auto* a = dynamic_cast<VP::Architecture_bodyContext*>(t)) return a;
+      if (dynamic_cast<VP::Block_statementContext*>(t) ||
+          dynamic_cast<VP::Generate_statementContext*>(t))
+        return nullptr;
+    }
+    return nullptr;
+  }
+
+  static bool declaresName(VP::Identifier_listContext* ids,
+                           const std::string& name) {
+    const std::vector<VP::IdentifierContext*> all = ids->identifier();
+    return std::any_of(all.begin(), all.end(), [&](VP::IdentifierContext* id) {
+      return idOf(id) == name;
+    });
+  }
+
+  // The declaration of the shared variable or file `name` of `arch`.
+  static VP::Process_or_package_declarative_itemContext* sharedDecl(
+      VP::Architecture_bodyContext* arch, const std::string& name) {
+    for (VP::Block_declarative_itemContext* d : arch->block_declarative_item())
+      if (VP::Process_or_package_declarative_itemContext* q =
+              processOrPackageItem(d)) {
+        if (VP::Variable_declarationContext* vd = q->variable_declaration();
+            vd && vd->KW_SHARED() && declaresName(vd->identifier_list(), name))
+          return q;
+        if (VP::File_declarationContext* fd = q->file_declaration();
+            fd && declaresName(fd->identifier_list(), name))
+          return q;
+      }
+    return nullptr;
+  }
+
+  // Whether the shared variable or file `name` of `arch` is the process
+  // `p`'s alone, from the elaboration on: no declaration of the
+  // architecture and no other statement of it names it, or a subprogram of
+  // the architecture that does.
+  static bool foldExclusive(VP::Architecture_bodyContext* arch,
+                            VP::Process_statementContext* p,
+                            const std::string& name) {
+    std::set<std::string> names{name};
+    std::vector<std::pair<std::string, VP::Subprogram_bodyContext*>> subs;
+    for (VP::Block_declarative_itemContext* d :
+         arch->block_declarative_item()) {
+      VP::Entity_declarative_itemContext* e = d->entity_declarative_item();
+      VP::Process_declarative_itemContext* pd =
+          e ? e->process_declarative_item() : nullptr;
+      if (pd == nullptr || pd->subprogram_body() == nullptr) continue;
+      VP::Subprogram_specificationContext* spec =
+          pd->subprogram_body()->subprogram_specification();
+      subs.emplace_back(
+          designatorKey(spec->function_specification()
+                            ? spec->function_specification()->designator()
+                            : spec->procedure_specification()->designator()),
+          pd->subprogram_body());
+    }
+    for (bool grew = true; grew;) {
+      grew = false;
+      for (const auto& [sub, body] : subs)
+        if (names.count(sub) == 0 && mentionsAny(body, names)) {
+          names.insert(sub);
+          grew = true;
+        }
+    }
+    VP::Process_or_package_declarative_itemContext* own =
+        sharedDecl(arch, name);
+    for (VP::Block_declarative_itemContext* d :
+         arch->block_declarative_item()) {
+      VP::Entity_declarative_itemContext* e = d->entity_declarative_item();
+      VP::Process_declarative_itemContext* pd =
+          e ? e->process_declarative_item() : nullptr;
+      if ((pd && pd->subprogram_body()) ||
+          (own && processOrPackageItem(d) == own))
+        continue;
+      if (mentionsAny(d, names)) return false;
+    }
+    const std::vector<VP::Concurrent_statementContext*> css =
+        arch->concurrent_statement();
+    return std::none_of(css.begin(), css.end(),
+                        [&](VP::Concurrent_statementContext* cs) {
+                          return !within(p, cs) && mentionsAny(cs, names);
+                        });
+  }
+
+  // The value at the start of the simulation of the shared variable or
+  // file `name` of `arch`, in the frame `af` of the architecture.
+  bool foldSharedObject(VP::Architecture_bodyContext* arch,
+                        const std::string& name, VScope& af, Val& v,
+                        bool& variable) {
+    VP::Process_or_package_declarative_itemContext* q = sharedDecl(arch, name);
+    if (q == nullptr) return false;
+    if (VP::File_declarationContext* fd = q->file_declaration()) {
+      variable = false;
+      return foldFileObject(fd, af, v);
+    }
+    VP::Variable_declarationContext* vd = q->variable_declaration();
+    variable = true;
+    VP::Conditional_expressionContext* init = vd->conditional_expression();
+    if (Protected* pt = protectedOfMark(vd->subtype_indication(), af)) {
+      variable = false;
+      return init == nullptr && foldNewProt(pt, v);
+    }
+    Val x;
+    return protoOf(vd->subtype_indication(), af, v) &&
+           !(init &&
+             (init->expression().size() != 1 ||
+              !valExpr(init->expression(0), af, &v, x) || !valAssign(v, x))) &&
+           valComplete(v);
+  }
+
+  // The frames `af` of the region `sc` and `pf` of the process `p` (built
+  // in `ps`) given the shared objects of the architecture that only `p`
+  // touches -- those it and the subprograms of the architecture name --
+  // with their values at time 0, which the process starts from.
+  void foldSharedObjects(VP::Process_statementContext* p, VScope& sc,
+                         VScope& ps, VScope& af, VScope& pf) {
+    VP::Architecture_bodyContext* arch = archOf(p);
+    if (arch == nullptr) return;
+    std::set<std::string> words;
+    wordsOf(p, words);
+    for (VP::Block_declarative_itemContext* d :
+         arch->block_declarative_item()) {
+      VP::Entity_declarative_itemContext* e = d->entity_declarative_item();
+      VP::Process_declarative_itemContext* pd =
+          e ? e->process_declarative_item() : nullptr;
+      if (pd && pd->subprogram_body()) wordsOf(pd->subprogram_body(), words);
+    }
+    for (const std::string& w : words) {
+      const std::vector<Sym>* own = sc.own(w);
+      if (own == nullptr || own->front().kind != Sym::Object ||
+          any_cast<const variables*>(own->front().obj) == nullptr ||
+          sharedDecl(arch, w) == nullptr || !foldExclusive(arch, p, w))
+        continue;
+      Val v;
+      bool variable = false;
+      if (!foldSharedObject(arch, w, af, v, variable)) continue;
+      addLocal(af, w, v);
+      af.syms[w].back().evalVar = variable;
+      if (ps.own(w) == nullptr) {
+        addLocal(pf, w, v);
+        pf.syms[w].back() = af.syms[w].back();  // the same object
+      }
+    }
+  }
+
+  // The bounds of the ranges the declarations of a process constrain with
+  // a call of an impure function, computed once each, in the order of the
+  // elaboration (LRM 14.4.2.1), from the shared objects only that process
+  // touches: `variable x : integer range 1 to get_right;`, get_right
+  // calling a method of a shared protected object (#4792).
+  std::map<const VP::Simple_expressionContext*, int64_t> m_elabBounds;
+  bool m_recordBounds = false;
+
+  bool callsImpure(antlr4::tree::ParseTree* t, VScope& sc) {
+    std::set<std::string> words;
+    wordsOf(t, words);
+    for (const std::string& w : words)
+      if (const std::vector<Sym>* set = sc.findAll(w))
+        for (const Sym& sy : *set)
+          if (sy.kind == Sym::Subprogram && sy.isFunction) {
+            const function* f = any_cast<const function*>(sy.obj);
+            if (f && !f->VhpiIsPureP()) return true;
+          }
+    return false;
+  }
+
+  void foldDeclBounds(VP::Process_statementContext* p, VScope& ps, VScope& sc) {
+    if (!m_synth || m_fold != nullptr || p->process_declarative_item().empty())
+      return;
+    bool any = false;
+    for (VP::Process_declarative_itemContext* it :
+         p->process_declarative_item())
+      if (VP::Process_or_package_declarative_itemContext* pi =
+              it->process_or_package_declarative_item())
+        if (VP::Variable_declarationContext* vd = pi->variable_declaration())
+          any = any || callsImpure(vd->subtype_indication(), sc);
+    if (!any) return;
+    FoldState st;
+    m_valEpoch++;
+    m_fold = &st;
+    {
+      ValEnter enter(*this);
+      m_evalDepth++;
+      VScope af, pf;
+      af.parent = &sc;
+      af.fullName = sc.fullName;
+      pf.parent = &ps;
+      pf.fullName = ps.fullName;
+      FrameBind bindArch(*this, &sc, &af);
+      FrameBind bindProc(*this, &ps, &pf);
+      foldSharedObjects(p, sc, ps, af, pf);
+      std::set<std::string> vars;
+      m_recordBounds = true;
+      for (VP::Process_declarative_itemContext* it :
+           p->process_declarative_item())
+        if (!foldDeclItem(it, pf, vars)) break;
+      m_recordBounds = false;
+      m_evalDepth--;
+    }
+    m_fold = nullptr;
+    m_valEpoch++;
+  }
+
+  // The process `p`, built in `ps` inside the region `sc`, interpreted as
+  // it runs once: `stmts` the assignments of the values it leaves on the
+  // signals it drives.  False when it is not such a process, does not use
+  // what the synthesis subset drops, or cannot be interpreted in whole.
+  bool foldProcess(VP::Process_statementContext* p, VScope& ps, VScope& sc,
+                   std::vector<any*>& stmts) {
+    if (!m_synth || m_fold != nullptr || !p->KW_POSTPONED().empty())
+      return false;
+    std::vector<VP::Sequential_statementContext*> body =
+        p->sequential_statement();
+    VP::Process_sensitivity_listContext* sl = p->process_sensitivity_list();
+    VP::Wait_statementContext* last = nullptr;
+    if (sl == nullptr) {
+      last = body.empty() ? nullptr : body.back()->wait_statement();
+      if (last == nullptr || last->sensitivity_clause() ||
+          last->condition_clause() || last->timeout_clause())
+        return false;
+      body.pop_back();
+    } else if (sl->KW_ALL() == nullptr || readsSignal(p, ps)) {
+      return false;
+    }
+    if (!foldCandidate(p, ps)) return false;
+    FoldState st;
+    {
+      m_valEpoch++;  // what is computed here is not cached for later
+      m_fold = &st;
+      ValEnter enter(*this);
+      m_evalDepth++;
+      VScope af, pf;
+      af.parent = &sc;
+      af.fullName = sc.fullName;
+      pf.parent = &ps;
+      pf.fullName = ps.fullName;
+      bool ok = true;
+      {
+        FrameBind bindArch(*this, &sc, &af);
+        FrameBind bindProc(*this, &ps, &pf);
+        foldSharedObjects(p, sc, ps, af, pf);
+        std::set<std::string> vars;
+        for (VP::Process_declarative_itemContext* it :
+             p->process_declarative_item())
+          if (!(ok = foldDeclItem(it, pf, vars))) break;
+        Val retProto, result;
+        ok =
+            ok &&
+            evalStmts(body, pf, pf, vars, retProto, result) == EvalFlow::Next &&
+            st.used;
+      }
+      m_evalDepth--;
+      m_fold = nullptr;
+      m_valEpoch++;
+      if (!ok) return false;
+    }
+    for (const any* obj : st.order)
+      if (!valHasExpr(st.drivers[obj].first)) return false;
+    for (const any* obj : st.order) {
+      auto& [v, t] = st.drivers[obj];
+      stmts.push_back(assign(buildTarget(t, ps), valToExpr(v, t), false, t));
+    }
+    // The wait that ends a process without a sensitivity list.
+    if (last) stmts.push_back(loc(s.MakeWait_stmt(), last));
+    return true;
   }
 
   // ------------------------------------------------------------ building
@@ -11765,8 +13070,39 @@ class VhdlUhdmBuilder::Impl {
       if (expr* x = rangeRecordField(chain[chain.size() - 2], sc, field, n))
         return x;
     }
+    if (m_synth)
+      if (expr* x = foldedRealCall(chain, n, sc)) return x;
     const std::vector<VScope*> scopes(chain.size(), &sc);
     return buildChain(chain, scopes, n);
+  }
+
+  // -synth: a call of pure functions only, whose value is static and is
+  // computed through reals, which the synthesis subset drops (a function
+  // of a real result, a real object): the constant it returns, an integer,
+  // a boolean or a string (#4792).
+  expr* foldedRealCall(const std::vector<VP::NameContext*>& chain,
+                       VP::NameContext* n, VScope& sc) {
+    if (chain[0]->name_literal() == nullptr ||
+        chain[0]->name_literal()->identifier() == nullptr)
+      return nullptr;
+    std::string id;
+    const std::vector<Sym>* syms = nullptr;
+    const size_t i = resolveBase(chain, sc, id, syms);
+    if (syms == nullptr || syms->empty() ||
+        !(i == chain.size() ||
+          (i + 1 == chain.size() && chain[i]->association_list())))
+      return nullptr;
+    for (const Sym& sy : *syms) {
+      const function* f = sy.kind == Sym::Subprogram
+                              ? any_cast<const function*>(sy.obj)
+                              : nullptr;
+      if (f == nullptr || !f->VhpiIsPureP()) return nullptr;
+    }
+    const int64_t reals = s_realsMade;
+    Val v;
+    if (!valName(n, sc, nullptr, v) || s_realsMade == reals || !valHasExpr(v))
+      return nullptr;
+    return valToExpr(v, n);
   }
 
   // A field of the range record `n` (X'range'value) whose range is not
@@ -14551,8 +15887,11 @@ class VhdlUhdmBuilder::Impl {
     }
     if (m_unitTaskFuncs) m_unitTaskFuncs->push_back(tf);
 
+    // -synth: a body's region outlives it, for the interpretation of a
+    // process that calls the subprogram (foldProcess).
     VScope ownFs;
-    VScope& fs = inst ? m_instanceScopes.emplace_back() : ownFs;
+    VScope& fs =
+        (inst || (m_synth && body)) ? m_instanceScopes.emplace_back() : ownFs;
     fs.parent = &sc;
     fs.fullName = into.fullName + "." + name;
     // Formals, whose types are read in the scope of the formals declared
@@ -14661,6 +16000,10 @@ class VhdlUhdmBuilder::Impl {
       m_funcBodies[tf] = {body, formals, &sc, m_file, m_fileId};
       m_valEpoch++;
     }
+    // -synth: a procedure too, which a process that runs once may call.
+    if (body && inst == nullptr && !isFunction && m_synth)
+      m_funcBodies[tf] = {body, formals, &sc, m_file, m_fileId};
+    if (body && inst == nullptr && m_synth) m_funcBodies[tf].own = &fs;
     if (body)
       buildSubprogramBody(tf, body, fs);
     else if (inst)
@@ -17864,10 +19207,22 @@ class VhdlUhdmBuilder::Impl {
     begin* b = loc(s.MakeBegin(), p);
     b->VpiFullName(sc.fullName);
     pushMirrorFrame();
+    foldDeclBounds(p, ps, sc);
     for (VP::Process_declarative_itemContext* it :
          p->process_declarative_item())
       buildProcessDeclItem(it, ps, b);
-    b->Stmts(buildStmtList(p->sequential_statement(), ps, b));
+    // -synth: a process that runs once, through what the synthesis subset
+    // drops, is the values it leaves (#4792).
+    if (std::vector<any*> folded; foldProcess(p, ps, sc, folded)) {
+      VectorOfany* st = s.MakeAnyVec();
+      for (any* x : folded) {
+        x->VpiParent(b);
+        st->push_back(x);
+      }
+      b->Stmts(st);
+    } else {
+      b->Stmts(buildStmtList(p->sequential_statement(), ps, b));
+    }
     popMirrorFrame();
     VP::Process_sensitivity_listContext* sl = p->process_sensitivity_list();
     if (sl == nullptr) {
