@@ -331,10 +331,15 @@ struct Sym {
   bool hasSignature = false;
   std::vector<std::string> formalNames;
   std::vector<std::string> formalTypes;
+  // Whether each formal has a default (LRM 4.2.2.1): a call may omit it.
+  std::vector<bool> formalDefaults;
   std::string returnType;
   VP::Component_declarationContext* comp = nullptr;
   // An object alias: the name of the object it renames, used in its place.
   std::string alias;
+  // A generic subprogram whose actual is the predefined operator `alias`
+  // (`f => "+"`): a call of it is that operation (#4781).
+  bool predefinedOp = false;
   // An alias of a method of an object of a protected type, declared in
   // another protected type (`private variable c1 : counter_t; alias inc1
   // is c1.increment [];`, LCS-2016-014a): the object and the method's own
@@ -504,6 +509,9 @@ struct UserAttr {
   UHDM::scope* target = nullptr;
   std::string file;
   PathId fileId;
+  // The type mark of the attribute, when its declaration is not visible
+  // from `scope` (one of another design unit, work.e'a).
+  VhdlParser::Type_markContext* mark = nullptr;
   bool built = false;
   std::vector<Sym> syms;  // the constant, once built
 };
@@ -1099,6 +1107,7 @@ class VhdlUhdmBuilder::Impl {
                 io->Typespec() && io->Typespec()->Actual_typespec()
                     ? lower(io->Typespec()->Actual_typespec()->VpiName())
                     : "");
+            sy.formalDefaults.push_back(io->Expr() != nullptr);
           }
         if (const function* f = any_cast<const function*>(tf))
           if (f->Return() && f->Return()->Typespec() &&
@@ -4528,11 +4537,23 @@ class VhdlUhdmBuilder::Impl {
       if (t.empty()) return nullptr;
       if (t.front() != '#') typed = true;
     }
-    if (!typed) return nullptr;
     const std::string wanted = wantedResultOf(c);
+    // Only literals, `+10`, `not '1'`: the predefined operator, unless an
+    // overload the design declares returns the type the context requires
+    // (`"+" (c : integer) return newt` where a newt is required; `"not"
+    // (b : bit) return bit`, which hides the predefined one, #4773).
+    const bool literalsOnly = !typed;
+    const bool literalsWanted =
+        literalsOnly && !wanted.empty() && wanted.front() != '#';
     std::vector<const any*> operands{a};
     if (b) operands.push_back(b);
     const Sym* fitting = nullptr;
+    // Literals only and no type required: the one overload of the design
+    // that fits them, when it is of one type, operands and result -- a
+    // homograph of the predefined operator, which it hides (LRM 12.3) --
+    // and no other overload fits them (std_logic_1164's "not" on '1').
+    const Sym* homograph = nullptr;
+    int fitCount = 0;
     auto consider = [&](const std::vector<Sym>& set) {
       for (const Sym& sy : set) {
         if (sy.kind != Sym::Subprogram || !sy.isFunction || !sy.alias.empty() ||
@@ -4540,14 +4561,28 @@ class VhdlUhdmBuilder::Impl {
           continue;
         const function* f = any_cast<const function*>(sy.obj);
         if (f == nullptr) continue;
-        if ((f->VpiFullName().rfind("ieee@", 0) == 0 ||
-             f->VpiFullName().rfind("std@", 0) == 0) &&
-            !recordFormal(f) && !noPredefined(symbol, types))
-          continue;
         bool fits = true;
         for (size_t k = 0; fits && k < types.size(); k++)
           fits = operandFits(family(sy.formalTypes[k]), types[k]);
+        if ((f->VpiFullName().rfind("ieee@", 0) == 0 ||
+             f->VpiFullName().rfind("std@", 0) == 0) &&
+            !recordFormal(f) && !noPredefined(symbol, types)) {
+          if (fits) fitCount++;
+          continue;
+        }
         if (!fits) continue;
+        if (literalsOnly) {
+          if (literalsWanted) {
+            if (family(sy.returnType) == wanted) return &sy;
+            continue;
+          }
+          fitCount++;
+          bool oneType = !sy.returnType.empty();
+          for (const std::string& t : sy.formalTypes)
+            oneType = oneType && family(t) == family(sy.returnType);
+          if (oneType && homograph == nullptr) homograph = &sy;
+          continue;
+        }
         if ((wanted.empty() || family(sy.returnType) == wanted) &&
             sameElementKinds(sy, operands, wantedLikeOf(c)))
           return &sy;
@@ -4572,6 +4607,7 @@ class VhdlUhdmBuilder::Impl {
     // of `"=" (L, R : bit) return bit` compares with the predefined "=",
     // which returns boolean; bound to the overload, the function called
     // itself without end (#4717).
+    if (literalsOnly) return fitCount == 1 ? homograph : nullptr;
     if (fitting && !wanted.empty() && predefinedResult(symbol, types) == wanted)
       return nullptr;
     return fitting;
@@ -5234,6 +5270,10 @@ class VhdlUhdmBuilder::Impl {
         ua = findUserAttr(p->scope, id, signature, attr);
       }
     }
+    // work.e'a, e another entity than the one being elaborated: the
+    // specification its declarative part makes (#4788).
+    if (ua == nullptr && syms == nullptr && signature.empty())
+      ua = entityUserAttr(id, attr, sc);
     if (ua == nullptr) {
       // An attribute the design declares, of an entity no specification
       // that is kept gives it to (one of a configuration, a group, a file).
@@ -5251,6 +5291,81 @@ class VhdlUhdmBuilder::Impl {
     id = ua->name;
     syms = &ua->syms;
     return i + 1;
+  }
+
+  // The attribute `attr` that the declarative part of the entity `name`
+  // specifies of the entity itself, read from another design unit: its
+  // constant is built where it is read, as the entity's own region is not
+  // being elaborated.
+  std::map<std::pair<const EntityInfo*, std::string>, UserAttr*> m_entityAttrs;
+  UserAttr* entityUserAttr(const std::string& name, const std::string& attr,
+                           VScope& sc) {
+    const EntityInfo* e = findEntity(name);
+    scope* target = any_cast<scope*>(m_unitObj);
+    if (e == nullptr || e->ctx == nullptr || target == nullptr) return nullptr;
+    auto [it, fresh] = m_entityAttrs.emplace(std::make_pair(e, attr), nullptr);
+    if (!fresh) return it->second;
+    VP::Type_markContext* mark = nullptr;
+    VP::Attribute_specificationContext* spec = nullptr;
+    // The value is read where the entity's static constants are visible
+    // (`attribute DELAY of e : entity is MIN_DELAY`).
+    VScope& esc = m_instanceScopes.emplace_back();
+    esc.parent = &sc;
+    esc.fullName = sc.fullName;
+    for (VP::Entity_declarative_itemContext* item :
+         e->ctx->entity_declarative_item()) {
+      VP::Process_or_package_declarative_itemContext* d =
+          item->process_declarative_item()
+              ? item->process_declarative_item()
+                    ->process_or_package_declarative_item()
+              : nullptr;
+      if (d == nullptr) continue;
+      if (VP::Constant_declarationContext* cd = d->constant_declaration();
+          cd && cd->conditional_expression() &&
+          cd->conditional_expression()->expression().size() == 1)
+        for (VP::IdentifierContext* id : cd->identifier_list()->identifier()) {
+          Sym sy;
+          sy.kind = Sym::Object;
+          if (!evalExpr(cd->conditional_expression()->expression(0), esc,
+                        sy.value))
+            continue;
+          sy.hasValue = true;
+          esc.add(idOf(id), sy);
+        }
+      if (VP::Attribute_declarationContext* ad = d->attribute_declaration();
+          ad && idOf(ad->identifier()) == attr)
+        mark = ad->type_mark();
+      VP::Attribute_specificationContext* as = d->attribute_specification();
+      if (as == nullptr || idOf(as->attribute_designator()) != attr ||
+          as->expression() == nullptr)
+        continue;
+      VP::Entity_specificationContext* es = as->entity_specification();
+      if (es == nullptr || es->entity_class() == nullptr ||
+          es->entity_class()->KW_ENTITY() == nullptr)
+        continue;
+      VP::Entity_name_listContext* nl = es->entity_name_list();
+      bool named = nl->KW_OTHERS() || nl->KW_ALL();
+      for (VP::Entity_designatorContext* ed : nl->entity_designator())
+        named = named || (idOf(ed->entity_tag()) == name && !ed->signature());
+      if (named) spec = as;
+    }
+    // Only a value known here: one of the entity's generics is not.
+    int64_t v = 0;
+    std::string str;
+    if (spec == nullptr || (!evalExpr(spec->expression(), esc, v) &&
+                            !evalString(spec->expression(), esc, str)))
+      return nullptr;
+    UserAttr& ua = m_userAttrs.emplace_back();
+    ua.name = name + "'" + attr;
+    ua.attr = attr;
+    ua.spec = spec;
+    ua.scope = &esc;
+    ua.target = target;
+    ua.file = e->file;
+    ua.fileId = e->fileId;
+    ua.mark = mark;
+    it->second = &ua;
+    return &ua;
   }
 
   // attribute a of x, y : signal is v;  Each entity named has the attribute
@@ -5332,7 +5447,11 @@ class VhdlUhdmBuilder::Impl {
     VScope& sc = *ua.scope;
     typespec* ts = nullptr;
     VScope* region = nullptr;
-    if (const VScope::AttrDecl* ad = findAttrDecl(sc, ua.attr, region)) {
+    if (ua.mark) {
+      m_file = ua.file;
+      m_fileId = ua.fileId;
+      ts = resolveType(ua.mark->name(), sc);
+    } else if (const VScope::AttrDecl* ad = findAttrDecl(sc, ua.attr, region)) {
       m_file = ad->file;
       m_fileId = ad->fileId;
       ts = resolveType(ad->mark->name(), *region);
@@ -9371,7 +9490,12 @@ class VhdlUhdmBuilder::Impl {
   expr* withWanted(X* x, const std::string& family, F&& build) {
     if (x == nullptr || family.empty() || family.front() == '#') return build();
     const WantedResult saved = m_wanted;
-    m_wanted = {x->getStart(), x->getStop(), family};
+    // The same expression, seen through another rule of the grammar, is
+    // still that of the target `like` (an aggregate, #4789).
+    const bool same = saved.start == x->getStart() &&
+                      saved.stop == x->getStop() && saved.family == family;
+    m_wanted = {x->getStart(), x->getStop(), family,
+                same ? saved.like : nullptr};
     expr* r = build();
     m_wanted = saved;
     return r;
@@ -9413,6 +9537,18 @@ class VhdlUhdmBuilder::Impl {
                            [&] { return buildExpr(e->expression(0), sc); });
       expr* b = withWanted(e->expression(1), w,
                            [&] { return buildExpr(e->expression(1), sc); });
+      // `(+10) = four`: the operands of a relation are of one type, which
+      // an operation of literals takes from the other operand -- the
+      // overload of "+" that returns it (#4773).
+      if (e->relational_operator()) {
+        const std::string fa = exprFamily(a), fb = exprFamily(b);
+        if (literalOperation(a) && !fb.empty() && fb.front() != '#')
+          a = withWanted(e->expression(0), fb,
+                         [&] { return buildExpr(e->expression(0), sc); });
+        else if (literalOperation(b) && !fa.empty() && fa.front() != '#')
+          b = withWanted(e->expression(1), fa,
+                         [&] { return buildExpr(e->expression(1), sc); });
+      }
       int type = 0;
       std::string symbol;
       if (e->relational_operator()) {
@@ -9428,6 +9564,29 @@ class VhdlUhdmBuilder::Impl {
       return applyOperator(symbol, type, a, b, e, sc);
     }
     return buildSimple(e->simple_expression(), sc);
+  }
+
+  // An operation of literals only, `+10`, `not ('1')`, `2 * 3`.
+  static bool literalOperation(const expr* x) {
+    const operation* op = any_cast<const operation*>(x);
+    if (op == nullptr || op->Operands() == nullptr) return false;
+    switch (op->VpiOpType()) {
+      case vpiPlusOp:
+      case vpiMinusOp:
+      case vpiBitNegOp:
+      case vpiNotOp:
+      case vpiAbsOp:
+      case vpiAddOp:
+      case vpiSubOp:
+      case vpiMultOp:
+      case vpiDivOp:
+        break;
+      default:
+        return false;
+    }
+    for (const any* o : *op->Operands())
+      if (any_cast<const constant*>(o) == nullptr) return false;
+    return true;
   }
 
   // `a & b`.
@@ -9812,6 +9971,112 @@ class VhdlUhdmBuilder::Impl {
     return hi - lo < kMaxRangeChoice;
   }
 
+  // The type of the target `like`: a reference's, else that of what it
+  // denotes.
+  static const typespec* likeType(const any* like) {
+    const typespec* lt = objectType(like);
+    if (const ref_obj* lr = any_cast<const ref_obj*>(like);
+        lt == nullptr && lr && like->UhdmType() == uhdmref_obj)
+      lt = objectType(lr->Actual_group());
+    return lt;
+  }
+
+  // The bounds of the one index range of the array type `ts`, when static.
+  static bool constantRange(const typespec* ts, int64_t& left, int64_t& right) {
+    const VectorOfrange* vr = nullptr;
+    if (const array_typespec* at = any_cast<const array_typespec*>(ts))
+      vr = at->Ranges();
+    else if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts))
+      vr = bt->Ranges();
+    else if (const logic_typespec* gt = any_cast<const logic_typespec*>(ts))
+      vr = gt->Ranges();
+    return vr && vr->size() == 1 &&
+           constValue(vr->front()->Left_expr(), left) &&
+           constValue(vr->front()->Right_expr(), right);
+  }
+
+  // The `n` elements, left to right, of `value`, the expression of a range
+  // choice of an aggregate of the type of `like` (an array of scalars),
+  // when it is a value of that array type, not one of its elements: a bit
+  // string literal, an object of the type, a positional aggregate of it.
+  // False otherwise.
+  bool sliceElements(expr* value, const any* like, int64_t n, Ctx* c,
+                     VScope& sc, std::vector<expr*>& out) {
+    const typespec* lt = likeType(like);
+    if (lt == nullptr || value == nullptr) return false;
+    // bit_vector, std_ulogic_vector: a vector of bits.
+    const bool bits =
+        (any_cast<const bit_typespec*>(lt) &&
+         any_cast<const bit_typespec*>(lt)->Ranges() &&
+         any_cast<const bit_typespec*>(lt)->Ranges()->size() == 1) ||
+        (any_cast<const logic_typespec*>(lt) &&
+         any_cast<const logic_typespec*>(lt)->Ranges() &&
+         any_cast<const logic_typespec*>(lt)->Ranges()->size() == 1);
+    const array_typespec* at = any_cast<const array_typespec*>(lt);
+    if (!bits) {
+      if (at == nullptr || at->Elem_typespec() == nullptr ||
+          (at->Ranges() && at->Ranges()->size() != 1))
+        return false;
+      const typespec* et = typeOf(at->Elem_typespec());
+      if (et == nullptr || any_cast<const array_typespec*>(et) ||
+          any_cast<const struct_typespec*>(et) ||
+          any_cast<const string_typespec*>(et) ||
+          (any_cast<const bit_typespec*>(et) &&
+           any_cast<const bit_typespec*>(et)->Ranges()) ||
+          (any_cast<const logic_typespec*>(et) &&
+           any_cast<const logic_typespec*>(et)->Ranges()))
+        return false;
+    }
+    out.clear();
+    if (const constant* k = any_cast<const constant*>(value)) {
+      // X"C", "0011": bits.
+      const std::string_view v = k->VpiValue();
+      if (k->VpiConstType() != vpiBinaryConst || v.rfind("BIN:", 0) != 0 ||
+          (int64_t)v.size() - 4 != n || n < 2)
+        return false;
+      for (char b : v.substr(4))
+        out.push_back(makeConst(std::string("BIN:") + b, 1, vpiBinaryConst,
+                                std::string("'") + b + "'", c));
+      return true;
+    }
+    const std::string fam = tsFamily(lt);
+    if (fam.empty() || exprFamily(value) != fam) return false;
+    const operation* op = any_cast<const operation*>(value);
+    if (op && op->VpiOpType() == vpiCastOp && op->Operands() &&
+        op->Operands()->size() == 1)
+      op = any_cast<const operation*>(op->Operands()->front());
+    if (op && op->VpiOpType() == vpiAssignmentPatternOp && op->Operands()) {
+      // integer_vector'(1, 2): its elements.
+      if ((int64_t)op->Operands()->size() != n) return false;
+      for (any* o : *op->Operands()) {
+        expr* x = any_cast<expr*>(o);
+        if (x == nullptr || any_cast<tagged_pattern*>(x)) return false;
+        out.push_back(x);
+      }
+      return true;
+    }
+    // z, an object of a constrained subtype: z(left), ... z(right).
+    ref_obj* r = any_cast<ref_obj*>(value);
+    if (r == nullptr || value->UhdmType() != uhdmref_obj) return false;
+    int64_t left = 0, right = 0;
+    if (!constantRange(objectType(r->Actual_group()), left, right) ||
+        std::abs(right - left) + 1 != n)
+      return false;
+    for (int64_t k = 0; k < n; k++) {
+      const int64_t idx = left <= right ? left + k : left - k;
+      bit_select* bs = loc(s.MakeBit_select(), c);
+      bs->VpiName(r->VpiName());
+      bs->VpiFullName(r->VpiFullName());
+      bs->Actual_group(r->Actual_group());
+      expr* ix = intConst(idx, c);
+      ix->VpiParent(bs);
+      bs->VpiIndex(ix);
+      bs->VpiConstantSelect(true);
+      out.push_back(bs);
+    }
+    return true;
+  }
+
   // A copy of `value`, the expression of the element association `el`, for
   // another position of the aggregate: a constant is duplicated, anything
   // else is built again -- one object may have only one parent (#4764).
@@ -9928,6 +10193,8 @@ class VhdlUhdmBuilder::Impl {
       return withWanted(x, wantedResultOf(a), [&] { return buildExpr(x, sc); });
     }
     if (expr* rep = replication(els, sc)) return rep;
+    // The object of the aggregate's type the context assigns, if known.
+    const any* like = wantedLikeOf(a);
     operation* op = makeOp(vpiAssignmentPatternOp, a);
     // A positional aggregate is in the order of its type already: of the
     // elements of an array as of those of a record.  Said so, the
@@ -9978,6 +10245,26 @@ class VhdlUhdmBuilder::Impl {
           // an expression of its own (#4764).
           expr* value = buildExpr(el->expression(), sc);
           const int64_t lo = std::min(from, to), hi = std::max(from, to);
+          // `3 downto 0 => X"C"`: a value of the aggregate's type, whose
+          // elements are those of the positions, in order (LRM 9.3.3.3,
+          // #4789).
+          std::vector<expr*> elems;
+          if (sliceElements(value, like, hi - lo + 1, ch, sc, elems)) {
+            // The aggregate's only choice is its index range, and the
+            // target takes its elements by position (LRM 10.6.2.1):
+            // `x := (4 downto 1 => x)` of an x(1 to 4) leaves x as it is.
+            int64_t tl = 0, tr = 0;
+            const bool whole = els.size() == 1 &&
+                               el->choices()->choice().size() == 1 &&
+                               constantRange(likeType(like), tl, tr) &&
+                               std::abs(tr - tl) == hi - lo;
+            for (int64_t k = 0; k <= hi - lo; ++k) {
+              const int64_t i = whole ? (tl <= tr ? tl + k : tl - k)
+                                      : (from <= to ? from + k : from - k);
+              addOperand(op, indexedPattern(ch, i, elems[k]));
+            }
+            continue;
+          }
           for (int64_t i = lo; i <= hi; ++i)
             addOperand(op, indexedPattern(
                                ch, i, i == lo ? value : copyOf(value, el, sc)));
@@ -9994,6 +10281,10 @@ class VhdlUhdmBuilder::Impl {
   struct Actual {
     std::string formal;
     expr* x = nullptr;
+    // The aggregate of an individual association of the formal's
+    // subelements, `p(x(1) => a, x(2) => b)` (#4779): of the formal's type,
+    // which the aggregate does not tell.
+    bool individual = false;
   };
 
   std::vector<Actual> buildActuals(VP::Association_listContext* al, VScope& sc,
@@ -10001,6 +10292,28 @@ class VhdlUhdmBuilder::Impl {
     std::vector<Actual> actuals;
     if (al == nullptr) return actuals;
     for (VP::Association_elementContext* ae : al->association_element()) {
+      std::string head;
+      tagged_pattern* tp = nullptr;
+      if (ae->formal_part() &&
+          individualPart(ae->formal_part(), ae->actual_part(), sc, head, tp)) {
+        // x(1) => a, x(2) => b: one actual of x, the aggregate of its
+        // subelements (LRM 6.5.7.1, #4779).
+        auto it = std::find_if(
+            actuals.begin(), actuals.end(),
+            [&](const Actual& o) { return o.individual && o.formal == head; });
+        if (it == actuals.end()) {
+          Actual a;
+          a.formal = head;
+          a.individual = true;
+          operation* op = makeOp(vpiAssignmentPatternOp, ae);
+          op->VpiParent(parent);
+          a.x = op;
+          actuals.push_back(a);
+          it = actuals.end() - 1;
+        }
+        addOperand(static_cast<operation*>(it->x), tp);
+        continue;
+      }
       Actual a;
       a.x = buildActual(ae->actual_part(), sc);
       if (a.x) a.x->VpiParent(parent);
@@ -10009,6 +10322,89 @@ class VhdlUhdmBuilder::Impl {
       actuals.push_back(a);
     }
     return actuals;
+  }
+
+  // `x(1) => v`, `r.f => v` (and `x(i) => v`, which the grammar reads as
+  // the conversion x of the formal i, when x is no function): the
+  // association of a subelement of the formal `head`, whose element of the
+  // aggregate is `tp`.  False for anything else: a whole formal, a
+  // conversion, an index that does not fold.
+  bool individualPart(VP::Formal_partContext* fp, VP::Actual_partContext* ap,
+                      VScope& sc, std::string& head, tagged_pattern*& tp) {
+    if (ap == nullptr || fp->signature()) return false;
+    VP::NameContext* n = fp->name(0);
+    VP::NameContext* indexName = nullptr;
+    VP::Actual_partContext* index = nullptr;
+    std::string field;
+    // A static index written as a name: an enumeration literal, a
+    // constant.  Any other name -- `t` in the conversion `integer(t)` of
+    // the formal t, not visible here -- is not built.
+    auto staticName = [&](VP::NameContext* x) {
+      if (x == nullptr || x->name_literal() == nullptr ||
+          x->name_literal()->identifier() == nullptr)
+        return false;
+      const Sym* sy = sc.find(idOf(x->name_literal()));
+      return sy && (sy->kind == Sym::EnumLit ||
+                    (sy->kind == Sym::Object && sy->hasValue));
+    };
+    // x(...) is a conversion when x is a function or a type.
+    auto converts = [&](const std::string& x) {
+      for (const std::vector<Sym>* set : sc.findVisible(x))
+        for (const Sym& sy : *set)
+          if (sy.kind == Sym::Subprogram || sy.kind == Sym::Type) return true;
+      return false;
+    };
+    if (fp->name().size() == 2) {
+      if (n->name_literal() == nullptr ||
+          n->name_literal()->identifier() == nullptr ||
+          !staticName(fp->name(1)))
+        return false;
+      head = idOf(n->name_literal());
+      indexName = fp->name(1);
+    } else if (n->name() && n->name()->name_literal() &&
+               n->name()->name_literal()->identifier()) {
+      head = idOf(n->name()->name_literal());
+      if (VP::Association_listContext* il = n->association_list()) {
+        if (il->association_element().size() != 1 ||
+            il->association_element(0)->formal_part() ||
+            il->association_element(0)->actual_part() == nullptr)
+          return false;
+        index = il->association_element(0)->actual_part();
+        VP::Actual_designatorContext* ad = index->actual_designator();
+        if (index->name() || ad == nullptr || ad->expression() == nullptr)
+          return false;
+        if (VP::NameContext* in = bareName(ad->expression());
+            in && !staticName(in))
+          return false;
+      } else if (n->suffix() && n->suffix()->name_literal()) {
+        field = idOf(n->suffix());
+      } else {
+        return false;
+      }
+    } else {
+      return false;
+    }
+    if ((indexName || index) && converts(head)) return false;
+    if (indexName || index) {
+      expr* ix = indexName ? buildName(indexName, sc) : buildActual(index, sc);
+      int64_t v = 0;
+      if (ix == nullptr || !constValue(ix, v)) return false;
+      expr* value = buildActual(ap, sc);
+      if (value == nullptr) return false;
+      tp = indexedPattern(fp, v, value);
+      return true;
+    }
+    expr* value = buildActual(ap, sc);
+    if (value == nullptr) return false;
+    tp = loc(s.MakeTagged_pattern(), fp);
+    value->VpiParent(tp);
+    tp->Pattern(value);
+    string_typespec* st = loc(s.MakeString_typespec(), fp);
+    st->VpiParent(tp);
+    st->VpiName(field);
+    tp->VpiName(field);
+    tp->Typespec(refTs(st, tp));
+    return true;
   }
 
   // Actual parameters, in the order of the formals when they are named.
@@ -10038,6 +10434,20 @@ class VhdlUhdmBuilder::Impl {
     for (size_t k = 0; k < byPos.size() && p < positional.size(); k++)
       if (byPos[k] == nullptr) byPos[k] = positional[p++];
     for (; p < positional.size(); p++) byPos.push_back(positional[p]);
+    // A formal left out before one that is given, p(r => x) of
+    // `p(a : integer := 9; r : inout integer)`: its default, where the call
+    // gives it, as the actuals are read by position (#4780).  A trailing
+    // one is left to the reader, as SystemVerilog leaves it.
+    size_t last = byPos.size();
+    while (last > 0 && byPos[last - 1] == nullptr) last--;
+    const task_func* tf =
+        callee ? any_cast<const task_func*>(callee->obj) : nullptr;
+    if (tf && tf->Io_decls() && tf->Io_decls()->size() == formalNames.size())
+      for (size_t k = 0; k < last; k++)
+        if (byPos[k] == nullptr)
+          if (const expr* d =
+                  any_cast<const expr*>((*tf->Io_decls())[k]->Expr()))
+            byPos[k] = dup(d);
     // An actual is a value of its formal's type: a character literal bound
     // to a character formal is a character.
     if (callee && callee->formalTypes.size() == formalNames.size())
@@ -10274,7 +10684,7 @@ class VhdlUhdmBuilder::Impl {
                             const std::vector<Actual>& actuals,
                             const std::string& name, const VScope& sc,
                             const std::string& wanted = "",
-                            const any* like = nullptr) {
+                            const any* like = nullptr, bool procedure = false) {
     if (syms == nullptr) return nullptr;
     std::vector<const std::vector<Sym>*> sets{syms};
     if (syms == sc.findAll(name))
@@ -10282,7 +10692,8 @@ class VhdlUhdmBuilder::Impl {
         if (set != syms) sets.push_back(set);
     std::vector<std::string> actualTypes;
     actualTypes.reserve(actuals.size());
-    for (const Actual& a : actuals) actualTypes.push_back(exprFamily(a.x));
+    for (const Actual& a : actuals)
+      actualTypes.push_back(a.individual ? "" : exprFamily(a.x));
     // Positional actuals, for sameElementKinds().
     std::vector<const any*> xs;
     for (const Actual& a : actuals) {
@@ -10299,8 +10710,10 @@ class VhdlUhdmBuilder::Impl {
     for (const std::vector<Sym>* set : sets) {
       for (const Sym& sy : *set) {
         if (sy.kind != Sym::Subprogram) continue;
+        // A procedure call names no function of the same name (#4782).
+        if (procedure && sy.isFunction) continue;
         if (first == nullptr) first = &sy;
-        if (sy.formalNames.size() != actuals.size()) continue;
+        if (!arityFits(sy, actuals)) continue;
         if (fits(sy, actuals, actualTypes)) {
           if (wanted.empty() ||
               (sy.isFunction && family(sy.returnType) == wanted)) {
@@ -10323,6 +10736,33 @@ class VhdlUhdmBuilder::Impl {
     // until the stack ran out.
     if (name == "maximum" || name == "minimum") return nullptr;
     return byArity ? byArity : first;
+  }
+
+  // Whether the actuals associate every formal of `sy` that has no
+  // default, and no formal twice or that `sy` does not have: p(r => x) is a
+  // call of `p(a : integer := 9; r : inout integer)` (#4780).
+  static bool arityFits(const Sym& sy, const std::vector<Actual>& actuals) {
+    const size_t n = sy.formalNames.size();
+    if (n == actuals.size()) return true;
+    if (actuals.size() > n || sy.formalDefaults.size() != n) return false;
+    std::vector<bool> given(n, false);
+    size_t pos = 0;
+    for (const Actual& a : actuals) {
+      size_t f = pos;
+      if (!a.formal.empty()) {
+        auto it =
+            std::find(sy.formalNames.begin(), sy.formalNames.end(), a.formal);
+        if (it == sy.formalNames.end()) return false;
+        f = it - sy.formalNames.begin();
+      } else {
+        pos++;
+      }
+      if (f >= n || given[f]) return false;
+      given[f] = true;
+    }
+    for (size_t k = 0; k < n; k++)
+      if (!given[k] && !sy.formalDefaults[k]) return false;
+    return true;
   }
 
   // Whether actuals of these types fit the formals of `sy`.
@@ -10566,6 +11006,47 @@ class VhdlUhdmBuilder::Impl {
     return true;
   }
 
+  // f(2, 1), every f a function whose parameters all have defaults, that
+  // cannot be a call: of more actuals than any f has formals, or whose
+  // result is not the type required where every f returns an array of
+  // that type -- f() indexed by (2, 1) (LRM 8.4, #4778).
+  bool defaultedCallIndexed(const std::vector<Sym>* syms,
+                            const std::string& name, const VScope& sc,
+                            VP::Association_listContext* al,
+                            const std::string& wanted) const {
+    if (syms == nullptr || al == nullptr) return false;
+    for (VP::Association_elementContext* ae : al->association_element())
+      if (ae->formal_part()) return false;
+    const size_t n = al->association_element().size();
+    std::vector<const std::vector<Sym>*> sets{syms};
+    if (syms == sc.findAll(name))
+      for (const std::vector<Sym>* set : sc.findVisible(name))
+        if (set != syms) sets.push_back(set);
+    bool tooMany = true, elementWanted = !wanted.empty() && wanted[0] != '#';
+    bool any = false;
+    for (const std::vector<Sym>* set : sets)
+      for (const Sym& sy : *set) {
+        if (sy.kind != Sym::Subprogram) continue;
+        if (!sy.hasSignature || !sy.isFunction ||
+            sy.formalDefaults.size() != sy.formalNames.size() ||
+            std::find(sy.formalDefaults.begin(), sy.formalDefaults.end(),
+                      false) != sy.formalDefaults.end())
+          return false;
+        any = true;
+        if (sy.formalNames.size() >= n) tooMany = false;
+        const function* f = any_cast<const function*>(sy.obj);
+        const array_typespec* at = (f && f->Return())
+                                       ? any_cast<const array_typespec*>(
+                                             typeOf(f->Return()->Typespec()))
+                                       : nullptr;
+        if (at == nullptr || at->Elem_typespec() == nullptr ||
+            arrayDims(at) != n || family(sy.returnType) == wanted ||
+            tsFamily(typeOf(at->Elem_typespec())) != wanted)
+          elementWanted = false;
+      }
+    return any && (tooMany || elementWanted);
+  }
+
   // The object a call of an alias of a method of an object (Sym::methodOf)
   // calls the method of: that object as `sc` sees it (in the protected
   // body that declares it), or `outer.obj` when the call is written
@@ -10663,6 +11144,18 @@ class VhdlUhdmBuilder::Impl {
     if (sy && !sy->methodOf.empty() && sy->isFunction)
       return any_cast<expr*>(
           methodAliasCall(*sy, actuals, methodAliasPrefix(*sy, c, sc), c));
+    // f(a, b), f a generic function whose actual is the predefined "+":
+    // the operation (#4781).
+    if (sy && sy->predefinedOp &&
+        (actuals.size() == 1 || actuals.size() == 2) &&
+        std::all_of(actuals.begin(), actuals.end(), [](const Actual& a) {
+          return a.formal.empty() && a.x != nullptr;
+        }))
+      if (const int t = actuals.size() == 2 ? binaryOpType(sy->alias)
+                                            : unaryOpType(sy->alias))
+        return applyOperator(sy->alias, t, actuals[0].x,
+                             actuals.size() == 2 ? actuals[1].x : nullptr, c,
+                             sc);
     bindFunction(fc, sy);
     // An alias of a predefined operation: a call of that operation.
     if (sy && sy->obj == nullptr && !sy->alias.empty()) fc->VpiName(sy->alias);
@@ -12172,7 +12665,9 @@ class VhdlUhdmBuilder::Impl {
       // result; and what follows a call is selected of the result.
       VP::Association_listContext* al =
           next ? next->association_list() : nullptr;
-      if (withoutParameters(syms, id, sc, al)) al = nullptr;
+      if (withoutParameters(syms, id, sc, al) ||
+          defaultedCallIndexed(syms, id, sc, al, wantedResultOf(next)))
+        al = nullptr;
       return selected(
           buildCall(id, syms, al, next ? (Ctx*)next : (Ctx*)n, scopeAt(i)),
           al ? i + 1 : i);
@@ -13315,6 +13810,19 @@ class VhdlUhdmBuilder::Impl {
         if (sy.kind == Sym::Subprogram) out.push_back(sy);
   }
 
+  // The predefined operator `symbol`, which nothing declares, as the last
+  // candidate actual of a generic subprogram (`f => "+"`, #4781): an alias
+  // of the operation, of any profile -- the formal's (buildGenericSubprogram).
+  static void predefinedOperator(const std::string& symbol,
+                                 std::vector<Sym>& out) {
+    if (binaryOpType(symbol) == 0 && unaryOpType(symbol) == 0) return;
+    Sym sy;
+    sy.kind = Sym::Subprogram;
+    sy.alias = symbol;
+    sy.isFunction = true;
+    out.push_back(sy);
+  }
+
   // The actual of a generic subprogram: a subprogram name or an operator
   // symbol.  None is found for a predefined operation, which nothing
   // declares.  Anything else is reported.
@@ -13327,6 +13835,7 @@ class VhdlUhdmBuilder::Impl {
         chain.empty() ? nullptr : chain[0]->name_literal();
     if (lit && lit->operator_symbol() && chain.size() == 1) {
       visibleSubprograms(designatorKey(lit), sc, out);
+      predefinedOperator(designatorKey(lit), out);
       return;
     }
     if (lit == nullptr || lit->identifier() == nullptr) {
@@ -13509,18 +14018,24 @@ class VhdlUhdmBuilder::Impl {
     sy.hasSignature = true;
     sy.formalNames.clear();
     sy.formalTypes.clear();
+    sy.formalDefaults.clear();
     if (formals) {
       for (VP::Interface_elementContext* ie : formals->interface_element()) {
         std::string mark;
+        bool dflt = false;
         if (VP::Interface_object_declarationContext* o =
                 ie->interface_declaration()->interface_object_declaration()) {
           VP::Interface_type_indicationContext* ti = nullptr;
-          if (auto cd = o->interface_constant_declaration())
+          if (auto cd = o->interface_constant_declaration()) {
             ti = cd->interface_type_indication();
-          else if (auto sd = o->interface_signal_declaration())
+            dflt = cd->conditional_expression() != nullptr;
+          } else if (auto sd = o->interface_signal_declaration()) {
             ti = sd->interface_type_indication();
-          else if (auto vd = o->interface_variable_declaration())
+            dflt = sd->conditional_expression() != nullptr;
+          } else if (auto vd = o->interface_variable_declaration()) {
             ti = vd->interface_type_indication();
+            dflt = vd->conditional_expression() != nullptr;
+          }
           if (ti && ti->subtype_indication())
             mark = typeMarkName(ti->subtype_indication()->type_mark()->name());
           else if (auto sd = o->interface_signal_declaration();
@@ -13536,6 +14051,7 @@ class VhdlUhdmBuilder::Impl {
         for (VP::IdentifierContext* id : interfaceIds(ie)) {
           sy.formalNames.push_back(idOf(id));
           sy.formalTypes.push_back(mark);
+          sy.formalDefaults.push_back(dflt);
         }
       }
     }
@@ -16690,7 +17206,8 @@ class VhdlUhdmBuilder::Impl {
     prefix->VpiParent(tc);
     tc->Prefix(prefix);
     const std::vector<Actual> actuals = buildActuals(al, sc, tc);
-    const Sym* sy = pickSubprogram(syms, actuals, method, sc);
+    const Sym* sy =
+        pickSubprogram(syms, actuals, method, sc, "", nullptr, true);
     if (sy && !sy->methodOf.empty() && !sy->isFunction)
       return methodAliasCall(
           *sy, actuals, methodAliasPrefix(*sy, chain[0], sc, obj, osy, &pt), c);
@@ -16737,7 +17254,7 @@ class VhdlUhdmBuilder::Impl {
     task_call* tc = loc(s.MakeTask_call(), pc);
     tc->VpiName(id);
     const std::vector<Actual> actuals = buildActuals(al, sc, tc);
-    const Sym* sy = pickSubprogram(syms, actuals, id, sc);
+    const Sym* sy = pickSubprogram(syms, actuals, id, sc, "", nullptr, true);
     // inc2a;  an alias of a method of an object (#4751).
     if (sy && !sy->methodOf.empty() && !sy->isFunction)
       return methodAliasCall(*sy, actuals, methodAliasPrefix(*sy, pc, sc), pc);
@@ -21916,6 +22433,13 @@ class VhdlUhdmBuilder::Impl {
                                 f.ports, false, &partial, &conv)
                     : std::vector<std::pair<std::string,
                                             VP::Association_elementContext*>>();
+    // Whether the port map gives the port an actual, whole, piece by piece
+    // or converted.
+    auto associated = [&](const std::string& pname) {
+      for (const auto& [formal, ae] : whole)
+        if (formal == pname && !isOpen(ae)) return true;
+      return partial.count(pname) != 0 || conv.count(pname) != 0;
+    };
     // An inout port, or one of a view whose elements go both ways, is its
     // actual, not a copy of it (LRM 6.5.6.3: the port and the signal it is
     // associated with are one net): the port's name is another name of the
@@ -22000,6 +22524,16 @@ class VhdlUhdmBuilder::Impl {
           // of its pieces, and the element subtype of their actuals (LRM
           // 6.5.7.1).
           ts = withPieces(ts, piecesTypes(pp->second, sc), id);
+          if (ts != declTs && declNts == declTs) nts = ts;
+        } else if (dir == vpiInput && sd->conditional_expression() &&
+                   !associated(pname)) {
+          // An input left open takes its default, and an unconstrained
+          // one its subtype: `s : in string := "hello"` is 1 to 5 (#4790).
+          VP::Conditional_expressionContext* init =
+              sd->conditional_expression();
+          if (init->expression().size() == 1)
+            ts = constrainedByValue(ts, init->expression(0), id, true);
+          if (ts == declTs) ts = constrainedByInit(ts, init, id, gsc);
           if (ts != declTs && declNts == declTs) nts = ts;
         }
         any* n = makeNet(pname, nts, id, gsc);
@@ -23310,6 +23844,7 @@ class VhdlUhdmBuilder::Impl {
                    sd->interface_subprogram_default()) {
       if (def->BOX()) {
         visibleSubprograms(designatorKey(des), sc, candidates);
+        predefinedOperator(designatorKey(des), candidates);
       } else {
         std::vector<VP::NameContext*> chain;
         nameChain(def->name(), chain);
@@ -23318,6 +23853,7 @@ class VhdlUhdmBuilder::Impl {
         const std::vector<Sym>* syms = nullptr;
         if (lit && lit->operator_symbol() && chain.size() == 1) {
           visibleSubprograms(designatorKey(lit), sc, candidates);
+          predefinedOperator(designatorKey(lit), candidates);
         } else if (lit && lit->identifier() &&
                    resolveBase(chain, sc, id, syms) == chain.size()) {
           if (chain.size() == 1)
@@ -23331,6 +23867,21 @@ class VhdlUhdmBuilder::Impl {
       }
     }
     for (const Sym& cand : candidates) {
+      if (cand.obj == nullptr && !cand.alias.empty() && !cand.hasSignature) {
+        // A predefined operator: of the formal's profile, when it has one of
+        // that arity.
+        const size_t n = formal.formalTypes.size();
+        if (!formal.isFunction || (n == 2   ? binaryOpType(cand.alias)
+                                   : n == 1 ? unaryOpType(cand.alias)
+                                            : 0) == 0)
+          continue;
+        Sym bound = formal;
+        bound.alias = cand.alias;
+        bound.predefinedOp = true;
+        bound.formalDefaults.assign(n, false);
+        sc.add(designatorKey(des), bound);
+        return;
+      }
       if (cand.isFunction != formal.isFunction ||
           cand.formalTypes.size() != formal.formalTypes.size())
         continue;
