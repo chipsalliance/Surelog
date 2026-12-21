@@ -19780,4 +19780,65 @@ end architecture;
   EXPECT_EQ(r->VpiName(), "right");
 }
 
+// The declarations of a process are elaborated in order (LRM 14.4.2.1):
+// an impure function a subtype, a type or a variable's constraint calls
+// runs then, once per declaration, and what it does to a variable of the
+// process is its value when the process starts (#4791).  A bound so
+// computed is built as its value.
+TEST(VhdlUhdmBuilder, ProcessDeclarationsRunImpureCalls) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is port (n1, n2 : out natural; l : out natural); end;
+architecture a of t is
+  function pure7 return natural is begin return 7; end;
+begin
+  process (all)
+    variable count : natural := 10;
+    variable other : natural := 3;
+    impure function seven return natural is
+    begin
+      count := count + 1;
+      return 7;
+    end;
+    subtype w is bit_vector(seven downto 0);
+    type arr is array (0 to seven) of bit;
+    subtype p is bit_vector(pure7 downto 0);
+    variable v : bit_vector(seven downto 1);
+  begin
+    n1 <= count;
+    n2 <= other;
+    l <= v'length;
+  end process;
+end;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Process(), nullptr);
+  ASSERT_EQ(top->Process()->size(), 1u);
+  const always* proc = any_cast<const always*>(top->Process()->at(0));
+  ASSERT_NE(proc, nullptr);
+  const begin* b = any_cast<const begin*>(proc->Stmt());
+  ASSERT_NE(b, nullptr);
+  const variables* count = findNamed<variables>(b->Variables(), "count");
+  const variables* other = findNamed<variables>(b->Variables(), "other");
+  const variables* v = findNamed<variables>(b->Variables(), "v");
+  ASSERT_NE(count, nullptr);
+  ASSERT_NE(other, nullptr);
+  ASSERT_NE(v, nullptr);
+  // seven ran for w, arr and v: count starts at 13.
+  EXPECT_EQ(constValue(count->Expr()), 13);
+  EXPECT_EQ(constValue(other->Expr()), 3);
+  // v's left bound is the 7 seven returned, not a call of it.
+  ASSERT_NE(v->Typespec(), nullptr);
+  const typespec* vt = v->Typespec()->Actual_typespec();
+  const VectorOfrange* rs = nullptr;
+  if (const bit_typespec* bt = any_cast<const bit_typespec*>(vt))
+    rs = bt->Ranges();
+  else if (const array_typespec* at = any_cast<const array_typespec*>(vt))
+    rs = at->Ranges();
+  ASSERT_NE(rs, nullptr);
+  ASSERT_EQ(rs->size(), 1u);
+  EXPECT_EQ(constValue(rs->at(0)->Left_expr()), 7);
+}
+
 }  // namespace SURELOG

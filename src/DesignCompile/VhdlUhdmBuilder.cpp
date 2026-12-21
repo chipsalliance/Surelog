@@ -7110,7 +7110,7 @@ class VhdlUhdmBuilder::Impl {
         a.kind != Val::Int || b.kind != Val::Int)
       return false;
     if (m_recordBounds) {
-      // foldDeclBounds: a bound that calls an impure function.
+      // DeclElab: a bound that calls an impure function.
       for (size_t k = 0; k < 2; k++)
         if (callsImpure(er->simple_expression(k), sc))
           m_elabBounds[er->simple_expression(k)] = k ? b.i : a.i;
@@ -9870,6 +9870,34 @@ class VhdlUhdmBuilder::Impl {
     return true;
   }
 
+  // Whether the word `t` names an impure function from `sc`.
+  bool impureFunctionWord(antlr4::tree::ParseTree* t, VScope& sc) {
+    const std::string w = lower(t->getText());
+    if (const std::vector<Sym>* set = sc.findAll(w))
+      for (const Sym& sy : *set)
+        if (sy.kind == Sym::Subprogram && sy.isFunction) {
+          const function* f = any_cast<const function*>(sy.obj);
+          if (f && !f->VhpiIsPureP()) return true;
+        }
+    return false;
+  }
+
+  // The bounds of the ranges of `t` that call an impure function, computed
+  // in the frame `fs`, in order, for what those calls do.  False when an
+  // impure function is called elsewhere in `t`, or a bound cannot be
+  // computed.
+  bool foldImpureRanges(antlr4::tree::ParseTree* t, VScope& fs) {
+    if (auto* er = dynamic_cast<VP::Explicit_rangeContext*>(t)) {
+      if (!callsImpure(er, fs)) return true;
+      VRange d;
+      return valExplicitRange(er, fs, d);
+    }
+    if (t->children.empty()) return !impureFunctionWord(t, fs);
+    for (antlr4::tree::ParseTree* c : t->children)
+      if (!foldImpureRanges(c, fs)) return false;
+    return true;
+  }
+
   // A declaration of the declarative part of a process, of a subprogram it
   // calls or of the body of a protected type, elaborated in the frame
   // `fs`: its variables and constants get their values, its files are
@@ -9880,8 +9908,11 @@ class VhdlUhdmBuilder::Impl {
     VP::Process_or_package_declarative_itemContext* pi =
         it->process_or_package_declarative_item();
     if (pi == nullptr) return false;
-    if (pi->subprogram_declaration() || pi->type_declaration() ||
-        pi->subtype_declaration() || pi->use_clause() ||
+    // A type or a subtype runs the impure functions its constraints call
+    // (LRM 14.4.2.1, #4791): `subtype w is bit_vector(f downto 0)`.
+    if (pi->type_declaration() || pi->subtype_declaration())
+      return foldImpureRanges(pi, fs);
+    if (pi->subprogram_declaration() || pi->use_clause() ||
         pi->attribute_declaration() || pi->attribute_specification())
       return true;
     if (VP::File_declarationContext* fd = pi->file_declaration()) {
@@ -10678,9 +10709,10 @@ class VhdlUhdmBuilder::Impl {
 
   // The bounds of the ranges the declarations of a process constrain with
   // a call of an impure function, computed once each, in the order of the
-  // elaboration (LRM 14.4.2.1), from the shared objects only that process
-  // touches: `variable x : integer range 1 to get_right;`, get_right
-  // calling a method of a shared protected object (#4792).
+  // elaboration (LRM 14.4.2.1): `variable x : integer range 1 to
+  // get_right;`, get_right calling a method of a shared protected object
+  // (#4792); `subtype w is bit_vector(seven downto 0)` (#4791).  See
+  // DeclElab.
   std::map<const VP::Simple_expressionContext*, int64_t> m_elabBounds;
   bool m_recordBounds = false;
 
@@ -10697,41 +10729,119 @@ class VhdlUhdmBuilder::Impl {
     return false;
   }
 
-  void foldDeclBounds(VP::Process_statementContext* p, VScope& ps, VScope& sc) {
-    if (!m_synth || m_fold != nullptr || p->process_declarative_item().empty())
-      return;
-    bool any = false;
-    for (VP::Process_declarative_itemContext* it :
-         p->process_declarative_item())
-      if (VP::Process_or_package_declarative_itemContext* pi =
-              it->process_or_package_declarative_item())
-        if (VP::Variable_declarationContext* vd = pi->variable_declaration())
-          any = any || callsImpure(vd->subtype_indication(), sc);
-    if (!any) return;
+  // The declarative part of a process elaborated in order (LRM 14.4.2.1)
+  // when a declaration may call an impure function, which may change a
+  // variable of the process:
+  //   variable count : natural := 0;
+  //   impure function seven return natural is
+  //   begin count := count + 1; return 7; end;
+  //   subtype w is bit_vector(seven downto 0);
+  // count is 1 when the process starts (#4791).  Each declaration is
+  // interpreted just before it is built, from those before it: a bound
+  // that calls an impure function is built as the value it had then
+  // (m_elabBounds), and a variable so changed is given, as its initial
+  // value, the one it has once the whole part is elaborated.  Once a
+  // declaration cannot be interpreted, nothing more is.
+  struct DeclElab {
+    bool active = false;
+    bool ok = true;
     FoldState st;
-    m_valEpoch++;
-    m_fold = &st;
-    {
-      ValEnter enter(*this);
-      m_evalDepth++;
-      VScope af, pf;
-      af.parent = &sc;
-      af.fullName = sc.fullName;
-      pf.parent = &ps;
-      pf.fullName = ps.fullName;
-      FrameBind bindArch(*this, &sc, &af);
-      FrameBind bindProc(*this, &ps, &pf);
-      foldSharedObjects(p, sc, ps, af, pf);
-      std::set<std::string> vars;
-      m_recordBounds = true;
-      for (VP::Process_declarative_itemContext* it :
-           p->process_declarative_item())
-        if (!foldDeclItem(it, pf, vars)) break;
-      m_recordBounds = false;
-      m_evalDepth--;
+    VScope af, pf;
+    std::set<std::string> vars;
+    // Each variable, its declaration and its value once declared.
+    std::vector<std::tuple<std::string, VP::Variable_declarationContext*, Val>>
+        declared;
+  };
+
+  // The frames of `e` bound, for its interpretation, while alive.
+  struct DeclElabScope {
+    Impl& impl;
+    FrameBind arch;
+    FrameBind proc;
+    ValEnter enter;
+    DeclElabScope(Impl& i, DeclElab& e, VScope& sc, VScope& ps)
+        : impl(i), arch(i, &sc, &e.af), proc(i, &ps, &e.pf), enter(i) {
+      impl.m_valEpoch++;  // what is computed here is not cached for later
+      impl.m_fold = &e.st;
+      impl.m_evalDepth++;
     }
-    m_fold = nullptr;
-    m_valEpoch++;
+    ~DeclElabScope() {
+      impl.m_evalDepth--;
+      impl.m_fold = nullptr;
+      impl.m_valEpoch++;
+    }
+    DeclElabScope(const DeclElabScope&) = delete;
+    DeclElabScope& operator=(const DeclElabScope&) = delete;
+  };
+
+  // Whether a declaration of `p` may call an impure function: one visible
+  // from `sc`, or one `p` declares.
+  bool mayCallImpure(VP::Process_statementContext* p, VScope& sc) {
+    for (VP::Process_declarative_itemContext* it :
+         p->process_declarative_item()) {
+      if (VP::Subprogram_bodyContext* body = it->subprogram_body()) {
+        VP::Function_specificationContext* f =
+            body->subprogram_specification()->function_specification();
+        if (f && f->KW_IMPURE()) return true;
+      } else if (it->process_or_package_declarative_item() &&
+                 callsImpure(it->process_or_package_declarative_item(), sc)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  void declElabBegin(VP::Process_statementContext* p, VScope& ps, VScope& sc,
+                     DeclElab& e) {
+    if (m_fold != nullptr || !mayCallImpure(p, sc)) return;
+    e.active = true;
+    e.af.parent = &sc;
+    e.af.fullName = sc.fullName;
+    e.pf.parent = &ps;
+    e.pf.fullName = ps.fullName;
+    DeclElabScope bind(*this, e, sc, ps);
+    foldSharedObjects(p, sc, ps, e.af, e.pf);
+  }
+
+  // Before the declaration `it` of the process built in `ps` is built.
+  void declElabStep(VP::Process_declarative_itemContext* it, VScope& ps,
+                    VScope& sc, DeclElab& e) {
+    if (!e.active || !e.ok) return;
+    DeclElabScope bind(*this, e, sc, ps);
+    m_recordBounds = true;
+    e.ok = foldDeclItem(it, e.pf, e.vars);
+    m_recordBounds = false;
+    VP::Process_or_package_declarative_itemContext* pi =
+        it->process_or_package_declarative_item();
+    VP::Variable_declarationContext* vd =
+        pi ? pi->variable_declaration() : nullptr;
+    if (!e.ok || vd == nullptr) return;
+    for (VP::IdentifierContext* id : vd->identifier_list()->identifier())
+      if (const Sym* v = foldVariable(idOf(id), e.pf))
+        e.declared.emplace_back(idOf(id), vd, *v->val);
+  }
+
+  // Once the declarative part built in `ps` is: the initial values of the
+  // variables its elaboration changed.
+  void declElabEnd(VScope& ps, DeclElab& e) {
+    if (!e.active || !e.ok) return;
+    for (auto& [name, vd, first] : e.declared) {
+      const Sym* v = foldVariable(name, e.pf);
+      if (v == nullptr) continue;
+      const Val& last = *v->val;
+      bool eq = false;
+      if ((valEqual(first, last, eq) && eq) || !valHasExpr(last)) continue;
+      variables* var = nullptr;
+      if (std::vector<Sym>* own = ps.own(name))
+        for (Sym& sy : *own)
+          if (sy.kind == Sym::Object && var == nullptr)
+            var = any_cast<variables*>(sy.obj);
+      if (var == nullptr) continue;
+      if (expr* x = valToExpr(last, vd)) {
+        x->VpiParent(var);
+        var->Expr(x);
+      }
+    }
   }
 
   // The process `p`, built in `ps` inside the region `sc`, interpreted as
@@ -19280,10 +19390,14 @@ class VhdlUhdmBuilder::Impl {
     begin* b = loc(s.MakeBegin(), p);
     b->VpiFullName(sc.fullName);
     pushMirrorFrame();
-    foldDeclBounds(p, ps, sc);
+    DeclElab elab;
+    declElabBegin(p, ps, sc, elab);
     for (VP::Process_declarative_itemContext* it :
-         p->process_declarative_item())
+         p->process_declarative_item()) {
+      declElabStep(it, ps, sc, elab);
       buildProcessDeclItem(it, ps, b);
+    }
+    declElabEnd(ps, elab);
     // -synth: a process that runs once, through what the synthesis subset
     // drops, is the values it leaves (#4792).
     if (std::vector<any*> folded; foldProcess(p, ps, sc, folded)) {
