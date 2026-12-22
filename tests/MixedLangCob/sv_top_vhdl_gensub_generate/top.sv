@@ -5,9 +5,6 @@
 // generic.  Each check_<n> output is 1 for every input.
 // Oracle: golden.vhd, top.sv written in VHDL, run under nvc (--std=2019)
 // with every check TRUE.
-// EXPECTED TO FAIL: check_1 and check_2 are not proven on read_uhdm's
-// netlist: in each $paramod of lanes, every generate iteration calls
-// iteration 0's generic function instance (uhdm2rtlil #2401).
 module sv_top_vhdl_gensub_generate
   (input  logic [7:0] x,
    output logic check_1, check_2);

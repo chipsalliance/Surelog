@@ -74,8 +74,4 @@ files after it into `<lib>`). nvc (`--std=2019`) runs
 `scripts/check_vhdl_cob_hand.py`. `golden.vhd` is not on the test's
 command line.
 
-One test is EXPECTED TO FAIL (see its header):
-
-| test | reason |
-|---|---|
-| `sv_top_vhdl_gensub_generate` | read_uhdm: an SV-instantiated VHDL entity's generate-local generic function instances all call iteration 0's (check_1, check_2; uhdm2rtlil #2401) |
+No test is EXPECTED TO FAIL.

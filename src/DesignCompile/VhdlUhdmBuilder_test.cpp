@@ -517,6 +517,78 @@ endmodule
   }
 }
 
+// A for generate of a VHDL entity declares one generic function instance
+// per iteration, all named f: instantiated in an SV generate block, the
+// call of each iteration is bound to its own iteration's f, not to g[0]'s,
+// in the elaborated tree (#4816).
+TEST(VhdlUhdmBuilder, MixedGenerateLocalSubprogramInstancePerIteration) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"lanes.vhd", R"(
+entity lanes is
+  generic (BASE : natural := 0);
+  port (x : in integer);
+end entity;
+architecture rtl of lanes is
+  type ivec is array (0 to 3) of integer;
+  signal y : ivec;
+  function affine generic (M : natural; C : natural)
+    parameter (v : integer) return integer is
+  begin
+    return v * M + C;
+  end function;
+begin
+  g : for i in 0 to 3 generate
+    function f is new affine generic map (M => i + 1, C => BASE + i);
+  begin
+    y(i) <= f(x);
+  end generate;
+end architecture;
+)"},
+                {"top.sv", R"(
+module t4 (input int x);
+  for (genvar k = 0; k < 2; k++) begin : g
+    lanes #(.BASE(100 * k)) u (.x(x));
+  end
+endmodule
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  // As the database a reader loads has it.
+  Serializer r;
+  const std::vector<vpiHandle> restored = r.Restore(d.uhdm());
+  ASSERT_FALSE(restored.empty());
+  const design* rd = UhdmDesignFromVpiHandle(restored[0]);
+  ASSERT_NE(rd, nullptr);
+  const module_inst* top = findNamed<module_inst>(rd->TopModules(), "work@t4");
+  ASSERT_NE(top, nullptr);
+  struct Calls : public UhdmListener {
+    // The full name of the function each call of f is bound to, by the
+    // full name of the generate scope the call is in.
+    std::vector<std::pair<std::string, std::string>> bound;
+    void enterFunc_call(const func_call* c) override {
+      if (c->VpiName() != "f") return;
+      const gen_scope* gs = nullptr;
+      for (const any* p = c->VpiParent(); p && !gs; p = p->VpiParent())
+        gs = any_cast<const gen_scope*>(p);
+      // The elaborated tree only, not the definition it links to.
+      if (gs == nullptr || gs->VpiFullName().rfind("work@t4.", 0) != 0) return;
+      bound.emplace_back(
+          gs->VpiFullName(),
+          c->Function() ? std::string(c->Function()->VpiFullName()) : "");
+    }
+  } calls;
+  calls.listenAny(top);
+  // Two instances of four iterations, in each copy of the instance tree.
+  std::set<std::string> scopes;
+  for (const auto& [scope, f] : calls.bound) {
+    EXPECT_EQ(f, scope + ".f");
+    scopes.insert(scope);
+  }
+  EXPECT_EQ(scopes.size(), 8u);
+}
+
 std::string lower(std::string_view s) {
   std::string out(s);
   for (char& c : out) c = static_cast<char>(std::tolower((unsigned char)c));
