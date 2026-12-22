@@ -18,6 +18,7 @@
 
 #include <gtest/gtest.h>
 #include <uhdm/BaseClass.h>
+#include <uhdm/ExprEval.h>
 #include <uhdm/UhdmListener.h>
 #include <uhdm/uhdm.h>
 #include <uhdm/vpi_user.h>
@@ -19839,6 +19840,160 @@ end;
   ASSERT_NE(rs, nullptr);
   ASSERT_EQ(rs->size(), 1u);
   EXPECT_EQ(constValue(rs->at(0)->Left_expr()), 7);
+}
+
+// f(g), g a function declared without a body: the call of g has the type
+// g returns, and picks the overload of f of that type -- not the first one
+// of one formal (std.env's GMTIME(LOCALTIME) was bound to GMTIME(TIMER :
+// REAL), #4803).
+TEST(VhdlUhdmBuilder, CallOfBodilessFunctionPicksOverloadByResult) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  type rec is record y : integer; end record;
+  impure function now_rec return rec;
+  function f(x : real) return rec;
+  function f(r : rec) return rec;
+end package;
+package body p is
+  function f(x : real) return rec is
+  begin
+    return (y => integer(x));
+  end function;
+  function f(r : rec) return rec is
+  begin
+    return r;
+  end function;
+end package body;
+use work.p.all;
+entity t is port (o : out integer); end;
+architecture a of t is
+begin
+  process
+    variable v : rec;
+  begin
+    v := f(now_rec);
+    o <= v.y;
+    wait;
+  end process;
+end;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  package* p = findNamed<package>(d.get()->AllPackages(), "p");
+  ASSERT_NE(p, nullptr);
+  ASSERT_NE(p->Task_funcs(), nullptr);
+  const function* ofRec = nullptr;
+  for (const task_func* tf : *p->Task_funcs())
+    if (tf->VpiName() == "f" && tf->Io_decls() && tf->Io_decls()->size() == 1 &&
+        tf->Io_decls()->at(0)->VpiName() == "r")
+      ofRec = any_cast<const function*>(tf);
+  ASSERT_NE(ofRec, nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Process(), nullptr);
+  const func_call* call = nullptr;
+  std::function<void(const any*)> find = [&](const any* x) {
+    if (x == nullptr || call) return;
+    if (const func_call* fc = any_cast<const func_call*>(x);
+        fc && fc->VpiName() == "f") {
+      call = fc;
+      return;
+    }
+    if (const begin* b = any_cast<const begin*>(x); b && b->Stmts())
+      for (const any* st : *b->Stmts()) find(st);
+    if (const assignment* as = any_cast<const assignment*>(x)) find(as->Rhs());
+    if (const always* a = any_cast<const always*>(x)) find(a->Stmt());
+    if (const initial* in = any_cast<const initial*>(x)) find(in->Stmt());
+    if (const event_control* ec = any_cast<const event_control*>(x))
+      find(ec->Stmt());
+  };
+  for (const process_stmt* ps : *top->Process()) find(ps);
+  ASSERT_NE(call, nullptr);
+  EXPECT_EQ(call->Function(), ofRec);
+}
+
+// SOH & "ab" is a string of three characters: ExprEval folds the
+// character to one character, not to its eight bits written as '0' and
+// '1' (#4804).
+TEST(VhdlUhdmBuilder, CharacterAndStringConcatenationFolds) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is port (o : out boolean); end;
+architecture a of t is
+  constant D : string := SOH & "ab";
+begin
+  o <= D'length = 3;
+end;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Param_assigns(), nullptr);
+  const param_assign* pa = findNamedLhs(top->Param_assigns(), "d");
+  ASSERT_NE(pa, nullptr);
+  UHDM::ExprEval eval;
+  bool invalid = false;
+  const expr* r = eval.reduceExpr(pa->Rhs(), invalid, top, nullptr, true);
+  const constant* c = any_cast<const constant*>(r);
+  ASSERT_NE(c, nullptr);
+  EXPECT_FALSE(invalid);
+  EXPECT_EQ(c->VpiConstType(), vpiStringConst);
+  EXPECT_EQ(c->VpiValue(), std::string("STRING:") + '\x01' + "ab");
+}
+
+// std.textio under -synth (#4792): a run-once process that writes lines to
+// a file and reads them back is built as the values it leaves on its
+// signals.  A line is an access to a STRING; a line of a file its
+// characters up to LF (nvc textio2).
+TEST(VhdlUhdmBuilder, SynthFoldsTextioLines) {
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"t.vhd", R"(
+use std.textio.all;
+entity t is
+  port (s1, s2, g1, s3, c1, g2, e : out boolean);
+end entity;
+architecture test of t is
+begin
+  process (all) is
+    file tmp      : text;
+    variable l    : line;
+    variable str  : string(1 to 5);
+    variable good : boolean;
+    variable ch   : character;
+  begin
+    file_open(tmp, "tmp.txt", WRITE_MODE);
+    write(l, string'("hello, world"));
+    writeline(tmp, l);
+    write(l, string'("secon"));
+    write(l, 'd');
+    writeline(tmp, l);
+    file_close(tmp);
+    file_open(tmp, "tmp.txt", READ_MODE);
+    readline(tmp, l);
+    read(l, str);
+    s1 <= str = "hello";
+    read(l, str);
+    s2 <= str = ", wor";
+    read(l, str, good);
+    g1 <= not good;
+    deallocate(l);
+    readline(tmp, l);
+    read(l, str);
+    s3 <= str = "secon";
+    read(l, ch);
+    c1 <= ch = 'd';
+    read(l, ch, good);
+    g2 <= not good;
+    e <= endfile(tmp);
+    file_close(tmp);
+  end process;
+end architecture;
+)"}},
+      {}, {{}, {}, {}, {"-synth"}});
+  ASSERT_NE(d.get(), nullptr);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const std::vector<std::vector<std::string>> folded =
+      foldedProcesses(d.get()->TopModules()->at(0));
+  ASSERT_EQ(folded.size(), 1);
+  EXPECT_EQ(folded[0], (std::vector<std::string>{
+                           "s1=true", "s2=true", "g1=true", "s3=true",
+                           "c1=true", "g2=true", "e=true"}));
 }
 
 }  // namespace SURELOG
