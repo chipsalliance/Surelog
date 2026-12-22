@@ -5,9 +5,6 @@
 -- invalid character (an error); here every character is a literal of
 -- t_abc.  An `in` port of t_abc_vec is compared with the value, and each
 -- check_<n> port is TRUE for every input.
--- EXPECTED TO FAIL: check_1 is not proven on read_uhdm's netlist: a string
--- literal of an array of a character enumeration is read as ASCII text,
--- not as the enumeration's positions (uhdm2rtlil #2215).
 entity value4 is
   port ( s : in bit_vector(1 to 3) := "000";
          eq_o : out boolean;
