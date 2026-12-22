@@ -11,8 +11,8 @@
 --     a row of one and a bit of that row, a vector of bits indexed from -2,
 --     and a two-dimensional array (#4725).
 -- Every c<n> is true and i1 is 60 (nvc 1.23.1); under -elabuhdm each one
--- folds to that constant, but the slices c19 and c20 and the element c36 of
--- the two-dimensional array, left unfolded.
+-- folds to that constant, but the slices c19 and c20, left unfolded.  An
+-- element of a row is read through the row's declared range (#4821).
 library ieee;
 use ieee.std_logic_1164.all;
 entity enumfold is

@@ -20426,4 +20426,77 @@ end architecture;
   }
 }
 
+// -elabuhdm -synth: in the elaborated model, an element a(i)(j) of a
+// constant array of arrays is read through the declared ranges (#4821),
+// and a bit of such an element through the element's declared range; a
+// character of a constant string of a character enumeration compares
+// with a character literal as that literal (#4822).  Each check
+// is TRUE (nvc), and folds to TRUE, not to FALSE.
+TEST(VhdlUhdmBuilder, SynthFoldsConstantArrayElementSelects) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  options.args.push_back("-synth");
+  VhdlDesign d({{"t.vhd", R"(
+entity t is
+  port (check_1, check_2, check_3, check_4, check_5, check_6, check_7,
+        check_8, check_9, check_10, check_11 : out boolean);
+end entity;
+architecture test of t is
+  type int_vec2 is array (natural range <>) of integer_vector;
+  constant a : int_vec2(1 to 3)(1 to 2) := ((1, 2), (3, 4), (5, 6));
+  constant b : int_vec2(3 downto 1)(2 downto 1) := ((1, 2), (3, 4), (5, 6));
+  type iv3 is array (integer range <>) of integer_vector(0 to 1);
+  constant c : iv3(-1 to 1) := ((10, 20), (30, 40), (50, 60));
+  type t_abc is ('a', 'b', 'c');
+  type t_abc_vec is array (natural range <>) of t_abc;
+  type t_mix is (x, 'b', y, 'a');
+  constant f : t_abc_vec(1 to 3) := "abc";
+  constant g : t_abc_vec(3 downto 1) := "abc";
+  constant s : string(1 to 3) := "abc";
+  type sarr is array (1 to 2) of string(1 to 3);
+  constant sa : sarr := ("xyz", "pqr");
+  type t_bv4_vec is array (integer range <>) of bit_vector(0 to 3);
+  constant p : t_bv4_vec(1 downto -1) := (x"c", x"3", x"a");
+  type t_bit2 is array (1 downto -1, 0 to 3) of bit;
+  constant md : t_bit2 := ("1100", "0011", "1010");
+begin
+  check_1 <= a(1)(1) = 1 and a(3)(2) = 6 and a(2)(1) = 3;
+  check_2 <= b(3)(2) = 1 and b(1)(1) = 6 and b(2)(2) = 3;
+  check_3 <= c(-1)(0) = 10 and c(1)(1) = 60 and c(0)(1) = 40;
+  check_4 <= f(1) = 'a' and f(3) = 'c' and f(1) /= 'b';
+  check_5 <= g(3) = 'a' and g(1) = 'c';
+  check_6 <= 'a' < f(2) and f(3) > 'b' and f(1) <= 'a';
+  check_7 <= s(1) = 'a' and s(3) = 'c' and s(2) /= 'c';
+  check_8 <= sa(2)(1) = 'p' and sa(1)(3) = 'z';
+  check_9 <= not (f(2) = 'a');
+  check_10 <= p(1)(0) = '1' and p(1)(3) = '0' and p(0)(2) = '1';
+  check_11 <= md(1, 0) = '1' and md(-1, 3) = '0' and md(0, 2) = '1';
+end architecture;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  Serializer r;
+  const std::vector<vpiHandle> restored = r.Restore(d.uhdm());
+  ASSERT_FALSE(restored.empty());
+  const design* rd = UhdmDesignFromVpiHandle(restored[0]);
+  ASSERT_NE(rd, nullptr);
+  ASSERT_NE(rd->TopModules(), nullptr);
+  const module_inst* top = findNamed<module_inst>(rd->TopModules(), "work@t");
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Cont_assigns(), nullptr);
+  std::map<std::string, std::string> folded;
+  for (const cont_assign* ca : *top->Cont_assigns()) {
+    const constant* k = any_cast<const constant*>(ca->Rhs());
+    folded[std::string(ca->Lhs() ? ca->Lhs()->VpiName() : "")] =
+        k ? std::string(k->VpiValue()) : "?";
+  }
+  for (int i = 1; i <= 11; ++i) {
+    const std::string name = StrCat("check_", i);
+    ASSERT_EQ(folded.count(name), 1u) << name;
+    const std::string& v = folded[name];
+    EXPECT_TRUE(v == "BIN:1" || v == "UINT:1") << name << " = " << v;
+  }
+}
+
 }  // namespace SURELOG

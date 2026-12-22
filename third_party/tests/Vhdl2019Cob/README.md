@@ -46,7 +46,6 @@ proof and reports every variant whose failing checks differ from its header:
 | `nvc/gensub5` | read_uhdm: `'length` of a call returning `'image` of a run-time enumeration value is an empty operand (check_3; uhdm2rtlil #2393) |
 | `nvc/issue924` | read_uhdm refusal: the implicit `to_string` of a run-time numeric_std `signed` value (uhdm2rtlil #2190) |
 | `nvc/gensub7` | read_uhdm: the numeric_bit instance's function-local `rv` (an array_var of bit) is never assigned (check_2; uhdm2rtlil #2379) |
-| `nvc/value4` | read_uhdm: a string literal of an array of a character enumeration is read as ASCII (check_1; uhdm2rtlil #2215) |
 | `ghdl/issue3271` | read_uhdm: a `'Z'` driven onto a std_logic port is connected as a constant (uhdm2rtlil #2211) |
 | `nvc/lcs2016_72b` | read_uhdm: `'length` of an unconstrained formal (check_4; uhdm2rtlil #2196) |
 | `nvc/cond2` | read_uhdm: the attributes of a slice actual of an unconstrained formal (check_3; uhdm2rtlil #2196) |
