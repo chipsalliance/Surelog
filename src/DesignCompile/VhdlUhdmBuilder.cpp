@@ -3074,6 +3074,15 @@ class VhdlUhdmBuilder::Impl {
               {makeRange(intConst(l, n), intConst(r, n), n, rg->VhpiIsUpP())},
               n);
       }
+      // x'index of an unconstrained formal x: x'left to x'right, which only
+      // the call knows -- not the whole index subtype, whose 'length is
+      // not x'length (#4807).
+      std::vector<range*> ranges;
+      if (it && object && (rs == nullptr || rs->empty()) &&
+          any_cast<const int_typespec*>(it) &&
+          rangesFromPrefix(p, false, sc, ranges, n, true, dim) &&
+          ranges.size() == 1)
+        return constrain(it, ranges, n);
       return it;
     }
     if (attr == "subtype") {
@@ -12877,12 +12886,40 @@ class VhdlUhdmBuilder::Impl {
     return intConst(v, c);
   }
 
+  // T'length, T'left, ... of a subtype T whose range is that of an
+  // unconstrained formal x, known only per call (`subtype idx is x'index`,
+  // `subtype t is x'subtype`): the same attribute of x, x'length(d) --
+  // there is no constant to fold, and T names no object (#4807).  Null for
+  // any other T, or when x no longer names what it named where T was
+  // declared.
+  expr* perCallTypeAttribute(const std::string& attr, const typespec* ts,
+                             Ctx* c, VScope& sc) {
+    if (attr != "length" && attr != "left" && attr != "right" &&
+        attr != "high" && attr != "low" && attr != "ascending")
+      return nullptr;
+    const VectorOfrange* rs = rangesOf(ts);
+    if (rs == nullptr || rs->size() != 1) return nullptr;
+    auto lb = m_perCallBounds.find(rs->front()->Left_expr());
+    auto rb = m_perCallBounds.find(rs->front()->Right_expr());
+    if (lb == m_perCallBounds.end() || rb == m_perCallBounds.end() ||
+        lb->second.prefix != rb->second.prefix ||
+        lb->second.dim != rb->second.dim || !lb->second.left || rb->second.left)
+      return nullptr;
+    VP::NameContext* xp = lb->second.prefix;
+    if (lb->second.obj == nullptr || xp->name() != nullptr) return nullptr;
+    const Sym* xs = sc.find(typeMarkName(xp));
+    if (xs == nullptr || xs->obj != lb->second.obj) return nullptr;
+    return prefixAttribute(attr.c_str(), xp, lb->second.dim, c, sc);
+  }
+
   expr* buildAttribute(const std::string& attr, any* prefix, const typespec* ts,
                        VP::NameContext* part, VP::Association_listContext* args,
                        VScope& sc) {
     int64_t v;
     if (args == nullptr && foldAttribute(attr, ts, v))
       return attrConst(attr, v, part);
+    if (args == nullptr && any_cast<ref_typespec*>(prefix))
+      if (expr* x = perCallTypeAttribute(attr, ts, part, sc)) return x;
     if (attr == "value" && args && ts)
       if (expr* k = foldValueAttribute(ts, args, part, sc)) return k;
     attribute_name* a = loc(s.MakeAttribute_name(), part);
@@ -16568,6 +16605,9 @@ class VhdlUhdmBuilder::Impl {
           x = asContextTypeOf(x, ts);
           x->VpiParent(v);
           v->Expr(x);
+        } else if (expr* x = implicitIntegerInit(vts, id)) {
+          x->VpiParent(v);
+          v->Expr(x);
         }
         addToScope(s, target, v);
         if (init == nullptr) noteMirrorVar(v, vts, target);
@@ -20062,6 +20102,25 @@ class VhdlUhdmBuilder::Impl {
   }
 
   // --------------------------------------------------------- declarations
+  // The implicit initial value of a signal or a variable of the predefined
+  // INTEGER, NATURAL or POSITIVE declared without one: T'left (LRM 6.4.2.3,
+  // 14.4.2.2), integer'low, 0 or 1.  Their int_typespecs have no range (a
+  // range would make them range-constrained subtypes), so a reader could
+  // not tell T'left: the object is given it as its initial value, as a
+  // range-constrained subtype gives it by its range (#4806).  Null for any
+  // other type.
+  expr* implicitIntegerInit(const typespec* ts, Ctx* c) {
+    if (any_cast<const int_typespec*>(ts) == nullptr) return nullptr;
+    if (const VectorOfrange* rs = rangesOf(ts); rs && !rs->empty())
+      return nullptr;
+    const std::string name = lower(ts->VpiName());
+    if ((name != "integer" && name != "natural" && name != "positive") ||
+        ts != builtinType(name))
+      return nullptr;
+    return intConst(name == "integer" ? INT64_MIN : (name == "natural" ? 0 : 1),
+                    c);
+  }
+
   // `signal s : t := v` / a port's `:= v`: the value the object has before
   // anything drives it (LRM 6.4.2.3, 14.7.3.4), on the net's (or a
   // variable-modelled object's) vpiExpr.  Not a driver.
@@ -20103,6 +20162,12 @@ class VhdlUhdmBuilder::Impl {
         if (sk->KW_BUS()) m_busSignals.insert(n);
       }
       setInitialValue(n, sd->conditional_expression(), sc, ts);
+      if (sd->conditional_expression() == nullptr)
+        if (nets* nt = any_cast<nets*>(n))
+          if (expr* x = implicitIntegerInit(ts, id)) {
+            x->VpiParent(nt);
+            nt->Expr(x);
+          }
       addNet(cont, n);
       Sym sy;
       sy.obj = n;

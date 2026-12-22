@@ -38,7 +38,6 @@ proof and reports every variant whose failing checks differ from its header:
 |---|---|
 | `nvc/signal32` | read_uhdm: a returned aggregate for a record's unconstrained `integer_vector` element is packed at 32 bits per integer (uhdm2rtlil #2343) |
 | `nvc/issue856` | read_uhdm: `p(i).f(j).x` through an array-view block port (uhdm2rtlil #2180) |
-| `nvc/issue1388` | Surelog: `idx'length` of a subtype `x'index` (x an unconstrained formal) is folded to 0, so the generic reverse returns its argument (check_1, check_2, check_4; Surelog #4807) |
 | `nvc/conv9` | read_uhdm: a nested record element is converted by position, not by name, and a conversion to a record with an unconstrained element is wrong (check_2 to check_4; uhdm2rtlil #2357) |
 | `nvc/image2` | read_uhdm refusal: `'image` of a non-static value, implicit `to_string` of a composite (uhdm2rtlil #2190) |
 | `nvc/range4` | read_uhdm: an array of `T'range'value` records is packed with 32-bit fields (uhdm2rtlil #2341) |
@@ -48,7 +47,6 @@ proof and reports every variant whose failing checks differ from its header:
 | `nvc/issue924` | read_uhdm refusal: the implicit `to_string` of a run-time numeric_std `signed` value (uhdm2rtlil #2190) |
 | `nvc/gensub7` | read_uhdm: the numeric_bit instance's function-local `rv` (an array_var of bit) is never assigned (check_2; uhdm2rtlil #2379) |
 | `nvc/value4` | read_uhdm: a string literal of an array of a character enumeration is read as ASCII (check_1; uhdm2rtlil #2215) |
-| `nvc/arith6` | Surelog: the predefined `integer` int_typespec has no range, so a variable read but never written loses its implicit initial value `integer'low` (check_1; Surelog #4806) |
 | `ghdl/issue3271` | read_uhdm: a `'Z'` driven onto a std_logic port is connected as a constant (uhdm2rtlil #2211) |
 | `nvc/lcs2016_72b` | read_uhdm: `'length` of an unconstrained formal (check_4; uhdm2rtlil #2196) |
 | `nvc/cond2` | read_uhdm: the attributes of a slice actual of an unconstrained formal (check_3; uhdm2rtlil #2196) |

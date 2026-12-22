@@ -26,7 +26,7 @@ case_stmt                                             21
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            1105
+constant                                            1112
 cont_assign                                            8
 design                                                 1
 enum_const                                            21
@@ -84,7 +84,7 @@ case_stmt                                             42
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            1105
+constant                                            1112
 cont_assign                                            8
 design                                                 1
 enum_const                                            26
@@ -28466,6 +28466,14 @@ design: (range_dir)
         \_int_typespec: (positive)
       |vpiName:left
       |vpiFullName:ieee@std_logic_1164.skip_whitespace.left
+      |vpiExpr:
+      \_constant: , line:1111:14, endln:1111:18
+        |vpiParent:
+        \_int_var: (ieee@std_logic_1164.skip_whitespace.left), line:1111:14, endln:1111:18
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
     |vpiVisibility:3
     |vpiIODecl:
     \_io_decl: (l), line:1109:5, endln:1109:6
@@ -29118,6 +29126,14 @@ design: (range_dir)
         \_int_typespec: (integer)
       |vpiName:i
       |vpiFullName:ieee@std_logic_1164.read.i
+      |vpiExpr:
+      \_constant: , line:1149:14, endln:1149:15
+        |vpiParent:
+        \_int_var: (ieee@std_logic_1164.read.i), line:1149:14, endln:1149:15
+        |vpiDecompile:-9223372036854775808
+        |vpiSize:64
+        |INT:-9223372036854775808
+        |vpiConstType:7
     |vpiVariables:
     \_bit_var: (ieee@std_logic_1164.read.lastu), line:1150:14, endln:1150:19
       |vpiParent:
@@ -30245,6 +30261,14 @@ design: (range_dir)
         \_int_typespec: (integer)
       |vpiName:i
       |vpiFullName:ieee@std_logic_1164.read.i
+      |vpiExpr:
+      \_constant: , line:1217:14, endln:1217:15
+        |vpiParent:
+        \_int_var: (ieee@std_logic_1164.read.i), line:1217:14, endln:1217:15
+        |vpiDecompile:-9223372036854775808
+        |vpiSize:64
+        |INT:-9223372036854775808
+        |vpiConstType:7
     |vpiVariables:
     \_bit_var: (ieee@std_logic_1164.read.lastu), line:1218:14, endln:1218:19
       |vpiParent:
@@ -32313,6 +32337,14 @@ design: (range_dir)
         \_int_typespec: (integer)
       |vpiName:i
       |vpiFullName:ieee@std_logic_1164.oread.i
+      |vpiExpr:
+      \_constant: , line:1314:14, endln:1314:15
+        |vpiParent:
+        \_int_var: (ieee@std_logic_1164.oread.i), line:1314:14, endln:1314:15
+        |vpiDecompile:-9223372036854775808
+        |vpiSize:64
+        |INT:-9223372036854775808
+        |vpiConstType:7
     |vpiVariables:
     \_bit_var: (ieee@std_logic_1164.oread.lastu), line:1315:14, endln:1315:19
       |vpiParent:
@@ -33436,6 +33468,14 @@ design: (range_dir)
         \_int_typespec: (integer)
       |vpiName:i
       |vpiFullName:ieee@std_logic_1164.oread.i
+      |vpiExpr:
+      \_constant: , line:1367:14, endln:1367:15
+        |vpiParent:
+        \_int_var: (ieee@std_logic_1164.oread.i), line:1367:14, endln:1367:15
+        |vpiDecompile:-9223372036854775808
+        |vpiSize:64
+        |INT:-9223372036854775808
+        |vpiConstType:7
     |vpiVariables:
     \_bit_var: (ieee@std_logic_1164.oread.lastu), line:1368:14, endln:1368:19
       |vpiParent:
@@ -35771,6 +35811,14 @@ design: (range_dir)
         \_int_typespec: (integer)
       |vpiName:i
       |vpiFullName:ieee@std_logic_1164.hread.i
+      |vpiExpr:
+      \_constant: , line:1457:14, endln:1457:15
+        |vpiParent:
+        \_int_var: (ieee@std_logic_1164.hread.i), line:1457:14, endln:1457:15
+        |vpiDecompile:-9223372036854775808
+        |vpiSize:64
+        |INT:-9223372036854775808
+        |vpiConstType:7
     |vpiVariables:
     \_bit_var: (ieee@std_logic_1164.hread.lastu), line:1458:14, endln:1458:19
       |vpiParent:
@@ -36894,6 +36942,14 @@ design: (range_dir)
         \_int_typespec: (integer)
       |vpiName:i
       |vpiFullName:ieee@std_logic_1164.hread.i
+      |vpiExpr:
+      \_constant: , line:1510:14, endln:1510:15
+        |vpiParent:
+        \_int_var: (ieee@std_logic_1164.hread.i), line:1510:14, endln:1510:15
+        |vpiDecompile:-9223372036854775808
+        |vpiSize:64
+        |INT:-9223372036854775808
+        |vpiConstType:7
     |vpiVariables:
     \_bit_var: (ieee@std_logic_1164.hread.lastu), line:1511:14, endln:1511:19
       |vpiParent:
@@ -56011,34 +56067,21 @@ design: (range_dir)
   |vpiParent:
   \_tagged_pattern: , line:1103:54, endln:1103:60
   |vpiName:default
-\_operation: , line:1113:11, endln:1113:20
-  |vpiParent:
-  \_operation: , line:1113:11, endln:1113:42
-  |vpiOpType:15
-  |vpiOperand:
-  \_ref_obj: (ieee@std_logic_1164.skip_whitespace.l), line:1113:11, endln:1113:12
-    |vpiParent:
-    \_operation: , line:1113:11, endln:1113:20
-    |vpiName:l
-    |vpiFullName:ieee@std_logic_1164.skip_whitespace.l
-    |vpiActual:
-    \_io_decl: (l), line:1109:5, endln:1109:6
-  |vpiOperand:
-  \_constant: , line:1113:16, endln:1113:20
-\_io_decl: (l), line:1109:5, endln:1109:6
+\_int_var: (ieee@std_logic_1164.skip_whitespace.left), line:1111:14, endln:1111:18
   |vpiParent:
   \_task: (ieee@std_logic_1164.skip_whitespace), line:1108:3, endln:1122:33
-  |vpiDirection:3
-  |vpiName:l
-  |vpiTypedef:
-  \_ref_typespec: (std_logic_1164::skip_whitespace::l::line)
+  |vpiTypespec:
+  \_ref_typespec: (std_logic_1164::skip_whitespace::left::positive)
     |vpiParent:
-    \_io_decl: (l), line:1109:5, endln:1109:6
-    |vpiName:line
-    |vpiFullName:std_logic_1164::skip_whitespace::l::line
+    \_int_var: (ieee@std_logic_1164.skip_whitespace.left), line:1111:14, endln:1111:18
+    |vpiName:positive
+    |vpiFullName:std_logic_1164::skip_whitespace::left::positive
     |vpiActual:
-    \_access_typespec: (line)
-  |vpiObjectClass:3
+    \_int_typespec: (positive)
+  |vpiName:left
+  |vpiFullName:ieee@std_logic_1164.skip_whitespace.left
+  |vpiExpr:
+  \_constant: , line:1111:14, endln:1111:18
 \_task: (ieee@std_logic_1164.skip_whitespace), line:1108:3, endln:1122:33
   |vpiParent:
   \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
@@ -56060,21 +56103,22 @@ design: (range_dir)
     |vpiFullName:ieee@std_logic_1164.skip_whitespace.c
   |vpiVariables:
   \_int_var: (ieee@std_logic_1164.skip_whitespace.left), line:1111:14, endln:1111:18
-    |vpiParent:
-    \_task: (ieee@std_logic_1164.skip_whitespace), line:1108:3, endln:1122:33
-    |vpiTypespec:
-    \_ref_typespec: (std_logic_1164::skip_whitespace::left::positive)
-      |vpiParent:
-      \_int_var: (ieee@std_logic_1164.skip_whitespace.left), line:1111:14, endln:1111:18
-      |vpiName:positive
-      |vpiFullName:std_logic_1164::skip_whitespace::left::positive
-      |vpiActual:
-      \_int_typespec: (positive)
-    |vpiName:left
-    |vpiFullName:ieee@std_logic_1164.skip_whitespace.left
   |vpiVisibility:3
   |vpiIODecl:
   \_io_decl: (l), line:1109:5, endln:1109:6
+    |vpiParent:
+    \_task: (ieee@std_logic_1164.skip_whitespace), line:1108:3, endln:1122:33
+    |vpiDirection:3
+    |vpiName:l
+    |vpiTypedef:
+    \_ref_typespec: (std_logic_1164::skip_whitespace::l::line)
+      |vpiParent:
+      \_io_decl: (l), line:1109:5, endln:1109:6
+      |vpiName:line
+      |vpiFullName:std_logic_1164::skip_whitespace::l::line
+      |vpiActual:
+      \_access_typespec: (line)
+    |vpiObjectClass:3
   |vpiStmt:
   \_begin: (ieee@std_logic_1164.skip_whitespace), line:1108:3, endln:1122:33
     |vpiParent:
@@ -56091,6 +56135,19 @@ design: (range_dir)
         |vpiOpType:26
         |vpiOperand:
         \_operation: , line:1113:11, endln:1113:20
+          |vpiParent:
+          \_operation: , line:1113:11, endln:1113:42
+          |vpiOpType:15
+          |vpiOperand:
+          \_ref_obj: (ieee@std_logic_1164.skip_whitespace.l), line:1113:11, endln:1113:12
+            |vpiParent:
+            \_operation: , line:1113:11, endln:1113:20
+            |vpiName:l
+            |vpiFullName:ieee@std_logic_1164.skip_whitespace.l
+            |vpiActual:
+            \_io_decl: (l), line:1109:5, endln:1109:6
+          |vpiOperand:
+          \_constant: , line:1113:16, endln:1113:20
         |vpiOperand:
         \_operation: , line:1113:25, endln:1113:42
           |vpiParent:
@@ -56665,6 +56722,8 @@ design: (range_dir)
       \_int_typespec: (integer)
     |vpiName:i
     |vpiFullName:ieee@std_logic_1164.read.i
+    |vpiExpr:
+    \_constant: , line:1149:14, endln:1149:15
   |vpiVariables:
   \_bit_var: (ieee@std_logic_1164.read.lastu), line:1150:14, endln:1150:19
     |vpiParent:
@@ -57672,6 +57731,8 @@ design: (range_dir)
       \_int_typespec: (integer)
     |vpiName:i
     |vpiFullName:ieee@std_logic_1164.read.i
+    |vpiExpr:
+    \_constant: , line:1217:14, endln:1217:15
   |vpiVariables:
   \_bit_var: (ieee@std_logic_1164.read.lastu), line:1218:14, endln:1218:19
     |vpiParent:
@@ -59410,6 +59471,8 @@ design: (range_dir)
       \_int_typespec: (integer)
     |vpiName:i
     |vpiFullName:ieee@std_logic_1164.oread.i
+    |vpiExpr:
+    \_constant: , line:1314:14, endln:1314:15
   |vpiVariables:
   \_bit_var: (ieee@std_logic_1164.oread.lastu), line:1315:14, endln:1315:19
     |vpiParent:
@@ -60338,6 +60401,8 @@ design: (range_dir)
       \_int_typespec: (integer)
     |vpiName:i
     |vpiFullName:ieee@std_logic_1164.oread.i
+    |vpiExpr:
+    \_constant: , line:1367:14, endln:1367:15
   |vpiVariables:
   \_bit_var: (ieee@std_logic_1164.oread.lastu), line:1368:14, endln:1368:19
     |vpiParent:
@@ -62147,6 +62212,8 @@ design: (range_dir)
       \_int_typespec: (integer)
     |vpiName:i
     |vpiFullName:ieee@std_logic_1164.hread.i
+    |vpiExpr:
+    \_constant: , line:1457:14, endln:1457:15
   |vpiVariables:
   \_bit_var: (ieee@std_logic_1164.hread.lastu), line:1458:14, endln:1458:19
     |vpiParent:
@@ -63075,6 +63142,8 @@ design: (range_dir)
       \_int_typespec: (integer)
     |vpiName:i
     |vpiFullName:ieee@std_logic_1164.hread.i
+    |vpiExpr:
+    \_constant: , line:1510:14, endln:1510:15
   |vpiVariables:
   \_bit_var: (ieee@std_logic_1164.hread.lastu), line:1511:14, endln:1511:19
     |vpiParent:
