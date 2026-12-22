@@ -5671,6 +5671,24 @@ vpiHandle UhdmWriter::write(PathId uhdmFileId) {
                            compiler->getErrorContainer());
       vhdl.setSvInstances(&compiler->getVhdlSvInstances());
       {
+        // The time unit a module's time literals are numbers of (as
+        // CompileExpression scales them), for its values of VHDL TIME
+        // generics.
+        std::map<std::string, double> timeUnits;
+        for (const auto& [name, def] : m_design->getModuleDefinitions()) {
+          const DesignElement* elem = def ? def->getDesignElement() : nullptr;
+          if (elem == nullptr ||
+              elem->m_timeInfo.m_type == TimeInfo::Type::None)
+            continue;
+          const TimeInfo& ti = elem->m_timeInfo;
+          timeUnits.emplace(
+              name,
+              static_cast<double>(TimeInfo::femtoSeconds(
+                  ti.m_timeUnit, static_cast<int32_t>(ti.m_timeUnitValue))));
+        }
+        vhdl.setSvTimeUnits(std::move(timeUnits));
+      }
+      {
         std::vector<DefParam*> external;
         m_design->collectExternalDefParams(
             external, [compiler](std::string_view name) {
