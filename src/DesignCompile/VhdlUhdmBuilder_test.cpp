@@ -19996,4 +19996,88 @@ end architecture;
                            "c1=true", "g2=true", "e=true"}));
 }
 
+TEST(VhdlUhdmBuilder, PredefinedIntegerObjectStartsAtLeft) {
+  // A signal or a variable of INTEGER, NATURAL or POSITIVE declared without
+  // an initial value starts at T'left: integer'low, 0, 1 (LRM 6.4.2.3,
+  // #4806).  An explicit one, and a range-constrained subtype, keep theirs.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is port (o : out integer); end entity;
+architecture a of t is
+  signal sn : natural;
+  signal sj : integer;
+  signal sk : integer := 5;
+  signal sr : integer range 3 to 9;
+  function f return integer is
+    variable j : integer;
+    variable p : positive;
+  begin
+    return j + p;
+  end function;
+begin
+  o <= f + sn + sj + sk + sr;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  auto netInit = [&](std::string_view name) -> const any* {
+    const nets* n = findNamed<const nets>(top->Nets(), name);
+    return n ? n->Expr() : nullptr;
+  };
+  EXPECT_EQ(constValue(netInit("sn")), 0);
+  EXPECT_EQ(constValue(netInit("sj")), INT64_MIN);
+  EXPECT_EQ(constValue(netInit("sk")), 5);
+  EXPECT_EQ(netInit("sr"), nullptr);
+  const function* f = nullptr;
+  if (top->Task_funcs())
+    for (const task_func* tf : *top->Task_funcs())
+      if (tf->VpiName() == "f") f = any_cast<const function*>(tf);
+  ASSERT_NE(f, nullptr);
+  const variables* j = findNamed<const variables>(f->Variables(), "j");
+  const variables* p = findNamed<const variables>(f->Variables(), "p");
+  ASSERT_NE(j, nullptr);
+  ASSERT_NE(p, nullptr);
+  EXPECT_EQ(constValue(j->Expr()), INT64_MIN);
+  EXPECT_EQ(constValue(p->Expr()), 1);
+}
+
+TEST(VhdlUhdmBuilder, IndexSubtypeOfUnconstrainedFormalIsPerCall) {
+  // subtype idx is x'index, x an unconstrained formal: idx'length is
+  // x'length, which only the call knows, not a folded constant (#4807).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is port (a : in bit_vector(15 to 20); o : out natural); end entity;
+architecture a of t is
+  function len (x : bit_vector) return natural is
+    subtype idx is x'index;
+  begin
+    return idx'length;
+  end function;
+begin
+  o <= len(a);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const function* f = nullptr;
+  if (top->Task_funcs())
+    for (const task_func* tf : *top->Task_funcs())
+      if (tf->VpiName() == "len") f = any_cast<const function*>(tf);
+  ASSERT_NE(f, nullptr);
+  const return_stmt* rs = any_cast<const return_stmt*>(f->Stmt());
+  if (rs == nullptr)
+    if (const begin* b = any_cast<const begin*>(f->Stmt()))
+      if (b->Stmts() && !b->Stmts()->empty())
+        rs = any_cast<const return_stmt*>(b->Stmts()->back());
+  ASSERT_NE(rs, nullptr);
+  const attribute_name* an =
+      any_cast<const attribute_name*>(rs->VpiCondition());
+  ASSERT_NE(an, nullptr);
+  EXPECT_EQ(an->VpiName(), "length");
+  const ref_obj* x = any_cast<const ref_obj*>(an->Prefix());
+  ASSERT_NE(x, nullptr);
+  EXPECT_EQ(x->VpiName(), "x");
+  EXPECT_NE(any_cast<const io_decl*>(x->Actual_group()), nullptr);
+}
+
 }  // namespace SURELOG
