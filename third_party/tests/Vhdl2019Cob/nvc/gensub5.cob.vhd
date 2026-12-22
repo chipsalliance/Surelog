@@ -7,10 +7,10 @@
 -- the instance reuses the generic's own name (`function f is new f`).
 -- The enumeration value comes from an `in` port; each upstream assertion
 -- is a check_<n> port, TRUE for every input.
--- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist:
--- state_t'image of the enumeration value, static or not, is not evaluated
--- in the generic function's to_string, nor the 'length of the string
--- result (uhdm2rtlil #2358, after #2190).
+-- EXPECTED TO FAIL: check_3 is not proven on read_uhdm's netlist: the
+-- 'length of f(st), a string built from state_t'image of the run-time
+-- value st, is an unsupported attribute_name, read as an empty operand
+-- (uhdm2rtlil #2393; checks 1 and 2 prove since #2358).
 entity gensub5 is
     port ( k : in natural range 0 to 3 := 0;
            len_o : out natural;

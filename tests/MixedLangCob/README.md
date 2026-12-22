@@ -60,6 +60,11 @@ covers one cross-language construct:
 | `vhdl_top_sv_cond_generics` | VHDL | VHDL-2019 conditional expressions setting an SV module's parameters in a component's generic map (`W => 8 when WIDE else 4`, a three-way `K`) and selecting a port actual |
 | `vhdl_top_sv_inferred_signal` | VHDL | VHDL signals of the unconstrained std_logic_vector taking their constraint from their initial value (VHDL-2019) at an SV module's ports, its width parameter set from their `'length` |
 | `vhdl_top_sv_record_conv` | VHDL | VHDL-2019 conversions between a VHDL record and a closely related SV package struct (elements in another order) as the actual of an SV module's struct input and on the formal side of its struct output |
+| `sv_top_vhdl_seqblock_clocked` | SV | a clock and a vector into a VHDL entity whose clocked process uses VHDL-2019 sequential blocks (block variables re-initialised every edge, a process variable kept across edges) |
+| `vhdl_top_sv_cond_return` | VHDL | SV module parameters computed by VHDL functions with VHDL-2019 conditional returns (`return 8 when wide;`), directly in a component's generic map and through a constant, in a for generate |
+| `sv_top_vhdl_integer64_ports` | SV | a 40-bit vector at a VHDL `integer range 0 to 2**40 - 1` port, a longint at a VHDL integer output, and 64-bit longint parameters (2**36, 2**37, -2**40) at a VHDL integer generic |
+| `vhdl_top_sv_struct_individual` | VHDL | an SV module's packed-struct ports associated element by element (`i.hi => a, ..., o.f => g`) with plain VHDL signals, next to whole-record actuals |
+| `sv_top_vhdl_gensub_generate` | SV | a VHDL entity, instantiated in an SV generate loop with the loop index as its generic, declaring a generic function instance (VHDL-2019 `parameter` keyword) per iteration of its own for generate |
 
 nvc cannot simulate SystemVerilog. The oracle of each test is therefore
 `golden.vhd`: the SystemVerilog side written in VHDL around the same VHDL
@@ -69,11 +74,9 @@ files after it into `<lib>`). nvc (`--std=2019`) runs
 `scripts/check_vhdl_cob_hand.py`. `golden.vhd` is not on the test's
 command line.
 
-Four tests are EXPECTED TO FAIL (see their headers):
+Two tests are EXPECTED TO FAIL (see their headers):
 
 | test | reason |
 |---|---|
-| `sv_top_vhdl_port_defaults` | read_uhdm: an unconnected `in` port of a VHDL entity with generics, instantiated from SV, does not take its default value (uhdm2rtlil #2345) |
-| `sv_top_vhdl_element_ports` | read_uhdm: bit-selects of a module-level ascending SV variable driven by a port select the wrong bits (check_3; uhdm2rtlil #2335) |
-| `sv_top_vhdl_boolean_vector` | read_uhdm: the same, on `logic [0:3] r` (check_2; uhdm2rtlil #2335) |
-| `sv_top_vhdl_wide_integer` | read_uhdm: the `$paramod` key truncates the 2**37 generic to 32 bits, sharing the 2**36 instance's module (check_2; uhdm2rtlil #2336) |
+| `vhdl_top_sv_cond_return` | Surelog: a function with conditional returns folds wrong at elaboration (Surelog #4809), and a function call as an SV module's generic map actual is not folded (Surelog #4810) |
+| `sv_top_vhdl_gensub_generate` | read_uhdm: an SV-instantiated VHDL entity's generate-local generic function instances all call iteration 0's (check_1, check_2; uhdm2rtlil #2401) |

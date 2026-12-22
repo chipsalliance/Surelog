@@ -7,9 +7,6 @@
 -- port) and `w : out a'element'subtype` -- on an entity instantiated
 -- twice, with a bit_vector and with a record of a std_logic_vector.  The
 -- data comes from `in` ports; each check_<n> port is TRUE for every input.
--- EXPECTED TO FAIL: check_3 and check_4 are not proven on read_uhdm's
--- netlist: the record aggregate actual (a => s, b => n) is packed at its
--- actuals' widths and resized to the port as one vector (uhdm2rtlil #2331).
 library ieee;
 use ieee.std_logic_1164.all;
 

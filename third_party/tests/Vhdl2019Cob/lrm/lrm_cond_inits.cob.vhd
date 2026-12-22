@@ -9,9 +9,6 @@
 -- signal inferred from that constant).
 -- The data comes from `in` ports; each check_<n> port is TRUE for every
 -- input.
--- EXPECTED TO FAIL: check_1 is not proven on read_uhdm's netlist: the
--- process variable t, read but never written, does not take its conditional
--- initial value (uhdm2rtlil #2328).
 entity lrm_cond_inits_core is
     generic ( MODE : natural := 0; FAST : boolean := false; G : natural := 5 );
     port ( x : in integer range -30 to 30;

@@ -120,7 +120,7 @@ Processing: -cd sv_top_vhdl_nested_record -parse -nocache -nobuiltin -nonote -no
 [WARNING] : 1
 [   NOTE] : 0
 Processing: -cd sv_top_vhdl_port_defaults -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm def_ent.vhd top.sv -l sv_top_vhdl_port_defaults.log
-[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_top_vhdl_port_defaults/top.sv:12:1: No timescale set for "sv_top_vhdl_port_defaults".
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_top_vhdl_port_defaults/top.sv:9:1: No timescale set for "sv_top_vhdl_port_defaults".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -320,7 +320,7 @@ Processing: -cd vhdl_uses_sv_package -parse -nocache -nobuiltin -nonote -noinfo 
 [WARNING] : 2
 [   NOTE] : 0
 Processing: -cd sv_top_vhdl_element_ports -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm elt_sel.vhd top.sv -l sv_top_vhdl_element_ports.log
-[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_top_vhdl_element_ports/top.sv:11:1: No timescale set for "sv_top_vhdl_element_ports".
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_top_vhdl_element_ports/top.sv:8:1: No timescale set for "sv_top_vhdl_element_ports".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -341,14 +341,14 @@ Processing: -cd sv_top_vhdl_cond_actuals -parse -nocache -nobuiltin -nonote -noi
 [WARNING] : 1
 [   NOTE] : 0
 Processing: -cd sv_top_vhdl_boolean_vector -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bvec.vhd top.sv -l sv_top_vhdl_boolean_vector.log
-[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_top_vhdl_boolean_vector/top.sv:11:1: No timescale set for "sv_top_vhdl_boolean_vector".
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_top_vhdl_boolean_vector/top.sv:8:1: No timescale set for "sv_top_vhdl_boolean_vector".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 1
 [   NOTE] : 0
 Processing: -cd sv_top_vhdl_wide_integer -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm wide.vhd top.sv -l sv_top_vhdl_wide_integer.log
-[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_top_vhdl_wide_integer/top.sv:11:1: No timescale set for "sv_top_vhdl_wide_integer".
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_top_vhdl_wide_integer/top.sv:8:1: No timescale set for "sv_top_vhdl_wide_integer".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -390,9 +390,45 @@ Processing: -cd vhdl_top_sv_record_conv -parse -nocache -nobuiltin -nonote -noin
 [  ERROR] : 0
 [WARNING] : 2
 [   NOTE] : 0
-Processed 54 tests.
+Processing: -cd sv_top_vhdl_seqblock_clocked -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm seq_core.vhd top.sv -l sv_top_vhdl_seqblock_clocked.log
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_top_vhdl_seqblock_clocked/top.sv:10:1: No timescale set for "sv_top_vhdl_seqblock_clocked".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 66
+[WARNING] : 1
+[   NOTE] : 0
+Processing: -cd vhdl_top_sv_cond_return -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sv_mul.sv top.vhd -l vhdl_top_sv_cond_return.log
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/vhdl_top_sv_cond_return/sv_mul.sv:3:1: No timescale set for "sv_mul".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 1
+[   NOTE] : 0
+Processing: -cd sv_top_vhdl_integer64_ports -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm wide.vhd top.sv -l sv_top_vhdl_integer64_ports.log
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_top_vhdl_integer64_ports/top.sv:8:1: No timescale set for "sv_top_vhdl_integer64_ports".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 1
+[   NOTE] : 0
+Processing: -cd vhdl_top_sv_struct_individual -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm sv_side.sv top.vhd -l vhdl_top_sv_struct_individual.log
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/vhdl_top_sv_struct_individual/sv_side.sv:3:1: No timescale set for "pair_pkg".
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/vhdl_top_sv_struct_individual/sv_side.sv:11:1: No timescale set for "sv_pair".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 2
+[   NOTE] : 0
+Processing: -cd sv_top_vhdl_gensub_generate -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm lanes.vhd top.sv -l sv_top_vhdl_gensub_generate.log
+[WRN:PA0205] ${SURELOG_DIR}/tests/MixedLangCob/sv_top_vhdl_gensub_generate/top.sv:11:1: No timescale set for "sv_top_vhdl_gensub_generate".
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 1
+[   NOTE] : 0
+Processed 59 tests.
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 72
 [   NOTE] : 0
