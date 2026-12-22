@@ -1436,12 +1436,15 @@ class VhdlUhdmBuilder::Impl {
   // declared `(x'range)` or `x'subtype`, or an alias `(x'reverse_range)`,
   // takes as is: the prefix x, its index, which bound it is, and what x
   // named there.  A loop over such a local's range runs in x's direction,
-  // the actual's (#4767).
+  // the actual's (#4767).  `element`: the bound is x(x'left)'left or
+  // x(x'left)'right, that of x's element, which elementOfObject writes for
+  // x'element (#4815).
   struct PerCallBound {
     VP::NameContext* prefix = nullptr;
     int64_t dim = 1;
     bool left = true;
     const any* obj = nullptr;
+    bool element = false;
   };
   std::map<const expr*, PerCallBound> m_perCallBounds;
   std::map<std::string, Sym> m_builtinEnumLits;
@@ -3126,6 +3129,21 @@ class VhdlUhdmBuilder::Impl {
   // when m is no such object.
   typespec* elementOfObject(VP::NameContext* p, typespec* et, Ctx* c,
                             VScope& sc) {
+    const Sym* sy = unconstrainedElementOf(p, et, sc);
+    if (sy == nullptr) return nullptr;
+    expr* l = elementAttribute("left", p, c, sc);
+    expr* r = elementAttribute("right", p, c, sc);
+    if (l == nullptr || r == nullptr) return nullptr;
+    // Its 'length, 'left, ... are those of m's element (#4815).
+    m_perCallBounds[l] = {p, 1, true, sy->obj, true};
+    m_perCallBounds[r] = {p, 1, false, sy->obj, true};
+    return constrain(et, {makeRange(l, r, c)}, c);
+  }
+
+  // The object m (a simple name) when its element type `et` is an
+  // unconstrained vector, whose bounds only m knows; else null.
+  const Sym* unconstrainedElementOf(VP::NameContext* p, const typespec* et,
+                                    VScope& sc) {
     if (et == nullptr || p == nullptr || p->name_literal() == nullptr ||
         p->name_literal()->identifier() == nullptr)
       return nullptr;
@@ -3136,26 +3154,27 @@ class VhdlUhdmBuilder::Impl {
       return nullptr;
     const Sym* sy = sc.find(typeMarkName(p));
     if (sy == nullptr || sy->kind != Sym::Object) return nullptr;
-    auto bound = [&](const char* which) -> expr* {
-      const ref_obj* m = any_cast<const ref_obj*>(buildName(p, sc));
-      if (m == nullptr) return nullptr;
-      bit_select* bs = loc(s.MakeBit_select(), c);
-      bs->VpiName(m->VpiName());
-      bs->VpiFullName(m->VpiFullName());
-      bs->Actual_group(const_cast<any*>(m->Actual_group()));
-      expr* idx = prefixAttribute("left", p, 1, c, sc);
-      idx->VpiParent(bs);
-      bs->VpiIndex(idx);
-      attribute_name* a = loc(s.MakeAttribute_name(), c);
-      a->VpiName(which);
-      bs->VpiParent(a);
-      a->Prefix(bs);
-      return a;
-    };
-    expr* l = bound("left");
-    expr* r = bound("right");
-    if (l == nullptr || r == nullptr) return nullptr;
-    return constrain(et, {makeRange(l, r, c)}, c);
+    return sy;
+  }
+
+  // m(m'left)'attr: the attribute of m's element subtype, which all of m's
+  // elements share.  Null when m is not an object name.
+  expr* elementAttribute(const char* attr, VP::NameContext* p, Ctx* c,
+                         VScope& sc) {
+    const ref_obj* m = any_cast<const ref_obj*>(buildName(p, sc));
+    if (m == nullptr) return nullptr;
+    bit_select* bs = loc(s.MakeBit_select(), c);
+    bs->VpiName(m->VpiName());
+    bs->VpiFullName(m->VpiFullName());
+    bs->Actual_group(const_cast<any*>(m->Actual_group()));
+    expr* idx = prefixAttribute("left", p, 1, c, sc);
+    idx->VpiParent(bs);
+    bs->VpiIndex(idx);
+    attribute_name* a = loc(s.MakeAttribute_name(), c);
+    a->VpiName(attr);
+    bs->VpiParent(a);
+    a->Prefix(bs);
+    return a;
   }
 
   // The type of a name that selects into an object: r.field, a(i),
@@ -12923,9 +12942,11 @@ class VhdlUhdmBuilder::Impl {
   // `subtype t is x'subtype`): the same attribute of x, x'length(d) --
   // there is no constant to fold, and T names no object (#4807).  Null for
   // any other T, or when x no longer names what it named where T was
-  // declared.
+  // declared.  T = x'element, x's element unconstrained: the same
+  // attribute of x's element, x(x'left)'length (#4815).  `elementOnly`:
+  // only that one.
   expr* perCallTypeAttribute(const std::string& attr, const typespec* ts,
-                             Ctx* c, VScope& sc) {
+                             Ctx* c, VScope& sc, bool elementOnly = false) {
     if (attr != "length" && attr != "left" && attr != "right" &&
         attr != "high" && attr != "low" && attr != "ascending")
       return nullptr;
@@ -12935,12 +12956,15 @@ class VhdlUhdmBuilder::Impl {
     auto rb = m_perCallBounds.find(rs->front()->Right_expr());
     if (lb == m_perCallBounds.end() || rb == m_perCallBounds.end() ||
         lb->second.prefix != rb->second.prefix ||
-        lb->second.dim != rb->second.dim || !lb->second.left || rb->second.left)
+        lb->second.dim != rb->second.dim || !lb->second.left ||
+        rb->second.left || lb->second.element != rb->second.element ||
+        (elementOnly && !lb->second.element))
       return nullptr;
     VP::NameContext* xp = lb->second.prefix;
     if (lb->second.obj == nullptr || xp->name() != nullptr) return nullptr;
     const Sym* xs = sc.find(typeMarkName(xp));
     if (xs == nullptr || xs->obj != lb->second.obj) return nullptr;
+    if (lb->second.element) return elementAttribute(attr.c_str(), xp, c, sc);
     return prefixAttribute(attr.c_str(), xp, lb->second.dim, c, sc);
   }
 
@@ -12952,6 +12976,14 @@ class VhdlUhdmBuilder::Impl {
       return attrConst(attr, v, part);
     if (args == nullptr && any_cast<ref_typespec*>(prefix))
       if (expr* x = perCallTypeAttribute(attr, ts, part, sc)) return x;
+    // c'length, c declared x'element (x's element unconstrained): of x's
+    // element, x(x'left)'length, which only the call knows (#4815).
+    if (args == nullptr)
+      if (const ref_obj* r = any_cast<const ref_obj*>(prefix)) {
+        const typespec* ots = objectTypespec(r);
+        if (ots == nullptr) ots = objectType(r->Actual_group());
+        if (expr* x = perCallTypeAttribute(attr, ots, part, sc, true)) return x;
+      }
     if (attr == "value" && args && ts)
       if (expr* k = foldValueAttribute(ts, args, part, sc)) return k;
     attribute_name* a = loc(s.MakeAttribute_name(), part);
@@ -14701,6 +14733,15 @@ class VhdlUhdmBuilder::Impl {
               idOf(chain[i + 1]->name_attribute_part()->attribute_designator());
           if (foldAttribute(ea, typeOf(at->Elem_typespec()), v))
             return attrConst(ea, v, chain[i + 1]);
+          // x'element'length, x's element unconstrained: x(x'left)'length,
+          // which only the call knows (#4815).
+          if (i == 1 && !chain[i + 1]->association_list() &&
+              (ea == "length" || ea == "left" || ea == "right" ||
+               ea == "high" || ea == "low" || ea == "ascending") &&
+              unconstrainedElementOf(chain[0], typeOf(at->Elem_typespec()), sc))
+            if (expr* x =
+                    elementAttribute(ea.c_str(), chain[0], chain[i + 1], sc))
+              return x;
         }
         cur = buildAttribute(attr, cur, ats, part, args, psc);
         if (args) i++;
@@ -18057,7 +18098,8 @@ class VhdlUhdmBuilder::Impl {
       if (lb == m_perCallBounds.end() || rb == m_perCallBounds.end() ||
           lb->second.prefix != rb->second.prefix ||
           lb->second.dim != rb->second.dim ||
-          lb->second.left == rb->second.left)
+          lb->second.left == rb->second.left || lb->second.element ||
+          rb->second.element)
         return nullptr;
       // x must still name what it named where the range was declared.
       VP::NameContext* xp = lb->second.prefix;
