@@ -20306,4 +20306,59 @@ end architecture;
   EXPECT_NE(any_cast<const io_decl*>(x->Actual_group()), nullptr);
 }
 
+TEST(VhdlUhdmBuilder, ElementAttributeOfUnconstrainedFormalIsPerCall) {
+  // c declared x'element, x an unconstrained formal whose element is
+  // unconstrained: c'length is x(x'left)'length, which only the call knows,
+  // and so is x'element'length (#4815).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity t is port (o1, o2 : out natural); end entity;
+architecture a of t is
+  type arr is array (natural range <>) of std_logic_vector;
+  function clen (x : arr) return natural is
+    constant c : x'element := (others => '0');
+  begin
+    return c'length;
+  end function;
+  function elen (x : arr) return natural is
+  begin
+    return x'element'length;
+  end function;
+  constant k : arr(0 to 1)(5 downto 0) := ("000000", "111111");
+begin
+  o1 <= clen(k);
+  o2 <= elen(k);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  for (const char* name : {"clen", "elen"}) {
+    const function* f = nullptr;
+    if (top->Task_funcs())
+      for (const task_func* tf : *top->Task_funcs())
+        if (tf->VpiName() == name) f = any_cast<const function*>(tf);
+    ASSERT_NE(f, nullptr) << name;
+    const return_stmt* rs = any_cast<const return_stmt*>(f->Stmt());
+    if (rs == nullptr)
+      if (const begin* b = any_cast<const begin*>(f->Stmt()))
+        if (b->Stmts() && !b->Stmts()->empty())
+          rs = any_cast<const return_stmt*>(b->Stmts()->back());
+    ASSERT_NE(rs, nullptr) << name;
+    const attribute_name* an =
+        any_cast<const attribute_name*>(rs->VpiCondition());
+    ASSERT_NE(an, nullptr) << name;
+    EXPECT_EQ(an->VpiName(), "length") << name;
+    // x(x'left)
+    const bit_select* bs = any_cast<const bit_select*>(an->Prefix());
+    ASSERT_NE(bs, nullptr) << name;
+    EXPECT_EQ(bs->VpiName(), "x") << name;
+    EXPECT_NE(any_cast<const io_decl*>(bs->Actual_group()), nullptr) << name;
+    const attribute_name* l = any_cast<const attribute_name*>(bs->VpiIndex());
+    ASSERT_NE(l, nullptr) << name;
+    EXPECT_EQ(l->VpiName(), "left") << name;
+  }
+}
+
 }  // namespace SURELOG
