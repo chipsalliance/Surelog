@@ -5,11 +5,6 @@
 -- Each check_<n> port is TRUE for every input value.
 -- Oracle: golden.vhd, the SystemVerilog module written in VHDL, run under
 -- nvc (--std=2019) with every check TRUE.
--- EXPECTED TO FAIL: check_1 to check_3 are not proven on read_uhdm's
--- netlist: the SV instances keep their default parameters -- pick_w's
--- conditional returns fold wrong at elaboration (Surelog #4809), and a
--- function call as an SV module's generic map actual is not folded
--- (Surelog #4810).
 library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;

@@ -18840,6 +18840,160 @@ end;
   }
 }
 
+// A user "=" on a record is called, not the predefined equality, when an
+// operand is an aggregate, `(a, t) = tagged_t'(a, '0')`, and in an instance
+// of a generic function on an element of a formal of an unconstrained array
+// type, `v(0) = k` (#4808).
+TEST(VhdlUhdmBuilder, UserEqualityOnAggregateAndArrayElement) {
+  VhdlDesign d({R"(
+package peq_pkg is
+  type tagged_t is record
+    val : integer range 0 to 255;
+    tag : bit;
+  end record;
+  type tagged_arr is array (natural range <>) of tagged_t;
+  function "=" (l, r : tagged_t) return boolean;
+end package;
+package body peq_pkg is
+  function "=" (l, r : tagged_t) return boolean is
+  begin
+    return l.val = r.val;
+  end function;
+end package body;
+
+use work.peq_pkg.all;
+entity peq is
+  port (a : in integer range 0 to 255; t : in bit;
+        check_1, check_2 : out boolean);
+end entity;
+architecture test of peq is
+  function cnt
+    generic (type T is private;
+             type A is array (natural range <>) of T;
+             function "=" (l, r : T) return boolean is <>)
+    parameter (v : A; k : T) return boolean is
+  begin
+    return v(0) = k;
+  end function;
+  function cnt_tg is new cnt generic map (T => tagged_t, A => tagged_arr);
+  signal sv : tagged_arr(0 to 0);
+begin
+  sv(0) <= (a, t);
+  check_1 <= (a, t) = tagged_t'(a, '0');
+  check_2 <= cnt_tg(sv, tagged_t'(a, '0'));
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  auto userEq = [](const any* x) {
+    const func_call* fc = any_cast<const func_call*>(x);
+    return fc && fc->VpiName() == "=" && fc->Function() &&
+           fc->Function()->VpiFullName() == "work@peq_pkg.=";
+  };
+  EXPECT_TRUE(userEq(contRhs(top, "check_1")));
+  ASSERT_NE(top->Task_funcs(), nullptr);
+  const function* f = findNamed<function>(top->Task_funcs(), "cnt_tg");
+  ASSERT_NE(f, nullptr);
+  const begin* b = any_cast<const begin*>(f->Stmt());
+  ASSERT_NE(b, nullptr);
+  ASSERT_NE(b->Stmts(), nullptr);
+  const return_stmt* r = any_cast<const return_stmt*>(b->Stmts()->front());
+  ASSERT_NE(r, nullptr);
+  EXPECT_TRUE(userEq(r->VpiCondition()));
+}
+
+// A function with VHDL-2019 conditional returns (`return 1 when i = 0;`),
+// called where its value must be known at elaboration (a constant setting
+// a generic), folds to the value of the first alternative whose condition
+// holds; an unaffected one, or none, goes on to the next statement (#4809).
+TEST(VhdlUhdmBuilder, ConditionalReturnFolded) {
+  VhdlDesign d({R"(
+entity sub is
+  generic (K : integer := 1);
+  port (y : out integer);
+end entity;
+architecture rtl of sub is begin y <= K; end architecture;
+
+entity top is
+  generic (N : natural := 3);
+  port (y1, y2, y3, y4, y5 : out integer);
+end entity;
+architecture rtl of top is
+  function f (i : natural) return natural is
+  begin
+    return 1 when i = 0;
+    return 2 * i + 1;
+  end function;
+  function g (w : boolean; n : natural) return natural is
+  begin
+    return 8 when w;
+    return unaffected when n > 5 else 4 when n < 2 else 6;
+    return 9;
+  end function;
+  constant C1 : natural := f(N);
+  constant C2 : natural := f(0);
+  constant C3 : natural := g(true, 0);
+  constant C4 : natural := g(false, N);
+  constant C5 : natural := g(false, 7);
+begin
+  u1 : entity work.sub generic map (K => C1) port map (y => y1);
+  u2 : entity work.sub generic map (K => C2) port map (y => y2);
+  u3 : entity work.sub generic map (K => C3) port map (y => y3);
+  u4 : entity work.sub generic map (K => C4) port map (y => y4);
+  u5 : entity work.sub generic map (K => C5) port map (y => y5);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* top =
+      findNamed<module_inst>(d.get()->TopModules(), "work@top");
+  ASSERT_NE(top, nullptr);
+  const std::vector<std::pair<std::string_view, int64_t>> expected{
+      {"u1", 7}, {"u2", 1}, {"u3", 8}, {"u4", 6}, {"u5", 9}};
+  for (const auto& [inst, k] : expected)
+    EXPECT_EQ(paramValue(findNamed<module_inst>(top->Modules(), inst), "k"), k)
+        << inst;
+}
+
+// A function call as the generic map actual of a SystemVerilog module's
+// instance (`K => f_if(N)`, which the grammar reads as the conversion
+// f_if of N) gives the parameter the call's value (#4810).
+TEST(VhdlUhdmBuilder, MixedFunctionCallGenericToSv) {
+  VhdlDesign d(std::vector<std::pair<std::string, std::string_view>>{
+      {"m.sv", R"(module sv_k #(parameter int K = 1) (output int y);
+  assign y = K;
+endmodule
+)"},
+      {"top.vhd", R"(entity crt is
+  generic (N : natural := 3);
+  port (y1, y2, y3 : out integer);
+end entity;
+architecture rtl of crt is
+  component sv_k is
+    generic (K : integer := 1);
+    port (y : out integer);
+  end component;
+  function f_if (i : natural) return natural is
+  begin
+    if i = 0 then return 1; end if;
+    return 2 * i + 1;
+  end function;
+begin
+  u1 : sv_k generic map (K => f_if(N)) port map (y => y1);
+  u2 : sv_k generic map (f_if(2)) port map (y => y2);
+  u3 : sv_k generic map (K => integer(2.6)) port map (y => y3);
+end architecture;
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  EXPECT_EQ(paramValue(findNamed<module_inst>(top->Modules(), "u1"), "K"), 7);
+  EXPECT_EQ(paramValue(findNamed<module_inst>(top->Modules(), "u2"), "K"), 5);
+  EXPECT_EQ(paramValue(findNamed<module_inst>(top->Modules(), "u3"), "K"), 3);
+}
+
 // f(2, 1), f's one parameter defaulted, cannot be a call of two actuals:
 // it is f() indexed by (2, 1).  func1(1), whose result is required to be
 // an element, is func1() indexed (#4778).

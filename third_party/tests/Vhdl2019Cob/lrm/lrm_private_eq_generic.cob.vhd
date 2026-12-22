@@ -7,10 +7,6 @@
 -- the predefined "=" of one record type, and a USER-DEFINED "=" of another
 -- record type, declared in its package, that ignores a tag element.  The
 -- data comes from `in` ports; each check_<n> port is TRUE for every input.
--- EXPECTED TO FAIL: check_3 and check_4 are not proven on read_uhdm's
--- netlist: in count_tg, v(i) = k (an element of the generic array type A)
--- is emitted as the predefined equality, not the user "=" of tagged_t
--- that the box default names (Surelog #4808).
 package lrm_private_eq_generic_pkg is
     type pt is record
         x, y : integer range 0 to 15;
