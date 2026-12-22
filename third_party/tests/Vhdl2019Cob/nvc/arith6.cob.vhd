@@ -8,7 +8,8 @@
 -- input.
 -- EXPECTED TO FAIL: check_1 is not proven on read_uhdm's netlist: the
 -- variable i, read but never written, does not take its implicit initial
--- value integer'low (uhdm2rtlil #2328).
+-- value integer'low -- the predefined INTEGER int_typespec Surelog writes
+-- has no range (Surelog #4806).
 entity arith6 is
   port ( a : in natural range 0 to 1023 := 0;
          b : in integer range -512 to 511 := 0;

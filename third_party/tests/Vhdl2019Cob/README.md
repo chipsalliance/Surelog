@@ -36,34 +36,30 @@ proof and reports every variant whose failing checks differ from its header:
 
 | variant | reason |
 |---|---|
-| `nvc/issue970` | read_uhdm: compile-time `x(i)` of an integer-array formal reads bit i (check_1, uhdm2rtlil #2344); variables read but never written (check_3, uhdm2rtlil #2328) |
 | `nvc/signal32` | read_uhdm: a returned aggregate for a record's unconstrained `integer_vector` element is packed at 32 bits per integer (uhdm2rtlil #2343) |
-| `nvc/seqblock1` | read_uhdm: a block constant's initial value reads the block's later, hiding variable (check_1, uhdm2rtlil #2342) |
 | `nvc/issue856` | read_uhdm: `p(i).f(j).x` through an array-view block port (uhdm2rtlil #2180) |
-| `nvc/issue1388` | read_uhdm: a function-local ascending vector written through a stepped index |
-| `nvc/gentype7` | read_uhdm: a block's signal is connected to another block's same-named package signal (uhdm2rtlil #2340) |
+| `nvc/issue1388` | Surelog: `idx'length` of a subtype `x'index` (x an unconstrained formal) is folded to 0, so the generic reverse returns its argument (check_1, check_2, check_4; Surelog #4807) |
 | `nvc/conv9` | read_uhdm: a nested record element is converted by position, not by name, and a conversion to a record with an unconstrained element is wrong (check_2 to check_4; uhdm2rtlil #2357) |
 | `nvc/image2` | read_uhdm refusal: `'image` of a non-static value, implicit `to_string` of a composite (uhdm2rtlil #2190) |
 | `nvc/range4` | read_uhdm: an array of `T'range'value` records is packed with 32-bit fields (uhdm2rtlil #2341) |
 | `nvc/issue1274` | read_uhdm refusal: `r(k)(m) := ...`, a write to an element of an element of a local array of integer arrays in a function evaluated at compile time (uhdm2rtlil #2320) |
 | `nvc/attr18` | read_uhdm refusal: `'image` of a non-static value (uhdm2rtlil #2190) |
-| `nvc/gensub5` | read_uhdm: `'image` of an enumeration value, static or not, is not evaluated in the generic function's `to_string` (uhdm2rtlil #2358) |
+| `nvc/gensub5` | read_uhdm: `'length` of a call returning `'image` of a run-time enumeration value is an empty operand (check_3; uhdm2rtlil #2393) |
 | `nvc/issue924` | read_uhdm refusal: the implicit `to_string` of a run-time numeric_std `signed` value (uhdm2rtlil #2190) |
-| `nvc/gensub7` | read_uhdm: an unconstrained value generic of a generic function is read with no width (check_1, check_2; uhdm2rtlil #2339) |
-| `nvc/protected12` | read_uhdm: a method call whose prefix is a hier_path (`sv.inc1`, a call of `sv.c1.increment` through an alias) is not imported (uhdm2rtlil #2348) |
+| `nvc/gensub7` | read_uhdm: the numeric_bit instance's function-local `rv` (an array_var of bit) is never assigned (check_2; uhdm2rtlil #2379) |
 | `nvc/value4` | read_uhdm: a string literal of an array of a character enumeration is read as ASCII (check_1; uhdm2rtlil #2215) |
-| `nvc/arith6` | read_uhdm: a variable read but never written does not take its implicit initial value (`integer'left`) (check_1; uhdm2rtlil #2328) |
+| `nvc/arith6` | Surelog: the predefined `integer` int_typespec has no range, so a variable read but never written loses its implicit initial value `integer'low` (check_1; Surelog #4806) |
 | `ghdl/issue3271` | read_uhdm: a `'Z'` driven onto a std_logic port is connected as a constant (uhdm2rtlil #2211) |
-| `nvc/gtype1` | read_uhdm: with a run-time actual, `element & call` in a conditional return loses its right operand, and `'length` of a call returning a conditional expression is not evaluated (check_2, check_3; uhdm2rtlil #2333, after #2279 / #2280) |
 | `nvc/lcs2016_72b` | read_uhdm: `'length` of an unconstrained formal (check_4; uhdm2rtlil #2196) |
 | `nvc/cond2` | read_uhdm: the attributes of a slice actual of an unconstrained formal (check_3; uhdm2rtlil #2196) |
 | `nvc/reflect6` | read_uhdm: an element select by a signed index into a `-1 to 1` array misses the negative index (check_4; uhdm2rtlil #2283) |
-| `nvc/initial` | read_uhdm: a process variable whose elements are not all written does not take its initial value (check_3; uhdm2rtlil #2328) |
-| `nvc/record40` | read_uhdm: a variable never written loses its initial value (check_4; uhdm2rtlil #2328) |
-| `lrm/lrm_cond_actuals` | read_uhdm: `a + b + 1` in the else arm of a conditional expression is zero-extended (check_3; uhdm2rtlil #2329) |
-| `lrm/lrm_cond_inits` | read_uhdm: a process variable never written does not take its conditional initial value (check_1; uhdm2rtlil #2328) |
-| `lrm/lrm_iface_element` | read_uhdm: a record aggregate port actual is packed at its actuals' widths (check_3, check_4; uhdm2rtlil #2331) |
-| `lrm/lrm_seqblock_subprog` | read_uhdm: sequential-block variables in a function, read but never written, do not take their initial values (check_1, check_3; uhdm2rtlil #2328) |
+| `nvc/initial` | read_uhdm: a process variable whose elements are not all written loses its initial value for the others (check_3; uhdm2rtlil #2361) |
 | `lrm/lrm_empty_record` | read_uhdm: a signed record field passed as a function's integer actual is zero-extended (check_3; uhdm2rtlil #2356) |
 | `lrm/lrm_inferred_constraints` | read_uhdm: a process variable loses its initial value for the elements the process does not write (check_4; uhdm2rtlil #2361) |
-| `lrm/lrm_return_size_targets` | read_uhdm: an alias of an unconstrained formal, indexed in a loop, is "Could not find wire" once the function is called with a slice actual (uhdm2rtlil #2362) |
+| `lrm/lrm_genpkg_subprog` | read_uhdm: a compile-time call of a generic function with an interface-package generic loses the package's function and constant (check_4; uhdm2rtlil #2395) |
+| `lrm/lrm_integer64` | read_uhdm: a non-negative integer-range port wider than 32 bits is sign-extended (check_1, check_2; uhdm2rtlil #2396) |
+| `lrm/lrm_private_eq_generic` | Surelog: `v(i) = k` on an element of a generic array type stays the predefined equality instead of the user `"="` the box default names (check_3, check_4; Surelog #4808) |
+| `lrm/lrm_view_individual_assoc` | read_uhdm: a view port associated element by element with plain signals drives its in elements back (check_1; uhdm2rtlil #2397) |
+| `lrm/lrm_view_procedure_param` | read_uhdm: `q(i).op` on an array-of-records signal parameter of a procedure is not resolved (check_4; uhdm2rtlil #2398) |
+| `lrm/lrm_array_discrete_index` | read_uhdm: a loop body `k := k + 1; s := s + k * ...` reads a stale k (check_1, check_2, check_4; uhdm2rtlil #2399) |
+| `lrm/lrm_element_class_generic` | read_uhdm refusal: a loop over `x'range` whose actual is another call's result (uhdm2rtlil #2400, #2332) |

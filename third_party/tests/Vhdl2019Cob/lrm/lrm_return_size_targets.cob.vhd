@@ -6,10 +6,6 @@
 -- whose generic N sizes the targets, with a slice, a record element and
 -- ascending and descending signals and variables as targets.  The data
 -- comes from `in` ports; each check_<n> port is TRUE for every input.
--- EXPECTED TO FAIL: read_uhdm stops on spread's alias xa of its formal,
--- indexed in the loop over r'range, once spread is called with a slice
--- actual (p.lo <= spread(x(0 to 1))): "Could not find wire 'xa' for bit
--- select" (uhdm2rtlil #2362).
 package lrm_return_size_targets_g is
     generic ( N : positive );
     subtype word_t is bit_vector(N - 1 downto 0);

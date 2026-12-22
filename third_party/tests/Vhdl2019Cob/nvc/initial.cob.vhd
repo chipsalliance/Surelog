@@ -10,8 +10,8 @@
 -- check_<n> port is TRUE for every input.
 -- EXPECTED TO FAIL: check_3 is not proven on read_uhdm's netlist: the
 -- process variable v1, whose elements other than v1(4) are never written,
--- does not take its initial value (uhdm2rtlil #2328; it aborted on #2267
--- before).
+-- loses its initial value for those elements (uhdm2rtlil #2361; it aborted
+-- on #2267, then failed on #2328, before).
 entity initial is
     port ( a : in integer range -100 to 100 := 0;
            s_o : out integer;

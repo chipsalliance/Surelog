@@ -6,9 +6,6 @@
 -- on an entity instantiated twice,
 -- and a conditional expression as a concurrent check.  The data comes from
 -- `in` ports; each check_<n> port is TRUE for every input.
--- EXPECTED TO FAIL: check_3 is not proven on read_uhdm's netlist: `y2 = a +
--- b + 1` in the else arm of the conditional is computed with a + b
--- zero-extended (uhdm2rtlil #2329).
 entity lrm_cond_actuals_add is
     port ( x : in integer range -64 to 63;
            v : in bit_vector(3 downto 0);

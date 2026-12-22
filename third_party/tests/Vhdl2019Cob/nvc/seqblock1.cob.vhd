@@ -5,9 +5,6 @@
 -- (c := a + 1) and then hides it with a variable of its own.  The loop
 -- bound is an `in` port, and each upstream assertion is a check_<n> port
 -- that is TRUE for every input value.
--- EXPECTED TO FAIL: check_1 is not proven on read_uhdm's netlist: the
--- block constant c's initial value reads the block's hiding variable a,
--- not the process variable (uhdm2rtlil #2342).
 entity seqblock1 is
     port ( n : in natural range 1 to 100 := 100;
            c_o, a_o : out integer;

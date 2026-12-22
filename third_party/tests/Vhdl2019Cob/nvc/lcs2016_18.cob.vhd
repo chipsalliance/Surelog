@@ -35,6 +35,8 @@ begin
         i2 := b;
         i3 := 1 + a mod 3;
         e := d;
+        -- Every element is written on each activation: no state is kept.
+        v2 := (others => (others => "0000"));
         v2(2, b) := e;
         check_1 <= i1 = a and i2 = b and c7 = 23 and c8;
         check_2 <= s1'low = 1 and s1'high = 3 and i3 = 1 + a mod 3 and c13 = 2

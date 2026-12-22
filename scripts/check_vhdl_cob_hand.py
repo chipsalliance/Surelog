@@ -23,10 +23,15 @@ named subtype) or an enumeration that does not fill its bits is held in
 range through a wrapper, ok_<n> = !in_range or check_<n>.  The failing checks
 are compared with the `EXPECTED TO FAIL` header of the case: the checks it
 names (`check_2`, `check_1 to check_3`, or every check when it names none).
+A proof is vacuous when the netlist has a combinational loop (yosys `check`
+reports a logic loop): sat can then prove anything, so such a case is
+reported as not proven ("vacuous: ...").  --suite proves the cases of other
+*Cob suites under third_party/tests (same batch.txt format as Vhdl2019Cob)
+instead of the hand-written ones.
 
   scripts/check_vhdl_cob_hand.py [--nvc nvc] [name ...]
   scripts/check_vhdl_cob_hand.py --prove --yosys Y --plugin P [--surelog S]
-                                 [-j N] [name ...]
+                                 [--suite S ...] [-j N] [name ...]
 """
 
 import argparse
@@ -149,9 +154,13 @@ def run(cmd, cwd, timeout=900):
   return r.returncode, r.stdout + r.stderr
 
 
-def proof_cases():
-  """(name, cwd, surelog args, top, file holding the header) of every case."""
-  for suite, root in (('Vhdl2019Cob', VHDL2019), ('MixedLangCob', MIXED)):
+def proof_cases(suites=None):
+  """(name, cwd, surelog args, top, file holding the header) of every case of
+  the hand-written suites, or of the named *Cob suites under
+  third_party/tests."""
+  roots = ([(s, os.path.join(ROOT, 'third_party', 'tests', s)) for s in suites]
+           if suites else [('Vhdl2019Cob', VHDL2019), ('MixedLangCob', MIXED)])
+  for suite, root in roots:
     for line in open(os.path.join(root, 'batch.txt')):
       args = shlex.split(line)
       if not args:
@@ -164,7 +173,7 @@ def proof_cases():
         elif a.startswith('--work=') or (
             re.search(r'\.(vhdl?|sv|v)$', a, re.I) and args[i - 1] != '-l'):
           files.append(a)
-      if suite == 'Vhdl2019Cob':
+      if suite != 'MixedLangCob':
         top = os.path.basename(files[-1]).split('.cob.')[0]
         header = os.path.join(cwd, files[-1])
       else:
@@ -173,7 +182,10 @@ def proof_cases():
                        if not f.startswith('-') and 'EXPECTED TO FAIL' in open(os.path.join(cwd, f),
                                                      errors='replace').read()),
                       None)
-      yield f'{suite}/{top}', cwd, extra + files, top, header
+      # A suite named with --suite is named by file: its tops repeat.
+      name = (os.path.relpath(os.path.join(cwd, files[-1]), root)
+              if suites else top)
+      yield f'{suite}/{name}', cwd, extra + files, top, header
 
 
 def expected_fails(header):
@@ -279,6 +291,19 @@ def in_ranges(src, top):
   return out
 
 
+def logic_loop(yosys, plugin, read, work):
+  """The combinational loop yosys `check` finds in the netlist `read`
+  builds, or None.  A sat proof through such a loop is vacuous."""
+  rc, out = run([yosys, '-m', plugin, '-p', read + 'check'], work)
+  m = re.search(r'found logic loop in module (\S+)', out)
+  if m:
+    return m.group(1).rstrip(':')
+  if rc:
+    m = re.findall(r'^ERROR: (.*)$', out, re.M)
+    raise RuntimeError(m[0] if m else f'exit {rc}')
+  return None
+
+
 def prove(case, surelog, yosys, plugin, scratch):
   """(name, failing checks or an error string, expected fails)."""
   name, cwd, args, top, header = case
@@ -307,8 +332,10 @@ def prove(case, surelog, yosys, plugin, scratch):
     return name, 'read_uhdm: ' + (m[0] if m else f'exit {rc}'), expected
   modules = json.load(open(os.path.join(work, 'top.json')))['modules']
   if top not in modules:
-    top = next(m for m, d in modules.items()
-               if d.get('attributes', {}).get('top'))
+    top = next((m for m, d in modules.items()
+                if d.get('attributes', {}).get('top')), None)
+    if top is None:
+      return name, 'read_uhdm: no top module', expected
   ports = modules[top]['ports']
   checks = sorted((p for p in ports if p.startswith('check_')),
                   key=lambda p: int(p[6:]) if p[6:].isdigit() else 0)
@@ -367,6 +394,9 @@ def prove(case, surelog, yosys, plugin, scratch):
     return rc == 0
 
   try:
+    loop = logic_loop(yosys, plugin, read, work)
+    if loop:
+      return name, f'vacuous: combinational loop in {loop}', expected
     if proven(checks):
       return name, set(), expected
     return name, {c for c in checks if not proven([c])}, expected
@@ -374,11 +404,16 @@ def prove(case, surelog, yosys, plugin, scratch):
     return name, f'yosys: {e}', expected
 
 
+def check_key(c):
+  """Sort key of a check port: check_<n> by n, other names after them."""
+  return (0, int(c[6:]), '') if c[6:].isdigit() else (1, 0, c)
+
+
 def prove_all(args):
   scratch = tempfile.mkdtemp()
   failed = 0
   try:
-    todo = [c for c in proof_cases()
+    todo = [c for c in proof_cases(args.suite)
             if not args.names or any(n in c[0] for n in args.names)]
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
       for name, fails, expected in pool.map(
@@ -392,7 +427,7 @@ def prove_all(args):
                                if expected else '')
           failed += expected is not None
         else:
-          names = ' '.join(sorted(fails, key=lambda c: int(c[6:])))
+          names = ' '.join(sorted(fails, key=check_key))
           if expected is None:
             status = 'FAILS: ' + names
             failed += 1
@@ -400,7 +435,7 @@ def prove_all(args):
             status = 'fails as expected: ' + names
           else:
             status = (f'fails {names}; its header names '
-                      + ' '.join(sorted(expected, key=lambda c: int(c[6:]))))
+                      + ' '.join(sorted(expected, key=check_key)))
             failed += 1
         print(f'{name}: {status}', flush=True)
   finally:
@@ -418,6 +453,9 @@ def main():
                   default=os.path.join(ROOT, 'build', 'bin', 'surelog'))
   ap.add_argument('--yosys', default=shutil.which('yosys'))
   ap.add_argument('--plugin', help="uhdm2rtlil's uhdm2rtlil.so")
+  ap.add_argument('--suite', action='append',
+                  help='with --prove: a *Cob suite under third_party/tests '
+                  'to prove instead of the hand-written ones (repeatable)')
   ap.add_argument('-j', '--jobs', type=int, default=4)
   args = ap.parse_args()
   if args.prove:

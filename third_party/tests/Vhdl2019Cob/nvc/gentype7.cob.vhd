@@ -5,9 +5,6 @@
 -- whose generic package declares a signal of the generic array type.  The
 -- constants the blocks assigned now come from `in` ports, and each
 -- upstream assertion is a check_<n> port, TRUE for every input.
--- EXPECTED TO FAIL: check_3 and check_4 are not proven on read_uhdm's
--- netlist: block b2's signal s is connected to b3's same-named package
--- signal p.s (uhdm2rtlil #2340).
 entity gentype7 is
     port ( n  : in integer range -1000 to 1000 := 42;
            bv : in bit_vector(1 to 3) := "101";

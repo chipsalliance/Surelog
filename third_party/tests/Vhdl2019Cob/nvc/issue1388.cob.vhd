@@ -8,10 +8,10 @@
 -- The vectors the test reversed are `in` ports (the textio display
 -- procedures are dropped), and each upstream result is a check_<n> port
 -- that is TRUE for every input.
--- EXPECTED TO FAIL: the checks are not proven on read_uhdm's netlist: a
--- function-local vector with an ascending range written through a
--- stepped variable index returns all zeros (a read_uhdm defect, not
--- Surelog's).
+-- EXPECTED TO FAIL: check_1, check_2 and check_4 are not proven on
+-- read_uhdm's netlist: Surelog folds idx'length, idx being x'index of the
+-- unconstrained formal x, to 0, so generic_reverse takes its early return
+-- and gives its argument back unreversed (Surelog #4807).
 library ieee ;
     use ieee.std_logic_1164.all ;
 

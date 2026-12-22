@@ -5,9 +5,6 @@
 // for every input.
 // Oracle: golden.vhd, top.sv written in VHDL, run under nvc (--std=2019)
 // with every check TRUE.
-// EXPECTED TO FAIL: check_3 is not proven on read_uhdm's netlist: the
-// bit-selects c[0] and c[7] of the module-level ascending variable c,
-// driven by the VHDL port, select the wrong bits (uhdm2rtlil #2335).
 module sv_top_vhdl_element_ports
   (input  logic [7:0] a,
    input  logic [2:0] i,
