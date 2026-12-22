@@ -4616,7 +4616,20 @@ class VhdlUhdmBuilder::Impl {
       }
       const constant* k = any_cast<const constant*>(x);
       if (k && k->VpiConstType() == vpiRealConst) return std::string("#real");
+      // "#agg": an aggregate, which fits a formal of any composite type
+      // (`(a, t) = tagged_t'(a, '0')`, #4808), as "#str" one of a vector.
+      if (const operation* op = any_cast<const operation*>(x);
+          op && op->VpiOpType() == vpiAssignmentPatternOp)
+        return std::string("#agg");
       return exprFamily(x);
+    };
+    // Whether the `k`th formal of `f` is of a composite type, which an
+    // aggregate fits.
+    auto compositeFormal = [](const function* f, size_t k) {
+      if (f->Io_decls() == nullptr || k >= f->Io_decls()->size()) return false;
+      const typespec* t = typeOf(f->Io_decls()->at(k)->Typespec());
+      return any_cast<const struct_typespec*>(t) != nullptr ||
+             any_cast<const array_typespec*>(t) != nullptr;
     };
     std::vector<std::string> types{operandFamily(a)};
     if (b) types.push_back(operandFamily(b));
@@ -4651,7 +4664,10 @@ class VhdlUhdmBuilder::Impl {
         if (f == nullptr) continue;
         bool fits = true;
         for (size_t k = 0; fits && k < types.size(); k++)
-          fits = operandFits(family(sy.formalTypes[k]), types[k]);
+          fits = types[k] == "#agg"
+                     ? operandFits(family(sy.formalTypes[k]), "#str") ||
+                           compositeFormal(f, k)
+                     : operandFits(family(sy.formalTypes[k]), types[k]);
         if ((f->VpiFullName().rfind("ieee@", 0) == 0 ||
              f->VpiFullName().rfind("std@", 0) == 0) &&
             !recordFormal(f) && !noPredefined(symbol, types)) {
@@ -9508,12 +9524,27 @@ class VhdlUhdmBuilder::Impl {
       if (auto rs = st->return_statement()) {
         VP::Conditional_or_unaffected_expressionContext* ce =
             rs->conditional_or_unaffected_expression();
-        if (ce == nullptr || ce->expression_or_unaffected().size() != 1 ||
-            !ce->condition().empty() ||
-            ce->expression_or_unaffected(0)->expression() == nullptr ||
-            !valExpr(ce->expression_or_unaffected(0)->expression(), sc,
-                     &retProto, result))
-          return EvalFlow::Fail;
+        if (ce == nullptr) return EvalFlow::Fail;
+        // return a when c [else b when d] [else e | unaffected];  (VHDL-2019
+        // LRM 10.13): the value of the first alternative whose condition
+        // holds, else of the last one without a condition; none, or an
+        // unaffected one, returns nothing and the function goes on.
+        const size_t nc = ce->condition().size();
+        const size_t nv = ce->expression_or_unaffected().size();
+        if (nv < nc || nv > nc + 1) return EvalFlow::Fail;
+        size_t taken = nv;
+        for (size_t k = 0; k < nc && taken == nv; k++) {
+          bool c = false;
+          if (!valCond(ce->condition(k)->expression(), sc, c))
+            return EvalFlow::Fail;
+          if (c) taken = k;
+        }
+        if (taken == nv && nv > nc) taken = nc;
+        if (taken == nv) continue;
+        VP::ExpressionContext* e =
+            ce->expression_or_unaffected(taken)->expression();
+        if (e == nullptr) continue;
+        if (!valExpr(e, sc, &retProto, result)) return EvalFlow::Fail;
         return EvalFlow::Return;
       }
       if (auto va = st->variable_assignment_statement()) {
@@ -12537,11 +12568,12 @@ class VhdlUhdmBuilder::Impl {
       }
       case uhdmbit_select: {
         // An element of an array: the array's element type (`prods(i)` of
-        // a complex_vector is a complex, #4715).
+        // a complex_vector is a complex, #4715), constrained or not (`v(0)`
+        // of a formal `v : A`, A an unconstrained array type, #4808).
         const any* a = static_cast<const bit_select*>(x)->Actual_group();
         const typespec* ats = a ? objectType(a) : nullptr;
         if (const array_typespec* at = any_cast<const array_typespec*>(ats))
-          if (at->Ranges() && at->Ranges()->size() == 1)
+          if (arrayDims(at) == 1)
             if (const typespec* et = typeOf(at->Elem_typespec()))
               return tsFamily(et);
         std::string base;
@@ -21744,6 +21776,14 @@ class VhdlUhdmBuilder::Impl {
           // A string generic or constant: its value, which a reference to
           // it in the generated source could not name.
           lit = svString(str);
+        } else if (Val call;
+                   ae->actual_part()->name() &&
+                   valActual(ae->actual_part(), esc, nullptr, call) &&
+                   (call.kind == Val::Int || call.kind == Val::Real)) {
+          // f(x): the grammar reads it as the conversion f of x, but a
+          // generic's actual is an expression (LRM 6.5.7.2): a call of a
+          // function, or a type conversion, whose value is static here.
+          lit = call.kind == Val::Int ? std::to_string(call.i) : svReal(call.r);
         } else if (!svLiteral(buildActual(ae->actual_part(), esc), lit)) {
           if (formal.empty()) return false;
           continue;

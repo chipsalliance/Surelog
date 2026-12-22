@@ -74,9 +74,8 @@ files after it into `<lib>`). nvc (`--std=2019`) runs
 `scripts/check_vhdl_cob_hand.py`. `golden.vhd` is not on the test's
 command line.
 
-Two tests are EXPECTED TO FAIL (see their headers):
+One test is EXPECTED TO FAIL (see its header):
 
 | test | reason |
 |---|---|
-| `vhdl_top_sv_cond_return` | Surelog: a function with conditional returns folds wrong at elaboration (Surelog #4809), and a function call as an SV module's generic map actual is not folded (Surelog #4810) |
 | `sv_top_vhdl_gensub_generate` | read_uhdm: an SV-instantiated VHDL entity's generate-local generic function instances all call iteration 0's (check_1, check_2; uhdm2rtlil #2401) |

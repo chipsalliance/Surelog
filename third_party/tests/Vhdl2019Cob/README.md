@@ -56,7 +56,6 @@ proof and reports every variant whose failing checks differ from its header:
 | `lrm/lrm_inferred_constraints` | read_uhdm: a process variable loses its initial value for the elements the process does not write (check_4; uhdm2rtlil #2361) |
 | `lrm/lrm_genpkg_subprog` | read_uhdm: a compile-time call of a generic function with an interface-package generic loses the package's function and constant (check_4; uhdm2rtlil #2395) |
 | `lrm/lrm_integer64` | read_uhdm: a non-negative integer-range port wider than 32 bits is sign-extended (check_1, check_2; uhdm2rtlil #2396) |
-| `lrm/lrm_private_eq_generic` | Surelog: `v(i) = k` on an element of a generic array type stays the predefined equality instead of the user `"="` the box default names (check_3, check_4; Surelog #4808) |
 | `lrm/lrm_view_individual_assoc` | read_uhdm: a view port associated element by element with plain signals drives its in elements back (check_1; uhdm2rtlil #2397) |
 | `lrm/lrm_view_procedure_param` | read_uhdm: `q(i).op` on an array-of-records signal parameter of a procedure is not resolved (check_4; uhdm2rtlil #2398) |
 | `lrm/lrm_array_discrete_index` | read_uhdm: a loop body `k := k + 1; s := s + k * ...` reads a stale k (check_1, check_2, check_4; uhdm2rtlil #2399) |
