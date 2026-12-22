@@ -1246,6 +1246,10 @@ class VhdlUhdmBuilder::Impl {
   // region: by the declaration (its formal list, one per declaration), bound
   // when the body completes it.
   std::map<const void*, std::vector<func_call*>> m_callsBeforeBody;
+  // The result type mark of a call bound to a function declared without a
+  // body (std.env's LOCALTIME): its func_call names no function to read it
+  // from, and GMTIME(LOCALTIME) is bound by it (#4803).
+  std::map<const func_call*, std::string> m_unboundCallResult;
   const std::multimap<std::string, std::string>* m_svInstances = nullptr;
   // The instances of kSvBindModule not taken yet, by request key, in the
   // order of m_svInstances; filled the first time a key is asked for.
@@ -10156,6 +10160,17 @@ class VhdlUhdmBuilder::Impl {
       m_fold->used = true;
       return true;
     }
+    if (textioProc(name, sc)) {
+      if (name == "writeline" || name == "readline")
+        return foldLineFileProc(name, args, sc, handled);
+      // WRITE(l, value) / READ(l, value[, good]) on a line.
+      std::vector<VP::Actual_partContext*> b;
+      if (foldArgs(args, {"l", "value", name == "read" ? "good" : "justified"},
+                   b) &&
+          b[0])
+        if (Val* l = foldLvalue(b[0], sc); l && l->kind == Val::Access)
+          return foldLineProc(name, *l, b, sc, handled);
+    }
     if (name == "write") {
       // WRITE(f, value): the value appended.
       if (!foldArgs(args, {"f", "value"}, a) || !foldFileArg(a[0], sc, f))
@@ -10197,6 +10212,136 @@ class VhdlUhdmBuilder::Impl {
       return len && valAssign(*len, vInt(static_cast<int64_t>(e.elems.size())));
     }
     return false;
+  }
+
+  // Whether `name` is one of the subprograms of std.textio, which no
+  // declaration of the design overloads here.
+  bool textioProc(const std::string& name, VScope& sc) {
+    if (name != "write" && name != "read" && name != "writeline" &&
+        name != "readline")
+      return false;
+    const std::vector<Sym>* syms = sc.findAll(name);
+    return syms == nullptr ||
+           std::none_of(syms->begin(), syms->end(), [](const Sym& sy) {
+             return sy.kind == Sym::Subprogram;
+           });
+  }
+
+  // The characters of the line `l` designates; none for null.
+  bool foldLineText(const Val& l, std::string& out) {
+    out.clear();
+    if (l.i == 0) return true;
+    const Val* s = foldDeref(l);
+    if (s == nullptr || !valIsString(*s)) return false;
+    for (const Val& c : s->elems) out.push_back(static_cast<char>(c.i));
+    return true;
+  }
+
+  // `l` designates a new string of `text`, its left bound `left`.
+  void foldSetLine(Val& l, std::string_view text, int64_t left = 1) {
+    Val v = vString(text);
+    v.norm = false;
+    v.bounded = true;
+    v.left = left;
+    l.i = static_cast<int64_t>(m_fold->heap.size());
+    m_fold->heap.push_back(std::make_shared<Val>(std::move(v)));
+    m_fold->used = true;
+  }
+
+  // WRITELINE(f, l) / READLINE(f, l) of std.textio (LRM 16.4): a line of
+  // a file of the interpretation is its characters up to LF.
+  bool foldLineFileProc(
+      const std::string& name,
+      const std::vector<VP::Association_elementContext*>& args, VScope& sc,
+      bool& handled) {
+    std::vector<VP::Actual_partContext*> a;
+    FoldFile* f = nullptr;
+    if (!foldArgs(args, {"f", "l"}, a) || !foldFileArg(a[0], sc, f))
+      return false;
+    handled = true;
+    Val* l = a[1] ? foldLvalue(a[1], sc) : nullptr;
+    std::string text;
+    if (l == nullptr || l->kind != Val::Access || !f->open) return false;
+    if (name == "writeline") {
+      if (f->mode == 0 || !foldLineText(*l, text)) return false;
+      std::vector<Val>& file = m_fold->disk[f->name];
+      for (const char c : text)
+        file.push_back(vChar(static_cast<unsigned char>(c), Val::Character));
+      file.push_back(vChar('\n', Val::Character));
+      // L designates an empty line after it.
+      foldSetLine(*l, "");
+      return true;
+    }
+    auto it = m_fold->disk.find(f->name);
+    if (f->mode != 0 || it == m_fold->disk.end() || f->pos >= it->second.size())
+      return false;
+    const std::vector<Val>& file = it->second;
+    while (f->pos < file.size()) {
+      const Val& c = file[f->pos++];
+      if (c.kind != Val::Char) return false;
+      if (c.i == '\n') break;
+      text.push_back(static_cast<char>(c.i));
+    }
+    foldSetLine(*l, text);
+    return true;
+  }
+
+  // WRITE(l, value) of a STRING or a CHARACTER, and READ(l, value[, good])
+  // of one, on the line `l` (LRM 16.4): appended, or taken from its left.
+  bool foldLineProc(const std::string& name, Val& l,
+                    const std::vector<VP::Actual_partContext*>& a, VScope& sc,
+                    bool& handled) {
+    handled = true;
+    std::string text;
+    if (a[1] == nullptr || !foldLineText(l, text)) return false;
+    if (name == "write") {
+      // JUSTIFIED and FIELD are not followed here.
+      Val v;
+      if (a[2] || !valActual(a[1], sc, nullptr, v)) return false;
+      if (v.kind == Val::Char && v.et == nullptr &&
+          (v.cls == Val::Character || v.cls == Val::Unknown))
+        text.push_back(static_cast<char>(v.i));
+      else if (v.kind == Val::Array && valIsString(v))
+        for (const Val& c : v.elems) text.push_back(static_cast<char>(c.i));
+      else
+        return false;
+      foldSetLine(l, text);
+      return true;
+    }
+    Val* dst = foldLvalue(a[1], sc);
+    if (dst == nullptr) return false;
+    size_t n = 0;
+    if (dst->kind == Val::Char && dst->et == nullptr &&
+        dst->cls == Val::Character)
+      n = 1;
+    else if (dst->kind == Val::Array && dst->bounded && dst->elem &&
+             dst->elem->kind == Val::Char && dst->elem->et == nullptr &&
+             dst->elem->cls == Val::Character)
+      n = dst->elems.size();
+    else
+      return false;
+    Val* good = a[2] ? foldLvalue(a[2], sc) : nullptr;
+    if (a[2] && good == nullptr) return false;
+    if (text.size() < n) {
+      // Too few characters: GOOD is FALSE, and without GOOD an error.
+      return good && valAssign(*good, vBool(false));
+    }
+    if (dst->kind == Val::Char) {
+      if (!valAssign(
+              *dst, vChar(static_cast<unsigned char>(text[0]), Val::Character)))
+        return false;
+    } else {
+      for (size_t k = 0; k < n; k++)
+        if (!valAssign(dst->elems[k], vChar(static_cast<unsigned char>(text[k]),
+                                            Val::Character)))
+          return false;
+    }
+    // The line keeps the characters after them, at their index.
+    const Val* s = l.i ? foldDeref(l) : nullptr;
+    if (s && s->down) return false;
+    const int64_t left = s ? s->left + static_cast<int64_t>(n) : 1;
+    foldSetLine(l, std::string_view(text).substr(n), left);
+    return !good || valAssign(*good, vBool(true));
   }
 
   // A formal of a procedure the interpretation calls.
@@ -12161,6 +12306,9 @@ class VhdlUhdmBuilder::Impl {
     } else if (sy->kind == Sym::Subprogram && sy->isFunction && sy->formals) {
       m_callsBeforeBody[sy->formals].push_back(fc);
     }
+    if (sy->obj == nullptr && sy->kind == Sym::Subprogram && sy->isFunction &&
+        !sy->returnType.empty())
+      m_unboundCallResult[fc] = sy->returnType;
   }
 
   const Sym* pickSubprogram(const std::vector<Sym>* syms,
@@ -12371,6 +12519,11 @@ class VhdlUhdmBuilder::Impl {
       case uhdmfunc_call: {
         const function* f = static_cast<const func_call*>(x)->Function();
         if (f && f->Return()) return tsFamily(typeOf(f->Return()->Typespec()));
+        if (f == nullptr)
+          if (auto it =
+                  m_unboundCallResult.find(static_cast<const func_call*>(x));
+              it != m_unboundCallResult.end())
+            return family(it->second);
         return "";
       }
       case uhdmbit_select: {
