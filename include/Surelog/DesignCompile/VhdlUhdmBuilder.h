@@ -145,6 +145,14 @@ class VhdlUhdmBuilder final {
   // The instances svBindSource() named, for build() to bind.
   void setSvInstances(const std::multimap<std::string, std::string>* instances);
 
+  // The time unit of the SystemVerilog modules that declare one, in
+  // femtoseconds, by definition name (work@top).  SystemVerilog has no time
+  // type: a time literal is a number of the time unit of the module it is
+  // written in (IEEE 1800 5.8), and so is a value a module instance binds to
+  // a VHDL TIME generic.  It is scaled to TIME with that unit (1 ns for a
+  // module that declares none).
+  void setSvTimeUnits(std::map<std::string, double> unitsFs);
+
   // A SystemVerilog defparam that names an object at or below a VHDL
   // instance (Design::collectExternalDefParams): the parameter of a
   // SystemVerilog module VHDL instantiates, or a generic of a VHDL entity.

@@ -65,6 +65,7 @@ covers one cross-language construct:
 | `sv_top_vhdl_integer64_ports` | SV | a 40-bit vector at a VHDL `integer range 0 to 2**40 - 1` port, a longint at a VHDL integer output, and 64-bit longint parameters (2**36, 2**37, -2**40) at a VHDL integer generic |
 | `vhdl_top_sv_struct_individual` | VHDL | an SV module's packed-struct ports associated element by element (`i.hi => a, ..., o.f => g`) with plain VHDL signals, next to whole-record actuals |
 | `sv_top_vhdl_gensub_generate` | SV | a VHDL entity, instantiated in an SV generate loop with the loop index as its generic, declaring a generic function instance (VHDL-2019 `parameter` keyword) per iteration of its own for generate |
+| `sv_top_vhdl_time_generic` | SV | SV time literals (`120ns`, `1.5us`) and unitless numbers at a VHDL TIME generic, under `timescale 1ns and 100ps (a number of the module's time unit), and the generic left at its default; the entity divides it by `1 ns` and `10 ns` |
 
 nvc cannot simulate SystemVerilog. The oracle of each test is therefore
 `golden.vhd`: the SystemVerilog side written in VHDL around the same VHDL

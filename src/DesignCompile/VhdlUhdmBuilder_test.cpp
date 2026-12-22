@@ -517,6 +517,71 @@ endmodule
   }
 }
 
+// An SV value bound to a VHDL TIME generic is a number of the binding
+// module's time unit (IEEE 1800 5.8): it reaches VHDL as a TIME literal
+// (vpiTimeConst, its unit in the decompile), which folds in fs (#4819).
+TEST(VhdlUhdmBuilder, MixedSvValueOfTimeGenericIsTime) {
+  VhdlDesign d({{"tdiv.vhd", R"(
+entity tdiv is
+  generic (PERIOD : time := 40 ns);
+  port (n : out natural);
+end entity;
+architecture rtl of tdiv is
+  constant N : natural := PERIOD / 10 ns;
+begin
+  n <= N;
+end architecture;
+)"},
+                {"top.sv", R"(
+`timescale 1ns/1ps
+module tt(output int n1, n2, n3, n4, n5);
+  tdiv #(.PERIOD(120ns)) u_lit (.n(n1));
+  tdiv #(.PERIOD(1.5us)) u_us (.n(n2));
+  tdiv #(.PERIOD(120)) u_int (.n(n3));
+  tdiv u_def (.n(n4));
+  sub100 u_sub (.n(n5));
+endmodule
+`timescale 100ps/1ps
+module sub100(output int n);
+  tdiv #(.PERIOD(500)) u (.n(n));
+endmodule
+)"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Modules(), nullptr);
+  auto period = [](const module_inst* u) -> const constant* {
+    for (const param_assign* pa : *u->Param_assigns())
+      if (pa->Lhs()->VpiName() == "period")
+        return any_cast<const constant*>(pa->Rhs());
+    return nullptr;
+  };
+  const std::pair<std::string_view, std::string_view> expected[] = {
+      {"u_lit", "120ns"}, {"u_us", "1500ns"}, {"u_int", "120ns"}};
+  for (const auto& [name, decompile] : expected) {
+    const module_inst* u = findNamed<module_inst>(top->Modules(), name);
+    ASSERT_NE(u, nullptr) << name;
+    const constant* k = period(u);
+    ASSERT_NE(k, nullptr) << name;
+    EXPECT_EQ(k->VpiConstType(), vpiTimeConst) << name;
+    EXPECT_EQ(k->VpiDecompile(), decompile) << name;
+  }
+  // The default: the VHDL literal.
+  const constant* k = period(findNamed<module_inst>(top->Modules(), "u_def"));
+  ASSERT_NE(k, nullptr);
+  EXPECT_EQ(k->VpiConstType(), vpiTimeConst);
+  EXPECT_EQ(k->VpiDecompile(), "40ns");
+  // 500 of a 100 ps unit: 50 ns.
+  const module_inst* sub = findNamed<module_inst>(top->Modules(), "u_sub");
+  ASSERT_NE(sub, nullptr);
+  ASSERT_NE(sub->Modules(), nullptr);
+  k = period(sub->Modules()->at(0));
+  ASSERT_NE(k, nullptr);
+  EXPECT_EQ(k->VpiConstType(), vpiTimeConst);
+  EXPECT_EQ(k->VpiDecompile(), "50ns");
+}
+
 // A for generate of a VHDL entity declares one generic function instance
 // per iteration, all named f: instantiated in an SV generate block, the
 // call of each iteration is bound to its own iteration's f, not to g[0]'s,

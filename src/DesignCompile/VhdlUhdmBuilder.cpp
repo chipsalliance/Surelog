@@ -628,6 +628,10 @@ struct GenericActual {
   VScope* initScope = nullptr;
   // The actual of a generic type.
   typespec* type = nullptr;
+  // A SystemVerilog actual (`#(.PERIOD(120ns))`): the femtoseconds of the
+  // time unit of the module that binds it, which its number counts when the
+  // generic is a TIME one.  0 for a VHDL actual.
+  double svTimeUnitFs = 0;
   // The actual of a generic subprogram: the subprograms of that name.
   std::vector<Sym> subprograms;
   // The actual of a generic package: the instance it names.
@@ -1251,6 +1255,8 @@ class VhdlUhdmBuilder::Impl {
   // from, and GMTIME(LOCALTIME) is bound by it (#4803).
   std::map<const func_call*, std::string> m_unboundCallResult;
   const std::multimap<std::string, std::string>* m_svInstances = nullptr;
+  // setSvTimeUnits: the time unit of each SystemVerilog module, in fs.
+  std::map<std::string, double> m_svTimeUnitsFs;
   // The instances of kSvBindModule not taken yet, by request key, in the
   // order of m_svInstances; filled the first time a key is asked for.
   std::unordered_map<std::string, std::deque<const std::string*>> m_svFree;
@@ -15198,6 +15204,12 @@ class VhdlUhdmBuilder::Impl {
       sy.init = actual->init;
       sy.initScope = actual->initScope;
       rhs = actual->hasValue ? intConst(actual->value, c) : actual->ex;
+      // A SystemVerilog number bound to a TIME generic: a TIME value, which
+      // no integer fold stands for.
+      if (constant* t = svTimeActual(*actual, ts, c)) {
+        rhs = t;
+        sy.hasValue = false;
+      }
       // A SystemVerilog assignment pattern for a record generic
       // (`#(.CFG('{sh: 3, inv: 1'b1}))`): its value, as a VHDL aggregate.
       Val rv;
@@ -26876,12 +26888,71 @@ class VhdlUhdmBuilder::Impl {
     return e;
   }
 
+  // The femtoseconds of the time unit of the SystemVerilog module `x` is
+  // in: its own, else 1 ns (IEEE 1800 3.14.2.3 leaves the default to the
+  // tool; Surelog's time literals take 1 ns).
+  double svTimeUnitFsOf(const any* x) const {
+    for (const any* p = x; p; p = p->VpiParent())
+      if (const module_inst* m = any_cast<const module_inst*>(p)) {
+        auto it = m_svTimeUnitsFs.find(std::string(m->VpiDefName()));
+        if (it != m_svTimeUnitsFs.end() && it->second > 0) return it->second;
+        break;
+      }
+    return 1e6;
+  }
+
+  // A SystemVerilog actual of a TIME generic, as a VHDL TIME value: its
+  // number of the binding module's time units (`120ns`, and `120`, under
+  // `timescale 1ns are both 120), scaled to femtoseconds and written as a
+  // TIME literal is (a vpiTimeConst whose decompile ends with its unit), in
+  // the largest unit it is a whole number of: 120ns, 1500ns, 5ns.  TIME
+  // folds in femtoseconds (#4805), so a unitless 120 was 120 fs (#4819).
+  // Null when the generic is not a TIME one or the actual is not a number
+  // that makes one.
+  constant* svTimeActual(const GenericActual& ga, const typespec* ts, Ctx* c) {
+    if (ga.svTimeUnitFs <= 0 || ts == nullptr ||
+        (!any_cast<const time_typespec*>(ts) && tsFamily(ts) != "time"))
+      return nullptr;
+    long double n = 0;
+    if (ga.hasValue) {
+      n = static_cast<long double>(ga.value);
+    } else if (const constant* k = any_cast<const constant*>(ga.ex);
+               k && k->VpiValue().rfind("REAL:", 0) == 0) {
+      const std::string text(k->VpiValue().substr(5));
+      char* end = nullptr;
+      n = std::strtold(text.c_str(), &end);
+      if (end == nullptr || *end != 0) return nullptr;
+    } else {
+      return nullptr;
+    }
+    // Rounded to the resolution limit, the femtosecond.
+    const long double fs = std::nearbyint(n * ga.svTimeUnitFs);
+    if (!std::isfinite(static_cast<double>(fs)) || fs < 0 || fs >= 9.2e18L)
+      return nullptr;
+    const int64_t f = static_cast<int64_t>(fs);
+    static constexpr std::pair<const char*, int64_t> kUnits[] = {
+        {"sec", 1000000000000000LL},
+        {"ms", 1000000000000LL},
+        {"us", 1000000000LL},
+        {"ns", 1000000LL},
+        {"ps", 1000LL},
+        {"fs", 1LL}};
+    for (const auto& [unit, ufs] : kUnits)
+      if (f % ufs == 0 && (f != 0 || ufs == 1000000LL)) {
+        const std::string v = std::to_string(f / ufs);
+        return makeConst("UINT:" + v, 64, vpiTimeConst, v + unit, c);
+      }
+    return nullptr;
+  }
+
   module_inst* bindSvInstance(module_inst* sv, EntityInfo& e) {
     std::map<std::string, GenericActual> generics;
+    const double timeUnitFs = svTimeUnitFsOf(sv->VpiParent());
     if (sv->Param_assigns()) {
       for (param_assign* pa : *sv->Param_assigns()) {
         if (pa->Lhs() == nullptr) continue;
         GenericActual ga;
+        ga.svTimeUnitFs = timeUnitFs;
         if (typespec* ts = dynamic_cast<typespec*>(pa->Rhs())) {
           // A type: the actual of a generic type (`#(.T(logic [5:0]))`).
           ga.type = ts;
@@ -27396,6 +27467,10 @@ class VhdlUhdmBuilder::Impl {
     m_svFree.clear();
   }
 
+  void setSvTimeUnits(std::map<std::string, double> unitsFs) {
+    m_svTimeUnitsFs = std::move(unitsFs);
+  }
+
   const std::vector<SvRequest>& askedSvRequests() const { return m_requests; }
 
   // The VHDL tops the last build elaborated (`lib@entity`).
@@ -27517,6 +27592,10 @@ void VhdlUhdmBuilder::setVhdlCondIdentifiers(
 void VhdlUhdmBuilder::setSvInstances(
     const std::multimap<std::string, std::string>* instances) {
   m_impl->setSvInstances(instances);
+}
+
+void VhdlUhdmBuilder::setSvTimeUnits(std::map<std::string, double> unitsFs) {
+  m_impl->setSvTimeUnits(std::move(unitsFs));
 }
 
 void VhdlUhdmBuilder::setSvBinds(std::vector<SvBind> binds) {
