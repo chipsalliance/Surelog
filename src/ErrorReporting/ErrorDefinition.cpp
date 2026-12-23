@@ -595,6 +595,15 @@ bool ErrorDefinition::init() {
       "Block specification does not match the architecture name: %s");
   rec(ELAB_COMMAND_LINE_GENERIC_TYPE, ERROR, ELAB,
       "Command line override is not a value of the generic's type: %s");
+  rec(ELAB_ASSIGNMENT_VALUE_TYPE_MISMATCH, ERROR, ELAB,
+      "Type of the value does not match the type of the target: %s");
+  rec(ELAB_CONDITION_NOT_BOOLEAN, ERROR, ELAB,
+      "Condition is not of type BOOLEAN: %s");
+  rec(ELAB_REJECT_NOT_TIME, ERROR, ELAB, "Reject time is not of type TIME: %s");
+  rec(ELAB_CHOICE_NOT_LOCALLY_STATIC, ERROR, ELAB,
+      "Choice is not locally static: %s");
+  rec(ELAB_CHOICE_TYPE_MISMATCH, ERROR, ELAB,
+      "Choice is not of the type of the selector: %s");
   rec(ELAB_SYSTEM_FATAL, FATAL, ELAB, "Fatal elaboration %s");
   rec(ELAB_SYSTEM_ERROR, ERROR, ELAB, "Elaboration error %s");
   rec(ELAB_SYSTEM_WARNING, WARNING, ELAB, "Elaboration warning %s");

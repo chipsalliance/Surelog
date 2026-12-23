@@ -21813,4 +21813,60 @@ end;
   EXPECT_EQ(folded.count("u1"), 1u);
 }
 
+// A concurrent signal assignment whose value, condition, reject time or
+// choice is a literal of the wrong type is an analysis error (nvc sem/conc,
+// #4868); the same parts of the right type are not.
+TEST(VhdlUhdmBuilder, ConcurrentAssignmentPartTypes) {
+  using E = ErrorDefinition;
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity e is end entity;
+architecture a of e is
+  signal x, y : integer;
+  signal r : real;
+  signal b : bit;
+  signal c : character;
+  signal t : boolean;
+  constant k : integer := 3;
+begin
+  x <= '4';
+  x <= 7 when 7 else 3;
+  x <= reject 5 inertial 7;
+  with y select x <=
+    1 when y,
+    2 when others;
+  with y select x <=
+    true when 5,
+    0 when others;
+  with y select x <=
+    6, 7 after 1 ns when false,
+    0 when others;
+  r <= 1.0 when 2.5 else 0.0;
+  -- None of these is an error.
+  x <= 1 when t else 2;
+  x <= reject 2 ns inertial 7;
+  x <= -3, 4 after 1 ns;
+  r <= -1.5e3;
+  b <= '1' when y = 2 else '0';
+  c <= 'a';
+  t <= true when x = 1 else false;
+  with y select x <=
+    1 when k,
+    2 when 4 | 5,
+    3 when 6 to 9,
+    0 when others;
+  with c select t <=
+    true when 'a',
+    false when others;
+  with t select x <=
+    1 when true,
+    0 when false;
+end architecture;
+)"});
+  EXPECT_EQ(d.reports(E::ELAB_ASSIGNMENT_VALUE_TYPE_MISMATCH).size(), 2u);
+  EXPECT_EQ(d.reports(E::ELAB_CONDITION_NOT_BOOLEAN).size(), 2u);
+  EXPECT_EQ(d.reports(E::ELAB_REJECT_NOT_TIME).size(), 1u);
+  EXPECT_EQ(d.reports(E::ELAB_CHOICE_NOT_LOCALLY_STATIC).size(), 1u);
+  EXPECT_EQ(d.reports(E::ELAB_CHOICE_TYPE_MISMATCH).size(), 1u);
+}
+
 }  // namespace SURELOG
