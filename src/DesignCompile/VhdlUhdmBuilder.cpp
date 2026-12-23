@@ -6575,7 +6575,7 @@ class VhdlUhdmBuilder::Impl {
   static size_t evalStackBudget() {
     size_t budget = size_t{4} << 20;
 #if !defined(_WIN32)
-    struct rlimit rl {};
+    struct rlimit rl{};
     if (getrlimit(RLIMIT_STACK, &rl) == 0 && rl.rlim_cur != RLIM_INFINITY)
       budget = std::min(budget, static_cast<size_t>(rl.rlim_cur) / 2);
 #endif
