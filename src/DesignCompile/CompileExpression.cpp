@@ -2648,6 +2648,21 @@ UHDM::any *CompileHelper::compileExpression(
             fC->populateCoreMembers(parent, parent, op);
             UHDM::VectorOfany *operands = s.MakeAnyVec();
             NodeId var = fC->Sibling(child);
+            // `++ (* foo *) x` (LRM A.8.3): the attributes of the operator.
+            if (var && fC->Type(var) == VObjectType::paAttribute_instance) {
+              if (UHDM::VectorOfattribute *opAttributes = compileAttributes(
+                      component, fC, var, compileDesign, nullptr)) {
+                if (op->Attributes() == nullptr)
+                  op->Attributes(opAttributes);
+                else
+                  op->Attributes()->insert(op->Attributes()->end(),
+                                           opAttributes->begin(),
+                                           opAttributes->end());
+                for (auto a : *opAttributes) a->VpiParent(op);
+              }
+              while (var && fC->Type(var) == VObjectType::paAttribute_instance)
+                var = fC->Sibling(var);
+            }
             if (fC->Type(var) == VObjectType::paVariable_lvalue) {
               var = fC->Child(var);
             }
@@ -3259,6 +3274,14 @@ UHDM::any *CompileHelper::compileExpression(
               compileExpression(component, fC, fC->Child(child), compileDesign,
                                 reduce, pexpr, instance, muteErrors);
           NodeId op = fC->Sibling(child);
+          // `x (* foo *) ++` (LRM A.8.3): the attributes of the operator.
+          UHDM::VectorOfattribute *opAttributes = nullptr;
+          if (op && fC->Type(op) == VObjectType::paAttribute_instance) {
+            opAttributes =
+                compileAttributes(component, fC, op, compileDesign, nullptr);
+            while (op && fC->Type(op) == VObjectType::paAttribute_instance)
+              op = fC->Sibling(op);
+          }
           if (op) {
             fC->populateCoreMembers(child, child, variable);
 
@@ -3338,6 +3361,15 @@ UHDM::any *CompileHelper::compileExpression(
               if (attributes != nullptr) {
                 operation->Attributes(attributes);
                 for (auto a : *attributes) a->VpiParent(operation);
+              }
+              if (opAttributes != nullptr) {
+                if (operation->Attributes() == nullptr)
+                  operation->Attributes(opAttributes);
+                else
+                  operation->Attributes()->insert(
+                      operation->Attributes()->end(), opAttributes->begin(),
+                      opAttributes->end());
+                for (auto a : *opAttributes) a->VpiParent(operation);
               }
               fC->populateCoreMembers(parent, parent, operation);
               operation->VpiParent(pexpr);
@@ -4714,9 +4746,25 @@ UHDM::any *CompileHelper::compileExpression(
             op->VpiParent(pexpr);
             fC->populateCoreMembers(parent, parent, op);
             UHDM::VectorOfany *operands = s.MakeAnyVec();
-            if (UHDM::any *operand = compileExpression(
-                    component, fC, fC->Sibling(parent), compileDesign, reduce,
-                    op, instance, muteErrors)) {
+            NodeId var = fC->Sibling(parent);
+            // `++ (* foo *) x` (LRM A.8.3): the attributes of the operator.
+            if (var && fC->Type(var) == VObjectType::paAttribute_instance) {
+              if (UHDM::VectorOfattribute *opAttributes = compileAttributes(
+                      component, fC, var, compileDesign, nullptr)) {
+                if (op->Attributes() == nullptr)
+                  op->Attributes(opAttributes);
+                else
+                  op->Attributes()->insert(op->Attributes()->end(),
+                                           opAttributes->begin(),
+                                           opAttributes->end());
+                for (auto a : *opAttributes) a->VpiParent(op);
+              }
+              while (var && fC->Type(var) == VObjectType::paAttribute_instance)
+                var = fC->Sibling(var);
+            }
+            if (UHDM::any *operand =
+                    compileExpression(component, fC, var, compileDesign, reduce,
+                                      op, instance, muteErrors)) {
               operands->push_back(operand);
             }
             op->Operands(operands);
