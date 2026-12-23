@@ -807,6 +807,7 @@ bool Compiler::parseVhdl_() {
     parser->setFilterTranslateOff(
         m_commandLineParser->reportNonSynthesizable() ||
         m_commandLineParser->filterProtectedRegions());
+    parser->setStandard(m_commandLineParser->vhdlStandard());
     switch (m_commandLineParser->rdParserMode()) {
       case CommandLineParser::RdParserMode::Off:
         parser->setRdParserMode(0);

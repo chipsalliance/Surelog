@@ -41,6 +41,7 @@
 
 namespace antlr4 {
 class ANTLRInputStream;
+class BufferedTokenStream;
 class CommonTokenStream;
 namespace tree {
 class ParseTree;
@@ -124,6 +125,14 @@ class VhdlParseFile final {
   static std::set<std::string> blankedIdentifiers(const std::string& original,
                                                   const std::string& filtered);
 
+  // The VHDL standard, as a year (--std=): under 1987, 1993, 2002 or 2008,
+  // the words a later standard reserves are lexed as basic identifiers.
+  void setStandard(int year) { m_standard = year; }
+  // Retypes, in `tokens` (filled), each reserved word of a standard later
+  // than `year` as a BASIC_IDENTIFIER.  Returns how many were retyped.
+  static size_t laterReservedWordsToIdentifiers(
+      antlr4::BufferedTokenStream* tokens, int year);
+
   // The recursive-descent parser (-rdparser / -rdparser-check, or
   // SURELOG_RDPARSER=on|check when not set): 0 off, 1 on, 2 check.
   void setRdParserMode(int mode) { m_rdParserMode = mode; }
@@ -166,6 +175,7 @@ class VhdlParseFile final {
   std::string m_library = "work";
   bool m_libraryCell = false;
   bool m_filterTranslateOff = false;
+  int m_standard = 2019;
   CondIdentifiers m_condIdentifiers;
   std::set<std::string> m_filteredNames;
 

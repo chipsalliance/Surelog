@@ -57,7 +57,7 @@ struct ParseResult {
   uint32_t reportedSyntax = 0;
 };
 
-ParseResult parseText(std::string_view text) {
+ParseResult parseText(std::string_view text, int standard = 2019) {
   const fs::path dir = testing::TempDir();
   const fs::path file =
       dir /
@@ -78,6 +78,7 @@ ParseResult parseText(std::string_view text) {
 
   ParseResult r;
   VhdlParseFile parser(fileId, symbols.get(), errors.get());
+  parser.setStandard(standard);
   r.ok = parser.parse();
   r.syntaxErrors = parser.getSyntaxErrorCount();
   r.reportedSyntax = errors->getErrorStats().nbSyntax;
@@ -86,6 +87,35 @@ ParseResult parseText(std::string_view text) {
   return r;
 }
 }  // namespace
+
+// --std=: a word a later standard reserves is an identifier under an
+// earlier one (gna/bug030), and stays a reserved word under its own.
+TEST(VhdlParseFile, LaterReservedWords) {
+  const std::string_view text =
+      "entity e is end;\n"
+      "architecture a of e is\n"
+      "  signal context, protected, xnor : bit;\n"
+      "begin\n"
+      "  context <= protected;\n"
+      "end;\n";
+  EXPECT_GT(parseText(text).syntaxErrors, 0u);
+  EXPECT_GT(parseText(text, 2008).syntaxErrors, 0u);
+  EXPECT_GT(parseText(text, 1993).syntaxErrors, 0u);  // xnor is VHDL-93's
+  const ParseResult r87 = parseText(text, 1987);
+  EXPECT_TRUE(r87.ok);
+  EXPECT_EQ(r87.syntaxErrors, 0u);
+  const std::string_view text93 =
+      "entity e is end;\n"
+      "architecture a of e is\n"
+      "  signal context, protected, default : bit;\n"
+      "  signal x : bit;\n"
+      "begin\n"
+      "  x <= context xnor protected;\n"
+      "end;\n";
+  EXPECT_EQ(parseText(text93, 1993).syntaxErrors, 0u);
+  EXPECT_GT(parseText(text93, 2002).syntaxErrors, 0u);  // protected
+  EXPECT_GT(parseText(text93, 1987).syntaxErrors, 0u);  // xnor
+}
 
 TEST(VhdlParseFile, ToolDirectives) {
   // Conditional analysis: the text left out is blanked, line for line.

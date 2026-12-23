@@ -38,6 +38,13 @@ surelog -parse -elabuhdm -top neorv32_top rtl/core/*.vhd        # choose the top
   library `<lib>` is the UHDM definition `<lib>@<entity>`, so two libraries
   can each declare an entity of one name: `entity lib.e` designates the one
   of `lib`, and `work` in a unit of `lib` designates `lib`.
+* **`--std=<87|93|93c|00|02|08|19>`** (as in GHDL) is the standard the
+  files are analyzed under, VHDL-2019 by default. Only the reserved words
+  depend on it: a word a later standard reserves (`xnor` and `shared` since
+  VHDL-93, `protected` since VHDL-2002, `context`, `force`, `release`,
+  `default`, `parameter` since VHDL-2008, `private` and `view` since
+  VHDL-2019) is a basic identifier under an earlier one, so that VHDL-93
+  code can declare `signal context : bit;`.
 * **Separate compilation.** `-sepcomp` records each VHDL file with its
   library and the `-vhdlcond` identifiers of the step, and `-link` analyzes
   them again into the same libraries and elaborates the whole design.

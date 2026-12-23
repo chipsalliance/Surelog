@@ -217,9 +217,9 @@
 -cd gna/bug029 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
 -cd gna/bug03 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm wor_std.vhdl -l wor_std.vhdl.log
 -cd gna/bug030 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm reserved1.vhdl -l reserved1.vhdl.log
--cd gna/bug030 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm reserved2.vhdl -l reserved2.vhdl.log
--cd gna/bug030 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm reserved3.vhdl -l reserved3.vhdl.log
--cd gna/bug030 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm reserved4.vhdl -l reserved4.vhdl.log
+-cd gna/bug030 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm --std=93 reserved2.vhdl -l reserved2.vhdl.log
+-cd gna/bug030 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm --std=93 reserved3.vhdl -l reserved3.vhdl.log
+-cd gna/bug030 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm --std=87 reserved4.vhdl -l reserved4.vhdl.log
 -cd gna/bug031 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ams1.vhdl -l ams1.vhdl.log
 -cd gna/bug032 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm allnl.vhdl -l allnl.vhdl.log
 -cd gna/bug032 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm p.vhdl -l p.vhdl.log
@@ -763,7 +763,7 @@
 -cd gna/issue1381 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro6.vhdl -l repro6.vhdl.log
 -cd gna/issue1384 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tb_issue.vhdl -l tb_issue.vhdl.log
 -cd gna/issue1385 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ex1.vhdl -l ex1.vhdl.log
--cd gna/issue1386 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm example.vhdl -l example.vhdl.log
+-cd gna/issue1386 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm --std=93 example.vhdl -l example.vhdl.log
 -cd gna/issue1387 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.vhdl -l repro1.vhdl.log
 -cd gna/issue1387 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.vhdl -l repro2.vhdl.log
 -cd gna/issue1387 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro3.vhdl -l repro3.vhdl.log
@@ -1909,7 +1909,7 @@
 -cd gna/issue2862 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe.vhd -l mwe.vhd.log
 -cd gna/issue2866 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm modules.vhdl -l modules.vhdl.log
 -cd gna/issue2867 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm force_tb.vhdl -l force_tb.vhdl.log
--cd gna/issue2871 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm example.vhdl -l example.vhdl.log
+-cd gna/issue2871 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm --std=93 example.vhdl -l example.vhdl.log
 -cd gna/issue2875 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
 -cd gna/issue2875 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
 -cd gna/issue2888 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test_realmax.vhdl -l test_realmax.vhdl.log
@@ -1957,7 +1957,7 @@
 -cd gna/issue30 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm basicblocks.vhdl -l basicblocks.vhdl.log
 -cd gna/issue30 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm definitions.vhdl -l definitions.vhdl.log
 -cd gna/issue30 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm alu.vhdl basicblocks.vhdl definitions.vhdl tb-alu.vhdl -l tb-alu.vhdl.log
--cd gna/issue300 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm test_bench.vhdl -l test_bench.vhdl.log
+-cd gna/issue300 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm --std=93 test_bench.vhdl -l test_bench.vhdl.log
 -cd gna/issue3001 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tt0_tb.vhdl -l tt0_tb.vhdl.log
 -cd gna/issue3002 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top_concat_16k.vhdl -l top_concat_16k.vhdl.log
 -cd gna/issue3005 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm f.vhdl -l f.vhdl.log
@@ -2764,13 +2764,13 @@
 -cd gna/issue621 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
 -cd gna/issue621 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent2.vhdl -l ent2.vhdl.log
 -cd gna/issue623 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm crash.vhdl -l crash.vhdl.log
--cd gna/issue626 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log
--cd gna/issue626 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top.vhdl -l top.vhdl.log
+-cd gna/issue626 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm --std=93 repro.vhdl -l repro.vhdl.log
+-cd gna/issue626 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm --std=93 top.vhdl -l top.vhdl.log
 -cd gna/issue627 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ent.vhdl -l ent.vhdl.log
 -cd gna/issue630 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm e.vhdl -l e.vhdl.log
 -cd gna/issue631 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm e.vhdl -l e.vhdl.log
 -cd gna/issue632 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bug.vhdl -l bug.vhdl.log
--cd gna/issue634 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm top.vhdl -l top.vhdl.log
+-cd gna/issue634 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm --std=93 top.vhdl -l top.vhdl.log
 -cd gna/issue635 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ram.vhdl fsm.vhdl -l fsm.vhdl.log
 -cd gna/issue635 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ram.vhdl -l ram.vhdl.log
 -cd gna/issue635 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm fsm.vhdl ram.vhdl tb.vhdl -l tb.vhdl.log
@@ -2839,7 +2839,7 @@
 -cd gna/issue67 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm fileerr.vhdl -l fileerr.vhdl.log
 -cd gna/issue67 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm nullacc.vhdl -l nullacc.vhdl.log
 -cd gna/issue672 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm SQR.vhd -l SQR.vhd.log
--cd gna/issue672 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm SQR.vhd SQRTb.vhd -l SQRTb.vhd.log
+-cd gna/issue672 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm --std=93 SQR.vhd SQRTb.vhd -l SQRTb.vhd.log
 -cd gna/issue676 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm adder.vhdl -l adder.vhdl.log
 -cd gna/issue676 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm inc2.vhdl -l inc2.vhdl.log
 -cd gna/issue683 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.vhdl -l repro.vhdl.log

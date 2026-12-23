@@ -542,6 +542,64 @@ std::string VhdlParseFile::applyTranslateOff(const std::string& text) {
   return out;
 }
 
+// The year of the VHDL standard that reserves `type` (a KW_ token), or 0 for
+// a word VHDL-87 reserves already (and every other token).
+static int reservedSince(size_t type) {
+  switch (type) {
+    // VHDL-93 (LRM-93 13.9).
+    case VhdlLexer::KW_GROUP:
+    case VhdlLexer::KW_IMPURE:
+    case VhdlLexer::KW_INERTIAL:
+    case VhdlLexer::KW_LITERAL:
+    case VhdlLexer::KW_POSTPONED:
+    case VhdlLexer::KW_PURE:
+    case VhdlLexer::KW_REJECT:
+    case VhdlLexer::KW_ROL:
+    case VhdlLexer::KW_ROR:
+    case VhdlLexer::KW_SHARED:
+    case VhdlLexer::KW_SLA:
+    case VhdlLexer::KW_SLL:
+    case VhdlLexer::KW_SRA:
+    case VhdlLexer::KW_SRL:
+    case VhdlLexer::KW_UNAFFECTED:
+    case VhdlLexer::KW_XNOR:
+      return 1993;
+    // VHDL-2002.
+    case VhdlLexer::KW_PROTECTED:
+      return 2002;
+    // VHDL-2008 (LRM-2008 15.10); its PSL words are identifiers already.
+    case VhdlLexer::KW_CONTEXT:
+    case VhdlLexer::KW_DEFAULT:
+    case VhdlLexer::KW_FORCE:
+    case VhdlLexer::KW_PARAMETER:
+    case VhdlLexer::KW_PROPERTY:
+    case VhdlLexer::KW_RELEASE:
+    case VhdlLexer::KW_SEQUENCE:
+    case VhdlLexer::KW_VUNIT:
+      return 2008;
+    // VHDL-2019.
+    case VhdlLexer::KW_PRIVATE:
+    case VhdlLexer::KW_VIEW:
+      return 2019;
+    default:
+      return 0;
+  }
+}
+
+size_t VhdlParseFile::laterReservedWordsToIdentifiers(
+    antlr4::BufferedTokenStream* tokens, int year) {
+  if (year >= 2019) return 0;
+  size_t n = 0;
+  for (antlr4::Token* t : tokens->getTokens()) {
+    if (reservedSince(t->getType()) <= year) continue;
+    if (auto* w = dynamic_cast<antlr4::WritableToken*>(t)) {
+      w->setType(VhdlLexer::BASIC_IDENTIFIER);
+      ++n;
+    }
+  }
+  return n;
+}
+
 bool VhdlParseFile::parse() {
   FileSystem* const fileSystem = FileSystem::getInstance();
   std::string content;
@@ -588,6 +646,10 @@ bool VhdlParseFile::parse() {
   m_lexer->removeErrorListeners();
   m_lexer->addErrorListener(&errorListener);
   m_tokens = std::make_unique<antlr4::CommonTokenStream>(m_lexer.get());
+  if (m_standard < 2019) {
+    m_tokens->fill();
+    laterReservedWordsToIdentifiers(m_tokens.get(), m_standard);
+  }
   int rdMode = m_rdParserMode;
   if (rdMode < 0) {
     const char* env = std::getenv("SURELOG_RDPARSER");
