@@ -1368,6 +1368,21 @@ Variable* ElaborationStep::locateStaticVariable_(
   return result;
 }
 
+// True when `name` is a parameter (type or value) of `instance` or of one of
+// its parents, or of their definitions.
+static bool isTypeParameterOf_(ModuleInstance* instance,
+                               std::string_view name) {
+  for (; instance; instance = instance->getParent()) {
+    for (Parameter* p : instance->getTypeParams()) {
+      if (p->getName() == name) return true;
+    }
+    if (DesignComponent* component = instance->getDefinition()) {
+      if (component->getParameter(name)) return true;
+    }
+  }
+  return false;
+}
+
 void checkIfBuiltInTypeOrErrorOut(DesignComponent* def, const FileContent* fC,
                                   NodeId id, const DataType* type,
                                   std::string_view interfName,
@@ -1706,6 +1721,20 @@ bool ElaborationStep::bindPortType_(Signal* signal, const FileContent* fC,
         }
       }
       if (signal->getType() != VObjectType::slNoType) {
+        // A port with a direction and a named type (`input t_e a`) cannot be
+        // an interface port (IEEE 1800-2017 23.2.2): its name must be a
+        // data type.  None was found above, so unless it is a type parameter
+        // of the instance, the type is undefined.
+        if (signal->getType() == VObjectType::slStringConst &&
+            signal->getDirection() != VObjectType::slNoType && def == nullptr &&
+            type == nullptr && signal->getDataType() == nullptr &&
+            signal->getInterfaceDef() == nullptr && !interfName.empty() &&
+            !isTypeParameterOf_(instance, interfName)) {
+          NodeId typeId = signal->getTypeSpecId();
+          if (!typeId) typeId = id;
+          checkIfBuiltInTypeOrErrorOut(def, fC, typeId, type, interfName,
+                                       errors, symbols);
+        }
         return true;
       }
       if (signal->isExplicitlyNamed()) {
