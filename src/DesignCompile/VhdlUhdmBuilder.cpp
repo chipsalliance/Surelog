@@ -20605,6 +20605,7 @@ class VhdlUhdmBuilder::Impl {
   void buildConcurrentSignalAssign(
       VP::Concurrent_signal_assignment_statementContext* cs, VScope& sc,
       C* cont) {
+    checkConcurrentAssignTypes(cs, sc);
     VP::Concurrent_selected_signal_assignmentContext* gsel =
         cs->concurrent_selected_signal_assignment();
     VP::Concurrent_signal_assignment_anyContext* gany =
@@ -20910,6 +20911,205 @@ class VhdlUhdmBuilder::Impl {
     report(n, ErrorDefinition::ELAB_INITIAL_VALUE_TYPE_MISMATCH,
            StrCat("\"", ids->identifier(0)->getText(), "\": \"", n->getText(),
                   "\" is an enumeration literal"));
+  }
+
+  // The kind of a literal an expression only is (LRM 15.5), or None: an
+  // abstract literal (with a sign), a physical literal of a unit of TIME, a
+  // character literal, or a name only enumeration literals declare -- TRUE
+  // and FALSE, or a literal of another type of STD.STANDARD where the
+  // region declares nothing of that name.
+  enum class LitKind { None, Integer, Real, Time, Character, EnumLiteral };
+  LitKind literalKind(VP::Simple_expressionContext* se, const VScope& sc) {
+    if (se == nullptr) return LitKind::None;
+    if (se->sign() && se->simple_expression().size() == 1) {
+      const LitKind k = literalKind(se->simple_expression(0), sc);
+      return (k == LitKind::Integer || k == LitKind::Real || k == LitKind::Time)
+                 ? k
+                 : LitKind::None;
+    }
+    if (se->primary().size() != 1 || se->DOUBLESTAR()) return LitKind::None;
+    VP::Numeric_literalContext* nl = se->primary(0)->numeric_literal();
+    if (nl == nullptr) return LitKind::None;
+    if (nl->DECIMAL_LITERAL() || nl->BASED_LITERAL()) {
+      const std::string text =
+          lower(nl->DECIMAL_LITERAL() ? nl->DECIMAL_LITERAL()->getText()
+                                      : nl->BASED_LITERAL()->getText());
+      if (VP::NameContext* unit = nl->name()) {
+        static const std::set<std::string> kTime = {"fs", "ps",  "ns",  "us",
+                                                    "ms", "sec", "min", "hr"};
+        if (unit->name() || unit->name_literal() == nullptr ||
+            unit->name_literal()->identifier() == nullptr)
+          return LitKind::None;
+        const std::string u = idOf(unit->name_literal()->identifier());
+        return (kTime.count(u) && sc.findAll(u) == nullptr) ? LitKind::Time
+                                                            : LitKind::None;
+      }
+      // A based literal's digits may hold an 'e' (16#E#): only a point
+      // makes it real.
+      return text.find('.') != std::string::npos ? LitKind::Real
+                                                 : LitKind::Integer;
+    }
+    return literalKind(nl->name(), sc);
+  }
+  // The same for a name: a character literal or an enumeration literal.
+  LitKind literalKind(VP::NameContext* n, const VScope& sc) {
+    if (n == nullptr || n->name() || n->name_literal() == nullptr)
+      return LitKind::None;
+    if (n->name_literal()->CHARACTER_LITERAL()) return LitKind::Character;
+    if (n->name_literal()->identifier() == nullptr) return LitKind::None;
+    const std::string id = idOf(n->name_literal()->identifier());
+    if (const std::vector<Sym>* syms = sc.findAll(id)) {
+      for (const Sym& sy : *syms)
+        if (sy.kind != Sym::EnumLit) return LitKind::None;
+      return LitKind::EnumLiteral;
+    }
+    if (opaqueUses(sc)) return LitKind::None;
+    return (id == "true" || id == "false" || builtinEnumLit(id) != nullptr)
+               ? LitKind::EnumLiteral
+               : LitKind::None;
+  }
+  LitKind literalKind(VP::ExpressionContext* e, const VScope& sc) {
+    return e ? literalKind(e->simple_expression(), sc) : LitKind::None;
+  }
+  static const char* litKindName(LitKind k) {
+    switch (k) {
+      case LitKind::Integer:
+        return "an integer literal";
+      case LitKind::Real:
+        return "a real literal";
+      case LitKind::Time:
+        return "a TIME literal";
+      case LitKind::Character:
+        return "a character literal";
+      case LitKind::EnumLiteral:
+        return "an enumeration literal";
+      default:
+        return "";
+    }
+  }
+  // The type of an object a name only denotes, else null.
+  const typespec* bareObjectType(VP::NameContext* n, const VScope& sc) {
+    if (n == nullptr || n->name() || n->name_literal() == nullptr ||
+        n->name_literal()->identifier() == nullptr)
+      return nullptr;
+    const std::vector<Sym>* syms =
+        sc.findAll(idOf(n->name_literal()->identifier()));
+    if (syms == nullptr || syms->size() != 1 ||
+        syms->front().kind != Sym::Object)
+      return nullptr;
+    return syms->front().ts;
+  }
+  static bool isNumericScalar(const typespec* ts) {
+    return any_cast<const int_typespec*>(ts) != nullptr ||
+           any_cast<const integer_typespec*>(ts) != nullptr ||
+           any_cast<const real_typespec*>(ts) != nullptr;
+  }
+
+  // A concurrent signal assignment (LRM 11.6) whose parts are of the wrong
+  // type, where that shows from a literal alone (nvc sem/conc, #4868):
+  //  * a value of a waveform that a target of an integer or a floating point
+  //    type cannot take -- a character or an enumeration literal (10.5.2.1);
+  //  * a condition that is an abstract or a TIME literal (10.2: of BOOLEAN,
+  //    or of a type `??` converts; a character literal may be a BIT's);
+  //  * a reject time that is not of type TIME (10.5.2.1);
+  //  * a choice of a selected assignment that is a signal or a variable,
+  //    not locally static, or a literal the selector's integer or floating
+  //    point type has no value of (10.5.4, 10.9).
+  void checkConcurrentAssignTypes(
+      VP::Concurrent_signal_assignment_statementContext* cs, VScope& sc) {
+    VP::Concurrent_selected_signal_assignmentContext* sel =
+        cs->concurrent_selected_signal_assignment();
+    VP::Concurrent_signal_assignment_anyContext* any =
+        cs->concurrent_signal_assignment_any();
+    VP::TargetContext* t = sel ? sel->target() : any ? any->target() : nullptr;
+    if (t == nullptr) return;
+    const typespec* tts = bareObjectType(t->name(), sc);
+    auto checkWaveform = [&](VP::WaveformContext* w) {
+      if (w == nullptr || !isNumericScalar(tts)) return;
+      for (VP::Waveform_elementContext* el : w->waveform_element()) {
+        if (el->KW_NULL() || el->expression().empty()) continue;
+        const LitKind k = literalKind(el->expression(0), sc);
+        if (k == LitKind::Character || k == LitKind::EnumLiteral)
+          report(el->expression(0),
+                 ErrorDefinition::ELAB_ASSIGNMENT_VALUE_TYPE_MISMATCH,
+                 StrCat("\"", el->expression(0)->getText(), "\" is ",
+                        litKindName(k), ", the target \"", t->getText(),
+                        "\" is of a numeric type"));
+      }
+    };
+    VP::Delay_mechanismContext* dm =
+        sel ? sel->delay_mechanism() : any->delay_mechanism();
+    if (dm && dm->KW_REJECT() && dm->expression()) {
+      const LitKind k = literalKind(dm->expression(), sc);
+      if (k != LitKind::None && k != LitKind::Time)
+        report(dm->expression(), ErrorDefinition::ELAB_REJECT_NOT_TIME,
+               StrCat("\"", dm->expression()->getText(), "\" is ",
+                      litKindName(k)));
+    }
+    if (sel) {
+      VP::Selected_waveformsContext* sw = sel->selected_waveforms();
+      for (VP::WaveformContext* w : sw->waveform()) checkWaveform(w);
+      VP::NameContext* selName = bareName(sel->expression());
+      const typespec* sts = bareObjectType(selName, sc);
+      for (VP::ChoicesContext* chs : sw->choices()) {
+        for (VP::ChoiceContext* ch : chs->choice()) {
+          // A name parses as a subtype indication (a discrete range) or as
+          // an expression.
+          VP::NameContext* n = nullptr;
+          VP::Simple_expressionContext* se =
+              ch->simple_expression()
+                  ? ch->simple_expression()
+                  : (ch->expression() ? ch->expression()->simple_expression()
+                                      : nullptr);
+          if (VP::Discrete_rangeContext* dr = ch->discrete_range()) {
+            VP::Subtype_indicationContext* si = dr->subtype_indication();
+            if (si && !si->resolution_indication() && !si->constraint())
+              n = si->type_mark()->name();
+          } else if (se && se->primary().size() == 1 && !se->DOUBLESTAR() &&
+                     se->primary(0)->numeric_literal() &&
+                     !se->primary(0)->numeric_literal()->DECIMAL_LITERAL() &&
+                     !se->primary(0)->numeric_literal()->BASED_LITERAL()) {
+            n = se->primary(0)->numeric_literal()->name();
+          }
+          // A signal or a variable: not locally static.
+          if (n && !n->name() && n->name_literal() &&
+              n->name_literal()->identifier()) {
+            const std::vector<Sym>* syms =
+                sc.findAll(idOf(n->name_literal()->identifier()));
+            if (syms && syms->size() == 1 &&
+                syms->front().kind == Sym::Object &&
+                (any_cast<const nets*>(syms->front().obj) ||
+                 any_cast<const variables*>(syms->front().obj))) {
+              report(ch, ErrorDefinition::ELAB_CHOICE_NOT_LOCALLY_STATIC,
+                     StrCat("\"", ch->getText(), "\""));
+              continue;
+            }
+          }
+          if (!isNumericScalar(sts)) continue;
+          const LitKind k = n ? literalKind(n, sc) : literalKind(se, sc);
+          if (k == LitKind::Character || k == LitKind::EnumLiteral)
+            report(ch, ErrorDefinition::ELAB_CHOICE_TYPE_MISMATCH,
+                   StrCat("\"", ch->getText(), "\" is ", litKindName(k),
+                          ", the selector \"", sel->expression()->getText(),
+                          "\" is of a numeric type"));
+        }
+      }
+      return;
+    }
+    if (VP::WaveformContext* w = any->waveform()) {
+      checkWaveform(w);
+      return;
+    }
+    VP::Conditional_waveformsContext* cw = any->conditional_waveforms();
+    if (cw == nullptr) return;
+    for (VP::WaveformContext* w : cw->waveform()) checkWaveform(w);
+    for (VP::ConditionContext* c : cw->condition()) {
+      const LitKind k = literalKind(c->expression(), sc);
+      if ((k == LitKind::Integer || k == LitKind::Real || k == LitKind::Time) &&
+          !userOperator("??", sc))
+        report(c, ErrorDefinition::ELAB_CONDITION_NOT_BOOLEAN,
+               StrCat("\"", c->getText(), "\" is ", litKindName(k)));
+    }
   }
 
   // signal a, b : t;  -- in an entity, an architecture, a block or a package
