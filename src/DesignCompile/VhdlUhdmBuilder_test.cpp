@@ -21391,4 +21391,95 @@ end architecture;
   }
 }
 
+// A relation of a non-static operand -- a conversion of a port, real(x) --
+// with a constant is not folded by the elaboration: a constant second
+// operand reset the first one's invalid mark, and `real(x) > r` read
+// FALSE whatever x (#4843).
+TEST(VhdlUhdmBuilder, ElabKeepsRelationOfConvertedPort) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"p2.vhd", R"(
+entity p2 is
+  port (x : in integer range 0 to 15; c1, c2, c3, c4 : out boolean;
+        y : out real);
+end;
+architecture a of p2 is
+  constant r : real := 2.5;
+begin
+  c1 <= x > 3;
+  c2 <= real(x) > r;
+  c3 <= real(x) > 2.5;
+  c4 <= 2.5 < real(x);
+  y <= real(x) + 1.0;
+end;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  Serializer r;
+  const std::vector<vpiHandle> restored = r.Restore(d.uhdm());
+  ASSERT_FALSE(restored.empty());
+  const design* rd = UhdmDesignFromVpiHandle(restored[0]);
+  ASSERT_NE(rd, nullptr);
+  const module_inst* top = findNamed<module_inst>(rd->TopModules(), "work@p2");
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Cont_assigns(), nullptr);
+  std::map<std::string, const any*> rhs;
+  for (const cont_assign* ca : *top->Cont_assigns())
+    if (ca->Lhs() && ca->Rhs())
+      rhs[std::string(ca->Lhs()->VpiName())] = ca->Rhs();
+  for (const char* o : {"c1", "c2", "c3", "c4", "y"}) {
+    ASSERT_NE(rhs[o], nullptr) << o;
+    EXPECT_EQ(any_cast<const constant*>(rhs[o]), nullptr) << o;
+    EXPECT_NE(any_cast<const operation*>(rhs[o]), nullptr) << o;
+  }
+}
+
+// The conversion of a static array constant to an unconstrained vector type
+// keeps every element: std_ulogic_vector(B0) with B0 : bv(3 downto 0) :=
+// "1100" folded to a 1-bit 0 in the elaborated tree (#4844).
+TEST(VhdlUhdmBuilder, ElabConversionOfArrayConstantKeepsWidth) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"m5.vhd", R"(
+library ieee; use ieee.std_logic_1164.all;
+entity m5 is
+  port (b : out std_ulogic_vector(3 downto 0);
+        u : out std_ulogic_vector(0 to 3));
+end;
+architecture rtl of m5 is
+  type bv is array (integer range <>) of std_ulogic;
+  constant B0 : bv(3 downto 0) := "1100";
+  constant U0 : bv(0 to 3) := "1100";
+begin
+  b <= std_ulogic_vector(B0);
+  u <= std_ulogic_vector(U0);
+end;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  Serializer r;
+  const std::vector<vpiHandle> restored = r.Restore(d.uhdm());
+  ASSERT_FALSE(restored.empty());
+  const design* rd = UhdmDesignFromVpiHandle(restored[0]);
+  ASSERT_NE(rd, nullptr);
+  const module_inst* top = findNamed<module_inst>(rd->TopModules(), "work@m5");
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Cont_assigns(), nullptr);
+  int checked = 0;
+  for (const cont_assign* ca : *top->Cont_assigns()) {
+    if (ca->Lhs() == nullptr) continue;
+    const std::string lhs(ca->Lhs()->VpiName());
+    if (lhs != "b" && lhs != "u") continue;
+    // Folded to the whole value, or not folded at all.
+    if (const constant* k = any_cast<const constant*>(ca->Rhs())) {
+      EXPECT_EQ(k->VpiSize(), 4) << lhs;
+      EXPECT_EQ(std::string(k->VpiValue()), "BIN:1100") << lhs;
+    }
+    checked++;
+  }
+  EXPECT_EQ(checked, 2);
+}
+
 }  // namespace SURELOG
