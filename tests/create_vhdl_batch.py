@@ -80,6 +80,13 @@ of that library in third_party/tests/VhdlLibs: the entry is given the
 VhdlLibs maps of the files it needs, which compile them, and does not list
 them.
 
+Standards.  With --testsuite, standards.txt records each file a script
+analyzes under a standard before VHDL-2008 (GHDL's default is VHDL-93, as
+`analyze --std=87 reserved4.vhdl` or GHDL_STD_FLAGS=--std=02 sets it) that
+uses a word a later standard reserves (signal context : bit; in a VHDL-93
+file): its entry gets that standard with --std=, under which Surelog lexes
+the word as an identifier.  Every other entry is analyzed as VHDL-2019.
+
 A file of EXCLUDED is neither an entry nor a companion: its test's script
 never analyzes it, and what it needs cannot be supplied.
 """
@@ -385,6 +392,85 @@ def script_libraries(script, files):
     if f not in libs and lib not in libs.values():
       libs[f] = lib
   return libs
+
+
+# The words each standard reserves that the one before does not (LRM-93
+# 13.9, LRM-2002, LRM-2008 15.10), by GHDL's --std= spelling.  PSL's words
+# are identifiers in Surelog already.
+ADDED_RESERVED = (
+    ('93', {'group', 'impure', 'inertial', 'literal', 'postponed', 'pure',
+            'reject', 'rol', 'ror', 'shared', 'sla', 'sll', 'sra', 'srl',
+            'unaffected', 'xnor'}),
+    ('02', {'protected'}),
+    ('08', {'context', 'default', 'force', 'parameter', 'property',
+            'release', 'sequence', 'vunit'}),
+)
+STANDARDS = ('87', '93', '02', '08')
+
+
+def later_reserved(std):
+  """The words standards after `std` (87, 93, 93c, 00, 02) reserve."""
+  std = {'93c': '93', '00': '02'}.get(std, std)
+  if std not in STANDARDS:
+    return set()
+  return set().union(*(w for y, w in ADDED_RESERVED
+                       if STANDARDS.index(y) > STANDARDS.index(std)))
+
+
+def words_of(path):
+  """The lowercase words of a VHDL file outside its comments, strings and
+  extended identifiers."""
+  with open(path, errors='replace') as f:
+    text = f.read()
+  text = re.sub(r'--[^\n]*|/\*.*?\*/|"(?:[^"\n]|"")*"|\\[^\\\n]*\\', ' ',
+                text, flags=re.S)
+  return set(w.lower() for w in re.findall(r'[A-Za-z][A-Za-z0-9_]*', text))
+
+
+def script_standards(script, dirpath, files):
+  """{file: std} of the files a testsuite.sh analyzes under a standard
+  before VHDL-2008 that use a word a later one reserves (its last
+  successful analysis of the file).  GHDL's default
+  is --std=93; GHDL_STD_FLAGS=--std=XX changes it for the analyses that
+  follow, --std=XX on one command for that one."""
+  with open(script, errors='replace') as f:
+    text = re.sub(r'\\\n', ' ', f.read())
+  default = '93'
+  out = {}
+  for line in text.splitlines():
+    line = line.split('#', 1)[0]
+    m = re.search(r'\bGHDL_STD_FLAGS=("[^"]*"|\'[^\']*\'|\S*)', line)
+    if m:
+      v = re.search(r'--std=(\w+)', m.group(1))
+      default = v.group(1) if v else '93'
+      continue
+    # The analyses the script expects to succeed: analyze_failure under
+    # VHDL-93 of a file valid in VHDL-2008 (gna/issue38) is not its
+    # standard.
+    if not re.match(r'\s*analyze\s', line):
+      continue
+    std = default
+    for word in re.findall(r'[^\s"\']+', line):
+      if word.startswith('--std='):
+        std = word[len('--std='):]
+      elif word in files:
+        if later_reserved(std) & words_of(os.path.join(dirpath, word)):
+          out[word] = std
+        else:
+          out.pop(word, None)
+  return out
+
+
+def read_standards(path):
+  """standards.txt: `<dir>: <std>=<file> ...`, the --std of a script."""
+  stds = {}
+  if not os.path.exists(path):
+    return stds
+  with open(path) as f:
+    for line in f:
+      dirpath, _, rest = line.partition(':')
+      stds[dirpath] = dict(reversed(w.split('=', 1)) for w in rest.split())
+  return stds
 
 
 def read_libraries(path):
@@ -795,6 +881,7 @@ def main():
   parser.add_argument('--batch', default='batch.txt')
   parser.add_argument('--order', default='order.txt')
   parser.add_argument('--libraries', default='libraries.txt')
+  parser.add_argument('--standards', default='standards.txt')
   parser.add_argument('--vhdl-libs', metavar='DIR', default=os.path.relpath(
       os.path.join(os.path.dirname(os.path.abspath(__file__)), '..',
                    'third_party', 'tests', 'VhdlLibs')),
@@ -808,6 +895,7 @@ def main():
   if args.testsuite:
     lines = []
     lib_lines = []
+    std_lines = []
     for top in args.dirs:
       for dirpath, dirnames, filenames in os.walk(top):
         dirnames.sort()
@@ -822,6 +910,10 @@ def main():
                  for d, _, fs in os.walk(dirpath) for n in fs
                  if os.path.splitext(n)[1].lower() in VHDL}
         libs = script_libraries(script, below)
+        stds = script_standards(script, dirpath, below)
+        if stds:
+          std_lines.append(rel + ': ' + ' '.join(
+              f'{stds[f]}={f}' for f in sorted(stds)))
         if libs:
           lib_lines.append(rel + ': ' + ' '.join(
               f'{libs[f]}={f}' for f in sorted(libs)))
@@ -842,6 +934,12 @@ def main():
       print(f'{args.libraries}: {len(lib_lines)} directories')
     elif os.path.exists(args.libraries):
       os.remove(args.libraries)
+    if std_lines:
+      with open(args.standards, 'w', newline='\n') as out:
+        out.write('\n'.join(std_lines) + '\n')
+      print(f'{args.standards}: {len(std_lines)} directories')
+    elif os.path.exists(args.standards):
+      os.remove(args.standards)
   order = read_order(args.order)
   libraries = {d: f for d, f in read_libraries(args.libraries).items()
                if any(d == t or d.startswith(t.rstrip('/') + '/')
@@ -859,6 +957,7 @@ def main():
       write_map(map_of(scriptdir, library),
                 {os.path.join(scriptdir, f): lib for f, lib in files.items()
                  if lib == library})
+  standards = read_standards(args.standards)
   external = ExternalLibraries(args.vhdl_libs)
   count = 0
   with open(args.batch, 'w', newline='\n') as out:
@@ -866,6 +965,9 @@ def main():
       for dirpath, name, files, maps in entries(top, order, libraries,
                                                 external):
         options = OPTIONS + ''.join(f' -map {m}' for m in maps)
+        std = standards.get(dirpath, {}).get(name)
+        if std:
+          options += f' --std={std}'
         out.write(f'-cd {dirpath} {options} {" ".join(files)}'
                   f' -l {name}.log\n')
         count += 1

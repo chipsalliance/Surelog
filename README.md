@@ -175,6 +175,10 @@ target_link_libraries(<your project name> surelog)
                          TOOL_TYPE ("SYNTHESIS"), TOOL_VENDOR ("chipsalliance"),
                          TOOL_NAME ("Surelog"), TOOL_EDITION (""), TOOL_VERSION (surelog --version).
                          Ex: -vhdlcond TOOL_TYPE=SIMULATION
+   --std=<87|93|93c|00|02|08|19>  The VHDL standard the files are analyzed under (as in
+                         GHDL; default 19, VHDL-2019). A word a later standard reserves (xnor,
+                         protected, context, force, default, view, ...) is a basic identifier
+                         under an earlier one. Another value: CM0010, ignored.
    -top <entity>         Elaborates this entity as the top (case insensitive) with its last
                          analyzed architecture; -top <lib>@<entity> picks the entity of a library
                          (a bare name prefers work, then the only entity of that name). It names

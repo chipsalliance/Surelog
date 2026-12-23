@@ -157,6 +157,12 @@ static const std::initializer_list<std::string_view> helpText = {
     "                        VHDL_VERSION, TOOL_TYPE (default SYNTHESIS),",
     "                        TOOL_VENDOR, TOOL_NAME, TOOL_EDITION,",
     "                        TOOL_VERSION",
+    "  --std=<87|93|93c|00|02|08|19>",
+    "                        The VHDL standard the files are analyzed under",
+    "                        (default 19, VHDL-2019), as in GHDL: a word a",
+    "                        later standard reserves (xnor, protected,",
+    "                        context, force, default, view, ...) is an",
+    "                        identifier under an earlier one",
     "  -top <entity>         Top entity (case insensitive, <lib>@<entity>",
     "                        for one of a library), with its last analyzed",
     "                        architecture. Without it, every entity nothing",
@@ -1332,6 +1338,23 @@ bool CommandLineParser::parseCommandLine(int32_t argc, const char** argv) {
       } else {
         Location loc(m_symbolTable->registerSymbol(
             StrCat(all_arguments[i - 1], " ", arg)));
+        Error err(ErrorDefinition::CMD_MINUS_ARG_IGNORED, loc);
+        m_errors->addError(err);
+      }
+    } else if (all_arguments[i].rfind("--std=", 0) == 0) {
+      const std::string_view v = std::string_view(all_arguments[i]).substr(6);
+      if (v == "87") {
+        m_vhdlStandard = 1987;
+      } else if (v == "93" || v == "93c") {
+        m_vhdlStandard = 1993;
+      } else if (v == "00" || v == "02") {
+        m_vhdlStandard = 2002;
+      } else if (v == "08") {
+        m_vhdlStandard = 2008;
+      } else if (v == "19") {
+        m_vhdlStandard = 2019;
+      } else {
+        Location loc(m_symbolTable->registerSymbol(all_arguments[i]));
         Error err(ErrorDefinition::CMD_MINUS_ARG_IGNORED, loc);
         m_errors->addError(err);
       }

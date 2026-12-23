@@ -284,6 +284,10 @@ class CommandLineParser final {
   getVhdlCondIdentifiers() const {
     return m_vhdlCondIdentifiers;
   }
+  // The VHDL standard of --std=<87|93|93c|00|02|08|19> (as in GHDL), as a
+  // year: 1987, 1993, 2002, 2008 or 2019 (the default).  The words a later
+  // standard reserves are basic identifiers under an earlier one.
+  int vhdlStandard() const { return m_vhdlStandard; }
   // The library each VHDL file is analyzed into when --work=<lib> (as in
   // GHDL) precedes it on the command line; a file not listed goes to the
   // library a -map file gives it, else to work.
@@ -423,6 +427,7 @@ class CommandLineParser final {
   std::map<std::string, std::string, std::less<>> m_vhdlCondIdentifiers;
   std::map<PathId, std::string, PathIdLessThanComparer> m_vhdlFileLibraries;
   std::string m_vhdlWork = "work";  // --work=<lib>: of the files that follow
+  int m_vhdlStandard = 2019;
   std::map<PathId, std::map<std::string, std::string, std::less<>>,
            PathIdLessThanComparer>
       m_vhdlFileConditions;
