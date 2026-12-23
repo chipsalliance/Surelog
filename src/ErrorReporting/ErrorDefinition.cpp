@@ -563,6 +563,23 @@ bool ErrorDefinition::init() {
       "Range direction of slice does not match its prefix: %s");
   rec(ELAB_CALL_WITHOUT_ACTUAL, ERROR, ELAB,
       "Function call without an actual for a formal that has no default: %s");
+  rec(ELAB_NOT_A_VARIABLE_TARGET, ERROR, ELAB,
+      "Target of a variable assignment is not a variable: %s");
+  rec(ELAB_DEFERRED_CONSTANT_OUTSIDE_PACKAGE, ERROR, ELAB,
+      "Deferred constant \"%s\" outside a package declaration");
+  rec(ELAB_DEFERRED_CONSTANT_WITHOUT_VALUE, ERROR, ELAB,
+      "Deferred constant \"%s\" is not given a value in the package body");
+  rec(ELAB_SIGNAL_OF_FILE_TYPE, ERROR, ELAB, "Signal \"%s\" of a file type");
+  rec(ELAB_GUARDED_SIGNAL_NOT_RESOLVED, ERROR, ELAB,
+      "Guarded signal \"%s\" of a subtype that is not resolved");
+  rec(ELAB_INITIAL_VALUE_TYPE_MISMATCH, ERROR, ELAB,
+      "Type of the initial value does not match the type of %s");
+  rec(ELAB_NOT_VISIBLE_IN_OWN_DECLARATION, ERROR, ELAB,
+      "\"%s\" is not visible within its own declaration");
+  rec(ELAB_UNMATCHED_END_LABEL, ERROR, ELAB,
+      "Closing label does not match the name of the %s");
+  rec(ELAB_BLOCK_SPECIFICATION_MISMATCH, ERROR, ELAB,
+      "Block specification does not match the architecture name: %s");
   rec(ELAB_SYSTEM_FATAL, FATAL, ELAB, "Fatal elaboration %s");
   rec(ELAB_SYSTEM_ERROR, ERROR, ELAB, "Elaboration error %s");
   rec(ELAB_SYSTEM_WARNING, WARNING, ELAB, "Elaboration warning %s");

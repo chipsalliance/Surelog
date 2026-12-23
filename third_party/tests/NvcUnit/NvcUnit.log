@@ -3703,19 +3703,21 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm tc185
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm types.vhd -l types.vhd.log
+[ERR:EL0569] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/types.vhd:55:13: Deferred constant "var" outside a package declaration.
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/types.vhd:55:19: Unsupported data type "some_array(1to3)".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm typo.vhd -l typo.vhd.log
+[ERR:EL0569] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/typo.vhd:6:13: Deferred constant "k" outside a package declaration.
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/typo.vhd:6:17: Unsupported data type "bolean".
 [ERR:EL0562] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/typo.vhd:23:11: No declaration of "rset".
 [ERR:EL0562] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/typo.vhd:31:15: No declaration of "noew".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 4
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm universal.vhd -l universal.vhd.log
@@ -3733,9 +3735,10 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm uvvm1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm uvvm2.vhd -l uvvm2.vhd.log
+[ERR:EL0573] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/uvvm2.vhd:24:29: Type of the initial value does not match the type of "c3": "foo" is an enumeration literal.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm alias2.vhd vests1.vhd -l vests1.vhd.log
@@ -4136,9 +4139,12 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm config2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm const.vhd -l const.vhd.log
+[ERR:EL0569] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/const.vhd:28:17: Deferred constant "c" outside a package declaration.
+[ERR:EL0570] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/const.vhd:49:13: Deferred constant "d" is not given a value in the package body.
+[ERR:EL0568] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/const.vhd:24:8: Target of a variable assignment is not a variable: "x" is a constant.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 3
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm const2.vhd -l const2.vhd.log
@@ -4215,15 +4221,17 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm error3.
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm file.vhd -l file.vhd.log
+[ERR:EL0571] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/file.vhd:62:11: Signal "s" of a file type.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm file_and_access.vhd -l file_and_access.vhd.log
+[ERR:EL0571] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/file_and_access.vhd:18:11: Signal "s4" of a file type.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm force.vhd -l force.vhd.log
@@ -4956,11 +4964,12 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm lcs2016
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm lcs2016_18.vhd -l lcs2016_18.vhd.log
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_18.vhd:7:18: Unsupported data type "test'designated_subtype".
+[ERR:EL0573] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_18.vhd:15:47: Type of the initial value does not match the type of "c6": "true" is an enumeration literal.
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_18.vhd:24:23: Unsupported data type "int_map'index(0)".
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/lcs2016_18.vhd:25:23: Unsupported data type "int_map'index(3)".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 4
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm lcs2016_19.vhd -l lcs2016_19.vhd.log
@@ -5169,9 +5178,10 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm protect
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm protected2.vhd -l protected2.vhd.log
+[ERR:EL0570] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/protected2.vhd:5:14: Deferred constant "c" is not given a value in the package body.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm real.vhd -l real.vhd.log
@@ -5181,7 +5191,7 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm real.vh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm record.vhd -l record.vhd.log
-[ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/record.vhd:13:12: Unsupported data type "r3".
+[ERR:EL0574] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/record.vhd:13:12: "r3" is not visible within its own declaration.
 [ERR:EL0562] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/record.vhd:167:19: No declaration of "y".
 [ERR:EL0562] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/record.vhd:167:14: No declaration of "x".
 [ERR:EL0562] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/record.vhd:168:19: No declaration of "z".
@@ -5231,12 +5241,13 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm seq.vhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm signal.vhd -l signal.vhd.log
+[ERR:EL0572] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:69:15: Guarded signal "q" of a subtype that is not resolved.
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:78:8: Unsupported statement "disconnect'x':characterafter1ns;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:79:8: Unsupported statement "disconnectv:bit_vectorafter1ns;".
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/signal.vhd:111:8: Unsupported statement "withtselects<=guarded'1'when'0','0'whenothers;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 4
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm spec1.vhd -l spec1.vhd.log
@@ -5829,6 +5840,6 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm table.
 Processed 910 tests.
 [  FATAL] : 0
 [ SYNTAX] : 130
-[  ERROR] : 139
+[  ERROR] : 150
 [WARNING] : 97
 [   NOTE] : 0
