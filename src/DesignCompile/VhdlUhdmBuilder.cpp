@@ -3859,13 +3859,29 @@ class VhdlUhdmBuilder::Impl {
       loc(t, c);
       return t;
     };
+    // A range constraint on STD_ULOGIC or BIT, enumeration types (`subtype
+    // X01 is resolved std_ulogic range 'X' to '1'`): a scalar subtype of
+    // its own, whose value range is no index range (the subtype's
+    // declaration keeps it by name, as an enumeration subtype's).
+    auto scalar = [&](auto* t) {
+      for (range* r : ranges) r->VpiParent(t);
+      t->VpiName(base->VpiName());
+      loc(t, c);
+      return t;
+    };
     if (auto b = any_cast<logic_typespec*>(base)) {
+      if (!b->VpiVector()) {
+        logic_typespec* t = scalar(s.MakeLogic_typespec());
+        t->VpiSigned(b->VpiSigned());
+        return t;
+      }
       logic_typespec* t = fill(s.MakeLogic_typespec());
       t->VpiSigned(b->VpiSigned());
       t->VpiVector(true);
       return t;
     }
-    if (any_cast<bit_typespec*>(base)) {
+    if (auto b = any_cast<bit_typespec*>(base)) {
+      if (!b->VpiVector()) return scalar(s.MakeBit_typespec());
       bit_typespec* t = fill(s.MakeBit_typespec());
       t->VpiVector(true);
       return t;
@@ -4775,6 +4791,19 @@ class VhdlUhdmBuilder::Impl {
     if (ts != base) {
       ts->VpiName(name);
       loc(ts, sd);
+      // A scalar subtype of STD_ULOGIC or BIT keeps its range by name.
+      VP::ConstraintContext* k = sd->subtype_indication()->constraint();
+      const logic_typespec* lt = any_cast<logic_typespec*>(ts);
+      const bit_typespec* bt = any_cast<bit_typespec*>(ts);
+      if (k && k->range_constraint() &&
+          ((lt && !lt->VpiVector()) || (bt && !bt->VpiVector()))) {
+        std::vector<range*> sub;
+        buildRangeCtx(k->range_constraint()->range(), sc, sub);
+        if (!sub.empty()) {
+          sy.subRange = sub.front();
+          sy.subRange->VpiParent(ts);
+        }
+      }
     } else {
       // An enumeration or character subtype keeps its range by name.
       std::vector<range*> sub;

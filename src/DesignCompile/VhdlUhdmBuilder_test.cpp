@@ -21869,4 +21869,72 @@ end architecture;
   EXPECT_EQ(d.reports(E::ELAB_CHOICE_TYPE_MISMATCH).size(), 1u);
 }
 
+// A range constraint on an enumeration type is no index constraint: X01,
+// UX01, X01Z and UX01Z of STD_LOGIC_1164 and the design's own subtypes of
+// STD_ULOGIC and BIT are scalars, as a subtype of CHARACTER is.
+TEST(VhdlUhdmBuilder, EnumerationRangeSubtypeIsScalar) {
+  // The std_logic_1164 the build compiles (PrecompileIEEE).
+  const fs::path ieee =
+      FileSystem::getProgramPath().parent_path() / "pkg" / "ieee" / "ieee.uhdm";
+  if (!fs::exists(ieee)) GTEST_SKIP() << "no " << ieee << " (PrecompileIEEE)";
+  VhdlDesign::Options options;
+  options.precompiledLibrary = "ieee";
+  options.precompiledUhdm = ieee;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"x.vhd", R"(
+library ieee; use ieee.std_logic_1164.all;
+entity x is
+  port (a : in X01; b : in UX01; c : in X01Z; d : in UX01Z;
+        n : out integer);
+end;
+architecture rtl of x is
+  subtype s is character range 'a' to 'z';
+  subtype mybits is bit range '1' to '1';
+  subtype mylog is std_ulogic range 'U' to '1';
+  signal ss : s;
+  signal sb : mybits;
+  signal sl : mylog;
+  signal sq : std_ulogic range '0' to '1';
+begin
+  n <= 0;
+end;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  Serializer r;
+  const std::vector<vpiHandle> restored = r.Restore(d.uhdm());
+  ASSERT_FALSE(restored.empty());
+  const design* rd = UhdmDesignFromVpiHandle(restored[0]);
+  ASSERT_NE(rd, nullptr);
+  const module_inst* top = findNamed<module_inst>(rd->TopModules(), "work@x");
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Nets(), nullptr);
+  std::set<std::string> seen;
+  for (const nets* nt : *top->Nets()) {
+    const std::string name(nt->VpiName());
+    const typespec* ts = (nt->Typespec() && nt->Typespec()->Actual_typespec())
+                             ? nt->Typespec()->Actual_typespec()
+                             : nullptr;
+    ASSERT_NE(ts, nullptr) << name;
+    if (name == "n") continue;
+    seen.insert(name);
+    if (name == "ss") {
+      EXPECT_NE(any_cast<const byte_typespec*>(ts), nullptr) << name;
+      continue;
+    }
+    if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts)) {
+      EXPECT_FALSE(lt->VpiVector()) << name;
+      EXPECT_TRUE(lt->Ranges() == nullptr || lt->Ranges()->empty()) << name;
+    } else if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts)) {
+      EXPECT_FALSE(bt->VpiVector()) << name;
+      EXPECT_TRUE(bt->Ranges() == nullptr || bt->Ranges()->empty()) << name;
+    } else {
+      ADD_FAILURE() << name << ": " << ts->UhdmType();
+    }
+  }
+  EXPECT_EQ(seen, (std::set<std::string>{"a", "b", "c", "d", "ss", "sb", "sl",
+                                         "sq"}));
+}
+
 }  // namespace SURELOG
