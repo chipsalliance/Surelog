@@ -23746,10 +23746,14 @@ class VhdlUhdmBuilder::Impl {
   // actual is an object of the subtype `actual` (LRM 6.5.6.3): the actual's,
   // where `decl` leaves an index range open and the actual is of a fully
   // constrained subtype of the same type.  `decl` otherwise.
-  static typespec* constrainedByActual(typespec* decl, typespec* actual) {
+  // Of one type: of one name, or of the subtype of a name (`subtype iv4 is
+  // integer_vector(1 to 4)`, #4846).
+  typespec* constrainedByActual(typespec* decl, typespec* actual) const {
     if (decl == nullptr || actual == nullptr || decl == actual) return decl;
-    if (decl->UhdmType() != actual->UhdmType() || decl->VpiName().empty() ||
-        lower(decl->VpiName()) != lower(actual->VpiName()))
+    if (decl->UhdmType() != actual->UhdmType() || decl->VpiName().empty())
+      return decl;
+    if (lower(decl->VpiName()) != lower(actual->VpiName()) &&
+        tsFamily(decl) != tsFamily(actual))
       return decl;
     if (!partlyUnconstrained(decl) || !staticallyBounded(actual)) return decl;
     return actual;
@@ -23774,10 +23778,19 @@ class VhdlUhdmBuilder::Impl {
     for (VP::Association_elementContext* ae : al->association_element()) {
       std::string formal;
       if (VP::Formal_partContext* fp = ae->formal_part()) {
-        if (fp->name().size() != 1 || fp->LPAREN() ||
-            fp->name(0)->name() != nullptr ||
-            fp->name(0)->name_literal() == nullptr)
+        if (fp->name().size() != 1 || fp->LPAREN()) continue;
+        if (fp->name(0)->name() != nullptr) {
+          // f(x) => a, the formal x converted by f (LRM 6.5.6.3): the
+          // subtype of f's parameter where it is constrained, else the
+          // actual's (as nvc).
+          std::string x;
+          typespec* ts = conversionParameterType(fp->name(0), formals, sc, x);
+          if (x.empty()) continue;
+          if (ts == nullptr) ts = objectActualType(ae->actual_part(), sc);
+          if (ts) out[x] = ts;
           continue;
+        }
+        if (fp->name(0)->name_literal() == nullptr) continue;
         formal = idOf(fp->name(0));
       } else if (pos < formals.size()) {
         formal = formals[pos++];
@@ -23788,7 +23801,12 @@ class VhdlUhdmBuilder::Impl {
       if (ap && ap->name()) {
         // c(0), which the grammar reads as a conversion of 0: the element
         // of c when c is an object, nothing when c converts.
-        if (typespec* ts = selectedType(actualAsName(ap), sc)) out[formal] = ts;
+        VP::NameContext* an = actualAsName(ap);
+        if (typespec* ts = selectedType(an, sc)) out[formal] = ts;
+        // f(s) or T(s): the result subtype of the function, the subtype
+        // the conversion names (LRM 6.5.6.3, #4846).
+        else if (typespec* rt = callResultType(an, sc))
+          out[formal] = rt;
         continue;
       }
       VP::Actual_designatorContext* ad = ap ? ap->actual_designator() : nullptr;
@@ -23799,6 +23817,10 @@ class VhdlUhdmBuilder::Impl {
         // An element of an object, c(0) or r.f: the subtype of the element
         // it names (LRM 6.5.6.3).  A slice is not one (selectedType).
         if (typespec* ts = selectedType(n, sc)) out[formal] = ts;
+        // f(s) or T(s): the result subtype of the function, the subtype
+        // the conversion names (LRM 6.5.6.3, #4846).
+        else if (typespec* rt = callResultType(n, sc))
+          out[formal] = rt;
         continue;
       }
       if (n->name_literal() == nullptr ||
@@ -23808,6 +23830,105 @@ class VhdlUhdmBuilder::Impl {
       if (sy && sy->kind == Sym::Object && sy->ts) out[formal] = sy->ts;
     }
     return out;
+  }
+
+  // The subtype of the object an actual names alone, `s`.
+  typespec* objectActualType(VP::Actual_partContext* ap, VScope& sc) {
+    VP::Actual_designatorContext* ad =
+        (ap && ap->name() == nullptr) ? ap->actual_designator() : nullptr;
+    VP::NameContext* n =
+        (ad && ad->expression()) ? bareName(ad->expression()) : nullptr;
+    if (n == nullptr || n->name() != nullptr || n->name_literal() == nullptr ||
+        n->name_literal()->identifier() == nullptr)
+      return nullptr;
+    const Sym* sy = sc.find(idOf(n));
+    return (sy && sy->kind == Sym::Object) ? sy->ts : nullptr;
+  }
+
+  // The function or type mark `f` of f(...), each function of that name
+  // that is declared here with a body.
+  std::vector<const function*> functionsNamed(const std::string& f, VScope& sc,
+                                              const Sym** type) {
+    std::vector<const function*> out;
+    *type = nullptr;
+    for (const std::vector<Sym>* set : sc.findVisible(f))
+      for (const Sym& sy : *set) {
+        if (sy.kind == Sym::Type && sy.ts && *type == nullptr) *type = &sy;
+        if (sy.kind == Sym::Subprogram && sy.isFunction)
+          if (const function* fn = any_cast<const function*>(sy.obj))
+            out.push_back(fn);
+      }
+    return out;
+  }
+
+  // The result subtype of f(s) -- the one function f of one parameter, or
+  // the conversion T(s) -- when it is constrained; else null.
+  typespec* callResultType(VP::NameContext* n, VScope& sc) {
+    if (n->association_list() == nullptr || n->name() == nullptr ||
+        n->name()->name() != nullptr || n->name()->name_literal() == nullptr ||
+        n->name()->name_literal()->identifier() == nullptr ||
+        n->association_list()->association_element().size() != 1)
+      return nullptr;
+    const Sym* type = nullptr;
+    const std::vector<const function*> fns =
+        functionsNamed(idOf(n->name()), sc, &type);
+    typespec* ts = nullptr;
+    if (type) {
+      ts = type->ts;
+    } else {
+      for (const function* fn : fns) {
+        if (fn->Io_decls() == nullptr || fn->Io_decls()->size() != 1 ||
+            fn->Return() == nullptr)
+          continue;
+        typespec* rt = const_cast<typespec*>(typeOf(fn->Return()->Typespec()));
+        if (ts && rt != ts) return nullptr;  // overloaded: not known here
+        ts = rt;
+      }
+    }
+    return (ts && staticallyBounded(ts)) ? ts : nullptr;
+  }
+
+  // f(x), a formal x converted by f: x, and the subtype of f's parameter
+  // when it is constrained (else null).
+  typespec* conversionParameterType(VP::NameContext* n,
+                                    const std::vector<std::string>& formals,
+                                    VScope& sc, std::string& x) {
+    x.clear();
+    if (n->association_list() == nullptr || n->name() == nullptr ||
+        n->name()->name() != nullptr || n->name()->name_literal() == nullptr ||
+        n->name()->name_literal()->identifier() == nullptr)
+      return nullptr;
+    const std::vector<VP::Association_elementContext*> args =
+        n->association_list()->association_element();
+    if (args.size() != 1 || args[0]->formal_part() ||
+        args[0]->actual_part() == nullptr ||
+        args[0]->actual_part()->name() != nullptr)
+      return nullptr;
+    VP::Actual_designatorContext* ad =
+        args[0]->actual_part()->actual_designator();
+    VP::NameContext* arg =
+        (ad && ad->expression()) ? bareName(ad->expression()) : nullptr;
+    if (arg == nullptr || arg->name() != nullptr ||
+        arg->name_literal() == nullptr ||
+        std::find(formals.begin(), formals.end(), idOf(arg)) == formals.end())
+      return nullptr;
+    x = idOf(arg);
+    const Sym* type = nullptr;
+    const std::vector<const function*> fns =
+        functionsNamed(idOf(n->name()), sc, &type);
+    typespec* ts = nullptr;
+    if (type) {
+      ts = type->ts;
+    } else {
+      for (const function* fn : fns) {
+        if (fn->Io_decls() == nullptr || fn->Io_decls()->size() != 1) continue;
+        typespec* pt =
+            const_cast<typespec*>(typeOf(fn->Io_decls()->front()->Typespec()));
+        if (ts && pt != ts) return nullptr;
+        ts = pt;
+      }
+    }
+    return (ts && staticallyBounded(ts)) ? ts : nullptr;
   }
 
   // The static index range of an actual that is an object, an element of
