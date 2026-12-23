@@ -8821,19 +8821,21 @@ Processing: -cd gna/issue548 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue553 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro.cob.vhdl -l repro.cob.vhdl.log
+[ERR:EL0569] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue553/repro.cob.vhdl:19:13: Deferred constant "Scrubbing_Test" outside a package declaration.
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue553/repro.cob.vhdl:19:34: Unsupported data type "False".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue553 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm -map ../../../VhdlLibs/osvvm/osvvm.map stimulus_response.cob.vhd -l stimulus_response.cob.vhd.log
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
 [INF:PP0122] Preprocessing source file "${SURELOG_DIR}/third_party/tests/VhdlLibs/osvvm/osvvm.map".
+[ERR:EL0569] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue553/stimulus_response.cob.vhd:25:13: Deferred constant "Scrubbing_Test" outside a package declaration.
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue553/stimulus_response.cob.vhd:25:34: Unsupported data type "False".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue561 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../../GhdlGna/gna/issue561/wb_demux.vhd ../../../GhdlGna/gna/issue561/wishbone_pkg-2008.vhd wb_demux_tb.cob.vhd -l wb_demux_tb.cob.vhd.log
@@ -10307,6 +10309,6 @@ Processing: -cd gna/ticket98 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 Processed 1480 tests.
 [  FATAL] : 0
 [ SYNTAX] : 25
-[  ERROR] : 29
+[  ERROR] : 31
 [WARNING] : 1080
 [   NOTE] : 0

@@ -18620,6 +18620,236 @@ end architecture;
             std::vector<std::string>{"nosuch"});
 }
 
+TEST(VhdlUhdmBuilder, AnalysisErrorsOfVestsNonCompliant) {
+  // The errors the VESTS non_compliant tests target (#4828), each reported
+  // with what it is, as nvc 1.23.1 reports it.
+  using E = ErrorDefinition;
+  auto one = [](std::string_view src, E::ErrorType type) {
+    VhdlDesign d(std::vector<std::string_view>{src});
+    return d.reports(type).size();
+  };
+  // tc46, tc47: a constant as the target of a variable assignment.
+  EXPECT_EQ(one(R"(
+entity t is end entity;
+architecture a of t is
+  function f return integer is
+    constant pi : real := 3.142;
+  begin
+    pi := 45.00;
+    return 12;
+  end function;
+begin
+  process
+    constant cc1 : integer := 4;
+  begin
+    cc1 := 2;
+    wait;
+  end process;
+end architecture;
+)",
+                E::ELAB_NOT_A_VARIABLE_TARGET),
+            2u);
+  // tc50: a deferred constant outside a package declaration.
+  EXPECT_EQ(one(R"(
+entity t is end entity;
+architecture a of t is
+  constant a1 : bit;
+begin
+end architecture;
+)",
+                E::ELAB_DEFERRED_CONSTANT_OUTSIDE_PACKAGE),
+            1u);
+  // tc51: a deferred constant the package body gives no value.
+  EXPECT_EQ(one(R"(
+package p is
+  constant pi : real;
+  constant g : real;
+end package;
+package body p is
+  constant g : real := 9.8;
+end package body;
+)",
+                E::ELAB_DEFERRED_CONSTANT_WITHOUT_VALUE),
+            1u);
+  // tc71: a signal of a file type.
+  EXPECT_EQ(one(R"(
+entity t is end entity;
+architecture a of t is
+  type y is file of integer;
+  signal s2 : y;
+begin
+end architecture;
+)",
+                E::ELAB_SIGNAL_OF_FILE_TYPE),
+            1u);
+  // tc73, tc74: a guarded signal of a subtype that is not resolved.
+  EXPECT_EQ(one(R"(
+entity t is end entity;
+architecture a of t is
+  signal s1 : bit register;
+  signal s2 : bit bus;
+begin
+end architecture;
+)",
+                E::ELAB_GUARDED_SIGNAL_NOT_RESOLVED),
+            2u);
+  // tc85: an initial value of another type.
+  EXPECT_EQ(one(R"(
+entity t is end entity;
+architecture a of t is
+begin
+  process
+    variable k : integer := true;
+  begin
+    wait;
+  end process;
+end architecture;
+)",
+                E::ELAB_INITIAL_VALUE_TYPE_MISMATCH),
+            1u);
+  // tc906, tc901, tc903, tc904: a declaration is not visible within itself.
+  EXPECT_EQ(one(R"(
+entity t is
+  function f (a : integer := f(1)) return integer is
+  begin
+    return 5;
+  end f;
+  type ar is array (1 to 10) of ar;
+  type r is record
+    a : r;
+  end record;
+  subtype q is integer range q'(3) to q'(7);
+end entity;
+architecture a of t is
+begin
+end architecture;
+)",
+                E::ELAB_NOT_VISIBLE_IN_OWN_DECLARATION),
+            4u);
+  // tc3064, tc783: a closing label that is not the unit's name.
+  EXPECT_EQ(one(R"(
+entity t is
+end entity t_a;
+architecture a of t is
+begin
+end architecture a_a;
+)",
+                E::ELAB_UNMATCHED_END_LABEL),
+            2u);
+  // tc847: a block configuration of another architecture than the one the
+  // component configuration binds.
+  EXPECT_EQ(one(R"(
+entity and2g is end;
+architecture behavior of and2g is begin end;
+entity full_adder is end;
+architecture structural of full_adder is
+  component and2
+  end component;
+begin
+  c1 : and2;
+end structural;
+entity t is end;
+architecture a of t is
+  component adder
+  end component;
+begin
+  a1 : adder;
+end a;
+configuration cfg of t is
+  for a
+    for a1 : adder use entity work.full_adder(structural);
+      for bad_block_spec
+        for c1 : and2 use entity work.and2g(behavior);
+        end for;
+      end for;
+    end for;
+  end for;
+end cfg;
+)",
+                E::ELAB_BLOCK_SPECIFICATION_MISMATCH),
+            1u);
+  // None of them in valid code that comes close (nvc analyzes it): a
+  // variable that hides a constant, deferred constants completed in the
+  // body, resolved guarded signals, an enumeration initial value of its
+  // own type, a default calling another overload, matching labels.
+  VhdlDesign good({R"(
+library ieee;
+use ieee.std_logic_1164.all;
+package p is
+  constant c : integer;
+  constant d : bit_vector;
+  function wired (v : bit_vector) return bit;
+  subtype rbit is wired bit;
+end package p;
+package body p is
+  constant c : integer := 3;
+  constant d : bit_vector := "01";
+  function wired (v : bit_vector) return bit is
+  begin
+    for i in v'range loop
+      if v(i) = '1' then return '1'; end if;
+    end loop;
+    return '0';
+  end function wired;
+end package body p;
+package q is
+  constant k : integer := 1;
+end package;
+use work.p.all;
+library ieee;
+use ieee.std_logic_1164.all;
+entity good is
+  port (o : out integer);
+end entity good;
+architecture rtl of good is
+  type color is (red, green, tru);
+  constant n : integer := 4;
+  function f (a : integer := 0) return integer is
+  begin
+    return a;
+  end function f;
+  function g return integer is
+  begin
+    return 1;
+  end function;
+  function g (a : integer := g) return integer is
+  begin
+    return a;
+  end function;
+  signal s1 : rbit bus;
+  signal s2 : std_logic register;
+  type rec is record
+    a : integer;
+  end record;
+  type arr is array (0 to 1) of rec;
+  signal e : color := red;
+begin
+  b1 : block is
+  begin
+  end block b1;
+  process
+    variable n : integer := 0;
+    variable r : rec;
+    variable x : arr;
+    variable t : boolean := true;
+    variable i : integer := c;
+  begin
+    n := n + 1;
+    r.a := n;
+    x(0).a := f(n) + g(1);
+    o <= n + r.a + x(0).a + i;
+    wait;
+  end process;
+end architecture rtl;
+configuration cfg of good is
+  for rtl
+  end for;
+end configuration cfg;
+)"});
+  ASSERT_NE(good.get(), nullptr);
+  EXPECT_EQ(good.errors(), 0u);
+}
+
 TEST(VhdlUhdmBuilder, UndeclaredNameInTranslateOffIsNotReported) {
   // Under -synth, a declaration between translate_off and translate_on is
   // not analyzed (osvvm's AlertLogPkg): a reference to it from text that

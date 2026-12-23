@@ -1577,6 +1577,22 @@ class VhdlUhdmBuilder::Impl {
   const std::vector<VhdlParseFile*>* m_files = nullptr;
   std::optional<std::unordered_set<std::string>> m_outOfScopeNames;
   std::map<std::string, std::vector<access_typespec*>> m_pendingAccess;
+  // The types and subtypes whose declaration is being built: not visible
+  // within it (LRM 12.3).
+  std::vector<std::string> m_declaringTypes;
+  struct DeclaringType {
+    std::vector<std::string>& v;
+    bool on;
+    DeclaringType(std::vector<std::string>& v, const std::string& name, bool on)
+        : v(v), on(on) {
+      if (on) v.push_back(name);
+    }
+    ~DeclaringType() {
+      if (on) v.pop_back();
+    }
+  };
+  // A configuration declaration reported already: no unsupported report.
+  bool m_configReported = false;
 
   // ---------------------------------------------------------------- helpers
   template <class T>
@@ -2806,7 +2822,16 @@ class VhdlUhdmBuilder::Impl {
         if (sy.kind == Sym::Type) return sy.ts;
     }
     if (typespec* ts = builtinType(name)) return ts;
-    unsupported(n, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+    if (n->name() == nullptr && n->name_literal() &&
+        std::find(m_declaringTypes.begin(), m_declaringTypes.end(), name) !=
+            m_declaringTypes.end()) {
+      // type ar is array (1 to 10) of ar;  a type is not visible within its
+      // own declaration (LRM 12.3), nor is a subtype.
+      report(n, ErrorDefinition::ELAB_NOT_VISIBLE_IN_OWN_DECLARATION,
+             n->getText());
+    } else {
+      unsupported(n, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+    }
     logic_typespec* t = loc(s.MakeLogic_typespec(), n);
     t->VpiName(name);
     return t;
@@ -4235,6 +4260,8 @@ class VhdlUhdmBuilder::Impl {
     const std::string name = idOf(td->identifier());
     if (registerIeeeBuiltin(name, sc)) return nullptr;
     VP::Type_definitionContext* def = td->type_definition();
+    const DeclaringType declaring(m_declaringTypes, name,
+                                  def->protected_type_definition() == nullptr);
     typespec* ts = nullptr;
     if (VP::Protected_type_definitionContext* pd =
             def->protected_type_definition()) {
@@ -4538,6 +4565,7 @@ class VhdlUhdmBuilder::Impl {
   typespec* buildSubtypeDecl(VP::Subtype_declarationContext* sd, VScope& sc) {
     const std::string name = idOf(sd->identifier());
     if (registerIeeeBuiltin(name, sc)) return nullptr;
+    const DeclaringType declaring(m_declaringTypes, name, true);
     m_subtypeFamily[name] =
         family(typeMarkName(sd->subtype_indication()->type_mark()->name()));
     typespec* ts = buildSubtype(sd->subtype_indication(), sc);
@@ -16342,6 +16370,32 @@ class VhdlUhdmBuilder::Impl {
 
   // `inst`: the instantiation of a generic subprogram this builds, from
   // the generic's specification and body in the scope that declares it.
+  // function f (a : integer := f(1)): a subprogram is not visible in its
+  // own specification (LRM 12.3), so a name `f` there is another
+  // declaration -- none when nothing else named f is visible.  Checked
+  // before the subprogram is declared.
+  void checkOwnNameInFormals(VP::Formal_parameter_listContext* fpl,
+                             const std::string& name, VScope& sc) {
+    if (fpl == nullptr || name.empty() || sc.findAll(name) != nullptr ||
+        opaqueUses(sc) || predefinedName(name))
+      return;
+    std::function<void(antlr4::tree::ParseTree*, bool)> walk =
+        [&](antlr4::tree::ParseTree* t, bool inDefault) {
+          if (dynamic_cast<VP::Conditional_expressionContext*>(t))
+            inDefault = true;
+          if (auto* n = dynamic_cast<VP::NameContext*>(t);
+              inDefault && n && n->name() == nullptr && n->name_literal() &&
+              n->name_literal()->identifier() &&
+              idOf(n->name_literal()->identifier()) == name) {
+            report(n, ErrorDefinition::ELAB_NOT_VISIBLE_IN_OWN_DECLARATION,
+                   n->name_literal()->getText());
+            return;
+          }
+          for (antlr4::tree::ParseTree* c : t->children) walk(c, inDefault);
+        };
+    walk(fpl, false);
+  }
+
   task_func* buildSubprogram(VP::Subprogram_specificationContext* spec,
                              VP::Subprogram_bodyContext* body, VScope& declSc,
                              SubprogramInstance* inst = nullptr) {
@@ -16357,6 +16411,7 @@ class VhdlUhdmBuilder::Impl {
         isFunction ? spec->function_specification()->formal_parameter_list()
                    : spec->procedure_specification()->formal_parameter_list();
     const std::string name = inst ? inst->name : designatorKey(des);
+    if (inst == nullptr) checkOwnNameInFormals(fpl, name, declSc);
     VP::Interface_listContext* formals = fpl ? fpl->interface_list() : nullptr;
     // An instance is declared where it is written; its generics, in a
     // scope of their own inside the region that declares the generic
@@ -16800,6 +16855,7 @@ class VhdlUhdmBuilder::Impl {
                         VP::Conditional_expressionContext* init, bool constant,
                         bool variable, Ctx* c, VScope& sc, scope* target) {
     typespec* ts = buildSubtype(si, sc);
+    if (constant || variable) checkInitialValueType(ts, init, ids, sc);
     for (VP::IdentifierContext* id : ids->identifier()) {
       const std::string name = idOf(id);
       if (constant) {
@@ -16941,6 +16997,7 @@ class VhdlUhdmBuilder::Impl {
                    : spec->procedure_specification()->formal_parameter_list();
     std::string name = idOf(des);
     if (des->operator_symbol()) name = lower(name.substr(1, name.size() - 2));
+    checkOwnNameInFormals(fpl, name, sc);
     Sym sy;
     sy.kind = Sym::Subprogram;
     sy.isFunction = isFunction;
@@ -18162,8 +18219,34 @@ class VhdlUhdmBuilder::Impl {
     return nullptr;
   }
 
+  // x := v, x a constant, a generic or an alias of one: the target of a
+  // variable assignment is a variable (LRM 10.6.1).  Reported, as the
+  // assignment can change nothing.
+  void checkVariableTarget(VP::TargetContext* t, VScope& sc) {
+    if (t == nullptr || t->name() == nullptr) return;
+    std::vector<VP::NameContext*> chain;
+    nameChain(t->name(), chain);
+    if (chain.empty() || chain[0]->name_literal() == nullptr ||
+        chain[0]->name_literal()->identifier() == nullptr)
+      return;
+    const std::string id = idOf(chain[0]->name_literal()->identifier());
+    const std::vector<Sym>* syms = sc.findAll(id);
+    if (syms == nullptr || syms->size() != 1) return;
+    const Sym& sy = syms->front();
+    if (sy.kind != Sym::Object || any_cast<parameter*>(sy.obj) == nullptr)
+      return;
+    report(chain[0], ErrorDefinition::ELAB_NOT_A_VARIABLE_TARGET,
+           StrCat("\"", chain[0]->getText(), "\" is a constant"));
+  }
+
   any* buildVariableAssign(VP::Variable_assignment_statementContext* va,
                            VScope& sc) {
+    if (auto sv = va->simple_variable_assignment())
+      checkVariableTarget(sv->target(), sc);
+    else if (auto cv = va->conditional_variable_assignment())
+      checkVariableTarget(cv->target(), sc);
+    else if (auto sv2 = va->selected_variable_assignment())
+      checkVariableTarget(sv2->target(), sc);
     if (auto sv = va->simple_variable_assignment()) {
       if (m_synth && foldedMirrorAssign(sv, sc)) return nullptr;
       expr* lhs = buildTarget(sv->target(), sc);
@@ -20356,12 +20439,86 @@ class VhdlUhdmBuilder::Impl {
     }
   }
 
+  // signal s : t;  t is no file type (LRM 6.4.2.3); and signal s : t bus,
+  // a guarded signal: t is a resolved subtype (LRM 6.4.2.3).  Of the
+  // latter only a type of STD.STANDARD, whose types none resolves, is
+  // known here not to be one.
+  void checkSignalType(VP::Signal_declarationContext* sd, const typespec* ts,
+                       VScope& sc) {
+    VP::IdentifierContext* id = sd->identifier_list()->identifier(0);
+    if (any_cast<const file_typespec*>(ts)) {
+      report(id, ErrorDefinition::ELAB_SIGNAL_OF_FILE_TYPE, id->getText());
+      return;
+    }
+    VP::Subtype_indicationContext* si = sd->subtype_indication();
+    if (sd->signal_kind() == nullptr || si->resolution_indication()) return;
+    VP::NameContext* mark = si->type_mark()->name();
+    if (mark->name() || mark->name_literal() == nullptr ||
+        mark->name_literal()->identifier() == nullptr)
+      return;
+    static const std::set<std::string> kStandard{"bit",
+                                                 "boolean",
+                                                 "character",
+                                                 "integer",
+                                                 "natural",
+                                                 "positive",
+                                                 "real",
+                                                 "time",
+                                                 "delay_length",
+                                                 "bit_vector",
+                                                 "string",
+                                                 "severity_level",
+                                                 "boolean_vector",
+                                                 "integer_vector",
+                                                 "real_vector",
+                                                 "time_vector",
+                                                 "file_open_kind",
+                                                 "file_open_status"};
+    const std::string name = idOf(mark->name_literal()->identifier());
+    if (kStandard.count(name) == 0 || sc.findAll(name) != nullptr ||
+        opaqueUses(sc))
+      return;
+    report(id, ErrorDefinition::ELAB_GUARDED_SIGNAL_NOT_RESOLVED,
+           id->getText());
+  }
+
+  // variable k : integer := true;  an initial value of another type than
+  // the object's (LRM 6.4.2.1): of an integer or a floating point type, an
+  // enumeration literal -- a name that only enumeration literals declare,
+  // or a literal of BOOLEAN or of another type of STD.STANDARD.
+  void checkInitialValueType(const typespec* ts,
+                             VP::Conditional_expressionContext* init,
+                             VP::Identifier_listContext* ids, VScope& sc) {
+    if (init == nullptr || init->expression().size() != 1 ||
+        (any_cast<const int_typespec*>(ts) == nullptr &&
+         any_cast<const real_typespec*>(ts) == nullptr))
+      return;
+    VP::NameContext* n = bareName(init->expression(0));
+    if (n == nullptr || n->name() || n->name_literal() == nullptr ||
+        n->name_literal()->identifier() == nullptr)
+      return;
+    const std::string id = idOf(n->name_literal()->identifier());
+    if (const std::vector<Sym>* syms = sc.findAll(id)) {
+      for (const Sym& sy : *syms)
+        if (sy.kind != Sym::EnumLit) return;
+    } else if (opaqueUses(sc) || (id != "true" && id != "false" &&
+                                  builtinEnumLit(id) == nullptr)) {
+      return;
+    }
+    report(n, ErrorDefinition::ELAB_INITIAL_VALUE_TYPE_MISMATCH,
+           StrCat("\"", ids->identifier(0)->getText(), "\": \"", n->getText(),
+                  "\" is an enumeration literal"));
+  }
+
   // signal a, b : t;  -- in an entity, an architecture, a block or a package
   // (LRM 6.4.2.3; a package's signals are visible wherever it is used).
   template <class C>
   void buildSignalDecl(VP::Signal_declarationContext* sd, VScope& sc, C* cont) {
     typespec* ts = constrainedByInit(buildSubtype(sd->subtype_indication(), sc),
                                      sd->conditional_expression(), sd, sc);
+    checkSignalType(sd, ts, sc);
+    checkInitialValueType(ts, sd->conditional_expression(),
+                          sd->identifier_list(), sc);
     typespec* nts = intRangeAsVector(ts, sd->subtype_indication());
     for (VP::IdentifierContext* id : sd->identifier_list()->identifier()) {
       const std::string name = idOf(id);
@@ -26566,6 +26723,25 @@ class VhdlUhdmBuilder::Impl {
       if (cc == nullptr || !cc->verification_unit_binding_indication().empty())
         return false;
       VP::Block_configurationContext* nested = cc->block_configuration();
+      if (nested && cc->binding_indication() &&
+          cc->binding_indication()->entity_aspect() &&
+          cc->binding_indication()->entity_aspect()->KW_ENTITY()) {
+        // for c : comp use entity e(a); for b ...: the block configuration
+        // of the entity bound is of that architecture (LRM 3.4.2).
+        VP::Entity_aspectContext* ea =
+            cc->binding_indication()->entity_aspect();
+        const std::string bound = architectureOf(ea->name(), ea->identifier());
+        const std::string spec =
+            lower(nested->block_specification()->label()->getText());
+        if (!bound.empty() && bound != spec) {
+          report(nested->block_specification(),
+                 ErrorDefinition::ELAB_BLOCK_SPECIFICATION_MISMATCH,
+                 StrCat("\"", nested->block_specification()->getText(),
+                        "\" of the architecture \"", bound, "\""));
+          m_configReported = true;
+          return false;
+        }
+      }
       if (nested && nested->configuration_item().empty()) nested = nullptr;
       if (cc->binding_indication() == nullptr && nested == nullptr) continue;
       VScope::Binding b;
@@ -26627,7 +26803,9 @@ class VhdlUhdmBuilder::Impl {
     if (!cd->verification_unit_binding_indication().empty() ||
         bc->block_specification()->generate_specification() ||
         !configBindings(bc, ci.bindings, configUses(cd))) {
-      unsupported(cd, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+      if (!m_configReported)
+        unsupported(cd, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+      m_configReported = false;
       return;
     }
     const std::string name = idOf(cd->identifier(0));
@@ -27273,6 +27451,92 @@ class VhdlUhdmBuilder::Impl {
             bindSvModules(gs->Modules(), gs->Gen_scope_arrays(), bound);
   }
 
+  // The rules of analysis that hold of a design unit whatever is
+  // elaborated of it (m_file is its file): its closing label is its name
+  // (LRM 3.2, 3.3, 3.4, 4.7, 4.8, 13.4), and a constant without a value,
+  // a deferred constant, is declared in a package declaration only (LRM
+  // 4.7, 6.4.2.2).
+  void checkDesignUnit(VP::Library_unitContext* lu) {
+    auto label = [&](VP::IdentifierContext* name, VP::IdentifierContext* end,
+                     const char* what) {
+      if (name && end && idOf(name) != idOf(end))
+        report(end, ErrorDefinition::ELAB_UNMATCHED_END_LABEL,
+               StrCat(what, " \"", name->getText(), "\": \"", end->getText(),
+                      "\""));
+    };
+    if (VP::Primary_unitContext* pu = lu->primary_unit()) {
+      if (auto* e = pu->entity_declaration())
+        label(e->identifier(0), e->identifier(1), "entity");
+      else if (auto* p = pu->package_declaration())
+        label(p->identifier(0), p->identifier(1), "package");
+      else if (auto* c = pu->configuration_declaration())
+        label(c->identifier(0), c->identifier(1), "configuration");
+      else if (auto* x = pu->context_declaration())
+        label(x->identifier(0), x->identifier(1), "context");
+    } else if (VP::Secondary_unitContext* su = lu->secondary_unit()) {
+      if (auto* a = su->architecture_body())
+        label(a->identifier(0), a->identifier(1), "architecture");
+      else if (auto* b = su->package_body())
+        label(b->identifier(0), b->identifier(1), "package body");
+    }
+    std::function<void(antlr4::tree::ParseTree*)> walk =
+        [&](antlr4::tree::ParseTree* t) {
+          auto* cd = dynamic_cast<VP::Constant_declarationContext*>(t);
+          if (cd == nullptr) {
+            for (antlr4::tree::ParseTree* c : t->children) walk(c);
+            return;
+          }
+          if (cd->conditional_expression()) return;
+          // The declarative region it is declared in.
+          for (antlr4::tree::ParseTree* p = cd->parent; p; p = p->parent) {
+            if (dynamic_cast<VP::Package_declarationContext*>(p)) return;
+            if (dynamic_cast<VP::Package_bodyContext*>(p) ||
+                dynamic_cast<VP::Architecture_bodyContext*>(p) ||
+                dynamic_cast<VP::Entity_declarationContext*>(p) ||
+                dynamic_cast<VP::Subprogram_bodyContext*>(p) ||
+                dynamic_cast<VP::Process_statementContext*>(p) ||
+                dynamic_cast<VP::Block_statementContext*>(p) ||
+                dynamic_cast<VP::Generate_statement_bodyContext*>(p) ||
+                dynamic_cast<VP::Protected_type_bodyContext*>(p)) {
+              for (VP::IdentifierContext* id :
+                   cd->identifier_list()->identifier())
+                report(id,
+                       ErrorDefinition::ELAB_DEFERRED_CONSTANT_OUTSIDE_PACKAGE,
+                       id->getText(), idOf(id));
+              return;
+            }
+          }
+        };
+    walk(lu);
+  }
+
+  // package p is constant c : t; end;  package body p is ... end;  the
+  // body gives c its value (LRM 4.8).  Of a package whose body is here.
+  void checkDeferredConstants(const PackageInfo& p) {
+    if (p.decl == nullptr || p.body == nullptr) return;
+    std::set<std::string> given;
+    for (VP::Process_declarative_itemContext* it :
+         p.body->process_declarative_item())
+      if (VP::Process_or_package_declarative_itemContext* q =
+              it->process_or_package_declarative_item())
+        if (VP::Constant_declarationContext* cd = q->constant_declaration();
+            cd && cd->conditional_expression())
+          for (VP::IdentifierContext* id : cd->identifier_list()->identifier())
+            given.insert(idOf(id));
+    m_file = p.file;
+    m_fileId = p.fileId;
+    for (VP::Package_declarative_itemContext* it :
+         p.decl->package_declarative_item())
+      if (VP::Process_or_package_declarative_itemContext* q =
+              it->process_or_package_declarative_item())
+        if (VP::Constant_declarationContext* cd = q->constant_declaration();
+            cd && cd->conditional_expression() == nullptr)
+          for (VP::IdentifierContext* id : cd->identifier_list()->identifier())
+            if (given.count(idOf(id)) == 0)
+              report(id, ErrorDefinition::ELAB_DEFERRED_CONSTANT_WITHOUT_VALUE,
+                     id->getText(), idOf(id));
+  }
+
  public:
   std::string build(design* d, const std::vector<VhdlParseFile*>& files,
                     const std::vector<std::string>& requestedTops) {
@@ -27294,6 +27558,11 @@ class VhdlUhdmBuilder::Impl {
       for (VP::Design_unitContext* du : df->design_unit()) {
         VP::Context_clauseContext* cc = du->context_clause();
         VP::Library_unitContext* lu = du->library_unit();
+        if (lu && !f->isLibraryCell()) {
+          m_file = file;
+          m_fileId = f->getFileId();
+          checkDesignUnit(lu);
+        }
         if (VP::Primary_unitContext* pu = lu->primary_unit()) {
           if (VP::Entity_declarationContext* ed = pu->entity_declaration()) {
             const std::string name = idOf(ed->identifier(0));
@@ -27435,6 +27704,7 @@ class VhdlUhdmBuilder::Impl {
       }
     }
 
+    for (auto& [name, p] : m_packages) checkDeferredConstants(p);
     for (auto& [name, p] : m_packages) ensurePackage(p);
 
     // Definitions, elaborated with the generic defaults.
