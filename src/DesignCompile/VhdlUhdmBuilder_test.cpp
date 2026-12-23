@@ -21235,6 +21235,38 @@ TEST(VhdlUhdmBuilder, DuplicateDeclarationOfEntityInOtherFile) {
             (std::vector<std::string>{"clk"}));
 }
 
+// The architecture's file comes first: the architecture still extends the
+// region of its entity, and a package body that of its package.
+TEST(VhdlUhdmBuilder, DuplicateDeclarationOfEntityInLaterFile) {
+  VhdlDesign d(std::vector<std::pair<std::string, std::string_view>>{
+      {"a.vhd",
+       "architecture a of e is type t is (A, B); begin end;\n"
+       "package body p is constant K : integer := 1; end package body;"},
+      {"e.vhd",
+       "entity e is port (a : in integer); end entity;\n"
+       "package p is constant k : integer; function f return bit; "
+       "end package;"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.reports(ErrorDefinition::COMP_VHDL_DUPLICATE_DECLARATION),
+            (std::vector<std::string>{"A"}));
+}
+
+// An architecture extends the entity analyzed last before it, not one of
+// that name in a later file, which replaces it (GHDL's synth/issue1090,
+// whose Cob copy redeclares the entity with a port `ram`).
+TEST(VhdlUhdmBuilder, NoDuplicateDeclarationWithLaterEntity) {
+  VhdlDesign d(std::vector<std::pair<std::string, std::string_view>>{
+      {"a.vhd",
+       "entity e is port (clk : in bit); end entity;\n"
+       "architecture a of e is signal ram : bit; begin end;"},
+      {"b.vhd",
+       "entity e is port (clk : in bit; ram : out bit); end entity;\n"
+       "architecture b of e is begin end;"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_TRUE(
+      d.reports(ErrorDefinition::COMP_VHDL_DUPLICATE_DECLARATION).empty());
+}
+
 // In VHDL-2002 an architecture is a region of its own, nested in its
 // entity's: a signal may repeat a constant of the entity (GHDL's
 // gna/issue542, which GHDL analyzes under --std=02 and rejects otherwise).

@@ -114,6 +114,35 @@ class Checker {
   explicit Checker(ErrorContainer* errors, SymbolTable* symbols)
       : m_errors(errors), m_symbols(symbols) {}
 
+  // The regions of the entities and packages of a file, kept where none
+  // of that name is yet: those an architecture or a package body extends
+  // when its entity or package is in a later file (#4849).  Nothing is
+  // reported.
+  void primaryUnits(VhdlParseFile* f) {
+    auto* df = dynamic_cast<P::Design_fileContext*>(f->getTree());
+    if (df == nullptr) return;
+    m_quiet = true;
+    m_file = f->getFileId();
+    const std::string lib = keyOf(f->getLibrary());
+    for (P::Design_unitContext* du : df->design_unit()) {
+      P::Library_unitContext* lu = du->library_unit();
+      P::Primary_unitContext* pu = lu ? lu->primary_unit() : nullptr;
+      if (pu == nullptr) continue;
+      if (P::Entity_declarationContext* e = pu->entity_declaration()) {
+        if (e->identifier().empty()) continue;
+        const std::string k = lib + "." + keyOf(e->identifier(0)->getText());
+        if (m_laterEntities.count(k)) continue;
+        entity(m_laterEntities[k], e);
+      } else if (P::Package_declarationContext* p = pu->package_declaration()) {
+        if (p->identifier().empty()) continue;
+        const std::string k = lib + "." + keyOf(p->identifier(0)->getText());
+        if (m_laterPackages.count(k)) continue;
+        package(m_laterPackages[k], p);
+      }
+    }
+    m_quiet = false;
+  }
+
   void file(VhdlParseFile* f) {
     auto* df = dynamic_cast<P::Design_fileContext*>(f->getTree());
     if (df == nullptr) return;
@@ -142,16 +171,24 @@ class Checker {
           // entity's (as GHDL takes gna/issue542 under --std=02).
           Region r;
           if (P::NameContext* n = a->name(); n && f->getStandard() != 2002) {
-            auto it = m_entities.find(lib + "." + keyOf(n->getText()));
-            if (it != m_entities.end()) r = it->second;
+            const std::string k = lib + "." + keyOf(n->getText());
+            if (auto it = m_entities.find(k); it != m_entities.end())
+              r = it->second;
+            else if (auto l = m_laterEntities.find(k);
+                     l != m_laterEntities.end())
+              r = l->second;
           }
           architecture(r, a);
         } else if (P::Package_bodyContext* b = su->package_body()) {
           Region r;
           if (!b->identifier().empty()) {
-            auto it =
-                m_packages.find(lib + "." + keyOf(b->identifier(0)->getText()));
-            if (it != m_packages.end()) r = it->second;
+            const std::string k =
+                lib + "." + keyOf(b->identifier(0)->getText());
+            if (auto it = m_packages.find(k); it != m_packages.end())
+              r = it->second;
+            else if (auto l = m_laterPackages.find(k);
+                     l != m_laterPackages.end())
+              r = l->second;
           }
           packageBody(r, b);
         }
@@ -167,6 +204,10 @@ class Checker {
   // the last one analyzed is the one a secondary unit extends.
   std::map<std::string, Region> m_entities;
   std::map<std::string, Region> m_packages;
+  // The first of each name in all the files (primaryUnits).
+  std::map<std::string, Region> m_laterEntities;
+  std::map<std::string, Region> m_laterPackages;
+  bool m_quiet = false;  // primaryUnits: report nothing
 
   static bool completes(const Decl& first, const Decl& second) {
     if (first.completed) return false;
@@ -211,7 +252,7 @@ class Checker {
       if (e.kind != Kind::Plain && d.kind != Kind::Plain) continue;
       if (clash == nullptr) clash = &e;
     }
-    if (!completion && clash != nullptr) {
+    if (!completion && clash != nullptr && !m_quiet) {
       Location loc(d.file, d.line, d.column, m_symbols->registerSymbol(text));
       Location prev(clash->file, clash->line, clash->column,
                     m_symbols->registerSymbol(clash->text));
@@ -562,6 +603,7 @@ void VhdlParseFile::checkDeclarations(const std::vector<VhdlParseFile*>& files,
                                       ErrorContainer* errors,
                                       SymbolTable* symbols) {
   Checker checker(errors, symbols);
+  for (VhdlParseFile* f : files) checker.primaryUnits(f);
   for (VhdlParseFile* f : files) checker.file(f);
 }
 
