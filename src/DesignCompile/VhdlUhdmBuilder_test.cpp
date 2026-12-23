@@ -21869,4 +21869,121 @@ end architecture;
   EXPECT_EQ(d.reports(E::ELAB_CHOICE_TYPE_MISMATCH).size(), 1u);
 }
 
+// A range constraint on an enumeration type is no index constraint: X01,
+// UX01, X01Z and UX01Z of STD_LOGIC_1164 and the design's own subtypes of
+// STD_ULOGIC and BIT are scalars, as a subtype of CHARACTER is.
+TEST(VhdlUhdmBuilder, EnumerationRangeSubtypeIsScalar) {
+  // The std_logic_1164 the build compiles (PrecompileIEEE).
+  const fs::path ieee =
+      FileSystem::getProgramPath().parent_path() / "pkg" / "ieee" / "ieee.uhdm";
+  if (!fs::exists(ieee)) GTEST_SKIP() << "no " << ieee << " (PrecompileIEEE)";
+  VhdlDesign::Options options;
+  options.precompiledLibrary = "ieee";
+  options.precompiledUhdm = ieee;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"x.vhd", R"(
+library ieee; use ieee.std_logic_1164.all;
+entity x is
+  port (a : in X01; b : in UX01; c : in X01Z; d : in UX01Z;
+        n : out integer);
+end;
+architecture rtl of x is
+  subtype s is character range 'a' to 'z';
+  subtype mybits is bit range '1' to '1';
+  subtype mylog is std_ulogic range 'U' to '1';
+  signal ss : s;
+  signal sb : mybits;
+  signal sl : mylog;
+  signal sq : std_ulogic range '0' to '1';
+begin
+  n <= 0;
+end;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  Serializer r;
+  const std::vector<vpiHandle> restored = r.Restore(d.uhdm());
+  ASSERT_FALSE(restored.empty());
+  const design* rd = UhdmDesignFromVpiHandle(restored[0]);
+  ASSERT_NE(rd, nullptr);
+  const module_inst* top = findNamed<module_inst>(rd->TopModules(), "work@x");
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Nets(), nullptr);
+  std::set<std::string> seen;
+  for (const nets* nt : *top->Nets()) {
+    const std::string name(nt->VpiName());
+    const typespec* ts = (nt->Typespec() && nt->Typespec()->Actual_typespec())
+                             ? nt->Typespec()->Actual_typespec()
+                             : nullptr;
+    ASSERT_NE(ts, nullptr) << name;
+    if (name == "n") continue;
+    seen.insert(name);
+    if (name == "ss") {
+      EXPECT_NE(any_cast<const byte_typespec*>(ts), nullptr) << name;
+      continue;
+    }
+    if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts)) {
+      EXPECT_FALSE(lt->VpiVector()) << name;
+      EXPECT_TRUE(lt->Ranges() == nullptr || lt->Ranges()->empty()) << name;
+    } else if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts)) {
+      EXPECT_FALSE(bt->VpiVector()) << name;
+      EXPECT_TRUE(bt->Ranges() == nullptr || bt->Ranges()->empty()) << name;
+    } else {
+      ADD_FAILURE() << name << ": " << ts->UhdmType();
+    }
+  }
+  EXPECT_EQ(seen, (std::set<std::string>{"a", "b", "c", "d", "ss", "sb", "sl",
+                                         "sq"}));
+}
+
+// An index constraint on a type that is scalar until its actual is known --
+// a generic array type `t(0 to 3)`, t => bit_vector (nvc elab/issue1017) --
+// keeps its range: only a range constraint is a value range.
+TEST(VhdlUhdmBuilder, GenericArrayIndexConstraintKeepsRange) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  options.args.push_back("--std=2019");
+  VhdlDesign d({{"g.vhd", R"(
+entity sub is
+  generic (type t is array (natural range <>) of type is private);
+  port (d : in t(0 to 3); y : out t'element);
+end entity;
+architecture test of sub is
+begin
+  y <= d(3);
+end architecture;
+entity top is
+  port (db : in bit_vector(0 to 3); yb : out bit);
+end entity;
+architecture test of top is
+begin
+  v: entity work.sub generic map (t => bit_vector) port map (d => db, y => yb);
+end architecture;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  Serializer r;
+  const std::vector<vpiHandle> restored = r.Restore(d.uhdm());
+  ASSERT_FALSE(restored.empty());
+  const design* rd = UhdmDesignFromVpiHandle(restored[0]);
+  ASSERT_NE(rd, nullptr);
+  // The definition of `sub`: the typedef its generic type has there.
+  const module_inst* sub = findNamed<module_inst>(rd->AllModules(), "work@sub");
+  ASSERT_NE(sub, nullptr);
+  ASSERT_NE(sub->Typespecs(), nullptr);
+  size_t constrained = 0;
+  for (const typespec* ts : *sub->Typespecs()) {
+    if (ts->VpiName() != "t") continue;
+    const logic_typespec* lt = any_cast<const logic_typespec*>(ts);
+    if (lt == nullptr || lt->Ranges() == nullptr) continue;
+    EXPECT_TRUE(lt->VpiVector());
+    EXPECT_EQ(lt->Ranges()->size(), 1u);
+    ++constrained;
+  }
+  // t(0 to 3), of `d`.
+  EXPECT_GE(constrained, 1u);
+}
+
 }  // namespace SURELOG
