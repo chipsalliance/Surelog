@@ -438,6 +438,16 @@ bool ErrorDefinition::init() {
   rec(COMP_VHDL_DUPLICATE_DECLARATION, ERROR, COMP,
       "\"%s\" is already declared in this declarative region",
       "%exloc previous declaration");
+  // VHDL-2000 on (LRM 2008 6.4.2.4); VHDL-93 allows any type.  An error
+  // under an explicit --std=00/02/08/19 (nvc: "shared variable X must have
+  // protected type"); a warning under the default standard, which designs
+  // written for VHDL-93 are analyzed with too -- as nvc --relaxed and GHDL
+  // -frelaxed take it.
+  rec(COMP_VHDL_SHARED_NOT_PROTECTED, ERROR, COMP,
+      "Shared variable \"%s\" must have a protected type");
+  rec(COMP_VHDL_SHARED_NOT_PROTECTED_DEFAULT_STD, WARNING, COMP,
+      "Shared variable \"%s\" must have a protected type from VHDL-2000 on "
+      "(an error under --std=00, 02, 08 or 19)");
   rec(COMP_NO_METHOD_FOR_TYPE, ERROR, COMP,
       "Function \"%exobj\" is not defined for variable %s",
       "%exloc type definition");

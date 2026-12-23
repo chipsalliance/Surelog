@@ -1343,6 +1343,8 @@ bool CommandLineParser::parseCommandLine(int32_t argc, const char** argv) {
       }
     } else if (all_arguments[i].rfind("--std=", 0) == 0) {
       const std::string_view v = std::string_view(all_arguments[i]).substr(6);
+      m_vhdlStandardExplicit = v == "87" || v == "93" || v == "93c" ||
+                               v == "00" || v == "02" || v == "08" || v == "19";
       if (v == "87") {
         m_vhdlStandard = 1987;
       } else if (v == "93" || v == "93c") {

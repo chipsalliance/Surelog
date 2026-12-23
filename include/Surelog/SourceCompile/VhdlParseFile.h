@@ -129,6 +129,9 @@ class VhdlParseFile final {
   // the words a later standard reserves are lexed as basic identifiers.
   void setStandard(int year) { m_standard = year; }
   int getStandard() const { return m_standard; }
+  // Whether the standard was given (--std=), not the default.
+  void setStandardExplicit(bool b) { m_standardExplicit = b; }
+  bool isStandardExplicit() const { return m_standardExplicit; }
   // Retypes, in `tokens` (filled), each reserved word of a standard later
   // than `year` as a BASIC_IDENTIFIER.  Returns how many were retyped.
   static size_t laterReservedWordsToIdentifiers(
@@ -185,6 +188,7 @@ class VhdlParseFile final {
   bool m_libraryCell = false;
   bool m_filterTranslateOff = false;
   int m_standard = 2019;
+  bool m_standardExplicit = false;
   CondIdentifiers m_condIdentifiers;
   std::set<std::string> m_filteredNames;
 

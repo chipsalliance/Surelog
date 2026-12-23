@@ -288,6 +288,8 @@ class CommandLineParser final {
   // year: 1987, 1993, 2002, 2008 or 2019 (the default).  The words a later
   // standard reserves are basic identifiers under an earlier one.
   int vhdlStandard() const { return m_vhdlStandard; }
+  // Whether --std= gave it, rather than the default.
+  bool vhdlStandardExplicit() const { return m_vhdlStandardExplicit; }
   // The library each VHDL file is analyzed into when --work=<lib> (as in
   // GHDL) precedes it on the command line; a file not listed goes to the
   // library a -map file gives it, else to work.
@@ -428,6 +430,7 @@ class CommandLineParser final {
   std::map<PathId, std::string, PathIdLessThanComparer> m_vhdlFileLibraries;
   std::string m_vhdlWork = "work";  // --work=<lib>: of the files that follow
   int m_vhdlStandard = 2019;
+  bool m_vhdlStandardExplicit = false;
   std::map<PathId, std::map<std::string, std::string, std::less<>>,
            PathIdLessThanComparer>
       m_vhdlFileConditions;
