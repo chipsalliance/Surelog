@@ -15381,7 +15381,20 @@ class VhdlUhdmBuilder::Impl {
       if (ie) m_wanted = {ie->getStart(), ie->getStop(), tsFamily(ts)};
       int64_t v;
       auto folded = ie ? m_elabFolded.find(ie) : m_elabFolded.end();
-      if (folded != m_elabFolded.end()) {
+      auto pkgFolded = ie ? m_pkgFolded.find(ie) : m_pkgFolded.end();
+      if (pkgFolded != m_pkgFolded.end()) {
+        // The value of its call of a subprogram that changes a shared
+        // variable of a package, where the declaration is elaborated.
+        const Val& pv = pkgFolded->second;
+        sy.val = std::make_shared<Val>(pv);
+        if (pv.kind == Val::Int) {
+          sy.hasValue = true;
+          sy.value = pv.i;
+        }
+        rhs = valToExpr(pv, init);
+        if (rhs && rhs->Typespec() == nullptr && ts)
+          rhs->Typespec(refTs(ts, rhs));
+      } else if (folded != m_elabFolded.end()) {
         // The value of its impure call where the declaration is elaborated.
         sy.hasValue = true;
         sy.value = folded->second;
@@ -20689,10 +20702,18 @@ class VhdlUhdmBuilder::Impl {
                    const std::vector<VP::Concurrent_statementContext*>& stmts,
                    VScope& sc, C* cont) {
     std::vector<std::pair<std::string, std::shared_ptr<ElabVar>>> shared;
+    std::unique_ptr<PkgElab> pkg;
+    if (m_pkgElabArch && !decls.empty() &&
+        decls.front()->parent == m_pkgElabArch) {
+      pkg = std::make_unique<PkgElab>();
+      pkgElabBegin(sc, *pkg);
+    }
     for (VP::Block_declarative_itemContext* d : decls) {
       if (!shared.empty()) elabDeclaration(d, sc, shared);
+      if (pkg) pkgElabStep(d, sc, *pkg);
       buildBlockDeclItem(d, sc, cont);
       m_elabFolded.clear();
+      m_pkgFolded.clear();
       trackSharedVariables(d, sc, shared);
     }
     for (auto& [name, ev] : shared) ev->live = false;
@@ -20863,6 +20884,292 @@ class VhdlUhdmBuilder::Impl {
       var->elab = ev;
       shared.emplace_back(name, ev);
     }
+  }
+
+  // ------------------------------- shared variables of a package (#4825)
+  // A shared variable of a package is one object of the whole design: the
+  // impure functions that change it at elaboration (a protected object's
+  // counter, NvcUnit simp/protfold2) give each call the value the calls
+  // before it, anywhere in the design, leave.  That order is the LRM's
+  // (14.2 - 14.4: depth first, each declarative part in order), which this
+  // builder does not keep across units -- definitions, SystemVerilog
+  // instances and constants computed when first read all elaborate in
+  // orders of their own.  So such a call is followed only where no other
+  // can come before it:
+  //   - every name in the design of the variable, or of a subprogram that
+  //     names it (closed over calls: `T`), is in the body of a subprogram
+  //     of T, or is the whole initial value of a constant declared in the
+  //     declarative part of one architecture R (`constant c : t := f;` or
+  //     `:= f(args)`, f of T, the arguments and the subtype naming none of
+  //     them);
+  //   - R is the only architecture of an entity that nothing names but its
+  //     declaration and R's header: no instance, binding or configuration
+  //     of it, so R is elaborated only as a root;
+  //   - no SystemVerilog is in the design.
+  // Each elaboration of R then makes these calls, in the order R declares
+  // them, from the variables' initial values (a new protected object), and
+  // nothing else does: their values are the constants'.  Anything else
+  // leaves the calls unfolded, as before.
+  struct PkgShared {
+    PackageInfo* pkg = nullptr;
+    VP::Variable_declarationContext* vd = nullptr;
+  };
+  std::vector<PkgShared> m_pkgShared;
+  VP::Architecture_bodyContext* m_pkgElabArch = nullptr;
+  std::set<const VP::Constant_declarationContext*> m_pkgElabDecls;
+  // The value of the initial value of a constant of R, while it is built.
+  std::map<const VP::ExpressionContext*, Val> m_pkgFolded;
+
+  static std::string subprogramKey(VP::Subprogram_specificationContext* sp) {
+    return designatorKey(sp->function_specification()
+                             ? sp->function_specification()->designator()
+                             : sp->procedure_specification()->designator());
+  }
+
+  template <class T>
+  static void collectNodes(antlr4::tree::ParseTree* t, std::vector<T*>& out) {
+    if (T* x = dynamic_cast<T*>(t)) out.push_back(x);
+    for (antlr4::tree::ParseTree* c : t->children) collectNodes(c, out);
+  }
+
+  // Whether a word of `t` is one of `names`, outside the nodes `skip`.
+  static bool mentionsOutside(
+      antlr4::tree::ParseTree* t, const std::set<std::string>& names,
+      const std::set<const antlr4::tree::ParseTree*>& skip) {
+    if (skip.count(t) != 0) return false;
+    if (t->children.empty()) return names.count(lower(t->getText())) != 0;
+    return std::any_of(t->children.begin(), t->children.end(),
+                       [&](antlr4::tree::ParseTree* c) {
+                         return mentionsOutside(c, names, skip);
+                       });
+  }
+
+  // constant c : t := f;  constant c : t := f(args);  with f one of `subs`,
+  // and neither t nor the arguments naming one of `names`.
+  static bool bareCallConstant(VP::Constant_declarationContext* cd,
+                               const std::set<std::string>& subs,
+                               const std::set<std::string>& names) {
+    VP::Conditional_expressionContext* init = cd->conditional_expression();
+    if (init == nullptr || init->expression().size() != 1 ||
+        cd->identifier_list()->identifier().size() != 1 ||
+        mentionsAny(cd->subtype_indication(), names))
+      return false;
+    VP::NameContext* n = bareName(init->expression(0));
+    std::vector<VP::NameContext*> chain;
+    if (n) nameChain(n, chain);
+    if (chain.empty() || chain.size() > 2 ||
+        chain[0]->name_literal() == nullptr ||
+        chain[0]->name_literal()->identifier() == nullptr ||
+        subs.count(idOf(chain[0]->name_literal()->identifier())) == 0)
+      return false;
+    if (chain.size() == 1) return true;
+    return chain[1]->association_list() != nullptr &&
+           !mentionsAny(chain[1]->association_list(), names);
+  }
+
+  // Before the definitions are built: R and its constants, when the design
+  // is as above.
+  void analyzePackageShared(design* d,
+                            const std::vector<VhdlParseFile*>& files) {
+    m_pkgShared.clear();
+    m_pkgElabArch = nullptr;
+    m_pkgElabDecls.clear();
+    std::set<std::string> vars;
+    std::set<const antlr4::tree::ParseTree*> skip;
+    for (auto& [key, p] : m_packages) {
+      if (p.precompiled || p.inst || p.formal || p.declScope) continue;
+      auto take = [&](VP::Process_or_package_declarative_itemContext* q) {
+        VP::Variable_declarationContext* vd =
+            q ? q->variable_declaration() : nullptr;
+        if (vd == nullptr || vd->KW_SHARED() == nullptr) return;
+        m_pkgShared.push_back({&p, vd});
+        // Its name there; an initial value naming one of them is a call
+        // that comes first.
+        skip.insert(vd->identifier_list());
+        for (VP::IdentifierContext* id : vd->identifier_list()->identifier())
+          vars.insert(idOf(id));
+      };
+      if (p.decl)
+        for (VP::Package_declarative_itemContext* it :
+             p.decl->package_declarative_item())
+          take(it->process_or_package_declarative_item());
+      if (p.body)
+        for (VP::Process_declarative_itemContext* it :
+             p.body->process_declarative_item())
+          take(it->process_or_package_declarative_item());
+    }
+    auto none = [&]() {
+      m_pkgShared.clear();
+      m_pkgElabDecls.clear();
+      m_pkgElabArch = nullptr;
+    };
+    if (vars.empty()) return none();
+    // No SystemVerilog: an instance of it could elaborate R, or a VHDL unit
+    // before R.
+    for (VectorOfmodule_inst* v : {d->AllModules(), d->TopModules()})
+      if (v)
+        for (const module_inst* m : *v)
+          if (m->VpiLanguage() != vpiVhdlLanguage) return none();
+    if (m_svInstances && !m_svInstances->empty()) return none();
+    std::vector<antlr4::tree::ParseTree*> trees;
+    for (VhdlParseFile* f : files)
+      if (antlr4::tree::ParseTree* t = f->getTree()) trees.push_back(t);
+    // T: the subprograms that name a variable or a subprogram of T.
+    std::vector<VP::Subprogram_bodyContext*> bodies;
+    std::vector<VP::Subprogram_declarationContext*> decls;
+    for (antlr4::tree::ParseTree* t : trees) {
+      collectNodes(t, bodies);
+      collectNodes(t, decls);
+    }
+    std::set<std::string> subs;
+    std::set<std::string> names = vars;
+    for (bool grew = true; grew;) {
+      grew = false;
+      for (VP::Subprogram_bodyContext* b : bodies) {
+        const std::string k = subprogramKey(b->subprogram_specification());
+        if (subs.count(k) == 0 && mentionsAny(b, names)) {
+          subs.insert(k);
+          names.insert(k);
+          grew = true;
+        }
+      }
+    }
+    if (subs.empty()) return none();
+    for (VP::Subprogram_bodyContext* b : bodies)
+      if (subs.count(subprogramKey(b->subprogram_specification())))
+        skip.insert(b);
+    for (VP::Subprogram_declarationContext* sd : decls)
+      if (subs.count(subprogramKey(sd->subprogram_specification())))
+        skip.insert(sd);
+    // Every other name of them: a constant of R.
+    VP::Architecture_bodyContext* root = nullptr;
+    for (antlr4::tree::ParseTree* t : trees) {
+      std::vector<VP::Architecture_bodyContext*> archs;
+      collectNodes(t, archs);
+      for (VP::Architecture_bodyContext* ab : archs)
+        for (VP::Block_declarative_itemContext* bd :
+             ab->block_declarative_item()) {
+          VP::Process_or_package_declarative_itemContext* q =
+              processOrPackageItem(bd);
+          VP::Constant_declarationContext* cd =
+              q ? q->constant_declaration() : nullptr;
+          if (cd == nullptr || !mentionsAny(cd, names)) continue;
+          if (!bareCallConstant(cd, subs, names) ||
+              (root != nullptr && root != ab))
+            return none();
+          root = ab;
+          m_pkgElabDecls.insert(cd);
+          skip.insert(cd);
+        }
+    }
+    if (root == nullptr) return none();
+    for (antlr4::tree::ParseTree* t : trees)
+      if (mentionsOutside(t, names, skip)) return none();
+    // R is the one architecture of an entity nothing else names.
+    EntityInfo* e = findEntity(typeMarkName(root->name()));
+    if (e == nullptr || e->archs.size() != 1 || e->archs.back().ctx != root)
+      return none();
+    const std::set<std::string> entity{lower(e->name)};
+    const std::set<const antlr4::tree::ParseTree*> own{e->ctx, root->name()};
+    for (antlr4::tree::ParseTree* t : trees)
+      if (mentionsOutside(t, entity, own)) return none();
+    m_pkgElabArch = root;
+  }
+
+  // The state of the shared variables of the packages while R is built.
+  struct PkgElab {
+    bool ok = true;
+    FoldState st;
+    VScope af;
+    std::vector<const VScope*> keys;
+    std::deque<VScope> frames;
+  };
+
+  // The frames of `e` bound, for its interpretation, while alive.
+  struct PkgElabScope {
+    Impl& impl;
+    FrameBind arch;
+    std::deque<FrameBind> pkgs;
+    ValEnter enter;
+    PkgElabScope(Impl& i, PkgElab& e, VScope& sc)
+        : impl(i), arch(i, &sc, &e.af), enter(i) {
+      for (size_t k = 0; k < e.keys.size(); k++)
+        pkgs.emplace_back(i, e.keys[k], &e.frames[k]);
+      impl.m_valEpoch++;  // what is computed here is not cached for later
+      impl.m_fold = &e.st;
+      impl.m_evalDepth++;
+    }
+    ~PkgElabScope() {
+      impl.m_evalDepth--;
+      impl.m_fold = nullptr;
+      impl.m_valEpoch++;
+    }
+    PkgElabScope(const PkgElabScope&) = delete;
+    PkgElabScope& operator=(const PkgElabScope&) = delete;
+  };
+
+  // As R, built in `sc`, starts: the shared variables of the packages with
+  // their initial values.
+  void pkgElabBegin(VScope& sc, PkgElab& e) {
+    e.af.parent = &sc;
+    e.af.fullName = sc.fullName;
+    for (const PkgShared& ps : m_pkgShared) {
+      const VScope* key = &ps.pkg->scope;
+      if (std::find(e.keys.begin(), e.keys.end(), key) == e.keys.end()) {
+        e.keys.push_back(key);
+        VScope& f = e.frames.emplace_back();
+        f.parent = &ps.pkg->scope;
+        f.fullName = ps.pkg->scope.fullName;
+      }
+    }
+    PkgElabScope bind(*this, e, sc);
+    for (const PkgShared& ps : m_pkgShared) {
+      const size_t k = std::find(e.keys.begin(), e.keys.end(), &ps.pkg->scope) -
+                       e.keys.begin();
+      VScope& f = e.frames[k];
+      VP::Variable_declarationContext* vd = ps.vd;
+      VP::Conditional_expressionContext* init = vd->conditional_expression();
+      for (VP::IdentifierContext* id : vd->identifier_list()->identifier()) {
+        Val v;
+        bool variable = true;
+        if (Protected* pt =
+                protectedOfMark(vd->subtype_indication(), ps.pkg->scope)) {
+          variable = false;
+          e.ok = init == nullptr && foldNewProt(pt, v);
+        } else {
+          Val x;
+          e.ok =
+              protoOf(vd->subtype_indication(), ps.pkg->scope, v) &&
+              !(init && (init->expression().size() != 1 ||
+                         !valExpr(init->expression(0), ps.pkg->scope, &v, x) ||
+                         !valAssign(v, x))) &&
+              valComplete(v);
+        }
+        if (!e.ok) return;
+        const std::string name = idOf(id);
+        addLocal(f, name, v);
+        f.syms[name].back().evalVar = variable;
+      }
+    }
+  }
+
+  // Before the declaration `d` of R is built: the value of its call.
+  void pkgElabStep(VP::Block_declarative_itemContext* d, VScope& sc,
+                   PkgElab& e) {
+    VP::Process_or_package_declarative_itemContext* q = processOrPackageItem(d);
+    VP::Constant_declarationContext* cd =
+        q ? q->constant_declaration() : nullptr;
+    if (!e.ok || cd == nullptr || m_pkgElabDecls.count(cd) == 0) return;
+    VP::ExpressionContext* ie = cd->conditional_expression()->expression(0);
+    Val proto, v;
+    {
+      PkgElabScope bind(*this, e, sc);
+      e.ok = protoOf(cd->subtype_indication(), sc, proto) &&
+             valExpr(ie, sc, &proto, v) && valAssign(proto, v) &&
+             valComplete(proto) && valHasExpr(proto);
+    }
+    // Once a call cannot be followed, the variables' values are unknown.
+    if (e.ok) m_pkgFolded[ie] = std::move(proto);
   }
 
   // One gen_scope_array holding one gen_scope named `name`.
@@ -27706,6 +28013,7 @@ class VhdlUhdmBuilder::Impl {
 
     for (auto& [name, p] : m_packages) checkDeferredConstants(p);
     for (auto& [name, p] : m_packages) ensurePackage(p);
+    analyzePackageShared(d, files);
 
     // Definitions, elaborated with the generic defaults.
     if (d->AllModules() == nullptr) d->AllModules(s.MakeModule_instVec());
