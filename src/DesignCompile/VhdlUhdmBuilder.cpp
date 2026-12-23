@@ -12717,6 +12717,32 @@ class VhdlUhdmBuilder::Impl {
     return true;
   }
 
+  // Whether no f named `name` here can be called without actuals: each one
+  // a function with a formal that has no default (`formal`, of the first).
+  bool noCallWithoutActuals(const std::vector<Sym>* syms,
+                            const std::string& name, const VScope& sc,
+                            std::string& formal) const {
+    if (syms == nullptr) return false;
+    std::vector<const std::vector<Sym>*> sets{syms};
+    if (syms == sc.findAll(name))
+      for (const std::vector<Sym>* set : sc.findVisible(name))
+        if (set != syms) sets.push_back(set);
+    bool any = false;
+    for (const std::vector<Sym>* set : sets)
+      for (const Sym& sy : *set) {
+        if (sy.kind != Sym::Subprogram) continue;
+        if (!sy.hasSignature || !sy.isFunction ||
+            sy.formalDefaults.size() != sy.formalNames.size())
+          return false;
+        const auto it = std::find(sy.formalDefaults.begin(),
+                                  sy.formalDefaults.end(), false);
+        if (it == sy.formalDefaults.end()) return false;
+        if (!any) formal = sy.formalNames[it - sy.formalDefaults.begin()];
+        any = true;
+      }
+    return any;
+  }
+
   // f(2, 1), every f a function whose parameters all have defaults, that
   // cannot be a call: of more actuals than any f has formals, or whose
   // result is not the type required where every f returns an array of
@@ -14448,6 +14474,17 @@ class VhdlUhdmBuilder::Impl {
       // result; and what follows a call is selected of the result.
       VP::Association_listContext* al =
           next ? next->association_list() : nullptr;
+      // f(3 downto 0): a slice of the call f, without actuals -- which
+      // needs every formal of an f to have a default (LRM 4.2.2.1); else
+      // no call is sliced (GHDL gna/bug021: crc(3 downto 0) in crc).
+      std::string formal;
+      if (next && next->name_slice_part() &&
+          noCallWithoutActuals(syms, id, sc, formal)) {
+        report(next, ErrorDefinition::ELAB_CALL_WITHOUT_ACTUAL,
+               StrCat("a slice of a call of \"", id, "\", whose formal \"",
+                      formal, "\" has no default"));
+        return nullptr;
+      }
       if (withoutParameters(syms, id, sc, al) ||
           defaultedCallIndexed(syms, id, sc, al, wantedResultOf(next)))
         al = nullptr;
