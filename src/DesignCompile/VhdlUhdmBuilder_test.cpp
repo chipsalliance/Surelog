@@ -1321,6 +1321,67 @@ end architecture;
   EXPECT_EQ(dm->High_conn()->VpiName(), "u__m");
 }
 
+// An instance of a component bound to no unit (a vendor primitive): its
+// reference carries the component's interface, for a consumer that keeps
+// it as a black box (#4839) -- each port's direction and type, the widths
+// under the instance's generics (g = 8: d is 7 downto 0), a port the
+// instance leaves unassociated, and the generics' values on the module the
+// reference designates.
+TEST(VhdlUhdmBuilder, UnboundComponentInterface) {
+  VhdlDesign d({R"(
+entity top is
+  port (a : in bit; y : out bit; v : in bit_vector(7 downto 0); w : out bit_vector(7 downto 0));
+end entity;
+architecture rtl of top is
+  component vendor_prim is
+    generic (g : natural := 4; s : string := "abc");
+    port (i : in bit; o : out bit; d : in bit_vector(g - 1 downto 0); q : out bit_vector(g - 1 downto 0); spare : in bit := '0');
+  end component;
+begin
+  u_prim : vendor_prim generic map (g => 8) port map (i => a, o => y, d => v, q => w);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  const ref_module* rm = findNamed<ref_module>(top->Ref_modules(), "u_prim");
+  ASSERT_NE(rm, nullptr);
+  ASSERT_NE(rm->Ports(), nullptr);
+  const std::map<std::string, int> dirs{{"i", vpiInput},
+                                        {"o", vpiOutput},
+                                        {"d", vpiInput},
+                                        {"q", vpiOutput},
+                                        {"spare", vpiInput}};
+  for (const auto& [name, dir] : dirs) {
+    const port* p = findNamed<port>(rm->Ports(), name);
+    ASSERT_NE(p, nullptr) << name;
+    EXPECT_EQ(p->VpiDirection(), dir) << name;
+    ASSERT_NE(p->Typespec(), nullptr) << name;
+    EXPECT_NE(p->Typespec()->Actual_typespec(), nullptr) << name;
+  }
+  EXPECT_EQ(findNamed<port>(rm->Ports(), "spare")->High_conn(), nullptr);
+  for (const char* name : {"d", "q"}) {
+    const bit_typespec* bt = any_cast<const bit_typespec*>(
+        findNamed<port>(rm->Ports(), name)->Typespec()->Actual_typespec());
+    ASSERT_NE(bt, nullptr) << name;
+    ASSERT_NE(bt->Ranges(), nullptr) << name;
+    ASSERT_EQ(bt->Ranges()->size(), 1u) << name;
+    EXPECT_EQ(constValue(bt->Ranges()->at(0)->Left_expr()), 7) << name;
+    EXPECT_EQ(constValue(bt->Ranges()->at(0)->Right_expr()), 0) << name;
+  }
+  const module_inst* mi = any_cast<const module_inst*>(rm->Actual_group());
+  ASSERT_NE(mi, nullptr);
+  EXPECT_EQ(mi->VpiDefName(), "work@vendor_prim");
+  ASSERT_NE(mi->Param_assigns(), nullptr);
+  std::map<std::string, std::string> values;
+  for (const param_assign* pa : *mi->Param_assigns())
+    if (const constant* k = any_cast<const constant*>(pa->Rhs()))
+      values[std::string(pa->Lhs()->VpiName())] = std::string(k->VpiValue());
+  EXPECT_EQ(values["g"], "UINT:8");
+  EXPECT_EQ(values["s"], "STRING:abc");
+}
+
 TEST(VhdlUhdmBuilder, SvPackageUsedFromVhdl) {
   // A SystemVerilog package named by a VHDL use clause (Questa's
   // -mixedsvvh): its parameters are VHDL constants of their values, sizing

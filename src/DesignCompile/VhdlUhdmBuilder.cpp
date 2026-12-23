@@ -1226,6 +1226,9 @@ class VhdlUhdmBuilder::Impl {
   // the requests are collected; in a build the elaborated SystemVerilog
   // instances are taken from kSvBindModule, each at most once.
   bool m_probe = false;
+  // Nothing is reported: a model is built that is no part of what the
+  // design elaborates (the interface of an unbound component, #4839).
+  bool m_mute = false;
   // The instance being built names a unit that exists nowhere: its pieces
   // (`bus(0) => a`) are not reported one by one, the unit is.
   bool m_unitMissing = false;
@@ -1829,7 +1832,7 @@ class VhdlUhdmBuilder::Impl {
   // report is about, when one line may make several).
   void report(Ctx* c, ErrorDefinition::ErrorType type, const std::string& text,
               const std::string& key = std::string()) {
-    if (c == nullptr || m_probe) return;
+    if (c == nullptr || m_probe || m_mute) return;
     const uint32_t line = c->getStart() ? c->getStart()->getLine() : 0;
     const std::string id = std::to_string((int)type) + m_file + ":" +
                            std::to_string(line) +
@@ -24868,11 +24871,93 @@ class VhdlUhdmBuilder::Impl {
       p->VpiParent(rm);
       ports->push_back(p);
     }
+    // A component bound to no unit, VHDL or SystemVerilog (a vendor
+    // primitive): the interface its declaration gives, for a consumer that
+    // keeps the instance as a black box (#4839).
+    if (comp && ent == nullptr && m_unitMissing)
+      componentInterface(comp, generics, rm, ports, label, sc);
     rm->Ports(ports);
     rm->VpiParent(m_curModule);
     if (m_curModule->Ref_modules() == nullptr)
       m_curModule->Ref_modules(s.MakeRef_moduleVec());
     m_curModule->Ref_modules()->push_back(rm);
+  }
+
+  // The interface of the component `comp` that the instance `rm` of it
+  // bound to nothing has: each port's direction and type, the type with
+  // the values `generics` gives the component's generics (else their
+  // defaults); a port the instance does not associate is one without a
+  // connection.  The generics, with their values, are those of a module
+  // the reference designates (vpiActual), named as the component is.
+  void componentInterface(VP::Component_declarationContext* comp,
+                          const std::map<std::string, GenericActual>& generics,
+                          ref_module* rm, VectorOfport* ports,
+                          const std::string& label, VScope& sc) {
+    module_inst* mi = loc(s.MakeModule_inst(), comp);
+    mi->VpiName(rm->VpiDefName());
+    mi->VpiDefName(rm->VpiDefName());
+    mi->VpiFullName(sc.fullName + "." + label);
+    mi->VpiParent(rm);
+    // What the design's own elaboration reports of the instance (a generic
+    // that does not fold, one associated piece by piece) is not reported
+    // again here.
+    const bool savedMute = m_mute;
+    m_mute = true;
+    VScope csc;
+    csc.parent = &sc;
+    csc.fullName = sc.fullName + "." + label;
+    buildGenericList(genericList(comp->generic_clause()), &generics, csc, mi);
+    if (VP::Port_clauseContext* pc = comp->port_clause())
+      for (VP::Interface_elementContext* ie :
+           pc->port_list()->interface_list()->interface_element()) {
+        PortDecl pd;
+        if (!portDeclOf(
+                ie->interface_declaration()->interface_object_declaration(),
+                pd) ||
+            pd.mode_view_indication || pd.variable)
+          continue;
+        typespec* ts = buildInterfaceType(pd.interface_type_indication, csc);
+        typespec* nts = intRangeAsVector(ts, pd.interface_type_indication);
+        const int dir =
+            pd.signal_mode ? modeDirection(pd.signal_mode) : vpiInput;
+        for (VP::IdentifierContext* id : pd.identifier_list->identifier()) {
+          const std::string name = idOf(id);
+          port* p = nullptr;
+          for (port* q : *ports)
+            if (lower(std::string(q->VpiName())) == name) p = q;
+          if (p == nullptr) {
+            p = loc(s.MakePort(), id);
+            p->VpiName(name);
+            p->VpiParent(rm);
+            ports->push_back(p);
+          }
+          p->VpiDirection(dir);
+          if (nts) p->Typespec(refTs(nts, p));
+        }
+      }
+    m_mute = savedMute;
+    // A black box's generic values are static: one whose actual is not (a
+    // signal's value, GHDL synth/bug04) is left without a value.
+    if (VectorOfparam_assign* pas = mi->Param_assigns())
+      pas->erase(std::remove_if(pas->begin(), pas->end(),
+                                [](const param_assign* pa) {
+                                  return !staticValue(pa->Rhs());
+                                }),
+                 pas->end());
+    rm->Actual_group(mi);
+  }
+
+  // Whether `x` is made of constants only.
+  static bool staticValue(const any* x) {
+    if (x == nullptr) return false;
+    if (any_cast<const constant*>(x)) return true;
+    if (const tagged_pattern* tp = any_cast<const tagged_pattern*>(x))
+      return staticValue(tp->Pattern());
+    if (const operation* op = any_cast<const operation*>(x))
+      return op->Operands() &&
+             std::all_of(op->Operands()->begin(), op->Operands()->end(),
+                         [](const any* o) { return staticValue(o); });
+    return false;
   }
 
   static const io_decl* viewElement(const mode_view* mv,
