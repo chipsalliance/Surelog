@@ -21937,4 +21937,53 @@ end;
                                          "sq"}));
 }
 
+// An index constraint on a type that is scalar until its actual is known --
+// a generic array type `t(0 to 3)`, t => bit_vector (nvc elab/issue1017) --
+// keeps its range: only a range constraint is a value range.
+TEST(VhdlUhdmBuilder, GenericArrayIndexConstraintKeepsRange) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  options.args.push_back("--std=2019");
+  VhdlDesign d({{"g.vhd", R"(
+entity sub is
+  generic (type t is array (natural range <>) of type is private);
+  port (d : in t(0 to 3); y : out t'element);
+end entity;
+architecture test of sub is
+begin
+  y <= d(3);
+end architecture;
+entity top is
+  port (db : in bit_vector(0 to 3); yb : out bit);
+end entity;
+architecture test of top is
+begin
+  v: entity work.sub generic map (t => bit_vector) port map (d => db, y => yb);
+end architecture;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  Serializer r;
+  const std::vector<vpiHandle> restored = r.Restore(d.uhdm());
+  ASSERT_FALSE(restored.empty());
+  const design* rd = UhdmDesignFromVpiHandle(restored[0]);
+  ASSERT_NE(rd, nullptr);
+  // The definition of `sub`: the typedef its generic type has there.
+  const module_inst* sub = findNamed<module_inst>(rd->AllModules(), "work@sub");
+  ASSERT_NE(sub, nullptr);
+  ASSERT_NE(sub->Typespecs(), nullptr);
+  size_t constrained = 0;
+  for (const typespec* ts : *sub->Typespecs()) {
+    if (ts->VpiName() != "t") continue;
+    const logic_typespec* lt = any_cast<const logic_typespec*>(ts);
+    if (lt == nullptr || lt->Ranges() == nullptr) continue;
+    EXPECT_TRUE(lt->VpiVector());
+    EXPECT_EQ(lt->Ranges()->size(), 1u);
+    ++constrained;
+  }
+  // t(0 to 3), of `d`.
+  EXPECT_GE(constrained, 1u);
+}
+
 }  // namespace SURELOG
