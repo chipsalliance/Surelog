@@ -129,6 +129,16 @@ NEEDS = [
     re.compile(r'\bvunit\s+(?:\\[^\\]+\\|[a-z][a-z0-9_]*)\s*\(\s*()' + ID),
 ]
 LIBRARIES = ('ieee', 'std')
+# The packages of the IEEE library: a unit of ieee named otherwise is one a
+# test's script puts there itself (gna/issue521: analyze --work=ieee pkg.vhdl).
+IEEE_PACKAGES = {
+    'std_logic_1164', 'std_logic_textio', 'numeric_bit', 'numeric_std',
+    'numeric_bit_unsigned', 'numeric_std_unsigned', 'math_real',
+    'math_complex', 'fixed_float_types', 'fixed_generic_pkg', 'fixed_pkg',
+    'float_generic_pkg', 'float_pkg', 'vital_timing', 'vital_primitives',
+    'vital_memory', 'std_logic_arith', 'std_logic_unsigned',
+    'std_logic_signed', 'std_logic_misc', 'numeric_std_signed', 'all',
+}
 # Files that are neither entries nor companions: the upstream test script
 # never analyzes them, and what they need cannot be supplied.  By path
 # relative to the suite.
@@ -197,6 +207,9 @@ class Source:
       for m in rx.finditer(text):
         groups = [g for g in m.groups() if g is not None]
         if len(groups) == 2 and groups[0] in LIBRARIES:
+          if groups[0] == 'ieee' and groups[1] not in IEEE_PACKAGES:
+            self.needs.add(groups[1])
+            self.far_needs.add(groups[1])
           continue
         if rx is NEEDS[0] and groups[-1] == 'all':
           # use pkg.all: a package made visible by `use work.all`; not
@@ -337,12 +350,17 @@ def script_libraries(script, files):
   --work=work ent.vhdl`, or every analysis after `GHDL_STD_FLAGS=...
   --work=mylib` until the flags change.  `files` holds the VHDL files below
   the script's directory, by their path relative to it.  Returns
-  {file: library}; ieee and std are not remapped.
+  {file: library}; std is not remapped.  A file of the script's own put in
+  ieee (gna/issue521: `analyze --work=ieee pkg.vhdl`) joins the IEEE
+  library beside its standard packages.  A file the script expects to fail
+  analysis (`analyze_failure --work=bugtests testbench.vhdl`) does not enter
+  a library other files make up.
   """
   with open(script, errors='replace') as f:
     text = re.sub(r'\\\n', ' ', f.read())
   default = None
   libs = {}
+  fails = {}
   for line in text.splitlines():
     line = line.split('#', 1)[0]
     m = re.search(r'\bGHDL_STD_FLAGS=("[^"]*"|\'[^\']*\'|\S*)', line)
@@ -350,14 +368,22 @@ def script_libraries(script, files):
       w = re.search(r'--work=([^\s"\']*)', m.group(1))
       default = w.group(1).lower() if w else None
       continue
+    failing = re.match(r'\s*analyze_failure\b', line) is not None
     lib = default
     for word in re.findall(r'[^\s"\']+', line):
       if word.startswith('--work='):
         lib = word[len('--work='):].lower()
       elif word in files:
         if (lib and LIBRARY_NAME.fullmatch(lib) and
-            lib not in LIBRARIES + ('work',)):
-          libs[word] = lib
+            lib not in ('std', 'work')):
+          (fails if failing else libs)[word] = lib
+  # A file expected to fail analysis is left out of a library the script
+  # builds of other files: a map compiles all its files, into every entry
+  # of the test.  The library of nothing else (gna/issue652's clock) keeps
+  # it: there it is the subject of the test.
+  for f, lib in fails.items():
+    if f not in libs and lib not in libs.values():
+      libs[f] = lib
   return libs
 
 

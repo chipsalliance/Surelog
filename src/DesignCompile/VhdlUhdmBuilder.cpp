@@ -2553,6 +2553,15 @@ class VhdlUhdmBuilder::Impl {
       at->Ranges(rs);
       at->Elem_typespec(refTs(builtinType("time"), at));
       ts = at;
+    } else if (name == "vitalperioddatatype") {
+      // ieee.vital_timing, the state of VitalPeriodPulseCheck:
+      //   type VitalPeriodDataType is record
+      //     Last : X01;  Rise : time;  Fall : time;  NotFirstFlag : boolean;
+      //   end record;
+      ts = builtinRecord({{"last", builtinType("std_ulogic")},
+                          {"rise", builtinType("time")},
+                          {"fall", builtinType("time")},
+                          {"notfirstflag", builtinType("boolean")}});
     } else if (name == "vitaltablesymboltype" ||
                name == "vitalstatesymboltype" ||
                name == "vitaltruthsymboltype") {
@@ -21067,10 +21076,13 @@ class VhdlUhdmBuilder::Impl {
     const bool vector = ts && (any_cast<const logic_typespec*>(ts) ||
                                any_cast<const bit_typespec*>(ts));
     const array_typespec* at = any_cast<const array_typespec*>(ts);
-    const bool array = at != nullptr;
+    // A string is an array of characters: its pieces make the pattern an
+    // aggregate of it is (s(1) => a, s(2) => b is (a, b)).
+    const bool str = any_cast<const string_typespec*>(ts) != nullptr;
+    const bool array = at != nullptr || str;
     const VectorOfrange* rs = rangesOf(ts);
     const bool bounded = rs && !rs->empty();
-    if (array && bounded && rs->size() > 1)
+    if (at && bounded && rs->size() > 1)
       return partialConnMatrix(at, items, depth, sc, mv);
     if ((!vector && !array) || (bounded && rs->size() != 1) ||
         (bounded && !rangeBounds(ts, left, right))) {
@@ -21175,7 +21187,7 @@ class VhdlUhdmBuilder::Impl {
     }
     const typespec* elem = (at && at->Elem_typespec())
                                ? at->Elem_typespec()->Actual_typespec()
-                               : nullptr;
+                               : (str ? builtinType("character") : nullptr);
     operation* cat =
         makeOp(array ? vpiAssignmentPatternOp : vpiConcatOp, items.front().ae);
     int64_t pos = 0;
