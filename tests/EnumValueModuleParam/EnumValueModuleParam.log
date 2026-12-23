@@ -234,43 +234,43 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                              15
+constant                                              17
 cont_assign                                            6
 design                                                 1
-enum_const                                             7
-enum_typespec                                          4
+enum_const                                             9
+enum_typespec                                          5
 enum_var                                               2
 int_typespec                                          13
 int_var                                                3
 logic_net                                              6
-logic_typespec                                         4
+logic_typespec                                         5
 module_inst                                            2
 param_assign                                           4
 parameter                                              4
 port                                                   6
-range                                                  4
+range                                                  5
 ref_obj                                               15
-ref_typespec                                          25
+ref_typespec                                          27
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                              15
+constant                                              17
 cont_assign                                            9
 design                                                 1
-enum_const                                             7
-enum_typespec                                          4
+enum_const                                             9
+enum_typespec                                          5
 enum_var                                               2
 int_typespec                                          13
 int_var                                                3
 logic_net                                              6
-logic_typespec                                         4
+logic_typespec                                         5
 module_inst                                            2
 param_assign                                           4
 parameter                                              4
 port                                                   6
-range                                                  4
+range                                                  5
 ref_obj                                               18
-ref_typespec                                          25
+ref_typespec                                          27
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/EnumValueModuleParam/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/EnumValueModuleParam/slpp_all/checker/surelog.chk.html ...
@@ -838,6 +838,13 @@ design: (work@top)
       |vpiDecompile:5
       |vpiSize:32
       |UINT:5
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_constant: 
+        |vpiFullName:work@top
+        |vpiActual:
+        \_enum_typespec: (e_t), line:7:3, endln:7:49
       |vpiConstType:9
     |vpiLhs:
     \_ref_obj: (work@top.o2), line:11:10, endln:11:12
@@ -1053,6 +1060,58 @@ design: (work@top)
     |vpiFullName:work@top.o2
     |vpiActual:
     \_logic_net: (work@top.o2), line:3:38, endln:3:40
+\_enum_typespec: (e_t), line:7:3, endln:7:49
+  |vpiParent:
+  \_ref_typespec: (work@top)
+  |vpiName:e_t
+  |vpiInstance:
+  \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/EnumValueModuleParam/dut.sv, line:3:1, endln:13:10
+  |vpiBaseTypespec:
+  \_ref_typespec: (work@top.e_t)
+    |vpiParent:
+    \_enum_typespec: (e_t), line:7:3, endln:7:49
+    |vpiFullName:work@top.e_t
+    |vpiActual:
+    \_logic_typespec: , line:7:16, endln:7:27
+  |vpiEnumConst:
+  \_enum_const: (C), line:7:30, endln:7:35
+    |vpiParent:
+    \_enum_typespec: (e_t), line:7:3, endln:7:49
+    |vpiName:C
+    |UINT:2
+    |vpiDecompile:S
+    |vpiSize:64
+  |vpiEnumConst:
+  \_enum_const: (D), line:7:37, endln:7:42
+    |vpiParent:
+    \_enum_typespec: (e_t), line:7:3, endln:7:49
+    |vpiName:D
+    |UINT:5
+    |vpiDecompile:P
+    |vpiSize:64
+\_logic_typespec: , line:7:16, endln:7:27
+  |vpiParent:
+  \_ref_typespec: (work@top.e_t)
+  |vpiRange:
+  \_range: , line:7:22, endln:7:27
+    |vpiParent:
+    \_logic_typespec: , line:7:16, endln:7:27
+    |vpiLeftRange:
+    \_constant: , line:7:23, endln:7:24
+      |vpiParent:
+      \_range: , line:7:22, endln:7:27
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:7:25, endln:7:26
+      |vpiParent:
+      \_range: , line:7:22, endln:7:27
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
 \_cont_assign: , line:12:10, endln:12:16
   |vpiParent:
   \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/EnumValueModuleParam/dut.sv, line:3:1, endln:13:10

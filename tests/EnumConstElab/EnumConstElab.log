@@ -337,21 +337,21 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                              45
+constant                                              49
 design                                                 1
-enum_const                                             2
-enum_typespec                                          2
+enum_const                                             4
+enum_typespec                                          4
 int_typespec                                           3
 int_var                                                1
 logic_net                                              1
-logic_typespec                                        17
+logic_typespec                                        19
 module_inst                                            6
 operation                                              5
 param_assign                                           6
 parameter                                              7
-range                                                 17
+range                                                 19
 ref_module                                             2
-ref_typespec                                          32
+ref_typespec                                          38
 string_typespec                                        4
 struct_typespec                                        6
 tagged_pattern                                         4
@@ -359,21 +359,21 @@ typespec_member                                       12
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                              45
+constant                                              49
 design                                                 1
-enum_const                                             2
-enum_typespec                                          2
+enum_const                                             4
+enum_typespec                                          4
 int_typespec                                           3
 int_var                                                1
 logic_net                                              1
-logic_typespec                                        17
+logic_typespec                                        19
 module_inst                                            6
 operation                                              5
 param_assign                                           6
 parameter                                              7
-range                                                 17
+range                                                 19
 ref_module                                             2
-ref_typespec                                          32
+ref_typespec                                          38
 string_typespec                                        4
 struct_typespec                                        6
 tagged_pattern                                         4
@@ -477,6 +477,12 @@ design: (work@top)
           |vpiDecompile:3'b000
           |vpiSize:3
           |BIN:000
+          |vpiTypespec:
+          \_ref_typespec: 
+            |vpiParent:
+            \_constant: , line:17:10, endln:17:19
+            |vpiActual:
+            \_enum_typespec: (enum_t), line:12:4, endln:14:13
           |vpiConstType:3
         |vpiTypespec:
         \_ref_typespec: (work@prim_subreg_shadow)
@@ -613,6 +619,12 @@ design: (work@top)
           |vpiDecompile:2'b11
           |vpiSize:2
           |BIN:11
+          |vpiTypespec:
+          \_ref_typespec: 
+            |vpiParent:
+            \_constant: , line:37:10, endln:37:19
+            |vpiActual:
+            \_enum_typespec: (enum_t), line:32:4, endln:34:13
           |vpiConstType:3
         |vpiTypespec:
         \_ref_typespec: (work@top)
@@ -754,6 +766,13 @@ design: (work@top)
         |vpiDecompile:2'b11
         |vpiSize:2
         |BIN:11
+        |vpiTypespec:
+        \_ref_typespec: (work@top)
+          |vpiParent:
+          \_constant: , line:37:10, endln:37:19
+          |vpiFullName:work@top
+          |vpiActual:
+          \_enum_typespec: (enum_t), line:32:4, endln:34:13
         |vpiConstType:3
       |vpiOperand:
       \_constant: , line:38:10, endln:38:12
@@ -815,6 +834,13 @@ design: (work@top)
           |vpiDecompile:2'b11
           |vpiSize:2
           |BIN:11
+          |vpiTypespec:
+          \_ref_typespec: (work@top.u_ctrl_reg_shadowed)
+            |vpiParent:
+            \_constant: , line:37:10, endln:37:19
+            |vpiFullName:work@top.u_ctrl_reg_shadowed
+            |vpiActual:
+            \_enum_typespec: (enum_t), line:32:4, endln:34:13
           |vpiConstType:3
         |vpiOperand:
         \_constant: , line:38:10, endln:38:12
@@ -1172,6 +1198,48 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_enum_typespec: (enum_t), line:32:4, endln:34:13
+  |vpiParent:
+  \_ref_typespec: (work@top)
+  |vpiName:enum_t
+  |vpiBaseTypespec:
+  \_ref_typespec: (work@top.enum_t)
+    |vpiParent:
+    \_enum_typespec: (enum_t), line:32:4, endln:34:13
+    |vpiFullName:work@top.enum_t
+    |vpiActual:
+    \_logic_typespec: , line:32:17, endln:32:28
+  |vpiEnumConst:
+  \_enum_const: (ENUM_ITEM), line:33:7, endln:33:24
+    |vpiParent:
+    \_enum_typespec: (enum_t), line:32:4, endln:34:13
+    |vpiName:ENUM_ITEM
+    |BIN:11
+    |vpiDecompile:2'b11
+    |vpiSize:2
+\_logic_typespec: , line:32:17, endln:32:28
+  |vpiParent:
+  \_ref_typespec: (work@top.enum_t)
+  |vpiRange:
+  \_range: , line:32:23, endln:32:28
+    |vpiParent:
+    \_logic_typespec: , line:32:17, endln:32:28
+    |vpiLeftRange:
+    \_constant: , line:32:24, endln:32:25
+      |vpiParent:
+      \_range: , line:32:23, endln:32:28
+      |vpiDecompile:1
+      |vpiSize:64
+      |UINT:1
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:32:26, endln:32:27
+      |vpiParent:
+      \_range: , line:32:23, endln:32:28
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
 \_struct_typespec: (struct_t), line:27:12, endln:30:5
   |vpiParent:
   \_ref_typespec: (work@top.u_ctrl_reg_shadowed)
@@ -1253,6 +1321,48 @@ design: (work@top)
     \_constant: , line:29:16, endln:29:17
       |vpiParent:
       \_range: , line:29:13, endln:29:18
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_enum_typespec: (enum_t), line:32:4, endln:34:13
+  |vpiParent:
+  \_ref_typespec: (work@top.u_ctrl_reg_shadowed)
+  |vpiName:enum_t
+  |vpiBaseTypespec:
+  \_ref_typespec: (work@top.u_ctrl_reg_shadowed.enum_t)
+    |vpiParent:
+    \_enum_typespec: (enum_t), line:32:4, endln:34:13
+    |vpiFullName:work@top.u_ctrl_reg_shadowed.enum_t
+    |vpiActual:
+    \_logic_typespec: , line:32:17, endln:32:28
+  |vpiEnumConst:
+  \_enum_const: (ENUM_ITEM), line:33:7, endln:33:24
+    |vpiParent:
+    \_enum_typespec: (enum_t), line:32:4, endln:34:13
+    |vpiName:ENUM_ITEM
+    |BIN:11
+    |vpiDecompile:2'b11
+    |vpiSize:2
+\_logic_typespec: , line:32:17, endln:32:28
+  |vpiParent:
+  \_ref_typespec: (work@top.u_ctrl_reg_shadowed.enum_t)
+  |vpiRange:
+  \_range: , line:32:23, endln:32:28
+    |vpiParent:
+    \_logic_typespec: , line:32:17, endln:32:28
+    |vpiLeftRange:
+    \_constant: , line:32:24, endln:32:25
+      |vpiParent:
+      \_range: , line:32:23, endln:32:28
+      |vpiDecompile:1
+      |vpiSize:64
+      |UINT:1
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:32:26, endln:32:27
+      |vpiParent:
+      \_range: , line:32:23, endln:32:28
       |vpiDecompile:0
       |vpiSize:64
       |UINT:0

@@ -27,7 +27,7 @@ package                                                2
 port                                                   5
 ref_module                                             1
 ref_obj                                                5
-ref_typespec                                           8
+ref_typespec                                           9
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
@@ -44,7 +44,7 @@ package                                                2
 port                                                   6
 ref_module                                             1
 ref_obj                                                6
-ref_typespec                                           9
+ref_typespec                                          10
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/ConstPort/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/ConstPort/slpp_all/checker/surelog.chk.html ...
@@ -307,6 +307,13 @@ design: (work@cipher_core)
         |vpiDecompile:1'b1
         |vpiSize:1
         |BIN:1
+        |vpiTypespec:
+        \_ref_typespec: (work@cipher_core.key_mix_columns.op_i)
+          |vpiParent:
+          \_constant: , line:18:15, endln:18:23
+          |vpiFullName:work@cipher_core.key_mix_columns.op_i
+          |vpiActual:
+          \_enum_typespec: (aes_pkg::ciph_op_e), line:2:1, endln:5:13
         |vpiConstType:3
       |vpiLowConn:
       \_ref_obj: (work@cipher_core.key_mix_columns.op_i), line:18:6, endln:18:10

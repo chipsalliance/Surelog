@@ -140,7 +140,7 @@ operation                                              2
 package                                                2
 port                                                   4
 ref_obj                                                9
-ref_typespec                                          13
+ref_typespec                                          14
 return_stmt                                            2
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
@@ -161,7 +161,7 @@ operation                                              4
 package                                                2
 port                                                   4
 ref_obj                                               14
-ref_typespec                                          16
+ref_typespec                                          17
 return_stmt                                            4
 === UHDM Object Stats End ===
 [ERR:UH0739] ${SURELOG_DIR}/tests/PackEnumVal/dut.sv:17:38: Value assigned to enum "test_package::lc_tx_t" is not of that enum type (missing a cast?).
@@ -357,6 +357,13 @@ design: (work@top)
           |vpiDecompile:1
           |vpiSize:64
           |UINT:1
+          |vpiTypespec:
+          \_ref_typespec: (test_package::test_true)
+            |vpiParent:
+            \_constant: , line:10:12, endln:10:14
+            |vpiFullName:test_package::test_true
+            |vpiActual:
+            \_enum_typespec: (test_package::lc_tx_t), line:9:38, endln:9:45
           |vpiConstType:9
         |vpiOperand:
         \_ref_obj: (test_package::test_true::val), line:10:18, endln:10:21

@@ -110,7 +110,7 @@ module_inst                                            2
 port                                                   4
 range                                                  4
 ref_obj                                                7
-ref_typespec                                           7
+ref_typespec                                           8
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
@@ -125,7 +125,7 @@ module_inst                                            2
 port                                                   4
 range                                                  4
 ref_obj                                                8
-ref_typespec                                           7
+ref_typespec                                           8
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/XValue/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/XValue/slpp_all/checker/surelog.chk.html ...
@@ -342,6 +342,13 @@ design: (work@top)
       |vpiDecompile:4'b1xxx
       |vpiSize:4
       |BIN:1xxx
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_constant: 
+        |vpiFullName:work@top
+        |vpiActual:
+        \_enum_typespec: (dfi_cmd_e), line:2:4, endln:5:16
       |vpiConstType:3
     |vpiLhs:
     \_ref_obj: (work@top.o), line:7:11, endln:7:12
