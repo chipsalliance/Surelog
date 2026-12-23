@@ -1115,107 +1115,99 @@ install(CODE "
   set(SURELOG_BINARY \"\${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR}/surelog${CMAKE_EXECUTABLE_SUFFIX}\")
   set(SURELOG_SHARE \"\${CMAKE_INSTALL_PREFIX}/share/surelog\")
   include(\"${PROJECT_SOURCE_DIR}/cmake/PrecompileInstalledUVM.cmake\")")
-install(
-  FILES ${GENDIR}/include/Surelog/config.h
-        ${GENDIR}/include/Surelog/surelog-version.h
-  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/Surelog)
-install(
-  FILES ${PROJECT_SOURCE_DIR}/include/Surelog/CommandLine/CommandLineParser.h
-  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/Surelog/CommandLine)
-install(
-  FILES ${PROJECT_SOURCE_DIR}/include/Surelog/SourceCompile/SymbolTable.h
-        ${GENDIR}/include/Surelog/SourceCompile/ParseTreeListener.h
-        ${GENDIR}/include/Surelog/SourceCompile/ParseTreeTraceListener.h
-        ${GENDIR}/include/Surelog/SourceCompile/VObjectTypes.h
-  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/Surelog/SourceCompile)
-install(
-  FILES ${PROJECT_SOURCE_DIR}/include/Surelog/ErrorReporting/Location.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/ErrorReporting/Error.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/ErrorReporting/ErrorDefinition.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/ErrorReporting/ErrorContainer.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/ErrorReporting/LogListener.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/ErrorReporting/Report.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/ErrorReporting/Waiver.h
-  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/Surelog/ErrorReporting)
-install(
-  FILES ${PROJECT_SOURCE_DIR}/include/Surelog/API/PythonAPI.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/API/SLAPI.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/API/Surelog.h
-  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/Surelog/API)
-install(
-  FILES ${PROJECT_SOURCE_DIR}/include/Surelog/Common/ClockingBlockHolder.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Common/Containers.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Common/FileSystem.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Common/NodeId.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Common/PathId.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Common/PlatformFileSystem.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Common/PortNetHolder.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Common/RTTI.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Common/SymbolId.h
-  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/Surelog/Common)
-install(
-  FILES ${PROJECT_SOURCE_DIR}/include/Surelog/DesignCompile/CompileHelper.h
-  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/Surelog/DesignCompile)
-install(
-  FILES ${PROJECT_SOURCE_DIR}/include/Surelog/Design/ClockingBlock.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/Design.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/BindStmt.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/Instance.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/Signal.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/ValuedComponentI.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/DataType.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/Enum.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/Struct.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/ModuleDefinition.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/Statement.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/VObject.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/DefParam.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/FileCNodeId.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/ModuleInstance.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/Task.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/LetStmt.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/DesignComponent.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/FileContent.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/Parameter.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/ParamAssign.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/TfPortItem.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/DesignElement.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/Netlist.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/Function.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/Scope.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/TimeInfo.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/ModPort.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/Union.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/SimpleType.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Design/DummyType.h
-  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/Surelog/Design)
-install(
-  FILES ${PROJECT_SOURCE_DIR}/include/Surelog/Testbench/ClassDefinition.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Testbench/CoverGroupDefinition.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Testbench/Property.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Testbench/Variable.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Testbench/ClassObject.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Testbench/FunctionMethod.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Testbench/TaskMethod.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Testbench/Constraint.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Testbench/Program.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Testbench/TypeDef.h
-  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/Surelog/Testbench)
-install(
-  FILES ${PROJECT_SOURCE_DIR}/include/Surelog/Package/Package.h
-  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/Surelog/Package)
-install(
-  FILES ${PROJECT_SOURCE_DIR}/include/Surelog/Library/Library.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Library/LibrarySet.h
-  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/Surelog/Library)
-install(
-  FILES ${PROJECT_SOURCE_DIR}/include/Surelog/Config/Config.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Config/ConfigSet.h
-  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/Surelog/Config)
-install(
-  FILES ${PROJECT_SOURCE_DIR}/include/Surelog/Expression/ExprBuilder.h
-        ${PROJECT_SOURCE_DIR}/include/Surelog/Expression/Value.h
-  DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/Surelog/Expression)
+# The headers a `make install` ships, relative to include/ (a source
+# header) or ${GENDIR}/include (a generated one), each into its own
+# directory.  The set is what downstream users include today (#3568);
+# tests/TestInstall compiles each of them on its own against an install.
+set(SURELOG_PUBLIC_HEADERS
+  Surelog/API/PythonAPI.h
+  Surelog/API/SLAPI.h
+  Surelog/API/Surelog.h
+  Surelog/CommandLine/CommandLineParser.h
+  Surelog/Common/ClockingBlockHolder.h
+  Surelog/Common/Containers.h
+  Surelog/Common/FileSystem.h
+  Surelog/Common/NodeId.h
+  Surelog/Common/PathId.h
+  Surelog/Common/PlatformFileSystem.h
+  Surelog/Common/PortNetHolder.h
+  Surelog/Common/RTTI.h
+  Surelog/Common/SymbolId.h
+  Surelog/Config/Config.h
+  Surelog/Config/ConfigSet.h
+  Surelog/Design/BindStmt.h
+  Surelog/Design/ClockingBlock.h
+  Surelog/Design/DataType.h
+  Surelog/Design/DefParam.h
+  Surelog/Design/Design.h
+  Surelog/Design/DesignComponent.h
+  Surelog/Design/DesignElement.h
+  Surelog/Design/DummyType.h
+  Surelog/Design/Enum.h
+  Surelog/Design/FileCNodeId.h
+  Surelog/Design/FileContent.h
+  Surelog/Design/Function.h
+  Surelog/Design/Instance.h
+  Surelog/Design/LetStmt.h
+  Surelog/Design/ModPort.h
+  Surelog/Design/ModuleDefinition.h
+  Surelog/Design/ModuleInstance.h
+  Surelog/Design/Netlist.h
+  Surelog/Design/ParamAssign.h
+  Surelog/Design/Parameter.h
+  Surelog/Design/Scope.h
+  Surelog/Design/Signal.h
+  Surelog/Design/SimpleType.h
+  Surelog/Design/Statement.h
+  Surelog/Design/Struct.h
+  Surelog/Design/Task.h
+  Surelog/Design/TfPortItem.h
+  Surelog/Design/TimeInfo.h
+  Surelog/Design/Union.h
+  Surelog/Design/VObject.h
+  Surelog/Design/ValuedComponentI.h
+  Surelog/DesignCompile/CompileHelper.h
+  Surelog/ErrorReporting/Error.h
+  Surelog/ErrorReporting/ErrorContainer.h
+  Surelog/ErrorReporting/ErrorDefinition.h
+  Surelog/ErrorReporting/Location.h
+  Surelog/ErrorReporting/LogListener.h
+  Surelog/ErrorReporting/Report.h
+  Surelog/ErrorReporting/Waiver.h
+  Surelog/Expression/ExprBuilder.h
+  Surelog/Expression/Value.h
+  Surelog/Library/Library.h
+  Surelog/Library/LibrarySet.h
+  Surelog/Package/Package.h
+  Surelog/SourceCompile/SymbolTable.h
+  Surelog/Testbench/ClassDefinition.h
+  Surelog/Testbench/ClassObject.h
+  Surelog/Testbench/Constraint.h
+  Surelog/Testbench/CoverGroupDefinition.h
+  Surelog/Testbench/FunctionMethod.h
+  Surelog/Testbench/Program.h
+  Surelog/Testbench/Property.h
+  Surelog/Testbench/TaskMethod.h
+  Surelog/Testbench/TypeDef.h
+  Surelog/Testbench/Variable.h
+)
+set(SURELOG_PUBLIC_GENERATED_HEADERS
+  Surelog/SourceCompile/ParseTreeListener.h
+  Surelog/SourceCompile/ParseTreeTraceListener.h
+  Surelog/SourceCompile/VObjectTypes.h
+  Surelog/config.h
+  Surelog/surelog-version.h
+)
+foreach(header ${SURELOG_PUBLIC_HEADERS})
+  get_filename_component(dir ${header} DIRECTORY)
+  install(FILES ${PROJECT_SOURCE_DIR}/include/${header}
+          DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/${dir})
+endforeach()
+foreach(header ${SURELOG_PUBLIC_GENERATED_HEADERS})
+  get_filename_component(dir ${header} DIRECTORY)
+  install(FILES ${GENDIR}/include/${header}
+          DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/${dir})
+endforeach()
 
 if (WIN32)
   if (SURELOG_WITH_PYTHON)
