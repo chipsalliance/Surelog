@@ -17,20 +17,35 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <chrono>
 #include <climits>
 #include <cstdint>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
+#include <memory>
+#include <string>
 #include <string_view>
+#include <system_error>
 #include <tuple>
 #include <vector>
 
+#include "Surelog/API/Surelog.h"
+#include "Surelog/CommandLine/CommandLineParser.h"
+#include "Surelog/Common/FileSystem.h"
+#include "Surelog/Common/PlatformFileSystem.h"
 #include "Surelog/Design/Design.h"
 #include "Surelog/Design/FileContent.h"
 #include "Surelog/Design/ModuleInstance.h"
 #include "Surelog/DesignCompile/CompileDesign.h"
 #include "Surelog/DesignCompile/CompileHelper.h"
 #include "Surelog/DesignCompile/ElaboratorHarness.h"
+#include "Surelog/ErrorReporting/Error.h"
+#include "Surelog/ErrorReporting/ErrorContainer.h"
+#include "Surelog/ErrorReporting/ErrorDefinition.h"
 #include "Surelog/SourceCompile/Compiler.h"
+#include "Surelog/SourceCompile/SymbolTable.h"
+#include "Surelog/Utils/StringUtils.h"
 
 // UHDM
 #include <uhdm/ExprEval.h>
@@ -41,6 +56,7 @@
 #include <uhdm/gen_scope_array.h>
 #include <uhdm/int_typespec.h>
 #include <uhdm/module_inst.h>
+#include <uhdm/operation.h>
 #include <uhdm/param_assign.h>
 #include <uhdm/variables.h>
 #include <uhdm/vpi_uhdm.h>
@@ -51,6 +67,73 @@ using ::testing::ElementsAre;
 
 namespace SURELOG {
 namespace {
+
+namespace fs = std::filesystem;
+
+// Compiles one SystemVerilog file the way the surelog command does, with
+// `args`, and keeps the compiler alive for the checks.
+class SvDesign {
+ public:
+  explicit SvDesign(std::string_view text,
+                    const std::vector<std::string>& args = {}) {
+    m_dir =
+        fs::path(testing::TempDir()) /
+        StrCat("Elaboration-",
+               testing::UnitTest::GetInstance()->current_test_info()->name(),
+               "-",
+               std::chrono::steady_clock::now().time_since_epoch().count());
+    fs::create_directories(m_dir);
+    m_fileSystem = std::make_unique<PlatformFileSystem>(m_dir);
+    m_previousFileSystem = FileSystem::setInstance(m_fileSystem.get());
+    std::ofstream(m_dir / "t.sv") << text;
+    m_symbols = std::make_unique<SymbolTable>();
+    m_errors = std::make_unique<ErrorContainer>(m_symbols.get());
+    m_clp =
+        std::make_unique<CommandLineParser>(m_errors.get(), m_symbols.get());
+    std::vector<std::string> argv{"surelog",    "-parse",
+                                  "-nobuiltin", "-nocache",
+                                  "-nostdout",  "-noprecompiledcache",
+                                  "-o",         (m_dir / "out").string()};
+    argv.insert(argv.end(), args.begin(), args.end());
+    argv.push_back((m_dir / "t.sv").string());
+    std::vector<const char*> cargv;
+    cargv.reserve(argv.size());
+    for (const std::string& a : argv) cargv.push_back(a.c_str());
+    EXPECT_TRUE(m_clp->parseCommandLine(cargv.size(), cargv.data()));
+    m_compiler = start_compiler(m_clp.get());
+    if (m_compiler)
+      m_design = UhdmDesignFromVpiHandle(get_uhdm_design(m_compiler));
+  }
+  ~SvDesign() {
+    shutdown_compiler(m_compiler);
+    FileSystem::setInstance(m_previousFileSystem);
+    std::error_code ec;
+    fs::remove_all(m_dir, ec);
+  }
+  SvDesign(const SvDesign&) = delete;
+  SvDesign& operator=(const SvDesign&) = delete;
+
+  UHDM::design* get() const { return m_design; }
+  // The reports of `type`, by the symbol each names.
+  std::vector<std::string> reports(ErrorDefinition::ErrorType type) const {
+    std::vector<std::string> out;
+    for (const Error& e : m_errors->getErrors())
+      if (e.getType() == type && !e.getLocations().empty())
+        out.emplace_back(
+            m_symbols->getSymbol(e.getLocations().front().m_object));
+    return out;
+  }
+
+ private:
+  fs::path m_dir;
+  std::unique_ptr<PlatformFileSystem> m_fileSystem;
+  FileSystem* m_previousFileSystem = nullptr;
+  std::unique_ptr<SymbolTable> m_symbols;
+  std::unique_ptr<ErrorContainer> m_errors;
+  std::unique_ptr<CommandLineParser> m_clp;
+  scompiler* m_compiler = nullptr;
+  UHDM::design* m_design = nullptr;
+};
 #if 0
 TEST(Elaboration, ExprFromPpTree) {
   CompileHelper helper;
@@ -1476,6 +1559,73 @@ endmodule // top
       }
     }
   }
+}
+
+// A generate-if comparing a negative signed parameter with an unsigned
+// literal compares bit patterns (LRM 11.8.1, #4860): none of these fires.
+TEST(Elaboration, GenerateIfUnsignedCompare) {
+  SvDesign d(R"(
+module top;
+  typedef logic signed [3:0] int4_t;
+  typedef logic signed [7:0] int8_t;
+  localparam int4_t int4 = -1;
+  localparam int8_t int8 = int4;
+  localparam logic [3:0] u4 = int4;
+  if (!(int4 == 4'b1111)) $error("A");
+  if (!(int8 == 8'b11111111)) $error("B");
+  if (u4 != 4'b1111) $error("C");
+  if (-4'sd1 != 4'b1111) $error("D");
+  if (int4 < 4'b0001) $error("E");
+  if (!(int4 < 4'sb0001)) $error("F");
+endmodule
+)",
+             {"-elabuhdm"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_TRUE(d.reports(ErrorDefinition::ELAB_SYSTEM_ERROR).empty());
+}
+
+// A call of a function of a generate block that no instance takes is not an
+// undefined function (#4857).
+TEST(Elaboration, CallInUntakenGenerateBlock) {
+  SvDesign d(R"(
+module t #(parameter bit NL = 0) (input logic [3:0] a, output logic [3:0] y);
+  if (NL) begin : g
+    function automatic logic [3:0] rot(logic [3:0] c);
+      return {c[2:0], c[3]};
+    endfunction
+    always_comb y = rot(a);
+  end else begin : g2
+    assign y = a;
+  end
+endmodule
+module top(input logic [3:0] a, output logic [3:0] y);
+  t u(.a(a), .y(y));
+endmodule
+)",
+             {"-elabuhdm"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_TRUE(d.reports(ErrorDefinition::UHDM_UNDEFINED_TASK_FUNC).empty());
+}
+
+// A call nothing declares in a TAKEN generate branch is still reported,
+// once, at its place in the elaborated copy; the untaken branch's is not.
+TEST(Elaboration, UndefinedCallInTakenGenerateBlock) {
+  SvDesign d(R"(
+module t #(parameter bit S = 1) (input logic [3:0] a, output logic [3:0] y);
+  if (S) begin : taken
+    assign y = undef_taken(a);
+  end else begin : untaken
+    assign y = undef_untaken(a);
+  end
+endmodule
+module top(input logic [3:0] a, output logic [3:0] y);
+  t u(.a(a), .y(y));
+endmodule
+)",
+             {"-elabuhdm"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_THAT(d.reports(ErrorDefinition::UHDM_UNDEFINED_TASK_FUNC),
+              ElementsAre("undef_taken"));
 }
 
 }  // namespace
