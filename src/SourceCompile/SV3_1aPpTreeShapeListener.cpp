@@ -143,7 +143,9 @@ void SV3_1aPpTreeShapeListener::enterComment(
           if (SourcePpPass *pass = m_pp->getSourcePass())
             pass->translate(ctx, /*off=*/false);
         m_inProtectedRegion = false;
-        addLineFiller(ctx);
+        // The comment's line end, which the region dropped; in a branch
+        // that is not taken, the branch already keeps its lines.
+        if (m_inActiveBranch) addLineFiller(ctx);
       }
     }
   }
