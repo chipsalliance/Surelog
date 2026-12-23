@@ -1873,6 +1873,16 @@ class VhdlUhdmBuilder::Impl {
                      vpiUIntConst, text, c);
   }
 
+  // A character literal read as a CHARACTER value: 'A', or 'H' where a
+  // CHARACTER is required (asContextType).
+  static bool characterConst(const expr* x) {
+    const constant* k = any_cast<const constant*>(x);
+    if (k == nullptr || k->VpiConstType() != vpiUIntConst || k->VpiSize() != 8)
+      return false;
+    const std::string_view d = k->VpiDecompile();
+    return d.size() == 3 && d.front() == '\'' && d.back() == '\'';
+  }
+
   // `x` where the context requires a value of type family `family` (LRM
   // 9.3.2: the type of a literal is that of its context).  charLiteral()
   // reads '0' as the std_ulogic value BIN:0; where a CHARACTER is required
@@ -3490,8 +3500,13 @@ class VhdlUhdmBuilder::Impl {
     if (ts == nullptr) return false;
     VP::ConstraintContext* k = si->constraint();
     if (k && k->range_constraint() &&
-        (any_cast<enum_typespec*>(ts) || any_cast<byte_typespec*>(ts)))
-      return buildRangeCtx(k->range_constraint()->range(), sc, out);
+        (any_cast<enum_typespec*>(ts) || any_cast<byte_typespec*>(ts))) {
+      const size_t from = out.size();
+      if (!buildRangeCtx(k->range_constraint()->range(), sc, out)) return false;
+      if (any_cast<byte_typespec*>(ts))
+        for (size_t j = from; j < out.size(); j++) characterBound(out[j]);
+      return true;
+    }
     return typeMarkRange(typeMarkName(si->type_mark()->name()), ts, sc, c, out);
   }
 
@@ -3546,6 +3561,45 @@ class VhdlUhdmBuilder::Impl {
   // The range of the index subtype of an unconstrained array type whose
   // index is a subtype of an enumeration (whose typespec is the base's).
   std::map<const array_typespec*, const range*> m_indexSubRange;
+  // The index subtype of dimension `k` (from 0) of the array type `ts`,
+  // when it is known.
+  const typespec* indexTypeOfDim(const typespec* ts, size_t k) const {
+    if (const array_typespec* at =
+            indexedLike(any_cast<const array_typespec*>(ts));
+        at && at->Index_typespecs() && at->Index_typespecs()->size() > 1)
+      return k < at->Index_typespecs()->size()
+                 ? at->Index_typespecs()->at(k)->Actual_typespec()
+                 : nullptr;
+    return k == 0 ? indexTypeOf(ts) : nullptr;
+  }
+  // The bounds of `r` as CHARACTER values: 'H' of a range of CHARACTER is
+  // that character, not std_ulogic's '1' (LRM 9.3.2, #4830).
+  void characterBound(range* r) {
+    if (r == nullptr) return;
+    asContextType(r->Left_expr(), "character");
+    asContextType(r->Right_expr(), "character");
+  }
+  // The ranges `rs` constraining `ts`: of a CHARACTER range constraint
+  // when `ts` is CHARACTER, else of an index constraint, each a range of
+  // its index subtype (`cstring('A' to 'H')`, cstring indexed by
+  // CHARACTER).
+  void characterBounds(std::vector<range*>& rs, const typespec* ts) {
+    if (ts == nullptr) return;
+    if (any_cast<const byte_typespec*>(ts)) {
+      for (range* r : rs) characterBound(r);
+      return;
+    }
+    for (size_t k = 0; k < rs.size(); k++)
+      if (any_cast<const byte_typespec*>(indexTypeOfDim(ts, k)))
+        characterBound(rs[k]);
+  }
+  // `x`, the `k`th index of an element of the array type `ts`: a
+  // CHARACTER value when that index subtype is CHARACTER (#4830).
+  expr* asIndexOf(expr* x, const typespec* ts, size_t k) {
+    if (x && ts && any_cast<const byte_typespec*>(indexTypeOfDim(ts, k)))
+      return asContextType(x, "character");
+    return x;
+  }
   const typespec* indexTypeOf(const typespec* ts) const {
     if (const array_typespec* at = any_cast<const array_typespec*>(ts))
       if (at->Index_typespecs() && at->Index_typespecs()->size() == 1)
@@ -3798,8 +3852,13 @@ class VhdlUhdmBuilder::Impl {
         unsupported(c, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
       }
     }
-    if (levels.empty() && records.empty()) return constrain(base, ranges, si);
+    if (levels.empty() && records.empty()) {
+      characterBounds(ranges, base);
+      return constrain(base, ranges, si);
+    }
     levels.push_back(ranges);
+    for (size_t l = 0; l < levels.size(); l++)
+      characterBounds(levels[l], elementAt(base, l));
     return constrainLevels(base, levels, 0, si, &records);
   }
 
@@ -4495,10 +4554,11 @@ class VhdlUhdmBuilder::Impl {
       std::vector<range*> sub;
       VP::ConstraintContext* k = sd->subtype_indication()->constraint();
       if (k && k->range_constraint() &&
-          (any_cast<enum_typespec*>(ts) || any_cast<byte_typespec*>(ts)))
+          (any_cast<enum_typespec*>(ts) || any_cast<byte_typespec*>(ts))) {
         buildRangeCtx(k->range_constraint()->range(), sc, sub);
-      else if (k == nullptr &&
-               (any_cast<enum_typespec*>(ts) || any_cast<byte_typespec*>(ts)))
+        characterBounds(sub, ts);
+      } else if (k == nullptr &&
+                 (any_cast<enum_typespec*>(ts) || any_cast<byte_typespec*>(ts)))
         typeMarkRange(
             typeMarkName(sd->subtype_indication()->type_mark()->name()),
             nullptr, sc, sd, sub);
@@ -4838,9 +4898,13 @@ class VhdlUhdmBuilder::Impl {
     }
     if (b && (type == vpiEqOp || type == vpiNeqOp || type == vpiLtOp ||
               type == vpiLeOp || type == vpiGtOp || type == vpiGeOp)) {
-      // c = '1': a character literal compared with a character is one.
-      asContextType(a, exprFamily(b));
-      asContextType(b, exprFamily(a));
+      // c = '1': a character literal compared with a character is one, and
+      // so is one compared with a literal already read as a CHARACTER
+      // (`c1'right = 'H'`, the bound of a CHARACTER range, #4830).
+      const std::string fa = characterConst(a) ? "character" : exprFamily(a);
+      const std::string fb = characterConst(b) ? "character" : exprFamily(b);
+      asContextType(a, fb);
+      asContextType(b, fa);
     }
     if (m_operatorAliases.count(symbol) != 0) {
       const size_t arity = b ? 2 : 1;
@@ -12970,11 +13034,21 @@ class VhdlUhdmBuilder::Impl {
   }
 
   // The value of an attribute folded here: T'ascending is a BOOLEAN, as
-  // TRUE and FALSE are; the others are integers.
-  constant* attrConst(const std::string& attr, int64_t v, Ctx* c) {
+  // TRUE and FALSE are; T'left, T'right, T'high and T'low of a CHARACTER
+  // range, `ts` the prefix's type (a CHARACTER subtype, an array indexed by
+  // CHARACTER), are CHARACTER values (#4830); the others are integers.
+  constant* attrConst(const std::string& attr, int64_t v, Ctx* c,
+                      const typespec* ts = nullptr) {
     if (attr == "ascending")
       return makeConst(v ? "BIN:1" : "BIN:0", 1, vpiBinaryConst,
                        v ? "true" : "false", c);
+    if ((attr == "left" || attr == "right" || attr == "high" ||
+         attr == "low") &&
+        v >= 32 && v <= 126 && ts &&
+        (any_cast<const byte_typespec*>(ts) ||
+         any_cast<const byte_typespec*>(indexTypeOfDim(ts, 0))))
+      return makeConst("UINT:" + std::to_string(v), 8, vpiUIntConst,
+                       std::string("'") + static_cast<char>(v) + "'", c);
     return intConst(v, c);
   }
 
@@ -13014,7 +13088,7 @@ class VhdlUhdmBuilder::Impl {
                        VScope& sc) {
     int64_t v;
     if (args == nullptr && foldAttribute(attr, ts, v))
-      return attrConst(attr, v, part);
+      return attrConst(attr, v, part, ts);
     if (args == nullptr && any_cast<ref_typespec*>(prefix))
       if (expr* x = perCallTypeAttribute(attr, ts, part, sc)) return x;
     // c'length, c declared x'element (x's element unconstrained): of x's
@@ -13342,7 +13416,8 @@ class VhdlUhdmBuilder::Impl {
           int64_t v;
           const std::string ea =
               idOf(chain[k + 1]->name_attribute_part()->attribute_designator());
-          if (foldAttribute(ea, ets, v)) return attrConst(ea, v, chain[k + 1]);
+          if (foldAttribute(ea, ets, v))
+            return attrConst(ea, v, chain[k + 1], ets);
         }
         const std::vector<VScope*> scopes{&sc};
         return selectValue(buildAttribute(attr, hp, ts, part, args, sc), chain,
@@ -13525,7 +13600,8 @@ class VhdlUhdmBuilder::Impl {
       if (typespec* ats = subtypeAttribute(chain.back()->name(), sc)) {
         const std::string sa =
             idOf(chain.back()->name_attribute_part()->attribute_designator());
-        if (int64_t v; foldAttribute(sa, ats, v)) return attrConst(sa, v, n);
+        if (int64_t v; foldAttribute(sa, ats, v))
+          return attrConst(sa, v, n, ats);
       }
     // X'range'value, X'range(d)'value of a static range: the range record
     // (left => l, right => r, direction => ascending | descending)
@@ -14237,7 +14313,8 @@ class VhdlUhdmBuilder::Impl {
         bool positional = true;
         for (VP::Association_elementContext* ae : al->association_element()) {
           if (ae->formal_part()) positional = false;
-          idx.push_back(buildActual(ae->actual_part(), psc));
+          idx.push_back(asIndexOf(buildActual(ae->actual_part(), psc), hadTs,
+                                  idx.size()));
           if (idx.back() == nullptr) positional = false;
         }
         if (!positional || idx.empty()) {
@@ -14509,7 +14586,7 @@ class VhdlUhdmBuilder::Impl {
         // warm'length of `subtype warm is color range red to blue`.
         if (int64_t v; args == nullptr && sy->subRange &&
                        foldTypeAttribute(attr, sy, sy->ts, v))
-          return selected(intConst(v, next), i + 1);
+          return selected(attrConst(attr, v, next, sy->ts), i + 1);
         return selected(buildAttribute(attr, refTs(sy->ts, nullptr), sy->ts,
                                        next, args, scopeAt(i)),
                         i + (args ? 2 : 1));
@@ -14548,7 +14625,8 @@ class VhdlUhdmBuilder::Impl {
               er ? nullptr : part->association_list()) {
         std::vector<expr*> idx;
         for (VP::Association_elementContext* ae : al->association_element())
-          idx.push_back(buildActual(ae->actual_part(), psc));
+          idx.push_back(asIndexOf(buildActual(ae->actual_part(), psc), hadTs,
+                                  idx.size()));
         if (i == mapAt && map && idx.size() == 1 && idx[0])
           idx[0] = (*map)(idx[0]);
         if (const array_typespec* at = any_cast<const array_typespec*>(hadTs))
@@ -14784,7 +14862,7 @@ class VhdlUhdmBuilder::Impl {
           const std::string ea =
               idOf(chain[i + 1]->name_attribute_part()->attribute_designator());
           if (foldAttribute(ea, typeOf(at->Elem_typespec()), v))
-            return attrConst(ea, v, chain[i + 1]);
+            return attrConst(ea, v, chain[i + 1], typeOf(at->Elem_typespec()));
           // x'element'length, x's element unconstrained: x(x'left)'length,
           // which only the call knows (#4815).
           if (i == 1 && !chain[i + 1]->association_list() &&

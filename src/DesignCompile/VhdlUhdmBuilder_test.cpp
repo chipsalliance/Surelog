@@ -16249,6 +16249,60 @@ end architecture;
   EXPECT_EQ(rhs["v"]->VpiValue(), "BIN:0x1");
 }
 
+TEST(VhdlUhdmBuilder, CharacterLiteralOfCharacterIndex) {
+  // A character literal where the type is CHARACTER because it bounds a
+  // range of CHARACTER or indexes an array indexed by CHARACTER is that
+  // character, not the std_ulogic value of the same spelling (#4830):
+  // cstring('A' to 'H') and c1('H') are 'H', code 72.  So are the folded
+  // attributes of such ranges ('high of a CHARACTER subtype, c1'right),
+  // and a literal compared with one of them.  A std_ulogic one stays a bit.
+  VhdlDesign d({R"(library ieee;
+use ieee.std_logic_1164.all;
+entity t is
+  port (s : in std_logic; ok1, ok2, ok3, ok4, ok5 : out boolean;
+        u : out std_logic);
+end entity;
+architecture rtl of t is
+  type cstring is array (character range <>) of character;
+  subtype hs is character range 'A' to 'Z';
+  type m_t is array (character range <>, character range <>) of integer;
+  constant c1 : cstring('A' to 'H') := "BCDEFGHA";
+  constant m : m_t('G' to 'H', 'X' to 'Z') := ((1, 2, 3), (4, 5, 6));
+begin
+  ok1 <= c1('H') = 'A';
+  ok2 <= m('H', 'Z') = 6;
+  ok3 <= hs'high = 'Z';
+  ok4 <= c1'right = 'H';
+  ok5 <= s = 'L';
+  u <= 'X';
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  struct Chars : public UhdmListener {
+    std::map<std::string, std::set<std::string>> values;
+    void enterConstant(const constant* c) override {
+      const std::string_view text = c->VpiDecompile();
+      if (text.size() == 3 && text.front() == '\'')
+        values[std::string(text)].insert(
+            StrCat(c->VpiValue(), "/", c->VpiSize()));
+    }
+  } chars;
+  chars.listenAny(d.get());
+  const std::map<std::string, std::set<std::string>> want{
+      {"'H'", {"UINT:72/8"}},
+      {"'Z'", {"UINT:90/8"}},
+      {"'X'", {"UINT:88/8", "BIN:x/1"}},  // m's bound; u <= 'X'
+      {"'L'", {"BIN:0/1"}},               // compared with a std_logic
+  };
+  for (const auto& [text, value] : want) {
+    SCOPED_TRACE(text);
+    auto it = chars.values.find(text);
+    ASSERT_NE(it, chars.values.end());
+    EXPECT_EQ(it->second, value);
+  }
+}
+
 TEST(VhdlUhdmBuilder, CharacterLiteralOfCharacterType) {
   // A character literal has the type its context requires (LRM 9.3.2):
   // where that is CHARACTER, '0' is the character, code 48 on 8 bits, not
