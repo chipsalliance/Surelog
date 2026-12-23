@@ -143,3 +143,26 @@ add_custom_target(RunInstallTest ALL
     DEPENDS test_hellosureworld
     COMMAND $<TARGET_FILE:test_hellosureworld> --version
     WORKING_DIRECTORY $<TARGET_FILE_DIR:test_hellosureworld>)
+
+# Every installed Surelog header compiles on its own, with only the install
+# on the include path: a public header must not need an internal one (#3568).
+file(GLOB_RECURSE SURELOG_INSTALLED_HEADERS RELATIVE "${INSTALL_DIR}/include"
+     "${INSTALL_DIR}/include/Surelog/*.h")
+set(STANDALONE_SOURCES)
+foreach(header ${SURELOG_INSTALLED_HEADERS})
+  string(MAKE_C_IDENTIFIER "${header}" id)
+  set(src "${CMAKE_BINARY_DIR}/standalone/${id}.cpp")
+  file(WRITE "${src}.in" "#include <${header}>\n")
+  configure_file("${src}.in" "${src}" COPYONLY)
+  list(APPEND STANDALONE_SOURCES "${src}")
+endforeach()
+list(LENGTH STANDALONE_SOURCES standalone_count)
+message(STATUS "Installed Surelog headers compiled on their own: ${standalone_count}")
+add_library(test_standalone_headers OBJECT ${STANDALONE_SOURCES})
+target_include_directories(test_standalone_headers PRIVATE
+  ${INSTALL_DIR}/include
+  ${SURELOG_INCLUDE_DIRS}
+  ${UHDM_INCLUDE_DIRS}
+  ${Python3_INCLUDE_DIRS}
+)
+add_dependencies(RunInstallTest test_standalone_headers)

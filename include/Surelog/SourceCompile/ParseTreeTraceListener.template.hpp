@@ -29,6 +29,7 @@
 
 #include <string_view>
 #include <string>
+#include <Surelog/Common/FileSystem.h>
 #include <Surelog/SourceCompile/ParseTreeListener.h>
 
 #include <filesystem>

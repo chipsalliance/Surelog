@@ -19,6 +19,28 @@
 #pragma once
 
 // Header file for Surelog library
+//
+// This header includes much of Surelog; prefer to include only the headers
+// you use (#3568).  What programs built on Surelog include today:
+//
+//  - to run Surelog and get its UHDM design (uhdm2rtlil, synlig, ...):
+//      Surelog/API/Surelog.h            start_compiler, get_uhdm_design,
+//                                       shutdown_compiler
+//      Surelog/CommandLine/CommandLineParser.h
+//      Surelog/ErrorReporting/ErrorContainer.h
+//      Surelog/SourceCompile/SymbolTable.h
+//  - for the errors it reports:
+//      Surelog/ErrorReporting/{Error,ErrorDefinition,Location}.h
+//      Surelog/Common/{PathId,SymbolId}.h
+//  - for its file system (paths of the sources):
+//      Surelog/Common/{FileSystem,PlatformFileSystem}.h
+//  - for its own design model and parse tree (less stable):
+//      Surelog/Design/{Design,ModuleInstance,ModuleDefinition,
+//                      FileContent}.h
+//      Surelog/Common/NodeId.h, Surelog/SourceCompile/VObjectTypes.h
+//      Surelog/Library/{Library,LibrarySet}.h
+//      Surelog/Config/{Config,ConfigSet}.h
+//  - for the Python API: Surelog/API/PythonAPI.h
 
 // IWYU pragma: begin_exports
 
