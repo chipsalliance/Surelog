@@ -8132,11 +8132,10 @@ class VhdlUhdmBuilder::Impl {
       std::vector<VP::Association_elementContext*> els;
       const Val* arg = nullptr;
       if (i < chain.size() && chain[i]->association_list()) {
-        // a(b) of a function a without parameters, while a process is
-        // interpreted: the element b of what a returns (a.all(b) when it
-        // is an access value).
-        if (m_fold == nullptr ||
-            !withoutParameters(syms, id, sc, chain[i]->association_list())) {
+        // a(b) of a function a without parameters: the element b of what a
+        // returns (a.all(b) when it is an access value, while a process is
+        // interpreted).
+        if (!withoutParameters(syms, id, sc, chain[i]->association_list())) {
           els = chain[i]->association_list()->association_element();
           i++;
         }
@@ -8245,7 +8244,7 @@ class VhdlUhdmBuilder::Impl {
           return els.size() == 1 && valActualRange(ae->actual_part(), sc, d) &&
                  valSlice(cur, hold, d);
         }
-        if (k.kind != Val::Int) return false;
+        if (k.kind != Val::Int && k.kind != Val::Char) return false;
         const Val* e = valIndex(*cur, k.i);
         if (e == nullptr) return false;
         cur = e;
@@ -10990,6 +10989,10 @@ class VhdlUhdmBuilder::Impl {
   // Whether a value has an expression of its own (valToExpr).
   static bool valHasExpr(const Val& v) {
     if (v.kind == Val::Int) return v.boolean || v.et == nullptr;
+    // A CHARACTER, which valToExpr() writes as its code.
+    if (v.kind == Val::Char)
+      return v.et == nullptr && v.cls == Val::Character && v.i >= 0 &&
+             v.i <= 255;
     if ((v.kind != Val::Array && v.kind != Val::Record) || v.elems.empty())
       return false;
     if (v.kind == Val::Array &&
@@ -13842,8 +13845,10 @@ class VhdlUhdmBuilder::Impl {
       if (expr* x = rangeRecordField(chain[chain.size() - 2], sc, field, n))
         return x;
     }
-    if (m_synth)
+    if (m_synth) {
       if (expr* x = foldedRealCall(chain, n, sc)) return x;
+      if (expr* x = foldedResultElement(chain, n, sc)) return x;
+    }
     const std::vector<VScope*> scopes(chain.size(), &sc);
     return buildChain(chain, scopes, n);
   }
@@ -13873,6 +13878,37 @@ class VhdlUhdmBuilder::Impl {
     const int64_t reals = s_realsMade;
     Val v;
     if (!valName(n, sc, nullptr, v) || s_realsMade == reals || !valHasExpr(v))
+      return nullptr;
+    return valToExpr(v, n);
+  }
+
+  // -synth: f(i) of a pure function f without parameters, whose value is
+  // static: the element of what f returns, a scalar constant.  The call's
+  // result may be of an unconstrained type (`function f return CSTRING`),
+  // whose bounds are those of the value returned -- that the model of the
+  // call does not carry (#4836).
+  expr* foldedResultElement(const std::vector<VP::NameContext*>& chain,
+                            VP::NameContext* n, VScope& sc) {
+    if (chain[0]->name_literal() == nullptr ||
+        chain[0]->name_literal()->identifier() == nullptr)
+      return nullptr;
+    std::string id;
+    const std::vector<Sym>* syms = nullptr;
+    const size_t i = resolveBase(chain, sc, id, syms);
+    if (syms == nullptr || syms->empty() || i >= chain.size()) return nullptr;
+    for (const Sym& sy : *syms) {
+      const function* f = sy.kind == Sym::Subprogram
+                              ? any_cast<const function*>(sy.obj)
+                              : nullptr;
+      if (f == nullptr || !f->VhpiIsPureP() || !sy.formalNames.empty())
+        return nullptr;
+    }
+    if (i + 1 != chain.size() || chain[i]->association_list() == nullptr ||
+        !withoutParameters(syms, id, sc, chain[i]->association_list()))
+      return nullptr;
+    Val v;
+    if (!valName(n, sc, nullptr, v) ||
+        (v.kind != Val::Int && v.kind != Val::Char) || !valHasExpr(v))
       return nullptr;
     return valToExpr(v, n);
   }

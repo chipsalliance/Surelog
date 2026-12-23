@@ -21221,4 +21221,60 @@ architecture rtl of top is begin o <= n; end architecture;
             (std::vector<std::string>{"zz"}));
 }
 
+// -synth: f(i) of a pure function f without parameters indexes what f
+// returns, a value of an unconstrained array type here, indexed by
+// CHARACTER or by integer: the element is folded, a constant, with the
+// bounds of the value f returns (#4836).  nvc: each check is TRUE.
+TEST(VhdlUhdmBuilder, SynthFoldsElementOfParameterlessCall) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  options.args.push_back("-synth");
+  VhdlDesign d({{"u.vhd", R"(
+entity u is port (ok1, ok2, ok3, ok4, ok5 : out boolean); end entity;
+architecture t of u is
+  type CSTRING is array (CHARACTER range <>) of CHARACTER;
+  type ISTR is array (integer range <>) of CHARACTER;
+  type IVEC is array (CHARACTER range <>) of integer;
+  constant C1 : CSTRING('A' to 'H') := "BCDEFGHA";
+  constant C2 : ISTR(1 to 8) := "BCDEFGHA";
+  constant C3 : IVEC('a' to 'c') := (7, 8, 9);
+  constant C4 : CSTRING('H' downto 'A') := "BCDEFGHA";
+  function f return CSTRING is begin return C1; end function;
+  function g return ISTR is begin return C2; end function;
+  function h return IVEC is begin return C3; end function;
+  function k return CSTRING is begin return C4; end function;
+begin
+  ok1 <= f('H') = 'A' and f('A') = 'B';
+  ok2 <= g(8) = 'A' and g(1) = 'B';
+  ok3 <= h('c') = 9 and h('a') = 7;
+  ok4 <= k('H') = 'B' and k('A') = 'A';
+  ok5 <= not (f('C') = 'C');
+end architecture;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  Serializer r;
+  const std::vector<vpiHandle> restored = r.Restore(d.uhdm());
+  ASSERT_FALSE(restored.empty());
+  const design* rd = UhdmDesignFromVpiHandle(restored[0]);
+  ASSERT_NE(rd, nullptr);
+  ASSERT_NE(rd->TopModules(), nullptr);
+  const module_inst* top = findNamed<module_inst>(rd->TopModules(), "work@u");
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Cont_assigns(), nullptr);
+  std::map<std::string, std::string> folded;
+  for (const cont_assign* ca : *top->Cont_assigns()) {
+    const constant* k = any_cast<const constant*>(ca->Rhs());
+    folded[std::string(ca->Lhs() ? ca->Lhs()->VpiName() : "")] =
+        k ? std::string(k->VpiValue()) : "?";
+  }
+  for (int i = 1; i <= 5; ++i) {
+    const std::string name = StrCat("ok", i);
+    ASSERT_EQ(folded.count(name), 1u) << name;
+    const std::string& v = folded[name];
+    EXPECT_TRUE(v == "BIN:1" || v == "UINT:1") << name << " = " << v;
+  }
+}
+
 }  // namespace SURELOG
