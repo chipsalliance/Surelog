@@ -1750,5 +1750,34 @@ endmodule
               ElementsAre("undef_taken"));
 }
 
+// `const'(x)` (LRM 6.24.1) is a cast that keeps the type of its operand,
+// not an unsupported data type (#4858).
+TEST(Elaboration, ConstCast) {
+  SvDesign d(R"(
+module top(input logic [7:0] a, b, output logic [7:0] y);
+  assign y = const'(a) ^ b;
+endmodule
+)",
+             {"-elabuhdm"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_TRUE(d.reports(ErrorDefinition::UHDM_UNSUPPORTED_TYPE).empty());
+  int casts = 0;
+  for (auto topMod : *d.get()->TopModules()) {
+    for (auto cassign : *topMod->Cont_assigns()) {
+      const UHDM::operation* x =
+          any_cast<const UHDM::operation*>(cassign->Rhs());
+      ASSERT_NE(x, nullptr);
+      const UHDM::operation* cast =
+          any_cast<const UHDM::operation*>(x->Operands()->at(0));
+      ASSERT_NE(cast, nullptr);
+      EXPECT_EQ(cast->VpiOpType(), vpiCastOp);
+      ASSERT_EQ(cast->Operands()->size(), 1);
+      EXPECT_EQ(cast->Operands()->at(0)->VpiName(), "a");
+      ++casts;
+    }
+  }
+  EXPECT_EQ(casts, 1);
+}
+
 }  // namespace
 }  // namespace SURELOG

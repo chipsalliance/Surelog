@@ -3702,9 +3702,14 @@ UHDM::any *CompileHelper::compileExpression(
                 }
               }
             }
+            // `const'(x)` (LRM 6.24.1) keeps the type of its operand: no
+            // casting type to compile.
+            const bool constCast =
+                fC->Type(Simple_type) == VObjectType::paConst_type;
             UHDM::typespec *tps =
-                sizeCastTps
-                    ? sizeCastTps
+                sizeCastTps ? sizeCastTps
+                : constCast
+                    ? nullptr
                     : compileTypespec(component, fC, Simple_type, compileDesign,
                                       reduce, operation, instance, false);
             // `pt.MEMBER'(x)` — the casting type is a hierarchical VALUE
