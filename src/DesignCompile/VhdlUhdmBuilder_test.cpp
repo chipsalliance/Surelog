@@ -21680,4 +21680,77 @@ end;
   EXPECT_EQ(bounds["po"], "1:4");
 }
 
+// A shared variable is of a protected type from VHDL-2000 on (LRM 2008
+// 6.4.2.4): an error under an explicit --std=08, a warning under the
+// default standard (which VHDL-93 designs are read with too), nothing under
+// --std=93.  A shared variable of a protected type is never reported.
+TEST(VhdlUhdmBuilder, SharedVariableOfProtectedType) {
+  constexpr std::string_view kSrc = R"(
+package pk is
+  type pt is protected
+    procedure inc;
+  end protected;
+  shared variable ok : pt;
+  shared variable bad : integer;
+end package;
+package body pk is
+  type pt is protected body
+    variable n : integer := 0;
+    procedure inc is begin n := n + 1; end procedure;
+  end protected body;
+end package body;
+entity t is end;
+architecture a of t is
+  shared variable x : bit;
+begin
+end;
+)";
+  // VHDL-93 has no protected types: `protected` is an identifier there.
+  constexpr std::string_view kSrc93 = R"(
+package pk is
+  shared variable bad : integer;
+end package;
+entity t is end;
+architecture a of t is
+  shared variable x : bit;
+begin
+end;
+)";
+  auto run = [&](std::vector<std::string> args, std::string_view src) {
+    VhdlDesign::Options o;
+    o.args = std::move(args);
+    return std::make_unique<VhdlDesign>(
+        std::vector<std::pair<std::string, std::string_view>>{{"t.vhd", src}},
+        std::string_view{}, o);
+  };
+  const std::vector<std::string> both{"bad", "x"};
+  {
+    auto d = run({"--std=08"}, kSrc);
+    ASSERT_NE(d->get(), nullptr);
+    EXPECT_EQ(d->reports(ErrorDefinition::COMP_VHDL_SHARED_NOT_PROTECTED),
+              both);
+    EXPECT_TRUE(
+        d->reports(ErrorDefinition::COMP_VHDL_SHARED_NOT_PROTECTED_DEFAULT_STD)
+            .empty());
+  }
+  {
+    auto d = run({}, kSrc);
+    ASSERT_NE(d->get(), nullptr);
+    EXPECT_TRUE(
+        d->reports(ErrorDefinition::COMP_VHDL_SHARED_NOT_PROTECTED).empty());
+    EXPECT_EQ(
+        d->reports(ErrorDefinition::COMP_VHDL_SHARED_NOT_PROTECTED_DEFAULT_STD),
+        both);
+  }
+  {
+    auto d = run({"--std=93"}, kSrc93);
+    ASSERT_NE(d->get(), nullptr);
+    EXPECT_TRUE(
+        d->reports(ErrorDefinition::COMP_VHDL_SHARED_NOT_PROTECTED).empty());
+    EXPECT_TRUE(
+        d->reports(ErrorDefinition::COMP_VHDL_SHARED_NOT_PROTECTED_DEFAULT_STD)
+            .empty());
+  }
+}
+
 }  // namespace SURELOG

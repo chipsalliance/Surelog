@@ -17257,6 +17257,34 @@ class VhdlUhdmBuilder::Impl {
     }
   }
 
+  // A shared variable is of a protected type from VHDL-2000 on (LRM 2008
+  // 6.4.2.4); VHDL-93 allows any type.  Reported when its type mark names
+  // a type that is not protected: an error under an explicit --std=00, 02,
+  // 08 or 19 (nvc: "shared variable X must have protected type"), a
+  // warning under the default standard, which the designs written for
+  // VHDL-93 are read with too (nvc --relaxed and GHDL -frelaxed warn).
+  void checkSharedType(VP::Variable_declarationContext* vd, VScope& sc) {
+    if (vd->KW_SHARED() == nullptr || m_files == nullptr || m_files->empty() ||
+        m_files->front()->getStandard() < 2000)
+      return;
+    VP::Subtype_indicationContext* si = vd->subtype_indication();
+    if (si == nullptr || si->type_mark() == nullptr) return;
+    std::vector<VP::NameContext*> chain;
+    nameChain(si->type_mark()->name(), chain);
+    size_t i = 0;
+    const Sym* ty = nullptr;
+    typespec* ts = nullptr;
+    if (!typeOfName(chain, sc, i, ty, ts) || i != chain.size() || !ts ||
+        protectedOf(ts))
+      return;
+    const ErrorDefinition::ErrorType code =
+        m_files->front()->isStandardExplicit()
+            ? ErrorDefinition::COMP_VHDL_SHARED_NOT_PROTECTED
+            : ErrorDefinition::COMP_VHDL_SHARED_NOT_PROTECTED_DEFAULT_STD;
+    for (VP::IdentifierContext* id : vd->identifier_list()->identifier())
+      report(id, code, idOf(id), idOf(id));
+  }
+
   void buildPackageItem(VP::Process_or_package_declarative_itemContext* it,
                         VScope& sc, scope* target) {
     if (auto td = it->type_declaration()) {
@@ -17274,6 +17302,7 @@ class VhdlUhdmBuilder::Impl {
                        cd->conditional_expression(), true, false, cd, sc,
                        target);
     } else if (auto vd = it->variable_declaration()) {
+      checkSharedType(vd, sc);
       buildObjectDecls(vd->identifier_list(), vd->subtype_indication(),
                        vd->conditional_expression(), false, true, vd, sc,
                        target);
