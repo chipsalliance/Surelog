@@ -6502,6 +6502,44 @@ end architecture;
   EXPECT_EQ(st->Members()->at(3)->VpiName(), "notfirstflag");
 }
 
+TEST(VhdlUhdmBuilder, SliceOfCallWithoutActuals) {
+  // crc(3 downto 0), crc a function whose formal has no default: no call of
+  // crc without actuals, so nothing to slice (GHDL gna/bug021 expects the
+  // analysis to fail).  f(3 downto 0), every formal of f with a default, is
+  // a slice of the call f.
+  VhdlDesign bad(std::vector<std::string_view>{R"(
+entity top is
+  port (i : in bit_vector(31 downto 0); o : out bit_vector(31 downto 0));
+end entity;
+architecture rtl of top is
+  function crc (crc_value : bit_vector(31 downto 0)) return bit_vector is
+    variable crc_out : bit_vector(31 downto 0);
+  begin
+    crc_out := (crc(3 downto 0) & crc_out(31 downto 4));
+    return crc_out;
+  end crc;
+begin
+  o <= crc(i);
+end architecture;
+)"});
+  EXPECT_GT(bad.errors(), 0u);
+  VhdlDesign good(std::vector<std::string_view>{R"(
+entity top is
+  port (o : out bit_vector(3 downto 0));
+end entity;
+architecture rtl of top is
+  function f (x : bit_vector(7 downto 0) := x"5a") return bit_vector is
+  begin
+    return x;
+  end f;
+begin
+  o <= f(3 downto 0);
+end architecture;
+)"});
+  ASSERT_NE(good.get(), nullptr);
+  EXPECT_EQ(good.errors(), 0u);
+}
+
 TEST(VhdlUhdmBuilder, FormalPackageOfDefinition) {
   // generic (package p is new gp generic map (<>)): in a unit that is not
   // instantiated, p is gp with its generics still formal, and p.t a type.
