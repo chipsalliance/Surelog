@@ -2363,6 +2363,59 @@ end architecture;
   }
 }
 
+// A choice of a record aggregate is the simple name of a field, resolved
+// against the record type, not by visibility: `(in_hz => in_hz)` names the
+// field in_hz where a generic in_hz is visible too, in a constant's value
+// as in a signal assignment (#4838; nvc: o1 = 25, o2 = 7, o3 = 32).
+TEST(VhdlUhdmBuilder, RecordAggregateChoiceNamesField) {
+  VhdlDesign d({R"(
+entity r is
+  generic (in_hz : natural := 25; out_hz : natural := 7);
+  port (o1, o2 : out natural; o3 : out natural);
+end;
+architecture a of r is
+  type T is record in_hz : natural; out_hz : natural; end record;
+  constant request : T := (out_hz => out_hz, in_hz => in_hz);
+  function f(q : T) return natural is begin return q.in_hz + q.out_hz; end;
+  constant s : natural := f(request);
+  signal sig : T;
+begin
+  sig <= (out_hz => 3, in_hz => in_hz);
+  o1 <= request.in_hz; o2 <= request.out_hz; o3 <= s;
+end;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* t = d.get()->TopModules()->at(0);
+  const auto names = [](const any* x) {
+    std::vector<std::string> out;
+    const operation* op = any_cast<const operation*>(x);
+    if (op == nullptr || op->Operands() == nullptr) return out;
+    for (const any* o : *op->Operands())
+      if (const tagged_pattern* tp = any_cast<const tagged_pattern*>(o))
+        out.emplace_back(tp->VpiName());
+    return out;
+  };
+  const std::vector<std::string> fields{"out_hz", "in_hz"};
+  bool sawConstant = false;
+  ASSERT_NE(t->Param_assigns(), nullptr);
+  for (const param_assign* pa : *t->Param_assigns())
+    if (pa->Lhs() && pa->Lhs()->VpiName() == "request" &&
+        any_cast<const operation*>(pa->Rhs())) {
+      sawConstant = true;
+      EXPECT_EQ(names(pa->Rhs()), fields);
+    }
+  EXPECT_TRUE(sawConstant);
+  bool sawSignal = false;
+  ASSERT_NE(t->Cont_assigns(), nullptr);
+  for (const cont_assign* ca : *t->Cont_assigns())
+    if (ca->Lhs() && ca->Lhs()->VpiName() == "sig") {
+      sawSignal = true;
+      EXPECT_EQ(names(ca->Rhs()), fields);
+    }
+  EXPECT_TRUE(sawSignal);
+}
+
 TEST(VhdlUhdmBuilder, StandardTypes) {
   // severity_level and the VHDL-2008 vectors of package STANDARD.
   VhdlDesign d({R"(

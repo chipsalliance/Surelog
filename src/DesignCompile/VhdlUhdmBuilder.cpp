@@ -11253,6 +11253,8 @@ class VhdlUhdmBuilder::Impl {
     const antlr4::Token* stop = nullptr;
     std::string family;
     const any* like = nullptr;
+    // The type itself, when known (a constant's initial value).
+    const typespec* ts = nullptr;
   };
   WantedResult m_wanted;
 
@@ -11281,7 +11283,7 @@ class VhdlUhdmBuilder::Impl {
     const bool same = saved.start == x->getStart() &&
                       saved.stop == x->getStop() && saved.family == family;
     m_wanted = {x->getStart(), x->getStop(), family,
-                same ? saved.like : nullptr};
+                same ? saved.like : nullptr, same ? saved.ts : nullptr};
     expr* r = build();
     m_wanted = saved;
     return r;
@@ -11298,6 +11300,13 @@ class VhdlUhdmBuilder::Impl {
   const any* wantedLikeOf(const Ctx* c) const {
     if (c && m_wanted.start == c->getStart() && m_wanted.stop == c->getStop())
       return m_wanted.like;
+    return nullptr;
+  }
+
+  // The type required of the expression written `c`, when known.
+  const typespec* wantedTypeOf(const Ctx* c) const {
+    if (c && m_wanted.start == c->getStart() && m_wanted.stop == c->getStop())
+      return m_wanted.ts;
     return nullptr;
   }
 
@@ -11890,8 +11899,29 @@ class VhdlUhdmBuilder::Impl {
     return tp;
   }
 
-  tagged_pattern* taggedPattern(VP::ChoiceContext* ch, expr* value,
-                                VScope& sc) {
+  // Whether `text` is an identifier, as a choice that names a field is.
+  static bool simpleIdentifier(const std::string& text) {
+    return !text.empty() && std::isalpha(static_cast<unsigned char>(text[0])) &&
+           std::all_of(text.begin(), text.end(), [](char c) {
+             return std::isalnum(static_cast<unsigned char>(c)) || c == '_';
+           });
+  }
+
+  // Whether `name` is a field of the record type `rec`.
+  static bool recordField(const struct_typespec* rec, const std::string& name) {
+    if (rec == nullptr || rec->Members() == nullptr) return false;
+    return std::any_of(rec->Members()->begin(), rec->Members()->end(),
+                       [&](const typespec_member* m) {
+                         return lower(std::string(m->VpiName())) == name;
+                       });
+  }
+
+  // `rec`: the record type of the aggregate, when known, whose choices are
+  // the simple names of its fields (LRM 9.3.3.2): resolved against the
+  // record type, not by visibility -- `(in_hz => in_hz)` names the field
+  // in_hz, not a generic in_hz (#4838).
+  tagged_pattern* taggedPattern(VP::ChoiceContext* ch, expr* value, VScope& sc,
+                                const struct_typespec* rec = nullptr) {
     tagged_pattern* tp = loc(s.MakeTagged_pattern(), ch);
     value->VpiParent(tp);
     tp->Pattern(value);
@@ -11908,7 +11938,8 @@ class VhdlUhdmBuilder::Impl {
     // CHARACTER ACK (a character-indexed aggregate does not come here).
     int64_t pos = 0;
     const bool field =
-        sc.find(lower(text)) == nullptr && characterNamePos(lower(text), pos);
+        (simpleIdentifier(text) && recordField(rec, lower(text))) ||
+        (sc.find(lower(text)) == nullptr && characterNamePos(lower(text), pos));
     if (VP::NameContext* n = field ? nullptr : choiceName(ch, sc)) {
       if (evalName(n, sc, idx)) {
         // An enumeration literal or a constant index.
@@ -11919,7 +11950,7 @@ class VhdlUhdmBuilder::Impl {
         return tp;
       }
     }
-    if (ch->simple_expression() &&
+    if (!field && ch->simple_expression() &&
         evalSimple(ch->simple_expression(), sc, idx)) {
       integer_typespec* it = loc(s.MakeInteger_typespec(), ch);
       it->VpiParent(tp);
@@ -11989,6 +12020,14 @@ class VhdlUhdmBuilder::Impl {
     if (expr* rep = replication(els, sc)) return rep;
     // The object of the aggregate's type the context assigns, if known.
     const any* like = wantedLikeOf(a);
+    const typespec* aggTs = likeType(like);
+    if (aggTs == nullptr) aggTs = wantedTypeOf(a);
+    if (aggTs == nullptr)
+      // The type family the context requires: of a record, its name.
+      if (const Sym* fy = sc.find(wantedResultOf(a));
+          fy && fy->kind == Sym::Type)
+        aggTs = fy->ts;
+    const struct_typespec* rec = any_cast<const struct_typespec*>(aggTs);
     operation* op = makeOp(vpiAssignmentPatternOp, a);
     // A positional aggregate is in the order of its type already: of the
     // elements of an array as of those of a record.  Said so, the
@@ -12029,8 +12068,8 @@ class VhdlUhdmBuilder::Impl {
             if ((bareIdChoice(ch) &&
                  !scalarTypeMark(ch->discrete_range(), sc)) ||
                 rangeAttribute(ch->discrete_range(), sc, prefix, attr, at, dim))
-              addOperand(
-                  op, taggedPattern(ch, buildExpr(el->expression(), sc), sc));
+              addOperand(op, taggedPattern(ch, buildExpr(el->expression(), sc),
+                                           sc, rec));
             else
               unsupported(ch, ErrorDefinition::UHDM_UNSUPPORTED_EXPR);
             continue;
@@ -12064,7 +12103,8 @@ class VhdlUhdmBuilder::Impl {
                                ch, i, i == lo ? value : copyOf(value, el, sc)));
           continue;
         }
-        addOperand(op, taggedPattern(ch, buildExpr(el->expression(), sc), sc));
+        addOperand(op,
+                   taggedPattern(ch, buildExpr(el->expression(), sc), sc, rec));
       }
     }
     if (positional) op->VpiFlattened(true);
@@ -15378,7 +15418,8 @@ class VhdlUhdmBuilder::Impl {
       // Its value is of its type: `constant s : small := g` is small's g
       // where another type declares a g too (#4774).
       const WantedResult saved = m_wanted;
-      if (ie) m_wanted = {ie->getStart(), ie->getStop(), tsFamily(ts)};
+      if (ie)
+        m_wanted = {ie->getStart(), ie->getStop(), tsFamily(ts), nullptr, ts};
       int64_t v;
       auto folded = ie ? m_elabFolded.find(ie) : m_elabFolded.end();
       auto pkgFolded = ie ? m_pkgFolded.find(ie) : m_pkgFolded.end();
