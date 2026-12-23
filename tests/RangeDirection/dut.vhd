@@ -17,11 +17,11 @@ architecture rtl of range_dir is
   subtype word_t is std_logic_vector(7 downto 0);
   signal null_down : std_logic_vector(0 downto 7);  -- null, descending
   signal null_up   : std_logic_vector(7 to 0);      -- null, ascending
-  signal w         : word_t;                        -- the subtype's range
+  signal wd        : word_t;                        -- the subtype's range
   signal r         : std_logic_vector(d_up'range);  -- a copied range
 begin
-  w      <= d_down;
+  wd     <= d_down;
   r      <= d_up;
-  q_down <= w;
+  q_down <= wd;
   q_up   <= r;
 end architecture;

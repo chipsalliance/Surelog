@@ -128,6 +128,7 @@ class VhdlParseFile final {
   // The VHDL standard, as a year (--std=): under 1987, 1993, 2002 or 2008,
   // the words a later standard reserves are lexed as basic identifiers.
   void setStandard(int year) { m_standard = year; }
+  int getStandard() const { return m_standard; }
   // Retypes, in `tokens` (filled), each reserved word of a standard later
   // than `year` as a BASIC_IDENTIFIER.  Returns how many were retyped.
   static size_t laterReservedWordsToIdentifiers(
@@ -162,6 +163,14 @@ class VhdlParseFile final {
   // package); false when the file declares no such entity.
   bool entityGenerics(std::string_view name,
                       std::vector<std::string>& generics) const;
+
+  // Reports, as COMP_VHDL_DUPLICATE_DECLARATION, every declaration of
+  // `files` that repeats a name its declarative region declares already
+  // (LRM 2008 12.3).  The files are taken in analysis order: an architecture
+  // extends the region of the last entity of its name met before it, a
+  // package body that of its package.
+  static void checkDeclarations(const std::vector<VhdlParseFile*>& files,
+                                ErrorContainer* errors, SymbolTable* symbols);
 
   // The parse tree, owned by the parser; nullptr before parse(), and after
   // an `error directive failed the analysis.

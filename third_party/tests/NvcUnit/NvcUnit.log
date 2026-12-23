@@ -364,9 +364,13 @@ Processing: -cd cover -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm toggl
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd diag -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm diag1.vhd -l diag1.vhd.log
+[ERR:CP0387] ${SURELOG_DIR}/third_party/tests/NvcUnit/diag/diag1.vhd:9:12: "x" is already declared in this declarative region,
+             ${SURELOG_DIR}/third_party/tests/NvcUnit/diag/diag1.vhd:7:12: previous declaration.
+[ERR:CP0387] ${SURELOG_DIR}/third_party/tests/NvcUnit/diag/diag1.vhd:18:12: "y" is already declared in this declarative region,
+             ${SURELOG_DIR}/third_party/tests/NvcUnit/diag/diag1.vhd:13:12: previous declaration.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd driver -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue930.vhd -l issue930.vhd.log
@@ -3105,9 +3109,11 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1610.vhd -l issue1610.vhd.log
+[ERR:CP0387] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1610.vhd:37:5: "u" is already declared in this declarative region,
+             ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1610.vhd:22:12: previous declaration.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1612.vhd -l issue1612.vhd.log
@@ -3516,10 +3522,12 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm loc.v
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm names.vhd -l names.vhd.log
+[ERR:CP0387] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names.vhd:84:18: "proc8" is already declared in this declarative region,
+             ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names.vhd:80:19: previous declaration.
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/names.vhd:386:15: Unsupported data type "std.standard.true".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm names10.vhd -l names10.vhd.log
@@ -4139,12 +4147,14 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm config2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm const.vhd -l const.vhd.log
+[ERR:CP0387] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/const.vhd:58:14: "c" is already declared in this declarative region,
+             ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/const.vhd:48:14: previous declaration.
 [ERR:EL0569] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/const.vhd:28:17: Deferred constant "c" outside a package declaration.
 [ERR:EL0570] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/const.vhd:49:13: Deferred constant "d" is not given a value in the package body.
 [ERR:EL0568] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/const.vhd:24:8: Target of a variable assignment is not a variable: "x" is a constant.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 4
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm const2.vhd -l const2.vhd.log
@@ -4761,9 +4771,11 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue35
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue359.vhd -l issue359.vhd.log
+[ERR:CP0387] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/issue359.vhd:8:15: "foo" is already declared in this declarative region,
+             ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/issue359.vhd:6:12: previous declaration.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue359a.vhd -l issue359a.vhd.log
@@ -5159,9 +5171,13 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm generic
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/func.vhd:177:41: Syntax error: unexpected ':'.
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/func.vhd:181:11: Syntax error: unexpected ':='.
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/func.vhd:182:11: Syntax error: unexpected ':='.
+[ERR:CP0387] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/scope.vhd:63:12: "g" is already declared in this declarative region,
+             ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/scope.vhd:54:15: previous declaration.
+[ERR:CP0387] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/scope.vhd:71:12: "p" is already declared in this declarative region,
+             ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/scope.vhd:55:12: previous declaration.
 [  FATAL] : 0
 [ SYNTAX] : 14
-[  ERROR] : 0
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm procedure.vhd -l procedure.vhd.log
@@ -5172,9 +5188,11 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm procedu
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm protected.vhd -l protected.vhd.log
+[ERR:CP0387] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/protected.vhd:47:10: "SharedCounter" is already declared in this declarative region,
+             ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/protected.vhd:6:10: previous declaration.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm protected2.vhd -l protected2.vhd.log
@@ -5223,10 +5241,14 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm resolut
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm scope.vhd -l scope.vhd.log
+[ERR:CP0387] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/scope.vhd:63:12: "g" is already declared in this declarative region,
+             ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/scope.vhd:54:15: previous declaration.
+[ERR:CP0387] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/scope.vhd:71:12: "p" is already declared in this declarative region,
+             ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/scope.vhd:55:12: previous declaration.
 [ERR:UH0705] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/scope.vhd:114:16: Unsupported data type "my_int1".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 3
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm seq.vhd -l seq.vhd.log
@@ -5838,6 +5860,6 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm table.
 Processed 910 tests.
 [  FATAL] : 0
 [ SYNTAX] : 130
-[  ERROR] : 148
+[  ERROR] : 159
 [WARNING] : 97
 [   NOTE] : 0

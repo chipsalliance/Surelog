@@ -617,6 +617,7 @@ set(surelog_SRC
   ${PROJECT_SOURCE_DIR}/src/SourceCompile/ParseFile.cpp
   ${PROJECT_SOURCE_DIR}/src/SourceCompile/RdParser/RdParserBase.cpp
   ${PROJECT_SOURCE_DIR}/src/SourceCompile/RdParser/RdTreeCompare.cpp
+  ${PROJECT_SOURCE_DIR}/src/SourceCompile/VhdlDeclarationCheck.cpp
   ${PROJECT_SOURCE_DIR}/src/SourceCompile/VhdlParseFile.cpp
   ${PROJECT_SOURCE_DIR}/src/SourceCompile/ParserHarness.cpp
   ${PROJECT_SOURCE_DIR}/src/SourceCompile/PreprocessFile.cpp

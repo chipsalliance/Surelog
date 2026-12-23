@@ -114,7 +114,9 @@ class VhdlUhdmBuilder final {
       const std::vector<std::string>& requestedTops,
       const SvMirror* mirror = nullptr, std::string* mirrorSource = nullptr,
       const std::filesystem::path& precompiledDir = {},
-      bool garbageCollected = false, std::vector<std::string>* tops = nullptr);
+      bool garbageCollected = false, std::vector<std::string>* tops = nullptr,
+      const std::vector<std::pair<std::string, std::string>>* topGenerics =
+          nullptr);
 
   // The SystemVerilog source of kSvBindModule; `instances` receives, for
   // each request key, the names of the instances standing for it.
@@ -152,6 +154,17 @@ class VhdlUhdmBuilder final {
   // a VHDL TIME generic.  It is scaled to TIME with that unit (1 ns for a
   // module that declares none).
   void setSvTimeUnits(std::map<std::string, double> unitsFs);
+
+  // -P<name>=<value>: the generic `name` of each top entity takes `value`,
+  // a literal of the generic's type (an integer, a real, a boolean, a
+  // character, a string, an enumeration literal, a bit string, a time), in
+  // place of its default.  A string or a character needs no quotes: `abc` is
+  // "abc" for a STRING generic, `1` is '1' for a STD_LOGIC one.  A top entity
+  // whose generics without a default all get a value is an implicit top.  A
+  // value that is no literal of the generic's type, and a name that is a
+  // generic of no top (nor a parameter of a SystemVerilog top), is an error.
+  void setTopGenerics(
+      const std::vector<std::pair<std::string, std::string>>& values);
 
   // A SystemVerilog defparam that names an object at or below a VHDL
   // instance (Design::collectExternalDefParams): the parameter of a

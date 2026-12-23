@@ -46,6 +46,7 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <regex>
 #include <set>
 #include <string>
 #include <string_view>
@@ -1359,6 +1360,200 @@ class VhdlUhdmBuilder::Impl {
       ga.hasValue = true;
     }
     return true;
+  }
+
+  // -P<name>=<value>: the values of generics of the top units, by lowercase
+  // name, as written (setTopGenerics).
+  std::map<std::string, std::string> m_topGenerics;
+  std::map<std::string, std::string> m_topGenericNames;  // as written
+  std::set<std::string> m_topGenericsUsed;
+  // For the next top unit buildModule elaborates, then for its generic list.
+  const std::map<std::string, std::string>* m_pendingTopGenerics = nullptr;
+  const std::map<std::string, std::string>* m_genericOverrides = nullptr;
+
+  // The VHDL literal of type `ts` a command line value spells: `value` as
+  // written when it is one (`16#FF#`, `'1'`, `"abc"`, `x"0F"`, `red`), else
+  // the literal it stands for when the type tells (a string `abc` is
+  // "abc", a character or a std_ulogic `1` is '1', a bit vector `0101` is
+  // "0101").  False when it is no literal of the type.
+  bool commandLineLiteral(std::string value, const typespec* ts,
+                          std::string& out) const {
+    while (!value.empty() && std::isspace((unsigned char)value.back()))
+      value.pop_back();
+    while (!value.empty() && std::isspace((unsigned char)value.front()))
+      value.erase(value.begin());
+    if (value.empty() || ts == nullptr) return false;
+    const std::string fam = tsFamily(ts);
+    auto quotedChar = [&](const std::string& v) {
+      return v.size() == 3 && v.front() == '\'' && v.back() == '\'';
+    };
+    auto quotedString = [&](const std::string& v) {
+      return v.size() >= 2 && v.front() == '"' && v.back() == '"';
+    };
+    auto asString = [&](const std::string& v) {
+      if (quotedString(v)) return v;
+      std::string q = "\"";
+      for (char c : v) {
+        q += c;
+        if (c == '"') q += '"';
+      }
+      return q + "\"";
+    };
+    static const std::regex kInt(R"(^[+-]?(\d[\d_]*|\d+#[0-9a-fA-F_]+#)$)");
+    static const std::regex kReal(
+        R"(^[+-]?\d[\d_]*(\.\d[\d_]*)?([eE][+-]?\d+)?$)");
+    static const std::regex kPhysical(
+        R"(^([+-]?\d[\d_]*(\.\d[\d_]*)?)\s*([A-Za-z]\w*)$)");
+    static const std::regex kBitString(
+        R"(^\d*[uUsS]?[bBoOxXdD]"[0-9a-zA-Z_-]*"$)");
+    // The element characters of a scalar or vector of bit or std_ulogic.
+    auto bitChars = [&](const std::string& f) -> const char* {
+      if (f == "bit" || f == "bit_vector" || f == "boolean_vector") return "01";
+      if (f == "std_ulogic" || f == "std_ulogic_vector" || f == "unsigned" ||
+          f == "signed")
+        return "UX01ZWLH-";
+      return nullptr;
+    };
+    const UHDM_OBJECT_TYPE kind = ts->UhdmType();
+    if (fam == "boolean") {
+      const std::string l = lower(value);
+      if (l != "true" && l != "false") return false;
+      out = l;
+      return true;
+    }
+    if (fam == "character") {
+      if (quotedChar(value)) {
+        out = value;
+      } else if (value.size() == 1) {
+        out = "'" + value + "'";
+      } else {
+        return false;
+      }
+      return true;
+    }
+    if (fam == "string" || kind == uhdmstring_typespec) {
+      out = asString(value);
+      return true;
+    }
+    if (fam == "bit" || fam == "std_ulogic") {
+      const char* chars = bitChars(fam);
+      std::string c = quotedChar(value) ? value.substr(1, 1) : value;
+      if (c.size() != 1 ||
+          std::string_view(chars).find(c[0]) == std::string_view::npos)
+        return false;
+      out = "'" + c + "'";
+      return true;
+    }
+    if (const char* chars = bitChars(fam)) {
+      if (std::regex_match(value, kBitString)) {
+        out = value;
+        return true;
+      }
+      const std::string bits =
+          quotedString(value) ? value.substr(1, value.size() - 2) : value;
+      if (bits.find_first_not_of(chars) != std::string::npos) return false;
+      out = "\"" + bits + "\"";
+      return true;
+    }
+    if (fam == "integer" || kind == uhdmint_typespec ||
+        kind == uhdminteger_typespec) {
+      if (!std::regex_match(value, kInt)) return false;
+      out = value;
+      return true;
+    }
+    if (fam == "real" || kind == uhdmreal_typespec) {
+      if (!std::regex_match(value, kReal)) return false;
+      out = value;
+      return true;
+    }
+    if (const enum_typespec* et = any_cast<const enum_typespec*>(ts)) {
+      if (et->Enum_consts() == nullptr) return false;
+      const std::string want =
+          value.size() == 1 && !std::isalpha((unsigned char)value[0])
+              ? "'" + value + "'"
+              : value;
+      for (const enum_const* ec : *et->Enum_consts()) {
+        const std::string_view n = ec->VpiName();
+        if (n == want ||
+            (!n.empty() && n.front() != '\'' && lower(n) == lower(want))) {
+          out = std::string(n);
+          return true;
+        }
+      }
+      return false;
+    }
+    if (fam == "time" || fam == "delay_length") {
+      std::smatch mt;
+      if (!std::regex_match(value, mt, kPhysical)) return false;
+      out = mt[1].str() + " " + mt[3].str();
+      return true;
+    }
+    return false;
+  }
+
+  // A generic of a top unit the command line gives a value: that value, as
+  // an expression of the generic's type, written where the generic is.
+  // Null, and reported, when the value is no literal of the type.
+  VP::Conditional_expressionContext* commandLineGeneric(
+      const std::map<std::string, std::string>* overrides,
+      const std::string& gname, const typespec* ts, VP::IdentifierContext* id) {
+    if (overrides == nullptr) return nullptr;
+    auto it = overrides->find(gname);
+    if (it == overrides->end()) return nullptr;
+    m_topGenericsUsed.insert(gname);
+    std::string text;
+    VP::Conditional_expressionContext* x = nullptr;
+    if (commandLineLiteral(it->second, ts, text)) {
+      const uint32_t line = id->getStart() ? id->getStart()->getLine() : 1;
+      const uint32_t column =
+          id->getStart() ? id->getStart()->getCharPositionInLine() + 1 : 1;
+      std::string padded(line > 1 ? line - 1 : 0, '\n');
+      padded.append(column > 1 ? column - 1 : 0, ' ');
+      padded += text;
+      auto sn = std::make_unique<Snippet>();
+      sn->input = std::make_unique<antlr4::ANTLRInputStream>(padded);
+      sn->lexer = std::make_unique<VhdlLexer>(sn->input.get());
+      sn->lexer->removeErrorListeners();
+      sn->tokens = std::make_unique<antlr4::CommonTokenStream>(sn->lexer.get());
+      sn->parser = std::make_unique<VhdlParser>(sn->tokens.get());
+      sn->parser->removeErrorListeners();
+      x = sn->parser->conditional_expression();
+      if (x == nullptr || sn->parser->getNumberOfSyntaxErrors() != 0 ||
+          sn->tokens->LA(1) != antlr4::Token::EOF)
+        x = nullptr;
+      else
+        m_snippets.push_back(std::move(sn));
+    }
+    if (x == nullptr && !m_probe) {
+      Location l(m_symbols->registerSymbol(
+          StrCat(gname, "=", it->second, ", for a generic of type ",
+                 ts ? std::string(ts->VpiName()) : std::string("unknown"))));
+      Error err(ErrorDefinition::ELAB_COMMAND_LINE_GENERIC_TYPE, l);
+      m_errors->addError(err);
+    }
+    return x;
+  }
+
+  // A -P name no top unit has a generic of, nor a SystemVerilog top a
+  // parameter of.
+  void reportUnusedTopGenerics(const design* d) {
+    if (m_probe) return;
+    for (const auto& [name, value] : m_topGenerics) {
+      if (m_topGenericsUsed.count(name)) continue;
+      bool sv = false;
+      if (d->TopModules())
+        for (const module_inst* top : *d->TopModules()) {
+          if (top->VpiLanguage() == vpiVhdlLanguage ||
+              top->Parameters() == nullptr)
+            continue;
+          for (const any* p : *top->Parameters())
+            if (lower(p->VpiName()) == name) sv = true;
+        }
+      if (sv) continue;
+      Location l(m_symbols->registerSymbol(m_topGenericNames[name]));
+      Error err(ErrorDefinition::ELAB_UNKNOWN_PARAMETER_COMMAND, l);
+      m_errors->addError(err);
+    }
   }
 
   // A target instance of a bind no instance of its entity took.
@@ -6380,7 +6575,7 @@ class VhdlUhdmBuilder::Impl {
   static size_t evalStackBudget() {
     size_t budget = size_t{4} << 20;
 #if !defined(_WIN32)
-    struct rlimit rl{};
+    struct rlimit rl {};
     if (getrlimit(RLIMIT_STACK, &rl) == 0 && rl.rlim_cur != RLIM_INFINITY)
       budget = std::min(budget, static_cast<size_t>(rl.rlim_cur) / 2);
 #endif
@@ -15662,9 +15857,19 @@ class VhdlUhdmBuilder::Impl {
 
   // True when a generic of the clause is a constant without a default, or a
   // type: nothing but a generic map gives it a value.
-  static bool hasUnboundGeneric(VP::Generic_clauseContext* g) {
+  // `given`: the generics the command line gives a value (-P), which are
+  // bound.
+  static bool hasUnboundGeneric(
+      VP::Generic_clauseContext* g,
+      const std::map<std::string, std::string>* given = nullptr) {
     VP::Interface_listContext* il = genericList(g);
     if (il == nullptr) return false;
+    auto unbound = [&](VP::Identifier_listContext* ids) {
+      if (given == nullptr || ids == nullptr) return true;
+      for (VP::IdentifierContext* id : ids->identifier())
+        if (given->count(idOf(id)) == 0) return true;
+      return false;
+    };
     for (VP::Interface_elementContext* ie : il->interface_element()) {
       VP::Interface_declarationContext* d = ie->interface_declaration();
       if (d->interface_type_declaration()) return true;
@@ -15672,10 +15877,13 @@ class VhdlUhdmBuilder::Impl {
           d->interface_object_declaration();
       if (o == nullptr) continue;
       if (auto cd = o->interface_constant_declaration()) {
-        if (cd->conditional_expression() == nullptr) return true;
+        if (cd->conditional_expression() == nullptr &&
+            unbound(cd->identifier_list()))
+          return true;
       } else if (auto sd = o->interface_signal_declaration()) {
         if (sd->mode_view_indication() == nullptr &&
-            sd->conditional_expression() == nullptr)
+            sd->conditional_expression() == nullptr &&
+            unbound(sd->identifier_list()))
           return true;
       }
     }
@@ -26348,6 +26556,11 @@ class VhdlUhdmBuilder::Impl {
   void buildGenericList(VP::Interface_listContext* il,
                         const std::map<std::string, GenericActual>* actuals,
                         VScope& sc, scope* m) {
+    // The command line values of a top unit's generics (-P), which replace
+    // their defaults.
+    const std::map<std::string, std::string>* const overrides =
+        m_genericOverrides;
+    m_genericOverrides = nullptr;
     if (il == nullptr) return;
     for (VP::Interface_elementContext* ie : il->interface_element()) {
       VP::Interface_object_declarationContext* o =
@@ -26441,7 +26654,12 @@ class VhdlUhdmBuilder::Impl {
           auto it = actuals->find(gname);
           if (it != actuals->end()) actual = &it->second;
         }
-        makeParameter(gname, ts, init, actual, false, id, sc, m);
+        VP::Conditional_expressionContext* value = init;
+        if (actual == nullptr)
+          if (VP::Conditional_expressionContext* cl =
+                  commandLineGeneric(overrides, gname, ts, id))
+            value = cl;
+        makeParameter(gname, ts, value, actual, false, id, sc, m);
       }
     }
   }
@@ -26474,6 +26692,9 @@ class VhdlUhdmBuilder::Impl {
     }
     const VConfig* const config = m_instConfig;
     m_instConfig = nullptr;
+    const std::map<std::string, std::string>* const topGenerics =
+        m_pendingTopGenerics;
+    m_pendingTopGenerics = nullptr;
     const std::string savedFile = m_file;
     const PathId savedFileId = m_fileId;
     VectorOftask_func* savedTf = m_unitTaskFuncs;
@@ -26518,7 +26739,9 @@ class VhdlUhdmBuilder::Impl {
     applyContext(e.context, sc);
     if (a) applyContext(a->context, sc);
 
+    m_genericOverrides = topGenerics;
     buildGenerics(e.ctx->generic_clause(), actuals, sc, m);
+    m_genericOverrides = nullptr;
 
     if (VP::Port_clauseContext* p = e.ctx->port_clause()) {
       VectorOfport* ports = s.MakePortVec();
@@ -28098,7 +28321,7 @@ class VhdlUhdmBuilder::Impl {
         const EntityInfo& e = m_entities[key];
         if (!instantiated.count(e.name) && !boundFromSv.count(e.name) &&
             !e.libraryCell && !e.archs.empty() &&
-            !hasUnboundGeneric(e.ctx->generic_clause()) &&
+            !hasUnboundGeneric(e.ctx->generic_clause(), &m_topGenerics) &&
             m_unconstrainedPorts.count(e.name) == 0)
           tops.push_back(key);
       }
@@ -28121,8 +28344,10 @@ class VhdlUhdmBuilder::Impl {
                       "\" is unconstrained and has no default value"));
         m_quietUndecidable++;
       }
+      if (!m_topGenerics.empty()) m_pendingTopGenerics = &m_topGenerics;
       module_inst* m = buildModule(
           e, e.archs.empty() ? nullptr : &e.archs.back(), nullptr, key, key);
+      m_pendingTopGenerics = nullptr;
       if (illegalTop) m_quietUndecidable--;
       m->VpiTop(true);
       m->VpiTopModule(true);
@@ -28141,6 +28366,7 @@ class VhdlUhdmBuilder::Impl {
     }
     bindSvCallsToVhdlPackages(d);
     reportUnusedDefparams();
+    reportUnusedTopGenerics(d);
     reportUnmatchedBindInstances();
     dropUnusedPrecompiled();
     return tops.empty() ? std::string() : m_entities[tops.front()].name;
@@ -28184,6 +28410,17 @@ class VhdlUhdmBuilder::Impl {
   void setSvBinds(std::vector<SvBind> binds) {
     m_svBinds = std::move(binds);
     m_svBindHits.assign(m_svBinds.size(), {});
+  }
+
+  void setTopGenerics(
+      const std::vector<std::pair<std::string, std::string>>& values) {
+    m_topGenerics.clear();
+    m_topGenericNames.clear();
+    for (const auto& [name, value] : values) {
+      const std::string key = isExtendedId(name) ? name : lower(name);
+      m_topGenerics[key] = value;
+      m_topGenericNames[key] = name;
+    }
   }
 
   void setSvDefparams(std::vector<SvDefparam> defparams) {
@@ -28233,13 +28470,15 @@ std::vector<VhdlUhdmBuilder::SvRequest> VhdlUhdmBuilder::probe(
     const std::vector<VhdlParseFile*>& files,
     const std::vector<std::string>& requestedTops, const SvMirror* mirror,
     std::string* mirrorSource, const std::filesystem::path& precompiledDir,
-    bool garbageCollected, std::vector<std::string>* tops) {
+    bool garbageCollected, std::vector<std::string>* tops,
+    const std::vector<std::pair<std::string, std::string>>* topGenerics) {
   // A model and reports of its own, both discarded.
   Serializer scratch;
   SymbolTable symbols;
   ErrorContainer errors(&symbols);
   Impl impl(scratch, &symbols, &errors);
   impl.setPrecompiledDir(precompiledDir, garbageCollected);
+  if (topGenerics) impl.setTopGenerics(*topGenerics);
   design* d = scratch.MakeDesign();
   std::vector<SvRequest> requests = impl.probe(d, files, requestedTops);
   if (mirror && mirrorSource) *mirrorSource = impl.svMirrorSource(d, *mirror);
@@ -28305,6 +28544,11 @@ void VhdlUhdmBuilder::setSvTimeUnits(std::map<std::string, double> unitsFs) {
 
 void VhdlUhdmBuilder::setSvBinds(std::vector<SvBind> binds) {
   m_impl->setSvBinds(std::move(binds));
+}
+
+void VhdlUhdmBuilder::setTopGenerics(
+    const std::vector<std::pair<std::string, std::string>>& values) {
+  m_impl->setTopGenerics(values);
 }
 
 void VhdlUhdmBuilder::setSvDefparams(std::vector<SvDefparam> defparams) {
