@@ -15866,9 +15866,11 @@ class VhdlUhdmBuilder::Impl {
     if (il == nullptr) return false;
     auto unbound = [&](VP::Identifier_listContext* ids) {
       if (given == nullptr || ids == nullptr) return true;
-      for (VP::IdentifierContext* id : ids->identifier())
-        if (given->count(idOf(id)) == 0) return true;
-      return false;
+      const std::vector<VP::IdentifierContext*> names = ids->identifier();
+      return std::any_of(names.begin(), names.end(),
+                         [&](VP::IdentifierContext* id) {
+                           return given->count(idOf(id)) == 0;
+                         });
     };
     for (VP::Interface_elementContext* ie : il->interface_element()) {
       VP::Interface_declarationContext* d = ie->interface_declaration();
