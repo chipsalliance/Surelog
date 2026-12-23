@@ -21753,4 +21753,64 @@ end;
   }
 }
 
+// sll / srl of a static bit string keep the length of their left operand
+// (VHDL-2008 9.2.4): the elaboration folded `CB sll 1` with CB :=
+// "10000011" into a 9-bit 262 (SystemVerilog `<<`), and `CB srl 1` into a
+// 64-bit value.  Values checked against nvc.
+TEST(VhdlUhdmBuilder, ElabShiftKeepsOperandLength) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"sh.vhd", R"(
+library ieee; use ieee.numeric_std.all;
+entity sh is
+  port (b1, b2, b3, b4 : out bit_vector(7 downto 0);
+        u1 : out unsigned(7 downto 0));
+end;
+architecture rtl of sh is
+  constant CB : bit_vector(7 downto 0) := "10000011";
+  constant CU : unsigned(7 downto 0) := "10000011";
+begin
+  b1 <= CB sll 1;
+  b2 <= CB srl 1;
+  b3 <= CB sll -1;
+  b4 <= bit_vector'(b"1000_0011") sll 3;
+  u1 <= CU srl 3;
+end;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  Serializer r;
+  const std::vector<vpiHandle> restored = r.Restore(d.uhdm());
+  ASSERT_FALSE(restored.empty());
+  const design* rd = UhdmDesignFromVpiHandle(restored[0]);
+  ASSERT_NE(rd, nullptr);
+  const module_inst* top = findNamed<module_inst>(rd->TopModules(), "work@sh");
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Cont_assigns(), nullptr);
+  const std::map<std::string, std::string> expected = {{"b1", "BIN:00000110"},
+                                                       {"b2", "BIN:01000001"},
+                                                       {"b3", "BIN:01000001"},
+                                                       {"b4", "BIN:00011000"},
+                                                       {"u1", "BIN:00010000"}};
+  std::map<std::string, std::string> folded;
+  for (const cont_assign* ca : *top->Cont_assigns()) {
+    if (ca->Lhs() == nullptr) continue;
+    const std::string lhs(ca->Lhs()->VpiName());
+    // Folded to the value at the operand's length, or not folded at all.
+    if (const constant* k = any_cast<const constant*>(ca->Rhs())) {
+      EXPECT_EQ(k->VpiSize(), 8) << lhs;
+      folded[lhs] = std::string(k->VpiValue());
+    }
+  }
+  for (const auto& [lhs, value] : folded) {
+    ASSERT_EQ(expected.count(lhs), 1u) << lhs;
+    EXPECT_EQ(value, expected.at(lhs)) << lhs;
+  }
+  // The constants' shifts fold.
+  EXPECT_EQ(folded.count("b1"), 1u);
+  EXPECT_EQ(folded.count("b2"), 1u);
+  EXPECT_EQ(folded.count("u1"), 1u);
+}
+
 }  // namespace SURELOG
