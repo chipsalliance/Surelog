@@ -17,6 +17,7 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <chrono>
 #include <climits>
 #include <cstdint>
@@ -1777,6 +1778,40 @@ endmodule
     }
   }
   EXPECT_EQ(casts, 1);
+}
+
+// A port with a direction and a named type cannot be an interface port
+// (IEEE 1800-2017 23.2.2): an undefined name there is an undefined type,
+// ANSI or not (#4862).  Type parameters, imported, $unit and class types
+// still resolve.
+TEST(Elaboration, UndefinedTypeOfDirectionPort) {
+  SvDesign d(R"(
+package p; typedef logic [3:0] w_t; endpackage
+typedef logic [1:0] u_t;
+class C; endclass
+module a_m (input undef_a_t a, output undef_b_t b);
+endmodule
+module n_m (a, b);
+  input undef_e_t a;
+  output undef_f_t b;
+endmodule
+module ok_m import p::*; #(parameter type T = logic) (
+  input T t, input w_t w, input p::w_t pw, input u_t u, input C c);
+endmodule
+module top;
+  a_m am();
+  n_m nm();
+  ok_m om();
+endmodule
+)");
+  ASSERT_NE(d.get(), nullptr);
+  std::vector<std::string> undefined =
+      d.reports(ErrorDefinition::COMP_UNDEFINED_TYPE);
+  std::sort(undefined.begin(), undefined.end());
+  undefined.erase(std::unique(undefined.begin(), undefined.end()),
+                  undefined.end());
+  EXPECT_THAT(undefined,
+              ElementsAre("undef_a_t", "undef_b_t", "undef_e_t", "undef_f_t"));
 }
 
 }  // namespace
