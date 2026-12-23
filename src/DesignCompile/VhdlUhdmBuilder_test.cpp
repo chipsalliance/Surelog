@@ -6471,6 +6471,37 @@ end architecture;
   EXPECT_EQ(firstBounds(netTypeOf(m, "d3")), "0:11");
 }
 
+TEST(VhdlUhdmBuilder, VitalPeriodDataType) {
+  // ieee.vital_timing: VitalPeriodDataType is a record of an X01, two
+  // times and a boolean (nvc sem/vital2.vhd).
+  VhdlDesign d(std::vector<std::string_view>{R"(
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.vital_timing.all;
+entity top is
+  port (rec : in VitalPeriodDataType;
+        l   : out std_logic);
+end entity;
+architecture rtl of top is
+  signal st : VitalPeriodDataType;
+begin
+  l <= rec.last;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  const struct_typespec* st =
+      any_cast<const struct_typespec*>(netTypeOf(m, "st"));
+  ASSERT_NE(st, nullptr);
+  ASSERT_NE(st->Members(), nullptr);
+  ASSERT_EQ(st->Members()->size(), 4u);
+  EXPECT_EQ(st->Members()->at(0)->VpiName(), "last");
+  EXPECT_EQ(st->Members()->at(3)->VpiName(), "notfirstflag");
+}
+
 TEST(VhdlUhdmBuilder, FormalPackageOfDefinition) {
   // generic (package p is new gp generic map (<>)): in a unit that is not
   // instantiated, p is gp with its generics still formal, and p.t a type.
