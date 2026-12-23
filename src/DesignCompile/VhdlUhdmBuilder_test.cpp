@@ -20996,11 +20996,22 @@ end architecture;
 }
 
 // A name is declared once in a declarative region (LRM 2008 12.3, #4833):
-// a concurrent statement label that repeats a signal, a port, a generic, a
-// component or another label of the region, an object of a process or of a
-// subprogram that repeats another one or a formal.  nvc 1.23.1 rejects each.
+// a constant of a package body that repeats one of its package, a signal or
+// a concurrent statement label of an architecture that repeats a port, a
+// generic, a signal, a component or another label of the region, an object
+// of a process or of a subprogram that repeats another one or a formal.
+// nvc 1.23.1 rejects each.
 TEST(VhdlUhdmBuilder, DuplicateDeclarationInRegion) {
   constexpr std::string_view kDup = R"(
+package q is
+  constant k : integer := 1;
+  function h return integer;
+end package;
+package body q is
+  constant k : bit := '0';
+  function h return integer is begin return 1; end function;
+end package body;
+
 entity sub is port (i : in bit; o : out bit); end entity;
 architecture rtl of sub is begin o <= i; end architecture;
 
@@ -21011,6 +21022,7 @@ end entity;
 architecture rtl of top is
   signal u : bit;
   constant w : integer := 2;
+  signal y : bit;
   component comp is port (i : in bit; o : out bit); end component;
   type t is (red, green);
   signal green : bit;
@@ -21036,8 +21048,8 @@ end architecture;
   VhdlDesign d({kDup});
   ASSERT_NE(d.get(), nullptr);
   EXPECT_EQ(d.reports(ErrorDefinition::COMP_VHDL_DUPLICATE_DECLARATION),
-            (std::vector<std::string>{"w", "green", "x", "u", "a", "comp", "l",
-                                      "v"}));
+            (std::vector<std::string>{"k", "w", "y", "green", "x", "u", "a",
+                                      "comp", "l", "v"}));
 }
 
 // What is no repetition: a name of an enclosing region declared again in a
