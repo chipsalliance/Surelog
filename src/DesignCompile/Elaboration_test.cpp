@@ -49,15 +49,21 @@
 
 // UHDM
 #include <uhdm/ExprEval.h>
+#include <uhdm/constant.h>
 #include <uhdm/cont_assign.h>
 #include <uhdm/design.h>
+#include <uhdm/enum_typespec.h>
 #include <uhdm/expr.h>
 #include <uhdm/gen_scope.h>
 #include <uhdm/gen_scope_array.h>
 #include <uhdm/int_typespec.h>
 #include <uhdm/module_inst.h>
 #include <uhdm/operation.h>
+#include <uhdm/package.h>
 #include <uhdm/param_assign.h>
+#include <uhdm/ref_typespec.h>
+#include <uhdm/return_stmt.h>
+#include <uhdm/task_func.h>
 #include <uhdm/variables.h>
 #include <uhdm/vpi_uhdm.h>
 #include <uhdm/vpi_user.h>
@@ -1510,6 +1516,56 @@ endmodule
       }
     }
   }
+}
+
+// A member of an enumeration, folded to its value in the elaborated
+// package, keeps the type of its enumeration (#4856): the lint took
+// `MuBi24True`, as long as its value `24'h969696`, for a literal.
+TEST(Elaboration, FoldedEnumMemberKeepsEnumType) {
+  CompileHelper helper;
+  ElaboratorHarness eharness;
+  Design* design;
+  FileContent* fC;
+  CompileDesign* compileDesign;
+  std::tie(design, fC, compileDesign) = eharness.elaborate(R"(
+package p;
+  typedef enum logic [23:0] {
+    MuBi24True = 24'h969696,
+    MuBi24False = 24'h696969
+  } mubi24_t;
+  function automatic mubi24_t f(logic val);
+    return (val ? MuBi24True : MuBi24False);
+  endfunction
+endpackage
+module top;
+endmodule
+  )");
+  Compiler* compiler = compileDesign->getCompiler();
+  UHDM::design* udesign = UhdmDesignFromVpiHandle(compiler->getUhdmDesign());
+  int folded = 0;
+  for (const UHDM::package* pack : *udesign->TopPackages()) {
+    if (pack->Task_funcs() == nullptr) continue;
+    for (const UHDM::task_func* tf : *pack->Task_funcs()) {
+      const UHDM::return_stmt* ret =
+          any_cast<const UHDM::return_stmt*>(tf->Stmt());
+      if (ret == nullptr) continue;
+      const UHDM::operation* op =
+          any_cast<const UHDM::operation*>(ret->VpiCondition());
+      ASSERT_NE(op, nullptr);
+      for (size_t i = 1; i < op->Operands()->size(); ++i) {
+        const UHDM::constant* c =
+            any_cast<const UHDM::constant*>(op->Operands()->at(i));
+        if (c == nullptr) continue;
+        ++folded;
+        ASSERT_NE(c->Typespec(), nullptr) << c->VpiDecompile();
+        const UHDM::enum_typespec* et =
+            c->Typespec()->Actual_typespec<UHDM::enum_typespec>();
+        ASSERT_NE(et, nullptr) << c->VpiDecompile();
+        EXPECT_EQ(et->VpiName(), "p::mubi24_t");
+      }
+    }
+  }
+  EXPECT_EQ(folded, 2);
 }
 
 TEST(Elaboration, HierPathUnpacked) {

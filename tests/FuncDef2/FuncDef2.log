@@ -3667,7 +3667,7 @@ parameter                                             29
 port                                                   6
 range                                                  8
 ref_obj                                              437
-ref_typespec                                         354
+ref_typespec                                         357
 return_stmt                                           88
 short_int_typespec                                    65
 string_typespec                                       24
@@ -3718,7 +3718,7 @@ parameter                                             29
 port                                                   6
 range                                                  8
 ref_obj                                              985
-ref_typespec                                         587
+ref_typespec                                         592
 return_stmt                                          220
 short_int_typespec                                    65
 string_typespec                                       24
@@ -12026,6 +12026,12 @@ design: (work@tnoc_vc_splitter)
           |vpiDecompile:'b00000000
           |vpiSize:8
           |BIN:00000000
+          |vpiTypespec:
+          \_ref_typespec: 
+            |vpiParent:
+            \_constant: , line:200:28, endln:200:47
+            |vpiActual:
+            \_enum_typespec: (tnoc_pkg::tnoc_packet_type), line:223:62, endln:223:78
           |vpiConstType:3
     |vpiInstance:
     \_package: tnoc_pkg (tnoc_pkg::), file:${SURELOG_DIR}/tests/FuncDef2/dut.sv, line:40:1, endln:400:11
@@ -15290,6 +15296,13 @@ design: (work@tnoc_vc_splitter)
           |vpiDecompile:1'b0
           |vpiSize:1
           |BIN:0
+          |vpiTypespec:
+          \_ref_typespec: (tnoc_pkg::is_local_port)
+            |vpiParent:
+            \_constant: , line:379:26, endln:379:41
+            |vpiFullName:tnoc_pkg::is_local_port
+            |vpiActual:
+            \_enum_typespec: (tnoc_pkg::tnoc_port_type), line:388:5, endln:388:19
           |vpiConstType:3
     |vpiInstance:
     \_package: tnoc_pkg (tnoc_pkg::), file:${SURELOG_DIR}/tests/FuncDef2/dut.sv, line:40:1, endln:400:11
@@ -15350,6 +15363,13 @@ design: (work@tnoc_vc_splitter)
           |vpiDecompile:1'b1
           |vpiSize:1
           |BIN:1
+          |vpiTypespec:
+          \_ref_typespec: (tnoc_pkg::is_interna_port)
+            |vpiParent:
+            \_constant: , line:383:26, endln:383:44
+            |vpiFullName:tnoc_pkg::is_interna_port
+            |vpiActual:
+            \_enum_typespec: (tnoc_pkg::tnoc_port_type), line:388:5, endln:388:19
           |vpiConstType:3
     |vpiInstance:
     \_package: tnoc_pkg (tnoc_pkg::), file:${SURELOG_DIR}/tests/FuncDef2/dut.sv, line:40:1, endln:400:11
@@ -17410,6 +17430,13 @@ design: (work@tnoc_vc_splitter)
           |vpiDecompile:'b00000000
           |vpiSize:-1
           |BIN:00000000
+          |vpiTypespec:
+          \_ref_typespec: (tnoc_pkg::is_valid_packet_type)
+            |vpiParent:
+            \_constant: , line:200:28, endln:200:47
+            |vpiFullName:tnoc_pkg::is_valid_packet_type
+            |vpiActual:
+            \_enum_typespec: (tnoc_pkg::tnoc_packet_type), line:223:62, endln:223:78
           |vpiConstType:3
     |vpiInstance:
     \_package: tnoc_pkg (tnoc_pkg::), file:${SURELOG_DIR}/tests/FuncDef2/dut.sv, line:40:1, endln:400:11
@@ -22672,6 +22699,12 @@ design: (work@tnoc_vc_splitter)
           |vpiDecompile:'b00000000
           |vpiSize:8
           |BIN:00000000
+          |vpiTypespec:
+          \_ref_typespec: 
+            |vpiParent:
+            \_constant: , line:200:28, endln:200:47
+            |vpiActual:
+            \_enum_typespec: (tnoc_pkg::tnoc_packet_type), line:223:62, endln:223:78
           |vpiConstType:3
     |vpiInstance:
     \_module_inst: work@tnoc_vc_splitter (work@tnoc_vc_splitter), file:${SURELOG_DIR}/tests/FuncDef2/dut.sv, line:404:1, endln:433:10
@@ -33018,6 +33051,178 @@ design: (work@tnoc_vc_splitter)
   |vpiSigned:1
 \_int_typespec: 
 \_int_typespec: 
+\_enum_typespec: (tnoc_pkg::tnoc_packet_type), line:223:62, endln:223:78
+  |vpiParent:
+  \_ref_typespec: 
+  |vpiName:tnoc_pkg::tnoc_packet_type
+  |vpiInstance:
+  \_package: tnoc_pkg (tnoc_pkg::), file:${SURELOG_DIR}/tests/FuncDef2/dut.sv, line:40:1, endln:400:11
+  |vpiBaseTypespec:
+  \_ref_typespec: (tnoc_pkg::tnoc_packet_type)
+    |vpiParent:
+    \_enum_typespec: (tnoc_pkg::tnoc_packet_type), line:223:62, endln:223:78
+    |vpiFullName:tnoc_pkg::tnoc_packet_type
+    |vpiActual:
+    \_logic_typespec: , line:174:16, endln:174:27
+  |vpiEnumConst:
+  \_enum_const: (TNOC_INVALID_PACKET), line:175:5, endln:175:42
+    |vpiParent:
+    \_enum_typespec: (tnoc_pkg::tnoc_packet_type), line:223:62, endln:223:78
+    |vpiName:TNOC_INVALID_PACKET
+    |BIN:00000000
+    |vpiDecompile:'b00000000
+    |vpiSize:-1
+  |vpiEnumConst:
+  \_enum_const: (TNOC_READ), line:176:5, endln:176:42
+    |vpiParent:
+    \_enum_typespec: (tnoc_pkg::tnoc_packet_type), line:223:62, endln:223:78
+    |vpiName:TNOC_READ
+    |BIN:00100000
+    |vpiDecompile:'b00100000
+    |vpiSize:-1
+  |vpiEnumConst:
+  \_enum_const: (TNOC_WRITE), line:177:5, endln:177:42
+    |vpiParent:
+    \_enum_typespec: (tnoc_pkg::tnoc_packet_type), line:223:62, endln:223:78
+    |vpiName:TNOC_WRITE
+    |BIN:01100000
+    |vpiDecompile:'b01100000
+    |vpiSize:-1
+  |vpiEnumConst:
+  \_enum_const: (TNOC_POSTED_WRITE), line:178:5, endln:178:42
+    |vpiParent:
+    \_enum_typespec: (tnoc_pkg::tnoc_packet_type), line:223:62, endln:223:78
+    |vpiName:TNOC_POSTED_WRITE
+    |BIN:01000000
+    |vpiDecompile:'b01000000
+    |vpiSize:-1
+  |vpiEnumConst:
+  \_enum_const: (TNOC_RESPONSE), line:179:5, endln:179:42
+    |vpiParent:
+    \_enum_typespec: (tnoc_pkg::tnoc_packet_type), line:223:62, endln:223:78
+    |vpiName:TNOC_RESPONSE
+    |BIN:10000000
+    |vpiDecompile:'b10000000
+    |vpiSize:-1
+  |vpiEnumConst:
+  \_enum_const: (TNOC_RESPONSE_WITH_DATA), line:180:5, endln:180:42
+    |vpiParent:
+    \_enum_typespec: (tnoc_pkg::tnoc_packet_type), line:223:62, endln:223:78
+    |vpiName:TNOC_RESPONSE_WITH_DATA
+    |BIN:11000000
+    |vpiDecompile:'b11000000
+    |vpiSize:-1
+\_logic_typespec: , line:174:16, endln:174:27
+  |vpiParent:
+  \_ref_typespec: (tnoc_pkg::tnoc_packet_type)
+  |vpiInstance:
+  \_package: tnoc_pkg (tnoc_pkg::), file:${SURELOG_DIR}/tests/FuncDef2/dut.sv, line:40:1, endln:400:11
+  |vpiRange:
+  \_range: , line:174:22, endln:174:27
+    |vpiParent:
+    \_logic_typespec: , line:174:16, endln:174:27
+    |vpiLeftRange:
+    \_constant: , line:174:23, endln:174:24
+      |vpiParent:
+      \_range: , line:174:22, endln:174:27
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:174:25, endln:174:26
+      |vpiParent:
+      \_range: , line:174:22, endln:174:27
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_enum_typespec: (tnoc_pkg::tnoc_packet_type), line:223:62, endln:223:78
+  |vpiParent:
+  \_ref_typespec: 
+  |vpiName:tnoc_pkg::tnoc_packet_type
+  |vpiInstance:
+  \_package: tnoc_pkg (tnoc_pkg::), file:${SURELOG_DIR}/tests/FuncDef2/dut.sv, line:40:1, endln:400:11
+  |vpiBaseTypespec:
+  \_ref_typespec: (tnoc_pkg::tnoc_packet_type)
+    |vpiParent:
+    \_enum_typespec: (tnoc_pkg::tnoc_packet_type), line:223:62, endln:223:78
+    |vpiFullName:tnoc_pkg::tnoc_packet_type
+    |vpiActual:
+    \_logic_typespec: , line:174:16, endln:174:27
+  |vpiEnumConst:
+  \_enum_const: (TNOC_INVALID_PACKET), line:175:5, endln:175:42
+    |vpiParent:
+    \_enum_typespec: (tnoc_pkg::tnoc_packet_type), line:223:62, endln:223:78
+    |vpiName:TNOC_INVALID_PACKET
+    |BIN:00000000
+    |vpiDecompile:'b00000000
+    |vpiSize:-1
+  |vpiEnumConst:
+  \_enum_const: (TNOC_READ), line:176:5, endln:176:42
+    |vpiParent:
+    \_enum_typespec: (tnoc_pkg::tnoc_packet_type), line:223:62, endln:223:78
+    |vpiName:TNOC_READ
+    |BIN:00100000
+    |vpiDecompile:'b00100000
+    |vpiSize:-1
+  |vpiEnumConst:
+  \_enum_const: (TNOC_WRITE), line:177:5, endln:177:42
+    |vpiParent:
+    \_enum_typespec: (tnoc_pkg::tnoc_packet_type), line:223:62, endln:223:78
+    |vpiName:TNOC_WRITE
+    |BIN:01100000
+    |vpiDecompile:'b01100000
+    |vpiSize:-1
+  |vpiEnumConst:
+  \_enum_const: (TNOC_POSTED_WRITE), line:178:5, endln:178:42
+    |vpiParent:
+    \_enum_typespec: (tnoc_pkg::tnoc_packet_type), line:223:62, endln:223:78
+    |vpiName:TNOC_POSTED_WRITE
+    |BIN:01000000
+    |vpiDecompile:'b01000000
+    |vpiSize:-1
+  |vpiEnumConst:
+  \_enum_const: (TNOC_RESPONSE), line:179:5, endln:179:42
+    |vpiParent:
+    \_enum_typespec: (tnoc_pkg::tnoc_packet_type), line:223:62, endln:223:78
+    |vpiName:TNOC_RESPONSE
+    |BIN:10000000
+    |vpiDecompile:'b10000000
+    |vpiSize:-1
+  |vpiEnumConst:
+  \_enum_const: (TNOC_RESPONSE_WITH_DATA), line:180:5, endln:180:42
+    |vpiParent:
+    \_enum_typespec: (tnoc_pkg::tnoc_packet_type), line:223:62, endln:223:78
+    |vpiName:TNOC_RESPONSE_WITH_DATA
+    |BIN:11000000
+    |vpiDecompile:'b11000000
+    |vpiSize:-1
+\_logic_typespec: , line:174:16, endln:174:27
+  |vpiParent:
+  \_ref_typespec: (tnoc_pkg::tnoc_packet_type)
+  |vpiInstance:
+  \_package: tnoc_pkg (tnoc_pkg::), file:${SURELOG_DIR}/tests/FuncDef2/dut.sv, line:40:1, endln:400:11
+  |vpiRange:
+  \_range: , line:174:22, endln:174:27
+    |vpiParent:
+    \_logic_typespec: , line:174:16, endln:174:27
+    |vpiLeftRange:
+    \_constant: , line:174:23, endln:174:24
+      |vpiParent:
+      \_range: , line:174:22, endln:174:27
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:174:25, endln:174:26
+      |vpiParent:
+      \_range: , line:174:22, endln:174:27
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0

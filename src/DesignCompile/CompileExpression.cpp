@@ -1106,6 +1106,49 @@ static const UHDM::parameter *findPackageParameter(Design *design,
   return nullptr;
 }
 
+// The enumeration of `component` (its own typedefs, then the types it
+// imports) that has a member `name` whose value is `val`; null when `name`
+// is no such member.
+static enum_typespec *enumOfMember(const DesignComponent *component,
+                                   std::string_view name, Value *val) {
+  if (component == nullptr || val == nullptr) return nullptr;
+  auto ofType = [&](const DataType *dt) -> enum_typespec * {
+    for (; dt != nullptr; dt = dt->getDefinition()) {
+      const DataType *def = dt;
+      if (const TypeDef *td = datatype_cast<const TypeDef *>(dt))
+        def = td->getDataType();
+      const Enum *en = datatype_cast<const Enum *>(def);
+      if (en == nullptr) continue;
+      const auto &values = const_cast<Enum *>(en)->getValues();
+      auto itr = values.find(name);
+      if (itr == values.end() || itr->second.second == nullptr ||
+          itr->second.second->uhdmValue() != val->uhdmValue())
+        return nullptr;
+      return any_cast<enum_typespec *>(en->getTypespec());
+    }
+    return nullptr;
+  };
+  for (const auto &entry : component->getTypeDefMap())
+    if (enum_typespec *et = ofType(entry.second)) return et;
+  for (const auto &entry : component->getDataTypeMap())
+    if (enum_typespec *et = ofType(entry.second)) return et;
+  return nullptr;
+}
+
+// A member of an enumeration of `component`, folded to its value `c`, keeps
+// its type (LRM 6.19): it is not a bare literal.
+static void typeEnumMember(Serializer &s, constant *c,
+                           const DesignComponent *component,
+                           std::string_view name, Value *val) {
+  if (c->Typespec() != nullptr) return;
+  if (enum_typespec *et = enumOfMember(component, name, val)) {
+    ref_typespec *rt = s.MakeRef_typespec();
+    rt->VpiParent(c);
+    rt->Actual_typespec(et);
+    c->Typespec(rt);
+  }
+}
+
 any *CompileHelper::getValue(std::string_view name, DesignComponent *component,
                              CompileDesign *compileDesign, Reduce reduce,
                              ValuedComponentI *instance, PathId fileId,
@@ -1177,6 +1220,7 @@ any *CompileHelper::getValue(std::string_view name, DesignComponent *component,
             c->VpiConstType(sval->vpiValType());
             c->VpiSize(sval->getSize());
             result = c;
+            typeEnumMember(s, c, pack, varName, sval);
           }
         }
 
@@ -1281,6 +1325,7 @@ any *CompileHelper::getValue(std::string_view name, DesignComponent *component,
         c->VpiConstType(sval->vpiValType());
         c->VpiSize(sval->getSize());
         result = c;
+        typeEnumMember(s, c, component, name, sval);
       }
     }
   }
@@ -1421,6 +1466,7 @@ any *CompileHelper::getValue(std::string_view name, DesignComponent *component,
         c->VpiConstType(sval->vpiValType());
         c->VpiSize(sval->getSize());
         result = c;
+        typeEnumMember(s, c, component, name, sval);
       }
     }
   }
@@ -4131,7 +4177,8 @@ UHDM::any *CompileHelper::compileExpression(
             c->VpiDecompile(sval->decompiledValue());
             c->VpiConstType(sval->vpiValType());
             c->VpiSize(sval->getSize());
-            if (sval->isSigned()) {
+            typeEnumMember(s, c, component, name, sval);
+            if (c->Typespec() == nullptr && sval->isSigned()) {
               int_typespec *ts = s.MakeInt_typespec();
               ts->VpiSigned(true);
               ref_typespec *rt = s.MakeRef_typespec();

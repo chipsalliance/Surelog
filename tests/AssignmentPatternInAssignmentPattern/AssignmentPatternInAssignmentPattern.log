@@ -320,24 +320,24 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                              84
+constant                                             104
 design                                                 1
-enum_const                                            62
-enum_typespec                                         21
+enum_const                                            92
+enum_typespec                                         31
 import_typespec                                        2
 int_typespec                                          44
 logic_net                                              1
-logic_typespec                                        21
+logic_typespec                                        31
 module_inst                                            4
 operation                                             17
 package                                                4
 param_assign                                          34
 parameter                                             46
 port                                                   3
-range                                                 21
+range                                                 31
 ref_module                                             1
 ref_obj                                                6
-ref_typespec                                         146
+ref_typespec                                         170
 string_typespec                                       12
 struct_typespec                                       21
 struct_var                                             1
@@ -346,24 +346,24 @@ typespec_member                                       31
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                              84
+constant                                             104
 design                                                 1
-enum_const                                            62
-enum_typespec                                         21
+enum_const                                            92
+enum_typespec                                         31
 import_typespec                                        2
 int_typespec                                          44
 logic_net                                              1
-logic_typespec                                        21
+logic_typespec                                        31
 module_inst                                            4
 operation                                             19
 package                                                4
 param_assign                                          34
 parameter                                             46
 port                                                   4
-range                                                 21
+range                                                 31
 ref_module                                             1
 ref_obj                                                7
-ref_typespec                                         149
+ref_typespec                                         173
 string_typespec                                       12
 struct_typespec                                       21
 struct_var                                             1
@@ -620,6 +620,12 @@ design: (work@top)
           |vpiDecompile:0
           |vpiSize:2
           |INT:0
+          |vpiTypespec:
+          \_ref_typespec: 
+            |vpiParent:
+            \_constant: , line:29:15, endln:29:24
+            |vpiActual:
+            \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
           |vpiConstType:7
         |vpiTypespec:
         \_ref_typespec: (pkg)
@@ -646,6 +652,12 @@ design: (work@top)
               |vpiDecompile:4'h6
               |vpiSize:4
               |HEX:6
+              |vpiTypespec:
+              \_ref_typespec: 
+                |vpiParent:
+                \_constant: , line:30:31, endln:30:40
+                |vpiActual:
+                \_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
               |vpiConstType:5
             |vpiTypespec:
             \_ref_typespec: (pkg)
@@ -1066,6 +1078,12 @@ design: (work@top)
           |vpiDecompile:0
           |vpiSize:2
           |INT:0
+          |vpiTypespec:
+          \_ref_typespec: 
+            |vpiParent:
+            \_constant: , line:29:15, endln:29:24
+            |vpiActual:
+            \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
           |vpiConstType:7
         |vpiTypespec:
         \_ref_typespec: (pkg)
@@ -1092,6 +1110,12 @@ design: (work@top)
               |vpiDecompile:4'h6
               |vpiSize:4
               |HEX:6
+              |vpiTypespec:
+              \_ref_typespec: 
+                |vpiParent:
+                \_constant: , line:30:31, endln:30:40
+                |vpiActual:
+                \_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
               |vpiConstType:5
             |vpiTypespec:
             \_ref_typespec: (pkg)
@@ -1493,6 +1517,13 @@ design: (work@top)
           |vpiDecompile:0
           |vpiSize:2
           |INT:0
+          |vpiTypespec:
+          \_ref_typespec: (work@foo)
+            |vpiParent:
+            \_constant: , line:29:15, endln:29:24
+            |vpiFullName:work@foo
+            |vpiActual:
+            \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
           |vpiConstType:7
         |vpiTypespec:
         \_ref_typespec: (work@foo)
@@ -1521,6 +1552,13 @@ design: (work@top)
               |vpiDecompile:4'h6
               |vpiSize:4
               |HEX:6
+              |vpiTypespec:
+              \_ref_typespec: (work@foo)
+                |vpiParent:
+                \_constant: , line:30:31, endln:30:40
+                |vpiFullName:work@foo
+                |vpiActual:
+                \_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
               |vpiConstType:5
             |vpiTypespec:
             \_ref_typespec: (work@foo)
@@ -1827,6 +1865,13 @@ design: (work@top)
           |vpiDecompile:0
           |vpiSize:2
           |INT:0
+          |vpiTypespec:
+          \_ref_typespec: (work@top)
+            |vpiParent:
+            \_constant: , line:29:15, endln:29:24
+            |vpiFullName:work@top
+            |vpiActual:
+            \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
           |vpiConstType:7
         |vpiTypespec:
         \_ref_typespec: (work@top)
@@ -1855,6 +1900,13 @@ design: (work@top)
               |vpiDecompile:4'h6
               |vpiSize:4
               |HEX:6
+              |vpiTypespec:
+              \_ref_typespec: (work@top)
+                |vpiParent:
+                \_constant: , line:30:31, endln:30:40
+                |vpiFullName:work@top
+                |vpiActual:
+                \_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
               |vpiConstType:5
             |vpiTypespec:
             \_ref_typespec: (work@top)
@@ -2102,6 +2154,13 @@ design: (work@top)
         |vpiDecompile:0
         |vpiSize:2
         |INT:0
+        |vpiTypespec:
+        \_ref_typespec: (work@top)
+          |vpiParent:
+          \_constant: , line:29:15, endln:29:24
+          |vpiFullName:work@top
+          |vpiActual:
+          \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
         |vpiConstType:7
       |vpiOperand:
       \_operation: , line:30:15, endln:30:42
@@ -2119,6 +2178,13 @@ design: (work@top)
           |vpiDecompile:4'h6
           |vpiSize:4
           |HEX:6
+          |vpiTypespec:
+          \_ref_typespec: (work@top)
+            |vpiParent:
+            \_constant: , line:30:31, endln:30:40
+            |vpiFullName:work@top
+            |vpiActual:
+            \_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
           |vpiConstType:5
     |vpiLhs:
     \_parameter: (work@top.HwDataAttr), line:28:32, endln:28:42
@@ -2331,6 +2397,13 @@ design: (work@top)
           |vpiDecompile:0
           |vpiSize:2
           |INT:0
+          |vpiTypespec:
+          \_ref_typespec: (work@top.f)
+            |vpiParent:
+            \_constant: , line:29:15, endln:29:24
+            |vpiFullName:work@top.f
+            |vpiActual:
+            \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
           |vpiConstType:7
         |vpiOperand:
         \_operation: , line:30:15, endln:30:42
@@ -2348,6 +2421,13 @@ design: (work@top)
             |vpiDecompile:4'h6
             |vpiSize:4
             |HEX:6
+            |vpiTypespec:
+            \_ref_typespec: (work@top.f)
+              |vpiParent:
+              \_constant: , line:30:31, endln:30:40
+              |vpiFullName:work@top.f
+              |vpiActual:
+              \_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
             |vpiConstType:5
       |vpiLhs:
       \_parameter: (work@top.f.HwDataAttr), line:28:32, endln:28:42
@@ -2391,6 +2471,13 @@ design: (work@top)
           |vpiDecompile:0
           |vpiSize:2
           |INT:0
+          |vpiTypespec:
+          \_ref_typespec: (work@top.f.DATA_REG)
+            |vpiParent:
+            \_constant: , line:29:15, endln:29:24
+            |vpiFullName:work@top.f.DATA_REG
+            |vpiActual:
+            \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
           |vpiConstType:7
         |vpiOperand:
         \_operation: , line:30:15, endln:30:42
@@ -2412,6 +2499,13 @@ design: (work@top)
             |vpiDecompile:4'h6
             |vpiSize:4
             |HEX:6
+            |vpiTypespec:
+            \_ref_typespec: (work@top.f.DATA_REG)
+              |vpiParent:
+              \_constant: , line:30:31, endln:30:40
+              |vpiFullName:work@top.f.DATA_REG
+              |vpiActual:
+              \_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
             |vpiConstType:5
       |vpiLowConn:
       \_ref_obj: (work@top.f.DATA_REG), line:42:8, endln:42:16
@@ -2886,6 +2980,76 @@ design: (work@top)
   |vpiParent:
   \_ref_typespec: (work@foo)
   |vpiName:phase
+\_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+  |vpiParent:
+  \_ref_typespec: (work@foo)
+  |vpiName:pkg::flash_lcmgr_phase_e
+  |vpiInstance:
+  \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/AssignmentPatternInAssignmentPattern/dut.sv, line:6:1, endln:33:11
+  |vpiBaseTypespec:
+  \_ref_typespec: (work@foo.pkg::flash_lcmgr_phase_e)
+    |vpiParent:
+    \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+    |vpiFullName:work@foo.pkg::flash_lcmgr_phase_e
+    |vpiActual:
+    \_logic_typespec: , line:15:16, endln:15:27
+  |vpiEnumConst:
+  \_enum_const: (PhaseSeed), line:16:5, endln:16:14
+    |vpiParent:
+    \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+    |vpiName:PhaseSeed
+    |INT:0
+    |vpiDecompile:0
+    |vpiSize:2
+  |vpiEnumConst:
+  \_enum_const: (PhaseRma), line:17:5, endln:17:13
+    |vpiParent:
+    \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+    |vpiName:PhaseRma
+    |INT:1
+    |vpiDecompile:1
+    |vpiSize:2
+  |vpiEnumConst:
+  \_enum_const: (PhaseNone), line:18:5, endln:18:14
+    |vpiParent:
+    \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+    |vpiName:PhaseNone
+    |INT:2
+    |vpiDecompile:2
+    |vpiSize:2
+  |vpiEnumConst:
+  \_enum_const: (PhaseInvalid), line:19:5, endln:19:17
+    |vpiParent:
+    \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+    |vpiName:PhaseInvalid
+    |INT:3
+    |vpiDecompile:3
+    |vpiSize:2
+\_logic_typespec: , line:15:16, endln:15:27
+  |vpiParent:
+  \_ref_typespec: (work@foo.pkg::flash_lcmgr_phase_e)
+  |vpiInstance:
+  \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/AssignmentPatternInAssignmentPattern/dut.sv, line:6:1, endln:33:11
+  |vpiRange:
+  \_range: , line:15:22, endln:15:27
+    |vpiParent:
+    \_logic_typespec: , line:15:16, endln:15:27
+    |vpiLeftRange:
+    \_constant: , line:15:23, endln:15:24
+      |vpiParent:
+      \_range: , line:15:22, endln:15:27
+      |vpiDecompile:1
+      |vpiSize:64
+      |UINT:1
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:15:25, endln:15:26
+      |vpiParent:
+      \_range: , line:15:22, endln:15:27
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
 \_string_typespec: (cfg), line:30:8, endln:30:11
   |vpiParent:
   \_ref_typespec: (work@foo)
@@ -2894,6 +3058,60 @@ design: (work@top)
   |vpiParent:
   \_ref_typespec: (work@foo)
   |vpiName:en
+\_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
+  |vpiParent:
+  \_ref_typespec: (work@foo)
+  |vpiName:pkg::mubi4_t
+  |vpiInstance:
+  \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/AssignmentPatternInAssignmentPattern/dut.sv, line:6:1, endln:33:11
+  |vpiBaseTypespec:
+  \_ref_typespec: (work@foo.pkg::mubi4_t)
+    |vpiParent:
+    \_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
+    |vpiFullName:work@foo.pkg::mubi4_t
+    |vpiActual:
+    \_logic_typespec: , line:11:16, endln:11:38
+  |vpiEnumConst:
+  \_enum_const: (MuBi4True), line:12:5, endln:12:21
+    |vpiParent:
+    \_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
+    |vpiName:MuBi4True
+    |HEX:6
+    |vpiDecompile:4'h6
+    |vpiSize:4
+  |vpiEnumConst:
+  \_enum_const: (MuBi4False), line:13:5, endln:13:22
+    |vpiParent:
+    \_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
+    |vpiName:MuBi4False
+    |HEX:9
+    |vpiDecompile:4'h9
+    |vpiSize:4
+\_logic_typespec: , line:11:16, endln:11:38
+  |vpiParent:
+  \_ref_typespec: (work@foo.pkg::mubi4_t)
+  |vpiInstance:
+  \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/AssignmentPatternInAssignmentPattern/dut.sv, line:6:1, endln:33:11
+  |vpiRange:
+  \_range: , line:11:22, endln:11:38
+    |vpiParent:
+    \_logic_typespec: , line:11:16, endln:11:38
+    |vpiLeftRange:
+    \_constant: , line:11:23, endln:11:33
+      |vpiParent:
+      \_range: , line:11:22, endln:11:38
+      |vpiDecompile:3
+      |vpiSize:64
+      |INT:3
+      |vpiConstType:7
+    |vpiRightRange:
+    \_constant: , line:11:36, endln:11:37
+      |vpiParent:
+      \_range: , line:11:22, endln:11:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
 \_struct_typespec: (pkg::data_region_attr_t), line:24:11, endln:27:4
   |vpiParent:
   \_ref_typespec: (work@foo.HwDataAttr)
@@ -3342,6 +3560,76 @@ design: (work@top)
   |vpiParent:
   \_ref_typespec: (work@top)
   |vpiName:phase
+\_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+  |vpiParent:
+  \_ref_typespec: (work@top)
+  |vpiName:pkg::flash_lcmgr_phase_e
+  |vpiInstance:
+  \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/AssignmentPatternInAssignmentPattern/dut.sv, line:6:1, endln:33:11
+  |vpiBaseTypespec:
+  \_ref_typespec: (work@top.pkg::flash_lcmgr_phase_e)
+    |vpiParent:
+    \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+    |vpiFullName:work@top.pkg::flash_lcmgr_phase_e
+    |vpiActual:
+    \_logic_typespec: , line:15:16, endln:15:27
+  |vpiEnumConst:
+  \_enum_const: (PhaseSeed), line:16:5, endln:16:14
+    |vpiParent:
+    \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+    |vpiName:PhaseSeed
+    |INT:0
+    |vpiDecompile:0
+    |vpiSize:2
+  |vpiEnumConst:
+  \_enum_const: (PhaseRma), line:17:5, endln:17:13
+    |vpiParent:
+    \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+    |vpiName:PhaseRma
+    |INT:1
+    |vpiDecompile:1
+    |vpiSize:2
+  |vpiEnumConst:
+  \_enum_const: (PhaseNone), line:18:5, endln:18:14
+    |vpiParent:
+    \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+    |vpiName:PhaseNone
+    |INT:2
+    |vpiDecompile:2
+    |vpiSize:2
+  |vpiEnumConst:
+  \_enum_const: (PhaseInvalid), line:19:5, endln:19:17
+    |vpiParent:
+    \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+    |vpiName:PhaseInvalid
+    |INT:3
+    |vpiDecompile:3
+    |vpiSize:2
+\_logic_typespec: , line:15:16, endln:15:27
+  |vpiParent:
+  \_ref_typespec: (work@top.pkg::flash_lcmgr_phase_e)
+  |vpiInstance:
+  \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/AssignmentPatternInAssignmentPattern/dut.sv, line:6:1, endln:33:11
+  |vpiRange:
+  \_range: , line:15:22, endln:15:27
+    |vpiParent:
+    \_logic_typespec: , line:15:16, endln:15:27
+    |vpiLeftRange:
+    \_constant: , line:15:23, endln:15:24
+      |vpiParent:
+      \_range: , line:15:22, endln:15:27
+      |vpiDecompile:1
+      |vpiSize:64
+      |UINT:1
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:15:25, endln:15:26
+      |vpiParent:
+      \_range: , line:15:22, endln:15:27
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
 \_string_typespec: (cfg), line:30:8, endln:30:11
   |vpiParent:
   \_ref_typespec: (work@top)
@@ -3350,6 +3638,60 @@ design: (work@top)
   |vpiParent:
   \_ref_typespec: (work@top)
   |vpiName:en
+\_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
+  |vpiParent:
+  \_ref_typespec: (work@top)
+  |vpiName:pkg::mubi4_t
+  |vpiInstance:
+  \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/AssignmentPatternInAssignmentPattern/dut.sv, line:6:1, endln:33:11
+  |vpiBaseTypespec:
+  \_ref_typespec: (work@top.pkg::mubi4_t)
+    |vpiParent:
+    \_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
+    |vpiFullName:work@top.pkg::mubi4_t
+    |vpiActual:
+    \_logic_typespec: , line:11:16, endln:11:38
+  |vpiEnumConst:
+  \_enum_const: (MuBi4True), line:12:5, endln:12:21
+    |vpiParent:
+    \_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
+    |vpiName:MuBi4True
+    |HEX:6
+    |vpiDecompile:4'h6
+    |vpiSize:4
+  |vpiEnumConst:
+  \_enum_const: (MuBi4False), line:13:5, endln:13:22
+    |vpiParent:
+    \_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
+    |vpiName:MuBi4False
+    |HEX:9
+    |vpiDecompile:4'h9
+    |vpiSize:4
+\_logic_typespec: , line:11:16, endln:11:38
+  |vpiParent:
+  \_ref_typespec: (work@top.pkg::mubi4_t)
+  |vpiInstance:
+  \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/AssignmentPatternInAssignmentPattern/dut.sv, line:6:1, endln:33:11
+  |vpiRange:
+  \_range: , line:11:22, endln:11:38
+    |vpiParent:
+    \_logic_typespec: , line:11:16, endln:11:38
+    |vpiLeftRange:
+    \_constant: , line:11:23, endln:11:33
+      |vpiParent:
+      \_range: , line:11:22, endln:11:38
+      |vpiDecompile:3
+      |vpiSize:64
+      |INT:3
+      |vpiConstType:7
+    |vpiRightRange:
+    \_constant: , line:11:36, endln:11:37
+      |vpiParent:
+      \_range: , line:11:22, endln:11:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
 \_struct_typespec: (pkg::data_region_attr_t), line:24:11, endln:27:4
   |vpiParent:
   \_ref_typespec: (work@top.HwDataAttr)
@@ -3517,6 +3859,130 @@ design: (work@top)
 \_logic_typespec: , line:11:16, endln:11:38
   |vpiParent:
   \_ref_typespec: (work@top.HwDataAttr.pkg::data_region_attr_t.cfg.pkg::mp_region_cfg_t.en.pkg::mubi4_t)
+  |vpiInstance:
+  \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/AssignmentPatternInAssignmentPattern/dut.sv, line:6:1, endln:33:11
+  |vpiRange:
+  \_range: , line:11:22, endln:11:38
+    |vpiParent:
+    \_logic_typespec: , line:11:16, endln:11:38
+    |vpiLeftRange:
+    \_constant: , line:11:23, endln:11:33
+      |vpiParent:
+      \_range: , line:11:22, endln:11:38
+      |vpiDecompile:3
+      |vpiSize:64
+      |INT:3
+      |vpiConstType:7
+    |vpiRightRange:
+    \_constant: , line:11:36, endln:11:37
+      |vpiParent:
+      \_range: , line:11:22, endln:11:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+  |vpiParent:
+  \_ref_typespec: (work@top)
+  |vpiName:pkg::flash_lcmgr_phase_e
+  |vpiInstance:
+  \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/AssignmentPatternInAssignmentPattern/dut.sv, line:6:1, endln:33:11
+  |vpiBaseTypespec:
+  \_ref_typespec: (work@top.pkg::flash_lcmgr_phase_e)
+    |vpiParent:
+    \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+    |vpiFullName:work@top.pkg::flash_lcmgr_phase_e
+    |vpiActual:
+    \_logic_typespec: , line:15:16, endln:15:27
+  |vpiEnumConst:
+  \_enum_const: (PhaseSeed), line:16:5, endln:16:14
+    |vpiParent:
+    \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+    |vpiName:PhaseSeed
+    |INT:0
+    |vpiDecompile:0
+    |vpiSize:2
+  |vpiEnumConst:
+  \_enum_const: (PhaseRma), line:17:5, endln:17:13
+    |vpiParent:
+    \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+    |vpiName:PhaseRma
+    |INT:1
+    |vpiDecompile:1
+    |vpiSize:2
+  |vpiEnumConst:
+  \_enum_const: (PhaseNone), line:18:5, endln:18:14
+    |vpiParent:
+    \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+    |vpiName:PhaseNone
+    |INT:2
+    |vpiDecompile:2
+    |vpiSize:2
+  |vpiEnumConst:
+  \_enum_const: (PhaseInvalid), line:19:5, endln:19:17
+    |vpiParent:
+    \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+    |vpiName:PhaseInvalid
+    |INT:3
+    |vpiDecompile:3
+    |vpiSize:2
+\_logic_typespec: , line:15:16, endln:15:27
+  |vpiParent:
+  \_ref_typespec: (work@top.pkg::flash_lcmgr_phase_e)
+  |vpiInstance:
+  \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/AssignmentPatternInAssignmentPattern/dut.sv, line:6:1, endln:33:11
+  |vpiRange:
+  \_range: , line:15:22, endln:15:27
+    |vpiParent:
+    \_logic_typespec: , line:15:16, endln:15:27
+    |vpiLeftRange:
+    \_constant: , line:15:23, endln:15:24
+      |vpiParent:
+      \_range: , line:15:22, endln:15:27
+      |vpiDecompile:1
+      |vpiSize:64
+      |UINT:1
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:15:25, endln:15:26
+      |vpiParent:
+      \_range: , line:15:22, endln:15:27
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
+  |vpiParent:
+  \_ref_typespec: (work@top)
+  |vpiName:pkg::mubi4_t
+  |vpiInstance:
+  \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/AssignmentPatternInAssignmentPattern/dut.sv, line:6:1, endln:33:11
+  |vpiBaseTypespec:
+  \_ref_typespec: (work@top.pkg::mubi4_t)
+    |vpiParent:
+    \_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
+    |vpiFullName:work@top.pkg::mubi4_t
+    |vpiActual:
+    \_logic_typespec: , line:11:16, endln:11:38
+  |vpiEnumConst:
+  \_enum_const: (MuBi4True), line:12:5, endln:12:21
+    |vpiParent:
+    \_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
+    |vpiName:MuBi4True
+    |HEX:6
+    |vpiDecompile:4'h6
+    |vpiSize:4
+  |vpiEnumConst:
+  \_enum_const: (MuBi4False), line:13:5, endln:13:22
+    |vpiParent:
+    \_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
+    |vpiName:MuBi4False
+    |HEX:9
+    |vpiDecompile:4'h9
+    |vpiSize:4
+\_logic_typespec: , line:11:16, endln:11:38
+  |vpiParent:
+  \_ref_typespec: (work@top.pkg::mubi4_t)
   |vpiInstance:
   \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/AssignmentPatternInAssignmentPattern/dut.sv, line:6:1, endln:33:11
   |vpiRange:
@@ -3754,6 +4220,130 @@ design: (work@top)
   \_constant: , line:29:15, endln:29:24
   |vpiOperand:
   \_operation: , line:30:15, endln:30:42
+\_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+  |vpiParent:
+  \_ref_typespec: (work@top.f)
+  |vpiName:pkg::flash_lcmgr_phase_e
+  |vpiInstance:
+  \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/AssignmentPatternInAssignmentPattern/dut.sv, line:6:1, endln:33:11
+  |vpiBaseTypespec:
+  \_ref_typespec: (work@top.f.pkg::flash_lcmgr_phase_e)
+    |vpiParent:
+    \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+    |vpiFullName:work@top.f.pkg::flash_lcmgr_phase_e
+    |vpiActual:
+    \_logic_typespec: , line:15:16, endln:15:27
+  |vpiEnumConst:
+  \_enum_const: (PhaseSeed), line:16:5, endln:16:14
+    |vpiParent:
+    \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+    |vpiName:PhaseSeed
+    |INT:0
+    |vpiDecompile:0
+    |vpiSize:2
+  |vpiEnumConst:
+  \_enum_const: (PhaseRma), line:17:5, endln:17:13
+    |vpiParent:
+    \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+    |vpiName:PhaseRma
+    |INT:1
+    |vpiDecompile:1
+    |vpiSize:2
+  |vpiEnumConst:
+  \_enum_const: (PhaseNone), line:18:5, endln:18:14
+    |vpiParent:
+    \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+    |vpiName:PhaseNone
+    |INT:2
+    |vpiDecompile:2
+    |vpiSize:2
+  |vpiEnumConst:
+  \_enum_const: (PhaseInvalid), line:19:5, endln:19:17
+    |vpiParent:
+    \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+    |vpiName:PhaseInvalid
+    |INT:3
+    |vpiDecompile:3
+    |vpiSize:2
+\_logic_typespec: , line:15:16, endln:15:27
+  |vpiParent:
+  \_ref_typespec: (work@top.f.pkg::flash_lcmgr_phase_e)
+  |vpiInstance:
+  \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/AssignmentPatternInAssignmentPattern/dut.sv, line:6:1, endln:33:11
+  |vpiRange:
+  \_range: , line:15:22, endln:15:27
+    |vpiParent:
+    \_logic_typespec: , line:15:16, endln:15:27
+    |vpiLeftRange:
+    \_constant: , line:15:23, endln:15:24
+      |vpiParent:
+      \_range: , line:15:22, endln:15:27
+      |vpiDecompile:1
+      |vpiSize:64
+      |UINT:1
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:15:25, endln:15:26
+      |vpiParent:
+      \_range: , line:15:22, endln:15:27
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
+  |vpiParent:
+  \_ref_typespec: (work@top.f)
+  |vpiName:pkg::mubi4_t
+  |vpiInstance:
+  \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/AssignmentPatternInAssignmentPattern/dut.sv, line:6:1, endln:33:11
+  |vpiBaseTypespec:
+  \_ref_typespec: (work@top.f.pkg::mubi4_t)
+    |vpiParent:
+    \_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
+    |vpiFullName:work@top.f.pkg::mubi4_t
+    |vpiActual:
+    \_logic_typespec: , line:11:16, endln:11:38
+  |vpiEnumConst:
+  \_enum_const: (MuBi4True), line:12:5, endln:12:21
+    |vpiParent:
+    \_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
+    |vpiName:MuBi4True
+    |HEX:6
+    |vpiDecompile:4'h6
+    |vpiSize:4
+  |vpiEnumConst:
+  \_enum_const: (MuBi4False), line:13:5, endln:13:22
+    |vpiParent:
+    \_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
+    |vpiName:MuBi4False
+    |HEX:9
+    |vpiDecompile:4'h9
+    |vpiSize:4
+\_logic_typespec: , line:11:16, endln:11:38
+  |vpiParent:
+  \_ref_typespec: (work@top.f.pkg::mubi4_t)
+  |vpiInstance:
+  \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/AssignmentPatternInAssignmentPattern/dut.sv, line:6:1, endln:33:11
+  |vpiRange:
+  \_range: , line:11:22, endln:11:38
+    |vpiParent:
+    \_logic_typespec: , line:11:16, endln:11:38
+    |vpiLeftRange:
+    \_constant: , line:11:23, endln:11:33
+      |vpiParent:
+      \_range: , line:11:22, endln:11:38
+      |vpiDecompile:3
+      |vpiSize:64
+      |INT:3
+      |vpiConstType:7
+    |vpiRightRange:
+    \_constant: , line:11:36, endln:11:37
+      |vpiParent:
+      \_range: , line:11:22, endln:11:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
 \_struct_typespec: (pkg::mp_region_cfg_t), line:21:11, endln:23:4
   |vpiParent:
   \_ref_typespec: (work@top.f.HwDataAttr.pkg::data_region_attr_t.cfg)
@@ -4021,6 +4611,76 @@ design: (work@top)
     |vpiFullName:work@top.f.DATA_REG
     |vpiActual:
     \_struct_typespec: (pkg::data_region_attr_t), line:24:11, endln:27:4
+\_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+  |vpiParent:
+  \_ref_typespec: (work@top.f.DATA_REG)
+  |vpiName:pkg::flash_lcmgr_phase_e
+  |vpiInstance:
+  \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/AssignmentPatternInAssignmentPattern/dut.sv, line:6:1, endln:33:11
+  |vpiBaseTypespec:
+  \_ref_typespec: (work@top.f.DATA_REG.pkg::flash_lcmgr_phase_e)
+    |vpiParent:
+    \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+    |vpiFullName:work@top.f.DATA_REG.pkg::flash_lcmgr_phase_e
+    |vpiActual:
+    \_logic_typespec: , line:15:16, endln:15:27
+  |vpiEnumConst:
+  \_enum_const: (PhaseSeed), line:16:5, endln:16:14
+    |vpiParent:
+    \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+    |vpiName:PhaseSeed
+    |INT:0
+    |vpiDecompile:0
+    |vpiSize:2
+  |vpiEnumConst:
+  \_enum_const: (PhaseRma), line:17:5, endln:17:13
+    |vpiParent:
+    \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+    |vpiName:PhaseRma
+    |INT:1
+    |vpiDecompile:1
+    |vpiSize:2
+  |vpiEnumConst:
+  \_enum_const: (PhaseNone), line:18:5, endln:18:14
+    |vpiParent:
+    \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+    |vpiName:PhaseNone
+    |INT:2
+    |vpiDecompile:2
+    |vpiSize:2
+  |vpiEnumConst:
+  \_enum_const: (PhaseInvalid), line:19:5, endln:19:17
+    |vpiParent:
+    \_enum_typespec: (pkg::flash_lcmgr_phase_e), line:15:3, endln:20:25
+    |vpiName:PhaseInvalid
+    |INT:3
+    |vpiDecompile:3
+    |vpiSize:2
+\_logic_typespec: , line:15:16, endln:15:27
+  |vpiParent:
+  \_ref_typespec: (work@top.f.DATA_REG.pkg::flash_lcmgr_phase_e)
+  |vpiInstance:
+  \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/AssignmentPatternInAssignmentPattern/dut.sv, line:6:1, endln:33:11
+  |vpiRange:
+  \_range: , line:15:22, endln:15:27
+    |vpiParent:
+    \_logic_typespec: , line:15:16, endln:15:27
+    |vpiLeftRange:
+    \_constant: , line:15:23, endln:15:24
+      |vpiParent:
+      \_range: , line:15:22, endln:15:27
+      |vpiDecompile:1
+      |vpiSize:64
+      |UINT:1
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:15:25, endln:15:26
+      |vpiParent:
+      \_range: , line:15:22, endln:15:27
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
 \_struct_typespec: (pkg::mp_region_cfg_t), line:21:11, endln:23:4
   |vpiParent:
   \_ref_typespec: (work@top.f.DATA_REG)
@@ -4077,6 +4737,60 @@ design: (work@top)
 \_logic_typespec: , line:11:16, endln:11:38
   |vpiParent:
   \_ref_typespec: (work@top.f.DATA_REG.pkg::mp_region_cfg_t.en.pkg::mubi4_t)
+  |vpiInstance:
+  \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/AssignmentPatternInAssignmentPattern/dut.sv, line:6:1, endln:33:11
+  |vpiRange:
+  \_range: , line:11:22, endln:11:38
+    |vpiParent:
+    \_logic_typespec: , line:11:16, endln:11:38
+    |vpiLeftRange:
+    \_constant: , line:11:23, endln:11:33
+      |vpiParent:
+      \_range: , line:11:22, endln:11:38
+      |vpiDecompile:3
+      |vpiSize:64
+      |INT:3
+      |vpiConstType:7
+    |vpiRightRange:
+    \_constant: , line:11:36, endln:11:37
+      |vpiParent:
+      \_range: , line:11:22, endln:11:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
+  |vpiParent:
+  \_ref_typespec: (work@top.f.DATA_REG)
+  |vpiName:pkg::mubi4_t
+  |vpiInstance:
+  \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/AssignmentPatternInAssignmentPattern/dut.sv, line:6:1, endln:33:11
+  |vpiBaseTypespec:
+  \_ref_typespec: (work@top.f.DATA_REG.pkg::mubi4_t)
+    |vpiParent:
+    \_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
+    |vpiFullName:work@top.f.DATA_REG.pkg::mubi4_t
+    |vpiActual:
+    \_logic_typespec: , line:11:16, endln:11:38
+  |vpiEnumConst:
+  \_enum_const: (MuBi4True), line:12:5, endln:12:21
+    |vpiParent:
+    \_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
+    |vpiName:MuBi4True
+    |HEX:6
+    |vpiDecompile:4'h6
+    |vpiSize:4
+  |vpiEnumConst:
+  \_enum_const: (MuBi4False), line:13:5, endln:13:22
+    |vpiParent:
+    \_enum_typespec: (pkg::mubi4_t), line:11:3, endln:14:13
+    |vpiName:MuBi4False
+    |HEX:9
+    |vpiDecompile:4'h9
+    |vpiSize:4
+\_logic_typespec: , line:11:16, endln:11:38
+  |vpiParent:
+  \_ref_typespec: (work@top.f.DATA_REG.pkg::mubi4_t)
   |vpiInstance:
   \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/AssignmentPatternInAssignmentPattern/dut.sv, line:6:1, endln:33:11
   |vpiRange:
