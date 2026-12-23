@@ -21482,4 +21482,56 @@ end;
   EXPECT_EQ(checked, 2);
 }
 
+// A real literal, signed or not, is an actual of a REAL formal, not of an
+// INTEGER one: of two overloads of three arguments, f(-0.5, 0, -18) is the
+// REAL one even when the INTEGER one comes first (fixed_pkg's to_sfixed,
+// #4845).
+TEST(VhdlUhdmBuilder, RealLiteralActualPicksRealOverload) {
+  VhdlDesign d({{"t.vhd", R"(
+package p is
+  function f (x : integer; a : integer; b : integer := 0) return integer;
+  function f (x : real; a : integer; b : integer) return integer;
+end;
+package body p is
+  function f (x : integer; a : integer; b : integer := 0) return integer is
+  begin
+    return 1;
+  end;
+  function f (x : real; a : integer; b : integer) return integer is
+  begin
+    return 2;
+  end;
+end;
+use work.p.all;
+entity t is port (o1, o2, o3 : out integer); end;
+architecture a of t is
+begin
+  o1 <= f(-0.5, 0, -18);
+  o2 <= f(0.5, 0, 18);
+  o3 <= f(5, 0, 18);
+end;
+)"}},
+               {}, VhdlDesign::Options());
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const package* pk = findNamed<package>(d.get()->AllPackages(), "p");
+  ASSERT_NE(pk, nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Cont_assigns(), nullptr);
+  std::map<std::string, std::string> formal;
+  for (const cont_assign* ca : *top->Cont_assigns()) {
+    const func_call* fc = any_cast<const func_call*>(ca->Rhs());
+    ASSERT_NE(fc, nullptr);
+    ASSERT_NE(fc->Function(), nullptr);
+    const io_decl* x = fc->Function()->Io_decls()->at(0);
+    const typespec* t =
+        x->Typespec() ? x->Typespec()->Actual_typespec() : nullptr;
+    formal[std::string(ca->Lhs()->VpiName())] =
+        any_cast<const real_typespec*>(t) ? "real" : "other";
+  }
+  EXPECT_EQ(formal["o1"], "real");
+  EXPECT_EQ(formal["o2"], "real");
+  EXPECT_EQ(formal["o3"], "other");
+}
+
 }  // namespace SURELOG

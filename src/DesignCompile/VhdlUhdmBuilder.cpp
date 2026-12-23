@@ -4918,6 +4918,18 @@ class VhdlUhdmBuilder::Impl {
   // known here, one of them other than a literal's: an operand of unknown type
   // fits any formal.  Innermost first, as findVisible(); of the fitting ones,
   // the first that returns the type the context requires.
+  // A real literal, signed or not: 2.5, -0.000048.
+  static bool realLiteral(const any* x) {
+    while (const operation* op = any_cast<const operation*>(x)) {
+      if ((op->VpiOpType() != vpiMinusOp && op->VpiOpType() != vpiPlusOp) ||
+          op->Operands() == nullptr || op->Operands()->size() != 1)
+        return false;
+      x = op->Operands()->front();
+    }
+    const constant* k = any_cast<const constant*>(x);
+    return k && k->VpiConstType() == vpiRealConst;
+  }
+
   const Sym* userOperatorFor(const std::string& symbol, const expr* a,
                              const expr* b, const Ctx* c,
                              const VScope& sc) const {
@@ -4926,6 +4938,7 @@ class VhdlUhdmBuilder::Impl {
     // (math_complex's `"*" (l : complex; r : real)` in `a * 2.0`), signed
     // or not (std.env's `-1.0 + tr`).
     auto operandFamily = [&](const expr* x) {
+      if (realLiteral(x)) return std::string("#real");
       while (const operation* op = any_cast<const operation*>(x)) {
         if ((op->VpiOpType() != vpiMinusOp && op->VpiOpType() != vpiPlusOp) ||
             op->Operands() == nullptr || op->Operands()->size() != 1)
@@ -4934,8 +4947,6 @@ class VhdlUhdmBuilder::Impl {
         if (signed_ == nullptr) break;
         x = signed_;
       }
-      const constant* k = any_cast<const constant*>(x);
-      if (k && k->VpiConstType() == vpiRealConst) return std::string("#real");
       // "#agg": an aggregate, which fits a formal of any composite type
       // (`(a, t) = tagged_t'(a, '0')`, #4808), as "#str" one of a vector.
       if (const operation* op = any_cast<const operation*>(x);
@@ -12730,8 +12741,12 @@ class VhdlUhdmBuilder::Impl {
         if (set != syms) sets.push_back(set);
     std::vector<std::string> actualTypes;
     actualTypes.reserve(actuals.size());
+    // A real literal fits a formal of type REAL, not INTEGER:
+    // to_sfixed(-0.000048, 0, -18) is fixed_pkg's REAL overload (#4845).
     for (const Actual& a : actuals)
-      actualTypes.push_back(a.individual ? "" : exprFamily(a.x));
+      actualTypes.push_back(a.individual       ? ""
+                            : realLiteral(a.x) ? "#real"
+                                               : exprFamily(a.x));
     // Positional actuals, for sameElementKinds().
     std::vector<const any*> xs;
     for (const Actual& a : actuals) {
@@ -12818,7 +12833,7 @@ class VhdlUhdmBuilder::Impl {
         pos++;
       }
       if (f >= sy.formalTypes.size()) return false;
-      if (!typeFits(family(sy.formalTypes[f]), actualTypes[k])) return false;
+      if (!operandFits(family(sy.formalTypes[f]), actualTypes[k])) return false;
     }
     return true;
   }
