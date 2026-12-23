@@ -8309,6 +8309,36 @@ class VhdlUhdmBuilder::Impl {
     return false;
   }
 
+  // The text T'image(v) gives, `p` the prototype of T (LRM 16.2.2): a
+  // graphic character literal with its quotes, an enumeration literal in
+  // lower case (an extended identifier as it is), an integer in decimal.
+  // False for another value (a real, a physical one).
+  bool valImage(const Val& p, const Val& v, std::string& text) {
+    Val x = p;
+    if (!valAssign(x, v)) return false;
+    if (x.kind == Val::Char) {
+      // A character that is not graphic has the image of its name
+      // (character'image(nul) is "nul"): not known here.
+      if (x.i < 32 || x.i > 126) return false;
+      text = std::string{'\'', static_cast<char>(x.i), '\''};
+      return true;
+    }
+    if (x.kind != Val::Int) return false;
+    if (x.boolean) {
+      text = x.i ? "true" : "false";
+    } else if (x.et) {
+      if (x.et->Enum_consts() == nullptr || x.i < 0 ||
+          x.i >= static_cast<int64_t>(x.et->Enum_consts()->size()))
+        return false;
+      const std::string lit(
+          x.et->Enum_consts()->at(static_cast<size_t>(x.i))->VpiName());
+      text = !lit.empty() && lit[0] == '\\' ? lit : lower(lit);
+    } else {
+      text = std::to_string(x.i);
+    }
+    return true;
+  }
+
   // What follows the name of a type: an attribute (T'image(x), T'pos(x),
   // T'val(n), T'left, ...) or a conversion T(x).
   bool valTypeApply(const Sym* sy, const typespec* ts,
@@ -8353,25 +8383,9 @@ class VhdlUhdmBuilder::Impl {
       return true;
     }
     if (attr == "image") {
-      Val x = p;
-      if (!valAssign(x, *argp)) return false;
-      if (x.kind == Val::Char) {
-        hold = vString(std::string{'\'', static_cast<char>(x.i), '\''});
-        return true;
-      }
-      if (x.kind != Val::Int) return false;
-      if (x.boolean) {
-        hold = vString(x.i ? "true" : "false");
-      } else if (x.et) {
-        if (x.et->Enum_consts() == nullptr ||
-            x.i >= static_cast<int64_t>(x.et->Enum_consts()->size()))
-          return false;
-        const std::string lit(
-            x.et->Enum_consts()->at(static_cast<size_t>(x.i))->VpiName());
-        hold = vString(!lit.empty() && lit[0] == '\\' ? lit : lower(lit));
-      } else {
-        hold = vString(std::to_string(x.i));
-      }
+      std::string text;
+      if (!valImage(p, *argp, text)) return false;
+      hold = vString(text);
       return true;
     }
     if (attr == "value") {
@@ -13281,6 +13295,45 @@ class VhdlUhdmBuilder::Impl {
     return x;
   }
 
+  // T'image(x) of a static x of a scalar type T whose image is known here
+  // (an enumeration, BOOLEAN, CHARACTER, an integer type): the string
+  // literal of its text, boolean'image(false) = "false".  Null otherwise:
+  // a real or a physical T, an x not static, T'image(x) is left as it is.
+  expr* foldImageAttribute(const typespec* ts,
+                           VP::Association_listContext* args,
+                           VP::NameContext* part, VScope& sc) {
+    if (any_cast<const enum_typespec*>(ts) == nullptr &&
+        any_cast<const int_typespec*>(ts) == nullptr &&
+        any_cast<const integer_typespec*>(ts) == nullptr &&
+        any_cast<const bit_typespec*>(ts) == nullptr &&
+        any_cast<const byte_typespec*>(ts) == nullptr)
+      return nullptr;
+    const std::vector<VP::Association_elementContext*> els =
+        args->association_element();
+    Val p, arg;
+    std::string text;
+    if (els.size() != 1 || els[0]->formal_part() ||
+        !protoOfType(nullptr, ts, p) ||
+        !valActual(els[0]->actual_part(), sc, &p, arg) ||
+        !valImage(p, arg, text))
+      return nullptr;
+    // A STRING, never a bit string ("10" is integer'image(10)), of the
+    // subtype STRING(1 to n), as the attribute's value has (LRM 16.2.2).
+    std::string d = "\"";
+    for (char ch : text) {
+      if (ch == '"') d.push_back('"');
+      d.push_back(ch);
+    }
+    d.push_back('"');
+    constant* k = makeConst("STRING:" + text, (int32_t)text.size() * 8,
+                            vpiStringConst, d, part);
+    VRange r;
+    r.l = 1;
+    r.r = static_cast<int64_t>(text.size());
+    k->Typespec(refTs(boundedType(builtinType("string"), r, part), k));
+    return k;
+  }
+
   // The expression of a computed value: a literal, or a positional
   // aggregate of the values of its elements.  Null for what has no
   // literal here (a real, an enumeration literal, a null array).
@@ -13385,6 +13438,8 @@ class VhdlUhdmBuilder::Impl {
       }
     if (attr == "value" && args && ts)
       if (expr* k = foldValueAttribute(ts, args, part, sc)) return k;
+    if (attr == "image" && args && ts)
+      if (expr* k = foldImageAttribute(ts, args, part, sc)) return k;
     attribute_name* a = loc(s.MakeAttribute_name(), part);
     a->VpiName(attr);
     if (prefix) {

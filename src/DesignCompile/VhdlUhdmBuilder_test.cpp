@@ -17481,6 +17481,55 @@ end architecture;
   EXPECT_EQ(b->VpiValue(), "BIN:1");
 }
 
+TEST(VhdlUhdmBuilder, ImageAttributeOfStaticValue) {
+  // T'image(x) with a static x of an enumeration, BOOLEAN, CHARACTER or
+  // integer type folds to the string literal of its image (GHDL's
+  // gna/bug7751); of a real or a non-static x it is left as it is.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity t is
+  port (x : in integer;
+        b : out string(1 to 5); e : out string(1 to 3);
+        c : out string(1 to 3); n : out string(1 to 3);
+        k : out string(1 to 5);
+        xi : out string(1 to 11); r : out string(1 to 3));
+end entity;
+architecture a of t is
+  type e8 is (One, Two);
+  constant bool_img : string := boolean'image(False);
+begin
+  b <= boolean'image(False);
+  e <= e8'image(Two);
+  c <= character'image('a');
+  n <= integer'image(10 + 13);
+  k <= bool_img;
+  xi <= integer'image(x);
+  r <= real'image(1.5);
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  auto image = [&](std::string_view lhs) {
+    const constant* k = any_cast<const constant*>(contRhs(top, lhs));
+    return k ? std::string(k->VpiValue()) : std::string("not folded");
+  };
+  EXPECT_EQ(image("b"), "STRING:false");
+  EXPECT_EQ(image("e"), "STRING:two");
+  EXPECT_EQ(image("c"), "STRING:'a'");
+  EXPECT_EQ(image("n"), "STRING:23");
+  EXPECT_NE(any_cast<const attribute_name*>(contRhs(top, "xi")), nullptr);
+  EXPECT_NE(any_cast<const attribute_name*>(contRhs(top, "r")), nullptr);
+  // The constant's value.
+  const param_assign* pa = nullptr;
+  if (top->Param_assigns())
+    for (const param_assign* p : *top->Param_assigns())
+      if (p->Lhs() && p->Lhs()->VpiName() == "bool_img") pa = p;
+  ASSERT_NE(pa, nullptr);
+  const constant* kv = any_cast<const constant*>(pa->Rhs());
+  ASSERT_NE(kv, nullptr);
+  EXPECT_EQ(kv->VpiValue(), "STRING:false");
+}
+
 TEST(VhdlUhdmBuilder, IndexAttributeOfGenericArrayFormal) {
   // x'index as a subtype, x being a formal of a generic array type that
   // an instance maps to bit_vector(0 to 3): natural (#4623).
