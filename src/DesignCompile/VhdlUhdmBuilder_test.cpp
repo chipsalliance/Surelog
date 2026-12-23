@@ -14769,6 +14769,149 @@ end architecture;
   }
 }
 
+// A shared variable of a package changed by the constants of a root
+// architecture, each initialized by one call (NvcUnit simp/protfold2, #4825;
+// nvc 1.23.1: cr1.id = 1, cr2.id = 2): followed in the order of the
+// declarations, from a new protected object, when nothing else in the
+// design can call those subprograms or elaborate that architecture.
+TEST(VhdlUhdmBuilder, PackageSharedVariableOfRootConstants) {
+  auto design = [](std::string_view decls, std::string_view more = {}) {
+    return StrCat(R"(
+package pk is
+  type id_alloc_t is protected
+    impure function next_id return integer;
+  end protected;
+  type rec_t is record
+    id : integer;
+  end record;
+  impure function get_next_rec return rec_t;
+  function pick(a, b : rec_t) return rec_t;
+end package;
+package body pk is
+  type id_alloc_t is protected body
+    variable counter : integer := 0;
+    impure function next_id return integer is
+    begin
+      counter := counter + 1;
+      return counter;
+    end function;
+  end protected body;
+  shared variable id_alloc : id_alloc_t;
+  impure function get_next_rec return rec_t is
+  begin
+    return (id => id_alloc.next_id);
+  end function;
+  function pick(a, b : rec_t) return rec_t is
+  begin
+    return b;
+  end function;
+end package body;
+use work.pk.all;
+entity sub is
+  generic (r1, r2 : rec_t);
+end entity;
+architecture a of sub is
+begin
+  g1 : if r1.id = 1 generate end generate;
+  g2 : if r2.id = 2 generate end generate;
+end architecture;
+use work.pk.all;
+entity top is end entity;
+architecture a of top is
+)",
+                  decls, R"(
+begin
+  u : entity work.sub generic map (cr1, cr2);
+end architecture;
+)",
+                  more);
+  };
+  auto scopes = [](const VhdlDesign& d) {
+    class Scopes : public UhdmListener {
+     public:
+      std::set<std::string> take() { return std::move(m_names); }
+      void enterGen_scope_array(const gen_scope_array* g) override {
+        m_names.insert(std::string(g->VpiFullName()));
+      }
+
+     private:
+      std::set<std::string> m_names;
+    } s;
+    s.listenAny(d.get()->TopModules()->at(0));
+    return s.take();
+  };
+  const std::string inOrder = design(R"(
+  constant cr1 : rec_t := get_next_rec;
+  constant cr2 : rec_t := get_next_rec;)");
+  VhdlDesign d(std::vector<std::string_view>{inOrder});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  EXPECT_EQ(scopes(d),
+            (std::set<std::string>{"work@top.u.g1", "work@top.u.g2"}));
+
+  // Where another call could come first, or the order is not the
+  // declarations', the calls are not followed: the generates stay
+  // undecided, as before.
+  auto refused = [](const VhdlDesign& r) {
+    return !r.reports(ErrorDefinition::UHDM_UNSUPPORTED_STMT).empty();
+  };
+  const std::string bare = R"(
+  constant cr1 : rec_t := get_next_rec;
+  constant cr2 : rec_t := get_next_rec;)";
+  const std::vector<std::string> cases = {
+      // top instantiated: not a root.
+      design(bare, R"(
+entity wrap is end entity;
+architecture a of wrap is begin
+  w : entity work.top;
+end architecture;
+)"),
+      // A call inside an expression.
+      design(R"(
+  constant cr1 : rec_t := (id => get_next_rec.id);
+  constant cr2 : rec_t := get_next_rec;)"),
+      // Two calls in one expression.
+      design(R"(
+  constant cr1 : rec_t := get_next_rec;
+  constant cr2 : rec_t := pick(get_next_rec, get_next_rec);)"),
+      // A call outside the initial value of a constant.
+      design(StrCat(bare, R"(
+  signal s : rec_t := get_next_rec;)")),
+      // The constants in an architecture that is instantiated.
+      [&] {
+        std::string s = design(R"(
+  constant cr1 : rec_t := (id => 1);
+  constant cr2 : rec_t := (id => 2);)",
+                               R"(
+use work.pk.all;
+entity mid is end entity;
+architecture a of mid is
+  constant m1 : rec_t := get_next_rec;
+  constant m2 : rec_t := get_next_rec;
+begin
+  v : entity work.sub generic map (m1, m2);
+end architecture;
+entity root2 is end entity;
+architecture a of root2 is begin
+  m : entity work.mid;
+end architecture;
+)");
+        return s;
+      }(),
+  };
+  for (const std::string& src : cases) {
+    VhdlDesign r(std::vector<std::string_view>{src});
+    ASSERT_NE(r.get(), nullptr);
+    EXPECT_TRUE(refused(r)) << src;
+  }
+  // An instance of top from SystemVerilog.
+  VhdlDesign sv({{"top.vhd", inOrder},
+                 {"sv_top.sv", "module sv_top; top t(); endmodule\n"}});
+  ASSERT_NE(sv.get(), nullptr);
+  EXPECT_TRUE(refused(sv));
+}
+
 // A real constant of a precompiled package (ieee.math_real's MATH_PI)
 // has its value: an expression over it is static.
 TEST(VhdlUhdmBuilder, PrecompiledRealConstantHasValue) {
