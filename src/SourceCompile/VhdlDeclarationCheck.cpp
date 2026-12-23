@@ -1,0 +1,568 @@
+/*
+ Copyright 2026 Alain Dargelas
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+ http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ */
+
+/*
+ * File:   VhdlDeclarationCheck.cpp
+ *
+ * A name is declared at most once in a VHDL declarative region (LRM 2008
+ * 12.3): two declarations of one region that are homographs are an error.
+ * Two declarations are homographs unless both are overloadable (a
+ * subprogram, an enumeration literal) -- their profiles are not compared
+ * here, so two overloadable ones are never reported.
+ *
+ * A physical unit is taken as overloadable, as nvc takes it.
+ *
+ * The regions (LRM 12.1): an entity with each of its architectures (in
+ * VHDL-2002 an architecture is a region of its own, inside its entity's), a
+ * package with its body, a subprogram (its formals and its declarative
+ * part), a process, a block (its generics, ports and declarative part), each
+ * body of a generate statement (with the parameter of a for-generate), a
+ * component, a protected type, a VHDL-2019 sequential block.  The label of a
+ * concurrent statement is declared in the region of the statement part it
+ * is in.  The label of a sequential statement is not checked: as nvc does,
+ * two loops of one process may have the same label.
+ *
+ * A second declaration that completes the first is not a homograph: the
+ * full constant of a deferred constant, the full type of an incomplete type,
+ * the body of a protected type, the body of a package declared in a
+ * declarative part.
+ */
+
+#include <parser/VhdlParser.h>
+
+#include <algorithm>
+#include <cctype>
+#include <cstdint>
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "Surelog/Common/PathId.h"
+#include "Surelog/ErrorReporting/Error.h"
+#include "Surelog/ErrorReporting/ErrorContainer.h"
+#include "Surelog/ErrorReporting/ErrorDefinition.h"
+#include "Surelog/ErrorReporting/Location.h"
+#include "Surelog/SourceCompile/SymbolTable.h"
+#include "Surelog/SourceCompile/VhdlParseFile.h"
+
+namespace SURELOG {
+
+namespace {
+
+using P = VhdlParser;
+
+// What a second declaration of the same name may be.
+enum class Kind : uint8_t {
+  Plain,         // not overloadable
+  Overloadable,  // subprogram, enumeration literal
+  Alias,         // an alias without a signature: of an object or not
+};
+
+// The declarations a later one completes instead of repeating.
+enum class Role : uint8_t {
+  None,
+  DeferredConstant,  // completed by a constant
+  Constant,
+  IncompleteType,  // completed by a type
+  Type,
+  ProtectedType,  // completed by a protected type body
+  ProtectedBody,
+  Package,  // completed by a package body
+  PackageBody,
+};
+
+struct Decl {
+  Kind kind = Kind::Plain;
+  Role role = Role::None;
+  bool completed = false;
+  PathId file;
+  uint32_t line = 0;
+  uint32_t column = 0;
+  std::string text;  // as written
+};
+
+struct Region {
+  std::map<std::string, std::vector<Decl>> decls;
+  // The regions of the packages declared in this one's declarative part,
+  // which their bodies extend.
+  std::map<std::string, std::shared_ptr<const Region>> packages;
+};
+
+std::string keyOf(std::string name) {
+  if (name.empty() || name[0] != '\\')
+    std::transform(name.begin(), name.end(), name.begin(),
+                   [](unsigned char c) { return std::tolower(c); });
+  return name;
+}
+
+class Checker {
+ public:
+  explicit Checker(ErrorContainer* errors, SymbolTable* symbols)
+      : m_errors(errors), m_symbols(symbols) {}
+
+  void file(VhdlParseFile* f) {
+    auto* df = dynamic_cast<P::Design_fileContext*>(f->getTree());
+    if (df == nullptr) return;
+    m_file = f->getFileId();
+    const std::string lib = keyOf(f->getLibrary());
+    for (P::Design_unitContext* du : df->design_unit()) {
+      P::Library_unitContext* lu = du->library_unit();
+      if (lu == nullptr) continue;
+      if (P::Primary_unitContext* pu = lu->primary_unit()) {
+        if (P::Entity_declarationContext* e = pu->entity_declaration()) {
+          Region r;
+          entity(r, e);
+          if (!e->identifier().empty())
+            m_entities[lib + "." + keyOf(e->identifier(0)->getText())] = r;
+        } else if (P::Package_declarationContext* p =
+                       pu->package_declaration()) {
+          Region r;
+          package(r, p);
+          if (!p->identifier().empty())
+            m_packages[lib + "." + keyOf(p->identifier(0)->getText())] = r;
+        }
+      } else if (P::Secondary_unitContext* su = lu->secondary_unit()) {
+        if (P::Architecture_bodyContext* a = su->architecture_body()) {
+          // The architecture extends the region of its entity -- except in
+          // VHDL-2002, where it is a region of its own, nested in the
+          // entity's (as GHDL takes gna/issue542 under --std=02).
+          Region r;
+          if (P::NameContext* n = a->name(); n && f->getStandard() != 2002) {
+            auto it = m_entities.find(lib + "." + keyOf(n->getText()));
+            if (it != m_entities.end()) r = it->second;
+          }
+          architecture(r, a);
+        } else if (P::Package_bodyContext* b = su->package_body()) {
+          Region r;
+          if (!b->identifier().empty()) {
+            auto it =
+                m_packages.find(lib + "." + keyOf(b->identifier(0)->getText()));
+            if (it != m_packages.end()) r = it->second;
+          }
+          packageBody(r, b);
+        }
+      }
+    }
+  }
+
+ private:
+  ErrorContainer* const m_errors;
+  SymbolTable* const m_symbols;
+  PathId m_file;
+  // The regions of the entities and packages met so far, by library.name:
+  // the last one analyzed is the one a secondary unit extends.
+  std::map<std::string, Region> m_entities;
+  std::map<std::string, Region> m_packages;
+
+  static bool completes(const Decl& first, const Decl& second) {
+    if (first.completed) return false;
+    switch (first.role) {
+      case Role::DeferredConstant:
+        return second.role == Role::Constant;
+      case Role::IncompleteType:
+        return second.role == Role::Type || second.role == Role::ProtectedType;
+      case Role::ProtectedType:
+        return second.role == Role::ProtectedBody;
+      case Role::Package:
+        return second.role == Role::PackageBody;
+      default:
+        return false;
+    }
+  }
+
+  void declare(Region& r, antlr4::ParserRuleContext* at,
+               const std::string& text, Kind kind = Kind::Plain,
+               Role role = Role::None) {
+    if (at == nullptr || text.empty()) return;
+    Decl d;
+    d.kind = kind;
+    d.role = role;
+    d.file = m_file;
+    d.text = text;
+    if (antlr4::Token* t = at->getStart()) {
+      d.line = static_cast<uint32_t>(t->getLine());
+      d.column = static_cast<uint32_t>(t->getCharPositionInLine() + 1);
+    }
+    std::vector<Decl>& same = r.decls[keyOf(text)];
+    const Decl* clash = nullptr;
+    bool completion = false;
+    for (Decl& e : same) {
+      if (completes(e, d)) {
+        e.completed = true;
+        completion = true;
+        break;
+      }
+      // Two overloadable declarations differ by their profiles, which are
+      // not compared; an alias without a signature may denote a subprogram.
+      if (e.kind != Kind::Plain && d.kind != Kind::Plain) continue;
+      if (clash == nullptr) clash = &e;
+    }
+    if (!completion && clash != nullptr) {
+      Location loc(d.file, d.line, d.column, m_symbols->registerSymbol(text));
+      Location prev(clash->file, clash->line, clash->column,
+                    m_symbols->registerSymbol(clash->text));
+      Error err(ErrorDefinition::COMP_VHDL_DUPLICATE_DECLARATION, loc, prev);
+      m_errors->addError(err);
+    }
+    same.push_back(std::move(d));
+  }
+
+  void declare(Region& r, P::IdentifierContext* id, Kind kind = Kind::Plain,
+               Role role = Role::None) {
+    if (id != nullptr) declare(r, id, id->getText(), kind, role);
+  }
+  void declare(Region& r, P::Identifier_listContext* ids,
+               Role role = Role::None) {
+    if (ids == nullptr) return;
+    for (P::IdentifierContext* id : ids->identifier())
+      declare(r, id, Kind::Plain, role);
+  }
+  void declare(Region& r, P::DesignatorContext* d, Kind kind) {
+    if (d != nullptr) declare(r, d, d->getText(), kind);
+  }
+
+  // --- Interface lists -----------------------------------------------------
+
+  void interfaces(Region& r, P::Interface_listContext* l) {
+    if (l == nullptr) return;
+    for (P::Interface_elementContext* ie : l->interface_element()) {
+      P::Interface_declarationContext* d = ie->interface_declaration();
+      if (d == nullptr) continue;
+      if (P::Interface_object_declarationContext* o =
+              d->interface_object_declaration()) {
+        if (auto* c = o->interface_constant_declaration())
+          declare(r, c->identifier_list());
+        else if (auto* s = o->interface_signal_declaration())
+          declare(r, s->identifier_list());
+        else if (auto* v = o->interface_variable_declaration())
+          declare(r, v->identifier_list());
+        else if (auto* f = o->interface_file_declaration())
+          declare(r, f->identifier_list());
+      } else if (auto* t = d->interface_type_declaration()) {
+        if (auto* it = t->interface_incomplete_type_declaration())
+          declare(r, it->identifier());
+      } else if (auto* s = d->interface_subprogram_declaration()) {
+        if (auto* spec = s->interface_subprogram_specification()) {
+          if (auto* p = spec->interface_procedure_specification())
+            declare(r, p->designator(), Kind::Overloadable);
+          else if (auto* f = spec->interface_function_specification())
+            declare(r, f->designator(), Kind::Overloadable);
+        }
+      } else if (auto* p = d->interface_package_declaration()) {
+        declare(r, p->identifier());
+      }
+    }
+  }
+  void generics(Region& r, P::Generic_clauseContext* g) {
+    if (g != nullptr && g->generic_list() != nullptr)
+      interfaces(r, g->generic_list()->interface_list());
+  }
+  void ports(Region& r, P::Port_clauseContext* p) {
+    if (p != nullptr && p->port_list() != nullptr)
+      interfaces(r, p->port_list()->interface_list());
+  }
+
+  // --- Design units --------------------------------------------------------
+
+  void entity(Region& r, P::Entity_declarationContext* e) {
+    generics(r, e->generic_clause());
+    ports(r, e->port_clause());
+    for (P::Entity_declarative_itemContext* i : e->entity_declarative_item())
+      item(r, i);
+    for (P::Entity_statementContext* s : e->entity_statement()) {
+      if (P::LabelContext* l = s->label()) declare(r, l->identifier());
+      if (P::Process_statementContext* p = s->process_statement()) process(p);
+    }
+  }
+
+  void architecture(Region& r, P::Architecture_bodyContext* a) {
+    for (P::Block_declarative_itemContext* i : a->block_declarative_item())
+      item(r, i);
+    for (P::Concurrent_statementContext* s : a->concurrent_statement())
+      statement(r, s);
+  }
+
+  void package(Region& r, P::Package_declarationContext* p) {
+    generics(r, p->generic_clause());
+    for (P::Package_declarative_itemContext* i : p->package_declarative_item())
+      item(r, i);
+  }
+
+  void packageBody(Region& r, P::Package_bodyContext* b) {
+    for (P::Process_declarative_itemContext* i : b->process_declarative_item())
+      item(r, i);
+  }
+
+  // --- Declarative items ---------------------------------------------------
+
+  void subprogramSpec(Region& r, P::Subprogram_specificationContext* spec) {
+    if (spec == nullptr) return;
+    P::Subprogram_headerContext* h = nullptr;
+    P::Formal_parameter_listContext* f = nullptr;
+    if (auto* p = spec->procedure_specification()) {
+      h = p->subprogram_header();
+      f = p->formal_parameter_list();
+    } else if (auto* fn = spec->function_specification()) {
+      h = fn->subprogram_header();
+      f = fn->formal_parameter_list();
+    }
+    if (h != nullptr && h->generic_list() != nullptr)
+      interfaces(r, h->generic_list()->interface_list());
+    if (f != nullptr) interfaces(r, f->interface_list());
+  }
+
+  static P::DesignatorContext* designatorOf(
+      P::Subprogram_specificationContext* spec) {
+    if (spec == nullptr) return nullptr;
+    if (auto* p = spec->procedure_specification()) return p->designator();
+    if (auto* f = spec->function_specification()) return f->designator();
+    return nullptr;
+  }
+
+  void typeDecl(Region& r, P::Type_declarationContext* t) {
+    if (auto* inc = t->incomplete_type_declaration()) {
+      declare(r, inc->identifier(), Kind::Plain, Role::IncompleteType);
+      return;
+    }
+    P::Full_type_declarationContext* f = t->full_type_declaration();
+    if (f == nullptr) return;
+    P::Type_definitionContext* def = f->type_definition();
+    Role role = Role::Type;
+    if (def != nullptr) {
+      if (auto* pt = def->protected_type_definition()) {
+        if (auto* d = pt->protected_type_declaration()) {
+          role = Role::ProtectedType;
+          Region inner;
+          generics(inner, d->generic_clause());
+          for (auto* i : d->protected_type_declarative_item()) {
+            if (auto* sd = i->subprogram_declaration()) {
+              declare(inner, designatorOf(sd->subprogram_specification()),
+                      Kind::Overloadable);
+              Region formals;
+              subprogramSpec(formals, sd->subprogram_specification());
+            } else if (auto* si = i->subprogram_instantiation_declaration()) {
+              declare(inner, si->designator(), Kind::Overloadable);
+            } else if (auto* pv = i->private_variable_declaration()) {
+              if (auto* v = pv->variable_declaration())
+                declare(inner, v->identifier_list());
+            } else if (auto* al = i->alias_declaration()) {
+              alias(inner, al);
+            }
+          }
+        } else if (auto* b = pt->protected_type_body()) {
+          role = Role::ProtectedBody;
+          Region inner;
+          for (auto* i : b->process_declarative_item()) item(inner, i);
+        }
+      }
+    }
+    declare(r, f->identifier(), Kind::Plain, role);
+    if (def == nullptr) return;
+    if (auto* s = def->scalar_type_definition()) {
+      if (auto* en = s->enumeration_type_definition()) {
+        for (P::Enumeration_literalContext* l : en->enumeration_literal())
+          declare(r, l, l->getText(), Kind::Overloadable);
+      } else if (auto* ph = s->physical_type_definition()) {
+        // A unit is taken as nvc takes it: two physical types may each
+        // have an `fs`, and a function may have a unit's name.
+        if (auto* pu = ph->primary_unit_declaration())
+          declare(r, pu->identifier(), Kind::Overloadable);
+        for (auto* su : ph->secondary_unit_declaration())
+          declare(r, su->identifier(), Kind::Overloadable);
+      }
+    }
+  }
+
+  void alias(Region& r, P::Alias_declarationContext* a) {
+    P::Alias_designatorContext* d = a->alias_designator();
+    if (d == nullptr) return;
+    // An alias of a subprogram or of an enumeration literal is overloadable:
+    // with a signature, or with an operator or a character designator, it
+    // is one; with a subtype indication it is an object alias.
+    Kind kind = Kind::Alias;
+    if (a->signature() != nullptr || d->identifier() == nullptr)
+      kind = Kind::Overloadable;
+    else if (a->subtype_indication() != nullptr)
+      kind = Kind::Plain;
+    declare(r, d, d->getText(), kind);
+  }
+
+  void item(Region& r, P::Process_or_package_declarative_itemContext* i) {
+    if (auto* sd = i->subprogram_declaration()) {
+      declare(r, designatorOf(sd->subprogram_specification()),
+              Kind::Overloadable);
+      Region formals;
+      subprogramSpec(formals, sd->subprogram_specification());
+    } else if (auto* si = i->subprogram_instantiation_declaration()) {
+      declare(r, si->designator(), Kind::Overloadable);
+    } else if (auto* pd = i->package_declaration()) {
+      Region inner;
+      package(inner, pd);
+      if (!pd->identifier().empty()) {
+        declare(r, pd->identifier(0), Kind::Plain, Role::Package);
+        r.packages[keyOf(pd->identifier(0)->getText())] =
+            std::make_shared<const Region>(std::move(inner));
+      }
+    } else if (auto* pi = i->package_instantiation_declaration()) {
+      declare(r, pi->identifier());
+    } else if (auto* t = i->type_declaration()) {
+      typeDecl(r, t);
+    } else if (auto* st = i->subtype_declaration()) {
+      declare(r, st->identifier());
+    } else if (auto* c = i->constant_declaration()) {
+      declare(r, c->identifier_list(),
+              c->conditional_expression() == nullptr ? Role::DeferredConstant
+                                                     : Role::Constant);
+    } else if (auto* v = i->variable_declaration()) {
+      declare(r, v->identifier_list());
+    } else if (auto* f = i->file_declaration()) {
+      declare(r, f->identifier_list());
+    } else if (auto* a = i->alias_declaration()) {
+      alias(r, a);
+    } else if (auto* ad = i->attribute_declaration()) {
+      declare(r, ad->identifier());
+    } else if (auto* gt = i->group_template_declaration()) {
+      declare(r, gt->identifier());
+    } else if (auto* g = i->group_declaration()) {
+      declare(r, g->identifier());
+    }
+  }
+
+  void item(Region& r, P::Process_declarative_itemContext* i) {
+    if (auto* pp = i->process_or_package_declarative_item()) {
+      item(r, pp);
+    } else if (auto* b = i->subprogram_body()) {
+      P::Subprogram_specificationContext* spec = b->subprogram_specification();
+      declare(r, designatorOf(spec), Kind::Overloadable);
+      Region inner;
+      subprogramSpec(inner, spec);
+      for (auto* d : b->process_declarative_item()) item(inner, d);
+      sequential(b);
+    } else if (auto* pb = i->package_body()) {
+      if (pb->identifier().empty()) return;
+      const std::string key = keyOf(pb->identifier(0)->getText());
+      declare(r, pb->identifier(0), Kind::Plain, Role::PackageBody);
+      Region inner;
+      if (auto it = r.packages.find(key); it != r.packages.end())
+        inner = *it->second;
+      packageBody(inner, pb);
+    }
+  }
+
+  void component(Region& r, P::Component_declarationContext* c) {
+    if (!c->identifier().empty()) declare(r, c->identifier(0));
+    Region inner;
+    generics(inner, c->generic_clause());
+    ports(inner, c->port_clause());
+  }
+
+  void item(Region& r, P::Entity_declarative_itemContext* i) {
+    if (auto* s = i->signal_declaration()) {
+      declare(r, s->identifier_list());
+    } else if (auto* mv = i->mode_view_declaration()) {
+      if (!mv->identifier().empty()) declare(r, mv->identifier(0));
+    } else if (auto* p = i->process_declarative_item()) {
+      item(r, p);
+    }
+  }
+
+  void item(Region& r, P::Block_declarative_itemContext* i) {
+    if (auto* e = i->entity_declarative_item())
+      item(r, e);
+    else if (auto* c = i->component_declaration())
+      component(r, c);
+  }
+
+  void item(Region& r, P::Package_declarative_itemContext* i) {
+    if (auto* pp = i->process_or_package_declarative_item()) {
+      item(r, pp);
+    } else if (auto* s = i->signal_declaration()) {
+      declare(r, s->identifier_list());
+    } else if (auto* c = i->component_declaration()) {
+      component(r, c);
+    } else if (auto* mv = i->mode_view_declaration()) {
+      if (!mv->identifier().empty()) declare(r, mv->identifier(0));
+    }
+  }
+
+  // --- Statements ----------------------------------------------------------
+
+  void process(P::Process_statementContext* p) {
+    Region inner;
+    for (auto* d : p->process_declarative_item()) item(inner, d);
+    sequential(p);
+  }
+
+  // The VHDL-2019 sequential blocks of the statements below `c`, each a
+  // region.  (The declarative items of `c` are checked by the caller.)
+  void sequential(antlr4::tree::ParseTree* c) {
+    for (antlr4::tree::ParseTree* child : c->children) {
+      if (dynamic_cast<P::Process_declarative_itemContext*>(child)) continue;
+      if (auto* b =
+              dynamic_cast<P::Sequential_block_statementContext*>(child)) {
+        Region inner;
+        for (auto* d : b->process_declarative_item()) item(inner, d);
+      }
+      sequential(child);
+    }
+  }
+
+  void generateBody(P::Generate_statement_bodyContext* b,
+                    P::Parameter_specificationContext* param = nullptr) {
+    Region inner;
+    if (param != nullptr) declare(inner, param->identifier());
+    if (b == nullptr) return;
+    for (auto* i : b->block_declarative_item()) item(inner, i);
+    for (auto* s : b->concurrent_statement()) statement(inner, s);
+  }
+
+  void statement(Region& r, P::Concurrent_statementContext* s) {
+    if (P::LabelContext* l = s->label()) declare(r, l->identifier());
+    if (auto* b = s->block_statement()) {
+      Region inner;
+      if (P::Block_headerContext* h = b->block_header()) {
+        generics(inner, h->generic_clause());
+        ports(inner, h->port_clause());
+      }
+      for (auto* i : b->block_declarative_item()) item(inner, i);
+      for (auto* c : b->concurrent_statement()) statement(inner, c);
+    } else if (auto* g = s->generate_statement()) {
+      if (auto* f = g->for_generate_statement()) {
+        generateBody(f->generate_statement_body(),
+                     f->parameter_specification());
+      } else if (auto* i = g->if_generate_statement()) {
+        for (auto* b : i->generate_statement_body()) generateBody(b);
+      } else if (auto* c = g->case_generate_statement()) {
+        for (auto* a : c->case_generate_alternative())
+          generateBody(a->generate_statement_body());
+      }
+    } else if (auto* o = s->concurrent_statement_with_optional_label()) {
+      if (auto* p = o->process_statement()) process(p);
+    }
+  }
+};
+
+}  // namespace
+
+void VhdlParseFile::checkDeclarations(const std::vector<VhdlParseFile*>& files,
+                                      ErrorContainer* errors,
+                                      SymbolTable* symbols) {
+  Checker checker(errors, symbols);
+  for (VhdlParseFile* f : files) checker.file(f);
+}
+
+}  // namespace SURELOG

@@ -1293,9 +1293,11 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1610.cob.vhd -l issue1610.cob.vhd.log
+[ERR:CP0387] ${SURELOG_DIR}/third_party/tests/NvcUnitCob/parse/issue1610.cob.vhd:42:5: "u" is already declared in this declarative region,
+             ${SURELOG_DIR}/third_party/tests/NvcUnitCob/parse/issue1610.cob.vhd:22:5: previous declaration.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../NvcUnit/parse/issue367.vhd issue367.use.vhd -l issue367.use.vhd.log
@@ -1714,9 +1716,11 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue35
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue359.cob.vhd -l issue359.cob.vhd.log
+[ERR:CP0387] ${SURELOG_DIR}/third_party/tests/NvcUnitCob/sem/issue359.cob.vhd:13:15: "foo" is already declared in this declarative region,
+             ${SURELOG_DIR}/third_party/tests/NvcUnitCob/sem/issue359.cob.vhd:6:5: previous declaration.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue359a.cob.vhd -l issue359a.cob.vhd.log
@@ -2124,6 +2128,6 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../
 Processed 336 tests.
 [  FATAL] : 0
 [ SYNTAX] : 36
-[  ERROR] : 32
+[  ERROR] : 34
 [WARNING] : 37
 [   NOTE] : 0

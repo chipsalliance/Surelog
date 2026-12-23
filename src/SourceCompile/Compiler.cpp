@@ -829,6 +829,8 @@ bool Compiler::parseVhdl_() {
     }
     m_vhdlParseFiles.push_back(std::move(parser));
   }
+  VhdlParseFile::checkDeclarations(getVhdlParseFiles(), m_errors,
+                                   m_symbolTable);
   return ok;
 }
 
@@ -1009,6 +1011,8 @@ bool Compiler::addVhdlSvBind_() {
   } else {
     VhdlUhdmBuilder::SvMirror scan;
     scanSvSources_(scan);
+    const std::vector<std::pair<std::string, std::string>> topGenerics =
+        vhdlTopGenerics();
     const bool precompiled = m_commandLineParser->precompiledCacheAllowed() &&
                              m_commandLineParser->getPrecompiledDirId();
     requests = VhdlUhdmBuilder::probe(
@@ -1018,7 +1022,7 @@ bool Compiler::addVhdlSvBind_() {
         precompiled ? FileSystem::getInstance()->toPlatformAbsPath(
                           m_commandLineParser->getPrecompiledDirId())
                     : std::filesystem::path(),
-        m_commandLineParser->gc(), &m_vhdlTops);
+        m_commandLineParser->gc(), &m_vhdlTops, &topGenerics);
     m_vhdlForcedMirror = mirror;
     dropKeywordRequests(requests);
     if (vhdlSvBindNeedsPreRun_(requests, scan)) {
@@ -1053,6 +1057,15 @@ bool Compiler::addVhdlSvBind_() {
   CompilationUnit* compUnit = m_commonCompilationUnit;
   addSourceFile_(fileId, compUnit);
   return true;
+}
+
+std::vector<std::pair<std::string, std::string>> Compiler::vhdlTopGenerics()
+    const {
+  std::vector<std::pair<std::string, std::string>> out;
+  for (const auto& [nameId, value] : m_commandLineParser->getParamList())
+    out.emplace_back(m_commandLineParser->getSymbolTable()->getSymbol(nameId),
+                     value);
+  return out;
 }
 
 std::vector<VhdlParseFile*> Compiler::getVhdlParseFiles() const {

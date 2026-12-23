@@ -435,6 +435,9 @@ bool ErrorDefinition::init() {
       "Parallel module path \"%s\" connects terminals of different widths");
   rec(COMP_UDP_TOO_MANY_DELAYS, ERROR, COMP,
       "A UDP instance takes at most two delays: %s");
+  rec(COMP_VHDL_DUPLICATE_DECLARATION, ERROR, COMP,
+      "\"%s\" is already declared in this declarative region",
+      "%exloc previous declaration");
   rec(COMP_NO_METHOD_FOR_TYPE, ERROR, COMP,
       "Function \"%exobj\" is not defined for variable %s",
       "%exloc type definition");
@@ -580,6 +583,8 @@ bool ErrorDefinition::init() {
       "Closing label does not match the name of the %s");
   rec(ELAB_BLOCK_SPECIFICATION_MISMATCH, ERROR, ELAB,
       "Block specification does not match the architecture name: %s");
+  rec(ELAB_COMMAND_LINE_GENERIC_TYPE, ERROR, ELAB,
+      "Command line override is not a value of the generic's type: %s");
   rec(ELAB_SYSTEM_FATAL, FATAL, ELAB, "Fatal elaboration %s");
   rec(ELAB_SYSTEM_ERROR, ERROR, ELAB, "Elaboration error %s");
   rec(ELAB_SYSTEM_WARNING, WARNING, ELAB, "Elaboration warning %s");

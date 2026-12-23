@@ -527,9 +527,9 @@ entity tdiv is
   port (n : out natural);
 end entity;
 architecture rtl of tdiv is
-  constant N : natural := PERIOD / 10 ns;
+  constant ND : natural := PERIOD / 10 ns;
 begin
-  n <= N;
+  n <= ND;
 end architecture;
 )"},
                 {"top.sv", R"(
@@ -19409,7 +19409,7 @@ TEST(VhdlUhdmBuilder, OverloadedEnumLiteralByContext) {
 entity t is port (b : out boolean; p : out integer); end entity;
 architecture a of t is
   type ENUM2 is (TRUE, FALSE);
-  type big is (a, b, c, d, e, f, g);
+  type big is (a, bb, c, d, e, f, g);
   type small is (f, g, h, i);
 begin
   b <= true;
@@ -20993,6 +20993,232 @@ end architecture;
     const std::string& v = folded[name];
     EXPECT_TRUE(v == "BIN:1" || v == "UINT:1") << name << " = " << v;
   }
+}
+
+// A name is declared once in a declarative region (LRM 2008 12.3, #4833):
+// a constant of a package body that repeats one of its package, a signal or
+// a concurrent statement label of an architecture that repeats a port, a
+// generic, a signal, a component or another label of the region, an object
+// of a process or of a subprogram that repeats another one or a formal.
+// nvc 1.23.1 rejects each.
+TEST(VhdlUhdmBuilder, DuplicateDeclarationInRegion) {
+  constexpr std::string_view kDup = R"(
+package q is
+  constant k : integer := 1;
+  function h return integer;
+end package;
+package body q is
+  constant k : bit := '0';
+  function h return integer is begin return 1; end function;
+end package body;
+
+entity sub is port (i : in bit; o : out bit); end entity;
+architecture rtl of sub is begin o <= i; end architecture;
+
+entity top is
+  generic (w : integer := 1);
+  port (a : in bit; y : out bit);
+end entity;
+architecture rtl of top is
+  signal u : bit;
+  constant w : integer := 2;
+  signal y : bit;
+  component comp is port (i : in bit; o : out bit); end component;
+  type t is (red, green);
+  signal green : bit;
+  function f (x : bit) return bit is
+    variable x : bit;
+  begin
+    return x;
+  end function;
+begin
+  u <= a;
+  u : entity work.sub port map (i => u, o => y);
+  a : process (a) begin end process;
+  comp : comp port map (i => a, o => open);
+  l : y <= a;
+  l : y <= a;
+  p : process (a)
+    variable v : bit;
+    constant v : bit := '0';
+  begin
+  end process;
+end architecture;
+)";
+  VhdlDesign d({kDup});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.reports(ErrorDefinition::COMP_VHDL_DUPLICATE_DECLARATION),
+            (std::vector<std::string>{"k", "w", "y", "green", "x", "u", "a",
+                                      "comp", "l", "v"}));
+}
+
+// What is no repetition: a name of an enclosing region declared again in a
+// generate, a block or a process, which have their own; overloaded
+// subprograms and enumeration literals; a deferred constant and its full
+// declaration, an incomplete type and its full type, a protected type and
+// its body; two loops of one process with the same label (as nvc takes
+// them); two physical types with the same unit.
+TEST(VhdlUhdmBuilder, NoDuplicateDeclarationAcrossRegions) {
+  constexpr std::string_view kOk = R"(
+package p is
+  constant c : integer;
+  type it;
+  type it is access integer;
+  type pt is protected procedure x; end protected;
+  type t1 is (a, b);
+  type t2 is (a, d);
+  function a return integer;
+  function f (x : integer) return integer;
+  function f (x : bit) return integer;
+  type ph1 is range 0 to 10 units fs; end units;
+  type ph2 is range 0 to 10 units fs; end units;
+end package;
+package body p is
+  constant c : integer := 3;
+  type pt is protected body procedure x is begin end procedure; end protected body;
+  function a return integer is begin return 1; end function;
+  function f (x : integer) return integer is begin return x; end function;
+  function f (x : bit) return integer is begin return 0; end function;
+end package body;
+
+entity top is port (clk : in bit; y : out bit); end entity;
+architecture rtl of top is
+  signal u : bit;
+begin
+  g : for i in 0 to 1 generate
+    signal u : bit;
+  begin
+    u <= clk;
+  end generate;
+  g2 : if true generate
+    u : y <= '0';
+  end generate;
+  b : block
+    signal clk : bit;
+  begin
+  end block;
+  pr : process (clk)
+    variable u : bit;
+  begin
+    l : for i in 0 to 1 loop null; end loop;
+    l : for j in 0 to 1 loop null; end loop;
+  end process;
+end architecture;
+)";
+  VhdlDesign d({kOk});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_TRUE(
+      d.reports(ErrorDefinition::COMP_VHDL_DUPLICATE_DECLARATION).empty());
+}
+
+// An architecture extends the region of its entity in another file.
+TEST(VhdlUhdmBuilder, DuplicateDeclarationOfEntityInOtherFile) {
+  VhdlDesign d(std::vector<std::pair<std::string, std::string_view>>{
+      {"e.vhd", "entity e is port (clk : in bit); end entity;"},
+      {"a.vhd", "architecture a of e is signal clk : bit; begin end;"}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.reports(ErrorDefinition::COMP_VHDL_DUPLICATE_DECLARATION),
+            (std::vector<std::string>{"clk"}));
+}
+
+// In VHDL-2002 an architecture is a region of its own, nested in its
+// entity's: a signal may repeat a constant of the entity (GHDL's
+// gna/issue542, which GHDL analyzes under --std=02 and rejects otherwise).
+TEST(VhdlUhdmBuilder, DuplicateDeclarationVhdl2002) {
+  constexpr std::string_view kNest = R"(
+entity nest is
+  constant c : natural := 1;
+end nest;
+architecture behav of nest is
+  signal c : boolean;
+begin
+end behav;
+)";
+  for (const char* std : {"--std=02", "--std=08"}) {
+    VhdlDesign::Options options;
+    options.args = {std};
+    VhdlDesign d(
+        std::vector<std::pair<std::string, std::string_view>>{
+            {"nest.vhd", kNest}},
+        {}, options);
+    ASSERT_NE(d.get(), nullptr);
+    EXPECT_EQ(
+        d.reports(ErrorDefinition::COMP_VHDL_DUPLICATE_DECLARATION).size(),
+        std::string_view(std) == "--std=02" ? 0u : 1u)
+        << std;
+  }
+}
+
+// -P<name>=<value> gives a generic of the top entity its value, a literal
+// of the generic's type, in place of its default (#4834): an entity whose
+// generic has no default is then a top.  A string or a character needs no
+// quotes.
+TEST(VhdlUhdmBuilder, CommandLineGenericsOfTop) {
+  constexpr std::string_view kTop = R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity top is
+  generic (n : integer;
+           b : boolean := false;
+           c : character := 'a';
+           s : string := "xy";
+           l : std_logic := '0';
+           q : std_logic := '0';
+           v : bit_vector(3 downto 0) := "0000";
+           h : bit_vector(7 downto 0) := x"00";
+           e : severity_level := note);
+  port (o : out integer);
+end entity;
+architecture rtl of top is begin o <= n; end architecture;
+)";
+  VhdlDesign::Options options;
+  options.args = {"-Pn=1001", "-PB=TRUE", "-Pc=z",       "-Ps=Hello", "-Pl=1",
+                  "-Pq='H'",  "-Pv=1010", "-Ph=x\"A5\"", "-Pe=error"};
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"top.vhd", kTop}},
+      {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  module_inst* top = findNamed<module_inst>(d.get()->TopModules(), "work@top");
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Param_assigns(), nullptr);
+  std::map<std::string, std::string> values;
+  for (param_assign* pa : *top->Param_assigns())
+    if (const constant* k = any_cast<const constant*>(pa->Rhs()))
+      values[std::string(pa->Lhs()->VpiName())] = std::string(k->VpiValue());
+  EXPECT_EQ(values["n"], "UINT:1001");
+  EXPECT_EQ(values["b"], "UINT:1");
+  EXPECT_EQ(values["c"], "UINT:122");
+  EXPECT_EQ(values["s"], "STRING:Hello");
+  EXPECT_EQ(values["l"], "BIN:1");
+  EXPECT_EQ(values["v"], "BIN:1010");
+  EXPECT_EQ(values["h"], "BIN:10100101");
+  EXPECT_EQ(values["e"], "UINT:2");
+  // 'H' is std_ulogic's 7th literal: not a binary digit.
+  EXPECT_NE(values["q"], "BIN:0");
+}
+
+// A -P value that is no literal of the generic's type, and a -P name that
+// is a generic of no top, are errors.
+TEST(VhdlUhdmBuilder, CommandLineGenericsErrors) {
+  constexpr std::string_view kTop = R"(
+entity top is
+  generic (n : integer := 1; b : boolean := false; v : bit_vector(1 downto 0) := "00");
+  port (o : out integer);
+end entity;
+architecture rtl of top is begin o <= n; end architecture;
+)";
+  VhdlDesign::Options options;
+  options.args = {"-Pn=abc", "-Pb=2", "-Pv=12", "-Pzz=3"};
+  VhdlDesign d(
+      std::vector<std::pair<std::string, std::string_view>>{{"top.vhd", kTop}},
+      {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.reports(ErrorDefinition::ELAB_COMMAND_LINE_GENERIC_TYPE).size(),
+            3u);
+  EXPECT_EQ(d.reports(ErrorDefinition::ELAB_UNKNOWN_PARAMETER_COMMAND),
+            (std::vector<std::string>{"zz"}));
 }
 
 }  // namespace SURELOG

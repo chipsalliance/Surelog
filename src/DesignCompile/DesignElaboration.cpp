@@ -3210,6 +3210,9 @@ void DesignElaboration::checkElaboration_() {
       m_compileDesign->getCompiler()->getCommandLineParser();
   const auto& useroverrides = cmdLine->getParamList();
   for (const auto& [nameId, value] : useroverrides) {
+    // With VHDL sources, the VHDL elaboration reports a name that is neither
+    // a generic of a VHDL top nor a parameter of a SystemVerilog one.
+    if (!m_compileDesign->getCompiler()->getVhdlParseFiles().empty()) break;
     bool found = false;
     const std::string_view name = cmdLine->getSymbolTable()->getSymbol(nameId);
     for (ModuleInstance* inst : design->getTopLevelModuleInstances()) {
