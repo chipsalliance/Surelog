@@ -1617,6 +1617,22 @@ endmodule // top
   }
 }
 
+// The message of an elaboration system task (LRM 20.10): a string literal,
+// a concatenation of them, or none (#4860).
+TEST(Elaboration, ElaborationTaskMessage) {
+  SvDesign d(R"(
+module top;
+  if (1) $error({"assert failed: ", "x == 1"});
+  if (1) $error("plain");
+  if (1) $error;
+endmodule
+)",
+             {"-elabuhdm"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_THAT(d.reports(ErrorDefinition::ELAB_SYSTEM_ERROR),
+              ElementsAre("\"assert failed: x == 1\"", "\"plain\"", "\"\""));
+}
+
 // A generate-if comparing a negative signed parameter with an unsigned
 // literal compares bit patterns (LRM 11.8.1, #4860): none of these fires.
 TEST(Elaboration, GenerateIfUnsignedCompare) {

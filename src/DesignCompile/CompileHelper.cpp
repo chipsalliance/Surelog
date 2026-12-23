@@ -6615,10 +6615,34 @@ bool CompileHelper::elaborationSystemTask(DesignComponent* component,
     ArgList = fC->Sibling(ArgList);
   }
   NodeId Expression = fC->Child(ArgList);
-  NodeId Primary = fC->Child(Expression);
-  NodeId Primary_literal = fC->Child(Primary);
-  NodeId StringId = fC->Child(Primary_literal);
-  std::string_view text = fC->SymName(StringId);
+  // The message (LRM 20.10): a string literal, or a concatenation of them
+  // (`{"assert failed: ", "x"}`), joined into one literal.
+  auto literalOf = [fC](NodeId expression) -> std::string_view {
+    NodeId Primary = fC->Child(expression);
+    if (fC->Type(Primary) != VObjectType::paPrimary) return {};
+    NodeId Primary_literal = fC->Child(Primary);
+    if (fC->Type(Primary_literal) != VObjectType::paPrimary_literal) return {};
+    NodeId StringId = fC->Child(Primary_literal);
+    if (fC->Type(StringId) != VObjectType::slStringLiteral) return {};
+    return fC->SymName(StringId);
+  };
+  std::string text(literalOf(Expression));
+  if (text.empty() && Expression) {
+    NodeId Concatenation = fC->Child(fC->Child(Expression));
+    if (fC->Type(Concatenation) == VObjectType::paConcatenation) {
+      std::string joined;
+      for (NodeId e = fC->Child(Concatenation); e; e = fC->Sibling(e)) {
+        std::string_view lit = literalOf(e);
+        if (lit.size() < 2) {
+          joined.clear();
+          break;
+        }
+        joined.append(lit.substr(1, lit.size() - 2));
+      }
+      if (!joined.empty()) text = StrCat("\"", joined, "\"");
+    }
+  }
+  if (text.empty()) text = "\"\"";
   std::string_view name = fC->SymName(taskNameId);
   Serializer& s = compileDesign->getSerializer();
   UHDM::sys_task_call* scall = s.MakeSys_task_call();
