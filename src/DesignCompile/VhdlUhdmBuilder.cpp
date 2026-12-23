@@ -1877,8 +1877,7 @@ class VhdlUhdmBuilder::Impl {
   // CHARACTER is required (asContextType).
   static bool characterConst(const expr* x) {
     const constant* k = any_cast<const constant*>(x);
-    if (k == nullptr || k->VpiConstType() != vpiUIntConst ||
-        k->VpiSize() != 8)
+    if (k == nullptr || k->VpiConstType() != vpiUIntConst || k->VpiSize() != 8)
       return false;
     const std::string_view d = k->VpiDecompile();
     return d.size() == 3 && d.front() == '\'' && d.back() == '\'';
@@ -3503,11 +3502,9 @@ class VhdlUhdmBuilder::Impl {
     if (k && k->range_constraint() &&
         (any_cast<enum_typespec*>(ts) || any_cast<byte_typespec*>(ts))) {
       const size_t from = out.size();
-      if (!buildRangeCtx(k->range_constraint()->range(), sc, out))
-        return false;
+      if (!buildRangeCtx(k->range_constraint()->range(), sc, out)) return false;
       if (any_cast<byte_typespec*>(ts))
-        for (size_t j = from; j < out.size(); j++)
-          characterBound(out[j]);
+        for (size_t j = from; j < out.size(); j++) characterBound(out[j]);
       return true;
     }
     return typeMarkRange(typeMarkName(si->type_mark()->name()), ts, sc, c, out);
@@ -4561,7 +4558,7 @@ class VhdlUhdmBuilder::Impl {
         buildRangeCtx(k->range_constraint()->range(), sc, sub);
         characterBounds(sub, ts);
       } else if (k == nullptr &&
-               (any_cast<enum_typespec*>(ts) || any_cast<byte_typespec*>(ts)))
+                 (any_cast<enum_typespec*>(ts) || any_cast<byte_typespec*>(ts)))
         typeMarkRange(
             typeMarkName(sd->subtype_indication()->type_mark()->name()),
             nullptr, sc, sd, sub);
@@ -14316,8 +14313,8 @@ class VhdlUhdmBuilder::Impl {
         bool positional = true;
         for (VP::Association_elementContext* ae : al->association_element()) {
           if (ae->formal_part()) positional = false;
-          idx.push_back(
-              asIndexOf(buildActual(ae->actual_part(), psc), hadTs, idx.size()));
+          idx.push_back(asIndexOf(buildActual(ae->actual_part(), psc), hadTs,
+                                  idx.size()));
           if (idx.back() == nullptr) positional = false;
         }
         if (!positional || idx.empty()) {
