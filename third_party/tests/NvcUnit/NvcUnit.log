@@ -4125,9 +4125,15 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm block.v
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm conc.vhd -l conc.vhd.log
+[ERR:EL0578] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/conc.vhd:12:9: Type of the value does not match the type of the target: "'4'" is a character literal, the target "x" is of a numeric type.
+[ERR:EL0579] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/conc.vhd:16:16: Condition is not of type BOOLEAN: "7" is an integer literal.
+[ERR:EL0580] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/conc.vhd:18:16: Reject time is not of type TIME: "5" is an integer literal.
+[ERR:EL0581] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/conc.vhd:26:15: Choice is not locally static: "y".
+[ERR:EL0578] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/conc.vhd:29:8: Type of the value does not match the type of the target: "true" is an enumeration literal, the target "x" is of a numeric type.
+[ERR:EL0582] ${SURELOG_DIR}/third_party/tests/NvcUnit/sem/conc.vhd:32:29: Choice is not of the type of the selector: "false" is an enumeration literal, the selector "y" is of a numeric type.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 6
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm concat.vhd -l concat.vhd.log
@@ -5872,6 +5878,6 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm table.
 Processed 910 tests.
 [  FATAL] : 0
 [ SYNTAX] : 130
-[  ERROR] : 159
+[  ERROR] : 165
 [WARNING] : 109
 [   NOTE] : 0
