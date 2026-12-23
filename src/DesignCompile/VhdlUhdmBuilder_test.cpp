@@ -21534,4 +21534,69 @@ end;
   EXPECT_EQ(formal["o3"], "other");
 }
 
+// A block port of an unconstrained array type takes its index range from a
+// function-call actual -- the result subtype of the function -- and, for a
+// converted formal f(po) => so, from the actual where f's parameter is
+// unconstrained (LRM 6.5.6.3; nvc: pi = 1 to 4, po = 1 to 4, #4846).
+TEST(VhdlUhdmBuilder, BlockPortConstrainedByCallAndConvertedFormal) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"dut2.vhd", R"(
+entity dut2 is
+  port (si : in integer_vector(1 to 4); so : out integer_vector(1 to 4));
+end;
+architecture rtl of dut2 is
+  subtype iv4 is integer_vector(1 to 4);
+  function inc (x : integer_vector) return iv4 is
+    variable r : integer_vector(1 to 4);
+    alias xx : integer_vector(1 to 4) is x;
+  begin
+    for i in 1 to 4 loop r(i) := xx(i) + 1; end loop;
+    return r;
+  end function;
+begin
+  b: block is
+    port (pi : in integer_vector; po : out integer_vector);
+    port map (pi => inc(si), inc(po) => so);
+  begin
+    po <= pi;
+  end block;
+end;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  Serializer r;
+  const std::vector<vpiHandle> restored = r.Restore(d.uhdm());
+  ASSERT_FALSE(restored.empty());
+  const design* rd = UhdmDesignFromVpiHandle(restored[0]);
+  ASSERT_NE(rd, nullptr);
+  const module_inst* top =
+      findNamed<module_inst>(rd->TopModules(), "work@dut2");
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Gen_scope_arrays(), nullptr);
+  std::map<std::string, std::string> bounds;
+  struct Nets : public UhdmListener {
+    std::map<std::string, std::string>* out;
+    void enterArray_net(const array_net* n) override {
+      const std::string name(n->VpiName());
+      if (name != "pi" && name != "po") return;
+      std::string b;
+      if (n->Ranges() && n->Ranges()->size() == 1) {
+        const range* rg = n->Ranges()->at(0);
+        const constant* l = any_cast<const constant*>(rg->Left_expr());
+        const constant* h = any_cast<const constant*>(rg->Right_expr());
+        if (l && h)
+          b = std::string(l->VpiDecompile()) + ":" +
+              std::string(h->VpiDecompile());
+      }
+      (*out)[name] = b;
+    }
+  } nets;
+  nets.out = &bounds;
+  nets.listenAny(top);
+  EXPECT_EQ(bounds["pi"], "1:4");
+  EXPECT_EQ(bounds["po"], "1:4");
+}
+
 }  // namespace SURELOG
