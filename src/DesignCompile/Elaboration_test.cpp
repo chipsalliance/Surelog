@@ -49,10 +49,15 @@
 
 // UHDM
 #include <uhdm/ExprEval.h>
+#include <uhdm/always.h>
+#include <uhdm/assignment.h>
+#include <uhdm/attribute.h>
+#include <uhdm/begin.h>
 #include <uhdm/constant.h>
 #include <uhdm/cont_assign.h>
 #include <uhdm/design.h>
 #include <uhdm/enum_typespec.h>
+#include <uhdm/event_control.h>
 #include <uhdm/expr.h>
 #include <uhdm/gen_scope.h>
 #include <uhdm/gen_scope_array.h>
@@ -1638,6 +1643,51 @@ endmodule
              {"-elabuhdm"});
   ASSERT_NE(d.get(), nullptr);
   EXPECT_TRUE(d.reports(ErrorDefinition::ELAB_SYSTEM_ERROR).empty());
+}
+
+// An attribute between `++`/`--` and its operand (LRM A.8.3) is an
+// attribute of the operator, not an unsupported expression (#4859).
+TEST(Elaboration, IncDecOperatorAttribute) {
+  SvDesign d(R"(
+module top(input clk);
+  integer x, y, z;
+  always @(posedge clk) begin
+    (* bar *) y (* foo *) ++;
+    (* bar *) ++ (* foo *) z;
+    z = -- (* foo *) x;
+  end
+endmodule
+)",
+             {"-elabuhdm"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_TRUE(d.reports(ErrorDefinition::UHDM_UNSUPPORTED_EXPR).empty());
+  std::vector<std::string> ops;
+  for (auto topMod : *d.get()->TopModules()) {
+    for (auto proc : *topMod->Process()) {
+      const UHDM::event_control* ec = any_cast<const UHDM::event_control*>(
+          any_cast<const UHDM::always*>(proc)->Stmt());
+      ASSERT_NE(ec, nullptr);
+      const UHDM::begin* body = any_cast<const UHDM::begin*>(ec->Stmt());
+      ASSERT_NE(body, nullptr);
+      for (const UHDM::any* st : *body->Stmts()) {
+        const UHDM::any* e = st;
+        if (const UHDM::assignment* a = any_cast<const UHDM::assignment*>(st))
+          e = a->Rhs();
+        const UHDM::operation* op = any_cast<const UHDM::operation*>(e);
+        ASSERT_NE(op, nullptr);
+        ASSERT_EQ(op->Operands()->size(), 1);
+        std::string attrs;
+        if (op->Attributes())
+          for (const UHDM::attribute* at : *op->Attributes())
+            attrs.append(" ").append(at->VpiName());
+        ops.push_back(StrCat(op->VpiOpType(), " ",
+                             op->Operands()->at(0)->VpiName(), attrs));
+      }
+    }
+  }
+  EXPECT_THAT(ops, ElementsAre(StrCat(vpiPostIncOp, " y foo"),
+                               StrCat(vpiPreIncOp, " z foo"),
+                               StrCat(vpiPreDecOp, " x foo")));
 }
 
 // A call of a function of a generate block that no instance takes is not an
