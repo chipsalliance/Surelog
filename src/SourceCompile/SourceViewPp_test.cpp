@@ -433,6 +433,31 @@ TEST(SourceViewPp, SvTranslateOffNotFiltered) {
   EXPECT_NE(findNode(f, vpiSrcSvVarDecl, "sim_only"), nullptr);
 }
 
+// A translate_off region inside an `ifndef that is not taken keeps the lines
+// that follow it where they are (Surelog#4855: the translate_on line was
+// counted twice, and every later line moved down by one).
+TEST(SourceViewPp, SvTranslateOffInUntakenIfdefKeepsLines) {
+  const std::string sv =
+      "module top;\n"
+      "`ifndef SYNTHESIS\n"
+      "  // synopsys translate_off\n"
+      "  logic sim_only;\n"
+      "  // synopsys translate_on\n"
+      "`endif\n"
+      "  logic kept;\n"
+      "endmodule\n";
+  Compiled c({{"t.sv", sv}}, {"-elabuhdm", "-filterprotected", "-DSYNTHESIS"});
+  ASSERT_TRUE(c.ok());
+  checkInvariants(c);
+  std::vector<int32_t> lines;
+  for (const source_link* l : c.links())
+    if (l->Linked_object()->VpiName() == "kept")
+      lines.push_back(l->Linked_object()->VpiLineNo());
+  ASSERT_FALSE(lines.empty());
+  for (int32_t line : lines) EXPECT_EQ(line, 7);
+  EXPECT_FALSE(declared(c, "sim_only"));
+}
+
 const char* const kVhdlCond =
     "entity E is port (A : in bit; Y : out bit); end;\n"
     "architecture R of E is\n"
