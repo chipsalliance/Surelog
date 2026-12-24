@@ -262,6 +262,12 @@ struct Val {
   bool bounded = false;
   bool norm = false;
   bool hasIdx = false;
+  // Array (the prototype of a one-dimensional unconstrained type): the
+  // direction of its index subtype, 1 ascending and -1 descending, 0 when
+  // not known here, and the bounds of that subtype.
+  int idxDir = 0;
+  int64_t idxLo = INT64_MIN;
+  int64_t idxHi = INT64_MAX;
   // Array: 1 an UNSIGNED and 2 a SIGNED of ieee.numeric_std, whose
   // operators are arithmetic; 3 a number of another package, whose
   // operators are not known here.
@@ -7352,7 +7358,21 @@ class VhdlUhdmBuilder::Impl {
       if (num == 3 && e.kind == Val::Char && e.cls == Val::Bit &&
           inNumericBit(at))
         num = fam == "unsigned" ? 1 : 2;
-      return arrayProto(e, num, dims, nd, idxLeft, hasIdx, p);
+      if (!arrayProto(e, num, dims, nd, idxLeft, hasIdx, p)) return false;
+      if (const typespec* idx = indexTypeOf(ts); idx && dims.empty()) {
+        int64_t l = 0, r = 0;
+        bool up = true;
+        if (hasIdx) {
+          p.idxDir = 1;
+          p.idxLo = idxLeft;
+        } else if (any_cast<const int_typespec*>(idx) &&
+                   rangeBounds(idx, l, r, up)) {
+          p.idxDir = up ? 1 : -1;
+          p.idxLo = std::min(l, r);
+          p.idxHi = std::max(l, r);
+        }
+      }
+      return true;
     }
     if (auto st = any_cast<const struct_typespec*>(ts)) {
       if (st->Members() == nullptr) return false;
@@ -8031,6 +8051,41 @@ class VhdlUhdmBuilder::Impl {
       if (std::find(set.begin(), set.end(), false) != set.end()) return false;
       out = std::move(r);
       return true;
+    }
+    // No index range from the context, named: the range of the choices,
+    // from the lowest to the highest, in the direction of the index subtype
+    // (LRM 9.3.3.3), when that subtype is known here; `others` has no range
+    // to take.
+    if (!els.empty() && els.front()->choices() != nullptr) {
+      if (like == nullptr || like->idxDir == 0 || like->elem == nullptr)
+        return false;
+      int64_t lo = INT64_MAX, hi = INT64_MIN;
+      for (VP::Element_associationContext* el : els) {
+        if (el->choices() == nullptr) return false;
+        for (VP::ChoiceContext* ch : el->choices()->choice()) {
+          if (ch->KW_OTHERS()) return false;
+          Val c;
+          bool isValue = false;
+          if (!valChoice(ch, sc, nullptr, c, isValue)) return false;
+          VRange d;
+          if (isValue) {
+            if (c.kind != Val::Int) return false;
+            d.l = d.r = c.i;
+          } else if (!valDiscreteRange(ch->discrete_range(), sc, d)) {
+            return false;
+          }
+          if (d.length() <= 0) continue;
+          lo = std::min({lo, d.l, d.r});
+          hi = std::max({hi, d.l, d.r});
+        }
+      }
+      if (lo > hi || lo < like->idxLo || hi > like->idxHi ||
+          static_cast<uint64_t>(hi) - static_cast<uint64_t>(lo) >= kMaxValElems)
+        return false;
+      const bool down = like->idxDir < 0;
+      Val b = *like;
+      if (!valFill(b, down ? hi : lo, down, hi - lo + 1)) return false;
+      return valAggregate(ag, sc, &b, out);
     }
     // No index range from the context: the elements in order, from the
     // left bound of the index subtype.

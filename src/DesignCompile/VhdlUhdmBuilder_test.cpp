@@ -14061,6 +14061,92 @@ end architecture;
   EXPECT_EQ(scopes.size(), 20u);
 }
 
+// constant d : int_array := get_array;  A function returning a named
+// aggregate of an unconstrained array type: the value takes the range of the
+// choices, from the lowest to the highest, in the direction of the index
+// subtype (LRM 9.3.3.3), and the constant has that range.  The constant had
+// the type as it is, without a range (#2430).
+TEST(VhdlUhdmBuilder, NamedAggregateReturnRange) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"top.vhd", R"vhdl(
+package pk is
+  type int_array is array (integer range <>) of integer;
+  type nat_array is array (natural range <>) of integer;
+  subtype rev is integer range 10 downto 0;
+  type rev_array is array (rev range <>) of integer;
+  function get_int return int_array;
+  function get_nat return nat_array;
+  function get_rng return int_array;
+  function get_rev return rev_array;
+end package;
+package body pk is
+  function get_int return int_array is
+  begin
+    return (4 => 4, 3 => 3, 5 => 5);
+  end function;
+  function get_nat return nat_array is
+  begin
+    return (2 => 20, 1 => 10);
+  end function;
+  function get_rng return int_array is
+  begin
+    return (7 downto 6 => 76, 5 | 8 => 58);
+  end function;
+  function get_rev return rev_array is
+  begin
+    return (4 => 4, 3 => 3, 5 => 5);
+  end function;
+end package body;
+use work.pk.all;
+entity top is
+  port (o3, o5 : out integer);
+end entity;
+architecture a of top is
+  constant ci : int_array := get_int;
+  constant cn : nat_array := get_nat;
+  constant cr : int_array := get_rng;
+  constant cv : rev_array := get_rev;
+begin
+  o3 <= ci(3);
+  o5 <= ci(5);
+  g_ci : if ci'left = 3 and ci'right = 5 and ci(3) = 3 and ci(5) = 5 generate
+  end generate;
+  g_cn : if cn'left = 1 and cn'length = 2 and cn(1) = 10 generate
+  end generate;
+  g_cr : if cr'left = 5 and cr'right = 8 and cr(6) = 76 and cr(8) = 58 generate
+  end generate;
+  g_cv : if cv'left = 5 and cv'right = 3 and cv(5) = 5 generate
+  end generate;
+end architecture;
+)vhdl"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  EXPECT_EQ(d.errors(), 0u);
+  // Each condition holds in nvc's simulation.
+  std::set<std::string> scopes;
+  if (top->Gen_scope_arrays())
+    for (const gen_scope_array* g : *top->Gen_scope_arrays())
+      scopes.emplace(g->VpiName());
+  for (const char* name : {"g_ci", "g_cn", "g_cr", "g_cv"})
+    EXPECT_EQ(scopes.count(name), 1u) << name;
+  // The constant has the range of its value.
+  const parameter* ci = nullptr;
+  if (top->Parameters())
+    for (const any* p : *top->Parameters())
+      if (p->VpiName() == "ci") ci = any_cast<const parameter*>(p);
+  ASSERT_NE(ci, nullptr);
+  ASSERT_NE(ci->Typespec(), nullptr);
+  const array_typespec* at =
+      any_cast<const array_typespec*>(ci->Typespec()->Actual_typespec());
+  ASSERT_NE(at, nullptr);
+  ASSERT_NE(at->Ranges(), nullptr);
+  ASSERT_EQ(at->Ranges()->size(), 1u);
+  EXPECT_EQ(at->Ranges()->front()->VpiSize(), 3);
+}
+
 // f(1)(2), f(x).field, f(x)(3 downto 0), t'image(x)(2): what is selected of
 // a value that is not an object.  UHDM selects only in named objects, so the
 // value is the first element of a hier_path and the selections follow it, as
