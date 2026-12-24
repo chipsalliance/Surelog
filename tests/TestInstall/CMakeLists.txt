@@ -197,9 +197,15 @@ target_include_directories(test_api_headers PRIVATE
   ${Python3_INCLUDE_DIRS}
 )
 # A deprecated header pulled in by an API one would warn: make it fail.
+# And a consumer built with -Wall -Wextra -Werror can include each of them
+# (not checked on Windows, whose newer Clang also warns about the virtual
+# methods of UHDM's final classes).
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   target_compile_options(test_api_headers PRIVATE "-Werror=#warnings")
 elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
   target_compile_options(test_api_headers PRIVATE -Werror=cpp)
+endif()
+if(NOT WIN32 AND CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+  target_compile_options(test_api_headers PRIVATE -Wall -Wextra -Werror)
 endif()
 add_dependencies(RunInstallTest test_api_headers)

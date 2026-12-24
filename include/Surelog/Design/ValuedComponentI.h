@@ -72,7 +72,7 @@ class ValuedComponentI : public RTTI {
   virtual void forgetComplexValue(std::string_view name);
   const ComplexValueMap& getComplexValues() const { return m_complexValues; }
   // Do not change the signature of this method, it's use in gdb for debug.
-  virtual std::string decompile(char* valueName) { return "Undefined"; }
+  virtual std::string decompile(char* /*valueName*/) { return "Undefined"; }
 
  private:
   const ValuedComponentI* m_parentScope;

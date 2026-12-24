@@ -65,7 +65,7 @@ class PathId final {
 #else
   PathId() : m_symbolTable(nullptr), m_id(BadRawPathId) {}
   PathId(const SymbolTable *const symbolTable, RawPathId id,
-         std::string_view value)
+         std::string_view /*value*/)
       : m_symbolTable(symbolTable), m_id(id) {}
   PathId(const PathId &rhs) : PathId(rhs.m_symbolTable, rhs.m_id, BadRawPath) {}
   PathId(const SymbolTable *const symbolTable, SymbolId id)
