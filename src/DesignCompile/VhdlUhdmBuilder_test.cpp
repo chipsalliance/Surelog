@@ -1382,6 +1382,76 @@ end architecture;
   EXPECT_EQ(values["s"], "STRING:abc");
 }
 
+// A black box's generic whose actual is a call of static arguments: the
+// value it folds to -- f(3) is 4, en(3) "ENABLED", c.k 14 of a record
+// constant a function returns, with a string field -- or, when it does not
+// fold here (h(3) of type REAL), the call.  Each used to be left without a
+// value (ecp5pll's EHXPLLL lost 21 generics); one of a signal (b(a)) still
+// is (the generics left to their defaults have those).
+TEST(VhdlUhdmBuilder, UnboundComponentGenericCall) {
+  VhdlDesign d({R"(
+entity top is port (a : in bit; y0, y1 : out bit); end;
+architecture rtl of top is
+  type rec is record k : natural; s : string(1 to 2); end record;
+  function f(n : natural) return natural is begin return n + 1; end function;
+  function r(n : natural) return rec is
+    variable v : rec;
+  begin
+    v.k := n * 2; v.s := "ab"; return v;
+  end function;
+  function en(n : natural) return string is
+  begin
+    if n > 0 then return "ENABLED"; else return "DISABLED"; end if;
+  end function;
+  function h(n : natural) return real is begin return real(n) * 1.5; end function;
+  function b(x : bit) return natural is
+  begin
+    if x = '1' then return 1; else return 0; end if;
+  end function;
+  constant c : rec := r(7);
+  component box is
+    generic (g, k, n : natural := 0; s : string := "x"; x : real := 0.0);
+    port (i : in bit; o : out bit);
+  end component;
+begin
+  u0 : box generic map (g => f(3), k => c.k, s => en(3), x => h(3))
+    port map (i => a, o => y0);
+  u1 : box generic map (g => f(c.k), n => b(a), s => en(0))
+    port map (i => a, o => y1);
+end;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  auto values = [&](const char* inst) {
+    std::map<std::string, std::string> v;
+    const ref_module* rm = findNamed<ref_module>(top->Ref_modules(), inst);
+    if (rm == nullptr) return v;
+    const module_inst* mi = any_cast<const module_inst*>(rm->Actual_group());
+    if (mi == nullptr || mi->Param_assigns() == nullptr) return v;
+    for (const param_assign* pa : *mi->Param_assigns()) {
+      std::string& s = v[std::string(pa->Lhs()->VpiName())];
+      if (const constant* k = any_cast<const constant*>(pa->Rhs()))
+        s = k->VpiValue();
+      else if (const func_call* fc = any_cast<const func_call*>(pa->Rhs()))
+        s = "call " + std::string(fc->VpiName());
+    }
+    return v;
+  };
+  EXPECT_EQ(values("u0"),
+            (std::map<std::string, std::string>{{"g", "UINT:4"},
+                                                {"k", "UINT:14"},
+                                                {"n", "UINT:0"},
+                                                {"s", "STRING:ENABLED"},
+                                                {"x", "call h"}}));
+  EXPECT_EQ(values("u1"),
+            (std::map<std::string, std::string>{{"g", "UINT:15"},
+                                                {"k", "UINT:0"},
+                                                {"s", "STRING:DISABLED"},
+                                                {"x", "REAL:0.0"}}));
+}
+
 TEST(VhdlUhdmBuilder, SvPackageUsedFromVhdl) {
   // A SystemVerilog package named by a VHDL use clause (Questa's
   // -mixedsvvh): its parameters are VHDL constants of their values, sizing
