@@ -10,15 +10,104 @@ find_package(Java QUIET COMPONENTS Runtime)
 # https://gitlab.kitware.com/cmake/cmake/issues/19120
 
 # ANTLR JAR HANDLING
+#
+# Search order, first hit wins:
+#   1. ANTLR_JAR_LOCATION if already set (command line or cache).
+#   2. The CLASSPATH environment variable: Java's standard way to say where
+#      jars are (NixOS, for one, puts the ANTLR jar only there). An entry may
+#      name the jar itself or a directory holding it.
+#   3. The usual install directories, accepting any antlr-4.<minor>.<patch>
+#      complete jar, highest version first, rather than a fixed list of exact
+#      versions.
+#   4. The generic names (antlr.jar, antlr4.jar, ...) some distributions use.
+
+# Sets out_var to the highest-versioned antlr-4.*-complete.jar among the given
+# files, or leaves it unset when none qualifies.
+function(_antlr_pick_highest_jar out_var)
+  set(_best "")
+  set(_best_version "")
+  foreach(_jar IN LISTS ARGN)
+    get_filename_component(_name "${_jar}" NAME)
+    if(_name MATCHES "^antlr-(4\\.[0-9]+(\\.[0-9]+)*)-complete\\.jar$")
+      set(_version "${CMAKE_MATCH_1}")
+      if(_best STREQUAL "" OR _version VERSION_GREATER _best_version)
+        set(_best "${_jar}")
+        set(_best_version "${_version}")
+      endif()
+    endif()
+  endforeach()
+  if(NOT _best STREQUAL "")
+    set(${out_var} "${_best}" PARENT_SCOPE)
+  endif()
+endfunction()
+
+if(NOT ANTLR_JAR_LOCATION AND DEFINED ENV{CLASSPATH})
+  # CMake treats ';' as its list separator; on Unix CLASSPATH entries are
+  # separated by ':', on Windows by ';' (and ':' can occur in a drive letter).
+  set(_antlr_classpath "$ENV{CLASSPATH}")
+  if(NOT WIN32)
+    string(REPLACE ":" ";" _antlr_classpath "${_antlr_classpath}")
+  endif()
+  set(_antlr_candidates "")
+  foreach(_entry IN LISTS _antlr_classpath)
+    if(_entry STREQUAL "")
+      continue()
+    endif()
+    file(TO_CMAKE_PATH "${_entry}" _entry)
+    if(IS_DIRECTORY "${_entry}")
+      file(GLOB _found "${_entry}/antlr-4.*-complete.jar")
+      list(APPEND _antlr_candidates ${_found})
+    elseif(EXISTS "${_entry}")
+      get_filename_component(_name "${_entry}" NAME)
+      if(_name MATCHES "^antlr-4\\..*-complete\\.jar$")
+        list(APPEND _antlr_candidates "${_entry}")
+      elseif(_name MATCHES "^antlr(4|-4|-complete)?\\.jar$"
+             AND NOT _antlr_generic_classpath_jar)
+        # A generic name carries no version: keep the first one as a fallback.
+        set(_antlr_generic_classpath_jar "${_entry}")
+      endif()
+    endif()
+  endforeach()
+  _antlr_pick_highest_jar(_antlr_found ${_antlr_candidates})
+  if(NOT _antlr_found AND _antlr_generic_classpath_jar)
+    set(_antlr_found "${_antlr_generic_classpath_jar}")
+  endif()
+  if(_antlr_found)
+    set(ANTLR_JAR_LOCATION "${_antlr_found}" CACHE FILEPATH "ANTLR complete jar" FORCE)
+  endif()
+endif()
+
+if(NOT ANTLR_JAR_LOCATION)
+  set(_antlr_jar_dirs
+      /usr /usr/local /usr/local/share /usr/local/share/java /usr/local/lib
+      /usr/share /usr/share/java /usr/local/Homebrew $ENV{HOME}/homebrew
+      /usr/local/homebrew/Cellar /opt/homebrew/Cellar)
+  set(_antlr_candidates "")
+  foreach(_dir IN LISTS _antlr_jar_dirs)
+    file(GLOB _found
+         "${_dir}/antlr-4.*-complete.jar"
+         "${_dir}/antlr/antlr-4.*-complete.jar"
+         "${_dir}/4.*/antlr-4.*-complete.jar"
+         "${_dir}/antlr/4.*/antlr-4.*-complete.jar"
+         # Homebrew: Cellar/antlr/<version>/antlr-<version>-complete.jar
+         "${_dir}/antlr/4.*/libexec/antlr-4.*-complete.jar")
+    list(APPEND _antlr_candidates ${_found})
+  endforeach()
+  _antlr_pick_highest_jar(_antlr_found ${_antlr_candidates})
+  if(_antlr_found)
+    set(ANTLR_JAR_LOCATION "${_antlr_found}" CACHE FILEPATH "ANTLR complete jar" FORCE)
+  endif()
+endif()
+
 if(NOT ANTLR_JAR_LOCATION)
   find_file(ANTLR_JAR_LOCATION
-            NAMES antlr-4.12.0-complete.jar antlr-4.13.0-complete.jar antlr-4.13.1-complete.jar antlr.jar antlr4.jar antlr-4.jar 
-            HINTS /usr /usr/local /usr/local/share /usr/local/share/java /usr/local/lib/ /usr/share /usr/share/java /usr/local/Homebrew ~/homebrew /usr/local/homebrew/Cellar /opt/homebrew/Cellar
-            PATH_SUFFIXES antlr 4.12.0 4.13.0 4.13.1 antlr/4.12.0 antlr/4.13.0 antlr/4.13.1 
+            NAMES antlr-complete.jar antlr.jar antlr4.jar antlr-4.jar
+            HINTS ${_antlr_jar_dirs}
+            PATH_SUFFIXES antlr
             NO_CMAKE_SYSTEM_PATH
             NO_SYSTEM_ENVIRONMENT_PATH)
-    message("ANTLR Jar: ${ANTLR_JAR_LOCATION}")
 endif()
+message("ANTLR Jar: ${ANTLR_JAR_LOCATION}")
 
 if(ANTLR_JAR_LOCATION AND Java_JAVA_EXECUTABLE)
   execute_process(
