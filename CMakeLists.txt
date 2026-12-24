@@ -668,7 +668,6 @@ endforeach()
 
 add_library(surelog ${surelog_SRC} ${surelog_generated_SRC})
 set_target_properties(surelog PROPERTIES
-  PUBLIC_HEADER include/Surelog/surelog.h
   SOVERSION "${SURELOG_VERSION_MAJOR}.${SURELOG_VERSION_MINOR}"
 )
 
@@ -1067,8 +1066,7 @@ install(
   TARGETS surelog
   EXPORT Surelog
   ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
-  LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-  PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/Surelog)
+  LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
 
 if(NOT SURELOG_USE_HOST_ANTLR)
   install(
@@ -1115,121 +1113,26 @@ install(CODE "
   set(SURELOG_BINARY \"\${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR}/surelog${CMAKE_EXECUTABLE_SUFFIX}\")
   set(SURELOG_SHARE \"\${CMAKE_INSTALL_PREFIX}/share/surelog\")
   include(\"${PROJECT_SOURCE_DIR}/cmake/PrecompileInstalledUVM.cmake\")")
-# The headers a `make install` ships, relative to include/ (a source
-# header) or ${GENDIR}/include (a generated one), each into its own
-# directory (#3568); tests/TestInstall compiles each of them on its own
-# against an install.  SURELOG_PUBLIC_*: what programs built on Surelog
-# include, closed over their includes -- the API of docs/API.md.
-set(SURELOG_PUBLIC_HEADERS
-  Surelog/API/PythonAPI.h
-  Surelog/API/Surelog.h
-  Surelog/CommandLine/CommandLineParser.h
-  Surelog/Common/ClockingBlockHolder.h
-  Surelog/Common/Containers.h
-  Surelog/Common/FileSystem.h
-  Surelog/Common/NodeId.h
-  Surelog/Common/PathId.h
-  Surelog/Common/PlatformFileSystem.h
-  Surelog/Common/PortNetHolder.h
-  Surelog/Common/RTTI.h
-  Surelog/Common/SymbolId.h
-  Surelog/Config/Config.h
-  Surelog/Config/ConfigSet.h
-  Surelog/Design/ClockingBlock.h
-  Surelog/Design/Design.h
-  Surelog/Design/DesignComponent.h
-  Surelog/Design/FileCNodeId.h
-  Surelog/Design/FileContent.h
-  Surelog/Design/LetStmt.h
-  Surelog/Design/ModPort.h
-  Surelog/Design/ModuleDefinition.h
-  Surelog/Design/ModuleInstance.h
-  Surelog/Design/Signal.h
-  Surelog/Design/VObject.h
-  Surelog/Design/ValuedComponentI.h
-  Surelog/ErrorReporting/Error.h
-  Surelog/ErrorReporting/ErrorContainer.h
-  Surelog/ErrorReporting/ErrorDefinition.h
-  Surelog/ErrorReporting/Location.h
-  Surelog/Library/Library.h
-  Surelog/Library/LibrarySet.h
-  Surelog/SourceCompile/SymbolTable.h
-)
-set(SURELOG_PUBLIC_GENERATED_HEADERS
-  Surelog/SourceCompile/VObjectTypes.h
-  Surelog/config.h
-  Surelog/surelog-version.h
-)
-# SURELOG_DEPRECATED_*: installed for one more release, each with a
-# #warning that it is not part of the API and will no longer be installed
-# (SURELOG_NO_DEPRECATED_HEADER_WARNING silences it).  None of the programs
-# built on Surelog that we know of includes one.
-set(SURELOG_DEPRECATED_HEADERS
-  Surelog/API/SLAPI.h
-  Surelog/Design/BindStmt.h
-  Surelog/Design/DataType.h
-  Surelog/Design/DefParam.h
-  Surelog/Design/DesignElement.h
-  Surelog/Design/DummyType.h
-  Surelog/Design/Enum.h
-  Surelog/Design/Function.h
-  Surelog/Design/Instance.h
-  Surelog/Design/Netlist.h
-  Surelog/Design/ParamAssign.h
-  Surelog/Design/Parameter.h
-  Surelog/Design/Scope.h
-  Surelog/Design/SimpleType.h
-  Surelog/Design/Statement.h
-  Surelog/Design/Struct.h
-  Surelog/Design/Task.h
-  Surelog/Design/TfPortItem.h
-  Surelog/Design/TimeInfo.h
-  Surelog/Design/Union.h
-  Surelog/DesignCompile/CompileHelper.h
-  Surelog/ErrorReporting/LogListener.h
-  Surelog/ErrorReporting/Report.h
-  Surelog/ErrorReporting/Waiver.h
-  Surelog/Expression/ExprBuilder.h
-  Surelog/Expression/Value.h
-  Surelog/Package/Package.h
-  Surelog/Testbench/ClassDefinition.h
-  Surelog/Testbench/ClassObject.h
-  Surelog/Testbench/Constraint.h
-  Surelog/Testbench/CoverGroupDefinition.h
-  Surelog/Testbench/FunctionMethod.h
-  Surelog/Testbench/Program.h
-  Surelog/Testbench/Property.h
-  Surelog/Testbench/TaskMethod.h
-  Surelog/Testbench/TypeDef.h
-  Surelog/Testbench/Variable.h
-)
-set(SURELOG_DEPRECATED_GENERATED_HEADERS
-  Surelog/SourceCompile/ParseTreeListener.h
-  Surelog/SourceCompile/ParseTreeTraceListener.h
-)
-foreach(header ${SURELOG_PUBLIC_HEADERS})
-  get_filename_component(dir ${header} DIRECTORY)
-  install(FILES ${PROJECT_SOURCE_DIR}/include/${header}
-          DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/${dir})
-endforeach()
-foreach(header ${SURELOG_PUBLIC_GENERATED_HEADERS})
-  get_filename_component(dir ${header} DIRECTORY)
-  install(FILES ${GENDIR}/include/${header}
-          DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/${dir})
-endforeach()
-set(SURELOG_DEPRECATED_HEADER_SOURCES)
-foreach(header ${SURELOG_DEPRECATED_HEADERS})
-  list(APPEND SURELOG_DEPRECATED_HEADER_SOURCES
-       "${header}=${PROJECT_SOURCE_DIR}/include/${header}")
-endforeach()
-foreach(header ${SURELOG_DEPRECATED_GENERATED_HEADERS})
-  list(APPEND SURELOG_DEPRECATED_HEADER_SOURCES
-       "${header}=${GENDIR}/include/${header}")
-endforeach()
-install(CODE "
-  set(SURELOG_DEPRECATED_HEADER_SOURCES \"${SURELOG_DEPRECATED_HEADER_SOURCES}\")
-  set(SURELOG_INCLUDEDIR \"${CMAKE_INSTALL_INCLUDEDIR}\")
-  include(\"${PROJECT_SOURCE_DIR}/cmake/InstallDeprecatedHeaders.cmake\")")
+# The installed headers: the API (#3568), listed in
+# cmake/SurelogApiHeaders.cmake.  One install() per destination directory.
+include(${PROJECT_SOURCE_DIR}/cmake/SurelogApiHeaders.cmake)
+function(surelog_install_headers root)
+  set(dirs)
+  foreach(header ${ARGN})
+    get_filename_component(dir ${header} DIRECTORY)
+    string(MAKE_C_IDENTIFIER "${dir}" id)
+    list(APPEND files_${id} ${root}/${header})
+    list(APPEND dirs ${dir})
+  endforeach()
+  list(REMOVE_DUPLICATES dirs)
+  foreach(dir ${dirs})
+    string(MAKE_C_IDENTIFIER "${dir}" id)
+    install(FILES ${files_${id}}
+            DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/${dir})
+  endforeach()
+endfunction()
+surelog_install_headers(${PROJECT_SOURCE_DIR}/include ${SURELOG_API_HEADERS})
+surelog_install_headers(${GENDIR}/include ${SURELOG_API_GENERATED_HEADERS})
 
 if (WIN32)
   if (SURELOG_WITH_PYTHON)

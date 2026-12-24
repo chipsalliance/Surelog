@@ -1,7 +1,11 @@
 # Surelog's C++ API
 
-A `make install` puts Surelog's headers under `include/Surelog`. This page
-says which of them programs built on Surelog can rely on (#3568).
+A `make install` puts Surelog's API headers under `include/Surelog`, and
+no other header of Surelog (#3568). This page says what each of them is
+for, and how much programs built on Surelog can rely on it. The list is
+`cmake/SurelogApiHeaders.cmake`; `tests/TestInstall` compiles each header
+on its own against an install, with `-Wall -Wextra -Werror`, and fails if
+the install has any other.
 
 ## Stable
 
@@ -35,17 +39,19 @@ the change is not announced.
 - `Surelog/Library/{Library,LibrarySet}.h`, `Surelog/Config/{Config,ConfigSet}.h`
 - `Surelog/API/PythonAPI.h`
 
-## Deprecated
+## Not installed
 
-Every other installed header (`Testbench/*`, most of `Design/*`,
-`Expression/*`, `Package/Package.h`, `DesignCompile/CompileHelper.h`,
+Every other header of Surelog (`Testbench/*`, most of `Design/*`,
+`Expression/*`, `Package/Package.h`, `DesignCompile/*`,
 `ErrorReporting/{LogListener,Report,Waiver}.h`, `API/SLAPI.h`, the parse
-tree listeners) is not part of the API. None of the programs built on
-Surelog that we know of includes one. Each is installed for one more
-release with a `#warning` saying so, then is no longer installed. Define
-`SURELOG_NO_DEPRECATED_HEADER_WARNING` to silence the warning in the
-meantime. If your program needs one, open an issue that says what for.
+tree listeners, ...) is internal and is no longer installed. None of the
+programs built on Surelog that we know of (uhdm2rtlil, synlig,
+verihogg-lint, conda-forge's package test) includes one. A program that
+needs one builds against Surelog's source tree (`include/` and the
+build's generated `include/`), as uhdm2rtlil does with Surelog as a
+subdirectory, and is on its own across releases; or open an issue that
+says what for, to make it part of the API.
 
-`Surelog/surelog.h` includes most of the headers above. It warns when it
-is included (define `SURELOG_NO_SURELOG_H_WARNING` to silence it): include
-the headers you use instead.
+`Surelog/surelog.h` includes all of the headers above. It warns when it
+is included (define `SURELOG_NO_SURELOG_H_WARNING` to silence it):
+include the headers you use instead.
