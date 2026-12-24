@@ -14061,6 +14061,135 @@ end architecture;
   EXPECT_EQ(scopes.size(), 20u);
 }
 
+// return rs(s, l, r);  In the elaborated copy of a function, the call was
+// replaced by its argument `s`: the evaluator reduced the call over a
+// non-constant argument to what the body seemed to return, which is not the
+// call's value -- it does not model `result(hi downto lo) := invec` -- and
+// gave the caller's `s` the type of the formal.  A call in a VHDL unit is
+// replaced only by its value, a constant.
+TEST(VhdlUhdmBuilder, ElaboratedCallOfNonConstantKept) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"top.vhd", R"vhdl(
+entity top is
+  port (q, r : out bit_vector(10 downto 0));
+end entity;
+architecture a of top is
+  type uf is array (integer range <>) of bit;
+  function rs(arg : uf; l, rr : integer) return uf is
+    constant hi : integer := arg'high;
+    constant lo : integer := arg'low;
+    variable invec : uf(hi downto lo);
+    variable result : uf(l downto rr) := (others => '0');
+  begin
+    invec := arg;
+    result(hi downto lo) := invec;
+    return result;
+  end function;
+  function f_ret(s : uf) return uf is
+  begin
+    return rs(s, 7, -3);
+  end function;
+  function f_asg(s : uf) return uf is
+    variable v : uf(7 downto -3);
+  begin
+    v := rs(s, 7, -3);
+    return v;
+  end function;
+  function slv(a : uf) return bit_vector is
+    variable v : bit_vector(a'length - 1 downto 0);
+  begin
+    for i in v'range loop
+      v(i) := a(a'low + i);
+    end loop;
+    return v;
+  end function;
+begin
+  process
+    variable s8 : uf(7 downto 0) := "00000111";
+  begin
+    q <= slv(f_ret(s8));
+    r <= slv(f_asg(s8));
+    wait;
+  end process;
+end architecture;
+)vhdl"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Task_funcs(), nullptr);
+  // The first statement of the body of the elaborated `name`.
+  auto firstStmt = [&](std::string_view name) -> const any* {
+    const function* f = findNamed<function>(top->Task_funcs(), name);
+    if (f == nullptr) return nullptr;
+    const begin* b = any_cast<const begin*>(f->Stmt());
+    if (b == nullptr || b->Stmts() == nullptr || b->Stmts()->empty())
+      return f->Stmt();
+    return b->Stmts()->front();
+  };
+  // A call of rs, bound, whose first argument is the caller's `s` as
+  // written: no type of the formal's.
+  auto callOfRs = [](const any* x) {
+    const func_call* fc = any_cast<const func_call*>(x);
+    if (fc == nullptr || fc->VpiName() != "rs" || fc->Function() == nullptr ||
+        fc->Tf_call_args() == nullptr || fc->Tf_call_args()->size() != 3)
+      return false;
+    const ref_obj* s = any_cast<const ref_obj*>(fc->Tf_call_args()->front());
+    return s != nullptr && s->VpiName() == "s" && s->Typespec() == nullptr;
+  };
+  const return_stmt* ret = any_cast<const return_stmt*>(firstStmt("f_ret"));
+  ASSERT_NE(ret, nullptr);
+  EXPECT_TRUE(callOfRs(ret->VpiCondition()));
+  const assignment* asg = any_cast<const assignment*>(firstStmt("f_asg"));
+  ASSERT_NE(asg, nullptr);
+  EXPECT_TRUE(callOfRs(asg->Rhs()));
+  // return F(('a', 'b', others => 'c'));  (VESTs tc2453) was replaced by
+  // the aggregate, whose `others` has a range only as F's actual, from the
+  // formal's constrained subtype.
+  VhdlDesign agg({{"top.vhd", R"vhdl(
+entity top is
+  port (check_1 : out boolean);
+end entity;
+architecture a of top is
+  type unconstrained_array is array (integer range <>) of character;
+  subtype constrained_array is unconstrained_array(1 to 5);
+  function F (A : constrained_array) return constrained_array is
+  begin
+    return A;
+  end function;
+  function F2 return constrained_array is
+  begin
+    return F(('a', 'b', others => 'c'));
+  end function;
+begin
+  process (all)
+    variable k : constrained_array;
+  begin
+    k := F2;
+    check_1 <= k = "abccc";
+  end process;
+end architecture;
+)vhdl"}},
+                 {}, options);
+  ASSERT_NE(agg.get(), nullptr);
+  EXPECT_EQ(agg.errors(), 0u);
+  ASSERT_NE(agg.get()->TopModules(), nullptr);
+  const module_inst* top2 = agg.get()->TopModules()->at(0);
+  const function* f2 = findNamed<function>(top2->Task_funcs(), "f2");
+  ASSERT_NE(f2, nullptr);
+  const begin* body = any_cast<const begin*>(f2->Stmt());
+  const return_stmt* ret2 =
+      body && body->Stmts() && !body->Stmts()->empty()
+          ? any_cast<const return_stmt*>(body->Stmts()->front())
+          : any_cast<const return_stmt*>(f2->Stmt());
+  ASSERT_NE(ret2, nullptr);
+  const func_call* call = any_cast<const func_call*>(ret2->VpiCondition());
+  ASSERT_NE(call, nullptr);
+  EXPECT_EQ(call->VpiName(), "f");
+}
+
 // constant d : int_array := get_array;  A function returning a named
 // aggregate of an unconstrained array type: the value takes the range of the
 // choices, from the lowest to the highest, in the direction of the index
