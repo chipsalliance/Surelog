@@ -22473,6 +22473,94 @@ end;
   EXPECT_EQ(tops, (std::set<std::string>{"work@r"}));
 }
 
+// An instantiation recursion that never ends is an error at the instance
+// that would repeat it, naming the instance path and the generics: one that
+// elaborates what an enclosing instance elaborates, with the same generic
+// values (`generic map (N => N)`; a generic that reaches no base case), and
+// one deeper than any design.  Elaboration grew without bound (49 GB) or
+// reported "Unsupported statement".
+TEST(VhdlUhdmBuilder, ElabEndlessInstanceRecursion) {
+  auto recursions = [&](std::string_view top, std::string_view text) {
+    VhdlDesign::Options options;
+    options.args = {"-elabuhdm", "-top", std::string(top)};
+    VhdlDesign d({{"top.vhd", text}}, {}, options);
+    return d.get() == nullptr
+               ? std::vector<std::string>{"no design"}
+               : d.reports(ErrorDefinition::UHDM_ENDLESS_INSTANCE_RECURSION);
+  };
+  // The same generic.
+  std::vector<std::string> r = recursions("self", R"(
+entity self is
+  generic (n : positive := 4);
+  port (x : in bit_vector(n - 1 downto 0); y : out bit);
+end entity;
+architecture rtl of self is
+  component self is
+    generic (n : positive);
+    port (x : in bit_vector(n - 1 downto 0); y : out bit);
+  end component;
+  signal lo : bit;
+begin
+  g : if n > 1 generate
+    u : self generic map (n => n) port map (x => x, y => lo);
+    y <= lo xor x(0);
+  end generate;
+end architecture;
+)");
+  ASSERT_EQ(r.size(), 1u);
+  EXPECT_NE(r[0].find("work@self.g.u.g.u elaborates work@self(rtl) generic "
+                      "map (n => 4), as work@self.g.u does"),
+            std::string::npos)
+      << r[0];
+  // A generic that reaches no base case: at w = 2, l = w - w / 3 = 2.
+  r = recursions("rcount", R"(
+entity rcount is
+  generic (w : natural := 7);
+end entity;
+architecture a of rcount is
+begin
+  leaf : if w > 1 generate
+    constant l : natural := w - w / 3;
+  begin
+    lo : entity work.rcount generic map (w => l);
+  end generate;
+end architecture;
+)");
+  ASSERT_EQ(r.size(), 1u);
+  EXPECT_NE(r[0].find("generic map (w => 2), as "), std::string::npos) << r[0];
+  // Deeper than any design: the generic changes at every level.
+  constexpr std::string_view kDeep = R"(
+entity sub is
+  generic (nest : natural);
+end entity;
+architecture test of sub is
+begin
+  g : if nest > 0 generate
+    u : entity work.sub generic map (nest => nest - 1);
+  end generate;
+end architecture;
+entity deep is
+end entity;
+architecture test of deep is
+begin
+  u : entity work.sub generic map (nest => NEST);
+end architecture;
+)";
+  auto deep = [&](std::string_view nest) {
+    std::string text(kDeep);
+    text.replace(text.find("NEST"), 4, nest);
+    return recursions("deep", text);
+  };
+  r = deep("300");
+  ASSERT_EQ(r.size(), 1u);
+  EXPECT_NE(r[0].find("elaborates work@sub(test) generic map (nest => 44), "
+                      "256 instances deep"),
+            std::string::npos)
+      << r[0];
+  // A recursion that ends, however deep (NVC's cover26 is 61 instances).
+  EXPECT_TRUE(deep("250").empty());
+}
+
 // A function that assigns its local array whole and returns an element of
 // it folds to that element (Surelog #4874): `g2(3) = 3` over
 // `v := (1, 2, 3, 4)` of `array (1 to 4)` is true, and `g3(4) = 1` over
