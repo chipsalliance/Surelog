@@ -22563,7 +22563,7 @@ end architecture;
 
 // A recursive instantiation bounded by its generics that branches may still
 // elaborate more instances than any design has: past -vhdlrecursionlimit
-// instances (4000000 by default) under the instance that elaborates its
+// instances (100000 by default) under the instance that elaborates its
 // entity again, it is an error that names where the limit ran out and what
 // recursion; what that recursion would elaborate after is left out.  A binary
 // tree of depth n: each of the two instances of the top's architecture holds

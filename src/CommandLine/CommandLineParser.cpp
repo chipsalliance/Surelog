@@ -187,7 +187,7 @@ static const std::initializer_list<std::string_view> helpText = {
     "                        The instances a recursive instantiation (an",
     "                        instance of an entity it is part of, with other",
     "                        generic values) may elaborate (default",
-    "                        4000000); past them it is an error",
+    "                        100000); past them it is an error",
     "  -noprecompiledcache   Does not read the precompiled IEEE library",
     "  -P, -cfg, +define+, +incdir+, -fileunit do not apply to VHDL",
     "",

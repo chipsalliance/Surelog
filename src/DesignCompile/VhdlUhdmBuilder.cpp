@@ -1789,8 +1789,10 @@ class VhdlUhdmBuilder::Impl {
   // instantiation bounded by its generics may still branch to more instances
   // than any design has: the largest elaborated designs of the tests have
   // 32752 instances (SystemVerilog, Earlgrey) and 1000 (VHDL), the largest
-  // recursive instantiation 167.
-  static constexpr uint64_t kRecursionLimit = 4000000;
+  // recursive instantiation 167.  Only instances under a recursion count:
+  // the limit is about 600 times that, and stops a binary tree of depth 30
+  // (2^31 instances) in 9 s, 0.9 GB.
+  static constexpr uint64_t kRecursionLimit = 100000;
   uint64_t m_recursionLimit = kRecursionLimit;
   size_t m_recursionRoot = std::string::npos;
   uint64_t m_recursionInsts = 0;
