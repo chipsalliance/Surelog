@@ -67,7 +67,7 @@ class ErrorContainer final {
                           LogListener* logListener = nullptr);
   ErrorContainer(const ErrorContainer& orig) = delete;
 
-  virtual ~ErrorContainer();
+  ~ErrorContainer();
 
   LogListener* getLogListener() { return m_logListener; }
 
