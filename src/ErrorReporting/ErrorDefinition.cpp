@@ -740,6 +740,8 @@ bool ErrorDefinition::init() {
       "Class member \"%s\" is local or protected and not visible here");
   rec(UHDM_GATE_ARRAY_TERMINAL_WIDTH, ERROR, UHDM,
       "Gate array terminal must be 1 bit or one bit per instance: %s");
+  rec(UHDM_ENDLESS_INSTANCE_RECURSION, ERROR, UHDM,
+      "Instantiation recursion that does not end: %s");
   return true;
 }
 

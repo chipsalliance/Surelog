@@ -1774,6 +1774,43 @@ class VhdlUhdmBuilder::Impl {
   // The depth of the instance being elaborated, and its limit.
   static constexpr int kMaxInstDepth = 256;
   int m_instDepth = 0;
+  // The instances being elaborated, outermost first: the path of each and
+  // what it elaborates, its entity, architecture and generic values ("" when
+  // a generic's value is not known here).
+  struct InstLevel {
+    std::string path;
+    std::string unit;
+  };
+  std::vector<InstLevel> m_instChain;
+  // What an instance elaborates: `lib@entity(arch) generic map (g => v,
+  // ...)`, the generics it associates and their values -- those it leaves
+  // take their defaults.  "" when an actual's value is not known here.
+  static std::string instanceUnit(
+      const EntityInfo& e, const ArchInfo* a,
+      const std::map<std::string, GenericActual>& generics) {
+    std::string unit = entityKey(e.library, e.name);
+    if (a) unit += StrCat("(", a->name, ")");
+    std::string map;
+    for (const auto& [name, ga] : generics) {
+      std::string v;
+      if (ga.hasValue) {
+        v = std::to_string(ga.value);
+      } else if (ga.hasStr) {
+        v = StrCat("\"", ga.str, "\"");
+      } else if (const constant* k = any_cast<const constant*>(ga.ex);
+                 k && ga.type == nullptr && ga.pkg == nullptr &&
+                 ga.subprograms.empty() && ga.pieces.empty()) {
+        v = std::string(k->VpiDecompile().empty() ? k->VpiValue()
+                                                  : k->VpiDecompile());
+      } else {
+        return "";
+      }
+      if (!map.empty()) map += ", ";
+      map += StrCat(name, " => ", v);
+    }
+    if (!map.empty()) unit += StrCat(" generic map (", map, ")");
+    return unit;
+  }
   std::set<std::string> m_incompleteTypes;
   // The files analyzed, and the names they declare that are no declaration
   // of a region (labels, design units) or that synthesis filtering removed:
@@ -25287,12 +25324,29 @@ class VhdlUhdmBuilder::Impl {
       const ArchInfo* arch = nullptr;
       for (const ArchInfo& a : ent->archs)
         if (archName.empty() || a.name == archName) arch = &a;
-      // An entity that instantiates itself without end (a recursive
-      // instantiation is bounded by its generics; this one is not).
-      if (m_instDepth >= kMaxInstDepth) {
-        unsupported(ci, ErrorDefinition::UHDM_UNSUPPORTED_STMT);
+      // An entity that instantiates itself without end.  A recursive
+      // instantiation is bounded by its generics: one that elaborates what an
+      // instance it is part of elaborates, with the same generic values,
+      // never ends, nor one deeper than any design is (the elaboration of a
+      // hierarchy that does not end is an error, LRM 14.2).
+      const std::string path = sc.fullName + "." + label;
+      const std::string unit = instanceUnit(*ent, arch, generics);
+      const auto same =
+          unit.empty() ? m_instChain.end()
+                       : std::find_if(m_instChain.begin(), m_instChain.end(),
+                                      [&](const InstLevel& l) {
+                                        return l.unit == unit;
+                                      });
+      if (same != m_instChain.end() || m_instDepth >= kMaxInstDepth) {
+        const std::string what =
+            StrCat(path, " elaborates ", unit.empty() ? defName : unit,
+                   same != m_instChain.end()
+                       ? StrCat(", as ", same->path, " does")
+                       : StrCat(", ", kMaxInstDepth, " instances deep"));
+        report(ci, ErrorDefinition::UHDM_ENDLESS_INSTANCE_RECURSION, what);
         return;
       }
+      m_instChain.push_back({path, unit});
       m_instDepth++;
       m_actualScopes.push_back(&sc);
       m_portBounds = &portBounds;
@@ -25321,6 +25375,7 @@ class VhdlUhdmBuilder::Impl {
       if (quiet) m_quietUndecidable--;
       m_actualScopes.pop_back();
       m_instDepth--;
+      m_instChain.pop_back();
       loc(child, ci);
       child->VhpiCompInstKindP(iu->KW_ENTITY() ? vhpiDirect : vhpiComp);
       // The COMPONENT's name, not the entity a configuration bound it to
