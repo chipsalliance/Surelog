@@ -2118,6 +2118,13 @@ class VhdlUhdmBuilder::Impl {
         k->VpiValue("UINT:" + std::to_string((unsigned char)d[1]));
         k->VpiSize(8);
         k->VpiConstType(vpiUIntConst);
+      } else if (d.front() == '"' && family == "string") {
+        // "0101" where a STRING is required: its characters, not the
+        // std_ulogic values they also spell (#4876).
+        const std::string body = stringLiteralValue(std::string(d));
+        k->VpiValue("STRING:" + body);
+        k->VpiSize(static_cast<int32_t>(body.size() * 8));
+        k->VpiConstType(vpiStringConst);
       }
       return x;
     }
@@ -2173,6 +2180,9 @@ class VhdlUhdmBuilder::Impl {
   // its element's type: in (7, '1') of a record whose second element is a
   // CHARACTER, '1' is that character (#4785).
   expr* asContextTypeOf(expr* x, const typespec* ts, int depth = 0) {
+    // An array of CHARACTER of the design's own (`array (std_ulogic) of
+    // character`): its literals are characters, as a STRING's.
+    if (characterArray(ts)) return asContextType(x, "string");
     const struct_typespec* st = any_cast<const struct_typespec*>(ts);
     operation* op = any_cast<operation*>(x);
     if (st == nullptr || st->Members() == nullptr || op == nullptr ||
@@ -18247,7 +18257,18 @@ class VhdlUhdmBuilder::Impl {
     if (r == nullptr || any_cast<const operation*>(rhs) == nullptr) return;
     const typespec* ts = typeOf(r->Typespec());
     if (ts == nullptr) ts = objectType(r->Actual_group());
-    if (any_cast<const struct_typespec*>(ts)) asContextTypeOf(rhs, ts);
+    if (any_cast<const struct_typespec*>(ts) || characterArray(ts))
+      asContextTypeOf(rhs, ts);
+  }
+
+  // An array of one dimension whose element type is CHARACTER.
+  static bool characterArray(const typespec* ts) {
+    const array_typespec* at = any_cast<const array_typespec*>(ts);
+    if (at == nullptr || at->Elem_typespec() == nullptr ||
+        (at->Ranges() && at->Ranges()->size() > 1))
+      return false;
+    return any_cast<const byte_typespec*>(
+               at->Elem_typespec()->Actual_typespec()) != nullptr;
   }
 
   assignment* assign(expr* lhs, expr* rhs, bool blocking, Ctx* c) {

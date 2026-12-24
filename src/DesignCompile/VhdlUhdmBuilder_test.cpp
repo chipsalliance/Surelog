@@ -22097,4 +22097,47 @@ end;
   EXPECT_EQ(got, expected);
 }
 
+// A string or character literal whose type is STRING or an array of
+// CHARACTER is characters, though its characters also spell std_ulogic
+// values (#4876): "0101" of a string(1 to 4) is STRING:0101, '0' of an
+// array of CHARACTER is the character 48; a BIT_VECTOR's "0101" stays bits.
+TEST(VhdlUhdmBuilder, StringLiteralOfCharacterArrayType) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity sl is end;
+architecture a of sl is
+  type table_t is array (bit) of character;
+  constant table : table_t := ('0' => '0', '1' => '1');
+  type ct is array (1 to 3) of character;
+  constant c3 : ct := "01X";
+  constant st : string(1 to 4) := "0101";
+  constant bv : bit_vector(1 to 4) := "0101";
+begin
+end;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@sl");
+  ASSERT_NE(m, nullptr);
+  ASSERT_NE(m->Param_assigns(), nullptr);
+  std::map<std::string, std::vector<std::string>> got;
+  for (const param_assign* pa : *m->Param_assigns()) {
+    const std::string name(pa->Lhs()->VpiName());
+    if (const constant* k = any_cast<const constant*>(pa->Rhs())) {
+      got[name].emplace_back(k->VpiValue());
+    } else if (const operation* op = any_cast<const operation*>(pa->Rhs())) {
+      for (const any* o : *op->Operands()) {
+        if (const tagged_pattern* tp = any_cast<const tagged_pattern*>(o))
+          o = tp->Pattern();
+        if (const constant* k = any_cast<const constant*>(o))
+          got[name].emplace_back(k->VpiValue());
+      }
+    }
+  }
+  EXPECT_EQ(got["table"], (std::vector<std::string>{"UINT:48", "UINT:49"}));
+  EXPECT_EQ(got["c3"], (std::vector<std::string>{"STRING:01X"}));
+  EXPECT_EQ(got["st"], (std::vector<std::string>{"STRING:0101"}));
+  EXPECT_EQ(got["bv"], (std::vector<std::string>{"BIN:0101"}));
+}
+
 }  // namespace SURELOG
