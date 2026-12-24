@@ -41,6 +41,22 @@
 //      Surelog/Library/{Library,LibrarySet}.h
 //      Surelog/Config/{Config,ConfigSet}.h
 //  - for the Python API: Surelog/API/PythonAPI.h
+//
+// docs/API.md says which of these are stable.  Including this header warns;
+// define SURELOG_NO_SURELOG_H_WARNING to silence it.
+
+#if !defined(SURELOG_NO_SURELOG_H_WARNING)
+#if defined(_MSC_VER)
+#pragma message( \
+    "Surelog/surelog.h includes much of Surelog: include the headers you use (listed in it, docs/API.md)")
+#else
+#warning \
+    "Surelog/surelog.h includes much of Surelog: include the headers you use (listed in it, docs/API.md)"
+#endif
+#endif
+
+// The headers it includes that are not part of the API do not warn again.
+#define SURELOG_SURELOG_H_INCLUDING
 
 // IWYU pragma: begin_exports
 
@@ -107,5 +123,7 @@
 #include <Surelog/Testbench/Variable.h>
 
 // IWYU pragma: end_exports
+
+#undef SURELOG_SURELOG_H_INCLUDING
 
 #endif  // SURELOG_PUBLIC_SURELOG_H

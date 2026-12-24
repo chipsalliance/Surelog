@@ -1117,11 +1117,11 @@ install(CODE "
   include(\"${PROJECT_SOURCE_DIR}/cmake/PrecompileInstalledUVM.cmake\")")
 # The headers a `make install` ships, relative to include/ (a source
 # header) or ${GENDIR}/include (a generated one), each into its own
-# directory.  The set is what downstream users include today (#3568);
-# tests/TestInstall compiles each of them on its own against an install.
+# directory (#3568); tests/TestInstall compiles each of them on its own
+# against an install.  SURELOG_PUBLIC_*: what programs built on Surelog
+# include, closed over their includes -- the API of docs/API.md.
 set(SURELOG_PUBLIC_HEADERS
   Surelog/API/PythonAPI.h
-  Surelog/API/SLAPI.h
   Surelog/API/Surelog.h
   Surelog/CommandLine/CommandLineParser.h
   Surelog/Common/ClockingBlockHolder.h
@@ -1135,28 +1135,49 @@ set(SURELOG_PUBLIC_HEADERS
   Surelog/Common/SymbolId.h
   Surelog/Config/Config.h
   Surelog/Config/ConfigSet.h
-  Surelog/Design/BindStmt.h
   Surelog/Design/ClockingBlock.h
-  Surelog/Design/DataType.h
-  Surelog/Design/DefParam.h
   Surelog/Design/Design.h
   Surelog/Design/DesignComponent.h
-  Surelog/Design/DesignElement.h
-  Surelog/Design/DummyType.h
-  Surelog/Design/Enum.h
   Surelog/Design/FileCNodeId.h
   Surelog/Design/FileContent.h
-  Surelog/Design/Function.h
-  Surelog/Design/Instance.h
   Surelog/Design/LetStmt.h
   Surelog/Design/ModPort.h
   Surelog/Design/ModuleDefinition.h
   Surelog/Design/ModuleInstance.h
+  Surelog/Design/Signal.h
+  Surelog/Design/VObject.h
+  Surelog/Design/ValuedComponentI.h
+  Surelog/ErrorReporting/Error.h
+  Surelog/ErrorReporting/ErrorContainer.h
+  Surelog/ErrorReporting/ErrorDefinition.h
+  Surelog/ErrorReporting/Location.h
+  Surelog/Library/Library.h
+  Surelog/Library/LibrarySet.h
+  Surelog/SourceCompile/SymbolTable.h
+)
+set(SURELOG_PUBLIC_GENERATED_HEADERS
+  Surelog/SourceCompile/VObjectTypes.h
+  Surelog/config.h
+  Surelog/surelog-version.h
+)
+# SURELOG_DEPRECATED_*: installed for one more release, each with a
+# #warning that it is not part of the API and will no longer be installed
+# (SURELOG_NO_DEPRECATED_HEADER_WARNING silences it).  None of the programs
+# built on Surelog that we know of includes one.
+set(SURELOG_DEPRECATED_HEADERS
+  Surelog/API/SLAPI.h
+  Surelog/Design/BindStmt.h
+  Surelog/Design/DataType.h
+  Surelog/Design/DefParam.h
+  Surelog/Design/DesignElement.h
+  Surelog/Design/DummyType.h
+  Surelog/Design/Enum.h
+  Surelog/Design/Function.h
+  Surelog/Design/Instance.h
   Surelog/Design/Netlist.h
   Surelog/Design/ParamAssign.h
   Surelog/Design/Parameter.h
   Surelog/Design/Scope.h
-  Surelog/Design/Signal.h
   Surelog/Design/SimpleType.h
   Surelog/Design/Statement.h
   Surelog/Design/Struct.h
@@ -1164,22 +1185,13 @@ set(SURELOG_PUBLIC_HEADERS
   Surelog/Design/TfPortItem.h
   Surelog/Design/TimeInfo.h
   Surelog/Design/Union.h
-  Surelog/Design/VObject.h
-  Surelog/Design/ValuedComponentI.h
   Surelog/DesignCompile/CompileHelper.h
-  Surelog/ErrorReporting/Error.h
-  Surelog/ErrorReporting/ErrorContainer.h
-  Surelog/ErrorReporting/ErrorDefinition.h
-  Surelog/ErrorReporting/Location.h
   Surelog/ErrorReporting/LogListener.h
   Surelog/ErrorReporting/Report.h
   Surelog/ErrorReporting/Waiver.h
   Surelog/Expression/ExprBuilder.h
   Surelog/Expression/Value.h
-  Surelog/Library/Library.h
-  Surelog/Library/LibrarySet.h
   Surelog/Package/Package.h
-  Surelog/SourceCompile/SymbolTable.h
   Surelog/Testbench/ClassDefinition.h
   Surelog/Testbench/ClassObject.h
   Surelog/Testbench/Constraint.h
@@ -1191,12 +1203,9 @@ set(SURELOG_PUBLIC_HEADERS
   Surelog/Testbench/TypeDef.h
   Surelog/Testbench/Variable.h
 )
-set(SURELOG_PUBLIC_GENERATED_HEADERS
+set(SURELOG_DEPRECATED_GENERATED_HEADERS
   Surelog/SourceCompile/ParseTreeListener.h
   Surelog/SourceCompile/ParseTreeTraceListener.h
-  Surelog/SourceCompile/VObjectTypes.h
-  Surelog/config.h
-  Surelog/surelog-version.h
 )
 foreach(header ${SURELOG_PUBLIC_HEADERS})
   get_filename_component(dir ${header} DIRECTORY)
@@ -1208,6 +1217,19 @@ foreach(header ${SURELOG_PUBLIC_GENERATED_HEADERS})
   install(FILES ${GENDIR}/include/${header}
           DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/${dir})
 endforeach()
+set(SURELOG_DEPRECATED_HEADER_SOURCES)
+foreach(header ${SURELOG_DEPRECATED_HEADERS})
+  list(APPEND SURELOG_DEPRECATED_HEADER_SOURCES
+       "${header}=${PROJECT_SOURCE_DIR}/include/${header}")
+endforeach()
+foreach(header ${SURELOG_DEPRECATED_GENERATED_HEADERS})
+  list(APPEND SURELOG_DEPRECATED_HEADER_SOURCES
+       "${header}=${GENDIR}/include/${header}")
+endforeach()
+install(CODE "
+  set(SURELOG_DEPRECATED_HEADER_SOURCES \"${SURELOG_DEPRECATED_HEADER_SOURCES}\")
+  set(SURELOG_INCLUDEDIR \"${CMAKE_INSTALL_INCLUDEDIR}\")
+  include(\"${PROJECT_SOURCE_DIR}/cmake/InstallDeprecatedHeaders.cmake\")")
 
 if (WIN32)
   if (SURELOG_WITH_PYTHON)
