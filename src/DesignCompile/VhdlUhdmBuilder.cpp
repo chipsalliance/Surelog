@@ -3123,6 +3123,16 @@ class VhdlUhdmBuilder::Impl {
     if (up) rg->VhpiIsUpP(true);
     if (left) left->VpiParent(rg);
     if (right) right->VpiParent(rg);
+    // Static bounds: the number of values of the range (LRM 5.2.1), 0 for a
+    // null range -- `apple downto banana` of an ascending enumeration, whose
+    // bounds alone read as two values (#4875).
+    if (int64_t l, r; constValue(left, l) && constValue(right, r)) {
+      const int64_t n = up ? r - l + 1 : l - r + 1;
+      if (n <= 0)
+        rg->VpiSize(0);
+      else if (n <= INT32_MAX)
+        rg->VpiSize(static_cast<int32_t>(n));
+    }
     return rg;
   }
 

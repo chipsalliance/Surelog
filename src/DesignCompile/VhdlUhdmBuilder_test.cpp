@@ -22048,4 +22048,53 @@ end;
   EXPECT_EQ(folded.count("c1"), 1u);
 }
 
+// A VHDL range with static bounds carries its number of values: a null
+// range (`apple downto banana` of an ascending enumeration, `0 downto 3`)
+// none, which with its direction (vhpiIsUpP) tells it from the range of the
+// same bounds the other way (#4875).
+TEST(VhdlUhdmBuilder, RangeSizeOfStaticBounds) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity m is end;
+architecture rtl of m is
+  type t is (apple, banana, cherry);
+  type ta is array (t range <>) of integer;
+  constant n1 : ta(apple downto banana) := (others => 0);
+  constant n2 : ta(apple to banana) := (others => 0);
+  constant n3 : ta(cherry downto apple) := (others => 0);
+  signal s1 : bit_vector(3 downto 0);
+  signal s2 : bit_vector(0 to 3);
+  signal s3 : bit_vector(0 downto 3);
+begin
+end;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@m");
+  ASSERT_NE(m, nullptr);
+  // name -> (size, up) of the first range of its typespec.
+  std::map<std::string, std::pair<int32_t, bool>> got;
+  auto record = [&](std::string_view name, const ref_typespec* rt) {
+    const typespec* ts = rt ? rt->Actual_typespec() : nullptr;
+    const VectorOfrange* rs = nullptr;
+    if (const array_typespec* at = any_cast<const array_typespec*>(ts))
+      rs = at->Ranges();
+    else if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts))
+      rs = bt->Ranges();
+    if (rs && !rs->empty())
+      got[std::string(name)] = {rs->front()->VpiSize(),
+                                rs->front()->VhpiIsUpP()};
+  };
+  if (m->Parameters())
+    for (const any* p : *m->Parameters())
+      if (const parameter* par = any_cast<const parameter*>(p))
+        record(par->VpiName(), par->Typespec());
+  if (m->Nets())
+    for (const nets* n : *m->Nets()) record(n->VpiName(), n->Typespec());
+  const std::map<std::string, std::pair<int32_t, bool>> expected = {
+      {"n1", {0, false}}, {"n2", {2, true}}, {"n3", {3, false}},
+      {"s1", {4, false}}, {"s2", {4, true}}, {"s3", {0, false}}};
+  EXPECT_EQ(got, expected);
+}
+
 }  // namespace SURELOG
