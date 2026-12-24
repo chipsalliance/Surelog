@@ -35,6 +35,7 @@
 #include <map>
 #include <memory>
 #include <set>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -3446,6 +3447,100 @@ end architecture;
   EXPECT_EQ(calls["shift_left"], "ieee@numeric_std:unresolved_unsigned");
   EXPECT_EQ(calls["resize"], "ieee@numeric_std:unresolved_signed");
   EXPECT_EQ(calls["to_integer"], "ieee@numeric_std:unresolved_unsigned");
+}
+
+// x / y of ieee.fixed_pkg's ufixed: a call of fixed_pkg's "/", which divides
+// the values the bits stand for, as every operator fixed_pkg and float_pkg
+// declare on their types is -- with an operand of type real or integer too.
+// They were the predefined operations on the bits (vpiDivOp), as
+// numeric_std's operators on unsigned still are.
+TEST(VhdlUhdmBuilder, PrecompiledIeeeFixedFloatOperators) {
+  const fs::path ieee =
+      FileSystem::getProgramPath().parent_path() / "pkg" / "ieee" / "ieee.uhdm";
+  if (!fs::exists(ieee)) GTEST_SKIP() << "no " << ieee << " (PrecompileIEEE)";
+  VhdlDesign::Options options;
+  options.precompiledLibrary = "ieee";
+  options.precompiledUhdm = ieee;
+  // The generic packages and their instances, compiled from the sources
+  // installed with ieee.uhdm when a design uses them.
+  for (const char* name :
+       {"fixed_float_types", "fixed_generic_pkg", "fixed_generic_pkg-body",
+        "fixed_pkg", "float_generic_pkg", "float_generic_pkg-body",
+        "float_pkg"}) {
+    const fs::path src = ieee.parent_path() / StrCat(name, ".vhdl");
+    if (!fs::exists(src)) GTEST_SKIP() << "no " << src;
+    std::ifstream in(src);
+    std::stringstream text;
+    text << in.rdbuf();
+    options.precompiledSources.emplace_back(StrCat("ieee/", name, ".vhdl"),
+                                            text.str());
+  }
+  VhdlDesign d({{"top.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use ieee.fixed_pkg.all;
+use ieee.float_pkg.all;
+entity top is
+  port (x, y : in ufixed(7 downto -3);
+        p, q : in sfixed(7 downto -3);
+        g, h : in float32;
+        a, b : in unsigned(7 downto 0);
+        o_div : out ufixed(10 downto -11);
+        o_sub : out sfixed(8 downto -3);
+        o_mul : out float32;
+        o_real : out ufixed(8 downto -3);
+        o_int : out float32;
+        o_abs : out sfixed(8 downto -3);
+        o_sll : out ufixed(7 downto -3);
+        o_add : out unsigned(7 downto 0);
+        o_lt, o_eq : out std_logic);
+end entity;
+architecture rtl of top is
+begin
+  o_div <= x / y;
+  o_sub <= p - q;
+  o_mul <= g * h;
+  o_real <= x + 1.5;
+  o_int <= g * 2;
+  o_abs <= abs p;
+  o_sll <= x sll 1;
+  o_add <= a + b;
+  o_lt <= '1' when p < q else '0';
+  o_eq <= '1' when g = h else '0';
+end architecture;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  // The operators of the architecture: the package of the function each
+  // calls, else the operation's type.
+  std::map<std::string, std::string> ops;
+  std::function<void(const any*)> visit = [&](const any* x) {
+    if (x == nullptr) return;
+    if (const func_call* fc = any_cast<const func_call*>(x)) {
+      const function* f = fc->Function();
+      const package* pk =
+          f ? any_cast<const package*>(f->VpiParent()) : nullptr;
+      ops[std::string(fc->VpiName())] =
+          pk ? std::string(pk->VpiDefName()) : std::string("unbound");
+      if (fc->Tf_call_args())
+        for (const any* a : *fc->Tf_call_args()) visit(a);
+    } else if (const operation* op = any_cast<const operation*>(x)) {
+      if (op->VpiOpType() == vpiAddOp) ops["+unsigned"] = "vpiAddOp";
+      if (op->Operands())
+        for (const any* o : *op->Operands()) visit(o);
+    }
+  };
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@top");
+  ASSERT_NE(m, nullptr);
+  ASSERT_NE(m->Cont_assigns(), nullptr);
+  for (const cont_assign* ca : *m->Cont_assigns()) visit(ca->Rhs());
+  for (const char* op : {"/", "-", "+", "abs", "sll", "<"})
+    EXPECT_EQ(ops[op], "ieee@fixed_pkg") << op;
+  for (const char* op : {"*", "="}) EXPECT_EQ(ops[op], "ieee@float_pkg") << op;
+  EXPECT_EQ(ops["+unsigned"], "vpiAddOp");
 }
 
 // A generate the definition cannot decide -- its condition, choice or range
