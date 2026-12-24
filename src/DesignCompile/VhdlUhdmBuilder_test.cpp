@@ -21986,6 +21986,59 @@ end architecture;
   EXPECT_GE(constrained, 1u);
 }
 
+// An entity that instantiates itself only under a generate on its generics
+// (a recursive structure) is the top of its hierarchy; one that does so
+// unconditionally, or through a configuration specification binding it to
+// itself, never ends and is no top.
+TEST(VhdlUhdmBuilder, ElabRecursiveEntityIsTop) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"r.vhd", R"(
+entity r is
+  generic (w : positive := 4);
+  port (xi : in bit_vector(w - 1 downto 0); xo : out bit);
+end;
+architecture a of r is
+begin
+  g : if w = 1 generate
+    xo <= xi(0);
+  else generate
+    signal t : bit_vector(1 downto 0);
+  begin
+    lo : entity work.r generic map (w => w / 2)
+      port map (xi => xi(w / 2 - 1 downto 0), xo => t(0));
+    hi : entity work.r generic map (w => w - w / 2)
+      port map (xi => xi(w - 1 downto w / 2), xo => t(1));
+    xo <= t(0) xor t(1);
+  end generate;
+end;
+entity endless is end;
+architecture a of endless is
+begin
+  i : entity work.endless;
+end;
+entity bound is end;
+architecture a of bound is
+  component comp is end component;
+  for all : comp use entity work.bound;
+begin
+  i : comp;
+end;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  Serializer ser;
+  const std::vector<vpiHandle> restored = ser.Restore(d.uhdm());
+  ASSERT_FALSE(restored.empty());
+  const design* rd = UhdmDesignFromVpiHandle(restored[0]);
+  ASSERT_NE(rd, nullptr);
+  ASSERT_NE(rd->TopModules(), nullptr);
+  std::set<std::string> tops;
+  for (const module_inst* m : *rd->TopModules())
+    tops.insert(std::string(m->VpiName()));
+  EXPECT_EQ(tops, (std::set<std::string>{"work@r"}));
+}
+
 // A function that assigns its local array whole and returns an element of
 // it folds to that element (Surelog #4874): `g2(3) = 3` over
 // `v := (1, 2, 3, 4)` of `array (1 to 4)` is true, and `g3(4) = 1` over
