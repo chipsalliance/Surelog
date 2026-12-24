@@ -181,6 +181,11 @@ std::tuple<std::string, bool, bool> ErrorContainer::createErrorMessage(
           break;
       }
       std::string category = ErrorDefinition::getCategoryName(info.m_category);
+      if ((info.m_severity == ErrorDefinition::WARNING) && !filterMessage) {
+        std::string num = std::to_string(msg.m_errorId);
+        if (num.size() < 4) num.insert(0, 4 - num.size(), '0');
+        if (m_clp->filterWarningId(category + num)) filterMessage = true;
+      }
 
       const Location& loc = msg.m_locations[0];
       /* Object */

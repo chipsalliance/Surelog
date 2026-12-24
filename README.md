@@ -340,6 +340,8 @@ target_link_libraries(<your project name> surelog)
    -noinfo               Filters out INFO messages
    -nonote               Filters out NOTE messages
    -nowarning            Filters out WARNING messages
+   -nowarning=<ids>      Filters out only the given warnings: a comma
+                         separated list of IDs, e.g. PA0205,WRN:CP0300
    -synth                Reports and removes the non-synthesizable constructs, for a synthesis
                          front end reading the UHDM model.
                          Honors //pragma translate_off  ,  //pragma translate_on

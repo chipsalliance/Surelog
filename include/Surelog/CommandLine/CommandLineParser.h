@@ -141,6 +141,11 @@ class CommandLineParser final {
   bool filterInfo() const { return !m_info; }
   bool filterNote() const { return !m_note; }
   bool filterWarning() const { return !m_warning; }
+  // True if the warning with this ID ("PA0205") was named by
+  // -nowarning=<id>[,<id>...] (#3108).
+  bool filterWarningId(std::string_view id) const {
+    return m_noWarningIds.find(id) != m_noWarningIds.end();
+  }
   void setFilterInfo() { m_info = false; }
   void setFilterNote() { m_note = false; }
   void setFilterWarning() { m_warning = false; }
@@ -323,6 +328,7 @@ class CommandLineParser final {
       const std::filesystem::path& wd, const std::filesystem::path& rwd);
   bool plus_arguments_(std::string_view s, const std::filesystem::path& cd);
   void processOutputDirectory_(const std::vector<std::string>& args);
+  void parseNoWarningIds(std::string_view list);
   void processArgs_(const std::vector<std::string>& args,
                     std::filesystem::path& wd, std::filesystem::path& cd,
                     std::vector<std::string>& container);
@@ -402,6 +408,7 @@ class CommandLineParser final {
   bool m_note;
   bool m_info;
   bool m_warning;
+  std::set<std::string, std::less<>> m_noWarningIds;
   bool m_pythonListener;
   bool m_debugAstModel;
   bool m_debugInstanceTree;
