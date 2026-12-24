@@ -5140,12 +5140,13 @@ class VhdlUhdmBuilder::Impl {
   // the predefined ones on their bits.  They are calls of the functions, as
   // those on a record are (recordFormal()).
   static bool fixedFloatOperator(const function* f) {
+    const std::initializer_list<std::string_view> packages = {
+        "ieee@fixed_pkg.", "ieee@float_pkg.", "ieee@fixed_generic_pkg.",
+        "ieee@float_generic_pkg."};
     const std::string_view n = f->VpiFullName();
-    for (std::string_view p :
-         {"ieee@fixed_pkg.", "ieee@float_pkg.", "ieee@fixed_generic_pkg.",
-          "ieee@float_generic_pkg."})
-      if (n.substr(0, p.size()) == p) return true;
-    return false;
+    return std::any_of(
+        packages.begin(), packages.end(),
+        [n](std::string_view p) { return n.substr(0, p.size()) == p; });
   }
 
   // Whether a formal of `f` is a record.  The operators libraries ieee and
