@@ -1780,8 +1780,21 @@ class VhdlUhdmBuilder::Impl {
   struct InstLevel {
     std::string path;
     std::string unit;
+    std::string design;  // `lib@entity(arch)`
   };
   std::vector<InstLevel> m_instChain;
+  // A recursive instantiation: the level of m_instChain whose design an
+  // instance under it elaborates again, with other generic values, the
+  // instances elaborated since, and whether they reached the limit.  An
+  // instantiation bounded by its generics may still branch to more instances
+  // than any design has: the largest elaborated designs of the tests have
+  // 32752 instances (SystemVerilog, Earlgrey) and 1000 (VHDL), the largest
+  // recursive instantiation 167.
+  static constexpr uint64_t kRecursionLimit = 4000000;
+  uint64_t m_recursionLimit = kRecursionLimit;
+  size_t m_recursionRoot = std::string::npos;
+  uint64_t m_recursionInsts = 0;
+  bool m_recursionOver = false;
   // What an instance elaborates: `lib@entity(arch) generic map (g => v,
   // ...)`, the generics it associates and their values -- those it leaves
   // take their defaults.  "" when an actual's value is not known here.
@@ -25346,7 +25359,32 @@ class VhdlUhdmBuilder::Impl {
         report(ci, ErrorDefinition::UHDM_ENDLESS_INSTANCE_RECURSION, what);
         return;
       }
-      m_instChain.push_back({path, unit});
+      const std::string design = instanceUnit(*ent, arch, {});
+      if (m_recursionRoot == std::string::npos) {
+        const auto again = std::find_if(
+            m_instChain.begin(), m_instChain.end(),
+            [&](const InstLevel& l) { return l.design == design; });
+        if (again != m_instChain.end()) {
+          m_recursionRoot = static_cast<size_t>(again - m_instChain.begin());
+          m_recursionInsts = 0;
+          m_recursionOver = false;
+        }
+      }
+      if (m_recursionRoot != std::string::npos) {
+        if (m_recursionOver) return;
+        if (++m_recursionInsts > m_recursionLimit) {
+          // Reported once: what the recursion elaborates after is left out.
+          m_recursionOver = true;
+          report(ci, ErrorDefinition::UHDM_INSTANCE_RECURSION_BUDGET,
+                 StrCat(path, " elaborates ", unit.empty() ? defName : unit,
+                        ", past the ", m_recursionLimit,
+                        " instances the recursion of ",
+                        m_instChain[m_recursionRoot].path,
+                        " may elaborate (-vhdlrecursionlimit)"));
+          return;
+        }
+      }
+      m_instChain.push_back({path, unit, design});
       m_instDepth++;
       m_actualScopes.push_back(&sc);
       m_portBounds = &portBounds;
@@ -25376,6 +25414,9 @@ class VhdlUhdmBuilder::Impl {
       m_actualScopes.pop_back();
       m_instDepth--;
       m_instChain.pop_back();
+      if (m_recursionRoot != std::string::npos &&
+          m_instChain.size() <= m_recursionRoot)
+        m_recursionRoot = std::string::npos;
       loc(child, ci);
       child->VhpiCompInstKindP(iu->KW_ENTITY() ? vhpiDirect : vhpiComp);
       // The COMPONENT's name, not the entity a configuration bound it to
@@ -29221,6 +29262,8 @@ class VhdlUhdmBuilder::Impl {
 
   void setSynth(bool synth) { m_synth = synth; }
 
+  void setRecursionLimit(uint64_t limit) { m_recursionLimit = limit; }
+
   void setVhdlCondIdentifiers(
       const std::map<std::string, std::string, std::less<>>& values) {
     m_condIdentifiers = values;
@@ -29304,7 +29347,8 @@ std::vector<VhdlUhdmBuilder::SvRequest> VhdlUhdmBuilder::probe(
     const std::vector<std::string>& requestedTops, const SvMirror* mirror,
     std::string* mirrorSource, const std::filesystem::path& precompiledDir,
     bool garbageCollected, std::vector<std::string>* tops,
-    const std::vector<std::pair<std::string, std::string>>* topGenerics) {
+    const std::vector<std::pair<std::string, std::string>>* topGenerics,
+    uint64_t recursionLimit) {
   // A model and reports of its own, both discarded.
   Serializer scratch;
   SymbolTable symbols;
@@ -29312,6 +29356,7 @@ std::vector<VhdlUhdmBuilder::SvRequest> VhdlUhdmBuilder::probe(
   Impl impl(scratch, &symbols, &errors);
   impl.setPrecompiledDir(precompiledDir, garbageCollected);
   if (topGenerics) impl.setTopGenerics(*topGenerics);
+  if (recursionLimit) impl.setRecursionLimit(recursionLimit);
   design* d = scratch.MakeDesign();
   std::vector<SvRequest> requests = impl.probe(d, files, requestedTops);
   if (mirror && mirrorSource) *mirrorSource = impl.svMirrorSource(d, *mirror);
@@ -29360,6 +29405,10 @@ void VhdlUhdmBuilder::setPrecompiledDir(const std::filesystem::path& dir,
 }
 
 void VhdlUhdmBuilder::setSynth(bool synth) { m_impl->setSynth(synth); }
+
+void VhdlUhdmBuilder::setRecursionLimit(uint64_t limit) {
+  m_impl->setRecursionLimit(limit);
+}
 
 void VhdlUhdmBuilder::setVhdlCondIdentifiers(
     const std::map<std::string, std::string, std::less<>>& values) {
