@@ -28036,6 +28036,24 @@ class VhdlUhdmBuilder::Impl {
       out.insert(typeMarkName(bi->entity_aspect()->name()));
   }
 
+  // Whether `sts` instantiate the entity `name` outside any generate.
+  bool instantiatesUnconditionally(
+      const std::vector<VP::Concurrent_statementContext*>& sts,
+      const std::string& name) {
+    for (VP::Concurrent_statementContext* cs : sts) {
+      if (auto ci = cs->component_instantiation_statement()) {
+        if (typeMarkName(ci->instantiated_unit()->name()) == name) return true;
+      } else if (auto b = cs->block_statement()) {
+        std::set<std::string> bound;
+        collectBound(b->block_declarative_item(), bound);
+        if (bound.count(name) ||
+            instantiatesUnconditionally(b->concurrent_statement(), name))
+          return true;
+      }
+    }
+    return false;
+  }
+
   void collectInstantiated(
       const std::vector<VP::Concurrent_statementContext*>& sts,
       std::set<std::string>& out) {
@@ -28946,11 +28964,26 @@ class VhdlUhdmBuilder::Impl {
     }
     if (requestedTops.empty()) {
       std::set<std::string> instantiated;
-      for (auto& [name, e] : m_entities)
+      for (auto& [name, e] : m_entities) {
+        // An entity that instantiates itself only under a generate (a
+        // recursive structure its generics end) is still the root of its
+        // hierarchy: those instances do not count.  One that does outside
+        // any generate never ends, and is no top.
+        std::set<std::string> own;
+        bool endless = false;
         for (ArchInfo& a : e.archs) {
-          collectBound(a.ctx->block_declarative_item(), instantiated);
-          collectInstantiated(a.ctx->concurrent_statement(), instantiated);
+          collectBound(a.ctx->block_declarative_item(), own);
+          collectInstantiated(a.ctx->concurrent_statement(), own);
+          // Its configuration specifications bind it to itself too.
+          std::set<std::string> bound;
+          collectBound(a.ctx->block_declarative_item(), bound);
+          endless = endless || bound.count(e.name) ||
+                    instantiatesUnconditionally(a.ctx->concurrent_statement(),
+                                                e.name);
         }
+        if (!endless) own.erase(e.name);
+        instantiated.insert(own.begin(), own.end());
+      }
       for (const auto& [name, ci] : m_configs)
         for (const VScope::Binding& b : ci.bindings)
           addBound(b.bi, instantiated);
