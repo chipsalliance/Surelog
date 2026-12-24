@@ -321,7 +321,7 @@ UHDM::any* CompileHelper::compileVariable(
   if (decl_type != VObjectType::paPs_or_hierarchical_identifier &&
       decl_type != VObjectType::paImplicit_class_handle) {
     if (implicitInt) {
-      ts = buildIntTypespec(compileDesign, fC->getFileId(), "", "",
+      ts = buildIntTypespec(compileDesign, fC->getFileId(declarationId), "", "",
                             fC->Line(declarationId), fC->Column(declarationId),
                             fC->EndLine(declarationId),
                             fC->EndColumn(declarationId));
@@ -819,7 +819,7 @@ typespec* CompileHelper::compileDatastructureTypespec(
             }
             if (result == nullptr) {
               if (int_typespec* tps = buildIntTypespec(
-                      compileDesign, fC->getFileId(), typeName, "",
+                      compileDesign, fC->getFileId(type), typeName, "",
                       fC->Line(type), fC->Column(type), fC->EndLine(type),
                       fC->EndColumn(type))) {
                 if (lhs->Typespec() == nullptr) {
@@ -2050,13 +2050,14 @@ UHDM::typespec* CompileHelper::compileTypespec(
           NodeId member_name = fC->Child(Variable_decl_assignment);
           NodeId Expression = fC->Sibling(member_name);
           const std::string_view mem_name = fC->SymName(member_name);
-          typespec_member* m =
-              buildTypespecMember(compileDesign, fC->getFileId(), mem_name, "",
-                                  fC->Line(Variable_decl_assignment),
-                                  fC->Column(Variable_decl_assignment),
-                                  fC->EndLine(Variable_decl_assignment),
-                                  fC->EndColumn(Variable_decl_assignment));
-          m->VpiRefFile(fileSystem->toPath(fC->getFileId()));
+          typespec_member* m = buildTypespecMember(
+              compileDesign, fC->getFileId(Variable_decl_assignment), mem_name,
+              "", fC->Line(Variable_decl_assignment),
+              fC->Column(Variable_decl_assignment),
+              fC->EndLine(Variable_decl_assignment),
+              fC->EndColumn(Variable_decl_assignment));
+          m->VpiRefFile(fileSystem->toPath(Data_type ? fC->getFileId(Data_type)
+                                                     : fC->getFileId()));
           m->VpiRefLineNo(fC->Line(Data_type));
           m->VpiRefColumnNo(fC->Column(Data_type));
           m->VpiRefEndLineNo(fC->EndLine(Data_type));

@@ -42,6 +42,7 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace SURELOG {
@@ -222,6 +223,12 @@ class FileContent final : public DesignComponent {
 
   bool isLibraryCellFile() const { return m_isLibraryCellFile; }
   void setLibraryCellFile() { m_isLibraryCellFile = true; }
+
+  // The end line and column of the text from startIndex to endIndex, in
+  // the file startIndex starts in: the end of the last node of that file
+  // between the two when an `include separates them.
+  std::pair<uint32_t, uint32_t> endInFile(NodeId startIndex,
+                                          NodeId endIndex) const;
 
   void populateCoreMembers(NodeId startIndex, NodeId endIndex,
                            UHDM::any* instance) const;

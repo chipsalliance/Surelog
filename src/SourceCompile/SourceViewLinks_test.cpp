@@ -387,6 +387,53 @@ TEST(SourceViewLinks, SvIncludedDeclaration) {
   EXPECT_EQ(own->Source_node()->Source_file(), c.file("top.sv"));
 }
 
+// A node that an `include ends in -- a module whose endmodule is in the
+// included file, an assignment whose last operand is -- ends in the file it
+// starts in, with its last token there (#3239): its span ended at the end
+// token's line and column in the other file (line 4 of a 3-line top.sv, an
+// end before the start in mid.sv).
+TEST(SourceViewLinks, SvIncludeEndsNode) {
+  Compiled c(
+      {{"tail.svh", "  wire c;\n  assign c =\n     a;\nendmodule\n", false},
+       {"op.svh", "\n      a;\n", false},
+       {"top.sv",
+        "module top(input a, output b);\n"
+        "  assign b = a;\n"
+        "`include \"tail.svh\"\n"},
+       {"mid.sv",
+        "module mid(input a, output b);\n"
+        "  assign b = a &\n"
+        "`include \"op.svh\"\n"
+        "endmodule\n"}},
+      {"+incdir+@DIR@"}, false);
+  ASSERT_TRUE(c.ok());
+  const UHDM::module_inst* top = nullptr;
+  const UHDM::module_inst* mid = nullptr;
+  ASSERT_NE(c.design()->AllModules(), nullptr);
+  for (const UHDM::module_inst* m : *c.design()->AllModules()) {
+    if (m->VpiDefName() == "work@top") top = m;
+    if (m->VpiDefName() == "work@mid") mid = m;
+  }
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(mid, nullptr);
+  auto endsWith = [](std::string_view s, std::string_view suffix) {
+    return s.size() >= suffix.size() &&
+           s.substr(s.size() - suffix.size()) == suffix;
+  };
+  // top ends with `assign b = a;`.
+  EXPECT_TRUE(endsWith(top->VpiFile(), "top.sv")) << top->VpiFile();
+  EXPECT_EQ(top->VpiEndLineNo(), 2u);
+  EXPECT_EQ(top->VpiEndColumnNo(), 16u);
+  // `assign b = a &` ends at the `&`.
+  ASSERT_NE(mid->Cont_assigns(), nullptr);
+  ASSERT_EQ(mid->Cont_assigns()->size(), 1u);
+  const UHDM::cont_assign* ca = mid->Cont_assigns()->front();
+  EXPECT_TRUE(endsWith(ca->VpiFile(), "mid.sv")) << ca->VpiFile();
+  EXPECT_EQ(ca->VpiLineNo(), 2u);
+  EXPECT_EQ(ca->VpiEndLineNo(), 2u);
+  EXPECT_EQ(ca->VpiEndColumnNo(), 17u);
+}
+
 TEST(SourceViewLinks, VhdlKinds) {
   const std::string vhdl =
       "library ieee;\n"

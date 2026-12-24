@@ -25,11 +25,15 @@
 
 #include <uhdm/uhdm_types.h>
 
+#include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <iostream>
+#include <set>
 #include <stack>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "Surelog/Common/Containers.h"
@@ -671,6 +675,69 @@ const DesignElement* FileContent::getDesignElement(
   return nullptr;
 }
 
+std::pair<uint32_t, uint32_t> FileContent::endInFile(NodeId startIndex,
+                                                     NodeId endIndex) const {
+  const VObject& end = m_objects[endIndex];
+  const std::pair<uint32_t, uint32_t> endPos{end.m_endLine, end.m_endColumn};
+  if (!startIndex || startIndex >= m_objects.size() || startIndex == endIndex)
+    return endPos;
+  const PathId fileId = m_objects[startIndex].m_fileId;
+  if (end.m_fileId == fileId) return endPos;
+  // The span of two nodes an `include separates (#3239): a node ends in the
+  // file it starts in, and the span ends with the last node of the start's
+  // file between the two -- the nodes that hold the end node (and go past
+  // it) apart.
+  std::set<NodeId> holders;
+  NodeId root;
+  for (NodeId n = endIndex; n && n < m_objects.size();
+       n = m_objects[n].m_parent)
+    holders.insert(n);
+  for (NodeId n = startIndex; n && n < m_objects.size();
+       n = m_objects[n].m_parent) {
+    if (holders.count(n) != 0) {
+      root = n;
+      break;
+    }
+  }
+  if (!root) return endPos;
+  std::pair<uint32_t, uint32_t> last{m_objects[startIndex].m_endLine,
+                                     m_objects[startIndex].m_endColumn};
+  auto later = [&](const VObject& o) {
+    if (o.m_fileId == fileId &&
+        std::make_pair(o.m_endLine, o.m_endColumn) > last)
+      last = {o.m_endLine, o.m_endColumn};
+  };
+  // Pre-order from the common holder: from the start node on, up to the
+  // end node, then the end node's own nodes.
+  bool inRange = false;
+  std::vector<NodeId> stack{root};
+  while (!stack.empty()) {
+    const NodeId n = stack.back();
+    stack.pop_back();
+    if (n == startIndex) inRange = true;
+    if (n == endIndex) {
+      std::vector<NodeId> own{m_objects[n].m_child};
+      while (!own.empty()) {
+        const NodeId c = own.back();
+        own.pop_back();
+        if (!c || c >= m_objects.size()) continue;
+        later(m_objects[c]);
+        own.push_back(m_objects[c].m_sibling);
+        own.push_back(m_objects[c].m_child);
+      }
+      break;
+    }
+    if (inRange && holders.count(n) == 0) later(m_objects[n]);
+    // The children, first one on top.
+    const size_t top = stack.size();
+    for (NodeId c = m_objects[n].m_child; c && c < m_objects.size();
+         c = m_objects[c].m_sibling)
+      stack.push_back(c);
+    std::reverse(stack.begin() + static_cast<std::ptrdiff_t>(top), stack.end());
+  }
+  return last;
+}
+
 void FileContent::populateCoreMembers(NodeId startIndex, NodeId endIndex,
                                       UHDM::any* instance) const {
   if (!startIndex && !endIndex) return;
@@ -687,44 +754,26 @@ void FileContent::populateCoreMembers(NodeId startIndex, NodeId endIndex,
     }
   }
 
+  PathId fileId;
+  if (startIndex && startIndex < m_objects.size()) {
+    fileId = m_objects[startIndex].m_fileId;
+  } else if (endIndex && endIndex < m_objects.size()) {
+    fileId = m_objects[endIndex].m_fileId;
+  } else {
+    fileId = m_fileId;
+  }
+
   if (endIndex) {
     if (endIndex < m_objects.size()) {
-      const VObject& object = m_objects[endIndex];
-      instance->VpiEndLineNo(object.m_endLine);
-      instance->VpiEndColumnNo(object.m_endColumn);
+      const auto [endLine, endColumn] = endInFile(startIndex, endIndex);
+      instance->VpiEndLineNo(endLine);
+      instance->VpiEndColumnNo(endColumn);
     } else {
       Location loc(m_fileId);
       Error err(ErrorDefinition::COMP_INTERNAL_ERROR_OUT_OF_BOUND, loc);
       m_errors->addError(err);
       std::cerr << "\nINTERNAL OUT OF BOUND ERROR\n\n";
     }
-  }
-
-  PathId fileId;
-  // Issue #3239: Apparently, it's possible that startIndex.m_fileId
-  // & endIndex.m_fileId are differently (for example, including a file
-  // in the middle of a module declaration).
-  //
-  // if (startIndex && endIndex) {
-  //   const VObject& startObject = m_objects[startIndex];
-  //   const VObject& endObject = m_objects[endIndex];
-  //   if (startObject.m_fileId == endObject.m_fileId) {
-  //     fileId = startObject.m_fileId;
-  //   } else {
-  //     Location loc(m_fileId);
-  //     Error err(ErrorDefinition::COMP_INTERNAL_ERROR_OUT_OF_BOUND, loc);
-  //     m_errors->addError(err);
-  //     std::cerr << "\nFILE INDEX MISMATCH\n\n";
-  //   }
-  // } else
-  if (startIndex) {
-    const VObject& object = m_objects[startIndex];
-    fileId = object.m_fileId;
-  } else if (endIndex) {
-    const VObject& object = m_objects[endIndex];
-    fileId = object.m_fileId;
-  } else {
-    fileId = m_fileId;
   }
 
   if (!fileId) {

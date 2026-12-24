@@ -189,6 +189,21 @@ SV3_1aTreeShapeHelper::getFileLine(antlr4::ParserRuleContext* ctx,
     fileId = m_pf->getFileId(lineCol.first + m_lineOffset);
     line = m_pf->getLineNb(lineCol.first + m_lineOffset);
     column = lineCol.second;
+    // A node that an `include ends in (the include of a module's end, or
+    // of the end of a statement) ends, in the file it starts in, with its
+    // last token there (#3239): its span is in that one file.
+    if (token == nullptr && ctx != nullptr &&
+        m_pf->getFileId(endLineCol.first + m_lineOffset) != fileId) {
+      const antlr4::misc::Interval interval = ctx->getSourceInterval();
+      for (int64_t i = interval.b; i >= 0 && i >= interval.a; --i) {
+        antlr4::Token* t = m_tokens->get(static_cast<size_t>(i));
+        if (t->getChannel() != antlr4::Token::DEFAULT_CHANNEL) continue;
+        const ParseUtils::LineColumn end = ParseUtils::getEndLineColumn(t);
+        if (m_pf->getFileId(end.first + m_lineOffset) != fileId) continue;
+        endLineCol = end;
+        break;
+      }
+    }
     endLine = m_pf->getLineNb(endLineCol.first + m_lineOffset);
     endColumn = endLineCol.second;
     // Columns on the first line of an indented `include's file.
