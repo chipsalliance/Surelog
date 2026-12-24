@@ -38,7 +38,9 @@
 #include "Surelog/Common/FileSystem.h"
 #include "Surelog/Common/PathId.h"
 #include "Surelog/Common/PlatformFileSystem.h"
+#include "Surelog/ErrorReporting/Error.h"
 #include "Surelog/ErrorReporting/ErrorContainer.h"
+#include "Surelog/ErrorReporting/ErrorDefinition.h"
 #include "Surelog/SourceCompile/SymbolTable.h"
 
 namespace SURELOG {
@@ -527,6 +529,40 @@ TEST(CommandLineParserTest, InvalidNumericArgumentsDoNotCrash) {
         new CommandLineParser(errors.get(), symbolTable.get()));
     clp->parseCommandLine(cargs.size(), cargs.data());
   }
+}
+
+TEST(CommandLineParserTest, NoWarningIds) {
+  // #3108: -nowarning=<id>[,<id>...] filters only the named warnings; IDs are
+  // matched as printed ("PA0205"), with or without "WRN:", case-insensitive.
+  // An ID that is not a known warning is reported (CM0034) and ignored.
+  const fs::path programPath = FileSystem::getProgramPath().string();
+  const std::vector<std::string> args{programPath.string(),
+                                      "-nowarning=wrn:pa205, PA0205,,XX0001",
+                                      "-nowarning=PA0001"};
+  std::vector<const char*> cargs;
+  cargs.reserve(args.size());
+  std::transform(args.begin(), args.end(), std::back_inserter(cargs),
+                 [](const std::string& arg) { return arg.c_str(); });
+  std::unique_ptr<TestFileSystem> fileSystem(new TestFileSystem());
+  std::unique_ptr<SymbolTable> symbolTable(new SymbolTable);
+  std::unique_ptr<ErrorContainer> errors(new ErrorContainer(symbolTable.get()));
+  std::unique_ptr<CommandLineParser> clp(
+      new CommandLineParser(errors.get(), symbolTable.get()));
+  clp->parseCommandLine(cargs.size(), cargs.data());
+
+  EXPECT_FALSE(clp->filterWarning());  // not the blanket -nowarning
+  EXPECT_TRUE(clp->filterWarningId("PA0205"));
+  EXPECT_FALSE(clp->filterWarningId("PA0206"));
+  EXPECT_FALSE(clp->filterWarningId("XX0001"));
+  EXPECT_FALSE(clp->filterWarningId("PA0001"));  // PA0001 is not a warning
+
+  // XX0001 (unknown category) and PA0001 (not a warning) are each reported.
+  size_t unknownIdWarnings = 0;
+  for (const Error& err : errors->getErrors()) {
+    if (err.getType() == ErrorDefinition::CMD_NOWARNING_UNKNOWN_ID)
+      ++unknownIdWarnings;
+  }
+  EXPECT_EQ(unknownIdWarnings, 2);
 }
 }  // namespace
 }  // namespace SURELOG

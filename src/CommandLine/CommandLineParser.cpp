@@ -315,6 +315,8 @@ static const std::initializer_list<std::string_view> helpText = {
     "  -noinfo               Filters out INFO messages",
     "  -nonote               Filters out NOTE messages",
     "  -nowarning            Filters out WARNING messages",
+    "  -nowarning=<ids>      Filters out only the given warnings: a comma",
+    "                        separated list of IDs, e.g. PA0205,WRN:CP0300",
     "  -synth                Reports and removes non-synthesizable constructs.",
     "                        Keeps assertions (assert, assume, cover,",
     "                        properties, sequences, $past, $rose, ...) and",
@@ -927,6 +929,56 @@ std::unique_ptr<CommandLineParser> CommandLineParser::quietCopy(
   return c;
 }
 
+// -nowarning=<id>[,<id>...] (#3108): each ID names one warning, as printed
+// between the brackets, with or without its severity: "PA0205" or
+// "WRN:PA0205" (case-insensitive; leading zeros of the number optional).
+// An ID that is not a known warning is reported and ignored, so a typo does
+// not silently leave the warning on.
+void CommandLineParser::parseNoWarningIds(std::string_view list) {
+  const std::map<ErrorDefinition::ErrorType, ErrorDefinition::ErrorInfo>&
+      infoMap = ErrorDefinition::getErrorInfoMap();
+  size_t start = 0;
+  while (start <= list.size()) {
+    size_t end = list.find(',', start);
+    if (end == std::string_view::npos) end = list.size();
+    std::string entry(list.substr(start, end - start));
+    start = end + 1;
+    entry.erase(0, entry.find_first_not_of(" \t"));
+    entry.erase(entry.find_last_not_of(" \t") + 1);
+    if (entry.empty()) continue;
+    std::string id = entry;
+    std::transform(id.begin(), id.end(), id.begin(),
+                   [](unsigned char ch) { return std::toupper(ch); });
+    if (id.find("WRN:") == 0) id.erase(0, 4);
+    size_t digits = id.find_first_of("0123456789");
+    bool valid =
+        (digits != std::string::npos) && (digits >= 2) && (digits <= 3) &&
+        (id.size() - digits <= 9) &&
+        (id.find_first_not_of("0123456789", digits) == std::string::npos);
+    if (valid) {
+      const std::string category = id.substr(0, digits);
+      const uint32_t number =
+          static_cast<uint32_t>(std::stoul(id.substr(digits)));
+      auto itr = infoMap.find(static_cast<ErrorDefinition::ErrorType>(number));
+      valid = (itr != infoMap.end()) &&
+              (itr->second.m_severity == ErrorDefinition::WARNING) &&
+              (ErrorDefinition::getCategoryName(itr->second.m_category) ==
+               category);
+      if (valid) {
+        // Same spelling as the printed ID: the number padded to 4 digits.
+        std::string num = std::to_string(number);
+        if (num.size() < 4) num.insert(0, 4 - num.size(), '0');
+        m_noWarningIds.emplace(category + num);
+      }
+    }
+    if (!valid) {
+      Location loc(m_symbolTable->registerSymbol(entry));
+      Error err(ErrorDefinition::CMD_NOWARNING_UNKNOWN_ID, loc);
+      m_errors->addError(err);
+    }
+  }
+}
+
 bool CommandLineParser::parseCommandLine(int32_t argc, const char** argv) {
   FileSystem* const fileSystem = FileSystem::getInstance();
   std::string pname = argv[0];
@@ -1483,6 +1535,9 @@ bool CommandLineParser::parseCommandLine(int32_t argc, const char** argv) {
       m_note = false;
     } else if (all_arguments[i] == "-nowarning") {
       m_warning = false;
+    } else if (all_arguments[i].find("-nowarning=") == 0) {
+      parseNoWarningIds(std::string_view(all_arguments[i])
+                            .substr(std::string_view("-nowarning=").size()));
     } else if (all_arguments[i] == "-synth") {
       m_nonSynthesizable = true;
     } else if (all_arguments[i] == "-formal") {
