@@ -22056,6 +22056,60 @@ end architecture;
   EXPECT_GE(constrained, 1u);
 }
 
+// The bounds of a function local's constraint name the function's formal,
+// which hides the port of the same name (LRM 12.3, #4883): r's range
+// x'left to x'right is of the formal x, once elaborated too.
+TEST(VhdlUhdmBuilder, ElabLocalConstraintNamesFormal) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"top.vhd", R"(
+entity top is
+  port (x : in integer; o : out integer);
+end;
+architecture a of top is
+  type iv is array (natural range <>) of integer;
+  function f (x : iv) return integer is
+    variable r : iv(x'range) := x;
+  begin
+    return r'length;
+  end function;
+  constant c : iv(0 to 2) := (1, 2, 3);
+begin
+  o <= x + f(c);
+end;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  Serializer ser;
+  const std::vector<vpiHandle> restored = ser.Restore(d.uhdm());
+  ASSERT_FALSE(restored.empty());
+  const design* rd = UhdmDesignFromVpiHandle(restored[0]);
+  ASSERT_NE(rd, nullptr);
+  ASSERT_NE(rd->TopModules(), nullptr);
+  const module_inst* top = rd->TopModules()->at(0);
+  ASSERT_NE(top->Task_funcs(), nullptr);
+  const function* f = findNamed<function>(top->Task_funcs(), "f");
+  ASSERT_NE(f, nullptr);
+  const variables* r = findNamed<variables>(f->Variables(), "r");
+  ASSERT_NE(r, nullptr);
+  ASSERT_NE(r->Typespec(), nullptr);
+  const array_typespec* at =
+      any_cast<const array_typespec*>(r->Typespec()->Actual_typespec());
+  ASSERT_NE(at, nullptr);
+  ASSERT_NE(at->Ranges(), nullptr);
+  ASSERT_EQ(at->Ranges()->size(), 1u);
+  const range* rg = at->Ranges()->at(0);
+  for (const expr* bound : {rg->Left_expr(), rg->Right_expr()}) {
+    const attribute_name* an = any_cast<const attribute_name*>(bound);
+    ASSERT_NE(an, nullptr);
+    const ref_obj* pre = any_cast<const ref_obj*>(an->Prefix());
+    ASSERT_NE(pre, nullptr);
+    ASSERT_NE(pre->Actual_group(), nullptr);
+    EXPECT_EQ(pre->Actual_group()->UhdmType(), uhdmio_decl)
+        << an->VpiName() << ": " << pre->Actual_group()->VpiName();
+  }
+}
+
 // An entity that instantiates itself only under a generate on its generics
 // (a recursive structure) is the top of its hierarchy; one that does so
 // unconditionally, or through a configuration specification binding it to
