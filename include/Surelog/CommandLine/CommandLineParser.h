@@ -295,6 +295,9 @@ class CommandLineParser final {
   int vhdlStandard() const { return m_vhdlStandard; }
   // Whether --std= gave it, rather than the default.
   bool vhdlStandardExplicit() const { return m_vhdlStandardExplicit; }
+  // -vhdlrecursionlimit <n>: the instances a recursive VHDL instantiation
+  // may elaborate (0: the builder's default).
+  uint64_t vhdlRecursionLimit() const { return m_vhdlRecursionLimit; }
   // The library each VHDL file is analyzed into when --work=<lib> (as in
   // GHDL) precedes it on the command line; a file not listed goes to the
   // library a -map file gives it, else to work.
@@ -438,6 +441,7 @@ class CommandLineParser final {
   std::string m_vhdlWork = "work";  // --work=<lib>: of the files that follow
   int m_vhdlStandard = 2019;
   bool m_vhdlStandardExplicit = false;
+  uint64_t m_vhdlRecursionLimit = 0;
   std::map<PathId, std::map<std::string, std::string, std::less<>>,
            PathIdLessThanComparer>
       m_vhdlFileConditions;

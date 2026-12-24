@@ -228,6 +228,11 @@ target_link_libraries(<your project name> surelog)
                              surelog -sepcomp -vhdlcond TOOL_TYPE=SIMULATION tb_pkg.vhd
                              surelog -sepcomp top.vhd top_wrapper.sv
                              surelog -link -elabuhdm
+   -vhdlrecursionlimit <n>
+                         The instances a recursive instantiation (an instance of an entity
+                         it is part of, with other generic values) may elaborate, default
+                         4000000: past them it is an error (UH0770) that names the instance
+                         where the limit ran out
    -noprecompiledcache   Does not read the precompiled IEEE library (<bin>/pkg/ieee/ieee.uhdm):
                          calls to std_logic_1164, numeric_std, ... subprograms are then left
                          unbound unless the package sources are given. Sources given on the

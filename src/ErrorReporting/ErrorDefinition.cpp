@@ -742,6 +742,8 @@ bool ErrorDefinition::init() {
       "Gate array terminal must be 1 bit or one bit per instance: %s");
   rec(UHDM_ENDLESS_INSTANCE_RECURSION, ERROR, UHDM,
       "Instantiation recursion that does not end: %s");
+  rec(UHDM_INSTANCE_RECURSION_BUDGET, ERROR, UHDM,
+      "Instantiation recursion over its instance budget: %s");
   return true;
 }
 

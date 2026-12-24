@@ -27,6 +27,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <charconv>
 #include <cstdint>
 #include <cstdlib>
 #include <filesystem>
@@ -182,6 +183,11 @@ static const std::initializer_list<std::string_view> helpText = {
     "  -sepcomp, -link       Carry VHDL: each -sepcomp step records its VHDL",
     "                        files with their library and -vhdlcond values,",
     "                        -link analyzes them again and elaborates",
+    "  -vhdlrecursionlimit <n>",
+    "                        The instances a recursive instantiation (an",
+    "                        instance of an entity it is part of, with other",
+    "                        generic values) may elaborate (default",
+    "                        4000000); past them it is an error",
     "  -noprecompiledcache   Does not read the precompiled IEEE library",
     "  -P, -cfg, +define+, +incdir+, -fileunit do not apply to VHDL",
     "",
@@ -1392,6 +1398,23 @@ bool CommandLineParser::parseCommandLine(int32_t argc, const char** argv) {
             StrCat(all_arguments[i - 1], " ", arg)));
         Error err(ErrorDefinition::CMD_MINUS_ARG_IGNORED, loc);
         m_errors->addError(err);
+      }
+    } else if (all_arguments[i] == "-vhdlrecursionlimit") {
+      const std::string arg =
+          i + 1 < all_arguments.size() ? all_arguments[i + 1] : "";
+      uint64_t n = 0;
+      const auto [end, ec] =
+          std::from_chars(arg.data(), arg.data() + arg.size(), n);
+      if (arg.empty() || ec != std::errc() || end != arg.data() + arg.size() ||
+          n == 0) {
+        Location loc(m_symbolTable->registerSymbol(
+            StrCat(all_arguments[i], arg.empty() ? "" : " ", arg)));
+        Error err(ErrorDefinition::CMD_MINUS_ARG_IGNORED, loc);
+        m_errors->addError(err);
+        if (!arg.empty()) i++;
+      } else {
+        m_vhdlRecursionLimit = n;
+        i++;
       }
     } else if (all_arguments[i].rfind("--std=", 0) == 0) {
       const std::string_view v = std::string_view(all_arguments[i]).substr(6);

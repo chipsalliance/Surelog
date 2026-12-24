@@ -5728,6 +5728,8 @@ vpiHandle UhdmWriter::write(PathId uhdmFileId) {
                              clp->gc());
       vhdl.setSynth(compiler->getCommandLineParser()->reportNonSynthesizable());
       vhdl.setVhdlCondIdentifiers(clp->getVhdlCondIdentifiers());
+      if (clp->vhdlRecursionLimit())
+        vhdl.setRecursionLimit(clp->vhdlRecursionLimit());
       vhdl.setTopGenerics(compiler->vhdlTopGenerics());
       const std::string vhdlTop = vhdl.build(
           d, vhdlFiles,

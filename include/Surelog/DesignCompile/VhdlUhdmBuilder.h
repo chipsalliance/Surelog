@@ -108,7 +108,8 @@ class VhdlUhdmBuilder final {
   // `mirror`, `mirrorSource` receives the SystemVerilog source of the
   // packages it names that are VHDL ones.  `precompiledDir`, as for
   // setPrecompiledDir: the libraries whose subprograms fold the values of
-  // the constants mirrored (to_unsigned, ...).
+  // the constants mirrored (to_unsigned, ...).  `recursionLimit`, as for
+  // setRecursionLimit (0: its default).
   static std::vector<SvRequest> probe(
       const std::vector<VhdlParseFile*>& files,
       const std::vector<std::string>& requestedTops,
@@ -116,7 +117,8 @@ class VhdlUhdmBuilder final {
       const std::filesystem::path& precompiledDir = {},
       bool garbageCollected = false, std::vector<std::string>* tops = nullptr,
       const std::vector<std::pair<std::string, std::string>>* topGenerics =
-          nullptr);
+          nullptr,
+      uint64_t recursionLimit = 0);
 
   // The SystemVerilog source of kSvBindModule; `instances` receives, for
   // each request key, the names of the instances standing for it.
@@ -137,6 +139,11 @@ class VhdlUhdmBuilder final {
   // the queries of the variables that hold one), not kept for the synthesis
   // subset to drop.
   void setSynth(bool synth);
+
+  // -vhdlrecursionlimit: the instances a recursive instantiation may
+  // elaborate, counted from the instance that elaborates what one it is part
+  // of elaborates (its generics apart) to the end of that ancestor.
+  void setRecursionLimit(uint64_t limit);
 
   // The -vhdlcond values: under -synth, std.env's tool-information
   // functions (VHDL_VERSION, TOOL_NAME, ...) fold to the values of the

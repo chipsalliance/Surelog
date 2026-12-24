@@ -22561,6 +22561,50 @@ end architecture;
   EXPECT_TRUE(deep("250").empty());
 }
 
+// A recursive instantiation bounded by its generics that branches may still
+// elaborate more instances than any design has: past -vhdlrecursionlimit
+// instances (4000000 by default) under the instance that elaborates its
+// entity again, it is an error that names where the limit ran out and what
+// recursion; what that recursion would elaborate after is left out.  A binary
+// tree of depth n: each of the two instances of the top's architecture holds
+// 2^n - 2 instances.
+TEST(VhdlUhdmBuilder, ElabInstanceRecursionLimit) {
+  constexpr std::string_view kTree = R"(
+entity tree is
+  generic (n : natural := 10);
+end entity;
+architecture rtl of tree is
+begin
+  g : if n > 0 generate
+    l : entity work.tree generic map (n => n - 1);
+    r : entity work.tree generic map (n => n - 1);
+  end generate;
+end architecture;
+)";
+  auto over = [&](std::vector<std::string> limit) {
+    VhdlDesign::Options options;
+    options.args = {"-elabuhdm", "-top", "tree"};
+    options.args.insert(options.args.end(), limit.begin(), limit.end());
+    VhdlDesign d({{"top.vhd", kTree}}, {}, options);
+    EXPECT_NE(d.get(), nullptr);
+    EXPECT_TRUE(
+        d.reports(ErrorDefinition::UHDM_ENDLESS_INSTANCE_RECURSION).empty());
+    return d.reports(ErrorDefinition::UHDM_INSTANCE_RECURSION_BUDGET);
+  };
+  EXPECT_TRUE(over({}).empty());
+  EXPECT_TRUE(over({"-vhdlrecursionlimit", "1022"}).empty());
+  const std::vector<std::string> r = over({"-vhdlrecursionlimit", "1021"});
+  // Each of the two recursions runs out at the same instantiation: one
+  // report at that location.
+  ASSERT_EQ(r.size(), 1u);
+  EXPECT_NE(r[0].find("work@tree.g.l.g.r.g.r.g.r.g.r.g.r.g.r.g.r.g.r.g.r "
+                      "elaborates work@tree(rtl) generic map (n => 0), past "
+                      "the 1021 instances the recursion of work@tree.g.l may "
+                      "elaborate (-vhdlrecursionlimit)"),
+            std::string::npos)
+      << r[0];
+}
+
 // A function that assigns its local array whole and returns an element of
 // it folds to that element (Surelog #4874): `g2(3) = 3` over
 // `v := (1, 2, 3, 4)` of `array (1 to 4)` is true, and `g3(4) = 1` over
