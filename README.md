@@ -138,6 +138,19 @@ target_link_libraries(<your project name> surelog)
    * dbuild/bin/surelog (Debug build)
    * /usr/local/bin/surelog (After install)
 
+ * Producing a UHDM file: `-parse` runs parsing, compilation and elaboration and
+   writes the UHDM database to `slpp_all/surelog.uhdm` (`<dir>/slpp_all/surelog.uhdm`
+   with `-odir <dir>`). Without `-parse`, Surelog only preprocesses and parses and writes no
+   UHDM file.
+   ```
+   surelog -parse top.sv                    # folded model  -> slpp_all/surelog.uhdm
+   surelog -parse -elabuhdm top.sv          # also the fully elaborated (uniquified) model
+   surelog -parse -elabuhdm -top top a.sv b.sv
+   surelog -parse -d uhdm top.sv            # also dump the UHDM model as text
+   ```
+   Read it back with the UHDM tools (`uhdm-dump slpp_all/surelog.uhdm`) or the
+   UHDM C++/Python API.
+
  * STANDARD VERILOG COMMAND LINE:
   ```
    -f <file>             Accepts a file containing command line arguments
