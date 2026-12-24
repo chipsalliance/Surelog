@@ -7279,12 +7279,15 @@ class VhdlUhdmBuilder::Impl {
       return true;
     }
     if (any_cast<const string_typespec*>(ts)) {
-      // string(1 to 5), while a process is interpreted (foldProcess): of
-      // that range.
+      // string(1 to 5): of that range, when it is static -- a field of a
+      // record a constant function builds too.  While a process is
+      // interpreted (foldProcess), one that is not is no prototype.
       std::vector<VRange> dims;
-      if (m_fold != nullptr && rangesOf(ts) && !rangesOf(ts)->empty() &&
-          (!tsDims(ts, true, dims) || dims.size() != 1))
-        return false;
+      if (rangesOf(ts) && !rangesOf(ts)->empty() &&
+          (!tsDims(ts, true, dims) || dims.size() != 1)) {
+        if (m_fold != nullptr) return false;
+        dims.clear();
+      }
       return arrayProto(vChar(0, Val::Character), 0, dims, 1, 1, true, p);
     }
     if (any_cast<const int_typespec*>(ts) ||
@@ -16301,6 +16304,20 @@ class VhdlUhdmBuilder::Impl {
             ga.ex = charLiteral(
                 std::string("'") + static_cast<char>(bv.i) + "'", ae, sc);
             break;
+          }
+          // Any other static value: a call (`f(3)`, which the grammar
+          // reads as the conversion f of 3) or a constant computed by one
+          // (`params.refclk_div`, params = f(request)) is that value.
+          if (Val v; valActual(ae->actual_part(), sc, nullptr, v)) {
+            if (v.kind == Val::Int && !v.boolean && v.et == nullptr) {
+              ga.hasValue = true;
+              ga.value = v.i;
+              break;
+            }
+            if (expr* k = valToExpr(v, ae)) {
+              ga.ex = k;
+              break;
+            }
           }
           ga.ex = buildActual(ae->actual_part(), sc);
         }
@@ -25442,6 +25459,11 @@ class VhdlUhdmBuilder::Impl {
     if (const operation* op = any_cast<const operation*>(x))
       return op->Operands() &&
              std::all_of(op->Operands()->begin(), op->Operands()->end(),
+                         [](const any* o) { return staticValue(o); });
+    // A call of static arguments, which did not fold here: as written.
+    if (const func_call* fc = any_cast<const func_call*>(x))
+      return fc->Tf_call_args() &&
+             std::all_of(fc->Tf_call_args()->begin(), fc->Tf_call_args()->end(),
                          [](const any* o) { return staticValue(o); });
     return false;
   }
