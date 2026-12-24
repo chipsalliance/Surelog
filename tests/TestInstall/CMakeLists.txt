@@ -144,10 +144,26 @@ add_custom_target(RunInstallTest ALL
     COMMAND $<TARGET_FILE:test_hellosureworld> --version
     WORKING_DIRECTORY $<TARGET_FILE_DIR:test_hellosureworld>)
 
-# Every installed Surelog header compiles on its own, with only the install
-# on the include path: a public header must not need an internal one (#3568).
+# The install has the API headers and no other (#3568): those of
+# cmake/SurelogApiHeaders.cmake, which the install rules use too.
+include(${PROJECT_SOURCE_DIR}/../../cmake/SurelogApiHeaders.cmake)
+set(SURELOG_EXPECTED_HEADERS
+    ${SURELOG_API_HEADERS} ${SURELOG_API_GENERATED_HEADERS})
 file(GLOB_RECURSE SURELOG_INSTALLED_HEADERS RELATIVE "${INSTALL_DIR}/include"
-     "${INSTALL_DIR}/include/Surelog/*.h")
+     "${INSTALL_DIR}/include/Surelog/*")
+list(SORT SURELOG_INSTALLED_HEADERS)
+list(SORT SURELOG_EXPECTED_HEADERS)
+if(NOT SURELOG_INSTALLED_HEADERS STREQUAL SURELOG_EXPECTED_HEADERS)
+  set(extra ${SURELOG_INSTALLED_HEADERS})
+  list(REMOVE_ITEM extra ${SURELOG_EXPECTED_HEADERS})
+  set(missing ${SURELOG_EXPECTED_HEADERS})
+  list(REMOVE_ITEM missing ${SURELOG_INSTALLED_HEADERS})
+  message(FATAL_ERROR "The install's Surelog headers are not the API's:\n"
+          "  not in the API: ${extra}\n  not installed: ${missing}")
+endif()
+
+# Every installed Surelog header compiles on its own, with only the install
+# on the include path: none needs a header that is not installed.
 set(STANDALONE_SOURCES)
 foreach(header ${SURELOG_INSTALLED_HEADERS})
   string(MAKE_C_IDENTIFIER "${header}" id)
@@ -165,45 +181,11 @@ target_include_directories(test_standalone_headers PRIVATE
   ${UHDM_INCLUDE_DIRS}
   ${Python3_INCLUDE_DIRS}
 )
-# The headers that warn when included (surelog.h, those not part of the
-# API) are compiled without their warning here.
+# surelog.h warns that it includes all of the API.
 target_compile_definitions(test_standalone_headers PRIVATE
-  SURELOG_NO_SURELOG_H_WARNING SURELOG_NO_DEPRECATED_HEADER_WARNING)
-add_dependencies(RunInstallTest test_standalone_headers)
-
-# The API headers alone (docs/API.md) need none of the others: each
-# includes only API headers, so a program that uses only them sees no
-# deprecation warning.
-set(API_ONLY_SOURCES)
-foreach(header ${SURELOG_INSTALLED_HEADERS})
-  file(STRINGS "${INSTALL_DIR}/include/${header}" first LIMIT_COUNT 1)
-  if(first MATCHES "^// Installed by Surelog with a warning" OR
-     header STREQUAL "Surelog/surelog.h")
-    continue()
-  endif()
-  string(MAKE_C_IDENTIFIER "${header}" id)
-  set(src "${CMAKE_BINARY_DIR}/api_only/${id}.cpp")
-  file(WRITE "${src}.in" "#include <${header}>\n")
-  configure_file("${src}.in" "${src}" COPYONLY)
-  list(APPEND API_ONLY_SOURCES "${src}")
-endforeach()
-list(LENGTH API_ONLY_SOURCES api_count)
-message(STATUS "Installed Surelog API headers: ${api_count}")
-add_library(test_api_headers OBJECT ${API_ONLY_SOURCES})
-target_include_directories(test_api_headers PRIVATE
-  ${INSTALL_DIR}/include
-  ${SURELOG_INCLUDE_DIRS}
-  ${UHDM_INCLUDE_DIRS}
-  ${Python3_INCLUDE_DIRS}
-)
-# A deprecated header pulled in by an API one would warn: make it fail.
-# And a consumer built with -Wall -Wextra -Werror can include each of them.
-if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-  target_compile_options(test_api_headers PRIVATE "-Werror=#warnings")
-elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-  target_compile_options(test_api_headers PRIVATE -Werror=cpp)
-endif()
+  SURELOG_NO_SURELOG_H_WARNING)
+# A consumer built with -Wall -Wextra -Werror can include each of them.
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
-  target_compile_options(test_api_headers PRIVATE -Wall -Wextra -Werror)
+  target_compile_options(test_standalone_headers PRIVATE -Wall -Wextra -Werror)
 endif()
-add_dependencies(RunInstallTest test_api_headers)
+add_dependencies(RunInstallTest test_standalone_headers)
