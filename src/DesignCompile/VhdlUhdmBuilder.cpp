@@ -4974,7 +4974,8 @@ class VhdlUhdmBuilder::Impl {
   // '1'` with `function "=" (x : r; y : std_logic) return boolean` -- or
   // hides the predefined homograph (LRM 12.3: `"=" (x, y : r)` declared with
   // r).  The declarations of libraries ieee and std are left out, but on a
-  // record (recordFormal()): their operators are emitted as the operations
+  // record (recordFormal()) and those of fixed_pkg and float_pkg
+  // (fixedFloatOperator()): their operators are emitted as the operations
   // (numeric_std's "+", std_logic_1164's "and").  Every operand's type must be
   // known here, one of them other than a literal's: an operand of unknown type
   // fits any formal.  Innermost first, as findVisible(); of the fitting ones,
@@ -5062,7 +5063,8 @@ class VhdlUhdmBuilder::Impl {
                      : operandFits(family(sy.formalTypes[k]), types[k]);
         if ((f->VpiFullName().rfind("ieee@", 0) == 0 ||
              f->VpiFullName().rfind("std@", 0) == 0) &&
-            !recordFormal(f) && !noPredefined(symbol, types)) {
+            !recordFormal(f) && !fixedFloatOperator(f) &&
+            !noPredefined(symbol, types)) {
           if (fits) fitCount++;
           continue;
         }
@@ -5129,6 +5131,22 @@ class VhdlUhdmBuilder::Impl {
         std::any_of(types.begin(), types.end(), isReal))
       return true;
     return symbol == "**" && types.size() == 2 && isReal(types[1]);
+  }
+
+  // Whether `f` is an operator of ieee.fixed_pkg or ieee.float_pkg (or of
+  // the generic packages they instantiate): on ufixed, sfixed and float,
+  // arrays whose operators are those functions -- "/" divides the values
+  // the bits stand for, "=" compares them whatever their ranges -- and not
+  // the predefined ones on their bits.  They are calls of the functions, as
+  // those on a record are (recordFormal()).
+  static bool fixedFloatOperator(const function* f) {
+    const std::initializer_list<std::string_view> packages = {
+        "ieee@fixed_pkg.", "ieee@float_pkg.", "ieee@fixed_generic_pkg.",
+        "ieee@float_generic_pkg."};
+    const std::string_view n = f->VpiFullName();
+    return std::any_of(
+        packages.begin(), packages.end(),
+        [n](std::string_view p) { return n.substr(0, p.size()) == p; });
   }
 
   // Whether a formal of `f` is a record.  The operators libraries ieee and
