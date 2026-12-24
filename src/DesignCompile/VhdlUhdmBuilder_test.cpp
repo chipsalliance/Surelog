@@ -21986,4 +21986,66 @@ end architecture;
   EXPECT_GE(constrained, 1u);
 }
 
+// A function that assigns its local array whole and returns an element of
+// it folds to that element (Surelog #4874): `g2(3) = 3` over
+// `v := (1, 2, 3, 4)` of `array (1 to 4)` is true, and `g3(4) = 1` over
+// `array (4 downto 1)` too.
+TEST(VhdlUhdmBuilder, ElabFunctionLocalArrayElement) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"t.vhd", R"(
+entity t is port (c1, c2, c3, c4, c5 : out boolean); end;
+architecture a of t is
+  type A is array (1 to 4) of integer;
+  type D is array (4 downto 1) of integer;
+  function g2(k : integer) return integer is
+    variable v : A;
+  begin
+    v := (1, 2, 3, 4);
+    return v(k);
+  end g2;
+  function g3(k : integer) return integer is
+    variable v : D;
+  begin
+    v := (1, 2, 3, 4);
+    return v(k);
+  end g3;
+begin
+  c1 <= g2(3) = 3;
+  c2 <= g2(1) = 1;
+  c3 <= g2(3) = 4;
+  c4 <= g3(4) = 1;
+  c5 <= g3(1) = 4;
+end;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  Serializer r;
+  const std::vector<vpiHandle> restored = r.Restore(d.uhdm());
+  ASSERT_FALSE(restored.empty());
+  const design* rd = UhdmDesignFromVpiHandle(restored[0]);
+  ASSERT_NE(rd, nullptr);
+  const module_inst* top = findNamed<module_inst>(rd->TopModules(), "work@t");
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Cont_assigns(), nullptr);
+  const std::map<std::string, std::string> expected = {{"c1", "BIN:1"},
+                                                       {"c2", "BIN:1"},
+                                                       {"c3", "BIN:0"},
+                                                       {"c4", "BIN:1"},
+                                                       {"c5", "BIN:1"}};
+  std::map<std::string, std::string> folded;
+  for (const cont_assign* ca : *top->Cont_assigns()) {
+    if (ca->Lhs() == nullptr) continue;
+    // Folded to the comparison's value, or left as the comparison.
+    if (const constant* k = any_cast<const constant*>(ca->Rhs()))
+      folded[std::string(ca->Lhs()->VpiName())] = std::string(k->VpiValue());
+  }
+  for (const auto& [lhs, value] : folded) {
+    ASSERT_EQ(expected.count(lhs), 1u) << lhs;
+    EXPECT_EQ(value, expected.at(lhs)) << lhs;
+  }
+  EXPECT_EQ(folded.count("c1"), 1u);
+}
+
 }  // namespace SURELOG
