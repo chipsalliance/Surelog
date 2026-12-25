@@ -749,6 +749,103 @@ end architecture;
   }
 }
 
+// A block's port map is written in the enclosing region: under -elabuhdm
+// `x => x` and `v(0) => v(1)` keep naming the entity's ports, not the
+// block's ports of the same names, and an inout port converted both ways
+// (`inv(p) => inv(s)`) is driven by the block alone: the value coming in
+// is a net of its own.
+TEST(VhdlUhdmBuilder, BlockPortMapActualsNameEnclosingRegion) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"bpm.vhd", R"(
+entity bpm is
+  port (a : in bit; v : in bit_vector(1 downto 0); x, y : out bit);
+end entity;
+architecture a of bpm is
+  function inv (b : bit) return bit is
+  begin
+    return not b;
+  end function;
+  signal s : bit;
+begin
+  b1 : block
+    port (x : out bit);
+    port map (x => x);
+  begin
+    x <= a;
+  end block;
+  b2 : block
+    port (v : in bit_vector(1 downto 0));
+    port map (v(0) => v(1), v(1) => v(0));
+  begin
+  end block;
+  b3 : block
+    port (p : inout bit);
+    port map (inv(p) => inv(s));
+  begin
+    p <= a;
+    y <= p;
+  end block;
+end architecture;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  Serializer r;
+  const std::vector<vpiHandle> restored = r.Restore(d.uhdm());
+  ASSERT_FALSE(restored.empty());
+  const design* rd = UhdmDesignFromVpiHandle(restored[0]);
+  ASSERT_NE(rd, nullptr);
+  const module_inst* top = findNamed<module_inst>(rd->TopModules(), "work@bpm");
+  ASSERT_NE(top, nullptr);
+  auto block = [&](std::string_view name) -> const gen_scope* {
+    if (top->Gen_scope_arrays() == nullptr) return nullptr;
+    for (const gen_scope_array* ga : *top->Gen_scope_arrays())
+      if (ga->VpiName() == name && ga->Gen_scopes() &&
+          !ga->Gen_scopes()->empty())
+        return ga->Gen_scopes()->at(0);
+    return nullptr;
+  };
+  // The scope of the object a reference is bound to.
+  auto scopeOf = [](const any* x) -> const any* {
+    const ref_obj* ro = any_cast<const ref_obj*>(x);
+    if (ro == nullptr || ro->Actual_group() == nullptr) return nullptr;
+    return ro->Actual_group()->VpiParent();
+  };
+  const gen_scope* b1 = block("b1");
+  ASSERT_NE(b1, nullptr);
+  ASSERT_NE(b1->Cont_assigns(), nullptr);
+  int outward = 0;
+  for (const cont_assign* ca : *b1->Cont_assigns()) {
+    if (scopeOf(ca->Rhs()) != b1) continue;  // x => x: x(outer) = b1.x
+    outward++;
+    EXPECT_EQ(scopeOf(ca->Lhs()), top);
+  }
+  EXPECT_EQ(outward, 1);
+  const gen_scope* b2 = block("b2");
+  ASSERT_NE(b2, nullptr);
+  ASSERT_NE(b2->Cont_assigns(), nullptr);
+  ASSERT_EQ(b2->Cont_assigns()->size(), 2u);
+  for (const cont_assign* ca : *b2->Cont_assigns()) {
+    EXPECT_EQ(scopeOf(ca->Lhs()), b2);
+    EXPECT_EQ(scopeOf(ca->Rhs()), top);
+  }
+  // No binding drives b3.p: its one driver is the block's `p <= a`.
+  const gen_scope* b3 = block("b3");
+  ASSERT_NE(b3, nullptr);
+  ASSERT_NE(b3->Cont_assigns(), nullptr);
+  int drivers = 0;
+  bool effective = false;
+  for (const cont_assign* ca : *b3->Cont_assigns()) {
+    const ref_obj* l = any_cast<const ref_obj*>(ca->Lhs());
+    if (l == nullptr || l->Actual_group() == nullptr) continue;
+    if (l->Actual_group()->VpiName() == "p") drivers++;
+    if (l->Actual_group()->VpiName() == "p__effective") effective = true;
+  }
+  EXPECT_EQ(drivers, 1);
+  EXPECT_TRUE(effective);
+}
+
 TEST(VhdlUhdmBuilder, MixedVhdlInstantiatesSv) {
   // SystemVerilog top -> VHDL entity -> SystemVerilog modules: by component
   // with named and positional generics computed from the entity's own
@@ -11023,7 +11120,8 @@ end architecture;
   ASSERT_EQ(b2->Cont_assigns()->size(), 1u);
   EXPECT_EQ(b2->Cont_assigns()->at(0)->Lhs()->VpiName(), "r.req");
   EXPECT_EQ(b2->Cont_assigns()->at(0)->Rhs()->VpiName(), "r.ack");
-  // b3: n = natural(q) and q = integer(n).
+  // b3: n = natural(q) and q__effective = integer(n): the value coming in
+  // is q's effective value, not a driver of q.
   const gen_scope* b3 = block("b3");
   ASSERT_NE(b3, nullptr);
   ASSERT_NE(b3->Nets(), nullptr);
@@ -11036,7 +11134,8 @@ end architecture;
     EXPECT_EQ(cast->VpiOpType(), vpiCastOp);
     out = out || (ca->Lhs()->VpiName() == "n" &&
                   cast->Operands()->at(0)->VpiName() == "q");
-    in = in || (ca->Lhs()->VpiName() == "q" &&
+    EXPECT_NE(ca->Lhs()->VpiName(), "q");
+    in = in || (ca->Lhs()->VpiName() == "q__effective" &&
                 cast->Operands()->at(0)->VpiName() == "n");
   }
   EXPECT_TRUE(out);
