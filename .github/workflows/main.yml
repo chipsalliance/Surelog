@@ -1117,3 +1117,59 @@ jobs:
         "${CLANG_TIDY}" --version
         ./.github/bin/run-clang-tidy.sh limited \
            || ( cat Surelog_clang-tidy.out ; exit 1)
+
+# Include what you use (#2981): fails on an unused include a pull request
+# adds; the findings the tree already has are in the report artifact.
+  IWYU:
+    runs-on: ubuntu-24.04
+
+    steps:
+    - name: Install Dependencies
+      run: |
+        sudo apt-get update -qq
+        sudo apt -qq -y install iwyu clang-18 default-jre cmake \
+                                uuid-dev build-essential
+
+    - name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: 3.8
+        architecture: x64
+
+    - name: Setup Python Packages
+      run: |
+        pip3 install orderedmultidict
+        pip3 install psutil
+
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        submodules: recursive
+        fetch-depth: 0
+
+    - name: Prepare source
+      run: |
+        make run-cmake-release
+        # The generated headers the sources include; nothing is compiled.
+        cmake --build build -j $(nproc) --target GenerateCode \
+          GenerateCacheSerializers GenerateParser GenerateVhdlParser \
+          GenerateRdParsers GenerateParserListeners
+        ln -sf build/compile_commands.json .
+
+    - name: Run include-what-you-use
+      run: |
+        include-what-you-use --version
+        BASE=""
+        if [ "${{ github.event_name }}" = "pull_request" ]; then
+          BASE="origin/${{ github.base_ref }}"
+        fi
+        ./.github/bin/run-iwyu.sh ${BASE}
+
+    - name: Upload the report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: iwyu-report
+        path: |
+          Surelog_iwyu.out
+          Surelog_iwyu_summary.txt
