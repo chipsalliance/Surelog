@@ -17,13 +17,16 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <string>
 #include <tuple>
+#include <vector>
 
 #include "Surelog/Design/Design.h"
 #include "Surelog/DesignCompile/CompileDesign.h"
 #include "Surelog/DesignCompile/CompileHelper.h"
 #include "Surelog/DesignCompile/ElaboratorHarness.h"
 #include "Surelog/SourceCompile/Compiler.h"
+#include "Surelog/Utils/StringUtils.h"
 
 // UHDM
 #include <uhdm/design.h>
@@ -118,6 +121,95 @@ TEST(Uhdm, Unsigned) {
         FAIL();
       }
     }
+  }
+}
+
+// One line per primitive of `m`, in order: "<vpiName>|<full name below the
+// module>|<terminal index>:<actual>,..." (array elements behind "[]").
+std::vector<std::string> primitiveSummary(const UHDM::module_inst* m) {
+  std::vector<std::string> out;
+  auto add = [&out, m](const UHDM::primitive* p, std::string_view tag) {
+    std::string full(p->VpiFullName());
+    if (full.compare(0, m->VpiFullName().size() + 1,
+                     std::string(m->VpiFullName()) + ".") == 0)
+      full.erase(0, m->VpiFullName().size() + 1);
+    std::string line = StrCat(tag, p->VpiName(), "|", full, "|");
+    if (p->Prim_terms() != nullptr) {
+      for (const UHDM::prim_term* t : *p->Prim_terms()) {
+        StrAppend(&line, t->VpiTermIndex(), ":",
+                  t->Expr() != nullptr ? t->Expr()->VpiName() : "-", ",");
+      }
+    }
+    out.push_back(line);
+  };
+  if (m->Primitives() != nullptr)
+    for (const UHDM::primitive* p : *m->Primitives()) add(p, "");
+  if (m->Primitive_arrays() != nullptr)
+    for (const UHDM::primitive_array* a : *m->Primitive_arrays())
+      if (a->Primitives() != nullptr)
+        for (const UHDM::primitive* p : *a->Primitives()) add(p, "[]");
+  return out;
+}
+
+// The instance name of a gate, switch or UDP is optional (IEEE 1800-2017
+// 28.3, 29.8).  An unnamed instance took its first terminal for its name: it
+// lost its output terminal in the folded model (a UDP lost all of them), and
+// in both models was named after its definition or the instance before it.
+// The second UDP of a list took the first one's terminals once elaborated.
+TEST(Uhdm, UnnamedPrimitiveInstances) {
+  CompileHelper helper;
+  ElaboratorHarness eharness;
+
+  Design* design;
+  FileContent* fC;
+  CompileDesign* compileDesign;
+  std::tie(design, fC, compileDesign) = eharness.elaborate(R"(
+primitive mux (o, a, b, s);
+  output o; input a, b, s;
+  table 0 ? 0 : 0; 1 ? 0 : 1; ? 0 1 : 0; ? 1 1 : 1; endtable
+endprimitive
+module top(input i1, i2, i3, i4, input [3:0] va, vb,
+           output o1, o2, o3, o4, o5, o6, o7, o8, o9, output [3:0] vo,
+           inout w);
+and a1(o1, i1, i2), (o2, i3, i4);
+or (o3, i1, i2);
+and g[3:0] (vo, va, vb);
+pullup (w);
+bufif1 #2 (o4, i1, i2);
+mux (o5, i1, i2, i3);
+mux m1(o6, i1, i2, i3), m2(o7, i3, i2, i1);
+mux (o8, i1, i2, i3), (o9, i3, i2, i1);
+endmodule
+)");
+  Compiler* compiler = compileDesign->getCompiler();
+  UHDM::design* udesign = UhdmDesignFromVpiHandle(compiler->getUhdmDesign());
+  const std::vector<std::string> expected = {
+      "a1|a1|0:o1,1:i1,2:i2,",           "|$and$9_21|0:o2,1:i3,2:i4,",
+      "|$or$10_4|0:o3,1:i1,2:i2,",       "|$pullup$12_8|0:w,",
+      "|$bufif1$13_11|0:o4,1:i1,2:i2,",  "|$mux$14_5|0:o5,1:i1,2:i2,3:i3,",
+      "m1|m1|0:o6,1:i1,2:i2,3:i3,",      "m2|m2|0:o7,1:i3,2:i2,3:i1,",
+      "|$mux$16_5|0:o8,1:i1,2:i2,3:i3,", "|$mux$16_23|0:o9,1:i3,2:i2,3:i1,",
+  };
+  ASSERT_NE(udesign->AllModules(), nullptr);
+  ASSERT_NE(udesign->TopModules(), nullptr);
+  int folded = 0;
+  for (const UHDM::module_inst* m : *udesign->AllModules()) {
+    if (m->VpiDefName() != "UnitTest@top") continue;
+    ++folded;
+    std::vector<std::string> got = primitiveSummary(m);
+    // The folded model's array element: one gate standing for the array.
+    ASSERT_FALSE(got.empty());
+    EXPECT_EQ(got.back(), "[]g|g.g|0:vo,1:va,2:vb,");
+    got.pop_back();
+    EXPECT_THAT(got, ::testing::UnorderedElementsAreArray(expected));
+  }
+  EXPECT_EQ(folded, 1);
+  EXPECT_EQ(udesign->TopModules()->size(), 1);
+  for (const UHDM::module_inst* m : *udesign->TopModules()) {
+    std::vector<std::string> got = primitiveSummary(m);
+    ASSERT_FALSE(got.empty());
+    got.pop_back();  // The array element, as above.
+    EXPECT_THAT(got, ::testing::UnorderedElementsAreArray(expected));
   }
 }
 }  // namespace

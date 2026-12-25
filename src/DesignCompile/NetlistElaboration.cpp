@@ -150,6 +150,34 @@ bool NetlistElaboration::elaborateInstance(ModuleInstance* instance) {
   return elaborate_(instance, false);
 }
 
+// A comma-separated instance list -- `fifo4 #(8) rfifo(...), wfifo(...);`,
+// `mux m1(...), m2(...);` -- is ONE instantiation node with several
+// hierarchical_instance / udp_instance children, and the walk to the first
+// instance lands on the FIRST of them for every instance of the list.  Pick
+// the one named `instName`; an unnamed UDP instance is named by
+// CompileHelper::unnamedPrimitiveName.
+static NodeId pickListedInstance(const FileContent* fC, NodeId defNameId,
+                                 NodeId first, std::string_view instName) {
+  const VObjectType type = fC->Type(first);
+  if (type != VObjectType::paHierarchical_instance &&
+      type != VObjectType::paUdp_instance)
+    return first;
+  if (const size_t br = instName.find('['); br != std::string_view::npos)
+    instName = instName.substr(0, br);
+  for (NodeId cand = first; cand && fC->Type(cand) == type;
+       cand = fC->Sibling(cand)) {
+    const NodeId noi = fC->Child(cand);
+    if (fC->Type(noi) == VObjectType::paName_of_instance) {
+      if (fC->SymName(fC->Child(noi)) == instName) return cand;
+    } else if (type == VObjectType::paUdp_instance &&
+               CompileHelper::unnamedPrimitiveName(fC->SymName(defNameId), fC,
+                                                   cand) == instName) {
+      return cand;
+    }
+  }
+  return first;
+}
+
 bool NetlistElaboration::elaborate() {
   Design* design = m_compileDesign->getCompiler()->getDesign();
   elaboratePackages();
@@ -1037,21 +1065,8 @@ ModuleInstance* NetlistElaboration::getInterfaceInstance(
     // were never read): opencores' simple_spi drove rfdout / rffull /
     // rfempty from both FIFOs and the write FIFO had no data path at all.
     // Pick the hierarchical_instance whose name is THIS instance's.
-    if (fC->Type(Udp_instance) == VObjectType::paHierarchical_instance) {
-      std::string want = instance->getInstanceName();
-      if (const size_t br = want.find('['); br != std::string::npos)
-        want.resize(br);
-      for (NodeId cand = Udp_instance;
-           cand && fC->Type(cand) == VObjectType::paHierarchical_instance;
-           cand = fC->Sibling(cand)) {
-        const NodeId noi = fC->Child(cand);
-        if (fC->Type(noi) != VObjectType::paName_of_instance) continue;
-        if (fC->SymName(fC->Child(noi)) == want) {
-          Udp_instance = cand;
-          break;
-        }
-      }
-    }
+    Udp_instance = pickListedInstance(fC, modId, Udp_instance,
+                                      instance->getInstanceName());
     NodeId Net_lvalue;
     if (const NodeId Name_of_instance = fC->Child(Udp_instance);
         fC->Type(Name_of_instance) == VObjectType::paName_of_instance) {
@@ -1352,21 +1367,8 @@ bool NetlistElaboration::high_conn_(ModuleInstance* instance) {
     // were never read): opencores' simple_spi drove rfdout / rffull /
     // rfempty from both FIFOs and the write FIFO had no data path at all.
     // Pick the hierarchical_instance whose name is THIS instance's.
-    if (fC->Type(Udp_instance) == VObjectType::paHierarchical_instance) {
-      std::string want = instance->getInstanceName();
-      if (const size_t br = want.find('['); br != std::string::npos)
-        want.resize(br);
-      for (NodeId cand = Udp_instance;
-           cand && fC->Type(cand) == VObjectType::paHierarchical_instance;
-           cand = fC->Sibling(cand)) {
-        const NodeId noi = fC->Child(cand);
-        if (fC->Type(noi) != VObjectType::paName_of_instance) continue;
-        if (fC->SymName(fC->Child(noi)) == want) {
-          Udp_instance = cand;
-          break;
-        }
-      }
-    }
+    Udp_instance = pickListedInstance(fC, modId, Udp_instance,
+                                      instance->getInstanceName());
     NodeId Net_lvalue;
     if (const NodeId Name_of_instance = fC->Child(Udp_instance);
         fC->Type(Name_of_instance) == VObjectType::paName_of_instance) {

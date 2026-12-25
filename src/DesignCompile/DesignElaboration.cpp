@@ -1169,10 +1169,13 @@ void DesignElaboration::elaborateInstance_(
         while (instanceId) {
           NodeId instId =
               fC->sl_collect(instanceId, VObjectType::paName_of_instance);
-          NodeId identifierId;
+          // The name is optional (IEEE 1800-2017 28.3): an unnamed gate kept
+          // the name of the instance before it, or none at all.
           if (instId) {
-            identifierId = fC->Child(instId);
-            instName = fC->SymName(identifierId);
+            instName = fC->SymName(fC->Child(instId));
+          } else {
+            instName =
+                CompileHelper::unnamedPrimitiveName(modName, fC, instanceId);
           }
           child = factory->newModuleInstance(def, fC, instanceId, parent,
                                              instName, modName);
@@ -1968,6 +1971,11 @@ void DesignElaboration::elaborateInstance_(
           if (instId) {
             identifierId = fC->Child(instId);
             instName = fC->SymName(identifierId);
+          } else if (fC->Type(hierInstId) == VObjectType::paUdp_instance) {
+            // An unnamed UDP instance (IEEE 1800-2017 29.8) kept the name of
+            // the instance before it, or took the UDP's.
+            instName =
+                CompileHelper::unnamedPrimitiveName(mname, fC, hierInstId);
           }
 
           auto itr =
