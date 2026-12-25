@@ -155,6 +155,15 @@ test/valgrind: require-tests debug
 
 test: require-tests release test/unittest test/regression
 
+# include-what-you-use over Surelog's own sources (src/, include/Surelog),
+# with the compile commands of a configured and built build/ (the generated
+# headers are needed): `make release run-iwyu`.  Report in Surelog_iwyu.out,
+# summary in Surelog_iwyu_summary.txt.  IWYU_BASE=origin/master fails on
+# findings in the files changed since that ref, as CI does.
+run-iwyu:
+	ln -sf build/compile_commands.json .
+	./.github/bin/run-iwyu.sh $(IWYU_BASE)
+
 clean:
 	$(RM) -r build dbuild coverage-build dist tests/TestInstall/build
 

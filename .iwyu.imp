@@ -1,0 +1,33 @@
+# include-what-you-use mappings for Surelog (.github/bin/run-iwyu.sh):
+# where IWYU's own mappings name the wrong header for a symbol.
+[
+  # Surelog's SymbolId is UHDM's, brought into SURELOG by its own header.
+  { include: ["<uhdm/SymbolId.h>", "private",
+              "<Surelog/Common/SymbolId.h>", "public"] },
+  { include: ["<uhdm/SymbolId.h>", "private",
+              "\"Surelog/Common/SymbolId.h\"", "public"] },
+  { include: ["\"uhdm/SymbolId.h\"", "private",
+              "\"Surelog/Common/SymbolId.h\"", "public"] },
+
+  # The antlr4 runtime is used through its umbrella header.
+  { include: ["@[\"<](tree|atn|misc|support|dfa|internal)/.*", "private",
+              "<antlr4-runtime.h>", "public"] },
+
+  # The C++ headers, not the C ones or libstdc++'s internal ones.
+  { symbol: ["std::pair", "private", "<utility>", "public"] },
+  { symbol: ["std::make_pair", "private", "<utility>", "public"] },
+  { symbol: ["std::ostream", "private", "<ostream>", "public"] },
+  { symbol: ["std::istream", "private", "<istream>", "public"] },
+  { symbol: ["size_t", "private", "<cstddef>", "public"] },
+  { symbol: ["std::size_t", "private", "<cstddef>", "public"] },
+  { symbol: ["ptrdiff_t", "private", "<cstddef>", "public"] },
+  { symbol: ["int8_t", "private", "<cstdint>", "public"] },
+  { symbol: ["int16_t", "private", "<cstdint>", "public"] },
+  { symbol: ["int32_t", "private", "<cstdint>", "public"] },
+  { symbol: ["int64_t", "private", "<cstdint>", "public"] },
+  { symbol: ["uint8_t", "private", "<cstdint>", "public"] },
+  { symbol: ["uint16_t", "private", "<cstdint>", "public"] },
+  { symbol: ["uint32_t", "private", "<cstdint>", "public"] },
+  { symbol: ["uint64_t", "private", "<cstdint>", "public"] },
+  { symbol: ["uintptr_t", "private", "<cstdint>", "public"] },
+]
