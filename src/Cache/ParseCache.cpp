@@ -74,7 +74,9 @@
 #include <limits>
 
 namespace SURELOG {
-static constexpr char kSchemaVersion[] = "1.4";
+// 1.5: a node an `include ends in ends in the file it starts in (#3239);
+// the trees of 1.4 hold the other file's end.
+static constexpr char kSchemaVersion[] = "1.5";
 static constexpr std::string_view UnknownRawPath = "<unknown>";
 
 ParseCache::ParseCache(ParseFile* parser) : m_parse(parser) {}

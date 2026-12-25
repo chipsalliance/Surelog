@@ -1,0 +1,1 @@
+-parse -d uhdm -elabuhdm -d ast -nobuiltin -I. top.v mid.v
