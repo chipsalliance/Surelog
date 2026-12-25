@@ -1,0 +1,33 @@
+# Surelog
+
+> SystemVerilog 2017 and VHDL-2019 front end in C++: preprocessor, parser, compiler and elaborator that writes the design as a UHDM database (slpp_all/surelog.uhdm) for VPI-based tools.
+
+## Docs
+
+- [README](README.md): overview, build, the command line options, the recursive-descent parsers, C++ and Python APIs
+- [CLAUDE.md](CLAUDE.md): build and test commands, the regression workflow, debugging options, gdb tips
+- [Skill: Surelog internals](.claude/skills/surelog-internals/SKILL.md): the pipeline file by file, where to look for a given symptom, how to debug and test, pitfalls
+- [Preprocessor](PREPROCESSOR.md): the preprocessor grammar, IncludeFileInfo, SV3_1aPpTreeShapeListener, the preprocessor cache
+- [VHDL](docs/VHDL.md): VHDL-2019 support, libraries, the precompiled IEEE library, how VHDL maps to UHDM, mixed-language designs
+- [C++ API](docs/API.md): the installed headers, which are stable and which are best effort
+- [Source view](docs/source_view.md): `-sourceview`, the source bytes and their links to the design in the UHDM database
+- [MCP server](docs/mcp.md): surelog-mcp, an MCP server to query and edit a compiled design
+- [UHDM llms.txt](third_party/UHDM/llms.txt) ([GitHub](https://github.com/chipsalliance/UHDM/blob/master/llms.txt)): index of the UHDM documentation
+- [UHDM class hierarchy](third_party/UHDM/docs/class_hierarchy.md) ([GitHub](https://github.com/chipsalliance/UHDM/blob/master/docs/class_hierarchy.md)): every UHDM class, its ancestors, subclasses and members
+- [UHDM class hierarchy (JSON)](third_party/UHDM/docs/class_hierarchy.json) ([GitHub](https://github.com/chipsalliance/UHDM/blob/master/docs/class_hierarchy.json)): the same data, machine-readable
+- [Skill: using UHDM](third_party/UHDM/.claude/skills/uhdm-usage/SKILL.md) ([GitHub](https://github.com/chipsalliance/UHDM/blob/master/.claude/skills/uhdm-usage/SKILL.md)): load, navigate, cast, fold, elaborate, the uhdm-* tools
+
+## Source
+
+- [src/SourceCompile/](src/SourceCompile/): the compiler driver (Compiler.cpp), preprocessing (PreprocessFile.cpp), SystemVerilog and VHDL parsing (ParseFile.cpp, VhdlParseFile.cpp)
+- [src/DesignCompile/](src/DesignCompile/): compilation (CompileDesign, CompileHelper, CompileExpression, CompileType, CompileModule), elaboration (DesignElaboration, NetlistElaboration), UHDM writing (UhdmWriter.cpp) and the VHDL builder (VhdlUhdmBuilder.cpp)
+- [grammar/](grammar/): the ANTLR grammars of SystemVerilog, its preprocessor and VHDL
+- [src/CommandLine/CommandLineParser.cpp](src/CommandLine/CommandLineParser.cpp): every command line option and its help text
+- [src/ErrorReporting/ErrorDefinition.cpp](src/ErrorReporting/ErrorDefinition.cpp): every message, its id and severity
+- [scripts/regression.py](scripts/regression.py): the regression harness (run, update, report, extract)
+
+## Optional
+
+- [INSTALL.md](INSTALL.md): installing the dependencies, checking out the tests
+- [CHANGELOG.md](CHANGELOG.md): the changes that affect programs built on Surelog
+- [third_party/IEEE/README.md](third_party/IEEE/README.md): the IEEE VHDL sources and the PrecompileIEEE step
