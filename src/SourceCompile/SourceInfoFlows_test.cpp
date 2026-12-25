@@ -1315,6 +1315,12 @@ TEST_F(SourceInfoFlows, MixedVhdlTopSvModule) {
             (std::set<std::string>{"sub.sv:1:28-1:29"}));
   EXPECT_EQ(where(a.design(), a.dir(), "port", "i").count("sub.sv:2:24-2:25"),
             1u);
+  // The generated vhdl_sv_bind.sv is preprocessed into the compile
+  // directory's lib/work/, relative to that directory, not to the working
+  // directory (out/slpp_all/lib/work/out/slpp_all/vhdl_sv_bind.sv).
+  const fs::path work = a.dir() / "out" / "slpp_all" / "lib" / "work";
+  EXPECT_TRUE(fs::exists(work / "vhdl_sv_bind.sv"));
+  EXPECT_FALSE(fs::exists(work / "out"));
   // Separate compilation: -link preprocesses the vhdl_sv_bind.sv it
   // generates, which no step saw.  It looked for that step's output and
   // stopped (#4618).

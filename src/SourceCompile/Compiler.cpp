@@ -1046,8 +1046,17 @@ bool Compiler::addVhdlSvBind_() {
   FileSystem* const fileSystem = FileSystem::getInstance();
   const PathId dirId = m_commandLineParser->getCompileDirId();
   fileSystem->mkdirs(dirId);
-  const PathId fileId =
-      fileSystem->getChild(dirId, "vhdl_sv_bind.sv", m_symbolTable);
+  constexpr std::string_view kBindFile = "vhdl_sv_bind.sv";
+  const PathId fileId = fileSystem->getChild(dirId, kBindFile, m_symbolTable);
+  // Its preprocessed copy and caches go to <compile dir>/lib/<library>/
+  // vhdl_sv_bind.sv: relative to the compile directory, not to the working
+  // directory, which put them under out/slpp_all/lib/work/out/slpp_all/ --
+  // and, with an output directory outside the working directory, under a
+  // path the working directory's ".." climbed out to: an unwritable
+  // /var/folders/var/folders/... on macOS, whose temporary directory is
+  // deeper than the working directory, failed the compilation.
+  fileSystem->addWorkingDirectoryCacheEntry(fileSystem->toPath(dirId),
+                                            kBindFile);
   std::string source = mirror;
   if (!requests.empty())
     source += VhdlUhdmBuilder::svBindSource(requests, m_vhdlSvInstances);

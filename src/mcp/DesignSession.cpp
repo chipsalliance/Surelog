@@ -2733,8 +2733,11 @@ json DesignSession::recompile(const json& args) {
       return q + "'";
     };
     std::error_code ec;
-    const fs::path self = fs::read_symlink("/proc/self/exe", ec);
-    const fs::path exe = ec ? fs::path() : self.parent_path() / "surelog";
+    // The program path the platform reports: /proc/self/exe is Linux's
+    // only, and on macOS there was no cold reference.
+    const fs::path self = FileSystem::getProgramPath();
+    const fs::path exe =
+        self.empty() ? fs::path() : self.parent_path() / "surelog";
     if (!exe.empty() && fs::exists(exe, ec)) {
       std::string cmd =
           "cd " + quote(m_cwd.string()) + " && " + quote(exe.string());

@@ -40,7 +40,7 @@ jobs:
     - name: Setup Python
       uses: actions/setup-python@v5
       with:
-        python-version: 3.8
+        python-version: '3.12'
         architecture: x64
 
     - name: Setup Python Packages
@@ -115,7 +115,7 @@ jobs:
     - name: Setup Python
       uses: actions/setup-python@v5
       with:
-        python-version: 3.8
+        python-version: '3.12'
         architecture: x64
 
     - name: Setup Python Packages
@@ -124,8 +124,9 @@ jobs:
     - name: Setup Java
       uses: actions/setup-java@v4
       with:
-        java-version: 1.8
-        java-package: jre
+        distribution: temurin
+        java-version: 17
+        java-package: jdk
         architecture: x64
 
     - run: git config --global core.autocrlf input
