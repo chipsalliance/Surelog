@@ -676,6 +676,79 @@ int64_t paramValue(const module_inst* m, std::string_view name) {
   return -1;
 }
 
+// A port map actual names the objects of the instantiating scope: under
+// -elabuhdm its index is folded with the parent's generic W = 8 and the
+// generate parameter, not with the instance's own W = 4.
+TEST(VhdlUhdmBuilder, PortMapActualFoldedInInstantiatingScope) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"pm.vhd", R"(
+entity pm_sub is
+  generic (W : integer := 1);
+  port (o : out bit);
+end entity;
+architecture a of pm_sub is
+begin
+  o <= '1' when W = 4 else '0';
+end architecture;
+entity pm is
+  generic (W : integer := 8);
+  port (y, y2, y3 : out bit_vector(1 downto 0); q : out bit_vector(3 downto 0));
+end entity;
+architecture a of pm is
+  component pm_sub is
+    generic (W : integer := 1);
+    port (o : out bit);
+  end component;
+begin
+  y(0) <= '0';
+  y2(0) <= '0';
+  y3(0) <= '0';
+  q(1 downto 0) <= "00";
+  u1 : entity work.pm_sub generic map (W => W - 4) port map (o => y((W - 1) / 4));
+  u2 : entity work.pm_sub generic map (W - 4) port map (y2((W - 1) / 4));
+  u3 : pm_sub generic map (W => W - 4) port map (o => y3((W - 1) / 4));
+  g : for i in 0 to 1 generate
+    u5 : entity work.pm_sub generic map (W => W - 4)
+      port map (o => q(i + 2 * ((W - 1) / 4)));
+  end generate;
+end architecture;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  Serializer r;
+  const std::vector<vpiHandle> restored = r.Restore(d.uhdm());
+  ASSERT_FALSE(restored.empty());
+  const design* rd = UhdmDesignFromVpiHandle(restored[0]);
+  ASSERT_NE(rd, nullptr);
+  const module_inst* top = findNamed<module_inst>(rd->TopModules(), "work@pm");
+  ASSERT_NE(top, nullptr);
+  // The index of the bit `o` is connected to.
+  auto index = [](const module_inst* u) -> int64_t {
+    if (u == nullptr) return -2;
+    const port* o = findNamed<port>(u->Ports(), "o");
+    if (o == nullptr) return -3;
+    const bit_select* bs = any_cast<const bit_select*>(o->High_conn());
+    if (bs == nullptr) return -4;
+    return constValue(bs->VpiIndex());
+  };
+  for (std::string_view name : {"u1", "u2", "u3"}) {
+    SCOPED_TRACE(name);
+    const module_inst* u = findNamed<module_inst>(top->Modules(), name);
+    EXPECT_EQ(paramValue(u, "w"), 4);
+    EXPECT_EQ(index(u), 1);
+  }
+  ASSERT_NE(top->Gen_scope_arrays(), nullptr);
+  ASSERT_EQ(top->Gen_scope_arrays()->size(), 2u);
+  for (int64_t i = 0; i < 2; i++) {
+    SCOPED_TRACE(i);
+    const gen_scope* gs = top->Gen_scope_arrays()->at(i)->Gen_scopes()->at(0);
+    ASSERT_NE(gs->Modules(), nullptr);
+    EXPECT_EQ(index(gs->Modules()->at(0)), i + 2);
+  }
+}
+
 TEST(VhdlUhdmBuilder, MixedVhdlInstantiatesSv) {
   // SystemVerilog top -> VHDL entity -> SystemVerilog modules: by component
   // with named and positional generics computed from the entity's own
