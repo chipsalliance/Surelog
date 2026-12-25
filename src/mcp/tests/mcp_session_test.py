@@ -136,8 +136,13 @@ def check_span(fixture_dir, span, want_text, what):
 def load(c, fixture, extra=None, cwd=None):
     r = c.call("load_design", args=FIXTURES[fixture] + (extra or []),
                cwd=cwd or os.path.join(HERE, fixture))
-    eq(r["diagnostics"]["error"] + r["diagnostics"]["fatal"] +
-       r["diagnostics"]["syntax"], 0, f"{fixture}: compiles cleanly")
+    bad = (r["diagnostics"]["error"] + r["diagnostics"]["fatal"] +
+           r["diagnostics"]["syntax"])
+    if bad:
+        found = c.call("diagnostics", severity="error")["diagnostics"]
+        raise Failure(f"{fixture}: compiles cleanly: {bad} errors: "
+                      + "; ".join(f"{d.get('file')}:{d.get('line')}: "
+                                  f"{d['message']}" for d in found))
     return r
 
 
