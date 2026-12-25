@@ -3128,7 +3128,7 @@ enum_const                                             5
 enum_typespec                                          1
 enum_var                                               1
 function                                              10
-gate                                                  65
+gate                                                  68
 gate_array                                             2
 initial                                                7
 int_typespec                                           9
@@ -3141,11 +3141,11 @@ module_inst                                           22
 operation                                             21
 package                                                2
 port                                                   8
-prim_term                                            210
+prim_term                                            232
 range                                                  6
-ref_obj                                              313
+ref_obj                                              335
 ref_typespec                                         145
-switch_tran                                            2
+switch_tran                                            4
 sys_func_call                                         16
 task                                                   8
 === UHDM Object Stats End ===
@@ -3164,7 +3164,7 @@ enum_const                                            10
 enum_typespec                                          2
 enum_var                                               1
 function                                              19
-gate                                                  66
+gate                                                  69
 gate_array                                             3
 initial                                               14
 int_typespec                                           9
@@ -3177,11 +3177,11 @@ module_inst                                           22
 operation                                             27
 package                                                2
 port                                                   8
-prim_term                                            213
+prim_term                                            235
 range                                                  7
-ref_obj                                              411
+ref_obj                                              433
 ref_typespec                                         148
-switch_tran                                            2
+switch_tran                                            4
 sys_func_call                                         32
 task                                                   8
 === UHDM Object Stats End ===
@@ -4440,6 +4440,55 @@ design: (work@gates)
         |vpiActual:
         \_logic_net: (work@delay_example.c), line:148:7, endln:148:8
   |vpiPrimitive:
+  \_gate: work@bufif1 (work@delay_example.u_nor), line:155:32, endln:155:51
+    |vpiParent:
+    \_module_inst: work@delay_example (work@delay_example), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:145:1, endln:176:10
+    |vpiDefName:work@bufif1
+    |vpiName:u_nor
+    |vpiFullName:work@delay_example.u_nor
+    |vpiPrimType:10
+    |vpiPrimTerm:
+    \_prim_term: , line:155:42, endln:155:46
+      |vpiParent:
+      \_gate: work@bufif1 (work@delay_example.u_nor), line:155:32, endln:155:51
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@delay_example.u_nor.out3), line:155:42, endln:155:46
+        |vpiParent:
+        \_gate: work@bufif1 (work@delay_example.u_nor), line:155:32, endln:155:51
+        |vpiName:out3
+        |vpiFullName:work@delay_example.u_nor.out3
+        |vpiActual:
+        \_logic_net: (work@delay_example.out3), line:147:16, endln:147:20
+    |vpiPrimTerm:
+    \_prim_term: , line:155:47, endln:155:48
+      |vpiParent:
+      \_gate: work@bufif1 (work@delay_example.u_nor), line:155:32, endln:155:51
+      |vpiDirection:1
+      |vpiTermIndex:1
+      |vpiExpr:
+      \_ref_obj: (work@delay_example.u_nor.b), line:155:47, endln:155:48
+        |vpiParent:
+        \_gate: work@bufif1 (work@delay_example.u_nor), line:155:32, endln:155:51
+        |vpiName:b
+        |vpiFullName:work@delay_example.u_nor.b
+        |vpiActual:
+        \_logic_net: (work@delay_example.b), line:148:5, endln:148:6
+    |vpiPrimTerm:
+    \_prim_term: , line:155:49, endln:155:50
+      |vpiParent:
+      \_gate: work@bufif1 (work@delay_example.u_nor), line:155:32, endln:155:51
+      |vpiDirection:1
+      |vpiTermIndex:2
+      |vpiExpr:
+      \_ref_obj: (work@delay_example.u_nor.c), line:155:49, endln:155:50
+        |vpiParent:
+        \_gate: work@bufif1 (work@delay_example.u_nor), line:155:32, endln:155:51
+        |vpiName:c
+        |vpiFullName:work@delay_example.u_nor.c
+        |vpiActual:
+        \_logic_net: (work@delay_example.c), line:148:7, endln:148:8
+  |vpiPrimitive:
   \_gate: work@nand (work@delay_example.u_nand), line:157:29, endln:157:48
     |vpiParent:
     \_module_inst: work@delay_example (work@delay_example), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:145:1, endln:176:10
@@ -4523,6 +4572,55 @@ design: (work@gates)
         |vpiFullName:work@delay_example.u_buf.b
         |vpiActual:
         \_logic_net: (work@delay_example.b), line:148:5, endln:148:6
+  |vpiPrimitive:
+  \_gate: work@notif1 (work@delay_example.u_notif1), line:161:29, endln:161:48
+    |vpiParent:
+    \_module_inst: work@delay_example (work@delay_example), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:145:1, endln:176:10
+    |vpiDefName:work@notif1
+    |vpiName:u_notif1
+    |vpiFullName:work@delay_example.u_notif1
+    |vpiPrimType:12
+    |vpiPrimTerm:
+    \_prim_term: , line:161:39, endln:161:43
+      |vpiParent:
+      \_gate: work@notif1 (work@delay_example.u_notif1), line:161:29, endln:161:48
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@delay_example.u_notif1.out6), line:161:39, endln:161:43
+        |vpiParent:
+        \_gate: work@notif1 (work@delay_example.u_notif1), line:161:29, endln:161:48
+        |vpiName:out6
+        |vpiFullName:work@delay_example.u_notif1.out6
+        |vpiActual:
+        \_logic_net: (work@delay_example.out6), line:147:31, endln:147:35
+    |vpiPrimTerm:
+    \_prim_term: , line:161:44, endln:161:45
+      |vpiParent:
+      \_gate: work@notif1 (work@delay_example.u_notif1), line:161:29, endln:161:48
+      |vpiDirection:1
+      |vpiTermIndex:1
+      |vpiExpr:
+      \_ref_obj: (work@delay_example.u_notif1.b), line:161:44, endln:161:45
+        |vpiParent:
+        \_gate: work@notif1 (work@delay_example.u_notif1), line:161:29, endln:161:48
+        |vpiName:b
+        |vpiFullName:work@delay_example.u_notif1.b
+        |vpiActual:
+        \_logic_net: (work@delay_example.b), line:148:5, endln:148:6
+    |vpiPrimTerm:
+    \_prim_term: , line:161:46, endln:161:47
+      |vpiParent:
+      \_gate: work@notif1 (work@delay_example.u_notif1), line:161:29, endln:161:48
+      |vpiDirection:1
+      |vpiTermIndex:2
+      |vpiExpr:
+      \_ref_obj: (work@delay_example.u_notif1.c), line:161:46, endln:161:47
+        |vpiParent:
+        \_gate: work@notif1 (work@delay_example.u_notif1), line:161:29, endln:161:48
+        |vpiName:c
+        |vpiFullName:work@delay_example.u_notif1.c
+        |vpiActual:
+        \_logic_net: (work@delay_example.c), line:148:7, endln:148:8
 |uhdmallModules:
 \_module_inst: work@dff_from_nand (work@dff_from_nand), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:62:1, endln:83:10
   |vpiParent:
@@ -5975,42 +6073,42 @@ design: (work@gates)
     |vpiFullName:work@mux_from_gates.Y
     |vpiNetType:1
   |vpiNet:
-  \_logic_net: (work@mux_from_gates.a_inv), line:92:12, endln:92:17
+  \_logic_net: (work@mux_from_gates.a_inv), line:89:6, endln:89:11
     |vpiParent:
     \_module_inst: work@mux_from_gates (work@mux_from_gates), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:85:1, endln:121:10
     |vpiName:a_inv
     |vpiFullName:work@mux_from_gates.a_inv
     |vpiNetType:1
   |vpiNet:
-  \_logic_net: (work@mux_from_gates.b_inv), line:92:18, endln:92:23
+  \_logic_net: (work@mux_from_gates.b_inv), line:90:6, endln:90:11
     |vpiParent:
     \_module_inst: work@mux_from_gates (work@mux_from_gates), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:85:1, endln:121:10
     |vpiName:b_inv
     |vpiFullName:work@mux_from_gates.b_inv
     |vpiNetType:1
   |vpiNet:
-  \_logic_net: (work@mux_from_gates.y0), line:97:8, endln:97:10
+  \_logic_net: (work@mux_from_gates.y0), line:92:6, endln:92:8
     |vpiParent:
     \_module_inst: work@mux_from_gates (work@mux_from_gates), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:85:1, endln:121:10
     |vpiName:y0
     |vpiFullName:work@mux_from_gates.y0
     |vpiNetType:1
   |vpiNet:
-  \_logic_net: (work@mux_from_gates.y1), line:97:11, endln:97:13
+  \_logic_net: (work@mux_from_gates.y1), line:93:6, endln:93:8
     |vpiParent:
     \_module_inst: work@mux_from_gates (work@mux_from_gates), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:85:1, endln:121:10
     |vpiName:y1
     |vpiFullName:work@mux_from_gates.y1
     |vpiNetType:1
   |vpiNet:
-  \_logic_net: (work@mux_from_gates.y2), line:97:14, endln:97:16
+  \_logic_net: (work@mux_from_gates.y2), line:94:6, endln:94:8
     |vpiParent:
     \_module_inst: work@mux_from_gates (work@mux_from_gates), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:85:1, endln:121:10
     |vpiName:y2
     |vpiFullName:work@mux_from_gates.y2
     |vpiNetType:1
   |vpiNet:
-  \_logic_net: (work@mux_from_gates.y3), line:97:17, endln:97:19
+  \_logic_net: (work@mux_from_gates.y3), line:95:6, endln:95:8
     |vpiParent:
     \_module_inst: work@mux_from_gates (work@mux_from_gates), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:85:1, endln:121:10
     |vpiName:y3
@@ -6448,61 +6546,103 @@ design: (work@gates)
           \_logic_net: (work@mux_from_gates.c3), line:86:14, endln:86:16
     |vpiAlwaysType:1
   |vpiPrimitive:
-  \_gate: work@not (work@mux_from_gates.work@not), line:89:5, endln:89:15
+  \_gate: work@not (work@mux_from_gates.$not$89_5), line:89:5, endln:89:15
     |vpiParent:
     \_module_inst: work@mux_from_gates (work@mux_from_gates), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:85:1, endln:121:10
     |vpiDefName:work@not
-    |vpiFullName:work@mux_from_gates.work@not
+    |vpiFullName:work@mux_from_gates.$not$89_5
     |vpiPrimType:8
+    |vpiPrimTerm:
+    \_prim_term: , line:89:6, endln:89:11
+      |vpiParent:
+      \_gate: work@not (work@mux_from_gates.$not$89_5), line:89:5, endln:89:15
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@mux_from_gates.work@not.a_inv), line:89:6, endln:89:11
+        |vpiParent:
+        \_gate: work@not (work@mux_from_gates.$not$89_5), line:89:5, endln:89:15
+        |vpiName:a_inv
+        |vpiFullName:work@mux_from_gates.work@not.a_inv
+        |vpiActual:
+        \_logic_net: (work@mux_from_gates.a_inv), line:89:6, endln:89:11
     |vpiPrimTerm:
     \_prim_term: , line:89:13, endln:89:14
       |vpiParent:
-      \_gate: work@not (work@mux_from_gates.work@not), line:89:5, endln:89:15
-      |vpiDirection:2
+      \_gate: work@not (work@mux_from_gates.$not$89_5), line:89:5, endln:89:15
+      |vpiDirection:1
+      |vpiTermIndex:1
       |vpiExpr:
       \_ref_obj: (work@mux_from_gates.work@not.A), line:89:13, endln:89:14
         |vpiParent:
-        \_gate: work@not (work@mux_from_gates.work@not), line:89:5, endln:89:15
+        \_gate: work@not (work@mux_from_gates.$not$89_5), line:89:5, endln:89:15
         |vpiName:A
         |vpiFullName:work@mux_from_gates.work@not.A
         |vpiActual:
         \_logic_net: (work@mux_from_gates.A), line:86:17, endln:86:18
   |vpiPrimitive:
-  \_gate: work@not (work@mux_from_gates.work@not), line:90:5, endln:90:15
+  \_gate: work@not (work@mux_from_gates.$not$90_5), line:90:5, endln:90:15
     |vpiParent:
     \_module_inst: work@mux_from_gates (work@mux_from_gates), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:85:1, endln:121:10
     |vpiDefName:work@not
-    |vpiFullName:work@mux_from_gates.work@not
+    |vpiFullName:work@mux_from_gates.$not$90_5
     |vpiPrimType:8
+    |vpiPrimTerm:
+    \_prim_term: , line:90:6, endln:90:11
+      |vpiParent:
+      \_gate: work@not (work@mux_from_gates.$not$90_5), line:90:5, endln:90:15
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@mux_from_gates.work@not.b_inv), line:90:6, endln:90:11
+        |vpiParent:
+        \_gate: work@not (work@mux_from_gates.$not$90_5), line:90:5, endln:90:15
+        |vpiName:b_inv
+        |vpiFullName:work@mux_from_gates.work@not.b_inv
+        |vpiActual:
+        \_logic_net: (work@mux_from_gates.b_inv), line:90:6, endln:90:11
     |vpiPrimTerm:
     \_prim_term: , line:90:13, endln:90:14
       |vpiParent:
-      \_gate: work@not (work@mux_from_gates.work@not), line:90:5, endln:90:15
-      |vpiDirection:2
+      \_gate: work@not (work@mux_from_gates.$not$90_5), line:90:5, endln:90:15
+      |vpiDirection:1
+      |vpiTermIndex:1
       |vpiExpr:
       \_ref_obj: (work@mux_from_gates.work@not.B), line:90:13, endln:90:14
         |vpiParent:
-        \_gate: work@not (work@mux_from_gates.work@not), line:90:5, endln:90:15
+        \_gate: work@not (work@mux_from_gates.$not$90_5), line:90:5, endln:90:15
         |vpiName:B
         |vpiFullName:work@mux_from_gates.work@not.B
         |vpiActual:
         \_logic_net: (work@mux_from_gates.B), line:86:19, endln:86:20
   |vpiPrimitive:
-  \_gate: work@and (work@mux_from_gates.work@and), line:92:5, endln:92:24
+  \_gate: work@and (work@mux_from_gates.$and$92_5), line:92:5, endln:92:24
     |vpiParent:
     \_module_inst: work@mux_from_gates (work@mux_from_gates), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:85:1, endln:121:10
     |vpiDefName:work@and
-    |vpiFullName:work@mux_from_gates.work@and
+    |vpiFullName:work@mux_from_gates.$and$92_5
     |vpiPrimType:1
+    |vpiPrimTerm:
+    \_prim_term: , line:92:6, endln:92:8
+      |vpiParent:
+      \_gate: work@and (work@mux_from_gates.$and$92_5), line:92:5, endln:92:24
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@mux_from_gates.work@and.y0), line:92:6, endln:92:8
+        |vpiParent:
+        \_gate: work@and (work@mux_from_gates.$and$92_5), line:92:5, endln:92:24
+        |vpiName:y0
+        |vpiFullName:work@mux_from_gates.work@and.y0
+        |vpiActual:
+        \_logic_net: (work@mux_from_gates.y0), line:92:6, endln:92:8
     |vpiPrimTerm:
     \_prim_term: , line:92:9, endln:92:11
       |vpiParent:
-      \_gate: work@and (work@mux_from_gates.work@and), line:92:5, endln:92:24
-      |vpiDirection:2
+      \_gate: work@and (work@mux_from_gates.$and$92_5), line:92:5, endln:92:24
+      |vpiDirection:1
+      |vpiTermIndex:1
       |vpiExpr:
       \_ref_obj: (work@mux_from_gates.work@and.c0), line:92:9, endln:92:11
         |vpiParent:
-        \_gate: work@and (work@mux_from_gates.work@and), line:92:5, endln:92:24
+        \_gate: work@and (work@mux_from_gates.$and$92_5), line:92:5, endln:92:24
         |vpiName:c0
         |vpiFullName:work@mux_from_gates.work@and.c0
         |vpiActual:
@@ -6510,47 +6650,61 @@ design: (work@gates)
     |vpiPrimTerm:
     \_prim_term: , line:92:12, endln:92:17
       |vpiParent:
-      \_gate: work@and (work@mux_from_gates.work@and), line:92:5, endln:92:24
-      |vpiDirection:1
-      |vpiTermIndex:1
-      |vpiExpr:
-      \_ref_obj: (work@mux_from_gates.work@and.a_inv), line:92:12, endln:92:17
-        |vpiParent:
-        \_gate: work@and (work@mux_from_gates.work@and), line:92:5, endln:92:24
-        |vpiName:a_inv
-        |vpiFullName:work@mux_from_gates.work@and.a_inv
-        |vpiActual:
-        \_logic_net: (work@mux_from_gates.a_inv), line:92:12, endln:92:17
-    |vpiPrimTerm:
-    \_prim_term: , line:92:18, endln:92:23
-      |vpiParent:
-      \_gate: work@and (work@mux_from_gates.work@and), line:92:5, endln:92:24
+      \_gate: work@and (work@mux_from_gates.$and$92_5), line:92:5, endln:92:24
       |vpiDirection:1
       |vpiTermIndex:2
       |vpiExpr:
+      \_ref_obj: (work@mux_from_gates.work@and.a_inv), line:92:12, endln:92:17
+        |vpiParent:
+        \_gate: work@and (work@mux_from_gates.$and$92_5), line:92:5, endln:92:24
+        |vpiName:a_inv
+        |vpiFullName:work@mux_from_gates.work@and.a_inv
+        |vpiActual:
+        \_logic_net: (work@mux_from_gates.a_inv), line:89:6, endln:89:11
+    |vpiPrimTerm:
+    \_prim_term: , line:92:18, endln:92:23
+      |vpiParent:
+      \_gate: work@and (work@mux_from_gates.$and$92_5), line:92:5, endln:92:24
+      |vpiDirection:1
+      |vpiTermIndex:3
+      |vpiExpr:
       \_ref_obj: (work@mux_from_gates.work@and.b_inv), line:92:18, endln:92:23
         |vpiParent:
-        \_gate: work@and (work@mux_from_gates.work@and), line:92:5, endln:92:24
+        \_gate: work@and (work@mux_from_gates.$and$92_5), line:92:5, endln:92:24
         |vpiName:b_inv
         |vpiFullName:work@mux_from_gates.work@and.b_inv
         |vpiActual:
-        \_logic_net: (work@mux_from_gates.b_inv), line:92:18, endln:92:23
+        \_logic_net: (work@mux_from_gates.b_inv), line:90:6, endln:90:11
   |vpiPrimitive:
-  \_gate: work@and (work@mux_from_gates.work@and), line:93:5, endln:93:20
+  \_gate: work@and (work@mux_from_gates.$and$93_5), line:93:5, endln:93:20
     |vpiParent:
     \_module_inst: work@mux_from_gates (work@mux_from_gates), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:85:1, endln:121:10
     |vpiDefName:work@and
-    |vpiFullName:work@mux_from_gates.work@and
+    |vpiFullName:work@mux_from_gates.$and$93_5
     |vpiPrimType:1
+    |vpiPrimTerm:
+    \_prim_term: , line:93:6, endln:93:8
+      |vpiParent:
+      \_gate: work@and (work@mux_from_gates.$and$93_5), line:93:5, endln:93:20
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@mux_from_gates.work@and.y1), line:93:6, endln:93:8
+        |vpiParent:
+        \_gate: work@and (work@mux_from_gates.$and$93_5), line:93:5, endln:93:20
+        |vpiName:y1
+        |vpiFullName:work@mux_from_gates.work@and.y1
+        |vpiActual:
+        \_logic_net: (work@mux_from_gates.y1), line:93:6, endln:93:8
     |vpiPrimTerm:
     \_prim_term: , line:93:9, endln:93:11
       |vpiParent:
-      \_gate: work@and (work@mux_from_gates.work@and), line:93:5, endln:93:20
-      |vpiDirection:2
+      \_gate: work@and (work@mux_from_gates.$and$93_5), line:93:5, endln:93:20
+      |vpiDirection:1
+      |vpiTermIndex:1
       |vpiExpr:
       \_ref_obj: (work@mux_from_gates.work@and.c1), line:93:9, endln:93:11
         |vpiParent:
-        \_gate: work@and (work@mux_from_gates.work@and), line:93:5, endln:93:20
+        \_gate: work@and (work@mux_from_gates.$and$93_5), line:93:5, endln:93:20
         |vpiName:c1
         |vpiFullName:work@mux_from_gates.work@and.c1
         |vpiActual:
@@ -6558,47 +6712,61 @@ design: (work@gates)
     |vpiPrimTerm:
     \_prim_term: , line:93:12, endln:93:17
       |vpiParent:
-      \_gate: work@and (work@mux_from_gates.work@and), line:93:5, endln:93:20
-      |vpiDirection:1
-      |vpiTermIndex:1
-      |vpiExpr:
-      \_ref_obj: (work@mux_from_gates.work@and.a_inv), line:93:12, endln:93:17
-        |vpiParent:
-        \_gate: work@and (work@mux_from_gates.work@and), line:93:5, endln:93:20
-        |vpiName:a_inv
-        |vpiFullName:work@mux_from_gates.work@and.a_inv
-        |vpiActual:
-        \_logic_net: (work@mux_from_gates.a_inv), line:92:12, endln:92:17
-    |vpiPrimTerm:
-    \_prim_term: , line:93:18, endln:93:19
-      |vpiParent:
-      \_gate: work@and (work@mux_from_gates.work@and), line:93:5, endln:93:20
+      \_gate: work@and (work@mux_from_gates.$and$93_5), line:93:5, endln:93:20
       |vpiDirection:1
       |vpiTermIndex:2
       |vpiExpr:
+      \_ref_obj: (work@mux_from_gates.work@and.a_inv), line:93:12, endln:93:17
+        |vpiParent:
+        \_gate: work@and (work@mux_from_gates.$and$93_5), line:93:5, endln:93:20
+        |vpiName:a_inv
+        |vpiFullName:work@mux_from_gates.work@and.a_inv
+        |vpiActual:
+        \_logic_net: (work@mux_from_gates.a_inv), line:89:6, endln:89:11
+    |vpiPrimTerm:
+    \_prim_term: , line:93:18, endln:93:19
+      |vpiParent:
+      \_gate: work@and (work@mux_from_gates.$and$93_5), line:93:5, endln:93:20
+      |vpiDirection:1
+      |vpiTermIndex:3
+      |vpiExpr:
       \_ref_obj: (work@mux_from_gates.work@and.B), line:93:18, endln:93:19
         |vpiParent:
-        \_gate: work@and (work@mux_from_gates.work@and), line:93:5, endln:93:20
+        \_gate: work@and (work@mux_from_gates.$and$93_5), line:93:5, endln:93:20
         |vpiName:B
         |vpiFullName:work@mux_from_gates.work@and.B
         |vpiActual:
         \_logic_net: (work@mux_from_gates.B), line:86:19, endln:86:20
   |vpiPrimitive:
-  \_gate: work@and (work@mux_from_gates.work@and), line:94:5, endln:94:20
+  \_gate: work@and (work@mux_from_gates.$and$94_5), line:94:5, endln:94:20
     |vpiParent:
     \_module_inst: work@mux_from_gates (work@mux_from_gates), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:85:1, endln:121:10
     |vpiDefName:work@and
-    |vpiFullName:work@mux_from_gates.work@and
+    |vpiFullName:work@mux_from_gates.$and$94_5
     |vpiPrimType:1
+    |vpiPrimTerm:
+    \_prim_term: , line:94:6, endln:94:8
+      |vpiParent:
+      \_gate: work@and (work@mux_from_gates.$and$94_5), line:94:5, endln:94:20
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@mux_from_gates.work@and.y2), line:94:6, endln:94:8
+        |vpiParent:
+        \_gate: work@and (work@mux_from_gates.$and$94_5), line:94:5, endln:94:20
+        |vpiName:y2
+        |vpiFullName:work@mux_from_gates.work@and.y2
+        |vpiActual:
+        \_logic_net: (work@mux_from_gates.y2), line:94:6, endln:94:8
     |vpiPrimTerm:
     \_prim_term: , line:94:9, endln:94:11
       |vpiParent:
-      \_gate: work@and (work@mux_from_gates.work@and), line:94:5, endln:94:20
-      |vpiDirection:2
+      \_gate: work@and (work@mux_from_gates.$and$94_5), line:94:5, endln:94:20
+      |vpiDirection:1
+      |vpiTermIndex:1
       |vpiExpr:
       \_ref_obj: (work@mux_from_gates.work@and.c2), line:94:9, endln:94:11
         |vpiParent:
-        \_gate: work@and (work@mux_from_gates.work@and), line:94:5, endln:94:20
+        \_gate: work@and (work@mux_from_gates.$and$94_5), line:94:5, endln:94:20
         |vpiName:c2
         |vpiFullName:work@mux_from_gates.work@and.c2
         |vpiActual:
@@ -6606,13 +6774,13 @@ design: (work@gates)
     |vpiPrimTerm:
     \_prim_term: , line:94:12, endln:94:13
       |vpiParent:
-      \_gate: work@and (work@mux_from_gates.work@and), line:94:5, endln:94:20
+      \_gate: work@and (work@mux_from_gates.$and$94_5), line:94:5, endln:94:20
       |vpiDirection:1
-      |vpiTermIndex:1
+      |vpiTermIndex:2
       |vpiExpr:
       \_ref_obj: (work@mux_from_gates.work@and.A), line:94:12, endln:94:13
         |vpiParent:
-        \_gate: work@and (work@mux_from_gates.work@and), line:94:5, endln:94:20
+        \_gate: work@and (work@mux_from_gates.$and$94_5), line:94:5, endln:94:20
         |vpiName:A
         |vpiFullName:work@mux_from_gates.work@and.A
         |vpiActual:
@@ -6620,33 +6788,47 @@ design: (work@gates)
     |vpiPrimTerm:
     \_prim_term: , line:94:14, endln:94:19
       |vpiParent:
-      \_gate: work@and (work@mux_from_gates.work@and), line:94:5, endln:94:20
+      \_gate: work@and (work@mux_from_gates.$and$94_5), line:94:5, endln:94:20
       |vpiDirection:1
-      |vpiTermIndex:2
+      |vpiTermIndex:3
       |vpiExpr:
       \_ref_obj: (work@mux_from_gates.work@and.b_inv), line:94:14, endln:94:19
         |vpiParent:
-        \_gate: work@and (work@mux_from_gates.work@and), line:94:5, endln:94:20
+        \_gate: work@and (work@mux_from_gates.$and$94_5), line:94:5, endln:94:20
         |vpiName:b_inv
         |vpiFullName:work@mux_from_gates.work@and.b_inv
         |vpiActual:
-        \_logic_net: (work@mux_from_gates.b_inv), line:92:18, endln:92:23
+        \_logic_net: (work@mux_from_gates.b_inv), line:90:6, endln:90:11
   |vpiPrimitive:
-  \_gate: work@and (work@mux_from_gates.work@and), line:95:5, endln:95:16
+  \_gate: work@and (work@mux_from_gates.$and$95_5), line:95:5, endln:95:16
     |vpiParent:
     \_module_inst: work@mux_from_gates (work@mux_from_gates), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:85:1, endln:121:10
     |vpiDefName:work@and
-    |vpiFullName:work@mux_from_gates.work@and
+    |vpiFullName:work@mux_from_gates.$and$95_5
     |vpiPrimType:1
+    |vpiPrimTerm:
+    \_prim_term: , line:95:6, endln:95:8
+      |vpiParent:
+      \_gate: work@and (work@mux_from_gates.$and$95_5), line:95:5, endln:95:16
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@mux_from_gates.work@and.y3), line:95:6, endln:95:8
+        |vpiParent:
+        \_gate: work@and (work@mux_from_gates.$and$95_5), line:95:5, endln:95:16
+        |vpiName:y3
+        |vpiFullName:work@mux_from_gates.work@and.y3
+        |vpiActual:
+        \_logic_net: (work@mux_from_gates.y3), line:95:6, endln:95:8
     |vpiPrimTerm:
     \_prim_term: , line:95:9, endln:95:11
       |vpiParent:
-      \_gate: work@and (work@mux_from_gates.work@and), line:95:5, endln:95:16
-      |vpiDirection:2
+      \_gate: work@and (work@mux_from_gates.$and$95_5), line:95:5, endln:95:16
+      |vpiDirection:1
+      |vpiTermIndex:1
       |vpiExpr:
       \_ref_obj: (work@mux_from_gates.work@and.c3), line:95:9, endln:95:11
         |vpiParent:
-        \_gate: work@and (work@mux_from_gates.work@and), line:95:5, endln:95:16
+        \_gate: work@and (work@mux_from_gates.$and$95_5), line:95:5, endln:95:16
         |vpiName:c3
         |vpiFullName:work@mux_from_gates.work@and.c3
         |vpiActual:
@@ -6654,13 +6836,13 @@ design: (work@gates)
     |vpiPrimTerm:
     \_prim_term: , line:95:12, endln:95:13
       |vpiParent:
-      \_gate: work@and (work@mux_from_gates.work@and), line:95:5, endln:95:16
+      \_gate: work@and (work@mux_from_gates.$and$95_5), line:95:5, endln:95:16
       |vpiDirection:1
-      |vpiTermIndex:1
+      |vpiTermIndex:2
       |vpiExpr:
       \_ref_obj: (work@mux_from_gates.work@and.A), line:95:12, endln:95:13
         |vpiParent:
-        \_gate: work@and (work@mux_from_gates.work@and), line:95:5, endln:95:16
+        \_gate: work@and (work@mux_from_gates.$and$95_5), line:95:5, endln:95:16
         |vpiName:A
         |vpiFullName:work@mux_from_gates.work@and.A
         |vpiActual:
@@ -6668,79 +6850,93 @@ design: (work@gates)
     |vpiPrimTerm:
     \_prim_term: , line:95:14, endln:95:15
       |vpiParent:
-      \_gate: work@and (work@mux_from_gates.work@and), line:95:5, endln:95:16
+      \_gate: work@and (work@mux_from_gates.$and$95_5), line:95:5, endln:95:16
       |vpiDirection:1
-      |vpiTermIndex:2
+      |vpiTermIndex:3
       |vpiExpr:
       \_ref_obj: (work@mux_from_gates.work@and.B), line:95:14, endln:95:15
         |vpiParent:
-        \_gate: work@and (work@mux_from_gates.work@and), line:95:5, endln:95:16
+        \_gate: work@and (work@mux_from_gates.$and$95_5), line:95:5, endln:95:16
         |vpiName:B
         |vpiFullName:work@mux_from_gates.work@and.B
         |vpiActual:
         \_logic_net: (work@mux_from_gates.B), line:86:19, endln:86:20
   |vpiPrimitive:
-  \_gate: work@or (work@mux_from_gates.work@or), line:97:4, endln:97:20
+  \_gate: work@or (work@mux_from_gates.$or$97_4), line:97:4, endln:97:20
     |vpiParent:
     \_module_inst: work@mux_from_gates (work@mux_from_gates), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:85:1, endln:121:10
     |vpiDefName:work@or
-    |vpiFullName:work@mux_from_gates.work@or
+    |vpiFullName:work@mux_from_gates.$or$97_4
     |vpiPrimType:4
+    |vpiPrimTerm:
+    \_prim_term: , line:97:5, endln:97:6
+      |vpiParent:
+      \_gate: work@or (work@mux_from_gates.$or$97_4), line:97:4, endln:97:20
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@mux_from_gates.work@or.Y), line:97:5, endln:97:6
+        |vpiParent:
+        \_gate: work@or (work@mux_from_gates.$or$97_4), line:97:4, endln:97:20
+        |vpiName:Y
+        |vpiFullName:work@mux_from_gates.work@or.Y
+        |vpiActual:
+        \_logic_net: (work@mux_from_gates.Y), line:87:6, endln:87:7
     |vpiPrimTerm:
     \_prim_term: , line:97:8, endln:97:10
       |vpiParent:
-      \_gate: work@or (work@mux_from_gates.work@or), line:97:4, endln:97:20
-      |vpiDirection:2
-      |vpiExpr:
-      \_ref_obj: (work@mux_from_gates.work@or.y0), line:97:8, endln:97:10
-        |vpiParent:
-        \_gate: work@or (work@mux_from_gates.work@or), line:97:4, endln:97:20
-        |vpiName:y0
-        |vpiFullName:work@mux_from_gates.work@or.y0
-        |vpiActual:
-        \_logic_net: (work@mux_from_gates.y0), line:97:8, endln:97:10
-    |vpiPrimTerm:
-    \_prim_term: , line:97:11, endln:97:13
-      |vpiParent:
-      \_gate: work@or (work@mux_from_gates.work@or), line:97:4, endln:97:20
+      \_gate: work@or (work@mux_from_gates.$or$97_4), line:97:4, endln:97:20
       |vpiDirection:1
       |vpiTermIndex:1
       |vpiExpr:
-      \_ref_obj: (work@mux_from_gates.work@or.y1), line:97:11, endln:97:13
+      \_ref_obj: (work@mux_from_gates.work@or.y0), line:97:8, endln:97:10
         |vpiParent:
-        \_gate: work@or (work@mux_from_gates.work@or), line:97:4, endln:97:20
-        |vpiName:y1
-        |vpiFullName:work@mux_from_gates.work@or.y1
+        \_gate: work@or (work@mux_from_gates.$or$97_4), line:97:4, endln:97:20
+        |vpiName:y0
+        |vpiFullName:work@mux_from_gates.work@or.y0
         |vpiActual:
-        \_logic_net: (work@mux_from_gates.y1), line:97:11, endln:97:13
+        \_logic_net: (work@mux_from_gates.y0), line:92:6, endln:92:8
     |vpiPrimTerm:
-    \_prim_term: , line:97:14, endln:97:16
+    \_prim_term: , line:97:11, endln:97:13
       |vpiParent:
-      \_gate: work@or (work@mux_from_gates.work@or), line:97:4, endln:97:20
+      \_gate: work@or (work@mux_from_gates.$or$97_4), line:97:4, endln:97:20
       |vpiDirection:1
       |vpiTermIndex:2
       |vpiExpr:
-      \_ref_obj: (work@mux_from_gates.work@or.y2), line:97:14, endln:97:16
+      \_ref_obj: (work@mux_from_gates.work@or.y1), line:97:11, endln:97:13
         |vpiParent:
-        \_gate: work@or (work@mux_from_gates.work@or), line:97:4, endln:97:20
-        |vpiName:y2
-        |vpiFullName:work@mux_from_gates.work@or.y2
+        \_gate: work@or (work@mux_from_gates.$or$97_4), line:97:4, endln:97:20
+        |vpiName:y1
+        |vpiFullName:work@mux_from_gates.work@or.y1
         |vpiActual:
-        \_logic_net: (work@mux_from_gates.y2), line:97:14, endln:97:16
+        \_logic_net: (work@mux_from_gates.y1), line:93:6, endln:93:8
     |vpiPrimTerm:
-    \_prim_term: , line:97:17, endln:97:19
+    \_prim_term: , line:97:14, endln:97:16
       |vpiParent:
-      \_gate: work@or (work@mux_from_gates.work@or), line:97:4, endln:97:20
+      \_gate: work@or (work@mux_from_gates.$or$97_4), line:97:4, endln:97:20
       |vpiDirection:1
       |vpiTermIndex:3
       |vpiExpr:
+      \_ref_obj: (work@mux_from_gates.work@or.y2), line:97:14, endln:97:16
+        |vpiParent:
+        \_gate: work@or (work@mux_from_gates.$or$97_4), line:97:4, endln:97:20
+        |vpiName:y2
+        |vpiFullName:work@mux_from_gates.work@or.y2
+        |vpiActual:
+        \_logic_net: (work@mux_from_gates.y2), line:94:6, endln:94:8
+    |vpiPrimTerm:
+    \_prim_term: , line:97:17, endln:97:19
+      |vpiParent:
+      \_gate: work@or (work@mux_from_gates.$or$97_4), line:97:4, endln:97:20
+      |vpiDirection:1
+      |vpiTermIndex:4
+      |vpiExpr:
       \_ref_obj: (work@mux_from_gates.work@or.y3), line:97:17, endln:97:19
         |vpiParent:
-        \_gate: work@or (work@mux_from_gates.work@or), line:97:4, endln:97:20
+        \_gate: work@or (work@mux_from_gates.$or$97_4), line:97:4, endln:97:20
         |vpiName:y3
         |vpiFullName:work@mux_from_gates.work@or.y3
         |vpiActual:
-        \_logic_net: (work@mux_from_gates.y3), line:97:17, endln:97:19
+        \_logic_net: (work@mux_from_gates.y3), line:95:6, endln:95:8
 |uhdmallModules:
 \_module_inst: work@n_in_primitive (work@n_in_primitive), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:178:1, endln:206:10
   |vpiParent:
@@ -7494,7 +7690,7 @@ design: (work@gates)
     \_prim_term: , line:216:20, endln:216:25
       |vpiParent:
       \_gate: work@buf (work@n_out_primitive.u_buf1), line:216:5, endln:216:44
-      |vpiDirection:1
+      |vpiDirection:2
       |vpiTermIndex:1
       |vpiExpr:
       \_ref_obj: (work@n_out_primitive.u_buf1.out_1), line:216:20, endln:216:25
@@ -7508,7 +7704,7 @@ design: (work@gates)
     \_prim_term: , line:216:27, endln:216:32
       |vpiParent:
       \_gate: work@buf (work@n_out_primitive.u_buf1), line:216:5, endln:216:44
-      |vpiDirection:1
+      |vpiDirection:2
       |vpiTermIndex:2
       |vpiExpr:
       \_ref_obj: (work@n_out_primitive.u_buf1.out_2), line:216:27, endln:216:32
@@ -7522,7 +7718,7 @@ design: (work@gates)
     \_prim_term: , line:216:34, endln:216:39
       |vpiParent:
       \_gate: work@buf (work@n_out_primitive.u_buf1), line:216:5, endln:216:44
-      |vpiDirection:1
+      |vpiDirection:2
       |vpiTermIndex:3
       |vpiExpr:
       \_ref_obj: (work@n_out_primitive.u_buf1.out_3), line:216:34, endln:216:39
@@ -7571,7 +7767,7 @@ design: (work@gates)
     \_prim_term: , line:218:20, endln:218:25
       |vpiParent:
       \_gate: work@not (work@n_out_primitive.u_not0), line:218:5, endln:218:37
-      |vpiDirection:1
+      |vpiDirection:2
       |vpiTermIndex:1
       |vpiExpr:
       \_ref_obj: (work@n_out_primitive.u_not0.out_b), line:218:20, endln:218:25
@@ -7585,7 +7781,7 @@ design: (work@gates)
     \_prim_term: , line:218:27, endln:218:32
       |vpiParent:
       \_gate: work@not (work@n_out_primitive.u_not0), line:218:5, endln:218:37
-      |vpiDirection:1
+      |vpiDirection:2
       |vpiTermIndex:2
       |vpiExpr:
       \_ref_obj: (work@n_out_primitive.u_not0.out_c), line:218:27, endln:218:32
@@ -7699,6 +7895,104 @@ design: (work@gates)
     |vpiName:net6
     |vpiFullName:work@switch_primitives.net6
     |vpiNetType:1
+  |vpiPrimitive:
+  \_switch_tran: work@tranif0 (work@switch_primitives.my_gate1), line:57:9, endln:57:36
+    |vpiParent:
+    \_module_inst: work@switch_primitives (work@switch_primitives), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:52:1, endln:60:10
+    |vpiDefName:work@tranif0
+    |vpiName:my_gate1
+    |vpiFullName:work@switch_primitives.my_gate1
+    |vpiPrimType:23
+    |vpiPrimTerm:
+    \_prim_term: , line:57:19, endln:57:23
+      |vpiParent:
+      \_switch_tran: work@tranif0 (work@switch_primitives.my_gate1), line:57:9, endln:57:36
+      |vpiDirection:3
+      |vpiExpr:
+      \_ref_obj: (work@switch_primitives.my_gate1.net1), line:57:19, endln:57:23
+        |vpiParent:
+        \_switch_tran: work@tranif0 (work@switch_primitives.my_gate1), line:57:9, endln:57:36
+        |vpiName:net1
+        |vpiFullName:work@switch_primitives.my_gate1.net1
+        |vpiActual:
+        \_logic_net: (work@switch_primitives.net1), line:54:7, endln:54:11
+    |vpiPrimTerm:
+    \_prim_term: , line:57:25, endln:57:29
+      |vpiParent:
+      \_switch_tran: work@tranif0 (work@switch_primitives.my_gate1), line:57:9, endln:57:36
+      |vpiDirection:3
+      |vpiTermIndex:1
+      |vpiExpr:
+      \_ref_obj: (work@switch_primitives.my_gate1.net2), line:57:25, endln:57:29
+        |vpiParent:
+        \_switch_tran: work@tranif0 (work@switch_primitives.my_gate1), line:57:9, endln:57:36
+        |vpiName:net2
+        |vpiFullName:work@switch_primitives.my_gate1.net2
+        |vpiActual:
+        \_logic_net: (work@switch_primitives.net2), line:54:13, endln:54:17
+    |vpiPrimTerm:
+    \_prim_term: , line:57:31, endln:57:35
+      |vpiParent:
+      \_switch_tran: work@tranif0 (work@switch_primitives.my_gate1), line:57:9, endln:57:36
+      |vpiDirection:1
+      |vpiTermIndex:2
+      |vpiExpr:
+      \_ref_obj: (work@switch_primitives.my_gate1.net3), line:57:31, endln:57:35
+        |vpiParent:
+        \_switch_tran: work@tranif0 (work@switch_primitives.my_gate1), line:57:9, endln:57:36
+        |vpiName:net3
+        |vpiFullName:work@switch_primitives.my_gate1.net3
+        |vpiActual:
+        \_logic_net: (work@switch_primitives.net3), line:54:19, endln:54:23
+  |vpiPrimitive:
+  \_switch_tran: work@rtranif1 (work@switch_primitives.my_gate2), line:58:10, endln:58:37
+    |vpiParent:
+    \_module_inst: work@switch_primitives (work@switch_primitives), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:52:1, endln:60:10
+    |vpiDefName:work@rtranif1
+    |vpiName:my_gate2
+    |vpiFullName:work@switch_primitives.my_gate2
+    |vpiPrimType:21
+    |vpiPrimTerm:
+    \_prim_term: , line:58:20, endln:58:24
+      |vpiParent:
+      \_switch_tran: work@rtranif1 (work@switch_primitives.my_gate2), line:58:10, endln:58:37
+      |vpiDirection:3
+      |vpiExpr:
+      \_ref_obj: (work@switch_primitives.my_gate2.net4), line:58:20, endln:58:24
+        |vpiParent:
+        \_switch_tran: work@rtranif1 (work@switch_primitives.my_gate2), line:58:10, endln:58:37
+        |vpiName:net4
+        |vpiFullName:work@switch_primitives.my_gate2.net4
+        |vpiActual:
+        \_logic_net: (work@switch_primitives.net4), line:55:7, endln:55:11
+    |vpiPrimTerm:
+    \_prim_term: , line:58:26, endln:58:30
+      |vpiParent:
+      \_switch_tran: work@rtranif1 (work@switch_primitives.my_gate2), line:58:10, endln:58:37
+      |vpiDirection:3
+      |vpiTermIndex:1
+      |vpiExpr:
+      \_ref_obj: (work@switch_primitives.my_gate2.net5), line:58:26, endln:58:30
+        |vpiParent:
+        \_switch_tran: work@rtranif1 (work@switch_primitives.my_gate2), line:58:10, endln:58:37
+        |vpiName:net5
+        |vpiFullName:work@switch_primitives.my_gate2.net5
+        |vpiActual:
+        \_logic_net: (work@switch_primitives.net5), line:55:13, endln:55:17
+    |vpiPrimTerm:
+    \_prim_term: , line:58:32, endln:58:36
+      |vpiParent:
+      \_switch_tran: work@rtranif1 (work@switch_primitives.my_gate2), line:58:10, endln:58:37
+      |vpiDirection:1
+      |vpiTermIndex:2
+      |vpiExpr:
+      \_ref_obj: (work@switch_primitives.my_gate2.net6), line:58:32, endln:58:36
+        |vpiParent:
+        \_switch_tran: work@rtranif1 (work@switch_primitives.my_gate2), line:58:10, endln:58:37
+        |vpiName:net6
+        |vpiFullName:work@switch_primitives.my_gate2.net6
+        |vpiActual:
+        \_logic_net: (work@switch_primitives.net6), line:55:19, endln:55:23
 |uhdmallModules:
 \_module_inst: work@transmission_gates (work@transmission_gates), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:29:1, endln:50:10
   |vpiParent:
@@ -7954,6 +8248,55 @@ design: (work@gates)
           |vpiActual:
           \_logic_net: (work@transmission_gates.in), line:31:22, endln:31:24
     |vpiAlwaysType:1
+  |vpiPrimitive:
+  \_gate: work@bufif0 (work@transmission_gates.U1), line:34:8, endln:34:40
+    |vpiParent:
+    \_module_inst: work@transmission_gates (work@transmission_gates), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:29:1, endln:50:10
+    |vpiDefName:work@bufif0
+    |vpiName:U1
+    |vpiFullName:work@transmission_gates.U1
+    |vpiPrimType:9
+    |vpiPrimTerm:
+    \_prim_term: , line:34:11, endln:34:19
+      |vpiParent:
+      \_gate: work@bufif0 (work@transmission_gates.U1), line:34:8, endln:34:40
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@transmission_gates.U1.data_bus), line:34:11, endln:34:19
+        |vpiParent:
+        \_gate: work@bufif0 (work@transmission_gates.U1), line:34:8, endln:34:40
+        |vpiName:data_bus
+        |vpiFullName:work@transmission_gates.U1.data_bus
+        |vpiActual:
+        \_logic_net: (work@transmission_gates.data_bus), line:32:6, endln:32:14
+    |vpiPrimTerm:
+    \_prim_term: , line:34:20, endln:34:22
+      |vpiParent:
+      \_gate: work@bufif0 (work@transmission_gates.U1), line:34:8, endln:34:40
+      |vpiDirection:1
+      |vpiTermIndex:1
+      |vpiExpr:
+      \_ref_obj: (work@transmission_gates.U1.in), line:34:20, endln:34:22
+        |vpiParent:
+        \_gate: work@bufif0 (work@transmission_gates.U1), line:34:8, endln:34:40
+        |vpiName:in
+        |vpiFullName:work@transmission_gates.U1.in
+        |vpiActual:
+        \_logic_net: (work@transmission_gates.in), line:31:22, endln:31:24
+    |vpiPrimTerm:
+    \_prim_term: , line:34:24, endln:34:39
+      |vpiParent:
+      \_gate: work@bufif0 (work@transmission_gates.U1), line:34:8, endln:34:40
+      |vpiDirection:1
+      |vpiTermIndex:2
+      |vpiExpr:
+      \_ref_obj: (work@transmission_gates.U1.data_enable_low), line:34:24, endln:34:39
+        |vpiParent:
+        \_gate: work@bufif0 (work@transmission_gates.U1), line:34:8, endln:34:40
+        |vpiName:data_enable_low
+        |vpiFullName:work@transmission_gates.U1.data_enable_low
+        |vpiActual:
+        \_logic_net: (work@transmission_gates.data_enable_low), line:31:5, endln:31:20
   |vpiPrimitive:
   \_gate: work@buf (work@transmission_gates.U2), line:35:6, endln:35:17
     |vpiParent:
@@ -10064,16 +10407,16 @@ design: (work@gates)
           \_logic_net: (work@mux_from_gates.c3), line:86:14, endln:86:16
     |vpiAlwaysType:1
   |vpiPrimitive:
-  \_gate: work@not (work@mux_from_gates.), line:89:5, endln:89:15
+  \_gate: work@not (work@mux_from_gates.$not$89_5), line:89:5, endln:89:15
     |vpiParent:
     \_module_inst: work@mux_from_gates (work@mux_from_gates), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:85:1, endln:121:10
     |vpiDefName:work@not
-    |vpiFullName:work@mux_from_gates.
+    |vpiFullName:work@mux_from_gates.$not$89_5
     |vpiPrimType:8
     |vpiPrimTerm:
     \_prim_term: , line:89:6, endln:89:11
       |vpiParent:
-      \_gate: work@not (work@mux_from_gates.), line:89:5, endln:89:15
+      \_gate: work@not (work@mux_from_gates.$not$89_5), line:89:5, endln:89:15
       |vpiDirection:2
       |vpiExpr:
       \_ref_obj: (work@mux_from_gates.a_inv), line:89:6, endln:89:11
@@ -10086,7 +10429,7 @@ design: (work@gates)
     |vpiPrimTerm:
     \_prim_term: , line:89:13, endln:89:14
       |vpiParent:
-      \_gate: work@not (work@mux_from_gates.), line:89:5, endln:89:15
+      \_gate: work@not (work@mux_from_gates.$not$89_5), line:89:5, endln:89:15
       |vpiDirection:1
       |vpiTermIndex:1
       |vpiExpr:
@@ -10098,16 +10441,16 @@ design: (work@gates)
         |vpiActual:
         \_logic_net: (work@mux_from_gates.A), line:86:17, endln:86:18
   |vpiPrimitive:
-  \_gate: work@not (work@mux_from_gates.), line:90:5, endln:90:15
+  \_gate: work@not (work@mux_from_gates.$not$90_5), line:90:5, endln:90:15
     |vpiParent:
     \_module_inst: work@mux_from_gates (work@mux_from_gates), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:85:1, endln:121:10
     |vpiDefName:work@not
-    |vpiFullName:work@mux_from_gates.
+    |vpiFullName:work@mux_from_gates.$not$90_5
     |vpiPrimType:8
     |vpiPrimTerm:
     \_prim_term: , line:90:6, endln:90:11
       |vpiParent:
-      \_gate: work@not (work@mux_from_gates.), line:90:5, endln:90:15
+      \_gate: work@not (work@mux_from_gates.$not$90_5), line:90:5, endln:90:15
       |vpiDirection:2
       |vpiExpr:
       \_ref_obj: (work@mux_from_gates.b_inv), line:90:6, endln:90:11
@@ -10120,7 +10463,7 @@ design: (work@gates)
     |vpiPrimTerm:
     \_prim_term: , line:90:13, endln:90:14
       |vpiParent:
-      \_gate: work@not (work@mux_from_gates.), line:90:5, endln:90:15
+      \_gate: work@not (work@mux_from_gates.$not$90_5), line:90:5, endln:90:15
       |vpiDirection:1
       |vpiTermIndex:1
       |vpiExpr:
@@ -10132,16 +10475,16 @@ design: (work@gates)
         |vpiActual:
         \_logic_net: (work@mux_from_gates.B), line:86:19, endln:86:20
   |vpiPrimitive:
-  \_gate: work@and (work@mux_from_gates.), line:92:5, endln:92:24
+  \_gate: work@and (work@mux_from_gates.$and$92_5), line:92:5, endln:92:24
     |vpiParent:
     \_module_inst: work@mux_from_gates (work@mux_from_gates), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:85:1, endln:121:10
     |vpiDefName:work@and
-    |vpiFullName:work@mux_from_gates.
+    |vpiFullName:work@mux_from_gates.$and$92_5
     |vpiPrimType:1
     |vpiPrimTerm:
     \_prim_term: , line:92:6, endln:92:8
       |vpiParent:
-      \_gate: work@and (work@mux_from_gates.), line:92:5, endln:92:24
+      \_gate: work@and (work@mux_from_gates.$and$92_5), line:92:5, endln:92:24
       |vpiDirection:2
       |vpiExpr:
       \_ref_obj: (work@mux_from_gates.y0), line:92:6, endln:92:8
@@ -10154,7 +10497,7 @@ design: (work@gates)
     |vpiPrimTerm:
     \_prim_term: , line:92:9, endln:92:11
       |vpiParent:
-      \_gate: work@and (work@mux_from_gates.), line:92:5, endln:92:24
+      \_gate: work@and (work@mux_from_gates.$and$92_5), line:92:5, endln:92:24
       |vpiDirection:1
       |vpiTermIndex:1
       |vpiExpr:
@@ -10168,7 +10511,7 @@ design: (work@gates)
     |vpiPrimTerm:
     \_prim_term: , line:92:12, endln:92:17
       |vpiParent:
-      \_gate: work@and (work@mux_from_gates.), line:92:5, endln:92:24
+      \_gate: work@and (work@mux_from_gates.$and$92_5), line:92:5, endln:92:24
       |vpiDirection:1
       |vpiTermIndex:2
       |vpiExpr:
@@ -10182,7 +10525,7 @@ design: (work@gates)
     |vpiPrimTerm:
     \_prim_term: , line:92:18, endln:92:23
       |vpiParent:
-      \_gate: work@and (work@mux_from_gates.), line:92:5, endln:92:24
+      \_gate: work@and (work@mux_from_gates.$and$92_5), line:92:5, endln:92:24
       |vpiDirection:1
       |vpiTermIndex:3
       |vpiExpr:
@@ -10194,16 +10537,16 @@ design: (work@gates)
         |vpiActual:
         \_logic_net: (work@mux_from_gates.b_inv), line:90:6, endln:90:11
   |vpiPrimitive:
-  \_gate: work@and (work@mux_from_gates.), line:93:5, endln:93:20
+  \_gate: work@and (work@mux_from_gates.$and$93_5), line:93:5, endln:93:20
     |vpiParent:
     \_module_inst: work@mux_from_gates (work@mux_from_gates), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:85:1, endln:121:10
     |vpiDefName:work@and
-    |vpiFullName:work@mux_from_gates.
+    |vpiFullName:work@mux_from_gates.$and$93_5
     |vpiPrimType:1
     |vpiPrimTerm:
     \_prim_term: , line:93:6, endln:93:8
       |vpiParent:
-      \_gate: work@and (work@mux_from_gates.), line:93:5, endln:93:20
+      \_gate: work@and (work@mux_from_gates.$and$93_5), line:93:5, endln:93:20
       |vpiDirection:2
       |vpiExpr:
       \_ref_obj: (work@mux_from_gates.y1), line:93:6, endln:93:8
@@ -10216,7 +10559,7 @@ design: (work@gates)
     |vpiPrimTerm:
     \_prim_term: , line:93:9, endln:93:11
       |vpiParent:
-      \_gate: work@and (work@mux_from_gates.), line:93:5, endln:93:20
+      \_gate: work@and (work@mux_from_gates.$and$93_5), line:93:5, endln:93:20
       |vpiDirection:1
       |vpiTermIndex:1
       |vpiExpr:
@@ -10230,7 +10573,7 @@ design: (work@gates)
     |vpiPrimTerm:
     \_prim_term: , line:93:12, endln:93:17
       |vpiParent:
-      \_gate: work@and (work@mux_from_gates.), line:93:5, endln:93:20
+      \_gate: work@and (work@mux_from_gates.$and$93_5), line:93:5, endln:93:20
       |vpiDirection:1
       |vpiTermIndex:2
       |vpiExpr:
@@ -10244,7 +10587,7 @@ design: (work@gates)
     |vpiPrimTerm:
     \_prim_term: , line:93:18, endln:93:19
       |vpiParent:
-      \_gate: work@and (work@mux_from_gates.), line:93:5, endln:93:20
+      \_gate: work@and (work@mux_from_gates.$and$93_5), line:93:5, endln:93:20
       |vpiDirection:1
       |vpiTermIndex:3
       |vpiExpr:
@@ -10256,16 +10599,16 @@ design: (work@gates)
         |vpiActual:
         \_logic_net: (work@mux_from_gates.B), line:86:19, endln:86:20
   |vpiPrimitive:
-  \_gate: work@and (work@mux_from_gates.), line:94:5, endln:94:20
+  \_gate: work@and (work@mux_from_gates.$and$94_5), line:94:5, endln:94:20
     |vpiParent:
     \_module_inst: work@mux_from_gates (work@mux_from_gates), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:85:1, endln:121:10
     |vpiDefName:work@and
-    |vpiFullName:work@mux_from_gates.
+    |vpiFullName:work@mux_from_gates.$and$94_5
     |vpiPrimType:1
     |vpiPrimTerm:
     \_prim_term: , line:94:6, endln:94:8
       |vpiParent:
-      \_gate: work@and (work@mux_from_gates.), line:94:5, endln:94:20
+      \_gate: work@and (work@mux_from_gates.$and$94_5), line:94:5, endln:94:20
       |vpiDirection:2
       |vpiExpr:
       \_ref_obj: (work@mux_from_gates.y2), line:94:6, endln:94:8
@@ -10278,7 +10621,7 @@ design: (work@gates)
     |vpiPrimTerm:
     \_prim_term: , line:94:9, endln:94:11
       |vpiParent:
-      \_gate: work@and (work@mux_from_gates.), line:94:5, endln:94:20
+      \_gate: work@and (work@mux_from_gates.$and$94_5), line:94:5, endln:94:20
       |vpiDirection:1
       |vpiTermIndex:1
       |vpiExpr:
@@ -10292,7 +10635,7 @@ design: (work@gates)
     |vpiPrimTerm:
     \_prim_term: , line:94:12, endln:94:13
       |vpiParent:
-      \_gate: work@and (work@mux_from_gates.), line:94:5, endln:94:20
+      \_gate: work@and (work@mux_from_gates.$and$94_5), line:94:5, endln:94:20
       |vpiDirection:1
       |vpiTermIndex:2
       |vpiExpr:
@@ -10306,7 +10649,7 @@ design: (work@gates)
     |vpiPrimTerm:
     \_prim_term: , line:94:14, endln:94:19
       |vpiParent:
-      \_gate: work@and (work@mux_from_gates.), line:94:5, endln:94:20
+      \_gate: work@and (work@mux_from_gates.$and$94_5), line:94:5, endln:94:20
       |vpiDirection:1
       |vpiTermIndex:3
       |vpiExpr:
@@ -10318,16 +10661,16 @@ design: (work@gates)
         |vpiActual:
         \_logic_net: (work@mux_from_gates.b_inv), line:90:6, endln:90:11
   |vpiPrimitive:
-  \_gate: work@and (work@mux_from_gates.), line:95:5, endln:95:16
+  \_gate: work@and (work@mux_from_gates.$and$95_5), line:95:5, endln:95:16
     |vpiParent:
     \_module_inst: work@mux_from_gates (work@mux_from_gates), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:85:1, endln:121:10
     |vpiDefName:work@and
-    |vpiFullName:work@mux_from_gates.
+    |vpiFullName:work@mux_from_gates.$and$95_5
     |vpiPrimType:1
     |vpiPrimTerm:
     \_prim_term: , line:95:6, endln:95:8
       |vpiParent:
-      \_gate: work@and (work@mux_from_gates.), line:95:5, endln:95:16
+      \_gate: work@and (work@mux_from_gates.$and$95_5), line:95:5, endln:95:16
       |vpiDirection:2
       |vpiExpr:
       \_ref_obj: (work@mux_from_gates.y3), line:95:6, endln:95:8
@@ -10340,7 +10683,7 @@ design: (work@gates)
     |vpiPrimTerm:
     \_prim_term: , line:95:9, endln:95:11
       |vpiParent:
-      \_gate: work@and (work@mux_from_gates.), line:95:5, endln:95:16
+      \_gate: work@and (work@mux_from_gates.$and$95_5), line:95:5, endln:95:16
       |vpiDirection:1
       |vpiTermIndex:1
       |vpiExpr:
@@ -10354,7 +10697,7 @@ design: (work@gates)
     |vpiPrimTerm:
     \_prim_term: , line:95:12, endln:95:13
       |vpiParent:
-      \_gate: work@and (work@mux_from_gates.), line:95:5, endln:95:16
+      \_gate: work@and (work@mux_from_gates.$and$95_5), line:95:5, endln:95:16
       |vpiDirection:1
       |vpiTermIndex:2
       |vpiExpr:
@@ -10368,7 +10711,7 @@ design: (work@gates)
     |vpiPrimTerm:
     \_prim_term: , line:95:14, endln:95:15
       |vpiParent:
-      \_gate: work@and (work@mux_from_gates.), line:95:5, endln:95:16
+      \_gate: work@and (work@mux_from_gates.$and$95_5), line:95:5, endln:95:16
       |vpiDirection:1
       |vpiTermIndex:3
       |vpiExpr:
@@ -10380,16 +10723,16 @@ design: (work@gates)
         |vpiActual:
         \_logic_net: (work@mux_from_gates.B), line:86:19, endln:86:20
   |vpiPrimitive:
-  \_gate: work@or (work@mux_from_gates.), line:97:4, endln:97:20
+  \_gate: work@or (work@mux_from_gates.$or$97_4), line:97:4, endln:97:20
     |vpiParent:
     \_module_inst: work@mux_from_gates (work@mux_from_gates), file:${SURELOG_DIR}/tests/Gates/dut.sv, line:85:1, endln:121:10
     |vpiDefName:work@or
-    |vpiFullName:work@mux_from_gates.
+    |vpiFullName:work@mux_from_gates.$or$97_4
     |vpiPrimType:4
     |vpiPrimTerm:
     \_prim_term: , line:97:5, endln:97:6
       |vpiParent:
-      \_gate: work@or (work@mux_from_gates.), line:97:4, endln:97:20
+      \_gate: work@or (work@mux_from_gates.$or$97_4), line:97:4, endln:97:20
       |vpiDirection:2
       |vpiExpr:
       \_ref_obj: (work@mux_from_gates.Y), line:97:5, endln:97:6
@@ -10402,7 +10745,7 @@ design: (work@gates)
     |vpiPrimTerm:
     \_prim_term: , line:97:8, endln:97:10
       |vpiParent:
-      \_gate: work@or (work@mux_from_gates.), line:97:4, endln:97:20
+      \_gate: work@or (work@mux_from_gates.$or$97_4), line:97:4, endln:97:20
       |vpiDirection:1
       |vpiTermIndex:1
       |vpiExpr:
@@ -10416,7 +10759,7 @@ design: (work@gates)
     |vpiPrimTerm:
     \_prim_term: , line:97:11, endln:97:13
       |vpiParent:
-      \_gate: work@or (work@mux_from_gates.), line:97:4, endln:97:20
+      \_gate: work@or (work@mux_from_gates.$or$97_4), line:97:4, endln:97:20
       |vpiDirection:1
       |vpiTermIndex:2
       |vpiExpr:
@@ -10430,7 +10773,7 @@ design: (work@gates)
     |vpiPrimTerm:
     \_prim_term: , line:97:14, endln:97:16
       |vpiParent:
-      \_gate: work@or (work@mux_from_gates.), line:97:4, endln:97:20
+      \_gate: work@or (work@mux_from_gates.$or$97_4), line:97:4, endln:97:20
       |vpiDirection:1
       |vpiTermIndex:3
       |vpiExpr:
@@ -10444,7 +10787,7 @@ design: (work@gates)
     |vpiPrimTerm:
     \_prim_term: , line:97:17, endln:97:19
       |vpiParent:
-      \_gate: work@or (work@mux_from_gates.), line:97:4, endln:97:20
+      \_gate: work@or (work@mux_from_gates.$or$97_4), line:97:4, endln:97:20
       |vpiDirection:1
       |vpiTermIndex:4
       |vpiExpr:
@@ -13300,6 +13643,8 @@ design: (work@gates)
 [LINT]: ${SURELOG_DIR}/tests/Gates/dut.sv:13:3: Non synthesizable construct, $monitor
 [LINT]: ${SURELOG_DIR}/tests/Gates/dut.sv:101:3: Non synthesizable construct, $monitor
 [LINT]: ${SURELOG_DIR}/tests/Gates/dut.sv:192:3: Non synthesizable construct, $monitor
+[LINT]: ${SURELOG_DIR}/tests/Gates/dut.sv:57:9: Non synthesizable construct, my_gate1
+[LINT]: ${SURELOG_DIR}/tests/Gates/dut.sv:58:10: Non synthesizable construct, my_gate2
 [LINT]: ${SURELOG_DIR}/tests/Gates/dut.sv:39:3: Non synthesizable construct, $monitor
 [LINT]: ${SURELOG_DIR}/tests/Gates/dut.sv:13:3: Non synthesizable construct, $monitor
 [LINT]: ${SURELOG_DIR}/tests/Gates/dut.sv:39:3: Non synthesizable construct, $monitor

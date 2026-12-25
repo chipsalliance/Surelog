@@ -4519,29 +4519,8 @@ void writePrimTerms(ModuleInstance* instance, primitive* prim,
       term->VpiDirection(port->VpiDirection());
       term->VpiParent(prim);
       term->VpiTermIndex(index);
-      if (vpiGateType == vpiBufPrim || vpiGateType == vpiNotPrim) {
-        if (index < ports->size() - 1) {
-          term->VpiDirection(vpiOutput);
-        } else {
-          term->VpiDirection(vpiInput);
-        }
-      } else if (vpiGateType == vpiTranif1Prim ||
-                 vpiGateType == vpiTranif0Prim ||
-                 vpiGateType == vpiRtranif1Prim ||
-                 vpiGateType == vpiRtranif0Prim || vpiGateType == vpiTranPrim ||
-                 vpiGateType == vpiRtranPrim) {
-        if (index < ports->size() - 1) {
-          term->VpiDirection(vpiInout);
-        } else {
-          term->VpiDirection(vpiInput);
-        }
-      } else {
-        if (index == 0) {
-          term->VpiDirection(vpiOutput);
-        } else {
-          term->VpiDirection(vpiInput);
-        }
-      }
+      term->VpiDirection(CompileHelper::primTermDirection(
+          vpiGateType, index, static_cast<uint32_t>(ports->size())));
       index++;
     }
   }
@@ -4829,7 +4808,9 @@ void UhdmWriter::writeInstance(ModuleDefinition* mod, ModuleInstance* instance,
           }
         }
 
-        gate->VpiName(child->getInstanceName());
+        // An unnamed primitive has no vpiName; its hierarchical name stays.
+        if (!CompileHelper::isUnnamedPrimitiveName(child->getInstanceName()))
+          gate->VpiName(child->getInstanceName());
         gate->VpiDefName(child->getModuleName());
         gate->VpiFullName(child->getFullPathName());
         child->getFileContent()->populateCoreMembers(child->getNodeId(),

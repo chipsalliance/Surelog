@@ -1508,8 +1508,16 @@ bool CompileModule::collectModuleObjects_(CollectType collectType) {
                                            m_instance);
           break;
         }
+        // Every gate and switch instance, as the elaborated tree has them:
+        // only the n-input and n-output gates were in the module.
+        case VObjectType::paCmos_switch_instance:
+        case VObjectType::paEnable_gate_instance:
+        case VObjectType::paMos_switch_instance:
         case VObjectType::paN_input_gate_instance:
-        case VObjectType::paN_output_gate_instance: {
+        case VObjectType::paN_output_gate_instance:
+        case VObjectType::paPass_enable_switch_instance:
+        case VObjectType::paPass_switch_instance:
+        case VObjectType::paPull_gate_instance: {
           if (collectType != CollectType::OTHER) break;
           FileCNodeId fnid(fC, id);
           m_module->addObject(type, fnid);

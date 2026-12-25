@@ -843,10 +843,10 @@ module_inst                                            6
 operation                                             10
 package                                                2
 port                                                  24
-prim_term                                             62
-ref_obj                                              100
+prim_term                                             98
+ref_obj                                              136
 ref_typespec                                          71
-switch_tran                                           12
+switch_tran                                           24
 task                                                   8
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
@@ -872,10 +872,10 @@ module_inst                                            6
 operation                                             10
 package                                                2
 port                                                  24
-prim_term                                             62
-ref_obj                                              100
+prim_term                                             98
+ref_obj                                              136
 ref_typespec                                          74
-switch_tran                                           12
+switch_tran                                           24
 task                                                   8
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/CarryTrans/slpp_all/surelog.uhdm ...
@@ -2146,6 +2146,594 @@ design: (work@carry_rtl)
       |vpiFullName:work@carry_trans.cout
       |vpiActual:
       \_logic_typespec: , line:18:42, endln:18:42
+  |vpiPrimitive:
+  \_switch_tran: work@tranif1 (work@carry_trans.n1), line:25:9, endln:25:23
+    |vpiParent:
+    \_module_inst: work@carry_trans (work@carry_trans), file:${SURELOG_DIR}/tests/CarryTrans/dut.sv, line:18:1, endln:37:10
+    |vpiDefName:work@tranif1
+    |vpiName:n1
+    |vpiFullName:work@carry_trans.n1
+    |vpiPrimType:24
+    |vpiPrimTerm:
+    \_prim_term: , line:25:12, endln:25:14
+      |vpiParent:
+      \_switch_tran: work@tranif1 (work@carry_trans.n1), line:25:9, endln:25:23
+      |vpiDirection:3
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.n1.i1), line:25:12, endln:25:14
+        |vpiParent:
+        \_switch_tran: work@tranif1 (work@carry_trans.n1), line:25:9, endln:25:23
+        |vpiName:i1
+        |vpiFullName:work@carry_trans.n1.i1
+        |vpiActual:
+        \_logic_net: (work@carry_trans.i1), line:20:6, endln:20:8
+    |vpiPrimTerm:
+    \_prim_term: , line:25:15, endln:25:19
+      |vpiParent:
+      \_switch_tran: work@tranif1 (work@carry_trans.n1), line:25:9, endln:25:23
+      |vpiDirection:3
+      |vpiTermIndex:1
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.n1.zero), line:25:15, endln:25:19
+        |vpiParent:
+        \_switch_tran: work@tranif1 (work@carry_trans.n1), line:25:9, endln:25:23
+        |vpiName:zero
+        |vpiFullName:work@carry_trans.n1.zero
+        |vpiActual:
+        \_logic_net: (work@carry_trans.zero), line:22:6, endln:22:10
+    |vpiPrimTerm:
+    \_prim_term: , line:25:21, endln:25:22
+      |vpiParent:
+      \_switch_tran: work@tranif1 (work@carry_trans.n1), line:25:9, endln:25:23
+      |vpiDirection:1
+      |vpiTermIndex:2
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.n1.a), line:25:21, endln:25:22
+        |vpiParent:
+        \_switch_tran: work@tranif1 (work@carry_trans.n1), line:25:9, endln:25:23
+        |vpiName:a
+        |vpiFullName:work@carry_trans.n1.a
+        |vpiActual:
+        \_logic_net: (work@carry_trans.a), line:18:26, endln:18:27
+  |vpiPrimitive:
+  \_switch_tran: work@tranif1 (work@carry_trans.n2), line:26:9, endln:26:24
+    |vpiParent:
+    \_module_inst: work@carry_trans (work@carry_trans), file:${SURELOG_DIR}/tests/CarryTrans/dut.sv, line:18:1, endln:37:10
+    |vpiDefName:work@tranif1
+    |vpiName:n2
+    |vpiFullName:work@carry_trans.n2
+    |vpiPrimType:24
+    |vpiPrimTerm:
+    \_prim_term: , line:26:12, endln:26:14
+      |vpiParent:
+      \_switch_tran: work@tranif1 (work@carry_trans.n2), line:26:9, endln:26:24
+      |vpiDirection:3
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.n2.i1), line:26:12, endln:26:14
+        |vpiParent:
+        \_switch_tran: work@tranif1 (work@carry_trans.n2), line:26:9, endln:26:24
+        |vpiName:i1
+        |vpiFullName:work@carry_trans.n2.i1
+        |vpiActual:
+        \_logic_net: (work@carry_trans.i1), line:20:6, endln:20:8
+    |vpiPrimTerm:
+    \_prim_term: , line:26:16, endln:26:20
+      |vpiParent:
+      \_switch_tran: work@tranif1 (work@carry_trans.n2), line:26:9, endln:26:24
+      |vpiDirection:3
+      |vpiTermIndex:1
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.n2.zero), line:26:16, endln:26:20
+        |vpiParent:
+        \_switch_tran: work@tranif1 (work@carry_trans.n2), line:26:9, endln:26:24
+        |vpiName:zero
+        |vpiFullName:work@carry_trans.n2.zero
+        |vpiActual:
+        \_logic_net: (work@carry_trans.zero), line:22:6, endln:22:10
+    |vpiPrimTerm:
+    \_prim_term: , line:26:22, endln:26:23
+      |vpiParent:
+      \_switch_tran: work@tranif1 (work@carry_trans.n2), line:26:9, endln:26:24
+      |vpiDirection:1
+      |vpiTermIndex:2
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.n2.b), line:26:22, endln:26:23
+        |vpiParent:
+        \_switch_tran: work@tranif1 (work@carry_trans.n2), line:26:9, endln:26:24
+        |vpiName:b
+        |vpiFullName:work@carry_trans.n2.b
+        |vpiActual:
+        \_logic_net: (work@carry_trans.b), line:18:29, endln:18:30
+  |vpiPrimitive:
+  \_switch_tran: work@tranif1 (work@carry_trans.n3), line:27:9, endln:27:22
+    |vpiParent:
+    \_module_inst: work@carry_trans (work@carry_trans), file:${SURELOG_DIR}/tests/CarryTrans/dut.sv, line:18:1, endln:37:10
+    |vpiDefName:work@tranif1
+    |vpiName:n3
+    |vpiFullName:work@carry_trans.n3
+    |vpiPrimType:24
+    |vpiPrimTerm:
+    \_prim_term: , line:27:12, endln:27:14
+      |vpiParent:
+      \_switch_tran: work@tranif1 (work@carry_trans.n3), line:27:9, endln:27:22
+      |vpiDirection:3
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.n3.cn), line:27:12, endln:27:14
+        |vpiParent:
+        \_switch_tran: work@tranif1 (work@carry_trans.n3), line:27:9, endln:27:22
+        |vpiName:cn
+        |vpiFullName:work@carry_trans.n3.cn
+        |vpiActual:
+        \_logic_net: (work@carry_trans.cn), line:20:22, endln:20:24
+    |vpiPrimTerm:
+    \_prim_term: , line:27:16, endln:27:18
+      |vpiParent:
+      \_switch_tran: work@tranif1 (work@carry_trans.n3), line:27:9, endln:27:22
+      |vpiDirection:3
+      |vpiTermIndex:1
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.n3.i1), line:27:16, endln:27:18
+        |vpiParent:
+        \_switch_tran: work@tranif1 (work@carry_trans.n3), line:27:9, endln:27:22
+        |vpiName:i1
+        |vpiFullName:work@carry_trans.n3.i1
+        |vpiActual:
+        \_logic_net: (work@carry_trans.i1), line:20:6, endln:20:8
+    |vpiPrimTerm:
+    \_prim_term: , line:27:20, endln:27:21
+      |vpiParent:
+      \_switch_tran: work@tranif1 (work@carry_trans.n3), line:27:9, endln:27:22
+      |vpiDirection:1
+      |vpiTermIndex:2
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.n3.c), line:27:20, endln:27:21
+        |vpiParent:
+        \_switch_tran: work@tranif1 (work@carry_trans.n3), line:27:9, endln:27:22
+        |vpiName:c
+        |vpiFullName:work@carry_trans.n3.c
+        |vpiActual:
+        \_logic_net: (work@carry_trans.c), line:18:32, endln:18:33
+  |vpiPrimitive:
+  \_switch_tran: work@tranif1 (work@carry_trans.n4), line:28:9, endln:28:24
+    |vpiParent:
+    \_module_inst: work@carry_trans (work@carry_trans), file:${SURELOG_DIR}/tests/CarryTrans/dut.sv, line:18:1, endln:37:10
+    |vpiDefName:work@tranif1
+    |vpiName:n4
+    |vpiFullName:work@carry_trans.n4
+    |vpiPrimType:24
+    |vpiPrimTerm:
+    \_prim_term: , line:28:12, endln:28:14
+      |vpiParent:
+      \_switch_tran: work@tranif1 (work@carry_trans.n4), line:28:9, endln:28:24
+      |vpiDirection:3
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.n4.i2), line:28:12, endln:28:14
+        |vpiParent:
+        \_switch_tran: work@tranif1 (work@carry_trans.n4), line:28:9, endln:28:24
+        |vpiName:i2
+        |vpiFullName:work@carry_trans.n4.i2
+        |vpiActual:
+        \_logic_net: (work@carry_trans.i2), line:20:10, endln:20:12
+    |vpiPrimTerm:
+    \_prim_term: , line:28:16, endln:28:20
+      |vpiParent:
+      \_switch_tran: work@tranif1 (work@carry_trans.n4), line:28:9, endln:28:24
+      |vpiDirection:3
+      |vpiTermIndex:1
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.n4.zero), line:28:16, endln:28:20
+        |vpiParent:
+        \_switch_tran: work@tranif1 (work@carry_trans.n4), line:28:9, endln:28:24
+        |vpiName:zero
+        |vpiFullName:work@carry_trans.n4.zero
+        |vpiActual:
+        \_logic_net: (work@carry_trans.zero), line:22:6, endln:22:10
+    |vpiPrimTerm:
+    \_prim_term: , line:28:22, endln:28:23
+      |vpiParent:
+      \_switch_tran: work@tranif1 (work@carry_trans.n4), line:28:9, endln:28:24
+      |vpiDirection:1
+      |vpiTermIndex:2
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.n4.b), line:28:22, endln:28:23
+        |vpiParent:
+        \_switch_tran: work@tranif1 (work@carry_trans.n4), line:28:9, endln:28:24
+        |vpiName:b
+        |vpiFullName:work@carry_trans.n4.b
+        |vpiActual:
+        \_logic_net: (work@carry_trans.b), line:18:29, endln:18:30
+  |vpiPrimitive:
+  \_switch_tran: work@tranif1 (work@carry_trans.n5), line:29:9, endln:29:22
+    |vpiParent:
+    \_module_inst: work@carry_trans (work@carry_trans), file:${SURELOG_DIR}/tests/CarryTrans/dut.sv, line:18:1, endln:37:10
+    |vpiDefName:work@tranif1
+    |vpiName:n5
+    |vpiFullName:work@carry_trans.n5
+    |vpiPrimType:24
+    |vpiPrimTerm:
+    \_prim_term: , line:29:12, endln:29:14
+      |vpiParent:
+      \_switch_tran: work@tranif1 (work@carry_trans.n5), line:29:9, endln:29:22
+      |vpiDirection:3
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.n5.cn), line:29:12, endln:29:14
+        |vpiParent:
+        \_switch_tran: work@tranif1 (work@carry_trans.n5), line:29:9, endln:29:22
+        |vpiName:cn
+        |vpiFullName:work@carry_trans.n5.cn
+        |vpiActual:
+        \_logic_net: (work@carry_trans.cn), line:20:22, endln:20:24
+    |vpiPrimTerm:
+    \_prim_term: , line:29:16, endln:29:18
+      |vpiParent:
+      \_switch_tran: work@tranif1 (work@carry_trans.n5), line:29:9, endln:29:22
+      |vpiDirection:3
+      |vpiTermIndex:1
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.n5.i2), line:29:16, endln:29:18
+        |vpiParent:
+        \_switch_tran: work@tranif1 (work@carry_trans.n5), line:29:9, endln:29:22
+        |vpiName:i2
+        |vpiFullName:work@carry_trans.n5.i2
+        |vpiActual:
+        \_logic_net: (work@carry_trans.i2), line:20:10, endln:20:12
+    |vpiPrimTerm:
+    \_prim_term: , line:29:20, endln:29:21
+      |vpiParent:
+      \_switch_tran: work@tranif1 (work@carry_trans.n5), line:29:9, endln:29:22
+      |vpiDirection:1
+      |vpiTermIndex:2
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.n5.a), line:29:20, endln:29:21
+        |vpiParent:
+        \_switch_tran: work@tranif1 (work@carry_trans.n5), line:29:9, endln:29:22
+        |vpiName:a
+        |vpiFullName:work@carry_trans.n5.a
+        |vpiActual:
+        \_logic_net: (work@carry_trans.a), line:18:26, endln:18:27
+  |vpiPrimitive:
+  \_switch_tran: work@tranif0 (work@carry_trans.p1), line:30:9, endln:30:23
+    |vpiParent:
+    \_module_inst: work@carry_trans (work@carry_trans), file:${SURELOG_DIR}/tests/CarryTrans/dut.sv, line:18:1, endln:37:10
+    |vpiDefName:work@tranif0
+    |vpiName:p1
+    |vpiFullName:work@carry_trans.p1
+    |vpiPrimType:23
+    |vpiPrimTerm:
+    \_prim_term: , line:30:12, endln:30:14
+      |vpiParent:
+      \_switch_tran: work@tranif0 (work@carry_trans.p1), line:30:9, endln:30:23
+      |vpiDirection:3
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.p1.i3), line:30:12, endln:30:14
+        |vpiParent:
+        \_switch_tran: work@tranif0 (work@carry_trans.p1), line:30:9, endln:30:23
+        |vpiName:i3
+        |vpiFullName:work@carry_trans.p1.i3
+        |vpiActual:
+        \_logic_net: (work@carry_trans.i3), line:20:14, endln:20:16
+    |vpiPrimTerm:
+    \_prim_term: , line:30:16, endln:30:19
+      |vpiParent:
+      \_switch_tran: work@tranif0 (work@carry_trans.p1), line:30:9, endln:30:23
+      |vpiDirection:3
+      |vpiTermIndex:1
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.p1.one), line:30:16, endln:30:19
+        |vpiParent:
+        \_switch_tran: work@tranif0 (work@carry_trans.p1), line:30:9, endln:30:23
+        |vpiName:one
+        |vpiFullName:work@carry_trans.p1.one
+        |vpiActual:
+        \_logic_net: (work@carry_trans.one), line:23:6, endln:23:9
+    |vpiPrimTerm:
+    \_prim_term: , line:30:21, endln:30:22
+      |vpiParent:
+      \_switch_tran: work@tranif0 (work@carry_trans.p1), line:30:9, endln:30:23
+      |vpiDirection:1
+      |vpiTermIndex:2
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.p1.a), line:30:21, endln:30:22
+        |vpiParent:
+        \_switch_tran: work@tranif0 (work@carry_trans.p1), line:30:9, endln:30:23
+        |vpiName:a
+        |vpiFullName:work@carry_trans.p1.a
+        |vpiActual:
+        \_logic_net: (work@carry_trans.a), line:18:26, endln:18:27
+  |vpiPrimitive:
+  \_switch_tran: work@tranif0 (work@carry_trans.p2), line:31:9, endln:31:23
+    |vpiParent:
+    \_module_inst: work@carry_trans (work@carry_trans), file:${SURELOG_DIR}/tests/CarryTrans/dut.sv, line:18:1, endln:37:10
+    |vpiDefName:work@tranif0
+    |vpiName:p2
+    |vpiFullName:work@carry_trans.p2
+    |vpiPrimType:23
+    |vpiPrimTerm:
+    \_prim_term: , line:31:12, endln:31:14
+      |vpiParent:
+      \_switch_tran: work@tranif0 (work@carry_trans.p2), line:31:9, endln:31:23
+      |vpiDirection:3
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.p2.i3), line:31:12, endln:31:14
+        |vpiParent:
+        \_switch_tran: work@tranif0 (work@carry_trans.p2), line:31:9, endln:31:23
+        |vpiName:i3
+        |vpiFullName:work@carry_trans.p2.i3
+        |vpiActual:
+        \_logic_net: (work@carry_trans.i3), line:20:14, endln:20:16
+    |vpiPrimTerm:
+    \_prim_term: , line:31:16, endln:31:19
+      |vpiParent:
+      \_switch_tran: work@tranif0 (work@carry_trans.p2), line:31:9, endln:31:23
+      |vpiDirection:3
+      |vpiTermIndex:1
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.p2.one), line:31:16, endln:31:19
+        |vpiParent:
+        \_switch_tran: work@tranif0 (work@carry_trans.p2), line:31:9, endln:31:23
+        |vpiName:one
+        |vpiFullName:work@carry_trans.p2.one
+        |vpiActual:
+        \_logic_net: (work@carry_trans.one), line:23:6, endln:23:9
+    |vpiPrimTerm:
+    \_prim_term: , line:31:21, endln:31:22
+      |vpiParent:
+      \_switch_tran: work@tranif0 (work@carry_trans.p2), line:31:9, endln:31:23
+      |vpiDirection:1
+      |vpiTermIndex:2
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.p2.b), line:31:21, endln:31:22
+        |vpiParent:
+        \_switch_tran: work@tranif0 (work@carry_trans.p2), line:31:9, endln:31:23
+        |vpiName:b
+        |vpiFullName:work@carry_trans.p2.b
+        |vpiActual:
+        \_logic_net: (work@carry_trans.b), line:18:29, endln:18:30
+  |vpiPrimitive:
+  \_switch_tran: work@tranif0 (work@carry_trans.p3), line:32:9, endln:32:22
+    |vpiParent:
+    \_module_inst: work@carry_trans (work@carry_trans), file:${SURELOG_DIR}/tests/CarryTrans/dut.sv, line:18:1, endln:37:10
+    |vpiDefName:work@tranif0
+    |vpiName:p3
+    |vpiFullName:work@carry_trans.p3
+    |vpiPrimType:23
+    |vpiPrimTerm:
+    \_prim_term: , line:32:12, endln:32:14
+      |vpiParent:
+      \_switch_tran: work@tranif0 (work@carry_trans.p3), line:32:9, endln:32:22
+      |vpiDirection:3
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.p3.cn), line:32:12, endln:32:14
+        |vpiParent:
+        \_switch_tran: work@tranif0 (work@carry_trans.p3), line:32:9, endln:32:22
+        |vpiName:cn
+        |vpiFullName:work@carry_trans.p3.cn
+        |vpiActual:
+        \_logic_net: (work@carry_trans.cn), line:20:22, endln:20:24
+    |vpiPrimTerm:
+    \_prim_term: , line:32:16, endln:32:18
+      |vpiParent:
+      \_switch_tran: work@tranif0 (work@carry_trans.p3), line:32:9, endln:32:22
+      |vpiDirection:3
+      |vpiTermIndex:1
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.p3.i3), line:32:16, endln:32:18
+        |vpiParent:
+        \_switch_tran: work@tranif0 (work@carry_trans.p3), line:32:9, endln:32:22
+        |vpiName:i3
+        |vpiFullName:work@carry_trans.p3.i3
+        |vpiActual:
+        \_logic_net: (work@carry_trans.i3), line:20:14, endln:20:16
+    |vpiPrimTerm:
+    \_prim_term: , line:32:20, endln:32:21
+      |vpiParent:
+      \_switch_tran: work@tranif0 (work@carry_trans.p3), line:32:9, endln:32:22
+      |vpiDirection:1
+      |vpiTermIndex:2
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.p3.c), line:32:20, endln:32:21
+        |vpiParent:
+        \_switch_tran: work@tranif0 (work@carry_trans.p3), line:32:9, endln:32:22
+        |vpiName:c
+        |vpiFullName:work@carry_trans.p3.c
+        |vpiActual:
+        \_logic_net: (work@carry_trans.c), line:18:32, endln:18:33
+  |vpiPrimitive:
+  \_switch_tran: work@tranif0 (work@carry_trans.p4), line:33:9, endln:33:23
+    |vpiParent:
+    \_module_inst: work@carry_trans (work@carry_trans), file:${SURELOG_DIR}/tests/CarryTrans/dut.sv, line:18:1, endln:37:10
+    |vpiDefName:work@tranif0
+    |vpiName:p4
+    |vpiFullName:work@carry_trans.p4
+    |vpiPrimType:23
+    |vpiPrimTerm:
+    \_prim_term: , line:33:12, endln:33:14
+      |vpiParent:
+      \_switch_tran: work@tranif0 (work@carry_trans.p4), line:33:9, endln:33:23
+      |vpiDirection:3
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.p4.i4), line:33:12, endln:33:14
+        |vpiParent:
+        \_switch_tran: work@tranif0 (work@carry_trans.p4), line:33:9, endln:33:23
+        |vpiName:i4
+        |vpiFullName:work@carry_trans.p4.i4
+        |vpiActual:
+        \_logic_net: (work@carry_trans.i4), line:20:18, endln:20:20
+    |vpiPrimTerm:
+    \_prim_term: , line:33:16, endln:33:19
+      |vpiParent:
+      \_switch_tran: work@tranif0 (work@carry_trans.p4), line:33:9, endln:33:23
+      |vpiDirection:3
+      |vpiTermIndex:1
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.p4.one), line:33:16, endln:33:19
+        |vpiParent:
+        \_switch_tran: work@tranif0 (work@carry_trans.p4), line:33:9, endln:33:23
+        |vpiName:one
+        |vpiFullName:work@carry_trans.p4.one
+        |vpiActual:
+        \_logic_net: (work@carry_trans.one), line:23:6, endln:23:9
+    |vpiPrimTerm:
+    \_prim_term: , line:33:21, endln:33:22
+      |vpiParent:
+      \_switch_tran: work@tranif0 (work@carry_trans.p4), line:33:9, endln:33:23
+      |vpiDirection:1
+      |vpiTermIndex:2
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.p4.b), line:33:21, endln:33:22
+        |vpiParent:
+        \_switch_tran: work@tranif0 (work@carry_trans.p4), line:33:9, endln:33:23
+        |vpiName:b
+        |vpiFullName:work@carry_trans.p4.b
+        |vpiActual:
+        \_logic_net: (work@carry_trans.b), line:18:29, endln:18:30
+  |vpiPrimitive:
+  \_switch_tran: work@tranif0 (work@carry_trans.p5), line:34:9, endln:34:22
+    |vpiParent:
+    \_module_inst: work@carry_trans (work@carry_trans), file:${SURELOG_DIR}/tests/CarryTrans/dut.sv, line:18:1, endln:37:10
+    |vpiDefName:work@tranif0
+    |vpiName:p5
+    |vpiFullName:work@carry_trans.p5
+    |vpiPrimType:23
+    |vpiPrimTerm:
+    \_prim_term: , line:34:12, endln:34:14
+      |vpiParent:
+      \_switch_tran: work@tranif0 (work@carry_trans.p5), line:34:9, endln:34:22
+      |vpiDirection:3
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.p5.cn), line:34:12, endln:34:14
+        |vpiParent:
+        \_switch_tran: work@tranif0 (work@carry_trans.p5), line:34:9, endln:34:22
+        |vpiName:cn
+        |vpiFullName:work@carry_trans.p5.cn
+        |vpiActual:
+        \_logic_net: (work@carry_trans.cn), line:20:22, endln:20:24
+    |vpiPrimTerm:
+    \_prim_term: , line:34:16, endln:34:18
+      |vpiParent:
+      \_switch_tran: work@tranif0 (work@carry_trans.p5), line:34:9, endln:34:22
+      |vpiDirection:3
+      |vpiTermIndex:1
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.p5.i4), line:34:16, endln:34:18
+        |vpiParent:
+        \_switch_tran: work@tranif0 (work@carry_trans.p5), line:34:9, endln:34:22
+        |vpiName:i4
+        |vpiFullName:work@carry_trans.p5.i4
+        |vpiActual:
+        \_logic_net: (work@carry_trans.i4), line:20:18, endln:20:20
+    |vpiPrimTerm:
+    \_prim_term: , line:34:20, endln:34:21
+      |vpiParent:
+      \_switch_tran: work@tranif0 (work@carry_trans.p5), line:34:9, endln:34:22
+      |vpiDirection:1
+      |vpiTermIndex:2
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.p5.a), line:34:20, endln:34:21
+        |vpiParent:
+        \_switch_tran: work@tranif0 (work@carry_trans.p5), line:34:9, endln:34:22
+        |vpiName:a
+        |vpiFullName:work@carry_trans.p5.a
+        |vpiActual:
+        \_logic_net: (work@carry_trans.a), line:18:26, endln:18:27
+  |vpiPrimitive:
+  \_switch_tran: work@tranif1 (work@carry_trans.n6), line:35:9, endln:35:27
+    |vpiParent:
+    \_module_inst: work@carry_trans (work@carry_trans), file:${SURELOG_DIR}/tests/CarryTrans/dut.sv, line:18:1, endln:37:10
+    |vpiDefName:work@tranif1
+    |vpiName:n6
+    |vpiFullName:work@carry_trans.n6
+    |vpiPrimType:24
+    |vpiPrimTerm:
+    \_prim_term: , line:35:12, endln:35:16
+      |vpiParent:
+      \_switch_tran: work@tranif1 (work@carry_trans.n6), line:35:9, endln:35:27
+      |vpiDirection:3
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.n6.cout), line:35:12, endln:35:16
+        |vpiParent:
+        \_switch_tran: work@tranif1 (work@carry_trans.n6), line:35:9, endln:35:27
+        |vpiName:cout
+        |vpiFullName:work@carry_trans.n6.cout
+        |vpiActual:
+        \_logic_net: (work@carry_trans.cout), line:18:42, endln:18:46
+    |vpiPrimTerm:
+    \_prim_term: , line:35:18, endln:35:22
+      |vpiParent:
+      \_switch_tran: work@tranif1 (work@carry_trans.n6), line:35:9, endln:35:27
+      |vpiDirection:3
+      |vpiTermIndex:1
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.n6.zero), line:35:18, endln:35:22
+        |vpiParent:
+        \_switch_tran: work@tranif1 (work@carry_trans.n6), line:35:9, endln:35:27
+        |vpiName:zero
+        |vpiFullName:work@carry_trans.n6.zero
+        |vpiActual:
+        \_logic_net: (work@carry_trans.zero), line:22:6, endln:22:10
+    |vpiPrimTerm:
+    \_prim_term: , line:35:24, endln:35:26
+      |vpiParent:
+      \_switch_tran: work@tranif1 (work@carry_trans.n6), line:35:9, endln:35:27
+      |vpiDirection:1
+      |vpiTermIndex:2
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.n6.cn), line:35:24, endln:35:26
+        |vpiParent:
+        \_switch_tran: work@tranif1 (work@carry_trans.n6), line:35:9, endln:35:27
+        |vpiName:cn
+        |vpiFullName:work@carry_trans.n6.cn
+        |vpiActual:
+        \_logic_net: (work@carry_trans.cn), line:20:22, endln:20:24
+  |vpiPrimitive:
+  \_switch_tran: work@tranif0 (work@carry_trans.p6), line:36:9, endln:36:26
+    |vpiParent:
+    \_module_inst: work@carry_trans (work@carry_trans), file:${SURELOG_DIR}/tests/CarryTrans/dut.sv, line:18:1, endln:37:10
+    |vpiDefName:work@tranif0
+    |vpiName:p6
+    |vpiFullName:work@carry_trans.p6
+    |vpiPrimType:23
+    |vpiPrimTerm:
+    \_prim_term: , line:36:12, endln:36:16
+      |vpiParent:
+      \_switch_tran: work@tranif0 (work@carry_trans.p6), line:36:9, endln:36:26
+      |vpiDirection:3
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.p6.cout), line:36:12, endln:36:16
+        |vpiParent:
+        \_switch_tran: work@tranif0 (work@carry_trans.p6), line:36:9, endln:36:26
+        |vpiName:cout
+        |vpiFullName:work@carry_trans.p6.cout
+        |vpiActual:
+        \_logic_net: (work@carry_trans.cout), line:18:42, endln:18:46
+    |vpiPrimTerm:
+    \_prim_term: , line:36:18, endln:36:21
+      |vpiParent:
+      \_switch_tran: work@tranif0 (work@carry_trans.p6), line:36:9, endln:36:26
+      |vpiDirection:3
+      |vpiTermIndex:1
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.p6.one), line:36:18, endln:36:21
+        |vpiParent:
+        \_switch_tran: work@tranif0 (work@carry_trans.p6), line:36:9, endln:36:26
+        |vpiName:one
+        |vpiFullName:work@carry_trans.p6.one
+        |vpiActual:
+        \_logic_net: (work@carry_trans.one), line:23:6, endln:23:9
+    |vpiPrimTerm:
+    \_prim_term: , line:36:23, endln:36:25
+      |vpiParent:
+      \_switch_tran: work@tranif0 (work@carry_trans.p6), line:36:9, endln:36:26
+      |vpiDirection:1
+      |vpiTermIndex:2
+      |vpiExpr:
+      \_ref_obj: (work@carry_trans.p6.cn), line:36:23, endln:36:25
+        |vpiParent:
+        \_switch_tran: work@tranif0 (work@carry_trans.p6), line:36:9, endln:36:26
+        |vpiName:cn
+        |vpiFullName:work@carry_trans.p6.cn
+        |vpiActual:
+        \_logic_net: (work@carry_trans.cn), line:20:22, endln:20:24
 |uhdmtopModules:
 \_module_inst: work@carry_rtl (work@carry_rtl), file:${SURELOG_DIR}/tests/CarryTrans/dut.sv, line:1:1, endln:5:10
   |vpiParent:
@@ -3975,6 +4563,18 @@ design: (work@carry_rtl)
 [   NOTE] : 11
 
 ============================== Begin Linting Results ==============================
+[LINT]: ${SURELOG_DIR}/tests/CarryTrans/dut.sv:25:9: Non synthesizable construct, n1
+[LINT]: ${SURELOG_DIR}/tests/CarryTrans/dut.sv:26:9: Non synthesizable construct, n2
+[LINT]: ${SURELOG_DIR}/tests/CarryTrans/dut.sv:27:9: Non synthesizable construct, n3
+[LINT]: ${SURELOG_DIR}/tests/CarryTrans/dut.sv:28:9: Non synthesizable construct, n4
+[LINT]: ${SURELOG_DIR}/tests/CarryTrans/dut.sv:29:9: Non synthesizable construct, n5
+[LINT]: ${SURELOG_DIR}/tests/CarryTrans/dut.sv:30:9: Non synthesizable construct, p1
+[LINT]: ${SURELOG_DIR}/tests/CarryTrans/dut.sv:31:9: Non synthesizable construct, p2
+[LINT]: ${SURELOG_DIR}/tests/CarryTrans/dut.sv:32:9: Non synthesizable construct, p3
+[LINT]: ${SURELOG_DIR}/tests/CarryTrans/dut.sv:33:9: Non synthesizable construct, p4
+[LINT]: ${SURELOG_DIR}/tests/CarryTrans/dut.sv:34:9: Non synthesizable construct, p5
+[LINT]: ${SURELOG_DIR}/tests/CarryTrans/dut.sv:35:9: Non synthesizable construct, n6
+[LINT]: ${SURELOG_DIR}/tests/CarryTrans/dut.sv:36:9: Non synthesizable construct, p6
 [LINT]: ${SURELOG_DIR}/tests/CarryTrans/dut.sv:25:9: Non synthesizable construct, n1
 [LINT]: ${SURELOG_DIR}/tests/CarryTrans/dut.sv:26:9: Non synthesizable construct, n2
 [LINT]: ${SURELOG_DIR}/tests/CarryTrans/dut.sv:27:9: Non synthesizable construct, n3

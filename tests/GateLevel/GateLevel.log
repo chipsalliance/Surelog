@@ -770,21 +770,21 @@ enum_const                                             5
 enum_typespec                                          1
 enum_var                                               1
 function                                              10
-gate                                                  23
+gate                                                  26
 int_typespec                                           9
 int_var                                                4
 io_decl                                               11
-logic_net                                             31
+logic_net                                             36
 logic_typespec                                        15
 logic_var                                              1
 module_inst                                            2
 operation                                             15
 package                                                2
 port                                                  24
-prim_term                                             63
-ref_obj                                               88
+prim_term                                             80
+ref_obj                                              105
 ref_typespec                                          46
-switch_tran                                            1
+switch_tran                                            2
 task                                                   8
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
@@ -798,21 +798,21 @@ enum_const                                            10
 enum_typespec                                          2
 enum_var                                               1
 function                                              19
-gate                                                  23
+gate                                                  26
 int_typespec                                           9
 int_var                                                4
 io_decl                                               17
-logic_net                                             31
+logic_net                                             36
 logic_typespec                                        15
 logic_var                                              1
 module_inst                                            2
 operation                                             15
 package                                                2
 port                                                  24
-prim_term                                             63
-ref_obj                                               88
+prim_term                                             80
+ref_obj                                              105
 ref_typespec                                          49
-switch_tran                                            1
+switch_tran                                            2
 task                                                   8
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/GateLevel/slpp_all/surelog.uhdm ...
@@ -1391,6 +1391,41 @@ design: (work@LogicGates)
     |vpiName:nn
     |vpiFullName:work@LogicGates.nn
     |vpiNetType:1
+  |vpiNet:
+  \_logic_net: (work@LogicGates.out2), line:16:25, endln:16:29
+    |vpiParent:
+    \_module_inst: work@LogicGates (work@LogicGates), file:${SURELOG_DIR}/tests/GateLevel/dut.sv, line:1:1, endln:20:10
+    |vpiName:out2
+    |vpiFullName:work@LogicGates.out2
+    |vpiNetType:1
+  |vpiNet:
+  \_logic_net: (work@LogicGates.out3), line:17:37, endln:17:41
+    |vpiParent:
+    \_module_inst: work@LogicGates (work@LogicGates), file:${SURELOG_DIR}/tests/GateLevel/dut.sv, line:1:1, endln:20:10
+    |vpiName:out3
+    |vpiFullName:work@LogicGates.out3
+    |vpiNetType:1
+  |vpiNet:
+  \_logic_net: (work@LogicGates.p1), line:18:12, endln:18:14
+    |vpiParent:
+    \_module_inst: work@LogicGates (work@LogicGates), file:${SURELOG_DIR}/tests/GateLevel/dut.sv, line:1:1, endln:20:10
+    |vpiName:p1
+    |vpiFullName:work@LogicGates.p1
+    |vpiNetType:1
+  |vpiNet:
+  \_logic_net: (work@LogicGates.p2), line:18:15, endln:18:17
+    |vpiParent:
+    \_module_inst: work@LogicGates (work@LogicGates), file:${SURELOG_DIR}/tests/GateLevel/dut.sv, line:1:1, endln:20:10
+    |vpiName:p2
+    |vpiFullName:work@LogicGates.p2
+    |vpiNetType:1
+  |vpiNet:
+  \_logic_net: (work@LogicGates.p3), line:18:18, endln:18:20
+    |vpiParent:
+    \_module_inst: work@LogicGates (work@LogicGates), file:${SURELOG_DIR}/tests/GateLevel/dut.sv, line:1:1, endln:20:10
+    |vpiName:p3
+    |vpiFullName:work@LogicGates.p3
+    |vpiNetType:1
   |vpiPort:
   \_port: (a), line:1:19, endln:1:20
     |vpiParent:
@@ -1637,21 +1672,35 @@ design: (work@LogicGates)
       |vpiActual:
       \_logic_net: (work@LogicGates.y10), line:1:53, endln:1:56
   |vpiPrimitive:
-  \_gate: work@and (work@LogicGates.work@and), line:5:6, endln:5:14
+  \_gate: work@and (work@LogicGates.$and$5_6), line:5:6, endln:5:14
     |vpiParent:
     \_module_inst: work@LogicGates (work@LogicGates), file:${SURELOG_DIR}/tests/GateLevel/dut.sv, line:1:1, endln:20:10
     |vpiDefName:work@and
-    |vpiFullName:work@LogicGates.work@and
+    |vpiFullName:work@LogicGates.$and$5_6
     |vpiPrimType:1
+    |vpiPrimTerm:
+    \_prim_term: , line:5:7, endln:5:9
+      |vpiParent:
+      \_gate: work@and (work@LogicGates.$and$5_6), line:5:6, endln:5:14
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@LogicGates.work@and.y1), line:5:7, endln:5:9
+        |vpiParent:
+        \_gate: work@and (work@LogicGates.$and$5_6), line:5:6, endln:5:14
+        |vpiName:y1
+        |vpiFullName:work@LogicGates.work@and.y1
+        |vpiActual:
+        \_logic_net: (work@LogicGates.y1), line:1:23, endln:1:25
     |vpiPrimTerm:
     \_prim_term: , line:5:10, endln:5:11
       |vpiParent:
-      \_gate: work@and (work@LogicGates.work@and), line:5:6, endln:5:14
-      |vpiDirection:2
+      \_gate: work@and (work@LogicGates.$and$5_6), line:5:6, endln:5:14
+      |vpiDirection:1
+      |vpiTermIndex:1
       |vpiExpr:
       \_ref_obj: (work@LogicGates.work@and.a), line:5:10, endln:5:11
         |vpiParent:
-        \_gate: work@and (work@LogicGates.work@and), line:5:6, endln:5:14
+        \_gate: work@and (work@LogicGates.$and$5_6), line:5:6, endln:5:14
         |vpiName:a
         |vpiFullName:work@LogicGates.work@and.a
         |vpiActual:
@@ -1659,33 +1708,47 @@ design: (work@LogicGates)
     |vpiPrimTerm:
     \_prim_term: , line:5:12, endln:5:13
       |vpiParent:
-      \_gate: work@and (work@LogicGates.work@and), line:5:6, endln:5:14
+      \_gate: work@and (work@LogicGates.$and$5_6), line:5:6, endln:5:14
       |vpiDirection:1
-      |vpiTermIndex:1
+      |vpiTermIndex:2
       |vpiExpr:
       \_ref_obj: (work@LogicGates.work@and.b), line:5:12, endln:5:13
         |vpiParent:
-        \_gate: work@and (work@LogicGates.work@and), line:5:6, endln:5:14
+        \_gate: work@and (work@LogicGates.$and$5_6), line:5:6, endln:5:14
         |vpiName:b
         |vpiFullName:work@LogicGates.work@and.b
         |vpiActual:
         \_logic_net: (work@LogicGates.b), line:1:21, endln:1:22
   |vpiPrimitive:
-  \_gate: work@or (work@LogicGates.work@or), line:6:5, endln:6:13
+  \_gate: work@or (work@LogicGates.$or$6_5), line:6:5, endln:6:13
     |vpiParent:
     \_module_inst: work@LogicGates (work@LogicGates), file:${SURELOG_DIR}/tests/GateLevel/dut.sv, line:1:1, endln:20:10
     |vpiDefName:work@or
-    |vpiFullName:work@LogicGates.work@or
+    |vpiFullName:work@LogicGates.$or$6_5
     |vpiPrimType:4
+    |vpiPrimTerm:
+    \_prim_term: , line:6:6, endln:6:8
+      |vpiParent:
+      \_gate: work@or (work@LogicGates.$or$6_5), line:6:5, endln:6:13
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@LogicGates.work@or.y2), line:6:6, endln:6:8
+        |vpiParent:
+        \_gate: work@or (work@LogicGates.$or$6_5), line:6:5, endln:6:13
+        |vpiName:y2
+        |vpiFullName:work@LogicGates.work@or.y2
+        |vpiActual:
+        \_logic_net: (work@LogicGates.y2), line:1:26, endln:1:28
     |vpiPrimTerm:
     \_prim_term: , line:6:9, endln:6:10
       |vpiParent:
-      \_gate: work@or (work@LogicGates.work@or), line:6:5, endln:6:13
-      |vpiDirection:2
+      \_gate: work@or (work@LogicGates.$or$6_5), line:6:5, endln:6:13
+      |vpiDirection:1
+      |vpiTermIndex:1
       |vpiExpr:
       \_ref_obj: (work@LogicGates.work@or.a), line:6:9, endln:6:10
         |vpiParent:
-        \_gate: work@or (work@LogicGates.work@or), line:6:5, endln:6:13
+        \_gate: work@or (work@LogicGates.$or$6_5), line:6:5, endln:6:13
         |vpiName:a
         |vpiFullName:work@LogicGates.work@or.a
         |vpiActual:
@@ -1693,53 +1756,81 @@ design: (work@LogicGates)
     |vpiPrimTerm:
     \_prim_term: , line:6:11, endln:6:12
       |vpiParent:
-      \_gate: work@or (work@LogicGates.work@or), line:6:5, endln:6:13
+      \_gate: work@or (work@LogicGates.$or$6_5), line:6:5, endln:6:13
       |vpiDirection:1
-      |vpiTermIndex:1
+      |vpiTermIndex:2
       |vpiExpr:
       \_ref_obj: (work@LogicGates.work@or.b), line:6:11, endln:6:12
         |vpiParent:
-        \_gate: work@or (work@LogicGates.work@or), line:6:5, endln:6:13
+        \_gate: work@or (work@LogicGates.$or$6_5), line:6:5, endln:6:13
         |vpiName:b
         |vpiFullName:work@LogicGates.work@or.b
         |vpiActual:
         \_logic_net: (work@LogicGates.b), line:1:21, endln:1:22
   |vpiPrimitive:
-  \_gate: work@not (work@LogicGates.work@not), line:7:6, endln:7:12
+  \_gate: work@not (work@LogicGates.$not$7_6), line:7:6, endln:7:12
     |vpiParent:
     \_module_inst: work@LogicGates (work@LogicGates), file:${SURELOG_DIR}/tests/GateLevel/dut.sv, line:1:1, endln:20:10
     |vpiDefName:work@not
-    |vpiFullName:work@LogicGates.work@not
+    |vpiFullName:work@LogicGates.$not$7_6
     |vpiPrimType:8
+    |vpiPrimTerm:
+    \_prim_term: , line:7:7, endln:7:9
+      |vpiParent:
+      \_gate: work@not (work@LogicGates.$not$7_6), line:7:6, endln:7:12
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@LogicGates.work@not.y3), line:7:7, endln:7:9
+        |vpiParent:
+        \_gate: work@not (work@LogicGates.$not$7_6), line:7:6, endln:7:12
+        |vpiName:y3
+        |vpiFullName:work@LogicGates.work@not.y3
+        |vpiActual:
+        \_logic_net: (work@LogicGates.y3), line:1:29, endln:1:31
     |vpiPrimTerm:
     \_prim_term: , line:7:10, endln:7:11
       |vpiParent:
-      \_gate: work@not (work@LogicGates.work@not), line:7:6, endln:7:12
-      |vpiDirection:2
+      \_gate: work@not (work@LogicGates.$not$7_6), line:7:6, endln:7:12
+      |vpiDirection:1
+      |vpiTermIndex:1
       |vpiExpr:
       \_ref_obj: (work@LogicGates.work@not.a), line:7:10, endln:7:11
         |vpiParent:
-        \_gate: work@not (work@LogicGates.work@not), line:7:6, endln:7:12
+        \_gate: work@not (work@LogicGates.$not$7_6), line:7:6, endln:7:12
         |vpiName:a
         |vpiFullName:work@LogicGates.work@not.a
         |vpiActual:
         \_logic_net: (work@LogicGates.a), line:1:19, endln:1:20
   |vpiPrimitive:
-  \_gate: work@nand (work@LogicGates.work@nand), line:8:7, endln:8:15
+  \_gate: work@nand (work@LogicGates.$nand$8_7), line:8:7, endln:8:15
     |vpiParent:
     \_module_inst: work@LogicGates (work@LogicGates), file:${SURELOG_DIR}/tests/GateLevel/dut.sv, line:1:1, endln:20:10
     |vpiDefName:work@nand
-    |vpiFullName:work@LogicGates.work@nand
+    |vpiFullName:work@LogicGates.$nand$8_7
     |vpiPrimType:2
+    |vpiPrimTerm:
+    \_prim_term: , line:8:8, endln:8:10
+      |vpiParent:
+      \_gate: work@nand (work@LogicGates.$nand$8_7), line:8:7, endln:8:15
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@LogicGates.work@nand.y4), line:8:8, endln:8:10
+        |vpiParent:
+        \_gate: work@nand (work@LogicGates.$nand$8_7), line:8:7, endln:8:15
+        |vpiName:y4
+        |vpiFullName:work@LogicGates.work@nand.y4
+        |vpiActual:
+        \_logic_net: (work@LogicGates.y4), line:1:32, endln:1:34
     |vpiPrimTerm:
     \_prim_term: , line:8:11, endln:8:12
       |vpiParent:
-      \_gate: work@nand (work@LogicGates.work@nand), line:8:7, endln:8:15
-      |vpiDirection:2
+      \_gate: work@nand (work@LogicGates.$nand$8_7), line:8:7, endln:8:15
+      |vpiDirection:1
+      |vpiTermIndex:1
       |vpiExpr:
       \_ref_obj: (work@LogicGates.work@nand.a), line:8:11, endln:8:12
         |vpiParent:
-        \_gate: work@nand (work@LogicGates.work@nand), line:8:7, endln:8:15
+        \_gate: work@nand (work@LogicGates.$nand$8_7), line:8:7, endln:8:15
         |vpiName:a
         |vpiFullName:work@LogicGates.work@nand.a
         |vpiActual:
@@ -1747,33 +1838,47 @@ design: (work@LogicGates)
     |vpiPrimTerm:
     \_prim_term: , line:8:13, endln:8:14
       |vpiParent:
-      \_gate: work@nand (work@LogicGates.work@nand), line:8:7, endln:8:15
+      \_gate: work@nand (work@LogicGates.$nand$8_7), line:8:7, endln:8:15
       |vpiDirection:1
-      |vpiTermIndex:1
+      |vpiTermIndex:2
       |vpiExpr:
       \_ref_obj: (work@LogicGates.work@nand.b), line:8:13, endln:8:14
         |vpiParent:
-        \_gate: work@nand (work@LogicGates.work@nand), line:8:7, endln:8:15
+        \_gate: work@nand (work@LogicGates.$nand$8_7), line:8:7, endln:8:15
         |vpiName:b
         |vpiFullName:work@LogicGates.work@nand.b
         |vpiActual:
         \_logic_net: (work@LogicGates.b), line:1:21, endln:1:22
   |vpiPrimitive:
-  \_gate: work@nor (work@LogicGates.work@nor), line:9:6, endln:9:14
+  \_gate: work@nor (work@LogicGates.$nor$9_6), line:9:6, endln:9:14
     |vpiParent:
     \_module_inst: work@LogicGates (work@LogicGates), file:${SURELOG_DIR}/tests/GateLevel/dut.sv, line:1:1, endln:20:10
     |vpiDefName:work@nor
-    |vpiFullName:work@LogicGates.work@nor
+    |vpiFullName:work@LogicGates.$nor$9_6
     |vpiPrimType:3
+    |vpiPrimTerm:
+    \_prim_term: , line:9:7, endln:9:9
+      |vpiParent:
+      \_gate: work@nor (work@LogicGates.$nor$9_6), line:9:6, endln:9:14
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@LogicGates.work@nor.y5), line:9:7, endln:9:9
+        |vpiParent:
+        \_gate: work@nor (work@LogicGates.$nor$9_6), line:9:6, endln:9:14
+        |vpiName:y5
+        |vpiFullName:work@LogicGates.work@nor.y5
+        |vpiActual:
+        \_logic_net: (work@LogicGates.y5), line:1:35, endln:1:37
     |vpiPrimTerm:
     \_prim_term: , line:9:10, endln:9:11
       |vpiParent:
-      \_gate: work@nor (work@LogicGates.work@nor), line:9:6, endln:9:14
-      |vpiDirection:2
+      \_gate: work@nor (work@LogicGates.$nor$9_6), line:9:6, endln:9:14
+      |vpiDirection:1
+      |vpiTermIndex:1
       |vpiExpr:
       \_ref_obj: (work@LogicGates.work@nor.a), line:9:10, endln:9:11
         |vpiParent:
-        \_gate: work@nor (work@LogicGates.work@nor), line:9:6, endln:9:14
+        \_gate: work@nor (work@LogicGates.$nor$9_6), line:9:6, endln:9:14
         |vpiName:a
         |vpiFullName:work@LogicGates.work@nor.a
         |vpiActual:
@@ -1781,33 +1886,47 @@ design: (work@LogicGates)
     |vpiPrimTerm:
     \_prim_term: , line:9:12, endln:9:13
       |vpiParent:
-      \_gate: work@nor (work@LogicGates.work@nor), line:9:6, endln:9:14
+      \_gate: work@nor (work@LogicGates.$nor$9_6), line:9:6, endln:9:14
       |vpiDirection:1
-      |vpiTermIndex:1
+      |vpiTermIndex:2
       |vpiExpr:
       \_ref_obj: (work@LogicGates.work@nor.b), line:9:12, endln:9:13
         |vpiParent:
-        \_gate: work@nor (work@LogicGates.work@nor), line:9:6, endln:9:14
+        \_gate: work@nor (work@LogicGates.$nor$9_6), line:9:6, endln:9:14
         |vpiName:b
         |vpiFullName:work@LogicGates.work@nor.b
         |vpiActual:
         \_logic_net: (work@LogicGates.b), line:1:21, endln:1:22
   |vpiPrimitive:
-  \_gate: work@xor (work@LogicGates.work@xor), line:10:6, endln:10:14
+  \_gate: work@xor (work@LogicGates.$xor$10_6), line:10:6, endln:10:14
     |vpiParent:
     \_module_inst: work@LogicGates (work@LogicGates), file:${SURELOG_DIR}/tests/GateLevel/dut.sv, line:1:1, endln:20:10
     |vpiDefName:work@xor
-    |vpiFullName:work@LogicGates.work@xor
+    |vpiFullName:work@LogicGates.$xor$10_6
     |vpiPrimType:5
+    |vpiPrimTerm:
+    \_prim_term: , line:10:7, endln:10:9
+      |vpiParent:
+      \_gate: work@xor (work@LogicGates.$xor$10_6), line:10:6, endln:10:14
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@LogicGates.work@xor.y6), line:10:7, endln:10:9
+        |vpiParent:
+        \_gate: work@xor (work@LogicGates.$xor$10_6), line:10:6, endln:10:14
+        |vpiName:y6
+        |vpiFullName:work@LogicGates.work@xor.y6
+        |vpiActual:
+        \_logic_net: (work@LogicGates.y6), line:1:38, endln:1:40
     |vpiPrimTerm:
     \_prim_term: , line:10:10, endln:10:11
       |vpiParent:
-      \_gate: work@xor (work@LogicGates.work@xor), line:10:6, endln:10:14
-      |vpiDirection:2
+      \_gate: work@xor (work@LogicGates.$xor$10_6), line:10:6, endln:10:14
+      |vpiDirection:1
+      |vpiTermIndex:1
       |vpiExpr:
       \_ref_obj: (work@LogicGates.work@xor.a), line:10:10, endln:10:11
         |vpiParent:
-        \_gate: work@xor (work@LogicGates.work@xor), line:10:6, endln:10:14
+        \_gate: work@xor (work@LogicGates.$xor$10_6), line:10:6, endln:10:14
         |vpiName:a
         |vpiFullName:work@LogicGates.work@xor.a
         |vpiActual:
@@ -1815,33 +1934,47 @@ design: (work@LogicGates)
     |vpiPrimTerm:
     \_prim_term: , line:10:12, endln:10:13
       |vpiParent:
-      \_gate: work@xor (work@LogicGates.work@xor), line:10:6, endln:10:14
+      \_gate: work@xor (work@LogicGates.$xor$10_6), line:10:6, endln:10:14
       |vpiDirection:1
-      |vpiTermIndex:1
+      |vpiTermIndex:2
       |vpiExpr:
       \_ref_obj: (work@LogicGates.work@xor.b), line:10:12, endln:10:13
         |vpiParent:
-        \_gate: work@xor (work@LogicGates.work@xor), line:10:6, endln:10:14
+        \_gate: work@xor (work@LogicGates.$xor$10_6), line:10:6, endln:10:14
         |vpiName:b
         |vpiFullName:work@LogicGates.work@xor.b
         |vpiActual:
         \_logic_net: (work@LogicGates.b), line:1:21, endln:1:22
   |vpiPrimitive:
-  \_gate: work@xnor (work@LogicGates.work@xnor), line:11:7, endln:11:15
+  \_gate: work@xnor (work@LogicGates.$xnor$11_7), line:11:7, endln:11:15
     |vpiParent:
     \_module_inst: work@LogicGates (work@LogicGates), file:${SURELOG_DIR}/tests/GateLevel/dut.sv, line:1:1, endln:20:10
     |vpiDefName:work@xnor
-    |vpiFullName:work@LogicGates.work@xnor
+    |vpiFullName:work@LogicGates.$xnor$11_7
     |vpiPrimType:6
+    |vpiPrimTerm:
+    \_prim_term: , line:11:8, endln:11:10
+      |vpiParent:
+      \_gate: work@xnor (work@LogicGates.$xnor$11_7), line:11:7, endln:11:15
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@LogicGates.work@xnor.y7), line:11:8, endln:11:10
+        |vpiParent:
+        \_gate: work@xnor (work@LogicGates.$xnor$11_7), line:11:7, endln:11:15
+        |vpiName:y7
+        |vpiFullName:work@LogicGates.work@xnor.y7
+        |vpiActual:
+        \_logic_net: (work@LogicGates.y7), line:1:41, endln:1:43
     |vpiPrimTerm:
     \_prim_term: , line:11:11, endln:11:12
       |vpiParent:
-      \_gate: work@xnor (work@LogicGates.work@xnor), line:11:7, endln:11:15
-      |vpiDirection:2
+      \_gate: work@xnor (work@LogicGates.$xnor$11_7), line:11:7, endln:11:15
+      |vpiDirection:1
+      |vpiTermIndex:1
       |vpiExpr:
       \_ref_obj: (work@LogicGates.work@xnor.a), line:11:11, endln:11:12
         |vpiParent:
-        \_gate: work@xnor (work@LogicGates.work@xnor), line:11:7, endln:11:15
+        \_gate: work@xnor (work@LogicGates.$xnor$11_7), line:11:7, endln:11:15
         |vpiName:a
         |vpiFullName:work@LogicGates.work@xnor.a
         |vpiActual:
@@ -1849,13 +1982,13 @@ design: (work@LogicGates)
     |vpiPrimTerm:
     \_prim_term: , line:11:13, endln:11:14
       |vpiParent:
-      \_gate: work@xnor (work@LogicGates.work@xnor), line:11:7, endln:11:15
+      \_gate: work@xnor (work@LogicGates.$xnor$11_7), line:11:7, endln:11:15
       |vpiDirection:1
-      |vpiTermIndex:1
+      |vpiTermIndex:2
       |vpiExpr:
       \_ref_obj: (work@LogicGates.work@xnor.b), line:11:13, endln:11:14
         |vpiParent:
-        \_gate: work@xnor (work@LogicGates.work@xnor), line:11:7, endln:11:15
+        \_gate: work@xnor (work@LogicGates.$xnor$11_7), line:11:7, endln:11:15
         |vpiName:b
         |vpiFullName:work@LogicGates.work@xnor.b
         |vpiActual:
@@ -2021,6 +2154,174 @@ design: (work@LogicGates)
         |vpiFullName:work@LogicGates.a3.b
         |vpiActual:
         \_logic_net: (work@LogicGates.b), line:1:21, endln:1:22
+  |vpiPrimitive:
+  \_gate: work@bufif0 (work@LogicGates.a4), line:16:21, endln:16:36
+    |vpiParent:
+    \_module_inst: work@LogicGates (work@LogicGates), file:${SURELOG_DIR}/tests/GateLevel/dut.sv, line:1:1, endln:20:10
+    |vpiDefName:work@bufif0
+    |vpiName:a4
+    |vpiFullName:work@LogicGates.a4
+    |vpiPrimType:9
+    |vpiPrimTerm:
+    \_prim_term: , line:16:25, endln:16:29
+      |vpiParent:
+      \_gate: work@bufif0 (work@LogicGates.a4), line:16:21, endln:16:36
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@LogicGates.a4.out2), line:16:25, endln:16:29
+        |vpiParent:
+        \_gate: work@bufif0 (work@LogicGates.a4), line:16:21, endln:16:36
+        |vpiName:out2
+        |vpiFullName:work@LogicGates.a4.out2
+        |vpiActual:
+        \_logic_net: (work@LogicGates.out2), line:16:25, endln:16:29
+    |vpiPrimTerm:
+    \_prim_term: , line:16:31, endln:16:32
+      |vpiParent:
+      \_gate: work@bufif0 (work@LogicGates.a4), line:16:21, endln:16:36
+      |vpiDirection:1
+      |vpiTermIndex:1
+      |vpiExpr:
+      \_ref_obj: (work@LogicGates.a4.a), line:16:31, endln:16:32
+        |vpiParent:
+        \_gate: work@bufif0 (work@LogicGates.a4), line:16:21, endln:16:36
+        |vpiName:a
+        |vpiFullName:work@LogicGates.a4.a
+        |vpiActual:
+        \_logic_net: (work@LogicGates.a), line:1:19, endln:1:20
+    |vpiPrimTerm:
+    \_prim_term: , line:16:34, endln:16:35
+      |vpiParent:
+      \_gate: work@bufif0 (work@LogicGates.a4), line:16:21, endln:16:36
+      |vpiDirection:1
+      |vpiTermIndex:2
+      |vpiExpr:
+      \_ref_obj: (work@LogicGates.a4.b), line:16:34, endln:16:35
+        |vpiParent:
+        \_gate: work@bufif0 (work@LogicGates.a4), line:16:21, endln:16:36
+        |vpiName:b
+        |vpiFullName:work@LogicGates.a4.b
+        |vpiActual:
+        \_logic_net: (work@LogicGates.b), line:1:21, endln:1:22
+  |vpiPrimitive:
+  \_gate: work@bufif0 (work@LogicGates.a5), line:17:33, endln:17:48
+    |vpiParent:
+    \_module_inst: work@LogicGates (work@LogicGates), file:${SURELOG_DIR}/tests/GateLevel/dut.sv, line:1:1, endln:20:10
+    |vpiDefName:work@bufif0
+    |vpiName:a5
+    |vpiFullName:work@LogicGates.a5
+    |vpiPrimType:9
+    |vpiPrimTerm:
+    \_prim_term: , line:17:37, endln:17:41
+      |vpiParent:
+      \_gate: work@bufif0 (work@LogicGates.a5), line:17:33, endln:17:48
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@LogicGates.a5.out3), line:17:37, endln:17:41
+        |vpiParent:
+        \_gate: work@bufif0 (work@LogicGates.a5), line:17:33, endln:17:48
+        |vpiName:out3
+        |vpiFullName:work@LogicGates.a5.out3
+        |vpiActual:
+        \_logic_net: (work@LogicGates.out3), line:17:37, endln:17:41
+    |vpiPrimTerm:
+    \_prim_term: , line:17:43, endln:17:44
+      |vpiParent:
+      \_gate: work@bufif0 (work@LogicGates.a5), line:17:33, endln:17:48
+      |vpiDirection:1
+      |vpiTermIndex:1
+      |vpiExpr:
+      \_ref_obj: (work@LogicGates.a5.a), line:17:43, endln:17:44
+        |vpiParent:
+        \_gate: work@bufif0 (work@LogicGates.a5), line:17:33, endln:17:48
+        |vpiName:a
+        |vpiFullName:work@LogicGates.a5.a
+        |vpiActual:
+        \_logic_net: (work@LogicGates.a), line:1:19, endln:1:20
+    |vpiPrimTerm:
+    \_prim_term: , line:17:46, endln:17:47
+      |vpiParent:
+      \_gate: work@bufif0 (work@LogicGates.a5), line:17:33, endln:17:48
+      |vpiDirection:1
+      |vpiTermIndex:2
+      |vpiExpr:
+      \_ref_obj: (work@LogicGates.a5.b), line:17:46, endln:17:47
+        |vpiParent:
+        \_gate: work@bufif0 (work@LogicGates.a5), line:17:33, endln:17:48
+        |vpiName:b
+        |vpiFullName:work@LogicGates.a5.b
+        |vpiActual:
+        \_logic_net: (work@LogicGates.b), line:1:21, endln:1:22
+  |vpiPrimitive:
+  \_switch_tran: work@pmos (work@LogicGates.a6), line:18:8, endln:18:21
+    |vpiParent:
+    \_module_inst: work@LogicGates (work@LogicGates), file:${SURELOG_DIR}/tests/GateLevel/dut.sv, line:1:1, endln:20:10
+    |vpiDefName:work@pmos
+    |vpiName:a6
+    |vpiFullName:work@LogicGates.a6
+    |vpiPrimType:14
+    |vpiPrimTerm:
+    \_prim_term: , line:18:12, endln:18:14
+      |vpiParent:
+      \_switch_tran: work@pmos (work@LogicGates.a6), line:18:8, endln:18:21
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@LogicGates.a6.p1), line:18:12, endln:18:14
+        |vpiParent:
+        \_switch_tran: work@pmos (work@LogicGates.a6), line:18:8, endln:18:21
+        |vpiName:p1
+        |vpiFullName:work@LogicGates.a6.p1
+        |vpiActual:
+        \_logic_net: (work@LogicGates.p1), line:18:12, endln:18:14
+    |vpiPrimTerm:
+    \_prim_term: , line:18:15, endln:18:17
+      |vpiParent:
+      \_switch_tran: work@pmos (work@LogicGates.a6), line:18:8, endln:18:21
+      |vpiDirection:1
+      |vpiTermIndex:1
+      |vpiExpr:
+      \_ref_obj: (work@LogicGates.a6.p2), line:18:15, endln:18:17
+        |vpiParent:
+        \_switch_tran: work@pmos (work@LogicGates.a6), line:18:8, endln:18:21
+        |vpiName:p2
+        |vpiFullName:work@LogicGates.a6.p2
+        |vpiActual:
+        \_logic_net: (work@LogicGates.p2), line:18:15, endln:18:17
+    |vpiPrimTerm:
+    \_prim_term: , line:18:18, endln:18:20
+      |vpiParent:
+      \_switch_tran: work@pmos (work@LogicGates.a6), line:18:8, endln:18:21
+      |vpiDirection:1
+      |vpiTermIndex:2
+      |vpiExpr:
+      \_ref_obj: (work@LogicGates.a6.p3), line:18:18, endln:18:20
+        |vpiParent:
+        \_switch_tran: work@pmos (work@LogicGates.a6), line:18:8, endln:18:21
+        |vpiName:p3
+        |vpiFullName:work@LogicGates.a6.p3
+        |vpiActual:
+        \_logic_net: (work@LogicGates.p3), line:18:18, endln:18:20
+  |vpiPrimitive:
+  \_gate: work@pullup (work@LogicGates.a7), line:19:10, endln:19:17
+    |vpiParent:
+    \_module_inst: work@LogicGates (work@LogicGates), file:${SURELOG_DIR}/tests/GateLevel/dut.sv, line:1:1, endln:20:10
+    |vpiDefName:work@pullup
+    |vpiName:a7
+    |vpiFullName:work@LogicGates.a7
+    |vpiPrimType:25
+    |vpiPrimTerm:
+    \_prim_term: , line:19:14, endln:19:16
+      |vpiParent:
+      \_gate: work@pullup (work@LogicGates.a7), line:19:10, endln:19:17
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@LogicGates.a7.p1), line:19:14, endln:19:16
+        |vpiParent:
+        \_gate: work@pullup (work@LogicGates.a7), line:19:10, endln:19:17
+        |vpiName:p1
+        |vpiFullName:work@LogicGates.a7.p1
+        |vpiActual:
+        \_logic_net: (work@LogicGates.p1), line:18:12, endln:18:14
 |uhdmtopModules:
 \_module_inst: work@LogicGates (work@LogicGates), file:${SURELOG_DIR}/tests/GateLevel/dut.sv, line:1:1, endln:20:10
   |vpiParent:
@@ -2490,16 +2791,16 @@ design: (work@LogicGates)
     |vpiInstance:
     \_module_inst: work@LogicGates (work@LogicGates), file:${SURELOG_DIR}/tests/GateLevel/dut.sv, line:1:1, endln:20:10
   |vpiPrimitive:
-  \_gate: work@and (work@LogicGates.), line:5:6, endln:5:14
+  \_gate: work@and (work@LogicGates.$and$5_6), line:5:6, endln:5:14
     |vpiParent:
     \_module_inst: work@LogicGates (work@LogicGates), file:${SURELOG_DIR}/tests/GateLevel/dut.sv, line:1:1, endln:20:10
     |vpiDefName:work@and
-    |vpiFullName:work@LogicGates.
+    |vpiFullName:work@LogicGates.$and$5_6
     |vpiPrimType:1
     |vpiPrimTerm:
     \_prim_term: , line:5:7, endln:5:9
       |vpiParent:
-      \_gate: work@and (work@LogicGates.), line:5:6, endln:5:14
+      \_gate: work@and (work@LogicGates.$and$5_6), line:5:6, endln:5:14
       |vpiDirection:2
       |vpiExpr:
       \_ref_obj: (work@LogicGates.y1), line:5:7, endln:5:9
@@ -2512,7 +2813,7 @@ design: (work@LogicGates)
     |vpiPrimTerm:
     \_prim_term: , line:5:10, endln:5:11
       |vpiParent:
-      \_gate: work@and (work@LogicGates.), line:5:6, endln:5:14
+      \_gate: work@and (work@LogicGates.$and$5_6), line:5:6, endln:5:14
       |vpiDirection:1
       |vpiTermIndex:1
       |vpiExpr:
@@ -2526,7 +2827,7 @@ design: (work@LogicGates)
     |vpiPrimTerm:
     \_prim_term: , line:5:12, endln:5:13
       |vpiParent:
-      \_gate: work@and (work@LogicGates.), line:5:6, endln:5:14
+      \_gate: work@and (work@LogicGates.$and$5_6), line:5:6, endln:5:14
       |vpiDirection:1
       |vpiTermIndex:2
       |vpiExpr:
@@ -2538,16 +2839,16 @@ design: (work@LogicGates)
         |vpiActual:
         \_logic_net: (work@LogicGates.b), line:1:21, endln:1:22
   |vpiPrimitive:
-  \_gate: work@or (work@LogicGates.), line:6:5, endln:6:13
+  \_gate: work@or (work@LogicGates.$or$6_5), line:6:5, endln:6:13
     |vpiParent:
     \_module_inst: work@LogicGates (work@LogicGates), file:${SURELOG_DIR}/tests/GateLevel/dut.sv, line:1:1, endln:20:10
     |vpiDefName:work@or
-    |vpiFullName:work@LogicGates.
+    |vpiFullName:work@LogicGates.$or$6_5
     |vpiPrimType:4
     |vpiPrimTerm:
     \_prim_term: , line:6:6, endln:6:8
       |vpiParent:
-      \_gate: work@or (work@LogicGates.), line:6:5, endln:6:13
+      \_gate: work@or (work@LogicGates.$or$6_5), line:6:5, endln:6:13
       |vpiDirection:2
       |vpiExpr:
       \_ref_obj: (work@LogicGates.y2), line:6:6, endln:6:8
@@ -2560,7 +2861,7 @@ design: (work@LogicGates)
     |vpiPrimTerm:
     \_prim_term: , line:6:9, endln:6:10
       |vpiParent:
-      \_gate: work@or (work@LogicGates.), line:6:5, endln:6:13
+      \_gate: work@or (work@LogicGates.$or$6_5), line:6:5, endln:6:13
       |vpiDirection:1
       |vpiTermIndex:1
       |vpiExpr:
@@ -2574,7 +2875,7 @@ design: (work@LogicGates)
     |vpiPrimTerm:
     \_prim_term: , line:6:11, endln:6:12
       |vpiParent:
-      \_gate: work@or (work@LogicGates.), line:6:5, endln:6:13
+      \_gate: work@or (work@LogicGates.$or$6_5), line:6:5, endln:6:13
       |vpiDirection:1
       |vpiTermIndex:2
       |vpiExpr:
@@ -2586,16 +2887,16 @@ design: (work@LogicGates)
         |vpiActual:
         \_logic_net: (work@LogicGates.b), line:1:21, endln:1:22
   |vpiPrimitive:
-  \_gate: work@not (work@LogicGates.), line:7:6, endln:7:12
+  \_gate: work@not (work@LogicGates.$not$7_6), line:7:6, endln:7:12
     |vpiParent:
     \_module_inst: work@LogicGates (work@LogicGates), file:${SURELOG_DIR}/tests/GateLevel/dut.sv, line:1:1, endln:20:10
     |vpiDefName:work@not
-    |vpiFullName:work@LogicGates.
+    |vpiFullName:work@LogicGates.$not$7_6
     |vpiPrimType:8
     |vpiPrimTerm:
     \_prim_term: , line:7:7, endln:7:9
       |vpiParent:
-      \_gate: work@not (work@LogicGates.), line:7:6, endln:7:12
+      \_gate: work@not (work@LogicGates.$not$7_6), line:7:6, endln:7:12
       |vpiDirection:2
       |vpiExpr:
       \_ref_obj: (work@LogicGates.y3), line:7:7, endln:7:9
@@ -2608,7 +2909,7 @@ design: (work@LogicGates)
     |vpiPrimTerm:
     \_prim_term: , line:7:10, endln:7:11
       |vpiParent:
-      \_gate: work@not (work@LogicGates.), line:7:6, endln:7:12
+      \_gate: work@not (work@LogicGates.$not$7_6), line:7:6, endln:7:12
       |vpiDirection:1
       |vpiTermIndex:1
       |vpiExpr:
@@ -2620,16 +2921,16 @@ design: (work@LogicGates)
         |vpiActual:
         \_logic_net: (work@LogicGates.a), line:1:19, endln:1:20
   |vpiPrimitive:
-  \_gate: work@nand (work@LogicGates.), line:8:7, endln:8:15
+  \_gate: work@nand (work@LogicGates.$nand$8_7), line:8:7, endln:8:15
     |vpiParent:
     \_module_inst: work@LogicGates (work@LogicGates), file:${SURELOG_DIR}/tests/GateLevel/dut.sv, line:1:1, endln:20:10
     |vpiDefName:work@nand
-    |vpiFullName:work@LogicGates.
+    |vpiFullName:work@LogicGates.$nand$8_7
     |vpiPrimType:2
     |vpiPrimTerm:
     \_prim_term: , line:8:8, endln:8:10
       |vpiParent:
-      \_gate: work@nand (work@LogicGates.), line:8:7, endln:8:15
+      \_gate: work@nand (work@LogicGates.$nand$8_7), line:8:7, endln:8:15
       |vpiDirection:2
       |vpiExpr:
       \_ref_obj: (work@LogicGates.y4), line:8:8, endln:8:10
@@ -2642,7 +2943,7 @@ design: (work@LogicGates)
     |vpiPrimTerm:
     \_prim_term: , line:8:11, endln:8:12
       |vpiParent:
-      \_gate: work@nand (work@LogicGates.), line:8:7, endln:8:15
+      \_gate: work@nand (work@LogicGates.$nand$8_7), line:8:7, endln:8:15
       |vpiDirection:1
       |vpiTermIndex:1
       |vpiExpr:
@@ -2656,7 +2957,7 @@ design: (work@LogicGates)
     |vpiPrimTerm:
     \_prim_term: , line:8:13, endln:8:14
       |vpiParent:
-      \_gate: work@nand (work@LogicGates.), line:8:7, endln:8:15
+      \_gate: work@nand (work@LogicGates.$nand$8_7), line:8:7, endln:8:15
       |vpiDirection:1
       |vpiTermIndex:2
       |vpiExpr:
@@ -2668,16 +2969,16 @@ design: (work@LogicGates)
         |vpiActual:
         \_logic_net: (work@LogicGates.b), line:1:21, endln:1:22
   |vpiPrimitive:
-  \_gate: work@nor (work@LogicGates.), line:9:6, endln:9:14
+  \_gate: work@nor (work@LogicGates.$nor$9_6), line:9:6, endln:9:14
     |vpiParent:
     \_module_inst: work@LogicGates (work@LogicGates), file:${SURELOG_DIR}/tests/GateLevel/dut.sv, line:1:1, endln:20:10
     |vpiDefName:work@nor
-    |vpiFullName:work@LogicGates.
+    |vpiFullName:work@LogicGates.$nor$9_6
     |vpiPrimType:3
     |vpiPrimTerm:
     \_prim_term: , line:9:7, endln:9:9
       |vpiParent:
-      \_gate: work@nor (work@LogicGates.), line:9:6, endln:9:14
+      \_gate: work@nor (work@LogicGates.$nor$9_6), line:9:6, endln:9:14
       |vpiDirection:2
       |vpiExpr:
       \_ref_obj: (work@LogicGates.y5), line:9:7, endln:9:9
@@ -2690,7 +2991,7 @@ design: (work@LogicGates)
     |vpiPrimTerm:
     \_prim_term: , line:9:10, endln:9:11
       |vpiParent:
-      \_gate: work@nor (work@LogicGates.), line:9:6, endln:9:14
+      \_gate: work@nor (work@LogicGates.$nor$9_6), line:9:6, endln:9:14
       |vpiDirection:1
       |vpiTermIndex:1
       |vpiExpr:
@@ -2704,7 +3005,7 @@ design: (work@LogicGates)
     |vpiPrimTerm:
     \_prim_term: , line:9:12, endln:9:13
       |vpiParent:
-      \_gate: work@nor (work@LogicGates.), line:9:6, endln:9:14
+      \_gate: work@nor (work@LogicGates.$nor$9_6), line:9:6, endln:9:14
       |vpiDirection:1
       |vpiTermIndex:2
       |vpiExpr:
@@ -2716,16 +3017,16 @@ design: (work@LogicGates)
         |vpiActual:
         \_logic_net: (work@LogicGates.b), line:1:21, endln:1:22
   |vpiPrimitive:
-  \_gate: work@xor (work@LogicGates.), line:10:6, endln:10:14
+  \_gate: work@xor (work@LogicGates.$xor$10_6), line:10:6, endln:10:14
     |vpiParent:
     \_module_inst: work@LogicGates (work@LogicGates), file:${SURELOG_DIR}/tests/GateLevel/dut.sv, line:1:1, endln:20:10
     |vpiDefName:work@xor
-    |vpiFullName:work@LogicGates.
+    |vpiFullName:work@LogicGates.$xor$10_6
     |vpiPrimType:5
     |vpiPrimTerm:
     \_prim_term: , line:10:7, endln:10:9
       |vpiParent:
-      \_gate: work@xor (work@LogicGates.), line:10:6, endln:10:14
+      \_gate: work@xor (work@LogicGates.$xor$10_6), line:10:6, endln:10:14
       |vpiDirection:2
       |vpiExpr:
       \_ref_obj: (work@LogicGates.y6), line:10:7, endln:10:9
@@ -2738,7 +3039,7 @@ design: (work@LogicGates)
     |vpiPrimTerm:
     \_prim_term: , line:10:10, endln:10:11
       |vpiParent:
-      \_gate: work@xor (work@LogicGates.), line:10:6, endln:10:14
+      \_gate: work@xor (work@LogicGates.$xor$10_6), line:10:6, endln:10:14
       |vpiDirection:1
       |vpiTermIndex:1
       |vpiExpr:
@@ -2752,7 +3053,7 @@ design: (work@LogicGates)
     |vpiPrimTerm:
     \_prim_term: , line:10:12, endln:10:13
       |vpiParent:
-      \_gate: work@xor (work@LogicGates.), line:10:6, endln:10:14
+      \_gate: work@xor (work@LogicGates.$xor$10_6), line:10:6, endln:10:14
       |vpiDirection:1
       |vpiTermIndex:2
       |vpiExpr:
@@ -2764,16 +3065,16 @@ design: (work@LogicGates)
         |vpiActual:
         \_logic_net: (work@LogicGates.b), line:1:21, endln:1:22
   |vpiPrimitive:
-  \_gate: work@xnor (work@LogicGates.), line:11:7, endln:11:15
+  \_gate: work@xnor (work@LogicGates.$xnor$11_7), line:11:7, endln:11:15
     |vpiParent:
     \_module_inst: work@LogicGates (work@LogicGates), file:${SURELOG_DIR}/tests/GateLevel/dut.sv, line:1:1, endln:20:10
     |vpiDefName:work@xnor
-    |vpiFullName:work@LogicGates.
+    |vpiFullName:work@LogicGates.$xnor$11_7
     |vpiPrimType:6
     |vpiPrimTerm:
     \_prim_term: , line:11:8, endln:11:10
       |vpiParent:
-      \_gate: work@xnor (work@LogicGates.), line:11:7, endln:11:15
+      \_gate: work@xnor (work@LogicGates.$xnor$11_7), line:11:7, endln:11:15
       |vpiDirection:2
       |vpiExpr:
       \_ref_obj: (work@LogicGates.y7), line:11:8, endln:11:10
@@ -2786,7 +3087,7 @@ design: (work@LogicGates)
     |vpiPrimTerm:
     \_prim_term: , line:11:11, endln:11:12
       |vpiParent:
-      \_gate: work@xnor (work@LogicGates.), line:11:7, endln:11:15
+      \_gate: work@xnor (work@LogicGates.$xnor$11_7), line:11:7, endln:11:15
       |vpiDirection:1
       |vpiTermIndex:1
       |vpiExpr:
@@ -2800,7 +3101,7 @@ design: (work@LogicGates)
     |vpiPrimTerm:
     \_prim_term: , line:11:13, endln:11:14
       |vpiParent:
-      \_gate: work@xnor (work@LogicGates.), line:11:7, endln:11:15
+      \_gate: work@xnor (work@LogicGates.$xnor$11_7), line:11:7, endln:11:15
       |vpiDirection:1
       |vpiTermIndex:2
       |vpiExpr:
@@ -3590,6 +3891,7 @@ design: (work@LogicGates)
 [   NOTE] : 6
 
 ============================== Begin Linting Results ==============================
+[LINT]: ${SURELOG_DIR}/tests/GateLevel/dut.sv:18:8: Non synthesizable construct, a6
 [LINT]: ${SURELOG_DIR}/tests/GateLevel/dut.sv:18:8: Non synthesizable construct, a6
 ============================== End Linting Results ==============================
 

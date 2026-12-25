@@ -3106,6 +3106,15 @@ uint32_t CompileHelper::getBuiltinType(VObjectType type) {
   }
 }
 
+std::string CompileHelper::unnamedPrimitiveName(std::string_view primitive,
+                                                const FileContent* fC,
+                                                NodeId instance) {
+  if (const size_t at = primitive.rfind('@'); at != std::string_view::npos)
+    primitive.remove_prefix(at + 1);
+  return StrCat("$", primitive, "$", fC->Line(instance), "_",
+                fC->Column(instance));
+}
+
 void CompileHelper::compileUdpInstantiation(ModuleDefinition* mod,
                                             const FileContent* fC,
                                             CompileDesign* compileDesign,
@@ -3118,15 +3127,18 @@ void CompileHelper::compileUdpInstantiation(ModuleDefinition* mod,
   if (!hierInstIds.empty()) hierInstId = hierInstIds[0];
   NodeId udpDefId = fC->Child(id);
   if (!hierInstId) return;
-  std::string_view instName;
   while (hierInstId) {
-    NodeId instId = fC->sl_collect(hierInstId, VObjectType::paName_of_instance);
+    // udp_instance ::= [ name_of_instance ] ( output_terminal , ... ): an
+    // unnamed instance's first child is its output terminal.  It lost that
+    // terminal and all the others, and took the name of the instance before
+    // it in the statement.
+    std::string_view instName;
     NodeId identifierId;
-    NodeId Net_lvalue;
-    if (instId) {
-      identifierId = fC->Child(instId);
+    NodeId Net_lvalue = fC->Child(hierInstId);
+    if (fC->Type(Net_lvalue) == VObjectType::paName_of_instance) {
+      identifierId = fC->Child(Net_lvalue);
       instName = fC->SymName(identifierId);
-      Net_lvalue = fC->Sibling(instId);
+      Net_lvalue = fC->Sibling(Net_lvalue);
     }
 
     NodeId unpackedDimId;
@@ -3158,9 +3170,36 @@ void CompileHelper::compileUdpInstantiation(ModuleDefinition* mod,
 
     gate->VpiName(instName);
     gate->VpiDefName(fC->SymName(udpDefId));
+    if (instName.empty())
+      gate->VpiFullName(
+          StrCat(mod->getName(), ".",
+                 unnamedPrimitiveName(fC->SymName(udpDefId), fC, hierInstId)));
     fC->populateCoreMembers(id, id, gate);
     writePrimTerms(mod, fC, compileDesign, Net_lvalue, gate, 0, instance);
     hierInstId = fC->Sibling(hierInstId);
+  }
+}
+
+int32_t CompileHelper::primTermDirection(int32_t vpiGateType, uint32_t index,
+                                         uint32_t count) {
+  switch (vpiGateType) {
+    case vpiBufPrim:
+    case vpiNotPrim:
+      // buf / not: one or more outputs, then the input (28.5).
+      return (index + 1 < count) ? vpiOutput : vpiInput;
+    case vpiTranPrim:
+    case vpiRtranPrim:
+      // tran / rtran: two bidirectional terminals (28.8).
+      return vpiInout;
+    case vpiTranif0Prim:
+    case vpiTranif1Prim:
+    case vpiRtranif0Prim:
+    case vpiRtranif1Prim:
+      // tranif / rtranif: two bidirectional terminals, then the control.
+      return (index < 2) ? vpiInout : vpiInput;
+    default:
+      // Every other gate and switch, and a UDP: the output first.
+      return (index == 0) ? vpiOutput : vpiInput;
   }
 }
 
@@ -3171,6 +3210,8 @@ void CompileHelper::writePrimTerms(ModuleDefinition* mod, const FileContent* fC,
   UHDM::Serializer& s = compileDesign->getSerializer();
   VectorOfprim_term* terms = s.MakePrim_termVec();
   prim->Prim_terms(terms);
+  uint32_t count = 0;
+  for (NodeId t = id; t; t = fC->Sibling(t)) ++count;
   uint32_t index = 0;
   while (id) {
     prim_term* term = s.MakePrim_term();
@@ -3183,28 +3224,7 @@ void CompileHelper::writePrimTerms(ModuleDefinition* mod, const FileContent* fC,
     fC->populateCoreMembers(id, id, term);
     term->VpiParent(prim);
     term->VpiTermIndex(index);
-    if (vpiGateType == vpiBufPrim || vpiGateType == vpiNotPrim) {
-      if (index == 0) {
-        term->VpiDirection(vpiOutput);
-      } else {
-        term->VpiDirection(vpiInput);
-      }
-    } else if (vpiGateType == vpiTranif1Prim || vpiGateType == vpiTranif0Prim ||
-               vpiGateType == vpiRtranif1Prim ||
-               vpiGateType == vpiRtranif0Prim || vpiGateType == vpiTranPrim ||
-               vpiGateType == vpiRtranPrim) {
-      if (index == 0) {
-        term->VpiDirection(vpiInout);
-      } else {
-        term->VpiDirection(vpiInput);
-      }
-    } else {
-      if (index == 0) {
-        term->VpiDirection(vpiOutput);
-      } else {
-        term->VpiDirection(vpiInput);
-      }
-    }
+    term->VpiDirection(primTermDirection(vpiGateType, index, count));
     index++;
 
     id = fC->Sibling(id);
@@ -3222,9 +3242,18 @@ void CompileHelper::compileGateInstantiation(ModuleDefinition* mod,
   NodeId gatenode = fC->Child(fC->Parent(id));
   VObjectType gatetype = fC->Type(gatenode);
   int32_t vpiGateType = getBuiltinType(gatetype);
-  NodeId Name_of_instance = fC->Child(id);
-  NodeId Name = fC->Child(Name_of_instance);
-  NodeId Unpacked_dimension = fC->Sibling(Name);
+  // The instance name is optional (IEEE 1800-2017 28.3): an unnamed
+  // instance's first child is its first terminal, which was taken for the
+  // name -- the gate lost its output terminal and was named after its
+  // definition.
+  NodeId Name;
+  NodeId Unpacked_dimension;
+  NodeId Net_lvalue = fC->Child(id);
+  if (fC->Type(Net_lvalue) == VObjectType::paName_of_instance) {
+    Name = fC->Child(Net_lvalue);
+    Unpacked_dimension = fC->Sibling(Name);
+    Net_lvalue = fC->Sibling(Net_lvalue);
+  }
   if (vpiGateType == vpiPmosPrim || vpiGateType == vpiRpmosPrim ||
       vpiGateType == vpiNmosPrim || vpiGateType == vpiRnmosPrim ||
       vpiGateType == vpiCmosPrim || vpiGateType == vpiRcmosPrim ||
@@ -3290,11 +3319,16 @@ void CompileHelper::compileGateInstantiation(ModuleDefinition* mod,
   }
   */
   if (gate) {
-    gate->VpiName(fC->SymName(Name));
-    gate->VpiDefName(UhdmWriter::builtinGateName(gatetype));
+    const std::string defName = UhdmWriter::builtinGateName(gatetype);
+    if (Name) {
+      gate->VpiName(fC->SymName(Name));
+    } else {
+      gate->VpiFullName(
+          StrCat(mod->getName(), ".", unnamedPrimitiveName(defName, fC, id)));
+    }
+    gate->VpiDefName(defName);
     fC->populateCoreMembers(id, id, gate);
   }
-  NodeId Net_lvalue = fC->Sibling(Name_of_instance);
   writePrimTerms(mod, fC, compileDesign, Net_lvalue, gate, vpiGateType,
                  instance);
 }

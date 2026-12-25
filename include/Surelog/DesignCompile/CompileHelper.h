@@ -566,6 +566,23 @@ class CompileHelper final {
                       UHDM::primitive* prim, int32_t vpiGateType,
                       ValuedComponentI* instance);
 
+  // IEEE 1800-2017 28.3 and 29.8: the instance name of a gate, a switch or a
+  // UDP is optional.  An unnamed instance has an empty vpiName; in the
+  // hierarchy (its full name, the elaborated instance) it is
+  // "$<primitive>$<line>_<column>" -- no identifier starts with '$', so it
+  // cannot collide with a named one, and two unnamed ones differ.
+  static std::string unnamedPrimitiveName(std::string_view primitive,
+                                          const FileContent* fC,
+                                          NodeId instance);
+  static bool isUnnamedPrimitiveName(std::string_view name) {
+    return !name.empty() && name.front() == '$';
+  }
+  // The direction of terminal `index` of the `count` of a primitive of
+  // vpiPrimType `vpiGateType` (0 for a UDP).  The folded and the elaborated
+  // models both use it.
+  static int32_t primTermDirection(int32_t vpiGateType, uint32_t index,
+                                   uint32_t count);
+
   void compileUdpInstantiation(ModuleDefinition* mod, const FileContent* fC,
                                CompileDesign* compileDesign, NodeId id,
                                ValuedComponentI* instance);

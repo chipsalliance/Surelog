@@ -87,7 +87,7 @@ int_var                                                4
 integer_typespec                                      12
 integer_var                                           11
 io_decl                                               21
-logic_net                                            231
+logic_net                                            232
 logic_typespec                                       252
 logic_var                                              2
 module_inst                                           25
@@ -98,14 +98,14 @@ param_assign                                          14
 parameter                                             14
 part_select                                            9
 port                                                 152
-prim_term                                             48
+prim_term                                             62
 range                                                112
 ref_module                                             2
-ref_obj                                              588
+ref_obj                                              602
 ref_typespec                                         329
 ref_var                                               11
 repeat                                                 8
-switch_tran                                            4
+switch_tran                                            8
 sys_func_call                                          3
 table_entry                                           17
 task                                                   9
@@ -7637,6 +7637,13 @@ design: (work@dff_async_reset)
     \_module_inst: work@mux21_switch (work@mux21_switch), file:${SURELOG_DIR}/third_party/tests/SimpleParserTest/mux21.v, line:7:1, endln:22:10
     |vpiName:in2
     |vpiFullName:work@mux21_switch.in2
+  |vpiNet:
+  \_logic_net: (work@mux21_switch.w), line:19:23, endln:19:24
+    |vpiParent:
+    \_module_inst: work@mux21_switch (work@mux21_switch), file:${SURELOG_DIR}/third_party/tests/SimpleParserTest/mux21.v, line:7:1, endln:22:10
+    |vpiName:w
+    |vpiFullName:work@mux21_switch.w
+    |vpiNetType:1
   |vpiPort:
   \_port: (out), line:7:22, endln:7:25
     |vpiParent:
@@ -7721,6 +7728,230 @@ design: (work@dff_async_reset)
       |vpiFullName:work@mux21_switch.in2
       |vpiActual:
       \_logic_typespec: , line:10:11, endln:10:11
+  |vpiPrimitive:
+  \_switch_tran: work@pmos (work@mux21_switch.N1), line:16:9, endln:16:28
+    |vpiParent:
+    \_module_inst: work@mux21_switch (work@mux21_switch), file:${SURELOG_DIR}/third_party/tests/SimpleParserTest/mux21.v, line:7:1, endln:22:10
+    |vpiDefName:work@pmos
+    |vpiName:N1
+    |vpiFullName:work@mux21_switch.N1
+    |vpiPrimType:14
+    |vpiPrimTerm:
+    \_prim_term: , line:16:13, endln:16:14
+      |vpiParent:
+      \_switch_tran: work@pmos (work@mux21_switch.N1), line:16:9, endln:16:28
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@mux21_switch.N1.e), line:16:13, endln:16:14
+        |vpiParent:
+        \_switch_tran: work@pmos (work@mux21_switch.N1), line:16:9, endln:16:28
+        |vpiName:e
+        |vpiFullName:work@mux21_switch.N1.e
+        |vpiActual:
+        \_logic_net: (work@mux21_switch.e), line:11:18, endln:11:19
+    |vpiPrimTerm:
+    \_prim_term: , line:16:16, endln:16:21
+      |vpiParent:
+      \_switch_tran: work@pmos (work@mux21_switch.N1), line:16:9, endln:16:28
+      |vpiDirection:1
+      |vpiTermIndex:1
+      |vpiExpr:
+      \_ref_obj: (work@mux21_switch.N1.power), line:16:16, endln:16:21
+        |vpiParent:
+        \_switch_tran: work@pmos (work@mux21_switch.N1), line:16:9, endln:16:28
+        |vpiName:power
+        |vpiFullName:work@mux21_switch.N1.power
+        |vpiActual:
+        \_logic_net: (work@mux21_switch.power), line:13:12, endln:13:17
+    |vpiPrimTerm:
+    \_prim_term: , line:16:23, endln:16:27
+      |vpiParent:
+      \_switch_tran: work@pmos (work@mux21_switch.N1), line:16:9, endln:16:28
+      |vpiDirection:1
+      |vpiTermIndex:2
+      |vpiExpr:
+      \_ref_obj: (work@mux21_switch.N1.ctrl), line:16:23, endln:16:27
+        |vpiParent:
+        \_switch_tran: work@pmos (work@mux21_switch.N1), line:16:9, endln:16:28
+        |vpiName:ctrl
+        |vpiFullName:work@mux21_switch.N1.ctrl
+        |vpiActual:
+        \_logic_net: (work@mux21_switch.ctrl), line:7:27, endln:7:31
+  |vpiPrimitive:
+  \_switch_tran: work@nmos (work@mux21_switch.N2), line:17:9, endln:17:29
+    |vpiParent:
+    \_module_inst: work@mux21_switch (work@mux21_switch), file:${SURELOG_DIR}/third_party/tests/SimpleParserTest/mux21.v, line:7:1, endln:22:10
+    |vpiDefName:work@nmos
+    |vpiName:N2
+    |vpiFullName:work@mux21_switch.N2
+    |vpiPrimType:13
+    |vpiPrimTerm:
+    \_prim_term: , line:17:13, endln:17:14
+      |vpiParent:
+      \_switch_tran: work@nmos (work@mux21_switch.N2), line:17:9, endln:17:29
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@mux21_switch.N2.e), line:17:13, endln:17:14
+        |vpiParent:
+        \_switch_tran: work@nmos (work@mux21_switch.N2), line:17:9, endln:17:29
+        |vpiName:e
+        |vpiFullName:work@mux21_switch.N2.e
+        |vpiActual:
+        \_logic_net: (work@mux21_switch.e), line:11:18, endln:11:19
+    |vpiPrimTerm:
+    \_prim_term: , line:17:16, endln:17:22
+      |vpiParent:
+      \_switch_tran: work@nmos (work@mux21_switch.N2), line:17:9, endln:17:29
+      |vpiDirection:1
+      |vpiTermIndex:1
+      |vpiExpr:
+      \_ref_obj: (work@mux21_switch.N2.ground), line:17:16, endln:17:22
+        |vpiParent:
+        \_switch_tran: work@nmos (work@mux21_switch.N2), line:17:9, endln:17:29
+        |vpiName:ground
+        |vpiFullName:work@mux21_switch.N2.ground
+        |vpiActual:
+        \_logic_net: (work@mux21_switch.ground), line:14:12, endln:14:18
+    |vpiPrimTerm:
+    \_prim_term: , line:17:24, endln:17:28
+      |vpiParent:
+      \_switch_tran: work@nmos (work@mux21_switch.N2), line:17:9, endln:17:29
+      |vpiDirection:1
+      |vpiTermIndex:2
+      |vpiExpr:
+      \_ref_obj: (work@mux21_switch.N2.ctrl), line:17:24, endln:17:28
+        |vpiParent:
+        \_switch_tran: work@nmos (work@mux21_switch.N2), line:17:9, endln:17:29
+        |vpiName:ctrl
+        |vpiFullName:work@mux21_switch.N2.ctrl
+        |vpiActual:
+        \_logic_net: (work@mux21_switch.ctrl), line:7:27, endln:7:31
+  |vpiPrimitive:
+  \_switch_tran: work@cmos (work@mux21_switch.C1), line:19:9, endln:19:31
+    |vpiParent:
+    \_module_inst: work@mux21_switch (work@mux21_switch), file:${SURELOG_DIR}/third_party/tests/SimpleParserTest/mux21.v, line:7:1, endln:22:10
+    |vpiDefName:work@cmos
+    |vpiName:C1
+    |vpiFullName:work@mux21_switch.C1
+    |vpiPrimType:15
+    |vpiPrimTerm:
+    \_prim_term: , line:19:13, endln:19:16
+      |vpiParent:
+      \_switch_tran: work@cmos (work@mux21_switch.C1), line:19:9, endln:19:31
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@mux21_switch.C1.out), line:19:13, endln:19:16
+        |vpiParent:
+        \_switch_tran: work@cmos (work@mux21_switch.C1), line:19:9, endln:19:31
+        |vpiName:out
+        |vpiFullName:work@mux21_switch.C1.out
+        |vpiActual:
+        \_logic_net: (work@mux21_switch.out), line:7:22, endln:7:25
+    |vpiPrimTerm:
+    \_prim_term: , line:19:18, endln:19:21
+      |vpiParent:
+      \_switch_tran: work@cmos (work@mux21_switch.C1), line:19:9, endln:19:31
+      |vpiDirection:1
+      |vpiTermIndex:1
+      |vpiExpr:
+      \_ref_obj: (work@mux21_switch.C1.in1), line:19:18, endln:19:21
+        |vpiParent:
+        \_switch_tran: work@cmos (work@mux21_switch.C1), line:19:9, endln:19:31
+        |vpiName:in1
+        |vpiFullName:work@mux21_switch.C1.in1
+        |vpiActual:
+        \_logic_net: (work@mux21_switch.in1), line:7:33, endln:7:36
+    |vpiPrimTerm:
+    \_prim_term: , line:19:23, endln:19:24
+      |vpiParent:
+      \_switch_tran: work@cmos (work@mux21_switch.C1), line:19:9, endln:19:31
+      |vpiDirection:1
+      |vpiTermIndex:2
+      |vpiExpr:
+      \_ref_obj: (work@mux21_switch.C1.w), line:19:23, endln:19:24
+        |vpiParent:
+        \_switch_tran: work@cmos (work@mux21_switch.C1), line:19:9, endln:19:31
+        |vpiName:w
+        |vpiFullName:work@mux21_switch.C1.w
+        |vpiActual:
+        \_logic_net: (work@mux21_switch.w), line:19:23, endln:19:24
+    |vpiPrimTerm:
+    \_prim_term: , line:19:26, endln:19:30
+      |vpiParent:
+      \_switch_tran: work@cmos (work@mux21_switch.C1), line:19:9, endln:19:31
+      |vpiDirection:1
+      |vpiTermIndex:3
+      |vpiExpr:
+      \_ref_obj: (work@mux21_switch.C1.ctrl), line:19:26, endln:19:30
+        |vpiParent:
+        \_switch_tran: work@cmos (work@mux21_switch.C1), line:19:9, endln:19:31
+        |vpiName:ctrl
+        |vpiFullName:work@mux21_switch.C1.ctrl
+        |vpiActual:
+        \_logic_net: (work@mux21_switch.ctrl), line:7:27, endln:7:31
+  |vpiPrimitive:
+  \_switch_tran: work@cmos (work@mux21_switch.C2), line:20:9, endln:20:31
+    |vpiParent:
+    \_module_inst: work@mux21_switch (work@mux21_switch), file:${SURELOG_DIR}/third_party/tests/SimpleParserTest/mux21.v, line:7:1, endln:22:10
+    |vpiDefName:work@cmos
+    |vpiName:C2
+    |vpiFullName:work@mux21_switch.C2
+    |vpiPrimType:15
+    |vpiPrimTerm:
+    \_prim_term: , line:20:13, endln:20:16
+      |vpiParent:
+      \_switch_tran: work@cmos (work@mux21_switch.C2), line:20:9, endln:20:31
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@mux21_switch.C2.out), line:20:13, endln:20:16
+        |vpiParent:
+        \_switch_tran: work@cmos (work@mux21_switch.C2), line:20:9, endln:20:31
+        |vpiName:out
+        |vpiFullName:work@mux21_switch.C2.out
+        |vpiActual:
+        \_logic_net: (work@mux21_switch.out), line:7:22, endln:7:25
+    |vpiPrimTerm:
+    \_prim_term: , line:20:18, endln:20:21
+      |vpiParent:
+      \_switch_tran: work@cmos (work@mux21_switch.C2), line:20:9, endln:20:31
+      |vpiDirection:1
+      |vpiTermIndex:1
+      |vpiExpr:
+      \_ref_obj: (work@mux21_switch.C2.in2), line:20:18, endln:20:21
+        |vpiParent:
+        \_switch_tran: work@cmos (work@mux21_switch.C2), line:20:9, endln:20:31
+        |vpiName:in2
+        |vpiFullName:work@mux21_switch.C2.in2
+        |vpiActual:
+        \_logic_net: (work@mux21_switch.in2), line:7:38, endln:7:41
+    |vpiPrimTerm:
+    \_prim_term: , line:20:23, endln:20:27
+      |vpiParent:
+      \_switch_tran: work@cmos (work@mux21_switch.C2), line:20:9, endln:20:31
+      |vpiDirection:1
+      |vpiTermIndex:2
+      |vpiExpr:
+      \_ref_obj: (work@mux21_switch.C2.ctrl), line:20:23, endln:20:27
+        |vpiParent:
+        \_switch_tran: work@cmos (work@mux21_switch.C2), line:20:9, endln:20:31
+        |vpiName:ctrl
+        |vpiFullName:work@mux21_switch.C2.ctrl
+        |vpiActual:
+        \_logic_net: (work@mux21_switch.ctrl), line:7:27, endln:7:31
+    |vpiPrimTerm:
+    \_prim_term: , line:20:29, endln:20:30
+      |vpiParent:
+      \_switch_tran: work@cmos (work@mux21_switch.C2), line:20:9, endln:20:31
+      |vpiDirection:1
+      |vpiTermIndex:3
+      |vpiExpr:
+      \_ref_obj: (work@mux21_switch.C2.w), line:20:29, endln:20:30
+        |vpiParent:
+        \_switch_tran: work@cmos (work@mux21_switch.C2), line:20:9, endln:20:31
+        |vpiName:w
+        |vpiFullName:work@mux21_switch.C2.w
+        |vpiActual:
+        \_logic_net: (work@mux21_switch.w), line:19:23, endln:19:24
 |uhdmallModules:
 \_module_inst: work@pri_encooder (work@pri_encooder), file:${SURELOG_DIR}/third_party/tests/SimpleParserTest/m_input_mult.v, line:49:1, endln:73:10
   |vpiParent:
@@ -19562,6 +19793,10 @@ design: (work@dff_async_reset)
 [LINT]: ${SURELOG_DIR}/third_party/tests/SimpleParserTest/jkff_udp.v:35:6: Non synthesizable construct, table_entry
 [LINT]: ${SURELOG_DIR}/third_party/tests/SimpleParserTest/jkff_udp.v:36:6: Non synthesizable construct, table_entry
 [LINT]: ${SURELOG_DIR}/third_party/tests/SimpleParserTest/jkff_udp.v:24:1: Non synthesizable construct, udp_defn
+[LINT]: ${SURELOG_DIR}/third_party/tests/SimpleParserTest/mux21.v:16:9: Non synthesizable construct, N1
+[LINT]: ${SURELOG_DIR}/third_party/tests/SimpleParserTest/mux21.v:17:9: Non synthesizable construct, N2
+[LINT]: ${SURELOG_DIR}/third_party/tests/SimpleParserTest/mux21.v:19:9: Non synthesizable construct, C1
+[LINT]: ${SURELOG_DIR}/third_party/tests/SimpleParserTest/mux21.v:20:9: Non synthesizable construct, C2
 [LINT]: ${SURELOG_DIR}/third_party/tests/SimpleParserTest/mux21.v:16:9: Non synthesizable construct, N1
 [LINT]: ${SURELOG_DIR}/third_party/tests/SimpleParserTest/mux21.v:17:9: Non synthesizable construct, N2
 [LINT]: ${SURELOG_DIR}/third_party/tests/SimpleParserTest/mux21.v:19:9: Non synthesizable construct, C1
