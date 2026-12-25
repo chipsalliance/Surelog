@@ -130,7 +130,7 @@ TEST(Uhdm, Unsigned) {
 
 // One line per primitive of `m`, in order: "<vpiName>|<full name below the
 // module>|<terminal index>:<actual>,..." (array elements behind "[]").
-static std::vector<std::string> primitiveSummary(const UHDM::module_inst* m) {
+std::vector<std::string> primitiveSummary(const UHDM::module_inst* m) {
   std::vector<std::string> out;
   auto add = [&out, m](const UHDM::primitive* p, std::string_view tag) {
     std::string full(p->VpiFullName());
