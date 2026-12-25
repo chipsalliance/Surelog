@@ -30,10 +30,6 @@
 
 // UHDM
 #include <uhdm/design.h>
-#include <uhdm/module_inst.h>
-#include <uhdm/prim_term.h>
-#include <uhdm/primitive.h>
-#include <uhdm/primitive_array.h>
 #include <uhdm/uhdm.h>
 #include <uhdm/vpi_user.h>
 
