@@ -377,6 +377,15 @@ target_link_libraries(<your project name> surelog)
                          is $display (severity note), $warning, $error or $fatal, and an
                          assertion's report its else action, with or without -synth.
    -formal               Same as -synth
+   -driversloads         Fills the vpiDriver and vpiLoad relations of the nets and variables of
+                         the UHDM model (UHDM's DriversLoads pass), so that
+                         vpi_iterate(vpiDriver, net) and vpi_iterate(vpiLoad, net) return what
+                         writes and what reads each net or variable: continuous assignments,
+                         ports (an input port drives its low conn and reads its high conn, an
+                         output the reverse, an inout both), primitive terminals, procedural
+                         assignments, and the conditions, event controls and calls that read
+                         a signal. Per object, not per bit; local to the scope of the net (a
+                         port is the boundary). vpiLocalDriver / vpiLocalLoad are not filled.
    -o <path>             Turns on all compilation stages, produces all outputs under that path
    -cd <dir>             Internally change directory to <dir>
    -exe <command>        Post execute a system call <command>, passes it the preprocessor file list.

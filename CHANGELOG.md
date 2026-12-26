@@ -5,6 +5,15 @@ list the rest.
 
 ## Unreleased
 
+### Added
+
+- `-driversloads` fills the `vpiDriver` / `vpiLoad` relations of the nets and
+  variables of the UHDM model (UHDM's `DriversLoads` pass,
+  chipsalliance/UHDM#1101): `vpi_iterate(vpiDriver, net)` returns the
+  continuous assignments, ports, primitive terminals and procedural
+  statements that write the net, `vpiLoad` those that read it.  Without the
+  option the model is unchanged.
+
 ### Removed
 
 - A `make install` (`cmake --install`) installs only Surelog's API headers
