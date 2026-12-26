@@ -21412,6 +21412,207 @@ end;
   EXPECT_EQ(call->Function(), ofRec);
 }
 
+// The subprograms a package declares and no body completes are functions
+// and tasks with no statement, and calls bind to them: std.env's GMTIME,
+// GETENV, STOP, ... (VHDL-2019 16.5) are implemented by the tool, so
+// env-body.vhdl has no body for them.  They were dropped, and their calls
+// were left unbound.
+TEST(VhdlUhdmBuilder, BodilessPackageSubprogramsAreDeclarations) {
+  VhdlDesign::Options options;
+  options.precompiledSources.emplace_back("std/env.vhdl", R"(
+package env is
+  procedure stop;
+  impure function gmtime return integer;
+  function gmtime(timer : real) return integer;
+  impure function getenv(name : string) return string;
+end package;
+)");
+  options.precompiledSources.emplace_back("std/env-body.vhdl", R"(
+package body env is
+  function gmtime(timer : real) return integer is
+  begin
+    return integer(timer);
+  end function;
+end package body;
+)");
+  VhdlDesign d({{"t.vhd", R"(
+use std.env.all;
+entity t is port (o : out integer); end;
+architecture a of t is
+begin
+  process
+    variable v : integer;
+  begin
+    v := gmtime;
+    v := gmtime(1.0);
+    o <= v;
+    stop;
+    wait;
+  end process;
+end;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const package* env = findNamed<package>(d.get()->AllPackages(), "env");
+  ASSERT_NE(env, nullptr);
+  ASSERT_NE(env->Task_funcs(), nullptr);
+  const function* gmtimeNow = nullptr;
+  const function* gmtimeOf = nullptr;
+  const function* getenv = nullptr;
+  const task* stop = nullptr;
+  for (const task_func* tf : *env->Task_funcs()) {
+    const bool formals = tf->Io_decls() && !tf->Io_decls()->empty();
+    if (tf->VpiName() == "gmtime")
+      (formals ? gmtimeOf : gmtimeNow) = any_cast<const function*>(tf);
+    if (tf->VpiName() == "getenv") getenv = any_cast<const function*>(tf);
+    if (tf->VpiName() == "stop") stop = any_cast<const task*>(tf);
+  }
+  ASSERT_NE(gmtimeNow, nullptr);
+  ASSERT_NE(gmtimeOf, nullptr);
+  ASSERT_NE(getenv, nullptr);
+  ASSERT_NE(stop, nullptr);
+  EXPECT_EQ(gmtimeNow->Stmt(), nullptr);
+  EXPECT_NE(gmtimeOf->Stmt(), nullptr);
+  EXPECT_EQ(getenv->Stmt(), nullptr);
+  ASSERT_NE(getenv->Io_decls(), nullptr);
+  EXPECT_EQ(getenv->Io_decls()->size(), 1u);
+  EXPECT_NE(getenv->Return(), nullptr);
+  EXPECT_EQ(stop->Stmt(), nullptr);
+  // The declarations are public, in the order the package declares them.
+  EXPECT_EQ(gmtimeNow->VpiVisibility(), 0);
+  EXPECT_EQ(env->Task_funcs()->size(), 4u);
+
+  struct Calls : public UhdmListener {
+    std::vector<const func_call*> funcs;
+    std::vector<const task_call*> tasks;
+    void enterFunc_call(const func_call* c) override { funcs.push_back(c); }
+    void enterTask_call(const task_call* c) override { tasks.push_back(c); }
+  } calls;
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Process(), nullptr);
+  for (const process_stmt* ps : *top->Process()) calls.listenAny(ps);
+  // Each call, wherever the listener reaches it.
+  size_t bare = 0, ofReal = 0, stops = 0;
+  for (const func_call* fc : calls.funcs) {
+    if (fc->VpiName() != "gmtime") continue;
+    if (fc->Tf_call_args() && !fc->Tf_call_args()->empty()) {
+      EXPECT_EQ(fc->Function(), gmtimeOf);
+      ofReal++;
+    } else {
+      EXPECT_EQ(fc->Function(), gmtimeNow);
+      bare++;
+    }
+  }
+  for (const task_call* tc : calls.tasks) {
+    EXPECT_EQ(tc->Task(), stop);
+    stops++;
+  }
+  EXPECT_NE(bare, 0u);
+  EXPECT_NE(ofReal, 0u);
+  EXPECT_NE(stops, 0u);
+}
+
+// -synth: a subprogram std.env only declares runs nothing, so its REAL or
+// access result is no non-synthesizable construct of a design that uses
+// the package without calling it (UHDM SynthSubset).  One the package body
+// implements is reported as before.
+TEST(VhdlUhdmBuilder, BodilessLibrarySubprogramsAreNotReportedUnderSynth) {
+  VhdlDesign::Options options;
+  options.precompiledSources.emplace_back("std/env.vhdl", R"(
+package env is
+  impure function epoch return real;
+  impure function getenv(name : string) return string;
+  function seconds(x : real) return real;
+end package;
+)");
+  options.precompiledSources.emplace_back("std/env-body.vhdl", R"(
+package body env is
+  function seconds(x : real) return real is
+  begin
+    return x;
+  end function;
+end package body;
+)");
+  options.args = {"-synth"};
+  VhdlDesign d({{"t.vhd", R"(
+use std.env.all;
+entity t is port (i : in bit; o : out bit); end;
+architecture a of t is
+begin
+  o <= i;
+end;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  EXPECT_EQ(d.reports(ErrorDefinition::UHDM_NON_SYNTHESIZABLE),
+            (std::vector<std::string>{"seconds"}));
+}
+
+// A call no overload of its name has the arity of stays unbound: f and
+// f(1.0, 2.0) are no call of f(x : real), to which they were bound by name.
+// A formal associated in parts counts once.
+TEST(VhdlUhdmBuilder, CallOfNoOverloadOfItsArityStaysUnbound) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+package p is
+  function f(x : real) return integer;
+  procedure q(res : out bit_vector);
+end package;
+package body p is
+  function f(x : real) return integer is
+  begin
+    return integer(x);
+  end function;
+  procedure q(res : out bit_vector) is
+  begin
+    res := (res'range => '1');
+  end procedure;
+end package body;
+use work.p.all;
+entity t is port (o : out integer); end;
+architecture a of t is
+begin
+  process
+    variable v : integer;
+    variable r : bit_vector(3 downto 0);
+    variable rx : bit;
+  begin
+    v := f(1.0);
+    v := f;
+    v := f(1.0, 2.0);
+    q(res(1 to 4) => r, res(0) => rx);
+    o <= v;
+    wait;
+  end process;
+end;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  struct Calls : public UhdmListener {
+    std::vector<const func_call*> funcs;
+    std::vector<const task_call*> tasks;
+    void enterFunc_call(const func_call* c) override { funcs.push_back(c); }
+    void enterTask_call(const task_call* c) override { tasks.push_back(c); }
+  } calls;
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Process(), nullptr);
+  for (const process_stmt* ps : *top->Process()) calls.listenAny(ps);
+  std::set<size_t> arities;
+  for (const func_call* fc : calls.funcs) {
+    if (fc->VpiName() != "f") continue;
+    const size_t n = fc->Tf_call_args() ? fc->Tf_call_args()->size() : 0;
+    arities.insert(n);
+    if (n == 1)
+      EXPECT_NE(fc->Function(), nullptr);
+    else
+      EXPECT_EQ(fc->Function(), nullptr) << "f with " << n << " actuals";
+  }
+  EXPECT_EQ(arities, (std::set<size_t>{0, 1, 2}));
+  // A formal associated in parts, one of them a slice: a call of q.
+  ASSERT_FALSE(calls.tasks.empty());
+  for (const task_call* tc : calls.tasks) EXPECT_NE(tc->Task(), nullptr);
+}
+
 // SOH & "ab" is a string of three characters: ExprEval folds the
 // character to one character, not to its eight bits written as '0' and
 // '1' (#4804).
