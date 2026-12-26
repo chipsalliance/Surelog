@@ -17,30 +17,32 @@ assignment                                            31
 attribute_name                                         4
 begin                                                 22
 bit_typespec                                           1
+bit_var                                               10
+chandle_var                                            4
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                             166
+constant                                             175
 cont_assign                                           10
 design                                                 1
-enum_const                                            30
-enum_typespec                                          6
-enum_var                                               1
+enum_const                                            34
+enum_typespec                                          7
+enum_var                                               7
 func_call                                             20
-function                                              24
+function                                              70
 hier_path                                             44
 if_else                                                2
 if_stmt                                                4
 import_typespec                                        2
 int_typespec                                          21
-int_var                                               26
+int_var                                               29
 integer_net                                            2
-io_decl                                               36
+io_decl                                               93
 logic_net                                              8
 logic_typespec                                         5
-logic_var                                              4
+logic_var                                             20
 module_inst                                            2
-operation                                            164
+operation                                            166
 package                                                3
 param_assign                                           8
 parameter                                              8
@@ -48,15 +50,15 @@ part_select                                            1
 port                                                  10
 range                                                 14
 real_typespec                                          1
-real_var                                               4
-ref_obj                                              236
-ref_typespec                                         150
+real_var                                               5
+ref_obj                                              239
+ref_typespec                                         256
 return_stmt                                           16
 string_typespec                                        1
 struct_typespec                                        3
-struct_var                                             7
-task                                                   8
-time_typespec                                          1
+struct_var                                            13
+task                                                  28
+time_typespec                                          2
 typespec_member                                       15
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
@@ -67,30 +69,32 @@ assignment                                            93
 attribute_name                                         9
 begin                                                 54
 bit_typespec                                           1
+bit_var                                               10
+chandle_var                                            4
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                             166
+constant                                             175
 cont_assign                                           10
 design                                                 1
-enum_const                                            35
-enum_typespec                                          7
-enum_var                                               1
+enum_const                                            39
+enum_typespec                                          8
+enum_var                                               7
 func_call                                             45
-function                                              51
+function                                             143
 hier_path                                            104
 if_else                                                6
 if_stmt                                               10
 import_typespec                                        2
 int_typespec                                          21
-int_var                                               66
+int_var                                               69
 integer_net                                            2
-io_decl                                               76
+io_decl                                              164
 logic_net                                              8
 logic_typespec                                         5
-logic_var                                              4
+logic_var                                             20
 module_inst                                            2
-operation                                            402
+operation                                            406
 package                                                3
 param_assign                                          13
 parameter                                             18
@@ -98,15 +102,15 @@ part_select                                            2
 port                                                  10
 range                                                 14
 real_typespec                                          1
-real_var                                               6
-ref_obj                                              586
-ref_typespec                                         271
+real_var                                               7
+ref_obj                                              591
+ref_typespec                                         410
 return_stmt                                           36
 string_typespec                                        1
 struct_typespec                                        3
-struct_var                                             9
-task                                                   8
-time_typespec                                          1
+struct_var                                            15
+task                                                  31
+time_typespec                                          2
 typespec_member                                       15
 === UHDM Object Stats End ===
 [WRN:UH0720] ${SURELOG_DIR}/build/bin/pkg/std/env-body.vhdl:105:14: Non-synthesizable construct "rest".
@@ -6415,6 +6419,2171 @@ design: (dut)
     |vpiInstance:
     \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
     |vhpiIsPureP:1
+  |vpiTaskFunc:
+  \_task: (std@env.stop), line:43:3, endln:43:35
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:stop
+    |vpiFullName:std@env.stop
+    |vpiIODecl:
+    \_io_decl: (status), line:43:19, endln:43:25
+      |vpiParent:
+      \_task: (std@env.stop), line:43:3, endln:43:35
+      |vpiDirection:1
+      |vpiName:status
+      |vpiTypedef:
+      \_ref_typespec: (env::stop::status::integer)
+        |vpiParent:
+        \_io_decl: (status), line:43:19, endln:43:25
+        |vpiName:integer
+        |vpiFullName:env::stop::status::integer
+        |vpiActual:
+        \_int_typespec: (integer)
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_task: (std@env.stop), line:44:3, endln:44:17
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:stop
+    |vpiFullName:std@env.stop
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_task: (std@env.finish), line:45:3, endln:45:37
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:finish
+    |vpiFullName:std@env.finish
+    |vpiIODecl:
+    \_io_decl: (status), line:45:21, endln:45:27
+      |vpiParent:
+      \_task: (std@env.finish), line:45:3, endln:45:37
+      |vpiDirection:1
+      |vpiName:status
+      |vpiTypedef:
+      \_ref_typespec: (env::finish::status::integer)
+        |vpiParent:
+        \_io_decl: (status), line:45:21, endln:45:27
+        |vpiName:integer
+        |vpiFullName:env::finish::status::integer
+        |vpiActual:
+        \_int_typespec: (integer)
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_task: (std@env.finish), line:46:3, endln:46:19
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:finish
+    |vpiFullName:std@env.finish
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.resolution_limit), line:48:3, endln:48:48
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:resolution_limit
+    |vpiFullName:std@env.resolution_limit
+    |vpiReturn:
+    \_logic_var: (std@env.resolution_limit.resolution_limit), line:48:3, endln:48:48
+      |vpiParent:
+      \_function: (std@env.resolution_limit), line:48:3, endln:48:48
+      |vpiTypespec:
+      \_ref_typespec: (env::resolution_limit::resolution_limit::delay_length)
+        |vpiParent:
+        \_logic_var: (std@env.resolution_limit.resolution_limit), line:48:3, endln:48:48
+        |vpiName:delay_length
+        |vpiFullName:env::resolution_limit::resolution_limit::delay_length
+        |vpiActual:
+        \_time_typespec: (delay_length)
+      |vpiName:resolution_limit
+      |vpiFullName:std@env.resolution_limit.resolution_limit
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vhpiIsPureP:1
+  |vpiTaskFunc:
+  \_function: (std@env.localtime), line:75:3, endln:75:47
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:localtime
+    |vpiFullName:std@env.localtime
+    |vpiReturn:
+    \_struct_var: (std@env.localtime.localtime), line:75:3, endln:75:47
+      |vpiParent:
+      \_function: (std@env.localtime), line:75:3, endln:75:47
+      |vpiTypespec:
+      \_ref_typespec: (env::localtime::localtime::time_record)
+        |vpiParent:
+        \_struct_var: (std@env.localtime.localtime), line:75:3, endln:75:47
+        |vpiName:time_record
+        |vpiFullName:env::localtime::localtime::time_record
+        |vpiActual:
+        \_struct_typespec: (time_record), line:61:3, endln:71:26
+      |vpiName:localtime
+      |vpiFullName:std@env.localtime.localtime
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.gmtime), line:79:3, endln:79:44
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:gmtime
+    |vpiFullName:std@env.gmtime
+    |vpiReturn:
+    \_struct_var: (std@env.gmtime.gmtime), line:79:3, endln:79:44
+      |vpiParent:
+      \_function: (std@env.gmtime), line:79:3, endln:79:44
+      |vpiTypespec:
+      \_ref_typespec: (env::gmtime::gmtime::time_record)
+        |vpiParent:
+        \_struct_var: (std@env.gmtime.gmtime), line:79:3, endln:79:44
+        |vpiName:time_record
+        |vpiFullName:env::gmtime::gmtime::time_record
+        |vpiActual:
+        \_struct_typespec: (time_record), line:61:3, endln:71:26
+      |vpiName:gmtime
+      |vpiFullName:std@env.gmtime.gmtime
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.epoch), line:83:3, endln:83:36
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:epoch
+    |vpiFullName:std@env.epoch
+    |vpiReturn:
+    \_real_var: (std@env.epoch.epoch), line:83:3, endln:83:36
+      |vpiParent:
+      \_function: (std@env.epoch), line:83:3, endln:83:36
+      |vpiTypespec:
+      \_ref_typespec: (env::epoch::epoch::real)
+        |vpiParent:
+        \_real_var: (std@env.epoch.epoch), line:83:3, endln:83:36
+        |vpiName:real
+        |vpiFullName:env::epoch::epoch::real
+        |vpiActual:
+        \_real_typespec: (real)
+      |vpiName:epoch
+      |vpiFullName:std@env.epoch.epoch
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.localtime), line:86:3, endln:86:53
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:localtime
+    |vpiFullName:std@env.localtime
+    |vpiReturn:
+    \_struct_var: (std@env.localtime.localtime), line:86:3, endln:86:53
+      |vpiParent:
+      \_function: (std@env.localtime), line:86:3, endln:86:53
+      |vpiTypespec:
+      \_ref_typespec: (env::localtime::localtime::time_record)
+        |vpiParent:
+        \_struct_var: (std@env.localtime.localtime), line:86:3, endln:86:53
+        |vpiName:time_record
+        |vpiFullName:env::localtime::localtime::time_record
+        |vpiActual:
+        \_struct_typespec: (time_record), line:61:3, endln:71:26
+      |vpiName:localtime
+      |vpiFullName:std@env.localtime.localtime
+    |vpiIODecl:
+    \_io_decl: (timer), line:86:22, endln:86:27
+      |vpiParent:
+      \_function: (std@env.localtime), line:86:3, endln:86:53
+      |vpiDirection:1
+      |vpiName:timer
+      |vpiTypedef:
+      \_ref_typespec: (env::localtime::timer::real)
+        |vpiParent:
+        \_io_decl: (timer), line:86:22, endln:86:27
+        |vpiName:real
+        |vpiFullName:env::localtime::timer::real
+        |vpiActual:
+        \_real_typespec: (real)
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vhpiIsPureP:1
+  |vpiTaskFunc:
+  \_function: (std@env.localtime), line:93:3, endln:93:59
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:localtime
+    |vpiFullName:std@env.localtime
+    |vpiReturn:
+    \_struct_var: (std@env.localtime.localtime), line:93:3, endln:93:59
+      |vpiParent:
+      \_function: (std@env.localtime), line:93:3, endln:93:59
+      |vpiTypespec:
+      \_ref_typespec: (env::localtime::localtime::time_record)
+        |vpiParent:
+        \_struct_var: (std@env.localtime.localtime), line:93:3, endln:93:59
+        |vpiName:time_record
+        |vpiFullName:env::localtime::localtime::time_record
+        |vpiActual:
+        \_struct_typespec: (time_record), line:61:3, endln:71:26
+      |vpiName:localtime
+      |vpiFullName:std@env.localtime.localtime
+    |vpiIODecl:
+    \_io_decl: (trec), line:93:22, endln:93:26
+      |vpiParent:
+      \_function: (std@env.localtime), line:93:3, endln:93:59
+      |vpiDirection:1
+      |vpiName:trec
+      |vpiTypedef:
+      \_ref_typespec: (env::localtime::trec::time_record)
+        |vpiParent:
+        \_io_decl: (trec), line:93:22, endln:93:26
+        |vpiName:time_record
+        |vpiFullName:env::localtime::trec::time_record
+        |vpiActual:
+        \_struct_typespec: (time_record), line:61:3, endln:71:26
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vhpiIsPureP:1
+  |vpiTaskFunc:
+  \_function: (std@env.gmtime), line:94:3, endln:94:56
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:gmtime
+    |vpiFullName:std@env.gmtime
+    |vpiReturn:
+    \_struct_var: (std@env.gmtime.gmtime), line:94:3, endln:94:56
+      |vpiParent:
+      \_function: (std@env.gmtime), line:94:3, endln:94:56
+      |vpiTypespec:
+      \_ref_typespec: (env::gmtime::gmtime::time_record)
+        |vpiParent:
+        \_struct_var: (std@env.gmtime.gmtime), line:94:3, endln:94:56
+        |vpiName:time_record
+        |vpiFullName:env::gmtime::gmtime::time_record
+        |vpiActual:
+        \_struct_typespec: (time_record), line:61:3, endln:71:26
+      |vpiName:gmtime
+      |vpiFullName:std@env.gmtime.gmtime
+    |vpiIODecl:
+    \_io_decl: (trec), line:94:19, endln:94:23
+      |vpiParent:
+      \_function: (std@env.gmtime), line:94:3, endln:94:56
+      |vpiDirection:1
+      |vpiName:trec
+      |vpiTypedef:
+      \_ref_typespec: (env::gmtime::trec::time_record)
+        |vpiParent:
+        \_io_decl: (trec), line:94:19, endln:94:23
+        |vpiName:time_record
+        |vpiFullName:env::gmtime::trec::time_record
+        |vpiActual:
+        \_struct_typespec: (time_record), line:61:3, endln:71:26
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vhpiIsPureP:1
+  |vpiTaskFunc:
+  \_function: (std@env.-), line:101:3, endln:101:66
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:-
+    |vpiFullName:std@env.-
+    |vpiReturn:
+    \_struct_var: (std@env.-.-), line:101:3, endln:101:66
+      |vpiParent:
+      \_function: (std@env.-), line:101:3, endln:101:66
+      |vpiTypespec:
+      \_ref_typespec: (env::-::-::time_record)
+        |vpiParent:
+        \_struct_var: (std@env.-.-), line:101:3, endln:101:66
+        |vpiName:time_record
+        |vpiFullName:env::-::-::time_record
+        |vpiActual:
+        \_struct_typespec: (time_record), line:61:3, endln:71:26
+      |vpiName:-
+      |vpiFullName:std@env.-.-
+    |vpiIODecl:
+    \_io_decl: (delta), line:101:16, endln:101:21
+      |vpiParent:
+      \_function: (std@env.-), line:101:3, endln:101:66
+      |vpiDirection:1
+      |vpiName:delta
+      |vpiTypedef:
+      \_ref_typespec: (env::-::delta::real)
+        |vpiParent:
+        \_io_decl: (delta), line:101:16, endln:101:21
+        |vpiName:real
+        |vpiFullName:env::-::delta::real
+        |vpiActual:
+        \_real_typespec: (real)
+      |vpiObjectClass:1
+    |vpiIODecl:
+    \_io_decl: (trec), line:101:29, endln:101:33
+      |vpiParent:
+      \_function: (std@env.-), line:101:3, endln:101:66
+      |vpiDirection:1
+      |vpiName:trec
+      |vpiTypedef:
+      \_ref_typespec: (env::-::trec::time_record)
+        |vpiParent:
+        \_io_decl: (trec), line:101:29, endln:101:33
+        |vpiName:time_record
+        |vpiFullName:env::-::trec::time_record
+        |vpiActual:
+        \_struct_typespec: (time_record), line:61:3, endln:71:26
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vhpiIsPureP:1
+  |vpiTaskFunc:
+  \_function: (std@env.getenv), line:120:3, endln:120:54
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:getenv
+    |vpiFullName:std@env.getenv
+    |vpiReturn:
+    \_logic_var: (std@env.getenv.getenv), line:120:3, endln:120:54
+      |vpiParent:
+      \_function: (std@env.getenv), line:120:3, endln:120:54
+      |vpiTypespec:
+      \_ref_typespec: (env::getenv::getenv::string)
+        |vpiParent:
+        \_logic_var: (std@env.getenv.getenv), line:120:3, endln:120:54
+        |vpiName:string
+        |vpiFullName:env::getenv::getenv::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiName:getenv
+      |vpiFullName:std@env.getenv.getenv
+    |vpiIODecl:
+    \_io_decl: (name), line:120:26, endln:120:30
+      |vpiParent:
+      \_function: (std@env.getenv), line:120:3, endln:120:54
+      |vpiDirection:1
+      |vpiName:name
+      |vpiTypedef:
+      \_ref_typespec: (env::getenv::name::string)
+        |vpiParent:
+        \_io_decl: (name), line:120:26, endln:120:30
+        |vpiName:string
+        |vpiFullName:env::getenv::name::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.getenv), line:121:3, endln:121:52
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:getenv
+    |vpiFullName:std@env.getenv
+    |vpiReturn:
+    \_chandle_var: (std@env.getenv.getenv), line:121:3, endln:121:52
+      |vpiParent:
+      \_function: (std@env.getenv), line:121:3, endln:121:52
+      |vpiTypespec:
+      \_ref_typespec: (env::getenv::getenv::line)
+        |vpiParent:
+        \_chandle_var: (std@env.getenv.getenv), line:121:3, endln:121:52
+        |vpiName:line
+        |vpiFullName:env::getenv::getenv::line
+        |vpiActual:
+        \_access_typespec: (line)
+      |vpiName:getenv
+      |vpiFullName:std@env.getenv.getenv
+    |vpiIODecl:
+    \_io_decl: (name), line:121:26, endln:121:30
+      |vpiParent:
+      \_function: (std@env.getenv), line:121:3, endln:121:52
+      |vpiDirection:1
+      |vpiName:name
+      |vpiTypedef:
+      \_ref_typespec: (env::getenv::name::string)
+        |vpiParent:
+        \_io_decl: (name), line:121:26, endln:121:30
+        |vpiName:string
+        |vpiFullName:env::getenv::name::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.vhdl_version), line:124:3, endln:124:45
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:vhdl_version
+    |vpiFullName:std@env.vhdl_version
+    |vpiReturn:
+    \_logic_var: (std@env.vhdl_version.vhdl_version), line:124:3, endln:124:45
+      |vpiParent:
+      \_function: (std@env.vhdl_version), line:124:3, endln:124:45
+      |vpiTypespec:
+      \_ref_typespec: (env::vhdl_version::vhdl_version::string)
+        |vpiParent:
+        \_logic_var: (std@env.vhdl_version.vhdl_version), line:124:3, endln:124:45
+        |vpiName:string
+        |vpiFullName:env::vhdl_version::vhdl_version::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiName:vhdl_version
+      |vpiFullName:std@env.vhdl_version.vhdl_version
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.tool_type), line:125:3, endln:125:38
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:tool_type
+    |vpiFullName:std@env.tool_type
+    |vpiReturn:
+    \_logic_var: (std@env.tool_type.tool_type), line:125:3, endln:125:38
+      |vpiParent:
+      \_function: (std@env.tool_type), line:125:3, endln:125:38
+      |vpiTypespec:
+      \_ref_typespec: (env::tool_type::tool_type::string)
+        |vpiParent:
+        \_logic_var: (std@env.tool_type.tool_type), line:125:3, endln:125:38
+        |vpiName:string
+        |vpiFullName:env::tool_type::tool_type::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiName:tool_type
+      |vpiFullName:std@env.tool_type.tool_type
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vhpiIsPureP:1
+  |vpiTaskFunc:
+  \_function: (std@env.tool_vendor), line:126:3, endln:126:38
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:tool_vendor
+    |vpiFullName:std@env.tool_vendor
+    |vpiReturn:
+    \_logic_var: (std@env.tool_vendor.tool_vendor), line:126:3, endln:126:38
+      |vpiParent:
+      \_function: (std@env.tool_vendor), line:126:3, endln:126:38
+      |vpiTypespec:
+      \_ref_typespec: (env::tool_vendor::tool_vendor::string)
+        |vpiParent:
+        \_logic_var: (std@env.tool_vendor.tool_vendor), line:126:3, endln:126:38
+        |vpiName:string
+        |vpiFullName:env::tool_vendor::tool_vendor::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiName:tool_vendor
+      |vpiFullName:std@env.tool_vendor.tool_vendor
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vhpiIsPureP:1
+  |vpiTaskFunc:
+  \_function: (std@env.tool_name), line:127:3, endln:127:38
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:tool_name
+    |vpiFullName:std@env.tool_name
+    |vpiReturn:
+    \_logic_var: (std@env.tool_name.tool_name), line:127:3, endln:127:38
+      |vpiParent:
+      \_function: (std@env.tool_name), line:127:3, endln:127:38
+      |vpiTypespec:
+      \_ref_typespec: (env::tool_name::tool_name::string)
+        |vpiParent:
+        \_logic_var: (std@env.tool_name.tool_name), line:127:3, endln:127:38
+        |vpiName:string
+        |vpiFullName:env::tool_name::tool_name::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiName:tool_name
+      |vpiFullName:std@env.tool_name.tool_name
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vhpiIsPureP:1
+  |vpiTaskFunc:
+  \_function: (std@env.tool_edition), line:128:3, endln:128:38
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:tool_edition
+    |vpiFullName:std@env.tool_edition
+    |vpiReturn:
+    \_logic_var: (std@env.tool_edition.tool_edition), line:128:3, endln:128:38
+      |vpiParent:
+      \_function: (std@env.tool_edition), line:128:3, endln:128:38
+      |vpiTypespec:
+      \_ref_typespec: (env::tool_edition::tool_edition::string)
+        |vpiParent:
+        \_logic_var: (std@env.tool_edition.tool_edition), line:128:3, endln:128:38
+        |vpiName:string
+        |vpiFullName:env::tool_edition::tool_edition::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiName:tool_edition
+      |vpiFullName:std@env.tool_edition.tool_edition
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vhpiIsPureP:1
+  |vpiTaskFunc:
+  \_function: (std@env.tool_version), line:129:3, endln:129:38
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:tool_version
+    |vpiFullName:std@env.tool_version
+    |vpiReturn:
+    \_logic_var: (std@env.tool_version.tool_version), line:129:3, endln:129:38
+      |vpiParent:
+      \_function: (std@env.tool_version), line:129:3, endln:129:38
+      |vpiTypespec:
+      \_ref_typespec: (env::tool_version::tool_version::string)
+        |vpiParent:
+        \_logic_var: (std@env.tool_version.tool_version), line:129:3, endln:129:38
+        |vpiName:string
+        |vpiFullName:env::tool_version::tool_version::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiName:tool_version
+      |vpiFullName:std@env.tool_version.tool_version
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vhpiIsPureP:1
+  |vpiTaskFunc:
+  \_task: (std@env.dir_open), line:212:3, endln:212:96
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:dir_open
+    |vpiFullName:std@env.dir_open
+    |vpiIODecl:
+    \_io_decl: (dir), line:212:28, endln:212:31
+      |vpiParent:
+      \_task: (std@env.dir_open), line:212:3, endln:212:96
+      |vpiDirection:2
+      |vpiName:dir
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_open::dir::directory)
+        |vpiParent:
+        \_io_decl: (dir), line:212:28, endln:212:31
+        |vpiName:directory
+        |vpiFullName:env::dir_open::dir::directory
+        |vpiActual:
+        \_struct_typespec: (directory), line:138:3, endln:141:14
+      |vpiObjectClass:3
+    |vpiIODecl:
+    \_io_decl: (path), line:212:49, endln:212:53
+      |vpiParent:
+      \_task: (std@env.dir_open), line:212:3, endln:212:96
+      |vpiDirection:1
+      |vpiName:path
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_open::path::string)
+        |vpiParent:
+        \_io_decl: (path), line:212:49, endln:212:53
+        |vpiName:string
+        |vpiFullName:env::dir_open::path::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiObjectClass:1
+    |vpiIODecl:
+    \_io_decl: (status), line:212:67, endln:212:73
+      |vpiParent:
+      \_task: (std@env.dir_open), line:212:3, endln:212:96
+      |vpiDirection:2
+      |vpiName:status
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_open::status::dir_open_status)
+        |vpiParent:
+        \_io_decl: (status), line:212:67, endln:212:73
+        |vpiName:dir_open_status
+        |vpiFullName:env::dir_open::status::dir_open_status
+        |vpiActual:
+        \_enum_typespec: (dir_open_status), line:146:3, endln:152:5
+      |vpiObjectClass:3
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.dir_open), line:213:3, endln:213:89
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:dir_open
+    |vpiFullName:std@env.dir_open
+    |vpiReturn:
+    \_enum_var: (std@env.dir_open.dir_open), line:213:3, endln:213:89
+      |vpiParent:
+      \_function: (std@env.dir_open), line:213:3, endln:213:89
+      |vpiTypespec:
+      \_ref_typespec: (env::dir_open::dir_open::dir_open_status)
+        |vpiParent:
+        \_enum_var: (std@env.dir_open.dir_open), line:213:3, endln:213:89
+        |vpiName:dir_open_status
+        |vpiFullName:env::dir_open::dir_open::dir_open_status
+        |vpiActual:
+        \_enum_typespec: (dir_open_status), line:146:3, endln:152:5
+      |vpiName:dir_open
+      |vpiFullName:std@env.dir_open.dir_open
+    |vpiIODecl:
+    \_io_decl: (dir), line:213:28, endln:213:31
+      |vpiParent:
+      \_function: (std@env.dir_open), line:213:3, endln:213:89
+      |vpiDirection:2
+      |vpiName:dir
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_open::dir::directory)
+        |vpiParent:
+        \_io_decl: (dir), line:213:28, endln:213:31
+        |vpiName:directory
+        |vpiFullName:env::dir_open::dir::directory
+        |vpiActual:
+        \_struct_typespec: (directory), line:138:3, endln:141:14
+      |vpiObjectClass:3
+    |vpiIODecl:
+    \_io_decl: (path), line:213:49, endln:213:53
+      |vpiParent:
+      \_function: (std@env.dir_open), line:213:3, endln:213:89
+      |vpiDirection:1
+      |vpiName:path
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_open::path::string)
+        |vpiParent:
+        \_io_decl: (path), line:213:49, endln:213:53
+        |vpiName:string
+        |vpiFullName:env::dir_open::path::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_task: (std@env.dir_close), line:214:3, endln:214:48
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:dir_close
+    |vpiFullName:std@env.dir_close
+    |vpiIODecl:
+    \_io_decl: (dir), line:214:29, endln:214:32
+      |vpiParent:
+      \_task: (std@env.dir_close), line:214:3, endln:214:48
+      |vpiDirection:1
+      |vpiName:dir
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_close::dir::directory)
+        |vpiParent:
+        \_io_decl: (dir), line:214:29, endln:214:32
+        |vpiName:directory
+        |vpiFullName:env::dir_close::dir::directory
+        |vpiActual:
+        \_struct_typespec: (directory), line:138:3, endln:141:14
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.dir_itemexists), line:216:3, endln:216:66
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:dir_itemexists
+    |vpiFullName:std@env.dir_itemexists
+    |vpiReturn:
+    \_bit_var: (std@env.dir_itemexists.dir_itemexists), line:216:3, endln:216:66
+      |vpiParent:
+      \_function: (std@env.dir_itemexists), line:216:3, endln:216:66
+      |vpiTypespec:
+      \_ref_typespec: (env::dir_itemexists::dir_itemexists::boolean)
+        |vpiParent:
+        \_bit_var: (std@env.dir_itemexists.dir_itemexists), line:216:3, endln:216:66
+        |vpiName:boolean
+        |vpiFullName:env::dir_itemexists::dir_itemexists::boolean
+        |vpiActual:
+        \_bit_typespec: (boolean)
+      |vpiName:dir_itemexists
+      |vpiFullName:std@env.dir_itemexists.dir_itemexists
+    |vpiIODecl:
+    \_io_decl: (path), line:216:34, endln:216:38
+      |vpiParent:
+      \_function: (std@env.dir_itemexists), line:216:3, endln:216:66
+      |vpiDirection:1
+      |vpiName:path
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_itemexists::path::string)
+        |vpiParent:
+        \_io_decl: (path), line:216:34, endln:216:38
+        |vpiName:string
+        |vpiFullName:env::dir_itemexists::path::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.dir_itemisdir), line:217:3, endln:217:65
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:dir_itemisdir
+    |vpiFullName:std@env.dir_itemisdir
+    |vpiReturn:
+    \_bit_var: (std@env.dir_itemisdir.dir_itemisdir), line:217:3, endln:217:65
+      |vpiParent:
+      \_function: (std@env.dir_itemisdir), line:217:3, endln:217:65
+      |vpiTypespec:
+      \_ref_typespec: (env::dir_itemisdir::dir_itemisdir::boolean)
+        |vpiParent:
+        \_bit_var: (std@env.dir_itemisdir.dir_itemisdir), line:217:3, endln:217:65
+        |vpiName:boolean
+        |vpiFullName:env::dir_itemisdir::dir_itemisdir::boolean
+        |vpiActual:
+        \_bit_typespec: (boolean)
+      |vpiName:dir_itemisdir
+      |vpiFullName:std@env.dir_itemisdir.dir_itemisdir
+    |vpiIODecl:
+    \_io_decl: (path), line:217:33, endln:217:37
+      |vpiParent:
+      \_function: (std@env.dir_itemisdir), line:217:3, endln:217:65
+      |vpiDirection:1
+      |vpiName:path
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_itemisdir::path::string)
+        |vpiParent:
+        \_io_decl: (path), line:217:33, endln:217:37
+        |vpiName:string
+        |vpiFullName:env::dir_itemisdir::path::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.dir_itemisfile), line:218:3, endln:218:66
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:dir_itemisfile
+    |vpiFullName:std@env.dir_itemisfile
+    |vpiReturn:
+    \_bit_var: (std@env.dir_itemisfile.dir_itemisfile), line:218:3, endln:218:66
+      |vpiParent:
+      \_function: (std@env.dir_itemisfile), line:218:3, endln:218:66
+      |vpiTypespec:
+      \_ref_typespec: (env::dir_itemisfile::dir_itemisfile::boolean)
+        |vpiParent:
+        \_bit_var: (std@env.dir_itemisfile.dir_itemisfile), line:218:3, endln:218:66
+        |vpiName:boolean
+        |vpiFullName:env::dir_itemisfile::dir_itemisfile::boolean
+        |vpiActual:
+        \_bit_typespec: (boolean)
+      |vpiName:dir_itemisfile
+      |vpiFullName:std@env.dir_itemisfile.dir_itemisfile
+    |vpiIODecl:
+    \_io_decl: (path), line:218:34, endln:218:38
+      |vpiParent:
+      \_function: (std@env.dir_itemisfile), line:218:3, endln:218:66
+      |vpiDirection:1
+      |vpiName:path
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_itemisfile::path::string)
+        |vpiParent:
+        \_io_decl: (path), line:218:34, endln:218:38
+        |vpiName:string
+        |vpiFullName:env::dir_itemisfile::path::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_task: (std@env.dir_workingdir), line:220:3, endln:220:81
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:dir_workingdir
+    |vpiFullName:std@env.dir_workingdir
+    |vpiIODecl:
+    \_io_decl: (path), line:220:34, endln:220:38
+      |vpiParent:
+      \_task: (std@env.dir_workingdir), line:220:3, endln:220:81
+      |vpiDirection:1
+      |vpiName:path
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_workingdir::path::string)
+        |vpiParent:
+        \_io_decl: (path), line:220:34, endln:220:38
+        |vpiName:string
+        |vpiFullName:env::dir_workingdir::path::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiObjectClass:1
+    |vpiIODecl:
+    \_io_decl: (status), line:220:52, endln:220:58
+      |vpiParent:
+      \_task: (std@env.dir_workingdir), line:220:3, endln:220:81
+      |vpiDirection:2
+      |vpiName:status
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_workingdir::status::dir_open_status)
+        |vpiParent:
+        \_io_decl: (status), line:220:52, endln:220:58
+        |vpiName:dir_open_status
+        |vpiFullName:env::dir_workingdir::status::dir_open_status
+        |vpiActual:
+        \_enum_typespec: (dir_open_status), line:146:3, endln:152:5
+      |vpiObjectClass:3
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.dir_workingdir), line:221:3, endln:221:74
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:dir_workingdir
+    |vpiFullName:std@env.dir_workingdir
+    |vpiReturn:
+    \_enum_var: (std@env.dir_workingdir.dir_workingdir), line:221:3, endln:221:74
+      |vpiParent:
+      \_function: (std@env.dir_workingdir), line:221:3, endln:221:74
+      |vpiTypespec:
+      \_ref_typespec: (env::dir_workingdir::dir_workingdir::dir_open_status)
+        |vpiParent:
+        \_enum_var: (std@env.dir_workingdir.dir_workingdir), line:221:3, endln:221:74
+        |vpiName:dir_open_status
+        |vpiFullName:env::dir_workingdir::dir_workingdir::dir_open_status
+        |vpiActual:
+        \_enum_typespec: (dir_open_status), line:146:3, endln:152:5
+      |vpiName:dir_workingdir
+      |vpiFullName:std@env.dir_workingdir.dir_workingdir
+    |vpiIODecl:
+    \_io_decl: (path), line:221:34, endln:221:38
+      |vpiParent:
+      \_function: (std@env.dir_workingdir), line:221:3, endln:221:74
+      |vpiDirection:1
+      |vpiName:path
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_workingdir::path::string)
+        |vpiParent:
+        \_io_decl: (path), line:221:34, endln:221:38
+        |vpiName:string
+        |vpiFullName:env::dir_workingdir::path::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.dir_workingdir), line:222:3, endln:222:47
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:dir_workingdir
+    |vpiFullName:std@env.dir_workingdir
+    |vpiReturn:
+    \_logic_var: (std@env.dir_workingdir.dir_workingdir), line:222:3, endln:222:47
+      |vpiParent:
+      \_function: (std@env.dir_workingdir), line:222:3, endln:222:47
+      |vpiTypespec:
+      \_ref_typespec: (env::dir_workingdir::dir_workingdir::string)
+        |vpiParent:
+        \_logic_var: (std@env.dir_workingdir.dir_workingdir), line:222:3, endln:222:47
+        |vpiName:string
+        |vpiFullName:env::dir_workingdir::dir_workingdir::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiName:dir_workingdir
+      |vpiFullName:std@env.dir_workingdir.dir_workingdir
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_task: (std@env.dir_createdir), line:224:3, endln:224:82
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:dir_createdir
+    |vpiFullName:std@env.dir_createdir
+    |vpiIODecl:
+    \_io_decl: (path), line:224:33, endln:224:37
+      |vpiParent:
+      \_task: (std@env.dir_createdir), line:224:3, endln:224:82
+      |vpiDirection:1
+      |vpiName:path
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_createdir::path::string)
+        |vpiParent:
+        \_io_decl: (path), line:224:33, endln:224:37
+        |vpiName:string
+        |vpiFullName:env::dir_createdir::path::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiObjectClass:1
+    |vpiIODecl:
+    \_io_decl: (status), line:224:51, endln:224:57
+      |vpiParent:
+      \_task: (std@env.dir_createdir), line:224:3, endln:224:82
+      |vpiDirection:2
+      |vpiName:status
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_createdir::status::dir_create_status)
+        |vpiParent:
+        \_io_decl: (status), line:224:51, endln:224:57
+        |vpiName:dir_create_status
+        |vpiFullName:env::dir_createdir::status::dir_create_status
+        |vpiActual:
+        \_enum_typespec: (dir_create_status), line:163:3, endln:168:5
+      |vpiObjectClass:3
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_task: (std@env.dir_createdir), line:225:3, endln:225:104
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:dir_createdir
+    |vpiFullName:std@env.dir_createdir
+    |vpiIODecl:
+    \_io_decl: (path), line:225:33, endln:225:37
+      |vpiParent:
+      \_task: (std@env.dir_createdir), line:225:3, endln:225:104
+      |vpiDirection:1
+      |vpiName:path
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_createdir::path::string)
+        |vpiParent:
+        \_io_decl: (path), line:225:33, endln:225:37
+        |vpiName:string
+        |vpiFullName:env::dir_createdir::path::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiObjectClass:1
+    |vpiIODecl:
+    \_io_decl: (parents), line:225:51, endln:225:58
+      |vpiParent:
+      \_task: (std@env.dir_createdir), line:225:3, endln:225:104
+      |vpiDirection:1
+      |vpiName:parents
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_createdir::parents::boolean)
+        |vpiParent:
+        \_io_decl: (parents), line:225:51, endln:225:58
+        |vpiName:boolean
+        |vpiFullName:env::dir_createdir::parents::boolean
+        |vpiActual:
+        \_bit_typespec: (boolean)
+      |vpiObjectClass:1
+    |vpiIODecl:
+    \_io_decl: (status), line:225:73, endln:225:79
+      |vpiParent:
+      \_task: (std@env.dir_createdir), line:225:3, endln:225:104
+      |vpiDirection:2
+      |vpiName:status
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_createdir::status::dir_create_status)
+        |vpiParent:
+        \_io_decl: (status), line:225:73, endln:225:79
+        |vpiName:dir_create_status
+        |vpiFullName:env::dir_createdir::status::dir_create_status
+        |vpiActual:
+        \_enum_typespec: (dir_create_status), line:163:3, endln:168:5
+      |vpiObjectClass:3
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.dir_createdir), line:226:3, endln:226:106
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:dir_createdir
+    |vpiFullName:std@env.dir_createdir
+    |vpiReturn:
+    \_enum_var: (std@env.dir_createdir.dir_createdir), line:226:3, endln:226:106
+      |vpiParent:
+      \_function: (std@env.dir_createdir), line:226:3, endln:226:106
+      |vpiTypespec:
+      \_ref_typespec: (env::dir_createdir::dir_createdir::dir_create_status)
+        |vpiParent:
+        \_enum_var: (std@env.dir_createdir.dir_createdir), line:226:3, endln:226:106
+        |vpiName:dir_create_status
+        |vpiFullName:env::dir_createdir::dir_createdir::dir_create_status
+        |vpiActual:
+        \_enum_typespec: (dir_create_status), line:163:3, endln:168:5
+      |vpiName:dir_createdir
+      |vpiFullName:std@env.dir_createdir.dir_createdir
+    |vpiIODecl:
+    \_io_decl: (path), line:226:33, endln:226:37
+      |vpiParent:
+      \_function: (std@env.dir_createdir), line:226:3, endln:226:106
+      |vpiDirection:1
+      |vpiName:path
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_createdir::path::string)
+        |vpiParent:
+        \_io_decl: (path), line:226:33, endln:226:37
+        |vpiName:string
+        |vpiFullName:env::dir_createdir::path::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiObjectClass:1
+    |vpiIODecl:
+    \_io_decl: (parents), line:226:51, endln:226:58
+      |vpiParent:
+      \_function: (std@env.dir_createdir), line:226:3, endln:226:106
+      |vpiDirection:1
+      |vpiName:parents
+      |vpiExpr:
+      \_constant: , line:226:75, endln:226:80
+        |vpiParent:
+        \_io_decl: (parents), line:226:51, endln:226:58
+        |vpiDecompile:false
+        |vpiSize:1
+        |BIN:0
+        |vpiConstType:3
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_createdir::parents::boolean)
+        |vpiParent:
+        \_io_decl: (parents), line:226:51, endln:226:58
+        |vpiName:boolean
+        |vpiFullName:env::dir_createdir::parents::boolean
+        |vpiActual:
+        \_bit_typespec: (boolean)
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_task: (std@env.dir_deletedir), line:227:3, endln:227:82
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:dir_deletedir
+    |vpiFullName:std@env.dir_deletedir
+    |vpiIODecl:
+    \_io_decl: (path), line:227:33, endln:227:37
+      |vpiParent:
+      \_task: (std@env.dir_deletedir), line:227:3, endln:227:82
+      |vpiDirection:1
+      |vpiName:path
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_deletedir::path::string)
+        |vpiParent:
+        \_io_decl: (path), line:227:33, endln:227:37
+        |vpiName:string
+        |vpiFullName:env::dir_deletedir::path::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiObjectClass:1
+    |vpiIODecl:
+    \_io_decl: (status), line:227:51, endln:227:57
+      |vpiParent:
+      \_task: (std@env.dir_deletedir), line:227:3, endln:227:82
+      |vpiDirection:2
+      |vpiName:status
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_deletedir::status::dir_delete_status)
+        |vpiParent:
+        \_io_decl: (status), line:227:51, endln:227:57
+        |vpiName:dir_delete_status
+        |vpiFullName:env::dir_deletedir::status::dir_delete_status
+        |vpiActual:
+        \_enum_typespec: (dir_delete_status), line:179:3, endln:185:5
+      |vpiObjectClass:3
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_task: (std@env.dir_deletedir), line:228:3, endln:228:106
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:dir_deletedir
+    |vpiFullName:std@env.dir_deletedir
+    |vpiIODecl:
+    \_io_decl: (path), line:228:33, endln:228:37
+      |vpiParent:
+      \_task: (std@env.dir_deletedir), line:228:3, endln:228:106
+      |vpiDirection:1
+      |vpiName:path
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_deletedir::path::string)
+        |vpiParent:
+        \_io_decl: (path), line:228:33, endln:228:37
+        |vpiName:string
+        |vpiFullName:env::dir_deletedir::path::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiObjectClass:1
+    |vpiIODecl:
+    \_io_decl: (recursive), line:228:51, endln:228:60
+      |vpiParent:
+      \_task: (std@env.dir_deletedir), line:228:3, endln:228:106
+      |vpiDirection:1
+      |vpiName:recursive
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_deletedir::recursive::boolean)
+        |vpiParent:
+        \_io_decl: (recursive), line:228:51, endln:228:60
+        |vpiName:boolean
+        |vpiFullName:env::dir_deletedir::recursive::boolean
+        |vpiActual:
+        \_bit_typespec: (boolean)
+      |vpiObjectClass:1
+    |vpiIODecl:
+    \_io_decl: (status), line:228:75, endln:228:81
+      |vpiParent:
+      \_task: (std@env.dir_deletedir), line:228:3, endln:228:106
+      |vpiDirection:2
+      |vpiName:status
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_deletedir::status::dir_delete_status)
+        |vpiParent:
+        \_io_decl: (status), line:228:75, endln:228:81
+        |vpiName:dir_delete_status
+        |vpiFullName:env::dir_deletedir::status::dir_delete_status
+        |vpiActual:
+        \_enum_typespec: (dir_delete_status), line:179:3, endln:185:5
+      |vpiObjectClass:3
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.dir_deletedir), line:229:3, endln:229:108
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:dir_deletedir
+    |vpiFullName:std@env.dir_deletedir
+    |vpiReturn:
+    \_enum_var: (std@env.dir_deletedir.dir_deletedir), line:229:3, endln:229:108
+      |vpiParent:
+      \_function: (std@env.dir_deletedir), line:229:3, endln:229:108
+      |vpiTypespec:
+      \_ref_typespec: (env::dir_deletedir::dir_deletedir::dir_delete_status)
+        |vpiParent:
+        \_enum_var: (std@env.dir_deletedir.dir_deletedir), line:229:3, endln:229:108
+        |vpiName:dir_delete_status
+        |vpiFullName:env::dir_deletedir::dir_deletedir::dir_delete_status
+        |vpiActual:
+        \_enum_typespec: (dir_delete_status), line:179:3, endln:185:5
+      |vpiName:dir_deletedir
+      |vpiFullName:std@env.dir_deletedir.dir_deletedir
+    |vpiIODecl:
+    \_io_decl: (path), line:229:33, endln:229:37
+      |vpiParent:
+      \_function: (std@env.dir_deletedir), line:229:3, endln:229:108
+      |vpiDirection:1
+      |vpiName:path
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_deletedir::path::string)
+        |vpiParent:
+        \_io_decl: (path), line:229:33, endln:229:37
+        |vpiName:string
+        |vpiFullName:env::dir_deletedir::path::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiObjectClass:1
+    |vpiIODecl:
+    \_io_decl: (recursive), line:229:51, endln:229:60
+      |vpiParent:
+      \_function: (std@env.dir_deletedir), line:229:3, endln:229:108
+      |vpiDirection:1
+      |vpiName:recursive
+      |vpiExpr:
+      \_constant: , line:229:77, endln:229:82
+        |vpiParent:
+        \_io_decl: (recursive), line:229:51, endln:229:60
+        |vpiDecompile:false
+        |vpiSize:1
+        |BIN:0
+        |vpiConstType:3
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_deletedir::recursive::boolean)
+        |vpiParent:
+        \_io_decl: (recursive), line:229:51, endln:229:60
+        |vpiName:boolean
+        |vpiFullName:env::dir_deletedir::recursive::boolean
+        |vpiActual:
+        \_bit_typespec: (boolean)
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_task: (std@env.dir_deletefile), line:230:3, endln:230:84
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:dir_deletefile
+    |vpiFullName:std@env.dir_deletefile
+    |vpiIODecl:
+    \_io_decl: (path), line:230:34, endln:230:38
+      |vpiParent:
+      \_task: (std@env.dir_deletefile), line:230:3, endln:230:84
+      |vpiDirection:1
+      |vpiName:path
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_deletefile::path::string)
+        |vpiParent:
+        \_io_decl: (path), line:230:34, endln:230:38
+        |vpiName:string
+        |vpiFullName:env::dir_deletefile::path::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiObjectClass:1
+    |vpiIODecl:
+    \_io_decl: (status), line:230:52, endln:230:58
+      |vpiParent:
+      \_task: (std@env.dir_deletefile), line:230:3, endln:230:84
+      |vpiDirection:2
+      |vpiName:status
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_deletefile::status::file_delete_status)
+        |vpiParent:
+        \_io_decl: (status), line:230:52, endln:230:58
+        |vpiName:file_delete_status
+        |vpiFullName:env::dir_deletefile::status::file_delete_status
+        |vpiActual:
+        \_enum_typespec: (file_delete_status), line:196:3, endln:201:5
+      |vpiObjectClass:3
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.dir_deletefile), line:231:3, endln:231:77
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:dir_deletefile
+    |vpiFullName:std@env.dir_deletefile
+    |vpiReturn:
+    \_enum_var: (std@env.dir_deletefile.dir_deletefile), line:231:3, endln:231:77
+      |vpiParent:
+      \_function: (std@env.dir_deletefile), line:231:3, endln:231:77
+      |vpiTypespec:
+      \_ref_typespec: (env::dir_deletefile::dir_deletefile::file_delete_status)
+        |vpiParent:
+        \_enum_var: (std@env.dir_deletefile.dir_deletefile), line:231:3, endln:231:77
+        |vpiName:file_delete_status
+        |vpiFullName:env::dir_deletefile::dir_deletefile::file_delete_status
+        |vpiActual:
+        \_enum_typespec: (file_delete_status), line:196:3, endln:201:5
+      |vpiName:dir_deletefile
+      |vpiFullName:std@env.dir_deletefile.dir_deletefile
+    |vpiIODecl:
+    \_io_decl: (path), line:231:34, endln:231:38
+      |vpiParent:
+      \_function: (std@env.dir_deletefile), line:231:3, endln:231:77
+      |vpiDirection:1
+      |vpiName:path
+      |vpiTypedef:
+      \_ref_typespec: (env::dir_deletefile::path::string)
+        |vpiParent:
+        \_io_decl: (path), line:231:34, endln:231:38
+        |vpiName:string
+        |vpiFullName:env::dir_deletefile::path::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.to_string), line:244:3, endln:244:75
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:to_string
+    |vpiFullName:std@env.to_string
+    |vpiReturn:
+    \_logic_var: (std@env.to_string.to_string), line:244:3, endln:244:75
+      |vpiParent:
+      \_function: (std@env.to_string), line:244:3, endln:244:75
+      |vpiTypespec:
+      \_ref_typespec: (env::to_string::to_string::string)
+        |vpiParent:
+        \_logic_var: (std@env.to_string.to_string), line:244:3, endln:244:75
+        |vpiName:string
+        |vpiFullName:env::to_string::to_string::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiName:to_string
+      |vpiFullName:std@env.to_string.to_string
+    |vpiIODecl:
+    \_io_decl: (call_path), line:244:30, endln:244:39
+      |vpiParent:
+      \_function: (std@env.to_string), line:244:3, endln:244:75
+      |vpiDirection:1
+      |vpiName:call_path
+      |vpiTypedef:
+      \_ref_typespec: (env::to_string::call_path::call_path_element)
+        |vpiParent:
+        \_io_decl: (call_path), line:244:30, endln:244:39
+        |vpiName:call_path_element
+        |vpiFullName:env::to_string::call_path::call_path_element
+        |vpiActual:
+        \_struct_typespec: (call_path_element), line:236:3, endln:241:14
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.to_string), line:249:3, endln:249:105
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:to_string
+    |vpiFullName:std@env.to_string
+    |vpiReturn:
+    \_logic_var: (std@env.to_string.to_string), line:249:3, endln:249:105
+      |vpiParent:
+      \_function: (std@env.to_string), line:249:3, endln:249:105
+      |vpiTypespec:
+      \_ref_typespec: (env::to_string::to_string::string)
+        |vpiParent:
+        \_logic_var: (std@env.to_string.to_string), line:249:3, endln:249:105
+        |vpiName:string
+        |vpiFullName:env::to_string::to_string::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiName:to_string
+      |vpiFullName:std@env.to_string.to_string
+    |vpiIODecl:
+    \_io_decl: (call_path), line:249:30, endln:249:39
+      |vpiParent:
+      \_function: (std@env.to_string), line:249:3, endln:249:105
+      |vpiDirection:1
+      |vpiName:call_path
+      |vpiTypedef:
+      \_ref_typespec: (env::to_string::call_path::call_path_vector)
+        |vpiParent:
+        \_io_decl: (call_path), line:249:30, endln:249:39
+        |vpiName:call_path_vector
+        |vpiFullName:env::to_string::call_path::call_path_vector
+        |vpiActual:
+        \_array_typespec: (call_path_vector), line:246:3, endln:246:74
+      |vpiObjectClass:1
+    |vpiIODecl:
+    \_io_decl: (separator), line:249:60, endln:249:69
+      |vpiParent:
+      \_function: (std@env.to_string), line:249:3, endln:249:105
+      |vpiDirection:1
+      |vpiName:separator
+      |vpiExpr:
+      \_operation: , line:249:82, endln:249:89
+        |vpiParent:
+        \_io_decl: (separator), line:249:60, endln:249:69
+        |vpiOpType:33
+        |vpiOperand:
+        \_constant: , line:249:82, endln:249:84
+          |vpiParent:
+          \_operation: , line:249:82, endln:249:89
+          |vpiDecompile:""
+          |STRING:
+          |vpiConstType:6
+        |vpiOperand:
+        \_constant: , line:249:87, endln:249:89
+          |vpiParent:
+          \_operation: , line:249:82, endln:249:89
+          |vpiDecompile:lf
+          |vpiSize:8
+          |UINT:10
+          |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (env::to_string::separator::string)
+        |vpiParent:
+        \_io_decl: (separator), line:249:60, endln:249:69
+        |vpiName:string
+        |vpiFullName:env::to_string::separator::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.to_string), line:255:3, endln:255:109
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:to_string
+    |vpiFullName:std@env.to_string
+    |vpiReturn:
+    \_logic_var: (std@env.to_string.to_string), line:255:3, endln:255:109
+      |vpiParent:
+      \_function: (std@env.to_string), line:255:3, endln:255:109
+      |vpiTypespec:
+      \_ref_typespec: (env::to_string::to_string::string)
+        |vpiParent:
+        \_logic_var: (std@env.to_string.to_string), line:255:3, endln:255:109
+        |vpiName:string
+        |vpiFullName:env::to_string::to_string::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiName:to_string
+      |vpiFullName:std@env.to_string.to_string
+    |vpiIODecl:
+    \_io_decl: (call_path), line:255:30, endln:255:39
+      |vpiParent:
+      \_function: (std@env.to_string), line:255:3, endln:255:109
+      |vpiDirection:1
+      |vpiName:call_path
+      |vpiTypedef:
+      \_ref_typespec: (env::to_string::call_path::call_path_vector_ptr)
+        |vpiParent:
+        \_io_decl: (call_path), line:255:30, endln:255:39
+        |vpiName:call_path_vector_ptr
+        |vpiFullName:env::to_string::call_path::call_path_vector_ptr
+        |vpiActual:
+        \_access_typespec: (call_path_vector_ptr), line:251:3, endln:251:56
+      |vpiObjectClass:1
+    |vpiIODecl:
+    \_io_decl: (separator), line:255:64, endln:255:73
+      |vpiParent:
+      \_function: (std@env.to_string), line:255:3, endln:255:109
+      |vpiDirection:1
+      |vpiName:separator
+      |vpiExpr:
+      \_operation: , line:255:86, endln:255:93
+        |vpiParent:
+        \_io_decl: (separator), line:255:64, endln:255:73
+        |vpiOpType:33
+        |vpiOperand:
+        \_constant: , line:255:86, endln:255:88
+          |vpiParent:
+          \_operation: , line:255:86, endln:255:93
+          |vpiDecompile:""
+          |STRING:
+          |vpiConstType:6
+        |vpiOperand:
+        \_constant: , line:255:91, endln:255:93
+          |vpiParent:
+          \_operation: , line:255:86, endln:255:93
+          |vpiDecompile:lf
+          |vpiSize:8
+          |UINT:10
+          |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (env::to_string::separator::string)
+        |vpiParent:
+        \_io_decl: (separator), line:255:64, endln:255:73
+        |vpiName:string
+        |vpiFullName:env::to_string::separator::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.get_call_path), line:257:3, endln:257:60
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:get_call_path
+    |vpiFullName:std@env.get_call_path
+    |vpiReturn:
+    \_chandle_var: (std@env.get_call_path.get_call_path), line:257:3, endln:257:60
+      |vpiParent:
+      \_function: (std@env.get_call_path), line:257:3, endln:257:60
+      |vpiTypespec:
+      \_ref_typespec: (env::get_call_path::get_call_path::call_path_vector_ptr)
+        |vpiParent:
+        \_chandle_var: (std@env.get_call_path.get_call_path), line:257:3, endln:257:60
+        |vpiName:call_path_vector_ptr
+        |vpiFullName:env::get_call_path::get_call_path::call_path_vector_ptr
+        |vpiActual:
+        \_access_typespec: (call_path_vector_ptr), line:251:3, endln:251:56
+      |vpiName:get_call_path
+      |vpiFullName:std@env.get_call_path.get_call_path
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.file_name), line:259:3, endln:259:40
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:file_name
+    |vpiFullName:std@env.file_name
+    |vpiReturn:
+    \_chandle_var: (std@env.file_name.file_name), line:259:3, endln:259:40
+      |vpiParent:
+      \_function: (std@env.file_name), line:259:3, endln:259:40
+      |vpiTypespec:
+      \_ref_typespec: (env::file_name::file_name::line)
+        |vpiParent:
+        \_chandle_var: (std@env.file_name.file_name), line:259:3, endln:259:40
+        |vpiName:line
+        |vpiFullName:env::file_name::file_name::line
+        |vpiActual:
+        \_access_typespec: (line)
+      |vpiName:file_name
+      |vpiFullName:std@env.file_name.file_name
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.file_name), line:260:3, endln:260:42
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:file_name
+    |vpiFullName:std@env.file_name
+    |vpiReturn:
+    \_logic_var: (std@env.file_name.file_name), line:260:3, endln:260:42
+      |vpiParent:
+      \_function: (std@env.file_name), line:260:3, endln:260:42
+      |vpiTypespec:
+      \_ref_typespec: (env::file_name::file_name::string)
+        |vpiParent:
+        \_logic_var: (std@env.file_name.file_name), line:260:3, endln:260:42
+        |vpiName:string
+        |vpiFullName:env::file_name::file_name::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiName:file_name
+      |vpiFullName:std@env.file_name.file_name
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.file_path), line:261:3, endln:261:40
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:file_path
+    |vpiFullName:std@env.file_path
+    |vpiReturn:
+    \_chandle_var: (std@env.file_path.file_path), line:261:3, endln:261:40
+      |vpiParent:
+      \_function: (std@env.file_path), line:261:3, endln:261:40
+      |vpiTypespec:
+      \_ref_typespec: (env::file_path::file_path::line)
+        |vpiParent:
+        \_chandle_var: (std@env.file_path.file_path), line:261:3, endln:261:40
+        |vpiName:line
+        |vpiFullName:env::file_path::file_path::line
+        |vpiActual:
+        \_access_typespec: (line)
+      |vpiName:file_path
+      |vpiFullName:std@env.file_path.file_path
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.file_path), line:262:3, endln:262:42
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:file_path
+    |vpiFullName:std@env.file_path
+    |vpiReturn:
+    \_logic_var: (std@env.file_path.file_path), line:262:3, endln:262:42
+      |vpiParent:
+      \_function: (std@env.file_path), line:262:3, endln:262:42
+      |vpiTypespec:
+      \_ref_typespec: (env::file_path::file_path::string)
+        |vpiParent:
+        \_logic_var: (std@env.file_path.file_path), line:262:3, endln:262:42
+        |vpiName:string
+        |vpiFullName:env::file_path::file_path::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiName:file_path
+      |vpiFullName:std@env.file_path.file_path
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.file_line), line:263:3, endln:263:44
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:file_line
+    |vpiFullName:std@env.file_line
+    |vpiReturn:
+    \_int_var: (std@env.file_line.file_line), line:263:3, endln:263:44
+      |vpiParent:
+      \_function: (std@env.file_line), line:263:3, endln:263:44
+      |vpiTypespec:
+      \_ref_typespec: (env::file_line::file_line::positive)
+        |vpiParent:
+        \_int_var: (std@env.file_line.file_line), line:263:3, endln:263:44
+        |vpiName:positive
+        |vpiFullName:env::file_line::file_line::positive
+        |vpiActual:
+        \_int_typespec: (positive)
+      |vpiName:file_line
+      |vpiFullName:std@env.file_line.file_line
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.file_line), line:264:3, endln:264:42
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:file_line
+    |vpiFullName:std@env.file_line
+    |vpiReturn:
+    \_logic_var: (std@env.file_line.file_line), line:264:3, endln:264:42
+      |vpiParent:
+      \_function: (std@env.file_line), line:264:3, endln:264:42
+      |vpiTypespec:
+      \_ref_typespec: (env::file_line::file_line::string)
+        |vpiParent:
+        \_logic_var: (std@env.file_line.file_line), line:264:3, endln:264:42
+        |vpiName:string
+        |vpiFullName:env::file_line::file_line::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiName:file_line
+      |vpiFullName:std@env.file_line.file_line
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.isvhdlassertfailed), line:268:3, endln:268:52
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:isvhdlassertfailed
+    |vpiFullName:std@env.isvhdlassertfailed
+    |vpiReturn:
+    \_bit_var: (std@env.isvhdlassertfailed.isvhdlassertfailed), line:268:3, endln:268:52
+      |vpiParent:
+      \_function: (std@env.isvhdlassertfailed), line:268:3, endln:268:52
+      |vpiTypespec:
+      \_ref_typespec: (env::isvhdlassertfailed::isvhdlassertfailed::boolean)
+        |vpiParent:
+        \_bit_var: (std@env.isvhdlassertfailed.isvhdlassertfailed), line:268:3, endln:268:52
+        |vpiName:boolean
+        |vpiFullName:env::isvhdlassertfailed::isvhdlassertfailed::boolean
+        |vpiActual:
+        \_bit_typespec: (boolean)
+      |vpiName:isvhdlassertfailed
+      |vpiFullName:std@env.isvhdlassertfailed.isvhdlassertfailed
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.isvhdlassertfailed), line:269:3, endln:269:78
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:isvhdlassertfailed
+    |vpiFullName:std@env.isvhdlassertfailed
+    |vpiReturn:
+    \_bit_var: (std@env.isvhdlassertfailed.isvhdlassertfailed), line:269:3, endln:269:78
+      |vpiParent:
+      \_function: (std@env.isvhdlassertfailed), line:269:3, endln:269:78
+      |vpiTypespec:
+      \_ref_typespec: (env::isvhdlassertfailed::isvhdlassertfailed::boolean)
+        |vpiParent:
+        \_bit_var: (std@env.isvhdlassertfailed.isvhdlassertfailed), line:269:3, endln:269:78
+        |vpiName:boolean
+        |vpiFullName:env::isvhdlassertfailed::isvhdlassertfailed::boolean
+        |vpiActual:
+        \_bit_typespec: (boolean)
+      |vpiName:isvhdlassertfailed
+      |vpiFullName:std@env.isvhdlassertfailed.isvhdlassertfailed
+    |vpiIODecl:
+    \_io_decl: (level), line:269:39, endln:269:44
+      |vpiParent:
+      \_function: (std@env.isvhdlassertfailed), line:269:3, endln:269:78
+      |vpiDirection:1
+      |vpiName:level
+      |vpiTypedef:
+      \_ref_typespec: (env::isvhdlassertfailed::level::severity_level)
+        |vpiParent:
+        \_io_decl: (level), line:269:39, endln:269:44
+        |vpiName:severity_level
+        |vpiFullName:env::isvhdlassertfailed::level::severity_level
+        |vpiActual:
+        \_enum_typespec: (severity_level)
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.getvhdlassertcount), line:272:3, endln:272:52
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:getvhdlassertcount
+    |vpiFullName:std@env.getvhdlassertcount
+    |vpiReturn:
+    \_int_var: (std@env.getvhdlassertcount.getvhdlassertcount), line:272:3, endln:272:52
+      |vpiParent:
+      \_function: (std@env.getvhdlassertcount), line:272:3, endln:272:52
+      |vpiTypespec:
+      \_ref_typespec: (env::getvhdlassertcount::getvhdlassertcount::natural)
+        |vpiParent:
+        \_int_var: (std@env.getvhdlassertcount.getvhdlassertcount), line:272:3, endln:272:52
+        |vpiName:natural
+        |vpiFullName:env::getvhdlassertcount::getvhdlassertcount::natural
+        |vpiActual:
+        \_int_typespec: (natural)
+      |vpiName:getvhdlassertcount
+      |vpiFullName:std@env.getvhdlassertcount.getvhdlassertcount
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.getvhdlassertcount), line:273:3, endln:273:78
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:getvhdlassertcount
+    |vpiFullName:std@env.getvhdlassertcount
+    |vpiReturn:
+    \_int_var: (std@env.getvhdlassertcount.getvhdlassertcount), line:273:3, endln:273:78
+      |vpiParent:
+      \_function: (std@env.getvhdlassertcount), line:273:3, endln:273:78
+      |vpiTypespec:
+      \_ref_typespec: (env::getvhdlassertcount::getvhdlassertcount::natural)
+        |vpiParent:
+        \_int_var: (std@env.getvhdlassertcount.getvhdlassertcount), line:273:3, endln:273:78
+        |vpiName:natural
+        |vpiFullName:env::getvhdlassertcount::getvhdlassertcount::natural
+        |vpiActual:
+        \_int_typespec: (natural)
+      |vpiName:getvhdlassertcount
+      |vpiFullName:std@env.getvhdlassertcount.getvhdlassertcount
+    |vpiIODecl:
+    \_io_decl: (level), line:273:39, endln:273:44
+      |vpiParent:
+      \_function: (std@env.getvhdlassertcount), line:273:3, endln:273:78
+      |vpiDirection:1
+      |vpiName:level
+      |vpiTypedef:
+      \_ref_typespec: (env::getvhdlassertcount::level::severity_level)
+        |vpiParent:
+        \_io_decl: (level), line:273:39, endln:273:44
+        |vpiName:severity_level
+        |vpiFullName:env::getvhdlassertcount::level::severity_level
+        |vpiActual:
+        \_enum_typespec: (severity_level)
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_task: (std@env.clearvhdlassert), line:276:3, endln:276:28
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:clearvhdlassert
+    |vpiFullName:std@env.clearvhdlassert
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_task: (std@env.setvhdlassertenable), line:279:3, endln:279:58
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:setvhdlassertenable
+    |vpiFullName:std@env.setvhdlassertenable
+    |vpiIODecl:
+    \_io_decl: (enable), line:279:33, endln:279:39
+      |vpiParent:
+      \_task: (std@env.setvhdlassertenable), line:279:3, endln:279:58
+      |vpiDirection:1
+      |vpiName:enable
+      |vpiExpr:
+      \_constant: , line:279:53, endln:279:57
+        |vpiParent:
+        \_io_decl: (enable), line:279:33, endln:279:39
+        |vpiDecompile:true
+        |vpiSize:1
+        |BIN:1
+        |vpiConstType:3
+      |vpiTypedef:
+      \_ref_typespec: (env::setvhdlassertenable::enable::boolean)
+        |vpiParent:
+        \_io_decl: (enable), line:279:33, endln:279:39
+        |vpiName:boolean
+        |vpiFullName:env::setvhdlassertenable::enable::boolean
+        |vpiActual:
+        \_bit_typespec: (boolean)
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_task: (std@env.setvhdlassertenable), line:280:3, endln:280:90
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:setvhdlassertenable
+    |vpiFullName:std@env.setvhdlassertenable
+    |vpiIODecl:
+    \_io_decl: (level), line:280:33, endln:280:38
+      |vpiParent:
+      \_task: (std@env.setvhdlassertenable), line:280:3, endln:280:90
+      |vpiDirection:1
+      |vpiName:level
+      |vpiExpr:
+      \_ref_obj: (std@env.note), line:280:59, endln:280:63
+        |vpiParent:
+        \_io_decl: (level), line:280:33, endln:280:38
+        |vpiTypespec:
+        \_ref_typespec: (env::setvhdlassertenable::level::note)
+          |vpiParent:
+          \_ref_obj: (std@env.note), line:280:59, endln:280:63
+          |vpiName:severity_level
+          |vpiFullName:env::setvhdlassertenable::level::note
+          |vpiActual:
+          \_enum_typespec: (severity_level)
+        |vpiName:note
+        |vpiFullName:std@env.note
+        |vpiActual:
+        \_enum_const: (note)
+      |vpiTypedef:
+      \_ref_typespec: (env::setvhdlassertenable::level::severity_level)
+        |vpiParent:
+        \_io_decl: (level), line:280:33, endln:280:38
+        |vpiName:severity_level
+        |vpiFullName:env::setvhdlassertenable::level::severity_level
+        |vpiActual:
+        \_enum_typespec: (severity_level)
+      |vpiObjectClass:1
+    |vpiIODecl:
+    \_io_decl: (enable), line:280:65, endln:280:71
+      |vpiParent:
+      \_task: (std@env.setvhdlassertenable), line:280:3, endln:280:90
+      |vpiDirection:1
+      |vpiName:enable
+      |vpiExpr:
+      \_constant: , line:280:85, endln:280:89
+        |vpiParent:
+        \_io_decl: (enable), line:280:65, endln:280:71
+        |vpiDecompile:true
+        |vpiSize:1
+        |BIN:1
+        |vpiConstType:3
+      |vpiTypedef:
+      \_ref_typespec: (env::setvhdlassertenable::enable::boolean)
+        |vpiParent:
+        \_io_decl: (enable), line:280:65, endln:280:71
+        |vpiName:boolean
+        |vpiFullName:env::setvhdlassertenable::enable::boolean
+        |vpiActual:
+        \_bit_typespec: (boolean)
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.getvhdlassertenable), line:281:3, endln:281:85
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:getvhdlassertenable
+    |vpiFullName:std@env.getvhdlassertenable
+    |vpiReturn:
+    \_bit_var: (std@env.getvhdlassertenable.getvhdlassertenable), line:281:3, endln:281:85
+      |vpiParent:
+      \_function: (std@env.getvhdlassertenable), line:281:3, endln:281:85
+      |vpiTypespec:
+      \_ref_typespec: (env::getvhdlassertenable::getvhdlassertenable::boolean)
+        |vpiParent:
+        \_bit_var: (std@env.getvhdlassertenable.getvhdlassertenable), line:281:3, endln:281:85
+        |vpiName:boolean
+        |vpiFullName:env::getvhdlassertenable::getvhdlassertenable::boolean
+        |vpiActual:
+        \_bit_typespec: (boolean)
+      |vpiName:getvhdlassertenable
+      |vpiFullName:std@env.getvhdlassertenable.getvhdlassertenable
+    |vpiIODecl:
+    \_io_decl: (level), line:281:39, endln:281:44
+      |vpiParent:
+      \_function: (std@env.getvhdlassertenable), line:281:3, endln:281:85
+      |vpiDirection:1
+      |vpiName:level
+      |vpiExpr:
+      \_ref_obj: (std@env.note), line:281:65, endln:281:69
+        |vpiParent:
+        \_io_decl: (level), line:281:39, endln:281:44
+        |vpiTypespec:
+        \_ref_typespec: (env::getvhdlassertenable::level::note)
+          |vpiParent:
+          \_ref_obj: (std@env.note), line:281:65, endln:281:69
+          |vpiName:severity_level
+          |vpiFullName:env::getvhdlassertenable::level::note
+          |vpiActual:
+          \_enum_typespec: (severity_level)
+        |vpiName:note
+        |vpiFullName:std@env.note
+        |vpiActual:
+        \_enum_const: (note)
+      |vpiTypedef:
+      \_ref_typespec: (env::getvhdlassertenable::level::severity_level)
+        |vpiParent:
+        \_io_decl: (level), line:281:39, endln:281:44
+        |vpiName:severity_level
+        |vpiFullName:env::getvhdlassertenable::level::severity_level
+        |vpiActual:
+        \_enum_typespec: (severity_level)
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_task: (std@env.setvhdlassertformat), line:284:3, endln:284:72
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:setvhdlassertformat
+    |vpiFullName:std@env.setvhdlassertformat
+    |vpiIODecl:
+    \_io_decl: (level), line:284:33, endln:284:38
+      |vpiParent:
+      \_task: (std@env.setvhdlassertformat), line:284:3, endln:284:72
+      |vpiDirection:1
+      |vpiName:level
+      |vpiTypedef:
+      \_ref_typespec: (env::setvhdlassertformat::level::severity_level)
+        |vpiParent:
+        \_io_decl: (level), line:284:33, endln:284:38
+        |vpiName:severity_level
+        |vpiFullName:env::setvhdlassertformat::level::severity_level
+        |vpiActual:
+        \_enum_typespec: (severity_level)
+      |vpiObjectClass:1
+    |vpiIODecl:
+    \_io_decl: (format), line:284:57, endln:284:63
+      |vpiParent:
+      \_task: (std@env.setvhdlassertformat), line:284:3, endln:284:72
+      |vpiDirection:1
+      |vpiName:format
+      |vpiTypedef:
+      \_ref_typespec: (env::setvhdlassertformat::format::string)
+        |vpiParent:
+        \_io_decl: (format), line:284:57, endln:284:63
+        |vpiName:string
+        |vpiFullName:env::setvhdlassertformat::format::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_task: (std@env.setvhdlassertformat), line:285:3, endln:285:93
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:setvhdlassertformat
+    |vpiFullName:std@env.setvhdlassertformat
+    |vpiIODecl:
+    \_io_decl: (level), line:285:33, endln:285:38
+      |vpiParent:
+      \_task: (std@env.setvhdlassertformat), line:285:3, endln:285:93
+      |vpiDirection:1
+      |vpiName:level
+      |vpiTypedef:
+      \_ref_typespec: (env::setvhdlassertformat::level::severity_level)
+        |vpiParent:
+        \_io_decl: (level), line:285:33, endln:285:38
+        |vpiName:severity_level
+        |vpiFullName:env::setvhdlassertformat::level::severity_level
+        |vpiActual:
+        \_enum_typespec: (severity_level)
+      |vpiObjectClass:1
+    |vpiIODecl:
+    \_io_decl: (format), line:285:57, endln:285:63
+      |vpiParent:
+      \_task: (std@env.setvhdlassertformat), line:285:3, endln:285:93
+      |vpiDirection:1
+      |vpiName:format
+      |vpiTypedef:
+      \_ref_typespec: (env::setvhdlassertformat::format::string)
+        |vpiParent:
+        \_io_decl: (format), line:285:57, endln:285:63
+        |vpiName:string
+        |vpiFullName:env::setvhdlassertformat::format::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiObjectClass:1
+    |vpiIODecl:
+    \_io_decl: (valid), line:285:73, endln:285:78
+      |vpiParent:
+      \_task: (std@env.setvhdlassertformat), line:285:3, endln:285:93
+      |vpiDirection:2
+      |vpiName:valid
+      |vpiTypedef:
+      \_ref_typespec: (env::setvhdlassertformat::valid::boolean)
+        |vpiParent:
+        \_io_decl: (valid), line:285:73, endln:285:78
+        |vpiName:boolean
+        |vpiFullName:env::setvhdlassertformat::valid::boolean
+        |vpiActual:
+        \_bit_typespec: (boolean)
+      |vpiObjectClass:3
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.getvhdlassertformat), line:286:3, endln:286:76
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:getvhdlassertformat
+    |vpiFullName:std@env.getvhdlassertformat
+    |vpiReturn:
+    \_logic_var: (std@env.getvhdlassertformat.getvhdlassertformat), line:286:3, endln:286:76
+      |vpiParent:
+      \_function: (std@env.getvhdlassertformat), line:286:3, endln:286:76
+      |vpiTypespec:
+      \_ref_typespec: (env::getvhdlassertformat::getvhdlassertformat::string)
+        |vpiParent:
+        \_logic_var: (std@env.getvhdlassertformat.getvhdlassertformat), line:286:3, endln:286:76
+        |vpiName:string
+        |vpiFullName:env::getvhdlassertformat::getvhdlassertformat::string
+        |vpiActual:
+        \_string_typespec: (string)
+      |vpiName:getvhdlassertformat
+      |vpiFullName:std@env.getvhdlassertformat.getvhdlassertformat
+    |vpiIODecl:
+    \_io_decl: (level), line:286:39, endln:286:44
+      |vpiParent:
+      \_function: (std@env.getvhdlassertformat), line:286:3, endln:286:76
+      |vpiDirection:1
+      |vpiName:level
+      |vpiTypedef:
+      \_ref_typespec: (env::getvhdlassertformat::level::severity_level)
+        |vpiParent:
+        \_io_decl: (level), line:286:39, endln:286:44
+        |vpiName:severity_level
+        |vpiFullName:env::getvhdlassertformat::level::severity_level
+        |vpiActual:
+        \_enum_typespec: (severity_level)
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_task: (std@env.setvhdlreadseverity), line:289:3, endln:289:66
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:setvhdlreadseverity
+    |vpiFullName:std@env.setvhdlreadseverity
+    |vpiIODecl:
+    \_io_decl: (level), line:289:33, endln:289:38
+      |vpiParent:
+      \_task: (std@env.setvhdlreadseverity), line:289:3, endln:289:66
+      |vpiDirection:1
+      |vpiName:level
+      |vpiExpr:
+      \_ref_obj: (std@env.failure), line:289:58, endln:289:65
+        |vpiParent:
+        \_io_decl: (level), line:289:33, endln:289:38
+        |vpiTypespec:
+        \_ref_typespec: (env::setvhdlreadseverity::level::failure)
+          |vpiParent:
+          \_ref_obj: (std@env.failure), line:289:58, endln:289:65
+          |vpiName:severity_level
+          |vpiFullName:env::setvhdlreadseverity::level::failure
+          |vpiActual:
+          \_enum_typespec: (severity_level)
+        |vpiName:failure
+        |vpiFullName:std@env.failure
+        |vpiActual:
+        \_enum_const: (failure)
+      |vpiTypedef:
+      \_ref_typespec: (env::setvhdlreadseverity::level::severity_level)
+        |vpiParent:
+        \_io_decl: (level), line:289:33, endln:289:38
+        |vpiName:severity_level
+        |vpiFullName:env::setvhdlreadseverity::level::severity_level
+        |vpiActual:
+        \_enum_typespec: (severity_level)
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.getvhdlreadseverity), line:290:3, endln:290:60
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:getvhdlreadseverity
+    |vpiFullName:std@env.getvhdlreadseverity
+    |vpiReturn:
+    \_enum_var: (std@env.getvhdlreadseverity.getvhdlreadseverity), line:290:3, endln:290:60
+      |vpiParent:
+      \_function: (std@env.getvhdlreadseverity), line:290:3, endln:290:60
+      |vpiTypespec:
+      \_ref_typespec: (env::getvhdlreadseverity::getvhdlreadseverity::severity_level)
+        |vpiParent:
+        \_enum_var: (std@env.getvhdlreadseverity.getvhdlreadseverity), line:290:3, endln:290:60
+        |vpiName:severity_level
+        |vpiFullName:env::getvhdlreadseverity::getvhdlreadseverity::severity_level
+        |vpiActual:
+        \_enum_typespec: (severity_level)
+      |vpiName:getvhdlreadseverity
+      |vpiFullName:std@env.getvhdlreadseverity.getvhdlreadseverity
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.pslassertfailed), line:293:3, endln:293:49
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:pslassertfailed
+    |vpiFullName:std@env.pslassertfailed
+    |vpiReturn:
+    \_bit_var: (std@env.pslassertfailed.pslassertfailed), line:293:3, endln:293:49
+      |vpiParent:
+      \_function: (std@env.pslassertfailed), line:293:3, endln:293:49
+      |vpiTypespec:
+      \_ref_typespec: (env::pslassertfailed::pslassertfailed::boolean)
+        |vpiParent:
+        \_bit_var: (std@env.pslassertfailed.pslassertfailed), line:293:3, endln:293:49
+        |vpiName:boolean
+        |vpiFullName:env::pslassertfailed::pslassertfailed::boolean
+        |vpiActual:
+        \_bit_typespec: (boolean)
+      |vpiName:pslassertfailed
+      |vpiFullName:std@env.pslassertfailed.pslassertfailed
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.psliscovered), line:296:3, endln:296:46
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:psliscovered
+    |vpiFullName:std@env.psliscovered
+    |vpiReturn:
+    \_bit_var: (std@env.psliscovered.psliscovered), line:296:3, endln:296:46
+      |vpiParent:
+      \_function: (std@env.psliscovered), line:296:3, endln:296:46
+      |vpiTypespec:
+      \_ref_typespec: (env::psliscovered::psliscovered::boolean)
+        |vpiParent:
+        \_bit_var: (std@env.psliscovered.psliscovered), line:296:3, endln:296:46
+        |vpiName:boolean
+        |vpiFullName:env::psliscovered::psliscovered::boolean
+        |vpiActual:
+        \_bit_typespec: (boolean)
+      |vpiName:psliscovered
+      |vpiFullName:std@env.psliscovered.psliscovered
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_task: (std@env.setpslcoverassert), line:299:3, endln:299:57
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:setpslcoverassert
+    |vpiFullName:std@env.setpslcoverassert
+    |vpiIODecl:
+    \_io_decl: (enable), line:299:32, endln:299:38
+      |vpiParent:
+      \_task: (std@env.setpslcoverassert), line:299:3, endln:299:57
+      |vpiDirection:1
+      |vpiName:enable
+      |vpiExpr:
+      \_constant: , line:299:52, endln:299:56
+        |vpiParent:
+        \_io_decl: (enable), line:299:32, endln:299:38
+        |vpiDecompile:true
+        |vpiSize:1
+        |BIN:1
+        |vpiConstType:3
+      |vpiTypedef:
+      \_ref_typespec: (env::setpslcoverassert::enable::boolean)
+        |vpiParent:
+        \_io_decl: (enable), line:299:32, endln:299:38
+        |vpiName:boolean
+        |vpiFullName:env::setpslcoverassert::enable::boolean
+        |vpiActual:
+        \_bit_typespec: (boolean)
+      |vpiObjectClass:1
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.getpslcoverassert), line:300:3, endln:300:51
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:getpslcoverassert
+    |vpiFullName:std@env.getpslcoverassert
+    |vpiReturn:
+    \_bit_var: (std@env.getpslcoverassert.getpslcoverassert), line:300:3, endln:300:51
+      |vpiParent:
+      \_function: (std@env.getpslcoverassert), line:300:3, endln:300:51
+      |vpiTypespec:
+      \_ref_typespec: (env::getpslcoverassert::getpslcoverassert::boolean)
+        |vpiParent:
+        \_bit_var: (std@env.getpslcoverassert.getpslcoverassert), line:300:3, endln:300:51
+        |vpiName:boolean
+        |vpiFullName:env::getpslcoverassert::getpslcoverassert::boolean
+        |vpiActual:
+        \_bit_typespec: (boolean)
+      |vpiName:getpslcoverassert
+      |vpiFullName:std@env.getpslcoverassert.getpslcoverassert
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_function: (std@env.pslisassertcovered), line:303:3, endln:303:52
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:pslisassertcovered
+    |vpiFullName:std@env.pslisassertcovered
+    |vpiReturn:
+    \_bit_var: (std@env.pslisassertcovered.pslisassertcovered), line:303:3, endln:303:52
+      |vpiParent:
+      \_function: (std@env.pslisassertcovered), line:303:3, endln:303:52
+      |vpiTypespec:
+      \_ref_typespec: (env::pslisassertcovered::pslisassertcovered::boolean)
+        |vpiParent:
+        \_bit_var: (std@env.pslisassertcovered.pslisassertcovered), line:303:3, endln:303:52
+        |vpiName:boolean
+        |vpiFullName:env::pslisassertcovered::pslisassertcovered::boolean
+        |vpiActual:
+        \_bit_typespec: (boolean)
+      |vpiName:pslisassertcovered
+      |vpiFullName:std@env.pslisassertcovered.pslisassertcovered
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiTaskFunc:
+  \_task: (std@env.clearpslstate), line:306:3, endln:306:26
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:clearpslstate
+    |vpiFullName:std@env.clearpslstate
+    |vpiInstance:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
   |vpiLanguage:1
   |vhpiLibLogicalNameP:std
 |uhdmtopPackages:
@@ -7395,10 +9564,52 @@ design: (dut)
   \_design: (dut)
   |vpiName:time
 |vpiTypedef:
+\_time_typespec: (delay_length)
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:delay_length
+|vpiTypedef:
 \_bit_typespec: (boolean)
   |vpiParent:
   \_design: (dut)
   |vpiName:boolean
+|vpiTypedef:
+\_enum_typespec: (severity_level)
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:severity_level
+  |vpiEnumConst:
+  \_enum_const: (note)
+    |vpiParent:
+    \_enum_typespec: (severity_level)
+    |vpiName:note
+    |UINT:0
+    |vpiDecompile:0
+    |vpiSize:32
+  |vpiEnumConst:
+  \_enum_const: (warning)
+    |vpiParent:
+    \_enum_typespec: (severity_level)
+    |vpiName:warning
+    |UINT:1
+    |vpiDecompile:1
+    |vpiSize:32
+  |vpiEnumConst:
+  \_enum_const: (error)
+    |vpiParent:
+    \_enum_typespec: (severity_level)
+    |vpiName:error
+    |UINT:2
+    |vpiDecompile:2
+    |vpiSize:32
+  |vpiEnumConst:
+  \_enum_const: (failure)
+    |vpiParent:
+    \_enum_typespec: (severity_level)
+    |vpiName:failure
+    |UINT:3
+    |vpiDecompile:3
+    |vpiSize:32
 |uhdmtopModules:
 \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlToolInformation/dut.vhd, line:8:1, endln:11:12
   |vpiParent:
@@ -12556,6 +14767,881 @@ design: (dut)
             |vpiActual:
             \_io_decl: (frac_digits), line:188:23, endln:188:34
   |vhpiIsPureP:1
+\_function: (std@env.resolution_limit), line:48:3, endln:48:48
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:resolution_limit
+  |vpiFullName:std@env.resolution_limit
+  |vpiReturn:
+  \_logic_var: (std@env.resolution_limit.resolution_limit), line:48:3, endln:48:48
+  |vhpiIsPureP:1
+\_function: (std@env.localtime), line:75:3, endln:75:47
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:localtime
+  |vpiFullName:std@env.localtime
+  |vpiReturn:
+  \_struct_var: (std@env.localtime.localtime), line:75:3, endln:75:47
+\_function: (std@env.gmtime), line:79:3, endln:79:44
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:gmtime
+  |vpiFullName:std@env.gmtime
+  |vpiReturn:
+  \_struct_var: (std@env.gmtime.gmtime), line:79:3, endln:79:44
+\_function: (std@env.epoch), line:83:3, endln:83:36
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:epoch
+  |vpiFullName:std@env.epoch
+  |vpiReturn:
+  \_real_var: (std@env.epoch.epoch), line:83:3, endln:83:36
+\_function: (std@env.localtime), line:86:3, endln:86:53
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:localtime
+  |vpiFullName:std@env.localtime
+  |vpiReturn:
+  \_struct_var: (std@env.localtime.localtime), line:86:3, endln:86:53
+  |vpiIODecl:
+  \_io_decl: (timer), line:86:22, endln:86:27
+    |vpiParent:
+    \_function: (std@env.localtime), line:86:3, endln:86:53
+    |vpiDirection:1
+    |vpiName:timer
+    |vpiTypedef:
+    \_ref_typespec: (env::localtime::timer::real)
+      |vpiParent:
+      \_io_decl: (timer), line:86:22, endln:86:27
+      |vpiName:real
+      |vpiFullName:env::localtime::timer::real
+      |vpiActual:
+      \_real_typespec: (real)
+    |vpiObjectClass:1
+  |vhpiIsPureP:1
+\_function: (std@env.localtime), line:93:3, endln:93:59
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:localtime
+  |vpiFullName:std@env.localtime
+  |vpiReturn:
+  \_struct_var: (std@env.localtime.localtime), line:93:3, endln:93:59
+  |vpiIODecl:
+  \_io_decl: (trec), line:93:22, endln:93:26
+    |vpiParent:
+    \_function: (std@env.localtime), line:93:3, endln:93:59
+    |vpiDirection:1
+    |vpiName:trec
+    |vpiTypedef:
+    \_ref_typespec: (env::localtime::trec::time_record)
+      |vpiParent:
+      \_io_decl: (trec), line:93:22, endln:93:26
+      |vpiName:time_record
+      |vpiFullName:env::localtime::trec::time_record
+      |vpiActual:
+      \_struct_typespec: (time_record), line:61:3, endln:71:26
+    |vpiObjectClass:1
+  |vhpiIsPureP:1
+\_function: (std@env.gmtime), line:94:3, endln:94:56
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:gmtime
+  |vpiFullName:std@env.gmtime
+  |vpiReturn:
+  \_struct_var: (std@env.gmtime.gmtime), line:94:3, endln:94:56
+  |vpiIODecl:
+  \_io_decl: (trec), line:94:19, endln:94:23
+    |vpiParent:
+    \_function: (std@env.gmtime), line:94:3, endln:94:56
+    |vpiDirection:1
+    |vpiName:trec
+    |vpiTypedef:
+    \_ref_typespec: (env::gmtime::trec::time_record)
+      |vpiParent:
+      \_io_decl: (trec), line:94:19, endln:94:23
+      |vpiName:time_record
+      |vpiFullName:env::gmtime::trec::time_record
+      |vpiActual:
+      \_struct_typespec: (time_record), line:61:3, endln:71:26
+    |vpiObjectClass:1
+  |vhpiIsPureP:1
+\_function: (std@env.-), line:101:3, endln:101:66
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:-
+  |vpiFullName:std@env.-
+  |vpiReturn:
+  \_struct_var: (std@env.-.-), line:101:3, endln:101:66
+  |vpiIODecl:
+  \_io_decl: (delta), line:101:16, endln:101:21
+    |vpiParent:
+    \_function: (std@env.-), line:101:3, endln:101:66
+    |vpiDirection:1
+    |vpiName:delta
+    |vpiTypedef:
+    \_ref_typespec: (env::-::delta::real)
+      |vpiParent:
+      \_io_decl: (delta), line:101:16, endln:101:21
+      |vpiName:real
+      |vpiFullName:env::-::delta::real
+      |vpiActual:
+      \_real_typespec: (real)
+    |vpiObjectClass:1
+  |vpiIODecl:
+  \_io_decl: (trec), line:101:29, endln:101:33
+    |vpiParent:
+    \_function: (std@env.-), line:101:3, endln:101:66
+    |vpiDirection:1
+    |vpiName:trec
+    |vpiTypedef:
+    \_ref_typespec: (env::-::trec::time_record)
+      |vpiParent:
+      \_io_decl: (trec), line:101:29, endln:101:33
+      |vpiName:time_record
+      |vpiFullName:env::-::trec::time_record
+      |vpiActual:
+      \_struct_typespec: (time_record), line:61:3, endln:71:26
+    |vpiObjectClass:1
+  |vhpiIsPureP:1
+\_function: (std@env.getenv), line:120:3, endln:120:54
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:getenv
+  |vpiFullName:std@env.getenv
+  |vpiReturn:
+  \_logic_var: (std@env.getenv.getenv), line:120:3, endln:120:54
+  |vpiIODecl:
+  \_io_decl: (name), line:120:26, endln:120:30
+    |vpiParent:
+    \_function: (std@env.getenv), line:120:3, endln:120:54
+    |vpiDirection:1
+    |vpiName:name
+    |vpiTypedef:
+    \_ref_typespec: (env::getenv::name::string)
+      |vpiParent:
+      \_io_decl: (name), line:120:26, endln:120:30
+      |vpiName:string
+      |vpiFullName:env::getenv::name::string
+      |vpiActual:
+      \_string_typespec: (string)
+    |vpiObjectClass:1
+\_function: (std@env.getenv), line:121:3, endln:121:52
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:getenv
+  |vpiFullName:std@env.getenv
+  |vpiReturn:
+  \_chandle_var: (std@env.getenv.getenv), line:121:3, endln:121:52
+  |vpiIODecl:
+  \_io_decl: (name), line:121:26, endln:121:30
+    |vpiParent:
+    \_function: (std@env.getenv), line:121:3, endln:121:52
+    |vpiDirection:1
+    |vpiName:name
+    |vpiTypedef:
+    \_ref_typespec: (env::getenv::name::string)
+      |vpiParent:
+      \_io_decl: (name), line:121:26, endln:121:30
+      |vpiName:string
+      |vpiFullName:env::getenv::name::string
+      |vpiActual:
+      \_string_typespec: (string)
+    |vpiObjectClass:1
+\_function: (std@env.vhdl_version), line:124:3, endln:124:45
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:vhdl_version
+  |vpiFullName:std@env.vhdl_version
+  |vpiReturn:
+  \_logic_var: (std@env.vhdl_version.vhdl_version), line:124:3, endln:124:45
+\_function: (std@env.tool_type), line:125:3, endln:125:38
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:tool_type
+  |vpiFullName:std@env.tool_type
+  |vpiReturn:
+  \_logic_var: (std@env.tool_type.tool_type), line:125:3, endln:125:38
+  |vhpiIsPureP:1
+\_function: (std@env.tool_vendor), line:126:3, endln:126:38
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:tool_vendor
+  |vpiFullName:std@env.tool_vendor
+  |vpiReturn:
+  \_logic_var: (std@env.tool_vendor.tool_vendor), line:126:3, endln:126:38
+  |vhpiIsPureP:1
+\_function: (std@env.tool_name), line:127:3, endln:127:38
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:tool_name
+  |vpiFullName:std@env.tool_name
+  |vpiReturn:
+  \_logic_var: (std@env.tool_name.tool_name), line:127:3, endln:127:38
+  |vhpiIsPureP:1
+\_function: (std@env.tool_edition), line:128:3, endln:128:38
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:tool_edition
+  |vpiFullName:std@env.tool_edition
+  |vpiReturn:
+  \_logic_var: (std@env.tool_edition.tool_edition), line:128:3, endln:128:38
+  |vhpiIsPureP:1
+\_function: (std@env.tool_version), line:129:3, endln:129:38
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:tool_version
+  |vpiFullName:std@env.tool_version
+  |vpiReturn:
+  \_logic_var: (std@env.tool_version.tool_version), line:129:3, endln:129:38
+  |vhpiIsPureP:1
+\_function: (std@env.dir_open), line:213:3, endln:213:89
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:dir_open
+  |vpiFullName:std@env.dir_open
+  |vpiReturn:
+  \_enum_var: (std@env.dir_open.dir_open), line:213:3, endln:213:89
+  |vpiIODecl:
+  \_io_decl: (dir), line:213:28, endln:213:31
+    |vpiParent:
+    \_function: (std@env.dir_open), line:213:3, endln:213:89
+    |vpiDirection:2
+    |vpiName:dir
+    |vpiTypedef:
+    \_ref_typespec: (env::dir_open::dir::directory)
+      |vpiParent:
+      \_io_decl: (dir), line:213:28, endln:213:31
+      |vpiName:directory
+      |vpiFullName:env::dir_open::dir::directory
+      |vpiActual:
+      \_struct_typespec: (directory), line:138:3, endln:141:14
+    |vpiObjectClass:3
+  |vpiIODecl:
+  \_io_decl: (path), line:213:49, endln:213:53
+    |vpiParent:
+    \_function: (std@env.dir_open), line:213:3, endln:213:89
+    |vpiDirection:1
+    |vpiName:path
+    |vpiTypedef:
+    \_ref_typespec: (env::dir_open::path::string)
+      |vpiParent:
+      \_io_decl: (path), line:213:49, endln:213:53
+      |vpiName:string
+      |vpiFullName:env::dir_open::path::string
+      |vpiActual:
+      \_string_typespec: (string)
+    |vpiObjectClass:1
+\_function: (std@env.dir_itemexists), line:216:3, endln:216:66
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:dir_itemexists
+  |vpiFullName:std@env.dir_itemexists
+  |vpiReturn:
+  \_bit_var: (std@env.dir_itemexists.dir_itemexists), line:216:3, endln:216:66
+  |vpiIODecl:
+  \_io_decl: (path), line:216:34, endln:216:38
+    |vpiParent:
+    \_function: (std@env.dir_itemexists), line:216:3, endln:216:66
+    |vpiDirection:1
+    |vpiName:path
+    |vpiTypedef:
+    \_ref_typespec: (env::dir_itemexists::path::string)
+      |vpiParent:
+      \_io_decl: (path), line:216:34, endln:216:38
+      |vpiName:string
+      |vpiFullName:env::dir_itemexists::path::string
+      |vpiActual:
+      \_string_typespec: (string)
+    |vpiObjectClass:1
+\_function: (std@env.dir_itemisdir), line:217:3, endln:217:65
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:dir_itemisdir
+  |vpiFullName:std@env.dir_itemisdir
+  |vpiReturn:
+  \_bit_var: (std@env.dir_itemisdir.dir_itemisdir), line:217:3, endln:217:65
+  |vpiIODecl:
+  \_io_decl: (path), line:217:33, endln:217:37
+    |vpiParent:
+    \_function: (std@env.dir_itemisdir), line:217:3, endln:217:65
+    |vpiDirection:1
+    |vpiName:path
+    |vpiTypedef:
+    \_ref_typespec: (env::dir_itemisdir::path::string)
+      |vpiParent:
+      \_io_decl: (path), line:217:33, endln:217:37
+      |vpiName:string
+      |vpiFullName:env::dir_itemisdir::path::string
+      |vpiActual:
+      \_string_typespec: (string)
+    |vpiObjectClass:1
+\_function: (std@env.dir_itemisfile), line:218:3, endln:218:66
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:dir_itemisfile
+  |vpiFullName:std@env.dir_itemisfile
+  |vpiReturn:
+  \_bit_var: (std@env.dir_itemisfile.dir_itemisfile), line:218:3, endln:218:66
+  |vpiIODecl:
+  \_io_decl: (path), line:218:34, endln:218:38
+    |vpiParent:
+    \_function: (std@env.dir_itemisfile), line:218:3, endln:218:66
+    |vpiDirection:1
+    |vpiName:path
+    |vpiTypedef:
+    \_ref_typespec: (env::dir_itemisfile::path::string)
+      |vpiParent:
+      \_io_decl: (path), line:218:34, endln:218:38
+      |vpiName:string
+      |vpiFullName:env::dir_itemisfile::path::string
+      |vpiActual:
+      \_string_typespec: (string)
+    |vpiObjectClass:1
+\_function: (std@env.dir_workingdir), line:221:3, endln:221:74
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:dir_workingdir
+  |vpiFullName:std@env.dir_workingdir
+  |vpiReturn:
+  \_enum_var: (std@env.dir_workingdir.dir_workingdir), line:221:3, endln:221:74
+  |vpiIODecl:
+  \_io_decl: (path), line:221:34, endln:221:38
+    |vpiParent:
+    \_function: (std@env.dir_workingdir), line:221:3, endln:221:74
+    |vpiDirection:1
+    |vpiName:path
+    |vpiTypedef:
+    \_ref_typespec: (env::dir_workingdir::path::string)
+      |vpiParent:
+      \_io_decl: (path), line:221:34, endln:221:38
+      |vpiName:string
+      |vpiFullName:env::dir_workingdir::path::string
+      |vpiActual:
+      \_string_typespec: (string)
+    |vpiObjectClass:1
+\_function: (std@env.dir_workingdir), line:222:3, endln:222:47
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:dir_workingdir
+  |vpiFullName:std@env.dir_workingdir
+  |vpiReturn:
+  \_logic_var: (std@env.dir_workingdir.dir_workingdir), line:222:3, endln:222:47
+\_function: (std@env.dir_createdir), line:226:3, endln:226:106
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:dir_createdir
+  |vpiFullName:std@env.dir_createdir
+  |vpiReturn:
+  \_enum_var: (std@env.dir_createdir.dir_createdir), line:226:3, endln:226:106
+  |vpiIODecl:
+  \_io_decl: (path), line:226:33, endln:226:37
+    |vpiParent:
+    \_function: (std@env.dir_createdir), line:226:3, endln:226:106
+    |vpiDirection:1
+    |vpiName:path
+    |vpiTypedef:
+    \_ref_typespec: (env::dir_createdir::path::string)
+      |vpiParent:
+      \_io_decl: (path), line:226:33, endln:226:37
+      |vpiName:string
+      |vpiFullName:env::dir_createdir::path::string
+      |vpiActual:
+      \_string_typespec: (string)
+    |vpiObjectClass:1
+  |vpiIODecl:
+  \_io_decl: (parents), line:226:51, endln:226:58
+    |vpiParent:
+    \_function: (std@env.dir_createdir), line:226:3, endln:226:106
+    |vpiDirection:1
+    |vpiName:parents
+    |vpiExpr:
+    \_constant: , line:226:75, endln:226:80
+    |vpiTypedef:
+    \_ref_typespec: (env::dir_createdir::parents::boolean)
+      |vpiParent:
+      \_io_decl: (parents), line:226:51, endln:226:58
+      |vpiName:boolean
+      |vpiFullName:env::dir_createdir::parents::boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vpiObjectClass:1
+\_function: (std@env.dir_deletedir), line:229:3, endln:229:108
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:dir_deletedir
+  |vpiFullName:std@env.dir_deletedir
+  |vpiReturn:
+  \_enum_var: (std@env.dir_deletedir.dir_deletedir), line:229:3, endln:229:108
+  |vpiIODecl:
+  \_io_decl: (path), line:229:33, endln:229:37
+    |vpiParent:
+    \_function: (std@env.dir_deletedir), line:229:3, endln:229:108
+    |vpiDirection:1
+    |vpiName:path
+    |vpiTypedef:
+    \_ref_typespec: (env::dir_deletedir::path::string)
+      |vpiParent:
+      \_io_decl: (path), line:229:33, endln:229:37
+      |vpiName:string
+      |vpiFullName:env::dir_deletedir::path::string
+      |vpiActual:
+      \_string_typespec: (string)
+    |vpiObjectClass:1
+  |vpiIODecl:
+  \_io_decl: (recursive), line:229:51, endln:229:60
+    |vpiParent:
+    \_function: (std@env.dir_deletedir), line:229:3, endln:229:108
+    |vpiDirection:1
+    |vpiName:recursive
+    |vpiExpr:
+    \_constant: , line:229:77, endln:229:82
+    |vpiTypedef:
+    \_ref_typespec: (env::dir_deletedir::recursive::boolean)
+      |vpiParent:
+      \_io_decl: (recursive), line:229:51, endln:229:60
+      |vpiName:boolean
+      |vpiFullName:env::dir_deletedir::recursive::boolean
+      |vpiActual:
+      \_bit_typespec: (boolean)
+    |vpiObjectClass:1
+\_function: (std@env.dir_deletefile), line:231:3, endln:231:77
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:dir_deletefile
+  |vpiFullName:std@env.dir_deletefile
+  |vpiReturn:
+  \_enum_var: (std@env.dir_deletefile.dir_deletefile), line:231:3, endln:231:77
+  |vpiIODecl:
+  \_io_decl: (path), line:231:34, endln:231:38
+    |vpiParent:
+    \_function: (std@env.dir_deletefile), line:231:3, endln:231:77
+    |vpiDirection:1
+    |vpiName:path
+    |vpiTypedef:
+    \_ref_typespec: (env::dir_deletefile::path::string)
+      |vpiParent:
+      \_io_decl: (path), line:231:34, endln:231:38
+      |vpiName:string
+      |vpiFullName:env::dir_deletefile::path::string
+      |vpiActual:
+      \_string_typespec: (string)
+    |vpiObjectClass:1
+\_function: (std@env.to_string), line:244:3, endln:244:75
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:to_string
+  |vpiFullName:std@env.to_string
+  |vpiReturn:
+  \_logic_var: (std@env.to_string.to_string), line:244:3, endln:244:75
+  |vpiIODecl:
+  \_io_decl: (call_path), line:244:30, endln:244:39
+    |vpiParent:
+    \_function: (std@env.to_string), line:244:3, endln:244:75
+    |vpiDirection:1
+    |vpiName:call_path
+    |vpiTypedef:
+    \_ref_typespec: (env::to_string::call_path::call_path_element)
+      |vpiParent:
+      \_io_decl: (call_path), line:244:30, endln:244:39
+      |vpiName:call_path_element
+      |vpiFullName:env::to_string::call_path::call_path_element
+      |vpiActual:
+      \_struct_typespec: (call_path_element), line:236:3, endln:241:14
+    |vpiObjectClass:1
+\_function: (std@env.to_string), line:249:3, endln:249:105
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:to_string
+  |vpiFullName:std@env.to_string
+  |vpiReturn:
+  \_logic_var: (std@env.to_string.to_string), line:249:3, endln:249:105
+  |vpiIODecl:
+  \_io_decl: (call_path), line:249:30, endln:249:39
+    |vpiParent:
+    \_function: (std@env.to_string), line:249:3, endln:249:105
+    |vpiDirection:1
+    |vpiName:call_path
+    |vpiTypedef:
+    \_ref_typespec: (env::to_string::call_path::call_path_vector)
+      |vpiParent:
+      \_io_decl: (call_path), line:249:30, endln:249:39
+      |vpiName:call_path_vector
+      |vpiFullName:env::to_string::call_path::call_path_vector
+      |vpiActual:
+      \_array_typespec: (call_path_vector), line:246:3, endln:246:74
+    |vpiObjectClass:1
+  |vpiIODecl:
+  \_io_decl: (separator), line:249:60, endln:249:69
+    |vpiParent:
+    \_function: (std@env.to_string), line:249:3, endln:249:105
+    |vpiDirection:1
+    |vpiName:separator
+    |vpiExpr:
+    \_operation: , line:249:82, endln:249:89
+      |vpiParent:
+      \_io_decl: (separator), line:249:60, endln:249:69
+      |vpiOpType:33
+      |vpiOperand:
+      \_constant: , line:249:82, endln:249:84
+      |vpiOperand:
+      \_constant: , line:249:87, endln:249:89
+    |vpiTypedef:
+    \_ref_typespec: (env::to_string::separator::string)
+      |vpiParent:
+      \_io_decl: (separator), line:249:60, endln:249:69
+      |vpiName:string
+      |vpiFullName:env::to_string::separator::string
+      |vpiActual:
+      \_string_typespec: (string)
+    |vpiObjectClass:1
+\_function: (std@env.to_string), line:255:3, endln:255:109
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:to_string
+  |vpiFullName:std@env.to_string
+  |vpiReturn:
+  \_logic_var: (std@env.to_string.to_string), line:255:3, endln:255:109
+  |vpiIODecl:
+  \_io_decl: (call_path), line:255:30, endln:255:39
+    |vpiParent:
+    \_function: (std@env.to_string), line:255:3, endln:255:109
+    |vpiDirection:1
+    |vpiName:call_path
+    |vpiTypedef:
+    \_ref_typespec: (env::to_string::call_path::call_path_vector_ptr)
+      |vpiParent:
+      \_io_decl: (call_path), line:255:30, endln:255:39
+      |vpiName:call_path_vector_ptr
+      |vpiFullName:env::to_string::call_path::call_path_vector_ptr
+      |vpiActual:
+      \_access_typespec: (call_path_vector_ptr), line:251:3, endln:251:56
+    |vpiObjectClass:1
+  |vpiIODecl:
+  \_io_decl: (separator), line:255:64, endln:255:73
+    |vpiParent:
+    \_function: (std@env.to_string), line:255:3, endln:255:109
+    |vpiDirection:1
+    |vpiName:separator
+    |vpiExpr:
+    \_operation: , line:255:86, endln:255:93
+      |vpiParent:
+      \_io_decl: (separator), line:255:64, endln:255:73
+      |vpiOpType:33
+      |vpiOperand:
+      \_constant: , line:255:86, endln:255:88
+      |vpiOperand:
+      \_constant: , line:255:91, endln:255:93
+    |vpiTypedef:
+    \_ref_typespec: (env::to_string::separator::string)
+      |vpiParent:
+      \_io_decl: (separator), line:255:64, endln:255:73
+      |vpiName:string
+      |vpiFullName:env::to_string::separator::string
+      |vpiActual:
+      \_string_typespec: (string)
+    |vpiObjectClass:1
+\_function: (std@env.get_call_path), line:257:3, endln:257:60
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:get_call_path
+  |vpiFullName:std@env.get_call_path
+  |vpiReturn:
+  \_chandle_var: (std@env.get_call_path.get_call_path), line:257:3, endln:257:60
+\_function: (std@env.file_name), line:259:3, endln:259:40
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:file_name
+  |vpiFullName:std@env.file_name
+  |vpiReturn:
+  \_chandle_var: (std@env.file_name.file_name), line:259:3, endln:259:40
+\_function: (std@env.file_name), line:260:3, endln:260:42
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:file_name
+  |vpiFullName:std@env.file_name
+  |vpiReturn:
+  \_logic_var: (std@env.file_name.file_name), line:260:3, endln:260:42
+\_function: (std@env.file_path), line:261:3, endln:261:40
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:file_path
+  |vpiFullName:std@env.file_path
+  |vpiReturn:
+  \_chandle_var: (std@env.file_path.file_path), line:261:3, endln:261:40
+\_function: (std@env.file_path), line:262:3, endln:262:42
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:file_path
+  |vpiFullName:std@env.file_path
+  |vpiReturn:
+  \_logic_var: (std@env.file_path.file_path), line:262:3, endln:262:42
+\_function: (std@env.file_line), line:263:3, endln:263:44
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:file_line
+  |vpiFullName:std@env.file_line
+  |vpiReturn:
+  \_int_var: (std@env.file_line.file_line), line:263:3, endln:263:44
+\_function: (std@env.file_line), line:264:3, endln:264:42
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:file_line
+  |vpiFullName:std@env.file_line
+  |vpiReturn:
+  \_logic_var: (std@env.file_line.file_line), line:264:3, endln:264:42
+\_function: (std@env.isvhdlassertfailed), line:268:3, endln:268:52
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:isvhdlassertfailed
+  |vpiFullName:std@env.isvhdlassertfailed
+  |vpiReturn:
+  \_bit_var: (std@env.isvhdlassertfailed.isvhdlassertfailed), line:268:3, endln:268:52
+\_function: (std@env.isvhdlassertfailed), line:269:3, endln:269:78
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:isvhdlassertfailed
+  |vpiFullName:std@env.isvhdlassertfailed
+  |vpiReturn:
+  \_bit_var: (std@env.isvhdlassertfailed.isvhdlassertfailed), line:269:3, endln:269:78
+  |vpiIODecl:
+  \_io_decl: (level), line:269:39, endln:269:44
+    |vpiParent:
+    \_function: (std@env.isvhdlassertfailed), line:269:3, endln:269:78
+    |vpiDirection:1
+    |vpiName:level
+    |vpiTypedef:
+    \_ref_typespec: (env::isvhdlassertfailed::level::severity_level)
+      |vpiParent:
+      \_io_decl: (level), line:269:39, endln:269:44
+      |vpiName:severity_level
+      |vpiFullName:env::isvhdlassertfailed::level::severity_level
+      |vpiActual:
+      \_enum_typespec: (severity_level)
+    |vpiObjectClass:1
+\_function: (std@env.getvhdlassertcount), line:272:3, endln:272:52
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:getvhdlassertcount
+  |vpiFullName:std@env.getvhdlassertcount
+  |vpiReturn:
+  \_int_var: (std@env.getvhdlassertcount.getvhdlassertcount), line:272:3, endln:272:52
+\_function: (std@env.getvhdlassertcount), line:273:3, endln:273:78
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:getvhdlassertcount
+  |vpiFullName:std@env.getvhdlassertcount
+  |vpiReturn:
+  \_int_var: (std@env.getvhdlassertcount.getvhdlassertcount), line:273:3, endln:273:78
+  |vpiIODecl:
+  \_io_decl: (level), line:273:39, endln:273:44
+    |vpiParent:
+    \_function: (std@env.getvhdlassertcount), line:273:3, endln:273:78
+    |vpiDirection:1
+    |vpiName:level
+    |vpiTypedef:
+    \_ref_typespec: (env::getvhdlassertcount::level::severity_level)
+      |vpiParent:
+      \_io_decl: (level), line:273:39, endln:273:44
+      |vpiName:severity_level
+      |vpiFullName:env::getvhdlassertcount::level::severity_level
+      |vpiActual:
+      \_enum_typespec: (severity_level)
+    |vpiObjectClass:1
+\_io_decl: (enable), line:279:33, endln:279:39
+  |vpiParent:
+  \_task: (std@env.setvhdlassertenable), line:279:3, endln:279:58
+  |vpiDirection:1
+  |vpiName:enable
+  |vpiExpr:
+  \_constant: , line:279:53, endln:279:57
+  |vpiTypedef:
+  \_ref_typespec: (env::setvhdlassertenable::enable::boolean)
+    |vpiParent:
+    \_io_decl: (enable), line:279:33, endln:279:39
+    |vpiName:boolean
+    |vpiFullName:env::setvhdlassertenable::enable::boolean
+    |vpiActual:
+    \_bit_typespec: (boolean)
+  |vpiObjectClass:1
+\_task: (std@env.setvhdlassertenable), line:279:3, endln:279:58
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:setvhdlassertenable
+  |vpiFullName:std@env.setvhdlassertenable
+  |vpiIODecl:
+  \_io_decl: (enable), line:279:33, endln:279:39
+\_io_decl: (enable), line:280:65, endln:280:71
+  |vpiParent:
+  \_task: (std@env.setvhdlassertenable), line:280:3, endln:280:90
+  |vpiDirection:1
+  |vpiName:enable
+  |vpiExpr:
+  \_constant: , line:280:85, endln:280:89
+  |vpiTypedef:
+  \_ref_typespec: (env::setvhdlassertenable::enable::boolean)
+    |vpiParent:
+    \_io_decl: (enable), line:280:65, endln:280:71
+    |vpiName:boolean
+    |vpiFullName:env::setvhdlassertenable::enable::boolean
+    |vpiActual:
+    \_bit_typespec: (boolean)
+  |vpiObjectClass:1
+\_task: (std@env.setvhdlassertenable), line:280:3, endln:280:90
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:setvhdlassertenable
+  |vpiFullName:std@env.setvhdlassertenable
+  |vpiIODecl:
+  \_io_decl: (level), line:280:33, endln:280:38
+    |vpiParent:
+    \_task: (std@env.setvhdlassertenable), line:280:3, endln:280:90
+    |vpiDirection:1
+    |vpiName:level
+    |vpiExpr:
+    \_ref_obj: (std@env.note), line:280:59, endln:280:63
+      |vpiParent:
+      \_io_decl: (level), line:280:33, endln:280:38
+      |vpiTypespec:
+      \_ref_typespec: (env::setvhdlassertenable::level::note)
+        |vpiParent:
+        \_ref_obj: (std@env.note), line:280:59, endln:280:63
+        |vpiName:severity_level
+        |vpiFullName:env::setvhdlassertenable::level::note
+        |vpiActual:
+        \_enum_typespec: (severity_level)
+      |vpiName:note
+      |vpiFullName:std@env.note
+      |vpiActual:
+      \_enum_const: (note)
+    |vpiTypedef:
+    \_ref_typespec: (env::setvhdlassertenable::level::severity_level)
+      |vpiParent:
+      \_io_decl: (level), line:280:33, endln:280:38
+      |vpiName:severity_level
+      |vpiFullName:env::setvhdlassertenable::level::severity_level
+      |vpiActual:
+      \_enum_typespec: (severity_level)
+    |vpiObjectClass:1
+  |vpiIODecl:
+  \_io_decl: (enable), line:280:65, endln:280:71
+\_function: (std@env.getvhdlassertenable), line:281:3, endln:281:85
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:getvhdlassertenable
+  |vpiFullName:std@env.getvhdlassertenable
+  |vpiReturn:
+  \_bit_var: (std@env.getvhdlassertenable.getvhdlassertenable), line:281:3, endln:281:85
+  |vpiIODecl:
+  \_io_decl: (level), line:281:39, endln:281:44
+    |vpiParent:
+    \_function: (std@env.getvhdlassertenable), line:281:3, endln:281:85
+    |vpiDirection:1
+    |vpiName:level
+    |vpiExpr:
+    \_ref_obj: (std@env.note), line:281:65, endln:281:69
+      |vpiParent:
+      \_io_decl: (level), line:281:39, endln:281:44
+      |vpiTypespec:
+      \_ref_typespec: (env::getvhdlassertenable::level::note)
+        |vpiParent:
+        \_ref_obj: (std@env.note), line:281:65, endln:281:69
+        |vpiName:severity_level
+        |vpiFullName:env::getvhdlassertenable::level::note
+        |vpiActual:
+        \_enum_typespec: (severity_level)
+      |vpiName:note
+      |vpiFullName:std@env.note
+      |vpiActual:
+      \_enum_const: (note)
+    |vpiTypedef:
+    \_ref_typespec: (env::getvhdlassertenable::level::severity_level)
+      |vpiParent:
+      \_io_decl: (level), line:281:39, endln:281:44
+      |vpiName:severity_level
+      |vpiFullName:env::getvhdlassertenable::level::severity_level
+      |vpiActual:
+      \_enum_typespec: (severity_level)
+    |vpiObjectClass:1
+\_function: (std@env.getvhdlassertformat), line:286:3, endln:286:76
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:getvhdlassertformat
+  |vpiFullName:std@env.getvhdlassertformat
+  |vpiReturn:
+  \_logic_var: (std@env.getvhdlassertformat.getvhdlassertformat), line:286:3, endln:286:76
+  |vpiIODecl:
+  \_io_decl: (level), line:286:39, endln:286:44
+    |vpiParent:
+    \_function: (std@env.getvhdlassertformat), line:286:3, endln:286:76
+    |vpiDirection:1
+    |vpiName:level
+    |vpiTypedef:
+    \_ref_typespec: (env::getvhdlassertformat::level::severity_level)
+      |vpiParent:
+      \_io_decl: (level), line:286:39, endln:286:44
+      |vpiName:severity_level
+      |vpiFullName:env::getvhdlassertformat::level::severity_level
+      |vpiActual:
+      \_enum_typespec: (severity_level)
+    |vpiObjectClass:1
+\_function: (std@env.getvhdlreadseverity), line:290:3, endln:290:60
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:getvhdlreadseverity
+  |vpiFullName:std@env.getvhdlreadseverity
+  |vpiReturn:
+  \_enum_var: (std@env.getvhdlreadseverity.getvhdlreadseverity), line:290:3, endln:290:60
+\_function: (std@env.pslassertfailed), line:293:3, endln:293:49
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:pslassertfailed
+  |vpiFullName:std@env.pslassertfailed
+  |vpiReturn:
+  \_bit_var: (std@env.pslassertfailed.pslassertfailed), line:293:3, endln:293:49
+\_function: (std@env.psliscovered), line:296:3, endln:296:46
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:psliscovered
+  |vpiFullName:std@env.psliscovered
+  |vpiReturn:
+  \_bit_var: (std@env.psliscovered.psliscovered), line:296:3, endln:296:46
+\_io_decl: (enable), line:299:32, endln:299:38
+  |vpiParent:
+  \_task: (std@env.setpslcoverassert), line:299:3, endln:299:57
+  |vpiDirection:1
+  |vpiName:enable
+  |vpiExpr:
+  \_constant: , line:299:52, endln:299:56
+  |vpiTypedef:
+  \_ref_typespec: (env::setpslcoverassert::enable::boolean)
+    |vpiParent:
+    \_io_decl: (enable), line:299:32, endln:299:38
+    |vpiName:boolean
+    |vpiFullName:env::setpslcoverassert::enable::boolean
+    |vpiActual:
+    \_bit_typespec: (boolean)
+  |vpiObjectClass:1
+\_task: (std@env.setpslcoverassert), line:299:3, endln:299:57
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:setpslcoverassert
+  |vpiFullName:std@env.setpslcoverassert
+  |vpiIODecl:
+  \_io_decl: (enable), line:299:32, endln:299:38
+\_function: (std@env.getpslcoverassert), line:300:3, endln:300:51
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:getpslcoverassert
+  |vpiFullName:std@env.getpslcoverassert
+  |vpiReturn:
+  \_bit_var: (std@env.getpslcoverassert.getpslcoverassert), line:300:3, endln:300:51
+\_function: (std@env.pslisassertcovered), line:303:3, endln:303:52
+  |vpiParent:
+  \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+  |vpiName:pslisassertcovered
+  |vpiFullName:std@env.pslisassertcovered
+  |vpiReturn:
+  \_bit_var: (std@env.pslisassertcovered.pslisassertcovered), line:303:3, endln:303:52
 \_io_decl: (x), line:30:22, endln:30:23
   |vpiParent:
   \_function: (std@env.floor_of), line:30:3, endln:37:25
