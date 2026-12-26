@@ -157,6 +157,10 @@ class CommandLineParser final {
   bool reportNonSynthesizableWithFormal() {
     return m_nonSynthesizableWithFormal;
   }
+  // -driversloads: fills the vpiDriver / vpiLoad relations of the nets and
+  // variables of the UHDM model (UHDM DriversLoads, chipsalliance/UHDM#1101).
+  void setDriversLoads(bool on) { m_driversLoads = on; }
+  bool driversLoads() const { return m_driversLoads; }
   /* Debug/traces options */
   bool muteStdout() const { return m_muteStdout; }
   void setMuteStdout() { m_muteStdout = true; }
@@ -462,6 +466,7 @@ class CommandLineParser final {
   bool m_writeUhdm;
   bool m_nonSynthesizable;
   bool m_nonSynthesizableWithFormal;
+  bool m_driversLoads = false;
   bool m_noCacheHash;
   bool m_sepComp;
   bool m_link;

@@ -334,6 +334,11 @@ static const std::initializer_list<std::string_view> helpText = {
     "                        // pragma translate_off",
     "                        // pragma translate_on",
     "  -formal               Same as -synth",
+    "  -driversloads         Fills the vpiDriver and vpiLoad relations of the",
+    "                        nets and variables of the UHDM model: continuous",
+    "                        assignments, ports (low and high conn),",
+    "                        primitive terminals, procedural assignments and",
+    "                        the conditions and calls that read a signal",
     "  -o <path>             Turns on all compilation stages, produces all",
     "  -builtin <path>       Alternative path to python/ and pkg/ dirs",
     "                        outputs under that path",
@@ -1563,6 +1568,8 @@ bool CommandLineParser::parseCommandLine(int32_t argc, const char** argv) {
                             .substr(std::string_view("-nowarning=").size()));
     } else if (all_arguments[i] == "-synth") {
       m_nonSynthesizable = true;
+    } else if (all_arguments[i] == "-driversloads") {
+      m_driversLoads = true;
     } else if (all_arguments[i] == "-formal") {
       m_nonSynthesizable = true;
       m_nonSynthesizableWithFormal = true;

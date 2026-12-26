@@ -1,0 +1,1748 @@
+[INF:CM0023] Creating log file "/home/alain/claude-tmp/s6-1101/reg-upd/DriversLoads/slpp_all/surelog.log".
+[WRN:PA0205] ${SURELOG_DIR}/tests/DriversLoads/dut.sv:6:1: No timescale set for "child".
+[WRN:PA0205] ${SURELOG_DIR}/tests/DriversLoads/dut.sv:9:1: No timescale set for "top".
+[INF:CP0300] Compilation...
+[INF:CP0303] ${SURELOG_DIR}/tests/DriversLoads/dut.sv:6:1: Compile module "work@child".
+[INF:CP0303] ${SURELOG_DIR}/tests/DriversLoads/dut.sv:9:1: Compile module "work@top".
+[INF:EL0526] Design Elaboration...
+[NTE:EL0503] ${SURELOG_DIR}/tests/DriversLoads/dut.sv:9:1: Top level module "work@top".
+[NTE:EL0508] Nb Top level modules: 1.
+[NTE:EL0509] Max instance depth: 2.
+[NTE:EL0510] Nb instances: 3.
+[NTE:EL0511] Nb leaf instances: 2.
+[INF:UH0706] Creating UHDM Model...
+=== UHDM Object Stats Begin (Non-Elaborated Model) ===
+always                                                 2
+assignment                                             4
+begin                                                  1
+bit_select                                             1
+case_item                                              2
+case_stmt                                              1
+constant                                              15
+cont_assign                                            4
+design                                                 1
+event_control                                          1
+gate                                                   2
+hier_path                                              2
+if_stmt                                                1
+int_typespec                                           2
+int_var                                                1
+logic_net                                             23
+logic_typespec                                        30
+logic_var                                              1
+module_inst                                            4
+operation                                              3
+port                                                  17
+prim_term                                              6
+range                                                  5
+ref_module                                             1
+ref_obj                                               45
+ref_typespec                                          35
+struct_net                                             1
+struct_typespec                                        1
+sys_func_call                                          1
+typespec_member                                        2
+=== UHDM Object Stats End ===
+[INF:UH0707] Elaborating UHDM...
+=== UHDM Object Stats Begin (Elaborated Model) ===
+always                                                 4
+assignment                                             8
+begin                                                  2
+bit_select                                             2
+case_item                                              4
+case_stmt                                              2
+constant                                              15
+cont_assign                                            6
+design                                                 1
+event_control                                          2
+gate                                                   2
+hier_path                                              4
+if_stmt                                                2
+int_typespec                                           2
+int_var                                                1
+logic_net                                             23
+logic_typespec                                        30
+logic_var                                              1
+module_inst                                            4
+operation                                              4
+port                                                  17
+prim_term                                              6
+range                                                  5
+ref_module                                             1
+ref_obj                                               60
+ref_typespec                                          35
+struct_net                                             1
+struct_typespec                                        1
+sys_func_call                                          2
+typespec_member                                        2
+=== UHDM Object Stats End ===
+[INF:UH0708] Writing UHDM DB: /home/alain/claude-tmp/s6-1101/reg-upd/DriversLoads/slpp_all/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: /home/alain/claude-tmp/s6-1101/reg-upd/DriversLoads/slpp_all/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: /home/alain/claude-tmp/s6-1101/reg-upd/DriversLoads/slpp_all/surelog.uhdm ...
+[INF:UH0711] Decompiling UHDM...
+====== UHDM =======
+design: (work@top)
+|vpiElaborated:1
+|vpiName:work@top
+|uhdmallModules:
+\_module_inst: work@child (work@child), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:6:1, endln:8:10
+  |vpiParent:
+  \_design: (work@top)
+  |vpiFullName:work@child
+  |vpiDefName:work@child
+  |vpiNet:
+  \_logic_net: (work@child.ci), line:6:26, endln:6:28
+    |vpiParent:
+    \_module_inst: work@child (work@child), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:6:1, endln:8:10
+    |vpiName:ci
+    |vpiFullName:work@child.ci
+    |vpiNetType:36
+    |vpiDriver:
+    \_port: (ci), line:6:26, endln:6:28
+      |vpiParent:
+      \_module_inst: work@child (work@child), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:6:1, endln:8:10
+      |vpiName:ci
+      |vpiDirection:1
+      |vpiLowConn:
+      \_ref_obj: (work@child.ci.ci), line:6:26, endln:6:28
+        |vpiParent:
+        \_port: (ci), line:6:26, endln:6:28
+        |vpiName:ci
+        |vpiFullName:work@child.ci.ci
+        |vpiActual:
+        \_logic_net: (work@child.ci), line:6:26, endln:6:28
+      |vpiTypedef:
+      \_ref_typespec: (work@child.ci)
+        |vpiParent:
+        \_port: (ci), line:6:26, endln:6:28
+        |vpiFullName:work@child.ci
+        |vpiActual:
+        \_logic_typespec: , line:6:20, endln:6:25
+    |vpiLoad:
+    \_cont_assign: , line:7:10, endln:7:18
+      |vpiParent:
+      \_module_inst: work@child (work@child), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:6:1, endln:8:10
+      |vpiRhs:
+      \_operation: , line:7:15, endln:7:18
+        |vpiParent:
+        \_cont_assign: , line:7:10, endln:7:18
+        |vpiOpType:4
+        |vpiOperand:
+        \_ref_obj: (work@child.ci), line:7:16, endln:7:18
+          |vpiParent:
+          \_operation: , line:7:15, endln:7:18
+          |vpiName:ci
+          |vpiFullName:work@child.ci
+          |vpiActual:
+          \_logic_net: (work@child.ci), line:6:26, endln:6:28
+      |vpiLhs:
+      \_ref_obj: (work@child.co), line:7:10, endln:7:12
+        |vpiParent:
+        \_cont_assign: , line:7:10, endln:7:18
+        |vpiName:co
+        |vpiFullName:work@child.co
+        |vpiActual:
+        \_logic_net: (work@child.co), line:6:43, endln:6:45
+  |vpiNet:
+  \_logic_net: (work@child.co), line:6:43, endln:6:45
+    |vpiParent:
+    \_module_inst: work@child (work@child), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:6:1, endln:8:10
+    |vpiName:co
+    |vpiFullName:work@child.co
+    |vpiNetType:36
+    |vpiDriver:
+    \_cont_assign: , line:7:10, endln:7:18
+    |vpiLoad:
+    \_port: (co), line:6:43, endln:6:45
+      |vpiParent:
+      \_module_inst: work@child (work@child), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:6:1, endln:8:10
+      |vpiName:co
+      |vpiDirection:2
+      |vpiLowConn:
+      \_ref_obj: (work@child.co.co), line:6:43, endln:6:45
+        |vpiParent:
+        \_port: (co), line:6:43, endln:6:45
+        |vpiName:co
+        |vpiFullName:work@child.co.co
+        |vpiActual:
+        \_logic_net: (work@child.co), line:6:43, endln:6:45
+      |vpiTypedef:
+      \_ref_typespec: (work@child.co)
+        |vpiParent:
+        \_port: (co), line:6:43, endln:6:45
+        |vpiFullName:work@child.co
+        |vpiActual:
+        \_logic_typespec: , line:6:37, endln:6:42
+  |vpiNet:
+  \_logic_net: (work@child.cio), line:6:58, endln:6:61
+    |vpiParent:
+    \_module_inst: work@child (work@child), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:6:1, endln:8:10
+    |vpiName:cio
+    |vpiFullName:work@child.cio
+    |vpiNetType:1
+    |vpiDriver:
+    \_port: (cio), line:6:58, endln:6:61
+      |vpiParent:
+      \_module_inst: work@child (work@child), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:6:1, endln:8:10
+      |vpiName:cio
+      |vpiDirection:3
+      |vpiLowConn:
+      \_ref_obj: (work@child.cio.cio), line:6:58, endln:6:61
+        |vpiParent:
+        \_port: (cio), line:6:58, endln:6:61
+        |vpiName:cio
+        |vpiFullName:work@child.cio.cio
+        |vpiActual:
+        \_logic_net: (work@child.cio), line:6:58, endln:6:61
+      |vpiTypedef:
+      \_ref_typespec: (work@child.cio)
+        |vpiParent:
+        \_port: (cio), line:6:58, endln:6:61
+        |vpiFullName:work@child.cio
+        |vpiActual:
+        \_logic_typespec: , line:6:53, endln:6:57
+    |vpiLoad:
+    \_port: (cio), line:6:58, endln:6:61
+  |vpiPort:
+  \_port: (ci), line:6:26, endln:6:28
+  |vpiPort:
+  \_port: (co), line:6:43, endln:6:45
+  |vpiPort:
+  \_port: (cio), line:6:58, endln:6:61
+  |vpiContAssign:
+  \_cont_assign: , line:7:10, endln:7:18
+|uhdmallModules:
+\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+  |vpiParent:
+  \_design: (work@top)
+  |vpiFullName:work@top
+  |vpiTypedef:
+  \_struct_typespec: (s_t), line:14:11, endln:14:46
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiName:s_t
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiPacked:1
+    |vpiTypespecMember:
+    \_typespec_member: (f), line:14:33, endln:14:34
+      |vpiParent:
+      \_struct_typespec: (s_t), line:14:11, endln:14:46
+      |vpiName:f
+      |vpiTypespec:
+      \_ref_typespec: (work@top.s_t.f)
+        |vpiParent:
+        \_typespec_member: (f), line:14:33, endln:14:34
+        |vpiFullName:work@top.s_t.f
+        |vpiActual:
+        \_logic_typespec: , line:14:27, endln:14:32
+      |vpiRefFile:${SURELOG_DIR}/tests/DriversLoads/dut.sv
+      |vpiRefLineNo:14
+      |vpiRefColumnNo:27
+      |vpiRefEndLineNo:14
+      |vpiRefEndColumnNo:32
+    |vpiTypespecMember:
+    \_typespec_member: (g), line:14:42, endln:14:43
+      |vpiParent:
+      \_struct_typespec: (s_t), line:14:11, endln:14:46
+      |vpiName:g
+      |vpiTypespec:
+      \_ref_typespec: (work@top.s_t.g)
+        |vpiParent:
+        \_typespec_member: (g), line:14:42, endln:14:43
+        |vpiFullName:work@top.s_t.g
+        |vpiActual:
+        \_logic_typespec: , line:14:36, endln:14:41
+      |vpiRefFile:${SURELOG_DIR}/tests/DriversLoads/dut.sv
+      |vpiRefLineNo:14
+      |vpiRefColumnNo:36
+      |vpiRefEndLineNo:14
+      |vpiRefEndColumnNo:41
+  |vpiDefName:work@top
+  |vpiNet:
+  \_logic_net: (work@top.clk), line:9:24, endln:9:27
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiName:clk
+    |vpiFullName:work@top.clk
+    |vpiNetType:36
+    |vpiDriver:
+    \_port: (clk), line:9:24, endln:9:27
+      |vpiParent:
+      \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+      |vpiName:clk
+      |vpiDirection:1
+      |vpiLowConn:
+      \_ref_obj: (work@top.clk.clk), line:9:24, endln:9:27
+        |vpiParent:
+        \_port: (clk), line:9:24, endln:9:27
+        |vpiName:clk
+        |vpiFullName:work@top.clk.clk
+        |vpiActual:
+        \_logic_net: (work@top.clk), line:9:24, endln:9:27
+      |vpiTypedef:
+      \_ref_typespec: (work@top.clk)
+        |vpiParent:
+        \_port: (clk), line:9:24, endln:9:27
+        |vpiFullName:work@top.clk
+        |vpiActual:
+        \_logic_typespec: , line:9:18, endln:9:23
+    |vpiLoad:
+    \_event_control: , line:20:13, endln:20:27
+      |vpiParent:
+      \_always: , line:20:3, endln:20:45
+      |vpiCondition:
+      \_operation: , line:20:15, endln:20:26
+        |vpiParent:
+        \_event_control: , line:20:13, endln:20:27
+        |vpiOpType:39
+        |vpiOperand:
+        \_ref_obj: (work@top.clk), line:20:23, endln:20:26
+          |vpiParent:
+          \_operation: , line:20:15, endln:20:26
+          |vpiName:clk
+          |vpiFullName:work@top.clk
+          |vpiActual:
+          \_logic_net: (work@top.clk), line:9:24, endln:9:27
+      |vpiStmt:
+      \_if_stmt: , line:20:28, endln:20:45
+        |vpiParent:
+        \_event_control: , line:20:13, endln:20:27
+        |vpiCondition:
+        \_ref_obj: (work@top.c), line:20:32, endln:20:33
+          |vpiParent:
+          \_event_control: , line:20:13, endln:20:27
+          |vpiName:c
+          |vpiFullName:work@top.c
+          |vpiActual:
+          \_logic_net: (work@top.c), line:10:11, endln:10:12
+        |vpiStmt:
+        \_assignment: , line:20:35, endln:20:44
+          |vpiParent:
+          \_if_stmt: , line:20:28, endln:20:45
+          |vpiOpType:82
+          |vpiRhs:
+          \_bit_select: (work@top.b), line:20:42, endln:20:43
+            |vpiParent:
+            \_assignment: , line:20:35, endln:20:44
+            |vpiName:b
+            |vpiFullName:work@top.b
+            |vpiIndex:
+            \_ref_obj: (work@top.k), line:20:42, endln:20:43
+              |vpiParent:
+              \_bit_select: (work@top.b), line:20:42, endln:20:43
+              |vpiName:k
+              |vpiFullName:work@top.k
+              |vpiActual:
+              \_logic_net: (work@top.k), line:13:7, endln:13:8
+          |vpiLhs:
+          \_ref_obj: (work@top.q), line:20:35, endln:20:36
+            |vpiParent:
+            \_assignment: , line:20:35, endln:20:44
+            |vpiName:q
+            |vpiFullName:work@top.q
+            |vpiActual:
+            \_logic_net: (work@top.q), line:12:9, endln:12:10
+  |vpiNet:
+  \_logic_net: (work@top.i), line:9:47, endln:9:48
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiName:i
+    |vpiFullName:work@top.i
+    |vpiNetType:36
+    |vpiDriver:
+    \_port: (i), line:9:47, endln:9:48
+      |vpiParent:
+      \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+      |vpiName:i
+      |vpiDirection:1
+      |vpiLowConn:
+      \_ref_obj: (work@top.i.i), line:9:47, endln:9:48
+        |vpiParent:
+        \_port: (i), line:9:47, endln:9:48
+        |vpiName:i
+        |vpiFullName:work@top.i.i
+        |vpiActual:
+        \_logic_net: (work@top.i), line:9:47, endln:9:48
+      |vpiTypedef:
+      \_ref_typespec: (work@top.i)
+        |vpiParent:
+        \_port: (i), line:9:47, endln:9:48
+        |vpiFullName:work@top.i
+        |vpiActual:
+        \_logic_typespec: , line:9:35, endln:9:46
+    |vpiLoad:
+    \_cont_assign: , line:16:10, endln:16:15
+      |vpiParent:
+      \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+      |vpiRhs:
+      \_ref_obj: (work@top.i), line:16:14, endln:16:15
+        |vpiParent:
+        \_cont_assign: , line:16:10, endln:16:15
+        |vpiName:i
+        |vpiFullName:work@top.i
+        |vpiActual:
+        \_logic_net: (work@top.i), line:9:47, endln:9:48
+      |vpiLhs:
+      \_ref_obj: (work@top.b), line:16:10, endln:16:11
+        |vpiParent:
+        \_cont_assign: , line:16:10, endln:16:15
+        |vpiName:b
+        |vpiFullName:work@top.b
+        |vpiActual:
+        \_logic_net: (work@top.b), line:11:14, endln:11:15
+  |vpiNet:
+  \_logic_net: (work@top.o), line:9:63, endln:9:64
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiName:o
+    |vpiFullName:work@top.o
+    |vpiNetType:36
+    |vpiDriver:
+    \_prim_term: , line:19:10, endln:19:11
+      |vpiParent:
+      \_gate: work@and (work@top.g1), line:19:7, endln:19:18
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@top.g1.o), line:19:10, endln:19:11
+        |vpiParent:
+        \_gate: work@and (work@top.g1), line:19:7, endln:19:18
+        |vpiName:o
+        |vpiFullName:work@top.g1.o
+        |vpiActual:
+        \_logic_net: (work@top.o), line:9:63, endln:9:64
+    |vpiLoad:
+    \_port: (o), line:9:63, endln:9:64
+      |vpiParent:
+      \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+      |vpiName:o
+      |vpiDirection:2
+      |vpiLowConn:
+      \_ref_obj: (work@top.o.o), line:9:63, endln:9:64
+        |vpiParent:
+        \_port: (o), line:9:63, endln:9:64
+        |vpiName:o
+        |vpiFullName:work@top.o.o
+        |vpiActual:
+        \_logic_net: (work@top.o), line:9:63, endln:9:64
+      |vpiTypedef:
+      \_ref_typespec: (work@top.o)
+        |vpiParent:
+        \_port: (o), line:9:63, endln:9:64
+        |vpiFullName:work@top.o
+        |vpiActual:
+        \_logic_typespec: , line:9:57, endln:9:62
+  |vpiNet:
+  \_logic_net: (work@top.io), line:9:77, endln:9:79
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiName:io
+    |vpiFullName:work@top.io
+    |vpiNetType:1
+    |vpiDriver:
+    \_port: (io), line:9:77, endln:9:79
+      |vpiParent:
+      \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+      |vpiName:io
+      |vpiDirection:3
+      |vpiLowConn:
+      \_ref_obj: (work@top.io.io), line:9:77, endln:9:79
+        |vpiParent:
+        \_port: (io), line:9:77, endln:9:79
+        |vpiName:io
+        |vpiFullName:work@top.io.io
+        |vpiActual:
+        \_logic_net: (work@top.io), line:9:77, endln:9:79
+      |vpiTypedef:
+      \_ref_typespec: (work@top.io)
+        |vpiParent:
+        \_port: (io), line:9:77, endln:9:79
+        |vpiFullName:work@top.io
+        |vpiActual:
+        \_logic_typespec: , line:9:72, endln:9:76
+    |vpiDriver:
+    \_port: (cio), line:18:27, endln:18:35
+      |vpiParent:
+      \_ref_module: work@child (u), line:18:9, endln:18:10
+      |vpiName:cio
+      |vpiHighConn:
+      \_ref_obj: (work@top.u.cio.io), line:18:32, endln:18:34
+        |vpiParent:
+        \_port: (cio), line:18:27, endln:18:35
+        |vpiName:io
+        |vpiFullName:work@top.u.cio.io
+        |vpiActual:
+        \_logic_net: (work@top.io), line:9:77, endln:9:79
+    |vpiLoad:
+    \_port: (io), line:9:77, endln:9:79
+    |vpiLoad:
+    \_port: (cio), line:18:27, endln:18:35
+  |vpiNet:
+  \_logic_net: (work@top.a), line:10:8, endln:10:9
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.a)
+      |vpiParent:
+      \_logic_net: (work@top.a), line:10:8, endln:10:9
+      |vpiFullName:work@top.a
+      |vpiActual:
+      \_logic_typespec: , line:10:3, endln:10:7
+    |vpiName:a
+    |vpiFullName:work@top.a
+    |vpiNetType:1
+    |vpiDriver:
+    \_port: (ci), line:18:11, endln:18:17
+      |vpiParent:
+      \_ref_module: work@child (u), line:18:9, endln:18:10
+      |vpiName:ci
+      |vpiHighConn:
+      \_ref_obj: (work@top.u.ci.a), line:18:15, endln:18:16
+        |vpiParent:
+        \_port: (ci), line:18:11, endln:18:17
+        |vpiName:a
+        |vpiFullName:work@top.u.ci.a
+        |vpiActual:
+        \_logic_net: (work@top.a), line:10:8, endln:10:9
+    |vpiLoad:
+    \_cont_assign: , line:17:10, endln:17:17
+      |vpiParent:
+      \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+      |vpiRhs:
+      \_ref_obj: (work@top.a), line:17:16, endln:17:17
+        |vpiParent:
+        \_cont_assign: , line:17:10, endln:17:17
+        |vpiName:a
+        |vpiFullName:work@top.a
+        |vpiActual:
+        \_logic_net: (work@top.a), line:10:8, endln:10:9
+      |vpiLhs:
+      \_hier_path: (s.f), line:17:10, endln:17:13
+        |vpiParent:
+        \_cont_assign: , line:17:10, endln:17:17
+        |vpiActual:
+        \_ref_obj: (s), line:17:12, endln:17:13
+          |vpiParent:
+          \_hier_path: (s.f), line:17:10, endln:17:13
+          |vpiName:s
+        |vpiActual:
+        \_ref_obj: (f), line:17:12, endln:17:13
+          |vpiParent:
+          \_hier_path: (s.f), line:17:10, endln:17:13
+          |vpiName:f
+        |vpiName:s.f
+    |vpiLoad:
+    \_prim_term: , line:19:13, endln:19:14
+      |vpiParent:
+      \_gate: work@and (work@top.g1), line:19:7, endln:19:18
+      |vpiDirection:1
+      |vpiTermIndex:1
+      |vpiExpr:
+      \_ref_obj: (work@top.g1.a), line:19:13, endln:19:14
+        |vpiParent:
+        \_gate: work@and (work@top.g1), line:19:7, endln:19:18
+        |vpiName:a
+        |vpiFullName:work@top.g1.a
+        |vpiActual:
+        \_logic_net: (work@top.a), line:10:8, endln:10:9
+    |vpiLoad:
+    \_port: (ci), line:18:11, endln:18:17
+  |vpiNet:
+  \_logic_net: (work@top.c), line:10:11, endln:10:12
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.c)
+      |vpiParent:
+      \_logic_net: (work@top.c), line:10:11, endln:10:12
+      |vpiFullName:work@top.c
+      |vpiActual:
+      \_logic_typespec: , line:10:3, endln:10:7
+    |vpiName:c
+    |vpiFullName:work@top.c
+    |vpiNetType:1
+    |vpiDriver:
+    \_port: (co), line:18:19, endln:18:25
+      |vpiParent:
+      \_ref_module: work@child (u), line:18:9, endln:18:10
+      |vpiName:co
+      |vpiHighConn:
+      \_ref_obj: (work@top.u.co.c), line:18:23, endln:18:24
+        |vpiParent:
+        \_port: (co), line:18:19, endln:18:25
+        |vpiName:c
+        |vpiFullName:work@top.u.co.c
+        |vpiActual:
+        \_logic_net: (work@top.c), line:10:11, endln:10:12
+    |vpiLoad:
+    \_if_stmt: , line:20:28, endln:20:45
+    |vpiLoad:
+    \_prim_term: , line:19:16, endln:19:17
+      |vpiParent:
+      \_gate: work@and (work@top.g1), line:19:7, endln:19:18
+      |vpiDirection:1
+      |vpiTermIndex:2
+      |vpiExpr:
+      \_ref_obj: (work@top.g1.c), line:19:16, endln:19:17
+        |vpiParent:
+        \_gate: work@and (work@top.g1), line:19:7, endln:19:18
+        |vpiName:c
+        |vpiFullName:work@top.g1.c
+        |vpiActual:
+        \_logic_net: (work@top.c), line:10:11, endln:10:12
+    |vpiLoad:
+    \_port: (co), line:18:19, endln:18:25
+  |vpiNet:
+  \_logic_net: (work@top.b), line:11:14, endln:11:15
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.b)
+      |vpiParent:
+      \_logic_net: (work@top.b), line:11:14, endln:11:15
+      |vpiFullName:work@top.b
+      |vpiActual:
+      \_logic_typespec: , line:11:3, endln:11:13
+    |vpiName:b
+    |vpiFullName:work@top.b
+    |vpiNetType:1
+    |vpiDriver:
+    \_cont_assign: , line:16:10, endln:16:15
+  |vpiNet:
+  \_logic_net: (work@top.q), line:12:9, endln:12:10
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.q)
+      |vpiParent:
+      \_logic_net: (work@top.q), line:12:9, endln:12:10
+      |vpiFullName:work@top.q
+      |vpiActual:
+      \_logic_typespec: , line:12:3, endln:12:8
+    |vpiName:q
+    |vpiFullName:work@top.q
+    |vpiNetType:36
+    |vpiDriver:
+    \_assignment: , line:20:35, endln:20:44
+  |vpiNet:
+  \_logic_net: (work@top.k), line:13:7, endln:13:8
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.k)
+      |vpiParent:
+      \_logic_net: (work@top.k), line:13:7, endln:13:8
+      |vpiFullName:work@top.k
+      |vpiActual:
+      \_int_typespec: , line:13:3, endln:13:6
+    |vpiName:k
+    |vpiFullName:work@top.k
+    |vpiDriver:
+    \_assignment: , line:22:5, endln:22:10
+      |vpiParent:
+      \_begin: (work@top), line:21:15, endln:25:6
+      |vpiOpType:82
+      |vpiBlocking:1
+      |vpiRhs:
+      \_constant: , line:22:9, endln:22:10
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiLhs:
+      \_ref_obj: (work@top.k), line:22:5, endln:22:6
+        |vpiParent:
+        \_assignment: , line:22:5, endln:22:10
+        |vpiName:k
+        |vpiFullName:work@top.k
+        |vpiActual:
+        \_logic_net: (work@top.k), line:13:7, endln:13:8
+    |vpiDriver:
+    \_assignment: , line:23:22, endln:23:27
+      |vpiParent:
+      \_case_item: , line:23:16, endln:23:28
+      |vpiOpType:82
+      |vpiBlocking:1
+      |vpiRhs:
+      \_constant: , line:23:26, endln:23:27
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiLhs:
+      \_ref_obj: (work@top.k), line:23:22, endln:23:23
+        |vpiParent:
+        \_assignment: , line:23:22, endln:23:27
+        |vpiName:k
+        |vpiFullName:work@top.k
+        |vpiActual:
+        \_logic_net: (work@top.k), line:13:7, endln:13:8
+    |vpiDriver:
+    \_assignment: , line:23:38, endln:23:43
+      |vpiParent:
+      \_case_item: , line:23:29, endln:23:44
+      |vpiOpType:82
+      |vpiBlocking:1
+      |vpiRhs:
+      \_constant: , line:23:42, endln:23:43
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+      |vpiLhs:
+      \_ref_obj: (work@top.k), line:23:38, endln:23:39
+        |vpiParent:
+        \_assignment: , line:23:38, endln:23:43
+        |vpiName:k
+        |vpiFullName:work@top.k
+        |vpiActual:
+        \_logic_net: (work@top.k), line:13:7, endln:13:8
+    |vpiLoad:
+    \_assignment: , line:20:35, endln:20:44
+    |vpiLoad:
+    \_sys_func_call: ($display), line:24:5, endln:24:22
+      |vpiParent:
+      \_begin: (work@top), line:21:15, endln:25:6
+      |vpiArgument:
+      \_constant: , line:24:14, endln:24:18
+        |vpiParent:
+        \_sys_func_call: ($display), line:24:5, endln:24:22
+        |vpiDecompile:"%d"
+        |vpiSize:16
+        |STRING:%d
+        |vpiConstType:6
+      |vpiArgument:
+      \_ref_obj: (work@top.k), line:24:20, endln:24:21
+        |vpiParent:
+        \_sys_func_call: ($display), line:24:5, endln:24:22
+        |vpiName:k
+        |vpiFullName:work@top.k
+        |vpiActual:
+        \_logic_net: (work@top.k), line:13:7, endln:13:8
+      |vpiName:$display
+  |vpiNet:
+  \_logic_net: (work@top.s), line:15:7, endln:15:8
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.s)
+      |vpiParent:
+      \_logic_net: (work@top.s), line:15:7, endln:15:8
+      |vpiFullName:work@top.s
+      |vpiActual:
+      \_struct_typespec: (s_t), line:14:11, endln:14:46
+    |vpiName:s
+    |vpiFullName:work@top.s
+  |vpiPort:
+  \_port: (clk), line:9:24, endln:9:27
+  |vpiPort:
+  \_port: (i), line:9:47, endln:9:48
+  |vpiPort:
+  \_port: (o), line:9:63, endln:9:64
+  |vpiPort:
+  \_port: (io), line:9:77, endln:9:79
+  |vpiProcess:
+  \_always: , line:20:3, endln:20:45
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiStmt:
+    \_event_control: , line:20:13, endln:20:27
+    |vpiAlwaysType:3
+  |vpiProcess:
+  \_always: , line:21:3, endln:25:6
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiStmt:
+    \_begin: (work@top), line:21:15, endln:25:6
+      |vpiParent:
+      \_always: , line:21:3, endln:25:6
+      |vpiFullName:work@top
+      |vpiStmt:
+      \_assignment: , line:22:5, endln:22:10
+      |vpiStmt:
+      \_case_stmt: , line:23:5, endln:23:52
+        |vpiParent:
+        \_begin: (work@top), line:21:15, endln:25:6
+        |vpiCaseType:1
+        |vpiCondition:
+        \_hier_path: (s.g), line:23:11, endln:23:14
+          |vpiParent:
+          \_begin: (work@top), line:21:15, endln:25:6
+          |vpiActual:
+          \_ref_obj: (s), line:23:11, endln:23:12
+            |vpiParent:
+            \_hier_path: (s.g), line:23:11, endln:23:14
+            |vpiName:s
+          |vpiActual:
+          \_ref_obj: (work@top.g), line:23:13, endln:23:14
+            |vpiParent:
+            \_hier_path: (s.g), line:23:11, endln:23:14
+            |vpiName:g
+            |vpiFullName:work@top.g
+          |vpiName:s.g
+        |vpiCaseItem:
+        \_case_item: , line:23:16, endln:23:28
+          |vpiParent:
+          \_case_stmt: , line:23:5, endln:23:52
+          |vpiExpr:
+          \_constant: , line:23:16, endln:23:20
+            |vpiParent:
+            \_case_item: , line:23:16, endln:23:28
+            |vpiDecompile:1'b0
+            |vpiSize:1
+            |BIN:0
+            |vpiConstType:3
+          |vpiStmt:
+          \_assignment: , line:23:22, endln:23:27
+        |vpiCaseItem:
+        \_case_item: , line:23:29, endln:23:44
+          |vpiParent:
+          \_case_stmt: , line:23:5, endln:23:52
+          |vpiStmt:
+          \_assignment: , line:23:38, endln:23:43
+      |vpiStmt:
+      \_sys_func_call: ($display), line:24:5, endln:24:22
+    |vpiAlwaysType:2
+  |vpiContAssign:
+  \_cont_assign: , line:16:10, endln:16:15
+  |vpiContAssign:
+  \_cont_assign: , line:17:10, endln:17:17
+  |vpiPrimitive:
+  \_gate: work@and (work@top.g1), line:19:7, endln:19:18
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiDefName:work@and
+    |vpiName:g1
+    |vpiFullName:work@top.g1
+    |vpiPrimType:1
+    |vpiPrimTerm:
+    \_prim_term: , line:19:10, endln:19:11
+    |vpiPrimTerm:
+    \_prim_term: , line:19:13, endln:19:14
+    |vpiPrimTerm:
+    \_prim_term: , line:19:16, endln:19:17
+  |vpiRefModule:
+  \_ref_module: work@child (u), line:18:9, endln:18:10
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiName:u
+    |vpiDefName:work@child
+    |vpiActual:
+    \_module_inst: work@child (work@child), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:6:1, endln:8:10
+    |vpiPort:
+    \_port: (ci), line:18:11, endln:18:17
+    |vpiPort:
+    \_port: (co), line:18:19, endln:18:25
+    |vpiPort:
+    \_port: (cio), line:18:27, endln:18:35
+|uhdmtopModules:
+\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+  |vpiParent:
+  \_design: (work@top)
+  |vpiName:work@top
+  |vpiVariables:
+  \_logic_var: (work@top.q), line:12:9, endln:12:10
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.q)
+      |vpiParent:
+      \_logic_var: (work@top.q), line:12:9, endln:12:10
+      |vpiFullName:work@top.q
+      |vpiActual:
+      \_logic_typespec: , line:12:3, endln:12:8
+    |vpiName:q
+    |vpiFullName:work@top.q
+    |vpiVisibility:1
+    |vpiDriver:
+    \_assignment: , line:20:35, endln:20:44
+      |vpiParent:
+      \_if_stmt: , line:20:28, endln:20:45
+      |vpiOpType:82
+      |vpiRhs:
+      \_bit_select: (work@top.b), line:20:42, endln:20:43
+        |vpiParent:
+        \_assignment: , line:20:35, endln:20:44
+        |vpiName:b
+        |vpiFullName:work@top.b
+        |vpiActual:
+        \_logic_net: (work@top.b), line:11:14, endln:11:15
+        |vpiIndex:
+        \_ref_obj: (work@top.k), line:20:42, endln:20:43
+          |vpiParent:
+          \_bit_select: (work@top.b), line:20:42, endln:20:43
+          |vpiName:k
+          |vpiFullName:work@top.k
+          |vpiActual:
+          \_int_var: (work@top.k), line:13:7, endln:13:8
+      |vpiLhs:
+      \_ref_obj: (work@top.q), line:20:35, endln:20:36
+        |vpiParent:
+        \_assignment: , line:20:35, endln:20:44
+        |vpiName:q
+        |vpiFullName:work@top.q
+        |vpiActual:
+        \_logic_var: (work@top.q), line:12:9, endln:12:10
+  |vpiVariables:
+  \_int_var: (work@top.k), line:13:7, endln:13:8
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.k)
+      |vpiParent:
+      \_int_var: (work@top.k), line:13:7, endln:13:8
+      |vpiFullName:work@top.k
+      |vpiActual:
+      \_int_typespec: , line:13:3, endln:13:6
+    |vpiName:k
+    |vpiFullName:work@top.k
+    |vpiSigned:1
+    |vpiVisibility:1
+    |vpiDriver:
+    \_assignment: , line:22:5, endln:22:10
+      |vpiParent:
+      \_begin: (work@top), line:21:15, endln:25:6
+      |vpiOpType:82
+      |vpiBlocking:1
+      |vpiRhs:
+      \_constant: , line:22:9, endln:22:10
+      |vpiLhs:
+      \_ref_obj: (work@top.k), line:22:5, endln:22:6
+        |vpiParent:
+        \_assignment: , line:22:5, endln:22:10
+        |vpiName:k
+        |vpiFullName:work@top.k
+        |vpiActual:
+        \_int_var: (work@top.k), line:13:7, endln:13:8
+    |vpiDriver:
+    \_assignment: , line:23:22, endln:23:27
+      |vpiParent:
+      \_case_item: , line:23:16, endln:23:28
+      |vpiOpType:82
+      |vpiBlocking:1
+      |vpiRhs:
+      \_constant: , line:23:26, endln:23:27
+      |vpiLhs:
+      \_ref_obj: (work@top.k), line:23:22, endln:23:23
+        |vpiParent:
+        \_assignment: , line:23:22, endln:23:27
+        |vpiName:k
+        |vpiFullName:work@top.k
+        |vpiActual:
+        \_int_var: (work@top.k), line:13:7, endln:13:8
+    |vpiDriver:
+    \_assignment: , line:23:38, endln:23:43
+      |vpiParent:
+      \_case_item: , line:23:29, endln:23:44
+      |vpiOpType:82
+      |vpiBlocking:1
+      |vpiRhs:
+      \_constant: , line:23:42, endln:23:43
+      |vpiLhs:
+      \_ref_obj: (work@top.k), line:23:38, endln:23:39
+        |vpiParent:
+        \_assignment: , line:23:38, endln:23:43
+        |vpiName:k
+        |vpiFullName:work@top.k
+        |vpiActual:
+        \_int_var: (work@top.k), line:13:7, endln:13:8
+    |vpiLoad:
+    \_assignment: , line:20:35, endln:20:44
+    |vpiLoad:
+    \_sys_func_call: ($display), line:24:5, endln:24:22
+      |vpiParent:
+      \_begin: (work@top), line:21:15, endln:25:6
+      |vpiArgument:
+      \_constant: , line:24:14, endln:24:18
+      |vpiArgument:
+      \_ref_obj: (work@top.k), line:24:20, endln:24:21
+        |vpiParent:
+        \_sys_func_call: ($display), line:24:5, endln:24:22
+        |vpiName:k
+        |vpiFullName:work@top.k
+        |vpiActual:
+        \_int_var: (work@top.k), line:13:7, endln:13:8
+      |vpiName:$display
+  |vpiTypedef:
+  \_struct_typespec: (s_t), line:14:11, endln:14:46
+  |vpiDefName:work@top
+  |vpiTop:1
+  |vpiNet:
+  \_logic_net: (work@top.clk), line:9:24, endln:9:27
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.clk)
+      |vpiParent:
+      \_logic_net: (work@top.clk), line:9:24, endln:9:27
+      |vpiFullName:work@top.clk
+      |vpiActual:
+      \_logic_typespec: , line:9:18, endln:9:23
+    |vpiName:clk
+    |vpiFullName:work@top.clk
+    |vpiNetType:36
+    |vpiDriver:
+    \_port: (clk), line:9:24, endln:9:27
+      |vpiParent:
+      \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+      |vpiName:clk
+      |vpiDirection:1
+      |vpiLowConn:
+      \_ref_obj: (work@top.clk), line:9:24, endln:9:27
+        |vpiParent:
+        \_port: (clk), line:9:24, endln:9:27
+        |vpiName:clk
+        |vpiFullName:work@top.clk
+        |vpiActual:
+        \_logic_net: (work@top.clk), line:9:24, endln:9:27
+      |vpiTypedef:
+      \_ref_typespec: (work@top.clk)
+        |vpiParent:
+        \_port: (clk), line:9:24, endln:9:27
+        |vpiFullName:work@top.clk
+        |vpiActual:
+        \_logic_typespec: , line:9:18, endln:9:23
+      |vpiInstance:
+      \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiLoad:
+    \_event_control: , line:20:13, endln:20:27
+      |vpiParent:
+      \_always: , line:20:3, endln:20:45
+      |vpiCondition:
+      \_operation: , line:20:15, endln:20:26
+        |vpiParent:
+        \_event_control: , line:20:13, endln:20:27
+        |vpiOpType:39
+        |vpiOperand:
+        \_ref_obj: (work@top.clk), line:20:23, endln:20:26
+          |vpiParent:
+          \_operation: , line:20:15, endln:20:26
+          |vpiName:clk
+          |vpiFullName:work@top.clk
+          |vpiActual:
+          \_logic_net: (work@top.clk), line:9:24, endln:9:27
+      |vpiStmt:
+      \_if_stmt: , line:20:28, endln:20:45
+        |vpiParent:
+        \_event_control: , line:20:13, endln:20:27
+        |vpiCondition:
+        \_ref_obj: (work@top.c), line:20:32, endln:20:33
+          |vpiParent:
+          \_if_stmt: , line:20:28, endln:20:45
+          |vpiName:c
+          |vpiFullName:work@top.c
+          |vpiActual:
+          \_logic_net: (work@top.c), line:10:11, endln:10:12
+        |vpiStmt:
+        \_assignment: , line:20:35, endln:20:44
+  |vpiNet:
+  \_logic_net: (work@top.i), line:9:47, endln:9:48
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.i)
+      |vpiParent:
+      \_logic_net: (work@top.i), line:9:47, endln:9:48
+      |vpiFullName:work@top.i
+      |vpiActual:
+      \_logic_typespec: , line:9:35, endln:9:46
+    |vpiName:i
+    |vpiFullName:work@top.i
+    |vpiNetType:36
+    |vpiDriver:
+    \_port: (i), line:9:47, endln:9:48
+      |vpiParent:
+      \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+      |vpiName:i
+      |vpiDirection:1
+      |vpiLowConn:
+      \_ref_obj: (work@top.i), line:9:47, endln:9:48
+        |vpiParent:
+        \_port: (i), line:9:47, endln:9:48
+        |vpiName:i
+        |vpiFullName:work@top.i
+        |vpiActual:
+        \_logic_net: (work@top.i), line:9:47, endln:9:48
+      |vpiTypedef:
+      \_ref_typespec: (work@top.i)
+        |vpiParent:
+        \_port: (i), line:9:47, endln:9:48
+        |vpiFullName:work@top.i
+        |vpiActual:
+        \_logic_typespec: , line:9:35, endln:9:46
+      |vpiInstance:
+      \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiLoad:
+    \_cont_assign: , line:16:10, endln:16:15
+      |vpiParent:
+      \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+      |vpiRhs:
+      \_ref_obj: (work@top.i), line:16:14, endln:16:15
+        |vpiParent:
+        \_cont_assign: , line:16:10, endln:16:15
+        |vpiName:i
+        |vpiFullName:work@top.i
+        |vpiActual:
+        \_logic_net: (work@top.i), line:9:47, endln:9:48
+      |vpiLhs:
+      \_ref_obj: (work@top.b), line:16:10, endln:16:11
+        |vpiParent:
+        \_cont_assign: , line:16:10, endln:16:15
+        |vpiName:b
+        |vpiFullName:work@top.b
+        |vpiActual:
+        \_logic_net: (work@top.b), line:11:14, endln:11:15
+  |vpiNet:
+  \_logic_net: (work@top.o), line:9:63, endln:9:64
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.o)
+      |vpiParent:
+      \_logic_net: (work@top.o), line:9:63, endln:9:64
+      |vpiFullName:work@top.o
+      |vpiActual:
+      \_logic_typespec: , line:9:57, endln:9:62
+    |vpiName:o
+    |vpiFullName:work@top.o
+    |vpiNetType:36
+    |vpiDriver:
+    \_prim_term: , line:19:10, endln:19:11
+      |vpiParent:
+      \_gate: work@and (work@top.g1), line:19:7, endln:19:18
+      |vpiDirection:2
+      |vpiExpr:
+      \_ref_obj: (work@top.o), line:19:10, endln:19:11
+        |vpiParent:
+        \_prim_term: , line:19:10, endln:19:11
+        |vpiName:o
+        |vpiFullName:work@top.o
+        |vpiActual:
+        \_logic_net: (work@top.o), line:9:63, endln:9:64
+    |vpiLoad:
+    \_port: (o), line:9:63, endln:9:64
+      |vpiParent:
+      \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+      |vpiName:o
+      |vpiDirection:2
+      |vpiLowConn:
+      \_ref_obj: (work@top.o), line:9:63, endln:9:64
+        |vpiParent:
+        \_port: (o), line:9:63, endln:9:64
+        |vpiName:o
+        |vpiFullName:work@top.o
+        |vpiActual:
+        \_logic_net: (work@top.o), line:9:63, endln:9:64
+      |vpiTypedef:
+      \_ref_typespec: (work@top.o)
+        |vpiParent:
+        \_port: (o), line:9:63, endln:9:64
+        |vpiFullName:work@top.o
+        |vpiActual:
+        \_logic_typespec: , line:9:57, endln:9:62
+      |vpiInstance:
+      \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+  |vpiNet:
+  \_logic_net: (work@top.io), line:9:77, endln:9:79
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.io)
+      |vpiParent:
+      \_logic_net: (work@top.io), line:9:77, endln:9:79
+      |vpiFullName:work@top.io
+      |vpiActual:
+      \_logic_typespec: , line:9:72, endln:9:76
+    |vpiName:io
+    |vpiFullName:work@top.io
+    |vpiNetType:1
+    |vpiDriver:
+    \_port: (io), line:9:77, endln:9:79
+      |vpiParent:
+      \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+      |vpiName:io
+      |vpiDirection:3
+      |vpiLowConn:
+      \_ref_obj: (work@top.io), line:9:77, endln:9:79
+        |vpiParent:
+        \_port: (io), line:9:77, endln:9:79
+        |vpiName:io
+        |vpiFullName:work@top.io
+        |vpiActual:
+        \_logic_net: (work@top.io), line:9:77, endln:9:79
+      |vpiTypedef:
+      \_ref_typespec: (work@top.io)
+        |vpiParent:
+        \_port: (io), line:9:77, endln:9:79
+        |vpiFullName:work@top.io
+        |vpiActual:
+        \_logic_typespec: , line:9:72, endln:9:76
+      |vpiInstance:
+      \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiDriver:
+    \_port: (cio), line:6:58, endln:6:61
+      |vpiParent:
+      \_module_inst: work@child (work@top.u), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:18:3, endln:18:37
+      |vpiName:cio
+      |vpiDirection:3
+      |vpiHighConn:
+      \_ref_obj: (work@top.io), line:18:32, endln:18:34
+        |vpiParent:
+        \_port: (cio), line:6:58, endln:6:61
+        |vpiName:io
+        |vpiFullName:work@top.io
+        |vpiActual:
+        \_logic_net: (work@top.io), line:9:77, endln:9:79
+      |vpiLowConn:
+      \_ref_obj: (work@top.u.cio), line:18:28, endln:18:31
+        |vpiParent:
+        \_port: (cio), line:6:58, endln:6:61
+        |vpiName:cio
+        |vpiFullName:work@top.u.cio
+        |vpiActual:
+        \_logic_net: (work@top.u.cio), line:6:58, endln:6:61
+      |vpiTypedef:
+      \_ref_typespec: (work@top.u.cio)
+        |vpiParent:
+        \_port: (cio), line:6:58, endln:6:61
+        |vpiFullName:work@top.u.cio
+        |vpiActual:
+        \_logic_typespec: , line:6:53, endln:6:57
+      |vpiInstance:
+      \_module_inst: work@child (work@top.u), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:18:3, endln:18:37
+    |vpiLoad:
+    \_port: (io), line:9:77, endln:9:79
+    |vpiLoad:
+    \_port: (cio), line:6:58, endln:6:61
+  |vpiNet:
+  \_logic_net: (work@top.a), line:10:8, endln:10:9
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.a)
+      |vpiParent:
+      \_logic_net: (work@top.a), line:10:8, endln:10:9
+      |vpiFullName:work@top.a
+      |vpiActual:
+      \_logic_typespec: , line:10:3, endln:10:7
+    |vpiName:a
+    |vpiFullName:work@top.a
+    |vpiNetType:1
+    |vpiLoad:
+    \_port: (ci), line:6:26, endln:6:28
+      |vpiParent:
+      \_module_inst: work@child (work@top.u), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:18:3, endln:18:37
+      |vpiName:ci
+      |vpiDirection:1
+      |vpiHighConn:
+      \_ref_obj: (work@top.a), line:18:15, endln:18:16
+        |vpiParent:
+        \_port: (ci), line:6:26, endln:6:28
+        |vpiName:a
+        |vpiFullName:work@top.a
+        |vpiActual:
+        \_logic_net: (work@top.a), line:10:8, endln:10:9
+      |vpiLowConn:
+      \_ref_obj: (work@top.u.ci), line:18:12, endln:18:14
+        |vpiParent:
+        \_port: (ci), line:6:26, endln:6:28
+        |vpiName:ci
+        |vpiFullName:work@top.u.ci
+        |vpiActual:
+        \_logic_net: (work@top.u.ci), line:6:26, endln:6:28
+      |vpiTypedef:
+      \_ref_typespec: (work@top.u.ci)
+        |vpiParent:
+        \_port: (ci), line:6:26, endln:6:28
+        |vpiFullName:work@top.u.ci
+        |vpiActual:
+        \_logic_typespec: , line:6:20, endln:6:25
+      |vpiInstance:
+      \_module_inst: work@child (work@top.u), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:18:3, endln:18:37
+    |vpiLoad:
+    \_cont_assign: , line:17:10, endln:17:17
+      |vpiParent:
+      \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+      |vpiRhs:
+      \_ref_obj: (work@top.a), line:17:16, endln:17:17
+        |vpiParent:
+        \_cont_assign: , line:17:10, endln:17:17
+        |vpiName:a
+        |vpiFullName:work@top.a
+        |vpiActual:
+        \_logic_net: (work@top.a), line:10:8, endln:10:9
+      |vpiLhs:
+      \_hier_path: (s.f), line:17:10, endln:17:13
+        |vpiParent:
+        \_cont_assign: , line:17:10, endln:17:17
+        |vpiActual:
+        \_ref_obj: (s), line:17:12, endln:17:13
+          |vpiParent:
+          \_hier_path: (s.f), line:17:10, endln:17:13
+          |vpiName:s
+          |vpiActual:
+          \_struct_net: (work@top.s), line:15:7, endln:15:8
+        |vpiActual:
+        \_ref_obj: (f), line:17:12, endln:17:13
+          |vpiParent:
+          \_hier_path: (s.f), line:17:10, endln:17:13
+          |vpiName:f
+          |vpiActual:
+          \_typespec_member: (f), line:14:33, endln:14:34
+        |vpiName:s.f
+    |vpiLoad:
+    \_prim_term: , line:19:13, endln:19:14
+      |vpiParent:
+      \_gate: work@and (work@top.g1), line:19:7, endln:19:18
+      |vpiDirection:1
+      |vpiTermIndex:1
+      |vpiExpr:
+      \_ref_obj: (work@top.a), line:19:13, endln:19:14
+        |vpiParent:
+        \_prim_term: , line:19:13, endln:19:14
+        |vpiName:a
+        |vpiFullName:work@top.a
+        |vpiActual:
+        \_logic_net: (work@top.a), line:10:8, endln:10:9
+  |vpiNet:
+  \_logic_net: (work@top.c), line:10:11, endln:10:12
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.c)
+      |vpiParent:
+      \_logic_net: (work@top.c), line:10:11, endln:10:12
+      |vpiFullName:work@top.c
+      |vpiActual:
+      \_logic_typespec: , line:10:3, endln:10:7
+    |vpiName:c
+    |vpiFullName:work@top.c
+    |vpiNetType:1
+    |vpiDriver:
+    \_port: (co), line:6:43, endln:6:45
+      |vpiParent:
+      \_module_inst: work@child (work@top.u), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:18:3, endln:18:37
+      |vpiName:co
+      |vpiDirection:2
+      |vpiHighConn:
+      \_ref_obj: (work@top.c), line:18:23, endln:18:24
+        |vpiParent:
+        \_port: (co), line:6:43, endln:6:45
+        |vpiName:c
+        |vpiFullName:work@top.c
+        |vpiActual:
+        \_logic_net: (work@top.c), line:10:11, endln:10:12
+      |vpiLowConn:
+      \_ref_obj: (work@top.u.co), line:18:20, endln:18:22
+        |vpiParent:
+        \_port: (co), line:6:43, endln:6:45
+        |vpiName:co
+        |vpiFullName:work@top.u.co
+        |vpiActual:
+        \_logic_net: (work@top.u.co), line:6:43, endln:6:45
+      |vpiTypedef:
+      \_ref_typespec: (work@top.u.co)
+        |vpiParent:
+        \_port: (co), line:6:43, endln:6:45
+        |vpiFullName:work@top.u.co
+        |vpiActual:
+        \_logic_typespec: , line:6:37, endln:6:42
+      |vpiInstance:
+      \_module_inst: work@child (work@top.u), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:18:3, endln:18:37
+    |vpiLoad:
+    \_if_stmt: , line:20:28, endln:20:45
+    |vpiLoad:
+    \_prim_term: , line:19:16, endln:19:17
+      |vpiParent:
+      \_gate: work@and (work@top.g1), line:19:7, endln:19:18
+      |vpiDirection:1
+      |vpiTermIndex:2
+      |vpiExpr:
+      \_ref_obj: (work@top.c), line:19:16, endln:19:17
+        |vpiParent:
+        \_prim_term: , line:19:16, endln:19:17
+        |vpiName:c
+        |vpiFullName:work@top.c
+        |vpiActual:
+        \_logic_net: (work@top.c), line:10:11, endln:10:12
+  |vpiNet:
+  \_logic_net: (work@top.b), line:11:14, endln:11:15
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.b)
+      |vpiParent:
+      \_logic_net: (work@top.b), line:11:14, endln:11:15
+      |vpiFullName:work@top.b
+      |vpiActual:
+      \_logic_typespec: , line:11:3, endln:11:13
+    |vpiName:b
+    |vpiFullName:work@top.b
+    |vpiNetType:1
+    |vpiDriver:
+    \_cont_assign: , line:16:10, endln:16:15
+    |vpiLoad:
+    \_assignment: , line:20:35, endln:20:44
+  |vpiNet:
+  \_struct_net: (work@top.s), line:15:7, endln:15:8
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.s)
+      |vpiParent:
+      \_struct_net: (work@top.s), line:15:7, endln:15:8
+      |vpiFullName:work@top.s
+      |vpiActual:
+      \_struct_typespec: (s_t), line:14:11, endln:14:46
+    |vpiName:s
+    |vpiFullName:work@top.s
+    |vpiDriver:
+    \_cont_assign: , line:17:10, endln:17:17
+    |vpiLoad:
+    \_case_stmt: , line:23:5, endln:23:52
+      |vpiParent:
+      \_begin: (work@top), line:21:15, endln:25:6
+      |vpiCaseType:1
+      |vpiCondition:
+      \_hier_path: (s.g), line:23:11, endln:23:14
+        |vpiParent:
+        \_case_stmt: , line:23:5, endln:23:52
+        |vpiActual:
+        \_ref_obj: (s), line:23:11, endln:23:12
+          |vpiParent:
+          \_hier_path: (s.g), line:23:11, endln:23:14
+          |vpiName:s
+          |vpiActual:
+          \_struct_net: (work@top.s), line:15:7, endln:15:8
+        |vpiActual:
+        \_ref_obj: (work@top.g), line:23:13, endln:23:14
+          |vpiParent:
+          \_hier_path: (s.g), line:23:11, endln:23:14
+          |vpiName:g
+          |vpiFullName:work@top.g
+          |vpiActual:
+          \_typespec_member: (g), line:14:42, endln:14:43
+        |vpiName:s.g
+      |vpiCaseItem:
+      \_case_item: , line:23:16, endln:23:28
+        |vpiParent:
+        \_case_stmt: , line:23:5, endln:23:52
+        |vpiExpr:
+        \_constant: , line:23:16, endln:23:20
+        |vpiStmt:
+        \_assignment: , line:23:22, endln:23:27
+      |vpiCaseItem:
+      \_case_item: , line:23:29, endln:23:44
+        |vpiParent:
+        \_case_stmt: , line:23:5, endln:23:52
+        |vpiStmt:
+        \_assignment: , line:23:38, endln:23:43
+  |vpiTopModule:1
+  |vpiPort:
+  \_port: (clk), line:9:24, endln:9:27
+  |vpiPort:
+  \_port: (i), line:9:47, endln:9:48
+  |vpiPort:
+  \_port: (o), line:9:63, endln:9:64
+  |vpiPort:
+  \_port: (io), line:9:77, endln:9:79
+  |vpiProcess:
+  \_always: , line:20:3, endln:20:45
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiStmt:
+    \_event_control: , line:20:13, endln:20:27
+    |vpiAlwaysType:3
+  |vpiProcess:
+  \_always: , line:21:3, endln:25:6
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiStmt:
+    \_begin: (work@top), line:21:15, endln:25:6
+      |vpiParent:
+      \_always: , line:21:3, endln:25:6
+      |vpiFullName:work@top
+      |vpiStmt:
+      \_assignment: , line:22:5, endln:22:10
+      |vpiStmt:
+      \_case_stmt: , line:23:5, endln:23:52
+      |vpiStmt:
+      \_sys_func_call: ($display), line:24:5, endln:24:22
+    |vpiAlwaysType:2
+  |vpiModule:
+  \_module_inst: work@child (work@top.u), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:18:3, endln:18:37
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiName:u
+    |vpiFullName:work@top.u
+    |vpiDefName:work@child
+    |vpiDefFile:${SURELOG_DIR}/tests/DriversLoads/dut.sv
+    |vpiDefLineNo:6
+    |vpiNet:
+    \_logic_net: (work@top.u.ci), line:6:26, endln:6:28
+      |vpiParent:
+      \_module_inst: work@child (work@top.u), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:18:3, endln:18:37
+      |vpiTypespec:
+      \_ref_typespec: (work@top.u.ci)
+        |vpiParent:
+        \_logic_net: (work@top.u.ci), line:6:26, endln:6:28
+        |vpiFullName:work@top.u.ci
+        |vpiActual:
+        \_logic_typespec: , line:6:20, endln:6:25
+      |vpiName:ci
+      |vpiFullName:work@top.u.ci
+      |vpiNetType:36
+      |vpiDriver:
+      \_port: (ci), line:6:26, endln:6:28
+      |vpiLoad:
+      \_cont_assign: , line:7:10, endln:7:18
+        |vpiParent:
+        \_module_inst: work@child (work@top.u), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:18:3, endln:18:37
+        |vpiRhs:
+        \_operation: , line:7:15, endln:7:18
+          |vpiParent:
+          \_cont_assign: , line:7:10, endln:7:18
+          |vpiOpType:4
+          |vpiOperand:
+          \_ref_obj: (work@top.u.ci), line:7:16, endln:7:18
+            |vpiParent:
+            \_operation: , line:7:15, endln:7:18
+            |vpiName:ci
+            |vpiFullName:work@top.u.ci
+            |vpiActual:
+            \_logic_net: (work@top.u.ci), line:6:26, endln:6:28
+        |vpiLhs:
+        \_ref_obj: (work@top.u.co), line:7:10, endln:7:12
+          |vpiParent:
+          \_cont_assign: , line:7:10, endln:7:18
+          |vpiName:co
+          |vpiFullName:work@top.u.co
+          |vpiActual:
+          \_logic_net: (work@top.u.co), line:6:43, endln:6:45
+    |vpiNet:
+    \_logic_net: (work@top.u.co), line:6:43, endln:6:45
+      |vpiParent:
+      \_module_inst: work@child (work@top.u), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:18:3, endln:18:37
+      |vpiTypespec:
+      \_ref_typespec: (work@top.u.co)
+        |vpiParent:
+        \_logic_net: (work@top.u.co), line:6:43, endln:6:45
+        |vpiFullName:work@top.u.co
+        |vpiActual:
+        \_logic_typespec: , line:6:37, endln:6:42
+      |vpiName:co
+      |vpiFullName:work@top.u.co
+      |vpiNetType:36
+      |vpiDriver:
+      \_cont_assign: , line:7:10, endln:7:18
+      |vpiLoad:
+      \_port: (co), line:6:43, endln:6:45
+    |vpiNet:
+    \_logic_net: (work@top.u.cio), line:6:58, endln:6:61
+      |vpiParent:
+      \_module_inst: work@child (work@top.u), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:18:3, endln:18:37
+      |vpiTypespec:
+      \_ref_typespec: (work@top.u.cio)
+        |vpiParent:
+        \_logic_net: (work@top.u.cio), line:6:58, endln:6:61
+        |vpiFullName:work@top.u.cio
+        |vpiActual:
+        \_logic_typespec: , line:6:53, endln:6:57
+      |vpiName:cio
+      |vpiFullName:work@top.u.cio
+      |vpiNetType:1
+      |vpiDriver:
+      \_port: (cio), line:6:58, endln:6:61
+      |vpiLoad:
+      \_port: (cio), line:6:58, endln:6:61
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiPort:
+    \_port: (ci), line:6:26, endln:6:28
+    |vpiPort:
+    \_port: (co), line:6:43, endln:6:45
+    |vpiPort:
+    \_port: (cio), line:6:58, endln:6:61
+    |vpiContAssign:
+    \_cont_assign: , line:7:10, endln:7:18
+  |vpiContAssign:
+  \_cont_assign: , line:16:10, endln:16:15
+  |vpiContAssign:
+  \_cont_assign: , line:17:10, endln:17:17
+  |vpiPrimitive:
+  \_gate: work@and (work@top.g1), line:19:7, endln:19:18
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DriversLoads/dut.sv, line:9:1, endln:26:10
+    |vpiDefName:work@and
+    |vpiName:g1
+    |vpiFullName:work@top.g1
+    |vpiPrimType:1
+    |vpiPrimTerm:
+    \_prim_term: , line:19:10, endln:19:11
+    |vpiPrimTerm:
+    \_prim_term: , line:19:13, endln:19:14
+    |vpiPrimTerm:
+    \_prim_term: , line:19:16, endln:19:17
+\_weaklyReferenced:
+\_logic_typespec: , line:14:27, endln:14:32
+  |vpiParent:
+  \_typespec_member: (f), line:14:33, endln:14:34
+\_logic_typespec: , line:14:36, endln:14:41
+  |vpiParent:
+  \_typespec_member: (g), line:14:42, endln:14:43
+\_logic_typespec: , line:9:18, endln:9:23
+\_logic_typespec: , line:9:35, endln:9:46
+  |vpiRange:
+  \_range: , line:9:41, endln:9:46
+    |vpiParent:
+    \_logic_typespec: , line:9:35, endln:9:46
+    |vpiLeftRange:
+    \_constant: , line:9:42, endln:9:43
+      |vpiParent:
+      \_range: , line:9:41, endln:9:46
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:9:44, endln:9:45
+      |vpiParent:
+      \_range: , line:9:41, endln:9:46
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:9:57, endln:9:62
+\_logic_typespec: , line:9:72, endln:9:76
+\_logic_typespec: , line:9:18, endln:9:23
+  |vpiParent:
+  \_logic_net: (work@top.clk), line:9:24, endln:9:27
+\_logic_typespec: , line:9:35, endln:9:46
+  |vpiParent:
+  \_logic_net: (work@top.i), line:9:47, endln:9:48
+  |vpiRange:
+  \_range: , line:9:41, endln:9:46
+    |vpiParent:
+    \_logic_typespec: , line:9:35, endln:9:46
+    |vpiLeftRange:
+    \_constant: , line:9:42, endln:9:43
+      |vpiParent:
+      \_range: , line:9:41, endln:9:46
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:9:44, endln:9:45
+      |vpiParent:
+      \_range: , line:9:41, endln:9:46
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:9:57, endln:9:62
+  |vpiParent:
+  \_logic_net: (work@top.o), line:9:63, endln:9:64
+\_logic_typespec: , line:9:72, endln:9:76
+  |vpiParent:
+  \_logic_net: (work@top.io), line:9:77, endln:9:79
+\_logic_typespec: , line:10:3, endln:10:7
+  |vpiParent:
+  \_logic_net: (work@top.c), line:10:11, endln:10:12
+\_logic_typespec: , line:11:3, endln:11:13
+  |vpiRange:
+  \_range: , line:11:8, endln:11:13
+    |vpiParent:
+    \_logic_typespec: , line:11:3, endln:11:13
+    |vpiLeftRange:
+    \_constant: , line:11:9, endln:11:10
+      |vpiParent:
+      \_range: , line:11:8, endln:11:13
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:11:11, endln:11:12
+      |vpiParent:
+      \_range: , line:11:8, endln:11:13
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:12:3, endln:12:8
+  |vpiParent:
+  \_logic_var: (work@top.q), line:12:9, endln:12:10
+\_int_typespec: , line:13:3, endln:13:6
+  |vpiParent:
+  \_int_var: (work@top.k), line:13:7, endln:13:8
+  |vpiSigned:1
+\_logic_typespec: , line:6:20, endln:6:25
+\_logic_typespec: , line:6:37, endln:6:42
+\_logic_typespec: , line:6:53, endln:6:57
+\_logic_typespec: , line:6:20, endln:6:25
+  |vpiParent:
+  \_logic_net: (work@top.u.ci), line:6:26, endln:6:28
+\_logic_typespec: , line:6:37, endln:6:42
+\_logic_typespec: , line:6:53, endln:6:57
+  |vpiParent:
+  \_logic_net: (work@top.u.cio), line:6:58, endln:6:61
+\_logic_typespec: , line:6:20, endln:6:25
+\_logic_typespec: , line:6:37, endln:6:42
+\_logic_typespec: , line:6:53, endln:6:57
+\_logic_typespec: , line:9:18, endln:9:23
+\_logic_typespec: , line:9:35, endln:9:46
+  |vpiRange:
+  \_range: , line:9:41, endln:9:46
+    |vpiParent:
+    \_logic_typespec: , line:9:35, endln:9:46
+    |vpiLeftRange:
+    \_constant: , line:9:42, endln:9:43
+      |vpiParent:
+      \_range: , line:9:41, endln:9:46
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:9:44, endln:9:45
+      |vpiParent:
+      \_range: , line:9:41, endln:9:46
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:9:57, endln:9:62
+\_logic_typespec: , line:9:72, endln:9:76
+\_logic_typespec: , line:10:3, endln:10:7
+\_logic_typespec: , line:10:3, endln:10:7
+\_logic_typespec: , line:11:3, endln:11:13
+  |vpiRange:
+  \_range: , line:11:8, endln:11:13
+    |vpiParent:
+    \_logic_typespec: , line:11:3, endln:11:13
+    |vpiLeftRange:
+    \_constant: , line:11:9, endln:11:10
+      |vpiParent:
+      \_range: , line:11:8, endln:11:13
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:11:11, endln:11:12
+      |vpiParent:
+      \_range: , line:11:8, endln:11:13
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:12:3, endln:12:8
+\_int_typespec: , line:13:3, endln:13:6
+  |vpiSigned:1
+===================
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 2
+[   NOTE] : 5

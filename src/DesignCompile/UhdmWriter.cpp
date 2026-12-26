@@ -81,6 +81,7 @@
 #include "Surelog/Utils/StringUtils.h"
 
 // UHDM
+#include <uhdm/DriversLoads.h>
 #include <uhdm/ElaboratorListener.h>
 #include <uhdm/ExprEval.h>
 #include <uhdm/Serializer.h>
@@ -5780,6 +5781,14 @@ vpiHandle UhdmWriter::write(PathId uhdmFileId) {
     const typespec* orig = o.first;
     const typespec* tps = o.second;
     if (tps != orig) s.Erase(orig);
+  }
+
+  // -driversloads: vpiDriver / vpiLoad of the nets and variables, once the
+  // model is final (after -synth removed what it removes).
+  if (m_compileDesign->getCompiler()->getCommandLineParser()->driversLoads()) {
+    DriversLoads driversLoads(&s);
+    driversLoads.listenDesigns(designs);
+    driversLoads.fill();
   }
 
   // -sourceview: the source records and their links, once the design is
