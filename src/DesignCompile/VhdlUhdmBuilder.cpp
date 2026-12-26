@@ -1711,6 +1711,9 @@ class VhdlUhdmBuilder::Impl {
   ArchBuses* m_entityBuses = nullptr;
   // The process being built drives these buses through its own nets.
   std::map<const any*, std::pair<std::string, Sym>> m_processDrivers;
+  // The effective value of an inout port of a block whose actual is
+  // converted (`f(p) => g(s)`), and the port's own net the block drives.
+  std::map<const any*, Sym> m_portDrivers;
   // The target of the guarded assignment being built for a driver of such
   // a signal: the driver's net stands for it.
   VP::TargetContext* m_driverOf = nullptr;
@@ -18441,6 +18444,24 @@ class VhdlUhdmBuilder::Impl {
       if (it != m_processDrivers.end())
         return refTo(it->second.first, &it->second.second, t, sc);
     }
+    if (!m_portDrivers.empty() && t->name()) {
+      // A port of a block whose value comes in converted: the block drives
+      // the port's own net, not the net of its effective value.
+      std::vector<VP::NameContext*> chain;
+      nameChain(t->name(), chain);
+      if (chain[0]->name_literal() && chain[0]->name_literal()->identifier()) {
+        const std::string id = idOf(chain[0]->name_literal()->identifier());
+        const Sym* sy = sc.find(id);
+        auto it = sy ? m_portDrivers.find(sy->obj) : m_portDrivers.end();
+        if (it != m_portDrivers.end()) {
+          VScope dsc;
+          dsc.parent = &sc;
+          dsc.fullName = sc.fullName;
+          dsc.add(id, it->second);
+          return buildName(t->name(), dsc);
+        }
+      }
+    }
     if (t->name()) return buildName(t->name(), sc);
     // (a, b) <= x: the concatenation of the elements.
     operation* op = makeOp(vpiConcatOp, t);
@@ -25910,6 +25931,7 @@ class VhdlUhdmBuilder::Impl {
       VP::IdentifierContext* id;
       VP::Conditional_expressionContext* init;
       const mode_view* view = nullptr;
+      typespec* nts = nullptr;  // the net's
     };
     std::map<std::string, BlockPort> ports;
     // A port of an unconstrained type has the subtype of its actual.
@@ -26039,7 +26061,7 @@ class VhdlUhdmBuilder::Impl {
         sy.ts = ts;
         sy.portDir = dir;
         gsc.add(pname, sy);
-        ports[pname] = {sy, dir, id, sd->conditional_expression(), view};
+        ports[pname] = {sy, dir, id, sd->conditional_expression(), view, nts};
       }
     }
     auto connect = [&](const std::string& pname, BlockPort& bp, expr* actual,
@@ -26200,8 +26222,30 @@ class VhdlUhdmBuilder::Impl {
       a->Rhs(rhs);
       addContAssign(gs, a);
       if (inout) {
-        if (expr* in = buildActual(ap, sc))
-          connect(formal, it->second, in, ae, true);
+        // The value coming in is not a driver of the port: the port's
+        // name read in the block is its effective value, a net of its own
+        // holding the actual's conversion; the block's assignments drive
+        // the port's net, whose conversion drives the actual (LRM
+        // 6.5.6.3: the driving and the effective value of a port).
+        BlockPort& bp = it->second;
+        const std::string name = formal + "__effective";
+        Sym eff = bp.sym;
+        eff.obj = makeNet(name, bp.nts, ae, gsc);
+        eff.alias = name;
+        addNet(gs, eff.obj);
+        if (std::vector<Sym>* own = gsc.own(formal))
+          for (Sym& o : *own)
+            if (o.obj == bp.sym.obj) o = eff;
+        m_portDrivers[eff.obj] = bp.sym;
+        if (expr* in = buildActual(ap, sc)) {
+          cont_assign* b = loc(s.MakeCont_assign(), ae);
+          expr* lhs = refTo(name, &eff, bp.id, gsc);
+          lhs->VpiParent(b);
+          in->VpiParent(b);
+          b->Lhs(lhs);
+          b->Rhs(in);
+          addContAssign(gs, b);
+        }
       }
     }
     // An input left open takes its default.
