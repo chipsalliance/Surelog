@@ -341,6 +341,9 @@ struct Sym {
   bool evalVar = false;
   bool isFunction = false;
   VP::Interface_listContext* formals = nullptr;
+  // A subprogram declaration (registerSubprogramDecl): its specification,
+  // from which a declaration no body completes is built.
+  VhdlParser::Subprogram_specificationContext* declSpec = nullptr;
   // A subprogram's signature (LRM 4.5.3): the names of its formals, the
   // type marks of their types and of its result, lowercase.  A body
   // completes the declaration with the same signature; a call picks the
@@ -12901,7 +12904,7 @@ class VhdlUhdmBuilder::Impl {
 
   // The overload a call designates (LRM 12.5): among the visible
   // subprograms of that name, the first whose formal types the actuals fit,
-  // else the first of the right arity, else the first.  A subprogram
+  // else the first of the right arity, else none.  A subprogram
   // overloads one of another signature in an enclosing scope or a used
   // package instead of hiding it (LRM 4.5.2), so a simple name sees every
   // declaration of it visible from here: an architecture's `from_slv(x)`
@@ -12917,12 +12920,20 @@ class VhdlUhdmBuilder::Impl {
   // body comes later has no function yet: the call waits for the body.
   // Left unbound, the UHDM elaborator bound it by NAME alone, to whichever
   // overload it met (`sel(cond, 1, 0)` to the std_logic_vector `sel`).
+  // What identifies a declaration whose calls wait for its body: its
+  // formal list, else (no formals) its specification.
+  static const void* declarationKey(const Sym& sy) {
+    return sy.formals ? static_cast<const void*>(sy.formals)
+                      : static_cast<const void*>(sy.declSpec);
+  }
+
   void bindFunction(func_call* fc, const Sym* sy) {
     if (sy == nullptr) return;
     if (sy->obj) {
       fc->Function(any_cast<function*>(sy->obj));
-    } else if (sy->kind == Sym::Subprogram && sy->isFunction && sy->formals) {
-      m_callsBeforeBody[sy->formals].push_back(fc);
+    } else if (sy->kind == Sym::Subprogram && sy->isFunction &&
+               declarationKey(*sy)) {
+      m_callsBeforeBody[declarationKey(*sy)].push_back(fc);
     }
     if (sy->obj == nullptr && sy->kind == Sym::Subprogram && sy->isFunction &&
         !sy->returnType.empty())
@@ -12956,7 +12967,6 @@ class VhdlUhdmBuilder::Impl {
       }
       xs.push_back(a.x);
     }
-    const Sym* first = nullptr;
     const Sym* byArity = nullptr;
     const Sym* fitting = nullptr;
     const Sym* wantedFit = nullptr;
@@ -12965,7 +12975,6 @@ class VhdlUhdmBuilder::Impl {
         if (sy.kind != Sym::Subprogram) continue;
         // A procedure call names no function of the same name (#4782).
         if (procedure && sy.isFunction) continue;
-        if (first == nullptr) first = &sy;
         if (!arityFits(sy, actuals)) continue;
         if (fits(sy, actuals, actualTypes)) {
           if (wanted.empty() ||
@@ -12988,16 +12997,23 @@ class VhdlUhdmBuilder::Impl {
     // MAXIMUM(L'length, R'length); bound to itself, its evaluation recursed
     // until the stack ran out.
     if (name == "maximum" || name == "minimum") return nullptr;
-    return byArity ? byArity : first;
+    // No overload of the call's arity: the call designates none of them,
+    // and stays unbound.  It was bound to the first subprogram of the name,
+    // whatever its formals: std.env's GMTIME, called with no actual, to
+    // GMTIME(TIMER : REAL), the first that has a body.
+    return byArity;
   }
 
   // Whether the actuals associate every formal of `sy` that has no
-  // default, and no formal twice or that `sy` does not have: p(r => x) is a
-  // call of `p(a : integer := 9; r : inout integer)` (#4780).
+  // default, and no formal that `sy` does not have nor a positional one
+  // past its last: p(r => x) is a call of `p(a : integer := 9; r : inout
+  // integer)` (#4780).  A formal named more than once is associated in
+  // parts (LRM 6.5.7.1): `p(res(1 to 4) => r, res(0) => rx)`, the slice not
+  // made one actual with the element, is a call of `p(res : out
+  // bit_vector)`.
   static bool arityFits(const Sym& sy, const std::vector<Actual>& actuals) {
     const size_t n = sy.formalNames.size();
     if (n == actuals.size()) return true;
-    if (actuals.size() > n || sy.formalDefaults.size() != n) return false;
     std::vector<bool> given(n, false);
     size_t pos = 0;
     for (const Actual& a : actuals) {
@@ -13007,14 +13023,16 @@ class VhdlUhdmBuilder::Impl {
             std::find(sy.formalNames.begin(), sy.formalNames.end(), a.formal);
         if (it == sy.formalNames.end()) return false;
         f = it - sy.formalNames.begin();
-      } else {
-        pos++;
+        given[f] = true;
+        continue;
       }
+      pos++;
       if (f >= n || given[f]) return false;
       given[f] = true;
     }
+    const bool defaults = sy.formalDefaults.size() == n;
     for (size_t k = 0; k < n; k++)
-      if (!given[k] && !sy.formalDefaults[k]) return false;
+      if (!given[k] && !(defaults && sy.formalDefaults[k])) return false;
     return true;
   }
 
@@ -17076,7 +17094,7 @@ class VhdlUhdmBuilder::Impl {
       // Inside the generic subprogram its name is the instance.
       sc.add(designatorKey(des), sy);
     } else if (existing) {
-      if (auto w = m_callsBeforeBody.find(existing->formals);
+      if (auto w = m_callsBeforeBody.find(declarationKey(*existing));
           w != m_callsBeforeBody.end()) {
         if (function* f = any_cast<function*>(tf))
           for (func_call* fc : w->second) fc->Function(f);
@@ -17604,6 +17622,7 @@ class VhdlUhdmBuilder::Impl {
     sy.kind = Sym::Subprogram;
     sy.isFunction = isFunction;
     sy.formals = fpl ? fpl->interface_list() : nullptr;
+    sy.declSpec = spec;
     setSignature(
         sy, sy.formals,
         isFunction ? spec->function_specification()->type_mark() : nullptr);
@@ -18364,6 +18383,7 @@ class VhdlUhdmBuilder::Impl {
          pb->process_declarative_item())
       buildProcessDeclItem(it, p->scope, p->uhdm);
     p->scope.inBody = false;
+    buildBodilessDeclarations(*p);
     if (!m_unitTaskFuncs->empty()) p->uhdm->Task_funcs(m_unitTaskFuncs);
     m_unitTaskFuncs = savedTf;
     m_unitObj = savedObj;
@@ -28018,6 +28038,40 @@ class VhdlUhdmBuilder::Impl {
     return ok;
   }
 
+  // The subprograms the package declares and that no body completes, once
+  // its body is read: a function or a task with no statement.  std.env
+  // declares GETENV, LOCALTIME, RESOLUTION_LIMIT, FILE_NAME, ... (VHDL-2019
+  // 16.5) that the tool implements, so env-body.vhdl has no body for them.
+  // A call binds to the declaration (bindFunction): it was left unbound,
+  // and a reader took it for a call of no known function.
+  // Not for an instance of a generic package, nor a formal package: their
+  // declarations are the generic package's, read in its file with the
+  // actuals (a declaration of one names a generic type).
+  void buildBodilessDeclarations(PackageInfo& p) {
+    if (p.inst || p.formal) return;
+    std::vector<VP::Subprogram_specificationContext*> specs;
+    for (const auto& [name, syms] : p.scope.syms)
+      for (const Sym& sy : syms)
+        if (sy.kind == Sym::Subprogram && sy.obj == nullptr && sy.declSpec)
+          specs.push_back(sy.declSpec);
+    if (specs.empty()) return;
+    // In the order the package declares them.
+    std::sort(specs.begin(), specs.end(),
+              [](VP::Subprogram_specificationContext* a,
+                 VP::Subprogram_specificationContext* b) {
+                return a->getStart()->getTokenIndex() <
+                       b->getStart()->getTokenIndex();
+              });
+    const std::string savedFile = m_file;
+    const PathId savedFileId = m_fileId;
+    m_file = p.file;
+    m_fileId = p.fileId;
+    for (VP::Subprogram_specificationContext* spec : specs)
+      buildSubprogram(spec, nullptr, p.scope);
+    m_file = savedFile;
+    m_fileId = savedFileId;
+  }
+
   void ensurePackage(PackageInfo& p) {
     if (p.built || p.building) return;
     std::map<std::string, GenericActual> actuals;
@@ -28103,6 +28157,9 @@ class VhdlUhdmBuilder::Impl {
         buildProcessDeclItem(it, p.scope, pk);
       p.scope.inBody = false;
     }
+    // A package declared in a region gets its body later, there
+    // (buildLocalPackageBody).
+    if (p.declScope == nullptr) buildBodilessDeclarations(p);
     if (!m_unitTaskFuncs->empty()) pk->Task_funcs(m_unitTaskFuncs);
     if (m_design->AllPackages() == nullptr)
       m_design->AllPackages(s.MakePackageVec());
