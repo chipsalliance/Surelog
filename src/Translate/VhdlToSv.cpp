@@ -2843,8 +2843,10 @@ class VhdlToSv::Impl {
     std::set<const any*> procWritten;
     if (m->Process())
       for (const process_stmt* p : *m->Process()) {
+        const always* al = any_cast<const always*>(p);
+        if (al == nullptr) continue;  // refused when it is printed
         std::set<const any*> rd;
-        const any* body = any_cast<const always*>(p)->Stmt();
+        const any* body = al->Stmt();
         if (const event_control* ec = any_cast<const event_control*>(body))
           body = ec->Stmt();
         stmtSignals(body, rd, procWritten);

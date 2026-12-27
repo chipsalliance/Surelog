@@ -142,6 +142,31 @@ TEST(Translator, Vhd2SvProject) {
 }
 
 // The options need an output directory, and -sv2vhd is not there yet.
+// A process that runs once (`wait;`) is not an always: a named refusal, not
+// a crash (the ports of its unit are read first).
+TEST(Translator, RunOnceProcess) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "once.vhd", std::ios::binary);
+    f << "library ieee;\nuse ieee.std_logic_1164.all;\n"
+         "entity once is\n  port (clk : in std_logic; q : out std_logic);\n"
+         "end once;\narchitecture a of once is\nbegin\n"
+         "  process is\n  begin\n    q <= '0';\n    wait;\n  end process;\n"
+         "end a;\n";
+  }
+  std::string log;
+  run(d,
+      "-parse -vhd2sv -o \"" + (d / "out").string() + "\" \"" +
+          (d / "once.vhd").string() + "\"",
+      log);
+  log = generic(log);
+  EXPECT_NE(log.find("once.vhd:8:3: Cannot translate into the target "
+                     "language: process that is not an always"),
+            std::string::npos)
+      << log;
+  EXPECT_FALSE(fs::exists(d / "out" / "once.sv"));
+}
+
 TEST(Translator, Refusals) {
   const fs::path d = scratch();
   std::string log;
