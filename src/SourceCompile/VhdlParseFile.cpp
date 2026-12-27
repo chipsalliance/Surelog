@@ -773,6 +773,23 @@ std::vector<std::string> VhdlParseFile::entityNames() const {
   return names;
 }
 
+std::vector<std::string> VhdlParseFile::configurationNames() const {
+  std::vector<std::string> names;
+  auto* df = dynamic_cast<VhdlParser::Design_fileContext*>(m_tree);
+  if (df == nullptr) return names;
+  for (VhdlParser::Design_unitContext* du : df->design_unit()) {
+    VhdlParser::Primary_unitContext* pu = du->library_unit()->primary_unit();
+    if (pu == nullptr || pu->configuration_declaration() == nullptr) continue;
+    std::string name =
+        pu->configuration_declaration()->identifier(0)->getText();
+    if (name.empty() || name[0] != '\\')
+      std::transform(name.begin(), name.end(), name.begin(),
+                     [](unsigned char c) { return std::tolower(c); });
+    names.push_back(name);
+  }
+  return names;
+}
+
 // A VHDL name, lowercase unless it is an extended identifier.
 static std::string vhdlKey(std::string name) {
   if (name.empty() || name[0] != '\\')

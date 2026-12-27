@@ -1,0 +1,1 @@
+-parse -d uhdm -elabuhdm -top adder dut.vhd

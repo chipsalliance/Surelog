@@ -830,6 +830,8 @@ bool Compiler::parseVhdl_() {
       if (m_vhdlEntityGenerics.count(name) == 0)
         parser->entityGenerics(name, m_vhdlEntityGenerics[name]);
     }
+    for (const std::string& name : parser->configurationNames())
+      m_vhdlConfigurations.insert(name);
     m_vhdlParseFiles.push_back(std::move(parser));
   }
   VhdlParseFile::checkDeclarations(getVhdlParseFiles(), m_errors,
@@ -848,6 +850,17 @@ bool Compiler::isVhdlEntity(std::string_view moduleName) const {
   std::transform(name.begin(), name.end(), name.begin(),
                  [](unsigned char c) { return std::tolower(c); });
   return m_vhdlEntities.find(name) != m_vhdlEntities.end();
+}
+
+bool Compiler::isVhdlConfiguration(std::string_view name) const {
+  if (m_vhdlConfigurations.empty()) return false;
+  std::string_view base = name;
+  if (size_t p = base.rfind('@'); p != std::string_view::npos)
+    base = base.substr(p + 1);
+  std::string n(base);
+  std::transform(n.begin(), n.end(), n.begin(),
+                 [](unsigned char c) { return std::tolower(c); });
+  return m_vhdlConfigurations.find(n) != m_vhdlConfigurations.end();
 }
 
 const std::vector<std::string>* Compiler::vhdlEntityGenerics(

@@ -642,7 +642,9 @@ TEST(SourceViewPp, VhdlConfiguration) {
       "    for U_L : Leaf use entity work.Leaf(Plain); end for;\n"
       "  end for;\n"
       "end configuration;\n";
-  Compiled c({{"t.vhd", vhdl}}, {"-elabuhdm", "-top", "Top"});
+  // The configuration is the top (a plain `-top Top` takes the default
+  // binding, Inverted).
+  Compiled c({{"t.vhd", vhdl}}, {"-elabuhdm", "-top", "Top_Cfg"});
   checkInvariants(c);
   checkRoundTrip(c);
   const source_file* f = c.file("t.vhd");
