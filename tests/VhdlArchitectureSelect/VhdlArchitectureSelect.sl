@@ -1,0 +1,1 @@
+-parse -d uhdm -elabuhdm -synth -top top_test dut.vhd
