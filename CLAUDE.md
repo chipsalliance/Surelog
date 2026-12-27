@@ -68,7 +68,7 @@ python3 scripts/regression.py update --filters <TestNameRegex> --build-dirpath <
 # globbing tests/<Name>/<Name>.sl (and third_party/tests) — no manifest.
 # Golden logs are stored as tests/<Name>/<Name>.log with paths normalized to
 # ${SURELOG_DIR}.  When surelog lives in the uhdm2rtlil superbuild, use
-# --build-dirpath /home/alain/uhdm2rtlil/build/third_party/Surelog
+# --build-dirpath <uhdm2rtlil>/build/third_party/Surelog
 
 # Legacy tcl harness (avoid — kept only for reference):
 #   cd build && tclsh ../tests/regression.tcl diff_mode show_diff
