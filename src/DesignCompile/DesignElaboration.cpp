@@ -580,8 +580,11 @@ bool DesignElaboration::identifyTopModules_() {
           }
         }
       }
-      // A VHDL entity is a top the VHDL builder elaborates.
-      if (!found && m_compileDesign->getCompiler()->isVhdlEntity(userM)) {
+      // A VHDL entity, or a configuration declaration (its entity under
+      // it), is a top the VHDL builder elaborates.
+      if (!found &&
+          (m_compileDesign->getCompiler()->isVhdlEntity(userM) ||
+           m_compileDesign->getCompiler()->isVhdlConfiguration(userM))) {
         found = true;
         toplevelModuleFound = true;
       }

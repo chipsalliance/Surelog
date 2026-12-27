@@ -71,6 +71,8 @@ class Compiler {
   // Whether a module name (work@top::name, work@name or name) designates a
   // VHDL entity: a SystemVerilog instance of it is bound by the VHDL builder.
   bool isVhdlEntity(std::string_view moduleName) const;
+  // Whether `name` is a VHDL configuration declaration (a `-top`).
+  bool isVhdlConfiguration(std::string_view name) const;
   // The -P<name>=<value> overrides, for the generics of the VHDL tops.
   std::vector<std::pair<std::string, std::string>> vhdlTopGenerics() const;
   // The generics of that VHDL entity, in declaration order: the formals of
@@ -169,6 +171,7 @@ class Compiler {
   std::vector<PathId> m_vhdlFiles;
   std::vector<std::unique_ptr<VhdlParseFile>> m_vhdlParseFiles;
   std::set<std::string, std::less<>> m_vhdlEntities;
+  std::set<std::string, std::less<>> m_vhdlConfigurations;
   std::map<std::string, std::vector<std::string>, std::less<>>
       m_vhdlEntityGenerics;
   std::multimap<std::string, std::string> m_vhdlSvInstances;

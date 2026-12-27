@@ -28055,29 +28055,22 @@ class VhdlUhdmBuilder::Impl {
       m_file = a->file;
       m_fileId = a->fileId;
       // The bindings of the configuration this instance is elaborated
-      // under.  Under none -- the entity itself is instantiated, or is a
-      // top -- those of the one configuration declared for this
-      // architecture: a design that declares a configuration is elaborated
-      // through it.  Several declare as many designs, none of them this
-      // one: the default binding then (LRM 7.3.3).  The definition of an
-      // architecture that only a block configuration nested in a component
-      // configuration configures is that configuration's too: the
-      // architecture is used only there.  Its elaborated instance anywhere
-      // else is under the default binding.
+      // under: the one it instantiates or is bound to, or the one that is
+      // the root of the design (a `-top` configuration, or the one
+      // configuration declared for an implicit top).  Under none -- the
+      // entity itself is instantiated, or requested as the top -- the
+      // default binding (LRM 7.3.3): GHDL's gna/issue123 `-top adder`
+      // (CSA instantiating ADDER) recurses, as nvc's `-e adder` does,
+      // where it read as CSA over CSAC's RCA (#4931).  The DEFINITION of
+      // an architecture is that of the one configuration declared for it,
+      // as before.
       const std::vector<VScope::Binding>* bindings = nullptr;
       if (config && config->entity == e.name && config->arch == a->name) {
         bindings = &config->bindings;
-      } else if (config == nullptr) {
+      } else if (config == nullptr && !m_elab) {
         auto cb = m_archConfigs.find(e.name + "(" + a->name + ")");
-        const VConfig* only = nullptr;
-        size_t count = 0;
-        if (cb != m_archConfigs.end())
-          for (const auto& [c, nested] : cb->second)
-            if (!nested || !m_elab) {
-              only = c;
-              ++count;
-            }
-        if (count == 1) bindings = &only->bindings;
+        if (cb != m_archConfigs.end() && cb->second.size() == 1)
+          bindings = &cb->second.front().first->bindings;
       }
       if (bindings)
         sc.bindings.insert(sc.bindings.end(), bindings->begin(),
@@ -29452,6 +29445,9 @@ class VhdlUhdmBuilder::Impl {
     // Tops (entity keys): the requested ones, `e` or `lib@e`, or the
     // entities nothing instantiates.
     std::vector<std::string> tops;
+    // A requested top that names a configuration declaration (`-top csac`,
+    // LRM 14.2): its entity, elaborated under it.
+    std::map<std::string, const VConfig*> topConfigs;
     for (const std::string& t : requestedTops) {
       std::string n = lower(t);
       std::string library;
@@ -29459,11 +29455,23 @@ class VhdlUhdmBuilder::Impl {
         library = n.substr(0, at);
         n = n.substr(at + 1);
       }
-      if (EntityInfo* e = findEntity(n, library))
+      if (EntityInfo* e = findEntity(n, library)) {
         tops.push_back(entityKey(e->library, e->name));
+      } else if (auto cit = m_configs.find(n);
+                 cit != m_configs.end() &&
+                 (library.empty() || library == cit->second.library)) {
+        if (EntityInfo* ce =
+                findEntity(cit->second.entity, cit->second.library)) {
+          const std::string key = entityKey(ce->library, ce->name);
+          tops.push_back(key);
+          topConfigs[key] = &cit->second;
+        }
+      }
     }
     if (requestedTops.empty()) {
       std::set<std::string> instantiated;
+      // The entities that instantiate themselves outside any generate.
+      std::set<std::string> endlessEntities;
       for (auto& [name, e] : m_entities) {
         // An entity that instantiates itself only under a generate (a
         // recursive structure its generics end) is still the root of its
@@ -29481,7 +29489,10 @@ class VhdlUhdmBuilder::Impl {
                     instantiatesUnconditionally(a.ctx->concurrent_statement(),
                                                 e.name);
         }
-        if (!endless) own.erase(e.name);
+        if (endless)
+          endlessEntities.insert(e.name);
+        else
+          own.erase(e.name);
         instantiated.insert(own.begin(), own.end());
       }
       for (const auto& [name, ci] : m_configs)
@@ -29508,6 +29519,32 @@ class VhdlUhdmBuilder::Impl {
             m_unconstrainedPorts.count(e.name) == 0)
           tops.push_back(key);
       }
+      // ... and a configuration nothing instantiates, of an entity that
+      // instantiates itself: elaborated plainly it never ends, so only the
+      // configuration can be the root (LRM 14.2).  GHDL's gna/issue123
+      // `configuration csac of adder` binds CSA's ADDER components to
+      // RCA (#4931).
+      // One such configuration per entity: several declare as many designs.
+      std::map<std::string, int> rootConfigs;
+      for (const auto& [name, ci] : m_configs)
+        if (!instantiated.count(name) && endlessEntities.count(ci.entity))
+          rootConfigs[ci.entity]++;
+      for (const auto& [name, ci] : m_configs) {
+        if (instantiated.count(name) || !endlessEntities.count(ci.entity) ||
+            rootConfigs[ci.entity] != 1)
+          continue;
+        EntityInfo* ce = findEntity(ci.entity, ci.library);
+        if (ce == nullptr || ce->archs.empty() ||
+            hasUnboundGeneric(ce->ctx->generic_clause(), &m_topGenerics) ||
+            m_unconstrainedPorts.count(ce->name))
+          continue;
+        const std::string key = entityKey(ce->library, ce->name);
+        if (std::find(tops.begin(), tops.end(), key) != tops.end() ||
+            topConfigs.count(key))
+          continue;
+        tops.push_back(key);
+        topConfigs[key] = &ci;
+      }
     }
     if (!tops.empty() && d->TopModules() == nullptr)
       d->TopModules(s.MakeModule_instVec());
@@ -29528,8 +29565,30 @@ class VhdlUhdmBuilder::Impl {
         m_quietUndecidable++;
       }
       if (!m_topGenerics.empty()) m_pendingTopGenerics = &m_topGenerics;
-      module_inst* m = buildModule(
-          e, e.archs.empty() ? nullptr : &e.archs.back(), nullptr, key, key);
+      const ArchInfo* topArch = e.archs.empty() ? nullptr : &e.archs.back();
+      if (auto tc = topConfigs.find(key); tc != topConfigs.end()) {
+        for (const ArchInfo& a : e.archs)
+          if (a.name == tc->second->arch) topArch = &a;
+        m_instConfig = tc->second;
+      } else if (requestedTops.empty() && topArch) {
+        // An implicit top whose architecture the one configuration
+        // declaration nothing instantiates configures: that configuration
+        // is the root of the design hierarchy (LRM 14.2), as the tests that
+        // declare one mean.  Several declare as many designs, none of them
+        // this one: the default binding then.
+        auto cb = m_archConfigs.find(e.name + "(" + topArch->name + ")");
+        const VConfig* only = nullptr;
+        size_t count = 0;
+        if (cb != m_archConfigs.end())
+          for (const auto& [c, nested] : cb->second)
+            if (!nested) {
+              only = c;
+              ++count;
+            }
+        if (count == 1) m_instConfig = only;
+      }
+      module_inst* m = buildModule(e, topArch, nullptr, key, key);
+      m_instConfig = nullptr;
       m_pendingTopGenerics = nullptr;
       if (illegalTop) m_quietUndecidable--;
       m->VpiTop(true);
