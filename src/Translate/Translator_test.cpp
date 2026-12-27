@@ -1,0 +1,168 @@
+/*
+ Copyright 2026 Alain Dargelas
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+ http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ */
+
+// -vhd2sv / -sv2vhd, run with the surelog executable.
+//
+// tests/TranslateVhd2Sv is a mixed project: VHDL units in two directories,
+// one file holding two units, a SystemVerilog file already in the target
+// language, and a unit the translator refuses by name (rtl/gen.vhd, a
+// generate statement).  Its expected/ directory is what `-vhd2sv -o <dir>`
+// writes for these sources.  The files were written by the translator, not
+// by hand, and checked with
+//   scripts/translate_check.py vhdl core rtl/types_pkg.vhd ip/leaf.vhd
+//   rtl/core.vhd
+// which ran these checks:
+//   * Surelog parses and elaborates the translation.
+//   * Verilator 5.054 --lint-only accepts it.
+//   * A yosys + uhdm2rtlil miter of the VHDL and the SystemVerilog `core`
+//     (12 cycles from an all-zero state) is proven.
+//   * nvc 1.23.1 --std=2019 and Verilator agree on every output over 96
+//     random cycles in which every input bit toggles.
+// Regenerate them the same way when the translation changes, and check
+// them again.
+
+#include <gtest/gtest.h>
+
+#include <algorithm>
+#include <atomic>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <sstream>
+#include <string>
+#include <system_error>
+#include <vector>
+
+namespace fs = std::filesystem;
+
+namespace {
+
+std::string readFile(const fs::path& p) {
+  std::ifstream in(p, std::ios::binary);
+  std::ostringstream s;
+  s << in.rdbuf();
+  // The same text on every OS: a checkout may give the expected files CRLF.
+  std::string t = s.str();
+  t.erase(std::remove(t.begin(), t.end(), '\r'), t.end());
+  return t;
+}
+
+// Paths in a log with '/' separators, as on every OS.
+std::string generic(std::string s) {
+  std::replace(s.begin(), s.end(), '\\', '/');
+  return s;
+}
+
+fs::path project() {
+  return fs::path(SURELOG_SOURCE_DIR) / "tests" / "TranslateVhd2Sv";
+}
+
+// A fresh directory for one test.
+fs::path scratch() {
+  static std::atomic<int> counter{0};
+  const auto* info = testing::UnitTest::GetInstance()->current_test_info();
+  fs::path d = fs::path(testing::TempDir()) /
+               (std::string("Translator-") + info->name() + "-" +
+                std::to_string(counter++));
+  std::error_code ec;
+  fs::remove_all(d, ec);
+  fs::create_directories(d);
+  return fs::canonical(d);
+}
+
+// Runs surelog in `cwd`, a scratch directory (without -o, Surelog writes
+// slpp_all/ there); appends its output to `log`.  The tests check the
+// output, not the exit status.
+void run(const fs::path& cwd, const std::string& args, std::string& log) {
+  const fs::path out = cwd / "step.log";
+  const std::string cmd = "cd \"" + cwd.string() + "\" && \"" + SURELOG_BINARY +
+                          "\" -nocache -nobuiltin " + args + " > \"" +
+                          out.string() + "\" 2>&1";
+  const int rc = std::system(cmd.c_str());
+  log += "exit status " + std::to_string(rc != 0) + "\n";
+  log += readFile(out);
+}
+
+const std::vector<std::string> kSources = {"rtl/types_pkg.vhd", "ip/leaf.vhd",
+                                           "rtl/core.vhd", "rtl/gen.vhd",
+                                           "util/parity.sv"};
+
+// A source path, absolute: the runs are not in the project's directory.
+std::string src(const std::string& f) {
+  return " \"" + (project() / f).string() + "\"";
+}
+
+std::string sources() {
+  std::string s;
+  for (const std::string& f : kSources) s += src(f);
+  return s;
+}
+
+}  // namespace
+
+// The output tree mirrors the sources: one file per source, the extension
+// changed for a translated one, the SystemVerilog file copied as it is, the
+// refused unit's file not written, and translated.f in the source order.
+TEST(Translator, Vhd2SvProject) {
+  const fs::path d = scratch();
+  const fs::path out = d / "out";
+  std::string log;
+  run(d, "-parse -vhd2sv -o \"" + out.string() + "\"" + sources(), log);
+  log = generic(log);
+  EXPECT_NE(log.find("rtl/gen.vhd:13:6: Cannot translate into the target "
+                     "language: generate statement"),
+            std::string::npos)
+      << log;
+  EXPECT_NE(log.find("Translated file not written: " +
+                     (out / "rtl" / "gen.sv").generic_string()),
+            std::string::npos)
+      << log;
+  EXPECT_FALSE(fs::exists(out / "rtl" / "gen.sv"));
+  for (const char* f : {"rtl/types_pkg.sv", "ip/leaf.sv", "rtl/core.sv",
+                        "util/parity.sv", "translated.f"}) {
+    SCOPED_TRACE(f);
+    ASSERT_TRUE(fs::exists(out / f)) << log;
+    EXPECT_EQ(readFile(out / f), readFile(project() / "expected" / f));
+  }
+  EXPECT_EQ(readFile(out / "util" / "parity.sv"),
+            readFile(project() / "util" / "parity.sv"));
+}
+
+// The options need an output directory, and -sv2vhd is not there yet.
+TEST(Translator, Refusals) {
+  const fs::path d = scratch();
+  std::string log;
+  run(d, "-parse -vhd2sv" + src("ip/leaf.vhd"), log);
+  EXPECT_NE(log.find("-vhd2sv needs -o <dir>"), std::string::npos) << log;
+  log.clear();
+  run(d,
+      "-parse -sv2vhd -o \"" + (d / "out").string() + "\"" +
+          src("util/parity.sv"),
+      log);
+  EXPECT_NE(log.find("-sv2vhd"), std::string::npos) << log;
+  EXPECT_NE(log.find("not supported yet"), std::string::npos) << log;
+  EXPECT_FALSE(fs::exists(d / "out" / "util"));
+}
+
+// Without the options nothing is translated: the run writes no translated.f.
+TEST(Translator, OffByDefault) {
+  const fs::path d = scratch();
+  std::string log;
+  run(d, "-parse -o \"" + (d / "out").string() + "\"" + src("ip/leaf.vhd"),
+      log);
+  EXPECT_FALSE(fs::exists(d / "out" / "translated.f")) << log;
+  EXPECT_EQ(log.find("UH077"), std::string::npos) << log;
+}

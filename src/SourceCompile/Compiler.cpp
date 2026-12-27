@@ -73,6 +73,7 @@
 #include "Surelog/SourceCompile/SourceStore.h"
 #include "Surelog/SourceCompile/SymbolTable.h"
 #include "Surelog/SourceCompile/VhdlParseFile.h"
+#include "Surelog/Translate/Translator.h"
 #include "Surelog/Utils/ContainerUtils.h"
 #include "Surelog/Utils/StringUtils.h"
 #include "Surelog/Utils/Timer.h"
@@ -1412,6 +1413,13 @@ bool Compiler::compile() {
         m_commandLineParser->getCompileDirId(), "surelog.uhdm",
         m_compileDesign->getCompiler()->getSymbolTable());
     m_uhdmDesign = m_compileDesign->writeUHDM(uhdmFileId);
+    if (m_commandLineParser->translateTarget() !=
+        CommandLineParser::TranslateTarget::None) {
+      translateDesign(m_commandLineParser, m_errors,
+                      m_compileDesign->getCompiler()->getSymbolTable(),
+                      m_uhdmDesign);
+      m_errors->printMessages(m_commandLineParser->muteStdout());
+    }
     // Do not delete as now UHDM has to live past the compilation step
     // delete compileDesign;
   }

@@ -386,6 +386,15 @@ target_link_libraries(<your project name> surelog)
                          assignments, and the conditions, event controls and calls that read
                          a signal. Per object, not per bit; local to the scope of the net (a
                          port is the boundary). vpiLocalDriver / vpiLocalLoad are not filled.
+   -vhd2sv               Writes the design as SystemVerilog under the output directory (-o <dir>,
+                         required): each SystemVerilog / Verilog source copied as it is, each
+                         VHDL source translated, at the same path relative to the sources'
+                         common directory with the extension .sv, and a file list of them in
+                         the original order (translated.f). A construct the translation cannot
+                         keep exactly is reported (UH0771) and its file is not written. What a
+                         translation keeps and loses: docs/translate.md.
+   -sv2vhd               The same in the other direction: VHDL sources copied, SystemVerilog /
+                         Verilog ones translated into VHDL (.vhd). Not supported yet: reported.
    -o <path>             Turns on all compilation stages, produces all outputs under that path
    -cd <dir>             Internally change directory to <dir>
    -exe <command>        Post execute a system call <command>, passes it the preprocessor file list.

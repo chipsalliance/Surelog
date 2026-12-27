@@ -1,0 +1,133 @@
+# Translating a mixed-language design: -vhd2sv, -sv2vhd
+
+`surelog -vhd2sv -o <dir> <sources>` writes the design in one language,
+SystemVerilog. A source already in that language is copied byte for byte.
+Each VHDL source is translated. `-sv2vhd` is the other direction. It is
+reserved, and for now it reports that it is not supported yet (#4909).
+
+## Output layout
+
+- Each source gives one output, at its path relative to the sources' common
+  directory, under `<dir>`. Only the extension changes (`.vhd` to `.sv`).
+- A file that holds several design units gives one file with the same
+  units, in the same order.
+- `<dir>/translated.f` lists the outputs in the order of the sources, with
+  paths relative to `<dir>`. The one exception: files that hold only
+  packages come first, because SystemVerilog compiles a package before its
+  use and the command line need not follow that order.
+- A file is not written when one of its units cannot be translated, or when
+  its source has errors. In both cases the error says why (UH0771, UH0772).
+- Surelog's own outputs (`slpp_all/`) are under `<dir>` too, because `-o` is
+  Surelog's output directory.
+
+## How
+
+The translator reads the folded (non-elaborated) UHDM model of each VHDL
+unit, as `VhdlUhdmBuilder` builds it, and prints SystemVerilog from it
+(`src/Translate/VhdlToSv.cpp`). It never reads the elaborated instance tree.
+A generic therefore stays a parameter, and an instance keeps its generic
+map. With the option on, the builder changes how it builds a definition, and
+only then:
+
+- A generic stays symbolic instead of being folded to its default, so
+  `W - 1` is printed as `W - 1`, not as `7`.
+- An instance in a definition (`ref_module`) carries its generic map as
+  `param_assigns` (UHDM `ref_module.param_assigns`).
+
+Names keep their source spelling. VHDL is case-insensitive, and the
+translator reads a declaration's spelling from the file. A name that is a
+SystemVerilog keyword is written as an escaped identifier (`\begin `). A
+VHDL extended identifier `\Name\` is the escaped identifier `\\Name\ `,
+whose name keeps the backslashes, so it stays apart from the basic `name`.
+
+## What maps to what
+
+| VHDL | SystemVerilog |
+|---|---|
+| package (types, constants) | package |
+| entity + architecture | module; generics are parameters, ports are ports |
+| `use work.p.all` | `import p::*;` in the module header |
+| `std_logic`, `std_logic_vector`, `unsigned`, `signed` | `logic`, `logic [h:l]`, `logic signed [h:l]` |
+| `boolean`, `bit` | `logic`; a generic of type `boolean` is a `bit` parameter |
+| `integer` | `int` |
+| `integer range a to b`, `natural range ...` | `logic [n-1:0]`, the fewest bits that hold the range, signed if it has negative values |
+| enumeration | `typedef enum logic [n-1:0]` with the fewest bits, in position order |
+| record | `typedef struct packed` |
+| constrained array of vectors | packed array; an array of `integer` is an unpacked one |
+| an input port's default | the input port's default |
+| signal or variable initial value | its initializer; a std_logic or vector signal declared without one starts X in SystemVerilog, U in VHDL |
+| concurrent assignment, selected and conditional assignment | `assign`, `always_comb` with `case`, `?:` |
+| a process with the clocked template (`if rst ... elsif rising_edge(clk)`) | `always_ff @(posedge clk or posedge rst)` with `<=` |
+| a combinational process | `always_comb` with `=` |
+| component or entity instance | instance, `#(...)` from the generic map, an open output left empty |
+| `numeric_std` `+ - *`, `resize`, `to_unsigned`, `to_signed`, `to_integer`, `shift_left/right` | the operation in a size cast to the VHDL result width |
+| `'length 'high 'low 'left 'right` | `$size $high $low $left $right` |
+
+## What is lost, and what is refused
+
+The translation is meant to give the same values, cycle for cycle, for every
+input that has no metavalue. Where SystemVerilog cannot say the same thing,
+the construct is refused by name (UH0771, at its position) rather than
+translated approximately.
+
+- **Nine-valued logic.** `'0' '1' 'X' 'Z'` map to `0 1 x z`. A literal
+  `'U' 'W' 'L' 'H' '-'` is refused. VHDL resolution has no SystemVerilog
+  form. A signal written by two concurrent statements is refused when the
+  two may write the same element. Continuous assignments and instance
+  outputs that write disjoint, static parts of one signal (record members,
+  constant indexes or slices) are kept. A process must be the only writer
+  of its signals.
+- **Equality.** On `std_logic` and `std_logic_vector`, `=` is the
+  predefined equality of enumeration values, where `'X' = 'X'` is TRUE.
+  It is translated as `===`. The `numeric_std` `=` on `unsigned` /
+  `signed` returns FALSE (with a warning) when an operand has a metavalue.
+  It is translated as `==`, which gives `x`, and `x` takes the else branch
+  of an `if` just as FALSE does. A `numeric_std` comparison of an
+  `unsigned` with a `signed` or an `integer` compares the values: the
+  unsigned operand is extended by a zero bit and compared signed (plain
+  SystemVerilog would compare both unsigned).
+- **Logical operations of a bit and a vector** (VHDL-2008) apply the bit to
+  each element, so the bit is replicated to the vector's width.
+- **Integers.** `integer` is `int`. An overflow is a run-time error in VHDL
+  and wraps in SystemVerilog. A ranged integer becomes a vector of its
+  range, so a value outside the range is an error in VHDL and wraps in
+  SystemVerilog. An integer value or range beyond 32 bits is refused.
+- **Initial values.** An object declared without an initial value starts
+  at `T'left` in VHDL. For a vector or std_logic object that is `'U'`, and
+  `x` in SystemVerilog. For an integer it is the left bound of its range.
+- **Processes.** A combinational process must list every signal it reads,
+  and must not read a signal it writes. Otherwise VHDL's semantics differ
+  from `always_comb`, and the process is refused. A process with `wait`
+  statements, or with a clocked template it does not recognize, is refused.
+- **`case`.** A VHDL case covers every value of its selector. When there is
+  no `others` over an enumeration or an integer, the last alternative is
+  the SystemVerilog `default`.
+- **Not translated yet (refused).**
+  - generate statements;
+  - subprograms and calls other than the `numeric_std` ones above;
+  - attributes with a parameter (`'image`, `'pos`, `'val`);
+  - `real`, `time` and physical types, files and access types;
+  - string objects other than generics;
+  - mode views; `inout` ports;
+  - signal assignments with `after` or waveforms;
+  - declarations in nested blocks;
+  - multi-dimensional vector types;
+  - null slices (bounds against the vector's direction);
+  - generics of a type, subprogram or package.
+
+## Verification
+
+`scripts/translate_check.py` checks a translation in these ways:
+
+1. Surelog parses and elaborates the output.
+2. Verilator `--lint-only` accepts it. Only errors count, and an error in a
+   copied original is reported apart.
+3. A yosys + uhdm2rtlil miter of the original and the translation is
+   proven (`sat -prove-asserts`, 12 cycles from zero for a clocked design).
+4. A cosimulation of random vectors: nvc runs the original VHDL and
+   Verilator the translation, cycle by cycle. The outputs are compared, and
+   the toggle coverage of the inputs is recorded.
+
+The modes are `vhdl <top> <files>`, `mixed <MixedLangCob case>` and
+`suite <list>`. tests/TranslateVhd2Sv is a project checked this way. Its
+expected outputs are compared by `src/Translate/Translator_test.cpp`.

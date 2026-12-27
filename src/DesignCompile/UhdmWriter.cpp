@@ -5709,6 +5709,8 @@ vpiHandle UhdmWriter::write(PathId uhdmFileId) {
                                  : std::filesystem::path(),
                              clp->gc());
       vhdl.setSynth(compiler->getCommandLineParser()->reportNonSynthesizable());
+      vhdl.setTranslate(compiler->getCommandLineParser()->translateTarget() !=
+                        CommandLineParser::TranslateTarget::None);
       vhdl.setVhdlCondIdentifiers(clp->getVhdlCondIdentifiers());
       if (clp->vhdlRecursionLimit())
         vhdl.setRecursionLimit(clp->vhdlRecursionLimit());

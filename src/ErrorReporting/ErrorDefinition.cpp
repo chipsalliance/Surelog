@@ -744,6 +744,11 @@ bool ErrorDefinition::init() {
       "Instantiation recursion that does not end: %s");
   rec(UHDM_INSTANCE_RECURSION_BUDGET, ERROR, UHDM,
       "Instantiation recursion over its instance budget: %s");
+  rec(UHDM_TRANSLATE_UNSUPPORTED, ERROR, UHDM,
+      "Cannot translate into the target language: %s");
+  rec(UHDM_TRANSLATE_NOT_WRITTEN, ERROR, UHDM,
+      "Translated file not written: %s");
+  rec(UHDM_TRANSLATE_WRITTEN, INFO, UHDM, "Translated file: %s");
   return true;
 }
 

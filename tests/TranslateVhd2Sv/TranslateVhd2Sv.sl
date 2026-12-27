@@ -1,0 +1,1 @@
+-parse -nobuiltin -vhd2sv rtl/types_pkg.vhd ip/leaf.vhd rtl/core.vhd rtl/gen.vhd util/parity.sv

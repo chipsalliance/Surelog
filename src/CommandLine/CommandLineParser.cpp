@@ -339,6 +339,19 @@ static const std::initializer_list<std::string_view> helpText = {
     "                        assignments, ports (low and high conn),",
     "                        primitive terminals, procedural assignments and",
     "                        the conditions and calls that read a signal",
+    "  -vhd2sv               Writes the design as SystemVerilog under the",
+    "                        output directory (-o <dir>, required): each",
+    "                        SystemVerilog / Verilog source copied as it is,",
+    "                        each VHDL source translated, at the same path",
+    "                        relative to the sources' common directory with",
+    "                        the extension .sv, and a file list of them in",
+    "                        the original order (translated.f). A construct",
+    "                        the translation cannot keep exactly is reported",
+    "                        (UH0771) and its file is not written. What a",
+    "                        translation keeps and loses: docs/translate.md.",
+    "  -sv2vhd               The same in the other direction: VHDL sources",
+    "                        copied, SystemVerilog / Verilog ones translated",
+    "                        into VHDL (.vhd). Not supported yet: reported.",
     "  -o <path>             Turns on all compilation stages, produces all",
     "  -builtin <path>       Alternative path to python/ and pkg/ dirs",
     "                        outputs under that path",
@@ -895,6 +908,7 @@ void CommandLineParser::processOutputDirectory_(
       if (outputDir.is_relative()) outputDir = wd / outputDir;
       m_outputDirId =
           fileSystem->getOutputDir(outputDir.string(), m_symbolTable);
+      m_outputDirExplicit = true;
     } else if (arg == "-l") {
       if (i == args.size() - 1) {
         Location loc(m_symbolTable->registerSymbol(arg));
@@ -1570,6 +1584,10 @@ bool CommandLineParser::parseCommandLine(int32_t argc, const char** argv) {
       m_nonSynthesizable = true;
     } else if (all_arguments[i] == "-driversloads") {
       m_driversLoads = true;
+    } else if (all_arguments[i] == "-vhd2sv") {
+      m_translateTarget = TranslateTarget::SystemVerilog;
+    } else if (all_arguments[i] == "-sv2vhd") {
+      m_translateTarget = TranslateTarget::Vhdl;
     } else if (all_arguments[i] == "-formal") {
       m_nonSynthesizable = true;
       m_nonSynthesizableWithFormal = true;
