@@ -22263,6 +22263,8 @@ class VhdlUhdmBuilder::Impl {
   struct Formals {
     std::vector<std::string> generics;
     std::vector<std::string> ports;
+    // The generics that are not constants: types, subprograms, packages.
+    std::set<std::string> nonConstant;
   };
 
   static void interfaceNames(VP::Interface_listContext* il,
@@ -22284,7 +22286,22 @@ class VhdlUhdmBuilder::Impl {
   static Formals formalsOf(VP::Generic_clauseContext* g,
                            VP::Port_clauseContext* p) {
     Formals f;
-    if (g) interfaceNames(g->generic_list()->interface_list(), f.generics);
+    if (g) {
+      interfaceNames(g->generic_list()->interface_list(), f.generics);
+      for (VP::Interface_elementContext* ie :
+           g->generic_list()->interface_list()->interface_element()) {
+        VP::Interface_declarationContext* d = ie->interface_declaration();
+        if (d->interface_subprogram_declaration())
+          f.nonConstant.insert(
+              idOf(interfaceDesignator(d->interface_subprogram_declaration())));
+        else if (d->interface_package_declaration())
+          f.nonConstant.insert(
+              idOf(d->interface_package_declaration()->identifier()));
+        else if (d->interface_type_declaration())
+          for (VP::IdentifierContext* id : interfaceIds(ie))
+            f.nonConstant.insert(idOf(id));
+      }
+    }
     if (p) interfaceNames(p->port_list()->interface_list(), f.ports);
     return f;
   }
@@ -25652,6 +25669,13 @@ class VhdlUhdmBuilder::Impl {
             ae->actual_part() ? ae->actual_part()->actual_designator()
                               : nullptr;
         if (ad == nullptr || ad->KW_OPEN()) continue;
+        if (f.nonConstant.count(local)) {
+          translateRefusal(ae,
+                           "generic map of the type, subprogram or "
+                           "package generic " +
+                               local);
+          continue;
+        }
         VP::ExpressionContext* x = actualExpr(ad, sc);
         if (x == nullptr || local.empty() || ae->actual_part()->name()) {
           translateRefusal(ae, "generic association");

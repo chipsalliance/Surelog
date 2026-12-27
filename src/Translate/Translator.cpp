@@ -26,8 +26,6 @@
 #include <uhdm/uhdm.h>
 #include <uhdm/vpi_uhdm.h>
 
-#include <algorithm>
-#include <cctype>
 #include <filesystem>
 #include <fstream>
 #include <set>

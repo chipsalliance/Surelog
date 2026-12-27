@@ -43,7 +43,6 @@
 
 #include <uhdm/uhdm.h>
 #include <uhdm/uhdm_vpi_user.h>
-#include <uhdm/vhpi_user.h>
 
 #include <algorithm>
 #include <cctype>
@@ -52,7 +51,6 @@
 #include <functional>
 #include <map>
 #include <set>
-#include <sstream>
 #include <string>
 #include <string_view>
 #include <tuple>
@@ -1134,7 +1132,7 @@ class VhdlToSv::Impl {
     if (isStatic(p->Left_range()) && isStatic(p->Right_range())) {
       // A slice runs in the direction of its vector: bounds the other way
       // round make a null slice, which SystemVerilog has not.
-      __int128 l, r, vl, vr;
+      int64_t l, r, vl, vr;
       if (lt && lt->Ranges() && !lt->Ranges()->empty() &&
           constEval(p->Left_range(), l) && constEval(p->Right_range(), r)) {
         const range* vr0 = lt->Ranges()->front();
@@ -1227,9 +1225,37 @@ class VhdlToSv::Impl {
            side(ops.at(1), b, a) + ")";
   }
 
+  // a op b in 64 bits; false when the result does not fit (portable
+  // checks: no __int128, no compiler builtins).
+  static bool add64(int64_t a, int64_t b, int64_t& r) {
+    if ((b > 0 && a > INT64_MAX - b) || (b < 0 && a < INT64_MIN - b))
+      return false;
+    r = a + b;
+    return true;
+  }
+  static bool sub64(int64_t a, int64_t b, int64_t& r) {
+    if ((b < 0 && a > INT64_MAX + b) || (b > 0 && a < INT64_MIN + b))
+      return false;
+    r = a - b;
+    return true;
+  }
+  static bool mul64(int64_t a, int64_t b, int64_t& r) {
+    if (a == 0 || b == 0) {
+      r = 0;
+      return true;
+    }
+    if ((a == -1 && b == INT64_MIN) || (b == -1 && a == INT64_MIN))
+      return false;
+    if (a > 0 ? (b > 0 ? a > INT64_MAX / b : b < INT64_MIN / a)
+              : (b > 0 ? a < INT64_MIN / b : a < INT64_MAX / b))
+      return false;
+    r = a * b;
+    return true;
+  }
+
   // The value of a static integer expression of literals; false when it has
-  // another operand or leaves 64 bits.
-  bool constEval(const any* x, __int128& v) {
+  // another operand, or (with *overflow set) when it leaves 64 bits.
+  bool constEval(const any* x, int64_t& v, bool* overflow = nullptr) {
     if (const constant* c = any_cast<const constant*>(x)) {
       int64_t i;
       if (!intValue(c, i)) return false;
@@ -1238,47 +1264,52 @@ class VhdlToSv::Impl {
     }
     const operation* o = any_cast<const operation*>(x);
     if (o == nullptr) return false;
+    auto ovf = [&]() {
+      if (overflow) *overflow = true;
+      return false;
+    };
     std::vector<const any*> ops = operands(o);
-    __int128 a = 0, b = 0;
-    const __int128 lim = static_cast<__int128>(1) << 64;
-    if (ops.empty() || !constEval(ops[0], a)) return false;
+    int64_t a = 0, b = 0;
+    if (ops.empty() || !constEval(ops[0], a, overflow)) return false;
     if (ops.size() == 1) {
-      if (o->VpiOpType() == vpiMinusOp)
+      if (o->VpiOpType() == vpiMinusOp) {
+        if (a == INT64_MIN) return ovf();
         v = -a;
-      else if (o->VpiOpType() == vpiPlusOp)
+      } else if (o->VpiOpType() == vpiPlusOp) {
         v = a;
-      else
+      } else {
         return false;
+      }
       return true;
     }
-    if (ops.size() != 2 || !constEval(ops[1], b)) return false;
+    if (ops.size() != 2 || !constEval(ops[1], b, overflow)) return false;
     switch (o->VpiOpType()) {
       case vpiAddOp:
-        v = a + b;
-        break;
+        if (!add64(a, b, v)) return ovf();
+        return true;
       case vpiSubOp:
-        v = a - b;
-        break;
+        if (!sub64(a, b, v)) return ovf();
+        return true;
       case vpiMultOp:
-        v = a * b;
-        break;
+        if (!mul64(a, b, v)) return ovf();
+        return true;
       case vpiDivOp:
         if (b == 0) return false;
+        if (a == INT64_MIN && b == -1) return ovf();
         v = a / b;
-        break;
+        return true;
       case vpiPowerOp: {
-        if (b < 0 || b > 127) return false;
+        if (b < 0) return false;
         v = 1;
-        for (__int128 k = 0; k < b; k++) {
-          v *= a;
-          if (v >= lim || v <= -lim) return false;
+        for (int64_t k = 0; k < b; k++) {
+          if (!mul64(v, a, v)) return ovf();
+          if (v == 0 || v == 1) break;
         }
-        break;
+        return true;
       }
       default:
         return false;
     }
-    return v < lim && v > -lim;
   }
 
   std::string exOp(const operation* o, const Ty* want) {
@@ -1288,8 +1319,10 @@ class VhdlToSv::Impl {
     // bits.
     if (op == vpiAddOp || op == vpiSubOp || op == vpiMultOp || op == vpiDivOp ||
         op == vpiPowerOp || op == vpiMinusOp) {
-      __int128 v;
-      if (constEval(o, v) && (v < INT32_MIN || v > INT32_MAX))
+      int64_t v = 0;
+      bool overflow = false;
+      const bool known = constEval(o, v, &overflow);
+      if (overflow || (known && (v < INT32_MIN || v > INT32_MAX)))
         refuse(o,
                "integer value beyond 32 bits (integer is translated to "
                "int)");
@@ -2236,6 +2269,8 @@ class VhdlToSv::Impl {
     return s;
   }
 
+  std::set<std::string> m_unitNames;
+
   void process(const process_stmt* p, std::string& out) {
     const always* al = any_cast<const always*>(p);
     if (al == nullptr) refuse(p, "process that is not an always");
@@ -2268,7 +2303,8 @@ class VhdlToSv::Impl {
     // The declarations of the process.
     // The declarations of the process: its types, constants and variables,
     // in their order.
-    std::string decls;
+    std::string decls, hoisted;
+    std::vector<std::string> declNames;
     if (const scope* sc = any_cast<const scope*>(body)) {
       std::vector<Item> ds;
       std::set<std::tuple<uint32_t, uint32_t, std::string>> seenTypes;
@@ -2280,8 +2316,9 @@ class VhdlToSv::Impl {
                            std::string(ts->VpiName()))
                   .second) {
             Item i = at(ts);
-            i.text = "    " + typedefOf(ts);
+            i.text = typedefOf(ts);
             ds.push_back(i);
+            declNames.push_back(lower(ts->VpiName()));
           }
       auto pas = paramAssigns(sc);
       if (sc->Parameters())
@@ -2289,18 +2326,23 @@ class VhdlToSv::Impl {
           const parameter* prm = any_cast<const parameter*>(a);
           if (prm == nullptr) refuse(a, "declaration in a process");
           Item i = at(prm);
-          i.text = "    " + paramDecl(prm, pas[prm], true) + ";\n";
+          i.text = paramDecl(prm, pas[prm], true) + ";\n";
           ds.push_back(i);
+          declNames.push_back(lower(prm->VpiName()));
         }
       if (sc->Variables())
         for (const variables* v : *sc->Variables()) {
           Item i = at(v);
-          i.text = "    " + decl(objTs(v), v, declName(v)) +
-                   initializer(v, v->Expr()) + ";\n";
+          i.text = decl(objTs(v), v, declName(v)) + initializer(v, v->Expr()) +
+                   ";\n";
           ds.push_back(i);
+          declNames.push_back(lower(v->VpiName()));
         }
       sortItems(ds);
-      for (const Item& i : ds) decls += i.text;
+      for (const Item& i : ds) {
+        decls += "    " + i.text;
+        hoisted += "  " + i.text;
+      }
     }
     const std::string label =
         body && body->UhdmType() == uhdmnamed_begin && !body->VpiName().empty()
@@ -2341,6 +2383,17 @@ class VhdlToSv::Impl {
       // Only the clock and the reset wake it: other signals of the list
       // change nothing (the body is the template).
       ProcCtx pc;
+      // The declarations of a clocked process are module items just before
+      // it: its variables keep their value from one clock edge to the next,
+      // which tools read more reliably of a module variable than of one
+      // declared in the always_ff's block.
+      for (const std::string& n : declNames)
+        if (!m_unitNames.insert(n).second)
+          refuse(p, "declaration " + n +
+                        " of a clocked process named as another one of the "
+                        "unit");
+      out += hoisted;
+      decls.clear();
       out += "  always_ff @(" + std::string(rising ? "posedge " : "negedge ") +
              declName(clk);
       if (rst)
@@ -2715,6 +2768,17 @@ class VhdlToSv::Impl {
 
   std::string module_(const module_inst* m) {
     m_enumLiterals.clear();
+    // The names a module item of the unit may not take.
+    m_unitNames.clear();
+    auto names = [&](const auto* v) {
+      if (v)
+        for (const auto* x : *v) m_unitNames.insert(lower(x->VpiName()));
+    };
+    names(m->Ports());
+    names(m->Nets());
+    names(m->Array_nets());
+    names(m->Variables());
+    names(m->Parameters());
     std::string out = "module " + declName(m);
     const std::string imp = imports(m);
     if (!imp.empty()) out += "\n" + imp;

@@ -36,17 +36,13 @@
 
 #include <gtest/gtest.h>
 
-#ifndef _WIN32
-#include <sys/wait.h>
-#endif
-
 #include <atomic>
-#include <chrono>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <system_error>
 #include <vector>
 
 namespace fs = std::filesystem;
@@ -68,29 +64,26 @@ fs::path project() {
 fs::path scratch() {
   static std::atomic<int> counter{0};
   const auto* info = testing::UnitTest::GetInstance()->current_test_info();
-  fs::path d =
-      fs::path(testing::TempDir()) /
-      (std::string("Translator-") + info->name() + "-" +
-       std::to_string(counter++) + "-" +
-       std::to_string(
-           std::chrono::steady_clock::now().time_since_epoch().count()));
+  fs::path d = fs::path(testing::TempDir()) /
+               (std::string("Translator-") + info->name() + "-" +
+                std::to_string(counter++));
+  std::error_code ec;
+  fs::remove_all(d, ec);
   fs::create_directories(d);
   return fs::canonical(d);
 }
 
 // Runs surelog in `cwd`, a scratch directory (without -o, Surelog writes
-// slpp_all/ there); returns its exit status and appends its output to `log`.
-int run(const fs::path& cwd, const std::string& args, std::string& log) {
+// slpp_all/ there); appends its output to `log`.  The tests check the
+// output, not the exit status.
+void run(const fs::path& cwd, const std::string& args, std::string& log) {
   const fs::path out = cwd / "step.log";
   const std::string cmd = "cd \"" + cwd.string() + "\" && \"" + SURELOG_BINARY +
                           "\" -nocache -nobuiltin " + args + " > \"" +
                           out.string() + "\" 2>&1";
-  int rc = std::system(cmd.c_str());
-#ifndef _WIN32
-  if (WIFEXITED(rc)) rc = WEXITSTATUS(rc);
-#endif
+  const int rc = std::system(cmd.c_str());
+  log += "exit status " + std::to_string(rc != 0) + "\n";
   log += readFile(out);
-  return rc;
 }
 
 const std::vector<std::string> kSources = {"rtl/types_pkg.vhd", "ip/leaf.vhd",

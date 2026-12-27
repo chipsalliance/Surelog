@@ -98,15 +98,53 @@ def int_range(ty):
     if ty is None:
         return None
     t = ty.lower().replace(" ", "")
-    m = re.match(r"^(integer|natural|positive)(range(-?\d+)(to|downto)"
-                 r"(-?\d+))?$", t)
+    m = re.match(r"^(integer|natural|positive)(range(.+?)(to|downto)"
+                 r"(.+))?$", t)
     if not m:
         return None
     if m.group(2):
-        a, b = int(m.group(3)), int(m.group(5))
+        a, b = static_int(m.group(3)), static_int(m.group(5))
+        if a is None or b is None:
+            return None
         return (min(a, b), max(a, b))
     return {"integer": (-2**31, 2**31 - 1), "natural": (0, 2**31 - 1),
             "positive": (1, 2**31 - 1)}[m.group(1)]
+
+
+def static_int(e):
+    """The value of an integer expression of literals (generics already
+    substituted), or None."""
+    if not re.fullmatch(r"[0-9+\-*/() ]+", e):
+        return None
+    try:
+        v = eval(e.replace("/", "//"), {"__builtins__": {}})
+    except Exception:
+        return None
+    return v if isinstance(v, int) else None
+
+
+def generic_defaults(head):
+    """name -> default of the integer generics of an entity header."""
+    gm = re.search(r"\bgeneric\s*\(", head, re.I)
+    if not gm:
+        return {}
+    pm = re.search(r"\bport\s*\(", head, re.I)
+    body = head[gm.end():pm.start() if pm else len(head)]
+    vals = {}
+    for d in body.split(";"):
+        m = re.match(r"\s*([\w\s,]+?)\s*:\s*(integer|natural|positive)"
+                     r"[^:]*:=\s*(.+?)\s*\)?\s*$", d, re.I | re.S)
+        if not m:
+            continue
+        expr = m.group(3)
+        for k, v in vals.items():
+            expr = re.sub(r"\b" + k + r"\b", f"({v})", expr, flags=re.I)
+        v = static_int(expr)
+        if v is None:
+            continue
+        for n in m.group(1).split(","):
+            vals[n.strip().lower()] = v
+    return vals
 
 
 def _const(v, w):
@@ -179,20 +217,34 @@ def gold_wrapper(ports, sv_ports, rtypes, path):
     return path
 
 
-def formal(orig_uhdm, trans_uhdm, top, clocked, log_path, wrapper=None):
+def formal(orig_uhdm, trans_uhdm, top, clocked, log_path, wrapper=None,
+           gate_wrapper=None):
+    """The miter of orig (gold) and trans (gate).  With gate_wrapper (a
+    control: orig against a second read of orig), the gate is wrapped as
+    the gold is."""
     seq = f"-seq {SEQ} -set-init-zero" if clocked else ""
     wrap = [f"read_rtlil {wrapper}", "hierarchy -top gold_w", "flatten",
             "delete gold", "rename gold_w gold"] if wrapper else []
+    gwrap = [f"read_rtlil {gate_wrapper}", "hierarchy -top gate_w",
+             "flatten", "delete gate", "rename gate_w gate"] \
+        if gate_wrapper else []
+    # The gate read by yosys' own Verilog front end, from the file list.
+    if trans_uhdm.endswith(".f"):
+        files = [os.path.join(os.path.dirname(trans_uhdm), l.strip())
+                 for l in open(trans_uhdm) if l.strip()]
+        read_gate = "read_verilog -sv -defer " + " ".join(files)
+    else:
+        read_gate = f"read_uhdm {trans_uhdm}"
     script = "\n".join([
         f"read_uhdm {orig_uhdm}",
         f"hierarchy -top {top}",
         "proc; flatten; memory; async2sync; opt_clean",
         "rename -top gold"] + wrap + [
         "design -stash gold",
-        f"read_uhdm {trans_uhdm}",
+        read_gate,
         f"hierarchy -top {top}",
         "proc; flatten; memory; async2sync; opt_clean",
-        "rename -top gate",
+        "rename -top gate"] + gwrap + [
         "design -stash gate",
         "design -copy-from gold -as gold gold",
         "design -copy-from gate -as gate gate",
@@ -244,6 +296,7 @@ def vhdl_port_types(files, top):
                 depth -= 1
             j += 1
         body = rest[i:j - 1]
+        gen = generic_defaults(rest[:pm.start()] + " port (")
         decls, cur, depth = [], "", 0
         for ch in body:
             if ch == "(":
@@ -266,7 +319,11 @@ def vhdl_port_types(files, top):
             for n in names.split(","):
                 n = n.strip()
                 if n:
-                    types[n.lower()] = rhs.strip()
+                    t = rhs.strip()
+                    for k, v in gen.items():
+                        t = re.sub(r"\b" + k + r"\b", f"({v})", t,
+                                   flags=re.I)
+                    types[n.lower()] = t
         return types, path, text[:m.start()]
     return None, None, None
 
@@ -671,6 +728,27 @@ def check(case, surelog, work):
                            os.path.join(cd, "gold_w.il"))
     res["formal"] = formal(orig_uhdm, trans_uhdm, case.top, clocked,
                            os.path.join(cd, "formal.log"), wrapper)
+    if res["formal"] != "proven":
+        # The control: the original against a second read of itself, by
+        # the same script.  When it fails too, the miter cannot decide.
+        gw = None
+        if wrapper:
+            gw = os.path.join(cd, "gate_w.il")
+            with open(wrapper) as f:
+                text = f.read()
+            with open(gw, "w") as f:
+                f.write(text.replace("module \\gold_w", "module \\gate_w")
+                        .replace("cell \\gold \\u", "cell \\gate \\u"))
+        res["control"] = formal(orig_uhdm, orig_uhdm, case.top, clocked,
+                                os.path.join(cd, "control.log"), wrapper,
+                                gw)
+        # The translation read by another front end (yosys read_verilog):
+        # tells a reader defect on the SystemVerilog side from a wrong
+        # translation.
+        res["formal_rv"] = formal(orig_uhdm,
+                                  os.path.join(cd, "sv", "translated.f"),
+                                  case.top, clocked,
+                                  os.path.join(cd, "formal_rv.log"), wrapper)
     # cosim
     rtypes, rfile, prefix = vhdl_port_types(case.ref_files, case.ref_top)
     if rtypes is None:
@@ -745,13 +823,18 @@ def main():
         results.append(r)
         print(f"{r['case']:40s} translate={r.get('translate')} "
               f"reparse={r.get('reparse', '-')} lint={r.get('lint', '-')} "
-              f"formal={r.get('formal', '-')} cosim={r.get('cosim', '-')} "
+              f"formal={r.get('formal', '-')} "
+              + (f"control={r['control']} " if "control" in r else "")
+              + (f"formal_rv={r['formal_rv']} " if "formal_rv" in r else "")
+              + f"cosim={r.get('cosim', '-')} "
               f"{r.get('detail', '')}", flush=True)
     n = len(results)
     tr = sum(r["translate"] == "ok" for r in results)
     rf = sum(r["translate"] == "refused" for r in results)
     eq = sum(r.get("formal") == "proven" for r in results)
     cs = sum(r.get("cosim") == "equal" for r in results)
+    ctl = [r["case"] for r in results if r["translate"] == "ok" and
+           r.get("formal") != "proven" and r.get("control") == "proven"]
     bad = [r["case"] for r in results if r["translate"] == "ok" and (
         r.get("reparse") != "ok" or r.get("lint") == "FAIL" or
         r.get("formal") in ("FAIL",) or r.get("cosim") == "FAIL")]
@@ -760,6 +843,8 @@ def main():
           f"{eq} | {cs} |")
     if bad:
         print("translated but not verified: " + " ".join(bad))
+    if ctl:
+        print("control proven, translation not: " + " ".join(ctl))
     if a.json:
         with open(a.json, "w") as f:
             json.dump(results, f, indent=1)
