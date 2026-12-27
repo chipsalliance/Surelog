@@ -13246,7 +13246,25 @@ class VhdlUhdmBuilder::Impl {
           case vpiGtOp:
           case vpiGeOp:
             return "boolean";
-          case vpiConcatOp:
+          case vpiConcatOp: {
+            // `a & b` is of the one-dimensional array type of its array
+            // operands (LRM 9.2.5): resize(u(b) & unsigned'("0"), 4), u
+            // returning UNSIGNED, is the UNSIGNED overload.  Taken as a
+            // string literal it fit the SIGNED one first, and the reader
+            // sign-extended (uhdm2rtlil#2484).  With no array operand of a
+            // known type, or two that differ, it is as a literal.
+            std::string fam;
+            if (op->Operands())
+              for (const any* o : *op->Operands()) {
+                const std::string f = exprFamily(o);
+                if (f != "std_ulogic_vector" && f != "unsigned" &&
+                    f != "signed" && f != "bit_vector" && f != "string")
+                  continue;
+                if (!fam.empty() && f != fam) return "#str";
+                fam = f;
+              }
+            return fam.empty() ? "#str" : fam;
+          }
           case vpiAssignmentPatternOp:
             return "#str";
           default:
