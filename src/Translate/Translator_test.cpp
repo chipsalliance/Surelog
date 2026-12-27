@@ -228,6 +228,59 @@ TEST(Translator, Sv2VhdProject) {
             readFile(p / "util" / "parity.vhd"));
 }
 
+// A parameter with no type has the type of its value: `1'b0` is one bit,
+// not a 32-bit integer, so `{4{BAD}}` is 4 bits.  A named refusal, not a
+// generic of the wrong width; and the same for an override `.P(1'b1)`.
+TEST(Translator, UntypedSizedParameter) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "p.sv");
+    f << "module leaf #(parameter BAD = 1'b0) (input logic m,\n"
+         "    input logic [3:0] x, output logic [3:0] y);\n"
+         "  assign y = m ? {4{BAD}} : x;\n"
+         "endmodule\n"
+         "module q #(parameter P = 1) (input logic i, output logic o);\n"
+         "  assign o = i ^ P;\n"
+         "endmodule\n"
+         "module top(input logic m, input logic [3:0] x,\n"
+         "    output logic [3:0] y, output logic o);\n"
+         "  leaf i0 (.m(m), .x(x), .y(y));\n"
+         "  q #(.P(1'b1)) i1 (.i(m), .o(o));\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out p.sv", log);
+  log = generic(log);
+  EXPECT_NE(log.find("p.sv:1:25: Cannot translate into the target language: "
+                     "parameter with no type and a sized value"),
+            std::string::npos)
+      << log;
+  EXPECT_NE(log.find("p.sv:11:17: Cannot translate into the target "
+                     "language: parameter with no type and a sized value"),
+            std::string::npos)
+      << log;
+}
+
+// The process variable of a signal named by a VHDL keyword, `\out\`, is
+// the extended identifier `\v_out\`, not `v_\out\`.
+TEST(Translator, ExtendedIdentifierVariable) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "k.sv");
+    f << "module k(input logic a, input logic b, output logic o);\n"
+         "  reg out;\n"
+         "  always @(*) out = a & b;\n"
+         "  assign o = out;\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out k.sv", log);
+  const std::string vhd = readFile(d / "out" / "k.vhd");
+  EXPECT_NE(vhd.find("variable \\v_out\\ : std_logic;"), std::string::npos)
+      << vhd << log;
+  EXPECT_EQ(vhd.find("v_\\"), std::string::npos) << vhd;
+}
+
 // Without the options nothing is translated: the run writes no translated.f.
 TEST(Translator, OffByDefault) {
   const fs::path d = scratch();

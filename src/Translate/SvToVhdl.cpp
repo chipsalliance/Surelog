@@ -338,6 +338,17 @@ class SvToVhdl::Impl {
     return d.find('\'') == std::string_view::npos;
   }
 
+  // `parameter P = 1'b0`, with no type: Surelog gives it an int_typespec
+  // over the whole declaration, the value included, where a declared
+  // type ends before the name.
+  static bool untypedParam(const parameter* p) {
+    const typespec* ts = actualTs(p->Typespec());
+    if (ts == nullptr) return true;
+    return ts->VpiEndLineNo() > p->VpiLineNo() ||
+           (ts->VpiEndLineNo() == p->VpiLineNo() &&
+            ts->VpiEndColumnNo() > p->VpiColumnNo());
+  }
+
   // '0 '1 'x 'z: a fill literal.
   static bool fill(const constant* k, char& c) {
     std::string_view d = k->VpiDecompile();
@@ -580,8 +591,15 @@ class SvToVhdl::Impl {
   }
 
   std::string nameOf(const Obj& o) const {
-    if (m_procVars.count(o.name)) return "v_" + o.name;
+    if (m_procVars.count(o.name)) return varName(o.name);
     return o.name;
+  }
+
+  // The process variable of a signal: `v_x`, or `\v_out\` for the
+  // extended identifier `\out\`.
+  static std::string varName(const std::string& n) {
+    if (!n.empty() && n.front() == '\\') return "\\v_" + n.substr(1);
+    return "v_" + n;
   }
 
   // --------------------------------------------------------- expressions
@@ -1313,11 +1331,10 @@ class SvToVhdl::Impl {
         if (o == nullptr)
           refuse(p, "assignment to an object that is not a signal");
         if (!m_procVars.insert(o->name).second) continue;  // net and var
-        decls +=
-            "    variable v_" + o->name + " : " + m_types.at(o->name) + ";\n";
-        if (!first.count(x))
-          init += "    v_" + o->name + " := " + o->name + ";\n";
-        fin += "    " + o->name + " <= v_" + o->name + ";\n";
+        const std::string v = varName(o->name);
+        decls += "    variable " + v + " : " + m_types.at(o->name) + ";\n";
+        if (!first.count(x)) init += "    " + v + " := " + o->name + ";\n";
+        fin += "    " + o->name + " <= " + v + ";\n";
       }
       // The variables stand for their signals inside the process.
       for (auto& [k, o] : m_objs) o.variable = m_procVars.count(o.name) != 0;
@@ -1470,11 +1487,17 @@ class SvToVhdl::Impl {
     auto it = m_elabInsts.find(
         {std::string(parent->VpiDefName()), std::string(rm->VpiName())});
     std::map<std::string, int64_t> defaults;
+    std::set<std::string> untyped;
     if (def->Param_assigns())
       for (const param_assign* pa : *def->Param_assigns()) {
         int64_t v;
         if (pa->Lhs() && constEval(pa->Rhs(), v))
           defaults[std::string(pa->Lhs()->VpiName())] = v;
+        // An untyped parameter of a sized default: the definition is
+        // refused already.
+        if (const parameter* p = any_cast<const parameter*>(pa->Lhs()))
+          if (untypedParam(p) && intOnly(pa->Rhs()))
+            untyped.insert(std::string(p->VpiName()));
       }
     if (it != m_elabInsts.end()) {
       std::map<std::string, std::set<int64_t>> seen;
@@ -1485,6 +1508,11 @@ class SvToVhdl::Impl {
             if (pa->Lhs() == nullptr) continue;
             if (!constEval(pa->Rhs(), v))
               refuse(rm, "parameter value that is not an integer");
+            // A parameter with no type takes the type of its value.
+            if (untyped.count(std::string(pa->Lhs()->VpiName())))
+              if (const constant* k = any_cast<const constant*>(pa->Rhs()))
+                if (!unsized(k))
+                  refuse(rm, "parameter with no type and a sized value");
             seen[std::string(pa->Lhs()->VpiName())].insert(v);
           }
       for (const auto& [n, vs] : seen) {
@@ -1676,6 +1704,10 @@ class SvToVhdl::Impl {
         if (ts && !any_cast<const int_typespec*>(ts) &&
             !any_cast<const integer_typespec*>(ts))
           refuse(p, "parameter that is not an integer");
+        // A parameter with no type has the type of its value: a sized
+        // value is not a 32-bit integer.
+        if (untypedParam(p) && !intOnly(pa->Rhs()))
+          refuse(p, "parameter with no type and a sized value");
         int64_t v;
         if (!constEval(pa->Rhs(), v))
           refuse(p, "parameter whose value is not an integer");
