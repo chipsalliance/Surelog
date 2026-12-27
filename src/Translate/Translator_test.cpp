@@ -88,7 +88,13 @@ fs::path scratch() {
 // output, not the exit status.
 void run(const fs::path& cwd, const std::string& args, std::string& log) {
   const fs::path out = cwd / "step.log";
-  const std::string cmd = "cd \"" + cwd.string() + "\" && \"" + SURELOG_BINARY +
+#if defined(_WIN32)
+  // The scratch directory may be on another drive than the build.
+  const std::string cd = "cd /d \"";
+#else
+  const std::string cd = "cd \"";
+#endif
+  const std::string cmd = cd + cwd.string() + "\" && \"" + SURELOG_BINARY +
                           "\" -nocache -nobuiltin " + args + " > \"" +
                           out.string() + "\" 2>&1";
   const int rc = std::system(cmd.c_str());
