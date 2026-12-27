@@ -1849,12 +1849,76 @@ class SvToVhdl::Impl {
         else
           gens += std::string(gens.empty() ? "" : ";\n") + "    " + text;
       }
-    // Ports.
-    std::string ports;
+    // An unpacked array of one dimension of constant bounds: its element
+    // subtype and array type declared in `decls`; returns the type's name
+    // and marks the object an array.
+    auto arrayType = [&](const any* o, const array_typespec* at,
+                         const std::string& raw, Shape& sh, std::string& decls,
+                         bool inPackage = false) {
+      if (at->Ranges() == nullptr || at->Ranges()->size() != 1)
+        refuse(o, "array of more than one dimension");
+      const typespec* et = actualTs(at->Elem_typespec());
+      if (any_cast<const array_typespec*>(et))
+        refuse(o, "array of more than one dimension");
+      const range* rg = at->Ranges()->front();
+      int64_t l = 0, r = 0;
+      if (!constEval(rg->Left_expr(), l) || !constEval(rg->Right_expr(), r))
+        refuse(o, "array of bounds that are not constant");
+      // The package's types are fixed: an entity with generics could be
+      // instantiated with others.
+      auto literal = [](const range* g) {
+        return g->Left_expr() && g->Left_expr()->UhdmType() == uhdmconstant &&
+               g->Right_expr() && g->Right_expr()->UhdmType() == uhdmconstant;
+      };
+      if (inPackage && !gens.empty() && !literal(rg))
+        refuse(o, "array port whose bounds depend on a parameter");
+      if (l < 0 || r < 0) refuse(o, "array with a negative bound");
+      const std::string n = vname(raw);
+      const std::string tn = vname(raw + "_type");
+      const std::string en = vname(raw + "_elem");
+      declare(o, raw + "_type");
+      declare(o, raw + "_elem");
+      std::string et_ = vhdlType(et, o, sh, n);
+      if (sh.k == Shape::Vec) sh.width = std::to_string(widthOf(et));
+      // A package sees no constant or generic of the module: the bounds of
+      // its element are literals.
+      if (inPackage && sh.k == Shape::Vec) {
+        const logic_typespec* lt = any_cast<const logic_typespec*>(et);
+        int64_t el = 0, er = 0;
+        if (lt == nullptr || lt->Ranges() == nullptr ||
+            lt->Ranges()->size() != 1 ||
+            !constEval(lt->Ranges()->front()->Left_expr(), el) ||
+            !constEval(lt->Ranges()->front()->Right_expr(), er))
+          refuse(o,
+                 "array port of an element of bounds that are not "
+                 "constant");
+        if (!gens.empty() && !literal(lt->Ranges()->front()))
+          refuse(o, "array port whose bounds depend on a parameter");
+        et_ = "std_logic_vector(" + std::to_string(el) +
+              (el >= er ? " downto " : " to ") + std::to_string(er) + ")";
+      }
+      decls += "  subtype " + en + " is " + et_ + ";\n";
+      decls += "  type " + tn + " is array (" + std::to_string(l) +
+               (l >= r ? " downto " : " to ") + std::to_string(r) + ") of " +
+               en + ";\n";
+      addObj(o, n, sh, tn, nullptr);
+      for (Obj* ob : {&m_objs[o], &m_objByName[raw]}) {
+        ob->isArray = true;
+        ob->lo = std::min(l, r);
+        ob->hi = std::max(l, r);
+      }
+      return tn;
+    };
+    // Ports.  The types of the array ports are in a package of their own:
+    // an entity cannot use the types its architecture declares.
+    std::string ports, portTypes;
     if (m->Ports())
       for (const port* p : *m->Ports()) {
         const std::string n = vname(p->VpiName());
-        if (arrays.count(std::string(p->VpiName()))) refuse(p, "array port");
+        const array_typespec* pat =
+            any_cast<const array_typespec*>(actualTs(p->Typespec()));
+        if (arrays.count(std::string(p->VpiName())) && pat == nullptr)
+          refuse(p, "array port");
         if (m_elabSigned.count(std::string(p->VpiName())))
           refuse(p, "signed port");
         if (m_elabInits.count(std::string(p->VpiName())) ||
@@ -1874,11 +1938,16 @@ class SvToVhdl::Impl {
         }
         Shape sh;
         const typespec* ts = actualTs(p->Typespec());
-        const std::string t = vhdlType(ts, p, sh, n);
         if (!ports.empty()) ports += ";\n";
         ports.append("    ").append(n).append(" : ").append(mode).append(" ");
-        ports += t;
-        addObj(p, n, sh, t, ts);
+        if (pat) {
+          ports +=
+              arrayType(p, pat, std::string(p->VpiName()), sh, portTypes, true);
+        } else {
+          const std::string t = vhdlType(ts, p, sh, n);
+          ports += t;
+          addObj(p, n, sh, t, ts);
+        }
         if (const ref_obj* lc = any_cast<const ref_obj*>(p->Low_conn()))
           if (lc->Actual_group()) m_objs[lc->Actual_group()] = m_objs[p];
       }
@@ -1905,33 +1974,8 @@ class SvToVhdl::Impl {
       const std::string n = vname(raw);
       if (at) {
         if (init) refuse(o, "array with an initial value");
-        if (at->Ranges() == nullptr || at->Ranges()->size() != 1)
-          refuse(o, "array of more than one dimension");
-        const typespec* et = actualTs(at->Elem_typespec());
-        if (any_cast<const array_typespec*>(et))
-          refuse(o, "array of more than one dimension");
-        const range* rg = at->Ranges()->front();
-        int64_t l = 0, r = 0;
-        if (!constEval(rg->Left_expr(), l) || !constEval(rg->Right_expr(), r))
-          refuse(o, "array of bounds that are not constant");
-        if (l < 0 || r < 0) refuse(o, "array with a negative bound");
-        const std::string tn = vname(raw + "_type");
-        const std::string en = vname(raw + "_elem");
-        declare(o, raw + "_type");
-        declare(o, raw + "_elem");
-        const std::string et_ = vhdlType(et, o, sh, n);
-        if (sh.k == Shape::Vec) sh.width = std::to_string(widthOf(et));
-        sigs += "  subtype " + en + " is " + et_ + ";\n";
-        sigs += "  type " + tn + " is array (" + std::to_string(l) +
-                (l >= r ? " downto " : " to ") + std::to_string(r) + ") of " +
-                en + ";\n";
+        const std::string tn = arrayType(o, at, raw, sh, sigs);
         sigs += "  signal " + n + " : " + tn + ";\n";
-        addObj(o, n, sh, tn, nullptr);
-        for (Obj* ob : {&m_objs[o], &m_objByName[raw]}) {
-          ob->isArray = true;
-          ob->lo = std::min(l, r);
-          ob->hi = std::max(l, r);
-        }
         return;
       }
       const std::string t = vhdlType(ts, o, sh, n);
@@ -2012,6 +2056,14 @@ class SvToVhdl::Impl {
     std::string out =
         "library ieee;\nuse ieee.std_logic_1164.all;\n"
         "use ieee.numeric_std.all;\nuse work.sv2vhd_pkg.all;\n\n";
+    if (!portTypes.empty()) {
+      const std::string pkg =
+          vname(std::string(unitName(m->VpiDefName())) + "_types");
+      out += "package " + pkg + " is\n" + portTypes + "end package " + pkg +
+             ";\n\nlibrary ieee;\nuse ieee.std_logic_1164.all;\n"
+             "use ieee.numeric_std.all;\nuse work.sv2vhd_pkg.all;\nuse work." +
+             pkg + ".all;\n\n";
+    }
     out += "entity " + ent + " is\n";
     if (!gens.empty()) out += "  generic (\n" + gens + ");\n";
     if (!ports.empty()) out += "  port (\n" + ports + ");\n";
