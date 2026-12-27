@@ -104,6 +104,11 @@ class UhdmWriter final {
   void writeVariables(const DesignComponent::VariableMap& orig_vars,
                       UHDM::BaseClass* parent,
                       UHDM::VectorOfvariables* dest_vars, UHDM::Serializer& s);
+  void writeNetDeclAssigns(ModuleDefinition* mod,
+                           const std::vector<Signal*>& orig_nets,
+                           UHDM::module_inst* m, UHDM::Serializer& s,
+                           SignalBaseClassMap& signalBaseMap,
+                           SignalMap& portMap);
   void writeModule(ModuleDefinition* mod, UHDM::module_inst* m,
                    UHDM::Serializer& s, ModuleMap& moduleMap,
                    ModPortMap& modPortMap, ModuleInstance* instance = nullptr);

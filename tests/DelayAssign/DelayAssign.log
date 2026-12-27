@@ -975,8 +975,8 @@ bit_var                                                3
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              71
-cont_assign                                           10
+constant                                              72
+cont_assign                                           14
 design                                                 1
 enum_const                                             5
 enum_typespec                                          1
@@ -992,12 +992,12 @@ logic_net                                             40
 logic_typespec                                        45
 logic_var                                              1
 module_inst                                            2
-operation                                              3
+operation                                              4
 package                                                2
 part_select                                            3
 port                                                  24
 range                                                 23
-ref_obj                                               55
+ref_obj                                               63
 ref_typespec                                          82
 task                                                   8
 === UHDM Object Stats End ===
@@ -1011,8 +1011,8 @@ bit_var                                                3
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              71
-cont_assign                                           17
+constant                                              72
+cont_assign                                           21
 design                                                 1
 enum_const                                            10
 enum_typespec                                          2
@@ -1028,12 +1028,12 @@ logic_net                                             40
 logic_typespec                                        45
 logic_var                                              1
 module_inst                                            2
-operation                                              6
+operation                                              7
 package                                                2
 part_select                                            6
 port                                                  24
 range                                                 23
-ref_obj                                               83
+ref_obj                                               91
 ref_typespec                                          85
 task                                                   8
 === UHDM Object Stats End ===
@@ -2445,6 +2445,101 @@ design: (work@SimDTM)
       |vpiFullName:work@SimDTM.exit
       |vpiActual:
       \_logic_net: (work@SimDTM.exit), line:31:17, endln:31:21
+  |vpiContAssign:
+  \_cont_assign: , line:36:13, endln:36:30
+    |vpiParent:
+    \_module_inst: work@SimDTM (work@SimDTM), file:${SURELOG_DIR}/tests/DelayAssign/dut.sv, line:16:1, endln:79:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_ref_obj: (work@SimDTM.debug_req_ready), line:36:33, endln:36:48
+      |vpiParent:
+      \_cont_assign: , line:36:13, endln:36:30
+      |vpiName:debug_req_ready
+      |vpiFullName:work@SimDTM.debug_req_ready
+      |vpiActual:
+      \_logic_net: (work@SimDTM.debug_req_ready), line:21:17, endln:21:32
+    |vpiLhs:
+    \_ref_obj: (work@SimDTM.__debug_req_ready), line:36:13, endln:36:30
+      |vpiParent:
+      \_cont_assign: , line:36:13, endln:36:30
+      |vpiName:__debug_req_ready
+      |vpiFullName:work@SimDTM.__debug_req_ready
+      |vpiActual:
+      \_logic_net: (work@SimDTM.__debug_req_ready), line:36:13, endln:36:30
+  |vpiContAssign:
+  \_cont_assign: , line:37:13, endln:37:31
+    |vpiParent:
+    \_module_inst: work@SimDTM (work@SimDTM), file:${SURELOG_DIR}/tests/DelayAssign/dut.sv, line:16:1, endln:79:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_ref_obj: (work@SimDTM.debug_resp_valid), line:37:34, endln:37:50
+      |vpiParent:
+      \_cont_assign: , line:37:13, endln:37:31
+      |vpiName:debug_resp_valid
+      |vpiFullName:work@SimDTM.debug_resp_valid
+      |vpiActual:
+      \_logic_net: (work@SimDTM.debug_resp_valid), line:26:17, endln:26:33
+    |vpiLhs:
+    \_ref_obj: (work@SimDTM.__debug_resp_valid), line:37:13, endln:37:31
+      |vpiParent:
+      \_cont_assign: , line:37:13, endln:37:31
+      |vpiName:__debug_resp_valid
+      |vpiFullName:work@SimDTM.__debug_resp_valid
+      |vpiActual:
+      \_logic_net: (work@SimDTM.__debug_resp_valid), line:37:13, endln:37:31
+  |vpiContAssign:
+  \_cont_assign: , line:38:20, endln:38:42
+    |vpiParent:
+    \_module_inst: work@SimDTM (work@SimDTM), file:${SURELOG_DIR}/tests/DelayAssign/dut.sv, line:16:1, endln:79:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_operation: , line:38:45, endln:38:74
+      |vpiParent:
+      \_cont_assign: , line:38:20, endln:38:42
+      |vpiOpType:33
+      |vpiOperand:
+      \_constant: , line:38:46, endln:38:51
+        |vpiDecompile:30'b0
+        |vpiSize:30
+        |BIN:0
+        |vpiConstType:3
+      |vpiOperand:
+      \_ref_obj: (work@SimDTM.debug_resp_bits_resp), line:38:53, endln:38:73
+        |vpiParent:
+        \_operation: , line:38:45, endln:38:74
+        |vpiName:debug_resp_bits_resp
+        |vpiFullName:work@SimDTM.debug_resp_bits_resp
+        |vpiActual:
+        \_logic_net: (work@SimDTM.debug_resp_bits_resp), line:28:17, endln:28:37
+    |vpiLhs:
+    \_ref_obj: (work@SimDTM.__debug_resp_bits_resp), line:38:20, endln:38:42
+      |vpiParent:
+      \_cont_assign: , line:38:20, endln:38:42
+      |vpiName:__debug_resp_bits_resp
+      |vpiFullName:work@SimDTM.__debug_resp_bits_resp
+      |vpiActual:
+      \_logic_net: (work@SimDTM.__debug_resp_bits_resp), line:38:20, endln:38:42
+  |vpiContAssign:
+  \_cont_assign: , line:39:20, endln:39:42
+    |vpiParent:
+    \_module_inst: work@SimDTM (work@SimDTM), file:${SURELOG_DIR}/tests/DelayAssign/dut.sv, line:16:1, endln:79:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_ref_obj: (work@SimDTM.debug_resp_bits_data), line:39:45, endln:39:65
+      |vpiParent:
+      \_cont_assign: , line:39:20, endln:39:42
+      |vpiName:debug_resp_bits_data
+      |vpiFullName:work@SimDTM.debug_resp_bits_data
+      |vpiActual:
+      \_logic_net: (work@SimDTM.debug_resp_bits_data), line:29:17, endln:29:37
+    |vpiLhs:
+    \_ref_obj: (work@SimDTM.__debug_resp_bits_data), line:39:20, endln:39:42
+      |vpiParent:
+      \_cont_assign: , line:39:20, endln:39:42
+      |vpiName:__debug_resp_bits_data
+      |vpiFullName:work@SimDTM.__debug_resp_bits_data
+      |vpiActual:
+      \_logic_net: (work@SimDTM.__debug_resp_bits_data), line:39:20, endln:39:42
 |vpiTaskFunc:
 \_function: (debug_tick), line:2:1, endln:14:3
   |vpiParent:

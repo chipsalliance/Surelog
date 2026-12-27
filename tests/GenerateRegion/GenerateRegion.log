@@ -1109,8 +1109,8 @@ always                                                 7
 assignment                                            10
 begin                                                  6
 bit_select                                            12
-constant                                             102
-cont_assign                                           10
+constant                                             103
+cont_assign                                           11
 design                                                 1
 event_control                                          7
 func_call                                              3
@@ -1133,7 +1133,7 @@ part_select                                            8
 port                                                   9
 range                                                 19
 ref_module                                             2
-ref_obj                                               64
+ref_obj                                               65
 ref_typespec                                          77
 string_typespec                                        4
 sys_func_call                                          1
@@ -1144,8 +1144,8 @@ always                                                12
 assignment                                            16
 begin                                                  6
 bit_select                                            21
-constant                                             102
-cont_assign                                           16
+constant                                             103
+cont_assign                                           17
 design                                                 1
 event_control                                         12
 func_call                                              4
@@ -1168,7 +1168,7 @@ part_select                                           12
 port                                                   9
 range                                                 19
 ref_module                                             2
-ref_obj                                               88
+ref_obj                                               89
 ref_typespec                                          77
 string_typespec                                        4
 sys_func_call                                          1
@@ -1217,6 +1217,27 @@ design: (work@oh_delay)
     |vpiName:w
     |vpiFullName:work@gen_test9.w
     |vpiNetType:1
+  |vpiContAssign:
+  \_cont_assign: , line:47:20, endln:47:21
+    |vpiParent:
+    \_module_inst: work@gen_test9 (work@gen_test9), file:${SURELOG_DIR}/tests/GenerateRegion/dut.sv, line:46:1, endln:64:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_constant: , line:47:24, endln:47:29
+      |vpiParent:
+      \_cont_assign: , line:47:20, endln:47:21
+      |vpiDecompile:2'b11
+      |vpiSize:2
+      |BIN:11
+      |vpiConstType:3
+    |vpiLhs:
+    \_ref_obj: (work@gen_test9.w), line:47:20, endln:47:21
+      |vpiParent:
+      \_cont_assign: , line:47:20, endln:47:21
+      |vpiName:w
+      |vpiFullName:work@gen_test9.w
+      |vpiActual:
+      \_logic_net: (work@gen_test9.w), line:47:20, endln:47:21
   |vpiGenStmt:
   \_gen_region: 
     |vpiParent:
@@ -3435,7 +3456,7 @@ design: (work@oh_delay)
       \_module_inst: work@test (work@dut.t), file:${SURELOG_DIR}/tests/GenerateRegion/dut.sv, line:70:9, endln:73:16
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:77:34, endln:77:36
+      \_constant: , line:71:24, endln:71:26
         |vpiParent:
         \_param_assign: , line:77:16, endln:77:36
         |vpiDecompile:32
@@ -3444,7 +3465,7 @@ design: (work@oh_delay)
         |vpiTypespec:
         \_ref_typespec: (work@dut.t)
           |vpiParent:
-          \_constant: , line:77:34, endln:77:36
+          \_constant: , line:71:24, endln:71:26
           |vpiFullName:work@dut.t
           |vpiActual:
           \_int_typespec: , line:77:12, endln:77:15
@@ -3457,7 +3478,7 @@ design: (work@oh_delay)
       \_module_inst: work@test (work@dut.t), file:${SURELOG_DIR}/tests/GenerateRegion/dut.sv, line:70:9, endln:73:16
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:78:34, endln:78:35
+      \_constant: , line:72:34, endln:72:35
         |vpiParent:
         \_param_assign: , line:78:16, endln:78:35
         |vpiDecompile:8
@@ -3466,7 +3487,7 @@ design: (work@oh_delay)
         |vpiTypespec:
         \_ref_typespec: (work@dut.t)
           |vpiParent:
-          \_constant: , line:78:34, endln:78:35
+          \_constant: , line:72:34, endln:72:35
           |vpiFullName:work@dut.t
           |vpiActual:
           \_int_typespec: , line:78:12, endln:78:15

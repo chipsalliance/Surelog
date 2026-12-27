@@ -1417,6 +1417,86 @@ void UhdmWriter::writeImportedSymbols(DesignComponent* mod, Serializer& s,
   }
 }
 
+// The net declaration assignments of a module definition (`wire t = a;`),
+// as the elaborated instances hold them (NetlistElaboration::elabSignal):
+// otherwise the definition lost them (#4924).  Nets declared with a net type
+// only; a port's default is not one.  The definition's own vector of
+// continuous assignments is not changed: the elaborated instances clone it.
+// The expression of `wire t = <expr>;`, found as
+// ElaborationStep::exprFromAssign_ finds it: after the name, or after its
+// unpacked dimensions.
+static NodeId netDeclAssignExpr(const FileContent* fC, const Signal* sig) {
+  if (const NodeId d = sig->getDefaultValue()) return d;
+  const NodeId id = sig->getNodeId();
+  NodeId e = fC->Sibling(id);
+  if (NodeId u = sig->getUnpackedDimension()) {
+    while (u && (fC->Type(u) == VObjectType::paUnpacked_dimension ||
+                 fC->Type(u) == VObjectType::paVariable_dimension))
+      u = fC->Sibling(u);
+    e = u;
+  }
+  if (e && (fC->Type(e) == VObjectType::paExpression ||
+            fC->Type(e) == VObjectType::paConstant_expression))
+    return e;
+  return InvalidNodeId;
+}
+
+void UhdmWriter::writeNetDeclAssigns(ModuleDefinition* mod,
+                                     const std::vector<Signal*>& orig_nets,
+                                     module_inst* m, Serializer& s,
+                                     SignalBaseClassMap& signalBaseMap,
+                                     SignalMap& portMap) {
+  VectorOfcont_assign* assigns = nullptr;
+  for (Signal* sig : orig_nets) {
+    const FileContent* fC = sig->getFileContent();
+    const NodeId dflt = netDeclAssignExpr(fC, sig);
+    if (!dflt) continue;
+    switch (sig->getType()) {
+      case VObjectType::paNetType_Wire:
+      case VObjectType::paNetType_Wand:
+      case VObjectType::paNetType_Wor:
+      case VObjectType::paNetType_Tri:
+      case VObjectType::paNetType_Tri0:
+      case VObjectType::paNetType_Tri1:
+      case VObjectType::paNetType_TriAnd:
+      case VObjectType::paNetType_TriOr:
+      case VObjectType::paNetType_TriReg:
+      case VObjectType::paNetType_Uwire:
+        break;
+      default:
+        continue;
+    }
+    if (portMap.find(sig->getName()) != portMap.end()) continue;
+    const auto it = signalBaseMap.find(sig);
+    if (it == signalBaseMap.end()) continue;
+    net* dest = any_cast<net*>(it->second);
+    if (dest == nullptr) continue;
+    cont_assign* assign = s.MakeCont_assign();
+    assign->VpiNetDeclAssign(true);
+    fC->populateCoreMembers(sig->getNodeId(), sig->getNodeId(), assign);
+    expr* rhs = (expr*)m_helper.compileExpression(
+        mod, fC, dflt, m_compileDesign, Reduce::No, assign, nullptr);
+    if (rhs == nullptr) continue;
+    rhs->VpiParent(assign);
+    assign->Rhs(rhs);
+    ref_obj* lhs = s.MakeRef_obj();
+    lhs->VpiName(sig->getName());
+    lhs->Actual_group(dest);
+    lhs->VpiParent(assign);
+    fC->populateCoreMembers(sig->getNodeId(), sig->getNodeId(), lhs);
+    assign->Lhs(lhs);
+    assign->VpiParent(m);
+    if (assigns == nullptr) {
+      assigns = s.MakeCont_assignVec();
+      if (m->Cont_assigns())
+        assigns->insert(assigns->end(), m->Cont_assigns()->begin(),
+                        m->Cont_assigns()->end());
+      m->Cont_assigns(assigns);
+    }
+    assigns->push_back(assign);
+  }
+}
+
 void UhdmWriter::writeModule(ModuleDefinition* mod, module_inst* m,
                              Serializer& s, ModuleMap& moduleMap,
                              ModPortMap& modPortMap, ModuleInstance* instance) {
@@ -1495,6 +1575,7 @@ void UhdmWriter::writeModule(ModuleDefinition* mod, module_inst* m,
       ps->VpiParent(m);
     }
   }
+  writeNetDeclAssigns(mod, orig_nets, m, s, signalBaseMap, portMap);
 
   // Processes
   m->Process(mod->getProcesses());

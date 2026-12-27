@@ -1324,14 +1324,14 @@ AST_DEBUG_END
 always                                                 3
 assignment                                             9
 begin                                                  9
-bit_select                                             2
+bit_select                                             3
 case_item                                              3
 case_stmt                                              1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              93
-cont_assign                                            6
+constant                                              96
+cont_assign                                            7
 design                                                 1
 enum_const                                            19
 enum_typespec                                          8
@@ -1348,18 +1348,18 @@ int_var                                                5
 integer_typespec                                       1
 io_decl                                               11
 logic_net                                             21
-logic_typespec                                        21
+logic_typespec                                        22
 logic_var                                              2
 module_inst                                           11
-operation                                             44
+operation                                             49
 package                                                4
 param_assign                                          31
 parameter                                             31
 port                                                   4
-range                                                 21
+range                                                 22
 ref_module                                             2
-ref_obj                                               55
-ref_typespec                                          91
+ref_obj                                               60
+ref_typespec                                          92
 string_typespec                                        2
 sys_func_call                                          3
 task                                                   8
@@ -1370,14 +1370,14 @@ unsupported_typespec                                   4
 always                                                 6
 assignment                                            14
 begin                                                 12
-bit_select                                             4
+bit_select                                             5
 case_item                                              3
 case_stmt                                              1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              93
-cont_assign                                           10
+constant                                              96
+cont_assign                                           11
 design                                                 1
 enum_const                                            24
 enum_typespec                                          9
@@ -1394,18 +1394,18 @@ int_var                                                5
 integer_typespec                                       1
 io_decl                                               17
 logic_net                                             21
-logic_typespec                                        21
+logic_typespec                                        22
 logic_var                                              2
 module_inst                                           11
-operation                                             64
+operation                                             69
 package                                                4
 param_assign                                          31
 parameter                                             31
 port                                                   4
-range                                                 21
+range                                                 22
 ref_module                                             2
-ref_obj                                               81
-ref_typespec                                         100
+ref_obj                                               86
+ref_typespec                                         101
 string_typespec                                        2
 sys_func_call                                          3
 task                                                   8
@@ -1421,9 +1421,9 @@ unsupported_typespec                                   4
 [ERR:UH0737] ${SURELOG_DIR}/tests/Bindings/dut.sv:60:36: Use of undeclared identifier "entropy_i".
 [ERR:UH0737] ${SURELOG_DIR}/tests/Bindings/dut.sv:60:72: Use of undeclared identifier "coeffs".
 [ERR:UH0737] ${SURELOG_DIR}/tests/Bindings/dut.sv:60:83: Use of undeclared identifier "lfsr_q".
-[ERR:UH0737] ${SURELOG_DIR}/tests/Bindings/dut.sv:97:8: Use of undeclared identifier "GEN".
 [ERR:UH0737] ${SURELOG_DIR}/tests/Bindings/dut.sv:96:45: Use of undeclared identifier "fill".
 [ERR:UH0737] ${SURELOG_DIR}/tests/Bindings/dut.sv:96:53: Use of undeclared identifier "j".
+[ERR:UH0737] ${SURELOG_DIR}/tests/Bindings/dut.sv:97:8: Use of undeclared identifier "GEN".
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/Bindings/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/Bindings/slpp_all/checker/surelog.chk.html ...
 [INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/Bindings/slpp_all/surelog.uhdm ...
@@ -3218,6 +3218,84 @@ design: (work@dut1)
     |vpiName:j
     |vpiFullName:work@dut5.j
     |vpiNetType:1
+  |vpiContAssign:
+  \_cont_assign: , line:96:23, endln:96:30
+    |vpiParent:
+    \_module_inst: work@dut5 (work@dut5), file:${SURELOG_DIR}/tests/Bindings/dut.sv, line:82:1, endln:108:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_operation: , line:96:33, endln:96:69
+      |vpiParent:
+      \_cont_assign: , line:96:23, endln:96:30
+      |vpiTypespec:
+      \_ref_typespec: (work@dut5)
+        |vpiParent:
+        \_operation: , line:96:33, endln:96:69
+        |vpiFullName:work@dut5
+        |vpiActual:
+        \_logic_typespec: , line:96:33, endln:96:40
+      |vpiOpType:67
+      |vpiOperand:
+      \_operation: , line:96:44, endln:96:68
+        |vpiParent:
+        \_operation: , line:96:33, endln:96:69
+        |vpiOpType:23
+        |vpiOperand:
+        \_operation: , line:96:44, endln:96:56
+          |vpiParent:
+          \_operation: , line:96:44, endln:96:68
+          |vpiOpType:33
+          |vpiOperand:
+          \_ref_obj: (work@dut5.fill), line:96:45, endln:96:49
+            |vpiParent:
+            \_operation: , line:96:44, endln:96:56
+            |vpiName:fill
+            |vpiFullName:work@dut5.fill
+            |vpiActual:
+            \_logic_net: (work@dut5.fill), line:96:45, endln:96:49
+          |vpiOperand:
+          \_bit_select: (work@dut5.t), line:96:53, endln:96:54
+            |vpiParent:
+            \_operation: , line:96:44, endln:96:56
+            |vpiName:t
+            |vpiFullName:work@dut5.t
+            |vpiIndex:
+            \_ref_obj: (work@dut5.j), line:96:53, endln:96:54
+              |vpiParent:
+              \_bit_select: (work@dut5.t), line:96:53, endln:96:54
+              |vpiName:j
+              |vpiFullName:work@dut5.j
+              |vpiActual:
+              \_logic_net: (work@dut5.j), line:96:53, endln:96:54
+        |vpiOperand:
+        \_operation: , line:96:61, endln:96:67
+          |vpiParent:
+          \_operation: , line:96:44, endln:96:68
+          |vpiOpType:22
+          |vpiOperand:
+          \_constant: , line:96:61, endln:96:62
+            |vpiParent:
+            \_operation: , line:96:61, endln:96:67
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+          |vpiOperand:
+          \_ref_obj: (work@dut5.j), line:96:66, endln:96:67
+            |vpiParent:
+            \_operation: , line:96:61, endln:96:67
+            |vpiName:j
+            |vpiFullName:work@dut5.j
+            |vpiActual:
+            \_logic_net: (work@dut5.j), line:96:53, endln:96:54
+    |vpiLhs:
+    \_ref_obj: (work@dut5.shifted), line:96:23, endln:96:30
+      |vpiParent:
+      \_cont_assign: , line:96:23, endln:96:30
+      |vpiName:shifted
+      |vpiFullName:work@dut5.shifted
+      |vpiActual:
+      \_logic_net: (work@dut5.shifted), line:96:23, endln:96:30
   |vpiGenStmt:
   \_gen_if: , line:97:4, endln:97:6
     |vpiParent:
@@ -3905,7 +3983,7 @@ design: (work@dut1)
       \_module_inst: work@bsg_dff_reset (work@dut3.a1), file:${SURELOG_DIR}/tests/Bindings/dut.sv, line:56:3, endln:56:37
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:67:33, endln:67:35
+      \_constant: , line:56:28, endln:56:29
         |vpiParent:
         \_param_assign: , line:67:25, endln:67:35
         |vpiDecompile:2
@@ -3914,7 +3992,7 @@ design: (work@dut1)
         |vpiTypespec:
         \_ref_typespec: (work@dut3.a1)
           |vpiParent:
-          \_constant: , line:67:33, endln:67:35
+          \_constant: , line:56:28, endln:56:29
           |vpiFullName:work@dut3.a1
           |vpiActual:
           \_int_typespec: (width_p), line:75:22, endln:75:29
@@ -4526,7 +4604,7 @@ design: (work@dut1)
         \_constant: , line:94:38, endln:94:41
         |vpiFullName:work@dut5
         |vpiActual:
-        \_enum_typespec: (lc_tx_t), line:87:5, endln:90:15
+        \_enum_typespec: (lc_tx_e), line:87:5, endln:90:15
       |vpiConstType:3
     |vpiLhs:
     \_parameter: (work@dut5.LC_TX_DEFAULT), line:94:22, endln:94:35
@@ -5412,6 +5490,35 @@ design: (work@dut1)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_logic_typespec: , line:96:33, endln:96:40
+  |vpiRange:
+  \_range: 
+    |vpiParent:
+    \_logic_typespec: , line:96:33, endln:96:40
+    |vpiLeftRange:
+    \_operation: 
+      |vpiParent:
+      \_range: 
+      |vpiOpType:11
+      |vpiOperand:
+      \_ref_obj: (width_p), line:96:33, endln:96:40
+        |vpiParent:
+        \_operation: 
+        |vpiName:width_p
+      |vpiOperand:
+      \_constant: 
+        |vpiParent:
+        \_operation: 
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+    |vpiRightRange:
+    \_constant: 
+      |vpiParent:
+      \_range: 
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
 \_int_typespec: , line:21:13, endln:21:16
   |vpiParent:
   \_ref_typespec: (work@dut1.NrDevices)
@@ -5753,7 +5860,7 @@ design: (work@dut1)
 [LINT]: ${SURELOG_DIR}/tests/Bindings/dut.sv:60:36: Use of undeclared identifier, entropy_i
 [LINT]: ${SURELOG_DIR}/tests/Bindings/dut.sv:60:72: Use of undeclared identifier, coeffs
 [LINT]: ${SURELOG_DIR}/tests/Bindings/dut.sv:60:83: Use of undeclared identifier, lfsr_q
-[LINT]: ${SURELOG_DIR}/tests/Bindings/dut.sv:97:8: Use of undeclared identifier, GEN
 [LINT]: ${SURELOG_DIR}/tests/Bindings/dut.sv:96:45: Use of undeclared identifier, fill
 [LINT]: ${SURELOG_DIR}/tests/Bindings/dut.sv:96:53: Use of undeclared identifier, j
+[LINT]: ${SURELOG_DIR}/tests/Bindings/dut.sv:97:8: Use of undeclared identifier, GEN
 ============================== End Linting Results ==============================

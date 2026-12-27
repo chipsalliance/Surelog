@@ -373,7 +373,7 @@ class_defn                                             8
 class_typespec                                         3
 class_var                                              3
 constant                                               9
-cont_assign                                            3
+cont_assign                                            5
 design                                                 1
 enum_const                                             5
 enum_typespec                                          1
@@ -386,10 +386,10 @@ logic_net                                             13
 logic_typespec                                         7
 logic_var                                              1
 module_inst                                            2
-operation                                              2
+operation                                              3
 package                                                2
 range                                                  1
-ref_obj                                                4
+ref_obj                                                8
 ref_typespec                                          22
 task                                                   8
 unsupported_typespec                                   2
@@ -401,7 +401,7 @@ class_defn                                             8
 class_typespec                                         3
 class_var                                              3
 constant                                               9
-cont_assign                                            4
+cont_assign                                            6
 design                                                 1
 enum_const                                            10
 enum_typespec                                          2
@@ -414,10 +414,10 @@ logic_net                                             12
 logic_typespec                                         6
 logic_var                                              1
 module_inst                                            2
-operation                                              2
+operation                                              3
 package                                                2
 range                                                  1
-ref_obj                                                6
+ref_obj                                               10
 ref_typespec                                          24
 task                                                   8
 unsupported_typespec                                   2
@@ -1026,6 +1026,53 @@ design: (work@top)
       |vpiFullName:work@top.a
       |vpiActual:
       \_logic_net: (work@top.a), line:11:10, endln:11:11
+  |vpiContAssign:
+  \_cont_assign: , line:5:8, endln:5:11
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ContAssign/dut.sv, line:1:1, endln:14:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_operation: , line:5:14, endln:5:22
+      |vpiParent:
+      \_cont_assign: , line:5:8, endln:5:11
+      |vpiOpType:8
+      |vpiOperand:
+      \_ref_obj: (work@top.clkcnt), line:5:16, endln:5:22
+        |vpiParent:
+        \_operation: , line:5:14, endln:5:22
+        |vpiName:clkcnt
+        |vpiFullName:work@top.clkcnt
+        |vpiActual:
+        \_logic_net: (work@top.clkcnt), line:5:16, endln:5:22
+    |vpiLhs:
+    \_ref_obj: (work@top.ena), line:5:8, endln:5:11
+      |vpiParent:
+      \_cont_assign: , line:5:8, endln:5:11
+      |vpiName:ena
+      |vpiFullName:work@top.ena
+      |vpiActual:
+      \_logic_net: (work@top.ena), line:5:8, endln:5:11
+  |vpiContAssign:
+  \_cont_assign: , line:7:13, endln:7:30
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ContAssign/dut.sv, line:1:1, endln:14:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_ref_obj: (work@top.debug_req_ready), line:7:33, endln:7:48
+      |vpiParent:
+      \_cont_assign: , line:7:13, endln:7:30
+      |vpiName:debug_req_ready
+      |vpiFullName:work@top.debug_req_ready
+      |vpiActual:
+      \_logic_net: (work@top.debug_req_ready), line:7:33, endln:7:48
+    |vpiLhs:
+    \_ref_obj: (work@top.__debug_req_ready), line:7:13, endln:7:30
+      |vpiParent:
+      \_cont_assign: , line:7:13, endln:7:30
+      |vpiName:__debug_req_ready
+      |vpiFullName:work@top.__debug_req_ready
+      |vpiActual:
+      \_logic_net: (work@top.__debug_req_ready), line:7:13, endln:7:30
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ContAssign/dut.sv, line:1:1, endln:14:10
   |vpiParent:
