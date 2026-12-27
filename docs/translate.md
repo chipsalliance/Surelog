@@ -131,6 +131,18 @@ translated approximately.
    Verilator the translation, cycle by cycle. The outputs are compared, and
    the toggle coverage of the inputs is recorded.
 
+The script finds yosys, the uhdm2rtlil plugin, Verilator and nvc with
+`--yosys`, `--plugin`, `--verilator` and `--nvc`, else with the
+environment variables `UHDM2RTLIL_YOSYS`, `UHDM2RTLIL_PLUGIN`, `VERILATOR`
+and `NVC`, else on the PATH (`yosys -m uhdm2rtlil` finds an installed
+plugin). For a uhdm2rtlil build tree:
+
+```
+UHDM2RTLIL_YOSYS=<uhdm2rtlil>/out/current/bin/yosys \
+UHDM2RTLIL_PLUGIN=<uhdm2rtlil>/build/uhdm2rtlil.so \
+  scripts/translate_check.py --surelog build/bin/surelog --work <dir> vhdl <top> <files>
+```
+
 The modes are `vhdl <top> <files>`, `mixed <MixedLangCob case>` and
 `suite <list>`. tests/TranslateVhd2Sv is a project checked this way. Its
 expected outputs are compared by `src/Translate/Translator_test.cpp`.

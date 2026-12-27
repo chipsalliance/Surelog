@@ -23,6 +23,10 @@ Usage:
   translate_check.py --surelog <bin> --work <dir> suite <cases.txt>
       (one case per line: "vhdl <top> <files...>" or "mixed <dir>",
       relative to the file's directory)
+
+Tools: --yosys (env UHDM2RTLIL_YOSYS, default `yosys` on the PATH),
+--plugin (env UHDM2RTLIL_PLUGIN, default `uhdm2rtlil`, which yosys looks up
+in its plugin directory), --verilator (env VERILATOR) and --nvc (env NVC).
 Prints one line per case and a summary table.
 """
 
@@ -36,10 +40,11 @@ import shutil
 import subprocess
 import sys
 
-YOSYS = os.path.expanduser("~/claude-tmp/g-rec8/out/current/bin/yosys")
-PLUGIN = os.path.expanduser("~/claude-tmp/g-rec8/build/uhdm2rtlil.so")
-VERILATOR = os.path.expanduser("~/tools/verilator-5.054/bin/verilator")
-NVC = "nvc"
+# The tools: an option, else an environment variable, else the PATH.
+YOSYS = os.environ.get("UHDM2RTLIL_YOSYS", "yosys")
+PLUGIN = os.environ.get("UHDM2RTLIL_PLUGIN", "uhdm2rtlil")
+VERILATOR = os.environ.get("VERILATOR", "verilator")
+NVC = os.environ.get("NVC", "nvc")
 CYCLES = 96
 SEQ = 12
 
@@ -1016,13 +1021,24 @@ def check_sv(case, surelog, work):
 
 
 def main():
+    global YOSYS, PLUGIN, VERILATOR, NVC
     ap = argparse.ArgumentParser()
     ap.add_argument("--surelog", required=True)
     ap.add_argument("--work", required=True)
     ap.add_argument("--json")
     ap.add_argument("mode", choices=["vhdl", "sv", "mixed", "suite"])
     ap.add_argument("args", nargs="+")
+    ap.add_argument("--yosys", default=YOSYS)
+    ap.add_argument("--plugin", default=PLUGIN)
+    ap.add_argument("--verilator", default=VERILATOR)
+    ap.add_argument("--nvc", default=NVC)
     a = ap.parse_args()
+    YOSYS, PLUGIN, VERILATOR, NVC = a.yosys, a.plugin, a.verilator, a.nvc
+    for opt, tool in (("--yosys", YOSYS), ("--verilator", VERILATOR),
+                      ("--nvc", NVC)):
+        if shutil.which(tool) is None:
+            sys.exit(f"translate_check.py: {tool} not found; give {opt} "
+                     "or set its environment variable")
     surelog = os.path.abspath(a.surelog)
     work = os.path.abspath(a.work)
     os.makedirs(work, exist_ok=True)
