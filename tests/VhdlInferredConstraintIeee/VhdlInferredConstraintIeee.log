@@ -27,7 +27,7 @@ byte_typespec                                          2
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                             957
+constant                                             974
 cont_assign                                           14
 design                                                 1
 enum_const                                            11
@@ -49,7 +49,7 @@ logic_net                                             22
 logic_typespec                                         8
 logic_var                                              5
 module_inst                                            2
-operation                                           1090
+operation                                           1124
 package                                                3
 param_assign                                          84
 parameter                                             84
@@ -58,7 +58,7 @@ port                                                  14
 range                                                142
 real_typespec                                          1
 ref_obj                                             1878
-ref_typespec                                        1382
+ref_typespec                                        1399
 return_stmt                                          401
 string_typespec                                       28
 sys_func_call                                         56
@@ -86,7 +86,7 @@ byte_typespec                                          2
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                             957
+constant                                             974
 cont_assign                                           14
 design                                                 1
 enum_const                                            16
@@ -108,7 +108,7 @@ logic_net                                             22
 logic_typespec                                         8
 logic_var                                              5
 module_inst                                            2
-operation                                           2073
+operation                                           2141
 package                                                3
 param_assign                                         164
 parameter                                            244
@@ -117,7 +117,7 @@ port                                                  14
 range                                                236
 real_typespec                                          1
 ref_obj                                             3646
-ref_typespec                                        2374
+ref_typespec                                        2408
 return_stmt                                          802
 string_typespec                                       28
 sys_func_call                                        112
@@ -19750,47 +19750,73 @@ design: (top)
             \_operation: , line:630:8, endln:632:45
             |vpiOpType:15
             |vpiOperand:
-            \_part_select: (ieee@numeric_bit./.quot), line:631:11, endln:631:43
+            \_operation: , line:631:11, endln:632:45
               |vpiParent:
               \_operation: , line:631:11, endln:632:45
-              |vpiName:quot
-              |vpiFullName:ieee@numeric_bit./.quot
-              |vpiActual:
-              \_array_var: (ieee@numeric_bit./.quot), line:624:18, endln:624:22
-              |vpiLeftRange:
-              \_operation: , line:631:16, endln:631:26
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::/::signed)
                 |vpiParent:
-                \_part_select: (ieee@numeric_bit./.quot), line:631:11, endln:631:43
-                |vpiOpType:11
+                \_operation: , line:631:11, endln:632:45
+                |vpiName:signed
+                |vpiFullName:numeric_bit::/::signed
+                |vpiActual:
+                \_logic_typespec: (signed)
+              |vpiOpType:67
+              |vpiOperand:
+              \_operation: , line:631:11, endln:632:45
+                |vpiParent:
+                \_operation: , line:631:11, endln:632:45
+                |vpiOpType:33
                 |vpiOperand:
-                \_ref_obj: (ieee@numeric_bit./.l_length), line:631:16, endln:631:24
+                \_constant: , line:631:11, endln:632:45
                   |vpiParent:
-                  \_operation: , line:631:16, endln:631:26
-                  |vpiName:l_length
-                  |vpiFullName:ieee@numeric_bit./.l_length
+                  \_operation: , line:631:11, endln:632:45
+                  |vpiDecompile:'0'
+                  |vpiSize:1
+                  |BIN:0
+                  |vpiConstType:3
+                |vpiOperand:
+                \_part_select: (ieee@numeric_bit./.quot), line:631:11, endln:631:43
+                  |vpiParent:
+                  \_operation: , line:631:11, endln:632:45
+                  |vpiName:quot
+                  |vpiFullName:ieee@numeric_bit./.quot
                   |vpiActual:
-                  \_parameter: (ieee@numeric_bit./.l_length), line:623:14, endln:623:22
-                |vpiOperand:
-                \_constant: , line:631:25, endln:631:26
-                  |vpiParent:
+                  \_array_var: (ieee@numeric_bit./.quot), line:624:18, endln:624:22
+                  |vpiLeftRange:
                   \_operation: , line:631:16, endln:631:26
-                  |vpiDecompile:1
-                  |vpiSize:64
-                  |UINT:1
-                  |vpiConstType:9
-              |vpiRightRange:
-              \_attribute_name: (length), line:631:34, endln:631:42
-                |vpiParent:
-                \_part_select: (ieee@numeric_bit./.quot), line:631:11, endln:631:43
-                |vpiName:length
-                |vpiPrefix:
-                \_ref_obj: (ieee@numeric_bit./.r), line:631:34, endln:631:35
-                  |vpiParent:
+                    |vpiParent:
+                    \_part_select: (ieee@numeric_bit./.quot), line:631:11, endln:631:43
+                    |vpiOpType:11
+                    |vpiOperand:
+                    \_ref_obj: (ieee@numeric_bit./.l_length), line:631:16, endln:631:24
+                      |vpiParent:
+                      \_operation: , line:631:16, endln:631:26
+                      |vpiName:l_length
+                      |vpiFullName:ieee@numeric_bit./.l_length
+                      |vpiActual:
+                      \_parameter: (ieee@numeric_bit./.l_length), line:623:14, endln:623:22
+                    |vpiOperand:
+                    \_constant: , line:631:25, endln:631:26
+                      |vpiParent:
+                      \_operation: , line:631:16, endln:631:26
+                      |vpiDecompile:1
+                      |vpiSize:64
+                      |UINT:1
+                      |vpiConstType:9
+                  |vpiRightRange:
                   \_attribute_name: (length), line:631:34, endln:631:42
-                  |vpiName:r
-                  |vpiFullName:ieee@numeric_bit./.r
-                  |vpiActual:
-                  \_io_decl: (r), line:622:30, endln:622:31
+                    |vpiParent:
+                    \_part_select: (ieee@numeric_bit./.quot), line:631:11, endln:631:43
+                    |vpiName:length
+                    |vpiPrefix:
+                    \_ref_obj: (ieee@numeric_bit./.r), line:631:34, endln:631:35
+                      |vpiParent:
+                      \_attribute_name: (length), line:631:34, endln:631:42
+                      |vpiName:r
+                      |vpiFullName:ieee@numeric_bit./.r
+                      |vpiActual:
+                      \_io_decl: (r), line:622:30, endln:622:31
             |vpiOperand:
             \_operation: , line:632:11, endln:632:37
               |vpiParent:
@@ -22319,47 +22345,73 @@ design: (top)
             \_operation: , line:724:8, endln:725:45
             |vpiOpType:15
             |vpiOperand:
-            \_part_select: (ieee@numeric_bit.rem.xrem), line:724:32, endln:724:64
+            \_operation: , line:724:32, endln:725:45
               |vpiParent:
               \_operation: , line:724:32, endln:725:45
-              |vpiName:xrem
-              |vpiFullName:ieee@numeric_bit.rem.xrem
-              |vpiActual:
-              \_array_var: (ieee@numeric_bit.rem.xrem), line:718:18, endln:718:22
-              |vpiLeftRange:
-              \_operation: , line:724:37, endln:724:47
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::rem::signed)
                 |vpiParent:
-                \_part_select: (ieee@numeric_bit.rem.xrem), line:724:32, endln:724:64
-                |vpiOpType:11
+                \_operation: , line:724:32, endln:725:45
+                |vpiName:signed
+                |vpiFullName:numeric_bit::rem::signed
+                |vpiActual:
+                \_logic_typespec: (signed)
+              |vpiOpType:67
+              |vpiOperand:
+              \_operation: , line:724:32, endln:725:45
+                |vpiParent:
+                \_operation: , line:724:32, endln:725:45
+                |vpiOpType:33
                 |vpiOperand:
-                \_ref_obj: (ieee@numeric_bit.rem.r_length), line:724:37, endln:724:45
+                \_constant: , line:724:32, endln:725:45
                   |vpiParent:
-                  \_operation: , line:724:37, endln:724:47
-                  |vpiName:r_length
-                  |vpiFullName:ieee@numeric_bit.rem.r_length
+                  \_operation: , line:724:32, endln:725:45
+                  |vpiDecompile:'0'
+                  |vpiSize:1
+                  |BIN:0
+                  |vpiConstType:3
+                |vpiOperand:
+                \_part_select: (ieee@numeric_bit.rem.xrem), line:724:32, endln:724:64
+                  |vpiParent:
+                  \_operation: , line:724:32, endln:725:45
+                  |vpiName:xrem
+                  |vpiFullName:ieee@numeric_bit.rem.xrem
                   |vpiActual:
-                  \_parameter: (ieee@numeric_bit.rem.r_length), line:717:14, endln:717:22
-                |vpiOperand:
-                \_constant: , line:724:46, endln:724:47
-                  |vpiParent:
+                  \_array_var: (ieee@numeric_bit.rem.xrem), line:718:18, endln:718:22
+                  |vpiLeftRange:
                   \_operation: , line:724:37, endln:724:47
-                  |vpiDecompile:1
-                  |vpiSize:64
-                  |UINT:1
-                  |vpiConstType:9
-              |vpiRightRange:
-              \_attribute_name: (length), line:724:55, endln:724:63
-                |vpiParent:
-                \_part_select: (ieee@numeric_bit.rem.xrem), line:724:32, endln:724:64
-                |vpiName:length
-                |vpiPrefix:
-                \_ref_obj: (ieee@numeric_bit.rem.l), line:724:55, endln:724:56
-                  |vpiParent:
+                    |vpiParent:
+                    \_part_select: (ieee@numeric_bit.rem.xrem), line:724:32, endln:724:64
+                    |vpiOpType:11
+                    |vpiOperand:
+                    \_ref_obj: (ieee@numeric_bit.rem.r_length), line:724:37, endln:724:45
+                      |vpiParent:
+                      \_operation: , line:724:37, endln:724:47
+                      |vpiName:r_length
+                      |vpiFullName:ieee@numeric_bit.rem.r_length
+                      |vpiActual:
+                      \_parameter: (ieee@numeric_bit.rem.r_length), line:717:14, endln:717:22
+                    |vpiOperand:
+                    \_constant: , line:724:46, endln:724:47
+                      |vpiParent:
+                      \_operation: , line:724:37, endln:724:47
+                      |vpiDecompile:1
+                      |vpiSize:64
+                      |UINT:1
+                      |vpiConstType:9
+                  |vpiRightRange:
                   \_attribute_name: (length), line:724:55, endln:724:63
-                  |vpiName:l
-                  |vpiFullName:ieee@numeric_bit.rem.l
-                  |vpiActual:
-                  \_io_decl: (l), line:716:19, endln:716:20
+                    |vpiParent:
+                    \_part_select: (ieee@numeric_bit.rem.xrem), line:724:32, endln:724:64
+                    |vpiName:length
+                    |vpiPrefix:
+                    \_ref_obj: (ieee@numeric_bit.rem.l), line:724:55, endln:724:56
+                      |vpiParent:
+                      \_attribute_name: (length), line:724:55, endln:724:63
+                      |vpiName:l
+                      |vpiFullName:ieee@numeric_bit.rem.l
+                      |vpiActual:
+                      \_io_decl: (l), line:716:19, endln:716:20
             |vpiOperand:
             \_operation: , line:725:11, endln:725:37
               |vpiParent:
@@ -22869,47 +22921,73 @@ design: (top)
             \_operation: , line:742:8, endln:743:45
             |vpiOpType:15
             |vpiOperand:
-            \_part_select: (ieee@numeric_bit.rem.xrem), line:742:32, endln:742:64
+            \_operation: , line:742:32, endln:743:45
               |vpiParent:
               \_operation: , line:742:32, endln:743:45
-              |vpiName:xrem
-              |vpiFullName:ieee@numeric_bit.rem.xrem
-              |vpiActual:
-              \_array_var: (ieee@numeric_bit.rem.xrem), line:736:18, endln:736:22
-              |vpiLeftRange:
-              \_operation: , line:742:37, endln:742:47
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::rem::signed)
                 |vpiParent:
-                \_part_select: (ieee@numeric_bit.rem.xrem), line:742:32, endln:742:64
-                |vpiOpType:11
+                \_operation: , line:742:32, endln:743:45
+                |vpiName:signed
+                |vpiFullName:numeric_bit::rem::signed
+                |vpiActual:
+                \_logic_typespec: (signed)
+              |vpiOpType:67
+              |vpiOperand:
+              \_operation: , line:742:32, endln:743:45
+                |vpiParent:
+                \_operation: , line:742:32, endln:743:45
+                |vpiOpType:33
                 |vpiOperand:
-                \_ref_obj: (ieee@numeric_bit.rem.l_length), line:742:37, endln:742:45
+                \_constant: , line:742:32, endln:743:45
                   |vpiParent:
-                  \_operation: , line:742:37, endln:742:47
-                  |vpiName:l_length
-                  |vpiFullName:ieee@numeric_bit.rem.l_length
+                  \_operation: , line:742:32, endln:743:45
+                  |vpiDecompile:'0'
+                  |vpiSize:1
+                  |BIN:0
+                  |vpiConstType:3
+                |vpiOperand:
+                \_part_select: (ieee@numeric_bit.rem.xrem), line:742:32, endln:742:64
+                  |vpiParent:
+                  \_operation: , line:742:32, endln:743:45
+                  |vpiName:xrem
+                  |vpiFullName:ieee@numeric_bit.rem.xrem
                   |vpiActual:
-                  \_parameter: (ieee@numeric_bit.rem.l_length), line:735:14, endln:735:22
-                |vpiOperand:
-                \_constant: , line:742:46, endln:742:47
-                  |vpiParent:
+                  \_array_var: (ieee@numeric_bit.rem.xrem), line:736:18, endln:736:22
+                  |vpiLeftRange:
                   \_operation: , line:742:37, endln:742:47
-                  |vpiDecompile:1
-                  |vpiSize:64
-                  |UINT:1
-                  |vpiConstType:9
-              |vpiRightRange:
-              \_attribute_name: (length), line:742:55, endln:742:63
-                |vpiParent:
-                \_part_select: (ieee@numeric_bit.rem.xrem), line:742:32, endln:742:64
-                |vpiName:length
-                |vpiPrefix:
-                \_ref_obj: (ieee@numeric_bit.rem.r), line:742:55, endln:742:56
-                  |vpiParent:
+                    |vpiParent:
+                    \_part_select: (ieee@numeric_bit.rem.xrem), line:742:32, endln:742:64
+                    |vpiOpType:11
+                    |vpiOperand:
+                    \_ref_obj: (ieee@numeric_bit.rem.l_length), line:742:37, endln:742:45
+                      |vpiParent:
+                      \_operation: , line:742:37, endln:742:47
+                      |vpiName:l_length
+                      |vpiFullName:ieee@numeric_bit.rem.l_length
+                      |vpiActual:
+                      \_parameter: (ieee@numeric_bit.rem.l_length), line:735:14, endln:735:22
+                    |vpiOperand:
+                    \_constant: , line:742:46, endln:742:47
+                      |vpiParent:
+                      \_operation: , line:742:37, endln:742:47
+                      |vpiDecompile:1
+                      |vpiSize:64
+                      |UINT:1
+                      |vpiConstType:9
+                  |vpiRightRange:
                   \_attribute_name: (length), line:742:55, endln:742:63
-                  |vpiName:r
-                  |vpiFullName:ieee@numeric_bit.rem.r
-                  |vpiActual:
-                  \_io_decl: (r), line:734:32, endln:734:33
+                    |vpiParent:
+                    \_part_select: (ieee@numeric_bit.rem.xrem), line:742:32, endln:742:64
+                    |vpiName:length
+                    |vpiPrefix:
+                    \_ref_obj: (ieee@numeric_bit.rem.r), line:742:55, endln:742:56
+                      |vpiParent:
+                      \_attribute_name: (length), line:742:55, endln:742:63
+                      |vpiName:r
+                      |vpiFullName:ieee@numeric_bit.rem.r
+                      |vpiActual:
+                      \_io_decl: (r), line:734:32, endln:734:33
             |vpiOperand:
             \_operation: , line:743:11, endln:743:37
               |vpiParent:
@@ -25761,47 +25839,73 @@ design: (top)
             \_operation: , line:841:8, endln:842:45
             |vpiOpType:15
             |vpiOperand:
-            \_part_select: (ieee@numeric_bit.mod.xrem), line:841:32, endln:841:64
+            \_operation: , line:841:32, endln:842:45
               |vpiParent:
               \_operation: , line:841:32, endln:842:45
-              |vpiName:xrem
-              |vpiFullName:ieee@numeric_bit.mod.xrem
-              |vpiActual:
-              \_array_var: (ieee@numeric_bit.mod.xrem), line:835:18, endln:835:22
-              |vpiLeftRange:
-              \_operation: , line:841:37, endln:841:47
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::mod::signed)
                 |vpiParent:
-                \_part_select: (ieee@numeric_bit.mod.xrem), line:841:32, endln:841:64
-                |vpiOpType:11
+                \_operation: , line:841:32, endln:842:45
+                |vpiName:signed
+                |vpiFullName:numeric_bit::mod::signed
+                |vpiActual:
+                \_logic_typespec: (signed)
+              |vpiOpType:67
+              |vpiOperand:
+              \_operation: , line:841:32, endln:842:45
+                |vpiParent:
+                \_operation: , line:841:32, endln:842:45
+                |vpiOpType:33
                 |vpiOperand:
-                \_ref_obj: (ieee@numeric_bit.mod.r_length), line:841:37, endln:841:45
+                \_constant: , line:841:32, endln:842:45
                   |vpiParent:
-                  \_operation: , line:841:37, endln:841:47
-                  |vpiName:r_length
-                  |vpiFullName:ieee@numeric_bit.mod.r_length
+                  \_operation: , line:841:32, endln:842:45
+                  |vpiDecompile:'0'
+                  |vpiSize:1
+                  |BIN:0
+                  |vpiConstType:3
+                |vpiOperand:
+                \_part_select: (ieee@numeric_bit.mod.xrem), line:841:32, endln:841:64
+                  |vpiParent:
+                  \_operation: , line:841:32, endln:842:45
+                  |vpiName:xrem
+                  |vpiFullName:ieee@numeric_bit.mod.xrem
                   |vpiActual:
-                  \_parameter: (ieee@numeric_bit.mod.r_length), line:834:14, endln:834:22
-                |vpiOperand:
-                \_constant: , line:841:46, endln:841:47
-                  |vpiParent:
+                  \_array_var: (ieee@numeric_bit.mod.xrem), line:835:18, endln:835:22
+                  |vpiLeftRange:
                   \_operation: , line:841:37, endln:841:47
-                  |vpiDecompile:1
-                  |vpiSize:64
-                  |UINT:1
-                  |vpiConstType:9
-              |vpiRightRange:
-              \_attribute_name: (length), line:841:55, endln:841:63
-                |vpiParent:
-                \_part_select: (ieee@numeric_bit.mod.xrem), line:841:32, endln:841:64
-                |vpiName:length
-                |vpiPrefix:
-                \_ref_obj: (ieee@numeric_bit.mod.l), line:841:55, endln:841:56
-                  |vpiParent:
+                    |vpiParent:
+                    \_part_select: (ieee@numeric_bit.mod.xrem), line:841:32, endln:841:64
+                    |vpiOpType:11
+                    |vpiOperand:
+                    \_ref_obj: (ieee@numeric_bit.mod.r_length), line:841:37, endln:841:45
+                      |vpiParent:
+                      \_operation: , line:841:37, endln:841:47
+                      |vpiName:r_length
+                      |vpiFullName:ieee@numeric_bit.mod.r_length
+                      |vpiActual:
+                      \_parameter: (ieee@numeric_bit.mod.r_length), line:834:14, endln:834:22
+                    |vpiOperand:
+                    \_constant: , line:841:46, endln:841:47
+                      |vpiParent:
+                      \_operation: , line:841:37, endln:841:47
+                      |vpiDecompile:1
+                      |vpiSize:64
+                      |UINT:1
+                      |vpiConstType:9
+                  |vpiRightRange:
                   \_attribute_name: (length), line:841:55, endln:841:63
-                  |vpiName:l
-                  |vpiFullName:ieee@numeric_bit.mod.l
-                  |vpiActual:
-                  \_io_decl: (l), line:833:19, endln:833:20
+                    |vpiParent:
+                    \_part_select: (ieee@numeric_bit.mod.xrem), line:841:32, endln:841:64
+                    |vpiName:length
+                    |vpiPrefix:
+                    \_ref_obj: (ieee@numeric_bit.mod.l), line:841:55, endln:841:56
+                      |vpiParent:
+                      \_attribute_name: (length), line:841:55, endln:841:63
+                      |vpiName:l
+                      |vpiFullName:ieee@numeric_bit.mod.l
+                      |vpiActual:
+                      \_io_decl: (l), line:833:19, endln:833:20
             |vpiOperand:
             \_operation: , line:842:11, endln:842:37
               |vpiParent:
@@ -26311,47 +26415,73 @@ design: (top)
             \_operation: , line:859:8, endln:860:45
             |vpiOpType:15
             |vpiOperand:
-            \_part_select: (ieee@numeric_bit.mod.xrem), line:859:32, endln:859:64
+            \_operation: , line:859:32, endln:860:45
               |vpiParent:
               \_operation: , line:859:32, endln:860:45
-              |vpiName:xrem
-              |vpiFullName:ieee@numeric_bit.mod.xrem
-              |vpiActual:
-              \_array_var: (ieee@numeric_bit.mod.xrem), line:853:18, endln:853:22
-              |vpiLeftRange:
-              \_operation: , line:859:37, endln:859:47
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::mod::signed)
                 |vpiParent:
-                \_part_select: (ieee@numeric_bit.mod.xrem), line:859:32, endln:859:64
-                |vpiOpType:11
+                \_operation: , line:859:32, endln:860:45
+                |vpiName:signed
+                |vpiFullName:numeric_bit::mod::signed
+                |vpiActual:
+                \_logic_typespec: (signed)
+              |vpiOpType:67
+              |vpiOperand:
+              \_operation: , line:859:32, endln:860:45
+                |vpiParent:
+                \_operation: , line:859:32, endln:860:45
+                |vpiOpType:33
                 |vpiOperand:
-                \_ref_obj: (ieee@numeric_bit.mod.l_length), line:859:37, endln:859:45
+                \_constant: , line:859:32, endln:860:45
                   |vpiParent:
-                  \_operation: , line:859:37, endln:859:47
-                  |vpiName:l_length
-                  |vpiFullName:ieee@numeric_bit.mod.l_length
+                  \_operation: , line:859:32, endln:860:45
+                  |vpiDecompile:'0'
+                  |vpiSize:1
+                  |BIN:0
+                  |vpiConstType:3
+                |vpiOperand:
+                \_part_select: (ieee@numeric_bit.mod.xrem), line:859:32, endln:859:64
+                  |vpiParent:
+                  \_operation: , line:859:32, endln:860:45
+                  |vpiName:xrem
+                  |vpiFullName:ieee@numeric_bit.mod.xrem
                   |vpiActual:
-                  \_parameter: (ieee@numeric_bit.mod.l_length), line:852:14, endln:852:22
-                |vpiOperand:
-                \_constant: , line:859:46, endln:859:47
-                  |vpiParent:
+                  \_array_var: (ieee@numeric_bit.mod.xrem), line:853:18, endln:853:22
+                  |vpiLeftRange:
                   \_operation: , line:859:37, endln:859:47
-                  |vpiDecompile:1
-                  |vpiSize:64
-                  |UINT:1
-                  |vpiConstType:9
-              |vpiRightRange:
-              \_attribute_name: (length), line:859:55, endln:859:63
-                |vpiParent:
-                \_part_select: (ieee@numeric_bit.mod.xrem), line:859:32, endln:859:64
-                |vpiName:length
-                |vpiPrefix:
-                \_ref_obj: (ieee@numeric_bit.mod.r), line:859:55, endln:859:56
-                  |vpiParent:
+                    |vpiParent:
+                    \_part_select: (ieee@numeric_bit.mod.xrem), line:859:32, endln:859:64
+                    |vpiOpType:11
+                    |vpiOperand:
+                    \_ref_obj: (ieee@numeric_bit.mod.l_length), line:859:37, endln:859:45
+                      |vpiParent:
+                      \_operation: , line:859:37, endln:859:47
+                      |vpiName:l_length
+                      |vpiFullName:ieee@numeric_bit.mod.l_length
+                      |vpiActual:
+                      \_parameter: (ieee@numeric_bit.mod.l_length), line:852:14, endln:852:22
+                    |vpiOperand:
+                    \_constant: , line:859:46, endln:859:47
+                      |vpiParent:
+                      \_operation: , line:859:37, endln:859:47
+                      |vpiDecompile:1
+                      |vpiSize:64
+                      |UINT:1
+                      |vpiConstType:9
+                  |vpiRightRange:
                   \_attribute_name: (length), line:859:55, endln:859:63
-                  |vpiName:r
-                  |vpiFullName:ieee@numeric_bit.mod.r
-                  |vpiActual:
-                  \_io_decl: (r), line:851:32, endln:851:33
+                    |vpiParent:
+                    \_part_select: (ieee@numeric_bit.mod.xrem), line:859:32, endln:859:64
+                    |vpiName:length
+                    |vpiPrefix:
+                    \_ref_obj: (ieee@numeric_bit.mod.r), line:859:55, endln:859:56
+                      |vpiParent:
+                      \_attribute_name: (length), line:859:55, endln:859:63
+                      |vpiName:r
+                      |vpiFullName:ieee@numeric_bit.mod.r
+                      |vpiActual:
+                      \_io_decl: (r), line:851:32, endln:851:33
             |vpiOperand:
             \_operation: , line:860:11, endln:860:37
               |vpiParent:
@@ -40546,13 +40676,39 @@ design: (top)
             |vpiActual:
             \_io_decl: (l), line:1580:18, endln:1580:19
           |vpiOperand:
-          \_ref_obj: (ieee@numeric_bit.?>.r), line:1582:12, endln:1582:13
+          \_operation: , line:1582:8, endln:1582:13
             |vpiParent:
             \_operation: , line:1582:8, endln:1582:13
-            |vpiName:r
-            |vpiFullName:ieee@numeric_bit.?>.r
-            |vpiActual:
-            \_io_decl: (r), line:1580:31, endln:1580:32
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::?>::signed)
+              |vpiParent:
+              \_operation: , line:1582:8, endln:1582:13
+              |vpiName:signed
+              |vpiFullName:numeric_bit::?>::signed
+              |vpiActual:
+              \_logic_typespec: (signed)
+            |vpiOpType:67
+            |vpiOperand:
+            \_operation: , line:1582:8, endln:1582:13
+              |vpiParent:
+              \_operation: , line:1582:8, endln:1582:13
+              |vpiOpType:33
+              |vpiOperand:
+              \_constant: , line:1582:8, endln:1582:13
+                |vpiParent:
+                \_operation: , line:1582:8, endln:1582:13
+                |vpiDecompile:'0'
+                |vpiSize:1
+                |BIN:0
+                |vpiConstType:3
+              |vpiOperand:
+              \_ref_obj: (ieee@numeric_bit.?>.r), line:1582:12, endln:1582:13
+                |vpiParent:
+                \_operation: , line:1582:8, endln:1582:13
+                |vpiName:r
+                |vpiFullName:ieee@numeric_bit.?>.r
+                |vpiActual:
+                \_io_decl: (r), line:1580:31, endln:1580:32
         |vpiStmt:
         \_begin: (ieee@numeric_bit.?>), line:1583:7, endln:1583:18
           |vpiParent:
@@ -40772,13 +40928,39 @@ design: (top)
           \_if_else: , line:1602:5, endln:1606:12
           |vpiOpType:18
           |vpiOperand:
-          \_ref_obj: (ieee@numeric_bit.?>.l), line:1602:8, endln:1602:9
+          \_operation: , line:1602:8, endln:1602:13
             |vpiParent:
             \_operation: , line:1602:8, endln:1602:13
-            |vpiName:l
-            |vpiFullName:ieee@numeric_bit.?>.l
-            |vpiActual:
-            \_io_decl: (l), line:1600:18, endln:1600:19
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::?>::signed)
+              |vpiParent:
+              \_operation: , line:1602:8, endln:1602:13
+              |vpiName:signed
+              |vpiFullName:numeric_bit::?>::signed
+              |vpiActual:
+              \_logic_typespec: (signed)
+            |vpiOpType:67
+            |vpiOperand:
+            \_operation: , line:1602:8, endln:1602:13
+              |vpiParent:
+              \_operation: , line:1602:8, endln:1602:13
+              |vpiOpType:33
+              |vpiOperand:
+              \_constant: , line:1602:8, endln:1602:13
+                |vpiParent:
+                \_operation: , line:1602:8, endln:1602:13
+                |vpiDecompile:'0'
+                |vpiSize:1
+                |BIN:0
+                |vpiConstType:3
+              |vpiOperand:
+              \_ref_obj: (ieee@numeric_bit.?>.l), line:1602:8, endln:1602:9
+                |vpiParent:
+                \_operation: , line:1602:8, endln:1602:13
+                |vpiName:l
+                |vpiFullName:ieee@numeric_bit.?>.l
+                |vpiActual:
+                \_io_decl: (l), line:1600:18, endln:1600:19
           |vpiOperand:
           \_ref_obj: (ieee@numeric_bit.?>.r), line:1602:12, endln:1602:13
             |vpiParent:
@@ -41248,13 +41430,39 @@ design: (top)
             |vpiActual:
             \_io_decl: (l), line:1642:18, endln:1642:19
           |vpiOperand:
-          \_ref_obj: (ieee@numeric_bit.?<.r), line:1644:12, endln:1644:13
+          \_operation: , line:1644:8, endln:1644:13
             |vpiParent:
             \_operation: , line:1644:8, endln:1644:13
-            |vpiName:r
-            |vpiFullName:ieee@numeric_bit.?<.r
-            |vpiActual:
-            \_io_decl: (r), line:1642:31, endln:1642:32
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::?<::signed)
+              |vpiParent:
+              \_operation: , line:1644:8, endln:1644:13
+              |vpiName:signed
+              |vpiFullName:numeric_bit::?<::signed
+              |vpiActual:
+              \_logic_typespec: (signed)
+            |vpiOpType:67
+            |vpiOperand:
+            \_operation: , line:1644:8, endln:1644:13
+              |vpiParent:
+              \_operation: , line:1644:8, endln:1644:13
+              |vpiOpType:33
+              |vpiOperand:
+              \_constant: , line:1644:8, endln:1644:13
+                |vpiParent:
+                \_operation: , line:1644:8, endln:1644:13
+                |vpiDecompile:'0'
+                |vpiSize:1
+                |BIN:0
+                |vpiConstType:3
+              |vpiOperand:
+              \_ref_obj: (ieee@numeric_bit.?<.r), line:1644:12, endln:1644:13
+                |vpiParent:
+                \_operation: , line:1644:8, endln:1644:13
+                |vpiName:r
+                |vpiFullName:ieee@numeric_bit.?<.r
+                |vpiActual:
+                \_io_decl: (r), line:1642:31, endln:1642:32
         |vpiStmt:
         \_begin: (ieee@numeric_bit.?<), line:1645:7, endln:1645:18
           |vpiParent:
@@ -41474,13 +41682,39 @@ design: (top)
           \_if_else: , line:1664:5, endln:1668:12
           |vpiOpType:20
           |vpiOperand:
-          \_ref_obj: (ieee@numeric_bit.?<.l), line:1664:8, endln:1664:9
+          \_operation: , line:1664:8, endln:1664:13
             |vpiParent:
             \_operation: , line:1664:8, endln:1664:13
-            |vpiName:l
-            |vpiFullName:ieee@numeric_bit.?<.l
-            |vpiActual:
-            \_io_decl: (l), line:1662:18, endln:1662:19
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::?<::signed)
+              |vpiParent:
+              \_operation: , line:1664:8, endln:1664:13
+              |vpiName:signed
+              |vpiFullName:numeric_bit::?<::signed
+              |vpiActual:
+              \_logic_typespec: (signed)
+            |vpiOpType:67
+            |vpiOperand:
+            \_operation: , line:1664:8, endln:1664:13
+              |vpiParent:
+              \_operation: , line:1664:8, endln:1664:13
+              |vpiOpType:33
+              |vpiOperand:
+              \_constant: , line:1664:8, endln:1664:13
+                |vpiParent:
+                \_operation: , line:1664:8, endln:1664:13
+                |vpiDecompile:'0'
+                |vpiSize:1
+                |BIN:0
+                |vpiConstType:3
+              |vpiOperand:
+              \_ref_obj: (ieee@numeric_bit.?<.l), line:1664:8, endln:1664:9
+                |vpiParent:
+                \_operation: , line:1664:8, endln:1664:13
+                |vpiName:l
+                |vpiFullName:ieee@numeric_bit.?<.l
+                |vpiActual:
+                \_io_decl: (l), line:1662:18, endln:1662:19
           |vpiOperand:
           \_ref_obj: (ieee@numeric_bit.?<.r), line:1664:12, endln:1664:13
             |vpiParent:
@@ -41950,13 +42184,39 @@ design: (top)
             |vpiActual:
             \_io_decl: (l), line:1704:19, endln:1704:20
           |vpiOperand:
-          \_ref_obj: (ieee@numeric_bit.?<=.r), line:1706:13, endln:1706:14
+          \_operation: , line:1706:8, endln:1706:14
             |vpiParent:
             \_operation: , line:1706:8, endln:1706:14
-            |vpiName:r
-            |vpiFullName:ieee@numeric_bit.?<=.r
-            |vpiActual:
-            \_io_decl: (r), line:1704:32, endln:1704:33
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::?<=::signed)
+              |vpiParent:
+              \_operation: , line:1706:8, endln:1706:14
+              |vpiName:signed
+              |vpiFullName:numeric_bit::?<=::signed
+              |vpiActual:
+              \_logic_typespec: (signed)
+            |vpiOpType:67
+            |vpiOperand:
+            \_operation: , line:1706:8, endln:1706:14
+              |vpiParent:
+              \_operation: , line:1706:8, endln:1706:14
+              |vpiOpType:33
+              |vpiOperand:
+              \_constant: , line:1706:8, endln:1706:14
+                |vpiParent:
+                \_operation: , line:1706:8, endln:1706:14
+                |vpiDecompile:'0'
+                |vpiSize:1
+                |BIN:0
+                |vpiConstType:3
+              |vpiOperand:
+              \_ref_obj: (ieee@numeric_bit.?<=.r), line:1706:13, endln:1706:14
+                |vpiParent:
+                \_operation: , line:1706:8, endln:1706:14
+                |vpiName:r
+                |vpiFullName:ieee@numeric_bit.?<=.r
+                |vpiActual:
+                \_io_decl: (r), line:1704:32, endln:1704:33
         |vpiStmt:
         \_begin: (ieee@numeric_bit.?<=), line:1707:7, endln:1707:18
           |vpiParent:
@@ -42176,13 +42436,39 @@ design: (top)
           \_if_else: , line:1726:5, endln:1730:12
           |vpiOpType:21
           |vpiOperand:
-          \_ref_obj: (ieee@numeric_bit.?<=.l), line:1726:8, endln:1726:9
+          \_operation: , line:1726:8, endln:1726:14
             |vpiParent:
             \_operation: , line:1726:8, endln:1726:14
-            |vpiName:l
-            |vpiFullName:ieee@numeric_bit.?<=.l
-            |vpiActual:
-            \_io_decl: (l), line:1724:19, endln:1724:20
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::?<=::signed)
+              |vpiParent:
+              \_operation: , line:1726:8, endln:1726:14
+              |vpiName:signed
+              |vpiFullName:numeric_bit::?<=::signed
+              |vpiActual:
+              \_logic_typespec: (signed)
+            |vpiOpType:67
+            |vpiOperand:
+            \_operation: , line:1726:8, endln:1726:14
+              |vpiParent:
+              \_operation: , line:1726:8, endln:1726:14
+              |vpiOpType:33
+              |vpiOperand:
+              \_constant: , line:1726:8, endln:1726:14
+                |vpiParent:
+                \_operation: , line:1726:8, endln:1726:14
+                |vpiDecompile:'0'
+                |vpiSize:1
+                |BIN:0
+                |vpiConstType:3
+              |vpiOperand:
+              \_ref_obj: (ieee@numeric_bit.?<=.l), line:1726:8, endln:1726:9
+                |vpiParent:
+                \_operation: , line:1726:8, endln:1726:14
+                |vpiName:l
+                |vpiFullName:ieee@numeric_bit.?<=.l
+                |vpiActual:
+                \_io_decl: (l), line:1724:19, endln:1724:20
           |vpiOperand:
           \_ref_obj: (ieee@numeric_bit.?<=.r), line:1726:13, endln:1726:14
             |vpiParent:
@@ -42652,13 +42938,39 @@ design: (top)
             |vpiActual:
             \_io_decl: (l), line:1766:19, endln:1766:20
           |vpiOperand:
-          \_ref_obj: (ieee@numeric_bit.?>=.r), line:1768:13, endln:1768:14
+          \_operation: , line:1768:8, endln:1768:14
             |vpiParent:
             \_operation: , line:1768:8, endln:1768:14
-            |vpiName:r
-            |vpiFullName:ieee@numeric_bit.?>=.r
-            |vpiActual:
-            \_io_decl: (r), line:1766:32, endln:1766:33
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::?>=::signed)
+              |vpiParent:
+              \_operation: , line:1768:8, endln:1768:14
+              |vpiName:signed
+              |vpiFullName:numeric_bit::?>=::signed
+              |vpiActual:
+              \_logic_typespec: (signed)
+            |vpiOpType:67
+            |vpiOperand:
+            \_operation: , line:1768:8, endln:1768:14
+              |vpiParent:
+              \_operation: , line:1768:8, endln:1768:14
+              |vpiOpType:33
+              |vpiOperand:
+              \_constant: , line:1768:8, endln:1768:14
+                |vpiParent:
+                \_operation: , line:1768:8, endln:1768:14
+                |vpiDecompile:'0'
+                |vpiSize:1
+                |BIN:0
+                |vpiConstType:3
+              |vpiOperand:
+              \_ref_obj: (ieee@numeric_bit.?>=.r), line:1768:13, endln:1768:14
+                |vpiParent:
+                \_operation: , line:1768:8, endln:1768:14
+                |vpiName:r
+                |vpiFullName:ieee@numeric_bit.?>=.r
+                |vpiActual:
+                \_io_decl: (r), line:1766:32, endln:1766:33
         |vpiStmt:
         \_begin: (ieee@numeric_bit.?>=), line:1769:7, endln:1769:18
           |vpiParent:
@@ -42878,13 +43190,39 @@ design: (top)
           \_if_else: , line:1788:5, endln:1792:12
           |vpiOpType:19
           |vpiOperand:
-          \_ref_obj: (ieee@numeric_bit.?>=.l), line:1788:8, endln:1788:9
+          \_operation: , line:1788:8, endln:1788:14
             |vpiParent:
             \_operation: , line:1788:8, endln:1788:14
-            |vpiName:l
-            |vpiFullName:ieee@numeric_bit.?>=.l
-            |vpiActual:
-            \_io_decl: (l), line:1786:19, endln:1786:20
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::?>=::signed)
+              |vpiParent:
+              \_operation: , line:1788:8, endln:1788:14
+              |vpiName:signed
+              |vpiFullName:numeric_bit::?>=::signed
+              |vpiActual:
+              \_logic_typespec: (signed)
+            |vpiOpType:67
+            |vpiOperand:
+            \_operation: , line:1788:8, endln:1788:14
+              |vpiParent:
+              \_operation: , line:1788:8, endln:1788:14
+              |vpiOpType:33
+              |vpiOperand:
+              \_constant: , line:1788:8, endln:1788:14
+                |vpiParent:
+                \_operation: , line:1788:8, endln:1788:14
+                |vpiDecompile:'0'
+                |vpiSize:1
+                |BIN:0
+                |vpiConstType:3
+              |vpiOperand:
+              \_ref_obj: (ieee@numeric_bit.?>=.l), line:1788:8, endln:1788:9
+                |vpiParent:
+                \_operation: , line:1788:8, endln:1788:14
+                |vpiName:l
+                |vpiFullName:ieee@numeric_bit.?>=.l
+                |vpiActual:
+                \_io_decl: (l), line:1786:19, endln:1786:20
           |vpiOperand:
           \_ref_obj: (ieee@numeric_bit.?>=.r), line:1788:13, endln:1788:14
             |vpiParent:
@@ -43354,13 +43692,39 @@ design: (top)
             |vpiActual:
             \_io_decl: (l), line:1828:18, endln:1828:19
           |vpiOperand:
-          \_ref_obj: (ieee@numeric_bit.?=.r), line:1830:12, endln:1830:13
+          \_operation: , line:1830:8, endln:1830:13
             |vpiParent:
             \_operation: , line:1830:8, endln:1830:13
-            |vpiName:r
-            |vpiFullName:ieee@numeric_bit.?=.r
-            |vpiActual:
-            \_io_decl: (r), line:1828:31, endln:1828:32
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::?=::signed)
+              |vpiParent:
+              \_operation: , line:1830:8, endln:1830:13
+              |vpiName:signed
+              |vpiFullName:numeric_bit::?=::signed
+              |vpiActual:
+              \_logic_typespec: (signed)
+            |vpiOpType:67
+            |vpiOperand:
+            \_operation: , line:1830:8, endln:1830:13
+              |vpiParent:
+              \_operation: , line:1830:8, endln:1830:13
+              |vpiOpType:33
+              |vpiOperand:
+              \_constant: , line:1830:8, endln:1830:13
+                |vpiParent:
+                \_operation: , line:1830:8, endln:1830:13
+                |vpiDecompile:'0'
+                |vpiSize:1
+                |BIN:0
+                |vpiConstType:3
+              |vpiOperand:
+              \_ref_obj: (ieee@numeric_bit.?=.r), line:1830:12, endln:1830:13
+                |vpiParent:
+                \_operation: , line:1830:8, endln:1830:13
+                |vpiName:r
+                |vpiFullName:ieee@numeric_bit.?=.r
+                |vpiActual:
+                \_io_decl: (r), line:1828:31, endln:1828:32
         |vpiStmt:
         \_begin: (ieee@numeric_bit.?=), line:1831:7, endln:1831:18
           |vpiParent:
@@ -43580,13 +43944,39 @@ design: (top)
           \_if_else: , line:1850:5, endln:1854:12
           |vpiOpType:14
           |vpiOperand:
-          \_ref_obj: (ieee@numeric_bit.?=.l), line:1850:8, endln:1850:9
+          \_operation: , line:1850:8, endln:1850:13
             |vpiParent:
             \_operation: , line:1850:8, endln:1850:13
-            |vpiName:l
-            |vpiFullName:ieee@numeric_bit.?=.l
-            |vpiActual:
-            \_io_decl: (l), line:1848:18, endln:1848:19
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::?=::signed)
+              |vpiParent:
+              \_operation: , line:1850:8, endln:1850:13
+              |vpiName:signed
+              |vpiFullName:numeric_bit::?=::signed
+              |vpiActual:
+              \_logic_typespec: (signed)
+            |vpiOpType:67
+            |vpiOperand:
+            \_operation: , line:1850:8, endln:1850:13
+              |vpiParent:
+              \_operation: , line:1850:8, endln:1850:13
+              |vpiOpType:33
+              |vpiOperand:
+              \_constant: , line:1850:8, endln:1850:13
+                |vpiParent:
+                \_operation: , line:1850:8, endln:1850:13
+                |vpiDecompile:'0'
+                |vpiSize:1
+                |BIN:0
+                |vpiConstType:3
+              |vpiOperand:
+              \_ref_obj: (ieee@numeric_bit.?=.l), line:1850:8, endln:1850:9
+                |vpiParent:
+                \_operation: , line:1850:8, endln:1850:13
+                |vpiName:l
+                |vpiFullName:ieee@numeric_bit.?=.l
+                |vpiActual:
+                \_io_decl: (l), line:1848:18, endln:1848:19
           |vpiOperand:
           \_ref_obj: (ieee@numeric_bit.?=.r), line:1850:12, endln:1850:13
             |vpiParent:
@@ -44056,13 +44446,39 @@ design: (top)
             |vpiActual:
             \_io_decl: (l), line:1890:19, endln:1890:20
           |vpiOperand:
-          \_ref_obj: (ieee@numeric_bit.?/=.r), line:1892:13, endln:1892:14
+          \_operation: , line:1892:8, endln:1892:14
             |vpiParent:
             \_operation: , line:1892:8, endln:1892:14
-            |vpiName:r
-            |vpiFullName:ieee@numeric_bit.?/=.r
-            |vpiActual:
-            \_io_decl: (r), line:1890:32, endln:1890:33
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::?/=::signed)
+              |vpiParent:
+              \_operation: , line:1892:8, endln:1892:14
+              |vpiName:signed
+              |vpiFullName:numeric_bit::?/=::signed
+              |vpiActual:
+              \_logic_typespec: (signed)
+            |vpiOpType:67
+            |vpiOperand:
+            \_operation: , line:1892:8, endln:1892:14
+              |vpiParent:
+              \_operation: , line:1892:8, endln:1892:14
+              |vpiOpType:33
+              |vpiOperand:
+              \_constant: , line:1892:8, endln:1892:14
+                |vpiParent:
+                \_operation: , line:1892:8, endln:1892:14
+                |vpiDecompile:'0'
+                |vpiSize:1
+                |BIN:0
+                |vpiConstType:3
+              |vpiOperand:
+              \_ref_obj: (ieee@numeric_bit.?/=.r), line:1892:13, endln:1892:14
+                |vpiParent:
+                \_operation: , line:1892:8, endln:1892:14
+                |vpiName:r
+                |vpiFullName:ieee@numeric_bit.?/=.r
+                |vpiActual:
+                \_io_decl: (r), line:1890:32, endln:1890:33
         |vpiStmt:
         \_begin: (ieee@numeric_bit.?/=), line:1893:7, endln:1893:18
           |vpiParent:
@@ -44282,13 +44698,39 @@ design: (top)
           \_if_else: , line:1912:5, endln:1916:12
           |vpiOpType:15
           |vpiOperand:
-          \_ref_obj: (ieee@numeric_bit.?/=.l), line:1912:8, endln:1912:9
+          \_operation: , line:1912:8, endln:1912:14
             |vpiParent:
             \_operation: , line:1912:8, endln:1912:14
-            |vpiName:l
-            |vpiFullName:ieee@numeric_bit.?/=.l
-            |vpiActual:
-            \_io_decl: (l), line:1910:19, endln:1910:20
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::?/=::signed)
+              |vpiParent:
+              \_operation: , line:1912:8, endln:1912:14
+              |vpiName:signed
+              |vpiFullName:numeric_bit::?/=::signed
+              |vpiActual:
+              \_logic_typespec: (signed)
+            |vpiOpType:67
+            |vpiOperand:
+            \_operation: , line:1912:8, endln:1912:14
+              |vpiParent:
+              \_operation: , line:1912:8, endln:1912:14
+              |vpiOpType:33
+              |vpiOperand:
+              \_constant: , line:1912:8, endln:1912:14
+                |vpiParent:
+                \_operation: , line:1912:8, endln:1912:14
+                |vpiDecompile:'0'
+                |vpiSize:1
+                |BIN:0
+                |vpiConstType:3
+              |vpiOperand:
+              \_ref_obj: (ieee@numeric_bit.?/=.l), line:1912:8, endln:1912:9
+                |vpiParent:
+                \_operation: , line:1912:8, endln:1912:14
+                |vpiName:l
+                |vpiFullName:ieee@numeric_bit.?/=.l
+                |vpiActual:
+                \_io_decl: (l), line:1910:19, endln:1910:20
           |vpiOperand:
           \_ref_obj: (ieee@numeric_bit.?/=.r), line:1912:13, endln:1912:14
             |vpiParent:
@@ -65214,6 +65656,13 @@ design: (top)
   |vpiName:bit_vector
   |vpiVector:1
 |vpiTypedef:
+\_logic_typespec: (signed)
+  |vpiParent:
+  \_design: (top)
+  |vpiName:signed
+  |vpiVector:1
+  |vpiSigned:1
+|vpiTypedef:
 \_access_typespec: (line)
   |vpiParent:
   \_design: (top)
@@ -65294,13 +65743,6 @@ design: (top)
   \_design: (top)
   |vpiName:unsigned
   |vpiVector:1
-|vpiTypedef:
-\_logic_typespec: (signed)
-  |vpiParent:
-  \_design: (top)
-  |vpiName:signed
-  |vpiVector:1
-  |vpiSigned:1
 |vpiTypedef:
 \_time_typespec: (time)
   |vpiParent:
@@ -78198,41 +78640,61 @@ design: (top)
           \_operation: , line:630:8, endln:632:45
           |vpiOpType:15
           |vpiOperand:
-          \_part_select: (ieee@numeric_bit./.quot), line:631:11, endln:631:43
+          \_operation: , line:631:11, endln:632:45
             |vpiParent:
             \_operation: , line:631:11, endln:632:45
-            |vpiName:quot
-            |vpiFullName:ieee@numeric_bit./.quot
-            |vpiActual:
-            \_array_var: (ieee@numeric_bit./.quot), line:624:18, endln:624:22
-            |vpiLeftRange:
-            \_operation: , line:631:16, endln:631:26
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::/::signed)
               |vpiParent:
-              \_part_select: (ieee@numeric_bit./.quot), line:631:11, endln:631:43
-              |vpiOpType:11
+              \_operation: , line:631:11, endln:632:45
+              |vpiName:signed
+              |vpiFullName:numeric_bit::/::signed
+              |vpiActual:
+              \_logic_typespec: (signed)
+            |vpiOpType:67
+            |vpiOperand:
+            \_operation: , line:631:11, endln:632:45
+              |vpiParent:
+              \_operation: , line:631:11, endln:632:45
+              |vpiOpType:33
               |vpiOperand:
-              \_ref_obj: (ieee@numeric_bit./.l_length), line:631:16, endln:631:24
+              \_constant: , line:631:11, endln:632:45
+              |vpiOperand:
+              \_part_select: (ieee@numeric_bit./.quot), line:631:11, endln:631:43
                 |vpiParent:
+                \_operation: , line:631:11, endln:632:45
+                |vpiName:quot
+                |vpiFullName:ieee@numeric_bit./.quot
+                |vpiActual:
+                \_array_var: (ieee@numeric_bit./.quot), line:624:18, endln:624:22
+                |vpiLeftRange:
                 \_operation: , line:631:16, endln:631:26
-                |vpiName:l_length
-                |vpiFullName:ieee@numeric_bit./.l_length
-                |vpiActual:
-                \_parameter: (ieee@numeric_bit./.l_length), line:623:14, endln:623:22
-              |vpiOperand:
-              \_constant: , line:631:25, endln:631:26
-            |vpiRightRange:
-            \_attribute_name: (length), line:631:34, endln:631:42
-              |vpiParent:
-              \_part_select: (ieee@numeric_bit./.quot), line:631:11, endln:631:43
-              |vpiName:length
-              |vpiPrefix:
-              \_ref_obj: (ieee@numeric_bit./.r), line:631:34, endln:631:35
-                |vpiParent:
+                  |vpiParent:
+                  \_part_select: (ieee@numeric_bit./.quot), line:631:11, endln:631:43
+                  |vpiOpType:11
+                  |vpiOperand:
+                  \_ref_obj: (ieee@numeric_bit./.l_length), line:631:16, endln:631:24
+                    |vpiParent:
+                    \_operation: , line:631:16, endln:631:26
+                    |vpiName:l_length
+                    |vpiFullName:ieee@numeric_bit./.l_length
+                    |vpiActual:
+                    \_parameter: (ieee@numeric_bit./.l_length), line:623:14, endln:623:22
+                  |vpiOperand:
+                  \_constant: , line:631:25, endln:631:26
+                |vpiRightRange:
                 \_attribute_name: (length), line:631:34, endln:631:42
-                |vpiName:r
-                |vpiFullName:ieee@numeric_bit./.r
-                |vpiActual:
-                \_io_decl: (r), line:622:30, endln:622:31
+                  |vpiParent:
+                  \_part_select: (ieee@numeric_bit./.quot), line:631:11, endln:631:43
+                  |vpiName:length
+                  |vpiPrefix:
+                  \_ref_obj: (ieee@numeric_bit./.r), line:631:34, endln:631:35
+                    |vpiParent:
+                    \_attribute_name: (length), line:631:34, endln:631:42
+                    |vpiName:r
+                    |vpiFullName:ieee@numeric_bit./.r
+                    |vpiActual:
+                    \_io_decl: (r), line:622:30, endln:622:31
           |vpiOperand:
           \_operation: , line:632:11, endln:632:37
             |vpiParent:
@@ -80243,41 +80705,61 @@ design: (top)
           \_operation: , line:724:8, endln:725:45
           |vpiOpType:15
           |vpiOperand:
-          \_part_select: (ieee@numeric_bit.rem.xrem), line:724:32, endln:724:64
+          \_operation: , line:724:32, endln:725:45
             |vpiParent:
             \_operation: , line:724:32, endln:725:45
-            |vpiName:xrem
-            |vpiFullName:ieee@numeric_bit.rem.xrem
-            |vpiActual:
-            \_array_var: (ieee@numeric_bit.rem.xrem), line:718:18, endln:718:22
-            |vpiLeftRange:
-            \_operation: , line:724:37, endln:724:47
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::rem::signed)
               |vpiParent:
-              \_part_select: (ieee@numeric_bit.rem.xrem), line:724:32, endln:724:64
-              |vpiOpType:11
+              \_operation: , line:724:32, endln:725:45
+              |vpiName:signed
+              |vpiFullName:numeric_bit::rem::signed
+              |vpiActual:
+              \_logic_typespec: (signed)
+            |vpiOpType:67
+            |vpiOperand:
+            \_operation: , line:724:32, endln:725:45
+              |vpiParent:
+              \_operation: , line:724:32, endln:725:45
+              |vpiOpType:33
               |vpiOperand:
-              \_ref_obj: (ieee@numeric_bit.rem.r_length), line:724:37, endln:724:45
+              \_constant: , line:724:32, endln:725:45
+              |vpiOperand:
+              \_part_select: (ieee@numeric_bit.rem.xrem), line:724:32, endln:724:64
                 |vpiParent:
+                \_operation: , line:724:32, endln:725:45
+                |vpiName:xrem
+                |vpiFullName:ieee@numeric_bit.rem.xrem
+                |vpiActual:
+                \_array_var: (ieee@numeric_bit.rem.xrem), line:718:18, endln:718:22
+                |vpiLeftRange:
                 \_operation: , line:724:37, endln:724:47
-                |vpiName:r_length
-                |vpiFullName:ieee@numeric_bit.rem.r_length
-                |vpiActual:
-                \_parameter: (ieee@numeric_bit.rem.r_length), line:717:14, endln:717:22
-              |vpiOperand:
-              \_constant: , line:724:46, endln:724:47
-            |vpiRightRange:
-            \_attribute_name: (length), line:724:55, endln:724:63
-              |vpiParent:
-              \_part_select: (ieee@numeric_bit.rem.xrem), line:724:32, endln:724:64
-              |vpiName:length
-              |vpiPrefix:
-              \_ref_obj: (ieee@numeric_bit.rem.l), line:724:55, endln:724:56
-                |vpiParent:
+                  |vpiParent:
+                  \_part_select: (ieee@numeric_bit.rem.xrem), line:724:32, endln:724:64
+                  |vpiOpType:11
+                  |vpiOperand:
+                  \_ref_obj: (ieee@numeric_bit.rem.r_length), line:724:37, endln:724:45
+                    |vpiParent:
+                    \_operation: , line:724:37, endln:724:47
+                    |vpiName:r_length
+                    |vpiFullName:ieee@numeric_bit.rem.r_length
+                    |vpiActual:
+                    \_parameter: (ieee@numeric_bit.rem.r_length), line:717:14, endln:717:22
+                  |vpiOperand:
+                  \_constant: , line:724:46, endln:724:47
+                |vpiRightRange:
                 \_attribute_name: (length), line:724:55, endln:724:63
-                |vpiName:l
-                |vpiFullName:ieee@numeric_bit.rem.l
-                |vpiActual:
-                \_io_decl: (l), line:716:19, endln:716:20
+                  |vpiParent:
+                  \_part_select: (ieee@numeric_bit.rem.xrem), line:724:32, endln:724:64
+                  |vpiName:length
+                  |vpiPrefix:
+                  \_ref_obj: (ieee@numeric_bit.rem.l), line:724:55, endln:724:56
+                    |vpiParent:
+                    \_attribute_name: (length), line:724:55, endln:724:63
+                    |vpiName:l
+                    |vpiFullName:ieee@numeric_bit.rem.l
+                    |vpiActual:
+                    \_io_decl: (l), line:716:19, endln:716:20
           |vpiOperand:
           \_operation: , line:725:11, endln:725:37
             |vpiParent:
@@ -80689,41 +81171,61 @@ design: (top)
           \_operation: , line:742:8, endln:743:45
           |vpiOpType:15
           |vpiOperand:
-          \_part_select: (ieee@numeric_bit.rem.xrem), line:742:32, endln:742:64
+          \_operation: , line:742:32, endln:743:45
             |vpiParent:
             \_operation: , line:742:32, endln:743:45
-            |vpiName:xrem
-            |vpiFullName:ieee@numeric_bit.rem.xrem
-            |vpiActual:
-            \_array_var: (ieee@numeric_bit.rem.xrem), line:736:18, endln:736:22
-            |vpiLeftRange:
-            \_operation: , line:742:37, endln:742:47
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::rem::signed)
               |vpiParent:
-              \_part_select: (ieee@numeric_bit.rem.xrem), line:742:32, endln:742:64
-              |vpiOpType:11
+              \_operation: , line:742:32, endln:743:45
+              |vpiName:signed
+              |vpiFullName:numeric_bit::rem::signed
+              |vpiActual:
+              \_logic_typespec: (signed)
+            |vpiOpType:67
+            |vpiOperand:
+            \_operation: , line:742:32, endln:743:45
+              |vpiParent:
+              \_operation: , line:742:32, endln:743:45
+              |vpiOpType:33
               |vpiOperand:
-              \_ref_obj: (ieee@numeric_bit.rem.l_length), line:742:37, endln:742:45
+              \_constant: , line:742:32, endln:743:45
+              |vpiOperand:
+              \_part_select: (ieee@numeric_bit.rem.xrem), line:742:32, endln:742:64
                 |vpiParent:
+                \_operation: , line:742:32, endln:743:45
+                |vpiName:xrem
+                |vpiFullName:ieee@numeric_bit.rem.xrem
+                |vpiActual:
+                \_array_var: (ieee@numeric_bit.rem.xrem), line:736:18, endln:736:22
+                |vpiLeftRange:
                 \_operation: , line:742:37, endln:742:47
-                |vpiName:l_length
-                |vpiFullName:ieee@numeric_bit.rem.l_length
-                |vpiActual:
-                \_parameter: (ieee@numeric_bit.rem.l_length), line:735:14, endln:735:22
-              |vpiOperand:
-              \_constant: , line:742:46, endln:742:47
-            |vpiRightRange:
-            \_attribute_name: (length), line:742:55, endln:742:63
-              |vpiParent:
-              \_part_select: (ieee@numeric_bit.rem.xrem), line:742:32, endln:742:64
-              |vpiName:length
-              |vpiPrefix:
-              \_ref_obj: (ieee@numeric_bit.rem.r), line:742:55, endln:742:56
-                |vpiParent:
+                  |vpiParent:
+                  \_part_select: (ieee@numeric_bit.rem.xrem), line:742:32, endln:742:64
+                  |vpiOpType:11
+                  |vpiOperand:
+                  \_ref_obj: (ieee@numeric_bit.rem.l_length), line:742:37, endln:742:45
+                    |vpiParent:
+                    \_operation: , line:742:37, endln:742:47
+                    |vpiName:l_length
+                    |vpiFullName:ieee@numeric_bit.rem.l_length
+                    |vpiActual:
+                    \_parameter: (ieee@numeric_bit.rem.l_length), line:735:14, endln:735:22
+                  |vpiOperand:
+                  \_constant: , line:742:46, endln:742:47
+                |vpiRightRange:
                 \_attribute_name: (length), line:742:55, endln:742:63
-                |vpiName:r
-                |vpiFullName:ieee@numeric_bit.rem.r
-                |vpiActual:
-                \_io_decl: (r), line:734:32, endln:734:33
+                  |vpiParent:
+                  \_part_select: (ieee@numeric_bit.rem.xrem), line:742:32, endln:742:64
+                  |vpiName:length
+                  |vpiPrefix:
+                  \_ref_obj: (ieee@numeric_bit.rem.r), line:742:55, endln:742:56
+                    |vpiParent:
+                    \_attribute_name: (length), line:742:55, endln:742:63
+                    |vpiName:r
+                    |vpiFullName:ieee@numeric_bit.rem.r
+                    |vpiActual:
+                    \_io_decl: (r), line:734:32, endln:734:33
           |vpiOperand:
           \_operation: , line:743:11, endln:743:37
             |vpiParent:
@@ -83017,41 +83519,61 @@ design: (top)
           \_operation: , line:841:8, endln:842:45
           |vpiOpType:15
           |vpiOperand:
-          \_part_select: (ieee@numeric_bit.mod.xrem), line:841:32, endln:841:64
+          \_operation: , line:841:32, endln:842:45
             |vpiParent:
             \_operation: , line:841:32, endln:842:45
-            |vpiName:xrem
-            |vpiFullName:ieee@numeric_bit.mod.xrem
-            |vpiActual:
-            \_array_var: (ieee@numeric_bit.mod.xrem), line:835:18, endln:835:22
-            |vpiLeftRange:
-            \_operation: , line:841:37, endln:841:47
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::mod::signed)
               |vpiParent:
-              \_part_select: (ieee@numeric_bit.mod.xrem), line:841:32, endln:841:64
-              |vpiOpType:11
+              \_operation: , line:841:32, endln:842:45
+              |vpiName:signed
+              |vpiFullName:numeric_bit::mod::signed
+              |vpiActual:
+              \_logic_typespec: (signed)
+            |vpiOpType:67
+            |vpiOperand:
+            \_operation: , line:841:32, endln:842:45
+              |vpiParent:
+              \_operation: , line:841:32, endln:842:45
+              |vpiOpType:33
               |vpiOperand:
-              \_ref_obj: (ieee@numeric_bit.mod.r_length), line:841:37, endln:841:45
+              \_constant: , line:841:32, endln:842:45
+              |vpiOperand:
+              \_part_select: (ieee@numeric_bit.mod.xrem), line:841:32, endln:841:64
                 |vpiParent:
+                \_operation: , line:841:32, endln:842:45
+                |vpiName:xrem
+                |vpiFullName:ieee@numeric_bit.mod.xrem
+                |vpiActual:
+                \_array_var: (ieee@numeric_bit.mod.xrem), line:835:18, endln:835:22
+                |vpiLeftRange:
                 \_operation: , line:841:37, endln:841:47
-                |vpiName:r_length
-                |vpiFullName:ieee@numeric_bit.mod.r_length
-                |vpiActual:
-                \_parameter: (ieee@numeric_bit.mod.r_length), line:834:14, endln:834:22
-              |vpiOperand:
-              \_constant: , line:841:46, endln:841:47
-            |vpiRightRange:
-            \_attribute_name: (length), line:841:55, endln:841:63
-              |vpiParent:
-              \_part_select: (ieee@numeric_bit.mod.xrem), line:841:32, endln:841:64
-              |vpiName:length
-              |vpiPrefix:
-              \_ref_obj: (ieee@numeric_bit.mod.l), line:841:55, endln:841:56
-                |vpiParent:
+                  |vpiParent:
+                  \_part_select: (ieee@numeric_bit.mod.xrem), line:841:32, endln:841:64
+                  |vpiOpType:11
+                  |vpiOperand:
+                  \_ref_obj: (ieee@numeric_bit.mod.r_length), line:841:37, endln:841:45
+                    |vpiParent:
+                    \_operation: , line:841:37, endln:841:47
+                    |vpiName:r_length
+                    |vpiFullName:ieee@numeric_bit.mod.r_length
+                    |vpiActual:
+                    \_parameter: (ieee@numeric_bit.mod.r_length), line:834:14, endln:834:22
+                  |vpiOperand:
+                  \_constant: , line:841:46, endln:841:47
+                |vpiRightRange:
                 \_attribute_name: (length), line:841:55, endln:841:63
-                |vpiName:l
-                |vpiFullName:ieee@numeric_bit.mod.l
-                |vpiActual:
-                \_io_decl: (l), line:833:19, endln:833:20
+                  |vpiParent:
+                  \_part_select: (ieee@numeric_bit.mod.xrem), line:841:32, endln:841:64
+                  |vpiName:length
+                  |vpiPrefix:
+                  \_ref_obj: (ieee@numeric_bit.mod.l), line:841:55, endln:841:56
+                    |vpiParent:
+                    \_attribute_name: (length), line:841:55, endln:841:63
+                    |vpiName:l
+                    |vpiFullName:ieee@numeric_bit.mod.l
+                    |vpiActual:
+                    \_io_decl: (l), line:833:19, endln:833:20
           |vpiOperand:
           \_operation: , line:842:11, endln:842:37
             |vpiParent:
@@ -83463,41 +83985,61 @@ design: (top)
           \_operation: , line:859:8, endln:860:45
           |vpiOpType:15
           |vpiOperand:
-          \_part_select: (ieee@numeric_bit.mod.xrem), line:859:32, endln:859:64
+          \_operation: , line:859:32, endln:860:45
             |vpiParent:
             \_operation: , line:859:32, endln:860:45
-            |vpiName:xrem
-            |vpiFullName:ieee@numeric_bit.mod.xrem
-            |vpiActual:
-            \_array_var: (ieee@numeric_bit.mod.xrem), line:853:18, endln:853:22
-            |vpiLeftRange:
-            \_operation: , line:859:37, endln:859:47
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::mod::signed)
               |vpiParent:
-              \_part_select: (ieee@numeric_bit.mod.xrem), line:859:32, endln:859:64
-              |vpiOpType:11
+              \_operation: , line:859:32, endln:860:45
+              |vpiName:signed
+              |vpiFullName:numeric_bit::mod::signed
+              |vpiActual:
+              \_logic_typespec: (signed)
+            |vpiOpType:67
+            |vpiOperand:
+            \_operation: , line:859:32, endln:860:45
+              |vpiParent:
+              \_operation: , line:859:32, endln:860:45
+              |vpiOpType:33
               |vpiOperand:
-              \_ref_obj: (ieee@numeric_bit.mod.l_length), line:859:37, endln:859:45
+              \_constant: , line:859:32, endln:860:45
+              |vpiOperand:
+              \_part_select: (ieee@numeric_bit.mod.xrem), line:859:32, endln:859:64
                 |vpiParent:
+                \_operation: , line:859:32, endln:860:45
+                |vpiName:xrem
+                |vpiFullName:ieee@numeric_bit.mod.xrem
+                |vpiActual:
+                \_array_var: (ieee@numeric_bit.mod.xrem), line:853:18, endln:853:22
+                |vpiLeftRange:
                 \_operation: , line:859:37, endln:859:47
-                |vpiName:l_length
-                |vpiFullName:ieee@numeric_bit.mod.l_length
-                |vpiActual:
-                \_parameter: (ieee@numeric_bit.mod.l_length), line:852:14, endln:852:22
-              |vpiOperand:
-              \_constant: , line:859:46, endln:859:47
-            |vpiRightRange:
-            \_attribute_name: (length), line:859:55, endln:859:63
-              |vpiParent:
-              \_part_select: (ieee@numeric_bit.mod.xrem), line:859:32, endln:859:64
-              |vpiName:length
-              |vpiPrefix:
-              \_ref_obj: (ieee@numeric_bit.mod.r), line:859:55, endln:859:56
-                |vpiParent:
+                  |vpiParent:
+                  \_part_select: (ieee@numeric_bit.mod.xrem), line:859:32, endln:859:64
+                  |vpiOpType:11
+                  |vpiOperand:
+                  \_ref_obj: (ieee@numeric_bit.mod.l_length), line:859:37, endln:859:45
+                    |vpiParent:
+                    \_operation: , line:859:37, endln:859:47
+                    |vpiName:l_length
+                    |vpiFullName:ieee@numeric_bit.mod.l_length
+                    |vpiActual:
+                    \_parameter: (ieee@numeric_bit.mod.l_length), line:852:14, endln:852:22
+                  |vpiOperand:
+                  \_constant: , line:859:46, endln:859:47
+                |vpiRightRange:
                 \_attribute_name: (length), line:859:55, endln:859:63
-                |vpiName:r
-                |vpiFullName:ieee@numeric_bit.mod.r
-                |vpiActual:
-                \_io_decl: (r), line:851:32, endln:851:33
+                  |vpiParent:
+                  \_part_select: (ieee@numeric_bit.mod.xrem), line:859:32, endln:859:64
+                  |vpiName:length
+                  |vpiPrefix:
+                  \_ref_obj: (ieee@numeric_bit.mod.r), line:859:55, endln:859:56
+                    |vpiParent:
+                    \_attribute_name: (length), line:859:55, endln:859:63
+                    |vpiName:r
+                    |vpiFullName:ieee@numeric_bit.mod.r
+                    |vpiActual:
+                    \_io_decl: (r), line:851:32, endln:851:33
           |vpiOperand:
           \_operation: , line:860:11, endln:860:37
             |vpiParent:
@@ -95387,13 +95929,33 @@ design: (top)
           |vpiActual:
           \_io_decl: (l), line:1580:18, endln:1580:19
         |vpiOperand:
-        \_ref_obj: (ieee@numeric_bit.?>.r), line:1582:12, endln:1582:13
+        \_operation: , line:1582:8, endln:1582:13
           |vpiParent:
           \_operation: , line:1582:8, endln:1582:13
-          |vpiName:r
-          |vpiFullName:ieee@numeric_bit.?>.r
-          |vpiActual:
-          \_io_decl: (r), line:1580:31, endln:1580:32
+          |vpiTypespec:
+          \_ref_typespec: (numeric_bit::?>::signed)
+            |vpiParent:
+            \_operation: , line:1582:8, endln:1582:13
+            |vpiName:signed
+            |vpiFullName:numeric_bit::?>::signed
+            |vpiActual:
+            \_logic_typespec: (signed)
+          |vpiOpType:67
+          |vpiOperand:
+          \_operation: , line:1582:8, endln:1582:13
+            |vpiParent:
+            \_operation: , line:1582:8, endln:1582:13
+            |vpiOpType:33
+            |vpiOperand:
+            \_constant: , line:1582:8, endln:1582:13
+            |vpiOperand:
+            \_ref_obj: (ieee@numeric_bit.?>.r), line:1582:12, endln:1582:13
+              |vpiParent:
+              \_operation: , line:1582:8, endln:1582:13
+              |vpiName:r
+              |vpiFullName:ieee@numeric_bit.?>.r
+              |vpiActual:
+              \_io_decl: (r), line:1580:31, endln:1580:32
       |vpiStmt:
       \_begin: (ieee@numeric_bit.?>), line:1583:7, endln:1583:18
         |vpiParent:
@@ -95559,13 +96121,33 @@ design: (top)
         \_if_else: , line:1602:5, endln:1606:12
         |vpiOpType:18
         |vpiOperand:
-        \_ref_obj: (ieee@numeric_bit.?>.l), line:1602:8, endln:1602:9
+        \_operation: , line:1602:8, endln:1602:13
           |vpiParent:
           \_operation: , line:1602:8, endln:1602:13
-          |vpiName:l
-          |vpiFullName:ieee@numeric_bit.?>.l
-          |vpiActual:
-          \_io_decl: (l), line:1600:18, endln:1600:19
+          |vpiTypespec:
+          \_ref_typespec: (numeric_bit::?>::signed)
+            |vpiParent:
+            \_operation: , line:1602:8, endln:1602:13
+            |vpiName:signed
+            |vpiFullName:numeric_bit::?>::signed
+            |vpiActual:
+            \_logic_typespec: (signed)
+          |vpiOpType:67
+          |vpiOperand:
+          \_operation: , line:1602:8, endln:1602:13
+            |vpiParent:
+            \_operation: , line:1602:8, endln:1602:13
+            |vpiOpType:33
+            |vpiOperand:
+            \_constant: , line:1602:8, endln:1602:13
+            |vpiOperand:
+            \_ref_obj: (ieee@numeric_bit.?>.l), line:1602:8, endln:1602:9
+              |vpiParent:
+              \_operation: , line:1602:8, endln:1602:13
+              |vpiName:l
+              |vpiFullName:ieee@numeric_bit.?>.l
+              |vpiActual:
+              \_io_decl: (l), line:1600:18, endln:1600:19
         |vpiOperand:
         \_ref_obj: (ieee@numeric_bit.?>.r), line:1602:12, endln:1602:13
           |vpiParent:
@@ -95927,13 +96509,33 @@ design: (top)
           |vpiActual:
           \_io_decl: (l), line:1642:18, endln:1642:19
         |vpiOperand:
-        \_ref_obj: (ieee@numeric_bit.?<.r), line:1644:12, endln:1644:13
+        \_operation: , line:1644:8, endln:1644:13
           |vpiParent:
           \_operation: , line:1644:8, endln:1644:13
-          |vpiName:r
-          |vpiFullName:ieee@numeric_bit.?<.r
-          |vpiActual:
-          \_io_decl: (r), line:1642:31, endln:1642:32
+          |vpiTypespec:
+          \_ref_typespec: (numeric_bit::?<::signed)
+            |vpiParent:
+            \_operation: , line:1644:8, endln:1644:13
+            |vpiName:signed
+            |vpiFullName:numeric_bit::?<::signed
+            |vpiActual:
+            \_logic_typespec: (signed)
+          |vpiOpType:67
+          |vpiOperand:
+          \_operation: , line:1644:8, endln:1644:13
+            |vpiParent:
+            \_operation: , line:1644:8, endln:1644:13
+            |vpiOpType:33
+            |vpiOperand:
+            \_constant: , line:1644:8, endln:1644:13
+            |vpiOperand:
+            \_ref_obj: (ieee@numeric_bit.?<.r), line:1644:12, endln:1644:13
+              |vpiParent:
+              \_operation: , line:1644:8, endln:1644:13
+              |vpiName:r
+              |vpiFullName:ieee@numeric_bit.?<.r
+              |vpiActual:
+              \_io_decl: (r), line:1642:31, endln:1642:32
       |vpiStmt:
       \_begin: (ieee@numeric_bit.?<), line:1645:7, endln:1645:18
         |vpiParent:
@@ -96099,13 +96701,33 @@ design: (top)
         \_if_else: , line:1664:5, endln:1668:12
         |vpiOpType:20
         |vpiOperand:
-        \_ref_obj: (ieee@numeric_bit.?<.l), line:1664:8, endln:1664:9
+        \_operation: , line:1664:8, endln:1664:13
           |vpiParent:
           \_operation: , line:1664:8, endln:1664:13
-          |vpiName:l
-          |vpiFullName:ieee@numeric_bit.?<.l
-          |vpiActual:
-          \_io_decl: (l), line:1662:18, endln:1662:19
+          |vpiTypespec:
+          \_ref_typespec: (numeric_bit::?<::signed)
+            |vpiParent:
+            \_operation: , line:1664:8, endln:1664:13
+            |vpiName:signed
+            |vpiFullName:numeric_bit::?<::signed
+            |vpiActual:
+            \_logic_typespec: (signed)
+          |vpiOpType:67
+          |vpiOperand:
+          \_operation: , line:1664:8, endln:1664:13
+            |vpiParent:
+            \_operation: , line:1664:8, endln:1664:13
+            |vpiOpType:33
+            |vpiOperand:
+            \_constant: , line:1664:8, endln:1664:13
+            |vpiOperand:
+            \_ref_obj: (ieee@numeric_bit.?<.l), line:1664:8, endln:1664:9
+              |vpiParent:
+              \_operation: , line:1664:8, endln:1664:13
+              |vpiName:l
+              |vpiFullName:ieee@numeric_bit.?<.l
+              |vpiActual:
+              \_io_decl: (l), line:1662:18, endln:1662:19
         |vpiOperand:
         \_ref_obj: (ieee@numeric_bit.?<.r), line:1664:12, endln:1664:13
           |vpiParent:
@@ -96467,13 +97089,33 @@ design: (top)
           |vpiActual:
           \_io_decl: (l), line:1704:19, endln:1704:20
         |vpiOperand:
-        \_ref_obj: (ieee@numeric_bit.?<=.r), line:1706:13, endln:1706:14
+        \_operation: , line:1706:8, endln:1706:14
           |vpiParent:
           \_operation: , line:1706:8, endln:1706:14
-          |vpiName:r
-          |vpiFullName:ieee@numeric_bit.?<=.r
-          |vpiActual:
-          \_io_decl: (r), line:1704:32, endln:1704:33
+          |vpiTypespec:
+          \_ref_typespec: (numeric_bit::?<=::signed)
+            |vpiParent:
+            \_operation: , line:1706:8, endln:1706:14
+            |vpiName:signed
+            |vpiFullName:numeric_bit::?<=::signed
+            |vpiActual:
+            \_logic_typespec: (signed)
+          |vpiOpType:67
+          |vpiOperand:
+          \_operation: , line:1706:8, endln:1706:14
+            |vpiParent:
+            \_operation: , line:1706:8, endln:1706:14
+            |vpiOpType:33
+            |vpiOperand:
+            \_constant: , line:1706:8, endln:1706:14
+            |vpiOperand:
+            \_ref_obj: (ieee@numeric_bit.?<=.r), line:1706:13, endln:1706:14
+              |vpiParent:
+              \_operation: , line:1706:8, endln:1706:14
+              |vpiName:r
+              |vpiFullName:ieee@numeric_bit.?<=.r
+              |vpiActual:
+              \_io_decl: (r), line:1704:32, endln:1704:33
       |vpiStmt:
       \_begin: (ieee@numeric_bit.?<=), line:1707:7, endln:1707:18
         |vpiParent:
@@ -96639,13 +97281,33 @@ design: (top)
         \_if_else: , line:1726:5, endln:1730:12
         |vpiOpType:21
         |vpiOperand:
-        \_ref_obj: (ieee@numeric_bit.?<=.l), line:1726:8, endln:1726:9
+        \_operation: , line:1726:8, endln:1726:14
           |vpiParent:
           \_operation: , line:1726:8, endln:1726:14
-          |vpiName:l
-          |vpiFullName:ieee@numeric_bit.?<=.l
-          |vpiActual:
-          \_io_decl: (l), line:1724:19, endln:1724:20
+          |vpiTypespec:
+          \_ref_typespec: (numeric_bit::?<=::signed)
+            |vpiParent:
+            \_operation: , line:1726:8, endln:1726:14
+            |vpiName:signed
+            |vpiFullName:numeric_bit::?<=::signed
+            |vpiActual:
+            \_logic_typespec: (signed)
+          |vpiOpType:67
+          |vpiOperand:
+          \_operation: , line:1726:8, endln:1726:14
+            |vpiParent:
+            \_operation: , line:1726:8, endln:1726:14
+            |vpiOpType:33
+            |vpiOperand:
+            \_constant: , line:1726:8, endln:1726:14
+            |vpiOperand:
+            \_ref_obj: (ieee@numeric_bit.?<=.l), line:1726:8, endln:1726:9
+              |vpiParent:
+              \_operation: , line:1726:8, endln:1726:14
+              |vpiName:l
+              |vpiFullName:ieee@numeric_bit.?<=.l
+              |vpiActual:
+              \_io_decl: (l), line:1724:19, endln:1724:20
         |vpiOperand:
         \_ref_obj: (ieee@numeric_bit.?<=.r), line:1726:13, endln:1726:14
           |vpiParent:
@@ -97007,13 +97669,33 @@ design: (top)
           |vpiActual:
           \_io_decl: (l), line:1766:19, endln:1766:20
         |vpiOperand:
-        \_ref_obj: (ieee@numeric_bit.?>=.r), line:1768:13, endln:1768:14
+        \_operation: , line:1768:8, endln:1768:14
           |vpiParent:
           \_operation: , line:1768:8, endln:1768:14
-          |vpiName:r
-          |vpiFullName:ieee@numeric_bit.?>=.r
-          |vpiActual:
-          \_io_decl: (r), line:1766:32, endln:1766:33
+          |vpiTypespec:
+          \_ref_typespec: (numeric_bit::?>=::signed)
+            |vpiParent:
+            \_operation: , line:1768:8, endln:1768:14
+            |vpiName:signed
+            |vpiFullName:numeric_bit::?>=::signed
+            |vpiActual:
+            \_logic_typespec: (signed)
+          |vpiOpType:67
+          |vpiOperand:
+          \_operation: , line:1768:8, endln:1768:14
+            |vpiParent:
+            \_operation: , line:1768:8, endln:1768:14
+            |vpiOpType:33
+            |vpiOperand:
+            \_constant: , line:1768:8, endln:1768:14
+            |vpiOperand:
+            \_ref_obj: (ieee@numeric_bit.?>=.r), line:1768:13, endln:1768:14
+              |vpiParent:
+              \_operation: , line:1768:8, endln:1768:14
+              |vpiName:r
+              |vpiFullName:ieee@numeric_bit.?>=.r
+              |vpiActual:
+              \_io_decl: (r), line:1766:32, endln:1766:33
       |vpiStmt:
       \_begin: (ieee@numeric_bit.?>=), line:1769:7, endln:1769:18
         |vpiParent:
@@ -97179,13 +97861,33 @@ design: (top)
         \_if_else: , line:1788:5, endln:1792:12
         |vpiOpType:19
         |vpiOperand:
-        \_ref_obj: (ieee@numeric_bit.?>=.l), line:1788:8, endln:1788:9
+        \_operation: , line:1788:8, endln:1788:14
           |vpiParent:
           \_operation: , line:1788:8, endln:1788:14
-          |vpiName:l
-          |vpiFullName:ieee@numeric_bit.?>=.l
-          |vpiActual:
-          \_io_decl: (l), line:1786:19, endln:1786:20
+          |vpiTypespec:
+          \_ref_typespec: (numeric_bit::?>=::signed)
+            |vpiParent:
+            \_operation: , line:1788:8, endln:1788:14
+            |vpiName:signed
+            |vpiFullName:numeric_bit::?>=::signed
+            |vpiActual:
+            \_logic_typespec: (signed)
+          |vpiOpType:67
+          |vpiOperand:
+          \_operation: , line:1788:8, endln:1788:14
+            |vpiParent:
+            \_operation: , line:1788:8, endln:1788:14
+            |vpiOpType:33
+            |vpiOperand:
+            \_constant: , line:1788:8, endln:1788:14
+            |vpiOperand:
+            \_ref_obj: (ieee@numeric_bit.?>=.l), line:1788:8, endln:1788:9
+              |vpiParent:
+              \_operation: , line:1788:8, endln:1788:14
+              |vpiName:l
+              |vpiFullName:ieee@numeric_bit.?>=.l
+              |vpiActual:
+              \_io_decl: (l), line:1786:19, endln:1786:20
         |vpiOperand:
         \_ref_obj: (ieee@numeric_bit.?>=.r), line:1788:13, endln:1788:14
           |vpiParent:
@@ -97547,13 +98249,33 @@ design: (top)
           |vpiActual:
           \_io_decl: (l), line:1828:18, endln:1828:19
         |vpiOperand:
-        \_ref_obj: (ieee@numeric_bit.?=.r), line:1830:12, endln:1830:13
+        \_operation: , line:1830:8, endln:1830:13
           |vpiParent:
           \_operation: , line:1830:8, endln:1830:13
-          |vpiName:r
-          |vpiFullName:ieee@numeric_bit.?=.r
-          |vpiActual:
-          \_io_decl: (r), line:1828:31, endln:1828:32
+          |vpiTypespec:
+          \_ref_typespec: (numeric_bit::?=::signed)
+            |vpiParent:
+            \_operation: , line:1830:8, endln:1830:13
+            |vpiName:signed
+            |vpiFullName:numeric_bit::?=::signed
+            |vpiActual:
+            \_logic_typespec: (signed)
+          |vpiOpType:67
+          |vpiOperand:
+          \_operation: , line:1830:8, endln:1830:13
+            |vpiParent:
+            \_operation: , line:1830:8, endln:1830:13
+            |vpiOpType:33
+            |vpiOperand:
+            \_constant: , line:1830:8, endln:1830:13
+            |vpiOperand:
+            \_ref_obj: (ieee@numeric_bit.?=.r), line:1830:12, endln:1830:13
+              |vpiParent:
+              \_operation: , line:1830:8, endln:1830:13
+              |vpiName:r
+              |vpiFullName:ieee@numeric_bit.?=.r
+              |vpiActual:
+              \_io_decl: (r), line:1828:31, endln:1828:32
       |vpiStmt:
       \_begin: (ieee@numeric_bit.?=), line:1831:7, endln:1831:18
         |vpiParent:
@@ -97719,13 +98441,33 @@ design: (top)
         \_if_else: , line:1850:5, endln:1854:12
         |vpiOpType:14
         |vpiOperand:
-        \_ref_obj: (ieee@numeric_bit.?=.l), line:1850:8, endln:1850:9
+        \_operation: , line:1850:8, endln:1850:13
           |vpiParent:
           \_operation: , line:1850:8, endln:1850:13
-          |vpiName:l
-          |vpiFullName:ieee@numeric_bit.?=.l
-          |vpiActual:
-          \_io_decl: (l), line:1848:18, endln:1848:19
+          |vpiTypespec:
+          \_ref_typespec: (numeric_bit::?=::signed)
+            |vpiParent:
+            \_operation: , line:1850:8, endln:1850:13
+            |vpiName:signed
+            |vpiFullName:numeric_bit::?=::signed
+            |vpiActual:
+            \_logic_typespec: (signed)
+          |vpiOpType:67
+          |vpiOperand:
+          \_operation: , line:1850:8, endln:1850:13
+            |vpiParent:
+            \_operation: , line:1850:8, endln:1850:13
+            |vpiOpType:33
+            |vpiOperand:
+            \_constant: , line:1850:8, endln:1850:13
+            |vpiOperand:
+            \_ref_obj: (ieee@numeric_bit.?=.l), line:1850:8, endln:1850:9
+              |vpiParent:
+              \_operation: , line:1850:8, endln:1850:13
+              |vpiName:l
+              |vpiFullName:ieee@numeric_bit.?=.l
+              |vpiActual:
+              \_io_decl: (l), line:1848:18, endln:1848:19
         |vpiOperand:
         \_ref_obj: (ieee@numeric_bit.?=.r), line:1850:12, endln:1850:13
           |vpiParent:
@@ -98087,13 +98829,33 @@ design: (top)
           |vpiActual:
           \_io_decl: (l), line:1890:19, endln:1890:20
         |vpiOperand:
-        \_ref_obj: (ieee@numeric_bit.?/=.r), line:1892:13, endln:1892:14
+        \_operation: , line:1892:8, endln:1892:14
           |vpiParent:
           \_operation: , line:1892:8, endln:1892:14
-          |vpiName:r
-          |vpiFullName:ieee@numeric_bit.?/=.r
-          |vpiActual:
-          \_io_decl: (r), line:1890:32, endln:1890:33
+          |vpiTypespec:
+          \_ref_typespec: (numeric_bit::?/=::signed)
+            |vpiParent:
+            \_operation: , line:1892:8, endln:1892:14
+            |vpiName:signed
+            |vpiFullName:numeric_bit::?/=::signed
+            |vpiActual:
+            \_logic_typespec: (signed)
+          |vpiOpType:67
+          |vpiOperand:
+          \_operation: , line:1892:8, endln:1892:14
+            |vpiParent:
+            \_operation: , line:1892:8, endln:1892:14
+            |vpiOpType:33
+            |vpiOperand:
+            \_constant: , line:1892:8, endln:1892:14
+            |vpiOperand:
+            \_ref_obj: (ieee@numeric_bit.?/=.r), line:1892:13, endln:1892:14
+              |vpiParent:
+              \_operation: , line:1892:8, endln:1892:14
+              |vpiName:r
+              |vpiFullName:ieee@numeric_bit.?/=.r
+              |vpiActual:
+              \_io_decl: (r), line:1890:32, endln:1890:33
       |vpiStmt:
       \_begin: (ieee@numeric_bit.?/=), line:1893:7, endln:1893:18
         |vpiParent:
@@ -98259,13 +99021,33 @@ design: (top)
         \_if_else: , line:1912:5, endln:1916:12
         |vpiOpType:15
         |vpiOperand:
-        \_ref_obj: (ieee@numeric_bit.?/=.l), line:1912:8, endln:1912:9
+        \_operation: , line:1912:8, endln:1912:14
           |vpiParent:
           \_operation: , line:1912:8, endln:1912:14
-          |vpiName:l
-          |vpiFullName:ieee@numeric_bit.?/=.l
-          |vpiActual:
-          \_io_decl: (l), line:1910:19, endln:1910:20
+          |vpiTypespec:
+          \_ref_typespec: (numeric_bit::?/=::signed)
+            |vpiParent:
+            \_operation: , line:1912:8, endln:1912:14
+            |vpiName:signed
+            |vpiFullName:numeric_bit::?/=::signed
+            |vpiActual:
+            \_logic_typespec: (signed)
+          |vpiOpType:67
+          |vpiOperand:
+          \_operation: , line:1912:8, endln:1912:14
+            |vpiParent:
+            \_operation: , line:1912:8, endln:1912:14
+            |vpiOpType:33
+            |vpiOperand:
+            \_constant: , line:1912:8, endln:1912:14
+            |vpiOperand:
+            \_ref_obj: (ieee@numeric_bit.?/=.l), line:1912:8, endln:1912:9
+              |vpiParent:
+              \_operation: , line:1912:8, endln:1912:14
+              |vpiName:l
+              |vpiFullName:ieee@numeric_bit.?/=.l
+              |vpiActual:
+              \_io_decl: (l), line:1910:19, endln:1910:20
         |vpiOperand:
         \_ref_obj: (ieee@numeric_bit.?/=.r), line:1912:13, endln:1912:14
           |vpiParent:
