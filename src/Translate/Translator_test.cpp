@@ -336,6 +336,32 @@ TEST(Translator, ArrayElements) {
   EXPECT_NE(vhd.find("if sv_known("), std::string::npos) << vhd;
 }
 
+// A part select at a signal base may leave the vector: it reads through a
+// function of the architecture whose bits beyond the vector are X, where a
+// VHDL slice would stop the simulation.
+TEST(Translator, DynamicPartSelect) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "q.sv");
+    f << "module q(input logic [5:0] b, input logic [31:0] d,\n"
+         "    output logic [3:0] u);\n"
+         "  assign u = d[b +: 4];\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out q.sv", log);
+  const std::string vhd = readFile(d / "out" / "q.vhd");
+  EXPECT_NE(vhd.find("function sv_part0(x : std_logic_vector; i : unsigned) "
+                     "return unsigned is"),
+            std::string::npos)
+      << vhd << log;
+  EXPECT_NE(vhd.find("if lo + k >= 0 and lo + k <= 31 then"), std::string::npos)
+      << vhd;
+  EXPECT_NE(vhd.find("u <= std_logic_vector(resize(resize(sv_part0(d, "),
+            std::string::npos)
+      << vhd;
+}
+
 // Without the options nothing is translated: the run writes no translated.f.
 TEST(Translator, OffByDefault) {
   const fs::path d = scratch();

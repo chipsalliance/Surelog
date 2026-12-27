@@ -847,6 +847,15 @@ class SvToVhdl::Impl {
         const indexed_part_select* p = any_cast<const indexed_part_select*>(e);
         const Obj& o = refObj(e);
         if (o.isArray) refuse(e, "slice of an array");
+        if (o.sh.k != Shape::Vec) refuse(e, "part select of a scalar");
+        if (!intOnly(p->Width_expr()))
+          refuse(p, "indexed part select of a width that is not constant");
+        // At a signal base the select may leave the vector: its bits there
+        // are X, as in SystemVerilog, where VHDL would stop.
+        if (!intOnly(p->Base_expr()))
+          return resized(ipsel(o, p) + "(" + nameOf(o) + ", " +
+                             ex(p->Base_expr(), width(p->Base_expr())) + ")",
+                         width(e), w);
         return resized("sv_u(" + nameOf(o) + "(" + indexedRange(p) + "))",
                        width(e), w);
       }
@@ -956,6 +965,51 @@ class SvToVhdl::Impl {
     if ((lv >= rv) != down && lv != rv)
       refuse(at, "part select against the direction of its vector");
     return intex(l) + (down ? " downto " : " to ") + intex(r);
+  }
+
+  // The function of the architecture that reads `o[i +: w]` or
+  // `o[i -: w]` at a signal index i: the bits beyond the vector, and every
+  // bit at an unknown i, are X.  Its bounds and width are literals.
+  std::string ipsel(const Obj& o, const indexed_part_select* p) {
+    auto b = m_bounds.find(o.name);
+    int64_t w = 0;
+    if (b == m_bounds.end() || !constEval(p->Width_expr(), w) || w < 1)
+      refuse(p,
+             "indexed part select of a vector of bounds that are not "
+             "constant");
+    auto dir = m_downto.find(o.name);
+    const bool down = dir == m_downto.end() || dir->second;
+    const bool up = p->VpiIndexedPartSelectType() != vpiNegIndexed;
+    const int64_t lo = b->second.first, hi = b->second.second;
+    const std::string key = o.name + (up ? " +: " : " -: ") + std::to_string(w);
+    if (auto h = m_helperOf.find(key); h != m_helperOf.end()) return h->second;
+    // Named like the package's functions: a SystemVerilog object of the
+    // same name would make the translation fail to analyse, not differ.
+    const std::string fn = "sv_part" + std::to_string(m_helperOf.size());
+    m_helperOf[key] = fn;
+    const std::string W = std::to_string(w);
+    std::string t = "  function " + fn +
+                    "(x : std_logic_vector; i : unsigned) return unsigned is\n"
+                    "    variable r : unsigned(" +
+                    std::to_string(w - 1) +
+                    " downto 0) := (others => 'X');\n"
+                    "    variable lo : integer;\n  begin\n"
+                    "    if not sv_known(i) or i > " +
+                    std::to_string(hi + w) +
+                    " then\n      return r;\n    end if;\n"
+                    "    lo := to_integer(i)" +
+                    (up ? std::string() : " - " + std::to_string(w - 1)) +
+                    ";\n    for k in 0 to " + std::to_string(w - 1) + " loop\n";
+    // The bit k of the result: o[lo + k] of a descending vector, o[lo + w -
+    // 1 - k] of an ascending one (whose left bit is the most significant).
+    const std::string j =
+        down ? "lo + k" : "lo + " + std::to_string(w - 1) + " - k";
+    t += "      if " + j + " >= " + std::to_string(lo) + " and " + j +
+         " <= " + std::to_string(hi) + " then\n        r(k) := x(" + j +
+         ");\n      end if;\n    end loop;\n    return r;\n"
+         "  end function;\n";
+    m_helpers[fn] = t;
+    return fn;
   }
 
   std::string indexedRange(const indexed_part_select* p) {
@@ -1730,6 +1784,9 @@ class SvToVhdl::Impl {
     m_objs.clear();
     m_types.clear();
     m_downto.clear();
+    m_bounds.clear();
+    m_helpers.clear();
+    m_helperOf.clear();
     m_widths.clear();
     m_netOfName.clear();
     m_paramValues.clear();
@@ -1959,8 +2016,10 @@ class SvToVhdl::Impl {
     if (!gens.empty()) out += "  generic (\n" + gens + ");\n";
     if (!ports.empty()) out += "  port (\n" + ports + ");\n";
     out += "end entity " + ent + ";\n\n";
-    out += "architecture sv of " + ent + " is\n" + consts + sigs + "begin\n" +
-           body + "end architecture sv;\n";
+    std::string helpers;
+    for (const auto& [n, text] : m_helpers) helpers += text;
+    out += "architecture sv of " + ent + " is\n" + consts + sigs + helpers +
+           "begin\n" + body + "end architecture sv;\n";
     return out;
   }
 
@@ -1991,6 +2050,7 @@ class SvToVhdl::Impl {
       if (constEval(rg->Left_expr(), l) && constEval(rg->Right_expr(), r)) {
         m_downto[n] = l >= r;
         m_widths[n] = (l > r ? l - r : r - l) + 1;
+        m_bounds[n] = {std::min(l, r), std::max(l, r)};
       }
     } else {
       m_widths[n] = 1;
@@ -2006,6 +2066,11 @@ class SvToVhdl::Impl {
   std::map<const any*, Obj> m_objs;
   std::map<std::string, std::string> m_types;
   std::map<std::string, bool> m_downto;
+  // The constant bounds of a vector, low and high.
+  std::map<std::string, std::pair<int64_t, int64_t>> m_bounds;
+  // Functions of the architecture the expressions call, by name.
+  std::map<std::string, std::string> m_helpers;
+  std::map<std::string, std::string> m_helperOf;  // by signal, sign, width
   std::map<std::string, int64_t> m_widths;
   std::map<std::string, const any*> m_netOfName;
   std::map<const any*, int64_t> m_paramValues;
