@@ -1698,6 +1698,7 @@ design: (work@top)
     \_module_inst: work@prim_generic_pad_attr (work@prim_generic_pad_attr), file:${SURELOG_DIR}/tests/MultiConcatValueSize/dut.sv, line:22:1, endln:28:34
     |vpiName:a
     |vpiFullName:work@prim_generic_pad_attr.a
+    |vpiSigned:1
   |vpiPort:
   \_port: (a), line:22:41, endln:22:42
     |vpiParent:
@@ -1810,6 +1811,7 @@ design: (work@top)
     \_module_inst: work@prim_pad_attr (work@prim_pad_attr), file:${SURELOG_DIR}/tests/MultiConcatValueSize/dut.sv, line:30:1, endln:39:10
     |vpiName:b
     |vpiFullName:work@prim_pad_attr.b
+    |vpiSigned:1
   |vpiPort:
   \_port: (b), line:30:33, endln:30:34
     |vpiParent:
@@ -2023,6 +2025,7 @@ design: (work@top)
     \_module_inst: work@sub_top (work@sub_top), file:${SURELOG_DIR}/tests/MultiConcatValueSize/dut.sv, line:41:1, endln:50:10
     |vpiName:c
     |vpiFullName:work@sub_top.c
+    |vpiSigned:1
   |vpiPort:
   \_port: (c), line:41:27, endln:41:28
     |vpiParent:
@@ -2206,6 +2209,7 @@ design: (work@top)
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/MultiConcatValueSize/dut.sv, line:52:1, endln:60:10
     |vpiName:o
     |vpiFullName:work@top.o
+    |vpiSigned:1
   |vpiPort:
   \_port: (o), line:52:23, endln:52:24
     |vpiParent:
@@ -2600,7 +2604,7 @@ design: (work@top)
             \_module_inst: work@prim_pad_attr (work@top.u_sub.gen_dio_attr[0].u_prim_pad_attr), file:${SURELOG_DIR}/tests/MultiConcatValueSize/dut.sv, line:46:6, endln:48:31
             |vpiOverriden:1
             |vpiRhs:
-            \_constant: , line:32:35, endln:32:36
+            \_constant: , line:47:18, endln:47:43
               |vpiParent:
               \_param_assign: , line:32:25, endln:32:36
               |vpiDecompile:3'b001
@@ -2609,7 +2613,7 @@ design: (work@top)
               |vpiTypespec:
               \_ref_typespec: (work@top.u_sub.gen_dio_attr[0].u_prim_pad_attr)
                 |vpiParent:
-                \_constant: , line:32:35, endln:32:36
+                \_constant: , line:47:18, endln:47:43
                 |vpiFullName:work@top.u_sub.gen_dio_attr[0].u_prim_pad_attr
                 |vpiActual:
                 \_enum_typespec: (prim_pad_wrapper_pkg::pad_type_e), line:2:4, endln:5:17
@@ -2707,7 +2711,7 @@ design: (work@top)
                   \_module_inst: work@prim_generic_pad_attr (work@top.u_sub.gen_dio_attr[0].u_prim_pad_attr.gen_generic.u_impl_generic), file:${SURELOG_DIR}/tests/MultiConcatValueSize/dut.sv, line:35:7, endln:37:31
                   |vpiOverriden:1
                   |vpiRhs:
-                  \_constant: , line:24:35, endln:24:36
+                  \_constant: , line:36:19, endln:36:26
                     |vpiParent:
                     \_param_assign: , line:24:25, endln:24:36
                     |vpiDecompile:3'b001
@@ -2716,7 +2720,7 @@ design: (work@top)
                     |vpiTypespec:
                     \_ref_typespec: (work@top.u_sub.gen_dio_attr[0].u_prim_pad_attr.gen_generic.u_impl_generic)
                       |vpiParent:
-                      \_constant: , line:24:35, endln:24:36
+                      \_constant: , line:36:19, endln:36:26
                       |vpiFullName:work@top.u_sub.gen_dio_attr[0].u_prim_pad_attr.gen_generic.u_impl_generic
                       |vpiActual:
                       \_enum_typespec: (prim_pad_wrapper_pkg::pad_type_e), line:2:4, endln:5:17
@@ -3785,7 +3789,7 @@ design: (work@top)
   \_module_inst: work@prim_pad_attr (work@top.u_sub.gen_dio_attr[0].u_prim_pad_attr), file:${SURELOG_DIR}/tests/MultiConcatValueSize/dut.sv, line:46:6, endln:48:31
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:32:35, endln:32:36
+  \_constant: , line:47:18, endln:47:43
   |vpiLhs:
   \_parameter: (work@top.u_sub.gen_dio_attr[0].u_prim_pad_attr.PadType), line:32:25, endln:32:32
 \_int_typespec: , line:30:29, endln:30:32
@@ -3813,7 +3817,7 @@ design: (work@top)
   \_module_inst: work@prim_generic_pad_attr (work@top.u_sub.gen_dio_attr[0].u_prim_pad_attr.gen_generic.u_impl_generic), file:${SURELOG_DIR}/tests/MultiConcatValueSize/dut.sv, line:35:7, endln:37:31
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:24:35, endln:24:36
+  \_constant: , line:36:19, endln:36:26
   |vpiLhs:
   \_parameter: (work@top.u_sub.gen_dio_attr[0].u_prim_pad_attr.gen_generic.u_impl_generic.PadType), line:24:25, endln:24:32
 \_int_typespec: , line:22:37, endln:22:40
