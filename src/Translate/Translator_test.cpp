@@ -287,6 +287,55 @@ TEST(Translator, ExtendedIdentifierVariable) {
   EXPECT_EQ(vhd.find("v_\\"), std::string::npos) << vhd;
 }
 
+// An unpacked array of one dimension is a signal of its own array type.  A
+// signal index is translated only when every value of it is an element:
+// `r[a]` with `a` of 2 bits over 4 elements, not `s[b]` with `b` of 3 bits.
+TEST(Translator, ArrayElements) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "r.sv");
+    f << "module r(input logic clk, input logic [1:0] a, input logic [3:0] "
+         "d,\n"
+         "    output logic [3:0] q);\n"
+         "  logic [3:0] mem [4];\n"
+         "  always_ff @(posedge clk) mem[a] <= d;\n"
+         "  assign q = mem[a];\n"
+         "endmodule\n"
+         "module s(input logic [2:0] b, input logic [3:0] d,\n"
+         "    output logic [3:0] q);\n"
+         "  logic [3:0] mem [5];\n"
+         "  assign mem[0] = d;\n"
+         "  assign q = mem[b];\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out r.sv", log);
+  log = generic(log);
+  EXPECT_NE(log.find("r.sv:11:18: Cannot translate into the target "
+                     "language: array index that may be out of range"),
+            std::string::npos)
+      << log;
+  // The file holds a refused module: not written.
+  EXPECT_FALSE(fs::exists(d / "out" / "r.vhd"));
+  {
+    std::ofstream f(d / "t.sv");
+    f << "module t(input logic clk, input logic [1:0] a, input logic [3:0] "
+         "d,\n"
+         "    output logic [3:0] q);\n"
+         "  logic [3:0] mem [4];\n"
+         "  always_ff @(posedge clk) mem[a] <= d;\n"
+         "  assign q = mem[a];\n"
+         "endmodule\n";
+  }
+  log.clear();
+  run(d, "-parse -sv2vhd -o out2 t.sv", log);
+  const std::string vhd = readFile(d / "out2" / "t.vhd");
+  EXPECT_NE(vhd.find("type mem_type is array (0 to 3) of mem_elem;"),
+            std::string::npos)
+      << vhd << log;
+  EXPECT_NE(vhd.find("if sv_known("), std::string::npos) << vhd;
+}
+
 // Without the options nothing is translated: the run writes no translated.f.
 TEST(Translator, OffByDefault) {
   const fs::path d = scratch();

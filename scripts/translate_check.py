@@ -585,6 +585,15 @@ end;
         f.write(out)
     if rc != 0:
         return "ref-error", "nvc failed on the original (nvc.log)"
+    # An index that is a metavalue after time 0: VHDL's to_integer gives 0
+    # where SystemVerilog reads X (docs/translate.md).  Verilator, 2-state,
+    # may agree by chance: the run neither proves nor disproves the
+    # translation.
+    late = [l for l in out.splitlines()
+            if "TO_INTEGER: metavalue detected" in l and "0ms+0:" not in l]
+    if late:
+        return "metaindex", (f"{len(late)} metavalue indices after time 0 "
+                             "(nvc.log)")
     ref = [l.split() for l in out.splitlines()
            if re.fullmatch(r"( [01UXZWLH-]+)+", l)]
     # ---- SystemVerilog testbench (its own names: tc_<port>)

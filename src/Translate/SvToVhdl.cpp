@@ -550,9 +550,12 @@ class SvToVhdl::Impl {
 
   // The object a reference names, and its shape.
   struct Obj {
-    std::string name;  // VHDL name
-    Shape sh;
+    std::string name;       // VHDL name
+    Shape sh;               // of the object, or of an element of an array
     bool variable = false;  // a process variable stands for it
+    // An unpacked array of one dimension: its index bounds.
+    bool isArray = false;
+    int64_t lo = 0, hi = 0;
   };
 
   const Obj* objOf(const any* actual) const {
@@ -602,6 +605,34 @@ class SvToVhdl::Impl {
     return "v_" + n;
   }
 
+  // An element of an array, `a(3)` or `a(to_integer(i))`.  A signal index
+  // must stay in the array: a ref of a constant width whose every value is
+  // an index of the array (VHDL stops at an index out of range, where
+  // SystemVerilog reads X and drops a write).  At an unknown (X) index a
+  // write is dropped: `guard`, for a write, gets the test that the index is
+  // known; a read gives the element 0 where SystemVerilog gives X, a
+  // difference in simulation only (docs/translate.md).
+  std::string element(const Obj& o, const std::string& n, const any* idx,
+                      const any* at, std::string* guard) {
+    if (intOnly(idx)) {
+      int64_t v = 0;
+      if (!constEval(idx, v) || v < o.lo || v > o.hi)
+        refuse(at, "array index out of range");
+      return n + "(" + std::to_string(v) + ")";
+    }
+    const int64_t w = constWidth(idx);
+    if (w < 1 || w > 30) refuse(at, "array index of a width that is not known");
+    if (o.lo != 0 || o.hi < (int64_t{1} << w) - 1)
+      refuse(at, "array index that may be out of range");
+    const std::string i = ex(idx, std::to_string(w));
+    if (guard) *guard = "sv_known(" + i + ")";
+    return n + "(to_integer(" + i + "))";
+  }
+
+  static std::string elemWidth(const Obj& o) {
+    return o.sh.k == Shape::Bit ? "1" : o.sh.width;
+  }
+
   // --------------------------------------------------------- expressions
 
   // The self-determined width of an expression, a VHDL integer expression.
@@ -615,16 +646,20 @@ class SvToVhdl::Impl {
     }
     switch (e->UhdmType()) {
       case uhdmref_obj:
+        if (refObj(e).isArray) refuse(e, "whole array");
         return refObj(e).sh.width;
       case uhdmbit_select:
+        if (refObj(e).isArray) return elemWidth(refObj(e));
         return "1";
       case uhdmpart_select: {
+        if (refObj(e).isArray) refuse(e, "slice of an array");
         const part_select* p = any_cast<const part_select*>(e);
         return "(abs(" + intex(p->Left_range()) + " - " +
                intex(p->Right_range()) + ") + 1)";
       }
       case uhdmindexed_part_select: {
         const indexed_part_select* p = any_cast<const indexed_part_select*>(e);
+        if (refObj(e).isArray) refuse(e, "slice of an array");
         if (!intOnly(p->Width_expr()))
           refuse(e, "indexed part select of a width that is not constant");
         return intex(p->Width_expr());
@@ -778,11 +813,16 @@ class SvToVhdl::Impl {
     switch (e->UhdmType()) {
       case uhdmref_obj: {
         const Obj& o = refObj(e);
+        if (o.isArray) refuse(e, "whole array");
         return resized("sv_u(" + nameOf(o) + ")", o.sh.width, w);
       }
       case uhdmbit_select: {
         const bit_select* b = any_cast<const bit_select*>(e);
         const Obj& o = refObj(e);
+        if (o.isArray)
+          return resized(
+              "sv_u(" + element(o, nameOf(o), b->VpiIndex(), e, nullptr) + ")",
+              elemWidth(o), w);
         if (o.sh.k != Shape::Vec) refuse(e, "bit select of a scalar");
         std::string bit;
         if (intOnly(b->VpiIndex()))
@@ -795,6 +835,7 @@ class SvToVhdl::Impl {
       case uhdmpart_select: {
         const part_select* p = any_cast<const part_select*>(e);
         const Obj& o = refObj(e);
+        if (o.isArray) refuse(e, "slice of an array");
         if (!intOnly(p->Left_range()) || !intOnly(p->Right_range()))
           refuse(e, "part select of bounds that are not constant");
         return resized("sv_u(" + nameOf(o) + "(" +
@@ -805,6 +846,7 @@ class SvToVhdl::Impl {
       case uhdmindexed_part_select: {
         const indexed_part_select* p = any_cast<const indexed_part_select*>(e);
         const Obj& o = refObj(e);
+        if (o.isArray) refuse(e, "slice of an array");
         return resized("sv_u(" + nameOf(o) + "(" + indexedRange(p) + "))",
                        width(e), w);
       }
@@ -949,6 +991,7 @@ class SvToVhdl::Impl {
     switch (lhs ? lhs->UhdmType() : 0) {
       case uhdmref_obj: {
         const Obj& o = refObj(lhs);
+        if (o.isArray) refuse(lhs, "assignment to a whole array");
         t.text = inProcess ? nameOf(o) : o.name;
         t.width = o.sh.width;
         t.bit = o.sh.k == Shape::Bit;
@@ -957,8 +1000,17 @@ class SvToVhdl::Impl {
       case uhdmbit_select: {
         const bit_select* b = any_cast<const bit_select*>(lhs);
         const Obj& o = refObj(lhs);
-        if (o.sh.k != Shape::Vec) refuse(lhs, "bit select of a scalar");
         const std::string n = inProcess ? nameOf(o) : o.name;
+        if (o.isArray) {
+          if (!inProcess && !intOnly(b->VpiIndex()))
+            refuse(lhs,
+                   "continuous assignment to an element of a signal index");
+          t.text = element(o, n, b->VpiIndex(), lhs, &t.guard);
+          t.width = elemWidth(o);
+          t.bit = o.sh.k == Shape::Bit;
+          return t;
+        }
+        if (o.sh.k != Shape::Vec) refuse(lhs, "bit select of a scalar");
         if (intOnly(b->VpiIndex())) {
           t.text = n + "(" + intex(b->VpiIndex()) + ")";
         } else {
@@ -977,6 +1029,7 @@ class SvToVhdl::Impl {
       case uhdmpart_select: {
         const part_select* p = any_cast<const part_select*>(lhs);
         const Obj& o = refObj(lhs);
+        if (o.isArray) refuse(lhs, "assignment to a slice of an array");
         t.text = (inProcess ? nameOf(o) : o.name) + "(" +
                  sliceRange(o, p->Left_range(), p->Right_range(), lhs) + ")";
         t.width = width(lhs);
@@ -988,6 +1041,7 @@ class SvToVhdl::Impl {
         if (!intOnly(p->Base_expr()))
           refuse(lhs, "assignment to a part select of a signal base");
         const Obj& o = refObj(lhs);
+        if (o.isArray) refuse(lhs, "assignment to a slice of an array");
         t.text = (inProcess ? nameOf(o) : o.name) + "(" + indexedRange(p) + ")";
         t.width = width(lhs);
         return t;
@@ -1775,7 +1829,10 @@ class SvToVhdl::Impl {
     std::string sigs;
     auto sig = [&](const any* o, const typespec* ts, const expr* init) {
       const std::string raw(o->VpiName());
-      if (arrays.count(raw)) refuse(o, "array");
+      const array_typespec* at = any_cast<const array_typespec*>(ts);
+      // The definition holds an array as an array_typespec (#4923); an
+      // array it lost the dimension of stays a refusal.
+      if (arrays.count(raw) && at == nullptr) refuse(o, "array");
       if (m_elabSigned.count(raw)) refuse(o, "signed object");
       if (init == nullptr && m_elabInits.count(raw))
         refuse(o, "variable initializer that the definition does not hold");
@@ -1789,6 +1846,37 @@ class SvToVhdl::Impl {
       declare(o, raw);
       Shape sh;
       const std::string n = vname(raw);
+      if (at) {
+        if (init) refuse(o, "array with an initial value");
+        if (at->Ranges() == nullptr || at->Ranges()->size() != 1)
+          refuse(o, "array of more than one dimension");
+        const typespec* et = actualTs(at->Elem_typespec());
+        if (any_cast<const array_typespec*>(et))
+          refuse(o, "array of more than one dimension");
+        const range* rg = at->Ranges()->front();
+        int64_t l = 0, r = 0;
+        if (!constEval(rg->Left_expr(), l) || !constEval(rg->Right_expr(), r))
+          refuse(o, "array of bounds that are not constant");
+        if (l < 0 || r < 0) refuse(o, "array with a negative bound");
+        const std::string tn = vname(raw + "_type");
+        const std::string en = vname(raw + "_elem");
+        declare(o, raw + "_type");
+        declare(o, raw + "_elem");
+        const std::string et_ = vhdlType(et, o, sh, n);
+        if (sh.k == Shape::Vec) sh.width = std::to_string(widthOf(et));
+        sigs += "  subtype " + en + " is " + et_ + ";\n";
+        sigs += "  type " + tn + " is array (" + std::to_string(l) +
+                (l >= r ? " downto " : " to ") + std::to_string(r) + ") of " +
+                en + ";\n";
+        sigs += "  signal " + n + " : " + tn + ";\n";
+        addObj(o, n, sh, tn, nullptr);
+        for (Obj* ob : {&m_objs[o], &m_objByName[raw]}) {
+          ob->isArray = true;
+          ob->lo = std::min(l, r);
+          ob->hi = std::max(l, r);
+        }
+        return;
+      }
       const std::string t = vhdlType(ts, o, sh, n);
       std::string iv;
       if (init) {
@@ -1823,7 +1911,9 @@ class SvToVhdl::Impl {
       }
     if (m->Variables())
       for (const variables* v : *m->Variables()) {
-        if (v->UhdmType() != uhdmlogic_var)
+        if (v->UhdmType() != uhdmlogic_var &&
+            !(v->UhdmType() == uhdmarray_var &&
+              any_cast<const array_typespec*>(actualTs(v->Typespec()))))
           refuse(v, "variable that is not of bits");
         if (const logic_var* lv = any_cast<const logic_var*>(v))
           if (lv->VpiSigned()) refuse(v, "signed variable");
@@ -1983,6 +2073,7 @@ package sv2vhd_pkg is
   function sv_rep(x : unsigned; n : natural) return unsigned;
   function sv_bitsel(x : std_logic_vector; i : unsigned) return std_logic;
   function sv_in(x : std_logic_vector; i : unsigned) return boolean;
+  function sv_known(a : unsigned) return boolean;
   function sv_clog2(v : integer) return integer;
 end package sv2vhd_pkg;
 
