@@ -2554,6 +2554,22 @@ class VhdlToSv::Impl {
 
   // The object a target writes, and the static part of its selection; a
   // selection that is not static stops the prefix there.
+  // Whether the target of a concurrent assignment names its element
+  // statically.  `s(i) <= v` of a signal index drives the whole of s in VHDL
+  // (the longest static prefix), the other elements holding their value.
+  bool staticTarget(const any* lhs) {
+    if (const bit_select* b = any_cast<const bit_select*>(lhs))
+      return isStatic(b->VpiIndex());
+    if (const part_select* p = any_cast<const part_select*>(lhs))
+      return isStatic(p->Left_range()) && isStatic(p->Right_range());
+    if (const hier_path* h = any_cast<const hier_path*>(lhs)) {
+      if (h->Path_elems())
+        for (const any* e : *h->Path_elems())
+          if (!staticTarget(e)) return false;
+    }
+    return true;
+  }
+
   bool prefixOf(const any* lhs, const any*& sig, std::vector<Elem>& path) {
     if (lhs == nullptr) return false;
     if (const ref_obj* r = any_cast<const ref_obj*>(lhs)) {
@@ -3022,6 +3038,8 @@ class VhdlToSv::Impl {
     if (m->Cont_assigns())
       for (const cont_assign* ca : *m->Cont_assigns()) {
         if (ca->Delay()) refuse(ca, "signal assignment with a delay");
+        if (!staticTarget(ca->Lhs()))
+          refuse(ca, "concurrent assignment to an element of a signal index");
         Item i = at(ca);
         Ty lt = tyOf(ca->Lhs());
         std::string rhs = ex(ca->Rhs(), &lt);
