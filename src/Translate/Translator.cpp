@@ -43,6 +43,7 @@
 #include "Surelog/ErrorReporting/ErrorDefinition.h"
 #include "Surelog/ErrorReporting/Location.h"
 #include "Surelog/SourceCompile/SymbolTable.h"
+#include "Surelog/Translate/SvToVhdl.h"
 #include "Surelog/Translate/VhdlToSv.h"
 
 namespace SURELOG {
@@ -109,13 +110,6 @@ bool translateDesign(CommandLineParser* clp, ErrorContainer* errors,
     errors->addError(err);
     return false;
   }
-  if (!toSv) {
-    Location loc(symbols->registerSymbol(
-        "-sv2vhd: SystemVerilog to VHDL is not supported yet"));
-    Error err(ErrorDefinition::UHDM_TRANSLATE_NOT_WRITTEN, loc);
-    errors->addError(err);
-    return false;
-  }
   if (h == nullptr) return false;
   const UHDM::design* d = (const UHDM::design*)((const uhdm_handle*)h)->object;
   const fs::path outDir =
@@ -162,6 +156,18 @@ bool translateDesign(CommandLineParser* clp, ErrorContainer* errors,
   std::string pkgList;
 
   VhdlToSv vhdl(d);
+  SvToVhdl sv(d);
+  // The functions the VHDL translations call: compiled first.
+  if (!toSv) {
+    if (!writeFile(outDir / "sv2vhd_pkg.vhd", SvToVhdl::supportPackage())) {
+      Location loc(symbols->registerSymbol(
+          (outDir / "sv2vhd_pkg.vhd").string() + " cannot be written"));
+      Error err(ErrorDefinition::UHDM_TRANSLATE_NOT_WRITTEN, loc);
+      errors->addError(err);
+      return false;
+    }
+    pkgList += "sv2vhd_pkg.vhd\n";
+  }
   bool ok = true;
   std::string fileList;
   std::set<fs::path> written;
@@ -199,8 +205,10 @@ bool translateDesign(CommandLineParser* clp, ErrorContainer* errors,
         ok = false;
         continue;
       }
-      text = "// Translated from VHDL by Surelog -vhd2sv: " +
-             rel.generic_string() + "\n";
+      text = toSv ? "// Translated from VHDL by Surelog -vhd2sv: " +
+                        rel.generic_string() + "\n"
+                  : "-- Translated from SystemVerilog by Surelog -sv2vhd: " +
+                        rel.generic_string() + "\n";
       bool refused = false;
       // A translate_off / synthesis_off region: the model of synthesis
       // leaves it out, a simulator keeps it, and the comment cannot follow
@@ -213,7 +221,7 @@ bool translateDesign(CommandLineParser* clp, ErrorContainer* errors,
           size_t eol = source.find('\n', pos);
           if (eol == std::string::npos) eol = source.size();
           std::string l = source.substr(pos, eol - pos);
-          const size_t dash = l.find("--");
+          const size_t dash = l.find(toSv ? "--" : "//");
           if (dash != std::string::npos) {
             std::string c = l.substr(dash + 2);
             for (char& ch : c)
@@ -235,15 +243,27 @@ bool translateDesign(CommandLineParser* clp, ErrorContainer* errors,
           line++;
         }
       }
-      for (const UHDM::BaseClass* u : vhdl.unitsOf(src)) {
-        try {
-          text += "\n" + vhdl.translate(u);
-        } catch (const VhdlToSv::Refusal& r) {
-          const UHDM::BaseClass* at = r.at ? r.at : u;
-          PathId f = fileSystem->toPathId(at->VpiFile(), symbols);
-          report(ErrorDefinition::UHDM_TRANSLATE_UNSUPPORTED, f,
-                 at->VpiLineNo(), at->VpiColumnNo(), r.what);
-          refused = true;
+      auto refusal = [&](const UHDM::BaseClass* at, const std::string& what) {
+        PathId f = fileSystem->toPathId(at->VpiFile(), symbols);
+        report(ErrorDefinition::UHDM_TRANSLATE_UNSUPPORTED, f, at->VpiLineNo(),
+               at->VpiColumnNo(), what);
+        refused = true;
+      };
+      if (toSv) {
+        for (const UHDM::BaseClass* u : vhdl.unitsOf(src)) {
+          try {
+            text += "\n" + vhdl.translate(u);
+          } catch (const VhdlToSv::Refusal& r) {
+            refusal(r.at ? r.at : u, r.what);
+          }
+        }
+      } else {
+        for (const UHDM::BaseClass* u : sv.unitsOf(src)) {
+          try {
+            text += "\n" + sv.translate(u);
+          } catch (const SvToVhdl::Refusal& r) {
+            refusal(r.at ? r.at : u, r.what);
+          }
         }
       }
       if (refused) {

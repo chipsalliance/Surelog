@@ -196,13 +196,36 @@ TEST(Translator, Refusals) {
   run(d, "-parse -vhd2sv" + src("ip/leaf.vhd"), log);
   EXPECT_NE(log.find("-vhd2sv needs -o <dir>"), std::string::npos) << log;
   log.clear();
-  run(d,
-      "-parse -sv2vhd -o \"" + (d / "out").string() + "\"" +
-          src("util/parity.sv"),
-      log);
-  EXPECT_NE(log.find("-sv2vhd"), std::string::npos) << log;
-  EXPECT_NE(log.find("not supported yet"), std::string::npos) << log;
-  EXPECT_FALSE(fs::exists(d / "out" / "util"));
+  run(d, "-parse -sv2vhd" + src("util/parity.sv"), log);
+  EXPECT_NE(log.find("-sv2vhd needs -o <dir>"), std::string::npos) << log;
+}
+
+// -sv2vhd on a mixed project: SystemVerilog translated, VHDL copied, the
+// support package first in the file list, a refused file not written.
+TEST(Translator, Sv2VhdProject) {
+  const fs::path d = scratch();
+  const fs::path out = d / "out";
+  const fs::path p = fs::path(SURELOG_SOURCE_DIR) / "tests" / "TranslateSv2Vhd";
+  std::string args = "-parse -sv2vhd -o \"" + out.string() + "\"";
+  for (const char* f :
+       {"ip/cnt.sv", "rtl/top.sv", "rtl/fn.sv", "util/parity.vhd"})
+    args += " \"" + (p / f).string() + "\"";
+  std::string log;
+  run(d, args, log);
+  log = generic(log);
+  EXPECT_NE(log.find("rtl/fn.sv:4:3: Cannot translate into the target "
+                     "language: function or task"),
+            std::string::npos)
+      << log;
+  EXPECT_FALSE(fs::exists(out / "rtl" / "fn.vhd"));
+  for (const char* f :
+       {"sv2vhd_pkg.vhd", "ip/cnt.vhd", "rtl/top.vhd", "translated.f"}) {
+    SCOPED_TRACE(f);
+    ASSERT_TRUE(fs::exists(out / f)) << log;
+    EXPECT_EQ(readFile(out / f), readFile(p / "expected" / f));
+  }
+  EXPECT_EQ(readFile(out / "util" / "parity.vhd"),
+            readFile(p / "util" / "parity.vhd"));
 }
 
 // Without the options nothing is translated: the run writes no translated.f.

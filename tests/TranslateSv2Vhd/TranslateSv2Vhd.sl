@@ -1,0 +1,1 @@
+-parse -nobuiltin -sv2vhd ip/cnt.sv rtl/top.sv rtl/fn.sv util/parity.vhd

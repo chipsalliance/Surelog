@@ -589,6 +589,7 @@ set(surelog_SRC
   ${PROJECT_SOURCE_DIR}/src/DesignCompile/PrecompiledPaths.cpp
   ${PROJECT_SOURCE_DIR}/src/DesignCompile/VhdlUhdmBuilder.cpp
   ${PROJECT_SOURCE_DIR}/src/Translate/Translator.cpp
+  ${PROJECT_SOURCE_DIR}/src/Translate/SvToVhdl.cpp
   ${PROJECT_SOURCE_DIR}/src/Translate/VhdlToSv.cpp
   ${PROJECT_SOURCE_DIR}/src/ErrorReporting/Error.cpp
   ${PROJECT_SOURCE_DIR}/src/ErrorReporting/ErrorContainer.cpp
