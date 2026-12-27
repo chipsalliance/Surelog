@@ -26,6 +26,8 @@
 #include <uhdm/uhdm.h>
 #include <uhdm/vpi_uhdm.h>
 
+#include <cctype>
+#include <cstdint>
 #include <filesystem>
 #include <fstream>
 #include <set>
@@ -200,6 +202,39 @@ bool translateDesign(CommandLineParser* clp, ErrorContainer* errors,
       text = "// Translated from VHDL by Surelog -vhd2sv: " +
              rel.generic_string() + "\n";
       bool refused = false;
+      // A translate_off / synthesis_off region: the model of synthesis
+      // leaves it out, a simulator keeps it, and the comment cannot follow
+      // the translation into an expression.
+      std::string source;
+      if (readFile(src, source)) {
+        uint32_t line = 1;
+        size_t pos = 0;
+        while (pos < source.size()) {
+          size_t eol = source.find('\n', pos);
+          if (eol == std::string::npos) eol = source.size();
+          std::string l = source.substr(pos, eol - pos);
+          const size_t dash = l.find("--");
+          if (dash != std::string::npos) {
+            std::string c = l.substr(dash + 2);
+            for (char& ch : c)
+              ch = static_cast<char>(
+                  std::tolower(static_cast<unsigned char>(ch)));
+            if (c.find("translate_off") != std::string::npos ||
+                c.find("synthesis_off") != std::string::npos ||
+                c.find("synthesis off") != std::string::npos ||
+                c.find("translate off") != std::string::npos) {
+              report(ErrorDefinition::UHDM_TRANSLATE_UNSUPPORTED, ids[k], line,
+                     static_cast<uint32_t>(dash + 1),
+                     "synthesis pragma " + l.substr(dash) +
+                         " (the region it marks would not be told apart)");
+              refused = true;
+              break;
+            }
+          }
+          pos = eol + 1;
+          line++;
+        }
+      }
       for (const UHDM::BaseClass* u : vhdl.unitsOf(src)) {
         try {
           text += "\n" + vhdl.translate(u);

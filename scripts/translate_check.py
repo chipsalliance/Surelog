@@ -157,31 +157,37 @@ def gold_wrapper(ports, sv_ports, rtypes, path):
     translation's int 32) and an $assume of the range of each integer
     input: outside it the VHDL design is in error.  None when not needed."""
     svw = {n.lower(): w for (n, d, w) in sv_ports}
+    # The wrapper's ports take the translation's spelling (VHDL names are
+    # case-insensitive, the model lowercases them).
+    svn = {n.lower(): n for (n, d, w) in sv_ports}
     lines, cells, need = ["module \\gold_w"], [], False
     conns = []
     k = 0
     for i, (n, d, w) in enumerate(ports):
         gw = svw.get(n.lower(), w)
+        wn = svn.get(n.lower(), n)
+        if wn != n:
+            need = True
         rng = int_range(rtypes.get(n.lower())) if d == "input" else None
-        lines.append(f"  wire width {gw} {d} {i + 1} \\{n}")
+        lines.append(f"  wire width {gw} {d} {i + 1} \\{wn}")
         if gw == w:
-            conns.append(f"    connect \\{n} \\{n}")
+            conns.append(f"    connect \\{n} \\{wn}")
         else:
             need = True
             if d == "input":
                 if gw < w:
-                    ext = " ".join([f"\\{n} [{gw - 1}]"] * (w - gw))
-                    conns.append(f"    connect \\{n} {{ {ext} \\{n} }}")
+                    ext = " ".join([f"\\{wn} [{gw - 1}]"] * (w - gw))
+                    conns.append(f"    connect \\{n} {{ {ext} \\{wn} }}")
                 else:
-                    conns.append(f"    connect \\{n} \\{n} [{w - 1}:0]")
+                    conns.append(f"    connect \\{n} \\{wn} [{w - 1}:0]")
             else:
                 lines.append(f"  wire width {w} \\tc_{n}")
                 conns.append(f"    connect \\{n} \\tc_{n}")
                 if gw <= w:
-                    cells.append(f"  connect \\{n} \\tc_{n} [{gw - 1}:0]")
+                    cells.append(f"  connect \\{wn} \\tc_{n} [{gw - 1}:0]")
                 else:
                     ext = " ".join([f"\\tc_{n} [{w - 1}]"] * (gw - w))
-                    cells.append(f"  connect \\{n} {{ {ext} \\tc_{n} }}")
+                    cells.append(f"  connect \\{wn} {{ {ext} \\tc_{n} }}")
         if rng is None:
             continue
         lo, hi = rng
@@ -200,7 +206,7 @@ def gold_wrapper(ports, sv_ports, rtypes, path):
                       f"    parameter \\A_WIDTH {gw}",
                       f"    parameter \\B_WIDTH 64",
                       f"    parameter \\Y_WIDTH 1",
-                      f"    connect \\A \\{n}",
+                      f"    connect \\A \\{wn}",
                       f"    connect \\B {_const(bound, 64)}",
                       f"    connect \\Y \\tc_c{k}",
                       "  end",
@@ -360,14 +366,9 @@ def vhdl_conv(ty, width, sig):
                     f"to_stdlogicvector({sig})")
         return (f"{sig} <= {b}(tc_v({width - 1} downto 0));",
                 f"std_logic_vector({sig})")
-    m = re.match(r"^(integer|natural|positive)(range(-?\d+)(to|downto)"
-                 r"(-?\d+))?$", t)
-    if m:
-        lo = 0
-        if m.group(2):
-            lo = min(int(m.group(3)), int(m.group(5)))
-        elif m.group(1) == "integer":
-            lo = -1
+    rng = int_range(t)
+    if rng is not None:
+        lo = rng[0]
         if lo < 0:
             return (f"{sig} <= to_integer(signed(tc_v({width - 1} downto 0)));",
                     f"std_logic_vector(to_signed({sig}, {width}))")

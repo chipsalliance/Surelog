@@ -462,6 +462,35 @@ class VhdlToSv::Impl {
   }
 
   // The initial value of an object, as an initializer (" = v"), or "".
+  // The initializer giving an integer object its VHDL initial value
+  // T'left when SystemVerilog's 0 differs; empty for other types.
+  std::string intLeft(const any* o) {
+    const typespec* ts = objTs(o);
+    Ty t = tyOfTs(ts, o);
+    if (t.k != Ty::Int) return "";
+    const range* r = nullptr;
+    if (const int_typespec* it = any_cast<const int_typespec*>(ts))
+      if (it->Ranges() && !it->Ranges()->empty()) r = it->Ranges()->front();
+    if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts)) {
+      // A ranged integer held as a vector: the range is its alias's.
+      if (const int_typespec* it =
+              any_cast<const int_typespec*>(actualTs(lt->Typedef_alias())))
+        if (it->Ranges() && !it->Ranges()->empty()) r = it->Ranges()->front();
+    }
+    if (r == nullptr) {
+      if (t.rangedInt) refuse(o, "integer port whose range is not known");
+      return " = -2147483648";
+    }
+    int64_t v = 0;
+    if (constEval(r->Left_expr(), v) && v == 0) return "";
+    return " = " + intOperandOf(r->Left_expr(), t);
+  }
+
+  std::string intOperandOf(const expr* x, const Ty& t) {
+    Ty want = t;
+    return ex(x, &want);
+  }
+
   std::string initializer(const any* o, const expr* init) {
     if (init == nullptr) return "";
     Ty t = tyOfTs(objTs(o), o);
@@ -2809,6 +2838,17 @@ class VhdlToSv::Impl {
       for (const array_net* n : *m->Array_nets())
         netOf[std::string(n->VpiName())] = n;
     std::set<const any*> portNets;
+    // The signals processes write: an output port among them is a variable,
+    // which starts at T'left in VHDL.
+    std::set<const any*> procWritten;
+    if (m->Process())
+      for (const process_stmt* p : *m->Process()) {
+        std::set<const any*> rd;
+        const any* body = any_cast<const always*>(p)->Stmt();
+        if (const event_control* ec = any_cast<const event_control*>(body))
+          body = ec->Stmt();
+        stmtSignals(body, rd, procWritten);
+      }
     out += " (\n";
     if (m->Ports())
       for (size_t i = 0; i < m->Ports()->size(); i++) {
@@ -2833,6 +2873,9 @@ class VhdlToSv::Impl {
             refuse(p, "output port with an initial value");
           Ty t = tyOfTs(objTs(p), p);
           s += " = " + ex(n->Expr(), &t);
+        } else if (n && p->VpiDirection() == vpiOutput &&
+                   procWritten.count(n)) {
+          s += intLeft(p);
         }
         out += s + (i + 1 < m->Ports()->size() ? ",\n" : "\n");
       }
