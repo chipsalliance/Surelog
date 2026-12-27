@@ -907,6 +907,11 @@ void UhdmWriter::writeNets(DesignComponent* mod,
         orig_net->getFileContent()->populateCoreMembers(
             orig_net->getNodeId(), orig_net->getNodeId(), dest_net);
         dest_net->VpiNetType(UhdmWriter::getVpiNetType(orig_net->getType()));
+        // A definition's `wire signed [3:0] s;` is signed, as the elaborated
+        // net is (NetlistElaboration::elabSignal).
+        if (instance == nullptr && orig_net->isSigned())
+          if (logic_net* ln = any_cast<logic_net*>(dest_net))
+            ln->VpiSigned(true);
         dest_net->VpiParent(parent);
         dest_nets->push_back(dest_net);
 
