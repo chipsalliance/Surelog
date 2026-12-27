@@ -493,6 +493,17 @@ class VhdlToSv::Impl {
                                   "extended identifier " + n + " with a space"};
       return "\\" + n + " ";
     }
+    // A name with another character (a user attribute, e'attr): escaped.
+    bool plain = !n.empty() && !std::isdigit(static_cast<unsigned char>(n[0]));
+    for (char c : n)
+      if (!std::isalnum(static_cast<unsigned char>(c)) && c != '_' && c != '$')
+        plain = false;
+    if (!plain && !n.empty()) {
+      for (char c : n)
+        if (std::isspace(static_cast<unsigned char>(c)))
+          throw VhdlToSv::Refusal{nullptr, "name " + n + " with a space"};
+      return "\\" + n + " ";
+    }
     return n;
   }
 
@@ -708,10 +719,12 @@ class VhdlToSv::Impl {
                               : nullptr;
         if (const ref_obj* r = any_cast<const ref_obj*>(last)) {
           const typespec* ts = nullptr;
-          if (const any* a = r->Actual_group()) ts = objTs(a);
+          const any* a = r->Actual_group();
+          if (a) ts = objTs(a);
           if (ts == nullptr) ts = actualTs(r->Typespec());
           if (ts) {
-            Ty t = tyOfTs(ts, x);
+            Ty t =
+                tyOfTs(ts, a && a->UhdmType() == uhdmtypespec_member ? a : x);
             // The member, then its selection.
             if (last->UhdmType() == uhdmbit_select) return elementTy(t, x);
             if (const part_select* p = any_cast<const part_select*>(last)) {
@@ -868,6 +881,10 @@ class VhdlToSv::Impl {
       case vpiBitNandOp:
       case vpiBitNorOp: {
         Ty a = tyOf(ops.at(0));
+        if (a.k == Ty::Bit) {
+          Ty b = tyOf(ops.at(1));
+          if (b.k == Ty::Vec) return b;
+        }
         return a;
       }
       case vpiLShiftOp:
@@ -1093,6 +1110,43 @@ class VhdlToSv::Impl {
     return std::to_string(v);
   }
 
+  // Whether an expression is static: literals, generics and constants, and
+  // operations of them.
+  bool isStatic(const any* x) {
+    if (x == nullptr) return false;
+    if (x->UhdmType() == uhdmconstant) return true;
+    if (const ref_obj* r = any_cast<const ref_obj*>(x))
+      return x->UhdmType() == uhdmref_obj &&
+             any_cast<const parameter*>(r->Actual_group()) != nullptr;
+    if (const operation* o = any_cast<const operation*>(x)) {
+      for (const any* a : operands(o))
+        if (!isStatic(a)) return false;
+      return true;
+    }
+    return false;
+  }
+
+  // The selection of a slice of a vector of type `ts`: [l:r] of static
+  // bounds; [low +: width] of a constant width otherwise (the lowest index
+  // in the vector's direction).
+  std::string slice(const part_select* p, const typespec* ts) {
+    if (isStatic(p->Left_range()) && isStatic(p->Right_range()))
+      return "[" + intOperand(p->Left_range()) + ":" +
+             intOperand(p->Right_range()) + "]";
+    const logic_typespec* lt = any_cast<const logic_typespec*>(ts);
+    if (lt == nullptr || lt->Ranges() == nullptr || lt->Ranges()->empty())
+      refuse(p, "slice of a value whose direction is not known");
+    const bool up = lt->Ranges()->front()->VhpiIsUpP();
+    Lin L = lin(p->Left_range()), R = lin(p->Right_range());
+    Lin w = up ? R - L + Lin::of(1) : L - R + Lin::of(1);
+    if (!w.isConst() || w.c <= 0)
+      refuse(p,
+             "slice whose bounds are not static and whose length is not "
+             "constant");
+    return "[" + intOperand(up ? p->Left_range() : p->Right_range()) +
+           " +: " + std::to_string(w.c) + "]";
+  }
+
   std::string sizeCast(const Lin& w, const std::string& e) {
     std::string ws = w.str();
     if (w.isConst()) return ws + "'(" + e + ")";
@@ -1118,10 +1172,46 @@ class VhdlToSv::Impl {
     return logicLike(a) && logicLike(b);
   }
 
+  // An operand of a logical operation: a bit with a vector (VHDL-2008) is
+  // applied to each element, replicated.
+  std::string bitOperand(const operation* o, const any* x, const Ty& t,
+                         const Ty& other) {
+    if (t.k == Ty::Bit && other.k == Ty::Vec) {
+      if (!other.hasWidth)
+        refuse(o,
+               "logical operation of a bit and an "
+               "unsized vector");
+      return "{" + other.w.str() + "{" + ex(x) + "}}";
+    }
+    return ex(x);
+  }
+
   std::string binary(const operation* o, std::string_view svOp) {
     std::vector<const any*> ops = operands(o);
     return "(" + intOperand(ops.at(0)) + " " + std::string(svOp) + " " +
            intOperand(ops.at(1)) + ")";
+  }
+
+  // A numeric comparison compares the values: of an unsigned vector and a
+  // signed value (a signed vector, an integer), the unsigned one is
+  // extended by a zero bit and compared signed (SystemVerilog would compare
+  // both unsigned).
+  std::string compare(const operation* o, std::string_view svOp) {
+    std::vector<const any*> ops = operands(o);
+    Ty a = tyOf(ops.at(0)), b = tyOf(ops.at(1));
+    auto isSigned = [](const Ty& t) {
+      return (t.k == Ty::Vec && t.numeric && t.sign) || t.k == Ty::Int;
+    };
+    auto isUnsigned = [](const Ty& t) {
+      return t.k == Ty::Vec && t.numeric && !t.sign;
+    };
+    auto side = [&](const any* x, const Ty& t, const Ty& other) {
+      if (isUnsigned(t) && isSigned(other))
+        return "$signed({1'b0, " + ex(x) + "})";
+      return intOperand(x);
+    };
+    return "(" + side(ops.at(0), a, b) + " " + std::string(svOp) + " " +
+           side(ops.at(1), b, a) + ")";
   }
 
   // The value of a static integer expression of literals; false when it has
@@ -1203,8 +1293,8 @@ class VhdlToSv::Impl {
           refuse(o, "array equality of vectors whose lengths may differ");
         }
         const bool exact = exactCompare(a, b);
-        return binary(o, exact ? (op == vpiEqOp ? "===" : "!==")
-                               : (op == vpiEqOp ? "==" : "!="));
+        if (exact) return binary(o, op == vpiEqOp ? "===" : "!==");
+        return compare(o, op == vpiEqOp ? "==" : "!=");
       }
       case vpiLtOp:
       case vpiLeOp:
@@ -1221,7 +1311,7 @@ class VhdlToSv::Impl {
                         : op == vpiLeOp ? "<="
                         : op == vpiGtOp ? ">"
                                         : ">=";
-        return binary(o, s);
+        return compare(o, s);
       }
       case vpiLogAndOp:
         return "(" + ex(ops.at(0)) + " && " + ex(ops.at(1)) + ")";
@@ -1312,7 +1402,8 @@ class VhdlToSv::Impl {
           return "(" + ex(ops.at(0)) + " " + s + " " + ex(ops.at(1)) + ")";
         }
         const char* s = op == vpiBitAndOp ? "&" : op == vpiBitOrOp ? "|" : "^";
-        return "(" + ex(ops.at(0)) + " " + s + " " + ex(ops.at(1)) + ")";
+        return "(" + bitOperand(o, ops.at(0), a, b) + " " + s + " " +
+               bitOperand(o, ops.at(1), b, a) + ")";
       }
       case vpiBitXnorOp:
       case vpiBitNandOp:
@@ -1324,10 +1415,11 @@ class VhdlToSv::Impl {
         const char* s = op == vpiBitXnorOp   ? "^"
                         : op == vpiBitNandOp ? "&"
                                              : "|";
-        std::string e =
-            "~(" + ex(ops.at(0)) + " " + s + " " + ex(ops.at(1)) + ")";
+        std::string e = "~(" + bitOperand(o, ops.at(0), a, b) + " " + s + " " +
+                        bitOperand(o, ops.at(1), b, a) + ")";
         if (a.k == Ty::Bool) refuse(o, "nand / nor / xnor on booleans");
         if (a.k == Ty::Vec) return sizeCast(a.w, e);
+        if (b.k == Ty::Vec) return sizeCast(b.w, e);
         return "1'(" + e + ")";
       }
       case vpiLShiftOp:
@@ -1629,8 +1721,7 @@ class VhdlToSv::Impl {
         const part_select* p = any_cast<const part_select*>(x);
         const any* a = p->Actual_group();
         if (a == nullptr) refuse(x, "slice of an unresolved name");
-        return declName(a) + "[" + intOperand(p->Left_range()) + ":" +
-               intOperand(p->Right_range()) + "]";
+        return declName(a) + slice(p, objTs(a));
       }
       case uhdmhier_path: {
         const hier_path* h = any_cast<const hier_path*>(x);
@@ -1656,8 +1747,10 @@ class VhdlToSv::Impl {
               s += "[" + intOperand(b->VpiIndex()) + "]";
             } else if (const part_select* ps =
                            any_cast<const part_select*>(e)) {
-              s += "[" + intOperand(ps->Left_range()) + ":" +
-                   intOperand(ps->Right_range()) + "]";
+              const typespec* ets = nullptr;
+              if (const any* ea = r->Actual_group()) ets = objTs(ea);
+              if (ets == nullptr) ets = actualTs(r->Typespec());
+              s += slice(ps, ets);
             } else if (e->UhdmType() != uhdmref_obj) {
               refuse(e, "selected name element");
             }
@@ -1760,6 +1853,8 @@ class VhdlToSv::Impl {
       }
       case uhdmint_typespec:
       case uhdminteger_typespec: {
+        // (A record member of a range-constrained integer too: the model
+        // holds it as an integer.)
         return "int";
       }
       case uhdmarray_typespec: {
@@ -2158,14 +2253,42 @@ class VhdlToSv::Impl {
       refuse(p, "process without a sensitivity list (wait statements)");
     }
     // The declarations of the process.
+    // The declarations of the process: its types, constants and variables,
+    // in their order.
     std::string decls;
-    if (const scope* sc = any_cast<const scope*>(body))
+    if (const scope* sc = any_cast<const scope*>(body)) {
+      std::vector<Item> ds;
+      std::set<std::tuple<uint32_t, uint32_t, std::string>> seenTypes;
+      if (sc->Typespecs())
+        for (const typespec* ts : *sc->Typespecs())
+          if (declaredType(ts) &&
+              seenTypes
+                  .emplace(ts->VpiLineNo(), ts->VpiColumnNo(),
+                           std::string(ts->VpiName()))
+                  .second) {
+            Item i = at(ts);
+            i.text = "    " + typedefOf(ts);
+            ds.push_back(i);
+          }
+      auto pas = paramAssigns(sc);
+      if (sc->Parameters())
+        for (const any* a : *sc->Parameters()) {
+          const parameter* prm = any_cast<const parameter*>(a);
+          if (prm == nullptr) refuse(a, "declaration in a process");
+          Item i = at(prm);
+          i.text = "    " + paramDecl(prm, pas[prm], true) + ";\n";
+          ds.push_back(i);
+        }
       if (sc->Variables())
         for (const variables* v : *sc->Variables()) {
-          ind(decls, 2);
-          decls += decl(objTs(v), v, declName(v)) + initializer(v, v->Expr()) +
-                   ";\n";
+          Item i = at(v);
+          i.text = "    " + decl(objTs(v), v, declName(v)) +
+                   initializer(v, v->Expr()) + ";\n";
+          ds.push_back(i);
         }
+      sortItems(ds);
+      for (const Item& i : ds) decls += i.text;
+    }
     const std::string label =
         body && body->UhdmType() == uhdmnamed_begin && !body->VpiName().empty()
             ? declName(body)

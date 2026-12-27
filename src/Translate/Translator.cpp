@@ -147,6 +147,20 @@ bool translateDesign(CommandLineParser* clp, ErrorContainer* errors,
         failed.insert(canon(fileSystem->toPlatformAbsPath(l.m_fileId)));
   }
 
+  // The files that hold packages and no module: first in translated.f,
+  // as SystemVerilog compiles a package before its use (VHDL analysis
+  // order may differ from the command line's).
+  std::set<fs::path> pkgFiles, modFiles;
+  if (d->AllPackages())
+    for (const UHDM::package* p : *d->AllPackages())
+      if (!p->VpiFile().empty())
+        pkgFiles.insert(canon(fs::path(std::string(p->VpiFile()))));
+  if (d->AllModules())
+    for (const UHDM::module_inst* m : *d->AllModules())
+      if (!m->VpiFile().empty())
+        modFiles.insert(canon(fs::path(std::string(m->VpiFile()))));
+  std::string pkgList;
+
   VhdlToSv vhdl(d);
   bool ok = true;
   std::string fileList;
@@ -214,9 +228,11 @@ bool translateDesign(CommandLineParser* clp, ErrorContainer* errors,
     }
     report(ErrorDefinition::UHDM_TRANSLATE_WRITTEN, ids[k], 0, 0,
            dst.string() + (isVhdl != toSv ? " (copied)" : ""));
-    fileList += dst.lexically_relative(outDir).string() + "\n";
+    std::string& list =
+        pkgFiles.count(src) && !modFiles.count(src) ? pkgList : fileList;
+    list += dst.lexically_relative(outDir).string() + "\n";
   }
-  if (!writeFile(outDir / "translated.f", fileList)) ok = false;
+  if (!writeFile(outDir / "translated.f", pkgList + fileList)) ok = false;
   return ok;
 }
 

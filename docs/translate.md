@@ -12,7 +12,9 @@ reserved, and for now it reports that it is not supported yet (#4909).
 - A file that holds several design units gives one file with the same
   units, in the same order.
 - `<dir>/translated.f` lists the outputs in the order of the sources, with
-  paths relative to `<dir>`.
+  paths relative to `<dir>`. The one exception: files that hold only
+  packages come first, because SystemVerilog compiles a package before its
+  use and the command line need not follow that order.
 - A file is not written when one of its units cannot be translated, or when
   its source has errors. In both cases the error says why (UH0771, UH0772).
 - Surelog's own outputs (`slpp_all/`) are under `<dir>` too, because `-o` is

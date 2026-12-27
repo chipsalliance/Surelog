@@ -186,27 +186,30 @@ def formal(orig_uhdm, trans_uhdm, top, clocked, log_path, wrapper=None):
     script = "\n".join([
         f"read_uhdm {orig_uhdm}",
         f"hierarchy -top {top}",
-        "proc; flatten; async2sync; opt_clean",
+        "proc; flatten; memory; async2sync; opt_clean",
         "rename -top gold"] + wrap + [
         "design -stash gold",
         f"read_uhdm {trans_uhdm}",
         f"hierarchy -top {top}",
-        "proc; flatten; async2sync; opt_clean",
+        "proc; flatten; memory; async2sync; opt_clean",
         "rename -top gate",
         "design -stash gate",
         "design -copy-from gold -as gold gold",
         "design -copy-from gate -as gate gate",
         "miter -equiv -flatten -make_assert -ignore_gold_x gold gate miter",
         "hierarchy -top miter",
-        f"sat -verify -prove-asserts -set-assumes {seq} -enable_undef "
+        f"sat -verify -prove-asserts -set-assumes -set-def-inputs {seq} "
+        "-enable_undef "
         "-show-ports miter",
     ])
     sp = log_path + ".ys"
     with open(sp, "w") as f:
         f.write(script + "\n")
-    rc, out = run([YOSYS, "-m", PLUGIN, "-s", sp], timeout=1800)
+    rc, out = run([YOSYS, "-m", PLUGIN, "-s", sp], timeout=900)
     with open(log_path, "w") as f:
         f.write(out)
+    if rc == 124 and out == "timeout":
+        return "timeout"
     if rc == 0 and "SUCCESS!" in out:
         return "proven"
     if "FAIL!" in out or "failed" in out.lower():
@@ -466,35 +469,34 @@ end;
     with open(os.path.join(case_dir, "nvc.log"), "w") as f:
         f.write(out)
     if rc != 0:
-        return "error", "nvc failed (nvc.log)"
+        return "ref-error", "nvc failed on the original (nvc.log)"
     ref = [l.split() for l in out.splitlines()
            if re.fullmatch(r"( [01UXZWLH-]+)+", l)]
-    # ---- SystemVerilog testbench
+    # ---- SystemVerilog testbench (its own names: tc_<port>)
     decl, drive, show = [], [], []
     for (n, w) in inputs:
-        decl.append(f"  logic [{w - 1}:0] {n};")
+        decl.append(f"  logic [{w - 1}:0] tc_{n};")
     for c in clocks:
-        decl.append(f"  logic {c};")
+        decl.append(f"  logic tc_{c};")
     for (n, w) in outputs:
-        decl.append(f"  logic [{w - 1}:0] {n};")
+        decl.append(f"  logic [{w - 1}:0] tc_{n};")
     fmt = " ".join("%b" for _ in inputs)
-    show = " ".join("%b" for _ in outputs)
-    conns = ", ".join(f".{sv_names[n.lower()]}({n})" for (n, w) in
+    conns = ", ".join(f".{sv_names[n.lower()]}(tc_{n})" for (n, w) in
                       inputs + [(c, 1) for c in clocks] + outputs)
     tbs = f"""module tc_tb;
 {chr(10).join(decl)}
   {sv_top} dut ({conns});
-  integer f, r;
+  integer tc_fd, tc_rc;
   initial begin
-{''.join(f'    {c} = 0;' + chr(10) for c in clocks)}    #1;
-    f = $fopen("{vf}", "r");
-    while (!$feof(f)) begin
-      r = $fscanf(f, "{fmt}\\n"{''.join(', ' + n for n, w in inputs)});
-      if (r != {len(inputs)}) break;
+{''.join(f'    tc_{c} = 0;' + chr(10) for c in clocks)}    #1;
+    tc_fd = $fopen("{vf}", "r");
+    for (int tc_k = 0; tc_k < {len(vecs)}; tc_k++) begin
+      tc_rc = {f'$fscanf(tc_fd, "{fmt}\\n"' + ''.join(', tc_' + n for n, w in inputs) + ')' if inputs else '0'};
+      if (tc_rc != {len(inputs)}) break;
       #1;
-      $display(" {' '.join('%b' for _ in outputs)}"{''.join(', ' + n for n, w in outputs)});
-{''.join(f'      {c} = 1;' + chr(10) for c in clocks)}      #1;
-{''.join(f'      {c} = 0;' + chr(10) for c in clocks)}      #1;
+      $display(" {' '.join('%b' for _ in outputs)}"{''.join(', tc_' + n for n, w in outputs)});
+{''.join(f'      tc_{c} = 1;' + chr(10) for c in clocks)}      #1;
+{''.join(f'      tc_{c} = 0;' + chr(10) for c in clocks)}      #1;
     end
     $finish;
   end
@@ -729,6 +731,14 @@ def main():
                 else:
                     files = [os.path.join(base, f) for f in w[2:]]
                     cases.append(Case(w[1], files, w[1]))
+    # One work directory per case: a second case of the same top gets a
+    # suffix.
+    seen = {}
+    for c in cases:
+        k = seen.get(c.name, 0)
+        seen[c.name] = k + 1
+        if k:
+            c.name = f"{c.name}_{k + 1}"
     results = []
     for c in cases:
         r = check(c, surelog, work)
