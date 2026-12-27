@@ -1119,9 +1119,9 @@ class VhdlToSv::Impl {
       return x->UhdmType() == uhdmref_obj &&
              any_cast<const parameter*>(r->Actual_group()) != nullptr;
     if (const operation* o = any_cast<const operation*>(x)) {
-      for (const any* a : operands(o))
-        if (!isStatic(a)) return false;
-      return true;
+      std::vector<const any*> ops = operands(o);
+      return std::all_of(ops.begin(), ops.end(),
+                         [this](const any* a) { return isStatic(a); });
     }
     return false;
   }
@@ -1130,10 +1130,23 @@ class VhdlToSv::Impl {
   // bounds; [low +: width] of a constant width otherwise (the lowest index
   // in the vector's direction).
   std::string slice(const part_select* p, const typespec* ts) {
-    if (isStatic(p->Left_range()) && isStatic(p->Right_range()))
+    const logic_typespec* lt = any_cast<const logic_typespec*>(ts);
+    if (isStatic(p->Left_range()) && isStatic(p->Right_range())) {
+      // A slice runs in the direction of its vector: bounds the other way
+      // round make a null slice, which SystemVerilog has not.
+      __int128 l, r, vl, vr;
+      if (lt && lt->Ranges() && !lt->Ranges()->empty() &&
+          constEval(p->Left_range(), l) && constEval(p->Right_range(), r)) {
+        const range* vr0 = lt->Ranges()->front();
+        bool up = vr0->VhpiIsUpP();
+        if (constEval(vr0->Left_expr(), vl) &&
+            constEval(vr0->Right_expr(), vr) && vl != vr)
+          up = vl < vr;
+        if (up ? l > r : l < r) refuse(p, "null slice");
+      }
       return "[" + intOperand(p->Left_range()) + ":" +
              intOperand(p->Right_range()) + "]";
-    const logic_typespec* lt = any_cast<const logic_typespec*>(ts);
+    }
     if (lt == nullptr || lt->Ranges() == nullptr || lt->Ranges()->empty())
       refuse(p, "slice of a value whose direction is not known");
     const bool up = lt->Ranges()->front()->VhpiIsUpP();
