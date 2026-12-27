@@ -1,0 +1,2296 @@
+/*
+ Copyright 2026 Alain Dargelas
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+ http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ */
+
+/*
+ * File:   SvToVhdl.cpp
+ *
+ * SystemVerilog -> VHDL-2008, from the UHDM definitions of the modules.
+ *
+ * The SystemVerilog meaning is kept, where VHDL differs:
+ * - a SystemVerilog expression is sized by its context: each operand of
+ *   an operator whose width its context gives (+ - * / % & | ^ ~ ?: <<)
+ *   is extended or cut to the width of the context, the assigned target
+ *   or the widest operand of a relation, before the operation (numeric_std
+ *   `unsigned` of that length); a relation, a reduction and a logical
+ *   operator are one bit;
+ * - an unsized decimal literal and a parameter are 32-bit integers: an
+ *   expression of them only is computed as a VHDL integer;
+ * - the blocking assignments of a combinational process are to variables,
+ *   which the process copies to their signals at its end, so that a read
+ *   after a write sees the new value;
+ * - a division by zero and a read beyond a vector give X, a write beyond a
+ *   vector does nothing (functions of sv2vhd_pkg);
+ * - a clocked process is the template of an always_ff: an edge, and at
+ *   most one asynchronous reset tested first.
+ * Signed arithmetic, 4-state literals, arrays, structures, functions,
+ * generate, loops and everything else are refused for now.
+ */
+
+#include "Surelog/Translate/SvToVhdl.h"
+
+#include <uhdm/uhdm.h>
+#include <uhdm/uhdm_vpi_user.h>
+
+#include <algorithm>
+#include <cctype>
+#include <cstdint>
+#include <exception>
+#include <filesystem>
+#include <map>
+#include <memory>
+#include <regex>
+#include <set>
+#include <string>
+#include <string_view>
+#include <system_error>
+#include <unordered_set>
+#include <utility>
+#include <vector>
+
+namespace SURELOG {
+
+using namespace UHDM;  // NOLINT
+
+namespace {
+
+std::string lower(std::string_view s) {
+  std::string r(s);
+  for (char& c : r) c = static_cast<char>(std::tolower((unsigned char)c));
+  return r;
+}
+
+std::string_view unitName(std::string_view n) {
+  if (size_t at = n.find('@'); at != std::string_view::npos)
+    return n.substr(at + 1);
+  return n;
+}
+
+const std::unordered_set<std::string_view>& vhdlKeywords() {
+  static const std::unordered_set<std::string_view> k = {
+      "abs", "access", "after", "alias", "all", "and", "architecture", "array",
+      "assert", "assume", "assume_guarantee", "attribute", "begin", "block",
+      "body", "buffer", "bus", "case", "component", "configuration", "constant",
+      "context", "cover", "default", "disconnect", "downto", "else", "elsif",
+      "end", "entity", "exit", "fairness", "file", "for", "force", "function",
+      "generate", "generic", "group", "guarded", "if", "impure", "in",
+      "inertial", "inout", "is", "label", "library", "linkage", "literal",
+      "loop", "map", "mod", "nand", "new", "next", "nor", "not", "null", "of",
+      "on", "open", "or", "others", "out", "package", "parameter", "port",
+      "postponed", "private", "procedure", "process", "property", "protected",
+      "pure", "range", "record", "register", "reject", "release", "rem",
+      "report", "restrict", "restrict_guarantee", "return", "rol", "ror",
+      "select", "sequence", "severity", "shared", "signal", "sla", "sll", "sra",
+      "srl", "strong", "subtype", "then", "to", "transport", "type",
+      "unaffected", "units", "until", "use", "variable", "view", "vmode",
+      "vprop", "vunit", "wait", "when", "while", "with", "xnor", "xor",
+      // The names the translation declares itself.
+      "ieee", "std_logic", "std_logic_vector", "unsigned", "signed", "integer",
+      "natural", "boolean", "maximum", "resize", "rising_edge", "falling_edge",
+      "to_integer", "to_unsigned", "std", "work"};
+  return k;
+}
+
+// Whether a name is a basic VHDL identifier: a letter, then letters,
+// digits and single underscores, not ending in one.
+bool basicIdentifier(std::string_view n) {
+  if (n.empty() || !std::isalpha((unsigned char)n[0])) return false;
+  for (size_t i = 0; i < n.size(); i++) {
+    const char c = n[i];
+    if (c == '_') {
+      if (i + 1 == n.size() || n[i + 1] == '_') return false;
+    } else if (!std::isalnum((unsigned char)c)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// A SystemVerilog name as VHDL: itself, or an extended identifier.
+std::string vname(std::string_view n) {
+  if (basicIdentifier(n) && vhdlKeywords().count(lower(n)) == 0)
+    return std::string(n);
+  std::string r = "\\";
+  for (char c : n) {
+    if (c == '\\') r += '\\';
+    r += c;
+  }
+  return r + "\\";
+}
+
+}  // namespace
+
+class SvToVhdl::Impl {
+ public:
+  explicit Impl(const design* d) : m_design(d) {
+    if (d->TopModules())
+      for (const module_inst* m : *d->TopModules()) collectInsts(m);
+  }
+
+  [[noreturn]] static void refuse(const any* at, const std::string& what) {
+    throw Refusal{at, what};
+  }
+
+  std::vector<const any*> unitsOf(const std::filesystem::path& file) const {
+    std::vector<const any*> v;
+    auto same = [&](std::string_view f) {
+      std::error_code ec;
+      return std::filesystem::weakly_canonical(std::filesystem::path(f), ec) ==
+             file;
+    };
+    if (m_design->AllModules())
+      for (const module_inst* m : *m_design->AllModules())
+        if (m->VpiLanguage() != vpiVhdlLanguage && same(m->VpiFile()))
+          v.push_back(m);
+    std::stable_sort(v.begin(), v.end(), [](const any* a, const any* b) {
+      return a->VpiLineNo() < b->VpiLineNo();
+    });
+    return v;
+  }
+
+  std::string translate(const any* unit) {
+    const module_inst* m = any_cast<const module_inst*>(unit);
+    if (m == nullptr) refuse(unit, "design unit that is not a module");
+    try {
+      return module_(m);
+    } catch (const std::exception& e) {
+      // A shape of the model this translation did not foresee.
+      refuse(unit,
+             std::string("construct of an unexpected form (") + e.what() + ")");
+    }
+  }
+
+ private:
+  // ---------------------------------------------------------------- types
+
+  // A value's shape: a scalar bit, a vector, or a 32-bit integer
+  // (a parameter, an unsized literal).
+  struct Shape {
+    enum Kind { Bit, Vec, Int } k = Bit;
+    std::string width;  // VHDL integer expression
+  };
+
+  static const typespec* actualTs(const ref_typespec* r) {
+    return r ? r->Actual_typespec() : nullptr;
+  }
+
+  // The vector range of a typespec: "" for a scalar.  Refuses what is not
+  // a bit or a one-dimensional packed vector of bits.
+  std::string rangeOf(const typespec* ts, const any* at, bool* scalar) {
+    *scalar = true;
+    if (ts == nullptr) return "";
+    if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts)) {
+      if (lt->VpiSigned()) refuse(at, "signed type");
+      if (lt->Ranges() == nullptr || lt->Ranges()->empty()) return "";
+      if (lt->Ranges()->size() != 1)
+        refuse(at, "vector of more than one dimension");
+      if (const logic_typespec* el =
+              any_cast<const logic_typespec*>(actualTs(lt->Elem_typespec())))
+        if (el->Ranges() && !el->Ranges()->empty())
+          refuse(at, "vector of more than one dimension");
+      *scalar = false;
+      return rangeText(lt->Ranges()->front(), at);
+    }
+    if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts)) {
+      if (bt->VpiSigned()) refuse(at, "signed type");
+      if (bt->Ranges() == nullptr || bt->Ranges()->empty()) return "";
+      if (bt->Ranges()->size() != 1)
+        refuse(at, "vector of more than one dimension");
+      *scalar = false;
+      return rangeText(bt->Ranges()->front(), at);
+    }
+    refuse(at, "type that is not a bit or a vector of bits");
+  }
+
+  std::string rangeText(const range* r, const any* at) {
+    const std::string l = intex(r->Left_expr()), rr = intex(r->Right_expr());
+    int64_t lv = 0, rv = 0;
+    const bool lk = constEval(r->Left_expr(), lv),
+               rk = constEval(r->Right_expr(), rv);
+    if (!lk || !rk) refuse(at, "vector range whose direction is not known");
+    if (lv < 0 || rv < 0) refuse(at, "vector range with a negative bound");
+    return l + (lv >= rv ? " downto " : " to ") + rr;
+  }
+
+  // The declared VHDL type of a SystemVerilog object, and its shape.
+  std::string vhdlType(const typespec* ts, const any* at, Shape& sh,
+                       const std::string& name) {
+    bool scalar = true;
+    const std::string r = rangeOf(ts, at, &scalar);
+    if (scalar) {
+      sh.k = Shape::Bit;
+      sh.width = "1";
+      return "std_logic";
+    }
+    sh.k = Shape::Vec;
+    sh.width = name + "'length";
+    return "std_logic_vector(" + r + ")";
+  }
+
+  // --------------------------------------------------------------- values
+
+  // A constant's bits, MSB first, `n` of them; false when it has X / Z
+  // digits.
+  static bool constBits(const constant* k, int64_t n, std::string& bits) {
+    std::string_view v = k->VpiValue();
+    std::string b;
+    auto colon = v.find(':');
+    if (colon == std::string_view::npos) return false;
+    std::string_view kind = v.substr(0, colon), digits = v.substr(colon + 1);
+    if (kind == "BIN") {
+      b = std::string(digits);
+    } else if (kind == "HEX" || kind == "OCT") {
+      const int per = kind == "HEX" ? 4 : 3;
+      for (char c : digits) {
+        int d;
+        if (c >= '0' && c <= '9')
+          d = c - '0';
+        else if (c >= 'a' && c <= 'f')
+          d = c - 'a' + 10;
+        else if (c >= 'A' && c <= 'F')
+          d = c - 'A' + 10;
+        else
+          return false;
+        for (int i = per - 1; i >= 0; i--) b += ((d >> i) & 1) ? '1' : '0';
+      }
+    } else if (kind == "UINT" || kind == "INT" || kind == "DEC") {
+      int64_t x = 0;
+      try {
+        x = std::stoll(std::string(digits));
+      } catch (...) {
+        return false;
+      }
+      for (int64_t i = std::min<int64_t>(n, 64) - 1; i >= 0; i--)
+        b += ((static_cast<uint64_t>(x) >> i) & 1) ? '1' : '0';
+      if (n > 64) b = std::string(n - 64, x < 0 ? '1' : '0') + b;
+    } else {
+      return false;
+    }
+    if (b.find_first_not_of("01") != std::string::npos) return false;
+    if (static_cast<int64_t>(b.size()) > n)
+      b = b.substr(b.size() - n);
+    else
+      b = std::string(n - b.size(), '0') + b;
+    bits = b;
+    return true;
+  }
+
+  // The width of a sized constant; an unsized based literal ('h1) has 32.
+  static int64_t constSize(const constant* k) {
+    std::string_view d = k->VpiDecompile();
+    if (d.empty() || d[0] != '\'') return k->VpiSize() > 0 ? k->VpiSize() : 32;
+    // At least 32 bits, more when the value needs them (as Verilator and
+    // yosys read it).
+    size_t i = 1;
+    if (i < d.size() && (d[i] == 's' || d[i] == 'S')) i++;
+    if (i >= d.size()) return 32;
+    const char b = static_cast<char>(std::tolower((unsigned char)d[i++]));
+    const int per = b == 'h' ? 4 : b == 'o' ? 3 : b == 'b' ? 1 : 0;
+    int64_t bits = 0;
+    if (per == 0) {
+      uint64_t v = 0;
+      for (; i < d.size(); i++)
+        if (std::isdigit((unsigned char)d[i])) {
+          if (v > (UINT64_MAX - 9) / 10) return 64;
+          v = v * 10 + (d[i] - '0');
+        }
+      while (v) {
+        bits++;
+        v >>= 1;
+      }
+    } else {
+      bool lead = true;
+      for (; i < d.size(); i++) {
+        const char c = static_cast<char>(std::tolower((unsigned char)d[i]));
+        if (c == '_' || c == ' ') continue;
+        const int v = std::isdigit((unsigned char)c) ? c - '0'
+                      : (c >= 'a' && c <= 'f')       ? c - 'a' + 10
+                                                     : 0;
+        if (lead && v == 0) continue;
+        if (lead) {
+          int nb = 0;
+          for (int t = v; t; t >>= 1) nb++;
+          bits = nb;
+          lead = false;
+        } else {
+          bits += per;
+        }
+      }
+    }
+    return std::max<int64_t>(32, bits);
+  }
+
+  // Whether a constant is written without a size (an integer).
+  static bool unsized(const constant* k) {
+    std::string_view d = k->VpiDecompile();
+    return d.find('\'') == std::string_view::npos;
+  }
+
+  // '0 '1 'x 'z: a fill literal.
+  static bool fill(const constant* k, char& c) {
+    std::string_view d = k->VpiDecompile();
+    if (d.size() == 2 && d[0] == '\'') {
+      c = static_cast<char>(std::tolower((unsigned char)d[1]));
+      return true;
+    }
+    return false;
+  }
+
+  const parameter* paramOf(const any* e) const {
+    if (const ref_obj* r = any_cast<const ref_obj*>(e))
+      if (e->UhdmType() == uhdmref_obj) {
+        if (const parameter* p = any_cast<const parameter*>(r->Actual_group()))
+          return p;
+        if (r->Actual_group() == nullptr) {
+          // The definition's reference may be unbound: by name.
+          auto it = m_paramByName.find(std::string(r->VpiName()));
+          if (it != m_paramByName.end()) return it->second;
+        }
+      }
+    return nullptr;
+  }
+
+  // Whether an expression is of integers only: unsized literals and
+  // parameters, and operations of them.
+  bool intOnly(const any* e) const {
+    if (e == nullptr) return false;
+    if (const constant* k = any_cast<const constant*>(e)) return unsized(k);
+    if (paramOf(e)) return true;
+    if (const operation* o = any_cast<const operation*>(e)) {
+      switch (o->VpiOpType()) {
+        case vpiMinusOp:
+        case vpiPlusOp:
+        case vpiAddOp:
+        case vpiSubOp:
+        case vpiMultOp:
+        case vpiDivOp:
+        case vpiModOp:
+        case vpiConditionOp:
+          break;
+        default:
+          return false;
+      }
+      if (o->Operands())
+        for (const any* a : *o->Operands())
+          if (!intOnly(a)) return false;
+      return true;
+    }
+    if (const sys_func_call* f = any_cast<const sys_func_call*>(e))
+      return f->VpiName() == "$clog2";
+    return false;
+  }
+
+  // The value of an expression of integers, with the parameters at their
+  // values here (their defaults).
+  bool constEval(const any* e, int64_t& v) const {
+    if (e == nullptr) return false;
+    if (const constant* k = any_cast<const constant*>(e)) {
+      std::string_view s = k->VpiValue();
+      auto colon = s.find(':');
+      if (colon == std::string_view::npos) return false;
+      std::string_view kind = s.substr(0, colon), d = s.substr(colon + 1);
+      try {
+        if (kind == "UINT" || kind == "INT" || kind == "DEC") {
+          v = std::stoll(std::string(d));
+          return true;
+        }
+        if (kind == "BIN" && d.find_first_not_of("01") == std::string::npos &&
+            d.size() < 63) {
+          v = std::stoll(std::string(d), nullptr, 2);
+          return true;
+        }
+        if (kind == "HEX" && d.size() < 15 &&
+            d.find_first_not_of("0123456789abcdefABCDEF") ==
+                std::string_view::npos) {
+          v = std::stoll(std::string(d), nullptr, 16);
+          return true;
+        }
+      } catch (...) {
+        return false;
+      }
+      return false;
+    }
+    if (const parameter* p = paramOf(e)) {
+      auto it = m_paramValues.find(p);
+      if (it != m_paramValues.end()) {
+        v = it->second;
+        return true;
+      }
+      return false;
+    }
+    if (const operation* o = any_cast<const operation*>(e)) {
+      std::vector<int64_t> x;
+      if (o->Operands())
+        for (const any* a : *o->Operands()) {
+          int64_t y;
+          if (!constEval(a, y)) return false;
+          x.push_back(y);
+        }
+      auto need = [&](size_t n) { return x.size() == n; };
+      switch (o->VpiOpType()) {
+        case vpiMinusOp:
+          if (!need(1)) return false;
+          v = -x[0];
+          return true;
+        case vpiPlusOp:
+          if (!need(1)) return false;
+          v = x[0];
+          return true;
+        case vpiAddOp:
+          if (!need(2)) return false;
+          v = x[0] + x[1];
+          return true;
+        case vpiSubOp:
+          if (!need(2)) return false;
+          v = x[0] - x[1];
+          return true;
+        case vpiMultOp:
+          if (!need(2)) return false;
+          v = x[0] * x[1];
+          return true;
+        case vpiDivOp:
+          if (!need(2) || x[1] == 0) return false;
+          v = x[0] / x[1];
+          return true;
+        case vpiModOp:
+          if (!need(2) || x[1] == 0) return false;
+          v = x[0] % x[1];
+          return true;
+        default:
+          return false;
+      }
+    }
+    if (const sys_func_call* f = any_cast<const sys_func_call*>(e)) {
+      if (f->VpiName() != "$clog2" || f->Tf_call_args() == nullptr ||
+          f->Tf_call_args()->size() != 1)
+        return false;
+      int64_t a;
+      if (!constEval(f->Tf_call_args()->front(), a)) return false;
+      v = 0;
+      while ((int64_t{1} << v) < a) v++;
+      return true;
+    }
+    return false;
+  }
+
+  // An expression of integers as a VHDL integer expression.
+  std::string intex(const any* e) {
+    if (e == nullptr) refuse(e, "missing expression");
+    if (const constant* k = any_cast<const constant*>(e)) {
+      int64_t v;
+      if (!constEval(e, v)) refuse(e, "constant that is not an integer");
+      if (v < INT32_MIN || v > INT32_MAX)
+        refuse(e, "integer value beyond 32 bits");
+      (void)k;
+      return std::to_string(v);
+    }
+    if (const parameter* p = paramOf(e)) return vname(p->VpiName());
+    if (const operation* o = any_cast<const operation*>(e)) {
+      std::vector<const any*> ops;
+      if (o->Operands())
+        for (const any* a : *o->Operands()) ops.push_back(a);
+      auto bin = [&](const char* op) {
+        if (ops.size() != 2) refuse(e, "operation of an unexpected arity");
+        return "(" + intex(ops[0]) + " " + op + " " + intex(ops[1]) + ")";
+      };
+      switch (o->VpiOpType()) {
+        case vpiMinusOp:
+          return "(-" + intex(ops.at(0)) + ")";
+        case vpiPlusOp:
+          return intex(ops.at(0));
+        case vpiAddOp:
+          return bin("+");
+        case vpiSubOp:
+          return bin("-");
+        case vpiMultOp:
+          return bin("*");
+        case vpiDivOp:
+          return bin("/");
+        case vpiModOp:
+          return bin("rem");
+        default:
+          break;
+      }
+    }
+    if (const sys_func_call* f = any_cast<const sys_func_call*>(e))
+      if (f->VpiName() == "$clog2" && f->Tf_call_args() &&
+          f->Tf_call_args()->size() == 1)
+        return "sv_clog2(" + intex(f->Tf_call_args()->front()) + ")";
+    if (!intOnly(e)) {
+      // A vector value used as an integer: its unsigned value.
+      return "to_integer(" + ex(e, width(e)) + ")";
+    }
+    refuse(e, "integer expression");
+  }
+
+  // ------------------------------------------------------------- objects
+
+  // The object a reference names, and its shape.
+  struct Obj {
+    std::string name;  // VHDL name
+    Shape sh;
+    bool variable = false;  // a process variable stands for it
+  };
+
+  const Obj* objOf(const any* actual) const {
+    auto it = m_objs.find(actual);
+    return it == m_objs.end() ? nullptr : &it->second;
+  }
+
+  const Obj& refObj(const any* e) {
+    const any* a = nullptr;
+    if (const ref_obj* r = any_cast<const ref_obj*>(e)) a = r->Actual_group();
+    if (const bit_select* b = any_cast<const bit_select*>(e))
+      a = b->Actual_group();
+    if (const part_select* p = any_cast<const part_select*>(e))
+      a = p->Actual_group();
+    if (const indexed_part_select* p = any_cast<const indexed_part_select*>(e))
+      a = p->Actual_group();
+    const Obj* o = a ? objOf(a) : nullptr;
+    if (o == nullptr && a == nullptr) {
+      // The definition's reference may be unbound: by name.
+      auto it = m_objByName.find(std::string(e->VpiName()));
+      if (it != m_objByName.end()) o = &it->second;
+    }
+    if (o == nullptr) {
+      // A port's net is the port.
+      if (a)
+        if (const auto it = m_netOfName.find(lower(a->VpiName()));
+            it != m_netOfName.end())
+          o = objOf(it->second);
+    }
+    if (o == nullptr)
+      refuse(e, "reference to an object that is not a signal: " +
+                    std::string(e->VpiName()) +
+                    (a ? std::string(" (") + UhdmName(a->UhdmType()) + ")"
+                       : std::string(" (unbound)")));
+    return *o;
+  }
+
+  std::string nameOf(const Obj& o) const {
+    if (m_procVars.count(o.name)) return "v_" + o.name;
+    return o.name;
+  }
+
+  // --------------------------------------------------------- expressions
+
+  // The self-determined width of an expression, a VHDL integer expression.
+  std::string width(const any* e) {
+    if (e == nullptr) refuse(e, "missing expression");
+    if (intOnly(e)) return "32";
+    if (const constant* k = any_cast<const constant*>(e)) {
+      char c;
+      if (fill(k, c)) return "1";
+      return std::to_string(constSize(k));
+    }
+    switch (e->UhdmType()) {
+      case uhdmref_obj:
+        return refObj(e).sh.width;
+      case uhdmbit_select:
+        return "1";
+      case uhdmpart_select: {
+        const part_select* p = any_cast<const part_select*>(e);
+        return "(abs(" + intex(p->Left_range()) + " - " +
+               intex(p->Right_range()) + ") + 1)";
+      }
+      case uhdmindexed_part_select: {
+        const indexed_part_select* p = any_cast<const indexed_part_select*>(e);
+        if (!intOnly(p->Width_expr()))
+          refuse(e, "indexed part select of a width that is not constant");
+        return intex(p->Width_expr());
+      }
+      default:
+        break;
+    }
+    const operation* o = any_cast<const operation*>(e);
+    if (o == nullptr) refuse(e, "expression");
+    std::vector<const any*> ops;
+    if (o->Operands())
+      for (const any* a : *o->Operands()) ops.push_back(a);
+    switch (o->VpiOpType()) {
+      case vpiMinusOp:
+      case vpiPlusOp:
+      case vpiBitNegOp:
+        return width(ops.at(0));
+      case vpiNotOp:
+      case vpiUnaryAndOp:
+      case vpiUnaryNandOp:
+      case vpiUnaryOrOp:
+      case vpiUnaryNorOp:
+      case vpiUnaryXorOp:
+      case vpiUnaryXNorOp:
+      case vpiEqOp:
+      case vpiNeqOp:
+      case vpiCaseEqOp:
+      case vpiCaseNeqOp:
+      case vpiGtOp:
+      case vpiGeOp:
+      case vpiLtOp:
+      case vpiLeOp:
+      case vpiLogAndOp:
+      case vpiLogOrOp:
+        return "1";
+      case vpiAddOp:
+      case vpiSubOp:
+      case vpiMultOp:
+      case vpiDivOp:
+      case vpiModOp:
+      case vpiBitAndOp:
+      case vpiBitOrOp:
+      case vpiBitXorOp:
+      case vpiBitXnorOp:
+        return maxw(width(ops.at(0)), width(ops.at(1)));
+      case vpiLShiftOp:
+      case vpiRShiftOp:
+      case vpiArithLShiftOp:
+      case vpiArithRShiftOp:
+        return width(ops.at(0));
+      case vpiConditionOp:
+        return maxw(width(ops.at(1)), width(ops.at(2)));
+      case vpiConcatOp: {
+        std::string w;
+        for (const any* a : ops) w += (w.empty() ? "" : " + ") + width(a);
+        return "(" + w + ")";
+      }
+      case vpiMultiConcatOp: {
+        if (!intOnly(ops.at(0)))
+          refuse(e, "replication of a count that is not constant");
+        return "(" + intex(ops.at(0)) + " * " + width(ops.at(1)) + ")";
+      }
+      default:
+        refuse(e, "operator " + std::to_string(o->VpiOpType()));
+    }
+  }
+
+  static std::string maxw(const std::string& a, const std::string& b) {
+    if (a == b) return a;
+    return "maximum(" + a + ", " + b + ")";
+  }
+
+  static std::string resized(const std::string& u, const std::string& from,
+                             const std::string& to) {
+    if (from == to) return u;
+    return "resize(" + u + ", " + to + ")";
+  }
+
+  // The truth of an expression: a VHDL boolean (X is false, as an if
+  // takes its else branch).
+  std::string cond(const any* e) {
+    if (intOnly(e)) return "(" + intex(e) + " /= 0)";
+    return "sv_is1(" + bit3(e) + ")";
+  }
+
+  // The one-bit value of a relation, a logical operator, or the truth of
+  // a vector: '1', '0', or 'X' from an X or Z bit (an `unsigned` of one
+  // bit).
+  std::string bit3(const any* e) {
+    if (intOnly(e)) return "sv_u(" + cond(e) + ")";
+    if (const operation* o = any_cast<const operation*>(e)) {
+      std::vector<const any*> ops;
+      if (o->Operands())
+        for (const any* a : *o->Operands()) ops.push_back(a);
+      auto rel = [&](const char* fn) {
+        if (intOnly(ops.at(0)) && intOnly(ops.at(1)))
+          return "sv_u(" + std::string(fn) + "(" + intex(ops[0]) + ", " +
+                 intex(ops[1]) + "))";
+        const std::string m = maxw(width(ops[0]), width(ops[1]));
+        return std::string(fn) + "(" + ex(ops[0], m) + ", " + ex(ops[1], m) +
+               ")";
+      };
+      switch (o->VpiOpType()) {
+        case vpiNotOp:
+          return "sv_lnot(" + bit3(ops.at(0)) + ")";
+        case vpiLogAndOp:
+          return "sv_land(" + bit3(ops.at(0)) + ", " + bit3(ops.at(1)) + ")";
+        case vpiLogOrOp:
+          return "sv_lor(" + bit3(ops.at(0)) + ", " + bit3(ops.at(1)) + ")";
+        case vpiEqOp:
+          return rel("sv_eq");
+        case vpiNeqOp:
+          return rel("sv_ne");
+        case vpiCaseEqOp:
+          return rel("sv_ceq");
+        case vpiCaseNeqOp:
+          return rel("sv_cne");
+        case vpiLtOp:
+          return rel("sv_lt");
+        case vpiLeOp:
+          return rel("sv_le");
+        case vpiGtOp:
+          return rel("sv_gt");
+        case vpiGeOp:
+          return rel("sv_ge");
+        default:
+          break;
+      }
+    }
+    return "sv_truth(" + ex(e, width(e)) + ")";
+  }
+
+  // An expression as an `unsigned` of `w` bits (a VHDL integer expression):
+  // its value in a context of that width.
+  std::string ex(const any* e, const std::string& w) {
+    if (e == nullptr) refuse(e, "missing expression");
+    if (intOnly(e)) return "sv_int(" + intex(e) + ", " + w + ")";
+    if (const constant* k = any_cast<const constant*>(e)) {
+      char c;
+      if (fill(k, c)) {
+        if (c == '0') return "to_unsigned(0, " + w + ")";
+        if (c == '1') return "(not to_unsigned(0, " + w + "))";
+        refuse(e, "literal of X or Z bits");
+      }
+      std::string bits;
+      if (!constBits(k, constSize(k), bits))
+        refuse(e, "literal of X or Z bits");
+      return resized("unsigned'(\"" + bits + "\")",
+                     std::to_string(constSize(k)), w);
+    }
+    switch (e->UhdmType()) {
+      case uhdmref_obj: {
+        const Obj& o = refObj(e);
+        return resized("sv_u(" + nameOf(o) + ")", o.sh.width, w);
+      }
+      case uhdmbit_select: {
+        const bit_select* b = any_cast<const bit_select*>(e);
+        const Obj& o = refObj(e);
+        if (o.sh.k != Shape::Vec) refuse(e, "bit select of a scalar");
+        std::string bit;
+        if (intOnly(b->VpiIndex()))
+          bit = nameOf(o) + "(" + intex(b->VpiIndex()) + ")";
+        else
+          bit = "sv_bitsel(" + nameOf(o) + ", " +
+                ex(b->VpiIndex(), width(b->VpiIndex())) + ")";
+        return resized("sv_u(" + bit + ")", "1", w);
+      }
+      case uhdmpart_select: {
+        const part_select* p = any_cast<const part_select*>(e);
+        const Obj& o = refObj(e);
+        if (!intOnly(p->Left_range()) || !intOnly(p->Right_range()))
+          refuse(e, "part select of bounds that are not constant");
+        return resized("sv_u(" + nameOf(o) + "(" +
+                           sliceRange(o, p->Left_range(), p->Right_range(), e) +
+                           "))",
+                       width(e), w);
+      }
+      case uhdmindexed_part_select: {
+        const indexed_part_select* p = any_cast<const indexed_part_select*>(e);
+        const Obj& o = refObj(e);
+        return resized("sv_u(" + nameOf(o) + "(" + indexedRange(p) + "))",
+                       width(e), w);
+      }
+      default:
+        break;
+    }
+    const operation* o = any_cast<const operation*>(e);
+    if (o == nullptr) refuse(e, "expression");
+    std::vector<const any*> ops;
+    if (o->Operands())
+      for (const any* a : *o->Operands()) ops.push_back(a);
+    auto bin = [&](const char* op) {
+      return "(" + ex(ops.at(0), w) + " " + op + " " + ex(ops.at(1), w) + ")";
+    };
+    auto one = [&](const std::string& b1) { return resized(b1, "1", w); };
+    switch (o->VpiOpType()) {
+      case vpiPlusOp:
+        return ex(ops.at(0), w);
+      case vpiMinusOp:
+        return "sv_neg(" + ex(ops.at(0), w) + ")";
+      case vpiBitNegOp:
+        return "(not " + ex(ops.at(0), w) + ")";
+      case vpiAddOp:
+        return bin("+");
+      case vpiSubOp:
+        return bin("-");
+      case vpiMultOp:
+        return "resize(" + bin("*") + ", " + w + ")";
+      case vpiDivOp:
+        return "sv_div(" + ex(ops.at(0), w) + ", " + ex(ops.at(1), w) + ")";
+      case vpiModOp:
+        return "sv_mod(" + ex(ops.at(0), w) + ", " + ex(ops.at(1), w) + ")";
+      case vpiBitAndOp:
+        return bin("and");
+      case vpiBitOrOp:
+        return bin("or");
+      case vpiBitXorOp:
+        return bin("xor");
+      case vpiBitXnorOp:
+        return bin("xnor");
+      case vpiUnaryAndOp:
+        return one("sv_and(" + ex(ops.at(0), width(ops[0])) + ")");
+      case vpiUnaryNandOp:
+        return one("(not sv_and(" + ex(ops.at(0), width(ops[0])) + "))");
+      case vpiUnaryOrOp:
+        return one("sv_or(" + ex(ops.at(0), width(ops[0])) + ")");
+      case vpiUnaryNorOp:
+        return one("(not sv_or(" + ex(ops.at(0), width(ops[0])) + "))");
+      case vpiUnaryXorOp:
+        return one("sv_xor(" + ex(ops.at(0), width(ops[0])) + ")");
+      case vpiUnaryXNorOp:
+        return one("(not sv_xor(" + ex(ops.at(0), width(ops[0])) + "))");
+      case vpiNotOp:
+      case vpiLogAndOp:
+      case vpiLogOrOp:
+      case vpiEqOp:
+      case vpiNeqOp:
+      case vpiCaseEqOp:
+      case vpiCaseNeqOp:
+      case vpiGtOp:
+      case vpiGeOp:
+      case vpiLtOp:
+      case vpiLeOp:
+        return one(bit3(e));
+      case vpiLShiftOp:
+      case vpiArithLShiftOp:
+        return "sv_shl(" + ex(ops.at(0), w) + ", " +
+               ex(ops.at(1), width(ops[1])) + ")";
+      case vpiRShiftOp:
+      case vpiArithRShiftOp:
+        return "sv_shr(" + ex(ops.at(0), w) + ", " +
+               ex(ops.at(1), width(ops[1])) + ")";
+      case vpiConditionOp:
+        return "sv_sel(" + bit3(ops.at(0)) + ", " + ex(ops.at(1), w) + ", " +
+               ex(ops.at(2), w) + ")";
+      case vpiConcatOp: {
+        std::string s;
+        for (const any* a : ops)
+          s += (s.empty() ? "" : " & ") + ex(a, width(a));
+        return resized("(" + s + ")", width(e), w);
+      }
+      case vpiMultiConcatOp: {
+        int64_t n = 0;
+        const std::string x = ex(ops.at(1), width(ops[1]));
+        if (constEval(ops.at(0), n) && n >= 1 && n <= 64) {
+          std::string r;
+          for (int64_t i = 0; i < n; i++) r += (i ? " & " : "") + x;
+          return resized("(" + r + ")", width(e), w);
+        }
+        return resized("sv_rep(" + x + ", " + intex(ops.at(0)) + ")", width(e),
+                       w);
+      }
+      default:
+        refuse(e, "operator " + std::to_string(o->VpiOpType()));
+    }
+  }
+
+  // The VHDL range of a constant part select [l:r] of `o`: it runs in the
+  // direction of the vector.
+  std::string sliceRange(const Obj& o, const any* l, const any* r,
+                         const any* at) {
+    int64_t lv, rv;
+    if (!constEval(l, lv) || !constEval(r, rv))
+      refuse(at, "part select of bounds that are not constant");
+    auto dir = m_downto.find(o.name);
+    const bool down = dir == m_downto.end() || dir->second;
+    if ((lv >= rv) != down && lv != rv)
+      refuse(at, "part select against the direction of its vector");
+    return intex(l) + (down ? " downto " : " to ") + intex(r);
+  }
+
+  std::string indexedRange(const indexed_part_select* p) {
+    const Obj& o = refObj(p);
+    if (!intOnly(p->Width_expr()))
+      refuse(p, "indexed part select of a width that is not constant");
+    auto dir = m_downto.find(o.name);
+    const bool down = dir == m_downto.end() || dir->second;
+    const std::string base =
+        intOnly(p->Base_expr())
+            ? intex(p->Base_expr())
+            : "to_integer(" + ex(p->Base_expr(), width(p->Base_expr())) + ")";
+    const std::string wd = intex(p->Width_expr());
+    const bool pos = p->VpiIndexedPartSelectType() != vpiNegIndexed;
+    // [b +: w] holds b .. b+w-1; [b -: w] holds b-w+1 .. b.
+    const std::string lo = pos ? base : "(" + base + " - " + wd + " + 1)";
+    const std::string hi = pos ? "(" + base + " + " + wd + " - 1)" : base;
+    return down ? hi + " downto " + lo : lo + " to " + hi;
+  }
+
+  // --------------------------------------------------------- statements
+
+  // The target of an assignment: its VHDL text, and its width.
+  struct Target {
+    std::string text;
+    std::string width;
+    bool bit = false;
+    std::string guard;  // a dynamic index: in range
+  };
+
+  Target target(const any* lhs, bool inProcess) {
+    Target t;
+    switch (lhs ? lhs->UhdmType() : 0) {
+      case uhdmref_obj: {
+        const Obj& o = refObj(lhs);
+        t.text = inProcess ? nameOf(o) : o.name;
+        t.width = o.sh.width;
+        t.bit = o.sh.k == Shape::Bit;
+        return t;
+      }
+      case uhdmbit_select: {
+        const bit_select* b = any_cast<const bit_select*>(lhs);
+        const Obj& o = refObj(lhs);
+        if (o.sh.k != Shape::Vec) refuse(lhs, "bit select of a scalar");
+        const std::string n = inProcess ? nameOf(o) : o.name;
+        if (intOnly(b->VpiIndex())) {
+          t.text = n + "(" + intex(b->VpiIndex()) + ")";
+        } else {
+          if (!inProcess)
+            refuse(lhs, "continuous assignment to a bit of a signal index");
+          const std::string i =
+              "to_integer(" + ex(b->VpiIndex(), width(b->VpiIndex())) + ")";
+          t.text = n + "(" + i + ")";
+          t.guard = "sv_in(" + n + ", " +
+                    ex(b->VpiIndex(), width(b->VpiIndex())) + ")";
+        }
+        t.width = "1";
+        t.bit = true;
+        return t;
+      }
+      case uhdmpart_select: {
+        const part_select* p = any_cast<const part_select*>(lhs);
+        const Obj& o = refObj(lhs);
+        t.text = (inProcess ? nameOf(o) : o.name) + "(" +
+                 sliceRange(o, p->Left_range(), p->Right_range(), lhs) + ")";
+        t.width = width(lhs);
+        return t;
+      }
+      case uhdmindexed_part_select: {
+        const indexed_part_select* p =
+            any_cast<const indexed_part_select*>(lhs);
+        if (!intOnly(p->Base_expr()))
+          refuse(lhs, "assignment to a part select of a signal base");
+        const Obj& o = refObj(lhs);
+        t.text = (inProcess ? nameOf(o) : o.name) + "(" + indexedRange(p) + ")";
+        t.width = width(lhs);
+        return t;
+      }
+      default:
+        refuse(lhs,
+               "assignment target that is not a signal, a bit or a "
+               "part of one");
+    }
+  }
+
+  // An expression assigned to `w` bits: computed at the width of its
+  // context, the wider of the target and itself, then cut to the target.
+  std::string exTo(const any* e, const std::string& w) {
+    const std::string own = width(e);
+    if (own == w) return ex(e, w);
+    const std::string ctx = maxw(w, own);
+    return resized(ex(e, ctx), ctx, w);
+  }
+
+  std::string value(const Target& t, const any* rhs) {
+    if (t.bit) return "sv_bit(" + exTo(rhs, "1") + ")";
+    return "std_logic_vector(" + exTo(rhs, t.width) + ")";
+  }
+
+  // The object an assignment target writes.
+  const any* writtenObj(const any* lhs) {
+    const any* a = nullptr;
+    if (const ref_obj* r = any_cast<const ref_obj*>(lhs)) a = r->Actual_group();
+    if (const bit_select* b = any_cast<const bit_select*>(lhs))
+      a = b->Actual_group();
+    if (const part_select* p = any_cast<const part_select*>(lhs))
+      a = p->Actual_group();
+    if (const indexed_part_select* p =
+            any_cast<const indexed_part_select*>(lhs))
+      a = p->Actual_group();
+    if (a && objOf(a) == nullptr)
+      if (const auto it = m_netOfName.find(lower(a->VpiName()));
+          it != m_netOfName.end())
+        a = it->second;
+    if (a == nullptr && lhs != nullptr)
+      if (auto it = m_keyByName.find(std::string(lhs->VpiName()));
+          it != m_keyByName.end())
+        a = it->second;
+    return a;
+  }
+
+  void written(const any* s, std::set<const any*>& w) {
+    if (s == nullptr) return;
+    switch (s->UhdmType()) {
+      case uhdmassignment:
+        if (const any* a = writtenObj(any_cast<const assignment*>(s)->Lhs()))
+          w.insert(a);
+        return;
+      case uhdmbegin:
+        if (const auto* v = any_cast<const begin*>(s)->Stmts())
+          for (const any* x : *v) written(x, w);
+        return;
+      case uhdmif_stmt:
+        written(any_cast<const if_stmt*>(s)->VpiStmt(), w);
+        return;
+      case uhdmif_else:
+        written(any_cast<const if_else*>(s)->VpiStmt(), w);
+        written(any_cast<const if_else*>(s)->VpiElseStmt(), w);
+        return;
+      case uhdmcase_stmt:
+        if (const auto* v = any_cast<const case_stmt*>(s)->Case_items())
+          for (const case_item* ci : *v) written(ci->Stmt(), w);
+        return;
+      default:
+        return;
+    }
+  }
+
+  // The VHDL names of the objects an expression reads.
+  void reads(const any* e, std::set<std::string>& r) {
+    if (e == nullptr) return;
+    switch (e->UhdmType()) {
+      case uhdmref_obj:
+      case uhdmbit_select:
+      case uhdmpart_select:
+      case uhdmindexed_part_select:
+        if (!paramOf(e)) {
+          try {
+            r.insert(refObj(e).name);
+          } catch (const Refusal&) {
+          }
+        }
+        if (const bit_select* b = any_cast<const bit_select*>(e))
+          reads(b->VpiIndex(), r);
+        if (const indexed_part_select* p =
+                any_cast<const indexed_part_select*>(e))
+          reads(p->Base_expr(), r);
+        return;
+      default:
+        break;
+    }
+    if (const operation* o = any_cast<const operation*>(e))
+      if (o->Operands())
+        for (const any* a : *o->Operands()) reads(a, r);
+  }
+
+  static std::string ind(int d) { return std::string(2 * d, ' '); }
+
+  // The width of a selector whose type has a constant range, or -1.
+  int64_t constWidth(const any* e) {
+    if (e == nullptr || e->UhdmType() != uhdmref_obj) return -1;
+    const Obj* o = nullptr;
+    try {
+      o = &refObj(e);
+    } catch (const Refusal&) {
+      return -1;
+    }
+    auto it = m_types.find(o->name);
+    if (it == m_types.end()) return -1;
+    if (it->second == "std_logic") return 1;
+    static const std::regex re(R"(\((\d+) (downto|to) (\d+)\)$)");
+    std::smatch mt;
+    if (!std::regex_search(it->second, mt, re)) return -1;
+    const int64_t l = std::stoll(mt[1]), r = std::stoll(mt[3]);
+    return (l > r ? l - r : r - l) + 1;
+  }
+
+  // Whether the constant items of a case cover every 2-state value of its
+  // selector, which is at most 16 bits wide.
+  bool coversAll(const case_stmt* c) {
+    const int64_t w = constWidth(c->VpiCondition());
+    if (w < 1 || w > 16 || c->Case_items() == nullptr) return false;
+    std::set<int64_t> seen;
+    for (const case_item* ci : *c->Case_items())
+      for (const any* x : *ci->VpiExprs()) {
+        int64_t v = 0;
+        if (!constEval(x, v)) return false;
+        if (v >= 0 && v < (int64_t{1} << w)) seen.insert(v);
+      }
+    return static_cast<int64_t>(seen.size()) == (int64_t{1} << w);
+  }
+
+  // `blocking`: the process is combinational (its assignments blocking);
+  // otherwise clocked (non-blocking).
+  void stmt(const any* s, int d, std::string& out, bool blocking) {
+    if (s == nullptr) {
+      out += ind(d) + "null;\n";
+      return;
+    }
+    switch (s->UhdmType()) {
+      case uhdmbegin: {
+        const auto* v = any_cast<const begin*>(s)->Stmts();
+        if (v == nullptr || v->empty()) out += ind(d) + "null;\n";
+        if (v)
+          for (const any* x : *v) stmt(x, d, out, blocking);
+        return;
+      }
+      case uhdmnull_stmt:
+        out += ind(d) + "null;\n";
+        return;
+      case uhdmassignment: {
+        const assignment* a = any_cast<const assignment*>(s);
+        if (a->VpiOpType() != vpiAssignmentOp && a->VpiOpType() != 0)
+          refuse(s, "compound assignment");
+        if (a->Delay_control() || a->Event_control())
+          refuse(s, "assignment with a delay");
+        if (a->VpiBlocking() != blocking)
+          refuse(s, blocking ? "non-blocking assignment in a combinational "
+                               "process"
+                             : "blocking assignment in a clocked process");
+        const Target t = target(a->Lhs(), true);
+        const std::string op = blocking ? " := " : " <= ";
+        const std::string line = t.text + op + value(t, a->Rhs()) + ";\n";
+        if (!t.guard.empty())
+          out += ind(d) + "if " + t.guard + " then\n" + ind(d + 1) + line +
+                 ind(d) + "end if;\n";
+        else
+          out += ind(d) + line;
+        return;
+      }
+      case uhdmif_stmt: {
+        const if_stmt* i = any_cast<const if_stmt*>(s);
+        if (i->VpiQualifier()) refuse(s, "unique / priority if");
+        out += ind(d) + "if " + cond(i->VpiCondition()) + " then\n";
+        stmt(i->VpiStmt(), d + 1, out, blocking);
+        out += ind(d) + "end if;\n";
+        return;
+      }
+      case uhdmif_else: {
+        const if_else* i = any_cast<const if_else*>(s);
+        if (i->VpiQualifier()) refuse(s, "unique / priority if");
+        out += ind(d) + "if " + cond(i->VpiCondition()) + " then\n";
+        stmt(i->VpiStmt(), d + 1, out, blocking);
+        out += ind(d) + "else\n";
+        stmt(i->VpiElseStmt(), d + 1, out, blocking);
+        out += ind(d) + "end if;\n";
+        return;
+      }
+      case uhdmcase_stmt: {
+        const case_stmt* c = any_cast<const case_stmt*>(s);
+        if (c->VpiCaseType() != vpiCaseExact) refuse(s, "casez / casex");
+        if (c->VpiQualifier()) refuse(s, "unique / priority case");
+        // The widest of the selector and the items.
+        std::string m = width(c->VpiCondition());
+        const case_item* deflt = nullptr;
+        if (c->Case_items())
+          for (const case_item* ci : *c->Case_items()) {
+            if (ci->VpiExprs() == nullptr || ci->VpiExprs()->empty()) {
+              deflt = ci;
+              continue;
+            }
+            for (const any* x : *ci->VpiExprs()) m = maxw(m, width(x));
+          }
+        const std::string sel = ex(c->VpiCondition(), m);
+        bool first = true;
+        // Every 2-state value of the selector has an item: as synthesis
+        // reads it, the last item is the else branch (no latch). Only a
+        // selector with X or Z bits tells them apart.
+        const case_item* last = nullptr;
+        if (!deflt && coversAll(c)) last = c->Case_items()->back();
+        if (c->Case_items())
+          for (const case_item* ci : *c->Case_items()) {
+            if (ci == deflt) continue;
+            if (ci == last && !first) {
+              out += ind(d) + "else\n";
+              stmt(ci->Stmt(), d + 1, out, blocking);
+              continue;
+            }
+            std::string test;
+            for (const any* x : *ci->VpiExprs())
+              test += (test.empty() ? "" : " or ") + std::string("(") + sel +
+                      " = " + ex(x, m) + ")";
+            out += ind(d) + (first ? "if " : "elsif ") + test + " then\n";
+            stmt(ci->Stmt(), d + 1, out, blocking);
+            first = false;
+          }
+        if (first) {
+          stmt(deflt ? deflt->Stmt() : nullptr, d, out, blocking);
+          return;
+        }
+        if (deflt) {
+          out += ind(d) + "else\n";
+          stmt(deflt->Stmt(), d + 1, out, blocking);
+        }
+        out += ind(d) + "end if;\n";
+        return;
+      }
+      default:
+        refuse(s, "statement " + std::string(UhdmName(s->UhdmType())));
+    }
+  }
+
+  // An edge of the event list: the 1-bit signal and whether it is rising.
+  struct Edge {
+    const any* sig = nullptr;
+    bool rising = true;
+  };
+
+  void edges(const any* c, std::vector<Edge>& v, const any* at) {
+    const operation* o = any_cast<const operation*>(c);
+    if (o == nullptr) refuse(at, "event control that is not of edges");
+    if (o->VpiOpType() == vpiEventOrOp || o->VpiOpType() == vpiListOp) {
+      if (o->Operands())
+        for (const any* a : *o->Operands()) edges(a, v, at);
+      return;
+    }
+    if (o->VpiOpType() != vpiPosedgeOp && o->VpiOpType() != vpiNegedgeOp)
+      refuse(at, "event control that is not of edges");
+    const any* s = o->Operands() ? o->Operands()->front() : nullptr;
+    if (s == nullptr || s->UhdmType() != uhdmref_obj ||
+        refObj(s).sh.k != Shape::Bit)
+      refuse(at, "edge of a signal that is not one bit");
+    v.push_back({s, o->VpiOpType() == vpiPosedgeOp});
+  }
+
+  // Whether `c` tests the reset `r` active: r / !r / ~r / r == 1'b1 ...
+  bool resetTest(const any* c, const Edge& r) {
+    const operation* o = any_cast<const operation*>(c);
+    if (c->UhdmType() == uhdmref_obj)
+      return r.rising && refObj(c).name == refObj(r.sig).name;
+    if (o && (o->VpiOpType() == vpiNotOp || o->VpiOpType() == vpiBitNegOp) &&
+        o->Operands() && o->Operands()->size() == 1) {
+      const any* a = o->Operands()->front();
+      return !r.rising && a->UhdmType() == uhdmref_obj &&
+             refObj(a).name == refObj(r.sig).name;
+    }
+    return false;
+  }
+
+  std::string process(const process_stmt* p) {
+    const always* al = any_cast<const always*>(p);
+    if (al == nullptr) refuse(p, "initial or final process");
+    const int type = al->VpiAlwaysType();
+    if (type == vpiAlwaysLatch) refuse(p, "always_latch");
+    const any* body = al->Stmt();
+    const event_control* ec = any_cast<const event_control*>(body);
+    bool comb = type == vpiAlwaysComb;
+    std::vector<Edge> evs;
+    if (ec) {
+      body = ec->Stmt();
+      const any* c = ec->VpiCondition();
+      if (c == nullptr) {
+        comb = true;  // @*
+      } else {
+        edges(c, evs, p);
+      }
+    } else if (!comb) {
+      refuse(p, "always without an event control");
+    }
+    std::string out;
+    if (comb) {
+      if (!evs.empty()) refuse(p, "always_comb with edges");
+      std::set<const any*> w;
+      written(body, w);
+      std::string decls, init, fin;
+      m_procVars.clear();
+      // The objects the process assigns whole before anything else reads or
+      // branches: their variables need not start from the signal (which
+      // would read the process's own output).
+      std::set<const any*> first;
+      {
+        std::vector<const any*> top;
+        if (const begin* bg = any_cast<const begin*>(body)) {
+          if (bg->Stmts()) top.assign(bg->Stmts()->begin(), bg->Stmts()->end());
+        } else {
+          top.push_back(body);
+        }
+        std::set<const any*> readSoFar;
+        for (const any* st : top) {
+          const assignment* as = any_cast<const assignment*>(st);
+          if (as == nullptr || as->Lhs() == nullptr ||
+              as->Lhs()->UhdmType() != uhdmref_obj)
+            break;
+          std::set<std::string> rd;
+          reads(as->Rhs(), rd);
+          const any* x = writtenObj(as->Lhs());
+          bool selfRead = false;
+          for (const auto& [k, ob] : m_objs)
+            if (k == x && rd.count(ob.name)) selfRead = true;
+          if (x && !selfRead) first.insert(x);
+        }
+      }
+      for (const any* x : w) {
+        const Obj* o = objOf(x);
+        if (o == nullptr)
+          refuse(p, "assignment to an object that is not a signal");
+        if (!m_procVars.insert(o->name).second) continue;  // net and var
+        decls +=
+            "    variable v_" + o->name + " : " + m_types.at(o->name) + ";\n";
+        if (!first.count(x))
+          init += "    v_" + o->name + " := " + o->name + ";\n";
+        fin += "    " + o->name + " <= v_" + o->name + ";\n";
+      }
+      // The variables stand for their signals inside the process.
+      for (auto& [k, o] : m_objs) o.variable = m_procVars.count(o.name) != 0;
+      std::string b;
+      stmt(body, 2, b, true);
+      for (auto& [k, o] : m_objs) o.variable = false;
+      m_procVars.clear();
+      out += "  process (all)\n" + decls + "  begin\n" + init + b + fin +
+             "  end process;\n";
+      return out;
+    }
+    // Clocked: one edge, or one edge and one asynchronous reset tested
+    // first.
+    if (evs.empty() || evs.size() > 2)
+      refuse(p, "clocked process of more than one clock and one reset");
+    if (type != vpiAlwaysFF && type != vpiAlways) refuse(p, "process kind");
+    auto edgeFn = [&](const Edge& e) {
+      return std::string(e.rising ? "rising_edge(" : "falling_edge(") +
+             refObj(e.sig).name + ")";
+    };
+    std::string b;
+    if (evs.size() == 1) {
+      b += "    if " + edgeFn(evs[0]) + " then\n";
+      stmt(body, 3, b, false);
+      b += "    end if;\n";
+      out += "  process (" + refObj(evs[0].sig).name + ")\n  begin\n" + b +
+             "  end process;\n";
+      return out;
+    }
+    // The reset: the edge the first if tests.
+    const any* first = body;
+    if (const begin* bg = any_cast<const begin*>(first))
+      if (bg->Stmts() && bg->Stmts()->size() == 1) first = bg->Stmts()->front();
+    const if_else* ie = any_cast<const if_else*>(first);
+    const if_stmt* is = any_cast<const if_stmt*>(first);
+    const any* c = ie ? ie->VpiCondition() : is ? is->VpiCondition() : nullptr;
+    int rst = -1;
+    for (int k = 0; k < 2 && c; k++)
+      if (resetTest(c, evs[k])) rst = k;
+    if (rst < 0)
+      refuse(p,
+             "clocked process whose first statement does not test its "
+             "reset");
+    const Edge& clk = evs[1 - rst];
+    const Edge& r = evs[rst];
+    b += "    if " + refObj(r.sig).name + " = '" + (r.rising ? "1" : "0") +
+         "' then\n";
+    stmt(ie ? ie->VpiStmt() : is->VpiStmt(), 3, b, false);
+    b += "    elsif " + edgeFn(clk) + " then\n";
+    if (ie)
+      stmt(ie->VpiElseStmt(), 3, b, false);
+    else
+      b += "      null;\n";
+    b += "    end if;\n";
+    out += "  process (" + refObj(clk.sig).name + ", " + refObj(r.sig).name +
+           ")\n  begin\n" + b + "  end process;\n";
+    return out;
+  }
+
+  // ------------------------------------------------------------- module
+
+  void collectInsts(const module_inst* m) {
+    m_elabByDef[std::string(m->VpiDefName())].push_back(m);
+    if (m->Modules())
+      for (const module_inst* c : *m->Modules()) {
+        m_elabInsts[{std::string(m->VpiDefName()), std::string(c->VpiName())}]
+            .push_back(c);
+        collectInsts(c);
+      }
+    if (m->Gen_scope_arrays())
+      for (const gen_scope_array* g : *m->Gen_scope_arrays())
+        if (g->Gen_scopes())
+          for (const gen_scope* s : *g->Gen_scopes())
+            if (s->Modules())
+              for (const module_inst* c : *s->Modules()) collectInsts(c);
+  }
+
+  // The names of the arrays of a module, from its elaborated instances:
+  // the definition may hold an array as the net of its element (#4923).
+  std::set<std::string> arrayNames(const module_inst* def) {
+    std::set<std::string> r;
+    auto it = m_elabByDef.find(std::string(def->VpiDefName()));
+    if (it == m_elabByDef.end()) refuse(def, "module that is not elaborated");
+    const size_t folded = def->Cont_assigns() ? def->Cont_assigns()->size() : 0;
+    for (const module_inst* m : it->second) {
+      if ((m->Primitives() && !m->Primitives()->empty()) ||
+          (m->Primitive_arrays() && !m->Primitive_arrays()->empty()))
+        refuse(m->Primitives() && !m->Primitives()->empty()
+                   ? static_cast<const any*>(m->Primitives()->front())
+                   : m->Primitive_arrays()->front(),
+               "primitive");
+      if (m->Module_arrays() && !m->Module_arrays()->empty())
+        refuse(m->Module_arrays()->front(), "array of instances");
+      if (m->Cont_assigns() && m->Cont_assigns()->size() > folded) {
+        // A net declaration assignment the definition does not hold.
+        for (const cont_assign* ca : *m->Cont_assigns())
+          if (ca->VpiNetDeclAssign()) refuse(ca, "net declaration assignment");
+        refuse(def, "continuous assignment the definition does not hold");
+      }
+      if (m->Array_nets())
+        for (const array_net* a : *m->Array_nets())
+          r.insert(std::string(a->VpiName()));
+      if (m->Variables())
+        for (const variables* v : *m->Variables())
+          if (v->UhdmType() == uhdmarray_var)
+            r.insert(std::string(v->VpiName()));
+          else if (v->Expr())
+            m_elabInits.insert(std::string(v->VpiName()));
+      if (m->Nets())
+        for (const nets* n : *m->Nets())
+          if (const logic_net* ln = any_cast<const logic_net*>(n)) {
+            if (ln->VpiNetType() == vpiSupply0 ||
+                ln->VpiNetType() == vpiSupply1)
+              refuse(n, "supply net");
+            const typespec* ts = actualTs(ln->Typespec());
+            if (any_cast<const array_typespec*>(ts))
+              r.insert(std::string(n->VpiName()));
+            const logic_typespec* lt = any_cast<const logic_typespec*>(ts);
+            if (ln->VpiSigned() || (lt && lt->VpiSigned()))
+              m_elabSigned.insert(std::string(n->VpiName()));
+          }
+      if (m->Variables())
+        for (const variables* v : *m->Variables())
+          if (const logic_var* lv = any_cast<const logic_var*>(v)) {
+            const logic_typespec* lt =
+                any_cast<const logic_typespec*>(actualTs(lv->Typespec()));
+            if (lv->VpiSigned() || (lt && lt->VpiSigned()))
+              m_elabSigned.insert(std::string(v->VpiName()));
+          }
+    }
+    return r;
+  }
+
+  const module_inst* defOf(std::string_view defName) const {
+    if (m_design->AllModules())
+      for (const module_inst* m : *m_design->AllModules())
+        if (m->VpiDefName() == defName) return m;
+    return nullptr;
+  }
+
+  std::string instance(const module_inst* parent, const ref_module* rm) {
+    const module_inst* def = defOf(rm->VpiDefName());
+    if (def == nullptr) refuse(rm, "instance of a module that is not known");
+    const bool vhdlChild = def->VpiLanguage() == vpiVhdlLanguage;
+    std::string out = "  " + vname(rm->VpiName()) + " : entity work." +
+                      vname(unitName(rm->VpiDefName())) + "\n";
+    // The parameter values of the instance: the elaborated instances
+    // hold them (the definition's reference keeps none).
+    std::map<std::string, std::string> generics;
+    auto it = m_elabInsts.find(
+        {std::string(parent->VpiDefName()), std::string(rm->VpiName())});
+    std::map<std::string, int64_t> defaults;
+    if (def->Param_assigns())
+      for (const param_assign* pa : *def->Param_assigns()) {
+        int64_t v;
+        if (pa->Lhs() && constEval(pa->Rhs(), v))
+          defaults[std::string(pa->Lhs()->VpiName())] = v;
+      }
+    if (it != m_elabInsts.end()) {
+      std::map<std::string, std::set<int64_t>> seen;
+      for (const module_inst* ei : it->second)
+        if (ei->Param_assigns())
+          for (const param_assign* pa : *ei->Param_assigns()) {
+            int64_t v;
+            if (pa->Lhs() == nullptr) continue;
+            if (!constEval(pa->Rhs(), v))
+              refuse(rm, "parameter value that is not an integer");
+            seen[std::string(pa->Lhs()->VpiName())].insert(v);
+          }
+      for (const auto& [n, vs] : seen) {
+        auto d = defaults.find(n);
+        if (vs.size() == 1 && d != defaults.end() && *vs.begin() == d->second)
+          continue;
+        if (parent->Parameters() && !parent->Parameters()->empty())
+          refuse(rm,
+                 "parameter override in a module with parameters (the "
+                 "model keeps the values, not the expressions)");
+        if (vs.size() != 1) refuse(rm, "parameter of several values");
+        generics[n] = std::to_string(*vs.begin());
+      }
+    }
+    if (!generics.empty()) {
+      std::string g;
+      for (const auto& [n, v] : generics)
+        g += std::string(g.empty() ? "" : ",\n") + "      " + vname(n) +
+             " => " + v;
+      out += "    generic map (\n" + g + ")\n";
+    }
+    // The ports, by name.
+    std::map<std::string, const port*> formals;
+    std::vector<const port*> order;
+    if (def->Ports())
+      for (const port* p : *def->Ports()) {
+        formals[lower(p->VpiName())] = p;
+        order.push_back(p);
+      }
+    std::string pm;
+    size_t pos = 0;
+    if (rm->Ports())
+      for (const port* p : *rm->Ports()) {
+        const port* f = nullptr;
+        if (!p->VpiName().empty()) {
+          auto fi = formals.find(lower(p->VpiName()));
+          if (fi != formals.end()) f = fi->second;
+        } else if (pos < order.size()) {
+          f = order[pos];
+        }
+        pos++;
+        if (f == nullptr) refuse(p, "connection to a port that is not known");
+        const any* hc = p->High_conn();
+        std::string actual;
+        const bool isOut = f->VpiDirection() == vpiOutput;
+        if (f->VpiDirection() == vpiInout) refuse(p, "inout port");
+        // The formal's width, with the defaults of the child.
+        const typespec* fts = actualTs(f->Typespec());
+        const logic_typespec* flt = any_cast<const logic_typespec*>(fts);
+        if (fts != nullptr && flt == nullptr)
+          refuse(p, vhdlChild ? "connection to a VHDL port that is not of "
+                                "std_logic or std_logic_vector"
+                              : "connection to a port that is not of bits");
+        const bool scalar = flt == nullptr || flt->Ranges() == nullptr ||
+                            flt->Ranges()->empty();
+        if (hc == nullptr) {
+          if (!isOut) refuse(p, "input port left open");
+          actual = "open";
+        } else if (hc->UhdmType() == uhdmref_obj ||
+                   hc->UhdmType() == uhdmbit_select ||
+                   hc->UhdmType() == uhdmpart_select) {
+          const Target t = target(hc, false);
+          if (t.bit != scalar)
+            refuse(p,
+                   "connection of a bit to a vector or of a vector to a "
+                   "bit");
+          if (!scalar) {
+            int64_t fw = 0, aw = 0;
+            if (!formalWidth(def, f, generics, fw) || !actualWidth(hc, aw) ||
+                fw != aw)
+              refuse(p, "connection of another width");
+          }
+          actual = t.text;
+        } else if (!isOut) {
+          int64_t fw = 1;
+          if (!scalar && !formalWidth(def, f, generics, fw))
+            refuse(p, "connection to a port of a width that is not known");
+          actual =
+              scalar ? "sv_bit(" + exTo(hc, "1") + ")"
+                     : "std_logic_vector(" + exTo(hc, std::to_string(fw)) + ")";
+        } else {
+          refuse(p, "output connected to an expression");
+        }
+        pm += std::string(pm.empty() ? "" : ",\n") + "      " +
+              vname(f->VpiName()) + " => " + actual;
+      }
+    if (!pm.empty()) out += "    port map (\n" + pm + ")";
+    if (out.back() == '\n') out.pop_back();
+    return out + ";\n";
+  }
+
+  bool formalWidth(const module_inst* def, const port* f,
+                   const std::map<std::string, std::string>& generics,
+                   int64_t& w) {
+    const logic_typespec* lt =
+        any_cast<const logic_typespec*>(actualTs(f->Typespec()));
+    if (lt == nullptr || lt->Ranges() == nullptr || lt->Ranges()->size() != 1)
+      return false;
+    // The child's parameters at the instance's values.
+    std::map<const any*, int64_t> saved = m_paramValues;
+    std::map<std::string, const parameter*> savedNames = m_paramByName;
+    m_paramByName.clear();
+    if (def->Param_assigns())
+      for (const param_assign* pa : *def->Param_assigns()) {
+        int64_t v;
+        if (pa->Lhs() == nullptr) continue;
+        if (const parameter* pp = any_cast<const parameter*>(pa->Lhs()))
+          m_paramByName[std::string(pp->VpiName())] = pp;
+        auto g = generics.find(std::string(pa->Lhs()->VpiName()));
+        if (g != generics.end())
+          m_paramValues[pa->Lhs()] = std::stoll(g->second);
+        else if (constEval(pa->Rhs(), v))
+          m_paramValues[pa->Lhs()] = v;
+      }
+    int64_t l, r;
+    const range* rg = lt->Ranges()->front();
+    const bool ok =
+        constEval(rg->Left_expr(), l) && constEval(rg->Right_expr(), r);
+    m_paramValues = saved;
+    m_paramByName = savedNames;
+    if (!ok) return false;
+    w = (l > r ? l - r : r - l) + 1;
+    return true;
+  }
+
+  bool actualWidth(const any* hc, int64_t& w) {
+    if (hc->UhdmType() == uhdmbit_select) {
+      w = 1;
+      return true;
+    }
+    if (const part_select* p = any_cast<const part_select*>(hc)) {
+      int64_t l, r;
+      if (!constEval(p->Left_range(), l) || !constEval(p->Right_range(), r))
+        return false;
+      w = (l > r ? l - r : r - l) + 1;
+      return true;
+    }
+    const Obj& o = refObj(hc);
+    auto it = m_widths.find(o.name);
+    if (it == m_widths.end()) return false;
+    w = it->second;
+    return true;
+  }
+
+  std::string module_(const module_inst* m) {
+    m_objs.clear();
+    m_types.clear();
+    m_downto.clear();
+    m_widths.clear();
+    m_netOfName.clear();
+    m_paramValues.clear();
+    m_paramByName.clear();
+    m_objByName.clear();
+    m_keyByName.clear();
+    const std::string ent = vname(unitName(m->VpiDefName()));
+    if ((m->Gen_scope_arrays() && !m->Gen_scope_arrays()->empty()) ||
+        (m->Gen_stmts() && !m->Gen_stmts()->empty()))
+      refuse(m->Gen_stmts() && !m->Gen_stmts()->empty()
+                 ? static_cast<const any*>(m->Gen_stmts()->front())
+                 : m,
+             "generate");
+    if (m->Task_funcs() && !m->Task_funcs()->empty())
+      refuse(m->Task_funcs()->front(), "function or task");
+    if (m->Interfaces() && !m->Interfaces()->empty()) refuse(m, "interface");
+    if (m->Array_nets() && !m->Array_nets()->empty())
+      refuse(m->Array_nets()->front(), "array");
+    if (m->Primitives() && !m->Primitives()->empty())
+      refuse(m->Primitives()->front(), "gate primitive");
+    if (m->Def_params() && !m->Def_params()->empty())
+      refuse(m->Def_params()->front(), "defparam");
+    m_elabInits.clear();
+    m_elabSigned.clear();
+    const std::set<std::string> arrays = arrayNames(m);
+    std::set<std::string> names;  // lower case: VHDL does not tell case
+    auto declare = [&](const any* at, const std::string& n) {
+      if (!names.insert(lower(n)).second)
+        refuse(at,
+               "two names that differ only in case, or a name declared "
+               "twice: " +
+                   n);
+    };
+    // Parameters: generics; local parameters: constants.
+    std::string gens, consts;
+    if (m->Param_assigns())
+      for (const param_assign* pa : *m->Param_assigns()) {
+        const parameter* p = any_cast<const parameter*>(pa->Lhs());
+        if (p == nullptr) refuse(pa, "parameter that is not a value");
+        const typespec* ts = actualTs(p->Typespec());
+        if (ts && !any_cast<const int_typespec*>(ts) &&
+            !any_cast<const integer_typespec*>(ts))
+          refuse(p, "parameter that is not an integer");
+        int64_t v;
+        if (!constEval(pa->Rhs(), v))
+          refuse(p, "parameter whose value is not an integer");
+        if (v < INT32_MIN || v > INT32_MAX)
+          refuse(p, "parameter beyond 32 bits");
+        m_paramValues[p] = v;
+        m_paramByName[std::string(p->VpiName())] = p;
+        declare(p, std::string(p->VpiName()));
+        const std::string text =
+            vname(p->VpiName()) + " : integer := " + intex(pa->Rhs());
+        if (p->VpiLocalParam())
+          consts += "  constant " + text + ";\n";
+        else
+          gens += std::string(gens.empty() ? "" : ";\n") + "    " + text;
+      }
+    // Ports.
+    std::string ports;
+    if (m->Ports())
+      for (const port* p : *m->Ports()) {
+        const std::string n = vname(p->VpiName());
+        if (arrays.count(std::string(p->VpiName()))) refuse(p, "array port");
+        if (m_elabSigned.count(std::string(p->VpiName())))
+          refuse(p, "signed port");
+        if (m_elabInits.count(std::string(p->VpiName())) ||
+            p->High_conn() != nullptr)
+          refuse(p, "port with a default or an initial value");
+        declare(p, std::string(p->VpiName()));
+        std::string mode;
+        switch (p->VpiDirection()) {
+          case vpiInput:
+            mode = "in";
+            break;
+          case vpiOutput:
+            mode = "out";
+            break;
+          default:
+            refuse(p, "inout port");
+        }
+        Shape sh;
+        const typespec* ts = actualTs(p->Typespec());
+        const std::string t = vhdlType(ts, p, sh, n);
+        if (!ports.empty()) ports += ";\n";
+        ports.append("    ").append(n).append(" : ").append(mode).append(" ");
+        ports += t;
+        addObj(p, n, sh, t, ts);
+        if (const ref_obj* lc = any_cast<const ref_obj*>(p->Low_conn()))
+          if (lc->Actual_group()) m_objs[lc->Actual_group()] = m_objs[p];
+      }
+    // Nets and variables.
+    std::string sigs;
+    auto sig = [&](const any* o, const typespec* ts, const expr* init) {
+      const std::string raw(o->VpiName());
+      if (arrays.count(raw)) refuse(o, "array");
+      if (m_elabSigned.count(raw)) refuse(o, "signed object");
+      if (init == nullptr && m_elabInits.count(raw))
+        refuse(o, "variable initializer that the definition does not hold");
+      if (const logic_net* ln = any_cast<const logic_net*>(o))
+        if (ln->VpiSigned()) refuse(o, "signed net");
+      if (const logic_var* lv = any_cast<const logic_var*>(o))
+        if (lv->VpiSigned()) refuse(o, "signed variable");
+      if (m_netOfName.count(lower(raw))) return;  // a port's net
+      for (const auto& [k, ob] : m_objs)
+        if (lower(ob.name) == lower(vname(raw))) return;
+      declare(o, raw);
+      Shape sh;
+      const std::string n = vname(raw);
+      const std::string t = vhdlType(ts, o, sh, n);
+      std::string iv;
+      if (init) {
+        Obj tmp;
+        tmp.name = n;
+        tmp.sh = sh;
+        m_objs[o] = tmp;
+        Target tg;
+        tg.text = n;
+        tg.width = sh.k == Shape::Bit ? "1" : std::to_string(widthOf(ts));
+        tg.bit = sh.k == Shape::Bit;
+        iv = " := " + value(tg, init);
+      }
+      sigs += "  signal " + n + " : " + t + iv + ";\n";
+      addObj(o, n, sh, t, ts);
+    };
+    if (m->Ports())
+      for (const port* p : *m->Ports())
+        if (const ref_obj* lc = any_cast<const ref_obj*>(p->Low_conn()))
+          if (lc->Actual_group()) m_netOfName[lower(p->VpiName())] = p;
+    if (m->Nets())
+      for (const nets* n : *m->Nets()) {
+        if (n->UhdmType() != uhdmlogic_net)
+          refuse(n, "net that is not of bits");
+        if (const logic_net* ln = any_cast<const logic_net*>(n))
+          if (ln->VpiSigned()) refuse(n, "signed net");
+        if (m_netOfName.count(lower(n->VpiName()))) {
+          m_objs[n] = m_objs[m_netOfName[lower(n->VpiName())]];
+          continue;
+        }
+        sig(n, actualTs(n->Typespec()), nullptr);
+      }
+    if (m->Variables())
+      for (const variables* v : *m->Variables()) {
+        if (v->UhdmType() != uhdmlogic_var)
+          refuse(v, "variable that is not of bits");
+        if (const logic_var* lv = any_cast<const logic_var*>(v))
+          if (lv->VpiSigned()) refuse(v, "signed variable");
+        if (m_netOfName.count(lower(v->VpiName()))) {
+          if (v->Expr()) refuse(v, "output port with an initial value");
+          m_objs[v] = m_objs[m_netOfName[lower(v->VpiName())]];
+          continue;
+        }
+        sig(v, actualTs(v->Typespec()), v->Expr());
+      }
+    // Statements.
+    std::string body;
+    std::map<const any*, int> drivers;
+    if (m->Cont_assigns())
+      for (const cont_assign* ca : *m->Cont_assigns()) {
+        if (ca->Delay()) refuse(ca, "assignment with a delay");
+        const Target t = target(ca->Lhs(), false);
+        body += "  " + t.text + " <= " + value(t, ca->Rhs()) + ";\n";
+        if (const any* w = writtenObj(ca->Lhs())) drivers[w]++;
+      }
+    if (m->Process())
+      for (const process_stmt* p : *m->Process()) {
+        std::set<const any*> w;
+        if (const always* al = any_cast<const always*>(p)) {
+          const any* b = al->Stmt();
+          if (const event_control* ec = any_cast<const event_control*>(b))
+            b = ec->Stmt();
+          written(b, w);
+        }
+        for (const any* x : w)
+          if (drivers[x]++)
+            refuse(p,
+                   "signal written by two processes or by a process and "
+                   "a continuous assignment");
+        body += process(p);
+      }
+    if (m->Ref_modules())
+      for (const ref_module* rm : *m->Ref_modules()) body += instance(m, rm);
+    std::string out =
+        "library ieee;\nuse ieee.std_logic_1164.all;\n"
+        "use ieee.numeric_std.all;\nuse work.sv2vhd_pkg.all;\n\n";
+    out += "entity " + ent + " is\n";
+    if (!gens.empty()) out += "  generic (\n" + gens + ");\n";
+    if (!ports.empty()) out += "  port (\n" + ports + ");\n";
+    out += "end entity " + ent + ";\n\n";
+    out += "architecture sv of " + ent + " is\n" + consts + sigs + "begin\n" +
+           body + "end architecture sv;\n";
+    return out;
+  }
+
+  int64_t widthOf(const typespec* ts) {
+    const logic_typespec* lt = any_cast<const logic_typespec*>(ts);
+    if (lt == nullptr || lt->Ranges() == nullptr || lt->Ranges()->empty())
+      return 1;
+    int64_t l, r;
+    const range* rg = lt->Ranges()->front();
+    if (!constEval(rg->Left_expr(), l) || !constEval(rg->Right_expr(), r))
+      return -1;
+    return (l > r ? l - r : r - l) + 1;
+  }
+
+  void addObj(const any* o, const std::string& n, const Shape& sh,
+              const std::string& t, const typespec* ts) {
+    Obj ob;
+    ob.name = n;
+    ob.sh = sh;
+    m_objs[o] = ob;
+    m_objByName[std::string(o->VpiName())] = ob;
+    m_keyByName[std::string(o->VpiName())] = o;
+    m_types[n] = t;
+    const logic_typespec* lt = any_cast<const logic_typespec*>(ts);
+    if (lt && lt->Ranges() && !lt->Ranges()->empty()) {
+      int64_t l, r;
+      const range* rg = lt->Ranges()->front();
+      if (constEval(rg->Left_expr(), l) && constEval(rg->Right_expr(), r)) {
+        m_downto[n] = l >= r;
+        m_widths[n] = (l > r ? l - r : r - l) + 1;
+      }
+    } else {
+      m_widths[n] = 1;
+    }
+  }
+
+  const design* m_design;
+  std::map<std::pair<std::string, std::string>, std::vector<const module_inst*>>
+      m_elabInsts;
+  std::map<std::string, std::vector<const module_inst*>> m_elabByDef;
+  std::set<std::string> m_elabInits;
+  std::set<std::string> m_elabSigned;
+  std::map<const any*, Obj> m_objs;
+  std::map<std::string, std::string> m_types;
+  std::map<std::string, bool> m_downto;
+  std::map<std::string, int64_t> m_widths;
+  std::map<std::string, const any*> m_netOfName;
+  std::map<const any*, int64_t> m_paramValues;
+  std::map<std::string, const parameter*> m_paramByName;
+  std::map<std::string, Obj> m_objByName;
+  std::map<std::string, const any*> m_keyByName;
+  std::set<std::string> m_procVars;
+};
+
+SvToVhdl::SvToVhdl(const design* d) : m_impl(std::make_unique<Impl>(d)) {}
+SvToVhdl::~SvToVhdl() = default;
+
+std::vector<const BaseClass*> SvToVhdl::unitsOf(
+    const std::filesystem::path& file) const {
+  return m_impl->unitsOf(file);
+}
+
+std::string SvToVhdl::translate(const BaseClass* unit) {
+  return m_impl->translate(unit);
+}
+
+std::string SvToVhdl::supportPackage() {
+  return R"(-- Written by Surelog -sv2vhd: the functions its translations call.
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+package sv2vhd_pkg is
+  function sv_u(x : std_logic_vector) return unsigned;
+  function sv_u(x : std_logic) return unsigned;
+  function sv_u(x : boolean) return unsigned;
+  function sv_int(v : integer; n : natural) return unsigned;
+  function sv_true(x : unsigned) return boolean;
+  function sv_bit(x : unsigned) return std_logic;
+  function sv_sel(c, a, b : unsigned) return unsigned;
+  function sv_truth(x : unsigned) return unsigned;
+  function sv_is1(x : unsigned) return boolean;
+  function sv_lnot(a : unsigned) return unsigned;
+  function sv_land(a, b : unsigned) return unsigned;
+  function sv_lor(a, b : unsigned) return unsigned;
+  function sv_eq(a, b : unsigned) return unsigned;
+  function sv_ne(a, b : unsigned) return unsigned;
+  function sv_ceq(a, b : unsigned) return unsigned;
+  function sv_cne(a, b : unsigned) return unsigned;
+  function sv_lt(a, b : unsigned) return unsigned;
+  function sv_le(a, b : unsigned) return unsigned;
+  function sv_gt(a, b : unsigned) return unsigned;
+  function sv_ge(a, b : unsigned) return unsigned;
+  function sv_eq(a, b : integer) return boolean;
+  function sv_ne(a, b : integer) return boolean;
+  function sv_ceq(a, b : integer) return boolean;
+  function sv_cne(a, b : integer) return boolean;
+  function sv_lt(a, b : integer) return boolean;
+  function sv_le(a, b : integer) return boolean;
+  function sv_gt(a, b : integer) return boolean;
+  function sv_ge(a, b : integer) return boolean;
+  function sv_and(x : unsigned) return unsigned;
+  function sv_or(x : unsigned) return unsigned;
+  function sv_xor(x : unsigned) return unsigned;
+  function sv_neg(x : unsigned) return unsigned;
+  function sv_div(a, b : unsigned) return unsigned;
+  function sv_mod(a, b : unsigned) return unsigned;
+  function sv_shl(x, n : unsigned) return unsigned;
+  function sv_shr(x, n : unsigned) return unsigned;
+  function sv_rep(x : unsigned; n : natural) return unsigned;
+  function sv_bitsel(x : std_logic_vector; i : unsigned) return std_logic;
+  function sv_in(x : std_logic_vector; i : unsigned) return boolean;
+  function sv_clog2(v : integer) return integer;
+end package sv2vhd_pkg;
+
+package body sv2vhd_pkg is
+  -- Whether every bit is 0 or 1.
+  function sv_known(a : unsigned) return boolean is
+  begin
+    for i in a'range loop
+      if not (a(i) = '0' or a(i) = '1') then
+        return false;
+      end if;
+    end loop;
+    return true;
+  end function;
+
+  function sv_known(a, b : unsigned) return boolean is
+  begin
+    return sv_known(a) and sv_known(b);
+  end function;
+
+  function sv_u(x : std_logic_vector) return unsigned is
+    variable r : unsigned(x'length - 1 downto 0);
+  begin
+    r := unsigned(x);
+    return r;
+  end function;
+
+  function sv_u(x : std_logic) return unsigned is
+    variable r : unsigned(0 downto 0);
+  begin
+    r(0) := x;
+    return r;
+  end function;
+
+  function sv_u(x : boolean) return unsigned is
+  begin
+    if x then
+      return "1";
+    end if;
+    return "0";
+  end function;
+
+  -- The low n bits of v, two's complement.
+  function sv_int(v : integer; n : natural) return unsigned is
+    variable r : unsigned(n - 1 downto 0);
+    variable s : unsigned(31 downto 0);
+  begin
+    s := unsigned(to_signed(v, 32));
+    for i in r'range loop
+      if i < 32 then
+        r(i) := s(i);
+      else
+        r(i) := s(31);
+      end if;
+    end loop;
+    return r;
+  end function;
+
+  function sv_true(x : unsigned) return boolean is
+  begin
+    for i in x'range loop
+      if x(i) = '1' then
+        return true;
+      end if;
+    end loop;
+    return false;
+  end function;
+
+  function sv_bit(x : unsigned) return std_logic is
+  begin
+    return x(x'right);
+  end function;
+
+  -- c ? a : b; an X condition merges a and b, bit by bit.
+  function sv_sel(c, a, b : unsigned) return unsigned is
+    variable r : unsigned(a'length - 1 downto 0);
+    variable x : unsigned(a'length - 1 downto 0) := a;
+    variable y : unsigned(b'length - 1 downto 0) := b;
+  begin
+    if c(c'right) = '1' then
+      return a;
+    elsif c(c'right) = '0' then
+      return b;
+    end if;
+    for i in r'range loop
+      if x(i) = y(i) and (x(i) = '0' or x(i) = '1') then
+        r(i) := x(i);
+      else
+        r(i) := 'X';
+      end if;
+    end loop;
+    return r;
+  end function;
+
+  -- '1' when a bit is 1, '0' when all are 0, 'X' otherwise.
+  function sv_truth(x : unsigned) return unsigned is
+    variable unknown : boolean := false;
+  begin
+    for i in x'range loop
+      if x(i) = '1' then
+        return "1";
+      elsif not (x(i) = '0') then
+        unknown := true;
+      end if;
+    end loop;
+    if unknown then
+      return "X";
+    end if;
+    return "0";
+  end function;
+
+  function sv_is1(x : unsigned) return boolean is
+  begin
+    return x(x'right) = '1';
+  end function;
+
+  function sv_lnot(a : unsigned) return unsigned is
+  begin
+    if a(a'right) = '1' then
+      return "0";
+    elsif a(a'right) = '0' then
+      return "1";
+    end if;
+    return "X";
+  end function;
+
+  function sv_land(a, b : unsigned) return unsigned is
+  begin
+    if a(a'right) = '0' or b(b'right) = '0' then
+      return "0";
+    elsif a(a'right) = '1' and b(b'right) = '1' then
+      return "1";
+    end if;
+    return "X";
+  end function;
+
+  function sv_lor(a, b : unsigned) return unsigned is
+  begin
+    if a(a'right) = '1' or b(b'right) = '1' then
+      return "1";
+    elsif a(a'right) = '0' and b(b'right) = '0' then
+      return "0";
+    end if;
+    return "X";
+  end function;
+
+  -- A relation of an X or Z bit is X.
+  function sv_eq(a, b : unsigned) return unsigned is
+  begin
+    if not sv_known(a, b) then
+      return "X";
+    end if;
+    return sv_u(a = b);
+  end function;
+
+  function sv_ne(a, b : unsigned) return unsigned is
+  begin
+    if not sv_known(a, b) then
+      return "X";
+    end if;
+    return sv_u(a /= b);
+  end function;
+
+  function sv_ceq(a, b : unsigned) return unsigned is
+  begin
+    return sv_u(std_logic_vector(a) = std_logic_vector(b));
+  end function;
+
+  function sv_cne(a, b : unsigned) return unsigned is
+  begin
+    return sv_u(std_logic_vector(a) /= std_logic_vector(b));
+  end function;
+
+  function sv_lt(a, b : unsigned) return unsigned is
+  begin
+    if not sv_known(a, b) then
+      return "X";
+    end if;
+    return sv_u(a < b);
+  end function;
+
+  function sv_le(a, b : unsigned) return unsigned is
+  begin
+    if not sv_known(a, b) then
+      return "X";
+    end if;
+    return sv_u(a <= b);
+  end function;
+
+  function sv_gt(a, b : unsigned) return unsigned is
+  begin
+    if not sv_known(a, b) then
+      return "X";
+    end if;
+    return sv_u(a > b);
+  end function;
+
+  function sv_ge(a, b : unsigned) return unsigned is
+  begin
+    if not sv_known(a, b) then
+      return "X";
+    end if;
+    return sv_u(a >= b);
+  end function;
+
+  function sv_eq(a, b : integer) return boolean is
+  begin
+    return a = b;
+  end function;
+
+  function sv_ne(a, b : integer) return boolean is
+  begin
+    return a /= b;
+  end function;
+
+  function sv_ceq(a, b : integer) return boolean is
+  begin
+    return a = b;
+  end function;
+
+  function sv_cne(a, b : integer) return boolean is
+  begin
+    return a /= b;
+  end function;
+
+  function sv_lt(a, b : integer) return boolean is
+  begin
+    return a < b;
+  end function;
+
+  function sv_le(a, b : integer) return boolean is
+  begin
+    return a <= b;
+  end function;
+
+  function sv_gt(a, b : integer) return boolean is
+  begin
+    return a > b;
+  end function;
+
+  function sv_ge(a, b : integer) return boolean is
+  begin
+    return a >= b;
+  end function;
+
+  function sv_and(x : unsigned) return unsigned is
+    variable r : std_logic := '1';
+  begin
+    for i in x'range loop
+      r := r and x(i);
+    end loop;
+    return sv_u(r);
+  end function;
+
+  function sv_or(x : unsigned) return unsigned is
+    variable r : std_logic := '0';
+  begin
+    for i in x'range loop
+      r := r or x(i);
+    end loop;
+    return sv_u(r);
+  end function;
+
+  function sv_xor(x : unsigned) return unsigned is
+    variable r : std_logic := '0';
+  begin
+    for i in x'range loop
+      r := r xor x(i);
+    end loop;
+    return sv_u(r);
+  end function;
+
+  function sv_neg(x : unsigned) return unsigned is
+  begin
+    return (not x) + 1;
+  end function;
+
+  -- A division by zero is X.
+  function sv_div(a, b : unsigned) return unsigned is
+    variable r : unsigned(a'length - 1 downto 0);
+  begin
+    if b = 0 then
+      r := (others => 'X');
+      return r;
+    end if;
+    r := resize(a / b, a'length);
+    return r;
+  end function;
+
+  function sv_mod(a, b : unsigned) return unsigned is
+    variable r : unsigned(a'length - 1 downto 0);
+  begin
+    if b = 0 then
+      r := (others => 'X');
+      return r;
+    end if;
+    r := resize(a rem b, a'length);
+    return r;
+  end function;
+
+  -- A shift by n >= the width gives zeros.
+  function sv_shl(x, n : unsigned) return unsigned is
+    variable r : unsigned(x'length - 1 downto 0) := (others => '0');
+  begin
+    if n < x'length then
+      r := shift_left(x, to_integer(n));
+    end if;
+    return r;
+  end function;
+
+  function sv_shr(x, n : unsigned) return unsigned is
+    variable r : unsigned(x'length - 1 downto 0) := (others => '0');
+  begin
+    if n < x'length then
+      r := shift_right(x, to_integer(n));
+    end if;
+    return r;
+  end function;
+
+  function sv_rep(x : unsigned; n : natural) return unsigned is
+    variable r : unsigned(n * x'length - 1 downto 0);
+  begin
+    for i in 0 to n - 1 loop
+      r((i + 1) * x'length - 1 downto i * x'length) := x;
+    end loop;
+    return r;
+  end function;
+
+  -- A bit beyond the vector is X.
+  function sv_bitsel(x : std_logic_vector; i : unsigned) return std_logic is
+  begin
+    if sv_in(x, i) then
+      return x(to_integer(i));
+    end if;
+    return 'X';
+  end function;
+
+  function sv_in(x : std_logic_vector; i : unsigned) return boolean is
+  begin
+    if not sv_known(i) then
+      return false;
+    end if;
+    return i <= x'high and i >= x'low;
+  end function;
+
+  function sv_clog2(v : integer) return integer is
+    variable r : integer := 0;
+  begin
+    while 2 ** r < v loop
+      r := r + 1;
+    end loop;
+    return r;
+  end function;
+end package body sv2vhd_pkg;
+)";
+}
+
+}  // namespace SURELOG

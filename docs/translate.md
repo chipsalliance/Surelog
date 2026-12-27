@@ -2,8 +2,9 @@
 
 `surelog -vhd2sv -o <dir> <sources>` writes the design in one language,
 SystemVerilog. A source already in that language is copied byte for byte.
-Each VHDL source is translated. `-sv2vhd` is the other direction. It is
-reserved, and for now it reports that it is not supported yet (#4909).
+Each VHDL source is translated. `-sv2vhd` is the other direction: VHDL
+sources are copied, SystemVerilog / Verilog ones translated into VHDL-2008
+(see [-sv2vhd](#-sv2vhd-systemverilog-to-vhdl)).
 
 ## Output layout
 
@@ -133,3 +134,58 @@ translated approximately.
 The modes are `vhdl <top> <files>`, `mixed <MixedLangCob case>` and
 `suite <list>`. tests/TranslateVhd2Sv is a project checked this way. Its
 expected outputs are compared by `src/Translate/Translator_test.cpp`.
+
+Known limits of the reference: the model of an integer `out` port has no
+initial value, where VHDL starts it at `T'left`; the translation starts it
+there (nvc agrees), so the miter, which starts both from zero, differs on
+such a port while the cosimulation is equal (GhdlSynthCob int_test).
+
+## -sv2vhd: SystemVerilog to VHDL
+
+`src/Translate/SvToVhdl.cpp` prints VHDL-2008 from the folded model of each
+module; an entity `<module>` and an architecture `sv`. The output directory
+also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
+`translated.f`.
+
+- **Types.** A bit (`logic`, `reg`, `wire`, `bit`) is `std_logic`, a packed
+  one-dimensional vector `std_logic_vector` of the same range. A parameter
+  of type `int` / `integer` (or none) is an `integer` generic, a localparam
+  a constant.
+- **Widths.** A SystemVerilog expression is sized by its context. Each
+  operand of an operator whose width the context gives (`+ - * / % & | ^ ~
+  ?: <<`) is extended or cut to the width of the context (the wider of the
+  target and the expression; the widest operand of a relation), as a
+  numeric_std `unsigned`, before the operation; the result is cut to the
+  target. A relation, a reduction and a logical operator are one bit. An
+  expression of unsized literals and parameters only is a VHDL integer.
+- **X.** A relation with an X or Z operand is X, a condition that is X takes
+  the else branch, `?:` with an X condition merges its operands bit by bit,
+  a division by zero is X, a read beyond a vector is X and a write beyond
+  it does nothing.
+- **Processes.** `always_ff` / `always @(edge)` is a clocked process: one
+  edge, with at most one asynchronous reset that the first `if` tests.
+  `always_comb` / `always @*` is `process (all)` whose blocking assignments
+  are to variables, copied to their signals at its end (a read after a
+  write sees the new value). `case` is an `if` chain of `==` at the widest
+  of the selector and the items.
+- **Instances** are entity instantiations. The folded model keeps no
+  parameter override of an instance: its values are read from the
+  elaborated instances, and an override inside a module that has
+  parameters itself is refused.
+- **Refused for now:** signed types and `$signed`, 4-state literals, arrays
+  and memories, structures, enumerations, typedefs other than of a vector,
+  `integer` / `int` variables, functions and tasks, generate, loops,
+  `initial`, `casez` / `casex`, `unique` / `priority`, interfaces, packages,
+  primitives, arrays of instances, supply nets, vector ranges with a
+  negative bound, `inout` ports, delays.
+
+The folded model of a definition loses some declarations (an unpacked
+array becomes the net of its element, #4923; a net declaration
+assignment is missing, #4924; the signedness or the
+initializer of some objects): the translator cross-checks each object
+against the elaborated instances, and refuses where they differ.
+
+`scripts/translate_check.py sv <top> <files>` (and `sv` lines in a suite)
+checks it the same way: the original read by uhdm2rtlil against the
+translation in a miter, a control miter of the original against itself, and
+Verilator on the original against nvc on the translation.

@@ -188,21 +188,33 @@ def _const(v, w):
     return f"{w}'" + format(v & ((1 << w) - 1), f"0{w}b")
 
 
+def pkey(n):
+    """A port name as both sides spell it: VHDL is case-insensitive, and an
+    extended identifier (\\in\\, a keyword in VHDL) is read with its
+    backslashes."""
+    return n.lower().replace("\\", "")
+
+
+def tcn(n):
+    """The SystemVerilog testbench's name for a port."""
+    return "tc_" + re.sub(r"\W", "_", n)
+
+
 def gold_wrapper(ports, sv_ports, rtypes, path):
     """An RTLIL module gold_w around gold with the translation's port
     widths (VHDL-2019 integer ports have 64 bits in the model, the
     translation's int 32) and an $assume of the range of each integer
     input: outside it the VHDL design is in error.  None when not needed."""
-    svw = {n.lower(): w for (n, d, w) in sv_ports}
+    svw = {pkey(n): w for (n, d, w) in sv_ports}
     # The wrapper's ports take the translation's spelling (VHDL names are
     # case-insensitive, the model lowercases them).
-    svn = {n.lower(): n for (n, d, w) in sv_ports}
+    svn = {pkey(n): n for (n, d, w) in sv_ports}
     lines, cells, need = ["module \\gold_w"], [], False
     conns = []
     k = 0
     for i, (n, d, w) in enumerate(ports):
-        gw = svw.get(n.lower(), w)
-        wn = svn.get(n.lower(), n)
+        gw = svw.get(pkey(n), w)
+        wn = svn.get(pkey(n), n)
         if wn != n:
             need = True
         orng = int_range(rtypes.get(n.lower()))
@@ -455,33 +467,37 @@ def make_vectors(inputs, seed, ranges=None):
 def cosim(case_dir, ref_files, ref_top, ref_types, ctx, sv_filelist, sv_top,
           ports, sv_ports):
     """Runs both; returns (status, detail)."""
-    sv_names = {n.lower(): n for (n, d, w) in sv_ports}
-    sv_w = {n.lower(): w for (n, d, w) in sv_ports}
+    ref_types = {pkey(k): v for k, v in ref_types.items()}
+    # A VHDL extended identifier, read by yosys without its first backslash.
+    ports = [("\\" + n if n.endswith("\\") and not n.startswith("\\")
+              else n, d, w) for (n, d, w) in ports]
+    sv_names = {pkey(n): n for (n, d, w) in sv_ports}
+    sv_w = {pkey(n): w for (n, d, w) in sv_ports}
     # An integer port has 64 bits in the model (VHDL-2019) and 32 in the
     # translation: it is driven and compared at the translation's width,
     # within its range.
     ranges = {}
     def width(n, w):
-        r = int_range(ref_types.get(n.lower()))
-        if r is None or n.lower() not in sv_w:
+        r = int_range(ref_types.get(pkey(n)))
+        if r is None or pkey(n) not in sv_w:
             return w
-        gw = sv_w[n.lower()]
+        gw = sv_w[pkey(n)]
         lo, hi = r
         if lo < 0:
             lo, hi = max(lo, -(1 << (gw - 1))), min(hi, (1 << (gw - 1)) - 1)
         else:
             hi = min(hi, (1 << gw) - 1)
-        ranges[n.lower()] = (lo, hi)
+        ranges[pkey(n)] = (lo, hi)
         return gw
     inputs = [(n, width(n, w)) for (n, d, w) in ports if d == "input" and
               not is_clock(n)]
     clocks = [n for (n, d, w) in ports if d == "input" and is_clock(n)]
     outputs = [(n, width(n, w)) for (n, d, w) in ports if d == "output"]
     # Compare the outputs both tops have, by name and width.
-    outputs = [(n, w) for (n, w) in outputs if sv_w.get(n.lower()) == w]
-    sv_inputs = {n.lower() for (n, d, w) in sv_ports if d == "input"}
+    outputs = [(n, w) for (n, w) in outputs if sv_w.get(pkey(n)) == w]
+    sv_inputs = {pkey(n) for (n, d, w) in sv_ports if d == "input"}
     for (n, w) in inputs:
-        if n.lower() not in sv_inputs:
+        if pkey(n) not in sv_inputs:
             return "n/a", f"input {n} not in the translation"
     if not outputs:
         return "n/a", "no common output"
@@ -494,23 +510,23 @@ def cosim(case_dir, ref_files, ref_top, ref_types, ctx, sv_filelist, sv_top,
     # ---- VHDL testbench
     decl, drive, show = [], [], []
     for (n, w) in inputs + [(c, 1) for c in clocks] + outputs:
-        ty = ref_types.get(n.lower())
+        ty = ref_types.get(pkey(n))
         if ty is None:
             return "n/a", f"port {n} type not found"
         ty = sized(ty, w)
-        ref_types[n.lower()] = ty
+        ref_types[pkey(n)] = ty
         decl.append(f"  signal {n} : {ty};")
     for k, (n, w) in enumerate(inputs):
-        conv = vhdl_conv(ref_types[n.lower()], w, n)
+        conv = vhdl_conv(ref_types[pkey(n)], w, n)
         if conv is None:
-            return "n/a", f"port {n} of type {ref_types[n.lower()]}"
+            return "n/a", f"port {n} of type {ref_types[pkey(n)]}"
         drive.append(f"      sread(tc_l, tc_s, tc_n); tc_v := (others => '0');"
                      f" for i in 1 to tc_n loop"
                      f" tc_v(tc_n - i) := to_sl(tc_s(i)); end loop; {conv[0]}")
     for (n, w) in outputs:
-        conv = vhdl_conv(ref_types[n.lower()], w, n)
+        conv = vhdl_conv(ref_types[pkey(n)], w, n)
         if conv is None:
-            return "n/a", f"port {n} of type {ref_types[n.lower()]}"
+            return "n/a", f"port {n} of type {ref_types[pkey(n)]}"
         show.append(f"      write(tc_o, string'(\" \")); "
                     f"write(tc_o, to_string({conv[1]}));")
     assoc = ", ".join(f"{n} => {n}" for (n, w) in
@@ -574,28 +590,28 @@ end;
     # ---- SystemVerilog testbench (its own names: tc_<port>)
     decl, drive, show = [], [], []
     for (n, w) in inputs:
-        decl.append(f"  logic [{w - 1}:0] tc_{n};")
+        decl.append(f"  logic [{w - 1}:0] {tcn(n)};")
     for c in clocks:
-        decl.append(f"  logic tc_{c};")
+        decl.append(f"  logic {tcn(c)};")
     for (n, w) in outputs:
-        decl.append(f"  logic [{w - 1}:0] tc_{n};")
+        decl.append(f"  logic [{w - 1}:0] {tcn(n)};")
     fmt = " ".join("%b" for _ in inputs)
-    conns = ", ".join(f".{sv_ident(sv_names[n.lower()])}(tc_{n})" for (n, w) in
+    conns = ", ".join(f".{sv_ident(sv_names[pkey(n)])}({tcn(n)})" for (n, w) in
                       inputs + [(c, 1) for c in clocks] + outputs)
     tbs = f"""module tc_tb;
 {chr(10).join(decl)}
   {sv_top} dut ({conns});
   integer tc_fd, tc_rc;
   initial begin
-{''.join(f'    tc_{c} = 0;' + chr(10) for c in clocks)}    #1;
+{''.join(f'    {tcn(c)} = 0;' + chr(10) for c in clocks)}    #1;
     tc_fd = $fopen("{vf}", "r");
     for (int tc_k = 0; tc_k < {len(vecs)}; tc_k++) begin
-      tc_rc = {f'$fscanf(tc_fd, "{fmt}\\n"' + ''.join(', tc_' + n for n, w in inputs) + ')' if inputs else '0'};
+      tc_rc = {f'$fscanf(tc_fd, "{fmt}\\n"' + ''.join(', ' + tcn(n) for n, w in inputs) + ')' if inputs else '0'};
       if (tc_rc != {len(inputs)}) break;
       #1;
-      $display(" {' '.join('%b' for _ in outputs)}"{''.join(', tc_' + n for n, w in outputs)});
-{''.join(f'      tc_{c} = 1;' + chr(10) for c in clocks)}      #1;
-{''.join(f'      tc_{c} = 0;' + chr(10) for c in clocks)}      #1;
+      $display(" {' '.join('%b' for _ in outputs)}"{''.join(', ' + tcn(n) for n, w in outputs)});
+{''.join(f'      {tcn(c)} = 1;' + chr(10) for c in clocks)}      #1;
+{''.join(f'      {tcn(c)} = 0;' + chr(10) for c in clocks)}      #1;
     end
     $finish;
   end
@@ -823,12 +839,102 @@ def check(case, surelog, work):
     return res
 
 
+def check_sv(case, surelog, work):
+    """-sv2vhd: the SystemVerilog original against its VHDL translation."""
+    cd = os.path.join(work, case.name)
+    shutil.rmtree(cd, ignore_errors=True)
+    os.makedirs(cd)
+    res = {"case": case.name}
+    base = ["-parse", "-nocache", "-nobuiltin", "-nonote"] + case.opts
+    out = os.path.join(cd, "vhd")
+    rc, log = run([surelog] + base + ["-sv2vhd", "-o", out] + case.files,
+                  cwd=cd)
+    with open(os.path.join(cd, "translate.log"), "w") as f:
+        f.write(log)
+    refusals = re.findall(r"\[ERR:UH0771\][^\n]*", log)
+    if refusals:
+        res["translate"] = "refused"
+        res["detail"] = refusals[0]
+        return res
+    if surelog_errors(log):
+        res["translate"] = "error"
+        res["detail"] = next((l for l in log.splitlines() if "[ERR:" in l),
+                             "")
+        return res
+    flist = os.path.join(out, "translated.f")
+    if not os.path.isfile(flist):
+        res["translate"] = "crash"
+        res["detail"] = f"surelog exit status {rc}, no translated.f"
+        return res
+    res["translate"] = "ok"
+    files = [os.path.join(out, l.strip()) for l in open(flist) if l.strip()]
+    # reparse
+    rc, log = run([surelog, "-parse", "-nocache", "-nobuiltin", "-nonote",
+                   "-noinfo", "-elabuhdm", "-synth", "-top", case.top,
+                   "-o", os.path.join(cd, "sl_trans")] + files, cwd=cd)
+    with open(os.path.join(cd, "reparse.log"), "w") as f:
+        f.write(log)
+    res["reparse"] = "ok" if surelog_errors(log) == 0 else "FAIL"
+    # lint: nvc analyses and elaborates the translation.
+    lib = os.path.join(cd, "nvc_lint")
+    rc, log = run([NVC, "--std=2008", f"--work=work:{lib}", "-a"] +
+                  [f for f in files if f.endswith((".vhd", ".vhdl"))] +
+                  ["-e", case.top], cwd=cd)
+    with open(os.path.join(cd, "lint.log"), "w") as f:
+        f.write(log)
+    res["lint"] = "ok" if rc == 0 else "FAIL"
+    # formal: the original (gold) against the translation (gate)
+    rc, log = run([surelog, "-parse", "-nocache", "-nobuiltin", "-nonote",
+                   "-noinfo", "-elabuhdm", "-synth", "-top", case.top,
+                   "-o", os.path.join(cd, "sl_orig")] + case.opts +
+                  case.files, cwd=cd)
+    orig_uhdm = os.path.join(cd, "sl_orig", "slpp_all", "surelog.uhdm")
+    trans_uhdm = os.path.join(cd, "sl_trans", "slpp_all", "surelog.uhdm")
+    ports = yosys_ports(orig_uhdm, case.top, os.path.join(cd, "ports_orig"))
+    vports = yosys_ports(trans_uhdm, case.top,
+                         os.path.join(cd, "ports_trans"))
+    if ports is None or vports is None:
+        res["formal"] = "error"
+        res["cosim"] = "error"
+        res["detail"] = "yosys could not read a design"
+        return res
+    clocked = any(is_clock(n) for (n, d, w) in ports)
+    wrapper = gold_wrapper(ports, vports, {}, os.path.join(cd, "gold_w.il"))
+    res["formal"] = formal(orig_uhdm, trans_uhdm, case.top, clocked,
+                           os.path.join(cd, "formal.log"), wrapper)
+    if res["formal"] != "proven":
+        gw = None
+        if wrapper:
+            gw = os.path.join(cd, "gate_w.il")
+            with open(wrapper) as f:
+                text = f.read()
+            with open(gw, "w") as f:
+                f.write(text.replace("module \\gold_w", "module \\gate_w")
+                        .replace("cell \\gold \\u", "cell \\gate \\u"))
+        res["control"] = formal(orig_uhdm, orig_uhdm, case.top, clocked,
+                                os.path.join(cd, "control.log"), wrapper, gw)
+    # cosim: the translation under nvc, the original under Verilator.
+    rtypes, rfile, prefix = vhdl_port_types(files, case.top)
+    if rtypes is None:
+        res["cosim"] = "n/a"
+        res["detail"] = "no VHDL top in the translation"
+        return res
+    of = os.path.join(cd, "orig.f")
+    with open(of, "w") as f:
+        f.write("\n".join(os.path.abspath(x) for x in case.files) + "\n")
+    st, det = cosim(cd, files, case.top, rtypes, context_clause(prefix), of,
+                    case.top, vports, ports)
+    res["cosim"] = st
+    res["detail"] = det
+    return res
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--surelog", required=True)
     ap.add_argument("--work", required=True)
     ap.add_argument("--json")
-    ap.add_argument("mode", choices=["vhdl", "mixed", "suite"])
+    ap.add_argument("mode", choices=["vhdl", "sv", "mixed", "suite"])
     ap.add_argument("args", nargs="+")
     a = ap.parse_args()
     surelog = os.path.abspath(a.surelog)
@@ -839,6 +945,12 @@ def main():
         top = a.args[0]
         files = [os.path.abspath(f) for f in a.args[1:]]
         cases.append(Case(top, files, top))
+    elif a.mode == "sv":
+        top = a.args[0]
+        files = [os.path.abspath(f) for f in a.args[1:]]
+        c = Case(top, files, top)
+        c.sv = True
+        cases.append(c)
     elif a.mode == "mixed":
         for d in a.args:
             cases.append(mixed_case(d))
@@ -852,6 +964,11 @@ def main():
                 w = l.split()
                 if w[0] == "mixed":
                     cases.append(mixed_case(os.path.join(base, w[1])))
+                elif w[0] == "sv":
+                    files = [os.path.join(base, f) for f in w[2:]]
+                    c = Case(w[1], files, w[1])
+                    c.sv = True
+                    cases.append(c)
                 else:
                     files = [os.path.join(base, f) for f in w[2:]]
                     cases.append(Case(w[1], files, w[1]))
@@ -865,7 +982,8 @@ def main():
             c.name = f"{c.name}_{k + 1}"
     results = []
     for c in cases:
-        r = check(c, surelog, work)
+        r = (check_sv if getattr(c, "sv", False) else check)(c, surelog,
+                                                             work)
         results.append(r)
         print(f"{r['case']:40s} translate={r.get('translate')} "
               f"reparse={r.get('reparse', '-')} lint={r.get('lint', '-')} "
