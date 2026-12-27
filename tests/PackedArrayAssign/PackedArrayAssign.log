@@ -128,13 +128,13 @@ AST_DEBUG_END
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 bit_select                                             1
-constant                                              15
+constant                                              17
 cont_assign                                            1
 design                                                 1
 logic_net                                              3
 logic_typespec                                         4
 module_inst                                            2
-operation                                              1
+operation                                              2
 packed_array_typespec                                  1
 packed_array_var                                       1
 port                                                   2
@@ -148,13 +148,13 @@ typespec_member                                        1
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 bit_select                                             2
-constant                                              15
+constant                                              17
 cont_assign                                            2
 design                                                 1
 logic_net                                              3
 logic_typespec                                         4
 module_inst                                            2
-operation                                              1
+operation                                              2
 packed_array_typespec                                  1
 packed_array_var                                       1
 port                                                   2
@@ -224,6 +224,23 @@ design: (work@top)
       \_packed_array_typespec: , line:6:4, endln:6:43
     |vpiName:a
     |vpiFullName:work@top.a
+    |vpiExpr:
+    \_operation: , line:6:27, endln:6:43
+      |vpiParent:
+      \_logic_net: (work@top.a), line:6:23, endln:6:24
+      |vpiOpType:75
+      |vpiOperand:
+      \_constant: , line:6:29, endln:6:35
+        |vpiDecompile:10'd15
+        |vpiSize:10
+        |DEC:15
+        |vpiConstType:1
+      |vpiOperand:
+      \_constant: , line:6:37, endln:6:42
+        |vpiDecompile:10'd0
+        |vpiSize:10
+        |DEC:0
+        |vpiConstType:1
   |vpiPort:
   \_port: (o), line:1:31, endln:1:32
     |vpiParent:

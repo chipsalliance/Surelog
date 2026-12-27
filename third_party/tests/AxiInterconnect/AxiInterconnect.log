@@ -104,7 +104,7 @@ case_stmt                                              1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            4033
+constant                                            4084
 cont_assign                                          719
 design                                                 1
 enum_const                                             5
@@ -132,7 +132,7 @@ logic_typespec                                      2520
 logic_var                                              7
 module_inst                                            9
 named_begin                                            1
-operation                                           1268
+operation                                           1292
 package                                                2
 param_assign                                          95
 parameter                                            143
@@ -140,7 +140,7 @@ part_select                                           36
 port                                                1013
 range                                               1623
 ref_module                                             4
-ref_obj                                             4037
+ref_obj                                             4050
 ref_typespec                                        2829
 ref_var                                                3
 sys_func_call                                          9
@@ -160,7 +160,7 @@ case_stmt                                              2
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            4031
+constant                                            4082
 cont_assign                                         1257
 design                                                 1
 enum_const                                            10
@@ -188,7 +188,7 @@ logic_typespec                                      2519
 logic_var                                             14
 module_inst                                            9
 named_begin                                            1
-operation                                           1813
+operation                                           1837
 package                                                2
 param_assign                                          95
 parameter                                            143
@@ -196,7 +196,7 @@ part_select                                           70
 port                                                1013
 range                                               1622
 ref_module                                             4
-ref_obj                                             5677
+ref_obj                                             5690
 ref_typespec                                        2842
 ref_var                                                6
 sys_func_call                                          9
@@ -940,6 +940,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:grant_reg
     |vpiFullName:work@arbiter.grant_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:58:29, endln:58:30
+      |vpiParent:
+      \_logic_net: (work@arbiter.grant_reg), line:58:17, endln:58:26
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
   |vpiNet:
   \_logic_net: (work@arbiter.grant_next), line:58:32, endln:58:42
     |vpiParent:
@@ -968,6 +976,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:grant_valid_reg
     |vpiFullName:work@arbiter.grant_valid_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:59:23, endln:59:24
+      |vpiParent:
+      \_logic_net: (work@arbiter.grant_valid_reg), line:59:5, endln:59:20
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
   |vpiNet:
   \_logic_net: (work@arbiter.grant_valid_next), line:59:26, endln:59:42
     |vpiParent:
@@ -996,6 +1012,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:grant_encoded_reg
     |vpiFullName:work@arbiter.grant_encoded_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:60:45, endln:60:46
+      |vpiParent:
+      \_logic_net: (work@arbiter.grant_encoded_reg), line:60:25, endln:60:42
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
   |vpiNet:
   \_logic_net: (work@arbiter.grant_encoded_next), line:60:48, endln:60:66
     |vpiParent:
@@ -1066,6 +1090,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:mask_reg
     |vpiFullName:work@arbiter.mask_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:81:28, endln:81:29
+      |vpiParent:
+      \_logic_net: (work@arbiter.mask_reg), line:81:17, endln:81:25
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
   |vpiNet:
   \_logic_net: (work@arbiter.mask_next), line:81:31, endln:81:40
     |vpiParent:
@@ -5161,6 +5193,12 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:state_reg
     |vpiFullName:work@axi_interconnect.state_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_ref_obj: (work@axi_interconnect.state_reg.STATE_IDLE), line:305:23, endln:305:33
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.state_reg), line:305:11, endln:305:20
+      |vpiName:STATE_IDLE
+      |vpiFullName:work@axi_interconnect.state_reg.STATE_IDLE
   |vpiNet:
   \_logic_net: (work@axi_interconnect.state_next), line:305:35, endln:305:45
     |vpiParent:
@@ -5203,6 +5241,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:m_select_reg
     |vpiFullName:work@axi_interconnect.m_select_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:309:37, endln:309:41
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+      |vpiDecompile:2'd0
+      |vpiSize:2
+      |DEC:0
+      |vpiConstType:1
   |vpiNet:
   \_logic_net: (work@axi_interconnect.m_select_next), line:309:43, endln:309:56
     |vpiParent:
@@ -5231,6 +5277,28 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:axi_id_reg
     |vpiFullName:work@axi_interconnect.axi_id_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_operation: , line:310:33, endln:310:49
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.axi_id_reg), line:310:20, endln:310:30
+      |vpiOpType:34
+      |vpiOperand:
+      \_ref_obj: (work@axi_interconnect.axi_id_reg.ID_WIDTH), line:310:34, endln:310:42
+        |vpiParent:
+        \_operation: , line:310:33, endln:310:49
+        |vpiName:ID_WIDTH
+        |vpiFullName:work@axi_interconnect.axi_id_reg.ID_WIDTH
+      |vpiOperand:
+      \_operation: , line:310:42, endln:310:48
+        |vpiParent:
+        \_operation: , line:310:33, endln:310:49
+        |vpiOpType:33
+        |vpiOperand:
+        \_constant: , line:310:43, endln:310:47
+          |vpiDecompile:1'b0
+          |vpiSize:1
+          |BIN:0
+          |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.axi_id_next), line:310:51, endln:310:62
     |vpiParent:
@@ -5259,6 +5327,28 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:axi_addr_reg
     |vpiFullName:work@axi_interconnect.axi_addr_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_operation: , line:311:37, endln:311:55
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.axi_addr_reg), line:311:22, endln:311:34
+      |vpiOpType:34
+      |vpiOperand:
+      \_ref_obj: (work@axi_interconnect.axi_addr_reg.ADDR_WIDTH), line:311:38, endln:311:48
+        |vpiParent:
+        \_operation: , line:311:37, endln:311:55
+        |vpiName:ADDR_WIDTH
+        |vpiFullName:work@axi_interconnect.axi_addr_reg.ADDR_WIDTH
+      |vpiOperand:
+      \_operation: , line:311:48, endln:311:54
+        |vpiParent:
+        \_operation: , line:311:37, endln:311:55
+        |vpiOpType:33
+        |vpiOperand:
+        \_constant: , line:311:49, endln:311:53
+          |vpiDecompile:1'b0
+          |vpiSize:1
+          |BIN:0
+          |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.axi_addr_next), line:311:57, endln:311:70
     |vpiParent:
@@ -5287,6 +5377,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:axi_addr_valid_reg
     |vpiFullName:work@axi_interconnect.axi_addr_valid_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:312:26, endln:312:30
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.axi_addr_valid_reg), line:312:5, endln:312:23
+      |vpiDecompile:1'b0
+      |vpiSize:1
+      |BIN:0
+      |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.axi_addr_valid_next), line:312:32, endln:312:51
     |vpiParent:
@@ -5315,6 +5413,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:axi_len_reg
     |vpiFullName:work@axi_interconnect.axi_len_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:313:25, endln:313:29
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.axi_len_reg), line:313:11, endln:313:22
+      |vpiDecompile:8'd0
+      |vpiSize:8
+      |DEC:0
+      |vpiConstType:1
   |vpiNet:
   \_logic_net: (work@axi_interconnect.axi_len_next), line:313:31, endln:313:43
     |vpiParent:
@@ -5343,6 +5449,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:axi_size_reg
     |vpiFullName:work@axi_interconnect.axi_size_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:314:26, endln:314:30
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.axi_size_reg), line:314:11, endln:314:23
+      |vpiDecompile:3'd0
+      |vpiSize:3
+      |DEC:0
+      |vpiConstType:1
   |vpiNet:
   \_logic_net: (work@axi_interconnect.axi_size_next), line:314:32, endln:314:45
     |vpiParent:
@@ -5371,6 +5485,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:axi_burst_reg
     |vpiFullName:work@axi_interconnect.axi_burst_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:315:27, endln:315:31
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.axi_burst_reg), line:315:11, endln:315:24
+      |vpiDecompile:2'd0
+      |vpiSize:2
+      |DEC:0
+      |vpiConstType:1
   |vpiNet:
   \_logic_net: (work@axi_interconnect.axi_burst_next), line:315:33, endln:315:47
     |vpiParent:
@@ -5399,6 +5521,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:axi_lock_reg
     |vpiFullName:work@axi_interconnect.axi_lock_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:316:20, endln:316:24
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.axi_lock_reg), line:316:5, endln:316:17
+      |vpiDecompile:1'b0
+      |vpiSize:1
+      |BIN:0
+      |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.axi_lock_next), line:316:26, endln:316:39
     |vpiParent:
@@ -5427,6 +5557,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:axi_cache_reg
     |vpiFullName:work@axi_interconnect.axi_cache_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:317:27, endln:317:31
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.axi_cache_reg), line:317:11, endln:317:24
+      |vpiDecompile:4'd0
+      |vpiSize:4
+      |DEC:0
+      |vpiConstType:1
   |vpiNet:
   \_logic_net: (work@axi_interconnect.axi_cache_next), line:317:33, endln:317:47
     |vpiParent:
@@ -5455,6 +5593,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:axi_prot_reg
     |vpiFullName:work@axi_interconnect.axi_prot_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:318:26, endln:318:32
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.axi_prot_reg), line:318:11, endln:318:23
+      |vpiDecompile:3'b000
+      |vpiSize:3
+      |BIN:000
+      |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.axi_prot_next), line:318:34, endln:318:47
     |vpiParent:
@@ -5483,6 +5629,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:axi_qos_reg
     |vpiFullName:work@axi_interconnect.axi_qos_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:319:25, endln:319:29
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.axi_qos_reg), line:319:11, endln:319:22
+      |vpiDecompile:4'd0
+      |vpiSize:4
+      |DEC:0
+      |vpiConstType:1
   |vpiNet:
   \_logic_net: (work@axi_interconnect.axi_qos_next), line:319:31, endln:319:43
     |vpiParent:
@@ -5511,6 +5665,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:axi_region_reg
     |vpiFullName:work@axi_interconnect.axi_region_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:320:28, endln:320:32
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.axi_region_reg), line:320:11, endln:320:25
+      |vpiDecompile:4'd0
+      |vpiSize:4
+      |DEC:0
+      |vpiConstType:1
   |vpiNet:
   \_logic_net: (work@axi_interconnect.axi_region_next), line:320:34, endln:320:49
     |vpiParent:
@@ -5539,6 +5701,28 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:axi_auser_reg
     |vpiFullName:work@axi_interconnect.axi_auser_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_operation: , line:321:39, endln:321:58
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.axi_auser_reg), line:321:23, endln:321:36
+      |vpiOpType:34
+      |vpiOperand:
+      \_ref_obj: (work@axi_interconnect.axi_auser_reg.AUSER_WIDTH), line:321:40, endln:321:51
+        |vpiParent:
+        \_operation: , line:321:39, endln:321:58
+        |vpiName:AUSER_WIDTH
+        |vpiFullName:work@axi_interconnect.axi_auser_reg.AUSER_WIDTH
+      |vpiOperand:
+      \_operation: , line:321:51, endln:321:57
+        |vpiParent:
+        \_operation: , line:321:39, endln:321:58
+        |vpiOpType:33
+        |vpiOperand:
+        \_constant: , line:321:52, endln:321:56
+          |vpiDecompile:1'b0
+          |vpiSize:1
+          |BIN:0
+          |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.axi_auser_next), line:321:60, endln:321:74
     |vpiParent:
@@ -5567,6 +5751,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:axi_bresp_reg
     |vpiFullName:work@axi_interconnect.axi_bresp_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:322:27, endln:322:32
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.axi_bresp_reg), line:322:11, endln:322:24
+      |vpiDecompile:2'b00
+      |vpiSize:2
+      |BIN:00
+      |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.axi_bresp_next), line:322:34, endln:322:48
     |vpiParent:
@@ -5595,6 +5787,28 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:axi_buser_reg
     |vpiFullName:work@axi_interconnect.axi_buser_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_operation: , line:323:39, endln:323:58
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.axi_buser_reg), line:323:23, endln:323:36
+      |vpiOpType:34
+      |vpiOperand:
+      \_ref_obj: (work@axi_interconnect.axi_buser_reg.BUSER_WIDTH), line:323:40, endln:323:51
+        |vpiParent:
+        \_operation: , line:323:39, endln:323:58
+        |vpiName:BUSER_WIDTH
+        |vpiFullName:work@axi_interconnect.axi_buser_reg.BUSER_WIDTH
+      |vpiOperand:
+      \_operation: , line:323:51, endln:323:57
+        |vpiParent:
+        \_operation: , line:323:39, endln:323:58
+        |vpiOpType:33
+        |vpiOperand:
+        \_constant: , line:323:52, endln:323:56
+          |vpiDecompile:1'b0
+          |vpiSize:1
+          |BIN:0
+          |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.axi_buser_next), line:323:60, endln:323:74
     |vpiParent:
@@ -5623,6 +5837,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:s_axi_awready_reg
     |vpiFullName:work@axi_interconnect.s_axi_awready_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:325:39, endln:325:40
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.s_axi_awready_reg), line:325:19, endln:325:36
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
   |vpiNet:
   \_logic_net: (work@axi_interconnect.s_axi_awready_next), line:325:42, endln:325:60
     |vpiParent:
@@ -5651,6 +5873,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:s_axi_wready_reg
     |vpiFullName:work@axi_interconnect.s_axi_wready_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:326:38, endln:326:39
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.s_axi_wready_reg), line:326:19, endln:326:35
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
   |vpiNet:
   \_logic_net: (work@axi_interconnect.s_axi_wready_next), line:326:41, endln:326:58
     |vpiParent:
@@ -5679,6 +5909,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:s_axi_bvalid_reg
     |vpiFullName:work@axi_interconnect.s_axi_bvalid_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:327:38, endln:327:39
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.s_axi_bvalid_reg), line:327:19, endln:327:35
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
   |vpiNet:
   \_logic_net: (work@axi_interconnect.s_axi_bvalid_next), line:327:41, endln:327:58
     |vpiParent:
@@ -5707,6 +5945,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:s_axi_arready_reg
     |vpiFullName:work@axi_interconnect.s_axi_arready_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:328:39, endln:328:40
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.s_axi_arready_reg), line:328:19, endln:328:36
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
   |vpiNet:
   \_logic_net: (work@axi_interconnect.s_axi_arready_next), line:328:42, endln:328:60
     |vpiParent:
@@ -5735,6 +5981,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:m_axi_awvalid_reg
     |vpiFullName:work@axi_interconnect.m_axi_awvalid_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:330:39, endln:330:40
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.m_axi_awvalid_reg), line:330:19, endln:330:36
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
   |vpiNet:
   \_logic_net: (work@axi_interconnect.m_axi_awvalid_next), line:330:42, endln:330:60
     |vpiParent:
@@ -5763,6 +6017,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:m_axi_bready_reg
     |vpiFullName:work@axi_interconnect.m_axi_bready_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:331:38, endln:331:39
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.m_axi_bready_reg), line:331:19, endln:331:35
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
   |vpiNet:
   \_logic_net: (work@axi_interconnect.m_axi_bready_next), line:331:41, endln:331:58
     |vpiParent:
@@ -5791,6 +6053,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:m_axi_arvalid_reg
     |vpiFullName:work@axi_interconnect.m_axi_arvalid_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:332:39, endln:332:40
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.m_axi_arvalid_reg), line:332:19, endln:332:36
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
   |vpiNet:
   \_logic_net: (work@axi_interconnect.m_axi_arvalid_next), line:332:42, endln:332:60
     |vpiParent:
@@ -5819,6 +6089,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:m_axi_rready_reg
     |vpiFullName:work@axi_interconnect.m_axi_rready_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:333:38, endln:333:39
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.m_axi_rready_reg), line:333:19, endln:333:35
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
   |vpiNet:
   \_logic_net: (work@axi_interconnect.m_axi_rready_next), line:333:41, endln:333:58
     |vpiParent:
@@ -5931,6 +6209,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:s_axi_rready_int_reg
     |vpiFullName:work@axi_interconnect.s_axi_rready_int_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:342:47, endln:342:51
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.s_axi_rready_int_reg), line:342:24, endln:342:44
+      |vpiDecompile:1'b0
+      |vpiSize:1
+      |BIN:0
+      |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.s_axi_rready_int_early), line:343:24, endln:343:46
     |vpiParent:
@@ -6029,6 +6315,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:m_axi_wready_int_reg
     |vpiFullName:work@axi_interconnect.m_axi_wready_int_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:350:47, endln:350:51
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.m_axi_wready_int_reg), line:350:24, endln:350:44
+      |vpiDecompile:1'b0
+      |vpiSize:1
+      |BIN:0
+      |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.m_axi_wready_int_early), line:351:24, endln:351:46
     |vpiParent:
@@ -7359,6 +7653,28 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:s_axi_rid_reg
     |vpiFullName:work@axi_interconnect.s_axi_rid_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_operation: , line:810:42, endln:810:58
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.s_axi_rid_reg), line:810:23, endln:810:36
+      |vpiOpType:34
+      |vpiOperand:
+      \_ref_obj: (work@axi_interconnect.s_axi_rid_reg.ID_WIDTH), line:810:43, endln:810:51
+        |vpiParent:
+        \_operation: , line:810:42, endln:810:58
+        |vpiName:ID_WIDTH
+        |vpiFullName:work@axi_interconnect.s_axi_rid_reg.ID_WIDTH
+      |vpiOperand:
+      \_operation: , line:810:51, endln:810:57
+        |vpiParent:
+        \_operation: , line:810:42, endln:810:58
+        |vpiOpType:33
+        |vpiOperand:
+        \_constant: , line:810:52, endln:810:56
+          |vpiDecompile:1'b0
+          |vpiSize:1
+          |BIN:0
+          |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.s_axi_rdata_reg), line:811:23, endln:811:38
     |vpiParent:
@@ -7373,6 +7689,28 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:s_axi_rdata_reg
     |vpiFullName:work@axi_interconnect.s_axi_rdata_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_operation: , line:811:42, endln:811:60
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.s_axi_rdata_reg), line:811:23, endln:811:38
+      |vpiOpType:34
+      |vpiOperand:
+      \_ref_obj: (work@axi_interconnect.s_axi_rdata_reg.DATA_WIDTH), line:811:43, endln:811:53
+        |vpiParent:
+        \_operation: , line:811:42, endln:811:60
+        |vpiName:DATA_WIDTH
+        |vpiFullName:work@axi_interconnect.s_axi_rdata_reg.DATA_WIDTH
+      |vpiOperand:
+      \_operation: , line:811:53, endln:811:59
+        |vpiParent:
+        \_operation: , line:811:42, endln:811:60
+        |vpiOpType:33
+        |vpiOperand:
+        \_constant: , line:811:54, endln:811:58
+          |vpiDecompile:1'b0
+          |vpiSize:1
+          |BIN:0
+          |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.s_axi_rresp_reg), line:812:23, endln:812:38
     |vpiParent:
@@ -7387,6 +7725,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:s_axi_rresp_reg
     |vpiFullName:work@axi_interconnect.s_axi_rresp_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:812:42, endln:812:46
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.s_axi_rresp_reg), line:812:23, endln:812:38
+      |vpiDecompile:2'd0
+      |vpiSize:2
+      |DEC:0
+      |vpiConstType:1
   |vpiNet:
   \_logic_net: (work@axi_interconnect.s_axi_rlast_reg), line:813:23, endln:813:38
     |vpiParent:
@@ -7401,6 +7747,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:s_axi_rlast_reg
     |vpiFullName:work@axi_interconnect.s_axi_rlast_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:813:42, endln:813:46
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.s_axi_rlast_reg), line:813:23, endln:813:38
+      |vpiDecompile:1'b0
+      |vpiSize:1
+      |BIN:0
+      |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.s_axi_ruser_reg), line:814:23, endln:814:38
     |vpiParent:
@@ -7415,6 +7769,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:s_axi_ruser_reg
     |vpiFullName:work@axi_interconnect.s_axi_ruser_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:814:42, endln:814:46
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.s_axi_ruser_reg), line:814:23, endln:814:38
+      |vpiDecompile:1'b0
+      |vpiSize:1
+      |BIN:0
+      |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.s_axi_rvalid_reg), line:815:23, endln:815:39
     |vpiParent:
@@ -7429,6 +7791,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:s_axi_rvalid_reg
     |vpiFullName:work@axi_interconnect.s_axi_rvalid_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:815:42, endln:815:46
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.s_axi_rvalid_reg), line:815:23, endln:815:39
+      |vpiDecompile:1'b0
+      |vpiSize:1
+      |BIN:0
+      |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.s_axi_rvalid_next), line:815:48, endln:815:65
     |vpiParent:
@@ -7457,6 +7827,28 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:temp_s_axi_rid_reg
     |vpiFullName:work@axi_interconnect.temp_s_axi_rid_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_operation: , line:817:47, endln:817:63
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.temp_s_axi_rid_reg), line:817:23, endln:817:41
+      |vpiOpType:34
+      |vpiOperand:
+      \_ref_obj: (work@axi_interconnect.temp_s_axi_rid_reg.ID_WIDTH), line:817:48, endln:817:56
+        |vpiParent:
+        \_operation: , line:817:47, endln:817:63
+        |vpiName:ID_WIDTH
+        |vpiFullName:work@axi_interconnect.temp_s_axi_rid_reg.ID_WIDTH
+      |vpiOperand:
+      \_operation: , line:817:56, endln:817:62
+        |vpiParent:
+        \_operation: , line:817:47, endln:817:63
+        |vpiOpType:33
+        |vpiOperand:
+        \_constant: , line:817:57, endln:817:61
+          |vpiDecompile:1'b0
+          |vpiSize:1
+          |BIN:0
+          |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.temp_s_axi_rdata_reg), line:818:23, endln:818:43
     |vpiParent:
@@ -7471,6 +7863,28 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:temp_s_axi_rdata_reg
     |vpiFullName:work@axi_interconnect.temp_s_axi_rdata_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_operation: , line:818:47, endln:818:65
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.temp_s_axi_rdata_reg), line:818:23, endln:818:43
+      |vpiOpType:34
+      |vpiOperand:
+      \_ref_obj: (work@axi_interconnect.temp_s_axi_rdata_reg.DATA_WIDTH), line:818:48, endln:818:58
+        |vpiParent:
+        \_operation: , line:818:47, endln:818:65
+        |vpiName:DATA_WIDTH
+        |vpiFullName:work@axi_interconnect.temp_s_axi_rdata_reg.DATA_WIDTH
+      |vpiOperand:
+      \_operation: , line:818:58, endln:818:64
+        |vpiParent:
+        \_operation: , line:818:47, endln:818:65
+        |vpiOpType:33
+        |vpiOperand:
+        \_constant: , line:818:59, endln:818:63
+          |vpiDecompile:1'b0
+          |vpiSize:1
+          |BIN:0
+          |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.temp_s_axi_rresp_reg), line:819:23, endln:819:43
     |vpiParent:
@@ -7485,6 +7899,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:temp_s_axi_rresp_reg
     |vpiFullName:work@axi_interconnect.temp_s_axi_rresp_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:819:47, endln:819:51
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.temp_s_axi_rresp_reg), line:819:23, endln:819:43
+      |vpiDecompile:2'd0
+      |vpiSize:2
+      |DEC:0
+      |vpiConstType:1
   |vpiNet:
   \_logic_net: (work@axi_interconnect.temp_s_axi_rlast_reg), line:820:23, endln:820:43
     |vpiParent:
@@ -7499,6 +7921,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:temp_s_axi_rlast_reg
     |vpiFullName:work@axi_interconnect.temp_s_axi_rlast_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:820:47, endln:820:51
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.temp_s_axi_rlast_reg), line:820:23, endln:820:43
+      |vpiDecompile:1'b0
+      |vpiSize:1
+      |BIN:0
+      |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.temp_s_axi_ruser_reg), line:821:23, endln:821:43
     |vpiParent:
@@ -7513,6 +7943,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:temp_s_axi_ruser_reg
     |vpiFullName:work@axi_interconnect.temp_s_axi_ruser_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:821:47, endln:821:51
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.temp_s_axi_ruser_reg), line:821:23, endln:821:43
+      |vpiDecompile:1'b0
+      |vpiSize:1
+      |BIN:0
+      |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.temp_s_axi_rvalid_reg), line:822:23, endln:822:44
     |vpiParent:
@@ -7527,6 +7965,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:temp_s_axi_rvalid_reg
     |vpiFullName:work@axi_interconnect.temp_s_axi_rvalid_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:822:47, endln:822:51
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.temp_s_axi_rvalid_reg), line:822:23, endln:822:44
+      |vpiDecompile:1'b0
+      |vpiSize:1
+      |BIN:0
+      |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.temp_s_axi_rvalid_next), line:822:53, endln:822:75
     |vpiParent:
@@ -7597,6 +8043,28 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:m_axi_wdata_reg
     |vpiFullName:work@axi_interconnect.m_axi_wdata_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_operation: , line:903:42, endln:903:60
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.m_axi_wdata_reg), line:903:23, endln:903:38
+      |vpiOpType:34
+      |vpiOperand:
+      \_ref_obj: (work@axi_interconnect.m_axi_wdata_reg.DATA_WIDTH), line:903:43, endln:903:53
+        |vpiParent:
+        \_operation: , line:903:42, endln:903:60
+        |vpiName:DATA_WIDTH
+        |vpiFullName:work@axi_interconnect.m_axi_wdata_reg.DATA_WIDTH
+      |vpiOperand:
+      \_operation: , line:903:53, endln:903:59
+        |vpiParent:
+        \_operation: , line:903:42, endln:903:60
+        |vpiOpType:33
+        |vpiOperand:
+        \_constant: , line:903:54, endln:903:58
+          |vpiDecompile:1'b0
+          |vpiSize:1
+          |BIN:0
+          |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.m_axi_wstrb_reg), line:904:23, endln:904:38
     |vpiParent:
@@ -7611,6 +8079,28 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:m_axi_wstrb_reg
     |vpiFullName:work@axi_interconnect.m_axi_wstrb_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_operation: , line:904:42, endln:904:60
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.m_axi_wstrb_reg), line:904:23, endln:904:38
+      |vpiOpType:34
+      |vpiOperand:
+      \_ref_obj: (work@axi_interconnect.m_axi_wstrb_reg.STRB_WIDTH), line:904:43, endln:904:53
+        |vpiParent:
+        \_operation: , line:904:42, endln:904:60
+        |vpiName:STRB_WIDTH
+        |vpiFullName:work@axi_interconnect.m_axi_wstrb_reg.STRB_WIDTH
+      |vpiOperand:
+      \_operation: , line:904:53, endln:904:59
+        |vpiParent:
+        \_operation: , line:904:42, endln:904:60
+        |vpiOpType:33
+        |vpiOperand:
+        \_constant: , line:904:54, endln:904:58
+          |vpiDecompile:1'b0
+          |vpiSize:1
+          |BIN:0
+          |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.m_axi_wlast_reg), line:905:23, endln:905:38
     |vpiParent:
@@ -7625,6 +8115,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:m_axi_wlast_reg
     |vpiFullName:work@axi_interconnect.m_axi_wlast_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:905:42, endln:905:46
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.m_axi_wlast_reg), line:905:23, endln:905:38
+      |vpiDecompile:1'b0
+      |vpiSize:1
+      |BIN:0
+      |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.m_axi_wuser_reg), line:906:23, endln:906:38
     |vpiParent:
@@ -7639,6 +8137,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:m_axi_wuser_reg
     |vpiFullName:work@axi_interconnect.m_axi_wuser_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:906:42, endln:906:46
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.m_axi_wuser_reg), line:906:23, endln:906:38
+      |vpiDecompile:1'b0
+      |vpiSize:1
+      |BIN:0
+      |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.m_axi_wvalid_reg), line:907:23, endln:907:39
     |vpiParent:
@@ -7653,6 +8159,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:m_axi_wvalid_reg
     |vpiFullName:work@axi_interconnect.m_axi_wvalid_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:907:42, endln:907:46
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.m_axi_wvalid_reg), line:907:23, endln:907:39
+      |vpiDecompile:1'b0
+      |vpiSize:1
+      |BIN:0
+      |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.m_axi_wvalid_next), line:907:48, endln:907:65
     |vpiParent:
@@ -7681,6 +8195,28 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:temp_m_axi_wdata_reg
     |vpiFullName:work@axi_interconnect.temp_m_axi_wdata_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_operation: , line:909:47, endln:909:65
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.temp_m_axi_wdata_reg), line:909:23, endln:909:43
+      |vpiOpType:34
+      |vpiOperand:
+      \_ref_obj: (work@axi_interconnect.temp_m_axi_wdata_reg.DATA_WIDTH), line:909:48, endln:909:58
+        |vpiParent:
+        \_operation: , line:909:47, endln:909:65
+        |vpiName:DATA_WIDTH
+        |vpiFullName:work@axi_interconnect.temp_m_axi_wdata_reg.DATA_WIDTH
+      |vpiOperand:
+      \_operation: , line:909:58, endln:909:64
+        |vpiParent:
+        \_operation: , line:909:47, endln:909:65
+        |vpiOpType:33
+        |vpiOperand:
+        \_constant: , line:909:59, endln:909:63
+          |vpiDecompile:1'b0
+          |vpiSize:1
+          |BIN:0
+          |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.temp_m_axi_wstrb_reg), line:910:23, endln:910:43
     |vpiParent:
@@ -7695,6 +8231,28 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:temp_m_axi_wstrb_reg
     |vpiFullName:work@axi_interconnect.temp_m_axi_wstrb_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_operation: , line:910:47, endln:910:65
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.temp_m_axi_wstrb_reg), line:910:23, endln:910:43
+      |vpiOpType:34
+      |vpiOperand:
+      \_ref_obj: (work@axi_interconnect.temp_m_axi_wstrb_reg.STRB_WIDTH), line:910:48, endln:910:58
+        |vpiParent:
+        \_operation: , line:910:47, endln:910:65
+        |vpiName:STRB_WIDTH
+        |vpiFullName:work@axi_interconnect.temp_m_axi_wstrb_reg.STRB_WIDTH
+      |vpiOperand:
+      \_operation: , line:910:58, endln:910:64
+        |vpiParent:
+        \_operation: , line:910:47, endln:910:65
+        |vpiOpType:33
+        |vpiOperand:
+        \_constant: , line:910:59, endln:910:63
+          |vpiDecompile:1'b0
+          |vpiSize:1
+          |BIN:0
+          |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.temp_m_axi_wlast_reg), line:911:23, endln:911:43
     |vpiParent:
@@ -7709,6 +8267,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:temp_m_axi_wlast_reg
     |vpiFullName:work@axi_interconnect.temp_m_axi_wlast_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:911:47, endln:911:51
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.temp_m_axi_wlast_reg), line:911:23, endln:911:43
+      |vpiDecompile:1'b0
+      |vpiSize:1
+      |BIN:0
+      |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.temp_m_axi_wuser_reg), line:912:23, endln:912:43
     |vpiParent:
@@ -7723,6 +8289,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:temp_m_axi_wuser_reg
     |vpiFullName:work@axi_interconnect.temp_m_axi_wuser_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:912:47, endln:912:51
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.temp_m_axi_wuser_reg), line:912:23, endln:912:43
+      |vpiDecompile:1'b0
+      |vpiSize:1
+      |BIN:0
+      |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.temp_m_axi_wvalid_reg), line:913:23, endln:913:44
     |vpiParent:
@@ -7737,6 +8311,14 @@ design: (work@axi_interconnect_wrapper)
     |vpiName:temp_m_axi_wvalid_reg
     |vpiFullName:work@axi_interconnect.temp_m_axi_wvalid_reg
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:913:47, endln:913:51
+      |vpiParent:
+      \_logic_net: (work@axi_interconnect.temp_m_axi_wvalid_reg), line:913:23, endln:913:44
+      |vpiDecompile:1'b0
+      |vpiSize:1
+      |BIN:0
+      |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@axi_interconnect.temp_m_axi_wvalid_next), line:913:53, endln:913:75
     |vpiParent:

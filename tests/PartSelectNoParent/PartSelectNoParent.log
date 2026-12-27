@@ -239,7 +239,7 @@ AST_DEBUG_END
 always                                                 1
 assignment                                             2
 begin                                                  1
-constant                                              31
+constant                                              32
 cont_assign                                            1
 design                                                 1
 for_stmt                                               1
@@ -270,7 +270,7 @@ var_select                                             1
 always                                                 2
 assignment                                             4
 begin                                                  2
-constant                                              31
+constant                                              32
 cont_assign                                            2
 design                                                 1
 for_stmt                                               2
@@ -765,6 +765,14 @@ design: (work@top)
       \_struct_typespec: (my_pkg::hw_key_req_t), line:6:12, endln:8:5
     |vpiName:keymgr_key_i
     |vpiFullName:work@top.keymgr_key_i
+    |vpiExpr:
+    \_constant: , line:13:32, endln:13:34
+      |vpiParent:
+      \_logic_net: (work@top.keymgr_key_i), line:13:17, endln:13:29
+      |vpiDecompile:'1
+      |vpiSize:-1
+      |BIN:1
+      |vpiConstType:3
   |vpiPort:
   \_port: (o), line:11:23, endln:11:24
     |vpiParent:

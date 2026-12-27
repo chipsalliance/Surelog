@@ -10,7 +10,7 @@
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                              20
+constant                                              24
 design                                                 1
 logic_net                                              4
 logic_typespec                                         8
@@ -21,7 +21,7 @@ ref_typespec                                           8
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                              20
+constant                                              24
 design                                                 1
 logic_net                                              4
 logic_typespec                                         8
@@ -58,6 +58,14 @@ design: (work@top)
     |vpiName:a
     |vpiFullName:work@top.a
     |vpiNetType:36
+    |vpiExpr:
+    \_constant: , line:2:21, endln:2:23
+      |vpiParent:
+      \_logic_net: (work@top.a), line:2:17, endln:2:18
+      |vpiDecompile:'Z
+      |vpiSize:-1
+      |BIN:Z
+      |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@top.b), line:3:17, endln:3:18
     |vpiParent:
@@ -72,6 +80,14 @@ design: (work@top)
     |vpiName:b
     |vpiFullName:work@top.b
     |vpiNetType:36
+    |vpiExpr:
+    \_constant: , line:3:21, endln:3:23
+      |vpiParent:
+      \_logic_net: (work@top.b), line:3:17, endln:3:18
+      |vpiDecompile:'X
+      |vpiSize:-1
+      |BIN:X
+      |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@top.c), line:4:17, endln:4:18
     |vpiParent:
@@ -86,6 +102,14 @@ design: (work@top)
     |vpiName:c
     |vpiFullName:work@top.c
     |vpiNetType:36
+    |vpiExpr:
+    \_constant: , line:4:21, endln:4:23
+      |vpiParent:
+      \_logic_net: (work@top.c), line:4:17, endln:4:18
+      |vpiDecompile:'0
+      |vpiSize:-1
+      |BIN:0
+      |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@top.d), line:5:17, endln:5:18
     |vpiParent:
@@ -100,6 +124,14 @@ design: (work@top)
     |vpiName:d
     |vpiFullName:work@top.d
     |vpiNetType:36
+    |vpiExpr:
+    \_constant: , line:5:21, endln:5:23
+      |vpiParent:
+      \_logic_net: (work@top.d), line:5:17, endln:5:18
+      |vpiDecompile:'1
+      |vpiSize:-1
+      |BIN:1
+      |vpiConstType:3
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/Unsized/dut.sv, line:1:2, endln:6:10
   |vpiParent:

@@ -425,23 +425,23 @@ byte_var                                               1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              11
+constant                                              15
 design                                                 1
 enum_const                                             5
 enum_typespec                                          1
 enum_var                                               1
 function                                              10
-hier_path                                              4
+hier_path                                              8
 initial                                                1
 int_typespec                                          13
 int_var                                                6
 io_decl                                               11
 logic_net                                              5
 logic_var                                              1
-method_func_call                                       5
+method_func_call                                       9
 module_inst                                            2
 package                                                2
-ref_obj                                                7
+ref_obj                                               13
 ref_typespec                                          23
 string_typespec                                        4
 string_var                                             2
@@ -455,23 +455,23 @@ byte_var                                               1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              11
+constant                                              15
 design                                                 1
 enum_const                                            10
 enum_typespec                                          2
 enum_var                                               1
 function                                              19
-hier_path                                              4
+hier_path                                              8
 initial                                                2
 int_typespec                                          13
 int_var                                                6
 io_decl                                               17
 logic_net                                              5
 logic_var                                              1
-method_func_call                                       6
+method_func_call                                      10
 module_inst                                            2
 package                                                2
-ref_obj                                                8
+ref_obj                                               14
 ref_typespec                                          26
 string_typespec                                        4
 string_var                                             2
@@ -987,6 +987,14 @@ design: (work@top)
       \_string_typespec: , line:2:4, endln:2:21
     |vpiName:s
     |vpiFullName:work@top.s
+    |vpiExpr:
+    \_constant: , line:2:15, endln:2:21
+      |vpiParent:
+      \_logic_net: (work@top.s), line:2:11, endln:2:12
+      |vpiDecompile:"abcd"
+      |vpiSize:32
+      |STRING:abcd
+      |vpiConstType:6
   |vpiNet:
   \_logic_net: (work@top.t), line:3:11, endln:3:12
     |vpiParent:
@@ -1000,6 +1008,39 @@ design: (work@top)
       \_string_typespec: , line:3:4, endln:3:29
     |vpiName:t
     |vpiFullName:work@top.t
+    |vpiExpr:
+    \_hier_path: (s.substr), line:3:15, endln:3:29
+      |vpiParent:
+      \_logic_net: (work@top.t), line:3:11, endln:3:12
+      |vpiActual:
+      \_ref_obj: (s), line:3:15, endln:3:16
+        |vpiParent:
+        \_hier_path: (s.substr), line:3:15, endln:3:29
+        |vpiName:s
+        |vpiActual:
+        \_string_var: (work@top.s), line:2:11, endln:2:21
+      |vpiActual:
+      \_method_func_call: (substr), line:3:17, endln:3:23
+        |vpiParent:
+        \_hier_path: (s.substr), line:3:15, endln:3:29
+        |vpiArgument:
+        \_constant: , line:3:24, endln:3:25
+          |vpiParent:
+          \_method_func_call: (substr), line:3:17, endln:3:23
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+        |vpiArgument:
+        \_constant: , line:3:27, endln:3:28
+          |vpiParent:
+          \_method_func_call: (substr), line:3:17, endln:3:23
+          |vpiDecompile:2
+          |vpiSize:64
+          |UINT:2
+          |vpiConstType:9
+        |vpiName:substr
+      |vpiName:s.substr
   |vpiNet:
   \_logic_net: (work@top.a), line:7:9, endln:7:10
     |vpiParent:
@@ -1013,6 +1054,29 @@ design: (work@top)
       \_byte_typespec: , line:7:4, endln:7:22
     |vpiName:a
     |vpiFullName:work@top.a
+    |vpiExpr:
+    \_hier_path: (s.getc), line:7:13, endln:7:22
+      |vpiParent:
+      \_logic_net: (work@top.a), line:7:9, endln:7:10
+      |vpiActual:
+      \_ref_obj: (s), line:7:13, endln:7:14
+        |vpiParent:
+        \_hier_path: (s.getc), line:7:13, endln:7:22
+        |vpiName:s
+      |vpiActual:
+      \_method_func_call: (getc), line:7:15, endln:7:19
+        |vpiParent:
+        \_hier_path: (s.getc), line:7:13, endln:7:22
+        |vpiArgument:
+        \_constant: , line:7:20, endln:7:21
+          |vpiParent:
+          \_method_func_call: (getc), line:7:15, endln:7:19
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+        |vpiName:getc
+      |vpiName:s.getc
   |vpiNet:
   \_logic_net: (work@top.b), line:8:9, endln:8:10
     |vpiParent:
@@ -1026,6 +1090,27 @@ design: (work@top)
       \_int_typespec: , line:8:4, endln:8:25
     |vpiName:b
     |vpiFullName:work@top.b
+    |vpiExpr:
+    \_hier_path: (s.compare), line:8:13, endln:8:25
+      |vpiParent:
+      \_logic_net: (work@top.b), line:8:9, endln:8:10
+      |vpiActual:
+      \_ref_obj: (s), line:8:13, endln:8:14
+        |vpiParent:
+        \_hier_path: (s.compare), line:8:13, endln:8:25
+        |vpiName:s
+      |vpiActual:
+      \_method_func_call: (compare), line:8:15, endln:8:22
+        |vpiParent:
+        \_hier_path: (s.compare), line:8:13, endln:8:25
+        |vpiArgument:
+        \_ref_obj: (work@top.b.s.compare.t), line:8:23, endln:8:24
+          |vpiParent:
+          \_method_func_call: (compare), line:8:15, endln:8:22
+          |vpiName:t
+          |vpiFullName:work@top.b.s.compare.t
+        |vpiName:compare
+      |vpiName:s.compare
   |vpiNet:
   \_logic_net: (work@top.c), line:9:9, endln:9:10
     |vpiParent:
@@ -1039,6 +1124,27 @@ design: (work@top)
       \_int_typespec: , line:9:4, endln:9:26
     |vpiName:c
     |vpiFullName:work@top.c
+    |vpiExpr:
+    \_hier_path: (s.icompare), line:9:13, endln:9:26
+      |vpiParent:
+      \_logic_net: (work@top.c), line:9:9, endln:9:10
+      |vpiActual:
+      \_ref_obj: (s), line:9:13, endln:9:14
+        |vpiParent:
+        \_hier_path: (s.icompare), line:9:13, endln:9:26
+        |vpiName:s
+      |vpiActual:
+      \_method_func_call: (icompare), line:9:15, endln:9:23
+        |vpiParent:
+        \_hier_path: (s.icompare), line:9:13, endln:9:26
+        |vpiArgument:
+        \_ref_obj: (work@top.c.s.icompare.t), line:9:24, endln:9:25
+          |vpiParent:
+          \_method_func_call: (icompare), line:9:15, endln:9:23
+          |vpiName:t
+          |vpiFullName:work@top.c.s.icompare.t
+        |vpiName:icompare
+      |vpiName:s.icompare
   |vpiProcess:
   \_initial: , line:4:4, endln:6:7
     |vpiParent:
@@ -1546,6 +1652,10 @@ design: (work@top)
 [   NOTE] : 5
 
 ============================== Begin Linting Results ==============================
+[LINT]: ${SURELOG_DIR}/tests/StringMethod/dut.sv:3:17: Non synthesizable construct, substr
+[LINT]: ${SURELOG_DIR}/tests/StringMethod/dut.sv:7:15: Non synthesizable construct, getc
+[LINT]: ${SURELOG_DIR}/tests/StringMethod/dut.sv:8:15: Non synthesizable construct, compare
+[LINT]: ${SURELOG_DIR}/tests/StringMethod/dut.sv:9:15: Non synthesizable construct, icompare
 [LINT]: ${SURELOG_DIR}/tests/StringMethod/dut.sv:5:9: Non synthesizable construct, putc
 [LINT]: ${SURELOG_DIR}/tests/StringMethod/dut.sv:3:17: Non synthesizable construct, substr
 [LINT]: ${SURELOG_DIR}/tests/StringMethod/dut.sv:7:15: Non synthesizable construct, getc

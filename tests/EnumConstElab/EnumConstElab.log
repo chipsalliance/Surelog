@@ -341,17 +341,18 @@ constant                                              49
 design                                                 1
 enum_const                                             4
 enum_typespec                                          4
-int_typespec                                           3
+int_typespec                                           4
 int_var                                                1
 logic_net                                              1
 logic_typespec                                        19
 module_inst                                            6
-operation                                              5
+operation                                              6
 param_assign                                           6
 parameter                                              7
 range                                                 19
 ref_module                                             2
-ref_typespec                                          38
+ref_obj                                                1
+ref_typespec                                          39
 string_typespec                                        4
 struct_typespec                                        6
 tagged_pattern                                         4
@@ -363,17 +364,18 @@ constant                                              49
 design                                                 1
 enum_const                                             4
 enum_typespec                                          4
-int_typespec                                           3
+int_typespec                                           4
 int_var                                                1
 logic_net                                              1
 logic_typespec                                        19
 module_inst                                            6
-operation                                              5
+operation                                              6
 param_assign                                           6
 parameter                                              7
 range                                                 19
 ref_module                                             2
-ref_typespec                                          38
+ref_obj                                                1
+ref_typespec                                          39
 string_typespec                                        4
 struct_typespec                                        6
 tagged_pattern                                         4
@@ -441,6 +443,24 @@ design: (work@top)
       \_int_typespec: , line:3:4, endln:3:24
     |vpiName:a
     |vpiFullName:work@prim_subreg.a
+    |vpiExpr:
+    \_operation: , line:3:12, endln:3:24
+      |vpiParent:
+      \_logic_net: (work@prim_subreg.a), line:3:8, endln:3:9
+      |vpiTypespec:
+      \_ref_typespec: (work@prim_subreg.a)
+        |vpiParent:
+        \_operation: , line:3:12, endln:3:24
+        |vpiFullName:work@prim_subreg.a
+        |vpiActual:
+        \_int_typespec: , line:3:12, endln:3:15
+      |vpiOpType:67
+      |vpiOperand:
+      \_ref_obj: (work@prim_subreg.a.RESVAL), line:3:17, endln:3:23
+        |vpiParent:
+        \_operation: , line:3:12, endln:3:24
+        |vpiName:RESVAL
+        |vpiFullName:work@prim_subreg.a.RESVAL
 |uhdmallModules:
 \_module_inst: work@prim_subreg_shadow (work@prim_subreg_shadow), file:${SURELOG_DIR}/tests/EnumConstElab/dut.sv, line:6:1, endln:24:10
   |vpiParent:
@@ -1609,6 +1629,8 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_int_typespec: , line:3:12, endln:3:15
+  |vpiSigned:1
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0

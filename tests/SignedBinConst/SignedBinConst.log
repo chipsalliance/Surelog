@@ -182,10 +182,10 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 2.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                              29
+constant                                              32
 cont_assign                                            2
 design                                                 1
-int_typespec                                          14
+int_typespec                                          17
 int_var                                                1
 logic_net                                              7
 logic_typespec                                         6
@@ -193,14 +193,14 @@ module_inst                                            4
 param_assign                                           6
 parameter                                              6
 range                                                 10
-ref_typespec                                          23
+ref_typespec                                          26
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                              29
+constant                                              32
 cont_assign                                            4
 design                                                 1
-int_typespec                                          14
+int_typespec                                          17
 int_var                                                1
 logic_net                                              7
 logic_typespec                                         6
@@ -208,7 +208,7 @@ module_inst                                            4
 param_assign                                           6
 parameter                                              6
 range                                                 10
-ref_typespec                                          23
+ref_typespec                                          26
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/SignedBinConst/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/SignedBinConst/slpp_all/checker/surelog.chk.html ...
@@ -350,6 +350,21 @@ design: (work@top1)
     |vpiName:p1
     |vpiFullName:work@top2.p1
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:9:19, endln:9:24
+      |vpiParent:
+      \_logic_net: (work@top2.p1), line:9:13, endln:9:15
+      |vpiDecompile:1'sb1
+      |vpiSize:1
+      |BIN:1
+      |vpiTypespec:
+      \_ref_typespec: (work@top2.p1)
+        |vpiParent:
+        \_constant: , line:9:19, endln:9:24
+        |vpiFullName:work@top2.p1
+        |vpiActual:
+        \_int_typespec: 
+      |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@top2.p2), line:10:13, endln:10:15
     |vpiParent:
@@ -364,6 +379,21 @@ design: (work@top1)
     |vpiName:p2
     |vpiFullName:work@top2.p2
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:10:19, endln:10:25
+      |vpiParent:
+      \_logic_net: (work@top2.p2), line:10:13, endln:10:15
+      |vpiDecompile:2'sb10
+      |vpiSize:2
+      |BIN:10
+      |vpiTypespec:
+      \_ref_typespec: (work@top2.p2)
+        |vpiParent:
+        \_constant: , line:10:19, endln:10:25
+        |vpiFullName:work@top2.p2
+        |vpiActual:
+        \_int_typespec: 
+      |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@top2.p3), line:11:7, endln:11:9
     |vpiParent:
@@ -377,6 +407,21 @@ design: (work@top1)
       \_int_typespec: , line:11:3, endln:11:19
     |vpiName:p3
     |vpiFullName:work@top2.p3
+    |vpiExpr:
+    \_constant: , line:11:13, endln:11:19
+      |vpiParent:
+      \_logic_net: (work@top2.p3), line:11:7, endln:11:9
+      |vpiDecompile:2'sb10
+      |vpiSize:2
+      |BIN:10
+      |vpiTypespec:
+      \_ref_typespec: (work@top2.p3)
+        |vpiParent:
+        \_constant: , line:11:13, endln:11:19
+        |vpiFullName:work@top2.p3
+        |vpiActual:
+        \_int_typespec: 
+      |vpiConstType:3
 |uhdmtopModules:
 \_module_inst: work@top1 (work@top1), file:${SURELOG_DIR}/tests/SignedBinConst/dut.sv, line:1:1, endln:5:10
   |vpiParent:
@@ -890,6 +935,12 @@ design: (work@top1)
 \_int_typespec: 
   |vpiParent:
   \_ref_typespec: (work@top2)
+\_int_typespec: 
+  |vpiSigned:1
+\_int_typespec: 
+  |vpiSigned:1
+\_int_typespec: 
+  |vpiSigned:1
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0

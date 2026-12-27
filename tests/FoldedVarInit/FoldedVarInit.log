@@ -1,0 +1,943 @@
+[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/FoldedVarInit/slpp_all/surelog.log".
+[WRN:PA0205] ${SURELOG_DIR}/tests/FoldedVarInit/dut.sv:3:1: No timescale set for "dut".
+[INF:CP0300] Compilation...
+[INF:CP0303] ${SURELOG_DIR}/tests/FoldedVarInit/dut.sv:3:1: Compile module "work@dut".
+[INF:EL0526] Design Elaboration...
+[NTE:EL0503] ${SURELOG_DIR}/tests/FoldedVarInit/dut.sv:3:1: Top level module "work@dut".
+[NTE:EL0508] Nb Top level modules: 1.
+[NTE:EL0509] Max instance depth: 1.
+[NTE:EL0510] Nb instances: 1.
+[NTE:EL0511] Nb leaf instances: 1.
+[INF:UH0706] Creating UHDM Model...
+=== UHDM Object Stats Begin (Non-Elaborated Model) ===
+bit_select                                             2
+bit_typespec                                           2
+bit_var                                                1
+constant                                              34
+cont_assign                                            3
+design                                                 1
+int_typespec                                           2
+int_var                                                1
+logic_net                                             11
+logic_typespec                                        13
+logic_var                                              2
+module_inst                                            2
+operation                                              6
+port                                                   4
+range                                                 12
+ref_obj                                               16
+ref_typespec                                          17
+=== UHDM Object Stats End ===
+[INF:UH0707] Elaborating UHDM...
+=== UHDM Object Stats Begin (Elaborated Model) ===
+bit_select                                             3
+bit_typespec                                           2
+bit_var                                                1
+constant                                              34
+cont_assign                                            5
+design                                                 1
+int_typespec                                           2
+int_var                                                1
+logic_net                                             11
+logic_typespec                                        13
+logic_var                                              2
+module_inst                                            2
+operation                                              9
+port                                                   4
+range                                                 12
+ref_obj                                               21
+ref_typespec                                          17
+=== UHDM Object Stats End ===
+[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/FoldedVarInit/slpp_all/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/FoldedVarInit/slpp_all/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/FoldedVarInit/slpp_all/surelog.uhdm ...
+[INF:UH0711] Decompiling UHDM...
+====== UHDM =======
+design: (work@dut)
+|vpiElaborated:1
+|vpiName:work@dut
+|uhdmallModules:
+\_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+  |vpiParent:
+  \_design: (work@dut)
+  |vpiFullName:work@dut
+  |vpiDefName:work@dut
+  |vpiNet:
+  \_logic_net: (work@dut.a), line:3:30, endln:3:31
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+    |vpiName:a
+    |vpiFullName:work@dut.a
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.o), line:3:52, endln:3:53
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+    |vpiName:o
+    |vpiFullName:work@dut.o
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.u), line:4:15, endln:4:16
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.u)
+      |vpiParent:
+      \_logic_net: (work@dut.u), line:4:15, endln:4:16
+      |vpiFullName:work@dut.u
+      |vpiActual:
+      \_logic_typespec: , line:4:3, endln:4:23
+    |vpiName:u
+    |vpiFullName:work@dut.u
+    |vpiNetType:36
+    |vpiExpr:
+    \_constant: , line:4:19, endln:4:23
+      |vpiParent:
+      \_logic_net: (work@dut.u), line:4:15, endln:4:16
+      |vpiDecompile:4'h3
+      |vpiSize:4
+      |HEX:3
+      |vpiConstType:5
+  |vpiNet:
+  \_logic_net: (work@dut.r), line:5:7, endln:5:8
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.r)
+      |vpiParent:
+      \_logic_net: (work@dut.r), line:5:7, endln:5:8
+      |vpiFullName:work@dut.r
+      |vpiActual:
+      \_logic_typespec: , line:5:3, endln:5:15
+    |vpiName:r
+    |vpiFullName:work@dut.r
+    |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:5:11, endln:5:15
+      |vpiParent:
+      \_logic_net: (work@dut.r), line:5:7, endln:5:8
+      |vpiDecompile:1'b1
+      |vpiSize:1
+      |BIN:1
+      |vpiConstType:3
+  |vpiNet:
+  \_logic_net: (work@dut.b), line:6:13, endln:6:14
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.b)
+      |vpiParent:
+      \_logic_net: (work@dut.b), line:6:13, endln:6:14
+      |vpiFullName:work@dut.b
+      |vpiActual:
+      \_bit_typespec: , line:6:3, endln:6:22
+    |vpiName:b
+    |vpiFullName:work@dut.b
+    |vpiExpr:
+    \_constant: , line:6:17, endln:6:22
+      |vpiParent:
+      \_logic_net: (work@dut.b), line:6:13, endln:6:14
+      |vpiDecompile:2'b10
+      |vpiSize:2
+      |BIN:10
+      |vpiConstType:3
+  |vpiNet:
+  \_logic_net: (work@dut.i), line:7:7, endln:7:8
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.i)
+      |vpiParent:
+      \_logic_net: (work@dut.i), line:7:7, endln:7:8
+      |vpiFullName:work@dut.i
+      |vpiActual:
+      \_int_typespec: , line:7:3, endln:7:12
+    |vpiName:i
+    |vpiFullName:work@dut.i
+    |vpiExpr:
+    \_constant: , line:7:11, endln:7:12
+      |vpiParent:
+      \_logic_net: (work@dut.i), line:7:7, endln:7:8
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+  |vpiNet:
+  \_logic_net: (work@dut.v), line:8:15, endln:8:16
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.v)
+      |vpiParent:
+      \_logic_net: (work@dut.v), line:8:15, endln:8:16
+      |vpiFullName:work@dut.v
+      |vpiActual:
+      \_logic_typespec: , line:8:3, endln:8:20
+    |vpiName:v
+    |vpiFullName:work@dut.v
+    |vpiNetType:36
+    |vpiExpr:
+    \_ref_obj: (work@dut.v.a), line:8:19, endln:8:20
+      |vpiParent:
+      \_logic_net: (work@dut.v), line:8:15, endln:8:16
+      |vpiName:a
+      |vpiFullName:work@dut.v.a
+      |vpiActual:
+      \_logic_net: (work@dut.a), line:3:30, endln:3:31
+  |vpiPort:
+  \_port: (a), line:3:30, endln:3:31
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+    |vpiName:a
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@dut.a.a), line:3:30, endln:3:31
+      |vpiParent:
+      \_port: (a), line:3:30, endln:3:31
+      |vpiName:a
+      |vpiFullName:work@dut.a.a
+      |vpiActual:
+      \_logic_net: (work@dut.a), line:3:30, endln:3:31
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.a)
+      |vpiParent:
+      \_port: (a), line:3:30, endln:3:31
+      |vpiFullName:work@dut.a
+      |vpiActual:
+      \_logic_typespec: , line:3:18, endln:3:29
+  |vpiPort:
+  \_port: (o), line:3:52, endln:3:53
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+    |vpiName:o
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.o.o), line:3:52, endln:3:53
+      |vpiParent:
+      \_port: (o), line:3:52, endln:3:53
+      |vpiName:o
+      |vpiFullName:work@dut.o.o
+      |vpiActual:
+      \_logic_net: (work@dut.o), line:3:52, endln:3:53
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.o)
+      |vpiParent:
+      \_port: (o), line:3:52, endln:3:53
+      |vpiFullName:work@dut.o
+      |vpiActual:
+      \_logic_typespec: , line:3:40, endln:3:51
+  |vpiContAssign:
+  \_cont_assign: , line:9:10, endln:9:34
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+    |vpiRhs:
+    \_operation: , line:9:14, endln:9:34
+      |vpiParent:
+      \_cont_assign: , line:9:10, endln:9:34
+      |vpiOpType:30
+      |vpiOperand:
+      \_operation: , line:9:14, endln:9:19
+        |vpiParent:
+        \_operation: , line:9:14, endln:9:34
+        |vpiOpType:30
+        |vpiOperand:
+        \_ref_obj: (work@dut.u), line:9:14, endln:9:15
+          |vpiParent:
+          \_operation: , line:9:14, endln:9:19
+          |vpiName:u
+          |vpiFullName:work@dut.u
+          |vpiActual:
+          \_logic_net: (work@dut.u), line:4:15, endln:4:16
+        |vpiOperand:
+        \_ref_obj: (work@dut.v), line:9:18, endln:9:19
+          |vpiParent:
+          \_operation: , line:9:14, endln:9:19
+          |vpiName:v
+          |vpiFullName:work@dut.v
+          |vpiActual:
+          \_logic_net: (work@dut.v), line:8:15, endln:8:16
+      |vpiOperand:
+      \_operation: , line:9:22, endln:9:34
+        |vpiParent:
+        \_operation: , line:9:14, endln:9:34
+        |vpiOpType:33
+        |vpiOperand:
+        \_ref_obj: (work@dut.r), line:9:23, endln:9:24
+          |vpiParent:
+          \_operation: , line:9:22, endln:9:34
+          |vpiName:r
+          |vpiFullName:work@dut.r
+          |vpiActual:
+          \_logic_net: (work@dut.r), line:5:7, endln:5:8
+        |vpiOperand:
+        \_ref_obj: (work@dut.b), line:9:26, endln:9:27
+          |vpiParent:
+          \_operation: , line:9:22, endln:9:34
+          |vpiName:b
+          |vpiFullName:work@dut.b
+          |vpiActual:
+          \_logic_net: (work@dut.b), line:6:13, endln:6:14
+        |vpiOperand:
+        \_bit_select: (work@dut.i), line:9:31, endln:9:32
+          |vpiParent:
+          \_operation: , line:9:22, endln:9:34
+          |vpiName:i
+          |vpiFullName:work@dut.i
+          |vpiIndex:
+          \_constant: , line:9:31, endln:9:32
+            |vpiParent:
+            \_bit_select: (work@dut.i), line:9:31, endln:9:32
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@dut.o), line:9:10, endln:9:11
+      |vpiParent:
+      \_cont_assign: , line:9:10, endln:9:34
+      |vpiName:o
+      |vpiFullName:work@dut.o
+      |vpiActual:
+      \_logic_net: (work@dut.o), line:3:52, endln:3:53
+|uhdmtopModules:
+\_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+  |vpiParent:
+  \_design: (work@dut)
+  |vpiName:work@dut
+  |vpiVariables:
+  \_logic_var: (work@dut.u), line:4:15, endln:4:23
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.u)
+      |vpiParent:
+      \_logic_var: (work@dut.u), line:4:15, endln:4:23
+      |vpiFullName:work@dut.u
+      |vpiActual:
+      \_logic_typespec: , line:4:3, endln:4:14
+    |vpiName:u
+    |vpiFullName:work@dut.u
+    |vpiVisibility:1
+    |vpiExpr:
+    \_constant: , line:4:19, endln:4:23
+      |vpiParent:
+      \_logic_var: (work@dut.u), line:4:15, endln:4:23
+      |vpiDecompile:4'h3
+      |vpiSize:4
+      |HEX:3
+      |vpiConstType:5
+  |vpiVariables:
+  \_bit_var: (work@dut.b), line:6:13, endln:6:22
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.b)
+      |vpiParent:
+      \_bit_var: (work@dut.b), line:6:13, endln:6:22
+      |vpiFullName:work@dut.b
+      |vpiActual:
+      \_bit_typespec: , line:6:3, endln:6:12
+    |vpiName:b
+    |vpiFullName:work@dut.b
+    |vpiVisibility:1
+    |vpiExpr:
+    \_constant: , line:6:17, endln:6:22
+      |vpiParent:
+      \_bit_var: (work@dut.b), line:6:13, endln:6:22
+      |vpiDecompile:2'b10
+      |vpiSize:2
+      |BIN:10
+      |vpiConstType:3
+  |vpiVariables:
+  \_int_var: (work@dut.i), line:7:7, endln:7:12
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.i)
+      |vpiParent:
+      \_int_var: (work@dut.i), line:7:7, endln:7:12
+      |vpiFullName:work@dut.i
+      |vpiActual:
+      \_int_typespec: , line:7:3, endln:7:6
+    |vpiName:i
+    |vpiFullName:work@dut.i
+    |vpiSigned:1
+    |vpiVisibility:1
+    |vpiExpr:
+    \_constant: , line:7:11, endln:7:12
+      |vpiParent:
+      \_int_var: (work@dut.i), line:7:7, endln:7:12
+      |vpiDecompile:7
+      |vpiSize:32
+      |UINT:7
+      |vpiConstType:9
+  |vpiVariables:
+  \_logic_var: (work@dut.v), line:8:15, endln:8:20
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.v)
+      |vpiParent:
+      \_logic_var: (work@dut.v), line:8:15, endln:8:20
+      |vpiFullName:work@dut.v
+      |vpiActual:
+      \_logic_typespec: , line:8:3, endln:8:14
+    |vpiName:v
+    |vpiFullName:work@dut.v
+    |vpiVisibility:1
+    |vpiExpr:
+    \_ref_obj: (work@dut.v.a), line:8:19, endln:8:20
+      |vpiParent:
+      \_logic_var: (work@dut.v), line:8:15, endln:8:20
+      |vpiName:a
+      |vpiFullName:work@dut.v.a
+      |vpiActual:
+      \_logic_net: (work@dut.a), line:3:30, endln:3:31
+  |vpiDefName:work@dut
+  |vpiTop:1
+  |vpiNet:
+  \_logic_net: (work@dut.a), line:3:30, endln:3:31
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.a)
+      |vpiParent:
+      \_logic_net: (work@dut.a), line:3:30, endln:3:31
+      |vpiFullName:work@dut.a
+      |vpiActual:
+      \_logic_typespec: , line:3:18, endln:3:29
+    |vpiName:a
+    |vpiFullName:work@dut.a
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.o), line:3:52, endln:3:53
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.o)
+      |vpiParent:
+      \_logic_net: (work@dut.o), line:3:52, endln:3:53
+      |vpiFullName:work@dut.o
+      |vpiActual:
+      \_logic_typespec: , line:3:40, endln:3:51
+    |vpiName:o
+    |vpiFullName:work@dut.o
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.r), line:5:7, endln:5:15
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.r)
+      |vpiParent:
+      \_logic_net: (work@dut.r), line:5:7, endln:5:15
+      |vpiFullName:work@dut.r
+      |vpiActual:
+      \_logic_typespec: , line:5:3, endln:5:6
+    |vpiName:r
+    |vpiFullName:work@dut.r
+    |vpiNetType:48
+  |vpiTopModule:1
+  |vpiPort:
+  \_port: (a), line:3:30, endln:3:31
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+    |vpiName:a
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@dut.a), line:3:30, endln:3:31
+      |vpiParent:
+      \_port: (a), line:3:30, endln:3:31
+      |vpiName:a
+      |vpiFullName:work@dut.a
+      |vpiActual:
+      \_logic_net: (work@dut.a), line:3:30, endln:3:31
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.a)
+      |vpiParent:
+      \_port: (a), line:3:30, endln:3:31
+      |vpiFullName:work@dut.a
+      |vpiActual:
+      \_logic_typespec: , line:3:18, endln:3:29
+    |vpiInstance:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+  |vpiPort:
+  \_port: (o), line:3:52, endln:3:53
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+    |vpiName:o
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.o), line:3:52, endln:3:53
+      |vpiParent:
+      \_port: (o), line:3:52, endln:3:53
+      |vpiName:o
+      |vpiFullName:work@dut.o
+      |vpiActual:
+      \_logic_net: (work@dut.o), line:3:52, endln:3:53
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.o)
+      |vpiParent:
+      \_port: (o), line:3:52, endln:3:53
+      |vpiFullName:work@dut.o
+      |vpiActual:
+      \_logic_typespec: , line:3:40, endln:3:51
+    |vpiInstance:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+  |vpiContAssign:
+  \_cont_assign: , line:5:7, endln:5:8
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_constant: , line:5:11, endln:5:15
+      |vpiParent:
+      \_cont_assign: , line:5:7, endln:5:8
+      |vpiDecompile:1'b1
+      |vpiSize:1
+      |BIN:1
+      |vpiConstType:3
+    |vpiLhs:
+    \_logic_net: (work@dut.r), line:5:7, endln:5:15
+  |vpiContAssign:
+  \_cont_assign: , line:9:10, endln:9:34
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+    |vpiRhs:
+    \_operation: , line:9:14, endln:9:34
+      |vpiParent:
+      \_cont_assign: , line:9:10, endln:9:34
+      |vpiOpType:30
+      |vpiOperand:
+      \_operation: , line:9:14, endln:9:19
+        |vpiParent:
+        \_operation: , line:9:14, endln:9:34
+        |vpiOpType:30
+        |vpiOperand:
+        \_ref_obj: (work@dut.u), line:9:14, endln:9:15
+          |vpiParent:
+          \_operation: , line:9:14, endln:9:19
+          |vpiName:u
+          |vpiFullName:work@dut.u
+          |vpiActual:
+          \_logic_var: (work@dut.u), line:4:15, endln:4:23
+        |vpiOperand:
+        \_ref_obj: (work@dut.v), line:9:18, endln:9:19
+          |vpiParent:
+          \_operation: , line:9:14, endln:9:19
+          |vpiName:v
+          |vpiFullName:work@dut.v
+          |vpiActual:
+          \_logic_var: (work@dut.v), line:8:15, endln:8:20
+      |vpiOperand:
+      \_operation: , line:9:22, endln:9:34
+        |vpiParent:
+        \_operation: , line:9:14, endln:9:34
+        |vpiOpType:33
+        |vpiOperand:
+        \_ref_obj: (work@dut.r), line:9:23, endln:9:24
+          |vpiParent:
+          \_operation: , line:9:22, endln:9:34
+          |vpiName:r
+          |vpiFullName:work@dut.r
+          |vpiActual:
+          \_logic_net: (work@dut.r), line:5:7, endln:5:15
+        |vpiOperand:
+        \_ref_obj: (work@dut.b), line:9:26, endln:9:27
+          |vpiParent:
+          \_operation: , line:9:22, endln:9:34
+          |vpiName:b
+          |vpiFullName:work@dut.b
+          |vpiActual:
+          \_bit_var: (work@dut.b), line:6:13, endln:6:22
+        |vpiOperand:
+        \_bit_select: (work@dut.i), line:9:31, endln:9:32
+          |vpiParent:
+          \_operation: , line:9:22, endln:9:34
+          |vpiName:i
+          |vpiFullName:work@dut.i
+          |vpiActual:
+          \_int_var: (work@dut.i), line:7:7, endln:7:12
+          |vpiIndex:
+          \_constant: , line:9:31, endln:9:32
+            |vpiParent:
+            \_bit_select: (work@dut.i), line:9:31, endln:9:32
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@dut.o), line:9:10, endln:9:11
+      |vpiParent:
+      \_cont_assign: , line:9:10, endln:9:34
+      |vpiName:o
+      |vpiFullName:work@dut.o
+      |vpiActual:
+      \_logic_net: (work@dut.o), line:3:52, endln:3:53
+\_weaklyReferenced:
+\_logic_typespec: , line:3:18, endln:3:29
+  |vpiRange:
+  \_range: , line:3:24, endln:3:29
+    |vpiParent:
+    \_logic_typespec: , line:3:18, endln:3:29
+    |vpiLeftRange:
+    \_constant: , line:3:25, endln:3:26
+      |vpiParent:
+      \_range: , line:3:24, endln:3:29
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:3:27, endln:3:28
+      |vpiParent:
+      \_range: , line:3:24, endln:3:29
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:3:40, endln:3:51
+  |vpiRange:
+  \_range: , line:3:46, endln:3:51
+    |vpiParent:
+    \_logic_typespec: , line:3:40, endln:3:51
+    |vpiLeftRange:
+    \_constant: , line:3:47, endln:3:48
+      |vpiParent:
+      \_range: , line:3:46, endln:3:51
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:3:49, endln:3:50
+      |vpiParent:
+      \_range: , line:3:46, endln:3:51
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:3:18, endln:3:29
+  |vpiParent:
+  \_logic_net: (work@dut.a), line:3:30, endln:3:31
+  |vpiRange:
+  \_range: , line:3:24, endln:3:29
+    |vpiParent:
+    \_logic_typespec: , line:3:18, endln:3:29
+    |vpiLeftRange:
+    \_constant: , line:3:25, endln:3:26
+      |vpiParent:
+      \_range: , line:3:24, endln:3:29
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:3:27, endln:3:28
+      |vpiParent:
+      \_range: , line:3:24, endln:3:29
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:3:40, endln:3:51
+  |vpiRange:
+  \_range: , line:3:46, endln:3:51
+    |vpiParent:
+    \_logic_typespec: , line:3:40, endln:3:51
+    |vpiLeftRange:
+    \_constant: , line:3:47, endln:3:48
+      |vpiParent:
+      \_range: , line:3:46, endln:3:51
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:3:49, endln:3:50
+      |vpiParent:
+      \_range: , line:3:46, endln:3:51
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:4:3, endln:4:14
+  |vpiParent:
+  \_logic_var: (work@dut.u), line:4:15, endln:4:23
+  |vpiRange:
+  \_range: , line:4:9, endln:4:14
+    |vpiParent:
+    \_logic_typespec: , line:4:3, endln:4:14
+    |vpiLeftRange:
+    \_constant: , line:4:10, endln:4:11
+      |vpiParent:
+      \_range: , line:4:9, endln:4:14
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:12, endln:4:13
+      |vpiParent:
+      \_range: , line:4:9, endln:4:14
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:5:3, endln:5:6
+\_bit_typespec: , line:6:3, endln:6:12
+  |vpiParent:
+  \_bit_var: (work@dut.b), line:6:13, endln:6:22
+  |vpiRange:
+  \_range: , line:6:7, endln:6:12
+    |vpiParent:
+    \_bit_typespec: , line:6:3, endln:6:12
+    |vpiLeftRange:
+    \_constant: , line:6:8, endln:6:9
+      |vpiParent:
+      \_range: , line:6:7, endln:6:12
+      |vpiDecompile:1
+      |vpiSize:64
+      |UINT:1
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:10, endln:6:11
+      |vpiParent:
+      \_range: , line:6:7, endln:6:12
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_int_typespec: , line:7:3, endln:7:6
+  |vpiParent:
+  \_int_var: (work@dut.i), line:7:7, endln:7:12
+  |vpiSigned:1
+\_logic_typespec: , line:8:3, endln:8:14
+  |vpiParent:
+  \_logic_var: (work@dut.v), line:8:15, endln:8:20
+  |vpiRange:
+  \_range: , line:8:9, endln:8:14
+    |vpiParent:
+    \_logic_typespec: , line:8:3, endln:8:14
+    |vpiLeftRange:
+    \_constant: , line:8:10, endln:8:11
+      |vpiParent:
+      \_range: , line:8:9, endln:8:14
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:8:12, endln:8:13
+      |vpiParent:
+      \_range: , line:8:9, endln:8:14
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:3:18, endln:3:29
+  |vpiRange:
+  \_range: , line:3:24, endln:3:29
+    |vpiParent:
+    \_logic_typespec: , line:3:18, endln:3:29
+    |vpiLeftRange:
+    \_constant: , line:3:25, endln:3:26
+      |vpiParent:
+      \_range: , line:3:24, endln:3:29
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:3:27, endln:3:28
+      |vpiParent:
+      \_range: , line:3:24, endln:3:29
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:3:40, endln:3:51
+  |vpiRange:
+  \_range: , line:3:46, endln:3:51
+    |vpiParent:
+    \_logic_typespec: , line:3:40, endln:3:51
+    |vpiLeftRange:
+    \_constant: , line:3:47, endln:3:48
+      |vpiParent:
+      \_range: , line:3:46, endln:3:51
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:3:49, endln:3:50
+      |vpiParent:
+      \_range: , line:3:46, endln:3:51
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:4:3, endln:4:23
+  |vpiRange:
+  \_range: , line:4:9, endln:4:14
+    |vpiParent:
+    \_logic_typespec: , line:4:3, endln:4:23
+    |vpiLeftRange:
+    \_constant: , line:4:10, endln:4:11
+      |vpiParent:
+      \_range: , line:4:9, endln:4:14
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:12, endln:4:13
+      |vpiParent:
+      \_range: , line:4:9, endln:4:14
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:5:3, endln:5:15
+\_bit_typespec: , line:6:3, endln:6:22
+  |vpiRange:
+  \_range: , line:6:7, endln:6:12
+    |vpiParent:
+    \_bit_typespec: , line:6:3, endln:6:22
+    |vpiLeftRange:
+    \_constant: , line:6:8, endln:6:9
+      |vpiParent:
+      \_range: , line:6:7, endln:6:12
+      |vpiDecompile:1
+      |vpiSize:64
+      |UINT:1
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:10, endln:6:11
+      |vpiParent:
+      \_range: , line:6:7, endln:6:12
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_int_typespec: , line:7:3, endln:7:12
+  |vpiSigned:1
+\_logic_typespec: , line:8:3, endln:8:20
+  |vpiRange:
+  \_range: , line:8:9, endln:8:14
+    |vpiParent:
+    \_logic_typespec: , line:8:3, endln:8:20
+    |vpiLeftRange:
+    \_constant: , line:8:10, endln:8:11
+      |vpiParent:
+      \_range: , line:8:9, endln:8:14
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:8:12, endln:8:13
+      |vpiParent:
+      \_range: , line:8:9, endln:8:14
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_cont_assign: , line:5:7, endln:5:8
+  |vpiParent:
+  \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+  |vpiNetDeclAssign:1
+  |vpiRhs:
+  \_constant: , line:5:11, endln:5:15
+  |vpiLhs:
+  \_logic_net: (work@dut.r), line:5:7, endln:5:15
+    |vpiParent:
+    \_cont_assign: , line:5:7, endln:5:8
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.r)
+      |vpiParent:
+      \_logic_net: (work@dut.r), line:5:7, endln:5:15
+      |vpiFullName:work@dut.r
+      |vpiActual:
+      \_logic_typespec: , line:5:3, endln:5:6
+    |vpiName:r
+    |vpiFullName:work@dut.r
+    |vpiNetType:48
+\_logic_typespec: , line:5:3, endln:5:6
+  |vpiParent:
+  \_ref_typespec: (work@dut.r)
+\_bit_select: (work@dut.i), line:9:31, endln:9:32
+  |vpiParent:
+  \_operation: , line:9:22, endln:9:34
+  |vpiName:i
+  |vpiFullName:work@dut.i
+  |vpiIndex:
+  \_constant: , line:9:31, endln:9:32
+\_operation: , line:9:22, endln:9:34
+  |vpiParent:
+  \_operation: , line:9:14, endln:9:34
+  |vpiOpType:33
+  |vpiOperand:
+  \_ref_obj: (work@dut.r), line:9:23, endln:9:24
+    |vpiParent:
+    \_operation: , line:9:22, endln:9:34
+    |vpiName:r
+    |vpiFullName:work@dut.r
+    |vpiActual:
+    \_logic_net: (work@dut.r), line:5:7, endln:5:8
+  |vpiOperand:
+  \_ref_obj: (work@dut.b), line:9:26, endln:9:27
+    |vpiParent:
+    \_operation: , line:9:22, endln:9:34
+    |vpiName:b
+    |vpiFullName:work@dut.b
+    |vpiActual:
+    \_logic_net: (work@dut.b), line:6:13, endln:6:14
+  |vpiOperand:
+  \_bit_select: (work@dut.i), line:9:31, endln:9:32
+\_operation: , line:9:14, endln:9:34
+  |vpiParent:
+  \_cont_assign: , line:9:10, endln:9:34
+  |vpiOpType:30
+  |vpiOperand:
+  \_operation: , line:9:14, endln:9:19
+    |vpiParent:
+    \_operation: , line:9:14, endln:9:34
+    |vpiOpType:30
+    |vpiOperand:
+    \_ref_obj: (work@dut.u), line:9:14, endln:9:15
+      |vpiParent:
+      \_operation: , line:9:14, endln:9:19
+      |vpiName:u
+      |vpiFullName:work@dut.u
+      |vpiActual:
+      \_logic_net: (work@dut.u), line:4:15, endln:4:16
+    |vpiOperand:
+    \_ref_obj: (work@dut.v), line:9:18, endln:9:19
+      |vpiParent:
+      \_operation: , line:9:14, endln:9:19
+      |vpiName:v
+      |vpiFullName:work@dut.v
+      |vpiActual:
+      \_logic_net: (work@dut.v), line:8:15, endln:8:16
+  |vpiOperand:
+  \_operation: , line:9:22, endln:9:34
+\_cont_assign: , line:9:10, endln:9:34
+  |vpiParent:
+  \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/FoldedVarInit/dut.sv, line:3:1, endln:10:10
+  |vpiRhs:
+  \_operation: , line:9:14, endln:9:34
+  |vpiLhs:
+  \_ref_obj: (work@dut.o), line:9:10, endln:9:11
+    |vpiParent:
+    \_cont_assign: , line:9:10, endln:9:34
+    |vpiName:o
+    |vpiFullName:work@dut.o
+    |vpiActual:
+    \_logic_net: (work@dut.o), line:3:52, endln:3:53
+===================
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 1
+[   NOTE] : 5

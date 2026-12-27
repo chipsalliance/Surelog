@@ -214,41 +214,41 @@ AST_DEBUG_END
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 array_typespec                                         5
 array_var                                              1
-constant                                              22
+constant                                              24
 design                                                 1
 enum_const                                             3
 enum_typespec                                          1
 int_typespec                                           3
-integer_typespec                                       1
+integer_typespec                                       2
 logic_net                                              1
 logic_typespec                                         2
 module_inst                                            2
-operation                                              1
+operation                                              2
 packed_array_typespec                                  3
 range                                                 10
-ref_typespec                                          14
-string_typespec                                        1
-tagged_pattern                                         2
+ref_typespec                                          16
+string_typespec                                        2
+tagged_pattern                                         4
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 array_typespec                                         5
 array_var                                              1
-constant                                              22
+constant                                              24
 design                                                 1
 enum_const                                             3
 enum_typespec                                          1
 int_typespec                                           3
-integer_typespec                                       1
+integer_typespec                                       2
 logic_net                                              1
 logic_typespec                                         2
 module_inst                                            2
-operation                                              1
+operation                                              2
 packed_array_typespec                                  3
 range                                                 10
-ref_typespec                                          14
-string_typespec                                        1
-tagged_pattern                                         2
+ref_typespec                                          16
+string_typespec                                        2
+tagged_pattern                                         4
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/UnpackedTypespec/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/UnpackedTypespec/slpp_all/checker/surelog.chk.html ...
@@ -485,6 +485,46 @@ design: (work@top)
       \_array_typespec: (triple), line:4:11, endln:4:27
     |vpiName:b
     |vpiFullName:work@top.b
+    |vpiExpr:
+    \_operation: , line:5:14, endln:5:31
+      |vpiParent:
+      \_logic_net: (work@top.b), line:5:10, endln:5:11
+      |vpiOpType:75
+      |vpiOperand:
+      \_tagged_pattern: (1), line:5:18, endln:5:19
+        |vpiParent:
+        \_operation: , line:5:14, endln:5:31
+        |vpiName:1
+        |vpiPattern:
+        \_constant: , line:5:18, endln:5:19
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+        |vpiTypespec:
+        \_ref_typespec: (work@top.b.1)
+          |vpiParent:
+          \_tagged_pattern: (1), line:5:18, endln:5:19
+          |vpiFullName:work@top.b.1
+          |vpiActual:
+          \_integer_typespec: , line:5:16, endln:5:17
+      |vpiOperand:
+      \_tagged_pattern: , line:5:29, endln:5:30
+        |vpiParent:
+        \_operation: , line:5:14, endln:5:31
+        |vpiPattern:
+        \_constant: , line:5:29, endln:5:30
+          |vpiDecompile:0
+          |vpiSize:64
+          |UINT:0
+          |vpiConstType:9
+        |vpiTypespec:
+        \_ref_typespec: (work@top.b)
+          |vpiParent:
+          \_tagged_pattern: , line:5:29, endln:5:30
+          |vpiFullName:work@top.b
+          |vpiActual:
+          \_string_typespec: (default), line:5:21, endln:5:28
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/UnpackedTypespec/dut.sv, line:1:1, endln:23:10
   |vpiParent:
@@ -712,6 +752,12 @@ design: (work@top)
   |vpiParent:
   \_ref_typespec: (triple)
   |vpiSigned:1
+\_integer_typespec: , line:5:16, endln:5:17
+  |INT:1
+\_string_typespec: (default), line:5:21, endln:5:28
+  |vpiParent:
+  \_tagged_pattern: , line:5:29, endln:5:30
+  |vpiName:default
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0

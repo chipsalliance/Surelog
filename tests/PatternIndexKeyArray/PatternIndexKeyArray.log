@@ -118,40 +118,42 @@ AST_DEBUG_END
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 array_typespec                                         1
 array_var                                              1
-constant                                               4
+constant                                               6
 design                                                 1
 enum_const                                             2
 enum_typespec                                          1
 int_typespec                                           1
-integer_typespec                                       2
+integer_typespec                                       4
 logic_net                                              1
 module_inst                                            2
-operation                                              3
-ref_typespec                                          10
+operation                                              6
+ref_obj                                                2
+ref_typespec                                          12
 string_typespec                                        1
 struct_typespec                                        1
 struct_var                                             1
-tagged_pattern                                         2
+tagged_pattern                                         4
 typespec_member                                        2
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 array_typespec                                         1
 array_var                                              1
-constant                                               4
+constant                                               6
 design                                                 1
 enum_const                                             2
 enum_typespec                                          1
 int_typespec                                           1
-integer_typespec                                       2
+integer_typespec                                       4
 logic_net                                              1
 module_inst                                            2
-operation                                              3
-ref_typespec                                          10
+operation                                              6
+ref_obj                                                2
+ref_typespec                                          12
 string_typespec                                        1
 struct_typespec                                        1
 struct_var                                             1
-tagged_pattern                                         2
+tagged_pattern                                         4
 typespec_member                                        2
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/PatternIndexKeyArray/slpp_all/surelog.uhdm ...
@@ -245,6 +247,69 @@ design: (work@top)
       \_struct_typespec: (pair_t), line:7:11, endln:8:17
     |vpiName:va
     |vpiFullName:work@top.va
+    |vpiExpr:
+    \_operation: , line:8:20, endln:8:66
+      |vpiParent:
+      \_logic_net: (work@top.va), line:8:10, endln:8:12
+      |vpiOpType:75
+      |vpiOperand:
+      \_tagged_pattern: (10), line:8:25, endln:8:43
+        |vpiParent:
+        \_operation: , line:8:20, endln:8:66
+        |vpiName:10
+        |vpiPattern:
+        \_operation: , line:8:25, endln:8:43
+          |vpiParent:
+          \_operation: , line:8:20, endln:8:66
+          |vpiOpType:75
+          |vpiOperand:
+          \_ref_obj: (work@top.va.OFF), line:8:27, endln:8:30
+            |vpiParent:
+            \_operation: , line:8:25, endln:8:43
+            |vpiName:OFF
+            |vpiFullName:work@top.va.OFF
+          |vpiOperand:
+          \_constant: , line:8:32, endln:8:42
+            |vpiDecompile:"switch10"
+            |vpiSize:64
+            |STRING:switch10
+            |vpiConstType:6
+        |vpiTypespec:
+        \_ref_typespec: (work@top.va.10)
+          |vpiParent:
+          \_tagged_pattern: (10), line:8:25, endln:8:43
+          |vpiFullName:work@top.va.10
+          |vpiActual:
+          \_integer_typespec: , line:8:22, endln:8:24
+      |vpiOperand:
+      \_tagged_pattern: (20), line:8:48, endln:8:65
+        |vpiParent:
+        \_operation: , line:8:20, endln:8:66
+        |vpiName:20
+        |vpiPattern:
+        \_operation: , line:8:48, endln:8:65
+          |vpiParent:
+          \_operation: , line:8:20, endln:8:66
+          |vpiOpType:75
+          |vpiOperand:
+          \_ref_obj: (work@top.va.ON), line:8:50, endln:8:52
+            |vpiParent:
+            \_operation: , line:8:48, endln:8:65
+            |vpiName:ON
+            |vpiFullName:work@top.va.ON
+          |vpiOperand:
+          \_constant: , line:8:54, endln:8:64
+            |vpiDecompile:"switch20"
+            |vpiSize:64
+            |STRING:switch20
+            |vpiConstType:6
+        |vpiTypespec:
+        \_ref_typespec: (work@top.va.20)
+          |vpiParent:
+          \_tagged_pattern: (20), line:8:48, endln:8:65
+          |vpiFullName:work@top.va.20
+          |vpiActual:
+          \_integer_typespec: , line:8:45, endln:8:47
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PatternIndexKeyArray/dut.sv, line:5:1, endln:9:10
   |vpiParent:
@@ -380,6 +445,10 @@ design: (work@top)
     \_int_typespec: , line:8:13, endln:8:16
 \_int_typespec: , line:8:13, endln:8:16
   |vpiSigned:1
+\_integer_typespec: , line:8:22, endln:8:24
+  |INT:10
+\_integer_typespec: , line:8:45, endln:8:47
+  |INT:20
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0

@@ -1417,11 +1417,6 @@ void UhdmWriter::writeImportedSymbols(DesignComponent* mod, Serializer& s,
   }
 }
 
-// The net declaration assignments of a module definition (`wire t = a;`),
-// as the elaborated instances hold them (NetlistElaboration::elabSignal):
-// otherwise the definition lost them (#4924).  Nets declared with a net type
-// only; a port's default is not one.  The definition's own vector of
-// continuous assignments is not changed: the elaborated instances clone it.
 // The expression of `wire t = <expr>;`, found as
 // ElaborationStep::exprFromAssign_ finds it: after the name, or after its
 // unpacked dimensions.
@@ -1441,6 +1436,14 @@ static NodeId netDeclAssignExpr(const FileContent* fC, const Signal* sig) {
   return InvalidNodeId;
 }
 
+// The net declaration assignments of a module definition (`wire t = a;`),
+// as the elaborated instances hold them (NetlistElaboration::elabSignal):
+// otherwise the definition lost them (#4924).  Nets declared with a net type
+// only; a port's default is not one.  The definition's own vector of
+// continuous assignments is not changed: the elaborated instances clone it.
+// A variable's initializer (`logic u = a;`, `reg r = 0;`) becomes the Expr
+// of the net the definition holds for it, once the instances are written
+// (m_varInits).  The elaborated instances keep theirs as they are.
 void UhdmWriter::writeNetDeclAssigns(ModuleDefinition* mod,
                                      const std::vector<Signal*>& orig_nets,
                                      module_inst* m, Serializer& s,
@@ -1451,6 +1454,7 @@ void UhdmWriter::writeNetDeclAssigns(ModuleDefinition* mod,
     const FileContent* fC = sig->getFileContent();
     const NodeId dflt = netDeclAssignExpr(fC, sig);
     if (!dflt) continue;
+    bool isNet = true;
     switch (sig->getType()) {
       case VObjectType::paNetType_Wire:
       case VObjectType::paNetType_Wand:
@@ -1464,13 +1468,18 @@ void UhdmWriter::writeNetDeclAssigns(ModuleDefinition* mod,
       case VObjectType::paNetType_Uwire:
         break;
       default:
-        continue;
+        isNet = false;
+        break;
     }
     if (portMap.find(sig->getName()) != portMap.end()) continue;
     const auto it = signalBaseMap.find(sig);
     if (it == signalBaseMap.end()) continue;
-    net* dest = any_cast<net*>(it->second);
+    nets* dest = any_cast<nets*>(it->second);
     if (dest == nullptr) continue;
+    if (!isNet) {
+      if (dest->Expr() == nullptr) m_varInits.push_back({mod, fC, dflt, dest});
+      continue;
+    }
     cont_assign* assign = s.MakeCont_assign();
     assign->VpiNetDeclAssign(true);
     fC->populateCoreMembers(sig->getNodeId(), sig->getNodeId(), assign);
@@ -5723,6 +5732,15 @@ vpiHandle UhdmWriter::write(PathId uhdmFileId) {
       m->VpiParent(d);
     }
     d->TopModules(uhdm_top_modules);
+    for (const VarInit& vi : m_varInits) {
+      if (expr* init = any_cast<expr*>(m_helper.compileExpression(
+              vi.mod, vi.fC, vi.expr, m_compileDesign, Reduce::No, vi.dest,
+              nullptr))) {
+        init->VpiParent(vi.dest);
+        vi.dest->Expr(init);
+      }
+    }
+    m_varInits.clear();
 
     // VHDL design units, built from their own parse trees.
     Compiler* const compiler = m_compileDesign->getCompiler();

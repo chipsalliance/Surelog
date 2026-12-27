@@ -423,7 +423,7 @@ AST_DEBUG_END
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              30
+constant                                              35
 design                                                 1
 enum_const                                             5
 enum_typespec                                          1
@@ -446,7 +446,7 @@ task                                                   8
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              30
+constant                                              35
 design                                                 1
 enum_const                                            10
 enum_typespec                                          2
@@ -975,6 +975,14 @@ design: (work@top)
     |vpiName:first
     |vpiFullName:work@top.first
     |vpiNetType:36
+    |vpiExpr:
+    \_constant: , line:2:24, endln:2:29
+      |vpiParent:
+      \_logic_net: (work@top.first), line:2:15, endln:2:20
+      |vpiDecompile:12'h1
+      |vpiSize:12
+      |HEX:1
+      |vpiConstType:5
   |vpiNet:
   \_logic_net: (work@top.second), line:3:15, endln:3:21
     |vpiParent:
@@ -989,6 +997,14 @@ design: (work@top)
     |vpiName:second
     |vpiFullName:work@top.second
     |vpiNetType:36
+    |vpiExpr:
+    \_constant: , line:3:25, endln:3:30
+      |vpiParent:
+      \_logic_net: (work@top.second), line:3:15, endln:3:21
+      |vpiDecompile:12'd1
+      |vpiSize:12
+      |DEC:1
+      |vpiConstType:1
   |vpiNet:
   \_logic_net: (work@top.third), line:4:15, endln:4:20
     |vpiParent:
@@ -1003,6 +1019,14 @@ design: (work@top)
     |vpiName:third
     |vpiFullName:work@top.third
     |vpiNetType:36
+    |vpiExpr:
+    \_constant: , line:4:24, endln:4:29
+      |vpiParent:
+      \_logic_net: (work@top.third), line:4:15, endln:4:20
+      |vpiDecompile:12'b1
+      |vpiSize:12
+      |BIN:1
+      |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@top.forth), line:5:15, endln:5:20
     |vpiParent:
@@ -1017,6 +1041,14 @@ design: (work@top)
     |vpiName:forth
     |vpiFullName:work@top.forth
     |vpiNetType:36
+    |vpiExpr:
+    \_constant: , line:5:24, endln:5:29
+      |vpiParent:
+      \_logic_net: (work@top.forth), line:5:15, endln:5:20
+      |vpiDecompile:12'o1
+      |vpiSize:12
+      |OCT:1
+      |vpiConstType:4
   |vpiNet:
   \_logic_net: (work@top.fifth), line:6:15, endln:6:20
     |vpiParent:
@@ -1031,6 +1063,14 @@ design: (work@top)
     |vpiName:fifth
     |vpiFullName:work@top.fifth
     |vpiNetType:36
+    |vpiExpr:
+    \_constant: , line:6:24, endln:6:25
+      |vpiParent:
+      \_logic_net: (work@top.fifth), line:6:15, endln:6:20
+      |vpiDecompile:1
+      |vpiSize:64
+      |UINT:1
+      |vpiConstType:9
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/Values/dut.sv, line:1:1, endln:7:10
   |vpiParent:

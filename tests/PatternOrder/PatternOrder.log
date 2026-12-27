@@ -111,32 +111,36 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                               5
+constant                                               9
 design                                                 1
-int_typespec                                           2
+int_typespec                                           3
 logic_net                                              1
 logic_typespec                                         4
 module_inst                                            2
-operation                                              3
+operation                                              6
 real_typespec                                          4
-ref_typespec                                          18
+ref_typespec                                          22
+string_typespec                                        3
 struct_typespec                                        6
 struct_var                                             1
+tagged_pattern                                         4
 typespec_member                                       14
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                               5
+constant                                               9
 design                                                 1
-int_typespec                                           2
+int_typespec                                           3
 logic_net                                              1
 logic_typespec                                         4
 module_inst                                            2
-operation                                              3
+operation                                              6
 real_typespec                                          4
-ref_typespec                                          18
+ref_typespec                                          22
+string_typespec                                        3
 struct_typespec                                        6
 struct_var                                             1
+tagged_pattern                                         4
 typespec_member                                       14
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/PatternOrder/slpp_all/surelog.uhdm ...
@@ -166,6 +170,89 @@ design: (work@top)
       \_struct_typespec: , line:2:4, endln:8:57
     |vpiName:ABC
     |vpiFullName:work@top.ABC
+    |vpiExpr:
+    \_operation: , line:8:9, endln:8:57
+      |vpiParent:
+      \_logic_net: (work@top.ABC), line:8:3, endln:8:6
+      |vpiOpType:75
+      |vpiOperand:
+      \_tagged_pattern: , line:8:16, endln:8:28
+        |vpiParent:
+        \_operation: , line:8:9, endln:8:57
+        |vpiPattern:
+        \_operation: , line:8:16, endln:8:28
+          |vpiParent:
+          \_operation: , line:8:9, endln:8:57
+          |vpiOpType:75
+          |vpiOperand:
+          \_constant: , line:8:18, endln:8:22
+            |vpiDecompile:1'b1
+            |vpiSize:1
+            |BIN:1
+            |vpiConstType:3
+          |vpiOperand:
+          \_constant: , line:8:24, endln:8:27
+            |vpiDecompile:1.0
+            |vpiSize:64
+            |REAL:1.000000
+            |vpiConstType:2
+        |vpiTypespec:
+        \_ref_typespec: (work@top.ABC)
+          |vpiParent:
+          \_tagged_pattern: , line:8:16, endln:8:28
+          |vpiFullName:work@top.ABC
+          |vpiActual:
+          \_string_typespec: (BC1), line:8:11, endln:8:14
+      |vpiOperand:
+      \_tagged_pattern: , line:8:35, endln:8:36
+        |vpiParent:
+        \_operation: , line:8:9, endln:8:57
+        |vpiPattern:
+        \_constant: , line:8:35, endln:8:36
+          |vpiDecompile:0
+          |vpiSize:64
+          |UINT:0
+          |vpiConstType:9
+        |vpiTypespec:
+        \_ref_typespec: (work@top.ABC)
+          |vpiParent:
+          \_tagged_pattern: , line:8:35, endln:8:36
+          |vpiFullName:work@top.ABC
+          |vpiActual:
+          \_int_typespec: , line:8:30, endln:8:33
+      |vpiOperand:
+      \_tagged_pattern: , line:8:43, endln:8:56
+        |vpiParent:
+        \_operation: , line:8:9, endln:8:57
+        |vpiPattern:
+        \_operation: , line:8:43, endln:8:56
+          |vpiParent:
+          \_operation: , line:8:9, endln:8:57
+          |vpiOpType:75
+          |vpiOperand:
+          \_tagged_pattern: , line:8:54, endln:8:55
+            |vpiParent:
+            \_operation: , line:8:43, endln:8:56
+            |vpiPattern:
+            \_constant: , line:8:54, endln:8:55
+              |vpiDecompile:0
+              |vpiSize:64
+              |UINT:0
+              |vpiConstType:9
+            |vpiTypespec:
+            \_ref_typespec: (work@top.ABC)
+              |vpiParent:
+              \_tagged_pattern: , line:8:54, endln:8:55
+              |vpiFullName:work@top.ABC
+              |vpiActual:
+              \_string_typespec: (default), line:8:45, endln:8:52
+        |vpiTypespec:
+        \_ref_typespec: (work@top.ABC)
+          |vpiParent:
+          \_tagged_pattern: , line:8:43, endln:8:56
+          |vpiFullName:work@top.ABC
+          |vpiActual:
+          \_string_typespec: (BC2), line:8:38, endln:8:41
   |vpiEndLabel:top
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PatternOrder/dut.sv, line:1:1, endln:10:16
@@ -535,6 +622,20 @@ design: (work@top)
 \_real_typespec: , line:6:5, endln:6:9
   |vpiParent:
   \_typespec_member: (C), line:6:10, endln:6:11
+\_string_typespec: (BC1), line:8:11, endln:8:14
+  |vpiParent:
+  \_tagged_pattern: , line:8:16, endln:8:28
+  |vpiName:BC1
+\_int_typespec: , line:8:30, endln:8:33
+  |vpiSigned:1
+\_string_typespec: (default), line:8:45, endln:8:52
+  |vpiParent:
+  \_tagged_pattern: , line:8:54, endln:8:55
+  |vpiName:default
+\_string_typespec: (BC2), line:8:38, endln:8:41
+  |vpiParent:
+  \_tagged_pattern: , line:8:43, endln:8:56
+  |vpiName:BC2
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0

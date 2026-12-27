@@ -221,41 +221,41 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-bit_select                                             4
+bit_select                                             5
 byte_typespec                                          2
 byte_var                                               1
-constant                                              15
+constant                                              18
 cont_assign                                            5
 design                                                 1
-hier_path                                              8
-indexed_part_select                                    3
+hier_path                                             10
+indexed_part_select                                    4
 logic_net                                              3
 logic_typespec                                         2
 logic_var                                              1
-method_func_call                                       1
+method_func_call                                       2
 module_inst                                            2
 operation                                              6
-ref_obj                                               12
+ref_obj                                               13
 ref_typespec                                           4
 var_select                                             1
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-bit_select                                             6
+bit_select                                             7
 byte_typespec                                          2
 byte_var                                               1
-constant                                              15
+constant                                              18
 cont_assign                                            9
 design                                                 1
-hier_path                                             13
-indexed_part_select                                    5
+hier_path                                             15
+indexed_part_select                                    6
 logic_net                                              3
 logic_typespec                                         2
 logic_var                                              1
-method_func_call                                       1
+method_func_call                                       2
 module_inst                                            2
 operation                                             11
-ref_obj                                               22
+ref_obj                                               23
 ref_typespec                                           4
 var_select                                             2
 === UHDM Object Stats End ===
@@ -292,6 +292,43 @@ design: (work@dm_csrs)
     |vpiName:c
     |vpiFullName:work@dm_csrs.c
     |vpiNetType:36
+    |vpiExpr:
+    \_hier_path: (a[0].source[6-:2]), line:6:13, endln:6:32
+      |vpiParent:
+      \_logic_net: (work@dm_csrs.c), line:6:9, endln:6:10
+      |vpiActual:
+      \_bit_select: (a[0]), line:6:13, endln:6:14
+        |vpiParent:
+        \_hier_path: (a[0].source[6-:2]), line:6:13, endln:6:32
+        |vpiName:a
+        |vpiFullName:a[0]
+        |vpiIndex:
+        \_constant: , line:6:15, endln:6:16
+          |vpiDecompile:0
+          |vpiSize:64
+          |UINT:0
+          |vpiConstType:9
+      |vpiActual:
+      \_indexed_part_select: (a[0].source[6-:2]), line:6:18, endln:6:31
+        |vpiParent:
+        \_hier_path: (a[0].source[6-:2]), line:6:13, endln:6:32
+        |vpiName:source
+        |vpiFullName:a[0].source[6-:2]
+        |vpiConstantSelect:1
+        |vpiIndexedPartSelectType:2
+        |vpiBaseExpr:
+        \_constant: , line:6:25, endln:6:26
+          |vpiDecompile:6
+          |vpiSize:64
+          |UINT:6
+          |vpiConstType:9
+        |vpiWidthExpr:
+        \_constant: , line:6:30, endln:6:31
+          |vpiDecompile:2
+          |vpiSize:64
+          |UINT:2
+          |vpiConstType:9
+      |vpiName:a[0].source[6-:2]
   |vpiNet:
   \_logic_net: (work@dm_csrs.o), line:7:8, endln:7:9
     |vpiParent:
@@ -305,6 +342,22 @@ design: (work@dm_csrs)
       \_byte_typespec: , line:7:3, endln:7:17
     |vpiName:o
     |vpiFullName:work@dm_csrs.o
+    |vpiExpr:
+    \_hier_path: (b), line:7:12, endln:7:17
+      |vpiParent:
+      \_logic_net: (work@dm_csrs.o), line:7:8, endln:7:9
+      |vpiActual:
+      \_ref_obj: (work@dm_csrs.o.b), line:7:12, endln:7:13
+        |vpiParent:
+        \_hier_path: (b), line:7:12, endln:7:17
+        |vpiName:b
+        |vpiFullName:work@dm_csrs.o.b
+      |vpiActual:
+      \_method_func_call: (and), line:7:14, endln:7:17
+        |vpiParent:
+        \_hier_path: (b), line:7:12, endln:7:17
+        |vpiName:and
+      |vpiName:b
   |vpiNet:
   \_logic_net: (work@dm_csrs.i), line:3:24, endln:3:25
     |vpiParent:
@@ -877,5 +930,6 @@ design: (work@dm_csrs)
 
 ============================== Begin Linting Results ==============================
 [LINT]: ${SURELOG_DIR}/tests/HierMultiSelect/dut.sv:3:54: Use of undeclared identifier, i
+[LINT]: ${SURELOG_DIR}/tests/HierMultiSelect/dut.sv:7:14: Non synthesizable construct, and
 [LINT]: ${SURELOG_DIR}/tests/HierMultiSelect/dut.sv:7:14: Non synthesizable construct, and
 ============================== End Linting Results ==============================
