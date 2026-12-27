@@ -170,8 +170,9 @@ AST_DEBUG_END
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 array_net                                              1
+array_typespec                                         1
 bit_select                                             1
-constant                                              29
+constant                                              31
 cont_assign                                            2
 design                                                 1
 logic_net                                              8
@@ -179,9 +180,9 @@ logic_typespec                                        11
 module_inst                                            2
 part_select                                            2
 port                                                   6
-range                                                 12
+range                                                 13
 ref_obj                                                8
-ref_typespec                                          11
+ref_typespec                                          12
 var_select                                             1
 === UHDM Object Stats End ===
 [ERR:UH0734] ${SURELOG_DIR}/tests/PortNetConstExpr/dut.sv:5:27: Non-constant "N" in a constant expression.
@@ -229,7 +230,7 @@ design: (work@top)
       \_logic_net: (work@top.A), line:4:14, endln:4:15
       |vpiFullName:work@top.A
       |vpiActual:
-      \_logic_typespec: , line:4:3, endln:4:21
+      \_array_typespec: , line:4:14, endln:4:21
     |vpiName:A
     |vpiFullName:work@top.A
     |vpiNetType:1
@@ -756,6 +757,33 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_array_typespec: , line:4:14, endln:4:21
+  |vpiRange:
+  \_range: , line:4:16, endln:4:21
+    |vpiParent:
+    \_array_typespec: , line:4:14, endln:4:21
+    |vpiLeftRange:
+    \_constant: , line:4:17, endln:4:18
+      |vpiParent:
+      \_range: , line:4:16, endln:4:21
+      |vpiDecompile:1
+      |vpiSize:64
+      |UINT:1
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:19, endln:4:20
+      |vpiParent:
+      \_range: , line:4:16, endln:4:21
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:4:14, endln:4:21
+    |vpiActual:
+    \_logic_typespec: , line:4:3, endln:4:21
 \_logic_typespec: , line:4:3, endln:4:21
   |vpiRange:
   \_range: , line:4:8, endln:4:13

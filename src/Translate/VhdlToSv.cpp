@@ -2198,6 +2198,18 @@ class VhdlToSv::Impl {
     }
   }
 
+  // The objects of a set by their position in the source, then their name:
+  // a refusal names the first, the same from run to run.
+  static std::vector<const any*> inSourceOrder(
+      const std::set<const any*>& objs) {
+    std::vector<const any*> v(objs.begin(), objs.end());
+    std::sort(v.begin(), v.end(), [](const any* x, const any* y) {
+      return std::make_tuple(x->VpiLineNo(), x->VpiColumnNo(), x->VpiName()) <
+             std::make_tuple(y->VpiLineNo(), y->VpiColumnNo(), y->VpiName());
+    });
+    return v;
+  }
+
   void stmtSignals(const any* s, std::set<const any*>& rd,
                    std::set<const any*>& wr) {
     if (s == nullptr) return;
@@ -2454,12 +2466,12 @@ class VhdlToSv::Impl {
     std::set<const any*> rd, wr;
     stmtSignals(body, rd, wr);
     if (!all)
-      for (const any* r : rd)
+      for (const any* r : inSourceOrder(rd))
         if (!sens.count(r))
           refuse(p, "process whose sensitivity list lacks " +
                         std::string(declName(r)) +
                         " (it would not be combinational)");
-    for (const any* w : wr)
+    for (const any* w : inSourceOrder(wr))
       if (rd.count(w))
         refuse(p, "combinational process that reads " + declName(w) +
                       ", a signal it assigns");

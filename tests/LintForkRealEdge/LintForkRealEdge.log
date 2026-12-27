@@ -667,12 +667,12 @@ AST_DEBUG_END
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 always                                                 3
-array_typespec                                         1
+array_typespec                                         2
 array_var                                              1
 assignment                                             3
 begin                                                  5
 bit_select                                             2
-constant                                              38
+constant                                              41
 cont_assign                                            4
 delay_control                                          2
 design                                                 1
@@ -687,14 +687,14 @@ io_decl                                                2
 logic_net                                             19
 logic_typespec                                        16
 module_inst                                           17
-operation                                             10
+operation                                             11
 port                                                  12
-range                                                 11
+range                                                 12
 real_typespec                                         11
 real_var                                               5
 ref_module                                             8
 ref_obj                                               28
-ref_typespec                                          35
+ref_typespec                                          36
 return_stmt                                            4
 sys_func_call                                          3
 task                                                   2
@@ -702,12 +702,12 @@ task                                                   2
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 always                                                 6
-array_typespec                                         1
+array_typespec                                         2
 array_var                                              1
 assignment                                             6
 begin                                                 10
 bit_select                                             4
-constant                                              38
+constant                                              41
 cont_assign                                            6
 delay_control                                          4
 design                                                 1
@@ -722,14 +722,14 @@ io_decl                                                4
 logic_net                                             19
 logic_typespec                                        16
 module_inst                                           17
-operation                                             15
+operation                                             16
 port                                                  13
-range                                                 11
+range                                                 12
 real_typespec                                         11
 real_var                                               5
 ref_module                                             8
 ref_obj                                               40
-ref_typespec                                          38
+ref_typespec                                          39
 return_stmt                                            8
 sys_func_call                                          6
 task                                                   4
@@ -983,7 +983,7 @@ design: (work@top)
       \_logic_net: (work@legal.ra), line:48:8, endln:48:10
       |vpiFullName:work@legal.ra
       |vpiActual:
-      \_real_typespec: , line:48:3, endln:48:14
+      \_array_typespec: , line:48:8, endln:48:14
     |vpiName:ra
     |vpiFullName:work@legal.ra
   |vpiNet:
@@ -2631,6 +2631,43 @@ design: (work@top)
 \_logic_typespec: , line:46:20, endln:46:20
 \_real_typespec: , line:46:32, endln:46:36
 \_real_typespec: , line:47:3, endln:47:7
+\_array_typespec: , line:48:8, endln:48:14
+  |vpiRange:
+  \_range: , line:48:12, endln:48:13
+    |vpiParent:
+    \_array_typespec: , line:48:8, endln:48:14
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:48:12, endln:48:13
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_operation: , line:48:12, endln:48:13
+      |vpiParent:
+      \_range: , line:48:12, endln:48:13
+      |vpiOpType:11
+      |vpiOperand:
+      \_constant: , line:48:12, endln:48:13
+        |vpiParent:
+        \_operation: , line:48:12, endln:48:13
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+      |vpiOperand:
+      \_constant: 
+        |vpiSize:64
+        |INT:1
+        |vpiConstType:7
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:48:8, endln:48:14
+    |vpiActual:
+    \_real_typespec: , line:48:3, endln:48:14
 \_real_typespec: , line:48:3, endln:48:14
 \_logic_typespec: , line:49:3, endln:49:13
   |vpiRange:

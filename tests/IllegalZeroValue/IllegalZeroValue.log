@@ -49,26 +49,28 @@ AST_DEBUG_END
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 array_net                                              1
-constant                                               3
+array_typespec                                         1
+constant                                               6
 design                                                 1
 logic_net                                              2
 logic_typespec                                         2
 module_inst                                            2
-operation                                              1
-range                                                  1
-ref_typespec                                           2
+operation                                              2
+range                                                  2
+ref_typespec                                           3
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 array_net                                              1
-constant                                               3
+array_typespec                                         1
+constant                                               6
 design                                                 1
 logic_net                                              2
 logic_typespec                                         2
 module_inst                                            2
-operation                                              1
-range                                                  1
-ref_typespec                                           2
+operation                                              2
+range                                                  2
+ref_typespec                                           3
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/IllegalZeroValue/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/IllegalZeroValue/slpp_all/checker/surelog.chk.html ...
@@ -94,7 +96,7 @@ design: (work@test)
       \_logic_net: (work@test.illegal), line:3:5, endln:3:12
       |vpiFullName:work@test.illegal
       |vpiActual:
-      \_logic_typespec: , line:3:1, endln:3:15
+      \_array_typespec: , line:3:5, endln:3:15
     |vpiName:illegal
     |vpiFullName:work@test.illegal
     |vpiNetType:48
@@ -159,6 +161,43 @@ design: (work@test)
 \_logic_typespec: , line:3:1, endln:3:4
   |vpiParent:
   \_logic_net: (work@test.illegal), line:3:5, endln:3:12
+\_array_typespec: , line:3:5, endln:3:15
+  |vpiRange:
+  \_range: , line:3:13, endln:3:14
+    |vpiParent:
+    \_array_typespec: , line:3:5, endln:3:15
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:3:13, endln:3:14
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_operation: , line:3:13, endln:3:14
+      |vpiParent:
+      \_range: , line:3:13, endln:3:14
+      |vpiOpType:11
+      |vpiOperand:
+      \_constant: , line:3:13, endln:3:14
+        |vpiParent:
+        \_operation: , line:3:13, endln:3:14
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiOperand:
+      \_constant: 
+        |vpiSize:64
+        |INT:1
+        |vpiConstType:7
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:3:5, endln:3:15
+    |vpiActual:
+    \_logic_typespec: , line:3:1, endln:3:15
 \_logic_typespec: , line:3:1, endln:3:15
 ===================
 [  FATAL] : 0

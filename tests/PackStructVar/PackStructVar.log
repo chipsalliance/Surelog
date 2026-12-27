@@ -14,9 +14,9 @@
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-array_typespec                                         1
+array_typespec                                         2
 array_var                                              1
-constant                                              53
+constant                                              56
 design                                                 1
 enum_const                                             4
 enum_typespec                                          2
@@ -24,13 +24,13 @@ int_typespec                                          22
 logic_net                                              1
 logic_typespec                                        20
 module_inst                                            2
-operation                                              8
+operation                                              9
 package                                                4
 param_assign                                          22
 parameter                                             22
-range                                                 15
+range                                                 16
 ref_obj                                                7
-ref_typespec                                          67
+ref_typespec                                          68
 struct_typespec                                        2
 struct_var                                             1
 sys_func_call                                          2
@@ -38,9 +38,9 @@ typespec_member                                       20
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-array_typespec                                         1
+array_typespec                                         2
 array_var                                              1
-constant                                              53
+constant                                              56
 design                                                 1
 enum_const                                             4
 enum_typespec                                          2
@@ -48,13 +48,13 @@ int_typespec                                          22
 logic_net                                              1
 logic_typespec                                        20
 module_inst                                            2
-operation                                              8
+operation                                              9
 package                                                4
 param_assign                                          22
 parameter                                             22
-range                                                 15
+range                                                 16
 ref_obj                                                7
-ref_typespec                                          67
+ref_typespec                                          68
 struct_typespec                                        2
 struct_var                                             1
 sys_func_call                                          2
@@ -1364,7 +1364,7 @@ design: (work@flash_ctrl)
       \_logic_net: (work@flash_ctrl.tl_fifo_h2d), line:44:21, endln:44:32
       |vpiFullName:work@flash_ctrl.tl_fifo_h2d
       |vpiActual:
-      \_struct_typespec: (tlul_pkg::tl_h2d_t), line:24:10, endln:44:36
+      \_array_typespec: , line:44:21, endln:44:36
     |vpiName:tl_fifo_h2d
     |vpiFullName:work@flash_ctrl.tl_fifo_h2d
 |uhdmtopModules:
@@ -2009,6 +2009,43 @@ design: (work@flash_ctrl)
   |vpiInstance:
   \_package: tlul_pkg (tlul_pkg::), file:${SURELOG_DIR}/tests/PackStructVar/dut.sv, line:16:1, endln:38:13
 \_array_typespec: 
+\_array_typespec: , line:44:21, endln:44:36
+  |vpiRange:
+  \_range: , line:44:34, endln:44:35
+    |vpiParent:
+    \_array_typespec: , line:44:21, endln:44:36
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:44:34, endln:44:35
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_operation: , line:44:34, endln:44:35
+      |vpiParent:
+      \_range: , line:44:34, endln:44:35
+      |vpiOpType:11
+      |vpiOperand:
+      \_constant: , line:44:34, endln:44:35
+        |vpiParent:
+        \_operation: , line:44:34, endln:44:35
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+      |vpiOperand:
+      \_constant: 
+        |vpiSize:64
+        |INT:1
+        |vpiConstType:7
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:44:21, endln:44:36
+    |vpiActual:
+    \_struct_typespec: (tlul_pkg::tl_h2d_t), line:24:10, endln:44:36
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0

@@ -94,33 +94,35 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-array_typespec                                         2
+array_typespec                                         4
 array_var                                              2
 bit_select                                             4
-constant                                               6
+constant                                              10
 cont_assign                                            4
 design                                                 1
-int_typespec                                           5
+int_typespec                                           6
 int_var                                                2
 logic_net                                              2
 module_inst                                            2
-ref_typespec                                           8
-string_typespec                                        1
+range                                                  2
+ref_typespec                                          12
+string_typespec                                        2
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-array_typespec                                         2
+array_typespec                                         4
 array_var                                              2
 bit_select                                             6
-constant                                               6
+constant                                              10
 cont_assign                                            6
 design                                                 1
-int_typespec                                           5
+int_typespec                                           6
 int_var                                                2
 logic_net                                              2
 module_inst                                            2
-ref_typespec                                           8
-string_typespec                                        1
+range                                                  2
+ref_typespec                                          12
+string_typespec                                        2
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/AssociativeArray/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/AssociativeArray/slpp_all/checker/surelog.chk.html ...
@@ -146,7 +148,7 @@ design: (work@top)
       \_logic_net: (work@top.a), line:2:8, endln:2:9
       |vpiFullName:work@top.a
       |vpiActual:
-      \_int_typespec: , line:2:4, endln:2:15
+      \_array_typespec: , line:2:8, endln:2:15
     |vpiName:a
     |vpiFullName:work@top.a
   |vpiNet:
@@ -159,7 +161,7 @@ design: (work@top)
       \_logic_net: (work@top.b), line:5:8, endln:5:9
       |vpiFullName:work@top.b
       |vpiActual:
-      \_int_typespec: , line:5:4, endln:5:18
+      \_array_typespec: , line:5:8, endln:5:18
     |vpiName:b
     |vpiFullName:work@top.b
   |vpiContAssign:
@@ -352,10 +354,77 @@ design: (work@top)
     |vpiActual:
     \_string_typespec: , line:5:11, endln:5:17
 \_string_typespec: , line:5:11, endln:5:17
+\_array_typespec: , line:2:8, endln:2:15
+  |vpiRange:
+  \_range: , line:2:10, endln:2:15
+    |vpiParent:
+    \_array_typespec: , line:2:8, endln:2:15
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:2:10, endln:2:15
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:2:10, endln:2:15
+      |vpiDecompile:associative
+      |STRING:associative
+      |vpiTypespec:
+      \_ref_typespec: 
+        |vpiParent:
+        \_constant: 
+        |vpiActual:
+        \_int_typespec: , line:2:11, endln:2:14
+      |vpiConstType:6
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:2:8, endln:2:15
+    |vpiActual:
+    \_int_typespec: , line:2:4, endln:2:15
 \_int_typespec: , line:2:4, endln:2:15
   |vpiSigned:1
+\_int_typespec: , line:2:11, endln:2:14
+  |vpiSigned:1
+\_array_typespec: , line:5:8, endln:5:18
+  |vpiRange:
+  \_range: , line:5:10, endln:5:18
+    |vpiParent:
+    \_array_typespec: , line:5:8, endln:5:18
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:5:10, endln:5:18
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:5:10, endln:5:18
+      |vpiDecompile:associative
+      |STRING:associative
+      |vpiTypespec:
+      \_ref_typespec: 
+        |vpiParent:
+        \_constant: 
+        |vpiActual:
+        \_string_typespec: , line:5:11, endln:5:17
+      |vpiConstType:6
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:5:8, endln:5:18
+    |vpiActual:
+    \_int_typespec: , line:5:4, endln:5:18
 \_int_typespec: , line:5:4, endln:5:18
   |vpiSigned:1
+\_string_typespec: , line:5:11, endln:5:17
 \_cont_assign: , line:3:11, endln:3:19
   |vpiParent:
   \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/AssociativeArray/dut.sv, line:1:1, endln:7:10

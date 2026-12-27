@@ -35,10 +35,10 @@
 [NTE:EL0511] Nb leaf instances: 11.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-array_typespec                                         1
+array_typespec                                         2
 array_var                                              1
 bit_select                                            15
-constant                                             172
+constant                                             175
 cont_assign                                           15
 design                                                 1
 gate                                                   2
@@ -54,20 +54,19 @@ module_array                                           2
 module_inst                                           29
 module_typespec                                        2
 named_begin                                            1
-operation                                             19
+operation                                             20
 param_assign                                           9
 parameter                                              9
 part_select                                            8
 port                                                  89
 prim_term                                              6
-range                                                 64
+range                                                 65
 ref_module                                            13
 ref_obj                                              117
-ref_typespec                                         123
+ref_typespec                                         124
 === UHDM Object Stats End ===
 [WRN:UH0732] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:68:14: Critical: Signed vs Unsigned port connection "i".
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/FoldedModelCheck/slpp_all/surelog.uhdm ...
-[NTE:UH0774] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:4:15: The module definition does not hold what its instances hold: unpacked dimension of "mem".
 [NTE:UH0774] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:38:1: The module definition does not hold what its instances hold: parameter override of "c".
 [NTE:UH0774] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:35:18: The module definition does not hold what its instances hold: parameter override of "c".
 [NTE:UH0774] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:50:7: The module definition does not hold what its instances hold: port initial value of "o".
@@ -79,7 +78,7 @@ ref_typespec                                         123
 [NTE:UH0774] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:44:14: The module definition does not hold what its instances hold: unbound hierarchical reference of "c.o".
 [NTE:UH0774] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:43:18: The module definition does not hold what its instances hold: parameter override of "c".
 [NTE:UH0774] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:61:16: The module definition does not hold what its instances hold: unbound reference to a parameter of "N".
-[NTE:UH0775] Folded model check, unpacked dimension: 1.
+[NTE:UH0775] Folded model check, unpacked dimension: 0.
 [NTE:UH0775] Folded model check, net declaration assignment: 0.
 [NTE:UH0775] Folded model check, variable initializer: 0.
 [NTE:UH0775] Folded model check, port initial value: 1.
@@ -97,7 +96,7 @@ ref_typespec                                         123
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 14
-[   NOTE] : 31
+[   NOTE] : 30
 
 ============================== Begin Linting Results ==============================
 [LINT]: ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:68:14: Signed vs Unsigned port connection, i

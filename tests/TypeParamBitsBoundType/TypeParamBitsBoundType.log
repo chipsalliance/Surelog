@@ -21,12 +21,12 @@
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 always                                                 1
-array_typespec                                         2
+array_typespec                                         3
 array_var                                              2
 assignment                                             4
 begin                                                  1
 bit_select                                            32
-constant                                             202
+constant                                             205
 cont_assign                                            9
 design                                                 1
 event_control                                          1
@@ -42,16 +42,16 @@ logic_typespec                                        97
 logic_var                                              4
 module_inst                                            9
 named_begin                                            2
-operation                                             26
+operation                                             28
 packed_array_typespec                                  2
 packed_array_var                                       6
 param_assign                                          14
 parameter                                             18
 port                                                  67
-range                                                 83
+range                                                 84
 ref_module                                             3
-ref_obj                                              129
-ref_typespec                                         168
+ref_obj                                              130
+ref_typespec                                         169
 string_typespec                                       15
 struct_typespec                                        2
 struct_var                                             4
@@ -63,12 +63,12 @@ typespec_member                                       10
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 always                                                 3
-array_typespec                                         2
+array_typespec                                         3
 array_var                                              4
 assignment                                             8
 begin                                                  3
 bit_select                                            52
-constant                                             202
+constant                                             205
 cont_assign                                           15
 design                                                 1
 event_control                                          3
@@ -84,16 +84,16 @@ logic_typespec                                        97
 logic_var                                              6
 module_inst                                           11
 named_begin                                            2
-operation                                             32
+operation                                             34
 packed_array_typespec                                  2
 packed_array_var                                       6
 param_assign                                          18
 parameter                                             18
 port                                                  77
-range                                                 85
+range                                                 86
 ref_module                                             3
-ref_obj                                              169
-ref_typespec                                         186
+ref_obj                                              170
+ref_typespec                                         187
 string_typespec                                       15
 struct_typespec                                        2
 struct_var                                             4
@@ -1334,7 +1334,7 @@ design: (work@top)
       \_logic_net: (work@sram.mem), line:12:25, endln:12:28
       |vpiFullName:work@sram.mem
       |vpiActual:
-      \_logic_typespec: , line:12:3, endln:12:43
+      \_array_typespec: , line:12:25, endln:12:43
     |vpiName:mem
     |vpiFullName:work@sram.mem
     |vpiNetType:36
@@ -2247,7 +2247,7 @@ design: (work@top)
       \_module_inst: work@cache (work@top.u), file:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv, line:42:3, endln:42:46
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:26:46, endln:26:47
+      \_constant: , line:42:17, endln:42:18
         |vpiParent:
         \_param_assign: , line:26:39, endln:26:47
         |vpiDecompile:2
@@ -2256,7 +2256,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.u)
           |vpiParent:
-          \_constant: , line:26:46, endln:26:47
+          \_constant: , line:42:17, endln:42:18
           |vpiFullName:work@top.u
           |vpiActual:
           \_int_typespec: , line:26:26, endln:26:38
@@ -2716,7 +2716,7 @@ design: (work@top)
         \_module_inst: work@memctrl (work@top.u.u_mem), file:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv, line:36:3, endln:36:106
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:15:48, endln:15:49
+        \_constant: , line:36:19, endln:36:23
           |vpiParent:
           \_param_assign: , line:15:41, endln:15:49
           |vpiDecompile:2
@@ -2725,7 +2725,7 @@ design: (work@top)
           |vpiTypespec:
           \_ref_typespec: (work@top.u.u_mem)
             |vpiParent:
-            \_constant: , line:15:48, endln:15:49
+            \_constant: , line:36:19, endln:36:23
             |vpiFullName:work@top.u.u_mem
             |vpiActual:
             \_int_typespec: , line:15:28, endln:15:40
@@ -3199,7 +3199,7 @@ design: (work@top)
               \_module_inst: work@sram (work@top.u.u_mem.gen_sram[0].dir_sram), file:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv, line:22:5, endln:22:134
               |vpiOverriden:1
               |vpiRhs:
-              \_constant: , line:9:41, endln:9:42
+              \_constant: , line:22:23, endln:22:24
                 |vpiParent:
                 \_param_assign: , line:9:29, endln:9:42
                 |vpiDecompile:4
@@ -3208,7 +3208,7 @@ design: (work@top)
                 |vpiTypespec:
                 \_ref_typespec: (work@top.u.u_mem.gen_sram[0].dir_sram)
                   |vpiParent:
-                  \_constant: , line:9:41, endln:9:42
+                  \_constant: , line:22:23, endln:22:24
                   |vpiFullName:work@top.u.u_mem.gen_sram[0].dir_sram
                   |vpiActual:
                   \_int_typespec: , line:9:25, endln:9:28
@@ -3221,7 +3221,7 @@ design: (work@top)
               \_module_inst: work@sram (work@top.u.u_mem.gen_sram[0].dir_sram), file:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv, line:22:5, endln:22:134
               |vpiOverriden:1
               |vpiRhs:
-              \_constant: , line:9:70, endln:9:71
+              \_constant: , line:22:38, endln:22:47
                 |vpiParent:
                 \_param_assign: , line:9:58, endln:9:71
                 |vpiDecompile:48
@@ -3230,7 +3230,7 @@ design: (work@top)
                 |vpiTypespec:
                 \_ref_typespec: (work@top.u.u_mem.gen_sram[0].dir_sram)
                   |vpiParent:
-                  \_constant: , line:9:70, endln:9:71
+                  \_constant: , line:22:38, endln:22:47
                   |vpiFullName:work@top.u.u_mem.gen_sram[0].dir_sram
                   |vpiActual:
                   \_int_typespec: , line:9:54, endln:9:57
@@ -3764,7 +3764,7 @@ design: (work@top)
               \_module_inst: work@sram (work@top.u.u_mem.gen_sram[1].dir_sram), file:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv, line:22:5, endln:22:134
               |vpiOverriden:1
               |vpiRhs:
-              \_constant: , line:9:41, endln:9:42
+              \_constant: , line:22:23, endln:22:24
                 |vpiParent:
                 \_param_assign: , line:9:29, endln:9:42
                 |vpiDecompile:4
@@ -3773,7 +3773,7 @@ design: (work@top)
                 |vpiTypespec:
                 \_ref_typespec: (work@top.u.u_mem.gen_sram[1].dir_sram)
                   |vpiParent:
-                  \_constant: , line:9:41, endln:9:42
+                  \_constant: , line:22:23, endln:22:24
                   |vpiFullName:work@top.u.u_mem.gen_sram[1].dir_sram
                   |vpiActual:
                   \_int_typespec: , line:9:25, endln:9:28
@@ -3786,7 +3786,7 @@ design: (work@top)
               \_module_inst: work@sram (work@top.u.u_mem.gen_sram[1].dir_sram), file:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv, line:22:5, endln:22:134
               |vpiOverriden:1
               |vpiRhs:
-              \_constant: , line:9:70, endln:9:71
+              \_constant: , line:22:38, endln:22:47
                 |vpiParent:
                 \_param_assign: , line:9:58, endln:9:71
                 |vpiDecompile:48
@@ -3795,7 +3795,7 @@ design: (work@top)
                 |vpiTypespec:
                 \_ref_typespec: (work@top.u.u_mem.gen_sram[1].dir_sram)
                   |vpiParent:
-                  \_constant: , line:9:70, endln:9:71
+                  \_constant: , line:22:38, endln:22:47
                   |vpiFullName:work@top.u.u_mem.gen_sram[1].dir_sram
                   |vpiActual:
                   \_int_typespec: , line:9:54, endln:9:57
@@ -5632,7 +5632,7 @@ design: (work@top)
   \_module_inst: work@sram (work@top.u.u_mem.gen_sram[0].dir_sram), file:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv, line:22:5, endln:22:134
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:9:41, endln:9:42
+  \_constant: , line:22:23, endln:22:24
   |vpiLhs:
   \_parameter: (work@top.u.u_mem.gen_sram[0].dir_sram.ADDR_SIZE), line:9:29, endln:9:38
 \_param_assign: , line:9:58, endln:9:71
@@ -5640,7 +5640,7 @@ design: (work@top)
   \_module_inst: work@sram (work@top.u.u_mem.gen_sram[0].dir_sram), file:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv, line:22:5, endln:22:134
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:9:70, endln:9:71
+  \_constant: , line:22:38, endln:22:47
   |vpiLhs:
   \_parameter: (work@top.u.u_mem.gen_sram[0].dir_sram.DATA_SIZE), line:9:58, endln:9:67
 \_logic_typespec: , line:10:11, endln:10:16
@@ -5944,7 +5944,7 @@ design: (work@top)
   \_module_inst: work@sram (work@top.u.u_mem.gen_sram[1].dir_sram), file:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv, line:22:5, endln:22:134
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:9:41, endln:9:42
+  \_constant: , line:22:23, endln:22:24
   |vpiLhs:
   \_parameter: (work@top.u.u_mem.gen_sram[1].dir_sram.ADDR_SIZE), line:9:29, endln:9:38
 \_param_assign: , line:9:58, endln:9:71
@@ -5952,7 +5952,7 @@ design: (work@top)
   \_module_inst: work@sram (work@top.u.u_mem.gen_sram[1].dir_sram), file:${SURELOG_DIR}/tests/TypeParamBitsBoundType/dut.sv, line:22:5, endln:22:134
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:9:70, endln:9:71
+  \_constant: , line:22:38, endln:22:47
   |vpiLhs:
   \_parameter: (work@top.u.u_mem.gen_sram[1].dir_sram.DATA_SIZE), line:9:58, endln:9:67
 \_logic_typespec: , line:10:11, endln:10:16
@@ -6767,6 +6767,53 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_array_typespec: , line:12:25, endln:12:43
+  |vpiRange:
+  \_range: , line:12:30, endln:12:42
+    |vpiParent:
+    \_array_typespec: , line:12:25, endln:12:43
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:12:30, endln:12:42
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_operation: , line:12:30, endln:12:42
+      |vpiParent:
+      \_range: , line:12:30, endln:12:42
+      |vpiOpType:11
+      |vpiOperand:
+      \_operation: , line:12:30, endln:12:42
+        |vpiParent:
+        \_operation: , line:12:30, endln:12:42
+        |vpiOpType:43
+        |vpiOperand:
+        \_constant: , line:12:30, endln:12:31
+          |vpiParent:
+          \_operation: , line:12:30, endln:12:42
+          |vpiDecompile:2
+          |vpiSize:64
+          |UINT:2
+          |vpiConstType:9
+        |vpiOperand:
+        \_ref_obj: (ADDR_SIZE), line:12:33, endln:12:42
+          |vpiParent:
+          \_operation: , line:12:30, endln:12:42
+          |vpiName:ADDR_SIZE
+      |vpiOperand:
+      \_constant: 
+        |vpiSize:64
+        |INT:1
+        |vpiConstType:7
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:12:25, endln:12:43
+    |vpiActual:
+    \_logic_typespec: , line:12:3, endln:12:43
 \_logic_typespec: , line:12:3, endln:12:43
   |vpiRange:
   \_range: , line:12:9, endln:12:24

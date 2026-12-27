@@ -96,6 +96,7 @@
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 always                                                 8
 array_net                                              4
+array_typespec                                         2
 assignment                                           276
 begin                                                 97
 bit_select                                           144
@@ -104,7 +105,7 @@ case_stmt                                              1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            4084
+constant                                            4088
 cont_assign                                          719
 design                                                 1
 enum_const                                             5
@@ -132,16 +133,16 @@ logic_typespec                                      2520
 logic_var                                              7
 module_inst                                            9
 named_begin                                            1
-operation                                           1292
+operation                                           1294
 package                                                2
 param_assign                                          95
 parameter                                            143
 part_select                                           36
 port                                                1013
-range                                               1623
+range                                               1625
 ref_module                                             4
-ref_obj                                             4050
-ref_typespec                                        2829
+ref_obj                                             4052
+ref_typespec                                        2831
 ref_var                                                3
 sys_func_call                                          9
 sys_task_call                                          5
@@ -152,6 +153,7 @@ var_select                                            52
 === UHDM Object Stats Begin (Elaborated Model) ===
 always                                                16
 array_net                                              4
+array_typespec                                         2
 assignment                                           544
 begin                                                184
 bit_select                                           233
@@ -160,7 +162,7 @@ case_stmt                                              2
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            4082
+constant                                            4086
 cont_assign                                         1257
 design                                                 1
 enum_const                                            10
@@ -188,16 +190,16 @@ logic_typespec                                      2519
 logic_var                                             14
 module_inst                                            9
 named_begin                                            1
-operation                                           1837
+operation                                           1839
 package                                                2
 param_assign                                          95
 parameter                                            143
 part_select                                           70
 port                                                1013
-range                                               1622
+range                                               1624
 ref_module                                             4
-ref_obj                                             5690
-ref_typespec                                        2842
+ref_obj                                             5692
+ref_typespec                                        2844
 ref_var                                                6
 sys_func_call                                          9
 sys_task_call                                          5
@@ -48920,7 +48922,7 @@ design: (work@axi_interconnect_wrapper)
       \_logic_net: (work@priority_encoder.stage_valid), line:53:16, endln:53:27
       |vpiFullName:work@priority_encoder.stage_valid
       |vpiActual:
-      \_logic_typespec: , line:53:1, endln:53:39
+      \_array_typespec: , line:53:16, endln:53:39
     |vpiName:stage_valid
     |vpiFullName:work@priority_encoder.stage_valid
     |vpiNetType:1
@@ -48934,7 +48936,7 @@ design: (work@axi_interconnect_wrapper)
       \_logic_net: (work@priority_encoder.stage_enc), line:54:16, endln:54:25
       |vpiFullName:work@priority_encoder.stage_enc
       |vpiActual:
-      \_logic_typespec: , line:54:1, endln:54:37
+      \_array_typespec: , line:54:16, endln:54:37
     |vpiName:stage_enc
     |vpiFullName:work@priority_encoder.stage_enc
     |vpiNetType:1
@@ -150742,6 +150744,43 @@ design: (work@axi_interconnect_wrapper)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_array_typespec: , line:53:16, endln:53:39
+  |vpiRange:
+  \_range: , line:53:27, endln:53:39
+    |vpiParent:
+    \_array_typespec: , line:53:16, endln:53:39
+    |vpiLeftRange:
+    \_operation: , line:53:28, endln:53:36
+      |vpiParent:
+      \_range: , line:53:27, endln:53:39
+      |vpiOpType:11
+      |vpiOperand:
+      \_ref_obj: (LEVELS), line:53:28, endln:53:34
+        |vpiParent:
+        \_operation: , line:53:28, endln:53:36
+        |vpiName:LEVELS
+      |vpiOperand:
+      \_constant: , line:53:35, endln:53:36
+        |vpiParent:
+        \_operation: , line:53:28, endln:53:36
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:53:37, endln:53:38
+      |vpiParent:
+      \_range: , line:53:27, endln:53:39
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:53:16, endln:53:39
+    |vpiActual:
+    \_logic_typespec: , line:53:1, endln:53:39
 \_logic_typespec: , line:53:1, endln:53:39
   |vpiRange:
   \_range: , line:53:6, endln:53:15
@@ -150786,6 +150825,43 @@ design: (work@axi_interconnect_wrapper)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_array_typespec: , line:54:16, endln:54:37
+  |vpiRange:
+  \_range: , line:54:25, endln:54:37
+    |vpiParent:
+    \_array_typespec: , line:54:16, endln:54:37
+    |vpiLeftRange:
+    \_operation: , line:54:26, endln:54:34
+      |vpiParent:
+      \_range: , line:54:25, endln:54:37
+      |vpiOpType:11
+      |vpiOperand:
+      \_ref_obj: (LEVELS), line:54:26, endln:54:32
+        |vpiParent:
+        \_operation: , line:54:26, endln:54:34
+        |vpiName:LEVELS
+      |vpiOperand:
+      \_constant: , line:54:33, endln:54:34
+        |vpiParent:
+        \_operation: , line:54:26, endln:54:34
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:54:35, endln:54:36
+      |vpiParent:
+      \_range: , line:54:25, endln:54:37
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:54:16, endln:54:37
+    |vpiActual:
+    \_logic_typespec: , line:54:1, endln:54:37
 \_logic_typespec: , line:54:1, endln:54:37
   |vpiRange:
   \_range: , line:54:6, endln:54:15

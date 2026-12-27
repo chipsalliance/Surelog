@@ -88,31 +88,33 @@ AST_DEBUG_END
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 array_net                                              1
+array_typespec                                         1
 begin                                                  1
-constant                                               7
+constant                                               9
 design                                                 1
 initial                                                1
 logic_net                                              2
 logic_typespec                                         2
 module_inst                                            2
-range                                                  3
+range                                                  4
 ref_obj                                                1
-ref_typespec                                           2
+ref_typespec                                           3
 sys_func_call                                          1
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 array_net                                              1
+array_typespec                                         1
 begin                                                  2
-constant                                               7
+constant                                               9
 design                                                 1
 initial                                                2
 logic_net                                              2
 logic_typespec                                         2
 module_inst                                            2
-range                                                  3
+range                                                  4
 ref_obj                                                2
-ref_typespec                                           2
+ref_typespec                                           3
 sys_func_call                                          2
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/ArrayNet/slpp_all/surelog.uhdm ...
@@ -139,7 +141,7 @@ design: (work@memory)
       \_logic_net: (work@memory.my_memory), line:2:11, endln:2:20
       |vpiFullName:work@memory.my_memory
       |vpiActual:
-      \_logic_typespec: , line:2:1, endln:2:28
+      \_array_typespec: , line:2:11, endln:2:28
     |vpiName:my_memory
     |vpiFullName:work@memory.my_memory
     |vpiNetType:48
@@ -269,6 +271,33 @@ design: (work@memory)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_array_typespec: , line:2:11, endln:2:28
+  |vpiRange:
+  \_range: , line:2:21, endln:2:28
+    |vpiParent:
+    \_array_typespec: , line:2:11, endln:2:28
+    |vpiLeftRange:
+    \_constant: , line:2:22, endln:2:23
+      |vpiParent:
+      \_range: , line:2:21, endln:2:28
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:2:24, endln:2:27
+      |vpiParent:
+      \_range: , line:2:21, endln:2:28
+      |vpiDecompile:255
+      |vpiSize:64
+      |UINT:255
+      |vpiConstType:9
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:2:11, endln:2:28
+    |vpiActual:
+    \_logic_typespec: , line:2:1, endln:2:28
 \_logic_typespec: , line:2:1, endln:2:28
   |vpiRange:
   \_range: , line:2:5, endln:2:10

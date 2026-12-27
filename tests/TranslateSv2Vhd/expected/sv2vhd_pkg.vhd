@@ -43,6 +43,7 @@ package sv2vhd_pkg is
   function sv_rep(x : unsigned; n : natural) return unsigned;
   function sv_bitsel(x : std_logic_vector; i : unsigned) return std_logic;
   function sv_in(x : std_logic_vector; i : unsigned) return boolean;
+  function sv_known(a : unsigned) return boolean;
   function sv_clog2(v : integer) return integer;
 end package sv2vhd_pkg;
 

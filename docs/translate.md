@@ -151,6 +151,18 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   one-dimensional vector `std_logic_vector` of the same range. A parameter
   of type `int` / `integer` (or none) is an `integer` generic, a localparam
   a constant.
+- **Arrays.** An unpacked array of one dimension of bits or vectors, of
+  constant bounds, `logic [3:0] mem [4]`, is a signal of its own array
+  type, `type mem_type is array (0 to 3) of mem_elem`. An element is read
+  and written at a constant index in the array, or at a signal index of a
+  constant width whose every value is an index of the array (`[0:N-1]` with
+  N >= 2**width): VHDL stops at an index out of range. Any other index, a
+  slice, a whole array, an initializer, an array port and more than one
+  dimension are refused. At an unknown (X) index a write does nothing, as in
+  SystemVerilog; a read gives the element 0 where SystemVerilog gives X
+  (numeric_std's `to_integer`), a difference in simulation only.
+  `translate_check.py` reports a cosim run with such an index after time 0
+  as `metaindex`, neither equal nor different.
 - **Widths.** A SystemVerilog expression is sized by its context. Each
   operand of an operator whose width the context gives (`+ - * / % & | ^ ~
   ?: <<`) is extended or cut to the width of the context (the wider of the
@@ -172,18 +184,17 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   parameter override of an instance: its values are read from the
   elaborated instances, and an override inside a module that has
   parameters itself is refused.
-- **Refused for now:** signed types and `$signed`, 4-state literals, arrays
-  and memories, structures, enumerations, typedefs other than of a vector,
-  `integer` / `int` variables, functions and tasks, generate, loops,
-  `initial`, `casez` / `casex`, `unique` / `priority`, interfaces, packages,
-  primitives, arrays of instances, supply nets, vector ranges with a
-  negative bound, `inout` ports, delays.
+- **Refused for now:** signed types and `$signed`, 4-state literals, the
+  arrays the above does not cover, structures, enumerations, typedefs other
+  than of a vector, `integer` / `int` variables, functions and tasks,
+  generate, loops, `initial`, `casez` / `casex`, `unique` / `priority`,
+  interfaces, packages, primitives, arrays of instances, supply nets, vector
+  ranges with a negative bound, `inout` ports, delays.
 
-The folded model of a definition loses some declarations (an unpacked
-array becomes the net of its element, #4923; a net declaration
-assignment is missing, #4924; the signedness or the
-initializer of some objects): the translator cross-checks each object
-against the elaborated instances, and refuses where they differ.
+The folded model of a definition loses some declarations (the signedness
+of some objects, a port's initial value; `-checkfolded` counts them): the
+translator cross-checks each object against the elaborated instances, and
+refuses where they differ.
 
 `scripts/translate_check.py sv <top> <files>` (and `sv` lines in a suite)
 checks it the same way: the original read by uhdm2rtlil against the

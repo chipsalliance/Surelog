@@ -356,21 +356,21 @@ AST_DEBUG_END
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 always                                                 1
-array_typespec                                         1
+array_typespec                                         2
 array_var                                              1
 assignment                                             4
 begin                                                  1
-constant                                              45
+constant                                              48
 design                                                 1
 logic_net                                             18
 logic_typespec                                        27
 logic_var                                              1
 module_inst                                            2
-operation                                              9
+operation                                             10
 port                                                  16
-range                                                 21
+range                                                 22
 ref_obj                                               31
-ref_typespec                                          32
+ref_typespec                                          33
 struct_net                                             1
 struct_typespec                                        1
 typespec_member                                        3
@@ -378,21 +378,21 @@ typespec_member                                        3
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 always                                                 2
-array_typespec                                         1
+array_typespec                                         2
 array_var                                              1
 assignment                                             8
 begin                                                  2
-constant                                              45
+constant                                              48
 design                                                 1
 logic_net                                             18
 logic_typespec                                        27
 logic_var                                              1
 module_inst                                            2
-operation                                             17
+operation                                             18
 port                                                  16
-range                                                 21
+range                                                 22
 ref_obj                                               46
-ref_typespec                                          32
+ref_typespec                                          33
 struct_net                                             1
 struct_typespec                                        1
 typespec_member                                        3
@@ -548,7 +548,7 @@ design: (work@dut)
       \_logic_net: (work@dut.arr), line:8:15, endln:8:18
       |vpiFullName:work@dut.arr
       |vpiActual:
-      \_logic_typespec: , line:8:3, endln:8:22
+      \_array_typespec: , line:8:15, endln:8:22
     |vpiName:arr
     |vpiFullName:work@dut.arr
     |vpiNetType:36
@@ -1936,6 +1936,43 @@ design: (work@dut)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_array_typespec: , line:8:15, endln:8:22
+  |vpiRange:
+  \_range: , line:8:20, endln:8:21
+    |vpiParent:
+    \_array_typespec: , line:8:15, endln:8:22
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:8:20, endln:8:21
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_operation: , line:8:20, endln:8:21
+      |vpiParent:
+      \_range: , line:8:20, endln:8:21
+      |vpiOpType:11
+      |vpiOperand:
+      \_constant: , line:8:20, endln:8:21
+        |vpiParent:
+        \_operation: , line:8:20, endln:8:21
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+      |vpiOperand:
+      \_constant: 
+        |vpiSize:64
+        |INT:1
+        |vpiConstType:7
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:8:15, endln:8:22
+    |vpiActual:
+    \_logic_typespec: , line:8:3, endln:8:22
 \_logic_typespec: , line:8:3, endln:8:22
   |vpiRange:
   \_range: , line:8:9, endln:8:14

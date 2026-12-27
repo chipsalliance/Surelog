@@ -55,29 +55,29 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-array_typespec                                         1
+array_typespec                                         2
 array_var                                              1
-constant                                               4
+constant                                               6
 design                                                 1
 logic_net                                              3
 logic_typespec                                         4
 logic_var                                              1
 module_inst                                            2
-range                                                  2
-ref_typespec                                           5
+range                                                  3
+ref_typespec                                           6
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-array_typespec                                         1
+array_typespec                                         2
 array_var                                              1
-constant                                               4
+constant                                               6
 design                                                 1
 logic_net                                              3
 logic_typespec                                         4
 logic_var                                              1
 module_inst                                            2
-range                                                  2
-ref_typespec                                           5
+range                                                  3
+ref_typespec                                           6
 === UHDM Object Stats End ===
 [ERR:UH0719] ${SURELOG_DIR}/tests/UnsizedPacked/dut.sv:5:5: Illegal dynamic packed dimension "illegal".
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/UnsizedPacked/slpp_all/surelog.uhdm ...
@@ -104,7 +104,7 @@ design: (work@test)
       \_logic_net: (work@test.legal), line:3:5, endln:3:10
       |vpiFullName:work@test.legal
       |vpiActual:
-      \_logic_typespec: , line:3:1, endln:3:13
+      \_array_typespec: , line:3:5, endln:3:13
     |vpiName:legal
     |vpiFullName:work@test.legal
     |vpiNetType:48
@@ -200,6 +200,32 @@ design: (work@test)
       |vpiDecompile:unsized
       |STRING:unsized
       |vpiConstType:6
+\_array_typespec: , line:3:5, endln:3:13
+  |vpiRange:
+  \_range: , line:3:11, endln:3:13
+    |vpiParent:
+    \_array_typespec: , line:3:5, endln:3:13
+    |vpiLeftRange:
+    \_constant: , line:3:11, endln:3:12
+      |vpiParent:
+      \_range: , line:3:11, endln:3:13
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:3:11, endln:3:12
+      |vpiParent:
+      \_range: , line:3:11, endln:3:13
+      |vpiDecompile:unsized
+      |STRING:unsized
+      |vpiConstType:6
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:3:5, endln:3:13
+    |vpiActual:
+    \_logic_typespec: , line:3:1, endln:3:13
 \_logic_typespec: , line:3:1, endln:3:13
 \_logic_typespec: , line:5:1, endln:5:7
   |vpiRange:

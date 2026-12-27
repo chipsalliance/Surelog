@@ -1156,7 +1156,7 @@ Instance tree:
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 always                                                 3
-array_typespec                                         1
+array_typespec                                         2
 array_var                                              1
 assignment                                             3
 begin                                                  3
@@ -1166,7 +1166,7 @@ class_typespec                                         3
 class_var                                              3
 clocking_block                                         1
 clocking_io_decl                                       4
-constant                                              60
+constant                                              62
 delay_control                                          4
 design                                                 1
 enum_const                                             9
@@ -1193,10 +1193,10 @@ param_assign                                           2
 parameter                                              2
 port                                                  15
 program                                                2
-range                                                 25
+range                                                 26
 ref_module                                             4
 ref_obj                                               43
-ref_typespec                                          84
+ref_typespec                                          85
 sys_func_call                                          1
 task                                                   8
 === UHDM Object Stats End ===
@@ -2566,7 +2566,7 @@ design: (work@interface_modports)
       \_logic_net: (work@memory_model.mem), line:64:13, endln:64:16
       |vpiFullName:work@memory_model.mem
       |vpiActual:
-      \_logic_typespec: , line:64:1, endln:64:24
+      \_array_typespec: , line:64:13, endln:64:24
     |vpiName:mem
     |vpiFullName:work@memory_model.mem
     |vpiNetType:36
@@ -4923,6 +4923,33 @@ design: (work@interface_modports)
   |vpiIsModPort:1
 \_interface_typespec: (mem_if), line:62:22, endln:62:28
   |vpiName:mem_if
+\_array_typespec: , line:64:13, endln:64:24
+  |vpiRange:
+  \_range: , line:64:17, endln:64:24
+    |vpiParent:
+    \_array_typespec: , line:64:13, endln:64:24
+    |vpiLeftRange:
+    \_constant: , line:64:18, endln:64:19
+      |vpiParent:
+      \_range: , line:64:17, endln:64:24
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:64:20, endln:64:23
+      |vpiParent:
+      \_range: , line:64:17, endln:64:24
+      |vpiDecompile:255
+      |vpiSize:64
+      |UINT:255
+      |vpiConstType:9
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:64:13, endln:64:24
+    |vpiActual:
+    \_logic_typespec: , line:64:1, endln:64:24
 \_logic_typespec: , line:64:1, endln:64:24
   |vpiRange:
   \_range: , line:64:7, endln:64:12

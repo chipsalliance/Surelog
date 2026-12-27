@@ -249,13 +249,13 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 0.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-array_typespec                                        10
+array_typespec                                        12
 array_var                                              6
 assignment                                             8
 begin                                                  1
 bit_typespec                                           9
 bit_var                                                1
-constant                                              41
+constant                                              45
 design                                                 1
 initial                                                1
 int_typespec                                           2
@@ -264,19 +264,19 @@ logic_net                                              5
 method_func_call                                       2
 module_inst                                            2
 operation                                              3
-range                                                 16
+range                                                 18
 ref_obj                                               10
-ref_typespec                                          23
+ref_typespec                                          25
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-array_typespec                                        10
+array_typespec                                        12
 array_var                                              7
 assignment                                            16
 begin                                                  2
 bit_typespec                                           9
 bit_var                                                1
-constant                                              41
+constant                                              45
 design                                                 1
 initial                                                2
 int_typespec                                           2
@@ -285,9 +285,9 @@ logic_net                                              5
 method_func_call                                       4
 module_inst                                            2
 operation                                              6
-range                                                 16
+range                                                 18
 ref_obj                                               20
-ref_typespec                                          24
+ref_typespec                                          26
 === UHDM Object Stats End ===
 [ERR:UH0736] ${SURELOG_DIR}/tests/DynArrayScalarAssign/dut.sv:18:5: Unpacked array "bad" assigned a value of a different shape.
 [ERR:UH0736] ${SURELOG_DIR}/tests/DynArrayScalarAssign/dut.sv:19:5: Unpacked array "bad2" assigned a value of a different shape.
@@ -387,7 +387,7 @@ design: (work@top)
       \_logic_net: (work@top.bad2), line:9:13, endln:9:17
       |vpiFullName:work@top.bad2
       |vpiActual:
-      \_bit_typespec: , line:9:3, endln:9:19
+      \_array_typespec: , line:9:13, endln:9:19
     |vpiName:bad2
     |vpiFullName:work@top.bad2
   |vpiNet:
@@ -400,7 +400,7 @@ design: (work@top)
       \_logic_net: (work@top.q), line:10:7, endln:10:8
       |vpiFullName:work@top.q
       |vpiActual:
-      \_int_typespec: , line:10:3, endln:10:11
+      \_array_typespec: , line:10:7, endln:10:11
     |vpiName:q
     |vpiFullName:work@top.q
   |vpiProcess:
@@ -1320,6 +1320,32 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_array_typespec: , line:9:13, endln:9:19
+  |vpiRange:
+  \_range: , line:9:17, endln:9:19
+    |vpiParent:
+    \_array_typespec: , line:9:13, endln:9:19
+    |vpiLeftRange:
+    \_constant: , line:9:17, endln:9:18
+      |vpiParent:
+      \_range: , line:9:17, endln:9:19
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:9:17, endln:9:18
+      |vpiParent:
+      \_range: , line:9:17, endln:9:19
+      |vpiDecompile:unsized
+      |STRING:unsized
+      |vpiConstType:6
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:9:13, endln:9:19
+    |vpiActual:
+    \_bit_typespec: , line:9:3, endln:9:19
 \_bit_typespec: , line:9:3, endln:9:19
   |vpiRange:
   \_range: , line:9:7, endln:9:12
@@ -1341,6 +1367,33 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_array_typespec: , line:10:7, endln:10:11
+  |vpiRange:
+  \_range: , line:10:9, endln:10:10
+    |vpiParent:
+    \_array_typespec: , line:10:7, endln:10:11
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:10:9, endln:10:10
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:10:9, endln:10:10
+      |vpiParent:
+      \_range: , line:10:9, endln:10:10
+      |vpiDecompile:$
+      |vpiSize:1
+      |STRING:$
+      |vpiConstType:10
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:10:7, endln:10:11
+    |vpiActual:
+    \_int_typespec: , line:10:3, endln:10:11
 \_int_typespec: , line:10:3, endln:10:11
   |vpiSigned:1
 ===================
