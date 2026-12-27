@@ -2115,9 +2115,11 @@ bool NetlistElaboration::high_conn_(ModuleInstance* instance) {
                         : pair.second->getDefaultValue();
                 if (defaultId) {
                   m_helper.checkForLoops(true);
+                  // The default is a node of the port's declaration, which
+                  // may be in another file than the instance.
                   if (expr* exp = (expr*)m_helper.compileExpression(
-                          comp, fC, defaultId, m_compileDesign, Reduce::Yes, p,
-                          instance)) {
+                          comp, pair.second->getFileContent(), defaultId,
+                          m_compileDesign, Reduce::Yes, p, instance)) {
                     p->High_conn(exp);
                   }
                   m_helper.checkForLoops(false);
@@ -2149,8 +2151,8 @@ bool NetlistElaboration::high_conn_(ModuleInstance* instance) {
       if (NodeId defaultId = (*found).second->getDefaultValue()) {
         m_helper.checkForLoops(true);
         if (expr* exp = (expr*)m_helper.compileExpression(
-                comp, fC, defaultId, m_compileDesign, Reduce::Yes, p,
-                instance)) {
+                comp, (*found).second->getFileContent(), defaultId,
+                m_compileDesign, Reduce::Yes, p, instance)) {
           p->High_conn(exp);
         }
         m_helper.checkForLoops(false);
