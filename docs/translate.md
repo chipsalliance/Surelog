@@ -82,7 +82,12 @@ translated approximately.
   It is translated as `===`. The `numeric_std` `=` on `unsigned` /
   `signed` returns FALSE (with a warning) when an operand has a metavalue.
   It is translated as `==`, which gives `x`, and `x` takes the else branch
-  of an `if` just as FALSE does.
+  of an `if` just as FALSE does. A `numeric_std` comparison of an
+  `unsigned` with a `signed` or an `integer` compares the values: the
+  unsigned operand is extended by a zero bit and compared signed (plain
+  SystemVerilog would compare both unsigned).
+- **Logical operations of a bit and a vector** (VHDL-2008) apply the bit to
+  each element, so the bit is replicated to the vector's width.
 - **Integers.** `integer` is `int`. An overflow is a run-time error in VHDL
   and wraps in SystemVerilog. A ranged integer becomes a vector of its
   range, so a value outside the range is an error in VHDL and wraps in
@@ -107,6 +112,7 @@ translated approximately.
   - signal assignments with `after` or waveforms;
   - declarations in nested blocks;
   - multi-dimensional vector types;
+  - null slices (bounds against the vector's direction);
   - generics of a type, subprogram or package.
 
 ## Verification
