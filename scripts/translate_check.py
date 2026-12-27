@@ -147,6 +147,43 @@ def generic_defaults(head):
     return vals
 
 
+SV_KEYWORDS = set("""
+accept_on alias always always_comb always_ff always_latch and assert assign
+assume automatic before begin bind bins binsof bit break buf bufif0 bufif1
+byte case casex casez cell chandle checker class clocking cmos config const
+constraint context continue cover covergroup coverpoint cross deassign default
+defparam design disable dist do edge else end endcase endchecker endclass
+endclocking endconfig endfunction endgenerate endgroup endinterface endmodule
+endpackage endprimitive endprogram endproperty endspecify endsequence endtable
+endtask enum event eventually expect export extends extern final first_match
+for force foreach forever fork forkjoin function generate genvar global
+highz0 highz1 if iff ifnone ignore_bins illegal_bins implements implies import
+incdir include initial inout input inside instance int integer interconnect
+interface intersect join join_any join_none large let liblist library local
+localparam logic longint macromodule matches medium modport module nand
+negedge nettype new nexttime nmos nor noshowcancelled not notif0 notif1 null
+or output package packed parameter pmos posedge primitive priority program
+property protected pull0 pull1 pulldown pullup pulsestyle_ondetect
+pulsestyle_onevent pure rand randc randcase randsequence rcmos real realtime
+ref reg reject_on release repeat restrict return rnmos rpmos rtran rtranif0
+rtranif1 s_always s_eventually s_nexttime s_until s_until_with scalared
+sequence shortint shortreal showcancelled signed small soft solve specify
+specparam static string strong strong0 strong1 struct super supply0 supply1
+sync_accept_on sync_reject_on table tagged task this throughout time
+timeprecision timeunit tran tranif0 tranif1 tri tri0 tri1 triand trior
+trireg type typedef union unique unique0 unsigned until until_with untyped
+use uwire var vectored virtual void wait wait_order wand weak weak0 weak1
+while wildcard wire with within wor xnor xor""".split())
+
+
+def sv_ident(n):
+    """A port name as written in an instance connection."""
+    if n.startswith("\\") or n in SV_KEYWORDS:
+        return n if n.endswith(" ") else (n if n.startswith("\\") else
+                                            "\\" + n) + " "
+    return n
+
+
 def _const(v, w):
     return f"{w}'" + format(v & ((1 << w) - 1), f"0{w}b")
 
@@ -168,7 +205,8 @@ def gold_wrapper(ports, sv_ports, rtypes, path):
         wn = svn.get(n.lower(), n)
         if wn != n:
             need = True
-        rng = int_range(rtypes.get(n.lower())) if d == "input" else None
+        orng = int_range(rtypes.get(n.lower()))
+        rng = orng if d == "input" else None
         lines.append(f"  wire width {gw} {d} {i + 1} \\{wn}")
         if gw == w:
             conns.append(f"    connect \\{n} \\{wn}")
@@ -186,7 +224,10 @@ def gold_wrapper(ports, sv_ports, rtypes, path):
                 if gw <= w:
                     cells.append(f"  connect \\{wn} \\tc_{n} [{gw - 1}:0]")
                 else:
-                    ext = " ".join([f"\\tc_{n} [{w - 1}]"] * (gw - w))
+                    # Sign or zero extension, by the range of the integer.
+                    msb = f"\\tc_{n} [{w - 1}]" \
+                        if orng is None or orng[0] < 0 else "1'0"
+                    ext = " ".join([msb] * (gw - w))
                     cells.append(f"  connect \\{wn} {{ {ext} \\tc_{n} }}")
         if rng is None:
             continue
@@ -539,7 +580,7 @@ end;
     for (n, w) in outputs:
         decl.append(f"  logic [{w - 1}:0] tc_{n};")
     fmt = " ".join("%b" for _ in inputs)
-    conns = ", ".join(f".{sv_names[n.lower()]}(tc_{n})" for (n, w) in
+    conns = ", ".join(f".{sv_ident(sv_names[n.lower()])}(tc_{n})" for (n, w) in
                       inputs + [(c, 1) for c in clocks] + outputs)
     tbs = f"""module tc_tb;
 {chr(10).join(decl)}
