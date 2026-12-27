@@ -122,15 +122,22 @@ bool constInt(const any* e, int64_t& v) {
 
 // The packed width of a vector of bits whose ranges are constant; -1 when
 // it is not one.
-int64_t constWidth(const any* o) {
-  const typespec* ts = typespecOf(o);
+// The width of a vector typespec, its packed element's included
+// (`reg8_t [0:3]`); -1 when not constant.
+int64_t tsWidth(const typespec* ts) {
   const VectorOfrange* ranges = nullptr;
-  if (const logic_typespec* t = any_cast<const logic_typespec*>(ts))
-    ranges = t->Ranges();
-  else if (const bit_typespec* t = any_cast<const bit_typespec*>(ts))
-    ranges = t->Ranges();
-  if (ranges == nullptr || ranges->empty()) return -1;
   int64_t w = 1;
+  if (const logic_typespec* t = any_cast<const logic_typespec*>(ts)) {
+    ranges = t->Ranges();
+    if (const typespec* e = actualTs(t->Elem_typespec())) {
+      w = tsWidth(e);
+      if (w < 0) return -1;
+      if (ranges == nullptr || ranges->empty()) return w;
+    }
+  } else if (const bit_typespec* t = any_cast<const bit_typespec*>(ts)) {
+    ranges = t->Ranges();
+  }
+  if (ranges == nullptr || ranges->empty()) return -1;
   for (const range* r : *ranges) {
     int64_t l = 0;
     int64_t h = 0;
@@ -140,6 +147,8 @@ int64_t constWidth(const any* o) {
   }
   return w;
 }
+
+int64_t constWidth(const any* o) { return tsWidth(typespecOf(o)); }
 
 bool isNetType(int t) {
   switch (t) {
@@ -186,7 +195,17 @@ Level levelOf(const module_inst* m) {
   auto obj = [&](const any* o) {
     const std::string n(o->VpiName());
     if (n.empty()) return;
-    if (!l.objs.emplace(n, o).second && o->UhdmType() == uhdmport) return;
+    if (!l.objs.emplace(n, o).second && o->UhdmType() == uhdmport) {
+      // The net of an ANSI port of a definition has no typespec: the port
+      // holds it.  The port's type is the one compared, in a definition
+      // and in an instance alike.
+      if (typespecOf(o) == nullptr) return;
+      if (isArray(o)) l.arrays.insert(n);
+      if (isSigned(o)) l.signedObjs.insert(n);
+      const int64_t w = constWidth(o);
+      if (w >= 0) l.widths[n] = w;
+      return;
+    }
     if (isArray(o)) l.arrays.insert(n);
     if (isSigned(o)) l.signedObjs.insert(n);
     const int64_t w = constWidth(o);
