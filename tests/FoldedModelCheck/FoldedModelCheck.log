@@ -1,0 +1,104 @@
+[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/FoldedModelCheck/slpp_all/surelog.log".
+[WRN:PA0205] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:3:1: No timescale set for "arr".
+[WRN:PA0205] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:9:1: No timescale set for "nda".
+[WRN:PA0205] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:14:1: No timescale set for "vinit".
+[WRN:PA0205] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:19:1: No timescale set for "sgn".
+[WRN:PA0205] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:25:1: No timescale set for "prim".
+[WRN:PA0205] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:29:1: No timescale set for "child".
+[WRN:PA0205] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:34:1: No timescale set for "ovr".
+[WRN:PA0205] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:38:1: No timescale set for "marr".
+[WRN:PA0205] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:42:1: No timescale set for "unb".
+[WRN:PA0205] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:47:1: No timescale set for "pinit".
+[WRN:PA0205] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:53:1: No timescale set for "ugen".
+[WRN:PA0205] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:60:1: No timescale set for "uparam".
+[WRN:PA0205] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:64:1: No timescale set for "top".
+[INF:CP0300] Compilation...
+[INF:CP0303] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:3:1: Compile module "work@arr".
+[INF:CP0303] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:29:1: Compile module "work@child".
+[INF:CP0303] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:38:1: Compile module "work@marr".
+[INF:CP0303] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:9:1: Compile module "work@nda".
+[INF:CP0303] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:34:1: Compile module "work@ovr".
+[INF:CP0303] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:47:1: Compile module "work@pinit".
+[INF:CP0303] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:25:1: Compile module "work@prim".
+[INF:CP0303] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:19:1: Compile module "work@sgn".
+[INF:CP0303] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:64:1: Compile module "work@top".
+[INF:CP0303] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:53:1: Compile module "work@ugen".
+[INF:CP0303] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:42:1: Compile module "work@unb".
+[INF:CP0303] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:60:1: Compile module "work@uparam".
+[INF:CP0303] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:14:1: Compile module "work@vinit".
+[INF:EL0526] Design Elaboration...
+[INF:CP0335] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:55:14: Compile generate block "work@top.u9.g".
+[NTE:EL0503] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:64:1: Top level module "work@top".
+[NTE:EL0508] Nb Top level modules: 1.
+[NTE:EL0509] Max instance depth: 3.
+[NTE:EL0510] Nb instances: 17.
+[NTE:EL0511] Nb leaf instances: 11.
+[INF:UH0706] Creating UHDM Model...
+=== UHDM Object Stats Begin (Non-Elaborated Model) ===
+array_typespec                                         1
+array_var                                              1
+bit_select                                            15
+constant                                             172
+cont_assign                                           15
+design                                                 1
+gate                                                   2
+gen_if                                                 1
+gen_scope                                              1
+gen_scope_array                                        1
+hier_path                                              1
+int_typespec                                           9
+logic_net                                             66
+logic_typespec                                       102
+logic_var                                              3
+module_array                                           2
+module_inst                                           29
+module_typespec                                        2
+named_begin                                            1
+operation                                             19
+param_assign                                           9
+parameter                                              9
+part_select                                            8
+port                                                  89
+prim_term                                              6
+range                                                 64
+ref_module                                            13
+ref_obj                                              117
+ref_typespec                                         123
+=== UHDM Object Stats End ===
+[WRN:UH0732] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:68:14: Critical: Signed vs Unsigned port connection "i".
+[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/FoldedModelCheck/slpp_all/surelog.uhdm ...
+[NTE:UH0774] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:4:15: The module definition does not hold what its instances hold: unpacked dimension of "mem".
+[NTE:UH0774] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:38:1: The module definition does not hold what its instances hold: parameter override of "c".
+[NTE:UH0774] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:35:18: The module definition does not hold what its instances hold: parameter override of "c".
+[NTE:UH0774] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:50:7: The module definition does not hold what its instances hold: port initial value of "o".
+[NTE:UH0774] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:19:37: The module definition does not hold what its instances hold: signedness of "i".
+[NTE:UH0774] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:19:66: The module definition does not hold what its instances hold: signedness of "o".
+[NTE:UH0774] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:55:7: The module definition does not hold what its instances hold: unbound reference in a generate scope of "N".
+[NTE:UH0774] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:56:16: The module definition does not hold what its instances hold: unbound reference in a generate scope of "i".
+[NTE:UH0774] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:56:12: The module definition does not hold what its instances hold: unbound reference in a generate scope of "o".
+[NTE:UH0774] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:44:14: The module definition does not hold what its instances hold: unbound hierarchical reference of "c.o".
+[NTE:UH0774] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:43:18: The module definition does not hold what its instances hold: parameter override of "c".
+[NTE:UH0774] ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:61:16: The module definition does not hold what its instances hold: unbound reference to a parameter of "N".
+[NTE:UH0775] Folded model check, unpacked dimension: 1.
+[NTE:UH0775] Folded model check, net declaration assignment: 0.
+[NTE:UH0775] Folded model check, variable initializer: 0.
+[NTE:UH0775] Folded model check, port initial value: 1.
+[NTE:UH0775] Folded model check, signedness: 2.
+[NTE:UH0775] Folded model check, continuous assignment: 0.
+[NTE:UH0775] Folded model check, primitive: 0.
+[NTE:UH0775] Folded model check, instance array: 0.
+[NTE:UH0775] Folded model check, parameter override: 3.
+[NTE:UH0775] Folded model check, unbound reference in a generate scope: 3.
+[NTE:UH0775] Folded model check, unbound reference to a parameter: 1.
+[NTE:UH0775] Folded model check, unbound hierarchical reference: 1.
+[NTE:UH0775] Folded model check, unbound reference: 0.
+[NTE:UH0775] Folded model check, range width: 0.
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 14
+[   NOTE] : 31
+
+============================== Begin Linting Results ==============================
+[LINT]: ${SURELOG_DIR}/tests/FoldedModelCheck/dut.sv:68:14: Signed vs Unsigned port connection, i
+============================== End Linting Results ==============================

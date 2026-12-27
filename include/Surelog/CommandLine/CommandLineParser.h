@@ -161,6 +161,10 @@ class CommandLineParser final {
   // variables of the UHDM model (UHDM DriversLoads, chipsalliance/UHDM#1101).
   void setDriversLoads(bool on) { m_driversLoads = on; }
   bool driversLoads() const { return m_driversLoads; }
+  // -checkfolded: compares each module definition of the UHDM model with
+  // its elaborated instances (DesignCompile/FoldedModelCheck).
+  void setCheckFolded(bool on) { m_checkFolded = on; }
+  bool checkFolded() const { return m_checkFolded; }
   // -vhd2sv / -sv2vhd: writes the design under the output directory (-o)
   // in one language, SystemVerilog or VHDL: the sources already in that
   // language copied as they are, the others translated from the UHDM model
@@ -476,6 +480,7 @@ class CommandLineParser final {
   bool m_nonSynthesizable;
   bool m_nonSynthesizableWithFormal;
   bool m_driversLoads = false;
+  bool m_checkFolded = false;
   TranslateTarget m_translateTarget = TranslateTarget::None;
   bool m_outputDirExplicit = false;
   bool m_noCacheHash;

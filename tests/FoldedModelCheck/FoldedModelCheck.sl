@@ -1,0 +1,1 @@
+-parse -checkfolded dut.sv -nobuiltin

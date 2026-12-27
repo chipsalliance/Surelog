@@ -749,6 +749,9 @@ bool ErrorDefinition::init() {
   rec(UHDM_TRANSLATE_NOT_WRITTEN, ERROR, UHDM,
       "Translated file not written: %s");
   rec(UHDM_TRANSLATE_WRITTEN, INFO, UHDM, "Translated file: %s");
+  rec(UHDM_FOLDED_MISMATCH, NOTE, UHDM,
+      "The module definition does not hold what its instances hold: %s");
+  rec(UHDM_FOLDED_SUMMARY, NOTE, UHDM, "Folded model check, %s");
   return true;
 }
 

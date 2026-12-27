@@ -339,6 +339,15 @@ static const std::initializer_list<std::string_view> helpText = {
     "                        assignments, ports (low and high conn),",
     "                        primitive terminals, procedural assignments and",
     "                        the conditions and calls that read a signal",
+    "  -checkfolded          Compares each module definition of the UHDM",
+    "                        model (uhdmallModules) with its elaborated",
+    "                        instances, and notes what the definition does",
+    "                        not hold: unpacked dimensions, net declaration",
+    "                        assignments, variable and port initializers,",
+    "                        signedness, continuous assignments, primitives,",
+    "                        instance arrays, parameter overrides, unbound",
+    "                        references and range widths, with a count of",
+    "                        each",
     "  -vhd2sv               Writes the design as SystemVerilog under the",
     "                        output directory (-o <dir>, required): each",
     "                        SystemVerilog / Verilog source copied as it is,",
@@ -1585,6 +1594,8 @@ bool CommandLineParser::parseCommandLine(int32_t argc, const char** argv) {
       m_nonSynthesizable = true;
     } else if (all_arguments[i] == "-driversloads") {
       m_driversLoads = true;
+    } else if (all_arguments[i] == "-checkfolded") {
+      m_checkFolded = true;
     } else if (all_arguments[i] == "-vhd2sv") {
       m_translateTarget = TranslateTarget::SystemVerilog;
     } else if (all_arguments[i] == "-sv2vhd") {
