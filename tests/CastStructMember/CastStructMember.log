@@ -136,39 +136,39 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                              20
-cont_assign                                            2
+constant                                              26
+cont_assign                                            4
 design                                                 1
-hier_path                                              1
+hier_path                                              2
 int_typespec                                           2
 logic_net                                              6
-logic_typespec                                         8
+logic_typespec                                        10
 module_inst                                            2
-operation                                              7
+operation                                             11
 param_assign                                           2
 parameter                                              2
-range                                                  8
-ref_obj                                                3
-ref_typespec                                          14
+range                                                 10
+ref_obj                                                8
+ref_typespec                                          16
 struct_typespec                                        2
 typespec_member                                        2
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                              20
-cont_assign                                            4
+constant                                              26
+cont_assign                                            6
 design                                                 1
-hier_path                                              1
+hier_path                                              2
 int_typespec                                           2
 logic_net                                              6
-logic_typespec                                         8
+logic_typespec                                        10
 module_inst                                            2
-operation                                              9
+operation                                             13
 param_assign                                           2
 parameter                                              2
-range                                                  8
-ref_obj                                                3
-ref_typespec                                          16
+range                                                 10
+ref_obj                                                8
+ref_typespec                                          18
 struct_typespec                                        2
 typespec_member                                        2
 === UHDM Object Stats End ===
@@ -257,6 +257,72 @@ design: (work@Foo)
     |vpiName:t2
     |vpiFullName:work@Foo.t2
     |vpiNetType:1
+  |vpiContAssign:
+  \_cont_assign: , line:8:15, endln:8:17
+    |vpiParent:
+    \_module_inst: work@Foo (work@Foo), file:${SURELOG_DIR}/tests/CastStructMember/dut.sv, line:6:1, endln:10:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_operation: , line:8:20, endln:8:31
+      |vpiParent:
+      \_cont_assign: , line:8:15, endln:8:17
+      |vpiTypespec:
+      \_ref_typespec: (work@Foo)
+        |vpiParent:
+        \_operation: , line:8:20, endln:8:31
+        |vpiFullName:work@Foo
+        |vpiActual:
+        \_logic_typespec: , line:8:20, endln:8:27
+      |vpiOpType:67
+      |vpiOperand:
+      \_constant: , line:8:29, endln:8:30
+        |vpiParent:
+        \_operation: , line:8:20, endln:8:31
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@Foo.t1), line:8:15, endln:8:17
+      |vpiParent:
+      \_cont_assign: , line:8:15, endln:8:17
+      |vpiName:t1
+      |vpiFullName:work@Foo.t1
+      |vpiActual:
+      \_logic_net: (work@Foo.t1), line:8:15, endln:8:17
+  |vpiContAssign:
+  \_cont_assign: , line:9:15, endln:9:17
+    |vpiParent:
+    \_module_inst: work@Foo (work@Foo), file:${SURELOG_DIR}/tests/CastStructMember/dut.sv, line:6:1, endln:10:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_operation: , line:9:20, endln:9:25
+      |vpiParent:
+      \_cont_assign: , line:9:15, endln:9:17
+      |vpiTypespec:
+      \_ref_typespec: (work@Foo)
+        |vpiParent:
+        \_operation: , line:9:20, endln:9:25
+        |vpiFullName:work@Foo
+        |vpiActual:
+        \_logic_typespec: , line:9:20, endln:9:21
+      |vpiOpType:67
+      |vpiOperand:
+      \_constant: , line:9:23, endln:9:24
+        |vpiParent:
+        \_operation: , line:9:20, endln:9:25
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@Foo.t2), line:9:15, endln:9:17
+      |vpiParent:
+      \_cont_assign: , line:9:15, endln:9:17
+      |vpiName:t2
+      |vpiFullName:work@Foo.t2
+      |vpiActual:
+      \_logic_net: (work@Foo.t2), line:9:15, endln:9:17
 |vpiTypedef:
 \_struct_typespec: (width_t), line:2:9, endln:4:2
   |vpiParent:
@@ -500,6 +566,74 @@ design: (work@Foo)
       |vpiParent:
       \_range: , line:9:8, endln:9:14
       |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:8:20, endln:8:27
+  |vpiRange:
+  \_range: 
+    |vpiParent:
+    \_logic_typespec: , line:8:20, endln:8:27
+    |vpiLeftRange:
+    \_operation: 
+      |vpiParent:
+      \_range: 
+      |vpiOpType:11
+      |vpiOperand:
+      \_hier_path: (w.WIDTH), line:8:20, endln:8:21
+        |vpiParent:
+        \_operation: 
+        |vpiActual:
+        \_ref_obj: (w), line:8:22, endln:8:27
+          |vpiParent:
+          \_hier_path: (w.WIDTH), line:8:20, endln:8:21
+          |vpiName:w
+        |vpiActual:
+        \_ref_obj: (WIDTH), line:8:22, endln:8:27
+          |vpiParent:
+          \_hier_path: (w.WIDTH), line:8:20, endln:8:21
+          |vpiName:WIDTH
+        |vpiName:w.WIDTH
+      |vpiOperand:
+      \_constant: 
+        |vpiParent:
+        \_operation: 
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+    |vpiRightRange:
+    \_constant: 
+      |vpiParent:
+      \_range: 
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:9:20, endln:9:21
+  |vpiRange:
+  \_range: 
+    |vpiParent:
+    \_logic_typespec: , line:9:20, endln:9:21
+    |vpiLeftRange:
+    \_operation: 
+      |vpiParent:
+      \_range: 
+      |vpiOpType:11
+      |vpiOperand:
+      \_ref_obj: (w), line:9:20, endln:9:21
+        |vpiParent:
+        \_operation: 
+        |vpiName:w
+      |vpiOperand:
+      \_constant: 
+        |vpiParent:
+        \_operation: 
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+    |vpiRightRange:
+    \_constant: 
+      |vpiParent:
+      \_range: 
       |vpiSize:64
       |UINT:0
       |vpiConstType:9

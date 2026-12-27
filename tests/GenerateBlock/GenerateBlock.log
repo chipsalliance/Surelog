@@ -179,8 +179,8 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 0.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                              21
-cont_assign                                            5
+constant                                              22
+cont_assign                                            6
 design                                                 1
 gen_region                                             3
 gen_scope                                              3
@@ -192,13 +192,13 @@ module_inst                                            2
 named_begin                                            3
 operation                                              4
 range                                                  8
-ref_obj                                               10
+ref_obj                                               11
 ref_typespec                                           8
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                              21
-cont_assign                                            9
+constant                                              22
+cont_assign                                           10
 design                                                 1
 gen_region                                             3
 gen_scope                                              6
@@ -210,7 +210,7 @@ module_inst                                            2
 named_begin                                            3
 operation                                              6
 range                                                  8
-ref_obj                                               15
+ref_obj                                               16
 ref_typespec                                           8
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/GenerateBlock/slpp_all/surelog.uhdm ...
@@ -241,6 +241,27 @@ design: (work@gen_test9)
     |vpiName:w
     |vpiFullName:work@gen_test9.w
     |vpiNetType:1
+  |vpiContAssign:
+  \_cont_assign: , line:2:20, endln:2:21
+    |vpiParent:
+    \_module_inst: work@gen_test9 (work@gen_test9), file:${SURELOG_DIR}/tests/GenerateBlock/dut.sv, line:1:1, endln:19:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_constant: , line:2:24, endln:2:29
+      |vpiParent:
+      \_cont_assign: , line:2:20, endln:2:21
+      |vpiDecompile:2'b11
+      |vpiSize:2
+      |BIN:11
+      |vpiConstType:3
+    |vpiLhs:
+    \_ref_obj: (work@gen_test9.w), line:2:20, endln:2:21
+      |vpiParent:
+      \_cont_assign: , line:2:20, endln:2:21
+      |vpiName:w
+      |vpiFullName:work@gen_test9.w
+      |vpiActual:
+      \_logic_net: (work@gen_test9.w), line:2:20, endln:2:21
   |vpiGenStmt:
   \_gen_region: 
     |vpiParent:

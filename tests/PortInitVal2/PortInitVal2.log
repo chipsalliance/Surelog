@@ -77,29 +77,29 @@ AST_DEBUG_END
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 assignment                                             1
-constant                                               3
-cont_assign                                            2
+constant                                               4
+cont_assign                                            3
 design                                                 1
 initial                                                1
 logic_net                                              6
 logic_typespec                                         6
 module_inst                                            2
 port                                                   2
-ref_obj                                                5
+ref_obj                                                6
 ref_typespec                                           6
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 assignment                                             1
-constant                                               3
-cont_assign                                            4
+constant                                               4
+cont_assign                                            5
 design                                                 1
 initial                                                1
 logic_net                                              6
 logic_typespec                                         6
 module_inst                                            2
 port                                                   2
-ref_obj                                                7
+ref_obj                                                8
 ref_typespec                                           6
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/PortInitVal2/slpp_all/surelog.uhdm ...
@@ -191,6 +191,27 @@ design: (work@dut)
       |vpiFullName:work@dut.c
       |vpiActual:
       \_logic_net: (work@dut.c), line:5:11, endln:5:12
+  |vpiContAssign:
+  \_cont_assign: , line:2:14, endln:2:15
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/PortInitVal2/dut.sv, line:1:1, endln:7:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_constant: , line:2:18, endln:2:19
+      |vpiParent:
+      \_cont_assign: , line:2:14, endln:2:15
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@dut.a), line:2:14, endln:2:15
+      |vpiParent:
+      \_cont_assign: , line:2:14, endln:2:15
+      |vpiName:a
+      |vpiFullName:work@dut.a
+      |vpiActual:
+      \_logic_net: (work@dut.a), line:2:14, endln:2:15
 |uhdmtopModules:
 \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/PortInitVal2/dut.sv, line:1:1, endln:7:10
   |vpiParent:

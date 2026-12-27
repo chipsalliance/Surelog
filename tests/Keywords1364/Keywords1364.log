@@ -232,7 +232,7 @@ AST_DEBUG_END
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 begin                                                  1
 constant                                               6
-cont_assign                                            1
+cont_assign                                            2
 design                                                 1
 initial                                                2
 io_decl                                                2
@@ -247,7 +247,7 @@ range                                                  2
 real_typespec                                          2
 real_var                                               1
 ref_module                                             1
-ref_obj                                               10
+ref_obj                                               12
 ref_typespec                                          13
 table_entry                                            2
 udp                                                    2
@@ -257,7 +257,7 @@ udp_defn                                               1
 === UHDM Object Stats Begin (Elaborated Model) ===
 begin                                                  2
 constant                                               6
-cont_assign                                            1
+cont_assign                                            2
 design                                                 1
 initial                                                4
 io_decl                                                2
@@ -272,7 +272,7 @@ range                                                  2
 real_typespec                                          2
 real_var                                               1
 ref_module                                             1
-ref_obj                                               10
+ref_obj                                               12
 ref_typespec                                          13
 table_entry                                            2
 udp                                                    2
@@ -455,6 +455,27 @@ design: (work@top)
       |vpiName:fl
       |vpiFullName:work@top.fl
       |vpiEndLabel:fl
+  |vpiContAssign:
+  \_cont_assign: , line:11:8, endln:11:12
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/Keywords1364/dut.v, line:8:1, endln:21:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_ref_obj: (work@top.int), line:11:15, endln:11:18
+      |vpiParent:
+      \_cont_assign: , line:11:8, endln:11:12
+      |vpiName:int
+      |vpiFullName:work@top.int
+      |vpiActual:
+      \_logic_net: (work@top.int), line:9:7, endln:9:10
+    |vpiLhs:
+    \_ref_obj: (work@top.rand), line:11:8, endln:11:12
+      |vpiParent:
+      \_cont_assign: , line:11:8, endln:11:12
+      |vpiName:rand
+      |vpiFullName:work@top.rand
+      |vpiActual:
+      \_logic_net: (work@top.rand), line:11:8, endln:11:12
   |vpiPrimitive:
   \_udp: inv_u (work@top.u), file:${SURELOG_DIR}/tests/Keywords1364/dut.v, line:20:3, endln:20:28
     |vpiParent:

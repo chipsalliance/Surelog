@@ -1343,30 +1343,30 @@ AST_DEBUG_END
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 bit_select                                            96
 constant                                             162
-cont_assign                                           62
+cont_assign                                           63
 design                                                 1
 logic_net                                             18
 logic_typespec                                        21
 module_inst                                            2
-operation                                             29
+operation                                             31
 port                                                   6
 range                                                 21
-ref_obj                                               12
+ref_obj                                               15
 ref_typespec                                          21
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 bit_select                                           168
 constant                                             158
-cont_assign                                           98
+cont_assign                                           99
 design                                                 1
 logic_net                                             16
 logic_typespec                                        19
 module_inst                                            2
-operation                                             53
+operation                                             55
 port                                                   6
 range                                                 19
-ref_obj                                               12
+ref_obj                                               15
 ref_typespec                                          19
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/Moves/slpp_all/surelog.uhdm ...
@@ -2998,6 +2998,45 @@ design: (work@FindMoveMask)
         |vpiSize:64
         |UINT:8
         |vpiConstType:9
+  |vpiContAssign:
+  \_cont_assign: , line:15:12, endln:15:15
+    |vpiParent:
+    \_module_inst: work@FindMoveMask (work@FindMoveMask), file:${SURELOG_DIR}/tests/Moves/dut.sv, line:4:1, endln:67:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_operation: , line:15:18, endln:15:30
+      |vpiParent:
+      \_cont_assign: , line:15:12, endln:15:15
+      |vpiOpType:4
+      |vpiOperand:
+      \_operation: , line:15:20, endln:15:29
+        |vpiParent:
+        \_operation: , line:15:18, endln:15:30
+        |vpiOpType:29
+        |vpiOperand:
+        \_ref_obj: (work@FindMoveMask.Blk), line:15:20, endln:15:23
+          |vpiParent:
+          \_operation: , line:15:20, endln:15:29
+          |vpiName:Blk
+          |vpiFullName:work@FindMoveMask.Blk
+          |vpiActual:
+          \_logic_net: (work@FindMoveMask.Blk), line:5:5, endln:5:8
+        |vpiOperand:
+        \_ref_obj: (work@FindMoveMask.Wht), line:15:26, endln:15:29
+          |vpiParent:
+          \_operation: , line:15:20, endln:15:29
+          |vpiName:Wht
+          |vpiFullName:work@FindMoveMask.Wht
+          |vpiActual:
+          \_logic_net: (work@FindMoveMask.Wht), line:6:5, endln:6:8
+    |vpiLhs:
+    \_ref_obj: (work@FindMoveMask.Emp), line:15:12, endln:15:15
+      |vpiParent:
+      \_cont_assign: , line:15:12, endln:15:15
+      |vpiName:Emp
+      |vpiFullName:work@FindMoveMask.Emp
+      |vpiActual:
+      \_logic_net: (work@FindMoveMask.Emp), line:15:12, endln:15:15
 |uhdmtopModules:
 \_module_inst: work@FindMoveMask (work@FindMoveMask), file:${SURELOG_DIR}/tests/Moves/dut.sv, line:4:1, endln:67:10
   |vpiParent:

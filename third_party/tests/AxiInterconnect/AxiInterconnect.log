@@ -98,14 +98,14 @@ always                                                 8
 array_net                                              4
 assignment                                           276
 begin                                                 97
-bit_select                                           115
+bit_select                                           144
 case_item                                              8
 case_stmt                                              1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            3971
-cont_assign                                          631
+constant                                            4033
+cont_assign                                          719
 design                                                 1
 enum_const                                             5
 enum_typespec                                          1
@@ -121,7 +121,7 @@ gen_scope                                             72
 gen_scope_array                                       72
 if_else                                               30
 if_stmt                                               12
-indexed_part_select                                   71
+indexed_part_select                                  129
 int_typespec                                         197
 int_var                                                8
 integer_typespec                                       4
@@ -132,7 +132,7 @@ logic_typespec                                      2520
 logic_var                                              7
 module_inst                                            9
 named_begin                                            1
-operation                                           1206
+operation                                           1268
 package                                                2
 param_assign                                          95
 parameter                                            143
@@ -140,7 +140,7 @@ part_select                                           36
 port                                                1013
 range                                               1623
 ref_module                                             4
-ref_obj                                             3804
+ref_obj                                             4037
 ref_typespec                                        2829
 ref_var                                                3
 sys_func_call                                          9
@@ -154,14 +154,14 @@ always                                                16
 array_net                                              4
 assignment                                           544
 begin                                                184
-bit_select                                           204
+bit_select                                           233
 case_item                                             16
 case_stmt                                              2
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            3969
-cont_assign                                         1169
+constant                                            4031
+cont_assign                                         1257
 design                                                 1
 enum_const                                            10
 enum_typespec                                          2
@@ -177,7 +177,7 @@ gen_scope                                            112
 gen_scope_array                                      112
 if_else                                               60
 if_stmt                                               24
-indexed_part_select                                  135
+indexed_part_select                                  193
 int_typespec                                         197
 int_var                                                8
 integer_typespec                                       4
@@ -188,7 +188,7 @@ logic_typespec                                      2519
 logic_var                                             14
 module_inst                                            9
 named_begin                                            1
-operation                                           1751
+operation                                           1813
 package                                                2
 param_assign                                          95
 parameter                                            143
@@ -196,7 +196,7 @@ part_select                                           70
 port                                                1013
 range                                               1622
 ref_module                                             4
-ref_obj                                             5444
+ref_obj                                             5677
 ref_typespec                                        2842
 ref_var                                                6
 sys_func_call                                          9
@@ -18010,6 +18010,3575 @@ design: (work@axi_interconnect_wrapper)
       |vpiFullName:work@axi_interconnect.m_axi_wready_int_early
       |vpiActual:
       \_logic_net: (work@axi_interconnect.m_axi_wready_int_early), line:351:24, endln:351:46
+  |vpiContAssign:
+  \_cont_assign: , line:391:25, endln:391:43
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_awid (work@axi_interconnect.s_axi_awid), line:391:62, endln:391:91
+      |vpiParent:
+      \_cont_assign: , line:391:25, endln:391:43
+      |vpiName:s_axi_awid
+      |vpiFullName:work@axi_interconnect.s_axi_awid
+      |vpiDefName:s_axi_awid
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:391:62, endln:391:79
+        |vpiParent:
+        \_indexed_part_select: s_axi_awid (work@axi_interconnect.s_axi_awid), line:391:62, endln:391:91
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_awid.s_select), line:391:62, endln:391:70
+          |vpiParent:
+          \_operation: , line:391:62, endln:391:79
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_awid.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_awid.ID_WIDTH), line:391:71, endln:391:79
+          |vpiParent:
+          \_operation: , line:391:62, endln:391:79
+          |vpiName:ID_WIDTH
+          |vpiFullName:work@axi_interconnect.s_axi_awid.ID_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.ID_WIDTH), line:391:83, endln:391:91
+        |vpiParent:
+        \_indexed_part_select: s_axi_awid (work@axi_interconnect.s_axi_awid), line:391:62, endln:391:91
+        |vpiName:ID_WIDTH
+        |vpiFullName:work@axi_interconnect.ID_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_awid), line:391:25, endln:391:43
+      |vpiParent:
+      \_cont_assign: , line:391:25, endln:391:43
+      |vpiName:current_s_axi_awid
+      |vpiFullName:work@axi_interconnect.current_s_axi_awid
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_awid), line:391:25, endln:391:43
+  |vpiContAssign:
+  \_cont_assign: , line:392:25, endln:392:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_awaddr (work@axi_interconnect.s_axi_awaddr), line:392:64, endln:392:97
+      |vpiParent:
+      \_cont_assign: , line:392:25, endln:392:45
+      |vpiName:s_axi_awaddr
+      |vpiFullName:work@axi_interconnect.s_axi_awaddr
+      |vpiDefName:s_axi_awaddr
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:392:64, endln:392:83
+        |vpiParent:
+        \_indexed_part_select: s_axi_awaddr (work@axi_interconnect.s_axi_awaddr), line:392:64, endln:392:97
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_awaddr.s_select), line:392:64, endln:392:72
+          |vpiParent:
+          \_operation: , line:392:64, endln:392:83
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_awaddr.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_awaddr.ADDR_WIDTH), line:392:73, endln:392:83
+          |vpiParent:
+          \_operation: , line:392:64, endln:392:83
+          |vpiName:ADDR_WIDTH
+          |vpiFullName:work@axi_interconnect.s_axi_awaddr.ADDR_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.ADDR_WIDTH), line:392:87, endln:392:97
+        |vpiParent:
+        \_indexed_part_select: s_axi_awaddr (work@axi_interconnect.s_axi_awaddr), line:392:64, endln:392:97
+        |vpiName:ADDR_WIDTH
+        |vpiFullName:work@axi_interconnect.ADDR_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_awaddr), line:392:25, endln:392:45
+      |vpiParent:
+      \_cont_assign: , line:392:25, endln:392:45
+      |vpiName:current_s_axi_awaddr
+      |vpiFullName:work@axi_interconnect.current_s_axi_awaddr
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_awaddr), line:392:25, endln:392:45
+  |vpiContAssign:
+  \_cont_assign: , line:393:25, endln:393:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_awlen (work@axi_interconnect.s_axi_awlen), line:393:63, endln:393:78
+      |vpiParent:
+      \_cont_assign: , line:393:25, endln:393:44
+      |vpiName:s_axi_awlen
+      |vpiFullName:work@axi_interconnect.s_axi_awlen
+      |vpiDefName:s_axi_awlen
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:393:63, endln:393:73
+        |vpiParent:
+        \_indexed_part_select: s_axi_awlen (work@axi_interconnect.s_axi_awlen), line:393:63, endln:393:78
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_awlen.s_select), line:393:63, endln:393:71
+          |vpiParent:
+          \_operation: , line:393:63, endln:393:73
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_awlen.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_constant: , line:393:72, endln:393:73
+          |vpiParent:
+          \_operation: , line:393:63, endln:393:73
+          |vpiDecompile:8
+          |vpiSize:64
+          |UINT:8
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:393:77, endln:393:78
+        |vpiDecompile:8
+        |vpiSize:64
+        |UINT:8
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_awlen), line:393:25, endln:393:44
+      |vpiParent:
+      \_cont_assign: , line:393:25, endln:393:44
+      |vpiName:current_s_axi_awlen
+      |vpiFullName:work@axi_interconnect.current_s_axi_awlen
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_awlen), line:393:25, endln:393:44
+  |vpiContAssign:
+  \_cont_assign: , line:394:25, endln:394:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_awsize (work@axi_interconnect.s_axi_awsize), line:394:64, endln:394:79
+      |vpiParent:
+      \_cont_assign: , line:394:25, endln:394:45
+      |vpiName:s_axi_awsize
+      |vpiFullName:work@axi_interconnect.s_axi_awsize
+      |vpiDefName:s_axi_awsize
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:394:64, endln:394:74
+        |vpiParent:
+        \_indexed_part_select: s_axi_awsize (work@axi_interconnect.s_axi_awsize), line:394:64, endln:394:79
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_awsize.s_select), line:394:64, endln:394:72
+          |vpiParent:
+          \_operation: , line:394:64, endln:394:74
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_awsize.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_constant: , line:394:73, endln:394:74
+          |vpiParent:
+          \_operation: , line:394:64, endln:394:74
+          |vpiDecompile:3
+          |vpiSize:64
+          |UINT:3
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:394:78, endln:394:79
+        |vpiDecompile:3
+        |vpiSize:64
+        |UINT:3
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_awsize), line:394:25, endln:394:45
+      |vpiParent:
+      \_cont_assign: , line:394:25, endln:394:45
+      |vpiName:current_s_axi_awsize
+      |vpiFullName:work@axi_interconnect.current_s_axi_awsize
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_awsize), line:394:25, endln:394:45
+  |vpiContAssign:
+  \_cont_assign: , line:395:25, endln:395:46
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_awburst (work@axi_interconnect.s_axi_awburst), line:395:65, endln:395:80
+      |vpiParent:
+      \_cont_assign: , line:395:25, endln:395:46
+      |vpiName:s_axi_awburst
+      |vpiFullName:work@axi_interconnect.s_axi_awburst
+      |vpiDefName:s_axi_awburst
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:395:65, endln:395:75
+        |vpiParent:
+        \_indexed_part_select: s_axi_awburst (work@axi_interconnect.s_axi_awburst), line:395:65, endln:395:80
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_awburst.s_select), line:395:65, endln:395:73
+          |vpiParent:
+          \_operation: , line:395:65, endln:395:75
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_awburst.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_constant: , line:395:74, endln:395:75
+          |vpiParent:
+          \_operation: , line:395:65, endln:395:75
+          |vpiDecompile:2
+          |vpiSize:64
+          |UINT:2
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:395:79, endln:395:80
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_awburst), line:395:25, endln:395:46
+      |vpiParent:
+      \_cont_assign: , line:395:25, endln:395:46
+      |vpiName:current_s_axi_awburst
+      |vpiFullName:work@axi_interconnect.current_s_axi_awburst
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_awburst), line:395:25, endln:395:46
+  |vpiContAssign:
+  \_cont_assign: , line:396:25, endln:396:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.s_axi_awlock), line:396:64, endln:396:72
+      |vpiParent:
+      \_cont_assign: , line:396:25, endln:396:45
+      |vpiName:s_axi_awlock
+      |vpiFullName:work@axi_interconnect.s_axi_awlock
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.s_select), line:396:64, endln:396:72
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.s_axi_awlock), line:396:64, endln:396:72
+        |vpiName:s_select
+        |vpiFullName:work@axi_interconnect.s_select
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_awlock), line:396:25, endln:396:45
+      |vpiParent:
+      \_cont_assign: , line:396:25, endln:396:45
+      |vpiName:current_s_axi_awlock
+      |vpiFullName:work@axi_interconnect.current_s_axi_awlock
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_awlock), line:396:25, endln:396:45
+  |vpiContAssign:
+  \_cont_assign: , line:397:25, endln:397:46
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_awcache (work@axi_interconnect.s_axi_awcache), line:397:65, endln:397:80
+      |vpiParent:
+      \_cont_assign: , line:397:25, endln:397:46
+      |vpiName:s_axi_awcache
+      |vpiFullName:work@axi_interconnect.s_axi_awcache
+      |vpiDefName:s_axi_awcache
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:397:65, endln:397:75
+        |vpiParent:
+        \_indexed_part_select: s_axi_awcache (work@axi_interconnect.s_axi_awcache), line:397:65, endln:397:80
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_awcache.s_select), line:397:65, endln:397:73
+          |vpiParent:
+          \_operation: , line:397:65, endln:397:75
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_awcache.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_constant: , line:397:74, endln:397:75
+          |vpiParent:
+          \_operation: , line:397:65, endln:397:75
+          |vpiDecompile:4
+          |vpiSize:64
+          |UINT:4
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:397:79, endln:397:80
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_awcache), line:397:25, endln:397:46
+      |vpiParent:
+      \_cont_assign: , line:397:25, endln:397:46
+      |vpiName:current_s_axi_awcache
+      |vpiFullName:work@axi_interconnect.current_s_axi_awcache
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_awcache), line:397:25, endln:397:46
+  |vpiContAssign:
+  \_cont_assign: , line:398:25, endln:398:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_awprot (work@axi_interconnect.s_axi_awprot), line:398:64, endln:398:79
+      |vpiParent:
+      \_cont_assign: , line:398:25, endln:398:45
+      |vpiName:s_axi_awprot
+      |vpiFullName:work@axi_interconnect.s_axi_awprot
+      |vpiDefName:s_axi_awprot
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:398:64, endln:398:74
+        |vpiParent:
+        \_indexed_part_select: s_axi_awprot (work@axi_interconnect.s_axi_awprot), line:398:64, endln:398:79
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_awprot.s_select), line:398:64, endln:398:72
+          |vpiParent:
+          \_operation: , line:398:64, endln:398:74
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_awprot.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_constant: , line:398:73, endln:398:74
+          |vpiParent:
+          \_operation: , line:398:64, endln:398:74
+          |vpiDecompile:3
+          |vpiSize:64
+          |UINT:3
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:398:78, endln:398:79
+        |vpiDecompile:3
+        |vpiSize:64
+        |UINT:3
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_awprot), line:398:25, endln:398:45
+      |vpiParent:
+      \_cont_assign: , line:398:25, endln:398:45
+      |vpiName:current_s_axi_awprot
+      |vpiFullName:work@axi_interconnect.current_s_axi_awprot
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_awprot), line:398:25, endln:398:45
+  |vpiContAssign:
+  \_cont_assign: , line:399:25, endln:399:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_awqos (work@axi_interconnect.s_axi_awqos), line:399:63, endln:399:78
+      |vpiParent:
+      \_cont_assign: , line:399:25, endln:399:44
+      |vpiName:s_axi_awqos
+      |vpiFullName:work@axi_interconnect.s_axi_awqos
+      |vpiDefName:s_axi_awqos
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:399:63, endln:399:73
+        |vpiParent:
+        \_indexed_part_select: s_axi_awqos (work@axi_interconnect.s_axi_awqos), line:399:63, endln:399:78
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_awqos.s_select), line:399:63, endln:399:71
+          |vpiParent:
+          \_operation: , line:399:63, endln:399:73
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_awqos.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_constant: , line:399:72, endln:399:73
+          |vpiParent:
+          \_operation: , line:399:63, endln:399:73
+          |vpiDecompile:4
+          |vpiSize:64
+          |UINT:4
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:399:77, endln:399:78
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_awqos), line:399:25, endln:399:44
+      |vpiParent:
+      \_cont_assign: , line:399:25, endln:399:44
+      |vpiName:current_s_axi_awqos
+      |vpiFullName:work@axi_interconnect.current_s_axi_awqos
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_awqos), line:399:25, endln:399:44
+  |vpiContAssign:
+  \_cont_assign: , line:400:25, endln:400:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_awuser (work@axi_interconnect.s_axi_awuser), line:400:64, endln:400:101
+      |vpiParent:
+      \_cont_assign: , line:400:25, endln:400:45
+      |vpiName:s_axi_awuser
+      |vpiFullName:work@axi_interconnect.s_axi_awuser
+      |vpiDefName:s_axi_awuser
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:400:64, endln:400:85
+        |vpiParent:
+        \_indexed_part_select: s_axi_awuser (work@axi_interconnect.s_axi_awuser), line:400:64, endln:400:101
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_awuser.s_select), line:400:64, endln:400:72
+          |vpiParent:
+          \_operation: , line:400:64, endln:400:85
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_awuser.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_awuser.AWUSER_WIDTH), line:400:73, endln:400:85
+          |vpiParent:
+          \_operation: , line:400:64, endln:400:85
+          |vpiName:AWUSER_WIDTH
+          |vpiFullName:work@axi_interconnect.s_axi_awuser.AWUSER_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.AWUSER_WIDTH), line:400:89, endln:400:101
+        |vpiParent:
+        \_indexed_part_select: s_axi_awuser (work@axi_interconnect.s_axi_awuser), line:400:64, endln:400:101
+        |vpiName:AWUSER_WIDTH
+        |vpiFullName:work@axi_interconnect.AWUSER_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_awuser), line:400:25, endln:400:45
+      |vpiParent:
+      \_cont_assign: , line:400:25, endln:400:45
+      |vpiName:current_s_axi_awuser
+      |vpiFullName:work@axi_interconnect.current_s_axi_awuser
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_awuser), line:400:25, endln:400:45
+  |vpiContAssign:
+  \_cont_assign: , line:401:25, endln:401:46
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.s_axi_awvalid), line:401:65, endln:401:73
+      |vpiParent:
+      \_cont_assign: , line:401:25, endln:401:46
+      |vpiName:s_axi_awvalid
+      |vpiFullName:work@axi_interconnect.s_axi_awvalid
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.s_select), line:401:65, endln:401:73
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.s_axi_awvalid), line:401:65, endln:401:73
+        |vpiName:s_select
+        |vpiFullName:work@axi_interconnect.s_select
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_awvalid), line:401:25, endln:401:46
+      |vpiParent:
+      \_cont_assign: , line:401:25, endln:401:46
+      |vpiName:current_s_axi_awvalid
+      |vpiFullName:work@axi_interconnect.current_s_axi_awvalid
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_awvalid), line:401:25, endln:401:46
+  |vpiContAssign:
+  \_cont_assign: , line:402:25, endln:402:46
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.s_axi_awready), line:402:65, endln:402:73
+      |vpiParent:
+      \_cont_assign: , line:402:25, endln:402:46
+      |vpiName:s_axi_awready
+      |vpiFullName:work@axi_interconnect.s_axi_awready
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.s_select), line:402:65, endln:402:73
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.s_axi_awready), line:402:65, endln:402:73
+        |vpiName:s_select
+        |vpiFullName:work@axi_interconnect.s_select
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_awready), line:402:25, endln:402:46
+      |vpiParent:
+      \_cont_assign: , line:402:25, endln:402:46
+      |vpiName:current_s_axi_awready
+      |vpiFullName:work@axi_interconnect.current_s_axi_awready
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_awready), line:402:25, endln:402:46
+  |vpiContAssign:
+  \_cont_assign: , line:403:25, endln:403:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_wdata (work@axi_interconnect.s_axi_wdata), line:403:63, endln:403:96
+      |vpiParent:
+      \_cont_assign: , line:403:25, endln:403:44
+      |vpiName:s_axi_wdata
+      |vpiFullName:work@axi_interconnect.s_axi_wdata
+      |vpiDefName:s_axi_wdata
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:403:63, endln:403:82
+        |vpiParent:
+        \_indexed_part_select: s_axi_wdata (work@axi_interconnect.s_axi_wdata), line:403:63, endln:403:96
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_wdata.s_select), line:403:63, endln:403:71
+          |vpiParent:
+          \_operation: , line:403:63, endln:403:82
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_wdata.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_wdata.DATA_WIDTH), line:403:72, endln:403:82
+          |vpiParent:
+          \_operation: , line:403:63, endln:403:82
+          |vpiName:DATA_WIDTH
+          |vpiFullName:work@axi_interconnect.s_axi_wdata.DATA_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.DATA_WIDTH), line:403:86, endln:403:96
+        |vpiParent:
+        \_indexed_part_select: s_axi_wdata (work@axi_interconnect.s_axi_wdata), line:403:63, endln:403:96
+        |vpiName:DATA_WIDTH
+        |vpiFullName:work@axi_interconnect.DATA_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_wdata), line:403:25, endln:403:44
+      |vpiParent:
+      \_cont_assign: , line:403:25, endln:403:44
+      |vpiName:current_s_axi_wdata
+      |vpiFullName:work@axi_interconnect.current_s_axi_wdata
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_wdata), line:403:25, endln:403:44
+  |vpiContAssign:
+  \_cont_assign: , line:404:25, endln:404:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_wstrb (work@axi_interconnect.s_axi_wstrb), line:404:63, endln:404:96
+      |vpiParent:
+      \_cont_assign: , line:404:25, endln:404:44
+      |vpiName:s_axi_wstrb
+      |vpiFullName:work@axi_interconnect.s_axi_wstrb
+      |vpiDefName:s_axi_wstrb
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:404:63, endln:404:82
+        |vpiParent:
+        \_indexed_part_select: s_axi_wstrb (work@axi_interconnect.s_axi_wstrb), line:404:63, endln:404:96
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_wstrb.s_select), line:404:63, endln:404:71
+          |vpiParent:
+          \_operation: , line:404:63, endln:404:82
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_wstrb.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_wstrb.STRB_WIDTH), line:404:72, endln:404:82
+          |vpiParent:
+          \_operation: , line:404:63, endln:404:82
+          |vpiName:STRB_WIDTH
+          |vpiFullName:work@axi_interconnect.s_axi_wstrb.STRB_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.STRB_WIDTH), line:404:86, endln:404:96
+        |vpiParent:
+        \_indexed_part_select: s_axi_wstrb (work@axi_interconnect.s_axi_wstrb), line:404:63, endln:404:96
+        |vpiName:STRB_WIDTH
+        |vpiFullName:work@axi_interconnect.STRB_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_wstrb), line:404:25, endln:404:44
+      |vpiParent:
+      \_cont_assign: , line:404:25, endln:404:44
+      |vpiName:current_s_axi_wstrb
+      |vpiFullName:work@axi_interconnect.current_s_axi_wstrb
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_wstrb), line:404:25, endln:404:44
+  |vpiContAssign:
+  \_cont_assign: , line:405:25, endln:405:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.s_axi_wlast), line:405:63, endln:405:71
+      |vpiParent:
+      \_cont_assign: , line:405:25, endln:405:44
+      |vpiName:s_axi_wlast
+      |vpiFullName:work@axi_interconnect.s_axi_wlast
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.s_select), line:405:63, endln:405:71
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.s_axi_wlast), line:405:63, endln:405:71
+        |vpiName:s_select
+        |vpiFullName:work@axi_interconnect.s_select
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_wlast), line:405:25, endln:405:44
+      |vpiParent:
+      \_cont_assign: , line:405:25, endln:405:44
+      |vpiName:current_s_axi_wlast
+      |vpiFullName:work@axi_interconnect.current_s_axi_wlast
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_wlast), line:405:25, endln:405:44
+  |vpiContAssign:
+  \_cont_assign: , line:406:25, endln:406:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_wuser (work@axi_interconnect.s_axi_wuser), line:406:63, endln:406:98
+      |vpiParent:
+      \_cont_assign: , line:406:25, endln:406:44
+      |vpiName:s_axi_wuser
+      |vpiFullName:work@axi_interconnect.s_axi_wuser
+      |vpiDefName:s_axi_wuser
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:406:63, endln:406:83
+        |vpiParent:
+        \_indexed_part_select: s_axi_wuser (work@axi_interconnect.s_axi_wuser), line:406:63, endln:406:98
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_wuser.s_select), line:406:63, endln:406:71
+          |vpiParent:
+          \_operation: , line:406:63, endln:406:83
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_wuser.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_wuser.WUSER_WIDTH), line:406:72, endln:406:83
+          |vpiParent:
+          \_operation: , line:406:63, endln:406:83
+          |vpiName:WUSER_WIDTH
+          |vpiFullName:work@axi_interconnect.s_axi_wuser.WUSER_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.WUSER_WIDTH), line:406:87, endln:406:98
+        |vpiParent:
+        \_indexed_part_select: s_axi_wuser (work@axi_interconnect.s_axi_wuser), line:406:63, endln:406:98
+        |vpiName:WUSER_WIDTH
+        |vpiFullName:work@axi_interconnect.WUSER_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_wuser), line:406:25, endln:406:44
+      |vpiParent:
+      \_cont_assign: , line:406:25, endln:406:44
+      |vpiName:current_s_axi_wuser
+      |vpiFullName:work@axi_interconnect.current_s_axi_wuser
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_wuser), line:406:25, endln:406:44
+  |vpiContAssign:
+  \_cont_assign: , line:407:25, endln:407:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.s_axi_wvalid), line:407:64, endln:407:72
+      |vpiParent:
+      \_cont_assign: , line:407:25, endln:407:45
+      |vpiName:s_axi_wvalid
+      |vpiFullName:work@axi_interconnect.s_axi_wvalid
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.s_select), line:407:64, endln:407:72
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.s_axi_wvalid), line:407:64, endln:407:72
+        |vpiName:s_select
+        |vpiFullName:work@axi_interconnect.s_select
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_wvalid), line:407:25, endln:407:45
+      |vpiParent:
+      \_cont_assign: , line:407:25, endln:407:45
+      |vpiName:current_s_axi_wvalid
+      |vpiFullName:work@axi_interconnect.current_s_axi_wvalid
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_wvalid), line:407:25, endln:407:45
+  |vpiContAssign:
+  \_cont_assign: , line:408:25, endln:408:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.s_axi_wready), line:408:64, endln:408:72
+      |vpiParent:
+      \_cont_assign: , line:408:25, endln:408:45
+      |vpiName:s_axi_wready
+      |vpiFullName:work@axi_interconnect.s_axi_wready
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.s_select), line:408:64, endln:408:72
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.s_axi_wready), line:408:64, endln:408:72
+        |vpiName:s_select
+        |vpiFullName:work@axi_interconnect.s_select
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_wready), line:408:25, endln:408:45
+      |vpiParent:
+      \_cont_assign: , line:408:25, endln:408:45
+      |vpiName:current_s_axi_wready
+      |vpiFullName:work@axi_interconnect.current_s_axi_wready
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_wready), line:408:25, endln:408:45
+  |vpiContAssign:
+  \_cont_assign: , line:409:25, endln:409:42
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_bid (work@axi_interconnect.s_axi_bid), line:409:61, endln:409:90
+      |vpiParent:
+      \_cont_assign: , line:409:25, endln:409:42
+      |vpiName:s_axi_bid
+      |vpiFullName:work@axi_interconnect.s_axi_bid
+      |vpiDefName:s_axi_bid
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:409:61, endln:409:78
+        |vpiParent:
+        \_indexed_part_select: s_axi_bid (work@axi_interconnect.s_axi_bid), line:409:61, endln:409:90
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_bid.s_select), line:409:61, endln:409:69
+          |vpiParent:
+          \_operation: , line:409:61, endln:409:78
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_bid.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_bid.ID_WIDTH), line:409:70, endln:409:78
+          |vpiParent:
+          \_operation: , line:409:61, endln:409:78
+          |vpiName:ID_WIDTH
+          |vpiFullName:work@axi_interconnect.s_axi_bid.ID_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.ID_WIDTH), line:409:82, endln:409:90
+        |vpiParent:
+        \_indexed_part_select: s_axi_bid (work@axi_interconnect.s_axi_bid), line:409:61, endln:409:90
+        |vpiName:ID_WIDTH
+        |vpiFullName:work@axi_interconnect.ID_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_bid), line:409:25, endln:409:42
+      |vpiParent:
+      \_cont_assign: , line:409:25, endln:409:42
+      |vpiName:current_s_axi_bid
+      |vpiFullName:work@axi_interconnect.current_s_axi_bid
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_bid), line:409:25, endln:409:42
+  |vpiContAssign:
+  \_cont_assign: , line:410:25, endln:410:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_bresp (work@axi_interconnect.s_axi_bresp), line:410:63, endln:410:78
+      |vpiParent:
+      \_cont_assign: , line:410:25, endln:410:44
+      |vpiName:s_axi_bresp
+      |vpiFullName:work@axi_interconnect.s_axi_bresp
+      |vpiDefName:s_axi_bresp
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:410:63, endln:410:73
+        |vpiParent:
+        \_indexed_part_select: s_axi_bresp (work@axi_interconnect.s_axi_bresp), line:410:63, endln:410:78
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_bresp.s_select), line:410:63, endln:410:71
+          |vpiParent:
+          \_operation: , line:410:63, endln:410:73
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_bresp.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_constant: , line:410:72, endln:410:73
+          |vpiParent:
+          \_operation: , line:410:63, endln:410:73
+          |vpiDecompile:2
+          |vpiSize:64
+          |UINT:2
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:410:77, endln:410:78
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_bresp), line:410:25, endln:410:44
+      |vpiParent:
+      \_cont_assign: , line:410:25, endln:410:44
+      |vpiName:current_s_axi_bresp
+      |vpiFullName:work@axi_interconnect.current_s_axi_bresp
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_bresp), line:410:25, endln:410:44
+  |vpiContAssign:
+  \_cont_assign: , line:411:25, endln:411:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_buser (work@axi_interconnect.s_axi_buser), line:411:63, endln:411:98
+      |vpiParent:
+      \_cont_assign: , line:411:25, endln:411:44
+      |vpiName:s_axi_buser
+      |vpiFullName:work@axi_interconnect.s_axi_buser
+      |vpiDefName:s_axi_buser
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:411:63, endln:411:83
+        |vpiParent:
+        \_indexed_part_select: s_axi_buser (work@axi_interconnect.s_axi_buser), line:411:63, endln:411:98
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_buser.s_select), line:411:63, endln:411:71
+          |vpiParent:
+          \_operation: , line:411:63, endln:411:83
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_buser.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_buser.BUSER_WIDTH), line:411:72, endln:411:83
+          |vpiParent:
+          \_operation: , line:411:63, endln:411:83
+          |vpiName:BUSER_WIDTH
+          |vpiFullName:work@axi_interconnect.s_axi_buser.BUSER_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.BUSER_WIDTH), line:411:87, endln:411:98
+        |vpiParent:
+        \_indexed_part_select: s_axi_buser (work@axi_interconnect.s_axi_buser), line:411:63, endln:411:98
+        |vpiName:BUSER_WIDTH
+        |vpiFullName:work@axi_interconnect.BUSER_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_buser), line:411:25, endln:411:44
+      |vpiParent:
+      \_cont_assign: , line:411:25, endln:411:44
+      |vpiName:current_s_axi_buser
+      |vpiFullName:work@axi_interconnect.current_s_axi_buser
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_buser), line:411:25, endln:411:44
+  |vpiContAssign:
+  \_cont_assign: , line:412:25, endln:412:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.s_axi_bvalid), line:412:64, endln:412:72
+      |vpiParent:
+      \_cont_assign: , line:412:25, endln:412:45
+      |vpiName:s_axi_bvalid
+      |vpiFullName:work@axi_interconnect.s_axi_bvalid
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.s_select), line:412:64, endln:412:72
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.s_axi_bvalid), line:412:64, endln:412:72
+        |vpiName:s_select
+        |vpiFullName:work@axi_interconnect.s_select
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_bvalid), line:412:25, endln:412:45
+      |vpiParent:
+      \_cont_assign: , line:412:25, endln:412:45
+      |vpiName:current_s_axi_bvalid
+      |vpiFullName:work@axi_interconnect.current_s_axi_bvalid
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_bvalid), line:412:25, endln:412:45
+  |vpiContAssign:
+  \_cont_assign: , line:413:25, endln:413:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.s_axi_bready), line:413:64, endln:413:72
+      |vpiParent:
+      \_cont_assign: , line:413:25, endln:413:45
+      |vpiName:s_axi_bready
+      |vpiFullName:work@axi_interconnect.s_axi_bready
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.s_select), line:413:64, endln:413:72
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.s_axi_bready), line:413:64, endln:413:72
+        |vpiName:s_select
+        |vpiFullName:work@axi_interconnect.s_select
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_bready), line:413:25, endln:413:45
+      |vpiParent:
+      \_cont_assign: , line:413:25, endln:413:45
+      |vpiName:current_s_axi_bready
+      |vpiFullName:work@axi_interconnect.current_s_axi_bready
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_bready), line:413:25, endln:413:45
+  |vpiContAssign:
+  \_cont_assign: , line:414:25, endln:414:43
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_arid (work@axi_interconnect.s_axi_arid), line:414:62, endln:414:91
+      |vpiParent:
+      \_cont_assign: , line:414:25, endln:414:43
+      |vpiName:s_axi_arid
+      |vpiFullName:work@axi_interconnect.s_axi_arid
+      |vpiDefName:s_axi_arid
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:414:62, endln:414:79
+        |vpiParent:
+        \_indexed_part_select: s_axi_arid (work@axi_interconnect.s_axi_arid), line:414:62, endln:414:91
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_arid.s_select), line:414:62, endln:414:70
+          |vpiParent:
+          \_operation: , line:414:62, endln:414:79
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_arid.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_arid.ID_WIDTH), line:414:71, endln:414:79
+          |vpiParent:
+          \_operation: , line:414:62, endln:414:79
+          |vpiName:ID_WIDTH
+          |vpiFullName:work@axi_interconnect.s_axi_arid.ID_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.ID_WIDTH), line:414:83, endln:414:91
+        |vpiParent:
+        \_indexed_part_select: s_axi_arid (work@axi_interconnect.s_axi_arid), line:414:62, endln:414:91
+        |vpiName:ID_WIDTH
+        |vpiFullName:work@axi_interconnect.ID_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_arid), line:414:25, endln:414:43
+      |vpiParent:
+      \_cont_assign: , line:414:25, endln:414:43
+      |vpiName:current_s_axi_arid
+      |vpiFullName:work@axi_interconnect.current_s_axi_arid
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_arid), line:414:25, endln:414:43
+  |vpiContAssign:
+  \_cont_assign: , line:415:25, endln:415:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_araddr (work@axi_interconnect.s_axi_araddr), line:415:64, endln:415:97
+      |vpiParent:
+      \_cont_assign: , line:415:25, endln:415:45
+      |vpiName:s_axi_araddr
+      |vpiFullName:work@axi_interconnect.s_axi_araddr
+      |vpiDefName:s_axi_araddr
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:415:64, endln:415:83
+        |vpiParent:
+        \_indexed_part_select: s_axi_araddr (work@axi_interconnect.s_axi_araddr), line:415:64, endln:415:97
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_araddr.s_select), line:415:64, endln:415:72
+          |vpiParent:
+          \_operation: , line:415:64, endln:415:83
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_araddr.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_araddr.ADDR_WIDTH), line:415:73, endln:415:83
+          |vpiParent:
+          \_operation: , line:415:64, endln:415:83
+          |vpiName:ADDR_WIDTH
+          |vpiFullName:work@axi_interconnect.s_axi_araddr.ADDR_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.ADDR_WIDTH), line:415:87, endln:415:97
+        |vpiParent:
+        \_indexed_part_select: s_axi_araddr (work@axi_interconnect.s_axi_araddr), line:415:64, endln:415:97
+        |vpiName:ADDR_WIDTH
+        |vpiFullName:work@axi_interconnect.ADDR_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_araddr), line:415:25, endln:415:45
+      |vpiParent:
+      \_cont_assign: , line:415:25, endln:415:45
+      |vpiName:current_s_axi_araddr
+      |vpiFullName:work@axi_interconnect.current_s_axi_araddr
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_araddr), line:415:25, endln:415:45
+  |vpiContAssign:
+  \_cont_assign: , line:416:25, endln:416:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_arlen (work@axi_interconnect.s_axi_arlen), line:416:63, endln:416:78
+      |vpiParent:
+      \_cont_assign: , line:416:25, endln:416:44
+      |vpiName:s_axi_arlen
+      |vpiFullName:work@axi_interconnect.s_axi_arlen
+      |vpiDefName:s_axi_arlen
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:416:63, endln:416:73
+        |vpiParent:
+        \_indexed_part_select: s_axi_arlen (work@axi_interconnect.s_axi_arlen), line:416:63, endln:416:78
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_arlen.s_select), line:416:63, endln:416:71
+          |vpiParent:
+          \_operation: , line:416:63, endln:416:73
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_arlen.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_constant: , line:416:72, endln:416:73
+          |vpiParent:
+          \_operation: , line:416:63, endln:416:73
+          |vpiDecompile:8
+          |vpiSize:64
+          |UINT:8
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:416:77, endln:416:78
+        |vpiDecompile:8
+        |vpiSize:64
+        |UINT:8
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_arlen), line:416:25, endln:416:44
+      |vpiParent:
+      \_cont_assign: , line:416:25, endln:416:44
+      |vpiName:current_s_axi_arlen
+      |vpiFullName:work@axi_interconnect.current_s_axi_arlen
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_arlen), line:416:25, endln:416:44
+  |vpiContAssign:
+  \_cont_assign: , line:417:25, endln:417:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_arsize (work@axi_interconnect.s_axi_arsize), line:417:64, endln:417:79
+      |vpiParent:
+      \_cont_assign: , line:417:25, endln:417:45
+      |vpiName:s_axi_arsize
+      |vpiFullName:work@axi_interconnect.s_axi_arsize
+      |vpiDefName:s_axi_arsize
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:417:64, endln:417:74
+        |vpiParent:
+        \_indexed_part_select: s_axi_arsize (work@axi_interconnect.s_axi_arsize), line:417:64, endln:417:79
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_arsize.s_select), line:417:64, endln:417:72
+          |vpiParent:
+          \_operation: , line:417:64, endln:417:74
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_arsize.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_constant: , line:417:73, endln:417:74
+          |vpiParent:
+          \_operation: , line:417:64, endln:417:74
+          |vpiDecompile:3
+          |vpiSize:64
+          |UINT:3
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:417:78, endln:417:79
+        |vpiDecompile:3
+        |vpiSize:64
+        |UINT:3
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_arsize), line:417:25, endln:417:45
+      |vpiParent:
+      \_cont_assign: , line:417:25, endln:417:45
+      |vpiName:current_s_axi_arsize
+      |vpiFullName:work@axi_interconnect.current_s_axi_arsize
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_arsize), line:417:25, endln:417:45
+  |vpiContAssign:
+  \_cont_assign: , line:418:25, endln:418:46
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_arburst (work@axi_interconnect.s_axi_arburst), line:418:65, endln:418:80
+      |vpiParent:
+      \_cont_assign: , line:418:25, endln:418:46
+      |vpiName:s_axi_arburst
+      |vpiFullName:work@axi_interconnect.s_axi_arburst
+      |vpiDefName:s_axi_arburst
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:418:65, endln:418:75
+        |vpiParent:
+        \_indexed_part_select: s_axi_arburst (work@axi_interconnect.s_axi_arburst), line:418:65, endln:418:80
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_arburst.s_select), line:418:65, endln:418:73
+          |vpiParent:
+          \_operation: , line:418:65, endln:418:75
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_arburst.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_constant: , line:418:74, endln:418:75
+          |vpiParent:
+          \_operation: , line:418:65, endln:418:75
+          |vpiDecompile:2
+          |vpiSize:64
+          |UINT:2
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:418:79, endln:418:80
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_arburst), line:418:25, endln:418:46
+      |vpiParent:
+      \_cont_assign: , line:418:25, endln:418:46
+      |vpiName:current_s_axi_arburst
+      |vpiFullName:work@axi_interconnect.current_s_axi_arburst
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_arburst), line:418:25, endln:418:46
+  |vpiContAssign:
+  \_cont_assign: , line:419:25, endln:419:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.s_axi_arlock), line:419:64, endln:419:72
+      |vpiParent:
+      \_cont_assign: , line:419:25, endln:419:45
+      |vpiName:s_axi_arlock
+      |vpiFullName:work@axi_interconnect.s_axi_arlock
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.s_select), line:419:64, endln:419:72
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.s_axi_arlock), line:419:64, endln:419:72
+        |vpiName:s_select
+        |vpiFullName:work@axi_interconnect.s_select
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_arlock), line:419:25, endln:419:45
+      |vpiParent:
+      \_cont_assign: , line:419:25, endln:419:45
+      |vpiName:current_s_axi_arlock
+      |vpiFullName:work@axi_interconnect.current_s_axi_arlock
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_arlock), line:419:25, endln:419:45
+  |vpiContAssign:
+  \_cont_assign: , line:420:25, endln:420:46
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_arcache (work@axi_interconnect.s_axi_arcache), line:420:65, endln:420:80
+      |vpiParent:
+      \_cont_assign: , line:420:25, endln:420:46
+      |vpiName:s_axi_arcache
+      |vpiFullName:work@axi_interconnect.s_axi_arcache
+      |vpiDefName:s_axi_arcache
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:420:65, endln:420:75
+        |vpiParent:
+        \_indexed_part_select: s_axi_arcache (work@axi_interconnect.s_axi_arcache), line:420:65, endln:420:80
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_arcache.s_select), line:420:65, endln:420:73
+          |vpiParent:
+          \_operation: , line:420:65, endln:420:75
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_arcache.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_constant: , line:420:74, endln:420:75
+          |vpiParent:
+          \_operation: , line:420:65, endln:420:75
+          |vpiDecompile:4
+          |vpiSize:64
+          |UINT:4
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:420:79, endln:420:80
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_arcache), line:420:25, endln:420:46
+      |vpiParent:
+      \_cont_assign: , line:420:25, endln:420:46
+      |vpiName:current_s_axi_arcache
+      |vpiFullName:work@axi_interconnect.current_s_axi_arcache
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_arcache), line:420:25, endln:420:46
+  |vpiContAssign:
+  \_cont_assign: , line:421:25, endln:421:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_arprot (work@axi_interconnect.s_axi_arprot), line:421:64, endln:421:79
+      |vpiParent:
+      \_cont_assign: , line:421:25, endln:421:45
+      |vpiName:s_axi_arprot
+      |vpiFullName:work@axi_interconnect.s_axi_arprot
+      |vpiDefName:s_axi_arprot
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:421:64, endln:421:74
+        |vpiParent:
+        \_indexed_part_select: s_axi_arprot (work@axi_interconnect.s_axi_arprot), line:421:64, endln:421:79
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_arprot.s_select), line:421:64, endln:421:72
+          |vpiParent:
+          \_operation: , line:421:64, endln:421:74
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_arprot.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_constant: , line:421:73, endln:421:74
+          |vpiParent:
+          \_operation: , line:421:64, endln:421:74
+          |vpiDecompile:3
+          |vpiSize:64
+          |UINT:3
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:421:78, endln:421:79
+        |vpiDecompile:3
+        |vpiSize:64
+        |UINT:3
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_arprot), line:421:25, endln:421:45
+      |vpiParent:
+      \_cont_assign: , line:421:25, endln:421:45
+      |vpiName:current_s_axi_arprot
+      |vpiFullName:work@axi_interconnect.current_s_axi_arprot
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_arprot), line:421:25, endln:421:45
+  |vpiContAssign:
+  \_cont_assign: , line:422:25, endln:422:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_arqos (work@axi_interconnect.s_axi_arqos), line:422:63, endln:422:78
+      |vpiParent:
+      \_cont_assign: , line:422:25, endln:422:44
+      |vpiName:s_axi_arqos
+      |vpiFullName:work@axi_interconnect.s_axi_arqos
+      |vpiDefName:s_axi_arqos
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:422:63, endln:422:73
+        |vpiParent:
+        \_indexed_part_select: s_axi_arqos (work@axi_interconnect.s_axi_arqos), line:422:63, endln:422:78
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_arqos.s_select), line:422:63, endln:422:71
+          |vpiParent:
+          \_operation: , line:422:63, endln:422:73
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_arqos.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_constant: , line:422:72, endln:422:73
+          |vpiParent:
+          \_operation: , line:422:63, endln:422:73
+          |vpiDecompile:4
+          |vpiSize:64
+          |UINT:4
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:422:77, endln:422:78
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_arqos), line:422:25, endln:422:44
+      |vpiParent:
+      \_cont_assign: , line:422:25, endln:422:44
+      |vpiName:current_s_axi_arqos
+      |vpiFullName:work@axi_interconnect.current_s_axi_arqos
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_arqos), line:422:25, endln:422:44
+  |vpiContAssign:
+  \_cont_assign: , line:423:25, endln:423:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_aruser (work@axi_interconnect.s_axi_aruser), line:423:64, endln:423:101
+      |vpiParent:
+      \_cont_assign: , line:423:25, endln:423:45
+      |vpiName:s_axi_aruser
+      |vpiFullName:work@axi_interconnect.s_axi_aruser
+      |vpiDefName:s_axi_aruser
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:423:64, endln:423:85
+        |vpiParent:
+        \_indexed_part_select: s_axi_aruser (work@axi_interconnect.s_axi_aruser), line:423:64, endln:423:101
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_aruser.s_select), line:423:64, endln:423:72
+          |vpiParent:
+          \_operation: , line:423:64, endln:423:85
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_aruser.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_aruser.ARUSER_WIDTH), line:423:73, endln:423:85
+          |vpiParent:
+          \_operation: , line:423:64, endln:423:85
+          |vpiName:ARUSER_WIDTH
+          |vpiFullName:work@axi_interconnect.s_axi_aruser.ARUSER_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.ARUSER_WIDTH), line:423:89, endln:423:101
+        |vpiParent:
+        \_indexed_part_select: s_axi_aruser (work@axi_interconnect.s_axi_aruser), line:423:64, endln:423:101
+        |vpiName:ARUSER_WIDTH
+        |vpiFullName:work@axi_interconnect.ARUSER_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_aruser), line:423:25, endln:423:45
+      |vpiParent:
+      \_cont_assign: , line:423:25, endln:423:45
+      |vpiName:current_s_axi_aruser
+      |vpiFullName:work@axi_interconnect.current_s_axi_aruser
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_aruser), line:423:25, endln:423:45
+  |vpiContAssign:
+  \_cont_assign: , line:424:25, endln:424:46
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.s_axi_arvalid), line:424:65, endln:424:73
+      |vpiParent:
+      \_cont_assign: , line:424:25, endln:424:46
+      |vpiName:s_axi_arvalid
+      |vpiFullName:work@axi_interconnect.s_axi_arvalid
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.s_select), line:424:65, endln:424:73
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.s_axi_arvalid), line:424:65, endln:424:73
+        |vpiName:s_select
+        |vpiFullName:work@axi_interconnect.s_select
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_arvalid), line:424:25, endln:424:46
+      |vpiParent:
+      \_cont_assign: , line:424:25, endln:424:46
+      |vpiName:current_s_axi_arvalid
+      |vpiFullName:work@axi_interconnect.current_s_axi_arvalid
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_arvalid), line:424:25, endln:424:46
+  |vpiContAssign:
+  \_cont_assign: , line:425:25, endln:425:46
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.s_axi_arready), line:425:65, endln:425:73
+      |vpiParent:
+      \_cont_assign: , line:425:25, endln:425:46
+      |vpiName:s_axi_arready
+      |vpiFullName:work@axi_interconnect.s_axi_arready
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.s_select), line:425:65, endln:425:73
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.s_axi_arready), line:425:65, endln:425:73
+        |vpiName:s_select
+        |vpiFullName:work@axi_interconnect.s_select
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_arready), line:425:25, endln:425:46
+      |vpiParent:
+      \_cont_assign: , line:425:25, endln:425:46
+      |vpiName:current_s_axi_arready
+      |vpiFullName:work@axi_interconnect.current_s_axi_arready
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_arready), line:425:25, endln:425:46
+  |vpiContAssign:
+  \_cont_assign: , line:426:25, endln:426:42
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_rid (work@axi_interconnect.s_axi_rid), line:426:61, endln:426:90
+      |vpiParent:
+      \_cont_assign: , line:426:25, endln:426:42
+      |vpiName:s_axi_rid
+      |vpiFullName:work@axi_interconnect.s_axi_rid
+      |vpiDefName:s_axi_rid
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:426:61, endln:426:78
+        |vpiParent:
+        \_indexed_part_select: s_axi_rid (work@axi_interconnect.s_axi_rid), line:426:61, endln:426:90
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_rid.s_select), line:426:61, endln:426:69
+          |vpiParent:
+          \_operation: , line:426:61, endln:426:78
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_rid.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_rid.ID_WIDTH), line:426:70, endln:426:78
+          |vpiParent:
+          \_operation: , line:426:61, endln:426:78
+          |vpiName:ID_WIDTH
+          |vpiFullName:work@axi_interconnect.s_axi_rid.ID_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.ID_WIDTH), line:426:82, endln:426:90
+        |vpiParent:
+        \_indexed_part_select: s_axi_rid (work@axi_interconnect.s_axi_rid), line:426:61, endln:426:90
+        |vpiName:ID_WIDTH
+        |vpiFullName:work@axi_interconnect.ID_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_rid), line:426:25, endln:426:42
+      |vpiParent:
+      \_cont_assign: , line:426:25, endln:426:42
+      |vpiName:current_s_axi_rid
+      |vpiFullName:work@axi_interconnect.current_s_axi_rid
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_rid), line:426:25, endln:426:42
+  |vpiContAssign:
+  \_cont_assign: , line:427:25, endln:427:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_rdata (work@axi_interconnect.s_axi_rdata), line:427:63, endln:427:96
+      |vpiParent:
+      \_cont_assign: , line:427:25, endln:427:44
+      |vpiName:s_axi_rdata
+      |vpiFullName:work@axi_interconnect.s_axi_rdata
+      |vpiDefName:s_axi_rdata
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:427:63, endln:427:82
+        |vpiParent:
+        \_indexed_part_select: s_axi_rdata (work@axi_interconnect.s_axi_rdata), line:427:63, endln:427:96
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_rdata.s_select), line:427:63, endln:427:71
+          |vpiParent:
+          \_operation: , line:427:63, endln:427:82
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_rdata.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_rdata.DATA_WIDTH), line:427:72, endln:427:82
+          |vpiParent:
+          \_operation: , line:427:63, endln:427:82
+          |vpiName:DATA_WIDTH
+          |vpiFullName:work@axi_interconnect.s_axi_rdata.DATA_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.DATA_WIDTH), line:427:86, endln:427:96
+        |vpiParent:
+        \_indexed_part_select: s_axi_rdata (work@axi_interconnect.s_axi_rdata), line:427:63, endln:427:96
+        |vpiName:DATA_WIDTH
+        |vpiFullName:work@axi_interconnect.DATA_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_rdata), line:427:25, endln:427:44
+      |vpiParent:
+      \_cont_assign: , line:427:25, endln:427:44
+      |vpiName:current_s_axi_rdata
+      |vpiFullName:work@axi_interconnect.current_s_axi_rdata
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_rdata), line:427:25, endln:427:44
+  |vpiContAssign:
+  \_cont_assign: , line:428:25, endln:428:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_rresp (work@axi_interconnect.s_axi_rresp), line:428:63, endln:428:78
+      |vpiParent:
+      \_cont_assign: , line:428:25, endln:428:44
+      |vpiName:s_axi_rresp
+      |vpiFullName:work@axi_interconnect.s_axi_rresp
+      |vpiDefName:s_axi_rresp
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:428:63, endln:428:73
+        |vpiParent:
+        \_indexed_part_select: s_axi_rresp (work@axi_interconnect.s_axi_rresp), line:428:63, endln:428:78
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_rresp.s_select), line:428:63, endln:428:71
+          |vpiParent:
+          \_operation: , line:428:63, endln:428:73
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_rresp.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_constant: , line:428:72, endln:428:73
+          |vpiParent:
+          \_operation: , line:428:63, endln:428:73
+          |vpiDecompile:2
+          |vpiSize:64
+          |UINT:2
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:428:77, endln:428:78
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_rresp), line:428:25, endln:428:44
+      |vpiParent:
+      \_cont_assign: , line:428:25, endln:428:44
+      |vpiName:current_s_axi_rresp
+      |vpiFullName:work@axi_interconnect.current_s_axi_rresp
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_rresp), line:428:25, endln:428:44
+  |vpiContAssign:
+  \_cont_assign: , line:429:25, endln:429:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.s_axi_rlast), line:429:63, endln:429:71
+      |vpiParent:
+      \_cont_assign: , line:429:25, endln:429:44
+      |vpiName:s_axi_rlast
+      |vpiFullName:work@axi_interconnect.s_axi_rlast
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.s_select), line:429:63, endln:429:71
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.s_axi_rlast), line:429:63, endln:429:71
+        |vpiName:s_select
+        |vpiFullName:work@axi_interconnect.s_select
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_rlast), line:429:25, endln:429:44
+      |vpiParent:
+      \_cont_assign: , line:429:25, endln:429:44
+      |vpiName:current_s_axi_rlast
+      |vpiFullName:work@axi_interconnect.current_s_axi_rlast
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_rlast), line:429:25, endln:429:44
+  |vpiContAssign:
+  \_cont_assign: , line:430:25, endln:430:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: s_axi_ruser (work@axi_interconnect.s_axi_ruser), line:430:63, endln:430:98
+      |vpiParent:
+      \_cont_assign: , line:430:25, endln:430:44
+      |vpiName:s_axi_ruser
+      |vpiFullName:work@axi_interconnect.s_axi_ruser
+      |vpiDefName:s_axi_ruser
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:430:63, endln:430:83
+        |vpiParent:
+        \_indexed_part_select: s_axi_ruser (work@axi_interconnect.s_axi_ruser), line:430:63, endln:430:98
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_ruser.s_select), line:430:63, endln:430:71
+          |vpiParent:
+          \_operation: , line:430:63, endln:430:83
+          |vpiName:s_select
+          |vpiFullName:work@axi_interconnect.s_axi_ruser.s_select
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.s_axi_ruser.RUSER_WIDTH), line:430:72, endln:430:83
+          |vpiParent:
+          \_operation: , line:430:63, endln:430:83
+          |vpiName:RUSER_WIDTH
+          |vpiFullName:work@axi_interconnect.s_axi_ruser.RUSER_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.RUSER_WIDTH), line:430:87, endln:430:98
+        |vpiParent:
+        \_indexed_part_select: s_axi_ruser (work@axi_interconnect.s_axi_ruser), line:430:63, endln:430:98
+        |vpiName:RUSER_WIDTH
+        |vpiFullName:work@axi_interconnect.RUSER_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_ruser), line:430:25, endln:430:44
+      |vpiParent:
+      \_cont_assign: , line:430:25, endln:430:44
+      |vpiName:current_s_axi_ruser
+      |vpiFullName:work@axi_interconnect.current_s_axi_ruser
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_ruser), line:430:25, endln:430:44
+  |vpiContAssign:
+  \_cont_assign: , line:431:25, endln:431:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.s_axi_rvalid), line:431:64, endln:431:72
+      |vpiParent:
+      \_cont_assign: , line:431:25, endln:431:45
+      |vpiName:s_axi_rvalid
+      |vpiFullName:work@axi_interconnect.s_axi_rvalid
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.s_select), line:431:64, endln:431:72
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.s_axi_rvalid), line:431:64, endln:431:72
+        |vpiName:s_select
+        |vpiFullName:work@axi_interconnect.s_select
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_rvalid), line:431:25, endln:431:45
+      |vpiParent:
+      \_cont_assign: , line:431:25, endln:431:45
+      |vpiName:current_s_axi_rvalid
+      |vpiFullName:work@axi_interconnect.current_s_axi_rvalid
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_rvalid), line:431:25, endln:431:45
+  |vpiContAssign:
+  \_cont_assign: , line:432:25, endln:432:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.s_axi_rready), line:432:64, endln:432:72
+      |vpiParent:
+      \_cont_assign: , line:432:25, endln:432:45
+      |vpiName:s_axi_rready
+      |vpiFullName:work@axi_interconnect.s_axi_rready
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.s_select), line:432:64, endln:432:72
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.s_axi_rready), line:432:64, endln:432:72
+        |vpiName:s_select
+        |vpiFullName:work@axi_interconnect.s_select
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.s_select), line:389:46, endln:389:54
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_s_axi_rready), line:432:25, endln:432:45
+      |vpiParent:
+      \_cont_assign: , line:432:25, endln:432:45
+      |vpiName:current_s_axi_rready
+      |vpiFullName:work@axi_interconnect.current_s_axi_rready
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_s_axi_rready), line:432:25, endln:432:45
+  |vpiContAssign:
+  \_cont_assign: , line:435:25, endln:435:43
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_awid (work@axi_interconnect.m_axi_awid), line:435:62, endln:435:95
+      |vpiParent:
+      \_cont_assign: , line:435:25, endln:435:43
+      |vpiName:m_axi_awid
+      |vpiFullName:work@axi_interconnect.m_axi_awid
+      |vpiDefName:m_axi_awid
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:435:62, endln:435:83
+        |vpiParent:
+        \_indexed_part_select: m_axi_awid (work@axi_interconnect.m_axi_awid), line:435:62, endln:435:95
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_awid.m_select_reg), line:435:62, endln:435:74
+          |vpiParent:
+          \_operation: , line:435:62, endln:435:83
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_awid.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_awid.ID_WIDTH), line:435:75, endln:435:83
+          |vpiParent:
+          \_operation: , line:435:62, endln:435:83
+          |vpiName:ID_WIDTH
+          |vpiFullName:work@axi_interconnect.m_axi_awid.ID_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.ID_WIDTH), line:435:87, endln:435:95
+        |vpiParent:
+        \_indexed_part_select: m_axi_awid (work@axi_interconnect.m_axi_awid), line:435:62, endln:435:95
+        |vpiName:ID_WIDTH
+        |vpiFullName:work@axi_interconnect.ID_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_awid), line:435:25, endln:435:43
+      |vpiParent:
+      \_cont_assign: , line:435:25, endln:435:43
+      |vpiName:current_m_axi_awid
+      |vpiFullName:work@axi_interconnect.current_m_axi_awid
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_awid), line:435:25, endln:435:43
+  |vpiContAssign:
+  \_cont_assign: , line:436:25, endln:436:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_awaddr (work@axi_interconnect.m_axi_awaddr), line:436:64, endln:436:101
+      |vpiParent:
+      \_cont_assign: , line:436:25, endln:436:45
+      |vpiName:m_axi_awaddr
+      |vpiFullName:work@axi_interconnect.m_axi_awaddr
+      |vpiDefName:m_axi_awaddr
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:436:64, endln:436:87
+        |vpiParent:
+        \_indexed_part_select: m_axi_awaddr (work@axi_interconnect.m_axi_awaddr), line:436:64, endln:436:101
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_awaddr.m_select_reg), line:436:64, endln:436:76
+          |vpiParent:
+          \_operation: , line:436:64, endln:436:87
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_awaddr.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_awaddr.ADDR_WIDTH), line:436:77, endln:436:87
+          |vpiParent:
+          \_operation: , line:436:64, endln:436:87
+          |vpiName:ADDR_WIDTH
+          |vpiFullName:work@axi_interconnect.m_axi_awaddr.ADDR_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.ADDR_WIDTH), line:436:91, endln:436:101
+        |vpiParent:
+        \_indexed_part_select: m_axi_awaddr (work@axi_interconnect.m_axi_awaddr), line:436:64, endln:436:101
+        |vpiName:ADDR_WIDTH
+        |vpiFullName:work@axi_interconnect.ADDR_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_awaddr), line:436:25, endln:436:45
+      |vpiParent:
+      \_cont_assign: , line:436:25, endln:436:45
+      |vpiName:current_m_axi_awaddr
+      |vpiFullName:work@axi_interconnect.current_m_axi_awaddr
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_awaddr), line:436:25, endln:436:45
+  |vpiContAssign:
+  \_cont_assign: , line:437:25, endln:437:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_awlen (work@axi_interconnect.m_axi_awlen), line:437:63, endln:437:82
+      |vpiParent:
+      \_cont_assign: , line:437:25, endln:437:44
+      |vpiName:m_axi_awlen
+      |vpiFullName:work@axi_interconnect.m_axi_awlen
+      |vpiDefName:m_axi_awlen
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:437:63, endln:437:77
+        |vpiParent:
+        \_indexed_part_select: m_axi_awlen (work@axi_interconnect.m_axi_awlen), line:437:63, endln:437:82
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_awlen.m_select_reg), line:437:63, endln:437:75
+          |vpiParent:
+          \_operation: , line:437:63, endln:437:77
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_awlen.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_constant: , line:437:76, endln:437:77
+          |vpiParent:
+          \_operation: , line:437:63, endln:437:77
+          |vpiDecompile:8
+          |vpiSize:64
+          |UINT:8
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:437:81, endln:437:82
+        |vpiDecompile:8
+        |vpiSize:64
+        |UINT:8
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_awlen), line:437:25, endln:437:44
+      |vpiParent:
+      \_cont_assign: , line:437:25, endln:437:44
+      |vpiName:current_m_axi_awlen
+      |vpiFullName:work@axi_interconnect.current_m_axi_awlen
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_awlen), line:437:25, endln:437:44
+  |vpiContAssign:
+  \_cont_assign: , line:438:25, endln:438:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_awsize (work@axi_interconnect.m_axi_awsize), line:438:64, endln:438:83
+      |vpiParent:
+      \_cont_assign: , line:438:25, endln:438:45
+      |vpiName:m_axi_awsize
+      |vpiFullName:work@axi_interconnect.m_axi_awsize
+      |vpiDefName:m_axi_awsize
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:438:64, endln:438:78
+        |vpiParent:
+        \_indexed_part_select: m_axi_awsize (work@axi_interconnect.m_axi_awsize), line:438:64, endln:438:83
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_awsize.m_select_reg), line:438:64, endln:438:76
+          |vpiParent:
+          \_operation: , line:438:64, endln:438:78
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_awsize.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_constant: , line:438:77, endln:438:78
+          |vpiParent:
+          \_operation: , line:438:64, endln:438:78
+          |vpiDecompile:3
+          |vpiSize:64
+          |UINT:3
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:438:82, endln:438:83
+        |vpiDecompile:3
+        |vpiSize:64
+        |UINT:3
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_awsize), line:438:25, endln:438:45
+      |vpiParent:
+      \_cont_assign: , line:438:25, endln:438:45
+      |vpiName:current_m_axi_awsize
+      |vpiFullName:work@axi_interconnect.current_m_axi_awsize
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_awsize), line:438:25, endln:438:45
+  |vpiContAssign:
+  \_cont_assign: , line:439:25, endln:439:46
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_awburst (work@axi_interconnect.m_axi_awburst), line:439:65, endln:439:84
+      |vpiParent:
+      \_cont_assign: , line:439:25, endln:439:46
+      |vpiName:m_axi_awburst
+      |vpiFullName:work@axi_interconnect.m_axi_awburst
+      |vpiDefName:m_axi_awburst
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:439:65, endln:439:79
+        |vpiParent:
+        \_indexed_part_select: m_axi_awburst (work@axi_interconnect.m_axi_awburst), line:439:65, endln:439:84
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_awburst.m_select_reg), line:439:65, endln:439:77
+          |vpiParent:
+          \_operation: , line:439:65, endln:439:79
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_awburst.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_constant: , line:439:78, endln:439:79
+          |vpiParent:
+          \_operation: , line:439:65, endln:439:79
+          |vpiDecompile:2
+          |vpiSize:64
+          |UINT:2
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:439:83, endln:439:84
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_awburst), line:439:25, endln:439:46
+      |vpiParent:
+      \_cont_assign: , line:439:25, endln:439:46
+      |vpiName:current_m_axi_awburst
+      |vpiFullName:work@axi_interconnect.current_m_axi_awburst
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_awburst), line:439:25, endln:439:46
+  |vpiContAssign:
+  \_cont_assign: , line:440:25, endln:440:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.m_axi_awlock), line:440:64, endln:440:76
+      |vpiParent:
+      \_cont_assign: , line:440:25, endln:440:45
+      |vpiName:m_axi_awlock
+      |vpiFullName:work@axi_interconnect.m_axi_awlock
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.m_select_reg), line:440:64, endln:440:76
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.m_axi_awlock), line:440:64, endln:440:76
+        |vpiName:m_select_reg
+        |vpiFullName:work@axi_interconnect.m_select_reg
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_awlock), line:440:25, endln:440:45
+      |vpiParent:
+      \_cont_assign: , line:440:25, endln:440:45
+      |vpiName:current_m_axi_awlock
+      |vpiFullName:work@axi_interconnect.current_m_axi_awlock
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_awlock), line:440:25, endln:440:45
+  |vpiContAssign:
+  \_cont_assign: , line:441:25, endln:441:46
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_awcache (work@axi_interconnect.m_axi_awcache), line:441:65, endln:441:84
+      |vpiParent:
+      \_cont_assign: , line:441:25, endln:441:46
+      |vpiName:m_axi_awcache
+      |vpiFullName:work@axi_interconnect.m_axi_awcache
+      |vpiDefName:m_axi_awcache
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:441:65, endln:441:79
+        |vpiParent:
+        \_indexed_part_select: m_axi_awcache (work@axi_interconnect.m_axi_awcache), line:441:65, endln:441:84
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_awcache.m_select_reg), line:441:65, endln:441:77
+          |vpiParent:
+          \_operation: , line:441:65, endln:441:79
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_awcache.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_constant: , line:441:78, endln:441:79
+          |vpiParent:
+          \_operation: , line:441:65, endln:441:79
+          |vpiDecompile:4
+          |vpiSize:64
+          |UINT:4
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:441:83, endln:441:84
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_awcache), line:441:25, endln:441:46
+      |vpiParent:
+      \_cont_assign: , line:441:25, endln:441:46
+      |vpiName:current_m_axi_awcache
+      |vpiFullName:work@axi_interconnect.current_m_axi_awcache
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_awcache), line:441:25, endln:441:46
+  |vpiContAssign:
+  \_cont_assign: , line:442:25, endln:442:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_awprot (work@axi_interconnect.m_axi_awprot), line:442:64, endln:442:83
+      |vpiParent:
+      \_cont_assign: , line:442:25, endln:442:45
+      |vpiName:m_axi_awprot
+      |vpiFullName:work@axi_interconnect.m_axi_awprot
+      |vpiDefName:m_axi_awprot
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:442:64, endln:442:78
+        |vpiParent:
+        \_indexed_part_select: m_axi_awprot (work@axi_interconnect.m_axi_awprot), line:442:64, endln:442:83
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_awprot.m_select_reg), line:442:64, endln:442:76
+          |vpiParent:
+          \_operation: , line:442:64, endln:442:78
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_awprot.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_constant: , line:442:77, endln:442:78
+          |vpiParent:
+          \_operation: , line:442:64, endln:442:78
+          |vpiDecompile:3
+          |vpiSize:64
+          |UINT:3
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:442:82, endln:442:83
+        |vpiDecompile:3
+        |vpiSize:64
+        |UINT:3
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_awprot), line:442:25, endln:442:45
+      |vpiParent:
+      \_cont_assign: , line:442:25, endln:442:45
+      |vpiName:current_m_axi_awprot
+      |vpiFullName:work@axi_interconnect.current_m_axi_awprot
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_awprot), line:442:25, endln:442:45
+  |vpiContAssign:
+  \_cont_assign: , line:443:25, endln:443:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_awqos (work@axi_interconnect.m_axi_awqos), line:443:63, endln:443:82
+      |vpiParent:
+      \_cont_assign: , line:443:25, endln:443:44
+      |vpiName:m_axi_awqos
+      |vpiFullName:work@axi_interconnect.m_axi_awqos
+      |vpiDefName:m_axi_awqos
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:443:63, endln:443:77
+        |vpiParent:
+        \_indexed_part_select: m_axi_awqos (work@axi_interconnect.m_axi_awqos), line:443:63, endln:443:82
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_awqos.m_select_reg), line:443:63, endln:443:75
+          |vpiParent:
+          \_operation: , line:443:63, endln:443:77
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_awqos.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_constant: , line:443:76, endln:443:77
+          |vpiParent:
+          \_operation: , line:443:63, endln:443:77
+          |vpiDecompile:4
+          |vpiSize:64
+          |UINT:4
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:443:81, endln:443:82
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_awqos), line:443:25, endln:443:44
+      |vpiParent:
+      \_cont_assign: , line:443:25, endln:443:44
+      |vpiName:current_m_axi_awqos
+      |vpiFullName:work@axi_interconnect.current_m_axi_awqos
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_awqos), line:443:25, endln:443:44
+  |vpiContAssign:
+  \_cont_assign: , line:444:25, endln:444:47
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_awregion (work@axi_interconnect.m_axi_awregion), line:444:66, endln:444:85
+      |vpiParent:
+      \_cont_assign: , line:444:25, endln:444:47
+      |vpiName:m_axi_awregion
+      |vpiFullName:work@axi_interconnect.m_axi_awregion
+      |vpiDefName:m_axi_awregion
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:444:66, endln:444:80
+        |vpiParent:
+        \_indexed_part_select: m_axi_awregion (work@axi_interconnect.m_axi_awregion), line:444:66, endln:444:85
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_awregion.m_select_reg), line:444:66, endln:444:78
+          |vpiParent:
+          \_operation: , line:444:66, endln:444:80
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_awregion.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_constant: , line:444:79, endln:444:80
+          |vpiParent:
+          \_operation: , line:444:66, endln:444:80
+          |vpiDecompile:4
+          |vpiSize:64
+          |UINT:4
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:444:84, endln:444:85
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_awregion), line:444:25, endln:444:47
+      |vpiParent:
+      \_cont_assign: , line:444:25, endln:444:47
+      |vpiName:current_m_axi_awregion
+      |vpiFullName:work@axi_interconnect.current_m_axi_awregion
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_awregion), line:444:25, endln:444:47
+  |vpiContAssign:
+  \_cont_assign: , line:445:25, endln:445:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_awuser (work@axi_interconnect.m_axi_awuser), line:445:64, endln:445:105
+      |vpiParent:
+      \_cont_assign: , line:445:25, endln:445:45
+      |vpiName:m_axi_awuser
+      |vpiFullName:work@axi_interconnect.m_axi_awuser
+      |vpiDefName:m_axi_awuser
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:445:64, endln:445:89
+        |vpiParent:
+        \_indexed_part_select: m_axi_awuser (work@axi_interconnect.m_axi_awuser), line:445:64, endln:445:105
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_awuser.m_select_reg), line:445:64, endln:445:76
+          |vpiParent:
+          \_operation: , line:445:64, endln:445:89
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_awuser.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_awuser.AWUSER_WIDTH), line:445:77, endln:445:89
+          |vpiParent:
+          \_operation: , line:445:64, endln:445:89
+          |vpiName:AWUSER_WIDTH
+          |vpiFullName:work@axi_interconnect.m_axi_awuser.AWUSER_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.AWUSER_WIDTH), line:445:93, endln:445:105
+        |vpiParent:
+        \_indexed_part_select: m_axi_awuser (work@axi_interconnect.m_axi_awuser), line:445:64, endln:445:105
+        |vpiName:AWUSER_WIDTH
+        |vpiFullName:work@axi_interconnect.AWUSER_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_awuser), line:445:25, endln:445:45
+      |vpiParent:
+      \_cont_assign: , line:445:25, endln:445:45
+      |vpiName:current_m_axi_awuser
+      |vpiFullName:work@axi_interconnect.current_m_axi_awuser
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_awuser), line:445:25, endln:445:45
+  |vpiContAssign:
+  \_cont_assign: , line:446:25, endln:446:46
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.m_axi_awvalid), line:446:65, endln:446:77
+      |vpiParent:
+      \_cont_assign: , line:446:25, endln:446:46
+      |vpiName:m_axi_awvalid
+      |vpiFullName:work@axi_interconnect.m_axi_awvalid
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.m_select_reg), line:446:65, endln:446:77
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.m_axi_awvalid), line:446:65, endln:446:77
+        |vpiName:m_select_reg
+        |vpiFullName:work@axi_interconnect.m_select_reg
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_awvalid), line:446:25, endln:446:46
+      |vpiParent:
+      \_cont_assign: , line:446:25, endln:446:46
+      |vpiName:current_m_axi_awvalid
+      |vpiFullName:work@axi_interconnect.current_m_axi_awvalid
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_awvalid), line:446:25, endln:446:46
+  |vpiContAssign:
+  \_cont_assign: , line:447:25, endln:447:46
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.m_axi_awready), line:447:65, endln:447:77
+      |vpiParent:
+      \_cont_assign: , line:447:25, endln:447:46
+      |vpiName:m_axi_awready
+      |vpiFullName:work@axi_interconnect.m_axi_awready
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.m_select_reg), line:447:65, endln:447:77
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.m_axi_awready), line:447:65, endln:447:77
+        |vpiName:m_select_reg
+        |vpiFullName:work@axi_interconnect.m_select_reg
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_awready), line:447:25, endln:447:46
+      |vpiParent:
+      \_cont_assign: , line:447:25, endln:447:46
+      |vpiName:current_m_axi_awready
+      |vpiFullName:work@axi_interconnect.current_m_axi_awready
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_awready), line:447:25, endln:447:46
+  |vpiContAssign:
+  \_cont_assign: , line:448:25, endln:448:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_wdata (work@axi_interconnect.m_axi_wdata), line:448:63, endln:448:100
+      |vpiParent:
+      \_cont_assign: , line:448:25, endln:448:44
+      |vpiName:m_axi_wdata
+      |vpiFullName:work@axi_interconnect.m_axi_wdata
+      |vpiDefName:m_axi_wdata
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:448:63, endln:448:86
+        |vpiParent:
+        \_indexed_part_select: m_axi_wdata (work@axi_interconnect.m_axi_wdata), line:448:63, endln:448:100
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_wdata.m_select_reg), line:448:63, endln:448:75
+          |vpiParent:
+          \_operation: , line:448:63, endln:448:86
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_wdata.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_wdata.DATA_WIDTH), line:448:76, endln:448:86
+          |vpiParent:
+          \_operation: , line:448:63, endln:448:86
+          |vpiName:DATA_WIDTH
+          |vpiFullName:work@axi_interconnect.m_axi_wdata.DATA_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.DATA_WIDTH), line:448:90, endln:448:100
+        |vpiParent:
+        \_indexed_part_select: m_axi_wdata (work@axi_interconnect.m_axi_wdata), line:448:63, endln:448:100
+        |vpiName:DATA_WIDTH
+        |vpiFullName:work@axi_interconnect.DATA_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_wdata), line:448:25, endln:448:44
+      |vpiParent:
+      \_cont_assign: , line:448:25, endln:448:44
+      |vpiName:current_m_axi_wdata
+      |vpiFullName:work@axi_interconnect.current_m_axi_wdata
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_wdata), line:448:25, endln:448:44
+  |vpiContAssign:
+  \_cont_assign: , line:449:25, endln:449:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_wstrb (work@axi_interconnect.m_axi_wstrb), line:449:63, endln:449:100
+      |vpiParent:
+      \_cont_assign: , line:449:25, endln:449:44
+      |vpiName:m_axi_wstrb
+      |vpiFullName:work@axi_interconnect.m_axi_wstrb
+      |vpiDefName:m_axi_wstrb
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:449:63, endln:449:86
+        |vpiParent:
+        \_indexed_part_select: m_axi_wstrb (work@axi_interconnect.m_axi_wstrb), line:449:63, endln:449:100
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_wstrb.m_select_reg), line:449:63, endln:449:75
+          |vpiParent:
+          \_operation: , line:449:63, endln:449:86
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_wstrb.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_wstrb.STRB_WIDTH), line:449:76, endln:449:86
+          |vpiParent:
+          \_operation: , line:449:63, endln:449:86
+          |vpiName:STRB_WIDTH
+          |vpiFullName:work@axi_interconnect.m_axi_wstrb.STRB_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.STRB_WIDTH), line:449:90, endln:449:100
+        |vpiParent:
+        \_indexed_part_select: m_axi_wstrb (work@axi_interconnect.m_axi_wstrb), line:449:63, endln:449:100
+        |vpiName:STRB_WIDTH
+        |vpiFullName:work@axi_interconnect.STRB_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_wstrb), line:449:25, endln:449:44
+      |vpiParent:
+      \_cont_assign: , line:449:25, endln:449:44
+      |vpiName:current_m_axi_wstrb
+      |vpiFullName:work@axi_interconnect.current_m_axi_wstrb
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_wstrb), line:449:25, endln:449:44
+  |vpiContAssign:
+  \_cont_assign: , line:450:25, endln:450:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.m_axi_wlast), line:450:63, endln:450:75
+      |vpiParent:
+      \_cont_assign: , line:450:25, endln:450:44
+      |vpiName:m_axi_wlast
+      |vpiFullName:work@axi_interconnect.m_axi_wlast
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.m_select_reg), line:450:63, endln:450:75
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.m_axi_wlast), line:450:63, endln:450:75
+        |vpiName:m_select_reg
+        |vpiFullName:work@axi_interconnect.m_select_reg
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_wlast), line:450:25, endln:450:44
+      |vpiParent:
+      \_cont_assign: , line:450:25, endln:450:44
+      |vpiName:current_m_axi_wlast
+      |vpiFullName:work@axi_interconnect.current_m_axi_wlast
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_wlast), line:450:25, endln:450:44
+  |vpiContAssign:
+  \_cont_assign: , line:451:25, endln:451:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_wuser (work@axi_interconnect.m_axi_wuser), line:451:63, endln:451:102
+      |vpiParent:
+      \_cont_assign: , line:451:25, endln:451:44
+      |vpiName:m_axi_wuser
+      |vpiFullName:work@axi_interconnect.m_axi_wuser
+      |vpiDefName:m_axi_wuser
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:451:63, endln:451:87
+        |vpiParent:
+        \_indexed_part_select: m_axi_wuser (work@axi_interconnect.m_axi_wuser), line:451:63, endln:451:102
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_wuser.m_select_reg), line:451:63, endln:451:75
+          |vpiParent:
+          \_operation: , line:451:63, endln:451:87
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_wuser.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_wuser.WUSER_WIDTH), line:451:76, endln:451:87
+          |vpiParent:
+          \_operation: , line:451:63, endln:451:87
+          |vpiName:WUSER_WIDTH
+          |vpiFullName:work@axi_interconnect.m_axi_wuser.WUSER_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.WUSER_WIDTH), line:451:91, endln:451:102
+        |vpiParent:
+        \_indexed_part_select: m_axi_wuser (work@axi_interconnect.m_axi_wuser), line:451:63, endln:451:102
+        |vpiName:WUSER_WIDTH
+        |vpiFullName:work@axi_interconnect.WUSER_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_wuser), line:451:25, endln:451:44
+      |vpiParent:
+      \_cont_assign: , line:451:25, endln:451:44
+      |vpiName:current_m_axi_wuser
+      |vpiFullName:work@axi_interconnect.current_m_axi_wuser
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_wuser), line:451:25, endln:451:44
+  |vpiContAssign:
+  \_cont_assign: , line:452:25, endln:452:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.m_axi_wvalid), line:452:64, endln:452:76
+      |vpiParent:
+      \_cont_assign: , line:452:25, endln:452:45
+      |vpiName:m_axi_wvalid
+      |vpiFullName:work@axi_interconnect.m_axi_wvalid
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.m_select_reg), line:452:64, endln:452:76
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.m_axi_wvalid), line:452:64, endln:452:76
+        |vpiName:m_select_reg
+        |vpiFullName:work@axi_interconnect.m_select_reg
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_wvalid), line:452:25, endln:452:45
+      |vpiParent:
+      \_cont_assign: , line:452:25, endln:452:45
+      |vpiName:current_m_axi_wvalid
+      |vpiFullName:work@axi_interconnect.current_m_axi_wvalid
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_wvalid), line:452:25, endln:452:45
+  |vpiContAssign:
+  \_cont_assign: , line:453:25, endln:453:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.m_axi_wready), line:453:64, endln:453:76
+      |vpiParent:
+      \_cont_assign: , line:453:25, endln:453:45
+      |vpiName:m_axi_wready
+      |vpiFullName:work@axi_interconnect.m_axi_wready
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.m_select_reg), line:453:64, endln:453:76
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.m_axi_wready), line:453:64, endln:453:76
+        |vpiName:m_select_reg
+        |vpiFullName:work@axi_interconnect.m_select_reg
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_wready), line:453:25, endln:453:45
+      |vpiParent:
+      \_cont_assign: , line:453:25, endln:453:45
+      |vpiName:current_m_axi_wready
+      |vpiFullName:work@axi_interconnect.current_m_axi_wready
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_wready), line:453:25, endln:453:45
+  |vpiContAssign:
+  \_cont_assign: , line:454:25, endln:454:42
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_bid (work@axi_interconnect.m_axi_bid), line:454:61, endln:454:94
+      |vpiParent:
+      \_cont_assign: , line:454:25, endln:454:42
+      |vpiName:m_axi_bid
+      |vpiFullName:work@axi_interconnect.m_axi_bid
+      |vpiDefName:m_axi_bid
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:454:61, endln:454:82
+        |vpiParent:
+        \_indexed_part_select: m_axi_bid (work@axi_interconnect.m_axi_bid), line:454:61, endln:454:94
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_bid.m_select_reg), line:454:61, endln:454:73
+          |vpiParent:
+          \_operation: , line:454:61, endln:454:82
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_bid.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_bid.ID_WIDTH), line:454:74, endln:454:82
+          |vpiParent:
+          \_operation: , line:454:61, endln:454:82
+          |vpiName:ID_WIDTH
+          |vpiFullName:work@axi_interconnect.m_axi_bid.ID_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.ID_WIDTH), line:454:86, endln:454:94
+        |vpiParent:
+        \_indexed_part_select: m_axi_bid (work@axi_interconnect.m_axi_bid), line:454:61, endln:454:94
+        |vpiName:ID_WIDTH
+        |vpiFullName:work@axi_interconnect.ID_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_bid), line:454:25, endln:454:42
+      |vpiParent:
+      \_cont_assign: , line:454:25, endln:454:42
+      |vpiName:current_m_axi_bid
+      |vpiFullName:work@axi_interconnect.current_m_axi_bid
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_bid), line:454:25, endln:454:42
+  |vpiContAssign:
+  \_cont_assign: , line:455:25, endln:455:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_bresp (work@axi_interconnect.m_axi_bresp), line:455:63, endln:455:82
+      |vpiParent:
+      \_cont_assign: , line:455:25, endln:455:44
+      |vpiName:m_axi_bresp
+      |vpiFullName:work@axi_interconnect.m_axi_bresp
+      |vpiDefName:m_axi_bresp
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:455:63, endln:455:77
+        |vpiParent:
+        \_indexed_part_select: m_axi_bresp (work@axi_interconnect.m_axi_bresp), line:455:63, endln:455:82
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_bresp.m_select_reg), line:455:63, endln:455:75
+          |vpiParent:
+          \_operation: , line:455:63, endln:455:77
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_bresp.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_constant: , line:455:76, endln:455:77
+          |vpiParent:
+          \_operation: , line:455:63, endln:455:77
+          |vpiDecompile:2
+          |vpiSize:64
+          |UINT:2
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:455:81, endln:455:82
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_bresp), line:455:25, endln:455:44
+      |vpiParent:
+      \_cont_assign: , line:455:25, endln:455:44
+      |vpiName:current_m_axi_bresp
+      |vpiFullName:work@axi_interconnect.current_m_axi_bresp
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_bresp), line:455:25, endln:455:44
+  |vpiContAssign:
+  \_cont_assign: , line:456:25, endln:456:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_buser (work@axi_interconnect.m_axi_buser), line:456:63, endln:456:102
+      |vpiParent:
+      \_cont_assign: , line:456:25, endln:456:44
+      |vpiName:m_axi_buser
+      |vpiFullName:work@axi_interconnect.m_axi_buser
+      |vpiDefName:m_axi_buser
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:456:63, endln:456:87
+        |vpiParent:
+        \_indexed_part_select: m_axi_buser (work@axi_interconnect.m_axi_buser), line:456:63, endln:456:102
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_buser.m_select_reg), line:456:63, endln:456:75
+          |vpiParent:
+          \_operation: , line:456:63, endln:456:87
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_buser.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_buser.BUSER_WIDTH), line:456:76, endln:456:87
+          |vpiParent:
+          \_operation: , line:456:63, endln:456:87
+          |vpiName:BUSER_WIDTH
+          |vpiFullName:work@axi_interconnect.m_axi_buser.BUSER_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.BUSER_WIDTH), line:456:91, endln:456:102
+        |vpiParent:
+        \_indexed_part_select: m_axi_buser (work@axi_interconnect.m_axi_buser), line:456:63, endln:456:102
+        |vpiName:BUSER_WIDTH
+        |vpiFullName:work@axi_interconnect.BUSER_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_buser), line:456:25, endln:456:44
+      |vpiParent:
+      \_cont_assign: , line:456:25, endln:456:44
+      |vpiName:current_m_axi_buser
+      |vpiFullName:work@axi_interconnect.current_m_axi_buser
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_buser), line:456:25, endln:456:44
+  |vpiContAssign:
+  \_cont_assign: , line:457:25, endln:457:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.m_axi_bvalid), line:457:64, endln:457:76
+      |vpiParent:
+      \_cont_assign: , line:457:25, endln:457:45
+      |vpiName:m_axi_bvalid
+      |vpiFullName:work@axi_interconnect.m_axi_bvalid
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.m_select_reg), line:457:64, endln:457:76
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.m_axi_bvalid), line:457:64, endln:457:76
+        |vpiName:m_select_reg
+        |vpiFullName:work@axi_interconnect.m_select_reg
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_bvalid), line:457:25, endln:457:45
+      |vpiParent:
+      \_cont_assign: , line:457:25, endln:457:45
+      |vpiName:current_m_axi_bvalid
+      |vpiFullName:work@axi_interconnect.current_m_axi_bvalid
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_bvalid), line:457:25, endln:457:45
+  |vpiContAssign:
+  \_cont_assign: , line:458:25, endln:458:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.m_axi_bready), line:458:64, endln:458:76
+      |vpiParent:
+      \_cont_assign: , line:458:25, endln:458:45
+      |vpiName:m_axi_bready
+      |vpiFullName:work@axi_interconnect.m_axi_bready
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.m_select_reg), line:458:64, endln:458:76
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.m_axi_bready), line:458:64, endln:458:76
+        |vpiName:m_select_reg
+        |vpiFullName:work@axi_interconnect.m_select_reg
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_bready), line:458:25, endln:458:45
+      |vpiParent:
+      \_cont_assign: , line:458:25, endln:458:45
+      |vpiName:current_m_axi_bready
+      |vpiFullName:work@axi_interconnect.current_m_axi_bready
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_bready), line:458:25, endln:458:45
+  |vpiContAssign:
+  \_cont_assign: , line:459:25, endln:459:43
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_arid (work@axi_interconnect.m_axi_arid), line:459:62, endln:459:95
+      |vpiParent:
+      \_cont_assign: , line:459:25, endln:459:43
+      |vpiName:m_axi_arid
+      |vpiFullName:work@axi_interconnect.m_axi_arid
+      |vpiDefName:m_axi_arid
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:459:62, endln:459:83
+        |vpiParent:
+        \_indexed_part_select: m_axi_arid (work@axi_interconnect.m_axi_arid), line:459:62, endln:459:95
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_arid.m_select_reg), line:459:62, endln:459:74
+          |vpiParent:
+          \_operation: , line:459:62, endln:459:83
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_arid.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_arid.ID_WIDTH), line:459:75, endln:459:83
+          |vpiParent:
+          \_operation: , line:459:62, endln:459:83
+          |vpiName:ID_WIDTH
+          |vpiFullName:work@axi_interconnect.m_axi_arid.ID_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.ID_WIDTH), line:459:87, endln:459:95
+        |vpiParent:
+        \_indexed_part_select: m_axi_arid (work@axi_interconnect.m_axi_arid), line:459:62, endln:459:95
+        |vpiName:ID_WIDTH
+        |vpiFullName:work@axi_interconnect.ID_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_arid), line:459:25, endln:459:43
+      |vpiParent:
+      \_cont_assign: , line:459:25, endln:459:43
+      |vpiName:current_m_axi_arid
+      |vpiFullName:work@axi_interconnect.current_m_axi_arid
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_arid), line:459:25, endln:459:43
+  |vpiContAssign:
+  \_cont_assign: , line:460:25, endln:460:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_araddr (work@axi_interconnect.m_axi_araddr), line:460:64, endln:460:101
+      |vpiParent:
+      \_cont_assign: , line:460:25, endln:460:45
+      |vpiName:m_axi_araddr
+      |vpiFullName:work@axi_interconnect.m_axi_araddr
+      |vpiDefName:m_axi_araddr
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:460:64, endln:460:87
+        |vpiParent:
+        \_indexed_part_select: m_axi_araddr (work@axi_interconnect.m_axi_araddr), line:460:64, endln:460:101
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_araddr.m_select_reg), line:460:64, endln:460:76
+          |vpiParent:
+          \_operation: , line:460:64, endln:460:87
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_araddr.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_araddr.ADDR_WIDTH), line:460:77, endln:460:87
+          |vpiParent:
+          \_operation: , line:460:64, endln:460:87
+          |vpiName:ADDR_WIDTH
+          |vpiFullName:work@axi_interconnect.m_axi_araddr.ADDR_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.ADDR_WIDTH), line:460:91, endln:460:101
+        |vpiParent:
+        \_indexed_part_select: m_axi_araddr (work@axi_interconnect.m_axi_araddr), line:460:64, endln:460:101
+        |vpiName:ADDR_WIDTH
+        |vpiFullName:work@axi_interconnect.ADDR_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_araddr), line:460:25, endln:460:45
+      |vpiParent:
+      \_cont_assign: , line:460:25, endln:460:45
+      |vpiName:current_m_axi_araddr
+      |vpiFullName:work@axi_interconnect.current_m_axi_araddr
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_araddr), line:460:25, endln:460:45
+  |vpiContAssign:
+  \_cont_assign: , line:461:25, endln:461:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_arlen (work@axi_interconnect.m_axi_arlen), line:461:63, endln:461:82
+      |vpiParent:
+      \_cont_assign: , line:461:25, endln:461:44
+      |vpiName:m_axi_arlen
+      |vpiFullName:work@axi_interconnect.m_axi_arlen
+      |vpiDefName:m_axi_arlen
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:461:63, endln:461:77
+        |vpiParent:
+        \_indexed_part_select: m_axi_arlen (work@axi_interconnect.m_axi_arlen), line:461:63, endln:461:82
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_arlen.m_select_reg), line:461:63, endln:461:75
+          |vpiParent:
+          \_operation: , line:461:63, endln:461:77
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_arlen.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_constant: , line:461:76, endln:461:77
+          |vpiParent:
+          \_operation: , line:461:63, endln:461:77
+          |vpiDecompile:8
+          |vpiSize:64
+          |UINT:8
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:461:81, endln:461:82
+        |vpiDecompile:8
+        |vpiSize:64
+        |UINT:8
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_arlen), line:461:25, endln:461:44
+      |vpiParent:
+      \_cont_assign: , line:461:25, endln:461:44
+      |vpiName:current_m_axi_arlen
+      |vpiFullName:work@axi_interconnect.current_m_axi_arlen
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_arlen), line:461:25, endln:461:44
+  |vpiContAssign:
+  \_cont_assign: , line:462:25, endln:462:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_arsize (work@axi_interconnect.m_axi_arsize), line:462:64, endln:462:83
+      |vpiParent:
+      \_cont_assign: , line:462:25, endln:462:45
+      |vpiName:m_axi_arsize
+      |vpiFullName:work@axi_interconnect.m_axi_arsize
+      |vpiDefName:m_axi_arsize
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:462:64, endln:462:78
+        |vpiParent:
+        \_indexed_part_select: m_axi_arsize (work@axi_interconnect.m_axi_arsize), line:462:64, endln:462:83
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_arsize.m_select_reg), line:462:64, endln:462:76
+          |vpiParent:
+          \_operation: , line:462:64, endln:462:78
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_arsize.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_constant: , line:462:77, endln:462:78
+          |vpiParent:
+          \_operation: , line:462:64, endln:462:78
+          |vpiDecompile:3
+          |vpiSize:64
+          |UINT:3
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:462:82, endln:462:83
+        |vpiDecompile:3
+        |vpiSize:64
+        |UINT:3
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_arsize), line:462:25, endln:462:45
+      |vpiParent:
+      \_cont_assign: , line:462:25, endln:462:45
+      |vpiName:current_m_axi_arsize
+      |vpiFullName:work@axi_interconnect.current_m_axi_arsize
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_arsize), line:462:25, endln:462:45
+  |vpiContAssign:
+  \_cont_assign: , line:463:25, endln:463:46
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_arburst (work@axi_interconnect.m_axi_arburst), line:463:65, endln:463:84
+      |vpiParent:
+      \_cont_assign: , line:463:25, endln:463:46
+      |vpiName:m_axi_arburst
+      |vpiFullName:work@axi_interconnect.m_axi_arburst
+      |vpiDefName:m_axi_arburst
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:463:65, endln:463:79
+        |vpiParent:
+        \_indexed_part_select: m_axi_arburst (work@axi_interconnect.m_axi_arburst), line:463:65, endln:463:84
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_arburst.m_select_reg), line:463:65, endln:463:77
+          |vpiParent:
+          \_operation: , line:463:65, endln:463:79
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_arburst.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_constant: , line:463:78, endln:463:79
+          |vpiParent:
+          \_operation: , line:463:65, endln:463:79
+          |vpiDecompile:2
+          |vpiSize:64
+          |UINT:2
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:463:83, endln:463:84
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_arburst), line:463:25, endln:463:46
+      |vpiParent:
+      \_cont_assign: , line:463:25, endln:463:46
+      |vpiName:current_m_axi_arburst
+      |vpiFullName:work@axi_interconnect.current_m_axi_arburst
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_arburst), line:463:25, endln:463:46
+  |vpiContAssign:
+  \_cont_assign: , line:464:25, endln:464:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.m_axi_arlock), line:464:64, endln:464:76
+      |vpiParent:
+      \_cont_assign: , line:464:25, endln:464:45
+      |vpiName:m_axi_arlock
+      |vpiFullName:work@axi_interconnect.m_axi_arlock
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.m_select_reg), line:464:64, endln:464:76
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.m_axi_arlock), line:464:64, endln:464:76
+        |vpiName:m_select_reg
+        |vpiFullName:work@axi_interconnect.m_select_reg
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_arlock), line:464:25, endln:464:45
+      |vpiParent:
+      \_cont_assign: , line:464:25, endln:464:45
+      |vpiName:current_m_axi_arlock
+      |vpiFullName:work@axi_interconnect.current_m_axi_arlock
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_arlock), line:464:25, endln:464:45
+  |vpiContAssign:
+  \_cont_assign: , line:465:25, endln:465:46
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_arcache (work@axi_interconnect.m_axi_arcache), line:465:65, endln:465:84
+      |vpiParent:
+      \_cont_assign: , line:465:25, endln:465:46
+      |vpiName:m_axi_arcache
+      |vpiFullName:work@axi_interconnect.m_axi_arcache
+      |vpiDefName:m_axi_arcache
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:465:65, endln:465:79
+        |vpiParent:
+        \_indexed_part_select: m_axi_arcache (work@axi_interconnect.m_axi_arcache), line:465:65, endln:465:84
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_arcache.m_select_reg), line:465:65, endln:465:77
+          |vpiParent:
+          \_operation: , line:465:65, endln:465:79
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_arcache.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_constant: , line:465:78, endln:465:79
+          |vpiParent:
+          \_operation: , line:465:65, endln:465:79
+          |vpiDecompile:4
+          |vpiSize:64
+          |UINT:4
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:465:83, endln:465:84
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_arcache), line:465:25, endln:465:46
+      |vpiParent:
+      \_cont_assign: , line:465:25, endln:465:46
+      |vpiName:current_m_axi_arcache
+      |vpiFullName:work@axi_interconnect.current_m_axi_arcache
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_arcache), line:465:25, endln:465:46
+  |vpiContAssign:
+  \_cont_assign: , line:466:25, endln:466:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_arprot (work@axi_interconnect.m_axi_arprot), line:466:64, endln:466:83
+      |vpiParent:
+      \_cont_assign: , line:466:25, endln:466:45
+      |vpiName:m_axi_arprot
+      |vpiFullName:work@axi_interconnect.m_axi_arprot
+      |vpiDefName:m_axi_arprot
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:466:64, endln:466:78
+        |vpiParent:
+        \_indexed_part_select: m_axi_arprot (work@axi_interconnect.m_axi_arprot), line:466:64, endln:466:83
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_arprot.m_select_reg), line:466:64, endln:466:76
+          |vpiParent:
+          \_operation: , line:466:64, endln:466:78
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_arprot.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_constant: , line:466:77, endln:466:78
+          |vpiParent:
+          \_operation: , line:466:64, endln:466:78
+          |vpiDecompile:3
+          |vpiSize:64
+          |UINT:3
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:466:82, endln:466:83
+        |vpiDecompile:3
+        |vpiSize:64
+        |UINT:3
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_arprot), line:466:25, endln:466:45
+      |vpiParent:
+      \_cont_assign: , line:466:25, endln:466:45
+      |vpiName:current_m_axi_arprot
+      |vpiFullName:work@axi_interconnect.current_m_axi_arprot
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_arprot), line:466:25, endln:466:45
+  |vpiContAssign:
+  \_cont_assign: , line:467:25, endln:467:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_arqos (work@axi_interconnect.m_axi_arqos), line:467:63, endln:467:82
+      |vpiParent:
+      \_cont_assign: , line:467:25, endln:467:44
+      |vpiName:m_axi_arqos
+      |vpiFullName:work@axi_interconnect.m_axi_arqos
+      |vpiDefName:m_axi_arqos
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:467:63, endln:467:77
+        |vpiParent:
+        \_indexed_part_select: m_axi_arqos (work@axi_interconnect.m_axi_arqos), line:467:63, endln:467:82
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_arqos.m_select_reg), line:467:63, endln:467:75
+          |vpiParent:
+          \_operation: , line:467:63, endln:467:77
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_arqos.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_constant: , line:467:76, endln:467:77
+          |vpiParent:
+          \_operation: , line:467:63, endln:467:77
+          |vpiDecompile:4
+          |vpiSize:64
+          |UINT:4
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:467:81, endln:467:82
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_arqos), line:467:25, endln:467:44
+      |vpiParent:
+      \_cont_assign: , line:467:25, endln:467:44
+      |vpiName:current_m_axi_arqos
+      |vpiFullName:work@axi_interconnect.current_m_axi_arqos
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_arqos), line:467:25, endln:467:44
+  |vpiContAssign:
+  \_cont_assign: , line:468:25, endln:468:47
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_arregion (work@axi_interconnect.m_axi_arregion), line:468:66, endln:468:85
+      |vpiParent:
+      \_cont_assign: , line:468:25, endln:468:47
+      |vpiName:m_axi_arregion
+      |vpiFullName:work@axi_interconnect.m_axi_arregion
+      |vpiDefName:m_axi_arregion
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:468:66, endln:468:80
+        |vpiParent:
+        \_indexed_part_select: m_axi_arregion (work@axi_interconnect.m_axi_arregion), line:468:66, endln:468:85
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_arregion.m_select_reg), line:468:66, endln:468:78
+          |vpiParent:
+          \_operation: , line:468:66, endln:468:80
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_arregion.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_constant: , line:468:79, endln:468:80
+          |vpiParent:
+          \_operation: , line:468:66, endln:468:80
+          |vpiDecompile:4
+          |vpiSize:64
+          |UINT:4
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:468:84, endln:468:85
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_arregion), line:468:25, endln:468:47
+      |vpiParent:
+      \_cont_assign: , line:468:25, endln:468:47
+      |vpiName:current_m_axi_arregion
+      |vpiFullName:work@axi_interconnect.current_m_axi_arregion
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_arregion), line:468:25, endln:468:47
+  |vpiContAssign:
+  \_cont_assign: , line:469:25, endln:469:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_aruser (work@axi_interconnect.m_axi_aruser), line:469:64, endln:469:105
+      |vpiParent:
+      \_cont_assign: , line:469:25, endln:469:45
+      |vpiName:m_axi_aruser
+      |vpiFullName:work@axi_interconnect.m_axi_aruser
+      |vpiDefName:m_axi_aruser
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:469:64, endln:469:89
+        |vpiParent:
+        \_indexed_part_select: m_axi_aruser (work@axi_interconnect.m_axi_aruser), line:469:64, endln:469:105
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_aruser.m_select_reg), line:469:64, endln:469:76
+          |vpiParent:
+          \_operation: , line:469:64, endln:469:89
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_aruser.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_aruser.ARUSER_WIDTH), line:469:77, endln:469:89
+          |vpiParent:
+          \_operation: , line:469:64, endln:469:89
+          |vpiName:ARUSER_WIDTH
+          |vpiFullName:work@axi_interconnect.m_axi_aruser.ARUSER_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.ARUSER_WIDTH), line:469:93, endln:469:105
+        |vpiParent:
+        \_indexed_part_select: m_axi_aruser (work@axi_interconnect.m_axi_aruser), line:469:64, endln:469:105
+        |vpiName:ARUSER_WIDTH
+        |vpiFullName:work@axi_interconnect.ARUSER_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_aruser), line:469:25, endln:469:45
+      |vpiParent:
+      \_cont_assign: , line:469:25, endln:469:45
+      |vpiName:current_m_axi_aruser
+      |vpiFullName:work@axi_interconnect.current_m_axi_aruser
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_aruser), line:469:25, endln:469:45
+  |vpiContAssign:
+  \_cont_assign: , line:470:25, endln:470:46
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.m_axi_arvalid), line:470:65, endln:470:77
+      |vpiParent:
+      \_cont_assign: , line:470:25, endln:470:46
+      |vpiName:m_axi_arvalid
+      |vpiFullName:work@axi_interconnect.m_axi_arvalid
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.m_select_reg), line:470:65, endln:470:77
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.m_axi_arvalid), line:470:65, endln:470:77
+        |vpiName:m_select_reg
+        |vpiFullName:work@axi_interconnect.m_select_reg
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_arvalid), line:470:25, endln:470:46
+      |vpiParent:
+      \_cont_assign: , line:470:25, endln:470:46
+      |vpiName:current_m_axi_arvalid
+      |vpiFullName:work@axi_interconnect.current_m_axi_arvalid
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_arvalid), line:470:25, endln:470:46
+  |vpiContAssign:
+  \_cont_assign: , line:471:25, endln:471:46
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.m_axi_arready), line:471:65, endln:471:77
+      |vpiParent:
+      \_cont_assign: , line:471:25, endln:471:46
+      |vpiName:m_axi_arready
+      |vpiFullName:work@axi_interconnect.m_axi_arready
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.m_select_reg), line:471:65, endln:471:77
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.m_axi_arready), line:471:65, endln:471:77
+        |vpiName:m_select_reg
+        |vpiFullName:work@axi_interconnect.m_select_reg
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_arready), line:471:25, endln:471:46
+      |vpiParent:
+      \_cont_assign: , line:471:25, endln:471:46
+      |vpiName:current_m_axi_arready
+      |vpiFullName:work@axi_interconnect.current_m_axi_arready
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_arready), line:471:25, endln:471:46
+  |vpiContAssign:
+  \_cont_assign: , line:472:25, endln:472:42
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_rid (work@axi_interconnect.m_axi_rid), line:472:61, endln:472:94
+      |vpiParent:
+      \_cont_assign: , line:472:25, endln:472:42
+      |vpiName:m_axi_rid
+      |vpiFullName:work@axi_interconnect.m_axi_rid
+      |vpiDefName:m_axi_rid
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:472:61, endln:472:82
+        |vpiParent:
+        \_indexed_part_select: m_axi_rid (work@axi_interconnect.m_axi_rid), line:472:61, endln:472:94
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_rid.m_select_reg), line:472:61, endln:472:73
+          |vpiParent:
+          \_operation: , line:472:61, endln:472:82
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_rid.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_rid.ID_WIDTH), line:472:74, endln:472:82
+          |vpiParent:
+          \_operation: , line:472:61, endln:472:82
+          |vpiName:ID_WIDTH
+          |vpiFullName:work@axi_interconnect.m_axi_rid.ID_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.ID_WIDTH), line:472:86, endln:472:94
+        |vpiParent:
+        \_indexed_part_select: m_axi_rid (work@axi_interconnect.m_axi_rid), line:472:61, endln:472:94
+        |vpiName:ID_WIDTH
+        |vpiFullName:work@axi_interconnect.ID_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_rid), line:472:25, endln:472:42
+      |vpiParent:
+      \_cont_assign: , line:472:25, endln:472:42
+      |vpiName:current_m_axi_rid
+      |vpiFullName:work@axi_interconnect.current_m_axi_rid
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_rid), line:472:25, endln:472:42
+  |vpiContAssign:
+  \_cont_assign: , line:473:25, endln:473:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_rdata (work@axi_interconnect.m_axi_rdata), line:473:63, endln:473:100
+      |vpiParent:
+      \_cont_assign: , line:473:25, endln:473:44
+      |vpiName:m_axi_rdata
+      |vpiFullName:work@axi_interconnect.m_axi_rdata
+      |vpiDefName:m_axi_rdata
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:473:63, endln:473:86
+        |vpiParent:
+        \_indexed_part_select: m_axi_rdata (work@axi_interconnect.m_axi_rdata), line:473:63, endln:473:100
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_rdata.m_select_reg), line:473:63, endln:473:75
+          |vpiParent:
+          \_operation: , line:473:63, endln:473:86
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_rdata.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_rdata.DATA_WIDTH), line:473:76, endln:473:86
+          |vpiParent:
+          \_operation: , line:473:63, endln:473:86
+          |vpiName:DATA_WIDTH
+          |vpiFullName:work@axi_interconnect.m_axi_rdata.DATA_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.DATA_WIDTH), line:473:90, endln:473:100
+        |vpiParent:
+        \_indexed_part_select: m_axi_rdata (work@axi_interconnect.m_axi_rdata), line:473:63, endln:473:100
+        |vpiName:DATA_WIDTH
+        |vpiFullName:work@axi_interconnect.DATA_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_rdata), line:473:25, endln:473:44
+      |vpiParent:
+      \_cont_assign: , line:473:25, endln:473:44
+      |vpiName:current_m_axi_rdata
+      |vpiFullName:work@axi_interconnect.current_m_axi_rdata
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_rdata), line:473:25, endln:473:44
+  |vpiContAssign:
+  \_cont_assign: , line:474:25, endln:474:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_rresp (work@axi_interconnect.m_axi_rresp), line:474:63, endln:474:82
+      |vpiParent:
+      \_cont_assign: , line:474:25, endln:474:44
+      |vpiName:m_axi_rresp
+      |vpiFullName:work@axi_interconnect.m_axi_rresp
+      |vpiDefName:m_axi_rresp
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:474:63, endln:474:77
+        |vpiParent:
+        \_indexed_part_select: m_axi_rresp (work@axi_interconnect.m_axi_rresp), line:474:63, endln:474:82
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_rresp.m_select_reg), line:474:63, endln:474:75
+          |vpiParent:
+          \_operation: , line:474:63, endln:474:77
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_rresp.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_constant: , line:474:76, endln:474:77
+          |vpiParent:
+          \_operation: , line:474:63, endln:474:77
+          |vpiDecompile:2
+          |vpiSize:64
+          |UINT:2
+          |vpiConstType:9
+      |vpiWidthExpr:
+      \_constant: , line:474:81, endln:474:82
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_rresp), line:474:25, endln:474:44
+      |vpiParent:
+      \_cont_assign: , line:474:25, endln:474:44
+      |vpiName:current_m_axi_rresp
+      |vpiFullName:work@axi_interconnect.current_m_axi_rresp
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_rresp), line:474:25, endln:474:44
+  |vpiContAssign:
+  \_cont_assign: , line:475:25, endln:475:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.m_axi_rlast), line:475:63, endln:475:75
+      |vpiParent:
+      \_cont_assign: , line:475:25, endln:475:44
+      |vpiName:m_axi_rlast
+      |vpiFullName:work@axi_interconnect.m_axi_rlast
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.m_select_reg), line:475:63, endln:475:75
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.m_axi_rlast), line:475:63, endln:475:75
+        |vpiName:m_select_reg
+        |vpiFullName:work@axi_interconnect.m_select_reg
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_rlast), line:475:25, endln:475:44
+      |vpiParent:
+      \_cont_assign: , line:475:25, endln:475:44
+      |vpiName:current_m_axi_rlast
+      |vpiFullName:work@axi_interconnect.current_m_axi_rlast
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_rlast), line:475:25, endln:475:44
+  |vpiContAssign:
+  \_cont_assign: , line:476:25, endln:476:44
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_indexed_part_select: m_axi_ruser (work@axi_interconnect.m_axi_ruser), line:476:63, endln:476:102
+      |vpiParent:
+      \_cont_assign: , line:476:25, endln:476:44
+      |vpiName:m_axi_ruser
+      |vpiFullName:work@axi_interconnect.m_axi_ruser
+      |vpiDefName:m_axi_ruser
+      |vpiConstantSelect:1
+      |vpiIndexedPartSelectType:1
+      |vpiBaseExpr:
+      \_operation: , line:476:63, endln:476:87
+        |vpiParent:
+        \_indexed_part_select: m_axi_ruser (work@axi_interconnect.m_axi_ruser), line:476:63, endln:476:102
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_ruser.m_select_reg), line:476:63, endln:476:75
+          |vpiParent:
+          \_operation: , line:476:63, endln:476:87
+          |vpiName:m_select_reg
+          |vpiFullName:work@axi_interconnect.m_axi_ruser.m_select_reg
+          |vpiActual:
+          \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.m_axi_ruser.RUSER_WIDTH), line:476:76, endln:476:87
+          |vpiParent:
+          \_operation: , line:476:63, endln:476:87
+          |vpiName:RUSER_WIDTH
+          |vpiFullName:work@axi_interconnect.m_axi_ruser.RUSER_WIDTH
+      |vpiWidthExpr:
+      \_ref_obj: (work@axi_interconnect.RUSER_WIDTH), line:476:91, endln:476:102
+        |vpiParent:
+        \_indexed_part_select: m_axi_ruser (work@axi_interconnect.m_axi_ruser), line:476:63, endln:476:102
+        |vpiName:RUSER_WIDTH
+        |vpiFullName:work@axi_interconnect.RUSER_WIDTH
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_ruser), line:476:25, endln:476:44
+      |vpiParent:
+      \_cont_assign: , line:476:25, endln:476:44
+      |vpiName:current_m_axi_ruser
+      |vpiFullName:work@axi_interconnect.current_m_axi_ruser
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_ruser), line:476:25, endln:476:44
+  |vpiContAssign:
+  \_cont_assign: , line:477:25, endln:477:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.m_axi_rvalid), line:477:64, endln:477:76
+      |vpiParent:
+      \_cont_assign: , line:477:25, endln:477:45
+      |vpiName:m_axi_rvalid
+      |vpiFullName:work@axi_interconnect.m_axi_rvalid
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.m_select_reg), line:477:64, endln:477:76
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.m_axi_rvalid), line:477:64, endln:477:76
+        |vpiName:m_select_reg
+        |vpiFullName:work@axi_interconnect.m_select_reg
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_rvalid), line:477:25, endln:477:45
+      |vpiParent:
+      \_cont_assign: , line:477:25, endln:477:45
+      |vpiName:current_m_axi_rvalid
+      |vpiFullName:work@axi_interconnect.current_m_axi_rvalid
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_rvalid), line:477:25, endln:477:45
+  |vpiContAssign:
+  \_cont_assign: , line:478:25, endln:478:45
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.m_axi_rready), line:478:64, endln:478:76
+      |vpiParent:
+      \_cont_assign: , line:478:25, endln:478:45
+      |vpiName:m_axi_rready
+      |vpiFullName:work@axi_interconnect.m_axi_rready
+      |vpiIndex:
+      \_ref_obj: (work@axi_interconnect.m_select_reg), line:478:64, endln:478:76
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.m_axi_rready), line:478:64, endln:478:76
+        |vpiName:m_select_reg
+        |vpiFullName:work@axi_interconnect.m_select_reg
+        |vpiActual:
+        \_logic_net: (work@axi_interconnect.m_select_reg), line:309:22, endln:309:34
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.current_m_axi_rready), line:478:25, endln:478:45
+      |vpiParent:
+      \_cont_assign: , line:478:25, endln:478:45
+      |vpiName:current_m_axi_rready
+      |vpiFullName:work@axi_interconnect.current_m_axi_rready
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.current_m_axi_rready), line:478:25, endln:478:45
+  |vpiContAssign:
+  \_cont_assign: , line:487:6, endln:487:10
+    |vpiParent:
+    \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_bit_select: (work@axi_interconnect.grant_encoded), line:487:27, endln:487:28
+      |vpiParent:
+      \_cont_assign: , line:487:6, endln:487:10
+      |vpiName:grant_encoded
+      |vpiFullName:work@axi_interconnect.grant_encoded
+      |vpiIndex:
+      \_constant: , line:487:27, endln:487:28
+        |vpiParent:
+        \_bit_select: (work@axi_interconnect.grant_encoded), line:487:27, endln:487:28
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@axi_interconnect.read), line:487:6, endln:487:10
+      |vpiParent:
+      \_cont_assign: , line:487:6, endln:487:10
+      |vpiName:read
+      |vpiFullName:work@axi_interconnect.read
+      |vpiActual:
+      \_logic_net: (work@axi_interconnect.read), line:487:6, endln:487:10
   |vpiRefModule:
   \_ref_module: work@arbiter (arb_inst), line:497:1, endln:497:9
     |vpiParent:
@@ -44978,6 +48547,65 @@ design: (work@axi_interconnect_wrapper)
       |vpiFullName:work@priority_encoder.output_unencoded
       |vpiActual:
       \_logic_net: (work@priority_encoder.output_unencoded), line:44:37, endln:44:53
+  |vpiContAssign:
+  \_cont_assign: , line:51:14, endln:51:26
+    |vpiParent:
+    \_module_inst: work@priority_encoder (work@priority_encoder), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/priority_encoder.v, line:34:1, endln:90:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_operation: , line:51:29, endln:51:63
+      |vpiParent:
+      \_cont_assign: , line:51:14, endln:51:26
+      |vpiOpType:33
+      |vpiOperand:
+      \_operation: , line:51:30, endln:51:45
+        |vpiParent:
+        \_operation: , line:51:29, endln:51:63
+        |vpiOpType:34
+        |vpiOperand:
+        \_operation: , line:51:31, endln:51:38
+          |vpiParent:
+          \_operation: , line:51:30, endln:51:45
+          |vpiOpType:11
+          |vpiOperand:
+          \_ref_obj: (work@priority_encoder.W), line:51:31, endln:51:32
+            |vpiParent:
+            \_operation: , line:51:31, endln:51:38
+            |vpiName:W
+            |vpiFullName:work@priority_encoder.W
+          |vpiOperand:
+          \_ref_obj: (work@priority_encoder.WIDTH), line:51:33, endln:51:38
+            |vpiParent:
+            \_operation: , line:51:31, endln:51:38
+            |vpiName:WIDTH
+            |vpiFullName:work@priority_encoder.WIDTH
+        |vpiOperand:
+        \_operation: , line:51:38, endln:51:44
+          |vpiParent:
+          \_operation: , line:51:30, endln:51:45
+          |vpiOpType:33
+          |vpiOperand:
+          \_constant: , line:51:39, endln:51:43
+            |vpiDecompile:1'b0
+            |vpiSize:1
+            |BIN:0
+            |vpiConstType:3
+      |vpiOperand:
+      \_ref_obj: (work@priority_encoder.input_unencoded), line:51:47, endln:51:62
+        |vpiParent:
+        \_operation: , line:51:29, endln:51:63
+        |vpiName:input_unencoded
+        |vpiFullName:work@priority_encoder.input_unencoded
+        |vpiActual:
+        \_logic_net: (work@priority_encoder.input_unencoded), line:41:37, endln:41:52
+    |vpiLhs:
+    \_ref_obj: (work@priority_encoder.input_padded), line:51:14, endln:51:26
+      |vpiParent:
+      \_cont_assign: , line:51:14, endln:51:26
+      |vpiName:input_padded
+      |vpiFullName:work@priority_encoder.input_padded
+      |vpiActual:
+      \_logic_net: (work@priority_encoder.input_padded), line:51:14, endln:51:26
   |vpiGenStmt:
   \_gen_region: 
     |vpiParent:

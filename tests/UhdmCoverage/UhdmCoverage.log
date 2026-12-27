@@ -913,8 +913,8 @@ array_typespec                                         2
 begin                                                  1
 bit_select                                             6
 bit_typespec                                           2
-constant                                              67
-cont_assign                                           11
+constant                                              70
+cont_assign                                           12
 design                                                 1
 gen_if                                                 1
 gen_if_else                                            2
@@ -928,14 +928,14 @@ logic_net                                             25
 logic_typespec                                        18
 module_inst                                           22
 named_begin                                            5
-operation                                             28
+operation                                             33
 param_assign                                          24
 parameter                                             24
-part_select                                            1
+part_select                                            2
 port                                                  15
 range                                                 12
 ref_module                                             5
-ref_obj                                               62
+ref_obj                                               67
 ref_typespec                                          67
 string_typespec                                        3
 tagged_pattern                                         3
@@ -946,8 +946,8 @@ array_typespec                                         2
 begin                                                  1
 bit_select                                             7
 bit_typespec                                           2
-constant                                              68
-cont_assign                                           14
+constant                                              71
+cont_assign                                           15
 design                                                 1
 gen_if                                                 1
 gen_if_else                                            2
@@ -961,14 +961,14 @@ logic_net                                             25
 logic_typespec                                        18
 module_inst                                           22
 named_begin                                            5
-operation                                             37
+operation                                             42
 param_assign                                          24
 parameter                                             24
-part_select                                            2
+part_select                                            3
 port                                                  15
 range                                                 12
 ref_module                                             5
-ref_obj                                               66
+ref_obj                                               71
 ref_typespec                                          67
 string_typespec                                        3
 tagged_pattern                                         3
@@ -2265,6 +2265,100 @@ design: (work@divSqrtRecFNToRaw_small)
       |vpiFullName:work@isSigNaNRecFN.isSigNaN
       |vpiActual:
       \_logic_net: (work@isSigNaNRecFN.isSigNaN), line:62:55, endln:62:63
+  |vpiContAssign:
+  \_cont_assign: , line:65:13, endln:65:18
+    |vpiParent:
+    \_module_inst: work@isSigNaNRecFN (work@isSigNaNRecFN), file:${SURELOG_DIR}/tests/UhdmCoverage/dut.sv, line:60:1, endln:68:14
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_operation: , line:66:13, endln:66:77
+      |vpiParent:
+      \_cont_assign: , line:65:13, endln:65:18
+      |vpiOpType:14
+      |vpiOperand:
+      \_part_select: in (work@isSigNaNRecFN.in), line:66:13, endln:66:68
+        |vpiParent:
+        \_operation: , line:66:13, endln:66:77
+        |vpiName:in
+        |vpiFullName:work@isSigNaNRecFN.in
+        |vpiDefName:in
+        |vpiConstantSelect:1
+        |vpiLeftRange:
+        \_operation: , line:66:17, endln:66:40
+          |vpiParent:
+          \_part_select: in (work@isSigNaNRecFN.in), line:66:13, endln:66:68
+          |vpiOpType:11
+          |vpiOperand:
+          \_operation: , line:66:17, endln:66:36
+            |vpiParent:
+            \_operation: , line:66:17, endln:66:40
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@isSigNaNRecFN.in.expWidth), line:66:17, endln:66:25
+              |vpiParent:
+              \_operation: , line:66:17, endln:66:36
+              |vpiName:expWidth
+              |vpiFullName:work@isSigNaNRecFN.in.expWidth
+            |vpiOperand:
+            \_ref_obj: (work@isSigNaNRecFN.in.sigWidth), line:66:28, endln:66:36
+              |vpiParent:
+              \_operation: , line:66:17, endln:66:36
+              |vpiName:sigWidth
+              |vpiFullName:work@isSigNaNRecFN.in.sigWidth
+          |vpiOperand:
+          \_constant: , line:66:39, endln:66:40
+            |vpiParent:
+            \_operation: , line:66:17, endln:66:40
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+        |vpiRightRange:
+        \_operation: , line:66:43, endln:66:66
+          |vpiParent:
+          \_part_select: in (work@isSigNaNRecFN.in), line:66:13, endln:66:68
+          |vpiOpType:11
+          |vpiOperand:
+          \_operation: , line:66:43, endln:66:62
+            |vpiParent:
+            \_operation: , line:66:43, endln:66:66
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@isSigNaNRecFN.in.expWidth), line:66:43, endln:66:51
+              |vpiParent:
+              \_operation: , line:66:43, endln:66:62
+              |vpiName:expWidth
+              |vpiFullName:work@isSigNaNRecFN.in.expWidth
+            |vpiOperand:
+            \_ref_obj: (work@isSigNaNRecFN.in.sigWidth), line:66:54, endln:66:62
+              |vpiParent:
+              \_operation: , line:66:43, endln:66:62
+              |vpiName:sigWidth
+              |vpiFullName:work@isSigNaNRecFN.in.sigWidth
+          |vpiOperand:
+          \_constant: , line:66:65, endln:66:66
+            |vpiParent:
+            \_operation: , line:66:43, endln:66:66
+            |vpiDecompile:3
+            |vpiSize:64
+            |UINT:3
+            |vpiConstType:9
+      |vpiOperand:
+      \_constant: , line:66:72, endln:66:77
+        |vpiParent:
+        \_operation: , line:66:13, endln:66:77
+        |vpiDecompile:'b111
+        |vpiSize:-1
+        |BIN:111
+        |vpiConstType:3
+    |vpiLhs:
+    \_ref_obj: (work@isSigNaNRecFN.isNaN), line:65:13, endln:65:18
+      |vpiParent:
+      \_cont_assign: , line:65:13, endln:65:18
+      |vpiName:isNaN
+      |vpiFullName:work@isSigNaNRecFN.isNaN
+      |vpiActual:
+      \_logic_net: (work@isSigNaNRecFN.isNaN), line:65:13, endln:65:18
 |uhdmtopModules:
 \_module_inst: work@divSqrtRecFNToRaw_small (work@divSqrtRecFNToRaw_small), file:${SURELOG_DIR}/tests/UhdmCoverage/dut.sv, line:15:1, endln:58:10
   |vpiParent:

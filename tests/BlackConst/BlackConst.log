@@ -1379,38 +1379,9 @@ AST_DEBUG_END
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 begin                                                  1
-bit_select                                             1
-constant                                             106
-cont_assign                                            3
-design                                                 1
-enum_const                                            10
-enum_typespec                                          3
-gen_if                                                 1
-gen_scope                                              1
-gen_scope_array                                        1
-indexed_part_select                                    1
-initial                                                1
-int_typespec                                          25
-logic_net                                              7
-logic_typespec                                        28
-module_inst                                            4
-operation                                             51
-param_assign                                          16
-parameter                                             16
-range                                                 26
-ref_module                                             1
-ref_obj                                               31
-ref_typespec                                          68
-struct_typespec                                        7
-sys_func_call                                          8
-typespec_member                                       25
-=== UHDM Object Stats End ===
-[INF:UH0707] Elaborating UHDM...
-=== UHDM Object Stats Begin (Elaborated Model) ===
-begin                                                  1
 bit_select                                             2
-constant                                             106
-cont_assign                                            5
+constant                                             110
+cont_assign                                            4
 design                                                 1
 enum_const                                            10
 enum_typespec                                          3
@@ -1418,7 +1389,7 @@ gen_if                                                 1
 gen_scope                                              1
 gen_scope_array                                        1
 indexed_part_select                                    2
-initial                                                2
+initial                                                1
 int_typespec                                          25
 logic_net                                              7
 logic_typespec                                        28
@@ -1428,10 +1399,39 @@ param_assign                                          16
 parameter                                             16
 range                                                 26
 ref_module                                             1
-ref_obj                                               33
+ref_obj                                               41
 ref_typespec                                          68
 struct_typespec                                        7
-sys_func_call                                          9
+sys_func_call                                         13
+typespec_member                                       25
+=== UHDM Object Stats End ===
+[INF:UH0707] Elaborating UHDM...
+=== UHDM Object Stats Begin (Elaborated Model) ===
+begin                                                  1
+bit_select                                             3
+constant                                             110
+cont_assign                                            6
+design                                                 1
+enum_const                                            10
+enum_typespec                                          3
+gen_if                                                 1
+gen_scope                                              1
+gen_scope_array                                        1
+indexed_part_select                                    3
+initial                                                2
+int_typespec                                          25
+logic_net                                              7
+logic_typespec                                        28
+module_inst                                            4
+operation                                             71
+param_assign                                          16
+parameter                                             16
+range                                                 26
+ref_module                                             1
+ref_obj                                               43
+ref_typespec                                          68
+struct_typespec                                        7
+sys_func_call                                         14
 typespec_member                                       25
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/BlackConst/slpp_all/surelog.uhdm ...
@@ -2363,6 +2363,203 @@ design: (work@top)
       |vpiFullName:work@top.pc
       |vpiActual:
       \_logic_net: (work@top.pc), line:144:15, endln:144:17
+  |vpiContAssign:
+  \_cont_assign: , line:9:27, endln:9:37
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/BlackConst/dut.sv, line:142:1, endln:164:10
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_operation: , line:10:4, endln:10:168
+      |vpiParent:
+      \_cont_assign: , line:9:27, endln:9:37
+      |vpiOpType:33
+      |vpiOperand:
+      \_operation: , line:10:5, endln:10:93
+        |vpiParent:
+        \_operation: , line:10:4, endln:10:168
+        |vpiOpType:34
+        |vpiOperand:
+        \_operation: , line:10:7, endln:10:74
+          |vpiParent:
+          \_operation: , line:10:5, endln:10:93
+          |vpiOpType:32
+          |vpiOperand:
+          \_operation: , line:10:8, endln:10:38
+            |vpiParent:
+            \_operation: , line:10:7, endln:10:74
+            |vpiOpType:18
+            |vpiOperand:
+            \_operation: , line:10:9, endln:10:33
+              |vpiParent:
+              \_operation: , line:10:8, endln:10:38
+              |vpiOpType:11
+              |vpiOperand:
+              \_ref_obj: (work@top.dword_width_gp), line:10:9, endln:10:23
+                |vpiParent:
+                \_operation: , line:10:9, endln:10:33
+                |vpiName:dword_width_gp
+                |vpiFullName:work@top.dword_width_gp
+              |vpiOperand:
+              \_sys_func_call: ($bits), line:10:24, endln:10:33
+                |vpiParent:
+                \_operation: , line:10:9, endln:10:33
+                |vpiArgument:
+                \_ref_obj: (work@top.pc), line:10:30, endln:10:32
+                  |vpiParent:
+                  \_sys_func_call: ($bits), line:10:24, endln:10:33
+                  |vpiName:pc
+                  |vpiFullName:work@top.pc
+                  |vpiActual:
+                  \_logic_net: (work@top.pc), line:144:15, endln:144:17
+                |vpiName:$bits
+            |vpiOperand:
+            \_constant: , line:10:36, endln:10:37
+              |vpiParent:
+              \_operation: , line:10:8, endln:10:38
+              |vpiDecompile:0
+              |vpiSize:64
+              |UINT:0
+              |vpiConstType:9
+          |vpiOperand:
+          \_operation: , line:10:43, endln:10:67
+            |vpiParent:
+            \_operation: , line:10:7, endln:10:74
+            |vpiOpType:11
+            |vpiOperand:
+            \_ref_obj: (work@top.dword_width_gp), line:10:43, endln:10:57
+              |vpiParent:
+              \_operation: , line:10:43, endln:10:67
+              |vpiName:dword_width_gp
+              |vpiFullName:work@top.dword_width_gp
+            |vpiOperand:
+            \_sys_func_call: ($bits), line:10:58, endln:10:67
+              |vpiParent:
+              \_operation: , line:10:43, endln:10:67
+              |vpiArgument:
+              \_ref_obj: (work@top.pc), line:10:64, endln:10:66
+                |vpiParent:
+                \_sys_func_call: ($bits), line:10:58, endln:10:67
+                |vpiName:pc
+                |vpiFullName:work@top.pc
+                |vpiActual:
+                \_logic_net: (work@top.pc), line:144:15, endln:144:17
+              |vpiName:$bits
+          |vpiOperand:
+          \_constant: , line:10:72, endln:10:73
+            |vpiParent:
+            \_operation: , line:10:7, endln:10:74
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+        |vpiOperand:
+        \_operation: , line:10:75, endln:10:92
+          |vpiParent:
+          \_operation: , line:10:5, endln:10:93
+          |vpiOpType:33
+          |vpiOperand:
+          \_bit_select: (work@top.pc), line:10:79, endln:10:90
+            |vpiParent:
+            \_operation: , line:10:75, endln:10:92
+            |vpiName:pc
+            |vpiFullName:work@top.pc
+            |vpiIndex:
+            \_operation: , line:10:79, endln:10:90
+              |vpiParent:
+              \_bit_select: (work@top.pc), line:10:79, endln:10:90
+              |vpiOpType:11
+              |vpiOperand:
+              \_sys_func_call: ($bits), line:10:79, endln:10:88
+                |vpiParent:
+                \_operation: , line:10:79, endln:10:90
+                |vpiArgument:
+                \_ref_obj: (work@top.pc.pc), line:10:85, endln:10:87
+                  |vpiParent:
+                  \_sys_func_call: ($bits), line:10:79, endln:10:88
+                  |vpiName:pc
+                  |vpiFullName:work@top.pc.pc
+                  |vpiActual:
+                  \_logic_net: (work@top.pc), line:144:15, endln:144:17
+                |vpiName:$bits
+              |vpiOperand:
+              \_constant: , line:10:89, endln:10:90
+                |vpiParent:
+                \_operation: , line:10:79, endln:10:90
+                |vpiDecompile:1
+                |vpiSize:64
+                |UINT:1
+                |vpiConstType:9
+      |vpiOperand:
+      \_indexed_part_select: pc (work@top.pc), line:10:98, endln:10:166
+        |vpiParent:
+        \_operation: , line:10:4, endln:10:168
+        |vpiName:pc
+        |vpiFullName:work@top.pc
+        |vpiDefName:pc
+        |vpiConstantSelect:1
+        |vpiIndexedPartSelectType:1
+        |vpiBaseExpr:
+        \_constant: , line:10:98, endln:10:99
+          |vpiDecompile:0
+          |vpiSize:64
+          |UINT:0
+          |vpiConstType:9
+        |vpiWidthExpr:
+        \_operation: , line:10:102, endln:10:165
+          |vpiParent:
+          \_indexed_part_select: pc (work@top.pc), line:10:98, endln:10:166
+          |vpiOpType:32
+          |vpiOperand:
+          \_operation: , line:10:103, endln:10:131
+            |vpiParent:
+            \_operation: , line:10:102, endln:10:165
+            |vpiOpType:20
+            |vpiOperand:
+            \_ref_obj: (work@top.pc.dword_width_gp), line:10:104, endln:10:118
+              |vpiParent:
+              \_operation: , line:10:103, endln:10:131
+              |vpiName:dword_width_gp
+              |vpiFullName:work@top.pc.dword_width_gp
+            |vpiOperand:
+            \_sys_func_call: ($bits), line:10:121, endln:10:130
+              |vpiParent:
+              \_operation: , line:10:103, endln:10:131
+              |vpiArgument:
+              \_ref_obj: (work@top.pc.pc), line:10:127, endln:10:129
+                |vpiParent:
+                \_sys_func_call: ($bits), line:10:121, endln:10:130
+                |vpiName:pc
+                |vpiFullName:work@top.pc.pc
+                |vpiActual:
+                \_logic_net: (work@top.pc), line:144:15, endln:144:17
+              |vpiName:$bits
+          |vpiOperand:
+          \_ref_obj: (work@top.pc.dword_width_gp), line:10:136, endln:10:150
+            |vpiParent:
+            \_operation: , line:10:102, endln:10:165
+            |vpiName:dword_width_gp
+            |vpiFullName:work@top.pc.dword_width_gp
+          |vpiOperand:
+          \_sys_func_call: ($bits), line:10:155, endln:10:164
+            |vpiParent:
+            \_operation: , line:10:102, endln:10:165
+            |vpiArgument:
+            \_ref_obj: (work@top.pc.pc), line:10:161, endln:10:163
+              |vpiParent:
+              \_sys_func_call: ($bits), line:10:155, endln:10:164
+              |vpiName:pc
+              |vpiFullName:work@top.pc.pc
+              |vpiActual:
+              \_logic_net: (work@top.pc), line:144:15, endln:144:17
+            |vpiName:$bits
+    |vpiLhs:
+    \_ref_obj: (work@top.pc_sext_li), line:9:27, endln:9:37
+      |vpiParent:
+      \_cont_assign: , line:9:27, endln:9:37
+      |vpiName:pc_sext_li
+      |vpiFullName:work@top.pc_sext_li
+      |vpiActual:
+      \_logic_net: (work@top.pc_sext_li), line:9:27, endln:9:37
   |vpiGenStmt:
   \_gen_if: , line:158:1, endln:158:3
     |vpiParent:
