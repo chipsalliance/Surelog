@@ -60,6 +60,7 @@
 #include "Surelog/Design/FileContent.h"
 #include "Surelog/DesignCompile/Builtin.h"
 #include "Surelog/DesignCompile/CompileDesign.h"
+#include "Surelog/DesignCompile/FoldedModelCheck.h"
 #include "Surelog/DesignCompile/VhdlUhdmBuilder.h"
 #include "Surelog/Library/Library.h"
 #include "Surelog/Library/LibrarySet.h"
@@ -1413,6 +1414,12 @@ bool Compiler::compile() {
         m_commandLineParser->getCompileDirId(), "surelog.uhdm",
         m_compileDesign->getCompiler()->getSymbolTable());
     m_uhdmDesign = m_compileDesign->writeUHDM(uhdmFileId);
+    if (m_commandLineParser->checkFolded()) {
+      reportFoldedModel(m_errors,
+                        m_compileDesign->getCompiler()->getSymbolTable(),
+                        m_uhdmDesign);
+      m_errors->printMessages(m_commandLineParser->muteStdout());
+    }
     if (m_commandLineParser->translateTarget() !=
         CommandLineParser::TranslateTarget::None) {
       translateDesign(m_commandLineParser, m_errors,
