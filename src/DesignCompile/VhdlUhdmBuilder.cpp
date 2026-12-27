@@ -24862,8 +24862,31 @@ class VhdlUhdmBuilder::Impl {
     // default the component declares for it, and the entity's generic it
     // is bound to takes that value (LRM 6.5.6.2, 7.3.3): `generic (n :
     // integer := 4)` in the component gives n = 4 to an entity that
-    // declares no default.  Only a default that is static where the
-    // component is declared is read; any other leaves the entity's own.
+    // declares no default.  A default that is not an integer or a string
+    // (an aggregate, a real, #4910) is the entity's actual as written, as an
+    // instance's actual is, when every name it reads is one the instance
+    // sees -- not another generic of the component (`G2 := G1 * 2`), which
+    // leaves the entity's own default.
+    auto namesVisible = [](VP::ExpressionContext* x, const VScope& sc,
+                           VP::Interface_listContext* gl) {
+      std::set<std::string> locals;
+      for (VP::Interface_elementContext* ie : gl->interface_element())
+        for (VP::IdentifierContext* id : interfaceIds(ie))
+          locals.insert(idOf(id));
+      bool ok = true;
+      std::function<void(antlr4::tree::ParseTree*)> walk =
+          [&](antlr4::tree::ParseTree* t) {
+            if (!ok) return;
+            if (auto* id = dynamic_cast<VP::IdentifierContext*>(t)) {
+              const std::string n = idOf(id);
+              ok = locals.count(n) == 0 && sc.find(n) != nullptr;
+              return;
+            }
+            for (antlr4::tree::ParseTree* c : t->children) walk(c);
+          };
+      walk(x);
+      return ok;
+    };
     std::vector<std::string> entityGenerics;
     if (ent && comp && genericIl) interfaceNames(genericIl, entityGenerics);
     if (!entityGenerics.empty())
@@ -24901,6 +24924,10 @@ class VhdlUhdmBuilder::Impl {
             } else if (evalString(x, sc, ga.str)) {
               ga.hasStr = true;
               ga.ex = buildExpr(x, sc);
+            } else if (namesVisible(x, sc, gl)) {
+              ga.ex = buildExpr(x, sc);
+              ga.init = x;
+              ga.initScope = &sc;
             } else {
               continue;
             }

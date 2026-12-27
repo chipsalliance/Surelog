@@ -1156,6 +1156,66 @@ end architecture;
   EXPECT_EQ(param("u4", "W"), 9);  // the binding reads the default
 }
 
+// A component's default that is no integer or string -- an aggregate of
+// records -- is the value of the entity's generic it is bound to, not the
+// entity's own default (LRM 6.5.6.2, 7.3.3; #4910, VESTS tc1782; nvc:
+// ok TRUE).
+TEST(VhdlUhdmBuilder, ComponentAggregateDefaultBindsEntityGeneric) {
+  VhdlDesign d({R"(
+package p is
+  type info is record f1 : integer; f2 : integer; end record;
+  type stuff is array (integer range 1 to 2) of info;
+end p;
+use work.p.all;
+entity sub is
+  generic (g : stuff := ((234, 5), (429, 6)));
+  port (ok : out boolean);
+end sub;
+architecture a of sub is
+begin
+  ok <= g = ((123, 7), (890, 8));
+end a;
+use work.p.all;
+entity top is
+  port (ok : out boolean);
+end top;
+architecture a of top is
+  component sub
+    generic (g : stuff := ((123, 7), (890, 8)));
+    port (ok : out boolean);
+  end component;
+begin
+  u1 : sub port map (ok => ok);
+end a;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0);
+  const module_inst* top = nullptr;
+  for (const module_inst* m : *d.get()->TopModules())
+    if (m->VpiName() == "work@top") top = m;
+  ASSERT_NE(top, nullptr);
+  const module_inst* u1 = findNamed<module_inst>(top->Modules(), "u1");
+  ASSERT_NE(u1, nullptr);
+  ASSERT_NE(u1->Param_assigns(), nullptr);
+  const param_assign* pa = findNamedLhs(u1->Param_assigns(), "g");
+  ASSERT_NE(pa, nullptr);
+  EXPECT_TRUE(pa->VpiOverriden());
+  // the integers of the value, in order: the component's
+  std::vector<int64_t> ints;
+  std::function<void(const any*)> walk = [&](const any* x) {
+    if (const operation* op = any_cast<const operation*>(x)) {
+      if (op->Operands())
+        for (const any* o : *op->Operands()) walk(o);
+    } else if (const tagged_pattern* tp = any_cast<const tagged_pattern*>(x)) {
+      walk(tp->Pattern());
+    } else if (const constant* c = any_cast<const constant*>(x)) {
+      ints.push_back(constValue(c));
+    }
+  };
+  walk(pa->Rhs());
+  EXPECT_EQ(ints, (std::vector<int64_t>{123, 7, 890, 8}));
+}
+
 TEST(VhdlUhdmBuilder, MixedVhdlInstantiatesUdp) {
   // A Verilog UDP instantiated from VHDL: by component with positional
   // ports, and by direct entity instantiation with named ports out of order.
