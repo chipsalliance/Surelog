@@ -141,7 +141,6 @@ TEST(Translator, Vhd2SvProject) {
             readFile(project() / "util" / "parity.sv"));
 }
 
-// The options need an output directory, and -sv2vhd is not there yet.
 // A process that runs once (`wait;`) is not an always: a named refusal, not
 // a crash (the ports of its unit are read first).
 TEST(Translator, RunOnceProcess) {
@@ -167,6 +166,30 @@ TEST(Translator, RunOnceProcess) {
   EXPECT_FALSE(fs::exists(d / "out" / "once.sv"));
 }
 
+// An integer output port that a process writes starts at T'left: nothing
+// for NATURAL, 1 for POSITIVE (STD.STANDARD holds them without a range).
+TEST(Translator, StandardSubtypeLeft) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "nat.vhd", std::ios::binary);
+    f << "library ieee;\nuse ieee.std_logic_1164.all;\n"
+         "entity nat is\n  port (clk : in std_logic; a : in natural;\n"
+         "    n : out natural; p : out positive);\nend nat;\n"
+         "architecture a of nat is\nbegin\n"
+         "  process (clk) begin\n    if rising_edge(clk) then\n"
+         "      n <= a; p <= a + 1;\n    end if;\n  end process;\nend a;\n";
+  }
+  std::string log;
+  run(d,
+      "-parse -vhd2sv -o \"" + (d / "out").string() + "\" \"" +
+          (d / "nat.vhd").string() + "\"",
+      log);
+  const std::string sv = readFile(d / "out" / "nat.sv");
+  EXPECT_NE(sv.find("output int n,"), std::string::npos) << sv << log;
+  EXPECT_NE(sv.find("output int p = 1"), std::string::npos) << sv << log;
+}
+
+// The options need an output directory, and -sv2vhd is not there yet.
 TEST(Translator, Refusals) {
   const fs::path d = scratch();
   std::string log;

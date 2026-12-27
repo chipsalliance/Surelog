@@ -477,6 +477,12 @@ class VhdlToSv::Impl {
               any_cast<const int_typespec*>(actualTs(lt->Typedef_alias())))
         if (it->Ranges() && !it->Ranges()->empty()) r = it->Ranges()->front();
     }
+    if (r == nullptr && ts != nullptr) {
+      // STD.STANDARD's subtypes are held without their range.
+      const std::string n = lower(ts->VpiName());
+      if (n == "natural") return "";
+      if (n == "positive") return " = 1";
+    }
     if (r == nullptr) {
       if (t.rangedInt) refuse(o, "integer port whose range is not known");
       return " = -2147483648";
