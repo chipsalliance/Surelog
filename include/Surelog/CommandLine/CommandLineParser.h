@@ -161,6 +161,15 @@ class CommandLineParser final {
   // variables of the UHDM model (UHDM DriversLoads, chipsalliance/UHDM#1101).
   void setDriversLoads(bool on) { m_driversLoads = on; }
   bool driversLoads() const { return m_driversLoads; }
+  // -vhd2sv / -sv2vhd: writes the design under the output directory (-o)
+  // in one language, SystemVerilog or VHDL: the sources already in that
+  // language copied as they are, the others translated from the UHDM model
+  // (src/Translate).
+  enum class TranslateTarget { None, SystemVerilog, Vhdl };
+  TranslateTarget translateTarget() const { return m_translateTarget; }
+  void setTranslateTarget(TranslateTarget t) { m_translateTarget = t; }
+  // Whether -o / -odir / --Mdir gave the output directory.
+  bool outputDirExplicit() const { return m_outputDirExplicit; }
   /* Debug/traces options */
   bool muteStdout() const { return m_muteStdout; }
   void setMuteStdout() { m_muteStdout = true; }
@@ -467,6 +476,8 @@ class CommandLineParser final {
   bool m_nonSynthesizable;
   bool m_nonSynthesizableWithFormal;
   bool m_driversLoads = false;
+  TranslateTarget m_translateTarget = TranslateTarget::None;
+  bool m_outputDirExplicit = false;
   bool m_noCacheHash;
   bool m_sepComp;
   bool m_link;

@@ -140,6 +140,11 @@ class VhdlUhdmBuilder final {
   // subset to drop.
   void setSynth(bool synth);
 
+  // -vhd2sv / -sv2vhd: the definitions keep their generics symbolic and
+  // their instances' generic maps (ref_module vpiParamAssign), and report
+  // what the translation cannot keep (UHDM_TRANSLATE_UNSUPPORTED).
+  void setTranslate(bool translate);
+
   // -vhdlrecursionlimit: the instances a recursive instantiation may
   // elaborate, counted from the instance that elaborates what one it is part
   // of elaborates (its generics apart) to the end of that ancestor.

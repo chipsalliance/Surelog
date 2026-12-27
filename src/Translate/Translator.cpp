@@ -1,0 +1,223 @@
+/*
+ Copyright 2026 Alain Dargelas
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+ http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+ */
+
+/*
+ * File:   Translator.cpp
+ *
+ * The driver of -vhd2sv / -sv2vhd: maps each source file to its output
+ * file, copies or translates it, and writes the file list.
+ */
+
+#include "Surelog/Translate/Translator.h"
+
+#include <uhdm/uhdm.h>
+#include <uhdm/vpi_uhdm.h>
+
+#include <algorithm>
+#include <cctype>
+#include <filesystem>
+#include <fstream>
+#include <set>
+#include <sstream>
+#include <string>
+#include <system_error>
+#include <vector>
+
+#include "Surelog/CommandLine/CommandLineParser.h"
+#include "Surelog/Common/FileSystem.h"
+#include "Surelog/ErrorReporting/Error.h"
+#include "Surelog/ErrorReporting/ErrorContainer.h"
+#include "Surelog/ErrorReporting/ErrorDefinition.h"
+#include "Surelog/ErrorReporting/Location.h"
+#include "Surelog/SourceCompile/SymbolTable.h"
+#include "Surelog/Translate/VhdlToSv.h"
+
+namespace SURELOG {
+
+namespace fs = std::filesystem;
+
+namespace {
+
+fs::path canon(const fs::path& p) {
+  std::error_code ec;
+  fs::path c = fs::weakly_canonical(p, ec);
+  return ec ? p : c;
+}
+
+// The deepest directory holding every path.
+fs::path commonDir(const std::vector<fs::path>& files) {
+  if (files.empty()) return fs::current_path();
+  fs::path common = files.front().parent_path();
+  for (const fs::path& f : files) {
+    fs::path d = f.parent_path();
+    fs::path r;
+    auto a = common.begin(), b = d.begin();
+    for (; a != common.end() && b != d.end() && *a == *b; ++a, ++b) r /= *a;
+    common = r;
+  }
+  return common;
+}
+
+bool readFile(const fs::path& p, std::string& out) {
+  std::ifstream in(p, std::ios::binary);
+  if (!in) return false;
+  std::ostringstream s;
+  s << in.rdbuf();
+  out = s.str();
+  return true;
+}
+
+bool writeFile(const fs::path& p, const std::string& text) {
+  std::error_code ec;
+  fs::create_directories(p.parent_path(), ec);
+  std::ofstream out(p, std::ios::binary);
+  if (!out) return false;
+  out << text;
+  return static_cast<bool>(out);
+}
+
+}  // namespace
+
+bool translateDesign(CommandLineParser* clp, ErrorContainer* errors,
+                     SymbolTable* symbols, const PLI_UINT32* h) {
+  FileSystem* const fileSystem = FileSystem::getInstance();
+  auto report = [&](ErrorDefinition::ErrorType type, PathId file, uint32_t line,
+                    uint32_t col, const std::string& text) {
+    Location loc(file, line, col, symbols->registerSymbol(text));
+    Error err(type, loc);
+    errors->addError(err);
+  };
+  const bool toSv = clp->translateTarget() ==
+                    CommandLineParser::TranslateTarget::SystemVerilog;
+  if (!clp->outputDirExplicit()) {
+    Location loc(symbols->registerSymbol(toSv ? "-vhd2sv needs -o <dir>"
+                                              : "-sv2vhd needs -o <dir>"));
+    Error err(ErrorDefinition::UHDM_TRANSLATE_NOT_WRITTEN, loc);
+    errors->addError(err);
+    return false;
+  }
+  if (!toSv) {
+    Location loc(symbols->registerSymbol(
+        "-sv2vhd: SystemVerilog to VHDL is not supported yet"));
+    Error err(ErrorDefinition::UHDM_TRANSLATE_NOT_WRITTEN, loc);
+    errors->addError(err);
+    return false;
+  }
+  if (h == nullptr) return false;
+  const UHDM::design* d = (const UHDM::design*)((const uhdm_handle*)h)->object;
+  const fs::path outDir =
+      canon(fileSystem->toPlatformAbsPath(clp->getOutputDirId()));
+
+  // The sources, in command line order.
+  std::vector<PathId> ids;
+  ids.reserve(clp->getSourceFiles().size() + clp->getLibraryFiles().size());
+  for (PathId id : clp->getSourceFiles()) ids.push_back(id);
+  for (PathId id : clp->getLibraryFiles()) ids.push_back(id);
+  std::vector<fs::path> paths;
+  paths.reserve(ids.size());
+  for (PathId id : ids)
+    paths.push_back(canon(fileSystem->toPlatformAbsPath(id)));
+  const fs::path root = commonDir(paths);
+
+  // The files an error was reported in: not translated.
+  std::set<fs::path> failed;
+  for (const Error& e : errors->getErrors()) {
+    const auto& info = ErrorDefinition::getErrorInfoMap();
+    auto it = info.find(e.getType());
+    if (it == info.end()) continue;
+    const ErrorDefinition::ErrorSeverity sev = it->second.m_severity;
+    if (sev != ErrorDefinition::ERROR && sev != ErrorDefinition::FATAL &&
+        sev != ErrorDefinition::SYNTAX)
+      continue;
+    for (const Location& l : e.getLocations())
+      if (l.m_fileId)
+        failed.insert(canon(fileSystem->toPlatformAbsPath(l.m_fileId)));
+  }
+
+  VhdlToSv vhdl(d);
+  bool ok = true;
+  std::string fileList;
+  std::set<fs::path> written;
+  for (size_t k = 0; k < ids.size(); k++) {
+    const fs::path& src = paths[k];
+    const bool isVhdl = clp->isVhdlFile(ids[k]);
+    fs::path rel = src.lexically_relative(root);
+    fs::path dst = outDir / rel;
+    if (isVhdl == toSv) dst.replace_extension(toSv ? ".sv" : ".vhd");
+    if (canon(dst) == src) {
+      report(ErrorDefinition::UHDM_TRANSLATE_NOT_WRITTEN, ids[k], 0, 0,
+             dst.string() + " is the source itself: give another -o");
+      ok = false;
+      continue;
+    }
+    if (!written.insert(dst).second) {
+      report(ErrorDefinition::UHDM_TRANSLATE_NOT_WRITTEN, ids[k], 0, 0,
+             dst.string() + " is the output of two sources");
+      ok = false;
+      continue;
+    }
+    std::string text;
+    if (isVhdl != toSv) {
+      // Already in the target language: copied.
+      if (!readFile(src, text)) {
+        report(ErrorDefinition::UHDM_TRANSLATE_NOT_WRITTEN, ids[k], 0, 0,
+               src.string() + " cannot be read");
+        ok = false;
+        continue;
+      }
+    } else {
+      if (failed.count(src)) {
+        report(ErrorDefinition::UHDM_TRANSLATE_NOT_WRITTEN, ids[k], 0, 0,
+               dst.string() + " (errors are reported in its source)");
+        ok = false;
+        continue;
+      }
+      text =
+          "// Translated from VHDL by Surelog -vhd2sv: " + rel.string() + "\n";
+      bool refused = false;
+      for (const UHDM::BaseClass* u : vhdl.unitsOf(src)) {
+        try {
+          text += "\n" + vhdl.translate(u);
+        } catch (const VhdlToSv::Refusal& r) {
+          const UHDM::BaseClass* at = r.at ? r.at : u;
+          PathId f = fileSystem->toPathId(at->VpiFile(), symbols);
+          report(ErrorDefinition::UHDM_TRANSLATE_UNSUPPORTED, f,
+                 at->VpiLineNo(), at->VpiColumnNo(), r.what);
+          refused = true;
+        }
+      }
+      if (refused) {
+        report(ErrorDefinition::UHDM_TRANSLATE_NOT_WRITTEN, ids[k], 0, 0,
+               dst.string());
+        ok = false;
+        continue;
+      }
+    }
+    if (!writeFile(dst, text)) {
+      report(ErrorDefinition::UHDM_TRANSLATE_NOT_WRITTEN, ids[k], 0, 0,
+             dst.string() + " cannot be written");
+      ok = false;
+      continue;
+    }
+    report(ErrorDefinition::UHDM_TRANSLATE_WRITTEN, ids[k], 0, 0,
+           dst.string() + (isVhdl != toSv ? " (copied)" : ""));
+    fileList += dst.lexically_relative(outDir).string() + "\n";
+  }
+  if (!writeFile(outDir / "translated.f", fileList)) ok = false;
+  return ok;
+}
+
+}  // namespace SURELOG

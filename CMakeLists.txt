@@ -588,6 +588,8 @@ set(surelog_SRC
   ${PROJECT_SOURCE_DIR}/src/DesignCompile/UhdmWriter.cpp
   ${PROJECT_SOURCE_DIR}/src/DesignCompile/PrecompiledPaths.cpp
   ${PROJECT_SOURCE_DIR}/src/DesignCompile/VhdlUhdmBuilder.cpp
+  ${PROJECT_SOURCE_DIR}/src/Translate/Translator.cpp
+  ${PROJECT_SOURCE_DIR}/src/Translate/VhdlToSv.cpp
   ${PROJECT_SOURCE_DIR}/src/ErrorReporting/Error.cpp
   ${PROJECT_SOURCE_DIR}/src/ErrorReporting/ErrorContainer.cpp
   ${PROJECT_SOURCE_DIR}/src/ErrorReporting/ErrorDefinition.cpp
@@ -876,6 +878,7 @@ if (SURELOG_BUILD_TESTS)
     src/SourceCompile/SourceViewPp_test.cpp
     src/SourceCompile/SymbolTable_test.cpp
     src/SourceCompile/VhdlParseFile_test.cpp
+    src/Translate/Translator_test.cpp
     src/Utils/StringUtils_test.cpp
     src/Utils/NumUtils_test.cpp
   )
@@ -907,6 +910,11 @@ if (SURELOG_BUILD_TESTS)
     SURELOG_BINARY="$<TARGET_FILE:surelog-bin>"
     SURELOG_SOURCE_DIR="${PROJECT_SOURCE_DIR}"
     SURELOG_UHDM_SOURCE_EMIT="${SURELOG_UHDM_SOURCE_EMIT_EXE}")
+  # -vhd2sv / -sv2vhd: the surelog executable on tests/TranslateVhd2Sv.
+  add_dependencies(Translator_test surelog-bin PrecompileIEEE)
+  target_compile_definitions(Translator_test PRIVATE
+    SURELOG_BINARY="$<TARGET_FILE:surelog-bin>"
+    SURELOG_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
   # surelog-mcp: scripted MCP sessions on SV, VHDL and mixed fixtures.  The
   # server is built by `all`; the IEEE library is precompiled with it.
   if (TARGET surelog-mcp)

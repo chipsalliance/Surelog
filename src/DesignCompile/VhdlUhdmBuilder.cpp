@@ -19144,6 +19144,16 @@ class VhdlUhdmBuilder::Impl {
   // mirrors, a mirror of a value (v'reflect) -- is built as written and is
   // reported as before: the variable stays, and is not known from there on.
   bool m_synth = false;
+  // -vhd2sv / -sv2vhd (setTranslate): the definitions keep their generics
+  // symbolic -- a reference to one is not folded to its default -- so that
+  // the definition is the unit for any actuals; a generate statement of one
+  // is reported (not translated yet); an instance keeps its generic map.
+  bool m_translate = false;
+  // A construct of a definition the translation cannot keep: reported.
+  void translateRefusal(Ctx* c, const std::string& what) {
+    if (c == nullptr) return;
+    report(c, ErrorDefinition::UHDM_TRANSLATE_UNSUPPORTED, what);
+  }
   // The -vhdlcond values (setVhdlCondIdentifiers()).
   std::map<std::string, std::string, std::less<>> m_condIdentifiers;
   struct Mirror {
@@ -22133,6 +22143,10 @@ class VhdlUhdmBuilder::Impl {
   template <class C>
   void buildGenerate(VP::Generate_statementContext* g, const std::string& label,
                      VScope& sc, C* cont) {
+    if (m_translate && !m_elab) {
+      translateRefusal(g, "generate statement (not supported yet)");
+      return;
+    }
     if (VP::For_generate_statementContext* fg = g->for_generate_statement()) {
       VP::Parameter_specificationContext* ps = fg->parameter_specification();
       std::vector<range*> rs;
@@ -25618,6 +25632,47 @@ class VhdlUhdmBuilder::Impl {
     // keeps the instance as a black box (#4839).
     if (comp && ent == nullptr && m_unitMissing)
       componentInterface(comp, generics, rm, ports, label, sc);
+    // What the definition's reference does not keep: a conversion of the
+    // formal (`f(q) => s`) and an association by element (`q.x => s`).
+    if (m_translate && !m_elab) {
+      for (const auto& [formal, fa] : conv)
+        translateRefusal(
+            fa.second, "conversion of the formal " + formal + " in a port map");
+      for (const auto& [formal, els] : partial)
+        translateRefusal(els.front(),
+                         "association of the port " + formal + " by element");
+    }
+    // The generic map as written, for a translation of the definition.
+    if (m_translate && ci->generic_map_aspect()) {
+      VectorOfparam_assign* pas = s.MakeParam_assignVec();
+      for (auto& [local, ae] :
+           associate(ci->generic_map_aspect()->association_list(), f.generics,
+                     unknownUnit)) {
+        VP::Actual_designatorContext* ad =
+            ae->actual_part() ? ae->actual_part()->actual_designator()
+                              : nullptr;
+        if (ad == nullptr || ad->KW_OPEN()) continue;
+        VP::ExpressionContext* x = actualExpr(ad, sc);
+        if (x == nullptr || local.empty() || ae->actual_part()->name()) {
+          translateRefusal(ae, "generic association");
+          continue;
+        }
+        param_assign* pa = loc(s.MakeParam_assign(), ae);
+        parameter* p = loc(s.MakeParameter(), ae);
+        p->VpiName(local);
+        p->VpiParent(pa);
+        pa->Lhs(p);
+        expr* rhs = buildExpr(x, sc);
+        if (rhs) {
+          rhs->VpiParent(pa);
+          pa->Rhs(rhs);
+        }
+        pa->VpiConnByName(ae->formal_part() != nullptr);
+        pa->VpiParent(rm);
+        pas->push_back(pa);
+      }
+      rm->Param_assigns(pas);
+    }
     rm->Ports(ports);
     rm->VpiParent(m_curModule);
     if (m_curModule->Ref_modules() == nullptr)
@@ -27594,6 +27649,16 @@ class VhdlUhdmBuilder::Impl {
                   commandLineGeneric(overrides, gname, ts, id))
             value = cl;
         makeParameter(gname, ts, value, actual, false, id, sc, m);
+        if (m_translate && !m_elab && actuals == nullptr)
+          if (std::vector<Sym>* own = sc.own(gname); own && !own->empty()) {
+            Sym& sy = own->back();
+            sy.hasValue = false;
+            sy.hasStr = false;
+            sy.init = nullptr;
+            sy.initScope = nullptr;
+            sy.val = nullptr;
+            sy.cell = nullptr;
+          }
       }
     }
   }
@@ -29391,6 +29456,7 @@ class VhdlUhdmBuilder::Impl {
   }
 
   void setSynth(bool synth) { m_synth = synth; }
+  void setTranslate(bool translate) { m_translate = translate; }
 
   void setRecursionLimit(uint64_t limit) { m_recursionLimit = limit; }
 
@@ -29535,6 +29601,10 @@ void VhdlUhdmBuilder::setPrecompiledDir(const std::filesystem::path& dir,
 }
 
 void VhdlUhdmBuilder::setSynth(bool synth) { m_impl->setSynth(synth); }
+
+void VhdlUhdmBuilder::setTranslate(bool translate) {
+  m_impl->setTranslate(translate);
+}
 
 void VhdlUhdmBuilder::setRecursionLimit(uint64_t limit) {
   m_impl->setRecursionLimit(limit);

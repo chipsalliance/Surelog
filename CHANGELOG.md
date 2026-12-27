@@ -7,6 +7,12 @@ list the rest.
 
 ### Added
 
+- `-vhd2sv -o <dir>` writes a mixed-language design as SystemVerilog (#4909):
+  the SystemVerilog sources copied, the VHDL ones translated from the folded
+  UHDM model, the source tree mirrored, and `translated.f`.  A construct it
+  cannot translate exactly is an error, UH0771, at its position.
+  `-sv2vhd` is reserved for the other direction and reports that it is not
+  supported yet.  See docs/translate.md.
 - `-driversloads` fills the `vpiDriver` / `vpiLoad` relations of the nets and
   variables of the UHDM model (UHDM's `DriversLoads` pass,
   chipsalliance/UHDM#1101): `vpi_iterate(vpiDriver, net)` returns the
