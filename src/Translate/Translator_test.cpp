@@ -362,6 +362,32 @@ TEST(Translator, DynamicPartSelect) {
       << vhd;
 }
 
+// An array port's types are in a package of the file, which the entity
+// uses.
+TEST(Translator, ArrayPort) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "ap.sv");
+    f << "module ap(input logic [3:0] arr [4], input logic [1:0] i,\n"
+         "    output logic [3:0] y);\n"
+         "  assign y = arr[i];\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out ap.sv", log);
+  const std::string vhd = readFile(d / "out" / "ap.vhd");
+  EXPECT_NE(vhd.find("package ap_types is\n"
+                     "  subtype arr_elem is std_logic_vector(3 downto 0);\n"
+                     "  type arr_type is array (0 to 3) of arr_elem;\n"
+                     "end package ap_types;"),
+            std::string::npos)
+      << vhd << log;
+  EXPECT_NE(vhd.find("use work.ap_types.all;\n\nentity ap is"),
+            std::string::npos)
+      << vhd;
+  EXPECT_NE(vhd.find("arr : in arr_type;"), std::string::npos) << vhd;
+}
+
 // Without the options nothing is translated: the run writes no translated.f.
 TEST(Translator, OffByDefault) {
   const fs::path d = scratch();

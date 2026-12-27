@@ -157,12 +157,16 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   and written at a constant index in the array, or at a signal index of a
   constant width whose every value is an index of the array (`[0:N-1]` with
   N >= 2**width): VHDL stops at an index out of range. Any other index, a
-  slice, a whole array, an initializer, an array port and more than one
-  dimension are refused. At an unknown (X) index a write does nothing, as in
-  SystemVerilog; a read gives the element 0 where SystemVerilog gives X
-  (numeric_std's `to_integer`), a difference in simulation only.
-  `translate_check.py` reports a cosim run with such an index after time 0
-  as `metaindex`, neither equal nor different.
+  slice, a whole array, an initializer and more than one dimension are
+  refused. An array port has its types in a package of the file,
+  `<module>_types`, since an entity cannot see its architecture's
+  declarations. Their bounds are literals (in a module with generics, an
+  array port whose bounds depend on a parameter is refused), and a
+  connection of an instance to an array port is refused. At an unknown (X)
+  index a write does nothing, as in SystemVerilog; a read gives the element
+  0 where SystemVerilog gives X (numeric_std's `to_integer`), a difference
+  in simulation only. `translate_check.py` reports a cosim run with such an
+  index after time 0 as `metaindex`, neither equal nor different.
 - **Widths.** A SystemVerilog expression is sized by its context. Each
   operand of an operator whose width the context gives (`+ - * / % & | ^ ~
   ?: <<`) is extended or cut to the width of the context (the wider of the

@@ -387,6 +387,31 @@ def vhdl_port_types(files, top):
     return None, None, None
 
 
+def array_types(files):
+    """type name -> (left, right, element width) of the one-dimensional
+    arrays of std_logic / std_logic_vector the VHDL files declare."""
+    subs, arrs = {}, {}
+    for path in files:
+        if not path.lower().endswith((".vhd", ".vhdl")):
+            continue
+        text = re.sub(r"--[^\n]*", "", open(path, errors="replace").read())
+        for m in re.finditer(r"\bsubtype\s+(\w+)\s+is\s+([^;]+);", text,
+                             re.I):
+            t = m.group(2).strip().lower()
+            v = re.fullmatch(r"std_logic_vector\s*\(\s*(\d+)\s+downto\s+"
+                             r"(\d+)\s*\)", t)
+            if t == "std_logic":
+                subs[m.group(1).lower()] = 1
+            elif v:
+                subs[m.group(1).lower()] = int(v.group(1)) - int(v.group(2)) + 1
+        for m in re.finditer(r"\btype\s+(\w+)\s+is\s+array\s*\(\s*(\d+)\s+"
+                             r"(to|downto)\s+(\d+)\s*\)\s+of\s+(\w+)\s*;",
+                             text, re.I):
+            arrs[m.group(1).lower()] = (int(m.group(2)), int(m.group(4)),
+                                        m.group(5).lower())
+    return {k: (l, r, subs[e]) for k, (l, r, e) in arrs.items() if e in subs}
+
+
 def context_clause(prefix):
     """The library / use clauses just before an entity."""
     lines = [l.strip() for l in prefix.split(";")]
@@ -508,23 +533,51 @@ def cosim(case_dir, ref_files, ref_top, ref_types, ctx, sv_filelist, sv_top,
             f.write(" ".join(row) + "\n")
     cov = f"toggle {toggled}/{total}"
     # ---- VHDL testbench
+    atypes = array_types(ref_files)
     decl, drive, show = [], [], []
     for (n, w) in inputs + [(c, 1) for c in clocks] + outputs:
         ty = ref_types.get(pkey(n))
         if ty is None:
             return "n/a", f"port {n} type not found"
-        ty = sized(ty, w)
+        ty = sized(ty, w) if ty.strip().lower() not in atypes else ty
         ref_types[pkey(n)] = ty
         decl.append(f"  signal {n} : {ty};")
+    # An array port is driven and shown as one vector: the element of
+    # index lo + e at bits e * ew + ew - 1 .. e * ew, the same in both test
+    # benches.
+    arrays = {}
+    for (n, w) in inputs + outputs:
+        a = atypes.get(ref_types[pkey(n)].strip().lower())
+        if a:
+            l, r, ew = a
+            lo, hi = min(l, r), max(l, r)
+            if (hi - lo + 1) * ew != w:
+                return "n/a", f"array port {n} of {w} bits"
+            arrays[pkey(n)] = (l, r, lo, hi, ew)
+    def aconv(n, w):
+        l, r, lo, hi, ew = arrays[pkey(n)]
+        if ew == 1:
+            drv = " ".join(f"{n}({lo + e}) <= tc_v({e});"
+                           for e in range(hi - lo + 1))
+            els = [f"std_logic_vector'(0 => {n}({i}))"
+                   for i in range(hi, lo - 1, -1)]
+        else:
+            drv = " ".join(f"{n}({lo + e}) <= tc_v({e * ew + ew - 1} downto "
+                           f"{e * ew});" for e in range(hi - lo + 1))
+            els = [f"std_logic_vector({n}({i}))"
+                   for i in range(hi, lo - 1, -1)]
+        return (drv, "std_logic_vector'(" + " & ".join(els) + ")")
     for k, (n, w) in enumerate(inputs):
-        conv = vhdl_conv(ref_types[pkey(n)], w, n)
+        conv = (aconv(n, w) if pkey(n) in arrays else
+                vhdl_conv(ref_types[pkey(n)], w, n))
         if conv is None:
             return "n/a", f"port {n} of type {ref_types[pkey(n)]}"
         drive.append(f"      sread(tc_l, tc_s, tc_n); tc_v := (others => '0');"
                      f" for i in 1 to tc_n loop"
                      f" tc_v(tc_n - i) := to_sl(tc_s(i)); end loop; {conv[0]}")
     for (n, w) in outputs:
-        conv = vhdl_conv(ref_types[pkey(n)], w, n)
+        conv = (aconv(n, w) if pkey(n) in arrays else
+                vhdl_conv(ref_types[pkey(n)], w, n))
         if conv is None:
             return "n/a", f"port {n} of type {ref_types[pkey(n)]}"
         show.append(f"      write(tc_o, string'(\" \")); "
@@ -598,27 +651,51 @@ end;
            if re.fullmatch(r"( [01UXZWLH-]+)+", l)]
     # ---- SystemVerilog testbench (its own names: tc_<port>)
     decl, drive, show = [], [], []
+    def svdecl(n, w):
+        """The port's signal, and for an array its flat vector."""
+        if pkey(n) not in arrays:
+            return [f"  logic [{w - 1}:0] {tcn(n)};"]
+        l, r, lo, hi, ew = arrays[pkey(n)]
+        el = "logic" if ew == 1 else f"logic [{ew - 1}:0]"
+        return [f"  {el} {tcn(n)} [{l}:{r}];",
+                f"  logic [{w - 1}:0] {tcn(n)}_flat;"]
+    def flat(n):
+        return tcn(n) + "_flat" if pkey(n) in arrays else tcn(n)
     for (n, w) in inputs:
-        decl.append(f"  logic [{w - 1}:0] {tcn(n)};")
+        decl += svdecl(n, w)
     for c in clocks:
         decl.append(f"  logic {tcn(c)};")
     for (n, w) in outputs:
-        decl.append(f"  logic [{w - 1}:0] {tcn(n)};")
+        decl += svdecl(n, w)
+    # The arrays from and to their flat vectors.
+    unflat, toflat = [], []
+    for (n, w) in inputs + outputs:
+        if pkey(n) not in arrays:
+            continue
+        l, r, lo, hi, ew = arrays[pkey(n)]
+        if (n, w) in inputs:
+            unflat += [f"      {tcn(n)}[{lo + e}] = {tcn(n)}_flat[{e * ew} +: "
+                       f"{ew}];" for e in range(hi - lo + 1)]
+        else:
+            toflat.append(f"  assign {tcn(n)}_flat = {{" + ", ".join(
+                f"{tcn(n)}[{i}]" for i in range(hi, lo - 1, -1)) + "};")
     fmt = " ".join("%b" for _ in inputs)
     conns = ", ".join(f".{sv_ident(sv_names[pkey(n)])}({tcn(n)})" for (n, w) in
                       inputs + [(c, 1) for c in clocks] + outputs)
     tbs = f"""module tc_tb;
 {chr(10).join(decl)}
+{chr(10).join(toflat)}
   {sv_top} dut ({conns});
   integer tc_fd, tc_rc;
   initial begin
 {''.join(f'    {tcn(c)} = 0;' + chr(10) for c in clocks)}    #1;
     tc_fd = $fopen("{vf}", "r");
     for (int tc_k = 0; tc_k < {len(vecs)}; tc_k++) begin
-      tc_rc = {f'$fscanf(tc_fd, "{fmt}\\n"' + ''.join(', ' + tcn(n) for n, w in inputs) + ')' if inputs else '0'};
+      tc_rc = {f'$fscanf(tc_fd, "{fmt}\\n"' + ''.join(', ' + flat(n) for n, w in inputs) + ')' if inputs else '0'};
       if (tc_rc != {len(inputs)}) break;
+{chr(10).join(unflat)}
       #1;
-      $display(" {' '.join('%b' for _ in outputs)}"{''.join(', ' + tcn(n) for n, w in outputs)});
+      $display(" {' '.join('%b' for _ in outputs)}"{''.join(', ' + flat(n) for n, w in outputs)});
 {''.join(f'      {tcn(c)} = 1;' + chr(10) for c in clocks)}      #1;
 {''.join(f'      {tcn(c)} = 0;' + chr(10) for c in clocks)}      #1;
     end
