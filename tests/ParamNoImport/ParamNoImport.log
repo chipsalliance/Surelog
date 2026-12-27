@@ -135,10 +135,11 @@ logic_typespec                                         3
 module_inst                                            4
 operation                                              3
 package                                                2
-param_assign                                           4
-parameter                                              4
+param_assign                                           5
+parameter                                              5
 range                                                  3
 ref_module                                             1
+ref_obj                                                1
 ref_typespec                                           9
 string_typespec                                        1
 struct_typespec                                        3
@@ -153,10 +154,11 @@ logic_typespec                                         3
 module_inst                                            4
 operation                                              3
 package                                                2
-param_assign                                           4
-parameter                                              4
+param_assign                                           5
+parameter                                              5
 range                                                  3
 ref_module                                             1
+ref_obj                                                1
 ref_typespec                                           9
 string_typespec                                        1
 struct_typespec                                        3
@@ -327,6 +329,25 @@ design: (work@dut)
     |vpiDefName:work@test
     |vpiActual:
     \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/ParamNoImport/dut.sv, line:1:1, endln:3:10
+    |vpiParamAssign:
+    \_param_assign: , line:16:8, endln:16:46
+      |vpiParent:
+      \_ref_module: work@test (t), line:16:48, endln:16:49
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (pkg::PWR_AST_RSP_DEFAULT), line:16:21, endln:16:26
+        |vpiParent:
+        \_param_assign: , line:16:8, endln:16:46
+        |vpiName:pkg::PWR_AST_RSP_DEFAULT
+        |vpiActual:
+        \_parameter: (pkg::PWR_AST_RSP_DEFAULT), line:9:25, endln:9:44
+      |vpiLhs:
+      \_parameter: (work@dut.t.PWR_AST_RSP), line:16:8, endln:16:46
+        |vpiParent:
+        \_param_assign: , line:16:8, endln:16:46
+        |vpiName:PWR_AST_RSP
+        |vpiFullName:work@dut.t.PWR_AST_RSP
 |uhdmallModules:
 \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/ParamNoImport/dut.sv, line:1:1, endln:3:10
   |vpiParent:

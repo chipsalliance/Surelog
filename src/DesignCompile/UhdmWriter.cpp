@@ -1687,16 +1687,34 @@ void UhdmWriter::writeModule(ModuleDefinition* mod, module_inst* m,
     }
   }
   // Module Instantiation
+  // A positional parameter override is named by the definition's order.
+  auto nameOverrides = [this](std::string_view defName,
+                              VectorOfparam_assign* pas) {
+    if (pas == nullptr) return;
+    const DesignComponent* def = m_design->getComponentDefinition(defName);
+    if (def == nullptr) return;
+    const DesignComponent::ParameterVec& order = def->getOrderedParameters();
+    size_t index = 0;
+    for (param_assign* pa : *pas) {
+      if (pa->VpiConnByName()) continue;
+      if (index < order.size())
+        if (parameter* p = any_cast<parameter*>(pa->Lhs()))
+          p->VpiName(order[index]->getName());
+      ++index;
+    }
+  };
   if (std::vector<UHDM::ref_module*>* subModules = mod->getRefModules()) {
     m->Ref_modules(subModules);
     for (auto subModArr : *subModules) {
       subModArr->VpiParent(m);
+      nameOverrides(subModArr->VpiDefName(), subModArr->Param_assigns());
     }
   }
   if (VectorOfmodule_array* subModuleArrays = mod->getModuleArrays()) {
     m->Module_arrays(subModuleArrays);
     for (auto subModArr : *subModuleArrays) {
       subModArr->VpiParent(m);
+      nameOverrides(subModArr->VpiFullName(), subModArr->Param_assigns());
     }
   }
   if (UHDM::VectorOfprimitive* subModules = mod->getPrimitives()) {

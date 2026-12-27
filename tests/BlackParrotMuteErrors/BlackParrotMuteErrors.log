@@ -6613,11 +6613,11 @@ AST_DEBUG_END
 array_typespec                                        54
 assignment                                             9
 begin                                                  4
-bit_select                                             5
+bit_select                                             8
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            9658
+constant                                            9660
 design                                                 1
 enum_const                                           243
 enum_typespec                                         55
@@ -6629,8 +6629,9 @@ gen_for                                                1
 gen_if                                                 1
 gen_scope                                             11
 gen_scope_array                                       11
-hier_path                                             11
+hier_path                                             13
 import_typespec                                       14
+indexed_part_select                                    1
 int_typespec                                        3709
 int_var                                                5
 integer_typespec                                      18
@@ -6640,14 +6641,14 @@ logic_typespec                                      2516
 logic_var                                              1
 module_inst                                            7
 named_begin                                            2
-operation                                            321
+operation                                            323
 package                                               10
 packed_array_typespec                                 18
-param_assign                                        3121
-parameter                                           4339
+param_assign                                        3123
+parameter                                           4341
 range                                               2534
 ref_module                                             1
-ref_obj                                              104
+ref_obj                                              109
 ref_typespec                                        8782
 ref_var                                                2
 return_stmt                                            8
@@ -6664,11 +6665,11 @@ unsupported_typespec                                 215
 array_typespec                                        50
 assignment                                            17
 begin                                                  8
-bit_select                                             9
+bit_select                                            12
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            9330
+constant                                            9332
 design                                                 1
 enum_const                                           248
 enum_typespec                                         56
@@ -6680,8 +6681,9 @@ gen_for                                                1
 gen_if                                                 1
 gen_scope                                             19
 gen_scope_array                                       19
-hier_path                                             19
+hier_path                                             21
 import_typespec                                       14
+indexed_part_select                                    1
 int_typespec                                        3457
 int_var                                                5
 integer_typespec                                      18
@@ -6691,14 +6693,14 @@ logic_typespec                                      2364
 logic_var                                              1
 module_inst                                           11
 named_begin                                            2
-operation                                            387
+operation                                            389
 package                                               10
 packed_array_typespec                                 18
-param_assign                                        4085
-parameter                                           4339
+param_assign                                        4087
+parameter                                           4341
 range                                               2378
 ref_module                                             1
-ref_obj                                              162
+ref_obj                                              167
 ref_typespec                                        8988
 ref_var                                                4
 return_stmt                                           21
@@ -91606,6 +91608,123 @@ design: (work@otp_ctrl)
             \_named_begin: (work@otp_ctrl.gen_partitions.gen_buffered)
             |vpiName:u_part_buf
             |vpiDefName:work@otp_ctrl_part_buf
+            |vpiParamAssign:
+            \_param_assign: , line:886:9, endln:886:27
+              |vpiParent:
+              \_ref_module: work@otp_ctrl_part_buf (u_part_buf), line:888:9, endln:888:19
+              |vpiConnByName:1
+              |vpiOverriden:1
+              |vpiRhs:
+              \_bit_select: (work@otp_ctrl.gen_partitions.gen_buffered.u_part_buf.PartInfo), line:886:24, endln:886:25
+                |vpiParent:
+                \_param_assign: , line:886:9, endln:886:27
+                |vpiName:PartInfo
+                |vpiFullName:work@otp_ctrl.gen_partitions.gen_buffered.u_part_buf.PartInfo
+                |vpiIndex:
+                \_ref_obj: (work@otp_ctrl.gen_partitions.gen_buffered.u_part_buf.k), line:886:24, endln:886:25
+                  |vpiParent:
+                  \_bit_select: (work@otp_ctrl.gen_partitions.gen_buffered.u_part_buf.PartInfo), line:886:24, endln:886:25
+                  |vpiName:k
+                  |vpiFullName:work@otp_ctrl.gen_partitions.gen_buffered.u_part_buf.k
+              |vpiLhs:
+              \_parameter: (work@otp_ctrl.gen_partitions.gen_buffered.u_part_buf.Info), line:886:9, endln:886:27
+                |vpiParent:
+                \_param_assign: , line:886:9, endln:886:27
+                |vpiName:Info
+                |vpiFullName:work@otp_ctrl.gen_partitions.gen_buffered.u_part_buf.Info
+            |vpiParamAssign:
+            \_param_assign: , line:887:9, endln:887:81
+              |vpiParent:
+              \_ref_module: work@otp_ctrl_part_buf (u_part_buf), line:888:9, endln:888:19
+              |vpiConnByName:1
+              |vpiOverriden:1
+              |vpiRhs:
+              \_indexed_part_select: PartInvDefault (work@otp_ctrl.gen_partitions.gen_buffered.u_part_buf.PartInvDefault), line:887:37, endln:887:79
+                |vpiParent:
+                \_param_assign: , line:887:9, endln:887:81
+                |vpiName:PartInvDefault
+                |vpiFullName:work@otp_ctrl.gen_partitions.gen_buffered.u_part_buf.PartInvDefault
+                |vpiDefName:PartInvDefault
+                |vpiConstantSelect:1
+                |vpiIndexedPartSelectType:1
+                |vpiBaseExpr:
+                \_operation: , line:887:37, endln:887:57
+                  |vpiParent:
+                  \_indexed_part_select: PartInvDefault (work@otp_ctrl.gen_partitions.gen_buffered.u_part_buf.PartInvDefault), line:887:37, endln:887:79
+                  |vpiOpType:25
+                  |vpiOperand:
+                  \_hier_path: (PartInfo[k].offset), line:887:37, endln:887:55
+                    |vpiParent:
+                    \_operation: , line:887:37, endln:887:57
+                    |vpiActual:
+                    \_bit_select: (PartInfo[k]), line:887:37, endln:887:45
+                      |vpiParent:
+                      \_hier_path: (PartInfo[k].offset), line:887:37, endln:887:55
+                      |vpiName:PartInfo
+                      |vpiFullName:PartInfo[k]
+                      |vpiIndex:
+                      \_ref_obj: (work@otp_ctrl.gen_partitions.gen_buffered.u_part_buf.PartInvDefault.k), line:887:46, endln:887:47
+                        |vpiParent:
+                        \_hier_path: (PartInfo[k].offset), line:887:37, endln:887:55
+                        |vpiName:k
+                        |vpiFullName:work@otp_ctrl.gen_partitions.gen_buffered.u_part_buf.PartInvDefault.k
+                    |vpiActual:
+                    \_ref_obj: (work@otp_ctrl.gen_partitions.gen_buffered.u_part_buf.PartInvDefault.offset), line:887:49, endln:887:55
+                      |vpiParent:
+                      \_hier_path: (PartInfo[k].offset), line:887:37, endln:887:55
+                      |vpiName:offset
+                      |vpiFullName:work@otp_ctrl.gen_partitions.gen_buffered.u_part_buf.PartInvDefault.offset
+                    |vpiName:PartInfo[k].offset
+                  |vpiOperand:
+                  \_constant: , line:887:56, endln:887:57
+                    |vpiParent:
+                    \_operation: , line:887:37, endln:887:57
+                    |vpiDecompile:8
+                    |vpiSize:64
+                    |UINT:8
+                    |vpiConstType:9
+                |vpiWidthExpr:
+                \_operation: , line:887:61, endln:887:79
+                  |vpiParent:
+                  \_indexed_part_select: PartInvDefault (work@otp_ctrl.gen_partitions.gen_buffered.u_part_buf.PartInvDefault), line:887:37, endln:887:79
+                  |vpiOpType:25
+                  |vpiOperand:
+                  \_hier_path: (PartInfo[k].size), line:887:61, endln:887:69
+                    |vpiParent:
+                    \_operation: , line:887:61, endln:887:79
+                    |vpiActual:
+                    \_bit_select: (PartInfo[k]), line:887:61, endln:887:69
+                      |vpiParent:
+                      \_hier_path: (PartInfo[k].size), line:887:61, endln:887:69
+                      |vpiName:PartInfo
+                      |vpiFullName:PartInfo[k]
+                      |vpiIndex:
+                      \_ref_obj: (work@otp_ctrl.gen_partitions.gen_buffered.u_part_buf.PartInvDefault.k), line:887:70, endln:887:71
+                        |vpiParent:
+                        \_hier_path: (PartInfo[k].size), line:887:61, endln:887:69
+                        |vpiName:k
+                        |vpiFullName:work@otp_ctrl.gen_partitions.gen_buffered.u_part_buf.PartInvDefault.k
+                    |vpiActual:
+                    \_ref_obj: (work@otp_ctrl.gen_partitions.gen_buffered.u_part_buf.PartInvDefault.size), line:887:73, endln:887:77
+                      |vpiParent:
+                      \_hier_path: (PartInfo[k].size), line:887:61, endln:887:69
+                      |vpiName:size
+                      |vpiFullName:work@otp_ctrl.gen_partitions.gen_buffered.u_part_buf.PartInvDefault.size
+                    |vpiName:PartInfo[k].size
+                  |vpiOperand:
+                  \_constant: , line:887:78, endln:887:79
+                    |vpiParent:
+                    \_operation: , line:887:61, endln:887:79
+                    |vpiDecompile:8
+                    |vpiSize:64
+                    |UINT:8
+                    |vpiConstType:9
+              |vpiLhs:
+              \_parameter: (work@otp_ctrl.gen_partitions.gen_buffered.u_part_buf.DataDefault), line:887:9, endln:887:81
+                |vpiParent:
+                \_param_assign: , line:887:9, endln:887:81
+                |vpiName:DataDefault
+                |vpiFullName:work@otp_ctrl.gen_partitions.gen_buffered.u_part_buf.DataDefault
 |uhdmallModules:
 \_module_inst: work@otp_ctrl_part_buf (work@otp_ctrl_part_buf), file:${SURELOG_DIR}/tests/BlackParrotMuteErrors/dut.sv, line:769:1, endln:788:10
   |vpiParent:

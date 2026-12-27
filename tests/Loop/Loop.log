@@ -140,33 +140,35 @@ AST_DEBUG_END
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 begin                                                  1
-constant                                               7
+constant                                               8
 design                                                 1
 gen_if                                                 1
 gen_scope                                              5
 gen_scope_array                                        5
 int_typespec                                           7
 module_inst                                           12
-param_assign                                           7
-parameter                                              7
+operation                                              1
+param_assign                                           8
+parameter                                              8
 ref_module                                             4
-ref_obj                                                1
+ref_obj                                                2
 ref_typespec                                          14
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 begin                                                  1
-constant                                               7
+constant                                               8
 design                                                 1
 gen_if                                                 1
 gen_scope                                             10
 gen_scope_array                                       10
 int_typespec                                           7
 module_inst                                           17
-param_assign                                          12
-parameter                                              7
+operation                                              1
+param_assign                                          13
+parameter                                              8
 ref_module                                             4
-ref_obj                                                1
+ref_obj                                                2
 ref_typespec                                          19
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/Loop/slpp_all/surelog.uhdm ...
@@ -253,6 +255,37 @@ design: (work@top)
         \_begin: (work@test)
         |vpiName:u
         |vpiDefName:work@test
+        |vpiParamAssign:
+        \_param_assign: , line:14:13, endln:14:48
+          |vpiParent:
+          \_ref_module: work@test (u), line:14:50, endln:14:51
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_operation: , line:14:30, endln:14:47
+            |vpiParent:
+            \_param_assign: , line:14:13, endln:14:48
+            |vpiOpType:11
+            |vpiOperand:
+            \_ref_obj: (work@test.u.bht_row_width_p), line:14:30, endln:14:45
+              |vpiParent:
+              \_operation: , line:14:30, endln:14:47
+              |vpiName:bht_row_width_p
+              |vpiFullName:work@test.u.bht_row_width_p
+            |vpiOperand:
+            \_constant: , line:14:46, endln:14:47
+              |vpiParent:
+              \_operation: , line:14:30, endln:14:47
+              |vpiDecompile:2
+              |vpiSize:64
+              |UINT:2
+              |vpiConstType:9
+          |vpiLhs:
+          \_parameter: (work@test.u.bht_row_width_p), line:14:13, endln:14:48
+            |vpiParent:
+            \_param_assign: , line:14:13, endln:14:48
+            |vpiName:bht_row_width_p
+            |vpiFullName:work@test.u.bht_row_width_p
 |uhdmallModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/Loop/dut.sv, line:1:1, endln:4:10
   |vpiParent:
@@ -366,7 +399,7 @@ design: (work@top)
             \_module_inst: work@test (work@top.u1.genblk1.u), file:${SURELOG_DIR}/tests/Loop/dut.sv, line:14:6, endln:14:54
             |vpiOverriden:1
             |vpiRhs:
-            \_constant: , line:12:32, endln:12:34
+            \_constant: , line:14:30, endln:14:47
               |vpiParent:
               \_param_assign: , line:12:14, endln:12:34
               |vpiDecompile:8
@@ -375,7 +408,7 @@ design: (work@top)
               |vpiTypespec:
               \_ref_typespec: (work@top.u1.genblk1.u)
                 |vpiParent:
-                \_constant: , line:12:32, endln:12:34
+                \_constant: , line:14:30, endln:14:47
                 |vpiFullName:work@top.u1.genblk1.u
                 |vpiActual:
                 \_int_typespec: , line:12:4, endln:12:34
@@ -422,7 +455,7 @@ design: (work@top)
                   \_module_inst: work@test (work@top.u1.genblk1.u.genblk1.u), file:${SURELOG_DIR}/tests/Loop/dut.sv, line:14:6, endln:14:54
                   |vpiOverriden:1
                   |vpiRhs:
-                  \_constant: , line:12:32, endln:12:34
+                  \_constant: , line:14:30, endln:14:47
                     |vpiParent:
                     \_param_assign: , line:12:14, endln:12:34
                     |vpiDecompile:6
@@ -431,7 +464,7 @@ design: (work@top)
                     |vpiTypespec:
                     \_ref_typespec: (work@top.u1.genblk1.u.genblk1.u)
                       |vpiParent:
-                      \_constant: , line:12:32, endln:12:34
+                      \_constant: , line:14:30, endln:14:47
                       |vpiFullName:work@top.u1.genblk1.u.genblk1.u
                       |vpiActual:
                       \_int_typespec: , line:12:4, endln:12:34
@@ -478,7 +511,7 @@ design: (work@top)
                         \_module_inst: work@test (work@top.u1.genblk1.u.genblk1.u.genblk1.u), file:${SURELOG_DIR}/tests/Loop/dut.sv, line:14:6, endln:14:54
                         |vpiOverriden:1
                         |vpiRhs:
-                        \_constant: , line:12:32, endln:12:34
+                        \_constant: , line:14:30, endln:14:47
                           |vpiParent:
                           \_param_assign: , line:12:14, endln:12:34
                           |vpiDecompile:4
@@ -487,7 +520,7 @@ design: (work@top)
                           |vpiTypespec:
                           \_ref_typespec: (work@top.u1.genblk1.u.genblk1.u.genblk1.u)
                             |vpiParent:
-                            \_constant: , line:12:32, endln:12:34
+                            \_constant: , line:14:30, endln:14:47
                             |vpiFullName:work@top.u1.genblk1.u.genblk1.u.genblk1.u
                             |vpiActual:
                             \_int_typespec: , line:12:4, endln:12:34
@@ -534,7 +567,7 @@ design: (work@top)
                               \_module_inst: work@test (work@top.u1.genblk1.u.genblk1.u.genblk1.u.genblk1.u), file:${SURELOG_DIR}/tests/Loop/dut.sv, line:14:6, endln:14:54
                               |vpiOverriden:1
                               |vpiRhs:
-                              \_constant: , line:12:32, endln:12:34
+                              \_constant: , line:14:30, endln:14:47
                                 |vpiParent:
                                 \_param_assign: , line:12:14, endln:12:34
                                 |vpiDecompile:2
@@ -543,7 +576,7 @@ design: (work@top)
                                 |vpiTypespec:
                                 \_ref_typespec: (work@top.u1.genblk1.u.genblk1.u.genblk1.u.genblk1.u)
                                   |vpiParent:
-                                  \_constant: , line:12:32, endln:12:34
+                                  \_constant: , line:14:30, endln:14:47
                                   |vpiFullName:work@top.u1.genblk1.u.genblk1.u.genblk1.u.genblk1.u
                                   |vpiActual:
                                   \_int_typespec: , line:12:4, endln:12:34
@@ -590,7 +623,7 @@ design: (work@top)
                                     \_module_inst: work@test (work@top.u1.genblk1.u.genblk1.u.genblk1.u.genblk1.u.genblk1.u), file:${SURELOG_DIR}/tests/Loop/dut.sv, line:14:6, endln:14:54
                                     |vpiOverriden:1
                                     |vpiRhs:
-                                    \_constant: , line:12:32, endln:12:34
+                                    \_constant: , line:14:30, endln:14:47
                                       |vpiParent:
                                       \_param_assign: , line:12:14, endln:12:34
                                       |vpiDecompile:0
@@ -599,7 +632,7 @@ design: (work@top)
                                       |vpiTypespec:
                                       \_ref_typespec: (work@top.u1.genblk1.u.genblk1.u.genblk1.u.genblk1.u.genblk1.u)
                                         |vpiParent:
-                                        \_constant: , line:12:32, endln:12:34
+                                        \_constant: , line:14:30, endln:14:47
                                         |vpiFullName:work@top.u1.genblk1.u.genblk1.u.genblk1.u.genblk1.u.genblk1.u
                                         |vpiActual:
                                         \_int_typespec: , line:12:4, endln:12:34
@@ -638,7 +671,7 @@ design: (work@top)
   \_module_inst: work@test (work@top.u1.genblk1.u), file:${SURELOG_DIR}/tests/Loop/dut.sv, line:14:6, endln:14:54
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:12:32, endln:12:34
+  \_constant: , line:14:30, endln:14:47
   |vpiLhs:
   \_parameter: (work@top.u1.genblk1.u.bht_row_width_p), line:12:14, endln:12:29
 \_param_assign: , line:12:14, endln:12:34
@@ -646,7 +679,7 @@ design: (work@top)
   \_module_inst: work@test (work@top.u1.genblk1.u.genblk1.u), file:${SURELOG_DIR}/tests/Loop/dut.sv, line:14:6, endln:14:54
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:12:32, endln:12:34
+  \_constant: , line:14:30, endln:14:47
   |vpiLhs:
   \_parameter: (work@top.u1.genblk1.u.genblk1.u.bht_row_width_p), line:12:14, endln:12:29
 \_param_assign: , line:12:14, endln:12:34
@@ -654,7 +687,7 @@ design: (work@top)
   \_module_inst: work@test (work@top.u1.genblk1.u.genblk1.u.genblk1.u), file:${SURELOG_DIR}/tests/Loop/dut.sv, line:14:6, endln:14:54
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:12:32, endln:12:34
+  \_constant: , line:14:30, endln:14:47
   |vpiLhs:
   \_parameter: (work@top.u1.genblk1.u.genblk1.u.genblk1.u.bht_row_width_p), line:12:14, endln:12:29
 \_param_assign: , line:12:14, endln:12:34
@@ -662,7 +695,7 @@ design: (work@top)
   \_module_inst: work@test (work@top.u1.genblk1.u.genblk1.u.genblk1.u.genblk1.u), file:${SURELOG_DIR}/tests/Loop/dut.sv, line:14:6, endln:14:54
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:12:32, endln:12:34
+  \_constant: , line:14:30, endln:14:47
   |vpiLhs:
   \_parameter: (work@top.u1.genblk1.u.genblk1.u.genblk1.u.genblk1.u.bht_row_width_p), line:12:14, endln:12:29
 \_param_assign: , line:12:14, endln:12:34
@@ -670,7 +703,7 @@ design: (work@top)
   \_module_inst: work@test (work@top.u1.genblk1.u.genblk1.u.genblk1.u.genblk1.u.genblk1.u), file:${SURELOG_DIR}/tests/Loop/dut.sv, line:14:6, endln:14:54
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:12:32, endln:12:34
+  \_constant: , line:14:30, endln:14:47
   |vpiLhs:
   \_parameter: (work@top.u1.genblk1.u.genblk1.u.genblk1.u.genblk1.u.genblk1.u.bht_row_width_p), line:12:14, endln:12:29
 \_int_typespec: , line:12:4, endln:12:34

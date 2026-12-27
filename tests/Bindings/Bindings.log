@@ -1330,7 +1330,7 @@ case_stmt                                              1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              97
+constant                                              98
 cont_assign                                            7
 design                                                 1
 enum_const                                            19
@@ -1353,8 +1353,8 @@ logic_var                                              2
 module_inst                                           11
 operation                                             49
 package                                                4
-param_assign                                          31
-parameter                                             31
+param_assign                                          32
+parameter                                             32
 port                                                   4
 range                                                 22
 ref_module                                             2
@@ -1376,7 +1376,7 @@ case_stmt                                              1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              97
+constant                                              98
 cont_assign                                           11
 design                                                 1
 enum_const                                            24
@@ -1399,8 +1399,8 @@ logic_var                                              2
 module_inst                                           11
 operation                                             69
 package                                                4
-param_assign                                          31
-parameter                                             31
+param_assign                                          32
+parameter                                             32
 port                                                   4
 range                                                 22
 ref_module                                             2
@@ -2979,6 +2979,26 @@ design: (work@dut1)
     |vpiDefName:work@bsg_dff_reset
     |vpiActual:
     \_module_inst: work@bsg_dff_reset (work@bsg_dff_reset), file:${SURELOG_DIR}/tests/Bindings/dut.sv, line:67:1, endln:80:10
+    |vpiParamAssign:
+    \_param_assign: , line:56:19, endln:56:30
+      |vpiParent:
+      \_ref_module: work@bsg_dff_reset (a1), line:56:32, endln:56:34
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:56:28, endln:56:29
+        |vpiParent:
+        \_param_assign: , line:56:19, endln:56:30
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut3.a1.width_p), line:56:19, endln:56:30
+        |vpiParent:
+        \_param_assign: , line:56:19, endln:56:30
+        |vpiName:width_p
+        |vpiFullName:work@dut3.a1.width_p
   |vpiRefModule:
   \_ref_module: work@bsg_dff_reset (a2), line:58:17, endln:58:19
     |vpiParent:

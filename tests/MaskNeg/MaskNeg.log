@@ -77,24 +77,26 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                               5
+constant                                               6
 design                                                 1
 logic_typespec                                         2
 module_inst                                            4
-param_assign                                           2
-parameter                                              2
+operation                                              1
+param_assign                                           3
+parameter                                              3
 range                                                  2
 ref_module                                             1
 ref_typespec                                           3
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                               5
+constant                                               6
 design                                                 1
 logic_typespec                                         2
 module_inst                                            4
-param_assign                                           2
-parameter                                              2
+operation                                              1
+param_assign                                           3
+parameter                                              3
 range                                                  2
 ref_module                                             1
 ref_typespec                                           3
@@ -146,6 +148,29 @@ design: (work@top)
     |vpiDefName:work@dut
     |vpiActual:
     \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/MaskNeg/dut.sv, line:1:1, endln:3:10
+    |vpiParamAssign:
+    \_param_assign: , line:7:7, endln:7:23
+      |vpiParent:
+      \_ref_module: work@dut (u_dut), line:8:6, endln:8:11
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_operation: , line:7:15, endln:7:22
+        |vpiParent:
+        \_param_assign: , line:7:7, endln:7:23
+        |vpiOpType:4
+        |vpiOperand:
+        \_constant: , line:7:17, endln:7:21
+          |vpiDecompile:2'h0
+          |vpiSize:2
+          |HEX:0
+          |vpiConstType:5
+      |vpiLhs:
+      \_parameter: (work@top.u_dut.RESVAL), line:7:7, endln:7:23
+        |vpiParent:
+        \_param_assign: , line:7:7, endln:7:23
+        |vpiName:RESVAL
+        |vpiFullName:work@top.u_dut.RESVAL
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/MaskNeg/dut.sv, line:5:1, endln:9:10
   |vpiParent:
@@ -179,7 +204,7 @@ design: (work@top)
       \_module_inst: work@dut (work@top.u_dut), file:${SURELOG_DIR}/tests/MaskNeg/dut.sv, line:6:4, endln:8:14
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: 
+      \_constant: , line:7:15, endln:7:22
         |vpiParent:
         \_param_assign: , line:2:26, endln:2:32
         |vpiDecompile:3
@@ -188,7 +213,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.u_dut)
           |vpiParent:
-          \_constant: 
+          \_constant: , line:7:15, endln:7:22
           |vpiFullName:work@top.u_dut
           |vpiActual:
           \_logic_typespec: , line:2:14, endln:2:25

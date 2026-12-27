@@ -441,7 +441,7 @@ AST_DEBUG_END
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              20
+constant                                              21
 design                                                 1
 enum_const                                             5
 enum_typespec                                          1
@@ -456,8 +456,8 @@ logic_var                                              1
 module_inst                                            4
 operation                                              6
 package                                                2
-param_assign                                           2
-parameter                                              2
+param_assign                                           3
+parameter                                              3
 port                                                  14
 range                                                  6
 ref_module                                             1
@@ -470,7 +470,7 @@ task                                                   8
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              20
+constant                                              21
 design                                                 1
 enum_const                                            10
 enum_typespec                                          2
@@ -485,8 +485,8 @@ logic_var                                              1
 module_inst                                            4
 operation                                              6
 package                                                2
-param_assign                                           2
-parameter                                              2
+param_assign                                           3
+parameter                                              3
 port                                                  14
 range                                                  6
 ref_module                                             1
@@ -1137,6 +1137,25 @@ design: (work@dut)
           |vpiFullName:work@dut.freezerfpc_ff.dout.dma_mem_dccm_req_f
           |vpiActual:
           \_logic_net: (work@dut.dma_mem_dccm_req_f), line:19:55, endln:19:73
+    |vpiParamAssign:
+    \_param_assign: , line:17:11, endln:17:12
+      |vpiParent:
+      \_ref_module: work@rvdff (freezerfpc_ff), line:17:15, endln:17:28
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:17:11, endln:17:12
+        |vpiParent:
+        \_param_assign: , line:17:11, endln:17:12
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.freezerfpc_ff.WIDTH), line:17:11, endln:17:12
+        |vpiParent:
+        \_param_assign: , line:17:11, endln:17:12
+        |vpiName:WIDTH
+        |vpiFullName:work@dut.freezerfpc_ff.WIDTH
 |uhdmallModules:
 \_module_inst: work@rvdff (work@rvdff), file:${SURELOG_DIR}/tests/PortWildcard/dut.sv, line:3:1, endln:13:10
   |vpiParent:
@@ -1368,7 +1387,7 @@ design: (work@dut)
       \_module_inst: work@rvdff (work@dut.freezerfpc_ff), file:${SURELOG_DIR}/tests/PortWildcard/dut.sv, line:17:3, endln:19:77
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:3:33, endln:3:34
+      \_constant: , line:17:11, endln:17:12
         |vpiParent:
         \_param_assign: , line:3:27, endln:3:34
         |vpiDecompile:2
@@ -1377,7 +1396,7 @@ design: (work@dut)
         |vpiTypespec:
         \_ref_typespec: (work@dut.freezerfpc_ff)
           |vpiParent:
-          \_constant: , line:3:33, endln:3:34
+          \_constant: , line:17:11, endln:17:12
           |vpiFullName:work@dut.freezerfpc_ff
           |vpiActual:
           \_int_typespec: , line:3:17, endln:3:34

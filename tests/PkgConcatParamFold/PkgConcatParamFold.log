@@ -649,13 +649,13 @@ logic_typespec                                        65
 module_inst                                            8
 operation                                              7
 package                                                2
-param_assign                                          16
-parameter                                             16
+param_assign                                          19
+parameter                                             19
 part_select                                            1
 port                                                  44
 range                                                 29
 ref_module                                             3
-ref_obj                                               56
+ref_obj                                               59
 ref_typespec                                          79
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
@@ -671,13 +671,13 @@ logic_typespec                                        65
 module_inst                                            8
 operation                                             12
 package                                                2
-param_assign                                          16
-parameter                                             16
+param_assign                                          19
+parameter                                             19
 part_select                                            2
 port                                                  44
 range                                                 29
 ref_module                                             3
-ref_obj                                               65
+ref_obj                                               68
 ref_typespec                                          79
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/PkgConcatParamFold/slpp_all/surelog.uhdm ...
@@ -1197,6 +1197,24 @@ design: (work@dut)
       |vpiParent:
       \_ref_module: work@tap (i_tap), line:12:36, endln:12:41
       |vpiName:q
+    |vpiParamAssign:
+    \_param_assign: , line:12:9, endln:12:34
+      |vpiParent:
+      \_ref_module: work@tap (i_tap), line:12:36, endln:12:41
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@dmi.i_tap.IdcodeValue), line:12:22, endln:12:33
+        |vpiParent:
+        \_param_assign: , line:12:9, endln:12:34
+        |vpiName:IdcodeValue
+        |vpiFullName:work@dmi.i_tap.IdcodeValue
+      |vpiLhs:
+      \_parameter: (work@dmi.i_tap.IdcodeValue), line:12:9, endln:12:34
+        |vpiParent:
+        \_param_assign: , line:12:9, endln:12:34
+        |vpiName:IdcodeValue
+        |vpiFullName:work@dmi.i_tap.IdcodeValue
 |uhdmallModules:
 \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/PkgConcatParamFold/dut.sv, line:17:1, endln:19:10
   |vpiParent:
@@ -1377,6 +1395,24 @@ design: (work@dut)
       |vpiParent:
       \_ref_module: work@rvdm (u_rv_dm), line:18:41, endln:18:48
       |vpiName:q
+    |vpiParamAssign:
+    \_param_assign: , line:18:10, endln:18:39
+      |vpiParent:
+      \_ref_module: work@rvdm (u_rv_dm), line:18:41, endln:18:48
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@dut.u_rv_dm.RvDmIdcodeValue), line:18:23, endln:18:38
+        |vpiParent:
+        \_param_assign: , line:18:10, endln:18:39
+        |vpiName:RvDmIdcodeValue
+        |vpiFullName:work@dut.u_rv_dm.RvDmIdcodeValue
+      |vpiLhs:
+      \_parameter: (work@dut.u_rv_dm.IdcodeValue), line:18:10, endln:18:39
+        |vpiParent:
+        \_param_assign: , line:18:10, endln:18:39
+        |vpiName:IdcodeValue
+        |vpiFullName:work@dut.u_rv_dm.IdcodeValue
 |uhdmallModules:
 \_module_inst: work@rvdm (work@rvdm), file:${SURELOG_DIR}/tests/PkgConcatParamFold/dut.sv, line:14:1, endln:16:10
   |vpiParent:
@@ -1558,6 +1594,24 @@ design: (work@dut)
       |vpiParent:
       \_ref_module: work@dmi (dap), line:15:36, endln:15:39
       |vpiName:q
+    |vpiParamAssign:
+    \_param_assign: , line:15:9, endln:15:34
+      |vpiParent:
+      \_ref_module: work@dmi (dap), line:15:36, endln:15:39
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@rvdm.dap.IdcodeValue), line:15:22, endln:15:33
+        |vpiParent:
+        \_param_assign: , line:15:9, endln:15:34
+        |vpiName:IdcodeValue
+        |vpiFullName:work@rvdm.dap.IdcodeValue
+      |vpiLhs:
+      \_parameter: (work@rvdm.dap.IdcodeValue), line:15:9, endln:15:34
+        |vpiParent:
+        \_param_assign: , line:15:9, endln:15:34
+        |vpiName:IdcodeValue
+        |vpiFullName:work@rvdm.dap.IdcodeValue
 |uhdmallModules:
 \_module_inst: work@tap (work@tap), file:${SURELOG_DIR}/tests/PkgConcatParamFold/dut.sv, line:7:1, endln:10:10
   |vpiParent:
@@ -2079,7 +2133,7 @@ design: (work@dut)
       \_module_inst: work@rvdm (work@dut.u_rv_dm), file:${SURELOG_DIR}/tests/PkgConcatParamFold/dut.sv, line:18:3, endln:18:75
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:14:52, endln:14:65
+      \_constant: , line:18:23, endln:18:38
         |vpiParent:
         \_param_assign: , line:14:38, endln:14:65
         |vpiDecompile:32'b00010000000000000001110011011111
@@ -2088,7 +2142,7 @@ design: (work@dut)
         |vpiTypespec:
         \_ref_typespec: (work@dut.u_rv_dm)
           |vpiParent:
-          \_constant: , line:14:52, endln:14:65
+          \_constant: , line:18:23, endln:18:38
           |vpiFullName:work@dut.u_rv_dm
           |vpiActual:
           \_logic_typespec: , line:14:25, endln:14:37
@@ -2306,7 +2360,7 @@ design: (work@dut)
         \_module_inst: work@dmi (work@dut.u_rv_dm.dap), file:${SURELOG_DIR}/tests/PkgConcatParamFold/dut.sv, line:15:3, endln:15:66
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:11:51, endln:11:63
+        \_constant: , line:15:22, endln:15:33
           |vpiParent:
           \_param_assign: , line:11:37, endln:11:63
           |vpiDecompile:32'b00010000000000000001110011011111
@@ -2315,7 +2369,7 @@ design: (work@dut)
           |vpiTypespec:
           \_ref_typespec: (work@dut.u_rv_dm.dap)
             |vpiParent:
-            \_constant: , line:11:51, endln:11:63
+            \_constant: , line:15:22, endln:15:33
             |vpiFullName:work@dut.u_rv_dm.dap
             |vpiActual:
             \_logic_typespec: , line:11:24, endln:11:36
@@ -2533,7 +2587,7 @@ design: (work@dut)
           \_module_inst: work@tap (work@dut.u_rv_dm.dap.i_tap), file:${SURELOG_DIR}/tests/PkgConcatParamFold/dut.sv, line:12:3, endln:12:68
           |vpiOverriden:1
           |vpiRhs:
-          \_constant: , line:7:51, endln:7:63
+          \_constant: , line:12:22, endln:12:33
             |vpiParent:
             \_param_assign: , line:7:37, endln:7:63
             |vpiDecompile:32'b00010000000000000001110011011111
@@ -2542,7 +2596,7 @@ design: (work@dut)
             |vpiTypespec:
             \_ref_typespec: (work@dut.u_rv_dm.dap.i_tap)
               |vpiParent:
-              \_constant: , line:7:51, endln:7:63
+              \_constant: , line:12:22, endln:12:33
               |vpiFullName:work@dut.u_rv_dm.dap.i_tap
               |vpiActual:
               \_logic_typespec: , line:7:24, endln:7:36

@@ -28,7 +28,7 @@ begin                                                  2
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              11
+constant                                              13
 cont_assign                                            4
 design                                                 1
 enum_const                                             5
@@ -45,10 +45,10 @@ logic_var                                              1
 module_inst                                            8
 operation                                              3
 package                                                2
-param_assign                                           6
-parameter                                              6
+param_assign                                           9
+parameter                                              9
 ref_module                                             3
-ref_obj                                               10
+ref_obj                                               11
 ref_typespec                                          25
 task                                                   8
 === UHDM Object Stats End ===
@@ -58,7 +58,7 @@ begin                                                  2
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              11
+constant                                              13
 cont_assign                                            4
 design                                                 1
 enum_const                                            10
@@ -75,10 +75,10 @@ logic_var                                              1
 module_inst                                            8
 operation                                              3
 package                                                2
-param_assign                                           6
-parameter                                              6
+param_assign                                           9
+parameter                                              9
 ref_module                                             3
-ref_obj                                               10
+ref_obj                                               11
 ref_typespec                                          28
 task                                                   8
 === UHDM Object Stats End ===
@@ -737,6 +737,24 @@ design: (work@top)
     |vpiDefName:work@assigner
     |vpiActual:
     \_module_inst: work@assigner (work@assigner), file:${SURELOG_DIR}/tests/Cell/cell.v, line:1:1, endln:6:10
+    |vpiParamAssign:
+    \_param_assign: , line:9:15, endln:9:30
+      |vpiParent:
+      \_ref_module: work@assigner (asgn), line:9:32, endln:9:36
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@middleman.asgn.invert), line:9:23, endln:9:29
+        |vpiParent:
+        \_param_assign: , line:9:15, endln:9:30
+        |vpiName:invert
+        |vpiFullName:work@middleman.asgn.invert
+      |vpiLhs:
+      \_parameter: (work@middleman.asgn.invert), line:9:15, endln:9:30
+        |vpiParent:
+        \_param_assign: , line:9:15, endln:9:30
+        |vpiName:invert
+        |vpiFullName:work@middleman.asgn.invert
 |uhdmallModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/Cell/dut.sv, line:1:1, endln:4:10
   |vpiParent:
@@ -751,6 +769,26 @@ design: (work@top)
     |vpiDefName:work@middleman
     |vpiActual:
     \_module_inst: work@middleman (work@middleman), file:${SURELOG_DIR}/tests/Cell/cell.v, line:8:1, endln:10:10
+    |vpiParamAssign:
+    \_param_assign: , line:2:16, endln:2:26
+      |vpiParent:
+      \_ref_module: work@middleman (mdl1), line:2:28, endln:2:32
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:2:24, endln:2:25
+        |vpiParent:
+        \_param_assign: , line:2:16, endln:2:26
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.mdl1.invert), line:2:16, endln:2:26
+        |vpiParent:
+        \_param_assign: , line:2:16, endln:2:26
+        |vpiName:invert
+        |vpiFullName:work@top.mdl1.invert
   |vpiRefModule:
   \_ref_module: work@middleman (mdl0), line:3:28, endln:3:32
     |vpiParent:
@@ -759,6 +797,26 @@ design: (work@top)
     |vpiDefName:work@middleman
     |vpiActual:
     \_module_inst: work@middleman (work@middleman), file:${SURELOG_DIR}/tests/Cell/cell.v, line:8:1, endln:10:10
+    |vpiParamAssign:
+    \_param_assign: , line:3:16, endln:3:26
+      |vpiParent:
+      \_ref_module: work@middleman (mdl0), line:3:28, endln:3:32
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:3:24, endln:3:25
+        |vpiParent:
+        \_param_assign: , line:3:16, endln:3:26
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.mdl0.invert), line:3:16, endln:3:26
+        |vpiParent:
+        \_param_assign: , line:3:16, endln:3:26
+        |vpiName:invert
+        |vpiFullName:work@top.mdl0.invert
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/Cell/dut.sv, line:1:1, endln:4:10
   |vpiParent:
@@ -793,7 +851,7 @@ design: (work@top)
       \_module_inst: work@middleman (work@top.mdl1), file:${SURELOG_DIR}/tests/Cell/dut.sv, line:2:4, endln:2:35
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:8:39, endln:8:40
+      \_constant: , line:2:24, endln:2:25
         |vpiParent:
         \_param_assign: , line:8:30, endln:8:40
         |vpiDecompile:1
@@ -802,7 +860,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.mdl1)
           |vpiParent:
-          \_constant: , line:8:39, endln:8:40
+          \_constant: , line:2:24, endln:2:25
           |vpiFullName:work@top.mdl1
           |vpiActual:
           \_int_typespec: , line:8:20, endln:8:40
@@ -841,7 +899,7 @@ design: (work@top)
         \_module_inst: work@assigner (work@top.mdl1.asgn), file:${SURELOG_DIR}/tests/Cell/cell.v, line:9:4, endln:9:39
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:1:38, endln:1:39
+        \_constant: , line:9:23, endln:9:29
           |vpiParent:
           \_param_assign: , line:1:29, endln:1:39
           |vpiDecompile:1
@@ -850,7 +908,7 @@ design: (work@top)
           |vpiTypespec:
           \_ref_typespec: (work@top.mdl1.asgn)
             |vpiParent:
-            \_constant: , line:1:38, endln:1:39
+            \_constant: , line:9:23, endln:9:29
             |vpiFullName:work@top.mdl1.asgn
             |vpiActual:
             \_int_typespec: , line:1:19, endln:1:39
@@ -921,7 +979,7 @@ design: (work@top)
       \_module_inst: work@middleman (work@top.mdl0), file:${SURELOG_DIR}/tests/Cell/dut.sv, line:3:4, endln:3:35
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:8:39, endln:8:40
+      \_constant: , line:3:24, endln:3:25
         |vpiParent:
         \_param_assign: , line:8:30, endln:8:40
         |vpiDecompile:0
@@ -930,7 +988,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.mdl0)
           |vpiParent:
-          \_constant: , line:8:39, endln:8:40
+          \_constant: , line:3:24, endln:3:25
           |vpiFullName:work@top.mdl0
           |vpiActual:
           \_int_typespec: , line:8:20, endln:8:40
@@ -969,7 +1027,7 @@ design: (work@top)
         \_module_inst: work@assigner (work@top.mdl0.asgn), file:${SURELOG_DIR}/tests/Cell/cell.v, line:9:4, endln:9:39
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:1:38, endln:1:39
+        \_constant: , line:9:23, endln:9:29
           |vpiParent:
           \_param_assign: , line:1:29, endln:1:39
           |vpiDecompile:0
@@ -978,7 +1036,7 @@ design: (work@top)
           |vpiTypespec:
           \_ref_typespec: (work@top.mdl0.asgn)
             |vpiParent:
-            \_constant: , line:1:38, endln:1:39
+            \_constant: , line:9:23, endln:9:29
             |vpiFullName:work@top.mdl0.asgn
             |vpiActual:
             \_int_typespec: , line:1:19, endln:1:39

@@ -134,15 +134,15 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                              70
+constant                                              71
 design                                                 1
 import_typespec                                        1
 logic_typespec                                        15
 module_inst                                            4
 operation                                              4
 package                                                2
-param_assign                                           6
-parameter                                              7
+param_assign                                           7
+parameter                                              8
 range                                                 30
 ref_module                                             1
 ref_obj                                                1
@@ -150,15 +150,15 @@ ref_typespec                                          17
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                              70
+constant                                              71
 design                                                 1
 import_typespec                                        1
 logic_typespec                                        15
 module_inst                                            4
 operation                                              4
 package                                                2
-param_assign                                           6
-parameter                                              7
+param_assign                                           7
+parameter                                              8
 range                                                 30
 ref_module                                             1
 ref_obj                                                1
@@ -455,6 +455,26 @@ design: (work@top)
     |vpiDefName:work@keymgr
     |vpiActual:
     \_module_inst: work@keymgr (work@keymgr), file:${SURELOG_DIR}/tests/ParamOverload2/dut.sv, line:9:1, endln:12:10
+    |vpiParamAssign:
+    \_param_assign: , line:16:7, endln:16:31
+      |vpiParent:
+      \_ref_module: work@keymgr (u_keymgr), line:17:6, endln:17:14
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:16:24, endln:16:30
+        |vpiParent:
+        \_param_assign: , line:16:7, endln:16:31
+        |vpiDecompile:384'b1
+        |vpiSize:384
+        |BIN:1
+        |vpiConstType:3
+      |vpiLhs:
+      \_parameter: (work@top.u_keymgr.RndCnstLfsrPerm), line:16:7, endln:16:31
+        |vpiParent:
+        \_param_assign: , line:16:7, endln:16:31
+        |vpiName:RndCnstLfsrPerm
+        |vpiFullName:work@top.u_keymgr.RndCnstLfsrPerm
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ParamOverload2/dut.sv, line:14:1, endln:18:10
   |vpiParent:
@@ -536,14 +556,14 @@ design: (work@top)
       \_module_inst: work@keymgr (work@top.u_keymgr), file:${SURELOG_DIR}/tests/ParamOverload2/dut.sv, line:15:4, endln:17:18
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:11:44, endln:11:66
+      \_constant: , line:16:24, endln:16:30
         |vpiDecompile:384'b1
         |vpiSize:384
         |BIN:1
         |vpiTypespec:
         \_ref_typespec: 
           |vpiParent:
-          \_constant: , line:11:44, endln:11:66
+          \_constant: , line:16:24, endln:16:30
           |vpiActual:
           \_logic_typespec: (lfsr_perm_t), line:2:12, endln:2:29
         |vpiConstType:3

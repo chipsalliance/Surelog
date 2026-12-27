@@ -20,7 +20,7 @@ assignment                                             1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              52
+constant                                              53
 design                                                 1
 enum_const                                             5
 enum_typespec                                          1
@@ -36,8 +36,8 @@ logic_var                                              1
 module_inst                                            5
 operation                                              3
 package                                                2
-param_assign                                           3
-parameter                                              3
+param_assign                                           4
+parameter                                              4
 port                                                  25
 range                                                 22
 ref_module                                             2
@@ -52,7 +52,7 @@ assignment                                             3
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              52
+constant                                              53
 design                                                 1
 enum_const                                            10
 enum_typespec                                          2
@@ -68,8 +68,8 @@ logic_var                                              1
 module_inst                                            5
 operation                                              5
 package                                                2
-param_assign                                           3
-parameter                                              3
+param_assign                                           4
+parameter                                              4
 port                                                  25
 range                                                 22
 ref_module                                             2
@@ -971,6 +971,26 @@ design: (work@top)
         |vpiFullName:work@top.u_param.q4
         |vpiActual:
         \_logic_net: (work@top.q4), line:4:54, endln:4:56
+    |vpiParamAssign:
+    \_param_assign: , line:6:10, endln:6:15
+      |vpiParent:
+      \_ref_module: work@leaf (u_param), line:6:17, endln:6:24
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:6:13, endln:6:14
+        |vpiParent:
+        \_param_assign: , line:6:10, endln:6:15
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.u_param.W), line:6:10, endln:6:15
+        |vpiParent:
+        \_param_assign: , line:6:10, endln:6:15
+        |vpiName:W
+        |vpiFullName:work@top.u_param.W
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PositionalRefModule/top.sv, line:3:1, endln:7:10
   |vpiParent:
@@ -1416,7 +1436,7 @@ design: (work@top)
       \_module_inst: work@leaf (work@top.u_param), file:${SURELOG_DIR}/tests/PositionalRefModule/top.sv, line:6:3, endln:6:39
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:1:33, endln:1:34
+      \_constant: , line:6:13, endln:6:14
         |vpiParent:
         \_param_assign: , line:1:29, endln:1:34
         |vpiDecompile:4
@@ -1425,7 +1445,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.u_param)
           |vpiParent:
-          \_constant: , line:1:33, endln:1:34
+          \_constant: , line:6:13, endln:6:14
           |vpiFullName:work@top.u_param
           |vpiActual:
           \_int_typespec: , line:1:25, endln:1:28

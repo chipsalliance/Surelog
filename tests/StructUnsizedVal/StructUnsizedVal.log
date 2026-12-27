@@ -255,17 +255,18 @@ AST_DEBUG_END
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 constant                                              51
 design                                                 1
+hier_path                                              1
 import_typespec                                        1
 int_typespec                                           6
 logic_typespec                                        18
 module_inst                                            8
 operation                                              2
 package                                                2
-param_assign                                          14
-parameter                                             16
+param_assign                                          16
+parameter                                             18
 range                                                 18
 ref_module                                             3
-ref_obj                                                2
+ref_obj                                                5
 ref_typespec                                          44
 struct_typespec                                        7
 typespec_member                                        7
@@ -274,17 +275,18 @@ typespec_member                                        7
 === UHDM Object Stats Begin (Elaborated Model) ===
 constant                                              51
 design                                                 1
+hier_path                                              1
 import_typespec                                        1
 int_typespec                                           6
 logic_typespec                                        18
 module_inst                                            8
 operation                                              2
 package                                                2
-param_assign                                          14
-parameter                                             16
+param_assign                                          16
+parameter                                             18
 range                                                 18
 ref_module                                             3
-ref_obj                                                2
+ref_obj                                                5
 ref_typespec                                          44
 struct_typespec                                        7
 typespec_member                                        7
@@ -730,6 +732,34 @@ design: (work@top)
     |vpiDefName:work@foo
     |vpiActual:
     \_module_inst: work@foo (work@foo), file:${SURELOG_DIR}/tests/StructUnsizedVal/dut.sv, line:13:1, endln:15:10
+    |vpiParamAssign:
+    \_param_assign: , line:18:9, endln:18:30
+      |vpiParent:
+      \_ref_module: work@foo (f), line:18:32, endln:18:33
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_hier_path: (Init.key), line:18:21, endln:18:29
+        |vpiParent:
+        \_param_assign: , line:18:9, endln:18:30
+        |vpiActual:
+        \_ref_obj: (Init), line:18:21, endln:18:25
+          |vpiParent:
+          \_hier_path: (Init.key), line:18:21, endln:18:29
+          |vpiName:Init
+        |vpiActual:
+        \_ref_obj: (work@dut.f.key), line:18:26, endln:18:29
+          |vpiParent:
+          \_hier_path: (Init.key), line:18:21, endln:18:29
+          |vpiName:key
+          |vpiFullName:work@dut.f.key
+        |vpiName:Init.key
+      |vpiLhs:
+      \_parameter: (work@dut.f.ResetValue), line:18:9, endln:18:30
+        |vpiParent:
+        \_param_assign: , line:18:9, endln:18:30
+        |vpiName:ResetValue
+        |vpiFullName:work@dut.f.ResetValue
 |uhdmallModules:
 \_module_inst: work@foo (work@foo), file:${SURELOG_DIR}/tests/StructUnsizedVal/dut.sv, line:13:1, endln:15:10
   |vpiParent:
@@ -779,6 +809,24 @@ design: (work@top)
     |vpiDefName:work@foo2
     |vpiActual:
     \_module_inst: work@foo2 (work@foo2), file:${SURELOG_DIR}/tests/StructUnsizedVal/dut.sv, line:10:1, endln:11:10
+    |vpiParamAssign:
+    \_param_assign: , line:14:10, endln:14:33
+      |vpiParent:
+      \_ref_module: work@foo2 (f), line:14:35, endln:14:36
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@foo.f.ResetValue), line:14:22, endln:14:32
+        |vpiParent:
+        \_param_assign: , line:14:10, endln:14:33
+        |vpiName:ResetValue
+        |vpiFullName:work@foo.f.ResetValue
+      |vpiLhs:
+      \_parameter: (work@foo.f.ResetValue), line:14:10, endln:14:33
+        |vpiParent:
+        \_param_assign: , line:14:10, endln:14:33
+        |vpiName:ResetValue
+        |vpiFullName:work@foo.f.ResetValue
 |uhdmallModules:
 \_module_inst: work@foo2 (work@foo2), file:${SURELOG_DIR}/tests/StructUnsizedVal/dut.sv, line:10:1, endln:11:10
   |vpiParent:
@@ -994,7 +1042,7 @@ design: (work@top)
         \_module_inst: work@foo (work@top.d.f), file:${SURELOG_DIR}/tests/StructUnsizedVal/dut.sv, line:18:3, endln:18:37
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:13:50, endln:13:52
+        \_constant: , line:18:21, endln:18:29
           |vpiParent:
           \_param_assign: , line:13:37, endln:13:52
           |vpiDecompile:64'b1111111111111111111111111111111111111111111111111111111111111111
@@ -1003,7 +1051,7 @@ design: (work@top)
           |vpiTypespec:
           \_ref_typespec: (work@top.d.f)
             |vpiParent:
-            \_constant: , line:13:50, endln:13:52
+            \_constant: , line:18:21, endln:18:29
             |vpiFullName:work@top.d.f
             |vpiActual:
             \_logic_typespec: , line:13:24, endln:13:36
@@ -1041,7 +1089,7 @@ design: (work@top)
           \_module_inst: work@foo2 (work@top.d.f.f), file:${SURELOG_DIR}/tests/StructUnsizedVal/dut.sv, line:14:3, endln:14:39
           |vpiOverriden:1
           |vpiRhs:
-          \_constant: , line:10:51, endln:10:53
+          \_constant: , line:14:22, endln:14:32
             |vpiParent:
             \_param_assign: , line:10:38, endln:10:53
             |vpiDecompile:64'b1111111111111111111111111111111111111111111111111111111111111111
@@ -1050,7 +1098,7 @@ design: (work@top)
             |vpiTypespec:
             \_ref_typespec: (work@top.d.f.f)
               |vpiParent:
-              \_constant: , line:10:51, endln:10:53
+              \_constant: , line:14:22, endln:14:32
               |vpiFullName:work@top.d.f.f
               |vpiActual:
               \_logic_typespec: , line:10:25, endln:10:37

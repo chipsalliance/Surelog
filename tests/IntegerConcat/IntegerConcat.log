@@ -250,11 +250,11 @@ logic_typespec                                         8
 module_inst                                            4
 operation                                              6
 package                                                2
-param_assign                                          30
-parameter                                             37
+param_assign                                          31
+parameter                                             38
 range                                                 14
 ref_module                                             1
-ref_obj                                               12
+ref_obj                                               13
 ref_typespec                                          61
 sys_func_call                                          1
 === UHDM Object Stats End ===
@@ -268,11 +268,11 @@ logic_typespec                                         8
 module_inst                                            4
 operation                                              6
 package                                                2
-param_assign                                          30
-parameter                                             37
+param_assign                                          31
+parameter                                             38
 range                                                 14
 ref_module                                             1
-ref_obj                                               12
+ref_obj                                               13
 ref_typespec                                          61
 sys_func_call                                          1
 === UHDM Object Stats End ===
@@ -1177,6 +1177,24 @@ design: (work@dut)
     |vpiDefName:work@test
     |vpiActual:
     \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/IntegerConcat/dut.sv, line:16:1, endln:20:10
+    |vpiParamAssign:
+    \_param_assign: , line:25:8, endln:25:27
+      |vpiParent:
+      \_ref_module: work@test (t), line:25:29, endln:25:30
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@dut.t.SeedInfoPageSel), line:25:11, endln:25:26
+        |vpiParent:
+        \_param_assign: , line:25:8, endln:25:27
+        |vpiName:SeedInfoPageSel
+        |vpiFullName:work@dut.t.SeedInfoPageSel
+      |vpiLhs:
+      \_parameter: (work@dut.t.p), line:25:8, endln:25:27
+        |vpiParent:
+        \_param_assign: , line:25:8, endln:25:27
+        |vpiName:p
+        |vpiFullName:work@dut.t.p
 |uhdmallModules:
 \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/IntegerConcat/dut.sv, line:16:1, endln:20:10
   |vpiParent:
@@ -1509,7 +1527,7 @@ design: (work@dut)
       \_module_inst: work@test (work@dut.t), file:${SURELOG_DIR}/tests/IntegerConcat/dut.sv, line:25:1, endln:25:33
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: 
+      \_constant: , line:25:11, endln:25:26
         |vpiParent:
         \_param_assign: , line:17:25, endln:17:26
         |vpiDecompile:0010
@@ -1518,7 +1536,7 @@ design: (work@dut)
         |vpiTypespec:
         \_ref_typespec: (work@dut.t)
           |vpiParent:
-          \_constant: 
+          \_constant: , line:25:11, endln:25:26
           |vpiFullName:work@dut.t
           |vpiActual:
           \_logic_typespec: , line:17:13, endln:17:24

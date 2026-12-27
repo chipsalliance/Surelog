@@ -1542,13 +1542,13 @@ logic_var                                             14
 module_inst                                            4
 named_begin                                            2
 operation                                             53
-param_assign                                          20
-parameter                                             20
+param_assign                                          23
+parameter                                             23
 part_select                                            7
 port                                                  15
 range                                                 40
 ref_module                                             1
-ref_obj                                              112
+ref_obj                                              115
 ref_typespec                                          72
 sys_func_call                                          1
 === UHDM Object Stats End ===
@@ -1575,13 +1575,13 @@ logic_var                                             14
 module_inst                                            4
 named_begin                                            2
 operation                                             74
-param_assign                                          26
-parameter                                             32
+param_assign                                          29
+parameter                                             35
 part_select                                           14
 port                                                  15
 range                                                 35
 ref_module                                             1
-ref_obj                                              165
+ref_obj                                              168
 ref_typespec                                          84
 sys_func_call                                          2
 === UHDM Object Stats End ===
@@ -3413,6 +3413,60 @@ design: (work@top)
         |vpiFullName:work@top.inst.z.z
         |vpiActual:
         \_logic_net: (work@top.z), line:83:17, endln:83:18
+    |vpiParamAssign:
+    \_param_assign: , line:94:7, endln:94:24
+      |vpiParent:
+      \_ref_module: work@shift (inst), line:97:5, endln:97:9
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.inst.width_a), line:94:16, endln:94:23
+        |vpiParent:
+        \_param_assign: , line:94:7, endln:94:24
+        |vpiName:width_a
+        |vpiFullName:work@top.inst.width_a
+      |vpiLhs:
+      \_parameter: (work@top.inst.width_a), line:94:7, endln:94:24
+        |vpiParent:
+        \_param_assign: , line:94:7, endln:94:24
+        |vpiName:width_a
+        |vpiFullName:work@top.inst.width_a
+    |vpiParamAssign:
+    \_param_assign: , line:95:7, endln:95:24
+      |vpiParent:
+      \_ref_module: work@shift (inst), line:97:5, endln:97:9
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.inst.width_s), line:95:16, endln:95:23
+        |vpiParent:
+        \_param_assign: , line:95:7, endln:95:24
+        |vpiName:width_s
+        |vpiFullName:work@top.inst.width_s
+      |vpiLhs:
+      \_parameter: (work@top.inst.width_s), line:95:7, endln:95:24
+        |vpiParent:
+        \_param_assign: , line:95:7, endln:95:24
+        |vpiName:width_s
+        |vpiFullName:work@top.inst.width_s
+    |vpiParamAssign:
+    \_param_assign: , line:96:7, endln:96:24
+      |vpiParent:
+      \_ref_module: work@shift (inst), line:97:5, endln:97:9
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.inst.width_z), line:96:16, endln:96:23
+        |vpiParent:
+        \_param_assign: , line:96:7, endln:96:24
+        |vpiName:width_z
+        |vpiFullName:work@top.inst.width_z
+      |vpiLhs:
+      \_parameter: (work@top.inst.width_z), line:96:7, endln:96:24
+        |vpiParent:
+        \_param_assign: , line:96:7, endln:96:24
+        |vpiName:width_z
+        |vpiFullName:work@top.inst.width_z
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/FuncIoTypespec/dut.sv, line:83:1, endln:102:10
   |vpiParent:
@@ -3745,7 +3799,7 @@ design: (work@top)
       \_module_inst: work@shift (work@top.inst), file:${SURELOG_DIR}/tests/FuncIoTypespec/dut.sv, line:93:3, endln:101:5
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:4:26, endln:4:27
+      \_constant: , line:95:16, endln:95:23
         |vpiParent:
         \_param_assign: , line:4:16, endln:4:27
         |vpiDecompile:9
@@ -3754,7 +3808,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.inst)
           |vpiParent:
-          \_constant: , line:4:26, endln:4:27
+          \_constant: , line:95:16, endln:95:23
           |vpiFullName:work@top.inst
           |vpiActual:
           \_int_typespec: , line:4:3, endln:4:27
@@ -3767,7 +3821,7 @@ design: (work@top)
       \_module_inst: work@shift (work@top.inst), file:${SURELOG_DIR}/tests/FuncIoTypespec/dut.sv, line:93:3, endln:101:5
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:5:26, endln:5:27
+      \_constant: , line:96:16, endln:96:23
         |vpiParent:
         \_param_assign: , line:5:16, endln:5:27
         |vpiDecompile:240
@@ -3776,7 +3830,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.inst)
           |vpiParent:
-          \_constant: , line:5:26, endln:5:27
+          \_constant: , line:96:16, endln:96:23
           |vpiFullName:work@top.inst
           |vpiActual:
           \_int_typespec: , line:5:3, endln:5:27

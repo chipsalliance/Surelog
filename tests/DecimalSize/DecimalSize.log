@@ -10773,12 +10773,12 @@ int_typespec                                         395
 logic_typespec                                         1
 module_inst                                            6
 operation                                             60
-param_assign                                         708
-parameter                                            708
+param_assign                                         711
+parameter                                            711
 part_select                                          146
 range                                                373
 ref_module                                             1
-ref_obj                                              145
+ref_obj                                              148
 ref_typespec                                         700
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
@@ -10792,12 +10792,12 @@ int_typespec                                         395
 logic_typespec                                         1
 module_inst                                            6
 operation                                             60
-param_assign                                         708
-parameter                                            708
+param_assign                                         711
+parameter                                            711
 part_select                                          146
 range                                                373
 ref_module                                             1
-ref_obj                                              145
+ref_obj                                              148
 ref_typespec                                         700
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/DecimalSize/slpp_all/surelog.uhdm ...
@@ -19888,6 +19888,60 @@ design: (work@gem_gxl)
     |vpiDefName:work@gem_top
     |vpiActual:
     \_module_inst: work@gem_top (work@gem_top), file:${SURELOG_DIR}/tests/DecimalSize/dut.sv, line:721:1, endln:871:10
+    |vpiParamAssign:
+    \_param_assign: , line:711:11, endln:711:42
+      |vpiParent:
+      \_ref_module: work@gem_top (i_gem_top), line:715:4, endln:715:13
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@gem_ss.i_gem_top.grouped_params), line:711:27, endln:711:41
+        |vpiParent:
+        \_param_assign: , line:711:11, endln:711:42
+        |vpiName:grouped_params
+        |vpiFullName:work@gem_ss.i_gem_top.grouped_params
+      |vpiLhs:
+      \_parameter: (work@gem_ss.i_gem_top.grouped_params), line:711:11, endln:711:42
+        |vpiParent:
+        \_param_assign: , line:711:11, endln:711:42
+        |vpiName:grouped_params
+        |vpiFullName:work@gem_ss.i_gem_top.grouped_params
+    |vpiParamAssign:
+    \_param_assign: , line:712:13, endln:712:46
+      |vpiParent:
+      \_ref_module: work@gem_top (i_gem_top), line:715:4, endln:715:13
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@gem_ss.i_gem_top.p_tx_sram_width), line:712:30, endln:712:45
+        |vpiParent:
+        \_param_assign: , line:712:13, endln:712:46
+        |vpiName:p_tx_sram_width
+        |vpiFullName:work@gem_ss.i_gem_top.p_tx_sram_width
+      |vpiLhs:
+      \_parameter: (work@gem_ss.i_gem_top.p_tx_sram_width), line:712:13, endln:712:46
+        |vpiParent:
+        \_param_assign: , line:712:13, endln:712:46
+        |vpiName:p_tx_sram_width
+        |vpiFullName:work@gem_ss.i_gem_top.p_tx_sram_width
+    |vpiParamAssign:
+    \_param_assign: , line:713:13, endln:713:46
+      |vpiParent:
+      \_ref_module: work@gem_top (i_gem_top), line:715:4, endln:715:13
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@gem_ss.i_gem_top.p_rx_sram_width), line:713:30, endln:713:45
+        |vpiParent:
+        \_param_assign: , line:713:13, endln:713:46
+        |vpiName:p_rx_sram_width
+        |vpiFullName:work@gem_ss.i_gem_top.p_rx_sram_width
+      |vpiLhs:
+      \_parameter: (work@gem_ss.i_gem_top.p_rx_sram_width), line:713:13, endln:713:46
+        |vpiParent:
+        \_param_assign: , line:713:13, endln:713:46
+        |vpiName:p_rx_sram_width
+        |vpiFullName:work@gem_ss.i_gem_top.p_rx_sram_width
 |uhdmallModules:
 \_module_inst: work@gem_top (work@gem_top), file:${SURELOG_DIR}/tests/DecimalSize/dut.sv, line:721:1, endln:871:10
   |vpiParent:
@@ -31731,7 +31785,7 @@ design: (work@gem_gxl)
       \_module_inst: work@gem_top (work@gem_ss.i_gem_top), file:${SURELOG_DIR}/tests/DecimalSize/dut.sv, line:711:1, endln:715:17
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:724:43, endln:724:55
+      \_constant: , line:711:27, endln:711:41
         |vpiParent:
         \_param_assign: , line:724:22, endln:724:55
         |vpiDecompile:1364'b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
@@ -31740,7 +31794,7 @@ design: (work@gem_gxl)
         |vpiTypespec:
         \_ref_typespec: (work@gem_ss.i_gem_top)
           |vpiParent:
-          \_constant: , line:724:43, endln:724:55
+          \_constant: , line:711:27, endln:711:41
           |vpiFullName:work@gem_ss.i_gem_top
           |vpiActual:
           \_int_typespec: , line:724:13, endln:724:21
@@ -31795,7 +31849,7 @@ design: (work@gem_gxl)
       \_module_inst: work@gem_top (work@gem_ss.i_gem_top), file:${SURELOG_DIR}/tests/DecimalSize/dut.sv, line:711:1, endln:715:17
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:727:43, endln:727:45
+      \_constant: , line:712:30, endln:712:45
         |vpiParent:
         \_param_assign: , line:727:22, endln:727:45
         |vpiDecompile:0
@@ -31804,7 +31858,7 @@ design: (work@gem_gxl)
         |vpiTypespec:
         \_ref_typespec: (work@gem_ss.i_gem_top)
           |vpiParent:
-          \_constant: , line:727:43, endln:727:45
+          \_constant: , line:712:30, endln:712:45
           |vpiFullName:work@gem_ss.i_gem_top
           |vpiActual:
           \_int_typespec: , line:727:3, endln:727:45
@@ -31817,7 +31871,7 @@ design: (work@gem_gxl)
       \_module_inst: work@gem_top (work@gem_ss.i_gem_top), file:${SURELOG_DIR}/tests/DecimalSize/dut.sv, line:711:1, endln:715:17
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:728:43, endln:728:45
+      \_constant: , line:713:30, endln:713:45
         |vpiParent:
         \_param_assign: , line:728:22, endln:728:45
         |vpiDecompile:0
@@ -31826,7 +31880,7 @@ design: (work@gem_gxl)
         |vpiTypespec:
         \_ref_typespec: (work@gem_ss.i_gem_top)
           |vpiParent:
-          \_constant: , line:728:43, endln:728:45
+          \_constant: , line:713:30, endln:713:45
           |vpiFullName:work@gem_ss.i_gem_top
           |vpiActual:
           \_int_typespec: , line:728:3, endln:728:45

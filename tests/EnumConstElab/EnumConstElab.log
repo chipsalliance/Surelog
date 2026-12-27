@@ -347,11 +347,11 @@ logic_net                                              1
 logic_typespec                                        19
 module_inst                                            6
 operation                                              6
-param_assign                                           6
-parameter                                              7
+param_assign                                           8
+parameter                                              9
 range                                                 19
 ref_module                                             2
-ref_obj                                                1
+ref_obj                                                3
 ref_typespec                                          39
 string_typespec                                        4
 struct_typespec                                        6
@@ -370,11 +370,11 @@ logic_net                                              1
 logic_typespec                                        19
 module_inst                                            6
 operation                                              6
-param_assign                                           6
-parameter                                              7
+param_assign                                           8
+parameter                                              9
 range                                                 19
 ref_module                                             2
-ref_obj                                                1
+ref_obj                                                3
 ref_typespec                                          39
 string_typespec                                        4
 struct_typespec                                        6
@@ -604,6 +604,24 @@ design: (work@top)
     |vpiDefName:work@prim_subreg
     |vpiActual:
     \_module_inst: work@prim_subreg (work@prim_subreg), file:${SURELOG_DIR}/tests/EnumConstElab/dut.sv, line:1:1, endln:4:10
+    |vpiParamAssign:
+    \_param_assign: , line:22:7, endln:22:22
+      |vpiParent:
+      \_ref_module: work@prim_subreg (staged_reg), line:23:6, endln:23:16
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@prim_subreg_shadow.staged_reg.RESVAL), line:22:15, endln:22:21
+        |vpiParent:
+        \_param_assign: , line:22:7, endln:22:22
+        |vpiName:RESVAL
+        |vpiFullName:work@prim_subreg_shadow.staged_reg.RESVAL
+      |vpiLhs:
+      \_parameter: (work@prim_subreg_shadow.staged_reg.RESVAL), line:22:7, endln:22:22
+        |vpiParent:
+        \_param_assign: , line:22:7, endln:22:22
+        |vpiName:RESVAL
+        |vpiFullName:work@prim_subreg_shadow.staged_reg.RESVAL
 |uhdmallModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/EnumConstElab/dut.sv, line:26:1, endln:44:10
   |vpiParent:
@@ -746,6 +764,24 @@ design: (work@top)
     |vpiDefName:work@prim_subreg_shadow
     |vpiActual:
     \_module_inst: work@prim_subreg_shadow (work@prim_subreg_shadow), file:${SURELOG_DIR}/tests/EnumConstElab/dut.sv, line:6:1, endln:24:10
+    |vpiParamAssign:
+    \_param_assign: , line:42:7, endln:42:26
+      |vpiParent:
+      \_ref_module: work@prim_subreg_shadow (u_ctrl_reg_shadowed), line:43:6, endln:43:25
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.u_ctrl_reg_shadowed.CTRL_RESET), line:42:15, endln:42:25
+        |vpiParent:
+        \_param_assign: , line:42:7, endln:42:26
+        |vpiName:CTRL_RESET
+        |vpiFullName:work@top.u_ctrl_reg_shadowed.CTRL_RESET
+      |vpiLhs:
+      \_parameter: (work@top.u_ctrl_reg_shadowed.RESVAL), line:42:7, endln:42:26
+        |vpiParent:
+        \_param_assign: , line:42:7, endln:42:26
+        |vpiName:RESVAL
+        |vpiFullName:work@top.u_ctrl_reg_shadowed.RESVAL
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/EnumConstElab/dut.sv, line:26:1, endln:44:10
   |vpiParent:

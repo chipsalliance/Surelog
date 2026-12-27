@@ -1085,7 +1085,7 @@ AST_DEBUG_END
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 assignment                                             1
 begin                                                 15
-constant                                              72
+constant                                              74
 design                                                 1
 func_call                                              1
 function                                               1
@@ -1099,9 +1099,9 @@ logic_net                                              8
 logic_typespec                                        12
 logic_var                                              3
 module_inst                                           18
-operation                                             47
-param_assign                                          40
-parameter                                             40
+operation                                             48
+param_assign                                          41
+parameter                                             41
 port                                                  10
 real_typespec                                          4
 ref_module                                            15
@@ -1113,7 +1113,7 @@ return_stmt                                            1
 === UHDM Object Stats Begin (Elaborated Model) ===
 assignment                                             2
 begin                                                 16
-constant                                              72
+constant                                              74
 design                                                 1
 func_call                                              1
 function                                               2
@@ -1127,9 +1127,9 @@ logic_net                                              8
 logic_typespec                                        12
 logic_var                                              1
 module_inst                                           18
-operation                                             48
-param_assign                                          40
-parameter                                             40
+operation                                             49
+param_assign                                          41
+parameter                                             41
 port                                                  10
 real_typespec                                          4
 ref_module                                            15
@@ -2636,6 +2636,39 @@ design: (work@top)
         |vpiFullName:work@top.d.b.b
         |vpiActual:
         \_logic_net: (work@top.b), line:1:32, endln:1:33
+    |vpiParamAssign:
+    \_param_assign: , line:3:9, endln:3:35
+      |vpiParent:
+      \_ref_module: work@dut (d), line:3:37, endln:3:38
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_operation: , line:3:25, endln:3:34
+        |vpiParent:
+        \_param_assign: , line:3:9, endln:3:35
+        |vpiOpType:12
+        |vpiOperand:
+        \_constant: , line:3:25, endln:3:30
+          |vpiParent:
+          \_operation: , line:3:25, endln:3:34
+          |vpiDecompile:12.50
+          |vpiSize:64
+          |REAL:12.500000
+          |vpiConstType:2
+        |vpiOperand:
+        \_constant: , line:3:31, endln:3:34
+          |vpiParent:
+          \_operation: , line:3:25, endln:3:34
+          |vpiDecompile:3.0
+          |vpiSize:64
+          |REAL:3.000000
+          |vpiConstType:2
+      |vpiLhs:
+      \_parameter: (work@top.d.CLKFBOUT_PHASE), line:3:9, endln:3:35
+        |vpiParent:
+        \_param_assign: , line:3:9, endln:3:35
+        |vpiName:CLKFBOUT_PHASE
+        |vpiFullName:work@top.d.CLKFBOUT_PHASE
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DoublePres/dut.sv, line:1:1, endln:6:10
   |vpiParent:
@@ -2872,7 +2905,7 @@ design: (work@top)
       \_module_inst: work@dut (work@top.d), file:${SURELOG_DIR}/tests/DoublePres/dut.sv, line:3:3, endln:5:10
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:9:35, endln:9:43
+      \_constant: , line:3:25, endln:3:34
         |vpiParent:
         \_param_assign: , line:9:18, endln:9:43
         |vpiDecompile:4.166667
@@ -2881,7 +2914,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.d)
           |vpiParent:
-          \_constant: , line:9:35, endln:9:43
+          \_constant: , line:3:25, endln:3:34
           |vpiFullName:work@top.d
           |vpiActual:
           \_real_typespec: , line:9:13, endln:9:17

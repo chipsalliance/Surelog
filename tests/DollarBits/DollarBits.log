@@ -194,7 +194,7 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                              26
+constant                                              27
 cont_assign                                            1
 design                                                 1
 int_typespec                                           2
@@ -202,8 +202,8 @@ logic_net                                              8
 logic_typespec                                        12
 module_inst                                            4
 operation                                              2
-param_assign                                           2
-parameter                                              2
+param_assign                                           3
+parameter                                              3
 port                                                  10
 range                                                 12
 ref_module                                             1
@@ -212,7 +212,7 @@ ref_typespec                                          16
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                              26
+constant                                              27
 cont_assign                                            2
 design                                                 1
 int_typespec                                           2
@@ -220,8 +220,8 @@ logic_net                                              8
 logic_typespec                                        12
 module_inst                                            4
 operation                                              2
-param_assign                                           2
-parameter                                              2
+param_assign                                           3
+parameter                                              3
 port                                                  10
 range                                                 12
 ref_module                                             1
@@ -332,6 +332,26 @@ design: (work@dut)
         |vpiFullName:work@dut.oth.out.out
         |vpiActual:
         \_logic_net: (work@dut.out), line:7:52, endln:7:55
+    |vpiParamAssign:
+    \_param_assign: , line:8:12, endln:8:31
+      |vpiParent:
+      \_ref_module: work@other (oth), line:8:33, endln:8:36
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:8:19, endln:8:30
+        |vpiParent:
+        \_param_assign: , line:8:12, endln:8:31
+        |vpiDecompile:8
+        |vpiSize:64
+        |UINT:8
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.oth.Width), line:8:12, endln:8:31
+        |vpiParent:
+        \_param_assign: , line:8:12, endln:8:31
+        |vpiName:Width
+        |vpiFullName:work@dut.oth.Width
 |uhdmallModules:
 \_module_inst: work@other (work@other), file:${SURELOG_DIR}/tests/DollarBits/dut.sv, line:1:1, endln:5:10
   |vpiParent:
@@ -559,7 +579,7 @@ design: (work@dut)
       \_module_inst: work@other (work@dut.oth), file:${SURELOG_DIR}/tests/DollarBits/dut.sv, line:8:4, endln:8:57
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:2:27, endln:2:28
+      \_constant: , line:8:19, endln:8:30
         |vpiParent:
         \_param_assign: , line:2:19, endln:2:28
         |vpiDecompile:8
@@ -568,7 +588,7 @@ design: (work@dut)
         |vpiTypespec:
         \_ref_typespec: (work@dut.oth)
           |vpiParent:
-          \_constant: , line:2:27, endln:2:28
+          \_constant: , line:8:19, endln:8:30
           |vpiFullName:work@dut.oth
           |vpiActual:
           \_int_typespec: , line:2:15, endln:2:18

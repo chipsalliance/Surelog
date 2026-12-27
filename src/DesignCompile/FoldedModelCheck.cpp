@@ -267,7 +267,8 @@ void collectInstances(
               collectInstances(c, byDef);
 }
 
-// The references of the definitions that are bound to no object.
+// The references of the definitions that are bound to no object, and the
+// instances the definitions hold.
 class UnboundRefs final : public UhdmListener {
  public:
   explicit UnboundRefs(const std::set<const any*>& defs) : m_defs(defs) {}
@@ -302,9 +303,26 @@ class UnboundRefs final : public UhdmListener {
       return;
     }
   }
+  // The instances of a definition, in its generate statements too, by name:
+  // whether one holds parameter overrides.
+  void enterRef_module(const ref_module* const object) final {
+    instance(object, sizeOf(object->Param_assigns()) != 0);
+  }
+  void enterModule_array(const module_array* const object) final {
+    instance(object, sizeOf(object->Param_assigns()) != 0);
+  }
   std::map<const any*, std::vector<std::pair<const any*, bool>>> m_found;
+  std::map<const any*, std::map<std::string, bool>> m_overrides;
 
  private:
+  void instance(const any* object, bool overrides) {
+    for (const any* p = object->VpiParent(); p != nullptr; p = p->VpiParent())
+      if (p->UhdmType() == uhdmmodule_inst) {
+        if (m_defs.count(p))
+          m_overrides[p][std::string(object->VpiName())] |= overrides;
+        return;
+      }
+  }
   const std::set<const any*>& m_defs;
 };
 
@@ -400,7 +418,12 @@ std::vector<FoldedMismatch> checkFoldedModel(const design* d) {
           if (def->Ref_modules())
             for (const ref_module* r : *def->Ref_modules())
               if (r->VpiName() == n) rm = r;
-          if (rm == nullptr || sizeOf(rm->Param_assigns()) == 0)
+          bool held = false;
+          if (const auto ov = unbound.m_overrides.find(def);
+              ov != unbound.m_overrides.end())
+            if (const auto h = ov->second.find(n); h != ov->second.end())
+              held = h->second;
+          if (!held)
             add(kParamOverride, rm ? static_cast<const any*>(rm) : def, n);
         }
     }

@@ -291,10 +291,12 @@ logic_typespec                                        29
 module_inst                                            4
 operation                                              2
 package                                                2
+param_assign                                           2
+parameter                                              2
 port                                                   7
 range                                                 14
 ref_module                                             2
-ref_obj                                               15
+ref_obj                                               17
 ref_typespec                                          37
 struct_net                                             2
 struct_typespec                                        8
@@ -314,10 +316,12 @@ logic_typespec                                        29
 module_inst                                            4
 operation                                              2
 package                                                2
+param_assign                                           2
+parameter                                              2
 port                                                   7
 range                                                 14
 ref_module                                             2
-ref_obj                                               19
+ref_obj                                               21
 ref_typespec                                          37
 struct_net                                             2
 struct_typespec                                        8
@@ -667,6 +671,24 @@ design: (work@dut)
       |vpiParent:
       \_ref_module: work@m (u), line:16:30, endln:16:31
       |vpiName:o
+    |vpiParamAssign:
+    \_param_assign: , line:16:7, endln:16:28
+      |vpiParent:
+      \_ref_module: work@m (u), line:16:30, endln:16:31
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@dut.u.data_req_t), line:16:17, endln:16:27
+        |vpiParent:
+        \_param_assign: , line:16:7, endln:16:28
+        |vpiName:data_req_t
+        |vpiFullName:work@dut.u.data_req_t
+      |vpiLhs:
+      \_parameter: (work@dut.u.REQ_TYPE), line:16:7, endln:16:28
+        |vpiParent:
+        \_param_assign: , line:16:7, endln:16:28
+        |vpiName:REQ_TYPE
+        |vpiFullName:work@dut.u.REQ_TYPE
   |vpiRefModule:
   \_ref_module: work@obi_if (dif), line:17:35, endln:17:38
     |vpiParent:
@@ -675,6 +697,24 @@ design: (work@dut)
     |vpiDefName:work@obi_if
     |vpiActual:
     \_interface_inst: work@obi_if (work@obi_if), file:${SURELOG_DIR}/tests/TypeParamSignalOverride/dut.sv, line:12:1, endln:14:13
+    |vpiParamAssign:
+    \_param_assign: , line:17:12, endln:17:33
+      |vpiParent:
+      \_ref_module: work@obi_if (dif), line:17:35, endln:17:38
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@dut.dif.data_req_t), line:17:22, endln:17:32
+        |vpiParent:
+        \_param_assign: , line:17:12, endln:17:33
+        |vpiName:data_req_t
+        |vpiFullName:work@dut.dif.data_req_t
+      |vpiLhs:
+      \_parameter: (work@dut.dif.REQ_TYPE), line:17:12, endln:17:33
+        |vpiParent:
+        \_param_assign: , line:17:12, endln:17:33
+        |vpiName:REQ_TYPE
+        |vpiFullName:work@dut.dif.REQ_TYPE
 |uhdmallModules:
 \_module_inst: work@m (work@m), file:${SURELOG_DIR}/tests/TypeParamSignalOverride/dut.sv, line:8:1, endln:11:10
   |vpiParent:

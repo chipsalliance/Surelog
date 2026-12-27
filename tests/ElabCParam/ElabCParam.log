@@ -859,7 +859,7 @@ bit_typespec                                          12
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              74
+constant                                              78
 cont_assign                                            3
 design                                                 1
 enum_const                                             5
@@ -870,7 +870,7 @@ gen_for                                                2
 gen_if_else                                            1
 gen_scope                                              8
 gen_scope_array                                        8
-indexed_part_select                                    2
+indexed_part_select                                    4
 int_typespec                                          34
 int_var                                                6
 io_decl                                               11
@@ -878,13 +878,13 @@ logic_typespec                                         2
 logic_var                                              1
 module_inst                                           14
 named_begin                                            4
-operation                                             15
+operation                                             17
 package                                                2
-param_assign                                          31
-parameter                                             35
+param_assign                                          34
+parameter                                             38
 range                                                 14
 ref_module                                             3
-ref_obj                                               15
+ref_obj                                               18
 ref_typespec                                          74
 sys_func_call                                          2
 task                                                   8
@@ -896,7 +896,7 @@ bit_typespec                                          12
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              74
+constant                                              78
 cont_assign                                            5
 design                                                 1
 enum_const                                            10
@@ -907,7 +907,7 @@ gen_for                                                2
 gen_if_else                                            1
 gen_scope                                             16
 gen_scope_array                                       16
-indexed_part_select                                    2
+indexed_part_select                                    4
 int_typespec                                          34
 int_var                                                6
 io_decl                                               17
@@ -915,13 +915,13 @@ logic_typespec                                         2
 logic_var                                              1
 module_inst                                           22
 named_begin                                            4
-operation                                             15
+operation                                             17
 package                                                2
-param_assign                                          41
-parameter                                             35
+param_assign                                          44
+parameter                                             38
 range                                                 14
 ref_module                                             3
-ref_obj                                               17
+ref_obj                                               20
 ref_typespec                                          87
 sys_func_call                                          2
 task                                                   8
@@ -1664,6 +1664,52 @@ design: (work@socket_1n)
         \_named_begin: (work@all_zero.gen_dfifo)
         |vpiName:fifo_d
         |vpiDefName:work@fifo_sync
+        |vpiParamAssign:
+        \_param_assign: , line:62:7, endln:62:35
+          |vpiParent:
+          \_ref_module: work@fifo_sync (fifo_d), line:63:7, endln:63:13
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_indexed_part_select: DReqDepth (work@all_zero.gen_dfifo.fifo_d.DReqDepth), line:62:27, endln:62:33
+            |vpiParent:
+            \_param_assign: , line:62:7, endln:62:35
+            |vpiName:DReqDepth
+            |vpiFullName:work@all_zero.gen_dfifo.fifo_d.DReqDepth
+            |vpiDefName:DReqDepth
+            |vpiConstantSelect:1
+            |vpiIndexedPartSelectType:1
+            |vpiBaseExpr:
+            \_operation: , line:62:27, endln:62:30
+              |vpiParent:
+              \_indexed_part_select: DReqDepth (work@all_zero.gen_dfifo.fifo_d.DReqDepth), line:62:27, endln:62:33
+              |vpiOpType:25
+              |vpiOperand:
+              \_ref_obj: (work@all_zero.gen_dfifo.fifo_d.DReqDepth.i), line:62:27, endln:62:28
+                |vpiParent:
+                \_operation: , line:62:27, endln:62:30
+                |vpiName:i
+                |vpiFullName:work@all_zero.gen_dfifo.fifo_d.DReqDepth.i
+              |vpiOperand:
+              \_constant: , line:62:29, endln:62:30
+                |vpiParent:
+                \_operation: , line:62:27, endln:62:30
+                |vpiDecompile:4
+                |vpiSize:64
+                |UINT:4
+                |vpiConstType:9
+            |vpiWidthExpr:
+            \_constant: , line:62:32, endln:62:33
+              |vpiDecompile:4
+              |vpiSize:64
+              |UINT:4
+              |vpiConstType:9
+          |vpiLhs:
+          \_parameter: (work@all_zero.gen_dfifo.fifo_d.ReqDepth), line:62:7, endln:62:35
+            |vpiParent:
+            \_param_assign: , line:62:7, endln:62:35
+            |vpiName:ReqDepth
+            |vpiFullName:work@all_zero.gen_dfifo.fifo_d.ReqDepth
 |uhdmallModules:
 \_module_inst: work@fifo_sync (work@fifo_sync), file:${SURELOG_DIR}/tests/ElabCParam/dut.sv, line:24:1, endln:33:10
   |vpiParent:
@@ -1713,6 +1759,24 @@ design: (work@socket_1n)
     |vpiDefName:work@prim_fifo_sync
     |vpiActual:
     \_module_inst: work@prim_fifo_sync (work@prim_fifo_sync), file:${SURELOG_DIR}/tests/ElabCParam/dut.sv, line:2:1, endln:21:10
+    |vpiParamAssign:
+    \_param_assign: , line:30:20, endln:30:36
+      |vpiParent:
+      \_ref_module: work@prim_fifo_sync (reqfifo), line:30:38, endln:30:45
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@fifo_sync.reqfifo.ReqDepth), line:30:27, endln:30:35
+        |vpiParent:
+        \_param_assign: , line:30:20, endln:30:36
+        |vpiName:ReqDepth
+        |vpiFullName:work@fifo_sync.reqfifo.ReqDepth
+      |vpiLhs:
+      \_parameter: (work@fifo_sync.reqfifo.Depth), line:30:20, endln:30:36
+        |vpiParent:
+        \_param_assign: , line:30:20, endln:30:36
+        |vpiName:Depth
+        |vpiFullName:work@fifo_sync.reqfifo.Depth
 |uhdmallModules:
 \_module_inst: work@prim_fifo_sync (work@prim_fifo_sync), file:${SURELOG_DIR}/tests/ElabCParam/dut.sv, line:2:1, endln:21:10
   |vpiParent:
@@ -2104,6 +2168,52 @@ design: (work@socket_1n)
         \_named_begin: (work@socket_1n.gen_dfifo)
         |vpiName:fifo_d
         |vpiDefName:work@fifo_sync
+        |vpiParamAssign:
+        \_param_assign: , line:46:7, endln:46:35
+          |vpiParent:
+          \_ref_module: work@fifo_sync (fifo_d), line:47:7, endln:47:13
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_indexed_part_select: DReqDepth (work@socket_1n.gen_dfifo.fifo_d.DReqDepth), line:46:27, endln:46:33
+            |vpiParent:
+            \_param_assign: , line:46:7, endln:46:35
+            |vpiName:DReqDepth
+            |vpiFullName:work@socket_1n.gen_dfifo.fifo_d.DReqDepth
+            |vpiDefName:DReqDepth
+            |vpiConstantSelect:1
+            |vpiIndexedPartSelectType:1
+            |vpiBaseExpr:
+            \_operation: , line:46:27, endln:46:30
+              |vpiParent:
+              \_indexed_part_select: DReqDepth (work@socket_1n.gen_dfifo.fifo_d.DReqDepth), line:46:27, endln:46:33
+              |vpiOpType:25
+              |vpiOperand:
+              \_ref_obj: (work@socket_1n.gen_dfifo.fifo_d.DReqDepth.i), line:46:27, endln:46:28
+                |vpiParent:
+                \_operation: , line:46:27, endln:46:30
+                |vpiName:i
+                |vpiFullName:work@socket_1n.gen_dfifo.fifo_d.DReqDepth.i
+              |vpiOperand:
+              \_constant: , line:46:29, endln:46:30
+                |vpiParent:
+                \_operation: , line:46:27, endln:46:30
+                |vpiDecompile:4
+                |vpiSize:64
+                |UINT:4
+                |vpiConstType:9
+            |vpiWidthExpr:
+            \_constant: , line:46:32, endln:46:33
+              |vpiDecompile:4
+              |vpiSize:64
+              |UINT:4
+              |vpiConstType:9
+          |vpiLhs:
+          \_parameter: (work@socket_1n.gen_dfifo.fifo_d.ReqDepth), line:46:7, endln:46:35
+            |vpiParent:
+            \_param_assign: , line:46:7, endln:46:35
+            |vpiName:ReqDepth
+            |vpiFullName:work@socket_1n.gen_dfifo.fifo_d.ReqDepth
 |uhdmtopModules:
 \_module_inst: work@socket_1n (work@socket_1n), file:${SURELOG_DIR}/tests/ElabCParam/dut.sv, line:38:1, endln:51:10
   |vpiParent:
@@ -2301,7 +2411,7 @@ design: (work@socket_1n)
           \_module_inst: work@fifo_sync (work@socket_1n.gen_dfifo[0].fifo_d), file:${SURELOG_DIR}/tests/ElabCParam/dut.sv, line:45:5, endln:47:17
           |vpiOverriden:1
           |vpiRhs:
-          \_constant: , line:25:37, endln:25:38
+          \_constant: , line:46:17, endln:46:34
             |vpiParent:
             \_param_assign: , line:25:26, endln:25:38
             |vpiDecompile:4'b0010
@@ -2310,7 +2420,7 @@ design: (work@socket_1n)
             |vpiTypespec:
             \_ref_typespec: (work@socket_1n.gen_dfifo[0].fifo_d)
               |vpiParent:
-              \_constant: , line:25:37, endln:25:38
+              \_constant: , line:46:17, endln:46:34
               |vpiFullName:work@socket_1n.gen_dfifo[0].fifo_d
               |vpiActual:
               \_int_typespec: , line:25:13, endln:25:25
@@ -2346,7 +2456,7 @@ design: (work@socket_1n)
             \_module_inst: work@prim_fifo_sync (work@socket_1n.gen_dfifo[0].fifo_d.reqfifo), file:${SURELOG_DIR}/tests/ElabCParam/dut.sv, line:30:3, endln:30:49
             |vpiOverriden:1
             |vpiRhs:
-            \_constant: , line:3:40, endln:3:41
+            \_constant: , line:30:27, endln:30:35
               |vpiParent:
               \_param_assign: , line:3:26, endln:3:41
               |vpiDecompile:4'b0010
@@ -2355,7 +2465,7 @@ design: (work@socket_1n)
               |vpiTypespec:
               \_ref_typespec: (work@socket_1n.gen_dfifo[0].fifo_d.reqfifo)
                 |vpiParent:
-                \_constant: , line:3:40, endln:3:41
+                \_constant: , line:30:27, endln:30:35
                 |vpiFullName:work@socket_1n.gen_dfifo[0].fifo_d.reqfifo
                 |vpiActual:
                 \_int_typespec: , line:3:13, endln:3:25
@@ -2466,7 +2576,7 @@ design: (work@socket_1n)
           \_module_inst: work@fifo_sync (work@socket_1n.gen_dfifo[1].fifo_d), file:${SURELOG_DIR}/tests/ElabCParam/dut.sv, line:45:5, endln:47:17
           |vpiOverriden:1
           |vpiRhs:
-          \_constant: , line:25:37, endln:25:38
+          \_constant: , line:46:17, endln:46:34
             |vpiParent:
             \_param_assign: , line:25:26, endln:25:38
             |vpiDecompile:4'b0010
@@ -2475,7 +2585,7 @@ design: (work@socket_1n)
             |vpiTypespec:
             \_ref_typespec: (work@socket_1n.gen_dfifo[1].fifo_d)
               |vpiParent:
-              \_constant: , line:25:37, endln:25:38
+              \_constant: , line:46:17, endln:46:34
               |vpiFullName:work@socket_1n.gen_dfifo[1].fifo_d
               |vpiActual:
               \_int_typespec: , line:25:13, endln:25:25
@@ -2511,7 +2621,7 @@ design: (work@socket_1n)
             \_module_inst: work@prim_fifo_sync (work@socket_1n.gen_dfifo[1].fifo_d.reqfifo), file:${SURELOG_DIR}/tests/ElabCParam/dut.sv, line:30:3, endln:30:49
             |vpiOverriden:1
             |vpiRhs:
-            \_constant: , line:3:40, endln:3:41
+            \_constant: , line:30:27, endln:30:35
               |vpiParent:
               \_param_assign: , line:3:26, endln:3:41
               |vpiDecompile:4'b0010
@@ -2520,7 +2630,7 @@ design: (work@socket_1n)
               |vpiTypespec:
               \_ref_typespec: (work@socket_1n.gen_dfifo[1].fifo_d.reqfifo)
                 |vpiParent:
-                \_constant: , line:3:40, endln:3:41
+                \_constant: , line:30:27, endln:30:35
                 |vpiFullName:work@socket_1n.gen_dfifo[1].fifo_d.reqfifo
                 |vpiActual:
                 \_int_typespec: , line:3:13, endln:3:25
@@ -2776,7 +2886,7 @@ design: (work@socket_1n)
           \_module_inst: work@fifo_sync (work@all_zero.gen_dfifo[0].fifo_d), file:${SURELOG_DIR}/tests/ElabCParam/dut.sv, line:61:5, endln:63:17
           |vpiOverriden:1
           |vpiRhs:
-          \_constant: , line:25:37, endln:25:38
+          \_constant: , line:62:17, endln:62:34
             |vpiParent:
             \_param_assign: , line:25:26, endln:25:38
             |vpiDecompile:4'b0000
@@ -2785,7 +2895,7 @@ design: (work@socket_1n)
             |vpiTypespec:
             \_ref_typespec: (work@all_zero.gen_dfifo[0].fifo_d)
               |vpiParent:
-              \_constant: , line:25:37, endln:25:38
+              \_constant: , line:62:17, endln:62:34
               |vpiFullName:work@all_zero.gen_dfifo[0].fifo_d
               |vpiActual:
               \_int_typespec: , line:25:13, endln:25:25
@@ -2821,7 +2931,7 @@ design: (work@socket_1n)
             \_module_inst: work@prim_fifo_sync (work@all_zero.gen_dfifo[0].fifo_d.reqfifo), file:${SURELOG_DIR}/tests/ElabCParam/dut.sv, line:30:3, endln:30:49
             |vpiOverriden:1
             |vpiRhs:
-            \_constant: , line:3:40, endln:3:41
+            \_constant: , line:30:27, endln:30:35
               |vpiParent:
               \_param_assign: , line:3:26, endln:3:41
               |vpiDecompile:4'b0000
@@ -2830,7 +2940,7 @@ design: (work@socket_1n)
               |vpiTypespec:
               \_ref_typespec: (work@all_zero.gen_dfifo[0].fifo_d.reqfifo)
                 |vpiParent:
-                \_constant: , line:3:40, endln:3:41
+                \_constant: , line:30:27, endln:30:35
                 |vpiFullName:work@all_zero.gen_dfifo[0].fifo_d.reqfifo
                 |vpiActual:
                 \_int_typespec: , line:3:13, endln:3:25
@@ -2923,7 +3033,7 @@ design: (work@socket_1n)
           \_module_inst: work@fifo_sync (work@all_zero.gen_dfifo[1].fifo_d), file:${SURELOG_DIR}/tests/ElabCParam/dut.sv, line:61:5, endln:63:17
           |vpiOverriden:1
           |vpiRhs:
-          \_constant: , line:25:37, endln:25:38
+          \_constant: , line:62:17, endln:62:34
             |vpiParent:
             \_param_assign: , line:25:26, endln:25:38
             |vpiDecompile:4'b0000
@@ -2932,7 +3042,7 @@ design: (work@socket_1n)
             |vpiTypespec:
             \_ref_typespec: (work@all_zero.gen_dfifo[1].fifo_d)
               |vpiParent:
-              \_constant: , line:25:37, endln:25:38
+              \_constant: , line:62:17, endln:62:34
               |vpiFullName:work@all_zero.gen_dfifo[1].fifo_d
               |vpiActual:
               \_int_typespec: , line:25:13, endln:25:25
@@ -2968,7 +3078,7 @@ design: (work@socket_1n)
             \_module_inst: work@prim_fifo_sync (work@all_zero.gen_dfifo[1].fifo_d.reqfifo), file:${SURELOG_DIR}/tests/ElabCParam/dut.sv, line:30:3, endln:30:49
             |vpiOverriden:1
             |vpiRhs:
-            \_constant: , line:3:40, endln:3:41
+            \_constant: , line:30:27, endln:30:35
               |vpiParent:
               \_param_assign: , line:3:26, endln:3:41
               |vpiDecompile:4'b0000
@@ -2977,7 +3087,7 @@ design: (work@socket_1n)
               |vpiTypespec:
               \_ref_typespec: (work@all_zero.gen_dfifo[1].fifo_d.reqfifo)
                 |vpiParent:
-                \_constant: , line:3:40, endln:3:41
+                \_constant: , line:30:27, endln:30:35
                 |vpiFullName:work@all_zero.gen_dfifo[1].fifo_d.reqfifo
                 |vpiActual:
                 \_int_typespec: , line:3:13, endln:3:25
@@ -3390,7 +3500,7 @@ design: (work@socket_1n)
   \_module_inst: work@fifo_sync (work@socket_1n.gen_dfifo[0].fifo_d), file:${SURELOG_DIR}/tests/ElabCParam/dut.sv, line:45:5, endln:47:17
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:25:37, endln:25:38
+  \_constant: , line:46:17, endln:46:34
   |vpiLhs:
   \_parameter: (work@socket_1n.gen_dfifo[0].fifo_d.ReqDepth), line:25:26, endln:25:34
 \_param_assign: , line:3:26, endln:3:41
@@ -3398,7 +3508,7 @@ design: (work@socket_1n)
   \_module_inst: work@prim_fifo_sync (work@socket_1n.gen_dfifo[0].fifo_d.reqfifo), file:${SURELOG_DIR}/tests/ElabCParam/dut.sv, line:30:3, endln:30:49
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:3:40, endln:3:41
+  \_constant: , line:30:27, endln:30:35
   |vpiLhs:
   \_parameter: (work@socket_1n.gen_dfifo[0].fifo_d.reqfifo.Depth), line:3:26, endln:3:31
 \_int_typespec: , line:18:16, endln:18:28
@@ -3457,7 +3567,7 @@ design: (work@socket_1n)
   \_module_inst: work@fifo_sync (work@socket_1n.gen_dfifo[1].fifo_d), file:${SURELOG_DIR}/tests/ElabCParam/dut.sv, line:45:5, endln:47:17
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:25:37, endln:25:38
+  \_constant: , line:46:17, endln:46:34
   |vpiLhs:
   \_parameter: (work@socket_1n.gen_dfifo[1].fifo_d.ReqDepth), line:25:26, endln:25:34
 \_param_assign: , line:3:26, endln:3:41
@@ -3465,7 +3575,7 @@ design: (work@socket_1n)
   \_module_inst: work@prim_fifo_sync (work@socket_1n.gen_dfifo[1].fifo_d.reqfifo), file:${SURELOG_DIR}/tests/ElabCParam/dut.sv, line:30:3, endln:30:49
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:3:40, endln:3:41
+  \_constant: , line:30:27, endln:30:35
   |vpiLhs:
   \_parameter: (work@socket_1n.gen_dfifo[1].fifo_d.reqfifo.Depth), line:3:26, endln:3:31
 \_int_typespec: , line:18:16, endln:18:28
@@ -3513,7 +3623,7 @@ design: (work@socket_1n)
   \_module_inst: work@fifo_sync (work@all_zero.gen_dfifo[0].fifo_d), file:${SURELOG_DIR}/tests/ElabCParam/dut.sv, line:61:5, endln:63:17
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:25:37, endln:25:38
+  \_constant: , line:62:17, endln:62:34
   |vpiLhs:
   \_parameter: (work@all_zero.gen_dfifo[0].fifo_d.ReqDepth), line:25:26, endln:25:34
 \_param_assign: , line:3:26, endln:3:41
@@ -3521,7 +3631,7 @@ design: (work@socket_1n)
   \_module_inst: work@prim_fifo_sync (work@all_zero.gen_dfifo[0].fifo_d.reqfifo), file:${SURELOG_DIR}/tests/ElabCParam/dut.sv, line:30:3, endln:30:49
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:3:40, endln:3:41
+  \_constant: , line:30:27, endln:30:35
   |vpiLhs:
   \_parameter: (work@all_zero.gen_dfifo[0].fifo_d.reqfifo.Depth), line:3:26, endln:3:31
 \_logic_typespec: 
@@ -3540,7 +3650,7 @@ design: (work@socket_1n)
   \_module_inst: work@fifo_sync (work@all_zero.gen_dfifo[1].fifo_d), file:${SURELOG_DIR}/tests/ElabCParam/dut.sv, line:61:5, endln:63:17
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:25:37, endln:25:38
+  \_constant: , line:62:17, endln:62:34
   |vpiLhs:
   \_parameter: (work@all_zero.gen_dfifo[1].fifo_d.ReqDepth), line:25:26, endln:25:34
 \_param_assign: , line:3:26, endln:3:41
@@ -3548,7 +3658,7 @@ design: (work@socket_1n)
   \_module_inst: work@prim_fifo_sync (work@all_zero.gen_dfifo[1].fifo_d.reqfifo), file:${SURELOG_DIR}/tests/ElabCParam/dut.sv, line:30:3, endln:30:49
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:3:40, endln:3:41
+  \_constant: , line:30:27, endln:30:35
   |vpiLhs:
   \_parameter: (work@all_zero.gen_dfifo[1].fifo_d.reqfifo.Depth), line:3:26, endln:3:31
 \_int_typespec: , line:39:13, endln:39:25

@@ -157,39 +157,39 @@ Instance tree:
 [NTE:EL0523] ${SURELOG_DIR}/tests/LongHex/dut.sv:12:4: Instance "work@aes_core.u_aes_cipher_core".
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                              37
+constant                                              40
 cont_assign                                            2
 design                                                 1
 import_typespec                                        2
 logic_net                                              1
-logic_typespec                                        12
+logic_typespec                                        13
 module_inst                                            4
 package                                                2
-param_assign                                           8
-parameter                                             10
+param_assign                                           9
+parameter                                             11
 part_select                                            1
-range                                                 12
+range                                                 13
 ref_module                                             1
 ref_obj                                                2
-ref_typespec                                          18
+ref_typespec                                          19
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                              37
+constant                                              40
 cont_assign                                            3
 design                                                 1
 import_typespec                                        2
 logic_net                                              1
-logic_typespec                                        12
+logic_typespec                                        13
 module_inst                                            4
 package                                                2
-param_assign                                           8
-parameter                                             10
+param_assign                                           9
+parameter                                             11
 part_select                                            1
-range                                                 12
+range                                                 13
 ref_module                                             1
 ref_obj                                                3
-ref_typespec                                          18
+ref_typespec                                          19
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/LongHex/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/LongHex/slpp_all/checker/surelog.chk.html ...
@@ -480,6 +480,33 @@ design: (work@aes_core)
     |vpiDefName:work@aes_cipher_core
     |vpiActual:
     \_module_inst: work@aes_cipher_core (work@aes_cipher_core), file:${SURELOG_DIR}/tests/LongHex/dut.sv, line:6:1, endln:9:10
+    |vpiParamAssign:
+    \_param_assign: , line:13:7, endln:13:61
+      |vpiParent:
+      \_ref_module: work@aes_cipher_core (u_aes_cipher_core), line:14:6, endln:14:23
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:13:31, endln:13:60
+        |vpiParent:
+        \_param_assign: , line:13:7, endln:13:61
+        |vpiDecompile:160'hc132b5723c5a4cf4743b3c7c32d580f74f1713a
+        |vpiSize:160
+        |HEX:c132b5723c5a4cf4743b3c7c32d580f74f1713a
+        |vpiTypespec:
+        \_ref_typespec: (work@aes_core.u_aes_cipher_core)
+          |vpiParent:
+          \_constant: , line:13:31, endln:13:60
+          |vpiFullName:work@aes_core.u_aes_cipher_core
+          |vpiActual:
+          \_logic_typespec: , line:2:14, endln:2:27
+        |vpiConstType:5
+      |vpiLhs:
+      \_parameter: (work@aes_core.u_aes_cipher_core.RndCnstMaskingLfsrSeed), line:13:7, endln:13:61
+        |vpiParent:
+        \_param_assign: , line:13:7, endln:13:61
+        |vpiName:RndCnstMaskingLfsrSeed
+        |vpiFullName:work@aes_core.u_aes_cipher_core.RndCnstMaskingLfsrSeed
 |uhdmtopModules:
 \_module_inst: work@aes_core (work@aes_core), file:${SURELOG_DIR}/tests/LongHex/dut.sv, line:11:1, endln:15:10
   |vpiParent:
@@ -588,7 +615,7 @@ design: (work@aes_core)
       \_module_inst: work@aes_cipher_core (work@aes_core.u_aes_cipher_core), file:${SURELOG_DIR}/tests/LongHex/dut.sv, line:12:4, endln:14:27
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:7:53, endln:7:54
+      \_constant: , line:13:31, endln:13:60
         |vpiParent:
         \_param_assign: , line:7:28, endln:7:54
         |vpiDecompile:160'hc132b5723c5a4cf4743b3c7c32d580f74f1713a
@@ -597,7 +624,7 @@ design: (work@aes_core)
         |vpiTypespec:
         \_ref_typespec: (work@aes_core.u_aes_cipher_core)
           |vpiParent:
-          \_constant: , line:7:53, endln:7:54
+          \_constant: , line:13:31, endln:13:60
           |vpiFullName:work@aes_core.u_aes_cipher_core
           |vpiActual:
           \_logic_typespec: , line:7:14, endln:7:27
@@ -833,6 +860,31 @@ design: (work@aes_core)
 \_logic_typespec: , line:2:14, endln:2:27
   |vpiParent:
   \_ref_typespec: (work@aes_core.RndCnstMaskingLfsrSeedDefault)
+  |vpiInstance:
+  \_package: aes_pkg (aes_pkg::), file:${SURELOG_DIR}/tests/LongHex/dut.sv, line:1:1, endln:4:11
+  |vpiRange:
+  \_range: , line:2:20, endln:2:27
+    |vpiParent:
+    \_logic_typespec: , line:2:14, endln:2:27
+    |vpiLeftRange:
+    \_constant: , line:2:21, endln:2:24
+      |vpiParent:
+      \_range: , line:2:20, endln:2:27
+      |vpiDecompile:159
+      |vpiSize:64
+      |UINT:159
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:2:25, endln:2:26
+      |vpiParent:
+      \_range: , line:2:20, endln:2:27
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:2:14, endln:2:27
+  |vpiParent:
+  \_ref_typespec: (work@aes_core.u_aes_cipher_core)
   |vpiInstance:
   \_package: aes_pkg (aes_pkg::), file:${SURELOG_DIR}/tests/LongHex/dut.sv, line:1:1, endln:4:11
   |vpiRange:

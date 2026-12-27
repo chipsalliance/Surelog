@@ -126,15 +126,15 @@ AST_DEBUG_END
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 begin                                                  1
 bit_typespec                                           2
-constant                                               7
+constant                                               8
 design                                                 1
 gen_if                                                 1
 gen_scope                                              1
 gen_scope_array                                        1
 module_inst                                            6
 operation                                              1
-param_assign                                           2
-parameter                                              2
+param_assign                                           3
+parameter                                              3
 range                                                  2
 ref_module                                             2
 ref_obj                                                1
@@ -144,15 +144,15 @@ ref_typespec                                           4
 === UHDM Object Stats Begin (Elaborated Model) ===
 begin                                                  1
 bit_typespec                                           2
-constant                                               7
+constant                                               8
 design                                                 1
 gen_if                                                 1
 gen_scope                                              1
 gen_scope_array                                        1
 module_inst                                            6
 operation                                              1
-param_assign                                           2
-parameter                                              2
+param_assign                                           3
+parameter                                              3
 range                                                  2
 ref_module                                             2
 ref_obj                                                1
@@ -186,6 +186,26 @@ design: (work@dut)
     |vpiDefName:work@param_test
     |vpiActual:
     \_module_inst: work@param_test (work@param_test), file:${SURELOG_DIR}/tests/ScalarParam/dut.sv, line:4:1, endln:10:10
+    |vpiParamAssign:
+    \_param_assign: , line:15:4, endln:15:21
+      |vpiParent:
+      \_ref_module: work@param_test (t1), line:16:5, endln:16:7
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:15:16, endln:15:20
+        |vpiParent:
+        \_param_assign: , line:15:4, endln:15:21
+        |vpiDecompile:4'h0
+        |vpiSize:4
+        |HEX:0
+        |vpiConstType:5
+      |vpiLhs:
+      \_parameter: (work@dut.t1.DRspDepth), line:15:4, endln:15:21
+        |vpiParent:
+        \_param_assign: , line:15:4, endln:15:21
+        |vpiName:DRspDepth
+        |vpiFullName:work@dut.t1.DRspDepth
 |uhdmallModules:
 \_module_inst: work@param_test (work@param_test), file:${SURELOG_DIR}/tests/ScalarParam/dut.sv, line:4:1, endln:10:10
   |vpiParent:
@@ -295,7 +315,7 @@ design: (work@dut)
       \_module_inst: work@param_test (work@dut.t1), file:${SURELOG_DIR}/tests/ScalarParam/dut.sv, line:14:3, endln:16:11
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:5:37, endln:5:41
+      \_constant: , line:15:16, endln:15:20
         |vpiParent:
         \_param_assign: , line:5:25, endln:5:41
         |vpiDecompile:4'h0
@@ -304,7 +324,7 @@ design: (work@dut)
         |vpiTypespec:
         \_ref_typespec: (work@dut.t1)
           |vpiParent:
-          \_constant: , line:5:37, endln:5:41
+          \_constant: , line:15:16, endln:15:20
           |vpiFullName:work@dut.t1
           |vpiActual:
           \_bit_typespec: , line:5:11, endln:5:20

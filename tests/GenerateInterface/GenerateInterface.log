@@ -772,12 +772,12 @@ module_inst                                            4
 named_begin                                            1
 operation                                             15
 package                                                2
-param_assign                                           6
-parameter                                             13
+param_assign                                           7
+parameter                                             14
 port                                                   5
 range                                                 11
 ref_module                                             2
-ref_obj                                               31
+ref_obj                                               32
 ref_typespec                                          45
 task                                                   8
 === UHDM Object Stats End ===
@@ -1650,6 +1650,24 @@ design: (work@top)
         |vpiFullName:work@top2.intf.pins
         |vpiActual:
         \_logic_net: (work@top2.pins), line:34:61, endln:34:65
+    |vpiParamAssign:
+    \_param_assign: , line:35:11, endln:35:24
+      |vpiParent:
+      \_ref_module: work@pins_if (intf), line:35:26, endln:35:30
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top2.intf.Width), line:35:18, endln:35:23
+        |vpiParent:
+        \_param_assign: , line:35:11, endln:35:24
+        |vpiName:Width
+        |vpiFullName:work@top2.intf.Width
+      |vpiLhs:
+      \_parameter: (work@top2.intf.Width), line:35:11, endln:35:24
+        |vpiParent:
+        \_param_assign: , line:35:11, endln:35:24
+        |vpiName:Width
+        |vpiFullName:work@top2.intf.Width
   |vpiGenStmt:
   \_gen_region: 
     |vpiParent:
@@ -2019,7 +2037,7 @@ design: (work@top)
       \_interface_inst: work@pins_if (work@top2.intf), file:${SURELOG_DIR}/tests/GenerateInterface/top.sv, line:35:1, endln:35:39
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:22:44, endln:22:45
+      \_constant: , line:35:18, endln:35:23
         |vpiParent:
         \_param_assign: , line:22:36, endln:22:45
         |vpiDecompile:2
@@ -2028,7 +2046,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top2.intf)
           |vpiParent:
-          \_constant: , line:22:44, endln:22:45
+          \_constant: , line:35:18, endln:35:23
           |vpiFullName:work@top2.intf
           |vpiActual:
           \_int_typespec: , line:22:32, endln:22:35

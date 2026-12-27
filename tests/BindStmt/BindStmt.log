@@ -420,7 +420,7 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 4.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                              12
+constant                                              14
 cont_assign                                            3
 design                                                 1
 gen_if                                                 1
@@ -432,8 +432,8 @@ logic_typespec                                        38
 module_inst                                           18
 named_begin                                            1
 operation                                              1
-param_assign                                          11
-parameter                                             11
+param_assign                                          13
+parameter                                             13
 port                                                  23
 ref_module                                             5
 ref_obj                                               40
@@ -442,7 +442,7 @@ string_typespec                                        9
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                              12
+constant                                              14
 cont_assign                                            9
 design                                                 1
 gen_if                                                 1
@@ -454,8 +454,8 @@ logic_typespec                                        38
 module_inst                                           18
 named_begin                                            1
 operation                                              1
-param_assign                                          11
-parameter                                             11
+param_assign                                          13
+parameter                                             13
 port                                                  23
 ref_module                                             5
 ref_obj                                               52
@@ -907,6 +907,26 @@ design: (work@testbench)
     |vpiDefName:work@bp_lce
     |vpiActual:
     \_module_inst: work@bp_lce (work@bp_lce), file:${SURELOG_DIR}/tests/BindStmt/dut.sv, line:1:1, endln:3:10
+    |vpiParamAssign:
+    \_param_assign: , line:21:11, endln:21:21
+      |vpiParent:
+      \_ref_module: work@bp_lce (u1), line:21:23, endln:21:25
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:21:19, endln:21:20
+        |vpiParent:
+        \_param_assign: , line:21:11, endln:21:21
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@inter.u1.sets_p), line:21:11, endln:21:21
+        |vpiParent:
+        \_param_assign: , line:21:11, endln:21:21
+        |vpiName:sets_p
+        |vpiFullName:work@inter.u1.sets_p
 |uhdmallModules:
 \_module_inst: work@sub (work@sub), file:${SURELOG_DIR}/tests/BindStmt/dut.sv, line:5:1, endln:6:10
   |vpiParent:
@@ -990,6 +1010,26 @@ design: (work@testbench)
     |vpiDefName:work@bp_lce
     |vpiActual:
     \_module_inst: work@bp_lce (work@bp_lce), file:${SURELOG_DIR}/tests/BindStmt/dut.sv, line:1:1, endln:3:10
+    |vpiParamAssign:
+    \_param_assign: , line:27:12, endln:27:22
+      |vpiParent:
+      \_ref_module: work@bp_lce (u1), line:27:24, endln:27:26
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:27:20, endln:27:21
+        |vpiParent:
+        \_param_assign: , line:27:12, endln:27:22
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@testbench.u1.sets_p), line:27:12, endln:27:22
+        |vpiParent:
+        \_param_assign: , line:27:12, endln:27:22
+        |vpiName:sets_p
+        |vpiFullName:work@testbench.u1.sets_p
   |vpiRefModule:
   \_ref_module: work@inter (tt), line:28:9, endln:28:11
     |vpiParent:
@@ -1133,7 +1173,7 @@ design: (work@testbench)
       \_module_inst: work@bp_lce (work@testbench.u1), file:${SURELOG_DIR}/tests/BindStmt/dut.sv, line:27:3, endln:27:30
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:1:36, endln:1:41
+      \_constant: , line:27:20, endln:27:21
         |vpiParent:
         \_param_assign: , line:1:27, endln:1:41
         |vpiDecompile:1
@@ -1142,7 +1182,7 @@ design: (work@testbench)
         |vpiTypespec:
         \_ref_typespec: (work@testbench.u1)
           |vpiParent:
-          \_constant: , line:1:36, endln:1:41
+          \_constant: , line:27:20, endln:27:21
           |vpiFullName:work@testbench.u1
           |vpiActual:
           \_string_typespec: 
@@ -1254,7 +1294,7 @@ design: (work@testbench)
         \_module_inst: work@bp_me_nonsynth_lce_tracer (work@testbench.lce_tracer1), file:${SURELOG_DIR}/tests/BindStmt/dut.sv, line:34:13, endln:36:41
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:8:55, endln:8:60
+        \_constant: , line:35:25, endln:35:35
           |vpiParent:
           \_param_assign: , line:8:46, endln:8:60
           |vpiDecompile:2
@@ -1263,7 +1303,7 @@ design: (work@testbench)
           |vpiTypespec:
           \_ref_typespec: (work@testbench.u1.lce_tracer1)
             |vpiParent:
-            \_constant: , line:8:55, endln:8:60
+            \_constant: , line:35:25, endln:35:35
             |vpiFullName:work@testbench.u1.lce_tracer1
             |vpiActual:
             \_string_typespec: 
@@ -1422,7 +1462,7 @@ design: (work@testbench)
         \_module_inst: work@bp_me_nonsynth_lce_tracer2 (work@testbench.lce_tracer2), file:${SURELOG_DIR}/tests/BindStmt/dut.sv, line:40:13, endln:42:31
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:13:56, endln:13:61
+        \_constant: , line:41:25, endln:41:31
           |vpiParent:
           \_param_assign: , line:13:47, endln:13:61
           |vpiDecompile:1
@@ -1431,7 +1471,7 @@ design: (work@testbench)
           |vpiTypespec:
           \_ref_typespec: (work@testbench.u1.lce_tracer2)
             |vpiParent:
-            \_constant: , line:13:56, endln:13:61
+            \_constant: , line:41:25, endln:41:31
             |vpiFullName:work@testbench.u1.lce_tracer2
             |vpiActual:
             \_string_typespec: 
@@ -1673,7 +1713,7 @@ design: (work@testbench)
         \_module_inst: work@bp_lce (work@testbench.tt.u1), file:${SURELOG_DIR}/tests/BindStmt/dut.sv, line:21:2, endln:21:29
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:1:36, endln:1:41
+        \_constant: , line:21:19, endln:21:20
           |vpiParent:
           \_param_assign: , line:1:27, endln:1:41
           |vpiDecompile:1
@@ -1682,7 +1722,7 @@ design: (work@testbench)
           |vpiTypespec:
           \_ref_typespec: (work@testbench.tt.u1)
             |vpiParent:
-            \_constant: , line:1:36, endln:1:41
+            \_constant: , line:21:19, endln:21:20
             |vpiFullName:work@testbench.tt.u1
             |vpiActual:
             \_string_typespec: 
@@ -1794,7 +1834,7 @@ design: (work@testbench)
           \_module_inst: work@bp_me_nonsynth_lce_tracer (work@testbench.tt.lce_tracer1), file:${SURELOG_DIR}/tests/BindStmt/dut.sv, line:34:13, endln:36:41
           |vpiOverriden:1
           |vpiRhs:
-          \_constant: , line:8:55, endln:8:60
+          \_constant: , line:35:25, endln:35:35
             |vpiParent:
             \_param_assign: , line:8:46, endln:8:60
             |vpiDecompile:2
@@ -1803,7 +1843,7 @@ design: (work@testbench)
             |vpiTypespec:
             \_ref_typespec: (work@testbench.tt.u1.lce_tracer1)
               |vpiParent:
-              \_constant: , line:8:55, endln:8:60
+              \_constant: , line:35:25, endln:35:35
               |vpiFullName:work@testbench.tt.u1.lce_tracer1
               |vpiActual:
               \_string_typespec: 
@@ -1962,7 +2002,7 @@ design: (work@testbench)
           \_module_inst: work@bp_me_nonsynth_lce_tracer2 (work@testbench.tt.lce_tracer2), file:${SURELOG_DIR}/tests/BindStmt/dut.sv, line:40:13, endln:42:31
           |vpiOverriden:1
           |vpiRhs:
-          \_constant: , line:13:56, endln:13:61
+          \_constant: , line:41:25, endln:41:31
             |vpiParent:
             \_param_assign: , line:13:47, endln:13:61
             |vpiDecompile:1
@@ -1971,7 +2011,7 @@ design: (work@testbench)
             |vpiTypespec:
             \_ref_typespec: (work@testbench.tt.u1.lce_tracer2)
               |vpiParent:
-              \_constant: , line:13:56, endln:13:61
+              \_constant: , line:41:25, endln:41:31
               |vpiFullName:work@testbench.tt.u1.lce_tracer2
               |vpiActual:
               \_string_typespec: 

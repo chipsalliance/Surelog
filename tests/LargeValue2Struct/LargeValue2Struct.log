@@ -266,17 +266,18 @@ AST_DEBUG_END
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 constant                                              86
 design                                                 1
+hier_path                                              1
 import_typespec                                        1
 int_typespec                                          10
 logic_typespec                                        34
 module_inst                                            4
 operation                                              6
 package                                                2
-param_assign                                          16
-parameter                                             18
+param_assign                                          18
+parameter                                             20
 range                                                 34
 ref_module                                             1
-ref_obj                                                6
+ref_obj                                                9
 ref_typespec                                          67
 struct_typespec                                        8
 typespec_member                                       16
@@ -285,17 +286,18 @@ typespec_member                                       16
 === UHDM Object Stats Begin (Elaborated Model) ===
 constant                                              86
 design                                                 1
+hier_path                                              1
 import_typespec                                        1
 int_typespec                                          10
 logic_typespec                                        34
 module_inst                                            4
 operation                                              6
 package                                                2
-param_assign                                          16
-parameter                                             18
+param_assign                                          18
+parameter                                             20
 range                                                 34
 ref_module                                             1
-ref_obj                                                6
+ref_obj                                                9
 ref_typespec                                          67
 struct_typespec                                        8
 typespec_member                                       16
@@ -956,6 +958,52 @@ design: (work@top)
     |vpiDefName:work@prim_sec_anchor_flop
     |vpiActual:
     \_module_inst: work@prim_sec_anchor_flop (work@prim_sec_anchor_flop), file:${SURELOG_DIR}/tests/LargeValue2Struct/dut.sv, line:16:1, endln:19:10
+    |vpiParamAssign:
+    \_param_assign: , line:26:5, endln:26:18
+      |vpiParent:
+      \_ref_module: work@prim_sec_anchor_flop (u_key_out_anchor), line:28:5, endln:28:21
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.u_key_out_anchor.Width), line:26:12, endln:26:17
+        |vpiParent:
+        \_param_assign: , line:26:5, endln:26:18
+        |vpiName:Width
+        |vpiFullName:work@top.u_key_out_anchor.Width
+      |vpiLhs:
+      \_parameter: (work@top.u_key_out_anchor.Width), line:26:5, endln:26:18
+        |vpiParent:
+        \_param_assign: , line:26:5, endln:26:18
+        |vpiName:Width
+        |vpiFullName:work@top.u_key_out_anchor.Width
+    |vpiParamAssign:
+    \_param_assign: , line:27:5, endln:27:42
+      |vpiParent:
+      \_ref_module: work@prim_sec_anchor_flop (u_key_out_anchor), line:28:5, endln:28:21
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_hier_path: (RndCnstScrmblKeyInit.key), line:27:17, endln:27:41
+        |vpiParent:
+        \_param_assign: , line:27:5, endln:27:42
+        |vpiActual:
+        \_ref_obj: (RndCnstScrmblKeyInit), line:27:17, endln:27:37
+          |vpiParent:
+          \_hier_path: (RndCnstScrmblKeyInit.key), line:27:17, endln:27:41
+          |vpiName:RndCnstScrmblKeyInit
+        |vpiActual:
+        \_ref_obj: (work@top.u_key_out_anchor.key), line:27:38, endln:27:41
+          |vpiParent:
+          \_hier_path: (RndCnstScrmblKeyInit.key), line:27:17, endln:27:41
+          |vpiName:key
+          |vpiFullName:work@top.u_key_out_anchor.key
+        |vpiName:RndCnstScrmblKeyInit.key
+      |vpiLhs:
+      \_parameter: (work@top.u_key_out_anchor.ResetValue), line:27:5, endln:27:42
+        |vpiParent:
+        \_param_assign: , line:27:5, endln:27:42
+        |vpiName:ResetValue
+        |vpiFullName:work@top.u_key_out_anchor.ResetValue
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/LargeValue2Struct/dut.sv, line:21:1, endln:30:10
   |vpiParent:
@@ -1157,7 +1205,7 @@ design: (work@top)
       \_module_inst: work@prim_sec_anchor_flop (work@top.u_key_out_anchor), file:${SURELOG_DIR}/tests/LargeValue2Struct/dut.sv, line:25:1, endln:29:5
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:17:44, endln:17:45
+      \_constant: , line:26:12, endln:26:17
         |vpiParent:
         \_param_assign: , line:17:31, endln:17:45
         |vpiDecompile:128
@@ -1166,7 +1214,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.u_key_out_anchor)
           |vpiParent:
-          \_constant: , line:17:44, endln:17:45
+          \_constant: , line:26:12, endln:26:17
           |vpiFullName:work@top.u_key_out_anchor
           |vpiActual:
           \_int_typespec: , line:17:13, endln:17:16
@@ -1179,7 +1227,7 @@ design: (work@top)
       \_module_inst: work@prim_sec_anchor_flop (work@top.u_key_out_anchor), file:${SURELOG_DIR}/tests/LargeValue2Struct/dut.sv, line:25:1, endln:29:5
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:18:44, endln:18:45
+      \_constant: , line:27:17, endln:27:41
         |vpiParent:
         \_param_assign: , line:18:31, endln:18:45
         |vpiDecompile:128'b11001110101111101011100101101111111111100000111011001110110101111001010111111000101100101100111111100010001111000001111001010001
@@ -1188,7 +1236,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.u_key_out_anchor)
           |vpiParent:
-          \_constant: , line:18:44, endln:18:45
+          \_constant: , line:27:17, endln:27:41
           |vpiFullName:work@top.u_key_out_anchor
           |vpiActual:
           \_logic_typespec: , line:18:13, endln:18:30

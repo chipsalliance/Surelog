@@ -69,14 +69,14 @@ named_begin                                            1
 null_stmt                                              2
 operation                                            377
 package                                                3
-param_assign                                          83
-parameter                                             86
+param_assign                                          84
+parameter                                             87
 part_select                                           28
 port                                                  78
 range                                                197
 real_typespec                                          1
 ref_module                                             7
-ref_obj                                             1163
+ref_obj                                             1164
 ref_typespec                                         656
 return_stmt                                          106
 string_typespec                                       38
@@ -135,14 +135,14 @@ named_begin                                            1
 null_stmt                                              4
 operation                                            684
 package                                                3
-param_assign                                         141
-parameter                                            196
+param_assign                                         142
+parameter                                            197
 part_select                                           54
 port                                                  87
 range                                                233
 real_typespec                                          1
 ref_module                                             7
-ref_obj                                             2186
+ref_obj                                             2187
 ref_typespec                                        1085
 return_stmt                                          212
 string_typespec                                       38
@@ -39047,6 +39047,24 @@ design: (work@top)
                 |vpiSize:64
                 |UINT:1
                 |vpiConstType:9
+        |vpiParamAssign:
+        \_param_assign: , line:19:14, endln:19:19
+          |vpiParent:
+          \_ref_module: work@sv_reg (r), line:19:21, endln:19:22
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_ref_obj: (work@sv_pipe.stage.r.W), line:19:17, endln:19:18
+            |vpiParent:
+            \_param_assign: , line:19:14, endln:19:19
+            |vpiName:W
+            |vpiFullName:work@sv_pipe.stage.r.W
+          |vpiLhs:
+          \_parameter: (work@sv_pipe.stage.r.W), line:19:14, endln:19:19
+            |vpiParent:
+            \_param_assign: , line:19:14, endln:19:19
+            |vpiName:W
+            |vpiFullName:work@sv_pipe.stage.r.W
 |uhdmallModules:
 \_module_inst: work@sv_reg (work@sv_reg), file:${SURELOG_DIR}/tests/VhdlInstantiatesSv/sv_lib.sv, line:2:1, endln:8:10
   |vpiParent:

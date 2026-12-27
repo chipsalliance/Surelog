@@ -32,7 +32,7 @@ module child #(parameter int W = 2) (input logic [W-1:0] i,
 endmodule
 
 module ovr(input logic [3:0] i, output logic [3:0] o);
-  child #(.W(4)) c (.i(i), .o(o));  // parameter override
+  child #(.W(4)) c (.i(i), .o(o));  // parameter override: the definition holds it
 endmodule
 
 module marr(input logic [1:0] i, output logic [1:0] o);

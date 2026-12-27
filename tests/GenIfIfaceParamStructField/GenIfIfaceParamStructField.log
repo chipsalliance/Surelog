@@ -44,12 +44,12 @@ logic_var                                             10
 module_inst                                            4
 operation                                             24
 package                                                2
-param_assign                                           7
-parameter                                              9
+param_assign                                           8
+parameter                                             10
 port                                                  13
 range                                                 12
 ref_module                                             2
-ref_obj                                               69
+ref_obj                                               70
 ref_typespec                                          74
 string_typespec                                        8
 struct_typespec                                       19
@@ -83,12 +83,12 @@ logic_var                                             10
 module_inst                                            4
 operation                                             24
 package                                                2
-param_assign                                           7
-parameter                                              9
+param_assign                                           8
+parameter                                             10
 port                                                  13
 range                                                 12
 ref_module                                             2
-ref_obj                                               84
+ref_obj                                               85
 ref_typespec                                          74
 string_typespec                                        8
 struct_typespec                                       19
@@ -1180,6 +1180,23 @@ design: (work@top)
     |vpiDefName:work@bus_if
     |vpiActual:
     \_interface_inst: work@bus_if (work@bus_if), file:${SURELOG_DIR}/tests/GenIfIfaceParamStructField/dut.sv, line:8:1, endln:12:13
+    |vpiParamAssign:
+    \_param_assign: , line:26:12, endln:26:19
+      |vpiParent:
+      \_ref_module: work@bus_if (sub), line:26:21, endln:26:24
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.sub.CFG_DEF), line:26:12, endln:26:19
+        |vpiParent:
+        \_param_assign: , line:26:12, endln:26:19
+        |vpiName:CFG_DEF
+        |vpiFullName:work@top.sub.CFG_DEF
+      |vpiLhs:
+      \_parameter: (work@top.sub.CFG), line:26:12, endln:26:19
+        |vpiParent:
+        \_param_assign: , line:26:12, endln:26:19
+        |vpiName:CFG
+        |vpiFullName:work@top.sub.CFG
   |vpiRefModule:
   \_ref_module: work@child (c), line:29:9, endln:29:10
     |vpiParent:

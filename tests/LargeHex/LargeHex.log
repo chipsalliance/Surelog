@@ -533,13 +533,13 @@ bit_typespec                                           2
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              34
+constant                                              36
 design                                                 1
 enum_const                                             5
 enum_typespec                                          1
 enum_var                                               1
 function                                              10
-indexed_part_select                                    2
+indexed_part_select                                    3
 int_typespec                                          15
 int_var                                                4
 io_decl                                               11
@@ -549,8 +549,8 @@ logic_var                                              4
 module_inst                                            4
 operation                                              4
 package                                                2
-param_assign                                           8
-parameter                                              8
+param_assign                                           9
+parameter                                              9
 range                                                  9
 ref_module                                             1
 ref_obj                                                3
@@ -563,13 +563,13 @@ bit_typespec                                           2
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              34
+constant                                              36
 design                                                 1
 enum_const                                            10
 enum_typespec                                          2
 enum_var                                               1
 function                                              19
-indexed_part_select                                    2
+indexed_part_select                                    3
 int_typespec                                          15
 int_var                                                4
 io_decl                                               17
@@ -579,8 +579,8 @@ logic_var                                              4
 module_inst                                            4
 operation                                              4
 package                                                2
-param_assign                                           8
-parameter                                              8
+param_assign                                           9
+parameter                                              9
 range                                                  9
 ref_module                                             1
 ref_obj                                                3
@@ -1305,6 +1305,39 @@ design: (work@tlul_socket_1n)
     |vpiDefName:work@tlul_fifo_sync
     |vpiActual:
     \_module_inst: work@tlul_fifo_sync (work@tlul_fifo_sync), file:${SURELOG_DIR}/tests/LargeHex/dut.sv, line:1:1, endln:3:10
+    |vpiParamAssign:
+    \_param_assign: , line:15:7, endln:15:33
+      |vpiParent:
+      \_ref_module: work@tlul_fifo_sync (fifo_d), line:16:7, endln:16:13
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_indexed_part_select: DReqDepth (work@tlul_socket_1n.fifo_d.DReqDepth), line:15:27, endln:15:31
+        |vpiParent:
+        \_param_assign: , line:15:7, endln:15:33
+        |vpiName:DReqDepth
+        |vpiFullName:work@tlul_socket_1n.fifo_d.DReqDepth
+        |vpiDefName:DReqDepth
+        |vpiConstantSelect:1
+        |vpiIndexedPartSelectType:1
+        |vpiBaseExpr:
+        \_constant: , line:15:27, endln:15:28
+          |vpiDecompile:0
+          |vpiSize:64
+          |UINT:0
+          |vpiConstType:9
+        |vpiWidthExpr:
+        \_constant: , line:15:30, endln:15:31
+          |vpiDecompile:4
+          |vpiSize:64
+          |UINT:4
+          |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@tlul_socket_1n.fifo_d.ReqDepth), line:15:7, endln:15:33
+        |vpiParent:
+        \_param_assign: , line:15:7, endln:15:33
+        |vpiName:ReqDepth
+        |vpiFullName:work@tlul_socket_1n.fifo_d.ReqDepth
 |uhdmtopModules:
 \_module_inst: work@tlul_socket_1n (work@tlul_socket_1n), file:${SURELOG_DIR}/tests/LargeHex/dut.sv, line:6:1, endln:18:10
   |vpiParent:
@@ -1484,7 +1517,7 @@ design: (work@tlul_socket_1n)
       \_module_inst: work@tlul_fifo_sync (work@tlul_socket_1n.fifo_d), file:${SURELOG_DIR}/tests/LargeHex/dut.sv, line:14:5, endln:16:17
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:1:59, endln:1:60
+      \_constant: , line:15:17, endln:15:32
         |vpiParent:
         \_param_assign: , line:1:48, endln:1:60
         |vpiDecompile:4'b1111
@@ -1493,7 +1526,7 @@ design: (work@tlul_socket_1n)
         |vpiTypespec:
         \_ref_typespec: (work@tlul_socket_1n.fifo_d)
           |vpiParent:
-          \_constant: , line:1:59, endln:1:60
+          \_constant: , line:15:17, endln:15:32
           |vpiFullName:work@tlul_socket_1n.fifo_d
           |vpiActual:
           \_int_typespec: , line:1:35, endln:1:47

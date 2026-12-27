@@ -12,7 +12,7 @@
 [NTE:EL0511] Nb leaf instances: 2.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                              47
+constant                                              49
 cont_assign                                            3
 design                                                 1
 int_typespec                                           3
@@ -20,8 +20,8 @@ logic_net                                             14
 logic_typespec                                        22
 module_inst                                            5
 operation                                              5
-param_assign                                           3
-parameter                                              3
+param_assign                                           5
+parameter                                              5
 port                                                  18
 range                                                 22
 ref_module                                             2
@@ -30,7 +30,7 @@ ref_typespec                                          28
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                              47
+constant                                              49
 cont_assign                                            3
 design                                                 1
 int_typespec                                           3
@@ -38,8 +38,8 @@ logic_net                                             14
 logic_typespec                                        22
 module_inst                                            5
 operation                                              5
-param_assign                                           3
-parameter                                              3
+param_assign                                           5
+parameter                                              5
 port                                                  18
 range                                                 22
 ref_module                                             2
@@ -328,6 +328,25 @@ design: (work@top)
         |vpiFullName:work@top.u1.y.y1
         |vpiActual:
         \_logic_net: (work@top.y1), line:8:76, endln:8:78
+    |vpiParamAssign:
+    \_param_assign: , line:9:12, endln:9:13
+      |vpiParent:
+      \_ref_module: work@child (u1), line:9:15, endln:9:17
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:9:12, endln:9:13
+        |vpiParent:
+        \_param_assign: , line:9:12, endln:9:13
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.u1.W), line:9:12, endln:9:13
+        |vpiParent:
+        \_param_assign: , line:9:12, endln:9:13
+        |vpiName:W
+        |vpiFullName:work@top.u1.W
   |vpiRefModule:
   \_ref_module: work@child (u2), line:9:36, endln:9:38
     |vpiParent:
@@ -362,6 +381,25 @@ design: (work@top)
         |vpiFullName:work@top.u2.y.y2
         |vpiActual:
         \_logic_net: (work@top.y2), line:8:99, endln:8:101
+    |vpiParamAssign:
+    \_param_assign: , line:9:12, endln:9:13
+      |vpiParent:
+      \_ref_module: work@child (u2), line:9:36, endln:9:38
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:9:12, endln:9:13
+        |vpiParent:
+        \_param_assign: , line:9:12, endln:9:13
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.u2.W), line:9:12, endln:9:13
+        |vpiParent:
+        \_param_assign: , line:9:12, endln:9:13
+        |vpiName:W
+        |vpiFullName:work@top.u2.W
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/InstanceListPorts/dut.sv, line:8:1, endln:10:10
   |vpiParent:
@@ -544,7 +582,7 @@ design: (work@top)
       \_module_inst: work@child (work@top.u1), file:${SURELOG_DIR}/tests/InstanceListPorts/dut.sv, line:9:4, endln:9:56
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:5:30, endln:5:31
+      \_constant: , line:9:12, endln:9:13
         |vpiParent:
         \_param_assign: , line:5:26, endln:5:31
         |vpiDecompile:4
@@ -553,7 +591,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.u1)
           |vpiParent:
-          \_constant: , line:5:30, endln:5:31
+          \_constant: , line:9:12, endln:9:13
           |vpiFullName:work@top.u1
           |vpiActual:
           \_int_typespec: , line:5:16, endln:5:31
@@ -706,7 +744,7 @@ design: (work@top)
       \_module_inst: work@child (work@top.u2), file:${SURELOG_DIR}/tests/InstanceListPorts/dut.sv, line:9:4, endln:9:56
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:5:30, endln:5:31
+      \_constant: , line:9:12, endln:9:13
         |vpiParent:
         \_param_assign: , line:5:26, endln:5:31
         |vpiDecompile:4
@@ -715,7 +753,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.u2)
           |vpiParent:
-          \_constant: , line:5:30, endln:5:31
+          \_constant: , line:9:12, endln:9:13
           |vpiFullName:work@top.u2
           |vpiActual:
           \_int_typespec: , line:5:16, endln:5:31

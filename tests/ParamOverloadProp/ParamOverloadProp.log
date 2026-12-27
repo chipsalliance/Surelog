@@ -103,14 +103,14 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                               7
+constant                                               8
 design                                                 1
 int_typespec                                           2
 logic_typespec                                         2
 module_inst                                            4
 operation                                              2
-param_assign                                           4
-parameter                                              4
+param_assign                                           5
+parameter                                              5
 range                                                  2
 ref_module                                             1
 ref_obj                                                3
@@ -118,14 +118,14 @@ ref_typespec                                           7
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                               7
+constant                                               8
 design                                                 1
 int_typespec                                           2
 logic_typespec                                         2
 module_inst                                            4
 operation                                              2
-param_assign                                           4
-parameter                                              4
+param_assign                                           5
+parameter                                              5
 range                                                  2
 ref_module                                             1
 ref_obj                                                3
@@ -220,6 +220,26 @@ design: (work@top)
     |vpiDefName:work@prim_flop
     |vpiActual:
     \_module_inst: work@prim_flop (work@prim_flop), file:${SURELOG_DIR}/tests/ParamOverloadProp/dut.sv, line:7:1, endln:10:10
+    |vpiParamAssign:
+    \_param_assign: , line:3:7, endln:3:17
+      |vpiParent:
+      \_ref_module: work@prim_flop (u_prim_flop), line:4:6, endln:4:17
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:3:14, endln:3:16
+        |vpiParent:
+        \_param_assign: , line:3:7, endln:3:17
+        |vpiDecompile:22
+        |vpiSize:64
+        |UINT:22
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.u_prim_flop.Width), line:3:7, endln:3:17
+        |vpiParent:
+        \_param_assign: , line:3:7, endln:3:17
+        |vpiName:Width
+        |vpiFullName:work@top.u_prim_flop.Width
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ParamOverloadProp/dut.sv, line:1:1, endln:5:10
   |vpiParent:
@@ -268,7 +288,7 @@ design: (work@top)
       \_module_inst: work@prim_flop (work@top.u_prim_flop), file:${SURELOG_DIR}/tests/ParamOverloadProp/dut.sv, line:2:4, endln:4:20
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:8:26, endln:8:27
+      \_constant: , line:3:14, endln:3:16
         |vpiParent:
         \_param_assign: , line:8:18, endln:8:27
         |vpiDecompile:22
@@ -277,7 +297,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.u_prim_flop)
           |vpiParent:
-          \_constant: , line:8:26, endln:8:27
+          \_constant: , line:3:14, endln:3:16
           |vpiFullName:work@top.u_prim_flop
           |vpiActual:
           \_int_typespec: , line:8:14, endln:8:17

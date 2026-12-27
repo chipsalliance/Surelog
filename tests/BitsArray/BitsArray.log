@@ -224,7 +224,7 @@ array_var                                              3
 bit_select                                             4
 bit_typespec                                           4
 bit_var                                                2
-constant                                              28
+constant                                              29
 design                                                 1
 int_typespec                                           4
 logic_net                                              5
@@ -232,8 +232,8 @@ logic_typespec                                         5
 logic_var                                              1
 module_inst                                            6
 operation                                              5
-param_assign                                           4
-parameter                                              4
+param_assign                                           5
+parameter                                              5
 port                                                   3
 range                                                  9
 ref_module                                             1
@@ -247,7 +247,7 @@ array_var                                              3
 bit_select                                             6
 bit_typespec                                           4
 bit_var                                                2
-constant                                              28
+constant                                              29
 design                                                 1
 int_typespec                                           4
 logic_net                                              5
@@ -255,8 +255,8 @@ logic_typespec                                         5
 logic_var                                              1
 module_inst                                            6
 operation                                              6
-param_assign                                           4
-parameter                                              4
+param_assign                                           5
+parameter                                              5
 port                                                   4
 range                                                  9
 ref_module                                             1
@@ -420,6 +420,26 @@ design: (work@top)
             |vpiSize:64
             |UINT:0
             |vpiConstType:9
+    |vpiParamAssign:
+    \_param_assign: , line:16:7, endln:16:36
+      |vpiParent:
+      \_ref_module: work@aes_reg_status (u_reg_status_key_init), line:17:6, endln:17:27
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:16:16, endln:16:34
+        |vpiParent:
+        \_param_assign: , line:16:7, endln:16:36
+        |vpiDecompile:16
+        |vpiSize:64
+        |UINT:16
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.u_reg_status_key_init.Width), line:16:7, endln:16:36
+        |vpiParent:
+        \_param_assign: , line:16:7, endln:16:36
+        |vpiName:Width
+        |vpiFullName:work@top.u_reg_status_key_init.Width
 |uhdmallModules:
 \_module_inst: work@toto (work@toto), file:${SURELOG_DIR}/tests/BitsArray/dut.sv, line:23:1, endln:30:10
   |vpiParent:

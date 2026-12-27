@@ -212,37 +212,37 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                              17
+constant                                              19
 design                                                 1
 import_typespec                                        1
-int_typespec                                          12
+int_typespec                                          13
 logic_typespec                                         2
 module_inst                                            6
-operation                                              1
+operation                                              2
 package                                                4
-param_assign                                          12
-parameter                                             13
+param_assign                                          14
+parameter                                             15
 range                                                  2
 ref_module                                             2
-ref_obj                                                1
-ref_typespec                                          24
+ref_obj                                                2
+ref_typespec                                          25
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                              17
+constant                                              19
 design                                                 1
 import_typespec                                        1
-int_typespec                                          12
+int_typespec                                          13
 logic_typespec                                         2
 module_inst                                            6
-operation                                              1
+operation                                              2
 package                                                4
-param_assign                                          12
-parameter                                             13
+param_assign                                          14
+parameter                                             15
 range                                                  2
 ref_module                                             2
-ref_obj                                                1
-ref_typespec                                          24
+ref_obj                                                2
+ref_typespec                                          25
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/ParamRef/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/ParamRef/slpp_all/checker/surelog.chk.html ...
@@ -599,6 +599,24 @@ design: (work@top_earlgrey)
     |vpiDefName:work@ibex_core
     |vpiActual:
     \_module_inst: work@ibex_core (work@ibex_core), file:${SURELOG_DIR}/tests/ParamRef/dut.sv, line:25:1, endln:27:10
+    |vpiParamAssign:
+    \_param_assign: , line:21:7, endln:21:40
+      |vpiParent:
+      \_ref_module: work@ibex_core (u_core), line:22:5, endln:22:11
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@rv_core_ibex.u_core.DmExceptionAddr), line:21:24, endln:21:39
+        |vpiParent:
+        \_param_assign: , line:21:7, endln:21:40
+        |vpiName:DmExceptionAddr
+        |vpiFullName:work@rv_core_ibex.u_core.DmExceptionAddr
+      |vpiLhs:
+      \_parameter: (work@rv_core_ibex.u_core.DmExceptionAddr), line:21:7, endln:21:40
+        |vpiParent:
+        \_param_assign: , line:21:7, endln:21:40
+        |vpiName:DmExceptionAddr
+        |vpiFullName:work@rv_core_ibex.u_core.DmExceptionAddr
 |uhdmallModules:
 \_module_inst: work@top_earlgrey (work@top_earlgrey), file:${SURELOG_DIR}/tests/ParamRef/dut.sv, line:10:1, endln:16:10
   |vpiParent:
@@ -668,6 +686,46 @@ design: (work@top_earlgrey)
     |vpiDefName:work@rv_core_ibex
     |vpiActual:
     \_module_inst: work@rv_core_ibex (work@rv_core_ibex), file:${SURELOG_DIR}/tests/ParamRef/dut.sv, line:18:1, endln:23:10
+    |vpiParamAssign:
+    \_param_assign: , line:14:6, endln:14:67
+      |vpiParent:
+      \_ref_module: work@rv_core_ibex (u_rv_core_ibex), line:15:5, endln:15:19
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_operation: , line:14:23, endln:14:66
+        |vpiParent:
+        \_param_assign: , line:14:6, endln:14:67
+        |vpiOpType:24
+        |vpiOperand:
+        \_constant: , line:14:23, endln:14:43
+          |vpiParent:
+          \_operation: , line:14:23, endln:14:66
+          |vpiDecompile:1
+          |vpiSize:32
+          |UINT:1
+          |vpiTypespec:
+          \_ref_typespec: (work@top_earlgrey.u_rv_core_ibex)
+            |vpiParent:
+            \_constant: , line:14:23, endln:14:43
+            |vpiFullName:work@top_earlgrey.u_rv_core_ibex
+            |vpiActual:
+            \_int_typespec: , line:2:15, endln:2:18
+          |vpiConstType:9
+        |vpiOperand:
+        \_constant: , line:14:46, endln:14:66
+          |vpiParent:
+          \_operation: , line:14:23, endln:14:66
+          |vpiDecompile:12
+          |vpiSize:32
+          |UINT:12
+          |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top_earlgrey.u_rv_core_ibex.DmExceptionAddr), line:14:6, endln:14:67
+        |vpiParent:
+        \_param_assign: , line:14:6, endln:14:67
+        |vpiName:DmExceptionAddr
+        |vpiFullName:work@top_earlgrey.u_rv_core_ibex.DmExceptionAddr
 |uhdmtopModules:
 \_module_inst: work@top_earlgrey (work@top_earlgrey), file:${SURELOG_DIR}/tests/ParamRef/dut.sv, line:10:1, endln:16:10
   |vpiParent:
@@ -742,7 +800,7 @@ design: (work@top_earlgrey)
       \_module_inst: work@rv_core_ibex (work@top_earlgrey.u_rv_core_ibex), file:${SURELOG_DIR}/tests/ParamRef/dut.sv, line:13:3, endln:15:22
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:19:45, endln:19:46
+      \_constant: , line:14:23, endln:14:66
         |vpiParent:
         \_param_assign: , line:19:27, endln:19:46
         |vpiDecompile:13
@@ -751,7 +809,7 @@ design: (work@top_earlgrey)
         |vpiTypespec:
         \_ref_typespec: (work@top_earlgrey.u_rv_core_ibex)
           |vpiParent:
-          \_constant: , line:19:45, endln:19:46
+          \_constant: , line:14:23, endln:14:66
           |vpiFullName:work@top_earlgrey.u_rv_core_ibex
           |vpiActual:
           \_int_typespec: , line:19:14, endln:19:26
@@ -789,7 +847,7 @@ design: (work@top_earlgrey)
         \_module_inst: work@ibex_core (work@top_earlgrey.u_rv_core_ibex.u_core), file:${SURELOG_DIR}/tests/ParamRef/dut.sv, line:20:4, endln:22:14
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:26:45, endln:26:46
+        \_constant: , line:21:24, endln:21:39
           |vpiParent:
           \_param_assign: , line:26:27, endln:26:46
           |vpiDecompile:13
@@ -798,7 +856,7 @@ design: (work@top_earlgrey)
           |vpiTypespec:
           \_ref_typespec: (work@top_earlgrey.u_rv_core_ibex.u_core)
             |vpiParent:
-            \_constant: , line:26:45, endln:26:46
+            \_constant: , line:21:24, endln:21:39
             |vpiFullName:work@top_earlgrey.u_rv_core_ibex.u_core
             |vpiActual:
             \_int_typespec: , line:26:14, endln:26:26
@@ -906,6 +964,12 @@ design: (work@top_earlgrey)
 \_int_typespec: , line:2:15, endln:2:18
   |vpiParent:
   \_ref_typespec: (work@top_earlgrey.ADDR_SPACE_DEBUG_MEM)
+  |vpiInstance:
+  \_package: tl_main_pkg (tl_main_pkg::), file:${SURELOG_DIR}/tests/ParamRef/dut.sv, line:1:1, endln:3:11
+  |vpiSigned:1
+\_int_typespec: , line:2:15, endln:2:18
+  |vpiParent:
+  \_ref_typespec: (work@top_earlgrey.u_rv_core_ibex)
   |vpiInstance:
   \_package: tl_main_pkg (tl_main_pkg::), file:${SURELOG_DIR}/tests/ParamRef/dut.sv, line:1:1, endln:3:11
   |vpiSigned:1

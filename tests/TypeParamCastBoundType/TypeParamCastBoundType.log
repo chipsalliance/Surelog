@@ -14,7 +14,7 @@
 [NTE:EL0511] Nb leaf instances: 3.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                             106
+constant                                             107
 cont_assign                                            8
 design                                                 1
 int_typespec                                           2
@@ -23,18 +23,18 @@ logic_typespec                                        48
 logic_var                                              4
 module_inst                                            8
 operation                                             18
-param_assign                                           2
-parameter                                              2
+param_assign                                           7
+parameter                                              7
 port                                                  44
 range                                                 45
 ref_module                                             4
-ref_obj                                               63
+ref_obj                                               67
 ref_typespec                                          67
 type_parameter                                         6
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                             106
+constant                                             107
 cont_assign                                           12
 design                                                 1
 int_typespec                                           2
@@ -43,12 +43,12 @@ logic_typespec                                        48
 logic_var                                              4
 module_inst                                            8
 operation                                             26
-param_assign                                           2
-parameter                                              2
+param_assign                                           7
+parameter                                              7
 port                                                  47
 range                                                 45
 ref_module                                             4
-ref_obj                                               75
+ref_obj                                               79
 ref_typespec                                          72
 type_parameter                                         6
 === UHDM Object Stats End ===
@@ -533,6 +533,24 @@ design: (work@top)
         |vpiFullName:work@mid.u_store.o.o_store
         |vpiActual:
         \_logic_net: (work@mid.o_store), line:12:24, endln:12:31
+    |vpiParamAssign:
+    \_param_assign: , line:14:10, endln:14:23
+      |vpiParent:
+      \_ref_module: work@leaf (u_store), line:14:25, endln:14:32
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@mid.u_store.sid_t), line:14:17, endln:14:22
+        |vpiParent:
+        \_param_assign: , line:14:10, endln:14:23
+        |vpiName:sid_t
+        |vpiFullName:work@mid.u_store.sid_t
+      |vpiLhs:
+      \_parameter: (work@mid.u_store.sid_t), line:14:10, endln:14:23
+        |vpiParent:
+        \_param_assign: , line:14:10, endln:14:23
+        |vpiName:sid_t
+        |vpiFullName:work@mid.u_store.sid_t
   |vpiRefModule:
   \_ref_module: work@leaf (u_pf), line:15:25, endln:15:29
     |vpiParent:
@@ -578,6 +596,24 @@ design: (work@top)
         |vpiFullName:work@mid.u_pf.o.o_pf
         |vpiActual:
         \_logic_net: (work@mid.o_pf), line:12:52, endln:12:56
+    |vpiParamAssign:
+    \_param_assign: , line:15:10, endln:15:23
+      |vpiParent:
+      \_ref_module: work@leaf (u_pf), line:15:25, endln:15:29
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@mid.u_pf.sid_t), line:15:17, endln:15:22
+        |vpiParent:
+        \_param_assign: , line:15:10, endln:15:23
+        |vpiName:sid_t
+        |vpiFullName:work@mid.u_pf.sid_t
+      |vpiLhs:
+      \_parameter: (work@mid.u_pf.sid_t), line:15:10, endln:15:23
+        |vpiParent:
+        \_param_assign: , line:15:10, endln:15:23
+        |vpiName:sid_t
+        |vpiFullName:work@mid.u_pf.sid_t
   |vpiRefModule:
   \_ref_module: work@leaf (u_dyn), line:16:25, endln:16:30
     |vpiParent:
@@ -638,6 +674,24 @@ design: (work@top)
         |vpiFullName:work@mid.u_dyn.o.o_dyn
         |vpiActual:
         \_logic_net: (work@mid.o_dyn), line:13:24, endln:13:29
+    |vpiParamAssign:
+    \_param_assign: , line:16:10, endln:16:23
+      |vpiParent:
+      \_ref_module: work@leaf (u_dyn), line:16:25, endln:16:30
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@mid.u_dyn.sid_t), line:16:17, endln:16:22
+        |vpiParent:
+        \_param_assign: , line:16:10, endln:16:23
+        |vpiName:sid_t
+        |vpiFullName:work@mid.u_dyn.sid_t
+      |vpiLhs:
+      \_parameter: (work@mid.u_dyn.sid_t), line:16:10, endln:16:23
+        |vpiParent:
+        \_param_assign: , line:16:10, endln:16:23
+        |vpiName:sid_t
+        |vpiFullName:work@mid.u_dyn.sid_t
 |uhdmallModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/TypeParamCastBoundType/dut.sv, line:20:1, endln:24:10
   |vpiParent:
@@ -877,6 +931,44 @@ design: (work@top)
       |vpiParent:
       \_ref_module: work@mid (u), line:23:41, endln:23:42
       |vpiName:o_dyn2
+    |vpiParamAssign:
+    \_param_assign: , line:23:9, endln:23:21
+      |vpiParent:
+      \_ref_module: work@mid (u), line:23:41, endln:23:42
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:23:19, endln:23:20
+        |vpiParent:
+        \_param_assign: , line:23:9, endln:23:21
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.u.NumPorts), line:23:9, endln:23:21
+        |vpiParent:
+        \_param_assign: , line:23:9, endln:23:21
+        |vpiName:NumPorts
+        |vpiFullName:work@top.u.NumPorts
+    |vpiParamAssign:
+    \_param_assign: , line:23:23, endln:23:39
+      |vpiParent:
+      \_ref_module: work@mid (u), line:23:41, endln:23:42
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.u.my_sid_t), line:23:30, endln:23:38
+        |vpiParent:
+        \_param_assign: , line:23:23, endln:23:39
+        |vpiName:my_sid_t
+        |vpiFullName:work@top.u.my_sid_t
+      |vpiLhs:
+      \_parameter: (work@top.u.sid_t), line:23:23, endln:23:39
+        |vpiParent:
+        \_param_assign: , line:23:23, endln:23:39
+        |vpiName:sid_t
+        |vpiFullName:work@top.u.sid_t
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/TypeParamCastBoundType/dut.sv, line:20:1, endln:24:10
   |vpiParent:
@@ -1163,7 +1255,7 @@ design: (work@top)
       \_module_inst: work@mid (work@top.u), file:${SURELOG_DIR}/tests/TypeParamCastBoundType/dut.sv, line:23:3, endln:23:95
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:10:39, endln:10:40
+      \_constant: , line:23:19, endln:23:20
         |vpiParent:
         \_param_assign: , line:10:28, endln:10:40
         |vpiDecompile:4
@@ -1172,7 +1264,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.u)
           |vpiParent:
-          \_constant: , line:10:39, endln:10:40
+          \_constant: , line:23:19, endln:23:20
           |vpiFullName:work@top.u
           |vpiActual:
           \_int_typespec: , line:10:24, endln:10:27

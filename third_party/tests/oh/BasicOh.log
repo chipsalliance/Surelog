@@ -662,7 +662,7 @@ bit_select                                            44
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                             714
+constant                                             716
 cont_assign                                           28
 design                                                 1
 enum_const                                             5
@@ -688,15 +688,15 @@ logic_var                                              5
 module_array                                           4
 module_inst                                           23
 module_typespec                                        4
-operation                                            281
+operation                                            283
 package                                                2
-param_assign                                          96
-parameter                                             96
+param_assign                                         121
+parameter                                            121
 part_select                                          136
 port                                                 202
 range                                                117
 ref_module                                             8
-ref_obj                                              449
+ref_obj                                              474
 ref_typespec                                         615
 ref_var                                                3
 string_typespec                                       44
@@ -716,7 +716,7 @@ bit_select                                            85
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                             717
+constant                                             719
 cont_assign                                           50
 design                                                 1
 enum_const                                            10
@@ -742,15 +742,15 @@ logic_var                                              5
 module_array                                           4
 module_inst                                           23
 module_typespec                                        4
-operation                                            491
+operation                                            493
 package                                                2
-param_assign                                          96
-parameter                                             96
+param_assign                                         121
+parameter                                            121
 part_select                                          211
 port                                                 210
 range                                                117
 ref_module                                             8
-ref_obj                                              585
+ref_obj                                              610
 ref_typespec                                         627
 ref_var                                                6
 string_typespec                                       44
@@ -2348,6 +2348,60 @@ design: (work@oh_fifo_async)
                 \_port: (dout), line:41:10, endln:41:21
                 |vpiName:dout
                 |vpiFullName:work@oh_dsync.asic_dsync.dout.dout
+            |vpiParamAssign:
+            \_param_assign: , line:35:19, endln:35:30
+              |vpiParent:
+              \_ref_module: work@asic_dsync (asic_dsync), line:38:5, endln:38:15
+              |vpiConnByName:1
+              |vpiOverriden:1
+              |vpiRhs:
+              \_ref_obj: (work@oh_dsync.asic_dsync.TYPE), line:35:25, endln:35:29
+                |vpiParent:
+                \_param_assign: , line:35:19, endln:35:30
+                |vpiName:TYPE
+                |vpiFullName:work@oh_dsync.asic_dsync.TYPE
+              |vpiLhs:
+              \_parameter: (work@oh_dsync.asic_dsync.TYPE), line:35:19, endln:35:30
+                |vpiParent:
+                \_param_assign: , line:35:19, endln:35:30
+                |vpiName:TYPE
+                |vpiFullName:work@oh_dsync.asic_dsync.TYPE
+            |vpiParamAssign:
+            \_param_assign: , line:36:5, endln:36:14
+              |vpiParent:
+              \_ref_module: work@asic_dsync (asic_dsync), line:38:5, endln:38:15
+              |vpiConnByName:1
+              |vpiOverriden:1
+              |vpiRhs:
+              \_ref_obj: (work@oh_dsync.asic_dsync.SYN), line:36:10, endln:36:13
+                |vpiParent:
+                \_param_assign: , line:36:5, endln:36:14
+                |vpiName:SYN
+                |vpiFullName:work@oh_dsync.asic_dsync.SYN
+              |vpiLhs:
+              \_parameter: (work@oh_dsync.asic_dsync.SYN), line:36:5, endln:36:14
+                |vpiParent:
+                \_param_assign: , line:36:5, endln:36:14
+                |vpiName:SYN
+                |vpiFullName:work@oh_dsync.asic_dsync.SYN
+            |vpiParamAssign:
+            \_param_assign: , line:37:5, endln:37:24
+              |vpiParent:
+              \_ref_module: work@asic_dsync (asic_dsync), line:38:5, endln:38:15
+              |vpiConnByName:1
+              |vpiOverriden:1
+              |vpiRhs:
+              \_ref_obj: (work@oh_dsync.asic_dsync.SYNCPIPE), line:37:15, endln:37:23
+                |vpiParent:
+                \_param_assign: , line:37:5, endln:37:24
+                |vpiName:SYNCPIPE
+                |vpiFullName:work@oh_dsync.asic_dsync.SYNCPIPE
+              |vpiLhs:
+              \_parameter: (work@oh_dsync.asic_dsync.SYNCPIPE), line:37:5, endln:37:24
+                |vpiParent:
+                \_param_assign: , line:37:5, endln:37:24
+                |vpiName:SYNCPIPE
+                |vpiFullName:work@oh_dsync.asic_dsync.SYNCPIPE
 |uhdmallModules:
 \_module_inst: work@oh_fifo_async (work@oh_fifo_async), file:${SURELOG_DIR}/third_party/tests/oh/stdlib/hdl/oh_fifo_async.v, line:11:1, endln:186:10
   |vpiParent:
@@ -3890,6 +3944,42 @@ design: (work@oh_fifo_async)
           |vpiSize:64
           |UINT:0
           |vpiConstType:9
+    |vpiParamAssign:
+    \_param_assign: , line:119:15, endln:119:24
+      |vpiParent:
+      \_module_array: (work@oh_dsync), line:121:4, endln:121:11
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@oh_fifo_async.wr_sync.SYN), line:119:20, endln:119:23
+        |vpiParent:
+        \_param_assign: , line:119:15, endln:119:24
+        |vpiName:SYN
+        |vpiFullName:work@oh_fifo_async.wr_sync.SYN
+      |vpiLhs:
+      \_parameter: (work@oh_fifo_async.wr_sync.SYN), line:119:15, endln:119:24
+        |vpiParent:
+        \_param_assign: , line:119:15, endln:119:24
+        |vpiName:SYN
+        |vpiFullName:work@oh_fifo_async.wr_sync.SYN
+    |vpiParamAssign:
+    \_param_assign: , line:120:8, endln:120:27
+      |vpiParent:
+      \_module_array: (work@oh_dsync), line:121:4, endln:121:11
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@oh_fifo_async.wr_sync.SYNCPIPE), line:120:18, endln:120:26
+        |vpiParent:
+        \_param_assign: , line:120:8, endln:120:27
+        |vpiName:SYNCPIPE
+        |vpiFullName:work@oh_fifo_async.wr_sync.SYNCPIPE
+      |vpiLhs:
+      \_parameter: (work@oh_fifo_async.wr_sync.SYNCPIPE), line:120:8, endln:120:27
+        |vpiParent:
+        \_param_assign: , line:120:8, endln:120:27
+        |vpiName:SYNCPIPE
+        |vpiFullName:work@oh_fifo_async.wr_sync.SYNCPIPE
   |vpiModuleArray:
   \_module_array: (work@oh_dsync), line:137:4, endln:137:11
     |vpiParent:
@@ -3997,6 +4087,42 @@ design: (work@oh_fifo_async)
           |vpiSize:64
           |UINT:0
           |vpiConstType:9
+    |vpiParamAssign:
+    \_param_assign: , line:135:16, endln:135:25
+      |vpiParent:
+      \_module_array: (work@oh_dsync), line:137:4, endln:137:11
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@oh_fifo_async.rd_sync.SYN), line:135:21, endln:135:24
+        |vpiParent:
+        \_param_assign: , line:135:16, endln:135:25
+        |vpiName:SYN
+        |vpiFullName:work@oh_fifo_async.rd_sync.SYN
+      |vpiLhs:
+      \_parameter: (work@oh_fifo_async.rd_sync.SYN), line:135:16, endln:135:25
+        |vpiParent:
+        \_param_assign: , line:135:16, endln:135:25
+        |vpiName:SYN
+        |vpiFullName:work@oh_fifo_async.rd_sync.SYN
+    |vpiParamAssign:
+    \_param_assign: , line:136:9, endln:136:28
+      |vpiParent:
+      \_module_array: (work@oh_dsync), line:137:4, endln:137:11
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@oh_fifo_async.rd_sync.SYNCPIPE), line:136:19, endln:136:27
+        |vpiParent:
+        \_param_assign: , line:136:9, endln:136:28
+        |vpiName:SYNCPIPE
+        |vpiFullName:work@oh_fifo_async.rd_sync.SYNCPIPE
+      |vpiLhs:
+      \_parameter: (work@oh_fifo_async.rd_sync.SYNCPIPE), line:136:9, endln:136:28
+        |vpiParent:
+        \_param_assign: , line:136:9, endln:136:28
+        |vpiName:SYNCPIPE
+        |vpiFullName:work@oh_fifo_async.rd_sync.SYNCPIPE
   |vpiContAssign:
   \_cont_assign: , line:88:11, endln:88:40
     |vpiParent:
@@ -4256,6 +4382,42 @@ design: (work@oh_fifo_async)
         |vpiFullName:work@oh_fifo_async.wr_rsync.nrst_in.nreset
         |vpiActual:
         \_logic_net: (work@oh_fifo_async.nreset), line:23:16, endln:23:22
+    |vpiParamAssign:
+    \_param_assign: , line:72:15, endln:72:24
+      |vpiParent:
+      \_ref_module: work@oh_rsync (wr_rsync), line:74:4, endln:74:12
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@oh_fifo_async.wr_rsync.SYN), line:72:20, endln:72:23
+        |vpiParent:
+        \_param_assign: , line:72:15, endln:72:24
+        |vpiName:SYN
+        |vpiFullName:work@oh_fifo_async.wr_rsync.SYN
+      |vpiLhs:
+      \_parameter: (work@oh_fifo_async.wr_rsync.SYN), line:72:15, endln:72:24
+        |vpiParent:
+        \_param_assign: , line:72:15, endln:72:24
+        |vpiName:SYN
+        |vpiFullName:work@oh_fifo_async.wr_rsync.SYN
+    |vpiParamAssign:
+    \_param_assign: , line:73:8, endln:73:27
+      |vpiParent:
+      \_ref_module: work@oh_rsync (wr_rsync), line:74:4, endln:74:12
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@oh_fifo_async.wr_rsync.SYNCPIPE), line:73:18, endln:73:26
+        |vpiParent:
+        \_param_assign: , line:73:8, endln:73:27
+        |vpiName:SYNCPIPE
+        |vpiFullName:work@oh_fifo_async.wr_rsync.SYNCPIPE
+      |vpiLhs:
+      \_parameter: (work@oh_fifo_async.wr_rsync.SYNCPIPE), line:73:8, endln:73:27
+        |vpiParent:
+        \_param_assign: , line:73:8, endln:73:27
+        |vpiName:SYNCPIPE
+        |vpiFullName:work@oh_fifo_async.wr_rsync.SYNCPIPE
   |vpiRefModule:
   \_ref_module: work@oh_rsync (rd_rsync), line:80:4, endln:80:12
     |vpiParent:
@@ -4303,6 +4465,42 @@ design: (work@oh_fifo_async)
         |vpiFullName:work@oh_fifo_async.rd_rsync.nrst_in.nreset
         |vpiActual:
         \_logic_net: (work@oh_fifo_async.nreset), line:23:16, endln:23:22
+    |vpiParamAssign:
+    \_param_assign: , line:78:15, endln:78:24
+      |vpiParent:
+      \_ref_module: work@oh_rsync (rd_rsync), line:80:4, endln:80:12
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@oh_fifo_async.rd_rsync.SYN), line:78:20, endln:78:23
+        |vpiParent:
+        \_param_assign: , line:78:15, endln:78:24
+        |vpiName:SYN
+        |vpiFullName:work@oh_fifo_async.rd_rsync.SYN
+      |vpiLhs:
+      \_parameter: (work@oh_fifo_async.rd_rsync.SYN), line:78:15, endln:78:24
+        |vpiParent:
+        \_param_assign: , line:78:15, endln:78:24
+        |vpiName:SYN
+        |vpiFullName:work@oh_fifo_async.rd_rsync.SYN
+    |vpiParamAssign:
+    \_param_assign: , line:79:8, endln:79:27
+      |vpiParent:
+      \_ref_module: work@oh_rsync (rd_rsync), line:80:4, endln:80:12
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@oh_fifo_async.rd_rsync.SYNCPIPE), line:79:18, endln:79:26
+        |vpiParent:
+        \_param_assign: , line:79:8, endln:79:27
+        |vpiName:SYNCPIPE
+        |vpiFullName:work@oh_fifo_async.rd_rsync.SYNCPIPE
+      |vpiLhs:
+      \_parameter: (work@oh_fifo_async.rd_rsync.SYNCPIPE), line:79:8, endln:79:27
+        |vpiParent:
+        \_param_assign: , line:79:8, endln:79:27
+        |vpiName:SYNCPIPE
+        |vpiFullName:work@oh_fifo_async.rd_rsync.SYNCPIPE
   |vpiRefModule:
   \_ref_module: work@oh_bin2gray (wr_bin2gray), line:115:4, endln:115:15
     |vpiParent:
@@ -4361,6 +4559,37 @@ design: (work@oh_fifo_async)
           |vpiSize:64
           |UINT:0
           |vpiConstType:9
+    |vpiParamAssign:
+    \_param_assign: , line:114:18, endln:114:26
+      |vpiParent:
+      \_ref_module: work@oh_bin2gray (wr_bin2gray), line:115:4, endln:115:15
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_operation: , line:114:21, endln:114:25
+        |vpiParent:
+        \_param_assign: , line:114:18, endln:114:26
+        |vpiOpType:24
+        |vpiOperand:
+        \_ref_obj: (work@oh_fifo_async.wr_bin2gray.AW), line:114:21, endln:114:23
+          |vpiParent:
+          \_operation: , line:114:21, endln:114:25
+          |vpiName:AW
+          |vpiFullName:work@oh_fifo_async.wr_bin2gray.AW
+        |vpiOperand:
+        \_constant: , line:114:24, endln:114:25
+          |vpiParent:
+          \_operation: , line:114:21, endln:114:25
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@oh_fifo_async.wr_bin2gray.N), line:114:18, endln:114:26
+        |vpiParent:
+        \_param_assign: , line:114:18, endln:114:26
+        |vpiName:N
+        |vpiFullName:work@oh_fifo_async.wr_bin2gray.N
   |vpiRefModule:
   \_ref_module: work@oh_bin2gray (rd_bin2gray), line:131:4, endln:131:15
     |vpiParent:
@@ -4419,6 +4648,37 @@ design: (work@oh_fifo_async)
           |vpiSize:64
           |UINT:0
           |vpiConstType:9
+    |vpiParamAssign:
+    \_param_assign: , line:130:18, endln:130:26
+      |vpiParent:
+      \_ref_module: work@oh_bin2gray (rd_bin2gray), line:131:4, endln:131:15
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_operation: , line:130:21, endln:130:25
+        |vpiParent:
+        \_param_assign: , line:130:18, endln:130:26
+        |vpiOpType:24
+        |vpiOperand:
+        \_ref_obj: (work@oh_fifo_async.rd_bin2gray.AW), line:130:21, endln:130:23
+          |vpiParent:
+          \_operation: , line:130:21, endln:130:25
+          |vpiName:AW
+          |vpiFullName:work@oh_fifo_async.rd_bin2gray.AW
+        |vpiOperand:
+        \_constant: , line:130:24, endln:130:25
+          |vpiParent:
+          \_operation: , line:130:21, endln:130:25
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@oh_fifo_async.rd_bin2gray.N), line:130:18, endln:130:26
+        |vpiParent:
+        \_param_assign: , line:130:18, endln:130:26
+        |vpiName:N
+        |vpiFullName:work@oh_fifo_async.rd_bin2gray.N
   |vpiRefModule:
   \_ref_module: work@oh_memory_dp (oh_memory_dp), line:162:4, endln:162:16
     |vpiParent:
@@ -4900,6 +5160,96 @@ design: (work@oh_fifo_async)
           |vpiSize:64
           |UINT:0
           |vpiConstType:9
+    |vpiParamAssign:
+    \_param_assign: , line:157:19, endln:157:24
+      |vpiParent:
+      \_ref_module: work@oh_memory_dp (oh_memory_dp), line:162:4, endln:162:16
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@oh_fifo_async.oh_memory_dp.N), line:157:22, endln:157:23
+        |vpiParent:
+        \_param_assign: , line:157:19, endln:157:24
+        |vpiName:N
+        |vpiFullName:work@oh_fifo_async.oh_memory_dp.N
+      |vpiLhs:
+      \_parameter: (work@oh_fifo_async.oh_memory_dp.N), line:157:19, endln:157:24
+        |vpiParent:
+        \_param_assign: , line:157:19, endln:157:24
+        |vpiName:N
+        |vpiFullName:work@oh_fifo_async.oh_memory_dp.N
+    |vpiParamAssign:
+    \_param_assign: , line:158:5, endln:158:18
+      |vpiParent:
+      \_ref_module: work@oh_memory_dp (oh_memory_dp), line:162:4, endln:162:16
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@oh_fifo_async.oh_memory_dp.DEPTH), line:158:12, endln:158:17
+        |vpiParent:
+        \_param_assign: , line:158:5, endln:158:18
+        |vpiName:DEPTH
+        |vpiFullName:work@oh_fifo_async.oh_memory_dp.DEPTH
+      |vpiLhs:
+      \_parameter: (work@oh_fifo_async.oh_memory_dp.DEPTH), line:158:5, endln:158:18
+        |vpiParent:
+        \_param_assign: , line:158:5, endln:158:18
+        |vpiName:DEPTH
+        |vpiFullName:work@oh_fifo_async.oh_memory_dp.DEPTH
+    |vpiParamAssign:
+    \_param_assign: , line:159:5, endln:159:14
+      |vpiParent:
+      \_ref_module: work@oh_memory_dp (oh_memory_dp), line:162:4, endln:162:16
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@oh_fifo_async.oh_memory_dp.REG), line:159:10, endln:159:13
+        |vpiParent:
+        \_param_assign: , line:159:5, endln:159:14
+        |vpiName:REG
+        |vpiFullName:work@oh_fifo_async.oh_memory_dp.REG
+      |vpiLhs:
+      \_parameter: (work@oh_fifo_async.oh_memory_dp.REG), line:159:5, endln:159:14
+        |vpiParent:
+        \_param_assign: , line:159:5, endln:159:14
+        |vpiName:REG
+        |vpiFullName:work@oh_fifo_async.oh_memory_dp.REG
+    |vpiParamAssign:
+    \_param_assign: , line:160:5, endln:160:14
+      |vpiParent:
+      \_ref_module: work@oh_memory_dp (oh_memory_dp), line:162:4, endln:162:16
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@oh_fifo_async.oh_memory_dp.SYN), line:160:10, endln:160:13
+        |vpiParent:
+        \_param_assign: , line:160:5, endln:160:14
+        |vpiName:SYN
+        |vpiFullName:work@oh_fifo_async.oh_memory_dp.SYN
+      |vpiLhs:
+      \_parameter: (work@oh_fifo_async.oh_memory_dp.SYN), line:160:5, endln:160:14
+        |vpiParent:
+        \_param_assign: , line:160:5, endln:160:14
+        |vpiName:SYN
+        |vpiFullName:work@oh_fifo_async.oh_memory_dp.SYN
+    |vpiParamAssign:
+    \_param_assign: , line:161:5, endln:161:18
+      |vpiParent:
+      \_ref_module: work@oh_memory_dp (oh_memory_dp), line:162:4, endln:162:16
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@oh_fifo_async.oh_memory_dp.SHAPE), line:161:12, endln:161:17
+        |vpiParent:
+        \_param_assign: , line:161:5, endln:161:18
+        |vpiName:SHAPE
+        |vpiFullName:work@oh_fifo_async.oh_memory_dp.SHAPE
+      |vpiLhs:
+      \_parameter: (work@oh_fifo_async.oh_memory_dp.SHAPE), line:161:5, endln:161:18
+        |vpiParent:
+        \_param_assign: , line:161:5, endln:161:18
+        |vpiName:SHAPE
+        |vpiFullName:work@oh_fifo_async.oh_memory_dp.SHAPE
 |uhdmallModules:
 \_module_inst: work@oh_memory_dp (work@oh_memory_dp), file:${SURELOG_DIR}/third_party/tests/oh/stdlib/hdl/oh_memory_dp.v, line:8:1, endln:78:10
   |vpiParent:
@@ -6284,6 +6634,78 @@ design: (work@oh_fifo_async)
             \_begin: (work@oh_memory_dp)
             |vpiName:asic_memory_dp
             |vpiDefName:work@asic_memory_dp
+            |vpiParamAssign:
+            \_param_assign: , line:71:20, endln:71:25
+              |vpiParent:
+              \_ref_module: work@asic_memory_dp (asic_memory_dp), line:75:3, endln:75:17
+              |vpiConnByName:1
+              |vpiOverriden:1
+              |vpiRhs:
+              \_ref_obj: (work@oh_memory_dp.asic_memory_dp.N), line:71:23, endln:71:24
+                |vpiParent:
+                \_param_assign: , line:71:20, endln:71:25
+                |vpiName:N
+                |vpiFullName:work@oh_memory_dp.asic_memory_dp.N
+              |vpiLhs:
+              \_parameter: (work@oh_memory_dp.asic_memory_dp.N), line:71:20, endln:71:25
+                |vpiParent:
+                \_param_assign: , line:71:20, endln:71:25
+                |vpiName:N
+                |vpiFullName:work@oh_memory_dp.asic_memory_dp.N
+            |vpiParamAssign:
+            \_param_assign: , line:72:6, endln:72:19
+              |vpiParent:
+              \_ref_module: work@asic_memory_dp (asic_memory_dp), line:75:3, endln:75:17
+              |vpiConnByName:1
+              |vpiOverriden:1
+              |vpiRhs:
+              \_ref_obj: (work@oh_memory_dp.asic_memory_dp.DEPTH), line:72:13, endln:72:18
+                |vpiParent:
+                \_param_assign: , line:72:6, endln:72:19
+                |vpiName:DEPTH
+                |vpiFullName:work@oh_memory_dp.asic_memory_dp.DEPTH
+              |vpiLhs:
+              \_parameter: (work@oh_memory_dp.asic_memory_dp.DEPTH), line:72:6, endln:72:19
+                |vpiParent:
+                \_param_assign: , line:72:6, endln:72:19
+                |vpiName:DEPTH
+                |vpiFullName:work@oh_memory_dp.asic_memory_dp.DEPTH
+            |vpiParamAssign:
+            \_param_assign: , line:73:6, endln:73:19
+              |vpiParent:
+              \_ref_module: work@asic_memory_dp (asic_memory_dp), line:75:3, endln:75:17
+              |vpiConnByName:1
+              |vpiOverriden:1
+              |vpiRhs:
+              \_ref_obj: (work@oh_memory_dp.asic_memory_dp.SHAPE), line:73:13, endln:73:18
+                |vpiParent:
+                \_param_assign: , line:73:6, endln:73:19
+                |vpiName:SHAPE
+                |vpiFullName:work@oh_memory_dp.asic_memory_dp.SHAPE
+              |vpiLhs:
+              \_parameter: (work@oh_memory_dp.asic_memory_dp.SHAPE), line:73:6, endln:73:19
+                |vpiParent:
+                \_param_assign: , line:73:6, endln:73:19
+                |vpiName:SHAPE
+                |vpiFullName:work@oh_memory_dp.asic_memory_dp.SHAPE
+            |vpiParamAssign:
+            \_param_assign: , line:74:6, endln:74:15
+              |vpiParent:
+              \_ref_module: work@asic_memory_dp (asic_memory_dp), line:75:3, endln:75:17
+              |vpiConnByName:1
+              |vpiOverriden:1
+              |vpiRhs:
+              \_ref_obj: (work@oh_memory_dp.asic_memory_dp.REG), line:74:11, endln:74:14
+                |vpiParent:
+                \_param_assign: , line:74:6, endln:74:15
+                |vpiName:REG
+                |vpiFullName:work@oh_memory_dp.asic_memory_dp.REG
+              |vpiLhs:
+              \_parameter: (work@oh_memory_dp.asic_memory_dp.REG), line:74:6, endln:74:15
+                |vpiParent:
+                \_param_assign: , line:74:6, endln:74:15
+                |vpiName:REG
+                |vpiFullName:work@oh_memory_dp.asic_memory_dp.REG
 |uhdmallModules:
 \_module_inst: work@oh_rsync (work@oh_rsync), file:${SURELOG_DIR}/third_party/tests/oh/stdlib/hdl/oh_rsync.v, line:8:1, endln:40:10
   |vpiParent:
@@ -6788,6 +7210,60 @@ design: (work@oh_fifo_async)
                 \_port: (nrst_out), line:37:10, endln:37:29
                 |vpiName:nrst_out
                 |vpiFullName:work@oh_rsync.asic_rsync.nrst_out.nrst_out
+            |vpiParamAssign:
+            \_param_assign: , line:32:18, endln:32:29
+              |vpiParent:
+              \_ref_module: work@asic_rsync (asic_rsync), line:35:5, endln:35:15
+              |vpiConnByName:1
+              |vpiOverriden:1
+              |vpiRhs:
+              \_ref_obj: (work@oh_rsync.asic_rsync.TYPE), line:32:24, endln:32:28
+                |vpiParent:
+                \_param_assign: , line:32:18, endln:32:29
+                |vpiName:TYPE
+                |vpiFullName:work@oh_rsync.asic_rsync.TYPE
+              |vpiLhs:
+              \_parameter: (work@oh_rsync.asic_rsync.TYPE), line:32:18, endln:32:29
+                |vpiParent:
+                \_param_assign: , line:32:18, endln:32:29
+                |vpiName:TYPE
+                |vpiFullName:work@oh_rsync.asic_rsync.TYPE
+            |vpiParamAssign:
+            \_param_assign: , line:33:4, endln:33:13
+              |vpiParent:
+              \_ref_module: work@asic_rsync (asic_rsync), line:35:5, endln:35:15
+              |vpiConnByName:1
+              |vpiOverriden:1
+              |vpiRhs:
+              \_ref_obj: (work@oh_rsync.asic_rsync.SYN), line:33:9, endln:33:12
+                |vpiParent:
+                \_param_assign: , line:33:4, endln:33:13
+                |vpiName:SYN
+                |vpiFullName:work@oh_rsync.asic_rsync.SYN
+              |vpiLhs:
+              \_parameter: (work@oh_rsync.asic_rsync.SYN), line:33:4, endln:33:13
+                |vpiParent:
+                \_param_assign: , line:33:4, endln:33:13
+                |vpiName:SYN
+                |vpiFullName:work@oh_rsync.asic_rsync.SYN
+            |vpiParamAssign:
+            \_param_assign: , line:34:4, endln:34:23
+              |vpiParent:
+              \_ref_module: work@asic_rsync (asic_rsync), line:35:5, endln:35:15
+              |vpiConnByName:1
+              |vpiOverriden:1
+              |vpiRhs:
+              \_ref_obj: (work@oh_rsync.asic_rsync.SYNCPIPE), line:34:14, endln:34:22
+                |vpiParent:
+                \_param_assign: , line:34:4, endln:34:23
+                |vpiName:SYNCPIPE
+                |vpiFullName:work@oh_rsync.asic_rsync.SYNCPIPE
+              |vpiLhs:
+              \_parameter: (work@oh_rsync.asic_rsync.SYNCPIPE), line:34:4, endln:34:23
+                |vpiParent:
+                \_param_assign: , line:34:4, endln:34:23
+                |vpiName:SYNCPIPE
+                |vpiFullName:work@oh_rsync.asic_rsync.SYNCPIPE
 |uhdmtopModules:
 \_module_inst: work@oh_fifo_async (work@oh_fifo_async), file:${SURELOG_DIR}/third_party/tests/oh/stdlib/hdl/oh_fifo_async.v, line:11:1, endln:186:10
   |vpiParent:

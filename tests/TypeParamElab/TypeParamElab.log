@@ -304,12 +304,12 @@ logic_net                                              1
 logic_typespec                                         8
 module_inst                                            6
 operation                                              8
-param_assign                                          14
-parameter                                             14
+param_assign                                          19
+parameter                                             19
 port                                                   2
 range                                                  6
 ref_module                                             2
-ref_obj                                                8
+ref_obj                                               13
 ref_typespec                                          39
 string_typespec                                        4
 struct_typespec                                        3
@@ -327,12 +327,12 @@ logic_net                                              1
 logic_typespec                                         8
 module_inst                                            6
 operation                                              8
-param_assign                                          14
-parameter                                             14
+param_assign                                          19
+parameter                                             19
 port                                                   2
 range                                                  6
 ref_module                                             2
-ref_obj                                                8
+ref_obj                                               13
 ref_typespec                                          39
 string_typespec                                        4
 struct_typespec                                        3
@@ -509,6 +509,42 @@ design: (work@axi_node_arbiter)
     |vpiDefName:work@stream_arbiter
     |vpiActual:
     \_module_inst: work@stream_arbiter (work@stream_arbiter), file:${SURELOG_DIR}/tests/TypeParamElab/dut.sv, line:9:1, endln:20:10
+    |vpiParamAssign:
+    \_param_assign: , line:33:5, endln:33:25
+      |vpiParent:
+      \_ref_module: work@stream_arbiter (i_arb_inp), line:35:5, endln:35:14
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@axi_node_arbiter.i_arb_inp.axi_meta_t), line:33:14, endln:33:24
+        |vpiParent:
+        \_param_assign: , line:33:5, endln:33:25
+        |vpiName:axi_meta_t
+        |vpiFullName:work@axi_node_arbiter.i_arb_inp.axi_meta_t
+      |vpiLhs:
+      \_parameter: (work@axi_node_arbiter.i_arb_inp.DATA_T), line:33:5, endln:33:25
+        |vpiParent:
+        \_param_assign: , line:33:5, endln:33:25
+        |vpiName:DATA_T
+        |vpiFullName:work@axi_node_arbiter.i_arb_inp.DATA_T
+    |vpiParamAssign:
+    \_param_assign: , line:34:5, endln:34:23
+      |vpiParent:
+      \_ref_module: work@stream_arbiter (i_arb_inp), line:35:5, endln:35:14
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@axi_node_arbiter.i_arb_inp.N_MASTER), line:34:14, endln:34:22
+        |vpiParent:
+        \_param_assign: , line:34:5, endln:34:23
+        |vpiName:N_MASTER
+        |vpiFullName:work@axi_node_arbiter.i_arb_inp.N_MASTER
+      |vpiLhs:
+      \_parameter: (work@axi_node_arbiter.i_arb_inp.N_INP), line:34:5, endln:34:23
+        |vpiParent:
+        \_param_assign: , line:34:5, endln:34:23
+        |vpiName:N_INP
+        |vpiFullName:work@axi_node_arbiter.i_arb_inp.N_INP
 |uhdmallModules:
 \_module_inst: work@stream_arbiter (work@stream_arbiter), file:${SURELOG_DIR}/tests/TypeParamElab/dut.sv, line:9:1, endln:20:10
   |vpiParent:
@@ -602,6 +638,60 @@ design: (work@axi_node_arbiter)
     |vpiDefName:work@stream_arbiter_flushable
     |vpiActual:
     \_module_inst: work@stream_arbiter_flushable (work@stream_arbiter_flushable), file:${SURELOG_DIR}/tests/TypeParamElab/dut.sv, line:1:1, endln:7:10
+    |vpiParamAssign:
+    \_param_assign: , line:15:5, endln:15:23
+      |vpiParent:
+      \_ref_module: work@stream_arbiter_flushable (i_arb), line:18:5, endln:18:10
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@stream_arbiter.i_arb.DATA_T), line:15:16, endln:15:22
+        |vpiParent:
+        \_param_assign: , line:15:5, endln:15:23
+        |vpiName:DATA_T
+        |vpiFullName:work@stream_arbiter.i_arb.DATA_T
+      |vpiLhs:
+      \_parameter: (work@stream_arbiter.i_arb.DATA_T), line:15:5, endln:15:23
+        |vpiParent:
+        \_param_assign: , line:15:5, endln:15:23
+        |vpiName:DATA_T
+        |vpiFullName:work@stream_arbiter.i_arb.DATA_T
+    |vpiParamAssign:
+    \_param_assign: , line:16:5, endln:16:22
+      |vpiParent:
+      \_ref_module: work@stream_arbiter_flushable (i_arb), line:18:5, endln:18:10
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@stream_arbiter.i_arb.N_INP), line:16:16, endln:16:21
+        |vpiParent:
+        \_param_assign: , line:16:5, endln:16:22
+        |vpiName:N_INP
+        |vpiFullName:work@stream_arbiter.i_arb.N_INP
+      |vpiLhs:
+      \_parameter: (work@stream_arbiter.i_arb.N_INP), line:16:5, endln:16:22
+        |vpiParent:
+        \_param_assign: , line:16:5, endln:16:22
+        |vpiName:N_INP
+        |vpiFullName:work@stream_arbiter.i_arb.N_INP
+    |vpiParamAssign:
+    \_param_assign: , line:17:5, endln:17:24
+      |vpiParent:
+      \_ref_module: work@stream_arbiter_flushable (i_arb), line:18:5, endln:18:10
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@stream_arbiter.i_arb.ARBITER), line:17:16, endln:17:23
+        |vpiParent:
+        \_param_assign: , line:17:5, endln:17:24
+        |vpiName:ARBITER
+        |vpiFullName:work@stream_arbiter.i_arb.ARBITER
+      |vpiLhs:
+      \_parameter: (work@stream_arbiter.i_arb.ARBITER), line:17:5, endln:17:24
+        |vpiParent:
+        \_param_assign: , line:17:5, endln:17:24
+        |vpiName:ARBITER
+        |vpiFullName:work@stream_arbiter.i_arb.ARBITER
 |uhdmallModules:
 \_module_inst: work@stream_arbiter_flushable (work@stream_arbiter_flushable), file:${SURELOG_DIR}/tests/TypeParamElab/dut.sv, line:1:1, endln:7:10
   |vpiParent:
@@ -882,7 +972,7 @@ design: (work@axi_node_arbiter)
       \_module_inst: work@stream_arbiter (work@axi_node_arbiter.i_arb_inp), file:${SURELOG_DIR}/tests/TypeParamElab/dut.sv, line:32:2, endln:35:19
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:11:33, endln:11:35
+      \_constant: , line:34:14, endln:34:22
         |vpiParent:
         \_param_assign: , line:11:25, endln:11:35
         |vpiDecompile:10
@@ -891,7 +981,7 @@ design: (work@axi_node_arbiter)
         |vpiTypespec:
         \_ref_typespec: (work@axi_node_arbiter.i_arb_inp)
           |vpiParent:
-          \_constant: , line:11:33, endln:11:35
+          \_constant: , line:34:14, endln:34:22
           |vpiFullName:work@axi_node_arbiter.i_arb_inp
           |vpiActual:
           \_integer_typespec: , line:11:15, endln:11:22
@@ -991,7 +1081,7 @@ design: (work@axi_node_arbiter)
         \_module_inst: work@stream_arbiter_flushable (work@axi_node_arbiter.i_arb_inp.i_arb), file:${SURELOG_DIR}/tests/TypeParamElab/dut.sv, line:14:3, endln:18:14
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:3:33, endln:3:35
+        \_constant: , line:16:16, endln:16:21
           |vpiParent:
           \_param_assign: , line:3:25, endln:3:35
           |vpiDecompile:10
@@ -1000,7 +1090,7 @@ design: (work@axi_node_arbiter)
           |vpiTypespec:
           \_ref_typespec: (work@axi_node_arbiter.i_arb_inp.i_arb)
             |vpiParent:
-            \_constant: , line:3:33, endln:3:35
+            \_constant: , line:16:16, endln:16:21
             |vpiFullName:work@axi_node_arbiter.i_arb_inp.i_arb
             |vpiActual:
             \_integer_typespec: , line:3:15, endln:3:22
@@ -1013,7 +1103,7 @@ design: (work@axi_node_arbiter)
         \_module_inst: work@stream_arbiter_flushable (work@axi_node_arbiter.i_arb_inp.i_arb), file:${SURELOG_DIR}/tests/TypeParamElab/dut.sv, line:14:3, endln:18:14
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:4:35, endln:4:39
+        \_constant: , line:17:16, endln:17:23
           |vpiParent:
           \_param_assign: , line:4:25, endln:4:39
           |vpiDecompile:rr
@@ -1022,7 +1112,7 @@ design: (work@axi_node_arbiter)
           |vpiTypespec:
           \_ref_typespec: (work@axi_node_arbiter.i_arb_inp.i_arb)
             |vpiParent:
-            \_constant: , line:4:35, endln:4:39
+            \_constant: , line:17:16, endln:17:23
             |vpiFullName:work@axi_node_arbiter.i_arb_inp.i_arb
             |vpiActual:
             \_string_typespec: 

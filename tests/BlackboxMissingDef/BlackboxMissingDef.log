@@ -80,14 +80,14 @@ AST_DEBUG_END
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 array_net                                              1
 array_typespec                                         1
-constant                                              14
+constant                                              16
 design                                                 1
 logic_net                                              2
 logic_typespec                                         3
 module_inst                                            3
 operation                                              2
-param_assign                                           2
-parameter                                              2
+param_assign                                           4
+parameter                                              4
 port                                                   2
 range                                                  5
 ref_module                                             1
@@ -98,14 +98,14 @@ ref_typespec                                           4
 === UHDM Object Stats Begin (Elaborated Model) ===
 array_net                                              1
 array_typespec                                         1
-constant                                              14
+constant                                              16
 design                                                 1
 logic_net                                              2
 logic_typespec                                         3
 module_inst                                            3
 operation                                              2
-param_assign                                           2
-parameter                                              2
+param_assign                                           4
+parameter                                              4
 port                                                   2
 range                                                  5
 ref_module                                             1
@@ -160,6 +160,46 @@ design: (work@top)
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/BlackboxMissingDef/dut.sv, line:1:1, endln:5:10
     |vpiName:pll
     |vpiDefName:work@PLLE2_ADV
+    |vpiParamAssign:
+    \_param_assign: , line:3:6, endln:3:30
+      |vpiParent:
+      \_ref_module: work@PLLE2_ADV (pll), line:4:6, endln:4:9
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:3:13, endln:3:29
+        |vpiParent:
+        \_param_assign: , line:3:6, endln:3:30
+        |vpiDecompile:"TEST PARAMETER"
+        |vpiSize:112
+        |STRING:TEST PARAMETER
+        |vpiConstType:6
+      |vpiLhs:
+      \_parameter: (work@top.pll.TEST), line:3:6, endln:3:30
+        |vpiParent:
+        \_param_assign: , line:3:6, endln:3:30
+        |vpiName:TEST
+        |vpiFullName:work@top.pll.TEST
+    |vpiParamAssign:
+    \_param_assign: , line:3:32, endln:3:42
+      |vpiParent:
+      \_ref_module: work@PLLE2_ADV (pll), line:4:6, endln:4:9
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:3:39, endln:3:41
+        |vpiParent:
+        \_param_assign: , line:3:32, endln:3:42
+        |vpiDecompile:10
+        |vpiSize:64
+        |UINT:10
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.pll.TEST2), line:3:32, endln:3:42
+        |vpiParent:
+        \_param_assign: , line:3:32, endln:3:42
+        |vpiName:TEST2
+        |vpiFullName:work@top.pll.TEST2
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/BlackboxMissingDef/dut.sv, line:1:1, endln:5:10
   |vpiParent:
@@ -265,7 +305,7 @@ design: (work@top)
       \_module_inst: work@top::PLLE2_ADV (work@top.pll), file:${SURELOG_DIR}/tests/BlackboxMissingDef/dut.sv, line:2:4, endln:4:13
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:3:0, endln:3:0
+      \_constant: , line:3:13, endln:3:29
         |vpiDecompile:TEST PARAMETER
         |vpiSize:112
         |STRING:TEST PARAMETER
@@ -278,7 +318,7 @@ design: (work@top)
       \_module_inst: work@top::PLLE2_ADV (work@top.pll), file:${SURELOG_DIR}/tests/BlackboxMissingDef/dut.sv, line:2:4, endln:4:13
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:3:0, endln:3:0
+      \_constant: , line:3:39, endln:3:41
         |vpiDecompile:10
         |vpiSize:64
         |UINT:10

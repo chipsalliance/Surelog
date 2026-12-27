@@ -184,13 +184,13 @@ int_typespec                                          10
 logic_net                                              2
 logic_typespec                                         3
 module_inst                                            4
-operation                                              7
-param_assign                                           8
-parameter                                              8
+operation                                              8
+param_assign                                           9
+parameter                                              9
 port                                                   3
 range                                                  3
 ref_module                                             1
-ref_obj                                                7
+ref_obj                                                9
 ref_typespec                                          18
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
@@ -201,13 +201,13 @@ int_typespec                                          10
 logic_net                                              2
 logic_typespec                                         3
 module_inst                                            4
-operation                                              7
-param_assign                                           8
-parameter                                              8
+operation                                              8
+param_assign                                           9
+parameter                                              9
 port                                                   4
 range                                                  3
 ref_module                                             1
-ref_obj                                                8
+ref_obj                                               10
 ref_typespec                                          19
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/ParamMultiConcat/slpp_all/surelog.uhdm ...
@@ -448,6 +448,35 @@ design: (work@top)
             |vpiSize:1
             |BIN:1
             |vpiConstType:3
+    |vpiParamAssign:
+    \_param_assign: , line:14:7, endln:14:31
+      |vpiParent:
+      \_ref_module: work@dut (u_dut), line:15:6, endln:15:11
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_operation: , line:14:14, endln:14:30
+        |vpiParent:
+        \_param_assign: , line:14:7, endln:14:31
+        |vpiOpType:24
+        |vpiOperand:
+        \_ref_obj: (work@top.u_dut.Width), line:14:14, endln:14:19
+          |vpiParent:
+          \_operation: , line:14:14, endln:14:30
+          |vpiName:Width
+          |vpiFullName:work@top.u_dut.Width
+        |vpiOperand:
+        \_ref_obj: (work@top.u_dut.EccWidth), line:14:22, endln:14:30
+          |vpiParent:
+          \_operation: , line:14:14, endln:14:30
+          |vpiName:EccWidth
+          |vpiFullName:work@top.u_dut.EccWidth
+      |vpiLhs:
+      \_parameter: (work@top.u_dut.Width), line:14:7, endln:14:31
+        |vpiParent:
+        \_param_assign: , line:14:7, endln:14:31
+        |vpiName:Width
+        |vpiFullName:work@top.u_dut.Width
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ParamMultiConcat/dut.sv, line:9:1, endln:18:10
   |vpiParent:
@@ -589,7 +618,7 @@ design: (work@top)
       \_module_inst: work@dut (work@top.u_dut), file:${SURELOG_DIR}/tests/ParamMultiConcat/dut.sv, line:13:4, endln:17:6
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: 
+      \_constant: , line:14:14, endln:14:30
         |vpiParent:
         \_param_assign: , line:3:18, endln:3:23
         |vpiDecompile:19
@@ -598,7 +627,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.u_dut)
           |vpiParent:
-          \_constant: 
+          \_constant: , line:14:14, endln:14:30
           |vpiFullName:work@top.u_dut
           |vpiActual:
           \_int_typespec: , line:3:14, endln:3:17

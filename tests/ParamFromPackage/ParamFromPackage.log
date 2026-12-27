@@ -145,28 +145,28 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                              45
+constant                                              46
 design                                                 1
 import_typespec                                        1
 logic_typespec                                        11
 module_inst                                            4
 package                                                2
-param_assign                                           8
-parameter                                              9
+param_assign                                           9
+parameter                                             10
 range                                                 18
 ref_module                                             1
 ref_typespec                                          16
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                              45
+constant                                              46
 design                                                 1
 import_typespec                                        1
 logic_typespec                                        11
 module_inst                                            4
 package                                                2
-param_assign                                           8
-parameter                                              9
+param_assign                                           9
+parameter                                             10
 range                                                 18
 ref_module                                             1
 ref_typespec                                          16
@@ -405,6 +405,26 @@ design: (work@top)
     |vpiDefName:work@aes_cipher_core
     |vpiActual:
     \_module_inst: work@aes_cipher_core (work@aes_cipher_core), file:${SURELOG_DIR}/tests/ParamFromPackage/dut.sv, line:5:1, endln:10:10
+    |vpiParamAssign:
+    \_param_assign: , line:13:22, endln:13:27
+      |vpiParent:
+      \_ref_module: work@aes_cipher_core (u_aes_cipher_core), line:13:29, endln:13:46
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:13:25, endln:13:26
+        |vpiParent:
+        \_param_assign: , line:13:22, endln:13:27
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.u_aes_cipher_core.Z), line:13:22, endln:13:27
+        |vpiParent:
+        \_param_assign: , line:13:22, endln:13:27
+        |vpiName:Z
+        |vpiFullName:work@top.u_aes_cipher_core.Z
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ParamFromPackage/dut.sv, line:12:1, endln:14:10
   |vpiParent:
@@ -489,7 +509,7 @@ design: (work@top)
       \_module_inst: work@aes_cipher_core (work@top.u_aes_cipher_core), file:${SURELOG_DIR}/tests/ParamFromPackage/dut.sv, line:13:4, endln:13:49
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:8:27, endln:8:28
+      \_constant: , line:13:25, endln:13:26
         |vpiParent:
         \_param_assign: , line:8:23, endln:8:28
         |vpiDecompile:1
@@ -498,7 +518,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.u_aes_cipher_core)
           |vpiParent:
-          \_constant: , line:8:27, endln:8:28
+          \_constant: , line:13:25, endln:13:26
           |vpiFullName:work@top.u_aes_cipher_core
           |vpiActual:
           \_logic_typespec: , line:8:17, endln:8:22

@@ -12,7 +12,7 @@
 [NTE:EL0511] Nb leaf instances: 0.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                              32
+constant                                              36
 cont_assign                                            5
 design                                                 1
 hier_path                                              6
@@ -23,8 +23,8 @@ logic_typespec                                        17
 logic_var                                              6
 module_inst                                            2
 operation                                              3
-param_assign                                          10
-parameter                                             10
+param_assign                                          14
+parameter                                             14
 port                                                   6
 range                                                 11
 ref_module                                             3
@@ -33,7 +33,7 @@ ref_typespec                                          37
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                              32
+constant                                              36
 cont_assign                                           10
 design                                                 1
 hier_path                                             12
@@ -44,8 +44,8 @@ logic_typespec                                        17
 logic_var                                              6
 module_inst                                            2
 operation                                              4
-param_assign                                          10
-parameter                                             10
+param_assign                                          14
+parameter                                             14
 port                                                   6
 range                                                 11
 ref_module                                             3
@@ -459,6 +459,44 @@ design: (work@dut)
     |vpiDefName:work@bus_if
     |vpiActual:
     \_interface_inst: work@bus_if (work@bus_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:4:1, endln:7:13
+    |vpiParamAssign:
+    \_param_assign: , line:11:12, endln:11:13
+      |vpiParent:
+      \_ref_module: work@bus_if (a_if), line:11:34, endln:11:38
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:11:12, endln:11:13
+        |vpiParent:
+        \_param_assign: , line:11:12, endln:11:13
+        |vpiDecompile:8
+        |vpiSize:64
+        |UINT:8
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.a_if.W), line:11:12, endln:11:13
+        |vpiParent:
+        \_param_assign: , line:11:12, endln:11:13
+        |vpiName:W
+        |vpiFullName:work@dut.a_if.W
+    |vpiParamAssign:
+    \_param_assign: , line:11:15, endln:11:16
+      |vpiParent:
+      \_ref_module: work@bus_if (a_if), line:11:34, endln:11:38
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:11:15, endln:11:16
+        |vpiParent:
+        \_param_assign: , line:11:15, endln:11:16
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.a_if.CHANNELS), line:11:15, endln:11:16
+        |vpiParent:
+        \_param_assign: , line:11:15, endln:11:16
+        |vpiName:CHANNELS
+        |vpiFullName:work@dut.a_if.CHANNELS
   |vpiRefModule:
   \_ref_module: work@bus_if (b_if), line:12:34, endln:12:38
     |vpiParent:
@@ -467,6 +505,46 @@ design: (work@dut)
     |vpiDefName:work@bus_if
     |vpiActual:
     \_interface_inst: work@bus_if (work@bus_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:4:1, endln:7:13
+    |vpiParamAssign:
+    \_param_assign: , line:12:12, endln:12:17
+      |vpiParent:
+      \_ref_module: work@bus_if (b_if), line:12:34, endln:12:38
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:12:15, endln:12:16
+        |vpiParent:
+        \_param_assign: , line:12:12, endln:12:17
+        |vpiDecompile:8
+        |vpiSize:64
+        |UINT:8
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.b_if.W), line:12:12, endln:12:17
+        |vpiParent:
+        \_param_assign: , line:12:12, endln:12:17
+        |vpiName:W
+        |vpiFullName:work@dut.b_if.W
+    |vpiParamAssign:
+    \_param_assign: , line:12:19, endln:12:31
+      |vpiParent:
+      \_ref_module: work@bus_if (b_if), line:12:34, endln:12:38
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:12:29, endln:12:30
+        |vpiParent:
+        \_param_assign: , line:12:19, endln:12:31
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.b_if.CHANNELS), line:12:19, endln:12:31
+        |vpiParent:
+        \_param_assign: , line:12:19, endln:12:31
+        |vpiName:CHANNELS
+        |vpiFullName:work@dut.b_if.CHANNELS
   |vpiRefModule:
   \_ref_module: work@bus_if (c_if), line:13:34, endln:13:38
     |vpiParent:
@@ -701,7 +779,7 @@ design: (work@dut)
       \_interface_inst: work@bus_if (work@dut.a_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:11:3, endln:11:42
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:4:38, endln:4:39
+      \_constant: , line:11:12, endln:11:13
         |vpiParent:
         \_param_assign: , line:4:34, endln:4:39
         |vpiDecompile:8
@@ -710,7 +788,7 @@ design: (work@dut)
         |vpiTypespec:
         \_ref_typespec: (work@dut.a_if)
           |vpiParent:
-          \_constant: , line:4:38, endln:4:39
+          \_constant: , line:11:12, endln:11:13
           |vpiFullName:work@dut.a_if
           |vpiActual:
           \_int_typespec: , line:4:30, endln:4:33
@@ -723,7 +801,7 @@ design: (work@dut)
       \_interface_inst: work@bus_if (work@dut.a_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:11:3, endln:11:42
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:4:66, endln:4:67
+      \_constant: , line:11:15, endln:11:16
         |vpiParent:
         \_param_assign: , line:4:55, endln:4:67
         |vpiDecompile:1
@@ -732,7 +810,7 @@ design: (work@dut)
         |vpiTypespec:
         \_ref_typespec: (work@dut.a_if)
           |vpiParent:
-          \_constant: , line:4:66, endln:4:67
+          \_constant: , line:11:15, endln:11:16
           |vpiFullName:work@dut.a_if
           |vpiActual:
           \_int_typespec: , line:4:51, endln:4:54
@@ -814,7 +892,7 @@ design: (work@dut)
       \_interface_inst: work@bus_if (work@dut.b_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:12:3, endln:12:42
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:4:38, endln:4:39
+      \_constant: , line:12:15, endln:12:16
         |vpiParent:
         \_param_assign: , line:4:34, endln:4:39
         |vpiDecompile:8
@@ -823,7 +901,7 @@ design: (work@dut)
         |vpiTypespec:
         \_ref_typespec: (work@dut.b_if)
           |vpiParent:
-          \_constant: , line:4:38, endln:4:39
+          \_constant: , line:12:15, endln:12:16
           |vpiFullName:work@dut.b_if
           |vpiActual:
           \_int_typespec: , line:4:30, endln:4:33
@@ -836,7 +914,7 @@ design: (work@dut)
       \_interface_inst: work@bus_if (work@dut.b_if), file:${SURELOG_DIR}/tests/InterfaceParamEnclosingShadow/dut.sv, line:12:3, endln:12:42
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:4:66, endln:4:67
+      \_constant: , line:12:29, endln:12:30
         |vpiParent:
         \_param_assign: , line:4:55, endln:4:67
         |vpiDecompile:1
@@ -845,7 +923,7 @@ design: (work@dut)
         |vpiTypespec:
         \_ref_typespec: (work@dut.b_if)
           |vpiParent:
-          \_constant: , line:4:66, endln:4:67
+          \_constant: , line:12:29, endln:12:30
           |vpiFullName:work@dut.b_if
           |vpiActual:
           \_int_typespec: , line:4:51, endln:4:54

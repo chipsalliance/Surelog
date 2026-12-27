@@ -426,6 +426,7 @@ AST_DEBUG_END
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 assignment                                             1
+bit_select                                             1
 constant                                              78
 cont_assign                                            5
 design                                                 1
@@ -435,6 +436,7 @@ gen_for                                                1
 gen_if                                                 2
 gen_scope                                             12
 gen_scope_array                                       12
+hier_path                                              1
 import_typespec                                        5
 int_typespec                                          38
 int_var                                               10
@@ -445,12 +447,12 @@ named_begin                                            3
 operation                                              9
 package                                                4
 packed_array_typespec                                  8
-param_assign                                          20
-parameter                                             27
+param_assign                                          22
+parameter                                             29
 port                                                  14
 range                                                 24
 ref_module                                             2
-ref_obj                                               35
+ref_obj                                               38
 ref_typespec                                         104
 string_typespec                                        3
 struct_typespec                                        8
@@ -460,6 +462,7 @@ typespec_member                                        8
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 assignment                                             1
+bit_select                                             1
 constant                                              78
 cont_assign                                            9
 design                                                 1
@@ -469,6 +472,7 @@ gen_for                                                1
 gen_if                                                 2
 gen_scope                                             24
 gen_scope_array                                       24
+hier_path                                              1
 import_typespec                                        5
 int_typespec                                          38
 int_var                                               18
@@ -479,12 +483,12 @@ named_begin                                            3
 operation                                              9
 package                                                4
 packed_array_typespec                                  8
-param_assign                                          28
-parameter                                             27
+param_assign                                          30
+parameter                                             29
 port                                                  22
 range                                                 24
 ref_module                                             2
-ref_obj                                               55
+ref_obj                                               58
 ref_typespec                                         128
 string_typespec                                        3
 struct_typespec                                        8
@@ -1030,6 +1034,24 @@ design: (work@top)
             \_port: (a), line:39:24, endln:39:29
             |vpiName:b
             |vpiFullName:work@prim_pad_attr.gen_generic.u_impl_generic.a.b
+        |vpiParamAssign:
+        \_param_assign: , line:38:10, endln:38:27
+          |vpiParent:
+          \_ref_module: work@prim_generic_pad_attr (u_impl_generic), line:39:9, endln:39:23
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_ref_obj: (work@prim_pad_attr.gen_generic.u_impl_generic.PadType), line:38:19, endln:38:26
+            |vpiParent:
+            \_param_assign: , line:38:10, endln:38:27
+            |vpiName:PadType
+            |vpiFullName:work@prim_pad_attr.gen_generic.u_impl_generic.PadType
+          |vpiLhs:
+          \_parameter: (work@prim_pad_attr.gen_generic.u_impl_generic.PadType), line:38:10, endln:38:27
+            |vpiParent:
+            \_param_assign: , line:38:10, endln:38:27
+            |vpiName:PadType
+            |vpiFullName:work@prim_pad_attr.gen_generic.u_impl_generic.PadType
 |uhdmallModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/IndexedSelectHex/dut.sv, line:44:1, endln:53:10
   |vpiParent:
@@ -1301,6 +1323,40 @@ design: (work@top)
             \_port: (b), line:51:24, endln:51:29
             |vpiName:o
             |vpiFullName:work@top.gen_dio_attr.u_prim_pad_attr.b.o
+        |vpiParamAssign:
+        \_param_assign: , line:50:9, endln:50:44
+          |vpiParent:
+          \_ref_module: work@prim_pad_attr (u_prim_pad_attr), line:51:8, endln:51:23
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_hier_path: (TargetCfg.dio_pad_type[k]), line:50:18, endln:50:43
+            |vpiParent:
+            \_param_assign: , line:50:9, endln:50:44
+            |vpiActual:
+            \_ref_obj: (TargetCfg), line:50:18, endln:50:27
+              |vpiParent:
+              \_hier_path: (TargetCfg.dio_pad_type[k]), line:50:18, endln:50:43
+              |vpiName:TargetCfg
+            |vpiActual:
+            \_bit_select: (work@top.gen_dio_attr.u_prim_pad_attr.TargetCfg.dio_pad_type[k].dio_pad_type), line:50:41, endln:50:42
+              |vpiParent:
+              \_hier_path: (TargetCfg.dio_pad_type[k]), line:50:18, endln:50:43
+              |vpiName:dio_pad_type
+              |vpiFullName:work@top.gen_dio_attr.u_prim_pad_attr.TargetCfg.dio_pad_type[k].dio_pad_type
+              |vpiIndex:
+              \_ref_obj: (work@top.gen_dio_attr.u_prim_pad_attr.TargetCfg.dio_pad_type[k].k), line:50:41, endln:50:42
+                |vpiParent:
+                \_bit_select: (work@top.gen_dio_attr.u_prim_pad_attr.TargetCfg.dio_pad_type[k].dio_pad_type), line:50:41, endln:50:42
+                |vpiName:k
+                |vpiFullName:work@top.gen_dio_attr.u_prim_pad_attr.TargetCfg.dio_pad_type[k].k
+            |vpiName:TargetCfg.dio_pad_type[k]
+          |vpiLhs:
+          \_parameter: (work@top.gen_dio_attr.u_prim_pad_attr.PadType), line:50:9, endln:50:44
+            |vpiParent:
+            \_param_assign: , line:50:9, endln:50:44
+            |vpiName:PadType
+            |vpiFullName:work@top.gen_dio_attr.u_prim_pad_attr.PadType
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/IndexedSelectHex/dut.sv, line:44:1, endln:53:10
   |vpiParent:

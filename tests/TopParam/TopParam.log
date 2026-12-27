@@ -70,19 +70,19 @@ AST_DEBUG_END
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 design                                                 1
 module_inst                                            4
-param_assign                                           4
-parameter                                              4
+param_assign                                           5
+parameter                                              5
 ref_module                                             1
-ref_obj                                                1
+ref_obj                                                2
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 design                                                 1
 module_inst                                            4
-param_assign                                           4
-parameter                                              4
+param_assign                                           5
+parameter                                              5
 ref_module                                             1
-ref_obj                                                1
+ref_obj                                                2
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/TopParam/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/TopParam/slpp_all/checker/surelog.chk.html ...
@@ -136,6 +136,24 @@ design: (work@top)
     |vpiDefName:work@test
     |vpiActual:
     \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/TopParam/dut.sv, line:12:1, endln:16:10
+    |vpiParamAssign:
+    \_param_assign: , line:6:9, endln:6:22
+      |vpiParent:
+      \_ref_module: work@test (test_i), line:7:7, endln:7:13
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.test_i.param), line:6:16, endln:6:21
+        |vpiParent:
+        \_param_assign: , line:6:9, endln:6:22
+        |vpiName:param
+        |vpiFullName:work@top.test_i.param
+      |vpiLhs:
+      \_parameter: (work@top.test_i.param), line:6:9, endln:6:22
+        |vpiParent:
+        \_param_assign: , line:6:9, endln:6:22
+        |vpiName:param
+        |vpiFullName:work@top.test_i.param
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/TopParam/dut.sv, line:1:1, endln:10:10
   |vpiParent:

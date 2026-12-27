@@ -153,7 +153,7 @@ AST_DEBUG_END
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 array_typespec                                         3
 array_var                                              2
-constant                                              15
+constant                                              17
 cont_assign                                            3
 design                                                 1
 int_typespec                                           3
@@ -162,8 +162,8 @@ logic_typespec                                         3
 logic_var                                              2
 module_inst                                            5
 operation                                              3
-param_assign                                           3
-parameter                                              3
+param_assign                                           5
+parameter                                              5
 part_select                                            3
 range                                                  3
 ref_module                                             2
@@ -174,7 +174,7 @@ ref_typespec                                          12
 === UHDM Object Stats Begin (Elaborated Model) ===
 array_typespec                                         3
 array_var                                              2
-constant                                              17
+constant                                              19
 cont_assign                                            5
 design                                                 1
 int_typespec                                           3
@@ -183,8 +183,8 @@ logic_typespec                                         3
 logic_var                                              2
 module_inst                                            5
 operation                                              5
-param_assign                                           3
-parameter                                              3
+param_assign                                           5
+parameter                                              5
 part_select                                            5
 range                                                  3
 ref_module                                             2
@@ -320,6 +320,26 @@ design: (work@top)
     |vpiDefName:work@bottom
     |vpiActual:
     \_module_inst: work@bottom (work@bottom), file:${SURELOG_DIR}/tests/UnsizedConstInst/dut.sv, line:1:1, endln:7:10
+    |vpiParamAssign:
+    \_param_assign: , line:10:12, endln:10:17
+      |vpiParent:
+      \_ref_module: work@bottom (u1), line:10:19, endln:10:21
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:10:15, endln:10:16
+        |vpiParent:
+        \_param_assign: , line:10:12, endln:10:17
+        |vpiDecompile:5
+        |vpiSize:64
+        |UINT:5
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.u1.P), line:10:12, endln:10:17
+        |vpiParent:
+        \_param_assign: , line:10:12, endln:10:17
+        |vpiName:P
+        |vpiFullName:work@top.u1.P
   |vpiRefModule:
   \_ref_module: work@bottom (u2), line:11:19, endln:11:21
     |vpiParent:
@@ -328,6 +348,26 @@ design: (work@top)
     |vpiDefName:work@bottom
     |vpiActual:
     \_module_inst: work@bottom (work@bottom), file:${SURELOG_DIR}/tests/UnsizedConstInst/dut.sv, line:1:1, endln:7:10
+    |vpiParamAssign:
+    \_param_assign: , line:11:12, endln:11:17
+      |vpiParent:
+      \_ref_module: work@bottom (u2), line:11:19, endln:11:21
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:11:15, endln:11:16
+        |vpiParent:
+        \_param_assign: , line:11:12, endln:11:17
+        |vpiDecompile:8
+        |vpiSize:64
+        |UINT:8
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.u2.P), line:11:12, endln:11:17
+        |vpiParent:
+        \_param_assign: , line:11:12, endln:11:17
+        |vpiName:P
+        |vpiFullName:work@top.u2.P
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/UnsizedConstInst/dut.sv, line:9:1, endln:12:10
   |vpiParent:

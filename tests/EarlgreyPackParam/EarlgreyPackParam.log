@@ -408,8 +408,9 @@ AST_DEBUG_END
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 assignment                                             1
+bit_select                                             1
 bit_typespec                                          15
-constant                                              37
+constant                                              39
 design                                                 1
 gen_for                                                1
 gen_if                                                 2
@@ -422,19 +423,20 @@ module_inst                                           19
 named_begin                                            3
 operation                                              7
 package                                                2
-param_assign                                          23
-parameter                                             27
-part_select                                            1
+param_assign                                          27
+parameter                                             31
+part_select                                            2
 range                                                  4
 ref_module                                             4
-ref_obj                                                5
+ref_obj                                                8
 ref_typespec                                          46
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 assignment                                             1
+bit_select                                             1
 bit_typespec                                          15
-constant                                              37
+constant                                              39
 design                                                 1
 gen_for                                                1
 gen_if                                                 2
@@ -447,12 +449,12 @@ module_inst                                           29
 named_begin                                            3
 operation                                              7
 package                                                2
-param_assign                                          35
-parameter                                             27
-part_select                                            1
+param_assign                                          39
+parameter                                             31
+part_select                                            2
 range                                                  4
 ref_module                                             4
-ref_obj                                                5
+ref_obj                                                8
 ref_typespec                                          58
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/EarlgreyPackParam/slpp_all/surelog.uhdm ...
@@ -747,6 +749,48 @@ design: (work@test)
         \_named_begin: (work@aes.gen_alert_tx)
         |vpiName:alert_sender
         |vpiDefName:work@prim_alert_sender
+        |vpiParamAssign:
+        \_param_assign: , line:54:7, endln:54:32
+          |vpiParent:
+          \_ref_module: work@prim_alert_sender (alert_sender), line:56:7, endln:56:19
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_bit_select: (work@aes.gen_alert_tx.alert_sender.AlertAsyncOn), line:54:29, endln:54:30
+            |vpiParent:
+            \_param_assign: , line:54:7, endln:54:32
+            |vpiName:AlertAsyncOn
+            |vpiFullName:work@aes.gen_alert_tx.alert_sender.AlertAsyncOn
+            |vpiIndex:
+            \_ref_obj: (work@aes.gen_alert_tx.alert_sender.i), line:54:29, endln:54:30
+              |vpiParent:
+              \_bit_select: (work@aes.gen_alert_tx.alert_sender.AlertAsyncOn), line:54:29, endln:54:30
+              |vpiName:i
+              |vpiFullName:work@aes.gen_alert_tx.alert_sender.i
+          |vpiLhs:
+          \_parameter: (work@aes.gen_alert_tx.alert_sender.AsyncOn), line:54:7, endln:54:32
+            |vpiParent:
+            \_param_assign: , line:54:7, endln:54:32
+            |vpiName:AsyncOn
+            |vpiFullName:work@aes.gen_alert_tx.alert_sender.AsyncOn
+        |vpiParamAssign:
+        \_param_assign: , line:55:7, endln:55:18
+          |vpiParent:
+          \_ref_module: work@prim_alert_sender (alert_sender), line:56:7, endln:56:19
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_ref_obj: (work@aes.gen_alert_tx.alert_sender.i), line:55:16, endln:55:17
+            |vpiParent:
+            \_param_assign: , line:55:7, endln:55:18
+            |vpiName:i
+            |vpiFullName:work@aes.gen_alert_tx.alert_sender.i
+          |vpiLhs:
+          \_parameter: (work@aes.gen_alert_tx.alert_sender.IsFatal), line:55:7, endln:55:18
+            |vpiParent:
+            \_param_assign: , line:55:7, endln:55:18
+            |vpiName:IsFatal
+            |vpiFullName:work@aes.gen_alert_tx.alert_sender.IsFatal
 |uhdmallModules:
 \_module_inst: work@prim_alert_sender (work@prim_alert_sender), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:13:1, endln:26:11
   |vpiParent:
@@ -831,6 +875,24 @@ design: (work@test)
     |vpiDefName:work@prim_diff_decode
     |vpiActual:
     \_module_inst: work@prim_diff_decode (work@prim_diff_decode), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:31:1, endln:39:10
+    |vpiParamAssign:
+    \_param_assign: , line:20:5, endln:20:22
+      |vpiParent:
+      \_ref_module: work@prim_diff_decode (dec_ack), line:21:5, endln:21:12
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@prim_alert_sender.dec_ack.AsyncOn), line:20:14, endln:20:21
+        |vpiParent:
+        \_param_assign: , line:20:5, endln:20:22
+        |vpiName:AsyncOn
+        |vpiFullName:work@prim_alert_sender.dec_ack.AsyncOn
+      |vpiLhs:
+      \_parameter: (work@prim_alert_sender.dec_ack.AsyncOn), line:20:5, endln:20:22
+        |vpiParent:
+        \_param_assign: , line:20:5, endln:20:22
+        |vpiName:AsyncOn
+        |vpiFullName:work@prim_alert_sender.dec_ack.AsyncOn
   |vpiGenStmt:
   \_gen_if: , line:23:5, endln:23:7
     |vpiParent:
@@ -961,6 +1023,37 @@ design: (work@test)
     |vpiDefName:work@aes
     |vpiActual:
     \_module_inst: work@aes (work@aes), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:49:1, endln:60:10
+    |vpiParamAssign:
+    \_param_assign: , line:44:5, endln:44:57
+      |vpiParent:
+      \_ref_module: work@aes (u_aes), line:45:4, endln:45:9
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_part_select: alert_handler_reg_pkg::AsyncOn (alert_handler_reg_pkg::AsyncOn), line:44:50, endln:44:55
+        |vpiParent:
+        \_param_assign: , line:44:5, endln:44:57
+        |vpiName:alert_handler_reg_pkg::AsyncOn
+        |vpiDefName:alert_handler_reg_pkg::AsyncOn
+        |vpiConstantSelect:1
+        |vpiLeftRange:
+        \_constant: , line:44:50, endln:44:52
+          |vpiDecompile:22
+          |vpiSize:64
+          |UINT:22
+          |vpiConstType:9
+        |vpiRightRange:
+        \_constant: , line:44:53, endln:44:55
+          |vpiDecompile:21
+          |vpiSize:64
+          |UINT:21
+          |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.u_aes.AlertAsyncOn), line:44:5, endln:44:57
+        |vpiParent:
+        \_param_assign: , line:44:5, endln:44:57
+        |vpiName:AlertAsyncOn
+        |vpiFullName:work@top.u_aes.AlertAsyncOn
 |uhdmtopModules:
 \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:7:1, endln:10:10
   |vpiParent:
@@ -1022,7 +1115,7 @@ design: (work@test)
       \_module_inst: work@aes (work@top.u_aes), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:43:3, endln:45:13
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:50:43, endln:50:52
+      \_constant: , line:44:19, endln:44:56
         |vpiParent:
         \_param_assign: , line:50:28, endln:50:52
         |vpiDecompile:2'b11
@@ -1031,7 +1124,7 @@ design: (work@test)
         |vpiTypespec:
         \_ref_typespec: (work@top.u_aes)
           |vpiParent:
-          \_constant: , line:50:43, endln:50:52
+          \_constant: , line:44:19, endln:44:56
           |vpiFullName:work@top.u_aes
           |vpiActual:
           \_logic_typespec: , line:50:14, endln:50:27
@@ -1109,7 +1202,7 @@ design: (work@test)
             \_module_inst: work@prim_alert_sender (work@top.u_aes.gen_alert_tx[0].alert_sender), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:53:5, endln:57:7
             |vpiOverriden:1
             |vpiRhs:
-            \_constant: , line:15:27, endln:15:31
+            \_constant: , line:54:16, endln:54:31
               |vpiParent:
               \_param_assign: , line:15:17, endln:15:31
               |vpiDecompile:1'b1
@@ -1118,7 +1211,7 @@ design: (work@test)
               |vpiTypespec:
               \_ref_typespec: (work@top.u_aes.gen_alert_tx[0].alert_sender)
                 |vpiParent:
-                \_constant: , line:15:27, endln:15:31
+                \_constant: , line:54:16, endln:54:31
                 |vpiFullName:work@top.u_aes.gen_alert_tx[0].alert_sender
                 |vpiActual:
                 \_bit_typespec: , line:15:13, endln:15:16
@@ -1131,7 +1224,7 @@ design: (work@test)
             \_module_inst: work@prim_alert_sender (work@top.u_aes.gen_alert_tx[0].alert_sender), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:53:5, endln:57:7
             |vpiOverriden:1
             |vpiRhs:
-            \_constant: , line:16:27, endln:16:31
+            \_constant: , line:55:16, endln:55:17
               |vpiParent:
               \_param_assign: , line:16:17, endln:16:31
               |vpiDecompile:0
@@ -1140,7 +1233,7 @@ design: (work@test)
               |vpiTypespec:
               \_ref_typespec: (work@top.u_aes.gen_alert_tx[0].alert_sender)
                 |vpiParent:
-                \_constant: , line:16:27, endln:16:31
+                \_constant: , line:55:16, endln:55:17
                 |vpiFullName:work@top.u_aes.gen_alert_tx[0].alert_sender
                 |vpiActual:
                 \_bit_typespec: , line:16:13, endln:16:16
@@ -1176,7 +1269,7 @@ design: (work@test)
               \_module_inst: work@prim_diff_decode (work@top.u_aes.gen_alert_tx[0].alert_sender.dec_ack), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:19:3, endln:21:16
               |vpiOverriden:1
               |vpiRhs:
-              \_constant: , line:32:27, endln:32:31
+              \_constant: , line:20:14, endln:20:21
                 |vpiParent:
                 \_param_assign: , line:32:17, endln:32:31
                 |vpiDecompile:1'b1
@@ -1185,7 +1278,7 @@ design: (work@test)
                 |vpiTypespec:
                 \_ref_typespec: (work@top.u_aes.gen_alert_tx[0].alert_sender.dec_ack)
                   |vpiParent:
-                  \_constant: , line:32:27, endln:32:31
+                  \_constant: , line:20:14, endln:20:21
                   |vpiFullName:work@top.u_aes.gen_alert_tx[0].alert_sender.dec_ack
                   |vpiActual:
                   \_bit_typespec: , line:32:13, endln:32:16
@@ -1294,7 +1387,7 @@ design: (work@test)
             \_module_inst: work@prim_alert_sender (work@top.u_aes.gen_alert_tx[1].alert_sender), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:53:5, endln:57:7
             |vpiOverriden:1
             |vpiRhs:
-            \_constant: , line:15:27, endln:15:31
+            \_constant: , line:54:16, endln:54:31
               |vpiParent:
               \_param_assign: , line:15:17, endln:15:31
               |vpiDecompile:1'b1
@@ -1303,7 +1396,7 @@ design: (work@test)
               |vpiTypespec:
               \_ref_typespec: (work@top.u_aes.gen_alert_tx[1].alert_sender)
                 |vpiParent:
-                \_constant: , line:15:27, endln:15:31
+                \_constant: , line:54:16, endln:54:31
                 |vpiFullName:work@top.u_aes.gen_alert_tx[1].alert_sender
                 |vpiActual:
                 \_bit_typespec: , line:15:13, endln:15:16
@@ -1316,7 +1409,7 @@ design: (work@test)
             \_module_inst: work@prim_alert_sender (work@top.u_aes.gen_alert_tx[1].alert_sender), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:53:5, endln:57:7
             |vpiOverriden:1
             |vpiRhs:
-            \_constant: , line:16:27, endln:16:31
+            \_constant: , line:55:16, endln:55:17
               |vpiParent:
               \_param_assign: , line:16:17, endln:16:31
               |vpiDecompile:1
@@ -1325,7 +1418,7 @@ design: (work@test)
               |vpiTypespec:
               \_ref_typespec: (work@top.u_aes.gen_alert_tx[1].alert_sender)
                 |vpiParent:
-                \_constant: , line:16:27, endln:16:31
+                \_constant: , line:55:16, endln:55:17
                 |vpiFullName:work@top.u_aes.gen_alert_tx[1].alert_sender
                 |vpiActual:
                 \_bit_typespec: , line:16:13, endln:16:16
@@ -1361,7 +1454,7 @@ design: (work@test)
               \_module_inst: work@prim_diff_decode (work@top.u_aes.gen_alert_tx[1].alert_sender.dec_ack), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:19:3, endln:21:16
               |vpiOverriden:1
               |vpiRhs:
-              \_constant: , line:32:27, endln:32:31
+              \_constant: , line:20:14, endln:20:21
                 |vpiParent:
                 \_param_assign: , line:32:17, endln:32:31
                 |vpiDecompile:1'b1
@@ -1370,7 +1463,7 @@ design: (work@test)
                 |vpiTypespec:
                 \_ref_typespec: (work@top.u_aes.gen_alert_tx[1].alert_sender.dec_ack)
                   |vpiParent:
-                  \_constant: , line:32:27, endln:32:31
+                  \_constant: , line:20:14, endln:20:21
                   |vpiFullName:work@top.u_aes.gen_alert_tx[1].alert_sender.dec_ack
                   |vpiActual:
                   \_bit_typespec: , line:32:13, endln:32:16
@@ -1479,7 +1572,7 @@ design: (work@test)
             \_module_inst: work@prim_alert_sender (work@top.u_aes.gen_alert_tx[2].alert_sender), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:53:5, endln:57:7
             |vpiOverriden:1
             |vpiRhs:
-            \_constant: , line:15:27, endln:15:31
+            \_constant: , line:54:16, endln:54:31
               |vpiParent:
               \_param_assign: , line:15:17, endln:15:31
               |vpiDecompile:1'b0
@@ -1488,7 +1581,7 @@ design: (work@test)
               |vpiTypespec:
               \_ref_typespec: (work@top.u_aes.gen_alert_tx[2].alert_sender)
                 |vpiParent:
-                \_constant: , line:15:27, endln:15:31
+                \_constant: , line:54:16, endln:54:31
                 |vpiFullName:work@top.u_aes.gen_alert_tx[2].alert_sender
                 |vpiActual:
                 \_bit_typespec: , line:15:13, endln:15:16
@@ -1501,7 +1594,7 @@ design: (work@test)
             \_module_inst: work@prim_alert_sender (work@top.u_aes.gen_alert_tx[2].alert_sender), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:53:5, endln:57:7
             |vpiOverriden:1
             |vpiRhs:
-            \_constant: , line:16:27, endln:16:31
+            \_constant: , line:55:16, endln:55:17
               |vpiParent:
               \_param_assign: , line:16:17, endln:16:31
               |vpiDecompile:0
@@ -1510,7 +1603,7 @@ design: (work@test)
               |vpiTypespec:
               \_ref_typespec: (work@top.u_aes.gen_alert_tx[2].alert_sender)
                 |vpiParent:
-                \_constant: , line:16:27, endln:16:31
+                \_constant: , line:55:16, endln:55:17
                 |vpiFullName:work@top.u_aes.gen_alert_tx[2].alert_sender
                 |vpiActual:
                 \_bit_typespec: , line:16:13, endln:16:16
@@ -1546,7 +1639,7 @@ design: (work@test)
               \_module_inst: work@prim_diff_decode (work@top.u_aes.gen_alert_tx[2].alert_sender.dec_ack), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:19:3, endln:21:16
               |vpiOverriden:1
               |vpiRhs:
-              \_constant: , line:32:27, endln:32:31
+              \_constant: , line:20:14, endln:20:21
                 |vpiParent:
                 \_param_assign: , line:32:17, endln:32:31
                 |vpiDecompile:1'b0
@@ -1555,7 +1648,7 @@ design: (work@test)
                 |vpiTypespec:
                 \_ref_typespec: (work@top.u_aes.gen_alert_tx[2].alert_sender.dec_ack)
                   |vpiParent:
-                  \_constant: , line:32:27, endln:32:31
+                  \_constant: , line:20:14, endln:20:21
                   |vpiFullName:work@top.u_aes.gen_alert_tx[2].alert_sender.dec_ack
                   |vpiActual:
                   \_bit_typespec: , line:32:13, endln:32:16
@@ -1633,7 +1726,7 @@ design: (work@test)
             \_module_inst: work@prim_alert_sender (work@top.u_aes.gen_alert_tx[3].alert_sender), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:53:5, endln:57:7
             |vpiOverriden:1
             |vpiRhs:
-            \_constant: , line:15:27, endln:15:31
+            \_constant: , line:54:16, endln:54:31
               |vpiParent:
               \_param_assign: , line:15:17, endln:15:31
               |vpiDecompile:1'b0
@@ -1642,7 +1735,7 @@ design: (work@test)
               |vpiTypespec:
               \_ref_typespec: (work@top.u_aes.gen_alert_tx[3].alert_sender)
                 |vpiParent:
-                \_constant: , line:15:27, endln:15:31
+                \_constant: , line:54:16, endln:54:31
                 |vpiFullName:work@top.u_aes.gen_alert_tx[3].alert_sender
                 |vpiActual:
                 \_bit_typespec: , line:15:13, endln:15:16
@@ -1655,7 +1748,7 @@ design: (work@test)
             \_module_inst: work@prim_alert_sender (work@top.u_aes.gen_alert_tx[3].alert_sender), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:53:5, endln:57:7
             |vpiOverriden:1
             |vpiRhs:
-            \_constant: , line:16:27, endln:16:31
+            \_constant: , line:55:16, endln:55:17
               |vpiParent:
               \_param_assign: , line:16:17, endln:16:31
               |vpiDecompile:1
@@ -1664,7 +1757,7 @@ design: (work@test)
               |vpiTypespec:
               \_ref_typespec: (work@top.u_aes.gen_alert_tx[3].alert_sender)
                 |vpiParent:
-                \_constant: , line:16:27, endln:16:31
+                \_constant: , line:55:16, endln:55:17
                 |vpiFullName:work@top.u_aes.gen_alert_tx[3].alert_sender
                 |vpiActual:
                 \_bit_typespec: , line:16:13, endln:16:16
@@ -1700,7 +1793,7 @@ design: (work@test)
               \_module_inst: work@prim_diff_decode (work@top.u_aes.gen_alert_tx[3].alert_sender.dec_ack), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:19:3, endln:21:16
               |vpiOverriden:1
               |vpiRhs:
-              \_constant: , line:32:27, endln:32:31
+              \_constant: , line:20:14, endln:20:21
                 |vpiParent:
                 \_param_assign: , line:32:17, endln:32:31
                 |vpiDecompile:1'b0
@@ -1709,7 +1802,7 @@ design: (work@test)
                 |vpiTypespec:
                 \_ref_typespec: (work@top.u_aes.gen_alert_tx[3].alert_sender.dec_ack)
                   |vpiParent:
-                  \_constant: , line:32:27, endln:32:31
+                  \_constant: , line:20:14, endln:20:21
                   |vpiFullName:work@top.u_aes.gen_alert_tx[3].alert_sender.dec_ack
                   |vpiActual:
                   \_bit_typespec: , line:32:13, endln:32:16
@@ -1848,7 +1941,7 @@ design: (work@test)
   \_module_inst: work@prim_alert_sender (work@top.u_aes.gen_alert_tx[0].alert_sender), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:53:5, endln:57:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:15:27, endln:15:31
+  \_constant: , line:54:16, endln:54:31
   |vpiLhs:
   \_parameter: (work@top.u_aes.gen_alert_tx[0].alert_sender.AsyncOn), line:15:17, endln:15:24
 \_param_assign: , line:16:17, endln:16:31
@@ -1856,7 +1949,7 @@ design: (work@test)
   \_module_inst: work@prim_alert_sender (work@top.u_aes.gen_alert_tx[0].alert_sender), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:53:5, endln:57:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:16:27, endln:16:31
+  \_constant: , line:55:16, endln:55:17
   |vpiLhs:
   \_parameter: (work@top.u_aes.gen_alert_tx[0].alert_sender.IsFatal), line:16:17, endln:16:24
 \_param_assign: , line:32:17, endln:32:31
@@ -1864,7 +1957,7 @@ design: (work@test)
   \_module_inst: work@prim_diff_decode (work@top.u_aes.gen_alert_tx[0].alert_sender.dec_ack), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:19:3, endln:21:16
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:32:27, endln:32:31
+  \_constant: , line:20:14, endln:20:21
   |vpiLhs:
   \_parameter: (work@top.u_aes.gen_alert_tx[0].alert_sender.dec_ack.AsyncOn), line:32:17, endln:32:24
 \_param_assign: , line:15:17, endln:15:31
@@ -1872,7 +1965,7 @@ design: (work@test)
   \_module_inst: work@prim_alert_sender (work@top.u_aes.gen_alert_tx[1].alert_sender), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:53:5, endln:57:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:15:27, endln:15:31
+  \_constant: , line:54:16, endln:54:31
   |vpiLhs:
   \_parameter: (work@top.u_aes.gen_alert_tx[1].alert_sender.AsyncOn), line:15:17, endln:15:24
 \_param_assign: , line:16:17, endln:16:31
@@ -1880,7 +1973,7 @@ design: (work@test)
   \_module_inst: work@prim_alert_sender (work@top.u_aes.gen_alert_tx[1].alert_sender), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:53:5, endln:57:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:16:27, endln:16:31
+  \_constant: , line:55:16, endln:55:17
   |vpiLhs:
   \_parameter: (work@top.u_aes.gen_alert_tx[1].alert_sender.IsFatal), line:16:17, endln:16:24
 \_param_assign: , line:32:17, endln:32:31
@@ -1888,7 +1981,7 @@ design: (work@test)
   \_module_inst: work@prim_diff_decode (work@top.u_aes.gen_alert_tx[1].alert_sender.dec_ack), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:19:3, endln:21:16
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:32:27, endln:32:31
+  \_constant: , line:20:14, endln:20:21
   |vpiLhs:
   \_parameter: (work@top.u_aes.gen_alert_tx[1].alert_sender.dec_ack.AsyncOn), line:32:17, endln:32:24
 \_param_assign: , line:15:17, endln:15:31
@@ -1896,7 +1989,7 @@ design: (work@test)
   \_module_inst: work@prim_alert_sender (work@top.u_aes.gen_alert_tx[2].alert_sender), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:53:5, endln:57:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:15:27, endln:15:31
+  \_constant: , line:54:16, endln:54:31
   |vpiLhs:
   \_parameter: (work@top.u_aes.gen_alert_tx[2].alert_sender.AsyncOn), line:15:17, endln:15:24
 \_param_assign: , line:16:17, endln:16:31
@@ -1904,7 +1997,7 @@ design: (work@test)
   \_module_inst: work@prim_alert_sender (work@top.u_aes.gen_alert_tx[2].alert_sender), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:53:5, endln:57:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:16:27, endln:16:31
+  \_constant: , line:55:16, endln:55:17
   |vpiLhs:
   \_parameter: (work@top.u_aes.gen_alert_tx[2].alert_sender.IsFatal), line:16:17, endln:16:24
 \_param_assign: , line:32:17, endln:32:31
@@ -1912,7 +2005,7 @@ design: (work@test)
   \_module_inst: work@prim_diff_decode (work@top.u_aes.gen_alert_tx[2].alert_sender.dec_ack), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:19:3, endln:21:16
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:32:27, endln:32:31
+  \_constant: , line:20:14, endln:20:21
   |vpiLhs:
   \_parameter: (work@top.u_aes.gen_alert_tx[2].alert_sender.dec_ack.AsyncOn), line:32:17, endln:32:24
 \_param_assign: , line:15:17, endln:15:31
@@ -1920,7 +2013,7 @@ design: (work@test)
   \_module_inst: work@prim_alert_sender (work@top.u_aes.gen_alert_tx[3].alert_sender), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:53:5, endln:57:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:15:27, endln:15:31
+  \_constant: , line:54:16, endln:54:31
   |vpiLhs:
   \_parameter: (work@top.u_aes.gen_alert_tx[3].alert_sender.AsyncOn), line:15:17, endln:15:24
 \_param_assign: , line:16:17, endln:16:31
@@ -1928,7 +2021,7 @@ design: (work@test)
   \_module_inst: work@prim_alert_sender (work@top.u_aes.gen_alert_tx[3].alert_sender), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:53:5, endln:57:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:16:27, endln:16:31
+  \_constant: , line:55:16, endln:55:17
   |vpiLhs:
   \_parameter: (work@top.u_aes.gen_alert_tx[3].alert_sender.IsFatal), line:16:17, endln:16:24
 \_param_assign: , line:32:17, endln:32:31
@@ -1936,7 +2029,7 @@ design: (work@test)
   \_module_inst: work@prim_diff_decode (work@top.u_aes.gen_alert_tx[3].alert_sender.dec_ack), file:${SURELOG_DIR}/tests/EarlgreyPackParam/dut.sv, line:19:3, endln:21:16
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:32:27, endln:32:31
+  \_constant: , line:20:14, endln:20:21
   |vpiLhs:
   \_parameter: (work@top.u_aes.gen_alert_tx[3].alert_sender.dec_ack.AsyncOn), line:32:17, endln:32:24
 \_logic_typespec: , line:50:14, endln:50:27

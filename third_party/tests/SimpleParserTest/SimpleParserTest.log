@@ -95,14 +95,14 @@ module_inst                                           25
 named_begin                                            4
 operation                                            232
 package                                                2
-param_assign                                          14
-parameter                                             14
+param_assign                                          16
+parameter                                             16
 part_select                                            9
 port                                                 152
 prim_term                                             62
 range                                                115
 ref_module                                             2
-ref_obj                                              605
+ref_obj                                              607
 ref_typespec                                         332
 ref_var                                               11
 repeat                                                 8
@@ -9769,6 +9769,38 @@ design: (work@dff_async_reset)
         |vpiFullName:work@syn_fifo.DP_RAM.oe_1.rd_en
         |vpiActual:
         \_logic_net: (work@syn_fifo.rd_en), line:14:1, endln:14:6
+    |vpiParamAssign:
+    \_param_assign: , line:91:16, endln:91:26
+      |vpiParent:
+      \_ref_module: work@ram_dp_ar_aw (DP_RAM), line:91:38, endln:91:44
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@syn_fifo.DP_RAM.DATA_WIDTH), line:91:16, endln:91:26
+        |vpiParent:
+        \_param_assign: , line:91:16, endln:91:26
+        |vpiName:DATA_WIDTH
+        |vpiFullName:work@syn_fifo.DP_RAM.DATA_WIDTH
+      |vpiLhs:
+      \_parameter: (work@syn_fifo.DP_RAM), line:91:16, endln:91:26
+        |vpiParent:
+        \_param_assign: , line:91:16, endln:91:26
+        |vpiFullName:work@syn_fifo.DP_RAM
+    |vpiParamAssign:
+    \_param_assign: , line:91:27, endln:91:37
+      |vpiParent:
+      \_ref_module: work@ram_dp_ar_aw (DP_RAM), line:91:38, endln:91:44
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@syn_fifo.DP_RAM.ADDR_WIDTH), line:91:27, endln:91:37
+        |vpiParent:
+        \_param_assign: , line:91:27, endln:91:37
+        |vpiName:ADDR_WIDTH
+        |vpiFullName:work@syn_fifo.DP_RAM.ADDR_WIDTH
+      |vpiLhs:
+      \_parameter: (work@syn_fifo.DP_RAM), line:91:27, endln:91:37
+        |vpiParent:
+        \_param_assign: , line:91:27, endln:91:37
+        |vpiFullName:work@syn_fifo.DP_RAM
 |uhdmallModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/third_party/tests/SimpleParserTest/arbiter_tb.v, line:3:1, endln:64:10
   |vpiParent:

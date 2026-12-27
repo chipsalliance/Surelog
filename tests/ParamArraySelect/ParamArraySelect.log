@@ -790,7 +790,7 @@ AST_DEBUG_END
 array_typespec                                         7
 assignment                                             1
 begin                                                  1
-bit_select                                             3
+bit_select                                             4
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
@@ -817,11 +817,11 @@ module_inst                                            4
 named_begin                                            1
 operation                                             49
 package                                                6
-param_assign                                          28
-parameter                                             36
+param_assign                                          29
+parameter                                             37
 range                                                 43
 ref_module                                             2
-ref_obj                                               17
+ref_obj                                               18
 ref_typespec                                         147
 string_typespec                                       20
 struct_typespec                                        9
@@ -835,7 +835,7 @@ unsupported_typespec                                   1
 array_typespec                                         7
 assignment                                             1
 begin                                                  1
-bit_select                                             3
+bit_select                                             4
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
@@ -862,11 +862,11 @@ module_inst                                            4
 named_begin                                            1
 operation                                             53
 package                                                6
-param_assign                                          32
-parameter                                             36
+param_assign                                          33
+parameter                                             37
 range                                                 43
 ref_module                                             2
-ref_obj                                               17
+ref_obj                                               18
 ref_typespec                                         157
 string_typespec                                       20
 struct_typespec                                        9
@@ -2513,6 +2513,32 @@ design: (work@top)
     |vpiDefName:work@otp_ctrl_lci
     |vpiActual:
     \_module_inst: work@otp_ctrl_lci (work@otp_ctrl_lci), file:${SURELOG_DIR}/tests/ParamArraySelect/dut.sv, line:33:1, endln:48:10
+    |vpiParamAssign:
+    \_param_assign: , line:55:5, endln:55:34
+      |vpiParent:
+      \_ref_module: work@otp_ctrl_lci (u_otp_ctrl_lci), line:56:5, endln:56:19
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_bit_select: (work@top.u_otp_ctrl_lci.PartInfo), line:55:20, endln:55:32
+        |vpiParent:
+        \_param_assign: , line:55:5, endln:55:34
+        |vpiName:PartInfo
+        |vpiFullName:work@top.u_otp_ctrl_lci.PartInfo
+        |vpiIndex:
+        \_ref_obj: (work@top.u_otp_ctrl_lci.LifeCycleIdx), line:55:20, endln:55:32
+          |vpiParent:
+          \_bit_select: (work@top.u_otp_ctrl_lci.PartInfo), line:55:20, endln:55:32
+          |vpiName:LifeCycleIdx
+          |vpiFullName:work@top.u_otp_ctrl_lci.LifeCycleIdx
+          |vpiActual:
+          \_enum_const: (LifeCycleIdx), line:27:5, endln:27:17
+      |vpiLhs:
+      \_parameter: (work@top.u_otp_ctrl_lci.Info), line:55:5, endln:55:34
+        |vpiParent:
+        \_param_assign: , line:55:5, endln:55:34
+        |vpiName:Info
+        |vpiFullName:work@top.u_otp_ctrl_lci.Info
   |vpiGenStmt:
   \_gen_for: 
     |vpiParent:

@@ -799,7 +799,7 @@ array_typespec                                         1
 assignment                                             5
 begin                                                  2
 bit_select                                            21
-constant                                             109
+constant                                             110
 cont_assign                                           11
 design                                                 1
 event_control                                          1
@@ -825,8 +825,8 @@ module_inst                                            7
 module_typespec                                        1
 named_begin                                            2
 operation                                             17
-param_assign                                           2
-parameter                                              6
+param_assign                                           3
+parameter                                              7
 port                                                  40
 range                                                 41
 ref_module                                             2
@@ -840,7 +840,7 @@ array_typespec                                         1
 assignment                                            11
 begin                                                  6
 bit_select                                            35
-constant                                             109
+constant                                             110
 cont_assign                                           21
 design                                                 1
 event_control                                          3
@@ -866,8 +866,8 @@ module_inst                                            9
 module_typespec                                        1
 named_begin                                            2
 operation                                             21
-param_assign                                           2
-parameter                                              6
+param_assign                                           3
+parameter                                              7
 port                                                  48
 range                                                 41
 ref_module                                             2
@@ -1931,6 +1931,26 @@ design: (work@top)
         |vpiFullName:work@top.u_prod.arr.ifs
         |vpiActual:
         \_logic_net: (work@top.ifs), line:61:53, endln:61:56
+    |vpiParamAssign:
+    \_param_assign: , line:60:16, endln:60:21
+      |vpiParent:
+      \_ref_module: work@producer (u_prod), line:60:23, endln:60:29
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:60:19, endln:60:20
+        |vpiParent:
+        \_param_assign: , line:60:16, endln:60:21
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.u_prod.N), line:60:16, endln:60:21
+        |vpiParent:
+        \_param_assign: , line:60:16, endln:60:21
+        |vpiName:N
+        |vpiFullName:work@top.u_prod.N
   |vpiGenStmt:
   \_gen_for: 
     |vpiParent:
@@ -2794,7 +2814,7 @@ design: (work@top)
       \_module_inst: work@producer (work@top.u_prod), file:${SURELOG_DIR}/tests/IfaceArrayPortParamSize/dut.sv, line:60:5, endln:62:7
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:30:33, endln:30:34
+      \_constant: , line:60:19, endln:60:20
         |vpiParent:
         \_param_assign: , line:30:29, endln:30:34
         |vpiDecompile:2
@@ -2803,7 +2823,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.u_prod)
           |vpiParent:
-          \_constant: , line:30:33, endln:30:34
+          \_constant: , line:60:19, endln:60:20
           |vpiFullName:work@top.u_prod
           |vpiActual:
           \_int_typespec: , line:30:19, endln:30:34

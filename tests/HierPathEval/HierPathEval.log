@@ -305,16 +305,17 @@ gen_if                                                 1
 gen_if_else                                            1
 gen_scope                                              2
 gen_scope_array                                        2
+hier_path                                              1
 import_typespec                                        5
 logic_typespec                                         8
 module_inst                                            7
 named_begin                                            3
 operation                                              1
 package                                                4
-param_assign                                           6
-parameter                                              6
+param_assign                                           8
+parameter                                              8
 ref_module                                             3
-ref_obj                                                1
+ref_obj                                                4
 ref_typespec                                          23
 struct_typespec                                        3
 typespec_member                                        6
@@ -329,16 +330,17 @@ gen_if                                                 1
 gen_if_else                                            1
 gen_scope                                              4
 gen_scope_array                                        4
+hier_path                                              1
 import_typespec                                        5
 logic_typespec                                         8
 module_inst                                            8
 named_begin                                            3
 operation                                              1
 package                                                4
-param_assign                                           7
-parameter                                              6
+param_assign                                           9
+parameter                                              8
 ref_module                                             3
-ref_obj                                                1
+ref_obj                                                4
 ref_typespec                                          24
 struct_typespec                                        3
 typespec_member                                        6
@@ -683,6 +685,24 @@ design: (work@top)
         \_named_begin: (work@prim_pad_attr.gen_outer_if)
         |vpiName:u_impl_generic
         |vpiDefName:work@prim_generic_pad_attr
+        |vpiParamAssign:
+        \_param_assign: , line:39:11, endln:39:37
+          |vpiParent:
+          \_ref_module: work@prim_generic_pad_attr (u_impl_generic), line:40:10, endln:40:24
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_ref_obj: (work@prim_pad_attr.gen_outer_if.u_impl_generic.PadType), line:39:29, endln:39:36
+            |vpiParent:
+            \_param_assign: , line:39:11, endln:39:37
+            |vpiName:PadType
+            |vpiFullName:work@prim_pad_attr.gen_outer_if.u_impl_generic.PadType
+          |vpiLhs:
+          \_parameter: (work@prim_pad_attr.gen_outer_if.u_impl_generic.PadTypeInGeneric), line:39:11, endln:39:37
+            |vpiParent:
+            \_param_assign: , line:39:11, endln:39:37
+            |vpiName:PadTypeInGeneric
+            |vpiFullName:work@prim_pad_attr.gen_outer_if.u_impl_generic.PadTypeInGeneric
 |uhdmallModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/HierPathEval/dut.sv, line:46:1, endln:55:10
   |vpiParent:
@@ -738,6 +758,34 @@ design: (work@top)
     |vpiDefName:work@prim_pad_attr
     |vpiActual:
     \_module_inst: work@prim_pad_attr (work@prim_pad_attr), file:${SURELOG_DIR}/tests/HierPathEval/dut.sv, line:33:1, endln:44:10
+    |vpiParamAssign:
+    \_param_assign: , line:51:7, endln:51:39
+      |vpiParent:
+      \_ref_module: work@prim_pad_attr (u_prim_pad_attr), line:52:6, endln:52:21
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_hier_path: (TargetCfg.dio_pad_type), line:51:16, endln:51:38
+        |vpiParent:
+        \_param_assign: , line:51:7, endln:51:39
+        |vpiActual:
+        \_ref_obj: (TargetCfg), line:51:16, endln:51:25
+          |vpiParent:
+          \_hier_path: (TargetCfg.dio_pad_type), line:51:16, endln:51:38
+          |vpiName:TargetCfg
+        |vpiActual:
+        \_ref_obj: (work@top.u_prim_pad_attr.dio_pad_type), line:51:26, endln:51:38
+          |vpiParent:
+          \_hier_path: (TargetCfg.dio_pad_type), line:51:16, endln:51:38
+          |vpiName:dio_pad_type
+          |vpiFullName:work@top.u_prim_pad_attr.dio_pad_type
+        |vpiName:TargetCfg.dio_pad_type
+      |vpiLhs:
+      \_parameter: (work@top.u_prim_pad_attr.PadType), line:51:7, endln:51:39
+        |vpiParent:
+        \_param_assign: , line:51:7, endln:51:39
+        |vpiName:PadType
+        |vpiFullName:work@top.u_prim_pad_attr.PadType
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/HierPathEval/dut.sv, line:46:1, endln:55:10
   |vpiParent:
@@ -813,7 +861,7 @@ design: (work@top)
       \_module_inst: work@prim_pad_attr (work@top.u_prim_pad_attr), file:${SURELOG_DIR}/tests/HierPathEval/dut.sv, line:50:4, endln:54:6
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:35:35, endln:35:36
+      \_constant: , line:51:16, endln:51:38
         |vpiParent:
         \_param_assign: , line:35:25, endln:35:36
         |vpiDecompile:1'b0
@@ -822,7 +870,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.u_prim_pad_attr)
           |vpiParent:
-          \_constant: , line:35:35, endln:35:36
+          \_constant: , line:51:16, endln:51:38
           |vpiFullName:work@top.u_prim_pad_attr
           |vpiActual:
           \_enum_typespec: (prim_pad_wrapper_pkg::pad_type_e), line:2:4, endln:4:17
@@ -875,7 +923,7 @@ design: (work@top)
             \_module_inst: work@prim_generic_pad_attr (work@top.u_prim_pad_attr.gen_outer_if.u_impl_generic), file:${SURELOG_DIR}/tests/HierPathEval/dut.sv, line:38:8, endln:42:10
             |vpiOverriden:1
             |vpiRhs:
-            \_constant: , line:21:44, endln:21:45
+            \_constant: , line:39:29, endln:39:36
               |vpiParent:
               \_param_assign: , line:21:25, endln:21:45
               |vpiDecompile:1'b0
@@ -884,7 +932,7 @@ design: (work@top)
               |vpiTypespec:
               \_ref_typespec: (work@top.u_prim_pad_attr.gen_outer_if.u_impl_generic)
                 |vpiParent:
-                \_constant: , line:21:44, endln:21:45
+                \_constant: , line:39:29, endln:39:36
                 |vpiFullName:work@top.u_prim_pad_attr.gen_outer_if.u_impl_generic
                 |vpiActual:
                 \_enum_typespec: (prim_pad_wrapper_pkg::pad_type_e), line:2:4, endln:4:17
@@ -931,7 +979,7 @@ design: (work@top)
   \_module_inst: work@prim_generic_pad_attr (work@top.u_prim_pad_attr.gen_outer_if.u_impl_generic), file:${SURELOG_DIR}/tests/HierPathEval/dut.sv, line:38:8, endln:42:10
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:21:44, endln:21:45
+  \_constant: , line:39:29, endln:39:36
   |vpiLhs:
   \_parameter: (work@top.u_prim_pad_attr.gen_outer_if.u_impl_generic.PadTypeInGeneric), line:21:25, endln:21:41
 \_struct_typespec: (pinmux_pkg::target_cfg_t), line:9:12, endln:12:5

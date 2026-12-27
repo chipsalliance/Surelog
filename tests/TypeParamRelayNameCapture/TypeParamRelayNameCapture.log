@@ -605,7 +605,7 @@ AST_DEBUG_END
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 always                                                 1
 assignment                                             1
-constant                                              54
+constant                                              55
 cont_assign                                            4
 design                                                 1
 event_control                                          1
@@ -614,12 +614,12 @@ logic_net                                             27
 logic_typespec                                        40
 module_inst                                            8
 operation                                              9
-param_assign                                           2
-parameter                                              2
+param_assign                                           6
+parameter                                              6
 port                                                  38
 range                                                 26
 ref_module                                             3
-ref_obj                                               66
+ref_obj                                               69
 ref_typespec                                          67
 string_typespec                                        2
 struct_net                                             2
@@ -633,7 +633,7 @@ typespec_member                                        6
 === UHDM Object Stats Begin (Elaborated Model) ===
 always                                                 2
 assignment                                             2
-constant                                              54
+constant                                              55
 cont_assign                                            6
 design                                                 1
 event_control                                          2
@@ -642,12 +642,12 @@ logic_net                                             27
 logic_typespec                                        40
 module_inst                                            8
 operation                                              9
-param_assign                                           2
-parameter                                              2
+param_assign                                           6
+parameter                                              6
 port                                                  38
 range                                                 26
 ref_module                                             3
-ref_obj                                               73
+ref_obj                                               76
 ref_typespec                                          66
 string_typespec                                        2
 struct_net                                             2
@@ -870,6 +870,44 @@ design: (work@dut)
         |vpiFullName:work@dut.u.y.y
         |vpiActual:
         \_logic_net: (work@dut.y), line:26:93, endln:26:94
+    |vpiParamAssign:
+    \_param_assign: , line:28:11, endln:28:17
+      |vpiParent:
+      \_ref_module: work@slave (u), line:28:36, endln:28:37
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:28:14, endln:28:16
+        |vpiParent:
+        \_param_assign: , line:28:11, endln:28:17
+        |vpiDecompile:64
+        |vpiSize:64
+        |UINT:64
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.u.W), line:28:11, endln:28:17
+        |vpiParent:
+        \_param_assign: , line:28:11, endln:28:17
+        |vpiName:W
+        |vpiFullName:work@dut.u.W
+    |vpiParamAssign:
+    \_param_assign: , line:28:19, endln:28:34
+      |vpiParent:
+      \_ref_module: work@slave (u), line:28:36, endln:28:37
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@dut.u.word_t), line:28:27, endln:28:33
+        |vpiParent:
+        \_param_assign: , line:28:19, endln:28:34
+        |vpiName:word_t
+        |vpiFullName:work@dut.u.word_t
+      |vpiLhs:
+      \_parameter: (work@dut.u.data_t), line:28:19, endln:28:34
+        |vpiParent:
+        \_param_assign: , line:28:19, endln:28:34
+        |vpiName:data_t
+        |vpiFullName:work@dut.u.data_t
 |uhdmallModules:
 \_module_inst: work@leaf (work@leaf), file:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv, line:10:1, endln:14:10
   |vpiParent:
@@ -1195,6 +1233,24 @@ design: (work@dut)
         |vpiFullName:work@mid.u.d_o.d_o
         |vpiActual:
         \_logic_net: (work@mid.d_o), line:15:95, endln:15:98
+    |vpiParamAssign:
+    \_param_assign: , line:16:10, endln:16:25
+      |vpiParent:
+      \_ref_module: work@leaf (u), line:16:27, endln:16:28
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@mid.u.data_t), line:16:18, endln:16:24
+        |vpiParent:
+        \_param_assign: , line:16:10, endln:16:25
+        |vpiName:data_t
+        |vpiFullName:work@mid.u.data_t
+      |vpiLhs:
+      \_parameter: (work@mid.u.data_t), line:16:10, endln:16:25
+        |vpiParent:
+        \_param_assign: , line:16:10, endln:16:25
+        |vpiName:data_t
+        |vpiFullName:work@mid.u.data_t
 |uhdmallModules:
 \_module_inst: work@slave (work@slave), file:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv, line:18:1, endln:25:10
   |vpiParent:
@@ -1549,6 +1605,24 @@ design: (work@dut)
         |vpiFullName:work@slave.u.d_o.out_s
         |vpiActual:
         \_logic_net: (work@slave.out_s), line:21:13, endln:21:18
+    |vpiParamAssign:
+    \_param_assign: , line:23:9, endln:23:21
+      |vpiParent:
+      \_ref_module: work@mid (u), line:23:23, endln:23:24
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@slave.u.r_t), line:23:17, endln:23:20
+        |vpiParent:
+        \_param_assign: , line:23:9, endln:23:21
+        |vpiName:r_t
+        |vpiFullName:work@slave.u.r_t
+      |vpiLhs:
+      \_parameter: (work@slave.u.data_t), line:23:9, endln:23:21
+        |vpiParent:
+        \_param_assign: , line:23:9, endln:23:21
+        |vpiName:data_t
+        |vpiFullName:work@slave.u.data_t
 |uhdmtopModules:
 \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv, line:26:1, endln:29:10
   |vpiParent:
@@ -1746,7 +1820,7 @@ design: (work@dut)
       \_module_inst: work@slave (work@dut.u), file:${SURELOG_DIR}/tests/TypeParamRelayNameCapture/dut.sv, line:28:3, endln:28:71
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:18:43, endln:18:45
+      \_constant: , line:28:14, endln:28:16
         |vpiParent:
         \_param_assign: , line:18:39, endln:18:45
         |vpiDecompile:64
@@ -1755,7 +1829,7 @@ design: (work@dut)
         |vpiTypespec:
         \_ref_typespec: (work@dut.u)
           |vpiParent:
-          \_constant: , line:18:43, endln:18:45
+          \_constant: , line:28:14, endln:28:16
           |vpiFullName:work@dut.u
           |vpiActual:
           \_int_typespec: , line:18:26, endln:18:38

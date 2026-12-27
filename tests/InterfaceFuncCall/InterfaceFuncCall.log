@@ -165,7 +165,7 @@ AST_DEBUG_END
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 begin                                                  1
-constant                                               5
+constant                                               6
 design                                                 1
 function                                               1
 hier_path                                              2
@@ -178,8 +178,8 @@ io_decl                                                1
 method_func_call                                       2
 module_inst                                            2
 operation                                              2
-param_assign                                           3
-parameter                                              3
+param_assign                                           4
+parameter                                              4
 ref_module                                             2
 ref_obj                                                5
 ref_typespec                                           8
@@ -189,7 +189,7 @@ sys_func_call                                          2
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 begin                                                  2
-constant                                               5
+constant                                               6
 design                                                 1
 function                                               1
 hier_path                                              4
@@ -202,8 +202,8 @@ io_decl                                                1
 method_func_call                                       4
 module_inst                                            2
 operation                                              2
-param_assign                                           3
-parameter                                              3
+param_assign                                           4
+parameter                                              4
 ref_module                                             2
 ref_obj                                                7
 ref_typespec                                           8
@@ -419,6 +419,26 @@ design: (work@top)
     |vpiDefName:work@Foo
     |vpiActual:
     \_interface_inst: work@Foo (work@Foo), file:${SURELOG_DIR}/tests/InterfaceFuncCall/dut.sv, line:1:1, endln:7:13
+    |vpiParamAssign:
+    \_param_assign: , line:11:11, endln:11:25
+      |vpiParent:
+      \_ref_module: work@Foo (foo_2), line:11:27, endln:11:32
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:11:23, endln:11:24
+        |vpiParent:
+        \_param_assign: , line:11:11, endln:11:25
+        |vpiDecompile:8
+        |vpiSize:64
+        |UINT:8
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.foo_2.MULTIPLIER), line:11:11, endln:11:25
+        |vpiParent:
+        \_param_assign: , line:11:11, endln:11:25
+        |vpiName:MULTIPLIER
+        |vpiFullName:work@top.foo_2.MULTIPLIER
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/InterfaceFuncCall/dut.sv, line:9:1, endln:16:10
   |vpiParent:
@@ -501,7 +521,7 @@ design: (work@top)
       \_interface_inst: work@Foo (work@top.foo_2), file:${SURELOG_DIR}/tests/InterfaceFuncCall/dut.sv, line:11:5, endln:11:35
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:2:28, endln:2:29
+      \_constant: , line:11:23, endln:11:24
         |vpiParent:
         \_param_assign: , line:2:15, endln:2:29
         |vpiDecompile:8
@@ -510,7 +530,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.foo_2)
           |vpiParent:
-          \_constant: , line:2:28, endln:2:29
+          \_constant: , line:11:23, endln:11:24
           |vpiFullName:work@top.foo_2
           |vpiActual:
           \_int_typespec: , line:2:5, endln:2:29

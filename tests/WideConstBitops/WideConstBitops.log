@@ -574,13 +574,13 @@ logic_typespec                                        32
 module_inst                                            6
 named_begin                                            2
 operation                                             30
-param_assign                                          10
-parameter                                             10
+param_assign                                          13
+parameter                                             13
 part_select                                            3
 port                                                  26
 range                                                 32
 ref_module                                             3
-ref_obj                                               49
+ref_obj                                               52
 ref_typespec                                          42
 sys_func_call                                          3
 === UHDM Object Stats End ===
@@ -600,13 +600,13 @@ logic_typespec                                        32
 module_inst                                            6
 named_begin                                            2
 operation                                             34
-param_assign                                          10
-parameter                                             10
+param_assign                                          13
+parameter                                             13
 part_select                                            5
 port                                                  26
 range                                                 32
 ref_module                                             3
-ref_obj                                               51
+ref_obj                                               54
 ref_typespec                                          42
 sys_func_call                                          3
 === UHDM Object Stats End ===
@@ -1052,6 +1052,24 @@ design: (work@dut)
         |vpiFullName:work@dut.u1.y.y1
         |vpiActual:
         \_logic_net: (work@dut.y1), line:25:50, endln:25:52
+    |vpiParamAssign:
+    \_param_assign: , line:28:10, endln:28:17
+      |vpiParent:
+      \_ref_module: work@leaf (u1), line:28:19, endln:28:21
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@dut.u1.W1), line:28:14, endln:28:16
+        |vpiParent:
+        \_param_assign: , line:28:10, endln:28:17
+        |vpiName:W1
+        |vpiFullName:work@dut.u1.W1
+      |vpiLhs:
+      \_parameter: (work@dut.u1.AW), line:28:10, endln:28:17
+        |vpiParent:
+        \_param_assign: , line:28:10, endln:28:17
+        |vpiName:AW
+        |vpiFullName:work@dut.u1.AW
   |vpiRefModule:
   \_ref_module: work@leaf (u2), line:29:19, endln:29:21
     |vpiParent:
@@ -1086,6 +1104,24 @@ design: (work@dut)
         |vpiFullName:work@dut.u2.y.y2
         |vpiActual:
         \_logic_net: (work@dut.y2), line:26:50, endln:26:52
+    |vpiParamAssign:
+    \_param_assign: , line:29:10, endln:29:17
+      |vpiParent:
+      \_ref_module: work@leaf (u2), line:29:19, endln:29:21
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@dut.u2.W2), line:29:14, endln:29:16
+        |vpiParent:
+        \_param_assign: , line:29:10, endln:29:17
+        |vpiName:W2
+        |vpiFullName:work@dut.u2.W2
+      |vpiLhs:
+      \_parameter: (work@dut.u2.AW), line:29:10, endln:29:17
+        |vpiParent:
+        \_param_assign: , line:29:10, endln:29:17
+        |vpiName:AW
+        |vpiFullName:work@dut.u2.AW
   |vpiRefModule:
   \_ref_module: work@leaf (u3), line:30:19, endln:30:21
     |vpiParent:
@@ -1120,6 +1156,24 @@ design: (work@dut)
         |vpiFullName:work@dut.u3.y.y3
         |vpiActual:
         \_logic_net: (work@dut.y3), line:27:50, endln:27:52
+    |vpiParamAssign:
+    \_param_assign: , line:30:10, endln:30:17
+      |vpiParent:
+      \_ref_module: work@leaf (u3), line:30:19, endln:30:21
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@dut.u3.W3), line:30:14, endln:30:16
+        |vpiParent:
+        \_param_assign: , line:30:10, endln:30:17
+        |vpiName:W3
+        |vpiFullName:work@dut.u3.W3
+      |vpiLhs:
+      \_parameter: (work@dut.u3.AW), line:30:10, endln:30:17
+        |vpiParent:
+        \_param_assign: , line:30:10, endln:30:17
+        |vpiName:AW
+        |vpiFullName:work@dut.u3.AW
 |uhdmallModules:
 \_module_inst: work@leaf (work@leaf), file:${SURELOG_DIR}/tests/WideConstBitops/dut.sv, line:8:1, endln:14:10
   |vpiParent:
@@ -1647,7 +1701,7 @@ design: (work@dut)
       \_module_inst: work@leaf (work@dut.u1), file:${SURELOG_DIR}/tests/WideConstBitops/dut.sv, line:28:3, endln:28:39
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:8:30, endln:8:31
+      \_constant: , line:28:14, endln:28:16
         |vpiParent:
         \_param_assign: , line:8:25, endln:8:31
         |vpiDecompile:17
@@ -1656,7 +1710,7 @@ design: (work@dut)
         |vpiTypespec:
         \_ref_typespec: (work@dut.u1)
           |vpiParent:
-          \_constant: , line:8:30, endln:8:31
+          \_constant: , line:28:14, endln:28:16
           |vpiFullName:work@dut.u1
           |vpiActual:
           \_int_typespec: , line:8:15, endln:8:31
@@ -1844,7 +1898,7 @@ design: (work@dut)
       \_module_inst: work@leaf (work@dut.u2), file:${SURELOG_DIR}/tests/WideConstBitops/dut.sv, line:29:3, endln:29:39
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:8:30, endln:8:31
+      \_constant: , line:29:14, endln:29:16
         |vpiParent:
         \_param_assign: , line:8:25, endln:8:31
         |vpiDecompile:19
@@ -1853,7 +1907,7 @@ design: (work@dut)
         |vpiTypespec:
         \_ref_typespec: (work@dut.u2)
           |vpiParent:
-          \_constant: , line:8:30, endln:8:31
+          \_constant: , line:29:14, endln:29:16
           |vpiFullName:work@dut.u2
           |vpiActual:
           \_int_typespec: , line:8:15, endln:8:31
@@ -2041,7 +2095,7 @@ design: (work@dut)
       \_module_inst: work@leaf (work@dut.u3), file:${SURELOG_DIR}/tests/WideConstBitops/dut.sv, line:30:3, endln:30:39
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:8:30, endln:8:31
+      \_constant: , line:30:14, endln:30:16
         |vpiParent:
         \_param_assign: , line:8:25, endln:8:31
         |vpiDecompile:4
@@ -2050,7 +2104,7 @@ design: (work@dut)
         |vpiTypespec:
         \_ref_typespec: (work@dut.u3)
           |vpiParent:
-          \_constant: , line:8:30, endln:8:31
+          \_constant: , line:30:14, endln:30:16
           |vpiFullName:work@dut.u3
           |vpiActual:
           \_int_typespec: , line:8:15, endln:8:31

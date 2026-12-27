@@ -235,11 +235,11 @@ int_typespec                                          29
 module_inst                                            4
 operation                                             10
 package                                                4
-param_assign                                          10
-parameter                                             12
+param_assign                                          11
+parameter                                             13
 range                                                  4
 ref_module                                             1
-ref_obj                                               10
+ref_obj                                               11
 ref_typespec                                          56
 string_typespec                                        9
 struct_typespec                                        9
@@ -257,11 +257,11 @@ int_typespec                                          29
 module_inst                                            4
 operation                                             10
 package                                                4
-param_assign                                          10
-parameter                                             12
+param_assign                                          11
+parameter                                             13
 range                                                  4
 ref_module                                             1
-ref_obj                                               10
+ref_obj                                               11
 ref_typespec                                          56
 string_typespec                                        9
 struct_typespec                                        9
@@ -791,6 +791,24 @@ design: (work@cheshire_soc)
     |vpiDefName:work@axi_xbar
     |vpiActual:
     \_module_inst: work@axi_xbar (work@axi_xbar), file:${SURELOG_DIR}/tests/NoReducTypespec/dut.sv, line:9:1, endln:16:10
+    |vpiParamAssign:
+    \_param_assign: , line:28:5, endln:28:54
+      |vpiParent:
+      \_ref_module: work@axi_xbar (i_axi_xbar), line:29:5, endln:29:15
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@cheshire_soc.i_axi_xbar.AxiXbarCfg), line:28:23, endln:28:33
+        |vpiParent:
+        \_param_assign: , line:28:5, endln:28:54
+        |vpiName:AxiXbarCfg
+        |vpiFullName:work@cheshire_soc.i_axi_xbar.AxiXbarCfg
+      |vpiLhs:
+      \_parameter: (work@cheshire_soc.i_axi_xbar.Cfg), line:28:5, endln:28:54
+        |vpiParent:
+        \_param_assign: , line:28:5, endln:28:54
+        |vpiName:Cfg
+        |vpiFullName:work@cheshire_soc.i_axi_xbar.Cfg
 |uhdmtopModules:
 \_module_inst: work@cheshire_soc (work@cheshire_soc), file:${SURELOG_DIR}/tests/NoReducTypespec/dut.sv, line:26:1, endln:30:10
   |vpiParent:

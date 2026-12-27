@@ -525,6 +525,7 @@ AST_DEBUG_END
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 array_typespec                                         6
+bit_select                                             1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
@@ -545,11 +546,11 @@ logic_var                                              2
 module_inst                                            4
 operation                                             25
 package                                                6
-param_assign                                          16
-parameter                                             22
+param_assign                                          17
+parameter                                             23
 range                                                 20
 ref_module                                             1
-ref_obj                                                3
+ref_obj                                                4
 ref_typespec                                          81
 string_typespec                                        8
 struct_typespec                                        8
@@ -560,6 +561,7 @@ typespec_member                                        8
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 array_typespec                                         6
+bit_select                                             1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
@@ -580,11 +582,11 @@ logic_var                                              2
 module_inst                                            4
 operation                                             25
 package                                                6
-param_assign                                          16
-parameter                                             22
+param_assign                                          17
+parameter                                             23
 range                                                 20
 ref_module                                             1
-ref_obj                                                3
+ref_obj                                                4
 ref_typespec                                          84
 string_typespec                                        8
 struct_typespec                                        8
@@ -2006,6 +2008,32 @@ design: (work@top)
     |vpiDefName:work@otp_ctrl_lci
     |vpiActual:
     \_module_inst: work@otp_ctrl_lci (work@otp_ctrl_lci), file:${SURELOG_DIR}/tests/ParamArray/dut.sv, line:29:1, endln:40:10
+    |vpiParamAssign:
+    \_param_assign: , line:47:5, endln:47:34
+      |vpiParent:
+      \_ref_module: work@otp_ctrl_lci (u_otp_ctrl_lci), line:48:5, endln:48:19
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_bit_select: (work@top.u_otp_ctrl_lci.PartInfo), line:47:20, endln:47:32
+        |vpiParent:
+        \_param_assign: , line:47:5, endln:47:34
+        |vpiName:PartInfo
+        |vpiFullName:work@top.u_otp_ctrl_lci.PartInfo
+        |vpiIndex:
+        \_ref_obj: (work@top.u_otp_ctrl_lci.LifeCycleIdx), line:47:20, endln:47:32
+          |vpiParent:
+          \_bit_select: (work@top.u_otp_ctrl_lci.PartInfo), line:47:20, endln:47:32
+          |vpiName:LifeCycleIdx
+          |vpiFullName:work@top.u_otp_ctrl_lci.LifeCycleIdx
+          |vpiActual:
+          \_enum_const: (LifeCycleIdx), line:24:5, endln:24:17
+      |vpiLhs:
+      \_parameter: (work@top.u_otp_ctrl_lci.Info), line:47:5, endln:47:34
+        |vpiParent:
+        \_param_assign: , line:47:5, endln:47:34
+        |vpiName:Info
+        |vpiFullName:work@top.u_otp_ctrl_lci.Info
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ParamArray/dut.sv, line:43:1, endln:50:10
   |vpiParent:

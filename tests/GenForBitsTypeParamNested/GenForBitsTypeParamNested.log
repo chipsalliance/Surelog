@@ -239,7 +239,7 @@ AST_DEBUG_END
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 assignment                                             1
-constant                                              49
+constant                                              51
 cont_assign                                            3
 design                                                 1
 gen_for                                                1
@@ -248,14 +248,14 @@ gen_scope_array                                       24
 int_typespec                                          76
 int_var                                                5
 logic_net                                              3
-logic_typespec                                         2
+logic_typespec                                         3
 module_inst                                            5
 named_begin                                            1
 operation                                              2
-param_assign                                          40
-parameter                                             64
+param_assign                                          41
+parameter                                             65
 port                                                   9
-range                                                  2
+range                                                  3
 ref_module                                             2
 ref_obj                                               15
 ref_typespec                                         118
@@ -264,7 +264,7 @@ type_parameter                                         2
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 assignment                                             1
-constant                                              49
+constant                                              51
 cont_assign                                            5
 design                                                 1
 gen_for                                                1
@@ -273,14 +273,14 @@ gen_scope_array                                       48
 int_typespec                                          76
 int_var                                                5
 logic_net                                              3
-logic_typespec                                         2
+logic_typespec                                         3
 module_inst                                            5
 named_begin                                            1
 operation                                              2
-param_assign                                          60
-parameter                                             64
+param_assign                                          61
+parameter                                             65
 port                                                   9
-range                                                  2
+range                                                  3
 ref_module                                             2
 ref_obj                                               17
 ref_typespec                                         138
@@ -369,6 +369,42 @@ design: (work@dut)
       |vpiParent:
       \_ref_module: work@q (u), line:18:29, endln:18:30
       |vpiName:o
+    |vpiParamAssign:
+    \_param_assign: , line:18:7, endln:18:27
+      |vpiParent:
+      \_ref_module: work@q (u), line:18:29, endln:18:30
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_logic_typespec: , line:18:15, endln:18:26
+        |vpiParent:
+        \_param_assign: , line:18:7, endln:18:27
+        |vpiRange:
+        \_range: , line:18:21, endln:18:26
+          |vpiParent:
+          \_logic_typespec: , line:18:15, endln:18:26
+          |vpiLeftRange:
+          \_constant: , line:18:22, endln:18:23
+            |vpiParent:
+            \_range: , line:18:21, endln:18:26
+            |vpiDecompile:5
+            |vpiSize:64
+            |UINT:5
+            |vpiConstType:9
+          |vpiRightRange:
+          \_constant: , line:18:24, endln:18:25
+            |vpiParent:
+            \_range: , line:18:21, endln:18:26
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.u.data_t), line:18:7, endln:18:27
+        |vpiParent:
+        \_param_assign: , line:18:7, endln:18:27
+        |vpiName:data_t
+        |vpiFullName:work@dut.u.data_t
   |vpiRefModule:
   \_ref_module: work@q (v), line:19:5, endln:19:6
     |vpiParent:

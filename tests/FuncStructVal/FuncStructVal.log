@@ -7413,7 +7413,7 @@ begin                                                 18
 bit_select                                            23
 bit_typespec                                         197
 bit_var                                               22
-constant                                             838
+constant                                             840
 cont_assign                                            8
 design                                                 1
 enum_const                                            36
@@ -7424,7 +7424,7 @@ function                                              12
 gen_if_else                                            2
 gen_scope                                              1
 gen_scope_array                                        1
-hier_path                                            456
+hier_path                                            457
 immediate_assert                                      14
 int_typespec                                         434
 int_var                                               16
@@ -7435,15 +7435,15 @@ logic_typespec                                       102
 logic_var                                             17
 module_inst                                            4
 named_begin                                            3
-operation                                            261
+operation                                            263
 package                                                6
-param_assign                                         112
-parameter                                            112
+param_assign                                         115
+parameter                                            115
 part_select                                            3
 port                                                   8
 range                                                142
 ref_module                                             3
-ref_obj                                             1087
+ref_obj                                             1091
 ref_typespec                                        1099
 return_stmt                                           10
 string_typespec                                      174
@@ -7461,7 +7461,7 @@ begin                                                 35
 bit_select                                            43
 bit_typespec                                         197
 bit_var                                               88
-constant                                             845
+constant                                             847
 cont_assign                                           10
 design                                                 1
 enum_const                                            36
@@ -7472,7 +7472,7 @@ function                                              24
 gen_if_else                                            2
 gen_scope                                              2
 gen_scope_array                                        2
-hier_path                                            910
+hier_path                                            911
 immediate_assert                                      28
 int_typespec                                         434
 int_var                                               52
@@ -7483,15 +7483,15 @@ logic_typespec                                       102
 logic_var                                             29
 module_inst                                            4
 named_begin                                            3
-operation                                            468
+operation                                            470
 package                                                6
-param_assign                                         112
-parameter                                            112
+param_assign                                         115
+parameter                                            115
 part_select                                            4
 port                                                   8
 range                                                142
 ref_module                                             3
-ref_obj                                             2120
+ref_obj                                             2124
 ref_typespec                                        1259
 return_stmt                                           20
 string_typespec                                      174
@@ -37406,6 +37406,37 @@ design: (work@top)
                 \_port: (popcount_o), line:653:21, endln:653:51
                 |vpiName:left_child_result
                 |vpiFullName:work@popcount.non_leaf_node.left_child.popcount_o.left_child_result
+            |vpiParamAssign:
+            \_param_assign: , line:650:17, endln:650:46
+              |vpiParent:
+              \_ref_module: work@popcount (left_child), line:651:10, endln:651:20
+              |vpiConnByName:1
+              |vpiOverriden:1
+              |vpiRhs:
+              \_operation: , line:650:30, endln:650:45
+                |vpiParent:
+                \_param_assign: , line:650:17, endln:650:46
+                |vpiOpType:12
+                |vpiOperand:
+                \_ref_obj: (work@popcount.non_leaf_node.left_child.PaddedWidth), line:650:30, endln:650:41
+                  |vpiParent:
+                  \_operation: , line:650:30, endln:650:45
+                  |vpiName:PaddedWidth
+                  |vpiFullName:work@popcount.non_leaf_node.left_child.PaddedWidth
+                |vpiOperand:
+                \_constant: , line:650:44, endln:650:45
+                  |vpiParent:
+                  \_operation: , line:650:30, endln:650:45
+                  |vpiDecompile:2
+                  |vpiSize:64
+                  |UINT:2
+                  |vpiConstType:9
+              |vpiLhs:
+              \_parameter: (work@popcount.non_leaf_node.left_child.INPUT_WIDTH), line:650:17, endln:650:46
+                |vpiParent:
+                \_param_assign: , line:650:17, endln:650:46
+                |vpiName:INPUT_WIDTH
+                |vpiFullName:work@popcount.non_leaf_node.left_child.INPUT_WIDTH
           |vpiStmt:
           \_ref_module: work@popcount (right_child), line:656:10, endln:656:21
             |vpiParent:
@@ -37474,6 +37505,37 @@ design: (work@top)
                 \_port: (popcount_o), line:658:22, endln:658:53
                 |vpiName:right_child_result
                 |vpiFullName:work@popcount.non_leaf_node.right_child.popcount_o.right_child_result
+            |vpiParamAssign:
+            \_param_assign: , line:655:17, endln:655:46
+              |vpiParent:
+              \_ref_module: work@popcount (right_child), line:656:10, endln:656:21
+              |vpiConnByName:1
+              |vpiOverriden:1
+              |vpiRhs:
+              \_operation: , line:655:30, endln:655:45
+                |vpiParent:
+                \_param_assign: , line:655:17, endln:655:46
+                |vpiOpType:12
+                |vpiOperand:
+                \_ref_obj: (work@popcount.non_leaf_node.right_child.PaddedWidth), line:655:30, endln:655:41
+                  |vpiParent:
+                  \_operation: , line:655:30, endln:655:45
+                  |vpiName:PaddedWidth
+                  |vpiFullName:work@popcount.non_leaf_node.right_child.PaddedWidth
+                |vpiOperand:
+                \_constant: , line:655:44, endln:655:45
+                  |vpiParent:
+                  \_operation: , line:655:30, endln:655:45
+                  |vpiDecompile:2
+                  |vpiSize:64
+                  |UINT:2
+                  |vpiConstType:9
+              |vpiLhs:
+              \_parameter: (work@popcount.non_leaf_node.right_child.INPUT_WIDTH), line:655:17, endln:655:46
+                |vpiParent:
+                \_param_assign: , line:655:17, endln:655:46
+                |vpiName:INPUT_WIDTH
+                |vpiFullName:work@popcount.non_leaf_node.right_child.INPUT_WIDTH
   |vpiEndLabel:popcount
 |uhdmallModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/FuncStructVal/dut.sv, line:611:1, endln:621:10
@@ -37522,6 +37584,34 @@ design: (work@top)
     |vpiDefName:work@popcount
     |vpiActual:
     \_module_inst: work@popcount (work@popcount), file:${SURELOG_DIR}/tests/FuncStructVal/dut.sv, line:623:1, endln:664:21
+    |vpiParamAssign:
+    \_param_assign: , line:618:9, endln:618:46
+      |vpiParent:
+      \_ref_module: work@popcount (u1), line:619:7, endln:619:9
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_hier_path: (CVA6Cfg.INSTR_PER_FETCH), line:618:22, endln:618:45
+        |vpiParent:
+        \_param_assign: , line:618:9, endln:618:46
+        |vpiActual:
+        \_ref_obj: (CVA6Cfg), line:618:22, endln:618:29
+          |vpiParent:
+          \_hier_path: (CVA6Cfg.INSTR_PER_FETCH), line:618:22, endln:618:45
+          |vpiName:CVA6Cfg
+        |vpiActual:
+        \_ref_obj: (work@top.u1.INSTR_PER_FETCH), line:618:30, endln:618:45
+          |vpiParent:
+          \_hier_path: (CVA6Cfg.INSTR_PER_FETCH), line:618:22, endln:618:45
+          |vpiName:INSTR_PER_FETCH
+          |vpiFullName:work@top.u1.INSTR_PER_FETCH
+        |vpiName:CVA6Cfg.INSTR_PER_FETCH
+      |vpiLhs:
+      \_parameter: (work@top.u1.INPUT_WIDTH), line:618:9, endln:618:46
+        |vpiParent:
+        \_param_assign: , line:618:9, endln:618:46
+        |vpiName:INPUT_WIDTH
+        |vpiFullName:work@top.u1.INPUT_WIDTH
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/FuncStructVal/dut.sv, line:611:1, endln:621:10
   |vpiParent:
@@ -37651,7 +37741,7 @@ design: (work@top)
       \_module_inst: work@popcount (work@top.u1), file:${SURELOG_DIR}/tests/FuncStructVal/dut.sv, line:617:2, endln:619:12
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:624:42, endln:624:43
+      \_constant: , line:618:22, endln:618:45
         |vpiParent:
         \_param_assign: , line:624:28, endln:624:43
         |vpiDecompile:2
@@ -37660,7 +37750,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.u1)
           |vpiParent:
-          \_constant: , line:624:42, endln:624:43
+          \_constant: , line:618:22, endln:618:45
           |vpiFullName:work@top.u1
           |vpiActual:
           \_int_typespec: , line:624:15, endln:624:27

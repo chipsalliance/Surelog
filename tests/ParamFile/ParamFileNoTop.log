@@ -231,11 +231,11 @@ logic_typespec                                         2
 module_inst                                            2
 named_begin                                            2
 operation                                              2
-param_assign                                           2
-parameter                                              2
+param_assign                                           3
+parameter                                              3
 port                                                   3
 ref_module                                             1
-ref_obj                                                8
+ref_obj                                                9
 ref_typespec                                           6
 string_typespec                                        2
 sys_func_call                                          2
@@ -336,6 +336,24 @@ design: (unnamed)
         |vpiFullName:work@dut.u_ram.out.o
         |vpiActual:
         \_logic_net: (work@dut.o), line:3:26, endln:3:27
+    |vpiParamAssign:
+    \_param_assign: , line:6:6, endln:6:32
+      |vpiParent:
+      \_ref_module: work@ram_1p (u_ram), line:7:6, endln:7:11
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@dut.u_ram.SRAMInitFile), line:6:19, endln:6:31
+        |vpiParent:
+        \_param_assign: , line:6:6, endln:6:32
+        |vpiName:SRAMInitFile
+        |vpiFullName:work@dut.u_ram.SRAMInitFile
+      |vpiLhs:
+      \_parameter: (work@dut.u_ram.MemInitFile), line:6:6, endln:6:32
+        |vpiParent:
+        \_param_assign: , line:6:6, endln:6:32
+        |vpiName:MemInitFile
+        |vpiFullName:work@dut.u_ram.MemInitFile
 |uhdmallModules:
 \_module_inst: work@ram_1p (work@ram_1p), file:${SURELOG_DIR}/tests/ParamFile/dut.sv, line:12:1, endln:30:10
   |vpiParent:

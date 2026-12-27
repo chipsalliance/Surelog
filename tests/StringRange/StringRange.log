@@ -1753,7 +1753,7 @@ always                                                 1
 assignment                                            13
 begin                                                  8
 case_item                                              3
-constant                                             134
+constant                                             137
 cont_assign                                           15
 design                                                 1
 for_stmt                                               1
@@ -1777,8 +1777,8 @@ logic_typespec                                        56
 logic_var                                              2
 module_inst                                            7
 operation                                             33
-param_assign                                          13
-parameter                                            301
+param_assign                                          16
+parameter                                            304
 part_select                                            1
 port                                                  38
 range                                                 36
@@ -1795,7 +1795,7 @@ always                                                 2
 assignment                                            50
 begin                                                 13
 case_item                                              3
-constant                                             130
+constant                                             133
 cont_assign                                           23
 design                                                 1
 for_stmt                                               5
@@ -1819,8 +1819,8 @@ logic_typespec                                        54
 logic_var                                              1
 module_inst                                            7
 operation                                             73
-param_assign                                          13
-parameter                                            301
+param_assign                                          16
+parameter                                            304
 part_select                                            5
 port                                                  38
 range                                                 34
@@ -3802,6 +3802,25 @@ design: (work@top)
         |vpiFullName:work@top.e2.d2
         |vpiActual:
         \_logic_net: (work@top.d2), line:43:21, endln:43:23
+    |vpiParamAssign:
+    \_param_assign: , line:45:15, endln:45:20
+      |vpiParent:
+      \_ref_module: work@Example (e2), line:45:22, endln:45:24
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:45:15, endln:45:20
+        |vpiParent:
+        \_param_assign: , line:45:15, endln:45:20
+        |vpiDecompile:"FOO"
+        |vpiSize:24
+        |STRING:FOO
+        |vpiConstType:6
+      |vpiLhs:
+      \_parameter: (work@top.e2.OUTPUT), line:45:15, endln:45:20
+        |vpiParent:
+        \_param_assign: , line:45:15, endln:45:20
+        |vpiName:OUTPUT
+        |vpiFullName:work@top.e2.OUTPUT
   |vpiRefModule:
   \_ref_module: work@Example (e3), line:46:22, endln:46:24
     |vpiParent:
@@ -3858,6 +3877,25 @@ design: (work@top)
         |vpiFullName:work@top.e3.d3
         |vpiActual:
         \_logic_net: (work@top.d3), line:43:25, endln:43:27
+    |vpiParamAssign:
+    \_param_assign: , line:46:15, endln:46:20
+      |vpiParent:
+      \_ref_module: work@Example (e3), line:46:22, endln:46:24
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:46:15, endln:46:20
+        |vpiParent:
+        \_param_assign: , line:46:15, endln:46:20
+        |vpiDecompile:"BAR"
+        |vpiSize:24
+        |STRING:BAR
+        |vpiConstType:6
+      |vpiLhs:
+      \_parameter: (work@top.e3.OUTPUT), line:46:15, endln:46:20
+        |vpiParent:
+        \_param_assign: , line:46:15, endln:46:20
+        |vpiName:OUTPUT
+        |vpiFullName:work@top.e3.OUTPUT
   |vpiRefModule:
   \_ref_module: work@Example (e4), line:47:22, endln:47:24
     |vpiParent:
@@ -3914,6 +3952,25 @@ design: (work@top)
         |vpiFullName:work@top.e4.d4
         |vpiActual:
         \_logic_net: (work@top.d4), line:43:29, endln:43:31
+    |vpiParamAssign:
+    \_param_assign: , line:47:15, endln:47:20
+      |vpiParent:
+      \_ref_module: work@Example (e4), line:47:22, endln:47:24
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:47:15, endln:47:20
+        |vpiParent:
+        \_param_assign: , line:47:15, endln:47:20
+        |vpiDecompile:"BAZ"
+        |vpiSize:24
+        |STRING:BAZ
+        |vpiConstType:6
+      |vpiLhs:
+      \_parameter: (work@top.e4.OUTPUT), line:47:15, endln:47:20
+        |vpiParent:
+        \_param_assign: , line:47:15, endln:47:20
+        |vpiName:OUTPUT
+        |vpiFullName:work@top.e4.OUTPUT
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/StringRange/dut.sv, line:39:1, endln:86:10
   |vpiParent:

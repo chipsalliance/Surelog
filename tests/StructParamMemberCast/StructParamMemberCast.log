@@ -419,12 +419,12 @@ module_inst                                            4
 named_begin                                            1
 operation                                             25
 package                                                2
-param_assign                                           8
-parameter                                             14
+param_assign                                           9
+parameter                                             15
 port                                                  15
 range                                                 49
 ref_module                                             1
-ref_obj                                               48
+ref_obj                                               49
 ref_typespec                                          75
 string_typespec                                        8
 struct_typespec                                       12
@@ -452,12 +452,12 @@ module_inst                                            4
 named_begin                                            1
 operation                                             31
 package                                                2
-param_assign                                           8
-parameter                                             14
+param_assign                                           9
+parameter                                             15
 port                                                  15
 range                                                 49
 ref_module                                             1
-ref_obj                                               58
+ref_obj                                               59
 ref_typespec                                          77
 string_typespec                                        8
 struct_typespec                                       12
@@ -1260,6 +1260,24 @@ design: (work@top)
         |vpiFullName:work@top.u.wr.wr
         |vpiActual:
         \_logic_net: (work@top.wr), line:16:94, endln:16:96
+    |vpiParamAssign:
+    \_param_assign: , line:17:9, endln:17:17
+      |vpiParent:
+      \_ref_module: work@dut (u), line:17:19, endln:17:20
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.u.CFG), line:17:13, endln:17:16
+        |vpiParent:
+        \_param_assign: , line:17:9, endln:17:17
+        |vpiName:CFG
+        |vpiFullName:work@top.u.CFG
+      |vpiLhs:
+      \_parameter: (work@top.u.pt), line:17:9, endln:17:17
+        |vpiParent:
+        \_param_assign: , line:17:9, endln:17:17
+        |vpiName:pt
+        |vpiFullName:work@top.u.pt
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/StructParamMemberCast/dut.sv, line:16:1, endln:18:10
   |vpiParent:

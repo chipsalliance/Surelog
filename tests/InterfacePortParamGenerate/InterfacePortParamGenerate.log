@@ -470,7 +470,7 @@ AST_DEBUG_END
 always                                                 2
 assignment                                             2
 begin                                                  1
-constant                                              44
+constant                                              46
 cont_assign                                            6
 design                                                 1
 event_control                                          2
@@ -491,8 +491,8 @@ modport                                                7
 module_inst                                            5
 named_begin                                            2
 operation                                              5
-param_assign                                           5
-parameter                                              5
+param_assign                                           7
+parameter                                              7
 port                                                  31
 range                                                 18
 ref_module                                             4
@@ -504,7 +504,7 @@ ref_typespec                                          57
 always                                                 2
 assignment                                             2
 begin                                                  1
-constant                                              44
+constant                                              46
 cont_assign                                           10
 design                                                 1
 event_control                                          2
@@ -525,8 +525,8 @@ modport                                                5
 module_inst                                            5
 named_begin                                            2
 operation                                              5
-param_assign                                           5
-parameter                                              5
+param_assign                                           7
+parameter                                              7
 port                                                  31
 range                                                 18
 ref_module                                             4
@@ -1217,6 +1217,26 @@ design: (work@top)
         |vpiFullName:work@top.bus_a.clk.clk
         |vpiActual:
         \_logic_net: (work@top.clk), line:22:25, endln:22:28
+    |vpiParamAssign:
+    \_param_assign: , line:23:14, endln:23:21
+      |vpiParent:
+      \_ref_module: work@bus_if (bus_a), line:23:23, endln:23:28
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:23:19, endln:23:20
+        |vpiParent:
+        \_param_assign: , line:23:14, endln:23:21
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.bus_a.DLY), line:23:14, endln:23:21
+        |vpiParent:
+        \_param_assign: , line:23:14, endln:23:21
+        |vpiName:DLY
+        |vpiFullName:work@top.bus_a.DLY
   |vpiRefModule:
   \_ref_module: work@bus_if (bus_b), line:24:23, endln:24:28
     |vpiParent:
@@ -1238,6 +1258,26 @@ design: (work@top)
         |vpiFullName:work@top.bus_b.clk.clk
         |vpiActual:
         \_logic_net: (work@top.clk), line:22:25, endln:22:28
+    |vpiParamAssign:
+    \_param_assign: , line:24:14, endln:24:21
+      |vpiParent:
+      \_ref_module: work@bus_if (bus_b), line:24:23, endln:24:28
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:24:19, endln:24:20
+        |vpiParent:
+        \_param_assign: , line:24:14, endln:24:21
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.bus_b.DLY), line:24:14, endln:24:21
+        |vpiParent:
+        \_param_assign: , line:24:14, endln:24:21
+        |vpiName:DLY
+        |vpiFullName:work@top.bus_b.DLY
   |vpiRefModule:
   \_ref_module: work@consumer (u_a), line:27:14, endln:27:17
     |vpiParent:
@@ -1985,7 +2025,7 @@ design: (work@top)
         \_interface_inst: work@bus_if (work@top.u_a.sub), file:${SURELOG_DIR}/tests/InterfacePortParamGenerate/dut.sv, line:27:0
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:6:40, endln:6:41
+        \_constant: , line:23:19, endln:23:20
           |vpiParent:
           \_param_assign: , line:6:34, endln:6:41
           |vpiDecompile:1
@@ -1994,7 +2034,7 @@ design: (work@top)
           |vpiTypespec:
           \_ref_typespec: (work@top.u_a.sub)
             |vpiParent:
-            \_constant: , line:6:40, endln:6:41
+            \_constant: , line:23:19, endln:23:20
             |vpiFullName:work@top.u_a.sub
             |vpiActual:
             \_int_typespec: , line:6:30, endln:6:33
@@ -2307,7 +2347,7 @@ design: (work@top)
         \_interface_inst: work@bus_if (work@top.u_b.sub), file:${SURELOG_DIR}/tests/InterfacePortParamGenerate/dut.sv, line:28:0
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:6:40, endln:6:41
+        \_constant: , line:24:19, endln:24:20
           |vpiParent:
           \_param_assign: , line:6:34, endln:6:41
           |vpiDecompile:0
@@ -2316,7 +2356,7 @@ design: (work@top)
           |vpiTypespec:
           \_ref_typespec: (work@top.u_b.sub)
             |vpiParent:
-            \_constant: , line:6:40, endln:6:41
+            \_constant: , line:24:19, endln:24:20
             |vpiFullName:work@top.u_b.sub
             |vpiActual:
             \_int_typespec: , line:6:30, endln:6:33

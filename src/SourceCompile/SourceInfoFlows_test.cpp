@@ -462,8 +462,9 @@ TEST_F(SourceInfoFlows, SvSingleShotPositions) {
   EXPECT_EQ(where(a.design(), a.dir(), "port", "clk"),
             (std::set<std::string>{"sub.sv:3:25-3:28", "top.sv:1:25-1:28",
                                    "top.sv:3:20-3:29"}));
+  // The declaration, and the override `.N(3)` the definition of top holds.
   EXPECT_EQ(where(a.design(), a.dir(), "parameter", "N"),
-            (std::set<std::string>{"sub.sv:2:28-2:29"}));
+            (std::set<std::string>{"sub.sv:2:28-2:29", "top.sv:3:9-3:14"}));
   // The tab counts as one column.
   EXPECT_EQ(
       where(a.design(), a.dir(), "ref_obj", "r"),

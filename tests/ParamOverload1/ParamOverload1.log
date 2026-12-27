@@ -193,16 +193,16 @@ AST_DEBUG_END
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 array_typespec                                         5
 bit_select                                             1
-constant                                              40
+constant                                              43
 cont_assign                                            3
 design                                                 1
 int_typespec                                          15
 int_var                                                4
 logic_net                                              2
 module_inst                                            6
-operation                                             11
-param_assign                                           4
-parameter                                              4
+operation                                             12
+param_assign                                           6
+parameter                                              6
 port                                                   9
 range                                                  8
 ref_module                                             3
@@ -213,16 +213,16 @@ ref_typespec                                          21
 === UHDM Object Stats Begin (Elaborated Model) ===
 array_typespec                                         5
 bit_select                                             2
-constant                                              40
+constant                                              43
 cont_assign                                            6
 design                                                 1
 int_typespec                                          15
 int_var                                                4
 logic_net                                              2
 module_inst                                            6
-operation                                             11
-param_assign                                           4
-parameter                                              4
+operation                                             12
+param_assign                                           6
+parameter                                              6
 port                                                   9
 range                                                  8
 ref_module                                             3
@@ -438,6 +438,35 @@ design: (work@top)
         |vpiFullName:work@top.u_dut1.x.o
         |vpiActual:
         \_logic_net: (work@top.o), line:6:23, endln:6:24
+    |vpiParamAssign:
+    \_param_assign: , line:7:10, endln:7:27
+      |vpiParent:
+      \_ref_module: work@dut (u_dut1), line:7:29, endln:7:35
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_operation: , line:7:13, endln:7:26
+        |vpiParent:
+        \_param_assign: , line:7:10, endln:7:27
+        |vpiOpType:75
+        |vpiOperand:
+        \_constant: , line:7:15, endln:7:19
+          |vpiDecompile:1000
+          |vpiSize:64
+          |UINT:1000
+          |vpiConstType:9
+        |vpiOperand:
+        \_constant: , line:7:21, endln:7:25
+          |vpiDecompile:2000
+          |vpiSize:64
+          |UINT:2000
+          |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.u_dut1.P), line:7:10, endln:7:27
+        |vpiParent:
+        \_param_assign: , line:7:10, endln:7:27
+        |vpiName:P
+        |vpiFullName:work@top.u_dut1.P
   |vpiRefModule:
   \_ref_module: work@dut (u_dut2), line:8:8, endln:8:14
     |vpiParent:
@@ -480,6 +509,26 @@ design: (work@top)
         |vpiFullName:work@top.u_dut3.x.o
         |vpiActual:
         \_logic_net: (work@top.o), line:6:23, endln:6:24
+    |vpiParamAssign:
+    \_param_assign: , line:9:10, endln:9:18
+      |vpiParent:
+      \_ref_module: work@dut (u_dut3), line:9:20, endln:9:26
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:9:13, endln:9:17
+        |vpiParent:
+        \_param_assign: , line:9:10, endln:9:18
+        |vpiDecompile:3000
+        |vpiSize:64
+        |UINT:3000
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.u_dut3.P), line:9:10, endln:9:18
+        |vpiParent:
+        \_param_assign: , line:9:10, endln:9:18
+        |vpiName:P
+        |vpiFullName:work@top.u_dut3.P
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ParamOverload1/dut.sv, line:6:1, endln:10:10
   |vpiParent:

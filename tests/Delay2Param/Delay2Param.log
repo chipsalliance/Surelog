@@ -420,13 +420,13 @@ logic_net                                             24
 logic_typespec                                         6
 module_inst                                            6
 operation                                              6
-param_assign                                          16
-parameter                                             16
+param_assign                                          19
+parameter                                             19
 port                                                  12
 prim_term                                              4
 range                                                  6
 ref_module                                             2
-ref_obj                                               26
+ref_obj                                               29
 ref_typespec                                          26
 sys_func_call                                          3
 table_entry                                            2
@@ -443,13 +443,13 @@ logic_net                                             24
 logic_typespec                                         6
 module_inst                                            6
 operation                                              6
-param_assign                                          16
-parameter                                             16
+param_assign                                          19
+parameter                                             19
 port                                                  12
 prim_term                                              4
 range                                                  6
 ref_module                                             2
-ref_obj                                               26
+ref_obj                                               29
 ref_typespec                                          26
 sys_func_call                                          3
 table_entry                                            2
@@ -1025,6 +1025,23 @@ design: (work@iNToRecFN)
         |vpiFullName:work@iNToRecFN.iNToRawFN.sExp
         |vpiActual:
         \_logic_net: (work@iNToRecFN.sExp), line:24:43, endln:24:47
+    |vpiParamAssign:
+    \_param_assign: , line:24:13, endln:24:21
+      |vpiParent:
+      \_ref_module: work@iNToRawFN (iNToRawFN), line:24:23, endln:24:32
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@iNToRecFN.iNToRawFN.intWidth), line:24:13, endln:24:21
+        |vpiParent:
+        \_param_assign: , line:24:13, endln:24:21
+        |vpiName:intWidth
+        |vpiFullName:work@iNToRecFN.iNToRawFN.intWidth
+      |vpiLhs:
+      \_parameter: (work@iNToRecFN.iNToRawFN.intWidth), line:24:13, endln:24:21
+        |vpiParent:
+        \_param_assign: , line:24:13, endln:24:21
+        |vpiName:intWidth
+        |vpiFullName:work@iNToRecFN.iNToRawFN.intWidth
   |vpiRefModule:
   \_ref_module: work@iNToRawFN3 (iNToRawFN3), line:25:35, endln:25:45
     |vpiParent:
@@ -1057,6 +1074,40 @@ design: (work@iNToRecFN)
         |vpiFullName:work@iNToRecFN.iNToRawFN3.sExp
         |vpiActual:
         \_logic_net: (work@iNToRecFN.sExp), line:24:43, endln:24:47
+    |vpiParamAssign:
+    \_param_assign: , line:25:14, endln:25:22
+      |vpiParent:
+      \_ref_module: work@iNToRawFN3 (iNToRawFN3), line:25:35, endln:25:45
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@iNToRecFN.iNToRawFN3.intWidth), line:25:14, endln:25:22
+        |vpiParent:
+        \_param_assign: , line:25:14, endln:25:22
+        |vpiName:intWidth
+        |vpiFullName:work@iNToRecFN.iNToRawFN3.intWidth
+      |vpiLhs:
+      \_parameter: (work@iNToRecFN.iNToRawFN3.intWidth), line:25:14, endln:25:22
+        |vpiParent:
+        \_param_assign: , line:25:14, endln:25:22
+        |vpiName:intWidth
+        |vpiFullName:work@iNToRecFN.iNToRawFN3.intWidth
+    |vpiParamAssign:
+    \_param_assign: , line:25:24, endln:25:33
+      |vpiParent:
+      \_ref_module: work@iNToRawFN3 (iNToRawFN3), line:25:35, endln:25:45
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@iNToRecFN.iNToRawFN3.intWidth2), line:25:24, endln:25:33
+        |vpiParent:
+        \_param_assign: , line:25:24, endln:25:33
+        |vpiName:intWidth2
+        |vpiFullName:work@iNToRecFN.iNToRawFN3.intWidth2
+      |vpiLhs:
+      \_parameter: (work@iNToRecFN.iNToRawFN3.intWidth2), line:25:24, endln:25:33
+        |vpiParent:
+        \_param_assign: , line:25:24, endln:25:33
+        |vpiName:intWidth2
+        |vpiFullName:work@iNToRecFN.iNToRawFN3.intWidth2
 |uhdmtopModules:
 \_module_inst: work@iNToRecFN (work@iNToRecFN), file:${SURELOG_DIR}/tests/Delay2Param/dut.sv, line:23:1, endln:29:10
   |vpiParent:
@@ -1196,7 +1247,7 @@ design: (work@iNToRecFN)
       \_module_inst: work@iNToRawFN (work@iNToRecFN.iNToRawFN), file:${SURELOG_DIR}/tests/Delay2Param/dut.sv, line:24:2, endln:24:49
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:1:40, endln:1:41
+      \_constant: , line:24:13, endln:24:21
         |vpiParent:
         \_param_assign: , line:1:29, endln:1:41
         |vpiDecompile:64
@@ -1205,7 +1256,7 @@ design: (work@iNToRecFN)
         |vpiTypespec:
         \_ref_typespec: (work@iNToRecFN.iNToRawFN)
           |vpiParent:
-          \_constant: , line:1:40, endln:1:41
+          \_constant: , line:24:13, endln:24:21
           |vpiFullName:work@iNToRecFN.iNToRawFN
           |vpiActual:
           \_int_typespec: , line:1:19, endln:1:41
@@ -1359,7 +1410,7 @@ design: (work@iNToRecFN)
       \_module_inst: work@iNToRawFN3 (work@iNToRecFN.iNToRawFN3), file:${SURELOG_DIR}/tests/Delay2Param/dut.sv, line:25:2, endln:25:62
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:6:41, endln:6:42
+      \_constant: , line:25:14, endln:25:22
         |vpiParent:
         \_param_assign: , line:6:30, endln:6:42
         |vpiDecompile:64
@@ -1368,7 +1419,7 @@ design: (work@iNToRecFN)
         |vpiTypespec:
         \_ref_typespec: (work@iNToRecFN.iNToRawFN3)
           |vpiParent:
-          \_constant: , line:6:41, endln:6:42
+          \_constant: , line:25:14, endln:25:22
           |vpiFullName:work@iNToRecFN.iNToRawFN3
           |vpiActual:
           \_int_typespec: , line:6:20, endln:6:42
@@ -1381,7 +1432,7 @@ design: (work@iNToRecFN)
       \_module_inst: work@iNToRawFN3 (work@iNToRecFN.iNToRawFN3), file:${SURELOG_DIR}/tests/Delay2Param/dut.sv, line:25:2, endln:25:62
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:6:66, endln:6:67
+      \_constant: , line:25:24, endln:25:33
         |vpiParent:
         \_param_assign: , line:6:54, endln:6:67
         |vpiDecompile:64
@@ -1390,7 +1441,7 @@ design: (work@iNToRecFN)
         |vpiTypespec:
         \_ref_typespec: (work@iNToRecFN.iNToRawFN3)
           |vpiParent:
-          \_constant: , line:6:66, endln:6:67
+          \_constant: , line:25:24, endln:25:33
           |vpiFullName:work@iNToRecFN.iNToRawFN3
           |vpiActual:
           \_int_typespec: , line:6:44, endln:6:67

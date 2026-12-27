@@ -229,11 +229,11 @@ logic_typespec                                         6
 module_inst                                            4
 named_begin                                            2
 operation                                              2
-param_assign                                           4
-parameter                                              4
+param_assign                                           5
+parameter                                              5
 port                                                   5
 ref_module                                             1
-ref_obj                                               11
+ref_obj                                               12
 ref_typespec                                          11
 string_typespec                                        3
 sys_func_call                                          2
@@ -327,6 +327,24 @@ design: (work@dut)
         |vpiFullName:work@dut.u_ram.out.o
         |vpiActual:
         \_logic_net: (work@dut.o), line:3:26, endln:3:27
+    |vpiParamAssign:
+    \_param_assign: , line:6:6, endln:6:32
+      |vpiParent:
+      \_ref_module: work@ram_1p (u_ram), line:7:6, endln:7:11
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@dut.u_ram.SRAMInitFile), line:6:19, endln:6:31
+        |vpiParent:
+        \_param_assign: , line:6:6, endln:6:32
+        |vpiName:SRAMInitFile
+        |vpiFullName:work@dut.u_ram.SRAMInitFile
+      |vpiLhs:
+      \_parameter: (work@dut.u_ram.MemInitFile), line:6:6, endln:6:32
+        |vpiParent:
+        \_param_assign: , line:6:6, endln:6:32
+        |vpiName:MemInitFile
+        |vpiFullName:work@dut.u_ram.MemInitFile
 |uhdmallModules:
 \_module_inst: work@ram_1p (work@ram_1p), file:${SURELOG_DIR}/tests/ParamFile/dut.sv, line:12:1, endln:30:10
   |vpiParent:
@@ -622,7 +640,7 @@ design: (work@dut)
       \_module_inst: work@ram_1p (work@dut.u_ram), file:${SURELOG_DIR}/tests/ParamFile/dut.sv, line:5:4, endln:9:6
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:13:37, endln:13:39
+      \_constant: , line:6:19, endln:6:31
         |vpiParent:
         \_param_assign: , line:13:23, endln:13:39
         |vpiDecompile:/blah
@@ -631,7 +649,7 @@ design: (work@dut)
         |vpiTypespec:
         \_ref_typespec: (work@dut.u_ram)
           |vpiParent:
-          \_constant: , line:13:37, endln:13:39
+          \_constant: , line:6:19, endln:6:31
           |vpiFullName:work@dut.u_ram
           |vpiActual:
           \_string_typespec: 

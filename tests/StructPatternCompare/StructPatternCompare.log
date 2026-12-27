@@ -67,7 +67,7 @@ assignment                                             2
 begin                                                  2
 bit_select                                            62
 bit_typespec                                          32
-constant                                             776
+constant                                             778
 cont_assign                                           38
 design                                                 1
 gen_for                                                2
@@ -83,8 +83,8 @@ module_inst                                            5
 named_begin                                           12
 operation                                            153
 package                                                2
-param_assign                                          92
-parameter                                            136
+param_assign                                          94
+parameter                                            138
 port                                                  43
 range                                                274
 ref_module                                             2
@@ -103,7 +103,7 @@ assignment                                             2
 begin                                                  2
 bit_select                                           106
 bit_typespec                                          32
-constant                                             776
+constant                                             778
 cont_assign                                           66
 design                                                 1
 gen_for                                                2
@@ -119,8 +119,8 @@ module_inst                                            5
 named_begin                                           12
 operation                                            192
 package                                                2
-param_assign                                         128
-parameter                                            136
+param_assign                                         130
+parameter                                            138
 port                                                  43
 range                                                274
 ref_module                                             2
@@ -2647,6 +2647,26 @@ design: (work@dut)
         |vpiFullName:work@dut.u0.q.q0
         |vpiActual:
         \_logic_net: (work@dut.q0), line:36:32, endln:36:34
+    |vpiParamAssign:
+    \_param_assign: , line:46:9, endln:46:17
+      |vpiParent:
+      \_ref_module: work@cfg (u0), line:46:19, endln:46:21
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:46:15, endln:46:16
+        |vpiParent:
+        \_param_assign: , line:46:9, endln:46:17
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.u0.Bank), line:46:9, endln:46:17
+        |vpiParent:
+        \_param_assign: , line:46:9, endln:46:17
+        |vpiName:Bank
+        |vpiFullName:work@dut.u0.Bank
   |vpiRefModule:
   \_ref_module: work@cfg (u1), line:47:19, endln:47:21
     |vpiParent:
@@ -2688,6 +2708,26 @@ design: (work@dut)
         |vpiFullName:work@dut.u1.q.q1
         |vpiActual:
         \_logic_net: (work@dut.q1), line:36:36, endln:36:38
+    |vpiParamAssign:
+    \_param_assign: , line:47:9, endln:47:17
+      |vpiParent:
+      \_ref_module: work@cfg (u1), line:47:19, endln:47:21
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:47:15, endln:47:16
+        |vpiParent:
+        \_param_assign: , line:47:9, endln:47:17
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.u1.Bank), line:47:9, endln:47:17
+        |vpiParent:
+        \_param_assign: , line:47:9, endln:47:17
+        |vpiName:Bank
+        |vpiFullName:work@dut.u1.Bank
   |vpiGenStmt:
   \_gen_for: 
     |vpiParent:
@@ -3771,7 +3811,7 @@ design: (work@dut)
       \_module_inst: work@cfg (work@dut.u0), file:${SURELOG_DIR}/tests/StructPatternCompare/dut.sv, line:46:3, endln:46:47
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:18:62, endln:18:63
+      \_constant: , line:46:15, endln:46:16
         |vpiParent:
         \_param_assign: , line:18:55, endln:18:63
         |vpiDecompile:0
@@ -3780,7 +3820,7 @@ design: (work@dut)
         |vpiTypespec:
         \_ref_typespec: (work@dut.u0)
           |vpiParent:
-          \_constant: , line:18:62, endln:18:63
+          \_constant: , line:46:15, endln:46:16
           |vpiFullName:work@dut.u0
           |vpiActual:
           \_logic_typespec: , line:18:37, endln:18:54
@@ -5812,7 +5852,7 @@ design: (work@dut)
       \_module_inst: work@cfg (work@dut.u1), file:${SURELOG_DIR}/tests/StructPatternCompare/dut.sv, line:47:3, endln:47:47
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:18:62, endln:18:63
+      \_constant: , line:47:15, endln:47:16
         |vpiParent:
         \_param_assign: , line:18:55, endln:18:63
         |vpiDecompile:1
@@ -5821,7 +5861,7 @@ design: (work@dut)
         |vpiTypespec:
         \_ref_typespec: (work@dut.u1)
           |vpiParent:
-          \_constant: , line:18:62, endln:18:63
+          \_constant: , line:47:15, endln:47:16
           |vpiFullName:work@dut.u1
           |vpiActual:
           \_logic_typespec: , line:18:37, endln:18:54

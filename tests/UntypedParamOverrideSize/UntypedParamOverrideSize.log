@@ -353,7 +353,7 @@ AST_DEBUG_END
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 begin                                                  1
 bit_select                                            58
-constant                                             264
+constant                                             266
 cont_assign                                          116
 design                                                 1
 gen_region                                             1
@@ -364,8 +364,8 @@ logic_net                                            124
 logic_typespec                                       128
 module_inst                                            4
 operation                                            176
-param_assign                                           4
-parameter                                             62
+param_assign                                           6
+parameter                                             64
 port                                                  10
 range                                                130
 ref_module                                             1
@@ -376,7 +376,7 @@ ref_typespec                                         194
 === UHDM Object Stats Begin (Elaborated Model) ===
 begin                                                  1
 bit_select                                           116
-constant                                             264
+constant                                             266
 cont_assign                                          232
 design                                                 1
 gen_region                                             1
@@ -387,8 +387,8 @@ logic_net                                            124
 logic_typespec                                       128
 module_inst                                            4
 operation                                            350
-param_assign                                           4
-parameter                                             62
+param_assign                                           6
+parameter                                             64
 port                                                  10
 range                                                130
 ref_module                                             1
@@ -499,6 +499,46 @@ design: (work@dut)
         |vpiFullName:work@dut.u.state_out.state_out
         |vpiActual:
         \_logic_net: (work@dut.state_out), line:22:60, endln:22:69
+    |vpiParamAssign:
+    \_param_assign: , line:24:5, endln:24:20
+      |vpiParent:
+      \_ref_module: work@lfsr_like (u), line:26:3, endln:26:4
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:24:17, endln:24:19
+        |vpiParent:
+        \_param_assign: , line:24:5, endln:24:20
+        |vpiDecompile:58
+        |vpiSize:64
+        |UINT:58
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.u.LFSR_WIDTH), line:24:5, endln:24:20
+        |vpiParent:
+        \_param_assign: , line:24:5, endln:24:20
+        |vpiName:LFSR_WIDTH
+        |vpiFullName:work@dut.u.LFSR_WIDTH
+    |vpiParamAssign:
+    \_param_assign: , line:25:5, endln:25:31
+      |vpiParent:
+      \_ref_module: work@lfsr_like (u), line:26:3, endln:26:4
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:25:16, endln:25:30
+        |vpiParent:
+        \_param_assign: , line:25:5, endln:25:31
+        |vpiDecompile:58'h8000000001
+        |vpiSize:58
+        |HEX:8000000001
+        |vpiConstType:5
+      |vpiLhs:
+      \_parameter: (work@dut.u.LFSR_POLY), line:25:5, endln:25:31
+        |vpiParent:
+        \_param_assign: , line:25:5, endln:25:31
+        |vpiName:LFSR_POLY
+        |vpiFullName:work@dut.u.LFSR_POLY
 |uhdmallModules:
 \_module_inst: work@lfsr_like (work@lfsr_like), file:${SURELOG_DIR}/tests/UntypedParamOverrideSize/dut.sv, line:6:1, endln:20:10
   |vpiParent:
@@ -762,7 +802,7 @@ design: (work@dut)
       \_module_inst: work@lfsr_like (work@dut.u), file:${SURELOG_DIR}/tests/UntypedParamOverrideSize/dut.sv, line:23:1, endln:29:3
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:7:28, endln:7:30
+      \_constant: , line:24:17, endln:24:19
         |vpiParent:
         \_param_assign: , line:7:15, endln:7:30
         |vpiDecompile:58
@@ -771,7 +811,7 @@ design: (work@dut)
         |vpiTypespec:
         \_ref_typespec: (work@dut.u)
           |vpiParent:
-          \_constant: , line:7:28, endln:7:30
+          \_constant: , line:24:17, endln:24:19
           |vpiFullName:work@dut.u
           |vpiActual:
           \_int_typespec: , line:7:5, endln:7:30
@@ -784,7 +824,7 @@ design: (work@dut)
       \_module_inst: work@lfsr_like (work@dut.u), file:${SURELOG_DIR}/tests/UntypedParamOverrideSize/dut.sv, line:23:1, endln:29:3
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:8:27, endln:8:39
+      \_constant: , line:25:16, endln:25:30
         |vpiParent:
         \_param_assign: , line:8:15, endln:8:39
         |vpiDecompile:58'h8000000001
@@ -793,7 +833,7 @@ design: (work@dut)
         |vpiTypespec:
         \_ref_typespec: (work@dut.u)
           |vpiParent:
-          \_constant: , line:8:27, endln:8:39
+          \_constant: , line:25:16, endln:25:30
           |vpiFullName:work@dut.u
           |vpiActual:
           \_int_typespec: , line:8:5, endln:8:39
