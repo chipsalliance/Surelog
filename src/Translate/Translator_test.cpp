@@ -36,6 +36,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <atomic>
 #include <cstdlib>
 #include <filesystem>
@@ -53,7 +54,16 @@ std::string readFile(const fs::path& p) {
   std::ifstream in(p, std::ios::binary);
   std::ostringstream s;
   s << in.rdbuf();
-  return s.str();
+  // The same text on every OS: a checkout may give the expected files CRLF.
+  std::string t = s.str();
+  t.erase(std::remove(t.begin(), t.end(), '\r'), t.end());
+  return t;
+}
+
+// Paths in a log with '/' separators, as on every OS.
+std::string generic(std::string s) {
+  std::replace(s.begin(), s.end(), '\\', '/');
+  return s;
 }
 
 fs::path project() {
@@ -111,12 +121,13 @@ TEST(Translator, Vhd2SvProject) {
   const fs::path out = d / "out";
   std::string log;
   run(d, "-parse -vhd2sv -o \"" + out.string() + "\"" + sources(), log);
+  log = generic(log);
   EXPECT_NE(log.find("rtl/gen.vhd:13:6: Cannot translate into the target "
                      "language: generate statement"),
             std::string::npos)
       << log;
   EXPECT_NE(log.find("Translated file not written: " +
-                     (out / "rtl" / "gen.sv").string()),
+                     (out / "rtl" / "gen.sv").generic_string()),
             std::string::npos)
       << log;
   EXPECT_FALSE(fs::exists(out / "rtl" / "gen.sv"));

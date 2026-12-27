@@ -197,8 +197,8 @@ bool translateDesign(CommandLineParser* clp, ErrorContainer* errors,
         ok = false;
         continue;
       }
-      text =
-          "// Translated from VHDL by Surelog -vhd2sv: " + rel.string() + "\n";
+      text = "// Translated from VHDL by Surelog -vhd2sv: " +
+             rel.generic_string() + "\n";
       bool refused = false;
       for (const UHDM::BaseClass* u : vhdl.unitsOf(src)) {
         try {
@@ -228,7 +228,7 @@ bool translateDesign(CommandLineParser* clp, ErrorContainer* errors,
            dst.string() + (isVhdl != toSv ? " (copied)" : ""));
     std::string& list =
         pkgFiles.count(src) && !modFiles.count(src) ? pkgList : fileList;
-    list += dst.lexically_relative(outDir).string() + "\n";
+    list += dst.lexically_relative(outDir).generic_string() + "\n";
   }
   if (!writeFile(outDir / "translated.f", pkgList + fileList)) ok = false;
   return ok;
