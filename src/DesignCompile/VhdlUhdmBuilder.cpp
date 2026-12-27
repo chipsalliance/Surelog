@@ -1180,6 +1180,9 @@ class VhdlUhdmBuilder::Impl {
   // The entities, by `<library>@<name>`: two libraries can each declare an
   // entity of one name, and `entity lib.e` designates one of them.
   std::map<std::string, EntityInfo> m_entities;
+  // (entity key, architecture): the architectures other than the default one
+  // that the definitions instantiate (#4918).
+  std::set<std::pair<std::string, std::string>> m_archDefs;
   std::vector<std::string> m_entityOrder;  // keys, in analysis order
   static std::string entityKey(const std::string& library,
                                const std::string& name) {
@@ -25449,7 +25452,7 @@ class VhdlUhdmBuilder::Impl {
     // An entity's definition is `<library>@<name>`; a name that designates
     // no entity is a SystemVerilog module, in work.
     const std::string defName =
-        ent ? entityKey(ent->library, ent->name) : "work@" + unitName;
+        ent ? archDefName(*ent, archOf(*ent, archName)) : "work@" + unitName;
     // A generic map that names no formal is the error of this instance:
     // what it leaves without an actual is not reported again.
     // A configuration declaration that binds the instance again, to give
@@ -25654,7 +25657,13 @@ class VhdlUhdmBuilder::Impl {
       addModule(cont, child);
       return;
     }
-    // A definition, or a unit without an entity: a reference to it.
+    // A definition, or a unit without an entity: a reference to it.  One of
+    // an architecture other than the default one has a definition of its own.
+    if (ent != nullptr) {
+      const ArchInfo* arch = archOf(*ent, archName);
+      if (arch != nullptr && arch != &ent->archs.back())
+        m_archDefs.emplace(entityKey(ent->library, ent->name), arch->name);
+    }
     ref_module* rm = loc(s.MakeRef_module(), ci);
     rm->VpiName(label);
     rm->VpiDefName(defName);
@@ -27716,6 +27725,25 @@ class VhdlUhdmBuilder::Impl {
   }
 
   // ----------------------------------------------------------------- units
+  // The architecture of `e` an instance names, `name` empty for the default
+  // one (the last analyzed).
+  static const ArchInfo* archOf(const EntityInfo& e, const std::string& name) {
+    const ArchInfo* arch = nullptr;
+    for (const ArchInfo& a : e.archs)
+      if (name.empty() || a.name == name) arch = &a;
+    return arch;
+  }
+
+  // The definition of an architecture: `<library>@<entity>` for the default
+  // one, `<library>@<entity>(<architecture>)` for another one an instance
+  // names (#4918).
+  static std::string archDefName(const EntityInfo& e, const ArchInfo* a) {
+    std::string key = entityKey(e.library, e.name);
+    if (a != nullptr && !e.archs.empty() && a != &e.archs.back())
+      key += "(" + lower(a->name) + ")";
+    return key;
+  }
+
   module_inst* buildModule(EntityInfo& e, const ArchInfo* a,
                            const std::map<std::string, GenericActual>* actuals,
                            const std::string& name,
@@ -27773,7 +27801,7 @@ class VhdlUhdmBuilder::Impl {
     module_inst* m = loc(s.MakeModule_inst(), e.ctx);
     m->VpiName(name);
     m->VpiFullName(fullName);
-    m->VpiDefName(entityKey(e.library, e.name));
+    m->VpiDefName(archDefName(e, a));
     m->VpiLibrary(e.library);
     m->VhpiLibLogicalNameP(e.library);
     m->VpiLanguage(vpiVhdlLanguage);
@@ -29353,6 +29381,22 @@ class VhdlUhdmBuilder::Impl {
           e, e.archs.empty() ? nullptr : &e.archs.back(), nullptr, key, key);
       m->VpiParent(d);
       d->AllModules()->push_back(m);
+    }
+    // The other architectures the definitions name, each once (one may name
+    // another in turn).
+    for (std::set<std::pair<std::string, std::string>> built;;) {
+      std::vector<std::pair<std::string, std::string>> todo;
+      for (const auto& ea : m_archDefs)
+        if (built.insert(ea).second) todo.push_back(ea);
+      if (todo.empty()) break;
+      for (const auto& [key, archName] : todo) {
+        EntityInfo& e = m_entities[key];
+        const ArchInfo* a = archOf(e, archName);
+        const std::string def = archDefName(e, a);
+        module_inst* m = buildModule(e, a, nullptr, def, def);
+        m->VpiParent(d);
+        d->AllModules()->push_back(m);
+      }
     }
 
     // The SystemVerilog grammar cannot tell a positional instance of an
