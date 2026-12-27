@@ -14,40 +14,40 @@
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 array_net                                              2
-array_typespec                                         5
+array_typespec                                         8
 array_var                                              3
-constant                                              55
+constant                                              64
 cont_assign                                            1
 design                                                 1
 logic_net                                             10
 logic_typespec                                        17
 logic_var                                              4
 module_inst                                            4
-operation                                              7
+operation                                             10
 port                                                   9
-range                                                 24
+range                                                 27
 ref_module                                             1
 ref_obj                                               14
-ref_typespec                                          22
+ref_typespec                                          25
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 array_net                                              2
-array_typespec                                         5
+array_typespec                                         8
 array_var                                              3
-constant                                              55
+constant                                              64
 cont_assign                                            2
 design                                                 1
 logic_net                                             10
 logic_typespec                                        17
 logic_var                                              4
 module_inst                                            4
-operation                                              7
+operation                                             10
 port                                                   9
-range                                                 24
+range                                                 27
 ref_module                                             1
 ref_obj                                               16
-ref_typespec                                          22
+ref_typespec                                          25
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/PortByName/slpp_unit/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/PortByName/slpp_unit/checker/surelog.chk.html ...
@@ -94,7 +94,7 @@ design: (work@top)
       \_logic_net: (work@ibex_id_stage.fourth), line:17:16, endln:17:22
       |vpiFullName:work@ibex_id_stage.fourth
       |vpiActual:
-      \_logic_typespec: , line:17:3, endln:17:25
+      \_array_typespec: , line:17:16, endln:17:25
     |vpiName:fourth
     |vpiFullName:work@ibex_id_stage.fourth
     |vpiNetType:36
@@ -197,7 +197,7 @@ design: (work@top)
       \_logic_net: (work@top.top_second), line:2:16, endln:2:26
       |vpiFullName:work@top.top_second
       |vpiActual:
-      \_logic_typespec: , line:2:3, endln:2:29
+      \_array_typespec: , line:2:16, endln:2:29
     |vpiName:top_second
     |vpiFullName:work@top.top_second
     |vpiNetType:36
@@ -211,7 +211,7 @@ design: (work@top)
       \_logic_net: (work@top.top_third), line:3:16, endln:3:25
       |vpiFullName:work@top.top_third
       |vpiActual:
-      \_logic_typespec: , line:3:3, endln:3:28
+      \_array_typespec: , line:3:16, endln:3:28
     |vpiName:top_third
     |vpiFullName:work@top.top_third
     |vpiNetType:36
@@ -1086,6 +1086,43 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_array_typespec: , line:17:16, endln:17:25
+  |vpiRange:
+  \_range: , line:17:23, endln:17:24
+    |vpiParent:
+    \_array_typespec: , line:17:16, endln:17:25
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:17:23, endln:17:24
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_operation: , line:17:23, endln:17:24
+      |vpiParent:
+      \_range: , line:17:23, endln:17:24
+      |vpiOpType:11
+      |vpiOperand:
+      \_constant: , line:17:23, endln:17:24
+        |vpiParent:
+        \_operation: , line:17:23, endln:17:24
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+      |vpiOperand:
+      \_constant: 
+        |vpiSize:64
+        |INT:1
+        |vpiConstType:7
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:17:16, endln:17:25
+    |vpiActual:
+    \_logic_typespec: , line:17:3, endln:17:25
 \_logic_typespec: , line:17:3, endln:17:25
   |vpiRange:
   \_range: , line:17:9, endln:17:15
@@ -1107,6 +1144,43 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_array_typespec: , line:2:16, endln:2:29
+  |vpiRange:
+  \_range: , line:2:27, endln:2:28
+    |vpiParent:
+    \_array_typespec: , line:2:16, endln:2:29
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:2:27, endln:2:28
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_operation: , line:2:27, endln:2:28
+      |vpiParent:
+      \_range: , line:2:27, endln:2:28
+      |vpiOpType:11
+      |vpiOperand:
+      \_constant: , line:2:27, endln:2:28
+        |vpiParent:
+        \_operation: , line:2:27, endln:2:28
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+      |vpiOperand:
+      \_constant: 
+        |vpiSize:64
+        |INT:1
+        |vpiConstType:7
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:2:16, endln:2:29
+    |vpiActual:
+    \_logic_typespec: , line:2:3, endln:2:29
 \_logic_typespec: , line:2:3, endln:2:29
   |vpiRange:
   \_range: , line:2:9, endln:2:15
@@ -1128,6 +1202,43 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_array_typespec: , line:3:16, endln:3:28
+  |vpiRange:
+  \_range: , line:3:26, endln:3:27
+    |vpiParent:
+    \_array_typespec: , line:3:16, endln:3:28
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:3:26, endln:3:27
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_operation: , line:3:26, endln:3:27
+      |vpiParent:
+      \_range: , line:3:26, endln:3:27
+      |vpiOpType:11
+      |vpiOperand:
+      \_constant: , line:3:26, endln:3:27
+        |vpiParent:
+        \_operation: , line:3:26, endln:3:27
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+      |vpiOperand:
+      \_constant: 
+        |vpiSize:64
+        |INT:1
+        |vpiConstType:7
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:3:16, endln:3:28
+    |vpiActual:
+    \_logic_typespec: , line:3:3, endln:3:28
 \_logic_typespec: , line:3:3, endln:3:28
   |vpiRange:
   \_range: , line:3:9, endln:3:15

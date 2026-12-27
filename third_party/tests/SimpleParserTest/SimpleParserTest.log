@@ -58,6 +58,7 @@ there are 1 more instances of this message.
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 always                                                25
 array_net                                              3
+array_typespec                                         3
 assignment                                           157
 begin                                                 55
 bit_select                                            97
@@ -66,7 +67,7 @@ case_stmt                                              4
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                             524
+constant                                             530
 cont_assign                                           14
 delay_control                                          3
 design                                                 1
@@ -92,17 +93,17 @@ logic_typespec                                       252
 logic_var                                              2
 module_inst                                           25
 named_begin                                            4
-operation                                            229
+operation                                            232
 package                                                2
 param_assign                                          14
 parameter                                             14
 part_select                                            9
 port                                                 152
 prim_term                                             62
-range                                                112
+range                                                115
 ref_module                                             2
-ref_obj                                              602
-ref_typespec                                         329
+ref_obj                                              605
+ref_typespec                                         332
 ref_var                                               11
 repeat                                                 8
 switch_tran                                            8
@@ -1860,7 +1861,7 @@ design: (work@dff_async_reset)
       \_logic_net: (work@arbiter.prio), line:19:27, endln:19:31
       |vpiFullName:work@arbiter.prio
       |vpiActual:
-      \_logic_typespec: , line:19:2, endln:19:48
+      \_array_typespec: , line:19:27, endln:19:48
     |vpiName:prio
     |vpiFullName:work@arbiter.prio
     |vpiNetType:48
@@ -1937,7 +1938,7 @@ design: (work@dff_async_reset)
       \_logic_net: (work@arbiter.scan), line:34:27, endln:34:31
       |vpiFullName:work@arbiter.scan
       |vpiActual:
-      \_logic_typespec: , line:34:2, endln:34:48
+      \_array_typespec: , line:34:27, endln:34:48
     |vpiName:scan
     |vpiFullName:work@arbiter.scan
     |vpiNetType:48
@@ -1965,7 +1966,7 @@ design: (work@dff_async_reset)
       \_logic_net: (work@arbiter.selectPrio), line:38:27, endln:38:37
       |vpiFullName:work@arbiter.selectPrio
       |vpiActual:
-      \_logic_typespec: , line:38:2, endln:38:53
+      \_array_typespec: , line:38:27, endln:38:53
     |vpiName:selectPrio
     |vpiFullName:work@arbiter.selectPrio
     |vpiNetType:48
@@ -18726,6 +18727,43 @@ design: (work@dff_async_reset)
   |vpiSigned:1
 \_integer_typespec: , line:3:2, endln:3:9
   |vpiSigned:1
+\_array_typespec: , line:19:27, endln:19:48
+  |vpiRange:
+  \_range: , line:19:32, endln:19:48
+    |vpiParent:
+    \_array_typespec: , line:19:27, endln:19:48
+    |vpiLeftRange:
+    \_operation: , line:19:33, endln:19:43
+      |vpiParent:
+      \_range: , line:19:32, endln:19:48
+      |vpiOpType:11
+      |vpiOperand:
+      \_ref_obj: (NUMUNITS), line:19:33, endln:19:41
+        |vpiParent:
+        \_operation: , line:19:33, endln:19:43
+        |vpiName:NUMUNITS
+      |vpiOperand:
+      \_constant: , line:19:42, endln:19:43
+        |vpiParent:
+        \_operation: , line:19:33, endln:19:43
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:19:46, endln:19:47
+      |vpiParent:
+      \_range: , line:19:32, endln:19:48
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:19:27, endln:19:48
+    |vpiActual:
+    \_logic_typespec: , line:19:2, endln:19:48
 \_logic_typespec: , line:19:2, endln:19:48
   |vpiRange:
   \_range: , line:19:6, endln:19:26
@@ -18881,6 +18919,43 @@ design: (work@dff_async_reset)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_array_typespec: , line:34:27, endln:34:48
+  |vpiRange:
+  \_range: , line:34:32, endln:34:48
+    |vpiParent:
+    \_array_typespec: , line:34:27, endln:34:48
+    |vpiLeftRange:
+    \_operation: , line:34:33, endln:34:43
+      |vpiParent:
+      \_range: , line:34:32, endln:34:48
+      |vpiOpType:11
+      |vpiOperand:
+      \_ref_obj: (NUMUNITS), line:34:33, endln:34:41
+        |vpiParent:
+        \_operation: , line:34:33, endln:34:43
+        |vpiName:NUMUNITS
+      |vpiOperand:
+      \_constant: , line:34:42, endln:34:43
+        |vpiParent:
+        \_operation: , line:34:33, endln:34:43
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:34:46, endln:34:47
+      |vpiParent:
+      \_range: , line:34:32, endln:34:48
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:34:27, endln:34:48
+    |vpiActual:
+    \_logic_typespec: , line:34:2, endln:34:48
 \_logic_typespec: , line:34:2, endln:34:48
   |vpiRange:
   \_range: , line:34:6, endln:34:26
@@ -18943,6 +19018,43 @@ design: (work@dff_async_reset)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_array_typespec: , line:38:27, endln:38:53
+  |vpiRange:
+  \_range: , line:38:37, endln:38:53
+    |vpiParent:
+    \_array_typespec: , line:38:27, endln:38:53
+    |vpiLeftRange:
+    \_operation: , line:38:38, endln:38:48
+      |vpiParent:
+      \_range: , line:38:37, endln:38:53
+      |vpiOpType:11
+      |vpiOperand:
+      \_ref_obj: (NUMUNITS), line:38:38, endln:38:46
+        |vpiParent:
+        \_operation: , line:38:38, endln:38:48
+        |vpiName:NUMUNITS
+      |vpiOperand:
+      \_constant: , line:38:47, endln:38:48
+        |vpiParent:
+        \_operation: , line:38:38, endln:38:48
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:38:51, endln:38:52
+      |vpiParent:
+      \_range: , line:38:37, endln:38:53
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:38:27, endln:38:53
+    |vpiActual:
+    \_logic_typespec: , line:38:2, endln:38:53
 \_logic_typespec: , line:38:2, endln:38:53
   |vpiRange:
   \_range: , line:38:6, endln:38:26

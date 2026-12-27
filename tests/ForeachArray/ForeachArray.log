@@ -78,12 +78,12 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 0.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-array_typespec                                         1
+array_typespec                                         2
 array_var                                              1
 assignment                                             1
 begin                                                  1
 bit_select                                             1
-constant                                               3
+constant                                               6
 design                                                 1
 foreach_stmt                                           1
 initial                                                1
@@ -91,20 +91,20 @@ int_typespec                                           3
 int_var                                                2
 logic_net                                              1
 module_inst                                            2
-operation                                              1
-range                                                  1
+operation                                              2
+range                                                  2
 ref_obj                                                2
-ref_typespec                                           5
+ref_typespec                                           6
 ref_var                                                1
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-array_typespec                                         1
+array_typespec                                         2
 array_var                                              1
 assignment                                             2
 begin                                                  2
 bit_select                                             2
-constant                                               3
+constant                                               6
 design                                                 1
 foreach_stmt                                           2
 initial                                                2
@@ -112,10 +112,10 @@ int_typespec                                           3
 int_var                                                3
 logic_net                                              1
 module_inst                                            2
-operation                                              1
-range                                                  1
+operation                                              2
+range                                                  2
 ref_obj                                                4
-ref_typespec                                           7
+ref_typespec                                           8
 ref_var                                                2
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/ForeachArray/slpp_all/surelog.uhdm ...
@@ -142,7 +142,7 @@ design: (work@dut)
       \_logic_net: (work@dut.array), line:3:9, endln:3:14
       |vpiFullName:work@dut.array
       |vpiActual:
-      \_int_typespec: , line:3:5, endln:3:18
+      \_array_typespec: , line:3:9, endln:3:18
     |vpiName:array
     |vpiFullName:work@dut.array
   |vpiProcess:
@@ -359,6 +359,43 @@ design: (work@dut)
   \_int_var: (work@dut.array), line:3:9, endln:3:14
   |vpiSigned:1
 \_array_typespec: 
+\_array_typespec: , line:3:9, endln:3:18
+  |vpiRange:
+  \_range: , line:3:15, endln:3:17
+    |vpiParent:
+    \_array_typespec: , line:3:9, endln:3:18
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:3:15, endln:3:17
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_operation: , line:3:15, endln:3:17
+      |vpiParent:
+      \_range: , line:3:15, endln:3:17
+      |vpiOpType:11
+      |vpiOperand:
+      \_constant: , line:3:15, endln:3:17
+        |vpiParent:
+        \_operation: , line:3:15, endln:3:17
+        |vpiDecompile:16
+        |vpiSize:64
+        |UINT:16
+        |vpiConstType:9
+      |vpiOperand:
+      \_constant: 
+        |vpiSize:64
+        |INT:1
+        |vpiConstType:7
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:3:9, endln:3:18
+    |vpiActual:
+    \_int_typespec: , line:3:5, endln:3:18
 \_int_typespec: , line:3:5, endln:3:18
   |vpiSigned:1
 \_int_typespec: , line:3:5, endln:3:8

@@ -180,12 +180,12 @@ AST_DEBUG_END
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 always                                                 2
-array_typespec                                         1
+array_typespec                                         2
 array_var                                              1
 assignment                                             3
 begin                                                  3
 bit_select                                             2
-constant                                              14
+constant                                              17
 design                                                 1
 enum_const                                             3
 enum_typespec                                          2
@@ -200,23 +200,23 @@ logic_net                                              3
 logic_typespec                                         7
 logic_var                                              1
 module_inst                                            2
-operation                                              7
+operation                                              8
 package                                                2
 parameter                                              1
 port                                                   2
-range                                                  5
+range                                                  6
 ref_obj                                               10
-ref_typespec                                          10
+ref_typespec                                          11
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 always                                                 2
-array_typespec                                         1
+array_typespec                                         2
 array_var                                              1
 assignment                                             3
 begin                                                  3
 bit_select                                             2
-constant                                              14
+constant                                              17
 design                                                 1
 enum_const                                             2
 enum_typespec                                          2
@@ -231,13 +231,13 @@ logic_net                                              3
 logic_typespec                                         7
 logic_var                                              1
 module_inst                                            2
-operation                                              7
+operation                                              8
 package                                                2
 parameter                                              1
 port                                                   2
-range                                                  5
+range                                                  6
 ref_obj                                               10
-ref_typespec                                          10
+ref_typespec                                          11
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/AssignSubs/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/AssignSubs/slpp_all/checker/surelog.chk.html ...
@@ -326,7 +326,7 @@ design: (work@dut)
       \_logic_net: (work@dut.c), line:12:14, endln:12:15
       |vpiFullName:work@dut.c
       |vpiActual:
-      \_logic_typespec: , line:12:2, endln:12:19
+      \_array_typespec: , line:12:14, endln:12:19
     |vpiName:c
     |vpiFullName:work@dut.c
     |vpiNetType:36
@@ -750,6 +750,43 @@ design: (work@dut)
   |vpiParent:
   \_logic_net: (work@dut.a0), line:7:12, endln:7:14
 \_logic_typespec: , line:8:8, endln:8:8
+\_array_typespec: , line:12:14, endln:12:19
+  |vpiRange:
+  \_range: , line:12:17, endln:12:18
+    |vpiParent:
+    \_array_typespec: , line:12:14, endln:12:19
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:12:17, endln:12:18
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_operation: , line:12:17, endln:12:18
+      |vpiParent:
+      \_range: , line:12:17, endln:12:18
+      |vpiOpType:11
+      |vpiOperand:
+      \_constant: , line:12:17, endln:12:18
+        |vpiParent:
+        \_operation: , line:12:17, endln:12:18
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+      |vpiOperand:
+      \_constant: 
+        |vpiSize:64
+        |INT:1
+        |vpiConstType:7
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:12:14, endln:12:19
+    |vpiActual:
+    \_logic_typespec: , line:12:2, endln:12:19
 \_logic_typespec: , line:12:2, endln:12:19
   |vpiRange:
   \_range: , line:12:8, endln:12:13

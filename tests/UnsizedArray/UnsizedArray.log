@@ -53,29 +53,31 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-array_typespec                                         1
+array_typespec                                         2
 array_var                                              1
 byte_typespec                                          2
 byte_var                                               1
-constant                                               6
+constant                                               8
 design                                                 1
 logic_net                                              1
 module_inst                                            2
 operation                                              2
-ref_typespec                                           3
+range                                                  1
+ref_typespec                                           4
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-array_typespec                                         1
+array_typespec                                         2
 array_var                                              1
 byte_typespec                                          2
 byte_var                                               1
-constant                                               6
+constant                                               8
 design                                                 1
 logic_net                                              1
 module_inst                                            2
 operation                                              2
-ref_typespec                                           3
+range                                                  1
+ref_typespec                                           4
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/UnsizedArray/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/UnsizedArray/slpp_all/checker/surelog.chk.html ...
@@ -101,7 +103,7 @@ design: (work@top)
       \_logic_net: (work@top.b), line:2:9, endln:2:10
       |vpiFullName:work@top.b
       |vpiActual:
-      \_byte_typespec: , line:2:4, endln:2:12
+      \_array_typespec: , line:2:9, endln:2:12
     |vpiName:b
     |vpiFullName:work@top.b
     |vpiExpr:
@@ -196,6 +198,32 @@ design: (work@top)
   \_byte_var: (work@top.b), line:2:9, endln:2:10
   |vpiSigned:1
 \_array_typespec: 
+\_array_typespec: , line:2:9, endln:2:12
+  |vpiRange:
+  \_range: , line:2:10, endln:2:12
+    |vpiParent:
+    \_array_typespec: , line:2:9, endln:2:12
+    |vpiLeftRange:
+    \_constant: , line:2:10, endln:2:11
+      |vpiParent:
+      \_range: , line:2:10, endln:2:12
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:2:10, endln:2:11
+      |vpiParent:
+      \_range: , line:2:10, endln:2:12
+      |vpiDecompile:unsized
+      |STRING:unsized
+      |vpiConstType:6
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:2:9, endln:2:12
+    |vpiActual:
+    \_byte_typespec: , line:2:4, endln:2:12
 \_byte_typespec: , line:2:4, endln:2:12
   |vpiSigned:1
 ===================

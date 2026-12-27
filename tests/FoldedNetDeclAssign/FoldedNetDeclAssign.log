@@ -11,35 +11,37 @@
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 array_net                                              1
-constant                                              37
+array_typespec                                         1
+constant                                              40
 cont_assign                                           11
 design                                                 1
 logic_net                                             19
 logic_typespec                                        23
 logic_var                                              1
 module_inst                                            2
-operation                                             13
+operation                                             14
 port                                                   8
-range                                                 12
+range                                                 13
 ref_obj                                               28
-ref_typespec                                          24
+ref_typespec                                          25
 var_select                                             2
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 array_net                                              1
-constant                                              37
+array_typespec                                         1
+constant                                              40
 cont_assign                                           14
 design                                                 1
 logic_net                                             18
 logic_typespec                                        22
 logic_var                                              1
 module_inst                                            2
-operation                                             17
+operation                                             18
 port                                                   8
-range                                                 12
+range                                                 13
 ref_obj                                               35
-ref_typespec                                          23
+ref_typespec                                          24
 var_select                                             3
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/FoldedNetDeclAssign/slpp_all/surelog.uhdm ...
@@ -136,7 +138,7 @@ design: (work@dut)
       \_logic_net: (work@dut.w), line:7:13, endln:7:14
       |vpiFullName:work@dut.w
       |vpiActual:
-      \_logic_typespec: , line:7:3, endln:7:18
+      \_array_typespec: , line:7:13, endln:7:18
     |vpiName:w
     |vpiFullName:work@dut.w
     |vpiNetType:4
@@ -1112,6 +1114,43 @@ design: (work@dut)
       |vpiConstType:9
 \_logic_typespec: , line:6:3, endln:6:7
 \_logic_typespec: , line:6:3, endln:6:7
+\_array_typespec: , line:7:13, endln:7:18
+  |vpiRange:
+  \_range: , line:7:16, endln:7:17
+    |vpiParent:
+    \_array_typespec: , line:7:13, endln:7:18
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:7:16, endln:7:17
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_operation: , line:7:16, endln:7:17
+      |vpiParent:
+      \_range: , line:7:16, endln:7:17
+      |vpiOpType:11
+      |vpiOperand:
+      \_constant: , line:7:16, endln:7:17
+        |vpiParent:
+        \_operation: , line:7:16, endln:7:17
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+      |vpiOperand:
+      \_constant: 
+        |vpiSize:64
+        |INT:1
+        |vpiConstType:7
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:7:13, endln:7:18
+    |vpiActual:
+    \_logic_typespec: , line:7:3, endln:7:18
 \_logic_typespec: , line:7:3, endln:7:18
   |vpiRange:
   \_range: , line:7:7, endln:7:12

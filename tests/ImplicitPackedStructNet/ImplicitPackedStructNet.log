@@ -844,11 +844,12 @@ AST_DEBUG_END
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 always                                                 3
 array_net                                              2
+array_typespec                                         2
 assignment                                            10
 begin                                                  7
 bit_select                                             4
 break_stmt                                             1
-constant                                             115
+constant                                             121
 cont_assign                                            6
 design                                                 1
 for_stmt                                               3
@@ -862,13 +863,13 @@ logic_net                                             27
 logic_typespec                                        50
 logic_var                                              6
 module_inst                                            2
-operation                                             16
+operation                                             18
 param_assign                                           4
 parameter                                              4
 port                                                  16
-range                                                 49
+range                                                 51
 ref_obj                                               56
-ref_typespec                                          79
+ref_typespec                                          81
 ref_var                                                3
 struct_net                                             2
 struct_typespec                                        3
@@ -878,11 +879,12 @@ typespec_member                                       12
 === UHDM Object Stats Begin (Elaborated Model) ===
 always                                                 6
 array_net                                              2
+array_typespec                                         2
 assignment                                            20
 begin                                                 14
 bit_select                                             8
 break_stmt                                             2
-constant                                             116
+constant                                             122
 cont_assign                                           12
 design                                                 1
 for_stmt                                               6
@@ -896,13 +898,13 @@ logic_net                                             27
 logic_typespec                                        50
 logic_var                                              6
 module_inst                                            2
-operation                                             27
+operation                                             29
 param_assign                                           4
 parameter                                              4
 port                                                  16
-range                                                 49
+range                                                 51
 ref_obj                                               93
-ref_typespec                                          80
+ref_typespec                                          82
 ref_var                                                6
 struct_net                                             2
 struct_typespec                                        3
@@ -1140,7 +1142,7 @@ design: (work@ucsbece154b_victim_cache)
       \_logic_net: (work@ucsbece154b_victim_cache.dll_d), line:44:3, endln:44:8
       |vpiFullName:work@ucsbece154b_victim_cache.dll_d
       |vpiActual:
-      \_struct_typespec: , line:39:1, endln:44:11
+      \_array_typespec: , line:44:3, endln:44:11
     |vpiName:dll_d
     |vpiFullName:work@ucsbece154b_victim_cache.dll_d
   |vpiNet:
@@ -1153,7 +1155,7 @@ design: (work@ucsbece154b_victim_cache)
       \_logic_net: (work@ucsbece154b_victim_cache.dll_q), line:44:13, endln:44:18
       |vpiFullName:work@ucsbece154b_victim_cache.dll_q
       |vpiActual:
-      \_struct_typespec: , line:39:1, endln:44:21
+      \_array_typespec: , line:44:13, endln:44:21
     |vpiName:dll_q
     |vpiFullName:work@ucsbece154b_victim_cache.dll_q
   |vpiNet:
@@ -4185,6 +4187,43 @@ design: (work@ucsbece154b_victim_cache)
   |vpiSigned:1
 \_integer_typespec: , line:33:1, endln:33:8
   |vpiSigned:1
+\_array_typespec: , line:44:3, endln:44:11
+  |vpiRange:
+  \_range: , line:44:9, endln:44:10
+    |vpiParent:
+    \_array_typespec: , line:44:3, endln:44:11
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:44:9, endln:44:10
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_operation: , line:44:9, endln:44:10
+      |vpiParent:
+      \_range: , line:44:9, endln:44:10
+      |vpiOpType:11
+      |vpiOperand:
+      \_constant: , line:44:9, endln:44:10
+        |vpiParent:
+        \_operation: , line:44:9, endln:44:10
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+      |vpiOperand:
+      \_constant: 
+        |vpiSize:64
+        |INT:1
+        |vpiConstType:7
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:44:3, endln:44:11
+    |vpiActual:
+    \_struct_typespec: , line:39:1, endln:44:11
 \_struct_typespec: , line:39:1, endln:44:11
   |vpiPacked:1
   |vpiTypespecMember:
@@ -4358,6 +4397,43 @@ design: (work@ucsbece154b_victim_cache)
 \_logic_typespec: , line:43:5, endln:43:10
   |vpiParent:
   \_typespec_member: (valid), line:43:11, endln:43:16
+\_array_typespec: , line:44:13, endln:44:21
+  |vpiRange:
+  \_range: , line:44:19, endln:44:20
+    |vpiParent:
+    \_array_typespec: , line:44:13, endln:44:21
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:44:19, endln:44:20
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_operation: , line:44:19, endln:44:20
+      |vpiParent:
+      \_range: , line:44:19, endln:44:20
+      |vpiOpType:11
+      |vpiOperand:
+      \_constant: , line:44:19, endln:44:20
+        |vpiParent:
+        \_operation: , line:44:19, endln:44:20
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+      |vpiOperand:
+      \_constant: 
+        |vpiSize:64
+        |INT:1
+        |vpiConstType:7
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:44:13, endln:44:21
+    |vpiActual:
+    \_struct_typespec: , line:39:1, endln:44:21
 \_struct_typespec: , line:39:1, endln:44:21
   |vpiPacked:1
   |vpiTypespecMember:

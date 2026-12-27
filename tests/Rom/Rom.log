@@ -432,12 +432,12 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-array_typespec                                         4
+array_typespec                                         5
 array_var                                              1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              60
+constant                                              63
 design                                                 1
 enum_const                                             5
 enum_typespec                                          1
@@ -450,23 +450,23 @@ logic_net                                              3
 logic_typespec                                         4
 logic_var                                              3
 module_inst                                            2
-operation                                             21
+operation                                             22
 package                                                2
 param_assign                                           2
 parameter                                              2
-range                                                 15
+range                                                 16
 ref_obj                                                2
-ref_typespec                                          24
+ref_typespec                                          25
 task                                                   8
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-array_typespec                                         4
+array_typespec                                         5
 array_var                                              1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              60
+constant                                              63
 design                                                 1
 enum_const                                            10
 enum_typespec                                          2
@@ -479,13 +479,13 @@ logic_net                                              3
 logic_typespec                                         4
 logic_var                                              3
 module_inst                                            2
-operation                                             21
+operation                                             22
 package                                                2
 param_assign                                           2
 parameter                                              2
-range                                                 15
+range                                                 16
 ref_obj                                                2
-ref_typespec                                          27
+ref_typespec                                          28
 task                                                   8
 === UHDM Object Stats End ===
 [ERR:UH0737] ${SURELOG_DIR}/tests/Rom/dut.sv:3:14: Use of undeclared identifier "RomSize".
@@ -1148,7 +1148,7 @@ design: (work@top)
       \_logic_net: (work@top.sbox_enc), line:8:20, endln:8:28
       |vpiFullName:work@top.sbox_enc
       |vpiActual:
-      \_logic_typespec: , line:8:8, endln:8:34
+      \_array_typespec: , line:8:20, endln:8:34
     |vpiName:sbox_enc
     |vpiFullName:work@top.sbox_enc
     |vpiNetType:36
@@ -1877,6 +1877,43 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_array_typespec: , line:8:20, endln:8:34
+  |vpiRange:
+  \_range: , line:8:30, endln:8:33
+    |vpiParent:
+    \_array_typespec: , line:8:20, endln:8:34
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:8:30, endln:8:33
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_operation: , line:8:30, endln:8:33
+      |vpiParent:
+      \_range: , line:8:30, endln:8:33
+      |vpiOpType:11
+      |vpiOperand:
+      \_constant: , line:8:30, endln:8:33
+        |vpiParent:
+        \_operation: , line:8:30, endln:8:33
+        |vpiDecompile:256
+        |vpiSize:64
+        |UINT:256
+        |vpiConstType:9
+      |vpiOperand:
+      \_constant: 
+        |vpiSize:64
+        |INT:1
+        |vpiConstType:7
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:8:20, endln:8:34
+    |vpiActual:
+    \_logic_typespec: , line:8:8, endln:8:34
 \_logic_typespec: , line:8:8, endln:8:34
   |vpiRange:
   \_range: , line:8:14, endln:8:19

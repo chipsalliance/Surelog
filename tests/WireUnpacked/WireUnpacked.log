@@ -91,29 +91,31 @@ AST_DEBUG_END
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 array_net                                              1
-constant                                              13
+array_typespec                                         1
+constant                                              15
 cont_assign                                            2
 design                                                 1
 indexed_part_select                                    2
 logic_net                                              2
 logic_typespec                                         2
 module_inst                                            2
-range                                                  3
-ref_typespec                                           2
+range                                                  4
+ref_typespec                                           3
 var_select                                             2
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 array_net                                              1
-constant                                              13
+array_typespec                                         1
+constant                                              15
 cont_assign                                            3
 design                                                 1
 indexed_part_select                                    3
 logic_net                                              2
 logic_typespec                                         2
 module_inst                                            2
-range                                                  3
-ref_typespec                                           2
+range                                                  4
+ref_typespec                                           3
 var_select                                             3
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/WireUnpacked/slpp_all/surelog.uhdm ...
@@ -140,7 +142,7 @@ design: (work@dut)
       \_logic_net: (work@dut.read_buf), line:2:12, endln:2:20
       |vpiFullName:work@dut.read_buf
       |vpiActual:
-      \_logic_typespec: , line:2:1, endln:2:28
+      \_array_typespec: , line:2:12, endln:2:28
     |vpiName:read_buf
     |vpiFullName:work@dut.read_buf
     |vpiNetType:1
@@ -312,6 +314,33 @@ design: (work@dut)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_array_typespec: , line:2:12, endln:2:28
+  |vpiRange:
+  \_range: , line:2:21, endln:2:28
+    |vpiParent:
+    \_array_typespec: , line:2:12, endln:2:28
+    |vpiLeftRange:
+    \_constant: , line:2:22, endln:2:23
+      |vpiParent:
+      \_range: , line:2:21, endln:2:28
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:2:24, endln:2:27
+      |vpiParent:
+      \_range: , line:2:21, endln:2:28
+      |vpiDecompile:100
+      |vpiSize:64
+      |UINT:100
+      |vpiConstType:9
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:2:12, endln:2:28
+    |vpiActual:
+    \_logic_typespec: , line:2:1, endln:2:28
 \_logic_typespec: , line:2:1, endln:2:28
   |vpiRange:
   \_range: , line:2:6, endln:2:11

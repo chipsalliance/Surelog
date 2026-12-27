@@ -460,13 +460,13 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-array_typespec                                         1
+array_typespec                                         2
 array_var                                              1
 begin                                                  1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              21
+constant                                              24
 design                                                 1
 enum_const                                             5
 enum_typespec                                          1
@@ -482,15 +482,15 @@ logic_net                                              2
 logic_typespec                                         8
 logic_var                                              2
 module_inst                                            4
-operation                                              4
+operation                                              5
 package                                                4
 param_assign                                           4
 parameter                                              4
 port                                                   2
-range                                                  5
+range                                                  6
 ref_module                                             1
 ref_obj                                                5
-ref_typespec                                          33
+ref_typespec                                          34
 struct_net                                             1
 struct_typespec                                        2
 task                                                   8
@@ -498,13 +498,13 @@ typespec_member                                        6
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-array_typespec                                         1
+array_typespec                                         2
 array_var                                              1
 begin                                                  1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              21
+constant                                              24
 design                                                 1
 enum_const                                            10
 enum_typespec                                          2
@@ -520,15 +520,15 @@ logic_net                                              2
 logic_typespec                                         8
 logic_var                                              2
 module_inst                                            4
-operation                                              4
+operation                                              5
 package                                                4
 param_assign                                           4
 parameter                                              4
 port                                                   2
-range                                                  5
+range                                                  6
 ref_module                                             1
 ref_obj                                                5
-ref_typespec                                          36
+ref_typespec                                          37
 struct_net                                             1
 struct_typespec                                        2
 task                                                   8
@@ -1296,7 +1296,7 @@ design: (work@kmac_keymgr)
       \_logic_net: (work@kmac_keymgr.keymgr_digest), line:22:28, endln:22:41
       |vpiFullName:work@kmac_keymgr.keymgr_digest
       |vpiActual:
-      \_logic_typespec: , line:22:2, endln:22:45
+      \_array_typespec: , line:22:28, endln:22:45
     |vpiName:keymgr_digest
     |vpiFullName:work@kmac_keymgr.keymgr_digest
     |vpiNetType:36
@@ -1853,6 +1853,43 @@ design: (work@kmac_keymgr)
       |UINT:0
       |vpiConstType:9
 \_array_typespec: 
+\_array_typespec: , line:22:28, endln:22:45
+  |vpiRange:
+  \_range: , line:22:43, endln:22:44
+    |vpiParent:
+    \_array_typespec: , line:22:28, endln:22:45
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:22:43, endln:22:44
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_operation: , line:22:43, endln:22:44
+      |vpiParent:
+      \_range: , line:22:43, endln:22:44
+      |vpiOpType:11
+      |vpiOperand:
+      \_constant: , line:22:43, endln:22:44
+        |vpiParent:
+        \_operation: , line:22:43, endln:22:44
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+      |vpiOperand:
+      \_constant: 
+        |vpiSize:64
+        |INT:1
+        |vpiConstType:7
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:22:28, endln:22:45
+    |vpiActual:
+    \_logic_typespec: , line:22:2, endln:22:45
 \_logic_typespec: , line:22:2, endln:22:45
   |vpiRange:
   \_range: , line:22:8, endln:22:27

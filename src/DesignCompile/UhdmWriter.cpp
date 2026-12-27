@@ -960,6 +960,34 @@ void UhdmWriter::writeNets(DesignComponent* mod,
           }
         }
 
+        // A module DEFINITION's unpacked-array net (`logic [3:0] w [4];`)
+        // would otherwise be held as just its element net, the dimension
+        // lost (#4923).  Its typespec becomes an array_typespec of the
+        // element.  Not an array_net in Array_nets(), as the interface
+        // does above: the elaborator replaces an instance's Array_nets()
+        // with clones of its definition's.
+        if (instance == nullptr && parent &&
+            parent->UhdmType() == uhdmmodule_inst && dest_net->Typespec() &&
+            dest_net->Typespec()->Actual_typespec()) {
+          if (const NodeId unpackedDim = orig_net->getUnpackedDimension()) {
+            int32_t unpackedSize = 0;
+            if (std::vector<range*>* ranges = m_helper.compileRanges(
+                    mod, fC, unpackedDim, m_compileDesign, Reduce::No, nullptr,
+                    nullptr, unpackedSize, false)) {
+              ref_typespec* rt = dest_net->Typespec();
+              array_typespec* ats = s.MakeArray_typespec();
+              ats->Ranges(ranges);
+              for (auto r : *ranges) r->VpiParent(ats);
+              ref_typespec* elem = s.MakeRef_typespec();
+              elem->VpiParent(ats);
+              elem->Actual_typespec(rt->Actual_typespec());
+              ats->Elem_typespec(elem);
+              fC->populateCoreMembers(orig_net->getNodeId(), unpackedDim, ats);
+              rt->Actual_typespec(ats);
+            }
+          }
+        }
+
         // Handle attributes (similar to writePorts)
         if (orig_net->attributes()) {
           dest_net->Attributes(orig_net->attributes());

@@ -10,10 +10,10 @@
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-array_typespec                                         4
+array_typespec                                         5
 array_var                                              2
 bit_select                                             5
-constant                                              57
+constant                                              59
 cont_assign                                            5
 design                                                 1
 int_typespec                                           3
@@ -24,18 +24,18 @@ logic_var                                              1
 module_inst                                            2
 operation                                              4
 port                                                  10
-range                                                 21
+range                                                 22
 ref_obj                                               15
-ref_typespec                                          34
+ref_typespec                                          35
 string_typespec                                        2
 tagged_pattern                                        10
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-array_typespec                                         4
+array_typespec                                         5
 array_var                                              2
 bit_select                                            10
-constant                                              57
+constant                                              59
 cont_assign                                           10
 design                                                 1
 int_typespec                                           3
@@ -46,9 +46,9 @@ logic_var                                              1
 module_inst                                            2
 operation                                              4
 port                                                  10
-range                                                 21
+range                                                 22
 ref_obj                                               20
-ref_typespec                                          34
+ref_typespec                                          35
 string_typespec                                        2
 tagged_pattern                                        10
 === UHDM Object Stats End ===
@@ -198,7 +198,7 @@ design: (work@top)
       \_logic_net: (work@top.c), line:8:15, endln:8:16
       |vpiFullName:work@top.c
       |vpiActual:
-      \_logic_typespec: , line:8:3, endln:8:22
+      \_array_typespec: , line:8:15, endln:8:22
     |vpiName:c
     |vpiFullName:work@top.c
     |vpiNetType:36
@@ -1394,6 +1394,33 @@ design: (work@top)
   |vpiParent:
   \_ref_typespec: (triple)
   |vpiSigned:1
+\_array_typespec: , line:8:15, endln:8:22
+  |vpiRange:
+  \_range: , line:8:17, endln:8:22
+    |vpiParent:
+    \_array_typespec: , line:8:15, endln:8:22
+    |vpiLeftRange:
+    \_constant: , line:8:18, endln:8:19
+      |vpiParent:
+      \_range: , line:8:17, endln:8:22
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:8:20, endln:8:21
+      |vpiParent:
+      \_range: , line:8:17, endln:8:22
+      |vpiDecompile:2
+      |vpiSize:64
+      |UINT:2
+      |vpiConstType:9
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:8:15, endln:8:22
+    |vpiActual:
+    \_logic_typespec: , line:8:3, endln:8:22
 \_logic_typespec: , line:8:3, endln:8:22
   |vpiRange:
   \_range: , line:8:9, endln:8:14

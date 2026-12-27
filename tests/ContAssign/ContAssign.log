@@ -369,10 +369,11 @@ AST_DEBUG_END
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 array_net                                              1
+array_typespec                                         1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                               9
+constant                                              12
 cont_assign                                            5
 design                                                 1
 enum_const                                             5
@@ -386,21 +387,22 @@ logic_net                                             13
 logic_typespec                                         7
 logic_var                                              1
 module_inst                                            2
-operation                                              3
+operation                                              4
 package                                                2
-range                                                  1
+range                                                  2
 ref_obj                                                8
-ref_typespec                                          22
+ref_typespec                                          23
 task                                                   8
 unsupported_typespec                                   2
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 array_net                                              1
+array_typespec                                         1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                               9
+constant                                              12
 cont_assign                                            6
 design                                                 1
 enum_const                                            10
@@ -414,11 +416,11 @@ logic_net                                             12
 logic_typespec                                         6
 logic_var                                              1
 module_inst                                            2
-operation                                              3
+operation                                              4
 package                                                2
-range                                                  1
+range                                                  2
 ref_obj                                               10
-ref_typespec                                          24
+ref_typespec                                          25
 task                                                   8
 unsupported_typespec                                   2
 === UHDM Object Stats End ===
@@ -932,7 +934,7 @@ design: (work@top)
       \_logic_net: (work@top.intf2), line:3:13, endln:3:18
       |vpiFullName:work@top.intf2
       |vpiActual:
-      \_unsupported_typespec: (intf), line:3:8, endln:3:23
+      \_array_typespec: , line:3:13, endln:3:23
     |vpiName:intf2
     |vpiFullName:work@top.intf2
     |vpiNetType:1
@@ -1459,6 +1461,43 @@ design: (work@top)
 \_logic_typespec: , line:9:3, endln:9:7
   |vpiParent:
   \_logic_net: (work@top.toto), line:9:8, endln:9:12
+\_array_typespec: , line:3:13, endln:3:23
+  |vpiRange:
+  \_range: , line:3:21, endln:3:22
+    |vpiParent:
+    \_array_typespec: , line:3:13, endln:3:23
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:3:21, endln:3:22
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_operation: , line:3:21, endln:3:22
+      |vpiParent:
+      \_range: , line:3:21, endln:3:22
+      |vpiOpType:11
+      |vpiOperand:
+      \_constant: , line:3:21, endln:3:22
+        |vpiParent:
+        \_operation: , line:3:21, endln:3:22
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+      |vpiOperand:
+      \_constant: 
+        |vpiSize:64
+        |INT:1
+        |vpiConstType:7
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:3:13, endln:3:23
+    |vpiActual:
+    \_unsupported_typespec: (intf), line:3:8, endln:3:23
 \_unsupported_typespec: (intf), line:3:8, endln:3:23
   |vpiName:intf
 \_logic_typespec: , line:5:3, endln:5:7

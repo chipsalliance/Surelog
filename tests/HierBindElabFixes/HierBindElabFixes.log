@@ -489,14 +489,14 @@ AST_DEBUG_END
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 array_net                                              1
-array_typespec                                         4
+array_typespec                                         9
 array_var                                              4
 assignment                                             8
 begin                                                  1
 class_defn                                             1
 class_typespec                                         2
 class_var                                              1
-constant                                              30
+constant                                              40
 design                                                 1
 enum_const                                             2
 enum_typespec                                          1
@@ -516,9 +516,9 @@ operation                                              5
 package                                                2
 param_assign                                           1
 parameter                                              1
-range                                                  9
+range                                                 14
 ref_obj                                               29
-ref_typespec                                          33
+ref_typespec                                          38
 struct_net                                             1
 struct_typespec                                        2
 task                                                   2
@@ -529,14 +529,14 @@ unsupported_typespec                                   2
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 array_net                                              1
-array_typespec                                         4
+array_typespec                                         9
 array_var                                              4
 assignment                                            16
 begin                                                  2
 class_defn                                             1
 class_typespec                                         2
 class_var                                              1
-constant                                              30
+constant                                              40
 design                                                 1
 enum_const                                             4
 enum_typespec                                          2
@@ -556,9 +556,9 @@ operation                                              8
 package                                                2
 param_assign                                           2
 parameter                                              1
-range                                                  9
+range                                                 14
 ref_obj                                               57
-ref_typespec                                          35
+ref_typespec                                          40
 struct_net                                             1
 struct_typespec                                        2
 task                                                   4
@@ -1073,7 +1073,7 @@ design: (work@top)
       \_logic_net: (work@top.q_tst), line:32:6, endln:32:11
       |vpiFullName:work@top.q_tst
       |vpiActual:
-      \_logic_typespec: (T2), line:31:11, endln:33:15
+      \_array_typespec: , line:32:6, endln:32:15
     |vpiName:q_tst
     |vpiFullName:work@top.q_tst
     |vpiNetType:48
@@ -1087,7 +1087,7 @@ design: (work@top)
       \_logic_net: (work@top.q_b), line:33:6, endln:33:9
       |vpiFullName:work@top.q_b
       |vpiActual:
-      \_logic_typespec: (T2), line:31:11, endln:33:15
+      \_array_typespec: , line:33:6, endln:33:15
     |vpiName:q_b
     |vpiFullName:work@top.q_b
     |vpiNetType:48
@@ -1115,7 +1115,7 @@ design: (work@top)
       \_logic_net: (work@top.arr), line:35:7, endln:35:10
       |vpiFullName:work@top.arr
       |vpiActual:
-      \_int_typespec: , line:35:3, endln:35:12
+      \_array_typespec: , line:35:7, endln:35:12
     |vpiName:arr
     |vpiFullName:work@top.arr
     |vpiExpr:
@@ -1157,7 +1157,7 @@ design: (work@top)
       \_logic_net: (work@top.q), line:36:7, endln:36:8
       |vpiFullName:work@top.q
       |vpiActual:
-      \_int_typespec: , line:36:3, endln:36:11
+      \_array_typespec: , line:36:7, endln:36:11
     |vpiName:q
     |vpiFullName:work@top.q
   |vpiNet:
@@ -1447,7 +1447,7 @@ design: (work@top)
       \_logic_net: (work@undefined_elem.uq), line:52:15, endln:52:17
       |vpiFullName:work@undefined_elem.uq
       |vpiActual:
-      \_unsupported_typespec: (undefined_t), line:52:3, endln:52:21
+      \_array_typespec: , line:52:15, endln:52:21
     |vpiName:uq
     |vpiFullName:work@undefined_elem.uq
 |uhdmtopModules:
@@ -2250,8 +2250,115 @@ design: (work@top)
   |vpiParent:
   \_logic_net: (work@undefined_elem.uq), line:52:15, endln:52:17
   |vpiName:undefined_t
+\_array_typespec: , line:32:6, endln:32:15
+  |vpiRange:
+  \_range: , line:32:13, endln:32:14
+    |vpiParent:
+    \_array_typespec: , line:32:6, endln:32:15
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:32:13, endln:32:14
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:32:13, endln:32:14
+      |vpiParent:
+      \_range: , line:32:13, endln:32:14
+      |vpiDecompile:$
+      |vpiSize:1
+      |STRING:$
+      |vpiConstType:10
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:32:6, endln:32:15
+    |vpiActual:
+    \_logic_typespec: (T2), line:31:11, endln:33:15
+\_array_typespec: , line:33:6, endln:33:15
+  |vpiRange:
+  \_range: , line:33:10, endln:33:15
+    |vpiParent:
+    \_array_typespec: , line:33:6, endln:33:15
+    |vpiLeftRange:
+    \_constant: , line:33:11, endln:33:12
+      |vpiParent:
+      \_range: , line:33:10, endln:33:15
+      |vpiDecompile:$
+      |vpiSize:1
+      |STRING:$
+      |vpiConstType:10
+    |vpiRightRange:
+    \_constant: , line:33:13, endln:33:14
+      |vpiParent:
+      \_range: , line:33:10, endln:33:15
+      |vpiDecompile:2
+      |vpiSize:64
+      |UINT:2
+      |vpiConstType:9
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:33:6, endln:33:15
+    |vpiActual:
+    \_logic_typespec: (T2), line:31:11, endln:33:15
+\_array_typespec: , line:35:7, endln:35:12
+  |vpiRange:
+  \_range: , line:35:10, endln:35:12
+    |vpiParent:
+    \_array_typespec: , line:35:7, endln:35:12
+    |vpiLeftRange:
+    \_constant: , line:35:10, endln:35:11
+      |vpiParent:
+      \_range: , line:35:10, endln:35:12
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:35:10, endln:35:11
+      |vpiParent:
+      \_range: , line:35:10, endln:35:12
+      |vpiDecompile:unsized
+      |STRING:unsized
+      |vpiConstType:6
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:35:7, endln:35:12
+    |vpiActual:
+    \_int_typespec: , line:35:3, endln:35:12
 \_int_typespec: , line:35:3, endln:35:12
   |vpiSigned:1
+\_array_typespec: , line:36:7, endln:36:11
+  |vpiRange:
+  \_range: , line:36:9, endln:36:10
+    |vpiParent:
+    \_array_typespec: , line:36:7, endln:36:11
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:36:9, endln:36:10
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:36:9, endln:36:10
+      |vpiParent:
+      \_range: , line:36:9, endln:36:10
+      |vpiDecompile:$
+      |vpiSize:1
+      |STRING:$
+      |vpiConstType:10
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:36:7, endln:36:11
+    |vpiActual:
+    \_int_typespec: , line:36:3, endln:36:11
 \_int_typespec: , line:36:3, endln:36:11
   |vpiSigned:1
 \_class_typespec: (C), line:37:3, endln:37:4
@@ -2260,6 +2367,33 @@ design: (work@top)
   \_class_defn: (work@C), file:${SURELOG_DIR}/tests/HierBindElabFixes/dut.sv, line:22:1, endln:26:9
 \_int_typespec: , line:38:3, endln:38:6
   |vpiSigned:1
+\_array_typespec: , line:52:15, endln:52:21
+  |vpiRange:
+  \_range: , line:52:19, endln:52:20
+    |vpiParent:
+    \_array_typespec: , line:52:15, endln:52:21
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:52:19, endln:52:20
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:52:19, endln:52:20
+      |vpiParent:
+      \_range: , line:52:19, endln:52:20
+      |vpiDecompile:$
+      |vpiSize:1
+      |STRING:$
+      |vpiConstType:10
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:52:15, endln:52:21
+    |vpiActual:
+    \_unsupported_typespec: (undefined_t), line:52:3, endln:52:21
 \_unsupported_typespec: (undefined_t), line:52:3, endln:52:21
   |vpiName:undefined_t
 ===================

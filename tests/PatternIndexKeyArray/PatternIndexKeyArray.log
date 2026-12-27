@@ -116,19 +116,20 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-array_typespec                                         1
+array_typespec                                         2
 array_var                                              1
-constant                                               6
+constant                                               8
 design                                                 1
 enum_const                                             2
 enum_typespec                                          1
-int_typespec                                           1
+int_typespec                                           2
 integer_typespec                                       4
 logic_net                                              1
 module_inst                                            2
 operation                                              6
+range                                                  1
 ref_obj                                                2
-ref_typespec                                          12
+ref_typespec                                          14
 string_typespec                                        1
 struct_typespec                                        1
 struct_var                                             1
@@ -137,19 +138,20 @@ typespec_member                                        2
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-array_typespec                                         1
+array_typespec                                         2
 array_var                                              1
-constant                                               6
+constant                                               8
 design                                                 1
 enum_const                                             2
 enum_typespec                                          1
-int_typespec                                           1
+int_typespec                                           2
 integer_typespec                                       4
 logic_net                                              1
 module_inst                                            2
 operation                                              6
+range                                                  1
 ref_obj                                                2
-ref_typespec                                          12
+ref_typespec                                          14
 string_typespec                                        1
 struct_typespec                                        1
 struct_var                                             1
@@ -244,7 +246,7 @@ design: (work@top)
       \_logic_net: (work@top.va), line:8:10, endln:8:12
       |vpiFullName:work@top.va
       |vpiActual:
-      \_struct_typespec: (pair_t), line:7:11, endln:8:17
+      \_array_typespec: , line:8:10, endln:8:17
     |vpiName:va
     |vpiFullName:work@top.va
     |vpiExpr:
@@ -443,6 +445,40 @@ design: (work@top)
     \_array_typespec: 
     |vpiActual:
     \_int_typespec: , line:8:13, endln:8:16
+\_int_typespec: , line:8:13, endln:8:16
+  |vpiSigned:1
+\_array_typespec: , line:8:10, endln:8:17
+  |vpiRange:
+  \_range: , line:8:12, endln:8:17
+    |vpiParent:
+    \_array_typespec: , line:8:10, endln:8:17
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:8:12, endln:8:17
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:8:12, endln:8:17
+      |vpiDecompile:associative
+      |STRING:associative
+      |vpiTypespec:
+      \_ref_typespec: 
+        |vpiParent:
+        \_constant: 
+        |vpiActual:
+        \_int_typespec: , line:8:13, endln:8:16
+      |vpiConstType:6
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:8:10, endln:8:17
+    |vpiActual:
+    \_struct_typespec: (pair_t), line:7:11, endln:8:17
 \_int_typespec: , line:8:13, endln:8:16
   |vpiSigned:1
 \_integer_typespec: , line:8:22, endln:8:24

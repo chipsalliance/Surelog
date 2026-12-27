@@ -237,11 +237,11 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 0.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-array_typespec                                         4
+array_typespec                                         8
 array_var                                              4
 begin                                                  1
 bit_select                                             2
-constant                                              14
+constant                                              22
 cont_assign                                            2
 design                                                 1
 gen_region                                             1
@@ -252,19 +252,20 @@ logic_net                                              4
 logic_typespec                                         8
 logic_var                                              4
 module_inst                                            2
-operation                                              1
+operation                                              5
 parameter                                              2
-range                                                  6
-ref_obj                                                2
-ref_typespec                                          14
+range                                                 10
+ref_obj                                                6
+ref_typespec                                          18
+sys_func_call                                          4
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-array_typespec                                         4
+array_typespec                                         8
 array_var                                              4
 begin                                                  1
 bit_select                                             4
-constant                                              14
+constant                                              22
 cont_assign                                            4
 design                                                 1
 gen_region                                             1
@@ -275,11 +276,12 @@ logic_net                                              4
 logic_typespec                                         8
 logic_var                                              4
 module_inst                                            2
-operation                                              1
+operation                                              5
 parameter                                              2
-range                                                  6
-ref_obj                                                4
-ref_typespec                                          14
+range                                                 10
+ref_obj                                                8
+ref_typespec                                          18
+sys_func_call                                          4
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/SystemCallSize/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/SystemCallSize/slpp_all/checker/surelog.chk.html ...
@@ -305,7 +307,7 @@ design: (work@top)
       \_logic_net: (work@top.a), line:3:14, endln:3:15
       |vpiFullName:work@top.a
       |vpiActual:
-      \_logic_typespec: , line:3:1, endln:3:20
+      \_array_typespec: , line:3:14, endln:3:20
     |vpiName:a
     |vpiFullName:work@top.a
     |vpiNetType:36
@@ -319,7 +321,7 @@ design: (work@top)
       \_logic_net: (work@top.b), line:4:7, endln:4:8
       |vpiFullName:work@top.b
       |vpiActual:
-      \_logic_typespec: , line:4:1, endln:4:22
+      \_array_typespec: , line:4:7, endln:4:22
     |vpiName:b
     |vpiFullName:work@top.b
     |vpiNetType:36
@@ -333,7 +335,7 @@ design: (work@top)
       \_logic_net: (work@top.c), line:9:7, endln:9:8
       |vpiFullName:work@top.c
       |vpiActual:
-      \_logic_typespec: , line:9:1, endln:9:22
+      \_array_typespec: , line:9:7, endln:9:22
     |vpiName:c
     |vpiFullName:work@top.c
     |vpiNetType:36
@@ -347,7 +349,7 @@ design: (work@top)
       \_logic_net: (work@top.d), line:10:7, endln:10:8
       |vpiFullName:work@top.d
       |vpiActual:
-      \_logic_typespec: , line:10:1, endln:10:30
+      \_array_typespec: , line:10:7, endln:10:30
     |vpiName:d
     |vpiFullName:work@top.d
     |vpiNetType:36
@@ -715,6 +717,33 @@ design: (work@top)
   |vpiOperand:
   \_constant: , line:3:18, endln:3:19
 \_array_typespec: 
+\_array_typespec: , line:3:14, endln:3:20
+  |vpiRange:
+  \_range: , line:3:15, endln:3:20
+    |vpiParent:
+    \_array_typespec: , line:3:14, endln:3:20
+    |vpiLeftRange:
+    \_constant: , line:3:16, endln:3:17
+      |vpiParent:
+      \_range: , line:3:15, endln:3:20
+      |vpiDecompile:1
+      |vpiSize:64
+      |UINT:1
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:3:18, endln:3:19
+      |vpiParent:
+      \_range: , line:3:15, endln:3:20
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:3:14, endln:3:20
+    |vpiActual:
+    \_logic_typespec: , line:3:1, endln:3:20
 \_logic_typespec: , line:3:1, endln:3:20
   |vpiRange:
   \_range: , line:3:7, endln:3:13
@@ -736,8 +765,157 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_array_typespec: , line:4:7, endln:4:22
+  |vpiRange:
+  \_range: , line:4:8, endln:4:22
+    |vpiParent:
+    \_array_typespec: , line:4:7, endln:4:22
+    |vpiLeftRange:
+    \_operation: , line:4:9, endln:4:19
+      |vpiParent:
+      \_range: , line:4:8, endln:4:22
+      |vpiOpType:11
+      |vpiOperand:
+      \_sys_func_call: ($bits), line:4:9, endln:4:17
+        |vpiParent:
+        \_operation: , line:4:9, endln:4:19
+        |vpiArgument:
+        \_ref_obj: (a), line:4:15, endln:4:16
+          |vpiParent:
+          \_sys_func_call: ($bits), line:4:9, endln:4:17
+          |vpiName:a
+          |vpiActual:
+          \_logic_net: (work@top.a), line:3:14, endln:3:15
+        |vpiName:$bits
+      |vpiOperand:
+      \_constant: , line:4:18, endln:4:19
+        |vpiParent:
+        \_operation: , line:4:9, endln:4:19
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:20, endln:4:21
+      |vpiParent:
+      \_range: , line:4:8, endln:4:22
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:4:7, endln:4:22
+    |vpiActual:
+    \_logic_typespec: , line:4:1, endln:4:22
 \_logic_typespec: , line:4:1, endln:4:22
+\_array_typespec: , line:9:7, endln:9:22
+  |vpiRange:
+  \_range: , line:9:8, endln:9:22
+    |vpiParent:
+    \_array_typespec: , line:9:7, endln:9:22
+    |vpiLeftRange:
+    \_operation: , line:9:9, endln:9:19
+      |vpiParent:
+      \_range: , line:9:8, endln:9:22
+      |vpiOpType:11
+      |vpiOperand:
+      \_sys_func_call: ($size), line:9:9, endln:9:17
+        |vpiParent:
+        \_operation: , line:9:9, endln:9:19
+        |vpiArgument:
+        \_ref_obj: (a), line:9:15, endln:9:16
+          |vpiParent:
+          \_sys_func_call: ($size), line:9:9, endln:9:17
+          |vpiName:a
+          |vpiActual:
+          \_logic_net: (work@top.a), line:3:14, endln:3:15
+        |vpiName:$size
+      |vpiOperand:
+      \_constant: , line:9:18, endln:9:19
+        |vpiParent:
+        \_operation: , line:9:9, endln:9:19
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:9:20, endln:9:21
+      |vpiParent:
+      \_range: , line:9:8, endln:9:22
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:9:7, endln:9:22
+    |vpiActual:
+    \_logic_typespec: , line:9:1, endln:9:22
 \_logic_typespec: , line:9:1, endln:9:22
+\_array_typespec: , line:10:7, endln:10:30
+  |vpiRange:
+  \_range: , line:10:8, endln:10:30
+    |vpiParent:
+    \_array_typespec: , line:10:7, endln:10:30
+    |vpiLeftRange:
+    \_operation: , line:10:9, endln:10:27
+      |vpiParent:
+      \_range: , line:10:8, endln:10:30
+      |vpiOpType:24
+      |vpiOperand:
+      \_operation: , line:10:9, endln:10:25
+        |vpiParent:
+        \_operation: , line:10:9, endln:10:27
+        |vpiOpType:11
+        |vpiOperand:
+        \_sys_func_call: ($high), line:10:9, endln:10:17
+          |vpiParent:
+          \_operation: , line:10:9, endln:10:25
+          |vpiArgument:
+          \_ref_obj: (a), line:10:15, endln:10:16
+            |vpiParent:
+            \_sys_func_call: ($high), line:10:9, endln:10:17
+            |vpiName:a
+            |vpiActual:
+            \_logic_net: (work@top.a), line:3:14, endln:3:15
+          |vpiName:$high
+        |vpiOperand:
+        \_sys_func_call: ($low), line:10:18, endln:10:25
+          |vpiParent:
+          \_operation: , line:10:9, endln:10:25
+          |vpiArgument:
+          \_ref_obj: (a), line:10:23, endln:10:24
+            |vpiParent:
+            \_sys_func_call: ($low), line:10:18, endln:10:25
+            |vpiName:a
+            |vpiActual:
+            \_logic_net: (work@top.a), line:3:14, endln:3:15
+          |vpiName:$low
+      |vpiOperand:
+      \_constant: , line:10:26, endln:10:27
+        |vpiParent:
+        \_operation: , line:10:9, endln:10:27
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:10:28, endln:10:29
+      |vpiParent:
+      \_range: , line:10:8, endln:10:30
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:10:7, endln:10:30
+    |vpiActual:
+    \_logic_typespec: , line:10:1, endln:10:30
 \_logic_typespec: , line:10:1, endln:10:30
 \_cont_assign: , line:14:16, endln:14:24
   |vpiParent:
