@@ -14,18 +14,18 @@
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 array_net                                              1
-bit_select                                             1
-constant                                              14
+bit_select                                             2
+constant                                              19
 design                                                 1
-hier_path                                              2
-indexed_part_select                                    2
+hier_path                                              4
+indexed_part_select                                    4
 logic_net                                              4
 logic_typespec                                         5
 logic_var                                              2
 module_inst                                            2
 operation                                              1
 range                                                  4
-ref_obj                                                1
+ref_obj                                                2
 ref_typespec                                           9
 struct_net                                             2
 struct_typespec                                        1
@@ -34,18 +34,18 @@ typespec_member                                        1
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 array_net                                              1
-bit_select                                             1
-constant                                              14
+bit_select                                             2
+constant                                              19
 design                                                 1
-hier_path                                              2
-indexed_part_select                                    2
+hier_path                                              4
+indexed_part_select                                    4
 logic_net                                              4
 logic_typespec                                         5
 logic_var                                              2
 module_inst                                            2
 operation                                              1
 range                                                  4
-ref_obj                                                1
+ref_obj                                                2
 ref_typespec                                           9
 struct_net                                             2
 struct_typespec                                        1
@@ -130,6 +130,43 @@ design: (work@top)
     |vpiName:c
     |vpiFullName:work@top.c
     |vpiNetType:36
+    |vpiExpr:
+    \_hier_path: (a[0].source[6-:2]), line:8:14, endln:8:33
+      |vpiParent:
+      \_logic_net: (work@top.c), line:8:10, endln:8:11
+      |vpiActual:
+      \_bit_select: (a[0]), line:8:14, endln:8:15
+        |vpiParent:
+        \_hier_path: (a[0].source[6-:2]), line:8:14, endln:8:33
+        |vpiName:a
+        |vpiFullName:a[0]
+        |vpiIndex:
+        \_constant: , line:8:16, endln:8:17
+          |vpiDecompile:0
+          |vpiSize:64
+          |UINT:0
+          |vpiConstType:9
+      |vpiActual:
+      \_indexed_part_select: (a[0].source[6-:2]), line:8:19, endln:8:32
+        |vpiParent:
+        \_hier_path: (a[0].source[6-:2]), line:8:14, endln:8:33
+        |vpiName:source
+        |vpiFullName:a[0].source[6-:2]
+        |vpiConstantSelect:1
+        |vpiIndexedPartSelectType:2
+        |vpiBaseExpr:
+        \_constant: , line:8:26, endln:8:27
+          |vpiDecompile:6
+          |vpiSize:64
+          |UINT:6
+          |vpiConstType:9
+        |vpiWidthExpr:
+        \_constant: , line:8:31, endln:8:32
+          |vpiDecompile:2
+          |vpiSize:64
+          |UINT:2
+          |vpiConstType:9
+      |vpiName:a[0].source[6-:2]
   |vpiNet:
   \_logic_net: (work@top.d), line:9:16, endln:9:17
     |vpiParent:
@@ -144,6 +181,36 @@ design: (work@top)
     |vpiName:d
     |vpiFullName:work@top.d
     |vpiNetType:36
+    |vpiExpr:
+    \_hier_path: (b.source[6-:2]), line:9:20, endln:9:36
+      |vpiParent:
+      \_logic_net: (work@top.d), line:9:16, endln:9:17
+      |vpiActual:
+      \_ref_obj: (b), line:9:20, endln:9:21
+        |vpiParent:
+        \_hier_path: (b.source[6-:2]), line:9:20, endln:9:36
+        |vpiName:b
+      |vpiActual:
+      \_indexed_part_select: (b.source[6-:2]), line:9:22, endln:9:35
+        |vpiParent:
+        \_hier_path: (b.source[6-:2]), line:9:20, endln:9:36
+        |vpiName:source
+        |vpiFullName:b.source[6-:2]
+        |vpiConstantSelect:1
+        |vpiIndexedPartSelectType:2
+        |vpiBaseExpr:
+        \_constant: , line:9:29, endln:9:30
+          |vpiDecompile:6
+          |vpiSize:64
+          |UINT:6
+          |vpiConstType:9
+        |vpiWidthExpr:
+        \_constant: , line:9:34, endln:9:35
+          |vpiDecompile:2
+          |vpiSize:64
+          |UINT:2
+          |vpiConstType:9
+      |vpiName:b.source[6-:2]
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/RangeSelect/dut.sv, line:1:1, endln:11:10
   |vpiParent:

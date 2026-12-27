@@ -120,9 +120,9 @@ logic_net                                              5
 logic_typespec                                         6
 logic_var                                              2
 module_inst                                            2
-operation                                              1
+operation                                              2
 range                                                  1
-ref_obj                                                2
+ref_obj                                                4
 ref_typespec                                          11
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
@@ -139,9 +139,9 @@ logic_net                                              5
 logic_typespec                                         6
 logic_var                                              2
 module_inst                                            2
-operation                                              1
+operation                                              2
 range                                                  1
-ref_obj                                                2
+ref_obj                                                4
 ref_typespec                                          11
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/NetDynamicDimension/slpp_all/surelog.uhdm ...
@@ -236,6 +236,23 @@ design: (work@top)
       \_enum_typespec: (e_t), line:8:3, endln:12:12
     |vpiName:arr
     |vpiFullName:work@top.arr
+    |vpiExpr:
+    \_operation: , line:12:15, endln:12:21
+      |vpiParent:
+      \_logic_net: (work@top.arr), line:12:7, endln:12:10
+      |vpiOpType:33
+      |vpiOperand:
+      \_ref_obj: (work@top.arr.A), line:12:16, endln:12:17
+        |vpiParent:
+        \_operation: , line:12:15, endln:12:21
+        |vpiName:A
+        |vpiFullName:work@top.arr.A
+      |vpiOperand:
+      \_ref_obj: (work@top.arr.B), line:12:19, endln:12:20
+        |vpiParent:
+        \_operation: , line:12:15, endln:12:21
+        |vpiName:B
+        |vpiFullName:work@top.arr.B
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDynamicDimension/dut.sv, line:7:1, endln:13:10
   |vpiParent:

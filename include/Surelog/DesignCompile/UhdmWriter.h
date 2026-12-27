@@ -26,6 +26,7 @@
 #pragma once
 
 #include <Surelog/Common/Containers.h>
+#include <Surelog/Common/NodeId.h>
 #include <Surelog/Common/PathId.h>
 #include <Surelog/Design/DesignComponent.h>
 #include <Surelog/Design/ValuedComponentI.h>
@@ -52,6 +53,7 @@ namespace SURELOG {
 class CompileDesign;
 class Design;
 class ExprBuilder;
+class FileContent;
 class ModPort;
 class ModuleDefinition;
 class ModuleInstance;
@@ -163,6 +165,16 @@ class UhdmWriter final {
   ComponentMap m_componentMap;
   CompileHelper m_helper;
   std::set<DesignComponent*> m_firedElabSysCalls;
+  // The initializers of the variables of the module definitions, set once
+  // the instances are written: those share the definitions' continuous
+  // assignments, which reference the definitions' nets.
+  struct VarInit {
+    ModuleDefinition* mod = nullptr;
+    const FileContent* fC = nullptr;
+    NodeId expr;
+    UHDM::nets* dest = nullptr;
+  };
+  std::vector<VarInit> m_varInits;
 };
 
 }  // namespace SURELOG

@@ -1419,6 +1419,12 @@ class SvToVhdl::Impl {
     auto it = m_elabByDef.find(std::string(def->VpiDefName()));
     if (it == m_elabByDef.end()) refuse(def, "module that is not elaborated");
     const size_t folded = def->Cont_assigns() ? def->Cont_assigns()->size() : 0;
+    // The elaborated instances hold a variable's initializer as a net
+    // declaration assignment; the definition as the Expr of its net.
+    std::set<std::string> foldedInits;
+    if (def->Nets())
+      for (const nets* n : *def->Nets())
+        if (n->Expr()) foldedInits.insert(std::string(n->VpiName()));
     for (const module_inst* m : it->second) {
       if ((m->Primitives() && !m->Primitives()->empty()) ||
           (m->Primitive_arrays() && !m->Primitive_arrays()->empty()))
@@ -1428,7 +1434,16 @@ class SvToVhdl::Impl {
                "primitive");
       if (m->Module_arrays() && !m->Module_arrays()->empty())
         refuse(m->Module_arrays()->front(), "array of instances");
-      if (m->Cont_assigns() && m->Cont_assigns()->size() > folded) {
+      size_t elab = 0;
+      if (m->Cont_assigns())
+        for (const cont_assign* ca : *m->Cont_assigns()) {
+          const any* l = ca->Lhs();
+          if (ca->VpiNetDeclAssign() && l &&
+              foldedInits.count(std::string(l->VpiName())))
+            continue;
+          elab++;
+        }
+      if (elab > folded) {
         // A net declaration assignment the definition does not hold.
         for (const cont_assign* ca : *m->Cont_assigns())
           if (ca->VpiNetDeclAssign()) refuse(ca, "net declaration assignment");
@@ -1804,7 +1819,7 @@ class SvToVhdl::Impl {
           m_objs[n] = m_objs[m_netOfName[lower(n->VpiName())]];
           continue;
         }
-        sig(n, actualTs(n->Typespec()), nullptr);
+        sig(n, actualTs(n->Typespec()), n->Expr());
       }
     if (m->Variables())
       for (const variables* v : *m->Variables()) {

@@ -184,31 +184,31 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-bit_select                                             1
-constant                                              28
+bit_select                                             2
+constant                                              36
 design                                                 1
 logic_net                                              4
 logic_typespec                                         8
 logic_var                                              4
 module_inst                                            2
-part_select                                            3
+part_select                                            6
 range                                                 10
 ref_typespec                                           8
-var_select                                             1
+var_select                                             2
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-bit_select                                             1
-constant                                              28
+bit_select                                             2
+constant                                              36
 design                                                 1
 logic_net                                              4
 logic_typespec                                         8
 logic_var                                              4
 module_inst                                            2
-part_select                                            3
+part_select                                            6
 range                                                 10
 ref_typespec                                           8
-var_select                                             1
+var_select                                             2
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/ComplexVarSelect/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/ComplexVarSelect/slpp_all/checker/surelog.chk.html ...
@@ -238,6 +238,14 @@ design: (work@top)
     |vpiName:iccm_bank_dout_hi
     |vpiFullName:work@top.iccm_bank_dout_hi
     |vpiNetType:36
+    |vpiExpr:
+    \_constant: , line:2:41, endln:2:48
+      |vpiParent:
+      \_logic_net: (work@top.iccm_bank_dout_hi), line:2:21, endln:2:38
+      |vpiDecompile:12'hABC
+      |vpiSize:12
+      |HEX:ABC
+      |vpiConstType:5
   |vpiNet:
   \_logic_net: (work@top.iccm_rw_addr_q), line:3:16, endln:3:30
     |vpiParent:
@@ -252,6 +260,14 @@ design: (work@top)
     |vpiName:iccm_rw_addr_q
     |vpiFullName:work@top.iccm_rw_addr_q
     |vpiNetType:36
+    |vpiExpr:
+    \_constant: , line:3:33, endln:3:38
+      |vpiParent:
+      \_logic_net: (work@top.iccm_rw_addr_q), line:3:16, endln:3:30
+      |vpiDecompile:2'b10
+      |vpiSize:2
+      |BIN:10
+      |vpiConstType:3
   |vpiNet:
   \_logic_net: (work@top.x), line:5:16, endln:5:17
     |vpiParent:
@@ -266,6 +282,52 @@ design: (work@top)
     |vpiName:x
     |vpiFullName:work@top.x
     |vpiNetType:36
+    |vpiExpr:
+    \_var_select: (work@top.x.iccm_bank_dout_hi), line:5:20, endln:5:63
+      |vpiParent:
+      \_logic_net: (work@top.x), line:5:16, endln:5:17
+      |vpiName:iccm_bank_dout_hi
+      |vpiFullName:work@top.x.iccm_bank_dout_hi
+      |vpiIndex:
+      \_part_select: iccm_rw_addr_q (work@top.x.iccm_bank_dout_hi.iccm_rw_addr_q), line:5:38, endln:5:57
+        |vpiParent:
+        \_var_select: (work@top.x.iccm_bank_dout_hi), line:5:20, endln:5:63
+        |vpiName:iccm_rw_addr_q
+        |vpiFullName:work@top.x.iccm_bank_dout_hi.iccm_rw_addr_q
+        |vpiDefName:iccm_rw_addr_q
+        |vpiConstantSelect:1
+        |vpiLeftRange:
+        \_constant: , line:5:53, endln:5:54
+          |vpiDecompile:0
+          |vpiSize:64
+          |UINT:0
+          |vpiConstType:9
+        |vpiRightRange:
+        \_constant: , line:5:55, endln:5:56
+          |vpiDecompile:0
+          |vpiSize:64
+          |UINT:0
+          |vpiConstType:9
+      |vpiIndex:
+      \_part_select: iccm_bank_dout_hi (work@top.x.iccm_bank_dout_hi.iccm_bank_dout_hi), line:5:59, endln:5:62
+        |vpiParent:
+        \_var_select: (work@top.x.iccm_bank_dout_hi), line:5:20, endln:5:63
+        |vpiName:iccm_bank_dout_hi
+        |vpiFullName:work@top.x.iccm_bank_dout_hi.iccm_bank_dout_hi
+        |vpiDefName:iccm_bank_dout_hi
+        |vpiConstantSelect:1
+        |vpiLeftRange:
+        \_constant: , line:5:59, endln:5:60
+          |vpiDecompile:5
+          |vpiSize:64
+          |UINT:5
+          |vpiConstType:9
+        |vpiRightRange:
+        \_constant: , line:5:61, endln:5:62
+          |vpiDecompile:0
+          |vpiSize:64
+          |UINT:0
+          |vpiConstType:9
   |vpiNet:
   \_logic_net: (work@top.y), line:6:16, endln:6:17
     |vpiParent:
@@ -280,6 +342,32 @@ design: (work@top)
     |vpiName:y
     |vpiFullName:work@top.y
     |vpiNetType:36
+    |vpiExpr:
+    \_bit_select: (work@top.y.iccm_bank_dout_hi), line:6:38, endln:6:57
+      |vpiParent:
+      \_logic_net: (work@top.y), line:6:16, endln:6:17
+      |vpiName:iccm_bank_dout_hi
+      |vpiFullName:work@top.y.iccm_bank_dout_hi
+      |vpiIndex:
+      \_part_select: iccm_rw_addr_q (work@top.y.iccm_bank_dout_hi.iccm_rw_addr_q), line:6:38, endln:6:57
+        |vpiParent:
+        \_bit_select: (work@top.y.iccm_bank_dout_hi), line:6:38, endln:6:57
+        |vpiName:iccm_rw_addr_q
+        |vpiFullName:work@top.y.iccm_bank_dout_hi.iccm_rw_addr_q
+        |vpiDefName:iccm_rw_addr_q
+        |vpiConstantSelect:1
+        |vpiLeftRange:
+        \_constant: , line:6:53, endln:6:54
+          |vpiDecompile:0
+          |vpiSize:64
+          |UINT:0
+          |vpiConstType:9
+        |vpiRightRange:
+        \_constant: , line:6:55, endln:6:56
+          |vpiDecompile:0
+          |vpiSize:64
+          |UINT:0
+          |vpiConstType:9
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ComplexVarSelect/dut.sv, line:1:1, endln:7:10
   |vpiParent:

@@ -101,7 +101,7 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                               9
+constant                                              10
 cont_assign                                            1
 design                                                 1
 logic_net                                              3
@@ -118,7 +118,7 @@ typespec_member                                        1
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                               9
+constant                                              10
 cont_assign                                            2
 design                                                 1
 logic_net                                              3
@@ -201,6 +201,14 @@ design: (work@top)
       \_packed_array_typespec: (struct_array_t), line:2:12, endln:4:12
     |vpiName:a
     |vpiFullName:work@top.a
+    |vpiExpr:
+    \_constant: , line:5:23, endln:5:25
+      |vpiParent:
+      \_logic_net: (work@top.a), line:5:19, endln:5:20
+      |vpiDecompile:'1
+      |vpiSize:-1
+      |BIN:1
+      |vpiConstType:3
   |vpiPort:
   \_port: (o), line:1:32, endln:1:33
     |vpiParent:

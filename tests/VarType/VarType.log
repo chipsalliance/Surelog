@@ -85,7 +85,7 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                               2
+constant                                               4
 design                                                 1
 logic_net                                              3
 module_inst                                            2
@@ -96,7 +96,7 @@ ref_typespec                                           5
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                               2
+constant                                               4
 design                                                 1
 logic_net                                              3
 module_inst                                            2
@@ -132,6 +132,14 @@ design: (work@top)
       \_real_typespec: , line:2:1, endln:2:14
     |vpiName:a
     |vpiFullName:work@top.a
+    |vpiExpr:
+    \_constant: , line:2:10, endln:2:14
+      |vpiParent:
+      \_logic_net: (work@top.a), line:2:6, endln:2:7
+      |vpiDecompile:4.76
+      |vpiSize:64
+      |REAL:4.760000
+      |vpiConstType:2
   |vpiNet:
   \_logic_net: (work@top.b), line:3:6, endln:3:7
     |vpiParent:
@@ -145,6 +153,14 @@ design: (work@top)
       \_real_typespec: , line:3:1, endln:3:14
     |vpiName:b
     |vpiFullName:work@top.b
+    |vpiExpr:
+    \_constant: , line:3:10, endln:3:14
+      |vpiParent:
+      \_logic_net: (work@top.b), line:3:6, endln:3:7
+      |vpiDecompile:0.74
+      |vpiSize:64
+      |REAL:0.740000
+      |vpiConstType:2
   |vpiNet:
   \_logic_net: (work@top.c), line:4:15, endln:4:16
     |vpiParent:

@@ -437,7 +437,7 @@ array_var                                              1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              56
+constant                                              60
 design                                                 1
 enum_const                                             5
 enum_typespec                                          1
@@ -450,7 +450,7 @@ logic_net                                              3
 logic_typespec                                         4
 logic_var                                              3
 module_inst                                            2
-operation                                             19
+operation                                             21
 package                                                2
 param_assign                                           2
 parameter                                              2
@@ -466,7 +466,7 @@ array_var                                              1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              56
+constant                                              60
 design                                                 1
 enum_const                                            10
 enum_typespec                                          2
@@ -479,7 +479,7 @@ logic_net                                              3
 logic_typespec                                         4
 logic_var                                              3
 module_inst                                            2
-operation                                             19
+operation                                             21
 package                                                2
 param_assign                                           2
 parameter                                              2
@@ -1121,6 +1121,23 @@ design: (work@top)
     |vpiName:mem
     |vpiFullName:work@top.mem
     |vpiNetType:36
+    |vpiExpr:
+    \_operation: , line:3:39, endln:6:7
+      |vpiParent:
+      \_logic_net: (work@top.mem), line:3:33, endln:3:36
+      |vpiOpType:33
+      |vpiOperand:
+      \_constant: , line:4:8, endln:4:29
+        |vpiDecompile:64'h000000007b200073
+        |vpiSize:64
+        |HEX:000000007b200073
+        |vpiConstType:5
+      |vpiOperand:
+      \_constant: , line:5:8, endln:5:29
+        |vpiDecompile:64'h7b3025737b202473
+        |vpiSize:64
+        |HEX:7b3025737b202473
+        |vpiConstType:5
   |vpiNet:
   \_logic_net: (work@top.sbox_enc), line:8:20, endln:8:28
     |vpiParent:
@@ -1135,6 +1152,23 @@ design: (work@top)
     |vpiName:sbox_enc
     |vpiFullName:work@top.sbox_enc
     |vpiNetType:36
+    |vpiExpr:
+    \_operation: , line:8:37, endln:11:4
+      |vpiParent:
+      \_logic_net: (work@top.sbox_enc), line:8:20, endln:8:28
+      |vpiOpType:75
+      |vpiOperand:
+      \_constant: , line:9:7, endln:9:12
+        |vpiDecompile:8'h63
+        |vpiSize:8
+        |HEX:63
+        |vpiConstType:5
+      |vpiOperand:
+      \_constant: , line:10:7, endln:10:12
+        |vpiDecompile:8'h7C
+        |vpiSize:8
+        |HEX:7C
+        |vpiConstType:5
   |vpiNet:
   \_logic_net: (work@top.RomSize), line:3:14, endln:3:21
     |vpiParent:

@@ -327,7 +327,7 @@ begin                                                  1
 bit_typespec                                           2
 bit_var                                                1
 class_defn                                             1
-constant                                               7
+constant                                               9
 cont_assign                                            1
 design                                                 1
 func_call                                              3
@@ -353,7 +353,7 @@ begin                                                  2
 bit_typespec                                           2
 bit_var                                                1
 class_defn                                             1
-constant                                               7
+constant                                               9
 cont_assign                                            2
 design                                                 1
 func_call                                              6
@@ -467,6 +467,14 @@ design: (work@test)
     |vpiName:a
     |vpiFullName:work@block_tb.a
     |vpiNetType:48
+    |vpiExpr:
+    \_constant: , line:61:10, endln:61:11
+      |vpiParent:
+      \_logic_net: (work@block_tb.a), line:61:6, endln:61:7
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
   |vpiProcess:
   \_initial: , line:62:2, endln:65:14
     |vpiParent:
@@ -517,6 +525,14 @@ design: (work@test)
       \_bit_typespec: , line:27:4, endln:27:15
     |vpiName:err
     |vpiFullName:work@test.err
+    |vpiExpr:
+    \_constant: , line:27:14, endln:27:15
+      |vpiParent:
+      \_logic_net: (work@test.err), line:27:8, endln:27:11
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
   |vpiProcess:
   \_initial: , line:29:4, endln:32:25
     |vpiParent:

@@ -162,7 +162,7 @@ assignment                                             2
 begin                                                  1
 case_item                                              2
 case_stmt                                              1
-constant                                               7
+constant                                               9
 design                                                 1
 hier_path                                              1
 indexed_part_select                                    1
@@ -170,12 +170,14 @@ int_typespec                                           5
 int_var                                                1
 logic_net                                              2
 module_inst                                            2
-operation                                              1
+operation                                              2
 port                                                   2
 ref_obj                                                5
-ref_typespec                                           8
+ref_typespec                                          10
+string_typespec                                        2
 struct_typespec                                        1
 struct_var                                             1
+tagged_pattern                                         2
 typespec_member                                        2
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
@@ -185,7 +187,7 @@ assignment                                             4
 begin                                                  2
 case_item                                              4
 case_stmt                                              2
-constant                                               8
+constant                                              10
 design                                                 1
 hier_path                                              2
 indexed_part_select                                    2
@@ -193,12 +195,14 @@ int_typespec                                           5
 int_var                                                1
 logic_net                                              2
 module_inst                                            2
-operation                                              1
+operation                                              2
 port                                                   2
 ref_obj                                                8
-ref_typespec                                           8
+ref_typespec                                          10
+string_typespec                                        2
 struct_typespec                                        1
 struct_var                                             1
+tagged_pattern                                         2
 typespec_member                                        2
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/ConstExpand/slpp_all/surelog.uhdm ...
@@ -276,6 +280,45 @@ design: (work@top)
       \_struct_typespec: (mac_bignum_operation_t), line:2:12, endln:5:5
     |vpiName:operation_i
     |vpiFullName:work@top.operation_i
+    |vpiExpr:
+    \_operation: , line:7:41, endln:7:70
+      |vpiParent:
+      \_logic_net: (work@top.operation_i), line:7:27, endln:7:38
+      |vpiOpType:75
+      |vpiOperand:
+      \_tagged_pattern: , line:7:54, endln:7:56
+        |vpiParent:
+        \_operation: , line:7:41, endln:7:70
+        |vpiPattern:
+        \_constant: , line:7:54, endln:7:56
+          |vpiDecompile:'1
+          |vpiSize:-1
+          |BIN:1
+          |vpiConstType:3
+        |vpiTypespec:
+        \_ref_typespec: (work@top.operation_i)
+          |vpiParent:
+          \_tagged_pattern: , line:7:54, endln:7:56
+          |vpiFullName:work@top.operation_i
+          |vpiActual:
+          \_string_typespec: (operand_a), line:7:43, endln:7:52
+      |vpiOperand:
+      \_tagged_pattern: , line:7:67, endln:7:69
+        |vpiParent:
+        \_operation: , line:7:41, endln:7:70
+        |vpiPattern:
+        \_constant: , line:7:67, endln:7:69
+          |vpiDecompile:'0
+          |vpiSize:-1
+          |BIN:0
+          |vpiConstType:3
+        |vpiTypespec:
+        \_ref_typespec: (work@top.operation_i)
+          |vpiParent:
+          \_tagged_pattern: , line:7:67, endln:7:69
+          |vpiFullName:work@top.operation_i
+          |vpiActual:
+          \_string_typespec: (default), line:7:58, endln:7:65
   |vpiPort:
   \_port: (o), line:1:23, endln:1:24
     |vpiParent:
@@ -595,6 +638,14 @@ design: (work@top)
   |vpiSigned:1
 \_int_typespec: , line:1:19, endln:1:22
   |vpiSigned:1
+\_string_typespec: (operand_a), line:7:43, endln:7:52
+  |vpiParent:
+  \_tagged_pattern: , line:7:54, endln:7:56
+  |vpiName:operand_a
+\_string_typespec: (default), line:7:58, endln:7:65
+  |vpiParent:
+  \_tagged_pattern: , line:7:67, endln:7:69
+  |vpiName:default
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0

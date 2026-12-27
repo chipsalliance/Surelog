@@ -147,11 +147,11 @@ hier_path                                              1
 logic_net                                              5
 logic_typespec                                         7
 module_inst                                            2
-operation                                              2
+operation                                              3
 packed_array_typespec                                  1
 port                                                   4
 range                                                  1
-ref_obj                                               10
+ref_obj                                               12
 ref_typespec                                          11
 struct_typespec                                        1
 struct_var                                             1
@@ -168,11 +168,11 @@ hier_path                                              2
 logic_net                                              5
 logic_typespec                                         7
 module_inst                                            2
-operation                                              3
+operation                                              4
 packed_array_typespec                                  1
 port                                                   4
 range                                                  1
-ref_obj                                               14
+ref_obj                                               16
 ref_typespec                                          11
 struct_typespec                                        1
 struct_var                                             1
@@ -274,6 +274,23 @@ design: (work@top)
       \_struct_typespec: (hw2reg_wrap_t), line:5:12, endln:7:5
     |vpiName:hw2reg_wrap
     |vpiFullName:work@top.hw2reg_wrap
+    |vpiExpr:
+    \_operation: , line:9:32, endln:9:40
+      |vpiParent:
+      \_logic_net: (work@top.hw2reg_wrap), line:9:18, endln:9:29
+      |vpiOpType:33
+      |vpiOperand:
+      \_ref_obj: (work@top.hw2reg_wrap.c), line:9:34, endln:9:35
+        |vpiParent:
+        \_operation: , line:9:32, endln:9:40
+        |vpiName:c
+        |vpiFullName:work@top.hw2reg_wrap.c
+      |vpiOperand:
+      \_ref_obj: (work@top.hw2reg_wrap.d), line:9:37, endln:9:38
+        |vpiParent:
+        \_operation: , line:9:32, endln:9:40
+        |vpiName:d
+        |vpiFullName:work@top.hw2reg_wrap.d
   |vpiPort:
   \_port: (a), line:2:25, endln:2:26
     |vpiParent:
