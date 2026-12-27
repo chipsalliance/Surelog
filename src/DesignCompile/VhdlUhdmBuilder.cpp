@@ -5336,7 +5336,35 @@ class VhdlUhdmBuilder::Impl {
           break;
       }
     }
+    if (b && (type == vpiEqOp || type == vpiNeqOp || type == vpiLtOp ||
+              type == vpiLeOp || type == vpiGtOp || type == vpiGeOp)) {
+      // UNSIGNED against SIGNED or INTEGER (std_logic_arith, numeric_std)
+      // compares the values (#4915): the unsigned operand is extended by a
+      // zero bit and compared signed.  A plain relation of the two would
+      // be unsigned, as SystemVerilog reads a mixed one.
+      const std::string fa = exprFamily(a), fb = exprFamily(b);
+      // (An integer literal that is not negative compares the same both
+      // ways: it is left alone.)
+      auto isSignedValue = [](const std::string& f, const expr* x) {
+        int64_t v = 0;
+        if (f == "integer" && constValue(x, v) && v >= 0) return false;
+        return f == "signed" || f == "integer";
+      };
+      if (fa == "unsigned" && isSignedValue(fb, b)) a = widenedSigned(a, c);
+      if (fb == "unsigned" && isSignedValue(fa, a)) b = widenedSigned(b, c);
+    }
     return b ? binOp(type, a, b, c) : unOp(type, a, c);
+  }
+
+  // signed('0' & x): the value of the unsigned x, as a signed operand.
+  expr* widenedSigned(expr* x, Ctx* c) {
+    operation* cat = makeOp(vpiConcatOp, c);
+    addOperand(cat, makeConst("BIN:0", 1, vpiBinaryConst, "'0'", c));
+    addOperand(cat, x);
+    operation* op = makeOp(vpiCastOp, c);
+    op->Typespec(refTs(builtinType("signed"), op));
+    addOperand(op, cat);
+    return op;
   }
 
   // The Synopsys ieee.std_logic_signed declares the arithmetic and the

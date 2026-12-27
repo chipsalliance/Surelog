@@ -37,6 +37,12 @@ list the rest.
 
 ### Changed
 
+- VHDL: a comparison of an `UNSIGNED` with a `SIGNED` or an `INTEGER`
+  (`std_logic_arith`, `std_logic_unsigned`) compares the values (#4915). The
+  model widens the unsigned operand by a zero bit and makes it signed, so a
+  reader applying SystemVerilog rules gets the VHDL result. Before, the
+  relation compared both operands as unsigned.
+
 - `Surelog/surelog.h` includes only the API headers (no longer the internal
   ones), and still warns that it is included
   (`SURELOG_NO_SURELOG_H_WARNING` silences it): include the headers you use.
