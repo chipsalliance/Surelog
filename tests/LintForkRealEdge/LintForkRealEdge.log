@@ -672,8 +672,8 @@ array_var                                              1
 assignment                                             3
 begin                                                  5
 bit_select                                             2
-constant                                              38
-cont_assign                                            5
+constant                                              37
+cont_assign                                            4
 delay_control                                          2
 design                                                 1
 event_control                                          2
@@ -693,7 +693,7 @@ range                                                 11
 real_typespec                                         11
 real_var                                               5
 ref_module                                             8
-ref_obj                                               29
+ref_obj                                               28
 ref_typespec                                          35
 return_stmt                                            4
 sys_func_call                                          3
@@ -706,9 +706,9 @@ array_typespec                                         1
 array_var                                              1
 assignment                                             6
 begin                                                 10
-bit_select                                             3
-constant                                              38
-cont_assign                                            7
+bit_select                                             4
+constant                                              37
+cont_assign                                            6
 delay_control                                          4
 design                                                 1
 event_control                                          4
@@ -728,7 +728,7 @@ range                                                 11
 real_typespec                                         11
 real_var                                               5
 ref_module                                             8
-ref_obj                                               41
+ref_obj                                               40
 ref_typespec                                          38
 return_stmt                                            8
 sys_func_call                                          6
@@ -1701,13 +1701,15 @@ design: (work@top)
       |vpiParent:
       \_module_inst: work@real_select (work@top.u1), file:${SURELOG_DIR}/tests/LintForkRealEdge/dut.sv, line:66:3, endln:66:20
       |vpiRhs:
-      \_constant: , line:19:12, endln:19:13
+      \_bit_select: (work@top.u1.a), line:20:16, endln:20:17
         |vpiParent:
         \_cont_assign: , line:20:10, endln:20:18
-        |vpiDecompile:1'b0
-        |vpiSize:1
-        |BIN:0
-        |vpiConstType:3
+        |vpiName:a
+        |vpiFullName:work@top.u1.a
+        |vpiActual:
+        \_real_var: (work@top.u1.a), line:19:8, endln:19:15
+        |vpiIndex:
+        \_constant: , line:20:16, endln:20:17
       |vpiLhs:
       \_ref_obj: (work@top.u1.w), line:20:10, endln:20:11
         |vpiParent:
@@ -2711,19 +2713,6 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
-\_cont_assign: , line:20:10, endln:20:18
-  |vpiParent:
-  \_module_inst: work@real_select (work@top.u1), file:${SURELOG_DIR}/tests/LintForkRealEdge/dut.sv, line:66:3, endln:66:20
-  |vpiRhs:
-  \_constant: , line:19:12, endln:19:13
-  |vpiLhs:
-  \_ref_obj: (work@top.u1.w), line:20:10, endln:20:11
-    |vpiParent:
-    \_cont_assign: , line:20:10, endln:20:18
-    |vpiName:w
-    |vpiFullName:work@top.u1.w
-    |vpiActual:
-    \_logic_net: (work@real_select.w), line:18:27, endln:18:28
 \_cont_assign: , line:11:36, endln:11:44
   |vpiParent:
   \_module_inst: work@sub (work@top.u5.s), file:${SURELOG_DIR}/tests/LintForkRealEdge/dut.sv, line:61:3, endln:61:17
@@ -2748,6 +2737,7 @@ design: (work@top)
 [LINT]: ${SURELOG_DIR}/tests/LintForkRealEdge/dut.sv:25:5: , f
 [LINT]: ${SURELOG_DIR}/tests/LintForkRealEdge/dut.sv:36:7: ,
 [LINT]: ${SURELOG_DIR}/tests/LintForkRealEdge/dut.sv:15:12: Operand type not allowed for this operator, real
+[LINT]: ${SURELOG_DIR}/tests/LintForkRealEdge/dut.sv:20:16: Real type used as select, a
 [LINT]: ${SURELOG_DIR}/tests/LintForkRealEdge/dut.sv:20:16: Real type used as select, a
 [LINT]: ${SURELOG_DIR}/tests/LintForkRealEdge/dut.sv:43:9: Expression is not assignable, x
 [LINT]: ${SURELOG_DIR}/tests/LintForkRealEdge/dut.sv:25:5: Non synthesizable construct, fork_stmt

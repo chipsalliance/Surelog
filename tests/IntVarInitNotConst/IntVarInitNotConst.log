@@ -1,0 +1,1686 @@
+[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/IntVarInitNotConst/slpp_all/surelog.log".
+[WRN:PA0205] ${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv:4:1: No timescale set for "c2".
+[WRN:PA0205] ${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv:7:1: No timescale set for "t3".
+[INF:CP0300] Compilation...
+[INF:CP0303] ${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv:4:1: Compile module "work@c2".
+[INF:CP0303] ${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv:7:1: Compile module "work@t3".
+[INF:EL0526] Design Elaboration...
+[NTE:EL0503] ${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv:7:1: Top level module "work@t3".
+[NTE:EL0508] Nb Top level modules: 1.
+[NTE:EL0509] Max instance depth: 2.
+[NTE:EL0510] Nb instances: 3.
+[NTE:EL0511] Nb leaf instances: 2.
+[INF:UH0706] Creating UHDM Model...
+=== UHDM Object Stats Begin (Non-Elaborated Model) ===
+always                                                 1
+assignment                                             1
+constant                                              14
+cont_assign                                            6
+design                                                 1
+event_control                                          1
+int_typespec                                          35
+int_var                                               13
+integer_typespec                                       6
+integer_var                                            2
+logic_net                                             15
+logic_typespec                                         3
+module_inst                                            5
+operation                                              3
+port                                                  30
+ref_module                                             2
+ref_obj                                               48
+ref_typespec                                          44
+=== UHDM Object Stats End ===
+[INF:UH0707] Elaborating UHDM...
+=== UHDM Object Stats Begin (Elaborated Model) ===
+always                                                 2
+assignment                                             2
+constant                                              14
+cont_assign                                           12
+design                                                 1
+event_control                                          2
+int_typespec                                          35
+int_var                                               13
+integer_typespec                                       6
+integer_var                                            2
+logic_net                                             15
+logic_typespec                                         3
+module_inst                                            5
+operation                                              5
+port                                                  31
+ref_module                                             2
+ref_obj                                               64
+ref_typespec                                          45
+=== UHDM Object Stats End ===
+[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/IntVarInitNotConst/slpp_all/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/IntVarInitNotConst/slpp_all/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/IntVarInitNotConst/slpp_all/surelog.uhdm ...
+[INF:UH0711] Decompiling UHDM...
+====== UHDM =======
+design: (work@t3)
+|vpiElaborated:1
+|vpiName:work@t3
+|uhdmallModules:
+\_module_inst: work@c2 (work@c2), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:4:1, endln:6:10
+  |vpiParent:
+  \_design: (work@t3)
+  |vpiFullName:work@c2
+  |vpiDefName:work@c2
+  |vpiNet:
+  \_logic_net: (work@c2.li), line:4:22, endln:4:24
+    |vpiParent:
+    \_module_inst: work@c2 (work@c2), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:4:1, endln:6:10
+    |vpiName:li
+    |vpiFullName:work@c2.li
+  |vpiNet:
+  \_logic_net: (work@c2.o), line:4:37, endln:4:38
+    |vpiParent:
+    \_module_inst: work@c2 (work@c2), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:4:1, endln:6:10
+    |vpiName:o
+    |vpiFullName:work@c2.o
+  |vpiPort:
+  \_port: (li), line:4:22, endln:4:24
+    |vpiParent:
+    \_module_inst: work@c2 (work@c2), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:4:1, endln:6:10
+    |vpiName:li
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@c2.li.li), line:4:22, endln:4:24
+      |vpiParent:
+      \_port: (li), line:4:22, endln:4:24
+      |vpiName:li
+      |vpiFullName:work@c2.li.li
+      |vpiActual:
+      \_logic_net: (work@c2.li), line:4:22, endln:4:24
+    |vpiTypedef:
+    \_ref_typespec: (work@c2.li)
+      |vpiParent:
+      \_port: (li), line:4:22, endln:4:24
+      |vpiFullName:work@c2.li
+      |vpiActual:
+      \_int_typespec: , line:4:18, endln:4:21
+  |vpiPort:
+  \_port: (o), line:4:37, endln:4:38
+    |vpiParent:
+    \_module_inst: work@c2 (work@c2), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:4:1, endln:6:10
+    |vpiName:o
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@c2.o.o), line:4:37, endln:4:38
+      |vpiParent:
+      \_port: (o), line:4:37, endln:4:38
+      |vpiName:o
+      |vpiFullName:work@c2.o.o
+      |vpiActual:
+      \_logic_net: (work@c2.o), line:4:37, endln:4:38
+    |vpiTypedef:
+    \_ref_typespec: (work@c2.o)
+      |vpiParent:
+      \_port: (o), line:4:37, endln:4:38
+      |vpiFullName:work@c2.o
+      |vpiActual:
+      \_int_typespec: , line:4:33, endln:4:36
+  |vpiContAssign:
+  \_cont_assign: , line:5:10, endln:5:16
+    |vpiParent:
+    \_module_inst: work@c2 (work@c2), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:4:1, endln:6:10
+    |vpiRhs:
+    \_ref_obj: (work@c2.li), line:5:14, endln:5:16
+      |vpiParent:
+      \_cont_assign: , line:5:10, endln:5:16
+      |vpiName:li
+      |vpiFullName:work@c2.li
+      |vpiActual:
+      \_logic_net: (work@c2.li), line:4:22, endln:4:24
+    |vpiLhs:
+    \_ref_obj: (work@c2.o), line:5:10, endln:5:11
+      |vpiParent:
+      \_cont_assign: , line:5:10, endln:5:16
+      |vpiName:o
+      |vpiFullName:work@c2.o
+      |vpiActual:
+      \_logic_net: (work@c2.o), line:4:37, endln:4:38
+|uhdmallModules:
+\_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+  |vpiParent:
+  \_design: (work@t3)
+  |vpiFullName:work@t3
+  |vpiDefName:work@t3
+  |vpiNet:
+  \_logic_net: (work@t3.li), line:7:22, endln:7:24
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:li
+    |vpiFullName:work@t3.li
+  |vpiNet:
+  \_logic_net: (work@t3.lj), line:7:40, endln:7:42
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:lj
+    |vpiFullName:work@t3.lj
+  |vpiNet:
+  \_logic_net: (work@t3.lk), line:7:62, endln:7:64
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:lk
+    |vpiFullName:work@t3.lk
+  |vpiNet:
+  \_logic_net: (work@t3.clk), line:8:24, endln:8:27
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:clk
+    |vpiFullName:work@t3.clk
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@t3.y), line:8:40, endln:8:41
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:y
+    |vpiFullName:work@t3.y
+  |vpiNet:
+  \_logic_net: (work@t3.z), line:8:54, endln:8:55
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:z
+    |vpiFullName:work@t3.z
+  |vpiNet:
+  \_logic_net: (work@t3.w), line:8:68, endln:8:69
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:w
+    |vpiFullName:work@t3.w
+  |vpiNet:
+  \_logic_net: (work@t3.q), line:9:23, endln:9:24
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:q
+    |vpiFullName:work@t3.q
+  |vpiNet:
+  \_logic_net: (work@t3.r), line:9:41, endln:9:42
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:r
+    |vpiFullName:work@t3.r
+  |vpiNet:
+  \_logic_net: (work@t3.k), line:9:55, endln:9:56
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:k
+    |vpiFullName:work@t3.k
+  |vpiNet:
+  \_logic_net: (work@t3.v), line:10:7, endln:10:8
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiTypespec:
+    \_ref_typespec: (work@t3.v)
+      |vpiParent:
+      \_logic_net: (work@t3.v), line:10:7, endln:10:8
+      |vpiFullName:work@t3.v
+      |vpiActual:
+      \_int_typespec: , line:10:3, endln:10:12
+    |vpiName:v
+    |vpiFullName:work@t3.v
+  |vpiNet:
+  \_logic_net: (work@t3.K), line:11:13, endln:11:14
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiTypespec:
+    \_ref_typespec: (work@t3.K)
+      |vpiParent:
+      \_logic_net: (work@t3.K), line:11:13, endln:11:14
+      |vpiFullName:work@t3.K
+      |vpiActual:
+      \_int_typespec: , line:11:9, endln:11:18
+    |vpiName:K
+    |vpiFullName:work@t3.K
+  |vpiPort:
+  \_port: (li), line:7:22, endln:7:24
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:li
+    |vpiDirection:1
+    |vpiHighConn:
+    \_constant: , line:7:27, endln:7:28
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiLowConn:
+    \_ref_obj: (work@t3.li.li), line:7:22, endln:7:24
+      |vpiParent:
+      \_port: (li), line:7:22, endln:7:24
+      |vpiName:li
+      |vpiFullName:work@t3.li.li
+      |vpiActual:
+      \_logic_net: (work@t3.li), line:7:22, endln:7:24
+    |vpiTypedef:
+    \_ref_typespec: (work@t3.li)
+      |vpiParent:
+      \_port: (li), line:7:22, endln:7:24
+      |vpiFullName:work@t3.li
+      |vpiActual:
+      \_int_typespec: , line:7:18, endln:7:21
+  |vpiPort:
+  \_port: (lj), line:7:40, endln:7:42
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:lj
+    |vpiDirection:1
+    |vpiHighConn:
+    \_constant: , line:7:45, endln:7:46
+      |vpiDecompile:5
+      |vpiSize:64
+      |UINT:5
+      |vpiConstType:9
+    |vpiLowConn:
+    \_ref_obj: (work@t3.lj.lj), line:7:40, endln:7:42
+      |vpiParent:
+      \_port: (lj), line:7:40, endln:7:42
+      |vpiName:lj
+      |vpiFullName:work@t3.lj.lj
+      |vpiActual:
+      \_logic_net: (work@t3.lj), line:7:40, endln:7:42
+    |vpiTypedef:
+    \_ref_typespec: (work@t3.lj)
+      |vpiParent:
+      \_port: (lj), line:7:40, endln:7:42
+      |vpiFullName:work@t3.lj
+      |vpiActual:
+      \_int_typespec: , line:7:36, endln:7:39
+  |vpiPort:
+  \_port: (lk), line:7:62, endln:7:64
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:lk
+    |vpiDirection:1
+    |vpiHighConn:
+    \_constant: , line:7:67, endln:7:68
+      |vpiDecompile:6
+      |vpiSize:64
+      |UINT:6
+      |vpiConstType:9
+    |vpiLowConn:
+    \_ref_obj: (work@t3.lk.lk), line:7:62, endln:7:64
+      |vpiParent:
+      \_port: (lk), line:7:62, endln:7:64
+      |vpiName:lk
+      |vpiFullName:work@t3.lk.lk
+      |vpiActual:
+      \_logic_net: (work@t3.lk), line:7:62, endln:7:64
+    |vpiTypedef:
+    \_ref_typespec: (work@t3.lk)
+      |vpiParent:
+      \_port: (lk), line:7:62, endln:7:64
+      |vpiFullName:work@t3.lk
+      |vpiActual:
+      \_integer_typespec: , line:7:54, endln:7:61
+  |vpiPort:
+  \_port: (clk), line:8:24, endln:8:27
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:clk
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@t3.clk.clk), line:8:24, endln:8:27
+      |vpiParent:
+      \_port: (clk), line:8:24, endln:8:27
+      |vpiName:clk
+      |vpiFullName:work@t3.clk.clk
+      |vpiActual:
+      \_logic_net: (work@t3.clk), line:8:24, endln:8:27
+    |vpiTypedef:
+    \_ref_typespec: (work@t3.clk)
+      |vpiParent:
+      \_port: (clk), line:8:24, endln:8:27
+      |vpiFullName:work@t3.clk
+      |vpiActual:
+      \_logic_typespec: , line:8:18, endln:8:23
+  |vpiPort:
+  \_port: (y), line:8:40, endln:8:41
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:y
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@t3.y.y), line:8:40, endln:8:41
+      |vpiParent:
+      \_port: (y), line:8:40, endln:8:41
+      |vpiName:y
+      |vpiFullName:work@t3.y.y
+      |vpiActual:
+      \_logic_net: (work@t3.y), line:8:40, endln:8:41
+    |vpiTypedef:
+    \_ref_typespec: (work@t3.y)
+      |vpiParent:
+      \_port: (y), line:8:40, endln:8:41
+      |vpiFullName:work@t3.y
+      |vpiActual:
+      \_int_typespec: , line:8:36, endln:8:39
+  |vpiPort:
+  \_port: (z), line:8:54, endln:8:55
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:z
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@t3.z.z), line:8:54, endln:8:55
+      |vpiParent:
+      \_port: (z), line:8:54, endln:8:55
+      |vpiName:z
+      |vpiFullName:work@t3.z.z
+      |vpiActual:
+      \_logic_net: (work@t3.z), line:8:54, endln:8:55
+    |vpiTypedef:
+    \_ref_typespec: (work@t3.z)
+      |vpiParent:
+      \_port: (z), line:8:54, endln:8:55
+      |vpiFullName:work@t3.z
+      |vpiActual:
+      \_int_typespec: , line:8:50, endln:8:53
+  |vpiPort:
+  \_port: (w), line:8:68, endln:8:69
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:w
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@t3.w.w), line:8:68, endln:8:69
+      |vpiParent:
+      \_port: (w), line:8:68, endln:8:69
+      |vpiName:w
+      |vpiFullName:work@t3.w.w
+      |vpiActual:
+      \_logic_net: (work@t3.w), line:8:68, endln:8:69
+    |vpiTypedef:
+    \_ref_typespec: (work@t3.w)
+      |vpiParent:
+      \_port: (w), line:8:68, endln:8:69
+      |vpiFullName:work@t3.w
+      |vpiActual:
+      \_int_typespec: , line:8:64, endln:8:67
+  |vpiPort:
+  \_port: (q), line:9:23, endln:9:24
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:q
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@t3.q.q), line:9:23, endln:9:24
+      |vpiParent:
+      \_port: (q), line:9:23, endln:9:24
+      |vpiName:q
+      |vpiFullName:work@t3.q.q
+      |vpiActual:
+      \_logic_net: (work@t3.q), line:9:23, endln:9:24
+    |vpiTypedef:
+    \_ref_typespec: (work@t3.q)
+      |vpiParent:
+      \_port: (q), line:9:23, endln:9:24
+      |vpiFullName:work@t3.q
+      |vpiActual:
+      \_int_typespec: , line:9:19, endln:9:22
+  |vpiPort:
+  \_port: (r), line:9:41, endln:9:42
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:r
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@t3.r.r), line:9:41, endln:9:42
+      |vpiParent:
+      \_port: (r), line:9:41, endln:9:42
+      |vpiName:r
+      |vpiFullName:work@t3.r.r
+      |vpiActual:
+      \_logic_net: (work@t3.r), line:9:41, endln:9:42
+    |vpiTypedef:
+    \_ref_typespec: (work@t3.r)
+      |vpiParent:
+      \_port: (r), line:9:41, endln:9:42
+      |vpiFullName:work@t3.r
+      |vpiActual:
+      \_integer_typespec: , line:9:33, endln:9:40
+  |vpiPort:
+  \_port: (k), line:9:55, endln:9:56
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:k
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@t3.k.k), line:9:55, endln:9:56
+      |vpiParent:
+      \_port: (k), line:9:55, endln:9:56
+      |vpiName:k
+      |vpiFullName:work@t3.k.k
+      |vpiActual:
+      \_logic_net: (work@t3.k), line:9:55, endln:9:56
+    |vpiTypedef:
+    \_ref_typespec: (work@t3.k)
+      |vpiParent:
+      \_port: (k), line:9:55, endln:9:56
+      |vpiFullName:work@t3.k
+      |vpiActual:
+      \_int_typespec: , line:9:51, endln:9:54
+  |vpiProcess:
+  \_always: , line:12:3, endln:12:36
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiStmt:
+    \_event_control: , line:12:13, endln:12:27
+      |vpiParent:
+      \_always: , line:12:3, endln:12:36
+      |vpiCondition:
+      \_operation: , line:12:15, endln:12:26
+        |vpiParent:
+        \_event_control: , line:12:13, endln:12:27
+        |vpiOpType:39
+        |vpiOperand:
+        \_ref_obj: (work@t3.clk), line:12:23, endln:12:26
+          |vpiParent:
+          \_operation: , line:12:15, endln:12:26
+          |vpiName:clk
+          |vpiFullName:work@t3.clk
+          |vpiActual:
+          \_logic_net: (work@t3.clk), line:8:24, endln:8:27
+      |vpiStmt:
+      \_assignment: , line:12:28, endln:12:35
+        |vpiParent:
+        \_event_control: , line:12:13, endln:12:27
+        |vpiOpType:82
+        |vpiRhs:
+        \_ref_obj: (work@t3.lj), line:12:33, endln:12:35
+          |vpiParent:
+          \_assignment: , line:12:28, endln:12:35
+          |vpiName:lj
+          |vpiFullName:work@t3.lj
+          |vpiActual:
+          \_logic_net: (work@t3.lj), line:7:40, endln:7:42
+        |vpiLhs:
+        \_ref_obj: (work@t3.v), line:12:28, endln:12:29
+          |vpiParent:
+          \_assignment: , line:12:28, endln:12:35
+          |vpiName:v
+          |vpiFullName:work@t3.v
+          |vpiActual:
+          \_logic_net: (work@t3.v), line:10:7, endln:10:8
+    |vpiAlwaysType:3
+  |vpiContAssign:
+  \_cont_assign: , line:15:10, endln:15:16
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiRhs:
+    \_ref_obj: (work@t3.lj), line:15:14, endln:15:16
+      |vpiParent:
+      \_cont_assign: , line:15:10, endln:15:16
+      |vpiName:lj
+      |vpiFullName:work@t3.lj
+      |vpiActual:
+      \_logic_net: (work@t3.lj), line:7:40, endln:7:42
+    |vpiLhs:
+    \_ref_obj: (work@t3.z), line:15:10, endln:15:11
+      |vpiParent:
+      \_cont_assign: , line:15:10, endln:15:16
+      |vpiName:z
+      |vpiFullName:work@t3.z
+      |vpiActual:
+      \_logic_net: (work@t3.z), line:8:54, endln:8:55
+  |vpiContAssign:
+  \_cont_assign: , line:16:10, endln:16:15
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiRhs:
+    \_ref_obj: (work@t3.v), line:16:14, endln:16:15
+      |vpiParent:
+      \_cont_assign: , line:16:10, endln:16:15
+      |vpiName:v
+      |vpiFullName:work@t3.v
+      |vpiActual:
+      \_logic_net: (work@t3.v), line:10:7, endln:10:8
+    |vpiLhs:
+    \_ref_obj: (work@t3.w), line:16:10, endln:16:11
+      |vpiParent:
+      \_cont_assign: , line:16:10, endln:16:15
+      |vpiName:w
+      |vpiFullName:work@t3.w
+      |vpiActual:
+      \_logic_net: (work@t3.w), line:8:68, endln:8:69
+  |vpiContAssign:
+  \_cont_assign: , line:17:10, endln:17:16
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiRhs:
+    \_ref_obj: (work@t3.lk), line:17:14, endln:17:16
+      |vpiParent:
+      \_cont_assign: , line:17:10, endln:17:16
+      |vpiName:lk
+      |vpiFullName:work@t3.lk
+      |vpiActual:
+      \_logic_net: (work@t3.lk), line:7:62, endln:7:64
+    |vpiLhs:
+    \_ref_obj: (work@t3.r), line:17:10, endln:17:11
+      |vpiParent:
+      \_cont_assign: , line:17:10, endln:17:16
+      |vpiName:r
+      |vpiFullName:work@t3.r
+      |vpiActual:
+      \_logic_net: (work@t3.r), line:9:41, endln:9:42
+  |vpiContAssign:
+  \_cont_assign: , line:18:10, endln:18:15
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiRhs:
+    \_ref_obj: (work@t3.K), line:18:14, endln:18:15
+      |vpiParent:
+      \_cont_assign: , line:18:10, endln:18:15
+      |vpiName:K
+      |vpiFullName:work@t3.K
+      |vpiActual:
+      \_logic_net: (work@t3.K), line:11:13, endln:11:14
+    |vpiLhs:
+    \_ref_obj: (work@t3.k), line:18:10, endln:18:11
+      |vpiParent:
+      \_cont_assign: , line:18:10, endln:18:15
+      |vpiName:k
+      |vpiFullName:work@t3.k
+      |vpiActual:
+      \_logic_net: (work@t3.k), line:9:55, endln:9:56
+  |vpiRefModule:
+  \_ref_module: work@c2 (dut), line:13:6, endln:13:9
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:dut
+    |vpiDefName:work@c2
+    |vpiActual:
+    \_module_inst: work@c2 (work@c2), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:4:1, endln:6:10
+    |vpiPort:
+    \_port: (li), line:13:11, endln:13:22
+      |vpiParent:
+      \_ref_module: work@c2 (dut), line:13:6, endln:13:9
+      |vpiName:li
+      |vpiHighConn:
+      \_operation: , line:13:15, endln:13:21
+        |vpiParent:
+        \_port: (li), line:13:11, endln:13:22
+        |vpiOpType:24
+        |vpiOperand:
+        \_ref_obj: (work@t3.dut.li.li), line:13:15, endln:13:17
+          |vpiParent:
+          \_operation: , line:13:15, endln:13:21
+          |vpiName:li
+          |vpiFullName:work@t3.dut.li.li
+          |vpiActual:
+          \_logic_net: (work@t3.li), line:7:22, endln:7:24
+        |vpiOperand:
+        \_constant: , line:13:20, endln:13:21
+          |vpiParent:
+          \_operation: , line:13:15, endln:13:21
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+    |vpiPort:
+    \_port: (o), line:13:24, endln:13:29
+      |vpiParent:
+      \_ref_module: work@c2 (dut), line:13:6, endln:13:9
+      |vpiName:o
+      |vpiHighConn:
+      \_ref_obj: (work@t3.dut.o.y), line:13:27, endln:13:28
+        |vpiParent:
+        \_port: (o), line:13:24, endln:13:29
+        |vpiName:y
+        |vpiFullName:work@t3.dut.o.y
+        |vpiActual:
+        \_logic_net: (work@t3.y), line:8:40, endln:8:41
+  |vpiRefModule:
+  \_ref_module: work@c2 (dut2), line:14:6, endln:14:10
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:dut2
+    |vpiDefName:work@c2
+    |vpiActual:
+    \_module_inst: work@c2 (work@c2), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:4:1, endln:6:10
+    |vpiPort:
+    \_port: (li), line:14:12, endln:14:18
+      |vpiParent:
+      \_ref_module: work@c2 (dut2), line:14:6, endln:14:10
+      |vpiName:li
+      |vpiHighConn:
+      \_ref_obj: (work@t3.dut2.li.v), line:14:16, endln:14:17
+        |vpiParent:
+        \_port: (li), line:14:12, endln:14:18
+        |vpiName:v
+        |vpiFullName:work@t3.dut2.li.v
+        |vpiActual:
+        \_logic_net: (work@t3.v), line:10:7, endln:10:8
+    |vpiPort:
+    \_port: (o), line:14:20, endln:14:25
+      |vpiParent:
+      \_ref_module: work@c2 (dut2), line:14:6, endln:14:10
+      |vpiName:o
+      |vpiHighConn:
+      \_ref_obj: (work@t3.dut2.o.q), line:14:23, endln:14:24
+        |vpiParent:
+        \_port: (o), line:14:20, endln:14:25
+        |vpiName:q
+        |vpiFullName:work@t3.dut2.o.q
+        |vpiActual:
+        \_logic_net: (work@t3.q), line:9:23, endln:9:24
+|uhdmtopModules:
+\_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+  |vpiParent:
+  \_design: (work@t3)
+  |vpiName:work@t3
+  |vpiVariables:
+  \_int_var: (work@t3.li), line:7:22, endln:7:24
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiTypespec:
+    \_ref_typespec: (work@t3.li)
+      |vpiParent:
+      \_int_var: (work@t3.li), line:7:22, endln:7:24
+      |vpiFullName:work@t3.li
+      |vpiActual:
+      \_int_typespec: , line:7:18, endln:7:21
+    |vpiName:li
+    |vpiFullName:work@t3.li
+    |vpiSigned:1
+    |vpiVisibility:1
+    |vpiExpr:
+    \_constant: , line:7:27, endln:7:28
+      |vpiParent:
+      \_int_var: (work@t3.li), line:7:22, endln:7:24
+      |vpiDecompile:0
+      |vpiSize:32
+      |UINT:0
+      |vpiConstType:9
+  |vpiVariables:
+  \_int_var: (work@t3.lj), line:7:40, endln:7:42
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiTypespec:
+    \_ref_typespec: (work@t3.lj)
+      |vpiParent:
+      \_int_var: (work@t3.lj), line:7:40, endln:7:42
+      |vpiFullName:work@t3.lj
+      |vpiActual:
+      \_int_typespec: , line:7:36, endln:7:39
+    |vpiName:lj
+    |vpiFullName:work@t3.lj
+    |vpiSigned:1
+    |vpiVisibility:1
+    |vpiExpr:
+    \_constant: , line:7:45, endln:7:46
+      |vpiParent:
+      \_int_var: (work@t3.lj), line:7:40, endln:7:42
+      |vpiDecompile:5
+      |vpiSize:32
+      |UINT:5
+      |vpiConstType:9
+  |vpiVariables:
+  \_integer_var: (work@t3.lk), line:7:62, endln:7:64
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiTypespec:
+    \_ref_typespec: (work@t3.lk)
+      |vpiParent:
+      \_integer_var: (work@t3.lk), line:7:62, endln:7:64
+      |vpiFullName:work@t3.lk
+      |vpiActual:
+      \_integer_typespec: , line:7:54, endln:7:61
+    |vpiName:lk
+    |vpiFullName:work@t3.lk
+    |vpiSigned:1
+    |vpiVisibility:1
+    |vpiExpr:
+    \_constant: , line:7:67, endln:7:68
+      |vpiParent:
+      \_integer_var: (work@t3.lk), line:7:62, endln:7:64
+      |vpiDecompile:6
+      |vpiSize:32
+      |UINT:6
+      |vpiConstType:9
+  |vpiVariables:
+  \_int_var: (work@t3.y), line:8:40, endln:8:41
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiTypespec:
+    \_ref_typespec: (work@t3.y)
+      |vpiParent:
+      \_int_var: (work@t3.y), line:8:40, endln:8:41
+      |vpiFullName:work@t3.y
+      |vpiActual:
+      \_int_typespec: , line:8:36, endln:8:39
+    |vpiName:y
+    |vpiFullName:work@t3.y
+    |vpiSigned:1
+    |vpiVisibility:1
+  |vpiVariables:
+  \_int_var: (work@t3.z), line:8:54, endln:8:55
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiTypespec:
+    \_ref_typespec: (work@t3.z)
+      |vpiParent:
+      \_int_var: (work@t3.z), line:8:54, endln:8:55
+      |vpiFullName:work@t3.z
+      |vpiActual:
+      \_int_typespec: , line:8:50, endln:8:53
+    |vpiName:z
+    |vpiFullName:work@t3.z
+    |vpiSigned:1
+    |vpiVisibility:1
+  |vpiVariables:
+  \_int_var: (work@t3.w), line:8:68, endln:8:69
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiTypespec:
+    \_ref_typespec: (work@t3.w)
+      |vpiParent:
+      \_int_var: (work@t3.w), line:8:68, endln:8:69
+      |vpiFullName:work@t3.w
+      |vpiActual:
+      \_int_typespec: , line:8:64, endln:8:67
+    |vpiName:w
+    |vpiFullName:work@t3.w
+    |vpiSigned:1
+    |vpiVisibility:1
+  |vpiVariables:
+  \_int_var: (work@t3.q), line:9:23, endln:9:24
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiTypespec:
+    \_ref_typespec: (work@t3.q)
+      |vpiParent:
+      \_int_var: (work@t3.q), line:9:23, endln:9:24
+      |vpiFullName:work@t3.q
+      |vpiActual:
+      \_int_typespec: , line:9:19, endln:9:22
+    |vpiName:q
+    |vpiFullName:work@t3.q
+    |vpiSigned:1
+    |vpiVisibility:1
+  |vpiVariables:
+  \_integer_var: (work@t3.r), line:9:41, endln:9:42
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiTypespec:
+    \_ref_typespec: (work@t3.r)
+      |vpiParent:
+      \_integer_var: (work@t3.r), line:9:41, endln:9:42
+      |vpiFullName:work@t3.r
+      |vpiActual:
+      \_integer_typespec: , line:9:33, endln:9:40
+    |vpiName:r
+    |vpiFullName:work@t3.r
+    |vpiSigned:1
+    |vpiVisibility:1
+  |vpiVariables:
+  \_int_var: (work@t3.k), line:9:55, endln:9:56
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiTypespec:
+    \_ref_typespec: (work@t3.k)
+      |vpiParent:
+      \_int_var: (work@t3.k), line:9:55, endln:9:56
+      |vpiFullName:work@t3.k
+      |vpiActual:
+      \_int_typespec: , line:9:51, endln:9:54
+    |vpiName:k
+    |vpiFullName:work@t3.k
+    |vpiSigned:1
+    |vpiVisibility:1
+  |vpiVariables:
+  \_int_var: (work@t3.v), line:10:7, endln:10:12
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiTypespec:
+    \_ref_typespec: (work@t3.v)
+      |vpiParent:
+      \_int_var: (work@t3.v), line:10:7, endln:10:12
+      |vpiFullName:work@t3.v
+      |vpiActual:
+      \_int_typespec: , line:10:3, endln:10:6
+    |vpiName:v
+    |vpiFullName:work@t3.v
+    |vpiSigned:1
+    |vpiVisibility:1
+    |vpiExpr:
+    \_constant: , line:10:11, endln:10:12
+      |vpiParent:
+      \_int_var: (work@t3.v), line:10:7, endln:10:12
+      |vpiDecompile:7
+      |vpiSize:32
+      |UINT:7
+      |vpiConstType:9
+  |vpiVariables:
+  \_int_var: (work@t3.K), line:11:13, endln:11:18
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiTypespec:
+    \_ref_typespec: (work@t3.K)
+      |vpiParent:
+      \_int_var: (work@t3.K), line:11:13, endln:11:18
+      |vpiFullName:work@t3.K
+      |vpiActual:
+      \_int_typespec: , line:11:9, endln:11:12
+    |vpiName:K
+    |vpiFullName:work@t3.K
+    |vpiSigned:1
+    |vpiConstantVariable:1
+    |vpiVisibility:1
+    |vpiExpr:
+    \_constant: , line:11:17, endln:11:18
+      |vpiParent:
+      \_int_var: (work@t3.K), line:11:13, endln:11:18
+      |vpiDecompile:3
+      |vpiSize:32
+      |UINT:3
+      |vpiConstType:9
+  |vpiDefName:work@t3
+  |vpiTop:1
+  |vpiNet:
+  \_logic_net: (work@t3.clk), line:8:24, endln:8:27
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiTypespec:
+    \_ref_typespec: (work@t3.clk)
+      |vpiParent:
+      \_logic_net: (work@t3.clk), line:8:24, endln:8:27
+      |vpiFullName:work@t3.clk
+      |vpiActual:
+      \_logic_typespec: , line:8:18, endln:8:23
+    |vpiName:clk
+    |vpiFullName:work@t3.clk
+    |vpiNetType:36
+  |vpiTopModule:1
+  |vpiPort:
+  \_port: (li), line:7:22, endln:7:24
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:li
+    |vpiDirection:1
+    |vpiHighConn:
+    \_constant: , line:7:27, endln:7:28
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiLowConn:
+    \_ref_obj: (work@t3.li), line:7:22, endln:7:24
+      |vpiParent:
+      \_port: (li), line:7:22, endln:7:24
+      |vpiName:li
+      |vpiFullName:work@t3.li
+      |vpiActual:
+      \_int_var: (work@t3.li), line:7:22, endln:7:24
+    |vpiTypedef:
+    \_ref_typespec: (work@t3.li)
+      |vpiParent:
+      \_port: (li), line:7:22, endln:7:24
+      |vpiFullName:work@t3.li
+      |vpiActual:
+      \_int_typespec: , line:7:18, endln:7:21
+    |vpiInstance:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+  |vpiPort:
+  \_port: (lj), line:7:40, endln:7:42
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:lj
+    |vpiDirection:1
+    |vpiHighConn:
+    \_constant: , line:7:45, endln:7:46
+      |vpiDecompile:5
+      |vpiSize:64
+      |UINT:5
+      |vpiConstType:9
+    |vpiLowConn:
+    \_ref_obj: (work@t3.lj), line:7:40, endln:7:42
+      |vpiParent:
+      \_port: (lj), line:7:40, endln:7:42
+      |vpiName:lj
+      |vpiFullName:work@t3.lj
+      |vpiActual:
+      \_int_var: (work@t3.lj), line:7:40, endln:7:42
+    |vpiTypedef:
+    \_ref_typespec: (work@t3.lj)
+      |vpiParent:
+      \_port: (lj), line:7:40, endln:7:42
+      |vpiFullName:work@t3.lj
+      |vpiActual:
+      \_int_typespec: , line:7:36, endln:7:39
+    |vpiInstance:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+  |vpiPort:
+  \_port: (lk), line:7:62, endln:7:64
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:lk
+    |vpiDirection:1
+    |vpiHighConn:
+    \_constant: , line:7:67, endln:7:68
+      |vpiDecompile:6
+      |vpiSize:64
+      |UINT:6
+      |vpiConstType:9
+    |vpiLowConn:
+    \_ref_obj: (work@t3.lk), line:7:62, endln:7:64
+      |vpiParent:
+      \_port: (lk), line:7:62, endln:7:64
+      |vpiName:lk
+      |vpiFullName:work@t3.lk
+      |vpiActual:
+      \_integer_var: (work@t3.lk), line:7:62, endln:7:64
+    |vpiTypedef:
+    \_ref_typespec: (work@t3.lk)
+      |vpiParent:
+      \_port: (lk), line:7:62, endln:7:64
+      |vpiFullName:work@t3.lk
+      |vpiActual:
+      \_integer_typespec: , line:7:54, endln:7:61
+    |vpiInstance:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+  |vpiPort:
+  \_port: (clk), line:8:24, endln:8:27
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:clk
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@t3.clk), line:8:24, endln:8:27
+      |vpiParent:
+      \_port: (clk), line:8:24, endln:8:27
+      |vpiName:clk
+      |vpiFullName:work@t3.clk
+      |vpiActual:
+      \_logic_net: (work@t3.clk), line:8:24, endln:8:27
+    |vpiTypedef:
+    \_ref_typespec: (work@t3.clk)
+      |vpiParent:
+      \_port: (clk), line:8:24, endln:8:27
+      |vpiFullName:work@t3.clk
+      |vpiActual:
+      \_logic_typespec: , line:8:18, endln:8:23
+    |vpiInstance:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+  |vpiPort:
+  \_port: (y), line:8:40, endln:8:41
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:y
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@t3.y), line:8:40, endln:8:41
+      |vpiParent:
+      \_port: (y), line:8:40, endln:8:41
+      |vpiName:y
+      |vpiFullName:work@t3.y
+      |vpiActual:
+      \_int_var: (work@t3.y), line:8:40, endln:8:41
+    |vpiTypedef:
+    \_ref_typespec: (work@t3.y)
+      |vpiParent:
+      \_port: (y), line:8:40, endln:8:41
+      |vpiFullName:work@t3.y
+      |vpiActual:
+      \_int_typespec: , line:8:36, endln:8:39
+    |vpiInstance:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+  |vpiPort:
+  \_port: (z), line:8:54, endln:8:55
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:z
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@t3.z), line:8:54, endln:8:55
+      |vpiParent:
+      \_port: (z), line:8:54, endln:8:55
+      |vpiName:z
+      |vpiFullName:work@t3.z
+      |vpiActual:
+      \_int_var: (work@t3.z), line:8:54, endln:8:55
+    |vpiTypedef:
+    \_ref_typespec: (work@t3.z)
+      |vpiParent:
+      \_port: (z), line:8:54, endln:8:55
+      |vpiFullName:work@t3.z
+      |vpiActual:
+      \_int_typespec: , line:8:50, endln:8:53
+    |vpiInstance:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+  |vpiPort:
+  \_port: (w), line:8:68, endln:8:69
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:w
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@t3.w), line:8:68, endln:8:69
+      |vpiParent:
+      \_port: (w), line:8:68, endln:8:69
+      |vpiName:w
+      |vpiFullName:work@t3.w
+      |vpiActual:
+      \_int_var: (work@t3.w), line:8:68, endln:8:69
+    |vpiTypedef:
+    \_ref_typespec: (work@t3.w)
+      |vpiParent:
+      \_port: (w), line:8:68, endln:8:69
+      |vpiFullName:work@t3.w
+      |vpiActual:
+      \_int_typespec: , line:8:64, endln:8:67
+    |vpiInstance:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+  |vpiPort:
+  \_port: (q), line:9:23, endln:9:24
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:q
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@t3.q), line:9:23, endln:9:24
+      |vpiParent:
+      \_port: (q), line:9:23, endln:9:24
+      |vpiName:q
+      |vpiFullName:work@t3.q
+      |vpiActual:
+      \_int_var: (work@t3.q), line:9:23, endln:9:24
+    |vpiTypedef:
+    \_ref_typespec: (work@t3.q)
+      |vpiParent:
+      \_port: (q), line:9:23, endln:9:24
+      |vpiFullName:work@t3.q
+      |vpiActual:
+      \_int_typespec: , line:9:19, endln:9:22
+    |vpiInstance:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+  |vpiPort:
+  \_port: (r), line:9:41, endln:9:42
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:r
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@t3.r), line:9:41, endln:9:42
+      |vpiParent:
+      \_port: (r), line:9:41, endln:9:42
+      |vpiName:r
+      |vpiFullName:work@t3.r
+      |vpiActual:
+      \_integer_var: (work@t3.r), line:9:41, endln:9:42
+    |vpiTypedef:
+    \_ref_typespec: (work@t3.r)
+      |vpiParent:
+      \_port: (r), line:9:41, endln:9:42
+      |vpiFullName:work@t3.r
+      |vpiActual:
+      \_integer_typespec: , line:9:33, endln:9:40
+    |vpiInstance:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+  |vpiPort:
+  \_port: (k), line:9:55, endln:9:56
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:k
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@t3.k), line:9:55, endln:9:56
+      |vpiParent:
+      \_port: (k), line:9:55, endln:9:56
+      |vpiName:k
+      |vpiFullName:work@t3.k
+      |vpiActual:
+      \_int_var: (work@t3.k), line:9:55, endln:9:56
+    |vpiTypedef:
+    \_ref_typespec: (work@t3.k)
+      |vpiParent:
+      \_port: (k), line:9:55, endln:9:56
+      |vpiFullName:work@t3.k
+      |vpiActual:
+      \_int_typespec: , line:9:51, endln:9:54
+    |vpiInstance:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+  |vpiProcess:
+  \_always: , line:12:3, endln:12:36
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiStmt:
+    \_event_control: , line:12:13, endln:12:27
+      |vpiParent:
+      \_always: , line:12:3, endln:12:36
+      |vpiCondition:
+      \_operation: , line:12:15, endln:12:26
+        |vpiParent:
+        \_event_control: , line:12:13, endln:12:27
+        |vpiOpType:39
+        |vpiOperand:
+        \_ref_obj: (work@t3.clk), line:12:23, endln:12:26
+          |vpiParent:
+          \_operation: , line:12:15, endln:12:26
+          |vpiName:clk
+          |vpiFullName:work@t3.clk
+          |vpiActual:
+          \_logic_net: (work@t3.clk), line:8:24, endln:8:27
+      |vpiStmt:
+      \_assignment: , line:12:28, endln:12:35
+        |vpiParent:
+        \_event_control: , line:12:13, endln:12:27
+        |vpiOpType:82
+        |vpiRhs:
+        \_ref_obj: (work@t3.lj), line:12:33, endln:12:35
+          |vpiParent:
+          \_assignment: , line:12:28, endln:12:35
+          |vpiName:lj
+          |vpiFullName:work@t3.lj
+          |vpiActual:
+          \_int_var: (work@t3.lj), line:7:40, endln:7:42
+        |vpiLhs:
+        \_ref_obj: (work@t3.v), line:12:28, endln:12:29
+          |vpiParent:
+          \_assignment: , line:12:28, endln:12:35
+          |vpiName:v
+          |vpiFullName:work@t3.v
+          |vpiActual:
+          \_int_var: (work@t3.v), line:10:7, endln:10:12
+    |vpiAlwaysType:3
+  |vpiModule:
+  \_module_inst: work@c2 (work@t3.dut), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:13:3, endln:13:31
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:dut
+    |vpiFullName:work@t3.dut
+    |vpiVariables:
+    \_int_var: (work@t3.dut.li), line:4:22, endln:4:24
+      |vpiParent:
+      \_module_inst: work@c2 (work@t3.dut), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:13:3, endln:13:31
+      |vpiTypespec:
+      \_ref_typespec: (work@t3.dut.li)
+        |vpiParent:
+        \_int_var: (work@t3.dut.li), line:4:22, endln:4:24
+        |vpiFullName:work@t3.dut.li
+        |vpiActual:
+        \_int_typespec: , line:4:18, endln:4:21
+      |vpiName:li
+      |vpiFullName:work@t3.dut.li
+      |vpiSigned:1
+      |vpiVisibility:1
+    |vpiVariables:
+    \_int_var: (work@t3.dut.o), line:4:37, endln:4:38
+      |vpiParent:
+      \_module_inst: work@c2 (work@t3.dut), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:13:3, endln:13:31
+      |vpiTypespec:
+      \_ref_typespec: (work@t3.dut.o)
+        |vpiParent:
+        \_int_var: (work@t3.dut.o), line:4:37, endln:4:38
+        |vpiFullName:work@t3.dut.o
+        |vpiActual:
+        \_int_typespec: , line:4:33, endln:4:36
+      |vpiName:o
+      |vpiFullName:work@t3.dut.o
+      |vpiSigned:1
+      |vpiVisibility:1
+    |vpiDefName:work@c2
+    |vpiDefFile:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv
+    |vpiDefLineNo:4
+    |vpiInstance:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiPort:
+    \_port: (li), line:4:22, endln:4:24
+      |vpiParent:
+      \_module_inst: work@c2 (work@t3.dut), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:13:3, endln:13:31
+      |vpiName:li
+      |vpiDirection:1
+      |vpiHighConn:
+      \_operation: , line:13:15, endln:13:21
+        |vpiParent:
+        \_port: (li), line:4:22, endln:4:24
+        |vpiOpType:24
+        |vpiOperand:
+        \_ref_obj: (work@t3.dut.li.li), line:13:15, endln:13:17
+          |vpiParent:
+          \_operation: , line:13:15, endln:13:21
+          |vpiName:li
+          |vpiFullName:work@t3.dut.li.li
+          |vpiActual:
+          \_int_var: (work@t3.li), line:7:22, endln:7:24
+        |vpiOperand:
+        \_constant: , line:13:20, endln:13:21
+          |vpiParent:
+          \_operation: , line:13:15, endln:13:21
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiLowConn:
+      \_ref_obj: (work@t3.dut.li), line:13:12, endln:13:14
+        |vpiParent:
+        \_port: (li), line:4:22, endln:4:24
+        |vpiName:li
+        |vpiFullName:work@t3.dut.li
+        |vpiActual:
+        \_int_var: (work@t3.dut.li), line:4:22, endln:4:24
+      |vpiTypedef:
+      \_ref_typespec: (work@t3.dut.li)
+        |vpiParent:
+        \_port: (li), line:4:22, endln:4:24
+        |vpiFullName:work@t3.dut.li
+        |vpiActual:
+        \_int_typespec: , line:4:18, endln:4:21
+      |vpiInstance:
+      \_module_inst: work@c2 (work@t3.dut), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:13:3, endln:13:31
+    |vpiPort:
+    \_port: (o), line:4:37, endln:4:38
+      |vpiParent:
+      \_module_inst: work@c2 (work@t3.dut), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:13:3, endln:13:31
+      |vpiName:o
+      |vpiDirection:2
+      |vpiHighConn:
+      \_ref_obj: (work@t3.y), line:13:27, endln:13:28
+        |vpiParent:
+        \_port: (o), line:4:37, endln:4:38
+        |vpiName:y
+        |vpiFullName:work@t3.y
+        |vpiActual:
+        \_int_var: (work@t3.y), line:8:40, endln:8:41
+      |vpiLowConn:
+      \_ref_obj: (work@t3.dut.o), line:13:25, endln:13:26
+        |vpiParent:
+        \_port: (o), line:4:37, endln:4:38
+        |vpiName:o
+        |vpiFullName:work@t3.dut.o
+        |vpiActual:
+        \_int_var: (work@t3.dut.o), line:4:37, endln:4:38
+      |vpiTypedef:
+      \_ref_typespec: (work@t3.dut.o)
+        |vpiParent:
+        \_port: (o), line:4:37, endln:4:38
+        |vpiFullName:work@t3.dut.o
+        |vpiActual:
+        \_int_typespec: , line:4:33, endln:4:36
+      |vpiInstance:
+      \_module_inst: work@c2 (work@t3.dut), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:13:3, endln:13:31
+    |vpiContAssign:
+    \_cont_assign: , line:5:10, endln:5:16
+      |vpiParent:
+      \_module_inst: work@c2 (work@t3.dut), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:13:3, endln:13:31
+      |vpiRhs:
+      \_ref_obj: (work@t3.dut.li), line:5:14, endln:5:16
+        |vpiParent:
+        \_cont_assign: , line:5:10, endln:5:16
+        |vpiName:li
+        |vpiFullName:work@t3.dut.li
+        |vpiActual:
+        \_int_var: (work@t3.dut.li), line:4:22, endln:4:24
+      |vpiLhs:
+      \_ref_obj: (work@t3.dut.o), line:5:10, endln:5:11
+        |vpiParent:
+        \_cont_assign: , line:5:10, endln:5:16
+        |vpiName:o
+        |vpiFullName:work@t3.dut.o
+        |vpiActual:
+        \_int_var: (work@t3.dut.o), line:4:37, endln:4:38
+  |vpiModule:
+  \_module_inst: work@c2 (work@t3.dut2), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:14:3, endln:14:27
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiName:dut2
+    |vpiFullName:work@t3.dut2
+    |vpiVariables:
+    \_int_var: (work@t3.dut2.li), line:4:22, endln:4:24
+      |vpiParent:
+      \_module_inst: work@c2 (work@t3.dut2), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:14:3, endln:14:27
+      |vpiTypespec:
+      \_ref_typespec: (work@t3.dut2.li)
+        |vpiParent:
+        \_int_var: (work@t3.dut2.li), line:4:22, endln:4:24
+        |vpiFullName:work@t3.dut2.li
+        |vpiActual:
+        \_int_typespec: , line:4:18, endln:4:21
+      |vpiName:li
+      |vpiFullName:work@t3.dut2.li
+      |vpiSigned:1
+      |vpiVisibility:1
+    |vpiVariables:
+    \_int_var: (work@t3.dut2.o), line:4:37, endln:4:38
+      |vpiParent:
+      \_module_inst: work@c2 (work@t3.dut2), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:14:3, endln:14:27
+      |vpiTypespec:
+      \_ref_typespec: (work@t3.dut2.o)
+        |vpiParent:
+        \_int_var: (work@t3.dut2.o), line:4:37, endln:4:38
+        |vpiFullName:work@t3.dut2.o
+        |vpiActual:
+        \_int_typespec: , line:4:33, endln:4:36
+      |vpiName:o
+      |vpiFullName:work@t3.dut2.o
+      |vpiSigned:1
+      |vpiVisibility:1
+    |vpiDefName:work@c2
+    |vpiDefFile:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv
+    |vpiDefLineNo:4
+    |vpiInstance:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiPort:
+    \_port: (li), line:4:22, endln:4:24
+      |vpiParent:
+      \_module_inst: work@c2 (work@t3.dut2), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:14:3, endln:14:27
+      |vpiName:li
+      |vpiDirection:1
+      |vpiHighConn:
+      \_ref_obj: (work@t3.v), line:14:16, endln:14:17
+        |vpiParent:
+        \_port: (li), line:4:22, endln:4:24
+        |vpiName:v
+        |vpiFullName:work@t3.v
+        |vpiActual:
+        \_int_var: (work@t3.v), line:10:7, endln:10:12
+      |vpiLowConn:
+      \_ref_obj: (work@t3.dut2.li), line:14:13, endln:14:15
+        |vpiParent:
+        \_port: (li), line:4:22, endln:4:24
+        |vpiName:li
+        |vpiFullName:work@t3.dut2.li
+        |vpiActual:
+        \_int_var: (work@t3.dut2.li), line:4:22, endln:4:24
+      |vpiTypedef:
+      \_ref_typespec: (work@t3.dut2.li)
+        |vpiParent:
+        \_port: (li), line:4:22, endln:4:24
+        |vpiFullName:work@t3.dut2.li
+        |vpiActual:
+        \_int_typespec: , line:4:18, endln:4:21
+      |vpiInstance:
+      \_module_inst: work@c2 (work@t3.dut2), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:14:3, endln:14:27
+    |vpiPort:
+    \_port: (o), line:4:37, endln:4:38
+      |vpiParent:
+      \_module_inst: work@c2 (work@t3.dut2), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:14:3, endln:14:27
+      |vpiName:o
+      |vpiDirection:2
+      |vpiHighConn:
+      \_ref_obj: (work@t3.q), line:14:23, endln:14:24
+        |vpiParent:
+        \_port: (o), line:4:37, endln:4:38
+        |vpiName:q
+        |vpiFullName:work@t3.q
+        |vpiActual:
+        \_int_var: (work@t3.q), line:9:23, endln:9:24
+      |vpiLowConn:
+      \_ref_obj: (work@t3.dut2.o), line:14:21, endln:14:22
+        |vpiParent:
+        \_port: (o), line:4:37, endln:4:38
+        |vpiName:o
+        |vpiFullName:work@t3.dut2.o
+        |vpiActual:
+        \_int_var: (work@t3.dut2.o), line:4:37, endln:4:38
+      |vpiTypedef:
+      \_ref_typespec: (work@t3.dut2.o)
+        |vpiParent:
+        \_port: (o), line:4:37, endln:4:38
+        |vpiFullName:work@t3.dut2.o
+        |vpiActual:
+        \_int_typespec: , line:4:33, endln:4:36
+      |vpiInstance:
+      \_module_inst: work@c2 (work@t3.dut2), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:14:3, endln:14:27
+    |vpiContAssign:
+    \_cont_assign: , line:5:10, endln:5:16
+      |vpiParent:
+      \_module_inst: work@c2 (work@t3.dut2), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:14:3, endln:14:27
+      |vpiRhs:
+      \_ref_obj: (work@t3.dut2.li), line:5:14, endln:5:16
+        |vpiParent:
+        \_cont_assign: , line:5:10, endln:5:16
+        |vpiName:li
+        |vpiFullName:work@t3.dut2.li
+        |vpiActual:
+        \_int_var: (work@t3.dut2.li), line:4:22, endln:4:24
+      |vpiLhs:
+      \_ref_obj: (work@t3.dut2.o), line:5:10, endln:5:11
+        |vpiParent:
+        \_cont_assign: , line:5:10, endln:5:16
+        |vpiName:o
+        |vpiFullName:work@t3.dut2.o
+        |vpiActual:
+        \_int_var: (work@t3.dut2.o), line:4:37, endln:4:38
+  |vpiContAssign:
+  \_cont_assign: , line:15:10, endln:15:16
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiRhs:
+    \_ref_obj: (work@t3.lj), line:15:14, endln:15:16
+      |vpiParent:
+      \_cont_assign: , line:15:10, endln:15:16
+      |vpiName:lj
+      |vpiFullName:work@t3.lj
+      |vpiActual:
+      \_int_var: (work@t3.lj), line:7:40, endln:7:42
+    |vpiLhs:
+    \_ref_obj: (work@t3.z), line:15:10, endln:15:11
+      |vpiParent:
+      \_cont_assign: , line:15:10, endln:15:16
+      |vpiName:z
+      |vpiFullName:work@t3.z
+      |vpiActual:
+      \_int_var: (work@t3.z), line:8:54, endln:8:55
+  |vpiContAssign:
+  \_cont_assign: , line:16:10, endln:16:15
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiRhs:
+    \_ref_obj: (work@t3.v), line:16:14, endln:16:15
+      |vpiParent:
+      \_cont_assign: , line:16:10, endln:16:15
+      |vpiName:v
+      |vpiFullName:work@t3.v
+      |vpiActual:
+      \_int_var: (work@t3.v), line:10:7, endln:10:12
+    |vpiLhs:
+    \_ref_obj: (work@t3.w), line:16:10, endln:16:11
+      |vpiParent:
+      \_cont_assign: , line:16:10, endln:16:15
+      |vpiName:w
+      |vpiFullName:work@t3.w
+      |vpiActual:
+      \_int_var: (work@t3.w), line:8:68, endln:8:69
+  |vpiContAssign:
+  \_cont_assign: , line:17:10, endln:17:16
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiRhs:
+    \_ref_obj: (work@t3.lk), line:17:14, endln:17:16
+      |vpiParent:
+      \_cont_assign: , line:17:10, endln:17:16
+      |vpiName:lk
+      |vpiFullName:work@t3.lk
+      |vpiActual:
+      \_integer_var: (work@t3.lk), line:7:62, endln:7:64
+    |vpiLhs:
+    \_ref_obj: (work@t3.r), line:17:10, endln:17:11
+      |vpiParent:
+      \_cont_assign: , line:17:10, endln:17:16
+      |vpiName:r
+      |vpiFullName:work@t3.r
+      |vpiActual:
+      \_integer_var: (work@t3.r), line:9:41, endln:9:42
+  |vpiContAssign:
+  \_cont_assign: , line:18:10, endln:18:15
+    |vpiParent:
+    \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+    |vpiRhs:
+    \_constant: , line:11:17, endln:11:18
+      |vpiParent:
+      \_cont_assign: , line:18:10, endln:18:15
+      |vpiDecompile:3
+      |vpiSize:32
+      |UINT:3
+      |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@t3.k), line:18:10, endln:18:11
+      |vpiParent:
+      \_cont_assign: , line:18:10, endln:18:15
+      |vpiName:k
+      |vpiFullName:work@t3.k
+      |vpiActual:
+      \_int_var: (work@t3.k), line:9:55, endln:9:56
+\_weaklyReferenced:
+\_int_typespec: , line:7:18, endln:7:21
+  |vpiSigned:1
+\_int_typespec: , line:7:36, endln:7:39
+  |vpiSigned:1
+\_integer_typespec: , line:7:54, endln:7:61
+  |vpiSigned:1
+\_logic_typespec: , line:8:18, endln:8:23
+\_int_typespec: , line:8:36, endln:8:39
+  |vpiSigned:1
+\_int_typespec: , line:8:50, endln:8:53
+  |vpiSigned:1
+\_int_typespec: , line:8:64, endln:8:67
+  |vpiSigned:1
+\_int_typespec: , line:9:19, endln:9:22
+  |vpiSigned:1
+\_integer_typespec: , line:9:33, endln:9:40
+  |vpiSigned:1
+\_int_typespec: , line:9:51, endln:9:54
+  |vpiSigned:1
+\_int_typespec: , line:7:18, endln:7:21
+  |vpiParent:
+  \_int_var: (work@t3.li), line:7:22, endln:7:24
+  |vpiSigned:1
+\_int_typespec: , line:7:36, endln:7:39
+  |vpiParent:
+  \_int_var: (work@t3.lj), line:7:40, endln:7:42
+  |vpiSigned:1
+\_integer_typespec: , line:7:54, endln:7:61
+  |vpiParent:
+  \_integer_var: (work@t3.lk), line:7:62, endln:7:64
+  |vpiSigned:1
+\_logic_typespec: , line:8:18, endln:8:23
+  |vpiParent:
+  \_logic_net: (work@t3.clk), line:8:24, endln:8:27
+\_int_typespec: , line:8:36, endln:8:39
+  |vpiParent:
+  \_int_var: (work@t3.y), line:8:40, endln:8:41
+  |vpiSigned:1
+\_int_typespec: , line:8:50, endln:8:53
+  |vpiSigned:1
+\_int_typespec: , line:8:64, endln:8:67
+  |vpiSigned:1
+\_int_typespec: , line:9:19, endln:9:22
+  |vpiParent:
+  \_int_var: (work@t3.q), line:9:23, endln:9:24
+  |vpiSigned:1
+\_integer_typespec: , line:9:33, endln:9:40
+  |vpiSigned:1
+\_int_typespec: , line:9:51, endln:9:54
+  |vpiSigned:1
+\_int_typespec: , line:10:3, endln:10:6
+  |vpiParent:
+  \_int_var: (work@t3.v), line:10:7, endln:10:12
+  |vpiSigned:1
+\_int_typespec: , line:11:9, endln:11:12
+  |vpiParent:
+  \_int_var: (work@t3.K), line:11:13, endln:11:18
+  |vpiSigned:1
+\_int_typespec: , line:4:18, endln:4:21
+  |vpiSigned:1
+\_int_typespec: , line:4:33, endln:4:36
+  |vpiSigned:1
+\_int_typespec: , line:4:18, endln:4:21
+  |vpiParent:
+  \_int_var: (work@t3.dut.li), line:4:22, endln:4:24
+  |vpiSigned:1
+\_int_typespec: , line:4:33, endln:4:36
+  |vpiSigned:1
+\_operation: , line:13:15, endln:13:21
+  |vpiParent:
+  \_port: (li), line:4:22, endln:4:24
+  |vpiOpType:24
+  |vpiOperand:
+  \_ref_obj: (work@t3.dut.li.li), line:13:15, endln:13:17
+    |vpiParent:
+    \_operation: , line:13:15, endln:13:21
+    |vpiName:li
+    |vpiFullName:work@t3.dut.li.li
+    |vpiActual:
+    \_int_var: (work@t3.li), line:7:22, endln:7:24
+  |vpiOperand:
+  \_constant: , line:13:20, endln:13:21
+\_port: (li), line:4:22, endln:4:24
+  |vpiParent:
+  \_module_inst: work@c2 (work@t3.dut), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:13:3, endln:13:31
+  |vpiName:li
+  |vpiDirection:1
+  |vpiHighConn:
+  \_operation: , line:13:15, endln:13:21
+  |vpiLowConn:
+  \_ref_obj: (work@t3.dut.li), line:13:12, endln:13:14
+    |vpiParent:
+    \_port: (li), line:4:22, endln:4:24
+    |vpiName:li
+    |vpiFullName:work@t3.dut.li
+    |vpiActual:
+    \_int_var: (work@t3.dut.li), line:4:22, endln:4:24
+  |vpiTypedef:
+  \_ref_typespec: (work@t3.dut.li)
+    |vpiParent:
+    \_port: (li), line:4:22, endln:4:24
+    |vpiFullName:work@t3.dut.li
+    |vpiActual:
+    \_int_typespec: , line:4:18, endln:4:21
+\_int_typespec: , line:4:18, endln:4:21
+  |vpiSigned:1
+\_int_typespec: , line:4:33, endln:4:36
+  |vpiSigned:1
+\_int_typespec: , line:4:18, endln:4:21
+  |vpiParent:
+  \_int_var: (work@t3.dut2.li), line:4:22, endln:4:24
+  |vpiSigned:1
+\_int_typespec: , line:4:33, endln:4:36
+  |vpiSigned:1
+\_int_typespec: , line:4:18, endln:4:21
+  |vpiSigned:1
+\_int_typespec: , line:4:33, endln:4:36
+  |vpiSigned:1
+\_int_typespec: , line:7:18, endln:7:21
+  |vpiSigned:1
+\_int_typespec: , line:7:36, endln:7:39
+  |vpiSigned:1
+\_integer_typespec: , line:7:54, endln:7:61
+  |vpiSigned:1
+\_logic_typespec: , line:8:18, endln:8:23
+\_int_typespec: , line:8:36, endln:8:39
+  |vpiSigned:1
+\_int_typespec: , line:8:50, endln:8:53
+  |vpiSigned:1
+\_int_typespec: , line:8:64, endln:8:67
+  |vpiSigned:1
+\_int_typespec: , line:9:19, endln:9:22
+  |vpiSigned:1
+\_integer_typespec: , line:9:33, endln:9:40
+  |vpiSigned:1
+\_int_typespec: , line:9:51, endln:9:54
+  |vpiSigned:1
+\_int_typespec: , line:10:3, endln:10:12
+  |vpiSigned:1
+\_int_typespec: , line:11:9, endln:11:18
+  |vpiSigned:1
+\_cont_assign: , line:18:10, endln:18:15
+  |vpiParent:
+  \_module_inst: work@t3 (work@t3), file:${SURELOG_DIR}/tests/IntVarInitNotConst/dut.sv, line:7:1, endln:19:10
+  |vpiRhs:
+  \_constant: , line:11:17, endln:11:18
+  |vpiLhs:
+  \_ref_obj: (work@t3.k), line:18:10, endln:18:11
+    |vpiParent:
+    \_cont_assign: , line:18:10, endln:18:15
+    |vpiName:k
+    |vpiFullName:work@t3.k
+    |vpiActual:
+    \_logic_net: (work@t3.k), line:9:55, endln:9:56
+===================
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 2
+[   NOTE] : 5

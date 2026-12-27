@@ -2449,9 +2449,11 @@ UHDM::typespec* CompileHelper::compileTypespec(
     case VObjectType::paType_reference: {
       NodeId child = fC->Child(type);
       if (fC->Type(child) == VObjectType::paExpression) {
+        ++m_typeOperatorDepth;
         expr* exp = (expr*)compileExpression(component, fC, child,
                                              compileDesign, reduce, nullptr,
                                              instance, reduce == Reduce::Yes);
+        --m_typeOperatorDepth;
         if (exp) {
           UHDM_OBJECT_TYPE typ = exp->UhdmType();
           if (typ == uhdmref_obj) {

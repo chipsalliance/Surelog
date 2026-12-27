@@ -1409,10 +1409,18 @@ any *CompileHelper::getValue(std::string_view name, DesignComponent *component,
           for (auto var : scan ? *variables : named) {
             if (var->VpiName() == name) {
               if (const expr *exp = var->Expr()) {
+                // A variable's initializer is its value only at time 0: a
+                // port, a flop or any other driver changes it.  Folding a
+                // reference into the initializer read `.li(li)`, `li + 1`
+                // and `assign o = li` of an `int li = 0` port as the
+                // constant 0 (uhdm2rtlil #2475).  Only a const variable
+                // keeps it, and a type operator (`var type(a+b) c`), which
+                // needs nothing but the type of the value.
                 UHDM_OBJECT_TYPE vartype = var->UhdmType();
-                if (vartype == uhdmint_var || vartype == uhdminteger_var ||
-                    vartype == uhdmreal_var || vartype == uhdmshort_int_var ||
-                    vartype == uhdmlong_int_var)
+                if ((vartype == uhdmint_var || vartype == uhdminteger_var ||
+                     vartype == uhdmreal_var || vartype == uhdmshort_int_var ||
+                     vartype == uhdmlong_int_var) &&
+                    (var->VpiConstantVariable() || m_typeOperatorDepth > 0))
                   result = (expr *)exp;
                 break;
               }

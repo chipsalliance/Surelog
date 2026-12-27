@@ -796,6 +796,9 @@ class CompileHelper final {
   std::unordered_map<std::string, UHDM::typespec_member*>
       m_cache_typespec_member;
   bool m_checkForLoops = false;
+  // > 0 while the expression of a type operator (`type(expr)`) is compiled:
+  // only there may a variable's initializer stand in for its value.
+  int32_t m_typeOperatorDepth = 0;
   int32_t m_stackLevel = 0;
   bool m_unwind = false;
   bool m_elabMode = true;
