@@ -720,8 +720,12 @@ def check(case, surelog, work):
         res["detail"] = next((l for l in log.splitlines() if "[ERR:" in l),
                              "")
         return res
-    res["translate"] = "ok"
     flist = os.path.join(out, "translated.f")
+    if not os.path.isfile(flist):
+        res["translate"] = "crash"
+        res["detail"] = f"surelog exit status {rc}, no translated.f"
+        return res
+    res["translate"] = "ok"
     files = [os.path.join(out, l.strip()) for l in open(flist) if l.strip()]
     # reparse
     rc, log = run([surelog, "-parse", "-nocache", "-nobuiltin", "-nonote",

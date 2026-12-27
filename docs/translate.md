@@ -113,6 +113,8 @@ translated approximately.
   - declarations in nested blocks;
   - multi-dimensional vector types;
   - null slices (bounds against the vector's direction);
+  - a concurrent assignment to an element of a signal index (`s(i) <= v`:
+    in VHDL it drives the whole of `s`, the other elements keeping their value);
   - generics of a type, subprogram or package.
 
 ## Verification
