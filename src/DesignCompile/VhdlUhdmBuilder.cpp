@@ -9906,6 +9906,36 @@ class VhdlUhdmBuilder::Impl {
     fs.add(name, sy);
   }
 
+  // Whether the actuals of a call, by position, are values of the subtypes
+  // of the formals of the function `c` (whose body is known).
+  bool actualsFit(const Sym& c,
+                  const std::vector<VP::Association_elementContext*>& args,
+                  const Val* extra, VScope& sc) {
+    if (c.obj == nullptr) return false;
+    const auto bit = m_funcBodies.find(c.obj);
+    if (bit == m_funcBodies.end()) return false;
+    const FuncBody fb = bit->second;
+    std::vector<EvalFormal> formals;
+    if (!evalFormals(fb.formals, formals)) return false;
+    size_t k = 0;
+    if (extra) {
+      Val proto;
+      if (formals.empty() || !protoOf(formals[0].si, *fb.decl, proto) ||
+          !valAssign(proto, *extra))
+        return false;
+      k = 1;
+    }
+    for (VP::Association_elementContext* ae : args) {
+      if (ae->formal_part() || k >= formals.size()) return false;
+      Val proto, v;
+      if (!protoOf(formals[k].si, *fb.decl, proto) ||
+          !valActual(ae->actual_part(), sc, &proto, v) || !valAssign(proto, v))
+        return false;
+      k++;
+    }
+    return true;
+  }
+
   // name(args) -- or name(extra) -- of a function: one of an ieee package,
   // computed as the package defines it, or a pure function of the design,
   // whose body is interpreted.
@@ -9940,6 +9970,7 @@ class VhdlUhdmBuilder::Impl {
       for (const std::vector<Sym>* set : sc.findVisible(name))
         if (set != syms) sets.push_back(set);
     const Sym* callee = nullptr;
+    std::vector<const Sym*> cands;
     for (const std::vector<Sym>* set : sets)
       for (const Sym& cand : *set) {
         if (cand.kind != Sym::Subprogram || !cand.isFunction ||
@@ -9955,9 +9986,23 @@ class VhdlUhdmBuilder::Impl {
           for (const EvalFormal& f : fl) defaults += f.def != nullptr;
           if (defaults < fl.size() - nargs) continue;
         }
-        if (callee != nullptr && callee->obj != cand.obj) return false;
-        callee = &cand;
+        bool seen = false;
+        for (const Sym* c : cands) seen = seen || c->obj == cand.obj;
+        if (!seen) cands.push_back(&cand);
       }
+    // Overloads of that arity (LRM 12.5): the one whose formals the
+    // actuals' values fit.  An `if f(x) generate` of an f overloaded for
+    // BOOLEAN and STD_LOGIC was not decided, and the generate statement
+    // raised UH0701.
+    if (cands.size() == 1) {
+      callee = cands.front();
+    } else {
+      for (const Sym* c : cands)
+        if (actualsFit(*c, args, extra, sc)) {
+          if (callee != nullptr) return false;
+          callee = c;
+        }
+    }
     if (callee == nullptr || callee->obj == nullptr) return false;
     // An impure function is interpreted too (`constant limit : integer :=
     // get_limit;`): what makes it impure -- reading a signal or a shared

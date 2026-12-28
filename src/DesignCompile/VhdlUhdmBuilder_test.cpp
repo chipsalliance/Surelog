@@ -3991,6 +3991,124 @@ end architecture;
   }
 }
 
+// A generate condition that calls an overloaded function (LRM 12.5): the
+// overload the actuals' values fit is the one called.  `u` of BOOLEAN and
+// of STD_LOGIC left the condition undecided, and each generate raised
+// UH0701 (the -sv2vhd translations' `if sv_is1(sv_u((N /= 0))) generate`).
+TEST(VhdlUhdmBuilder, GenerateConditionCallsAnOverload) {
+  constexpr std::string_view kPkg = R"(
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+package p is
+  function t(x : unsigned) return boolean;
+  function u(x : boolean) return unsigned;
+  function u(x : std_logic) return unsigned;
+end package;
+package body p is
+  function t(x : unsigned) return boolean is
+  begin
+    return x(x'right) = '1';
+  end function;
+  function u(x : boolean) return unsigned is
+  begin
+    if x then
+      return "1";
+    end if;
+    return "0";
+  end function;
+  function u(x : std_logic) return unsigned is
+  begin
+    return unsigned'("" & x);
+  end function;
+end package body;
+)";
+  constexpr std::string_view kChild = R"(
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use work.p.all;
+entity child is
+  generic (N : integer := 0);
+  port (a : in std_logic; y : out std_logic);
+end entity;
+architecture rtl of child is
+begin
+  on_g : if t(u(N /= 0)) generate
+    y <= a;
+  end generate;
+  off_g : if not t(u(N /= 0)) generate
+    y <= not a;
+  end generate;
+end architecture;
+)";
+  constexpr std::string_view kTop = R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity top is
+  port (a : in std_logic; y0, y1 : out std_logic);
+end entity;
+architecture rtl of top is
+begin
+  c0 : entity work.child generic map (N => 0) port map (a, y0);
+  c1 : entity work.child generic map (N => 1) port map (a, y1);
+end architecture;
+)";
+  VhdlDesign d({{"p.vhd", kPkg}, {"child.vhd", kChild}, {"top.vhd", kTop}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_TRUE(d.reports(ErrorDefinition::UHDM_UNSUPPORTED_STMT).empty());
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Modules(), nullptr);
+  std::map<std::string, std::vector<std::string>> kept;
+  for (const module_inst* c : *top->Modules()) {
+    std::vector<std::string>& k = kept[std::string(c->VpiName())];
+    if (c->Gen_scope_arrays())
+      for (const gen_scope_array* ga : *c->Gen_scope_arrays())
+        k.emplace_back(ga->VpiName());
+  }
+  using V = std::vector<std::string>;
+  EXPECT_EQ(kept["c0"], (V{"off_g"}));
+  EXPECT_EQ(kept["c1"], (V{"on_g"}));
+}
+
+// A call that two overloads fit (LRM 12.5: ambiguous) stays undecided:
+// '1' is a literal of BIT and of STD_LOGIC.  The generate is reported,
+// not taken for either overload's value.
+TEST(VhdlUhdmBuilder, GenerateConditionCallsAnAmbiguousOverload) {
+  constexpr std::string_view kTop = R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity top is
+  port (a : in std_logic; y : out std_logic);
+end entity;
+architecture rtl of top is
+  function f(x : bit) return boolean is
+  begin
+    return x = '1';
+  end function;
+  function f(x : std_logic) return boolean is
+  begin
+    return x = '0';
+  end function;
+begin
+  g : if f('1') generate
+    y <= a;
+  end generate;
+end architecture;
+)";
+  VhdlDesign d(std::vector<std::string_view>{kTop});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_FALSE(d.reports(ErrorDefinition::UHDM_UNSUPPORTED_STMT).empty());
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  EXPECT_TRUE(top->Gen_scope_arrays() == nullptr ||
+              top->Gen_scope_arrays()->empty());
+}
+
 // LRM 6.5.6.2: a generic without a default must have an actual.  Reported at
 // the instance, for the generics of the unit it instantiates, and for the
 // entity a component is bound to, at the binding, as GHDL reports them (gna
