@@ -35,8 +35,10 @@
  *   vector does nothing (functions of sv2vhd_pkg);
  * - a clocked process is the template of an always_ff: an edge, and at
  *   most one asynchronous reset tested first.
- * Signed arithmetic, 4-state literals, arrays, structures, functions,
- * generate, loops and everything else are refused for now.
+ * A packed structure, union or enumeration of an unsigned base is the
+ * vector of its bits, a member a constant slice of it.
+ * Signed arithmetic, 4-state literals, arrays, unpacked structures,
+ * functions, generate, loops and everything else are refused for now.
  */
 
 #include "Surelog/Translate/SvToVhdl.h"
@@ -211,7 +213,126 @@ class SvToVhdl::Impl {
       *scalar = false;
       return rangeText(bt->Ranges()->front(), at);
     }
-    refuse(at, "type that is not a bit or a vector of bits");
+    if (const enum_typespec* et = any_cast<const enum_typespec*>(ts)) {
+      const typespec* b = actualTs(et->Base_typespec());
+      if (b == nullptr) refuse(at, "enumeration of base type int (signed)");
+      return rangeOf(b, at, scalar);
+    }
+    if (any_cast<const struct_typespec*>(ts) ||
+        any_cast<const union_typespec*>(ts)) {
+      *scalar = false;
+      return std::to_string(packedWidth(ts, at) - 1) + " downto 0";
+    }
+    refuse(at, "type that is not a bit or a vector of bits (" +
+                   UhdmName(ts->UhdmType()) + ")");
+  }
+
+  // Whether an expression reads a parameter of the module, whose value an
+  // instance may override.
+  bool readsModuleParam(const any* e) const {
+    if (e == nullptr) return false;
+    if (const parameter* p = paramOf(e)) return m_paramValues.count(p) != 0;
+    if (const operation* o = any_cast<const operation*>(e))
+      if (o->Operands())
+        for (const any* a : *o->Operands())
+          if (readsModuleParam(a)) return true;
+    return false;
+  }
+
+  // The width of a packed type of bits: a bit, a vector of one dimension,
+  // a packed structure or union of them, an enumeration of such a base.
+  // Its bounds are constants, not of a parameter of the module: the
+  // translation lays out its members at fixed offsets.  Refuses the other
+  // types, and a signed one.
+  int64_t packedWidth(const typespec* ts, const any* at) {
+    if (ts == nullptr) return 1;
+    if (const enum_typespec* et = any_cast<const enum_typespec*>(ts)) {
+      const typespec* b = actualTs(et->Base_typespec());
+      if (b == nullptr) refuse(at, "enumeration of base type int (signed)");
+      return packedWidth(b, at);
+    }
+    if (const struct_typespec* st = any_cast<const struct_typespec*>(ts)) {
+      if (!st->VpiPacked()) refuse(at, "unpacked structure");
+      if (st->VpiSigned()) refuse(at, "signed type");
+      int64_t w = 0;
+      if (st->Members())
+        for (const typespec_member* mb : *st->Members())
+          w += packedWidth(actualTs(mb->Typespec()), at);
+      if (w < 1) refuse(at, "structure of no bits");
+      return w;
+    }
+    if (const union_typespec* ut = any_cast<const union_typespec*>(ts)) {
+      if (!ut->VpiPacked()) refuse(at, "unpacked union");
+      if (ut->VpiTagged()) refuse(at, "tagged union");
+      int64_t w = -1;
+      if (ut->Members())
+        for (const typespec_member* mb : *ut->Members()) {
+          const int64_t m = packedWidth(actualTs(mb->Typespec()), at);
+          if (w >= 0 && m != w) refuse(at, "union of members of two widths");
+          w = m;
+        }
+      if (w < 1) refuse(at, "union of no bits");
+      return w;
+    }
+    bool scalar = true;
+    rangeOf(ts, at, &scalar);
+    if (scalar) return 1;
+    const range* rg = nullptr;
+    if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts))
+      rg = lt->Ranges()->front();
+    else if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts))
+      rg = bt->Ranges()->front();
+    int64_t l = 0, r = 0;
+    if (rg == nullptr || !constEval(rg->Left_expr(), l) ||
+        !constEval(rg->Right_expr(), r) || readsModuleParam(rg->Left_expr()) ||
+        readsModuleParam(rg->Right_expr()))
+      refuse(at, "packed type of a width that is not constant");
+    return (l > r ? l - r : r - l) + 1;
+  }
+
+  // The bounds of a vector type of constant bounds: [l:r].  A packed
+  // structure or union is [w-1:0].
+  bool vecBounds(const typespec* ts, int64_t& l, int64_t& r) {
+    if (const enum_typespec* et = any_cast<const enum_typespec*>(ts))
+      return vecBounds(actualTs(et->Base_typespec()), l, r);
+    if (any_cast<const struct_typespec*>(ts) ||
+        any_cast<const union_typespec*>(ts)) {
+      l = packedWidth(ts, ts) - 1;
+      r = 0;
+      return true;
+    }
+    const VectorOfrange* rs = nullptr;
+    if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts))
+      rs = lt->Ranges();
+    else if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts))
+      rs = bt->Ranges();
+    if (rs == nullptr || rs->empty()) return false;
+    return constEval(rs->front()->Left_expr(), l) &&
+           constEval(rs->front()->Right_expr(), r);
+  }
+
+  // The enumeration constant a reference names, or null.
+  static const enum_const* enumOf(const any* e) {
+    if (const ref_obj* r = any_cast<const ref_obj*>(e))
+      if (e->UhdmType() == uhdmref_obj)
+        return any_cast<const enum_const*>(r->Actual_group());
+    return nullptr;
+  }
+
+  int64_t enumWidth(const enum_const* c) {
+    if (const enum_typespec* et =
+            any_cast<const enum_typespec*>(c->VpiParent()))
+      return packedWidth(et, c);
+    refuse(c, "enumeration constant of no type");
+  }
+
+  // An enumeration constant as an `unsigned` of `w` bits.
+  std::string enumEx(const enum_const* c, const any* at, const std::string& w) {
+    const int64_t n = enumWidth(c);
+    std::string bits;
+    if (!valueBits(c->VpiValue(), n, bits))
+      refuse(at, "enumeration constant of X or Z bits");
+    return resized("unsigned'(\"" + bits + "\")", std::to_string(n), w);
   }
 
   std::string rangeText(const range* r, const any* at) {
@@ -244,7 +365,11 @@ class SvToVhdl::Impl {
   // A constant's bits, MSB first, `n` of them; false when it has X / Z
   // digits.
   static bool constBits(const constant* k, int64_t n, std::string& bits) {
-    std::string_view v = k->VpiValue();
+    return valueBits(k->VpiValue(), n, bits);
+  }
+
+  // A UHDM value's bits ("UINT:5", "BIN:0101", ...), as constBits.
+  static bool valueBits(std::string_view v, int64_t n, std::string& bits) {
     std::string b;
     auto colon = v.find(':');
     if (colon == std::string_view::npos) return false;
@@ -433,6 +558,12 @@ class SvToVhdl::Impl {
       }
       return false;
     }
+    if (const enum_const* c = enumOf(e)) {
+      std::string bits;
+      if (!valueBits(c->VpiValue(), 62, bits)) return false;
+      v = std::stoll(bits, nullptr, 2);
+      return true;
+    }
     if (const parameter* p = paramOf(e)) {
       auto it = m_paramValues.find(p);
       if (it != m_paramValues.end()) {
@@ -556,6 +687,8 @@ class SvToVhdl::Impl {
     // An unpacked array of one dimension: its index bounds.
     bool isArray = false;
     int64_t lo = 0, hi = 0;
+    // Its type: a packed structure or union names its members.
+    const typespec* ts = nullptr;
   };
 
   const Obj* objOf(const any* actual) const {
@@ -633,6 +766,121 @@ class SvToVhdl::Impl {
     return o.sh.k == Shape::Bit ? "1" : o.sh.width;
   }
 
+  // A member of a packed structure or union, `s.f` or `s.f[i]`, `s.f[l:r]`:
+  // the bits [hi:lo] of the vector that stands for `s`.
+  struct Member {
+    const Obj* base = nullptr;
+    int64_t hi = 0, lo = 0;
+    bool bit = false;  // a member of one bit that is not a vector: std_logic
+  };
+
+  Member member(const any* e) {
+    const hier_path* hp = any_cast<const hier_path*>(e);
+    if (hp == nullptr || hp->Path_elems() == nullptr ||
+        hp->Path_elems()->size() < 2)
+      refuse(e, "hierarchical reference");
+    const VectorOfany& el = *hp->Path_elems();
+    if (el.front()->UhdmType() != uhdmref_obj)
+      refuse(e, "hierarchical reference");
+    Member m;
+    // A path from an interface, an instance or a scope stays a refusal.
+    try {
+      m.base = &refObj(el.front());
+    } catch (const Refusal&) {
+      refuse(e, "hierarchical reference");
+    }
+    if (m.base->isArray) refuse(e, "member of an element of an array");
+    const typespec* ts = m.base->ts;
+    if (any_cast<const struct_typespec*>(ts) == nullptr &&
+        any_cast<const union_typespec*>(ts) == nullptr)
+      refuse(e, "hierarchical reference");
+    m.lo = 0;
+    m.hi = packedWidth(ts, e) - 1;
+    for (size_t i = 1; i < el.size(); i++) {
+      const any* x = el[i];
+      const bool last = i + 1 == el.size();
+      const bool sel =
+          x->UhdmType() == uhdmbit_select || x->UhdmType() == uhdmpart_select;
+      if (x->UhdmType() != uhdmref_obj && !(last && sel))
+        refuse(e, "select of a member that is not the last of its path");
+      const VectorOftypespec_member* ms = nullptr;
+      const bool isUnion = any_cast<const union_typespec*>(ts) != nullptr;
+      if (const struct_typespec* st = any_cast<const struct_typespec*>(ts))
+        ms = st->Members();
+      else if (const union_typespec* ut = any_cast<const union_typespec*>(ts))
+        ms = ut->Members();
+      else
+        refuse(e, "member of a value that is not a structure or a union");
+      // The members from the most significant: the last is at bit 0.
+      const typespec* mts = nullptr;
+      int64_t below = 0;
+      bool found = false;
+      if (ms)
+        for (auto it = ms->rbegin(); it != ms->rend(); ++it) {
+          const typespec* t = actualTs((*it)->Typespec());
+          if ((*it)->VpiName() == x->VpiName()) {
+            mts = t;
+            found = true;
+            break;
+          }
+          if (!isUnion) below += packedWidth(t, e);
+        }
+      if (!found)
+        refuse(e, "member that the type does not have: " +
+                      std::string(x->VpiName()));
+      const int64_t w = packedWidth(mts, e);
+      m.lo += below;
+      m.hi = m.lo + w - 1;
+      bool scalar = true;
+      if (mts) rangeOf(mts, e, &scalar);
+      m.bit = scalar && any_cast<const struct_typespec*>(mts) == nullptr &&
+              any_cast<const union_typespec*>(mts) == nullptr;
+      ts = mts;
+      if (!sel) continue;
+      // A select of the member, in the bounds of its vector type.
+      int64_t l = 0, r = 0;
+      if (m.bit || !vecBounds(mts, l, r))
+        refuse(e, "select of a member that is not a vector");
+      auto at = [&](int64_t k, int64_t& b) {
+        if (k < std::min(l, r) || k > std::max(l, r)) return false;
+        b = m.lo + (l >= r ? k - r : r - k);
+        return true;
+      };
+      int64_t a = 0, b = 0, hiBit = 0, loBit = 0;
+      if (const bit_select* bs = any_cast<const bit_select*>(x)) {
+        if (!intOnly(bs->VpiIndex()) || !constEval(bs->VpiIndex(), a) ||
+            readsModuleParam(bs->VpiIndex()) || !at(a, loBit))
+          refuse(e, "select of a member at an index that is not constant");
+        m.hi = m.lo = loBit;
+        m.bit = true;
+      } else {
+        const part_select* ps = any_cast<const part_select*>(x);
+        if (!intOnly(ps->Left_range()) || !intOnly(ps->Right_range()) ||
+            !constEval(ps->Left_range(), a) ||
+            !constEval(ps->Right_range(), b) ||
+            readsModuleParam(ps->Left_range()) ||
+            readsModuleParam(ps->Right_range()) || !at(a, hiBit) ||
+            !at(b, loBit) || (a >= b) != (l >= r))
+          refuse(e,
+                 "part select of a member of bounds that are not "
+                 "constant, or against its direction");
+        m.hi = std::max(hiBit, loBit);
+        m.lo = std::min(hiBit, loBit);
+      }
+    }
+    return m;
+  }
+
+  std::string memberText(const Member& m, const std::string& n) {
+    if (m.bit) return n + "(" + std::to_string(m.lo) + ")";
+    return n + "(" + std::to_string(m.hi) + " downto " + std::to_string(m.lo) +
+           ")";
+  }
+
+  static std::string memberWidth(const Member& m) {
+    return std::to_string(m.hi - m.lo + 1);
+  }
+
   // --------------------------------------------------------- expressions
 
   // The self-determined width of an expression, a VHDL integer expression.
@@ -644,7 +892,10 @@ class SvToVhdl::Impl {
       if (fill(k, c)) return "1";
       return std::to_string(constSize(k));
     }
+    if (const enum_const* c = enumOf(e)) return std::to_string(enumWidth(c));
     switch (e->UhdmType()) {
+      case uhdmhier_path:
+        return memberWidth(member(e));
       case uhdmref_obj:
         if (refObj(e).isArray) refuse(e, "whole array");
         return refObj(e).sh.width;
@@ -810,7 +1061,13 @@ class SvToVhdl::Impl {
       return resized("unsigned'(\"" + bits + "\")",
                      std::to_string(constSize(k)), w);
     }
+    if (const enum_const* c = enumOf(e)) return enumEx(c, e, w);
     switch (e->UhdmType()) {
+      case uhdmhier_path: {
+        const Member m = member(e);
+        return resized("sv_u(" + memberText(m, nameOf(*m.base)) + ")",
+                       memberWidth(m), w);
+      }
       case uhdmref_obj: {
         const Obj& o = refObj(e);
         if (o.isArray) refuse(e, "whole array");
@@ -1043,6 +1300,13 @@ class SvToVhdl::Impl {
   Target target(const any* lhs, bool inProcess) {
     Target t;
     switch (lhs ? lhs->UhdmType() : 0) {
+      case uhdmhier_path: {
+        const Member m = member(lhs);
+        t.text = memberText(m, inProcess ? nameOf(*m.base) : m.base->name);
+        t.width = memberWidth(m);
+        t.bit = m.bit;
+        return t;
+      }
       case uhdmref_obj: {
         const Obj& o = refObj(lhs);
         if (o.isArray) refuse(lhs, "assignment to a whole array");
@@ -1123,6 +1387,10 @@ class SvToVhdl::Impl {
 
   // The object an assignment target writes.
   const any* writtenObj(const any* lhs) {
+    // A member writes its structure.
+    if (const hier_path* hp = any_cast<const hier_path*>(lhs))
+      if (hp->Path_elems() && !hp->Path_elems()->empty())
+        return writtenObj(hp->Path_elems()->front());
     const any* a = nullptr;
     if (const ref_obj* r = any_cast<const ref_obj*>(lhs)) a = r->Actual_group();
     if (const bit_select* b = any_cast<const bit_select*>(lhs))
@@ -1174,10 +1442,16 @@ class SvToVhdl::Impl {
   void reads(const any* e, std::set<std::string>& r) {
     if (e == nullptr) return;
     switch (e->UhdmType()) {
+      case uhdmhier_path:
+        if (const hier_path* hp = any_cast<const hier_path*>(e))
+          if (hp->Path_elems() && !hp->Path_elems()->empty())
+            reads(hp->Path_elems()->front(), r);
+        return;
       case uhdmref_obj:
       case uhdmbit_select:
       case uhdmpart_select:
       case uhdmindexed_part_select:
+        if (enumOf(e)) return;
         if (!paramOf(e)) {
           try {
             r.insert(refObj(e).name);
@@ -2076,6 +2350,10 @@ class SvToVhdl::Impl {
   }
 
   int64_t widthOf(const typespec* ts) {
+    if (any_cast<const struct_typespec*>(ts) ||
+        any_cast<const union_typespec*>(ts) ||
+        any_cast<const enum_typespec*>(ts))
+      return packedWidth(ts, ts);
     const logic_typespec* lt = any_cast<const logic_typespec*>(ts);
     if (lt == nullptr || lt->Ranges() == nullptr || lt->Ranges()->empty())
       return 1;
@@ -2091,20 +2369,17 @@ class SvToVhdl::Impl {
     Obj ob;
     ob.name = n;
     ob.sh = sh;
+    ob.ts = ts;
     m_objs[o] = ob;
     m_objByName[std::string(o->VpiName())] = ob;
     m_keyByName[std::string(o->VpiName())] = o;
     m_types[n] = t;
-    const logic_typespec* lt = any_cast<const logic_typespec*>(ts);
-    if (lt && lt->Ranges() && !lt->Ranges()->empty()) {
-      int64_t l, r;
-      const range* rg = lt->Ranges()->front();
-      if (constEval(rg->Left_expr(), l) && constEval(rg->Right_expr(), r)) {
-        m_downto[n] = l >= r;
-        m_widths[n] = (l > r ? l - r : r - l) + 1;
-        m_bounds[n] = {std::min(l, r), std::max(l, r)};
-      }
-    } else {
+    int64_t l, r;
+    if (sh.k == Shape::Vec && ts && vecBounds(ts, l, r)) {
+      m_downto[n] = l >= r;
+      m_widths[n] = (l > r ? l - r : r - l) + 1;
+      m_bounds[n] = {std::min(l, r), std::max(l, r)};
+    } else if (sh.k != Shape::Vec) {
       m_widths[n] = 1;
     }
   }

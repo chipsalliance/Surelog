@@ -388,6 +388,67 @@ TEST(Translator, ArrayPort) {
   EXPECT_NE(vhd.find("arr : in arr_type;"), std::string::npos) << vhd;
 }
 
+// A packed structure, union or enumeration of an unsigned base is the
+// vector of its bits: `s.f` is the constant slice of `f` (the last member
+// at bit 0), an enumeration constant its value at the width of its type.
+// An enumeration of base int (signed) and an unpacked structure stay
+// refusals.
+TEST(Translator, PackedStructUnionEnum) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "s.sv");
+    f << "typedef enum logic [1:0] {IDLE, RUN = 2'd2, DONE} st_t;\n"
+         "typedef struct packed { logic [3:0] a; st_t s; logic b; } pk_t;\n"
+         "typedef union packed { logic [6:0] raw; pk_t p; } u_t;\n"
+         "module s(input pk_t i, input u_t u, output pk_t o,\n"
+         "    output logic [3:0] y, output st_t z);\n"
+         "  always_comb begin\n"
+         "    o = i;\n"
+         "    o.b = u.p.a[2];\n"
+         "  end\n"
+         "  assign y = i.a;\n"
+         "  assign z = (i.s == RUN) ? DONE : IDLE;\n"
+         "endmodule\n";
+  }
+  {
+    std::ofstream f(d / "b.sv");
+    f << "module b(input logic x, output logic o);\n"
+         "  enum {P, Q} e;\n"
+         "  assign e = x ? P : Q;\n"
+         "  assign o = e == P;\n"
+         "endmodule\n"
+         "module c(input logic x, output logic o);\n"
+         "  typedef struct { logic f; } r_t;\n"
+         "  r_t r;\n"
+         "  assign r.f = x;\n"
+         "  assign o = r.f;\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out s.sv b.sv", log);
+  log = generic(log);
+  const std::string vhd = readFile(d / "out" / "s.vhd");
+  EXPECT_NE(vhd.find("i : in std_logic_vector(6 downto 0);"), std::string::npos)
+      << vhd << log;
+  EXPECT_NE(vhd.find("z : out std_logic_vector(1 downto 0)"), std::string::npos)
+      << vhd;
+  // u.p.a[2]: a is [6:3] of the union, its bit 2 is bit 5.
+  EXPECT_NE(vhd.find("v_o(0) := sv_bit(sv_u(u(5)));"), std::string::npos)
+      << vhd;
+  EXPECT_NE(vhd.find("sv_u(i(6 downto 3))"), std::string::npos) << vhd;
+  // RUN is 2'd2 at the width of st_t; the comparison reads i.s, [2:1].
+  EXPECT_NE(vhd.find("sv_eq(sv_u(i(2 downto 1)), unsigned'(\"10\"))"),
+            std::string::npos)
+      << vhd;
+  EXPECT_NE(log.find("b.sv:2:15: Cannot translate into the target language: "
+                     "enumeration of base type int (signed)"),
+            std::string::npos)
+      << log;
+  EXPECT_NE(log.find("Cannot translate into the target language: unpacked "
+                     "structure"),
+            std::string::npos)
+      << log;
+}
 // Without the options nothing is translated: the run writes no translated.f.
 TEST(Translator, OffByDefault) {
   const fs::path d = scratch();
