@@ -163,6 +163,17 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   one-dimensional vector `std_logic_vector` of the same range. A parameter
   of type `int` / `integer` (or none) is an `integer` generic, a localparam
   a constant.
+- **Packed structures, unions and enumerations.** A packed `struct` or
+  `union`, and an `enum` of an unsigned base (`enum logic [1:0]`), is the
+  `std_logic_vector` of its bits: `(w-1 downto 0)` for a structure or a
+  union, the base's range for an enumeration. A member `s.f` is the
+  constant slice of `f` in that vector (the last member at bit 0, a
+  union's members at bit 0), `s.f[i]` / `s.f[l:r]` a constant select of it;
+  an enumeration constant is its value at the width of its type. The
+  members' bounds are constants that no parameter of the module changes. An
+  unpacked structure or union, a tagged union, a union of members of two
+  widths, an enumeration of base `int` (signed), a member of an array
+  element and a member select at a signal index are refused.
 - **Arrays.** An unpacked array of one dimension of bits or vectors, of
   constant bounds, `logic [3:0] mem [4]`, is a signal of its own array
   type, `type mem_type is array (0 to 3) of mem_elem`. An element is read
@@ -201,8 +212,9 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   elaborated instances, and an override inside a module that has
   parameters itself is refused.
 - **Refused for now:** signed types and `$signed`, 4-state literals, the
-  arrays the above does not cover, structures, enumerations, typedefs other
-  than of a vector, `integer` / `int` variables, functions and tasks,
+  arrays the above does not cover, the structures, unions and enumerations
+  the above does not cover, `integer` / `int` / `byte` variables, functions
+  and tasks,
   generate, loops, `initial`, `casez` / `casex`, `unique` / `priority`,
   interfaces, packages, primitives, arrays of instances, supply nets, vector
   ranges with a negative bound, `inout` ports, delays.
